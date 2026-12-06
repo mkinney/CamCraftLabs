@@ -1,0 +1,95 @@
+# cl-check cases and tolerances (data). Paths are relative to a CamCraft
+# checkout; the containers have their own clone of the same commit.
+#
+# Each case's stock box, operations, tools, stock to leave and floor Z are
+# read off its build.camscript, README and .camproj (CamCraft places the
+# stock box on the model's lowest corner; the program zero is the model
+# origin). floor_z is the operation's bottom_z as a Z value.
+
+[tolerance]
+# NC values have 3 decimals (0.0005 mm rounding); OpenCAMLib works in double.
+gouge = 0.01
+stock_to_leave = 0.05
+# Grow steps between 0 and an operation's stock to leave (0.5 mm in 10: 0.05 mm).
+stock_to_leave_levels = 10
+sample_step = 0.25
+# CAMotics surfaces are voxel-based: the error is up to about one voxel.
+sim_resolution = 0.1
+sim_gouge = 0.15
+# One voxel plus the ball scallop of a 2 mm stepover with a 3 mm radius (0.17).
+leftover = 0.3
+envelope_grid = 0.2
+envelope_dilate = 0.3
+cluster = 1.0
+
+[harness]
+ocl_container = "labs-clcheck-ocl"
+cam_container = "labs-clcheck-cam"
+camcraft_dir = "/w/cc"
+work_dir = "/w/out"
+py_dir = "/w/py"
+
+[[case]]
+name = "3d/rough-finish"
+nc = "examples/catalog/3d/rough-finish/rough-finish.nc"
+mesh = "examples/catalog/3d/rough-finish/model/rough-finish.obj"
+camproj = "examples/catalog/3d/rough-finish/rough-finish.camproj"
+stock_min = [-16.0, -16.0, 0.0]
+stock_max = [16.0, 16.0, 22.0]
+stock_to_leave = 0.0
+
+[[case.op]]
+name = "3D Pocket1"
+tool = "EM-0600-4FL"
+tool_number = 1
+shape = "flat"
+diameter = 6.0
+stock_to_leave = 0.5
+floor_z = 8.0
+
+[[case.op]]
+name = "3D Finish Parallel"
+tool = "BN-0600"
+tool_number = 2
+shape = "ball"
+diameter = 6.0
+# The operation's tolerance parameter (build.camscript).
+tolerance = 0.1
+floor_z = 8.0
+
+[[case.op]]
+name = "3D Finish Waterline"
+tool = "BN-0600"
+tool_number = 2
+shape = "ball"
+diameter = 6.0
+# The operation's tolerance parameter (build.camscript).
+tolerance = 0.1
+floor_z = 8.0
+
+[[case]]
+name = "3d/rest"
+nc = "examples/catalog/3d/rest/rest.nc"
+mesh = "examples/catalog/3d/rest/model/rest.obj"
+camproj = "examples/catalog/3d/rest/rest.camproj"
+stock_min = [-30.0, -25.0, 0.0]
+stock_max = [30.0, 25.0, 18.0]
+stock_to_leave = 0.2
+
+[[case.op]]
+name = "3D Pocket D12"
+tool = "EM-1200-2FL"
+tool_number = 1
+shape = "flat"
+diameter = 12.0
+stock_to_leave = 0.2
+floor_z = 4.0
+
+[[case.op]]
+name = "3D Pocket D6 rest"
+tool = "EM-0600-4FL"
+tool_number = 2
+shape = "flat"
+diameter = 6.0
+stock_to_leave = 0.2
+floor_z = 4.0

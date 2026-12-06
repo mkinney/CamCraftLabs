@@ -1,0 +1,66 @@
+# Seeded faults with simulation (feed-move path check; the rapid check was added
+# after these runs: see path-seeded.txt). The last block is the first version of
+# rest-floor-missing (ten zigzag blocks dropped), kept as a control.
+
+== seed/rf-dip (3 findings)
+nc: 3061 feed moves, 40534 samples, min margin -0.3022 mm, 1995 below drop Z, 64 beyond tolerance (58 within the op tolerance), 2 findings, 4.5 s
+  nc Gouge line 2294 [3D Finish Parallel] at X9.710 Y3.338 Z9.318 depth 0.302 mm (3 points)
+  nc Gouge line 2295 [3D Finish Parallel] at X9.655 Y3.532 Z9.378 depth 0.236 mm (3 points)
+sim: 348108 vertices, max inside 0.217 mm, max outside 0.400 mm, gouge 160 / leftover 0 / unreachable 1158 vertices, 1 findings, sim 507.3 s, compare 9.9 s
+  sim SimGouge at X7.718 Y2.600 Z10.200 depth 0.217 mm (160 points)
+== seed/rf-arc-direction (2 findings)
+nc: 3061 feed moves, 40637 samples, min margin -4.2936 mm, 2096 below drop Z, 163 beyond tolerance (63 within the op tolerance), 1 findings, 4.8 s
+  nc Gouge line 2292 [3D Finish Parallel] at X1.495 Y-0.171 Z9.618 depth 4.294 mm (100 points)
+sim: 352352 vertices, max inside 4.251 mm, max outside 0.400 mm, gouge 19919 / leftover 0 / unreachable 1158 vertices, 1 findings, sim 512.9 s, compare 9.9 s
+  sim SimGouge at X1.100 Y0.000 Z9.650 depth 4.251 mm (19919 points)
+== seed/rf-pocket-low (239 findings)
+nc: 3061 feed moves, 40555 samples, min margin -0.0164 mm, 1991 below drop Z, 57 beyond tolerance (57 within the op tolerance), 239 findings, 4.2 s
+  nc StockToLeave line 361 [3D Pocket1] at X-4.692 Y-9.480 Z11.400 depth 0.250 mm (3 points)
+  nc StockToLeave line 367 [3D Pocket1] at X5.196 Y-9.480 Z11.400 depth 0.100 mm (1 points)
+  nc StockToLeave line 368 [3D Pocket1] at X4.696 Y-9.480 Z11.400 depth 0.250 mm (2 points)
+  nc StockToLeave line 369 [3D Pocket1] at X4.941 Y-9.480 Z11.400 depth 0.200 mm (2 points)
+  nc StockToLeave line 371 [3D Pocket1] at X8.359 Y-6.480 Z11.400 depth 0.250 mm (2 points)
+  nc StockToLeave line 377 [3D Pocket1] at X-8.346 Y-6.480 Z11.400 depth 0.250 mm (3 points)
+  nc StockToLeave line 378 [3D Pocket1] at X-8.592 Y-6.480 Z11.400 depth 0.150 mm (1 points)
+  nc StockToLeave line 380 [3D Pocket1] at X-9.982 Y-3.480 Z11.400 depth 0.300 mm (2 points)
+  nc StockToLeave line 387 [3D Pocket1] at X9.988 Y-3.480 Z11.400 depth 0.300 mm (2 points)
+  nc StockToLeave line 388 [3D Pocket1] at X10.238 Y-3.480 Z11.400 depth 0.100 mm (1 points)
+  ... 229 more
+sim: 348108 vertices, max inside 0.015 mm, max outside 0.400 mm, gouge 0 / leftover 0 / unreachable 1158 vertices, 0 findings, sim 626.4 s, compare 9.7 s
+
+== seed/rf-tool-model (1203 findings)
+nc: 3061 feed moves, 40534 samples, min margin -2.0383 mm, 5686 below drop Z, 5685 beyond tolerance (122 within the op tolerance), 1202 findings, 4.9 s
+  nc Gouge line 1530 [3D Finish Parallel] at X-7.236 Y-11.000 Z8.000 depth 0.444 mm (4 points)
+  nc Gouge line 1531 [3D Finish Parallel] at X-6.141 Y-11.000 Z8.000 depth 0.825 mm (5 points)
+  nc Gouge line 1532 [3D Finish Parallel] at X-5.046 Y-11.000 Z8.000 depth 1.399 mm (5 points)
+  nc Gouge line 1533 [3D Finish Parallel] at X-3.950 Y-11.000 Z8.000 depth 1.920 mm (5 points)
+  nc Gouge line 1534 [3D Finish Parallel] at X-3.649 Y-11.000 Z8.054 depth 1.973 mm (2 points)
+  nc Gouge line 1535 [3D Finish Parallel] at X-3.649 Y-11.000 Z8.304 depth 1.724 mm (7 points)
+  nc Gouge line 1537 [3D Finish Parallel] at X3.787 Y-11.000 Z8.000 depth 1.985 mm (8 points)
+  nc Gouge line 1538 [3D Finish Parallel] at X4.006 Y-11.000 Z8.000 depth 1.896 mm (5 points)
+  nc Gouge line 1539 [3D Finish Parallel] at X5.102 Y-11.000 Z8.000 depth 1.346 mm (5 points)
+  nc Gouge line 1540 [3D Finish Parallel] at X6.197 Y-11.000 Z8.000 depth 0.711 mm (5 points)
+  ... 1192 more
+sim: 334523 vertices, max inside 1.247 mm, max outside 0.037 mm, gouge 57409 / leftover 0 / unreachable 0 vertices, 1 findings, sim 365.3 s, compare 8.9 s
+  sim SimGouge at X6.229 Y-2.100 Z10.300 depth 1.247 mm (57409 points)
+== seed/rest-wall (4 findings)
+nc: 2123 feed moves, 35572 samples, min margin -6.0000 mm, 15 below drop Z, 15 beyond tolerance (0 within the op tolerance), 3 findings, 1.5 s
+  nc Gouge line 2012 [3D Pocket D6 rest] at X1.059 Y-11.387 Z8.000 depth 6.000 mm (2 points)
+  nc Gouge line 2013 [3D Pocket D6 rest] at X1.290 Y-11.137 Z8.000 depth 6.000 mm (12 points)
+  nc Gouge line 2014 [3D Pocket D6 rest] at X1.059 Y-8.387 Z8.000 depth 6.000 mm (1 points)
+sim: 918955 vertices, max inside 0.290 mm, max outside 0.283 mm, gouge 2995 / leftover 0 / unreachable 0 vertices, 1 findings, sim 962.9 s, compare 9.2 s
+  sim SimGouge at X4.290 Y-11.400 Z8.000 depth 0.290 mm (2995 points)
+== seed/rest-missing (0 findings)
+nc: 2118 feed moves, 35547 samples, min margin +0.2000 mm, 0 below drop Z, 0 beyond tolerance (0 within the op tolerance), 0 findings, 1.4 s
+sim: 920071 vertices, max inside 0.000 mm, max outside 0.283 mm, gouge 0 / leftover 0 / unreachable 0 vertices, 0 findings, sim 901.3 s, compare 9.1 s
+
+== seed/rest-floor-missing (3 findings)
+nc: 2028 feed moves, 34973 samples, min margin +0.2000 mm, 0 below drop Z, 0 beyond tolerance (0 within the op tolerance), 0 findings, 1.2 s
+sim: 908935 vertices, max inside 0.398 mm, max outside 2.000 mm, gouge 923 / leftover 19739 / unreachable 1726 vertices, 3 findings, sim 879.8 s, compare 8.6 s
+  sim SimGouge at X-4.398 Y-14.600 Z10.900 depth 0.398 mm (923 points)
+  sim Leftover at X-2.000 Y-14.000 Z6.000 depth 1.800 mm (19682 points)
+  sim Leftover at X-0.800 Y-17.600 Z6.000 depth 1.800 mm (57 points)
+
+== control: rest-floor-missing, ten blocks only (0 findings)
+nc: 2113 feed moves, 35533 samples, min margin +0.2000 mm, 0 below drop Z, 0 beyond tolerance (0 within the op tolerance), 0 findings, 1.2 s
+sim: 920071 vertices, max inside 0.000 mm, max outside 0.283 mm, gouge 0 / leftover 0 / unreachable 0 vertices, 0 findings, sim 887.2 s, compare 8.9 s

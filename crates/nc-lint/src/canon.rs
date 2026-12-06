@@ -21,6 +21,8 @@ pub enum CanonKind {
     Feed,
     Arc,
     Probe,
+    /// A move of an interpreter that reports end positions only (Grbl simulator).
+    Unknown,
 }
 
 /// An interpreter error and the block text it names.

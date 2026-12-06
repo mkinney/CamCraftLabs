@@ -9,11 +9,11 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`nc-lint`](#nc-lint) | Checks a posted NC program against the rules of its control's G-code dialect, and compares it with an independent interpreter | Pilot merged ([report](docs/pilot-report.md)) |
 | [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | In review ([PR #12](https://github.com/mkinney/CamCraftLabs/pull/12)) |
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | In review ([PR #11](https://github.com/mkinney/CamCraftLabs/pull/11)) |
-| `cl-check` | Independent gouge check of 3-axis toolpaths | Planned |
+| `cl-check` | Independent gouge check of 3-axis toolpaths | Pilot in review ([PR #21](https://github.com/mkinney/CamCraftLabs/pull/21), [report](docs/clcheck-report.md)) |
 
 ### nc-lint
 
-Build it, then lint one or more programs with a rule set (one TOML file for each control, in [`rules/`](rules)):
+Build it, then lint one or more programs with a rule set (one TOML file for each control, in [`rules/`](rules); `rules/grbl.toml` covers Grbl 1.1):
 
 ```sh
 cargo build --release -p nc-lint
@@ -36,6 +36,21 @@ python3 -I pilot/run-pilot.py <camcraft-checkout> rs274-output.txt              
 ```
 
 `run-pilot.py` writes the results to `pilot/results/`. The noise list holds the known dialect differences that are not faults.
+
+### Findings (shared form)
+
+Every tool reports a finding in one form (crate `findings`): what and where, why it matters (with the source and, when measured, the value against the limit), severity (`unsafe`, `will fail`, `costly`, `note`), suggestions with their trade-offs (or the reason that no safe fix exists), and a stable rule id. `nc-lint lint --format text|markdown|json` prints it. Example, for `G01 X5` with no feed rate set (Fanuc 0i-F rule set):
+
+```
+a.nc:1: will fail [FANUC-0IF-MC-03] G01 without a F word in this or an earlier block
+    block: G01 X5
+    why: A G01 cutting move needs a feed rate. F is modal, but the first G01 must have an F in it or earlier; otherwise the control stops with an alarm.
+    source: D74F-0210-PB11-02.1-2018 p.99
+    suggestion 1: Add an F word to this block or an earlier one.
+        trade-off: The feed must suit the tool and the material; take it from your cutting data.
+```
+
+`cl-check` and the formula checks will emit the same form when their pull requests merge (CamCraftLabs#34 stays open for them).
 
 ### ncfacts
 

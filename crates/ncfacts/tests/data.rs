@@ -29,8 +29,35 @@ fn committed_data_loads_and_validates() {
         assert!(controls.contains(&c), "{c}: pilot control missing");
         assert_eq!(set.by_control(c).count(), n, "{c}: fact count");
     }
-    let pilot: usize = want.iter().map(|(_, n)| n).sum();
-    assert_eq!(pilot, 14655);
+}
+
+#[test]
+fn every_control_file_has_a_pinned_count() {
+    // A control file that no test pins (this file or a data_batch_<n>.rs) would load and pass.
+    // The batch files are scanned as text, so batches can still land in any order.
+    let tests = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests");
+    let mut pinned = String::new();
+    for e in std::fs::read_dir(&tests).unwrap_or_else(|e| panic!("{e}")) {
+        let p = e.unwrap_or_else(|e| panic!("{e}")).path();
+        let name = p.file_name().and_then(|n| n.to_str()).unwrap_or("");
+        if name == "data.rs" || (name.starts_with("data_batch_") && name.ends_with(".rs")) {
+            pinned.push_str(&std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("{e}")));
+        }
+    }
+    let set = FactSet::load_dir(&data_dir()).unwrap_or_else(|e| panic!("{e}"));
+    for c in set.controls() {
+        assert!(
+            pinned.contains(&format!("(\"{c}\", ")),
+            "{c}: no pinned count in any test"
+        );
+    }
+}
+
+#[test]
+fn message_manual_with_no_open_license_exports_nothing() {
+    // docs/ncfacts-audit/batch-1.md e: every fact of this control is a message-list entry.
+    let set = FactSet::load_dir(&data_dir()).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(set.by_control("agie-agievision").count(), 0);
 }
 
 #[test]

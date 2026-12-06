@@ -12,6 +12,11 @@ kind = "decimal_point"
 words = ["X", "Y", "Z"]
 fact = "An X, Y or Z value without a decimal point is read in the smallest unit (0.0001 in or 0.001 mm), so whole values need a decimal point."
 source = { doc = "Mill-ProgrammingWorkbook-2015", page = 34 }
+impact = "will_fail"
+why = "The control reads a whole number without a decimal point as the smallest unit, so X10 moves 0.010 mm instead of 10 mm. The move is wrong by a factor of 1000 and the part is scrapped."
+suggest = [
+  { fix = "Write a decimal point after every whole X, Y or Z value (X10.).", trade_off = "Longer program text; no cost on the machine." },
+]
 
 [[rule]]
 id = "HAAS-NGC-MILL-02"
@@ -20,6 +25,11 @@ letter = "M"
 max = 1
 fact = "A block may hold only one M code."
 source = { doc = "96-8210-RevV-2025-12", page = 236 }
+impact = "will_fail"
+why = "The control takes one M code in a block. A second one is rejected or ignored, so a coolant or spindle command may not happen."
+suggest = [
+  { fix = "Move the extra M code to its own block.", trade_off = "One more block; the commands run one after the other, not together." },
+]
 
 [[rule]]
 id = "HAAS-NGC-MILL-03"
@@ -35,6 +45,11 @@ groups = [
 ]
 fact = "Several G codes may share a block only when they belong to different modal groups (groups from the G-code table, p.351-354)."
 source = { doc = "96-8210-RevV-2025-12", page = 236 }
+impact = "will_fail"
+why = "Two G codes of one modal group in a block contradict each other (for example G90 and G91). The control alarms or keeps only one, so the program may run in the wrong mode."
+suggest = [
+  { fix = "Keep only the G code you mean in this block.", trade_off = "The other mode must be set in another block if you need it." },
+]
 
 [[rule]]
 id = "HAAS-NGC-MILL-04"
@@ -45,6 +60,11 @@ any_of = ["F"]
 scope = "modal"
 fact = "Linear interpolation G01 needs a feed rate F."
 source = { doc = "96-8210-RevV-2025-12", page = 238 }
+impact = "will_fail"
+why = "A G01 cutting move needs a feed rate. Without one the control stops with an alarm, or moves at a feed that was left from an earlier block."
+suggest = [
+  { fix = "Add an F word to this block or an earlier one.", trade_off = "The feed must suit the tool and the material; take it from your cutting data." },
+]
 
 [[rule]]
 id = "HAAS-NGC-MILL-05"
@@ -54,6 +74,12 @@ any_of = ["H"]
 nonzero = true
 fact = "Tool length compensation G43/G44 needs a non-zero H word that selects the length offset."
 source = { doc = "96-8210-RevV-2025-12", page = 380 }
+impact = "unsafe"
+why = "Tool length compensation G43 with H0 (or without H) uses no length offset. The tool tip is then at the wrong height, which can crash the tool into the part or the table."
+suggest = [
+  { fix = "Set H to the offset number of the tool that is loaded.", trade_off = "The offset must have been measured; a wrong number is as bad as none.", sure = false },
+  { fix = "Use G49 if the program should run without length compensation.", trade_off = "Only right when the Z values are already for the spindle gauge line.", sure = false },
+]
 
 [[rule]]
 id = "HAAS-NGC-MILL-06"
@@ -62,6 +88,11 @@ triggers = ["G41", "G42"]
 any_of = ["D"]
 fact = "Cutter compensation G41/G42 needs a D word that selects the diameter or radius offset."
 source = { doc = "96-8210-RevV-2025-12", page = 249 }
+impact = "will_fail"
+why = "Cutter compensation G41/G42 needs a D word to pick the diameter offset. Without it the control alarms, or compensates with the wrong value, and the wall is cut too thick or too thin."
+suggest = [
+  { fix = "Add D with the offset number of the cutter in use.", trade_off = "The offset must hold the real diameter or radius.", sure = false },
+]
 
 [[rule]]
 id = "HAAS-NGC-MILL-07"
@@ -72,12 +103,24 @@ first = ["R"]
 second = ["I", "J", "K"]
 fact = "An arc is given either by its centre (I/J/K) or by its radius R, not by both."
 source = { doc = "Mill-ProgrammingWorkbook-2015", page = 41 }
+impact = "will_fail"
+why = "An arc is described either by its centre (I/J/K) or by its radius R. With both, the control alarms or picks one, and the arc may be a different one than you meant."
+suggest = [
+  { fix = "Keep I/J/K and remove R.", trade_off = "I/J/K are exact for any arc, including a full circle; the numbers are harder to read." },
+  { fix = "Keep R and remove I/J/K.", trade_off = "Easier to read; not valid for a full circle, and the sign of R picks the short or the long arc." },
+]
 
 [[rule]]
 id = "HAAS-NGC-MILL-08"
 kind = "full_circle_r"
 fact = "A full 360-degree arc must be given with I/J/K; R cannot describe it."
 source = { doc = "Mill-ProgrammingWorkbook-2015", page = 76 }
+impact = "will_fail"
+why = "A radius R does not say where the centre is when the end point is the start point, so a full circle cannot be described with R. The control alarms or draws no arc."
+suggest = [
+  { fix = "Describe the circle with I/J (centre offset from the start point) and remove R.", trade_off = "You must work out the centre offset." },
+  { fix = "Split the circle in two half arcs with R.", trade_off = "Two blocks; a small seam at the split point." },
+]
 
 [[rule]]
 id = "HAAS-NGC-MILL-09"
@@ -86,6 +129,11 @@ triggers = ["G73", "G74", "G76", "G77", "G81", "G82", "G83", "G84", "G85", "G86"
 any_of = ["Z"]
 fact = "Each drilling, tapping and boring canned cycle needs the hole-bottom Z in the block that commands it (cycle pages 403 to 418; G81 cited)."
 source = { doc = "96-8210-RevV-2025-12", page = 409 }
+impact = "will_fail"
+why = "A drilling, tapping or boring cycle needs the hole bottom (Z) in the block that starts it. Without Z the control alarms, or drills to a depth left from earlier."
+suggest = [
+  { fix = "Add the Z of the hole bottom to the cycle block.", trade_off = "The depth must clear the part and the fixture." },
+]
 
 [[rule]]
 id = "HAAS-NGC-MILL-10"
@@ -95,3 +143,6 @@ any_of = ["T"]
 scope = "modal"
 fact = "A tool change M06 needs the tool number T in the same block or an earlier block."
 source = { doc = "Mill-ProgrammingWorkbook-2015", page = 125 }
+impact = "will_fail"
+why = "M06 changes the tool, and T says which one. With no T given the control changes to whatever it holds in its modal T, or alarms, so the wrong tool can end up in the spindle."
+no_safe_suggestion = "Only the programmer knows which tool the operation needs, so no fix can be suggested safely; add the T word of the tool."
