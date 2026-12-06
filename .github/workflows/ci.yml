@@ -23,3 +23,15 @@ jobs:
         run: cargo clippy --all-targets -- -D warnings
       - if: steps.ws.outputs.present == 'true'
         run: cargo test --all
+  kgf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install poppler (pdftotext, pdfinfo)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+      - name: Unit tests
+        working-directory: tools/kgf
+        run: python -m unittest discover -s tests -t . -v

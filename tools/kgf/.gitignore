@@ -1,0 +1,8 @@
+# Page text of manuals and the manuals themselves never enter the repository.
+kgf-work/
+*.pdf
+*.facts.jsonl
+*.verified.jsonl
+__pycache__/
+*.egg-info/
+build/
