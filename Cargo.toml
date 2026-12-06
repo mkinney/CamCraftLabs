@@ -1,6 +1,8 @@
 [workspace]
 resolver = "3"
-members = ["crates/nc-lint"]
+members = ["crates/nc-lint", "crates/formulas"]
+# The CamCraft cross-check needs a local clone of CamCraft; it is its own workspace.
+exclude = ["harness"]
 
 [workspace.package]
 edition = "2024"

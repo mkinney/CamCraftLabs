@@ -1,0 +1,18 @@
+[package]
+name = "camcraft-oracle"
+version = "0.1.0"
+description = "Checks CamCraft's own formula functions against the independent formulas crate"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+publish = false
+
+# Its own workspace: it needs a local clone of CamCraft (harness/run.sh makes one in the
+# gitignored scratch/), so it is not part of the CamCraftLabs workspace or of CI.
+[workspace]
+
+[dependencies]
+formulas = { path = "../../crates/formulas" }
+camcraft-tools = { path = "../../scratch/camcraft/crates/tools" }
+camcraft-motion = { path = "../../scratch/camcraft/crates/motion" }
+camcraft-geometry = { path = "../../scratch/camcraft/crates/geometry" }

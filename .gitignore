@@ -2,3 +2,4 @@
 **/target
 .DS_Store
 /scratch
+/harness/*/Cargo.lock
