@@ -73,6 +73,35 @@ fn tool_without_flute_length() {
 }
 
 #[test]
+fn other_milling_kinds_need_a_flute_length_too() {
+    for kind in [
+        "ball_nose",
+        "bull_nose",
+        "reamer",
+        "counterbore",
+        "t_slot",
+        "dovetail",
+    ] {
+        let mut t = tool("T", 1);
+        t["tool"]["kind"] = json!(kind);
+        t["tool"]["flute_len"] = json!(0.0);
+        assert_eq!(
+            rules_of(vec![op("A", "T", 2.0, 1200.0), t]),
+            ["PRJ-TOOL-04"],
+            "{kind}"
+        );
+    }
+}
+
+#[test]
+fn lathe_tools_have_no_flute_length_rule() {
+    let mut t = tool("T", 1);
+    t["tool"]["kind"] = json!("turning");
+    t["tool"]["flute_len"] = json!(0.0);
+    assert!(rules_of(vec![op("A", "T", 2.0, 1200.0), t]).is_empty());
+}
+
+#[test]
 fn stepdown_deeper_than_flutes() {
     assert_eq!(
         rules_of(vec![op("A", "EM6", 20.0, 1200.0), tool("EM6", 1)]),

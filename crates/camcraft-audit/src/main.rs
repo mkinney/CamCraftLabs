@@ -1,3 +1,4 @@
+//! Entry point of the MCP server; follows the public MCP stdio transport (JSON-RPC lines) as CamCraft uses it.
 //! `camcraft-audit mcp [--rules-dir <dir>] [--root <dir>]`: the MCP server on
 //! stdin and stdout. Nothing else is written to stdout; errors go to stderr.
 

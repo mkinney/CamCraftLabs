@@ -45,3 +45,20 @@ message = "P word with no"
 code = "G83"
 class = "dialect"
 reason = "Haas G83 takes P as a dwell at the hole bottom; LinuxCNC rejects P on G83."
+
+# PathPilot (Tormach) is built on LinuxCNC but adds its own M codes above the
+# M100-M199 user range of stock LinuxCNC. Each needs its own exact entry.
+
+[[noise]]
+id = "pathpilot-m207-tsc-on"
+message = "M-code greater than 199"
+code = "M207"
+class = "dialect"
+reason = "PathPilot M207 turns through-spindle coolant on (TC-Supported-M-Codes-Reference p1); stock LinuxCNC has no M code above 199."
+
+[[noise]]
+id = "pathpilot-m210-tsc-off"
+message = "M-code greater than 199"
+code = "M210"
+class = "dialect"
+reason = "PathPilot M210 turns through-spindle coolant off on the 1500MX (TC-Supported-M-Codes-Reference p1); stock LinuxCNC has no M code above 199."

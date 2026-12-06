@@ -1,7 +1,10 @@
 """Pilot driver: runs `nc-lint lint` and `nc-lint readback` over the files of
 pilot/targets.tsv and writes pilot/results/. Standard library only.
 
-usage: python3 -I pilot/run-pilot.py <camcraft-checkout> <rs274-output.txt>
+usage: python3 -I pilot/run-pilot.py <camcraft-checkout> <rs274-output.txt> [<targets.tsv> <results-dir>]
+
+The optional pair runs another target list (for example
+pilot/controls/targets.tsv) and writes its results to another directory.
 
 <rs274-output.txt> is the text that pilot/rs274-readback.sh collects: for each
 file a line `=== <path>` and then the rs274 output for it.
@@ -16,8 +19,8 @@ ROOT = os.path.dirname(HERE)
 BIN = os.path.join(ROOT, "target", "release", "nc-lint")
 
 
-def targets():
-    with open(os.path.join(HERE, "targets.tsv")) as f:
+def targets(path):
+    with open(path) as f:
         for line in f:
             if line.startswith("#") or not line.strip():
                 continue
@@ -44,12 +47,13 @@ def run(args):
 
 def main():
     src, canon_file = sys.argv[1], sys.argv[2]
+    tsv = sys.argv[3] if len(sys.argv) > 3 else os.path.join(HERE, "targets.tsv")
+    res = sys.argv[4] if len(sys.argv) > 4 else os.path.join(HERE, "results")
     canon = split_canon(open(canon_file).read())
-    res = os.path.join(HERE, "results")
     cdir = os.path.join(ROOT, "scratch", "canon")
     os.makedirs(res, exist_ok=True)
     lint_out, rb_out, times = [], [], []
-    for path, rules, _ in targets():
+    for path, rules, _ in targets(tsv):
         nc = os.path.join(src, path)
         ms_lint = 0.0
         if rules != "-":

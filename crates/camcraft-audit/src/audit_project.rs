@@ -65,6 +65,8 @@ pub fn audit(text: &str, label: &str) -> Result<Vec<Finding>, String> {
         .as_array()
         .ok_or_else(|| format!("{label}: no `entities` list; not a CamCraft project"))?;
     let kind = |e: &&Value, k: &str| e["kind"].as_str() == Some(k);
+    // Keyed by name: CamCraft's tool names are unique in a project, so a repeat
+    // would be a hand-edited file and the later one wins.
     let tools: BTreeMap<&str, &Value> = entities
         .iter()
         .filter(|e| kind(e, "tool"))
@@ -110,10 +112,25 @@ fn number(v: &Value, key: &str) -> Option<f64> {
     v[key].as_f64().filter(|x| x.is_finite())
 }
 
+/// Kinds that are not a rotating cutter with flutes (lathe, EDM, cutting-head
+/// and probe tools). Every other kind, milling or drilling, needs a flute length.
+const NOT_FLUTED: [&str; 10] = [
+    "turning",
+    "groove",
+    "thread",
+    "form",
+    "probe",
+    "torch",
+    "waterjet",
+    "laser",
+    "electrode",
+    "wire",
+];
+
 fn is_cutter(tool: &Value) -> bool {
     tool["kind"]
         .as_str()
-        .is_some_and(|k| k.contains("mill") || k.contains("drill") || k.contains("tap"))
+        .is_some_and(|k| !NOT_FLUTED.iter().any(|n| k.contains(n)))
 }
 
 fn check_tool(label: &str, name: &str, tool: &Value, used: bool) -> Vec<Finding> {

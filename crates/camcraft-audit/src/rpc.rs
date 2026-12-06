@@ -51,6 +51,8 @@ pub fn serve(server: &Server, input: impl BufRead, mut out: impl Write) -> std::
         if line.trim().is_empty() {
             continue;
         }
+        // `lines()` has already buffered the whole line, so this answers an
+        // oversize line but does not bound memory (see the decision file).
         let reply = if line.len() > MAX_LINE {
             Some(error(&Value::Null, -32600, "request line too long"))
         } else {

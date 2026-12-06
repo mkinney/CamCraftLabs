@@ -208,6 +208,37 @@ fn audit_project_reads_a_camproj_by_path() {
 }
 
 #[test]
+fn findings_are_capped_with_a_note() {
+    let dir = std::env::temp_dir().join(format!("camcraft-audit-cap-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let p = dir.join("many.camproj");
+    let ent: Vec<Value> = (0..250)
+        .map(|i| {
+            json!({ "name": format!("T{i}"), "kind": "tool", "tool": {
+            "kind": "end_mill", "diameter": 6.0, "flute_len": 15.0, "number": i + 1 } })
+        })
+        .collect();
+    std::fs::write(&p, json!({ "version": 85, "entities": ent }).to_string()).unwrap();
+    let mut s = Session::start(&[]);
+    s.handshake();
+    let r = s.call("audit_project", json!({ "path": p.to_str().unwrap() }));
+    let res = &r["result"];
+    assert_eq!(
+        res["structuredContent"]["findings"]
+            .as_array()
+            .map(Vec::len),
+        Some(200)
+    );
+    assert!(
+        res["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("50 more finding(s)")
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn garbage_line_gets_a_parse_error_and_the_session_goes_on() {
     let mut s = Session::start(&[]);
     let stdin = s.child.stdin.as_mut().unwrap();

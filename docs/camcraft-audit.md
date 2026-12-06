@@ -42,7 +42,7 @@ CamCraft starts an external MCP server from an entry in `prefs.json` (the machin
 }
 ```
 
-The tools then appear as `audit__audit_nc` and `audit__audit_project`. Leave `allowCloudData` off: findings echo lines of your program. The server needs no environment variables.
+The tools then appear as `audit__audit_nc` and `audit__audit_project`. Leave `allowCloudData` off: findings echo lines of your program. (CamCraft stores this field but does not enforce it yet, so it is not a protection by itself.) Pass absolute paths in `path`: a relative path resolves against the server's working directory, which CamCraft does not document. The server needs no environment variables.
 
 What CamCraft passes (found in CamCraft `crates/app/src/mcp/external_client.rs` on main, 2026-12-06): `initialize` with empty `capabilities` (no roots, no sampling), then `tools/call` with `{name, arguments}` and nothing else. **No project, no path, no open document.** So an agent must supply the input: it saves the project (`save_project`, which gives the path) or posts (`post`, which returns the written files), then passes the path. Each call has 60 seconds; a line may be 16 MiB.
 
