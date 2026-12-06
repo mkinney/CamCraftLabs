@@ -100,6 +100,12 @@ class PlanTests(unittest.TestCase):
         self.assertIn("1501 lines", plan.skip_reason(1501, 5, lim))
         self.assertIn("no mutants", plan.skip_reason(5, 0, lim))
 
+    def test_exit_note(self):
+        for normal in (0, 2, 3):  # all caught, some missed, some timed out
+            self.assertEqual(plan.exit_note(normal, "x"), "")
+        self.assertIn("baseline", plan.exit_note(4, "x"))
+        self.assertIn("exit 1", plan.exit_note(1, "x"))
+
     def test_private_data_reason(self):
         why = plan.private_data_reason("HEAD:crates/app/tests/a.rs\nHEAD:crates/app/tests/b.rs\n")
         self.assertEqual(why, "2 test file(s) read testdata/models, which this check does not use")

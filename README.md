@@ -11,7 +11,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | In review ([PR #11](https://github.com/mkinney/CamCraftLabs/pull/11)) |
 | [`never-crash`](docs/never-crash.md) | Property and fuzz tests that check CamCraft's never-crash rule through its public crates | In review |
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) from accepted reports, with software checks beside it | Prototype, local page only (CamCraftLabs#39) |
-| [`mutation-check`](docs/mutation-check.md) | Asks whether the tests of a CamCraft PR would notice a wrong changed line (`cargo-mutants` on the diff), and reports in the shared findings form | In review (replay on 10 merged PRs in the doc) |
+| [`mutation-check`](docs/mutation-check.md) | Asks whether the tests of a CamCraft PR would notice a wrong changed line (`cargo-mutants` on the diff), and reports in the shared findings form | In review (replay on 11 merged PRs in the doc) |
 | `cl-check` | Independent gouge check of 3-axis toolpaths | Pilot in review ([PR #21](https://github.com/mkinney/CamCraftLabs/pull/21), [report](docs/clcheck-report.md)) |
 | [`refs`, `formulas`](docs/refs.md) | Open-access references and published formula facts as data; a crate of the formulas, and a harness that checks CamCraft's own functions against them | In review (CamCraftLabs#20, part 1; [results](harness/camcraft-oracle/results.md)) |
 

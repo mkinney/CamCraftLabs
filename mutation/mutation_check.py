@@ -100,8 +100,8 @@ def check_crate(repo, crate, files, base, head, limits, out, deadline, list_only
     done = res["caught"] + res["timeout"] + res["unviable"] + len(res["missed"])
     if timed_out:
         res["note"] = f"stopped at the time limit: {done} of {res['total']} tested"
-    elif code in (2, 4):
-        res["note"] = "baseline failed or cargo-mutants error (exit %d); see %s" % (code, mout)
+    else:
+        res["note"] = plan.exit_note(code, mout.name)
     return res
 
 

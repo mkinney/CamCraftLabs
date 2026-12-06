@@ -81,6 +81,17 @@ def skip_reason(diff_lines: int, mutants: int, limits: Limits):
     return None
 
 
+def exit_note(code: int, out_name: str) -> str:
+    """cargo-mutants's exit code -> a note ('' when the run was normal).
+    Its book: 0 all caught, 2 some missed, 3 some timed out (normal results);
+    1 usage error, 4 the unmutated baseline failed."""
+    if code in (0, 2, 3):
+        return ""
+    if code == 4:
+        return f"the tests fail without any mutant (baseline); see {out_name}/"
+    return f"cargo-mutants failed (exit {code}); see {out_name}/"
+
+
 def package_name(cargo_toml: str):
     """The `name` of the [package] table, or None."""
     in_pkg = False
