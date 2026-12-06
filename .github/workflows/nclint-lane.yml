@@ -1,0 +1,95 @@
+# nc-lint lane (CamCraftLabs#7): lints every posted program of NeoTech/Camcraft
+# (goldens and catalog) with the rule set of its post family, every night
+# against CamCraft `main`. The lint job is the gate; the rs274 read-back job is
+# non-blocking. CamCraft is cloned read-only (sparse, no credentials kept).
+name: nc-lint lane
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+    inputs:
+      camcraft_ref:
+        description: NeoTech/Camcraft branch, tag or commit
+        default: main
+  pull_request:
+    paths:
+      - ".github/workflows/nclint-lane.yml"
+      - "Cargo.*"
+      - "crates/nc-lint/**"
+      - "lane/**"
+      - "pilot/rs274-noise.toml"
+      - "rules/**"
+permissions:
+  contents: read
+env:
+  CAMCRAFT_REF: ${{ inputs.camcraft_ref || 'main' }}
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: NeoTech/Camcraft
+          ref: ${{ env.CAMCRAFT_REF }}
+          path: camcraft
+          persist-credentials: false
+          sparse-checkout: |
+            examples/catalog
+            crates/app/tests/golden/nc
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release
+      - name: Lint CamCraft goldens and catalog, with seeded faults
+        run: |
+          label="NeoTech/Camcraft $CAMCRAFT_REF @ $(git -C camcraft rev-parse --short HEAD)"
+          target/release/nc-lint lane camcraft --faults lane/seeded-faults.toml \
+            --report lane-report.md --label "$label"
+      - name: A seeded fault in a copy of a golden fails the lane
+        run: |
+          mkdir -p faulty/crates/app/tests/golden faulty/examples
+          cp -r camcraft/crates/app/tests/golden/nc faulty/crates/app/tests/golden/
+          cp -r camcraft/examples/catalog faulty/examples/
+          f=faulty/crates/app/tests/golden/nc/drill_peck.nc
+          sed -i 's/^\(G73 .*\) Q18\. /\1 /' "$f"
+          grep -q '^G73 X20\. Y10\. Z-24\. R0\. F60\.' "$f" || { echo "fault not applied"; exit 1; }
+          if target/release/nc-lint lane faulty > faulty-run.txt; then
+            cat faulty-run.txt; echo "the lane passed on a faulty golden"; exit 1
+          fi
+          cat faulty-run.txt
+          grep -q 'drill_peck.nc:16: error\[FANUC-0IF-MC-06\]' faulty-run.txt
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nclint-lane-report
+          path: |
+            lane-report.md
+            faulty-run.txt
+          if-no-files-found: ignore
+
+  readback:
+    # Non-blocking: a red read-back does not fail the workflow.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: NeoTech/Camcraft
+          ref: ${{ env.CAMCRAFT_REF }}
+          path: camcraft
+          persist-credentials: false
+          sparse-checkout: |
+            examples/catalog
+            crates/app/tests/golden/nc
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release
+      - name: rs274 read-back (LinuxCNC in a throwaway container)
+        run: sh lane/readback.sh camcraft readback-out -
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nclint-lane-readback
+          path: |
+            readback-out/readback.md
+            readback-out/readback.txt
+          if-no-files-found: ignore

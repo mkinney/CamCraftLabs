@@ -1,0 +1,155 @@
+# Seeded faults for the nc-lint lane (CamCraftLabs#7): one or more per rule.
+#
+# `nc-lint lane --faults` puts each fault into an in-memory copy of a real
+# CamCraft program (the first `find` becomes `replace`) and lints the copy with
+# the program's rule set. The lane fails unless the named rule fires with
+# severity error. A rule may be `error` only when it has a fault here (test
+# `every_error_rule_has_a_seeded_fault`).
+#
+# Anchors are whole blocks with their line ends, so that a fault cannot land in
+# a longer word by accident. If CamCraft changes a program so that `find` is no
+# longer in it, the lane fails with "not found": update the anchor here.
+
+# --- Fanuc 0i-F mill ---------------------------------------------------------
+
+[[fault]]
+rule = "FANUC-0IF-MC-01"
+file = "crates/app/tests/golden/nc/contour_disc_hole.nc"
+find = "\nG01 X40. Y-3. Z-2. F500.\n"
+replace = "\nG01 X40 Y-3. Z-2. F500.\n"
+what = "X40 without a decimal point"
+
+[[fault]]
+rule = "FANUC-0IF-MC-02"
+file = "crates/app/tests/golden/nc/drill_peck.nc"
+find = "\nO0001 (VMC 3-AXIS)\n"
+replace = "\nO12345 (VMC 3-AXIS)\n"
+what = "program number above 9999"
+
+[[fault]]
+rule = "FANUC-0IF-MC-03"
+file = "crates/app/tests/golden/nc/slot_fullwidth_centerline.nc"
+find = "\nG01 X0. Y0. Z-3. F100.\n"
+replace = "\nG01 X0. Y0. Z-3.\n"
+what = "first G01 without any F"
+
+[[fault]]
+rule = "FANUC-0IF-MC-04"
+file = "crates/app/tests/golden/nc/contour_disc_hole.nc"
+find = "\nG01 X42.458 Y-4.861 Z-2. F100.\n"
+replace = "\nG01 X42.458 Y-4.861 Z-2. F0.\n"
+what = "feed F0."
+
+[[fault]]
+rule = "FANUC-0IF-MC-05"
+file = "crates/app/tests/golden/nc/contour_disc_hole.nc"
+find = "\nG02 X-3. Y0. Z-2. I0. J3. F500.\n"
+replace = "\nG02 X-3. Y0. Z-2. F500.\n"
+what = "arc with neither R nor I/J/K"
+
+[[fault]]
+rule = "FANUC-0IF-MC-06"
+file = "crates/app/tests/golden/nc/drill_peck.nc"
+find = "\nG73 X20. Y10. Z-24. R0. Q18. F60.\n"
+replace = "\nG73 X20. Y10. Z-24. R0. F60.\n"
+what = "G73 without Q"
+
+[[fault]]
+rule = "FANUC-0IF-MC-07"
+file = "crates/app/tests/golden/nc/drill_peck.nc"
+find = "\nG73 X20. Y10. Z-24. R0. Q18. F60.\nG80\n"
+replace = "\nG73 X20. Y10. Z-24. R0. Q18. F60.\nG28 Z0.\nG80\n"
+what = "G28 while the canned cycle is active"
+
+[[fault]]
+rule = "FANUC-0IF-MC-08"
+file = "crates/app/tests/golden/nc/contour_control_comp.nc"
+find = "\nG01 G41 X5. Y0. Z2.5 D01 F800.\n"
+replace = "\nG01 G41 X5. Y0. Z2.5 D01 F800.\nG18\n"
+what = "plane change while G41 is active"
+
+[[fault]]
+rule = "FANUC-0IF-MC-09"
+file = "crates/app/tests/golden/nc/contour_disc_hole.nc"
+find = "\nG02 X-3. Y0. Z-2. I0. J3. F500.\n"
+replace = "\nG02 X-3. Y0. Z-2. I0. J3. F500.\nG40 X-3. Y1.\n"
+what = "G40 in G02 mode"
+
+[[fault]]
+rule = "FANUC-0IF-MC-10"
+file = "crates/app/tests/golden/nc/drill_peck.nc"
+find = "\nG00 Z6.\n"
+replace = "\nG00 Z\n"
+what = "address Z with no number"
+
+# --- Haas NGC mill -----------------------------------------------------------
+
+[[fault]]
+rule = "HAAS-NGC-MILL-01"
+file = "crates/app/tests/golden/nc/haas/contour_disc_hole.nc"
+find = "\nG1 X40. Y-3. Z-2. F500.\n"
+replace = "\nG1 X40. Y-3 Z-2. F500.\n"
+what = "Y-3 without a decimal point"
+
+[[fault]]
+rule = "HAAS-NGC-MILL-02"
+file = "crates/app/tests/golden/nc/haas/face_square_40x40.nc"
+find = "\nM9\n"
+replace = "\nM9 M5\n"
+what = "two M codes in one block"
+
+[[fault]]
+rule = "HAAS-NGC-MILL-03"
+file = "crates/app/tests/golden/nc/haas/contour_disc_hole.nc"
+find = "\nG1 X40. Y-3. Z-2. F500.\n"
+replace = "\nG0 G1 X40. Y-3. Z-2. F500.\n"
+what = "G0 and G1 in one block"
+
+[[fault]]
+rule = "HAAS-NGC-MILL-04"
+file = "crates/app/tests/golden/nc/haas/slot_fullwidth_centerline.nc"
+find = "\nG1 X0. Y0. Z-3. F100.\n"
+replace = "\nG1 X0. Y0. Z-3.\n"
+what = "first G1 without any F"
+
+[[fault]]
+rule = "HAAS-NGC-MILL-05"
+file = "crates/app/tests/golden/nc/haas/contour_disc_hole.nc"
+find = "\nG43 H2\n"
+replace = "\nG43 H0\n"
+what = "G43 with H0"
+
+[[fault]]
+rule = "HAAS-NGC-MILL-06"
+file = "crates/app/tests/golden/nc/haas/contour_control_comp.nc"
+find = "\nG1 G41 X5. Y0. Z2.5 D1 F800.\n"
+replace = "\nG1 G41 X5. Y0. Z2.5 F800.\n"
+what = "G41 without D"
+
+[[fault]]
+rule = "HAAS-NGC-MILL-07"
+file = "crates/app/tests/golden/nc/haas/contour_disc_hole.nc"
+find = "\nG2 X0. Y23. Z-2. I3. J0. F500.\n"
+replace = "\nG2 X0. Y23. Z-2. R3. I3. J0. F500.\n"
+what = "arc with both R and I/J"
+
+[[fault]]
+rule = "HAAS-NGC-MILL-08"
+file = "crates/app/tests/golden/nc/haas/contour_disc_hole.nc"
+find = "\nG2 X-3. Y0. Z-2. I0. J3. F500.\n"
+replace = "\nG2 X0. Y-3. Z-2. R3. F500.\n"
+what = "full circle (end point = start point) with R"
+
+[[fault]]
+rule = "HAAS-NGC-MILL-09"
+file = "crates/app/tests/golden/nc/haas/drill_peck.nc"
+find = "\nG73 X20. Y10. Z-24. R0. Q18. F60.\n"
+replace = "\nG73 X20. Y10. R0. Q18. F60.\n"
+what = "G73 without the hole-bottom Z"
+
+[[fault]]
+rule = "HAAS-NGC-MILL-10"
+file = "crates/app/tests/golden/nc/haas/contour_disc_hole.nc"
+find = "\nT2 M6\n"
+replace = "\nM6\n"
+what = "M6 with no T in this or an earlier block"
