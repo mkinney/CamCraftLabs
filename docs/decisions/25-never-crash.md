@@ -56,6 +56,8 @@ Usage and triage: [`docs/never-crash.md`](../never-crash.md).
 
 **Why.** The short lane is minutes. The 15 s fuzz smoke also checks that the fuzz crate builds. The nightly run has the time for the real search.
 
+Fuzz runs without a sanitizer (`--sanitizer none`) and with 2 build jobs: the first CI run with AddressSanitizer was killed while it built the kernel crates (exit 143). Panics, overflow checks and the harness properties still abort the run; only memory errors in `unsafe` code would be missed.
+
 **Dropped.** Fuzzing on every pull request for minutes: the cost does not buy more at that length.
 
 **Cost to change.** Low: two numbers in the workflow.

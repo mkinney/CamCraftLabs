@@ -40,7 +40,7 @@ fuzz)
   secs=${2:-120}
   for t in $(sed -n 's/^name = "\(.*\)"$/\1/p' Cargo.toml | grep -v '^never-crash-fuzz$'); do
     mkdir -p "../corpus/$t"
-    cargo +nightly fuzz run "$t" "../corpus/$t" -- -max_total_time="$secs" -timeout=30
+    cargo +nightly fuzz run --sanitizer none "$t" "../corpus/$t" -- -max_total_time="$secs" -timeout=30
   done
   ;;
 keep)

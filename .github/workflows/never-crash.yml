@@ -54,8 +54,13 @@ jobs:
 
   fuzz:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     env:
       FUZZ_SECS: ${{ github.event_name == 'pull_request' && '15' || '300' }}
+      # The first run died while it built the kernel crates (exit 143, out of
+      # memory on the runner): fewer parallel rustc jobs, and no sanitizer
+      # (Rust code is memory-safe; panics and overflow checks still abort).
+      CARGO_BUILD_JOBS: "2"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
