@@ -10,8 +10,8 @@ Audit of batch 6 of the full ncfacts export (CamCraftLabs#2): 13 controls, `okum
 | okuma-osp-e100m | 2992 | 2792 | 2689 | 2 | 4 | 0 | 200 | 15 | 88 | 0 | 0 | 0 |
 | okuma-osp-p200l | 2306 | 2080 | 1926 | 1 | 1 | 0 | 226 | 59 | 95 | 0 | 0 | 0 |
 | okuma-osp-p200m | 2774 | 2628 | 2538 | 9 | 6 | 0 | 146 | 12 | 78 | 0 | 0 | 0 |
-| okuma-osp-p300 | 382 | 335 | 157 | 0 | 0 | 0 | 47 | 2 | 176 | 0 | 0 | 0 |
-| okuma-osp-u100l | 1756 | 1451 | 1114 | 11 | 1 | 0 | 305 | 0 | 337 | 0 | 0 | 0 |
+| okuma-osp-p300 | 382 | 335 | 156 | 0 | 0 | 0 | 47 | 2 | 177 | 0 | 0 | 0 |
+| okuma-osp-u100l | 1756 | 1451 | 1109 | 11 | 1 | 0 | 305 | 0 | 342 | 0 | 0 | 0 |
 | okuma-osp5000l-g | 1520 | 1332 | 1279 | 4 | 12 | 0 | 188 | 2 | 51 | 0 | 0 | 0 |
 | okuma-osp5020m | 2793 | 2522 | 2427 | 11 | 3 | 0 | 271 | 4 | 91 | 0 | 0 | 0 |
 | planetcnc | 263 | 235 | 235 | 6 | 0 | 0 | 28 | 0 | 0 | 0 | 0 | 0 |
@@ -19,7 +19,7 @@ Audit of batch 6 of the full ncfacts export (CamCraftLabs#2): 13 controls, `okum
 | renishaw-okuma | 116 | 106 | 0 | 0 | 0 | 0 | 10 | 106 | 0 | 0 | 0 | 0 |
 | richauto | 175 | 161 | 161 | 2 | 0 | 0 | 14 | 0 | 0 | 0 | 0 | 0 |
 | ruida-rdc6445g | 139 | 127 | 120 | 0 | 0 | 0 | 12 | 0 | 7 | 0 | 0 | 0 |
-| **total** | **18400** | **16643** | **15320** | **55** | **38** | **0** | **1757** | **288** | **1035** | **0** | **0** | **0** |
+| **total** | **18400** | **16643** | **15314** | **55** | **38** | **0** | **1757** | **288** | **1041** | **0** | **0** | **0** |
 
 *extracted*: all facts of the control before the audit. *exported*: lines in `data/ncfacts/<control>.jsonl`. *held: bulk list*: alarm/message-list facts kept out of `data/` (e). *held: no public source*: facts from a source with no public title or part number (f). *held: no page text*: the cited page has no text layer, so the copied-wording check could not run (g). *dropped: duplicate*: two facts that became the same claim after mapping sources to public titles.
 
@@ -43,7 +43,7 @@ Same method as the pilot: `note` and `object` lower-cased, punctuation removed, 
 | richauto | 2 | 2 | 0 | 2 | 0 | 0 |
 | ruida-rdc6445g | 0 | 0 | 0 | 0 | 0 | 0 |
 
-Most flagged fields were reserved two-letter address lists, alarm-code tables, two-unit numeric ranges and stock phrases (optional parameter names, G14 alarm 462 notes). Address lists were regrouped (each letter with suffix A or B) or sorted alphabetically, two-unit ranges keep the metric value only, long ordered lists (PlanetCNC execution stages, slope-machining statements) became a count with an unordered set. No note was dropped.
+Most flagged fields were reserved two-letter address lists, alarm-code tables, two-unit numeric ranges and stock phrases (optional parameter names, G14 alarm notes). Address lists were regrouped (each letter with suffix A or B) or sorted alphabetically, two-unit ranges keep the metric value only, long ordered lists (PlanetCNC execution stages, slope-machining statements) became a count with an unordered set. No note was dropped.
 
 Re-check of the final export: **0** fields with an 8-word run left.
 
@@ -210,8 +210,8 @@ Rule: predicates `alarm_if`, `has_alarm`, `message`, or a subject that is itself
 | okuma-osp-e100m | 88 | 0 | 88 |
 | okuma-osp-p200l | 95 | 0 | 95 |
 | okuma-osp-p200m | 78 | 0 | 78 |
-| okuma-osp-p300 | 176 | 0 | 176 |
-| okuma-osp-u100l | 337 | 0 | 337 |
+| okuma-osp-p300 | 177 | 0 | 177 |
+| okuma-osp-u100l | 342 | 0 | 342 |
 | okuma-osp5000l-g | 51 | 0 | 51 |
 | okuma-osp5020m | 91 | 0 | 91 |
 | planetcnc | 0 | 0 | 0 |
@@ -219,6 +219,8 @@ Rule: predicates `alarm_if`, `has_alarm`, `message`, or a subject that is itself
 | renishaw-okuma | 0 | 0 | 0 |
 | richauto | 0 | 0 | 0 |
 | ruida-rdc6445g | 7 | 0 | 7 |
+
+Alarm numbers in notes. The Okuma Alarm & Error Lists (P300 `5921-E`, U100L `EEL7-101-R1`) and the other Okuma manuals gave control behaviour with the alarm number of the error it raises. A complete set of (alarm number, condition) pairs is what this section holds out, so the alarm number was removed from every `note` and `object` of the eight Okuma controls (about 300 fields). The behaviour stays, for example "G36 requires J", with "raises an alarm". Alarm level letters (A to D) stay, as they are the control's own severity classes. Six more facts whose subject is an alarm number were held out: one on P300 (`2257 ...`, p320) and five on U100L (`ALARM-A 1272`, `ALARM-A 1273`, `ALARM-C 3232`, pp36-37). The number of such alarm numbers left in `data/` is 0, and `crates/ncfacts/tests/data_batch_6.rs` checks it.
 
 ## f. Sources with no public title
 

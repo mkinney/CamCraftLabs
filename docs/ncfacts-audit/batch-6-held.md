@@ -402,7 +402,7 @@ Facts kept out of `data/`, listed by key and citation only. The claim text stays
 
 </details>
 
-<details><summary>okuma-osp-p300: 176 facts</summary>
+<details><summary>okuma-osp-p300: 177 facts</summary>
 
 | subject | qualifier | predicate | source | page |
 |---|---|---|---|---|
@@ -582,10 +582,11 @@ Facts kept out of `data/`, listed by key and citation only. The claim text stays
 | `MT` |  | alarm_if | Okuma CNC System OSP-P300S MACTURN 250/350 80/120-Tool Magazine Specification Instruction Manual, Pub. No. 6226-E (LE61-621-R1) | 43 |
 | `MTM` |  | alarm_if | Okuma CNC System OSP-P300S MACTURN 250/350 80/120-Tool Magazine Specification Instruction Manual, Pub. No. 6226-E (LE61-621-R1) | 44 |
 | `MTS` |  | alarm_if | Okuma CNC System OSP-P300S MACTURN 250/350 80/120-Tool Magazine Specification Instruction Manual, Pub. No. 6226-E (LE61-621-R1) | 44 |
+| `2257 Mistake in gauging cycle command` |  | note | Okuma CNC System OSP-P300S/P300L Alarm & Error List, Pub. No. 5921-E (LE37-006-R1) | 320 |
 
 </details>
 
-<details><summary>okuma-osp-u100l: 337 facts</summary>
+<details><summary>okuma-osp-u100l: 342 facts</summary>
 
 | subject | qualifier | predicate | source | page |
 |---|---|---|---|---|
@@ -926,6 +927,11 @@ Facts kept out of `data/`, listed by key and citation only. The claim text stays
 | `memory-disk-lost` |  | alarm_if | Okuma CNC Systems OSP-U100/OSP-U10 Maintenance Manual, Pub. No. EEC4-102-R1 | 120 |
 | `nose-radius-comp` |  | alarm_if | Okuma CNC Systems OSP-U100L/OSP-U10L Programming Manual, Pub. No. EEL3-101-R1 | 85 |
 | `workpiece-pushing-error-detection` |  | alarm_if | Okuma CNC Systems OSP-U100L/OSP-U10L Additional Functions Instruction Manual, Pub. No. EEL1-102-R1 | 41 |
+| `ALARM-A 1272` |  | is_a | Okuma CNC Systems OSP-U100L/OSP-U10L Additional Functions Instruction Manual, Pub. No. EEL1-102-R1 | 36 |
+| `ALARM-A 1272` |  | word_meaning | Okuma CNC Systems OSP-U100L/OSP-U10L Additional Functions Instruction Manual, Pub. No. EEL1-102-R1 | 36 |
+| `ALARM-A 1273` |  | is_a | Okuma CNC Systems OSP-U100L/OSP-U10L Additional Functions Instruction Manual, Pub. No. EEL1-102-R1 | 36 |
+| `ALARM-C 3232` |  | is_a | Okuma CNC Systems OSP-U100L/OSP-U10L Additional Functions Instruction Manual, Pub. No. EEL1-102-R1 | 37 |
+| `ALARM-C 3232` |  | word_meaning | Okuma CNC Systems OSP-U100L/OSP-U10L Additional Functions Instruction Manual, Pub. No. EEL1-102-R1 | 37 |
 
 </details>
 
