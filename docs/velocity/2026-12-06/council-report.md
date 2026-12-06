@@ -11,7 +11,7 @@
 - Six models through OpenRouter: OpenAI gpt-6.2-astra-pro, Google gemini-4-carbon, Meta llama-4-maverick, Mistral large-4-0, Qwen4-max and Kimi k3.1-pro.
 
 **Notes on the run:**
-- Kimi's first call ran out of output tokens on reasoning (finish "length"). One retry with a 40k limit worked. The first raw output is kept.
+- Kimi's first call ran out of output tokens on reasoning (finish "length"). One retry with a 40k limit worked. The first raw output is kept privately, not published.
 - Meta's answer is generic, and its arithmetic is wrong in places. It is counted but carries little weight.
 
 ## 0. What the council says about the question itself
@@ -59,7 +59,7 @@ Also proposed: build acceleration (sccache, nextest sharding, a faster linker), 
    - **Digest (#351): only after evidence classes, and with no one-click prefilled line** (6). A daily digest would *worsen* the 2.2 h median (DeepSeek, Grok).
    - **Auto-bisect (#353): a backstop that belongs inside the train** (10).
    - **The train (#349) needs the pre-land step list to be safe at 2×** (11).
-4. **Mutation testing and the kg dialect lint are not throughput items** (Grok, Kimi). Grok would keep both off the PR path (nightly only) so that they don't eat the runner slack. This disagrees with the shift-left council.
+4. **Mutation testing and the ncfacts dialect lint (the brief and the answers call it "kg" or "knowledge graph"; the project name is ncfacts, CamCraftLabs#32) are not throughput items** (Grok, Kimi). Grok would keep both off the PR path (nightly only) so that they don't eat the runner slack. This disagrees with the shift-left council.
 5. **Red main "fixed" is not a finding** (Qwen, Grok, Opus). Its causes scale with the merge rate.
 6. **The safety floor is aimed at the wrong object** (Grok, Fable, agy, Google). It catches 57.5% of PRs, which is not a floor, and misses geometry crates that change toolpaths.
 

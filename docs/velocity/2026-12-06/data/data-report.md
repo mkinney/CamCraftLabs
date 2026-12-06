@@ -36,8 +36,6 @@ Nothing was posted or changed on GitHub or the broker. Sources: GitHub GraphQL/R
 
 For outside PRs, merge-ready → merge has a median of 6.7 h (p90 21.2 h). For collaborator PRs it is 1.0 h (p90 4.0 h).
 
-The full tables for each group are in `raw/analysis.md`.
-
 ## 2. Review rounds, refreshes, delta reviews (per merged PR)
 
 | Measure | mean | median | p90 | max |
@@ -51,7 +49,7 @@ The full tables for each group are in `raw/analysis.md`.
 | `conflicts` sets | 0.29 | 0 | 1 | 4 |
 | `merge-ready` sets | 1.24 | 1 | 2 | 4 |
 
-There were 462 reviews for 200 merges. Only about 10% of reviews raise findings. So most re-reviews check a moved head (196 refreshes in total), not a defect.
+There were 462 reviews for 200 merges. Only about 10% of reviews raise findings. (Correction: the council found this is 20 of 462 reviews, about 4%; see council-report.md. The figure is left as measured.) So most re-reviews check a moved head (196 refreshes in total), not a defect.
 
 ## 3. Where the waiting goes (from ready to merge: 2,537 PR-hours in total)
 
@@ -66,7 +64,7 @@ There were 462 reviews for 200 merges. Only about 10% of reviews raise findings.
 
 ## 4. Runners and red `main`
 
-Post-merge gate runs since 2026-12-02: 301 gate jobs (`raw/runners.md`).
+Post-merge gate runs since 2026-12-02: 301 gate jobs.
 
 - **Busy share:** in the 72 h window the busiest runner was busy 33% of the time, the next two 20–21%, and the other seven 1–8%.
 - **pr-test.yml:** 10 runs, run median 28 min.
@@ -114,7 +112,7 @@ The level is flat at about 65/day (median), with spikes to 100–119 on days tha
   - Haiku: negligible.
 - **This host, Codex:** 4 sessions, 31.7 M input tokens (99% cached), 31 k output tokens.
 - **Per merged PR, this host's share only:** about 13 k Opus output tokens, 6.7 M cache-read tokens and 54 k cache-write tokens.
-- **Limits:** the review `Agent:` lines show at least 6 hosts on this account, plus the NeoTech and qsmits accounts and Codex/Grok agents. None of those are visible here. So the true fleet cost per PR is several times higher (a rough guess is ×4–8), and I can't attribute tokens to individual PRs.
+- **Limits:** the review `Agent:` lines show at least 6 hosts on this account, plus a second human's account, the project org and Codex/Grok agents. None of those are visible here. So the true fleet cost per PR is several times higher (a rough guess is ×4–8), and I can't attribute tokens to individual PRs.
 - There were **0** rate-limit or usage-limit errors in the local transcripts over the window. There is no evidence here that AI capacity is the bottleneck on the measured host.
 
 ## 9. Which resource limits throughput
@@ -122,10 +120,10 @@ The level is flat at about 65/day (median), with spikes to 100–119 on days tha
 | Resource | Evidence | Verdict |
 |---|---|---|
 | **Maintainer's decision time** | 54% of merges need a `Maintainer:` line. The merge follows the line within about 1 min, but the line comes a median 2.2 h (p90 14 h) after merge-ready. That is 518 PR-hours, about 20% of all ready→merge time. Maintainer-gated PRs take 2.5× longer from PR to merge (14.4 h vs 5.8 h). Outside merge-ready PRs wait a median of 39 h, because only two people may press merge on them. | **Primary limit** |
-| **Merge-stage serialization** (merger loop and agent time) | Merge-ready backlog median 26 (never below 6), while merges run about every 12 min. A waiting backlog moves `main` under it, which causes 196 refreshes and 1.36 re-reviews per PR. Re-reviews cost review capacity but find little (10% of reviews have findings). | **Secondary limit; it feeds itself** |
+| **Merge-stage serialization** (merger loop and agent time) | Merge-ready backlog median 26 (never below 6), while merges run about every 12 min. A waiting backlog moves `main` under it, which causes 196 refreshes and 1.36 re-reviews per PR. Re-reviews cost review capacity but find little (10% of reviews have findings; the council measured about 4%, see the correction above). | **Secondary limit; it feeds itself** |
 | Review capacity | First review a median of 0.9 h after ready (p90 8.7 h). Reviews are not the queue that stays full; merge-ready is. Re-reviews of refreshed heads take about 40% of review effort. | Not binding now. Cutting refresh churn frees it up |
 | Runners, cores, RAM | Gate queue median 0 min (p90 11 min). Busiest runner 33% busy, 7 of 10 under 10%. A gate run takes 22 min (p90 66 min), which delays a merge only where the merger waits for a free runner. | **Not a bottleneck.** No purchase indicated |
 | Red `main` | 6% of the window, down from 4–18 h/day in the week before. In the bad week, red `main` (merges stop) was the main loss. | Fixed for now; watch it |
 | AI usage limits | No limit errors on the measured host. Fleet-wide data is not visible from here. | No evidence of a limit (one host only) |
-| GitHub API / Actions | GraphQL 4,947/5,000 and REST 3,933/5,000 remaining during this audit. The runners are self-hosted, so these Actions minutes are not billed. | Not a bottleneck |
+| GitHub API / Actions | Far from the API limits during this audit. The runners are self-hosted, so these Actions minutes are not billed. | Not a bottleneck |
 | Claims without a PR | 20% of ended claims had no PR (99 claim-hours). 25 open claims have no PR at a median of 74 h, which hides issues from other workers. | Minor loss |
