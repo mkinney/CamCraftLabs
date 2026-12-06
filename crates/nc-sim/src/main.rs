@@ -14,7 +14,7 @@ use nc_sim::{Outcome, lane_report, load, simulate};
 
 const USAGE: &str = "usage:
   nc-sim <program.nc> --machine <name|file.toml> [--facts <dir>] [--canon <file.canon>]
-         [--format brief|json|markdown]
+         [--format brief|json]
   nc-sim lane <camcraft-checkout> --machine <name|file.toml> [--facts <dir>]
          [--lane <lane.toml>] [--canon <dir>] [--faults <faults.toml>]
          [--report <report.md>] [--label <text>]
@@ -91,26 +91,46 @@ fn machine_path(o: &Opts) -> Result<PathBuf, String> {
     })
 }
 
+fn outcome_word(o: Outcome) -> &'static str {
+    match o {
+        Outcome::Accepted => "accepted",
+        Outcome::Refused => "refused",
+        Outcome::NotSimulated => "not simulated",
+    }
+}
+
 fn single(o: &Opts) -> Result<bool, String> {
     let [file] = o.positional.as_slice() else {
         return Err("give exactly one program".to_string());
     };
+    if !matches!(o.format.as_str(), "brief" | "json") {
+        return Err(format!("unknown --format {} (brief or json)", o.format));
+    }
     let (rules, machine) = load(&machine_path(o)?, &o.facts)?;
     let run = simulate(&read(file)?, &rules, &machine);
     if o.format == "json" {
         let f = run.issues.iter().map(|i| i.to_finding(file)).collect();
-        println!("{}", Report::new(f).to_json()?);
+        let report: serde_json::Value =
+            serde_json::from_str(&Report::new(f).to_json()?).map_err(|e| e.to_string())?;
+        let out = serde_json::json!({
+            "outcome": outcome_word(run.outcome),
+            "not_simulated": run.not_simulated.as_ref()
+                .map(|(line, why)| serde_json::json!({"line": line, "reason": why})),
+            "moves": run.moves.len(),
+            "final_modal": run.final_modal,
+            "findings": report,
+        });
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&out).map_err(|e| e.to_string())?
+        );
         return Ok(run.outcome != Outcome::Refused);
     }
     let verdict = match &o.canon {
         Some(c) => Some(compare(&run, &canon::parse(&read(c)?))),
         None => None,
     };
-    let word = match run.outcome {
-        Outcome::Accepted => "accepted",
-        Outcome::Refused => "refused",
-        Outcome::NotSimulated => "not simulated",
-    };
+    let word = outcome_word(run.outcome);
     println!("{file}: {word} ({} moves)", run.moves.len());
     if let Some((line, why)) = &run.not_simulated {
         println!("  line {line}: not simulated: {why}");

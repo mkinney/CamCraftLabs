@@ -213,6 +213,14 @@ impl Sim<'_> {
                 *p *= k;
             }
             self.st.feed *= k;
+            for s in self.span.iter_mut() {
+                s.0 *= k;
+                s.1 *= k;
+            }
+            // An F word of this block is in the units the block sets.
+            if let Some(f) = num(b, 'F') {
+                self.st.feed = f;
+            }
         }
         for &p in &[170, 180, 190] {
             if has(p) {
@@ -313,9 +321,6 @@ impl Sim<'_> {
                 ));
             }
             self.st.comp = true;
-        }
-        if has(410) || has(420) {
-            return None;
         }
         if has(541) {
             let max = self.rules.limits.work_offset_max.clone();

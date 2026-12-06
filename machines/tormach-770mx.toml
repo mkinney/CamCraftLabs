@@ -11,6 +11,9 @@ source = "CamCraft assets/machines/tormach-770mx.mch (CamCraft's own file); not 
 
 [travel]
 # Length of travel (CamCraft's file gives min/max positions: X -14..14, Y -7.5..7.5, Z -13.25..13.25).
+# WARNING: these are probably twice the real travel (the published 770MX travel is thought to
+# be about 14 x 7.5 x 13.25 inch, which equals the min/max numbers read as lengths). Not
+# confirmed against a public source yet, so NS-TRAVEL does not catch a real overtravel yet.
 x = 28.0
 y = 15.0
 z = 26.5

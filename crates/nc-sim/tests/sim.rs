@@ -158,3 +158,30 @@ fn every_issue_converts_to_a_valid_shared_finding() {
         i.to_finding("test.nc").validate().expect("a valid finding");
     }
 }
+
+#[test]
+fn an_arc_radius_shorter_than_half_the_chord_is_not_simulated() {
+    let r = run("G0 X0 Y0 Z0.5\nG1 Z0\nG2 X2 Y0 R0.5");
+    assert_eq!(r.outcome, Outcome::NotSimulated);
+    assert!(r.moves.len() < 3);
+    let r = run("G0 X0 Y0 Z0.5\nG1 Z0\nG2 X2 Y0 R1");
+    assert_eq!(r.outcome, Outcome::Accepted, "a half circle is allowed");
+}
+
+#[test]
+fn an_f_word_in_a_block_that_changes_units_is_in_the_new_units() {
+    // F400 inch/min is above the 300 maximum; scaled by mistake it would be 15.7 and pass.
+    let r = run("G21\nG0 X0 Y0 Z5\nG20 G1 X1 F400");
+    assert!(r.issues.iter().any(|i| i.rule_id == "NS-FEED-MAX"));
+}
+
+#[test]
+fn the_travel_span_follows_a_units_change() {
+    // 400 mm is 15.7 inch: within 28 inch of travel, however the units change midway.
+    let r = run("G21\nG0 X0 Y0 Z5\nG0 X400\nG20\nG0 X1");
+    assert!(
+        r.issues.iter().all(|i| i.rule_id != "NS-TRAVEL"),
+        "{:?}",
+        r.issues.len()
+    );
+}

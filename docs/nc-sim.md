@@ -50,6 +50,14 @@ reported as "not simulated" with the line and the reason.
   machine the operator's values decide.
 - Travel limits are checked as a span (the extent of the program in an axis against the
   length of travel), not as positions.
+- The travel values are probably **twice** the real 770MX travel (CamCraft's min/max read as
+  lengths). Until they are confirmed, `NS-TRAVEL` does not catch a real overtravel.
+- The path (the list of moves) is library-only for now: the CLI prints the move count, not
+  the moves. `--format` takes `brief` or `json`; the JSON has `outcome`, `not_simulated`
+  (line and reason), `moves` (count), `final_modal` and `findings`. A caller must read
+  `outcome` and `not_simulated`: empty `findings` alone is not a pass.
+- An arc in radius format whose R is shorter than half the chord is "not simulated"
+  (the facts do not say what the control does).
 - The machine file values come from CamCraft's own `tormach-770mx.mch` and are **not yet
   confirmed** against the operator manual or the machine (step 2: the owner's runs).
 - The G73/G83 clearance between pecks (0.010 inch) is what `rs274` 2.9.4 does; the

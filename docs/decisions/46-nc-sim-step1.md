@@ -100,3 +100,10 @@ programs and on the real facts.
 Macros (the 7 probing programs), `G10 L2/L20`, `G92`, rigid tapping, G37, cycles outside
 the XY plane, in incremental mode or with sticky Z/R, and the arc end-point radius check
 (no fact gives a tolerance). Collision, trajectory and time are steps 3 and 4.
+
+## Review round 1 (independent review at 81a9aac)
+
+- Impossible R-format arc (R shorter than half the chord): not simulated, not clamped (never guess).
+- CLI JSON carries the outcome, the not-simulated reason, move count and final modal state; `--format markdown` dropped, unknown formats rejected. The path stays library-only; said in `docs/nc-sim.md`. `serde_json` added to nc-sim (already used by findings and ncfacts).
+- Travel: values kept, marked in the machine file and docs as probably 2x; no public source checked, so not halved.
+- Fixed: F word in a unit-changing block, G54.1 check with G41/G42 in the same block, travel span across a G20/G21 change. Harness tool table to T1000: not done.

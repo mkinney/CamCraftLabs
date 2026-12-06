@@ -285,6 +285,18 @@ impl Sim<'_> {
                     cite,
                 );
             }
+            // A radius shorter than half the chord cannot reach the end point; the
+            // control's answer is not in the facts, so it is not simulated (never guess).
+            if r.abs() * (1.0 + 1e-9) < d / 2.0 {
+                return self.not_sim(
+                    b,
+                    format!(
+                        "{} with R{r} shorter than half the chord ({:.4}): no centre exists; the control's response is not in the facts (RS-274 requires the radius to reach the end point)",
+                        code_name(m),
+                        d / 2.0
+                    ),
+                );
+            }
             let h = (r * r - d * d / 4.0).max(0.0).sqrt();
             let sign = if ccw == (r > 0.0) { 1.0 } else { -1.0 };
             c1 = (s1 + e1) / 2.0 + sign * h * (-dy / d);

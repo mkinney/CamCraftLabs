@@ -17,6 +17,8 @@ nc-lint = { path = "../nc-lint" }
 # The machine file is TOML, as nc-lint's rule files are (already used by nc-lint).
 serde = { version = "1", features = ["derive"] }
 toml = "0.8"
+# The JSON output of the CLI wraps the findings report with the outcome (already a dependency of findings and ncfacts).
+serde_json = "1"
 
 [[bin]]
 name = "nc-sim"
