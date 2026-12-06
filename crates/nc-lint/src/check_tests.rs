@@ -1,0 +1,96 @@
+//! Tests of the lint engine against the pilot rule files (facts from control manuals).
+
+use super::*;
+
+const FANUC: &str = include_str!("../../../rules/fanuc-0if-mc.toml");
+const HAAS: &str = include_str!("../../../rules/haas-ngc-mill.toml");
+
+fn ids(text: &str, rules: &str) -> Vec<(usize, String)> {
+    let set = RuleSet::from_toml(rules).unwrap();
+    lint(text, &set)
+        .into_iter()
+        .map(|f| (f.line, f.rule))
+        .collect()
+}
+
+fn has(found: &[(usize, String)], line: usize, rule: &str) -> bool {
+    found.iter().any(|(l, r)| *l == line && r == rule)
+}
+
+#[test]
+fn rule_files_load_with_10_to_20_rules_and_unique_ids() {
+    for text in [FANUC, HAAS] {
+        let set = RuleSet::from_toml(text).unwrap();
+        assert!((10..=20).contains(&set.rules.len()), "{}", set.control);
+        let mut ids: Vec<&str> = set.rules.iter().map(|r| r.id.as_str()).collect();
+        ids.sort_unstable();
+        ids.dedup();
+        assert_eq!(ids.len(), set.rules.len());
+        assert!(
+            set.rules
+                .iter()
+                .all(|r| r.source.page > 0 && !r.fact.is_empty())
+        );
+    }
+}
+
+#[test]
+fn clean_program_has_no_findings() {
+    let text = "%\nO0001\nG21\nG90 G17 G94 G54 G40 G49 G80\nT1 M6\nG43 H1\nS1000 M3\n\
+                G00 X0. Y0. Z5.\nG01 Z-1. F100.\nG02 X10. Y0. I5. J0.\nG83 X5. Y5. Z-10. R2. Q2. F50.\n\
+                G80\nG91 G28 Z0.\nM30\n%\n";
+    assert_eq!(ids(text, FANUC), []);
+    assert_eq!(ids(text, HAAS), []);
+}
+
+#[test]
+fn fanuc_rules_fire() {
+    let text = "O12345\nG00 X10 Y0.\nG01 X5.\nF0.\nG02 X0. Y5.\nG83 X1. Y1. Z-5. R1. F10.\n\
+                G28 Z0.\nG80\nG41 D1 G01 X1. F10.\nG18\nG40\nG02 X2. Y2. I1. J0.\nG40 X3.\nG01 X\n";
+    let f = ids(text, FANUC);
+    assert!(has(&f, 1, "FANUC-0IF-MC-02"), "{f:?}");
+    assert!(has(&f, 2, "FANUC-0IF-MC-01"), "{f:?}");
+    assert!(has(&f, 3, "FANUC-0IF-MC-03"), "{f:?}");
+    assert!(has(&f, 4, "FANUC-0IF-MC-04"), "{f:?}");
+    assert!(has(&f, 5, "FANUC-0IF-MC-05"), "{f:?}");
+    assert!(has(&f, 6, "FANUC-0IF-MC-06"), "{f:?}");
+    assert!(has(&f, 7, "FANUC-0IF-MC-07"), "{f:?}");
+    assert!(has(&f, 10, "FANUC-0IF-MC-08"), "{f:?}");
+    assert!(has(&f, 13, "FANUC-0IF-MC-09"), "{f:?}");
+    assert!(has(&f, 14, "FANUC-0IF-MC-10"), "{f:?}");
+}
+
+#[test]
+fn haas_rules_fire() {
+    let text = "G00 X1 Y0. Z0.\nM3 M8 S100\nG00 G01 X2.\nG01 X3.\nG43 H0\nG41 X1.\n\
+                G02 X4. Y0. R1. I1.\nG03 X4. Y0. R2.\nG81 X1. Y1. R1. F5.\nG80\nM06\n";
+    let f = ids(text, HAAS);
+    for (line, rule) in [
+        (1, "HAAS-NGC-MILL-01"),
+        (2, "HAAS-NGC-MILL-02"),
+        (3, "HAAS-NGC-MILL-03"),
+        (4, "HAAS-NGC-MILL-04"),
+        (5, "HAAS-NGC-MILL-05"),
+        (6, "HAAS-NGC-MILL-06"),
+        (7, "HAAS-NGC-MILL-07"),
+        (8, "HAAS-NGC-MILL-08"),
+        (9, "HAAS-NGC-MILL-09"),
+        (11, "HAAS-NGC-MILL-10"),
+    ] {
+        assert!(has(&f, line, rule), "{rule} at {line}: {f:?}");
+    }
+}
+
+#[test]
+fn zero_without_decimal_and_macro_blocks_pass() {
+    let f = ids("G00 X0 Y0\n#100=5\nG01 X#100 F10.\n", FANUC);
+    assert_eq!(f, []);
+}
+
+#[test]
+fn finding_names_its_source() {
+    let set = RuleSet::from_toml(FANUC).unwrap();
+    let f = lint("G00 X10\n", &set);
+    assert_eq!(f[0].source, "D74F-0210-PB11-02.1-2018 p.98");
+    assert_eq!(f[0].severity, Severity::Error);
+}

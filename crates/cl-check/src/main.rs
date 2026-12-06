@@ -1,5 +1,5 @@
 //! cl-check CLI: runs the gouge and stock checks of the cases in a cases
-//! file and writes the findings as JSON and text.
+//! file and writes the findings as JSON and text. Source: our own design.
 
 use std::process::ExitCode;
 

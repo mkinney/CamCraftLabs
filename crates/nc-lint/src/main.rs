@@ -1,0 +1,195 @@
+//! nc-lint command line: `lint` applies a TOML rule set to NC files;
+//! `readback` compares an NC file with an external interpreter's canonical output.
+
+use std::collections::BTreeMap;
+use std::path::Path;
+use std::process::ExitCode;
+
+use nc_lint::lane::{self, Families, Lane};
+use nc_lint::lane_report;
+use nc_lint::readback::{IssueKind, NoiseList, compare};
+use nc_lint::{RuleSet, Severity, canon, lint};
+
+const USAGE: &str = "usage:
+  nc-lint lint --rules <rules.toml> <file.nc>...
+  nc-lint readback [--noise <noise.toml>] [--tol <units>] <file.nc> <file.canon>
+
+  nc-lint lane <camcraft-checkout> [--families <families.toml>] [--rules-dir <dir>]
+               [--faults <faults.toml>] [--report <report.md>] [--label <text>]
+  nc-lint lane <camcraft-checkout> --list-readback [--families <families.toml>]
+
+lint exits 1 when a rule of severity error fires; readback exits 1 when an
+issue is not explained by the noise list; lane exits 1 on an error finding or
+on a seeded fault that it does not catch. lane defaults: lane/families.toml,
+rules/.";
+
+fn read(path: &str) -> Result<String, String> {
+    std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))
+}
+
+fn run_lint(args: &[String]) -> Result<bool, String> {
+    let mut rules = None;
+    let mut files = Vec::new();
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "--rules" => rules = Some(it.next().ok_or("--rules needs a file")?),
+            _ => files.push(a),
+        }
+    }
+    let set = RuleSet::from_toml(&read(rules.ok_or("--rules is required")?)?)?;
+    let mut failed = false;
+    for f in files {
+        for x in lint(&read(f)?, &set) {
+            let sev = match x.severity {
+                Severity::Error => {
+                    failed = true;
+                    "error"
+                }
+                Severity::Warning => "warning",
+            };
+            println!(
+                "{f}:{}: {sev}[{}] {} (source: {})",
+                x.line, x.rule, x.message, x.source
+            );
+        }
+    }
+    Ok(failed)
+}
+
+fn run_readback(args: &[String]) -> Result<bool, String> {
+    let mut noise = NoiseList::default();
+    let mut tol = 0.001;
+    let mut files = Vec::new();
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "--noise" => {
+                noise = NoiseList::from_toml(&read(it.next().ok_or("--noise needs a file")?)?)?
+            }
+            "--tol" => {
+                let v = it.next().ok_or("--tol needs a number")?;
+                tol = v.parse().map_err(|_| format!("bad --tol `{v}`"))?;
+            }
+            _ => files.push(a),
+        }
+    }
+    let [nc, canon_file] = files.as_slice() else {
+        return Err("readback needs <file.nc> <file.canon>".into());
+    };
+    let run = canon::parse(&read(canon_file)?);
+    let rep = compare(&read(nc)?, &run, &noise, tol);
+    let mut failed = false;
+    for i in &rep.issues {
+        let kind = match i.kind {
+            IssueKind::InterpreterError => "interpreter-error",
+            IssueKind::Missing => "missing-move",
+            IssueKind::Mismatch => "mismatch",
+        };
+        let line = i.line.map_or("?".to_string(), |l| l.to_string());
+        let tag = match &i.noise {
+            Some(n) => format!("noise[{n}]"),
+            None => {
+                failed = true;
+                "issue".to_string()
+            }
+        };
+        println!("{nc}:{line}: {tag} {kind}: {}", i.message);
+    }
+    println!(
+        "{nc}: summary: {} of {} commanded moves matched; interpreter printed {} moves",
+        rep.matched, rep.expected, rep.canon_moves
+    );
+    Ok(failed)
+}
+
+fn run_lane(args: &[String]) -> Result<bool, String> {
+    let mut opt: BTreeMap<&str, &str> = BTreeMap::new();
+    let mut checkout = None;
+    let mut list_readback = false;
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "--list-readback" => list_readback = true,
+            k @ ("--families" | "--rules-dir" | "--faults" | "--report" | "--label") => {
+                let v = it.next().ok_or_else(|| format!("{k} needs a value"))?;
+                opt.insert(k, v);
+            }
+            k if k.starts_with("--") => return Err(format!("unknown option {k}")),
+            _ if checkout.is_none() => checkout = Some(a),
+            _ => return Err(format!("unexpected argument `{a}`")),
+        }
+    }
+    let checkout = Path::new(checkout.ok_or("lane needs a CamCraft checkout")?);
+    let fam = Families::from_toml(&read(
+        opt.get("--families").unwrap_or(&"lane/families.toml"),
+    )?)?;
+    if list_readback {
+        for p in fam.programs_in(checkout)? {
+            if fam.family_of(&p).is_some_and(|f| f.readback) {
+                println!("{p}");
+            }
+        }
+        return Ok(false);
+    }
+    let sets = lane::load_rule_sets(Path::new(opt.get("--rules-dir").unwrap_or(&"rules")), &fam)?;
+    let mut run = Lane {
+        files: lane::run(checkout, &fam, &sets)?,
+        seeds: Vec::new(),
+    };
+    if let Some(f) = opt.get("--faults") {
+        run.seeds = lane::seed(checkout, &fam, &sets, &lane::faults_from_toml(&read(f)?)?);
+    }
+    for f in &run.files {
+        for x in &f.findings {
+            let sev = if x.severity == Severity::Error {
+                "error"
+            } else {
+                "warning"
+            };
+            println!("{}:{}: {sev}[{}] {}", f.path, x.line, x.rule, x.message);
+        }
+    }
+    for s in run.seeds.iter().filter(|s| !s.caught) {
+        println!(
+            "seeded fault not caught: {} in {}: {}",
+            s.fault.rule, s.fault.file, s.detail
+        );
+    }
+    let label = opt
+        .get("--label")
+        .copied()
+        .unwrap_or("(unlabelled checkout)");
+    if let Some(r) = opt.get("--report") {
+        std::fs::write(r, lane_report::render(&run, label)).map_err(|e| format!("{r}: {e}"))?;
+    }
+    println!(
+        "lane: {}: {} programs, {} linted, {} errors, {} warnings, {} of {} seeded faults caught",
+        if run.failed() { "FAIL" } else { "PASS" },
+        run.files.len(),
+        run.files.iter().filter(|f| f.rules.is_some()).count(),
+        run.errors(),
+        run.warnings(),
+        run.seeds.iter().filter(|s| s.caught).count(),
+        run.seeds.len()
+    );
+    Ok(run.failed())
+}
+
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let result = match args.first().map(String::as_str) {
+        Some("lint") => run_lint(&args[1..]),
+        Some("readback") => run_readback(&args[1..]),
+        Some("lane") => run_lane(&args[1..]),
+        _ => Err(USAGE.to_string()),
+    };
+    match result {
+        Ok(false) => ExitCode::SUCCESS,
+        Ok(true) => ExitCode::from(1),
+        Err(e) => {
+            eprintln!("nc-lint: {e}");
+            ExitCode::from(2)
+        }
+    }
+}

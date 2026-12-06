@@ -1,0 +1,298 @@
+//! Test lane over a CamCraft checkout (CamCraftLabs#7): maps each posted
+//! program to the rule set of its post family (a table kept as data), lints
+//! it, and puts seeded faults into in-memory copies of real programs to show
+//! that the lane fails on them. Rules are control-manual facts (see `rules`).
+
+use std::collections::BTreeMap;
+use std::path::Path;
+
+use serde::Deserialize;
+
+use crate::glob::matches;
+use crate::{Finding, RuleSet, Severity, lint};
+
+/// The family table: which files of a checkout are programs, and which rule
+/// set applies to each. The first family whose pattern matches a file wins.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Families {
+    /// Directories, relative to the checkout, that hold posted programs.
+    pub roots: Vec<String>,
+    /// File-name patterns of programs (other files under the roots are ignored).
+    pub programs: Vec<String>,
+    #[serde(rename = "family")]
+    pub families: Vec<Family>,
+}
+
+/// One post family.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Family {
+    /// Path patterns relative to the checkout (`*` in a segment, `**` for segments).
+    pub patterns: Vec<String>,
+    /// Rule set id (`rules/<id>.toml`); none means the file is not linted.
+    pub rules: Option<String>,
+    /// The file goes into the rs274 read-back job.
+    #[serde(default)]
+    pub readback: bool,
+    /// Which post this is, and why it is (not) linted or read back.
+    pub note: String,
+}
+
+/// A fault to put into a copy of a program: the first `find` becomes `replace`.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Fault {
+    /// The rule that must fire.
+    pub rule: String,
+    pub file: String,
+    pub find: String,
+    pub replace: String,
+    /// What the fault is, in a few words.
+    pub what: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FaultFile {
+    #[serde(rename = "fault")]
+    faults: Vec<Fault>,
+}
+
+/// Reads a seeded-fault file.
+pub fn faults_from_toml(text: &str) -> Result<Vec<Fault>, String> {
+    let f: FaultFile = toml::from_str(text).map_err(|e| format!("fault file: {e}"))?;
+    Ok(f.faults)
+}
+
+impl Families {
+    pub fn from_toml(text: &str) -> Result<Self, String> {
+        toml::from_str(text).map_err(|e| format!("family file: {e}"))
+    }
+
+    /// The family of a program path, if any.
+    pub fn family_of(&self, path: &str) -> Option<&Family> {
+        self.families
+            .iter()
+            .find(|f| f.patterns.iter().any(|p| matches(p, path)))
+    }
+
+    /// The rule set ids that the table names.
+    pub fn rule_set_ids(&self) -> Vec<&str> {
+        let mut ids: Vec<&str> = self
+            .families
+            .iter()
+            .filter_map(|f| f.rules.as_deref())
+            .collect();
+        ids.sort_unstable();
+        ids.dedup();
+        ids
+    }
+
+    fn is_program(&self, name: &str) -> bool {
+        self.programs.iter().any(|p| matches(p, name))
+    }
+
+    /// All programs under the roots of a checkout, as sorted `/`-separated
+    /// paths relative to it. A missing root is an error: the checkout is
+    /// not the layout the table was written for.
+    pub fn programs_in(&self, checkout: &Path) -> Result<Vec<String>, String> {
+        let mut out = Vec::new();
+        for root in &self.roots {
+            let dir = checkout.join(root);
+            if !dir.is_dir() {
+                return Err(format!("{}: root not found in checkout", dir.display()));
+            }
+            self.walk(&dir, root, &mut out)?;
+        }
+        out.sort();
+        Ok(out)
+    }
+
+    fn walk(&self, dir: &Path, rel: &str, out: &mut Vec<String>) -> Result<(), String> {
+        let entries = std::fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+        for entry in entries {
+            let entry = entry.map_err(|e| format!("{}: {e}", dir.display()))?;
+            let name = entry.file_name().to_string_lossy().into_owned();
+            let path = format!("{rel}/{name}");
+            let kind = entry.file_type().map_err(|e| format!("{path}: {e}"))?;
+            if kind.is_dir() {
+                self.walk(&entry.path(), &path, out)?;
+            } else if kind.is_file() && self.is_program(&name) {
+                out.push(path);
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Loads `rules/<id>.toml` for every rule set the table names, and checks
+/// that each file states the same control id as its name.
+pub fn load_rule_sets(dir: &Path, fam: &Families) -> Result<BTreeMap<String, RuleSet>, String> {
+    let mut sets = BTreeMap::new();
+    for id in fam.rule_set_ids() {
+        let path = dir.join(format!("{id}.toml"));
+        let text =
+            std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+        let set = RuleSet::from_toml(&text).map_err(|e| format!("{}: {e}", path.display()))?;
+        if set.control != id {
+            return Err(format!(
+                "{}: control is `{}`, expected `{id}`",
+                path.display(),
+                set.control
+            ));
+        }
+        sets.insert(id.to_string(), set);
+    }
+    Ok(sets)
+}
+
+/// The lane result for one program.
+#[derive(Debug, Clone)]
+pub struct FileResult {
+    pub path: String,
+    /// The rule set used, or none when the family has no rule set.
+    pub rules: Option<String>,
+    /// The family note; empty for a file no family matched.
+    pub note: String,
+    pub mapped: bool,
+    pub findings: Vec<Finding>,
+}
+
+/// The outcome of one seeded fault.
+#[derive(Debug, Clone)]
+pub struct SeedResult {
+    pub fault: Fault,
+    /// Did the rule fire with severity error (so that the lane fails)?
+    pub caught: bool,
+    /// Why the fault could not be put in, or what fired instead.
+    pub detail: String,
+}
+
+/// The whole lane run.
+#[derive(Debug, Clone, Default)]
+pub struct Lane {
+    pub files: Vec<FileResult>,
+    pub seeds: Vec<SeedResult>,
+}
+
+impl Lane {
+    /// Error findings on the corpus.
+    pub fn errors(&self) -> usize {
+        self.count(Severity::Error)
+    }
+
+    pub fn warnings(&self) -> usize {
+        self.count(Severity::Warning)
+    }
+
+    fn count(&self, sev: Severity) -> usize {
+        self.files
+            .iter()
+            .flat_map(|f| &f.findings)
+            .filter(|x| x.severity == sev)
+            .count()
+    }
+
+    /// The lane fails on an error finding or on a seeded fault it misses.
+    pub fn failed(&self) -> bool {
+        self.errors() > 0 || self.seeds.iter().any(|s| !s.caught)
+    }
+}
+
+/// Lints every program of a checkout with the rule set of its family.
+pub fn run(
+    checkout: &Path,
+    fam: &Families,
+    sets: &BTreeMap<String, RuleSet>,
+) -> Result<Vec<FileResult>, String> {
+    let mut out = Vec::new();
+    for path in fam.programs_in(checkout)? {
+        let family = fam.family_of(&path);
+        let rules = family.and_then(|f| f.rules.clone());
+        let findings = match &rules {
+            Some(id) => lint(&read(checkout, &path)?, rule_set(sets, id)?),
+            None => Vec::new(),
+        };
+        out.push(FileResult {
+            path,
+            rules,
+            note: family.map(|f| f.note.clone()).unwrap_or_default(),
+            mapped: family.is_some(),
+            findings,
+        });
+    }
+    Ok(out)
+}
+
+/// Puts each fault into an in-memory copy of its program and lints the copy
+/// with the program's rule set. The fault is caught when its rule fires with
+/// severity error. A fault whose text is not in the program is not caught:
+/// the fault file is stale and must be fixed.
+pub fn seed(
+    checkout: &Path,
+    fam: &Families,
+    sets: &BTreeMap<String, RuleSet>,
+    faults: &[Fault],
+) -> Vec<SeedResult> {
+    faults
+        .iter()
+        .map(|f| {
+            let (caught, detail) = match seed_one(checkout, fam, sets, f) {
+                Ok(r) => r,
+                Err(e) => (false, e),
+            };
+            SeedResult {
+                fault: f.clone(),
+                caught,
+                detail,
+            }
+        })
+        .collect()
+}
+
+fn seed_one(
+    checkout: &Path,
+    fam: &Families,
+    sets: &BTreeMap<String, RuleSet>,
+    f: &Fault,
+) -> Result<(bool, String), String> {
+    let id = fam
+        .family_of(&f.file)
+        .and_then(|x| x.rules.as_deref())
+        .ok_or_else(|| format!("{}: no rule set for this file", f.file))?;
+    let text = read(checkout, &f.file)?;
+    if !text.contains(&f.find) {
+        return Err(format!("`{}` not found in {}", f.find, f.file));
+    }
+    let faulty = text.replacen(&f.find, &f.replace, 1);
+    let found = lint(&faulty, rule_set(sets, id)?);
+    let hit = found.iter().find(|x| x.rule == f.rule);
+    Ok(match hit {
+        Some(x) if x.severity == Severity::Error => {
+            (true, format!("line {}: {}", x.line, x.message))
+        }
+        Some(x) => (false, format!("fired as a warning at line {}", x.line)),
+        None => {
+            let others: Vec<&str> = found.iter().map(|x| x.rule.as_str()).collect();
+            (
+                false,
+                format!("{} did not fire (fired: {others:?})", f.rule),
+            )
+        }
+    })
+}
+
+fn rule_set<'a>(sets: &'a BTreeMap<String, RuleSet>, id: &str) -> Result<&'a RuleSet, String> {
+    sets.get(id)
+        .ok_or_else(|| format!("rule set `{id}` not loaded"))
+}
+
+fn read(checkout: &Path, rel: &str) -> Result<String, String> {
+    let path = checkout.join(rel);
+    std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+#[cfg(test)]
+#[path = "lane_tests.rs"]
+mod tests;

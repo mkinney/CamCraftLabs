@@ -2,6 +2,7 @@
 //! sampled tool tips against drop-cutter Z (gouge, stock to leave), and cut
 //! stock vertices against the part (signed distance) and the reachable
 //! envelope (leftover). Nearby findings are merged into one region.
+//! Source: our own design for this pilot (docs/clcheck-report.md).
 
 use std::collections::HashMap;
 

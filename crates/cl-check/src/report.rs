@@ -1,4 +1,5 @@
 //! The per-case report, as JSON (for tools) and as text (for people).
+//! Source: our own design.
 
 use std::fmt::Write as _;
 

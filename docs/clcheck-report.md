@@ -104,15 +104,7 @@ Most of the simulation time is emulation. On a native amd64 runner it should be 
 
 ## Decisions
 
-`docs/decisions/` is not on `main` yet (PR #3 is open), so this pilot's decisions are recorded here; they move to `docs/decisions/<PR>-cl-check.md` when #3 lands.
-
-- **Decided:** OpenCAMLib drop-cutter as the path oracle, over the case's own mesh. **Why:** exact for flat, ball and bull cutters, fast (40,000 samples with their grow levels in under 5 s over ssh), independent of CamCraft. **Dropped:** our own drop-cutter in Rust (not independent of the code under test, and more code to fold in). **Cost to change:** the oracle is one script behind a line protocol (`cutter x y` in, `z` out).
-- **Decided:** stock to leave measured with grown tools in 10 levels. **Why:** the vertical measure overstated small sideways intrusions by up to 200 times (2 mm for 0.01 mm). **Dropped:** a bisection on the grow (more round trips). **Cost to change:** `stock_to_leave_levels` in the data.
-- **Decided:** gouges within the operation's own tolerance are counted, not reported. **Why:** a finish path made of chords on a convex surface cuts under it by up to its tolerance by design (0.017 mm of 0.1 here). **Dropped:** a single global tolerance (57 false alarms at 0.01 mm, or a blind spot at 0.1 mm for every operation). **Cost to change:** the `tolerance` field per operation.
-- **Decided:** two NC rewrites for CAMotics (G28/G30 to comments; `%` to a needle start move), keeping the line numbers. **Why:** without them CAMotics plunges the first tool to the work origin twice, as false gouges. **Dropped:** setting CAMotics' home parameters (not documented for 1.2). **Cost to change:** `camotics::sanitize`.
-- **Decided:** rapids are checked by the path check too, with no tolerance beyond 0.01 mm. **Why:** a seeded fault made a rapid climb through a rib; only the simulation saw it at first. **Dropped:** leaving rapids to the simulation (slow, non-blocking). **Cost to change:** one branch in `findings::path`.
-- **Decided:** leftover only above the reachable envelope. **Why:** a tool shape leaves material in concave corners by design (1,158 vertices in `rough-finish`). **Dropped:** a plain distance threshold (reports every concave corner). **Cost to change:** the envelope is one function in `stock_cmp.py`.
-- **Decided:** the crate sits in a new workspace on a branch from `main`, not on top of the nc-lint pilot branch. **Why:** the two pilots stay independent PRs. **Cost to change:** the second of the two PRs to merge adds its member to the other's `Cargo.toml` (a one-line conflict).
+The decisions of this pilot (oracle, stock-to-leave levels, operation tolerance, rapids, the CAMotics rewrites, the reachable envelope, the lanes, hand-written case data) are in [`docs/decisions/21-cl-check.md`](decisions/21-cl-check.md).
 
 ## Limits of this pilot
 

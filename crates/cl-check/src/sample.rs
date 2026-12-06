@@ -1,4 +1,4 @@
-//! Samples feed moves at a fixed largest step along the path: lines by
+//! Samples feed moves and rapids at a fixed largest step along the path: lines by
 //! linear interpolation, XY arcs by angle (points on the true arc, Z linear
 //! in the angle for a helix), as in the usual chordal sampling of CL paths.
 

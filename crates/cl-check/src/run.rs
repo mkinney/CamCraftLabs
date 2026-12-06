@@ -1,6 +1,7 @@
 //! Runs the checks of one case: samples the toolpath here, asks the oracles
 //! (OpenCAMLib drop-cutter, CAMotics, trimesh) that run as external programs
-//! in containers, and applies the tolerances to their answers.
+//! in containers, and applies the tolerances to their answers. Source: our
+//! own design; the oracles' inputs and outputs are in pilot/clcheck/py.
 
 use std::io::Write as _;
 use std::process::{Command, Stdio};
