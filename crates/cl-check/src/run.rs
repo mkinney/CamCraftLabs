@@ -153,7 +153,7 @@ fn drops(
     let mut per = Vec::with_capacity(samples.len());
     for s in samples {
         let op = moves[s.mv].op;
-        let n = findings::grow_levels(case.op[op].stock_to_leave, levels).len();
+        let n = findings::sample_levels(case, moves, s, levels).len();
         for k in 0..n {
             input.push_str(&format!("{} {:.6} {:.6}\n", first[op] + k, s.p[0], s.p[1]));
         }

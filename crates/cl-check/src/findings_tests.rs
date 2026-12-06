@@ -183,3 +183,24 @@ fn bad_rows_are_errors() {
     assert!(parse_rows("1 2 3\n").is_err());
     assert!(parse_rows("1 2 3 x 5\n").is_err());
 }
+
+#[test]
+fn a_rapid_below_the_surface_is_a_rapid_gouge_with_no_tolerance() {
+    let mut c = case(0.5);
+    c.op[0].tolerance = 0.1;
+    let mut r = feed(7);
+    r.kind = MoveKind::Rapid;
+    let s = Sample {
+        mv: 0,
+        p: [0.0, 0.0, 0.95],
+    };
+    assert_eq!(
+        sample_levels(&c, std::slice::from_ref(&r), &s, 4),
+        vec![0.0]
+    );
+    let (f, st) = path(&c, &[r], &[s], &[vec![1.0]], &tol()).expect("checks");
+    assert_eq!(f.len(), 1);
+    assert_eq!((f[0].kind, f[0].line), (Kind::RapidGouge, Some(7)));
+    assert_eq!((st.rapid_samples, st.below), (1, 0));
+    assert!((st.min_rapid_margin + 0.05).abs() < 1e-9);
+}

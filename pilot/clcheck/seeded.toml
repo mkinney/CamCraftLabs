@@ -232,3 +232,29 @@ shape = "flat"
 diameter = 6.0
 stock_to_leave = 0.2
 floor_z = 4.0
+
+[[case]]
+name = "seed/rest-floor-missing"
+nc = "seeded/rest-floor-missing.nc"
+mesh = "examples/catalog/3d/rest/model/rest.obj"
+stock_min = [-30.0, -25.0, 0.0]
+stock_max = [30.0, 25.0, 18.0]
+stock_to_leave = 0.2
+
+[[case.op]]
+name = "3D Pocket D12"
+tool = "EM-1200-2FL"
+tool_number = 1
+shape = "flat"
+diameter = 12.0
+stock_to_leave = 0.2
+floor_z = 4.0
+
+[[case.op]]
+name = "3D Pocket D6 rest"
+tool = "EM-0600-4FL"
+tool_number = 2
+shape = "flat"
+diameter = 6.0
+stock_to_leave = 0.2
+floor_z = 4.0

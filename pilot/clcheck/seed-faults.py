@@ -66,9 +66,23 @@ def rest_wall(lines):
 
 def rest_missing(lines):
     # Five blocks of the rest tool's Z8 level dropped (made comments): the
-    # tool goes straight from the block before to the block after.
+    # tool goes straight from the block before to the block after. The lower
+    # levels cut the same channel, so the final stock does not change: a
+    # control fault that no check should report.
     for no in range(2011, 2016):
         lines[no - 1] = f"(seeded: removed {lines[no - 1]})"
+
+
+def rest_floor_missing(lines):
+    # The rest tool's whole last level (every Z4.2 block after line 1573)
+    # dropped: the channel floor keeps the Z6 level, 1.8 mm above its 0.2 mm
+    # stock to leave. (Dropping only part of the level's zigzag changes
+    # nothing: a later pass of the same level clears the floor anyway.)
+    level = [i for i, l in enumerate(lines) if i >= 1573 and re.search(r"Z4\.2(\s|$)", l)]
+    if len(level) < 50:
+        raise SystemExit("seed-faults: the Z4.2 level of the rest tool was not found")
+    for i in level:
+        lines[i] = f"(seeded: removed {lines[i]})"
 
 
 def unchanged(lines):
@@ -84,6 +98,7 @@ FAULTS = {
     "rf-pocket-low": (RF, rf_pocket_low),
     "rest-wall": (REST, rest_wall),
     "rest-missing": (REST, rest_missing),
+    "rest-floor-missing": (REST, rest_floor_missing),
 }
 
 

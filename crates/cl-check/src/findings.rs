@@ -7,15 +7,17 @@ use std::collections::HashMap;
 
 use serde::Serialize;
 
-use crate::Move;
 use crate::case::{Case, Tolerances};
 use crate::sample::Sample;
+use crate::{Move, MoveKind};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, PartialOrd, Ord)]
 #[serde(rename_all = "snake_case")]
 pub enum Kind {
     /// The tool tip is below the part surface (drop-cutter).
     Gouge,
+    /// A rapid move goes below the part surface: a collision at rapid feed.
+    RapidGouge,
     /// The tool tip is inside the operation's stock-to-leave offset.
     StockToLeave,
     /// The simulated cut stock is inside the part.
@@ -43,8 +45,11 @@ pub struct Finding {
 pub struct PathStats {
     pub feed_moves: usize,
     pub samples: usize,
-    /// Smallest tip Z minus drop-cutter Z over all samples (negative: below).
+    /// Smallest tip Z minus drop-cutter Z over the feed samples (negative: below).
     pub min_margin: f64,
+    /// Samples on rapid moves, and their smallest margin.
+    pub rapid_samples: usize,
+    pub min_rapid_margin: f64,
     /// Samples below the drop-cutter Z at all; below it by more than the
     /// gouge tolerance; and of those, the ones within their operation's own
     /// path tolerance (not findings).
@@ -62,6 +67,16 @@ pub fn grow_levels(stock_to_leave: f64, levels: u32) -> Vec<f64> {
     (0..=levels)
         .map(|k| stock_to_leave * f64::from(k) / f64::from(levels))
         .collect()
+}
+
+/// The grow levels queried for one sample: none beyond the tool itself on
+/// a rapid move (a rapid has no stock to leave; any contact is a finding).
+pub fn sample_levels(case: &Case, moves: &[Move], s: &Sample, levels: u32) -> Vec<f64> {
+    let m = &moves[s.mv];
+    if m.kind == MoveKind::Rapid {
+        return vec![0.0];
+    }
+    grow_levels(case.op[m.op].stock_to_leave, levels)
 }
 
 /// Path check. `drops[i][k]` is the drop-cutter Z of sample `i` for its
@@ -86,18 +101,16 @@ pub fn path(
     }
     let mut st = PathStats {
         min_margin: f64::INFINITY,
+        min_rapid_margin: f64::INFINITY,
         ..Default::default()
     };
     st.samples = samples.len();
-    st.feed_moves = moves
-        .iter()
-        .filter(|m| m.kind == crate::MoveKind::Feed)
-        .count();
+    st.feed_moves = moves.iter().filter(|m| m.kind == MoveKind::Feed).count();
     let mut worst: HashMap<(Kind, usize), Finding> = HashMap::new();
     for (i, s) in samples.iter().enumerate() {
         let m = &moves[s.mv];
         let op = &case.op[m.op];
-        let grow = grow_levels(op.stock_to_leave, tol.stock_to_leave_levels);
+        let grow = sample_levels(case, moves, s, tol.stock_to_leave_levels);
         let d = &drops[i];
         if d.len() != grow.len() {
             return Err(format!(
@@ -107,6 +120,26 @@ pub fn path(
             ));
         }
         let margin = s.p[2] - d[0];
+        if m.kind == MoveKind::Rapid {
+            st.rapid_samples += 1;
+            st.min_rapid_margin = st.min_rapid_margin.min(margin);
+            if -margin > tol.gouge {
+                let f = worst.entry((Kind::RapidGouge, s.mv)).or_insert(Finding {
+                    kind: Kind::RapidGouge,
+                    op: op.name.clone(),
+                    line: Some(m.line),
+                    at: s.p,
+                    depth: -margin,
+                    count: 0,
+                });
+                f.count += 1;
+                if -margin > f.depth {
+                    f.depth = -margin;
+                    f.at = s.p;
+                }
+            }
+            continue;
+        }
         st.min_margin = st.min_margin.min(margin);
         if margin < 0.0 {
             st.below += 1;

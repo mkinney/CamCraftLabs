@@ -2,7 +2,7 @@
 //! linear interpolation, XY arcs by angle (points on the true arc, Z linear
 //! in the angle for a helix), as in the usual chordal sampling of CL paths.
 
-use crate::{Move, MoveKind};
+use crate::Move;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Sample {
@@ -11,13 +11,16 @@ pub struct Sample {
     pub p: [f64; 3],
 }
 
-/// Points along every feed move, at most `step` apart. The start point of a
-/// move is skipped when the previous feed move ended there.
+/// Points along every move, at most `step` apart: feed moves, and rapids
+/// that start from a known position. A rapid is checked as the straight
+/// line between its ends; a control set for non-linear (dog-leg) rapids
+/// moves otherwise.
+/// The start point of a move is skipped when the previous move ended there.
 pub fn sample(moves: &[Move], step: f64) -> Vec<Sample> {
     let mut out = Vec::new();
     let mut last: Option<[f64; 3]> = None;
     for (mv, m) in moves.iter().enumerate() {
-        if m.kind != MoveKind::Feed {
+        if m.from.iter().chain(&m.to).any(|v| !v.is_finite()) {
             last = None;
             continue;
         }
@@ -95,7 +98,7 @@ pub fn dist(a: [f64; 3], b: [f64; 3]) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::Arc;
+    use crate::{Arc, MoveKind};
 
     fn mv(from: [f64; 3], to: [f64; 3], arc: Option<Arc>) -> Move {
         Move {
@@ -161,9 +164,11 @@ mod tests {
     }
 
     #[test]
-    fn rapids_are_not_sampled() {
+    fn rapids_are_sampled_only_from_a_known_position() {
         let mut r = mv([0.0, 0.0, 0.0], [5.0, 0.0, 0.0], None);
         r.kind = MoveKind::Rapid;
+        assert_eq!(sample(std::slice::from_ref(&r), 0.5).len(), 11);
+        r.from[2] = f64::NAN;
         assert!(sample(&[r], 0.5).is_empty());
     }
 }

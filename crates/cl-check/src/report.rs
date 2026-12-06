@@ -54,13 +54,15 @@ pub fn text(reports: &[CaseReport], limit: usize) -> String {
             let st = &c.stats;
             let _ = writeln!(
                 s,
-                "{name}: {} feed moves, {} samples, min margin {:+.4} mm, {} below drop Z, {} beyond tolerance ({} within the op tolerance), {} findings, {:.1} s",
+                "{name}: {} feed moves, {} samples, min margin {:+.4} mm, {} below drop Z, {} beyond tolerance ({} within the op tolerance); {} rapid samples, min margin {:+.4} mm; {} findings, {:.1} s",
                 st.feed_moves,
                 st.samples,
                 st.min_margin,
                 st.below,
                 st.below_tol,
                 st.within_op_tolerance,
+                st.rapid_samples,
+                st.min_rapid_margin,
                 c.findings.len(),
                 c.seconds
             );
