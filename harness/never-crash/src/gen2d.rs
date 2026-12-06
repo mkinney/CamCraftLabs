@@ -150,6 +150,13 @@ pub fn too_big(region: &Region, widths: &[f64], stepdown: f64, depth: f64) -> bo
     span / width > 500.0 || levels > 500.0
 }
 
+/// A stock to leave of more than 100 m is a finding class (see
+/// `findings/contour_gen/`): CamCraft accepts it and runs out of memory, so
+/// the search skips it and goes on.
+fn absurd_leave(leave: f64) -> bool {
+    leave.abs() > 1e5
+}
+
 /// A region from bytes: up to three loops, unioned.
 fn region_of(b: &mut Bytes) -> Result<Option<Region>, String> {
     let l = loops(b, 3)?;
@@ -168,7 +175,8 @@ pub fn pocket_gen(data: &[u8]) -> Result<(), String> {
         &[p.tool_diameter, p.stepover],
         p.stepdown,
         (p.top_z - p.bottom_z).abs(),
-    ) {
+    ) || absurd_leave(p.stock_to_leave)
+    {
         return Ok(());
     }
     match pocket(&region, &p) {
@@ -200,6 +208,16 @@ pub fn contour_gen_strict(data: &[u8]) -> Result<(), String> {
     contour_core(data, true)
 }
 
+/// The region box and the parameters that a contour input decodes to (for a
+/// triage note; nothing is run).
+pub fn describe_contour(data: &[u8]) -> String {
+    let mut b = Bytes::new(data);
+    let region = region_of(&mut b);
+    let p = contour_params(&mut b);
+    let bounds = region.ok().flatten().and_then(|r| r.bounds());
+    format!("box {bounds:?}\n{p:#?}")
+}
+
 fn contour_core(data: &[u8], strict: bool) -> Result<(), String> {
     let mut b = Bytes::new(data);
     let Some(region) = region_of(&mut b)? else {
@@ -211,7 +229,8 @@ fn contour_core(data: &[u8], strict: bool) -> Result<(), String> {
         &[p.tool_diameter, p.tolerance],
         p.stepdown,
         (p.top_z - p.bottom_z).abs(),
-    ) {
+    ) || absurd_leave(p.stock_to_leave)
+    {
         return Ok(());
     }
     match contour(&region, &p) {

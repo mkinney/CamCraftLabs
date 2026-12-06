@@ -73,9 +73,16 @@ jobs:
       - uses: dtolnay/rust-toolchain@nightly
       - name: Install cargo-fuzz
         run: cargo install cargo-fuzz --locked
+      - name: Build the fuzz targets
+        working-directory: harness/never-crash/fuzz
+        run: cargo +nightly fuzz build --sanitizer none
       - name: Fuzz every target
+        # On a pull request this is a smoke run: a finding in CamCraft is
+        # reported (log and artifact) but does not fail the pull request. The
+        # nightly run fails on it.
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
         run: sh harness/never-crash/run.sh fuzz "$FUZZ_SECS"
-      - if: failure()
+      - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: never-crash-fuzz-artifacts

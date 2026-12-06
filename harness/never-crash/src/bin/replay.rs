@@ -17,7 +17,8 @@ fn kind(f: &Failure) -> u8 {
 fn main() {
     let mut args: Vec<String> = std::env::args().skip(1).collect();
     let min = args.first().is_some_and(|a| a == "--min");
-    if min {
+    let describe = args.first().is_some_and(|a| a == "--describe");
+    if min || describe {
         args.remove(0);
     }
     let (Some(name), Some(file)) = (args.first(), args.get(1)) else {
@@ -33,6 +34,10 @@ fn main() {
         eprintln!("unknown target or unreadable file");
         std::process::exit(2);
     };
+    if describe {
+        println!("{}", never_crash::gen2d::describe_contour(&data));
+        return;
+    }
     let t0 = std::time::Instant::now();
     let Err(first) = run(f, &data, limit) else {
         println!("elapsed {:?}", t0.elapsed());

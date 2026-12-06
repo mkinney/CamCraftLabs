@@ -66,6 +66,8 @@ Usage and triage: [`docs/never-crash.md`](../never-crash.md).
 
 **Why.** The short lane is minutes. The 15 s fuzz smoke also checks that the fuzz crate builds. The nightly run has the time for the real search.
 
+The fuzz step of a pull request does not fail the pull request on a finding in CamCraft (the build of the fuzz targets does): the findings of the first CI runs (see the triage) would otherwise keep every harness PR red for a reason that is not in the PR. The nightly run fails on a finding.
+
 Fuzz runs without a sanitizer (`--sanitizer none`) and with 2 build jobs: the first CI run with AddressSanitizer was killed while it built the kernel crates (exit 143). Panics, overflow checks and the harness properties still abort the run; only memory errors in `unsafe` code would be missed.
 
 **Dropped.** Fuzzing on every pull request for minutes: the cost does not buy more at that length.
