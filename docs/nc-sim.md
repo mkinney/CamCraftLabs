@@ -88,7 +88,7 @@ something the fault file does not expect.
 
 ### Result on CamCraft `main` (2026-12-06, LinuxCNC rs274 2.9.4)
 
-41 programs: 33 accepted (32 with the same path as rs274, 1 explained difference), 0
+41 programs: 33 accepted (all with the same path as rs274), 0
 refused, 8 not simulated (7 probing programs with macros, 1 with `M207`). 18 of 18 seeded
 faults caught. Differences between the manual facts and stock `rs274`, found by the lane,
 for the owner to settle on the machine:
