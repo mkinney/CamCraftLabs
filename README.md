@@ -10,8 +10,10 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | In review ([PR #12](https://github.com/mkinney/CamCraftLabs/pull/12)) |
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | In review ([PR #11](https://github.com/mkinney/CamCraftLabs/pull/11)) |
 | [`nc-sim`](docs/nc-sim.md) | Data-driven simulator of an NC control (rules from `ncfacts`, machine as a file); first machine Tormach 770MX with PathPilot, checked against `rs274` and seeded faults | Step 1 in review (CamCraftLabs#46) |
+| [`never-crash`](docs/never-crash.md) | Property and fuzz tests that check CamCraft's never-crash rule through its public crates | In review |
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) from accepted reports, with software checks beside it | Prototype, local page only (CamCraftLabs#39) |
 | `cl-check` | Independent gouge check of 3-axis toolpaths | Pilot in review ([PR #21](https://github.com/mkinney/CamCraftLabs/pull/21), [report](docs/clcheck-report.md)) |
+| [`refs`, `formulas`](docs/refs.md) | Open-access references and published formula facts as data; a crate of the formulas, and a harness that checks CamCraft's own functions against them | In review (CamCraftLabs#20, part 1; [results](harness/camcraft-oracle/results.md)) |
 
 ### nc-lint
 

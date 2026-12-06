@@ -1,0 +1,15 @@
+[package]
+name = "formulas"
+version = "0.1.0"
+description = "Published machining formulas as independent oracles for property tests"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+
+[dev-dependencies]
+# The data tests read data/formulas and data/refs (JSON Lines). serde_json is the same
+# reader that ncfacts (CamCraftLabs#2) uses; tests only, not linked into the library.
+serde_json = "1"
