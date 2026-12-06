@@ -1,0 +1,41 @@
+//! cl-check: an independent check that a posted 3-axis toolpath does not
+//! gouge the part and leaves the expected stock. The toolpath is read from
+//! the posted NC program (or CamCraft's CL moves), sampled, and compared with
+//! drop-cutter Z values and with a simulated cut stock; both oracles
+//! (OpenCAMLib, CAMotics) run as external programs in a throwaway container.
+
+pub mod camotics;
+pub mod case;
+pub mod cl;
+pub mod findings;
+pub mod nc;
+pub mod report;
+pub mod run;
+pub mod sample;
+
+/// A straight or circular (XY plane, helical in Z) tool-tip move.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Move {
+    /// Where the move comes from: the NC line number (1-based), or the
+    /// index of the CL move (0-based) for CamCraft CL data.
+    pub line: usize,
+    pub kind: MoveKind,
+    pub from: [f64; 3],
+    pub to: [f64; 3],
+    pub arc: Option<Arc>,
+    /// Index of the operation (in the case's operation list).
+    pub op: usize,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MoveKind {
+    Rapid,
+    Feed,
+}
+
+/// A circular move in the XY plane, with its centre and direction.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Arc {
+    pub center: [f64; 2],
+    pub ccw: bool,
+}

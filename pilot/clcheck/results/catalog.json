@@ -1,0 +1,97 @@
+[
+  {
+    "case": "3d/rough-finish",
+    "nc": {
+      "stats": {
+        "feed_moves": 3061,
+        "samples": 40534,
+        "min_margin": -0.0164200000000001,
+        "below": 1991,
+        "below_tol": 57,
+        "within_op_tolerance": 57
+      },
+      "findings": [],
+      "seconds": 3.546235542
+    },
+    "cl": {
+      "stats": {
+        "feed_moves": 3061,
+        "samples": 40539,
+        "min_margin": -0.01727799999999924,
+        "below": 1857,
+        "below_tol": 51,
+        "within_op_tolerance": 51
+      },
+      "findings": [],
+      "seconds": 4.395518125
+    },
+    "sim": {
+      "rewritten_lines": [
+        1,
+        1414,
+        2524,
+        3322,
+        3323
+      ],
+      "stats": {
+        "vertices": 348108,
+        "max_inside": 0.0155,
+        "max_outside": 0.4,
+        "gouge_vertices": 0,
+        "leftover_vertices": 0,
+        "unreachable_vertices": 1158
+      },
+      "findings": [],
+      "sim_seconds": 503.47156975,
+      "compare_seconds": 9.424322292
+    },
+    "errors": []
+  },
+  {
+    "case": "3d/rest",
+    "nc": {
+      "stats": {
+        "feed_moves": 2123,
+        "samples": 35568,
+        "min_margin": 0.1999999999999993,
+        "below": 0,
+        "below_tol": 0,
+        "within_op_tolerance": 0
+      },
+      "findings": [],
+      "seconds": 1.459242958
+    },
+    "cl": {
+      "stats": {
+        "feed_moves": 2123,
+        "samples": 35556,
+        "min_margin": 0.1999999999999993,
+        "below": 0,
+        "below_tol": 0,
+        "within_op_tolerance": 0
+      },
+      "findings": [],
+      "seconds": 1.435290875
+    },
+    "sim": {
+      "rewritten_lines": [
+        1,
+        1574,
+        2389,
+        2390
+      ],
+      "stats": {
+        "vertices": 920071,
+        "max_inside": 0.0,
+        "max_outside": 0.2826,
+        "gouge_vertices": 0,
+        "leftover_vertices": 0,
+        "unreachable_vertices": 0
+      },
+      "findings": [],
+      "sim_seconds": 968.114718375,
+      "compare_seconds": 9.39258725
+    },
+    "errors": []
+  }
+]

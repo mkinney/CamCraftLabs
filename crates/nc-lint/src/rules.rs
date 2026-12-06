@@ -3,6 +3,7 @@
 
 use serde::Deserialize;
 
+use crate::advice::{Advice, SuggestSpec};
 use crate::token::{Code, parse_code};
 
 /// A rule file: the rules of one control.
@@ -28,6 +29,8 @@ pub struct Rule {
     /// The fact, in our own words.
     pub fact: String,
     pub source: Source,
+    /// Guidance for the user (why, severity on the shared scale, fixes).
+    pub advice: Advice,
     pub check: Check,
 }
 
@@ -40,9 +43,23 @@ struct RuleHead {
     severity: Severity,
     fact: String,
     source: Source,
+    impact: Option<findings::Severity>,
+    why: Option<String>,
+    #[serde(default)]
+    suggest: Vec<SuggestSpec>,
+    no_safe_suggestion: Option<String>,
 }
 
-const HEAD_KEYS: [&str; 4] = ["id", "severity", "fact", "source"];
+const HEAD_KEYS: [&str; 8] = [
+    "id",
+    "severity",
+    "fact",
+    "source",
+    "impact",
+    "why",
+    "suggest",
+    "no_safe_suggestion",
+];
 
 impl TryFrom<toml::Table> for Rule {
     type Error = String;
@@ -70,6 +87,12 @@ impl TryFrom<toml::Table> for Rule {
             severity: head.severity,
             fact: head.fact,
             source: head.source,
+            advice: Advice {
+                impact: head.impact,
+                why: head.why,
+                suggest: head.suggest,
+                no_safe_suggestion: head.no_safe_suggestion,
+            },
             check,
         })
     }
@@ -167,6 +190,12 @@ pub enum Check {
     SameGroup { groups: Vec<Vec<String>> },
     /// These codes must not be commanded in this state.
     ForbiddenWhile { codes: Vec<String>, state: State },
+    /// Only these codes may be commanded, of every letter in `letters` (for
+    /// example the G and M codes that a control supports).
+    AllowedCodes {
+        letters: Vec<char>,
+        codes: Vec<String>,
+    },
     /// A full circle (end point equals start point) must not use R.
     FullCircleR {},
     /// Each word is an address letter with a well-formed number.
@@ -195,7 +224,9 @@ impl Check {
             Check::RequiresWord { triggers, .. } | Check::WordsTogether { triggers, .. } => {
                 vec![triggers]
             }
-            Check::ForbiddenWhile { codes, .. } => vec![codes],
+            Check::ForbiddenWhile { codes, .. } | Check::AllowedCodes { codes, .. } => {
+                vec![codes]
+            }
             Check::SameGroup { groups } => groups.iter().collect(),
             _ => Vec::new(),
         }
