@@ -3,7 +3,8 @@
 #   run.sh clone [ref]   read-only clone of NeoTech/Camcraft into scratch/camcraft (shallow)
 #   run.sh short         the pre-merge lane: corpus replay + 48 cases for each property (minutes)
 #   run.sh long [n]      the nightly property run: n cases (default 20000) for each property
-#   run.sh fuzz [secs]   the nightly fuzz run: each target for secs seconds (default 120); needs nightly + cargo-fuzz
+#   run.sh fuzz [secs]   the nightly fuzz run: each target for secs seconds (default 120); needs nightly + cargo-fuzz;
+#                        new inputs are written to corpus/<target>/ (review them with git status)
 #   run.sh keep <target> <hex> [name]   store a failing input (hex) in corpus/<target>/
 # CamCraft is only read: nothing is pushed or filed there.
 set -eu
@@ -38,10 +39,15 @@ one)
 fuzz)
   cd "$here/fuzz"
   secs=${2:-120}
+  bad=0
+  # A local run adds new inputs to corpus/<target>/ (each becomes a
+  # regression test); review them with git status, or run in a scratch copy.
   for t in $(sed -n 's/^name = "\(.*\)"$/\1/p' Cargo.toml | grep -v '^never-crash-fuzz$'); do
     mkdir -p "../corpus/$t"
-    cargo +nightly fuzz run --sanitizer none "$t" "../corpus/$t" -- -max_total_time="$secs" -timeout=30
+    cargo +nightly fuzz run --sanitizer none "$t" "../corpus/$t" -- -max_total_time="$secs" -timeout=30 || bad=1
   done
+  # every target is fuzzed even when one has a finding; fail at the end
+  [ "$bad" = 0 ]
   ;;
 keep)
   target=$2

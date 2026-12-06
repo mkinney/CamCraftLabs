@@ -7,7 +7,7 @@
 use crate::bytes::Bytes;
 use crate::plane::loops;
 use camcraft_cl::cl::Toolpath;
-use camcraft_geometry::geo2d::Region;
+use camcraft_geometry::geo2d::{Loop, Point2, Region};
 use camcraft_motion::entry::Entry3D;
 use camcraft_motion::links::Links;
 use camcraft_motion::machining2d::{
@@ -208,6 +208,82 @@ pub fn contour_gen_strict(data: &[u8]) -> Result<(), String> {
     contour_core(data, true)
 }
 
+/// Contour generation with valid parameters: a rectangle with up
+/// to one more rectangle, top at or above bottom, clearance above top, retract
+/// between them, positive feeds. Most inputs reach a path, so the path
+/// oracle of [`check_path`] runs; [`contour_gen`] takes the raw bytes.
+pub fn contour_valid(data: &[u8]) -> Result<(), String> {
+    contour_valid_path(data).map(|_| ())
+}
+
+/// [`contour_valid`], reporting whether the input reached a checked path.
+pub fn contour_valid_path(data: &[u8]) -> Result<bool, String> {
+    let mut b = Bytes::new(data);
+    let mut all = Vec::new();
+    for i in 0..=b.count(1) {
+        let (x, y) = (f64::from(b.u8() % 40) / 4.0, f64::from(b.u8() % 40) / 4.0);
+        let (w, h) = (
+            f64::from(b.u8() % 60) / 4.0 + 1.0,
+            f64::from(b.u8() % 60) / 4.0 + 1.0,
+        );
+        let pts = vec![
+            Point2::new(x, y),
+            Point2::new(x + w, y),
+            Point2::new(x + w, y + h),
+            Point2::new(x, y + h),
+        ];
+        match Loop::new(pts) {
+            Ok(l) => all.push(l),
+            Err(_) if i > 0 => {}
+            Err(e) => return named_err(&e.to_string()),
+        }
+    }
+    let Ok(region) = Region::union_all(all) else {
+        return Ok(false);
+    };
+    let top = f64::from(b.u8() % 8);
+    let bottom = top - f64::from(b.u8() % 12);
+    let clearance = top + 1.0 + f64::from(b.u8() % 10);
+    let retract = top + f64::from(b.u8()) / 255.0 * (clearance - top);
+    let d = (f64::from(b.u8() % 40) + 1.0) / 4.0;
+    let p = ContourParams {
+        tool_diameter: d,
+        stock_to_leave: f64::from(b.u8() % 8) / 8.0,
+        clearance_z: clearance,
+        retract_z: retract,
+        top_z: top,
+        bottom_z: bottom,
+        stepdown: f64::from(b.u8() % 4) + 1.0,
+        feed: 600.0,
+        plunge_feed: 200.0,
+        climb: b.flag(),
+        side: match b.u8() % 3 {
+            0 => Side::Auto,
+            1 => Side::Inside,
+            _ => Side::Outside,
+        },
+        lead: if b.flag() {
+            Lead::None
+        } else {
+            Lead::Linear {
+                length: f64::from(b.u8() % 20) / 4.0 + 0.25,
+            }
+        },
+        tolerance: 0.1,
+        tab_count: u32::from(b.u8() % 4),
+        tab_width: f64::from(b.u8() % 20) / 4.0 + 0.5,
+        tab_height: f64::from(b.u8() % 12) / 4.0 + 0.25,
+        entry: Entry3D::Plunge,
+        helix_radius: d / 4.0,
+        blend_turns: b.flag(),
+        blend_radius: None,
+        links: Links::PLANAR,
+        picks: PathPicks::default(),
+        stock_footprint: None,
+    };
+    run_contour(&region, &p, false)
+}
+
 /// The region box and the parameters that a contour input decodes to (for a
 /// triage note; nothing is run).
 pub fn describe_contour(data: &[u8]) -> String {
@@ -224,16 +300,21 @@ fn contour_core(data: &[u8], strict: bool) -> Result<(), String> {
         return Ok(());
     };
     let p = contour_params(&mut b);
+    run_contour(&region, &p, strict).map(|_| ())
+}
+
+/// Runs one contour job; `Ok(true)` when it made a path and the path passed.
+fn run_contour(region: &Region, p: &ContourParams, strict: bool) -> Result<bool, String> {
     if too_big(
-        &region,
+        region,
         &[p.tool_diameter, p.tolerance],
         p.stepdown,
         (p.top_z - p.bottom_z).abs(),
     ) || absurd_leave(p.stock_to_leave)
     {
-        return Ok(());
+        return Ok(false);
     }
-    match contour(&region, &p) {
+    match contour(region, p) {
         Ok(tp) => {
             let lead = match p.lead {
                 Lead::Linear { length } => length.abs(),
@@ -247,14 +328,15 @@ fn contour_core(data: &[u8], strict: bool) -> Result<(), String> {
             check_path(
                 "contour",
                 &tp,
-                &region,
+                region,
                 reach,
                 (p.bottom_z.min(p.top_z), zhi),
             )
+            .map(|()| true)
             .map_err(|m| format!("{m} [clearance {}, retract {}, top {}, bottom {}, tool {}, tabs {} x {} wide {} high]", p.clearance_z, p.retract_z, p.top_z, p.bottom_z, p.tool_diameter, p.tab_count, p.tab_width, p.tab_height))
         }
         Err(e) if e.to_string().trim().is_empty() => Err("contour: empty error text".into()),
-        Err(_) => Ok(()),
+        Err(_) => Ok(false),
     }
 }
 
@@ -285,5 +367,13 @@ pub fn params_validate(data: &[u8]) -> Result<(), String> {
             Err("PocketParams::validate: empty error text".into())
         }
         Err(_) => Ok(()),
+    }
+}
+
+fn named_err(text: &str) -> Result<bool, String> {
+    if text.trim().is_empty() {
+        Err("Loop::new: empty error text".into())
+    } else {
+        Ok(false)
     }
 }

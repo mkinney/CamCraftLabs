@@ -53,6 +53,12 @@ test = false
 doc = false
 
 [[bin]]
+name = "contour_valid"
+path = "fuzz_targets/contour_valid.rs"
+test = false
+doc = false
+
+[[bin]]
 name = "contour_gen"
 path = "fuzz_targets/contour_gen.rs"
 test = false

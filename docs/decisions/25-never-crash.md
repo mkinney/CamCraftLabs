@@ -73,3 +73,9 @@ Fuzz runs without a sanitizer (`--sanitizer none`) and with 2 build jobs: the fi
 **Dropped.** Fuzzing on every pull request for minutes: the cost does not buy more at that length.
 
 **Cost to change.** Low: two numbers in the workflow.
+
+## Review round (PR #48)
+
+- **Chosen:** a second contour target, `contour_valid`, builds valid parameters from the bytes (rectangles, top at or above bottom, clearance above top, retract between, positive feeds), so that most inputs reach the path oracle. A test (`contour_valid_reaches_paths`) pins the reach rate. `contour_gen` stays as the raw-byte property (refusals and panics) and as the fuzz target that found the findings.
+- **Why:** the review fed 20 000 raw inputs to `contour_gen` and only 2 reached a path; a fault in `check_path` did not turn it red.
+- **Dropped:** a structured strategy for `pocket_gen` (it reaches paths at 48 cases); a clippy run of the fuzz crate in CI (needs nightly and libFuzzer; fmt only).

@@ -29,6 +29,7 @@ pub const TARGETS: &[(&str, Target)] = &[
     ("kernel_region", plane::kernel_region),
     ("pocket_gen", gen2d::pocket_gen),
     ("contour_gen", gen2d::contour_gen),
+    ("contour_valid", gen2d::contour_valid),
     ("contour_gen_strict", gen2d::contour_gen_strict),
     ("params_validate", gen2d::params_validate),
     ("post_stream", post::post_stream),
@@ -36,7 +37,7 @@ pub const TARGETS: &[(&str, Target)] = &[
 ];
 
 /// The entry of a cargo-fuzz target: run the target directly (libFuzzer owns
-/// the time limit and the panic hook) and panic with the property text.
+/// the time limit and the panic hook) and abort with the property text.
 ///
 /// A failed property, or an unknown target name, aborts the process: that is
 /// how libFuzzer records a finding (and the code of this crate has no

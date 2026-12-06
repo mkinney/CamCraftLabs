@@ -48,6 +48,7 @@ jobs:
         working-directory: harness/never-crash
         run: |
           cargo fmt --check
+          cargo fmt --check --manifest-path fuzz/Cargo.toml
           cargo clippy --all-targets -- -D warnings
       - name: Short lane
         run: sh harness/never-crash/run.sh short

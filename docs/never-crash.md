@@ -28,7 +28,8 @@ One target is a function `fn(&[u8]) -> Result<(), String>`. The same function ru
 | `region_ops` | `Loop::new`, `Region::new`, `from_slices`, `union_all`, union, intersect, difference, `offset`, `offset_sharp`, `triangles`, `contains` | an error has text; points and areas finite; union is not smaller than a part; intersection not larger; a grow does not shrink, a shrink does not grow |
 | `kernel_region` | path kernel: `Chain`, `Selection`, `ToolShape`, `WorkPlane`, `Bounds`, `region` | a refusal has text |
 | `pocket_gen` | `machining2d::pocket` (zigzag, waterline, adaptive, rings, auto) | error has text; every move finite; every move inside the region box widened by the tool, and inside the Z range |
-| `contour_gen` | `machining2d::contour` (sides, leads, tabs) | the same, with the box widened by tool, leads and stock to leave |
+| `contour_valid` | `machining2d::contour` with valid parameters (a rectangle or two, top at or above bottom, clearance above top, retract between, positive feeds) | the same, with the box widened by tool, leads and stock to leave; most inputs reach a path (pinned by `contour_valid_reaches_paths`) |
+| `contour_gen` | `machining2d::contour` on raw bytes (sides, leads, tabs) | the same; the raw bytes almost always end in a refusal (about 2 of 20 000 reached a path), so this property mainly checks that a refusal has text and that nothing panics; the fuzzer is the lane that gets through |
 | `params_validate` | `PocketParams::validate` | a set with a non-finite number is refused |
 | `post_stream` | `post(fanuc.cps, 3axis-vmc.mch, stream)` on any text | an error has text; a posted program parses back with `camcraft-gcode` and stays inside its numeric range |
 | `pocket_to_nc` | region, then pocket, then CL text, then post, then G-code parse | the whole chain, with the stock-limit property on the path |
@@ -44,15 +45,13 @@ Not covered yet: a STEP file that is a valid solid (the seeds are headers and fr
 
 ### Triage (against CamCraft main `0f58769`, 2026-12-06)
 
-About 20 000 cases for each property in a release build (50 000 for `kernel_region`, 5 000 for `pocket_to_nc`, 10 000 for `post_stream_text`), and the short lane (48 cases) in a debug build. The fuzz run was not made locally (no `cargo-fuzz` installed); it first runs in CI. Nothing is filed on CamCraft; the owner decides.
+About 20 000 cases for each property in a release build, except `contour_gen`, whose raw-byte property reached a path in about 2 of 20 000 cases (it checks refusals; paths are checked by `contour_valid`, which was run for 20 000 cases too) (50 000 for `kernel_region`, 5 000 for `pocket_to_nc`, 10 000 for `post_stream_text`), and the short lane (48 cases) in a debug build. The fuzz run was not made locally (no `cargo-fuzz` installed); it first runs in CI. Nothing is filed on CamCraft; the owner decides.
 
 | Target | Result | Minimal input |
 |---|---|---|
 | all others | no panic, no hang, no failed property | - |
 | `pocket_gen` | **Slow, not a hang**: one input took 6.5 s in a release build (120 s limit: it finished) for a region at most 500 tool widths across and under 500 levels. The cause is not analysed. It is in `known/pocket_gen/slow-6s` (41 bytes, hex `ef6a29e36178d4b60d46432d27563eb7a32f36fc17f9d2a137f8ad4303e55d645fc3a9b2832b11a893`) | `known/pocket_gen/slow-6s` |
-
 | `contour_gen` | **Silent wrong path (found by the fuzz run in CI)**: a contour with tabs whose height is more than the cut depth (here: top 0, bottom 0, 2 tabs, tab height 14.7, clearance 10, tool 0.1) is accepted, and the path rises to z = 14.7, above the clearance plane. Parameter validation does not refuse a tab higher than the cut. The ordinary `contour_gen` target allows this class so that the search goes on; the target `contour_gen_strict` does not, and `known/contour_gen_strict/tab-above-clearance` (51 bytes, hex `010400280000010100923392929292920092929201140000000000000001010000000100923392929292920092929292923f92`) fails it | `known/contour_gen_strict/tab-above-clearance` |
-
 | `contour_gen` | **Out of memory (found by the fuzz run in CI, reproduced as a time-out)**: `stock_to_leave` = 1 000 000 000 mm on a 0.25 mm square region (tool 0.1, tolerance 0.001, side auto) is accepted; the run uses more than 2 GB (libFuzzer limit) and does not return in 2 s. Parameter validation has no bound on the stock to leave. The input (44 bytes, hex `ff040e00040167000000282e000000010100010c2c0003000000000000dd5d5d5d23804f282e00002801`) is in `findings/contour_gen/oom-stock-to-leave-1e9`; it is **not** run by the tests, because it allocates until it is killed. The targets skip a stock to leave of more than 100 m | `findings/contour_gen/oom-stock-to-leave-1e9` |
 
 No panic was found in this run. Two failures of the first runs were mistakes in the harness, not in CamCraft, and are fixed in it: the read-back parse needs the reference positions for `G28` (CamCraft's parser refuses `G28` without them, by design), and the first move of a path starts at the machine origin, not in the region.

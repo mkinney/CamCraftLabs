@@ -163,9 +163,36 @@ proptest! {
     #[test] fn region_ops(d in raw()) { check("region_ops", &d)?; }
     #[test] fn kernel_region(d in raw()) { check("kernel_region", &d)?; }
     #[test] fn pocket_gen(d in raw()) { check("pocket_gen", &d)?; }
+    #[test] fn contour_valid(d in raw()) { check("contour_valid", &d)?; }
     #[test] fn contour_gen(d in raw()) { check("contour_gen", &d)?; }
     #[test] fn params_validate(d in raw()) { check("params_validate", &d)?; }
     #[test] fn post_stream_text(d in stream()) { check("post_stream", &d)?; }
     #[test] fn post_stream_raw(d in raw()) { check("post_stream", &d)?; }
     #[test] fn pocket_to_nc(d in raw()) { check("pocket_to_nc", &d)?; }
+}
+
+/// `contour_valid` must reach a checked path for most inputs; if it drifts
+/// back to refusals, the property would check nothing (the finding of the
+/// review of PR #48). A fixed pseudo-random sequence, so the count is stable.
+#[test]
+fn contour_valid_reaches_paths() {
+    let mut x: u64 = 0x9E37_79B9_7F4A_7C15;
+    let mut reached = 0;
+    for _ in 0..200 {
+        let data: Vec<u8> = (0..40)
+            .map(|_| {
+                x ^= x << 13;
+                x ^= x >> 7;
+                x ^= x << 17;
+                (x >> 24) as u8
+            })
+            .collect();
+        if never_crash::gen2d::contour_valid_path(&data) == Ok(true) {
+            reached += 1;
+        }
+    }
+    assert!(
+        reached >= 100,
+        "only {reached} of 200 inputs reached a path"
+    );
 }

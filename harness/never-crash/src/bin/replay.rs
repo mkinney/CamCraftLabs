@@ -22,7 +22,7 @@ fn main() {
         args.remove(0);
     }
     let (Some(name), Some(file)) = (args.first(), args.get(1)) else {
-        eprintln!("usage: replay [--min] <target> <file> [limit-ms]");
+        eprintln!("usage: replay [--min|--describe] <target> <file> [limit-ms]");
         std::process::exit(2);
     };
     let ms = args
