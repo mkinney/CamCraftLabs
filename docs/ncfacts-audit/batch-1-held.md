@@ -4,7 +4,7 @@ Facts kept out of `data/`, listed by key and citation only. The claim text stays
 
 ## e. Bulk alarm/message lists
 
-<details><summary>agie-agievision: 194 facts</summary>
+<details><summary>agie-agievision: 201 facts</summary>
 
 | subject | qualifier | predicate | source | page |
 |---|---|---|---|---|
@@ -32,6 +32,7 @@ Facts kept out of `data/`, listed by key and citation only. The claim text stays
 | `CNC-1172` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 28 |
 | `CNC-1173` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 28 |
 | `CNC-1200` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 28 |
+| `CNC-1501` |  | note | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 29 |
 | `CNC-1740` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 29 |
 | `CNC-1741` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 29 |
 | `CNC-1742` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 29 |
@@ -65,6 +66,7 @@ Facts kept out of `data/`, listed by key and citation only. The claim text stays
 | `CNC-1777` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 30 |
 | `CNC-1778` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 30 |
 | `CNC-1800` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 30 |
+| `CNC-1801` |  | note | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 30 |
 | `CNC-1801` | sinker | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 30 |
 | `CNC-1803` | sinker | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 30 |
 | `CNC-1803` | wire | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 30 |
@@ -77,6 +79,7 @@ Facts kept out of `data/`, listed by key and citation only. The claim text stays
 | `CNC-258` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 16 |
 | `CNC-259` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 16 |
 | `CNC-356` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 17 |
+| `CNC-357` |  | note | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 17 |
 | `CNC-359` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 17 |
 | `CNC-362` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 17 |
 | `CNC-364` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 17 |
@@ -142,6 +145,8 @@ Facts kept out of `data/`, listed by key and citation only. The claim text stays
 | `CNC-712` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 23 |
 | `CNC-713` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 23 |
 | `CNC-714` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 23 |
+| `CNC-738` |  | note | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 24 |
+| `CNC-739` |  | note | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 24 |
 | `CNC-741` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 24 |
 | `CNC-749` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 24 |
 | `CNC-756` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 24 |
@@ -188,6 +193,8 @@ Facts kept out of `data/`, listed by key and citation only. The claim text stays
 | `PRI-514` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 120 |
 | `PRI-517` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 120 |
 | `PRI-520` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 120 |
+| `PRI-521` |  | note | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 120 |
+| `PRI-522` |  | note | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 120 |
 | `PRI-523` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 120 |
 | `PRI-524` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 120 |
 | `PRI-525` |  | alarm_if | AGIE Agiecut/Agietron AGIEVISION C4.13 Messages | 120 |

@@ -8,19 +8,18 @@ fn data_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data/ncfacts")
 }
 
-const WANT: [(&str, usize); 14] = [
+const WANT: [(&str, usize); 13] = [
     ("adtech-hc", 434),
-    ("agie-agievision", 7),
     ("bridgeport-dx32", 105),
-    ("brother-speedio", 2202),
+    ("brother-speedio", 2201),
     ("brother-tc-s2d", 403),
     ("brother-tc225", 208),
     ("buildbotics", 257),
     ("carbide-motion", 36),
     ("carvera", 169),
-    ("centroid-cnc12", 1120),
+    ("centroid-cnc12", 1119),
     ("charmilles-sinker", 105),
-    ("charmilles-wedm", 1476),
+    ("charmilles-wedm", 1471),
     ("cincinnati-a2100di", 2016),
     ("cincinnati-cl-laser", 493),
 ];
@@ -32,7 +31,7 @@ fn batch_1_counts_match_the_audit() {
         assert_eq!(set.by_control(c).count(), n, "{c}: fact count");
     }
     let total: usize = WANT.iter().map(|(_, n)| n).sum();
-    assert_eq!(total, 9031);
+    assert_eq!(total, 9017);
 }
 
 #[test]

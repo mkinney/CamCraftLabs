@@ -1,26 +1,26 @@
 # ncfacts full export, batch 1/7: audit
 
-Audit of batch 1 of the full ncfacts export (CamCraftLabs#2): 14 controls, `adtech-hc`, `agie-agievision`, `bridgeport-dx32`, `brother-speedio`, `brother-tc-s2d`, `brother-tc225`, `buildbotics`, `carbide-motion`, `carvera`, `centroid-cnc12`, `charmilles-sinker`, `charmilles-wedm`, `cincinnati-a2100di`, `cincinnati-cl-laser`. The rules are the pilot's ([`docs/ncfacts-audit.md`](../ncfacts-audit.md), [`docs/decisions/2-ncfacts-schema.md`](../decisions/2-ncfacts-schema.md)). Every extracted fact of these controls went through the checks below. Page texts were read locally for the audit only; no page text, PDF or document-library file is in this repository. Held-out facts are listed by key and page only in [`batch-1-held.md`](batch-1-held.md).
+Audit of batch 1 of the full ncfacts export (CamCraftLabs#2): 14 controls (`agie-agievision` exports no fact, see e), `adtech-hc`, `agie-agievision`, `bridgeport-dx32`, `brother-speedio`, `brother-tc-s2d`, `brother-tc225`, `buildbotics`, `carbide-motion`, `carvera`, `centroid-cnc12`, `charmilles-sinker`, `charmilles-wedm`, `cincinnati-a2100di`, `cincinnati-cl-laser`. The rules are the pilot's ([`docs/ncfacts-audit.md`](../ncfacts-audit.md), [`docs/decisions/2-ncfacts-schema.md`](../decisions/2-ncfacts-schema.md)). Every extracted fact of these controls went through the checks below. Page texts were read locally for the audit only; no page text, PDF or document-library file is in this repository. Held-out facts are listed by key and page only in [`batch-1-held.md`](batch-1-held.md).
 
 ## Summary
 
 | control | extracted | verified=yes | exported | note reworded | object reworded | note dropped | dropped: unverified | dropped: clean room | held: bulk list | held: no public source | held: no page text | dropped: duplicate |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | adtech-hc | 482 | 434 | 434 | 0 | 0 | 0 | 48 | 0 | 0 | 0 | 0 | 0 |
-| agie-agievision | 249 | 201 | 7 | 0 | 0 | 0 | 48 | 0 | 194 | 0 | 0 | 0 |
+| agie-agievision | 249 | 201 | 0 | 0 | 0 | 0 | 48 | 0 | 201 | 0 | 0 | 0 |
 | bridgeport-dx32 | 110 | 106 | 105 | 1 | 0 | 0 | 4 | 0 | 1 | 0 | 0 | 0 |
-| brother-speedio | 3141 | 2711 | 2202 | 25 | 14 | 0 | 430 | 274 | 235 | 0 | 0 | 0 |
+| brother-speedio | 3141 | 2711 | 2201 | 25 | 14 | 0 | 430 | 275 | 235 | 0 | 0 | 0 |
 | brother-tc-s2d | 551 | 470 | 403 | 1 | 8 | 0 | 81 | 31 | 36 | 0 | 0 | 0 |
 | brother-tc225 | 287 | 271 | 208 | 3 | 0 | 0 | 16 | 0 | 63 | 0 | 0 | 0 |
 | buildbotics | 281 | 259 | 257 | 1 | 0 | 0 | 22 | 0 | 2 | 0 | 0 | 0 |
 | carbide-motion | 47 | 43 | 36 | 0 | 0 | 0 | 4 | 0 | 7 | 0 | 0 | 0 |
 | carvera | 170 | 169 | 169 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
-| centroid-cnc12 | 1249 | 1154 | 1120 | 6 | 6 | 0 | 95 | 12 | 22 | 0 | 0 | 0 |
+| centroid-cnc12 | 1249 | 1154 | 1119 | 6 | 6 | 0 | 95 | 13 | 22 | 0 | 0 | 0 |
 | charmilles-sinker | 135 | 128 | 105 | 0 | 0 | 0 | 7 | 0 | 23 | 0 | 0 | 0 |
-| charmilles-wedm | 1823 | 1588 | 1476 | 10 | 1 | 0 | 235 | 101 | 11 | 0 | 0 | 0 |
+| charmilles-wedm | 1823 | 1588 | 1471 | 10 | 1 | 0 | 235 | 106 | 11 | 0 | 0 | 0 |
 | cincinnati-a2100di | 2280 | 2051 | 2016 | 6 | 12 | 0 | 229 | 0 | 35 | 0 | 0 | 0 |
 | cincinnati-cl-laser | 598 | 553 | 493 | 7 | 0 | 0 | 45 | 33 | 27 | 0 | 0 | 0 |
-| **total** | **11403** | **10138** | **9031** | **60** | **41** | **0** | **1265** | **451** | **656** | **0** | **0** | **0** |
+| **total** | **11403** | **10138** | **9017** | **60** | **41** | **0** | **1265** | **458** | **663** | **0** | **0** | **0** |
 
 *extracted*: all facts of the control before the audit. *exported*: lines in `data/ncfacts/<control>.jsonl`. *held: bulk list*: alarm/message-list facts kept out of `data/` (e). *held: no public source*: facts from a source with no public title or part number (f). *held: no page text*: the cited page has no text layer, so the copied-wording check could not run (g). *dropped: duplicate*: two facts that became the same claim after mapping sources to public titles.
 
@@ -45,7 +45,7 @@ Same method as the pilot: `note` and `object` lower-cased, punctuation removed, 
 | cincinnati-a2100di | 17 | 6 | 12 | 6 | 12 | 0 |
 | cincinnati-cl-laser | 7 | 7 | 0 | 7 | 0 | 0 |
 
-Most flagged fields were address-letter lists of canned cycles and macro keyword lists; they were rewritten as unordered sets (alphabetical) or as a count plus a grouping, which keeps the members but loses the manual's order. Repeated alarm-text notes were reworded to say which alarm class is raised without repeating the alarm text.
+Most flagged fields were address-letter lists of canned cycles and macro keyword lists; they were rewritten as unordered sets (alphabetical) or as a count plus a grouping, which keeps the members but loses the manual's order. Notes that repeated alarm text were shortened; some SPEEDIO notes still name an alarm by its short title (for example the G68.2 `conflicts_with` facts on p 78), which is under 8 words.
 
 Re-check of the final export: **0** fields with an 8-word run left.
 
@@ -216,68 +216,44 @@ Whole subjects dropped (every predicate; the source stays):
 | cincinnati-cl-laser | Cincinnati CL-707, CL-7A and CL-800 Laser System Programming Manual EM-423 | `G65 P9712 V` | 1 | word_meaning | probing/measuring macro program (O9xxx macro cycle); dropped as a whole subject |
 | cincinnati-cl-laser | Cincinnati CL-707, CL-7A and CL-800 Laser System Programming Manual EM-423 | `G65 P9712 X` | 1 | word_meaning | probing/measuring macro program (O9xxx macro cycle); dropped as a whole subject |
 
-Single facts dropped (the source stays):
+| brother-speedio | Brother SPEEDIO CNC-D00 Programming Manual (NC) 69A799001 | `#3601-#3638` | 1 | note | result variables of the G121-G129 measuring cycles (section "Result of Auto Workpiece Measurement"); dropped with the cycles |
+| charmilles-wedm | Charmilles ROBOFIL 190/290P/310P/510P NC manual 205 952 110, part 1/3 | `PART RETURN cycle` | 1 | is_a | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); command word of a dropped alignment cycle, so dropped with it |
+| charmilles-wedm | Charmilles ROBOFIL 190/290P/310P/510P NC manual 205 952 110, part 2/3 | `RAL command word` | 1 | is_a | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); command word of a dropped alignment cycle, so dropped with it |
+| charmilles-wedm | Charmilles ROBOFIL 190/290P/310P/510P NC manual 205 952 110, part 2/3 | `WAL command word` | 1 | is_a | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); command word of a dropped alignment cycle, so dropped with it |
+| charmilles-wedm | Charmilles ROBOFIL 190/290P/310P/510P NC manual 205 952 110, part 2/3 | `WPA command word` | 1 | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); command word of a dropped alignment cycle, so dropped with it |
+| centroid-cnc12 | Centroid CNC12 Milling Machine Operators Manual | `#25021` | 1 | is_a | status variable of the dropped M290 digitizing cycle; dropped with it |
+Single facts dropped (the source stays; identical rows are grouped, the `facts` column counts them, because the claim text stays private):
 
-| control | source | subject | predicate | reason |
-|---|---|---|---|---|
-| brother-tc-s2d | Brother TC-32B/22B/S2C/31B/32BN/S2Cz/S2D/R2B NC Programming Manual 693205001 | `G10` | takes_word | G10 L98/L99 work offset from measurement result (measuring-cycle chapter) |
-| brother-tc-s2d | Brother TC-32B/22B/S2C/31B/32BN/S2Cz/S2D/R2B NC Programming Manual 693205001 | `G10` | takes_word | G10 L98/L99 work offset from measurement result (measuring-cycle chapter) |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G71` | modal | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G71` | is_a | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G71` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G71` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G71` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G71` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G72` | modal | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G72` | is_a | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G72` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G72` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G72` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G72` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G73` | modal | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G73` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G73` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G73` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G73` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G73` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G73 H` | word_meaning | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G78` | modal | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G78` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G78` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G79` | modal | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G79` | modal | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G79` | is_a | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G79` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G79` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G79` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G79` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G79` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G79` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G79` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G79 B` | word_meaning | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G79 P` | word_meaning | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G79 Q` | word_meaning | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G940` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G940` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G940` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G940` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G940` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G941` | is_a | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G941` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G941` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G942` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G942` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G942` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G942` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G943` | is_a | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G943` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G943` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G945` | is_a | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G945` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G945` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G945` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G945` | takes_word | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
-| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G945 A` | limit | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| control | source | subject | predicate | facts | reason |
+|---|---|---|---|---|---|
+| brother-tc-s2d | Brother TC-32B/22B/S2C/31B/32BN/S2Cz/S2D/R2B NC Programming Manual 693205001 | `G10` | takes_word | 2 | G10 L98/L99 work offset from measurement result (measuring-cycle chapter) |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G71` | modal | 1 | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G71` | is_a | 1 | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G71` | takes_word | 4 | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G72` | modal | 1 | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G72` | is_a | 1 | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G72` | takes_word | 4 | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G73` | modal | 1 | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G73` | takes_word | 5 | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G73 H` | word_meaning | 1 | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G78` | modal | 1 | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G78` | takes_word | 2 | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G79` | modal | 2 | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G79` | is_a | 1 | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G79` | takes_word | 7 | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G79 B` | word_meaning | 1 | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G79 P` | word_meaning | 1 | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G79 Q` | word_meaning | 1 | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G940` | takes_word | 5 | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G941` | is_a | 1 | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G941` | takes_word | 2 | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G942` | takes_word | 4 | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G943` | is_a | 1 | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G943` | takes_word | 2 | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G945` | is_a | 1 | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G945` | takes_word | 4 | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `G945 A` | limit | 1 | wire-touch measuring/alignment cycle (multi-touch centring, alignment or guide measuring); all facts of the code in this manual |
+| charmilles-wedm | Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110 | `H` | is_a | 1 | guide-to-guide distance address of the dropped guide-measuring cycle (G79) |
 
 No batch-1 source is a probing-macro or measuring-cycle manual, and none is from Autodesk/HSMWorks or about another vendor's CAM posts, so no whole document is dropped. Dropped by subject: the built-in automatic workpiece measuring cycles of the Brother SPEEDIO and TC-S2D manuals (G120-G129, G168, G10 L98/L99 and their settings), the Charmilles Robofil multi-touch centring/alignment/guide-measuring cycles and their command words (G71-G73, G78, G79, G940-G945; CEN, MID, PAL, CAL ...), the Cincinnati CL laser edge-detection macro programs (G65 P9700-P9712 and their common variables) and the Centroid M60/M290 digitizing cycles. Kept on purpose as plain control behaviour: skip and probe moves (G31, G38.x, G131/G132, Centroid M115/M116/M125/M126, Charmilles single-contact edge finding G70/EDG and the SP1-SP3 contact-sense commands), probe arm/disarm and tool-setter M-codes and parameters, the Carvera G32 bed-levelling grid probe (motion compensation, not part measurement), and the 9000-range program and alarm numbers of macro B that are not probing code.
 
@@ -346,12 +322,12 @@ Source ids: the extraction's internal document ids are replaced by the public ti
 
 ## e. Bulk alarm/message lists
 
-Rule: predicates `alarm_if`, `has_alarm`, `message`, or a subject that is itself an alarm/error number. They go into `data/` only for open-doc controls (LinuxCNC, the Grbl family, Tormach PathPilot); for the others they are held out and listed by key and page for the owner to decide.
+Rule: predicates `alarm_if`, `has_alarm`, `message`, or a subject that is itself an alarm/error number (the export filter checks the subject pattern as well as the predicate: the 7 `note` facts of `agie-agievision` with a message-number subject were found by the review of PR #36 and are held). They go into `data/` only for open-doc controls (LinuxCNC, the Grbl family, Tormach PathPilot); for the others they are held out and listed by key and page for the owner to decide.
 
 | control | bulk-list facts | in data/ | held out |
 |---|---|---|---|
 | adtech-hc | 0 | 0 | 0 |
-| agie-agievision | 194 | 0 | 194 |
+| agie-agievision | 201 | 0 | 201 |
 | bridgeport-dx32 | 1 | 0 | 1 |
 | brother-speedio | 235 | 0 | 235 |
 | brother-tc-s2d | 36 | 0 | 36 |
