@@ -9,7 +9,7 @@ use crate::token::{Code, parse_code};
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RuleSet {
-    /// Control id, the same as in the knowledge graph (for example `fanuc-0if-mc`).
+    /// Control id, the same as in the ncfacts data (for example `fanuc-0if-mc`).
     pub control: String,
     pub title: String,
     #[serde(rename = "rule")]
