@@ -14,7 +14,7 @@ import re
 import unicodedata
 from dataclasses import dataclass
 
-from kgf import adapter, intake
+from ncfacts_extract import adapter, intake
 
 RUN = 8
 TEXT_FIELDS = ("subject", "qualifier", "object", "note")
@@ -85,15 +85,15 @@ def copied_run(text: str, page_runs: set[tuple[str, ...]], n: int = RUN) -> str:
 
 
 def key_values(env: dict | None = None) -> list[str]:
-    """API keys set for kgf backends: a fact file must never contain one."""
+    """API keys set for ncfacts-extract backends: a fact file must never contain one."""
     env = os.environ if env is None else env
-    return [v for k, v in env.items() if k.startswith("KGF_") and k.endswith("_API_KEY") and len(v) >= 8]
+    return [v for k, v in env.items() if k.startswith("NCFACTS_EXTRACT_") and k.endswith("_API_KEY") and len(v) >= 8]
 
 
 def scan_text(line: int, field: str, text: str, keys: list[str]) -> list[Finding]:
     out = [Finding(line, "cleanroom", field, why) for rx, why in CLEANROOM if rx.search(text)]
     out += [Finding(line, "private", field, why) for rx, why in PRIVATE if rx.search(text)]
-    out += [Finding(line, "private", field, "a kgf API key") for k in keys if k in text]
+    out += [Finding(line, "private", field, "a ncfacts-extract API key") for k in keys if k in text]
     return out
 
 

@@ -10,13 +10,13 @@ import collections
 import datetime as dt
 import json
 
-from kgf import facts, intake
-from kgf.backend import Backend, BackendError, parse_json
-from kgf.pdftext import MIN_TEXT
+from ncfacts_extract import facts, intake
+from ncfacts_extract.backend import Backend, BackendError, parse_json
+from ncfacts_extract.pdftext import MIN_TEXT
 
 MAX_PAGE_CHARS = 12000
 
-SYSTEM = f"""You build a knowledge base of CNC control behaviour for people who write post processors.
+SYSTEM = f"""You write a table of cited facts (ncfacts) about CNC control behaviour for people who write post processors.
 You read ONE page of a control manual and return the facts it states, as JSON only:
 {{"facts": [{{"subject": "...", "qualifier": "", "predicate": "...", "object": "...", "note": ""}}]}}
 

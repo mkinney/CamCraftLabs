@@ -1,7 +1,7 @@
-"""In-memory fact model and field checks for kgf.
+"""In-memory fact model and field checks for ncfacts-extract.
 
 Provenance: our own control-fact format notes (subject / predicate / object with a page citation).
-This is NOT the kg-facts schema of CamCraftLabs#2; only kgf/adapter.py maps these objects to the file format.
+This is NOT the ncfacts schema of CamCraftLabs#2; only ncfacts_extract/adapter.py maps these objects to the file format.
 """
 
 from __future__ import annotations

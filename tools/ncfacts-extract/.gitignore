@@ -1,5 +1,5 @@
 # Page text of manuals and the manuals themselves never enter the repository.
-kgf-work/
+ncfacts-extract-work/
 *.pdf
 *.facts.jsonl
 *.verified.jsonl

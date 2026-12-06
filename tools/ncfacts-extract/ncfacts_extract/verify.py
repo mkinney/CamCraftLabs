@@ -10,8 +10,8 @@ import collections
 import json
 from dataclasses import replace
 
-from kgf import facts, intake
-from kgf.backend import Backend, BackendError, parse_json
+from ncfacts_extract import facts, intake
+from ncfacts_extract.backend import Backend, BackendError, parse_json
 
 FIX_FIELDS = ("subject", "qualifier", "predicate", "object", "note")
 MAX_CONTEXT_CHARS = 16000

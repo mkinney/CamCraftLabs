@@ -12,7 +12,7 @@ import json
 import os
 import tempfile
 
-from kgf import pdftext
+from ncfacts_extract import pdftext
 
 INTAKE_FILE = "intake.json"
 
@@ -46,7 +46,7 @@ def read_page(work: str, page: int, raw: bool = False) -> str:
 def load(work: str) -> dict:
     path = os.path.join(work, INTAKE_FILE)
     if not os.path.exists(path):
-        raise FileNotFoundError(f"{work} is not an intake folder (no {INTAKE_FILE}); run `kgf intake` first")
+        raise FileNotFoundError(f"{work} is not an intake folder (no {INTAKE_FILE}); run `ncfacts-extract intake` first")
     with open(path, encoding="utf-8") as f:
         return json.load(f)
 
@@ -97,7 +97,7 @@ def run(pdf: str, work: str, control: str, doc: str = "", edition: str = "", ocr
     want = ocr == "always" or (ocr == "auto" and blank and len(blank) >= max(1, n // 10))
     method = "none"
     if want:
-        with tempfile.TemporaryDirectory(prefix="kgf-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="ncfacts-extract-") as tmp:
             pages, raw, method = _ocr(pdf, pages, raw, blank, split, tmp, log)
     for i, (t, r) in enumerate(zip(pages, raw), 1):
         with open(page_path(work, i), "w", encoding="utf-8") as f:

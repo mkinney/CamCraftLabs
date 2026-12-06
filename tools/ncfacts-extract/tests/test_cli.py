@@ -1,4 +1,4 @@
-"""Tests: the kgf CLI end to end against a fake OpenAI-compatible HTTP server. Provenance: our own tests."""
+"""Tests: the ncfacts-extract CLI end to end against a fake OpenAI-compatible HTTP server. Provenance: our own tests."""
 
 from __future__ import annotations
 
@@ -12,8 +12,8 @@ import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest import mock
 
-from kgf import adapter, cli, intake
-from kgf.backend import BackendError, OpenAICompatible, from_env
+from ncfacts_extract import adapter, cli, intake
+from ncfacts_extract.backend import BackendError, OpenAICompatible, from_env
 from tests.helpers import EXTRACT_ANSWERS, HAVE_POPPLER, make_pdf, page_of
 
 KEY = "test-key-Xy7Xy7Xy7"
@@ -73,10 +73,10 @@ class TestCli(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.d = self.tmp.name
         FakeServer.seen = []
-        env = {"KGF_LOCAL_BASE_URL": self.url, "KGF_LOCAL_MODEL": "small-local",
-               "KGF_API_BASE_URL": self.url, "KGF_API_MODEL": "big-hosted", "KGF_API_API_KEY": KEY,
-               "KGF_BAD_BASE_URL": self.url, "KGF_BAD_MODEL": "broken"}
-        for p in (mock.patch.dict(os.environ, env), mock.patch("kgf.backend.time.sleep")):
+        env = {"NCFACTS_EXTRACT_LOCAL_BASE_URL": self.url, "NCFACTS_EXTRACT_LOCAL_MODEL": "small-local",
+               "NCFACTS_EXTRACT_API_BASE_URL": self.url, "NCFACTS_EXTRACT_API_MODEL": "big-hosted", "NCFACTS_EXTRACT_API_API_KEY": KEY,
+               "NCFACTS_EXTRACT_BAD_BASE_URL": self.url, "NCFACTS_EXTRACT_BAD_MODEL": "broken"}
+        for p in (mock.patch.dict(os.environ, env), mock.patch("ncfacts_extract.backend.time.sleep")):
             p.start()
             self.addCleanup(p.stop)
 
@@ -105,7 +105,7 @@ class TestCli(unittest.TestCase):
         out = os.path.join(self.d, "x.verified.jsonl")
         code, _, err = run_cli("verify", facts, "--work", work, "--backend", "bad", "--out", out)
         self.assertEqual(code, 2, err)
-        self.assertIn("no fact could be checked", err)
+        self.assertIn("nothing passed and some facts could not be checked", err)
         self.assertFalse(os.path.exists(out))  # fail closed: no unverified fact leaves verify
 
     def test_backend_sends_key_only_as_header(self):
@@ -160,7 +160,7 @@ class TestCli(unittest.TestCase):
         self.assertNotIn("peck drilling cycle in modal group", text)  # no page text in the output
 
     def test_audit_exit_code_on_findings(self):
-        from kgf.facts import Fact
+        from ncfacts_extract.facts import Fact
         p = os.path.join(self.d, "f.jsonl")
         adapter.write_jsonl(p, [Fact(control="demo-1", subject="G65", predicate="note", object="x", page=1,
                                      note="run the Renishaw macro")])

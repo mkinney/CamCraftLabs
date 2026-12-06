@@ -1,4 +1,4 @@
-"""kgf: turn your own control manuals into kg-facts on your own computer (CamCraftLabs#6).
+"""ncfacts-extract: turn your own control manuals into ncfacts on your own computer (CamCraftLabs#6).
 
 Provenance: our own pipeline design (intake, extract, verify, audit); no vendor or manual text.
 """

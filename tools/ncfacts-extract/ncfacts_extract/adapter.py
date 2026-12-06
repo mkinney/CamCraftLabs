@@ -1,7 +1,7 @@
 """The ONE place that knows the on-disk fact record: Fact <-> JSONL line.
 
-Provenance: our own interim record. The kg-facts schema is defined in CamCraftLabs#2 (separate PR);
-a later PR points this module at that schema. Nothing else in kgf reads or writes fact files directly.
+Provenance: our own interim record. The ncfacts schema is defined in CamCraftLabs#2 (separate PR);
+a later PR points this module at that schema. Nothing else in ncfacts-extract reads or writes fact files directly.
 """
 
 from __future__ import annotations
@@ -9,10 +9,10 @@ from __future__ import annotations
 import json
 from collections.abc import Iterable, Iterator
 
-from kgf.facts import Fact
+from ncfacts_extract.facts import Fact
 
 # Bump together with to_record/from_record. "interim-0" means: not yet the CamCraftLabs#2 schema.
-RECORD_FORMAT = "kgf-interim-0"
+RECORD_FORMAT = "ncfacts-extract-interim-0"
 
 
 def to_record(f: Fact) -> dict:
@@ -25,7 +25,7 @@ def to_record(f: Fact) -> dict:
         "object": f.object,
         "note": f.note,
         "source": {"doc": f.doc, "edition": f.edition, "pdf_page": f.page},
-        "provenance": {"extractor": f.extractor, "verifier": f.verifier, "method": "kgf", "date": f.date},
+        "provenance": {"extractor": f.extractor, "verifier": f.verifier, "method": "ncfacts-extract", "date": f.date},
         "verified": f.verified,
     }
     if f.extra:

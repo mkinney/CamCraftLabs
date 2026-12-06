@@ -1,10 +1,10 @@
-## CamCraftLabs#6 - kgf part 1: pipeline port and CLI
+## CamCraftLabs#6 - ncfacts-extract part 1: pipeline port and CLI
 
-`tools/kgf/` turns a control manual a person owns into facts on their own computer: `kgf intake`, `extract`, `verify`, `audit`. See [`tools/kgf/README.md`](../../tools/kgf/README.md).
+`tools/ncfacts-extract/` turns a control manual a person owns into facts on their own computer: `ncfacts-extract intake`, `extract`, `verify`, `audit`. See [`tools/ncfacts-extract/README.md`](../../tools/ncfacts-extract/README.md).
 
 ### One adapter module owns the fact file format
 
-**Decided.** Only `tools/kgf/kgf/adapter.py` reads and writes fact files. It writes an interim record tagged `"format": "kgf-interim-0"`; everything else works on an in-memory `Fact`. This PR does not define the kg-facts schema.
+**Decided.** Only `tools/ncfacts-extract/ncfacts_extract/adapter.py` reads and writes fact files. It writes an interim record tagged `"format": "ncfacts-extract-interim-0"`; everything else works on an in-memory `Fact`. This PR does not define the ncfacts schema.
 
 **Why.** The schema of CamCraftLabs#2 is being written in a parallel PR. With one adapter, the switch to that schema is a change to one module and its round-trip test, not to the pipeline.
 
@@ -14,23 +14,23 @@
 
 ### Python, standard library, tools as external programs
 
-**Decided.** kgf is Python 3.10+ with no runtime dependencies. `pdftotext`/`pdfinfo` are required; `ocrmypdf`, `tesseract`/`pdftoppm` and `qpdf` are optional and called as separate processes. Model backends are any OpenAI-compatible `/chat/completions` server reached with `urllib`; base URL, model and key come only from `KGF_<NAME>_*` environment variables.
+**Decided.** ncfacts-extract is Python 3.10+ with no runtime dependencies. `pdftotext`/`pdfinfo` are required; `ocrmypdf`, `tesseract`/`pdftoppm` and `qpdf` are optional and called as separate processes. Model backends are any OpenAI-compatible `/chat/completions` server reached with `urllib`; base URL, model and key come only from `NCFACTS_EXTRACT_<NAME>_*` environment variables.
 
 **Why.** The pipeline being ported is Python and works this way. A contributor only needs Python and poppler. One request shape covers hosted APIs with the user's key and local servers (free and private). Provenance records `model@backend-name` only, so no URL (which may name a private host) or key reaches a fact file.
 
-**Dropped.** A Rust port now (kgf is a contributor tool, not part of CamCraft's build; it can be ported if CamCraft wants it). Vendor SDKs (one dependency per vendor, and local servers need none). PDF or OCR libraries linked in (heavier installs; external programs match the AGENTS.md rule for GPL tools).
+**Dropped.** A Rust port now (ncfacts-extract is a contributor tool, not part of CamCraft's build; it can be ported if CamCraft wants it). Vendor SDKs (one dependency per vendor, and local servers need none). PDF or OCR libraries linked in (heavier installs; external programs match the AGENTS.md rule for GPL tools).
 
 **Cost to change.** Medium for a Rust port (about 900 lines). Low for a new backend kind: one class with `ident` and `complete()`.
 
 ### Verify needs a different model; audit is conservative
 
-**Decided.** `kgf verify` refuses the extractor's model unless `--allow-same-model`, and then marks each fact. A fact leaves verify only as `yes` or `fixed`; a "too close" verdict without a reworded note drops it; a page fix may move only to a neighbouring page. `kgf audit` fails (exit 1) on any finding: a run of 8 or more words shared with the cited page or its neighbours, a clean-room pattern (probing macro packages or calls to O9000-range macros, other vendors' CAM products or post files), or private data (e-mail, home paths, private addresses and hosts, key shapes, any configured `KGF_*_API_KEY`). The wording check needs the local intake folder; `--strict` fails without it.
+**Decided.** `ncfacts-extract verify` refuses the extractor's model unless `--allow-same-model`, and then marks each fact. A fact leaves verify only as `yes` or `fixed`; a "too close" verdict without a reworded note drops it; a page fix may move only to a neighbouring page. `ncfacts-extract audit` fails (exit 1) on any finding: a run of 8 or more words shared with the cited page or its neighbours, a clean-room pattern (probing macro packages or calls to O9000-range macros, other vendors' CAM products or post files), or private data (e-mail, home paths, private addresses and hosts, key shapes, any configured `NCFACTS_EXTRACT_*_API_KEY`). The wording check needs the local intake folder; `--strict` fails without it.
 
 **Why.** A model checking its own output repeats its own mistakes. False positives in the audit cost a reworded note; a false negative publishes manual text or clean-room material. The audit never prints a copied run in full, so its report is safe to paste into a PR.
 
 **Dropped.** Fuzzy (edit-distance) wording match (more false positives, harder to explain; 8 exact words is the rule in CamCraftLabs#6). Flagging every `O9xxx` or `G65` (they are legitimate control facts; only `G65 P9xxx` calls are flagged).
 
-**Cost to change.** Low. Patterns are two lists in `audit.py`; the run length is one constant. Known gap, left as is: the same-model check compares model names only (the part of `model@backend` before the `@`), so the same weights served under two names pass as two models. kgf cannot see weights; the reviewer of a fact PR sees both names in provenance.
+**Cost to change.** Low. Patterns are two lists in `audit.py`; the run length is one constant. Known gap, left as is: the same-model check compares model names only (the part of `model@backend` before the `@`), so the same weights served under two names pass as two models. ncfacts-extract cannot see weights; the reviewer of a fact PR sees both names in provenance.
 
 ### The wording check folds PDF text and reads columns in order
 
@@ -40,7 +40,7 @@
 
 **Dropped.** Auditing the layout text only and recording columns as a gap (the second text costs one more `pdftotext` run per manual). Feeding the models the reading-order text (tables lose their rows, and table facts matter most). Splitting layout lines at wide gaps (a guess at columns; `pdftotext` already does it better).
 
-**Cost to change.** Low: `normalize()` and `PageRuns` in `audit.py`, `_texts()` in `intake.py`. Known gap: reading order is `pdftotext`'s guess, so text boxes, sidebars and figure labels can still land between the words of a sentence. Intake folders made before this change have no `raw/`; the audit then uses the layout text only (run `kgf intake` again).
+**Cost to change.** Low: `normalize()` and `PageRuns` in `audit.py`, `_texts()` in `intake.py`. Known gap: reading order is `pdftotext`'s guess, so text boxes, sidebars and figure labels can still land between the words of a sentence. Intake folders made before this change have no `raw/`; the audit then uses the layout text only (run `ncfacts-extract intake` again).
 
 ### The API key goes only to the configured host
 
@@ -54,10 +54,20 @@
 
 ### What the port left out
 
-**Decided.** Ported: page text and OCR intake with the page-count check, OCR of large scans in parts, per-page extraction, second-pass verdicts and their application. Left out: the private pipeline's local paths, tool locations, host hand-off and merge, collection, sharing and "publishable" labels, document classification, a household scan sorter, search, browser hooks, and all prompts (rewritten). No manual, page text or kb data is committed; `tools/kgf/.gitignore` excludes the work folder, PDFs and fact outputs.
+**Decided.** Ported: page text and OCR intake with the page-count check, OCR of large scans in parts, per-page extraction, second-pass verdicts and their application. Left out: the private pipeline's local paths, tool locations and library features, and all prompts (rewritten). No manual, page text or library data is committed; `tools/ncfacts-extract/.gitignore` excludes the work folder, PDFs and fact outputs.
 
 **Why.** AGENTS.md: no private paths, hosts or data, and no text that is not ours.
 
 **Dropped.** Porting the search and catalog (not needed to make facts).
 
 **Cost to change.** None.
+
+### Rename: kgf is now ncfacts-extract (Refs CamCraftLabs#32)
+
+**Decided.** The tool `kgf` is `ncfacts-extract`: folder `tools/ncfacts-extract/`, package `ncfacts_extract`, command `ncfacts-extract`, environment variables `NCFACTS_EXTRACT_<NAME>_*`, default work folder `ncfacts-extract-work/`, CI job `ncfacts-extract`, record format `ncfacts-extract-interim-0`, and this file (was `6-kgf-part1.md`). "kg-facts" is `ncfacts` (cited facts about NC controls; data in `data/ncfacts/`). `kb` is used only for the general idea of a document library, from which facts are extracted. The extract prompt now says "table of cited facts".
+
+**Why.** The data is a table of cited facts, not a knowledge graph, and kb is a different thing (CamCraftLabs#32).
+
+**Dropped.** Aliases for the old names: nothing was published under them.
+
+**Cost to change.** Low: names only.

@@ -9,8 +9,8 @@ import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest import mock
 
-from kgf import pdftext
-from kgf.backend import BackendError, OpenAICompatible
+from ncfacts_extract import pdftext
+from ncfacts_extract.backend import BackendError, OpenAICompatible
 
 KEY = "test-key-Rd1Rd1Rd1"
 
@@ -80,7 +80,7 @@ class TestBackendHttp(unittest.TestCase):
 
     def setUp(self):
         Other.seen = []
-        p = mock.patch("kgf.backend.time.sleep")  # no waiting between retries
+        p = mock.patch("ncfacts_extract.backend.time.sleep")  # no waiting between retries
         p.start()
         self.addCleanup(p.stop)
 
@@ -123,8 +123,8 @@ class TestBackendSettings(unittest.TestCase):
 
 class TestToolVersions(unittest.TestCase):
     def test_timeout_is_reported_not_raised(self):
-        with mock.patch("kgf.pdftext.have", return_value=True), \
-                mock.patch("kgf.pdftext.subprocess.run", side_effect=subprocess.TimeoutExpired("x", 30)):
+        with mock.patch("ncfacts_extract.pdftext.have", return_value=True), \
+                mock.patch("ncfacts_extract.pdftext.subprocess.run", side_effect=subprocess.TimeoutExpired("x", 30)):
             self.assertEqual(set(pdftext.tool_versions().values()), {"unknown"})
 
 

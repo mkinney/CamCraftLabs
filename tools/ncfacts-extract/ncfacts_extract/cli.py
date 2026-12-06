@@ -1,7 +1,7 @@
-"""kgf command line: intake, extract, verify, audit.
+"""ncfacts-extract command line: intake, extract, verify, audit.
 
 Provenance: our own CLI (CamCraftLabs#6). Exit codes: 0 ok, 1 audit findings, 2 usage or run error
-(including extract when every page failed, and verify when no fact could be checked).
+(including extract when every page failed, and verify when nothing passed and some facts could not be checked).
 """
 
 from __future__ import annotations
@@ -12,11 +12,11 @@ import os
 import re
 import sys
 
-from kgf import __version__, adapter, audit, extract, intake, verify
-from kgf.backend import BackendError, from_env
-from kgf.pdftext import ToolError
+from ncfacts_extract import __version__, adapter, audit, extract, intake, verify
+from ncfacts_extract.backend import BackendError, from_env
+from ncfacts_extract.pdftext import ToolError
 
-DEFAULT_WORK = "kgf-work"
+DEFAULT_WORK = "ncfacts-extract-work"
 
 
 def _err(*a) -> None:
@@ -51,7 +51,7 @@ def cmd_extract(a) -> int:
     out = a.out or f"{control}.facts.jsonl"
     facts, stats = extract.run(work, from_env(a.backend), a.pages, log=_err)
     if stats["pages"] and stats["failed_pages"] == stats["pages"]:
-        _err(f"kgf extract: every page failed, nothing written: {extract.summary(stats)}")
+        _err(f"ncfacts-extract extract: every page failed, nothing written: {extract.summary(stats)}")
         return 2
     adapter.write_jsonl(out, facts)
     _err(f"extract: {extract.summary(stats)} -> {out}")
@@ -65,7 +65,7 @@ def cmd_verify(a) -> int:
         raise ValueError("--out must differ from the input file")
     passed, stats = verify.run(a.work, items, from_env(a.backend), a.allow_same_model, log=_err)
     if not passed and stats.get("unchecked", 0):
-        _err(f"kgf verify: no fact could be checked, nothing written: {json.dumps(stats, sort_keys=True)}")
+        _err(f"ncfacts-extract verify: nothing passed and some facts could not be checked, nothing written: {json.dumps(stats, sort_keys=True)}")
         return 2
     adapter.write_jsonl(out, passed)
     _err(f"verify: {json.dumps(stats, sort_keys=True)} -> {out}")
@@ -85,9 +85,9 @@ def cmd_audit(a) -> int:
 
 
 def parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(prog="kgf", description="Turn your own control manuals into kg-facts, locally. "
+    ap = argparse.ArgumentParser(prog="ncfacts-extract", description="Turn your own control manuals into ncfacts, locally. "
                                  "Facts only: never share pages, page text or the manual.")
-    ap.add_argument("--version", action="version", version=f"kgf {__version__}")
+    ap.add_argument("--version", action="version", version=f"ncfacts-extract {__version__}")
     sp = ap.add_subparsers(dest="cmd", required=True)
 
     def pdf_opts(p, control_required):
@@ -106,7 +106,7 @@ def parser() -> argparse.ArgumentParser:
     p = sp.add_parser("extract", help="a model reads each page and writes facts with the page cited")
     p.add_argument("source", help="a PDF (intake runs first) or an intake folder")
     pdf_opts(p, False)
-    p.add_argument("--backend", required=True, help="backend name: reads KGF_<NAME>_BASE_URL, _MODEL, _API_KEY")
+    p.add_argument("--backend", required=True, help="backend name: reads NCFACTS_EXTRACT_<NAME>_BASE_URL, _MODEL, _API_KEY")
     p.add_argument("--pages", default="", help="page ranges, e.g. 12-40,55 (default: all)")
     p.add_argument("--out", help="output JSONL (default <control>.facts.jsonl)")
     p.set_defaults(f=cmd_extract)
@@ -133,5 +133,5 @@ def main(argv: list[str] | None = None) -> int:
     try:
         return a.f(a)
     except (BackendError, ToolError, ValueError, OSError) as e:
-        _err(f"kgf {a.cmd}: {e}")
+        _err(f"ncfacts-extract {a.cmd}: {e}")
         return 2

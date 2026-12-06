@@ -2,9 +2,9 @@
 
 Provenance: our own client (stdlib urllib) for the publicly documented chat-completions request shape.
 Works for hosted APIs and for a local server. No vendor SDK. Settings come from environment variables only:
-  KGF_<NAME>_BASE_URL   e.g. a hosted API's /v1 URL, or a local server's /v1 URL
-  KGF_<NAME>_MODEL      model name the server knows
-  KGF_<NAME>_API_KEY    optional (a local server usually needs none); never logged or written anywhere
+  NCFACTS_EXTRACT_<NAME>_BASE_URL   e.g. a hosted API's /v1 URL, or a local server's /v1 URL
+  NCFACTS_EXTRACT_<NAME>_MODEL      model name the server knows
+  NCFACTS_EXTRACT_<NAME>_API_KEY    optional (a local server usually needs none); never logged or written anywhere
 The key is sent only to the configured host: redirects are refused, and a key over plain http only to loopback.
 """
 
@@ -112,16 +112,16 @@ class OpenAICompatible:
 def from_env(name: str, env: dict | None = None) -> OpenAICompatible:
     env = os.environ if env is None else env
     n = _env_name(name)
-    base, model = env.get(f"KGF_{n}_BASE_URL", ""), env.get(f"KGF_{n}_MODEL", "")
+    base, model = env.get(f"NCFACTS_EXTRACT_{n}_BASE_URL", ""), env.get(f"NCFACTS_EXTRACT_{n}_MODEL", "")
     if not base or not model:
-        raise BackendError(f"backend {name!r}: set KGF_{n}_BASE_URL and KGF_{n}_MODEL (and KGF_{n}_API_KEY if the "
+        raise BackendError(f"backend {name!r}: set NCFACTS_EXTRACT_{n}_BASE_URL and NCFACTS_EXTRACT_{n}_MODEL (and NCFACTS_EXTRACT_{n}_API_KEY if the "
                            "server needs a key)")
     try:
-        timeout = float(env.get("KGF_TIMEOUT", "600"))
+        timeout = float(env.get("NCFACTS_EXTRACT_TIMEOUT", "600"))
     except ValueError as e:
-        raise BackendError("KGF_TIMEOUT must be a number of seconds") from e
-    return OpenAICompatible(name, base, model, env.get(f"KGF_{n}_API_KEY", ""), timeout=timeout,
-                            json_mode=env.get(f"KGF_{n}_JSON_MODE", "") == "1")
+        raise BackendError("NCFACTS_EXTRACT_TIMEOUT must be a number of seconds") from e
+    return OpenAICompatible(name, base, model, env.get(f"NCFACTS_EXTRACT_{n}_API_KEY", ""), timeout=timeout,
+                            json_mode=env.get(f"NCFACTS_EXTRACT_{n}_JSON_MODE", "") == "1")
 
 
 def parse_json(text: str) -> object:

@@ -7,8 +7,8 @@ import os
 import tempfile
 import unittest
 
-from kgf import adapter, audit, intake
-from kgf.facts import Fact
+from ncfacts_extract import adapter, audit, intake
+from ncfacts_extract.facts import Fact
 from tests.helpers import COLUMN_LEFT, COLUMN_RIGHT, HAVE_POPPLER, make_pdf
 
 
@@ -135,8 +135,8 @@ class TestAudit(unittest.TestCase):
         self.assertEqual(findings[0].field, "(line)")
 
     def test_configured_key_flagged(self):
-        findings, _, _ = self.audit(fact(note="token Zq9Zq9Zq9Zq9"), env={"KGF_API_API_KEY": "Zq9Zq9Zq9Zq9"})
-        self.assertTrue(any(f.detail == "a kgf API key" for f in findings))
+        findings, _, _ = self.audit(fact(note="token Zq9Zq9Zq9Zq9"), env={"NCFACTS_EXTRACT_API_API_KEY": "Zq9Zq9Zq9Zq9"})
+        self.assertTrue(any(f.detail == "a ncfacts-extract API key" for f in findings))
 
     def test_bad_format(self):
         with open(self.path, "w", encoding="utf-8") as f:

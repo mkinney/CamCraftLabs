@@ -24,7 +24,7 @@ def have(tool: str) -> bool:
 
 def _run(args: list[str], timeout: int) -> subprocess.CompletedProcess:
     if not have(args[0]):
-        raise ToolError(f"{args[0]} not found on PATH (install it, see tools/kgf/README.md)")
+        raise ToolError(f"{args[0]} not found on PATH (install it, see tools/ncfacts-extract/README.md)")
     try:
         return subprocess.run(args, capture_output=True, timeout=timeout, check=False)
     except subprocess.TimeoutExpired as e:

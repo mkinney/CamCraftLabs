@@ -8,8 +8,8 @@ import shutil
 import tempfile
 import unittest
 
-from kgf import adapter, extract, facts, intake, verify
-from kgf.backend import BackendError, parse_json
+from ncfacts_extract import adapter, extract, facts, intake, verify
+from ncfacts_extract.backend import BackendError, parse_json
 from tests.helpers import HAVE_POPPLER, fake_extractor, fake_verifier, make_pdf
 
 
