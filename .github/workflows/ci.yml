@@ -35,6 +35,15 @@ jobs:
       - name: Unit tests
         working-directory: tools/ncfacts-extract
         run: python -m unittest discover -s tests -t . -v
+  mutation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Mutation-check tests (CamCraftLabs#55); cargo-mutants itself is not run in CI
+        run: python3 -I -m unittest discover -s mutation -p 'test_*.py'
   support:
     runs-on: ubuntu-latest
     steps:
