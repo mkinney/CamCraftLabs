@@ -1,4 +1,4 @@
-# CamCraftSandbox
+# CamCraftLabs
 
 Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a clean-room CAM system in Rust. Code here is proved first, then folded into CamCraft when it is useful.
 
