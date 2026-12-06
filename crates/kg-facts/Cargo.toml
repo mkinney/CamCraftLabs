@@ -1,0 +1,12 @@
+[package]
+name = "kg-facts"
+version = "0.1.0"
+description = "Loader and key checks for kg-facts v0 (open control-fact claims with sources)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

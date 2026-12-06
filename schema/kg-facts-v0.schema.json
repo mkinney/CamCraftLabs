@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mkinney/CamCraftLabs/schema/kg-facts-v0.schema.json",
+  "title": "kg-facts v0: one claim about a CNC control, with its source",
+  "description": "One line of data/kg-facts/<control>.jsonl. Key: control, subject, qualifier, predicate. See docs/kg-facts.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["control", "subject", "qualifier", "predicate", "object", "source", "pdf_page", "extractor", "verified", "extracted_at"],
+  "$defs": {
+    "text": { "type": "string", "minLength": 1, "pattern": "^\\S(.*\\S)?$" }
+  },
+  "properties": {
+    "control": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "Control id; equals the file stem." },
+    "subject": { "$ref": "#/$defs/text", "description": "The item the claim is about (code, word, parameter, alarm, ...)." },
+    "qualifier": { "type": "string", "pattern": "^(\\S(.*\\S)?)?$", "description": "Narrows the subject; empty string when none." },
+    "predicate": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "Relation name, snake_case." },
+    "object": { "$ref": "#/$defs/text", "description": "The value of the claim." },
+    "note": { "$ref": "#/$defs/text", "description": "Short explanation in our own words. Optional." },
+    "source": { "$ref": "#/$defs/text", "description": "Public title and/or part number of the source document." },
+    "edition": { "$ref": "#/$defs/text", "description": "Edition, revision or date of the source, when known." },
+    "pdf_page": { "type": "integer", "minimum": 1, "description": "1-based PDF page index (section index for web sources)." },
+    "extractor": { "$ref": "#/$defs/text", "description": "Person, model or tool that extracted the claim." },
+    "verified": { "enum": ["yes"], "description": "Trust level. v0: yes = a checker pass agreed with the cited page." },
+    "extracted_at": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$", "description": "Extraction date." }
+  }
+}
