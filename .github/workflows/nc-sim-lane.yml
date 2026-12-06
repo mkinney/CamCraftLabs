@@ -1,0 +1,58 @@
+# nc-sim lane (CamCraftLabs#46): simulates the Tormach 770MX programs of NeoTech/Camcraft
+# (tormach goldens and catalog) with the ncfacts of this repository, compares each with
+# LinuxCNC `rs274` (GPL, run as a separate program in a throwaway container), and checks
+# the seeded faults. Nightly against CamCraft `main`, and on pull requests that touch it.
+# CamCraft is cloned read-only (sparse, no credentials kept).
+name: nc-sim lane
+on:
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+    inputs:
+      camcraft_ref:
+        description: NeoTech/Camcraft branch, tag or commit
+        default: main
+  pull_request:
+    paths:
+      - ".github/workflows/nc-sim-lane.yml"
+      - "Cargo.*"
+      - "crates/nc-sim/**"
+      - "crates/ncfacts/**"
+      - "crates/findings/**"
+      - "crates/nc-lint/src/canon.rs"
+      - "crates/nc-lint/src/token.rs"
+      - "data/ncfacts/tormach-pathpilot.jsonl"
+      - "lane/nc-sim*"
+      - "machines/**"
+permissions:
+  contents: read
+env:
+  CAMCRAFT_REF: ${{ inputs.camcraft_ref || 'main' }}
+jobs:
+  lane:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: NeoTech/Camcraft
+          ref: ${{ env.CAMCRAFT_REF }}
+          path: camcraft
+          persist-credentials: false
+          sparse-checkout: |
+            examples/catalog
+            crates/app/tests/golden/nc
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release -p nc-sim
+      - name: Simulate, read back with rs274, check the seeded faults
+        run: |
+          LABEL="NeoTech/Camcraft $CAMCRAFT_REF @ $(git -C camcraft rev-parse --short HEAD)" \
+            sh lane/nc-sim.sh camcraft nc-sim-out -
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nc-sim-lane
+          path: |
+            nc-sim-out/report.md
+            nc-sim-out/programs.txt
+          if-no-files-found: ignore

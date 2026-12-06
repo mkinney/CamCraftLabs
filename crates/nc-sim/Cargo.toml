@@ -1,0 +1,25 @@
+[package]
+name = "nc-sim"
+version = "0.1.0"
+description = "Data-driven NC control simulator: interpreter and limits from ncfacts, checked against rs274"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+# Facts of the control (a crate in this workspace).
+ncfacts = { path = "../ncfacts" }
+# The shared finding form of CamCraftLabs#34 (a crate in this workspace).
+findings = { path = "../findings" }
+# Tokenizer and the reader of rs274 output are reused from nc-lint (this workspace).
+nc-lint = { path = "../nc-lint" }
+# The machine file is TOML, as nc-lint's rule files are (already used by nc-lint).
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+# The JSON output of the CLI wraps the findings report with the outcome (already a dependency of findings and ncfacts).
+serde_json = "1"
+
+[[bin]]
+name = "nc-sim"
+path = "src/main.rs"
