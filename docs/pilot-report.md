@@ -49,7 +49,7 @@ Rules are TOML data. The engine has 9 generic check kinds (`decimal_point`, `req
 
 ## Findings per file
 
-Lint = number of rule findings. Read-back = commanded moves matched by an rs274 move (end point within 0.001, same kind), then the count of rs274 issues explained as noise, then the count left unexplained. Raw output: [`pilot/results/lint.txt`](../pilot/results/lint.txt) (empty), [`pilot/results/readback.txt`](../pilot/results/readback.txt).
+Lint = number of rule findings. Read-back = commanded moves matched by an rs274 move (end point within 0.001, same kind), then the count of rs274 issues explained as noise, then the count left unexplained. Raw output: [`pilot/results/lint.txt`](../pilot/results/lint.txt) (one header line, `0 findings on 58 files`: nc-lint prints nothing for a clean file), [`pilot/results/readback.txt`](../pilot/results/readback.txt).
 
 | File | Rules | Lint | Moves matched | Noise | Unexplained |
 |---|---|---|---|---|---|
@@ -174,7 +174,7 @@ The two checks complement each other. Together they caught 8 of 8, and neither r
 ## False-positive rate
 
 - Lint: 0 findings on 58 programs (30,810 lines): **0 false positives**. On the seeded faults every finding was a true hit.
-- Read-back, without a noise list: 129 issues on 61 files, of which 0 were real. With the noise list (6 entries), 2 issues were left, from one open item. On the 49 Fanuc/Haas programs with no probing and no 5-axis, the raw read-back gave 4 issues in 3 files (2 Haas `G83 P`, 2 `arc_planes` header), and 46 files gave none. On the 3 LinuxCNC-dialect baselines it gave none.
+- Read-back, without a noise list: 129 issues on 61 files, of which 0 were real. With the noise list (5 entries), 2 issues were left, from one open item. On the 49 Fanuc/Haas programs with no probing and no 5-axis, the raw read-back gave 4 issues in 3 files (2 Haas `G83 P`, 2 `arc_planes` header), and 46 files gave none. On the 3 LinuxCNC-dialect baselines it gave none.
 
 ## Run time
 
@@ -207,7 +207,7 @@ The bottleneck is fact verification. FANUC 0i-F has only 49% of its facts verifi
 - Lint does not evaluate Macro B (`#`, `IF`, `WHILE`). It skips those blocks.
 - Position tracking is lost after G28/G30/G53/G92 and work-offset changes, and Z is lost after a canned cycle. The next block that states those axes sets them again.
 - Only mill rules, two controls, verified facts only. No rule was given warning severity.
-- `pilot/rs274-readback.sh` records the exact steps of the run. In this session the same steps were run one by one over ssh, because the session could not run a local script.
+- `pilot/rs274-readback.sh` was first replayed step by step over ssh. In the review fix round it was run once end to end as committed, on the docker host itself (`-` host, local docker): exit 0, 70 s wall time, and its rs274 output is identical to the step-by-step run's (82,517 lines before `=== TIMING`, `linuxcnc-uspace 1:2.9.4-2+deb13u1`). `run-pilot.py` on that output gives the committed `lint.txt` and `readback.txt` unchanged.
 
 ## Recommendation for #5884
 
@@ -219,7 +219,7 @@ The bottleneck is fact verification. FANUC 0i-F has only 49% of its facts verifi
 ## Reproduce
 
 ```sh
-# 1. the rs274 run (needs a docker host reachable by ssh)
+# 1. the rs274 run (needs a docker host reachable by ssh; `-` for the local docker)
 pilot/rs274-readback.sh <ssh-host> 2102d7b > rs274-output.txt
 # 2. lint and read-back over all targets (needs a CamCraft checkout at 2102d7b)
 cargo build --release

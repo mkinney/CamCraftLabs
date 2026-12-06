@@ -62,7 +62,12 @@ def main():
         o, ms_rb = run(["readback", "--noise", os.path.join(HERE, "rs274-noise.toml"), nc, cpath])
         rb_out.append(o.replace(src + "/", ""))
         times.append(f"{path}\t{ms_lint:.1f}\t{ms_rb:.1f}")
+    # nc-lint prints nothing for a clean file, so a clean run would leave an
+    # empty file; the header line says how many files were linted.
+    findings = sum(1 for o in lint_out for line in o.splitlines() if line.strip())
     with open(os.path.join(res, "lint.txt"), "w") as f:
+        f.write(f"# nc-lint lint: {findings} findings on {len(lint_out)} files"
+                " (a clean file prints nothing)\n")
         f.write("".join(lint_out))
     with open(os.path.join(res, "readback.txt"), "w") as f:
         f.write("".join(rb_out))

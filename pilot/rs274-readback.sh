@@ -5,6 +5,10 @@
 #
 # usage: pilot/rs274-readback.sh <ssh-host> <camcraft-commit> > rs274-output.txt
 #
+# <ssh-host> `-` uses the local docker (for a run on the docker host itself).
+# <camcraft-commit> is a hex commit id; nothing else is accepted, because it
+# goes into a shell command on the docker host.
+#
 # The container clones NeoTech/Camcraft at <camcraft-commit> itself (sparse:
 # examples/catalog and the NC goldens), runs rs274 on each file of
 # pilot/targets.tsv and prints, for each file, a line `=== <path>` and then the
@@ -16,23 +20,37 @@
 # wear/control compensation with small D values).
 set -eu
 
+if [ $# -ne 2 ]; then
+  echo "usage: $0 <ssh-host|-> <camcraft-commit>" >&2
+  exit 2
+fi
 host=$1
 commit=$2
+case $commit in
+  '' | *[!0-9a-f]*)
+    echo "camcraft-commit must be a hex commit id: $commit" >&2
+    exit 2
+    ;;
+esac
 here=$(cd "$(dirname "$0")" && pwd)
 name=labs-nclint-rs274-$$
 
-cleanup() { ssh -o BatchMode=yes "$host" "docker rm -f $name >/dev/null 2>&1" || true; }
+# Runs a shell command on the docker host: by ssh, or here for host `-`.
+on_host() {
+  if [ "$host" = - ]; then sh -c "$1"; else ssh -o BatchMode=yes "$host" "$1"; fi
+}
+cleanup() { on_host "docker rm -f $name >/dev/null 2>&1" || true; }
 trap cleanup EXIT
 
-ssh -o BatchMode=yes "$host" "docker run -d --name $name debian:trixie sleep 3600 >/dev/null"
-ssh -o BatchMode=yes "$host" "docker exec $name sh -c '\
+on_host "docker run -d --name $name debian:trixie sleep 3600 >/dev/null"
+on_host "docker exec $name sh -c '\
   apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
   --no-install-recommends linuxcnc-uspace git ca-certificates >/dev/null 2>&1 && \
   git clone -q --filter=blob:none --sparse https://github.com/NeoTech/Camcraft.git /w && \
-  cd /w && git checkout -q $commit && \
+  cd /w && git checkout -q \"$commit\" && \
   git sparse-checkout set examples/catalog crates/app/tests/golden/nc'" >&2
 
-ssh -o BatchMode=yes "$host" "docker exec -i $name sh -c '\
+on_host "docker exec -i $name sh -c '\
   cat > /w/targets.tsv; cd /w; \
   seq 1 30 | sed \"s/.*/T& P& D0 Z0/\" > tools.tbl; \
   for f in \$(grep -v ^# targets.tsv | cut -f1); do \

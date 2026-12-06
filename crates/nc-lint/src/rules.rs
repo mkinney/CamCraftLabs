@@ -16,19 +16,63 @@ pub struct RuleSet {
     pub rules: Vec<Rule>,
 }
 
-/// One rule: one verified fact and the check that applies it.
-/// (`deny_unknown_fields` does not work with a flattened enum, so a misspelt
-/// optional field is ignored; the tests load each rule file.)
+/// One rule: one verified fact and the check that applies it. Unknown keys
+/// are errors, so a misspelt optional key (`non_zero`, `scop`) cannot quietly
+/// weaken a rule: the rule table is split into the common keys ([`RuleHead`])
+/// and the check keys ([`Check`]), and each part denies unknown fields.
 #[derive(Debug, Clone, Deserialize)]
+#[serde(try_from = "toml::Table")]
 pub struct Rule {
     pub id: String,
-    #[serde(default)]
     pub severity: Severity,
     /// The fact, in our own words.
     pub fact: String,
     pub source: Source,
-    #[serde(flatten)]
     pub check: Check,
+}
+
+/// The keys every rule has, whatever its check.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RuleHead {
+    id: String,
+    #[serde(default)]
+    severity: Severity,
+    fact: String,
+    source: Source,
+}
+
+const HEAD_KEYS: [&str; 4] = ["id", "severity", "fact", "source"];
+
+impl TryFrom<toml::Table> for Rule {
+    type Error = String;
+
+    fn try_from(mut table: toml::Table) -> Result<Self, String> {
+        let id = table
+            .get("id")
+            .and_then(toml::Value::as_str)
+            .unwrap_or("(no id)")
+            .to_string();
+        let mut head = toml::Table::new();
+        for key in HEAD_KEYS {
+            if let Some(v) = table.remove(key) {
+                head.insert(key.to_string(), v);
+            }
+        }
+        let head: RuleHead = toml::Value::Table(head)
+            .try_into()
+            .map_err(|e| format!("rule {id}: {e}"))?;
+        let check: Check = toml::Value::Table(table)
+            .try_into()
+            .map_err(|e| format!("rule {id}: {e}"))?;
+        Ok(Rule {
+            id: head.id,
+            severity: head.severity,
+            fact: head.fact,
+            source: head.source,
+            check,
+        })
+    }
 }
 
 /// Where the fact comes from.
@@ -85,7 +129,7 @@ pub enum State {
 
 /// The check that a rule makes.
 #[derive(Debug, Clone, Deserialize)]
-#[serde(tag = "kind", rename_all = "snake_case")]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Check {
     /// A non-zero whole-number value of these words must have a decimal point.
     DecimalPoint { words: Vec<char> },
@@ -124,9 +168,9 @@ pub enum Check {
     /// These codes must not be commanded in this state.
     ForbiddenWhile { codes: Vec<String>, state: State },
     /// A full circle (end point equals start point) must not use R.
-    FullCircleR,
+    FullCircleR {},
     /// Each word is an address letter with a well-formed number.
-    WordFormat,
+    WordFormat {},
 }
 
 impl RuleSet {
@@ -210,5 +254,28 @@ source = { doc = "D", page = 1 }
 "#;
         let err = RuleSet::from_toml(text).unwrap_err();
         assert!(err.contains("T-1"), "{err}");
+    }
+
+    const BASE: &str = "control = \"test\"\ntitle = \"Test\"\n[[rule]]\nid = \"T-1\"\n\
+                        fact = \"x\"\nsource = { doc = \"D\", page = 1 }\n";
+
+    #[test]
+    fn rejects_a_misspelt_key() {
+        let good = "kind = \"requires_word\"\ntriggers = [\"G83\"]\nany_of = [\"Q\"]\n";
+        assert!(RuleSet::from_toml(&format!("{BASE}{good}nonzero = true\n")).is_ok());
+        for bad in [
+            // check keys, for a check with fields and for one without
+            format!("{good}non_zero = true\n"),
+            format!("{good}scop = \"modal\"\n"),
+            "kind = \"word_format\"\nwords = [\"X\"]\n".to_string(),
+            // common keys
+            format!("{good}severty = \"warning\"\n"),
+        ] {
+            let err = RuleSet::from_toml(&format!("{BASE}{bad}")).unwrap_err();
+            assert!(
+                err.contains("T-1") && err.contains("unknown field"),
+                "{bad}: {err}"
+            );
+        }
     }
 }

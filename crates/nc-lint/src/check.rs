@@ -25,7 +25,7 @@ pub fn lint(text: &str, set: &RuleSet) -> Vec<Finding> {
             continue;
         }
         for rule in &set.rules {
-            if let Check::WordFormat = rule.check {
+            if let Check::WordFormat {} = rule.check {
                 for (issue, raw) in &block.format_issues {
                     let what = match issue {
                         FormatIssue::NoNumber => "address letter with no number",
@@ -186,7 +186,7 @@ fn check_after(
                 .collect();
             (hits.len() > 1).then(|| format!("one modal group twice: {}", hits.join(" ")))
         }),
-        Check::FullCircleR => {
+        Check::FullCircleR {} => {
             let s = step?;
             if !matches!(s.kind, MoveKind::Arc { .. }) || s.radius.is_none() {
                 return None;
@@ -198,7 +198,7 @@ fn check_after(
             };
             (same(a) && same(b)).then(|| "full circle programmed with R".to_string())
         }
-        Check::ForbiddenWhile { .. } | Check::WordFormat => None,
+        Check::ForbiddenWhile { .. } | Check::WordFormat {} => None,
     }
 }
 

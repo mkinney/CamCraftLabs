@@ -10,7 +10,7 @@ title = "FANUC Series 0i-F (machining centre)"
 id = "FANUC-0IF-MC-01"
 kind = "decimal_point"
 words = ["X", "Y"]
-fact = "An X or Y value meant in whole millimetres or inches needs a decimal point; without it the number counts least input increments."
+fact = "With default parameters, an X or Y value meant in whole millimetres or inches needs a decimal point; without it the number counts least input increments."
 source = { doc = "D74F-0210-PB11-02.1-2018", page = 98 }
 
 [[rule]]
@@ -20,7 +20,7 @@ word = "O"
 min = 1
 max = 9999
 integer = true
-fact = "A program number O must be a whole number from 1 to 9999 (alarm PS0074 otherwise)."
+fact = "With default parameters, a program number O must be a whole number from 1 to 9999 (alarm PS0074 otherwise)."
 source = { doc = "B-64697EN/01", page = 414 }
 
 [[rule]]
@@ -33,6 +33,10 @@ scope = "modal"
 fact = "Linear interpolation needs a feed rate F, given in the block or earlier (F is modal)."
 source = { doc = "D74F-0210-PB11-02.1-2018", page = 99 }
 
+# The fact is about cutting feed, but the rule checks every F word on purpose:
+# F is modal, so an F0 in any block (a G00 block too) becomes the feed of the
+# next cutting move that does not state F again. A post gate should not rely on
+# every later cutting block restating F. 0 findings on the pilot corpus.
 [[rule]]
 id = "FANUC-0IF-MC-04"
 kind = "word_range"

@@ -1,0 +1,1 @@
+# nc-lint lint: 0 findings on 58 files (a clean file prints nothing)

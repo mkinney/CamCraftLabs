@@ -28,8 +28,8 @@ fn noise() -> NoiseList {
         r#"
 [[noise]]
 id = "probe-g31"
-message = "Unknown g code"
-block = "G31"
+message = "Unknown g code used"
+code = "G31"
 class = "dialect"
 reason = "the interpreter probes with G38.2, not G31"
 "#,
@@ -85,7 +85,7 @@ fn a_move_lost_to_a_noise_error_is_noise() {
          Unknown g code used\nG01 X3. F50.\n",
     );
     let n = NoiseList::from_toml(
-        "[[noise]]\nid = \"n\"\nmessage = \"Unknown\"\nclass = \"dialect\"\nreason = \"r\"\n",
+        "[[noise]]\nid = \"n\"\nmessage = \"Unknown\"\ncode = \"G01\"\nclass = \"dialect\"\nreason = \"r\"\n",
     )
     .unwrap();
     let rep = compare(nc, &run, &n, 0.001);
@@ -105,4 +105,54 @@ fn unknown_error_is_not_noise() {
     let rep = compare("(header)\n%\n", &run, &noise(), 0.001);
     assert_eq!(rep.issues[0].noise, None);
     assert_eq!(rep.issues[0].line, Some(2));
+}
+
+fn noise_entry(extra: &str) -> Result<NoiseList, String> {
+    NoiseList::from_toml(&format!(
+        "[[noise]]\nid = \"x\"\nclass = \"dialect\"\nreason = \"r\"\n{extra}"
+    ))
+}
+
+#[test]
+fn noise_matches_an_exact_code_and_a_message_prefix() {
+    let n = noise();
+    let id = |m: &str, b: &str| n.classify(m, b).map(|x| x.id.as_str());
+    assert_eq!(id("Unknown g code used", "G31 X3. F50."), Some("probe-g31"));
+    assert_eq!(id("Unknown g code used", "G91 G31 X3."), Some("probe-g31"));
+    // Not the same code: G31.1, G310, or 31 in another word.
+    assert_eq!(id("Unknown g code used", "G31.1 X3."), None);
+    assert_eq!(id("Unknown g code used", "G310 X3."), None);
+    assert_eq!(id("Unknown g code used", "G01 X31. Y0."), None);
+    // The message must start with the entry's text, not merely contain it.
+    assert_eq!(id("Near: Unknown g code used", "G31 X3."), None);
+    assert_eq!(id("Unknown g", "G31 X3."), None);
+}
+
+#[test]
+fn noise_block_start_matches_the_start_only() {
+    let n = noise_entry("message = \"Bad character '\"\nblock_start = \"#\"\n").unwrap();
+    assert!(n.classify("Bad character '+' used", "#1=#2+3").is_some());
+    assert!(n.classify("Bad character '+' used", "G01 X#1+3").is_none());
+}
+
+#[test]
+fn noise_entry_that_is_loose_or_misspelt_is_rejected() {
+    for extra in [
+        // no block condition: it would match every block
+        "message = \"Unknown\"\n",
+        "message = \"Unknown\"\nblock_start = \"\"\n",
+        "message = \"Unknown\"\ncode = \"G31\"\nblock_start = \"G\"\n",
+        "message = \"Unknown\"\ncode = \"Gxx\"\n",
+        "message = \" \"\ncode = \"G31\"\n",
+        // the old substring key, now unknown
+        "message = \"Unknown\"\nblock = \"G31\"\n",
+    ] {
+        assert!(noise_entry(extra).is_err(), "{extra}");
+    }
+}
+
+#[test]
+fn pilot_noise_file_loads() {
+    let n = NoiseList::from_toml(include_str!("../../../pilot/rs274-noise.toml")).unwrap();
+    assert_eq!(n.items.len(), 5);
 }

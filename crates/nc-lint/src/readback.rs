@@ -7,7 +7,7 @@ use serde::Deserialize;
 
 use crate::canon::{CanonKind, CanonMove, CanonRun};
 use crate::state::{Modal, MoveKind, Step};
-use crate::token::tokenize;
+use crate::token::{parse_code, tokenize};
 
 /// Known differences between the external interpreter's dialect and the control's.
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -17,29 +17,64 @@ pub struct NoiseList {
     pub items: Vec<Noise>,
 }
 
-/// One known difference. An interpreter error is noise when its message
-/// contains `message` and its block contains `block`.
+/// One known difference. An interpreter error is noise when its message starts
+/// with `message` and its block either holds the code `code` (an exact G or M
+/// code: `G31` does not match `G31.1` or `G310`) or starts with `block_start`.
+/// rs274 prints messages, not error numbers, so a message prefix is the most
+/// exact key it offers.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Noise {
     pub id: String,
     pub message: String,
     #[serde(default)]
-    pub block: String,
+    pub code: Option<String>,
+    #[serde(default)]
+    pub block_start: Option<String>,
     /// `dialect` (the interpreter reads another dialect) or `harness` (our setup).
     pub class: String,
     pub reason: String,
 }
 
 impl NoiseList {
+    /// Reads a noise file. Each entry needs a non-empty message and exactly one
+    /// of `code` and `block_start`, so that no entry matches every block.
     pub fn from_toml(text: &str) -> Result<Self, String> {
-        toml::from_str(text).map_err(|e| format!("noise file: {e}"))
+        let list: NoiseList = toml::from_str(text).map_err(|e| format!("noise file: {e}"))?;
+        for n in &list.items {
+            if n.message.trim().is_empty() {
+                return Err(format!("noise {}: empty message", n.id));
+            }
+            match (&n.code, &n.block_start) {
+                (Some(c), None) => parse_code(c)
+                    .map(|_| ())
+                    .map_err(|e| format!("noise {}: {e}", n.id))?,
+                (None, Some(b)) if !b.trim().is_empty() => {}
+                _ => {
+                    return Err(format!(
+                        "noise {}: give exactly one of `code` and a non-empty `block_start`",
+                        n.id
+                    ));
+                }
+            }
+        }
+        Ok(list)
     }
 
     fn classify(&self, message: &str, block: &str) -> Option<&Noise> {
-        self.items
-            .iter()
-            .find(|n| message.contains(&n.message) && block.contains(&n.block))
+        let message = message.trim_start();
+        let block = block.trim_start();
+        let parsed = tokenize(block);
+        self.items.iter().find(|n| {
+            message.starts_with(&n.message)
+                && match (&n.code, &n.block_start) {
+                    (Some(c), _) => {
+                        parse_code(c).is_ok_and(|c| parsed.first().is_some_and(|b| b.has_code(c)))
+                    }
+                    (None, Some(b)) => block.starts_with(b.as_str()),
+                    (None, None) => false,
+                }
+        })
     }
 }
 

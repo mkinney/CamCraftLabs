@@ -1,45 +1,47 @@
 # Known differences between LinuxCNC rs274 (RS-274/NGC dialect, LinuxCNC 2.9)
-# and the Fanuc/Haas mill dialect. An rs274 error is noise when its message
-# contains `message` and its block contains `block`. Behaviour of LinuxCNC is
-# from its public G-code documentation; nothing is copied from its source.
-
-[[noise]]
-id = "tool-table"
-message = "not found in the tool table"
-class = "harness"
-reason = "rs274's default tool table holds only a few tools; give it one with -t."
+# and the Fanuc/Haas mill dialect. Behaviour of LinuxCNC is from its public
+# G-code documentation; nothing is copied from its source.
+#
+# rs274 prints messages, not error numbers. An rs274 error is noise when its
+# message starts with `message` and its block either holds the G code `code`
+# (exact: G31 does not match G31.1) or starts with `block_start`. Each entry
+# needs exactly one of the two, so no entry can match every block.
+#
+# The earlier harness entry for "Requested tool N not found in the tool table"
+# is gone: the harness now always gives rs274 a tool table (-t), and an
+# entry that hides a setup fault should not stay in a reviewed list.
 
 [[noise]]
 id = "probe-g31"
 message = "Unknown g code used"
-block = "G31"
+code = "G31"
 class = "dialect"
 reason = "Fanuc and Haas probe with the skip function G31; LinuxCNC probes with G38.2 to G38.5."
 
 [[noise]]
 id = "tcp-g43.4"
 message = "Unknown g code used"
-block = "G43.4"
+code = "G43.4"
 class = "dialect"
 reason = "Tool centre point control G43.4 is a Fanuc option; LinuxCNC 2.9 has no G43.4."
 
 [[noise]]
 id = "macro-if-then"
 message = "Unknown word starting with f"
-block = "IF["
+block_start = "IF["
 class = "dialect"
 reason = "Fanuc Custom Macro B IF [..] THEN; LinuxCNC uses O-word if/endif instead."
 
 [[noise]]
 id = "macro-bare-expression"
-message = "Bad character"
-block = "#"
+message = "Bad character '"
+block_start = "#"
 class = "dialect"
 reason = "Fanuc Macro B allows #1=#2+3 without brackets; LinuxCNC needs #1=[#2+3]."
 
 [[noise]]
 id = "haas-g83-dwell-p"
 message = "P word with no"
-block = "G83"
+code = "G83"
 class = "dialect"
 reason = "Haas G83 takes P as a dwell at the hole bottom; LinuxCNC rejects P on G83."
