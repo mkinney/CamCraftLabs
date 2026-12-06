@@ -11,7 +11,7 @@ use nc_lint::readback::{IssueKind, NoiseList, compare};
 use nc_lint::{RuleSet, Severity, canon, lint};
 
 const USAGE: &str = "usage:
-  nc-lint lint --rules <rules.toml> <file.nc>...
+  nc-lint lint --rules <rules.toml> [--format brief|text|markdown|json] <file.nc>...
   nc-lint readback [--noise <noise.toml>] [--tol <units>] <file.nc> <file.canon>
 
   nc-lint lane <camcraft-checkout> [--families <families.toml>] [--rules-dir <dir>]
@@ -29,23 +29,33 @@ fn read(path: &str) -> Result<String, String> {
 
 fn run_lint(args: &[String]) -> Result<bool, String> {
     let mut rules = None;
+    let mut format = "brief";
     let mut files = Vec::new();
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
             "--rules" => rules = Some(it.next().ok_or("--rules needs a file")?),
+            "--format" => format = it.next().ok_or("--format needs a value")?,
             _ => files.push(a),
         }
     }
+    if !["brief", "text", "markdown", "json"].contains(&format) {
+        return Err(format!("unknown --format `{format}`"));
+    }
     let set = RuleSet::from_toml(&read(rules.ok_or("--rules is required")?)?)?;
     let mut failed = false;
+    let mut shared = Vec::new();
     for f in files {
         for x in lint(&read(f)?, &set) {
+            if x.severity == Severity::Error {
+                failed = true;
+            }
+            if format != "brief" {
+                shared.push(x.to_shared(f));
+                continue;
+            }
             let sev = match x.severity {
-                Severity::Error => {
-                    failed = true;
-                    "error"
-                }
+                Severity::Error => "error",
                 Severity::Warning => "warning",
             };
             println!(
@@ -53,6 +63,14 @@ fn run_lint(args: &[String]) -> Result<bool, String> {
                 x.line, x.rule, x.message, x.source
             );
         }
+    }
+    match format {
+        "text" => shared
+            .iter()
+            .for_each(|x| print!("{}", findings::render_text(x))),
+        "markdown" => print!("{}", findings::render_markdown(&shared)),
+        "json" => println!("{}", findings::Report::new(shared).to_json()?),
+        _ => {}
     }
     Ok(failed)
 }
