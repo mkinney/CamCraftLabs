@@ -1,10 +1,10 @@
-# kg-facts pilot export: audit
+# ncfacts pilot export: audit
 
-Audit of the first kg-facts export (CamCraftLabs#2) for six controls: `fanuc-0if-mc`, `grbl`, `haas-ngc-mill`, `linuxcnc`, `sinumerik-840d`, `tormach-pathpilot`. Every fact exported from the knowledge graph for these controls went through the checks below. The page texts were read locally for the audit only; no page text, PDF or kb file is in this repository.
+Audit of the first ncfacts export (CamCraftLabs#2) for six controls: `fanuc-0if-mc`, `grbl`, `haas-ngc-mill`, `linuxcnc`, `sinumerik-840d`, `tormach-pathpilot`. Every fact extracted for these controls went through the checks below. The page texts were read locally for the audit only; no page text, PDF or document-library file is in this repository.
 
 ## Summary
 
-| control | in kg | verified=yes | exported | note reworded | object reworded | note dropped | dropped: unverified | dropped: clean room | held: bulk list | dropped: duplicate | held: no public source |
+| control | extracted | verified=yes | exported | note reworded | object reworded | note dropped | dropped: unverified | dropped: clean room | held: bulk list | dropped: duplicate | held: no public source |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | fanuc-0if-mc | 1642 | 572 | 468 | 3 | 1 | 0 | 1070 | 0 | 104 | 0 | 0 |
 | grbl | 250 | 235 | 235 | 2 | 0 | 0 | 15 | 0 | 0 | 0 | 0 |
@@ -14,7 +14,7 @@ Audit of the first kg-facts export (CamCraftLabs#2) for six controls: `fanuc-0if
 | tormach-pathpilot | 1413 | 1231 | 1170 | 28 | 9 | 0 | 182 | 61 | 0 | 0 | 0 |
 | **total** | **18925** | **17049** | **14655** | **219** | **63** | **0** | **1876** | **1616** | **316** | **0** | **462** |
 
-*in kg*: all facts of the control in the knowledge graph. *exported*: lines in `data/kg-facts/<control>.jsonl`. *held: bulk list*: alarm/message-list facts kept out of `data/` (section e). *held: no public source*: facts from a source with no public title or part number, kept out of `data/` (section f). *dropped: duplicate*: two kg facts that became the same claim (same key, object, source and page) after the source ids were mapped to public titles; one line is kept.
+*extracted*: all facts of the control before the audit. *exported*: lines in `data/ncfacts/<control>.jsonl`. *held: bulk list*: alarm/message-list facts kept out of `data/` (section e). *held: no public source*: facts from a source with no public title or part number, kept out of `data/` (section f). *dropped: duplicate*: two extracted facts that became the same claim (same key, object, source and page) after the source ids were mapped to public titles; one line is kept.
 
 ## a. Wording (no copied text)
 
@@ -80,7 +80,7 @@ Kept on purpose: `tormach-pathpilot` *PathPilot Post Processor Guidelines* is To
 
 ## c. Unverified
 
-Every fact with `verified` other than `yes` was dropped; in the kg these are the values `fixed` and `no`. This also covers the instruction for `fanuc-0if-mc` (verified facts only).
+Every fact with `verified` other than `yes` was dropped; in the extraction these are the values `fixed` and `no`. This also covers the instruction for `fanuc-0if-mc` (verified facts only).
 
 | control | dropped |
 |---|---|
@@ -95,9 +95,9 @@ Every fact with `verified` other than `yes` was dropped; in the kg these are the
 
 All exported text fields were scanned for local paths, hostnames, URLs, e-mail addresses and personal names. One hit, kept: a `tormach-pathpilot` note names `~/images`, which is the image folder on the PathPilot controller itself (control behaviour, not a local path of ours).
 
-Source ids: the kg's internal document ids are replaced by the public title and part number. Mapping:
+Source ids: the internal document ids of the extraction are replaced by the public title and part number. Mapping:
 
-| kg doc id | `source` in data | `edition` | note |
+| extraction doc id | `source` in data | `edition` | note |
 |---|---|---|---|
 | `6FC5398-3BP20-1BA0-01-2008` | SINUMERIK 840D sl/840D/840Di sl Cycles Programming Manual 6FC5398-3BP20-1BA0 | 01/2008 |  |
 | `6FC5398-4AP10-2BA0-01-2008` | SINUMERIK 840D sl ShopMill Operation/Programming 6FC5398-4AP10-2BA0 | 01/2008 |  |
@@ -148,7 +148,7 @@ Rule: predicates `alarm_if`, `has_alarm`, `message`, or a subject that is itself
 | sinumerik-840d | 170 | 0 | 170 |
 | tormach-pathpilot | 100 | 100 | 0 |
 
-Held-out facts, listed by key and citation only (the claim text stays in the knowledge graph until the owner decides):
+Held-out facts, listed by key and citation only (the claim text stays in the private extraction until the owner decides):
 
 <details><summary>fanuc-0if-mc: 104 facts</summary>
 
@@ -489,9 +489,9 @@ Held-out facts, listed by key and citation only (the claim text stays in the kno
 
 ## f. Sources with no public title
 
-Rule (docs/kg-facts.md): `source` is a public title and/or part number. One source has neither: the kg document `DMG-Trainings-Akademie-840D-Tabellen-NHX5000` (training tables for one machine model; it is not clear that they were published). Its **462** `sinumerik-840d` facts are held out of `data/`. They come back only if the owner names a published document (title and edition) for them.
+Rule (docs/ncfacts.md): `source` is a public title and/or part number. One source has neither: the extracted document `DMG-Trainings-Akademie-840D-Tabellen-NHX5000` (training tables for one machine model; it is not clear that they were published). Its **462** `sinumerik-840d` facts are held out of `data/`. They come back only if the owner names a published document (title and edition) for them.
 
-Held-out facts, listed by key and page only (the claim text stays in the knowledge graph):
+Held-out facts, listed by key and page only (the claim text stays in the private extraction):
 
 <details><summary>sinumerik-840d: 462 facts</summary>
 
@@ -964,4 +964,4 @@ Held-out facts, listed by key and page only (the claim text stays in the knowled
 
 ## Reproduce
 
-The export and audit scripts read the private knowledge graph and kb, so they are not in this repository. The committed data is checked by `cargo test -p kg-facts` (schema, key rules, sort order, duplicates).
+The export and audit scripts read the private extraction and the user's own document library (kb), so they are not in this repository. The committed data is checked by `cargo test -p ncfacts` (schema, key rules, sort order, duplicates).

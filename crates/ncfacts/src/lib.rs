@@ -1,5 +1,5 @@
-//! kg-facts v0 loader: reads `data/kg-facts/<control>.jsonl`, checks the key rules, answers queries.
-//! Implements our own open format for CamCraftLabs#2 (docs/kg-facts.md); no third-party source.
+//! ncfacts v0 loader: reads `data/ncfacts/<control>.jsonl`, checks the key rules, answers queries.
+//! Implements our own open format for CamCraftLabs#2 (docs/ncfacts.md); no third-party source.
 
 mod fact;
 mod validate;
@@ -45,7 +45,7 @@ fn err(path: Option<&Path>, line: Option<usize>, message: String) -> Error {
 
 /// Parses JSONL text (one fact per line) and checks every rule. `control` is the expected
 /// control id (the file stem) when known. Lines end in `\n` only (no `\r`), and the last
-/// line has its `\n`, as docs/kg-facts.md asks; writers produce exactly this form.
+/// line has its `\n`, as docs/ncfacts.md asks; writers produce exactly this form.
 pub fn parse_jsonl(text: &str, control: Option<&str>) -> Result<Vec<Fact>, Error> {
     let mut facts = Vec::new();
     if text.is_empty() {

@@ -1,6 +1,6 @@
 //! Loader and key-rule tests on small hand-written fixtures (our own example facts).
 
-use kg_facts::{FactSet, Key, parse_jsonl};
+use ncfacts::{FactSet, Key, parse_jsonl};
 
 const A: &str = r#"{"control":"demo","subject":"G43","qualifier":"","predicate":"in_modal_group","object":"8","source":"Demo manual","pdf_page":3,"extractor":"person","verified":"yes","extracted_at":"2026-12-06"}"#;
 const B: &str = r#"{"control":"demo","subject":"G49","qualifier":"","predicate":"cancels","object":"G43","note":"Turns tool length offset off.","source":"Demo manual","edition":"rev A","pdf_page":3,"extractor":"person","verified":"yes","extracted_at":"2026-12-06"}"#;

@@ -7,8 +7,8 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | Utility | What it does | Status |
 |---|---|---|
 | [`nc-lint`](#nc-lint) | Checks a posted NC program against the rules of its control's G-code dialect, and compares it with an independent interpreter | Pilot merged ([report](docs/pilot-report.md)) |
-| [`kg-facts`](#kg-facts) | Verified control facts as data files, with a Rust loader | In review ([PR #12](https://github.com/mkinney/CamCraftLabs/pull/12)) |
-| [`kgf`](#kgf) | Turns a control manual (PDF or scan) into `kg-facts` on your own computer | In review ([PR #11](https://github.com/mkinney/CamCraftLabs/pull/11)) |
+| [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | In review ([PR #12](https://github.com/mkinney/CamCraftLabs/pull/12)) |
+| [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | In review ([PR #11](https://github.com/mkinney/CamCraftLabs/pull/11)) |
 | `cl-check` | Independent gouge check of 3-axis toolpaths | Planned |
 
 ### nc-lint
@@ -37,13 +37,13 @@ python3 -I pilot/run-pilot.py <camcraft-checkout> rs274-output.txt              
 
 `run-pilot.py` writes the results to `pilot/results/`. The noise list holds the known dialect differences that are not faults.
 
-### kg-facts
+### ncfacts
 
-Facts are in `data/kg-facts/<control>.jsonl`, one fact for each line. Each fact has a key (control, subject, predicate), a value, a short note in our own words, the source document and page, and a `verified` mark. The format is in `docs/kg-facts.md`. The Rust crate `kg-facts` loads, validates and queries the files. (Available when PR #12 merges.)
+Facts are in `data/ncfacts/<control>.jsonl`, one fact for each line. Each fact has a key (control, subject, predicate), a value, a short note in our own words, the source document and page, and a `verified` mark. The format is in `docs/ncfacts.md`. The Rust crate `ncfacts` loads, validates and queries the files. (Available when PR #12 merges.)
 
-### kgf
+### ncfacts-extract
 
-`kgf intake`, `kgf extract`, `kgf verify` and `kgf audit` turn your own manual into `kg-facts`. The manual stays on your computer. You can use a hosted model API with your own key, or a local model server. Only facts are shared, never pages. Usage is in `tools/kgf/README.md`. (Available when PR #11 merges.)
+`ncfacts-extract intake`, `ncfacts-extract extract`, `ncfacts-extract verify` and `ncfacts-extract audit` turn your own manual into `ncfacts`. The manual stays on your computer. You can use a hosted model API with your own key, or a local model server. Only facts are shared, never pages. Usage is in `tools/ncfacts-extract/README.md`. (Available when PR #11 merges.)
 
 ## Words and acronyms
 
@@ -59,10 +59,11 @@ Facts are in `data/kg-facts/<control>.jsonl`, one fact for each line. Each fact 
 | Golden | A stored, reviewed output file that a test compares with new output |
 | Gouge | A cut into the finished part that should not happen |
 | GPL, LGPL | Copyleft open-source licences: code under them that is copied or linked brings their terms with it. We only run such tools as separate programs |
-| KG | Knowledge graph: our collection of facts about controls, taken from their published manuals, each fact with its document and page |
+| kb | A library of manuals and other documents with search, from which ncfacts are taken. A user's own kb stays on the user's computer |
 | MCP | Model Context Protocol: the interface that agents use to drive CamCraft without its window |
 | MSRV | Minimum supported Rust version (1.95, the same as CamCraft) |
 | NC program, G-code | The program that the machine's control runs (`.nc` files). The standard is RS-274 / ISO 6983; each control has its own dialect |
+| ncfacts | Cited facts about NC controls (control, subject, predicate, object, document, page), as published data in `data/ncfacts/` |
 | OCR | Optical character recognition: turns a scan into text |
 | Post, post processor | The part of CamCraft that writes the NC program for one control. CamCraft's post scripts are in its `assets/posts/` (see "Provenance") |
 | Read-back | Reading a posted program with a different interpreter and comparing the moves with what we meant |

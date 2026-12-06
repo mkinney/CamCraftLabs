@@ -1,9 +1,9 @@
-//! Link test: an nc-lint rule's cited fact exists in data/kg-facts (CamCraftLabs#1 and #2).
-//! nc-lint rules cite the kg document id; kg-facts carries the public title (docs/kg-facts-audit.md, d).
+//! Link test: an nc-lint rule's cited fact exists in data/ncfacts (CamCraftLabs#1 and #2).
+//! nc-lint rules cite the extraction document id; ncfacts carries the public title (docs/ncfacts-audit.md, d).
 
 use std::path::PathBuf;
 
-use kg_facts::{FactSet, Key};
+use ncfacts::{FactSet, Key};
 
 fn repo() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -27,7 +27,7 @@ fn haas_one_m_code_rule_cites_an_exported_fact() {
         "{block}"
     );
 
-    let set = FactSet::load_dir(&repo().join("data/kg-facts")).unwrap_or_else(|e| panic!("{e}"));
+    let set = FactSet::load_dir(&repo().join("data/ncfacts")).unwrap_or_else(|e| panic!("{e}"));
     let key = Key {
         control: "haas-ngc-mill",
         subject: "program-format",

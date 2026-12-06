@@ -1,7 +1,7 @@
 [package]
-name = "kg-facts"
+name = "ncfacts"
 version = "0.1.0"
-description = "Loader and key checks for kg-facts v0 (open control-fact claims with sources)"
+description = "Loader and key checks for ncfacts v0 (open control-fact claims with sources)"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true

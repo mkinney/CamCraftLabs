@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/mkinney/CamCraftLabs/schema/kg-facts-v0.schema.json",
-  "title": "kg-facts v0: one claim about a CNC control, with its source",
-  "description": "One line of data/kg-facts/<control>.jsonl. Key: control, subject, qualifier, predicate. See docs/kg-facts.md.",
+  "$id": "https://github.com/mkinney/CamCraftLabs/schema/ncfacts-v0.schema.json",
+  "title": "ncfacts v0: one claim about a CNC control, with its source",
+  "description": "One line of data/ncfacts/<control>.jsonl. Key: control, subject, qualifier, predicate. See docs/ncfacts.md.",
   "type": "object",
   "additionalProperties": false,
   "required": ["control", "subject", "qualifier", "predicate", "object", "source", "pdf_page", "extractor", "verified", "extracted_at"],

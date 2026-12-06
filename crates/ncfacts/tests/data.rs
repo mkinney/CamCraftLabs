@@ -1,17 +1,17 @@
-//! Checks the committed data/kg-facts files with the loader (the intake check of CamCraftLabs#2).
+//! Checks the committed data/ncfacts files with the loader (the intake check of CamCraftLabs#2).
 
 use std::path::PathBuf;
 
-use kg_facts::FactSet;
+use ncfacts::FactSet;
 
 fn data_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data/kg-facts")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data/ncfacts")
 }
 
 #[test]
 fn committed_data_loads_and_validates() {
     let set = FactSet::load_dir(&data_dir()).unwrap_or_else(|e| panic!("{e}"));
-    // Per-control counts from the "exported" column of docs/kg-facts-audit.md. A truncated
+    // Per-control counts from the "exported" column of docs/ncfacts-audit.md. A truncated
     // or partly re-exported file fails here; a deliberate change updates both places.
     let want = [
         ("fanuc-0if-mc", 468),
@@ -31,7 +31,7 @@ fn committed_data_loads_and_validates() {
 
 #[test]
 fn held_out_sources_are_absent() {
-    // docs/kg-facts-audit.md b (measuring-cycle subjects) and f (no public title).
+    // docs/ncfacts-audit.md b (measuring-cycle subjects) and f (no public title).
     let set = FactSet::load_dir(&data_dir()).unwrap_or_else(|e| panic!("{e}"));
     let dropped = [
         "calibrate probe (shopmill)",

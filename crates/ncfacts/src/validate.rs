@@ -1,4 +1,4 @@
-//! Key and field rules of kg-facts v0 (docs/kg-facts.md). Our own rules, CamCraftLabs#2.
+//! Key and field rules of ncfacts v0 (docs/ncfacts.md). Our own rules, CamCraftLabs#2.
 
 use crate::fact::Fact;
 

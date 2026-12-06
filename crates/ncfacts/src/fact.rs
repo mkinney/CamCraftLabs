@@ -1,4 +1,4 @@
-//! kg-facts v0 record: one claim about a control, with its source. Our own format (CamCraftLabs#2).
+//! ncfacts v0 record: one claim about a control, with its source. Our own format (CamCraftLabs#2).
 
 use serde::{Deserialize, Serialize};
 
@@ -10,7 +10,7 @@ pub enum Verified {
     Yes,
 }
 
-/// One line of a `data/kg-facts/<control>.jsonl` file.
+/// One line of a `data/ncfacts/<control>.jsonl` file.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Fact {
