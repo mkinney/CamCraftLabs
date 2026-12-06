@@ -26,4 +26,5 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 
 | Issue | Decision | File |
 |---|---|---|
+| CamCraftLabs#7 | nc-lint lane over CamCraft goldens and catalog: family table and seeded faults as data, all 20 rules `error`, rs274 read-back non-blocking | [7-nclint-lane.md](7-nclint-lane.md) |
 | CamCraftLabs#1 | nc-lint pilot: dialect rules as TOML data, rs274 read-back as a non-blocking lane | [1-nc-lint-pilot.md](1-nc-lint-pilot.md) |
