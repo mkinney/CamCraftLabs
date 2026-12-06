@@ -10,6 +10,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | In review ([PR #12](https://github.com/mkinney/CamCraftLabs/pull/12)) |
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | In review ([PR #11](https://github.com/mkinney/CamCraftLabs/pull/11)) |
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) from accepted reports, with software checks beside it | Prototype, local page only (CamCraftLabs#39) |
+| [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill (STEP in; score, findings, MCP tool `analyze_part`) | First check set, no web page yet (CamCraftLabs#33) |
 | `cl-check` | Independent gouge check of 3-axis toolpaths | Pilot in review ([PR #21](https://github.com/mkinney/CamCraftLabs/pull/21), [report](docs/clcheck-report.md)) |
 
 ### nc-lint
@@ -52,6 +53,30 @@ a.nc:1: will fail [FANUC-0IF-MC-03] G01 without a F word in this or an earlier b
 ```
 
 `cl-check` and the formula checks will emit the same form when their pull requests merge (CamCraftLabs#34 stays open for them).
+
+### machinability
+
+Reads a part (STEP, through an OpenCascade container) and reports a score, the number of setups and findings in the shared form. Build the reader once with `docker build -t camcraftlabs-step-reader tools/step-reader`, then:
+
+```sh
+cargo build --release -p machinability
+target/release/machinability analyze data/machinability/parts/deep_hole.step
+target/release/machinability mcp      # MCP server on stdio, tool analyze_part
+```
+
+Example (the part with a D4 hole, 24 mm deep):
+
+```
+deep_hole.step: score 90 (easy), 1 setup(s) +Z
+deep_hole.step, hole D4.00 at (0.0, 0.0, 18.0): costly [MACH-HOLE-DEEP] Deep hole: D4.00 hole, 24.0 mm deep
+    why: A twist drill gets harder to use as the depth grows: chips do not leave, coolant does not arrive and the drill wanders. Beyond about 5 diameters the drill must be pecked, and far beyond 10 a special drill is used.
+    measured: depth 6.0 x diameter; limit: 5 x
+    source: Machinery's Handbook (Industrial Press): drilling, depth to diameter ratio (page not yet checked)
+    suggestion 1: Make the hole shorter or larger in diameter.
+        trade-off: The shape changes.
+```
+
+Rules, settings, score and test parts: [`docs/machinability.md`](docs/machinability.md). Not done yet: the web page, `.solidcraft` input, small-feature checks.
 
 ### ncfacts
 
