@@ -2,7 +2,7 @@
 
 Question: do the tests added by recent safety PRs catch a break of the changed code?
 
-Method: cargo-mutants 25.x, `--in-place --in-diff <PR src diff> -p <crate>`. The diff is `git diff <merge>^1 <merge> -- crates/<crate>/src`. Only the touched crate's tests ran. One build at a time, `nice -n 10`, `CARGO_BUILD_JOBS=6`, own worktree, 45-minute box per PR (no PR reached it). Raw output is in `mut/<pr>/mutants.out/` and `mut/<pr>.console.txt`.
+Method: cargo-mutants 25.x, `--in-place --in-diff <PR src diff> -p <crate>`. The diff is `git diff <merge>^1 <merge> -- crates/<crate>/src`. Only the touched crate's tests ran. One build at a time, `nice -n 10`, `CARGO_BUILD_JOBS=6`, own worktree, 45-minute box per PR (no PR reached it). The raw output and the scripts are not published here.
 
 ## Per-PR results
 

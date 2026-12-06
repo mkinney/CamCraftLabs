@@ -9,7 +9,7 @@ Data date: 2026-12-06.
 - **Comments read:** issue comments, PR reviews and inline review comments.
 - **Findings:** I kept 524 one-line BLOCKER / SHOULD-FIX / NIT findings. They came from 113 PRs, and only from text written by a reviewer (a review, an inline comment, or a comment with a `pr-reviewer` marker or an `Agent:` line). Within one PR, I removed exact duplicates of the same text.
 - **Severity mix:** 236 BLOCKER, 170 SHOULD-FIX, 118 NIT.
-- **Clustering:** ordered regex rules in `classify.py`. Anything no rule matched goes into the "logic/safety defect" bucket. The raw data is in `raw/`; `classified.json` has one row per finding.
+- **Clustering:** ordered regex rules. Anything no rule matched goes into the "logic/safety defect" bucket. The raw data and the scripts are not published here.
 - **Repeats:** reviewers often restate the same finding three times: in the review body, inline, and again on re-review. The `PRs` column (one count per PR and type) corrects for this.
 - **What the gates already run** (upstream/main, read with `git show`):
   - clippy `-D warnings` runs in `gate batch` and `gate release`, and in `pr-test.yml` for the touched crates. It does **not** run in `gate quick`.

@@ -106,7 +106,7 @@ All process/gate changes below would be `Process change: yes` and require mainta
 2. **New minimized fuzz/property corpus.**  
    Seed it with every mutation survivor, review escape, degenerate geometry, invalid parameter, save-version case, and platform failure. Store the smallest reproducer, not merely a random seed. Very high value for modest effort; nightly fuzzing can grow it without burdening the quick gate.
 
-3. **Control kg + manuals kb → an executable dialect conformance suite.**  
+3. **Control kg + the private manual library → an executable dialect conformance suite.**  
    Add per-post minimal programs for canned cycles, modal state, units/planes, tool compensation, alarm/refusal conditions, and control options. G83’s 58-control coverage is an obvious starting matrix. Each expectation should cite manual/page and derive only from permitted public documentation. Block on verified facts only; sample their semantics manually because “verified extraction” does not mean complete control behaviour.
 
 4. **Catalog + MCP + goldens → a versioned replay corpus.**  

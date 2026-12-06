@@ -106,7 +106,7 @@
 3. **History (524 findings, decision files).** The failure DB (#10) and a per-crate defect prior; also calibrate which PR classes deserve two reviews — measure, don't assume.
 4. **Real machines.** Owners can run **air cuts / dry runs** long before metal: feed-hold, alarm-free execution, control-accepted dialect. A "no alarm on control X" result is a cheap, high-signal oracle the kg can't give.
 5. **Example catalog (19 cases).** Too small to underwrite auto-word. Treat catalog coverage of the diff as a gate metric; grow it deliberately toward the controls/operations matrix, not opportunistically.
-6. **kb (page-level manual search).** Use it to *adjudicate* kg contradictions and to attach citations to refusals; make "manual+page" a required field in every dialect test.
+6. **The private manual library (page-level search).** Use it to *adjudicate* kg contradictions and to attach citations to refusals; make "manual+page" a required field in every dialect test.
 7. **MCP server.** Under-used as a *test driver*: record agent sessions as replayable scripts to become integration regressions.
 
 **New assets, ranked by value/effort**
@@ -118,4 +118,4 @@
 5. **Real-machine result corpus** (ongoing, owner time): start with air cuts + control alarms + photos, then metal cuts with measured dimensions; link each record to the exact `.nc` sha and control model. Slow to build, irreplaceable ground truth.
 6. **Recorded user/agent sessions** (week): MCP traces + egui interaction logs → replay tests; the only credible way to shift the UI epic class left.
 7. **Provenance citation index** (days): every algorithm ↔ literature/kg page; makes clean-room auditable instead of honour-system.
-8. **Control alarm/error message corpus** (from kb, weeks): lets refusals cite the real control behaviour, improving diagnostics rather than silent wrongness.
+8. **Control alarm/error message corpus** (from the private manual library, weeks): lets refusals cite the real control behaviour, improving diagnostics rather than silent wrongness.

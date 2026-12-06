@@ -105,13 +105,13 @@ Ranked by (defects moved left + follow-ups removed + maintainer load cut) per un
 2. **Example catalog + MCP server → pre-merge end-to-end gate** (Q1 #4) and as the narrowed target set for mutation testing; `case.toml` as executable assertions.
 3. **History (reviews, decision files, follow-ups) → risk classifier, PR-body templates, reviewer checklist, recurring-defect registry.**
 4. **Code kg → automatic sibling/impact listing per PR** (all posts using a touched emitter), dead-code prediction (the clippy regression), reviewer routing.
-5. **Manuals kb → citation oracle for reviewers** ("show the page behind this word") plus extraction of manual example programs into a dialect corpus; embedding search for per-word quirks across 98 controls.
+5. **The private manual library → citation oracle for reviewers** ("show the page behind this word") plus extraction of manual example programs into a dialect corpus; embedding search for per-word quirks across 98 controls.
 6. **CAM goldens → per-PR diffs with auto-regen workflow** (staleness is a follow-up cause); extend the planned release images to PR time.
 7. **Real machines → start a real-cut log now** (per case, per machine/control: alarms, measurements); ranks which controls' dialect tests matter and validates read-back on real hardware.
 8. **MCP server → record all agent sessions**, replay as regression, and fuzz degenerate inputs asserting clean refusal — mechanically enforces the Prime Directive.
 
 ## New assets (ranked by value/effort)
-1. **Dialect test suite generated from kg+kb** (post × control word assertions + alarm tests).
+1. **Dialect test suite generated from kg + the private manual library** (post × control word assertions + alarm tests).
 2. **Fuzz corpus + property tests for command creation/validation** — seeds from MCP transcripts and perturbed catalog jobs; asserts no panic and a visible refusal (param-validation findings are 2.5%, crash risk is the Prime Directive).
 3. **Failure database** — structured record of every red gate, BLOCKER and follow-up with cause class; drives the classifier and turns the 7 known regression types into specific pre-merge checks (merged-tree build, clippy, size budget, xtask pin, wasm build for UI PRs).
 4. **Real-machine results corpus** — small now, compounding; feeds kg and dialect priorities.
@@ -119,4 +119,4 @@ Ranked by (defects moved left + follow-ups removed + maintainer load cut) per un
 6. **Mutation baseline DB** — per-crate survivor trends; pin the two known gaps immediately.
 7. **Posted-NC read-back corpus** — extends the planned read-back check with catalog + real-job programs as parse-and-compare fixtures.
 
-Explicitly *not* proposed: any differential testing against the commercial product — clean room forbids it, and the kg/kb already give us a verified oracle instead.
+Explicitly *not* proposed: any differential testing against the commercial product — clean room forbids it, and the kg and the private manual library already give us a verified oracle instead.

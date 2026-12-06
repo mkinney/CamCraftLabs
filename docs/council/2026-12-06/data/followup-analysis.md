@@ -14,7 +14,7 @@ Read-only analysis. Nothing was posted. Date: 2026-12-06.
 - Red-main issues: the failing commit was mapped to its PR with `commits/<sha>/pulls`.
 - I read each candidate. I removed trackers (#5703, #5687, #5620, #5853), merge-conflict mentions, "main is red, wait" mentions, and issues from the reviews of PRs that are still open (#5675 from #5597, #5781 from #5702, #5828 from #5847). 280 candidate pairs became **59 follow-up issues**. Each one has exactly one cause and one PR.
 - Confidence: 30 high, 12 medium, 17 low. Most low ones are UI/UX-review items on #5484.
-- Data: `data/classified.tsv` (one row per follow-up, with a note). Scripts: `scripts/`.
+- The raw data and the scripts are not published here.
 
 **Limits.**
 - The window is short. A PR merged on 2026-12-06 had less than one day to collect follow-ups, so the counts are low.
@@ -150,5 +150,3 @@ The "Targets" column is the share of the 59 follow-ups that the lever can preven
 **Order of work:**
 1. Lever 1 and lever 2. They are low cost and remove about half of the follow-ups. Each of them is a rule change in `docs/process/merge.md` or `docs/process/review.md` and in the quick gate.
 2. Lever 4 for UI epics. One unplanned UX review of the revD stack made 25% of all follow-ups.
-
-FOLLOWUP DONE 18%

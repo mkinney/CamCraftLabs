@@ -103,7 +103,7 @@ Measure: property failures per new command; repeat of this finding type in later
 Under-used:
 
 1. **Code KG** — sibling sweep (Q1.3) and changed-symbol → catalog case (Q1.8). The only asset that scales across 30 posts.
-2. **Control KG** — dialect gate (Q1.7), not reviewer trivia. Unverified batches stay out of the fail path. The manuals kb is the citation for an override.
+2. **Control KG** — dialect gate (Q1.7), not reviewer trivia. Unverified batches stay out of the fail path. The private manual library is the citation for an override.
 3. **The 524 typed findings** — mechanical subset becomes the lint catalog; logic subset becomes a per-area checklist injected into the review order ("path selection: T-junction", "sim: non-finite dwell").
 4. **Catalog, stored `.nc`, MCP** — a release museum until affected cases run on the PR. Nineteen cases is thin; when they run matters first.
 5. **CAM goldens** — toolpath hashes yes, image snapshots no.

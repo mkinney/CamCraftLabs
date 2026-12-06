@@ -16,7 +16,7 @@ Priority order when aims conflict: (1) safe and clean, (2) true records on GitHu
 - **Clean room.** No reading, decompiling or tracing the commercial product; no copied text, strings, assets or posts. Algorithms come from published literature. Each module has a one-line provenance comment.
 - **No self-made rules.** Agents cannot change process files (AGENTS.md, docs/process, agent and skill files, xtask, gate scripts). Process changes are PRs marked `Process change: yes`, reviewed by another agent, and any loosened rule needs the maintainer's confirmation.
 - **The work flow for an issue:** claim (label + lease) -> worktree from latest main -> **repro first** (show the bug through MCP or a pinning test on main) -> fix with a **pinning test** -> **quick gate** (fast tests of touched crates; clippy is NOT in it today) -> **draft PR** with a record body (Agent line, Changelog line, Gates table with the head sha, "Not exercised" list, decision file `docs/decisions/<issue>-<slug>.md` for any choice taken unattended) -> **independent counted review** by a collaborator agent that did not write the change (one review; **two** for P1 and for safety-path PRs touching motion/pathkernel/sim/post/gcode/cl or posts) -> label `merge-ready` -> **merge by a merger agent**, in batches of at most four, planned with `cargo xtask merge-plan`, one merge lease -> **post-merge gate** on a self-hosted runner; a red main stops all merges except its fix.
-- **The maintainer's word** is needed for: safety-floor PRs (a change to stock simulation, a collision or gouge check, or posted G-code), P1 PRs, breaking PRs, `.github`/scripts/new-dependency changes, most outside PRs, and any loosened rule. Agents ask once (`ASK:`) and continue other work; they never block on him.
+- **The maintainer's word** is needed for: safety-floor PRs (a change to stock simulation, a collision or gouge check, or posted G-code), P1 PRs, breaking PRs, `.github`/scripts/new-dependency changes, most outside PRs, and any loosened rule. Agents ask once (`ASK:`) and continue other work; they never block on the maintainer.
 - Effort labels (low/medium/high/max) set which model class may take an issue. Heavy reading goes through "context scout" agents; the coordinator writes no code.
 
 ## 3. The numbers (measured 2026-12-06, read-only)
@@ -66,7 +66,7 @@ About 27% of findings (26% of BLOCKER+SHOULD-FIX) are mechanically checkable. Of
 ## 4. Already planned (do not re-propose these as new; you may critique or re-rank them)
 
 - **Merge train** in the broker: queue merge-ready PRs, build the combined tree, merge a green batch, bisect a red one.
-- **Maintainer digest**: one batched daily list of the decisions waiting for him, with a recommendation each.
+- **Maintainer digest**: one batched daily list of the decisions waiting for the maintainer, with a recommendation each.
 - **Auto-refresh**: bot merges main into a PR branch when main moves and re-runs the gate; classifies the head change (SAME/MECHANICAL/DELTA/NEW CODE) for delta review.
 - **Auto-bisect** of a red post-merge gate to the culprit PR.
 - **Catalog images per release**: rendered pictures of each example catalog case at each release.
@@ -77,7 +77,7 @@ About 27% of findings (26% of BLOCKER+SHOULD-FIX) are mechanically checkable. Of
 ## 5. Assets we have
 
 - **Control knowledge graph (kg).** About 136,000 short facts about how CNC controls read G-code, extracted from control manuals by LLM and then checked by a second model against the cited page (only "verified" or "fixed" facts are loaded). 98 controls: Fanuc (0i, 0MD, 15B, 30i, ...), Haas, Heidenhain (TNC 426/530/620/640/TNC7), Siemens Sinumerik (801T to 840D), Mazak, Okuma OSP, Fagor, Brother, LinuxCNC, GRBL/FluidNC, hobby/plasma/laser and EDM controls. Each fact cites manual and page and has a verified mark; recent batches load at 100% verified, one older set is still unverified. Queries: facts per word (`G83`), compare one word across controls (G83 is described for 58 controls), predicates such as `alarm_if`. Another ~20 documents are being loaded.
-- **Manuals library (kb).** The PDF manuals behind the kg, page-level full-text and embedding search.
+- **The private manual library.** The PDF manuals behind the kg, page-level full-text and embedding search.
 - **Code knowledge graph** of the Camcraft repository (symbols, calls, modules), refreshed after commits.
 - **Example catalog** (~19 cases: 2D pocket/contour/drill/slots, 3D rough-finish and rest, turning, EDM sinker, probing, indexed/wrapped/5-axis): build scripts, posted `.nc` per case, `case.toml` expectations. Plus CAM goldens (toolpath and image snapshots) and the headless MCP server that agents use to build and post jobs.
 - **Real machines** whose owners can run real cuts (a Tormach-class small VMC and others), and several self-hosted CI runners.

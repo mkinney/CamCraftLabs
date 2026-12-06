@@ -110,7 +110,7 @@
 4. **Code kg: sibling queries and impact-based selection.** It fills the "Siblings" line, lists callers of a changed safety function, and chooses which tests and mutation targets to run.
 5. **MCP server: fuzz and adversarial-review harness** (items 3 and the second review above).
 6. **Real machines: a scheduled air-cut or wax-cut of the catalog per release**, allowed only after read-back and the dialect lint pass.
-7. **Manuals kb: citations** in post diagnostics and waivers.
+7. **The private manual library: citations** in post diagnostics and waivers.
 
 ### New assets, ranked by value for effort
 
