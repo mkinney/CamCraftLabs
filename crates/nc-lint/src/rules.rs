@@ -125,6 +125,12 @@ pub enum State {
     CutterComp,
     /// The block's motion mode is G02 or G03.
     ArcMotion,
+    /// Inverse time feed G93 is active.
+    InverseTime,
+}
+
+fn unbounded() -> f64 {
+    f64::INFINITY
 }
 
 /// The check that a rule makes.
@@ -144,6 +150,12 @@ pub enum Check {
         /// The word's value must not be zero.
         #[serde(default)]
         nonzero: bool,
+        /// The word's value must be greater than zero.
+        #[serde(default)]
+        positive: bool,
+        /// The rule applies only while this state holds (after the block).
+        #[serde(default)]
+        state: Option<State>,
     },
     /// A trigger code must not have a word of `first` and a word of `second` together.
     WordsTogether {
@@ -157,6 +169,8 @@ pub enum Check {
     WordRange {
         word: char,
         min: f64,
+        /// No upper limit when left out.
+        #[serde(default = "unbounded")]
         max: f64,
         #[serde(default)]
         integer: bool,
@@ -171,6 +185,17 @@ pub enum Check {
     FullCircleR {},
     /// Each word is an address letter with a well-formed number.
     WordFormat {},
+    /// After G80 cancels the motion mode, a block must not give axis words
+    /// unless it states a new motion code or one of the `exempt` codes (codes
+    /// that take axis words for another purpose, such as G28 or G92).
+    AxisAfterCancel { exempt: Vec<String> },
+    /// The program must contain one of these codes (M02, M30), or, when
+    /// `or_percent`, be wrapped in two `%` lines.
+    ProgramEnd {
+        codes: Vec<String>,
+        #[serde(default)]
+        or_percent: bool,
+    },
 }
 
 impl RuleSet {
@@ -195,7 +220,8 @@ impl Check {
             Check::RequiresWord { triggers, .. } | Check::WordsTogether { triggers, .. } => {
                 vec![triggers]
             }
-            Check::ForbiddenWhile { codes, .. } => vec![codes],
+            Check::ForbiddenWhile { codes, .. } | Check::ProgramEnd { codes, .. } => vec![codes],
+            Check::AxisAfterCancel { exempt } => vec![exempt],
             Check::SameGroup { groups } => groups.iter().collect(),
             _ => Vec::new(),
         }

@@ -4,6 +4,8 @@ use super::*;
 
 const FANUC: &str = include_str!("../../../rules/fanuc-0if-mc.toml");
 const HAAS: &str = include_str!("../../../rules/haas-ngc-mill.toml");
+const TORMACH: &str = include_str!("../../../rules/tormach-pathpilot.toml");
+const LINUXCNC: &str = include_str!("../../../rules/linuxcnc.toml");
 
 fn ids(text: &str, rules: &str) -> Vec<(usize, String)> {
     let set = RuleSet::from_toml(rules).unwrap();
@@ -18,10 +20,10 @@ fn has(found: &[(usize, String)], line: usize, rule: &str) -> bool {
 }
 
 #[test]
-fn rule_files_load_with_10_to_20_rules_and_unique_ids() {
-    for text in [FANUC, HAAS] {
+fn rule_files_load_with_10_to_30_rules_and_unique_ids() {
+    for text in [FANUC, HAAS, TORMACH, LINUXCNC] {
         let set = RuleSet::from_toml(text).unwrap();
-        assert!((10..=20).contains(&set.rules.len()), "{}", set.control);
+        assert!((10..=30).contains(&set.rules.len()), "{}", set.control);
         let mut ids: Vec<&str> = set.rules.iter().map(|r| r.id.as_str()).collect();
         ids.sort_unstable();
         ids.dedup();

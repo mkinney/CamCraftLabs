@@ -227,3 +227,93 @@ python3 -I pilot/run-pilot.py <camcraft-checkout> rs274-output.txt
 # 3. seeded faults (needs a running container with rs274)
 python3 -I pilot/seeded-faults.py <camcraft-checkout> <ssh-host> <container>
 ```
+
+## Added controls: Tormach PathPilot and LinuxCNC (CamCraftLabs#9)
+
+Follow-up on CamCraftLabs#9: the first two controls after the pilot, mill only. Decisions: [`docs/decisions/9-nc-lint-pathpilot-linuxcnc.md`](decisions/9-nc-lint-pathpilot-linuxcnc.md).
+
+### Short answer
+
+- **Lint:** 0 findings on 70 programs (54 from the `tormach` post, 16 from the `linuxcnc` post; 17,402 lines). So there are 0 false positives and nothing to triage. 48 seeded faults, one per rule, gave 48 hits.
+- **Read-back (rs274):** 15,321 of 15,321 commanded moves match. 2 interpreter errors, both dialect noise (PathPilot M207/M210). There were 0 unexplained issues. As the issue expected, PathPilot gives almost no dialect noise.
+- **Real CamCraft bugs found: none.**
+- **The manuals and rs274 disagree on 4 of the 48 facts.** rs274 2.9.4 runs a bare `G0`, G53 with cutter compensation on (in both rule sets), and M6 with no earlier T, without an error. Those 4 rules are `warning`, and the other 44 are `error`.
+
+### Setup
+
+| Item | Value |
+|---|---|
+| CamCraft input | fresh blobless clone of `NeoTech/Camcraft` at `2c189627b`, read only |
+| Programs | [`pilot/controls/targets.tsv`](../pilot/controls/targets.tsv): `crates/app/tests/golden/nc/tormach/` (incl. `explain_*`, probing, 4th axis, TSC), `inch/tormach/`, `synth_tormach`, the `tormach` files of `crates/post/tests/golden/` and `recorded/golden/`, the catalog `wrapped` (Tormach post, G93 with A), the micro-arc tester kit; `crates/app/tests/golden/nc/linuxcnc/`, `synth_linuxcnc`, the `linuxcnc` post goldens. Lathe and plasma (`tormach-lathe`, `tormach-plasma`) are out of scope. |
+| Rules | [`rules/tormach-pathpilot.toml`](../rules/tormach-pathpilot.toml) (22 rules, Tormach mill programming KB `KB-1100MX-Programming`), [`rules/linuxcnc.toml`](../rules/linuxcnc.toml) (26 rules, LinuxCNC 2.9.7 docs, ch. 11, one from ch. 9) |
+| Facts | `kg --verified` only. The CamCraftLabs#2 data is not on `main` yet. The LinuxCNC pages behind the new check kinds were read with `kg --page`. The kg has no page text for the Tormach documents. |
+| Independent reader | LinuxCNC `rs274` 2.9.4 (`linuxcnc-uspace 1:2.9.4-2+deb13u1`, arm64) in a throwaway `debian:trixie` container on a colima VM, by ssh. Nothing was installed on a host. The run replayed `pilot/rs274-readback.sh` step by step over ssh: the same commands, the T1-T1000 tool table and the target list. |
+
+### Engine additions
+
+32 of the 48 rules fit the 9 pilot check kinds. The other 16 needed small, data-driven additions:
+
+- `requires_word.positive`, for Q > 0 on G73/G83.
+- `requires_word.state = "inverse_time"`, for "F on every feed block in G93".
+- `forbidden_while` with `inverse_time`, for "no canned cycle in G93".
+- An optional `word_range.max`, for the lower limits on H, S and T.
+- `axis_after_cancel`, for axis words after G80, with the exempt codes in the rule data.
+- `program_end`, for M2/M30 or `%` wrapping.
+
+The reader also learnt G38.2 to G38.5 as probe moves, as G31 already was, and G41.1/G42.1 as cutter compensation. With these changes the pilot's own Fanuc/Haas run at `2102d7b` gives byte-identical `lint.txt` and `readback.txt`.
+
+### Read-back triage
+
+| Class | Count | Detail |
+|---|---|---|
+| Real issue in CamCraft output | 0 | |
+| Dialect noise | 2 | `tsc_1500mx_face`: PathPilot M207/M210 (through-spindle coolant on/off, kg TC-Supported-M-Codes-Reference p1). Stock LinuxCNC rejects M codes above 199. They have two exact entries in [`pilot/rs274-noise.toml`](../pilot/rs274-noise.toml). |
+| Harness noise (fixed before the final run) | 14 + 113 | 14 "Requested tool N not found" errors (the probe T99 and T255; the table was T1-T30, now T1-T1000). 113 missing moves in 8 probing files: nc-lint read G38.x as rapids, and now reads them as probe moves. |
+| Open | 0 | |
+
+Probe moves are not compared, the same as G31 in the pilot. Moves that follow a probe in incremental mode are not compared either: the standalone rs274 makes up its own trip point. So in the probing programs the read-back checks only the moves before the first probe and the moves after the next absolute position.
+
+### Seeded faults
+
+[`pilot/controls/seeded-faults.py`](../pilot/controls/seeded-faults.py) puts one fault per rule into a real golden and runs nc-lint and rs274 on it. The output is in [`pilot/controls/results/seeded-faults.txt`](../pilot/controls/results/seeded-faults.txt). The same 48 faults, on one small program, are also a `cargo test` (`crates/nc-lint/tests/controls.rs`), which fails if a rule has no fault.
+
+| | Lint | rs274 error |
+|---|---|---|
+| Tormach PathPilot (22) | 22 | 20 |
+| LinuxCNC (26) | 26 | 24 |
+| **Total (48)** | **48** | **44** |
+
+- **rs274 gives no error (4):** `TORMACH-PP-02` (bare `G0`), `TORMACH-PP-09` and `LINUXCNC-11` (G53 with cutter compensation on; LinuxCNC page 954 lists it as an error), and `LINUXCNC-26` (M6 with no earlier T). These rules are `warning`. The manuals state the facts, and the kg marks them verified, but the interpreter that PathPilot and LinuxCNC share accepts the code. A gate should not fail on them until a machine run settles the question.
+- **rs274 errors for another reason (3):** cycle in G93 (`-14` of both sets) gives "Cannot feed with zero feed rate", not a G93 message. `TORMACH-PP-22` (T1001) gives "tool not found" only because the table ends at T1000. Lint is the only direct check of these 3.
+- rs274 does not stop at the end of a file without M2/M30. It repeats the error and never ends, so the script gives it 20 s and caps its output.
+
+### Cost per control (measured)
+
+| Control | Rules | Programs | Agent time | False positives |
+|---|---|---|---|---|
+| Tormach PathPilot | 22 (2 warning) | 54 | about 40 min, with the shared engine work and the rs274 triage | 0 |
+| LinuxCNC | 26 (2 warning) | 16 | about 20 min (it reused the PathPilot work) | 0 |
+
+These times are wall time of one agent session, and they are estimates, not exact measures. Most of the time went into choosing facts that a check kind can express, and into rs274 triage. The engine additions took about 15 minutes. Run time: lint is 322 ms for 70 files, one process per file. rs274 is 607 ms in total (largest file 48 ms), and nc-lint read-back is 259 ms.
+
+### Left on CamCraftLabs#9
+
+GRBL / grblHAL / FluidNC, Heidenhain (Klartext and ISO), Siemens Sinumerik and Mach4. GRBL and Mach4 are word-address controls: they need rule files only. Heidenhain Klartext and Sinumerik high-level code need a new tokenizer.
+
+Facts not checked yet:
+
+- the exit move after G40 (linear, and long enough);
+- R below Z in a cycle;
+- G41/G42 in the YZ plane;
+- a new F after G94/G95.
+
+Each needs state that nc-lint does not track.
+
+### Reproduce
+
+```sh
+pilot/rs274-readback.sh <ssh-host> 2c189627b pilot/controls/targets.tsv > rs274-controls.txt
+cargo build --release
+python3 -I pilot/run-pilot.py <camcraft-checkout> rs274-controls.txt pilot/controls/targets.tsv pilot/controls/results
+python3 -I pilot/controls/seeded-faults.py <camcraft-checkout> <ssh-host> <container>
+```

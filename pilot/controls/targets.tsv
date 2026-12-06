@@ -1,0 +1,71 @@
+# path (relative to a NeoTech/Camcraft checkout)	rule set	note
+crates/app/tests/golden/nc/tormach/contour_disc_hole.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/contour_plate_with_hole.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/contour_tangential_lead.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/drill_peck.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/drill_plate.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/explain_contour_disc_hole.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/explain_contour_plate_with_hole.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/explain_contour_tangential_lead.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/explain_drill_peck.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/explain_drill_plate.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/explain_face_square_40x40.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/explain_face_square_40x40_stepped.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/explain_pocket_waterline_plate_with_island.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/explain_pocket_zigzag_plate_with_island.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/explain_slot_fullwidth_centerline.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/explain_slot_wide_channel_rows.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/explain_tap_plate.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/explain_trace_plate_with_hole.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/face_square_40x40.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/face_square_40x40_stepped.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/index_4face_microarc4.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/part_in_spindle_stations.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/pocket_waterline_plate_with_island.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/pocket_zigzag_plate_with_island.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/probe_bore_centre.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/probe_bore_centre_mm.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/probe_boss_centre.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/probe_corner.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/probe_edge.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/probe_face.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/probe_guard_moves.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/slot_fullwidth_centerline.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/slot_wide_channel_rows.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/tap_plate.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/trace_plate_with_hole.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/tsc_1500mx_face.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/tormach/wrap_rotary_parallel_microarc4.nc	tormach-pathpilot	app golden, tormach post
+crates/app/tests/golden/nc/inch/tormach/contour_plate_with_hole.nc	tormach-pathpilot	app golden, tormach post, inch
+crates/app/tests/golden/nc/inch/tormach/drill_peck.nc	tormach-pathpilot	app golden, tormach post, inch
+crates/app/tests/golden/nc/synth_tormach.nc	tormach-pathpilot	app golden, synthetic
+crates/post/tests/golden/bore/tormach.nc	tormach-pathpilot	post golden
+crates/post/tests/golden/ream/tormach.nc	tormach-pathpilot	post golden
+crates/post/tests/golden/tap_dwell/tormach.nc	tormach-pathpilot	post golden
+crates/post/tests/golden/wcs_flip/tormach_x.nc	tormach-pathpilot	post golden
+crates/post/tests/recorded/golden/tormach/arcs.nc	tormach-pathpilot	post recorded golden
+crates/post/tests/recorded/golden/tormach/drill_full_diameter.nc	tormach-pathpilot	post recorded golden
+crates/post/tests/recorded/golden/tormach/drill_retract.nc	tormach-pathpilot	post recorded golden
+crates/post/tests/recorded/golden/tormach/empty_section.nc	tormach-pathpilot	post recorded golden
+crates/post/tests/recorded/golden/tormach/extreme_coords.nc	tormach-pathpilot	post recorded golden
+crates/post/tests/recorded/golden/tormach/full_circle.nc	tormach-pathpilot	post recorded golden
+crates/post/tests/recorded/golden/tormach/full_circle_raw.nc	tormach-pathpilot	post recorded golden
+crates/post/tests/recorded/golden/tormach/probe.nc	tormach-pathpilot	post recorded golden
+examples/catalog/multiaxis/wrapped/wrapped.nc	tormach-pathpilot	catalog, tormach post, wrapped A
+docs/tester-kits/tormach-microarc-4th/microarc_test_part.nc	tormach-pathpilot	tester kit, tormach post
+crates/app/tests/golden/nc/linuxcnc/contour_disc_hole.nc	linuxcnc	app golden, linuxcnc post
+crates/app/tests/golden/nc/linuxcnc/contour_plate_with_hole.nc	linuxcnc	app golden, linuxcnc post
+crates/app/tests/golden/nc/linuxcnc/contour_tangential_lead.nc	linuxcnc	app golden, linuxcnc post
+crates/app/tests/golden/nc/linuxcnc/drill_peck.nc	linuxcnc	app golden, linuxcnc post
+crates/app/tests/golden/nc/linuxcnc/drill_plate.nc	linuxcnc	app golden, linuxcnc post
+crates/app/tests/golden/nc/linuxcnc/face_square_40x40.nc	linuxcnc	app golden, linuxcnc post
+crates/app/tests/golden/nc/linuxcnc/face_square_40x40_stepped.nc	linuxcnc	app golden, linuxcnc post
+crates/app/tests/golden/nc/linuxcnc/pocket_waterline_plate_with_island.nc	linuxcnc	app golden, linuxcnc post
+crates/app/tests/golden/nc/linuxcnc/pocket_zigzag_plate_with_island.nc	linuxcnc	app golden, linuxcnc post
+crates/app/tests/golden/nc/linuxcnc/slot_fullwidth_centerline.nc	linuxcnc	app golden, linuxcnc post
+crates/app/tests/golden/nc/linuxcnc/slot_wide_channel_rows.nc	linuxcnc	app golden, linuxcnc post
+crates/app/tests/golden/nc/linuxcnc/trace_plate_with_hole.nc	linuxcnc	app golden, linuxcnc post
+crates/app/tests/golden/nc/synth_linuxcnc.nc	linuxcnc	app golden, synthetic
+crates/post/tests/golden/tap_dwell/linuxcnc.nc	linuxcnc	post golden
+crates/post/tests/golden/wcs_flip/linuxcnc_x.nc	linuxcnc	post golden
+crates/post/tests/recorded/golden/linuxcnc/drill_full_diameter_on_machine.nc	linuxcnc	post recorded golden

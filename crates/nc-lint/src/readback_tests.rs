@@ -154,5 +154,17 @@ fn noise_entry_that_is_loose_or_misspelt_is_rejected() {
 #[test]
 fn pilot_noise_file_loads() {
     let n = NoiseList::from_toml(include_str!("../../../pilot/rs274-noise.toml")).unwrap();
-    assert_eq!(n.items.len(), 5);
+    assert_eq!(n.items.len(), 7);
+}
+
+#[test]
+fn pathpilot_m_code_noise_is_exact() {
+    let n = NoiseList::from_toml(include_str!("../../../pilot/rs274-noise.toml")).unwrap();
+    let msg = "M-code greater than 199: M207";
+    assert!(n.classify(msg, "M207").is_some());
+    assert!(n.classify(msg, "M2070").is_none());
+    assert!(
+        n.classify("M-code greater than 199: M211", "M211")
+            .is_none()
+    );
 }
