@@ -1,0 +1,25 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip when there is no Rust workspace yet
+        id: ws
+        run: test -f Cargo.toml && echo "present=true" >> "$GITHUB_OUTPUT" || echo "present=false" >> "$GITHUB_OUTPUT"
+      - if: steps.ws.outputs.present == 'true'
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - if: steps.ws.outputs.present == 'true'
+        run: cargo fmt --all --check
+      - if: steps.ws.outputs.present == 'true'
+        run: cargo clippy --all-targets -- -D warnings
+      - if: steps.ws.outputs.present == 'true'
+        run: cargo test --all
