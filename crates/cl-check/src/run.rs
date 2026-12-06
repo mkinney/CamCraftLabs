@@ -1,0 +1,271 @@
+//! Runs the checks of one case: samples the toolpath here, asks the oracles
+//! (OpenCAMLib drop-cutter, CAMotics, trimesh) that run as external programs
+//! in containers, and applies the tolerances to their answers.
+
+use std::io::Write as _;
+use std::process::{Command, Stdio};
+use std::time::Instant;
+
+use crate::case::{Case, CaseFile};
+use crate::findings::{self, Finding, PathStats};
+use crate::report::{CaseReport, PathCheck, StockCheck};
+use crate::sample::{Sample, sample};
+use crate::{Move, camotics, cl, nc};
+
+/// Runs a program in a container: `docker exec -i <container>` on this
+/// machine (`host` = "local") or on a docker host reached by ssh.
+#[derive(Debug, Clone)]
+pub struct Exec {
+    prefix: Vec<String>,
+}
+
+impl Exec {
+    pub fn new(host: &str, container: &str) -> Exec {
+        let mut prefix: Vec<String> = Vec::new();
+        if host != "local" {
+            prefix.extend(["ssh", "-o", "BatchMode=yes", host].map(String::from));
+        }
+        prefix.extend(["docker", "exec", "-i", container].map(String::from));
+        Exec { prefix }
+    }
+
+    /// Runs `args` with `stdin`; returns stdout. A failing program is an
+    /// error with its stderr.
+    pub fn run(&self, args: &[&str], stdin: &[u8]) -> Result<Vec<u8>, String> {
+        let (prog, rest) = self.prefix.split_first().ok_or("empty command prefix")?;
+        let mut child = Command::new(prog)
+            .args(rest)
+            .args(args)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .map_err(|e| format!("{prog}: {e}"))?;
+        let mut pipe = child.stdin.take().ok_or("no stdin pipe")?;
+        let data = stdin.to_vec();
+        let writer = std::thread::spawn(move || pipe.write_all(&data));
+        let out = child
+            .wait_with_output()
+            .map_err(|e| format!("{prog}: {e}"))?;
+        writer
+            .join()
+            .map_err(|_| "stdin writer panicked".to_string())?
+            .map_err(|e| format!("writing stdin of {}: {e}", args.join(" ")))?;
+        if !out.status.success() {
+            return Err(format!(
+                "{} failed ({}): {}",
+                args.join(" "),
+                out.status,
+                String::from_utf8_lossy(&out.stderr).trim()
+            ));
+        }
+        Ok(out.stdout)
+    }
+}
+
+pub struct Options<'a> {
+    pub host: &'a str,
+    /// Local CamCraft checkout (same commit as the one in the containers).
+    pub camcraft: &'a str,
+    pub cl: bool,
+    pub sim: bool,
+}
+
+pub fn case(file: &CaseFile, case: &Case, opt: &Options) -> CaseReport {
+    let mut rep = CaseReport {
+        case: case.name.clone(),
+        nc: None,
+        cl: None,
+        sim: None,
+        errors: Vec::new(),
+    };
+    let ocl = Exec::new(opt.host, &file.harness.ocl_container);
+    let names = case.op_names();
+    match std::fs::read_to_string(format!("{}/{}", opt.camcraft, case.nc)) {
+        Err(e) => rep.errors.push(format!("{}: {e}", case.nc)),
+        Ok(text) => {
+            match nc::read(&text, &names).and_then(|m| path_check(file, case, &ocl, &m)) {
+                Ok(c) => rep.nc = Some(c),
+                Err(e) => rep.errors.push(format!("nc: {e}")),
+            }
+            if opt.sim {
+                match sim_check(file, case, opt, &ocl, &text) {
+                    Ok(c) => rep.sim = Some(c),
+                    Err(e) => rep.errors.push(format!("sim: {e}")),
+                }
+            }
+        }
+    }
+    if let (true, Some(p)) = (opt.cl, &case.camproj) {
+        let got = std::fs::read_to_string(format!("{}/{p}", opt.camcraft))
+            .map_err(|e| format!("{p}: {e}"))
+            .and_then(|j| cl::read(&j, &names))
+            .and_then(|m| path_check(file, case, &ocl, &m));
+        match got {
+            Ok(c) => rep.cl = Some(c),
+            Err(e) => rep.errors.push(format!("cl: {e}")),
+        }
+    }
+    rep
+}
+
+fn path_check(
+    file: &CaseFile,
+    case: &Case,
+    ocl: &Exec,
+    moves: &[Move],
+) -> Result<PathCheck, String> {
+    let t0 = Instant::now();
+    let samples = sample(moves, file.tolerance.sample_step);
+    let d = drops(file, case, ocl, moves, &samples)?;
+    let (findings, stats): (Vec<Finding>, PathStats) =
+        findings::path(case, moves, &samples, &d, &file.tolerance)?;
+    Ok(PathCheck {
+        stats,
+        findings,
+        seconds: t0.elapsed().as_secs_f64(),
+    })
+}
+
+/// Drop-cutter Z of each sample for its operation's tool, grown by each
+/// level of `findings::grow_levels`.
+fn drops(
+    file: &CaseFile,
+    case: &Case,
+    ocl: &Exec,
+    moves: &[Move],
+    samples: &[Sample],
+) -> Result<Vec<Vec<f64>>, String> {
+    let levels = file.tolerance.stock_to_leave_levels;
+    let mut args = vec![
+        format!("{}/ocl_drop.py", file.harness.py_dir),
+        format!("{}/{}", file.harness.camcraft_dir, case.mesh),
+    ];
+    // The cutter list: per operation, one cutter per grow level.
+    let mut first = Vec::new();
+    for o in &case.op {
+        first.push(args.len() - 2);
+        for g in findings::grow_levels(o.stock_to_leave, levels) {
+            args.push(o.cutter_spec(g));
+        }
+    }
+    let mut input = String::with_capacity(samples.len() * 48);
+    let mut per = Vec::with_capacity(samples.len());
+    for s in samples {
+        let op = moves[s.mv].op;
+        let n = findings::grow_levels(case.op[op].stock_to_leave, levels).len();
+        for k in 0..n {
+            input.push_str(&format!("{} {:.6} {:.6}\n", first[op] + k, s.p[0], s.p[1]));
+        }
+        per.push(n);
+    }
+    let mut argv = vec!["python3"];
+    argv.extend(args.iter().map(String::as_str));
+    let out = ocl.run(&argv, input.as_bytes())?;
+    let vals: Vec<f64> = String::from_utf8_lossy(&out)
+        .lines()
+        .map(|l| {
+            l.trim()
+                .parse::<f64>()
+                .map_err(|e| format!("ocl_drop output {l:?}: {e}"))
+        })
+        .collect::<Result<_, _>>()?;
+    let want: usize = per.iter().sum();
+    if vals.len() != want {
+        return Err(format!(
+            "ocl_drop gave {} values for {want} queries",
+            vals.len()
+        ));
+    }
+    let mut it = vals.into_iter();
+    Ok(per.iter().map(|&n| it.by_ref().take(n).collect()).collect())
+}
+
+fn sim_check(
+    file: &CaseFile,
+    case: &Case,
+    opt: &Options,
+    ocl: &Exec,
+    text: &str,
+) -> Result<StockCheck, String> {
+    let cam = Exec::new(opt.host, &file.harness.cam_container);
+    let h = &file.harness;
+    let base = case.name.replace('/', "-");
+    let (ncs, rewritten) = camotics::sanitize(text)?;
+    let proj = camotics::project(case, file.tolerance.sim_resolution, &format!("{base}.nc"))?;
+    let (ncp, projp, stl) = (
+        format!("{}/{base}.nc", h.work_dir),
+        format!("{}/{base}.camotics", h.work_dir),
+        format!("{}/{base}-cut.stl", h.work_dir),
+    );
+    cam.run(&["mkdir", "-p", &h.work_dir], b"")?;
+    cam.run(&["tee", &ncp], ncs.as_bytes())?;
+    let pj = serde_json::to_string_pretty(&proj).map_err(|e| e.to_string())?;
+    cam.run(&["tee", &projp], pj.as_bytes())?;
+    let t0 = Instant::now();
+    cam.run(&["camsim", "-q", "--binary", &projp, &stl], b"")?;
+    let sim_seconds = t0.elapsed().as_secs_f64();
+    let t1 = Instant::now();
+    let tol = &file.tolerance;
+    let mut args = vec![
+        format!("{}/stock_cmp.py", h.py_dir),
+        stl.clone(),
+        format!("{}/{}", h.camcraft_dir, case.mesh),
+        tol.envelope_grid.to_string(),
+        tol.envelope_dilate.to_string(),
+    ];
+    for o in &case.op {
+        args.push(format!(
+            "{}:{}:{}",
+            o.cutter_spec(0.0),
+            o.stock_to_leave,
+            o.floor_z
+        ));
+    }
+    let mut argv = vec!["python3"];
+    argv.extend(args.iter().map(String::as_str));
+    let out = ocl.run(&argv, b"")?;
+    let rows = findings::parse_rows(&String::from_utf8_lossy(&out))?;
+    let (findings, stats) = findings::stock(case, &rows, tol);
+    Ok(StockCheck {
+        rewritten_lines: rewritten,
+        stats,
+        findings,
+        sim_seconds,
+        compare_seconds: t1.elapsed().as_secs_f64(),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn exec_prefix_local_and_ssh() {
+        assert_eq!(
+            Exec::new("local", "c").prefix,
+            ["docker", "exec", "-i", "c"]
+        );
+        assert_eq!(
+            Exec::new("h", "c").prefix[..4],
+            ["ssh", "-o", "BatchMode=yes", "h"]
+        );
+    }
+
+    #[test]
+    fn failing_program_is_an_error() {
+        let e = Exec {
+            prefix: vec![
+                "sh".into(),
+                "-c".into(),
+                "cat >/dev/null; echo oops >&2; exit 3".into(),
+            ],
+        };
+        let err = e.run(&[], b"x").expect_err("fails");
+        assert!(err.contains("oops"));
+        let ok = Exec {
+            prefix: vec!["cat".into()],
+        };
+        assert_eq!(ok.run(&[], b"abc").expect("runs"), b"abc");
+    }
+}
