@@ -5,6 +5,7 @@
 pub mod canon;
 pub mod check;
 pub mod glob;
+pub mod grbl_sim;
 pub mod lane;
 pub mod lane_report;
 pub mod readback;

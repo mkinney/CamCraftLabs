@@ -13,7 +13,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 
 ### nc-lint
 
-Build it, then lint one or more programs with a rule set (one TOML file for each control, in [`rules/`](rules)):
+Build it, then lint one or more programs with a rule set (one TOML file for each control, in [`rules/`](rules); `rules/grbl.toml` covers Grbl 1.1):
 
 ```sh
 cargo build --release -p nc-lint

@@ -186,6 +186,19 @@ fn check_after(
                 .collect();
             (hits.len() > 1).then(|| format!("one modal group twice: {}", hits.join(" ")))
         }),
+        Check::AllowedCodes { letters, codes: c } => {
+            let allowed = codes(c);
+            let bad: Vec<String> = block
+                .words
+                .iter()
+                .filter(|w| letters.contains(&w.letter))
+                .filter_map(|w| w.code())
+                .filter(|code| !allowed.contains(code))
+                .map(show)
+                .collect();
+            (!bad.is_empty())
+                .then(|| format!("code not supported by this control: {}", bad.join(" ")))
+        }
         Check::FullCircleR {} => {
             let s = step?;
             if !matches!(s.kind, MoveKind::Arc { .. }) || s.radius.is_none() {
