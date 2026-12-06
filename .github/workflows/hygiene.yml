@@ -20,5 +20,7 @@ jobs:
           python-version: "3.12"
       - name: Script syntax
         run: for f in hygiene/*.sh; do sh -n "$f"; done
-      - name: Seeded-case tests
+      - name: Seeded-case tests, and run-all.sh end to end with stub tools
+        env:
+          HY_E2E: "1"
         run: python3 -I -m unittest discover -s hygiene/tests -v

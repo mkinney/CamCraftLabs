@@ -19,7 +19,7 @@ cargo-semver-checks 0.52.0. Times are wall-clock seconds on one laptop.
 | cargo-audit | 19 | 16 | 4 vulnerabilities, 3 yanked | 1.0 s (+ advisory DB fetch) | nightly (and pre-merge on `Cargo.lock` changes) |
 | lychee, local links | 456 | 7 | 7 | 0.2 s | pre-merge (offline) |
 | lychee, remote links | 16 | 10 | 5 URLs | 6 min 48 s | weekly |
-| cargo-semver-checks | 0 (all lints off, see below) | SEMVER_COUNT | SEMVER_REAL | SEMVER_TIME | nightly and before a cut |
+| cargo-semver-checks | 0 (all lints off, see below) | 3 | 3 | 11 min 41 s (9 crates, cold build) | nightly and before a cut |
 
 ## typos
 
@@ -130,7 +130,23 @@ every crate passed. The script now checks against a fixed release type
 (`HY_SEMVER_RELEASE`, default `minor`), so a breaking change is reported
 whatever the version says.
 
-SEMVER_SECTION
+Run on `main` against the tag `v0.30.0` (the last cut), for 9 library
+crates (`config/semver-packages`): 7 crates pass all 208 lints that apply
+(71 more do not apply to a minor release). 3 breaking changes since
+v0.30.0, all **real** in the sense that a caller's code can stop
+compiling. Each must be named in the next release notes, or the type
+marked `#[non_exhaustive]` before more fields come:
+
+- camcraft-post: the public struct `AxisLimits` has a new public field
+  `stroke` (crates/post/src/machine/def.rs:49), and `Dump` has `part_turn`
+  (crates/post/src/post/mod.rs:161). A struct literal outside the crate
+  no longer compiles.
+- camcraft-tools: the exhaustive enum `SteepTaper` has a new variant `Iso`
+  (crates/tools/src/connection_code.rs:25). A `match` without a wildcard
+  outside the crate no longer compiles.
+
+Each crate takes 60 to 100 s (it builds rustdoc JSON twice), so semver
+fits a nightly run, not a pre-merge gate.
 
 ## Lanes
 

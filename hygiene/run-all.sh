@@ -20,6 +20,8 @@ while [ $# -gt 0 ]; do
   esac
 done
 mkdir -p "$out"
+# the checks cd into the tree, so <out> must be absolute
+out=$(CDPATH= cd -- "$out" && pwd)
 tree=$(mktemp -d "${TMPDIR:-/tmp}/hygiene-tree.XXXXXX")
 rmdir "$tree"
 sha=$("$HY_DIR/export-tree.sh" "$clone" "$ref" "$tree")
