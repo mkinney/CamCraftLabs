@@ -1,0 +1,105 @@
+# Dialect rules for Grbl 1.1 (the control of the `grbl` and `grbl-laser` posts).
+# Each rule is one fact marked "verified" in data/ncfacts/grbl.jsonl, restated
+# in our own words, with the page of the Grbl v1.1 wiki export (PDF page, as in
+# the ncfacts file). No wiki text is copied here. The fact file also names the
+# error number that Grbl answers with; the simulator read-back shows it.
+
+control = "grbl"
+title = "Grbl 1.1"
+
+[[rule]]
+id = "GRBL-01"
+kind = "word_format"
+fact = "Every word is one letter and one well-formed number; a bare number, a letter with no number or a malformed number rejects the whole line (error 1 or 2)."
+source = { doc = "Grbl v1.1 wiki", page = 27 }
+
+[[rule]]
+id = "GRBL-02"
+kind = "allowed_codes"
+letters = ["G", "M"]
+codes = [
+  "G0", "G1", "G2", "G3", "G4", "G10", "G17", "G18", "G19", "G20", "G21",
+  "G28", "G28.1", "G30", "G30.1", "G38.2", "G38.3", "G38.4", "G38.5",
+  "G40", "G43.1", "G49", "G53", "G54", "G55", "G56", "G57", "G58", "G59",
+  "G80", "G90", "G91", "G91.1", "G92", "G92.1", "G93", "G94",
+  "M0", "M1", "M2", "M3", "M4", "M5", "M7", "M8", "M9", "M30",
+]
+fact = "Grbl runs only the G and M codes of its own list (no G41/G42, G43, canned cycles, G64, G98/G99, M6); any other code is rejected as unsupported (error 20), and G59.1 to G59.3 are rejected too (error 29)."
+source = { doc = "Grbl v1.1 wiki", page = 2 }
+
+[[rule]]
+id = "GRBL-03"
+kind = "same_group"
+groups = [
+  ["G0", "G1", "G2", "G3", "G38.2", "G38.3", "G38.4", "G38.5", "G80"],
+  ["G17", "G18", "G19"],
+  ["G20", "G21"],
+  ["G90", "G91"],
+  ["G93", "G94"],
+  ["G43.1", "G49"],
+  ["G54", "G55", "G56", "G57", "G58", "G59"],
+]
+fact = "Two G codes of one modal group in one block are rejected (error 21)."
+source = { doc = "Grbl v1.1 wiki", page = 27 }
+
+[[rule]]
+id = "GRBL-04"
+kind = "requires_word"
+triggers = ["G1", "G2", "G3"]
+when = "motion"
+any_of = ["F"]
+scope = "modal"
+fact = "A feed move (G1, G2, G3) needs a feed rate that was set earlier or in the block; with none, Grbl rejects it (error 22)."
+source = { doc = "Grbl v1.1 wiki", page = 27 }
+
+[[rule]]
+id = "GRBL-05"
+kind = "requires_word"
+triggers = ["G2", "G3"]
+when = "motion"
+any_of = ["I", "J", "K", "R"]
+fact = "An arc needs its centre offset (I, J or K) or a radius R in the block; an offset arc with no offset in its plane is rejected (error 35)."
+source = { doc = "Grbl v1.1 wiki", page = 27 }
+
+[[rule]]
+id = "GRBL-06"
+kind = "requires_word"
+triggers = ["G4"]
+any_of = ["P"]
+fact = "A dwell G4 needs its P word, the time in seconds; without it the line is rejected (error 28)."
+source = { doc = "Grbl v1.1 wiki", page = 27 }
+
+[[rule]]
+id = "GRBL-07"
+kind = "requires_word"
+triggers = ["G10"]
+any_of = ["P"]
+fact = "G10 (set work offset) needs its P word, the coordinate system to change; without it the line is rejected (error 28)."
+source = { doc = "Grbl v1.1 wiki", page = 27 }
+
+[[rule]]
+id = "GRBL-08"
+kind = "word_range"
+word = "N"
+min = 1.0
+max = 9999999.0
+integer = true
+fact = "A line number N is a whole number from 1 to 9,999,999; any other value is rejected (error 27)."
+source = { doc = "Grbl v1.1 wiki", page = 27 }
+
+[[rule]]
+id = "GRBL-09"
+kind = "forbidden_while"
+codes = ["G53"]
+state = "arc_motion"
+fact = "G53 (machine coordinates) is allowed only with G0 or G1 as the motion mode; with an arc mode Grbl rejects it (error 30)."
+source = { doc = "Grbl v1.1 wiki", page = 27 }
+
+[[rule]]
+id = "GRBL-10"
+kind = "same_group"
+groups = [
+  ["G0", "G1", "G2", "G3", "G10", "G28", "G30", "G38.2", "G38.3", "G38.4", "G38.5", "G92"],
+]
+fact = "Two commands that take axis words (a motion, G10, G28, G30, G92) in one block are rejected (error 24)."
+source = { doc = "Grbl v1.1 wiki", page = 27 }

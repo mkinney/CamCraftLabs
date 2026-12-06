@@ -1,0 +1,8 @@
+# Known differences between the Grbl simulator (Grbl 1.1h, grbl-sim) and the
+# posts of the Grbl family. Behaviour of Grbl is from its public v1.1 wiki;
+# nothing is copied from its source.
+#
+# The simulator prints `error:N`, not a message. A simulator error is noise
+# when its text starts with `message` and its block either holds the G or M
+# code `code` (exact: G59 does not match G59.1) or starts with `block_start`.
+# Each entry needs exactly one of the two, so no entry can match every block.

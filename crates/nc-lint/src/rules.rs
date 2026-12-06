@@ -190,6 +190,12 @@ pub enum Check {
     SameGroup { groups: Vec<Vec<String>> },
     /// These codes must not be commanded in this state.
     ForbiddenWhile { codes: Vec<String>, state: State },
+    /// Only these codes may be commanded, of every letter in `letters` (for
+    /// example the G and M codes that a control supports).
+    AllowedCodes {
+        letters: Vec<char>,
+        codes: Vec<String>,
+    },
     /// A full circle (end point equals start point) must not use R.
     FullCircleR {},
     /// Each word is an address letter with a well-formed number.
@@ -218,7 +224,9 @@ impl Check {
             Check::RequiresWord { triggers, .. } | Check::WordsTogether { triggers, .. } => {
                 vec![triggers]
             }
-            Check::ForbiddenWhile { codes, .. } => vec![codes],
+            Check::ForbiddenWhile { codes, .. } | Check::AllowedCodes { codes, .. } => {
+                vec![codes]
+            }
             Check::SameGroup { groups } => groups.iter().collect(),
             _ => Vec::new(),
         }

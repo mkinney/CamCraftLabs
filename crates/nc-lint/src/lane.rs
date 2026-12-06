@@ -35,6 +35,9 @@ pub struct Family {
     /// The file goes into the rs274 read-back job.
     #[serde(default)]
     pub readback: bool,
+    /// The file goes into the Grbl simulator read-back job (CamCraftLabs#26).
+    #[serde(default)]
+    pub grbl_sim: bool,
     /// Which post this is, and why it is (not) linted or read back.
     pub note: String,
 }
