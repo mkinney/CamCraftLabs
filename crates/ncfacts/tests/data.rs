@@ -1,4 +1,7 @@
 //! Checks the committed data/ncfacts files with the loader (the intake check of CamCraftLabs#2).
+//!
+//! This file pins the six pilot controls. The full export adds one `data_batch_<n>.rs` per batch
+//! with the counts of its own controls, so batches can land in any order.
 
 use std::path::PathBuf;
 
@@ -21,12 +24,13 @@ fn committed_data_loads_and_validates() {
         ("sinumerik-840d", 8855),
         ("tormach-pathpilot", 1170),
     ];
-    let names: Vec<&str> = want.iter().map(|(c, _)| *c).collect();
-    assert_eq!(set.controls(), names);
+    let controls = set.controls();
     for (c, n) in want {
+        assert!(controls.contains(&c), "{c}: pilot control missing");
         assert_eq!(set.by_control(c).count(), n, "{c}: fact count");
     }
-    assert_eq!(set.len(), 14655);
+    let pilot: usize = want.iter().map(|(_, n)| n).sum();
+    assert_eq!(pilot, 14655);
 }
 
 #[test]
