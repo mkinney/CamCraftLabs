@@ -3,7 +3,7 @@
 
 use crate::advice::Advice;
 use crate::rules::{Check, Rule, RuleSet, Scope, Severity, State, When, codes};
-use crate::state::{Modal, MoveKind, is_cycle, letter_index, moves_axis};
+use crate::state::{Modal, MoveKind, block_motion, is_cycle, letter_index, moves_axis};
 use crate::token::{Block, Code, FormatIssue, tokenize};
 
 /// One finding.
@@ -32,7 +32,8 @@ pub struct Finding {
 pub fn lint(text: &str, set: &RuleSet) -> Vec<Finding> {
     let mut modal = Modal::default();
     let mut out = Vec::new();
-    for block in tokenize(text) {
+    let blocks = tokenize(text);
+    for block in &blocks {
         if block.is_percent {
             continue;
         }
@@ -44,7 +45,7 @@ pub fn lint(text: &str, set: &RuleSet) -> Vec<Finding> {
                         FormatIssue::TwoDecimalPoints => "more than one decimal point",
                         FormatIssue::NoAddress => "number with no address letter",
                     };
-                    push(&mut out, rule, &block, format!("{what}: `{raw}`"));
+                    push(&mut out, rule, block, format!("{what}: `{raw}`"));
                 }
             }
         }
@@ -52,21 +53,63 @@ pub fn lint(text: &str, set: &RuleSet) -> Vec<Finding> {
             continue;
         }
         for rule in &set.rules {
-            if let Check::ForbiddenWhile { codes: c, state } = &rule.check
-                && let Some(code) = forbidden_now(&block, &modal, &codes(c), *state)
-            {
-                let msg = format!("{} while {}", show(code), state_name(*state));
-                push(&mut out, rule, &block, msg);
+            if let Some(msg) = check_before(rule, block, &modal) {
+                push(&mut out, rule, block, msg);
             }
         }
-        let step = modal.apply(&block);
+        let step = modal.apply(block);
         for rule in &set.rules {
-            if let Some(msg) = check_after(rule, &block, &modal, step.as_ref()) {
-                push(&mut out, rule, &block, msg);
+            if let Some(msg) = check_after(rule, block, &modal, step.as_ref()) {
+                push(&mut out, rule, block, msg);
+            }
+        }
+    }
+    for rule in &set.rules {
+        if let Check::ProgramEnd {
+            codes: c,
+            or_percent,
+        } = &rule.check
+        {
+            let c = codes(c);
+            let ended = blocks
+                .iter()
+                .any(|b| !b.is_macro && c.iter().any(|&x| b.has_code(x)));
+            let percents = blocks.iter().filter(|b| b.is_percent).count();
+            if !ended && !(*or_percent && percents >= 2) {
+                let mut last = blocks.last().cloned().unwrap_or_default();
+                // An empty program has no block: report line 1, not line 0.
+                last.line = last.line.max(1);
+                let names: Vec<String> = c.into_iter().map(show).collect();
+                let msg = format!("program has no end code ({})", names.join(", "));
+                push(&mut out, rule, &last, msg);
             }
         }
     }
     out
+}
+
+/// Checks that look at the state before the block.
+fn check_before(rule: &Rule, block: &Block, modal: &Modal) -> Option<String> {
+    match &rule.check {
+        Check::ForbiddenWhile {
+            codes: c,
+            state,
+            same_block,
+        } => {
+            let (code, here) = forbidden_now(block, modal, &codes(c), *state, *same_block)?;
+            let when = if here { " (set in this block)" } else { "" };
+            Some(format!("{} while {}{when}", show(code), state_name(*state)))
+        }
+        Check::AxisAfterCancel { exempt } => {
+            let exempt = codes(exempt);
+            let bad = modal.cancelled
+                && block_motion(block).is_none()
+                && moves_axis(block)
+                && !exempt.iter().any(|&c| block.has_code(c));
+            bad.then(|| "axis words after G80 without a new motion code".to_string())
+        }
+        _ => None,
+    }
 }
 
 fn push(out: &mut Vec<Finding>, rule: &Rule, block: &Block, message: String) {
@@ -113,20 +156,64 @@ fn state_name(s: State) -> &'static str {
         State::CannedCycle => "a canned cycle is active",
         State::CutterComp => "cutter compensation is active",
         State::ArcMotion => "in arc mode (G02/G03)",
+        State::InverseTime => "inverse time feed (G93) is active",
     }
 }
 
-/// A code of `list` that is commanded in a forbidden state (state before the block).
-fn forbidden_now(block: &Block, modal: &Modal, list: &[Code], state: State) -> Option<Code> {
-    let active = match state {
+/// A code of `list` that is commanded in a forbidden state: the state before
+/// the block, or (with `same_block`) a code of the block that turns the state
+/// on. The second value is true when only the block's own code set the state.
+fn forbidden_now(
+    block: &Block,
+    modal: &Modal,
+    list: &[Code],
+    state: State,
+    same_block: bool,
+) -> Option<(Code, bool)> {
+    let before = match state {
         State::CannedCycle => modal.motion.is_some_and(is_cycle) && !block.has_code(('G', 800)),
         State::CutterComp => modal.comp && !block.has_code(('G', 400)),
         State::ArcMotion => matches!(modal.effective_motion(block), Some(('G', 20 | 30))),
+        State::InverseTime => {
+            modal.inverse_time && !block.has_code(('G', 940)) && !block.has_code(('G', 950))
+        }
     };
-    if !active {
+    if before {
+        return list
+            .iter()
+            .copied()
+            .find(|c| block.has_code(*c))
+            .map(|c| (c, false));
+    }
+    let setters = state_setters(state);
+    if !same_block || !setters.iter().any(|c| block.has_code(*c)) {
         return None;
     }
-    list.iter().copied().find(|c| block.has_code(*c))
+    // A setter is not forbidden by its own state in its own block: turning
+    // compensation on twice is its own rule, on the state before the block.
+    list.iter()
+        .copied()
+        .find(|c| block.has_code(*c) && !setters.contains(c))
+        .map(|c| (c, true))
+}
+
+/// The codes that turn a state on, for `same_block`.
+fn state_setters(state: State) -> &'static [Code] {
+    match state {
+        State::CutterComp => &[('G', 410), ('G', 420), ('G', 411), ('G', 421)],
+        State::InverseTime => &[('G', 930)],
+        State::CannedCycle | State::ArcMotion => &[],
+    }
+}
+
+/// The state holds after the block (the block's own modal codes count).
+fn state_after(modal: &Modal, s: State) -> bool {
+    match s {
+        State::CannedCycle => modal.motion.is_some_and(is_cycle),
+        State::CutterComp => modal.comp,
+        State::ArcMotion => matches!(modal.motion, Some(('G', 20 | 30))),
+        State::InverseTime => modal.inverse_time,
+    }
 }
 
 /// The trigger applies to this block.
@@ -163,15 +250,20 @@ fn check_after(
             any_of,
             scope,
             nonzero,
+            positive,
+            state,
         } => {
+            if state.is_some_and(|s| !state_after(modal, s)) {
+                return None;
+            }
             let code = triggered(block, modal, &codes(triggers), *when)?;
             let value = |l: char| match scope {
                 Scope::Block => block.word(l).and_then(|w| w.value),
                 Scope::Modal => letter_index(l).and_then(|i| modal.seen[i]),
             };
-            let ok = any_of
-                .iter()
-                .any(|&l| value(l).is_some_and(|v| !*nonzero || v != 0.0));
+            let ok = any_of.iter().any(|&l| {
+                value(l).is_some_and(|v| (!*nonzero || v != 0.0) && (!*positive || v > 0.0))
+            });
             let words = any_of
                 .iter()
                 .map(char::to_string)
@@ -181,7 +273,11 @@ fn check_after(
                 Scope::Block => "in the block",
                 Scope::Modal => "in this or an earlier block",
             };
-            let nz = if *nonzero { "non-zero " } else { "" };
+            let nz = match (*positive, *nonzero) {
+                (true, _) => "positive ",
+                (false, true) => "non-zero ",
+                _ => "",
+            };
             (!ok).then(|| format!("{} without a {nz}{words} word {place}", show(code)))
         }
         Check::WordsTogether {
@@ -244,7 +340,10 @@ fn check_after(
             };
             (same(a) && same(b)).then(|| "full circle programmed with R".to_string())
         }
-        Check::ForbiddenWhile { .. } | Check::WordFormat {} => None,
+        Check::ForbiddenWhile { .. }
+        | Check::WordFormat {}
+        | Check::AxisAfterCancel { .. }
+        | Check::ProgramEnd { .. } => None,
     }
 }
 

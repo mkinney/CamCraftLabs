@@ -19,6 +19,9 @@ const LOSE_NAMED: [i64; 5] = [270, 280, 290, 300, 530];
 /// Codes that do not move the named axes (dwell, data setting, macro call,
 /// coordinate shift); a coordinate shift also loses every position.
 const NO_MOVE: [i64; 5] = [40, 100, 650, 520, 920];
+/// Probing (skip) moves: G31 (Fanuc, Haas) and G38.2 to G38.5 (LinuxCNC). The
+/// position of the named axes after them is the trip point, not known to us.
+const PROBE: [i64; 5] = [310, 382, 383, 384, 385];
 
 /// What kind of motion a block commands.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -31,7 +34,7 @@ pub enum MoveKind {
     },
     /// A drilling cycle at one hole; the end is the hole bottom.
     Cycle,
-    /// A probing (skip) move: G31 on Fanuc and Haas.
+    /// A probing (skip) move: G31 on Fanuc and Haas, G38.x on LinuxCNC.
     Probe,
 }
 
@@ -75,6 +78,8 @@ pub struct Modal {
     pub feed: Option<f64>,
     /// Last value of each letter seen so far (for modal words).
     pub seen: [Option<f64>; 26],
+    /// G80 cancelled the motion mode and no motion code has been given since.
+    pub cancelled: bool,
     cycle_z: Option<f64>,
 }
 
@@ -89,6 +94,7 @@ impl Default for Modal {
             pos: [None; 6],
             feed: None,
             seen: [None; 26],
+            cancelled: false,
             cycle_z: None,
         }
     }
@@ -105,7 +111,7 @@ pub fn moves_axis(block: &Block) -> bool {
 }
 
 /// The motion or cycle code written in the block, if any (`G80` gives `Some(None)`).
-fn block_motion(block: &Block) -> Option<Option<Code>> {
+pub fn block_motion(block: &Block) -> Option<Option<Code>> {
     let mut out = None;
     for (l, n) in block.codes(G) {
         if l == G && (MOTION.contains(&n) || CYCLES.contains(&n)) {
@@ -133,7 +139,7 @@ impl Modal {
         block
             .codes(G)
             .map(|c| c.1)
-            .find(|n| LOSE_NAMED.contains(n) || NO_MOVE.contains(n) || *n == 310)
+            .find(|n| LOSE_NAMED.contains(n) || NO_MOVE.contains(n) || PROBE.contains(n))
     }
 
     /// Reads one block: updates the state and returns the motion it commands.
@@ -148,10 +154,11 @@ impl Modal {
                 900 => self.absolute = true,
                 910 => self.absolute = false,
                 400 => self.comp = false,
-                410 | 420 => self.comp = true,
+                410 | 420 | 411 | 421 => self.comp = true,
                 930 => self.inverse_time = true,
                 940 | 950 => self.inverse_time = false,
-                540..=590 => self.pos = [None; 6],
+                // G54-G59, G54.1, and G59.1-G59.3 (LinuxCNC, PathPilot)
+                540..=593 => self.pos = [None; 6],
                 _ => {}
             }
         }
@@ -160,6 +167,7 @@ impl Modal {
                 self.cycle_z = None;
             }
             self.motion = m;
+            self.cancelled = m.is_none();
         }
         for w in &block.words {
             if let (Some(i), Some(v)) = (letter_index(w.letter), w.value) {
@@ -171,10 +179,12 @@ impl Modal {
         }
         let start = self.pos;
         match Self::special(block) {
-            Some(n) if LOSE_NAMED.contains(&n) || n == 310 => {
+            Some(n) if LOSE_NAMED.contains(&n) || PROBE.contains(&n) => {
                 let end = self.target(block);
                 self.forget_named(block);
-                return (n == 310).then(|| self.step(block, MoveKind::Probe, start, end));
+                return PROBE
+                    .contains(&n)
+                    .then(|| self.step(block, MoveKind::Probe, start, end));
             }
             Some(n) => {
                 if n == 920 || n == 520 {
@@ -302,6 +312,16 @@ mod tests {
         assert_eq!(s[1].kind, MoveKind::Cycle);
         assert_eq!(s[1].end[..3], [Some(1.0), Some(2.0), Some(-3.0)]);
         assert_eq!(s[2].end[..3], [Some(4.0), Some(2.0), Some(-3.0)]);
+    }
+
+    #[test]
+    fn work_offset_change_forgets_the_position() {
+        for wcs in ["G55", "G54.1 P2", "G59.1", "G59.3"] {
+            let s = steps(&format!("G00 X1. Y1. Z1.\n{wcs}\nG91 X1.\n"));
+            assert_eq!(s[1].end[0], None, "{wcs}");
+        }
+        let s = steps("G00 X1. Y1. Z1.\nG91 X1.\n");
+        assert_eq!(s[1].end[0], Some(2.0));
     }
 
     #[test]

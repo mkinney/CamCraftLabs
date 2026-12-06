@@ -1,0 +1,286 @@
+## TORMACH-PP-01: crates/app/tests/golden/nc/tormach/contour_disc_hole.nc:20 -> `G1 X1.6716 Y-0.1914 Z-0.0787`
+lint:
+  error[TORMACH-PP-01] G01 without a F word in this or an earlier block (source: KB-1100MX-Programming p.5)
+rs274:
+  Cannot do g1 with zero feed rate
+  G1 X1.6716 Y-0.1914 Z-0.0787
+## TORMACH-PP-02: crates/app/tests/golden/nc/tormach/contour_disc_hole.nc:17 -> `G0`
+lint:
+  warning[TORMACH-PP-02] G00 without a X/Y/Z/A/B/C word in the block (source: KB-1100MX-Programming p.5)
+rs274:
+  (no error)
+## TORMACH-PP-03: crates/app/tests/golden/nc/tormach/contour_disc_hole.nc:24 -> `G2 X0 Y-0.1181 Z-0.0787 R0.1181 F19.69`
+lint:
+  error[TORMACH-PP-03] full circle programmed with R (source: KB-1100MX-Programming p.6)
+rs274:
+  Current point same as end point of arc
+  G2 X0 Y-0.1181 Z-0.0787 R0.1181 F19.69
+## TORMACH-PP-04: crates/app/tests/golden/nc/tormach/contour_disc_hole.nc:24 -> `G2 X-0.1181 Y0 Z-0.0787 F19.69`
+lint:
+  error[TORMACH-PP-04] G02 without a R/I/J/K word in the block (source: KB-1100MX-Programming p.7)
+rs274:
+  R i j k words all missing for arc
+  G2 X-0.1181 Y0 Z-0.0787 F19.69
+## TORMACH-PP-05: crates/app/tests/golden/nc/tormach/contour_disc_hole.nc:15 -> `M8 / G4`
+lint:
+  error[TORMACH-PP-05] G04 without a P word in the block (source: KB-1100MX-Programming p.8)
+rs274:
+  Dwell time missing with g4
+  G4
+## TORMACH-PP-06: crates/app/tests/golden/nc/tormach/contour_disc_hole.nc:22 -> `G41 D2 G1 X1.5748 Y-0.1181 Z-0.0787 F19.69 / G28`
+lint:
+  error[TORMACH-PP-06] G28 while cutter compensation is active (source: KB-1100MX-Programming p.9)
+rs274:
+  Cannot use g28 or g30 with cutter radius comp
+  G28
+## TORMACH-PP-07: crates/app/tests/golden/nc/tormach/contour_disc_hole.nc:22 -> `G41 D2 G1 X1.5748 Y-0.1181 Z-0.0787 F19.69 / G42 D2 G1 X1. Y-0.1181`
+lint:
+  error[TORMACH-PP-07] G42 while cutter compensation is active (source: KB-1100MX-Programming p.12)
+rs274:
+  Cannot turn cutter radius comp on when on
+  G42 D2 G1 X1. Y-0.1181
+## TORMACH-PP-08: crates/app/tests/golden/nc/tormach/drill_peck.nc:11 -> `G43 H-4`
+lint:
+  error[TORMACH-PP-08] `H-4` outside 0..inf (source: KB-1100MX-Programming p.12)
+rs274:
+  Negative h word used
+  G43 H-4
+## TORMACH-PP-09: crates/app/tests/golden/nc/tormach/contour_disc_hole.nc:22 -> `G41 D2 G1 X1.5748 Y-0.1181 Z-0.0787 F19.69 / G53 G0 Z0`
+lint:
+  warning[TORMACH-PP-09] G53 while cutter compensation is active (source: KB-1100MX-Programming p.13)
+  warning[TORMACH-PP-09] G53 while cutter compensation is active (source: KB-1100MX-Programming p.13)
+rs274:
+  (no error)
+## TORMACH-PP-10: crates/app/tests/golden/nc/tormach/contour_disc_hole.nc:22 -> `G41 D2 G1 X1.5748 Y-0.1181 Z-0.0787 F19.69 / G55`
+lint:
+  error[TORMACH-PP-10] G55 while cutter compensation is active (source: KB-1100MX-Programming p.13)
+rs274:
+  Cannot change coordinate systems with cutter radius compensation on
+  G55
+## TORMACH-PP-11: crates/app/tests/golden/nc/tormach/contour_disc_hole.nc:15 -> `M8 / G92`
+lint:
+  error[TORMACH-PP-11] G92 without a X/Y/Z/A/B/C word in the block (source: KB-1100MX-Programming p.14)
+rs274:
+  All axes missing with g52 or g92
+  G92
+## TORMACH-PP-12: examples/catalog/multiaxis/wrapped/wrapped.nc:25 -> `G1 X-6.69 Y0 Z10.292 A-77.726`
+lint:
+  error[TORMACH-PP-12] G01 without a F word in the block (source: KB-1100MX-Programming p.15)
+rs274:
+  F word missing with inverse time g1 move
+  G1 X-6.69 Y0 Z10.292 A-77.726
+## TORMACH-PP-13: crates/app/tests/golden/nc/tormach/drill_peck.nc:19 -> `G41 D4 G1 X0.7874 Y0.3937 F2.36 / G73 X0.7874 Y0.3937 Z-0.9449 R0 Q0.7087 F2.36`
+lint:
+  error[TORMACH-PP-13] G73 while cutter compensation is active (source: KB-1100MX-Programming p.16)
+rs274:
+  Cannot use canned cycles with cutter compensation on
+  G73 X0.7874 Y0.3937 Z-0.9449 R0 Q0.7087 F2.36
+## TORMACH-PP-14: crates/app/tests/golden/nc/tormach/drill_peck.nc:18 -> `G93 G99`
+lint:
+  error[TORMACH-PP-14] G73 while inverse time feed (G93) is active (source: KB-1100MX-Programming p.16)
+rs274:
+  Cannot feed with zero feed rate
+  G73 X0.7874 Y0.3937 Z-0.9449 R0 Q0.7087 F2.36
+## TORMACH-PP-15: crates/app/tests/golden/nc/tormach/drill_peck.nc:19 -> `G73 R0 Q0.7087 F2.36`
+lint:
+  error[TORMACH-PP-15] G73 without a X/Y/Z word in the block (source: KB-1100MX-Programming p.16)
+rs274:
+  All axes missing with motion code
+  G73 R0 Q0.7087 F2.36
+## TORMACH-PP-16: crates/app/tests/golden/nc/tormach/drill_peck.nc:19 -> `G73 X0.7874 Y0.3937 Z-0.9449 Q0.7087 F2.36`
+lint:
+  error[TORMACH-PP-16] G73 without a R word in the block (source: KB-1100MX-Programming p.17)
+rs274:
+  R clearance plane unspecified in cycle
+  G73 X0.7874 Y0.3937 Z-0.9449 Q0.7087 F2.36
+## TORMACH-PP-17: crates/app/tests/golden/nc/tormach/drill_peck.nc:19 -> `G73 X0.7874 Y0.3937 Z-0.9449 R0 Q-0.7087 F2.36`
+lint:
+  error[TORMACH-PP-17] G73 without a positive Q word in the block (source: KB-1100MX-Programming p.17)
+rs274:
+  Negative or zero q value used
+  G73 X0.7874 Y0.3937 Z-0.9449 R0 Q-0.7087 F2.36
+## TORMACH-PP-18: crates/app/tests/golden/nc/tormach/drill_peck.nc:21 -> `X0.7874 Y0.3937 Z0.2362`
+lint:
+  error[TORMACH-PP-18] axis words after G80 without a new motion code (source: KB-1100MX-Programming p.17)
+rs274:
+  Cannot use axis values without a g code that uses them
+  X0.7874 Y0.3937 Z0.2362
+## TORMACH-PP-19: crates/app/tests/golden/nc/tormach/drill_peck.nc:19 -> `G83 X0.7874 Y0.3937 Z-0.9449 R0 Q0 F2.36`
+lint:
+  error[TORMACH-PP-19] G83 without a positive Q word in the block (source: KB-1100MX-Programming p.18)
+rs274:
+  Negative or zero q value used
+  G83 X0.7874 Y0.3937 Z-0.9449 R0 Q0 F2.36
+## TORMACH-PP-20: crates/app/tests/golden/nc/tormach/probe_face.nc:16 -> `G38.3 F11.81`
+lint:
+  error[TORMACH-PP-20] G38.3 without a X/Y/Z word in the block (source: KB-1100MX-Programming p.11)
+rs274:
+  All axes missing with motion code
+  G38.3 F11.81
+## TORMACH-PP-21: crates/app/tests/golden/nc/tormach/drill_peck.nc:13 -> `S-1500 M3`
+lint:
+  error[TORMACH-PP-21] `S-1500` outside 0..inf (source: KB-1100MX-Programming p.22)
+rs274:
+  Negative spindle speed used
+  S-1500 M3
+## TORMACH-PP-22: crates/app/tests/golden/nc/tormach/drill_peck.nc:10 -> `T1001 M6`
+lint:
+  error[TORMACH-PP-22] `T1001` outside 0..1000 (source: KB-1100MX-Programming p.22)
+rs274:
+  Requested tool 1001 not found in the tool table
+  T1001 M6
+## LINUXCNC-01: crates/app/tests/golden/nc/linuxcnc/contour_disc_hole.nc:19 -> `G1 X42.458 Y-4.861 Z-2`
+lint:
+  error[LINUXCNC-01] G01 without a F word in this or an earlier block (source: LinuxCNC-2.9.7-Docs-ch11 p.932)
+rs274:
+  Cannot do g1 with zero feed rate
+  G1 X42.458 Y-4.861 Z-2
+## LINUXCNC-02: crates/app/tests/golden/nc/linuxcnc/contour_disc_hole.nc:19 -> `G2 X42.458 Y-4.861 Z-2 I1. J0`
+lint:
+  error[LINUXCNC-02] G02 without a F word in this or an earlier block (source: LinuxCNC-2.9.7-Docs-ch11 p.933)
+rs274:
+  Cannot make arc with zero feed rate
+  G2 X42.458 Y-4.861 Z-2 I1. J0
+## LINUXCNC-03: crates/app/tests/golden/nc/linuxcnc/contour_disc_hole.nc:23 -> `G2 X-3 Y0 Z-2 F500`
+lint:
+  error[LINUXCNC-03] G02 without a R/I/J/K word in the block (source: LinuxCNC-2.9.7-Docs-ch11 p.934)
+rs274:
+  R i j k words all missing for arc
+  G2 X-3 Y0 Z-2 F500
+## LINUXCNC-04: crates/app/tests/golden/nc/linuxcnc/contour_disc_hole.nc:23 -> `G2 X0 Y-3 Z-2 R3 F500`
+lint:
+  error[LINUXCNC-04] full circle programmed with R (source: LinuxCNC-2.9.7-Docs-ch11 p.937)
+rs274:
+  Current point same as end point of arc
+  G2 X0 Y-3 Z-2 R3 F500
+## LINUXCNC-05: crates/app/tests/golden/nc/linuxcnc/contour_disc_hole.nc:14 -> `M8 / G4`
+lint:
+  error[LINUXCNC-05] G04 without a P word in the block (source: LinuxCNC-2.9.7-Docs-ch11 p.937)
+rs274:
+  Dwell time missing with g4
+  G4
+## LINUXCNC-06: crates/app/tests/golden/nc/linuxcnc/drill_peck.nc:19 -> `G73 X20 Y10 Z-24 Q18 F60`
+lint:
+  error[LINUXCNC-06] G73 without a R word in the block (source: LinuxCNC-2.9.7-Docs-ch11 p.958)
+rs274:
+  R clearance plane unspecified in cycle
+  G73 X20 Y10 Z-24 Q18 F60
+## LINUXCNC-07: crates/app/tests/golden/nc/linuxcnc/drill_peck.nc:19 -> `G73 X20 Y10 Z-24 R0 Q-18 F60`
+lint:
+  error[LINUXCNC-07] G73 without a positive Q word in the block (source: LinuxCNC-2.9.7-Docs-ch11 p.958)
+rs274:
+  Negative or zero q value used
+  G73 X20 Y10 Z-24 R0 Q-18 F60
+## LINUXCNC-08: crates/app/tests/golden/nc/linuxcnc/drill_peck.nc:19 -> `G83 X20 Y10 Z-24 R0 F60`
+lint:
+  error[LINUXCNC-08] G83 without a positive Q word in the block (source: LinuxCNC-2.9.7-Docs-ch11 p.971)
+rs274:
+  Q word missing with g83
+  G83 X20 Y10 Z-24 R0 F60
+## LINUXCNC-09: crates/app/tests/golden/nc/linuxcnc/contour_disc_hole.nc:22 -> `G41 D2 G1 X0 Y-3 Z-2 F500 / G28`
+lint:
+  error[LINUXCNC-09] G28 while cutter compensation is active (source: LinuxCNC-2.9.7-Docs-ch11 p.945)
+rs274:
+  Cannot use g28 or g30 with cutter radius comp
+  G28
+## LINUXCNC-10: crates/app/tests/golden/nc/linuxcnc/contour_disc_hole.nc:22 -> `G41 D2 G1 X0 Y-3 Z-2 F500 / G30`
+lint:
+  error[LINUXCNC-10] G30 while cutter compensation is active (source: LinuxCNC-2.9.7-Docs-ch11 p.946)
+rs274:
+  Cannot use g28 or g30 with cutter radius comp
+  G30
+## LINUXCNC-11: crates/app/tests/golden/nc/linuxcnc/contour_disc_hole.nc:22 -> `G41 D2 G1 X0 Y-3 Z-2 F500 / G53 G0 Z0`
+lint:
+  warning[LINUXCNC-11] G53 while cutter compensation is active (source: LinuxCNC-2.9.7-Docs-ch11 p.954)
+  warning[LINUXCNC-11] G53 while cutter compensation is active (source: LinuxCNC-2.9.7-Docs-ch11 p.954)
+rs274:
+  (no error)
+## LINUXCNC-12: crates/app/tests/golden/nc/linuxcnc/contour_disc_hole.nc:22 -> `G41 D2 G1 X0 Y-3 Z-2 F500 / G55`
+lint:
+  error[LINUXCNC-12] G55 while cutter compensation is active (source: LinuxCNC-2.9.7-Docs-ch11 p.955)
+rs274:
+  Cannot change coordinate systems with cutter radius compensation on
+  G55
+## LINUXCNC-13: crates/app/tests/golden/nc/linuxcnc/drill_peck.nc:19 -> `G41 D4 G1 X20 Y10 F60 / G73 X20 Y10 Z-24 R0 Q18 F60`
+lint:
+  error[LINUXCNC-13] G73 while cutter compensation is active (source: LinuxCNC-2.9.7-Docs-ch11 p.963)
+rs274:
+  Cannot use canned cycles with cutter compensation on
+  G73 X20 Y10 Z-24 R0 Q18 F60
+## LINUXCNC-14: crates/app/tests/golden/nc/linuxcnc/drill_peck.nc:18 -> `G93 G99`
+lint:
+  error[LINUXCNC-14] G73 while inverse time feed (G93) is active (source: LinuxCNC-2.9.7-Docs-ch11 p.963)
+rs274:
+  Cannot feed with zero feed rate
+  G73 X20 Y10 Z-24 R0 Q18 F60
+## LINUXCNC-15: crates/app/tests/golden/nc/linuxcnc/drill_peck.nc:19 -> `G73 R0 Q18 F60`
+lint:
+  error[LINUXCNC-15] G73 without a X/Y/Z word in the block (source: LinuxCNC-2.9.7-Docs-ch11 p.963)
+rs274:
+  All axes missing with motion code
+  G73 R0 Q18 F60
+## LINUXCNC-16: crates/app/tests/golden/nc/linuxcnc/contour_disc_hole.nc:22 -> `G41 D2 G1 X0 Y-3 Z-2 F500 / G38.3 Z-5`
+lint:
+  error[LINUXCNC-16] G38.3 while cutter compensation is active (source: LinuxCNC-2.9.7-Docs-ch11 p.950)
+rs274:
+  Cannot probe with cutter radius comp on
+  G38.3 Z-5
+## LINUXCNC-17: crates/app/tests/golden/nc/linuxcnc/drill_peck.nc:17 -> `G0 X20 Y10 Z0 / G38.3 F60`
+lint:
+  error[LINUXCNC-17] G38.3 without a X/Y/Z/A/B/C word in the block (source: LinuxCNC-2.9.7-Docs-ch11 p.950)
+rs274:
+  All axes missing with motion code
+  G38.3 F60
+## LINUXCNC-18: crates/app/tests/golden/nc/linuxcnc/contour_disc_hole.nc:22 -> `G41 D2 G1 X0 Y-3 Z-2 F500 / G42 D2 G1 X-1 Y-3`
+lint:
+  error[LINUXCNC-18] G42 while cutter compensation is active (source: LinuxCNC-2.9.7-Docs-ch11 p.951)
+rs274:
+  Cannot turn cutter radius comp on when on
+  G42 D2 G1 X-1 Y-3
+## LINUXCNC-19: crates/app/tests/golden/nc/linuxcnc/contour_disc_hole.nc:22 -> `G93 G1 X0 Y-3 Z-2 F1 / G1 X-1 Y-3 Z-2`
+lint:
+  error[LINUXCNC-19] G01 without a F word in the block (source: LinuxCNC-2.9.7-Docs-ch11 p.975)
+rs274:
+  F word missing with inverse time g1 move
+  G1 X-1 Y-3 Z-2
+## LINUXCNC-20: crates/app/tests/golden/nc/linuxcnc/drill_peck.nc:21 -> `X20 Y10 Z6`
+lint:
+  error[LINUXCNC-20] axis words after G80 without a new motion code (source: LinuxCNC-2.9.7-Docs-ch11 p.965)
+rs274:
+  Cannot use axis values without a g code that uses them
+  X20 Y10 Z6
+## LINUXCNC-21: crates/app/tests/golden/nc/linuxcnc/drill_peck.nc:25 -> `M5`
+lint:
+  error[LINUXCNC-21] program has no end code (M02, M30) (source: LinuxCNC-2.9.7-Docs-ch11 p.929)
+rs274:
+  File ended with no percent sign (%) or program end (M2)
+  M5
+## LINUXCNC-22: crates/app/tests/golden/nc/linuxcnc/contour_disc_hole.nc:14 -> `M8 / G92`
+lint:
+  error[LINUXCNC-22] G92 without a X/Y/Z/A/B/C/U/V/W word in the block (source: LinuxCNC-2.9.7-Docs-ch11 p.974)
+rs274:
+  All axes missing with g52 or g92
+  G92
+## LINUXCNC-23: crates/app/tests/golden/nc/linuxcnc/drill_peck.nc:11 -> `G43 H-4`
+lint:
+  error[LINUXCNC-23] `H-4` outside 0..inf (source: LinuxCNC-2.9.7-Docs-ch11 p.952)
+rs274:
+  Negative h word used
+  G43 H-4
+## LINUXCNC-24: crates/app/tests/golden/nc/linuxcnc/drill_peck.nc:13 -> `S-1500 M3`
+lint:
+  error[LINUXCNC-24] `S-1500` outside 0..inf (source: LinuxCNC-2.9.7-Docs-ch11 p.996)
+rs274:
+  Negative spindle speed used
+  S-1500 M3
+## LINUXCNC-25: crates/app/tests/golden/nc/linuxcnc/drill_peck.nc:10 -> `T-4 M6`
+lint:
+  error[LINUXCNC-25] `T-4` outside 0..inf (source: LinuxCNC-2.9.7-Docs-ch11 p.996)
+rs274:
+  Negative tool id (tool not found)
+  T-4 M6
+## LINUXCNC-26: crates/app/tests/golden/nc/linuxcnc/drill_peck.nc:10 -> `M6`
+lint:
+  warning[LINUXCNC-26] M06 without a T word in this or an earlier block (source: LinuxCNC-2.9.7-Docs-ch9-remap p.606)
+rs274:
+  (no error)
