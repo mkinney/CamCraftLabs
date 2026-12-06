@@ -37,6 +37,21 @@ python3 -I pilot/run-pilot.py <camcraft-checkout> rs274-output.txt              
 
 `run-pilot.py` writes the results to `pilot/results/`. The noise list holds the known dialect differences that are not faults.
 
+### Findings (shared form)
+
+Every tool reports a finding in one form (crate `findings`): what and where, why it matters (with the source and, when measured, the value against the limit), severity (`unsafe`, `will fail`, `costly`, `note`), suggestions with their trade-offs (or the reason that no safe fix exists), and a stable rule id. `nc-lint lint --format text|markdown|json` prints it. Example, for `G01 X5` with no feed rate set (Fanuc 0i-F rule set):
+
+```
+a.nc:1: will fail [FANUC-0IF-MC-03] G01 without a F word in this or an earlier block
+    block: G01 X5
+    why: A G01 cutting move needs a feed rate. F is modal, but the first G01 must have an F in it or earlier; otherwise the control stops with an alarm.
+    source: D74F-0210-PB11-02.1-2018 p.99
+    suggestion 1: Add an F word to this block or an earlier one.
+        trade-off: The feed must suit the tool and the material; take it from your cutting data.
+```
+
+`cl-check` and the formula checks will emit the same form when their pull requests merge (CamCraftLabs#34 stays open for them).
+
 ### ncfacts
 
 Facts are in `data/ncfacts/<control>.jsonl`, one fact for each line. Each fact has a key (control, subject, predicate), a value, a short note in our own words, the source document and page, and a `verified` mark. The format is in `docs/ncfacts.md`. The Rust crate `ncfacts` loads, validates and queries the files. (Available when PR #12 merges.)

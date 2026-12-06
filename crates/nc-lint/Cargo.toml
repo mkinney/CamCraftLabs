@@ -11,6 +11,8 @@ repository.workspace = true
 # Rules are data (TOML files), so we need a TOML reader and derive-based decoding.
 serde = { version = "1", features = ["derive"] }
 toml = "0.8"
+# The shared finding form of CamCraftLabs#34 (a crate in this workspace).
+findings = { path = "../findings" }
 
 [[bin]]
 name = "nc-lint"
