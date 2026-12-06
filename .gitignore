@@ -2,3 +2,5 @@
 **/target
 .DS_Store
 /scratch
+/site-out
+__pycache__/
