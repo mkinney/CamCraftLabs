@@ -1,0 +1,29 @@
+# Polite lychee config (CamCraftLabs#56). Each URL is asked at most once:
+# lychee merges duplicate links, retries are off, and the cache keeps every
+# answer for a week (check-lychee.sh keeps the cache outside the tree).
+max_retries = 0
+timeout = 10
+max_concurrency = 2
+host_concurrency = 1
+host_request_interval = "1s"
+cache = true
+max_cache_age = "7d"
+no_progress = true
+# site/templates are Tera templates ({{ ... }} links), not pages
+exclude_path = ["vendor", "docs/reviews", "target", "node_modules", "site/templates"]
+exclude = [
+  '^https?://localhost', '^https?://127\.0\.0\.1',
+  # Clean room (AGENTS.md): no request goes to Autodesk or HSMWorks sites.
+  'autodesk\.com', 'hsmworks\.com',
+  # Zola internal links (@/...) are checked by `zola check`, not as files
+  '/@/',
+  # a local link of a site page is resolved by Zola at build time (static/,
+  # page paths), not from the source tree: check the built site instead
+  '^file://.*/site/',
+  # testdata is not checked out by export-tree.sh
+  '/testdata/',
+  # sites that answer 403 to any automated request (baseline 2026-12-06)
+  'haascnc\.com', 'studylib\.net', 'intel\.com/content/www/us/en/download-center',
+]
+accept = ["200..=204", "429"]
+user_agent = "camcraftlabs-hygiene"
