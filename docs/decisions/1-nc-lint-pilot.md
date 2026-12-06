@@ -1,4 +1,4 @@
-## #1 - nc-lint pilot
+## CamCraftLabs#1 - nc-lint pilot
 
 Feasibility pilot for NeoTech/Camcraft#5884. Full results: [`docs/pilot-report.md`](../pilot-report.md).
 

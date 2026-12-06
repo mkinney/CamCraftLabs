@@ -2,20 +2,28 @@
 
 Each PR records the decisions that it made in its own file:
 
-    docs/decisions/<issue>-<slug>.md      e.g. docs/decisions/2-kg-facts-schema.md
+    docs/decisions/<issue>-<slug>.md      e.g. docs/decisions/2-kg-facts-schema.md for CamCraftLabs#2
 
-The format is the same as in CamCraft (`docs/decisions/` there), so a file moves into CamCraft with its code at fold-in:
+The entry format follows CamCraft's `docs/decisions/README.md`: a heading, then what was decided, why, what was considered and dropped, and what it would cost to change later. CamCraft's own files write these as short bold-led paragraphs; use the same:
 
-- a `## #N - <title>` heading;
-- **Decided:** what was chosen;
-- **Why:** the reason, with evidence;
-- **Dropped:** what was considered and not chosen, and why;
-- **Cost to change:** what a later change would need.
+```markdown
+## CamCraftLabs#N - <title>
 
-One PR, one file. A review fix on the same PR edits that PR's file, never the file of a different PR.
+**Decided.** What was chosen.
+
+**Why.** The reason, with evidence.
+
+**Dropped.** What was considered and not chosen, and why.
+
+**Cost to change.** What a later change would need.
+```
+
+One PR, one file. A review fix on the same PR edits that PR's file, never the file of a different PR. A PR that decides nothing (a typo, a CI tweak) needs no file.
+
+**Issue numbers.** Labs and CamCraft number their issues separately. Write each Labs reference as `CamCraftLabs#N`, never a bare `#N`. At fold-in, the CamCraft PR renames the file to `<CamCraft issue>-<slug>.md`, adds a `## #<CamCraft issue> - <title>` heading above the Labs one, and keeps the `CamCraftLabs#N` references. CamCraft's release cut then gathers the file into its `RECOMMENDED.md`.
 
 ## Decision index
 
 | Issue | Decision | File |
 |---|---|---|
-| #1 | nc-lint pilot: dialect rules as TOML data, rs274 read-back as a non-blocking lane | [1-nc-lint-pilot.md](1-nc-lint-pilot.md) |
+| CamCraftLabs#1 | nc-lint pilot: dialect rules as TOML data, rs274 read-back as a non-blocking lane | [1-nc-lint-pilot.md](1-nc-lint-pilot.md) |
