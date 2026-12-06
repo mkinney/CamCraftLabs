@@ -27,3 +27,4 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 | Issue | Decision | File |
 |---|---|---|
 | CamCraftLabs#1 | nc-lint pilot: dialect rules as TOML data, rs274 read-back as a non-blocking lane | [1-nc-lint-pilot.md](1-nc-lint-pilot.md) |
+| CamCraftLabs#2 | kg-facts v0: JSONL claims keyed by control/subject/qualifier/predicate, audited pilot export, serde loader | [2-kg-facts-schema.md](2-kg-facts-schema.md) |
