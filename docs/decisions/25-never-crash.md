@@ -50,6 +50,16 @@ Usage and triage: [`docs/never-crash.md`](../never-crash.md).
 
 **Cost to change.** Low.
 
+### A finding class is allowed in the search target and pinned in a strict twin
+
+**Decided.** When a finding is a class of input (tabs higher than the cut), the search target (`contour_gen`) allows the class, and a twin target (`contour_gen_strict`, not fuzzed or run by proptest) keeps the strict property for the files in `known/`.
+
+**Why.** Otherwise the first fuzz run in CI finds the same input in seconds, every run, and hides new findings behind it. The twin keeps the finding testable, and a CamCraft fix turns its `known/` test red.
+
+**Dropped.** Skipping the whole target until CamCraft fixes it; loosening the property without a record.
+
+**Cost to change.** Low.
+
 ### Lanes
 
 **Decided.** Pull request (path filter on the harness): format, clippy, the short lane, and 15 s of fuzzing per target. Nightly and by hand: 20 000 cases per property and 300 s of fuzzing per target, against a chosen CamCraft ref. A found crash fails the job and is listed in the PR or in the run; nothing is filed on CamCraft without the owner's OK.

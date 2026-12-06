@@ -70,7 +70,7 @@ fn every_known_crash_still_fails() {
 #[test]
 fn every_target_has_a_seed() {
     let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("corpus");
-    for (name, _) in TARGETS {
+    for (name, _) in TARGETS.iter().filter(|(n, _)| !n.ends_with("_strict")) {
         assert!(
             !inputs(&base.join(name)).is_empty(),
             "target {name} has no input in corpus/{name}/"

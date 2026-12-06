@@ -187,8 +187,20 @@ pub fn pocket_gen(data: &[u8]) -> Result<(), String> {
     }
 }
 
-/// Contour generation.
+/// Contour generation. A tab higher than the cut depth lifts the path above
+/// the clearance plane (a finding, see `docs/never-crash.md`); this target
+/// allows it, so that the search goes on.
 pub fn contour_gen(data: &[u8]) -> Result<(), String> {
+    contour_core(data, false)
+}
+
+/// [`contour_gen`] with no allowance for tabs above the cut: the target of
+/// the stored finding.
+pub fn contour_gen_strict(data: &[u8]) -> Result<(), String> {
+    contour_core(data, true)
+}
+
+fn contour_core(data: &[u8], strict: bool) -> Result<(), String> {
     let mut b = Bytes::new(data);
     let Some(region) = region_of(&mut b)? else {
         return Ok(());
@@ -209,13 +221,18 @@ pub fn contour_gen(data: &[u8]) -> Result<(), String> {
                 _ => 0.0,
             };
             let reach = 2.0 * p.tool_diameter + p.stock_to_leave.abs() + 4.0 * lead + 1.0;
+            let mut zhi = p.clearance_z.max(p.top_z);
+            if !strict && p.tab_count > 0 && p.tab_height.is_finite() {
+                zhi = zhi.max(p.bottom_z.min(p.top_z) + p.tab_height);
+            }
             check_path(
                 "contour",
                 &tp,
                 &region,
                 reach,
-                (p.bottom_z.min(p.top_z), p.clearance_z.max(p.top_z)),
+                (p.bottom_z.min(p.top_z), zhi),
             )
+            .map_err(|m| format!("{m} [clearance {}, retract {}, top {}, bottom {}, tool {}, tabs {} x {} wide {} high]", p.clearance_z, p.retract_z, p.top_z, p.bottom_z, p.tool_diameter, p.tab_count, p.tab_width, p.tab_height))
         }
         Err(e) if e.to_string().trim().is_empty() => Err("contour: empty error text".into()),
         Err(_) => Ok(()),

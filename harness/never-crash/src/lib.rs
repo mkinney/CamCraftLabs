@@ -29,6 +29,7 @@ pub const TARGETS: &[(&str, Target)] = &[
     ("kernel_region", plane::kernel_region),
     ("pocket_gen", gen2d::pocket_gen),
     ("contour_gen", gen2d::contour_gen),
+    ("contour_gen_strict", gen2d::contour_gen_strict),
     ("params_validate", gen2d::params_validate),
     ("post_stream", post::post_stream),
     ("pocket_to_nc", post::pocket_to_nc),
