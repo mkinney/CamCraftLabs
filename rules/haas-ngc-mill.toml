@@ -1,0 +1,97 @@
+# Dialect rules for the Haas Next Generation Control (NGC), mill.
+# Each rule is one fact marked "verified" in the control knowledge graph,
+# restated in our own words, with the manual document number and PDF page.
+# No manual text is copied here.
+
+control = "haas-ngc-mill"
+title = "Haas NGC mill"
+
+[[rule]]
+id = "HAAS-NGC-MILL-01"
+kind = "decimal_point"
+words = ["X", "Y", "Z"]
+fact = "An X, Y or Z value without a decimal point is read in the smallest unit (0.0001 in or 0.001 mm), so whole values need a decimal point."
+source = { doc = "Mill-ProgrammingWorkbook-2015", page = 34 }
+
+[[rule]]
+id = "HAAS-NGC-MILL-02"
+kind = "max_per_block"
+letter = "M"
+max = 1
+fact = "A block may hold only one M code."
+source = { doc = "96-8210-RevV-2025-12", page = 236 }
+
+[[rule]]
+id = "HAAS-NGC-MILL-03"
+kind = "same_group"
+groups = [
+  ["G00", "G01", "G02", "G03"],
+  ["G17", "G18", "G19"],
+  ["G90", "G91"],
+  ["G20", "G21"],
+  ["G40", "G41", "G42"],
+  ["G43", "G44", "G49"],
+  ["G73", "G74", "G76", "G77", "G80", "G81", "G82", "G83", "G84", "G85", "G86", "G87", "G88", "G89"],
+]
+fact = "Several G codes may share a block only when they belong to different modal groups (groups from the G-code table, p.351-354)."
+source = { doc = "96-8210-RevV-2025-12", page = 236 }
+
+[[rule]]
+id = "HAAS-NGC-MILL-04"
+kind = "requires_word"
+triggers = ["G01"]
+when = "motion"
+any_of = ["F"]
+scope = "modal"
+fact = "Linear interpolation G01 needs a feed rate F."
+source = { doc = "96-8210-RevV-2025-12", page = 238 }
+
+[[rule]]
+id = "HAAS-NGC-MILL-05"
+kind = "requires_word"
+triggers = ["G43", "G44"]
+any_of = ["H"]
+nonzero = true
+fact = "Tool length compensation G43/G44 needs a non-zero H word that selects the length offset."
+source = { doc = "96-8210-RevV-2025-12", page = 380 }
+
+[[rule]]
+id = "HAAS-NGC-MILL-06"
+kind = "requires_word"
+triggers = ["G41", "G42"]
+any_of = ["D"]
+fact = "Cutter compensation G41/G42 needs a D word that selects the diameter or radius offset."
+source = { doc = "96-8210-RevV-2025-12", page = 249 }
+
+[[rule]]
+id = "HAAS-NGC-MILL-07"
+kind = "words_together"
+triggers = ["G02", "G03"]
+when = "motion"
+first = ["R"]
+second = ["I", "J", "K"]
+fact = "An arc is given either by its centre (I/J/K) or by its radius R, not by both."
+source = { doc = "Mill-ProgrammingWorkbook-2015", page = 41 }
+
+[[rule]]
+id = "HAAS-NGC-MILL-08"
+kind = "full_circle_r"
+fact = "A full 360-degree arc must be given with I/J/K; R cannot describe it."
+source = { doc = "Mill-ProgrammingWorkbook-2015", page = 76 }
+
+[[rule]]
+id = "HAAS-NGC-MILL-09"
+kind = "requires_word"
+triggers = ["G73", "G74", "G76", "G77", "G81", "G82", "G83", "G84", "G85", "G86", "G89"]
+any_of = ["Z"]
+fact = "Each drilling, tapping and boring canned cycle needs the hole-bottom Z in the block that commands it (cycle pages 403 to 418; G81 cited)."
+source = { doc = "96-8210-RevV-2025-12", page = 409 }
+
+[[rule]]
+id = "HAAS-NGC-MILL-10"
+kind = "requires_word"
+triggers = ["M06"]
+any_of = ["T"]
+scope = "modal"
+fact = "A tool change M06 needs the tool number T in the same block or an earlier block."
+source = { doc = "Mill-ProgrammingWorkbook-2015", page = 125 }

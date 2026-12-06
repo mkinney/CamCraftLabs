@@ -1,0 +1,17 @@
+[package]
+name = "nc-lint"
+version = "0.1.0"
+description = "Check posted G-code against control dialect rules stored as data"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+# Rules are data (TOML files), so we need a TOML reader and derive-based decoding.
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+
+[[bin]]
+name = "nc-lint"
+path = "src/main.rs"
