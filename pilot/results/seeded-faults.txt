@@ -1,0 +1,44 @@
+## arc-centre: arc centre off by 0.5 mm (start and end radius differ)
+lint:
+  (nothing)
+read-back:
+  issue missing-move: no interpreter move ends at (-3.0000, 0.0000, -2.0000) (follows the interpreter error on this line)
+  issue interpreter-error: Radius to end of arc differs from radius to start: start=(X0.0000,Y-3.0000) center=(X0.0000,Y0.5000) end=(X-3.0000,Y0.0000) r1=3.5000 r2=3.0414 abs_err=0.4586 rel_err=13.1034% [G2 X-3. Y0. Z-2. I0. J3.5 F500.]
+## no-decimal: X without a decimal point (Fanuc reads 0.055 mm)
+lint:
+  error[FANUC-0IF-MC-01] no decimal point: X55 (source: D74F-0210-PB11-02.1-2018 p.98)
+read-back:
+  (nothing)
+## g73-no-q: peck cycle without Q
+lint:
+  error[FANUC-0IF-MC-06] G73 without a non-zero Q word in the block (source: B-64697EN/01 p.412)
+read-back:
+  issue missing-move: no interpreter move ends at (20.0000, 10.0000, -24.0000) (follows the interpreter error on this line)
+  issue interpreter-error: Q word missing with g73 [G73 X20. Y10. Z-24. R0. F60.]
+## two-m: two M codes in one block on Haas
+lint:
+  error[HAAS-NGC-MILL-02] 2 M words in one block (at most 1) (source: 96-8210-RevV-2025-12 p.236)
+read-back:
+  (nothing)
+## h-zero: G43 with H0
+lint:
+  error[HAAS-NGC-MILL-05] G43 without a non-zero H word in the block (source: 96-8210-RevV-2025-12 p.380)
+read-back:
+  (nothing)
+## r-and-ijk: arc with both R and I/J
+lint:
+  error[HAAS-NGC-MILL-07] G02 with both R and I (source: Mill-ProgrammingWorkbook-2015 p.41)
+read-back:
+  issue missing-move: no interpreter move ends at (0.0000, 23.0000, -2.0000) (follows the interpreter error on this line)
+  issue interpreter-error: Mixed radius ijk format for arc [G2 X0. Y23. Z-2. R3. I3. J0. F500.]
+## g28-in-cycle: G28 while the canned cycle is active
+lint:
+  error[FANUC-0IF-MC-07] G28 while a canned cycle is active (source: B-64697EN/01 p.412)
+read-back:
+  (nothing)
+## no-feed: first G01 without any F
+lint:
+  error[FANUC-0IF-MC-03] G01 without a F word in this or an earlier block (source: D74F-0210-PB11-02.1-2018 p.99)
+read-back:
+  issue missing-move: no interpreter move ends at (0.0000, 0.0000, -3.0000) (follows the interpreter error on this line)
+  issue interpreter-error: Cannot do g1 with zero feed rate [G01 X0. Y0. Z-3.]

@@ -1,0 +1,13 @@
+//! nc-lint: checks posted G-code against control dialect rules (facts from
+//! control manuals, kept as TOML data) and compares it with the moves of an
+//! independent RS-274/NGC interpreter run as an external program.
+
+pub mod canon;
+pub mod check;
+pub mod readback;
+pub mod rules;
+pub mod state;
+pub mod token;
+
+pub use check::{Finding, lint};
+pub use rules::{RuleSet, Severity};
