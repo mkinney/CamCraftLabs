@@ -8,7 +8,7 @@ Rules for each contributor, human or agent. The goal: code that can move into [N
 - Do not use Renishaw or Fanuc probing macro code.
 - Allowed sources: public G-code standards (RS-274, ISO 6983), machine-tool handbooks, control manuals (for behaviour only), published technical literature, and our own notes.
 - Control facts are written in our own words, with the manual and the page. Never commit manual text or the manuals themselves.
-- GPL tools (for example LinuxCNC `rs274`, CAMotics) are called as external programs in tests and harnesses only. Do not vendor or link GPL code.
+- GPL and LGPL tools (for example LinuxCNC `rs274`, CAMotics, OpenCAMLib) are called as external programs in tests and harnesses only, inside their own containers. Do not vendor GPL or LGPL code, and do not link it into our crates.
 - Each module has a one-line provenance comment: what it implements, and from which public source.
 
 ## Code (CamCraft conventions)
