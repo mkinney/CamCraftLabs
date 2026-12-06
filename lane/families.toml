@@ -1,0 +1,178 @@
+# Post families of a NeoTech/Camcraft checkout, for the nc-lint lane (CamCraftLabs#7).
+#
+# Each posted program under `roots` (file names matching `programs`) gets the
+# rule set of the first family whose pattern matches its path. A family without
+# `rules` is not linted: no rule set exists for that control yet. A program
+# that no family matches is listed as "not mapped" in the report, so a new post
+# directory shows up there instead of being linted with the wrong rules.
+#
+# `readback = true` puts the program into the non-blocking rs274 read-back job
+# (lane/readback.sh). Probing programs (G31, Macro B) and 5-axis programs
+# (G43.4) are left out of it: all the pilot's dialect noise was there
+# (docs/pilot-report.md). So are the two `arc_planes` goldens: CamCraft's
+# golden test (not the post) writes a marker comment before `%` on them, and
+# rs274 stops there. A noise entry for that error would also hide a post that
+# writes text before `%`, so the files are left out instead.
+#
+# Paths: `*` matches inside one path segment, `**` any number of segments.
+# Post of each golden directory: the directory name is the post id in
+# CamCraft's golden tests; the top-level goldens use the default Fanuc mill
+# post; `inverted/`, `pattern_folder/` and `program_entry/` name the post in
+# the file name (`fanuc_*`, `haas_*`).
+
+roots = ["crates/app/tests/golden/nc", "examples/catalog"]
+programs = ["*.nc", "*.ISO", "*.SBL", "*.SBR"]
+
+# --- Fanuc 0i-F mill ---------------------------------------------------------
+
+[[family]]
+patterns = ["crates/app/tests/golden/nc/arc_planes.nc"]
+rules = "fanuc-0if-mc"
+note = "Fanuc mill post, arc_planes: linted, not read back (the golden test writes a marker line before `%`, which rs274 rejects)"
+
+[[family]]
+patterns = [
+  "crates/app/tests/golden/nc/fanuc/probe_*.nc",
+  "examples/catalog/probing/**",
+]
+rules = "fanuc-0if-mc"
+note = "Fanuc mill post, probing (G31, Macro B): linted, not read back"
+
+[[family]]
+patterns = [
+  "crates/app/tests/golden/nc/multiaxis_*.nc",
+  "examples/catalog/multiaxis/five-axis/**",
+  "examples/catalog/multiaxis/indexed/**",
+]
+rules = "fanuc-0if-mc"
+note = "Fanuc mill post, tilt-head 5-axis: linted, not read back"
+
+[[family]]
+patterns = [
+  "crates/app/tests/golden/nc/fanuc/**",
+  "crates/app/tests/golden/nc/inch/fanuc/**",
+  "crates/app/tests/golden/nc/*/fanuc_*.nc",
+  "crates/app/tests/golden/nc/synth_fanuc.nc",
+  "examples/catalog/2d/**",
+  "examples/catalog/3d/**",
+]
+rules = "fanuc-0if-mc"
+readback = true
+note = "Fanuc mill post"
+
+# --- Haas NGC mill -----------------------------------------------------------
+
+[[family]]
+patterns = ["crates/app/tests/golden/nc/haas/arc_planes.nc"]
+rules = "haas-ngc-mill"
+note = "Haas mill post, arc_planes: linted, not read back (marker line before `%`, as above)"
+
+[[family]]
+patterns = ["crates/app/tests/golden/nc/haas/probe_*.nc"]
+rules = "haas-ngc-mill"
+note = "Haas mill post, probing: linted, not read back"
+
+[[family]]
+patterns = [
+  "crates/app/tests/golden/nc/haas/**",
+  "crates/app/tests/golden/nc/inch/haas/**",
+  "crates/app/tests/golden/nc/*/haas_*.nc",
+  "crates/app/tests/golden/nc/synth_haas.nc",
+]
+rules = "haas-ngc-mill"
+readback = true
+note = "Haas mill post"
+
+# --- LinuxCNC dialect: read-back baseline, no lint rule set yet --------------
+
+[[family]]
+patterns = [
+  "crates/app/tests/golden/nc/synth_tormach.nc",
+  "crates/app/tests/golden/nc/synth_linuxcnc.nc",
+  "examples/catalog/multiaxis/wrapped/**",
+]
+readback = true
+note = "Tormach / LinuxCNC post: no rule set yet; read-back baseline"
+
+# --- Other synthetic goldens (named by post), before the default-post entry ---
+
+[[family]]
+patterns = ["crates/app/tests/golden/nc/synth_*.nc"]
+note = "synthetic golden of a post without a rule set yet"
+
+# --- Top-level goldens: default Fanuc mill post ------------------------------
+
+[[family]]
+patterns = ["crates/app/tests/golden/nc/*.nc"]
+rules = "fanuc-0if-mc"
+readback = true
+note = "Fanuc mill post (default post of the golden tests)"
+
+# --- Posts without a rule set yet --------------------------------------------
+
+[[family]]
+patterns = ["crates/app/tests/golden/nc/doosan-dnm/**", "crates/app/tests/golden/nc/inch/doosan-dnm/**"]
+note = "Doosan DNM post: no rule set yet"
+
+[[family]]
+patterns = ["crates/app/tests/golden/nc/mazak/**", "crates/app/tests/golden/nc/inch/mazak/**"]
+note = "Mazak post: no rule set yet"
+
+[[family]]
+patterns = [
+  "crates/app/tests/golden/nc/sinumerik/**",
+  "crates/app/tests/golden/nc/inch/sinumerik/**",
+  "crates/app/tests/golden/nc/sinumerik-810m/**",
+]
+note = "Sinumerik post: no rule set yet (other syntax)"
+
+[[family]]
+patterns = ["crates/app/tests/golden/nc/heidenhain/**"]
+note = "Heidenhain post: no rule set yet (other syntax)"
+
+[[family]]
+patterns = [
+  "crates/app/tests/golden/nc/tormach/**",
+  "crates/app/tests/golden/nc/inch/tormach/**",
+  "crates/app/tests/golden/nc/linuxcnc/**",
+  "crates/app/tests/golden/nc/mach3/**",
+  "crates/app/tests/golden/nc/mach4/**",
+]
+note = "LinuxCNC / Mach post: no rule set yet"
+
+[[family]]
+patterns = [
+  "crates/app/tests/golden/nc/grbl/**",
+  "crates/app/tests/golden/nc/grblhal/**",
+  "crates/app/tests/golden/nc/grbl-laser/**",
+  "crates/app/tests/golden/nc/fluidnc/**",
+  "crates/app/tests/golden/nc/tinyg/**",
+  "crates/app/tests/golden/nc/carvera/**",
+  "crates/app/tests/golden/nc/richauto/**",
+]
+note = "hobby / router post (Grbl and kin): no rule set yet"
+
+[[family]]
+patterns = [
+  "crates/app/tests/golden/nc/fanuc-lathe/**",
+  "crates/app/tests/golden/nc/inch/fanuc-lathe/**",
+  "crates/app/tests/golden/nc/tormach-lathe/**",
+  "examples/catalog/turning/**",
+]
+note = "lathe post: no rule set yet (mill rules only)"
+
+[[family]]
+patterns = ["crates/app/tests/golden/nc/tormach-plasma/**"]
+note = "plasma post: no rule set yet"
+
+[[family]]
+patterns = [
+  "crates/app/tests/golden/nc/agie-native/**",
+  "crates/app/tests/golden/nc/sodick-wire/**",
+  "crates/app/tests/golden/nc/sodick-ln2w/**",
+  "crates/app/tests/golden/nc/wire-iso/**",
+  "crates/app/tests/golden/nc/sinker-iso/**",
+  "crates/app/tests/golden/nc/g-edm/**",
+  "examples/catalog/edm/**",
+]
+note = "EDM post: no rule set yet"
