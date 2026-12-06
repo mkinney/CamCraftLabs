@@ -32,7 +32,7 @@ For all of CamCraft's posted programs, the pilot does this in two steps:
 
 ```sh
 pilot/rs274-readback.sh <docker-host|-> <camcraft-commit> > rs274-output.txt   # rs274 in a throwaway Docker container
-python3 -I pilot/run-pilot.py <camcraft-checkout> rs274-output.txt               # splits the output per program, runs lint and readback
+python3 -I pilot/run-pilot.py <camcraft-checkout> rs274-output.txt               # same commit as above; splits the output per program, runs lint and readback
 ```
 
 `run-pilot.py` writes the results to `pilot/results/`. The noise list holds the known dialect differences that are not faults.
@@ -77,7 +77,7 @@ Everything in this repository comes from CamCraft or from public, citable source
 
 - **Posted programs and post scripts.** Every posted program (`.nc`) and every post script (`.cps`) named or tested here is CamCraft's own: the post scripts in [`assets/posts/`](https://github.com/NeoTech/Camcraft/tree/main/assets/posts) and the programs that CamCraft posts from its own test cases and examples. CamCraft writes its post scripts clean-room; `.cps` is only the file extension that CamCraft uses. No post processor, posted program or other output of Autodesk Fusion, HSMWorks or any other CAM product is read, used or tested here.
 - **Control facts.** Control facts come from the controls' published manuals and documentation (for behaviour only), written in our own words with the document and the page. No manual is committed, and each note is checked so that it copies no long phrase from a manual.
-- **External tools.** Copyleft tools (GPL or LGPL) (for example LinuxCNC `rs274`) run only as separate programs in test harnesses. Their code is not copied or linked.
+- **External tools.** Copyleft tools, under GPL or LGPL (for example LinuxCNC `rs274`), run only as separate programs in test harnesses, inside their own containers. Their code is not copied into this repository or linked into our crates.
 - **Vendor names.** A product name appears here only to say what is excluded (for example in a clean-room filter that rejects such sources), or as the name of a control that a fact describes.
 
 ## Rules
