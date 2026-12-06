@@ -10,6 +10,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | In review ([PR #12](https://github.com/mkinney/CamCraftLabs/pull/12)) |
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | In review ([PR #11](https://github.com/mkinney/CamCraftLabs/pull/11)) |
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) from accepted reports, with software checks beside it | Prototype, local page only (CamCraftLabs#39) |
+| [`review-card`, `review-tui`](docs/review-tui.md) | Evidence card of a CamCraft PR head (output diff, risk class, checks, reviews) and a terminal UI for the maintainer's merge decisions; sign, hold and ask are dry runs | In review (CamCraftLabs#31, part 1 and the dry-run TUI) |
 | `cl-check` | Independent gouge check of 3-axis toolpaths | Pilot in review ([PR #21](https://github.com/mkinney/CamCraftLabs/pull/21), [report](docs/clcheck-report.md)) |
 
 ### nc-lint

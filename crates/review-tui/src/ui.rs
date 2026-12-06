@@ -1,0 +1,251 @@
+//! Drawing (CamCraftLabs#31): the queue, the card, the diff, the toolpath
+//! view and the confirmation line, with ratatui widgets.
+
+use ratatui::Frame;
+use ratatui::layout::{Constraint, Layout};
+use ratatui::style::{Color, Modifier, Style};
+use ratatui::text::{Line, Span};
+use ratatui::widgets::{Block, Borders, List, ListItem, ListState, Paragraph, Wrap};
+use review_card::Risk;
+use review_card::card::{Card, Status};
+use review_card::checks::CheckStatus;
+
+use crate::app::{App, Entry, InputKind, Mode};
+use crate::post::{dry_run, parse_iso};
+
+fn age(now: u64, e: &Entry) -> String {
+    let t = e.card.meta.as_ref().and_then(|m| parse_iso(&m.created_at));
+    match t {
+        Some(t) if now >= t => {
+            let h = (now - t) / 3600;
+            if h >= 48 {
+                format!("{}d", h / 24)
+            } else {
+                format!("{h}h")
+            }
+        }
+        _ => "?".to_string(),
+    }
+}
+
+fn ci(e: &Entry) -> String {
+    e.card.meta.as_ref().map_or("ci ?".to_string(), |m| {
+        let c = &m.ci;
+        if c.failed > 0 {
+            format!("ci FAIL {}", c.failed)
+        } else if c.pending > 0 {
+            "ci wait".to_string()
+        } else {
+            "ci ok".to_string()
+        }
+    })
+}
+
+fn risk_style(r: Risk) -> Style {
+    match r {
+        Risk::A => Style::default().fg(Color::Green),
+        Risk::B => Style::default().fg(Color::Yellow),
+    }
+}
+
+pub fn draw(f: &mut Frame, app: &App) {
+    let rows = Layout::vertical([Constraint::Min(3), Constraint::Length(3)]).split(f.area());
+    match &app.mode {
+        Mode::Detail => detail(f, rows[0], app),
+        Mode::Diff => diff(f, rows[0], app),
+        Mode::Toolpath => toolpath(f, rows[0], app),
+        _ => queue(f, rows[0], app),
+    }
+    footer(f, rows[1], app);
+}
+
+fn queue(f: &mut Frame, area: ratatui::layout::Rect, app: &App) {
+    let vis = app.visible();
+    let items: Vec<ListItem> = vis
+        .iter()
+        .map(|e| {
+            let c = &e.card;
+            let mark = if app.marked.contains(&c.pr) {
+                "[x]"
+            } else {
+                "[ ]"
+            };
+            let m = c.meta.as_ref();
+            let line = format!(
+                "{mark} {:?} #{:<5} {:>4} {:<8} rev {} {:<40}",
+                c.risk,
+                c.pr,
+                age(app.now, e),
+                ci(e),
+                c.reviews.as_ref().map_or(0, |r| r.counted),
+                m.map_or("", |m| m.title.as_str()),
+            );
+            ListItem::new(Line::styled(line, risk_style(c.risk)))
+        })
+        .collect();
+    let title = format!(
+        " Queue: {} of {} PRs, filter `{}` ",
+        vis.len(),
+        app.entries.len(),
+        app.filter
+    );
+    let list = List::new(items)
+        .block(Block::default().borders(Borders::ALL).title(title))
+        .highlight_style(Style::default().add_modifier(Modifier::REVERSED));
+    f.render_stateful_widget(
+        list,
+        area,
+        &mut ListState::default().with_selected(Some(app.sel)),
+    );
+}
+
+fn card_lines(c: &Card) -> Vec<Line<'static>> {
+    let mut v = Vec::new();
+    if let Some(m) = &c.meta {
+        v.push(Line::from(format!("#{} {}", c.pr, m.title)));
+        v.push(Line::from(format!(
+            "author {} · created {} · labels {}",
+            m.author,
+            m.created_at,
+            m.labels.join(", ")
+        )));
+    }
+    v.push(Line::from(format!("head {}", c.head)));
+    v.push(Line::from(vec![
+        Span::raw("risk class "),
+        Span::styled(
+            format!("{:?}", c.risk),
+            risk_style(c.risk).add_modifier(Modifier::BOLD),
+        ),
+        Span::raw(match c.risk {
+            Risk::A => "  (all output byte-identical, or refusals only)",
+            Risk::B => "  (output changed)",
+        }),
+    ]));
+    let n = &c.counts;
+    v.push(Line::from(format!(
+        "outputs {}: {} identical, {} changed, {} added, {} removed",
+        n.total, n.identical, n.changed, n.added, n.removed
+    )));
+    for o in c.outputs.iter().filter(|o| o.status != Status::Identical) {
+        v.push(Line::from(format!(
+            "  {:?} {} (+{} -{})",
+            o.status, o.path, o.added, o.removed
+        )));
+    }
+    v.push(Line::from("checks"));
+    for k in &c.checks {
+        let (tag, col) = match k.status {
+            CheckStatus::Pass => ("pass", Color::Green),
+            CheckStatus::Fail => ("FAIL", Color::Red),
+            CheckStatus::NotRun => ("not run", Color::DarkGray),
+        };
+        v.push(Line::from(vec![
+            Span::raw(format!("  {}: ", k.name)),
+            Span::styled(tag, Style::default().fg(col)),
+            Span::raw(format!(" - {}", k.detail)),
+        ]));
+        for file in k.files.iter().filter(|x| x.errors + x.warnings > 0) {
+            v.push(Line::from(format!("    {} ({})", file.path, file.rules)));
+            v.extend(
+                file.findings
+                    .iter()
+                    .map(|l| Line::from(format!("      {l}"))),
+            );
+        }
+    }
+    match &c.reviews {
+        Some(r) => {
+            v.push(Line::from(format!(
+                "reviews at this head: {} (collaborators not checked)",
+                r.counted
+            )));
+            for e in &r.entries {
+                let at = if e.at_head { "this head" } else { "other head" };
+                v.push(Line::from(format!(
+                    "  {} {} [{}] {}",
+                    e.author,
+                    e.state,
+                    at,
+                    e.verdict.clone().unwrap_or_default()
+                )));
+                v.extend(e.excerpt.iter().map(|l| Line::from(format!("      {l}"))));
+            }
+        }
+        None => v.push(Line::from("reviews: not fetched")),
+    }
+    v
+}
+
+fn detail(f: &mut Frame, area: ratatui::layout::Rect, app: &App) {
+    let lines = app
+        .current()
+        .map(|e| card_lines(&e.card))
+        .unwrap_or_default();
+    let p = Paragraph::new(lines)
+        .block(Block::default().borders(Borders::ALL).title(" Card "))
+        .wrap(Wrap { trim: false })
+        .scroll((app.scroll, 0));
+    f.render_widget(p, area);
+}
+
+fn diff(f: &mut Frame, area: ratatui::layout::Rect, app: &App) {
+    let lines: Vec<Line> = app
+        .diff_text()
+        .lines()
+        .map(|l| {
+            let col = match l.chars().next() {
+                Some('+') => Color::Green,
+                Some('-') => Color::Red,
+                Some('=' | '@') => Color::Cyan,
+                _ => Color::Reset,
+            };
+            Line::styled(l.to_string(), Style::default().fg(col))
+        })
+        .collect();
+    let p = Paragraph::new(lines)
+        .block(
+            Block::default()
+                .borders(Borders::ALL)
+                .title(" NC diff of the changed outputs "),
+        )
+        .scroll((app.scroll, 0));
+    f.render_widget(p, area);
+}
+
+fn toolpath(f: &mut Frame, area: ratatui::layout::Rect, app: &App) {
+    let text = match app.current().map(|e| &e.card.pictures) {
+        Some(p) if !p.files.is_empty() => format!("{} image file(s): {}", p.files.len(), p.files.join(", ")),
+        _ => "No before/after toolpath images for this head yet: the card generator\ndoes not render them (CamCraftLabs#31, part 1 remainder).\nThe NC diff is on `d`.".to_string(),
+    };
+    let p = Paragraph::new(text).block(Block::default().borders(Borders::ALL).title(" Toolpath "));
+    f.render_widget(p, area);
+}
+
+fn footer(f: &mut Frame, area: ratatui::layout::Rect, app: &App) {
+    let text = match &app.mode {
+        Mode::Input(k, t) => {
+            let what = match k {
+                InputKind::Filter => "filter",
+                InputKind::Words => "your words for the sign line",
+                InputKind::BatchWords => "your words for all marked PRs",
+                InputKind::Question => "your question",
+            };
+            format!("{what}: {t}_   (Enter ok, Esc cancel)")
+        }
+        Mode::Confirm(actions) => {
+            let shown: Vec<String> = actions
+                .iter()
+                .filter_map(|a| dry_run(a, &app.date).ok())
+                .map(|l| l.join(" "))
+                .collect();
+            format!("{}  [y] record dry run  [n] cancel", shown.join(" | "))
+        }
+        _ if !app.message.is_empty() => app.message.clone(),
+        _ => "j/k move  / filter  Enter card  d diff  v toolpath  s sign  S sign marked  space mark  h hold  a ask  q quit  (DRY RUN: nothing is posted)".to_string(),
+    };
+    let p = Paragraph::new(text)
+        .wrap(Wrap { trim: false })
+        .block(Block::default().borders(Borders::ALL));
+    f.render_widget(p, area);
+}
