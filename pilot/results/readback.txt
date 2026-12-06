@@ -1,0 +1,190 @@
+examples/catalog/2d/adaptive-pocket/adaptive-pocket.nc: summary: 13316 of 13316 commanded moves matched; interpreter printed 13322 moves
+examples/catalog/2d/contour-tabs/contour-tabs.nc: summary: 106 of 106 commanded moves matched; interpreter printed 110 moves
+examples/catalog/2d/edge-work/edge-work.nc: summary: 34 of 34 commanded moves matched; interpreter printed 44 moves
+examples/catalog/2d/first-part/first-part.nc: summary: 296 of 296 commanded moves matched; interpreter printed 320 moves
+examples/catalog/2d/hole-work/hole-work.nc: summary: 235 of 235 commanded moves matched; interpreter printed 257 moves
+examples/catalog/2d/slots/slots.nc: summary: 834 of 834 commanded moves matched; interpreter printed 840 moves
+examples/catalog/3d/rest/rest.nc: summary: 2366 of 2366 commanded moves matched; interpreter printed 2372 moves
+examples/catalog/3d/rough-finish/rough-finish.nc: summary: 3289 of 3289 commanded moves matched; interpreter printed 3297 moves
+examples/catalog/probing/probe-face/probe-face.nc:12: noise[probe-g31] interpreter-error: Unknown g code used [G31 X0. Y0. Z18. F300.]
+examples/catalog/probing/probe-face/probe-face.nc:13: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5063-18]GT0.001]THEN#3000=3(PROBE HIT ON POSITIONING)]
+examples/catalog/probing/probe-face/probe-face.nc:14: noise[probe-g31] interpreter-error: Unknown g code used [G31 X0. Y0. Z12. F300.]
+examples/catalog/probing/probe-face/probe-face.nc:15: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5063-12]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+examples/catalog/probing/probe-face/probe-face.nc:18: noise[probe-g31] interpreter-error: Unknown g code used [G31 X0. Y0. Z12. F30.]
+examples/catalog/probing/probe-face/probe-face.nc:19: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5063-12]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+examples/catalog/probing/probe-face/probe-face.nc:25: noise[probe-g31] interpreter-error: Unknown g code used [G31 X0. Y0. Z38. F300.]
+examples/catalog/probing/probe-face/probe-face.nc:26: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5063-38]GT0.001]THEN#3000=3(PROBE HIT ON POSITIONING)]
+examples/catalog/probing/probe-face/probe-face.nc:27: noise[macro-bare-expression] interpreter-error: Bad character '-' used [#190=#102-13]
+examples/catalog/probing/probe-face/probe-face.nc:28: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#190]GT0.5]THEN#3000=1(PROBE Z OUT OF TOLERANCE)]
+examples/catalog/probing/probe-face/probe-face.nc: summary: 41 of 41 commanded moves matched; interpreter printed 49 moves
+examples/catalog/multiaxis/five-axis/five-axis.nc:11: noise[tcp-g43.4] interpreter-error: Unknown g code used [G43.4 H01]
+examples/catalog/multiaxis/five-axis/five-axis.nc:1348: noise[tcp-g43.4] interpreter-error: Unknown g code used [G43.4 H01]
+examples/catalog/multiaxis/five-axis/five-axis.nc:2202: noise[tcp-g43.4] interpreter-error: Unknown g code used [G43.4 H01]
+examples/catalog/multiaxis/five-axis/five-axis.nc: summary: 3513 of 3513 commanded moves matched; interpreter printed 3523 moves
+examples/catalog/multiaxis/indexed/indexed.nc:11: noise[tcp-g43.4] interpreter-error: Unknown g code used [G43.4 H01]
+examples/catalog/multiaxis/indexed/indexed.nc:62: noise[tcp-g43.4] interpreter-error: Unknown g code used [G43.4 H01]
+examples/catalog/multiaxis/indexed/indexed.nc:90: noise[tcp-g43.4] interpreter-error: Unknown g code used [G43.4 H01]
+examples/catalog/multiaxis/indexed/indexed.nc: summary: 3599 of 3599 commanded moves matched; interpreter printed 3609 moves
+examples/catalog/multiaxis/wrapped/wrapped.nc: summary: 10574 of 10574 commanded moves matched; interpreter printed 10587 moves
+crates/app/tests/golden/nc/arc_planes.nc:2: issue interpreter-error: Bad character '%' used [%]
+crates/app/tests/golden/nc/arc_planes.nc: summary: 10 of 10 commanded moves matched; interpreter printed 14 moves
+crates/app/tests/golden/nc/contour_control_comp.nc: summary: 22 of 22 commanded moves matched; interpreter printed 26 moves
+crates/app/tests/golden/nc/contour_disc_hole.nc: summary: 47 of 47 commanded moves matched; interpreter printed 51 moves
+crates/app/tests/golden/nc/contour_plate_with_hole.nc: summary: 51 of 51 commanded moves matched; interpreter printed 55 moves
+crates/app/tests/golden/nc/contour_tangential_lead.nc: summary: 47 of 47 commanded moves matched; interpreter printed 51 moves
+crates/app/tests/golden/nc/contour_wear_comp.nc: summary: 30 of 30 commanded moves matched; interpreter printed 34 moves
+crates/app/tests/golden/nc/drill_peck.nc: summary: 5 of 5 commanded moves matched; interpreter printed 13 moves
+crates/app/tests/golden/nc/drill_plate.nc: summary: 9 of 9 commanded moves matched; interpreter printed 17 moves
+crates/app/tests/golden/nc/face_square_40x40.nc: summary: 13 of 13 commanded moves matched; interpreter printed 17 moves
+crates/app/tests/golden/nc/face_square_40x40_stepped.nc: summary: 37 of 37 commanded moves matched; interpreter printed 41 moves
+crates/app/tests/golden/nc/multiaxis_deburr_tilthead.nc:29: noise[tcp-g43.4] interpreter-error: Unknown g code used [G43.4 H01]
+crates/app/tests/golden/nc/multiaxis_deburr_tilthead.nc: summary: 45 of 45 commanded moves matched; interpreter printed 54 moves
+crates/app/tests/golden/nc/pocket_waterline_plate_with_island.nc: summary: 39 of 39 commanded moves matched; interpreter printed 43 moves
+crates/app/tests/golden/nc/pocket_zigzag_plate_with_island.nc: summary: 265 of 265 commanded moves matched; interpreter printed 269 moves
+crates/app/tests/golden/nc/slot_fullwidth_centerline.nc: summary: 11 of 11 commanded moves matched; interpreter printed 15 moves
+crates/app/tests/golden/nc/slot_wide_channel_rows.nc: summary: 26 of 26 commanded moves matched; interpreter printed 30 moves
+crates/app/tests/golden/nc/tap_plate.nc: summary: 5 of 5 commanded moves matched; interpreter printed 11 moves
+crates/app/tests/golden/nc/thread_mill_external_m8_multi_form.nc: summary: 36 of 36 commanded moves matched; interpreter printed 42 moves
+crates/app/tests/golden/nc/thread_mill_m8_multi_form.nc: summary: 25 of 25 commanded moves matched; interpreter printed 33 moves
+crates/app/tests/golden/nc/trace_plate_with_hole.nc: summary: 33 of 33 commanded moves matched; interpreter printed 37 moves
+crates/app/tests/golden/nc/trochoid_slot_small.nc: summary: 80 of 80 commanded moves matched; interpreter printed 84 moves
+crates/app/tests/golden/nc/synth_fanuc.nc: summary: 25 of 25 commanded moves matched; interpreter printed 64 moves
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc:12: noise[probe-g31] interpreter-error: Unknown g code used [G31 X30. Y30. Z25. F300.]
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc:13: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5063-25]GT0.001]THEN#3000=3(PROBE HIT ON POSITIONING)]
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc:14: noise[probe-g31] interpreter-error: Unknown g code used [G31 X30. Y30. Z15. F300.]
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc:15: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5063-15]GT0.001]THEN#3000=3(PROBE HIT ON POSITIONING)]
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc:16: noise[probe-g31] interpreter-error: Unknown g code used [G31 X43. Y30. Z15. F300.]
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc:17: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5061-43]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc:20: noise[probe-g31] interpreter-error: Unknown g code used [G31 X43. Y30. Z15. F30.]
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc:21: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5061-43]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc:27: noise[probe-g31] interpreter-error: Unknown g code used [G31 X17. Y30. Z15. F300.]
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc:28: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5061-17]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc:31: noise[probe-g31] interpreter-error: Unknown g code used [G31 X17. Y30. Z15. F30.]
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc:32: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5061-17]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc:38: noise[probe-g31] interpreter-error: Unknown g code used [G31 X30. Y43. Z15. F300.]
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc:39: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5062-43]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc:42: noise[probe-g31] interpreter-error: Unknown g code used [G31 X30. Y43. Z15. F30.]
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc:43: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5062-43]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc:49: noise[probe-g31] interpreter-error: Unknown g code used [G31 X30. Y17. Z15. F300.]
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc:50: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5062-17]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc:53: noise[probe-g31] interpreter-error: Unknown g code used [G31 X30. Y17. Z15. F30.]
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc:54: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5062-17]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc:60: noise[probe-g31] interpreter-error: Unknown g code used [G31 X30. Y30. Z50. F300.]
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc:61: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5063-50]GT0.001]THEN#3000=3(PROBE HIT ON POSITIONING)]
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc:62: noise[macro-bare-expression] interpreter-error: Bad character '-' used [#190=[[#100+#103]/2]-30]
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc:63: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#190]GT0.5]THEN#3000=1(PROBE X OUT OF TOLERANCE)]
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc:64: noise[macro-bare-expression] interpreter-error: Bad character '-' used [#191=[[#107+#110]/2]-30]
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc:65: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#191]GT0.5]THEN#3000=1(PROBE Y OUT OF TOLERANCE)]
+crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc: summary: 2 of 2 commanded moves matched; interpreter printed 14 moves
+crates/app/tests/golden/nc/fanuc/probe_corner.nc:12: noise[probe-g31] interpreter-error: Unknown g code used [G31 X-7. Y5. Z25. F300.]
+crates/app/tests/golden/nc/fanuc/probe_corner.nc:13: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5063-25]GT0.001]THEN#3000=3(PROBE HIT ON POSITIONING)]
+crates/app/tests/golden/nc/fanuc/probe_corner.nc:14: noise[probe-g31] interpreter-error: Unknown g code used [G31 X-7. Y5. Z15. F300.]
+crates/app/tests/golden/nc/fanuc/probe_corner.nc:15: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5063-15]GT0.001]THEN#3000=3(PROBE HIT ON POSITIONING)]
+crates/app/tests/golden/nc/fanuc/probe_corner.nc:16: noise[probe-g31] interpreter-error: Unknown g code used [G31 X3. Y5. Z15. F300.]
+crates/app/tests/golden/nc/fanuc/probe_corner.nc:17: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5061-3]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+crates/app/tests/golden/nc/fanuc/probe_corner.nc:20: noise[probe-g31] interpreter-error: Unknown g code used [G31 X3. Y5. Z15. F30.]
+crates/app/tests/golden/nc/fanuc/probe_corner.nc:21: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5061-3]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+crates/app/tests/golden/nc/fanuc/probe_corner.nc:27: noise[probe-g31] interpreter-error: Unknown g code used [G31 X-7. Y5. Z50. F300.]
+crates/app/tests/golden/nc/fanuc/probe_corner.nc:28: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5063-50]GT0.001]THEN#3000=3(PROBE HIT ON POSITIONING)]
+crates/app/tests/golden/nc/fanuc/probe_corner.nc:30: noise[probe-g31] interpreter-error: Unknown g code used [G31 X5. Y-7. Z15. F300.]
+crates/app/tests/golden/nc/fanuc/probe_corner.nc:31: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5063-15]GT0.001]THEN#3000=3(PROBE HIT ON POSITIONING)]
+crates/app/tests/golden/nc/fanuc/probe_corner.nc:32: noise[probe-g31] interpreter-error: Unknown g code used [G31 X5. Y3. Z15. F300.]
+crates/app/tests/golden/nc/fanuc/probe_corner.nc:33: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5062-3]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+crates/app/tests/golden/nc/fanuc/probe_corner.nc:36: noise[probe-g31] interpreter-error: Unknown g code used [G31 X5. Y3. Z15. F30.]
+crates/app/tests/golden/nc/fanuc/probe_corner.nc:37: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5062-3]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+crates/app/tests/golden/nc/fanuc/probe_corner.nc:43: noise[probe-g31] interpreter-error: Unknown g code used [G31 X5. Y-7. Z50. F300.]
+crates/app/tests/golden/nc/fanuc/probe_corner.nc:44: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5063-50]GT0.001]THEN#3000=3(PROBE HIT ON POSITIONING)]
+crates/app/tests/golden/nc/fanuc/probe_corner.nc:45: noise[macro-bare-expression] interpreter-error: Bad character '+' used [#190=#100+2]
+crates/app/tests/golden/nc/fanuc/probe_corner.nc:46: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#190]GT0.5]THEN#3000=1(PROBE X OUT OF TOLERANCE)]
+crates/app/tests/golden/nc/fanuc/probe_corner.nc:47: noise[macro-bare-expression] interpreter-error: Bad character '+' used [#191=#104+2]
+crates/app/tests/golden/nc/fanuc/probe_corner.nc:48: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#191]GT0.5]THEN#3000=1(PROBE Y OUT OF TOLERANCE)]
+crates/app/tests/golden/nc/fanuc/probe_corner.nc: summary: 3 of 3 commanded moves matched; interpreter printed 11 moves
+crates/app/tests/golden/nc/fanuc/probe_corner_negative.nc:12: noise[probe-g31] interpreter-error: Unknown g code used [G31 X-22. Y-5. Z25. F300.]
+crates/app/tests/golden/nc/fanuc/probe_corner_negative.nc:13: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5063-25]GT0.001]THEN#3000=3(PROBE HIT ON POSITIONING)]
+crates/app/tests/golden/nc/fanuc/probe_corner_negative.nc:14: noise[probe-g31] interpreter-error: Unknown g code used [G31 X-22. Y-5. Z15. F300.]
+crates/app/tests/golden/nc/fanuc/probe_corner_negative.nc:15: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5063-15]GT0.001]THEN#3000=3(PROBE HIT ON POSITIONING)]
+crates/app/tests/golden/nc/fanuc/probe_corner_negative.nc:16: noise[probe-g31] interpreter-error: Unknown g code used [G31 X-12. Y-5. Z15. F300.]
+crates/app/tests/golden/nc/fanuc/probe_corner_negative.nc:17: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5061+12]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+crates/app/tests/golden/nc/fanuc/probe_corner_negative.nc:20: noise[probe-g31] interpreter-error: Unknown g code used [G31 X-12. Y-5. Z15. F30.]
+crates/app/tests/golden/nc/fanuc/probe_corner_negative.nc:21: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5061+12]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+crates/app/tests/golden/nc/fanuc/probe_corner_negative.nc:27: noise[probe-g31] interpreter-error: Unknown g code used [G31 X-22. Y-5. Z50. F300.]
+crates/app/tests/golden/nc/fanuc/probe_corner_negative.nc:28: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5063-50]GT0.001]THEN#3000=3(PROBE HIT ON POSITIONING)]
+crates/app/tests/golden/nc/fanuc/probe_corner_negative.nc:30: noise[probe-g31] interpreter-error: Unknown g code used [G31 X-10. Y-17. Z15. F300.]
+crates/app/tests/golden/nc/fanuc/probe_corner_negative.nc:31: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5063-15]GT0.001]THEN#3000=3(PROBE HIT ON POSITIONING)]
+crates/app/tests/golden/nc/fanuc/probe_corner_negative.nc:32: noise[probe-g31] interpreter-error: Unknown g code used [G31 X-10. Y-7. Z15. F300.]
+crates/app/tests/golden/nc/fanuc/probe_corner_negative.nc:33: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5062+7]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+crates/app/tests/golden/nc/fanuc/probe_corner_negative.nc:36: noise[probe-g31] interpreter-error: Unknown g code used [G31 X-10. Y-7. Z15. F30.]
+crates/app/tests/golden/nc/fanuc/probe_corner_negative.nc:37: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5062+7]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+crates/app/tests/golden/nc/fanuc/probe_corner_negative.nc:43: noise[probe-g31] interpreter-error: Unknown g code used [G31 X-10. Y-17. Z50. F300.]
+crates/app/tests/golden/nc/fanuc/probe_corner_negative.nc:44: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5063-50]GT0.001]THEN#3000=3(PROBE HIT ON POSITIONING)]
+crates/app/tests/golden/nc/fanuc/probe_corner_negative.nc:45: noise[macro-bare-expression] interpreter-error: Bad character '+' used [#190=#100+17]
+crates/app/tests/golden/nc/fanuc/probe_corner_negative.nc:46: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#190]GT0.5]THEN#3000=1(PROBE X OUT OF TOLERANCE)]
+crates/app/tests/golden/nc/fanuc/probe_corner_negative.nc:47: noise[macro-bare-expression] interpreter-error: Bad character '+' used [#191=#104+12]
+crates/app/tests/golden/nc/fanuc/probe_corner_negative.nc:48: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#191]GT0.5]THEN#3000=1(PROBE Y OUT OF TOLERANCE)]
+crates/app/tests/golden/nc/fanuc/probe_corner_negative.nc: summary: 3 of 3 commanded moves matched; interpreter printed 11 moves
+crates/app/tests/golden/nc/fanuc/probe_edge_negative_x.nc:12: noise[probe-g31] interpreter-error: Unknown g code used [G31 X-22. Y5. Z25. F300.]
+crates/app/tests/golden/nc/fanuc/probe_edge_negative_x.nc:13: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5063-25]GT0.001]THEN#3000=3(PROBE HIT ON POSITIONING)]
+crates/app/tests/golden/nc/fanuc/probe_edge_negative_x.nc:14: noise[probe-g31] interpreter-error: Unknown g code used [G31 X-22. Y5. Z15. F300.]
+crates/app/tests/golden/nc/fanuc/probe_edge_negative_x.nc:15: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5063-15]GT0.001]THEN#3000=3(PROBE HIT ON POSITIONING)]
+crates/app/tests/golden/nc/fanuc/probe_edge_negative_x.nc:16: noise[probe-g31] interpreter-error: Unknown g code used [G31 X-12. Y5. Z15. F300.]
+crates/app/tests/golden/nc/fanuc/probe_edge_negative_x.nc:17: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5061+12]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+crates/app/tests/golden/nc/fanuc/probe_edge_negative_x.nc:20: noise[probe-g31] interpreter-error: Unknown g code used [G31 X-12. Y5. Z15. F30.]
+crates/app/tests/golden/nc/fanuc/probe_edge_negative_x.nc:21: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5061+12]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+crates/app/tests/golden/nc/fanuc/probe_edge_negative_x.nc:27: noise[probe-g31] interpreter-error: Unknown g code used [G31 X-22. Y5. Z50. F300.]
+crates/app/tests/golden/nc/fanuc/probe_edge_negative_x.nc:28: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5063-50]GT0.001]THEN#3000=3(PROBE HIT ON POSITIONING)]
+crates/app/tests/golden/nc/fanuc/probe_edge_negative_x.nc:29: noise[macro-bare-expression] interpreter-error: Bad character '+' used [#190=#100+17]
+crates/app/tests/golden/nc/fanuc/probe_edge_negative_x.nc:30: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#190]GT0.5]THEN#3000=1(PROBE X OUT OF TOLERANCE)]
+crates/app/tests/golden/nc/fanuc/probe_edge_negative_x.nc: summary: 2 of 2 commanded moves matched; interpreter printed 8 moves
+crates/app/tests/golden/nc/inch/fanuc/contour_plate_with_hole.nc: summary: 51 of 51 commanded moves matched; interpreter printed 55 moves
+crates/app/tests/golden/nc/inch/fanuc/drill_peck.nc: summary: 5 of 5 commanded moves matched; interpreter printed 13 moves
+crates/app/tests/golden/nc/synth_haas.nc:38: noise[haas-g83-dwell-p] missing-move: no interpreter move ends at (60.0000, 40.0000, -35.0000) (follows the interpreter error on this line)
+crates/app/tests/golden/nc/synth_haas.nc:38: noise[haas-g83-dwell-p] interpreter-error: P word with no G2 G3 G4 G10 G64 G5 G5.2 G76 G82 G86 G88 G89 or M50 M51 M52 M53 M62 M63 M64 M65 M66 M98 or user M code to use it [G83 X60. Y40. Z-35. R-3. Q8. P0 F90.]
+crates/app/tests/golden/nc/synth_haas.nc: summary: 24 of 25 commanded moves matched; interpreter printed 53 moves
+crates/app/tests/golden/nc/haas/arc_planes.nc:2: issue interpreter-error: Bad character '%' used [%]
+crates/app/tests/golden/nc/haas/arc_planes.nc: summary: 10 of 10 commanded moves matched; interpreter printed 15 moves
+crates/app/tests/golden/nc/haas/contour_control_comp.nc: summary: 22 of 22 commanded moves matched; interpreter printed 27 moves
+crates/app/tests/golden/nc/haas/contour_disc_hole.nc: summary: 47 of 47 commanded moves matched; interpreter printed 52 moves
+crates/app/tests/golden/nc/haas/contour_plate_with_hole.nc: summary: 51 of 51 commanded moves matched; interpreter printed 56 moves
+crates/app/tests/golden/nc/haas/contour_tangential_lead.nc: summary: 47 of 47 commanded moves matched; interpreter printed 52 moves
+crates/app/tests/golden/nc/haas/contour_wear_comp.nc: summary: 30 of 30 commanded moves matched; interpreter printed 35 moves
+crates/app/tests/golden/nc/haas/drill_peck.nc: summary: 5 of 5 commanded moves matched; interpreter printed 14 moves
+crates/app/tests/golden/nc/haas/drill_plate.nc: summary: 9 of 9 commanded moves matched; interpreter printed 18 moves
+crates/app/tests/golden/nc/haas/face_square_40x40.nc: summary: 13 of 13 commanded moves matched; interpreter printed 18 moves
+crates/app/tests/golden/nc/haas/face_square_40x40_stepped.nc: summary: 37 of 37 commanded moves matched; interpreter printed 42 moves
+crates/app/tests/golden/nc/haas/pocket_waterline_plate_with_island.nc: summary: 39 of 39 commanded moves matched; interpreter printed 44 moves
+crates/app/tests/golden/nc/haas/pocket_zigzag_plate_with_island.nc: summary: 265 of 265 commanded moves matched; interpreter printed 270 moves
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc:12: noise[probe-g31] interpreter-error: Unknown g code used [G31 X30. Y30. Z25. F300.]
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc:13: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5063-25]GT0.001]THEN#3000=3(PROBE HIT ON POSITIONING)]
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc:14: noise[probe-g31] interpreter-error: Unknown g code used [G31 X30. Y30. Z15. F300.]
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc:15: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5063-15]GT0.001]THEN#3000=3(PROBE HIT ON POSITIONING)]
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc:16: noise[probe-g31] interpreter-error: Unknown g code used [G31 X43. Y30. Z15. F300.]
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc:17: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5061-43]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc:20: noise[probe-g31] interpreter-error: Unknown g code used [G31 X43. Y30. Z15. F30.]
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc:21: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5061-43]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc:27: noise[probe-g31] interpreter-error: Unknown g code used [G31 X17. Y30. Z15. F300.]
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc:28: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5061-17]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc:31: noise[probe-g31] interpreter-error: Unknown g code used [G31 X17. Y30. Z15. F30.]
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc:32: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5061-17]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc:38: noise[probe-g31] interpreter-error: Unknown g code used [G31 X30. Y43. Z15. F300.]
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc:39: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5062-43]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc:42: noise[probe-g31] interpreter-error: Unknown g code used [G31 X30. Y43. Z15. F30.]
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc:43: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5062-43]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc:49: noise[probe-g31] interpreter-error: Unknown g code used [G31 X30. Y17. Z15. F300.]
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc:50: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5062-17]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc:53: noise[probe-g31] interpreter-error: Unknown g code used [G31 X30. Y17. Z15. F30.]
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc:54: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5062-17]LT0.001]THEN#3000=2(PROBE NO CONTACT)]
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc:60: noise[probe-g31] interpreter-error: Unknown g code used [G31 X30. Y30. Z50. F300.]
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc:61: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#5063-50]GT0.001]THEN#3000=3(PROBE HIT ON POSITIONING)]
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc:62: noise[macro-bare-expression] interpreter-error: Bad character '-' used [#190=[[#100+#103]/2]-30]
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc:63: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#190]GT0.5]THEN#3000=1(PROBE X OUT OF TOLERANCE)]
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc:64: noise[macro-bare-expression] interpreter-error: Bad character '-' used [#191=[[#107+#110]/2]-30]
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc:65: noise[macro-if-then] interpreter-error: Unknown word starting with f [IF[ABS[#191]GT0.5]THEN#3000=1(PROBE Y OUT OF TOLERANCE)]
+crates/app/tests/golden/nc/haas/probe_bore_centre.nc: summary: 2 of 2 commanded moves matched; interpreter printed 14 moves
+crates/app/tests/golden/nc/haas/slot_fullwidth_centerline.nc: summary: 11 of 11 commanded moves matched; interpreter printed 16 moves
+crates/app/tests/golden/nc/haas/slot_wide_channel_rows.nc: summary: 26 of 26 commanded moves matched; interpreter printed 31 moves
+crates/app/tests/golden/nc/haas/tap_plate.nc: summary: 5 of 5 commanded moves matched; interpreter printed 12 moves
+crates/app/tests/golden/nc/haas/trace_plate_with_hole.nc: summary: 33 of 33 commanded moves matched; interpreter printed 38 moves
+crates/app/tests/golden/nc/inch/haas/contour_plate_with_hole.nc: summary: 51 of 51 commanded moves matched; interpreter printed 56 moves
+crates/app/tests/golden/nc/inch/haas/drill_peck.nc: summary: 5 of 5 commanded moves matched; interpreter printed 14 moves
+crates/app/tests/golden/nc/synth_tormach.nc: summary: 25 of 25 commanded moves matched; interpreter printed 65 moves
+crates/app/tests/golden/nc/synth_linuxcnc.nc: summary: 21 of 21 commanded moves matched; interpreter printed 57 moves

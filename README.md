@@ -4,7 +4,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 
 Planned first contents:
 
-- `nc-lint`: check posted G-code against control dialect rules, and compare it with an independent interpreter ([Camcraft #5884](https://github.com/NeoTech/Camcraft/issues/5884)).
+- `nc-lint` ([`crates/nc-lint`](crates/nc-lint), rules in [`rules/`](rules)): check posted G-code against control dialect rules, and compare it with an independent interpreter ([Camcraft #5884](https://github.com/NeoTech/Camcraft/issues/5884)). Pilot results: [`docs/pilot-report.md`](docs/pilot-report.md).
 - `kg-facts`: verified control facts (from control manuals, in our own words, with manual and page citations) as data that tests can use.
 
 ## Rules
