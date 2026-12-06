@@ -1,0 +1,10 @@
+# Full run with simulation (feed-move path check; the rapid check was added
+# after this run: see path-catalog.txt).
+== 3d/rough-finish (0 findings)
+nc: 3061 feed moves, 40534 samples, min margin -0.0164 mm, 1991 below drop Z, 57 beyond tolerance (57 within the op tolerance), 0 findings, 3.5 s
+cl: 3061 feed moves, 40539 samples, min margin -0.0173 mm, 1857 below drop Z, 51 beyond tolerance (51 within the op tolerance), 0 findings, 4.4 s
+sim: 348108 vertices, max inside 0.015 mm, max outside 0.400 mm, gouge 0 / leftover 0 / unreachable 1158 vertices, 0 findings, sim 503.5 s, compare 9.4 s
+== 3d/rest (0 findings)
+nc: 2123 feed moves, 35568 samples, min margin +0.2000 mm, 0 below drop Z, 0 beyond tolerance (0 within the op tolerance), 0 findings, 1.5 s
+cl: 2123 feed moves, 35556 samples, min margin +0.2000 mm, 0 below drop Z, 0 beyond tolerance (0 within the op tolerance), 0 findings, 1.4 s
+sim: 920071 vertices, max inside 0.000 mm, max outside 0.283 mm, gouge 0 / leftover 0 / unreachable 0 vertices, 0 findings, sim 968.1 s, compare 9.4 s

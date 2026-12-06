@@ -53,7 +53,7 @@ A reporter may use a handle. No e-mail address or street address is stored.
 python3 -I support/build_page.py        # writes site-out/support/index.html
 ```
 
-One HTML file: no external request, no cookie, no tracking. The filter by feature and tier needs a few lines of inline script; the page reads without it. Publishing on craftydevs.org needs the owner's OK and the CamCraft maintainer's OK, because the page names CamCraft posts.
+One HTML file: no external request, no cookie, no tracking. The filter by feature and tier needs a few lines of inline script; the page reads without it. Publishing on the owner's site needs the owner's OK and the CamCraft maintainer's OK, because the page names CamCraft posts.
 
 ## Not done: item 6 of CamCraftLabs#39
 

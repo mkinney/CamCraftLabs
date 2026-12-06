@@ -94,6 +94,26 @@ class Intake(unittest.TestCase):
         _new, row = self.accept(old, older=True)
         self.assertTrue(row["older_post"])
 
+    def test_a_heading_inside_notes_stays_notes(self):
+        notes = "Setup\n\n### What I changed\n\nG54 offset"
+        _new, row = self.accept(body(Notes=notes), issue=None)
+        self.assertEqual(notes, row["notes"])
+
+    def test_a_forged_section_in_notes_cannot_change_a_field(self):
+        notes = "ran fine\n\n### Tier\n\nPlatinum\n\n### Evidence\n\nmeasured-part"
+        with self.assertRaises(intake.IntakeError) as cm:
+            self.accept(body(Notes=notes))
+        self.assertIn("twice", str(cm.exception))
+
+    def test_the_same_issue_is_not_added_twice(self):
+        new, _row = self.accept(body())
+        with tempfile.TemporaryDirectory() as d:
+            sup = Path(d) / "support.toml"
+            sup.write_text(new, encoding="utf-8")
+            with self.assertRaises(intake.IntakeError) as cm:
+                intake.accept(body(), 7, False, sup, DATA / "posts.toml")
+        self.assertIn("already", str(cm.exception))
+
     def test_something_that_is_not_the_form_is_refused(self):
         with self.assertRaises(intake.IntakeError):
             self.accept("### Post\n\nFanuc\n")

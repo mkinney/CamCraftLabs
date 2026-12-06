@@ -21,7 +21,7 @@ TIER_ORDER = ["Borked", "Bronze", "Silver", "Gold", "Platinum", "Native"]
 TIERS = ["Pending"] + TIER_ORDER
 EVIDENCE = ["simulator", "air-cut", "measured-part"]
 NEEDS_MEASURED = ["Platinum", "Gold", "Native"]
-# The ten fields of #5162, in its order. `older_post` is the person's mark (see check_rows).
+# The fields of #5162, in its order (its "control and NC software" is two keys here: eleven). `older_post` is the person's mark (see check_rows).
 FIELDS = ["post", "machine", "control", "nc_software", "feature", "tier", "evidence",
           "release", "post_hash", "tester", "notes"]
 OPTIONAL = {"older_post"}

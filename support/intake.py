@@ -38,12 +38,35 @@ class IntakeError(Exception):
 
 
 def parse_form(body):
-    """Read the `### Label` sections that GitHub writes for an issue form."""
-    sections = {}
-    parts = re.split(r"^### +(.+?)\s*$", body.replace("\r\n", "\n"), flags=re.M)
-    for label, value in zip(parts[1::2], parts[2::2]):
-        value = value.strip()
-        sections[label.strip()] = "" if value == "_No response_" else value
+    """Read the form's `### Label` sections, splitting only at the form's own labels.
+
+    The labels are taken in form order; Notes runs up to `### Before you send` (or the
+    end), so a `### ` line inside the Notes text stays Notes text. A label that appears
+    twice, or out of order, is refused: the body is not an untouched form.
+    """
+    text = body.replace("\r\n", "\n")
+    order = list(LABELS) + ["Before you send"]
+    heads = [(m.start(), m.end(), m.group(1).strip())
+             for m in re.finditer(r"^### +(.+?)\s*$", text, flags=re.M)]
+    sections, nxt = {}, 0  # nxt: index in `order` of the next label we accept
+    marks = []
+    for start, end, label in heads:
+        if label not in order:
+            continue  # free text inside a field (only Notes can hold it)
+        idx = order.index(label)
+        if any(l == label for _, _, l in marks):
+            raise IntakeError(f"the section '{label}' appears twice: the body was edited, a person must look")
+        if idx < nxt:
+            raise IntakeError(f"the section '{label}' is out of order: the body was edited, a person must look")
+        # text between two known labels belongs to the first; only Notes may hold a '### ' line
+        marks.append((start, end, label))
+        nxt = idx + 1
+    for i, (start, end, label) in enumerate(marks):
+        stop = marks[i + 1][0] if i + 1 < len(marks) else len(text)
+        value = text[end:stop].strip()
+        if label != "Notes" and re.search(r"^### ", value, flags=re.M):
+            raise IntakeError(f"the section '{label}' holds a '### ' line: the body was edited, a person must look")
+        sections[label] = "" if value == "_No response_" else value
     return sections
 
 
@@ -78,7 +101,10 @@ def accept(body, issue, older_post, support_path, posts_path):
     """Return (new text of support.toml, row), or raise IntakeError with every problem."""
     _commit, posts = sl.load_posts(posts_path)
     row = to_row(parse_form(body), issue, older_post)
-    new = sl.read_text(support_path).rstrip("\n") + "\n\n" + toml_block(row)
+    current = sl.read_text(support_path)
+    if issue is not None and re.search(rf"report: CamCraftLabs#{issue}\b", current):
+        raise IntakeError(f"issue {issue} is already in support.toml (report: CamCraftLabs#{issue})")
+    new = current.rstrip("\n") + "\n\n" + toml_block(row)
     problems = sl.check_rows(tomllib.loads(new).get("report", []), posts)
     if problems:
         raise IntakeError("\n".join(str(p) for p in problems))

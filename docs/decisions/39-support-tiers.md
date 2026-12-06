@@ -34,7 +34,7 @@ Prototype of NeoTech/Camcraft#5157 (design) and #5162 (data file, rules, page). 
 
 ### Row rules: the choices where #5162 is silent
 
-**Decided.** (1) The row has exactly the ten fields of #5162. One more key, `older_post = true`, is the person's mark that #5162 requires ("marks each current row ... as an older post"). (2) The two rules "Platinum, Gold and Native need `measured-part`" and "an air cut or a simulator supports Silver at most" name the same set of rows, so one check enforces both. (3) "Two current rows disagree" is judged for one post and one feature, across machines, following #5157 (one tier for a post and a feature; the worse tier and both rows). Pending rows set no tier. (4) The Native note is the phrase "maintainers cut a measured part" (any case) in `notes`. (5) A row marked `older_post` whose hash equals the current post file fails (`older-mismatch`): the mark would hide a current row. (6) `tester` and `notes` must not hold an e-mail address (a test; the form also says it).
+**Decided.** (1) The row has exactly the fields of #5162 (eleven keys: its "control and NC software" is stored as two). One more key, `older_post = true`, is the person's mark that #5162 requires ("marks each current row ... as an older post"). (2) The two rules "Platinum, Gold and Native need `measured-part`" and "an air cut or a simulator supports Silver at most" name the same set of rows, so one check enforces both. (3) "Two current rows disagree" is judged for one post and one feature, across machines, following #5157 (one tier for a post and a feature; the worse tier and both rows). Pending rows set no tier. (4) The Native note is the phrase "maintainers cut a measured part" (any case) in `notes`. (5) A row marked `older_post` whose hash equals the current post file fails (`older-mismatch`): the mark would hide a current row. (6) `tester` and `notes` must not hold an e-mail address (a test; the form also says it).
 
 **Why.** Each is the smallest reading of #5162 that a test can check. Item (6) is the issue's "no e-mail or address is stored", as far as a pattern can enforce it.
 
@@ -56,9 +56,9 @@ Prototype of NeoTech/Camcraft#5157 (design) and #5162 (data file, rules, page). 
 
 **Decided.** `support/build_page.py` writes `site-out/support/index.html` (ignored by git): the statements "a tier is not a safety certificate" and "a software check is not a cut", the number of reports per tier, a table by post with the tier of each feature, the reports (older ones struck through and marked), the software-checks column, and a filter by feature and tier in a few lines of inline script. The page has a content-security policy, no external request, no cookie and no tracking. CI builds it to prove that it builds, and stores no artifact. The build fails if a shipped post is missing from the page.
 
-**Why.** The issue says static, local, no tracking, not published: publishing on craftydevs.org needs the owner's OK, and the CamCraft maintainer's OK, because the page names CamCraft posts. A CI artifact is visible to anyone who can see the run, so none is stored.
+**Why.** The issue says static, local, no tracking, not published: publishing on the owner's site needs the owner's OK, and the CamCraft maintainer's OK, because the page names CamCraft posts. A CI artifact is visible to anyone who can see the run, so none is stored.
 
-**Dropped.** Publishing on GitHub Pages or craftydevs.org (needs the OKs above). A JavaScript framework. A filter that works without JavaScript (the page itself reads without it).
+**Dropped.** Publishing on GitHub Pages or the owner's site (needs the OKs above). A JavaScript framework. A filter that works without JavaScript (the page itself reads without it).
 
 **Cost to change.** Low. At fold-in the page is rewritten for CamCraft's Zola site; the data and the rules are what moves.
 
