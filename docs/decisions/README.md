@@ -26,6 +26,7 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 
 | Issue | Decision | File |
 |---|---|---|
+| CamCraftLabs#40 | Support status and help asks: stored stage checked against the data, six ask types with four required fields, message script that only prints, offers kept in their own issue, generated pick-list forms with free text and candidates, machine capabilities mapped to features, materials on every tier row | [40-support-status.md](40-support-status.md) |
 | CamCraftLabs#28 | Velocity council 2026-12-06 published: answers as received apart from sanitization, ideas tracked in one checklist issue, raw data and scripts not published | [28-council-2026-12-06.md](28-council-2026-12-06.md) |
 | CamCraftLabs#34 | Findings for users: one shared form (what, why, severity, suggestions, rule id), `findings` crate, renderers, nc-lint guidance for all 20 rules | [34-findings-form.md](34-findings-form.md) |
 | CamCraftLabs#21 | cl-check pilot: OpenCAMLib drop-cutter path check (feed and rapids, stock to leave by grown-tool levels) as the gate; CAMotics stock check non-blocking | [21-cl-check.md](21-cl-check.md) |

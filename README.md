@@ -10,6 +10,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | In review ([PR #12](https://github.com/mkinney/CamCraftLabs/pull/12)) |
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | In review ([PR #11](https://github.com/mkinney/CamCraftLabs/pull/11)) |
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) from accepted reports, with software checks beside it | Prototype, local page only (CamCraftLabs#39) |
+| [`support-status`](#support-status) | Where each post and machine stands, what is missing, and what a user with that machine can do to help; machines, capabilities and materials | Prototype, local page only (CamCraftLabs#40) |
 | `cl-check` | Independent gouge check of 3-axis toolpaths | Pilot in review ([PR #21](https://github.com/mkinney/CamCraftLabs/pull/21), [report](docs/clcheck-report.md)) |
 
 ### nc-lint
@@ -64,6 +65,10 @@ Facts are in `data/ncfacts/<control>.jsonl`, one fact for each line. Each fact h
 ### support-tiers
 
 A prototype of the support rating that NeoTech/Camcraft#5157 researches. The record is `data/support/support.toml` (accepted reports, none yet: every shipped post is Pending). `python3 -I support/build_page.py` builds a static page in `site-out/support/` on your computer; nothing is published. Rules, issue form, intake script and the software-checks column are in [`docs/support-tiers.md`](docs/support-tiers.md). Tests: `python3 -I -m unittest discover -s support -p 'test_*.py'`.
+
+### support-status
+
+Next to the tiers: `data/support/status.toml` holds, for each shipped post, its stage, what is missing and the help asks (air cut, measured part, control check, machine data, manual pages, review), each with what we send, what we need, the time and a safety note. `python3 -I support/ask_message.py <ask id>` prints a ready-to-send message (it sends nothing). The report form and the "I can help" form use pick lists (vendor, model, control, machine type, capabilities, material) with "Other (type it)"; machines that users type become candidates in `data/support/candidates.toml`. The local page filters machines by type, capability, vendor, control, tier, stage and material. The public data names no person. See [`docs/support-status.md`](docs/support-status.md).
 
 ## Words and acronyms
 

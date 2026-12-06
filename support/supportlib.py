@@ -24,7 +24,8 @@ NEEDS_MEASURED = ["Platinum", "Gold", "Native"]
 # The fields of #5162, in its order (its "control and NC software" is two keys here: eleven). `older_post` is the person's mark (see check_rows).
 FIELDS = ["post", "machine", "control", "nc_software", "feature", "tier", "evidence",
           "release", "post_hash", "tester", "notes"]
-OPTIONAL = {"older_post"}
+# Added by CamCraftLabs#40: the machine type, its capabilities and the materials of the report.
+OPTIONAL = {"older_post", "machine_type", "capabilities", "materials"}
 CHECK_STATES = ["pass", "findings"]  # anything not listed in the checks file is "not checked"
 NATIVE_NOTE = "maintainers cut a measured part"
 HASH_RE = re.compile(r"[0-9a-f]{64}")
@@ -82,6 +83,14 @@ def check_rows(rows, posts):
         for k in FIELDS:
             if not isinstance(row[k], str):
                 out.append(Problem("fields", w, f"{k} must be a string"))
+        for k in ("capabilities", "materials"):
+            if k in row and not (isinstance(row[k], list) and all(isinstance(x, str) and x.strip() for x in row[k])):
+                out.append(Problem("fields", w, f"{k} must be a list of non-empty strings"))
+        if "machine_type" in row and not (isinstance(row["machine_type"], str) and row["machine_type"].strip()):
+            out.append(Problem("fields", w, "machine_type must be a non-empty string"))
+        # CamCraftLabs#40: a tier row names the material it was done in (a tier on one material proves no other).
+        if row["tier"] != "Pending" and not row.get("materials"):
+            out.append(Problem("material-needed", w, "a tier row needs at least one material"))
         if not isinstance(row.get("older_post", False), bool):
             out.append(Problem("fields", w, "older_post must be true or false"))
         if row["post"] not in hashes:
@@ -133,6 +142,22 @@ def tier_for(rows, post, feature):
         return "Pending", current, older, False
     worst = min(setting, key=TIER_ORDER.index)
     return worst, current, older, len(set(setting)) > 1
+
+
+def tiers_by_material(rows, post, feature):
+    """The current tier of one feature of one post for each material: {material: tier}.
+
+    The worse-tier rule of #5162 applies within one material. A row with several
+    materials counts for each of them. Pending rows and older-post rows set nothing.
+    """
+    out = {}
+    for r in rows:
+        if r["post"] != post or r["feature"] != feature or r.get("older_post", False) or r["tier"] not in TIER_ORDER:
+            continue
+        for m in r.get("materials", []):
+            if m not in out or TIER_ORDER.index(r["tier"]) < TIER_ORDER.index(out[m]):
+                out[m] = r["tier"]
+    return out
 
 
 def check_checks(checks, posts):
