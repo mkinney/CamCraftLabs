@@ -1,0 +1,134 @@
+//! MCP server on stdio (JSON-RPC 2.0, one message per line, no SDK): tool `analyze_part`.
+//! Provenance: Model Context Protocol, public specification (initialize, tools/list, tools/call).
+
+use crate::settings::{Settings, parse_directions};
+use serde_json::{Value, json};
+use std::io::{BufRead, Write};
+
+const PROTOCOL: &str = "2024-11-05";
+
+pub fn serve(input: impl BufRead, mut out: impl Write) -> Result<(), String> {
+    for line in input.lines() {
+        let line = line.map_err(|e| format!("stdin: {e}"))?;
+        if line.trim().is_empty() {
+            continue;
+        }
+        if let Some(reply) = handle(&line) {
+            writeln!(out, "{reply}").map_err(|e| format!("stdout: {e}"))?;
+            out.flush().map_err(|e| format!("stdout: {e}"))?;
+        }
+    }
+    Ok(())
+}
+
+/// One request line to one reply line (none for a notification).
+pub fn handle(line: &str) -> Option<String> {
+    let req: Value = match serde_json::from_str(line) {
+        Ok(v) => v,
+        Err(e) => return Some(error(Value::Null, -32700, &format!("parse error: {e}"))),
+    };
+    let id = req.get("id").cloned()?; // a message without an id is a notification
+    let method = req.get("method").and_then(Value::as_str).unwrap_or("");
+    let reply = match method {
+        "initialize" => ok(
+            id,
+            json!({
+                "protocolVersion": PROTOCOL,
+                "capabilities": { "tools": {} },
+                "serverInfo": { "name": "machinability", "version": env!("CARGO_PKG_VERSION") }
+            }),
+        ),
+        "ping" => ok(id, json!({})),
+        "tools/list" => ok(id, json!({ "tools": [tool_def()] })),
+        "tools/call" => {
+            let p = req.get("params").cloned().unwrap_or(Value::Null);
+            if p.get("name").and_then(Value::as_str) != Some("analyze_part") {
+                return Some(error(id, -32602, "unknown tool"));
+            }
+            let args = p.get("arguments").cloned().unwrap_or(Value::Null);
+            match analyze_part(&args) {
+                Ok(text) => ok(
+                    id,
+                    json!({ "content": [{ "type": "text", "text": text }], "isError": false }),
+                ),
+                Err(e) => ok(
+                    id,
+                    json!({ "content": [{ "type": "text", "text": e }], "isError": true }),
+                ),
+            }
+        }
+        _ => error(id, -32601, "method not found"),
+    };
+    Some(reply)
+}
+
+fn ok(id: Value, result: Value) -> String {
+    json!({ "jsonrpc": "2.0", "id": id, "result": result }).to_string()
+}
+
+fn error(id: Value, code: i64, message: &str) -> String {
+    json!({ "jsonrpc": "2.0", "id": id, "error": { "code": code, "message": message } }).to_string()
+}
+
+fn tool_def() -> Value {
+    json!({
+        "name": "analyze_part",
+        "description": "Rate how easy a part is to mill on a 3-axis mill. Reads a STEP file (or a reader .json) and returns a score, a verdict, the setups and findings (what, where, why, severity, suggestions, rule id).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": { "type": "string", "description": "Path of a .step or .stp file" },
+                "directions": { "description": "Tool directions: \"6\" (default), \"3axis\", \"3+2\", or a list such as [\"+z\", \"-x\"]", "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
+                "tool_min_radius": { "type": "number", "description": "Smallest tool radius in mm (default 1.0)" },
+                "stock": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "Stock size X, Y, Z in mm" },
+                "travel": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "Machine travel X, Y, Z in mm" }
+            },
+            "required": ["path"]
+        }
+    })
+}
+
+fn triple(v: &Value, name: &str) -> Result<Option<[f64; 3]>, String> {
+    let Some(a) = v.get(name).filter(|x| !x.is_null()) else {
+        return Ok(None);
+    };
+    let n: Vec<f64> = a
+        .as_array()
+        .map(|a| a.iter().filter_map(Value::as_f64).collect())
+        .unwrap_or_default();
+    match n.as_slice() {
+        [x, y, z] => Ok(Some([*x, *y, *z])),
+        _ => Err(format!("{name}: give three numbers [x, y, z]")),
+    }
+}
+
+pub fn settings_from(args: &Value) -> Result<Settings, String> {
+    let mut s = Settings::default();
+    match args.get("directions") {
+        Some(Value::String(t)) => s.directions = parse_directions(t)?,
+        Some(Value::Array(a)) => {
+            let words: Vec<&str> = a.iter().filter_map(Value::as_str).collect();
+            s.directions = parse_directions(&words.join(","))?;
+        }
+        _ => {}
+    }
+    if let Some(r) = args.get("tool_min_radius").and_then(Value::as_f64) {
+        if r <= 0.0 {
+            return Err("tool_min_radius must be above 0".into());
+        }
+        s.tool_min_radius = r;
+    }
+    s.stock = triple(args, "stock")?;
+    s.travel = triple(args, "travel")?;
+    Ok(s)
+}
+
+fn analyze_part(args: &Value) -> Result<String, String> {
+    let path = args
+        .get("path")
+        .and_then(Value::as_str)
+        .ok_or("path is required")?;
+    let s = settings_from(args)?;
+    let a = crate::analyze_file(path, &s)?;
+    serde_json::to_string_pretty(&a).map_err(|e| format!("result json: {e}"))
+}

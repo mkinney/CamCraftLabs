@@ -1,0 +1,145 @@
+//! Hole checks: depth to diameter, common drill sizes, flat bottoms, slanted starts.
+//! Provenance: twist drill practice (Machinery's Handbook, named in rules.json); the hole finder is our own.
+
+use crate::brep::Brep;
+use crate::cyl::{self, CylGroup};
+use crate::geom::dot;
+use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::settings::Settings;
+
+/// Common metric drill sizes (mm): 0.1 steps to 3 mm, 0.5 steps to 32 mm, 1/64 inch steps to 1 1/4 inch.
+fn is_common_size(d: f64) -> bool {
+    let near = |x: f64| (d - x).abs() < 0.02;
+    let metric = (d <= 3.0 && near((d * 10.0).round() / 10.0)) || near((d * 2.0).round() / 2.0);
+    let inch = near((d / 25.4 * 64.0).round() / 64.0 * 25.4);
+    metric || inch
+}
+
+#[derive(Default)]
+struct Ends {
+    flat_bottom: bool,
+    cone_bottom: bool,
+    slanted: Option<(usize, f64)>,
+}
+
+fn ends(brep: &Brep, g: &CylGroup) -> Ends {
+    let mut out = Ends::default();
+    let disc = std::f64::consts::PI * g.radius * g.radius;
+    for e in &brep.edges {
+        let [a, b] = match e.faces.as_slice() {
+            [a, b] => [*a, *b],
+            _ => continue,
+        };
+        let (inside, other) = match (g.faces.contains(&a), g.faces.contains(&b)) {
+            (true, false) => (a, b),
+            (false, true) => (b, a),
+            _ => continue,
+        };
+        let _ = inside;
+        let Some(f) = brep.faces.get(other) else {
+            continue;
+        };
+        let along = dot(f.normal, g.axis).abs();
+        match f.kind.as_str() {
+            "plane" if along > 0.9999 => {
+                if (f.area - disc).abs() < 0.08 * disc {
+                    out.flat_bottom = true;
+                }
+            }
+            "plane" if along > 0.05 => out.slanted = Some((other, along.acos().to_degrees())),
+            "cone" if f.axis.is_some_and(|x| dot(x, g.axis).abs() > 0.9999) => {
+                let only_hole = brep
+                    .edges
+                    .iter()
+                    .filter(|x| x.faces.contains(&other))
+                    .all(|x| x.faces.iter().all(|i| *i == other || g.faces.contains(i)));
+                if only_hole {
+                    out.cone_bottom = true;
+                }
+            }
+            _ => {}
+        }
+    }
+    out
+}
+
+pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
+    let mut out = Vec::new();
+    for g in cyl::groups(brep).iter().filter(|g| g.is_hole()) {
+        let d = 2.0 * g.radius;
+        let at = g.centre;
+        let ids = g.faces.clone();
+        let place = format!("hole D{d:.2} at {}", p3(at));
+        let e = ends(brep, g);
+        let ratio = g.depth / d;
+        if ratio > s.max_hole_ratio {
+            out.push(hit(
+                rules,
+                HitSpec {
+                    rule: "MACH-HOLE-DEEP",
+                    severity: None,
+                    what: format!("D{d:.2} hole, {:.1} mm deep", g.depth),
+                    detail: place.clone(),
+                    measure: Some((
+                        format!("depth {ratio:.1} x diameter"),
+                        format!("{} x", s.max_hole_ratio),
+                    )),
+                    extra: String::new(),
+                    faces: ids.clone(),
+                    at,
+                },
+            ));
+        }
+        if d <= 32.0 && !is_common_size(d) {
+            out.push(hit(
+                rules,
+                HitSpec {
+                    rule: "MACH-HOLE-SIZE",
+                    severity: None,
+                    what: format!("D{d:.2} hole"),
+                    detail: place.clone(),
+                    measure: Some((format!("D{d:.2} mm"), "a common drill size".into())),
+                    extra: String::new(),
+                    faces: ids.clone(),
+                    at,
+                },
+            ));
+        }
+        if e.flat_bottom && !e.cone_bottom {
+            out.push(hit(
+                rules,
+                HitSpec {
+                    rule: "MACH-HOLE-FLAT-BOTTOM",
+                    severity: None,
+                    what: format!("D{d:.2} hole, {:.1} mm deep", g.depth),
+                    detail: place.clone(),
+                    measure: None,
+                    extra: String::new(),
+                    faces: ids.clone(),
+                    at,
+                },
+            ));
+        }
+        if let Some((face, angle)) = e.slanted {
+            out.push(hit(
+                rules,
+                HitSpec {
+                    rule: "MACH-HOLE-SLANTED",
+                    severity: None,
+                    what: format!(
+                        "D{d:.2} hole meets face {face} at {angle:.0} degrees to its axis"
+                    ),
+                    detail: place,
+                    measure: Some((
+                        format!("{angle:.0} degrees off square"),
+                        "square (0 degrees)".into(),
+                    )),
+                    extra: String::new(),
+                    faces: ids.into_iter().chain([face]).collect(),
+                    at,
+                },
+            ));
+        }
+    }
+    out
+}
