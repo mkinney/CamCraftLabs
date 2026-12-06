@@ -30,4 +30,5 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 | CamCraftLabs#7 | nc-lint lane over CamCraft goldens and catalog: family table and seeded faults as data, all 20 rules `error`, rs274 read-back non-blocking | [7-nclint-lane.md](7-nclint-lane.md) |
 | CamCraftLabs#1 | nc-lint pilot: dialect rules as TOML data, rs274 read-back as a non-blocking lane | [1-nc-lint-pilot.md](1-nc-lint-pilot.md) |
 | CamCraftLabs#32 | Rename kg-facts to ncfacts and kgf to ncfacts-extract; kb only for a document library | [32-ncfacts-rename.md](32-ncfacts-rename.md) |
+| CamCraftLabs#25 | never-crash harness: own workspace over a read-only CamCraft clone, one target function for proptest, cargo-fuzz and corpus replay, slow jobs reported not hung | [25-never-crash.md](25-never-crash.md) |
 | CamCraftLabs#2 | ncfacts v0: JSONL claims keyed by control/subject/qualifier/predicate, audited pilot export, serde loader | [2-ncfacts-schema.md](2-ncfacts-schema.md) |
