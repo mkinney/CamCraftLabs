@@ -26,6 +26,7 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 
 | Issue | Decision | File |
 |---|---|---|
+| CamCraftLabs#46 | nc-sim step 1 (Tormach 770MX): rules from ncfacts (unknown code = not simulated), machine values marked unconfirmed, rs274 comparison on goldens and seeded faults | [46-nc-sim-step1.md](46-nc-sim-step1.md) |
 | CamCraftLabs#21 | cl-check pilot: OpenCAMLib drop-cutter path check (feed and rapids, stock to leave by grown-tool levels) as the gate; CAMotics stock check non-blocking | [21-cl-check.md](21-cl-check.md) |
 | CamCraftLabs#34 | Findings for users: one shared form (what, why, severity, suggestions, rule id), `findings` crate, renderers, nc-lint guidance for all 20 rules | [34-findings-form.md](34-findings-form.md) |
 | CamCraftLabs#5 | Shift-left council 2026-12-06 published: answers as received apart from sanitization, operator's section 6 kept apart, raw data and scripts not published | [5-shift-left-council.md](5-shift-left-council.md) |

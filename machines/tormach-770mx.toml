@@ -1,0 +1,31 @@
+# Machine file of the Tormach 770MX for nc-sim (CamCraftLabs#46).
+# The control rules are not here: they come from ncfacts (`control` below).
+# Every value is a machine fact, not a control fact, and is checked by the owner's runs
+# (step 2 of the issue). Until then the values below are CamCraft's own numbers,
+# written down here with their source; treat a finding that rests on them as "to confirm".
+name = "Tormach 770MX"
+control = "tormach-pathpilot"
+kind = "mill"
+units = "inch"
+source = "CamCraft assets/machines/tormach-770mx.mch (CamCraft's own file); not checked against the operator manual or the machine"
+
+[travel]
+# Length of travel (CamCraft's file gives min/max positions: X -14..14, Y -7.5..7.5, Z -13.25..13.25).
+x = 28.0
+y = 15.0
+z = 26.5
+
+[spindle]
+min_rpm = 175.0
+max_rpm = 10000.0
+
+[feed]
+max_per_min = 300.0
+
+[changer]
+pockets = 10
+
+[cycles]
+# G73 rise and G83 re-entry gap between pecks. Seen in the output of LinuxCNC rs274
+# 2.9.4 (0.010 inch); the PathPilot manual facts give no number. The owner's runs confirm it.
+peck_clearance = 0.01

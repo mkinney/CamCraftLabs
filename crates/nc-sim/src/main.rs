@@ -1,0 +1,240 @@
+//! nc-sim command line: `nc-sim <program> --machine tormach-770mx` simulates one program;
+//! `nc-sim lane` runs the lane over a CamCraft checkout; `nc-sim rules` lists what the
+//! facts give. Provenance: our own CLI.
+
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+
+use findings::Report;
+use nc_lint::canon;
+use nc_sim::compare::{Verdict, compare};
+use nc_sim::lane::{self, LaneConfig};
+use nc_sim::rules::Support;
+use nc_sim::{Outcome, lane_report, load, simulate};
+
+const USAGE: &str = "usage:
+  nc-sim <program.nc> --machine <name|file.toml> [--facts <dir>] [--canon <file.canon>]
+         [--format brief|json|markdown]
+  nc-sim lane <camcraft-checkout> --machine <name|file.toml> [--facts <dir>]
+         [--lane <lane.toml>] [--canon <dir>] [--faults <faults.toml>]
+         [--report <report.md>] [--label <text>]
+         [--emit-faulty <dir>] [--faulty-canon <dir>]
+  nc-sim lane <camcraft-checkout> --list [--lane <lane.toml>]     (the programs it selects)
+  nc-sim rules --machine <name|file.toml> [--facts <dir>]
+
+A machine name is looked up as machines/<name>.toml; facts default to data/ncfacts.
+A single program exits 1 when the control would refuse it; lane exits 1 when a
+program is refused, a difference with rs274 is not explained, or a seeded fault is missed.";
+
+struct Opts {
+    positional: Vec<String>,
+    machine: Option<String>,
+    facts: PathBuf,
+    canon: Option<String>,
+    format: String,
+    lane: Option<String>,
+    faults: Option<String>,
+    report: Option<String>,
+    label: String,
+    emit_faulty: Option<String>,
+    faulty_canon: Option<String>,
+    list: bool,
+}
+
+fn parse(args: &[String]) -> Result<Opts, String> {
+    let mut o = Opts {
+        positional: Vec::new(),
+        machine: None,
+        facts: PathBuf::from("data/ncfacts"),
+        canon: None,
+        format: "brief".to_string(),
+        lane: None,
+        faults: None,
+        report: None,
+        label: "CamCraft checkout".to_string(),
+        emit_faulty: None,
+        faulty_canon: None,
+        list: false,
+    };
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        let mut val = |name: &str| it.next().cloned().ok_or(format!("{name} needs a value"));
+        match a.as_str() {
+            "--machine" => o.machine = Some(val("--machine")?),
+            "--facts" => o.facts = PathBuf::from(val("--facts")?),
+            "--canon" => o.canon = Some(val("--canon")?),
+            "--format" => o.format = val("--format")?,
+            "--lane" => o.lane = Some(val("--lane")?),
+            "--faults" => o.faults = Some(val("--faults")?),
+            "--report" => o.report = Some(val("--report")?),
+            "--label" => o.label = val("--label")?,
+            "--list" => o.list = true,
+            "--emit-faulty" => o.emit_faulty = Some(val("--emit-faulty")?),
+            "--faulty-canon" => o.faulty_canon = Some(val("--faulty-canon")?),
+            s if s.starts_with("--") => return Err(format!("unknown option {s}")),
+            _ => o.positional.push(a.clone()),
+        }
+    }
+    Ok(o)
+}
+
+fn read(path: &str) -> Result<String, String> {
+    std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))
+}
+
+fn machine_path(o: &Opts) -> Result<PathBuf, String> {
+    let m = o.machine.as_deref().ok_or("--machine is required")?;
+    Ok(if m.ends_with(".toml") {
+        PathBuf::from(m)
+    } else {
+        Path::new("machines").join(format!("{m}.toml"))
+    })
+}
+
+fn single(o: &Opts) -> Result<bool, String> {
+    let [file] = o.positional.as_slice() else {
+        return Err("give exactly one program".to_string());
+    };
+    let (rules, machine) = load(&machine_path(o)?, &o.facts)?;
+    let run = simulate(&read(file)?, &rules, &machine);
+    if o.format == "json" {
+        let f = run.issues.iter().map(|i| i.to_finding(file)).collect();
+        println!("{}", Report::new(f).to_json()?);
+        return Ok(run.outcome != Outcome::Refused);
+    }
+    let verdict = match &o.canon {
+        Some(c) => Some(compare(&run, &canon::parse(&read(c)?))),
+        None => None,
+    };
+    let word = match run.outcome {
+        Outcome::Accepted => "accepted",
+        Outcome::Refused => "refused",
+        Outcome::NotSimulated => "not simulated",
+    };
+    println!("{file}: {word} ({} moves)", run.moves.len());
+    if let Some((line, why)) = &run.not_simulated {
+        println!("  line {line}: not simulated: {why}");
+    }
+    for i in &run.issues {
+        let src = i.to_finding(file).why.source.show();
+        println!(
+            "  line {}: {}[{}] {} ({src})",
+            i.line,
+            if i.refusal { "refused" } else { "finding" },
+            i.rule_id,
+            i.what
+        );
+    }
+    println!("  final state: {}", run.final_modal.join(" "));
+    println!(
+        "  assumed: work offsets and stored G28/G30 positions are zero (not known to the simulator)"
+    );
+    match verdict {
+        Some(Verdict::Agree { moves }) => println!("  rs274: agrees ({moves} moves)"),
+        Some(v) => println!("  rs274: {v:?}"),
+        None => {}
+    }
+    Ok(run.outcome != Outcome::Refused)
+}
+
+fn run_lane(o: &Opts) -> Result<bool, String> {
+    let [checkout] = o.positional.as_slice() else {
+        return Err("give the CamCraft checkout".to_string());
+    };
+    let cfg = LaneConfig::from_toml(&read(o.lane.as_deref().unwrap_or("lane/nc-sim-lane.toml"))?)?;
+    if o.list {
+        for p in lane::programs_in(Path::new(checkout), &cfg)? {
+            println!("{p}");
+        }
+        return Ok(true);
+    }
+    let (rules, machine) = load(&machine_path(o)?, &o.facts)?;
+    let faults = match &o.faults {
+        Some(f) => lane::faults_from_toml(&read(f)?)?,
+        None => Vec::new(),
+    };
+    let canon_dir = o.canon.as_deref().map(Path::new);
+    let result = lane::run(
+        Path::new(checkout),
+        &cfg,
+        &rules,
+        &machine,
+        canon_dir,
+        &faults,
+        o.faulty_canon.as_deref().map(Path::new),
+    )?;
+    if let Some(dir) = &o.emit_faulty {
+        emit_faulty(Path::new(dir), &result)?;
+    }
+    let md = lane_report::markdown(&result, &o.label, &machine.name);
+    match &o.report {
+        Some(p) => std::fs::write(p, &md).map_err(|e| format!("{p}: {e}"))?,
+        None => print!("{md}"),
+    }
+    eprintln!(
+        "nc-sim lane: {} programs, {} refused, {} unexplained differences, {} seeded faults missed, {} faults where rs274 acts unexpectedly",
+        result.programs.len(),
+        result.refused(),
+        result.unexplained(),
+        result.missed_seeds(),
+        result.reader_surprises()
+    );
+    Ok(!result.failed())
+}
+
+/// Writes each faulty program as `<id>.nc` and the list `list.txt`, for the rs274 run.
+fn emit_faulty(dir: &Path, lane: &lane::Lane) -> Result<(), String> {
+    std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    let mut list = String::new();
+    for s in &lane.seeds {
+        let name = format!("{}.nc", s.fault.id);
+        std::fs::write(dir.join(&name), &s.text).map_err(|e| format!("{name}: {e}"))?;
+        list.push_str(&name);
+        list.push('\n');
+    }
+    std::fs::write(dir.join("list.txt"), list).map_err(|e| format!("list.txt: {e}"))
+}
+
+fn run_rules(o: &Opts) -> Result<bool, String> {
+    let (rules, machine) = load(&machine_path(o)?, &o.facts)?;
+    println!(
+        "{} ({}, {}): {} codes in the facts",
+        machine.name,
+        rules.control,
+        rules.kind,
+        rules.support.len()
+    );
+    for (code, s) in &rules.support {
+        let name = nc_sim::interp::code_name(*code);
+        match s {
+            Support::Unsupported(c) => println!("  {name}: refused ({} p.{})", c.document, c.page),
+            Support::Conflict(y, n) => println!(
+                "  {name}: facts disagree, not simulated (p.{} against p.{})",
+                y.page, n.page
+            ),
+            Support::Documented(_) | Support::Unknown => {}
+        }
+    }
+    Ok(true)
+}
+
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let result = match args.first().map(String::as_str) {
+        None | Some("-h" | "--help") => {
+            println!("{USAGE}");
+            return ExitCode::SUCCESS;
+        }
+        Some("lane") => parse(&args[1..]).and_then(|o| run_lane(&o)),
+        Some("rules") => parse(&args[1..]).and_then(|o| run_rules(&o)),
+        Some(_) => parse(&args).and_then(|o| single(&o)),
+    };
+    match result {
+        Ok(true) => ExitCode::SUCCESS,
+        Ok(false) => ExitCode::from(1),
+        Err(e) => {
+            eprintln!("nc-sim: {e}\n\n{USAGE}");
+            ExitCode::from(2)
+        }
+    }
+}

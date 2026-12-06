@@ -63,6 +63,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "nc-sim"
+version = "0.1.0"
+dependencies = [
+ "findings",
+ "nc-lint",
+ "ncfacts",
+ "serde",
+ "toml",
+]
+
+[[package]]
 name = "ncfacts"
 version = "0.1.0"
 dependencies = [

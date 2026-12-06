@@ -1,0 +1,97 @@
+# nc-sim: a data-driven control simulator (step 1)
+
+`nc-sim` reads an NC program the way a control does, and says whether the control accepts
+it, what path it moves, and which machine limits it touches. One engine; each control is
+data: its rules come from [ncfacts](ncfacts.md) (each with document and page) and the
+machine from a small machine file. First machine: Tormach 770MX with PathPilot
+(CamCraftLabs#46, step 1: interpreter and limits, comparison with `rs274`, seeded faults).
+
+## Use
+
+```sh
+cargo build --release -p nc-sim
+target/release/nc-sim program.nc --machine tormach-770mx          # one program
+target/release/nc-sim program.nc --machine tormach-770mx --format json   # shared findings (CamCraftLabs#34)
+target/release/nc-sim program.nc --machine tormach-770mx --canon program.nc.canon   # compare with rs274
+target/release/nc-sim rules --machine tormach-770mx               # codes the facts refuse or disagree on
+lane/nc-sim.sh <camcraft-checkout> out/                           # the whole lane (needs Docker)
+```
+
+A machine name is looked up as `machines/<name>.toml`; ncfacts are read from `data/ncfacts`.
+A program ends as **accepted**, **refused** (the first error, with the manual page) or
+**not simulated** (a construct that the facts do not cover; the reason is printed, nothing
+is claimed). Exit code: 1 when refused, 2 on a usage error.
+
+## What step 1 simulates
+
+| Part | How |
+|---|---|
+| Code support | A G or M code is *documented* (facts describe it and none says it is unsupported), *unsupported* (a fact says so for a mill: refused, with page), in *conflict* (facts disagree: not simulated) or *unknown* (no fact: not simulated). Qualified facts (`lathe`) are not read for a mill. |
+| Modal state | units G20/G21, plane G17/G18/G19, distance G90/G91, arc distance G90.1/G91.1, feed mode G93/G94, compensation G40/G41/G42, tool length G43/G49, work offset G54 to G59.3 and G54.1, path mode, retract G98/G99, tool, spindle, coolant. Printed at the end of each run. |
+| Rules from facts | modal group conflicts, required words (`G4 P`, `G73 Q R`, `G53` axis), alarm texts (no F word, empty G0, negative dwell, zero Q, `G41` D, `G43` H, G86 with the spindle stopped, arc plane words), block limits (256 characters, 4 M words), tool numbers 0 to 1000, `G54.1` P 1 to 500, program length. Each refusal cites the fact. |
+| Motion | G0, G1, G2/G3 (centre and radius format, any plane), G28/G30 as two traverses, G53, G38.x (checks only), canned cycles G73, G81 to G86 and G89 (XY plane, absolute). The path is a list of lines and arcs in program units. |
+| Machine limits | travel (by the span of the program, because the work offsets are not known), spindle minimum and maximum, feed maximum, tool changer pockets, a feed move with no tool loaded (an own rule, marked as such). They are findings, not refusals. |
+
+Every issue converts to the shared finding form (`findings` crate): what, why with source,
+measured value and limit, suggestion or the reason for none.
+
+## What it does not simulate (yet)
+
+Macro programs (`O` words, `#` parameters, expressions: the probing programs), `G10 L2/L20`
+and `G92` (they move the work offsets), rigid tapping, `G37`, G41.1/G42.1, cycles in other
+planes or in incremental mode, cycles that rely on sticky `Z`/`R`, the radius check of an
+arc end point, collision, trajectory and cycle time (steps 3 and 4 of the issue). These are
+reported as "not simulated" with the line and the reason.
+
+## Assumptions (printed with every run)
+
+- The work offsets are zero and the stored G28/G30 positions are zero. This is also what
+  `rs274` assumes with its default parameters, so the path compares directly; on the
+  machine the operator's values decide.
+- Travel limits are checked as a span (the extent of the program in an axis against the
+  length of travel), not as positions.
+- The machine file values come from CamCraft's own `tormach-770mx.mch` and are **not yet
+  confirmed** against the operator manual or the machine (step 2: the owner's runs).
+- The G73/G83 clearance between pecks (0.010 inch) is what `rs274` 2.9.4 does; the
+  PathPilot facts give no number.
+
+## The lane (CI)
+
+`lane/nc-sim.sh` (and `.github/workflows/nc-sim-lane.yml`, nightly and on PRs) takes a
+NeoTech/Camcraft checkout (read-only), selects the 770MX programs with
+`lane/nc-sim-lane.toml` (the tormach goldens, `inch/tormach`, `synth_tormach`, and the
+catalog's `multiaxis/wrapped`), and:
+
+1. simulates each program;
+2. runs each program through LinuxCNC `rs274` (GPL, only as a separate program in a
+   throwaway Debian container: `lane/nc-sim-rs274.sh`), and compares the simulator's path
+   (kind, end point, feed, arc centre and direction) with the reader's canonical moves;
+3. applies the seeded faults of `lane/nc-sim-faults.toml` to copies of real programs and
+   requires that the named rule fires and that it did not fire on the original;
+4. runs the faulty copies through `rs274` too, and compares what the reader does with what
+   the fault file says (`reader = "refuse" | "accept"`, with a note where it differs from
+   the simulator).
+
+The lane fails when a program is refused (CamCraft posted it), a difference with `rs274`
+is not explained in `lane/nc-sim-lane.toml`, a seeded fault is missed, or `rs274` does
+something the fault file does not expect.
+
+### Result on CamCraft `main` (2026-12-06, LinuxCNC rs274 2.9.4)
+
+41 programs: 33 accepted (32 with the same path as rs274, 1 explained difference), 0
+refused, 8 not simulated (7 probing programs with macros, 1 with `M207`). 18 of 18 seeded
+faults caught. Differences between the manual facts and stock `rs274`, found by the lane,
+for the owner to settle on the machine:
+
+- `G0` with no axis word: the PathPilot fact says alarm; `rs274` accepts.
+- `G41 D0`: the PathPilot fact says alarm; `rs274` accepts.
+- `G54.1 P501`: `rs274` does not know `G54.1`; the fact gives P1 to P500.
+- The `rs274` harness has a tool table of T1 to T30; a program that uses `G43 H255` (CamCraft's
+  part-in-spindle marker) is refused by it, not by the control.
+
+## Remaining (issue steps)
+
+Step 2: the test program set and the owner's real-machine runs (accept/refuse, cycle
+time), to replace the "not yet confirmed" values and settle the differences above.
+Steps 3 to 5: motion model and calibration, machine geometry and collision, a second
+control from data only.
