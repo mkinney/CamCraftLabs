@@ -9,7 +9,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`nc-lint`](#nc-lint) | Checks a posted NC program against the rules of its control's G-code dialect, and compares it with an independent interpreter | Pilot merged ([report](docs/pilot-report.md)) |
 | [`kg-facts`](#kg-facts) | Verified control facts as data files, with a Rust loader | In review ([PR #12](https://github.com/mkinney/CamCraftLabs/pull/12)) |
 | [`kgf`](#kgf) | Turns a control manual (PDF or scan) into `kg-facts` on your own computer | In review ([PR #11](https://github.com/mkinney/CamCraftLabs/pull/11)) |
-| `cl-check` | Independent gouge check of 3-axis toolpaths | Pilot in progress |
+| `cl-check` | Independent gouge check of 3-axis toolpaths | Planned |
 
 ### nc-lint
 
@@ -22,13 +22,20 @@ target/release/nc-lint lint --rules rules/haas-ngc-mill.toml program.nc
 
 Each finding shows the file, the line, the rule, and the manual and page that the rule comes from. The command exits 1 when a rule of severity `error` fires.
 
-Read-back (independent check): run LinuxCNC's `rs274` interpreter on the program to get its canonical moves, then compare them with the program:
+Read-back (independent check): LinuxCNC's `rs274` interpreter reads the program, and `nc-lint readback` compares its canonical moves (a `.canon` file: the `rs274` output for one program) with the program:
 
 ```sh
 target/release/nc-lint readback --noise pilot/rs274-noise.toml program.nc program.canon
 ```
 
-[`pilot/rs274-readback.sh`](pilot/rs274-readback.sh) runs `rs274` in a throwaway Docker container and makes the `.canon` files for CamCraft's posted programs. The noise list holds the known dialect differences that are not faults.
+For all of CamCraft's posted programs, the pilot does this in two steps:
+
+```sh
+pilot/rs274-readback.sh <docker-host|-> <camcraft-commit> > rs274-output.txt   # rs274 in a throwaway Docker container
+python3 -I pilot/run-pilot.py <camcraft-checkout> rs274-output.txt               # splits the output per program, runs lint and readback
+```
+
+`run-pilot.py` writes the results to `pilot/results/`. The noise list holds the known dialect differences that are not faults.
 
 ### kg-facts
 
@@ -62,16 +69,16 @@ Facts are in `data/kg-facts/<control>.jsonl`, one fact for each line. Each fact 
 | Clean room | Building from public documentation and our own work only, never from another product's code, posts or output |
 | Fold-in | Moving a proved utility from this repository into CamCraft, through a normal CamCraft pull request |
 | MSRV | Minimum supported Rust version (1.95, the same as CamCraft) |
-| GPL, LGPL | Open-source licences that require shared source code; we only run such tools as separate programs |
+| GPL, LGPL | Copyleft open-source licences: code under them that is copied or linked brings their terms with it. We only run such tools as separate programs |
 
 ## Provenance
 
 Everything in this repository comes from CamCraft or from public, citable sources. Nothing comes from other CAM software.
 
 - **Posted programs and post scripts.** Every posted program (`.nc`) and every post script (`.cps`) named or tested here is CamCraft's own: the post scripts in [`assets/posts/`](https://github.com/NeoTech/Camcraft/tree/main/assets/posts) and the programs that CamCraft posts from its own test cases and examples. CamCraft writes its post scripts clean-room; `.cps` is only the file extension that CamCraft uses. No post processor, posted program or other output of Autodesk Fusion, HSMWorks or any other CAM product is read, used or tested here.
-- **Control facts.** Control facts come from the controls' published manuals and documentation (for behaviour only), written in our own words with the document and the page. No manual text and no manual is committed.
-- **External tools.** GPL and LGPL tools (for example LinuxCNC `rs274`) run only as separate programs in test harnesses. Their code is not copied or linked.
-- **Vendor names.** A product name appears here only to say what is excluded (for example in the clean-room filter of `kgf audit`), or as the name of a control that a fact describes.
+- **Control facts.** Control facts come from the controls' published manuals and documentation (for behaviour only), written in our own words with the document and the page. No manual is committed, and each note is checked so that it copies no long phrase from a manual.
+- **External tools.** Copyleft tools (GPL or LGPL) (for example LinuxCNC `rs274`) run only as separate programs in test harnesses. Their code is not copied or linked.
+- **Vendor names.** A product name appears here only to say what is excluded (for example in a clean-room filter that rejects such sources), or as the name of a control that a fact describes.
 
 ## Rules
 
