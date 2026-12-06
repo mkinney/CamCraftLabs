@@ -11,6 +11,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | In review ([PR #11](https://github.com/mkinney/CamCraftLabs/pull/11)) |
 | [`never-crash`](docs/never-crash.md) | Property and fuzz tests that check CamCraft's never-crash rule through its public crates | In review |
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) from accepted reports, with software checks beside it | Prototype, local page only (CamCraftLabs#39) |
+| [`discord-bot`](#discord-bot) | Slash commands on Discord for the Labs tools that are merged (local test endpoint only) | In review |
 | `cl-check` | Independent gouge check of 3-axis toolpaths | Pilot in review ([PR #21](https://github.com/mkinney/CamCraftLabs/pull/21), [report](docs/clcheck-report.md)) |
 | [`refs`, `formulas`](docs/refs.md) | Open-access references and published formula facts as data; a crate of the formulas, and a harness that checks CamCraft's own functions against them | In review (CamCraftLabs#20, part 1; [results](harness/camcraft-oracle/results.md)) |
 
@@ -66,6 +67,29 @@ Facts are in `data/ncfacts/<control>.jsonl`, one fact for each line. Each fact h
 ### support-tiers
 
 A prototype of the support rating that NeoTech/Camcraft#5157 researches. The record is `data/support/support.toml` (accepted reports, none yet: every shipped post is Pending). `python3 -I support/build_page.py` builds a static page in `site-out/support/` on your computer; nothing is published. Rules, issue form, intake script and the software-checks column are in [`docs/support-tiers.md`](docs/support-tiers.md). Tests: `python3 -I -m unittest discover -s support -p 'test_*.py'`.
+
+### discord-bot
+
+An HTTP interactions endpoint for a Discord bot (no gateway connection). It checks Discord's request signature, answers only the owner-visible way (ephemeral by default), limits each user and server, and holds no token. It is not deployed and no bot exists yet: it runs on this computer for tests.
+
+| Command | Does | Waits for | State |
+|---|---|---|---|
+| `/support <post> [feature]` | Support tier by feature, the nc-lint check (not a tier) | #39 (merged); help asks wait for #40 | Ready |
+| `/ncfact <control> <code>` | Cited facts for a G or M code (document and page) | ncfacts (#2, #32) | Ready |
+| `/formula <name> ...` | Scallop height and stepover, chip thinning, rpm, feed, with the source | #20 | Ready |
+| `/nclint <file> <control>` | Lints an attached program; findings in the #34 form; the file is not kept | nc-lint, #34 | Ready; the attachment download is not built yet |
+| `/helpwanted`, `/report`, `/ican-help` | Help asks and pre-filled forms | #40 | Not ready yet |
+| `/machinability <file>` | Score and findings for an attached model | #33 | Not ready yet |
+| `/audit <file>` | Project review of an attached `.camproj` | #19 | Not ready yet |
+
+Commands that are not ready are not registered; if one is called anyway, the bot says "not ready yet".
+
+```sh
+cargo run -p discord-bot -- commands > commands.json            # the registration JSON (nothing is sent to Discord)
+DISCORD_PUBLIC_KEY=<64 hex characters> cargo run -p discord-bot -- serve --root .   # 127.0.0.1:8787, POST /interactions
+```
+
+Decisions: [docs/decisions/44-discord-bot.md](docs/decisions/44-discord-bot.md).
 
 ## Words and acronyms
 

@@ -1,0 +1,102 @@
+//! The slash commands the bot offers (the JSON that Discord's command registration takes),
+//! and the commands that wait for a tool that is not merged. Printing this JSON is all the
+//! bot does with registration: it never calls Discord. Our own code.
+
+use serde_json::{Value, json};
+
+use crate::cmd_support::FEATURES;
+
+/// Commands of the issue that answer "not ready yet", and what each waits for.
+pub const NOT_READY: [(&str, &str); 5] = [
+    ("helpwanted", "the help asks of CamCraftLabs#40"),
+    ("report", "the pre-filled forms of CamCraftLabs#40"),
+    ("ican-help", "the pre-filled forms of CamCraftLabs#40"),
+    ("machinability", "the machinability check, CamCraftLabs#33"),
+    ("audit", "the project audit, CamCraftLabs#19"),
+];
+
+const STRING: u8 = 3;
+const BOOL: u8 = 5;
+const NUMBER: u8 = 10;
+const ATTACHMENT: u8 = 11;
+
+fn opt(kind: u8, name: &str, description: &str, required: bool) -> Value {
+    json!({ "type": kind, "name": name, "description": description, "required": required })
+}
+
+fn auto(name: &str, description: &str) -> Value {
+    json!({ "type": STRING, "name": name, "description": description, "required": true, "autocomplete": true })
+}
+
+fn public() -> Value {
+    opt(
+        BOOL,
+        "post_to_channel",
+        "Show the answer to the channel (default: only you see it)",
+        false,
+    )
+}
+
+fn sub(name: &str, description: &str, mut options: Vec<Value>) -> Value {
+    options.push(public());
+    json!({ "type": 1, "name": name, "description": description, "options": options })
+}
+
+fn num(name: &str, description: &str) -> Value {
+    opt(NUMBER, name, description, true)
+}
+
+/// The commands for registration, only those whose tool is merged.
+pub fn commands() -> Value {
+    let features: Vec<Value> = FEATURES
+        .iter()
+        .map(|f| json!({ "name": f, "value": f }))
+        .collect();
+    json!([
+        {
+            "name": "ncfact",
+            "description": "Cited facts for a G or M code on a control (document and page)",
+            "options": [
+                auto("control", "The control"),
+                {"type": STRING, "name": "code", "description": "For example G01 or M30",
+                 "required": true, "max_length": 12},
+                public()
+            ]
+        },
+        {
+            "name": "formula",
+            "description": "Scallop height, chip thinning, spindle speed and feed, with the source",
+            "options": [
+                sub("scallop-height", "Cusp height between ball-end passes",
+                    vec![num("radius", "Ball radius, mm"), num("stepover", "Stepover, mm")]),
+                sub("scallop-stepover", "Stepover that leaves a given cusp",
+                    vec![num("radius", "Ball radius, mm"), num("cusp", "Cusp height, mm")]),
+                sub("chip-thinning", "Mean chip thickness for a radial width of cut",
+                    vec![num("feed_per_tooth", "mm"), num("radial_width", "mm"), num("diameter", "Cutter diameter, mm")]),
+                sub("rpm", "Spindle speed from surface speed",
+                    vec![num("surface_speed", "m/min"), num("diameter", "mm")]),
+                sub("feed", "Table feed from feed per tooth",
+                    vec![num("feed_per_tooth", "mm"), num("teeth", "Number of teeth"), num("rpm", "rev/min")])
+            ]
+        },
+        {
+            "name": "nclint",
+            "description": "Lint an attached G-code program (CamCraft output); the file is not kept",
+            "options": [
+                opt(ATTACHMENT, "file", "The program (plain text, up to 200 kB)", true),
+                auto("control", "The control whose rules to use"),
+                public()
+            ]
+        },
+        {
+            "name": "support",
+            "description": "Support tier of a CamCraft post, by feature",
+            "options": [
+                auto("post", "The post"),
+                {"type": STRING, "name": "feature", "description": "One feature only",
+                 "required": false, "choices": features},
+                public()
+            ]
+        }
+    ])
+}
