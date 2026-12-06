@@ -1,0 +1,83 @@
+# The cargo-fuzz project of the never-crash harness (CamCraftLabs#25). Nightly
+# Rust and `cargo install cargo-fuzz` are needed; `../run.sh fuzz` drives it.
+[workspace]
+resolver = "3"
+
+[package]
+name = "never-crash-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+never-crash = { path = ".." }
+
+[[bin]]
+name = "stl_read"
+path = "fuzz_targets/stl_read.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "obj_read"
+path = "fuzz_targets/obj_read.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "step_read"
+path = "fuzz_targets/step_read.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "region_ops"
+path = "fuzz_targets/region_ops.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "kernel_region"
+path = "fuzz_targets/kernel_region.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "pocket_gen"
+path = "fuzz_targets/pocket_gen.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "contour_valid"
+path = "fuzz_targets/contour_valid.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "contour_gen"
+path = "fuzz_targets/contour_gen.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "params_validate"
+path = "fuzz_targets/params_validate.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "post_stream"
+path = "fuzz_targets/post_stream.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "pocket_to_nc"
+path = "fuzz_targets/pocket_to_nc.rs"
+test = false
+doc = false
