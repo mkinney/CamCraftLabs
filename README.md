@@ -59,8 +59,7 @@ Facts are in `data/kg-facts/<control>.jsonl`, one fact for each line. Each fact 
 | Golden | A stored, reviewed output file that a test compares with new output |
 | Gouge | A cut into the finished part that should not happen |
 | GPL, LGPL | Copyleft open-source licences: code under them that is copied or linked brings their terms with it. We only run such tools as separate programs |
-| kb | Knowledge base: the searchable library of control manuals that the KG facts come from. It is private and stays out of this repository |
-| KG | Knowledge graph: our collection of facts about controls, each fact with its source page |
+| KG | Knowledge graph: our collection of facts about controls, taken from their published manuals, each fact with its document and page |
 | MCP | Model Context Protocol: the interface that agents use to drive CamCraft without its window |
 | MSRV | Minimum supported Rust version (1.95, the same as CamCraft) |
 | NC program, G-code | The program that the machine's control runs (`.nc` files). The standard is RS-274 / ISO 6983; each control has its own dialect |
