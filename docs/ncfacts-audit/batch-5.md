@@ -188,8 +188,8 @@ Source ids: the extraction's internal document ids are replaced by the public ti
 | mazak-mazatrol | `H735PG0019E-Fusion640M-Mazatrol` | Mazak Programming Manual for MAZATROL FUSION 640M / 640M 5X / 640M NEXUS, MAZATROL Programming H735PG0019E |  | no edition printed on the title page |
 | mazak-mazatrol-t | `Mazatrol-CAM-T2-T3-Primer` | Mazak Programming Manual for M/4Z/4IC: MAZATROL CAM T-2 & T-3 Primer |  | scanned; title from the cover, no part number or edition legible |
 | mitsubishi-m800 | `IB-1501480-A-M2M0-2017-03` | Mitsubishi Electric M800/M80 Series Programming Manual (M2/M0 Format) IB-1501480 | A, 2017-03 |  |
-| mitsubishi-m800 | `IB-1501621-M-MC-2026-09` | Mitsubishi Electric M800V/M80V Series Programming Manual (Machining Center System) IB-1501621/IB-1501622(ENG) | M, 2026-09 |  |
-| mitsubishi-m800-lathe | `IB-1501275-U-Lathe-2025-01` | Mitsubishi Electric M800/M80/E80/C80 Series Programming Manual (Lathe System) IB-1501275/IB-1501276(ENG) | U, 2025-01 |  |
+| mitsubishi-m800 | `IB-1501621-M-MC-2026-09` | Mitsubishi Electric M800V/M80V Series Programming Manual (Machining Center System) IB-1501621/IB-1501622(ENG) | M, 2026-09 | volumes 1/2 and 2/2 bound in one file; `pdf_page` counts through both |
+| mitsubishi-m800-lathe | `IB-1501275-U-Lathe-2025-01` | Mitsubishi Electric M800/M80/E80/C80 Series Programming Manual (Lathe System) IB-1501275/IB-1501276(ENG) | U, 2025-01 | volumes 1/2 and 2/2 bound in one file; `pdf_page` counts through both |
 | miyano-fanuc-lathe | `Miyano-BND-51SY2-0iTD-IM-E` | Citizen Machinery Miyano BND-51SY2 (FANUC 0i-TD) Instruction Manual | No.2 (15.10) | no part number printed |
 | miyano-fanuc-lathe | `Miyano-LX-BND-Programmierung-Nr2-2003-03` | Miyano LX-06/08 Series BND-51S2/51C2/51SY (FANUC 21i-TB / 18i-TB) manual, chapter 7 Programmierung | Nr. 2 (03.03) | German-language chapter; no part number printed |
 | okuma-osp-7000l | `NUMAC-OSP7000L-Basic-Prog-1998` | NUMAC Machinery Sdn. Bhd.: CNC Lathe Basic Programming Guide, Okuma OSP-7000L/OSP-700L (Training Manual - Lathe) | December 1998 | scanned distributor training manual; no part number printed |
