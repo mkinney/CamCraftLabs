@@ -1,7 +1,7 @@
 """In-memory fact model and field checks for kgf.
 
 Provenance: our own control-fact format notes (subject / predicate / object with a page citation).
-This is NOT the kg-facts schema of CamCraftLabs #2; only kgf/adapter.py maps these objects to the file format.
+This is NOT the kg-facts schema of CamCraftLabs#2; only kgf/adapter.py maps these objects to the file format.
 """
 
 from __future__ import annotations
@@ -15,6 +15,8 @@ PREDICATES = frozenset({
     "parameter_controls", "alarm_if", "limit", "note",
 })
 VERIFIED = ("no", "yes", "fixed")
+MAX_SUBJECT_WORDS = 8
+MAX_QUALIFIER_WORDS = 8
 MAX_OBJECT_WORDS = 12
 MAX_NOTE_WORDS = 25
 
@@ -73,6 +75,10 @@ def check(f: Fact) -> str:
         return f"unknown predicate {f.predicate!r}"
     if f.page < 1:
         return "page must be 1 or more"
+    if len(f.subject.split()) > MAX_SUBJECT_WORDS:
+        return f"subject longer than {MAX_SUBJECT_WORDS} words"
+    if len(f.qualifier.split()) > MAX_QUALIFIER_WORDS:
+        return f"qualifier longer than {MAX_QUALIFIER_WORDS} words"
     if len(f.object.split()) > MAX_OBJECT_WORDS:
         return f"object longer than {MAX_OBJECT_WORDS} words"
     if len(f.note.split()) > MAX_NOTE_WORDS:

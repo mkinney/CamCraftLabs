@@ -12,7 +12,7 @@ import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest import mock
 
-from kgf import adapter, cli
+from kgf import adapter, cli, intake
 from kgf.backend import BackendError, OpenAICompatible, from_env
 from tests.helpers import EXTRACT_ANSWERS, HAVE_POPPLER, make_pdf, page_of
 
@@ -28,6 +28,11 @@ class FakeServer(BaseHTTPRequestHandler):
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         FakeServer.seen.append((self.path, self.headers.get("Authorization"), body["model"]))
+        if body["model"] == "broken":
+            self.send_response(500)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
         system, user = body["messages"][0]["content"], body["messages"][1]["content"]
         if "return the facts it states" in system:
             content = json.dumps({"facts": EXTRACT_ANSWERS.get(page_of(user), [])})
@@ -69,10 +74,39 @@ class TestCli(unittest.TestCase):
         self.d = self.tmp.name
         FakeServer.seen = []
         env = {"KGF_LOCAL_BASE_URL": self.url, "KGF_LOCAL_MODEL": "small-local",
-               "KGF_API_BASE_URL": self.url, "KGF_API_MODEL": "big-hosted", "KGF_API_API_KEY": KEY}
-        p = mock.patch.dict(os.environ, env)
-        p.start()
-        self.addCleanup(p.stop)
+               "KGF_API_BASE_URL": self.url, "KGF_API_MODEL": "big-hosted", "KGF_API_API_KEY": KEY,
+               "KGF_BAD_BASE_URL": self.url, "KGF_BAD_MODEL": "broken"}
+        for p in (mock.patch.dict(os.environ, env), mock.patch("kgf.backend.time.sleep")):
+            p.start()
+            self.addCleanup(p.stop)
+
+    def intake_folder(self) -> str:
+        """A hand-made intake folder (no PDF tools needed) with one page of text."""
+        work = os.path.join(self.d, "work")
+        os.makedirs(os.path.join(work, "pages"))
+        with open(os.path.join(work, intake.INTAKE_FILE), "w", encoding="utf-8") as f:
+            json.dump({"control": "demo-1", "pages": 1}, f)
+        with open(intake.page_path(work, 1), "w", encoding="utf-8") as f:
+            f.write("G83 is the peck drilling cycle in modal group 09.\n")
+        return work
+
+    def test_extract_every_page_failed_exits_2(self):
+        work, out = self.intake_folder(), os.path.join(self.d, "x.facts.jsonl")
+        code, _, err = run_cli("extract", work, "--backend", "bad", "--out", out)
+        self.assertEqual(code, 2, err)
+        self.assertIn("every page failed", err)
+        self.assertIn("HTTP 500", err)
+        self.assertFalse(os.path.exists(out))
+
+    def test_verify_backend_http_500_writes_nothing(self):
+        work, facts = self.intake_folder(), os.path.join(self.d, "x.facts.jsonl")
+        code, _, err = run_cli("extract", work, "--backend", "local", "--out", facts)
+        self.assertEqual(code, 0, err)
+        out = os.path.join(self.d, "x.verified.jsonl")
+        code, _, err = run_cli("verify", facts, "--work", work, "--backend", "bad", "--out", out)
+        self.assertEqual(code, 2, err)
+        self.assertIn("no fact could be checked", err)
+        self.assertFalse(os.path.exists(out))  # fail closed: no unverified fact leaves verify
 
     def test_backend_sends_key_only_as_header(self):
         b = from_env("api")

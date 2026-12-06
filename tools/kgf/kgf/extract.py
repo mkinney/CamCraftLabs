@@ -20,10 +20,12 @@ SYSTEM = f"""You build a knowledge base of CNC control behaviour for people who 
 You read ONE page of a control manual and return the facts it states, as JSON only:
 {{"facts": [{{"subject": "...", "qualifier": "", "predicate": "...", "object": "...", "note": ""}}]}}
 
-subject: a code (G83, M98), an address word (F, Q), a parameter, an alarm, or a named concept.
+subject: a code (G83, M98), an address word (F, Q), a parameter, an alarm, or a named concept
+  (at most {facts.MAX_SUBJECT_WORDS} words).
 predicate: exactly one of {", ".join(sorted(facts.PREDICATES))}.
 object: a short value: a code, a word, a number, or at most {facts.MAX_OBJECT_WORDS} words.
-qualifier: optional, to tell apart two meanings of the same code on this control (for example a mode).
+qualifier: optional, at most {facts.MAX_QUALIFIER_WORDS} words, to tell apart two meanings of the same code
+  on this control (for example a mode).
 note: optional, at most {facts.MAX_NOTE_WORDS} words.
 
 Rules:

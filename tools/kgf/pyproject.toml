@@ -1,4 +1,4 @@
-# kgf: control manuals into kg-facts (CamCraftLabs #6). Standard library only; no runtime dependencies.
+# kgf: control manuals into kg-facts (CamCraftLabs#6). Standard library only; no runtime dependencies.
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"

@@ -9,6 +9,7 @@ import unittest
 
 from kgf import adapter, audit, intake
 from kgf.facts import Fact
+from tests.helpers import COLUMN_LEFT, COLUMN_RIGHT, HAVE_POPPLER, make_pdf
 
 
 def fact(**kw) -> Fact:
@@ -60,8 +61,60 @@ class TestAudit(unittest.TestCase):
         findings, _, _ = self.audit(fact(page=2, note="gives the depth of each peck as an incremental"))
         self.assertEqual(self.checks(findings), ["wording"])
 
+    def page(self, text: str, raw: str | None = None) -> None:
+        with open(intake.page_path(self.work, 1), "w", encoding="utf-8") as f:
+            f.write(text)
+        if raw is not None:
+            os.makedirs(os.path.join(self.work, "raw"), exist_ok=True)
+            with open(intake.raw_path(self.work, 1), "w", encoding="utf-8") as f:
+                f.write(raw)
+
+    def assert_flagged(self, page_text: str, note: str, raw: str | None = None):
+        self.page(page_text, raw)
+        findings, _, _ = self.audit(fact(note=note))
+        self.assertEqual(self.checks(findings), ["wording"], (page_text, note))
+
+    def test_ligature_on_page(self):
+        self.assert_flagged("The value is speciﬁed in the setting table for each axis.",
+                            "value is specified in the setting table for each axis")
+
+    def test_curly_apostrophe_on_page(self):
+        self.assert_flagged("The control doesn’t accept a decimal point in this word.",
+                            "control doesn't accept a decimal point in this word")
+        self.assert_flagged("The control doesn't accept a decimal point in this word.",  # and the other way round
+                            "control doesn‘t accept a decimal point in this word")
+
+    def test_soft_hyphen_on_page(self):
+        self.assert_flagged("The move goes with­out a stop at the end of the block.",
+                            "goes without a stop at the end of the block")
+        self.assert_flagged("The move goes with­\nout a stop at the end of the block.",
+                            "goes without a stop at the end of the block")
+
+    def test_non_ascii_words_are_whole(self):
+        self.assertEqual(audit.words("La valeur numérique définit la profondeur"),
+                         ["la", "valeur", "numérique", "définit", "la", "profondeur"])
+        self.assertEqual(audit.words("Straße STRASSE"), ["strasse", "strasse"])  # casefold
+        self.assert_flagged("La valeur numérique définit la profondeur de chaque passe en mode incrémental.",
+                            "valeur numérique définit la profondeur de chaque passe")
+
+    def test_column_split_found_in_reading_order_text(self):
+        layout = "\n".join(f"{a}    {b}" for a, b in zip(COLUMN_LEFT, COLUMN_RIGHT))
+        raw = "\n".join(COLUMN_LEFT) + "\n\n" + "\n".join(COLUMN_RIGHT)
+        note = "no effect while a rigid tapping cycle is active"  # 8 words across the left column's line break
+        self.page(layout)
+        self.assertEqual(self.audit(fact(note=note))[0], [])  # layout text alone cannot see it
+        self.assert_flagged(layout, note, raw=raw)
+
+    @unittest.skipUnless(HAVE_POPPLER, "needs pdftotext and pdfinfo (poppler)")
+    def test_column_split_from_real_intake(self):
+        pdf = os.path.join(self.tmp.name, "cols.pdf")
+        make_pdf(pdf, [COLUMN_LEFT, ["Nothing here."]], right=[COLUMN_RIGHT, []])
+        intake.run(pdf, self.work, "demo-1", ocr="never", log=lambda *_: None)
+        findings, _, _ = self.audit(fact(note="no effect while a rigid tapping cycle is active"))
+        self.assertEqual(self.checks(findings), ["wording"])
+
     def test_cleanroom(self):
-        for text in ("see the Renishaw cycle", "a probing macro sets #100", "call G65 P9810 first",
+        for text in ("see the Renishaw cycle", "a probing macro sets #100", "call G65 P9999 first",
                      "the Fusion 360 post does this", "edit the .cps file", "Mastercam outputs it"):
             findings, _, _ = self.audit(fact(note=text))
             self.assertIn("cleanroom", self.checks(findings), text)

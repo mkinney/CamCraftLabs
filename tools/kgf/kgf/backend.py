@@ -5,15 +5,19 @@ Works for hosted APIs and for a local server. No vendor SDK. Settings come from 
   KGF_<NAME>_BASE_URL   e.g. a hosted API's /v1 URL, or a local server's /v1 URL
   KGF_<NAME>_MODEL      model name the server knows
   KGF_<NAME>_API_KEY    optional (a local server usually needs none); never logged or written anywhere
+The key is sent only to the configured host: redirects are refused, and a key over plain http only to loopback.
 """
 
 from __future__ import annotations
 
+import http.client
+import ipaddress
 import json
 import os
 import re
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from typing import Protocol
 
@@ -34,11 +38,36 @@ def _env_name(name: str) -> str:
     return name.upper()
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Turn every 3xx into an HTTPError: a redirect must never carry the Authorization header to another host."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
+def _loopback(host: str) -> bool:
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
 class OpenAICompatible:
     def __init__(self, name: str, base_url: str, model: str, api_key: str = "", timeout: float = 600,
                  retries: int = 3, json_mode: bool = False):
         self.name, self.model = name, model
         self.base_url = base_url.rstrip("/")
+        u = urllib.parse.urlsplit(self.base_url)
+        if u.scheme not in ("http", "https") or not u.hostname:
+            raise BackendError(f"backend {name}: base URL must be an http:// or https:// URL")
+        if api_key and u.scheme == "http" and not _loopback(u.hostname):
+            raise BackendError(f"backend {name}: refusing to send an API key over plain http to a non-loopback "
+                               "host; use https")
         self._key = api_key
         self.timeout, self.retries, self.json_mode = timeout, retries, json_mode
         # The ident goes into provenance: model and backend name only, never the URL (it can name a private host).
@@ -60,14 +89,18 @@ class OpenAICompatible:
         last = ""
         for attempt in range(self.retries):
             try:
-                with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                with _OPENER.open(req, timeout=self.timeout) as r:
                     data = json.load(r)
                 return str(data["choices"][0]["message"]["content"] or "")
             except urllib.error.HTTPError as e:
                 last = f"HTTP {e.code}"
+                e.close()
+                if 300 <= e.code < 400:
+                    last += ", redirect refused (set the final URL as the base URL)"
+                    break
                 if e.code in (400, 401, 403, 404):
                     break  # will not get better by retrying
-            except (urllib.error.URLError, TimeoutError, OSError) as e:
+            except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError) as e:
                 last = type(e).__name__
             except (ValueError, KeyError, IndexError, TypeError):
                 last = "response is not a chat-completions answer"

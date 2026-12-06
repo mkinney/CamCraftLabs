@@ -29,8 +29,14 @@ def page_path(work: str, page: int) -> str:
     return os.path.join(work, "pages", f"p{page:05d}.txt")
 
 
-def read_page(work: str, page: int) -> str:
-    p = page_path(work, page)
+def raw_path(work: str, page: int) -> str:
+    """Reading-order text of a page (pdftotext without -layout). Only the audit uses it: in layout text a
+    sentence in one column is cut up by the other column's words on the same lines."""
+    return os.path.join(work, "raw", f"p{page:05d}.txt")
+
+
+def read_page(work: str, page: int, raw: bool = False) -> str:
+    p = raw_path(work, page) if raw else page_path(work, page)
     if not os.path.exists(p):
         return ""
     with open(p, encoding="utf-8") as f:
@@ -45,28 +51,37 @@ def load(work: str) -> dict:
         return json.load(f)
 
 
-def _ocr(pdf: str, pages: list[str], blank: list[int], split: int, tmp: str, log) -> tuple[list[str], str]:
-    """Return (pages, method). Prefers ocrmypdf (optionally per split part); falls back to tesseract per page."""
+def _texts(pdf: str, n: int, what: str) -> tuple[list[str], list[str]]:
+    """Layout text and reading-order text of each page; both must have n pages."""
+    pages, raw = pdftext.text_pages(pdf), pdftext.text_pages(pdf, layout=False)
+    if len(pages) != n or len(raw) != n:  # never accept text with a different page count
+        raise pdftext.ToolError(f"{what}: pdftotext gave {len(pages)}/{len(raw)} pages, expected {n}")
+    return pages, raw
+
+
+def _ocr(pdf: str, pages: list[str], raw: list[str], blank: list[int], split: int, tmp: str,
+         log) -> tuple[list[str], list[str], str]:
+    """Return (pages, raw, method). Prefers ocrmypdf (optionally per split part); falls back to tesseract."""
     if pdftext.have("ocrmypdf"):
         parts = pdftext.split(pdf, split, tmp) if split and len(pages) > split else [(1, len(pages), pdf)]
         new: list[str] = []
+        new_raw: list[str] = []
         for a, b, part in parts:
             out = os.path.join(tmp, f"ocr-{a:05d}.pdf")
             log(f"ocrmypdf pages {a}-{b}")
             pdftext.ocrmypdf_copy(part, out)
-            got = pdftext.text_pages(out)
-            if len(got) != b - a + 1:  # never accept a copy with a different page count
-                raise pdftext.ToolError(f"OCR copy of pages {a}-{b} has {len(got)} pages")
+            got, got_raw = _texts(out, b - a + 1, f"OCR copy of pages {a}-{b}")
             new += got
-        return new, "ocrmypdf" + (f" split {split}" if len(parts) > 1 else "")
+            new_raw += got_raw
+        return new, new_raw, "ocrmypdf" + (f" split {split}" if len(parts) > 1 else "")
     if pdftext.have("tesseract") and pdftext.have("pdftoppm"):
-        out = list(pages)
+        out, out_raw = list(pages), list(raw)
         for i in blank:
             log(f"tesseract page {i + 1}")
-            out[i] = pdftext.tesseract_page(pdf, i + 1, tmp)
-        return out, "tesseract"
+            out[i] = out_raw[i] = pdftext.tesseract_page(pdf, i + 1, tmp)
+        return out, out_raw, "tesseract"
     log("warning: pages without text, but neither ocrmypdf nor tesseract is installed; continuing without OCR")
-    return pages, "none (tools missing)"
+    return pages, raw, "none (tools missing)"
 
 
 def run(pdf: str, work: str, control: str, doc: str = "", edition: str = "", ocr: str = "auto",
@@ -75,19 +90,20 @@ def run(pdf: str, work: str, control: str, doc: str = "", edition: str = "", ocr
     if not os.path.isfile(pdf):
         raise FileNotFoundError(f"no such file: {pdf}")
     os.makedirs(os.path.join(work, "pages"), exist_ok=True)
-    pages = pdftext.text_pages(pdf)
+    os.makedirs(os.path.join(work, "raw"), exist_ok=True)
     n = pdftext.page_count(pdf)
-    if len(pages) != n:
-        raise pdftext.ToolError(f"pdftotext gave {len(pages)} pages, pdfinfo says {n}")
+    pages, raw = _texts(pdf, n, "the PDF")
     blank = pdftext.blank_pages(pages)
     want = ocr == "always" or (ocr == "auto" and blank and len(blank) >= max(1, n // 10))
     method = "none"
     if want:
         with tempfile.TemporaryDirectory(prefix="kgf-") as tmp:
-            pages, method = _ocr(pdf, pages, blank, split, tmp, log)
-    for i, t in enumerate(pages, 1):
+            pages, raw, method = _ocr(pdf, pages, raw, blank, split, tmp, log)
+    for i, (t, r) in enumerate(zip(pages, raw), 1):
         with open(page_path(work, i), "w", encoding="utf-8") as f:
             f.write(t)
+        with open(raw_path(work, i), "w", encoding="utf-8") as f:
+            f.write(r)
     info = {
         "control": control, "doc": doc, "edition": edition,
         "file_name": os.path.basename(pdf),  # the name only: no local path leaves this machine

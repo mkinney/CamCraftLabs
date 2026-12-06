@@ -17,6 +17,10 @@ def quiet(*_a) -> None:
     pass
 
 
+def raises(_system: str, _user: str) -> str:
+    raise BackendError("backend bad: request failed (HTTP 500)")
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -92,6 +96,22 @@ class TestIntakeExtractVerify(Base):
         self.assertEqual(out, [])
         self.assertEqual(stats["unchecked"], 7)
 
+    def test_verify_backend_raises_drops_facts(self):
+        fs, _ = extract.run(self.work, fake_extractor(), log=quiet)
+        bad = fake_verifier()
+        bad.answer = raises
+        out, stats = verify.run(self.work, fs, bad, log=quiet)
+        self.assertEqual((out, stats["unchecked"], stats["out"]), ([], 7, 0))
+
+    def test_extract_backend_raises_counts_failed_pages(self):
+        bad = fake_extractor()
+        bad.answer = raises
+        fs, stats = extract.run(self.work, bad, log=quiet)
+        self.assertEqual((fs, stats["failed_pages"], stats["pages"]), ([], 2, 2))
+
+    def test_intake_writes_reading_order_text(self):
+        self.assertIn("peck drilling", intake.read_page(self.work, 1, raw=True))
+
 
 @unittest.skipUnless(HAVE_POPPLER and shutil.which("ocrmypdf") and shutil.which("qpdf"),
                      "needs ocrmypdf and qpdf (optional tools)")
@@ -123,6 +143,12 @@ class TestUnits(Base):
                          "fact cites page 9 but was read from page 3")
         long_note = {"subject": "F", "predicate": "note", "object": "x", "note": "word " * 30}
         self.assertIn("note longer", facts.from_model(long_note, "c", 1)[1])
+        long_subject = {"subject": "word " * 9, "predicate": "note", "object": "x"}
+        self.assertIn("subject longer", facts.from_model(long_subject, "c", 1)[1])
+        long_qualifier = {"subject": "G83", "qualifier": "word " * 9, "predicate": "note", "object": "x"}
+        self.assertIn("qualifier longer", facts.from_model(long_qualifier, "c", 1)[1])
+        ok8 = {"subject": "word " * 8, "qualifier": "word " * 8, "predicate": "note", "object": "x"}
+        self.assertEqual(facts.from_model(ok8, "c", 1)[1], "")
 
     def test_parse_ranges(self):
         self.assertEqual(extract.parse_ranges("1-3,5", 9), [1, 2, 3, 5])

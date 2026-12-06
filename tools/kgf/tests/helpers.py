@@ -29,8 +29,20 @@ def _esc(s: str) -> str:
     return s.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
 
 
-def make_pdf(path: str, pages: list[list[str]] = PAGES) -> None:
-    """Write a minimal text PDF: one page per list, one line per string (Helvetica 11 pt)."""
+# A two-column page: the left sentence runs over two lines while the right column fills the same lines.
+COLUMN_LEFT = ["The spindle override switch has no effect while",
+               "a rigid tapping cycle is active on this control."]
+COLUMN_RIGHT = ["Alarm 210 tells the operator",
+                "that the feed is out of range."]
+
+
+def _block(x: int, lines: list[str]) -> str:
+    return f"BT /F1 11 Tf 14 TL {x} 720 Td " + " ".join(f"({_esc(t)}) Tj T*" for t in lines) + " ET"
+
+
+def make_pdf(path: str, pages: list[list[str]] = PAGES, right: list[list[str]] | None = None) -> None:
+    """Write a minimal text PDF: one page per list, one line per string (Helvetica 11 pt).
+    right: optional second column per page, set at the same heights as the first."""
     n = len(pages)
     page_ids = [4 + 2 * i for i in range(n)]
     objs = {
@@ -39,7 +51,7 @@ def make_pdf(path: str, pages: list[list[str]] = PAGES) -> None:
         3: b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
     }
     for i, lines in enumerate(pages):
-        body = "BT /F1 11 Tf 14 TL 72 720 Td " + " ".join(f"({_esc(t)}) Tj T*" for t in lines) + " ET"
+        body = _block(72, lines) + (" " + _block(340, right[i]) if right and right[i] else "")
         stream = body.encode("latin-1")
         objs[page_ids[i]] = (f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R"
                              f" >> >> /Contents {page_ids[i] + 1} 0 R >>").encode()

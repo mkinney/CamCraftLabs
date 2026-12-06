@@ -1,6 +1,7 @@
 """kgf command line: intake, extract, verify, audit.
 
-Provenance: our own CLI (CamCraftLabs #6). Exit codes: 0 ok, 1 audit findings, 2 usage or run error.
+Provenance: our own CLI (CamCraftLabs#6). Exit codes: 0 ok, 1 audit findings, 2 usage or run error
+(including extract when every page failed, and verify when no fact could be checked).
 """
 
 from __future__ import annotations
@@ -49,6 +50,9 @@ def cmd_extract(a) -> int:
     control = intake.load(work)["control"]
     out = a.out or f"{control}.facts.jsonl"
     facts, stats = extract.run(work, from_env(a.backend), a.pages, log=_err)
+    if stats["pages"] and stats["failed_pages"] == stats["pages"]:
+        _err(f"kgf extract: every page failed, nothing written: {extract.summary(stats)}")
+        return 2
     adapter.write_jsonl(out, facts)
     _err(f"extract: {extract.summary(stats)} -> {out}")
     return 0
@@ -60,6 +64,9 @@ def cmd_verify(a) -> int:
     if os.path.abspath(out) == os.path.abspath(a.facts):
         raise ValueError("--out must differ from the input file")
     passed, stats = verify.run(a.work, items, from_env(a.backend), a.allow_same_model, log=_err)
+    if not passed and stats.get("unchecked", 0):
+        _err(f"kgf verify: no fact could be checked, nothing written: {json.dumps(stats, sort_keys=True)}")
+        return 2
     adapter.write_jsonl(out, passed)
     _err(f"verify: {json.dumps(stats, sort_keys=True)} -> {out}")
     return 0

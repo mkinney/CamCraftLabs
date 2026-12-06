@@ -39,9 +39,10 @@ def page_count(pdf: str) -> int:
     return int(m.group(1))
 
 
-def text_pages(pdf: str, first: int | None = None, last: int | None = None) -> list[str]:
-    """Text of each page (layout kept), one string per page, from pdftotext."""
-    args = ["pdftotext", "-layout", "-enc", "UTF-8"]
+def text_pages(pdf: str, first: int | None = None, last: int | None = None, layout: bool = True) -> list[str]:
+    """Text of each page, one string per page, from pdftotext. layout=True keeps the page layout (good for
+    tables, but columns interleave line by line); layout=False gives reading order (columns one after another)."""
+    args = ["pdftotext"] + (["-layout"] if layout else []) + ["-enc", "UTF-8"]
     if first:
         args += ["-f", str(first)]
     if last:
@@ -109,7 +110,11 @@ def tool_versions() -> dict[str, str]:
         if not have(t):
             v[t] = "missing"
             continue
-        r = subprocess.run([t, a], capture_output=True, text=True, timeout=30, check=False)
+        try:
+            r = subprocess.run([t, a], capture_output=True, text=True, timeout=30, check=False)
+        except (subprocess.TimeoutExpired, OSError):
+            v[t] = "unknown"
+            continue
         lines = (r.stdout + r.stderr).strip().splitlines()
         v[t] = lines[0][:60] if lines else "unknown"
     return v

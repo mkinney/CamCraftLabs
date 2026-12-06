@@ -30,7 +30,27 @@
 
 **Dropped.** Fuzzy (edit-distance) wording match (more false positives, harder to explain; 8 exact words is the rule in CamCraftLabs#6). Flagging every `O9xxx` or `G65` (they are legitimate control facts; only `G65 P9xxx` calls are flagged).
 
-**Cost to change.** Low. Patterns are two lists in `audit.py`; the run length is one constant.
+**Cost to change.** Low. Patterns are two lists in `audit.py`; the run length is one constant. Known gap, left as is: the same-model check compares model names only (the part of `model@backend` before the `@`), so the same weights served under two names pass as two models. kgf cannot see weights; the reviewer of a fact PR sees both names in provenance.
+
+### The wording check folds PDF text and reads columns in order
+
+**Decided.** Before comparing, the audit applies Unicode NFKC (this splits ligatures such as `ﬁ`), maps curly and modifier apostrophes to `'` and the Unicode hyphens U+2010/U+2011 to `-`, removes soft hyphens and zero-width characters (a soft hyphen at a line end joins the word), joins words hyphenated at a line break, and case-folds. Words are runs of letters and digits in any script (`[^\W_]+`). Intake writes each page twice: `pages/` with `pdftotext -layout` (what the models read; tables keep their shape) and `raw/` without `-layout` (reading order: columns one after another). The audit takes 8-word runs from both. Subject and qualifier are capped at 8 words each, so long copied text is rejected at extract time.
+
+**Why.** The review of CamCraftLabs#11 showed four misses with exactly 8 copied words: a page ligature, a curly apostrophe, a soft hyphen, and a sentence that `-layout` cuts up because a second column fills the same lines. Each now has a test; the column case also with a real two-column PDF through intake.
+
+**Dropped.** Auditing the layout text only and recording columns as a gap (the second text costs one more `pdftotext` run per manual). Feeding the models the reading-order text (tables lose their rows, and table facts matter most). Splitting layout lines at wide gaps (a guess at columns; `pdftotext` already does it better).
+
+**Cost to change.** Low: `normalize()` and `PageRuns` in `audit.py`, `_texts()` in `intake.py`. Known gap: reading order is `pdftotext`'s guess, so text boxes, sidebars and figure labels can still land between the words of a sentence. Intake folders made before this change have no `raw/`; the audit then uses the layout text only (run `kgf intake` again).
+
+### The API key goes only to the configured host
+
+**Decided.** The backend uses an opener whose redirect handler refuses every 3xx, so a redirect is a `BackendError` ("redirect refused") and is not retried. A key is sent over plain `http://` only to a loopback host; any other host needs `https://`. The base URL must be `http://` or `https://`. Cut-off responses (`http.client` errors) become a `BackendError` too. `extract` exits 2 and writes nothing when every page failed; `verify` does the same when no fact could be checked.
+
+**Why.** `urllib` follows redirects and copies the `Authorization` header to the new host. In the review, a wrong or hostile base URL, a proxy or a captive portal could get the key and also supply the model's answer. A key in clear text on a network is readable by anyone on the path. An empty output file with exit 0 looks like success in a script.
+
+**Dropped.** Following redirects to the same host only (more code for a case a user fixes by setting the final URL). An opt-out flag for keys over plain `http` to a LAN server (none needed yet; a LAN server can use TLS or no key).
+
+**Cost to change.** Low: `_NoRedirect` and the check in `OpenAICompatible.__init__`.
 
 ### What the port left out
 

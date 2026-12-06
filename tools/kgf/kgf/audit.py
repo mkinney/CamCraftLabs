@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import unicodedata
 from dataclasses import dataclass
 
 from kgf import adapter, intake
@@ -50,9 +51,24 @@ class Finding:
         return {"line": self.line, "check": self.check, "field": self.field, "detail": self.detail}
 
 
-def words(text: str) -> list[str]:
+# Characters PDF text holds where a fact has plain ASCII. NFKC already splits ligatures (U+FB01 -> "fi").
+_FOLD = str.maketrans({"\u2018": "'", "\u2019": "'", "\u02bc": "'", "\u2032": "'", "\u201b": "'",
+                       "\u2010": "-", "\u2011": "-"})
+_INVISIBLE = re.compile("[\u00ad\u200b\u200c\u200d\u2060\ufeff]")  # soft hyphen, zero-width characters
+
+
+def normalize(text: str) -> str:
+    """Fold the text forms PDF extraction produces (ligatures, curly quotes, soft and line-break hyphens)."""
+    text = unicodedata.normalize("NFKC", text).translate(_FOLD)
+    text = re.sub("\u00ad\\s*\n\\s*", "", text)  # soft hyphen at a line end: one word
+    text = _INVISIBLE.sub("", text)
     text = re.sub(r"(\w)-\s*\n\s*(\w)", r"\1\2", text)  # words hyphenated across a line break
-    return re.findall(r"[a-z0-9]+(?:['.#][a-z0-9]+)*", text.lower())
+    return text.casefold()
+
+
+def words(text: str) -> list[str]:
+    """Whole words in any script (letters and digits), so manuals in other languages form words too."""
+    return re.findall(r"[^\W_]+(?:['.#][^\W_]+)*", normalize(text))
 
 
 def runs(ws: list[str], n: int = RUN) -> set[tuple[str, ...]]:
@@ -82,7 +98,8 @@ def scan_text(line: int, field: str, text: str, keys: list[str]) -> list[Finding
 
 
 class PageRuns:
-    """Word runs of each page of an intake folder, loaded on first use."""
+    """Word runs of each page of an intake folder, loaded on first use. Both the layout text and the
+    reading-order text count, so a sentence that layout text cuts up across columns is still found."""
 
     def __init__(self, work: str):
         self.work, self.last = work, int(intake.load(work)["pages"])
@@ -93,7 +110,8 @@ class PageRuns:
         for p in (page - 1, page, page + 1):
             if 1 <= p <= self.last:
                 if p not in self._cache:
-                    self._cache[p] = runs(words(intake.read_page(self.work, p)))
+                    self._cache[p] = (runs(words(intake.read_page(self.work, p)))
+                                      | runs(words(intake.read_page(self.work, p, raw=True))))
                 got |= self._cache[p]
         return got
 

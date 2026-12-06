@@ -3,10 +3,10 @@
 `kgf` reads a control manual you own (a PDF, or a scan) and writes **facts** about the control: what a
 G-code, an address word, a parameter or an alarm does, each with the page it comes from. The manual and its
 text stay on your computer. You keep the facts private, or you contribute them (never the manual) through a
-pull request. Tracking issue: CamCraftLabs #6.
+pull request. Tracking issue: CamCraftLabs#6.
 
 Status: part 1 (pipeline and CLI). The output record is an interim format written by one module,
-`kgf/adapter.py`; a later PR points that module at the `kg-facts` schema of CamCraftLabs #2.
+`kgf/adapter.py`; a later PR points that module at the `kg-facts` schema of CamCraftLabs#2.
 
 ## Contributor rules: facts only, never pages
 
@@ -22,7 +22,8 @@ Status: part 1 (pipeline and CLI). The output record is an interim format writte
 `kgf audit` checks the last four rows. It cannot check where your manual came from: only use manuals you
 are allowed to read, and only contribute facts, as in the [AGENTS.md](../../AGENTS.md) clean-room rules.
 
-The work folder (`kgf-work/` by default) holds page text. It is in `.gitignore`; never commit it.
+The work folder (`kgf-work/` by default) holds page text (`pages/` with the page layout, `raw/` in reading
+order for the audit). It is in `.gitignore`; never commit it.
 
 ## Install
 
@@ -51,7 +52,9 @@ export KGF_API_API_KEY=<your key>                   # read from the environment 
 ```
 
 Optional: `KGF_<NAME>_JSON_MODE=1` asks the server for JSON output; `KGF_TIMEOUT` (seconds, default 600).
-Only the model name and the backend name are recorded in a fact, never the URL or the key.
+Only the model name and the backend name are recorded in a fact, never the URL or the key. The key goes only
+to the host in the base URL: kgf refuses HTTP redirects (set the final URL as the base URL), and it sends a key
+over plain `http://` only to a loopback address (`127.0.0.1`, `::1`, `localhost`); use `https://` otherwise.
 
 ## Use
 
@@ -68,7 +71,10 @@ kgf audit demo-1-mill.verified.jsonl --work kgf-work/demo-1-mill --strict --pass
   extractor's own model unless you pass `--allow-same-model` (the facts are then marked). Only facts that pass
   leave with `verified` = `yes` or `fixed`.
 - `audit` prints one JSON line per finding and exits 1 when there is any. Without `--work` the wording check
-  cannot run; `--strict` makes that a failure too.
+  cannot run; `--strict` makes that a failure too. The wording check folds PDF text forms first (ligatures,
+  curly quotes, soft and line-break hyphens, Unicode compatibility forms) and reads both the layout text and
+  the reading-order text, so a sentence cut up by a second column is still found.
+- `extract` exits 2 and writes nothing when every page failed; `verify` does the same when no fact could be checked.
 
 ## Tests
 

@@ -1,6 +1,6 @@
 """The ONE place that knows the on-disk fact record: Fact <-> JSONL line.
 
-Provenance: our own interim record. The kg-facts schema is defined in CamCraftLabs #2 (separate PR);
+Provenance: our own interim record. The kg-facts schema is defined in CamCraftLabs#2 (separate PR);
 a later PR points this module at that schema. Nothing else in kgf reads or writes fact files directly.
 """
 
@@ -11,7 +11,7 @@ from collections.abc import Iterable, Iterator
 
 from kgf.facts import Fact
 
-# Bump together with to_record/from_record. "interim-0" means: not yet the #2 schema.
+# Bump together with to_record/from_record. "interim-0" means: not yet the CamCraftLabs#2 schema.
 RECORD_FORMAT = "kgf-interim-0"
 
 
