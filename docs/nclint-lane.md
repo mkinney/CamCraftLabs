@@ -92,6 +92,10 @@ Each rule was checked against `kg --verified` (the knowledge-graph CLI, read-onl
 
 **The pilot's open item is now closed.** CamCraft's golden test writes the line `(synthetic program, posted for syntax conformance)` before `%` in `arc_planes.nc` (helper `with_synthetic_marker` in `crates/app/tests/common/mod.rs`). The post does not write it, so it is not a post bug. rs274 stops on it. A noise entry for that error would also hide a post that really writes text before `%`. So the two `arc_planes` goldens are left out of the read-back, and lint still checks them.
 
+## Grbl family (CamCraftLabs#26)
+
+`rules/grbl.toml` (10 rules, from `data/ncfacts/grbl.jsonl`) lints the `grbl`, `grbl-laser` and `synth_grbl` programs. Families with `grbl_sim = true` in `lane/families.toml` are meant for a Grbl simulator read-back (`lane/grbl-readback.sh`, `nc-lint readback --grbl-blocks`). That read-back is **experimental and not in the nightly workflow**: the simulator's response stream was not reliable (see [decision 26](decisions/26-grbl-readback.md)). grblHAL, FluidNC, Carvera and TinyG programs have no rule set yet.
+
 ## Fold-in to CamCraft
 
 In CamCraft the lane becomes a `cargo test`, with no CLI, no workflow and no Python:

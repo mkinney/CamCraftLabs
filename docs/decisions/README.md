@@ -2,7 +2,7 @@
 
 Each PR records the decisions that it made in its own file:
 
-    docs/decisions/<issue>-<slug>.md      e.g. docs/decisions/2-kg-facts-schema.md for CamCraftLabs#2
+    docs/decisions/<issue>-<slug>.md      e.g. docs/decisions/2-ncfacts-schema.md for CamCraftLabs#2
 
 The entry format follows CamCraft's `docs/decisions/README.md`: a heading, then what was decided, why, what was considered and dropped, and what it would cost to change later. CamCraft's own files write these as short bold-led paragraphs; use the same:
 
@@ -26,6 +26,14 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 
 | Issue | Decision | File |
 |---|---|---|
+| CamCraftLabs#21 | cl-check pilot: OpenCAMLib drop-cutter path check (feed and rapids, stock to leave by grown-tool levels) as the gate; CAMotics stock check non-blocking | [21-cl-check.md](21-cl-check.md) |
+| CamCraftLabs#34 | Findings for users: one shared form (what, why, severity, suggestions, rule id), `findings` crate, renderers, nc-lint guidance for all 20 rules | [34-findings-form.md](34-findings-form.md) |
+| CamCraftLabs#5 | Shift-left council 2026-12-06 published: answers as received apart from sanitization, operator's section 6 kept apart, raw data and scripts not published | [5-shift-left-council.md](5-shift-left-council.md) |
+| CamCraftLabs#26 | Grbl 1.1 lint rules from verified facts (10, seeded faults); Grbl simulator read-back is a spike, not in the nightly lane because its response stream was unreliable | [26-grbl-readback.md](26-grbl-readback.md) |
 | CamCraftLabs#7 | nc-lint lane over CamCraft goldens and catalog: family table and seeded faults as data, all 20 rules `error`, rs274 read-back non-blocking | [7-nclint-lane.md](7-nclint-lane.md) |
 | CamCraftLabs#1 | nc-lint pilot: dialect rules as TOML data, rs274 read-back as a non-blocking lane | [1-nc-lint-pilot.md](1-nc-lint-pilot.md) |
-| CamCraftLabs#9 | nc-lint: Tormach PathPilot and LinuxCNC rule sets (kg facts, small engine additions, warning when rs274 disagrees) | [9-nc-lint-pathpilot-linuxcnc.md](9-nc-lint-pathpilot-linuxcnc.md) |
+| CamCraftLabs#9 | nc-lint: Tormach PathPilot and LinuxCNC rule sets (ncfacts and verified facts, small engine additions, warning when rs274 disagrees) | [9-nc-lint-pathpilot-linuxcnc.md](9-nc-lint-pathpilot-linuxcnc.md) |
+| CamCraftLabs#6 | ncfacts-extract part 1: one adapter owns the fact format, stdlib Python + external tools, second-model verify, conservative audit | [6-ncfacts-extract-part1.md](6-ncfacts-extract-part1.md) |
+| CamCraftLabs#32 | Rename kg-facts to ncfacts and kgf to ncfacts-extract; kb only for a document library | [32-ncfacts-rename.md](32-ncfacts-rename.md) |
+| CamCraftLabs#2 | ncfacts v0: JSONL claims keyed by control/subject/qualifier/predicate, audited pilot export, serde loader | [2-ncfacts-schema.md](2-ncfacts-schema.md) |
+| CamCraftLabs#2 | ncfacts full export: 92 more controls in 7 batches, pilot audit rules, one decision file per batch | [2-ncfacts-batch-1.md](2-ncfacts-batch-1.md) |

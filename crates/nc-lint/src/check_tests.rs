@@ -132,3 +132,18 @@ fn finding_names_its_source() {
     assert_eq!(f[0].source, "D74F-0210-PB11-02.1-2018 p.98");
     assert_eq!(f[0].severity, Severity::Error);
 }
+
+const GRBL: &str = include_str!("../../../rules/grbl.toml");
+
+#[test]
+fn grbl_rules_accept_a_clean_program_and_catch_unsupported_codes() {
+    let clean = "G21 G17 G90 G91.1 G94 G40 G80\nS1000 M3\nG0 Z5\nG1 X1 Y1 F100\n\
+                 G2 X2 Y2 I1 J0\nG4 P0.5\nG53 G0 Z0\nM30\n";
+    assert!(ids(clean, GRBL).is_empty(), "{:?}", ids(clean, GRBL));
+    let bad = "G21\nT1 M6\nG43 H1\nG81 X1 Y1 Z-1 R1 F50\nG64\nG41 D1\n";
+    let found = ids(bad, GRBL);
+    for line in 2..=6 {
+        assert!(has(&found, line, "GRBL-02"), "line {line}: {found:?}");
+    }
+    assert!(!has(&found, 1, "GRBL-02"));
+}

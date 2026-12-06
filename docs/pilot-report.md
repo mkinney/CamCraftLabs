@@ -246,7 +246,7 @@ Follow-up on CamCraftLabs#9: the first two controls after the pilot, mill only. 
 | CamCraft input | fresh blobless clone of `NeoTech/Camcraft` at `2c189627b`, read only |
 | Programs | [`pilot/controls/targets.tsv`](../pilot/controls/targets.tsv): `crates/app/tests/golden/nc/tormach/` (incl. `explain_*`, probing, 4th axis, TSC), `inch/tormach/`, `synth_tormach`, the `tormach` files of `crates/post/tests/golden/` and `recorded/golden/`, the catalog `wrapped` (Tormach post, G93 with A), the micro-arc tester kit; `crates/app/tests/golden/nc/linuxcnc/`, `synth_linuxcnc`, the `linuxcnc` post goldens. Lathe and plasma (`tormach-lathe`, `tormach-plasma`) are out of scope. |
 | Rules | [`rules/tormach-pathpilot.toml`](../rules/tormach-pathpilot.toml) (22 rules, Tormach mill programming KB `KB-1100MX-Programming`), [`rules/linuxcnc.toml`](../rules/linuxcnc.toml) (26 rules, LinuxCNC 2.9.7 docs, ch. 11, one from ch. 9) |
-| Facts | `kg --verified` only. The CamCraftLabs#2 data is not on `main` yet. The LinuxCNC pages behind the new check kinds were read with `kg --page`. The kg has no page text for the Tormach documents. |
+| Facts | Verified facts, spot-checked against `data/ncfacts` (CamCraftLabs#2). A full cross-check is a follow-up. The LinuxCNC pages behind the new check kinds were read in the page text. There is no page text for the Tormach documents. |
 | Independent reader | LinuxCNC `rs274` 2.9.4 (`linuxcnc-uspace 1:2.9.4-2+deb13u1`, arm64) in a throwaway `debian:trixie` container on a colima VM, by ssh. Nothing was installed on a host. The run replayed `pilot/rs274-readback.sh` step by step over ssh: the same commands, the T1-T1000 tool table and the target list. |
 
 ### Engine additions
@@ -267,7 +267,7 @@ The reader also learnt G38.2 to G38.5 as probe moves, as G31 already was, and G4
 | Class | Count | Detail |
 |---|---|---|
 | Real issue in CamCraft output | 0 | |
-| Dialect noise | 2 | `tsc_1500mx_face`: PathPilot M207/M210 (through-spindle coolant on/off, kg TC-Supported-M-Codes-Reference p1). Stock LinuxCNC rejects M codes above 199. They have two exact entries in [`pilot/rs274-noise.toml`](../pilot/rs274-noise.toml). |
+| Dialect noise | 2 | `tsc_1500mx_face`: PathPilot M207/M210 (through-spindle coolant on/off, ncfacts TC-Supported-M-Codes-Reference p1). Stock LinuxCNC rejects M codes above 199. They have two exact entries in [`pilot/rs274-noise.toml`](../pilot/rs274-noise.toml). |
 | Harness noise (fixed before the final run) | 14 + 113 | 14 "Requested tool N not found" errors (the probe T99 and T255; the table was T1-T30, now T1-T1000). 113 missing moves in 8 probing files: nc-lint read G38.x as rapids, and now reads them as probe moves. |
 | Open | 0 | |
 
@@ -283,7 +283,7 @@ Probe moves are not compared, the same as G31 in the pilot. Moves that follow a 
 | LinuxCNC (26) | 26 | 24 |
 | **Total (48)** | **48** | **44** |
 
-- **rs274 gives no error (4):** `TORMACH-PP-02` (bare `G0`), `TORMACH-PP-09` and `LINUXCNC-11` (G53 with cutter compensation on; LinuxCNC page 954 lists it as an error), and `LINUXCNC-26` (M6 with no earlier T). These rules are `warning`. The manuals state the facts, and the kg marks them verified, but the interpreter that PathPilot and LinuxCNC share accepts the code. A gate should not fail on them until a machine run settles the question.
+- **rs274 gives no error (4):** `TORMACH-PP-02` (bare `G0`), `TORMACH-PP-09` and `LINUXCNC-11` (G53 with cutter compensation on; LinuxCNC page 954 lists it as an error), and `LINUXCNC-26` (M6 with no earlier T). These rules are `warning`. The manuals state the facts, and the facts are verified, but the interpreter that PathPilot and LinuxCNC share accepts the code. A gate should not fail on them until a machine run settles the question.
 - **rs274 errors for another reason (3):** cycle in G93 (`-14` of both sets) gives "Cannot feed with zero feed rate", not a G93 message. `TORMACH-PP-22` (T1001) gives "tool not found" only because the table ends at T1000. Lint is the only direct check of these 3.
 - rs274 does not stop at the end of a file without M2/M30. It repeats the error and never ends, so the script gives it 20 s and caps its output.
 

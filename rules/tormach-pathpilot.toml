@@ -24,7 +24,7 @@ fact = "A straight feed move G01 is an error when no feed rate F has been given.
 source = { doc = "KB-1100MX-Programming", page = 5 }
 
 # Warning, not error: LinuxCNC rs274 2.9.4 accepts a bare G0 (seeded fault,
-# pilot/controls/results/seeded-faults.txt), and the kg has no page text for
+# pilot/controls/results/seeded-faults.txt), and there is no page text for
 # this Tormach document to read the claim again.
 [[rule]]
 id = "TORMACH-PP-02"

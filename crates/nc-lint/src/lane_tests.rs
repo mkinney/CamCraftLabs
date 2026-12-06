@@ -27,6 +27,7 @@ fn family_table_names_rule_sets_that_load() {
         sets.keys().map(String::as_str).collect::<Vec<_>>(),
         [
             "fanuc-0if-mc",
+            "grbl",
             "haas-ngc-mill",
             "linuxcnc",
             "tormach-pathpilot"
@@ -333,6 +334,7 @@ fn rule_set_with_the_wrong_control_is_an_error() {
             patterns: vec!["**".into()],
             rules: Some("fanuc-0if-mc".into()),
             readback: false,
+            grbl_sim: false,
             note: "x".into(),
         }],
     };

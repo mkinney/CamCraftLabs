@@ -12,15 +12,17 @@ First two controls after the pilot (CamCraftLabs#1). Results: the section "Added
 
 **Cost to change.** None: each further control is one more rule file, target rows and seeded faults.
 
-### Facts come from the kg, not from CamCraftLabs#2
+### Facts: verified, then checked against ncfacts
 
-**Decided.** Each rule is a fact that `kg --verified` returns for `tormach-pathpilot` (doc `KB-1100MX-Programming`) or `linuxcnc` (`LinuxCNC-2.9.7-Docs-ch11`, one fact from `-ch9-remap`), restated in our own words with doc and PDF page.
+**Decided.** Each rule is a verified fact for `tormach-pathpilot` (doc `KB-1100MX-Programming`) or `linuxcnc` (`LinuxCNC-2.9.7-Docs-ch11`, one fact from `-ch9-remap`), restated in our own words with doc and PDF page. The rule files were written before the ncfacts data (CamCraftLabs#2) reached `main`. After the merge, the `data/ncfacts/linuxcnc.jsonl` and `data/ncfacts/tormach-pathpilot.jsonl` files were used as a check.
 
-**Why.** The CamCraftLabs#2 data (CamCraftLabs#12) is not merged on `main`, so this PR cannot depend on it. The issue allows the kg with a citation in that case. The LinuxCNC pages were read with `kg --page` for the facts that became new check kinds (p929, p963, p965). The kg has no page text for the Tormach documents, so the Tormach rules rest on the kg's verified flag; where a Tormach fact has a LinuxCNC twin, rs274 was used as a second check (seeded faults).
+**Why.** The ncfacts spot-check found matching facts, with the same PDF page, for LINUXCNC-11 (G53 with cutter compensation, p954) and TORMACH-PP-06 (G30 conflicts with cutter compensation). The order-of-execution facts that `same_block` relies on are in ncfacts too, as subject `order-of-execution`: steps 1-6 (G93/G94 before F, S, T) and steps 14-17 (G40-G42) for LinuxCNC, and the execution-order list for PathPilot. The doc ids differ (the rule files use short ids, ncfacts uses the full document names); the page numbers are PDF pages in both. The LinuxCNC pages for the new check kinds (p929, p963, p965) were read in the page text. There is no page text for the Tormach documents, so the Tormach rules rest on the verified flag; where a Tormach fact has a LinuxCNC twin, rs274 was used as a second check (seeded faults).
 
 **Dropped.** Unverified facts (none were needed). Lathe and plasma facts (the corpus is mill only). Facts that need state nc-lint does not track: the exit move after G40 (no arc, long enough), R below Z in a cycle, the YZ-plane limit on G41/G42, a new F after G94/G95.
 
-**Cost to change.** Low. When CamCraftLabs#2 lands, each rule's `source` can be matched against its fact id; the rule text does not change.
+**Follow-up.** A full machine cross-check of every rule `source` against its ncfacts fact needs one shared doc id (CamCraftLabs#10 or CamCraftLabs#32). Only the spot-check above is done.
+
+**Cost to change.** Low: the rule text does not change; only the `source` doc id may.
 
 ### Four small engine additions instead of new code per rule
 
@@ -46,7 +48,7 @@ First two controls after the pilot (CamCraftLabs#1). Results: the section "Added
 
 **Decided.** `pilot/run-pilot.py` and `pilot/rs274-readback.sh` take an optional target list (and results directory); the new list is `pilot/controls/targets.tsv` (70 programs at CamCraft `2c189627b`). The rs274 tool table is now T1-T1000. `pilot/rs274-noise.toml` gains two exact entries, PathPilot M207 and M210.
 
-**Why.** T1-T30 missed the Tormach probe T99 and T255 (harness noise, 14 errors in 7 files); 1000 is the PathPilot mill limit (TORMACH-PP-22). The pilot's own Fanuc/Haas run at `2102d7b` gives byte-identical `lint.txt` and `readback.txt` with the new engine and the new table. M207/M210 are PathPilot through-spindle-coolant codes (kg: TC-Supported-M-Codes-Reference p1) that stock LinuxCNC rejects above M199; each entry matches one exact code.
+**Why.** T1-T30 missed the Tormach probe T99 and T255 (harness noise, 14 errors in 7 files); 1000 is the PathPilot mill limit (TORMACH-PP-22). The pilot's own Fanuc/Haas run at `2102d7b` gives byte-identical `lint.txt` and `readback.txt` with the new engine and the new table. M207/M210 are PathPilot through-spindle-coolant codes (ncfacts: TC-Supported-M-Codes-Reference p1) that stock LinuxCNC rejects above M199; each entry matches one exact code.
 
 **Dropped.** A second copy of the drivers for the new study. One noise entry for "M-code greater than 199" on any block (it would hide a real bad M code).
 
@@ -66,7 +68,7 @@ First two controls after the pilot (CamCraftLabs#1). Results: the section "Added
 
 **Decided.** `forbidden_while` gets an optional `same_block` key. With it, a G41/G42/G41.1/G42.1 (`cutter_comp`) or G93 (`inverse_time`) in the block itself counts, as well as the state before the block. It is set on the LinuxCNC and PathPilot rules whose codes run after compensation or feed mode: G28/G30, G53, the work offsets, G38.x and the canned cycles (LINUXCNC-09 to -14 and -16; TORMACH-PP-06, -09, -10, -13, -14). So `G93 G81 ...` and `G41 D4 G81 ...` are now flagged. A G40 or G94 in the block still cancels the earlier state first, as before. A setter code does not trigger its own state in its own block, so `G41` alone is not "compensation on twice". The loader rejects `same_block` on `canned_cycle` and `arc_motion`, where no block code sets the state in this sense.
 
-**Why.** The review of CamCraftLabs#16 found that `G93 G81` and `G41 G81` gave no finding, because the check read only the state before the block. Both controls run a block's words in a fixed order, not left to right: feed mode and cutter compensation come before work offsets, G28/G30 and motion (LinuxCNC-2.9.7-Docs-ch11 p.927-928; KB-1100MX-Programming p.3, both `kg --verified`). Not confirmed with rs274.
+**Why.** The review of CamCraftLabs#16 found that `G93 G81` and `G41 G81` gave no finding, because the check read only the state before the block. Both controls run a block's words in a fixed order, not left to right: feed mode and cutter compensation come before work offsets, G28/G30 and motion (LinuxCNC-2.9.7-Docs-ch11 p.927-928; KB-1100MX-Programming p.3, both verified, and present in ncfacts as `order-of-execution`). Not confirmed with rs274.
 
 **Dropped.** Using the state after the block for every rule. That would make `G41` fire "compensation on twice" on itself, and it would change the Fanuc rules: FANUC-0IF-MC-08 (plane change under G41/G42) has no order-of-execution fact behind it, so a plane code in the block that starts compensation is not known to be an error. The Fanuc and Haas rules keep the state before the block (a unit test checks FANUC-0IF-MC-08).
 

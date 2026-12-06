@@ -7,16 +7,18 @@ use std::process::ExitCode;
 
 use nc_lint::lane::{self, Families, Lane};
 use nc_lint::lane_report;
-use nc_lint::readback::{IssueKind, NoiseList, compare};
-use nc_lint::{RuleSet, Severity, canon, lint};
+use nc_lint::readback::{IssueKind, NoiseList, WINDOW_SEGMENTED, compare, compare_with};
+use nc_lint::{RuleSet, Severity, canon, grbl_sim, lint};
 
 const USAGE: &str = "usage:
-  nc-lint lint --rules <rules.toml> <file.nc>...
+  nc-lint lint --rules <rules.toml> [--format brief|text|markdown|json] <file.nc>...
   nc-lint readback [--noise <noise.toml>] [--tol <units>] <file.nc> <file.canon>
+  nc-lint readback --grbl-blocks <blocks.txt> [--noise <noise.toml>] [--tol <units>]
+                   <file.nc> <responses.txt>      (grbl-sim output instead of rs274)
 
   nc-lint lane <camcraft-checkout> [--families <families.toml>] [--rules-dir <dir>]
                [--faults <faults.toml>]... [--report <report.md>] [--label <text>]
-  nc-lint lane <camcraft-checkout> --list-readback [--families <families.toml>]
+  nc-lint lane <camcraft-checkout> --list-readback|--list-grbl-sim [--families <families.toml>]
 
 lint exits 1 when a rule of severity error fires; readback exits 1 when an
 issue is not explained by the noise list; lane exits 1 on an error finding or
@@ -29,23 +31,33 @@ fn read(path: &str) -> Result<String, String> {
 
 fn run_lint(args: &[String]) -> Result<bool, String> {
     let mut rules = None;
+    let mut format = "brief";
     let mut files = Vec::new();
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
             "--rules" => rules = Some(it.next().ok_or("--rules needs a file")?),
+            "--format" => format = it.next().ok_or("--format needs a value")?,
             _ => files.push(a),
         }
     }
+    if !["brief", "text", "markdown", "json"].contains(&format) {
+        return Err(format!("unknown --format `{format}`"));
+    }
     let set = RuleSet::from_toml(&read(rules.ok_or("--rules is required")?)?)?;
     let mut failed = false;
+    let mut shared = Vec::new();
     for f in files {
         for x in lint(&read(f)?, &set) {
+            if x.severity == Severity::Error {
+                failed = true;
+            }
+            if format != "brief" {
+                shared.push(x.to_shared(f));
+                continue;
+            }
             let sev = match x.severity {
-                Severity::Error => {
-                    failed = true;
-                    "error"
-                }
+                Severity::Error => "error",
                 Severity::Warning => "warning",
             };
             println!(
@@ -54,12 +66,21 @@ fn run_lint(args: &[String]) -> Result<bool, String> {
             );
         }
     }
+    match format {
+        "text" => shared
+            .iter()
+            .for_each(|x| print!("{}", findings::render_text(x))),
+        "markdown" => print!("{}", findings::render_markdown(&shared)),
+        "json" => println!("{}", findings::Report::new(shared).to_json()?),
+        _ => {}
+    }
     Ok(failed)
 }
 
 fn run_readback(args: &[String]) -> Result<bool, String> {
     let mut noise = NoiseList::default();
     let mut tol = 0.001;
+    let mut grbl_blocks = None;
     let mut files = Vec::new();
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -67,6 +88,7 @@ fn run_readback(args: &[String]) -> Result<bool, String> {
             "--noise" => {
                 noise = NoiseList::from_toml(&read(it.next().ok_or("--noise needs a file")?)?)?
             }
+            "--grbl-blocks" => grbl_blocks = Some(it.next().ok_or("--grbl-blocks needs a file")?),
             "--tol" => {
                 let v = it.next().ok_or("--tol needs a number")?;
                 tol = v.parse().map_err(|_| format!("bad --tol `{v}`"))?;
@@ -77,8 +99,17 @@ fn run_readback(args: &[String]) -> Result<bool, String> {
     let [nc, canon_file] = files.as_slice() else {
         return Err("readback needs <file.nc> <file.canon>".into());
     };
-    let run = canon::parse(&read(canon_file)?);
-    let rep = compare(&read(nc)?, &run, &noise, tol);
+    let program = read(nc)?;
+    let rep = match grbl_blocks {
+        None => compare(&program, &canon::parse(&read(canon_file)?), &noise, tol),
+        Some(blocks) => {
+            let scale = grbl_sim::unit_scale(&program);
+            let run = grbl_sim::parse(&program, &read(canon_file)?, &read(blocks)?, scale);
+            // Grbl keeps whole steps (4 um): allow one and a half.
+            let tol = tol.max(1.5 / grbl_sim::STEPS_PER_MM * scale);
+            compare_with(&program, &run, &noise, tol, WINDOW_SEGMENTED)
+        }
+    };
     let mut failed = false;
     for i in &rep.issues {
         let kind = match i.kind {
@@ -108,10 +139,12 @@ fn run_lane(args: &[String]) -> Result<bool, String> {
     let mut checkout = None;
     let mut list_readback = false;
     let mut fault_files = Vec::new();
+    let mut list_grbl_sim = false;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
             "--list-readback" => list_readback = true,
+            "--list-grbl-sim" => list_grbl_sim = true,
             "--faults" => fault_files.push(it.next().ok_or("--faults needs a value")?),
             k @ ("--families" | "--rules-dir" | "--report" | "--label") => {
                 let v = it.next().ok_or_else(|| format!("{k} needs a value"))?;
@@ -126,9 +159,16 @@ fn run_lane(args: &[String]) -> Result<bool, String> {
     let fam = Families::from_toml(&read(
         opt.get("--families").unwrap_or(&"lane/families.toml"),
     )?)?;
-    if list_readback {
+    if list_readback || list_grbl_sim {
         for p in fam.programs_in(checkout)? {
-            if fam.family_of(&p).is_some_and(|f| f.readback) {
+            let fam_of = fam.family_of(&p);
+            if fam_of.is_some_and(|f| {
+                if list_grbl_sim {
+                    f.grbl_sim
+                } else {
+                    f.readback
+                }
+            }) {
                 println!("{p}");
             }
         }

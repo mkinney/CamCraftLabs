@@ -153,3 +153,75 @@ file = "crates/app/tests/golden/nc/haas/contour_disc_hole.nc"
 find = "\nT2 M6\n"
 replace = "\nM6\n"
 what = "M6 with no T in this or an earlier block"
+
+# --- Grbl 1.1 (CamCraftLabs#26) ----------------------------------------------
+
+[[fault]]
+rule = "GRBL-01"
+file = "crates/app/tests/golden/nc/grbl/drill_peck.nc"
+find = "\nG0 X20 Y10\n"
+replace = "\nG0 X20 Y1.0.5\n"
+what = "Y word with two decimal points"
+
+[[fault]]
+rule = "GRBL-02"
+file = "crates/app/tests/golden/nc/grbl/drill_peck.nc"
+find = "\nS1500 M3\n"
+replace = "\nT4 M6\nS1500 M3\n"
+what = "M6 tool change, which Grbl does not run"
+
+[[fault]]
+rule = "GRBL-03"
+file = "crates/app/tests/golden/nc/grbl/drill_peck.nc"
+find = "\nG17 G90 G54 G40 G80\n"
+replace = "\nG17 G90 G54 G40 G80 G18\n"
+what = "G17 and G18 in one block"
+
+[[fault]]
+rule = "GRBL-04"
+file = "crates/app/tests/golden/nc/grbl/drill_peck.nc"
+find = "\nG1 X20 Y10 Z-18 F60\n"
+replace = "\nG1 X20 Y10 Z-18\n"
+what = "first G1 without any F"
+
+[[fault]]
+rule = "GRBL-05"
+file = "crates/app/tests/golden/nc/grbl/contour_disc_hole.nc"
+find = "\nG2 X-3 Y0 Z-2 I0 J3 F500\n"
+replace = "\nG2 X-3 Y0 Z-2 F500\n"
+what = "arc with neither R nor I/J/K"
+
+[[fault]]
+rule = "GRBL-06"
+file = "crates/app/tests/golden/nc/synth_grbl.nc"
+find = "\nG4 P0.5\n"
+replace = "\nG4\n"
+what = "dwell without P"
+
+[[fault]]
+rule = "GRBL-07"
+file = "crates/app/tests/golden/nc/grbl/drill_peck.nc"
+find = "\nM30\n"
+replace = "\nG10 L2 X0 Y0\nM30\n"
+what = "G10 without P"
+
+[[fault]]
+rule = "GRBL-08"
+file = "crates/app/tests/golden/nc/grbl/drill_peck.nc"
+find = "\nG0 Z6\n"
+replace = "\nN0 G0 Z6\n"
+what = "line number N0"
+
+[[fault]]
+rule = "GRBL-09"
+file = "crates/app/tests/golden/nc/grbl/drill_peck.nc"
+find = "\nG53 G0 Z0\n"
+replace = "\nG53 G2 Z0\n"
+what = "G53 with an arc motion mode"
+
+[[fault]]
+rule = "GRBL-10"
+file = "crates/app/tests/golden/nc/grbl/drill_peck.nc"
+find = "\nG0 Z6\n"
+replace = "\nG28 G0 Z6\n"
+what = "G28 and G0 (both take axis words) in one block"

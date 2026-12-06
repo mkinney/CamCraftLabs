@@ -116,6 +116,38 @@ patterns = ["crates/app/tests/golden/nc/linuxcnc/**"]
 rules = "linuxcnc"
 note = "LinuxCNC mill post: linted, not read back"
 
+# --- Grbl family: Grbl simulator read-back (CamCraftLabs#26) -----------------
+#
+# `grbl_sim = true` puts the file into lane/grbl-readback.sh. The `grbl` rule
+# set holds facts of Grbl 1.1 only, so it is applied to the Grbl posts. The
+# other posts of the family (grblHAL, FluidNC, Carvera, TinyG) are read back by
+# the Grbl simulator, which reads their common core, and are not linted until a
+# rule set with verified facts of their own control exists.
+
+[[family]]
+patterns = [
+  "crates/app/tests/golden/nc/grbl/**",
+  "crates/app/tests/golden/nc/grbl-laser/**",
+  "crates/app/tests/golden/nc/synth_grbl.nc",
+]
+rules = "grbl"
+grbl_sim = true
+note = "Grbl 1.1 post (milling and laser)"
+
+[[family]]
+patterns = [
+  "crates/app/tests/golden/nc/grblhal/**",
+  "crates/app/tests/golden/nc/fluidnc/**",
+  "crates/app/tests/golden/nc/carvera/**",
+  "crates/app/tests/golden/nc/tinyg/**",
+  "crates/app/tests/golden/nc/synth_grblhal.nc",
+  "crates/app/tests/golden/nc/synth_fluidnc.nc",
+  "crates/app/tests/golden/nc/synth_carvera.nc",
+  "crates/app/tests/golden/nc/synth_tinyg.nc",
+]
+grbl_sim = true
+note = "grblHAL, FluidNC, Carvera and TinyG posts: read back with the Grbl simulator, no rule set yet"
+
 # --- Other synthetic goldens (named by post), before the default-post entry ---
 
 [[family]]
@@ -160,17 +192,8 @@ patterns = [
 note = "Mach post: no rule set yet"
 
 [[family]]
-patterns = [
-  "crates/app/tests/golden/nc/grbl/**",
-  "crates/app/tests/golden/nc/grblhal/**",
-  "crates/app/tests/golden/nc/grbl-laser/**",
-  "crates/app/tests/golden/nc/fluidnc/**",
-  "crates/app/tests/golden/nc/tinyg/**",
-  "crates/app/tests/golden/nc/carvera/**",
-  "crates/app/tests/golden/nc/richauto/**",
-]
-note = "hobby / router post (Grbl and kin): no rule set yet"
-
+patterns = ["crates/app/tests/golden/nc/richauto/**"]
+note = "router post (Richauto): no rule set yet"
 [[family]]
 patterns = [
   "crates/app/tests/golden/nc/fanuc-lathe/**",
