@@ -4,17 +4,17 @@ Audit of the first kg-facts export (CamCraftLabs#2) for six controls: `fanuc-0if
 
 ## Summary
 
-| control | in kg | verified=yes | exported | note reworded | object reworded | note dropped | dropped: unverified | dropped: clean room | held: bulk list | dropped: duplicate |
-|---|---|---|---|---|---|---|---|---|---|---|
-| fanuc-0if-mc | 1642 | 572 | 468 | 3 | 1 | 0 | 1070 | 0 | 104 | 0 |
-| grbl | 250 | 235 | 235 | 2 | 0 | 0 | 15 | 0 | 0 | 0 |
-| haas-ngc-mill | 2700 | 2652 | 2601 | 63 | 11 | 0 | 48 | 9 | 42 | 0 |
-| linuxcnc | 1430 | 1326 | 1326 | 13 | 6 | 0 | 104 | 0 | 0 | 0 |
-| sinumerik-840d | 11490 | 11033 | 9341 | 111 | 36 | 0 | 457 | 1522 | 170 | 0 |
-| tormach-pathpilot | 1413 | 1231 | 1170 | 28 | 9 | 0 | 182 | 61 | 0 | 0 |
-| **total** | **18925** | **17049** | **15141** | **220** | **63** | **0** | **1876** | **1592** | **316** | **0** |
+| control | in kg | verified=yes | exported | note reworded | object reworded | note dropped | dropped: unverified | dropped: clean room | held: bulk list | dropped: duplicate | held: no public source |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| fanuc-0if-mc | 1642 | 572 | 468 | 3 | 1 | 0 | 1070 | 0 | 104 | 0 | 0 |
+| grbl | 250 | 235 | 235 | 2 | 0 | 0 | 15 | 0 | 0 | 0 | 0 |
+| haas-ngc-mill | 2700 | 2652 | 2601 | 63 | 11 | 0 | 48 | 9 | 42 | 0 | 0 |
+| linuxcnc | 1430 | 1326 | 1326 | 13 | 6 | 0 | 104 | 0 | 0 | 0 | 0 |
+| sinumerik-840d | 11490 | 11033 | 8855 | 110 | 36 | 0 | 457 | 1546 | 170 | 0 | 462 |
+| tormach-pathpilot | 1413 | 1231 | 1170 | 28 | 9 | 0 | 182 | 61 | 0 | 0 | 0 |
+| **total** | **18925** | **17049** | **14655** | **219** | **63** | **0** | **1876** | **1616** | **316** | **0** | **462** |
 
-*in kg*: all facts of the control in the knowledge graph. *exported*: lines in `data/kg-facts/<control>.jsonl`. *held: bulk list*: alarm/message-list facts kept out of `data/` (section e). *dropped: duplicate*: two kg facts that became the same claim (same key, object, source and page) after the source ids were mapped to public titles; one line is kept.
+*in kg*: all facts of the control in the knowledge graph. *exported*: lines in `data/kg-facts/<control>.jsonl`. *held: bulk list*: alarm/message-list facts kept out of `data/` (section e). *held: no public source*: facts from a source with no public title or part number, kept out of `data/` (section f). *dropped: duplicate*: two kg facts that became the same claim (same key, object, source and page) after the source ids were mapped to public titles; one line is kept.
 
 ## a. Wording (no copied text)
 
@@ -26,12 +26,12 @@ Method: `note` and `object` of every verified fact were lower-cased, punctuation
 | grbl | 2 | 2 | 0 | 2 | 0 | 0 |
 | haas-ngc-mill | 63 | 57 | 10 | 63 | 11 | 0 |
 | linuxcnc | 19 | 13 | 6 | 13 | 6 | 0 |
-| sinumerik-840d | 147 | 111 | 36 | 111 | 36 | 0 |
+| sinumerik-840d | 146 | 110 | 36 | 110 | 36 | 0 |
 | tormach-pathpilot | 37 | 28 | 9 | 28 | 9 | 0 |
 
 Most flagged fields were not prose but long ordered lists: cycle call signatures (Sinumerik CYCLExx parameter lists), address-letter lists of canned cycles, and axis-letter lists. The rewrite keeps the meaning but is lossy for those: unordered letter lists were re-ordered, and full ordered parameter lists were replaced by a count and the first/last names (for example "17 positional parameters, _TEXT to _CODEP"). A later export can carry exact signatures as structured data (one fact per parameter position) instead of a copied list.
 
-Flagged counts are for facts that stayed in the export after sections b, c and e. Re-check of the final export: **0** fields with an 8-word run left.
+Flagged counts are for facts that stayed in the export after sections b, c, e and f. Re-check of the final export: **0** fields with an 8-word run left.
 
 ## b. Clean room
 
@@ -42,7 +42,18 @@ Whole sources dropped:
 - `sinumerik-840d` / SINUMERIK 840D sl/840D/840Di sl Measuring Cycles Programming Manual 6FC5398-4BP20-1BA0: **1516** facts. Siemens measuring cycles manual (probing cycle programs).
 - `tormach-pathpilot` / Tormach Knowledge Base: CAM Driven Probing: **54** facts. Probing-subroutine interface (probing macro code).
 
-Single facts dropped (the source stays):
+Whole subjects dropped (every predicate; the source stays). These subjects are ShopMill/ShopTurn measuring-cycle dialogs (probe calibration, tool measurement, workpiece zero measurement). They follow the drop of the Measuring Cycles manual: a probing cycle is dropped as a whole, not one predicate at a time.
+
+| control | source | subject | facts | predicates |
+|---|---|---|---|---|
+| sinumerik-840d | SINUMERIK 840D sl ShopTurn Operation/Programming 6FC5398-5AP10-2BA0 | `B-axis tool measurement (shopturn)` | 1 | requires_word |
+| sinumerik-840d | SINUMERIK 840D sl ShopMill Operation/Programming 6FC5398-4AP10-2BA0 | `ShopMill tool measurement` | 1 | note |
+| sinumerik-840d | SINUMERIK 840D sl ShopMill Operation/Programming 6FC5398-4AP10-2BA0 | `calibrate probe (shopmill)` | 2 | note |
+| sinumerik-840d | SINUMERIK 840D sl ShopMill Operation/Programming 6FC5398-4AP10-2BA0 | `measure tool (shopmill)` | 9 | note, unit_of, word_meaning |
+| sinumerik-840d | SINUMERIK 840D sl ShopTurn Operation/Programming 6FC5398-5AP10-2BA0 | `two tool holders tool measurement (shopturn)` | 1 | word_meaning |
+| sinumerik-840d | SINUMERIK 840D sl ShopMill Operation/Programming 6FC5398-4AP10-2BA0 | `workpiece zero measurement (shopmill)` | 10 | note, parameter_controls, unit_of, word_meaning |
+
+Single facts dropped (the source stays; the first export also dropped `is_a` and one `word_meaning` fact of the measuring subjects above by key, now covered by the subject drop):
 
 | control | source | subject | predicate | reason |
 |---|---|---|---|---|
@@ -56,11 +67,7 @@ Single facts dropped (the source stays):
 | haas-ngc-mill | Haas Mill Operator's Manual, Next Generation Control, 96-8210 | `MRZP` | alarm_if | MRZP calibration probing (probing macro routine) |
 | haas-ngc-mill | Haas Mill Operator's Manual, Next Generation Control, 96-8210 | `probe` | note | Renishaw probing macros called via G65 (9xxxx programs) |
 | sinumerik-840d | SINUMERIK 840D sl Job Planning Programming Manual A5E40869460B AB | `$TC_CARR35..$TC_CARR40` | is_a | toolholder data for measuring cycles |
-| sinumerik-840d | SINUMERIK 840D sl ShopMill Operation/Programming 6FC5398-4AP10-2BA0 | `calibrate probe (shopmill)` | is_a | ShopMill probe calibration cycle |
-| sinumerik-840d | SINUMERIK 840D sl ShopMill Operation/Programming 6FC5398-4AP10-2BA0 | `measure tool (shopmill)` | is_a | ShopMill measuring cycle |
 | sinumerik-840d | SINUMERIK 840D sl ShopMill Operation/Programming 6FC5398-4AP10-2BA0 | `measuring cycle support` | note | ShopMill measuring-cycle support |
-| sinumerik-840d | SINUMERIK 840D sl ShopMill Operation/Programming 6FC5398-4AP10-2BA0 | `workpiece zero measurement (shopmill)` | is_a | ShopMill measuring cycle |
-| sinumerik-840d | SINUMERIK 840D sl ShopMill Operation/Programming 6FC5398-4AP10-2BA0 | `workpiece zero measurement (shopmill)` | word_meaning | ShopMill measuring cycle |
 | tormach-pathpilot | Tormach Knowledge Base: PathPilot Post Processor Guidelines | `G30` | note | post-processor writing advice, not control behaviour |
 | tormach-pathpilot | Tormach Knowledge Base: PathPilot Post Processor Guidelines | `G64` | note | remark on the document's own table, not control behaviour |
 | tormach-pathpilot | Tormach Knowledge Base: PathPilot Post Processor Guidelines | `M6` | same_block | post-processor writing advice, not control behaviour |
@@ -102,7 +109,7 @@ Source ids: the kg's internal document ids are replaced by the public title and 
 | `A5E40869460B-AB-12-2018` | SINUMERIK 840D sl Job Planning Programming Manual A5E40869460B AB | 12/2018 |  |
 | `B-64697EN/01` | FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01 | 01 (2021) |  |
 | `D74F-0210-PB11-02.1-2018` | FANUC America Setup, Programming and Machining D74F-0210-PB11/02.1 | 2018 |  |
-| `DMG-Trainings-Akademie-840D-Tabellen-NHX5000` | DMG-Trainings-Akademie-840D-Tabellen-NHX5000 |  | no clear public title or part number; kept the kg id (not personal) |
+| `DMG-Trainings-Akademie-840D-Tabellen-NHX5000` | (not exported) |  | no public title or part number; held out (section f) |
 | `Grbl-v1.1-wiki` | Grbl v1.1 wiki (github.com/gnea/grbl) | v1.1 | web wiki; pdf_page is the index of the wiki page read |
 | `KB-1100MX-Programming` | Tormach Knowledge Base: Programming - 1100MX |  |  |
 | `KB-15L-Programming` | Tormach Knowledge Base: Programming - 15L |  |  |
@@ -477,6 +484,481 @@ Held-out facts, listed by key and citation only (the claim text stays in the kno
 | `swiveling (shopmill)` | shopmill | alarm_if | SINUMERIK 840D sl ShopMill Operation/Programming 6FC5398-4AP10-2BA0 | 317 |
 | `transformation` |  | alarm_if | SINUMERIK 840D sl Job Planning Programming Manual A5E40869460B AB | 379 |
 | `type conversion` |  | alarm_if | SINUMERIK 840D sl Job Planning Programming Manual A5E40869460B AB | 83 |
+
+</details>
+
+## f. Sources with no public title
+
+Rule (docs/kg-facts.md): `source` is a public title and/or part number. One source has neither: the kg document `DMG-Trainings-Akademie-840D-Tabellen-NHX5000` (training tables for one machine model; it is not clear that they were published). Its **462** `sinumerik-840d` facts are held out of `data/`. They come back only if the owner names a published document (title and edition) for them.
+
+Held-out facts, listed by key and page only (the claim text stays in the knowledge graph):
+
+<details><summary>sinumerik-840d: 462 facts</summary>
+
+| subject | qualifier | predicate | page |
+|---|---|---|---|
+| `*` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 12 |
+| `+` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 12 |
+| `-` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 12 |
+| `/` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 12 |
+| `ABS()` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 12 |
+| `ACOS()` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 12 |
+| `AMIRROR` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `AMIRROR` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `AP` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 3 |
+| `AP` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 3 |
+| `AR` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 3 |
+| `AR` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 3 |
+| `AROT` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 1 |
+| `AROT` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `AROT` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `ASCALE` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 1 |
+| `ASCALE` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `ASCALE` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `ASIN()` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 12 |
+| `ATAN2(,)` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 12 |
+| `ATRANS` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `ATRANS` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `CDOF` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | cancels | 5 |
+| `CDOF` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 2 |
+| `CDOF` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 5 |
+| `CDOF` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 2 |
+| `CDON` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 3 |
+| `CDON` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 3 |
+| `CDON` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 5 |
+| `CDON` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | limit | 5 |
+| `CDON` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 3 |
+| `CFC` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 2 |
+| `CFC` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 2 |
+| `CFC` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 2 |
+| `CFIN` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 2 |
+| `CFIN` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 2 |
+| `CFIN` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 2 |
+| `CFTCP` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 2 |
+| `CFTCP` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 2 |
+| `CFTCP` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 2 |
+| `CHF` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 3 |
+| `CHF` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 3 |
+| `CHR` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 3 |
+| `CHR` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 3 |
+| `CIP` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 1 |
+| `CIP` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `CIP` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `CMIRROR()` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 12 |
+| `COS()` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 12 |
+| `CR` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 3 |
+| `CR` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 3 |
+| `CROT()` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 12 |
+| `CSCALE()` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 12 |
+| `CT` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 1 |
+| `CT` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `CT` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `CTRANS()` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 12 |
+| `CYCLE71` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `CYCLE71` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `CYCLE72` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `CYCLE72` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `CYCLE81` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `CYCLE81` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `CYCLE82` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `CYCLE82` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `CYCLE83` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `CYCLE83` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `CYCLE84` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `CYCLE84` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `CYCLE840` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `CYCLE840` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `CYCLE85` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `CYCLE85` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `CYCLE86` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `CYCLE86` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `CYCLE87` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `CYCLE87` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `CYCLE88` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `CYCLE88` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `CYCLE89` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `CYCLE89` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `CYCLE90` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `CYCLE90` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `DISCL` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 4 |
+| `DISCL` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | note | 4 |
+| `DISR` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 5 |
+| `DIV` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 12 |
+| `EXP()` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 12 |
+| `EXTCALL` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 3 |
+| `G0` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 1 |
+| `G0` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `G0` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `G1` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 1 |
+| `G1` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `G1` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `G110` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 1 |
+| `G110` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `G110` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `G111` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 1 |
+| `G111` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `G111` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `G112` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 1 |
+| `G112` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `G112` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `G140` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 4 |
+| `G140` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | power_on_default | 4 |
+| `G141` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 4 |
+| `G142` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 4 |
+| `G143` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 4 |
+| `G147` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 4 |
+| `G147` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | note | 5 |
+| `G147` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | takes_word | 4 |
+| `G147 DISR` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | word_meaning | 4 |
+| `G148` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 4 |
+| `G148` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | note | 5 |
+| `G148` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | takes_word | 4 |
+| `G148 DISR` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | word_meaning | 4 |
+| `G17` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 1 |
+| `G17` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `G17` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `G18` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 1 |
+| `G18` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `G18` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `G19` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 1 |
+| `G19` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `G19` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `G2` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 1 |
+| `G2` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `G2` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `G247` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 4 |
+| `G247` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | takes_word | 4 |
+| `G247 DISR` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | word_meaning | 4 |
+| `G248` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 4 |
+| `G248` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | takes_word | 4 |
+| `G248 DISR` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | word_meaning | 4 |
+| `G25` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 1 |
+| `G25` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `G25` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `G26` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 1 |
+| `G26` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `G26` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `G3` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 1 |
+| `G3` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `G3` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `G340` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 4 |
+| `G340` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | power_on_default | 4 |
+| `G341` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 4 |
+| `G347` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 4 |
+| `G347` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | takes_word | 4 |
+| `G347 DISR` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | word_meaning | 4 |
+| `G348` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 4 |
+| `G348` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | takes_word | 4 |
+| `G348 DISR` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | word_meaning | 4 |
+| `G4` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 1 |
+| `G4` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `G4` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `G4` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | takes_word | 1 |
+| `G40` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | cancels | 1 |
+| `G40` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 1 |
+| `G40` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `G40` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `G41` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 1 |
+| `G41` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `G41` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `G42` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 1 |
+| `G42` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `G42` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `G450` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 2 |
+| `G450` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 2 |
+| `G450` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 2 |
+| `G450` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | note | 5 |
+| `G450` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | takes_word | 5 |
+| `G451` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 2 |
+| `G451` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 2 |
+| `G451` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 2 |
+| `G451` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | note | 5 |
+| `G500` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | cancels | 2 |
+| `G500` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 2 |
+| `G500` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 2 |
+| `G500` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 2 |
+| `G53` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 2 |
+| `G53` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 2 |
+| `G53` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 2 |
+| `G54` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 2 |
+| `G54` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 2 |
+| `G54` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 2 |
+| `G55` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 2 |
+| `G55` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 2 |
+| `G55` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 2 |
+| `G56` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 2 |
+| `G56` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 2 |
+| `G56` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 2 |
+| `G57` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 2 |
+| `G57` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 2 |
+| `G57` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 2 |
+| `G60` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 2 |
+| `G60` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 2 |
+| `G60` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 2 |
+| `G64` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 2 |
+| `G64` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 2 |
+| `G64` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 2 |
+| `G64` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | note | 5 |
+| `G70` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 2 |
+| `G70` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 2 |
+| `G70` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 2 |
+| `G71` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 2 |
+| `G71` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 2 |
+| `G71` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 2 |
+| `G74` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 1 |
+| `G74` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `G74` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `G81` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `G81` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `G82` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `G82` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `G83` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `G83` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `G84` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `G84` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `G85` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `G85` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `G86` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 11 |
+| `G86` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 11 |
+| `G87` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 11 |
+| `G87` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 11 |
+| `G88` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 11 |
+| `G88` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 11 |
+| `G89` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 11 |
+| `G89` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 11 |
+| `G9` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 2 |
+| `G9` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 2 |
+| `G9` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 2 |
+| `G90` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 2 |
+| `G90` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 2 |
+| `G90` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 2 |
+| `G91` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 2 |
+| `G91` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 2 |
+| `G91` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 2 |
+| `G94` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 2 |
+| `G94` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 2 |
+| `G94` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 2 |
+| `G94` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | unit_of | 2 |
+| `G95` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 2 |
+| `G95` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 2 |
+| `G95` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 2 |
+| `G95` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | unit_of | 2 |
+| `GOTOB` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 3 |
+| `GOTOF` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 3 |
+| `HOLES1` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `HOLES1` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `HOLES2` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `HOLES2` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `KONT` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 2 |
+| `KONT` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 2 |
+| `KONT` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 2 |
+| `LN()` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 12 |
+| `LONGHOLE` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `LONGHOLE` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `M00` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M01` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M02` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M03` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M04` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M05` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | cancels | 6 |
+| `M05` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M06` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M07` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M07` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | takes_word | 6 |
+| `M08` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M09` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M10` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M100` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M101` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M102` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | cancels | 8 |
+| `M102` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M103` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M104` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M11` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | cancels | 6 |
+| `M11` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M110` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M111` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M112` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M113` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M114` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M115` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M116` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M117` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M118` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M119` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M120` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M121` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M122` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M123` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M124` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M125` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M126` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M127` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M128` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M129` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M13` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M130` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M131` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M132` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M133` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M134` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M135` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M136` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M137` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M138` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `M14` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M140` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 9 |
+| `M141` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | cancels | 9 |
+| `M141` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 9 |
+| `M142` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 9 |
+| `M143` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | cancels | 9 |
+| `M143` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 9 |
+| `M144` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 9 |
+| `M145` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | cancels | 9 |
+| `M145` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 9 |
+| `M147` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 9 |
+| `M148` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | cancels | 9 |
+| `M148` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 9 |
+| `M160` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 9 |
+| `M161` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 9 |
+| `M162` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 9 |
+| `M163` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 9 |
+| `M164` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 9 |
+| `M166` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 9 |
+| `M167` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 9 |
+| `M168` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 9 |
+| `M169` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | cancels | 9 |
+| `M169` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 9 |
+| `M17` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M170` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 9 |
+| `M171` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 9 |
+| `M172` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 9 |
+| `M173` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 9 |
+| `M178` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 9 |
+| `M179` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 9 |
+| `M19` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M20` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M22` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M23` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | cancels | 6 |
+| `M23` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M24` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M25` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M26` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M27` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M28` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | cancels | 6 |
+| `M28` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M29` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M30` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M31` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M32` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M33` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M34` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M35` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | cancels | 6 |
+| `M35` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M36` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M37` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | cancels | 6 |
+| `M37` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M40` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M41` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 6 |
+| `M42` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M43` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M44` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M46` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M47` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M48` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M49` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M51` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M52` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M53` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M54` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M55` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M56` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M57` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M58` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M59` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | cancels | 7 |
+| `M59` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M60` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M61` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M62` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M63` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M65` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M67` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M68` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M70` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M72` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M73` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M77` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M78` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | cancels | 7 |
+| `M78` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M79` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M80` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M84` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M85` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M86` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M90` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M91` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M92` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 7 |
+| `M99` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 8 |
+| `MCALL` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 3 |
+| `MIRROR` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 1 |
+| `MIRROR` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `MIRROR` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `MOD` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 12 |
+| `MSG` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 3 |
+| `NORM` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 2 |
+| `NORM` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 2 |
+| `NORM` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 2 |
+| `OFFN` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 3 |
+| `OFFN` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 3 |
+| `POCKET1` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `POCKET1` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `POCKET2` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `POCKET2` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `POCKET3` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `POCKET3` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `POCKET4` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `POCKET4` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `POT()` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 12 |
+| `REPOS DISR` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | word_meaning | 4 |
+| `RET` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 3 |
+| `RND` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 3 |
+| `RND` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 3 |
+| `RNDM` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 3 |
+| `RNDM` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 3 |
+| `ROT` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 1 |
+| `ROT` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `ROT` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `ROUND()` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 12 |
+| `RP` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 3 |
+| `RP` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 3 |
+| `RPL` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 3 |
+| `RPL` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 3 |
+| `SCALE` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 1 |
+| `SCALE` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `SCALE` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `SIN()` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 12 |
+| `SLOT1` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `SLOT1` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `SLOT2` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 10 |
+| `SLOT2` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 10 |
+| `SPOS` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 3 |
+| `SPOS` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 3 |
+| `SPOS` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | unit_of | 3 |
+| `SQRT()` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 12 |
+| `TAN()` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 12 |
+| `TOL` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 3 |
+| `TRANS` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 1 |
+| `TRANS` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 1 |
+| `TRANS` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 1 |
+| `TRUNC()` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 12 |
+| `WALIMOF` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | cancels | 3 |
+| `WALIMOF` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 3 |
+| `WALIMOF` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 3 |
+| `WALIMOF` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 3 |
+| `WALIMON` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | in_modal_group | 3 |
+| `WALIMON` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | is_a | 3 |
+| `WALIMON` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | modal | 3 |
+| `soft-approach-retract` | DMG Mori machines (DMG Trainings-Akademie tables, NHX 5000) | note | 4 |
 
 </details>
 

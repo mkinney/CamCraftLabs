@@ -102,7 +102,19 @@ fn is_date(s: &str) -> bool {
         return false;
     }
     let num = |r: std::ops::Range<usize>| s[r].parse::<u32>().unwrap_or(0);
-    (1..=12).contains(&num(5..7)) && (1..=31).contains(&num(8..10))
+    let (y, m, d) = (num(0..4), num(5..7), num(8..10));
+    (1..=days_in_month(y, m)).contains(&d)
+}
+
+/// Days of month `m` (1-12) in year `y`, Gregorian calendar; 0 for a month out of range.
+fn days_in_month(y: u32, m: u32) -> u32 {
+    match m {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if (y.is_multiple_of(4) && !y.is_multiple_of(100)) || y.is_multiple_of(400) => 29,
+        2 => 28,
+        _ => 0,
+    }
 }
 
 #[cfg(test)]
@@ -119,6 +131,13 @@ mod tests {
         assert!(is_date("2026-12-06"));
         assert!(!is_date("2026-13-06"));
         assert!(!is_date("2026/12/06"));
+        assert!(!is_date("2026-02-31"));
+        assert!(!is_date("2026-04-31"));
+        assert!(!is_date("2026-02-29"));
+        assert!(is_date("2028-02-29"));
+        assert!(!is_date("2100-02-29"));
+        assert!(is_date("2000-02-29"));
+        assert!(!is_date("2026-12-00"));
     }
 
     #[test]

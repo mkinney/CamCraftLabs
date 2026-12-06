@@ -18,8 +18,8 @@ pub struct Fact {
     pub control: String,
     /// The item the claim is about: a code, word, parameter, alarm, ...
     pub subject: String,
-    /// Narrows the subject (a mode, a machine type, a source context). Empty when none.
-    #[serde(default)]
+    /// Narrows the subject (a mode, a machine type, a source context). Empty when none,
+    /// but always present: the schema requires it, so the loader has no default for it.
     pub qualifier: String,
     /// Relation name in snake_case, e.g. `in_modal_group`, `cancels`.
     pub predicate: String,

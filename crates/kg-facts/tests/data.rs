@@ -11,18 +11,40 @@ fn data_dir() -> PathBuf {
 #[test]
 fn committed_data_loads_and_validates() {
     let set = FactSet::load_dir(&data_dir()).unwrap_or_else(|e| panic!("{e}"));
+    // Per-control counts from the "exported" column of docs/kg-facts-audit.md. A truncated
+    // or partly re-exported file fails here; a deliberate change updates both places.
     let want = [
-        "fanuc-0if-mc",
-        "grbl",
-        "haas-ngc-mill",
-        "linuxcnc",
-        "sinumerik-840d",
-        "tormach-pathpilot",
+        ("fanuc-0if-mc", 468),
+        ("grbl", 235),
+        ("haas-ngc-mill", 2601),
+        ("linuxcnc", 1326),
+        ("sinumerik-840d", 8855),
+        ("tormach-pathpilot", 1170),
     ];
-    assert_eq!(set.controls(), want);
-    for c in want {
-        assert!(set.by_control(c).count() > 0, "{c} has no facts");
+    let names: Vec<&str> = want.iter().map(|(c, _)| *c).collect();
+    assert_eq!(set.controls(), names);
+    for (c, n) in want {
+        assert_eq!(set.by_control(c).count(), n, "{c}: fact count");
     }
+    assert_eq!(set.len(), 14655);
+}
+
+#[test]
+fn held_out_sources_are_absent() {
+    // docs/kg-facts-audit.md b (measuring-cycle subjects) and f (no public title).
+    let set = FactSet::load_dir(&data_dir()).unwrap_or_else(|e| panic!("{e}"));
+    let dropped = [
+        "calibrate probe (shopmill)",
+        "measure tool (shopmill)",
+        "workpiece zero measurement (shopmill)",
+        "ShopMill tool measurement",
+        "B-axis tool measurement (shopturn)",
+        "two tool holders tool measurement (shopturn)",
+    ];
+    for s in dropped {
+        assert_eq!(set.by_subject("sinumerik-840d", s).count(), 0, "{s}");
+    }
+    assert!(!set.iter().any(|f| f.source.starts_with("DMG")));
 }
 
 #[test]

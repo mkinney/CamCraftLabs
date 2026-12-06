@@ -44,11 +44,26 @@ fn err(path: Option<&Path>, line: Option<usize>, message: String) -> Error {
 }
 
 /// Parses JSONL text (one fact per line) and checks every rule. `control` is the expected
-/// control id (the file stem) when known.
+/// control id (the file stem) when known. Lines end in `\n` only (no `\r`), and the last
+/// line has its `\n`, as docs/kg-facts.md asks; writers produce exactly this form.
 pub fn parse_jsonl(text: &str, control: Option<&str>) -> Result<Vec<Fact>, Error> {
     let mut facts = Vec::new();
-    for (i, line) in text.lines().enumerate() {
+    if text.is_empty() {
+        return Ok(facts);
+    }
+    let Some(body) = text.strip_suffix('\n') else {
+        let n = text.split('\n').count();
+        return Err(err(None, Some(n), "no newline at end of file".into()));
+    };
+    for (i, line) in body.split('\n').enumerate() {
         let n = i + 1;
+        if line.contains('\r') {
+            return Err(err(
+                None,
+                Some(n),
+                "carriage return (use \\n line ends)".into(),
+            ));
+        }
         if line.trim().is_empty() {
             return Err(err(None, Some(n), "empty line".into()));
         }

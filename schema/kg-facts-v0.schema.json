@@ -21,6 +21,6 @@
     "pdf_page": { "type": "integer", "minimum": 1, "description": "1-based PDF page index (section index for web sources)." },
     "extractor": { "$ref": "#/$defs/text", "description": "Person, model or tool that extracted the claim." },
     "verified": { "enum": ["yes"], "description": "Trust level. v0: yes = a checker pass agreed with the cited page." },
-    "extracted_at": { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$", "description": "Extraction date." }
+    "extracted_at": { "type": "string", "format": "date", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$", "description": "Extraction date, a real calendar date (the loader rejects e.g. 2026-02-31)." }
   }
 }

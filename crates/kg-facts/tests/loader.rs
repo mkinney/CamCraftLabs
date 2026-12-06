@@ -44,9 +44,14 @@ fn rejects_bad_fields() {
         (A.replace("\"yes\"", "\"maybe\""), "unknown variant"),
         (A.replace("\"G43\"", "\" G43\""), "leading or trailing"),
         (A.replace("}", ",\"extra\":1}"), "unknown field"),
+        (
+            A.replace("\"qualifier\":\"\",", ""),
+            "missing field `qualifier`",
+        ),
+        (A.replace("2026-12-06", "2026-02-31"), "not YYYY-MM-DD"),
     ];
     for (line, want) in cases {
-        let e = parse_jsonl(&line, None).unwrap_err();
+        let e = parse_jsonl(&format!("{line}\n"), None).unwrap_err();
         assert!(e.to_string().contains(want), "{want}: {e}");
         assert!(e.to_string().starts_with("line 1"), "{e}");
     }
@@ -56,6 +61,18 @@ fn rejects_bad_fields() {
 fn rejects_empty_line() {
     let e = parse_jsonl(&format!("{A}\n\n{B}\n"), None).unwrap_err();
     assert!(e.to_string().contains("line 2: empty line"), "{e}");
+}
+
+#[test]
+fn rejects_crlf_and_missing_final_newline() {
+    let e = parse_jsonl(&format!("{A}\r\n{B}\r\n"), None).unwrap_err();
+    assert!(e.to_string().contains("line 1: carriage return"), "{e}");
+    let e = parse_jsonl(&format!("{A}\n{B}"), None).unwrap_err();
+    assert!(
+        e.to_string().contains("line 2: no newline at end of file"),
+        "{e}"
+    );
+    assert!(parse_jsonl("", None).unwrap().is_empty());
 }
 
 #[test]
@@ -77,6 +94,6 @@ fn queries() {
 
 #[test]
 fn round_trip_keeps_line() {
-    let f = parse_jsonl(B, None).unwrap();
+    let f = parse_jsonl(&format!("{B}\n"), None).unwrap();
     assert_eq!(serde_json::to_string(&f[0]).unwrap(), B);
 }
