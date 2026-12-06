@@ -26,9 +26,11 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 
 | Issue | Decision | File |
 |---|---|---|
+| CamCraftLabs#34 | Findings for users: one shared form (what, why, severity, suggestions, rule id), `findings` crate, renderers, nc-lint guidance for all 20 rules | [34-findings-form.md](34-findings-form.md) |
 | CamCraftLabs#5 | Shift-left council 2026-12-06 published: answers as received apart from sanitization, operator's section 6 kept apart, raw data and scripts not published | [5-shift-left-council.md](5-shift-left-council.md) |
 | CamCraftLabs#7 | nc-lint lane over CamCraft goldens and catalog: family table and seeded faults as data, all 20 rules `error`, rs274 read-back non-blocking | [7-nclint-lane.md](7-nclint-lane.md) |
 | CamCraftLabs#1 | nc-lint pilot: dialect rules as TOML data, rs274 read-back as a non-blocking lane | [1-nc-lint-pilot.md](1-nc-lint-pilot.md) |
+| CamCraftLabs#6 | ncfacts-extract part 1: one adapter owns the fact format, stdlib Python + external tools, second-model verify, conservative audit | [6-ncfacts-extract-part1.md](6-ncfacts-extract-part1.md) |
 | CamCraftLabs#32 | Rename kg-facts to ncfacts and kgf to ncfacts-extract; kb only for a document library | [32-ncfacts-rename.md](32-ncfacts-rename.md) |
 | CamCraftLabs#2 | ncfacts v0: JSONL claims keyed by control/subject/qualifier/predicate, audited pilot export, serde loader | [2-ncfacts-schema.md](2-ncfacts-schema.md) |
 | CamCraftLabs#2 | ncfacts full export: 92 more controls in 7 batches, pilot audit rules, one decision file per batch | [2-ncfacts-batch-1.md](2-ncfacts-batch-1.md) |

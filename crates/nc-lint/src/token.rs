@@ -19,6 +19,8 @@ pub struct Word {
 pub struct Block {
     /// 1-based line number in the file.
     pub line: usize,
+    /// The line as written (trimmed), for findings.
+    pub text: String,
     pub words: Vec<Word>,
     /// The line holds a macro statement (`IF`, `GOTO`, `#1=..`) that this
     /// tokenizer does not evaluate; rules skip such blocks.
@@ -99,6 +101,7 @@ pub fn tokenize(text: &str) -> Vec<Block> {
 fn tokenize_line(line_no: usize, line: &str) -> Block {
     let mut block = Block {
         line: line_no,
+        text: line.trim().to_string(),
         ..Block::default()
     };
     let upper = line.to_ascii_uppercase();
