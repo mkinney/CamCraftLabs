@@ -59,6 +59,10 @@ def check_crate(repo, crate, files, base, head, limits, out, deadline, list_only
     if not pkg:
         res["note"] = "no package name in Cargo.toml"
         return res
+    _, users, _ = run(["git", "grep", "-l", "-F", plan.PRIVATE_DATA, "HEAD", "--", f"crates/{crate}"], repo)
+    if users.strip():
+        res["note"] = "skipped: " + plan.private_data_reason(users)
+        return res
     paths = [f[0] for f in files]
     diff = git(repo, "diff", base, head, "--", *paths)
     diff_file = out / f"{crate}.diff"
@@ -118,7 +122,11 @@ def main(argv=None):
     if git(repo, "status", "--porcelain").strip():
         raise SystemExit(f"{repo} has changes; use a clean scratch clone")
     base = a.base or a.head + "^1"
+    # The maintainer's models are not used: they are never checked out.
+    git(repo, "sparse-checkout", "set", "--no-cone", "/*", f"!/{plan.PRIVATE_DATA}/")
     git(repo, "checkout", "-q", "-f", "--detach", a.head)
+    if (repo / plan.PRIVATE_DATA).exists():
+        raise SystemExit(f"{repo / plan.PRIVATE_DATA} exists; this check must not use it")
     limits = plan.Limits(a.max_mutants, a.max_diff_lines, a.pr_seconds)
     crates = plan.touched_crates(git(repo, "diff", "--numstat", base, a.head))
     deadline = time.monotonic() + limits.pr_seconds

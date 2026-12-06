@@ -8,6 +8,17 @@ from dataclasses import dataclass
 SAFETY = ("motion", "pathkernel", "sim", "post", "gcode", "cl")
 
 
+# The maintainer's model files: never checked out, never read. A crate whose
+# tests name this path cannot run here and is skipped.
+PRIVATE_DATA = "testdata/models"
+
+
+def private_data_reason(grep_files: str) -> str:
+    """`git grep -l` output -> the reason to skip a crate that reads the models."""
+    n = len([x for x in grep_files.splitlines() if x.strip()])
+    return f"{n} test file(s) read {PRIVATE_DATA}, which this check does not use"
+
+
 @dataclass(frozen=True)
 class Limits:
     """Bounds of one run. The defaults come from the trial (B-mutation-trial)

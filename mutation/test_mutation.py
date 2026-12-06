@@ -100,6 +100,10 @@ class PlanTests(unittest.TestCase):
         self.assertIn("1501 lines", plan.skip_reason(1501, 5, lim))
         self.assertIn("no mutants", plan.skip_reason(5, 0, lim))
 
+    def test_private_data_reason(self):
+        why = plan.private_data_reason("HEAD:crates/app/tests/a.rs\nHEAD:crates/app/tests/b.rs\n")
+        self.assertEqual(why, "2 test file(s) read testdata/models, which this check does not use")
+
     def test_package_name(self):
         toml = '[workspace]\nname = "no"\n[package]\nname = "camcraft-motion"\nversion = "1"\n'
         self.assertEqual(plan.package_name(toml), "camcraft-motion")
