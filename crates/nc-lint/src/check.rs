@@ -1,6 +1,7 @@
 //! Lint engine: applies the rules of a [`RuleSet`] to a program, block by
 //! block, with the modal state of RS-274 / ISO 6983 mill controls.
 
+use crate::advice::Advice;
 use crate::rules::{Check, Rule, RuleSet, Scope, Severity, State, When, codes};
 use crate::state::{Modal, MoveKind, is_cycle, letter_index, moves_axis};
 use crate::token::{Block, Code, FormatIssue, tokenize};
@@ -14,6 +15,17 @@ pub struct Finding {
     pub message: String,
     /// `doc p.N`
     pub source: String,
+    /// The manual document of the rule's fact, and its page.
+    pub doc: String,
+    pub page: u32,
+    /// The rule's fact, in our own words.
+    pub fact: String,
+    /// The block as written.
+    pub block: String,
+    /// Measured value and the limit, when the check measures one.
+    pub measured: Option<(String, String)>,
+    /// The rule's guidance for the user.
+    pub advice: Advice,
 }
 
 /// Lints a program's text with a rule set.
@@ -64,7 +76,28 @@ fn push(out: &mut Vec<Finding>, rule: &Rule, block: &Block, message: String) {
         severity: rule.severity,
         message,
         source: format!("{} p.{}", rule.source.doc, rule.source.page),
+        doc: rule.source.doc.clone(),
+        page: rule.source.page,
+        fact: rule.fact.clone(),
+        block: block.text.clone(),
+        measured: measure(&rule.check, block),
+        advice: rule.advice.clone(),
     });
+}
+
+/// The measured value and the limit of a check that compares a number.
+fn measure(check: &Check, block: &Block) -> Option<(String, String)> {
+    match check {
+        Check::WordRange { word, min, max, .. } => {
+            let w = block.word(*word)?;
+            Some((w.raw.clone(), format!("{min}..{max}")))
+        }
+        Check::MaxPerBlock { letter, max } => {
+            let n = block.words.iter().filter(|w| w.letter == *letter).count();
+            Some((format!("{n} {letter} words"), format!("at most {max}")))
+        }
+        _ => None,
+    }
 }
 
 fn show(c: Code) -> String {

@@ -140,6 +140,24 @@ fn a_dip_within_the_operation_tolerance_is_counted_not_reported() {
 }
 
 #[test]
+fn a_dip_within_tolerance_still_reports_the_lost_stock_to_leave() {
+    // 0.4 stock to leave and a 0.1 tolerance: a tip 0.05 below the surface
+    // removed the whole allowance, so it is a StockToLeave finding.
+    let mut c = case(0.4);
+    c.op[0].tolerance = 0.1;
+    let tip = Sample {
+        mv: 0,
+        p: [0.0, 0.0, 0.95],
+    };
+    let d: Vec<f64> = grow_levels(0.4, 4).iter().map(|g| 0.5 + g + 0.5).collect();
+    let (f, st) = path(&c, &[feed(5)], &[tip], std::slice::from_ref(&d), &tol()).expect("checks");
+    assert_eq!(f.len(), 1);
+    assert_eq!((f[0].kind, f[0].line), (Kind::StockToLeave, Some(5)));
+    assert!((f[0].depth - 0.45).abs() < 1e-9);
+    assert_eq!(st.within_op_tolerance, 1);
+}
+
+#[test]
 fn oracle_count_mismatch_is_an_error() {
     let samples = vec![Sample { mv: 0, p: [0.0; 3] }];
     assert!(path(&case(0.0), &[feed(1)], &samples, &[], &tol()).is_err());

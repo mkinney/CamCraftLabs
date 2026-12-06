@@ -2,6 +2,7 @@
 //! control manuals, kept as TOML data) and compares it with the moves of an
 //! independent RS-274/NGC interpreter run as an external program.
 
+pub mod advice;
 pub mod canon;
 pub mod check;
 pub mod glob;
@@ -12,5 +13,6 @@ pub mod rules;
 pub mod state;
 pub mod token;
 
+pub use advice::Advice;
 pub use check::{Finding, lint};
 pub use rules::{RuleSet, Severity};

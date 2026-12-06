@@ -53,6 +53,8 @@ def rf_pocket_low(lines):
     # the dome at Z12; at Z11.4 it keeps about 0.21 of its 0.5 mm stock to
     # leave, and does not touch the part. The finish passes remove the stock.
     level = [i for i, l in enumerate(lines[:1412]) if re.search(r"Z12\.(\s|$)", l)]
+    if not level:
+        raise SystemExit("seed-faults: rf_pocket_low found no Z12. block")
     for i in level:
         lines[i] = re.sub(r"Z12\.(?=\s|$)", "Z11.4", lines[i])
 
@@ -70,6 +72,8 @@ def rest_missing(lines):
     # levels cut the same channel, so the final stock does not change: a
     # control fault that no check should report.
     for no in range(2011, 2016):
+        if lines[no - 1].startswith("("):
+            raise SystemExit(f"seed-faults: line {no} is already a comment")
         lines[no - 1] = f"(seeded: removed {lines[no - 1]})"
 
 

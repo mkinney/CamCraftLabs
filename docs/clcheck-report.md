@@ -30,7 +30,7 @@ Pilot of an independent check that a posted 3-axis toolpath does not gouge the p
 
 ## Results per case (real catalog programs)
 
-Raw output: [`pilot/clcheck/results/path-catalog.txt`](../pilot/clcheck/results/path-catalog.txt) (path checks, with rapids) and [`pilot/clcheck/results/catalog.txt`](../pilot/clcheck/results/catalog.txt) (the full run with the simulation, made before the rapid check was added; its feed-move numbers are the same), each with a `.json`.
+Raw output: [`pilot/clcheck/results/path-catalog.txt`](../pilot/clcheck/results/path-catalog.txt) (path checks, with rapids) and [`pilot/clcheck/results/catalog.txt`](../pilot/clcheck/results/catalog.txt) (the full run with the simulation, made before the rapid check was added; its feed-move numbers are the same). `path-catalog` and `catalog` also have a `.json`; the raw JSON of the seeded run (17,728 lines) is not kept.
 
 | Case | Check | Samples / vertices | Closest approach | Findings | Time |
 |---|---|---|---|---|---|
@@ -74,7 +74,7 @@ Fault design notes. A first `rf-arc-centre` fault (the centre moved 0.5 mm, same
 | Scallops (leftover) | ball finishing with a 2 mm stepover leaves cusps (0.17 mm in theory) | 11,611 vertices above the envelope at a 0.1 mm leftover tolerance, 0 at 0.2 mm | leftover tolerance 0.3 mm (one voxel plus the cusp) |
 | Tool-shape leftover | the dome-to-plate corner, which a 3 mm ball cannot reach | 1,158 vertices | the reachable envelope: counted as unreachable, not reported |
 | Voxel error | CAMotics surfaces are voxel based: `rest` shows up to 0.283 mm outside for a 0.2 mm stock to leave; a 0.3 mm dip shows as 0.217 mm | - | simulated gouge tolerance 0.15 mm and leftover tolerance 0.3 mm at a 0.1 mm voxel |
-| Wrong tool model | case data that does not match the program's tool | 1,202 (seeded) | none in code: the tool data must be right. A lane should read the tools from the `.camproj`, not from hand-written data. |
+| Wrong tool model | case data that does not match the program's tool | 1,219 (1,202 feed, 17 rapid; seeded) | none in code: the tool data must be right. A lane should read the tools from the `.camproj`, not from hand-written data. |
 
 ### Open items (not filed)
 

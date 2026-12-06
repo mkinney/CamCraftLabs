@@ -158,7 +158,13 @@ pub fn path(
                 Some((Kind::Gouge, -margin))
             } else {
                 st.within_op_tolerance += 1;
-                None
+                // The dip is allowed, but it removed the whole stock to leave
+                // and more: that fault is still reported.
+                if op.stock_to_leave > tol.stock_to_leave + 1e-9 {
+                    Some((Kind::StockToLeave, op.stock_to_leave - margin))
+                } else {
+                    None
+                }
             }
         } else if op.stock_to_leave - kept > tol.stock_to_leave + 1e-9 {
             Some((Kind::StockToLeave, op.stock_to_leave - kept))

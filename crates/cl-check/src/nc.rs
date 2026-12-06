@@ -75,6 +75,8 @@ impl State {
                 900 => self.absolute = true,
                 910 => self.absolute = false,
                 280 | 300 | 530 => home = true,
+                // G80 is a canned-cycle code; clearing the motion mode too is
+                // safe (an axis-only block then errors instead of guessing).
                 800 => self.motion = None,
                 730 | 740 | 760 | 810..=890 => {
                     return Err(format!("canned cycle G{v} is not supported by the pilot"));
@@ -90,6 +92,10 @@ impl State {
                 if a.is_some() {
                     self.pos[k] = None;
                 }
+            }
+            // A G0/G1 in the same block (G53 G0 Z0) still sets the mode.
+            if motion_here.is_some() {
+                self.motion = motion_here;
             }
             return Ok(None);
         }

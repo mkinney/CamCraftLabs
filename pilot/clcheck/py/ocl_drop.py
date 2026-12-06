@@ -1,7 +1,7 @@
 """cl-check oracle: OpenCAMLib drop-cutter Z for sampled tool positions.
 
 Runs inside the throwaway labs-clcheck-ocl container; OpenCAMLib (LGPL) is
-used only as an external program. Method: the drop-cutter test of
+used only inside its own container, called by cl-check as an external program. Method: the drop-cutter test of
 OpenCAMLib's BatchDropCutter (the lowest tool-tip Z at which the cutter
 touches the triangle mesh), as described in the OpenCAMLib documentation.
 
