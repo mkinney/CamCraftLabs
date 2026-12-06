@@ -50,26 +50,26 @@ Facts are in `data/kg-facts/<control>.jsonl`, one fact for each line. Each fact 
 | Term | Meaning |
 |---|---|
 | CAM | Computer-aided manufacturing: software that makes the toolpaths and the machine program from a part model |
+| Catalog | CamCraft's example projects (`examples/catalog/`) with their posted programs |
+| Clean room | Building from public documentation and our own work only, never from another product's code, posts or output |
 | CNC | Computer numerical control: a machine tool that a program drives |
-| NC program, G-code | The program that the machine's control runs (`.nc` files). The standard is RS-274 / ISO 6983; each control has its own dialect |
 | Control | The computer of the machine that reads the NC program (for example Haas NGC, Fanuc 0i, LinuxCNC, Tormach PathPilot) |
 | Dialect | The rules and codes of one control family, where they differ from the standard |
-| Post, post processor | The part of CamCraft that writes the NC program for one control. CamCraft's post scripts are in its `assets/posts/` (see "Provenance") |
-| Toolpath, CL | The path of the tool. CL (cutter location) data is the toolpath before the post turns it into an NC program |
-| Gouge | A cut into the finished part that should not happen |
-| Golden | A stored, reviewed output file that a test compares with new output |
-| Catalog | CamCraft's example projects (`examples/catalog/`) with their posted programs |
-| KG | Knowledge graph: our collection of facts about controls, each fact with its source page |
-| kb | Knowledge base: the searchable library of control manuals that the KG facts come from. It is private and stays out of this repository |
-| `rs274` | LinuxCNC's standalone G-code interpreter. We run it as a separate program to read a posted program independently |
-| Read-back | Reading a posted program with a different interpreter and comparing the moves with what we meant |
-| Seeded fault | A deliberate error put into a test program, to prove that a check catches it |
-| OCR | Optical character recognition: turns a scan into text |
-| MCP | Model Context Protocol: the interface that agents use to drive CamCraft without its window |
-| Clean room | Building from public documentation and our own work only, never from another product's code, posts or output |
 | Fold-in | Moving a proved utility from this repository into CamCraft, through a normal CamCraft pull request |
-| MSRV | Minimum supported Rust version (1.95, the same as CamCraft) |
+| Golden | A stored, reviewed output file that a test compares with new output |
+| Gouge | A cut into the finished part that should not happen |
 | GPL, LGPL | Copyleft open-source licences: code under them that is copied or linked brings their terms with it. We only run such tools as separate programs |
+| kb | Knowledge base: the searchable library of control manuals that the KG facts come from. It is private and stays out of this repository |
+| KG | Knowledge graph: our collection of facts about controls, each fact with its source page |
+| MCP | Model Context Protocol: the interface that agents use to drive CamCraft without its window |
+| MSRV | Minimum supported Rust version (1.95, the same as CamCraft) |
+| NC program, G-code | The program that the machine's control runs (`.nc` files). The standard is RS-274 / ISO 6983; each control has its own dialect |
+| OCR | Optical character recognition: turns a scan into text |
+| Post, post processor | The part of CamCraft that writes the NC program for one control. CamCraft's post scripts are in its `assets/posts/` (see "Provenance") |
+| Read-back | Reading a posted program with a different interpreter and comparing the moves with what we meant |
+| `rs274` | LinuxCNC's standalone G-code interpreter. We run it as a separate program to read a posted program independently |
+| Seeded fault | A deliberate error put into a test program, to prove that a check catches it |
+| Toolpath, CL | The path of the tool. CL (cutter location) data is the toolpath before the post turns it into an NC program |
 
 ## Provenance
 
