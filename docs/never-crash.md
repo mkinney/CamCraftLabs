@@ -29,7 +29,7 @@ One target is a function `fn(&[u8]) -> Result<(), String>`. The same function ru
 | `kernel_region` | path kernel: `Chain`, `Selection`, `ToolShape`, `WorkPlane`, `Bounds`, `region` | a refusal has text |
 | `pocket_gen` | `machining2d::pocket` (zigzag, waterline, adaptive, rings, auto) | error has text; every move finite; every move inside the region box widened by the tool, and inside the Z range |
 | `contour_valid` | `machining2d::contour` with valid parameters (a rectangle or two, top at or above bottom, clearance above top, retract between, positive feeds) | the same, with the box widened by tool, leads and stock to leave; most inputs reach a path (pinned by `contour_valid_reaches_paths`) |
-| `contour_gen` | `machining2d::contour` on raw bytes (sides, leads, tabs) | the same; the raw bytes almost always end in a refusal (about 2 of 20 000 reached a path), so this property mainly checks that a refusal has text and that nothing panics; the fuzzer is the lane that gets through |
+| `contour_gen` | `machining2d::contour` on raw bytes (sides, leads, tabs) | the same oracle as `contour_valid`; the raw bytes almost always end in a refusal (about 2 of 20 000 reached a path), so this property mainly checks that a refusal has text and that nothing panics; the fuzzer is the lane that gets through |
 | `params_validate` | `PocketParams::validate` | a set with a non-finite number is refused |
 | `post_stream` | `post(fanuc.cps, 3axis-vmc.mch, stream)` on any text | an error has text; a posted program parses back with `camcraft-gcode` and stays inside its numeric range |
 | `pocket_to_nc` | region, then pocket, then CL text, then post, then G-code parse | the whole chain, with the stock-limit property on the path |
@@ -45,7 +45,7 @@ Not covered yet: a STEP file that is a valid solid (the seeds are headers and fr
 
 ### Triage (against CamCraft main `0f58769`, 2026-12-06)
 
-About 20 000 cases for each property in a release build, except `contour_gen`, whose raw-byte property reached a path in about 2 of 20 000 cases (it checks refusals; paths are checked by `contour_valid`, which was run for 20 000 cases too) (50 000 for `kernel_region`, 5 000 for `pocket_to_nc`, 10 000 for `post_stream_text`), and the short lane (48 cases) in a debug build. The fuzz run was not made locally (no `cargo-fuzz` installed); it first runs in CI. Nothing is filed on CamCraft; the owner decides.
+About 20 000 cases for each property in a release build (50 000 for `kernel_region`, 5 000 for `pocket_to_nc`, 10 000 for `post_stream_text`). `contour_gen` reached a path in only about 2 of 20 000 cases, so it checks refusals; `contour_valid` checks the paths (20 000 cases). The short lane runs 48 cases in a debug build, and the short lane (48 cases) in a debug build. The fuzz run was not made locally (no `cargo-fuzz` installed); it first runs in CI. Nothing is filed on CamCraft; the owner decides.
 
 | Target | Result | Minimal input |
 |---|---|---|

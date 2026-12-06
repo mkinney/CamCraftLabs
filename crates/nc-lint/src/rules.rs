@@ -148,6 +148,12 @@ pub enum State {
     CutterComp,
     /// The block's motion mode is G02 or G03.
     ArcMotion,
+    /// Inverse time feed G93 is active.
+    InverseTime,
+}
+
+fn unbounded() -> f64 {
+    f64::INFINITY
 }
 
 /// The check that a rule makes.
@@ -167,6 +173,12 @@ pub enum Check {
         /// The word's value must not be zero.
         #[serde(default)]
         nonzero: bool,
+        /// The word's value must be greater than zero.
+        #[serde(default)]
+        positive: bool,
+        /// The rule applies only while this state holds (after the block).
+        #[serde(default)]
+        state: Option<State>,
     },
     /// A trigger code must not have a word of `first` and a word of `second` together.
     WordsTogether {
@@ -180,6 +192,8 @@ pub enum Check {
     WordRange {
         word: char,
         min: f64,
+        /// No upper limit when left out.
+        #[serde(default = "unbounded")]
         max: f64,
         #[serde(default)]
         integer: bool,
@@ -188,8 +202,16 @@ pub enum Check {
     MaxPerBlock { letter: char, max: usize },
     /// Two codes of one modal group must not be in one block.
     SameGroup { groups: Vec<Vec<String>> },
-    /// These codes must not be commanded in this state.
-    ForbiddenWhile { codes: Vec<String>, state: State },
+    /// These codes must not be commanded in this state. With `same_block`,
+    /// a code of the block that turns the state on (G41/G42/G41.1/G42.1 for
+    /// `cutter_comp`, G93 for `inverse_time`) counts too: the control runs it
+    /// before the listed codes (its order of execution).
+    ForbiddenWhile {
+        codes: Vec<String>,
+        state: State,
+        #[serde(default)]
+        same_block: bool,
+    },
     /// Only these codes may be commanded, of every letter in `letters` (for
     /// example the G and M codes that a control supports).
     AllowedCodes {
@@ -200,6 +222,17 @@ pub enum Check {
     FullCircleR {},
     /// Each word is an address letter with a well-formed number.
     WordFormat {},
+    /// After G80 cancels the motion mode, a block must not give axis words
+    /// unless it states a new motion code or one of the `exempt` codes (codes
+    /// that take axis words for another purpose, such as G28 or G92).
+    AxisAfterCancel { exempt: Vec<String> },
+    /// The program must contain one of these codes (M02, M30), or, when
+    /// `or_percent`, be wrapped in two `%` lines.
+    ProgramEnd {
+        codes: Vec<String>,
+        #[serde(default)]
+        or_percent: bool,
+    },
 }
 
 impl RuleSet {
@@ -207,6 +240,17 @@ impl RuleSet {
     pub fn from_toml(text: &str) -> Result<Self, String> {
         let set: RuleSet = toml::from_str(text).map_err(|e| format!("rule file: {e}"))?;
         for rule in &set.rules {
+            if let Check::ForbiddenWhile {
+                state: State::CannedCycle | State::ArcMotion,
+                same_block: true,
+                ..
+            } = rule.check
+            {
+                return Err(format!(
+                    "rule {}: same_block applies only to cutter_comp and inverse_time",
+                    rule.id
+                ));
+            }
             rule.check
                 .code_lists()
                 .into_iter()
@@ -224,9 +268,10 @@ impl Check {
             Check::RequiresWord { triggers, .. } | Check::WordsTogether { triggers, .. } => {
                 vec![triggers]
             }
-            Check::ForbiddenWhile { codes, .. } | Check::AllowedCodes { codes, .. } => {
-                vec![codes]
-            }
+            Check::ForbiddenWhile { codes, .. }
+            | Check::AllowedCodes { codes, .. }
+            | Check::ProgramEnd { codes, .. } => vec![codes],
+            Check::AxisAfterCancel { exempt } => vec![exempt],
             Check::SameGroup { groups } => groups.iter().collect(),
             _ => Vec::new(),
         }
