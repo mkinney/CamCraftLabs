@@ -3,6 +3,12 @@
 # restated in our own words, with the manual document id and PDF page.
 # The manual is Tormach's mill programming knowledge-base document
 # (KB-1100MX-Programming). No manual text is copied here.
+#
+# `same_block = true`: a G93 or G41/G42 in the same block as the listed code
+# also counts, because PathPilot runs words by a fixed order: feed mode (step
+# 2) and cutter compensation (step 15) come before fixture selection (17),
+# home and offset changes (21) and motion with G53 and canned cycles (22)
+# (KB-1100MX-Programming p.3).
 
 control = "tormach-pathpilot"
 title = "Tormach PathPilot (mill)"
@@ -57,6 +63,7 @@ id = "TORMACH-PP-06"
 kind = "forbidden_while"
 codes = ["G28", "G30"]
 state = "cutter_comp"
+same_block = true
 fact = "G28 and G30 are errors while cutter compensation is on."
 source = { doc = "KB-1100MX-Programming", page = 9 }
 
@@ -85,6 +92,7 @@ severity = "warning"
 kind = "forbidden_while"
 codes = ["G53"]
 state = "cutter_comp"
+same_block = true
 fact = "A machine-coordinate move G53 is an error while cutter compensation is on."
 source = { doc = "KB-1100MX-Programming", page = 13 }
 
@@ -93,6 +101,7 @@ id = "TORMACH-PP-10"
 kind = "forbidden_while"
 codes = ["G54", "G55", "G56", "G57", "G58", "G59", "G59.1", "G59.2", "G59.3", "G54.1"]
 state = "cutter_comp"
+same_block = true
 fact = "Changing the work offset while cutter compensation is on is an error."
 source = { doc = "KB-1100MX-Programming", page = 13 }
 
@@ -119,6 +128,7 @@ id = "TORMACH-PP-13"
 kind = "forbidden_while"
 codes = ["G73", "G81", "G82", "G83", "G84", "G85", "G86", "G87", "G88", "G89"]
 state = "cutter_comp"
+same_block = true
 fact = "A canned cycle is an error while cutter compensation G41/G42 is on."
 source = { doc = "KB-1100MX-Programming", page = 16 }
 
@@ -127,6 +137,7 @@ id = "TORMACH-PP-14"
 kind = "forbidden_while"
 codes = ["G73", "G81", "G82", "G83", "G84", "G85", "G86", "G87", "G88", "G89"]
 state = "inverse_time"
+same_block = true
 fact = "A canned cycle cannot run in inverse time feed mode G93."
 source = { doc = "KB-1100MX-Programming", page = 16 }
 

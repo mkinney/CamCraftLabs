@@ -64,7 +64,9 @@ pub fn lint(text: &str, set: &RuleSet) -> Vec<Finding> {
                 .any(|b| !b.is_macro && c.iter().any(|&x| b.has_code(x)));
             let percents = blocks.iter().filter(|b| b.is_percent).count();
             if !ended && !(*or_percent && percents >= 2) {
-                let last = blocks.last().cloned().unwrap_or_default();
+                let mut last = blocks.last().cloned().unwrap_or_default();
+                // An empty program has no block: report line 1, not line 0.
+                last.line = last.line.max(1);
                 let names: Vec<String> = c.into_iter().map(show).collect();
                 let msg = format!("program has no end code ({})", names.join(", "));
                 push(&mut out, rule, &last, msg);
@@ -77,9 +79,14 @@ pub fn lint(text: &str, set: &RuleSet) -> Vec<Finding> {
 /// Checks that look at the state before the block.
 fn check_before(rule: &Rule, block: &Block, modal: &Modal) -> Option<String> {
     match &rule.check {
-        Check::ForbiddenWhile { codes: c, state } => {
-            let code = forbidden_now(block, modal, &codes(c), *state)?;
-            Some(format!("{} while {}", show(code), state_name(*state)))
+        Check::ForbiddenWhile {
+            codes: c,
+            state,
+            same_block,
+        } => {
+            let (code, here) = forbidden_now(block, modal, &codes(c), *state, *same_block)?;
+            let when = if here { " (set in this block)" } else { "" };
+            Some(format!("{} while {}{when}", show(code), state_name(*state)))
         }
         Check::AxisAfterCancel { exempt } => {
             let exempt = codes(exempt);
@@ -120,9 +127,17 @@ fn state_name(s: State) -> &'static str {
     }
 }
 
-/// A code of `list` that is commanded in a forbidden state (state before the block).
-fn forbidden_now(block: &Block, modal: &Modal, list: &[Code], state: State) -> Option<Code> {
-    let active = match state {
+/// A code of `list` that is commanded in a forbidden state: the state before
+/// the block, or (with `same_block`) a code of the block that turns the state
+/// on. The second value is true when only the block's own code set the state.
+fn forbidden_now(
+    block: &Block,
+    modal: &Modal,
+    list: &[Code],
+    state: State,
+    same_block: bool,
+) -> Option<(Code, bool)> {
+    let before = match state {
         State::CannedCycle => modal.motion.is_some_and(is_cycle) && !block.has_code(('G', 800)),
         State::CutterComp => modal.comp && !block.has_code(('G', 400)),
         State::ArcMotion => matches!(modal.effective_motion(block), Some(('G', 20 | 30))),
@@ -130,10 +145,32 @@ fn forbidden_now(block: &Block, modal: &Modal, list: &[Code], state: State) -> O
             modal.inverse_time && !block.has_code(('G', 940)) && !block.has_code(('G', 950))
         }
     };
-    if !active {
+    if before {
+        return list
+            .iter()
+            .copied()
+            .find(|c| block.has_code(*c))
+            .map(|c| (c, false));
+    }
+    let setters = state_setters(state);
+    if !same_block || !setters.iter().any(|c| block.has_code(*c)) {
         return None;
     }
-    list.iter().copied().find(|c| block.has_code(*c))
+    // A setter is not forbidden by its own state in its own block: turning
+    // compensation on twice is its own rule, on the state before the block.
+    list.iter()
+        .copied()
+        .find(|c| block.has_code(*c) && !setters.contains(c))
+        .map(|c| (c, true))
+}
+
+/// The codes that turn a state on, for `same_block`.
+fn state_setters(state: State) -> &'static [Code] {
+    match state {
+        State::CutterComp => &[('G', 410), ('G', 420), ('G', 411), ('G', 421)],
+        State::InverseTime => &[('G', 930)],
+        State::CannedCycle | State::ArcMotion => &[],
+    }
 }
 
 /// The state holds after the block (the block's own modal codes count).

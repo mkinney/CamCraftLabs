@@ -83,16 +83,38 @@ rules = "haas-ngc-mill"
 readback = true
 note = "Haas mill post"
 
-# --- LinuxCNC dialect: read-back baseline, no lint rule set yet --------------
+# --- Tormach PathPilot and LinuxCNC mill (CamCraftLabs#9) --------------------
+# The three read-back baselines keep `readback = true`. The other programs of
+# these posts are linted only: some use T99, and lane/readback.sh has a T1-T30
+# tool table (the #9 study read them back with T1-T1000, docs/pilot-report.md).
 
 [[family]]
 patterns = [
   "crates/app/tests/golden/nc/synth_tormach.nc",
-  "crates/app/tests/golden/nc/synth_linuxcnc.nc",
   "examples/catalog/multiaxis/wrapped/**",
 ]
+rules = "tormach-pathpilot"
 readback = true
-note = "Tormach / LinuxCNC post: no rule set yet; read-back baseline"
+note = "Tormach PathPilot mill post: read-back baseline"
+
+[[family]]
+patterns = ["crates/app/tests/golden/nc/synth_linuxcnc.nc"]
+rules = "linuxcnc"
+readback = true
+note = "LinuxCNC mill post: read-back baseline"
+
+[[family]]
+patterns = [
+  "crates/app/tests/golden/nc/tormach/**",
+  "crates/app/tests/golden/nc/inch/tormach/**",
+]
+rules = "tormach-pathpilot"
+note = "Tormach PathPilot mill post: linted, not read back"
+
+[[family]]
+patterns = ["crates/app/tests/golden/nc/linuxcnc/**"]
+rules = "linuxcnc"
+note = "LinuxCNC mill post: linted, not read back"
 
 # --- Other synthetic goldens (named by post), before the default-post entry ---
 
@@ -132,13 +154,10 @@ note = "Heidenhain post: no rule set yet (other syntax)"
 
 [[family]]
 patterns = [
-  "crates/app/tests/golden/nc/tormach/**",
-  "crates/app/tests/golden/nc/inch/tormach/**",
-  "crates/app/tests/golden/nc/linuxcnc/**",
   "crates/app/tests/golden/nc/mach3/**",
   "crates/app/tests/golden/nc/mach4/**",
 ]
-note = "LinuxCNC / Mach post: no rule set yet"
+note = "Mach post: no rule set yet"
 
 [[family]]
 patterns = [

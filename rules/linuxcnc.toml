@@ -3,6 +3,12 @@
 # restated in our own words, with the manual document id and PDF page.
 # The manual is the LinuxCNC 2.9.7 documentation (G-code chapter 11 and the
 # remap chapter 9). No manual text is copied here.
+#
+# `same_block = true`: a G93 or G41/G42 in the same block as the listed code
+# also counts, because the interpreter runs words by a fixed order, not by
+# their place in the block: feed mode (step 3) and cutter compensation (step
+# 17) come before work offsets (19), G28/G30 (23) and motion with G53, probes
+# and canned cycles (24) (LinuxCNC-2.9.7-Docs-ch11 p.927-928).
 
 control = "linuxcnc"
 title = "LinuxCNC 2.9 (mill)"
@@ -81,6 +87,7 @@ id = "LINUXCNC-09"
 kind = "forbidden_while"
 codes = ["G28"]
 state = "cutter_comp"
+same_block = true
 fact = "G28 (go to the stored position) is an error while cutter compensation is on."
 source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 945 }
 
@@ -89,6 +96,7 @@ id = "LINUXCNC-10"
 kind = "forbidden_while"
 codes = ["G30"]
 state = "cutter_comp"
+same_block = true
 fact = "G30 (go to the second stored position) is an error while cutter compensation is on."
 source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 946 }
 
@@ -100,6 +108,7 @@ severity = "warning"
 kind = "forbidden_while"
 codes = ["G53"]
 state = "cutter_comp"
+same_block = true
 fact = "A move in machine coordinates G53 is an error while cutter compensation is on."
 source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 954 }
 
@@ -108,6 +117,7 @@ id = "LINUXCNC-12"
 kind = "forbidden_while"
 codes = ["G54", "G55", "G56", "G57", "G58", "G59", "G59.1", "G59.2", "G59.3"]
 state = "cutter_comp"
+same_block = true
 fact = "Selecting a work coordinate system (G54 to G59.3) is an error while cutter compensation is on."
 source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 955 }
 
@@ -116,6 +126,7 @@ id = "LINUXCNC-13"
 kind = "forbidden_while"
 codes = ["G73", "G81", "G82", "G83", "G84", "G85", "G86", "G87", "G88", "G89"]
 state = "cutter_comp"
+same_block = true
 fact = "A canned cycle is an error while cutter compensation is on."
 source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 963 }
 
@@ -124,6 +135,7 @@ id = "LINUXCNC-14"
 kind = "forbidden_while"
 codes = ["G73", "G81", "G82", "G83", "G84", "G85", "G86", "G87", "G88", "G89"]
 state = "inverse_time"
+same_block = true
 fact = "A canned cycle is an error while inverse time feed G93 is active."
 source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 963 }
 
@@ -140,6 +152,7 @@ id = "LINUXCNC-16"
 kind = "forbidden_while"
 codes = ["G38.2", "G38.3", "G38.4", "G38.5"]
 state = "cutter_comp"
+same_block = true
 fact = "A straight probe G38.2 to G38.5 is an error while cutter compensation is on."
 source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 950 }
 

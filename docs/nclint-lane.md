@@ -7,9 +7,9 @@ The lane for CamCraftLabs#7. It follows the nc-lint pilot (CamCraftLabs#1, [pilo
 | Part | What it is |
 |---|---|
 | [`lane/families.toml`](../lane/families.toml) | Data. For each post family: path patterns, its rule set (or none), and whether the program goes into the read-back job. The first family that matches wins. A program that no family matches is listed as "not mapped" in the report. |
-| [`lane/seeded-faults.toml`](../lane/seeded-faults.toml) | Data. At least one fault per rule. Each fault is a find/replace on a real golden. |
+| [`lane/seeded-faults.toml`](../lane/seeded-faults.toml), [`lane/seeded-faults-controls.toml`](../lane/seeded-faults-controls.toml) | Data. At least one fault per `error` rule: Fanuc and Haas in the first file, Tormach PathPilot and LinuxCNC (CamCraftLabs#9) in the second. Each fault is a find/replace on a real golden. |
 | `crates/nc-lint/src/lane.rs`, `lane_report.rs`, `glob.rs` | Code. The checkout walk, the family lookup, lint, seeding and the Markdown report. These use only `lint` and `RuleSet` from the rest of the crate. |
-| `nc-lint lane <checkout>` | CLI. Options: `--faults lane/seeded-faults.toml`, `--report <md>`, `--label <text>`, `--list-readback`. Exit codes: 0 pass, 1 fail, 2 usage or I/O error. |
+| `nc-lint lane <checkout>` | CLI. Options: `--faults <file>` (may be given more than once), `--report <md>`, `--label <text>`, `--list-readback`. Exit codes: 0 pass, 1 fail, 2 usage or I/O error. |
 | [`lane/readback.sh`](../lane/readback.sh) | The non-blocking rs274 read-back over the programs marked `readback = true`. It runs on a docker host: this machine (`-`) or one reached by ssh. |
 | [`.github/workflows/nclint-lane.yml`](../.github/workflows/nclint-lane.yml) | The nightly workflow at 03:23 UTC. It also runs on `workflow_dispatch` (input: CamCraft ref) and on PRs that touch the lane. CamCraft is cloned read-only (sparse, no credentials kept). Jobs: `lint` (the gate) and `readback` (`continue-on-error`). Artifacts: `nclint-lane-report` and `nclint-lane-readback`. |
 
@@ -22,7 +22,8 @@ git clone --filter=blob:none --sparse https://github.com/NeoTech/Camcraft.git <d
 git -C <dir> sparse-checkout set examples/catalog crates/app/tests/golden/nc
 git -C <dir> checkout <ref>              # main, a branch, a tag or a commit
 cargo build --release
-target/release/nc-lint lane <dir> --faults lane/seeded-faults.toml --report lane-report.md --label "<ref>"
+target/release/nc-lint lane <dir> --faults lane/seeded-faults.toml \
+  --faults lane/seeded-faults-controls.toml --report lane-report.md --label "<ref>"
 sh lane/readback.sh <dir> readback-out <ssh-host>|-     # optional, needs docker
 ```
 
@@ -31,12 +32,14 @@ sh lane/readback.sh <dir> readback-out <ssh-host>|-     # optional, needs docker
 A rule is `error` only when all of these hold. Otherwise it is `warning`. This is the policy from the pilot (decision "How a fact becomes a failing rule" in [1-nc-lint-pilot.md](decisions/1-nc-lint-pilot.md)):
 
 1. **Verified.** The fact is verified in the control knowledge graph, at the manual and page the rule cites.
-2. **Seeded fault.** At least one entry in `lane/seeded-faults.toml` makes the rule fire on a copy of a real program. Test `every_error_rule_has_a_seeded_fault` checks this for every `error` rule, and the nightly run checks that each fault still fires.
+2. **Seeded fault.** At least one entry in `lane/seeded-faults*.toml` makes the rule fire on a copy of a real program. Test `every_error_rule_has_a_seeded_fault` checks this for every `error` rule, and the nightly run checks that each fault still fires.
 3. **Zero findings.** The rule gives no findings on the whole golden and catalog set, or each finding is triaged as a real CamCraft bug. The nightly run checks this: an `error` finding fails it.
 
 When a nightly run fails on a new finding, there are three outcomes. (a) It is a real post bug: file it on CamCraft. (b) The rule is wrong or too broad: fix the rule, or set `severity = "warning"` and record why in the PR. (c) The family table is wrong: fix `lane/families.toml`.
 
 All 20 rules meet the three conditions on CamCraft `main` at `2c189627b`, so all 20 stay `error`. No rule was demoted.
+
+The Tormach PathPilot and LinuxCNC rule sets (CamCraftLabs#9) have 48 rules: 44 `error` and 4 `warning`. The 4 are warnings because LinuxCNC rs274 runs their seeded faults without an error, so the manual and the interpreter disagree ([9-nc-lint-pathpilot-linuxcnc.md](decisions/9-nc-lint-pathpilot-linuxcnc.md)). The lane has no fault for them: it counts a fault as caught only when its rule fires as an error. Their faults are in `crates/nc-lint/tests/controls.rs`.
 
 ### Verification audit (kg, read-only, 2026-12-06)
 
@@ -73,11 +76,11 @@ Each rule was checked against `kg --verified` (the knowledge-graph CLI, read-onl
 | Item | Value |
 |---|---|
 | Programs found | 398 (`*.nc`, `*.ISO`, `*.SBL`, `*.SBR` under the two roots) |
-| Linted | 64: 42 with `fanuc-0if-mc`, 22 with `haas-ngc-mill`. These are the pilot's 58 plus 6 new goldens: `inverted/`, `pattern_folder/`, `program_entry/`. |
+| Linted | 118: 42 with `fanuc-0if-mc`, 22 with `haas-ngc-mill`, 41 with `tormach-pathpilot`, 13 with `linuxcnc`. The Fanuc and Haas 64 are the pilot's 58 plus 6 new goldens: `inverted/`, `pattern_folder/`, `program_entry/`. The Tormach and LinuxCNC 54 were added with CamCraftLabs#9. |
 | Findings | 0 errors, 0 warnings |
-| Not linted (no rule set yet) | 334, in 11 families: Doosan, Mazak, Sinumerik, Heidenhain, LinuxCNC/Mach, Grbl and kin, lathe, plasma, EDM, the Tormach/LinuxCNC baseline, and other synthetic goldens |
+| Not linted (no rule set yet) | 280, in 10 families: Doosan, Mazak, Sinumerik, Heidenhain, Mach, Grbl and kin, lathe, plasma, EDM, and other synthetic goldens |
 | Not mapped | 0 |
-| Seeded faults | 20 of 20 caught, one per rule, each on a real golden |
+| Seeded faults | 68 of 68 caught, each on a real golden: 20 for Fanuc and Haas, one per rule; 48 for Tormach and LinuxCNC, one per `error` rule plus 4 same-block cases |
 | Lane run time | 0.2 s wall time for the whole lane with the seeded faults (release build, Apple-silicon laptop, including the `cargo run` start) |
 
 ### Read-back (non-blocking)
@@ -94,7 +97,7 @@ Each rule was checked against `kg --verified` (the knowledge-graph CLI, read-onl
 In CamCraft the lane becomes a `cargo test`, with no CLI, no workflow and no Python:
 
 - Move `lane.rs`, `lane_report.rs` and `glob.rs` together with the nc-lint crate, as a test-only crate (CamCraftLabs#10 renames it to `camcraft-nclint`).
-- Move the rule data and `lane/families.toml` and `lane/seeded-faults.toml` with it. If CamCraftLabs#10 moves the rule data to JSON, the family and fault files can follow; they are read in one place each (`Families::from_toml`, `faults_from_toml`).
+- Move the rule data and `lane/families.toml` and the `lane/seeded-faults*.toml` files with it. If CamCraftLabs#10 moves the rule data to JSON, the family and fault files can follow; they are read in one place each (`Families::from_toml`, `faults_from_toml`).
 - The test passes the workspace root as the checkout. It calls `lane::run` and `lane::seed` and asserts `!lane.failed()`. On failure it prints `lane_report::render` (or writes it under `target/`).
 - The family table then lives next to the posts. A new post directory shows up as "not mapped", so the PR that adds a post also adds its family entry.
 - The rs274 read-back does not go into `cargo test`: it needs docker and a GPL tool. It stays a scheduled, non-blocking CI job in CamCraft, as recommended in the pilot report.

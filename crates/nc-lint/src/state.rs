@@ -157,7 +157,8 @@ impl Modal {
                 410 | 420 | 411 | 421 => self.comp = true,
                 930 => self.inverse_time = true,
                 940 | 950 => self.inverse_time = false,
-                540..=590 => self.pos = [None; 6],
+                // G54-G59, G54.1, and G59.1-G59.3 (LinuxCNC, PathPilot)
+                540..=593 => self.pos = [None; 6],
                 _ => {}
             }
         }
@@ -311,6 +312,16 @@ mod tests {
         assert_eq!(s[1].kind, MoveKind::Cycle);
         assert_eq!(s[1].end[..3], [Some(1.0), Some(2.0), Some(-3.0)]);
         assert_eq!(s[2].end[..3], [Some(4.0), Some(2.0), Some(-3.0)]);
+    }
+
+    #[test]
+    fn work_offset_change_forgets_the_position() {
+        for wcs in ["G55", "G54.1 P2", "G59.1", "G59.3"] {
+            let s = steps(&format!("G00 X1. Y1. Z1.\n{wcs}\nG91 X1.\n"));
+            assert_eq!(s[1].end[0], None, "{wcs}");
+        }
+        let s = steps("G00 X1. Y1. Z1.\nG91 X1.\n");
+        assert_eq!(s[1].end[0], Some(2.0));
     }
 
     #[test]

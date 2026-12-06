@@ -90,6 +90,42 @@ fn zero_without_decimal_and_macro_blocks_pass() {
 }
 
 #[test]
+fn empty_program_reports_line_one() {
+    let f = ids("", LINUXCNC);
+    assert_eq!(f, [(1, "LINUXCNC-21".to_string())]);
+}
+
+#[test]
+fn same_block_only_for_states_a_block_code_sets() {
+    let rule = [
+        "control = \"t\"",
+        "title = \"T\"",
+        "[[rule]]",
+        "id = \"T-1\"",
+        "kind = \"forbidden_while\"",
+        "codes = [\"G28\"]",
+        "state = \"canned_cycle\"",
+        "same_block = true",
+        "fact = \"x\"",
+        "source = { doc = \"D\", page = 1 }",
+    ]
+    .join("\n");
+    let err = RuleSet::from_toml(&rule).unwrap_err();
+    assert!(err.contains("T-1") && err.contains("same_block"), "{err}");
+    let ok = rule.replace("canned_cycle", "cutter_comp");
+    assert!(RuleSet::from_toml(&ok).is_ok());
+}
+
+#[test]
+fn fanuc_rules_keep_the_state_before_the_block() {
+    // FANUC-0IF-MC-08 has no same_block: a plane code in the block that turns
+    // compensation on is not flagged, only a plane change while it is on.
+    let f = ids("G00 X0 Y0\nG41 D1 G17 G01 X1. F100.\nG18\n", FANUC);
+    assert!(!has(&f, 2, "FANUC-0IF-MC-08"), "{f:?}");
+    assert!(has(&f, 3, "FANUC-0IF-MC-08"), "{f:?}");
+}
+
+#[test]
 fn finding_names_its_source() {
     let set = RuleSet::from_toml(FANUC).unwrap();
     let f = lint("G00 X10\n", &set);

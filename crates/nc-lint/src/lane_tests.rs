@@ -8,6 +8,7 @@ use crate::lane_report::render;
 
 const FAMILIES: &str = include_str!("../../../lane/families.toml");
 const FAULTS: &str = include_str!("../../../lane/seeded-faults.toml");
+const FAULTS_CONTROLS: &str = include_str!("../../../lane/seeded-faults-controls.toml");
 const G: &str = "crates/app/tests/golden/nc";
 
 fn rules_dir() -> PathBuf {
@@ -24,7 +25,12 @@ fn family_table_names_rule_sets_that_load() {
     let sets = load_rule_sets(&rules_dir(), &f).unwrap();
     assert_eq!(
         sets.keys().map(String::as_str).collect::<Vec<_>>(),
-        ["fanuc-0if-mc", "haas-ngc-mill"]
+        [
+            "fanuc-0if-mc",
+            "haas-ngc-mill",
+            "linuxcnc",
+            "tormach-pathpilot"
+        ]
     );
 }
 
@@ -84,7 +90,39 @@ fn posts_map_to_their_families() {
         ),
         (format!("{G}/synth_haas.nc"), Some("haas-ngc-mill"), true),
         (format!("{G}/synth_mazak.nc"), None, false),
-        (format!("{G}/synth_tormach.nc"), None, true),
+        (
+            format!("{G}/synth_tormach.nc"),
+            Some("tormach-pathpilot"),
+            true,
+        ),
+        (format!("{G}/synth_linuxcnc.nc"), Some("linuxcnc"), true),
+        (
+            "examples/catalog/multiaxis/wrapped/wrapped.nc".into(),
+            Some("tormach-pathpilot"),
+            true,
+        ),
+        (
+            format!("{G}/tormach/drill_peck.nc"),
+            Some("tormach-pathpilot"),
+            false,
+        ),
+        (
+            format!("{G}/tormach/probe_face.nc"),
+            Some("tormach-pathpilot"),
+            false,
+        ),
+        (
+            format!("{G}/inch/tormach/drill_peck.nc"),
+            Some("tormach-pathpilot"),
+            false,
+        ),
+        (
+            format!("{G}/linuxcnc/drill_peck.nc"),
+            Some("linuxcnc"),
+            false,
+        ),
+        (format!("{G}/tormach-lathe/x.nc"), None, false),
+        (format!("{G}/mach4/drill_peck.nc"), None, false),
         (format!("{G}/doosan-dnm/drill_peck.nc"), None, false),
         (
             "examples/catalog/2d/slots/slots.nc".into(),
@@ -118,7 +156,8 @@ fn posts_map_to_their_families() {
 fn every_error_rule_has_a_seeded_fault() {
     let f = fam();
     let sets = load_rule_sets(&rules_dir(), &f).unwrap();
-    let faults = faults_from_toml(FAULTS).unwrap();
+    let mut faults = faults_from_toml(FAULTS).unwrap();
+    faults.extend(faults_from_toml(FAULTS_CONTROLS).unwrap());
     for set in sets.values() {
         for rule in set.rules.iter().filter(|r| r.severity == Severity::Error) {
             assert!(
@@ -131,9 +170,14 @@ fn every_error_rule_has_a_seeded_fault() {
     for x in &faults {
         let id = f.family_of(&x.file).and_then(|y| y.rules.as_deref());
         let set = id.and_then(|i| sets.get(i));
+        // The lane counts a fault as caught only when its rule fires as an
+        // error, so a fault for a warning rule would fail every run.
         assert!(
-            set.is_some_and(|s| s.rules.iter().any(|r| r.id == x.rule)),
-            "fault for {} is in {}, whose rule set does not have that rule",
+            set.is_some_and(|s| s
+                .rules
+                .iter()
+                .any(|r| r.id == x.rule && r.severity == Severity::Error)),
+            "fault for {} is in {}, whose rule set has no error rule of that id",
             x.rule,
             x.file
         );

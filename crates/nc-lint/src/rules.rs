@@ -179,8 +179,16 @@ pub enum Check {
     MaxPerBlock { letter: char, max: usize },
     /// Two codes of one modal group must not be in one block.
     SameGroup { groups: Vec<Vec<String>> },
-    /// These codes must not be commanded in this state.
-    ForbiddenWhile { codes: Vec<String>, state: State },
+    /// These codes must not be commanded in this state. With `same_block`,
+    /// a code of the block that turns the state on (G41/G42/G41.1/G42.1 for
+    /// `cutter_comp`, G93 for `inverse_time`) counts too: the control runs it
+    /// before the listed codes (its order of execution).
+    ForbiddenWhile {
+        codes: Vec<String>,
+        state: State,
+        #[serde(default)]
+        same_block: bool,
+    },
     /// A full circle (end point equals start point) must not use R.
     FullCircleR {},
     /// Each word is an address letter with a well-formed number.
@@ -203,6 +211,17 @@ impl RuleSet {
     pub fn from_toml(text: &str) -> Result<Self, String> {
         let set: RuleSet = toml::from_str(text).map_err(|e| format!("rule file: {e}"))?;
         for rule in &set.rules {
+            if let Check::ForbiddenWhile {
+                state: State::CannedCycle | State::ArcMotion,
+                same_block: true,
+                ..
+            } = rule.check
+            {
+                return Err(format!(
+                    "rule {}: same_block applies only to cutter_comp and inverse_time",
+                    rule.id
+                ));
+            }
             rule.check
                 .code_lists()
                 .into_iter()

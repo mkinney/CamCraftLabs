@@ -16,7 +16,7 @@ First two controls after the pilot (CamCraftLabs#1). Results: the section "Added
 
 **Decided.** Each rule is a fact that `kg --verified` returns for `tormach-pathpilot` (doc `KB-1100MX-Programming`) or `linuxcnc` (`LinuxCNC-2.9.7-Docs-ch11`, one fact from `-ch9-remap`), restated in our own words with doc and PDF page.
 
-**Why.** The CamCraftLabs#2 data (PR #12) is not merged on `main`, so this PR cannot depend on it. The issue allows the kg with a citation in that case. The LinuxCNC pages were read with `kg --page` for the facts that became new check kinds (p929, p963, p965). The kg has no page text for the Tormach documents, so the Tormach rules rest on the kg's verified flag; where a Tormach fact has a LinuxCNC twin, rs274 was used as a second check (seeded faults).
+**Why.** The CamCraftLabs#2 data (CamCraftLabs#12) is not merged on `main`, so this PR cannot depend on it. The issue allows the kg with a citation in that case. The LinuxCNC pages were read with `kg --page` for the facts that became new check kinds (p929, p963, p965). The kg has no page text for the Tormach documents, so the Tormach rules rest on the kg's verified flag; where a Tormach fact has a LinuxCNC twin, rs274 was used as a second check (seeded faults).
 
 **Dropped.** Unverified facts (none were needed). Lathe and plasma facts (the corpus is mill only). Facts that need state nc-lint does not track: the exit move after G40 (no arc, long enough), R below Z in a cycle, the YZ-plane limit on G41/G42, a new F after G94/G95.
 
@@ -61,3 +61,31 @@ First two controls after the pilot (CamCraftLabs#1). Results: the section "Added
 **Dropped.** Keeping the four as errors because the manual says so. Dropping them: each still finds code that the manual calls wrong.
 
 **Cost to change.** One `severity` key per rule. A run on a real PathPilot or LinuxCNC machine can settle each one.
+
+### A state set in the same block counts, per rule (`same_block`)
+
+**Decided.** `forbidden_while` gets an optional `same_block` key. With it, a G41/G42/G41.1/G42.1 (`cutter_comp`) or G93 (`inverse_time`) in the block itself counts, as well as the state before the block. It is set on the LinuxCNC and PathPilot rules whose codes run after compensation or feed mode: G28/G30, G53, the work offsets, G38.x and the canned cycles (LINUXCNC-09 to -14 and -16; TORMACH-PP-06, -09, -10, -13, -14). So `G93 G81 ...` and `G41 D4 G81 ...` are now flagged. A G40 or G94 in the block still cancels the earlier state first, as before. A setter code does not trigger its own state in its own block, so `G41` alone is not "compensation on twice". The loader rejects `same_block` on `canned_cycle` and `arc_motion`, where no block code sets the state in this sense.
+
+**Why.** The review of CamCraftLabs#16 found that `G93 G81` and `G41 G81` gave no finding, because the check read only the state before the block. Both controls run a block's words in a fixed order, not left to right: feed mode and cutter compensation come before work offsets, G28/G30 and motion (LinuxCNC-2.9.7-Docs-ch11 p.927-928; KB-1100MX-Programming p.3, both `kg --verified`). Not confirmed with rs274.
+
+**Dropped.** Using the state after the block for every rule. That would make `G41` fire "compensation on twice" on itself, and it would change the Fanuc rules: FANUC-0IF-MC-08 (plane change under G41/G42) has no order-of-execution fact behind it, so a plane code in the block that starts compensation is not known to be an error. The Fanuc and Haas rules keep the state before the block (a unit test checks FANUC-0IF-MC-08).
+
+**Cost to change.** One key per rule. A control with another execution order sets or leaves out the key in its rule file.
+
+### The lane covers the two new rule sets
+
+**Decided.** After CamCraftLabs#14 (the lane) merged, `lane/families.toml` maps `tormach/**`, `inch/tormach/**`, `synth_tormach.nc` and the `wrapped` catalog program to `tormach-pathpilot`, and `linuxcnc/**` and `synth_linuxcnc.nc` to `linuxcnc`. Mach3/Mach4 stay unmapped. The faults are in a new file, `lane/seeded-faults-controls.toml`: the study's faults on the same lines of the same goldens, one per `error` rule, plus four same-block cases. `nc-lint lane --faults` may now be given more than once, and the workflow passes both files. At CamCraft `2c189627b`: 118 programs linted, 0 findings, 68 of 68 seeded faults caught.
+
+**Why.** The new rule sets are only useful as a gate if the nightly lane runs them. A second file keeps each file under 400 lines. The four warning rules have no lane fault, because the lane counts a fault as caught only when its rule fires as an error; their faults stay in `tests/controls.rs`. A unit test now also rejects a lane fault for a warning rule.
+
+**Dropped.** Read-back for the new programs, apart from the three baselines that the lane already read back. Some Tormach goldens use T99, and `lane/readback.sh` has a T1-T30 tool table, so they would give harness noise. The study read them back with T1-T1000 (`pilot/rs274-readback.sh`). Widening the lane's table and turning `readback` on is a follow-up that needs one end-to-end script run.
+
+**Cost to change.** Data only: `readback = true` on the two families and a larger tool table in `lane/readback.sh`.
+
+### Small fixes from the review
+
+**Decided.** A work offset change to G59.1-G59.3 now forgets the position, like G54-G59 (the read-back would otherwise keep stale positions). `program_end` on an empty program reports line 1, not line 0.
+
+**Why.** LINUXCNC-12 names G59.1-G59.3, and LinuxCNC is now a target. Line 0 does not exist in a file.
+
+**Cost to change.** None.

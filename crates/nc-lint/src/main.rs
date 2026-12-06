@@ -15,7 +15,7 @@ const USAGE: &str = "usage:
   nc-lint readback [--noise <noise.toml>] [--tol <units>] <file.nc> <file.canon>
 
   nc-lint lane <camcraft-checkout> [--families <families.toml>] [--rules-dir <dir>]
-               [--faults <faults.toml>] [--report <report.md>] [--label <text>]
+               [--faults <faults.toml>]... [--report <report.md>] [--label <text>]
   nc-lint lane <camcraft-checkout> --list-readback [--families <families.toml>]
 
 lint exits 1 when a rule of severity error fires; readback exits 1 when an
@@ -107,11 +107,13 @@ fn run_lane(args: &[String]) -> Result<bool, String> {
     let mut opt: BTreeMap<&str, &str> = BTreeMap::new();
     let mut checkout = None;
     let mut list_readback = false;
+    let mut fault_files = Vec::new();
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
             "--list-readback" => list_readback = true,
-            k @ ("--families" | "--rules-dir" | "--faults" | "--report" | "--label") => {
+            "--faults" => fault_files.push(it.next().ok_or("--faults needs a value")?),
+            k @ ("--families" | "--rules-dir" | "--report" | "--label") => {
                 let v = it.next().ok_or_else(|| format!("{k} needs a value"))?;
                 opt.insert(k, v);
             }
@@ -137,9 +139,11 @@ fn run_lane(args: &[String]) -> Result<bool, String> {
         files: lane::run(checkout, &fam, &sets)?,
         seeds: Vec::new(),
     };
-    if let Some(f) = opt.get("--faults") {
-        run.seeds = lane::seed(checkout, &fam, &sets, &lane::faults_from_toml(&read(f)?)?);
+    let mut faults = Vec::new();
+    for f in fault_files {
+        faults.extend(lane::faults_from_toml(&read(f)?)?);
     }
+    run.seeds = lane::seed(checkout, &fam, &sets, &faults);
     for f in &run.files {
         for x in &f.findings {
             let sev = if x.severity == Severity::Error {
