@@ -9,7 +9,7 @@
 #
 # <list-file> has one path (relative to the checkout) on each line. Writes
 # <out-dir>/canon/<path>.canon and <out-dir>/canon/rs274-version.txt.
-# Tool table: T1-T30 with diameter 0 and length 0, so that tool numbers exist
+# Tool table: T1-T1000 with diameter 0 and length 0, so that tool numbers exist
 # and the programmed path is the cutter path (as in lane/readback.sh).
 set -eu
 
@@ -40,7 +40,7 @@ on_host "docker exec $name sh -c 'apt-get update -qq && \
 (cd "$src" && tar cf - -T "$list") | on_host "docker exec -i $name tar xf - -C /w"
 on_host "docker exec -i $name sh -c 'cat > /w/list.txt'" < "$list"
 on_host "docker exec $name sh -c '\
-  cd /w && seq 1 30 | sed \"s/.*/T& P& D0 Z0/\" > /tools.tbl && \
+  cd /w && seq 1 1000 | sed \"s/.*/T& P& D0 Z0/\" > /tools.tbl && \
   while IFS= read -r f; do \
     rs274 -t /tools.tbl -n 0 -g \"\$f\" > \"\$f.canon\" 2>&1 </dev/null || true; \
   done < list.txt && \

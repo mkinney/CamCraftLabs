@@ -217,9 +217,13 @@ impl Sim<'_> {
                 s.0 *= k;
                 s.1 *= k;
             }
-            // An F word of this block is in the units the block sets.
-            if let Some(f) = num(b, 'F') {
-                self.st.feed = f;
+            // No fact says which units such an F is in, so it is never guessed.
+            if num(b, 'F').is_some() {
+                return Some(self.not_sim(
+                    b,
+                    "F in a block that changes units (G20/G21): the facts do not say which units it is in"
+                        .to_string(),
+                ));
             }
         }
         for &p in &[170, 180, 190] {

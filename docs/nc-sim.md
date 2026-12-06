@@ -58,6 +58,8 @@ reported as "not simulated" with the line and the reason.
   `outcome` and `not_simulated`: empty `findings` alone is not a pass.
 - An arc in radius format whose R is shorter than half the chord is "not simulated"
   (the facts do not say what the control does).
+- An F word in a block that changes units (`G20`/`G21`) is "not simulated" (no fact says
+  which units it is in; not checked against `rs274`).
 - The machine file values come from CamCraft's own `tormach-770mx.mch` and are **not yet
   confirmed** against the operator manual or the machine (step 2: the owner's runs).
 - The G73/G83 clearance between pecks (0.010 inch) is what `rs274` 2.9.4 does; the
@@ -94,8 +96,6 @@ for the owner to settle on the machine:
 - `G0` with no axis word: the PathPilot fact says alarm; `rs274` accepts.
 - `G41 D0`: the PathPilot fact says alarm; `rs274` accepts.
 - `G54.1 P501`: `rs274` does not know `G54.1`; the fact gives P1 to P500.
-- The `rs274` harness has a tool table of T1 to T30; a program that uses `G43 H255` (CamCraft's
-  part-in-spindle marker) is refused by it, not by the control.
 
 ## Remaining (issue steps)
 

@@ -169,9 +169,11 @@ fn an_arc_radius_shorter_than_half_the_chord_is_not_simulated() {
 }
 
 #[test]
-fn an_f_word_in_a_block_that_changes_units_is_in_the_new_units() {
-    // F400 inch/min is above the 300 maximum; scaled by mistake it would be 15.7 and pass.
+fn an_f_word_in_a_block_that_changes_units_is_not_simulated() {
     let r = run("G21\nG0 X0 Y0 Z5\nG20 G1 X1 F400");
+    assert_eq!(r.outcome, Outcome::NotSimulated);
+    // F in the block after the change is plain: 400 inch/min is above the maximum.
+    let r = run("G21\nG0 X0 Y0 Z5\nG20\nG1 X1 F400");
     assert!(r.issues.iter().any(|i| i.rule_id == "NS-FEED-MAX"));
 }
 

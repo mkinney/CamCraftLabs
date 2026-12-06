@@ -58,7 +58,7 @@ find = "\nT1 M6\n"
 replace = "\nT1001 M6\n"
 what = "T1001 on a control with tools 0 to 1000"
 reader = "refuse"
-reader_note = "rs274 refuses tool 1001 because the harness tool table holds T1 to T30 only; the 0 to 1000 limit is the manual fact"
+reader_note = "rs274 refuses tool 1001 because the harness tool table holds T1 to T1000 only; the 0 to 1000 limit is the manual fact"
 
 [[fault]]
 id = "no-feed-rate"

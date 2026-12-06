@@ -14,10 +14,3 @@ include = [
 
 # Known differences between the simulator and rs274 are listed here, each with its reason
 # (a cited fact, or a difference between PathPilot and stock LinuxCNC). See docs/nc-sim.md.
-
-[[explained]]
-id = "harness-tool-table"
-file = "crates/app/tests/golden/nc/tormach/part_in_spindle_stations.nc"
-kind = "outcome"
-contains = "G43 H255"
-reason = "the rs274 harness has a tool table of T1 to T30 only; this program asks for tool 255 (CamCraft's number for the part in the spindle). The simulator holds no tool table: the operator's table decides, and the facts allow T0 to T1000 (tormach-pathpilot T/limit)"
