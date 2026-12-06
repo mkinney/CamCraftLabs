@@ -11,5 +11,5 @@ repository.workspace = true
 
 [dev-dependencies]
 # The data tests read data/formulas and data/refs (JSON Lines). serde_json is the same
-# reader that kg-facts (CamCraftLabs#2) uses; tests only, not linked into the library.
+# reader that ncfacts (CamCraftLabs#2) uses; tests only, not linked into the library.
 serde_json = "1"

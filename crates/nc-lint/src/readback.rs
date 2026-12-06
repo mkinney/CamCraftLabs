@@ -108,8 +108,26 @@ pub struct Report {
 /// How far ahead (in interpreter moves) a commanded move is searched for.
 const WINDOW: usize = 64;
 
+/// How far ahead for an interpreter that cuts arcs into many small blocks
+/// (Grbl turns an arc into line segments within its chord tolerance).
+pub const WINDOW_SEGMENTED: usize = 4096;
+
 /// Compares a program with an interpreter run.
 pub fn compare(nc: &str, run: &CanonRun, noise: &NoiseList, tol: f64) -> Report {
+    compare_with(nc, run, noise, tol, WINDOW)
+}
+
+/// [`compare`] with the search window in interpreter moves. A move whose end
+/// equals its start is not expected when the interpreter prints no move kind
+/// (Grbl plans no block for a move of zero length).
+pub fn compare_with(
+    nc: &str,
+    run: &CanonRun,
+    noise: &NoiseList,
+    tol: f64,
+    window: usize,
+) -> Report {
+    let positions_only = run.moves.iter().all(|m| m.kind == CanonKind::Unknown);
     let blocks = tokenize(nc);
     let mut modal = Modal::default();
     let steps: Vec<Step> = blocks.iter().filter_map(|b| modal.apply(b)).collect();
@@ -122,8 +140,11 @@ pub fn compare(nc: &str, run: &CanonRun, noise: &NoiseList, tol: f64) -> Report 
         if s.kind == MoveKind::Probe || s.end[..3].iter().all(Option::is_none) {
             continue;
         }
+        if positions_only && no_travel(s) {
+            continue;
+        }
         rep.expected += 1;
-        let end = (j + WINDOW).min(run.moves.len());
+        let end = (j + window).min(run.moves.len());
         let hit = (j..end)
             .find(|&k| kind_ok(s.kind, run.moves[k].kind) && same_end(s, &run.moves[k], tol));
         match hit {
@@ -182,14 +203,24 @@ fn mark_follow_on(issues: &mut [Issue]) {
     }
 }
 
+/// Every axis the move names is already at the commanded value.
+fn no_travel(s: &Step) -> bool {
+    !matches!(s.kind, MoveKind::Arc { .. })
+        && s.end[..3]
+            .iter()
+            .zip(&s.start[..3])
+            .all(|(e, b)| e.is_none_or(|e| b.is_some_and(|b| (e - b).abs() < 1e-9)))
+}
+
 fn kind_ok(k: MoveKind, c: CanonKind) -> bool {
-    matches!(
-        (k, c),
-        (MoveKind::Rapid, CanonKind::Traverse)
-            | (MoveKind::Feed, CanonKind::Feed)
-            | (MoveKind::Arc { .. }, CanonKind::Arc)
-            | (MoveKind::Cycle, CanonKind::Feed)
-    )
+    c == CanonKind::Unknown
+        || matches!(
+            (k, c),
+            (MoveKind::Rapid, CanonKind::Traverse)
+                | (MoveKind::Feed, CanonKind::Feed)
+                | (MoveKind::Arc { .. }, CanonKind::Arc)
+                | (MoveKind::Cycle, CanonKind::Feed)
+        )
 }
 
 fn same_end(s: &Step, c: &CanonMove, tol: f64) -> bool {
@@ -201,6 +232,9 @@ fn same_end(s: &Step, c: &CanonMove, tol: f64) -> bool {
 
 fn mismatches(s: &Step, c: &CanonMove, tol: f64) -> Vec<String> {
     let mut out = Vec::new();
+    if c.kind == CanonKind::Unknown {
+        return out;
+    }
     if matches!(
         s.kind,
         MoveKind::Feed | MoveKind::Arc { .. } | MoveKind::Cycle

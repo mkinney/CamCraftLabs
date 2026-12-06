@@ -1,0 +1,6 @@
+== 3d/rough-finish (0 findings)
+nc: 3061 feed moves, 61434 samples, min margin -0.0164 mm, 1991 below drop Z, 57 beyond tolerance (57 within the op tolerance); 21008 rapid samples, min margin +0.2483 mm; 0 findings, 3.6 s
+cl: 3061 feed moves, 61286 samples, min margin -0.0173 mm, 1857 below drop Z, 51 beyond tolerance (51 within the op tolerance); 20855 rapid samples, min margin +0.2482 mm; 0 findings, 3.5 s
+== 3d/rest (0 findings)
+nc: 2123 feed moves, 69402 samples, min margin +0.2000 mm, 0 below drop Z, 0 beyond tolerance (0 within the op tolerance); 33916 rapid samples, min margin +0.4487 mm; 0 findings, 1.3 s
+cl: 2123 feed moves, 69281 samples, min margin +0.2000 mm, 0 below drop Z, 0 beyond tolerance (0 within the op tolerance); 33807 rapid samples, min margin +0.4487 mm; 0 findings, 1.3 s

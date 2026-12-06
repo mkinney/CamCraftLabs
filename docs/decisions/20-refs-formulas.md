@@ -19,4 +19,4 @@
 
 **Cost to change.** New refs or formulas are new lines in the JSONL files; the data test keeps them in shape. A new field must be added to the data test. At fold-in, `crates/formulas` moves as is; the harness becomes ordinary CamCraft tests that call the same functions without the path dependencies.
 
-**Dependencies.** `serde_json` (dev-dependency of `crates/formulas`, tests only): it reads the JSONL files in the data test, and it is the same reader that `kg-facts` (CamCraftLabs#2) uses. No other new dependency.
+**Dependencies.** `serde_json` (dev-dependency of `crates/formulas`, tests only): it reads the JSONL files in the data test, and it is the same reader that `ncfacts` (CamCraftLabs#2) uses. No other new dependency.

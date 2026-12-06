@@ -1,0 +1,43 @@
+== seed/rf-dip (2 findings)
+nc: 3061 feed moves, 61434 samples, min margin -0.3022 mm, 1995 below drop Z, 64 beyond tolerance (58 within the op tolerance); 21008 rapid samples, min margin +0.2483 mm; 2 findings, 3.6 s
+  nc Gouge line 2294 [3D Finish Parallel] at X9.710 Y3.338 Z9.318 depth 0.302 mm (3 points)
+  nc Gouge line 2295 [3D Finish Parallel] at X9.655 Y3.532 Z9.378 depth 0.236 mm (3 points)
+== seed/rf-arc-direction (1 findings)
+nc: 3061 feed moves, 61537 samples, min margin -4.2936 mm, 2096 below drop Z, 163 beyond tolerance (63 within the op tolerance); 21008 rapid samples, min margin +0.2483 mm; 1 findings, 3.6 s
+  nc Gouge line 2292 [3D Finish Parallel] at X1.495 Y-0.171 Z9.618 depth 4.294 mm (100 points)
+== seed/rf-pocket-low (239 findings)
+nc: 3061 feed moves, 61521 samples, min margin -0.0164 mm, 1991 below drop Z, 57 beyond tolerance (57 within the op tolerance); 21074 rapid samples, min margin +0.2483 mm; 239 findings, 3.6 s
+  nc StockToLeave line 361 [3D Pocket1] at X-4.692 Y-9.480 Z11.400 depth 0.250 mm (3 points)
+  nc StockToLeave line 367 [3D Pocket1] at X5.196 Y-9.480 Z11.400 depth 0.100 mm (1 points)
+  nc StockToLeave line 368 [3D Pocket1] at X4.696 Y-9.480 Z11.400 depth 0.250 mm (2 points)
+  nc StockToLeave line 369 [3D Pocket1] at X4.941 Y-9.480 Z11.400 depth 0.200 mm (2 points)
+  nc StockToLeave line 371 [3D Pocket1] at X8.359 Y-6.480 Z11.400 depth 0.250 mm (2 points)
+  nc StockToLeave line 377 [3D Pocket1] at X-8.346 Y-6.480 Z11.400 depth 0.250 mm (3 points)
+  nc StockToLeave line 378 [3D Pocket1] at X-8.592 Y-6.480 Z11.400 depth 0.150 mm (1 points)
+  nc StockToLeave line 380 [3D Pocket1] at X-9.982 Y-3.480 Z11.400 depth 0.300 mm (2 points)
+  nc StockToLeave line 387 [3D Pocket1] at X9.988 Y-3.480 Z11.400 depth 0.300 mm (2 points)
+  nc StockToLeave line 388 [3D Pocket1] at X10.238 Y-3.480 Z11.400 depth 0.100 mm (1 points)
+  ... 229 more
+== seed/rf-tool-model (1219 findings)
+nc: 3061 feed moves, 61434 samples, min margin -2.0383 mm, 5686 below drop Z, 5685 beyond tolerance (122 within the op tolerance); 21008 rapid samples, min margin -1.7007 mm; 1219 findings, 3.6 s
+  nc Gouge line 1530 [3D Finish Parallel] at X-7.236 Y-11.000 Z8.000 depth 0.444 mm (4 points)
+  nc Gouge line 1531 [3D Finish Parallel] at X-6.141 Y-11.000 Z8.000 depth 0.825 mm (5 points)
+  nc Gouge line 1532 [3D Finish Parallel] at X-5.046 Y-11.000 Z8.000 depth 1.399 mm (5 points)
+  nc Gouge line 1533 [3D Finish Parallel] at X-3.950 Y-11.000 Z8.000 depth 1.920 mm (5 points)
+  nc Gouge line 1534 [3D Finish Parallel] at X-3.649 Y-11.000 Z8.054 depth 1.973 mm (2 points)
+  nc Gouge line 1535 [3D Finish Parallel] at X-3.649 Y-11.000 Z8.304 depth 1.724 mm (7 points)
+  nc Gouge line 1537 [3D Finish Parallel] at X3.787 Y-11.000 Z8.000 depth 1.985 mm (8 points)
+  nc Gouge line 1538 [3D Finish Parallel] at X4.006 Y-11.000 Z8.000 depth 1.896 mm (5 points)
+  nc Gouge line 1539 [3D Finish Parallel] at X5.102 Y-11.000 Z8.000 depth 1.346 mm (5 points)
+  nc Gouge line 1540 [3D Finish Parallel] at X6.197 Y-11.000 Z8.000 depth 0.711 mm (5 points)
+  ... 1209 more
+== seed/rest-wall (3 findings)
+nc: 2123 feed moves, 69406 samples, min margin -6.0000 mm, 15 below drop Z, 15 beyond tolerance (0 within the op tolerance); 33916 rapid samples, min margin +0.4487 mm; 3 findings, 1.3 s
+  nc Gouge line 2012 [3D Pocket D6 rest] at X1.059 Y-11.387 Z8.000 depth 6.000 mm (2 points)
+  nc Gouge line 2013 [3D Pocket D6 rest] at X1.290 Y-11.137 Z8.000 depth 6.000 mm (12 points)
+  nc Gouge line 2014 [3D Pocket D6 rest] at X1.059 Y-8.387 Z8.000 depth 6.000 mm (1 points)
+== seed/rest-missing (0 findings)
+nc: 2118 feed moves, 69381 samples, min margin +0.2000 mm, 0 below drop Z, 0 beyond tolerance (0 within the op tolerance); 33916 rapid samples, min margin +0.4487 mm; 0 findings, 1.3 s
+== seed/rest-floor-missing (1 findings)
+nc: 2028 feed moves, 68821 samples, min margin +0.2000 mm, 0 below drop Z, 0 beyond tolerance (0 within the op tolerance); 33928 rapid samples, min margin -5.2432 mm; 1 findings, 1.3 s
+  nc RapidGouge line 2283 [3D Pocket D6 rest] at X-1.554 Y-16.675 Z8.757 depth 5.243 mm (28 points)

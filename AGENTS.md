@@ -26,6 +26,8 @@ Commit no secrets, keys, hostnames, private paths, personal data or the maintain
 
 Work goes through issues and pull requests. Each PR gets a review by someone who did not write it. `main` stays green.
 
+A PR that completes an issue has `Fixes #N` in its body, so the merge closes the issue. A PR that does only part of an issue has `Refs #N`, and its body says what remains.
+
 Each PR records its decisions (what was chosen, why, what was dropped) in its own file `docs/decisions/<issue>-<slug>.md`. See [docs/decisions/README.md](docs/decisions/README.md).
 
 ## Fold-in to CamCraft
