@@ -1,0 +1,148 @@
+# Support report form (CamCraftLabs#39). Its labels are the row fields of
+# NeoTech/Camcraft#5162; support/intake.py reads the issue body by these labels,
+# and a test keeps the option lists equal to the data files.
+# A maintainer accepts a report by running the intake script and opening a pull
+# request. An open issue changes nothing on the page.
+name: Support report
+description: Tell us what happened when you used one CamCraft post on a control or machine
+title: "support: <post> on <machine or control>"
+labels: ["support-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **A tier is not a safety certificate.** If the output of a post is unsafe, file a bug on
+        NeoTech/Camcraft first and say so in its first line. This form is for what you measured or saw.
+        Platinum, Gold and Native need a measured part. An air cut or a simulator supports Silver at most.
+        Native is set by the maintainers, so it is not in the list.
+        Use a handle if you like. Do not write an e-mail address, a street address or a phone number.
+  - type: dropdown
+    id: post
+    attributes:
+      label: Post
+      options:
+        - Fanuc
+        - Haas
+        - Siemens 840D
+        - Siemens 810M
+        - Heidenhain
+        - Mazak
+        - Tormach PathPilot
+        - grblHAL
+        - TinyG
+        - LinuxCNC
+        - Grbl 1.1
+        - FluidNC
+        - Doosan DNM
+        - Makera Carvera
+        - Mach4
+        - RichAuto DSP A11
+        - Mach3
+        - Heidenhain Klartext
+        - Fanuc Lathe
+        - Tormach PathPilot Lathe
+        - Tormach PathPilot Plasma
+        - Generic ISO Wire EDM
+        - Sodick Wire EDM (Mark 21)
+        - Sodick Wire EDM (LN2W)
+        - Agie Wire EDM (AgieVision)
+        - G-EDM Wire EDM
+        - Sinker EDM (ISO)
+        - Grbl 1.1 Laser
+    validations:
+      required: true
+  - type: input
+    id: machine
+    attributes:
+      label: Machine
+      description: The machine name. Leave it empty when the report is about the control only.
+  - type: input
+    id: control
+    attributes:
+      label: Control model
+      description: For example "Tormach PathPilot 770MX" or "Fanuc 18i".
+    validations:
+      required: true
+  - type: input
+    id: nc_software
+    attributes:
+      label: NC software
+      description: The NC software and its version, or the simulator.
+    validations:
+      required: true
+  - type: dropdown
+    id: feature
+    attributes:
+      label: Feature
+      description: One feature for each report. File one report for each feature.
+      options:
+        - 3-axis-contour
+        - 3d
+        - drill
+        - tap
+        - probe
+        - 4-axis
+        - 5-axis
+        - turning
+        - wire-2-axis
+        - wire-taper
+        - plasma
+        - other
+    validations:
+      required: true
+  - type: dropdown
+    id: tier
+    attributes:
+      label: Tier
+      description: What you found, from best to worst. Platinum and Gold need a measured part.
+      options:
+        - Platinum
+        - Gold
+        - Silver
+        - Bronze
+        - Borked
+    validations:
+      required: true
+  - type: dropdown
+    id: evidence
+    attributes:
+      label: Evidence
+      options:
+        - simulator
+        - air-cut
+        - measured-part
+    validations:
+      required: true
+  - type: input
+    id: release
+    attributes:
+      label: CamCraft release
+      description: The release or commit you posted with.
+    validations:
+      required: true
+  - type: input
+    id: post_hash
+    attributes:
+      label: Post file hash (SHA-256)
+      description: "The SHA-256 of the .cps file you used, 64 hex digits (for example: shasum -a 256 assets/posts/fanuc.cps)."
+    validations:
+      required: true
+  - type: input
+    id: tester
+    attributes:
+      label: Tester
+      description: A handle is enough.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Options (through-spindle coolant, chip conveyor), what you changed by hand, what went wrong.
+  - type: checkboxes
+    id: agree
+    attributes:
+      label: Before you send
+      options:
+        - label: I know a tier is not a safety certificate, and I put no private data in this report.
+          required: true

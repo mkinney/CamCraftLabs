@@ -1,0 +1,30 @@
+# Support tiers: accepted reports. One [[report]] block for each report.
+#
+# The row fields are exactly those of NeoTech/Camcraft#5162. One row names one
+# feature of one post. The tier of a feature is computed from these rows by
+# support/supportlib.py (tier_for); this file is the only record.
+#
+#   post         name of a shipped post (data/support/posts.toml)
+#   machine      the machine name, or "" when the report is about the control only
+#   control      the control model, for example "Tormach PathPilot 770MX"
+#   nc_software  the NC software and its version
+#   feature      3-axis-contour | 3d | drill | tap | probe | 4-axis | 5-axis |
+#                turning | wire-2-axis | wire-taper | plasma | other
+#   tier         Pending | Native | Platinum | Gold | Silver | Bronze | Borked
+#   evidence     simulator | air-cut | measured-part
+#   release      the CamCraft release
+#   post_hash    SHA-256 of the .cps file at the time of the report
+#   tester       a handle is enough; no e-mail address and no street address
+#   notes        options (through-spindle coolant, chip conveyor), and for Native
+#                the line "maintainers cut a measured part"
+#
+# Also allowed: older_post = true. A person sets it when the post file changed.
+# The row stays visible and no longer sets the tier. Nothing writes it for you.
+#
+# A maintainer adds a row only in a pull request. An open issue changes nothing.
+# `python3 support/intake.py` turns an accepted issue form into a row.
+#
+# No report rows yet: every shipped post is Pending. The first measured-part
+# report comes from the owner of a machine (CamCraftLabs#39, item 6).
+
+schema = 1

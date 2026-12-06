@@ -1,0 +1,168 @@
+"""Build the static support-tiers page from the data files, locally.
+
+Provenance: our own design, NeoTech/Camcraft#5157 and #5162. One HTML file, no
+external request, no cookie, no tracking; the filter is a few lines of inline
+script and the page reads without it. Nothing is published: the output stays on
+this computer until the owner and the CamCraft maintainer agree.
+
+    python3 -I support/build_page.py [--out site-out/support/index.html]
+"""
+
+import argparse
+import sys
+from html import escape
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import supportlib as sl
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data" / "support"
+
+STYLE = """
+body{font:15px/1.45 system-ui,sans-serif;margin:1.5rem auto;max-width:78rem;padding:0 1rem;color:#1b1b1b}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #bbb;padding:.35rem .5rem;vertical-align:top;text-align:left}
+th{background:#eee}.notice{border:2px solid #7a4b00;background:#fff4dc;padding:.6rem .8rem;margin:1rem 0}
+.tier{font-weight:700;padding:0 .35rem;border-radius:.2rem;border:1px solid #666}
+.t-Native,.t-Platinum{background:#d6ecff}.t-Gold{background:#fff0b3}.t-Silver{background:#e6e6e6}
+.t-Bronze{background:#f3d9c4}.t-Borked{background:#f6c8c8}.t-Pending{background:#fff}
+.sw{background:#f4f4f4}.older{color:#666;text-decoration:line-through}small,.muted{color:#555}
+label{margin-right:1rem}details{margin-top:.3rem}
+"""
+
+SCRIPT = """
+function filt(){var f=document.getElementById('ff').value,t=document.getElementById('ft').value;
+document.querySelectorAll('tr[data-post]').forEach(function(r){
+var fs=r.dataset.features.split(' '),ts=r.dataset.tiers.split(' ');
+var ok=(!f||fs.indexOf(f)>=0)&&(!t||ts.indexOf(t)>=0);
+r.hidden=!ok;});}
+document.getElementById('ff').onchange=filt;document.getElementById('ft').onchange=filt;
+"""
+
+
+def badge(tier):
+    return f'<span class="tier t-{escape(tier)}">{escape(tier)}</span>'
+
+
+def check_cell(post, entry):
+    parts = []
+    for col, label in (("nc_lint", "nc-lint dialect rules"), ("readback", "rs274 read-back")):
+        c = (entry or {}).get(col)
+        if c is None:
+            parts.append(f"<div>{label}: <i>not checked</i></div>")
+        else:
+            parts.append(f"<div>{label}: <b>{escape(c['state'])}</b><br><small>{escape(c['detail'])}</small></div>")
+    n = post["golden_programs"]
+    parts.append(f"<div>golden programs in CamCraft: {n if n else '<i>none</i>'}</div>")
+    return "".join(parts)
+
+
+def report_table(rows):
+    head = "".join(f"<th>{h}</th>" for h in ("feature", "tier", "evidence", "machine", "control", "NC software",
+                                            "release", "post hash", "tester", "notes", ""))
+    body = []
+    for r in rows:
+        older = r.get("older_post", False)
+        cls = ' class="older"' if older else ""
+        cells = [r["feature"], r["tier"], r["evidence"], r["machine"] or "(control only)", r["control"],
+                 r["nc_software"], r["release"], r["post_hash"][:12], r["tester"], r["notes"],
+                 "older post: does not set the tier" if older else ""]
+        body.append(f"<tr{cls}>" + "".join(f"<td>{escape(c)}</td>" for c in cells) + "</tr>")
+    return f"<table><tr>{head}</tr>{''.join(body)}</table>"
+
+
+def post_row(post, rows, entry):
+    name = post["name"]
+    mine = [r for r in rows if r["post"] == name]
+    lines, features, tiers = [], [], []
+    for feat in sl.FEATURES:
+        tier, current, older, disagree = sl.tier_for(rows, name, feat)
+        if not current and not older:
+            continue
+        if current:
+            features.append(feat)
+            tiers.append(tier)
+        note = " <small>(reports disagree: the worse tier is shown; both reports are listed)</small>" if disagree else ""
+        shown = f"{badge(tier)}" if current else '<small>no current report</small>'
+        lines.append(f"<div>{escape(feat)}: {shown}{note}</div>")
+    if not any(r for r in mine if not r.get("older_post", False) and r["tier"] != "Pending"):
+        tiers.append("Pending")
+    if not lines:
+        lines = [f"<div>{badge('Pending')} <small>no accepted report</small></div>"]
+    cur = sum(1 for r in mine if not r.get("older_post", False))
+    old = len(mine) - cur
+    reports = f"{cur} current, {old} older post"
+    if mine:
+        reports += f"<details><summary>show reports</summary>{report_table(mine)}</details>"
+    return (f'<tr data-post="{escape(name)}" data-features="{" ".join(features)}" data-tiers="{" ".join(sorted(set(tiers)))}">'
+            f"<td><b>{escape(name)}</b><br><small>{escape(post['file'])}</small></td>"
+            f"<td>{''.join(lines)}</td><td>{reports}</td>"
+            f'<td class="sw">{check_cell(post, entry)}</td></tr>')
+
+
+def build(rows, posts, checks, commit):
+    counts = {t: sum(1 for r in rows if r["tier"] == t) for t in sl.TIERS}
+    older = sum(1 for r in rows if r.get("older_post", False))
+    count_rows = "".join(f"<tr><td>{badge(t)}</td><td>{counts[t]}</td></tr>" for t in sl.TIERS)
+    ff = "".join(f'<option value="{f}">{f}</option>' for f in sl.FEATURES)
+    ft = "".join(f'<option value="{t}">{t}</option>' for t in sl.TIERS)
+    body = "\n".join(post_row(p, rows, checks.get(p["name"])) for p in posts)
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>CamCraft post support tiers (prototype)</title><style>{STYLE}</style></head><body>
+<h1>CamCraft post support tiers <small>(prototype, CamCraftLabs#39)</small></h1>
+<div class="notice"><p><b>A tier is not a safety certificate.</b> It says what people reported for one post and one feature.
+Check every program in a simulator and with an air cut before you cut a part.
+If the output of a post is unsafe, file a bug first: say so in its first line.</p>
+<p><b>A software check is not a cut.</b> A golden test, nc-lint or a read-back with another interpreter
+never raises a tier. The tier comes only from accepted reports; with no accepted report a post is Pending.</p></div>
+<p>Posts: the {len(posts)} names in <code>BUILTINS</code> of NeoTech/Camcraft at commit <code>{escape(commit[:12])}</code>.
+Platinum, Gold and Native need a measured part; an air cut or a simulator supports Silver at most.
+When two current reports disagree, the page shows the worse tier and both reports.
+When a post file changes, its older reports stay visible and no longer set the tier.</p>
+<h2>Reports per tier</h2>
+<table style="width:auto"><tr><th>Tier</th><th>Accepted reports</th></tr>{count_rows}</table>
+<p class="muted">{len(rows)} accepted reports in all, {older} of them for an older post file.</p>
+<h2>Posts</h2>
+<p><label>Feature <select id="ff"><option value="">all</option>{ff}</select></label>
+<label>Tier <select id="ft"><option value="">all</option>{ft}</select></label>
+<small>The filter needs JavaScript. A feature filter lists the posts that have a report for it.</small></p>
+<table><tr><th>Post</th><th>Tier by feature</th><th>Reports</th><th class="sw">Software checks (software check, not a cut)</th></tr>
+{body}
+</table>
+<script>{SCRIPT}</script></body></html>
+"""
+
+
+def missing_names(html, posts):
+    """Names of shipped posts that the page does not show (the page must list every one)."""
+    return [p["name"] for p in posts if f"<b>{escape(p['name'])}</b>" not in html]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=str(ROOT / "site-out" / "support" / "index.html"))
+    ap.add_argument("--data", default=str(DATA))
+    args = ap.parse_args()
+    d = Path(args.data)
+    commit, posts = sl.load_posts(d / "posts.toml")
+    rows = sl.load_rows(d / "support.toml")
+    checks = sl.load_checks(d / "software-checks.toml")
+    problems = sl.check_rows(rows, posts) + sl.check_checks(checks, posts)
+    if problems:
+        print("\n".join(str(p) for p in problems), file=sys.stderr)
+        raise SystemExit(1)
+    html = build(rows, posts, checks, commit)
+    lost = missing_names(html, posts)
+    if lost:
+        print(f"the page does not list: {lost}", file=sys.stderr)
+        raise SystemExit(1)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(html, encoding="utf-8")
+    print(f"wrote {out}", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()

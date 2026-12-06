@@ -9,6 +9,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`nc-lint`](#nc-lint) | Checks a posted NC program against the rules of its control's G-code dialect, and compares it with an independent interpreter | Pilot merged ([report](docs/pilot-report.md)) |
 | [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | In review ([PR #12](https://github.com/mkinney/CamCraftLabs/pull/12)) |
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | In review ([PR #11](https://github.com/mkinney/CamCraftLabs/pull/11)) |
+| [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) from accepted reports, with software checks beside it | Prototype, local page only (CamCraftLabs#39) |
 | `cl-check` | Independent gouge check of 3-axis toolpaths | Pilot in review ([PR #21](https://github.com/mkinney/CamCraftLabs/pull/21), [report](docs/clcheck-report.md)) |
 | [`refs`, `formulas`](docs/refs.md) | Open-access references and published formula facts as data; a crate of the formulas, and a harness that checks CamCraft's own functions against them | In review (CamCraftLabs#20, part 1; [results](harness/camcraft-oracle/results.md)) |
 
@@ -61,6 +62,10 @@ Facts are in `data/ncfacts/<control>.jsonl`, one fact for each line. Each fact h
 
 `ncfacts-extract intake`, `ncfacts-extract extract`, `ncfacts-extract verify` and `ncfacts-extract audit` turn your own manual into `ncfacts`. The manual stays on your computer. You can use a hosted model API with your own key, or a local model server. Only facts are shared, never pages. Usage is in `tools/ncfacts-extract/README.md`. (Available when PR #11 merges.)
 
+### support-tiers
+
+A prototype of the support rating that NeoTech/Camcraft#5157 researches. The record is `data/support/support.toml` (accepted reports, none yet: every shipped post is Pending). `python3 -I support/build_page.py` builds a static page in `site-out/support/` on your computer; nothing is published. Rules, issue form, intake script and the software-checks column are in [`docs/support-tiers.md`](docs/support-tiers.md). Tests: `python3 -I -m unittest discover -s support -p 'test_*.py'`.
+
 ## Words and acronyms
 
 | Term | Meaning |
@@ -85,6 +90,7 @@ Facts are in `data/ncfacts/<control>.jsonl`, one fact for each line. Each fact h
 | Read-back | Reading a posted program with a different interpreter and comparing the moves with what we meant |
 | `rs274` | LinuxCNC's standalone G-code interpreter. We run it as a separate program to read a posted program independently |
 | Seeded fault | A deliberate error put into a test program, to prove that a check catches it |
+| Tier | The support rating of one feature of one post: Native, Platinum, Gold, Silver, Bronze or Borked, or Pending when no accepted report exists. It is not a safety certificate |
 | Toolpath, CL | The path of the tool. CL (cutter location) data is the toolpath before the post turns it into an NC program |
 
 ## Provenance

@@ -1,0 +1,243 @@
+# Dialect rules for LinuxCNC 2.9 (rs274ngc interpreter), mill.
+# Each rule is one fact marked "verified" in the control knowledge graph,
+# restated in our own words, with the manual document id and PDF page.
+# The manual is the LinuxCNC 2.9.7 documentation (G-code chapter 11 and the
+# remap chapter 9). No manual text is copied here.
+#
+# `same_block = true`: a G93 or G41/G42 in the same block as the listed code
+# also counts, because the interpreter runs words by a fixed order, not by
+# their place in the block: feed mode (step 3) and cutter compensation (step
+# 17) come before work offsets (19), G28/G30 (23) and motion with G53, probes
+# and canned cycles (24) (LinuxCNC-2.9.7-Docs-ch11 p.927-928).
+
+control = "linuxcnc"
+title = "LinuxCNC 2.9 (mill)"
+
+[[rule]]
+id = "LINUXCNC-01"
+kind = "requires_word"
+triggers = ["G01"]
+when = "motion"
+any_of = ["F"]
+scope = "modal"
+fact = "A straight feed move G1 needs a feed rate that has already been set, in this block or an earlier one."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 932 }
+
+[[rule]]
+id = "LINUXCNC-02"
+kind = "requires_word"
+triggers = ["G02", "G03"]
+when = "motion"
+any_of = ["F"]
+scope = "modal"
+fact = "An arc move G2/G3 also runs at the current feed rate, so a feed rate must be set first."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 933 }
+
+[[rule]]
+id = "LINUXCNC-03"
+kind = "requires_word"
+triggers = ["G02", "G03"]
+when = "motion"
+any_of = ["R", "I", "J", "K"]
+fact = "An arc without R is in centre format and needs at least one centre offset (I, J or K of the active plane) in its block."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 934 }
+
+[[rule]]
+id = "LINUXCNC-04"
+kind = "full_circle_r"
+fact = "A radius-format arc whose end point is its start point (a full circle) is an error; full circles need centre format."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 937 }
+
+[[rule]]
+id = "LINUXCNC-05"
+kind = "requires_word"
+triggers = ["G04"]
+any_of = ["P"]
+fact = "A dwell G4 needs its time in a P word."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 937 }
+
+[[rule]]
+id = "LINUXCNC-06"
+kind = "requires_word"
+triggers = ["G73"]
+any_of = ["R"]
+fact = "The chip-break drilling cycle G73 needs a retract plane R."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 958 }
+
+[[rule]]
+id = "LINUXCNC-07"
+kind = "requires_word"
+triggers = ["G73"]
+any_of = ["Q"]
+positive = true
+fact = "G73 needs a peck increment Q greater than zero."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 958 }
+
+[[rule]]
+id = "LINUXCNC-08"
+kind = "requires_word"
+triggers = ["G83"]
+any_of = ["Q"]
+positive = true
+fact = "The peck drilling cycle G83 needs a peck increment Q greater than zero."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 971 }
+
+[[rule]]
+id = "LINUXCNC-09"
+kind = "forbidden_while"
+codes = ["G28"]
+state = "cutter_comp"
+same_block = true
+fact = "G28 (go to the stored position) is an error while cutter compensation is on."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 945 }
+
+[[rule]]
+id = "LINUXCNC-10"
+kind = "forbidden_while"
+codes = ["G30"]
+state = "cutter_comp"
+same_block = true
+fact = "G30 (go to the second stored position) is an error while cutter compensation is on."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 946 }
+
+# Warning, not error: page 954 lists this error, but rs274 2.9.4 runs G53
+# with cutter compensation on without an error (seeded fault).
+[[rule]]
+id = "LINUXCNC-11"
+severity = "warning"
+kind = "forbidden_while"
+codes = ["G53"]
+state = "cutter_comp"
+same_block = true
+fact = "A move in machine coordinates G53 is an error while cutter compensation is on."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 954 }
+
+[[rule]]
+id = "LINUXCNC-12"
+kind = "forbidden_while"
+codes = ["G54", "G55", "G56", "G57", "G58", "G59", "G59.1", "G59.2", "G59.3"]
+state = "cutter_comp"
+same_block = true
+fact = "Selecting a work coordinate system (G54 to G59.3) is an error while cutter compensation is on."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 955 }
+
+[[rule]]
+id = "LINUXCNC-13"
+kind = "forbidden_while"
+codes = ["G73", "G81", "G82", "G83", "G84", "G85", "G86", "G87", "G88", "G89"]
+state = "cutter_comp"
+same_block = true
+fact = "A canned cycle is an error while cutter compensation is on."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 963 }
+
+[[rule]]
+id = "LINUXCNC-14"
+kind = "forbidden_while"
+codes = ["G73", "G81", "G82", "G83", "G84", "G85", "G86", "G87", "G88", "G89"]
+state = "inverse_time"
+same_block = true
+fact = "A canned cycle is an error while inverse time feed G93 is active."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 963 }
+
+[[rule]]
+id = "LINUXCNC-15"
+kind = "requires_word"
+triggers = ["G73", "G81", "G82", "G83", "G84", "G85", "G86", "G87", "G88", "G89"]
+any_of = ["X", "Y", "Z"]
+fact = "A canned cycle block with no axis word at all is an error."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 963 }
+
+[[rule]]
+id = "LINUXCNC-16"
+kind = "forbidden_while"
+codes = ["G38.2", "G38.3", "G38.4", "G38.5"]
+state = "cutter_comp"
+same_block = true
+fact = "A straight probe G38.2 to G38.5 is an error while cutter compensation is on."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 950 }
+
+[[rule]]
+id = "LINUXCNC-17"
+kind = "requires_word"
+triggers = ["G38.2", "G38.3", "G38.4", "G38.5"]
+any_of = ["X", "Y", "Z", "A", "B", "C"]
+fact = "A straight probe G38.2 to G38.5 needs at least one axis word (its destination)."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 950 }
+
+[[rule]]
+id = "LINUXCNC-18"
+kind = "forbidden_while"
+codes = ["G41", "G42", "G41.1", "G42.1"]
+state = "cutter_comp"
+fact = "Turning cutter compensation on while it is already on is an error; it must be cancelled with G40 first."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 951 }
+
+[[rule]]
+id = "LINUXCNC-19"
+kind = "requires_word"
+triggers = ["G01", "G02", "G03"]
+when = "motion"
+any_of = ["F"]
+state = "inverse_time"
+fact = "In inverse time feed mode G93, every G1, G2 or G3 move, written or modal, needs an F word in its own block."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 975 }
+
+[[rule]]
+id = "LINUXCNC-20"
+kind = "axis_after_cancel"
+exempt = ["G10", "G28", "G30", "G38.2", "G38.3", "G38.4", "G38.5", "G43.1", "G52", "G92"]
+fact = "Once G80 has cancelled the motion mode, axis words are an error until a motion code is given again."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 965 }
+
+[[rule]]
+id = "LINUXCNC-21"
+kind = "program_end"
+codes = ["M02", "M30"]
+or_percent = true
+fact = "A program must end with M2 or M30, or be wrapped between two percent lines."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 929 }
+
+[[rule]]
+id = "LINUXCNC-22"
+kind = "requires_word"
+triggers = ["G92"]
+any_of = ["X", "Y", "Z", "A", "B", "C", "U", "V", "W"]
+fact = "G92 (coordinate system offset) needs at least one axis word."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 974 }
+
+[[rule]]
+id = "LINUXCNC-23"
+kind = "word_range"
+word = "H"
+min = 0
+integer = true
+fact = "The H word of tool length offset G43 must be a whole number that is not negative."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 952 }
+
+[[rule]]
+id = "LINUXCNC-24"
+kind = "word_range"
+word = "S"
+min = 0
+fact = "A negative spindle speed S is an error."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 996 }
+
+[[rule]]
+id = "LINUXCNC-25"
+kind = "word_range"
+word = "T"
+min = 0
+fact = "A negative tool number T is an error."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 996 }
+
+# Warning, not error: the fact is from the remap chapter; rs274 2.9.4 in
+# standalone mode runs M6 with no earlier T without an error (seeded fault).
+[[rule]]
+id = "LINUXCNC-26"
+severity = "warning"
+kind = "requires_word"
+triggers = ["M06"]
+any_of = ["T"]
+scope = "modal"
+fact = "The built-in tool change M6 fails when no earlier T word has prepared a tool."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch9-remap", page = 606 }
