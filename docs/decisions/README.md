@@ -26,6 +26,7 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 
 | Issue | Decision | File |
 |---|---|---|
+| CamCraftLabs#21 | cl-check pilot: OpenCAMLib drop-cutter path check (feed and rapids, stock to leave by grown-tool levels) as the gate; CAMotics stock check non-blocking | [21-cl-check.md](21-cl-check.md) |
 | CamCraftLabs#34 | Findings for users: one shared form (what, why, severity, suggestions, rule id), `findings` crate, renderers, nc-lint guidance for all 20 rules | [34-findings-form.md](34-findings-form.md) |
 | CamCraftLabs#5 | Shift-left council 2026-12-06 published: answers as received apart from sanitization, operator's section 6 kept apart, raw data and scripts not published | [5-shift-left-council.md](5-shift-left-council.md) |
 | CamCraftLabs#26 | Grbl 1.1 lint rules from verified facts (10, seeded faults); Grbl simulator read-back is a spike, not in the nightly lane because its response stream was unreliable | [26-grbl-readback.md](26-grbl-readback.md) |

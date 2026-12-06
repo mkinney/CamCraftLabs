@@ -1,0 +1,151 @@
+//! The per-case report, as JSON (for tools) and as text (for people).
+//! Source: our own design.
+
+use std::fmt::Write as _;
+
+use serde::Serialize;
+
+use crate::findings::{Finding, PathStats, StockStats};
+
+#[derive(Debug, Clone, Serialize)]
+pub struct CaseReport {
+    pub case: String,
+    /// Drop-cutter check of the posted NC program.
+    pub nc: Option<PathCheck>,
+    /// Drop-cutter check of CamCraft's CL moves (before the post).
+    pub cl: Option<PathCheck>,
+    /// CAMotics cut stock against the part.
+    pub sim: Option<StockCheck>,
+    /// Problems that stopped one of the checks.
+    pub errors: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct PathCheck {
+    pub stats: PathStats,
+    pub findings: Vec<Finding>,
+    pub seconds: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct StockCheck {
+    /// NC lines that were rewritten for the simulator.
+    pub rewritten_lines: Vec<usize>,
+    pub stats: StockStats,
+    pub findings: Vec<Finding>,
+    pub sim_seconds: f64,
+    pub compare_seconds: f64,
+}
+
+impl CaseReport {
+    pub fn finding_count(&self) -> usize {
+        self.nc.as_ref().map_or(0, |c| c.findings.len())
+            + self.cl.as_ref().map_or(0, |c| c.findings.len())
+            + self.sim.as_ref().map_or(0, |c| c.findings.len())
+    }
+}
+
+/// Text form; at most `limit` findings per check are listed.
+pub fn text(reports: &[CaseReport], limit: usize) -> String {
+    let mut s = String::new();
+    for r in reports {
+        let _ = writeln!(s, "== {} ({} findings)", r.case, r.finding_count());
+        for (name, c) in [("nc", &r.nc), ("cl", &r.cl)] {
+            let Some(c) = c else { continue };
+            let st = &c.stats;
+            let _ = writeln!(
+                s,
+                "{name}: {} feed moves, {} samples, min margin {:+.4} mm, {} below drop Z, {} beyond tolerance ({} within the op tolerance); {} rapid samples, min margin {:+.4} mm; {} findings, {:.1} s",
+                st.feed_moves,
+                st.samples,
+                st.min_margin,
+                st.below,
+                st.below_tol,
+                st.within_op_tolerance,
+                st.rapid_samples,
+                st.min_rapid_margin,
+                c.findings.len(),
+                c.seconds
+            );
+            findings(&mut s, name, &c.findings, limit);
+        }
+        if let Some(c) = &r.sim {
+            let st = &c.stats;
+            let _ = writeln!(
+                s,
+                "sim: {} vertices, max inside {:.3} mm, max outside {:.3} mm, gouge {} / leftover {} / unreachable {} vertices, {} findings, sim {:.1} s, compare {:.1} s",
+                st.vertices,
+                st.max_inside,
+                st.max_outside,
+                st.gouge_vertices,
+                st.leftover_vertices,
+                st.unreachable_vertices,
+                c.findings.len(),
+                c.sim_seconds,
+                c.compare_seconds
+            );
+            findings(&mut s, "sim", &c.findings, limit);
+        }
+        for e in &r.errors {
+            let _ = writeln!(s, "error: {e}");
+        }
+    }
+    s
+}
+
+fn findings(s: &mut String, src: &str, f: &[Finding], limit: usize) {
+    for x in f.iter().take(limit) {
+        let line = x.line.map_or(String::new(), |l| format!(" line {l}"));
+        let op = if x.op.is_empty() {
+            String::new()
+        } else {
+            format!(" [{}]", x.op)
+        };
+        let _ = writeln!(
+            s,
+            "  {src} {:?}{line}{op} at X{:.3} Y{:.3} Z{:.3} depth {:.3} mm ({} points)",
+            x.kind, x.at[0], x.at[1], x.at[2], x.depth, x.count
+        );
+    }
+    if f.len() > limit {
+        let _ = writeln!(s, "  ... {} more", f.len() - limit);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::findings::Kind;
+
+    #[test]
+    fn text_lists_findings_and_truncates() {
+        let f = |line| Finding {
+            kind: Kind::Gouge,
+            op: "R".into(),
+            line: Some(line),
+            at: [1.0, 2.0, 3.0],
+            depth: 0.5,
+            count: 4,
+        };
+        let r = CaseReport {
+            case: "c".into(),
+            nc: Some(PathCheck {
+                stats: PathStats::default(),
+                findings: vec![f(7), f(8), f(9)],
+                seconds: 1.0,
+            }),
+            cl: None,
+            sim: None,
+            errors: vec!["boom".into()],
+        };
+        let t = text(std::slice::from_ref(&r), 2);
+        assert!(t.contains("== c (3 findings)"));
+        assert!(
+            t.contains("nc Gouge line 7 [R] at X1.000 Y2.000 Z3.000 depth 0.500 mm (4 points)")
+        );
+        assert!(t.contains("... 1 more"));
+        assert!(t.contains("error: boom"));
+        let j = serde_json::to_string(&r).expect("json");
+        assert!(j.contains("\"kind\":\"gouge\""));
+    }
+}
