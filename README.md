@@ -1,11 +1,83 @@
 # CamCraftLabs
 
-Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a clean-room CAM system in Rust. Code here is proved first, then folded into CamCraft when it is useful.
+Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a clean-room CAM (computer-aided manufacturing) system in Rust. CamCraft turns 3D models into NC programs (G-code) for CNC machines. Code here is proved first, then folded into CamCraft when it is useful.
 
-Planned first contents:
+## Utilities
 
-- `nc-lint` ([`crates/nc-lint`](crates/nc-lint), rules in [`rules/`](rules)): check posted G-code against control dialect rules, and compare it with an independent interpreter ([Camcraft #5884](https://github.com/NeoTech/Camcraft/issues/5884)). Pilot results: [`docs/pilot-report.md`](docs/pilot-report.md).
-- `kg-facts`: verified control facts (from control manuals, in our own words, with manual and page citations) as data that tests can use.
+| Utility | What it does | Status |
+|---|---|---|
+| [`nc-lint`](#nc-lint) | Checks a posted NC program against the rules of its control's G-code dialect, and compares it with an independent interpreter | Pilot merged ([report](docs/pilot-report.md)) |
+| [`kg-facts`](#kg-facts) | Verified control facts as data files, with a Rust loader | In review ([PR #12](https://github.com/mkinney/CamCraftLabs/pull/12)) |
+| [`kgf`](#kgf) | Turns a control manual (PDF or scan) into `kg-facts` on your own computer | In review ([PR #11](https://github.com/mkinney/CamCraftLabs/pull/11)) |
+| `cl-check` | Independent gouge check of 3-axis toolpaths | Planned |
+
+### nc-lint
+
+Build it, then lint one or more programs with a rule set (one TOML file for each control, in [`rules/`](rules)):
+
+```sh
+cargo build --release -p nc-lint
+target/release/nc-lint lint --rules rules/haas-ngc-mill.toml program.nc
+```
+
+Each finding shows the file, the line, the rule, and the manual and page that the rule comes from. The command exits 1 when a rule of severity `error` fires.
+
+Read-back (independent check): LinuxCNC's `rs274` interpreter reads the program, and `nc-lint readback` compares its canonical moves (a `.canon` file: the `rs274` output for one program) with the program:
+
+```sh
+target/release/nc-lint readback --noise pilot/rs274-noise.toml program.nc program.canon
+```
+
+For all of CamCraft's posted programs, the pilot does this in two steps:
+
+```sh
+pilot/rs274-readback.sh <docker-host|-> <camcraft-commit> > rs274-output.txt   # rs274 in a throwaway Docker container
+python3 -I pilot/run-pilot.py <camcraft-checkout> rs274-output.txt               # same commit as above; splits the output per program, runs lint and readback
+```
+
+`run-pilot.py` writes the results to `pilot/results/`. The noise list holds the known dialect differences that are not faults.
+
+### kg-facts
+
+Facts are in `data/kg-facts/<control>.jsonl`, one fact for each line. Each fact has a key (control, subject, predicate), a value, a short note in our own words, the source document and page, and a `verified` mark. The format is in `docs/kg-facts.md`. The Rust crate `kg-facts` loads, validates and queries the files. (Available when PR #12 merges.)
+
+### kgf
+
+`kgf intake`, `kgf extract`, `kgf verify` and `kgf audit` turn your own manual into `kg-facts`. The manual stays on your computer. You can use a hosted model API with your own key, or a local model server. Only facts are shared, never pages. Usage is in `tools/kgf/README.md`. (Available when PR #11 merges.)
+
+## Words and acronyms
+
+| Term | Meaning |
+|---|---|
+| CAM | Computer-aided manufacturing: software that makes the toolpaths and the machine program from a part model |
+| Catalog | CamCraft's example projects (`examples/catalog/`) with their posted programs |
+| Clean room | Building from public documentation and our own work only, never from another product's code, posts or output |
+| CNC | Computer numerical control: a machine tool that a program drives |
+| Control | The computer of the machine that reads the NC program (for example Haas NGC, Fanuc 0i, LinuxCNC, Tormach PathPilot) |
+| Dialect | The rules and codes of one control family, where they differ from the standard |
+| Fold-in | Moving a proved utility from this repository into CamCraft, through a normal CamCraft pull request |
+| Golden | A stored, reviewed output file that a test compares with new output |
+| Gouge | A cut into the finished part that should not happen |
+| GPL, LGPL | Copyleft open-source licences: code under them that is copied or linked brings their terms with it. We only run such tools as separate programs |
+| KG | Knowledge graph: our collection of facts about controls, taken from their published manuals, each fact with its document and page |
+| MCP | Model Context Protocol: the interface that agents use to drive CamCraft without its window |
+| MSRV | Minimum supported Rust version (1.95, the same as CamCraft) |
+| NC program, G-code | The program that the machine's control runs (`.nc` files). The standard is RS-274 / ISO 6983; each control has its own dialect |
+| OCR | Optical character recognition: turns a scan into text |
+| Post, post processor | The part of CamCraft that writes the NC program for one control. CamCraft's post scripts are in its `assets/posts/` (see "Provenance") |
+| Read-back | Reading a posted program with a different interpreter and comparing the moves with what we meant |
+| `rs274` | LinuxCNC's standalone G-code interpreter. We run it as a separate program to read a posted program independently |
+| Seeded fault | A deliberate error put into a test program, to prove that a check catches it |
+| Toolpath, CL | The path of the tool. CL (cutter location) data is the toolpath before the post turns it into an NC program |
+
+## Provenance
+
+Everything in this repository comes from CamCraft or from public, citable sources. Nothing comes from other CAM software.
+
+- **Posted programs and post scripts.** Every posted program (`.nc`) and every post script (`.cps`) named or tested here is CamCraft's own: the post scripts in [`assets/posts/`](https://github.com/NeoTech/Camcraft/tree/main/assets/posts) and the programs that CamCraft posts from its own test cases and examples. CamCraft writes its post scripts clean-room; `.cps` is only the file extension that CamCraft uses. No post processor, posted program or other output of Autodesk Fusion, HSMWorks or any other CAM product is read, used or tested here.
+- **Control facts.** Control facts come from the controls' published manuals and documentation (for behaviour only), written in our own words with the document and the page. No manual is committed, and each note is checked so that it copies no long phrase from a manual.
+- **External tools.** Copyleft tools, under GPL or LGPL (for example LinuxCNC `rs274`), run only as separate programs in test harnesses, inside their own containers. Their code is not copied into this repository or linked into our crates.
+- **Vendor names.** A product name appears here only to say what is excluded (for example in a clean-room filter that rejects such sources), or as the name of a control that a fact describes.
 
 ## Rules
 
