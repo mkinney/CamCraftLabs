@@ -4,7 +4,7 @@ CamCraft `main` at `be2be51` (2026-12-06). Made by `cargo test --manifest-path h
 
 | Formula | CamCraft function | Cases | Max rel. diff | Worst input | Verdict | Note |
 |---|---|---:|---:|---|---|---|
-| scallop-ball-flat (inverse) | `motion::finishing3d::scallop_stepover` | 2604 | 1.547e-1 | r=4.491, tol/r=0.4999 | DIFFERS | CamCraft uses the small-cusp form sqrt(8 r tol); exact is 2 sqrt(2 r tol - tol^2) |
+| scallop-ball-flat (inverse) | `motion::finishing3d::scallop_stepover` | 2604 | 1.547e-1 | r=4.491, tol/r=0.4999 | DIFFERS | CamCraft uses sqrt(8 r tol), the small-cusp form; exact is 2 sqrt(2 r tol - tol^2) |
 | scallop-ball-flat (cusp left) | `motion::finishing3d::scallop_stepover` | 2604 | 9.721e-1 | r=11.200, tol/r=0.4999: cusp 1.9721*tol | DIFFERS | cusp the CamCraft stepover leaves, relative to the requested tol (always above it) |
 | engagement-angle | `motion::load::degrees_of_load` | 402 | 1.983e-16 | ae/D=0.282113 | agrees |  |
 | engagement-angle (inverse) | `motion::load::load_of_degrees` | 402 | 0.000e0 | deg=0.0100 | agrees |  |
@@ -27,4 +27,4 @@ Formulas agreeing: **4/5**.
 | 0.1 | 0.89443 | 0.87178 | 0.10557 | +5.57% |
 | 0.25 | 1.41421 | 1.32288 | 0.29289 | +17.16% |
 
-At the reach ceiling that CamCraft itself enforces (tol < r/2), the cusp approaches 2 tol (= r). For usual finishing values (tol/r below 0.01) the excess is below 0.5%. The function's own doc comment names the formula as the small-cusp form, so this is a documented approximation; it is listed as a finding because the result is not conservative. Not filed on CamCraft (CamCraftLabs#20 part 1 reports only).
+At the reach ceiling that CamCraft itself enforces (tol < r/2), the cusp approaches 2 tol (= r). For usual finishing values (tol/r below 0.01) the excess is below 0.5%. The function's doc comment writes the cusp with `≈`, and the doc comment of `scallop_ceiling` calls `sqrt(8 r tol)` the small-cusp form, so this is a documented approximation; its effect (a cusp above tol) is not documented, and it is listed as a finding because the result is not conservative. Not filed on CamCraft (CamCraftLabs#20 part 1 reports only).

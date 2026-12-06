@@ -57,7 +57,7 @@ fn scallop() -> Vec<Row> {
             max_rel: so.max_rel,
             worst: so.at,
             note:
-                "CamCraft uses the small-cusp form sqrt(8 r tol); exact is 2 sqrt(2 r tol - tol^2)"
+                "CamCraft uses sqrt(8 r tol), the small-cusp form; exact is 2 sqrt(2 r tol - tol^2)"
                     .into(),
         },
         Row {
