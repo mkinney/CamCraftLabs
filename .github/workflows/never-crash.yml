@@ -1,0 +1,108 @@
+# Never-crash lane (CamCraftLabs#25): property and fuzz tests for CamCraft's
+# geometry, import and post code, built against NeoTech/Camcraft `main`
+# (a read-only clone, no credentials kept). Nothing is filed or pushed there.
+#   pull request  : short lane (corpus replay + 48 cases each) and a 15 s fuzz smoke per target
+#   every night   : 20 000 cases per property, and 300 s of fuzzing per target
+name: never-crash
+on:
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+    inputs:
+      camcraft_ref:
+        description: NeoTech/Camcraft branch, tag or commit
+        default: main
+  pull_request:
+    paths:
+      - ".github/workflows/never-crash.yml"
+      - "harness/never-crash/**"
+permissions:
+  contents: read
+env:
+  CAMCRAFT_REF: ${{ inputs.camcraft_ref || 'main' }}
+  CARGO_TERM_COLOR: never
+jobs:
+  short:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: NeoTech/Camcraft
+          ref: ${{ env.CAMCRAFT_REF }}
+          path: scratch/camcraft
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            harness/never-crash/target
+          key: never-crash-${{ hashFiles('harness/never-crash/Cargo.lock') }}-${{ hashFiles('scratch/camcraft/Cargo.lock') }}
+          restore-keys: never-crash-
+      - name: Format and lint the harness
+        working-directory: harness/never-crash
+        run: |
+          cargo fmt --check
+          cargo fmt --check --manifest-path fuzz/Cargo.toml
+          cargo clippy --all-targets -- -D warnings
+      - name: Short lane
+        run: sh harness/never-crash/run.sh short
+
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      FUZZ_SECS: ${{ github.event_name == 'pull_request' && '15' || '300' }}
+      # The first run died while it built the kernel crates (exit 143, out of
+      # memory on the runner): fewer parallel rustc jobs, and no sanitizer
+      # (Rust code is memory-safe; panics and overflow checks still abort).
+      CARGO_BUILD_JOBS: "2"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: NeoTech/Camcraft
+          ref: ${{ env.CAMCRAFT_REF }}
+          path: scratch/camcraft
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@nightly
+      - name: Install cargo-fuzz
+        run: cargo install cargo-fuzz --locked
+      - name: Build the fuzz targets
+        working-directory: harness/never-crash/fuzz
+        run: cargo +nightly fuzz build --sanitizer none
+      - name: Fuzz every target
+        # On a pull request this is a smoke run: a finding in CamCraft is
+        # reported (log and artifact) but does not fail the pull request. The
+        # nightly run fails on it.
+        continue-on-error: ${{ github.event_name == 'pull_request' }}
+        run: sh harness/never-crash/run.sh fuzz "$FUZZ_SECS"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: never-crash-fuzz-artifacts
+          path: harness/never-crash/fuzz/artifacts
+          if-no-files-found: ignore
+
+  long:
+    # Nightly and by hand only.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: NeoTech/Camcraft
+          ref: ${{ env.CAMCRAFT_REF }}
+          path: scratch/camcraft
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Long property run
+        run: sh harness/never-crash/run.sh long 20000
