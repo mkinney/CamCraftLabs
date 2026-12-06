@@ -1,0 +1,44 @@
+# Software checks that CamCraftLabs already has, for each shipped post.
+#
+# This is NOT a tier and NOT a cut part. A post that is not listed here, or a
+# column that a post does not list, is "not checked". Only recorded results go
+# in: nothing here is guessed. The tier is computed from report rows alone
+# (data/support/support.toml); the page shows these results in their own column.
+#
+# state = "pass"      the check ran and found nothing it counts as a fault
+# state = "findings"  the check ran and the detail names what it found
+# detail              the numbers and the source of the result
+#
+# Sources: docs/nclint-lane.md (nc-lint lane, CamCraftLabs#7, CamCraft 2c189627b)
+# and docs/pilot-report.md with pilot/results/readback.txt (rs274 read-back,
+# CamCraftLabs#1). The GRBL read-back (CamCraftLabs#26) has no result yet.
+
+[[post]]
+name = "Fanuc"
+[post.nc_lint]
+state = "pass"
+detail = "rule set fanuc-0if-mc: 0 findings on 42 programs (goldens and catalog of the default Fanuc post), docs/nclint-lane.md, CamCraft 2c189627b"
+[post.readback]
+state = "pass"
+detail = "rs274: 28556 of 28556 commanded moves matched on 38 programs; 1 open item (a marker line before % in the arc_planes golden), pilot/results/readback.txt"
+
+[[post]]
+name = "Haas"
+[post.nc_lint]
+state = "pass"
+detail = "rule set haas-ngc-mill: 0 findings on 22 programs, docs/nclint-lane.md, CamCraft 2c189627b"
+[post.readback]
+state = "findings"
+detail = "rs274: 732 of 733 commanded moves matched on 20 programs; the one unmatched move follows a G83 P dwell that rs274 rejects (known dialect difference), plus the arc_planes marker line; pilot/results/readback.txt"
+
+[[post]]
+name = "Tormach PathPilot"
+[post.readback]
+state = "pass"
+detail = "rs274: 10599 of 10599 commanded moves matched on 2 programs (catalog wrapped, synth_tormach), pilot/results/readback.txt"
+
+[[post]]
+name = "LinuxCNC"
+[post.readback]
+state = "pass"
+detail = "rs274: 21 of 21 commanded moves matched on 1 program (synth_linuxcnc), pilot/results/readback.txt"
