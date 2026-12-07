@@ -26,6 +26,7 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 
 | Issue | Decision | File |
 |---|---|---|
+| CamCraftLabs#22 | cl-check lathe, second slice: separate pure-Rust 2D check (insert shape against the turned profile), insert offsets read off the posted data, per-operation windows with named unreachable points, refusal over guessing, own data in CI and the five turning catalog cases at 0 findings | [22-cl-check-lathe.md](22-cl-check-lathe.md) |
 | CamCraftLabs#27 | nc-lint web: engine as WebAssembly with a hand-written C interface, plain HTML and JS, CSP plus a test for no upload, built and tested in CI, deployment steps written and not run | [27-nclint-web.md](27-nclint-web.md) |
 | CamCraftLabs#9 | nc-lint Sinumerik 840D sl / 828D mill rule set: 9 rules from verified facts, rule-file `keywords` so `G41 NORM` blocks are read, lint only, 810M and Heidenhain left | [9-nc-lint-sinumerik.md](9-nc-lint-sinumerik.md) |
 | CamCraftLabs#23 | cl-check multiaxis first slice: `.mch` kinematics and poses, control-style interpolation with a chord bound, parry3d gouge/holder/fixture checks, pose budget; catalog cases with meshes left | [23-cl-check-multiaxis.md](23-cl-check-multiaxis.md) |
