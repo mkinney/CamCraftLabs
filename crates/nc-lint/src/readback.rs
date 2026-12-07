@@ -144,6 +144,14 @@ pub fn compare_with(
             continue;
         }
         rep.expected += 1;
+        // A position-only run holds a row only where the position changed. A
+        // move to the place the last matched row already reached has no row
+        // of its own (the program's start position is not known to us): it
+        // matches without using up a row.
+        if positions_only && j > 0 && same_end(s, &run.moves[j - 1], tol) {
+            rep.matched += 1;
+            continue;
+        }
         let end = (j + window).min(run.moves.len());
         let hit = (j..end)
             .find(|&k| kind_ok(s.kind, run.moves[k].kind) && same_end(s, &run.moves[k], tol));

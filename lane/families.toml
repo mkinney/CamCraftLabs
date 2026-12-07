@@ -120,9 +120,11 @@ note = "LinuxCNC mill post: linted, not read back"
 #
 # `grbl_sim = true` puts the file into lane/grbl-readback.sh. The `grbl` rule
 # set holds facts of Grbl 1.1 only, so it is applied to the Grbl posts. The
-# other posts of the family (FluidNC, Carvera, TinyG) are read back by
-# the Grbl simulator, which reads their common core, and are not linted until a
-# rule set with verified facts of their own control exists.
+# other posts have rule sets of their own (grblHAL, TinyG), except FluidNC and
+# Carvera: no verified facts of a required word or an exhaustive code list exist
+# for them (docs/decisions/26-grbl-readback-lane.md). Every post of the family
+# is read back by Grbl's own parser, which reads their common core; codes that
+# only another control runs are listed in pilot/grbl-noise.toml.
 
 [[family]]
 patterns = [
