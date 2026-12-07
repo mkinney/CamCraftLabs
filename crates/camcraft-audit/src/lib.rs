@@ -7,4 +7,5 @@ pub mod audit_nc;
 pub mod audit_project;
 pub mod files;
 pub mod rpc;
+mod setup_ops;
 pub mod tools;
