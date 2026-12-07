@@ -12,6 +12,7 @@ use nc_lint::lane::Families;
 pub mod card;
 pub mod checks;
 pub mod diff;
+pub mod plot;
 pub mod reviews;
 
 pub use card::{Card, Risk, Status};
@@ -44,7 +45,12 @@ fn diff_name(path: &str) -> String {
     format!("diffs/{}.diff", path.replace('/', "__"))
 }
 
-/// Builds the card and the diff files (name relative to the card directory, text).
+fn plot_name(path: &str, side: &str) -> String {
+    format!("plots/{}.{side}.txt", path.replace('/', "__"))
+}
+
+/// Builds the card and its files: the diffs and the toolpath plots (name
+/// relative to the card directory, text).
 pub fn build(inp: &Inputs) -> Result<(Card, Vec<(String, String)>), String> {
     if !is_full_sha(inp.head) {
         return Err(format!("head `{}` is not a full 40-digit sha", inp.head));
@@ -68,14 +74,25 @@ pub fn build(inp: &Inputs) -> Result<(Card, Vec<(String, String)>), String> {
     }
     let mut outputs = Vec::new();
     let mut diffs = Vec::new();
+    let mut plots: Vec<(String, String)> = Vec::new();
     for (mut o, text) in card::compare(inp.base_tree, inp.head_tree) {
         if let Some(t) = text {
             let name = diff_name(&o.path);
             o.diff_file = Some(name.clone());
             diffs.push((name, t));
         }
+        if o.kind == card::Kind::Program && o.status != Status::Identical {
+            let (b, a) = plot::pair(
+                inp.base_tree.get(&o.path).map(String::as_str),
+                inp.head_tree.get(&o.path).map(String::as_str),
+            );
+            plots.push((plot_name(&o.path, "before"), b));
+            plots.push((plot_name(&o.path, "after"), a));
+        }
         outputs.push(o);
     }
+    let pic_files: Vec<String> = plots.iter().map(|(n, _)| n.clone()).collect();
+    diffs.extend(plots);
     let mut checks = Vec::new();
     match inp.lint {
         Some((fam, sets)) => checks.push(checks::nc_lint(inp.head_tree, &outputs, fam, sets)),
@@ -108,8 +125,8 @@ pub fn build(inp: &Inputs) -> Result<(Card, Vec<(String, String)>), String> {
         meta,
         reviews,
         pictures: card::Pictures {
-            status: "none".to_string(),
-            files: Vec::new(),
+            status: if pic_files.is_empty() { "none" } else { "text" }.to_string(),
+            files: pic_files,
         },
     };
     Ok((card, diffs))
@@ -182,12 +199,17 @@ mod tests {
         let head: card::Tree = [(p, "G0 X2\n".to_string())].into();
         let (c, diffs) = build(&inputs(&base, &head, HEAD)).unwrap();
         assert_eq!(c.risk, Risk::B);
-        assert_eq!(diffs.len(), 1);
+        assert_eq!(diffs.len(), 3); // one diff, two plots
         let dir = std::env::temp_dir().join(format!("review-card-rt-{}", std::process::id()));
         let cd = card_dir(&dir, 7, HEAD);
         write(&cd, &c, &diffs).unwrap();
         let back = read(&cd).unwrap();
         assert_eq!(back.head, HEAD);
+        assert_eq!(back.pictures.status, "text");
+        assert_eq!(back.pictures.files.len(), 2);
+        for f in &back.pictures.files {
+            assert!(cd.join(f).is_file(), "{f}");
+        }
         let df = back.outputs[0].diff_file.as_deref().unwrap();
         assert!(
             std::fs::read_to_string(cd.join(df))
@@ -202,5 +224,52 @@ mod tests {
                 .iter()
                 .all(|c| c.status == checks::CheckStatus::NotRun)
         );
+    }
+
+    #[test]
+    fn added_and_removed_programs_get_a_plot_pair_with_one_blank_side() {
+        let p = "examples/catalog/2d/s/s.nc".to_string();
+        let other: card::Tree = [(
+            "examples/catalog/2d/t/t.nc".to_string(),
+            "G1 X1 Y1\n".to_string(),
+        )]
+        .into();
+        let with: card::Tree = [(p, "G1 X5 Y5\n".to_string())].into();
+        let get = |files: &[(String, String)], n: &str| {
+            files
+                .iter()
+                .find(|f| f.0 == n)
+                .map(|f| f.1.clone())
+                .unwrap()
+        };
+        let blank = |t: &str| t.chars().all(|c| c == '\u{2800}' || c == '\n');
+        // added: the before side is blank, the after side is not
+        let (c, files) = build(&inputs(
+            &other,
+            &{
+                let mut h = other.clone();
+                h.extend(with.clone());
+                h
+            },
+            HEAD,
+        ))
+        .unwrap();
+        assert_eq!(c.pictures.files.len(), 2);
+        assert!(blank(&get(&files, &c.pictures.files[0])));
+        assert!(!blank(&get(&files, &c.pictures.files[1])));
+        // removed: the reverse
+        let (c, files) = build(&inputs(
+            &{
+                let mut b = other.clone();
+                b.extend(with);
+                b
+            },
+            &other,
+            HEAD,
+        ))
+        .unwrap();
+        assert_eq!(c.pictures.files.len(), 2);
+        assert!(!blank(&get(&files, &c.pictures.files[0])));
+        assert!(blank(&get(&files, &c.pictures.files[1])));
     }
 }

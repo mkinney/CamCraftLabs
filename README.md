@@ -11,9 +11,9 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`findings`](#findings-shared-form) | The one report form that all tools share | Merged; nc-lint and cl-check emit it; the formula checks remain (CamCraftLabs#34) |
 | [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | Merged: 96 controls. More controls and the merge tools remain (CamCraftLabs#2) |
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | Part 1 merged (CamCraftLabs#6) |
-| [`camcraft-audit`](#camcraft-audit) | An MCP server that audits posted programs and saved projects | `audit_nc` and a first `audit_project` merged. `audit_toolpath` and more project rules remain (CamCraftLabs#19) |
+| [`camcraft-audit`](#camcraft-audit) | An MCP server that audits posted programs and saved projects | `audit_nc` and `audit_project` (13 rules) merged. `audit_toolpath` and more project rules (value ranges with citations, stick-out, documentation) remain (CamCraftLabs#19) |
 | [`nc-sim`](#nc-sim) | Data-driven simulator of an NC control; first machine Tormach 770MX | Step 1 merged. Steps 2 to 5 remain (CamCraftLabs#46) |
-| [`cl-check`](#cl-check) | Independent gouge check of 3-axis toolpaths | Pilot merged ([report](docs/clcheck-report.md)). 3+2 and indexed 4th axis: first slice in review (CamCraftLabs#22); lathe remains. Simultaneous 4/5-axis (`cl-check multiaxis`, parry3d): first slice in review (CamCraftLabs#23) |
+| [`cl-check`](#cl-check) | Independent gouge check of 3-axis toolpaths | Pilot merged ([report](docs/clcheck-report.md)). 3+2 and indexed 4th axis: first slice merged, lathe (`cl-check lathe`) in review (CamCraftLabs#22). Simultaneous 4/5-axis (`cl-check multiaxis`, parry3d): first slice in review (CamCraftLabs#23) |
 | [`offset-check`](#offset-check) | Independent check of CamCraft's 2D offsets against Clipper2 and i_overlay | First slice in review: slot case, hard cases, seeded faults (CamCraftLabs#24); pockets and contours remain |
 | [`never-crash`](#never-crash) | Property and fuzz tests for CamCraft's never-crash rule | Merged, runs nightly (CamCraftLabs#25) |
 | [`mutation-check`](#mutation-check) | Asks whether the tests of a CamCraft PR would notice a wrong changed line | Merged (CamCraftLabs#55) |
@@ -128,7 +128,7 @@ Facts are in `data/ncfacts/<control>.jsonl`, one fact for each line, for 96 cont
 
 ### camcraft-audit
 
-An MCP server (stdio) that audits a posted program (`audit_nc`) or a saved `.camproj` (`audit_project`), and answers in the shared findings form. `audit_project` has a first set of five tool and operation rules. `audit_toolpath` is not built. Setup in CamCraft: [docs/camcraft-audit.md](docs/camcraft-audit.md).
+An MCP server (stdio) that audits a posted program (`audit_nc`) or a saved `.camproj` (`audit_project`), and answers in the shared findings form. `audit_project` has 13 rules: tools, operations, setup and order, spindle speed and feeds present, and stepover (rule list in the guide). `audit_toolpath` is not built. Setup in CamCraft: [docs/camcraft-audit.md](docs/camcraft-audit.md).
 
 ```sh
 cargo build --release -p camcraft-audit
@@ -156,7 +156,9 @@ An independent check that a posted 3-axis toolpath does not gouge the part. It u
 cargo run --release -p cl-check -- run --cases pilot/clcheck/cases.toml --camcraft <checkout> --host local
 ```
 
-Indexed work (3+2 and 4th axis): each tool axis is checked as 3-axis work in its own frame, with the rotary axes read from the machine in the project (case flag `indexed = true`, [decisions](docs/decisions/22-cl-check-indexed.md)). Remains: the lathe and the OpenCAMLib run of the indexed case (CamCraftLabs#22), and the catalog cases of simultaneous 4/5-axis (CamCraftLabs#23).
+Indexed work (3+2 and 4th axis): each tool axis is checked as 3-axis work in its own frame, with the rotary axes read from the machine in the project (case flag `indexed = true`, [decisions](docs/decisions/22-cl-check-indexed.md)). Remains: the OpenCAMLib run of the indexed case (CamCraftLabs#22), and the catalog cases of simultaneous 4/5-axis (CamCraftLabs#23).
+
+Lathe (second slice of CamCraftLabs#22): `cl-check lathe --case pilot/clcheck/lathe/stub.toml` moves the insert shape (round nose, form tool or blade) along the posted G00/G01 moves and compares it with the part's turned profile: gouge, rapid gouge and leftover, in Rust with no container. The five turning catalog cases of CamCraft run with 0 findings, and seeded faults are caught at their NC line. Threading, arcs and canned cycles are not checked (refused or skipped with a note). Method and limits: [docs/clcheck-lathe.md](docs/clcheck-lathe.md); results: [pilot/clcheck/results/lathe-catalog.txt](pilot/clcheck/results/lathe-catalog.txt); decisions: [22-cl-check-lathe.md](docs/decisions/22-cl-check-lathe.md).
 
 Simultaneous 4/5-axis (first slice): `cl-check multiaxis --case pilot/clcheck/multiaxis/case.toml` reads the machine (`.mch`), turns the posted rotary moves into tool poses, and tests the flutes against the part mesh (gouge) and the shank, holder and tool against the part, stock and fixtures, in Rust with parry3d and no container. Method, limits and run time: [docs/clcheck-multiaxis.md](docs/clcheck-multiaxis.md); decisions: [23-cl-check-multiaxis.md](docs/decisions/23-cl-check-multiaxis.md).
 
@@ -210,7 +212,7 @@ Remains: a folder of PDFs into refs, RIS and CSL-JSON, audit in CI and the bring
 
 ### review-card and review-tui
 
-`review-card` makes an evidence card for one CamCraft PR head: which machine outputs changed, a risk class, the checks and the reviews. `review-tui` is a terminal UI over the cards, for the maintainer's merge decisions. Sign, hold and ask are dry runs: nothing is sent. Remains: before/after pictures, a queue from the digest data, and a recording of a real run (CamCraftLabs#31). Steps to build a card: [docs/review-tui.md](docs/review-tui.md).
+`review-card` makes an evidence card for one CamCraft PR head: which machine outputs changed, a risk class, the checks and the reviews. `review-tui` is a terminal UI over the cards, for the maintainer's merge decisions. Sign, hold and ask are dry runs: nothing is sent. Toolpath view: block-character before/after plots of the changed programs. Remains: real images, a queue from the digest data, and a recording of a real run (CamCraftLabs#31). Steps to build a card: [docs/review-tui.md](docs/review-tui.md).
 
 ```sh
 cargo run --release -p review-card -- show <card dir>

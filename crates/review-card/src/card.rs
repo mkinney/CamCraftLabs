@@ -70,7 +70,8 @@ pub struct Counts {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Pictures {
-    /// `none`: before/after toolpath images are not generated yet.
+    /// `none`: no pictures. `text`: block-character plots, in pairs
+    /// (`plots/<path>.before.txt`, `.after.txt`); real images are not generated yet.
     pub status: String,
     pub files: Vec<String>,
 }

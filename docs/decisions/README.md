@@ -26,6 +26,7 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 
 | Issue | Decision | File |
 |---|---|---|
+| CamCraftLabs#22 | cl-check lathe, second slice: separate pure-Rust 2D check (insert shape against the turned profile), insert offsets read off the posted data, per-operation windows with named unreachable points, refusal over guessing, own data in CI and the five turning catalog cases at 0 findings | [22-cl-check-lathe.md](22-cl-check-lathe.md) |
 | CamCraftLabs#27 | nc-lint web: engine as WebAssembly with a hand-written C interface, plain HTML and JS, CSP plus a test for no upload, built and tested in CI, deployment steps written and not run | [27-nclint-web.md](27-nclint-web.md) |
 | CamCraftLabs#9 | nc-lint Sinumerik 840D sl / 828D mill rule set: 9 rules from verified facts, rule-file `keywords` so `G41 NORM` blocks are read, lint only, 810M and Heidenhain left | [9-nc-lint-sinumerik.md](9-nc-lint-sinumerik.md) |
 | CamCraftLabs#23 | cl-check multiaxis first slice: `.mch` kinematics and poses, control-style interpolation with a chord bound, parry3d gouge/holder/fixture checks, pose budget; catalog cases with meshes left | [23-cl-check-multiaxis.md](23-cl-check-multiaxis.md) |
@@ -36,6 +37,7 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 | CamCraftLabs#61 | Model ranking by swarm role published: matrix, CSV, method with a rerun path, review key and cleaned scripts; role case files and raw answers not published; information, not a trust rule | [61-model-ranking.md](61-model-ranking.md) |
 | CamCraftLabs#19 | camcraft-audit MCP server: CamCraft passes arguments only (spike), hand-written stdio MCP, `audit_nc` on nc-lint, five `audit_project` rules from the project's own data, file access limits | [19-camcraft-audit.md](19-camcraft-audit.md) |
 | CamCraftLabs#19 | audit_project second set: stock and setup checks and finish-before-rough order from the project's own data, bounded request line reader | [19-audit-project-setup-order.md](19-audit-project-setup-order.md) |
+| CamCraftLabs#19 | audit_project third set: tool rpm, feed and flute count checked against the published spindle-speed-feed relation, operation feeds above zero, stepover above the tool diameter; no value-range tables (none cited), no setting rules (absent post follows the document) | [19-audit-project-feeds-speeds.md](19-audit-project-feeds-speeds.md) |
 | CamCraftLabs#40 | Support status and help asks: stored stage checked against the data, six ask types with four required fields, message script that only prints, offers kept in their own issue, generated pick-list forms with free text and candidates, machine capabilities mapped to features, materials on every tier row | [40-support-status.md](40-support-status.md) |
 | CamCraftLabs#55 | mutation check: cargo-mutants `--in-diff` per touched crate in a scratch clone, safety crates first, findings in the shared form, skip rules and a replay on 11 merged PRs | [55-mutation-check.md](55-mutation-check.md) |
 | CamCraftLabs#56 | Hygiene checks: one script per tool over a shared-object clone, shared findings form, semver against a fixed release type, polite cached lychee, proposed configs from a triaged baseline | [56-hygiene-checks.md](56-hygiene-checks.md) |
@@ -49,6 +51,7 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 | CamCraftLabs#21 | cl-check pilot: OpenCAMLib drop-cutter path check (feed and rapids, stock to leave by grown-tool levels) as the gate; CAMotics stock check non-blocking | [21-cl-check.md](21-cl-check.md) |
 | CamCraftLabs#44 | Discord bot: HTTP interactions endpoint with a signature check, commands only for merged tools, no download or deployment yet | [44-discord-bot.md](44-discord-bot.md) |
 | CamCraftLabs#31 | review-card evidence cards (output diff, risk class A/B, checks, reviews) and a ratatui TUI whose sign, hold and ask are dry runs only | [31-review-tui.md](31-review-tui.md) |
+| CamCraftLabs#31 | Block-character before/after toolpath plots in the card (XY feed moves, braille cells, shared scale) and the `v` view | [31-toolpath-plot.md](31-toolpath-plot.md) |
 | CamCraftLabs#9 | nc-lint Mach4 mill rule set: 10 rules, one new check kind `only_g_code`, lint only (no rs274 read-back) | [9-nc-lint-mach4.md](9-nc-lint-mach4.md) |
 | CamCraftLabs#58 | graphify import: node-link reader with a structural format check, name-based ncfacts-to-code linker, table pinned | [58-graphify-import.md](58-graphify-import.md) |
 | CamCraftLabs#5 | Shift-left council 2026-12-06 published: answers as received apart from sanitization, operator's section 6 kept apart, raw data and scripts not published | [5-shift-left-council.md](5-shift-left-council.md) |
