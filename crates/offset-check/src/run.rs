@@ -10,6 +10,7 @@ use crate::camproj;
 use crate::cases::{CaseFile, CatalogCase, Fault, HardCase, slot_region};
 use crate::compare::{Diff, Tol, compare};
 use crate::geom::{Loop, reversed};
+use crate::obj::floor_region;
 use crate::offset::{Reference, Region, offset};
 use crate::svg::{Layer, render};
 
@@ -167,6 +168,13 @@ fn run_catalog(f: &CaseFile, c: &CatalogCase, dir: &Path) -> Result<Row, String>
     let op = camproj::read(&text, &c.op, sag)?;
     let region = match c.boundary.as_str() {
         "slot" => slot_region(&op.params, sag)?,
+        "obj_floor" => {
+            let (Some(path), Some(z)) = (&c.obj, c.floor_z) else {
+                return Err("obj_floor needs obj and floor_z".into());
+            };
+            let text = fs::read_to_string(dir.join(path)).map_err(|e| format!("{path}: {e}"))?;
+            floor_region(&text, z)?
+        }
         other => return Err(format!("unknown boundary kind {other:?}")),
     };
     let delta = -(op.tool_diameter / 2.0 + op.stock_to_leave);
@@ -177,17 +185,25 @@ fn run_catalog(f: &CaseFile, c: &CatalogCase, dir: &Path) -> Result<Row, String>
         .iter()
         .map(|&r| offset(&region, delta, sag, r).map(|l| (r, l)))
         .collect::<Result<_, _>>()?;
-    let (mut worst, mut details, mut svg, mut ok) = (0.0_f64, vec![], None, true);
+    // One closed loop for each chain of feed moves (see camproj.rs): the
+    // loops at one Z level together are CamCraft's path for that level.
+    let mut by_z: Vec<(f64, Vec<Loop>)> = Vec::new();
     for (z, lp) in &op.levels {
+        match by_z.iter_mut().find(|(y, _)| y == z) {
+            Some((_, v)) => v.push(lp.clone()),
+            None => by_z.push((*z, vec![lp.clone()])),
+        }
+    }
+    let (mut worst, mut details, mut svg, mut ok) = (0.0_f64, vec![], None, true);
+    for (z, cand) in &by_z {
         for (r, loops) in &refs {
-            let cand = [lp.clone()];
-            let d = compare(loops, &cand, &tol(f));
+            let d = compare(loops, cand, &tol(f));
             worst = worst.max(d.worst());
             if !d.agrees(&tol(f)) {
                 ok = false;
                 details.extend(describe(&d, r.name(), &format!("CamCraft at Z {z}")));
                 svg.get_or_insert_with(|| {
-                    picture(&c.name, &region, (r.name(), loops), ("CamCraft", &cand), &d)
+                    picture(&c.name, &region, (r.name(), loops), ("CamCraft", cand), &d)
                 });
             }
         }
@@ -201,7 +217,7 @@ fn run_catalog(f: &CaseFile, c: &CatalogCase, dir: &Path) -> Result<Row, String>
         name: c.name.clone(),
         what: format!(
             "{} Z levels, tool {} mm, stock to leave {} mm, offset {delta} mm, against clipper2 and i_overlay",
-            op.levels.len(),
+            by_z.len(),
             op.tool_diameter,
             op.stock_to_leave
         ),

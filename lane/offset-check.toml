@@ -109,6 +109,14 @@ camproj = "2d/slots/slots.camproj"
 op = "Slot1"
 boundary = "slot"
 
+[[catalog]]
+name = "catalog/2d/first-part 2D Pocket1"
+camproj = "2d/first-part/first-part.camproj"
+op = "2D Pocket1"
+boundary = "obj_floor"
+obj = "2d/first-part/model/first-part.obj"
+floor_z = 10.0
+
 # ------------------------------------------------------------- seeded faults
 
 [[fault]]
