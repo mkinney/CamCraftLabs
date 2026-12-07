@@ -112,17 +112,46 @@ pub fn outside_region(polys: &[&[P2]], reference: &[Loop], density: f64) -> Wors
     }))
 }
 
+/// The wrong side of the model for a tool centre: a point that is closer to
+/// the model boundary than the tool reach, or on the model's side of it, is
+/// a gouge. A lead that has such a point is not a lead; it stays in the
+/// compared moves and fails there.
+#[derive(Debug, Clone)]
+pub struct Gouge {
+    /// The boundary of the model region (outer loop and islands).
+    pub boundary: Vec<Loop>,
+    /// `true`: the tool centre belongs inside the region (a pocket).
+    /// `false`: it belongs outside (a contour around the part).
+    pub inside: bool,
+    /// Tool radius plus stock to leave, less the tolerance.
+    pub min_dist: f64,
+}
+
+impl Gouge {
+    pub fn hits(&self, m: &[P2], density: f64) -> bool {
+        sample(m, density).into_iter().any(|p| {
+            inside(p, &self.boundary) != self.inside
+                || dist_loops(p, &self.boundary) < self.min_dist
+        })
+    }
+}
+
 /// The moves of a chain that lie on the reference once the lead-in and the
 /// lead-out are cut off: at most `max_lead` moves from each end, and only a
-/// move that is itself off the reference. Returns the kept moves.
+/// move that is itself off the reference and does not gouge. Returns the
+/// kept moves.
 pub fn cut_leads<'a>(
     moves: &'a [Vec<P2>],
     reference: &[Loop],
     tol: f64,
     density: f64,
     max_lead: usize,
+    gouge: Option<&Gouge>,
 ) -> &'a [Vec<P2>] {
-    let on = |m: &Vec<P2>| off_reference(&[m], reference, density).dist <= tol;
+    let on = |m: &Vec<P2>| {
+        off_reference(&[m], reference, density).dist <= tol
+            || gouge.is_some_and(|g| g.hits(m, density))
+    };
     let (mut a, mut b) = (0, moves.len());
     while a < b && a < max_lead && !on(&moves[a]) {
         a += 1;
@@ -184,9 +213,45 @@ pub fn coverage(reference: &[Loop], paths: &[&[P2]], tol: f64, density: f64) -> 
     }
 }
 
+/// The coverage of each reference loop on its own, in the order of the
+/// loops. A sample point in the air is left out; a loop that is wholly in the
+/// air has nothing to cover and counts as 1.
+pub fn coverage_each(
+    reference: &[Loop],
+    paths: &[&[P2]],
+    tol: f64,
+    density: f64,
+    air: Option<Air>,
+) -> Vec<f64> {
+    reference
+        .iter()
+        .map(|l| {
+            let mut c = l.clone();
+            c.extend(l.first().copied());
+            let (mut all, mut hit) = (0usize, 0usize);
+            for s in sample(&c, density) {
+                if air.is_some_and(|a| a.has(&[s])) {
+                    continue;
+                }
+                all += 1;
+                let near = paths
+                    .iter()
+                    .any(|p| p.windows(2).any(|w| dist_seg(s, w[0], w[1]) <= tol));
+                hit += usize::from(near);
+            }
+            if all == 0 {
+                1.0
+            } else {
+                hit as f64 / all as f64
+            }
+        })
+        .collect()
+}
+
 /// How far the reference boundary is from the nearest point of the paths
 /// (the largest such distance, measured every `density` mm of the boundary).
-pub fn reach(reference: &[Loop], paths: &[&[P2]], density: f64) -> Worst {
+/// A boundary point in the air beyond an open side is left out.
+pub fn reach(reference: &[Loop], paths: &[&[P2]], density: f64, air: Option<Air>) -> Worst {
     worst_of(
         reference
             .iter()
@@ -195,6 +260,7 @@ pub fn reach(reference: &[Loop], paths: &[&[P2]], density: f64) -> Worst {
                 c.extend(l.first().copied());
                 sample(&c, density)
             })
+            .filter(|s| !air.is_some_and(|a| a.has(&[*s])))
             .map(|s| {
                 let d = paths
                     .iter()
@@ -244,8 +310,16 @@ mod tests {
     #[test]
     fn reach_finds_the_wall_that_no_pass_comes_near() {
         let near: Vec<P2> = vec![[0.0, 1.0], [10.0, 1.0]];
-        let r = reach(&[sq(10.0)], &[&near], 0.5);
+        let r = reach(&[sq(10.0)], &[&near], 0.5, None);
         assert!(r.dist > 8.0);
+        // The far wall is in the air beyond y 1.5: left out, the near part
+        // of the boundary is what is measured.
+        let air = Air {
+            axis: 1,
+            sign: 1.0,
+            limit: 1.5,
+        };
+        assert!(reach(&[sq(10.0)], &[&near], 0.5, Some(air)).dist < 1.6);
         let all: Vec<P2> = vec![
             [0.0, 0.0],
             [10.0, 0.0],
@@ -253,7 +327,7 @@ mod tests {
             [0.0, 10.0],
             [0.0, 0.0],
         ];
-        assert!(reach(&[sq(10.0)], &[&all], 0.5).dist < 1e-9);
+        assert!(reach(&[sq(10.0)], &[&all], 0.5, None).dist < 1e-9);
     }
 
     #[test]
@@ -309,8 +383,60 @@ mod tests {
                 vec![[10.0, 0.0], [13.0, 3.0]],
             ],
         };
-        let kept = cut_leads(&chain.moves, &[sq(10.0)], 0.01, 0.1, 2);
+        let kept = cut_leads(&chain.moves, &[sq(10.0)], 0.01, 0.1, 2, None);
         assert_eq!(kept.len(), 1);
         assert_eq!(kept[0][1], [10.0, 0.0]);
+    }
+
+    #[test]
+    fn a_lead_that_gouges_is_not_cut_off() {
+        // Contour of a 10 x 10 part, 2 mm out. The first move runs inside
+        // the offset loop, 0.5 mm into the part.
+        let reference = [vec![[-2.0, -2.0], [12.0, -2.0], [12.0, 12.0], [-2.0, 12.0]]];
+        let g = Gouge {
+            boundary: vec![sq(10.0)],
+            inside: false,
+            min_dist: 1.99,
+        };
+        let moves = vec![
+            vec![[0.0, -1.5], [10.0, -1.5]],
+            vec![[10.0, -1.5], [10.0, -2.0]],
+            vec![[10.0, -2.0], [0.0, -2.0]],
+        ];
+        let blind = cut_leads(&moves, &reference, 0.01, 0.1, 2, None);
+        assert_eq!(blind.len(), 1, "without the check the gouge is a lead");
+        let kept = cut_leads(&moves, &reference, 0.01, 0.1, 2, Some(&g));
+        assert_eq!(kept.len(), 3, "the gouge stays and fails the comparison");
+        // A lead from far out is still a lead.
+        let ok = vec![
+            vec![[-5.0, -5.0], [0.0, -2.0]],
+            vec![[0.0, -2.0], [10.0, -2.0]],
+        ];
+        assert_eq!(cut_leads(&ok, &reference, 0.01, 0.1, 2, Some(&g)).len(), 1);
+    }
+
+    #[test]
+    fn each_ring_has_its_own_coverage_and_air_is_left_out() {
+        let rings = [
+            sq(10.0),
+            vec![[2.0, 2.0], [8.0, 2.0], [8.0, 8.0], [2.0, 8.0]],
+        ];
+        let outer: Vec<P2> = vec![
+            [0.0, 0.0],
+            [10.0, 0.0],
+            [10.0, 10.0],
+            [0.0, 10.0],
+            [0.0, 0.0],
+        ];
+        let c = coverage_each(&rings, &[&outer], 0.01, 0.1, None);
+        assert!(c[0] > 0.99 && c[1] < 0.01, "{c:?}");
+        let air = Air {
+            axis: 0,
+            sign: 1.0,
+            limit: 5.0,
+        };
+        let half: Vec<P2> = vec![[0.0, 0.0], [5.0, 0.0], [5.0, 10.0], [0.0, 10.0], [0.0, 0.0]];
+        let c = coverage_each(&rings[..1], &[&half], 0.01, 0.1, Some(air));
+        assert!(c[0] > 0.97, "{c:?}");
     }
 }

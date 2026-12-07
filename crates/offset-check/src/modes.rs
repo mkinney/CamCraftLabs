@@ -10,7 +10,7 @@ use crate::cases::{CaseFile, CatalogCase};
 use crate::compare::{Diff, compare};
 use crate::geom::{Loop, P2};
 use crate::offset::{Reference, Region};
-use crate::paths::{self, Air, Worst};
+use crate::paths::{self, Air, Gouge, Worst};
 use crate::run::{describe, picture, tol};
 
 /// What one comparison found: the numbers, one line for each disagreement,
@@ -107,8 +107,20 @@ fn picture_chains(op: &Op) -> Vec<Loop> {
         .collect()
 }
 
+/// What keeps a comparison honest at the ends of a path: the air beyond an
+/// open side, and the gouge test for leads.
+#[derive(Clone, Copy)]
+pub(crate) struct Guard<'a> {
+    pub(crate) air: Option<Air>,
+    pub(crate) gouge: Option<&'a Gouge>,
+}
+
+/// The share of each ring that a `rings` case wants cut when the case file
+/// says nothing: the rest allows for the links between rings and the leads.
+const RING_COVERAGE: f64 = 0.9;
+
 /// `on` and `rings`: each cutting chain, lead-in and lead-out cut off, lies
-/// on the reference loops.
+/// on the reference loops. In `rings` mode each ring is also cut.
 pub(crate) fn on_mode(
     f: &CaseFile,
     c: &CatalogCase,
@@ -116,10 +128,12 @@ pub(crate) fn on_mode(
     reg: &Region,
     refs: &[(Reference, Vec<Loop>)],
     link_max: f64,
-    air: Option<Air>,
+    guard: Guard,
 ) -> Found {
+    let Guard { air, gouge } = guard;
     let (t, d) = (f.tolerance.hausdorff, f.tolerance.density);
     let lead = c.max_lead_moves.unwrap_or(2);
+    let rings = c.mode == "rings";
     let mut fd = Found {
         ok: !op.chains.is_empty(),
         ..Found::default()
@@ -140,11 +154,11 @@ pub(crate) fn on_mode(
                 .cloned()
                 .collect();
             in_air += ch.moves.len() - ground.len();
-            let kept = paths::cut_leads(&ground, loops, t, d, lead);
+            let kept = paths::cut_leads(&ground, loops, t, d, lead, gouge);
             cut += ground.len() - kept.len();
             let (polys, links) = paths::without_links(kept, loops, t, d, link_max);
             cut_links += links;
-            if c.min_coverage.is_some() {
+            if rings || c.min_coverage.is_some() {
                 let own: Vec<Vec<P2>> = polys.iter().map(|p| p.to_vec()).collect();
                 match by_z.iter_mut().find(|(z, _)| *z == ch.z) {
                     Some((_, v)) => v.extend(own),
@@ -169,7 +183,28 @@ pub(crate) fn on_mode(
                     .get_or_insert_with(|| open_picture(c, reg, *r, loops, w, &picture_chains(op)));
             }
         }
-        if let Some(min) = c.min_coverage {
+        if rings {
+            // Each ring is cut: a missing ring leaves the wall its stock.
+            let min = c.min_coverage.unwrap_or(RING_COVERAGE);
+            let all: Vec<&[P2]> = by_z
+                .iter()
+                .flat_map(|(_, p)| p.iter().map(Vec::as_slice))
+                .collect();
+            let each = paths::coverage_each(loops, &all, t, 0.1, air);
+            let lowest = each.iter().copied().fold(1.0, f64::min);
+            covers.push(format!("{} lowest ring {:.1}%", r.name(), lowest * 100.0));
+            for (i, cv) in each.iter().enumerate().filter(|(_, cv)| **cv < min) {
+                fd.ok = false;
+                fd.details.push(format!(
+                    "ring {} of {} of the {} reference is cut for {:.1}% of its length; at least {:.0}% is needed",
+                    i + 1,
+                    each.len(),
+                    r.name(),
+                    cv * 100.0,
+                    min * 100.0
+                ));
+            }
+        } else if let Some(min) = c.min_coverage {
             let best = by_z
                 .iter()
                 .map(|(_, p)| {
@@ -198,7 +233,7 @@ pub(crate) fn on_mode(
         if covers.is_empty() {
             String::new()
         } else {
-            format!(", best Z level covers {}", covers.join(", "))
+            format!(", coverage: {}", covers.join(", "))
         }
     );
     fd
@@ -213,6 +248,7 @@ pub(crate) fn inside_mode(
     op: &Op,
     reg: &Region,
     refs: &[(Reference, Vec<Loop>)],
+    air: Option<Air>,
 ) -> Found {
     let (t, d) = (f.tolerance.hausdorff, f.tolerance.density);
     let polys: Vec<&[P2]> = op
@@ -232,15 +268,10 @@ pub(crate) fn inside_mode(
     for (r, loops) in refs {
         let out = paths::outside_region(&polys, loops, d);
         fd.worst = fd.worst.max(out.dist);
-        // An open end has no wall: its boundary is not one to reach.
-        let reach = if c.open_side.is_some() {
-            Worst::default()
-        } else {
-            paths::reach(loops, &polys, d.max(0.25))
-        };
-        if c.open_side.is_none() {
-            reaches.push(format!("{} {:.3}", r.name(), reach.dist));
-        }
+        // An open end has no wall: the boundary in the air beyond it is left
+        // out; the walls that remain are measured.
+        let reach = paths::reach(loops, &polys, d.max(0.25), air);
+        reaches.push(format!("{} {:.3}", r.name(), reach.dist));
         let far = c.reach.is_some_and(|lim| reach.dist > lim);
         if out.dist > t || far {
             fd.ok = false;

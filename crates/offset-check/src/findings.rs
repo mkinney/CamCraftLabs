@@ -9,7 +9,7 @@ use findings::{Confidence, Finding, Location, Severity, Source, Suggestion, Why}
 use crate::run::{Row, Status};
 
 const TOOL: &str = "offset-check";
-const DOC: &str = "docs/decisions/24-offset-check.md";
+const DOC: &str = "docs/decisions/24-offset-check-catalog.md";
 
 fn source() -> Source {
     Source {

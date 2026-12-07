@@ -8,10 +8,10 @@ use std::path::Path;
 use crate::camproj::{self, Op};
 use crate::cases::{CaseFile, CatalogCase, operation_circle, slot_region};
 use crate::geom::Loop;
-use crate::modes::{inside_mode, loops_mode, on_mode};
+use crate::modes::{Guard, inside_mode, loops_mode, on_mode};
 use crate::obj::{extreme, floor_region, open_side};
 use crate::offset::{Reference, Region, offset};
-use crate::paths::Air;
+use crate::paths::{Air, Gouge};
 use crate::run::{Row, Status};
 
 /// The regions to offset. One for most boundaries; a sketch gives one for
@@ -86,18 +86,32 @@ fn rings(
     Err("more than 200 rings: is the stepover near zero?".into())
 }
 
-/// The spacing of the rings of a `rings` case.
+/// The spacing of the rings of a `rings` case. A `step_param` is a fraction
+/// of the tool diameter (0 to 1); a value outside that range is probably in
+/// mm and is refused. `stepover` is in mm.
 fn ring_step(c: &CatalogCase, op: &Op) -> Result<f64, String> {
     let (key, k) = match &c.step_param {
         Some(p) => (p.as_str(), op.tool_diameter),
         None => ("stepover", 1.0),
     };
-    let step = op.params[key].as_f64().map(|s| s * k).filter(|s| *s > 0.0);
+    let raw = op.params[key].as_f64();
+    if c.step_param.is_some() && raw.is_some_and(|s| s > 1.0) {
+        return Err(format!(
+            "rings: {key} is {raw:?}; a step_param is a fraction of the tool diameter, not mm"
+        ));
+    }
+    let step = raw.map(|s| s * k).filter(|s| *s > 0.0);
     step.ok_or_else(|| format!("rings: the operation has no {key}"))
 }
 
 pub fn run_catalog(f: &CaseFile, c: &CatalogCase, dir: &Path) -> Result<Row, String> {
+    let sag = f.tolerance.sag;
+    let text =
+        fs::read_to_string(dir.join(&c.camproj)).map_err(|e| format!("{}: {e}", c.camproj))?;
+    let op = camproj::read(&text, &c.op, sag)?;
     if c.boundary == "none" {
+        // The operation must exist even if it makes no offset path: a renamed
+        // operation is an error row, not a quiet "not an offset".
         // The case file refused a `none` without a reason (CaseFile::parse).
         return Ok(Row {
             name: c.name.clone(),
@@ -108,10 +122,6 @@ pub fn run_catalog(f: &CaseFile, c: &CatalogCase, dir: &Path) -> Result<Row, Str
             svg: None,
         });
     }
-    let sag = f.tolerance.sag;
-    let text =
-        fs::read_to_string(dir.join(&c.camproj)).map_err(|e| format!("{}: {e}", c.camproj))?;
-    let op = camproj::read(&text, &c.op, sag)?;
     let regs = regions(f, c, &op, &text, dir)?;
     let reg = drawn(&regs);
     let air = match (&c.open_side, &c.obj) {
@@ -128,6 +138,22 @@ pub fn run_catalog(f: &CaseFile, c: &CatalogCase, dir: &Path) -> Result<Row, Str
         "outside" => reach,
         _ => 0.0,
     };
+    // A lead must not cut into the model: on the wrong side of the boundary,
+    // or nearer to it than the tool reach.
+    let gouge = match c.side.as_str() {
+        "edge" => None,
+        side => Some(Gouge {
+            boundary: std::iter::once(reg.outer.clone())
+                .chain(reg.holes.iter().cloned())
+                .collect(),
+            inside: side == "inside",
+            min_dist: (reach - f.tolerance.hausdorff).max(0.0),
+        }),
+    };
+    let guard = Guard {
+        air,
+        gouge: gouge.as_ref(),
+    };
     let refs: Vec<(Reference, Vec<Loop>)> = Reference::ALL
         .iter()
         .map(|&r| {
@@ -143,10 +169,10 @@ pub fn run_catalog(f: &CaseFile, c: &CatalogCase, dir: &Path) -> Result<Row, Str
         })
         .collect::<Result<_, String>>()?;
     let fd = match c.mode.as_str() {
-        "on" => on_mode(f, c, &op, &reg, &refs, 0.0, air),
+        "on" => on_mode(f, c, &op, &reg, &refs, 0.0, guard),
         // A link from one ring to the next is up to two ring spacings long.
-        "rings" => on_mode(f, c, &op, &reg, &refs, 2.0 * ring_step(c, &op)?, air),
-        "inside" => inside_mode(f, c, &op, &reg, &refs),
+        "rings" => on_mode(f, c, &op, &reg, &refs, 2.0 * ring_step(c, &op)?, guard),
+        "inside" => inside_mode(f, c, &op, &reg, &refs, air),
         _ => loops_mode(f, c, &op, &reg, &refs)?,
     };
     let status = match (fd.ok, &c.triage) {

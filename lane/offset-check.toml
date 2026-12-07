@@ -187,9 +187,12 @@ boundary = "obj_floor"
 obj = "2d/adaptive-pocket/model/adaptive-pocket.obj"
 floor_z = 6.0
 open_side = "+x"
+# NOTE: open_extend and step_param below are read off CamCraft's own output, so
+# they are NOT independent of CamCraft: this case cannot find a wrong ring
+# spacing or a wrong open-end extension. See docs/decisions/24-offset-check-catalog.md.
 open_extend = 4.5    # read off the outermost ring: CamCraft closes the open end 1.5 mm past the tool radius
-mode = "rings"
-step_param = "optimal_load"   # the rings are optimal_load x tool diameter apart; `stepover` (2 mm) is not used
+mode = "rings"       # each ring must also be cut (90% of its length, air left out)
+step_param = "optimal_load"   # a fraction: the rings are optimal_load x tool diameter apart; `stepover` (2 mm) is not used
 
 [[catalog]]
 name = "catalog/2d/contour-tabs 2D Contour1"
