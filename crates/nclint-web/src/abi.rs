@@ -1,0 +1,71 @@
+//! The WebAssembly interface: plain exported functions and one shared buffer each way, so
+//! there is no wasm-bindgen. Original design.
+//!
+//! JavaScript calls `input_buffer(n)` to get the address of an `n`-byte area in the module's
+//! memory, writes the UTF-8 text there, then calls `lint(control_len, program_len)` (the
+//! control id first, the program right after it) or `controls()`. Each returns the length of
+//! the JSON result, which is read at `output_ptr()`.
+
+use std::cell::RefCell;
+
+use crate::report::{controls_json, lint_json};
+
+thread_local! {
+    static INPUT: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
+    static OUTPUT: RefCell<String> = const { RefCell::new(String::new()) };
+}
+
+const BAD_SIZE: &str = r#"{"ok":false,"error":"input is not the size that was announced"}"#;
+const BAD_UTF8: &str = r#"{"ok":false,"error":"the program is not UTF-8 text"}"#;
+
+fn set_output(text: String) -> usize {
+    let len = text.len();
+    OUTPUT.with(|o| *o.borrow_mut() = text);
+    len
+}
+
+/// Makes the input area `len` bytes long and returns its address.
+#[unsafe(no_mangle)]
+pub extern "C" fn input_buffer(len: usize) -> *const u8 {
+    INPUT.with(|b| {
+        let mut b = b.borrow_mut();
+        b.clear();
+        b.resize(len, 0);
+        b.as_ptr()
+    })
+}
+
+/// The address of the last result.
+#[unsafe(no_mangle)]
+pub extern "C" fn output_ptr() -> *const u8 {
+    OUTPUT.with(|o| o.borrow().as_ptr())
+}
+
+/// The controls with rule sets, as JSON. Returns the JSON length.
+#[unsafe(no_mangle)]
+pub extern "C" fn controls() -> usize {
+    set_output(controls_json())
+}
+
+/// Lints the program in the input area. The area holds the control id (`control_len` bytes)
+/// followed by the program (`program_len` bytes). Returns the JSON length.
+#[unsafe(no_mangle)]
+pub extern "C" fn lint(control_len: usize, program_len: usize) -> usize {
+    let out = INPUT.with(|b| {
+        let b = b.borrow();
+        let Some(end) = control_len
+            .checked_add(program_len)
+            .filter(|e| *e <= b.len())
+        else {
+            return BAD_SIZE.to_string();
+        };
+        match (
+            std::str::from_utf8(&b[..control_len]),
+            std::str::from_utf8(&b[control_len..end]),
+        ) {
+            (Ok(control), Ok(program)) => lint_json(control, program),
+            _ => BAD_UTF8.to_string(),
+        }
+    });
+    set_output(out)
+}

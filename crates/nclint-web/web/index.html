@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- The page of nc-lint web (CamCraftLabs#27): original design; the rules are our own control facts. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>nc-lint web: check a G-code program in your browser</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>nc-lint web</h1>
+<p class="lead">Check a G-code program against the rules of your control's dialect. Each finding names the manual and the page that the rule comes from.</p>
+<p class="privacy"><strong>Your program stays on your computer.</strong> The checker runs in this page as WebAssembly. Nothing is uploaded, and the page has no tracking and no cookies.</p>
+
+<section>
+<label for="control">Control</label>
+<select id="control"></select>
+
+<div id="drop" class="drop">
+<label for="file">Drop a program file here, choose one</label>
+<input id="file" type="file" accept=".nc,.ngc,.gcode,.txt,.tap,.cnc,text/plain">
+<span>or paste it below.</span>
+</div>
+
+<label for="program">Program</label>
+<textarea id="program" rows="14" spellcheck="false" placeholder="%&#10;O0001&#10;G21 G90 G54&#10;..."></textarea>
+<div class="buttons">
+<button id="check" type="button">Check</button>
+<button id="example" type="button">Load a program with seeded faults</button>
+</div>
+</section>
+
+<section aria-live="polite">
+<h2>Findings</h2>
+<p id="status">Loading the checker...</p>
+<ol id="findings"></ol>
+</section>
+
+<footer>
+<p><strong>Findings are advice, not a guarantee.</strong> A program with no findings can still be wrong, and a finding can be wrong for your machine. Check your control's manual before you run a program.</p>
+<p>Not affiliated with any control maker or CAM vendor. Control and product names are used only to say which rules apply.</p>
+<p><strong>Provenance.</strong> The rules are control facts that we wrote in our own words from the controls' published manuals (for behaviour only), each with its document and page. No manual is included. Nothing comes from the code, posts or output of other CAM software. The checker is part of <a href="https://github.com/mkinney/CamCraftLabs" rel="noopener noreferrer">CamCraftLabs</a>, utilities for <a href="https://github.com/NeoTech/Camcraft" rel="noopener noreferrer">CamCraft</a>, under the Apache License 2.0.</p>
+</footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

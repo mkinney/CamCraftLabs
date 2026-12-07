@@ -287,3 +287,68 @@ fn a_batch_over_the_cap_is_refused_before_the_confirmation() {
     assert!(a.message.contains("at most"), "{}", a.message);
     std::fs::remove_dir_all(&dir).expect("rm");
 }
+
+#[test]
+fn toolpath_view_draws_before_and_after_plots_for_a_changed_program() {
+    let dir = fixture("plot");
+    let mut a = app(&dir);
+    keys(&mut a, "/13");
+    a.key(KeyCode::Enter);
+    keys(&mut a, "v");
+    assert_eq!(a.mode, Mode::Toolpath);
+    let s = screen(&a);
+    assert!(s.contains("examples/catalog/2d/slots/slots.nc"), "{s}");
+    assert!(
+        s.contains("before (main)") && s.contains("after (head)"),
+        "{s}"
+    );
+    assert!(
+        s.chars().any(|c| ('\u{2801}'..='\u{28ff}').contains(&c)),
+        "{s}"
+    );
+    // j scrolls the view: the first line leaves the screen
+    let row = |s: &str| s.lines().position(|l| l.contains("before (main)"));
+    let before = row(&s).expect("header row");
+    keys(&mut a, "j");
+    let s2 = screen(&a);
+    assert_eq!(row(&s2), Some(before - 1), "{s2}");
+    // a class A card has no plot and says so
+    let mut a = app(&dir);
+    keys(&mut a, "/11");
+    a.key(KeyCode::Enter);
+    a.key(KeyCode::Enter);
+    keys(&mut a, "v");
+    let s = screen(&a);
+    assert!(s.contains("no posted program changed"), "{s}");
+    std::fs::remove_dir_all(&dir).expect("rm");
+}
+
+#[test]
+fn toolpath_view_titles_with_the_program_path_and_names_an_empty_side() {
+    let dir = std::env::temp_dir().join(format!("review-tui-title-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    // a path with `__` in it: the title must come from the card, not the file name
+    let path = "examples/catalog/2d/a__b/new.nc";
+    let base = Tree::new();
+    let h: Tree = [(path.to_string(), "G0 X1 Y1\nG1 X5 Y5\n".to_string())].into();
+    let hd = head(31);
+    let (c, diffs) = build(&Inputs {
+        pr: 31,
+        head: &hd,
+        base: "b",
+        base_tree: &base,
+        head_tree: &h,
+        pr_json: None,
+        lint: None,
+    })
+    .expect("build");
+    write(&card_dir(&dir, 31, &hd), &c, &diffs).expect("write");
+    let mut a = app(&dir);
+    a.key(KeyCode::Enter);
+    keys(&mut a, "v");
+    assert_eq!(a.mode, Mode::Toolpath);
+    let s = screen(&a);
+    assert!(s.contains(&format!("=== {path}")), "{s}");
+    assert!(s.contains("(no feed move in XY)"), "{s}");
+    std::fs::remove_dir_all(&dir).expect("rm");
+}
