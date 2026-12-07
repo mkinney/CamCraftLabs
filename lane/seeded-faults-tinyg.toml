@@ -34,8 +34,8 @@ what = "arc with no centre or radius"
 rule = "TINYG-05"
 file = "crates/app/tests/golden/nc/tinyg/drill_peck.nc"
 find = "\nM8\n"
-replace = "\nM8\nG93\n"
-what = "G93 with no F"
+replace = "\nM8\nG93 F10\nG1 X0\n"
+what = "G1 under G93 with no F in its block"
 
 [[fault]]
 rule = "TINYG-06"

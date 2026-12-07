@@ -107,16 +107,21 @@
       "any_of": [
         "F"
       ],
-      "fact": "Inverse time feed mode G93 needs an F word in the block that sets it.",
+      "fact": "In inverse time feed mode G93, every G1, G2 or G3 move, written or modal, needs a positive F word in its own block.",
       "id": "TINYG-05",
       "kind": "requires_word",
+      "positive": true,
       "source": {
         "doc": "TinyG wiki",
         "page": 5
       },
+      "state": "inverse_time",
       "triggers": [
-        "G93"
-      ]
+        "G1",
+        "G2",
+        "G3"
+      ],
+      "when": "motion"
     },
     {
       "any_of": [
@@ -145,6 +150,7 @@
       "fact": "The probing move G38.2 cannot run in inverse time feed mode G93; the control answers with status 143.",
       "id": "TINYG-07",
       "kind": "forbidden_while",
+      "same_block": true,
       "source": {
         "doc": "TinyG wiki",
         "page": 30

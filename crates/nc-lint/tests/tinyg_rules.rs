@@ -32,6 +32,28 @@ fn probing_is_refused_in_inverse_time_mode_only() {
 }
 
 #[test]
+fn inverse_time_needs_a_positive_f_on_each_move_not_on_the_g93_line() {
+    // False error before the fix: G93 alone, the move has its F.
+    assert!(!fires("G93\nG1 X1 F10\n", "TINYG-05"));
+    // Real error before the fix: a modal move with no F in its block.
+    assert!(fires("G93 F10\nG1 X1\nG1 X2\n", "TINYG-05"));
+    assert!(fires("G93\nG1 X1 F-1\n", "TINYG-05"));
+    assert!(!fires("G94\nG1 X1\n", "TINYG-05"));
+}
+
+#[test]
+fn probing_in_the_same_block_as_g93_is_refused() {
+    assert!(fires("G93 G38.2 Z-5 F10\n", "TINYG-07"));
+}
+
+#[test]
+fn g80_then_g53_is_not_checked_today() {
+    // Known limit (decision 26, 4a): the engine has no "no G0/G1 active" state.
+    // If a later engine change adds the check, update this pin and the record together.
+    assert!(!fires("G80\nG53 Z0\n", "TINYG-08"));
+}
+
+#[test]
 fn g53_with_g0_in_the_block_is_allowed_after_an_arc() {
     assert!(!fires("G3 X1 Y1 I0 J1 F10\nG53 G0 Z0\n", "TINYG-08"));
     assert!(fires("G3 X1 Y1 I0 J1 F10\nG53 Z0\n", "TINYG-08"));
