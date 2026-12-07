@@ -57,3 +57,4 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 | CamCraftLabs#2 | ncfacts v0: JSONL claims keyed by control/subject/qualifier/predicate, audited pilot export, serde loader | [2-ncfacts-schema.md](2-ncfacts-schema.md) |
 | CamCraftLabs#39 | Support-tiers prototype: Python rules as tests, generated post list with the CamCraft commit, software checks apart from the tier, form plus intake script, local static page | [39-support-tiers.md](39-support-tiers.md) |
 | CamCraftLabs#2 | ncfacts full export: 92 more controls in 7 batches, pilot audit rules, one decision file per batch | [2-ncfacts-batch-1.md](2-ncfacts-batch-1.md) |
+| CamCraftLabs#2 | ncfacts merge CLI: claims unioned by key, disagreements flagged and kept, coverage per control | [2-ncfacts-merge.md](2-ncfacts-merge.md) |
