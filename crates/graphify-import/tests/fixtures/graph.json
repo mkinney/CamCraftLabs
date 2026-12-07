@@ -9,7 +9,9 @@
     {"id": "n_log", "label": "log1_helper", "file_type": "code", "source_file": "crates/util/src/log.rs", "source_location": "L3", "community": 2},
     {"id": "n_word", "label": "plan_g830x", "file_type": "code", "source_file": "crates/util/src/plan.rs", "source_location": "L9", "community": 2},
     {"id": "n_end", "label": "write_end", "file_type": "code", "source_file": "crates/post/src/m30.rs", "source_location": "L1", "community": 0},
-    {"id": "n_sub", "label": "emit_g83.1_variant", "file_type": "code", "source_file": "crates/post/src/drill2.rs", "source_location": "L77", "community": 0}
+    {"id": "n_sub", "label": "emit_g83.1_variant", "file_type": "code", "source_file": "crates/post/src/drill2.rs", "source_location": "L77", "community": 0},
+    {"id": "n_arc", "label": "emit_g03_arc", "file_type": "code", "source_file": "crates/post/src/arc.rs", "source_location": "L20", "community": 0},
+    {"id": "n_rapid", "label": "G00 rapid", "file_type": "code", "source_file": "crates/post/src/rapid.rs", "source_location": "L2", "community": 0}
   ],
   "links": [
     {"source": "n_emit_drill", "target": "n_linear", "relation": "calls", "confidence": "EXTRACTED"},
