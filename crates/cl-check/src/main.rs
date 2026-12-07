@@ -11,6 +11,12 @@ const USAGE: &str =
     "usage: cl-check run --cases <cases.toml> --camcraft <checkout> --host <ssh-host|local>
                     [--case <name>]... [--no-cl] [--no-sim] [--json <file>] [--limit <n>]
                     [--format brief|text|markdown|json]
+       cl-check multiaxis --case <case.toml> [--limit <n>] [--format brief|text|markdown|json]
+
+multiaxis checks a simultaneous 4/5-axis program in pure Rust (no containers):
+gouge of the flutes against the part mesh, and the holder and fixtures against
+the part, the stock and the tool. The case file names the machine (.mch), the
+program, the part mesh, the tool and the fixtures (pilot/clcheck/multiaxis/).
 
 Runs, per case: the drop-cutter check of the posted NC program, the same
 check of CamCraft's CL moves (--no-cl skips it), and the CAMotics cut-stock
@@ -31,11 +37,62 @@ fn main() -> ExitCode {
     }
 }
 
+/// `cl-check multiaxis`: one case file, no containers.
+fn multiaxis(args: &[String]) -> Result<bool, String> {
+    use cl_check::multiaxis::{case, check::Tolerances, report as ma};
+    let (mut path, mut limit, mut format) = (None, 20usize, String::from("brief"));
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        let mut val = || {
+            it.next()
+                .cloned()
+                .ok_or_else(|| format!("{a} needs a value\n{USAGE}"))
+        };
+        match a.as_str() {
+            "--case" => path = Some(val()?),
+            "--limit" => limit = val()?.parse().map_err(|e| format!("--limit: {e}"))?,
+            "--format" => {
+                format = val()?;
+                if !["brief", "text", "markdown", "json"].contains(&format.as_str()) {
+                    return Err(format!("--format: brief, text, markdown or json\n{USAGE}"));
+                }
+            }
+            _ => return Err(format!("unknown argument {a}\n{USAGE}")),
+        }
+    }
+    let path = path.ok_or_else(|| USAGE.to_string())?;
+    let (c, out) = case::run_file(std::path::Path::new(&path))?;
+    if format == "brief" {
+        print!("{}", ma::text(&c.name, &out, limit));
+    } else {
+        let tol = Tolerances {
+            gouge: c.tolerance.gouge,
+            clearance: c.tolerance.clearance,
+        };
+        let all: Vec<_> = out
+            .findings
+            .iter()
+            .map(|f| ma::shared(f, &c.name, &c.nc, &tol))
+            .collect();
+        match format.as_str() {
+            "text" => all
+                .iter()
+                .for_each(|f| println!("{}", findings::render_text(f))),
+            "markdown" => println!("{}", findings::render_markdown(&all)),
+            _ => println!("{}", findings::Report::new(all).to_json()?),
+        }
+    }
+    Ok(out.findings.is_empty())
+}
+
 fn real_main() -> Result<bool, String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let Some((cmd, rest)) = args.split_first() else {
         return Err(USAGE.into());
     };
+    if cmd == "multiaxis" {
+        return multiaxis(rest);
+    }
     if cmd != "run" {
         return Err(USAGE.into());
     }
