@@ -20,7 +20,8 @@ fn part(x: f64, z: f64) -> Value {
 
 fn tool() -> Value {
     json!({ "name": "T", "kind": "tool", "tool": {
-        "kind": "end_mill", "diameter": 6.0, "flute_len": 15.0, "number": 1 } })
+        "kind": "end_mill", "diameter": 6.0, "flute_len": 15.0, "feed": 1800.0, "rpm": 9500.0,
+        "flutes": 4, "number": 1 } })
 }
 
 fn op(name: &str, order: i64, kind: &str) -> Value {
