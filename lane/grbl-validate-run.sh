@@ -18,8 +18,13 @@ val=/gr/grbl/grbl-sim/gvalidate.exe
 
 while IFS= read -r f; do
   # The validator reads to the end of the input; a last line without a
-  # newline would be lost, so the sent text always ends with one.
-  { cat "$f"; printf '\n'; } > /tmp/in.nc
+  # newline would be lost, so the sent text always ends with one (and a file
+  # that has one gets no extra empty line, which Grbl would answer too).
+  # The program pause M0 is removed from the sent text: Grbl holds at M0 until
+  # a person presses cycle start, and the validator never returns. The line
+  # keeps its place, so each line still gets one answer.
+  { cat "$f"; [ -z "$(tail -c1 "$f")" ] || printf '\n'; } \
+    | sed -E 's/(^|[^A-Za-z])M0([^0-9.]|$)/\1\2/g' > /tmp/in.nc
   if timeout "${GRBL_VALIDATE_TIMEOUT:-20}" "$val" -o "$f.resp" /tmp/in.nc > /dev/null 2> "$f.pos"; then
     :
   else
