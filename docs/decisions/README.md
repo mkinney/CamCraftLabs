@@ -26,6 +26,7 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 
 | Issue | Decision | File |
 |---|---|---|
+| CamCraftLabs#26 | Grbl-family read-back in the lane: validator of grbl-sim (Grbl's own parser in check mode) replaces the streamed simulator, M0 stripped, comparison lets a move to the reached place use no row, 9-entry noise list (error 20), non-blocking `grbl-readback` job, 70 goldens at 0 untriaged; no FluidNC or Carvera rules (no verified facts) | [26-grbl-readback-lane.md](26-grbl-readback-lane.md) |
 | CamCraftLabs#44 | Discord bot: `/helpwanted`, `/report`, `/ican-help` wired to the help asks of CamCraftLabs#40; links pre-fill pick-list values checked against the forms; no token, no new dependency; `/machinability` and `/audit` left | [44-discord-bot-help-commands.md](44-discord-bot-help-commands.md) |
 | CamCraftLabs#22 | cl-check lathe, second slice: separate pure-Rust 2D check (insert shape against the turned profile), insert offsets read off the posted data, per-operation windows with named unreachable points, refusal over guessing, own data in CI and the five turning catalog cases at 0 findings | [22-cl-check-lathe.md](22-cl-check-lathe.md) |
 | CamCraftLabs#27 | nc-lint web: engine as WebAssembly with a hand-written C interface, plain HTML and JS, CSP plus a test for no upload, built and tested in CI, deployment steps written and not run | [27-nclint-web.md](27-nclint-web.md) |

@@ -84,7 +84,7 @@ noisy=$(grep -c ': noise\[' "$report" || true)
   echo
   echo "Unexplained issues:"
   echo
-  grep ': issue ' "$report" | sed 's/^/- /' || echo "(none)"
+  if [ "$unexplained" -eq 0 ]; then echo "(none)"; else grep ': issue ' "$report" | sed 's/^/- /'; fi
 } > "$out/grbl-readback.md"
 cat "$out/grbl-readback.md"
 [ "$unexplained" -eq 0 ]
