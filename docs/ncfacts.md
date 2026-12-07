@@ -42,7 +42,19 @@ Text fields have no leading or trailing space and no control characters. Unknown
 - **Trust levels** from CamCraftLabs#2 (`page-checked`, `independent-extraction-agrees`, `machine-confirmed`): `verified: yes` maps to `page-checked`. v1 widens the enum.
 - **Model / family and firmware version** as key dimensions: today the control id carries the family (`fanuc-0if-mc`), and `qualifier` carries the rest.
 - **Method** (how the claim was extracted): today implied by `extractor`.
-- **Merge CLI** and **CI intake checks** beyond the loader: the loader test (`crates/ncfacts/tests/data.rs`) already loads every committed file, pins the fact count of each control, and fails on any rule break. The copied-text check (below) is not in CI: it needs the text of the cited pages, which are private (see the decision file).
+- **CI intake checks** beyond the loader: the loader test (`crates/ncfacts/tests/data.rs`) already loads every committed file, pins the fact count of each control, and fails on any rule break. The copied-text check (below) is not in CI: it needs the text of the cited pages, which are private (see the decision file).
+
+## Merge
+
+`cargo run -p ncfacts -- merge <A> <B> [--out DIR] [--thin N]` reads two fact sets (each a `.jsonl` file or a data directory), matches claims by key, and prints:
+
+- **matched**: claims in both sets (same key, object, source and page), and keys where both sets claim the same objects;
+- **added from B**: claims under keys only B holds, and claims that give a known key a new source or page;
+- **only in A**: claims under keys only A holds;
+- **disagreements**: a shared key whose object sets differ, with the objects only A has, only B has, and both have. Both are kept; a person decides;
+- **coverage**: claims, subjects and predicates for each control in the merged set; a control with fewer than `--thin` claims (default 10) is marked THIN.
+
+The merged set holds every claim of both sets, and `--out DIR` writes it as `<control>.jsonl` files in the sorted form above. Nothing is overwritten. Tests and fixtures: `crates/ncfacts/tests/merge.rs`, `crates/ncfacts/tests/merge/{a,b}`.
 
 ## Intake rules (content, not checkable by the loader)
 

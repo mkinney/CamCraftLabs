@@ -1,0 +1,4 @@
+{"control":"demo","subject":"G43","qualifier":"","predicate":"in_modal_group","object":"8","source":"Demo manual","pdf_page":3,"extractor":"person","verified":"yes","extracted_at":"2026-12-06"}
+{"control":"demo","subject":"G43","qualifier":"","predicate":"in_modal_group","object":"8","source":"Other manual","pdf_page":9,"extractor":"person","verified":"yes","extracted_at":"2026-12-06"}
+{"control":"demo","subject":"G49","qualifier":"","predicate":"cancels","object":"G44","source":"Other manual","pdf_page":9,"extractor":"person","verified":"yes","extracted_at":"2026-12-06"}
+{"control":"demo","subject":"G90","qualifier":"","predicate":"in_modal_group","object":"3","source":"Other manual","pdf_page":2,"extractor":"person","verified":"yes","extracted_at":"2026-12-06"}
