@@ -26,6 +26,7 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 
 | Issue | Decision | File |
 |---|---|---|
+| CamCraftLabs#56 | Hygiene checks: one script per tool over a shared-object clone, shared findings form, semver against a fixed release type, polite cached lychee, proposed configs from a triaged baseline | [56-hygiene-checks.md](56-hygiene-checks.md) |
 | CamCraftLabs#46 | nc-sim step 1 (Tormach 770MX): rules from ncfacts (unknown code = not simulated), machine values marked unconfirmed, rs274 comparison on goldens and seeded faults | [46-nc-sim-step1.md](46-nc-sim-step1.md) |
 | CamCraftLabs#20 | refs and formulas part 1: 106 confirmed open-access citations, 5 formula facts with a property-tested crate, a harness against CamCraft's own functions | [20-refs-formulas.md](20-refs-formulas.md) |
 | CamCraftLabs#28 | Velocity council 2026-12-06 published: answers as received apart from sanitization, ideas tracked in one checklist issue, raw data and scripts not published | [28-council-2026-12-06.md](28-council-2026-12-06.md) |
