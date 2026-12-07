@@ -1,0 +1,25 @@
+[package]
+name = "discord-bot"
+version = "0.1.0"
+description = "Discord interactions endpoint: slash commands for the Labs tools that are merged"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+ncfacts = { path = "../ncfacts" }
+nc-lint = { path = "../nc-lint" }
+findings = { path = "../findings" }
+formulas = { path = "../formulas" }
+serde_json = "1"
+toml = "0.8"
+# Checks Discord's Ed25519 request signature (pure Rust; the only way to authenticate
+# an interactions request). Version 2 line, verify_strict only.
+ed25519-dalek = { version = "2", default-features = false, features = ["std"] }
+# A small blocking HTTP server for the local test endpoint (no async runtime).
+tiny_http = "0.12"
+
+[[bin]]
+name = "discord-bot"
+path = "src/main.rs"

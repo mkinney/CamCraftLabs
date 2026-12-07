@@ -13,6 +13,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`nc-sim`](docs/nc-sim.md) | Data-driven simulator of an NC control (rules from `ncfacts`, machine as a file); first machine Tormach 770MX with PathPilot, checked against `rs274` and seeded faults | Step 1 in review (CamCraftLabs#46) |
 | [`never-crash`](docs/never-crash.md) | Property and fuzz tests that check CamCraft's never-crash rule through its public crates | In review |
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) from accepted reports, with software checks beside it | Prototype, local page only (CamCraftLabs#39) |
+| [`discord-bot`](#discord-bot) | Slash commands on Discord for the Labs tools that are merged (local test endpoint only) | In review |
 | [`support-status`](#support-status) | Where each post and machine stands, what is missing, and what a user with that machine can do to help; machines, capabilities and materials | Prototype, local page only (CamCraftLabs#40) |
 | [`mutation-check`](docs/mutation-check.md) | Asks whether the tests of a CamCraft PR would notice a wrong changed line (`cargo-mutants` on the diff), and reports in the shared findings form | In review (replay on 11 merged PRs in the doc) |
 | [`hygiene`](hygiene/README.md) | Links, spelling, dependency licences and advisories, and semver checks over a CamCraft ref, in the shared findings form | Baseline done ([report](docs/hygiene-baseline.md), CamCraftLabs#56) |
@@ -98,6 +99,28 @@ Facts are in `data/ncfacts/<control>.jsonl`, one fact for each line. Each fact h
 
 A prototype of the support rating that NeoTech/Camcraft#5157 researches. The record is `data/support/support.toml` (accepted reports, none yet: every shipped post is Pending). `python3 -I support/build_page.py` builds a static page in `site-out/support/` on your computer; nothing is published. Rules, issue form, intake script and the software-checks column are in [`docs/support-tiers.md`](docs/support-tiers.md). Tests: `python3 -I -m unittest discover -s support -p 'test_*.py'`.
 
+### discord-bot
+
+An HTTP interactions endpoint for a Discord bot (no gateway connection). It checks Discord's request signature, answers only the caller (ephemeral) by default, limits each user and server, and holds no token. It is not deployed and no bot exists yet: it runs on this computer for tests.
+
+| Command | Does | Waits for | State |
+|---|---|---|---|
+| `/support <post> [feature]` | Support tier by feature, the nc-lint check (not a tier) | #39 (merged); help asks: #40 is merged, not wired in yet | Ready |
+| `/ncfact <control> <code>` | Cited facts for a G or M code (document and page) | ncfacts (#2, #32) | Ready |
+| `/formula <name> ...` | Scallop height and stepover, chip thinning, rpm, feed, with the source | #20 | Ready |
+| `/nclint <file> <control>` | Lints an attached program; findings in the #34 form; the file is not kept | nc-lint, #34 | Ready; the attachment download is not built yet |
+| `/helpwanted`, `/report`, `/ican-help` | Help asks and pre-filled forms | #40 (merged; not wired in yet) | Not ready yet |
+| `/machinability <file>` | Score and findings for an attached model | #33 (merged; not wired in yet) | Not ready yet |
+| `/audit <file>` | Project review of an attached `.camproj` | #19 (merged; not wired in yet) | Not ready yet |
+
+Commands that are not ready are not registered; if one is called anyway, the bot says "not ready yet".
+
+```sh
+cargo run -p discord-bot -- commands > commands.json            # the registration JSON (nothing is sent to Discord)
+DISCORD_PUBLIC_KEY=<64 hex characters> cargo run -p discord-bot -- serve --root .   # 127.0.0.1:8787, POST /interactions
+```
+
+Decisions: [docs/decisions/44-discord-bot.md](docs/decisions/44-discord-bot.md).
 ### support-status
 
 Next to the tiers: `data/support/status.toml` holds, for each shipped post, its stage, what is missing and the help asks (air cut, measured part, control check, machine data, manual pages, review), each with what we send, what we need, the time and a safety note. `python3 -I support/ask_message.py <ask id>` prints a ready-to-send message (it sends nothing). The report form and the "I can help" form use pick lists (vendor, model, control, machine type, capabilities, material) with "Other (type it)"; machines that users type become candidates in `data/support/candidates.toml`. The local page filters machines by type, capability, vendor, control, tier, stage and material. The public data names no person. See [`docs/support-status.md`](docs/support-status.md).
