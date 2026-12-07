@@ -258,7 +258,7 @@ pub enum Check {
 }
 
 /// The rule files that ship with the crate: `(control id, JSON text)`.
-const BUILTIN: [(&str, &str); 7] = [
+const BUILTIN: [(&str, &str); 8] = [
     ("fanuc-0if-mc", include_str!("../rules/fanuc-0if-mc.json")),
     ("grbl", include_str!("../rules/grbl.json")),
     ("grblhal", include_str!("../rules/grblhal.json")),
