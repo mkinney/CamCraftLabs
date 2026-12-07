@@ -39,6 +39,23 @@ impl Reply {
     }
 }
 
+impl Reply {
+    /// The body that edits the "working" message: only the text (the ephemeral flag was
+    /// set when the bot answered "working" and cannot change now).
+    pub fn to_followup(&self) -> Value {
+        json!({ "content": clip(&self.text), "allowed_mentions": { "parse": [] } })
+    }
+}
+
+/// The answer "working" (response type 5): the result follows as an edit.
+pub fn deferred(public: bool) -> Value {
+    if public {
+        json!({ "type": 5 })
+    } else {
+        json!({ "type": 5, "data": { "flags": 64 } })
+    }
+}
+
 /// Cuts text to Discord's limit at a line end, and says so.
 pub fn clip(text: &str) -> String {
     if text.chars().count() <= MAX_CHARS {
