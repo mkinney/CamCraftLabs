@@ -1,4 +1,5 @@
 #!/bin/sh
+# Original work; calls cargo-semver-checks as an external program (CamCraftLabs#56).
 # Breaking API changes in the public crates against a baseline revision.
 # Usage: check-semver.sh <tree> <out> <baseline-rev> [package...]
 # The tree must come from export-tree.sh (it has the history of the baseline).

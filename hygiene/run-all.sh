@@ -24,8 +24,8 @@ mkdir -p "$out"
 out=$(CDPATH= cd -- "$out" && pwd)
 tree=$(mktemp -d "${TMPDIR:-/tmp}/hygiene-tree.XXXXXX")
 rmdir "$tree"
-sha=$("$HY_DIR/export-tree.sh" "$clone" "$ref" "$tree")
 trap 'rm -rf "$tree"' EXIT
+sha=$("$HY_DIR/export-tree.sh" "$clone" "$ref" "$tree")
 echo "$sha" >"$out/commit.txt"
 for c in $(echo "$only" | tr ',' ' '); do
   echo "hygiene: $c" >&2

@@ -1,4 +1,5 @@
 #!/bin/sh
+# Original work; calls cargo-audit as an external program (CamCraftLabs#56).
 # Security advisories for the locked dependencies, by cargo-audit.
 # Usage: check-audit.sh <tree> <out>
 # HY_CONFIG=proposed (default) passes the ids in config/audit-ignore.

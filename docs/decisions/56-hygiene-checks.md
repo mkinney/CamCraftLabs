@@ -7,7 +7,7 @@
 - *Fixed semver release type.* cargo-semver-checks normally takes the release type from the version numbers. CamCraft's 0.29 to 0.30 counts as a major change, so the baseline run skipped all 279 lints and passed everything. `HY_SEMVER_RELEASE` (default `minor`) now says which release type to check against.
 - *Advisories in cargo-audit only.* cargo-deny runs only licences, bans and sources, so the advisory database is read once.
 - *One finding per item.* cargo-semver-checks lists an item once for each path that reaches it, and cargo-deny reports an unlicensed crate both as an error and as a warning. Each now gives one finding.
-- *Local paths removed.* `lib.sh` removes the local path of the tree from every tool output, so reports hold only repository paths.
+- *Local paths removed.* `lib.sh` removes the path of the tree (logical and physical), of the output directory and of the home directory from every tool output, so reports hold only repository paths.
 - *Polite lychee.* lychee keeps its cache outside the throwaway tree, so a second run within 7 days does not ask a cached URL again. The bare run is always offline. Each host gets one request at a time, at most one per second, with no retries.
 - *Site links.* lychee leaves local links of Zola pages (`@/`, static paths) and Tera templates to a check of the built site, because they cannot be resolved from the sources. In the baseline they were 449 of the 456 local errors.
 

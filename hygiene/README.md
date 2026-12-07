@@ -42,8 +42,9 @@ in the throwaway tree. So no URL is asked more than once per run, and a
 cached answer is not asked again for a week. Autodesk and HSMWorks hosts
 are excluded (clean room: no request, no read).
 
-Reports hold repository paths only: `lib.sh` removes the local path of the
-tree from every tool output.
+Reports hold repository paths only: `lib.sh` removes the path of the tree
+(logical and physical), of the output directory and of the home directory
+(shown as `~`) from every tool output.
 
 ## Tests
 

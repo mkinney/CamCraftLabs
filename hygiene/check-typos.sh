@@ -1,4 +1,5 @@
 #!/bin/sh
+# Original work; calls typos as an external program (CamCraftLabs#56).
 # Misspellings in docs and code comments. Usage: check-typos.sh <tree> <out>
 . "$(dirname "$0")/lib.sh"
 hy_need typos typos-cli

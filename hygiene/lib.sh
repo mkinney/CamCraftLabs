@@ -32,11 +32,22 @@ hy_run() {
   return 0
 }
 
-# hy_strip <file>: removes the absolute path of the tree (cwd) from a tool
-# output, so that reports hold repository paths only, never a local path.
+# hy_esc <path>: escapes a path for use as a literal in a sed pattern.
+hy_esc() {
+  printf '%s' "$1" | sed 's|[][\.*^$|/]|\\&|g'
+}
+
+# hy_strip <file>: removes local paths from a tool output, so that reports hold
+# repository paths only: the tree (logical and physical, they differ on macOS),
+# the output directory (CARGO_TARGET_DIR) and the home directory (cargo
+# registry paths, shown as ~).
 hy_strip() {
   [ -f "$1" ] || return 0
-  sed "s|$PWD/||g" "$1" >"$1.tmp" && mv "$1.tmp" "$1"
+  p1=$(hy_esc "$PWD")
+  p2=$(hy_esc "$(pwd -P)")
+  p3=$(hy_esc "$(CDPATH= cd -- "$(dirname -- "$1")" && pwd -P)")
+  p4=$(hy_esc "${HOME:-/nonexistent}")
+  sed -e "s|$p1/||g" -e "s|$p2/||g" -e "s|$p3/||g" -e "s|$p4|~|g" "$1" >"$1.tmp" && mv "$1.tmp" "$1"
 }
 
 # hy_need <command> <cargo-package>: stops with a clear message when a tool is missing.

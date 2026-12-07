@@ -16,7 +16,7 @@ cargo-semver-checks 0.52.0. Times are wall-clock seconds on one laptop.
 |---|---|---|---|---|---|
 | typos | 5,238 | 67 | 11 (+29 to mark or fix) | 0.4 s | pre-merge |
 | cargo-deny (licences, bans, sources) | 740 | 76 | 30 (one fix) | 1.3 s | pre-merge |
-| cargo-audit | 19 | 16 | 4 vulnerabilities, 3 yanked | 1.0 s (+ advisory DB fetch) | nightly (and pre-merge on `Cargo.lock` changes) |
+| cargo-audit | 19 | 16 | 4 vulnerabilities (1 real, 3 config), 3 yanked | 1.0 s (+ advisory DB fetch) | nightly (and pre-merge on `Cargo.lock` changes) |
 | lychee, local links | 456 | 7 | 7 | 0.2 s | pre-merge (offline) |
 | lychee, remote links | 16 | 10 | 5 URLs | 6 min 48 s | weekly |
 | cargo-semver-checks | 0 (all lints off, see below) | 3 | 3 | 11 min 41 s (9 crates, cold build) | nightly and before a cut |

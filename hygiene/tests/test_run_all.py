@@ -54,7 +54,10 @@ class RunAll(unittest.TestCase):
         git(self.clone, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "base")
         git(self.clone, "tag", "v0.1.0")
         self.env = dict(os.environ, PATH=bindir + os.pathsep + os.environ["PATH"], HY_FIX=SEEDED,
-                        HY_CACHE=os.path.join(self.tmp, "cache"))
+                        HY_CACHE=os.path.join(self.tmp, "cache"),
+                        TMPDIR=os.path.join(self.tmp, "scratch"))
+        # the throwaway tree is made under TMPDIR, so a leaked tree path is under self.tmp
+        os.mkdir(self.env["TMPDIR"])
 
     def run_all(self, out, *extra):
         return subprocess.run(["sh", os.path.join(HY, "run-all.sh"), self.clone, "HEAD", out, *extra],
@@ -79,12 +82,22 @@ class RunAll(unittest.TestCase):
             path = os.path.join(out, name)
             if os.path.isfile(path):
                 with open(path, errors="replace") as fh:
-                    self.assertNotIn(self.tmp, fh.read(), name)
+                    text = fh.read()
+                for local in (self.tmp, os.path.realpath(self.tmp), "hygiene-tree."):
+                    self.assertNotIn(local, text, name)
         self.assertTrue(os.path.exists(os.path.join(self.tmp, "cache", "lycheecache")))
         typo = [f for f in report["findings"] if f["tool"] == "hygiene-typos"][0]
         self.assertEqual(typo["location"]["file"], "docs/a.md")
 
-    def test_clone_is_untouched_and_testdata_not_checked_out(self):
+    def test_export_tree_leaves_testdata_out(self):
+        dest = os.path.join(self.tmp, "exported")
+        r = subprocess.run(["sh", os.path.join(HY, "export-tree.sh"), self.clone, "HEAD", dest],
+                           env=self.env, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse(os.path.exists(os.path.join(dest, "testdata")))
+        self.assertTrue(os.path.exists(os.path.join(dest, "crates", "post", "Cargo.toml")))
+
+    def test_clone_is_untouched(self):
         head = subprocess.run(["git", "-C", self.clone, "rev-parse", "HEAD"], capture_output=True, text=True).stdout
         r = self.run_all(os.path.join(self.tmp, "out"), "--only", "typos")
         self.assertEqual(r.returncode, 0, r.stderr)

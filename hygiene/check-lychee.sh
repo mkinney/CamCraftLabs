@@ -1,4 +1,5 @@
 #!/bin/sh
+# Original work; calls lychee as an external program (CamCraftLabs#56).
 # Broken links in docs, site and READMEs. Usage: check-lychee.sh <tree> <out>
 # Polite by design (see config/lychee.toml): every URL is asked once (no
 # retries, duplicates merged, a cache), two requests at a time, a pause per

@@ -1,4 +1,5 @@
 #!/bin/sh
+# Original work; calls cargo-deny as an external program (CamCraftLabs#56).
 # Licences, bans and sources by cargo-deny. Usage: check-deny.sh <tree> <out>
 # Advisories are left to check-audit.sh, so the advisory database is read once.
 . "$(dirname "$0")/lib.sh"

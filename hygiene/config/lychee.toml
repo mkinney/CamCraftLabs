@@ -25,5 +25,7 @@ exclude = [
   # sites that answer 403 to any automated request (baseline 2026-12-06)
   'haascnc\.com', 'studylib\.net', 'intel\.com/content/www/us/en/download-center',
 ]
+# 429 (rate limited) counts as OK: we do not retry, to stay polite. With the
+# 7-day cache, a rate-limited link is therefore recorded as OK for a week.
 accept = ["200..=204", "429"]
 user_agent = "camcraftlabs-hygiene"
