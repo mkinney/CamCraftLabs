@@ -6,7 +6,8 @@ use serde_json::{Value, json};
 
 fn tool(name: &str, number: i64) -> Value {
     json!({ "name": name, "kind": "tool", "tool": {
-        "kind": "end_mill", "diameter": 6.0, "flute_len": 15.0, "feed": 1800.0, "number": number } })
+        "kind": "end_mill", "diameter": 6.0, "flute_len": 15.0, "feed": 1800.0, "rpm": 9500.0, "flutes": 4,
+        "number": number } })
 }
 
 fn op(name: &str, tool: &str, stepdown: f64, feed: f64) -> Value {

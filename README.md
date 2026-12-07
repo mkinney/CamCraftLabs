@@ -11,9 +11,9 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`findings`](#findings-shared-form) | The one report form that all tools share | Merged; nc-lint and cl-check emit it; the formula checks remain (CamCraftLabs#34) |
 | [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | Merged: 96 controls. More controls and the merge tools remain (CamCraftLabs#2) |
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | Part 1 merged (CamCraftLabs#6) |
-| [`camcraft-audit`](#camcraft-audit) | An MCP server that audits posted programs and saved projects | `audit_nc` and a first `audit_project` merged. `audit_toolpath` and more project rules remain (CamCraftLabs#19) |
+| [`camcraft-audit`](#camcraft-audit) | An MCP server that audits posted programs and saved projects | `audit_nc` and `audit_project` (13 rules) merged. `audit_toolpath` and more project rules (value ranges with citations, stick-out, documentation) remain (CamCraftLabs#19) |
 | [`nc-sim`](#nc-sim) | Data-driven simulator of an NC control; first machine Tormach 770MX | Step 1 merged. Steps 2 to 5 remain (CamCraftLabs#46) |
-| [`cl-check`](#cl-check) | Independent gouge check of 3-axis toolpaths | Pilot merged ([report](docs/clcheck-report.md)). 3+2 and indexed 4th axis: first slice in review (CamCraftLabs#22); lathe remains. Simultaneous 4/5-axis (`cl-check multiaxis`, parry3d): first slice in review (CamCraftLabs#23) |
+| [`cl-check`](#cl-check) | Independent gouge check of 3-axis toolpaths | Pilot merged ([report](docs/clcheck-report.md)). 3+2 and indexed 4th axis: first slice merged, lathe (`cl-check lathe`) in review (CamCraftLabs#22). Simultaneous 4/5-axis (`cl-check multiaxis`, parry3d): first slice in review (CamCraftLabs#23) |
 | [`offset-check`](#offset-check) | Independent check of CamCraft's 2D offsets against Clipper2 and i_overlay | First slice in review: slot case, hard cases, seeded faults (CamCraftLabs#24); pockets and contours remain |
 | [`never-crash`](#never-crash) | Property and fuzz tests for CamCraft's never-crash rule | Merged, runs nightly (CamCraftLabs#25) |
 | [`mutation-check`](#mutation-check) | Asks whether the tests of a CamCraft PR would notice a wrong changed line | Merged (CamCraftLabs#55) |
@@ -24,7 +24,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) | Prototype, local page only (CamCraftLabs#39) |
 | [`support-status`](#support-status) | Where each post and machine stands, and how a user can help | Merged, local page only (CamCraftLabs#40) |
 | [`discord-bot`](#discord-bot) | Slash commands on Discord for the merged tools | Local test endpoint only, not deployed (CamCraftLabs#44) |
-| [`graphify-import`](#graphify-import) | Reads a local graphify code graph and links ncfacts to the code that names them | First slice merged (reader, linker; CamCraftLabs#58) |
+| [`graphify-import`](#graphify-import) | Reads a local graphify code graph and links ncfacts to the code that names them | Reader, linker and queries (`emits`, `touches`); kb links remain (CamCraftLabs#58) |
 | [`camcraft-nclint`, `camcraft-ncfacts`](docs/fold-in.md) | The fold-in form of `nc-lint` and `ncfacts`: two libraries that are copied into CamCraft's `crates/`, and a CI job that does the copy into a CamCraft clone and runs check, clippy and tests there | Merged when PR for CamCraftLabs#10 lands; see the [fold-in guide](docs/fold-in.md) |
 | [Model ranking by swarm role](docs/models/2026-12-06/README.md) | Which model fits which CamCraft swarm role: score 0-100, cost and time per task for 16 models in 9 roles, a recommended model and a cheap alternative per role, local models, and a [method](docs/models/2026-12-06/method.md) with scripts to rerun it. Information for choosing models, not a trust rule | Published 2026-12-06 (CamCraftLabs#61) |
 
@@ -128,7 +128,7 @@ Facts are in `data/ncfacts/<control>.jsonl`, one fact for each line, for 96 cont
 
 ### camcraft-audit
 
-An MCP server (stdio) that audits a posted program (`audit_nc`) or a saved `.camproj` (`audit_project`), and answers in the shared findings form. `audit_project` has a first set of five tool and operation rules. `audit_toolpath` is not built. Setup in CamCraft: [docs/camcraft-audit.md](docs/camcraft-audit.md).
+An MCP server (stdio) that audits a posted program (`audit_nc`) or a saved `.camproj` (`audit_project`), and answers in the shared findings form. `audit_project` has 13 rules: tools, operations, setup and order, spindle speed and feeds present, and stepover (rule list in the guide). `audit_toolpath` is not built. Setup in CamCraft: [docs/camcraft-audit.md](docs/camcraft-audit.md).
 
 ```sh
 cargo build --release -p camcraft-audit
@@ -156,7 +156,9 @@ An independent check that a posted 3-axis toolpath does not gouge the part. It u
 cargo run --release -p cl-check -- run --cases pilot/clcheck/cases.toml --camcraft <checkout> --host local
 ```
 
-Indexed work (3+2 and 4th axis): each tool axis is checked as 3-axis work in its own frame, with the rotary axes read from the machine in the project (case flag `indexed = true`, [decisions](docs/decisions/22-cl-check-indexed.md)). Remains: the lathe and the OpenCAMLib run of the indexed case (CamCraftLabs#22), and the catalog cases of simultaneous 4/5-axis (CamCraftLabs#23).
+Indexed work (3+2 and 4th axis): each tool axis is checked as 3-axis work in its own frame, with the rotary axes read from the machine in the project (case flag `indexed = true`, [decisions](docs/decisions/22-cl-check-indexed.md)). Remains: the OpenCAMLib run of the indexed case (CamCraftLabs#22), and the catalog cases of simultaneous 4/5-axis (CamCraftLabs#23).
+
+Lathe (second slice of CamCraftLabs#22): `cl-check lathe --case pilot/clcheck/lathe/stub.toml` moves the insert shape (round nose, form tool or blade) along the posted G00/G01 moves and compares it with the part's turned profile: gouge, rapid gouge and leftover, in Rust with no container. The five turning catalog cases of CamCraft run with 0 findings, and seeded faults are caught at their NC line. Threading, arcs and canned cycles are not checked (refused or skipped with a note). Method and limits: [docs/clcheck-lathe.md](docs/clcheck-lathe.md); results: [pilot/clcheck/results/lathe-catalog.txt](pilot/clcheck/results/lathe-catalog.txt); decisions: [22-cl-check-lathe.md](docs/decisions/22-cl-check-lathe.md).
 
 Simultaneous 4/5-axis (first slice): `cl-check multiaxis --case pilot/clcheck/multiaxis/case.toml` reads the machine (`.mch`), turns the posted rotary moves into tool poses, and tests the flutes against the part mesh (gouge) and the shank, holder and tool against the part, stock and fixtures, in Rust with parry3d and no container. Method, limits and run time: [docs/clcheck-multiaxis.md](docs/clcheck-multiaxis.md); decisions: [23-cl-check-multiaxis.md](docs/decisions/23-cl-check-multiaxis.md).
 
@@ -270,6 +272,8 @@ Reads the `graph.json` of a local `graphify-out/` folder (refuses a bad one with
 ```sh
 cargo run -p graphify-import -- check <graphify-out>
 cargo run -p graphify-import -- link --graph <graphify-out> --facts data/ncfacts [--control haas-ngc-mill]
+cargo run -p graphify-import -- emits G83 --graph <graphify-out> --facts data/ncfacts   # which code names this fact
+cargo run -p graphify-import -- touches <node-id|label> --graph <graphify-out> --facts data/ncfacts   # which facts this node names
 ```
 
 ## Words and acronyms

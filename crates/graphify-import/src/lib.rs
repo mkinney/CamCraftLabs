@@ -3,11 +3,13 @@
 
 mod graph;
 mod link;
+mod query;
 
 use std::fmt;
 
 pub use graph::{Edge, Graph, Node, SUPPORTED_FORMAT, load_dir, parse};
-pub use link::{Link, Method, code_tokens, link_facts, table};
+pub use link::{Link, Method, code_tokens, fact_codes, fact_id, link_facts, table};
+pub use query::{emitters, touches};
 
 /// A read or format error with a clear message. Never a panic.
 #[derive(Debug)]
