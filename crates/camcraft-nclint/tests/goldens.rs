@@ -29,7 +29,12 @@ fn fanuc_goldens(dir: &std::path::Path) -> Vec<(String, String)> {
     let mut out = Vec::new();
     for entry in std::fs::read_dir(dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display())) {
         let path = entry.unwrap_or_else(|e| panic!("{e}")).path();
-        if path.extension().is_some_and(|x| x == "nc") && path.is_file() {
+        let name = path.file_name().map(|n| n.to_string_lossy().into_owned());
+        // `synth_<post>.nc` goldens belong to other posts, except the Fanuc one.
+        let fanuc = name
+            .as_deref()
+            .is_some_and(|n| n == "synth_fanuc.nc" || !n.starts_with("synth_"));
+        if fanuc && path.extension().is_some_and(|x| x == "nc") && path.is_file() {
             let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{e}"));
             out.push((
                 path.file_name().unwrap().to_string_lossy().into_owned(),
