@@ -71,7 +71,7 @@ test("the page makes no request except to its own files", async () => {
     const js = await readFile(join(dir, name), "utf8");
     assert.doesNotMatch(
       js,
-      /XMLHttpRequest|sendBeacon|WebSocket|EventSource|new Image|importScripts|import\(|innerHTML|insertAdjacentHTML|document\.write|eval\(|new Function|navigator\[|window\.open|\.assign\(|location\s*=[^=]|\.src\s*=|\.href\s*=\s*["'`]?(https?:|\/\/)/,
+      /XMLHttpRequest|sendBeacon|WebSocket|EventSource|new Image|importScripts|import\(|innerHTML|insertAdjacentHTML|document\.write|eval\(|new Function|navigator\[|window\.open|\.assign\(|location\.(href\s*=|replace\()|location\s*=[^=]|\.src\s*=|\.href\s*=\s*["'`]?(https?:|\/\/)/,
       name,
     );
     for (const m of js.matchAll(/fetch\(([^)]*)\)/g)) {
