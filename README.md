@@ -20,6 +20,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill (STEP in; score, findings, MCP tool `analyze_part`) | First check set, no web page yet (CamCraftLabs#33) |
 | [`review-card`, `review-tui`](docs/review-tui.md) | Evidence card of a CamCraft PR head (output diff, risk class, checks, reviews) and a terminal UI for the maintainer's merge decisions; sign, hold and ask are dry runs | In review (CamCraftLabs#31, part 1 and the dry-run TUI) |
 | `cl-check` | Independent gouge check of 3-axis toolpaths | Pilot in review ([PR #21](https://github.com/mkinney/CamCraftLabs/pull/21), [report](docs/clcheck-report.md)) |
+| `graphify-import` | Reads a local graphify code graph and links ncfacts to the code that names them | First slice in review (reader, linker) |
 | [`refs`, `formulas`](docs/refs.md) | Open-access references and published formula facts as data; a crate of the formulas, and a harness that checks CamCraft's own functions against them | In review (CamCraftLabs#20, part 1; [results](harness/camcraft-oracle/results.md)) |
 
 ### nc-lint
@@ -125,6 +126,15 @@ Decisions: [docs/decisions/44-discord-bot.md](docs/decisions/44-discord-bot.md).
 
 Next to the tiers: `data/support/status.toml` holds, for each shipped post, its stage, what is missing and the help asks (air cut, measured part, control check, machine data, manual pages, review), each with what we send, what we need, the time and a safety note. `python3 -I support/ask_message.py <ask id>` prints a ready-to-send message (it sends nothing). The report form and the "I can help" form use pick lists (vendor, model, control, machine type, capabilities, material) with "Other (type it)"; machines that users type become candidates in `data/support/candidates.toml`. The local page filters machines by type, capability, vendor, control, tier, stage and material. The public data names no person. See [`docs/support-status.md`](docs/support-status.md).
 
+### graphify-import
+
+Reads the `graph.json` of a local `graphify-out/` folder (refuses a bad one with a clear error) and links ncfacts to code nodes that name the same G or M code. The graph is local input only and is never committed. Usage and limits are in `docs/graphify-import.md`.
+
+```sh
+cargo run -p graphify-import -- check <graphify-out>
+cargo run -p graphify-import -- link --graph <graphify-out> --facts data/ncfacts [--control haas-ngc-mill]
+```
+
 ## Words and acronyms
 
 | Term | Meaning |
@@ -139,6 +149,7 @@ Next to the tiers: `data/support/status.toml` holds, for each shipped post, its 
 | Golden | A stored, reviewed output file that a test compares with new output |
 | Gouge | A cut into the finished part that should not happen |
 | GPL, LGPL | Copyleft open-source licences: code under them that is copied or linked brings their terms with it. We only run such tools as separate programs |
+| graphify | A tool that builds a graph of a code repository (files, functions, calls, concepts) in a local `graphify-out/` folder. `graphify-import` reads that graph and links it to ncfacts and, later, to a kb. The graph is local input, never published |
 | kb | A library of manuals and other documents with search, from which ncfacts are taken. A user's own kb stays on the user's computer |
 | MCP | Model Context Protocol: the interface that agents use to drive CamCraft without its window |
 | MSRV | Minimum supported Rust version (1.95, the same as CamCraft) |

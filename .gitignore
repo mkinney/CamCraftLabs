@@ -6,3 +6,6 @@
 /site-out
 __pycache__/
 /.hy
+
+# graphify output is local input only (CamCraftLabs#58); never committed
+graphify-out/

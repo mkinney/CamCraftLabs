@@ -1,0 +1,18 @@
+[package]
+name = "graphify-import"
+version = "0.1.0"
+description = "Reads a local graphify graph and links ncfacts to the code nodes that name them"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+# serde_json: the graph is JSON (node-link form); the same reader that ncfacts uses.
+serde_json = "1"
+# The facts to link: the ncfacts crate of this workspace.
+ncfacts = { path = "../ncfacts" }
+
+[[bin]]
+name = "graphify-import"
+path = "src/main.rs"
