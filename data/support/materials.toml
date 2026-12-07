@@ -1,0 +1,50 @@
+# Materials for reports and help asks (CamCraftLabs#40, the owner's addition of 2026-12-06).
+#
+# A tier on one material does not prove another. A report names the material it
+# was done in: a grade from this list, or "Other (type it)" with the text. The
+# form's drop-down shows "family: grade". For wire and sinker EDM, and for
+# plasma, laser and waterjet, the reporter adds the thickness in the notes.
+
+[[family]]
+name = "aluminium"
+grades = ["6061", "7075", "cast", "other"]
+
+[[family]]
+name = "steel"
+grades = ["mild (1018)", "4140", "tool steel", "hardened (HRC in the notes)"]
+
+[[family]]
+name = "stainless"
+grades = ["303", "304", "316", "17-4"]
+
+[[family]]
+name = "cast iron"
+grades = ["any"]
+
+[[family]]
+name = "titanium"
+grades = ["any"]
+
+[[family]]
+name = "brass and bronze"
+grades = ["any"]
+
+[[family]]
+name = "copper"
+grades = ["any"]
+
+[[family]]
+name = "plastics"
+grades = ["acetal (POM)", "nylon", "acrylic", "HDPE", "PEEK", "other"]
+
+[[family]]
+name = "wood and wood products"
+grades = ["hardwood", "softwood", "MDF", "plywood"]
+
+[[family]]
+name = "composites"
+grades = ["carbon fibre", "G10/FR4"]
+
+[[family]]
+name = "foam and tooling board"
+grades = ["any"]

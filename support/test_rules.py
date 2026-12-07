@@ -7,6 +7,7 @@ that keeps it and expects none. The committed data files must pass all rules.
 """
 
 import copy
+import json
 import os
 import subprocess
 import sys
@@ -29,7 +30,7 @@ NOTE = "The maintainers cut a measured part (CamCraft maintainers, 2026)."
 def row(**kw):
     base = dict(post=POST, machine="Tormach 770MX", control="PathPilot 770MX", nc_software="PathPilot 2.4",
                 feature="3-axis-contour", tier="Silver", evidence="air-cut", release="0.9.0",
-                post_hash=HASH[POST], tester="handle", notes="")
+                post_hash=HASH[POST], tester="handle", notes="", materials=["aluminium: 6061"])
     base.update(kw)
     return base
 
@@ -125,12 +126,12 @@ class Staleness(unittest.TestCase):
     def test_cli_fails_on_a_changed_post_and_leaves_the_files_alone(self):
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
-            for name in ("posts.toml", "software-checks.toml"):
+            for name in sorted(x.name for x in DATA.glob("*.toml") if x.name != "support.toml"):
                 (d / name).write_text((DATA / name).read_text(encoding="utf-8"), encoding="utf-8")
             posts = (d / "posts.toml").read_text(encoding="utf-8").replace(HASH[POST], "0" * 64)
             (d / "posts.toml").write_text(posts, encoding="utf-8")
             r = row()
-            lines = ["schema = 1", "", "[[report]]"] + [f'{k} = "{v}"' for k, v in r.items()]
+            lines = ["schema = 1", "", "[[report]]"] + [f"{k} = {json.dumps(v)}" for k, v in r.items()]
             (d / "support.toml").write_text("\n".join(lines) + "\n", encoding="utf-8")
             before = (d / "support.toml").read_text(encoding="utf-8")
             page = str(d / "out.html")

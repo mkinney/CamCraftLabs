@@ -1,0 +1,1336 @@
+# Support status: where each post stands and how a user can help (CamCraftLabs#40).
+#
+# One [[status]] row for each shipped post (data/support/posts.toml) and one or more [[ask]]
+# rows of help wanted. Public data: it names posts, machines, controls and asks only. The list of
+# people and their machines is private and is not in this repository; no row names a person.
+#
+# [[status]]
+#   stage        one of: no post | post exists | software checks pass | read-back on a simulator |
+#                air cut | measured part. A test checks it against the software checks and the reports.
+#   missing      short list. The items that the data itself shows (no accepted report, no machine file,
+#                no golden program, no nc-lint result, no read-back result) must be listed; add the rest.
+#   open_issues  references like CamCraftLabs#N or NeoTech/Camcraft#N; only issues that name this post.
+#   last_update  the date of the row; release: the CamCraft commit the row was made against.
+# [[ask]]
+#   id, post, type (air-cut | measured-part | control-check | machine-data | manual-pages | review),
+#   who (the ask in plain words), we_send, we_need, time, safety: all required.
+#   Optional: machine, control, capability (capabilities.toml), material (materials.toml), status.
+#   A cutting ask names the air cut first in its safety note. An ask never requests another CAM
+#   product's output or post, and holds no address or link: the sender adds how to reply.
+
+schema = 1
+
+[[status]]
+post = "Fanuc"
+stage = "software checks pass"
+missing = ["no accepted report from a real control", "no machine file"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "Haas"
+stage = "post exists"
+missing = ["no accepted report from a real control", "rs274 read-back shows differences that are not yet resolved (see software-checks.toml)", "4th axis not tested"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "Siemens 840D"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no machine file", "no nc-lint result", "no read-back result"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "Siemens 810M"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no nc-lint result", "no read-back result"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "Heidenhain"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no machine file", "no nc-lint result", "no read-back result"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "Mazak"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no machine file", "no nc-lint result", "no read-back result"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "Tormach PathPilot"
+stage = "software checks pass"
+missing = ["no accepted report from a real control", "no nc-lint result", "4th axis not tested"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "grblHAL"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no nc-lint result", "no read-back result", "4th axis not tested"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "TinyG"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no nc-lint result", "no read-back result"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "LinuxCNC"
+stage = "software checks pass"
+missing = ["no accepted report from a real control", "no nc-lint result"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "Grbl 1.1"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no nc-lint result", "no read-back result", "Grbl simulator read-back is not reliable yet (CamCraftLabs#26)"]
+open_issues = ["CamCraftLabs#26"]
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "FluidNC"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no nc-lint result", "no read-back result"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "Doosan DNM"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no nc-lint result", "no read-back result", "4th axis not tested"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "Makera Carvera"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no nc-lint result", "no read-back result"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "Mach4"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no nc-lint result", "no read-back result", "4th axis not tested"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "RichAuto DSP A11"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no machine file", "no nc-lint result", "no read-back result"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "Mach3"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no machine file", "no nc-lint result", "no read-back result"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "Heidenhain Klartext"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no golden program", "no nc-lint result", "no read-back result"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "Fanuc Lathe"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no machine file", "no nc-lint result", "no read-back result"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "Tormach PathPilot Lathe"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no nc-lint result", "no read-back result"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "Tormach PathPilot Plasma"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no nc-lint result", "no read-back result"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "Generic ISO Wire EDM"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no machine file", "no nc-lint result", "no read-back result"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "Sodick Wire EDM (Mark 21)"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no machine file", "no nc-lint result", "no read-back result"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "Sodick Wire EDM (LN2W)"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no nc-lint result", "no read-back result", "condition codes of the machine file are examples, not figures from the control's condition table"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "Agie Wire EDM (AgieVision)"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no machine file", "no nc-lint result", "no read-back result"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "G-EDM Wire EDM"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no nc-lint result", "no read-back result", "the machine file is a template"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "Sinker EDM (ISO)"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no machine file", "no nc-lint result", "no read-back result", "the machine file is a template"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[status]]
+post = "Grbl 1.1 Laser"
+stage = "post exists"
+missing = ["no accepted report from a real control", "no nc-lint result", "no read-back result"]
+open_issues = []
+last_update = "2026-12-06"
+release = "CamCraft main 49a77a95ad9a"
+
+[[ask]]
+id = "fanuc-control-check"
+post = "Fanuc"
+type = "control-check"
+who = "Do you have a machine that runs the Fanuc post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 6 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "fanuc-review"
+post = "Fanuc"
+type = "review"
+who = "Do you know the Fanuc control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "fanuc-machine-data"
+post = "Fanuc"
+type = "machine-data"
+who = "Do you have a machine that runs the Fanuc post? Send its travels, rpm range, tool changer and options, or a table that it exports (about 20 minutes)."
+we_send = "a blank list of the fields we need (travels, rpm range, tool changer, options, units)"
+we_need = "the values from your machine's own screens or manual; for an EDM, the condition table exported from the machine"
+time = "about 20 minutes"
+safety = "Reading values only: nothing is run on a machine. Remove serial numbers and licence data before you send a table."
+
+[[ask]]
+id = "haas-control-check"
+post = "Haas"
+type = "control-check"
+who = "Do you have a machine that runs the Haas post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 19 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "haas-air-cut"
+post = "Haas"
+type = "air-cut"
+machine = "HAAS DM-1"
+who = "Do you have a machine that runs the Haas post? Run a short test program above the part and tell us what happens (about 30 minutes)."
+we_send = "a short test program for a contour and a drilled hole, posted with this post, and a one-page checklist"
+we_need = "yes or no for each checklist line, the alarm text if the control stopped, and the SHA-256 of the post file you used"
+time = "about 30 minutes"
+safety = "Do an air cut: run it well above the part, or with no work on the table, with feed override low and a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "haas-measured-part"
+post = "Haas"
+type = "measured-part"
+capability = "3-axis"
+material = "aluminium: 6061"
+who = "Do you have a machine that runs the Haas post and a piece of 6061 aluminium? Cut the test part and measure the listed features (about 2 hours)."
+we_send = "the test part drawing, a posted program for it, and the list of features to measure"
+we_need = "the measured value of each listed feature, the tool and the feeds you used, and the SHA-256 of the post file"
+time = "about 2 hours (cutting and measuring)"
+safety = "Do the air cut of this post first and check that it passes. Feed override low for the first minutes, a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "haas-review"
+post = "Haas"
+type = "review"
+who = "Do you know the Haas control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "siemens-840d-control-check"
+post = "Siemens 840D"
+type = "control-check"
+who = "Do you have a machine that runs the Siemens 840D post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 19 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "siemens-840d-review"
+post = "Siemens 840D"
+type = "review"
+who = "Do you know the Siemens 840D control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "siemens-840d-machine-data"
+post = "Siemens 840D"
+type = "machine-data"
+who = "Do you have a machine that runs the Siemens 840D post? Send its travels, rpm range, tool changer and options, or a table that it exports (about 20 minutes)."
+we_send = "a blank list of the fields we need (travels, rpm range, tool changer, options, units)"
+we_need = "the values from your machine's own screens or manual; for an EDM, the condition table exported from the machine"
+time = "about 20 minutes"
+safety = "Reading values only: nothing is run on a machine. Remove serial numbers and licence data before you send a table."
+
+[[ask]]
+id = "siemens-810m-control-check"
+post = "Siemens 810M"
+type = "control-check"
+who = "Do you have a machine that runs the Siemens 810M post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 13 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "siemens-810m-air-cut"
+post = "Siemens 810M"
+type = "air-cut"
+machine = "EMCO VMC-200"
+who = "Do you have a machine that runs the Siemens 810M post? Run a short test program above the part and tell us what happens (about 30 minutes)."
+we_send = "a short test program for a contour and a drilled hole, posted with this post, and a one-page checklist"
+we_need = "yes or no for each checklist line, the alarm text if the control stopped, and the SHA-256 of the post file you used"
+time = "about 30 minutes"
+safety = "Do an air cut: run it well above the part, or with no work on the table, with feed override low and a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "siemens-810m-measured-part"
+post = "Siemens 810M"
+type = "measured-part"
+capability = "3-axis"
+material = "aluminium: 6061"
+who = "Do you have a machine that runs the Siemens 810M post and a piece of 6061 aluminium? Cut the test part and measure the listed features (about 2 hours)."
+we_send = "the test part drawing, a posted program for it, and the list of features to measure"
+we_need = "the measured value of each listed feature, the tool and the feeds you used, and the SHA-256 of the post file"
+time = "about 2 hours (cutting and measuring)"
+safety = "Do the air cut of this post first and check that it passes. Feed override low for the first minutes, a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "siemens-810m-review"
+post = "Siemens 810M"
+type = "review"
+who = "Do you know the Siemens 810M control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "heidenhain-control-check"
+post = "Heidenhain"
+type = "control-check"
+who = "Do you have a machine that runs the Heidenhain post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 14 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "heidenhain-review"
+post = "Heidenhain"
+type = "review"
+who = "Do you know the Heidenhain control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "heidenhain-machine-data"
+post = "Heidenhain"
+type = "machine-data"
+who = "Do you have a machine that runs the Heidenhain post? Send its travels, rpm range, tool changer and options, or a table that it exports (about 20 minutes)."
+we_send = "a blank list of the fields we need (travels, rpm range, tool changer, options, units)"
+we_need = "the values from your machine's own screens or manual; for an EDM, the condition table exported from the machine"
+time = "about 20 minutes"
+safety = "Reading values only: nothing is run on a machine. Remove serial numbers and licence data before you send a table."
+
+[[ask]]
+id = "mazak-control-check"
+post = "Mazak"
+type = "control-check"
+who = "Do you have a machine that runs the Mazak post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 19 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "mazak-review"
+post = "Mazak"
+type = "review"
+who = "Do you know the Mazak control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "mazak-machine-data"
+post = "Mazak"
+type = "machine-data"
+who = "Do you have a machine that runs the Mazak post? Send its travels, rpm range, tool changer and options, or a table that it exports (about 20 minutes)."
+we_send = "a blank list of the fields we need (travels, rpm range, tool changer, options, units)"
+we_need = "the values from your machine's own screens or manual; for an EDM, the condition table exported from the machine"
+time = "about 20 minutes"
+safety = "Reading values only: nothing is run on a machine. Remove serial numbers and licence data before you send a table."
+
+[[ask]]
+id = "tormach-pathpilot-control-check"
+post = "Tormach PathPilot"
+type = "control-check"
+who = "Do you have a machine that runs the Tormach PathPilot post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 39 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "tormach-pathpilot-air-cut"
+post = "Tormach PathPilot"
+type = "air-cut"
+machine = "Tormach 1100M+"
+who = "Do you have a machine that runs the Tormach PathPilot post? Run a short test program above the part and tell us what happens (about 30 minutes)."
+we_send = "a short test program for a contour and a drilled hole, posted with this post, and a one-page checklist"
+we_need = "yes or no for each checklist line, the alarm text if the control stopped, and the SHA-256 of the post file you used"
+time = "about 30 minutes"
+safety = "Do an air cut: run it well above the part, or with no work on the table, with feed override low and a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "tormach-pathpilot-measured-part"
+post = "Tormach PathPilot"
+type = "measured-part"
+capability = "3-axis"
+material = "aluminium: 6061"
+who = "Do you have a machine that runs the Tormach PathPilot post and a piece of 6061 aluminium? Cut the test part and measure the listed features (about 2 hours)."
+we_send = "the test part drawing, a posted program for it, and the list of features to measure"
+we_need = "the measured value of each listed feature, the tool and the feeds you used, and the SHA-256 of the post file"
+time = "about 2 hours (cutting and measuring)"
+safety = "Do the air cut of this post first and check that it passes. Feed override low for the first minutes, a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "tormach-pathpilot-review"
+post = "Tormach PathPilot"
+type = "review"
+who = "Do you know the Tormach PathPilot control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "grblhal-control-check"
+post = "grblHAL"
+type = "control-check"
+who = "Do you have a machine that runs the grblHAL post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 14 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "grblhal-air-cut"
+post = "grblHAL"
+type = "air-cut"
+machine = "grblHAL 3-axis"
+who = "Do you have a machine that runs the grblHAL post? Run a short test program above the part and tell us what happens (about 30 minutes)."
+we_send = "a short test program for a contour and a drilled hole, posted with this post, and a one-page checklist"
+we_need = "yes or no for each checklist line, the alarm text if the control stopped, and the SHA-256 of the post file you used"
+time = "about 30 minutes"
+safety = "Do an air cut: run it well above the part, or with no work on the table, with feed override low and a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "grblhal-measured-part"
+post = "grblHAL"
+type = "measured-part"
+capability = "3-axis"
+material = "aluminium: 6061"
+who = "Do you have a machine that runs the grblHAL post and a piece of 6061 aluminium? Cut the test part and measure the listed features (about 2 hours)."
+we_send = "the test part drawing, a posted program for it, and the list of features to measure"
+we_need = "the measured value of each listed feature, the tool and the feeds you used, and the SHA-256 of the post file"
+time = "about 2 hours (cutting and measuring)"
+safety = "Do the air cut of this post first and check that it passes. Feed override low for the first minutes, a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "grblhal-review"
+post = "grblHAL"
+type = "review"
+who = "Do you know the grblHAL control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "tinyg-control-check"
+post = "TinyG"
+type = "control-check"
+who = "Do you have a machine that runs the TinyG post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 12 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "tinyg-air-cut"
+post = "TinyG"
+type = "air-cut"
+machine = "TinyG 3-axis"
+who = "Do you have a machine that runs the TinyG post? Run a short test program above the part and tell us what happens (about 30 minutes)."
+we_send = "a short test program for a contour and a drilled hole, posted with this post, and a one-page checklist"
+we_need = "yes or no for each checklist line, the alarm text if the control stopped, and the SHA-256 of the post file you used"
+time = "about 30 minutes"
+safety = "Do an air cut: run it well above the part, or with no work on the table, with feed override low and a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "tinyg-measured-part"
+post = "TinyG"
+type = "measured-part"
+capability = "3-axis"
+material = "aluminium: 6061"
+who = "Do you have a machine that runs the TinyG post and a piece of 6061 aluminium? Cut the test part and measure the listed features (about 2 hours)."
+we_send = "the test part drawing, a posted program for it, and the list of features to measure"
+we_need = "the measured value of each listed feature, the tool and the feeds you used, and the SHA-256 of the post file"
+time = "about 2 hours (cutting and measuring)"
+safety = "Do the air cut of this post first and check that it passes. Feed override low for the first minutes, a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "tinyg-review"
+post = "TinyG"
+type = "review"
+who = "Do you know the TinyG control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "linuxcnc-control-check"
+post = "LinuxCNC"
+type = "control-check"
+who = "Do you have a machine that runs the LinuxCNC post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 12 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "linuxcnc-air-cut"
+post = "LinuxCNC"
+type = "air-cut"
+machine = "LinuxCNC 3-axis"
+who = "Do you have a machine that runs the LinuxCNC post? Run a short test program above the part and tell us what happens (about 30 minutes)."
+we_send = "a short test program for a contour and a drilled hole, posted with this post, and a one-page checklist"
+we_need = "yes or no for each checklist line, the alarm text if the control stopped, and the SHA-256 of the post file you used"
+time = "about 30 minutes"
+safety = "Do an air cut: run it well above the part, or with no work on the table, with feed override low and a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "linuxcnc-measured-part"
+post = "LinuxCNC"
+type = "measured-part"
+capability = "3-axis"
+material = "aluminium: 6061"
+who = "Do you have a machine that runs the LinuxCNC post and a piece of 6061 aluminium? Cut the test part and measure the listed features (about 2 hours)."
+we_send = "the test part drawing, a posted program for it, and the list of features to measure"
+we_need = "the measured value of each listed feature, the tool and the feeds you used, and the SHA-256 of the post file"
+time = "about 2 hours (cutting and measuring)"
+safety = "Do the air cut of this post first and check that it passes. Feed override low for the first minutes, a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "linuxcnc-review"
+post = "LinuxCNC"
+type = "review"
+who = "Do you know the LinuxCNC control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "grbl-1-1-control-check"
+post = "Grbl 1.1"
+type = "control-check"
+who = "Do you have a machine that runs the Grbl 1.1 post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 13 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "grbl-1-1-air-cut"
+post = "Grbl 1.1"
+type = "air-cut"
+machine = "Carbide 3D Shapeoko 5 Pro 2x2"
+who = "Do you have a machine that runs the Grbl 1.1 post? Run a short test program above the part and tell us what happens (about 30 minutes)."
+we_send = "a short test program for a contour and a drilled hole, posted with this post, and a one-page checklist"
+we_need = "yes or no for each checklist line, the alarm text if the control stopped, and the SHA-256 of the post file you used"
+time = "about 30 minutes"
+safety = "Do an air cut: run it well above the part, or with no work on the table, with feed override low and a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "grbl-1-1-measured-part"
+post = "Grbl 1.1"
+type = "measured-part"
+capability = "3-axis"
+material = "aluminium: 6061"
+who = "Do you have a machine that runs the Grbl 1.1 post and a piece of 6061 aluminium? Cut the test part and measure the listed features (about 2 hours)."
+we_send = "the test part drawing, a posted program for it, and the list of features to measure"
+we_need = "the measured value of each listed feature, the tool and the feeds you used, and the SHA-256 of the post file"
+time = "about 2 hours (cutting and measuring)"
+safety = "Do the air cut of this post first and check that it passes. Feed override low for the first minutes, a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "grbl-1-1-review"
+post = "Grbl 1.1"
+type = "review"
+who = "Do you know the Grbl 1.1 control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "fluidnc-control-check"
+post = "FluidNC"
+type = "control-check"
+who = "Do you have a machine that runs the FluidNC post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 12 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "fluidnc-air-cut"
+post = "FluidNC"
+type = "air-cut"
+machine = "3040 router (FluidNC)"
+who = "Do you have a machine that runs the FluidNC post? Run a short test program above the part and tell us what happens (about 30 minutes)."
+we_send = "a short test program for a contour and a drilled hole, posted with this post, and a one-page checklist"
+we_need = "yes or no for each checklist line, the alarm text if the control stopped, and the SHA-256 of the post file you used"
+time = "about 30 minutes"
+safety = "Do an air cut: run it well above the part, or with no work on the table, with feed override low and a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "fluidnc-measured-part"
+post = "FluidNC"
+type = "measured-part"
+capability = "3-axis"
+material = "aluminium: 6061"
+who = "Do you have a machine that runs the FluidNC post and a piece of 6061 aluminium? Cut the test part and measure the listed features (about 2 hours)."
+we_send = "the test part drawing, a posted program for it, and the list of features to measure"
+we_need = "the measured value of each listed feature, the tool and the feeds you used, and the SHA-256 of the post file"
+time = "about 2 hours (cutting and measuring)"
+safety = "Do the air cut of this post first and check that it passes. Feed override low for the first minutes, a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "fluidnc-review"
+post = "FluidNC"
+type = "review"
+who = "Do you know the FluidNC control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "doosan-dnm-control-check"
+post = "Doosan DNM"
+type = "control-check"
+who = "Do you have a machine that runs the Doosan DNM post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 15 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "doosan-dnm-air-cut"
+post = "Doosan DNM"
+type = "air-cut"
+machine = "Doosan DNM 5700"
+who = "Do you have a machine that runs the Doosan DNM post? Run a short test program above the part and tell us what happens (about 30 minutes)."
+we_send = "a short test program for a contour and a drilled hole, posted with this post, and a one-page checklist"
+we_need = "yes or no for each checklist line, the alarm text if the control stopped, and the SHA-256 of the post file you used"
+time = "about 30 minutes"
+safety = "Do an air cut: run it well above the part, or with no work on the table, with feed override low and a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "doosan-dnm-measured-part"
+post = "Doosan DNM"
+type = "measured-part"
+capability = "3-axis"
+material = "aluminium: 6061"
+who = "Do you have a machine that runs the Doosan DNM post and a piece of 6061 aluminium? Cut the test part and measure the listed features (about 2 hours)."
+we_send = "the test part drawing, a posted program for it, and the list of features to measure"
+we_need = "the measured value of each listed feature, the tool and the feeds you used, and the SHA-256 of the post file"
+time = "about 2 hours (cutting and measuring)"
+safety = "Do the air cut of this post first and check that it passes. Feed override low for the first minutes, a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "doosan-dnm-review"
+post = "Doosan DNM"
+type = "review"
+who = "Do you know the Doosan DNM control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "doosan-dnm-manual-pages"
+post = "Doosan DNM"
+type = "manual-pages"
+who = "Do you have the control manual for Doosan DNM? Send the pages on the tool-change and coolant M-codes (about 30 minutes)."
+we_send = "the topic and the questions we want answered, nothing else"
+we_need = "the pages of your own copy on the tool-change and coolant M-codes; we extract facts only (ncfacts) and keep no page"
+time = "about 30 minutes"
+safety = "Reading only: nothing is run on a machine. Send only pages you may share."
+
+[[ask]]
+id = "makera-carvera-control-check"
+post = "Makera Carvera"
+type = "control-check"
+who = "Do you have a machine that runs the Makera Carvera post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 13 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "makera-carvera-air-cut"
+post = "Makera Carvera"
+type = "air-cut"
+machine = "Makera Carvera Air"
+who = "Do you have a machine that runs the Makera Carvera post? Run a short test program above the part and tell us what happens (about 30 minutes)."
+we_send = "a short test program for a contour and a drilled hole, posted with this post, and a one-page checklist"
+we_need = "yes or no for each checklist line, the alarm text if the control stopped, and the SHA-256 of the post file you used"
+time = "about 30 minutes"
+safety = "Do an air cut: run it well above the part, or with no work on the table, with feed override low and a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "makera-carvera-measured-part"
+post = "Makera Carvera"
+type = "measured-part"
+capability = "3-axis"
+material = "aluminium: 6061"
+who = "Do you have a machine that runs the Makera Carvera post and a piece of 6061 aluminium? Cut the test part and measure the listed features (about 2 hours)."
+we_send = "the test part drawing, a posted program for it, and the list of features to measure"
+we_need = "the measured value of each listed feature, the tool and the feeds you used, and the SHA-256 of the post file"
+time = "about 2 hours (cutting and measuring)"
+safety = "Do the air cut of this post first and check that it passes. Feed override low for the first minutes, a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "makera-carvera-review"
+post = "Makera Carvera"
+type = "review"
+who = "Do you know the Makera Carvera control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "makera-carvera-manual-pages"
+post = "Makera Carvera"
+type = "manual-pages"
+who = "Do you have the control manual for Makera Carvera? Send the pages on the supported G-code and M-code list (about 30 minutes)."
+we_send = "the topic and the questions we want answered, nothing else"
+we_need = "the pages of your own copy on the supported G-code and M-code list; we extract facts only (ncfacts) and keep no page"
+time = "about 30 minutes"
+safety = "Reading only: nothing is run on a machine. Send only pages you may share."
+
+[[ask]]
+id = "mach4-control-check"
+post = "Mach4"
+type = "control-check"
+who = "Do you have a machine that runs the Mach4 post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 13 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "mach4-air-cut"
+post = "Mach4"
+type = "air-cut"
+machine = "AC TRUNNION 5-AXIS (MACH4, EXAMPLE)"
+who = "Do you have a machine that runs the Mach4 post? Run a short test program above the part and tell us what happens (about 30 minutes)."
+we_send = "a short test program for a contour and a drilled hole, posted with this post, and a one-page checklist"
+we_need = "yes or no for each checklist line, the alarm text if the control stopped, and the SHA-256 of the post file you used"
+time = "about 30 minutes"
+safety = "Do an air cut: run it well above the part, or with no work on the table, with feed override low and a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "mach4-measured-part"
+post = "Mach4"
+type = "measured-part"
+capability = "3-axis"
+material = "aluminium: 6061"
+who = "Do you have a machine that runs the Mach4 post and a piece of 6061 aluminium? Cut the test part and measure the listed features (about 2 hours)."
+we_send = "the test part drawing, a posted program for it, and the list of features to measure"
+we_need = "the measured value of each listed feature, the tool and the feeds you used, and the SHA-256 of the post file"
+time = "about 2 hours (cutting and measuring)"
+safety = "Do the air cut of this post first and check that it passes. Feed override low for the first minutes, a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "mach4-review"
+post = "Mach4"
+type = "review"
+who = "Do you know the Mach4 control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "richauto-dsp-a11-control-check"
+post = "RichAuto DSP A11"
+type = "control-check"
+who = "Do you have a machine that runs the RichAuto DSP A11 post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 12 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "richauto-dsp-a11-review"
+post = "RichAuto DSP A11"
+type = "review"
+who = "Do you know the RichAuto DSP A11 control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "richauto-dsp-a11-machine-data"
+post = "RichAuto DSP A11"
+type = "machine-data"
+who = "Do you have a machine that runs the RichAuto DSP A11 post? Send its travels, rpm range, tool changer and options, or a table that it exports (about 20 minutes)."
+we_send = "a blank list of the fields we need (travels, rpm range, tool changer, options, units)"
+we_need = "the values from your machine's own screens or manual; for an EDM, the condition table exported from the machine"
+time = "about 20 minutes"
+safety = "Reading values only: nothing is run on a machine. Remove serial numbers and licence data before you send a table."
+
+[[ask]]
+id = "richauto-dsp-a11-manual-pages"
+post = "RichAuto DSP A11"
+type = "manual-pages"
+who = "Do you have the control manual for RichAuto DSP A11? Send the pages on the command set of the DSP controller (about 30 minutes)."
+we_send = "the topic and the questions we want answered, nothing else"
+we_need = "the pages of your own copy on the command set of the DSP controller; we extract facts only (ncfacts) and keep no page"
+time = "about 30 minutes"
+safety = "Reading only: nothing is run on a machine. Send only pages you may share."
+
+[[ask]]
+id = "mach3-control-check"
+post = "Mach3"
+type = "control-check"
+who = "Do you have a machine that runs the Mach3 post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 12 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "mach3-review"
+post = "Mach3"
+type = "review"
+who = "Do you know the Mach3 control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "mach3-machine-data"
+post = "Mach3"
+type = "machine-data"
+who = "Do you have a machine that runs the Mach3 post? Send its travels, rpm range, tool changer and options, or a table that it exports (about 20 minutes)."
+we_send = "a blank list of the fields we need (travels, rpm range, tool changer, options, units)"
+we_need = "the values from your machine's own screens or manual; for an EDM, the condition table exported from the machine"
+time = "about 20 minutes"
+safety = "Reading values only: nothing is run on a machine. Remove serial numbers and licence data before you send a table."
+
+[[ask]]
+id = "heidenhain-klartext-air-cut"
+post = "Heidenhain Klartext"
+type = "air-cut"
+machine = "Fehlmann Picomax 55 (iTNC 530)"
+who = "Do you have a machine that runs the Heidenhain Klartext post? Run a short test program above the part and tell us what happens (about 30 minutes)."
+we_send = "a short test program for a contour and a drilled hole, posted with this post, and a one-page checklist"
+we_need = "yes or no for each checklist line, the alarm text if the control stopped, and the SHA-256 of the post file you used"
+time = "about 30 minutes"
+safety = "Do an air cut: run it well above the part, or with no work on the table, with feed override low and a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "heidenhain-klartext-measured-part"
+post = "Heidenhain Klartext"
+type = "measured-part"
+capability = "3-axis"
+material = "aluminium: 6061"
+who = "Do you have a machine that runs the Heidenhain Klartext post and a piece of 6061 aluminium? Cut the test part and measure the listed features (about 2 hours)."
+we_send = "the test part drawing, a posted program for it, and the list of features to measure"
+we_need = "the measured value of each listed feature, the tool and the feeds you used, and the SHA-256 of the post file"
+time = "about 2 hours (cutting and measuring)"
+safety = "Do the air cut of this post first and check that it passes. Feed override low for the first minutes, a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "heidenhain-klartext-review"
+post = "Heidenhain Klartext"
+type = "review"
+who = "Do you know the Heidenhain Klartext control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "fanuc-lathe-control-check"
+post = "Fanuc Lathe"
+type = "control-check"
+who = "Do you have a machine that runs the Fanuc Lathe post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 17 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "fanuc-lathe-review"
+post = "Fanuc Lathe"
+type = "review"
+who = "Do you know the Fanuc Lathe control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "fanuc-lathe-machine-data"
+post = "Fanuc Lathe"
+type = "machine-data"
+who = "Do you have a machine that runs the Fanuc Lathe post? Send its travels, rpm range, tool changer and options, or a table that it exports (about 20 minutes)."
+we_send = "a blank list of the fields we need (travels, rpm range, tool changer, options, units)"
+we_need = "the values from your machine's own screens or manual; for an EDM, the condition table exported from the machine"
+time = "about 20 minutes"
+safety = "Reading values only: nothing is run on a machine. Remove serial numbers and licence data before you send a table."
+
+[[ask]]
+id = "tormach-pathpilot-lathe-control-check"
+post = "Tormach PathPilot Lathe"
+type = "control-check"
+who = "Do you have a machine that runs the Tormach PathPilot Lathe post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 8 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "tormach-pathpilot-lathe-air-cut"
+post = "Tormach PathPilot Lathe"
+type = "air-cut"
+machine = "Tormach 15L Slant-PRO"
+who = "Do you have a machine that runs the Tormach PathPilot Lathe post? Run a short test program above the part and tell us what happens (about 30 minutes)."
+we_send = "a short test program for a contour and a drilled hole, posted with this post, and a one-page checklist"
+we_need = "yes or no for each checklist line, the alarm text if the control stopped, and the SHA-256 of the post file you used"
+time = "about 30 minutes"
+safety = "Do an air cut: run it with no work in the chuck and the turret clear, with feed override low and a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "tormach-pathpilot-lathe-review"
+post = "Tormach PathPilot Lathe"
+type = "review"
+who = "Do you know the Tormach PathPilot Lathe control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "tormach-pathpilot-plasma-control-check"
+post = "Tormach PathPilot Plasma"
+type = "control-check"
+who = "Do you have a machine that runs the Tormach PathPilot Plasma post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 5 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "tormach-pathpilot-plasma-air-cut"
+post = "Tormach PathPilot Plasma"
+type = "air-cut"
+machine = "Tormach 1300PL"
+who = "Do you have a machine that runs the Tormach PathPilot Plasma post? Run a short test program above the part and tell us what happens (about 30 minutes)."
+we_send = "a short test program for a contour and a drilled hole, posted with this post, and a one-page checklist"
+we_need = "yes or no for each checklist line, the alarm text if the control stopped, and the SHA-256 of the post file you used"
+time = "about 30 minutes"
+safety = "Do an air cut: a dry run with the torch off (arc disabled) and the table clear, with the override low and a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "tormach-pathpilot-plasma-review"
+post = "Tormach PathPilot Plasma"
+type = "review"
+who = "Do you know the Tormach PathPilot Plasma control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "generic-iso-wire-edm-control-check"
+post = "Generic ISO Wire EDM"
+type = "control-check"
+who = "Do you have a machine that runs the Generic ISO Wire EDM post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 15 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "generic-iso-wire-edm-review"
+post = "Generic ISO Wire EDM"
+type = "review"
+who = "Do you know the Generic ISO Wire EDM control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "generic-iso-wire-edm-machine-data"
+post = "Generic ISO Wire EDM"
+type = "machine-data"
+who = "Do you have a machine that runs the Generic ISO Wire EDM post? Send its travels, rpm range, tool changer and options, or a table that it exports (about 20 minutes)."
+we_send = "a blank list of the fields we need (travels, rpm range, tool changer, options, units)"
+we_need = "the values from your machine's own screens or manual; for an EDM, the condition table exported from the machine"
+time = "about 20 minutes"
+safety = "Reading values only: nothing is run on a machine. Remove serial numbers and licence data before you send a table."
+
+[[ask]]
+id = "sodick-wire-edm-mark-21-control-check"
+post = "Sodick Wire EDM (Mark 21)"
+type = "control-check"
+who = "Do you have a machine that runs the Sodick Wire EDM (Mark 21) post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 7 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "sodick-wire-edm-mark-21-review"
+post = "Sodick Wire EDM (Mark 21)"
+type = "review"
+who = "Do you know the Sodick Wire EDM (Mark 21) control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "sodick-wire-edm-mark-21-machine-data"
+post = "Sodick Wire EDM (Mark 21)"
+type = "machine-data"
+who = "Do you have a machine that runs the Sodick Wire EDM (Mark 21) post? Send its travels, rpm range, tool changer and options, or a table that it exports (about 20 minutes)."
+we_send = "a blank list of the fields we need (travels, rpm range, tool changer, options, units)"
+we_need = "the values from your machine's own screens or manual; for an EDM, the condition table exported from the machine"
+time = "about 20 minutes"
+safety = "Reading values only: nothing is run on a machine. Remove serial numbers and licence data before you send a table."
+
+[[ask]]
+id = "sodick-wire-edm-mark-21-manual-pages"
+post = "Sodick Wire EDM (Mark 21)"
+type = "manual-pages"
+who = "Do you have the control manual for Sodick Wire EDM (Mark 21)? Send the pages on the condition codes and the wire-EDM program format (about 30 minutes)."
+we_send = "the topic and the questions we want answered, nothing else"
+we_need = "the pages of your own copy on the condition codes and the wire-EDM program format; we extract facts only (ncfacts) and keep no page"
+time = "about 30 minutes"
+safety = "Reading only: nothing is run on a machine. Send only pages you may share."
+
+[[ask]]
+id = "sodick-wire-edm-ln2w-control-check"
+post = "Sodick Wire EDM (LN2W)"
+type = "control-check"
+who = "Do you have a machine that runs the Sodick Wire EDM (LN2W) post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 5 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "sodick-wire-edm-ln2w-air-cut"
+post = "Sodick Wire EDM (LN2W)"
+type = "air-cut"
+machine = "Sodick AQ600L"
+who = "Do you have a machine that runs the Sodick Wire EDM (LN2W) post? Run a short test program above the part and tell us what happens (about 30 minutes)."
+we_send = "a short test program for a contour and a drilled hole, posted with this post, and a one-page checklist"
+we_need = "yes or no for each checklist line, the alarm text if the control stopped, and the SHA-256 of the post file you used"
+time = "about 30 minutes"
+safety = "Do an air cut: a dry run with no discharge and no work clamped, with the override low and a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "sodick-wire-edm-ln2w-review"
+post = "Sodick Wire EDM (LN2W)"
+type = "review"
+who = "Do you know the Sodick Wire EDM (LN2W) control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "sodick-wire-edm-ln2w-machine-data"
+post = "Sodick Wire EDM (LN2W)"
+type = "machine-data"
+who = "Do you have a machine that runs the Sodick Wire EDM (LN2W) post? Send its travels, rpm range, tool changer and options, or a table that it exports (about 20 minutes)."
+we_send = "a blank list of the fields we need (travels, rpm range, tool changer, options, units)"
+we_need = "the values from your machine's own screens or manual; for an EDM, the condition table exported from the machine"
+time = "about 20 minutes"
+safety = "Reading values only: nothing is run on a machine. Remove serial numbers and licence data before you send a table."
+
+[[ask]]
+id = "sodick-wire-edm-ln2w-manual-pages"
+post = "Sodick Wire EDM (LN2W)"
+type = "manual-pages"
+who = "Do you have the control manual for Sodick Wire EDM (LN2W)? Send the pages on the condition codes and the wire-EDM program format (about 30 minutes)."
+we_send = "the topic and the questions we want answered, nothing else"
+we_need = "the pages of your own copy on the condition codes and the wire-EDM program format; we extract facts only (ncfacts) and keep no page"
+time = "about 30 minutes"
+safety = "Reading only: nothing is run on a machine. Send only pages you may share."
+
+[[ask]]
+id = "agie-wire-edm-agievision-control-check"
+post = "Agie Wire EDM (AgieVision)"
+type = "control-check"
+who = "Do you have a machine that runs the Agie Wire EDM (AgieVision) post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 16 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "agie-wire-edm-agievision-review"
+post = "Agie Wire EDM (AgieVision)"
+type = "review"
+who = "Do you know the Agie Wire EDM (AgieVision) control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "agie-wire-edm-agievision-machine-data"
+post = "Agie Wire EDM (AgieVision)"
+type = "machine-data"
+who = "Do you have a machine that runs the Agie Wire EDM (AgieVision) post? Send its travels, rpm range, tool changer and options, or a table that it exports (about 20 minutes)."
+we_send = "a blank list of the fields we need (travels, rpm range, tool changer, options, units)"
+we_need = "the values from your machine's own screens or manual; for an EDM, the condition table exported from the machine"
+time = "about 20 minutes"
+safety = "Reading values only: nothing is run on a machine. Remove serial numbers and licence data before you send a table."
+
+[[ask]]
+id = "agie-wire-edm-agievision-manual-pages"
+post = "Agie Wire EDM (AgieVision)"
+type = "manual-pages"
+who = "Do you have the control manual for Agie Wire EDM (AgieVision)? Send the pages on the condition codes and the wire-EDM program format (about 30 minutes)."
+we_send = "the topic and the questions we want answered, nothing else"
+we_need = "the pages of your own copy on the condition codes and the wire-EDM program format; we extract facts only (ncfacts) and keep no page"
+time = "about 30 minutes"
+safety = "Reading only: nothing is run on a machine. Send only pages you may share."
+
+[[ask]]
+id = "g-edm-wire-edm-control-check"
+post = "G-EDM Wire EDM"
+type = "control-check"
+who = "Do you have a machine that runs the G-EDM Wire EDM post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 4 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "g-edm-wire-edm-air-cut"
+post = "G-EDM Wire EDM"
+type = "air-cut"
+machine = "G-EDM WIRE EDM (TEMPLATE)"
+who = "Do you have a machine that runs the G-EDM Wire EDM post? Run a short test program above the part and tell us what happens (about 30 minutes)."
+we_send = "a short test program for a contour and a drilled hole, posted with this post, and a one-page checklist"
+we_need = "yes or no for each checklist line, the alarm text if the control stopped, and the SHA-256 of the post file you used"
+time = "about 30 minutes"
+safety = "Do an air cut: a dry run with no discharge and no work clamped, with the override low and a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "g-edm-wire-edm-review"
+post = "G-EDM Wire EDM"
+type = "review"
+who = "Do you know the G-EDM Wire EDM control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "g-edm-wire-edm-machine-data"
+post = "G-EDM Wire EDM"
+type = "machine-data"
+who = "Do you have a machine that runs the G-EDM Wire EDM post? Send its travels, rpm range, tool changer and options, or a table that it exports (about 20 minutes)."
+we_send = "a blank list of the fields we need (travels, rpm range, tool changer, options, units)"
+we_need = "the values from your machine's own screens or manual; for an EDM, the condition table exported from the machine"
+time = "about 20 minutes"
+safety = "Reading values only: nothing is run on a machine. Remove serial numbers and licence data before you send a table."
+
+[[ask]]
+id = "g-edm-wire-edm-manual-pages"
+post = "G-EDM Wire EDM"
+type = "manual-pages"
+who = "Do you have the control manual for G-EDM Wire EDM? Send the pages on the condition codes (about 30 minutes)."
+we_send = "the topic and the questions we want answered, nothing else"
+we_need = "the pages of your own copy on the condition codes; we extract facts only (ncfacts) and keep no page"
+time = "about 30 minutes"
+safety = "Reading only: nothing is run on a machine. Send only pages you may share."
+
+[[ask]]
+id = "sinker-edm-iso-control-check"
+post = "Sinker EDM (ISO)"
+type = "control-check"
+who = "Do you have a machine that runs the Sinker EDM (ISO) post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 2 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "sinker-edm-iso-review"
+post = "Sinker EDM (ISO)"
+type = "review"
+who = "Do you know the Sinker EDM (ISO) control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
+
+[[ask]]
+id = "sinker-edm-iso-machine-data"
+post = "Sinker EDM (ISO)"
+type = "machine-data"
+who = "Do you have a machine that runs the Sinker EDM (ISO) post? Send its travels, rpm range, tool changer and options, or a table that it exports (about 20 minutes)."
+we_send = "a blank list of the fields we need (travels, rpm range, tool changer, options, units)"
+we_need = "the values from your machine's own screens or manual; for an EDM, the condition table exported from the machine"
+time = "about 20 minutes"
+safety = "Reading values only: nothing is run on a machine. Remove serial numbers and licence data before you send a table."
+
+[[ask]]
+id = "sinker-edm-iso-manual-pages"
+post = "Sinker EDM (ISO)"
+type = "manual-pages"
+who = "Do you have the control manual for Sinker EDM (ISO)? Send the pages on the orbit and machining-condition codes (about 30 minutes)."
+we_send = "the topic and the questions we want answered, nothing else"
+we_need = "the pages of your own copy on the orbit and machining-condition codes; we extract facts only (ncfacts) and keep no page"
+time = "about 30 minutes"
+safety = "Reading only: nothing is run on a machine. Send only pages you may share."
+
+[[ask]]
+id = "grbl-1-1-laser-control-check"
+post = "Grbl 1.1 Laser"
+type = "control-check"
+who = "Do you have a machine that runs the Grbl 1.1 Laser post? Load these programs in the control or its simulator and tell us which lines it refuses (about 15 minutes)."
+we_send = "the 1 posted programs of CamCraft's own test cases for this post, as text files"
+we_need = "which lines the control or its simulator refuses or changes, and the alarm text for each"
+time = "about 15 minutes"
+safety = "Load and simulate only. Do not start these programs on the machine from this ask; check them in a simulator first."
+
+[[ask]]
+id = "grbl-1-1-laser-air-cut"
+post = "Grbl 1.1 Laser"
+type = "air-cut"
+machine = "Grbl laser cutter"
+who = "Do you have a machine that runs the Grbl 1.1 Laser post? Run a short test program above the part and tell us what happens (about 30 minutes)."
+we_send = "a short test program for a contour and a drilled hole, posted with this post, and a one-page checklist"
+we_need = "yes or no for each checklist line, the alarm text if the control stopped, and the SHA-256 of the post file you used"
+time = "about 30 minutes"
+safety = "Do an air cut: a dry run with the laser disabled and the bed clear, with a hand on the stop button. Never a first run on a part that matters."
+
+[[ask]]
+id = "grbl-1-1-laser-review"
+post = "Grbl 1.1 Laser"
+type = "review"
+who = "Do you know the Grbl 1.1 Laser control? Read the options of this post and tell us what is wrong for your control (about 20 minutes)."
+we_send = "the list of the post's options with the default of each, and what each option writes"
+we_need = "each option that is wrong, missing or unsafe for your control, in your own words"
+time = "about 20 minutes"
+safety = "Reading only: nothing is run on a machine."
