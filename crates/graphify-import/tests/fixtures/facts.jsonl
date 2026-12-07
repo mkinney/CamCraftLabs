@@ -1,0 +1,6 @@
+{"control":"test-mill","subject":"#5221","qualifier":"","predicate":"is_a","object":"work offset variable","source":"Test Manual, TM-1","pdf_page":1,"extractor":"test","verified":"yes","extracted_at":"2026-12-06"}
+{"control":"test-mill","subject":"G01","qualifier":"","predicate":"in_modal_group","object":"01","source":"Test Manual, TM-1","pdf_page":2,"extractor":"test","verified":"yes","extracted_at":"2026-12-06"}
+{"control":"test-mill","subject":"G83","qualifier":"","predicate":"in_modal_group","object":"09","source":"Test Manual, TM-1","pdf_page":3,"extractor":"test","verified":"yes","extracted_at":"2026-12-06"}
+{"control":"test-mill","subject":"G83 Q","qualifier":"","predicate":"takes_word","object":"Q","source":"Test Manual, TM-1","pdf_page":3,"extractor":"test","verified":"yes","extracted_at":"2026-12-06"}
+{"control":"test-mill","subject":"G99","qualifier":"","predicate":"in_modal_group","object":"10","source":"Test Manual, TM-1","pdf_page":4,"extractor":"test","verified":"yes","extracted_at":"2026-12-06"}
+{"control":"test-mill","subject":"M30","qualifier":"","predicate":"ends","object":"program","source":"Test Manual, TM-1","pdf_page":5,"extractor":"test","verified":"yes","extracted_at":"2026-12-06"}

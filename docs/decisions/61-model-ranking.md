@@ -28,8 +28,10 @@ and ports, account, subscription and login names, session and agent ids, keys an
 library names and contents, and private run-record names. The scripts read keys and endpoints from the environment;
 the two remote CLIs became a generic `cmd` backend, and case-specific values moved from the scorers into `key.json`.
 Two example names in one issue text were replaced with neutral ones. A case-insensitive search for each category
-finds 0 hits in the PR. Model ids and public PR and issue numbers of NeoTech/Camcraft and NeoTech/agent-swarm are kept.
+finds only false positives in the PR (Python `len(`, the merger case id `M1`, a dummy commit identity in the snapshot script). Model ids and public PR and issue numbers of NeoTech/Camcraft and NeoTech/agent-swarm are kept.
 
 **Cost to change.** Low. The PR adds documents and scripts that nothing else runs; CI does not run them. A later
 bench goes in its own dated folder. A later sanitization is a text edit, but an earlier revision stays in the git
 history.
+
+**Empty answers (review round).** An empty answer counts 0 only when the call ended without an error; a call that raised (HTTP, timeout) or a failed kg judge is `n/t`. All empty cells of this run were checked: none had an error (method.md section 6).

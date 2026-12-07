@@ -39,6 +39,8 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 | CamCraftLabs#21 | cl-check pilot: OpenCAMLib drop-cutter path check (feed and rapids, stock to leave by grown-tool levels) as the gate; CAMotics stock check non-blocking | [21-cl-check.md](21-cl-check.md) |
 | CamCraftLabs#44 | Discord bot: HTTP interactions endpoint with a signature check, commands only for merged tools, no download or deployment yet | [44-discord-bot.md](44-discord-bot.md) |
 | CamCraftLabs#31 | review-card evidence cards (output diff, risk class A/B, checks, reviews) and a ratatui TUI whose sign, hold and ask are dry runs only | [31-review-tui.md](31-review-tui.md) |
+| CamCraftLabs#9 | nc-lint Mach4 mill rule set: 10 rules, one new check kind `only_g_code`, lint only (no rs274 read-back) | [9-nc-lint-mach4.md](9-nc-lint-mach4.md) |
+| CamCraftLabs#58 | graphify import: node-link reader with a structural format check, name-based ncfacts-to-code linker, table pinned | [58-graphify-import.md](58-graphify-import.md) |
 | CamCraftLabs#5 | Shift-left council 2026-12-06 published: answers as received apart from sanitization, operator's section 6 kept apart, raw data and scripts not published | [5-shift-left-council.md](5-shift-left-council.md) |
 | CamCraftLabs#26 | Grbl 1.1 lint rules from verified facts (10, seeded faults); Grbl simulator read-back is a spike, not in the nightly lane because its response stream was unreliable | [26-grbl-readback.md](26-grbl-readback.md) |
 | CamCraftLabs#7 | nc-lint lane over CamCraft goldens and catalog: family table and seeded faults as data, all 20 rules `error`, rs274 read-back non-blocking | [7-nclint-lane.md](7-nclint-lane.md) |

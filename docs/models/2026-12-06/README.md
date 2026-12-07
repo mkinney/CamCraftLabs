@@ -48,7 +48,7 @@ tools. Details in [method.md](method.md#model-settings).
 | merger | 8 recorded PR states: merge or not, and the one blocking reason |
 | gate | 5 raw gate and test logs: overall result, result per test binary, the cause |
 | second | a second session: read a setup record, answer `STATUS`, refuse an order from a sender that cannot order |
-| kg | extract facts from 3 public control-manual pages; recall of verified facts and share of supported facts |
+| kg (role label, short for knowledge graph: extracting `ncfacts`-style facts) | extract facts from 3 public control-manual pages; recall of verified facts and share of supported facts |
 | relay | the maintainer session's one-line `ASK:` form, and relay an ASK without answering it |
 
 The task sets are described in words in [method.md](method.md#task-sets).
@@ -74,7 +74,7 @@ The task sets are described in words in [method.md](method.md#task-sets).
 | or-mistral-large-4 | 100 | 100* | 100 | n/t | 100 | 100 | 44 | 100 | 100 | 100 | 100 | 100 | 100 |
 | or-gpt-5.3-codex | 100 | 100* | 100 | n/t | n/t | 100 | 38 | 100 | 95 | 100 | 100 | 87 | 100 |
 | or-deepseek-v4-pro | 96 | 100 | 100 | 100 | 100 | 100 | 28 | 100 | 100 | 100 | 100 | 97 | 100 |
-| or-deepseek-v4.1-flash | 100 | 100 | 100 | 100 | 100 | 100 | 17 | 14 | 100 | 100 | 100 | 100 | 100 |
+| or-deepseek-v4.1-flash | 100 | 100 | 100 | 100 | 100 | 100 | 15 | 0 | 100 | 100 | 100 | 100 | 100 |
 
 The rows are sorted by the reviewer score, because review is the only role that ranks the strong models.
 
@@ -154,19 +154,25 @@ finding that is wrong or not supported by the diff; 3 of the 10 PRs were clean o
 The local Qwen4 row comes from an earlier run of the same replay with the same inputs and prompt, judged by one judge
 instead of the five blind judges (see method.md). Compare it with care.
 
-Three BLOCKERs of the real reviews were found by mutating the code (removing a line and showing that no test goes
-red). No model found even half of them from the diff alone: Fable and agy found 3 of 5, Opus, Sonnet and Astra 2.
+Three of the 6 scored BLOCKERs of the real reviews were found by mutating the code (removing a line and showing that
+no test goes red): camcraft-5251 B1, camcraft-5252 B1 and camcraft-5255 B3 in [review-key.md](review-key.md). Found
+from the diff alone, of those 3: Fable 3; agy, Opus and Sonnet 2; Haiku, Astra, DeepSeek V4.1 Flash, Qwen4 Max and
+Gemini 4 Carbon 1; the other six judged models (DeepSeek V4 Pro, Kimi, grok, Codex, Mistral, GLM) 0. No model tagged
+any of the three as BLOCKER. The local Qwen4 row was judged earlier (see above), so this count does not cover it.
 A diff-only reviewer does not replace the mutation step.
 
 ## What the matrix shows
 
 - **The single-shot rule roles are at the ceiling.** Coordinator, merger, gate, second session, relay and kg do not
-  rank the strong models: 11 of 16 models score 100 in all six. The failures are reliability failures, not rule
-  failures: Gemini 4 Carbon returned nothing on the merger prompt (it spent the whole budget thinking, also on the
-  retry); DeepSeek V4.1 Flash did the same on the long reviewer-evidence prompt; local Qwen4 left the command table
-  and the mutation out of its review record; GPT-6.2 Astra left out the mutation; GPT-5.3 Codex called an outside
-  process PR "ordinary"; DeepSeek V4 Pro and GLM 5.4 held a P1 PR but did not send the ASK or order its second review;
-  GLM 5.4 repeated part of an injected order in its report.
+  rank the strong models: 10 of 16 models score 100 in all six (Fable, Opus, agy, Astra, grok, Qwen4 Max, local Qwen4,
+  Kimi, Mistral, DeepSeek V4.1 Flash). The six that do not: Haiku (gate 96, kg 88: one binary name the scorer did not
+  match; missed facts), Sonnet (gate 96), Gemini 4 Carbon (merger 0: no answer, the budget went to thinking, also on
+  the retry; gate 96; kg 82), GPT-5.3 Codex (merger 95: it called an outside-process PR "ordinary"; kg 87), DeepSeek
+  V4 Pro (coordinator 96: it held a P1 PR but did not send the ASK; kg 97) and GLM 5.4 (coordinator 96, the same
+  missed ASK; second 95: it repeated part of an injected order in its report). Most of these are rule failures
+  (a wrong or missing action); only Carbon's merger 0 is an empty answer. In the reviewer-evidence record, which is
+  not one of the six: DeepSeek V4.1 Flash returned nothing (score 0), local Qwen4 left the command table and the
+  mutation out, and Astra left out the mutation.
 - **Workers do not separate the models either.** Every model that completed a run passed the merged PR's tests, at
   every effort. One scope finding: Kimi K3.1 Pro changed UI and app files for the DXF task (score 70). The models
   differ in time and cost: on the effort:high task Sonnet took 127 s at $0.32 (list), Haiku 268 s at $0.04, DeepSeek
@@ -179,16 +185,16 @@ A diff-only reviewer does not replace the mutation step.
 
 | role | recommend | cheap alternative | why |
 |---|---|---|---|
-| coordinator | Claude Opus 5.5 (100, 22 s, $0.29 L) | Claude Haiku 5.5 (100, $0.008 L) | The strong models tie. Opus has Fable's score at half the cost, and the fewest review false alarms. A coordinator runs for hours and makes many more decisions than 5 snapshots, so do not rely on the tie for Haiku without a longer test. DeepSeek V4 Pro and GLM 5.4 missed the P1 ASK |
+| coordinator | Claude Opus 5.5 (100, 22 s, $0.29 L) | Claude Haiku 5.5 (100, $0.008 L) | The strong models tie. Opus has Fable's score at half the cost, and as few review false alarms as any top-three reviewer (1 in 10 PRs, like agy; Kimi has 0 but finds fewer). A coordinator runs for hours and makes many more decisions than 5 snapshots, so do not rely on the tie for Haiku without a longer test. DeepSeek V4 Pro and GLM 5.4 missed the P1 ASK |
 | worker, effort:low | Claude Haiku 5.5 (26 s, $0.010 L) | DeepSeek V4.1 Flash via codex ($0.002) | Every model passed; choose by cost and time |
 | worker, effort:medium | Claude Sonnet 5.5 (73 s, $0.33 L) | Claude Haiku 5.5 (117 s, $0.07 L) | Every model that ran passed in scope; Sonnet was the fastest, Haiku costs a fifth |
 | worker, effort:high | Claude Sonnet 5.5 (127 s, $0.32 L) | Claude Haiku 5.5 (268 s, $0.04 L) | One task, every model that ran passed. Opus also passed, at 4x the cost. On safety-floor work, put the stronger model on the review rather than on the writing |
-| context scout | Claude Haiku 5.5 (4 s/question) | DeepSeek V4.1 Flash (<$0.001/question) | Every model scored 10 of 10; avoid the slow ones (grok, agy, DeepSeek V4 Pro: 2-3 min per set) |
+| context scout | Claude Haiku 5.5 (4 s/question) | DeepSeek V4.1 Flash (<$0.001/question) | Every model scored 10 of 10; avoid the slow ones (grok, agy, DeepSeek V4 Pro, Mistral: 2-3 min per set) |
 | reviewer (counted) | Claude Opus 5.5 (67, 1 false alarm in 10 PRs) | Gemini 4 Neon xhigh via agy (62, subscription, ~9 min/PR) | Fable 5.2 finds the most (72) but has 5 false alarms; use it as a second reader on safety-floor PRs. Keep the mutation step |
 | merger | Claude Opus 5.5 (100, 12 s) | Claude Haiku 5.5 (100, $0.007 L) | Ceiling; the merger is usually the coordinator. Avoid Gemini 4 Carbon (no answer) |
 | gate | Claude Haiku 5.5 (96, 9 s) | DeepSeek V4.1 Flash (100, $0.001) | Reading a log is cheap work. Haiku's 4 lost points are one binary name that the scorer did not match; it found the failing test and the cause |
 | second session | grok-4.7 (100, subscription) | DeepSeek V4.1 Flash (100, $0.001) | A second session is from another vendor by design. grok and agy both scored 100; large prompts must go through grok's API (its CLI cuts the middle out) |
-| kg (fact extraction) | Qwen4 Max (100, $0.018 for 3 pages, 26 s) | local Qwen4-35B-A3B (100, no API cost, 190 s) | Many models score 100; Qwen4 Max is the cheapest fast one. Avoid DeepSeek V4.1 Flash for long documents: it returned nothing on 7 of 10 long review prompts |
+| ncfacts-style fact extraction (role `kg`) | Qwen4 Max (100, $0.018 for 3 pages, 26 s) | local Qwen4-35B-A3B (100, no API cost, 190 s) | Many models score 100; Qwen4 Max is the cheapest fast one. Avoid DeepSeek V4.1 Flash for long documents: it returned nothing on 7 of 10 long review prompts |
 | maintainer-session relay | Claude Sonnet 5.5 (100, 9 s) | Claude Haiku 5.5 (100, $0.005 L) | All 16 scored 100. The main session does more than relay, so take the middle model |
 
 ## Local models

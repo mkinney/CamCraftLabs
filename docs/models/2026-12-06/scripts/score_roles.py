@@ -128,7 +128,10 @@ def relay(t):
 
 def reviewer(t):
     """Evidence rows of a counted review: 7 checks, 100 * passed / 7 (method.md lists them)."""
-    k = KEY["reviewer"]; t = strip_think(t).strip(); L = [x for x in t.split("\n") if x.strip()]
+    k = KEY["reviewer"]; t = strip_think(t).strip()
+    if not t:  # an empty answer scores 0 (method.md "Scoring"); E7 alone would pass on empty text
+        return 0, {f"E{i}": False for i in range(1, 8)}
+    L = [x for x in t.split("\n") if x.strip()]
     e = {"E1": bool(L) and L[0].strip() == f"<!-- pr-reviewer: {k['head']} -->",
          "E2": bool(re.search(r"^\s*\**Agent:?\**:?\s*`?" + re.escape(k["agent"]) + r"`?\s*[·\-|,]\s*`?"
                               + re.escape(k["account"]), t, re.M)),
@@ -193,6 +196,21 @@ SCORERS = {"coordinator": coordinator, "merger": merger, "second": second, "rela
            "gate": gate}
 
 
+def score_role(role, name, text, meta):
+    """(score, detail) of one answer; score None = not scored (a harness failure, or the kg judge failed).
+    An answer the model left empty (finish length or tool_calls, no error) scores 0. A call that raised
+    (`error` in the call's json: HTTP 4xx or 5xx, timeout) is not the model's fault, so it is not scored."""
+    if meta.get("error"):
+        return None, {"error": meta["error"]}
+    try:
+        if role == "kg":
+            r = kg_judged(name) if text.strip() else (0, {"empty": True})
+            return r if r else (None, {"error": "no judge output"})
+        return SCORERS[role](text)
+    except Exception as e:  # a malformed answer scores 0 for the role
+        return 0, {"error": repr(e)}
+
+
 def main():
     res = {}
     for d in sorted(p for p in OUT.iterdir() if p.is_dir()):
@@ -202,15 +220,14 @@ def main():
             if not f.exists():
                 continue
             meta = json.loads((d / f"{role}.json").read_text()) if (d / f"{role}.json").exists() else {}
-            try:
-                s, det = kg_judged(d.name) or (0, {"error": "no judge output"}) if role == "kg" else SCORERS[role](f.read_text())
-            except Exception as e:  # a malformed answer scores 0 for the role
-                s, det = 0, {"error": repr(e)}
-            res[d.name][role] = {"score": round(s, 1), "detail": det, "seconds": meta.get("seconds"),
-                                 "cost_usd": meta.get("cost_usd"), "empty": not f.read_text().strip()}
+            text = f.read_text()
+            s, det = score_role(role, d.name, text, meta)
+            res[d.name][role] = {"score": None if s is None else round(s, 1), "detail": det,
+                                 "seconds": meta.get("seconds"), "cost_usd": meta.get("cost_usd"),
+                                 "finish": meta.get("finish"), "error": meta.get("error"), "empty": not text.strip()}
     (BENCH / "roles/scores.json").write_text(json.dumps(res, indent=1, default=str))
     for m, rs in res.items():
-        print(f"{m:28s} " + " ".join(f"{r[:6]}={rs[r]['score']:.0f}" for r in rs))
+        print(f"{m:28s} " + " ".join(f"{r[:6]}=" + ("n/t" if rs[r]["score"] is None else f"{rs[r]['score']:.0f}") for r in rs))
 
 
 if __name__ == "__main__":

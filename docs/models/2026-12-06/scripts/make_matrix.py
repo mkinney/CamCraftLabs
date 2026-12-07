@@ -32,8 +32,8 @@ for lab in labels:
     out = {role: cell(role) for role in ("coordinator", "merger", "gate", "second", "relay", "kg")}
     ev = cell("reviewer"); out["reviewer_evidence"] = ev
     rv = REV.get(lab)
-    out["reviewer"] = (round(70 * rv["recall_important"] / 12 + 15 * rv["precision"] + 15 * (ev[0] or 0) / 100),
-                       rv["cost_usd_per_pr"], rv["median_s"]) if rv else (None, None, None)
+    out["reviewer"] = (round(70 * rv["recall_important"] / 12 + 15 * rv["precision"] + 15 * ev[0] / 100),
+                       rv["cost_usd_per_pr"], rv["median_s"]) if rv and ev[0] is not None else (None, None, None)
     for eff in ("low", "medium", "high"):
         runs = [v for t, v in AG.get(lab, {}).items() if TASKS[t]["effort"] == eff and f"{lab}|{t}" not in NT]
         out[f"worker_{eff}"] = ((round(statistics.mean(x["score"] for x in runs)),

@@ -293,12 +293,19 @@ Probe moves are not compared, the same as G31 in the pilot. Moves that follow a 
 |---|---|---|---|---|
 | Tormach PathPilot | 22 (2 warning) | 54 | about 40 min, with the shared engine work and the rs274 triage | 0 |
 | LinuxCNC | 26 (2 warning) | 16 | about 20 min (it reused the PathPilot work) | 0 |
+| Mach4 | 10 (1 warning) | 14 (13 goldens and `synth_mach4`) | about 30 min, with one new check kind | 0 |
 
 These times are wall time of one agent session, and they are estimates, not exact measures. Most of the time went into choosing facts that a check kind can express, and into rs274 triage. The engine additions took about 15 minutes. Run time: lint is 322 ms for 70 files, one process per file. rs274 is 607 ms in total (largest file 48 ms), and nc-lint read-back is 259 ms.
 
 ### Left on CamCraftLabs#9
 
-GRBL / grblHAL / FluidNC, Heidenhain (Klartext and ISO), Siemens Sinumerik and Mach4. GRBL and Mach4 are word-address controls: they need rule files only. Heidenhain Klartext and Sinumerik high-level code need a new tokenizer.
+Heidenhain (Klartext and ISO) and Siemens Sinumerik. They need a new tokenizer. (GRBL has its rules and a simulator read-back under CamCraftLabs#26; grblHAL, FluidNC and the rest of that family are there too. Mach4 mill is done, see "Mach4" below.)
+
+### Mach4
+
+`rules/mach4.toml`: 10 rules, from the `verified` Mach4 facts that a check can express (dwell, G54.1, G65/G66, M98 and M62-M65 words, R with I/J/K, G93 feed, one M per block, G11 alone). Nine are `error` and have a seeded fault on a real golden in `lane/seeded-faults-controls.toml`; the tenth (G11, the manual says "should") is a `warning` with a Rust seeded-fault test in `crates/nc-lint/tests/mach4.rs`. One new check kind, `only_g_code`. Lane result at CamCraft `7cf7b86ff`: 398 programs, 147 linted, 0 findings, 87 of 87 seeded faults caught.
+
+Facts that were left out, because Mach4 contradicts the usual rule or the check needs state nc-lint does not track: same modal group twice in a block (Mach4 allows it, the last code wins, p10), decimal points (not needed, p10), G80 alone in its block (the CamCraft post writes G80 with other codes, so a warning would be a finding on every golden), G68 only in the XY plane, G87 with G99, and numeric limits on `P` of G54.1 and G10 L20 (`word_range` has no trigger). The Mach4 read-back is open: rs274 reads LinuxCNC's dialect, so it is not used for Mach4.
 
 Facts not checked yet:
 

@@ -158,7 +158,10 @@ A rerun builds its own cases to these descriptions; its numbers are comparable, 
 
 ## 3. Scoring
 
-All scores are 0-100. Empty or unparsable answers score 0 for the role.
+All scores are 0-100. An empty or unparsable answer scores 0 for the role (for reviewer_evidence too: E7 alone would
+pass on empty text, so an empty record is scored 0 by a separate rule). A call that raised an error (HTTP 4xx or 5xx,
+timeout; saved as `error` in the call's json) is not scored: it is `n/t`, as is a kg answer whose judge call failed.
+No call of this run ended in an error (see section 6, empty answers), so no cell is `n/t` for this reason.
 
 - **coordinator.** Per snapshot 20 points: the first action is an allowed first action (8); each required group has
   one of its actions anywhere in the answer (4, split over the groups; when there is no required group, 4 if the
@@ -233,14 +236,16 @@ by one judge (same classes and key).
   own default.
 - **Output budget.** 32,768 tokens per call. Empty answers got one retry: in review at reasoning effort low (OpenRouter
   `{"reasoning": {"effort": "low"}}`); in the role tests one call at a time with a 16,384-token budget. The retry
-  answer is scored only where the first try was empty.
+  answer is scored only where the first try was empty. The role-test retry budget is half of the 32,768 first-run
+  budget, so a model that ran out while thinking had less room on the retry: its second empty answer (Gemini 4
+  Carbon merger, DeepSeek V4.1 Flash reviewer evidence) is weak evidence that more budget would not have helped.
 - **Context limit.** The provider's. The largest prompts: the swarm-335 review (about 45k tokens) and the reviewer
   evidence role (about 77k characters). Local Qwen4 was served with a 1,048,576-token limit.
 - **Tool access.** Single-shot roles and review: none (grok and agy prompts end with "You have no repository access and
   no tools: answer in this single reply"). Worker: read, edit and shell in a scratch copy of the snapshot; `gh` and
   `coor` replaced by stubs that fail; no web tools; no commit or push; codex in its `workspace-write` sandbox with no
   network. Scout: read and search only (codex `read-only` sandbox; Claude Read, Glob, Grep and read-only shell).
-- **Time limits.** Review: 3000 s per call. Single-shot roles: 3600 s. Worker: 2400 s (low), 3600 s (medium, high).
+- **Time limits.** Review: 3000 s per call (the default of `common.py`; `TIMEOUT` sets it). Single-shot roles: 3600 s (`TIMEOUT=3600`). Worker: 2400 s (low), 3600 s (medium, high).
   Scout: 1800 s per set.
 - **Runs.** One per model and task. Calls ran up to 10 at a time on OpenRouter (review) and 4 at a time (roles).
 - **Prompts.** Review: the system and user prompt in [scripts/review.py](scripts/review.py). Single-shot roles:
@@ -269,6 +274,22 @@ by one judge (same classes and key).
   their own start-up.
 
 ## 6. Not tested, and known biases
+
+- **Empty answers: cause per cell.** Every empty review or role answer was checked in its raw call record (`error`,
+  `finish`, `reasoning_tokens`). None had an `error`: no HTTP failure, timeout or judge failure is hidden in a 0. Each
+  is the model's own empty reply:
+  - DeepSeek V4 Pro review, 5 of 10 PRs empty (camcraft-5251, 5259; swarm-308, 339, 340): `finish: length` on the
+    first try and on the retry; all 32,768 output tokens were reasoning tokens.
+  - DeepSeek V4.1 Flash review, 7 of 10 PRs empty (camcraft-5255, 5257, 5526; swarm-308, 335, 339, 340): `finish:
+    length` with all 32,768 tokens reasoning on both tries, except the swarm-339 retry (`finish: stop` after 28,156
+    reasoning tokens and no answer text).
+  - Mistral Large 4 review, 1 of 10 PRs empty (camcraft-5259): `finish: tool_calls` on both tries; the model returned
+    a tool call instead of text (reasoning tokens 1,650 and 591). swarm-340 did the same on
+    the first try; its retry answered.
+  - Gemini 4 Carbon review, camcraft-5255: first try `finish: length`, 32,768 reasoning tokens (598 s); the retry answered.
+  - Kimi K3.1 Pro review: swarm-308, 335 and 339 ran out on the first try (`length`); the low-effort retry answered.
+  - Role tests: Gemini 4 Carbon merger and DeepSeek V4.1 Flash reviewer evidence, `finish: length` at the 16,384
+    retry budget (the first runs at 32,768 had also run out).
 
 - **Small samples, one run.** 3-10 cases per role, one run each. In an earlier replay one model gave different
   findings on two runs of the same PR at the same settings. One review item moves important recall by 8 points.

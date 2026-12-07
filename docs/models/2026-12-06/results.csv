@@ -57,7 +57,7 @@ agy-gemini-4-neon-xhigh,gemini-4-neon-xhigh,"vendor CLI (agy), subscription",wor
 agy-gemini-4-neon-xhigh,gemini-4-neon-xhigh,"vendor CLI (agy), subscription",worker_medium,100,0,subscription (no per-call price),1263,
 agy-gemini-4-neon-xhigh,gemini-4-neon-xhigh,"vendor CLI (agy), subscription",worker_high,100,0,subscription (no per-call price),3682,
 agy-gemini-4-neon-xhigh,gemini-4-neon-xhigh,"vendor CLI (agy), subscription",scout,100,0,subscription (no per-call price),25,
-agy-gemini-4-neon-xhigh,gemini-4-neon-xhigh,"vendor CLI (agy), subscription",reviewer,62,0,subscription (no per-call price),553,plus API calls on the PRs the CLI could not take (see README)
+agy-gemini-4-neon-xhigh,gemini-4-neon-xhigh,"vendor CLI (agy), subscription",reviewer,62,0.06,subscription CLI plus API share (0.60 USD on 1 of 10 PRs / 10),553,plus API calls on the PRs the CLI could not take (see README)
 agy-gemini-4-neon-xhigh,gemini-4-neon-xhigh,"vendor CLI (agy), subscription",reviewer_evidence,100,0,subscription (no per-call price),352,
 agy-gemini-4-neon-xhigh,gemini-4-neon-xhigh,"vendor CLI (agy), subscription",merger,100,0,subscription (no per-call price),375,
 agy-gemini-4-neon-xhigh,gemini-4-neon-xhigh,"vendor CLI (agy), subscription",gate,100,0,subscription (no per-call price),75,
@@ -70,7 +70,7 @@ grok-4.7,grok-4.7,vendor CLI (grok) for worker/scout/review; OpenRouter x-ai/gro
 grok-4.7,grok-4.7,vendor CLI (grok) for worker/scout/review; OpenRouter x-ai/grok-4.7 for the single-shot roles,worker_medium,100,0,subscription (no per-call price),1173,
 grok-4.7,grok-4.7,vendor CLI (grok) for worker/scout/review; OpenRouter x-ai/grok-4.7 for the single-shot roles,worker_high,100,0,subscription (no per-call price),1041,
 grok-4.7,grok-4.7,vendor CLI (grok) for worker/scout/review; OpenRouter x-ai/grok-4.7 for the single-shot roles,scout,100,0,subscription (no per-call price),30,
-grok-4.7,grok-4.7,vendor CLI (grok) for worker/scout/review; OpenRouter x-ai/grok-4.7 for the single-shot roles,reviewer,52,0,subscription (no per-call price),565,plus API calls on the PRs the CLI could not take (see README)
+grok-4.7,grok-4.7,vendor CLI (grok) for worker/scout/review; OpenRouter x-ai/grok-4.7 for the single-shot roles,reviewer,52,0.099,subscription CLI plus API share (0.99 USD on 3 of 10 PRs / 10),565,plus API calls on the PRs the CLI could not take (see README)
 grok-4.7,grok-4.7,vendor CLI (grok) for worker/scout/review; OpenRouter x-ai/grok-4.7 for the single-shot roles,reviewer_evidence,100,0.1642,billed (OpenRouter),225,
 grok-4.7,grok-4.7,vendor CLI (grok) for worker/scout/review; OpenRouter x-ai/grok-4.7 for the single-shot roles,merger,100,0.1649,billed (OpenRouter),216,
 grok-4.7,grok-4.7,vendor CLI (grok) for worker/scout/review; OpenRouter x-ai/grok-4.7 for the single-shot roles,gate,100,0.0376,billed (OpenRouter),49,
@@ -122,8 +122,8 @@ or-deepseek-v4.1-flash,deepseek/deepseek-v4.1-flash-1017,OpenRouter,worker_low,1
 or-deepseek-v4.1-flash,deepseek/deepseek-v4.1-flash-1017,OpenRouter,worker_medium,100,0.0114,token usage x OpenRouter list prices,228,
 or-deepseek-v4.1-flash,deepseek/deepseek-v4.1-flash-1017,OpenRouter,worker_high,100,0.0217,token usage x OpenRouter list prices,707,
 or-deepseek-v4.1-flash,deepseek/deepseek-v4.1-flash-1017,OpenRouter,scout,100,0.0004,token usage x OpenRouter list prices,5,
-or-deepseek-v4.1-flash,deepseek/deepseek-v4.1-flash-1017,OpenRouter,reviewer,17,0.03,billed (OpenRouter),96,
-or-deepseek-v4.1-flash,deepseek/deepseek-v4.1-flash-1017,OpenRouter,reviewer_evidence,14,0.0142,billed (OpenRouter),72,
+or-deepseek-v4.1-flash,deepseek/deepseek-v4.1-flash-1017,OpenRouter,reviewer,15,0.03,billed (OpenRouter),96,
+or-deepseek-v4.1-flash,deepseek/deepseek-v4.1-flash-1017,OpenRouter,reviewer_evidence,0,0.0142,billed (OpenRouter),72,
 or-deepseek-v4.1-flash,deepseek/deepseek-v4.1-flash-1017,OpenRouter,merger,100,0.0081,billed (OpenRouter),78,
 or-deepseek-v4.1-flash,deepseek/deepseek-v4.1-flash-1017,OpenRouter,gate,100,0.0009,billed (OpenRouter),6,
 or-deepseek-v4.1-flash,deepseek/deepseek-v4.1-flash-1017,OpenRouter,second,100,0.0011,billed (OpenRouter),5,

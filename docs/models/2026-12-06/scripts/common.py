@@ -62,7 +62,7 @@ def call_claude(model, system, user):
     empty.mkdir(parents=True, exist_ok=True)
     cmd = ["claude", "-p", "--model", model, "--output-format", "json", "--system-prompt", system,
            "--tools", "", "--strict-mcp-config", "--no-session-persistence"]
-    p = subprocess.run(cmd, input=user, capture_output=True, text=True, cwd=empty, timeout=3000)
+    p = subprocess.run(cmd, input=user, capture_output=True, text=True, cwd=empty, timeout=int(os.environ.get('TIMEOUT', '3000')))
     out = json.loads(p.stdout); u = out.get("usage", {})
     return {"text": out.get("result") or "", "finish": out.get("stop_reason"), "is_error": out.get("is_error"),
             "prompt_tokens": (u.get("input_tokens") or 0) + (u.get("cache_read_input_tokens") or 0)

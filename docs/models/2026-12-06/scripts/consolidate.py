@@ -29,7 +29,7 @@ for lab in BASE:
         meta.setdefault(lab, {})[pr] = {
             "scored_src": pick["src"] if pick else None, "answered": bool(text.strip()),
             "calls": [{k: c.get(k) for k in ("src", "seconds", "prompt_tokens", "completion_tokens", "cost_usd",
-                                              "finish", "answered")} for c in calls]}
+                                              "finish", "reasoning_tokens", "error", "answered")} for c in calls]}
 (F / "meta.json").write_text(json.dumps(meta, indent=1))
 for lab, d in meta.items():
     print(f"{lab:28s} answered {sum(v['answered'] for v in d.values())}/{len(d)}")
