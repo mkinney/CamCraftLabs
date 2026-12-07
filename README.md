@@ -224,11 +224,12 @@ An HTTP interactions endpoint for a Discord bot (no gateway connection). It chec
 
 | Command | Does | Waits for | State |
 |---|---|---|---|
-| `/support <post> [feature]` | Support tier by feature, the nc-lint check (not a tier) | #39 (merged); help asks: #40 merged, not wired in yet | Ready |
+| `/support <post> [feature]` | Support tier by feature, the nc-lint check (not a tier), the stage and the open help asks | #39, #40 (merged) | Ready |
 | `/ncfact <control> <code>` | Cited facts for a G or M code (document and page) | ncfacts (#12, merged) | Ready |
 | `/formula <name> ...` | Scallop height and stepover, chip thinning, rpm, feed, with the source | #20 | Ready |
 | `/nclint <file> <control>` | Lints an attached program; findings in the #34 form; the file is not kept | nc-lint, #34 | Ready; the attachment download is not built yet |
-| `/helpwanted`, `/report`, `/ican-help` | Help asks and pre-filled forms | #40 (merged; not wired in yet) | Not ready yet |
+| `/helpwanted [type] [capability] [control]` | Open help asks that match, with the time each takes | #40 (merged) | Ready |
+| `/report [post] [feature]`, `/ican-help [control]` | A link to the report form or the "I can help" form, with the pick lists filled in | #39, #40 (merged) | Ready |
 | `/machinability <file>` | Score and findings for an attached model | #33 (merged; not wired in yet) | Not ready yet |
 | `/audit <file>` | Project review of an attached `.camproj` | #19 (merged; not wired in yet) | Not ready yet |
 
