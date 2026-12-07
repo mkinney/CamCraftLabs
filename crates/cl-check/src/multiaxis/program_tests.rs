@@ -84,13 +84,35 @@ fn codes_that_change_the_frame_are_refused_by_name() {
         "G51 X0 Y0 P2",
         "G52 X5",
         "G92 X0 Y0",
-        "G49",
+        "G51.1 X0",
     ] {
         let e = read(&format!("G0 X0 Y0 Z0 A0 B0\n{g}\n"), &k).expect_err(g);
         assert!(e.starts_with("line 2:") && e.contains("frame"), "{g}: {e}");
     }
     // The cancels are harmless.
-    assert!(read("G69\nG50\nG0 X0 Y0 Z0 A0 B0\n", &k).is_ok());
+    assert!(read("G69\nG50\nG50.1\nG92.1\nG0 X0 Y0 Z0 A0 B0\n", &k).is_ok());
+}
+
+#[test]
+fn the_safe_start_block_with_g49_then_g43_4_reads() {
+    let t = "G90 G17 G94 G54 G40 G49 G80\nG28 G91 Z0\nG90\nG00 A0. B0.\nG43.4 H1\nG00 X0 Y0 Z25. A0. B0.\nG01 X5 F100.\n";
+    let w = read(t, &kin()).expect("read");
+    assert_eq!(w.len(), 2);
+    assert!(w[0].from.is_none(), "the start after G43.4 is unknown");
+    assert!(w[1].from.is_some());
+}
+
+#[test]
+fn a_cutting_move_after_g49_without_g43_4_is_refused() {
+    let t = "G43.4 H1\nG0 X0 Y0 Z5 A0 B0\nG49\nG1 X5 Y0 Z5 F100\n";
+    let e = read(t, &kin()).expect_err("move with control off");
+    assert!(e.starts_with("line 4:") && e.contains("G49"), "{e}");
+    // A rotary-only move with control off reads, and the start after the
+    // next G43.4 is unknown.
+    let t = "G43.4 H1\nG0 X0 Y0 Z5 A0 B0\nG49\nG0 A10\nG43.4 H1\nG0 X1 Y1 Z5\n";
+    let w = read(t, &kin()).expect("rotary only");
+    assert_eq!(w.len(), 2);
+    assert!(w[1].from.is_none());
 }
 
 #[test]

@@ -38,6 +38,7 @@ pub fn read(text: &str, kin: &Kinematics) -> Result<Vec<Waypoint>, String> {
         absolute: true,
         scale: 1.0,
         op: String::new(),
+        tcp: true,
         unknown: true,
     };
     let mut out = Vec::new();
@@ -66,6 +67,9 @@ struct Reader {
     absolute: bool,
     scale: f64,
     op: String,
+    /// Tool centre point control is on (G43.4/G43.5); G49 and G43 turn it
+    /// off. Assumed on at the start, as the machine description states.
+    tcp: bool,
     /// The next move has no known start.
     unknown: bool,
 }
@@ -84,7 +88,17 @@ impl Reader {
                 20 | 30 => {
                     return Err("arcs (G2/G3) are not supported by the multi-axis check".into());
                 }
-                170..=190 | 430 | 434 | 435 | 500 | 690 | 930 | 940 | 540..=590 => {}
+                170..=190 | 500 | 501 | 690 | 921 | 930 | 940 | 540..=590 => {}
+                // G49 and plain G43 end tool centre point control; G43.4 and
+                // G43.5 start it.
+                490 | 430 => self.tcp = false,
+                434 | 435 => {
+                    if !self.tcp {
+                        // The tip is not where the program left it.
+                        self.unknown = true;
+                    }
+                    self.tcp = true;
+                }
                 200 => self.scale = 25.4,
                 210 => self.scale = 1.0,
                 900 => self.absolute = true,
@@ -94,7 +108,7 @@ impl Reader {
                 730 | 740 | 760 | 810..=890 => {
                     return Err(format!("canned cycle G{v} is not supported"));
                 }
-                680 | 682 | 510 | 520 | 920..=923 | 490 => {
+                680 | 682 | 510 | 511 | 520 | 920 | 922 | 923 => {
                     return Err(format!(
                         "G{v} changes the frame the words are read in and is not supported by the multi-axis check"
                     ));
@@ -128,6 +142,18 @@ impl Reader {
             self.motion = here;
         }
         if !named {
+            return Ok(None);
+        }
+        if !self.tcp && kin.rtcp {
+            if lin.iter().any(Option::is_some) {
+                return Err("a move naming X, Y or Z while tool centre point control is off (after G49) is not supported by the multi-axis check".into());
+            }
+            // A rotary-only move with control off moves the tip: the angles
+            // are kept and the next start is unknown.
+            for (a, w) in self.angles.iter_mut().zip(&rot) {
+                *a = Self::apply(*w, *a, self.absolute, 1.0);
+            }
+            self.unknown = true;
             return Ok(None);
         }
         let motion = self.motion.ok_or("axis words without a motion mode")?;
