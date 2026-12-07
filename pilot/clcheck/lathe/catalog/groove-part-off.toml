@@ -1,0 +1,34 @@
+# CamCraft catalog case turning/groove-part-off (see bushing.toml). The blade
+# is the project's groove tool (width 3, sharp corners): the posted point is
+# its tip corner at the low Z, so Z35 and Z38 cover the groove Z35..Z41.
+name = "turning/groove-part-off"
+nc = "camcraft:examples/catalog/turning/groove-part-off/groove-part-off.nc"
+part_obj = "camcraft:examples/catalog/turning/groove-part-off/model/groove-part-off.obj"
+
+[[tool]]
+name = "GT-0300"
+tcode = 101
+shape = "blade"
+width = 3.0
+z_side = 1.0
+
+# Roughing leaves 0.25 mm on the groove floor.
+[[op]]
+name = "Groove rough"
+tool = "GT-0300"
+leave = 0.25
+z = [35.0, 41.0]
+r = [11.0, 15.0]
+
+[[op]]
+name = "Groove finish"
+tool = "GT-0300"
+z = [35.0, 41.0]
+r = [11.0, 15.0]
+
+# The part-off plane is the part's own floor, Z15.
+[[op]]
+name = "Part off"
+tool = "GT-0300"
+z = [15.0, 15.0]
+r = [0.0, 15.0]

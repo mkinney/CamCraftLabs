@@ -18,7 +18,7 @@ const USAGE: &str = "usage:
 
   nc-lint lane <camcraft-checkout> [--families <families.toml>] [--rules-dir <dir>]
                [--faults <faults.toml>]... [--report <report.md>] [--label <text>] [--partial]
-  nc-lint gen <spec.toml> [--facts-dir <dir>] [--check <rules.toml>]
+  nc-lint gen <spec.toml> [--facts-dir <dir>] [--out <rules.toml> | --check <rules.toml>]
   nc-lint drift --rules <rules.toml> [--facts-dir <dir>]
   nc-lint lane <camcraft-checkout> --list-readback|--list-grbl-sim [--families <families.toml>]
 

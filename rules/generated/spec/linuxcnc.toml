@@ -1,0 +1,130 @@
+# Spec for the generated rule file rules/generated/linuxcnc.toml (CamCraftLabs#8).
+# The ncfacts claims of LinuxCNC are mostly `alarm_if` claims: free text that names
+# a condition the interpreter rejects. Each rule below states its check and cites
+# the claims it rests on. The faulty program is the negative test of the claim: it
+# is the program that should cause the error, and the rule must fire on it.
+# The rule ids are the ids of the hand-written rules in rules/linuxcnc.toml.
+
+control = "linuxcnc"
+title = "LinuxCNC 2.9 (mill, generated from ncfacts)"
+
+[docs]
+"LinuxCNC Documentation (PDF)" = "LinuxCNC-2.9.7-Docs-ch11"
+
+[[rule]]
+id = "LINUXCNC-01"
+predicate = "claims"
+page = 932
+claims = [
+  { subject = "G1", predicate = "alarm_if", object = "no feed rate has been set", page = 932 },
+]
+check = { kind = "requires_word", triggers = ["G01"], when = "motion", any_of = ["F"], scope = "modal" }
+clean = "G1 X1. F10\n"
+fault = "G1 Z-0.1\n"
+
+[[rule]]
+id = "LINUXCNC-02"
+predicate = "claims"
+page = 933
+claims = [
+  { subject = "G2", predicate = "alarm_if", object = "no feed rate has been set", page = 933 },
+  { subject = "G3", predicate = "alarm_if", object = "no feed rate has been set", page = 933 },
+]
+check = { kind = "requires_word", triggers = ["G02", "G03"], when = "motion", any_of = ["F"], scope = "modal" }
+clean = "G2 X0 Y0 I0.5 J0 F10\n"
+fault = "G2 X0 Y0 Z-0.1 I0.5 J0\n"
+
+[[rule]]
+id = "LINUXCNC-05"
+predicate = "claims"
+page = 937
+claims = [
+  { subject = "G4", predicate = "requires_word", object = "P", page = 937 },
+  { subject = "G4", predicate = "alarm_if", object = "P is negative or omitted", page = 937 },
+]
+check = { kind = "requires_word", triggers = ["G04"], any_of = ["P"] }
+clean = "G4 P1\n"
+fault = "G4\n"
+
+[[rule]]
+id = "LINUXCNC-06"
+predicate = "claims"
+page = 958
+claims = [
+  { subject = "G73", predicate = "alarm_if", object = "R is omitted", page = 958 },
+]
+check = { kind = "requires_word", triggers = ["G73"], any_of = ["R"] }
+clean = "G73 X1. Y1. Z-0.5 R0.1 Q0.1 F5.\n"
+fault = "G73 X1. Y1. Z-0.5 Q0.1 F5.\n"
+
+[[rule]]
+id = "LINUXCNC-07"
+predicate = "claims"
+page = 958
+claims = [
+  { subject = "G73", predicate = "alarm_if", object = "Q is zero or negative", page = 958 },
+]
+check = { kind = "requires_word", triggers = ["G73"], any_of = ["Q"], positive = true }
+clean = "G73 X1. Y1. Z-0.5 R0.1 Q0.1 F5.\n"
+fault = "G73 X1. Y1. Z-0.5 R0.1 Q-0.1 F5.\n"
+
+[[rule]]
+id = "LINUXCNC-08"
+predicate = "claims"
+page = 971
+claims = [
+  { subject = "G83", predicate = "requires_word", object = "Q", page = 971 },
+  { subject = "G83", predicate = "alarm_if", object = "Q is zero or negative", page = 971 },
+]
+check = { kind = "requires_word", triggers = ["G83"], any_of = ["Q"], positive = true }
+clean = "G83 X2. Y1. Z-0.5 R0.1 Q0.1 F5.\n"
+fault = "G83 X2. Y1. Z-0.5 R0.1 F5.\n"
+
+[[rule]]
+id = "LINUXCNC-09"
+predicate = "claims"
+page = 945
+claims = [
+  { subject = "G28", predicate = "alarm_if", object = "cutter compensation is active", page = 945 },
+]
+check = { kind = "forbidden_while", codes = ["G28"], state = "cutter_comp", same_block = true }
+clean = "G28\n"
+fault = "G41 D4\nG28\n"
+
+[[rule]]
+id = "LINUXCNC-10"
+predicate = "claims"
+page = 946
+claims = [
+  { subject = "G30", predicate = "alarm_if", object = "cutter compensation is active", page = 946 },
+]
+check = { kind = "forbidden_while", codes = ["G30"], state = "cutter_comp", same_block = true }
+clean = "G30\n"
+fault = "G41 D4\nG30\n"
+
+[[rule]]
+id = "LINUXCNC-22"
+predicate = "claims"
+page = 974
+claims = [
+  { subject = "G92", predicate = "requires_word", object = "at least one axis word", page = 974 },
+  { subject = "G92", predicate = "alarm_if", object = "all axis words are omitted", page = 974 },
+]
+check = { kind = "requires_word", triggers = ["G92"], any_of = ["X", "Y", "Z", "A", "B", "C", "U", "V", "W"] }
+clean = "G92 X0\n"
+fault = "G92\n"
+
+# Warning, as in the hand-written file: the claim is from the remap chapter and
+# rs274 2.9.4 runs M6 without an earlier T in standalone mode.
+[[rule]]
+id = "LINUXCNC-26"
+predicate = "claims"
+page = 606
+doc = "LinuxCNC-2.9.7-Docs-ch9-remap"
+severity = "warning"
+claims = [
+  { subject = "M6", predicate = "alarm_if", object = "no preceding T command has prepared a tool", page = 606 },
+]
+check = { kind = "requires_word", triggers = ["M06"], any_of = ["T"], scope = "modal" }
+clean = "T1 M6\n"
+fault = "M6\n"

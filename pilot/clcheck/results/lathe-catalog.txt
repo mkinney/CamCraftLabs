@@ -1,0 +1,34 @@
+cl-check lathe on the turning catalog cases of CamCraft upstream/main (read with
+git show into a scratch export, CamCraft not touched), CamCraftLabs#22.
+
+  cargo run --release -p cl-check -- lathe --camcraft <export> \
+    --case pilot/clcheck/lathe/catalog/{bushing,contour-finishes,taper-finish,groove-part-off,cone-thread}.toml
+
+== turning/bushing (0 findings): 2 operations, 12 moves, 1479 samples, 2473 profile points, 0 unreachable, smallest margin 0.000 mm
+== turning/contour-finishes (0 findings): 2 operations, 202 moves, 13028 samples, 1578 profile points, 21 unreachable, smallest margin -0.007 mm
+  note: operation "Step rough and finish": 21 profile points (first at r 9.500 z 12.000) are inside corners that the insert cannot reach; not a leftover
+== turning/taper-finish (0 findings): 1 operations, 10 moves, 1451 samples, 1562 profile points, 0 unreachable, smallest margin -0.000 mm
+== turning/groove-part-off (0 findings): 3 operations, 76 moves, 13993 samples, 2261 profile points, 0 unreachable, smallest margin -0.000 mm
+== turning/cone-thread (0 findings): 5 operations, 546 moves, 42584 samples, 2039 profile points, 40 unreachable, smallest margin -0.007 mm
+  note: operation "Rough profile": 23 profile points (first at r 10.550 z 20.000) are inside corners that the insert cannot reach; not a leftover
+  note: operation "Finish profile": 17 profile points (first at r 10.400 z 20.000) are inside corners that the insert cannot reach; not a leftover
+  note: operation "Thread" not checked: thread insert (60 degree V, G32 passes) has no shape in the lathe check
+
+Triage of the first run (windows as first written: the whole profile in Z):
+  taper-finish          2 leftovers at the end faces Z0 and Z60       -> window Z1..Z59
+                        (the operation does not face the ends)
+  contour-finishes      3 leftovers at the chamfer-start corner (8, 0) and the
+                        face Z60                                       -> windows Z0.4..Z59.5
+                        (convex corner edge and an end face: expected, not a program fault)
+  cone-thread, Face     1 leftover 0.069 mm at the thread's major radius edge
+                        (5, 77.93), below the face                     -> window r 0..4.9
+  No gouge and no rapid gouge was found in any case in the first run or after.
+  Each window change is a comment in the case file. After the changes: 0 findings.
+
+Seeded faults on the catalog programs (tests/lathe_catalog.rs): caught at their NC line
+  bushing           bore X11.996 -> X12.5 (gouge), -> X11.4 (leftover); form plunge X16.046 -> X15.5 (gouge), -> X16.6 (leftover)
+  contour-finishes  last ride X18. -> X17. (gouge)
+  taper-finish      X16.054 -> X15.4 (gouge); X18.054 -> X19. (leftover)
+  groove-part-off   finish plunge X22. -> X21. (gouge), -> X23. (leftover); second blade Z38. -> Z37.5 (leftover); part-off Z12. -> Z12.5 (gouge)
+  cone-thread       face Z78. -> Z77. (gouge); shoulder run X19.812 -> X21. (leftover); neck X8. -> X7. (gouge)
+  Not covered: a fault in the threading operation (skipped).
