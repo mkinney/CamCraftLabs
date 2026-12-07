@@ -229,13 +229,19 @@ mod tests {
     #[test]
     fn added_and_removed_programs_get_a_plot_pair_with_one_blank_side() {
         let p = "examples/catalog/2d/s/s.nc".to_string();
-        let none = card::Tree::new();
         let other: card::Tree = [(
             "examples/catalog/2d/t/t.nc".to_string(),
             "G1 X1 Y1\n".to_string(),
         )]
         .into();
         let with: card::Tree = [(p, "G1 X5 Y5\n".to_string())].into();
+        let get = |files: &[(String, String)], n: &str| {
+            files
+                .iter()
+                .find(|f| f.0 == n)
+                .map(|f| f.1.clone())
+                .unwrap()
+        };
         let blank = |t: &str| t.chars().all(|c| c == '\u{2800}' || c == '\n');
         // added: the before side is blank, the after side is not
         let (c, files) = build(&inputs(
@@ -249,15 +255,8 @@ mod tests {
         ))
         .unwrap();
         assert_eq!(c.pictures.files.len(), 2);
-        let get = |n: &str| {
-            files
-                .iter()
-                .find(|f| f.0 == n)
-                .map(|f| f.1.clone())
-                .unwrap()
-        };
-        assert!(blank(&get(&c.pictures.files[0])));
-        assert!(!blank(&get(&c.pictures.files[1])));
+        assert!(blank(&get(&files, &c.pictures.files[0])));
+        assert!(!blank(&get(&files, &c.pictures.files[1])));
         // removed: the reverse
         let (c, files) = build(&inputs(
             &{
@@ -270,15 +269,7 @@ mod tests {
         ))
         .unwrap();
         assert_eq!(c.pictures.files.len(), 2);
-        let get = |n: &str| {
-            files
-                .iter()
-                .find(|f| f.0 == n)
-                .map(|f| f.1.clone())
-                .unwrap()
-        };
-        assert!(!blank(&get(&c.pictures.files[0])));
-        assert!(blank(&get(&c.pictures.files[1])));
-        let _ = none;
+        assert!(!blank(&get(&files, &c.pictures.files[0])));
+        assert!(blank(&get(&files, &c.pictures.files[1])));
     }
 }

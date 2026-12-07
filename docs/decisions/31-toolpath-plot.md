@@ -11,9 +11,10 @@
 **Dropped.**
 - Plot of Z or of a side view: the first question for a 2D change is the XY path; a 3D case shows its change in XY as well in most cases. It can be added as a second plot pair.
 - A plot from CamCraft's `.cl` golden files: that needs the `.cl` format of CamCraft; the NC program is what the machine runs, and the card is about that.
-- Canned cycles (G73, G80 to G89), probing (G38.x) and non-modal axis blocks (G4, G10, G28, G30, G52, G53, G92) draw nothing. Cycles and probing still move the plot position (the next feed move starts from the last drill position); the non-modal blocks leave it where it was. Arcs are drawn only in G17; in G18/G19 they are a chord.
+- Canned cycles (G73 to G76, G80 to G89), probing (G38.x) and non-modal axis blocks (G4, G10, G28, G30, G52, G53, G92) draw nothing. Cycles and probing still move the plot position (the next feed move starts from the last drill position); the non-modal blocks leave it where it was. Arcs are drawn only in G17; in G18/G19 they are a chord.
 - Arc handling with `R`, offsets and a full interpreter: a plot that is wrong in a rare case misleads; the view states that it shows feed moves in XY only. An exact reading belongs to the rs274 read-back lane.
 - Image protocols (kitty, WezTerm, iTerm2): they need real images, which this slice does not produce. Not done.
 - A new crate for drawing: about 200 lines with no dependency.
 
 **Cost to change.** Real images later add files to `pictures.files` with another `status`; the view picks the renderer by that status. A different plot size is the constant `plot::CELLS` (the view's width, `2 * CELLS.0 + 3` plus the border, follows from it).
+- Dropped: Bridgeport row and frame forms (G184, G194) are still drawn as cuts when G1 is modal. This case is rare.

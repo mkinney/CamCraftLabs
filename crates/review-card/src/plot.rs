@@ -72,9 +72,13 @@ pub fn segments(program: &str) -> Vec<Seg> {
         for (l, v) in words(line) {
             match l {
                 'G' if (0.0..=3.0).contains(&v) && v.fract() == 0.0 => motion = Some(v as u32),
-                // Other group-1 codes (G38.x probing, G73, G80 to G89 cycles):
+                // Other group-1 codes (G38.x probing, G73 to G76 and G80 to G89
+                // cycles; G74 tapping and G76 boring are cycles on mills):
                 // the position follows, nothing is drawn.
-                'G' if v.trunc() == 38.0 || v.trunc() == 73.0 || (80.0..90.0).contains(&v) => {
+                'G' if v.trunc() == 38.0
+                    || (73.0..77.0).contains(&v)
+                    || (80.0..90.0).contains(&v) =>
+                {
                     motion = None;
                 }
                 // Non-modal codes that take axis words but are not feed moves
@@ -289,6 +293,8 @@ mod tests {
         for tail in [
             "G81 X5 Y5 Z-1 R1\nX10 Y5\n",
             "G83 X5 Y5 Z-1 R1 Q1\n",
+            "G74 X5 Y5 Z-1 R1\n",
+            "G76 X5 Y5 Z-1 R1 Q0.1\n",
             "G38.2 X5 Y5\n",
             "G80 X5 Y5\n",
             "G10 L2 P1 X5 Y5\n",

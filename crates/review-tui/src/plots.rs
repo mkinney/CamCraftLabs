@@ -50,7 +50,7 @@ pub fn plot_lines(e: &Entry) -> Vec<String> {
         let (mut b, mut a) = (read(before), read(after));
         for side in [&mut b, &mut a] {
             if side.iter().all(|l| l.chars().all(|c| c == '\u{2800}')) {
-                side.insert(0, "(no G-code motion found)".to_string());
+                side.insert(0, "(no feed move in XY)".to_string());
             }
         }
         for i in 0..b.len().max(a.len()) {
