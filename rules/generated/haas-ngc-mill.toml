@@ -21,6 +21,20 @@ why = "The control reads a whole number without a decimal point as the smallest 
 suggest = [{ fix = "Write a decimal point after every whole X, Y or Z value (X10.).", trade_off = "Longer program text; no cost on the machine." }]
 
 [[rule]]
+id = "HAAS-NGC-MILL-02"
+kind = "max_per_block"
+letter = "M"
+max = 1
+fact = "Check of the spec, from verified ncfacts claims (haas-ngc-mill p.236): program-format same_block: maximum one M-code per block."
+source = { doc = "96-8210-RevV-2025-12", page = 236 }
+from_facts = [
+  { subject = "program-format", predicate = "same_block", object = "maximum one M-code per block", page = 236 },
+]
+impact = "will_fail"
+why = "The control takes one M code in a block. A second one is rejected or ignored, so a coolant or spindle command may not happen."
+suggest = [{ fix = "Move the extra M code to its own block.", trade_off = "One more block; the commands run one after the other, not together." }]
+
+[[rule]]
 id = "HAAS-NGC-MILL-03"
 kind = "same_group"
 groups = [
@@ -189,3 +203,54 @@ from_facts = [
 impact = "will_fail"
 why = "Cutter compensation G41/G42 needs a D word to pick the diameter offset. Without it the control alarms, or compensates with the wrong value, and the wall is cut too thick or too thin."
 suggest = [{ fix = "Add D with the offset number of the cutter in use.", sure = false, trade_off = "The offset must hold the real diameter or radius." }]
+
+[[rule]]
+id = "HAAS-NGC-MILL-08"
+kind = "full_circle_r"
+fact = "Check of the spec, from verified ncfacts claims (haas-ngc-mill p.39): G02 R limit: cannot program a full 360-degree circle."
+source = { doc = "Mill-ProgrammingWorkbook-2015", page = 39 }
+from_facts = [
+  { subject = "G02 R", predicate = "limit", object = "cannot program a full 360-degree circle", page = 39 },
+]
+impact = "will_fail"
+why = "A radius R does not say where the centre is when the end point is the start point, so a full circle cannot be described with R. The control alarms or draws no arc."
+suggest = [{ fix = "Describe the circle with I/J (centre offset from the start point) and remove R.", trade_off = "You must work out the centre offset." }, { fix = "Split the circle in two half arcs with R.", trade_off = "Two blocks; a small seam at the split point." }]
+
+[[rule]]
+id = "HAAS-NGC-MILL-09"
+kind = "requires_word"
+triggers = ["G73", "G74", "G76", "G77", "G81", "G82", "G83", "G84", "G85", "G86", "G89"]
+any_of = ["Z"]
+fact = "G73/G74/G76/G77/G81/G82/G83/G84/G85/G86/G89 needs the word Z (verified ncfacts claim, haas-ngc-mill p.409)."
+source = { doc = "96-8210-RevV-2025-12", page = 409 }
+from_facts = [
+  { subject = "G73", predicate = "requires_word", object = "Z", page = 403 },
+  { subject = "G74", predicate = "requires_word", object = "Z", page = 405 },
+  { subject = "G76", predicate = "requires_word", object = "Z", page = 405 },
+  { subject = "G77", predicate = "requires_word", object = "Z", page = 407 },
+  { subject = "G81", predicate = "requires_word", object = "Z", page = 409 },
+  { subject = "G82", predicate = "requires_word", object = "Z", page = 411 },
+  { subject = "G83", predicate = "requires_word", object = "Z", page = 412 },
+  { subject = "G84", predicate = "requires_word", object = "Z", page = 415 },
+  { subject = "G85", predicate = "requires_word", object = "Z", page = 416 },
+  { subject = "G86", predicate = "requires_word", object = "Z", page = 417 },
+  { subject = "G89", predicate = "requires_word", object = "Z", page = 418 },
+]
+impact = "will_fail"
+why = "A drilling, tapping or boring cycle needs the hole bottom (Z) in the block that starts it. Without Z the control alarms, or drills to a depth left from earlier."
+suggest = [{ fix = "Add the Z of the hole bottom to the cycle block.", trade_off = "The depth must clear the part and the fixture." }]
+
+[[rule]]
+id = "HAAS-NGC-MILL-10"
+kind = "requires_word"
+any_of = ["T"]
+scope = "modal"
+triggers = ["M06"]
+fact = "Check of the spec, from verified ncfacts claims (haas-ngc-mill p.125): M06 same_block: requires Tnn in same block or previous block."
+source = { doc = "Mill-ProgrammingWorkbook-2015", page = 125 }
+from_facts = [
+  { subject = "M06", predicate = "same_block", object = "requires Tnn in same block or previous block", page = 125 },
+]
+impact = "will_fail"
+why = "M06 changes the tool, and T says which one. With no T given the control changes to whatever it holds in its modal T, or alarms, so the wrong tool can end up in the spindle."
+no_safe_suggestion = "Only the programmer knows which tool the operation needs, so no fix can be suggested safely; add the T word of the tool."

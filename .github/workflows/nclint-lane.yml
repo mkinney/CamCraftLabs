@@ -56,7 +56,8 @@ jobs:
             --report lane-report-generated.md --label "$label"
       - name: Generated rules are fresh and no fact has drifted
         run: |
-          for c in haas-ngc-mill fanuc-0if-mc; do
+          for s in rules/generated/spec/*.toml; do
+            c=$(basename "$s" .toml)
             target/release/nc-lint gen rules/generated/spec/$c.toml --check rules/generated/$c.toml
             target/release/nc-lint drift --rules rules/generated/$c.toml
           done
