@@ -162,7 +162,7 @@ fn run_lane(args: &[String]) -> Result<bool, String> {
         }
     }
     let checkout = Path::new(checkout.ok_or("lane needs a CamCraft checkout")?);
-    let fam = Families::from_toml(&read(
+    let mut fam = Families::from_toml(&read(
         opt.get("--families").unwrap_or(&"lane/families.toml"),
     )?)?;
     if list_readback || list_grbl_sim {
@@ -182,7 +182,9 @@ fn run_lane(args: &[String]) -> Result<bool, String> {
     }
     let dir = Path::new(opt.get("--rules-dir").unwrap_or(&"rules"));
     let sets = if partial {
-        lane::load_rule_sets_partial(dir, &fam)?
+        let sets = lane::load_rule_sets_partial(dir, &fam)?;
+        fam.without_missing_sets(&sets);
+        sets
     } else {
         lane::load_rule_sets(dir, &fam)?
     };

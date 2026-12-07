@@ -80,6 +80,19 @@ impl Families {
             .find(|f| f.patterns.iter().any(|p| matches(p, path)))
     }
 
+    /// Leaves a family without a rule set when its set is not in `loaded`
+    /// (for a partial directory of generated sets), so its programs are not linted.
+    pub fn without_missing_sets(&mut self, loaded: &BTreeMap<String, RuleSet>) {
+        for f in &mut self.families {
+            if f.rules
+                .as_deref()
+                .is_some_and(|id| !loaded.contains_key(id))
+            {
+                f.rules = None;
+            }
+        }
+    }
+
     /// The rule set ids that the table names.
     pub fn rule_set_ids(&self) -> Vec<&str> {
         let mut ids: Vec<&str> = self
