@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "findings": [
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.guard",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `replace match guard with true in dir_of` (a safety path: `cl`).",
+      "location": {
+        "file": "crates/cl/src/d.rs",
+        "line": 40,
+        "block": "let x = 6;",
+        "detail": "fn dir_of"
+      },
+      "why": {
+        "text": "The tests pass when the guard of this `match` arm is always on or always off, so no test takes the arm for a case that the guard rules out.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test for a case that the guard accepts and one that it rejects.",
+          "trade_off": "Two small tests; they pin the arm's condition.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.negation",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `delete ! in is_rapid` (a safety path: `gcode`).",
+      "location": {
+        "file": "crates/gcode/src/c.rs",
+        "line": 30,
+        "block": "let x = 5;",
+        "detail": "fn is_rapid"
+      },
+      "why": {
+        "text": "The tests pass when `!` is deleted, so no test notices that the sign or the condition is reversed.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test where the result is different with and without `!`.",
+          "trade_off": "A small test.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.comparison",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `replace == with != in clear_chord` (a safety path: `motion`).",
+      "location": {
+        "file": "crates/motion/src/a.rs",
+        "line": 10,
+        "block": "let x = 0;",
+        "detail": "fn clear_chord"
+      },
+      "why": {
+        "text": "The tests pass when the comparison `==` is changed to `!=`, so no test has an input where the two give a different answer. The limit that the comparison guards is not checked.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test with a value on each side of the limit, so that the two comparisons differ.",
+          "trade_off": "A small test; it pins today's behaviour at the limit.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.arithmetic",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `replace * with / in touches_segment` (a safety path: `pathkernel`).",
+      "location": {
+        "file": "crates/pathkernel/src/selection.rs",
+        "line": 165,
+        "block": "let x = 2;",
+        "detail": "fn touches_segment"
+      },
+      "why": {
+        "text": "The tests pass when `*` is changed to `/`, so no test would notice a wrong formula here.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test whose expected value is worked out by hand from this formula, with inputs that make `*` and `/` differ (not zero, not one).",
+          "trade_off": "A hand-worked value is a good pin, but it fixes the formula; write the working in a comment.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.return-value",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `replace upright_return -> bool with true` (a safety path: `post`).",
+      "location": {
+        "file": "crates/post/src/post/b.rs",
+        "line": 20,
+        "block": "let x = 4;",
+        "detail": "fn upright_return"
+      },
+      "why": {
+        "text": "The tests pass when the whole body of `upright_return` is replaced by the value `true`, so no test checks what this function returns.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test that calls the function (directly or through its caller) and checks the result in a case where it is not `true`.",
+          "trade_off": "The test may need a fixture; it pins the function's result.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.logic",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `replace || with && in move_dwells` (a safety path: `sim`).",
+      "location": {
+        "file": "crates/sim/src/sim.rs",
+        "line": 635,
+        "block": "let x = 3;",
+        "detail": "fn move_dwells"
+      },
+      "why": {
+        "text": "The tests pass when `||` is changed to `&&`: no test makes exactly one of the two conditions true, so each condition is not checked on its own.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add two tests: one where only the first condition holds, one where only the second holds.",
+          "trade_off": "Two small tests; they pin the current truth table.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.boundary",
+      "severity": "note",
+      "what": "No test fails when the code is changed as `replace > with >= in touches_segment` (a safety path: `pathkernel`).",
+      "location": {
+        "file": "crates/pathkernel/src/selection.rs",
+        "line": 167,
+        "block": "let x = 1;",
+        "detail": "fn touches_segment"
+      },
+      "why": {
+        "text": "The tests pass when `>` is changed to `>=`: no test uses a value exactly at the limit. This is often an equivalent change (a value at the limit cannot occur), so check before you write a test.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test with the value exactly at the limit, and say in it which side is meant.",
+          "trade_off": "A small test. If the exact value cannot occur, the change is equivalent: mark the line `#[mutants::skip]` with a comment that says why, which hides it from the check.",
+          "confidence": "unsure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.match-arm",
+      "severity": "note",
+      "what": "No test fails when the code is changed as `delete match arm in label_for` (a non-safety crate: `ui`).",
+      "location": {
+        "file": "crates/ui/src/e.rs",
+        "line": 50,
+        "block": "let x = 7;",
+        "detail": "fn label_for"
+      },
+      "why": {
+        "text": "The tests pass when this `match` arm is deleted, so no test reaches the arm.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test whose input takes this arm and checks the result.",
+          "trade_off": "A small test; if the arm is unreachable, remove it instead.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.other",
+      "severity": "note",
+      "what": "No test fails when the code is changed as `replace x with y in z, w` (a non-safety crate: `ui`).",
+      "location": {
+        "file": "crates/ui/src/f.rs",
+        "line": 60,
+        "block": "let x = 8;",
+        "detail": "fn z, w"
+      },
+      "why": {
+        "text": "The tests pass when the code is changed as `replace x with y in z, w`, so no test checks this line.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test that fails with this change: one whose result depends on this line.",
+          "trade_off": "Depends on the line; the finding does not say what the line is for.",
+          "confidence": "unsure"
+        }
+      ],
+      "no_safe_suggestion": null
+    }
+  ]
+}

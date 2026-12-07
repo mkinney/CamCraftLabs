@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "findings": [
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.logic",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `replace || with && in move_dwells` (a safety path: `sim`).",
+      "location": {
+        "file": "crates/sim/src/sim.rs",
+        "line": 635,
+        "block": "if c.dwell <= 0.0 || !c.dwell.is_finite() {",
+        "detail": "fn move_dwells"
+      },
+      "why": {
+        "text": "The tests pass when `||` is changed to `&&`: no test makes exactly one of the two conditions true, so each condition is not checked on its own.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add two tests: one where only the first condition holds, one where only the second holds.",
+          "trade_off": "Two small tests; they pin the current truth table.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.logic",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `replace && with || in move_dwells` (a safety path: `sim`).",
+      "location": {
+        "file": "crates/sim/src/sim.rs",
+        "line": 651,
+        "block": "m.kind != MoveKind::Rapid && (m.to.z - c.bottom_z).abs() <= 1e-6",
+        "detail": "fn move_dwells"
+      },
+      "why": {
+        "text": "The tests pass when `&&` is changed to `||`: no test makes exactly one of the two conditions true, so each condition is not checked on its own.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add two tests: one where only the first condition holds, one where only the second holds.",
+          "trade_off": "Two small tests; they pin the current truth table.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.arithmetic",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `replace - with + in move_dwells` (a safety path: `sim`).",
+      "location": {
+        "file": "crates/sim/src/sim.rs",
+        "line": 654,
+        "block": ".map_or(g1 - 1, |k| g0 + k);",
+        "detail": "fn move_dwells"
+      },
+      "why": {
+        "text": "The tests pass when `-` is changed to `+`, so no test would notice a wrong formula here.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test whose expected value is worked out by hand from this formula, with inputs that make `-` and `+` differ (not zero, not one).",
+          "trade_off": "A hand-worked value is a good pin, but it fixes the formula; write the working in a comment.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.arithmetic",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `replace - with / in move_dwells` (a safety path: `sim`).",
+      "location": {
+        "file": "crates/sim/src/sim.rs",
+        "line": 654,
+        "block": ".map_or(g1 - 1, |k| g0 + k);",
+        "detail": "fn move_dwells"
+      },
+      "why": {
+        "text": "The tests pass when `-` is changed to `/`, so no test would notice a wrong formula here.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test whose expected value is worked out by hand from this formula, with inputs that make `-` and `/` differ (not zero, not one).",
+          "trade_off": "A hand-worked value is a good pin, but it fixes the formula; write the working in a comment.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    }
+  ]
+}
