@@ -1,0 +1,178 @@
+//! Tests of the generated rule sets (CamCraftLabs#8): the committed files match
+//! the generator, each rule fires on its faulty program and not on its clean one,
+//! drift in the facts is caught, and the generated rules cover hand-written ones.
+
+use std::path::{Path, PathBuf};
+
+use nc_lint::generate::{Spec, drift, generate};
+use nc_lint::rules::Check;
+use nc_lint::{RuleSet, lint};
+
+const CONTROLS: [&str; 2] = ["haas-ngc-mill", "fanuc-0if-mc"];
+
+fn root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
+fn read(rel: &str) -> String {
+    std::fs::read_to_string(root().join(rel)).unwrap()
+}
+
+fn facts(control: &str) -> Vec<ncfacts::Fact> {
+    ncfacts::load_file(&root().join(format!("data/ncfacts/{control}.jsonl"))).unwrap()
+}
+
+fn spec(control: &str) -> Spec {
+    Spec::from_toml(&read(&format!("rules/generated/spec/{control}.toml"))).unwrap()
+}
+
+fn generated(control: &str) -> RuleSet {
+    RuleSet::from_toml(&read(&format!("rules/generated/{control}.toml"))).unwrap()
+}
+
+#[test]
+fn committed_files_are_what_the_generator_writes() {
+    for c in CONTROLS {
+        let text = generate(&spec(c), &facts(c)).unwrap();
+        assert_eq!(
+            text,
+            read(&format!("rules/generated/{c}.toml")),
+            "{c}: run `nc-lint gen rules/generated/spec/{c}.toml > rules/generated/{c}.toml`"
+        );
+    }
+}
+
+#[test]
+fn every_rule_has_facts_and_a_test_that_fires_it() {
+    for c in CONTROLS {
+        let set = generated(c);
+        let sp = spec(c);
+        assert_eq!(set.rules.len(), sp.rules.len());
+        for (rule, sr) in set.rules.iter().zip(&sp.rules) {
+            assert_eq!(rule.id, sr.id);
+            assert!(!rule.from_facts.is_empty(), "{} names no fact", rule.id);
+            let fired = |text: &str| lint(text, &set).iter().any(|f| f.rule == rule.id);
+            assert!(!fired(&sr.clean), "{} fires on its clean program", rule.id);
+            assert!(
+                fired(&sr.fault),
+                "{} does not fire on its faulty program",
+                rule.id
+            );
+        }
+    }
+}
+
+#[test]
+fn committed_rules_have_no_drift() {
+    for c in CONTROLS {
+        assert_eq!(drift(&generated(c), &facts(c)), Vec::<String>::new());
+    }
+}
+
+#[test]
+fn a_removed_changed_or_moved_fact_is_drift() {
+    let set = generated("haas-ngc-mill");
+    let all = facts("haas-ngc-mill");
+    // G01 needs F on page 238.
+    let is_it = |f: &ncfacts::Fact| {
+        f.subject == "G01" && f.predicate == "requires_word" && f.pdf_page == 238
+    };
+    let removed: Vec<_> = all.iter().filter(|f| !is_it(f)).cloned().collect();
+    let msgs = drift(&set, &removed);
+    assert!(
+        msgs.iter()
+            .any(|m| m.contains("HAAS-NGC-MILL-04") && m.contains("G01")),
+        "{msgs:?}"
+    );
+    for edit in [
+        (|f: &mut ncfacts::Fact| f.object = "S".into()) as fn(&mut ncfacts::Fact),
+        |f| f.pdf_page = 239,
+    ] {
+        let changed: Vec<_> = all
+            .iter()
+            .cloned()
+            .map(|mut f| {
+                if is_it(&f) {
+                    edit(&mut f);
+                }
+                f
+            })
+            .collect();
+        assert!(!drift(&set, &changed).is_empty());
+    }
+}
+
+/// A generated rule covers a hand-written one when it makes the same check (a
+/// same_group rule may hold more codes in a group, never fewer).
+fn covers(gen_check: &Check, hand: &Check) -> bool {
+    match (gen_check, hand) {
+        (Check::SameGroup { groups: g }, Check::SameGroup { groups: h }) => h
+            .iter()
+            .all(|hg| g.iter().any(|gg| hg.iter().all(|c| gg.contains(c)))),
+        _ => format!("{gen_check:?}") == format!("{hand:?}"),
+    }
+}
+
+#[test]
+fn generated_rules_cover_the_hand_written_ones_they_replace() {
+    let mut covered = 0;
+    for c in CONTROLS {
+        let hand = RuleSet::from_toml(&read(&format!("rules/{c}.toml"))).unwrap();
+        for g in generated(c).rules {
+            let h = hand.rules.iter().find(|h| h.id == g.id);
+            let h = h.unwrap_or_else(|| panic!("{} has no hand-written rule", g.id));
+            assert!(
+                covers(&g.check, &h.check),
+                "{}: {:?} vs {:?}",
+                g.id,
+                g.check,
+                h.check
+            );
+            assert_eq!(g.severity, h.severity);
+            covered += 1;
+        }
+    }
+    assert_eq!(
+        covered, 7,
+        "update docs/decisions/8-rules-from-ncfacts.md with the new count"
+    );
+}
+
+#[test]
+fn the_lane_loads_the_generated_directory_as_a_partial_set() {
+    let fam = nc_lint::lane::Families::from_toml(&read("lane/families.toml")).unwrap();
+    let dir = root().join("rules/generated");
+    assert!(nc_lint::lane::load_rule_sets(&dir, &fam).is_err());
+    let sets = nc_lint::lane::load_rule_sets_partial(&dir, &fam).unwrap();
+    let ids: Vec<&str> = sets.keys().map(String::as_str).collect();
+    assert_eq!(ids, ["fanuc-0if-mc", "haas-ngc-mill"]);
+}
+
+#[test]
+fn a_partial_lane_lints_what_has_a_generated_set_and_skips_the_rest() {
+    let mut fam = nc_lint::lane::Families::from_toml(&read("lane/families.toml")).unwrap();
+    let dir = root().join("rules/generated");
+    let sets = nc_lint::lane::load_rule_sets_partial(&dir, &fam).unwrap();
+    fam.without_missing_sets(&sets);
+    let tmp = std::env::temp_dir().join(format!("nclint-gen-lane-{}", std::process::id()));
+    let nc = tmp.join("crates/app/tests/golden/nc");
+    std::fs::create_dir_all(nc.join("grbl")).unwrap();
+    std::fs::create_dir_all(tmp.join("examples/catalog")).unwrap();
+    std::fs::write(nc.join("ok.nc"), "G01 X1. F10.\n").unwrap();
+    std::fs::write(nc.join("bad.nc"), "G90\nG01 X1.\n").unwrap();
+    std::fs::write(nc.join("grbl/g.nc"), "G90\nG01 X1.\n").unwrap();
+    let files = nc_lint::lane::run(&tmp, &fam, &sets).unwrap();
+    std::fs::remove_dir_all(&tmp).unwrap();
+    let by = |name: &str| files.iter().find(|f| f.path.ends_with(name)).unwrap();
+    assert!(by("ok.nc").findings.is_empty() && by("ok.nc").rules.is_some());
+    assert!(
+        by("bad.nc")
+            .findings
+            .iter()
+            .any(|f| f.rule == "FANUC-0IF-MC-03")
+    );
+    assert!(
+        by("g.nc").rules.is_none(),
+        "a Grbl program has no generated set"
+    );
+}

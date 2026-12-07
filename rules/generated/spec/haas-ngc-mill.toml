@@ -1,0 +1,80 @@
+# Spec for the generated rule file rules/generated/haas-ngc-mill.toml (CamCraftLabs#8).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "haas-ngc-mill"
+title = "Haas NGC mill (generated from ncfacts)"
+
+[docs]
+"Haas Mill Programming Workbook" = "Mill-ProgrammingWorkbook-2015"
+"Haas Mill Operator's Manual, Next Generation Control, 96-8210" = "96-8210-RevV-2025-12"
+
+[[rule]]
+id = "HAAS-NGC-MILL-01"
+predicate = "needs_decimal_point"
+subjects = ["X", "Y", "Z"]
+page = 34
+impact = "will_fail"
+why = "The control reads a whole number without a decimal point as the smallest unit, so X10 moves 0.010 mm instead of 10 mm. The move is wrong by a factor of 1000 and the part is scrapped."
+suggest = [
+  { fix = "Write a decimal point after every whole X, Y or Z value (X10.).", trade_off = "Longer program text; no cost on the machine." },
+]
+clean = "G21 G90\nG01 X10. Y5.5 Z-1. F100.\n"
+fault = "G21 G90\nG01 X10 Y5.5 F100.\n"
+
+[[rule]]
+id = "HAAS-NGC-MILL-03"
+predicate = "in_modal_group"
+groups = ["01", "02", "03", "05", "06", "07", "08", "09", "10", "11", "16"]
+exclude = ["G154"]
+page = 351
+impact = "will_fail"
+why = "Two G codes of one modal group in a block contradict each other (for example G90 and G91). The control alarms or keeps only one, so the program may run in the wrong mode."
+suggest = [
+  { fix = "Keep only the G code you mean in this block.", trade_off = "The other mode must be set in another block if you need it." },
+]
+clean = "G90 G21\nG00 X1. Y1.\nG91 G01 X1. F10.\n"
+fault = "G90 G91 G21\nG00 X1.\n"
+
+[[rule]]
+id = "HAAS-NGC-MILL-04"
+predicate = "requires_word"
+subjects = ["G01"]
+page = 238
+when = "motion"
+scope = "modal"
+impact = "will_fail"
+why = "A G01 cutting move needs a feed rate. Without one the control stops with an alarm, or moves at a feed that was left from an earlier block."
+suggest = [
+  { fix = "Add an F word to this block or an earlier one.", trade_off = "The feed must suit the tool and the material; take it from your cutting data." },
+]
+clean = "G01 X1. F100.\nG01 X2.\n"
+fault = "G90\nG01 X1.\n"
+
+[[rule]]
+id = "HAAS-NGC-MILL-05"
+predicate = "requires_word"
+subjects = ["G43", "G44"]
+page = 380
+nonzero = true
+impact = "unsafe"
+why = "Tool length compensation G43 with H0 (or without H) uses no length offset. The tool tip is then at the wrong height, which can crash the tool into the part or the table."
+suggest = [
+  { fix = "Set H to the offset number of the tool that is loaded.", trade_off = "The offset must have been measured; a wrong number is as bad as none.", sure = false },
+  { fix = "Use G49 if the program should run without length compensation.", trade_off = "Only right when the Z values are already for the spindle gauge line.", sure = false },
+]
+clean = "G43 H1 Z1.\n"
+fault = "G43 H0 Z1.\n"
+
+[[rule]]
+id = "HAAS-NGC-MILL-06"
+predicate = "requires_word"
+subjects = ["G41", "G42"]
+page = 249
+impact = "will_fail"
+why = "Cutter compensation G41/G42 needs a D word to pick the diameter offset. Without it the control alarms, or compensates with the wrong value, and the wall is cut too thick or too thin."
+suggest = [
+  { fix = "Add D with the offset number of the cutter in use.", trade_off = "The offset must hold the real diameter or radius.", sure = false },
+]
+clean = "G41 D1 G01 X1. F10.\n"
+fault = "G41 G01 X1. F10.\n"

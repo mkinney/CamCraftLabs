@@ -29,9 +29,24 @@ pub struct Rule {
     /// The fact, in our own words.
     pub fact: String,
     pub source: Source,
+    /// The ncfacts claims that a generated rule comes from (empty for a hand-written rule).
+    pub from_facts: Vec<FactRef>,
     /// Guidance for the user (why, severity on the shared scale, fixes).
     pub advice: Advice,
     pub check: Check,
+}
+
+/// One ncfacts claim that a generated rule was made from: its key (the control
+/// is the rule file's), its value and its page. A drift test checks each one.
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct FactRef {
+    pub subject: String,
+    #[serde(default)]
+    pub qualifier: String,
+    pub predicate: String,
+    pub object: String,
+    pub page: u32,
 }
 
 /// The keys every rule has, whatever its check.
@@ -43,6 +58,8 @@ struct RuleHead {
     severity: Severity,
     fact: String,
     source: Source,
+    #[serde(default)]
+    from_facts: Vec<FactRef>,
     impact: Option<findings::Severity>,
     why: Option<String>,
     #[serde(default)]
@@ -50,11 +67,12 @@ struct RuleHead {
     no_safe_suggestion: Option<String>,
 }
 
-const HEAD_KEYS: [&str; 8] = [
+const HEAD_KEYS: [&str; 9] = [
     "id",
     "severity",
     "fact",
     "source",
+    "from_facts",
     "impact",
     "why",
     "suggest",
@@ -87,6 +105,7 @@ impl TryFrom<toml::Table> for Rule {
             severity: head.severity,
             fact: head.fact,
             source: head.source,
+            from_facts: head.from_facts,
             advice: Advice {
                 impact: head.impact,
                 why: head.why,

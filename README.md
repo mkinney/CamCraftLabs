@@ -115,6 +115,8 @@ deep_hole.step, hole D4.00 at (0.0, 0.0, 18.0): costly [MACH-HOLE-DEEP] Deep hol
 
 Rules, settings, score and test parts: [`docs/machinability.md`](docs/machinability.md). Not done yet: the web page, `.solidcraft` input, small-feature checks.
 
+Rules can also be generated from verified `ncfacts` claims (first slice, CamCraftLabs#8): `nc-lint gen rules/generated/spec/<control>.toml > rules/generated/<control>.toml` writes them, each rule keeps the claims it comes from, and `nc-lint drift --rules rules/generated/<control>.toml` fails when a claim is gone or changed. See `docs/decisions/8-rules-from-ncfacts.md`.
+
 ### ncfacts
 
 Facts are in `data/ncfacts/<control>.jsonl`, one fact for each line, for 96 controls. Each fact has a key (control, subject, predicate), a value, a short note in our own words, the source document and page, and a `verified` mark. The format is in [`docs/ncfacts.md`](docs/ncfacts.md), the schema in [`schema/ncfacts-v0.schema.json`](schema/ncfacts-v0.schema.json), and the audit of the batches in [`docs/ncfacts-audit.md`](docs/ncfacts-audit.md). The Rust crate `ncfacts` loads, validates and queries the files (`cargo test -p ncfacts`). Remains: more controls, and the merge and export of fact sets (CamCraftLabs#2).

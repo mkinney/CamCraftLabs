@@ -5,6 +5,7 @@
 pub mod advice;
 pub mod canon;
 pub mod check;
+pub mod generate;
 pub mod glob;
 pub mod grbl_sim;
 pub mod lane;
