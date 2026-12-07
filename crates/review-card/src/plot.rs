@@ -57,6 +57,7 @@ pub fn segments(program: &str) -> Vec<Seg> {
     let (mut x, mut y) = (0.0f64, 0.0f64);
     let mut motion: Option<u32> = None;
     let mut absolute = true;
+    let mut plane = 17u32;
     let mut segs = Vec::new();
     for raw in program.lines() {
         let line = strip(raw);
@@ -67,9 +68,20 @@ pub fn segments(program: &str) -> Vec<Seg> {
         let (mut nx, mut ny) = (None, None);
         let (mut i, mut j) = (0.0, 0.0);
         let mut has_r = false;
+        let mut skip = false;
         for (l, v) in words(line) {
             match l {
                 'G' if (0.0..=3.0).contains(&v) && v.fract() == 0.0 => motion = Some(v as u32),
+                // Other group-1 codes (G38.x probing, G73, G80 to G89 cycles):
+                // the position follows, nothing is drawn.
+                'G' if v.trunc() == 38.0 || v.trunc() == 73.0 || (80.0..90.0).contains(&v) => {
+                    motion = None;
+                }
+                // Non-modal codes that take axis words but are not feed moves
+                // (dwell, data, reference return, offsets, machine coordinates).
+                'G' if matches!(v.trunc() as i64, 4 | 10 | 28 | 30 | 52 | 53 | 92) => skip = true,
+                'G' if v == 17.0 => plane = 17,
+                'G' if v == 18.0 || v == 19.0 => plane = v as u32,
                 'G' if v == 90.0 => absolute = true,
                 'G' if v == 91.0 => absolute = false,
                 'X' => nx = Some(v),
@@ -80,14 +92,15 @@ pub fn segments(program: &str) -> Vec<Seg> {
                 _ => {}
             }
         }
-        if nx.is_none() && ny.is_none() {
+        if skip || (nx.is_none() && ny.is_none()) {
             continue;
         }
         let tx = nx.map_or(x, |v| if absolute { v } else { x + v });
         let ty = ny.map_or(y, |v| if absolute { v } else { y + v });
         match motion {
             Some(1) => segs.push(((x, y), (tx, ty))),
-            Some(m @ (2 | 3)) if !has_r && (i != 0.0 || j != 0.0) => {
+            // Arcs are drawn in the XY plane (G17) only; G18/G19 get a chord.
+            Some(m @ (2 | 3)) if plane == 17 && !has_r && (i != 0.0 || j != 0.0) => {
                 arc(&mut segs, (x, y), (tx, ty), (x + i, y + j), m == 2);
             }
             Some(2 | 3) => segs.push(((x, y), (tx, ty))),
@@ -186,11 +199,14 @@ pub fn render(segs: &[Seg], bx: (f64, f64, f64, f64)) -> Vec<String> {
 /// The before and after plots of one output, on a shared scale. A missing
 /// side (added or removed program) is a blank plot.
 pub fn pair(before: Option<&str>, after: Option<&str>) -> (String, String) {
-    let a = before.map(segments).unwrap_or_default();
-    let b = after.map(segments).unwrap_or_default();
-    let bx = bounds(&[&a, &b]).unwrap_or((0.0, 0.0, 1.0, 1.0));
+    let segs_before = before.map(segments).unwrap_or_default();
+    let segs_after = after.map(segments).unwrap_or_default();
+    let bx = bounds(&[&segs_before, &segs_after]).unwrap_or((0.0, 0.0, 1.0, 1.0));
     let join = |s: Vec<String>| s.join("\n") + "\n";
-    (join(render(&a, bx)), join(render(&b, bx)))
+    (
+        join(render(&segs_before, bx)),
+        join(render(&segs_after, bx)),
+    )
 }
 
 #[cfg(test)]
@@ -261,5 +277,92 @@ mod tests {
         let (a, b) = pair(None, Some("G1 X5 Y5\n"));
         assert!(a.chars().all(|c| c == '\u{2800}' || c == '\n'));
         assert!(b.chars().any(|c| c != '\u{2800}' && c != '\n'));
+    }
+
+    fn feed(p: &str) -> Vec<Seg> {
+        segments(p)
+    }
+
+    #[test]
+    fn canned_cycles_and_non_motion_blocks_draw_nothing() {
+        let only_first = vec![((0.0, 0.0), (1.0, 1.0))];
+        for tail in [
+            "G81 X5 Y5 Z-1 R1\nX10 Y5\n",
+            "G83 X5 Y5 Z-1 R1 Q1\n",
+            "G38.2 X5 Y5\n",
+            "G80 X5 Y5\n",
+            "G10 L2 P1 X5 Y5\n",
+            "G28 X0 Y0\n",
+            "G30 X0 Y0\n",
+            "G92 X0 Y0\n",
+            "G53 X0 Y0\n",
+            "G52 X3 Y3\n",
+            "G4 X2\n",
+        ] {
+            let s = feed(&format!("G1 X1 Y1\n{tail}"));
+            assert_eq!(s.len(), 1, "{tail}: {s:?}");
+            assert_eq!(s, only_first, "{tail}");
+        }
+    }
+
+    #[test]
+    fn a_feed_move_works_again_after_a_cycle_is_cancelled() {
+        let s = feed("G81 X5 Y5 Z-1 R1\nG80\nG1 X7 Y5\n");
+        assert_eq!(s, vec![((5.0, 5.0), (7.0, 5.0))]);
+    }
+
+    #[test]
+    fn arcs_outside_the_xy_plane_are_a_chord() {
+        let s = feed("G0 X0 Y0\nG18 G2 X10 Y0 I5 K0\n");
+        assert_eq!(s, vec![((0.0, 0.0), (10.0, 0.0))]);
+        let s = feed("G18\nG17\nG0 X0 Y0\nG2 X10 Y0 I5 J0\n");
+        assert!(s.len() > 1);
+    }
+
+    fn dot_cells(p: &str) -> Vec<(usize, usize)> {
+        let mut v = Vec::new();
+        for (y, l) in p.lines().enumerate() {
+            for (x, c) in l.chars().enumerate() {
+                if c != '\u{2800}' {
+                    v.push((x, y));
+                }
+            }
+        }
+        v
+    }
+
+    #[test]
+    fn y_grows_upward_so_a_path_to_y10_is_in_the_top_row() {
+        let (_, p) = pair(None, Some("G0 X0 Y0\nG1 X0 Y10\n"));
+        let cells = dot_cells(&p);
+        assert!(cells.iter().any(|c| c.1 == 0), "{p}");
+        assert!(cells.iter().any(|c| c.1 == CELLS.1 - 1), "{p}");
+        let (_, p) = pair(None, Some("G0 X0 Y0\nG1 X10 Y0\nG1 X10 Y10\n"));
+        // the top row holds only the right-hand end of the path
+        let cells = dot_cells(&p);
+        let right = cells.iter().map(|c| c.0).max().unwrap();
+        assert!(cells.iter().filter(|c| c.1 == 0).all(|c| c.0 >= right - 1));
+        assert!(cells.iter().any(|c| c.1 == CELLS.1 - 1 && c.0 < right - 4));
+    }
+
+    #[test]
+    fn both_sides_share_one_scale_so_a_moved_path_looks_moved() {
+        // The after side is the before side shifted by +10 in X. On a shared
+        // scale the box is 0..20 wide, so the two plots sit in different halves.
+        let (a, b) = pair(
+            Some("G0 X0 Y0\nG1 X10 Y0\n"),
+            Some("G0 X10 Y0\nG1 X20 Y0\n"),
+        );
+        let ma = dot_cells(&a).iter().map(|c| c.0).max().unwrap();
+        let mb = dot_cells(&b).iter().map(|c| c.0).min().unwrap();
+        assert!(
+            ma <= CELLS.0 / 2,
+            "before should sit in the left half: {ma}"
+        );
+        assert!(
+            mb >= CELLS.0 / 2 - 1,
+            "after should sit in the right half: {mb}"
+        );
+        assert_ne!(a, b);
     }
 }

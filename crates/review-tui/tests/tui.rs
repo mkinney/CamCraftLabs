@@ -306,6 +306,12 @@ fn toolpath_view_draws_before_and_after_plots_for_a_changed_program() {
         s.chars().any(|c| ('\u{2801}'..='\u{28ff}').contains(&c)),
         "{s}"
     );
+    // j scrolls the view: the first line leaves the screen
+    let row = |s: &str| s.lines().position(|l| l.contains("before (main)"));
+    let before = row(&s).expect("header row");
+    keys(&mut a, "j");
+    let s2 = screen(&a);
+    assert_eq!(row(&s2), Some(before - 1), "{s2}");
     // a class A card has no plot and says so
     let mut a = app(&dir);
     keys(&mut a, "/11");

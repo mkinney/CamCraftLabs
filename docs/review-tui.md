@@ -40,7 +40,7 @@ cargo run --release -p review-tui -- cards
 | `/` | Filter by number, title, author or output path |
 | `Enter` | The card: risk, outputs, checks, reviews |
 | `d` | The NC diff of the changed outputs (`j` `k` scroll) |
-| `v` | Toolpath: before/after block-character plot of each changed program, side by side (104 columns); `j`/`k` scroll |
+| `v` | Toolpath: before/after block-character plot of each changed program, side by side (101 columns); `j`/`k` scroll |
 | `s` | Write your words, then confirm: shows the `Maintainer:` line for the exact head |
 | `space`, `S` | Mark class A PRs; sign all marked PRs with one confirmation |
 | `h` | `held-for-merge` |
