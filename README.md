@@ -133,7 +133,7 @@ Rules can also be generated from verified `ncfacts` claims (first slice, CamCraf
 
 ### ncfacts
 
-Facts are in `data/ncfacts/<control>.jsonl`, one fact for each line, for 96 controls. Each fact has a key (control, subject, predicate), a value, a short note in our own words, the source document and page, and a `verified` mark. The format is in [`docs/ncfacts.md`](docs/ncfacts.md), the schema in [`schema/ncfacts-v0.schema.json`](schema/ncfacts-v0.schema.json), and the audit of the batches in [`docs/ncfacts-audit.md`](docs/ncfacts-audit.md). The Rust crate `ncfacts` loads, validates and queries the files (`cargo test -p ncfacts`). Remains: more controls, and the merge and export of fact sets (CamCraftLabs#2).
+Facts are in `data/ncfacts/<control>.jsonl`, one fact for each line, for 96 controls. Each fact has a key (control, subject, qualifier, predicate), a value, a short note in our own words, the source document and page, and a `trust` level (`page-checked`, `independent-extraction-agrees` or `machine-confirmed`). The format is in [`docs/ncfacts.md`](docs/ncfacts.md), the schema in [`schema/ncfacts-v1.schema.json`](schema/ncfacts-v1.schema.json), and the audit of the batches in [`docs/ncfacts-audit.md`](docs/ncfacts-audit.md). The Rust crate `ncfacts` loads, validates, merges and queries the files (`cargo test -p ncfacts`). A machine owner adds a `machine-confirmed` result as described in [`docs/ncfacts-contributing.md`](docs/ncfacts-contributing.md). Remains: more controls (CamCraftLabs#2).
 
 ### ncfacts-extract
 
@@ -272,7 +272,7 @@ Next to the tiers: `data/support/status.toml` holds, for each shipped post, its 
 | `data/refs/`, `data/formulas/` | References and formulas ([refs and formulas](#refs-and-formulas)) |
 | `data/machinability/` | Test parts (STEP and boundary form), expected scores and the rule list ([machinability](#machinability)) |
 | `data/support/` | Posts, machines, capabilities, materials, tiers, status and software checks ([support-tiers](#support-tiers)) |
-| `schema/ncfacts-v0.schema.json` | JSON Schema of one fact |
+| `schema/ncfacts-v1.schema.json` | JSON Schema of one fact (v0 lines still load; the v0 schema is kept for old files) |
 
 ### Council reports
 
