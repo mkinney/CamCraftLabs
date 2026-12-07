@@ -8,6 +8,8 @@
 
 **Decided (3): the arc rule (GRBLHAL-09) and the canned-cycle Z and R rules (04, 05) are read from `takes_word` and `requires_word` facts together.** The facts say which words the code takes and that Z and R are required; the arc fact lists I, J, K and R as the words an arc takes, and an arc with none has no centre. This is the same reading as GRBL-05.
 
+**Decided (4): known limits, kept in the rule text.** (a) GRBLHAL-03 flags `G10 L0` (reload the tool table, no P needed by the facts on page 6) because the engine cannot make a rule depend on the L value; it is a known false positive, and changing the engine is left to a later issue. (b) GRBLHAL-10 and 13 each join facts from several pages: G53 page 11, G92 page 14, G38.2 to G38.5 page 8; G65 and G66 page 12, M98 page 21. The `source` field holds one page, so the rule text names all of them. (c) GRBLHAL-01's motion group has no G73 because the ncfacts file has no `in_modal_group` fact for it, so `G73 G81` in one block is not flagged. (d) `G53 Z0` with an arc mode active also gives GRBLHAL-09 next to GRBLHAL-11 (the same behaviour as the Grbl set); 11 is the right diagnosis. (e) The "100 of 100 faults caught" result is from the `nclint-lane` run on the author's side; the PR checks do not run that workflow.
+
 **Dropped.**
 - Rules for FluidNC, Carvera and TinyG: Carvera and TinyG have fewer facts and TinyG's `G64` and `M6` need their own check; FluidNC has no ncfacts file. They stay in the unlinted family.
 - Rules from `alarm_if`, `conflicts_with` on parameters ($341, $384, $486) and `limit` facts on macro numbers: they depend on controller settings, not on the program text.

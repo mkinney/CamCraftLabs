@@ -44,7 +44,7 @@ id = "GRBLHAL-03"
 kind = "requires_word"
 triggers = ["G10"]
 any_of = ["P"]
-fact = "G10 (L2, L20 and the tool table forms) needs its P word: the work coordinate system, or the tool number."
+fact = "G10 with L1, L2, L10, L11 or L20 needs its P word: the tool number or the work coordinate system. The engine cannot read the L value, so G10 L0 (reload the tool table, no P needed) is a known false positive."
 source = { doc = "grblHAL documentation", page = 6 }
 
 [[rule]]
@@ -103,7 +103,7 @@ id = "GRBLHAL-10"
 kind = "requires_word"
 triggers = ["G53", "G92", "G38.2", "G38.3", "G38.4", "G38.5"]
 any_of = ["X", "Y", "Z", "A", "B", "C"]
-fact = "G53 (machine coordinates), G92 and the probing moves need at least one axis word, the target or the new value."
+fact = "G53 (machine coordinates, page 11), G92 (page 14) and the probing moves G38.2 to G38.5 (page 8) need at least one axis word, the target or the new value."
 source = { doc = "grblHAL documentation", page = 11 }
 
 [[rule]]
@@ -127,5 +127,5 @@ id = "GRBLHAL-13"
 kind = "requires_word"
 triggers = ["M98", "G65", "G66"]
 any_of = ["P"]
-fact = "A subprogram or macro call (M98, G65, G66) needs its P word, the identifier."
+fact = "A macro call (G65, G66, page 12) or subprogram call (M98, page 21) needs its P word, the identifier."
 source = { doc = "grblHAL documentation", page = 12 }
