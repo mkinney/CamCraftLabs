@@ -4,7 +4,7 @@
 use crate::advice::Advice;
 use crate::rules::{Check, Rule, RuleSet, Scope, Severity, State, When, codes};
 use crate::state::{Modal, MoveKind, block_motion, is_cycle, letter_index, moves_axis};
-use crate::token::{Block, Code, FormatIssue, tokenize};
+use crate::token::{Block, Code, FormatIssue, tokenize_with};
 
 /// One finding.
 #[derive(Debug, Clone, PartialEq)]
@@ -32,7 +32,7 @@ pub struct Finding {
 pub fn lint(text: &str, set: &RuleSet) -> Vec<Finding> {
     let mut modal = Modal::default();
     let mut out = Vec::new();
-    let blocks = tokenize(text);
+    let blocks = tokenize_with(text, &set.keywords);
     for block in &blocks {
         if block.is_percent {
             continue;

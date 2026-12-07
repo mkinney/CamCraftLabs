@@ -299,7 +299,7 @@ These times are wall time of one agent session, and they are estimates, not exac
 
 ### Left on CamCraftLabs#9
 
-Heidenhain (Klartext and ISO) and Siemens Sinumerik. They need a new tokenizer. (GRBL has its rules and a simulator read-back under CamCraftLabs#26; grblHAL, FluidNC and the rest of that family are there too. Mach4 mill is done, see "Mach4" below.)
+Heidenhain (Klartext and ISO). It needs a new tokenizer. (GRBL has its rules and a simulator read-back under CamCraftLabs#26; grblHAL, FluidNC and the rest of that family are there too. Mach4 mill and Sinumerik 840D sl / 828D mill are done, see "Mach4" and "Siemens Sinumerik" below. The Sinumerik 810M post has no rule set yet.)
 
 ### Mach4
 
@@ -315,6 +315,16 @@ Facts not checked yet:
 - a new F after G94/G95.
 
 Each needs state that nc-lint does not track.
+
+### Siemens Sinumerik (840D sl / 828D, mill)
+
+`rules/sinumerik.toml`: 9 rules, all `error`, from `verified` facts of `data/ncfacts/sinumerik-840d.jsonl` (Fundamentals manual and ISO Milling manual): dwell G4 alone and with a duration, pole definitions G110-G112 alone, Q on G73/G83, D and an axis word on G41/G42, no plane change while compensation is on, no G00-G03 with a drilling cycle in one block, and a program end. Each rule has a seeded fault on a real golden in `lane/seeded-faults-sinumerik.toml` and one in `crates/nc-lint/tests/sinumerik.rs`. One engine addition: a rule file may list bare `keywords` (`NORM`, `KONT`, `KONTC`, `KONTT`) that the tokenizer skips. Without it, every block with `G41 NORM` was read as a macro statement and no rule saw it (the first lane run showed this: three seeded faults on such blocks were not caught).
+
+Lane result at CamCraft `6f758108d`: 398 programs, 167 linted (20 with `sinumerik`), 0 findings, 96 of 96 seeded faults caught. Lint only: rs274 does not read this dialect, and no independent Sinumerik interpreter that we may run is known. The 20 programs are the `sinumerik/` and `inch/sinumerik/` goldens and `synth_sinumerik.nc`; the 810M post (`sinumerik-810m/`) is another control and is not linted.
+
+Still not read: the control-flow and system-variable lines of the native language (`IF`, `MSG`, `SETAL`, `MEAS=1`, `$AC_...`) are macro statements to nc-lint, and a block with a multi-letter word that is not a listed keyword is skipped. In the probe golden (`probe_bore_centre.nc`), that is every `MEAS=1` move. Facts left out are in [the decision file](decisions/9-nc-lint-sinumerik.md).
+
+Cost: one agent session; the time was not measured. Most of it went into choosing facts that a check can express and into the keyword addition. False positives on the goldens: 0. One fact was left out on purpose because it would be a finding on the first line of every golden (G40 needs an axis word, see the decision file).
 
 ### Reproduce
 

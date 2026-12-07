@@ -10,6 +10,7 @@ const FAMILIES: &str = include_str!("../../../lane/families.toml");
 const FAULTS: &str = include_str!("../../../lane/seeded-faults.toml");
 const FAULTS_CONTROLS: &str = include_str!("../../../lane/seeded-faults-controls.toml");
 const FAULTS_MACH4: &str = include_str!("../../../lane/seeded-faults-mach4.toml");
+const FAULTS_SINUMERIK: &str = include_str!("../../../lane/seeded-faults-sinumerik.toml");
 const G: &str = "crates/app/tests/golden/nc";
 
 fn rules_dir() -> PathBuf {
@@ -32,6 +33,7 @@ fn family_table_names_rule_sets_that_load() {
             "haas-ngc-mill",
             "linuxcnc",
             "mach4",
+            "sinumerik",
             "tormach-pathpilot"
         ]
     );
@@ -127,6 +129,19 @@ fn posts_map_to_their_families() {
         (format!("{G}/tormach-lathe/x.nc"), None, false),
         (format!("{G}/mach4/drill_peck.nc"), Some("mach4"), false),
         (format!("{G}/synth_mach4.nc"), Some("mach4"), false),
+        (
+            format!("{G}/sinumerik/drill_peck.nc"),
+            Some("sinumerik"),
+            false,
+        ),
+        (
+            format!("{G}/inch/sinumerik/drill_peck.nc"),
+            Some("sinumerik"),
+            false,
+        ),
+        (format!("{G}/synth_sinumerik.nc"), Some("sinumerik"), false),
+        (format!("{G}/sinumerik-810m/drill_peck.nc"), None, false),
+        (format!("{G}/synth_sinumerik-810m.nc"), None, false),
         (format!("{G}/mach3/drill_peck.nc"), None, false),
         (format!("{G}/doosan-dnm/drill_peck.nc"), None, false),
         (
@@ -164,6 +179,7 @@ fn every_error_rule_has_a_seeded_fault() {
     let mut faults = faults_from_toml(FAULTS).unwrap();
     faults.extend(faults_from_toml(FAULTS_CONTROLS).unwrap());
     faults.extend(faults_from_toml(FAULTS_MACH4).unwrap());
+    faults.extend(faults_from_toml(FAULTS_SINUMERIK).unwrap());
     for set in sets.values() {
         for rule in set.rules.iter().filter(|r| r.severity == Severity::Error) {
             assert!(

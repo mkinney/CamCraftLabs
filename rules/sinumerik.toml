@@ -1,0 +1,93 @@
+# Dialect rules for Siemens Sinumerik 840D sl / 828D, mill (the control of the
+# `sinumerik` post). Each rule is one fact marked "verified" in
+# data/ncfacts/sinumerik-840d.jsonl, restated in our own words, with the PDF
+# page of the Siemens manual named in `doc` (the page is the `pdf_page` of the
+# ncfacts row). No manual text is copied here.
+#
+# Two manuals are used: the Fundamentals Programming Manual (native language,
+# "Fundamentals") and the ISO Milling manual ("ISO Milling"; the dialect in
+# which CamCraft's post writes G73/G83/G84 cycles).
+#
+# This is a word-address reader: it does not parse the control-flow and
+# system-variable lines of the native language (IF, MSG, $AC_...).
+
+control = "sinumerik"
+title = "Siemens Sinumerik 840D sl / 828D (mill)"
+
+# Approach and retract keywords of cutter compensation: G group 17 of the
+# Fundamentals manual (p524). They stand in the same block as G41/G42 and carry
+# no number, so the tokenizer skips them; every other multi-letter word (IF,
+# MSG, MEAS=...) still makes its block a macro statement that no rule reads.
+keywords = ["NORM", "KONT", "KONTC", "KONTT"]
+
+[[rule]]
+id = "SINUMERIK-01"
+kind = "only_g_code"
+codes = ["G04"]
+fact = "A dwell G4 must have its own block: no other G code may share it."
+source = { doc = "SINUMERIK 840D sl Fundamentals Programming Manual", page = 393 }
+
+[[rule]]
+id = "SINUMERIK-02"
+kind = "requires_word"
+triggers = ["G04"]
+any_of = ["F", "S", "X", "P", "U"]
+fact = "A dwell G4 needs its duration: F (seconds) or S (spindle turns) in the native language, X, P or U in ISO mode."
+source = { doc = "SINUMERIK 840D sl Fundamentals Programming Manual", page = 393 } # ISO Milling p68 for X/P/U
+
+[[rule]]
+id = "SINUMERIK-03"
+kind = "only_g_code"
+codes = ["G110", "G111", "G112"]
+fact = "A pole definition G110, G111 or G112 must have its own block."
+source = { doc = "SINUMERIK 840D sl Fundamentals Programming Manual", page = 183 }
+
+[[rule]]
+id = "SINUMERIK-04"
+kind = "requires_word"
+triggers = ["G73", "G83"]
+any_of = ["Q"]
+fact = "The peck cycles G73 and G83 need the peck depth in a Q word."
+source = { doc = "SINUMERIK ONE / 840D sl / 828D ISO Milling", page = 94 } # G83 on p103
+
+[[rule]]
+id = "SINUMERIK-05"
+kind = "requires_word"
+triggers = ["G41", "G42"]
+any_of = ["D"]
+scope = "modal"
+fact = "Cutter compensation G41 or G42 needs a cutting edge number D, in its block or an earlier one."
+source = { doc = "SINUMERIK ONE / 840D sl / 828D ISO Milling", page = 72 }
+
+[[rule]]
+id = "SINUMERIK-06"
+kind = "requires_word"
+triggers = ["G41", "G42"]
+any_of = ["X", "Y", "Z"]
+fact = "Switching on cutter compensation G41 or G42 needs at least one axis of the working plane in the block."
+source = { doc = "SINUMERIK 840D sl Fundamentals Programming Manual", page = 266 }
+
+[[rule]]
+id = "SINUMERIK-07"
+kind = "forbidden_while"
+codes = ["G17", "G18", "G19"]
+state = "cutter_comp"
+fact = "The working plane may not be changed while cutter compensation G41 or G42 is on."
+source = { doc = "SINUMERIK 840D sl Fundamentals Programming Manual", page = 273 }
+
+[[rule]]
+id = "SINUMERIK-08"
+kind = "same_group"
+groups = [[
+  "G00", "G01", "G02", "G03",
+  "G73", "G76", "G81", "G82", "G83", "G84", "G85", "G86", "G87", "G88", "G89",
+]]
+fact = "A drilling cycle is deselected by a G00 to G03 motion code in the same block, so only one of them may stand in a block."
+source = { doc = "SINUMERIK ONE / 840D sl / 828D ISO Milling", page = 96 } # cycles: pp94-114; group 1 table: Fundamentals p519
+
+[[rule]]
+id = "SINUMERIK-09"
+kind = "program_end"
+codes = ["M02", "M30", "M17"]
+fact = "A program ends with M2, M30 (main program) or M17 (subprogram)."
+source = { doc = "SINUMERIK 840D sl Fundamentals Programming Manual", page = 42 }

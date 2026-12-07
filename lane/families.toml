@@ -158,6 +158,28 @@ patterns = [
 rules = "mach4"
 note = "Mach4 mill post: linted, not read back (no independent Mach4 interpreter; rs274 reads LinuxCNC's dialect, not Mach4's)"
 
+# --- Siemens Sinumerik 840D sl / 828D mill (CamCraftLabs#9) -------------------
+# Lint only: rs274 does not read the Sinumerik dialect. The 810M post is a
+# different control (older word-address dialect) and has no rule set yet.
+# Before the generic `synth_*` row, which would catch the synthetic goldens.
+
+[[family]]
+patterns = [
+  "crates/app/tests/golden/nc/sinumerik/**",
+  "crates/app/tests/golden/nc/inch/sinumerik/**",
+  "crates/app/tests/golden/nc/synth_sinumerik.nc",
+]
+rules = "sinumerik"
+note = "Sinumerik 840D sl / 828D mill post: linted, not read back"
+
+[[family]]
+patterns = [
+  "crates/app/tests/golden/nc/sinumerik-810m/**",
+  "crates/app/tests/golden/nc/inch/sinumerik-810m/**",
+  "crates/app/tests/golden/nc/synth_sinumerik-810m.nc",
+]
+note = "Sinumerik 810M post: no rule set yet"
+
 # --- Other synthetic goldens (named by post), before the default-post entry ---
 
 [[family]]
@@ -181,14 +203,6 @@ note = "Doosan DNM post: no rule set yet"
 [[family]]
 patterns = ["crates/app/tests/golden/nc/mazak/**", "crates/app/tests/golden/nc/inch/mazak/**"]
 note = "Mazak post: no rule set yet"
-
-[[family]]
-patterns = [
-  "crates/app/tests/golden/nc/sinumerik/**",
-  "crates/app/tests/golden/nc/inch/sinumerik/**",
-  "crates/app/tests/golden/nc/sinumerik-810m/**",
-]
-note = "Sinumerik post: no rule set yet (other syntax)"
 
 [[family]]
 patterns = ["crates/app/tests/golden/nc/heidenhain/**"]
