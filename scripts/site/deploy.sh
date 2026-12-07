@@ -14,6 +14,9 @@
 # Safety: nothing outside camcraft/labs is written. The script never deletes on the target (no rsync
 # delete option): a file that the build no longer makes stays on the server until the owner removes it.
 set -eu
+# The name checks use bracket ranges. Fix the locale so that a-z means only lower case letters.
+LC_ALL=C
+export LC_ALL
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../.." && pwd)
 
@@ -34,6 +37,7 @@ site=${3:-$root/target/site}
 t=${target%/}
 case "$t" in
   *..* | *[[:space:]]*) refuse "the target has '..' or a space: $target" ;;
+  -*) refuse "the target starts with '-': $target" ;;
 esac
 case "$item" in
   *[!a-z0-9-]* | -*) refuse "bad item name: $item" ;;
@@ -67,8 +71,8 @@ dry=
 if [ "$item" = index ]; then
   [ -z "$tool" ] || refuse "the item 'index' goes to .../camcraft/labs, not to a tool folder"
   # shellcheck disable=SC2086
-  rsync -t $dry "$site/index.html" "$site/site.css" "$labs/"
+  rsync -t $dry -- "$site/index.html" "$site/site.css" "$labs/"
 else
   # shellcheck disable=SC2086
-  rsync -rt $dry "$site/$item/" "$labs/$item/"
+  rsync -rt $dry -- "$site/$item/" "$labs/$item/"
 fi

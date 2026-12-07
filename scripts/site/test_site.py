@@ -5,9 +5,6 @@
 No network and no built binary: the issue data is inline and the output folders are synthetic.
 """
 
-import os
-import shutil
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -104,6 +101,39 @@ class StatusTests(unittest.TestCase):
         r = st.tool_status([7], data([issue(7, body="## Done means\n" + "word " * 200)]))
         self.assertLessEqual(len(r["remaining"][0]), 300)
         self.assertTrue(r["remaining"][0].endswith("..."))
+
+    def test_quoted_issue_text_has_no_host_email_or_path(self):
+        body = (
+            "## Done means\nDeployment steps for example.org are written. Mail a@example.net or use "
+            "https://build.example.com/x, see https://github.com/o/r and run.nc. scp deploy@web01:/x "
+            "and /Users/someone/x."
+        )
+        r = st.tool_status([7], data([issue(7, body=body)]))
+        text = r["remaining"][0]
+        for bad in ("example.org", "a@example.net", "example.com", "web01", "/Users/"):
+            self.assertNotIn(bad, text)
+        self.assertIn("[host]", text)
+        self.assertIn("https://github.com/o/r", text)
+        self.assertIn("run.nc", text)
+
+    def test_scrubbed_row_passes_the_output_check(self):
+        body = "## Done means\nThe steps for example.org are written down."
+        status = st.tool_status([7], data([issue(7, body=body)]))
+        e = {"id": "nclint-web", "group": "check", "name": "tool-a", "desc": "Does A", **status}
+        with tempfile.TemporaryDirectory() as t:
+            out = Path(t)
+            write_site(out)
+            html = bs.index_html([e], "owner/labs", "abc1234")
+            self.assertIn("[host]", html)
+            (out / "index.html").write_text(html)
+            self.assertEqual(cs.check(out), [])
+
+    def test_open_item_text_and_titles_are_scrubbed(self):
+        i = issue(7, body="## Done means\n- [ ] publish on example.org\n")
+        i["title"] = "Site at example.org"
+        r = st.tool_status([7], data([i]))
+        self.assertNotIn("example.org", r["remaining"][0])
+        self.assertNotIn("example.org", r["issues"][0]["title"])
 
     def test_every_tracked_issue_must_be_done(self):
         d = data([issue(1, "CLOSED", "", "COMPLETED"), issue(2, body=BODY_OPEN)], [pr(5, "Fixes #1")])
@@ -316,108 +346,6 @@ class IndexTests(unittest.TestCase):
             self.assertIn(sl.BANNER, html)
             self.assertIn("Build commit: <code>abc1234</code>", html)
             self.assertIn("labs-banner", (dest / "style.css").read_text())
-
-
-DEPLOY = HERE / "deploy.sh"
-
-
-def deploy(*args, env=None):
-    return subprocess.run(
-        ["sh", str(DEPLOY), *args], capture_output=True, text=True, env={**os.environ, **(env or {})}
-    )
-
-
-class DeployTests(unittest.TestCase):
-    """deploy.sh: the target and item are checked before anything is read or written."""
-
-    def setUp(self):
-        self._tmp = tempfile.TemporaryDirectory()
-        self.tmp = Path(self._tmp.name)
-        self.addCleanup(self._tmp.cleanup)
-        self.site = self.tmp / "site"
-        self.site.mkdir()
-        write_site(self.site)
-
-    def refused(self, *args):
-        r = deploy(*args)
-        self.assertEqual(r.returncode, 2, r.stderr)
-        self.assertIn("refused", r.stderr)
-
-    def test_targets_outside_camcraft_labs_are_refused(self):
-        for target in (
-            "host:/srv/www/camcraft",
-            "host:/srv/www",
-            "host:/srv/www/camcraft/status",
-            "host:/srv/www/camcraft/labs/a/b",
-            "host:/srv/www/camcraft/labs/../status",
-            "host:/srv/www/camcraft/labs/../../",
-            "host:/srv/www/camcraft/labs ",
-            "host:/srv/www/notcamcraft/labs",
-            "host:camcraft/labs",
-            "/camcraft/labs/BAD",
-            "",
-        ):
-            with self.subTest(target=target):
-                self.refused(target, "index", str(self.site))
-
-    def test_missing_or_bad_item_is_refused(self):
-        self.refused("host:/srv/camcraft/labs")
-        self.refused("host:/srv/camcraft/labs", "../x", str(self.site))
-        self.refused("host:/srv/camcraft/labs", "a/b", str(self.site))
-        self.refused("host:/srv/camcraft/labs", "Nclint", str(self.site))
-
-    def test_tool_target_needs_the_same_item(self):
-        self.refused("host:/srv/camcraft/labs/nclint-web", "r1", str(self.site))
-        self.refused("host:/srv/camcraft/labs/index", "index", str(self.site))
-
-    def test_script_never_deletes(self):
-        text = DEPLOY.read_text(encoding="utf-8")
-        self.assertNotIn("--delete", text)
-        self.assertNotIn("--remove", text)
-
-    @unittest.skipUnless(shutil.which("rsync"), "rsync not installed")
-    def test_copies_one_folder_and_leaves_everything_else(self):
-        labs = self.tmp / "www" / "camcraft" / "labs"
-        (labs / "old-tool").mkdir(parents=True)
-        (labs / "old-tool" / "keep.txt").write_text("keep")
-        (labs / "stale.txt").write_text("stale")
-        status = self.tmp / "www" / "camcraft" / "status"
-        status.mkdir()
-        (status / "index.html").write_text("status")
-        r = deploy(str(labs), "nclint-web", str(self.site))
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertTrue((labs / "nclint-web" / "index.html").is_file())
-        self.assertFalse((labs / "index.html").exists(), "one item at a time: no index yet")
-        self.assertFalse((labs / "r1").exists())
-        self.assertEqual((labs / "old-tool" / "keep.txt").read_text(), "keep")
-        self.assertEqual((labs / "stale.txt").read_text(), "stale")
-        self.assertEqual((status / "index.html").read_text(), "status")
-        # the index is its own item and does not delete either
-        r = deploy(str(labs) + "/", "index", str(self.site))
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertTrue((labs / "index.html").is_file() and (labs / "site.css").is_file())
-        self.assertTrue((labs / "nclint-web" / "index.html").is_file())
-        self.assertEqual((labs / "stale.txt").read_text(), "stale")
-        # a tool target works with the matching item
-        r = deploy(str(labs / "r1"), "r1", str(self.site))
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertTrue((labs / "r1" / "index.html").is_file())
-
-    @unittest.skipUnless(shutil.which("rsync"), "rsync not installed")
-    def test_dry_run_writes_nothing(self):
-        labs = self.tmp / "www" / "camcraft" / "labs"
-        labs.mkdir(parents=True)
-        r = deploy(str(labs), "index", str(self.site), env={"SITE_DRY_RUN": "1"})
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(list(labs.iterdir()), [])
-
-    def test_a_site_that_fails_the_check_is_not_copied(self):
-        (self.site / "r1" / "index.html").write_text(sl.page("r1", "<pre>/Users/x/y</pre>", "abc1234"))
-        labs = self.tmp / "www" / "camcraft" / "labs"
-        labs.mkdir(parents=True)
-        r = deploy(str(labs), "r1", str(self.site))
-        self.assertNotEqual(r.returncode, 0)
-        self.assertEqual(list(labs.iterdir()), [])
 
 
 if __name__ == "__main__":

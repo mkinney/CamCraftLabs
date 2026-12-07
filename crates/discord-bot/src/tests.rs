@@ -250,7 +250,7 @@ fn formula_refuses_out_of_range_input() {
 }
 
 #[test]
-fn support_shows_pending_and_not_ready_help_asks() {
+fn support_shows_pending_stage_and_open_help_asks() {
     let (app, _) = app_with(b"");
     let t = content(&send(
         &app,
@@ -258,10 +258,9 @@ fn support_shows_pending_and_not_ready_help_asks() {
         0,
     ));
     assert!(t.contains("**Haas** post") && t.contains("Pending"), "{t}");
-    assert!(
-        t.contains("not ready yet (the help asks are merged in CamCraftLabs#40"),
-        "{t}"
-    );
+    assert!(t.contains("Stage: post exists."), "{t}");
+    assert!(t.contains("Open help asks for this post: "), "{t}");
+    assert!(!t.contains("not ready"), "{t}");
     assert!(t.contains("not a safety certificate"), "{t}");
     let o = options(&[("post", json!("Haas")), ("feature", json!("drill"))]);
     assert!(

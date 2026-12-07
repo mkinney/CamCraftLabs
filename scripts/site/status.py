@@ -13,9 +13,29 @@ Rules, for the issues that track one tool:
 
 import re
 
+import check_site as cs
+
 CHECK = re.compile(r"^\s*[-*]\s+\[( |x|X)\]\s+(.*\S)\s*$")
 DONE_HEAD = re.compile(r"^#{1,6}\s*done means\b", re.I)
 ANY_HEAD = re.compile(r"^#{1,6}\s")
+
+
+def scrub(text: str) -> str:
+    """Replace host names, e-mail addresses, `user@host:` targets and home paths in quoted issue text.
+
+    The page quotes live issue text, so an edit of an issue must not turn the strict output check
+    (check_site.py, the last gate) red. The patterns are the ones of that check.
+    """
+    text = cs.EMAIL.sub("[email]", text)
+    text = cs.SSH_TARGET.sub("[host]:", text)
+    text = cs.URL.sub(lambda m: m.group(0) if m.group(1).lower() in cs.ALLOWED_HOSTS else "[host]", text)
+    text = cs.DOTTED.sub(
+        lambda m: m.group(1)
+        if m.group(1).lower() in cs.ALLOWED_HOSTS or m.group(1).rsplit(".", 1)[1].lower() in cs.FILE_EXT
+        else "[host]",
+        text,
+    )
+    return cs.HOME_PATH.sub("[path]", text)
 
 
 def done_items(body: str) -> list[tuple[bool, str]]:
@@ -44,7 +64,7 @@ def done_prose(body: str, limit: int = 240) -> str:
             break
         elif inside:
             lines.append(line.strip())
-    text = " ".join(" ".join(lines).split())
+    text = scrub(" ".join(" ".join(lines).split()))
     return text if len(text) <= limit else text[: limit - 3].rstrip() + "..."
 
 
@@ -75,7 +95,7 @@ def tool_status(issue_numbers: list[int], data: dict) -> dict:
         closed = issue.get("state", "").upper() == "CLOSED"
         completed = closed and issue.get("stateReason", "COMPLETED") in ("COMPLETED", "", None)
         open_items = [t for ok, t in items if not ok]
-        rows.append({"number": n, "title": issue.get("title", ""), "state": "closed" if closed else "open"})
+        rows.append({"number": n, "title": scrub(issue.get("title", "")), "state": "closed" if closed else "open"})
         if completed:
             continue
         if closed:  # closed as not planned or a duplicate
@@ -87,7 +107,7 @@ def tool_status(issue_numbers: list[int], data: dict) -> dict:
             all_done = False
             prose = "" if items else done_prose(issue.get("body", ""))
             if open_items:
-                remaining += [f"CamCraftLabs#{n}: {t}" for t in open_items]
+                remaining += [f"CamCraftLabs#{n}: {scrub(t)}" for t in open_items]
             elif prose:  # a "Done means" section with no checklist: show its text, keep the status
                 remaining.append(f"CamCraftLabs#{n}: Done means: {prose}")
             else:

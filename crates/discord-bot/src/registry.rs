@@ -4,22 +4,11 @@
 
 use serde_json::{Value, json};
 
+use crate::cmd_help::ASK_TYPES;
 use crate::cmd_support::FEATURES;
 
 /// Commands of the issue that answer "not ready yet", and what each still lacks.
-pub const NOT_READY: [(&str, &str); 5] = [
-    (
-        "helpwanted",
-        "the help asks of CamCraftLabs#40 (merged; not wired into the bot yet, CamCraftLabs#44)",
-    ),
-    (
-        "report",
-        "the pre-filled forms of CamCraftLabs#40 (merged; not wired into the bot yet, CamCraftLabs#44)",
-    ),
-    (
-        "ican-help",
-        "the pre-filled forms of CamCraftLabs#40 (merged; not wired into the bot yet, CamCraftLabs#44)",
-    ),
+pub const NOT_READY: [(&str, &str); 2] = [
     (
         "machinability",
         "the machinability check of CamCraftLabs#33 (merged; not wired into the bot yet, CamCraftLabs#44)",
@@ -41,6 +30,10 @@ fn opt(kind: u8, name: &str, description: &str, required: bool) -> Value {
 
 fn auto(name: &str, description: &str) -> Value {
     json!({ "type": STRING, "name": name, "description": description, "required": true, "autocomplete": true })
+}
+
+fn maybe_auto(name: &str, description: &str) -> Value {
+    json!({ "type": STRING, "name": name, "description": description, "required": false, "autocomplete": true })
 }
 
 fn public() -> Value {
@@ -66,6 +59,10 @@ pub fn commands() -> Value {
     let features: Vec<Value> = FEATURES
         .iter()
         .map(|f| json!({ "name": f, "value": f }))
+        .collect();
+    let types: Vec<Value> = ASK_TYPES
+        .iter()
+        .map(|t| json!({ "name": t, "value": t }))
         .collect();
     json!([
         {
@@ -110,6 +107,35 @@ pub fn commands() -> Value {
                 auto("post", "The post"),
                 {"type": STRING, "name": "feature", "description": "One feature only",
                  "required": false, "choices": features},
+                public()
+            ]
+        },
+        {
+            "name": "helpwanted",
+            "description": "Open help asks for a machine, control or capability, with the time each takes",
+            "options": [
+                {"type": STRING, "name": "type", "description": "The kind of help",
+                 "required": false, "choices": types},
+                maybe_auto("capability", "A machine capability"),
+                maybe_auto("control", "A post or control"),
+                public()
+            ]
+        },
+        {
+            "name": "report",
+            "description": "A link to the support report form, filled in from your choices",
+            "options": [
+                maybe_auto("post", "The post"),
+                {"type": STRING, "name": "feature", "description": "The feature",
+                 "required": false, "choices": features},
+                public()
+            ]
+        },
+        {
+            "name": "ican-help",
+            "description": "A link to the \"I can help\" form, filled in from your choices",
+            "options": [
+                maybe_auto("control", "Your post or control"),
                 public()
             ]
         }
