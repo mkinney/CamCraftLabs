@@ -98,7 +98,9 @@ fn read_word(chars: &[char], i: usize, block: &mut Block) -> usize {
     }
     let num: String = chars[start..j].iter().collect();
     // A parameter assignment: the number before the `=` is the parameter.
-    if chars.get(j) == Some(&'=') && let Ok(param) = num.parse::<i64>() {
+    if chars.get(j) == Some(&'=')
+        && let Ok(param) = num.parse::<i64>()
+    {
         return read_assignment(chars, j + 1, letter, param, block);
     }
     let raw = format!("{letter}{num}");
