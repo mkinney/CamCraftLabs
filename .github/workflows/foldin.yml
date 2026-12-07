@@ -1,0 +1,43 @@
+name: fold-in
+# CamCraftLabs#10: do camcraft-nclint and camcraft-ncfacts drop into a CamCraft workspace?
+# The job clones NeoTech/Camcraft (read-only, shallow, no credentials), copies the crates into its
+# crates/, adds them to the workspace members, and runs cargo check, cargo clippy
+# --all-targets -- -D warnings and the crates' tests (scripts/foldin-check.sh). A red job means
+# the crates would not drop in.
+on:
+  pull_request:
+    paths:
+      - "crates/camcraft-*/**"
+      - "scripts/foldin-check.sh"
+      - ".github/workflows/foldin.yml"
+      - "docs/fold-in.md"
+  push:
+    branches: [main]
+    paths:
+      - "crates/camcraft-*/**"
+      - "scripts/foldin-check.sh"
+      - ".github/workflows/foldin.yml"
+  schedule:
+    # CamCraft main moves on its own: a nightly run finds a change that breaks the drop-in.
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: CamCraft branch or tag to check
+        default: main
+permissions:
+  contents: read
+jobs:
+  foldin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: Fold-in check against CamCraft
+        env:
+          CAMCRAFT_REF: ${{ inputs.ref || 'main' }}
+        run: bash scripts/foldin-check.sh "$RUNNER_TEMP/foldin" "$CAMCRAFT_REF"

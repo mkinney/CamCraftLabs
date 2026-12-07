@@ -1,0 +1,12 @@
+[package]
+name = "camcraft-ncfacts"
+description = "Loader, key checks and queries for ncfacts v0: open, cited claims about NC controls"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+
+# Only dependencies that CamCraft's [workspace.dependencies] already has (docs/fold-in.md).
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }

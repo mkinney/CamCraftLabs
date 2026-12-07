@@ -1,8 +1,14 @@
 [workspace]
 resolver = "3"
-members = ["crates/camcraft-audit", "crates/cl-check", "crates/discord-bot", "crates/findings", "crates/formulas", "crates/graphify-import", "crates/machinability", "crates/ncfacts", "crates/nc-lint", "crates/nc-sim", "crates/offset-check","crates/review-card", "crates/review-tui"]
+members = ["crates/camcraft-nclint", "crates/camcraft-ncfacts", "crates/camcraft-audit", "crates/cl-check", "crates/discord-bot", "crates/findings", "crates/formulas", "crates/graphify-import", "crates/machinability", "crates/ncfacts", "crates/nc-lint", "crates/nc-sim", "crates/offset-check", "crates/review-card", "crates/review-tui"]
 # The CamCraft cross-check needs a local clone of CamCraft; it is its own workspace.
 exclude = ["harness"]
+
+# The same entries as CamCraft's [workspace.dependencies], so the fold-in crates keep one manifest (docs/fold-in.md).
+[workspace.dependencies]
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
 
 [workspace.package]
 edition = "2024"
