@@ -39,10 +39,22 @@ fn seeded_program_shows_the_expected_findings_with_citations() {
     let r = parse(&lint_json("fanuc-0if-mc", EXAMPLE));
     assert_eq!(r["ok"], true);
     let findings = r["findings"].as_array().expect("findings");
-    // X55 on line 5 has no decimal point; G73 on line 6 has no Q.
-    let on = |line: u64| -> Vec<&Value> { findings.iter().filter(|f| f["line"] == line).collect() };
-    assert!(!on(5).is_empty(), "no finding on line 5: {findings:?}");
-    assert!(!on(6).is_empty(), "no finding on line 6: {findings:?}");
+    // X55 on line 5 has no decimal point; G73 on line 6 has no Q. Each fault is its own rule,
+    // and nothing else is found, so a fixed fault fails this test.
+    let got: Vec<(u64, &str)> = findings
+        .iter()
+        .map(|f| {
+            (
+                f["line"].as_u64().unwrap_or(0),
+                f["rule"].as_str().unwrap_or(""),
+            )
+        })
+        .collect();
+    assert_eq!(
+        got,
+        vec![(5, "FANUC-0IF-MC-01"), (6, "FANUC-0IF-MC-06")],
+        "{findings:?}"
+    );
     for f in findings {
         assert!(!f["doc"].as_str().expect("doc").is_empty());
         assert!(f["page"].as_u64().expect("page") > 0);

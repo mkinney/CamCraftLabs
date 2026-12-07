@@ -6,10 +6,18 @@ const decoder = new TextDecoder();
 
 export async function load(wasmBytesOrResponse) {
   const source = wasmBytesOrResponse;
-  const { instance } =
-    source instanceof Response
-      ? await WebAssembly.instantiateStreaming(source, {})
-      : await WebAssembly.instantiate(source, {});
+  let instance;
+  if (source instanceof Response) {
+    // A host with the wrong MIME type for .wasm fails the streaming call; read the bytes then.
+    const copy = source.clone();
+    try {
+      ({ instance } = await WebAssembly.instantiateStreaming(source, {}));
+    } catch {
+      ({ instance } = await WebAssembly.instantiate(await copy.arrayBuffer(), {}));
+    }
+  } else {
+    ({ instance } = await WebAssembly.instantiate(source, {}));
+  }
   const x = instance.exports;
 
   function readOutput(len) {

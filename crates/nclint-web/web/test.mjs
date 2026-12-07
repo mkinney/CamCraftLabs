@@ -25,9 +25,11 @@ test("the module lists all merged rule sets", () => {
 test("a seeded faulty program shows the expected findings with citations", () => {
   const r = linter.lint("fanuc-0if-mc", example);
   assert.equal(r.ok, true);
-  const lines = new Set(r.findings.map((f) => f.line));
-  assert.ok(lines.has(5), "X55 without a decimal point (line 5)");
-  assert.ok(lines.has(6), "G73 without Q (line 6)");
+  // X55 without a decimal point (line 5), G73 without Q (line 6): one rule each, nothing else.
+  assert.deepEqual(
+    r.findings.map((f) => [f.line, f.rule]),
+    [[5, "FANUC-0IF-MC-01"], [6, "FANUC-0IF-MC-06"]],
+  );
   for (const f of r.findings) {
     assert.ok(f.doc && f.page > 0 && f.fact && f.fact_url.startsWith("https://"), f.rule);
   }
@@ -51,18 +53,31 @@ test("many calls in a row, with a large program, stay correct", () => {
 
 test("the page makes no request except to its own files", async () => {
   const html = await readFile(join(dir, "index.html"), "utf8");
-  const app = await readFile(join(dir, "app.js"), "utf8");
-  assert.match(html, /Content-Security-Policy/);
-  assert.match(html, /default-src 'none'/);
-  assert.match(html, /form-action 'none'/);
+  // The real policy is the content of the CSP meta tag (not a comment), and it is exactly this.
+  const stripped = html.replace(/<!--[\s\S]*?-->/g, "");
+  const metas = [...stripped.matchAll(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]*)"\s*>/gi)];
+  assert.equal(metas.length, 1, "one CSP meta tag");
+  assert.equal(
+    metas[0][1],
+    "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'",
+  );
   // Only anchors may point outside; no script, link, img, iframe, form or style import.
-  for (const m of html.matchAll(/<(script|link|img|iframe|form|source|embed|object)\b[^>]*>/gi)) {
+  for (const m of stripped.matchAll(/<(script|link|img|iframe|form|source|embed|object)\b[^>]*>/gi)) {
     assert.doesNotMatch(m[0], /(https?:)?\/\//i, m[0]);
   }
-  assert.doesNotMatch(app, /XMLHttpRequest|sendBeacon|WebSocket|innerHTML|insertAdjacentHTML|document\.write|eval\(/);
-  for (const m of app.matchAll(/fetch\(([^)]*)\)/g)) {
-    assert.doesNotMatch(m[1], /https?:|\/\//, m[0]);
-    assert.doesNotMatch(m[1], /method|body/i, m[0]);
+  // The page's scripts: no network call except fetch of a plain relative file, no URL in a
+  // variable, no image or beacon, no dynamic code.
+  for (const name of ["app.js", "glue.js"]) {
+    const js = await readFile(join(dir, name), "utf8");
+    assert.doesNotMatch(
+      js,
+      /XMLHttpRequest|sendBeacon|WebSocket|EventSource|new Image|importScripts|import\(|innerHTML|insertAdjacentHTML|document\.write|eval\(|new Function|\.src\s*=|\.href\s*=\s*["'`]?(https?:|\/\/)/,
+      name,
+    );
+    for (const m of js.matchAll(/fetch\(([^)]*)\)/g)) {
+      assert.match(m[1], /^\s*"[A-Za-z0-9_.-]+"\s*$/, `${name}: fetch of a relative file only: ${m[0]}`);
+    }
+    assert.doesNotMatch(js, /https?:\/\//, `${name}: no external URL`);
   }
 });
 

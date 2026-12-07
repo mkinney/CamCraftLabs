@@ -11,6 +11,8 @@ on:
   push:
     branches: [main]
     paths:
+      - ".github/workflows/nclint-web.yml"
+      - "Cargo.*"
       - "crates/nclint-web/**"
       - "crates/camcraft-nclint/**"
 permissions:

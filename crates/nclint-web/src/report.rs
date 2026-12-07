@@ -5,8 +5,14 @@ use camcraft_nclint::{Finding, Impact, RuleSet, Severity, lint};
 use serde_json::{Value, json};
 
 /// Where a rule file is public, so that the page can link to a rule's fact.
-const RULES_URL: &str =
-    "https://github.com/mkinney/CamCraftLabs/blob/main/crates/camcraft-nclint/rules";
+/// The link names the commit or tag given at build time in `NCLINT_WEB_REF` (set by build.sh),
+/// so it shows the rules that are in the build; `main` when it is not set.
+fn rules_url() -> String {
+    let git_ref = option_env!("NCLINT_WEB_REF")
+        .filter(|r| !r.is_empty())
+        .unwrap_or("main");
+    format!("https://github.com/mkinney/CamCraftLabs/blob/{git_ref}/crates/camcraft-nclint/rules")
+}
 
 /// The controls that have a built-in rule set: `[{"id", "title"}]`, in id order.
 pub fn controls_json() -> String {
@@ -54,7 +60,7 @@ fn finding_json(control: &str, f: &Finding) -> Value {
         "doc": f.doc,
         "page": f.page,
         "fact": f.fact,
-        "fact_url": format!("{RULES_URL}/{control}.json"),
+        "fact_url": format!("{}/{control}.json", rules_url()),
         "block": f.block,
         "measured": f.measured.as_ref().map(|(a, b)| json!([a, b])),
         "impact": f.advice.impact.map(impact_name),
