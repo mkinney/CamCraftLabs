@@ -1,0 +1,390 @@
+{
+  "control": "tormach-pathpilot",
+  "rule": [
+    {
+      "any_of": [
+        "F"
+      ],
+      "fact": "A straight feed move G01 is an error when no feed rate F has been given.",
+      "id": "TORMACH-PP-01",
+      "kind": "requires_word",
+      "scope": "modal",
+      "source": {
+        "doc": "KB-1100MX-Programming",
+        "page": 5
+      },
+      "triggers": [
+        "G01"
+      ],
+      "when": "motion"
+    },
+    {
+      "any_of": [
+        "X",
+        "Y",
+        "Z",
+        "A",
+        "B",
+        "C"
+      ],
+      "fact": "A G00 or G01 block needs at least one axis word; each axis word on its own is optional.",
+      "id": "TORMACH-PP-02",
+      "kind": "requires_word",
+      "severity": "warning",
+      "source": {
+        "doc": "KB-1100MX-Programming",
+        "page": 5
+      },
+      "triggers": [
+        "G00",
+        "G01"
+      ]
+    },
+    {
+      "fact": "A radius-format arc cannot be a full circle: an end point equal to the start point is an error.",
+      "id": "TORMACH-PP-03",
+      "kind": "full_circle_r",
+      "source": {
+        "doc": "KB-1100MX-Programming",
+        "page": 6
+      }
+    },
+    {
+      "any_of": [
+        "R",
+        "I",
+        "J",
+        "K"
+      ],
+      "fact": "An arc without R is in centre format and needs a centre word of its plane (I/J in XY, I/K in XZ, J/K in YZ).",
+      "id": "TORMACH-PP-04",
+      "kind": "requires_word",
+      "source": {
+        "doc": "KB-1100MX-Programming",
+        "page": 7
+      },
+      "triggers": [
+        "G02",
+        "G03"
+      ],
+      "when": "motion"
+    },
+    {
+      "any_of": [
+        "P"
+      ],
+      "fact": "A dwell G04 takes its time in seconds from a P word.",
+      "id": "TORMACH-PP-05",
+      "kind": "requires_word",
+      "source": {
+        "doc": "KB-1100MX-Programming",
+        "page": 8
+      },
+      "triggers": [
+        "G04"
+      ]
+    },
+    {
+      "codes": [
+        "G28",
+        "G30"
+      ],
+      "fact": "G28 and G30 are errors while cutter compensation is on.",
+      "id": "TORMACH-PP-06",
+      "kind": "forbidden_while",
+      "same_block": true,
+      "source": {
+        "doc": "KB-1100MX-Programming",
+        "page": 9
+      },
+      "state": "cutter_comp"
+    },
+    {
+      "codes": [
+        "G41",
+        "G42",
+        "G41.1",
+        "G42.1"
+      ],
+      "fact": "Cutter compensation cannot be turned on while it is already on; cancel it with G40 first.",
+      "id": "TORMACH-PP-07",
+      "kind": "forbidden_while",
+      "source": {
+        "doc": "KB-1100MX-Programming",
+        "page": 12
+      },
+      "state": "cutter_comp"
+    },
+    {
+      "fact": "The H word of G43 must be a whole number that is not negative (and a valid tool number).",
+      "id": "TORMACH-PP-08",
+      "integer": true,
+      "kind": "word_range",
+      "min": 0,
+      "source": {
+        "doc": "KB-1100MX-Programming",
+        "page": 12
+      },
+      "word": "H"
+    },
+    {
+      "codes": [
+        "G53"
+      ],
+      "fact": "A machine-coordinate move G53 is an error while cutter compensation is on.",
+      "id": "TORMACH-PP-09",
+      "kind": "forbidden_while",
+      "same_block": true,
+      "severity": "warning",
+      "source": {
+        "doc": "KB-1100MX-Programming",
+        "page": 13
+      },
+      "state": "cutter_comp"
+    },
+    {
+      "codes": [
+        "G54",
+        "G55",
+        "G56",
+        "G57",
+        "G58",
+        "G59",
+        "G59.1",
+        "G59.2",
+        "G59.3",
+        "G54.1"
+      ],
+      "fact": "Changing the work offset while cutter compensation is on is an error.",
+      "id": "TORMACH-PP-10",
+      "kind": "forbidden_while",
+      "same_block": true,
+      "source": {
+        "doc": "KB-1100MX-Programming",
+        "page": 13
+      },
+      "state": "cutter_comp"
+    },
+    {
+      "any_of": [
+        "X",
+        "Y",
+        "Z",
+        "A",
+        "B",
+        "C"
+      ],
+      "fact": "G92 needs at least one axis word.",
+      "id": "TORMACH-PP-11",
+      "kind": "requires_word",
+      "source": {
+        "doc": "KB-1100MX-Programming",
+        "page": 14
+      },
+      "triggers": [
+        "G92"
+      ]
+    },
+    {
+      "any_of": [
+        "F"
+      ],
+      "fact": "With inverse time feed G93 on, each G01, G02 or G03 move, written or modal, needs its own F word.",
+      "id": "TORMACH-PP-12",
+      "kind": "requires_word",
+      "source": {
+        "doc": "KB-1100MX-Programming",
+        "page": 15
+      },
+      "state": "inverse_time",
+      "triggers": [
+        "G01",
+        "G02",
+        "G03"
+      ],
+      "when": "motion"
+    },
+    {
+      "codes": [
+        "G73",
+        "G81",
+        "G82",
+        "G83",
+        "G84",
+        "G85",
+        "G86",
+        "G87",
+        "G88",
+        "G89"
+      ],
+      "fact": "A canned cycle is an error while cutter compensation G41/G42 is on.",
+      "id": "TORMACH-PP-13",
+      "kind": "forbidden_while",
+      "same_block": true,
+      "source": {
+        "doc": "KB-1100MX-Programming",
+        "page": 16
+      },
+      "state": "cutter_comp"
+    },
+    {
+      "codes": [
+        "G73",
+        "G81",
+        "G82",
+        "G83",
+        "G84",
+        "G85",
+        "G86",
+        "G87",
+        "G88",
+        "G89"
+      ],
+      "fact": "A canned cycle cannot run in inverse time feed mode G93.",
+      "id": "TORMACH-PP-14",
+      "kind": "forbidden_while",
+      "same_block": true,
+      "source": {
+        "doc": "KB-1100MX-Programming",
+        "page": 16
+      },
+      "state": "inverse_time"
+    },
+    {
+      "any_of": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "fact": "A canned cycle block needs at least one of the linear axis words X, Y or Z.",
+      "id": "TORMACH-PP-15",
+      "kind": "requires_word",
+      "source": {
+        "doc": "KB-1100MX-Programming",
+        "page": 16
+      },
+      "triggers": [
+        "G73",
+        "G81",
+        "G82",
+        "G83",
+        "G84",
+        "G85",
+        "G86",
+        "G87",
+        "G88",
+        "G89"
+      ]
+    },
+    {
+      "any_of": [
+        "R"
+      ],
+      "fact": "The G73 cycle needs a retract level R.",
+      "id": "TORMACH-PP-16",
+      "kind": "requires_word",
+      "source": {
+        "doc": "KB-1100MX-Programming",
+        "page": 17
+      },
+      "triggers": [
+        "G73"
+      ]
+    },
+    {
+      "any_of": [
+        "Q"
+      ],
+      "fact": "The G73 cycle needs a peck increment Q greater than zero.",
+      "id": "TORMACH-PP-17",
+      "kind": "requires_word",
+      "positive": true,
+      "source": {
+        "doc": "KB-1100MX-Programming",
+        "page": 17
+      },
+      "triggers": [
+        "G73"
+      ]
+    },
+    {
+      "exempt": [
+        "G10",
+        "G28",
+        "G30",
+        "G38.2",
+        "G38.3",
+        "G38.4",
+        "G38.5",
+        "G92"
+      ],
+      "fact": "After G80, axis words need a new motion mode (G00, G01, ...) first.",
+      "id": "TORMACH-PP-18",
+      "kind": "axis_after_cancel",
+      "source": {
+        "doc": "KB-1100MX-Programming",
+        "page": 17
+      }
+    },
+    {
+      "any_of": [
+        "Q"
+      ],
+      "fact": "The G83 cycle needs a peck increment Q greater than zero.",
+      "id": "TORMACH-PP-19",
+      "kind": "requires_word",
+      "positive": true,
+      "source": {
+        "doc": "KB-1100MX-Programming",
+        "page": 18
+      },
+      "triggers": [
+        "G83"
+      ]
+    },
+    {
+      "any_of": [
+        "X",
+        "Y",
+        "Z"
+      ],
+      "fact": "A probing move G38.x needs at least one linear axis word X, Y or Z.",
+      "id": "TORMACH-PP-20",
+      "kind": "requires_word",
+      "source": {
+        "doc": "KB-1100MX-Programming",
+        "page": 11
+      },
+      "triggers": [
+        "G38.2",
+        "G38.3",
+        "G38.4",
+        "G38.5"
+      ]
+    },
+    {
+      "fact": "A negative spindle speed S is an error.",
+      "id": "TORMACH-PP-21",
+      "kind": "word_range",
+      "min": 0,
+      "source": {
+        "doc": "KB-1100MX-Programming",
+        "page": 22
+      },
+      "word": "S"
+    },
+    {
+      "fact": "A tool number T below 0 or above 1000 is an error on the mill.",
+      "id": "TORMACH-PP-22",
+      "kind": "word_range",
+      "max": 1000,
+      "min": 0,
+      "source": {
+        "doc": "KB-1100MX-Programming",
+        "page": 22
+      },
+      "word": "T"
+    }
+  ],
+  "title": "Tormach PathPilot (mill)"
+}

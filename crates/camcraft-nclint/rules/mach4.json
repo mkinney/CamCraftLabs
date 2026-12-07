@@ -1,0 +1,163 @@
+{
+  "control": "mach4",
+  "rule": [
+    {
+      "any_of": [
+        "P",
+        "X",
+        "U"
+      ],
+      "fact": "A dwell G4 needs its time in a P, X or U word.",
+      "id": "MACH4-01",
+      "kind": "requires_word",
+      "source": {
+        "doc": "Mach4 Mill Programming Guide",
+        "page": 17
+      },
+      "triggers": [
+        "G04"
+      ]
+    },
+    {
+      "codes": [
+        "G04"
+      ],
+      "fact": "A dwell G4 may not share its block with another G code.",
+      "id": "MACH4-02",
+      "kind": "only_g_code",
+      "source": {
+        "doc": "Mach4 Mill Programming Guide",
+        "page": 17
+      }
+    },
+    {
+      "any_of": [
+        "P"
+      ],
+      "fact": "G54.1 selects an extra fixture offset by number, so it needs a P word.",
+      "id": "MACH4-03",
+      "kind": "requires_word",
+      "source": {
+        "doc": "Mach4 Mill Programming Guide",
+        "page": 45
+      },
+      "triggers": [
+        "G54.1"
+      ]
+    },
+    {
+      "any_of": [
+        "P"
+      ],
+      "fact": "A macro call G65 or modal macro call G66 names the macro program number in a P word.",
+      "id": "MACH4-04",
+      "kind": "requires_word",
+      "source": {
+        "doc": "Mach4 Mill Programming Guide",
+        "page": 47
+      },
+      "triggers": [
+        "G65",
+        "G66"
+      ]
+    },
+    {
+      "any_of": [
+        "P"
+      ],
+      "fact": "A subprogram call M98 names the subprogram number in a P word.",
+      "id": "MACH4-05",
+      "kind": "requires_word",
+      "source": {
+        "doc": "Mach4 Mill Programming Guide",
+        "page": 86
+      },
+      "triggers": [
+        "M98"
+      ]
+    },
+    {
+      "any_of": [
+        "P"
+      ],
+      "fact": "The output codes M62 to M65 take the zero-based output number in a P word.",
+      "id": "MACH4-06",
+      "kind": "requires_word",
+      "source": {
+        "doc": "Mach4 Mill Programming Guide",
+        "page": 84
+      },
+      "triggers": [
+        "M62",
+        "M63",
+        "M64",
+        "M65"
+      ]
+    },
+    {
+      "fact": "An arc is written with a radius R or with centre offsets I/J/K, not with both.",
+      "first": [
+        "R"
+      ],
+      "id": "MACH4-07",
+      "kind": "words_together",
+      "second": [
+        "I",
+        "J",
+        "K"
+      ],
+      "source": {
+        "doc": "Mach4 Mill Programming Guide",
+        "page": 15
+      },
+      "triggers": [
+        "G02",
+        "G03"
+      ]
+    },
+    {
+      "any_of": [
+        "F"
+      ],
+      "fact": "With inverse time feed G93 the feed word is not modal: every feed move block has its own F.",
+      "id": "MACH4-08",
+      "kind": "requires_word",
+      "source": {
+        "doc": "Mach4 Mill Programming Guide",
+        "page": 54
+      },
+      "state": "inverse_time",
+      "triggers": [
+        "G01",
+        "G02",
+        "G03"
+      ],
+      "when": "motion"
+    },
+    {
+      "fact": "A block holds at most one M code.",
+      "id": "MACH4-09",
+      "kind": "max_per_block",
+      "letter": "M",
+      "max": 1,
+      "source": {
+        "doc": "Mach4 Mill Programming Guide",
+        "page": 10
+      }
+    },
+    {
+      "codes": [
+        "G11"
+      ],
+      "fact": "G11, which ends a multi-line G10 data block, is meant to stand alone in its block.",
+      "id": "MACH4-10",
+      "kind": "only_g_code",
+      "severity": "warning",
+      "source": {
+        "doc": "Mach4 Mill Programming Guide",
+        "page": 30
+      }
+    }
+  ],
+  "title": "Mach4 (mill)"
+}
