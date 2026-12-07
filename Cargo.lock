@@ -687,6 +687,7 @@ dependencies = [
 name = "formulas"
 version = "0.1.0"
 dependencies = [
+ "findings",
  "serde_json",
 ]
 

@@ -8,7 +8,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 |---|---|---|
 | [`nc-lint`](#nc-lint) | Checks a posted NC program against the rules of its control, and compares it with an independent interpreter | Pilot, nightly lane and rule sets for Fanuc, Haas, PathPilot, LinuxCNC, Grbl, Mach4 merged (CamCraftLabs#1, #7, #9); Sinumerik 840D sl / 828D in review (CamCraftLabs#9). Heidenhain remains (CamCraftLabs#9); the Grbl read-back stopped after the spike; CamCraftLabs#26 stays open |
 | [`nclint-web`](docs/nclint-web.md) | nc-lint as a static web page (WebAssembly): paste or drop a program, pick the control, get findings with document and page; nothing is uploaded | Built and tested in CI, not deployed: publishing needs the CamCraft maintainer's OK (CamCraftLabs#27) |
-| [`findings`](#findings-shared-form) | The one report form that all tools share | Merged; nc-lint and cl-check emit it; the formula checks remain (CamCraftLabs#34) |
+| [`findings`](#findings-shared-form) | The one report form that all tools share | nc-lint, cl-check, machinability and the formula checks emit it. Open (CamCraftLabs#34): nc-lint guidance (why, impact, suggest) exists for 2 of 9 hand-written rule sets (FANUC 0i-F, Haas NGC); grbl, grblhal, linuxcnc, mach4, sinumerik-840d, tinyg and tormach-pathpilot (98 rules) and the generated `rules/generated/linuxcnc.toml` (10 rules) still print "no guidance written yet" (108 rules in all); the review-tui and web pages read the JSON form (CamCraftLabs#31, #27) |
 | [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | Merged: 96 controls. More controls and the merge tools remain (CamCraftLabs#2) |
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | Part 1 merged (CamCraftLabs#6) |
 | [`camcraft-audit`](#camcraft-audit) | An MCP server that audits posted programs and saved projects | `audit_nc` and `audit_project` (13 rules) merged. `audit_toolpath` and more project rules (value ranges with citations, stick-out, documentation) remain (CamCraftLabs#19) |
@@ -90,7 +90,20 @@ part.nc:42, operation Rough, deepest at X12.500 Y3.000 Z-1.200, 3 point(s): unsa
         trade-off: Slower approach, but the tool then meets the part at feed, which is safer than at rapid
 ```
 
-The formula checks do not report findings yet (CamCraftLabs#34 stays open for them). Print a saved JSON report with `cargo run -p findings -- text report.json` (or `markdown`).
+The formula checks report in this form too (`formulas::check`, 8 rules, `FORMULA-*`). The harness `harness/camcraft-oracle` turns each CamCraft function that differs from its published formula into a finding, and writes the JSON when `FORMULA_FINDINGS_JSON=<file>` is set. Example, from the first real result (the scallop stepover; a test keeps this text equal to the real output):
+
+```
+CamCraft function motion::finishing3d::scallop_stepover, worst input r=4.491, tol/r=0.4999: costly [FORMULA-SCALLOP-STEPOVER] The stepover for a cusp tolerance is larger than the exact formula gives
+    why: A ball-end cutter leaves ridges (cusps) between passes. The exact stepover for a cusp of height h is 2 sqrt(2 R h - h^2). A shorter form, sqrt(8 R h), is close for small h but always gives a larger stepover, so the finished floor is rougher than the user asked for.
+    measured: relative difference 1.547e-1 (worst of 2604 inputs); limit: 1e-9
+    source: Qu and Stucker 2001, STL-based Finish Machining of Rapid Manufacturing Parts and Tools (refs qu2001stlbased) (pdf page) p.4
+    suggestion 1: Use the exact inverse, 2 sqrt(2 R h - h^2), for the stepover.
+        trade-off: Slightly smaller stepover, so a few more passes; the cusp then equals the tolerance.
+    suggestion 2: Keep the short form and state in the setup that the cusp can be above the tolerance (up to about 0.5% for h/R below 0.01). (not sure: check it for your job)
+        trade-off: No change to existing programs, but the tolerance is not a guarantee.
+```
+
+Print a saved JSON report with `cargo run -p findings -- text report.json` (or `markdown`).
 
 ### machinability
 
