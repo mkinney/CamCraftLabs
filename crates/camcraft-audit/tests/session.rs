@@ -218,7 +218,8 @@ fn findings_are_capped_with_a_note() {
     let ent: Vec<Value> = (0..250)
         .map(|i| {
             json!({ "name": format!("T{i}"), "kind": "tool", "tool": {
-            "kind": "end_mill", "diameter": 6.0, "flute_len": 15.0, "number": i + 1 } })
+            "kind": "end_mill", "diameter": 6.0, "flute_len": 15.0, "feed": 1800.0,
+            "rpm": 9500.0, "flutes": 4, "number": i + 1 } })
         })
         .collect();
     std::fs::write(&p, json!({ "version": 85, "entities": ent }).to_string()).unwrap();
