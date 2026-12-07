@@ -48,7 +48,7 @@ jobs:
         working-directory: tools/ncfacts-extract
         run: python -m unittest discover -s tests -t . -v
       - uses: dtolnay/rust-toolchain@stable
-      - name: End to end: the live CLI writes a verified ncfacts file (CamCraftLabs#6)
+      - name: "End to end: the live CLI writes a verified ncfacts file (CamCraftLabs#6)"
         working-directory: tools/ncfacts-extract
         run: python3 tests/e2e_to_loader.py --out "$RUNNER_TEMP/demo-1.jsonl"
       - name: The Rust loader reads the end-to-end output
