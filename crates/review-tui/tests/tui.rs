@@ -287,3 +287,32 @@ fn a_batch_over_the_cap_is_refused_before_the_confirmation() {
     assert!(a.message.contains("at most"), "{}", a.message);
     std::fs::remove_dir_all(&dir).expect("rm");
 }
+
+#[test]
+fn toolpath_view_draws_before_and_after_plots_for_a_changed_program() {
+    let dir = fixture("plot");
+    let mut a = app(&dir);
+    keys(&mut a, "/13");
+    a.key(KeyCode::Enter);
+    keys(&mut a, "v");
+    assert_eq!(a.mode, Mode::Toolpath);
+    let s = screen(&a);
+    assert!(s.contains("examples/catalog/2d/slots/slots.nc"), "{s}");
+    assert!(
+        s.contains("before (main)") && s.contains("after (head)"),
+        "{s}"
+    );
+    assert!(
+        s.chars().any(|c| ('\u{2801}'..='\u{28ff}').contains(&c)),
+        "{s}"
+    );
+    // a class A card has no plot and says so
+    let mut a = app(&dir);
+    keys(&mut a, "/11");
+    a.key(KeyCode::Enter);
+    a.key(KeyCode::Enter);
+    keys(&mut a, "v");
+    let s = screen(&a);
+    assert!(s.contains("no posted program changed"), "{s}");
+    std::fs::remove_dir_all(&dir).expect("rm");
+}

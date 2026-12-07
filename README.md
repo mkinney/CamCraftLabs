@@ -199,7 +199,7 @@ hygiene/run-all.sh <camcraft-clone> <ref> <out>
 
 ### review-card and review-tui
 
-`review-card` makes an evidence card for one CamCraft PR head: which machine outputs changed, a risk class, the checks and the reviews. `review-tui` is a terminal UI over the cards, for the maintainer's merge decisions. Sign, hold and ask are dry runs: nothing is sent. Remains: before/after pictures, a queue from the digest data, and a recording of a real run (CamCraftLabs#31). Steps to build a card: [docs/review-tui.md](docs/review-tui.md).
+`review-card` makes an evidence card for one CamCraft PR head: which machine outputs changed, a risk class, the checks and the reviews. `review-tui` is a terminal UI over the cards, for the maintainer's merge decisions. Sign, hold and ask are dry runs: nothing is sent. Toolpath view: block-character before/after plots of the changed programs. Remains: real images, a queue from the digest data, and a recording of a real run (CamCraftLabs#31). Steps to build a card: [docs/review-tui.md](docs/review-tui.md).
 
 ```sh
 cargo run --release -p review-card -- show <card dir>

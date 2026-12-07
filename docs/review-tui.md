@@ -26,7 +26,7 @@ cargo run --release -p review-card -- build --pr <N> --head <full head sha> --ba
 
 The card is `cards/pr-<N>/<head>/card.json`, with `diffs/*.diff` beside it. A card that exists for the head is reused (`--force` builds it again). `review-card show <card dir>` prints a summary.
 
-Card fields: `risk` (A: all output byte-identical, refusals may differ; B: a program or golden changed, appeared or disappeared), `outputs` (each file: identical, changed, added or removed, lines added and removed, diff file), `checks` (nc-lint; `cl-check` and `formula-checks` are `not-run` with the reason), `meta` and `reviews` (from GitHub), `pictures` (`none`: not generated yet).
+Card fields: `risk` (A: all output byte-identical, refusals may differ; B: a program or golden changed, appeared or disappeared), `outputs` (each file: identical, changed, added or removed, lines added and removed, diff file), `checks` (nc-lint; `cl-check` and `formula-checks` are `not-run` with the reason), `meta` and `reviews` (from GitHub), `pictures` (`text`: block-character before/after plots of each changed program, `plots/*.txt`; `none`: no program changed; real images are not generated yet).
 
 ## 3. The TUI
 
@@ -40,7 +40,7 @@ cargo run --release -p review-tui -- cards
 | `/` | Filter by number, title, author or output path |
 | `Enter` | The card: risk, outputs, checks, reviews |
 | `d` | The NC diff of the changed outputs (`j` `k` scroll) |
-| `v` | Toolpath images (none yet: says so) |
+| `v` | Toolpath: before/after block-character plot of each changed program, side by side (104 columns); `j`/`k` scroll |
 | `s` | Write your words, then confirm: shows the `Maintainer:` line for the exact head |
 | `space`, `S` | Mark class A PRs; sign all marked PRs with one confirmation |
 | `h` | `held-for-merge` |
@@ -51,4 +51,4 @@ cargo run --release -p review-tui -- cards
 
 ## Not done yet
 
-See the PR body of CamCraftLabs#31's pull request: before/after toolpath images and their inline display, the queue from the digest data, a recording of a real waiting set, and the terminal cast.
+See the PR body of CamCraftLabs#31's pull request: real before/after images (CamCraft's own render) and their inline display in kitty, WezTerm and iTerm2, the queue from the digest data, a recording of a real waiting set, and the terminal cast.

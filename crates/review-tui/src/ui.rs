@@ -215,11 +215,17 @@ fn diff(f: &mut Frame, area: Rect, app: &App) {
 }
 
 fn toolpath(f: &mut Frame, area: Rect, app: &App) {
-    let text = match app.current().map(|e| &e.card.pictures) {
-        Some(p) if !p.files.is_empty() => format!("{} image file(s): {}", p.files.len(), p.files.join(", ")),
-        _ => "No before/after toolpath images for this head yet: the card generator\ndoes not render them (CamCraftLabs#31, part 1 remainder).\nThe NC diff is on `d`.".to_string(),
-    };
-    let p = Paragraph::new(text).block(Block::default().borders(Borders::ALL).title(" Toolpath "));
+    let text = app
+        .current()
+        .map(|e| crate::plots::plot_lines(e).join("\n"))
+        .unwrap_or_default();
+    let p = Paragraph::new(text)
+        .block(
+            Block::default()
+                .borders(Borders::ALL)
+                .title(" Toolpath (block plot, XY) "),
+        )
+        .scroll((app.scroll, 0));
     f.render_widget(p, area);
 }
 
