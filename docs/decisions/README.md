@@ -27,6 +27,7 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 | Issue | Decision | File |
 |---|---|---|
 | CamCraftLabs#8 | nc-lint rules generated from ncfacts, first slice: spec per control, three predicate kinds, `from_facts` kept in each rule, drift and staleness tests, partial lane over generated sets; 7 of 20 pilot rules covered, alarm_if left | [8-rules-from-ncfacts.md](8-rules-from-ncfacts.md) |
+| CamCraftLabs#10 | Fold-in crates `camcraft-nclint` and `camcraft-ncfacts`: JSON rules generated from TOML with a parity test, only CamCraft's workspace dependencies, a CI job that copies the crates into a CamCraft clone | [10-foldin-crates.md](10-foldin-crates.md) |
 | CamCraftLabs#61 | Model ranking by swarm role published: matrix, CSV, method with a rerun path, review key and cleaned scripts; role case files and raw answers not published; information, not a trust rule | [61-model-ranking.md](61-model-ranking.md) |
 | CamCraftLabs#19 | camcraft-audit MCP server: CamCraft passes arguments only (spike), hand-written stdio MCP, `audit_nc` on nc-lint, five `audit_project` rules from the project's own data, file access limits | [19-camcraft-audit.md](19-camcraft-audit.md) |
 | CamCraftLabs#40 | Support status and help asks: stored stage checked against the data, six ask types with four required fields, message script that only prints, offers kept in their own issue, generated pick-list forms with free text and candidates, machine capabilities mapped to features, materials on every tier row | [40-support-status.md](40-support-status.md) |
@@ -36,6 +37,7 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 | CamCraftLabs#20 | refs and formulas part 1: 106 confirmed open-access citations, 5 formula facts with a property-tested crate, a harness against CamCraft's own functions | [20-refs-formulas.md](20-refs-formulas.md) |
 | CamCraftLabs#28 | Velocity council 2026-12-06 published: answers as received apart from sanitization, ideas tracked in one checklist issue, raw data and scripts not published | [28-council-2026-12-06.md](28-council-2026-12-06.md) |
 | CamCraftLabs#33 | machinability: STEP through an OpenCascade container, test parts from a script, own ray casting, first 13 rules as data, MCP tool `analyze_part` | [33-machinability.md](33-machinability.md) |
+| CamCraftLabs#34 | cl-check emits the shared form: 5 `CLCHECK-*` rules, `--format`, seeded case per rule, README example kept equal by a test | [34-cl-check-findings.md](34-cl-check-findings.md) |
 | CamCraftLabs#34 | Findings for users: one shared form (what, why, severity, suggestions, rule id), `findings` crate, renderers, nc-lint guidance for all 20 rules | [34-findings-form.md](34-findings-form.md) |
 | CamCraftLabs#21 | cl-check pilot: OpenCAMLib drop-cutter path check (feed and rapids, stock to leave by grown-tool levels) as the gate; CAMotics stock check non-blocking | [21-cl-check.md](21-cl-check.md) |
 | CamCraftLabs#44 | Discord bot: HTTP interactions endpoint with a signature check, commands only for merged tools, no download or deployment yet | [44-discord-bot.md](44-discord-bot.md) |

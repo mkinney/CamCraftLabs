@@ -4,6 +4,7 @@
 //! drop-cutter Z values and with a simulated cut stock; both oracles
 //! (OpenCAMLib, CAMotics) run as external programs in a throwaway container.
 
+pub mod advice;
 pub mod camotics;
 pub mod case;
 pub mod cl;

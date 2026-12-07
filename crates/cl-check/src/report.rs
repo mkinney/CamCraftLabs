@@ -5,6 +5,8 @@ use std::fmt::Write as _;
 
 use serde::Serialize;
 
+use crate::advice::Origin;
+use crate::case::{Case, Tolerances};
 use crate::findings::{Finding, PathStats, StockStats};
 
 #[derive(Debug, Clone, Serialize)]
@@ -43,6 +45,25 @@ impl CaseReport {
             + self.cl.as_ref().map_or(0, |c| c.findings.len())
             + self.sim.as_ref().map_or(0, |c| c.findings.len())
     }
+}
+
+/// All findings of a case report in the shared form (CamCraftLabs#34), most
+/// serious first. `case` and `tol` come from the case file that the report
+/// was made with.
+pub fn shared(r: &CaseReport, case: &Case, tol: &Tolerances) -> Vec<findings::Finding> {
+    let mut out = Vec::new();
+    let checks = [
+        (Origin::Nc, r.nc.as_ref().map(|c| &c.findings)),
+        (Origin::Cl, r.cl.as_ref().map(|c| &c.findings)),
+        (Origin::Sim, r.sim.as_ref().map(|c| &c.findings)),
+    ];
+    for (origin, list) in checks {
+        for f in list.into_iter().flatten() {
+            out.push(f.to_shared(case, tol, origin, &case.nc));
+        }
+    }
+    out.sort_by_key(|f| f.severity);
+    out
 }
 
 /// Text form; at most `limit` findings per check are listed.
