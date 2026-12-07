@@ -7,7 +7,7 @@ The lane for CamCraftLabs#7. It follows the nc-lint pilot (CamCraftLabs#1, [pilo
 | Part | What it is |
 |---|---|
 | [`lane/families.toml`](../lane/families.toml) | Data. For each post family: path patterns, its rule set (or none), and whether the program goes into the read-back job. The first family that matches wins. A program that no family matches is listed as "not mapped" in the report. |
-| [`lane/seeded-faults.toml`](../lane/seeded-faults.toml), [`lane/seeded-faults-controls.toml`](../lane/seeded-faults-controls.toml), [`lane/seeded-faults-mach4.toml`](../lane/seeded-faults-mach4.toml) | Data. At least one fault per `error` rule: Fanuc and Haas in the first file, Tormach PathPilot and LinuxCNC (CamCraftLabs#9) in the second, Mach4 (CamCraftLabs#9) in the third. Each fault is a find/replace on a real golden. |
+| [`lane/seeded-faults.toml`](../lane/seeded-faults.toml), [`lane/seeded-faults-controls.toml`](../lane/seeded-faults-controls.toml), [`lane/seeded-faults-mach4.toml`](../lane/seeded-faults-mach4.toml), [`lane/seeded-faults-sinumerik.toml`](../lane/seeded-faults-sinumerik.toml) | Data. At least one fault per `error` rule: Fanuc and Haas in the first file, Tormach PathPilot and LinuxCNC (CamCraftLabs#9) in the second, Mach4 (CamCraftLabs#9) in the third, Sinumerik 840D sl / 828D (CamCraftLabs#9) in the fourth, grblHAL (CamCraftLabs#26) in the fifth. Each fault is a find/replace on a real golden. |
 | `crates/nc-lint/src/lane.rs`, `lane_report.rs`, `glob.rs` | Code. The checkout walk, the family lookup, lint, seeding and the Markdown report. These use only `lint` and `RuleSet` from the rest of the crate. |
 | `nc-lint lane <checkout>` | CLI. Options: `--faults <file>` (may be given more than once), `--report <md>`, `--label <text>`, `--list-readback`. Exit codes: 0 pass, 1 fail, 2 usage or I/O error. |
 | [`lane/readback.sh`](../lane/readback.sh) | The non-blocking rs274 read-back over the programs marked `readback = true`. It runs on a docker host: this machine (`-`) or one reached by ssh. |
@@ -23,7 +23,8 @@ git -C <dir> sparse-checkout set examples/catalog crates/app/tests/golden/nc
 git -C <dir> checkout <ref>              # main, a branch, a tag or a commit
 cargo build --release
 target/release/nc-lint lane <dir> --faults lane/seeded-faults.toml \
-  --faults lane/seeded-faults-controls.toml --faults lane/seeded-faults-mach4.toml --report lane-report.md --label "<ref>"
+  --faults lane/seeded-faults-controls.toml --faults lane/seeded-faults-mach4.toml --faults lane/seeded-faults-sinumerik.toml --faults lane/seeded-faults-grblhal.toml \
+  --report lane-report.md --label "<ref>"
 sh lane/readback.sh <dir> readback-out <ssh-host>|-     # optional, needs docker
 ```
 
@@ -76,11 +77,11 @@ Each rule was checked against `kg --verified` (the knowledge-graph CLI, read-onl
 | Item | Value |
 |---|---|
 | Programs found | 398 (`*.nc`, `*.ISO`, `*.SBL`, `*.SBR` under the two roots) |
-| Linted | 147 in total. Of these, 118 are 42 with `fanuc-0if-mc`, 22 with `haas-ngc-mill`, 41 with `tormach-pathpilot`, 13 with `linuxcnc`; 14 more are with `mach4` (CamCraftLabs#9), and the others are with `grbl`. The Fanuc and Haas 64 are the pilot's 58 plus 6 new goldens: `inverted/`, `pattern_folder/`, `program_entry/`. The Tormach and LinuxCNC 54 were added with CamCraftLabs#9. |
+| Linted | 167 in total. Of these, 118 are 42 with `fanuc-0if-mc`, 22 with `haas-ngc-mill`, 41 with `tormach-pathpilot`, 13 with `linuxcnc`; 14 more are with `mach4` and 20 with `sinumerik` (CamCraftLabs#9), and the others are with `grbl`. The Fanuc and Haas 64 are the pilot's 58 plus 6 new goldens: `inverted/`, `pattern_folder/`, `program_entry/`. The Tormach and LinuxCNC 54 were added with CamCraftLabs#9. |
 | Findings | 0 errors, 0 warnings |
-| Not linted (no rule set yet) | 251, in 10 families: Doosan, Mazak, Sinumerik, Heidenhain, Mach3, Grbl and kin, lathe, plasma, EDM, and other synthetic goldens |
+| Not linted (no rule set yet) | 231, in 10 families: Doosan, Mazak, Sinumerik 810M, Heidenhain, Mach3, Grbl and kin, lathe, plasma, EDM, and other synthetic goldens |
 | Not mapped | 0 |
-| Seeded faults | 87 of 87 caught, each on a real golden: 20 for Fanuc and Haas, one per rule; 48 for Tormach and LinuxCNC, one per `error` rule plus 4 same-block cases; 9 for Mach4 (one per `error` rule); the other 10 for Grbl |
+| Seeded faults | 95 of 95 caught, each on a real golden: 20 for Fanuc and Haas, one per rule; 48 for Tormach and LinuxCNC, one per `error` rule plus 4 same-block cases; 9 for Mach4 (one per `error` rule); 8 for Sinumerik (one per `error` rule); the other 10 for Grbl |
 | Lane run time | 0.2 s wall time for the whole lane with the seeded faults (release build, Apple-silicon laptop, including the `cargo run` start) |
 
 ### Read-back (non-blocking)

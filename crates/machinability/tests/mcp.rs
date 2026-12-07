@@ -16,6 +16,7 @@ fn initialize_and_list() {
     assert_eq!(r["result"]["serverInfo"]["name"], "machinability");
     let r = call(json!({"jsonrpc":"2.0","id":2,"method":"tools/list"}));
     assert_eq!(r["result"]["tools"][0]["name"], "analyze_part");
+    assert_eq!(r["result"]["tools"][1]["name"], "render_findings");
     assert!(
         handle(&json!({"jsonrpc":"2.0","method":"notifications/initialized"}).to_string())
             .is_none()
@@ -49,6 +50,30 @@ fn analyze_part_returns_findings_json() {
             .expect("verdict")
             .starts_with("impossible")
     );
+}
+
+#[test]
+fn render_findings_returns_svg_and_html() {
+    let path = data("parts/sharp_corner.brep.json");
+    let args = |extra: Value| {
+        let mut a = json!({"path": path, "directions": ["+z"]});
+        for (k, v) in extra.as_object().expect("object") {
+            a[k] = v.clone();
+        }
+        call(json!({"jsonrpc":"2.0","id":7,"method":"tools/call",
+            "params":{"name":"render_findings","arguments":a}}))
+    };
+    let r = args(json!({"view": "top"}));
+    assert_eq!(r["result"]["isError"], false, "{r}");
+    let svg = r["result"]["content"][0]["text"].as_str().expect("text");
+    assert!(svg.starts_with("<svg"));
+    assert_eq!(svg.matches("<circle").count(), 4, "one dot per finding");
+    let r = args(json!({"format": "html"}));
+    let html = r["result"]["content"][0]["text"].as_str().expect("text");
+    assert!(html.contains("MACH-SHARP-CORNER") && html.contains("Content-Security-Policy"));
+    assert!(!html.contains("<script"));
+    assert_eq!(args(json!({"view": "sideways"}))["result"]["isError"], true);
+    assert_eq!(args(json!({"format": "png"}))["result"]["isError"], true);
 }
 
 #[test]

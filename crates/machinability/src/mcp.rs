@@ -1,6 +1,9 @@
-//! MCP server on stdio (JSON-RPC 2.0, one message per line, no SDK): tool `analyze_part`.
+//! MCP server on stdio (JSON-RPC 2.0, one message per line, no SDK): tools `analyze_part` and
+//! `render_findings`.
 //! Provenance: Model Context Protocol, public specification (initialize, tools/list, tools/call).
 
+use crate::page::html;
+use crate::render::{View, svg};
 use crate::settings::{Settings, parse_directions};
 use serde_json::{Value, json};
 use std::io::{BufRead, Write};
@@ -39,14 +42,16 @@ pub fn handle(line: &str) -> Option<String> {
             }),
         ),
         "ping" => ok(id, json!({})),
-        "tools/list" => ok(id, json!({ "tools": [tool_def()] })),
+        "tools/list" => ok(id, json!({ "tools": [tool_def(), render_def()] })),
         "tools/call" => {
             let p = req.get("params").cloned().unwrap_or(Value::Null);
-            if p.get("name").and_then(Value::as_str) != Some("analyze_part") {
-                return Some(error(id, -32602, "unknown tool"));
-            }
             let args = p.get("arguments").cloned().unwrap_or(Value::Null);
-            match analyze_part(&args) {
+            let result = match p.get("name").and_then(Value::as_str) {
+                Some("analyze_part") => analyze_part(&args),
+                Some("render_findings") => render_findings(&args),
+                _ => return Some(error(id, -32602, "unknown tool")),
+            };
+            match result {
                 Ok(text) => ok(
                     id,
                     json!({ "content": [{ "type": "text", "text": text }], "isError": false }),
@@ -86,6 +91,32 @@ fn tool_def() -> Value {
             "required": ["path"]
         }
     })
+}
+
+fn render_def() -> Value {
+    let mut d = tool_def();
+    d["name"] = json!("render_findings");
+    d["description"] = json!(
+        "Picture of a part with its findings marked: an SVG (faces coloured by severity, a numbered dot for each finding, in the order of analyze_part's findings), or with format html a whole page. Same inputs as analyze_part, and view."
+    );
+    d["inputSchema"]["properties"]["view"] = json!({ "type": "string", "enum": ["iso", "iso-back", "top", "bottom", "front", "back", "left", "right"], "description": "Where the viewer stands (default iso)" });
+    d["inputSchema"]["properties"]["format"] = json!({ "type": "string", "enum": ["svg", "html"], "description": "svg (default) or html" });
+    d
+}
+
+fn render_findings(args: &Value) -> Result<String, String> {
+    let path = args
+        .get("path")
+        .and_then(Value::as_str)
+        .ok_or("path is required")?;
+    let view = View::parse(args.get("view").and_then(Value::as_str).unwrap_or("iso"))?;
+    let s = settings_from(args)?;
+    let (b, a) = crate::analyze_with_brep(path, &s)?;
+    match args.get("format").and_then(Value::as_str).unwrap_or("svg") {
+        "svg" => Ok(svg(&b, &a, view)),
+        "html" => Ok(html(&b, &a)),
+        other => Err(format!("format '{other}': use svg or html")),
+    }
 }
 
 fn triple(v: &Value, name: &str) -> Result<Option<[f64; 3]>, String> {

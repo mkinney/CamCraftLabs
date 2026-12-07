@@ -27,6 +27,7 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 | Issue | Decision | File |
 |---|---|---|
 | CamCraftLabs#27 | nc-lint web: engine as WebAssembly with a hand-written C interface, plain HTML and JS, CSP plus a test for no upload, built and tested in CI, deployment steps written and not run | [27-nclint-web.md](27-nclint-web.md) |
+| CamCraftLabs#9 | nc-lint Sinumerik 840D sl / 828D mill rule set: 9 rules from verified facts, rule-file `keywords` so `G41 NORM` blocks are read, lint only, 810M and Heidenhain left | [9-nc-lint-sinumerik.md](9-nc-lint-sinumerik.md) |
 | CamCraftLabs#23 | cl-check multiaxis first slice: `.mch` kinematics and poses, control-style interpolation with a chord bound, parry3d gouge/holder/fixture checks, pose budget; catalog cases with meshes left | [23-cl-check-multiaxis.md](23-cl-check-multiaxis.md) |
 | CamCraftLabs#22 | cl-check 3+2 and indexed 4th axis, first slice: each tool axis checked as 3-axis work in its tool frame, rotary axes and chain order from the project machine, posted axis compared with the CL axis; lathe, oracle run and report wiring left | [22-cl-check-indexed.md](22-cl-check-indexed.md) |
 | CamCraftLabs#24 | offset-check first slice: Clipper2 (pure Rust port) and i_overlay as references, Hausdorff and loop checks, hard cases and seeded faults as data, slot case from the catalog; `geo` and C++ Clipper2 dropped | [24-offset-check.md](24-offset-check.md) |
@@ -41,6 +42,7 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 | CamCraftLabs#46 | nc-sim step 1 (Tormach 770MX): rules from ncfacts (unknown code = not simulated), machine values marked unconfirmed, rs274 comparison on goldens and seeded faults | [46-nc-sim-step1.md](46-nc-sim-step1.md) |
 | CamCraftLabs#20 | refs and formulas part 1: 106 confirmed open-access citations, 5 formula facts with a property-tested crate, a harness against CamCraft's own functions | [20-refs-formulas.md](20-refs-formulas.md) |
 | CamCraftLabs#28 | Velocity council 2026-12-06 published: answers as received apart from sanitization, ideas tracked in one checklist issue, raw data and scripts not published | [28-council-2026-12-06.md](28-council-2026-12-06.md) |
+| CamCraftLabs#33 | machinability picture: own SVG from the mesh with severity colours and numbered dots, eight views, static local HTML page, MCP `render_findings` | [33-machinability-picture.md](33-machinability-picture.md) |
 | CamCraftLabs#33 | machinability: STEP through an OpenCascade container, test parts from a script, own ray casting, first 13 rules as data, MCP tool `analyze_part` | [33-machinability.md](33-machinability.md) |
 | CamCraftLabs#34 | cl-check emits the shared form: 5 `CLCHECK-*` rules, `--format`, seeded case per rule, README example kept equal by a test | [34-cl-check-findings.md](34-cl-check-findings.md) |
 | CamCraftLabs#34 | Findings for users: one shared form (what, why, severity, suggestions, rule id), `findings` crate, renderers, nc-lint guidance for all 20 rules | [34-findings-form.md](34-findings-form.md) |
@@ -56,6 +58,7 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 | CamCraftLabs#1 | nc-lint pilot: dialect rules as TOML data, rs274 read-back as a non-blocking lane | [1-nc-lint-pilot.md](1-nc-lint-pilot.md) |
 | CamCraftLabs#9 | nc-lint: Tormach PathPilot and LinuxCNC rule sets (ncfacts and verified facts, small engine additions, warning when rs274 disagrees) | [9-nc-lint-pathpilot-linuxcnc.md](9-nc-lint-pathpilot-linuxcnc.md) |
 | CamCraftLabs#6 | ncfacts-extract part 1: one adapter owns the fact format, stdlib Python + external tools, second-model verify, conservative audit | [6-ncfacts-extract-part1.md](6-ncfacts-extract-part1.md) |
+| CamCraftLabs#26 | grblHAL lint rules: 13 rules from verified facts for the grblhal post, seeded faults, no allowed-codes rule | [26-grblhal-rules.md](26-grblhal-rules.md) |
 | CamCraftLabs#32 | Rename kg-facts to ncfacts and kgf to ncfacts-extract; kb only for a document library | [32-ncfacts-rename.md](32-ncfacts-rename.md) |
 | CamCraftLabs#25 | never-crash harness: own workspace over a read-only CamCraft clone, one target function for proptest, cargo-fuzz and corpus replay, slow jobs reported not hung | [25-never-crash.md](25-never-crash.md) |
 | CamCraftLabs#2 | ncfacts v0: JSONL claims keyed by control/subject/qualifier/predicate, audited pilot export, serde loader | [2-ncfacts-schema.md](2-ncfacts-schema.md) |
