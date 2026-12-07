@@ -4,8 +4,8 @@ Provenance: our own design; rules in docs/decisions/88-evaluation-site.md.
 
 Input is the JSON that `fetch_gh.py` writes (issues, merged pull requests, repository name).
 Rules, for the issues that track one tool:
-  works    every tracked issue is closed as completed, or is open with a "Done means" list
-           where every item is checked, and at least one pull request is merged for it
+  works    every tracked issue is closed as completed (no merged PR needed), or is open with a
+           "Done means" list where every item is checked and at least one pull request is merged for it
   partial  at least one pull request is merged for a tracked issue, but not "works"
   planned  no pull request is merged for any tracked issue
   unknown  the tool has no tracked issue, or the issue data is missing
@@ -34,10 +34,25 @@ def done_items(body: str) -> list[tuple[bool, str]]:
     return items
 
 
+def done_prose(body: str, limit: int = 240) -> str:
+    """The text of the "Done means" section, on one line and shortened; empty when there is no section."""
+    lines, inside = [], False
+    for line in (body or "").splitlines():
+        if DONE_HEAD.match(line):
+            inside = True
+        elif inside and ANY_HEAD.match(line):
+            break
+        elif inside:
+            lines.append(line.strip())
+    text = " ".join(" ".join(lines).split())
+    return text if len(text) <= limit else text[: limit - 3].rstrip() + "..."
+
+
 def merged_for(issue: int, prs: list[dict]) -> list[int]:
     """Merged pull requests whose title or body names the issue (Fixes, Refs, CamCraftLabs#N)."""
+    # A bare #N or <owner>/CamCraftLabs#N. A reference to another repository (NeoTech/Camcraft#N) is not ours.
     pat = re.compile(
-        rf"(?:(?:fixes|closes|resolves|refs|ref)\s+|camcraftlabs)(?:[\w.-]+/[\w.-]+)?#{issue}\b", re.I
+        rf"(?:\b(?:fixes|closes|resolves|refs?)\s+(?:[\w.-]+/CamCraftLabs)?|\bCamCraftLabs)#{issue}\b", re.I
     )
     return sorted(p["number"] for p in prs if pat.search(f"{p.get('title', '')}\n{p.get('body') or ''}"))
 
@@ -70,9 +85,13 @@ def tool_status(issue_numbers: list[int], data: dict) -> dict:
             continue
         else:
             all_done = False
-            remaining += [f"CamCraftLabs#{n}: {t}" for t in open_items] or [
-                f"CamCraftLabs#{n}: still open; the issue has no Done-means list, read it for what remains"
-            ]
+            prose = "" if items else done_prose(issue.get("body", ""))
+            if open_items:
+                remaining += [f"CamCraftLabs#{n}: {t}" for t in open_items]
+            elif prose:  # a "Done means" section with no checklist: show its text, keep the status
+                remaining.append(f"CamCraftLabs#{n}: Done means: {prose}")
+            else:
+                remaining.append(f"CamCraftLabs#{n}: still open; the issue has no Done-means section, read it")
     all_prs = sorted(set(all_prs))
     if not issue_numbers or not rows:
         status = "unknown"

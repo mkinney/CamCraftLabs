@@ -87,7 +87,7 @@ jobs:
           python-version: "3.12"
       - name: Site tests (status rules, README parsing, output check)
         run: python3 -I -m unittest discover -s scripts/site -p 'test_*.py'
-      - name: Build the site (index, nclint-web page, report pages) and check it
+      - name: Build the site (index of the web tools, nclint-web page) and check it
         run: sh scripts/site/build.sh target/site
       - uses: actions/upload-artifact@v4
         with:

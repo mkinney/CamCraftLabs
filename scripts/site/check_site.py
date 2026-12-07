@@ -2,12 +2,13 @@
 
 Provenance: our own design. Run by CI after the build, and by the unit tests.
 
-    python3 -I scripts/site/check_site.py OUT [--min-reports 4]
+    python3 -I scripts/site/check_site.py OUT
 
-Checks: the index and the nclint-web page exist, enough report pages exist, every link of every
-page resolves inside the output (external links go to github.com only), every page has the
-evaluation banner and the same build commit, and no text file has a home path, a host name
-other than github.com or an e-mail address. Exit 0 when all pass, 1 otherwise.
+Checks: the index and the nclint-web page exist, every link of every page resolves inside the
+output (external links go to github.com only; a script never loads from outside), every page has the
+evaluation banner and the same build commit (not "unknown"), and no text file has a home path, an
+e-mail address, a `user@host:` target or a host name other than github.com (in a URL or bare).
+Exit 0 when all pass, 1 otherwise.
 """
 
 import re
@@ -23,6 +24,16 @@ ALLOWED_HOSTS = {"github.com"}
 HOME_PATH = re.compile(r"(/Users/[^\s/<\"']+|/home/[^\s/<\"']+|[A-Za-z]:\\Users\\|~/[A-Za-z.])")
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 URL = re.compile(r"https?://([^/\s\"'<>:]+)", re.I)
+SCRIPT_SRC = re.compile(r"""<script\b[^>]*?\bsrc\s*=\s*["']?([^"'\s>]+)""", re.I)
+SSH_TARGET = re.compile(r"\b[\w.-]+@[\w.-]+:")  # user@host:path, the form of an rsync or scp target
+# A bare dotted name whose last label is not a file extension, e.g. buildbox.example.net. Not run on
+# .js and .css files, where `object.member` is code.
+DOTTED = re.compile(r"(?<![\w@./-])((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})\b(?![\w-]*\()")
+FILE_EXT = {
+    "nc", "ngc", "tap", "gcode", "css", "js", "mjs", "html", "htm", "json", "toml", "md", "txt", "wasm",
+    "rs", "py", "sh", "yml", "yaml", "svg", "png", "ico", "csv", "map", "xml", "pdf", "zip", "lock",
+}
+NO_BARE_HOST = {".js", ".mjs", ".css"}
 
 
 def pages(out: Path) -> list[Path]:
@@ -41,16 +52,13 @@ def resolve(page: Path, link: str, out: Path) -> Path | None:
     return target if target.is_file() else None
 
 
-def check(out: Path, min_reports: int = 4) -> list[str]:
+def check(out: Path) -> list[str]:
     errs: list[str] = []
     if not (out / "index.html").is_file():
         return [f"{out}: no index.html"]
     live = out / "nclint-web" / "index.html"
     if not live.is_file():
         errs.append("no nclint-web page")
-    reports = [p for p in out.glob("*/index.html") if p.parent.name != "nclint-web"]
-    if len(reports) < min_reports:
-        errs.append(f"{len(reports)} report pages, at least {min_reports} needed")
 
     commits = set()
     for page in pages(out):
@@ -59,10 +67,13 @@ def check(out: Path, min_reports: int = 4) -> list[str]:
         if BANNER not in text:
             errs.append(f"{rel}: no evaluation banner")
         m = COMMIT.search(text)
-        if not m or not m.group(1).strip():
+        if not m or m.group(1).strip() in ("", "unknown"):  # "unknown" is what commit_id gives when git fails
             errs.append(f"{rel}: no build commit")
         else:
             commits.add(m.group(1).strip())
+        for src in SCRIPT_SRC.findall(text):
+            if urlsplit(src).scheme or src.startswith("//"):
+                errs.append(f"{rel}: external script not allowed: {src}")
         for link in LINK.findall(text):
             if not link or link.startswith("#"):
                 continue
@@ -91,23 +102,20 @@ def check(out: Path, min_reports: int = 4) -> list[str]:
         for host in URL.findall(text):
             if host.lower() not in ALLOWED_HOSTS:
                 errs.append(f"{rel}: host name {host!r}")
+        for m in SSH_TARGET.finditer(text):
+            errs.append(f"{rel}: user@host target: {m.group(0)!r}")
+        if f.suffix not in NO_BARE_HOST:
+            for name in DOTTED.findall(text):
+                if name.lower() not in ALLOWED_HOSTS and name.rsplit(".", 1)[1].lower() not in FILE_EXT:
+                    errs.append(f"{rel}: host name {name!r}")
     return errs
 
 
 def main(argv: list[str]) -> int:
-    min_reports, args = 4, list(argv)
-    if "--min-reports" in args:
-        i = args.index("--min-reports")
-        try:
-            min_reports = int(args[i + 1])
-        except (IndexError, ValueError):
-            print(__doc__, file=sys.stderr)
-            return 2
-        del args[i : i + 2]
-    if len(args) != 1:
+    if len(argv) != 1:
         print(__doc__, file=sys.stderr)
         return 2
-    errs = check(Path(args[0]), min_reports)
+    errs = check(Path(argv[0]))
     for e in errs:
         print(f"check_site: {e}", file=sys.stderr)
     print(f"check_site: {'FAILED, ' + str(len(errs)) + ' problem(s)' if errs else 'ok'}")

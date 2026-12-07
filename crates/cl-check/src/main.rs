@@ -12,6 +12,12 @@ const USAGE: &str =
                     [--case <name>]... [--no-cl] [--no-sim] [--json <file>] [--limit <n>]
                     [--format brief|text|markdown|json]
        cl-check multiaxis --case <case.toml> [--limit <n>] [--format brief|text|markdown|json]
+       cl-check lathe --case <case.toml>... [--camcraft <checkout>] [--limit <n>]
+                    [--format brief|text|markdown|json]
+
+lathe checks a 2-axis turning program in pure Rust (no containers): the insert
+shape against the turned profile of the part (gouge, rapid gouge, leftover).
+A case path that begins with camcraft: is read from the --camcraft checkout.
 
 multiaxis checks a simultaneous 4/5-axis program in pure Rust (no containers):
 gouge of the flutes against the part mesh, and the holder and fixtures against
@@ -85,6 +91,59 @@ fn multiaxis(args: &[String]) -> Result<bool, String> {
     Ok(out.findings.is_empty())
 }
 
+/// `cl-check lathe`: one or more lathe case files, no containers.
+fn lathe(args: &[String]) -> Result<bool, String> {
+    use cl_check::lathe::{case, report as lr};
+    let (mut paths, mut camcraft, mut limit) = (Vec::new(), None, 20usize);
+    let mut format = String::from("brief");
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        let mut val = || {
+            it.next()
+                .cloned()
+                .ok_or_else(|| format!("{a} needs a value\n{USAGE}"))
+        };
+        match a.as_str() {
+            "--case" => paths.push(val()?),
+            "--camcraft" => camcraft = Some(std::path::PathBuf::from(val()?)),
+            "--limit" => limit = val()?.parse().map_err(|e| format!("--limit: {e}"))?,
+            "--format" => {
+                format = val()?;
+                if !["brief", "text", "markdown", "json"].contains(&format.as_str()) {
+                    return Err(format!("--format: brief, text, markdown or json\n{USAGE}"));
+                }
+            }
+            _ => return Err(format!("unknown argument {a}\n{USAGE}")),
+        }
+    }
+    if paths.is_empty() {
+        return Err(USAGE.into());
+    }
+    let (mut all, mut clean) = (Vec::new(), true);
+    for p in &paths {
+        let (c, out) = case::run_file(std::path::Path::new(p), camcraft.as_deref())?;
+        clean &= out.findings.is_empty();
+        if format == "brief" {
+            print!("{}", lr::text(&c.name, &out, limit, c.diameter));
+        } else {
+            all.extend(
+                out.findings
+                    .iter()
+                    .map(|f| lr::shared(f, &c.name, &c.nc, &c.tolerance, c.diameter)),
+            );
+        }
+    }
+    match format.as_str() {
+        "brief" => {}
+        "text" => all
+            .iter()
+            .for_each(|f| println!("{}", findings::render_text(f))),
+        "markdown" => println!("{}", findings::render_markdown(&all)),
+        _ => println!("{}", findings::Report::new(all).to_json()?),
+    }
+    Ok(clean)
+}
+
 fn real_main() -> Result<bool, String> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let Some((cmd, rest)) = args.split_first() else {
@@ -92,6 +151,9 @@ fn real_main() -> Result<bool, String> {
     };
     if cmd == "multiaxis" {
         return multiaxis(rest);
+    }
+    if cmd == "lathe" {
+        return lathe(rest);
     }
     if cmd != "run" {
         return Err(USAGE.into());

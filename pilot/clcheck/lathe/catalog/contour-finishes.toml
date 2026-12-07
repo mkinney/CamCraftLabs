@@ -1,0 +1,26 @@
+# CamCraft catalog case turning/contour-finishes (see bushing.toml).
+name = "turning/contour-finishes"
+nc = "camcraft:examples/catalog/turning/contour-finishes/contour-finishes.nc"
+part_obj = "camcraft:examples/catalog/turning/contour-finishes/model/contour-finishes.obj"
+
+[[tool]]
+name = "TN-1600-0R8"
+tcode = 101
+shape = "round"
+nose_radius = 0.8
+centre = [1.0, 1.0]
+
+[[op]]
+name = "Chamfer bottom"
+tool = "TN-1600-0R8"
+# The windows start at Z0.4 and end at Z59.5: the end faces are not faced by
+# these operations, and a round nose cannot cut a convex corner up to its edge.
+z = [0.4, 2.0]
+r = [8.0, 10.1]
+
+# Roughing leaves 0.25 mm; the last of the three finishing rides reaches the model.
+[[op]]
+name = "Step rough and finish"
+tool = "TN-1600-0R8"
+z = [0.4, 59.5]
+r = [8.0, 10.1]

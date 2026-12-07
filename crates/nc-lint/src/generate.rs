@@ -6,63 +6,10 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use ncfacts::{Fact, Verified};
-use serde::Deserialize;
 
+pub use crate::generate_spec::{Spec, SpecClaim, SpecRule};
 use crate::rules::{FactRef, RuleSet};
 use crate::token::parse_code;
-
-/// The spec of one control: which facts become rules, with the check shape and
-/// the user guidance that the facts do not hold, and a clean and a faulty
-/// program for each rule (its test).
-#[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Spec {
-    pub control: String,
-    pub title: String,
-    /// Fact source title (as in the data) to the short manual id used in rules.
-    pub docs: std::collections::BTreeMap<String, String>,
-    #[serde(rename = "rule")]
-    pub rules: Vec<SpecRule>,
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct SpecRule {
-    pub id: String,
-    /// `requires_word`, `needs_decimal_point` or `in_modal_group`.
-    pub predicate: String,
-    /// Fact subjects (codes or words); not used by `in_modal_group`.
-    #[serde(default)]
-    pub subjects: Vec<String>,
-    /// Modal group numbers to turn into `same_group` (only `in_modal_group`).
-    #[serde(default)]
-    pub groups: Vec<String>,
-    /// Subjects left out of the groups, for a claim that the data contradicts elsewhere.
-    #[serde(default)]
-    pub exclude: Vec<String>,
-    /// The page that the rule cites; facts of other pages are kept as extra references.
-    pub page: u32,
-    pub when: Option<String>,
-    pub scope: Option<String>,
-    #[serde(default)]
-    pub nonzero: bool,
-    #[serde(default)]
-    pub positive: bool,
-    pub impact: Option<String>,
-    pub why: Option<String>,
-    #[serde(default)]
-    pub suggest: Vec<toml::Value>,
-    /// A program that must not trigger this rule.
-    pub clean: String,
-    /// A program that must trigger this rule.
-    pub fault: String,
-}
-
-impl Spec {
-    pub fn from_toml(text: &str) -> Result<Self, String> {
-        toml::from_str(text).map_err(|e| format!("spec: {e}"))
-    }
-}
 
 fn q(s: &str) -> String {
     toml::Value::String(s.to_string()).to_string()
@@ -109,12 +56,14 @@ fn shape(
     let mut refs = Vec::new();
     let mut lines = Vec::new();
     let sentence = match r.predicate.as_str() {
+        "claims" => return crate::generate_claims::shape(r, control, facts),
         "requires_word" => {
             let mut letters: Vec<String> = Vec::new();
             for subject in &r.subjects {
                 for f in all
                     .iter()
                     .filter(|f| &f.subject == subject && is_word(&f.object))
+                    .filter(|f| r.words.is_empty() || r.words.contains(&f.object))
                 {
                     refs.push(fact_ref(f));
                     if f.pdf_page == r.page && !letters.contains(&f.object) {
@@ -257,16 +206,22 @@ pub fn generate(spec: &Spec, facts: &[Fact]) -> Result<String, String> {
             })
             .map(|f| f.source.clone())
             .ok_or_else(|| format!("rule {}: fact vanished", r.id))?;
-        let doc = spec.docs.get(&title).ok_or_else(|| {
-            format!(
-                "rule {}: no short manual id for source `{title}` in the spec docs table",
-                r.id
-            )
-        })?;
+        let doc = match &r.doc {
+            Some(d) => d,
+            None => spec.docs.get(&title).ok_or_else(|| {
+                format!(
+                    "rule {}: no short manual id for source `{title}` in the spec docs table",
+                    r.id
+                )
+            })?,
+        };
         out.push_str(&format!("\n[[rule]]\nid = {}\n", q(&r.id)));
         for l in lines {
             out.push_str(&l);
             out.push('\n');
+        }
+        if let Some(sev) = &r.severity {
+            out.push_str(&format!("severity = {}\n", q(sev)));
         }
         out.push_str(&format!(
             "fact = {}\nsource = {{ doc = {}, page = {} }}\n",
@@ -298,6 +253,9 @@ pub fn generate(spec: &Spec, facts: &[Fact]) -> Result<String, String> {
         }
         if let Some(v) = &r.why {
             out.push_str(&format!("why = {}\n", q(v)));
+        }
+        if let Some(v) = &r.no_safe_suggestion {
+            out.push_str(&format!("no_safe_suggestion = {}\n", q(v)));
         }
         if !r.suggest.is_empty() {
             out.push_str(&format!(
@@ -341,11 +299,13 @@ pub fn run_gen(args: &[String]) -> Result<bool, String> {
     let mut spec_path = None;
     let mut dir = "data/ncfacts";
     let mut check = None;
+    let mut out = None;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
             "--facts-dir" => dir = it.next().ok_or("--facts-dir needs a value")?,
             "--check" => check = Some(it.next().ok_or("--check needs a file")?),
+            "--out" => out = Some(it.next().ok_or("--out needs a file")?),
             _ if spec_path.is_none() => spec_path = Some(a),
             _ => return Err(format!("unexpected argument `{a}`")),
         }
@@ -357,7 +317,10 @@ pub fn run_gen(args: &[String]) -> Result<bool, String> {
     let text = generate(&spec, &facts)?;
     match check {
         None => {
-            print!("{text}");
+            match out {
+                Some(f) => std::fs::write(f, &text).map_err(|e| format!("{f}: {e}"))?,
+                None => print!("{text}"),
+            }
             Ok(false)
         }
         Some(f) => {

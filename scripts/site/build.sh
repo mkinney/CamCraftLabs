@@ -10,9 +10,6 @@ root=$(cd "$here/../.." && pwd)
 out=${1:-$root/target/site}
 cd "$root"
 
-# The binaries that the report pages run, from this checkout.
-cargo build --release --locked -p nc-lint -p nc-sim -p offset-check -p ncfacts
-
 # The live page: nc-lint as WebAssembly.
 sh crates/nclint-web/build.sh "$root/target/nclint-web"
 

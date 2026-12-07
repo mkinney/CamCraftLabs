@@ -23,13 +23,13 @@ th{background:#eee}pre{background:#f4f4f4;border:1px solid #ccc;padding:.6rem;ov
 code{font-family:ui-monospace,monospace}.muted{color:#555}
 .st{font-weight:700;padding:0 .4rem;border-radius:.2rem;border:1px solid #666}
 .st-works{background:#d4f0d4}.st-partial{background:#fff0b3}.st-planned{background:#e6e6e6}.st-unknown{background:#f6c8c8}
-ul.rem{margin:.2rem 0;padding-left:1.1rem}
+ul.rem{margin:.2rem 0;padding-left:1.1rem}h2{margin-top:1.6rem}
 """
     + BANNER_CSS
 )
 
 
-def banner(commit: str, depth: int = 0) -> str:
+def banner(commit: str) -> str:
     return (
         f'<p class="labs-banner"><strong>{escape(BANNER)}.</strong> '
         f"Build commit: <code>{escape(commit)}</code>.</p>"
@@ -49,15 +49,4 @@ def page(title: str, body: str, commit: str, depth: int = 1) -> str:
         f"<title>{escape(title)} - CamCraft Labs</title>\n"
         f'<link rel="stylesheet" href="{css}"></head>\n<body>\n'
         f"{banner(commit)}\n{nav}<h1>{escape(title)}</h1>\n{body}\n</body></html>\n"
-    )
-
-
-def pre(text: str) -> str:
-    return f"<pre>{escape(text)}</pre>"
-
-
-def command_block(cmd: str, commit: str) -> str:
-    return (
-        f"<p>Built from commit <code>{escape(commit)}</code>. Command (run from the repository root):</p>"
-        f"{pre(cmd)}"
     )

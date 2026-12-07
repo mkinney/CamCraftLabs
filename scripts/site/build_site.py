@@ -21,7 +21,6 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the path
 
-import reports  # noqa: E402
 import sitelib as sl  # noqa: E402
 import status as stt  # noqa: E402
 
@@ -84,56 +83,62 @@ def pr_link(repo: str, n: int) -> str:
     return f'<a href="https://github.com/{escape(repo)}/pull/{n}">#{n}</a>'
 
 
-def index_html(entries: list[dict], repo: str, commit: str, pages: set[str]) -> str:
-    counts = {s: sum(1 for e in entries if e["status"] == s) for s in ("works", "partial", "planned", "unknown")}
+GROUPS = (
+    ("check", "Check posted G-code"),
+    ("facts", "Control facts"),
+    ("review", "Review and project tools"),
+)
+
+
+def index_html(entries: list[dict], repo: str, commit: str) -> str:
+    """The index: the web tools only, in the three groups of the live hand-made index."""
     head = (
-        f"<p>One row for each tool in the repository. Status is computed from the issues and merged pull "
-        f"requests, not written by hand: <strong>{counts['works']}</strong> works, "
-        f"<strong>{counts['partial']}</strong> partial, <strong>{counts['planned']}</strong> planned"
-        + (f", <strong>{counts['unknown']}</strong> unknown" if counts["unknown"] else "")
-        + '. The rules are in <a href="https://github.com/'
-        + escape(repo)
-        + '/blob/main/docs/decisions/88-evaluation-site.md">the decision file</a>.</p>'
+        "<p>The tools that run in the browser. Status is computed from the issues and merged pull "
+        "requests, not written by hand. The command-line tools are not on this site; they are in "
+        f'<a href="https://github.com/{escape(repo)}">the repository</a>. The rules are in '
+        f'<a href="https://github.com/{escape(repo)}/blob/main/docs/decisions/88-evaluation-site.md">'
+        "the decision file</a>.</p>"
     )
-    rows = []
-    for e in entries:
-        name = escape(e["name"])
-        if e["id"] in pages:
-            name = f'<a href="{escape(e["id"])}/">{name}</a>'
-        issues = " ".join(issue_link(repo, i["number"]) for i in e["issues"]) or "-"
-        prs = " ".join(pr_link(repo, n) for n in e["prs"]) or "none"
-        rem = (
-            '<ul class="rem">' + "".join(f"<li>{escape(r)}</li>" for r in e["remaining"]) + "</ul>"
-            if e["remaining"]
-            else "nothing open"
-        )
-        rows.append(
-            f"<tr><td>{name}</td><td>{escape(e['desc'])}</td>"
-            f'<td><span class="st st-{e["status"]}">{e["status"]}</span></td>'
-            f"<td>Issues: {issues}<br>Merged: {prs}</td><td>{rem}</td></tr>"
-        )
-    table = (
-        "<table><thead><tr><th>Tool</th><th>What it does</th><th>Status</th>"
-        "<th>Issues and merged PRs</th><th>What remains</th></tr></thead>\n<tbody>\n"
-        + "\n".join(rows)
-        + "\n</tbody></table>"
-    )
-    return sl.page("CamCraft Labs: tools under evaluation", head + table, commit, depth=0)
+    sections = []
+    for key, title in GROUPS:
+        rows = []
+        for e in (e for e in entries if e["group"] == key):
+            issues = " ".join(issue_link(repo, i["number"]) for i in e["issues"]) or "-"
+            prs = " ".join(pr_link(repo, n) for n in e["prs"]) or "none"
+            rem = (
+                '<ul class="rem">' + "".join(f"<li>{escape(r)}</li>" for r in e["remaining"]) + "</ul>"
+                if e["remaining"]
+                else "nothing open"
+            )
+            rows.append(
+                f'<tr><td><a href="{escape(e["id"])}/">{escape(e["name"])}</a></td><td>{escape(e["desc"])}</td>'
+                f'<td><span class="st st-{e["status"]}">{e["status"]}</span></td>'
+                f"<td>Issues: {issues}<br>Merged: {prs}</td><td>{rem}</td></tr>"
+            )
+        if rows:
+            sections.append(
+                f"<h2>{escape(title)}</h2>\n<table><thead><tr><th>Tool</th><th>What it does</th><th>Status</th>"
+                "<th>Issues and merged PRs</th><th>What remains</th></tr></thead>\n<tbody>\n"
+                + "\n".join(rows)
+                + "\n</tbody></table>"
+            )
+    return sl.page("CamCraft Labs: tools under evaluation", head + "\n".join(sections), commit, depth=0)
 
 
 def compute_entries(readme: str, registry: dict, data: dict) -> list[dict]:
+    """One entry for each registered web tool that has a README row. Other tools are not listed."""
     by_row = {t["row"]: t for t in registry.get("tool", [])}
+    rows = readme_rows(readme)
     entries = []
-    for name, desc in readme_rows(readme):
+    for name, desc in rows:
         t = by_row.get(name)
         if t is None:
             print(f"build_site: warning: README row {name!r} has no entry in tools.toml", file=sys.stderr)
-            st = {"status": "unknown", "issues": [], "prs": [], "remaining": ["not in scripts/site/tools.toml"]}
-            entries.append({"id": re.sub(r"\W+", "-", name.lower()).strip("-"), "name": name, "desc": desc, **st})
-            continue
-        entries.append({"id": t["id"], "name": name, "desc": desc, **stt.tool_status(t["issues"], data)})
-    missing = set(by_row) - {n for n, _ in readme_rows(readme)}
-    for m in sorted(missing):
+        elif t.get("web"):
+            entries.append(
+                {"id": t["id"], "group": t["group"], "name": name, "desc": desc, **stt.tool_status(t["issues"], data)}
+            )
+    for m in sorted(set(by_row) - {n for n, _ in rows}):
         print(f"build_site: warning: tools.toml entry {m!r} matches no README row", file=sys.stderr)
     return entries
 
@@ -156,18 +161,11 @@ def main(argv: list[str]) -> int:
         shutil.rmtree(a.out)
     a.out.mkdir(parents=True)
     (a.out / "site.css").write_text(sl.SITE_CSS, encoding="utf-8")
-    pages = set()
-    try:
-        pages |= set(reports.build_all(a.root, a.out, commit))
-    except reports.ReportError as e:
-        print(f"build_site: report failed: {e}", file=sys.stderr)
-        return 1
     if a.live:
         add_live_page(a.live, a.out / LIVE_ID, commit)
-        pages.add(LIVE_ID)
     entries = compute_entries(readme, registry, data)
-    (a.out / "index.html").write_text(index_html(entries, data["repo"], commit, pages), encoding="utf-8")
-    print(f"built {a.out}: {len(entries)} tools, {len(pages)} pages")
+    (a.out / "index.html").write_text(index_html(entries, data["repo"], commit), encoding="utf-8")
+    print(f"built {a.out}: {len(entries)} web tools")
     return 0
 
 
