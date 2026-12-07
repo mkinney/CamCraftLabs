@@ -67,3 +67,29 @@ jobs:
         run: python3 -I -m unittest discover -s support -p 'test_*.py'
       - name: Build the support page (a build check; the page is not published)
         run: python3 -I support/build_page.py --out "$RUNNER_TEMP/support/index.html"
+  site:
+    # CamCraftLabs#88: the evaluation site. CI builds and checks it; nothing is deployed from here.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Site tests (status rules, README parsing, output check)
+        run: python3 -I -m unittest discover -s scripts/site -p 'test_*.py'
+      - name: Build the site (index of the web tools, nclint-web page) and check it
+        run: sh scripts/site/build.sh target/site
+      - uses: actions/upload-artifact@v4
+        with:
+          name: labs-site
+          path: target/site

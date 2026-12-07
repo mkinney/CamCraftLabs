@@ -4,11 +4,16 @@
 //! code, and calls the merged Labs tools: nc-lint, ncfacts, formulas and the support data.
 //! It holds no token and no secret: the public key is the only credential it reads.
 
+mod attach;
+mod cmd_audit;
 mod cmd_formula;
 mod cmd_help;
+mod cmd_machinability;
 mod cmd_ncfact;
 mod cmd_nclint;
 mod cmd_support;
+pub mod https;
+pub mod jobs;
 mod limit;
 mod registry;
 mod reply;
@@ -16,11 +21,13 @@ pub mod server;
 mod verify;
 
 use std::path::Path;
+use std::sync::Arc;
 
 use ncfacts::FactSet;
 use serde_json::{Value, json};
 
-pub use cmd_nclint::{Fetch, MAX_BYTES};
+pub use attach::Fetch;
+pub use cmd_nclint::MAX_BYTES;
 pub use registry::{NOT_READY, commands};
 pub use verify::PublicKey;
 
@@ -57,7 +64,8 @@ pub struct App {
     sources: cmd_formula::Sources,
     support: cmd_support::Support,
     help: cmd_help::Help,
-    fetcher: Box<dyn Fetch>,
+    fetcher: Arc<dyn Fetch>,
+    jobs: Option<jobs::Jobs>,
     per_user: limit::Limiter,
     per_guild: limit::Limiter,
 }
@@ -72,10 +80,18 @@ impl App {
             sources: cmd_formula::Sources::load(root)?,
             support: cmd_support::Support::load(root)?,
             help: cmd_help::Help::load(root)?,
-            fetcher,
+            fetcher: Arc::from(fetcher),
+            jobs: None,
             per_user: limit::Limiter::new(USER_LIMIT, WINDOW),
             per_guild: limit::Limiter::new(GUILD_LIMIT, WINDOW),
         })
+    }
+
+    /// Gives the app a queue and a way to send results. Without it, `/machinability` and
+    /// `/audit` answer that this server cannot run them.
+    pub fn with_jobs(mut self, jobs: jobs::Jobs) -> Self {
+        self.jobs = Some(jobs);
+        self
     }
 
     /// The values of the `control` dropdown of the offer form: the posts and the ncfacts controls.
@@ -150,6 +166,7 @@ impl App {
                     opts,
                 ),
                 "ican-help" => cmd_help::ican_help(&self.help, &self.form_controls(), opts),
+                "machinability" | "audit" => return self.heavy(name, v, opts),
                 other => match NOT_READY.iter().find(|(n, _)| *n == other) {
                     Some((_, waits)) => reply::Reply::new(format!(
                         "`/{other}` is not ready yet: it waits for {waits}."
@@ -159,6 +176,67 @@ impl App {
             }
         };
         reply.to_json()
+    }
+
+    /// `/machinability` and `/audit`: check the request, answer "working", and queue the job.
+    fn heavy(&self, name: &str, v: &Value, opts: &[Value]) -> Value {
+        let audit = name == "audit";
+        let max = if audit {
+            cmd_audit::MAX_BYTES
+        } else {
+            cmd_machinability::MAX_BYTES
+        };
+        let at = match attach::locate(&v["data"], opts, max) {
+            Ok(a) => a,
+            Err(r) => return r.to_json(),
+        };
+        let kind = if audit {
+            cmd_audit::check(&at)
+        } else {
+            cmd_machinability::check(&at)
+        };
+        if let Err(r) = kind {
+            return r.to_json();
+        }
+        let Some(jobs) = &self.jobs else {
+            return reply::Reply::new(format!(
+                "This server cannot run `/{name}`: it has no job queue."
+            ))
+            .to_json();
+        };
+        let (Some(app_id), Some(token)) = (v["application_id"].as_str(), v["token"].as_str())
+        else {
+            return reply::Reply::new("The request has no application id or token.").to_json();
+        };
+        if !jobs::ids_ok(app_id, token) {
+            return reply::Reply::new("The request has a bad application id or token.").to_json();
+        }
+        let public = reply::opt_bool(opts, "post_to_channel");
+        let (app_id, token) = (app_id.to_string(), token.to_string());
+        let (fetcher, followup) = (self.fetcher.clone(), jobs.followup.clone());
+        let job: jobs::Job = Box::new(move || {
+            // A panic in a tool must still end the "working" state.
+            let done = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                if audit {
+                    cmd_audit::run(fetcher.as_ref(), &at)
+                } else {
+                    cmd_machinability::run(fetcher.as_ref(), &at)
+                }
+            }));
+            let r = done.unwrap_or_else(|_| {
+                reply::Reply::new("The check failed inside the bot. Nothing was kept.")
+            });
+            // The token is a secret: only the reason is logged, never the URL or the token.
+            if let Err(e) = followup.edit_original(&app_id, &token, &r.to_followup()) {
+                eprintln!("discord-bot: follow-up failed: {e}");
+            }
+        });
+        match jobs.exec.submit(job) {
+            Ok(()) => reply::deferred(public),
+            Err(jobs::Busy) => {
+                reply::Reply::new("I am busy with other files. Try again in a minute.").to_json()
+            }
+        }
     }
 
     fn autocomplete(&self, v: &Value) -> Value {
@@ -203,7 +281,16 @@ mod tests;
 mod drift_tests;
 
 #[cfg(test)]
+mod heavy_tests;
+
+#[cfg(test)]
 mod help_tests;
+
+#[cfg(test)]
+mod jobs_tests;
+
+#[cfg(test)]
+mod no_disk_tests;
 
 #[cfg(test)]
 mod nclint_tests;

@@ -23,10 +23,12 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`review-card`, `review-tui`](#review-card-and-review-tui) | Evidence card of a CamCraft PR and a terminal UI for merge decisions | Part 1 and a dry-run TUI merged (CamCraftLabs#31) |
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) | Prototype, local page only (CamCraftLabs#39) |
 | [`support-status`](#support-status) | Where each post and machine stands, and how a user can help | Merged, local page only (CamCraftLabs#40) |
-| [`discord-bot`](#discord-bot) | Slash commands on Discord for the merged tools | Local test endpoint only, not deployed (CamCraftLabs#44) |
+| [`discord-bot`](#discord-bot) | Slash commands on Discord for the merged tools | All eight commands built, with the attachment download and a job queue; tested on this computer, not deployed: no Discord application exists yet (CamCraftLabs#44) |
 | [`graphify-import`](#graphify-import) | Reads a local graphify code graph and links ncfacts to the code that names them | Reader, linker and queries (`emits`, `touches`); kb links remain (CamCraftLabs#58) |
 | [`camcraft-nclint`, `camcraft-ncfacts`](docs/fold-in.md) | The fold-in form of `nc-lint` and `ncfacts`: two libraries that are copied into CamCraft's `crates/`, and a CI job that does the copy into a CamCraft clone and runs check, clippy and tests there | Merged when PR for CamCraftLabs#10 lands; see the [fold-in guide](docs/fold-in.md) |
 | [Model ranking by swarm role](docs/models/2026-12-06/README.md) | Which model fits which CamCraft swarm role: score 0-100, cost and time per task for 16 models in 9 roles, a recommended model and a cheap alternative per role, local models, and a [method](docs/models/2026-12-06/method.md) with scripts to rerun it. Information for choosing models, not a trust rule | Published 2026-12-06 (CamCraftLabs#61) |
+
+**Evaluation site.** `scripts/site/build.sh` builds a static site with an index of the tools that run in the browser (status computed from the issues and merged pull requests) and their pages (nc-lint web so far). CI builds and checks it; the repo owner deploys it. See [docs/evaluation-site.md](docs/evaluation-site.md) (CamCraftLabs#88).
 
 Other folders: [`data/`](#data) (facts, formulas, references, support, test parts and the schema) and [`docs/council/`, `docs/velocity/`](#council-reports).
 
@@ -62,7 +64,7 @@ python3 -I pilot/run-pilot.py <camcraft-checkout> rs274-output.txt              
 target/release/nc-lint lane <camcraft-checkout> --faults lane/seeded-faults.toml --faults lane/seeded-faults-controls.toml --report lane-report.md
 ```
 
-**Grbl read-back.** The Grbl, grblHAL and TinyG rule sets are merged ([decision](docs/decisions/26-tinyg-rules.md)). FluidNC and Carvera have none yet. A read-back with a Grbl simulator was tried and stopped, because the simulator's output was not reliable ([decision](docs/decisions/26-grbl-readback.md), CamCraftLabs#26).
+**Grbl read-back.** The Grbl, grblHAL and TinyG rule sets are merged ([decision](docs/decisions/26-tinyg-rules.md)). FluidNC and Carvera have none: their facts name no required word and no exhaustive code list. The nightly lane has a non-blocking `grbl-readback` job: Grbl's own parser (the validator of `grbl-sim`, GPL, in a throwaway container) reads the 70 Grbl-family goldens, with 0 untriaged findings and a reviewed noise list ([decision](docs/decisions/26-grbl-readback-lane.md), CamCraftLabs#26). An earlier streamed simulator run was stopped because its output was not reliable ([decision](docs/decisions/26-grbl-readback.md)).
 
 ### Findings (shared form)
 
@@ -238,27 +240,29 @@ A prototype of the support rating that NeoTech/Camcraft#5157 researches. The rec
 
 ### discord-bot
 
-An HTTP interactions endpoint for a Discord bot (no gateway connection). It checks Discord's request signature, answers only the caller (ephemeral) by default, limits each user and server, and holds no token. It is not deployed and no bot exists yet: it runs on this computer for tests.
+An HTTP interactions endpoint for a Discord bot (no gateway connection). It checks Discord's request signature, answers only the caller (ephemeral) by default, limits each user and server, and holds no bot token. It is not deployed and no bot exists yet: it runs on this computer for tests. The steps for a test server (they need a Discord application and the server owner's OK) are in [docs/discord-test-server.md](docs/discord-test-server.md).
 
 | Command | Does | Waits for | State |
 |---|---|---|---|
-| `/support <post> [feature]` | Support tier by feature, the nc-lint check (not a tier), the stage and the open help asks | #39, #40 (merged) | Ready |
-| `/ncfact <control> <code>` | Cited facts for a G or M code (document and page) | ncfacts (#12, merged) | Ready |
-| `/formula <name> ...` | Scallop height and stepover, chip thinning, rpm, feed, with the source | #20 | Ready |
-| `/nclint <file> <control>` | Lints an attached program; findings in the #34 form; the file is not kept | nc-lint, #34 | Ready; the attachment download is not built yet |
-| `/helpwanted [type] [capability] [control]` | Open help asks that match, with the time each takes | #40 (merged) | Ready |
-| `/report [post] [feature]`, `/ican-help [control]` | A link to the report form or the "I can help" form, with the pick lists filled in | #39, #40 (merged) | Ready |
-| `/machinability <file>` | Score and findings for an attached model | #33 (merged; not wired in yet) | Not ready yet |
-| `/audit <file>` | Project review of an attached `.camproj` | #19 (merged; not wired in yet) | Not ready yet |
+| `/support <post> [feature]` | Support tier by feature, the nc-lint check (not a tier), the stage and the open help asks | CamCraftLabs#39 (first slice merged, issue open), CamCraftLabs#40 (closed) | Ready |
+| `/ncfact <control> <code>` | Cited facts for a G or M code (document and page) | ncfacts (CamCraftLabs#32, closed) | Ready |
+| `/formula <name> ...` | Scallop height and stepover, chip thinning, rpm, feed, with the source | CamCraftLabs#20 (formulas crate merged, issue open) | Ready |
+| `/nclint <file> <control>` | Lints an attached program; findings in the CamCraftLabs#34 form; the file is not kept | nc-lint, CamCraftLabs#34 (form merged, issue open) | Ready |
+| `/helpwanted [type] [capability] [control]` | Open help asks that match, with the time each takes | CamCraftLabs#40 (closed) | Ready |
+| `/report [post] [feature]`, `/ican-help [control]` | A link to the report form or the "I can help" form, with the pick lists filled in | CamCraftLabs#39, CamCraftLabs#40 | Ready |
+| `/machinability <file>` | Score and findings for an attached STEP part (`.solidcraft` is not read yet); answers "working", then the result | CamCraftLabs#33 (first check set merged, issue open) | Ready; needs the STEP reader container on the host |
+| `/audit <file>` | Project review of an attached `.camproj`; answers "working", then the result | CamCraftLabs#19 (project checks merged, issue open) | Ready |
 
-Commands that are not ready are not registered; if one is called anyway, the bot says "not ready yet".
+Attachments are downloaded only from Discord's own hosts (`cdn.discordapp.com`, `media.discordapp.net`, HTTPS, no redirects), held in memory, and dropped after the answer; the bot writes no file. Limits: 200 kB for `/nclint`, 10 MB for `/machinability`, 8 MiB for `/audit`. Heavy commands run on a queue of two workers with at most eight waiting jobs; a full queue answers "busy". A command whose tool is not merged is not registered; if one is called anyway, the bot says "not ready yet" (the list is empty now).
 
 ```sh
 cargo run -p discord-bot -- commands > commands.json            # the registration JSON (nothing is sent to Discord)
 DISCORD_PUBLIC_KEY=<64 hex characters> cargo run -p discord-bot -- serve --root .   # 127.0.0.1:8787, POST /interactions
 ```
 
-Decisions: [docs/decisions/44-discord-bot.md](docs/decisions/44-discord-bot.md).
+The `serve` command makes two kinds of outgoing HTTPS call: the attachment download and the follow-up edit of a "working" answer (`discord.com`, with the interaction token of that request, valid 15 minutes). It reads no other secret. `/machinability` runs the STEP reader as `docker run camcraftlabs-step-reader` (or the program named in `MACHINABILITY_READER`); see the [machinability](#machinability) section.
+
+Decisions: [docs/decisions/44-discord-bot.md](docs/decisions/44-discord-bot.md), [44-discord-bot-help-commands.md](docs/decisions/44-discord-bot-help-commands.md), [44-discord-bot-heavy-commands.md](docs/decisions/44-discord-bot-heavy-commands.md).
 
 ### support-status
 

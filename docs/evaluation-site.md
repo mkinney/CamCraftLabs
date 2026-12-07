@@ -1,0 +1,37 @@
+# Evaluation site (CamCraftLabs#88)
+
+A static site, built from this repository, so that the maintainers can try each Labs tool that runs in the browser without building it. Command-line tools have no page (owner decision, 2026-12-07). Layout and status rules: [decision](decisions/88-evaluation-site.md).
+
+## Build
+
+You need Rust with the target `wasm32-unknown-unknown`, Python 3.11 or newer, and the GitHub CLI `gh` logged in (it reads the issues and merged pull requests of this repository).
+
+```sh
+scripts/site/build.sh target/site       # builds, then checks the output
+python3 -I -m unittest discover -s scripts/site -p 'test_*.py'
+```
+
+Without `gh`, run `python3 -I scripts/site/fetch_gh.py issues.json` where you have it, and set `SITE_GH_JSON=issues.json`.
+
+## Deploy
+
+CI never deploys. The repository owner's session runs, after review, one part at a time:
+
+```sh
+scripts/site/deploy.sh <host>:<path>/camcraft/labs index        # index.html and site.css
+scripts/site/deploy.sh <host>:<path>/camcraft/labs nclint-web   # one tool folder
+scripts/site/deploy.sh <host>:<path>/camcraft/labs/nclint-web nclint-web   # same, target names the tool
+```
+
+`SITE_DRY_RUN=1` lists only. The script refuses any target that does not end in `/camcraft/labs` or `/camcraft/labs/<tool>` (and any target with `..`). It never deletes on the server. Nothing outside `camcraft/labs` is written. Tests: `DeployTests` in `scripts/site/test_site.py`.
+
+## Pages
+
+| Page | Kind | Source |
+|---|---|---|
+| index | computed tables of the web tools (three groups) with status, issues, merged PRs and open "Done means" items | README, `gh`, `scripts/site/tools.toml` |
+| `nclint-web/` | live: nc-lint as WebAssembly | `crates/nclint-web` |
+
+Remains: a live page for each further tool that has a browser build (`formulas`, `machinability` as WebAssembly if a small step), each as its own slice. A tool joins the index when its `tools.toml` entry has `web = true`.
+
+Every page says "Labs evaluation build - not a released tool" and names the build commit. `scripts/site/check_site.py` fails the build when a link breaks, a page lacks the banner or the commit, a script loads from outside, or a text file holds a home path, an e-mail address, a `user@host:` target or a host name other than `github.com`.

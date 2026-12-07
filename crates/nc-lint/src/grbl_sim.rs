@@ -1,12 +1,15 @@
-//! Reader for the output of a headless Grbl simulator (the `grbl-sim` program,
-//! run as an external program in a container): the response of Grbl to each
-//! line it was sent (`ok`, `error:N`) and the machine position in steps at the
-//! end of each planner block. Both are turned into a [`CanonRun`], so that the
-//! same comparison and noise list as for the rs274 read-back apply.
+//! Reader for the output of Grbl's own parser, run headless as an external
+//! program in a container (the validator of the `grbl-sim` project, see
+//! `lane/grbl-validate-run.sh`): the response of Grbl to each line it was sent
+//! (`ok`, `error:N`) and the machine position in steps (1/250 mm) after each
+//! line that moved it. The older streamed simulator wrote the position at the
+//! end of each planner block in the same layout. Both are turned into a
+//! [`CanonRun`], so that the same comparison and noise list as for the rs274
+//! read-back apply.
 //!
-//! Provenance: the output layout was read from the simulator's own run on test
+//! Provenance: the output layout was read from the program's own run on test
 //! programs (CamCraftLabs#26); Grbl's response format is in the public Grbl v1.1
-//! wiki (error codes, `ok`). Nothing is taken from the simulator's source.
+//! wiki (error codes, `ok`). Nothing is taken from the program's source.
 
 use crate::canon::{CanonError, CanonKind, CanonMove, CanonRun};
 
