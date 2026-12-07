@@ -14,7 +14,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`camcraft-audit`](#camcraft-audit) | An MCP server that audits posted programs and saved projects | `audit_nc` and `audit_project` (13 rules) merged. `audit_toolpath` and more project rules (value ranges with citations, stick-out, documentation) remain (CamCraftLabs#19) |
 | [`nc-sim`](#nc-sim) | Data-driven simulator of an NC control; first machine Tormach 770MX | Step 1 merged. Steps 2 to 5 remain (CamCraftLabs#46) |
 | [`cl-check`](#cl-check) | Independent gouge check of 3-axis toolpaths | Pilot merged ([report](docs/clcheck-report.md)). 3+2 and indexed 4th axis: first slice merged, lathe (`cl-check lathe`) in review (CamCraftLabs#22). Simultaneous 4/5-axis (`cl-check multiaxis`, parry3d): first slice in review (CamCraftLabs#23) |
-| [`offset-check`](#offset-check) | Independent check of CamCraft's 2D offsets against Clipper2 and i_overlay | First slice in review: slot case, hard cases, seeded faults (CamCraftLabs#24); pockets and contours remain |
+| [`offset-check`](#offset-check) | Independent check of CamCraft's 2D offsets against Clipper2 and i_overlay | Slot case, hard cases, seeded faults merged (CamCraftLabs#24); first-part pocket in review; contours and open pockets remain |
 | [`never-crash`](#never-crash) | Property and fuzz tests for CamCraft's never-crash rule | Merged, runs nightly (CamCraftLabs#25) |
 | [`mutation-check`](#mutation-check) | Asks whether the tests of a CamCraft PR would notice a wrong changed line | Merged (CamCraftLabs#55) |
 | [`hygiene`](#hygiene) | Links, spelling, licences, advisories and semver checks over a CamCraft ref | Merged, with a [baseline report](docs/hygiene-baseline.md) (CamCraftLabs#56) |
@@ -164,13 +164,13 @@ Simultaneous 4/5-axis (first slice): `cl-check multiaxis --case pilot/clcheck/mu
 
 ### offset-check
 
-Offsets a region by the tool radius plus the stock to leave with two references, Clipper2 (`clipper2-rust`) and `i_overlay`, and compares the result with a candidate path: Hausdorff distance, missing or extra loops, wrong loop direction. Arcs are sampled on the true arc. It runs ten generated hard cases (thin slots, islands near walls, a self-touching loop, very small arcs, an offset larger than the feature), the `2d/slots` catalog case of CamCraft (read only), and three seeded faults that must be caught. A difference gets numbers and an SVG picture; it is a finding for review and is not filed on CamCraft without the owner's OK.
+Offsets a region by the tool radius plus the stock to leave with two references, Clipper2 (`clipper2-rust`) and `i_overlay`, and compares the result with a candidate path: Hausdorff distance, missing or extra loops, wrong loop direction. Arcs are sampled on the true arc. It runs ten generated hard cases (thin slots, islands near walls, a self-touching loop, very small arcs, an offset larger than the feature), the `2d/slots` and `2d/first-part` (pocket, floor read from the model's OBJ) catalog cases of CamCraft (read only), and three seeded faults that must be caught. A difference gets numbers and an SVG picture; it is a finding for review and is not filed on CamCraft without the owner's OK.
 
 ```sh
 cargo run --release -p offset-check -- run --cases lane/offset-check.toml --catalog <camcraft>/examples/catalog --out offset-check-out
 ```
 
-Remains: the pocket and contour catalog cases (their boundaries come from the model meshes), the clearing passes of a pocket, the sketch fixtures, and the shared `findings` form (CamCraftLabs#24). The workflow is [`offset-check-lane.yml`](.github/workflows/offset-check-lane.yml). Decisions: [docs/decisions/24-offset-check.md](docs/decisions/24-offset-check.md).
+Remains: the contour-tabs, adaptive-pocket and edge-work catalog cases (each needs its own boundary rule), the clearing passes of a pocket, the sketch fixtures, and the shared `findings` form (CamCraftLabs#24). The workflow is [`offset-check-lane.yml`](.github/workflows/offset-check-lane.yml). Decisions: [docs/decisions/24-offset-check.md](docs/decisions/24-offset-check.md), [docs/decisions/24-offset-check-pockets.md](docs/decisions/24-offset-check-pockets.md).
 
 ### never-crash
 
