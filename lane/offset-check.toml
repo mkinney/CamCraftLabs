@@ -117,6 +117,172 @@ boundary = "obj_floor"
 obj = "2d/first-part/model/first-part.obj"
 floor_z = 10.0
 
+# Sketch fixtures of CamCraft's own tests (not under examples/catalog): a
+# chamfer on two overlapping rectangles of one sketch, cut all at once
+# ("whole") or as the two picked chains ("picked").
+[[catalog]]
+name = "fixture/sketch_chamfer_c274_whole Break"
+camproj = "../../crates/app/tests/fixtures/sketch_chamfer_c274_whole.camproj"
+op = "Break"
+boundary = "sketch"
+sketch = "rim"
+side = "edge"
+direction_free = true
+
+[[catalog]]
+name = "fixture/sketch_chamfer_c274_picked Break"
+camproj = "../../crates/app/tests/fixtures/sketch_chamfer_c274_picked.camproj"
+op = "Break"
+boundary = "sketch"
+sketch = "rim"
+side = "edge"
+direction_free = true
+
+[[catalog]]
+name = "catalog/2d/slots Trochoidal slot1"
+camproj = "2d/slots/slots.camproj"
+op = "Trochoidal slot1"
+boundary = "slot"
+mode = "inside"
+
+[[catalog]]
+name = "catalog/2d/first-part 2D Pocket1 (all passes)"
+camproj = "2d/first-part/first-part.camproj"
+op = "2D Pocket1"
+boundary = "obj_floor"
+obj = "2d/first-part/model/first-part.obj"
+floor_z = 10.0
+mode = "inside"
+
+[[catalog]]
+name = "catalog/2d/first-part Drill1"
+camproj = "2d/first-part/first-part.camproj"
+op = "Drill1"
+boundary = "none"
+triage = "A drill has no offset path: it plunges at each hole centre."
+
+[[catalog]]
+name = "catalog/2d/first-part Face1"
+camproj = "2d/first-part/first-part.camproj"
+op = "Face1"
+boundary = "none"
+triage = "A facing pass is a zigzag over the stock, not an offset of a boundary."
+
+[[catalog]]
+name = "catalog/2d/adaptive-pocket Adaptive rough"
+camproj = "2d/adaptive-pocket/adaptive-pocket.camproj"
+op = "Adaptive rough"
+boundary = "obj_floor"
+obj = "2d/adaptive-pocket/model/adaptive-pocket.obj"
+floor_z = 6.0
+open_side = "+x"
+open_extend = 20.0
+mode = "inside"
+
+[[catalog]]
+name = "catalog/2d/adaptive-pocket Pocket finish"
+camproj = "2d/adaptive-pocket/adaptive-pocket.camproj"
+op = "Pocket finish"
+boundary = "obj_floor"
+obj = "2d/adaptive-pocket/model/adaptive-pocket.obj"
+floor_z = 6.0
+open_side = "+x"
+open_extend = 4.5    # read off the outermost ring: CamCraft closes the open end 1.5 mm past the tool radius
+mode = "rings"
+step_param = "optimal_load"   # the rings are optimal_load x tool diameter apart; `stepover` (2 mm) is not used
+
+[[catalog]]
+name = "catalog/2d/contour-tabs 2D Contour1"
+camproj = "2d/contour-tabs/contour-tabs.camproj"
+op = "2D Contour1"
+boundary = "obj_floor"
+obj = "2d/contour-tabs/model/contour-tabs.obj"
+floor_z = 6.0
+side = "outside"
+mode = "on"
+min_coverage = 0.99   # the top level runs the whole outline; the lower levels leave the tab gaps
+
+[[catalog]]
+name = "catalog/2d/edge-work Chamfer"
+camproj = "2d/edge-work/edge-work.camproj"
+op = "Chamfer"
+boundary = "obj_floor"
+obj = "2d/edge-work/model/edge-work.obj"
+floor_z = 6.0
+side = "edge"
+direction_free = true
+
+[[catalog]]
+name = "catalog/2d/edge-work Deburr"
+camproj = "2d/edge-work/edge-work.camproj"
+op = "Deburr"
+boundary = "obj_floor"
+obj = "2d/edge-work/model/edge-work.obj"
+floor_z = 6.0
+side = "edge"
+direction_free = true
+
+[[catalog]]
+name = "catalog/2d/edge-work Engrave"
+camproj = "2d/edge-work/edge-work.camproj"
+op = "Engrave"
+boundary = "obj_floor"
+obj = "2d/edge-work/model/edge-work.obj"
+floor_z = 6.0
+side = "edge"
+direction_free = true
+
+[[catalog]]
+name = "catalog/2d/edge-work Trace"
+camproj = "2d/edge-work/edge-work.camproj"
+op = "Trace"
+boundary = "obj_floor"
+obj = "2d/edge-work/model/edge-work.obj"
+floor_z = 6.0
+side = "edge"
+direction_free = true
+
+[[catalog]]
+name = "catalog/2d/hole-work Bore"
+camproj = "2d/hole-work/hole-work.camproj"
+op = "Bore"
+boundary = "circle"
+hole = 0
+
+[[catalog]]
+name = "catalog/2d/hole-work Circular"
+camproj = "2d/hole-work/hole-work.camproj"
+op = "Circular"
+boundary = "circle"
+
+[[catalog]]
+name = "catalog/2d/hole-work Thread"
+camproj = "2d/hole-work/hole-work.camproj"
+op = "Thread"
+boundary = "none"
+triage = "A thread mill runs a helix whose radius depends on the thread form, not on a plain tool offset."
+
+[[catalog]]
+name = "catalog/2d/hole-work Tap drill"
+camproj = "2d/hole-work/hole-work.camproj"
+op = "Tap drill"
+boundary = "none"
+triage = "A drill has no offset path: it plunges at the hole centre."
+
+[[catalog]]
+name = "catalog/2d/hole-work Bolt circle"
+camproj = "2d/hole-work/hole-work.camproj"
+op = "Bolt circle"
+boundary = "none"
+triage = "A drill has no offset path: it plunges at each hole centre."
+
+[[catalog]]
+name = "catalog/2d/drill-overfeed Drill1"
+camproj = "2d/drill-overfeed/drill-overfeed.camproj"
+op = "Drill1"
+boundary = "none"
+triage = "A drill has no offset path; this case is about the feed rate that CamCraft refuses (refusal.txt), not about an offset."
+
 # ------------------------------------------------------------- seeded faults
 
 [[fault]]

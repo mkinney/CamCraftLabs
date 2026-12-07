@@ -1132,6 +1132,7 @@ name = "offset-check"
 version = "0.1.0"
 dependencies = [
  "clipper2-rust",
+ "findings",
  "i_overlay",
  "serde",
  "serde_json",
