@@ -1,0 +1,19 @@
+# CamCraft catalog case turning/taper-finish (see bushing.toml).
+name = "turning/taper-finish"
+nc = "camcraft:examples/catalog/turning/taper-finish/taper-finish.nc"
+part_obj = "camcraft:examples/catalog/turning/taper-finish/model/taper-finish.obj"
+
+[[tool]]
+name = "TN-1600-0R8"
+tcode = 101
+shape = "round"
+nose_radius = 0.8
+centre = [1.0, 1.0]
+
+[[op]]
+name = "Taper finish"
+tool = "TN-1600-0R8"
+# The window leaves out the two end faces (Z0 and Z60): this operation does
+# not face them, and the nose radius cannot cut a convex corner up to its edge.
+z = [1.0, 59.0]
+r = [7.9, 10.1]

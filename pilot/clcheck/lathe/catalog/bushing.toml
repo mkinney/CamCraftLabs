@@ -1,0 +1,37 @@
+# CamCraft catalog case turning/bushing, read from a CamCraft checkout
+# (--camcraft). Tool data: the nose radius and width are the project's tool
+# entries; the centre (nose circle from the posted point) is read off the
+# program and the README ("the posted coordinates include the insert
+# orientation offsets"). CamCraftLabs#22.
+name = "turning/bushing"
+nc = "camcraft:examples/catalog/turning/bushing/bushing.nc"
+part_obj = "camcraft:examples/catalog/turning/bushing/model/bushing.obj"
+
+[[tool]]
+name = "BR-1000"
+tcode = 101
+shape = "round"
+nose_radius = 0.4
+centre = [-1.0, 1.0]
+
+[[tool]]
+name = "FG-0600-04"
+tcode = 202
+shape = "form"
+nose_radius = 6.0
+width = 4.0
+centre = [1.0, 0.0]
+
+# Finish the bore wall only between Z42 and Z58.
+[[op]]
+name = "Bore finish"
+tool = "BR-1000"
+z = [42.0, 58.0]
+r = [5.9, 6.1]
+
+# Plunge the crown gauge at Z30 for the groove Z28..Z32.
+[[op]]
+name = "Form groove"
+tool = "FG-0600-04"
+z = [28.0, 32.0]
+r = [8.0, 10.1]
