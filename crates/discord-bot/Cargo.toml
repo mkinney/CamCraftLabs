@@ -12,6 +12,8 @@ ncfacts = { path = "../ncfacts" }
 nc-lint = { path = "../nc-lint" }
 findings = { path = "../findings" }
 formulas = { path = "../formulas" }
+machinability = { path = "../machinability" }
+camcraft-audit = { path = "../camcraft-audit" }
 serde_json = "1"
 toml = "0.8"
 # Checks Discord's Ed25519 request signature (pure Rust; the only way to authenticate
@@ -19,6 +21,9 @@ toml = "0.8"
 ed25519-dalek = { version = "2", default-features = false, features = ["std"] }
 # A small blocking HTTP server for the local test endpoint (no async runtime).
 tiny_http = "0.12"
+# The real attachment download and the follow-up edit (HTTPS through rustls; blocking, no
+# async runtime). Default features off: only `rustls` and `json`.
+ureq = { version = "3", default-features = false, features = ["rustls", "json"] }
 
 [[bin]]
 name = "discord-bot"

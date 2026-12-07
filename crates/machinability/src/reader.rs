@@ -29,6 +29,22 @@ pub fn load(path: &str) -> Result<Brep, String> {
     }
 }
 
+/// Loads a part from bytes in memory (nothing is written to disk). `name` only selects the
+/// kind, by its extension, like [`load`]; the reader JSON is not accepted here, because
+/// this is the path for files that a user uploads.
+pub fn load_upload(name: &str, bytes: &[u8]) -> Result<Brep, String> {
+    let lower = name.to_ascii_lowercase();
+    if lower.ends_with(".step") || lower.ends_with(".stp") {
+        Brep::from_json(&run_reader(bytes)?)
+    } else if lower.ends_with(".solidcraft") {
+        Err(format!(
+            "{name}: .solidcraft files are not read yet; export the design to STEP from SolidCraft and analyze that file"
+        ))
+    } else {
+        Err(format!("{name}: unknown file type (use .step or .stp)"))
+    }
+}
+
 /// Runs the reader with the STEP text on stdin. `MACHINABILITY_READER` replaces the
 /// command (words split on spaces; it gets `- <deflection>` as arguments), for a host
 /// that has OCP installed. Otherwise `docker run` starts the container image.
