@@ -205,6 +205,22 @@ why = "Cutter compensation G41/G42 needs a D word to pick the diameter offset. W
 suggest = [{ fix = "Add D with the offset number of the cutter in use.", sure = false, trade_off = "The offset must hold the real diameter or radius." }]
 
 [[rule]]
+id = "HAAS-NGC-MILL-07"
+kind = "words_together"
+first = ["R"]
+second = ["I", "J", "K"]
+triggers = ["G02", "G03"]
+when = "motion"
+fact = "Check of the spec, from verified ncfacts claims (haas-ngc-mill p.41): G02 conflicts_with: mixing I/J/K and R in the same block."
+source = { doc = "Mill-ProgrammingWorkbook-2015", page = 41 }
+from_facts = [
+  { subject = "G02", predicate = "conflicts_with", object = "mixing I/J/K and R in the same block", page = 41 },
+]
+impact = "will_fail"
+why = "An arc is described either by its centre (I/J/K) or by its radius R. With both, the control alarms or picks one, and the arc may be a different one than you meant."
+suggest = [{ fix = "Keep I/J/K and remove R.", trade_off = "I/J/K are exact for any arc, including a full circle; the numbers are harder to read." }, { fix = "Keep R and remove I/J/K.", trade_off = "Easier to read; not valid for a full circle, and the sign of R picks the short or the long arc." }]
+
+[[rule]]
 id = "HAAS-NGC-MILL-08"
 kind = "full_circle_r"
 fact = "Check of the spec, from verified ncfacts claims (haas-ngc-mill p.39): G02 R limit: cannot program a full 360-degree circle."

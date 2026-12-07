@@ -133,16 +133,16 @@ fn generated_rules_cover_the_hand_written_ones_they_replace() {
         }
     }
     assert_eq!(
-        covered, 21,
-        "update docs/decisions/8-rules-from-ncfacts.md with the new count"
+        covered, 22,
+        "update docs/decisions/8-rules-from-ncfacts-claims.md with the new count"
     );
 }
 
-/// Pilot controls: the generated rules cover 11 of the 20 hand-written rules.
+/// Pilot controls: the generated rules cover 12 of the 20 hand-written rules.
 #[test]
 fn pilot_coverage_is_what_the_decision_file_says() {
     let n = |c: &str| generated(c).rules.len();
-    assert_eq!((n("haas-ngc-mill"), n("fanuc-0if-mc")), (9, 2));
+    assert_eq!((n("haas-ngc-mill"), n("fanuc-0if-mc")), (10, 2));
 }
 
 /// An `alarm_if` claim is a negative test: the faulty program of a rule that rests
