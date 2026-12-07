@@ -47,6 +47,7 @@ jobs:
             --faults lane/seeded-faults-controls.toml \
             --faults lane/seeded-faults-mach4.toml \
             --faults lane/seeded-faults-sinumerik.toml \
+            --faults lane/seeded-faults-grblhal.toml \
             --report lane-report.md --label "$label"
       - name: Lint CamCraft goldens and catalog with the rules generated from ncfacts (CamCraftLabs#8)
         run: |

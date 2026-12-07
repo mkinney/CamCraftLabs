@@ -28,6 +28,12 @@ The answer has a markdown text in `content` (at most 200 findings, most serious 
 | `PRJ-TOOL-03` | note | a tool is defined and no operation uses it |
 | `PRJ-TOOL-04` | will fail | a milling or drilling tool has no diameter or no flute length |
 | `PRJ-OPS-01` | will fail | an operation's stepdown is deeper than the tool's flute length |
+| `PRJ-OPS-02` | costly | a finishing operation runs before the roughing operation of its pair on the same source (`profile_rough`/`profile_finish`, `groove_rough`/`groove_finish`, `pocket3d`/`finish3d`); only checked when the project has at most one setup, since an operation does not record its setup |
+| `PRJ-SET-01` | will fail | the project has operations and no stock |
+| `PRJ-SET-02` | will fail | the part is inside none of the stocks (only box stocks with no rotation are compared; silent if any stock is of another shape) |
+| `PRJ-SET-03` | will fail | a setup names a stock that the project does not have |
+
+A request line is read with a bound of 16 MiB; a longer one gets `-32600` and its rest is dropped unread into memory.
 
 ## Add it to CamCraft (NeoTech/Camcraft#3812)
 

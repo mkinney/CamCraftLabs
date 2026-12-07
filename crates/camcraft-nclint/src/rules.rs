@@ -261,6 +261,7 @@ pub enum Check {
 const BUILTIN: [(&str, &str); 7] = [
     ("fanuc-0if-mc", include_str!("../rules/fanuc-0if-mc.json")),
     ("grbl", include_str!("../rules/grbl.json")),
+    ("grblhal", include_str!("../rules/grblhal.json")),
     ("haas-ngc-mill", include_str!("../rules/haas-ngc-mill.json")),
     ("linuxcnc", include_str!("../rules/linuxcnc.json")),
     ("mach4", include_str!("../rules/mach4.json")),

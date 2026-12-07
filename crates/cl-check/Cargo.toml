@@ -16,6 +16,9 @@ toml = "0.8"
 # Reads CamCraft's CL moves from a .camproj (JSON) and writes the findings
 # report and the CAMotics project file as JSON.
 serde_json = "1"
+# The multi-axis check (CamCraftLabs#23): shape-to-mesh distance and contact
+# for the tool, holder and fixtures. Apache-2.0, pure Rust (brings glam via glamx).
+parry3d = "0.31"
 
 [[bin]]
 name = "cl-check"

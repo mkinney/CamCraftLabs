@@ -39,3 +39,7 @@ The title written is the metadata's, with obvious typos in the metadata correcte
 ## Formula facts
 
 The five formulas are scallop (cusp) height of a ball-end cutter, engagement angle, mean chip thickness, chord error (sagitta), and spindle speed with table feed. Only the scallop source is open access and in `refs.jsonl`; the other four cite closed books (citation only: `ref` is null, `open_access` is false, and the record says so). Pages are PDF page numbers of the copy that was read, not printed folios.
+
+## Tool: `refs` (part 2)
+
+`crates/refs` reads and writes these files: `refs import-bib`, `refs export-bib` and `refs merge` (usage in the [README](../README.md#refs-and-formulas), decisions in [20-refs-tool.md](decisions/20-refs-tool.md)). The merge key is the DOI, else the arXiv id, else the ISBN, in lower case. Two records with one key must agree on title (letters and digits), year, the family names of the authors, type and publisher, and on arXiv id, ISBN and edition when both have one; if they do not, both stay and the difference is printed. A missing arXiv id, ISBN or edition is filled in from the later record. `isbn` and `edition` are optional fields for books.
