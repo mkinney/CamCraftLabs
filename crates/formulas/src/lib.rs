@@ -5,6 +5,8 @@
 //! references and pages: ball-end cusp geometry, peripheral milling engagement and mean chip
 //! thickness, chord sagitta, spindle speed and table feed). Our own notation and code.
 
+pub mod check;
+
 use std::f64::consts::PI;
 use std::fmt;
 

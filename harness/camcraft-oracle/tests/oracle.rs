@@ -223,9 +223,16 @@ fn camcraft_against_formulas() {
         .filter(|g| g.iter().all(|r| r.agrees(AGREE)))
         .count();
     println!("formulas agreeing: {agreeing}/{}", groups.len());
-    // The harness reports; it fails only when a comparison could not be made at all.
-    assert!(
-        rows.iter().all(|r| r.cases > 0 && r.max_rel.is_finite()),
-        "a comparison produced NaN"
-    );
+    // Each difference as a finding in the shared form (CamCraftLabs#34). The harness
+    // reports; it fails only when a comparison could not be made at all.
+    let comparisons: Vec<_> = rows.iter().map(Row::comparison).collect();
+    let list = formulas::check::findings(&comparisons, AGREE)
+        .unwrap_or_else(|e| panic!("a comparison could not be made: {e}"));
+    for f in &list {
+        println!("{}", findings::render_text(f));
+    }
+    if let Ok(path) = std::env::var("FORMULA_FINDINGS_JSON") {
+        let json = findings::Report::new(list).to_json().expect("findings json");
+        std::fs::write(&path, json).unwrap_or_else(|e| panic!("{path}: {e}"));
+    }
 }
