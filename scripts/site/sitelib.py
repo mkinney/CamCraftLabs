@@ -1,0 +1,63 @@
+"""Page shell and helpers of the evaluation site (CamCraftLabs#88).
+
+Provenance: our own design. Static HTML only: no script, no external request, no font,
+no cookie. Every page carries the evaluation banner and the build commit.
+"""
+
+from html import escape
+
+BANNER = "Labs evaluation build - not a released tool"
+CSP = "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'"
+
+# Appended to the style sheet of every page, also to the copied nclint-web page.
+BANNER_CSS = """
+.labs-banner{border:2px solid #7a4b00;background:#fff4dc;color:#1b1b1b;padding:.5rem .8rem;margin:0 0 1rem;font:14px/1.4 system-ui,sans-serif}
+.labs-banner code{font-family:ui-monospace,monospace}
+"""
+
+SITE_CSS = (
+    """
+body{font:15px/1.45 system-ui,sans-serif;margin:1.5rem auto;max-width:72rem;padding:0 1rem;color:#1b1b1b}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #bbb;padding:.35rem .5rem;vertical-align:top;text-align:left}
+th{background:#eee}pre{background:#f4f4f4;border:1px solid #ccc;padding:.6rem;overflow:auto;font-size:13px}
+code{font-family:ui-monospace,monospace}.muted{color:#555}
+.st{font-weight:700;padding:0 .4rem;border-radius:.2rem;border:1px solid #666}
+.st-works{background:#d4f0d4}.st-partial{background:#fff0b3}.st-planned{background:#e6e6e6}.st-unknown{background:#f6c8c8}
+ul.rem{margin:.2rem 0;padding-left:1.1rem}
+"""
+    + BANNER_CSS
+)
+
+
+def banner(commit: str, depth: int = 0) -> str:
+    return (
+        f'<p class="labs-banner"><strong>{escape(BANNER)}.</strong> '
+        f"Build commit: <code>{escape(commit)}</code>.</p>"
+    )
+
+
+def page(title: str, body: str, commit: str, depth: int = 1) -> str:
+    """One page. `depth` is the number of folders below the site root (for the style link)."""
+    css = "../" * depth + "site.css"
+    home = "../" * depth or "./"
+    nav = f'<p><a href="{home}">All tools</a></p>' if depth else ""
+    return (
+        "<!doctype html>\n"
+        f'<html lang="en"><head><meta charset="utf-8">\n'
+        f'<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        f'<meta http-equiv="Content-Security-Policy" content="{CSP}">\n'
+        f"<title>{escape(title)} - CamCraft Labs</title>\n"
+        f'<link rel="stylesheet" href="{css}"></head>\n<body>\n'
+        f"{banner(commit)}\n{nav}<h1>{escape(title)}</h1>\n{body}\n</body></html>\n"
+    )
+
+
+def pre(text: str) -> str:
+    return f"<pre>{escape(text)}</pre>"
+
+
+def command_block(cmd: str, commit: str) -> str:
+    return (
+        f"<p>Built from commit <code>{escape(commit)}</code>. Command (run from the repository root):</p>"
+        f"{pre(cmd)}"
+    )

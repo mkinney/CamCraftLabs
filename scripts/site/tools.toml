@@ -1,0 +1,111 @@
+# Evaluation site registry (CamCraftLabs#88). One entry per row of the README table "Utilities".
+# `row`  the first cell of that row, as plain text (links and backticks removed).
+# `id`   the folder of the tool page: <site>/<id>/.
+# `issues`  the issues that track the tool. Status is computed from them (docs/decisions/88-evaluation-site.md).
+# The one-line description comes from the README row, so it stays true. A README row with no entry here
+# shows on the index as "unknown" and the build prints a warning.
+
+[[tool]]
+id = "nc-lint"
+row = "nc-lint"
+issues = [7, 9]
+
+[[tool]]
+id = "nclint-web"
+row = "nclint-web"
+issues = [27]
+
+[[tool]]
+id = "findings"
+row = "findings"
+issues = [34]
+
+[[tool]]
+id = "ncfacts"
+row = "ncfacts"
+issues = [2]
+
+[[tool]]
+id = "ncfacts-extract"
+row = "ncfacts-extract"
+issues = [6]
+
+[[tool]]
+id = "camcraft-audit"
+row = "camcraft-audit"
+issues = [19]
+
+[[tool]]
+id = "nc-sim"
+row = "nc-sim"
+issues = [46]
+
+[[tool]]
+id = "cl-check"
+row = "cl-check"
+issues = [22, 23]
+
+[[tool]]
+id = "offset-check"
+row = "offset-check"
+issues = [24]
+
+[[tool]]
+id = "never-crash"
+row = "never-crash"
+issues = [25]
+
+[[tool]]
+id = "mutation-check"
+row = "mutation-check"
+issues = [55]
+
+[[tool]]
+id = "hygiene"
+row = "hygiene"
+issues = [56]
+
+[[tool]]
+id = "refs-formulas"
+row = "refs, formulas"
+issues = [20]
+
+[[tool]]
+id = "machinability"
+row = "machinability"
+issues = [33]
+
+[[tool]]
+id = "review-card"
+row = "review-card, review-tui"
+issues = [31]
+
+[[tool]]
+id = "support-tiers"
+row = "support-tiers"
+issues = [39]
+
+[[tool]]
+id = "support-status"
+row = "support-status"
+issues = [40]
+
+[[tool]]
+id = "discord-bot"
+row = "discord-bot"
+issues = [44]
+
+[[tool]]
+id = "graphify-import"
+row = "graphify-import"
+issues = [58]
+
+[[tool]]
+id = "foldin"
+row = "camcraft-nclint, camcraft-ncfacts"
+issues = [10]
+
+[[tool]]
+id = "model-ranking"
+row = "Model ranking by swarm role"
+issues = [61]

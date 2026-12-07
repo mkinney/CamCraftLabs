@@ -1,0 +1,85 @@
+"""Status of each Labs tool, computed from issue and pull-request data (CamCraftLabs#88).
+
+Provenance: our own design; rules in docs/decisions/88-evaluation-site.md.
+
+Input is the JSON that `fetch_gh.py` writes (issues, merged pull requests, repository name).
+Rules, for the issues that track one tool:
+  works    every tracked issue is closed as completed, or is open with a "Done means" list
+           where every item is checked, and at least one pull request is merged for it
+  partial  at least one pull request is merged for a tracked issue, but not "works"
+  planned  no pull request is merged for any tracked issue
+  unknown  the tool has no tracked issue, or the issue data is missing
+"""
+
+import re
+
+CHECK = re.compile(r"^\s*[-*]\s+\[( |x|X)\]\s+(.*\S)\s*$")
+DONE_HEAD = re.compile(r"^#{1,6}\s*done means\b", re.I)
+ANY_HEAD = re.compile(r"^#{1,6}\s")
+
+
+def done_items(body: str) -> list[tuple[bool, str]]:
+    """The checklist under a "Done means" heading; empty when there is none."""
+    items: list[tuple[bool, str]] = []
+    inside = False
+    for line in (body or "").splitlines():
+        if DONE_HEAD.match(line):
+            inside = True
+        elif inside and ANY_HEAD.match(line):
+            break
+        elif inside:
+            m = CHECK.match(line)
+            if m:
+                items.append((m.group(1) != " ", m.group(2)))
+    return items
+
+
+def merged_for(issue: int, prs: list[dict]) -> list[int]:
+    """Merged pull requests whose title or body names the issue (Fixes, Refs, CamCraftLabs#N)."""
+    pat = re.compile(
+        rf"(?:(?:fixes|closes|resolves|refs|ref)\s+|camcraftlabs)(?:[\w.-]+/[\w.-]+)?#{issue}\b", re.I
+    )
+    return sorted(p["number"] for p in prs if pat.search(f"{p.get('title', '')}\n{p.get('body') or ''}"))
+
+
+def tool_status(issue_numbers: list[int], data: dict) -> dict:
+    """Status, issue rows, merged PRs and remaining items of one tool."""
+    by_num = {i["number"]: i for i in data.get("issues", [])}
+    prs = data.get("pulls", [])
+    rows, remaining, all_prs = [], [], []
+    all_done = bool(issue_numbers)
+    for n in issue_numbers:
+        issue = by_num.get(n)
+        if issue is None:
+            all_done = False
+            remaining.append(f"CamCraftLabs#{n}: no issue data")
+            continue
+        merged = merged_for(n, prs)
+        all_prs += merged
+        items = done_items(issue.get("body", ""))
+        closed = issue.get("state", "").upper() == "CLOSED"
+        completed = closed and issue.get("stateReason", "COMPLETED") in ("COMPLETED", "", None)
+        open_items = [t for ok, t in items if not ok]
+        rows.append({"number": n, "title": issue.get("title", ""), "state": "closed" if closed else "open"})
+        if completed:
+            continue
+        if closed:  # closed as not planned or a duplicate
+            all_done = False
+            remaining.append(f"CamCraftLabs#{n}: closed as not planned")
+        elif items and not open_items and merged:
+            continue
+        else:
+            all_done = False
+            remaining += [f"CamCraftLabs#{n}: {t}" for t in open_items] or [
+                f"CamCraftLabs#{n}: still open; the issue has no Done-means list, read it for what remains"
+            ]
+    all_prs = sorted(set(all_prs))
+    if not issue_numbers or not rows:
+        status = "unknown"
+    elif all_done:
+        status = "works"
+    elif all_prs:
+        status = "partial"
+    else:
+        status = "planned"
+    return {"status": status, "issues": rows, "prs": all_prs, "remaining": remaining}
