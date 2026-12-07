@@ -6,7 +6,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 
 | Utility | What it does | State |
 |---|---|---|
-| [`nc-lint`](#nc-lint) | Checks a posted NC program against the rules of its control, and compares it with an independent interpreter | Pilot, nightly lane and five rule sets merged (CamCraftLabs#1, #7). More controls remain (CamCraftLabs#9); the Grbl read-back stopped after the spike; CamCraftLabs#26 stays open |
+| [`nc-lint`](#nc-lint) | Checks a posted NC program against the rules of its control, and compares it with an independent interpreter | Pilot, nightly lane and rule sets for Fanuc, Haas, PathPilot, LinuxCNC, Grbl, Mach4 merged (CamCraftLabs#1, #7, #9); Sinumerik 840D sl / 828D in review (CamCraftLabs#9). Heidenhain remains (CamCraftLabs#9); the Grbl read-back stopped after the spike; CamCraftLabs#26 stays open |
 | [`findings`](#findings-shared-form) | The one report form that all tools share | Merged; nc-lint and cl-check emit it; the formula checks remain (CamCraftLabs#34) |
 | [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | Merged: 96 controls. More controls and the merge tools remain (CamCraftLabs#2) |
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | Part 1 merged (CamCraftLabs#6) |
@@ -31,7 +31,7 @@ Other folders: [`data/`](#data) (facts, formulas, references, support, test part
 
 ### nc-lint
 
-Build it, then lint one or more programs with a rule set. Rule sets are TOML files, one for each control, in [`rules/`](rules): `fanuc-0if-mc`, `grbl`, `haas-ngc-mill`, `linuxcnc` and `tormach-pathpilot`.
+Build it, then lint one or more programs with a rule set. Rule sets are TOML files, one for each control, in [`rules/`](rules): `fanuc-0if-mc`, `grbl`, `haas-ngc-mill`, `linuxcnc`, `mach4`, `sinumerik-840d` and `tormach-pathpilot`.
 
 ```sh
 cargo build --release -p nc-lint
