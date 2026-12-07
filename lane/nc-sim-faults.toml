@@ -1,0 +1,198 @@
+# Seeded faults for the nc-sim lane (CamCraftLabs#46): known errors put into real CamCraft
+# programs of the tormach post. `nc-sim lane --faults` applies the first `find` -> `replace`
+# in memory and simulates the copy. The lane fails unless the named rule fires (`expect`:
+# `refusal`, the control stops the program, or `finding`, a machine limit or own rule), and
+# unless the rule does not fire on the original.
+#
+# Anchors are whole lines with their line ends. If CamCraft changes a program so that `find`
+# is gone, the lane fails with "not found": update the anchor here.
+
+[[fault]]
+id = "unsupported-g09"
+rule = "NS-CODE-UNSUPPORTED"
+expect = "refusal"
+file = "crates/app/tests/golden/nc/tormach/face_square_40x40.nc"
+find = "\nS4500 M3\n"
+replace = "\nG09\nS4500 M3\n"
+what = "G09, which the manual lists as not supported"
+reader = "refuse"
+
+[[fault]]
+id = "unsupported-g12"
+rule = "NS-CODE-UNSUPPORTED"
+expect = "refusal"
+file = "crates/app/tests/golden/nc/tormach/face_square_40x40.nc"
+find = "\nS4500 M3\n"
+replace = "\nG12\nS4500 M3\n"
+what = "G12, not supported on a mill (qualified fact)"
+reader = "refuse"
+
+[[fault]]
+id = "travel-exceeded"
+rule = "NS-TRAVEL"
+expect = "finding"
+file = "crates/app/tests/golden/nc/tormach/face_square_40x40.nc"
+find = "\nG0 X-0.1969 Y0.1969\n"
+replace = "\nG0 X-0.1969 Y0.1969\nG0 X500 Y0.1969\n"
+what = "an X move of 500 inch on a machine with 28 inch of X travel"
+reader = "accept"
+reader_note = "rs274 has no machine travels"
+
+[[fault]]
+id = "no-tool-loaded"
+rule = "NS-TOOL-NONE"
+expect = "finding"
+file = "crates/app/tests/golden/nc/tormach/face_square_40x40.nc"
+find = "\nT1 M6\n"
+replace = "\n"
+what = "tool change removed: the cutting moves run with no tool"
+reader = "accept"
+reader_note = "rs274 runs with no tool; the rule is an own rule of the simulator"
+
+[[fault]]
+id = "tool-number-range"
+rule = "NS-TOOL-RANGE"
+expect = "refusal"
+file = "crates/app/tests/golden/nc/tormach/face_square_40x40.nc"
+find = "\nT1 M6\n"
+replace = "\nT1001 M6\n"
+what = "T1001 on a control with tools 0 to 1000"
+reader = "refuse"
+reader_note = "rs274 refuses tool 1001 because the harness tool table holds T1 to T1000 only; the 0 to 1000 limit is the manual fact"
+
+[[fault]]
+id = "no-feed-rate"
+rule = "NS-FEED-MISSING"
+expect = "refusal"
+file = "crates/app/tests/golden/nc/tormach/face_square_40x40.nc"
+find = "\nG1 X-0.1969 Y0.1969 Z-0.0787 F3.94\n"
+replace = "\nG1 X-0.1969 Y0.1969 Z-0.0787\n"
+what = "first G1 with no F anywhere before"
+reader = "refuse"
+
+[[fault]]
+id = "wrong-plane-arc"
+rule = "NS-ARC-PLANE"
+expect = "refusal"
+file = "crates/app/tests/golden/nc/tormach/contour_plate_with_hole.nc"
+find = "\nG3 X1.5884 Y-0.1173 Z-0.0787 I-0.1179 J-0.0068 F19.69\n"
+replace = "\nG18\nG3 X1.5884 Y-0.1173 Z-0.0787 J-0.0068 F19.69\n"
+what = "arc after G18 with the centre given as J only (an XY-plane word)"
+reader = "refuse"
+reader_note = "rs274 refuses at the first J word in the XZ plane; the simulator refuses at the missing centre words"
+
+[[fault]]
+id = "peck-without-q"
+rule = "NS-WORD-MISSING"
+expect = "refusal"
+file = "crates/app/tests/golden/nc/tormach/drill_peck.nc"
+find = " Q0.7087"
+replace = ""
+what = "G73 without Q"
+reader = "refuse"
+
+[[fault]]
+id = "peck-q-zero"
+rule = "NS-CYCLE-Q"
+expect = "refusal"
+file = "crates/app/tests/golden/nc/tormach/drill_peck.nc"
+find = " Q0.7087 "
+replace = " Q0 "
+what = "G73 with Q0"
+reader = "refuse"
+
+[[fault]]
+id = "dwell-negative"
+rule = "NS-DWELL-NEGATIVE"
+expect = "refusal"
+file = "crates/app/tests/golden/nc/tormach/face_square_40x40.nc"
+find = "\nS4500 M3\n"
+replace = "\nG4 P-1\nS4500 M3\n"
+what = "G4 with a negative P"
+reader = "refuse"
+reader_note = "rs274 reports the P word as missing, not negative"
+
+[[fault]]
+id = "spindle-too-fast"
+rule = "NS-RPM-MAX"
+expect = "finding"
+file = "crates/app/tests/golden/nc/tormach/face_square_40x40.nc"
+find = "\nS4500 M3\n"
+replace = "\nS18000 M3\n"
+what = "S18000 on a spindle with 10000 rpm maximum"
+reader = "accept"
+reader_note = "rs274 has no spindle limit"
+
+[[fault]]
+id = "feed-too-fast"
+rule = "NS-FEED-MAX"
+expect = "finding"
+file = "crates/app/tests/golden/nc/tormach/face_square_40x40.nc"
+find = "\nG1 X1.7717 Y0.1969 Z-0.0787 F19.69\n"
+replace = "\nG1 X1.7717 Y0.1969 Z-0.0787 F900\n"
+what = "F900 inch per minute on a machine with 300 maximum"
+reader = "accept"
+reader_note = "rs274 has no feed limit"
+
+[[fault]]
+id = "comp-without-d"
+rule = "NS-COMP-D"
+expect = "refusal"
+file = "crates/app/tests/golden/nc/tormach/face_square_40x40.nc"
+find = "\nM8\n"
+replace = "\nM8\nG41 D0\n"
+what = "G41 with D0"
+reader = "accept"
+reader_note = "the PathPilot manual fact says D0 is an alarm; stock rs274 accepts it: a difference for the owner to settle on the machine"
+
+[[fault]]
+id = "g43-bad-h"
+rule = "NS-G43-H"
+expect = "refusal"
+file = "crates/app/tests/golden/nc/tormach/face_square_40x40.nc"
+find = "\nG43 H1\n"
+replace = "\nG43 H1.5\n"
+what = "G43 with a non-integer H"
+reader = "refuse"
+
+[[fault]]
+id = "two-coolant-codes"
+rule = "NS-GROUP-CONFLICT"
+expect = "refusal"
+file = "crates/app/tests/golden/nc/tormach/face_square_40x40.nc"
+find = "\nM8\n"
+replace = "\nM8 M9\n"
+what = "M8 and M9 in one block (the same modal group)"
+reader = "refuse"
+
+[[fault]]
+id = "no-axis-word"
+rule = "NS-AXIS-MISSING"
+expect = "refusal"
+file = "crates/app/tests/golden/nc/tormach/face_square_40x40.nc"
+find = "\nG0 Z0.1969\n"
+replace = "\nG0\n"
+what = "G0 with no axis word"
+reader = "accept"
+reader_note = "the PathPilot manual fact says a G0 with no axis word is an alarm; stock rs274 accepts it: a difference for the owner to settle on the machine"
+
+[[fault]]
+id = "work-offset-range"
+rule = "NS-G541-P"
+expect = "refusal"
+file = "crates/app/tests/golden/nc/tormach/face_square_40x40.nc"
+find = "\nS4500 M3\n"
+replace = "\nG54.1 P501\nS4500 M3\n"
+what = "G54.1 P501 with 500 extra work offsets"
+reader = "refuse"
+reader_note = "rs274 does not know G54.1 at all (it stops on the code); the P1 to P500 range is the PathPilot manual fact"
+
+[[fault]]
+id = "long-line"
+rule = "NS-LIMIT-LINE-CHARS"
+expect = "refusal"
+file = "crates/app/tests/golden/nc/tormach/face_square_40x40.nc"
+find = "\nM8\n"
+replace = "\nM8 (AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA)\n"
+what = "a line of more than 256 characters"
+reader = "refuse"

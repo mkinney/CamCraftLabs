@@ -23,6 +23,18 @@ jobs:
         run: cargo clippy --all-targets -- -D warnings
       - if: steps.ws.outputs.present == 'true'
         run: cargo test --all
+  machinability-step:
+    # CamCraftLabs#33: the test parts from their STEP files, through the OpenCascade reader container
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build the STEP reader image
+        run: docker build -t camcraftlabs-step-reader tools/step-reader
+      - name: Test parts from STEP
+        run: cargo test -p machinability --test step_reader
+        env:
+          MACHINABILITY_DOCKER_TESTS: "1"
   ncfacts-extract:
     runs-on: ubuntu-latest
     steps:
