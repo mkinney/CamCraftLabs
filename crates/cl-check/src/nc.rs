@@ -241,7 +241,7 @@ fn r_center(from: [f64; 3], to: [f64; 3], r: f64, ccw: bool) -> Result<[f64; 2],
 }
 
 /// Splits a block into its code and its `( )` / `;` comments.
-fn split_comments(raw: &str) -> (String, Vec<String>) {
+pub(crate) fn split_comments(raw: &str) -> (String, Vec<String>) {
     let mut code = String::new();
     let mut comments = Vec::new();
     let mut cur: Option<String> = None;
@@ -265,7 +265,7 @@ fn split_comments(raw: &str) -> (String, Vec<String>) {
 
 /// Word-address tokens of a block (letter, value). `%`, `/` and spaces are
 /// skipped; O and N words are returned like any word.
-fn words(code: &str) -> Result<Vec<(char, f64)>, String> {
+pub(crate) fn words(code: &str) -> Result<Vec<(char, f64)>, String> {
     let mut out = Vec::new();
     let mut chars = code.chars().peekable();
     while let Some(c) = chars.next() {

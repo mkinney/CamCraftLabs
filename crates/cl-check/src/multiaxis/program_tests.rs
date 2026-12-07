@@ -1,0 +1,86 @@
+use super::*;
+use crate::multiaxis::kin::tests::HEAD_HEAD;
+
+fn kin() -> Kinematics {
+    Kinematics::from_mch(HEAD_HEAD).expect("machine")
+}
+
+const PROG: &str = "%
+(OPERATION: Rough - SWARF - G54)
+G21 G90 G17 G94
+G43.4 H1
+G00 X0 Y0 Z25. A0. B0.
+G00 X5 Y0 Z25. B90.
+G01 X5 Y0 Z10. F100.
+G01 X6 Y1 Z10. A5. B80. F500.
+";
+
+#[test]
+fn moves_carry_line_operation_and_the_state_before() {
+    let w = read(PROG, &kin()).expect("read");
+    assert_eq!(w.len(), 4);
+    assert_eq!(w[0].line, 5);
+    assert_eq!(w[0].op, "Rough");
+    assert!(
+        w[0].rapid && w[0].from.is_none(),
+        "the first move has no known start"
+    );
+    assert_eq!(
+        w[1].from.as_ref().map(|s| s.angles.clone()),
+        Some(vec![0.0, 0.0])
+    );
+    assert_eq!(w[1].to.angles, vec![0.0, 90.0]);
+    assert!(!w[2].rapid);
+    assert_eq!(w[3].to.xyz, [6.0, 1.0, 10.0]);
+    assert_eq!(w[3].to.angles, vec![5.0, 80.0]);
+    assert_eq!(w[3].from.as_ref().map(|s| s.xyz), Some([5.0, 0.0, 10.0]));
+}
+
+#[test]
+fn a_rotary_only_block_is_a_move_and_modal_words_carry() {
+    let w = read("(OPERATION: o)\nG0 X1 Y2 Z3 A0 B0\nA10\nX4\n", &kin()).expect("read");
+    assert_eq!(w.len(), 3);
+    assert_eq!(w[1].to.xyz, [1.0, 2.0, 3.0]);
+    assert_eq!(w[1].to.angles, vec![10.0, 0.0]);
+    assert_eq!(w[2].to.xyz, [4.0, 2.0, 3.0]);
+}
+
+#[test]
+fn inches_and_incremental_moves() {
+    let w = read("G20\nG0 X1 Y1 Z1 A0 B0\nG91\nG1 X1 A10 F5\n", &kin()).expect("read");
+    assert_eq!(w[0].to.xyz, [25.4, 25.4, 25.4]);
+    assert!((w[1].to.xyz[0] - 50.8).abs() < 1e-9);
+    assert_eq!(w[1].to.angles, vec![10.0, 0.0], "angles are never scaled");
+}
+
+#[test]
+fn a_move_to_home_makes_the_next_start_unknown() {
+    let t = "G0 X0 Y0 Z0 A0 B0\nG53 G0 Z0\nG0 X1 Y1 Z5 A0 B0\nG1 X2 F5\n";
+    let w = read(t, &kin()).expect("read");
+    assert_eq!(w.len(), 3);
+    assert!(w[1].from.is_none());
+    assert!(w[2].from.is_some());
+}
+
+#[test]
+fn arcs_cycles_and_unknown_feeds_are_refused_by_name() {
+    let k = kin();
+    let e = read("G0 X0 Y0 Z0 A0 B0\nG2 X1 Y1 I1 F5\n", &k).expect_err("arc");
+    assert!(e.starts_with("line 2:") && e.contains("arcs"), "{e}");
+    let e = read("G81 X0 Y0 Z-1 R2 F5\n", &k).expect_err("cycle");
+    assert!(e.contains("canned cycle"), "{e}");
+    let e = read("G1 X1 Y1 Z1 A0 B0 F5\n", &k).expect_err("feed");
+    assert!(e.contains("unknown position"), "{e}");
+    let e = read("X1\n", &k).expect_err("mode");
+    assert!(e.contains("motion mode"), "{e}");
+}
+
+#[test]
+fn a_three_axis_machine_reads_without_rotary_words() {
+    let j = r#"{"kinematics":{"default":{"parts":[{"id":"b","type":"table","parts":[
+        {"id":"z","name":"Z","type":"linear","parts":[{"id":"h","type":"head"}]}]}]}}}"#;
+    let k = Kinematics::from_mch(j).expect("machine");
+    let w = read("G0 X0 Y0 Z5\nG1 X5 F10\n", &k).expect("read");
+    assert_eq!(w.len(), 2);
+    assert!(w[1].to.angles.is_empty());
+}
