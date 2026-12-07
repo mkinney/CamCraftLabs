@@ -1,0 +1,9 @@
+{
+ "_note": "Hard set, written from the code of f9f7c6a1d before any model ran. Same scoring as key.json. Q1 = mean of Q1a and Q1b.",
+ "Q1a": {"path": "crates/app/src/commands/operation/record_failure.rs", "start": 66, "end": 92, "what": "RecordGenerationFailure::for_inputs"},
+ "Q1b": {"path": "crates/app/src/commands/operation/record_failure.rs", "start": 104, "end": 118, "what": "impl Command for RecordGenerationFailure: fn invert"},
+ "Q2": {"path": "crates/app/src/posting.rs", "start": 873, "end": 876, "what": "OpStatus::Failed arm in program_ops"},
+ "Q3": {"path": "crates/app/src/operation/stamp.rs", "start": 445, "end": 465, "what": "pub fn status_of"},
+ "Q4": {"path": "crates/app/src/setup.rs", "start": 191, "end": 204, "what": "pub fn operation_order"},
+ "Q5": {"path": "crates/geometry/src/svg/number.rs", "start": 179, "end": 186, "what": "pub(super) fn user_length"}
+}

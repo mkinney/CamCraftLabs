@@ -18,6 +18,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`mutation-check`](docs/mutation-check.md) | Asks whether the tests of a CamCraft PR would notice a wrong changed line (`cargo-mutants` on the diff), and reports in the shared findings form | In review (replay on 11 merged PRs in the doc) |
 | [`hygiene`](hygiene/README.md) | Links, spelling, dependency licences and advisories, and semver checks over a CamCraft ref, in the shared findings form | Baseline done ([report](docs/hygiene-baseline.md), CamCraftLabs#56) |
 | [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill (STEP in; score, findings, MCP tool `analyze_part`) | First check set, no web page yet (CamCraftLabs#33) |
+| [Model ranking by swarm role](docs/models/2026-12-06/README.md) | Which model fits which CamCraft swarm role: score 0-100, cost and time per task for 16 models in 9 roles, a recommended model and a cheap alternative per role, local models, and a [method](docs/models/2026-12-06/method.md) with scripts to rerun it. Information for choosing models, not a trust rule | Published 2026-12-06 (CamCraftLabs#61) |
 | [`review-card`, `review-tui`](docs/review-tui.md) | Evidence card of a CamCraft PR head (output diff, risk class, checks, reviews) and a terminal UI for the maintainer's merge decisions; sign, hold and ask are dry runs | In review (CamCraftLabs#31, part 1 and the dry-run TUI) |
 | `cl-check` | Independent gouge check of 3-axis toolpaths | Pilot in review ([PR #21](https://github.com/mkinney/CamCraftLabs/pull/21), [report](docs/clcheck-report.md)) |
 | [`refs`, `formulas`](docs/refs.md) | Open-access references and published formula facts as data; a crate of the formulas, and a harness that checks CamCraft's own functions against them | In review (CamCraftLabs#20, part 1; [results](harness/camcraft-oracle/results.md)) |
@@ -134,7 +135,9 @@ Next to the tiers: `data/support/status.toml` holds, for each shipped post, its 
 | Clean room | Building from public documentation and our own work only, never from another product's code, posts or output |
 | CNC | Computer numerical control: a machine tool that a program drives |
 | Control | The computer of the machine that reads the NC program (for example Haas NGC, Fanuc 0i, LinuxCNC, Tormach PathPilot) |
+| Counted review | The independent review of a CamCraft PR that counts toward its merge, with its evidence (commands, results, mutations). A pre-review is advisory and does not count |
 | Dialect | The rules and codes of one control family, where they differ from the standard |
+| False alarm | A review finding that is wrong or that the diff does not support |
 | Fold-in | Moving a proved utility from this repository into CamCraft, through a normal CamCraft pull request |
 | Golden | A stored, reviewed output file that a test compares with new output |
 | Gouge | A cut into the finished part that should not happen |
@@ -142,13 +145,16 @@ Next to the tiers: `data/support/status.toml` holds, for each shipped post, its 
 | kb | A library of manuals and other documents with search, from which ncfacts are taken. A user's own kb stays on the user's computer |
 | MCP | Model Context Protocol: the interface that agents use to drive CamCraft without its window |
 | MSRV | Minimum supported Rust version (1.95, the same as CamCraft) |
+| Mutation | A deliberate small change to the code (for example a removed line) to show whether a test notices it; a test that stays green misses that defect |
 | NC program, G-code | The program that the machine's control runs (`.nc` files). The standard is RS-274 / ISO 6983; each control has its own dialect |
 | ncfacts | Cited facts about NC controls (control, subject, predicate, object, document, page), as published data in `data/ncfacts/` |
 | OCR | Optical character recognition: turns a scan into text |
 | Post, post processor | The part of CamCraft that writes the NC program for one control. CamCraft's post scripts are in its `assets/posts/` (see "Provenance") |
 | Read-back | Reading a posted program with a different interpreter and comparing the moves with what we meant |
+| Recall, precision | Of the known findings, the share that a reviewer found (recall); of the reviewer's findings, the share that are right (precision) |
 | `rs274` | LinuxCNC's standalone G-code interpreter. We run it as a separate program to read a posted program independently |
 | Seeded fault | A deliberate error put into a test program, to prove that a check catches it |
+| Swarm, swarm role | CamCraft's group of agent sessions that work on its issues and PRs, and the job one session does there (coordinator, worker, scout, reviewer, merger, gate-runner, second session, relay) |
 | Tier | The support rating of one feature of one post: Native, Platinum, Gold, Silver, Bronze or Borked, or Pending when no accepted report exists. It is not a safety certificate |
 | Toolpath, CL | The path of the tool. CL (cutter location) data is the toolpath before the post turns it into an NC program |
 

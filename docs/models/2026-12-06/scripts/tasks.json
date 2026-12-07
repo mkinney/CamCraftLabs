@@ -1,0 +1,120 @@
+{
+ "swarm-165": {
+  "effort": "low",
+  "repo": "agent-swarm",
+  "parent": "b01cb4642d0863b5b43ccfd40182dd54f3ca1db4",
+  "merge": "0a434ee7e398c9e4c705c032329b02d0e9ffc5e8",
+  "tests": [
+   "cli/tests/queue.rs"
+  ],
+  "testcmd": "cargo test -p coor --test queue",
+  "warm": "cargo test -p coor --test queue --no-run",
+  "scope": [
+   "cli/src/queue.rs",
+   "CHANGELOG.md"
+  ],
+  "test_dirs": [
+   "cli/tests/"
+  ],
+  "source": "NeoTech/agent-swarm issue #165 and its merged PR",
+  "issue_text": "coor queue next/check refuse a valid lease: configured agent_id differs from the token's agent name\n\n`coor queue <review|merge> next` and `check` refuse a valid lease when the `agent_id` in `config.toml` is not the agent name that the token gives. The error is `bad broker data: queue lease belongs to a different agent`, exit code 1. The broker is correct. The client refuses its own answer.\n\nCause: `cli/src/queue.rs` (after `check_answer`) compares `answer[\"agent\"]` with `settings.agent_id` for the operations `next` and `check`. `answer[\"agent\"]` is the broker's name for the token, for example `gh-<user id>`. `settings.agent_id` is the free text in `config.toml`, for example `merger-1`. The two are different strings for the same agent. `enqueue` and `release` do not compare them, so they work.\n\nDone means: `next` and `check` work with the `agent_id` of `config.toml` set to any valid text."
+ },
+ "camcraft-4777": {
+  "effort": "low",
+  "repo": "Camcraft",
+  "parent": "6a95c3bb3b9c7badf6f757c7e7ee45d3f2f2c2da",
+  "merge": "07b302d4d1761d9a77ddf866f93fa9d4c402ecc5",
+  "tests": [
+   "crates/geometry/tests/svg.rs"
+  ],
+  "testcmd": "cargo test -p camcraft-geometry --test svg",
+  "warm": "cargo test -p camcraft-geometry --test svg --no-run",
+  "scope": [
+   "crates/geometry/src/svg/number.rs"
+  ],
+  "test_dirs": [
+   "crates/geometry/tests/",
+   "crates/geometry/src/svg/"
+  ],
+  "source": "NeoTech/Camcraft issue #4777 and its merged PR",
+  "issue_text": "SVG import: length units are compared case-sensitively, so a legal file with \"MM\" or \"In\" is refused\n\n`length()` in `crates/geometry/src/svg/number.rs` compares the text after the number with lowercase strings only (`\"px\" | \"mm\" | \"cm\" | \"in\" | \"pt\" | \"pc\"` and so on), and `Nums::tail()` does not change case. CSS and SVG2 length units are ASCII case-insensitive, so a legal file is refused:\n```rust\nlet r = svg::parse(br#\"<svg width=\"10MM\" height=\"10MM\"><rect width=\"1\" height=\"1\"/></svg>\"#, None);\n// Err(Invalid(\"<svg> width has the unknown unit \\\"MM\\\"\"))\n```\nFix: compare CSS/SVG length units ASCII case-insensitively, as the CSS and SVG2 specifications require. A document with `10MM`/`5In` must parse the same as `10mm`/`5in`."
+ },
+ "swarm-245": {
+  "effort": "low",
+  "repo": "agent-swarm",
+  "parent": "52526fdedb384e152da79cf84e5d170ba7c4f97b",
+  "merge": "87a236ac1fb572bf5ed0171deba6afa440cd66e3",
+  "tests": [
+   "worker/test/queue_review.test.mjs"
+  ],
+  "testcmd": "cd worker && npx tsc -p tsconfig.json && node --test test/queue_review.test.mjs",
+  "warm": "cd worker && npm ci --no-audit --no-fund && npx tsc -p tsconfig.json",
+  "scope": [
+   "worker/src/backup_workflow.ts",
+   "docs/protocol.md"
+  ],
+  "test_dirs": [
+   "worker/test/"
+  ],
+  "source": "NeoTech/agent-swarm issue #245 and its merged PR",
+  "issue_text": "workflowIsEmpty treats a queue with only review results or the clean-review rule as empty\n\n`worker/src/backup_workflow.ts`: `workflowIsEmpty` checks only `entries`, `manual` and `main`. Also check `reviews` and `rules.require_clean_review`, so a backup restore target that holds only those is not treated as empty (a restore would overwrite them)."
+ },
+ "camcraft-4779": {
+  "effort": "medium",
+  "repo": "Camcraft",
+  "parent": "71fd8d9027822e15931828c895816e867d30fe0a",
+  "merge": "2250837e013bd5da6aa7ac0260685f50925547a6",
+  "tests": [
+   "crates/app/tests/project_roundtrip.rs",
+   "crates/app/tests/project_roundtrip/row_checks.rs",
+   "crates/app/tests/save_overwrite_guard.rs"
+  ],
+  "testcmd": "cargo test -p camcraft-app --test project_roundtrip --test save_overwrite_guard --no-fail-fast",
+  "warm": "cargo test -p camcraft-app --test project_roundtrip --test save_overwrite_guard --no-fail-fast --no-run",
+  "scope": [
+   "crates/app/src/project/"
+  ],
+  "test_dirs": [
+   "crates/app/tests/"
+  ],
+  "pr_src_files": [
+   "crates/app/src/project/apply.rs",
+   "crates/app/src/project/disk_stamp.rs",
+   "crates/app/src/project/mod.rs",
+   "crates/app/src/project/read_only.rs",
+   "crates/app/src/project/row_checks.rs"
+  ],
+  "source": "NeoTech/Camcraft issue #4779, PR #4829; the issue text is shortened, and its Done-means lines name the refusal texts and keys that the merged tests check",
+  "issue_text": "Bundle: project file: refuse corrupt rows on open, and one same-file rule for the overwrite guard (3 audit findings)\n\nFound by a code audit of the module `crates/app/src/project`. One fix, one PR.\n\n## 1. A zero-length rotation on a model, fixture or stock row is accepted\n`project/validate.rs` refuses a zero-norm quaternion only for the WCS row. On a model, fixture or stock row, `model::set_transform` (`model.rs`) uses the identity rotation. It writes a tracing warning but no load note.\n- Evidence: `rotation: [0,0,0,0]` on a model row opens with `notes=[] rot=[0,0,0,1]`.\n- Done means: open refuses a zero-norm or non-finite rotation (or a non-finite translation) on each row kind, by the row's name, before any world write. The error text contains `'<name>' has a non-finite or degenerate placement`.\n\n## 2. Two entity rows with the same name are accepted\n`project/apply.rs` refuses duplicate operation labels, but no check finds duplicate entity names in general. A file with two `Setup1` rows (G54 and G55) opens. `find_by_name` (`model.rs`) keeps the last match, so the post reads G55, and the setup list shows `[\"Setup1\", \"Setup1\"]`.\n- Done means: open refuses a duplicate `name` across all entity rows (also across kinds, e.g. a tool named like a model), before any world write. The error text contains `two entities are named '<name>'`. The existing kind-specific name checks keep speaking first.\n\n## 3. The overwrite guard and the read-only guard use different same-file rules\n`DiskStamp::changed` (`project/disk_stamp.rs`) compares paths with `==`. `read_only::same_file` (`read_only.rs`) canonicalizes them. If the file is opened by one spelling of its path (e.g. `dir/../dir/job.camproj` or a relative path) and saved by another, a write by another program between the two is not found and is overwritten.\n- Evidence: MCP `open_project {\"path\":\"job.camproj\"}`, foreign write, `save_project {\"path\": <absolute>}` gives `isError=false; foreign bytes kept = false`.\n- Done means: `DiskStamp::changed` uses `same_file`. A test opens with one spelling, saves with another after a foreign write, and gets the overwrite refusal.\n\n## Class\nItems 1 and 2: a corrupt file is accepted without a refusal. Close the class with one row-validation pass that runs before any world write. Item 3: two guards with two meanings of \"the same file\". Use one helper."
+ },
+ "camcraft-5610": {
+  "effort": "high",
+  "repo": "Camcraft",
+  "parent": "45e6d9ede6da37977167627d2c61acd8abc36942",
+  "merge": "25025ebff097f5eac3352be8f0f03b5668ae05bc",
+  "tests": [
+   "crates/geometry/tests/dxf.rs",
+   "crates/geometry/tests/sketch_chains_refusals.rs",
+   "crates/geometry/tests/sketch_data.rs"
+  ],
+  "testcmd": "cargo test -p camcraft-geometry --test dxf --test sketch_chains_refusals --test sketch_data --no-fail-fast",
+  "warm": "cargo test -p camcraft-geometry --test dxf --test sketch_chains_refusals --test sketch_data --no-fail-fast --no-run",
+  "scope": [
+   "crates/geometry/src/",
+   "crates/app/src/operation/wire_sketch_arcs.rs"
+  ],
+  "test_dirs": [
+   "crates/geometry/tests/",
+   "crates/app/tests/wire_dxf_selection/"
+  ],
+  "pr_src_files": [
+   "crates/geometry/src/dxf/mod.rs",
+   "crates/geometry/src/dxf/polyline.rs",
+   "crates/geometry/src/dxf/types.rs",
+   "crates/geometry/src/sketch_chains/connect.rs",
+   "crates/app/src/operation/wire_sketch_arcs.rs"
+  ],
+  "source": "NeoTech/Camcraft issue #5610, PR #5668; the issue text is shortened, and its Done-means lines name the refusal texts and keys that the merged tests check",
+  "issue_text": "DXF profile: a segment shorter than the join tolerance rejects its whole chain, and a zero-length polyline segment refuses the whole file\n\nOur DXF outlines come from an offset of a part outline. Two faults:\n\n1. Some outlines have two points 0.002 mm apart. CamCraft rejects each of these closed chains (\"2 rejected\"). On main, the chainer refuses a primitive that is shorter than the join tolerance (`DegenerateSegment`, \"primitive N is shorter than the join tolerance\"; the default tolerance is 0.01 mm). The whole closed loop is then lost, not only the short segment.\n2. When two points of a polyline have the same coordinates in the file, the reader refuses the whole DXF with \"zero-length segment\" (`segment()` in `crates/geometry/src/dxf/entities.rs`).\n\nExpected:\n\n- The chainer removes a segment that is shorter than the join tolerance, and joins its two neighbours at one point. The short segment is still reported by name as a rejected `ChainError::DegenerateSegment { primitive: N }`, but the chain (loop) is kept. A dropped short piece must never bridge a gap wider than the tolerance: the neighbours join only where their own ends lie within the tolerance.\n- The reader removes a zero-length polyline segment (a repeated vertex, also a closed polyline whose last vertex repeats its first), with a note: each skipped segment is counted in the import summary's `skipped` map under the key \"zero-length polyline segment\". The file is not refused.\n- Code that reads the import summary's skipped counts (for example the wire EDM DXF annotation check in crates/app/src/operation/wire_sketch_arcs.rs) must treat a skipped repeated vertex as no geometry and no annotation.\n\nDone means: a test DXF with a closed polyline that has one segment of 0.002 mm and one repeated vertex imports as one closed chain, with a note.\n\nSteps to reproduce:\n\n1. Write a DXF with one closed LWPOLYLINE: (0, 0), (50, 0), (50, 0.002), (50, 30), (0, 30).\n2. `import_dxf` it, then `list_features`. Result: the chain is rejected, and there is no closed chain.\n3. Write a DXF with one closed LWPOLYLINE that repeats a vertex: (0, 0), (50, 0), (50, 0), (50, 30), (0, 30).\n4. `import_dxf` it. Result: the import refuses with \"zero-length segment\"."
+ }
+}

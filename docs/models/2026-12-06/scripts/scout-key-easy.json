@@ -1,0 +1,9 @@
+{
+ "_note": "Answer key written from the code of CamCraft f9f7c6a1d. The questions were written before any model ran; this key file was last saved about two minutes after the first answers came back (see method.md). Score per item: path right = 0.5; line range overlaps the key AND its start is within 5 lines of the key start, or covers the key range with at most 15 extra lines each side (doc comments) = 0.5. 'partial' paths earn the path half only.",
+ "Q1": {"path": "crates/geometry/src/svg/number.rs", "start": 158, "end": 175, "what": "pub(super) fn length"},
+ "Q2": {"path": "crates/app/src/schema.rs", "start": 641, "end": 654, "what": "#[derive(Component)] pub struct GenFailure (doc comment from 636)"},
+ "Q3a": {"path": "crates/app/src/mcp/job.rs", "start": 237, "end": 331, "what": "pub(super) fn list_operation_types"},
+ "Q3b": {"path": "crates/app/src/mcp/tools.rs", "start": 30, "end": 30, "what": "Tool { name: \"list_operation_types\", ... run: job::list_operation_types }"},
+ "Q4": {"path": "crates/app/src/operation/rest_op.rs", "start": 67, "end": 107, "what": "pub(super) fn previous_ops_refusal"},
+ "Q5": {"path": "crates/app/src/commands/operation/generate.rs", "start": 126, "end": 132, "what": "GenerateOperation::still_current", "partial": ["crates/app/src/commands/operation/regenerate.rs"]}
+}
