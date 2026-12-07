@@ -44,7 +44,7 @@ Method and limits are in [docs/clcheck-multiaxis.md](../clcheck-multiaxis.md); t
 
 ### Gouge depth from contact plus axis probes
 
-**Decided.** Depth of a flute piece is the larger of the parry contact depth and, over probe points on its axis that are inside the (oriented, closed) part mesh, the distance to the surface plus the radius.
+**Decided.** Depth of a flute piece is the larger of the parry contact depth and, over probe points on its axis that are inside the (oriented, closed) part mesh, the distance to the surface (a lower bound; the radius is not added, because a tip that only touches a floor across the axis would read the radius as a false gouge, found in review of #79).
 
 **Why.** Seen in a first run: the contact depth of a capsule against a mesh stops growing when the axis crosses the surface and can fall again deeper in, and it reads nothing for a tool wholly inside the part. The probes make a deep gouge deeper than a shallow one.
 

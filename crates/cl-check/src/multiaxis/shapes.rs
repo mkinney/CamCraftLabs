@@ -47,8 +47,6 @@ pub struct Component {
     pub cutting: bool,
     shape: SharedShape,
     local: Pose,
-    /// Radius of the piece, mm.
-    radius: f64,
     /// Points on the axis that must not be inside the part solid.
     probes: Vec<Vector>,
 }
@@ -78,7 +76,6 @@ impl Assembly {
                     Vector::new(0.0, 0.0, ((z0 + z1) / 2.0) as f32),
                     Rotation::from_rotation_x(FRAC_PI_2),
                 ),
-                radius,
                 probes,
             }
         };
@@ -92,7 +89,6 @@ impl Assembly {
                     cutting: true,
                     shape: SharedShape::new(Capsule::new(p(r), p(top), r as f32)),
                     local: Pose::identity(),
-                    radius: r,
                     probes: vec![p(0.0), p(r), p(l / 2.0)],
                 });
             }
@@ -262,12 +258,13 @@ impl Component {
         Ok(c.map(|c| f64::from(c.dist)))
     }
 
-    /// How deep the outline of this piece is inside the solid mesh `o`: for
+    /// A lower bound of how deep this piece is inside the solid mesh `o`: for
     /// the probe points on its axis that are inside, the distance to the
-    /// surface plus the radius, the largest of them. The surface contact
-    /// alone stops growing once the axis crosses the surface (it reads the
-    /// radius) and reads nothing for a tool wholly inside the part; this
-    /// grows steadily with the depth.
+    /// surface, the largest of them. The radius is not added: a tip that only
+    /// touches a floor across the axis must read about zero, not the radius.
+    /// The surface contact alone stops growing once the axis crosses the
+    /// surface and reads nothing for a tool wholly inside the part; this
+    /// keeps growing with the depth.
     pub fn sunk(&self, tool: &Pose, o: &Obstacle) -> f64 {
         let Obstacle::Mesh(m) = o else { return 0.0 };
         let mut depth = 0.0f64;
@@ -275,7 +272,7 @@ impl Component {
             let w = *tool * *p;
             let pr = m.project_point(&Pose::identity(), w, true);
             if pr.is_inside {
-                depth = depth.max(f64::from((pr.point - w).length()) + self.radius);
+                depth = depth.max(f64::from((pr.point - w).length()));
             }
         }
         depth
@@ -284,4 +281,4 @@ impl Component {
 
 #[cfg(test)]
 #[path = "shapes_tests.rs"]
-mod tests;
+pub(crate) mod tests;

@@ -178,6 +178,65 @@ fn a_coarse_chord_tolerance_misses_nothing_the_fine_one_finds_here() {
     assert!(o.stats.poses <= 30, "{}", o.stats.poses);
 }
 
+/// A floor part: a 20 mm box, top face at z=0, and a case on it.
+fn floor_case(tip_z: f64, flute: f64, nc: &str) -> Output {
+    let (mut case, _) = load();
+    case.tool.flute_len = flute;
+    case.tool.kind = crate::multiaxis::shapes::CutterKind::FlatEnd;
+    let d = std::env::temp_dir().join(format!("cl-check-floor-{}-{tip_z}", std::process::id()));
+    std::fs::create_dir_all(&d).expect("dir");
+    std::fs::copy(dir().join("tilthead.mch"), d.join(&case.machine)).expect("mch");
+    let obj = crate::multiaxis::shapes::tests::box_obj([-10.0, -10.0, -20.0], [10.0, 10.0, 0.0]);
+    std::fs::write(d.join(&case.part), obj).expect("obj");
+    case.stock = None;
+    case.fixture.clear();
+    let o = case::run_with(&case, &d, nc).expect("run");
+    let _ = std::fs::remove_dir_all(&d);
+    o
+}
+
+#[test]
+fn a_tip_touching_a_floor_is_not_a_gouge_but_a_tool_inside_the_part_is() {
+    // Upright tool (A0 B0), tip on the floor and 0.002 into it: no finding.
+    for z in [0.0, -0.002] {
+        let o = floor_case(z, 10.0, &format!("G0 X0 Y0 Z{z} A0 B0\nG1 X1 F100\n"));
+        assert!(
+            !o.findings.iter().any(|f| f.kind == Kind::Gouge),
+            "z {z}: {:#?}",
+            summary(&o)
+        );
+    }
+    // Wholly inside (flutes 4 long, 10 below the face): found through `sunk`.
+    let o = floor_case(-10.0, 4.0, "G0 X0 Y0 Z-10 A0 B0\nG1 X1 F100\n");
+    assert!(
+        o.findings.iter().any(|f| f.kind == Kind::Gouge),
+        "{:#?}",
+        summary(&o)
+    );
+}
+
+type Edit = fn(&mut Case);
+
+#[test]
+fn tolerances_that_are_not_finite_and_positive_are_refused() {
+    let (case, nc) = load();
+    let bad: [(&str, Edit); 7] = [
+        ("max_step", |c| c.tolerance.max_step = 0.0),
+        ("chord", |c| c.tolerance.chord = -1.0),
+        ("gouge", |c| c.tolerance.gouge = f64::NAN),
+        ("clearance", |c| c.tolerance.clearance = f64::INFINITY),
+        ("budget", |c| c.tolerance.budget = 0),
+        ("chord", |c| c.tolerance.chord = 0.0),
+        ("max_step", |c| c.tolerance.max_step = f64::NAN),
+    ];
+    for (name, f) in bad {
+        let mut c = case.clone();
+        f(&mut c);
+        let e = case::run_with(&c, &dir(), &nc).expect_err(name);
+        assert!(e.contains(name) && e.contains("tolerance"), "{name}: {e}");
+    }
+}
+
 #[test]
 fn a_budget_that_cannot_be_met_is_an_error() {
     let (mut case, nc) = load();

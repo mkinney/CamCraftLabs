@@ -76,6 +76,24 @@ fn arcs_cycles_and_unknown_feeds_are_refused_by_name() {
 }
 
 #[test]
+fn codes_that_change_the_frame_are_refused_by_name() {
+    let k = kin();
+    for g in [
+        "G68 X0 Y0 R30",
+        "G68.2 X0 Y0 Z0 I0 J0 K0",
+        "G51 X0 Y0 P2",
+        "G52 X5",
+        "G92 X0 Y0",
+        "G49",
+    ] {
+        let e = read(&format!("G0 X0 Y0 Z0 A0 B0\n{g}\n"), &k).expect_err(g);
+        assert!(e.starts_with("line 2:") && e.contains("frame"), "{g}: {e}");
+    }
+    // The cancels are harmless.
+    assert!(read("G69\nG50\nG0 X0 Y0 Z0 A0 B0\n", &k).is_ok());
+}
+
+#[test]
 fn a_three_axis_machine_reads_without_rotary_words() {
     let j = r#"{"kinematics":{"default":{"parts":[{"id":"b","type":"table","parts":[
         {"id":"z","name":"Z","type":"linear","parts":[{"id":"h","type":"head"}]}]}]}}}"#;

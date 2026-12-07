@@ -106,12 +106,12 @@ fn a_tool_wholly_inside_the_part_is_found_by_its_axis_probes() {
     // Flutes 4 long from z=-4 to 0 inside a 20 mm box: more than the radius
     // (3) from every face, so the surface contact alone does not see it. The
     // probe at mid-flute (z=-2) is 8 from the nearest face (the bottom), so
-    // the outline is 8 + 3 inside.
+    // the depth is at least 8.
     let c = &a.parts[0];
     let g = c.gap(&p, &part(), 0.0).expect("q");
     assert!(g.is_none_or(|g| g >= 0.0), "surface contact reads {g:?}");
     assert!(
-        (c.sunk(&p, &part()) - 11.0).abs() < 1e-3,
+        (c.sunk(&p, &part()) - 8.0).abs() < 1e-3,
         "{}",
         c.sunk(&p, &part())
     );
@@ -120,6 +120,20 @@ fn a_tool_wholly_inside_the_part_is_found_by_its_axis_probes() {
         c.sunk(&pose([0.0, 0.0, 20.0], [0.0, 0.0, 1.0]), &part()),
         0.0
     );
+}
+
+#[test]
+fn a_tip_touching_a_floor_is_not_sunk_by_the_radius() {
+    // The tip at the top face, or 0.002 into it: the true depth is about 0.
+    for kind in [CutterKind::FlatEnd, CutterKind::BallNose] {
+        let t = ToolSpec { kind, ..flat(20.0) };
+        let a = Assembly::new(&t).expect("tool");
+        for dz in [0.0, -0.002] {
+            let p = pose([0.0, 0.0, 10.0 + dz], [0.0, 0.0, 1.0]);
+            let d = a.parts[0].sunk(&p, &part());
+            assert!(d < 0.01, "{kind:?} dz {dz}: sunk {d}");
+        }
+    }
 }
 
 #[test]

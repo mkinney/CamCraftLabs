@@ -58,6 +58,29 @@ impl Default for Tol {
     }
 }
 
+impl Tol {
+    /// Refuses a value that is not finite and positive (and a zero budget).
+    pub fn validate(&self) -> Result<(), String> {
+        let v = [
+            ("gouge", self.gouge),
+            ("clearance", self.clearance),
+            ("chord", self.chord),
+            ("max_step", self.max_step),
+        ];
+        for (name, x) in v {
+            if !x.is_finite() || x <= 0.0 {
+                return Err(format!(
+                    "tolerance {name} must be finite and greater than 0, not {x}"
+                ));
+            }
+        }
+        if self.budget == 0 {
+            return Err("tolerance budget must be greater than 0".into());
+        }
+        Ok(())
+    }
+}
+
 /// A fixed solid: `shape` is `box` (`min`, `max`), `cylinder_z` (`base`,
 /// `radius`, `height`) or `obj` (`file`).
 #[derive(Debug, Clone, Deserialize)]
@@ -123,6 +146,7 @@ pub fn run_file(path: &Path) -> Result<(Case, Output), String> {
 /// Runs `case` on the program text `nc` (the case's own files otherwise,
 /// from `dir`): the seeded faults of the tests change only the program.
 pub fn run_with(case: &Case, dir: &Path, nc: &str) -> Result<Output, String> {
+    case.tolerance.validate()?;
     let kin = Kinematics::from_mch(&read(&dir.join(&case.machine))?)?;
     let waypoints = program::read(nc, &kin)?;
     let tool = Assembly::new(&case.tool)?;

@@ -84,7 +84,7 @@ impl Reader {
                 20 | 30 => {
                     return Err("arcs (G2/G3) are not supported by the multi-axis check".into());
                 }
-                170..=190 | 430 | 434 | 435 | 490 | 930 | 940 | 540..=590 => {}
+                170..=190 | 430 | 434 | 435 | 500 | 690 | 930 | 940 | 540..=590 => {}
                 200 => self.scale = 25.4,
                 210 => self.scale = 1.0,
                 900 => self.absolute = true,
@@ -93,6 +93,11 @@ impl Reader {
                 800 => self.motion = None,
                 730 | 740 | 760 | 810..=890 => {
                     return Err(format!("canned cycle G{v} is not supported"));
+                }
+                680 | 682 | 510 | 520 | 920..=923 | 490 => {
+                    return Err(format!(
+                        "G{v} changes the frame the words are read in and is not supported by the multi-axis check"
+                    ));
                 }
                 _ => {}
             }
