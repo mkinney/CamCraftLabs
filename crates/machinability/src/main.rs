@@ -1,0 +1,81 @@
+//! `machinability analyze <file> [options]` and `machinability mcp`. Provenance: our own CLI.
+
+use machinability::settings::parse_directions;
+use machinability::{Settings, analyze_file, mcp};
+use std::process::ExitCode;
+
+const USAGE: &str = "usage:
+  machinability analyze <part.step|part.json> [--format text|json|markdown] [--directions 6|3axis|3+2|+z,-x,..]
+                        [--tool-min-radius MM] [--stock X,Y,Z] [--travel X,Y,Z]
+  machinability mcp          MCP server on stdin and stdout (tool analyze_part)";
+
+fn triple(t: &str) -> Result<[f64; 3], String> {
+    let n: Vec<f64> = t.split(',').filter_map(|x| x.trim().parse().ok()).collect();
+    match n.as_slice() {
+        [x, y, z] => Ok([*x, *y, *z]),
+        _ => Err(format!("'{t}': give X,Y,Z")),
+    }
+}
+
+fn run(args: &[String]) -> Result<(), String> {
+    match args.first().map(String::as_str) {
+        Some("mcp") => mcp::serve(std::io::stdin().lock(), std::io::stdout().lock()),
+        Some("analyze") => {
+            let mut s = Settings::default();
+            let (mut file, mut format) = (None, "text".to_string());
+            let mut it = args[1..].iter();
+            while let Some(a) = it.next() {
+                let mut val =
+                    |name: &str| it.next().cloned().ok_or(format!("{name} needs a value"));
+                match a.as_str() {
+                    "--format" => format = val("--format")?,
+                    "--directions" => s.directions = parse_directions(&val("--directions")?)?,
+                    "--tool-min-radius" => {
+                        s.tool_min_radius = val("--tool-min-radius")?
+                            .parse()
+                            .map_err(|_| "--tool-min-radius: a number")?
+                    }
+                    "--stock" => s.stock = Some(triple(&val("--stock")?)?),
+                    "--travel" => s.travel = Some(triple(&val("--travel")?)?),
+                    f if !f.starts_with("--") && file.is_none() => file = Some(f.to_string()),
+                    other => return Err(format!("unknown argument {other}\n{USAGE}")),
+                }
+            }
+            let file = file.ok_or(USAGE)?;
+            let a = analyze_file(&file, &s)?;
+            match format.as_str() {
+                "json" => println!(
+                    "{}",
+                    serde_json::to_string_pretty(&a).map_err(|e| e.to_string())?
+                ),
+                "markdown" => print!("{}", findings::render_markdown(&a.report.findings)),
+                "text" => {
+                    println!(
+                        "{file}: score {:.0} ({}), {} setup(s) {}",
+                        a.score,
+                        a.verdict,
+                        a.setups,
+                        a.setup_directions.join(" ")
+                    );
+                    for f in &a.report.findings {
+                        println!("{}", findings::render_text(f));
+                    }
+                }
+                other => return Err(format!("unknown format {other}")),
+            }
+            Ok(())
+        }
+        _ => Err(USAGE.to_string()),
+    }
+}
+
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    match run(&args) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("machinability: {e}");
+            ExitCode::from(2)
+        }
+    }
+}

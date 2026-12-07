@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/camcraft-audit", "crates/cl-check", "crates/findings", "crates/formulas", "crates/ncfacts", "crates/nc-lint"]
+members = ["crates/camcraft-audit", "crates/cl-check", "crates/findings", "crates/formulas", "crates/machinability", "crates/ncfacts", "crates/nc-lint", "crates/nc-sim", "crates/review-card", "crates/review-tui"]
 # The CamCraft cross-check needs a local clone of CamCraft; it is its own workspace.
 exclude = ["harness"]
 

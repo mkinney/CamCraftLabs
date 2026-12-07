@@ -114,6 +114,10 @@ fn number(v: &Value, key: &str) -> Option<f64> {
 
 /// Kinds that are not a rotating cutter with flutes (lathe, EDM, cutting-head
 /// and probe tools). Every other kind, milling or drilling, needs a flute length.
+/// Whole kind names are compared (CamCraft's snake_case `ToolKindDto`), never
+/// substrings: `thread_mill`, `thread_mill_single` and `form_mill` are fluted
+/// milling cutters and must not match `thread` or `form`. `bore` and `taper`
+/// are kept as cutters; the catalog run in the decision file confirms that.
 const NOT_FLUTED: [&str; 10] = [
     "turning",
     "groove",
@@ -130,7 +134,7 @@ const NOT_FLUTED: [&str; 10] = [
 fn is_cutter(tool: &Value) -> bool {
     tool["kind"]
         .as_str()
-        .is_some_and(|k| !NOT_FLUTED.iter().any(|n| k.contains(n)))
+        .is_some_and(|k| !NOT_FLUTED.contains(&k))
 }
 
 fn check_tool(label: &str, name: &str, tool: &Value, used: bool) -> Vec<Finding> {

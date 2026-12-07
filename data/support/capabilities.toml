@@ -1,0 +1,112 @@
+# Machine types and capabilities (CamCraftLabs#40, the owner's addition of 2026-12-06).
+#
+# Each capability maps to one feature of the support rows (NeoTech/Camcraft#5162's
+# feature list, FEATURES in support/supportlib.py), or says `no_test_yet = true`
+# (the page then shows "no test yet" for it). A test checks that each capability
+# does exactly one of the two. Max rpm and the travels X/Y/Z are numbers, not
+# capabilities: a machine row stores them as `max_rpm` and `travels`.
+
+types = [
+  "mill (VMC)", "mill (HMC)", "router", "lathe", "mill-turn", "swiss",
+  "wire EDM", "sinker EDM", "plasma", "laser", "waterjet",
+]
+
+[[capability]]
+name = "3-axis"
+group = "axes"
+feature = "3-axis-contour"
+
+[[capability]]
+name = "4th axis (indexing)"
+group = "axes"
+feature = "4-axis"
+
+[[capability]]
+name = "4th axis (simultaneous)"
+group = "axes"
+feature = "4-axis"
+
+[[capability]]
+name = "3+2"
+group = "axes"
+feature = "5-axis"
+
+[[capability]]
+name = "5-axis simultaneous"
+group = "axes"
+feature = "5-axis"
+
+[[capability]]
+name = "live tooling"
+group = "axes"
+no_test_yet = true
+
+[[capability]]
+name = "Y axis (lathe)"
+group = "axes"
+no_test_yet = true
+
+[[capability]]
+name = "sub spindle"
+group = "axes"
+no_test_yet = true
+
+[[capability]]
+name = "C axis"
+group = "axes"
+no_test_yet = true
+
+[[capability]]
+name = "B axis"
+group = "axes"
+no_test_yet = true
+
+[[capability]]
+name = "wire taper"
+group = "axes"
+feature = "wire-taper"
+
+[[capability]]
+name = "manual tool change"
+group = "tooling"
+no_test_yet = true
+
+[[capability]]
+name = "automatic tool changer"
+group = "tooling"
+no_test_yet = true
+
+[[capability]]
+name = "tool length probe or setter"
+group = "tooling"
+feature = "probe"
+
+[[capability]]
+name = "spindle orientation"
+group = "tooling"
+no_test_yet = true
+
+[[capability]]
+name = "work probe"
+group = "probing"
+feature = "probe"
+
+[[capability]]
+name = "rigid tapping"
+group = "cutting"
+feature = "tap"
+
+[[capability]]
+name = "through-spindle coolant"
+group = "cutting"
+no_test_yet = true
+
+[[capability]]
+name = "flood, mist or air"
+group = "cutting"
+no_test_yet = true
+
+[[capability]]
+name = "high-speed look-ahead"
+group = "cutting"
+no_test_yet = true

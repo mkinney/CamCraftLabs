@@ -1,0 +1,33 @@
+     Cloning v0.30.0
+    Building camcraft-gcode v0.30.0 (current)
+    Checking camcraft-gcode v0.30.0 -> v0.30.0 (assume minor change)
+     Checked [   0.018s] 208 checks: 208 pass, 71 skip
+     Summary no semver update required
+    Checking camcraft-post v0.30.0 -> v0.30.0 (assume minor change)
+     Checked [   0.038s] 208 checks: 206 pass, 2 fail, 0 warn, 71 skip
+
+--- failure constructible_struct_adds_field: struct exhaustively constructible through public API adds field ---
+
+Description:
+A pub struct that could be exhaustively constructed with a literal using only public API has a new pub field, breaking existing exhaustive literals.
+        ref: https://doc.rust-lang.org/reference/expressions/struct-expr.html
+
+Failed in:
+  field AxisLimits.stroke in crates/post/src/machine/def.rs:49
+  field AxisLimits.stroke in crates/post/src/machine/def.rs:49
+  field Machine.change_drop in crates/post/src/machine/def.rs:168
+
+--- failure function_missing: pub fn removed or renamed ---
+
+Description:
+A publicly-visible function cannot be imported by its prior path.
+
+Failed in:
+  function camcraft_post::old_name, previously in file crates/post/src/lib.rs:12
+
+--- failure enum_variant_added: enum variant added on exhaustive enum ---
+
+Description:
+A publicly-visible enum without #[non_exhaustive] has a new variant.
+
+     Summary semver requires new major version: 3 major and 0 minor checks failed

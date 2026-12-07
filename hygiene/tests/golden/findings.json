@@ -1,0 +1,483 @@
+{
+ "findings": [
+  {
+   "location": {
+    "block": null,
+    "detail": "column 5",
+    "file": "docs/a.md",
+    "line": 3
+   },
+   "no_safe_suggestion": null,
+   "rule_id": "typos/misspelling",
+   "severity": "note",
+   "suggestions": [
+    {
+     "confidence": "unsure",
+     "fix": "Write `receive`.",
+     "trade_off": "The word may be a CAM term, a name or a code identifier; check before changing."
+    },
+    {
+     "confidence": "unsure",
+     "fix": "If `recieve` is right, add it to the word list (typos.toml, default.extend-words).",
+     "trade_off": "The word is then accepted everywhere in the project."
+    }
+   ],
+   "tool": "hygiene-typos",
+   "what": "`recieve` looks like a misspelling.",
+   "why": {
+    "limit": null,
+    "measured": null,
+    "source": {
+     "document": "typos documentation",
+     "ncfact": null,
+     "page": null
+    },
+    "text": "Misspelt words in docs and comments make search miss and make the text harder to trust."
+   }
+  },
+  {
+   "location": {
+    "block": null,
+    "detail": "foo 1.0.0",
+    "file": "Cargo.lock",
+    "line": null
+   },
+   "no_safe_suggestion": null,
+   "rule_id": "audit/vulnerability",
+   "severity": "unsafe",
+   "suggestions": [
+    {
+     "confidence": "sure",
+     "fix": "Update `foo` to >=1.2.3.",
+     "trade_off": "A newer version can need code changes or pull other updates."
+    }
+   ],
+   "tool": "hygiene-audit",
+   "what": "foo 1.0.0: Foo leaks memory (RUSTSEC-0000-0001).",
+   "why": {
+    "limit": null,
+    "measured": null,
+    "source": {
+     "document": "RustSec advisory RUSTSEC-0000-0001",
+     "ncfact": null,
+     "page": null
+    },
+    "text": "A published security advisory affects a locked dependency."
+   }
+  },
+  {
+   "location": {
+    "block": null,
+    "detail": "bar 0.3.0",
+    "file": "Cargo.lock",
+    "line": null
+   },
+   "no_safe_suggestion": "No patched version is published; replace the crate or accept the risk in writing.",
+   "rule_id": "audit/vulnerability",
+   "severity": "unsafe",
+   "suggestions": [],
+   "tool": "hygiene-audit",
+   "what": "bar 0.3.0: Bar is broken (RUSTSEC-0000-0002).",
+   "why": {
+    "limit": null,
+    "measured": null,
+    "source": {
+     "document": "RustSec advisory RUSTSEC-0000-0002",
+     "ncfact": null,
+     "page": null
+    },
+    "text": "A published security advisory affects a locked dependency."
+   }
+  },
+  {
+   "location": {
+    "block": null,
+    "detail": "baz 2.0.0",
+    "file": "Cargo.lock",
+    "line": null
+   },
+   "no_safe_suggestion": "The right step depends on whether the code path is used; check the advisory text.",
+   "rule_id": "audit/unmaintained",
+   "severity": "note",
+   "suggestions": [],
+   "tool": "hygiene-audit",
+   "what": "baz 2.0.0 is unmaintained: baz is unmaintained (RUSTSEC-0000-0003).",
+   "why": {
+    "limit": null,
+    "measured": null,
+    "source": {
+     "document": "RustSec advisory RUSTSEC-0000-0003",
+     "ncfact": null,
+     "page": null
+    },
+    "text": "The crate is flagged by the advisory database, but no exploit is published."
+   }
+  },
+  {
+   "location": {
+    "block": null,
+    "detail": "qux 0.1.0",
+    "file": "Cargo.lock",
+    "line": null
+   },
+   "no_safe_suggestion": "The right step depends on whether the code path is used; check the advisory text.",
+   "rule_id": "audit/yanked",
+   "severity": "costly",
+   "suggestions": [],
+   "tool": "hygiene-audit",
+   "what": "qux 0.1.0 is yanked: the crate is yanked (yanked).",
+   "why": {
+    "limit": null,
+    "measured": null,
+    "source": {
+     "document": "RustSec advisory yanked",
+     "ncfact": null,
+     "page": null
+    },
+    "text": "The crate is flagged by the advisory database, but no exploit is published."
+   }
+  },
+  {
+   "location": {
+    "block": null,
+    "detail": "foo 1.0.0",
+    "file": "Cargo.lock",
+    "line": null
+   },
+   "no_safe_suggestion": "The fix is a policy decision (allow, replace or pin); the owner decides.",
+   "rule_id": "deny/source-not-allowed",
+   "severity": "costly",
+   "suggestions": [],
+   "tool": "hygiene-deny",
+   "what": "detected 'git' source not explicitly allowed",
+   "why": {
+    "limit": null,
+    "measured": null,
+    "source": {
+     "document": "cargo-deny documentation",
+     "ncfact": null,
+     "page": null
+    },
+    "text": "A dependency comes from a registry or git source that the policy does not list."
+   }
+  },
+  {
+   "location": {
+    "block": null,
+    "detail": "bar 0.2.0",
+    "file": "Cargo.lock",
+    "line": null
+   },
+   "no_safe_suggestion": "The fix is a policy decision (allow, replace or pin); the owner decides.",
+   "rule_id": "deny/duplicate",
+   "severity": "note",
+   "suggestions": [],
+   "tool": "hygiene-deny",
+   "what": "found 2 duplicate entries for crate 'bar'",
+   "why": {
+    "limit": null,
+    "measured": null,
+    "source": {
+     "document": "cargo-deny documentation",
+     "ncfact": null,
+     "page": null
+    },
+    "text": "Two versions of one crate are built, which costs build time and binary size."
+   }
+  },
+  {
+   "location": {
+    "block": null,
+    "detail": "license-not-encountered",
+    "file": "Cargo.toml",
+    "line": null
+   },
+   "no_safe_suggestion": "The fix is a policy decision (allow, replace or pin); the owner decides.",
+   "rule_id": "deny/license-not-encountered",
+   "severity": "note",
+   "suggestions": [],
+   "tool": "hygiene-deny",
+   "what": "license was not encountered",
+   "why": {
+    "limit": null,
+    "measured": null,
+    "source": {
+     "document": "cargo-deny documentation",
+     "ncfact": null,
+     "page": null
+    },
+    "text": "The allow list names a licence that no dependency uses."
+   }
+  },
+  {
+   "location": {
+    "block": null,
+    "detail": "mine 0.1.0",
+    "file": "Cargo.lock",
+    "line": null
+   },
+   "no_safe_suggestion": "The fix is a policy decision (allow, replace or pin); the owner decides.",
+   "rule_id": "deny/unlicensed",
+   "severity": "costly",
+   "suggestions": [],
+   "tool": "hygiene-deny",
+   "what": "a valid license expression could not be retrieved for the crate",
+   "why": {
+    "limit": null,
+    "measured": null,
+    "source": {
+     "document": "cargo-deny documentation",
+     "ncfact": null,
+     "page": null
+    },
+    "text": "A crate has no licence that the tool can read, so we cannot say if it is allowed."
+   }
+  },
+  {
+   "location": {
+    "block": null,
+    "detail": "https://example.invalid/gone",
+    "file": "docs/a.md",
+    "line": null
+   },
+   "no_safe_suggestion": null,
+   "rule_id": "lychee/not-found",
+   "severity": "note",
+   "suggestions": [
+    {
+     "confidence": "sure",
+     "fix": "Update or remove the link.",
+     "trade_off": "A moved page may need a new search for the right URL."
+    },
+    {
+     "confidence": "unsure",
+     "fix": "If the site blocks automated requests, add the URL to the exclude list in lychee.toml.",
+     "trade_off": "The link is then never checked again."
+    }
+   ],
+   "tool": "hygiene-lychee",
+   "what": "Link https://example.invalid/gone did not answer as expected (Rejected status code: 404 Not Found).",
+   "why": {
+    "limit": null,
+    "measured": null,
+    "source": {
+     "document": "lychee documentation",
+     "ncfact": null,
+     "page": null
+    },
+    "text": "A broken link sends the reader nowhere; a moved manual page loses its source."
+   }
+  },
+  {
+   "location": {
+    "block": null,
+    "detail": "file://docs/missing.png",
+    "file": "docs/a.md",
+    "line": null
+   },
+   "no_safe_suggestion": null,
+   "rule_id": "lychee/missing-file",
+   "severity": "note",
+   "suggestions": [
+    {
+     "confidence": "sure",
+     "fix": "Update or remove the link.",
+     "trade_off": "A moved page may need a new search for the right URL."
+    },
+    {
+     "confidence": "unsure",
+     "fix": "If the site blocks automated requests, add the URL to the exclude list in lychee.toml.",
+     "trade_off": "The link is then never checked again."
+    }
+   ],
+   "tool": "hygiene-lychee",
+   "what": "Link file://docs/missing.png did not answer as expected (File not found. Check if file exists and path is correct).",
+   "why": {
+    "limit": null,
+    "measured": null,
+    "source": {
+     "document": "lychee documentation",
+     "ncfact": null,
+     "page": null
+    },
+    "text": "A broken link sends the reader nowhere; a moved manual page loses its source."
+   }
+  },
+  {
+   "location": {
+    "block": null,
+    "detail": "https://example.invalid/slow",
+    "file": "README.md",
+    "line": null
+   },
+   "no_safe_suggestion": null,
+   "rule_id": "lychee/timeout",
+   "severity": "note",
+   "suggestions": [
+    {
+     "confidence": "sure",
+     "fix": "Update or remove the link.",
+     "trade_off": "A moved page may need a new search for the right URL."
+    },
+    {
+     "confidence": "unsure",
+     "fix": "If the site blocks automated requests, add the URL to the exclude list in lychee.toml.",
+     "trade_off": "The link is then never checked again."
+    }
+   ],
+   "tool": "hygiene-lychee",
+   "what": "Link https://example.invalid/slow did not answer as expected (Timeout).",
+   "why": {
+    "limit": null,
+    "measured": null,
+    "source": {
+     "document": "lychee documentation",
+     "ncfact": null,
+     "page": null
+    },
+    "text": "A broken link sends the reader nowhere; a moved manual page loses its source."
+   }
+  },
+  {
+   "location": {
+    "block": null,
+    "detail": "camcraft-post",
+    "file": "crates/post/src/machine/def.rs",
+    "line": 49
+   },
+   "no_safe_suggestion": null,
+   "rule_id": "semver/constructible_struct_adds_field",
+   "severity": "costly",
+   "suggestions": [
+    {
+     "confidence": "sure",
+     "fix": "Keep the old form beside the new one (or mark the struct #[non_exhaustive] first).",
+     "trade_off": "Callers keep working, but the old form stays to maintain."
+    },
+    {
+     "confidence": "sure",
+     "fix": "Accept the break and say so in the release notes of the next cut.",
+     "trade_off": "Callers must change their code."
+    }
+   ],
+   "tool": "hygiene-semver",
+   "what": "camcraft-post: field AxisLimits.stroke: struct exhaustively constructible through public API adds field.",
+   "why": {
+    "limit": null,
+    "measured": null,
+    "source": {
+     "document": "cargo-semver-checks lint constructible_struct_adds_field",
+     "ncfact": null,
+     "page": null
+    },
+    "text": "A public API changed in a way that breaks code that uses the crate."
+   }
+  },
+  {
+   "location": {
+    "block": null,
+    "detail": "camcraft-post",
+    "file": "crates/post/src/machine/def.rs",
+    "line": 168
+   },
+   "no_safe_suggestion": null,
+   "rule_id": "semver/constructible_struct_adds_field",
+   "severity": "costly",
+   "suggestions": [
+    {
+     "confidence": "sure",
+     "fix": "Keep the old form beside the new one (or mark the struct #[non_exhaustive] first).",
+     "trade_off": "Callers keep working, but the old form stays to maintain."
+    },
+    {
+     "confidence": "sure",
+     "fix": "Accept the break and say so in the release notes of the next cut.",
+     "trade_off": "Callers must change their code."
+    }
+   ],
+   "tool": "hygiene-semver",
+   "what": "camcraft-post: field Machine.change_drop: struct exhaustively constructible through public API adds field.",
+   "why": {
+    "limit": null,
+    "measured": null,
+    "source": {
+     "document": "cargo-semver-checks lint constructible_struct_adds_field",
+     "ncfact": null,
+     "page": null
+    },
+    "text": "A public API changed in a way that breaks code that uses the crate."
+   }
+  },
+  {
+   "location": {
+    "block": null,
+    "detail": "camcraft-post",
+    "file": "crates/post/src/lib.rs",
+    "line": 12
+   },
+   "no_safe_suggestion": null,
+   "rule_id": "semver/function_missing",
+   "severity": "costly",
+   "suggestions": [
+    {
+     "confidence": "sure",
+     "fix": "Keep the old form beside the new one (or mark the struct #[non_exhaustive] first).",
+     "trade_off": "Callers keep working, but the old form stays to maintain."
+    },
+    {
+     "confidence": "sure",
+     "fix": "Accept the break and say so in the release notes of the next cut.",
+     "trade_off": "Callers must change their code."
+    }
+   ],
+   "tool": "hygiene-semver",
+   "what": "camcraft-post: function camcraft_post::old_name: pub fn removed or renamed.",
+   "why": {
+    "limit": null,
+    "measured": null,
+    "source": {
+     "document": "cargo-semver-checks lint function_missing",
+     "ncfact": null,
+     "page": null
+    },
+    "text": "A public API changed in a way that breaks code that uses the crate."
+   }
+  },
+  {
+   "location": {
+    "block": null,
+    "detail": "camcraft-post",
+    "file": "Cargo.toml",
+    "line": null
+   },
+   "no_safe_suggestion": null,
+   "rule_id": "semver/enum_variant_added",
+   "severity": "costly",
+   "suggestions": [
+    {
+     "confidence": "sure",
+     "fix": "Keep the old form beside the new one (or mark the struct #[non_exhaustive] first).",
+     "trade_off": "Callers keep working, but the old form stays to maintain."
+    },
+    {
+     "confidence": "sure",
+     "fix": "Accept the break and say so in the release notes of the next cut.",
+     "trade_off": "Callers must change their code."
+    }
+   ],
+   "tool": "hygiene-semver",
+   "what": "camcraft-post: (no location given): enum variant added on exhaustive enum.",
+   "why": {
+    "limit": null,
+    "measured": null,
+    "source": {
+     "document": "cargo-semver-checks lint enum_variant_added",
+     "ncfact": null,
+     "page": null
+    },
+    "text": "A public API changed in a way that breaks code that uses the crate."
+   }
+  }
+ ],
+ "schema_version": 1
+}

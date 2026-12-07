@@ -1,0 +1,305 @@
+{
+  "schema_version": 1,
+  "findings": [
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.return-value",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `replace changer_length -> Result<Option<f64>, String> with Ok(None)` (a safety path: `post`).",
+      "location": {
+        "file": "crates/post/src/machine/parse_parts.rs",
+        "line": 138,
+        "block": "match ts.and_then(|t| t.get(key)) {",
+        "detail": "fn changer_length"
+      },
+      "why": {
+        "text": "The tests pass when the whole body of `changer_length` is replaced by the value `Ok(None)`, so no test checks what this function returns.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test that calls the function (directly or through its caller) and checks the result in a case where it is not `Ok(None)`.",
+          "trade_off": "The test may need a fixture; it pins the function's result.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.return-value",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `replace changer_length -> Result<Option<f64>, String> with Ok(Some(0.0))` (a safety path: `post`).",
+      "location": {
+        "file": "crates/post/src/machine/parse_parts.rs",
+        "line": 138,
+        "block": "match ts.and_then(|t| t.get(key)) {",
+        "detail": "fn changer_length"
+      },
+      "why": {
+        "text": "The tests pass when the whole body of `changer_length` is replaced by the value `Ok(Some(0.0))`, so no test checks what this function returns.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test that calls the function (directly or through its caller) and checks the result in a case where it is not `Ok(Some(0.0))`.",
+          "trade_off": "The test may need a fixture; it pins the function's result.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.return-value",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `replace changer_length -> Result<Option<f64>, String> with Ok(Some(1.0))` (a safety path: `post`).",
+      "location": {
+        "file": "crates/post/src/machine/parse_parts.rs",
+        "line": 138,
+        "block": "match ts.and_then(|t| t.get(key)) {",
+        "detail": "fn changer_length"
+      },
+      "why": {
+        "text": "The tests pass when the whole body of `changer_length` is replaced by the value `Ok(Some(1.0))`, so no test checks what this function returns.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test that calls the function (directly or through its caller) and checks the result in a case where it is not `Ok(Some(1.0))`.",
+          "trade_off": "The test may need a fixture; it pins the function's result.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.return-value",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `replace changer_length -> Result<Option<f64>, String> with Ok(Some(-1.0))` (a safety path: `post`).",
+      "location": {
+        "file": "crates/post/src/machine/parse_parts.rs",
+        "line": 138,
+        "block": "match ts.and_then(|t| t.get(key)) {",
+        "detail": "fn changer_length"
+      },
+      "why": {
+        "text": "The tests pass when the whole body of `changer_length` is replaced by the value `Ok(Some(-1.0))`, so no test checks what this function returns.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test that calls the function (directly or through its caller) and checks the result in a case where it is not `Ok(Some(-1.0))`.",
+          "trade_off": "The test may need a fixture; it pins the function's result.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.arithmetic",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `replace * with + in changer_length` (a safety path: `post`).",
+      "location": {
+        "file": "crates/post/src/machine/parse_parts.rs",
+        "line": 140,
+        "block": "Some(v) => match v.as_f64().map(|x| x * f) {",
+        "detail": "fn changer_length"
+      },
+      "why": {
+        "text": "The tests pass when `*` is changed to `+`, so no test would notice a wrong formula here.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test whose expected value is worked out by hand from this formula, with inputs that make `*` and `+` differ (not zero, not one).",
+          "trade_off": "A hand-worked value is a good pin, but it fixes the formula; write the working in a comment.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.arithmetic",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `replace * with / in changer_length` (a safety path: `post`).",
+      "location": {
+        "file": "crates/post/src/machine/parse_parts.rs",
+        "line": 140,
+        "block": "Some(v) => match v.as_f64().map(|x| x * f) {",
+        "detail": "fn changer_length"
+      },
+      "why": {
+        "text": "The tests pass when `*` is changed to `/`, so no test would notice a wrong formula here.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test whose expected value is worked out by hand from this formula, with inputs that make `*` and `/` differ (not zero, not one).",
+          "trade_off": "A hand-worked value is a good pin, but it fixes the formula; write the working in a comment.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.logic",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `replace && with || in changer_length` (a safety path: `post`).",
+      "location": {
+        "file": "crates/post/src/machine/parse_parts.rs",
+        "line": 141,
+        "block": "Some(x) if x.is_finite() && x >= 0.0 => Ok(Some(x)),",
+        "detail": "fn changer_length"
+      },
+      "why": {
+        "text": "The tests pass when `&&` is changed to `||`: no test makes exactly one of the two conditions true, so each condition is not checked on its own.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add two tests: one where only the first condition holds, one where only the second holds.",
+          "trade_off": "Two small tests; they pin the current truth table.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.comparison",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `replace >= with < in changer_length` (a safety path: `post`).",
+      "location": {
+        "file": "crates/post/src/machine/parse_parts.rs",
+        "line": 141,
+        "block": "Some(x) if x.is_finite() && x >= 0.0 => Ok(Some(x)),",
+        "detail": "fn changer_length"
+      },
+      "why": {
+        "text": "The tests pass when the comparison `>=` is changed to `<`, so no test has an input where the two give a different answer. The limit that the comparison guards is not checked.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test with a value on each side of the limit, so that the two comparisons differ.",
+          "trade_off": "A small test; it pins today's behaviour at the limit.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.other",
+      "severity": "note",
+      "what": "No test fails when the code is changed as `replace match guard x.is_finite() && x >= 0.0 with true in changer_length` (a safety path: `post`).",
+      "location": {
+        "file": "crates/post/src/machine/parse_parts.rs",
+        "line": 141,
+        "block": "Some(x) if x.is_finite() && x >= 0.0 => Ok(Some(x)),",
+        "detail": "fn changer_length"
+      },
+      "why": {
+        "text": "The tests pass when the code is changed as `replace match guard x.is_finite() && x >= 0.0 with true in changer_length`, so no test checks this line.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test that fails with this change: one whose result depends on this line.",
+          "trade_off": "Depends on the line; the finding does not say what the line is for.",
+          "confidence": "unsure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.other",
+      "severity": "note",
+      "what": "No test fails when the code is changed as `replace match guard x.is_finite() && x >= 0.0 with false in changer_length` (a safety path: `post`).",
+      "location": {
+        "file": "crates/post/src/machine/parse_parts.rs",
+        "line": 141,
+        "block": "Some(x) if x.is_finite() && x >= 0.0 => Ok(Some(x)),",
+        "detail": "fn changer_length"
+      },
+      "why": {
+        "text": "The tests pass when the code is changed as `replace match guard x.is_finite() && x >= 0.0 with false in changer_length`, so no test checks this line.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test that fails with this change: one whose result depends on this line.",
+          "trade_off": "Depends on the line; the finding does not say what the line is for.",
+          "confidence": "unsure"
+        }
+      ],
+      "no_safe_suggestion": null
+    }
+  ]
+}

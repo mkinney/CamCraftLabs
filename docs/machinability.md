@@ -1,0 +1,77 @@
+# machinability
+
+Rates how easy a part is to mill on a 3-axis mill, and says why, with the place of each problem (CamCraftLabs#33). Findings are in the shared form of CamCraftLabs#34. Decisions: [decisions/33-machinability.md](decisions/33-machinability.md).
+
+## Use
+
+```sh
+docker build -t camcraftlabs-step-reader tools/step-reader      # once; the STEP reader (OpenCascade, separate program)
+cargo build --release -p machinability
+target/release/machinability analyze part.step                   # text; --format json|markdown
+target/release/machinability analyze part.step --directions +z,-x --tool-min-radius 3 --stock 80,60,30 --travel 300,200,200
+target/release/machinability mcp                                 # MCP server on stdio, tool analyze_part
+```
+
+A `.json` file in the reader form (`data/machinability/parts/*.brep.json`) is analyzed without the container. `MACHINABILITY_READER` replaces the `docker run` command (for a host that has the `OCP` Python package; it gets `- 0.1` as arguments and the STEP text on stdin). `.solidcraft` files are not read yet: export STEP from SolidCraft.
+
+MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?)` returns: `score`, `verdict`, `setups`, `setup_directions`, `deductions`, `report` (the findings) and `marks` (the faces and the point of each finding, in the same order, for a picture).
+
+## Settings and defaults
+
+| Setting | Default | Meaning |
+|---|---|---|
+| directions | `6` | `6` axis directions (re-clamping allowed), `3axis` (+Z only), `3+2` (6 axes and 12 diagonals), or a list `+z,-x` |
+| tool_min_radius | 1.0 mm | smallest tool radius in use; also the room beside a wall that a tool needs |
+| max_depth_ratio | 4 | pocket depth to width, inside radius depth to diameter |
+| min_wall | 1.0 mm | thinner walls and floors are flagged |
+| max_wall_ratio | 12 | wall height to thickness |
+| max_hole_ratio | 5 | hole depth to diameter |
+| spacing | 1.0 mm | sample grid on the surface |
+| machine_stock_faces | false | the faces of the stock block (planar, on the bounding box) need no tool |
+| stock, travel | none | part must fit, in some orientation |
+
+The limits are rules of thumb. They are settings, and the rules table says so.
+
+## Rules (first set)
+
+| Rule id | Check | Severity |
+|---|---|---|
+| MACH-SHARP-CORNER | concave edge of two planes along a tool axis, closed void, zero radius | will fail |
+| MACH-SMALL-RADIUS | inside arc radius below `tool_min_radius` | costly |
+| MACH-UNDERCUT | face (part) that no allowed direction reaches | will fail (98% or more unreachable), else costly |
+| MACH-SETUPS | smallest number of directions that reach every face | note (2), costly (3 or more) |
+| MACH-DEEP-NARROW | pocket or slot: depth to width over `max_depth_ratio` | costly |
+| MACH-DEEP-RADIUS | inside radius: depth to diameter over `max_depth_ratio` | costly |
+| MACH-THIN-WALL | thickness under `min_wall`, or height to thickness over `max_wall_ratio` | costly |
+| MACH-HOLE-DEEP | depth to diameter over `max_hole_ratio` | costly |
+| MACH-HOLE-SIZE | diameter is not a common drill size | note |
+| MACH-HOLE-FLAT-BOTTOM | blind hole with a flat bottom | note |
+| MACH-HOLE-SLANTED | hole starts on a face that is not square to its axis | costly |
+| MACH-STOCK, MACH-TRAVEL | part larger than stock or machine travel | will fail |
+
+Texts, fixes with their trade-offs and sources are in `data/machinability/rules.json`. The sources are named by book and chapter; the page numbers are not yet checked (`source_checked: false`).
+
+## Score
+
+100 minus the weight of each rule that fires (will fail 25, costly 8, note 2); a repeat of one rule adds a quarter of its weight, and one rule costs at most twice its weight. A `will fail` finding caps the score at 39 and the verdict is "impossible on 3-axis as designed". Above 89 is "easy", above 69 "moderate", else "hard". The weights are in `rules.json`.
+
+## Test parts
+
+`tools/step-reader/make_parts.py` writes the parts; `data/machinability/expected.json` has the expected findings of each:
+
+| Part | Expected |
+|---|---|
+| clean | no findings, score 100 |
+| sharp_corner | 4 x MACH-SHARP-CORNER (square pocket) |
+| undercut | 10 x MACH-UNDERCUT (a closed T-slot; the face with normal -Z is among them) |
+| deep_slot | MACH-DEEP-NARROW, 2 x MACH-DEEP-RADIUS (3 mm wide, 20 mm deep) |
+| thin_wall | MACH-THIN-WALL (1 mm rib, 15 mm high) |
+| deep_hole | MACH-HOLE-DEEP, MACH-HOLE-FLAT-BOTTOM (D4, 24 mm) |
+| odd_hole | MACH-HOLE-SIZE, MACH-HOLE-SLANTED (D6.3 on a 20 degree ramp) |
+| three_setups | MACH-SETUPS: 3 setups (+Z, -Y, +X) |
+
+Tests: `cargo test -p machinability` (parts from the stored reader output, settings, MCP). `MACHINABILITY_DOCKER_TESTS=1 cargo test -p machinability --test step_reader` runs the STEP files through the container.
+
+## Limits
+
+Reachability is by point probes on a mesh, not by a swept tool, so it is a screen, not a proof: it does not model tool length, holder collision or tool diameter beyond the smallest-radius clearance beside walls. Thin cylindrical walls, small features and engraving, and a picture are not done yet.

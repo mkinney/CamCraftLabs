@@ -1,6 +1,6 @@
 """Turn an accepted support-report issue form into a row of data/support/support.toml.
 
-Provenance: our own tool for CamCraftLabs#39; the row fields are NeoTech/Camcraft#5162.
+Provenance: our own tool for CamCraftLabs#39 and #40; the row fields are NeoTech/Camcraft#5162.
 A person accepts a report: this script only prepares the row, and a pull request
 that a person reviews adds it. It prints the row by default and writes only with
 --write. It validates the whole file with the rules of supportlib before it writes.
@@ -10,6 +10,10 @@ that a person reviews adds it. It prints the row by default and writes only with
 The form cannot ask for Native or Pending. A report for an older post file
 (its hash is not the current one) is added only with --older-post: a person decides.
 No e-mail address is stored: the tester and the notes are checked for one.
+
+A machine, control or material typed by hand does not fail the report. The script prints the nearest
+known names (a spelling variant), and with --write also records the machine as a candidate in
+data/support/candidates.toml (vendor, model, control, the issue number; no name of a person).
 """
 
 import argparse
@@ -20,64 +24,52 @@ import tomllib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import formlib as fl
+import statuslib as st
 import supportlib as sl
+from formlib import IntakeError  # noqa: F401  (re-exported: tests and callers use intake.IntakeError)
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "support"
 
-# The form labels (.github/ISSUE_TEMPLATE/support-report.yml) and the row fields.
-LABELS = {
-    "Post": "post", "Machine": "machine", "Control model": "control", "NC software": "nc_software",
-    "Feature": "feature", "Tier": "tier", "Evidence": "evidence", "CamCraft release": "release",
-    "Post file hash (SHA-256)": "post_hash", "Tester": "tester", "Notes": "notes",
-}
+ORDER = ["Post", *fl.MACHINE_LABELS, "Feature", "Tier", "Evidence", "Material", "Material not on the list",
+         "CamCraft release", "Post file hash (SHA-256)", "Tester", "Notes", "Before you send"]
+# The form labels and the row fields they fill directly.
+LABELS = {"Post": "post", "Feature": "feature", "Tier": "tier", "Evidence": "evidence",
+          "CamCraft release": "release", "Post file hash (SHA-256)": "post_hash", "Tester": "tester",
+          "Notes": "notes", "NC software version": "nc_software"}
 
 
-class IntakeError(Exception):
-    pass
+class Lists:
+    """The data that the pick lists come from."""
+
+    def __init__(self, d):
+        d = Path(d)
+        _c, self.posts = sl.load_posts(d / "posts.toml")
+        _m, self.machines = st.load_machines(d / "machines.toml")
+        self.types, self.caps = st.load_capabilities(d / "capabilities.toml")
+        self.cap_names = {c["name"] for c in self.caps}
+        self.families = st.load_materials(d / "materials.toml")
+        self.materials = st.material_options(self.families)
+        self.controls = st.controls(self.posts, d.parent / "ncfacts")
+        self.candidates = st.load_candidates(d / "candidates.toml") if (d / "candidates.toml").exists() else []
 
 
 def parse_form(body):
-    """Read the form's `### Label` sections, splitting only at the form's own labels.
-
-    The labels are taken in form order; Notes runs up to `### Before you send` (or the
-    end), so a `### ` line inside the Notes text stays Notes text. A label that appears
-    twice, or out of order, is refused: the body is not an untouched form.
-    """
-    text = body.replace("\r\n", "\n")
-    order = list(LABELS) + ["Before you send"]
-    heads = [(m.start(), m.end(), m.group(1).strip())
-             for m in re.finditer(r"^### +(.+?)\s*$", text, flags=re.M)]
-    sections, nxt = {}, 0  # nxt: index in `order` of the next label we accept
-    marks = []
-    for start, end, label in heads:
-        if label not in order:
-            continue  # free text inside a field (only Notes can hold it)
-        idx = order.index(label)
-        if any(l == label for _, _, l in marks):
-            raise IntakeError(f"the section '{label}' appears twice: the body was edited, a person must look")
-        if idx < nxt:
-            raise IntakeError(f"the section '{label}' is out of order: the body was edited, a person must look")
-        # text between two known labels belongs to the first; only Notes may hold a '### ' line
-        marks.append((start, end, label))
-        nxt = idx + 1
-    for i, (start, end, label) in enumerate(marks):
-        stop = marks[i + 1][0] if i + 1 < len(marks) else len(text)
-        value = text[end:stop].strip()
-        if label != "Notes" and re.search(r"^### ", value, flags=re.M):
-            raise IntakeError(f"the section '{label}' holds a '### ' line: the body was edited, a person must look")
-        sections[label] = "" if value == "_No response_" else value
-    return sections
+    return fl.parse_form(body, ORDER)
 
 
-def to_row(sections, issue, older_post):
-    missing = [lab for lab in LABELS if lab not in sections]
-    if missing:
-        raise IntakeError(f"the form has no section {missing}: is this a support report?")
+def to_row(s, issue, older_post, lists):
+    """Return (row, machine, control entry); raise IntakeError when a field is not what the form allows."""
+    fl.need(s, ORDER[:-1])
     row = {}
     for lab, field in LABELS.items():
-        value = sections[lab]
+        value = s[lab]
         row[field] = value.strip() if field == "notes" else " ".join(value.split())
+    machine = fl.resolve_machine(s, lists.machines, lists.types, lists.cap_names)
+    control, control_unknown, control_sugg = fl.resolve_control(s, lists.controls)
+    row.update(machine=machine["machine"], control=control, machine_type=machine["type"],
+               capabilities=machine["capabilities"], materials=[fl.resolve_material(s, lists.materials)])
     row["post_hash"] = row["post_hash"].lower()
     if row["tier"] in ("Native", "Pending"):
         raise IntakeError(f"the form cannot ask for {row['tier']}; a maintainer sets it in the pull request")
@@ -85,30 +77,66 @@ def to_row(sections, issue, older_post):
         row["notes"] = (row["notes"] + "\n" if row["notes"] else "") + f"report: CamCraftLabs#{issue}"
     if older_post:
         row["older_post"] = True
-    return row
+    return row, machine, (control, control_unknown, control_sugg)
 
 
 def toml_block(row):
     lines = ["[[report]]"]
     for k in sl.FIELDS:
         lines.append(f"{k} = {json.dumps(row[k], ensure_ascii=False)}")
+    for k in ("machine_type", "capabilities", "materials"):
+        if k in row:
+            lines.append(f"{k} = {json.dumps(row[k], ensure_ascii=False)}")
     if row.get("older_post"):
         lines.append("older_post = true")
     return "\n".join(lines) + "\n"
 
 
-def accept(body, issue, older_post, support_path, posts_path):
-    """Return (new text of support.toml, row), or raise IntakeError with every problem."""
-    _commit, posts = sl.load_posts(posts_path)
-    row = to_row(parse_form(body), issue, older_post)
+def candidate_text(lists, machine, control, issue):
+    """The new candidates.toml text for a machine that is not on the list, or None.
+
+    A machine that is on the list is never a candidate, whatever control was typed
+    (check_candidates rejects it). The text is checked with the candidate rules before it is returned.
+    """
+    if not machine["unknown"] or issue is None:
+        return None
+    entry = dict(vendor=machine["vendor"], model=machine["model"], control=control, type=machine["type"],
+                 capabilities=machine["capabilities"])
+    text = st.candidate_toml(st.register_candidate(lists.candidates, entry, f"CamCraftLabs#{issue}"))
+    problems = st.check_candidates(tomllib.loads(text).get("candidate", []), lists.machines, lists.types, lists.caps)
+    if problems:
+        raise IntakeError("\n".join(str(p) for p in problems))
+    return text
+
+
+def accept(body, issue, older_post, support_path, d=DATA):
+    """Return (support text, candidates text or None, row, notes), or raise IntakeError with every problem.
+
+    `notes` are lines for the person: spelling suggestions and differences from the machine file.
+    """
+    lists = Lists(d)
+    row, machine, (control, control_unknown, control_sugg) = to_row(parse_form(body), issue, older_post, lists)
     current = sl.read_text(support_path)
     if issue is not None and re.search(rf"report: CamCraftLabs#{issue}\b", current):
         raise IntakeError(f"issue {issue} is already in support.toml (report: CamCraftLabs#{issue})")
     new = current.rstrip("\n") + "\n\n" + toml_block(row)
-    problems = sl.check_rows(tomllib.loads(new).get("report", []), posts)
+    reports = tomllib.loads(new).get("report", [])
+    problems = sl.check_rows(reports, lists.posts) + st.check_report_picks(reports, lists.types, lists.caps, lists.families)
     if problems:
         raise IntakeError("\n".join(str(p) for p in problems))
-    return new, row
+    notes = []
+    if machine["suggestions"]:
+        notes.append(f"machine typed by hand; nearest known names: {machine['suggestions']}")
+    if control_sugg:
+        notes.append(f"control typed by hand; nearest known names: {control_sugg}")
+    if machine["differences"]:
+        notes.append(f"capabilities differ from the machine file (a candidate change, not applied): {machine['differences']}")
+    cands = candidate_text(lists, machine, control, issue)
+    if cands is not None:
+        notes.append("recorded as a candidate machine in candidates.toml")
+    elif control_unknown and not machine["unknown"]:
+        notes.append("control typed by hand on a machine that is on the list: not recorded as a candidate")
+    return new, cands, row, notes
 
 
 def main():
@@ -122,12 +150,16 @@ def main():
     body = Path(args.body).read_text(encoding="utf-8") if args.body else sys.stdin.read()
     d = Path(args.data)
     try:
-        new, row = accept(body, args.issue, args.older_post, d / "support.toml", d / "posts.toml")
+        new, cands, row, notes = accept(body, args.issue, args.older_post, d / "support.toml", d)
     except IntakeError as e:
         print(f"not accepted:\n{e}", file=sys.stderr)
         raise SystemExit(1)
+    for n in notes:
+        print(f"note: {n}", file=sys.stderr)
     if args.write:
         (d / "support.toml").write_text(new, encoding="utf-8")
+        if cands is not None:
+            (d / "candidates.toml").write_text(cands, encoding="utf-8")
         print(f"added a row for {row['post']} / {row['feature']} to {d / 'support.toml'}", file=sys.stderr)
     else:
         print(toml_block(row))

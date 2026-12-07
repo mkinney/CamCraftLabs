@@ -81,6 +81,10 @@ fn other_milling_kinds_need_a_flute_length_too() {
         "counterbore",
         "t_slot",
         "dovetail",
+        "thread_mill",
+        "thread_mill_single",
+        "form_mill",
+        "taper",
     ] {
         let mut t = tool("T", 1);
         t["tool"]["kind"] = json!(kind);

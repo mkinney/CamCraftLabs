@@ -1,0 +1,31 @@
+# Proposed cargo-deny config for CamCraft (CamCraftLabs#56). Original work.
+# Licences, bans and sources only; advisories are read by cargo-audit.
+# Made from the triage of the baseline run (docs/hygiene-baseline.md). The
+# entries marked "owner decides" are policy, not noise: CamCraft's
+# maintainer says yes or no at fold-in.
+[licenses]
+allow = [
+  "MIT", "Apache-2.0", "Apache-2.0 WITH LLVM-exception", "BSD-2-Clause", "BSD-3-Clause",
+  "ISC", "Zlib", "Unicode-3.0", "0BSD", "BSL-1.0", "OFL-1.1", "Ubuntu-font-1.0",
+  "CDLA-Permissive-2.0",
+]
+confidence-threshold = 0.8
+
+# owner decides: the SolidCraft brand assets (fonts, logo) in one crate
+[[licenses.exceptions]]
+crate = "solidcraft-look"
+allow = ["LicenseRef-SolidCraft-Brand"]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "allow"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+# owner decides: the two git dependencies of the UI and the kernel
+allow-git = [
+  "https://github.com/tangency-labs/solidcraft",
+  "https://github.com/NeoTech/solidcore",
+]

@@ -1,0 +1,14 @@
+# Replay set of the mutation check (CamCraftLabs#55): "CamCraft PR, merge commit".
+# The first five are the PRs of the earlier trial (B-mutation-trial); the trial's
+# reviews named the test gaps of #5825 and #5679.
+5825 000180b82
+5743 52e846dce
+5679 5077a2239
+5647 ce5a5e8c6
+5593 3ecefe4b7
+5748 961e15977
+5267 2f75a12c3
+5816 49a77a95a
+5383 94f1f4c7b
+5668 25025ebff
+5513 38f47037f

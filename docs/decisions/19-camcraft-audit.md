@@ -55,3 +55,7 @@
 - The real run against a pull-request build of `camcraft-cli mcp` (open, generate, post, save, audit), and the pull-request watcher.
 - A real CamCraft with the server added (the guide is written from CamCraft's source; the key name in `prefs.json` must be checked in a build).
 - A bounded line reader in `rpc.rs`.
+
+## PRJ-TOOL-04 scope (review fix)
+
+The rule compares whole snake_case tool kinds against a list of non-fluted kinds (lathe, EDM, cutting-head, probe). `thread_mill`, `thread_mill_single` and `form_mill` are fluted cutters and are covered; the test pins them. `bore` and `taper` count as cutters. The clean-catalog check (`CAMCRAFT_CATALOG`) was run on the merged head against the CamCraft catalog: no findings.

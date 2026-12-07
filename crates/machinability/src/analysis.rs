@@ -1,0 +1,135 @@
+//! Runs all checks on a part and scores it. Provenance: our own scoring (data/machinability/rules.json weights).
+
+use crate::access::{self, Access};
+use crate::brep::Brep;
+use crate::geom::{Mesh, V};
+use crate::rules::{Hit, Rules, rules};
+use crate::settings::{Settings, label};
+use crate::{corners, holes, stock, walls};
+use findings::{Finding, Report, Severity};
+use serde::Serialize;
+use std::collections::BTreeMap;
+
+/// What the picture marks for one finding (same order as the findings).
+#[derive(Debug, Clone, Serialize)]
+pub struct Mark {
+    pub rule_id: String,
+    pub faces: Vec<usize>,
+    pub at: V,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Deduction {
+    pub rule_id: String,
+    pub count: usize,
+    pub points: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Analysis {
+    pub file: String,
+    /// 0 to 100. Capped when the part cannot be made as designed.
+    pub score: f64,
+    pub verdict: String,
+    pub setups: usize,
+    pub setup_directions: Vec<String>,
+    pub bbox_size: V,
+    pub volume: f64,
+    pub deductions: Vec<Deduction>,
+    pub report: Report,
+    pub marks: Vec<Mark>,
+}
+
+pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String> {
+    let rules = rules()?;
+    let mesh = Mesh::from_brep(brep);
+    if mesh.tris.is_empty() {
+        return Err(format!("{file}: the part has no surface mesh"));
+    }
+    let acc: Access = access::compute(&mesh, s);
+    let set = acc.setups(brep, s);
+    let mut hits: Vec<Hit> = Vec::new();
+    hits.extend(corners::sharp(&rules, brep, &mesh, &acc, s));
+    hits.extend(corners::radii(&rules, brep, s));
+    hits.extend(access::undercuts(&rules, brep, &acc, s));
+    hits.extend(access::setups_hit(&rules, brep, &set, s));
+    hits.extend(walls::deep(&rules, brep, &mesh, &acc, s));
+    hits.extend(walls::thin(&rules, brep, &mesh, &acc, s));
+    hits.extend(holes::check(&rules, brep, s));
+    hits.extend(stock::check(&rules, brep, s));
+    for h in &mut hits {
+        h.finding.location.file = Some(file.to_string());
+    }
+    hits.sort_by_key(|h| h.finding.severity);
+    let (score, deductions) = score(&rules, hits.iter().map(|h| &h.finding));
+    let impossible = hits
+        .iter()
+        .any(|h| h.finding.severity == Severity::WillFail);
+    let (lo, hi) = brep.bbox();
+    let marks = hits
+        .iter()
+        .map(|h| Mark {
+            rule_id: h.finding.rule_id.clone(),
+            faces: h.faces.clone(),
+            at: h.at,
+        })
+        .collect();
+    Ok(Analysis {
+        file: file.into(),
+        score: if impossible {
+            score.min(rules.weights.impossible_score_cap)
+        } else {
+            score
+        },
+        verdict: verdict(impossible, score),
+        setups: set.len(),
+        setup_directions: set.iter().map(|&k| label(s.directions[k])).collect(),
+        bbox_size: [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]],
+        volume: brep.volume,
+        deductions,
+        report: Report::new(hits.into_iter().map(|h| h.finding).collect()),
+        marks,
+    })
+}
+
+fn verdict(impossible: bool, score: f64) -> String {
+    if impossible {
+        "impossible on 3-axis as designed".into()
+    } else if score >= 90.0 {
+        "easy".into()
+    } else if score >= 70.0 {
+        "moderate".into()
+    } else {
+        "hard".into()
+    }
+}
+
+/// 100 minus the weight of each finding by severity; a repeat of the same rule counts a
+/// quarter, and the total of one rule is at most twice its weight.
+fn score<'a>(r: &Rules, findings: impl Iterator<Item = &'a Finding>) -> (f64, Vec<Deduction>) {
+    let w = &r.weights;
+    let mut by_rule: BTreeMap<&str, (usize, f64)> = BTreeMap::new();
+    for f in findings {
+        let weight = match f.severity {
+            Severity::Unsafe | Severity::WillFail => w.will_fail,
+            Severity::Costly => w.costly,
+            Severity::Note => w.note,
+        };
+        let e = by_rule.entry(f.rule_id.as_str()).or_insert((0, weight));
+        e.0 += 1;
+        e.1 = e.1.max(weight);
+    }
+    let mut total = 0.0;
+    let mut list = Vec::new();
+    for (id, (n, weight)) in by_rule {
+        let points =
+            (weight * (1.0 + w.repeat_factor * (n as f64 - 1.0))).min(weight * w.repeat_cap);
+        total += points;
+        list.push(Deduction {
+            rule_id: id.into(),
+            count: n,
+            points,
+        });
+    }
+    ((100.0 - total).max(0.0), list)
+}
