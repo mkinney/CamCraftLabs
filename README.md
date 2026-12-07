@@ -6,8 +6,8 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 
 | Utility | What it does | State |
 |---|---|---|
-| [`nc-lint`](#nc-lint) | Checks a posted NC program against the rules of its control, and compares it with an independent interpreter | Pilot, nightly lane and five rule sets merged (CamCraftLabs#1, #7). More controls remain (CamCraftLabs#9); the Grbl read-back is a spike that stopped (CamCraftLabs#26) |
-| [`findings`](#findings-shared-form) | The one report form that all tools share | Merged (CamCraftLabs#34) |
+| [`nc-lint`](#nc-lint) | Checks a posted NC program against the rules of its control, and compares it with an independent interpreter | Pilot, nightly lane and five rule sets merged (CamCraftLabs#1, #7). More controls remain (CamCraftLabs#9); the Grbl read-back stopped after the spike; CamCraftLabs#26 stays open |
+| [`findings`](#findings-shared-form) | The one report form that all tools share | Merged; the formula checks remain (CamCraftLabs#34) |
 | [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | Merged: 96 controls. More controls and the merge tools remain (CamCraftLabs#2) |
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | Part 1 merged (CamCraftLabs#6) |
 | [`camcraft-audit`](#camcraft-audit) | An MCP server that audits posted programs and saved projects | `audit_nc` and a first `audit_project` merged. `audit_toolpath` and more project rules remain (CamCraftLabs#19) |
@@ -22,6 +22,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) | Prototype, local page only (CamCraftLabs#39) |
 | [`support-status`](#support-status) | Where each post and machine stands, and how a user can help | Merged, local page only (CamCraftLabs#40) |
 | [`discord-bot`](#discord-bot) | Slash commands on Discord for the merged tools | Local test endpoint only, not deployed (CamCraftLabs#44) |
+| [`graphify-import`](#graphify-import) | Reads a local graphify code graph and links ncfacts to the code that names them | First slice merged (reader, linker; CamCraftLabs#58) |
 
 Other folders: [`data/`](#data) (facts, formulas, references, support, test parts and the schema) and [`docs/council/`, `docs/velocity/`](#council-reports).
 
@@ -61,11 +62,11 @@ target/release/nc-lint lane <camcraft-checkout> --faults lane/seeded-faults.toml
 
 ### Findings (shared form)
 
-Every tool reports a finding in one form (crate `findings`): what and where, why it matters (with the source and, when measured, the value against the limit), severity (`unsafe`, `will fail`, `costly`, `note`), suggestions with their trade-offs (or the reason that no safe fix exists), and a stable rule id. `nc-lint lint --format text|markdown|json` prints it. Example, for `G01 X5` with no feed rate set (Fanuc 0i-F rule set):
+Every tool reports a finding in one form (crate `findings`): what and where, why it matters (with the source and, when measured, the value against the limit), severity (`unsafe`, `will fail`, `costly`, `note`), suggestions with their trade-offs (or the reason that no safe fix exists), and a stable rule id. `nc-lint lint --format text|markdown|json` prints it. Example, for `G01 X5.` with no feed rate set (Fanuc 0i-F rule set):
 
 ```
 a.nc:1: will fail [FANUC-0IF-MC-03] G01 without a F word in this or an earlier block
-    block: G01 X5
+    block: G01 X5.
     why: A G01 cutting move needs a feed rate. F is modal, but the first G01 must have an F in it or earlier; otherwise the control stops with an alarm.
     source: D74F-0210-PB11-02.1-2018 p.99
     suggestion 1: Add an F word to this block or an earlier one.
@@ -203,6 +204,7 @@ DISCORD_PUBLIC_KEY=<64 hex characters> cargo run -p discord-bot -- serve --root 
 ```
 
 Decisions: [docs/decisions/44-discord-bot.md](docs/decisions/44-discord-bot.md).
+
 ### support-status
 
 Next to the tiers: `data/support/status.toml` holds, for each shipped post, its stage, what is missing and the help asks (air cut, measured part, control check, machine data, manual pages, review), each with what we send, what we need, the time and a safety note. `python3 -I support/ask_message.py <ask id>` prints a ready-to-send message (it sends nothing). The report form and the "I can help" form use pick lists (vendor, model, control, machine type, capabilities, material) with "Other (type it)"; machines that users type become candidates in `data/support/candidates.toml`. The local page filters machines by type, capability, vendor, control, tier, stage and material. The public data names no person. See [`docs/support-status.md`](docs/support-status.md).
@@ -221,6 +223,15 @@ Next to the tiers: `data/support/status.toml` holds, for each shipped post, its 
 
 Two rounds in which many AI models answered one brief about CamCraft work: [`docs/council/2026-12-06/`](docs/council/2026-12-06/council-report.md) (shift-left ideas, CamCraftLabs#5) and [`docs/velocity/2026-12-06/`](docs/velocity/2026-12-06/council-report.md) (velocity, CamCraftLabs#28). Each has the brief, every answer and the data. They are notes, not decisions; decisions are in [`docs/decisions/`](docs/decisions/README.md).
 
+### graphify-import
+
+Reads the `graph.json` of a local `graphify-out/` folder (refuses a bad one with a clear error) and links ncfacts to code nodes that name the same G or M code. The graph is local input only and is never committed. Usage and limits are in `docs/graphify-import.md`.
+
+```sh
+cargo run -p graphify-import -- check <graphify-out>
+cargo run -p graphify-import -- link --graph <graphify-out> --facts data/ncfacts [--control haas-ngc-mill]
+```
+
 ## Words and acronyms
 
 | Term | Meaning |
@@ -235,6 +246,7 @@ Two rounds in which many AI models answered one brief about CamCraft work: [`doc
 | Golden | A stored, reviewed output file that a test compares with new output |
 | Gouge | A cut into the finished part that should not happen |
 | GPL, LGPL | Copyleft open-source licences: code under them that is copied or linked brings their terms with it. We only run such tools as separate programs |
+| graphify | A tool that builds a graph of a code repository (files, functions, calls, concepts) in a local `graphify-out/` folder. `graphify-import` reads that graph and links it to ncfacts and, later, to a kb. The graph is local input, never published |
 | kb | A library of manuals and other documents with search, from which ncfacts are taken. A user's own kb stays on the user's computer |
 | MCP | Model Context Protocol: the interface that agents use to drive CamCraft without its window |
 | MSRV | Minimum supported Rust version (1.95, the same as CamCraft) |
