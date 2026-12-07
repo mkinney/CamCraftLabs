@@ -11,8 +11,8 @@ use camcraft_tools::turning_data::rpm_at;
 use formulas as f;
 use std::f64::consts::PI;
 
-/// Two values "agree" when they differ by no more than floating-point noise.
-const AGREE: f64 = 1e-9;
+// Two values "agree" when they differ by no more than floating-point noise.
+use formulas::check::AGREE;
 
 fn scallop() -> Vec<Row> {
     // CamCraft: stepover for a cusp tolerance. Oracle: the exact inverse, and the cusp
@@ -223,9 +223,16 @@ fn camcraft_against_formulas() {
         .filter(|g| g.iter().all(|r| r.agrees(AGREE)))
         .count();
     println!("formulas agreeing: {agreeing}/{}", groups.len());
-    // The harness reports; it fails only when a comparison could not be made at all.
-    assert!(
-        rows.iter().all(|r| r.cases > 0 && r.max_rel.is_finite()),
-        "a comparison produced NaN"
-    );
+    // Each difference as a finding in the shared form (CamCraftLabs#34). The harness
+    // reports; it fails only when a comparison could not be made at all.
+    let comparisons: Vec<_> = rows.iter().map(Row::comparison).collect();
+    let list = formulas::check::findings(&comparisons, AGREE)
+        .unwrap_or_else(|e| panic!("a comparison could not be made: {e}"));
+    for f in &list {
+        println!("{}", findings::render_text(f));
+    }
+    if let Ok(path) = std::env::var("FORMULA_FINDINGS_JSON") {
+        let json = findings::Report::new(list).to_json().expect("findings json");
+        std::fs::write(&path, json).unwrap_or_else(|e| panic!("{path}: {e}"));
+    }
 }

@@ -1,8 +1,79 @@
-# Known differences between the Grbl simulator (Grbl 1.1h, grbl-sim) and the
-# posts of the Grbl family. Behaviour of Grbl is from its public v1.1 wiki;
-# nothing is copied from its source.
+# Known differences between the Grbl parser (Grbl 1.1h, the validator of
+# grbl-sim) and the posts of the Grbl family. Behaviour of Grbl is from its
+# public v1.1 wiki; nothing is copied from its source.
 #
-# The simulator prints `error:N`, not a message. A simulator error is noise
-# when its text starts with `message` and its block either holds the G or M
-# code `code` (exact: G59 does not match G59.1) or starts with `block_start`.
-# Each entry needs exactly one of the two, so no entry can match every block.
+# The validator prints `error:N`, not a message. An error is noise when its
+# text starts with `message` and its block either holds the G or M code `code`
+# (exact: G59 does not match G59.1) or starts with `block_start`. Each entry
+# needs exactly one of the two, so no entry can match every block.
+#
+# Every entry below is Grbl error 20 ("unsupported or invalid G-code
+# command"): Grbl 1.1 has a short list of codes, and other controls of the
+# family run more (each reason names the facts file). The list was written from the first full run over the
+# goldens of CamCraft `main` (CamCraftLabs#26). The lint rule sets (`grbl`
+# with `allowed_codes`, the others by their own facts) still catch these codes
+# on the post that must not write them: noise only keeps the Grbl 1.1 parser's
+# refusal of another control's code from counting as a finding.
+
+[[noise]]
+id = "tool-change-m6"
+message = "error:20"
+code = "M6"
+class = "dialect"
+reason = "Grbl 1.1 has no tool change M6. grblHAL runs it (data/ncfacts/grblhal.jsonl, M6 is_a tool change) and so does the Carvera (data/ncfacts/carvera.jsonl, M6 is_a automatic tool change)."
+
+[[noise]]
+id = "mist-m7"
+message = "error:20"
+code = "M7"
+class = "dialect"
+reason = "Grbl 1.1 builds without M7 by default (data/ncfacts/grbl.jsonl: needs the ENABLE_M7 compile option). The Carvera runs M7 as airflow on (data/ncfacts/carvera.jsonl)."
+
+[[noise]]
+id = "path-mode-g64"
+message = "error:20"
+code = "G64"
+class = "dialect"
+reason = "Grbl 1.1 has no path-blending modes G61 and G64. TinyG runs G61, G61.1 and G64."
+
+[[noise]]
+id = "retract-g98"
+message = "error:20"
+code = "G98"
+class = "dialect"
+reason = "Grbl 1.1 has no canned cycles and no retract mode G98. grblHAL runs canned cycles with G98 and G99."
+
+[[noise]]
+id = "retract-g99"
+message = "error:20"
+code = "G99"
+class = "dialect"
+reason = "Grbl 1.1 has no canned cycles and no retract mode G99. grblHAL runs canned cycles with G98 and G99."
+
+[[noise]]
+id = "cycle-g73"
+message = "error:20"
+code = "G73"
+class = "dialect"
+reason = "Grbl 1.1 has no canned cycles. grblHAL runs the peck drill cycle G73."
+
+[[noise]]
+id = "cycle-g81"
+message = "error:20"
+code = "G81"
+class = "dialect"
+reason = "Grbl 1.1 has no canned cycles. grblHAL runs the drill cycle G81."
+
+[[noise]]
+id = "cycle-g82"
+message = "error:20"
+code = "G82"
+class = "dialect"
+reason = "Grbl 1.1 has no canned cycles. grblHAL runs the dwell drill cycle G82."
+
+[[noise]]
+id = "cycle-g83"
+message = "error:20"
+code = "G83"
+class = "dialect"
+reason = "Grbl 1.1 has no canned cycles. grblHAL runs the peck drill cycle G83."

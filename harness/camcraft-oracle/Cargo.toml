@@ -13,6 +13,7 @@ publish = false
 
 [dependencies]
 formulas = { path = "../../crates/formulas" }
+findings = { path = "../../crates/findings" }
 camcraft-tools = { path = "../../scratch/camcraft/crates/tools" }
 camcraft-motion = { path = "../../scratch/camcraft/crates/motion" }
 camcraft-geometry = { path = "../../scratch/camcraft/crates/geometry" }

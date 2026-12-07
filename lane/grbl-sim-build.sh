@@ -1,18 +1,21 @@
 #!/bin/sh
 # Runs INSIDE the throwaway container of lane/grbl-readback.sh (CamCraftLabs#26).
-# Builds the Grbl simulator `grbl-sim` (GPL) from the public Grbl v1.1h sources
-# and makes two small build-time edits that a headless run needs. Nothing here
-# is linked into or copied into our crates: the simulator stays a separate
-# program in its container.
+# Builds the validator `gvalidate.exe` of the Grbl simulator project `grbl-sim`
+# (GPL) from the public Grbl v1.1h sources. The validator links Grbl's own
+# G-code parser and answers each line as Grbl does (`ok` or `error:N`), with no
+# serial port and no clock. Nothing here is linked into or copied into our
+# crates: the program stays a separate program in its container.
 #
-#   1. platform_ns(): on a current gcc the double-to-uint32 conversion of the
-#      clock reading is undefined and gives a constant, so the simulated time
-#      never advances and the simulator never answers. The edit does the same
-#      sum in 64-bit integers.
-#   2. print_steps(): the simulator ends when it has read the last byte and the
-#      state is idle, which can be between two blocks, before the planner has
-#      run them. The edit also waits until the planner and the input buffer are
-#      empty.
+# Three small build-time edits (sed lines; no patch text is kept):
+#   1. The validator stops at the first error. The edit lets it go on, so that
+#      every line gets its answer.
+#   2. The validator sets no state, so a dwell, a program end or a spindle
+#      change waits for a planner that never runs. The edit puts Grbl in its
+#      own check mode (`$C`): the parser runs every line and plans no motion.
+#   3. After each answer the validator prints the parser's position (mm, machine
+#      coordinates) on stderr as `POS x y z`. lane/grbl-validate-run.sh turns
+#      these into the positions that the comparison reads.
+# The build also needs `-fcommon` (duplicate definitions on a current gcc).
 #
 # Pinned sources (full commit ids): Grbl 1.1h and grbl-sim master of 2019.
 set -eu
@@ -25,10 +28,17 @@ git clone -q https://github.com/grbl/grbl-sim.git /gr/grbl/grbl-sim
 git -C /gr/grbl/grbl-sim checkout -q "$SIM"
 cd /gr/grbl/grbl-sim
 
-sed -i 's/timestamp = ts.tv_sec\*1e9+ts.tv_nsec;/timestamp = (uint32_t)((uint64_t)ts.tv_sec*1000000000ULL+(uint64_t)ts.tv_nsec);/' platform_LINUX.c
-grep -q '1000000000ULL' platform_LINUX.c
-sed -i 's/if (sim.exit == exit_REQ \&\& sys.state < STATE_HOMING ) {/if (sim.exit == exit_REQ \&\& sys.state < STATE_HOMING \&\& plan_get_current_block() == NULL \&\& serial_get_rx_buffer_count() == 0) {/' grbl_interface.c
-grep -q 'serial_get_rx_buffer_count() == 0' grbl_interface.c
-make FLAGS="-g -O2 -fcommon" >/dev/null 2>&1
-test -x grbl_sim.exe
-echo built grbl-sim "$SIM" on grbl "$GRBL"
+grep -q 'orig_report_status_message(status_code);' validator.c
+sed -i 's|orig_report_status_message(status_code);|orig_report_status_message(status_code); fprintf(stderr, "POS %.6f %.6f %.6f\\n", gc_state.position[0], gc_state.position[1], gc_state.position[2]);|' validator.c
+grep -q 'POS %.6f' validator.c
+sed -i '/exit_code = status_code;/{n;s/sys.abort = 1;//;}' validator.c
+if sed -n '/exit_code = status_code;/{n;p;}' validator.c | grep -q abort; then
+  echo "the abort edit did not apply" >&2
+  exit 1
+fi
+grep -q '^  protocol_main_loop();' validator.c
+sed -i 's|^  protocol_main_loop();|  sys.state = STATE_CHECK_MODE; protocol_main_loop();|' validator.c
+grep -q 'sys.state = STATE_CHECK_MODE' validator.c
+make FLAGS="-g -O2 -fcommon" gvalidate 2>&1 | tail -n 20
+test -x gvalidate.exe
+echo built gvalidate "$SIM" on grbl "$GRBL"
