@@ -8,13 +8,13 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 |---|---|---|
 | [`nc-lint`](#nc-lint) | Checks a posted NC program against the rules of its control, and compares it with an independent interpreter | Pilot, nightly lane and rule sets for Fanuc, Haas, PathPilot, LinuxCNC, Grbl, Mach4 merged (CamCraftLabs#1, #7, #9); Sinumerik 840D sl / 828D in review (CamCraftLabs#9). Heidenhain remains (CamCraftLabs#9); the Grbl read-back stopped after the spike; CamCraftLabs#26 stays open |
 | [`nclint-web`](docs/nclint-web.md) | nc-lint as a static web page (WebAssembly): paste or drop a program, pick the control, get findings with document and page; nothing is uploaded | Built and tested in CI, not deployed: publishing needs the CamCraft maintainer's OK (CamCraftLabs#27) |
-| [`findings`](#findings-shared-form) | The one report form that all tools share | nc-lint, cl-check, machinability and the formula checks emit it. Open (CamCraftLabs#34): nc-lint guidance (why, impact, suggest) exists for 2 of 8 rule sets (FANUC 0i-F, Haas NGC); grbl, grblhal, linuxcnc, mach4, sinumerik-840d and tormach-pathpilot (90 of 110 rules) still print "no guidance written yet"; the review-tui and web pages read the JSON form (CamCraftLabs#31, #27) |
+| [`findings`](#findings-shared-form) | The one report form that all tools share | nc-lint, cl-check, machinability and the formula checks emit it. Open (CamCraftLabs#34): nc-lint guidance (why, impact, suggest) exists for 2 of 9 hand-written rule sets (FANUC 0i-F, Haas NGC); grbl, grblhal, linuxcnc, mach4, sinumerik-840d, tinyg and tormach-pathpilot (98 rules) and the generated `rules/generated/linuxcnc.toml` (10 rules) still print "no guidance written yet" (108 rules in all); the review-tui and web pages read the JSON form (CamCraftLabs#31, #27) |
 | [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | Merged: 96 controls. More controls and the merge tools remain (CamCraftLabs#2) |
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | Part 1 merged (CamCraftLabs#6) |
 | [`camcraft-audit`](#camcraft-audit) | An MCP server that audits posted programs and saved projects | `audit_nc` and `audit_project` (13 rules) merged. `audit_toolpath` and more project rules (value ranges with citations, stick-out, documentation) remain (CamCraftLabs#19) |
 | [`nc-sim`](#nc-sim) | Data-driven simulator of an NC control; first machine Tormach 770MX | Step 1 merged. Steps 2 to 5 remain (CamCraftLabs#46) |
 | [`cl-check`](#cl-check) | Independent gouge check of 3-axis toolpaths | Pilot merged ([report](docs/clcheck-report.md)). 3+2 and indexed 4th axis: first slice merged, lathe (`cl-check lathe`) in review (CamCraftLabs#22). Simultaneous 4/5-axis (`cl-check multiaxis`, parry3d): first slice in review (CamCraftLabs#23) |
-| [`offset-check`](#offset-check) | Independent check of CamCraft's 2D offsets against Clipper2 and i_overlay | First slice in review: slot case, hard cases, seeded faults (CamCraftLabs#24); pockets and contours remain |
+| [`offset-check`](#offset-check) | Independent check of CamCraft's 2D offsets against Clipper2 and i_overlay | Slot case, hard cases, seeded faults merged (CamCraftLabs#24); first-part pocket in review; contours and open pockets remain |
 | [`never-crash`](#never-crash) | Property and fuzz tests for CamCraft's never-crash rule | Merged, runs nightly (CamCraftLabs#25) |
 | [`mutation-check`](#mutation-check) | Asks whether the tests of a CamCraft PR would notice a wrong changed line | Merged (CamCraftLabs#55) |
 | [`hygiene`](#hygiene) | Links, spelling, licences, advisories and semver checks over a CamCraft ref | Merged, with a [baseline report](docs/hygiene-baseline.md) (CamCraftLabs#56) |
@@ -62,7 +62,7 @@ python3 -I pilot/run-pilot.py <camcraft-checkout> rs274-output.txt              
 target/release/nc-lint lane <camcraft-checkout> --faults lane/seeded-faults.toml --faults lane/seeded-faults-controls.toml --report lane-report.md
 ```
 
-**Grbl read-back.** The Grbl rule set is merged. A read-back with a Grbl simulator was tried and stopped, because the simulator's output was not reliable ([decision](docs/decisions/26-grbl-readback.md), CamCraftLabs#26).
+**Grbl read-back.** The Grbl, grblHAL and TinyG rule sets are merged ([decision](docs/decisions/26-tinyg-rules.md)). FluidNC and Carvera have none yet. A read-back with a Grbl simulator was tried and stopped, because the simulator's output was not reliable ([decision](docs/decisions/26-grbl-readback.md), CamCraftLabs#26).
 
 ### Findings (shared form)
 
@@ -177,13 +177,13 @@ Simultaneous 4/5-axis (first slice): `cl-check multiaxis --case pilot/clcheck/mu
 
 ### offset-check
 
-Offsets a region by the tool radius plus the stock to leave with two references, Clipper2 (`clipper2-rust`) and `i_overlay`, and compares the result with a candidate path: Hausdorff distance, missing or extra loops, wrong loop direction. Arcs are sampled on the true arc. It runs ten generated hard cases (thin slots, islands near walls, a self-touching loop, very small arcs, an offset larger than the feature), the `2d/slots` catalog case of CamCraft (read only), and three seeded faults that must be caught. A difference gets numbers and an SVG picture; it is a finding for review and is not filed on CamCraft without the owner's OK.
+Offsets a region by the tool radius plus the stock to leave with two references, Clipper2 (`clipper2-rust`) and `i_overlay`, and compares the result with a candidate path: Hausdorff distance, missing or extra loops, wrong loop direction. Arcs are sampled on the true arc. It runs ten generated hard cases (thin slots, islands near walls, a self-touching loop, very small arcs, an offset larger than the feature), the `2d/slots` and `2d/first-part` (pocket, floor read from the model's OBJ) catalog cases of CamCraft (read only), and three seeded faults that must be caught. A difference gets numbers and an SVG picture; it is a finding for review and is not filed on CamCraft without the owner's OK.
 
 ```sh
 cargo run --release -p offset-check -- run --cases lane/offset-check.toml --catalog <camcraft>/examples/catalog --out offset-check-out
 ```
 
-Remains: the pocket and contour catalog cases (their boundaries come from the model meshes), the clearing passes of a pocket, the sketch fixtures, and the shared `findings` form (CamCraftLabs#24). The workflow is [`offset-check-lane.yml`](.github/workflows/offset-check-lane.yml). Decisions: [docs/decisions/24-offset-check.md](docs/decisions/24-offset-check.md).
+Remains: the contour-tabs, adaptive-pocket and edge-work catalog cases (each needs its own boundary rule), the clearing passes of a pocket, the sketch fixtures, and the shared `findings` form (CamCraftLabs#24). The workflow is [`offset-check-lane.yml`](.github/workflows/offset-check-lane.yml). Decisions: [docs/decisions/24-offset-check.md](docs/decisions/24-offset-check.md), [docs/decisions/24-offset-check-pockets.md](docs/decisions/24-offset-check-pockets.md).
 
 ### never-crash
 
@@ -242,11 +242,12 @@ An HTTP interactions endpoint for a Discord bot (no gateway connection). It chec
 
 | Command | Does | Waits for | State |
 |---|---|---|---|
-| `/support <post> [feature]` | Support tier by feature, the nc-lint check (not a tier) | #39 (merged); help asks: #40 merged, not wired in yet | Ready |
+| `/support <post> [feature]` | Support tier by feature, the nc-lint check (not a tier), the stage and the open help asks | #39, #40 (merged) | Ready |
 | `/ncfact <control> <code>` | Cited facts for a G or M code (document and page) | ncfacts (#12, merged) | Ready |
 | `/formula <name> ...` | Scallop height and stepover, chip thinning, rpm, feed, with the source | #20 | Ready |
 | `/nclint <file> <control>` | Lints an attached program; findings in the #34 form; the file is not kept | nc-lint, #34 | Ready; the attachment download is not built yet |
-| `/helpwanted`, `/report`, `/ican-help` | Help asks and pre-filled forms | #40 (merged; not wired in yet) | Not ready yet |
+| `/helpwanted [type] [capability] [control]` | Open help asks that match, with the time each takes | #40 (merged) | Ready |
+| `/report [post] [feature]`, `/ican-help [control]` | A link to the report form or the "I can help" form, with the pick lists filled in | #39, #40 (merged) | Ready |
 | `/machinability <file>` | Score and findings for an attached model | #33 (merged; not wired in yet) | Not ready yet |
 | `/audit <file>` | Project review of an attached `.camproj` | #19 (merged; not wired in yet) | Not ready yet |
 

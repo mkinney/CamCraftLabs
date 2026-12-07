@@ -40,8 +40,13 @@ pub struct CatalogCase {
     /// Path of the `.camproj` under the catalog directory.
     pub camproj: String,
     pub op: String,
-    /// How the boundary comes from the parameters; only `slot` so far.
+    /// How the boundary is found: `slot` (from the operation's parameters) or
+    /// `obj_floor` (the upward faces of a model at `floor_z`).
     pub boundary: String,
+    /// For `obj_floor`: path of the OBJ model under the catalog directory.
+    pub obj: Option<String>,
+    /// For `obj_floor`: the Z of the pocket floor in the model (mm).
+    pub floor_z: Option<f64>,
     pub triage: Option<String>,
 }
 

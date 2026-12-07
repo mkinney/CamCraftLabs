@@ -5,6 +5,7 @@
 //! It holds no token and no secret: the public key is the only credential it reads.
 
 mod cmd_formula;
+mod cmd_help;
 mod cmd_ncfact;
 mod cmd_nclint;
 mod cmd_support;
@@ -55,6 +56,7 @@ pub struct App {
     rules: cmd_nclint::Rules,
     sources: cmd_formula::Sources,
     support: cmd_support::Support,
+    help: cmd_help::Help,
     fetcher: Box<dyn Fetch>,
     per_user: limit::Limiter,
     per_guild: limit::Limiter,
@@ -69,10 +71,23 @@ impl App {
             rules: cmd_nclint::Rules::load(&root.join("rules"))?,
             sources: cmd_formula::Sources::load(root)?,
             support: cmd_support::Support::load(root)?,
+            help: cmd_help::Help::load(root)?,
             fetcher,
             per_user: limit::Limiter::new(USER_LIMIT, WINDOW),
             per_guild: limit::Limiter::new(GUILD_LIMIT, WINDOW),
         })
+    }
+
+    /// The values of the `control` dropdown of the offer form: the posts and the ncfacts controls.
+    pub(crate) fn form_controls(&self) -> Vec<String> {
+        let mut v = self.support.posts.clone();
+        for c in self.facts.controls() {
+            // As `statuslib.controls()`: a post name wins over an id that differs only in case.
+            if !v.iter().any(|x| x.eq_ignore_ascii_case(c)) {
+                v.push(c.to_string());
+            }
+        }
+        v
     }
 
     /// Answers one request. `now` is the time in seconds (for the rate limits).
@@ -126,7 +141,15 @@ impl App {
                 "ncfact" => cmd_ncfact::run(&self.facts, opts),
                 "formula" => cmd_formula::run(&self.sources, opts),
                 "nclint" => cmd_nclint::run(&self.rules, self.fetcher.as_ref(), data, opts),
-                "support" => cmd_support::run(&self.support, opts),
+                "support" => cmd_support::run(&self.support, &self.help, opts),
+                "helpwanted" => cmd_help::helpwanted(&self.help, &self.form_controls(), opts),
+                "report" => cmd_help::report(
+                    &self.help,
+                    &self.support.posts,
+                    &cmd_support::FEATURES,
+                    opts,
+                ),
+                "ican-help" => cmd_help::ican_help(&self.help, &self.form_controls(), opts),
                 other => match NOT_READY.iter().find(|(n, _)| *n == other) {
                     Some((_, waits)) => reply::Reply::new(format!(
                         "`/{other}` is not ready yet: it waits for {waits}."
@@ -160,7 +183,9 @@ impl App {
                 .map(|s| s.to_string())
                 .collect(),
             (Some("nclint"), Some("control")) => self.rules.0.keys().cloned().collect(),
-            (Some("support"), Some("post")) => self.support.posts.clone(),
+            (Some("support" | "report"), Some("post")) => self.support.posts.clone(),
+            (Some("helpwanted" | "ican-help"), Some("control")) => self.form_controls(),
+            (Some("helpwanted"), Some("capability")) => self.help.capabilities.clone(),
             _ => Vec::new(),
         };
         let hits: Vec<String> = pool
@@ -176,6 +201,9 @@ mod tests;
 
 #[cfg(test)]
 mod drift_tests;
+
+#[cfg(test)]
+mod help_tests;
 
 #[cfg(test)]
 mod nclint_tests;

@@ -93,6 +93,54 @@ fn catalog_row(grow: f64, tag: &str) -> Status {
     rows.into_iter().next().unwrap().status
 }
 
+/// A pocket whose floor is a 10 x 10 square at Z 5 in an OBJ model, with a 4 mm
+/// tool: the true centre path is the square inset by 2 mm. The path in the
+/// project is the square inset by `inset` mm.
+fn pocket_row(inset: f64, tag: &str) -> Status {
+    let dir =
+        std::env::temp_dir().join(format!("offset-check-pocket-{}-{tag}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(
+        dir.join("m.obj"),
+        "v 0 0 5\nv 10 0 5\nv 10 10 5\nv 0 10 5\nf 1 2 3 4\n",
+    )
+    .unwrap();
+    let (a, b) = (inset, 10.0 - inset);
+    let corners = [[a, a], [b, a], [b, b], [a, b], [a, a]];
+    let moves: Vec<String> = corners
+        .windows(2)
+        .map(|w| {
+            format!(
+                "{{\"kind\":\"feed\",\"from\":[{},{},5],\"to\":[{},{},5]}}",
+                w[0][0], w[0][1], w[1][0], w[1][1]
+            )
+        })
+        .collect();
+    fs::write(
+        dir.join("p.camproj"),
+        format!(
+            "{{\"entities\":[{{\"kind\":\"tool\",\"name\":\"T\",\"tool\":{{\"diameter\":4.0}}}},\
+             {{\"kind\":\"operation\",\"name\":\"P\",\"operation\":{{\"tool\":\"T\",\"order\":0,\
+             \"params\":{{\"pocket\":{{\"stock_to_leave\":0.0}}}},\
+             \"cache\":{{\"moves\":[{}]}}}}}}]}}",
+            moves.join(",")
+        ),
+    )
+    .unwrap();
+    let text = "[tolerance]\nhausdorff=0.01\nsag=0.002\ndensity=0.02\n\
+        [[catalog]]\nname=\"p\"\ncamproj=\"p.camproj\"\nop=\"P\"\nboundary=\"obj_floor\"\n\
+        obj=\"m.obj\"\nfloor_z=5.0\n";
+    let rows = run(&CaseFile::parse(text).unwrap(), Some(&dir));
+    fs::remove_dir_all(&dir).unwrap();
+    rows.into_iter().next().unwrap().status
+}
+
+#[test]
+fn a_pocket_from_an_obj_floor_agrees_and_a_wrong_inset_is_a_difference() {
+    assert_eq!(pocket_row(2.0, "ok"), Status::Agree);
+    assert_eq!(pocket_row(1.5, "wrong"), Status::Differ);
+}
+
 #[test]
 fn a_correct_camcraft_path_agrees_and_an_oversize_one_is_a_difference() {
     assert_eq!(catalog_row(0.0, "ok"), Status::Agree);

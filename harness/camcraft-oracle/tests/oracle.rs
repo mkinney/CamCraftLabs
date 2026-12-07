@@ -11,7 +11,7 @@ use camcraft_tools::turning_data::rpm_at;
 use formulas as f;
 use std::f64::consts::PI;
 
-/// Two values "agree" when they differ by no more than floating-point noise.
+// Two values "agree" when they differ by no more than floating-point noise.
 use formulas::check::AGREE;
 
 fn scallop() -> Vec<Row> {

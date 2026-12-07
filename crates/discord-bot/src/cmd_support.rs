@@ -1,12 +1,13 @@
 //! `/support <post> [feature]`: the support tier of a CamCraft post, from the accepted report
 //! rows in `data/support` (CamCraftLabs#39). The tier rule is the one of `support/supportlib.py`
-//! `tier_for`, written again here; a test runs both and compares. The open help asks of #40
-//! are not merged, so they are not shown. Our own code.
+//! `tier_for`, written again here; a test runs both and compares. The stage and the open help
+//! asks of CamCraftLabs#40 come from `cmd_help`. Our own code.
 
 use std::path::Path;
 
 use serde_json::Value;
 
+use crate::cmd_help::Help;
 use crate::reply::{ADVICE, Reply, opt_bool, opt_str};
 
 /// From worse to better; the same order as `TIER_ORDER` in `support/supportlib.py`.
@@ -108,7 +109,7 @@ impl Support {
     }
 }
 
-pub fn run(s: &Support, options: &[Value]) -> Reply {
+pub fn run(s: &Support, help: &Help, options: &[Value]) -> Reply {
     let public = opt_bool(options, "post_to_channel");
     let Some(post) = opt_str(options, "post") else {
         return Reply::new("Pick a post, for example `/support post:Haas`.");
@@ -143,7 +144,7 @@ pub fn run(s: &Support, options: &[Value]) -> Reply {
     if let Some((_, state)) = s.lint.iter().find(|(n, _)| n == post) {
         text.push_str(&format!("Software check (not a tier): nc-lint {state}.\n"));
     }
-    text.push_str("Open help asks for this post: not ready yet (the help asks are merged in CamCraftLabs#40; not wired into the bot yet, CamCraftLabs#44).\n");
+    text.push_str(&help.support_lines(post));
     text.push_str("A tier is not a safety certificate: it says what people reported for one feature of one post.\n");
     text.push_str(ADVICE);
     Reply::new(text).visible(public)

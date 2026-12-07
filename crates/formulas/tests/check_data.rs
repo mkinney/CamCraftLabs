@@ -54,6 +54,22 @@ fn works(src: &Value) -> Vec<(String, String)> {
         .collect()
 }
 
+/// The text names exactly this page or range: `p.56-58` is not found in `p.56-580`.
+fn names_page(doc: &str, page: &str) -> bool {
+    let key = format!("p.{page}");
+    doc.match_indices(&key)
+        .any(|(i, _)| !doc[i + key.len()..].starts_with(|c: char| c.is_ascii_digit()))
+}
+
+#[test]
+fn a_page_range_in_the_text_must_match_exactly() {
+    assert!(names_page("D pdf p.56-58", "56-58"));
+    assert!(names_page("D pdf p.56-58, x", "56-58"));
+    assert!(!names_page("D pdf p.56-580", "56-58"));
+    assert!(!names_page("D pdf p.560", "56"));
+    assert!(names_page("D pdf p.56", "56"));
+}
+
 #[test]
 fn every_check_source_matches_its_formula_record() {
     let recs = lines("../../data/formulas/formulas.jsonl");
@@ -79,7 +95,7 @@ fn every_check_source_matches_its_formula_record() {
             Some(p) => p.to_string(),
             None => {
                 assert!(
-                    doc.contains(&format!("p.{pdf_page}")),
+                    names_page(&doc, pdf_page),
                     "{label}: source does not name page {pdf_page}"
                 );
                 pdf_page.to_string()

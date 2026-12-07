@@ -5,6 +5,7 @@ pub mod camproj;
 pub mod cases;
 pub mod compare;
 pub mod geom;
+pub mod obj;
 pub mod offset;
 pub mod report;
 pub mod run;

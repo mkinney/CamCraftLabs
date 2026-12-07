@@ -23,7 +23,7 @@ git -C <dir> sparse-checkout set examples/catalog crates/app/tests/golden/nc
 git -C <dir> checkout <ref>              # main, a branch, a tag or a commit
 cargo build --release
 target/release/nc-lint lane <dir> --faults lane/seeded-faults.toml \
-  --faults lane/seeded-faults-controls.toml --faults lane/seeded-faults-mach4.toml --faults lane/seeded-faults-sinumerik.toml --faults lane/seeded-faults-grblhal.toml \
+  --faults lane/seeded-faults-controls.toml --faults lane/seeded-faults-mach4.toml --faults lane/seeded-faults-sinumerik.toml --faults lane/seeded-faults-grblhal.toml --faults lane/seeded-faults-tinyg.toml \
   --report lane-report.md --label "<ref>"
 sh lane/readback.sh <dir> readback-out <ssh-host>|-     # optional, needs docker
 ```
@@ -95,7 +95,7 @@ Each rule was checked against `kg --verified` (the knowledge-graph CLI, read-onl
 
 ## Grbl family (CamCraftLabs#26)
 
-`rules/grbl.toml` (10 rules, from `data/ncfacts/grbl.jsonl`) lints the `grbl`, `grbl-laser` and `synth_grbl` programs. Families with `grbl_sim = true` in `lane/families.toml` are meant for a Grbl simulator read-back (`lane/grbl-readback.sh`, `nc-lint readback --grbl-blocks`). That read-back is **experimental and not in the nightly workflow**: the simulator's response stream was not reliable (see [decision 26](decisions/26-grbl-readback.md)). grblHAL, FluidNC, Carvera and TinyG programs have no rule set yet.
+`rules/grbl.toml` (10 rules, from `data/ncfacts/grbl.jsonl`) lints the `grbl`, `grbl-laser` and `synth_grbl` programs. Families with `grbl_sim = true` in `lane/families.toml` are meant for a Grbl simulator read-back (`lane/grbl-readback.sh`, `nc-lint readback --grbl-blocks`). That read-back is **experimental and not in the nightly workflow**: the simulator's response stream was not reliable (see [decision 26](decisions/26-grbl-readback.md)). `rules/grblhal.toml` (13 rules) lints the `grblhal` programs and `rules/tinyg.toml` (8 rules, from `data/ncfacts/tinyg.jsonl`; [decision](decisions/26-tinyg-rules.md)) lints the `tinyg` programs. FluidNC and Carvera programs have no rule set yet.
 
 ## Fold-in to CamCraft
 

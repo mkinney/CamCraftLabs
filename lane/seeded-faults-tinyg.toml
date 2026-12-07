@@ -1,0 +1,59 @@
+# Seeded faults for the nc-lint lane, TinyG (CamCraftLabs#26): one fault per
+# `error` rule, in the format of lane/seeded-faults.toml, which explains the
+# fields. The lane reads this file with its own `--faults`.
+
+[[fault]]
+rule = "TINYG-01"
+file = "crates/app/tests/golden/nc/tinyg/drill_peck.nc"
+find = "\nG17 G90 G54\n"
+replace = "\nG17 G90 G54 G18\n"
+what = "G17 and G18 in one block"
+
+[[fault]]
+rule = "TINYG-02"
+file = "crates/app/tests/golden/nc/synth_tinyg.nc"
+find = "\nG4 P0.5\n"
+replace = "\nG4\n"
+what = "G4 with no P"
+
+[[fault]]
+rule = "TINYG-03"
+file = "crates/app/tests/golden/nc/tinyg/drill_peck.nc"
+find = "\nM8\n"
+replace = "\nM8\nG10 X0\n"
+what = "G10 with no L"
+
+[[fault]]
+rule = "TINYG-04"
+file = "crates/app/tests/golden/nc/synth_tinyg.nc"
+find = "G3 X30 Y20 Z-6 I0 J5 F500\n"
+replace = "G3 X30 Y20 Z-6 F500\n"
+what = "arc with no centre or radius"
+
+[[fault]]
+rule = "TINYG-05"
+file = "crates/app/tests/golden/nc/tinyg/drill_peck.nc"
+find = "\nM8\n"
+replace = "\nM8\nG93 F10\nG1 X0\n"
+what = "G1 under G93 with no F in its block"
+
+[[fault]]
+rule = "TINYG-06"
+file = "crates/app/tests/golden/nc/tinyg/drill_peck.nc"
+find = "\nM8\n"
+replace = "\nM8\nG28.2\n"
+what = "G28.2 with no axis"
+
+[[fault]]
+rule = "TINYG-07"
+file = "crates/app/tests/golden/nc/tinyg/drill_peck.nc"
+find = "\nM8\n"
+replace = "\nM8\nG93 F10\nG38.2 Z-5\n"
+what = "G38.2 under G93"
+
+[[fault]]
+rule = "TINYG-08"
+file = "crates/app/tests/golden/nc/synth_tinyg.nc"
+find = "G3 X30 Y20 Z-6 I0 J5 F500\n"
+replace = "G3 X30 Y20 Z-6 I0 J5 F500\nG53 Z0\n"
+what = "G53 under an arc mode"
