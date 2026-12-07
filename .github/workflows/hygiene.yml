@@ -1,0 +1,26 @@
+name: Hygiene scripts
+# Tests of the hygiene scripts (CamCraftLabs#56): seeded raw outputs through
+# to_findings.py. The golden report is also read by the findings crate
+# (crates/findings/tests/hygiene_report.rs, run by `cargo test --all` in CI).
+# The checks themselves (lychee, typos, cargo-deny, ...) are not run here:
+# they read a CamCraft clone and, for lychee, the network.
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Script syntax
+        run: for f in hygiene/*.sh; do sh -n "$f"; done
+      - name: Seeded-case tests, and run-all.sh end to end with stub tools
+        env:
+          HY_E2E: "1"
+        run: python3 -I -m unittest discover -s hygiene/tests -v

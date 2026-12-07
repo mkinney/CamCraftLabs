@@ -1,0 +1,79 @@
+//! The MCP server: initialize, tools/list, tools/call analyze_part, errors.
+
+mod common;
+
+use common::data;
+use machinability::mcp::{handle, serve};
+use serde_json::{Value, json};
+
+fn call(v: Value) -> Value {
+    serde_json::from_str(&handle(&v.to_string()).expect("a reply")).expect("json reply")
+}
+
+#[test]
+fn initialize_and_list() {
+    let r = call(json!({"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}));
+    assert_eq!(r["result"]["serverInfo"]["name"], "machinability");
+    let r = call(json!({"jsonrpc":"2.0","id":2,"method":"tools/list"}));
+    assert_eq!(r["result"]["tools"][0]["name"], "analyze_part");
+    assert!(
+        handle(&json!({"jsonrpc":"2.0","method":"notifications/initialized"}).to_string())
+            .is_none()
+    );
+}
+
+#[test]
+fn analyze_part_returns_findings_json() {
+    let path = data("parts/sharp_corner.brep.json");
+    let r = call(json!({"jsonrpc":"2.0","id":3,"method":"tools/call",
+        "params":{"name":"analyze_part","arguments":{"path": path, "directions": ["+z"], "tool_min_radius": 2.0}}}));
+    assert_eq!(r["result"]["isError"], false, "{r}");
+    let text = r["result"]["content"][0]["text"].as_str().expect("text");
+    let a: Value = serde_json::from_str(text).expect("analysis json");
+    let findings = a["report"]["findings"].as_array().expect("findings");
+    assert_eq!(findings.len(), 4);
+    let f = &findings[0];
+    for k in [
+        "rule_id",
+        "severity",
+        "what",
+        "location",
+        "why",
+        "suggestions",
+    ] {
+        assert!(f.get(k).is_some(), "missing {k}");
+    }
+    assert!(
+        a["verdict"]
+            .as_str()
+            .expect("verdict")
+            .starts_with("impossible")
+    );
+}
+
+#[test]
+fn errors_are_reported_not_raised() {
+    let r = call(json!({"jsonrpc":"2.0","id":4,"method":"tools/call",
+        "params":{"name":"analyze_part","arguments":{"path": "/nonexistent/part.json"}}}));
+    assert_eq!(r["result"]["isError"], true);
+    let r = call(
+        json!({"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"analyze_part","arguments":{}}}),
+    );
+    assert_eq!(r["result"]["isError"], true);
+    let r = call(json!({"jsonrpc":"2.0","id":6,"method":"nope"}));
+    assert_eq!(r["error"]["code"], -32601);
+    let r: Value = serde_json::from_str(&handle("not json").expect("reply")).expect("json");
+    assert_eq!(r["error"]["code"], -32700);
+}
+
+#[test]
+fn serve_answers_each_line() {
+    let input = format!(
+        "{}\n\n{}\n",
+        json!({"jsonrpc":"2.0","id":1,"method":"ping"}),
+        json!({"jsonrpc":"2.0","id":2,"method":"tools/list"})
+    );
+    let mut out = Vec::new();
+    serve(input.as_bytes(), &mut out).expect("serve");
+    assert_eq!(String::from_utf8(out).expect("utf8").lines().count(), 2);
+}

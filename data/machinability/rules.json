@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "note": "Own rule texts for CamCraftLabs#33. The sources are named by book and chapter; the page numbers are NOT yet checked against the books (source_checked is false for every rule). The limits are rules of thumb that a user can change in the settings.",
+  "weights": { "will_fail": 25, "costly": 8, "note": 2, "repeat_factor": 0.25, "repeat_cap": 2.0, "impossible_score_cap": 39 },
+  "rules": {
+    "MACH-SHARP-CORNER": {
+      "severity": "will_fail",
+      "title": "Sharp inside corner",
+      "why": "A rotating cutter is round, so it leaves its own radius in every inside corner that runs along its axis. A corner with zero radius cannot be cut as drawn.",
+      "source": "Bralla, Design for Manufacturability Handbook (2nd ed.), machined-parts chapter: inside corner radii",
+      "source_checked": false,
+      "suggestions": [
+        { "fix": "Add an inside corner radius a little larger than the tool radius that you plan to use (for example R3 for a 6 mm end mill).", "trade_off": "The mating part must have an outside corner radius or a chamfer that clears it." },
+        { "fix": "Add a dog-bone relief at the corner, a small round cut that goes past the corner.", "trade_off": "The relief shows on the part; it does not suit a sealing or a cosmetic face." },
+        { "fix": "Make the corner by EDM or broaching.", "trade_off": "A different process and a higher cost for each part." }
+      ]
+    },
+    "MACH-SMALL-RADIUS": {
+      "severity": "costly",
+      "title": "Inside radius smaller than a practical tool",
+      "why": "An inside radius is the smallest the tool can cut. A tool of that radius is small and weak, so it cuts slowly and breaks more easily.",
+      "source": "Bralla, Design for Manufacturability Handbook (2nd ed.), machined-parts chapter: inside corner radii",
+      "source_checked": false,
+      "suggestions": [
+        { "fix": "Increase the inside radius to the radius of a common tool or more.", "trade_off": "Check the mating part still fits." },
+        { "fix": "Keep the radius and plan a small tool for this corner only (a rest-machining step).", "trade_off": "An extra tool and an extra operation; slow cutting." }
+      ]
+    },
+    "MACH-UNDERCUT": {
+      "severity": "costly",
+      "title": "Face that the tool cannot reach",
+      "why": "A cutter reaches a face only along a straight path that is free of material. Where material is in the way from every allowed direction, a plain end mill cannot cut the face.",
+      "source": "Boothroyd and Knight, Fundamentals of Machining and Machine Tools: milling operations and tool access",
+      "source_checked": false,
+      "suggestions": [
+        { "fix": "Open the feature so that a straight tool path reaches it from one of the directions (a through slot, or a slope).", "trade_off": "The shape of the part changes." },
+        { "fix": "Cut it with a T-slot cutter or a lollipop cutter.", "trade_off": "A special tool, a small cut depth and a rounded profile." },
+        { "fix": "Split the part into two parts that are joined after machining.", "trade_off": "An assembly step, and the joint line." },
+        { "fix": "Allow 4 or 5 axis machining, or EDM.", "trade_off": "A different machine and a higher cost." }
+      ]
+    },
+    "MACH-SETUPS": {
+      "severity": "note",
+      "title": "Number of setups",
+      "why": "Each setup is one clamping of the part. Every setup adds time for fixturing and finding the zero, and each re-clamp adds a position error between the features of the two sides.",
+      "source": "Bralla, Design for Manufacturability Handbook (2nd ed.), machined-parts chapter: workholding and number of setups",
+      "source_checked": false,
+      "suggestions": [
+        { "fix": "Move features to fewer sides of the part, or open them to the same direction.", "trade_off": "The design changes." },
+        { "fix": "Use a 4th axis or a 3+2 machine to reach several sides in one clamping.", "trade_off": "A machine with a rotary axis." }
+      ]
+    },
+    "MACH-DEEP-NARROW": {
+      "severity": "costly",
+      "title": "Deep and narrow pocket or slot",
+      "why": "A tool in a narrow pocket must be small, and it must reach deep. A long thin tool bends and chatters, so the feeds are low and the walls may not be accurate.",
+      "source": "Bralla, Design for Manufacturability Handbook (2nd ed.), machined-parts chapter: deep pockets and slots",
+      "source_checked": false,
+      "suggestions": [
+        { "fix": "Make the pocket wider or less deep, so that the depth is at most about 4 times the width.", "trade_off": "Less volume or a different shape." },
+        { "fix": "Cut with a long-reach tool with a necked shank and take light passes.", "trade_off": "A special tool and a long cycle time." }
+      ]
+    },
+    "MACH-DEEP-RADIUS": {
+      "severity": "costly",
+      "title": "Small inside radius at a large depth",
+      "why": "The tool that fits this radius has a diameter of twice the radius, and it must reach the full depth. Beyond about 4 diameters of reach an end mill deflects and chatters.",
+      "source": "Bralla, Design for Manufacturability Handbook (2nd ed.), machined-parts chapter: deep pockets and slots",
+      "source_checked": false,
+      "suggestions": [
+        { "fix": "Increase the inside radius, or reduce the depth of the corner.", "trade_off": "The shape changes." },
+        { "fix": "Use a necked long-reach tool with light passes.", "trade_off": "A special tool and a long cycle time." }
+      ]
+    },
+    "MACH-THIN-WALL": {
+      "severity": "costly",
+      "title": "Thin wall or floor",
+      "why": "A thin wall bends away from the tool and vibrates, so the cut is not accurate and the surface shows chatter marks. A tall wall is the worst case. A thin floor can lift or tear.",
+      "source": "Bralla, Design for Manufacturability Handbook (2nd ed.), machined-parts chapter: thin walls and ribs",
+      "source_checked": false,
+      "suggestions": [
+        { "fix": "Make the wall thicker, or lower, or add a rib that supports it.", "trade_off": "More weight and material." },
+        { "fix": "Cut the wall last, in light finishing passes, with support (a fixture or wax).", "trade_off": "More time and a special fixture." }
+      ]
+    },
+    "MACH-HOLE-DEEP": {
+      "severity": "costly",
+      "title": "Deep hole",
+      "why": "A twist drill gets harder to use as the depth grows: chips do not leave, coolant does not arrive and the drill wanders. Beyond about 5 diameters the drill must be pecked, and far beyond 10 a special drill is used.",
+      "source": "Machinery's Handbook (Industrial Press): drilling, depth to diameter ratio",
+      "source_checked": false,
+      "suggestions": [
+        { "fix": "Make the hole shorter or larger in diameter.", "trade_off": "The shape changes." },
+        { "fix": "Drill from both sides if the hole goes through.", "trade_off": "Two setups and a small step where the holes meet." },
+        { "fix": "Use a gun drill or a deep-hole drill.", "trade_off": "A special machine or a sub-contractor." }
+      ]
+    },
+    "MACH-HOLE-SIZE": {
+      "severity": "note",
+      "title": "Hole diameter is not a common drill size",
+      "why": "A drill of this exact diameter is not a common stock size, so the hole is made with an end mill moving in a circle or is bored. That is slower and the finish is different.",
+      "source": "Machinery's Handbook (Industrial Press): twist drill sizes",
+      "source_checked": false,
+      "suggestions": [
+        { "fix": "Change the diameter to the nearest common drill size.", "trade_off": "Check the mating part." },
+        { "fix": "Keep the diameter and make the hole by circular milling or boring.", "trade_off": "More cycle time." }
+      ]
+    },
+    "MACH-HOLE-FLAT-BOTTOM": {
+      "severity": "note",
+      "title": "Blind hole with a flat bottom",
+      "why": "A drill leaves a cone at the bottom of a blind hole. A flat bottom needs a second operation with an end mill.",
+      "source": "Machinery's Handbook (Industrial Press): drilling, blind holes",
+      "source_checked": false,
+      "suggestions": [
+        { "fix": "Allow a drill-point (cone) bottom on the drawing.", "trade_off": "The hole must be a little deeper for the same usable depth." },
+        { "fix": "Keep the flat bottom and add an end-mill pass.", "trade_off": "An extra tool and an extra operation." }
+      ]
+    },
+    "MACH-HOLE-SLANTED": {
+      "severity": "costly",
+      "title": "Hole starts on a slanted face",
+      "why": "A drill that meets a face at a slant is pushed sideways, so it walks and can break. The start of the hole is also not round.",
+      "source": "Machinery's Handbook (Industrial Press): drilling on inclined surfaces",
+      "source_checked": false,
+      "suggestions": [
+        { "fix": "Add a flat spot (a boss or a counterbore) square to the hole axis.", "trade_off": "A small change of the shape." },
+        { "fix": "Mill a flat spot first and then drill.", "trade_off": "An extra operation." }
+      ]
+    },
+    "MACH-STOCK": {
+      "severity": "will_fail",
+      "title": "Part is larger than the stock",
+      "why": "The part must fit inside the stock block, in some orientation, or it cannot be cut from it.",
+      "source": "Own rule: the part must fit the stock",
+      "source_checked": true,
+      "suggestions": [
+        { "fix": "Use a larger stock size.", "trade_off": "More material and a higher cost." },
+        { "fix": "Make the part smaller or in two pieces.", "trade_off": "The design changes." }
+      ]
+    },
+    "MACH-TRAVEL": {
+      "severity": "will_fail",
+      "title": "Part is larger than the machine travel",
+      "why": "The tool cannot move over a distance that is longer than the axis travel, so a feature outside it cannot be cut in one clamping.",
+      "source": "Own rule: the part must fit the machine travel",
+      "source_checked": true,
+      "suggestions": [
+        { "fix": "Use a machine with a longer travel.", "trade_off": "A different machine." },
+        { "fix": "Split the part, or cut it in two clampings.", "trade_off": "More setups and a position error between them." }
+      ]
+    }
+  }
+}

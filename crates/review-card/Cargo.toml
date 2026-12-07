@@ -1,0 +1,18 @@
+[package]
+name = "review-card"
+version = "0.1.0"
+description = "Evidence card of one CamCraft PR head: machine-output diff, risk class, check results, reviews"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Check results on the changed programs: the nc-lint crate of this workspace.
+nc-lint = { path = "../nc-lint" }
+
+[[bin]]
+name = "review-card"
+path = "src/main.rs"

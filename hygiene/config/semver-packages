@@ -1,0 +1,10 @@
+# one package per line: the library crates whose public API is checked
+camcraft-cl
+camcraft-gcode
+camcraft-geometry
+camcraft-kernel
+camcraft-motion
+camcraft-pathkernel
+camcraft-post
+camcraft-sim
+camcraft-tools

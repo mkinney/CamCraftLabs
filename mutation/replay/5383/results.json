@@ -1,0 +1,35 @@
+[
+  {
+    "crate": "post",
+    "safety": true,
+    "total": 11,
+    "caught": 1,
+    "timeout": 0,
+    "unviable": 0,
+    "missed": [
+      "replace changer_length -> Result<Option<f64>, String> with Ok(None)",
+      "replace changer_length -> Result<Option<f64>, String> with Ok(Some(0.0))",
+      "replace changer_length -> Result<Option<f64>, String> with Ok(Some(1.0))",
+      "replace changer_length -> Result<Option<f64>, String> with Ok(Some(-1.0))",
+      "replace match guard x.is_finite() && x >= 0.0 with true in changer_length",
+      "replace match guard x.is_finite() && x >= 0.0 with false in changer_length",
+      "replace * with + in changer_length",
+      "replace * with / in changer_length",
+      "replace && with || in changer_length",
+      "replace >= with < in changer_length"
+    ],
+    "seconds": 566,
+    "note": ""
+  },
+  {
+    "crate": "app",
+    "safety": false,
+    "total": 0,
+    "caught": 0,
+    "timeout": 0,
+    "unviable": 0,
+    "missed": [],
+    "seconds": 0,
+    "note": "skipped: 80 test file(s) read testdata/models, which this check does not use"
+  }
+]
