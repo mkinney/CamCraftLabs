@@ -8,9 +8,10 @@
 use crate::camproj::Op;
 use crate::cases::{CaseFile, CatalogCase};
 use crate::compare::{Diff, compare};
+use crate::coverage::{self, Gouge};
 use crate::geom::{Loop, P2};
 use crate::offset::{Reference, Region};
-use crate::paths::{self, Air, Gouge, Worst};
+use crate::paths::{self, Air, Worst};
 use crate::run::{describe, picture, tol};
 
 /// What one comparison found: the numbers, one line for each disagreement,
@@ -186,30 +187,41 @@ pub(crate) fn on_mode(
         if rings {
             // Each ring is cut: a missing ring leaves the wall its stock.
             let min = c.min_coverage.unwrap_or(RING_COVERAGE);
-            let all: Vec<&[P2]> = by_z
-                .iter()
-                .flat_map(|(_, p)| p.iter().map(Vec::as_slice))
-                .collect();
-            let each = paths::coverage_each(loops, &all, t, 0.1, air);
-            let lowest = each.iter().copied().fold(1.0, f64::min);
-            covers.push(format!("{} lowest ring {:.1}%", r.name(), lowest * 100.0));
-            for (i, cv) in each.iter().enumerate().filter(|(_, cv)| **cv < min) {
+            // Each Z level is judged on its own: a ring missing at one
+            // step-down leaves the wall between two levels its stock.
+            let mut lowest = 1.0_f64;
+            for (z, own) in &by_z {
+                let level: Vec<&[P2]> = own.iter().map(Vec::as_slice).collect();
+                let each = coverage::coverage_each(loops, &level, t, 0.1, air);
+                lowest = each.iter().copied().fold(lowest, f64::min);
+                for (i, cv) in each.iter().enumerate().filter(|(_, cv)| **cv < min) {
+                    fd.ok = false;
+                    fd.details.push(format!(
+                        "ring {} of {} of the {} reference is cut for {:.1}% of its length at Z {}; at least {:.0}% is needed",
+                        i + 1,
+                        each.len(),
+                        r.name(),
+                        cv * 100.0,
+                        z,
+                        min * 100.0
+                    ));
+                }
+            }
+            if by_z.is_empty() {
                 fd.ok = false;
                 fd.details.push(format!(
-                    "ring {} of {} of the {} reference is cut for {:.1}% of its length; at least {:.0}% is needed",
-                    i + 1,
-                    each.len(),
-                    r.name(),
-                    cv * 100.0,
-                    min * 100.0
+                    "no cut at any Z for the {} reference rings",
+                    r.name()
                 ));
+                lowest = 0.0;
             }
+            covers.push(format!("{} lowest ring {:.1}%", r.name(), lowest * 100.0));
         } else if let Some(min) = c.min_coverage {
             let best = by_z
                 .iter()
                 .map(|(_, p)| {
                     let v: Vec<&[P2]> = p.iter().map(Vec::as_slice).collect();
-                    paths::coverage(loops, &v, t, 0.1)
+                    coverage::coverage(loops, &v, t, 0.1)
                 })
                 .fold(0.0, f64::max);
             covers.push(format!("{} {:.1}%", r.name(), best * 100.0));
@@ -251,6 +263,8 @@ pub(crate) fn inside_mode(
     air: Option<Air>,
 ) -> Found {
     let (t, d) = (f.tolerance.hausdorff, f.tolerance.density);
+    // The passes stop one tool reach short of the model edge at an open end.
+    let margin = op.tool_diameter / 2.0 + op.stock_to_leave;
     let polys: Vec<&[P2]> = op
         .chains
         .iter()
@@ -270,7 +284,7 @@ pub(crate) fn inside_mode(
         fd.worst = fd.worst.max(out.dist);
         // An open end has no wall: the boundary in the air beyond it is left
         // out; the walls that remain are measured.
-        let reach = paths::reach(loops, &polys, d.max(0.25), air);
+        let reach = paths::reach(loops, &polys, d.max(0.25), air, margin);
         reaches.push(format!("{} {:.3}", r.name(), reach.dist));
         let far = c.reach.is_some_and(|lim| reach.dist > lim);
         if out.dist > t || far {

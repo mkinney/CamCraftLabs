@@ -95,6 +95,41 @@ fn rings_mode_refuses_a_path_that_leaves_out_a_ring() {
 }
 
 #[test]
+fn rings_mode_refuses_a_ring_that_is_missing_at_one_z_level() {
+    let extra = format!("{FLOOR_CASE}mode=\"rings\"\n");
+    let both = |z: f64| {
+        let mut m = rect_z(2.0, 8.0, true, z);
+        m.extend(rect_z(4.0, 6.0, true, z));
+        m
+    };
+    // Both rings at Z 7 and Z 5: each level is complete.
+    let mut full = vec![rapid()];
+    full.extend(both(7.0));
+    full.extend(both(5.0));
+    assert_eq!(
+        status("ring-two-levels", Some(FLOOR), POCKET, &full, &extra),
+        Status::Agree
+    );
+    // The lower level has only the inner ring: the wall ring is missing at
+    // Z 5, so the wall between Z 5 and Z 7 keeps its stock.
+    let mut low = vec![rapid()];
+    low.extend(both(7.0));
+    low.extend(rect_z(4.0, 6.0, true, 5.0));
+    assert_eq!(
+        status("ring-low-missing", Some(FLOOR), POCKET, &low, &extra),
+        Status::Differ
+    );
+    // The upper level is short instead.
+    let mut high = vec![rapid()];
+    high.extend(rect_z(4.0, 6.0, true, 7.0));
+    high.extend(both(5.0));
+    assert_eq!(
+        status("ring-high-missing", Some(FLOOR), POCKET, &high, &extra),
+        Status::Differ
+    );
+}
+
+#[test]
 fn a_step_param_in_mm_is_refused_not_scaled() {
     // `stepover` is 2.0 (mm): as a fraction of the 4 mm tool it is 8 mm.
     let extra = format!("{FLOOR_CASE}mode=\"rings\"\nstep_param=\"stepover\"\n");

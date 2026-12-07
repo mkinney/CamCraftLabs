@@ -7,11 +7,12 @@ use std::path::Path;
 
 use crate::camproj::{self, Op};
 use crate::cases::{CaseFile, CatalogCase, operation_circle, slot_region};
+use crate::coverage::Gouge;
 use crate::geom::Loop;
 use crate::modes::{Guard, inside_mode, loops_mode, on_mode};
 use crate::obj::{extreme, floor_region, open_side};
 use crate::offset::{Reference, Region, offset};
-use crate::paths::{Air, Gouge};
+use crate::paths::Air;
 use crate::run::{Row, Status};
 
 /// The regions to offset. One for most boundaries; a sketch gives one for

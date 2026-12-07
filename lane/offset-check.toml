@@ -192,7 +192,7 @@ open_side = "+x"
 # spacing or a wrong open-end extension. See docs/decisions/24-offset-check-catalog.md.
 open_extend = 4.5    # read off the outermost ring: CamCraft closes the open end 1.5 mm past the tool radius
 mode = "rings"       # each ring must also be cut (90% of its length, air left out)
-step_param = "optimal_load"   # a fraction: the rings are optimal_load x tool diameter apart; `stepover` (2 mm) is not used
+step_param = "optimal_load"   # a fraction: the rings are optimal_load x tool diameter apart; the `stepover` parameter is not used
 
 [[catalog]]
 name = "catalog/2d/contour-tabs 2D Contour1"

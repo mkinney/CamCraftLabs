@@ -11,8 +11,13 @@ use offset_check::run::{Status, run};
 pub const FLOOR: &str = "v 0 0 5\nv 10 0 5\nv 10 10 5\nv 0 10 5\nf 1 2 3 4\n";
 
 pub fn feed(a: [f64; 2], b: [f64; 2]) -> String {
+    feed_z(a, b, 5.0)
+}
+
+/// A feed move at height `z`.
+pub fn feed_z(a: [f64; 2], b: [f64; 2], z: f64) -> String {
     format!(
-        "{{\"kind\":\"feed\",\"from\":[{},{},5],\"to\":[{},{},5]}}",
+        "{{\"kind\":\"feed\",\"from\":[{},{},{z}],\"to\":[{},{},{z}]}}",
         a[0], a[1], b[0], b[1]
     )
 }
@@ -30,12 +35,17 @@ pub fn rapid() -> String {
 
 /// A closed rectangle as four feed moves, counterclockwise or clockwise.
 pub fn rect(lo: f64, hi: f64, ccw: bool) -> Vec<String> {
+    rect_z(lo, hi, ccw, 5.0)
+}
+
+/// The same at height `z`.
+pub fn rect_z(lo: f64, hi: f64, ccw: bool, z: f64) -> Vec<String> {
     let c = [[lo, lo], [hi, lo], [hi, hi], [lo, hi], [lo, lo]];
     let mut pts: Vec<[f64; 2]> = c.to_vec();
     if !ccw {
         pts.reverse();
     }
-    pts.windows(2).map(|w| feed(w[0], w[1])).collect()
+    pts.windows(2).map(|w| feed_z(w[0], w[1], z)).collect()
 }
 
 /// Runs one catalog case on a project with one 4 mm tool and the given
