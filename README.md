@@ -4,28 +4,31 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 
 ## Utilities
 
-| Utility | What it does | Status |
+| Utility | What it does | State |
 |---|---|---|
-| [`nc-lint`](#nc-lint) | Checks a posted NC program against the rules of its control's G-code dialect, and compares it with an independent interpreter | Pilot merged ([report](docs/pilot-report.md)) |
-| [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | In review ([PR #12](https://github.com/mkinney/CamCraftLabs/pull/12)) |
-| [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | In review ([PR #11](https://github.com/mkinney/CamCraftLabs/pull/11)) |
-| `camcraft-audit` | An MCP server that audits posted programs (`audit_nc`) and saved projects (`audit_project`), in the shared findings form ([guide](docs/camcraft-audit.md)) | First version in review; `audit_toolpath` and most `audit_project` areas remain (CamCraftLabs#19) |
-| [`nc-sim`](docs/nc-sim.md) | Data-driven simulator of an NC control (rules from `ncfacts`, machine as a file); first machine Tormach 770MX with PathPilot, checked against `rs274` and seeded faults | Step 1 in review (CamCraftLabs#46) |
-| [`never-crash`](docs/never-crash.md) | Property and fuzz tests that check CamCraft's never-crash rule through its public crates | In review |
-| [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) from accepted reports, with software checks beside it | Prototype, local page only (CamCraftLabs#39) |
-| [`discord-bot`](#discord-bot) | Slash commands on Discord for the Labs tools that are merged (local test endpoint only) | In review |
-| [`support-status`](#support-status) | Where each post and machine stands, what is missing, and what a user with that machine can do to help; machines, capabilities and materials | Prototype, local page only (CamCraftLabs#40) |
-| [`mutation-check`](docs/mutation-check.md) | Asks whether the tests of a CamCraft PR would notice a wrong changed line (`cargo-mutants` on the diff), and reports in the shared findings form | In review (replay on 11 merged PRs in the doc) |
-| [`hygiene`](hygiene/README.md) | Links, spelling, dependency licences and advisories, and semver checks over a CamCraft ref, in the shared findings form | Baseline done ([report](docs/hygiene-baseline.md), CamCraftLabs#56) |
-| [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill (STEP in; score, findings, MCP tool `analyze_part`) | First check set, no web page yet (CamCraftLabs#33) |
-| [`review-card`, `review-tui`](docs/review-tui.md) | Evidence card of a CamCraft PR head (output diff, risk class, checks, reviews) and a terminal UI for the maintainer's merge decisions; sign, hold and ask are dry runs | In review (CamCraftLabs#31, part 1 and the dry-run TUI) |
-| `cl-check` | Independent gouge check of 3-axis toolpaths | Pilot in review ([PR #21](https://github.com/mkinney/CamCraftLabs/pull/21), [report](docs/clcheck-report.md)) |
-| `graphify-import` | Reads a local graphify code graph and links ncfacts to the code that names them | First slice in review (reader, linker) |
-| [`refs`, `formulas`](docs/refs.md) | Open-access references and published formula facts as data; a crate of the formulas, and a harness that checks CamCraft's own functions against them | In review (CamCraftLabs#20, part 1; [results](harness/camcraft-oracle/results.md)) |
+| [`nc-lint`](#nc-lint) | Checks a posted NC program against the rules of its control, and compares it with an independent interpreter | Pilot, nightly lane and five rule sets merged (CamCraftLabs#1, #7). More controls remain (CamCraftLabs#9); the Grbl read-back stopped after the spike; CamCraftLabs#26 stays open |
+| [`findings`](#findings-shared-form) | The one report form that all tools share | Merged; the formula checks remain (CamCraftLabs#34) |
+| [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | Merged: 96 controls. More controls and the merge tools remain (CamCraftLabs#2) |
+| [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | Part 1 merged (CamCraftLabs#6) |
+| [`camcraft-audit`](#camcraft-audit) | An MCP server that audits posted programs and saved projects | `audit_nc` and a first `audit_project` merged. `audit_toolpath` and more project rules remain (CamCraftLabs#19) |
+| [`nc-sim`](#nc-sim) | Data-driven simulator of an NC control; first machine Tormach 770MX | Step 1 merged. Steps 2 to 5 remain (CamCraftLabs#46) |
+| [`cl-check`](#cl-check) | Independent gouge check of 3-axis toolpaths | Pilot merged ([report](docs/clcheck-report.md)). 3+2, 4th axis and lathe (CamCraftLabs#22) and 5-axis (CamCraftLabs#23) remain |
+| [`never-crash`](#never-crash) | Property and fuzz tests for CamCraft's never-crash rule | Merged, runs nightly (CamCraftLabs#25) |
+| [`mutation-check`](#mutation-check) | Asks whether the tests of a CamCraft PR would notice a wrong changed line | Merged (CamCraftLabs#55) |
+| [`hygiene`](#hygiene) | Links, spelling, licences, advisories and semver checks over a CamCraft ref | Merged, with a [baseline report](docs/hygiene-baseline.md) (CamCraftLabs#56) |
+| [`refs`, `formulas`](#refs-and-formulas) | Open-access references and published formulas as data, with a crate and a harness against CamCraft's functions | Part 1 merged. Import and export remain (CamCraftLabs#20) |
+| [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill | First check set, no web page yet (CamCraftLabs#33) |
+| [`review-card`, `review-tui`](#review-card-and-review-tui) | Evidence card of a CamCraft PR and a terminal UI for merge decisions | Part 1 and a dry-run TUI merged (CamCraftLabs#31) |
+| [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) | Prototype, local page only (CamCraftLabs#39) |
+| [`support-status`](#support-status) | Where each post and machine stands, and how a user can help | Merged, local page only (CamCraftLabs#40) |
+| [`discord-bot`](#discord-bot) | Slash commands on Discord for the merged tools | Local test endpoint only, not deployed (CamCraftLabs#44) |
+| [`graphify-import`](#graphify-import) | Reads a local graphify code graph and links ncfacts to the code that names them | First slice merged (reader, linker; CamCraftLabs#58) |
+
+Other folders: [`data/`](#data) (facts, formulas, references, support, test parts and the schema) and [`docs/council/`, `docs/velocity/`](#council-reports).
 
 ### nc-lint
 
-Build it, then lint one or more programs with a rule set (one TOML file for each control, in [`rules/`](rules); `rules/grbl.toml` covers Grbl 1.1):
+Build it, then lint one or more programs with a rule set. Rule sets are TOML files, one for each control, in [`rules/`](rules): `fanuc-0if-mc`, `grbl`, `haas-ngc-mill`, `linuxcnc` and `tormach-pathpilot`.
 
 ```sh
 cargo build --release -p nc-lint
@@ -47,22 +50,30 @@ pilot/rs274-readback.sh <docker-host|-> <camcraft-commit> > rs274-output.txt   #
 python3 -I pilot/run-pilot.py <camcraft-checkout> rs274-output.txt               # same commit as above; splits the output per program, runs lint and readback
 ```
 
-`run-pilot.py` writes the results to `pilot/results/`. The noise list holds the known dialect differences that are not faults.
+`run-pilot.py` writes the results to `pilot/results/`. The noise list holds the known dialect differences that are not faults. Results: [docs/pilot-report.md](docs/pilot-report.md).
+
+**Lane.** `nc-lint lane <camcraft-checkout>` lints every posted program and catalog example of a CamCraft checkout with the rule set of its post family (`lane/families.toml`), and checks that each seeded fault is caught (`lane/seeded-faults*.toml`). It fails on an `error` finding or a missed fault. The workflow [`nclint-lane.yml`](.github/workflows/nclint-lane.yml) runs it every night. When a rule may be an `error`, and how to run the lane locally: [docs/nclint-lane.md](docs/nclint-lane.md).
+
+```sh
+target/release/nc-lint lane <camcraft-checkout> --faults lane/seeded-faults.toml --faults lane/seeded-faults-controls.toml --report lane-report.md
+```
+
+**Grbl read-back.** The Grbl rule set is merged. A read-back with a Grbl simulator was tried and stopped, because the simulator's output was not reliable ([decision](docs/decisions/26-grbl-readback.md), CamCraftLabs#26).
 
 ### Findings (shared form)
 
-Every tool reports a finding in one form (crate `findings`): what and where, why it matters (with the source and, when measured, the value against the limit), severity (`unsafe`, `will fail`, `costly`, `note`), suggestions with their trade-offs (or the reason that no safe fix exists), and a stable rule id. `nc-lint lint --format text|markdown|json` prints it. Example, for `G01 X5` with no feed rate set (Fanuc 0i-F rule set):
+Every tool reports a finding in one form (crate `findings`): what and where, why it matters (with the source and, when measured, the value against the limit), severity (`unsafe`, `will fail`, `costly`, `note`), suggestions with their trade-offs (or the reason that no safe fix exists), and a stable rule id. `nc-lint lint --format text|markdown|json` prints it. Example, for `G01 X5.` with no feed rate set (Fanuc 0i-F rule set):
 
 ```
 a.nc:1: will fail [FANUC-0IF-MC-03] G01 without a F word in this or an earlier block
-    block: G01 X5
+    block: G01 X5.
     why: A G01 cutting move needs a feed rate. F is modal, but the first G01 must have an F in it or earlier; otherwise the control stops with an alarm.
     source: D74F-0210-PB11-02.1-2018 p.99
     suggestion 1: Add an F word to this block or an earlier one.
         trade-off: The feed must suit the tool and the material; take it from your cutting data.
 ```
 
-`cl-check` and the formula checks will emit the same form when their pull requests merge (CamCraftLabs#34 stays open for them).
+`cl-check` reports in this form. The formula checks do not yet (CamCraftLabs#34 stays open for them). Print a saved JSON report with `cargo run -p findings -- text report.json` (or `markdown`).
 
 ### machinability
 
@@ -90,11 +101,82 @@ Rules, settings, score and test parts: [`docs/machinability.md`](docs/machinabil
 
 ### ncfacts
 
-Facts are in `data/ncfacts/<control>.jsonl`, one fact for each line. Each fact has a key (control, subject, predicate), a value, a short note in our own words, the source document and page, and a `verified` mark. The format is in `docs/ncfacts.md`. The Rust crate `ncfacts` loads, validates and queries the files. (Available when PR #12 merges.)
+Facts are in `data/ncfacts/<control>.jsonl`, one fact for each line, for 96 controls. Each fact has a key (control, subject, predicate), a value, a short note in our own words, the source document and page, and a `verified` mark. The format is in [`docs/ncfacts.md`](docs/ncfacts.md), the schema in [`schema/ncfacts-v0.schema.json`](schema/ncfacts-v0.schema.json), and the audit of the batches in [`docs/ncfacts-audit.md`](docs/ncfacts-audit.md). The Rust crate `ncfacts` loads, validates and queries the files (`cargo test -p ncfacts`). Remains: more controls, and the merge and export of fact sets (CamCraftLabs#2).
 
 ### ncfacts-extract
 
-`ncfacts-extract intake`, `ncfacts-extract extract`, `ncfacts-extract verify` and `ncfacts-extract audit` turn your own manual into `ncfacts`. The manual stays on your computer. You can use a hosted model API with your own key, or a local model server. Only facts are shared, never pages. Usage is in `tools/ncfacts-extract/README.md`. (Available when PR #11 merges.)
+`ncfacts-extract intake`, `extract`, `verify` and `audit` turn your own manual into `ncfacts`. The manual stays on your computer. You can use a hosted model API with your own key, or a local model server. Only facts are shared, never pages. It needs Python 3.10 and `pdftotext`. Run it from `tools/ncfacts-extract` with `python3 -m ncfacts_extract <command>`; usage is in [`tools/ncfacts-extract/README.md`](tools/ncfacts-extract/README.md). State: part 1 (the pipeline and the CLI) is merged, and its output is an interim format (CamCraftLabs#6).
+
+### camcraft-audit
+
+An MCP server (stdio) that audits a posted program (`audit_nc`) or a saved `.camproj` (`audit_project`), and answers in the shared findings form. `audit_project` has a first set of five tool and operation rules. `audit_toolpath` is not built. Setup in CamCraft: [docs/camcraft-audit.md](docs/camcraft-audit.md).
+
+```sh
+cargo build --release -p camcraft-audit
+target/release/camcraft-audit mcp --root <dir with your files>
+```
+
+Remains: `audit_toolpath`, more `audit_project` areas, and a run without the CamCraft window (CamCraftLabs#19).
+
+### nc-sim
+
+Reads an NC program the way a control does. It says whether the control accepts it, what path it moves, and which machine limits it touches. The rules come from `ncfacts`; the machine is a file in [`machines/`](machines) (first: `tormach-770mx`, PathPilot). Step 1 is merged: the interpreter, the limits, a comparison with `rs274`, and seeded faults. Steps 2 to 5 remain: real-machine runs, motion model, geometry and collision, a second control (CamCraftLabs#46). Details: [docs/nc-sim.md](docs/nc-sim.md).
+
+```sh
+cargo run --release -p nc-sim -- program.nc --machine tormach-770mx
+cargo run --release -p nc-sim -- rules --machine tormach-770mx    # the codes that the facts refuse
+```
+
+The scripts `lane/nc-sim.sh` and `lane/nc-sim-rs274.sh` (with `nc-sim-lane.toml` and `nc-sim-faults.toml`) run it over CamCraft's goldens in Docker. The workflow is [`nc-sim-lane.yml`](.github/workflows/nc-sim-lane.yml).
+
+### cl-check
+
+An independent check that a posted 3-axis toolpath does not gouge the part. It uses OpenCAMLib (drop-cutter) and CAMotics (cut stock) as separate programs in containers. The pilot found no CamCraft bug in the 3D catalog cases and caught all 5 seeded faults ([report](docs/clcheck-report.md)). You need the containers first (`pilot/clcheck/containers.sh`):
+
+```sh
+cargo run --release -p cl-check -- run --cases pilot/clcheck/cases.toml --camcraft <checkout> --host local
+```
+
+Remains: 3+2, indexed 4th axis and lathe (CamCraftLabs#22), and simultaneous 4/5-axis (CamCraftLabs#23).
+
+### never-crash
+
+Property tests (`proptest`) and fuzz targets (`cargo-fuzz`) that feed degenerate input to CamCraft's public crates (mesh and STEP readers, regions, pocket and contour, post). The rule: a clean error or a valid result, never a panic or a hang. It is its own workspace in [`harness/never-crash`](harness/never-crash), and the nightly workflow runs it. Merged (CamCraftLabs#25). Targets and properties: [docs/never-crash.md](docs/never-crash.md).
+
+```sh
+sh harness/never-crash/run.sh clone   # read-only clone of CamCraft main
+sh harness/never-crash/run.sh short   # corpus replay and the short property run
+```
+
+### mutation-check
+
+Asks, for each line a CamCraft PR changed, whether a test would fail if the line were wrong. It runs `cargo-mutants` on the diff and reports each survivor in the shared form. Merged, with a replay on 11 merged PRs (CamCraftLabs#55). It needs `cargo install cargo-mutants --locked`. Full steps: [docs/mutation-check.md](docs/mutation-check.md).
+
+```sh
+python3 -I mutation/mutation_check.py --scratch-clone scratch/cc --head <merge sha> --out scratch/out/<pr>
+python3 -I -m unittest discover -s mutation -p 'test_*.py'   # its own tests
+```
+
+### hygiene
+
+Five mechanical checks over a CamCraft ref, one script each: links (`lychee`), spelling (`typos`), licences and bans (`cargo-deny`), advisories (`cargo-audit`) and semver (`cargo-semver-checks`). Nothing is filed on CamCraft. Merged, with a [baseline run](docs/hygiene-baseline.md) (CamCraftLabs#56). See [hygiene/README.md](hygiene/README.md).
+
+```sh
+hygiene/run-all.sh <camcraft-clone> <ref> <out>
+```
+
+### refs and formulas
+
+[`data/refs/refs.jsonl`](data/refs/refs.jsonl) holds 106 open-access references (citations only). [`data/formulas/formulas.jsonl`](data/formulas/formulas.jsonl) holds 5 published machining formulas with variables, units, range and source. The crate `formulas` implements them (`cargo test -p formulas`). The harness [`harness/camcraft-oracle`](harness/camcraft-oracle) checks CamCraft's own functions against them: 4 of 5 formulas agree, and the scallop stepover differs ([results](harness/camcraft-oracle/results.md)). Run it with `harness/run.sh` (it clones CamCraft main read-only). Remains: import and export of your own library (CamCraftLabs#20). Fields and rules: [docs/refs.md](docs/refs.md).
+
+### review-card and review-tui
+
+`review-card` makes an evidence card for one CamCraft PR head: which machine outputs changed, a risk class, the checks and the reviews. `review-tui` is a terminal UI over the cards, for the maintainer's merge decisions. Sign, hold and ask are dry runs: nothing is sent. Remains: before/after pictures, a queue from the digest data, and a recording of a real run (CamCraftLabs#31). Steps to build a card: [docs/review-tui.md](docs/review-tui.md).
+
+```sh
+cargo run --release -p review-card -- show <card dir>
+cargo run --release -p review-tui -- cards      # cards/ holds the built cards
+```
 
 ### support-tiers
 
@@ -106,8 +188,8 @@ An HTTP interactions endpoint for a Discord bot (no gateway connection). It chec
 
 | Command | Does | Waits for | State |
 |---|---|---|---|
-| `/support <post> [feature]` | Support tier by feature, the nc-lint check (not a tier) | #39 (merged); help asks: #40 is merged, not wired in yet | Ready |
-| `/ncfact <control> <code>` | Cited facts for a G or M code (document and page) | ncfacts (#2, #32) | Ready |
+| `/support <post> [feature]` | Support tier by feature, the nc-lint check (not a tier) | #39 (merged); help asks: #40 merged, not wired in yet | Ready |
+| `/ncfact <control> <code>` | Cited facts for a G or M code (document and page) | ncfacts (#12, merged) | Ready |
 | `/formula <name> ...` | Scallop height and stepover, chip thinning, rpm, feed, with the source | #20 | Ready |
 | `/nclint <file> <control>` | Lints an attached program; findings in the #34 form; the file is not kept | nc-lint, #34 | Ready; the attachment download is not built yet |
 | `/helpwanted`, `/report`, `/ican-help` | Help asks and pre-filled forms | #40 (merged; not wired in yet) | Not ready yet |
@@ -122,9 +204,24 @@ DISCORD_PUBLIC_KEY=<64 hex characters> cargo run -p discord-bot -- serve --root 
 ```
 
 Decisions: [docs/decisions/44-discord-bot.md](docs/decisions/44-discord-bot.md).
+
 ### support-status
 
 Next to the tiers: `data/support/status.toml` holds, for each shipped post, its stage, what is missing and the help asks (air cut, measured part, control check, machine data, manual pages, review), each with what we send, what we need, the time and a safety note. `python3 -I support/ask_message.py <ask id>` prints a ready-to-send message (it sends nothing). The report form and the "I can help" form use pick lists (vendor, model, control, machine type, capabilities, material) with "Other (type it)"; machines that users type become candidates in `data/support/candidates.toml`. The local page filters machines by type, capability, vendor, control, tier, stage and material. The public data names no person. See [`docs/support-status.md`](docs/support-status.md).
+
+### data
+
+| Folder | Holds |
+|---|---|
+| `data/ncfacts/` | Control facts, one `.jsonl` file for each control ([ncfacts](#ncfacts)) |
+| `data/refs/`, `data/formulas/` | References and formulas ([refs and formulas](#refs-and-formulas)) |
+| `data/machinability/` | Test parts (STEP and boundary form), expected scores and the rule list ([machinability](#machinability)) |
+| `data/support/` | Posts, machines, capabilities, materials, tiers, status and software checks ([support-tiers](#support-tiers)) |
+| `schema/ncfacts-v0.schema.json` | JSON Schema of one fact |
+
+### Council reports
+
+Two rounds in which many AI models answered one brief about CamCraft work: [`docs/council/2026-12-06/`](docs/council/2026-12-06/council-report.md) (shift-left ideas, CamCraftLabs#5) and [`docs/velocity/2026-12-06/`](docs/velocity/2026-12-06/council-report.md) (velocity, CamCraftLabs#28). Each has the brief, every answer and the data. They are notes, not decisions; decisions are in [`docs/decisions/`](docs/decisions/README.md).
 
 ### graphify-import
 
