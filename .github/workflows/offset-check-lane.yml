@@ -1,0 +1,50 @@
+# offset-check lane (CamCraftLabs#24): compares the 2D offsets in the example
+# catalog of NeoTech/Camcraft with Clipper2 and i_overlay, runs the generated
+# hard cases and the seeded faults. Nightly against CamCraft `main`, and on pull
+# requests that touch it. CamCraft is cloned read-only (sparse, no credentials kept).
+# A difference is a finding for review; nothing is filed on CamCraft from here.
+name: offset-check lane
+on:
+  schedule:
+    - cron: "53 3 * * *"
+  workflow_dispatch:
+    inputs:
+      camcraft_ref:
+        description: NeoTech/Camcraft branch, tag or commit
+        default: main
+  pull_request:
+    paths:
+      - ".github/workflows/offset-check-lane.yml"
+      - "Cargo.*"
+      - "crates/offset-check/**"
+      - "lane/offset-check.toml"
+permissions:
+  contents: read
+env:
+  CAMCRAFT_REF: ${{ inputs.camcraft_ref || 'main' }}
+jobs:
+  lane:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: NeoTech/Camcraft
+          ref: ${{ env.CAMCRAFT_REF }}
+          path: camcraft
+          persist-credentials: false
+          sparse-checkout: |
+            examples/catalog
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release -p offset-check
+      - name: Check the offsets
+        run: |
+          target/release/offset-check run --cases lane/offset-check.toml \
+            --catalog camcraft/examples/catalog --out offset-check-out \
+            --label "NeoTech/Camcraft $CAMCRAFT_REF @ $(git -C camcraft rev-parse --short HEAD)"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: offset-check-lane
+          path: offset-check-out
+          if-no-files-found: ignore
