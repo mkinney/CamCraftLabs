@@ -1,8 +1,8 @@
 #!/bin/sh
 # Non-blocking Grbl read-back job of the nc-lint lane (CamCraftLabs#26): runs
-# the Grbl simulator `grbl-sim` (GPL) as an external program in a throwaway
-# Debian container and compares the positions it reaches, and the errors it
-# reports, with each program (`nc-lint readback --grbl-blocks`, noise list
+# the validator of the Grbl simulator project `grbl-sim` (GPL; it is Grbl's own
+# parser) as an external program in a throwaway Debian container and compares
+# the positions it reaches, and the errors it reports, with each program (`nc-lint readback --grbl-blocks`, noise list
 # pilot/grbl-noise.toml). Nothing is installed on any host; the container is
 # removed at the end.
 #
@@ -52,8 +52,8 @@ on_host "docker exec -i $name sh" < "$here/grbl-sim-build.sh" >&2
 # put into a shell command line.
 (cd "$src" && tar cf - -T "$list") | on_host "docker exec -i $name tar xf - -C /w"
 on_host "docker exec -i $name sh -c 'cat > /w/list.txt'" < "$list"
-on_host "docker exec -i $name sh -s" < "$here/grbl-sim-run.sh" >&2
-on_host "docker exec $name sh -c 'cd /w && find . -name \"*.resp\" -o -name \"*.blocks\" -o -name \"*.timeout\" | tar cf - -T -'" \
+on_host "docker exec -i $name sh -s" < "$here/grbl-validate-run.sh" >&2
+on_host "docker exec $name sh -c 'cd /w && find . \\( -name \"*.resp\" -o -name \"*.blocks\" -o -name \"*.pos\" -o -name \"*.timeout\" \\) | tar cf - -T -'" \
   | tar xf - -C "$out/sim"
 
 report=$out/grbl-readback.txt
@@ -63,7 +63,7 @@ report=$out/grbl-readback.txt
 while IFS= read -r f; do
   rc=0
   if [ -e "$out/sim/$f.timeout" ]; then
-    echo "$f:?: issue harness: grbl-sim did not finish in time" >> "$report"
+    echo "$f:?: issue harness: the Grbl validator did not finish in time" >> "$report"
     continue
   fi
   (cd "$src" && "$nclint" readback --grbl-blocks "$out/sim/$f.blocks" --noise "$noise" \
@@ -77,14 +77,14 @@ noisy=$(grep -c ': noise\[' "$report" || true)
 {
   echo "# Grbl simulator read-back (non-blocking)"
   echo
-  echo "- interpreter: grbl-sim, Grbl 1.1h (pinned commits in lane/grbl-sim-build.sh)"
+  echo "- interpreter: validator of grbl-sim (Grbl 1.1h parser; pinned commits in lane/grbl-sim-build.sh)"
   echo "- programs: $count (lane/families.toml, grbl_sim = true)"
   echo "- issues explained as dialect noise: $noisy"
   echo "- unexplained issues: $unexplained"
   echo
   echo "Unexplained issues:"
   echo
-  grep ': issue ' "$report" | sed 's/^/- /' || echo "(none)"
+  if [ "$unexplained" -eq 0 ]; then echo "(none)"; else grep ': issue ' "$report" | sed 's/^/- /'; fi
 } > "$out/grbl-readback.md"
 cat "$out/grbl-readback.md"
 [ "$unexplained" -eq 0 ]
