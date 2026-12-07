@@ -2,12 +2,14 @@
 //! Implements our own open format for CamCraftLabs#2 (docs/ncfacts.md); no third-party source.
 
 mod fact;
+mod merge;
 mod validate;
 
 use std::fmt;
 use std::path::{Path, PathBuf};
 
 pub use fact::{Fact, Key, Verified};
+pub use merge::{Coverage, Disagreement, MergeReport, merge};
 pub use validate::{check_fact, check_order};
 
 /// A load or validation error, with the file and line where it happened.
