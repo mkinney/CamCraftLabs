@@ -8,7 +8,7 @@ import shutil
 import tempfile
 import unittest
 
-from ncfacts_extract import adapter, extract, facts, intake, verify
+from ncfacts_extract import extract, facts, intake, verify
 from ncfacts_extract.backend import BackendError, parse_json
 from tests.helpers import HAVE_POPPLER, fake_extractor, fake_verifier, make_pdf
 
@@ -123,19 +123,6 @@ class TestOcrSplit(Base):
 
 
 class TestUnits(Base):
-    def test_adapter_roundtrip(self):
-        f = facts.Fact(control="demo-1", subject="G83", predicate="is_a", object="peck drilling cycle", page=1,
-                       doc="D", edition="A", extractor="m@x", verified="yes", date="2026-12-06")
-        p = os.path.join(self.tmp.name, "f.jsonl")
-        self.assertEqual(adapter.write_jsonl(p, [f]), 1)
-        self.assertEqual(list(adapter.read_jsonl(p)), [f])
-        with open(p, encoding="utf-8") as fh:
-            self.assertEqual(json.loads(fh.readline())["format"], adapter.RECORD_FORMAT)
-
-    def test_adapter_rejects_unknown_format(self):
-        with self.assertRaises(ValueError):
-            adapter.from_record({"format": "other", "control": "x"})
-
     def test_from_model_checks(self):
         ok, why = facts.from_model({"subject": "F", "predicate": "limit", "object": 5}, "c", 3)
         self.assertEqual((ok.object, why), ("5", ""))

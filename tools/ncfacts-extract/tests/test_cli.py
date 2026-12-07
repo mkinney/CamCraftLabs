@@ -49,6 +49,13 @@ class FakeServer(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
 
+def start_server() -> tuple[ThreadingHTTPServer, str]:
+    """A fake OpenAI-compatible server on a free port, and its /v1 URL."""
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), FakeServer)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, f"http://127.0.0.1:{srv.server_address[1]}/v1"
+
+
 def run_cli(*args) -> tuple[int, str, str]:
     out, err = io.StringIO(), io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
@@ -59,9 +66,7 @@ def run_cli(*args) -> tuple[int, str, str]:
 class TestCli(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), FakeServer)
-        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
-        cls.url = f"http://127.0.0.1:{cls.srv.server_address[1]}/v1"
+        cls.srv, cls.url = start_server()
 
     @classmethod
     def tearDownClass(cls):
@@ -136,18 +141,25 @@ class TestCli(unittest.TestCase):
         code, _, err = run_cli("extract", pdf, "--control", "demo-1", "--doc", "DEMO-1 notes", "--work", work,
                                "--ocr", "never", "--backend", "local", "--out", facts)
         self.assertEqual(code, 0, err)
-        self.assertEqual(len(list(adapter.read_jsonl(facts))), 7)
+        self.assertEqual(len(list(adapter.read_draft(facts))), 7)  # extract writes a local draft
 
         code, _, err = run_cli("verify", facts, "--work", work, "--backend", "local")
         self.assertEqual(code, 2)  # same model as the extractor
         self.assertIn("same model", err)
 
-        code, _, err = run_cli("verify", facts, "--work", work, "--backend", "api")
+        cwd = os.getcwd()
+        os.chdir(self.d)  # the default output name is relative to the working directory
+        try:
+            code, _, err = run_cli("verify", facts, "--work", work, "--backend", "api")
+        finally:
+            os.chdir(cwd)
         self.assertEqual(code, 0, err)
-        verified = os.path.join(self.d, "demo-1.verified.jsonl")
-        got = list(adapter.read_jsonl(verified))
+        verified = os.path.join(self.d, "demo-1.jsonl")  # the default name the loader wants
+        self.assertTrue(os.path.exists(verified), err)
+        got = list(adapter.read_jsonl(verified))  # an ncfacts v0 file: the shareable record
         self.assertEqual(len(got), 7)
-        self.assertTrue(all(f.verified == "yes" and f.verifier == "big-hosted@api" for f in got))
+        self.assertTrue(all(f.verified == "yes" and f.extractor == "small-local@local" and f.doc == "DEMO-1 notes"
+                            for f in got))
 
         clean = os.path.join(self.d, "clean.jsonl")
         code, out, err = run_cli("audit", verified, "--work", work, "--strict", "--pass-out", clean)
@@ -162,7 +174,7 @@ class TestCli(unittest.TestCase):
     def test_audit_exit_code_on_findings(self):
         from ncfacts_extract.facts import Fact
         p = os.path.join(self.d, "f.jsonl")
-        adapter.write_jsonl(p, [Fact(control="demo-1", subject="G65", predicate="note", object="x", page=1,
+        adapter.write_draft(p, [Fact(control="demo-1", subject="G65", predicate="note", object="x", page=1,
                                      note="run the Renishaw macro")])
         code, out, err = run_cli("audit", p)
         self.assertEqual(code, 1)

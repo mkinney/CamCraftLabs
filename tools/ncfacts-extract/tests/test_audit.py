@@ -14,7 +14,7 @@ from tests.helpers import COLUMN_LEFT, COLUMN_RIGHT, HAVE_POPPLER, make_pdf
 
 def fact(**kw) -> Fact:
     base = dict(control="demo-1", subject="G83 Q", predicate="word_meaning", object="depth per peck", page=1,
-                extractor="m@x", verified="yes")
+                doc="DEMO-1 notes", extractor="m@x", verified="yes", date="2026-12-06")
     base.update(kw)
     return Fact(**base)
 
