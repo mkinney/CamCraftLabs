@@ -7,6 +7,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | Utility | What it does | State |
 |---|---|---|
 | [`nc-lint`](#nc-lint) | Checks a posted NC program against the rules of its control, and compares it with an independent interpreter | Pilot, nightly lane and rule sets for Fanuc, Haas, PathPilot, LinuxCNC, Grbl, Mach4 merged (CamCraftLabs#1, #7, #9); Sinumerik 840D sl / 828D in review (CamCraftLabs#9). Heidenhain remains (CamCraftLabs#9); the Grbl read-back stopped after the spike; CamCraftLabs#26 stays open |
+| [`nclint-web`](docs/nclint-web.md) | nc-lint as a static web page (WebAssembly): paste or drop a program, pick the control, get findings with document and page; nothing is uploaded | Built and tested in CI, not deployed: publishing needs the CamCraft maintainer's OK (CamCraftLabs#27) |
 | [`findings`](#findings-shared-form) | The one report form that all tools share | Merged; nc-lint and cl-check emit it; the formula checks remain (CamCraftLabs#34) |
 | [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | Merged: 96 controls. More controls and the merge tools remain (CamCraftLabs#2) |
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | Part 1 merged (CamCraftLabs#6) |

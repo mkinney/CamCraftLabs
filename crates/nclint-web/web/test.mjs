@@ -1,0 +1,90 @@
+// Tests of the built page (CamCraftLabs#27): the WebAssembly module through the same glue the
+// page uses, and the page's promises (no upload, no tracking). Node 20 or later, no packages.
+// Usage: node crates/nclint-web/web/test.mjs <build-dir>   (see crates/nclint-web/build.sh)
+
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import test from "node:test";
+
+const arg = process.argv[2];
+assert.ok(arg, "usage: node test.mjs <build-dir>");
+const dir = resolve(arg);
+const { load } = await import(pathToFileURL(join(dir, "glue.js")).href);
+const linter = await load(await readFile(join(dir, "nclint_web.wasm")));
+const example = await readFile(join(dir, "example.nc"), "utf8");
+
+test("the module lists all merged rule sets", () => {
+  const ids = linter.controls().map((c) => c.id);
+  for (const id of ["fanuc-0if-mc", "grbl", "haas-ngc-mill", "linuxcnc", "mach4", "tormach-pathpilot"]) {
+    assert.ok(ids.includes(id), id);
+  }
+});
+
+test("a seeded faulty program shows the expected findings with citations", () => {
+  const r = linter.lint("fanuc-0if-mc", example);
+  assert.equal(r.ok, true);
+  // X55 without a decimal point (line 5), G73 without Q (line 6): one rule each, nothing else.
+  assert.deepEqual(
+    r.findings.map((f) => [f.line, f.rule]),
+    [[5, "FANUC-0IF-MC-01"], [6, "FANUC-0IF-MC-06"]],
+  );
+  for (const f of r.findings) {
+    assert.ok(f.doc && f.page > 0 && f.fact && f.fact_url.startsWith("https://"), f.rule);
+  }
+});
+
+test("every control checks the program", () => {
+  for (const c of linter.controls()) assert.equal(linter.lint(c.id, example).ok, true, c.id);
+});
+
+test("an unknown control, an empty program and non-ASCII text give a result", () => {
+  assert.equal(linter.lint("nope", example).ok, false);
+  assert.equal(linter.lint("grbl", "").ok, true);
+  assert.equal(linter.lint("grbl", "(Größe ✓ 部品)\nG1 X1.\n").ok, true);
+});
+
+test("many calls in a row, with a large program, stay correct", () => {
+  const big = "G1 X1. Y2. F100.\n".repeat(20000);
+  for (let i = 0; i < 20; i++) assert.equal(linter.lint("haas-ngc-mill", big).ok, true);
+  assert.equal(linter.lint("fanuc-0if-mc", example).findings.length > 0, true);
+});
+
+test("the page makes no request except to its own files", async () => {
+  const html = await readFile(join(dir, "index.html"), "utf8");
+  // The real policy is the content of the CSP meta tag (not a comment), and it is exactly this.
+  const stripped = html.replace(/<!--[\s\S]*?-->/g, "");
+  const metas = [...stripped.matchAll(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]*)"\s*>/gi)];
+  assert.equal(metas.length, 1, "one CSP meta tag");
+  assert.equal(
+    metas[0][1],
+    "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'",
+  );
+  // Only anchors may point outside; no script, link, img, iframe, form or style import.
+  for (const m of stripped.matchAll(/<(script|link|img|iframe|form|source|embed|object)\b[^>]*>/gi)) {
+    assert.doesNotMatch(m[0], /(https?:)?\/\//i, m[0]);
+  }
+  // The page's scripts: no network call except fetch of a plain relative file, no URL in a
+  // variable, no image or beacon, no dynamic code.
+  for (const name of ["app.js", "glue.js"]) {
+    const js = await readFile(join(dir, name), "utf8");
+    assert.doesNotMatch(
+      js,
+      /XMLHttpRequest|sendBeacon|WebSocket|EventSource|new Image|importScripts|import\(|innerHTML|insertAdjacentHTML|document\.write|eval\(|new Function|navigator\[|window\.open|\.assign\(|location\.(href\s*=|replace\()|location\s*=[^=]|\.src\s*=|\.href\s*=\s*["'`]?(https?:|\/\/)/,
+      name,
+    );
+    for (const m of js.matchAll(/fetch\(([^)]*)\)/g)) {
+      assert.match(m[1], /^\s*"[A-Za-z0-9_.-]+"\s*$/, `${name}: fetch of a relative file only: ${m[0]}`);
+    }
+    assert.doesNotMatch(js, /https?:\/\//, `${name}: no external URL`);
+  }
+});
+
+test("the page text has the clean-room, no-affiliation and advice notices", async () => {
+  const html = await readFile(join(dir, "index.html"), "utf8");
+  assert.match(html, /Not affiliated with any control maker or CAM vendor/);
+  assert.match(html, /Findings are advice, not a guarantee/);
+  assert.match(html, /Nothing comes from the code, posts or output of other CAM software/);
+  assert.match(html, /Your program stays on your computer/);
+});
