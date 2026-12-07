@@ -8,7 +8,7 @@ use nc_lint::generate::{Spec, drift, generate};
 use nc_lint::rules::Check;
 use nc_lint::{RuleSet, lint};
 
-const CONTROLS: [&str; 2] = ["haas-ngc-mill", "fanuc-0if-mc"];
+const CONTROLS: [&str; 3] = ["haas-ngc-mill", "fanuc-0if-mc", "linuxcnc"];
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -133,9 +133,89 @@ fn generated_rules_cover_the_hand_written_ones_they_replace() {
         }
     }
     assert_eq!(
-        covered, 7,
+        covered, 21,
         "update docs/decisions/8-rules-from-ncfacts.md with the new count"
     );
+}
+
+/// Pilot controls: the generated rules cover 11 of the 20 hand-written rules.
+#[test]
+fn pilot_coverage_is_what_the_decision_file_says() {
+    let n = |c: &str| generated(c).rules.len();
+    assert_eq!((n("haas-ngc-mill"), n("fanuc-0if-mc")), (9, 2));
+}
+
+/// An `alarm_if` claim is a negative test: the faulty program of a rule that rests
+/// on one must fire the rule, and every `alarm_if` claim it names must be in the data.
+#[test]
+fn alarm_if_claims_are_negative_tests_that_fire_their_rule() {
+    let set = generated("linuxcnc");
+    let sp = spec("linuxcnc");
+    let mut alarms = 0;
+    for (rule, sr) in set.rules.iter().zip(&sp.rules) {
+        for c in sr.claims.iter().filter(|c| c.predicate == "alarm_if") {
+            alarms += 1;
+            let in_data = facts("linuxcnc").iter().any(|f| {
+                f.subject == c.subject
+                    && f.object == c.object
+                    && f.pdf_page == c.page
+                    && f.predicate == "alarm_if"
+                    && f.verified == ncfacts::Verified::Yes
+            });
+            assert!(
+                in_data,
+                "{}: alarm claim {} is not in the data",
+                rule.id, c.object
+            );
+            assert!(
+                lint(&sr.fault, &set).iter().any(|f| f.rule == rule.id),
+                "{}: the program for `{}` does not fire the rule",
+                rule.id,
+                c.object
+            );
+        }
+    }
+    assert_eq!(alarms, 11, "update the decision file with the new count");
+}
+
+#[test]
+fn a_claims_rule_with_a_missing_or_changed_claim_is_refused_or_drifts() {
+    let sp = spec("linuxcnc");
+    let all = facts("linuxcnc");
+    // The claim is gone: the generator refuses to write the rule.
+    let gone: Vec<_> = all
+        .iter()
+        .filter(|f| !(f.subject == "G1" && f.pdf_page == 932 && f.object.contains("feed")))
+        .cloned()
+        .collect();
+    let err = generate(&sp, &gone).unwrap_err();
+    assert!(err.contains("LINUXCNC-01"), "{err}");
+    // The claim text changed after the file was written: drift names the rule.
+    let changed: Vec<_> = all
+        .iter()
+        .cloned()
+        .map(|mut f| {
+            if f.subject == "M6" && f.pdf_page == 606 && f.predicate == "alarm_if" {
+                f.object = "something else".into();
+            }
+            f
+        })
+        .collect();
+    let msgs = drift(&generated("linuxcnc"), &changed);
+    assert!(msgs.iter().any(|m| m.contains("LINUXCNC-26")), "{msgs:?}");
+}
+
+#[test]
+fn a_claims_rule_needs_a_check_and_a_claim() {
+    let text = |extra: &str| {
+        format!(
+            "control = \"x\"\ntitle = \"x\"\n[docs]\n[[rule]]\nid = \"R\"\npredicate = \"claims\"\npage = 1\n{extra}clean = \"\"\nfault = \"\"\n"
+        )
+    };
+    let none = Spec::from_toml(&text("")).unwrap();
+    assert!(generate(&none, &[]).unwrap_err().contains("check"));
+    let no_claim = Spec::from_toml(&text("check = { kind = \"full_circle_r\" }\n")).unwrap();
+    assert!(generate(&no_claim, &[]).unwrap_err().contains("claim"));
 }
 
 #[test]
@@ -145,7 +225,7 @@ fn the_lane_loads_the_generated_directory_as_a_partial_set() {
     assert!(nc_lint::lane::load_rule_sets(&dir, &fam).is_err());
     let sets = nc_lint::lane::load_rule_sets_partial(&dir, &fam).unwrap();
     let ids: Vec<&str> = sets.keys().map(String::as_str).collect();
-    assert_eq!(ids, ["fanuc-0if-mc", "haas-ngc-mill"]);
+    assert_eq!(ids, ["fanuc-0if-mc", "haas-ngc-mill", "linuxcnc"]);
 }
 
 #[test]
