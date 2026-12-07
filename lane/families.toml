@@ -145,15 +145,22 @@ note = "grblHAL post: grblHAL rules (CamCraftLabs#26), read back with the Grbl s
 
 [[family]]
 patterns = [
-  "crates/app/tests/golden/nc/fluidnc/**",
-  "crates/app/tests/golden/nc/carvera/**",
   "crates/app/tests/golden/nc/tinyg/**",
-  "crates/app/tests/golden/nc/synth_fluidnc.nc",
-  "crates/app/tests/golden/nc/synth_carvera.nc",
   "crates/app/tests/golden/nc/synth_tinyg.nc",
 ]
+rules = "tinyg"
 grbl_sim = true
-note = "FluidNC, Carvera and TinyG posts: read back with the Grbl simulator, no rule set yet"
+note = "TinyG post: TinyG rules (CamCraftLabs#26), read back with the Grbl simulator"
+
+[[family]]
+patterns = [
+  "crates/app/tests/golden/nc/fluidnc/**",
+  "crates/app/tests/golden/nc/carvera/**",
+  "crates/app/tests/golden/nc/synth_fluidnc.nc",
+  "crates/app/tests/golden/nc/synth_carvera.nc",
+]
+grbl_sim = true
+note = "FluidNC and Carvera posts: read back with the Grbl simulator, no rule set yet"
 
 # --- Mach4 mill (CamCraftLabs#9) ---------------------------------------------
 

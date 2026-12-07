@@ -1,0 +1,169 @@
+{
+  "control": "tinyg",
+  "rule": [
+    {
+      "fact": "Two codes of one modal group (motion, plane, units, work offset, path control, distance, feed mode) must not be in one block; G43.1 and G49 in one line is a group conflict (status 133, build 450, page 7).",
+      "groups": [
+        [
+          "G0",
+          "G1",
+          "G2",
+          "G3",
+          "G80"
+        ],
+        [
+          "G17",
+          "G18",
+          "G19"
+        ],
+        [
+          "G20",
+          "G21"
+        ],
+        [
+          "G54",
+          "G55",
+          "G56",
+          "G57",
+          "G58",
+          "G59"
+        ],
+        [
+          "G61",
+          "G61.1",
+          "G64"
+        ],
+        [
+          "G90",
+          "G91"
+        ],
+        [
+          "G93",
+          "G94"
+        ],
+        [
+          "G43.1",
+          "G49"
+        ]
+      ],
+      "id": "TINYG-01",
+      "kind": "same_group",
+      "source": {
+        "doc": "TinyG wiki",
+        "page": 32
+      }
+    },
+    {
+      "any_of": [
+        "P"
+      ],
+      "fact": "A dwell G4 needs its P word, the dwell time in seconds.",
+      "id": "TINYG-02",
+      "kind": "requires_word",
+      "source": {
+        "doc": "TinyG wiki",
+        "page": 30
+      },
+      "triggers": [
+        "G4"
+      ]
+    },
+    {
+      "any_of": [
+        "L"
+      ],
+      "fact": "G10 needs its L word, which selects what it sets.",
+      "id": "TINYG-03",
+      "kind": "requires_word",
+      "source": {
+        "doc": "TinyG wiki",
+        "page": 5
+      },
+      "triggers": [
+        "G10"
+      ]
+    },
+    {
+      "any_of": [
+        "I",
+        "J",
+        "K",
+        "R"
+      ],
+      "fact": "An arc takes its centre offsets (I, J, K) or a radius R; an arc move with neither has no centre.",
+      "id": "TINYG-04",
+      "kind": "requires_word",
+      "source": {
+        "doc": "TinyG wiki",
+        "page": 2
+      },
+      "triggers": [
+        "G2",
+        "G3"
+      ],
+      "when": "motion"
+    },
+    {
+      "any_of": [
+        "F"
+      ],
+      "fact": "Inverse time feed mode G93 needs an F word in the block that sets it.",
+      "id": "TINYG-05",
+      "kind": "requires_word",
+      "source": {
+        "doc": "TinyG wiki",
+        "page": 5
+      },
+      "triggers": [
+        "G93"
+      ]
+    },
+    {
+      "any_of": [
+        "X",
+        "Y",
+        "Z",
+        "A",
+        "B",
+        "C"
+      ],
+      "fact": "The homing cycle G28.2 needs at least one axis word, the axis to home.",
+      "id": "TINYG-06",
+      "kind": "requires_word",
+      "source": {
+        "doc": "TinyG wiki",
+        "page": 2
+      },
+      "triggers": [
+        "G28.2"
+      ]
+    },
+    {
+      "codes": [
+        "G38.2"
+      ],
+      "fact": "The probing move G38.2 cannot run in inverse time feed mode G93; the control answers with status 143.",
+      "id": "TINYG-07",
+      "kind": "forbidden_while",
+      "source": {
+        "doc": "TinyG wiki",
+        "page": 30
+      },
+      "state": "inverse_time"
+    },
+    {
+      "codes": [
+        "G53"
+      ],
+      "fact": "G53 needs G0 or G1 as the active motion mode; with an arc mode it fails (status 145). A G53 block with no G0 or G1 under G80 is not checked.",
+      "id": "TINYG-08",
+      "kind": "forbidden_while",
+      "source": {
+        "doc": "TinyG wiki",
+        "page": 30
+      },
+      "state": "arc_motion"
+    }
+  ],
+  "title": "TinyG"
+}

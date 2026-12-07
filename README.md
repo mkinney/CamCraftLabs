@@ -62,7 +62,7 @@ python3 -I pilot/run-pilot.py <camcraft-checkout> rs274-output.txt              
 target/release/nc-lint lane <camcraft-checkout> --faults lane/seeded-faults.toml --faults lane/seeded-faults-controls.toml --report lane-report.md
 ```
 
-**Grbl read-back.** The Grbl rule set is merged. A read-back with a Grbl simulator was tried and stopped, because the simulator's output was not reliable ([decision](docs/decisions/26-grbl-readback.md), CamCraftLabs#26).
+**Grbl read-back.** The Grbl and grblHAL rule sets are merged; a TinyG rule set is in review ([decision](docs/decisions/26-tinyg-rules.md)). FluidNC and Carvera have none yet. A read-back with a Grbl simulator was tried and stopped, because the simulator's output was not reliable ([decision](docs/decisions/26-grbl-readback.md), CamCraftLabs#26).
 
 ### Findings (shared form)
 
