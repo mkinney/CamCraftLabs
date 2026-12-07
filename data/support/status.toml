@@ -74,7 +74,7 @@ stage = "measured part"
 missing = ["no nc-lint result", "4th axis not tested"]
 open_issues = []
 last_update = "2026-12-07"
-release = "CamCraft 0.30.0"
+release = "CamCraft 0.30.0 (5a93fab8a12e)"
 
 [[status]]
 post = "grblHAL"

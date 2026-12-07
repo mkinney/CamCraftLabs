@@ -24,8 +24,8 @@
 # A maintainer adds a row only in a pull request. An open issue changes nothing.
 # `python3 support/intake.py` turns an accepted issue form into a row.
 #
-# Rows below are accepted reports (CamCraftLabs#107, CamCraftLabs#109). A post with
-# no row is Pending (CamCraftLabs#39, item 6).
+# No report rows yet: every shipped post is Pending. The first measured-part
+# report comes from the owner of a machine (CamCraftLabs#39, item 6).
 
 schema = 1
 
@@ -40,7 +40,7 @@ evidence = "measured-part"
 release = "0.30.0"
 post_hash = "a213a91a9e28fd71108f1db169ebf8b8c1c432d5373e326273aac0cf014ada00"
 tester = "mkinney"
-notes = "Machine: Tormach 770MX, mill (VMC), automatic tool changer (ATC), inch program. Post: built-in tormach.cps (assets/posts/tormach.cps) of CamCraft 0.30.0.\nFeature: 2D milling (face, 2D pocket, 2D contour outside profile, helical bore). The form has no 2D feature, so this is filed as 3-axis-contour.\nProgram LABS39-TP1 (testpart.nc), cut 2026-12-07 as posted, no edits. It also simulated clean in PathPilot Hub.\nTool T31, 1/4 in 3-flute carbide end mill, 6061, 9500 rpm, F34.\nMeasured with calipers by two people (mkinney and Mark), inch. Planned / mkinney / Mark:\n- length 1.250 / 1.251 / 1.2520\n- width 0.750 / 0.757 / 0.7575\n- bore diameter 0.375 / 0.371 / 0.374\n- bore depth 0.100 / 0.099 / 0.1005\nWidth is +0.007 by both measurers. The posted toolpath gives exactly 0.750 (tool centre Y0 to Y1.000 with the 0.250 tool) and the length is right, so we attribute the width to the machine side (deflection, burr or Y axis), not the post. Not proven.\nObservations about the post, not yet filed in CamCraft: G30 before M6 moves Z to the stored G30 position (the Hub G30 Z was -1.561). The user set G30 at the top with G30.1.\nProposed tier: Silver. The rules only cap a tier by evidence (measured-part allows up to Platinum); a person decides.\nreport: CamCraftLabs#107"
+notes = "Machine: Tormach 770MX, mill (VMC), automatic tool changer (ATC), inch program. Post: built-in tormach.cps (assets/posts/tormach.cps) of CamCraft 0.30.0.\nFeature: 2D milling (face, 2D pocket, 2D contour outside profile, helical bore). The form has no 2D feature, so this is filed as 3-axis-contour.\nProgram LABS39-TP1 (testpart.nc), cut 2026-12-07 as posted, no edits. It also simulated clean in PathPilot Hub.\nTool T31, 1/4 in 3-flute carbide end mill, 6061, 9500 rpm, F34.\nMeasured with calipers by two people (mkinney and a second measurer), inch. Planned / mkinney / second measurer:\n- length 1.250 / 1.251 / 1.2520\n- width 0.750 / 0.757 / 0.7575\n- bore diameter 0.375 / 0.371 / 0.374\n- bore depth 0.100 / 0.099 / 0.1005\nWidth is +0.007 by both measurers. The posted toolpath gives exactly 0.750 (tool centre Y0 to Y1.000 with the 0.250 tool) and the length is right, so we attribute the width to the machine side (deflection, burr or Y axis), not the post. Not proven.\nObservations about the post, not yet filed in CamCraft: G30 before M6 moves Z to the stored G30 position (the Hub G30 Z was -1.561). The user set G30 at the top with G30.1.\nProposed tier: Silver. The rules only cap a tier by evidence (measured-part allows up to Platinum); a person decides.\nreport: CamCraftLabs#107"
 machine_type = "mill (VMC)"
 capabilities = ["3-axis", "rigid tapping", "flood, mist or air", "automatic tool changer"]
 materials = ["aluminium: 6061"]
