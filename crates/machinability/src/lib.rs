@@ -11,7 +11,9 @@ pub mod cyl;
 pub mod geom;
 pub mod holes;
 pub mod mcp;
+pub mod page;
 pub mod reader;
+pub mod render;
 pub mod rules;
 pub mod settings;
 pub mod stock;
@@ -22,8 +24,14 @@ pub use settings::Settings;
 
 /// Reads a part (STEP or reader JSON) and analyzes it.
 pub fn analyze_file(path: &str, s: &Settings) -> Result<Analysis, String> {
+    analyze_with_brep(path, s).map(|(_, a)| a)
+}
+
+/// Like `analyze_file`, and also gives the part, for a picture.
+pub fn analyze_with_brep(path: &str, s: &Settings) -> Result<(brep::Brep, Analysis), String> {
     let b = reader::load(path)?;
-    analyze(path, &b, s)
+    let a = analyze(path, &b, s)?;
+    Ok((b, a))
 }
 
 #[cfg(test)]
