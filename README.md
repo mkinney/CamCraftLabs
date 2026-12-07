@@ -18,7 +18,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`mutation-check`](#mutation-check) | Asks whether the tests of a CamCraft PR would notice a wrong changed line | Merged (CamCraftLabs#55) |
 | [`hygiene`](#hygiene) | Links, spelling, licences, advisories and semver checks over a CamCraft ref | Merged, with a [baseline report](docs/hygiene-baseline.md) (CamCraftLabs#56) |
 | [`refs`, `formulas`](#refs-and-formulas) | Open-access references and published formulas as data, with a crate and a harness against CamCraft's functions | Part 1 merged. Import and export remain (CamCraftLabs#20) |
-| [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill | First check set, no web page yet (CamCraftLabs#33) |
+| [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill | First check set, picture and local page; no interactive web page yet (CamCraftLabs#33) |
 | [`review-card`, `review-tui`](#review-card-and-review-tui) | Evidence card of a CamCraft PR and a terminal UI for merge decisions | Part 1 and a dry-run TUI merged (CamCraftLabs#31) |
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) | Prototype, local page only (CamCraftLabs#39) |
 | [`support-status`](#support-status) | Where each post and machine stands, and how a user can help | Merged, local page only (CamCraftLabs#40) |

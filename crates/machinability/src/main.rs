@@ -1,13 +1,15 @@
 //! `machinability analyze <file> [options]` and `machinability mcp`. Provenance: our own CLI.
 
 use machinability::settings::parse_directions;
-use machinability::{Settings, analyze_file, mcp};
+use machinability::{Settings, analyze_file, analyze_with_brep, mcp, page, render};
 use std::process::ExitCode;
 
 const USAGE: &str = "usage:
   machinability analyze <part.step|part.json> [--format text|json|markdown] [--directions 6|3axis|3+2|+z,-x,..]
                         [--tool-min-radius MM] [--stock X,Y,Z] [--travel X,Y,Z]
-  machinability mcp          MCP server on stdin and stdout (tool analyze_part)";
+  machinability render <part> [--view iso|iso-back|top|bottom|front|back|left|right] [--page] [analyze options]
+                        SVG picture with the findings marked; --page writes the whole HTML page
+  machinability mcp          MCP server on stdin and stdout (tools analyze_part, render_findings)";
 
 fn triple(t: &str) -> Result<[f64; 3], String> {
     let n: Vec<f64> = t.split(',').filter_map(|x| x.trim().parse().ok()).collect();
@@ -20,7 +22,9 @@ fn triple(t: &str) -> Result<[f64; 3], String> {
 fn run(args: &[String]) -> Result<(), String> {
     match args.first().map(String::as_str) {
         Some("mcp") => mcp::serve(std::io::stdin().lock(), std::io::stdout().lock()),
-        Some("analyze") => {
+        Some("analyze" | "render") => {
+            let render_cmd = args[0] == "render";
+            let (mut view, mut as_page) = ("iso".to_string(), false);
             let mut s = Settings::default();
             let (mut file, mut format) = (None, "text".to_string());
             let mut it = args[1..].iter();
@@ -28,6 +32,8 @@ fn run(args: &[String]) -> Result<(), String> {
                 let mut val =
                     |name: &str| it.next().cloned().ok_or(format!("{name} needs a value"));
                 match a.as_str() {
+                    "--view" if render_cmd => view = val("--view")?,
+                    "--page" if render_cmd => as_page = true,
                     "--format" => format = val("--format")?,
                     "--directions" => s.directions = parse_directions(&val("--directions")?)?,
                     "--tool-min-radius" => {
@@ -42,6 +48,15 @@ fn run(args: &[String]) -> Result<(), String> {
                 }
             }
             let file = file.ok_or(USAGE)?;
+            if render_cmd {
+                let (b, a) = analyze_with_brep(&file, &s)?;
+                if as_page {
+                    print!("{}", page::html(&b, &a));
+                } else {
+                    print!("{}", render::svg(&b, &a, render::View::parse(&view)?));
+                }
+                return Ok(());
+            }
             let a = analyze_file(&file, &s)?;
             match format.as_str() {
                 "json" => println!(
