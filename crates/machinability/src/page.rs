@@ -6,7 +6,6 @@
 use crate::analysis::Analysis;
 use crate::brep::Brep;
 use crate::render::{View, colour, esc, hex, svg};
-use findings::Severity;
 use std::fmt::Write;
 
 const CSS: &str = "body{font-family:sans-serif;max-width:1000px;margin:1.5em auto;padding:0 1em;color:#222}\
@@ -21,7 +20,7 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
     let _ = write!(
         s,
         "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">\
-<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:\">\
+<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">\
 <title>machinability: {title}</title><style>{CSS}</style></head><body>\n"
     );
     let _ = writeln!(s, "<h1>Machinability of {title}</h1>");
@@ -65,7 +64,7 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
             s,
             "<li class=\"f\" style=\"border-color:{c}\"><span class=\"n\" style=\"background:{c}\">{}</span><span class=\"sev\">{}</span> {} <span class=\"dim\">({})</span><br>",
             i + 1,
-            sev(f.severity),
+            f.severity.label(),
             esc(&f.what),
             esc(&f.rule_id)
         );
@@ -96,8 +95,4 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
     }
     s.push_str("</ol>\n<p class=\"dim\">Screen by point probes on a mesh, not a proof. Limits are rules of thumb that are settings.</p></body></html>\n");
     s
-}
-
-fn sev(s: Severity) -> &'static str {
-    s.label()
 }

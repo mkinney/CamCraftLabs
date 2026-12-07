@@ -63,6 +63,122 @@ fn a_marked_face_is_coloured_and_a_clean_part_is_grey() {
     }
 }
 
+/// The fill of every polygon as (r, g, b).
+fn polygon_fills(s: &str) -> Vec<(f64, f64, f64)> {
+    s.lines()
+        .filter(|l| l.starts_with("<polygon"))
+        .filter_map(|l| {
+            let c = l.split(r#"fill=""#).nth(1)?.get(1..7)?;
+            let h = |i: usize| u8::from_str_radix(&c[i..i + 2], 16).ok().map(f64::from);
+            Some((h(0)?, h(2)?, h(4)?))
+        })
+        .collect()
+}
+
+#[test]
+fn marked_faces_are_filled_with_the_hue_of_their_severity() {
+    let (b, a) = analyze_with_brep(&data("parts/undercut.brep.json"), &Settings::default())
+        .expect("analysis");
+    let palette: Vec<(f64, f64, f64)> = a
+        .report
+        .findings
+        .iter()
+        .map(|f| colour(f.severity))
+        .map(|(r, g, b)| (f64::from(r), f64::from(g), f64::from(b)))
+        .collect();
+    // Shading scales each channel by 0.65 to 1.0, so compare against the colour's own channels.
+    let coloured: Vec<_> = polygon_fills(&svg(&b, &a, View::Iso))
+        .into_iter()
+        .filter(|&(r, g, b)| !(r == g && g == b))
+        .collect();
+    assert!(!coloured.is_empty(), "no polygon is coloured");
+    for (r, g, b) in coloured {
+        // Some finding's colour, scaled by one factor, gives this fill.
+        let ok = palette.iter().any(|&(cr, cg, cb)| {
+            let k = r / cr;
+            (0.62..=1.0).contains(&k) && (g - cg * k).abs() <= 2.0 && (b - cb * k).abs() <= 2.0
+        });
+        assert!(ok, "fill {r} {g} {b} is no severity colour");
+    }
+}
+
+fn attr(t: &str, key: &str) -> f64 {
+    t.split(key)
+        .nth(1)
+        .and_then(|r| r.split('"').next())
+        .and_then(|r| r.parse().ok())
+        .expect("attribute")
+}
+
+#[test]
+fn dots_sit_inside_the_picture() {
+    let (b, a) = analyze_with_brep(&data("parts/undercut.brep.json"), &Settings::default())
+        .expect("analysis");
+    for view in [View::Iso, View::Top] {
+        let s = svg(&b, &a, view);
+        let (w, h) = (attr(&s, r#"width=""#), attr(&s, r#"height=""#));
+        let dots: Vec<_> = s.split("<circle").skip(1).collect();
+        assert_eq!(dots.len(), a.report.findings.len());
+        for c in dots {
+            let (x, y) = (attr(c, r#"cx=""#), attr(c, r#"cy=""#));
+            assert!((0.0..=w).contains(&x) && (0.0..=h).contains(&y), "{x},{y}");
+        }
+    }
+}
+
+#[test]
+fn dots_of_different_findings_are_apart() {
+    let exp = expected();
+    for name in exp["parts"].as_object().expect("parts").keys() {
+        let path = data(&format!("parts/{name}.brep.json"));
+        let (b, a) = analyze_with_brep(&path, &Settings::default()).expect("analysis");
+        if !a.marks.windows(2).any(|w| w[0].at != w[1].at) {
+            continue;
+        }
+        let s = svg(&b, &a, View::Iso);
+        let pts: Vec<_> = s
+            .split("<circle")
+            .skip(1)
+            .map(|c| (attr(c, r#"cx=""#), attr(c, r#"cy=""#)))
+            .collect();
+        assert!(pts.windows(2).any(|w| w[0] != w[1]), "{name}: one point");
+    }
+}
+
+#[test]
+fn the_page_carries_the_suggestions() {
+    let exp = expected();
+    let mut seen = 0;
+    for name in exp["parts"].as_object().expect("parts").keys() {
+        let path = data(&format!("parts/{name}.brep.json"));
+        let (b, a) = analyze_with_brep(&path, &Settings::default()).expect("analysis");
+        let p = page::html(&b, &a);
+        for f in &a.report.findings {
+            for g in &f.suggestions {
+                assert!(p.contains(&esc(&g.fix)), "{name}: {}", g.fix);
+                assert!(p.contains(&esc(&g.trade_off)), "{name}: {}", g.trade_off);
+                seen += 1;
+            }
+        }
+    }
+    assert!(seen > 0, "no suggestion was checked");
+}
+
+#[test]
+fn render_rejects_format_and_view_with_page() {
+    let exe = env!("CARGO_BIN_EXE_machinability");
+    let part = data("parts/undercut.brep.json");
+    let bad: [&[&str]; 2] = [&["--format", "json"], &["--page", "--view", "top"]];
+    for extra in bad {
+        let out = std::process::Command::new(exe)
+            .args(["render", &part])
+            .args(extra)
+            .output()
+            .expect("run");
+        assert!(!out.status.success(), "{extra:?} was accepted");
+    }
+}
+
 #[test]
 fn unknown_view_is_an_error() {
     assert!(View::parse("sideways").is_err());

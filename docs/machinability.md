@@ -14,7 +14,7 @@ target/release/machinability render part.step --page > part.html           # who
 target/release/machinability mcp                                 # MCP server on stdio, tools analyze_part and render_findings
 ```
 
-The page is one static file with no script and no outside request: open it in a browser, the part stays on your computer. Views: `iso`, `iso-back`, `top`, `bottom`, `front`, `back`, `left`, `right`. Marked faces are coloured by severity (will fail vermillion, costly orange, note blue); each finding has a numbered dot, in the order of the list. MCP tool `render_findings(path, view?, format?, ...)` takes the inputs of `analyze_part` and returns the SVG (`format` `svg`, default) or the page (`html`). Decisions: [decisions/33-machinability-picture.md](decisions/33-machinability-picture.md).
+The page is one static file with no script and no outside request: open it in a browser, the part stays on your computer. Views: `iso`, `iso-back`, `top`, `bottom`, `front`, `back`, `left`, `right`. Marked faces are coloured by severity (unsafe reddish purple, will fail vermillion, costly orange, note blue); each finding has a numbered dot, in the order of the list. MCP tool `render_findings(path, view?, format?, ...)` takes the inputs of `analyze_part` and returns the SVG (`format` `svg`, default) or the page (`html`). Decisions: [decisions/33-machinability-picture.md](decisions/33-machinability-picture.md).
 
 A `.json` file in the reader form (`data/machinability/parts/*.brep.json`) is analyzed without the container. `MACHINABILITY_READER` replaces the `docker run` command (for a host that has the `OCP` Python package; it gets `- 0.1` as arguments and the STEP text on stdin). `.solidcraft` files are not read yet: export STEP from SolidCraft.
 

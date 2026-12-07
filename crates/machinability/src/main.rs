@@ -24,17 +24,17 @@ fn run(args: &[String]) -> Result<(), String> {
         Some("mcp") => mcp::serve(std::io::stdin().lock(), std::io::stdout().lock()),
         Some("analyze" | "render") => {
             let render_cmd = args[0] == "render";
-            let (mut view, mut as_page) = ("iso".to_string(), false);
+            let (mut view, mut as_page) = (None, false);
             let mut s = Settings::default();
-            let (mut file, mut format) = (None, "text".to_string());
+            let (mut file, mut format) = (None, None);
             let mut it = args[1..].iter();
             while let Some(a) = it.next() {
                 let mut val =
                     |name: &str| it.next().cloned().ok_or(format!("{name} needs a value"));
                 match a.as_str() {
-                    "--view" if render_cmd => view = val("--view")?,
+                    "--view" if render_cmd => view = Some(val("--view")?),
                     "--page" if render_cmd => as_page = true,
-                    "--format" => format = val("--format")?,
+                    "--format" if !render_cmd => format = Some(val("--format")?),
                     "--directions" => s.directions = parse_directions(&val("--directions")?)?,
                     "--tool-min-radius" => {
                         s.tool_min_radius = val("--tool-min-radius")?
@@ -49,16 +49,20 @@ fn run(args: &[String]) -> Result<(), String> {
             }
             let file = file.ok_or(USAGE)?;
             if render_cmd {
+                if as_page && view.is_some() {
+                    return Err("--view does not apply with --page (the page has two views)".into());
+                }
+                let view = render::View::parse(view.as_deref().unwrap_or("iso"))?;
                 let (b, a) = analyze_with_brep(&file, &s)?;
                 if as_page {
                     print!("{}", page::html(&b, &a));
                 } else {
-                    print!("{}", render::svg(&b, &a, render::View::parse(&view)?));
+                    print!("{}", render::svg(&b, &a, view));
                 }
                 return Ok(());
             }
             let a = analyze_file(&file, &s)?;
-            match format.as_str() {
+            match format.as_deref().unwrap_or("text") {
                 "json" => println!(
                     "{}",
                     serde_json::to_string_pretty(&a).map_err(|e| e.to_string())?
