@@ -1,0 +1,131 @@
+# Dialect rules for grblHAL (the control of the `grblhal` post).
+# Each rule is built from facts marked "verified" in data/ncfacts/grblhal.jsonl,
+# restated in our own words, with the page of the grblHAL documentation (PDF
+# page, as in the ncfacts file). No documentation text is copied here.
+# Only facts that hold with grblHAL's default build are used; compile options
+# (tool table, canned-cycle extras) are not assumed. grblHAL runs more codes
+# than Grbl 1.1, so there is no `allowed_codes` rule here.
+
+control = "grblhal"
+title = "grblHAL"
+
+[[rule]]
+id = "GRBLHAL-01"
+kind = "same_group"
+groups = [
+  ["G0", "G1", "G2", "G3", "G33", "G33.1", "G38.2", "G38.3", "G38.4", "G38.5", "G5", "G5.1", "G80", "G81", "G82", "G83", "G84", "G85", "G86", "G89"],
+  ["G17", "G18", "G19"],
+  ["G90", "G91"],
+  ["G93", "G94", "G95"],
+  ["G20", "G21"],
+  ["G40", "G41", "G41.1", "G42", "G42.1"],
+  ["G43", "G43.1", "G49"],
+  ["G54", "G55", "G56", "G57", "G58", "G59", "G59.1", "G59.2", "G59.3"],
+  ["G98", "G99"],
+  ["G50", "G51"],
+  ["G65", "G66", "G67", "M98"],
+  ["M3", "M4", "M5"],
+  ["M7", "M8", "M9"],
+  ["M0", "M1", "M2", "M30", "M99"],
+]
+fact = "Two codes of one modal group (motion, plane, distance, feed mode, units, cutter compensation, tool length, work offset, canned-cycle return, scaling, subprogram call, spindle, coolant, stop) must not be in one block."
+source = { doc = "grblHAL documentation", page = 2 }
+
+[[rule]]
+id = "GRBLHAL-02"
+kind = "requires_word"
+triggers = ["G4"]
+any_of = ["P"]
+fact = "A dwell G4 needs its P word, the dwell time."
+source = { doc = "grblHAL documentation", page = 4 }
+
+[[rule]]
+id = "GRBLHAL-03"
+kind = "requires_word"
+triggers = ["G10"]
+any_of = ["P"]
+fact = "G10 with L1, L2, L10, L11 or L20 needs its P word: the tool number or the work coordinate system. The engine cannot read the L value, so G10 L0 (reload the tool table, no P needed) is a known false positive."
+source = { doc = "grblHAL documentation", page = 6 }
+
+[[rule]]
+id = "GRBLHAL-04"
+kind = "requires_word"
+triggers = ["G73", "G81", "G82", "G83", "G85", "G86", "G89"]
+any_of = ["Z"]
+fact = "A drilling canned cycle needs its final depth Z in the block that calls it."
+source = { doc = "grblHAL documentation", page = 12 }
+
+[[rule]]
+id = "GRBLHAL-05"
+kind = "requires_word"
+triggers = ["G73", "G81", "G82", "G83", "G85", "G86", "G89"]
+any_of = ["R"]
+fact = "A drilling canned cycle needs its retract plane R in the block that calls it."
+source = { doc = "grblHAL documentation", page = 12 }
+
+[[rule]]
+id = "GRBLHAL-06"
+kind = "requires_word"
+triggers = ["G82", "G89"]
+any_of = ["P"]
+fact = "A cycle with a dwell at the bottom (G82, G89) needs its dwell time P."
+source = { doc = "grblHAL documentation", page = 12 }
+
+[[rule]]
+id = "GRBLHAL-07"
+kind = "requires_word"
+triggers = ["G73", "G83"]
+any_of = ["Q"]
+fact = "A peck cycle (G73, G83) needs its peck depth Q."
+source = { doc = "grblHAL documentation", page = 12 }
+
+[[rule]]
+id = "GRBLHAL-08"
+kind = "requires_word"
+triggers = ["G1"]
+when = "motion"
+any_of = ["F"]
+scope = "modal"
+fact = "A G1 feed move needs a feed rate that was set earlier or in the block."
+source = { doc = "grblHAL documentation", page = 3 }
+
+[[rule]]
+id = "GRBLHAL-09"
+kind = "requires_word"
+triggers = ["G2", "G3"]
+when = "motion"
+any_of = ["I", "J", "K", "R"]
+fact = "An arc takes its centre offsets (I, J, K) or a radius R; an arc move with neither has no centre."
+source = { doc = "grblHAL documentation", page = 4 }
+
+[[rule]]
+id = "GRBLHAL-10"
+kind = "requires_word"
+triggers = ["G53", "G92", "G38.2", "G38.3", "G38.4", "G38.5"]
+any_of = ["X", "Y", "Z", "A", "B", "C"]
+fact = "G53 (machine coordinates, page 11), G92 (page 14) and the probing moves G38.2 to G38.5 (page 8) need at least one axis word, the target or the new value."
+source = { doc = "grblHAL documentation", page = 11 }
+
+[[rule]]
+id = "GRBLHAL-11"
+kind = "forbidden_while"
+codes = ["G53"]
+state = "arc_motion"
+fact = "G53 must be combined with G0 or G1; it is not allowed with an arc mode."
+source = { doc = "grblHAL documentation", page = 11 }
+
+[[rule]]
+id = "GRBLHAL-12"
+kind = "requires_word"
+triggers = ["M62", "M63", "M64", "M65"]
+any_of = ["P"]
+fact = "The digital output codes M62 to M65 need P, the output pin number."
+source = { doc = "grblHAL documentation", page = 19 }
+
+[[rule]]
+id = "GRBLHAL-13"
+kind = "requires_word"
+triggers = ["M98", "G65", "G66"]
+any_of = ["P"]
+fact = "A macro call (G65, G66, page 12) or subprogram call (M98, page 21) needs its P word, the identifier."
+source = { doc = "grblHAL documentation", page = 12 }

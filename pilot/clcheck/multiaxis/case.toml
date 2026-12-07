@@ -1,0 +1,33 @@
+# A clean multi-axis case: a 6 mm ball-nose tool, tilted 20 degrees away from a
+# wall, runs along it 0.05 mm off the surface. Own synthetic data (CamCraftLabs#23).
+name = "wall-run"
+machine = "tilthead.mch"
+nc = "wall.nc"
+part = "block.obj"
+
+[tool]
+kind = "ball_nose"
+diameter = 6.0
+flute_len = 20.0
+shank_d = 6.0
+shank_len = 20.0
+holder_d = 20.0
+holder_len = 30.0
+
+[tolerance]
+gouge = 0.01
+clearance = 0.1
+chord = 0.01
+max_step = 1.0
+
+# The uncut stock: a block 4 mm proud of the wall face.
+[stock]
+shape = "box"
+min = [-30.0, -45.0, -20.0]
+max = [30.0, 4.0, 80.0]
+
+[[fixture]]
+name = "clamp"
+shape = "box"
+min = [32.0, -10.0, -20.0]
+max = [45.0, 20.0, 30.0]

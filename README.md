@@ -6,13 +6,13 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 
 | Utility | What it does | State |
 |---|---|---|
-| [`nc-lint`](#nc-lint) | Checks a posted NC program against the rules of its control, and compares it with an independent interpreter | Pilot, nightly lane and five rule sets merged (CamCraftLabs#1, #7). More controls remain (CamCraftLabs#9); the Grbl read-back stopped after the spike; CamCraftLabs#26 stays open |
+| [`nc-lint`](#nc-lint) | Checks a posted NC program against the rules of its control, and compares it with an independent interpreter | Pilot, nightly lane and rule sets for Fanuc, Haas, PathPilot, LinuxCNC, Grbl, Mach4 merged (CamCraftLabs#1, #7, #9); Sinumerik 840D sl / 828D in review (CamCraftLabs#9). Heidenhain remains (CamCraftLabs#9); the Grbl read-back stopped after the spike; CamCraftLabs#26 stays open |
 | [`findings`](#findings-shared-form) | The one report form that all tools share | Merged; nc-lint and cl-check emit it; the formula checks remain (CamCraftLabs#34) |
 | [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | Merged: 96 controls. More controls and the merge tools remain (CamCraftLabs#2) |
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | Part 1 merged (CamCraftLabs#6) |
 | [`camcraft-audit`](#camcraft-audit) | An MCP server that audits posted programs and saved projects | `audit_nc` and a first `audit_project` merged. `audit_toolpath` and more project rules remain (CamCraftLabs#19) |
 | [`nc-sim`](#nc-sim) | Data-driven simulator of an NC control; first machine Tormach 770MX | Step 1 merged. Steps 2 to 5 remain (CamCraftLabs#46) |
-| [`cl-check`](#cl-check) | Independent gouge check of 3-axis toolpaths | Pilot merged ([report](docs/clcheck-report.md)). 3+2 and indexed 4th axis: first slice in review (CamCraftLabs#22); lathe and 5-axis (CamCraftLabs#23) remain |
+| [`cl-check`](#cl-check) | Independent gouge check of 3-axis toolpaths | Pilot merged ([report](docs/clcheck-report.md)). 3+2 and indexed 4th axis: first slice in review (CamCraftLabs#22); lathe remains. Simultaneous 4/5-axis (`cl-check multiaxis`, parry3d): first slice in review (CamCraftLabs#23) |
 | [`offset-check`](#offset-check) | Independent check of CamCraft's 2D offsets against Clipper2 and i_overlay | First slice in review: slot case, hard cases, seeded faults (CamCraftLabs#24); pockets and contours remain |
 | [`never-crash`](#never-crash) | Property and fuzz tests for CamCraft's never-crash rule | Merged, runs nightly (CamCraftLabs#25) |
 | [`mutation-check`](#mutation-check) | Asks whether the tests of a CamCraft PR would notice a wrong changed line | Merged (CamCraftLabs#55) |
@@ -31,7 +31,7 @@ Other folders: [`data/`](#data) (facts, formulas, references, support, test part
 
 ### nc-lint
 
-Build it, then lint one or more programs with a rule set. Rule sets are TOML files, one for each control, in [`rules/`](rules): `fanuc-0if-mc`, `grbl`, `haas-ngc-mill`, `linuxcnc` and `tormach-pathpilot`.
+Build it, then lint one or more programs with a rule set. Rule sets are TOML files, one for each control, in [`rules/`](rules): `fanuc-0if-mc`, `grbl`, `haas-ngc-mill`, `linuxcnc`, `mach4`, `sinumerik-840d` and `tormach-pathpilot`.
 
 ```sh
 cargo build --release -p nc-lint
@@ -155,7 +155,9 @@ An independent check that a posted 3-axis toolpath does not gouge the part. It u
 cargo run --release -p cl-check -- run --cases pilot/clcheck/cases.toml --camcraft <checkout> --host local
 ```
 
-Indexed work (3+2 and 4th axis): each tool axis is checked as 3-axis work in its own frame, with the rotary axes read from the machine in the project (case flag `indexed = true`, [decisions](docs/decisions/22-cl-check-indexed.md)). Remains: the lathe and the OpenCAMLib run of the indexed case (CamCraftLabs#22), and simultaneous 4/5-axis (CamCraftLabs#23).
+Indexed work (3+2 and 4th axis): each tool axis is checked as 3-axis work in its own frame, with the rotary axes read from the machine in the project (case flag `indexed = true`, [decisions](docs/decisions/22-cl-check-indexed.md)). Remains: the lathe and the OpenCAMLib run of the indexed case (CamCraftLabs#22), and the catalog cases of simultaneous 4/5-axis (CamCraftLabs#23).
+
+Simultaneous 4/5-axis (first slice): `cl-check multiaxis --case pilot/clcheck/multiaxis/case.toml` reads the machine (`.mch`), turns the posted rotary moves into tool poses, and tests the flutes against the part mesh (gouge) and the shank, holder and tool against the part, stock and fixtures, in Rust with parry3d and no container. Method, limits and run time: [docs/clcheck-multiaxis.md](docs/clcheck-multiaxis.md); decisions: [23-cl-check-multiaxis.md](docs/decisions/23-cl-check-multiaxis.md).
 
 ### offset-check
 

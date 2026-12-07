@@ -1,0 +1,12 @@
+%
+(WALL RUN - own synthetic program for CamCraftLabs#23)
+(OPERATION: Wall - SWARF - G54)
+G21 G90 G17 G94
+G43.4 H1
+G00 X-20. Y2.024 Z30. A-20. B0.
+G00 X-20. Y2.024 Z0.
+G01 X20. Y2.024 Z0. F500.
+G01 Z20. F500.
+G00 Z60.
+M30
+%

@@ -13,6 +13,11 @@ pub struct RuleSet {
     /// Control id, the same as in the ncfacts data (for example `fanuc-0if-mc`).
     pub control: String,
     pub title: String,
+    /// Bare keywords of the control (for example Sinumerik `NORM`) that the
+    /// tokenizer skips, so that a block with one is still read word by word.
+    /// Any other multi-letter word makes the block a macro statement.
+    #[serde(default)]
+    pub keywords: Vec<String>,
     #[serde(rename = "rule")]
     pub rules: Vec<Rule>,
 }

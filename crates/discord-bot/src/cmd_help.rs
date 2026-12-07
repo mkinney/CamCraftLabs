@@ -63,14 +63,17 @@ impl Help {
     pub fn load(root: &Path) -> Result<Self, String> {
         let dir = root.join("data/support");
         let status = load(&dir.join("status.toml"))?;
-        let stages = rows(&status, "status")
+        let stage_rows = rows(&status, "status");
+        let stages: Vec<(String, String)> = stage_rows
             .iter()
             .filter_map(|r| Some((s(r, "post")?, s(r, "stage")?)))
             .collect();
-        let asks = rows(&status, "ask")
+        if stages.len() != stage_rows.len() {
+            return Err("status.toml: a [[status]] row lacks `post` or `stage`".to_string());
+        }
+        let ask_rows = rows(&status, "ask");
+        let all: Vec<Ask> = ask_rows
             .iter()
-            // An ask without status is open; any other value is closed.
-            .filter(|r| s(r, "status").is_none_or(|x| x == "open"))
             .filter_map(|r| {
                 Some(Ask {
                     id: s(r, "id")?,
@@ -84,6 +87,19 @@ impl Help {
                 })
             })
             .collect();
+        if all.len() != ask_rows.len() {
+            return Err(
+                "status.toml: an [[ask]] row lacks `id`, `post`, `type`, `who` or `time`"
+                    .to_string(),
+            );
+        }
+        // An ask without status is open; any other value is closed.
+        let asks = all
+            .into_iter()
+            .zip(&ask_rows)
+            .filter(|(_, r)| s(r, "status").is_none_or(|x| x == "open"))
+            .map(|(a, _)| a)
+            .collect();
         let capabilities = rows(&load(&dir.join("capabilities.toml"))?, "capability")
             .iter()
             .filter_map(|r| s(r, "name"))
@@ -94,7 +110,9 @@ impl Help {
             .and_then(|w| w.get("package"))
             .and_then(|p| p.get("repository"))
             .and_then(toml::Value::as_str)
-            .unwrap_or_default()
+            .filter(|r| !r.is_empty())
+            .ok_or("Cargo.toml: `workspace.package.repository` is missing; the form links need it")?
+            .trim_end_matches('/')
             .to_string();
         Ok(Self {
             stages,
@@ -148,9 +166,15 @@ fn line(a: &Ask) -> String {
         .as_deref()
         .map(|m| format!(", {m}"))
         .unwrap_or_default();
+    // `who` often ends with the time already; show `time` only when it does not.
+    let time = if a.who.contains(a.time.as_str()) {
+        String::new()
+    } else {
+        format!(" Time: {}.", a.time)
+    };
     format!(
-        "- `{}` ({}, {}{at}): {} Time: {}.\n",
-        a.id, a.kind, a.post, a.who, a.time
+        "- `{}` ({}, {}{at}): {}{time}\n",
+        a.id, a.kind, a.post, a.who
     )
 }
 
@@ -176,7 +200,7 @@ pub fn form_link(repo: &str, template: &str, fields: &[(&str, &str)]) -> String 
 }
 
 /// `/helpwanted [type] [capability] [control]`.
-pub fn helpwanted(h: &Help, posts: &[String], options: &[Value]) -> Reply {
+pub fn helpwanted(h: &Help, controls: &[String], options: &[Value]) -> Reply {
     let public = opt_bool(options, "post_to_channel");
     let kind = opt_str(options, "type");
     let cap = opt_str(options, "capability");
@@ -197,9 +221,9 @@ pub fn helpwanted(h: &Help, posts: &[String], options: &[Value]) -> Reply {
         },
         None => None,
     };
-    // A control is a post name here; asks name a post and may name a control too.
+    // A control is a post name or an ncfacts control id, as in the dropdown of the offer form.
     let control = match control {
-        Some(c) => match posts.iter().find(|p| p.eq_ignore_ascii_case(c)) {
+        Some(c) => match controls.iter().find(|p| p.eq_ignore_ascii_case(c)) {
             Some(p) => Some(p.as_str()),
             None => {
                 return Reply::new(format!(
@@ -270,11 +294,11 @@ pub fn report(h: &Help, posts: &[String], features: &[&str], options: &[Value]) 
 }
 
 /// `/ican-help [control]`: a link to the "I can help" form.
-pub fn ican_help(h: &Help, posts: &[String], options: &[Value]) -> Reply {
+pub fn ican_help(h: &Help, controls: &[String], options: &[Value]) -> Reply {
     let public = opt_bool(options, "post_to_channel");
     let mut fields: Vec<(&str, &str)> = Vec::new();
     if let Some(c) = opt_str(options, "control") {
-        let Some(p) = posts.iter().find(|x| x.eq_ignore_ascii_case(c)) else {
+        let Some(p) = controls.iter().find(|x| x.eq_ignore_ascii_case(c)) else {
             return Reply::new(
                 "No post or control with that name. Pick one from the list that appears while you type.",
             );

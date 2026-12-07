@@ -27,6 +27,8 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 | Issue | Decision | File |
 |---|---|---|
 | CamCraftLabs#44 | Discord bot: `/helpwanted`, `/report`, `/ican-help` wired to the help asks of CamCraftLabs#40; links pre-fill pick-list values checked against the forms; no token, no new dependency; `/machinability` and `/audit` left | [44-discord-bot-help-commands.md](44-discord-bot-help-commands.md) |
+| CamCraftLabs#9 | nc-lint Sinumerik 840D sl / 828D mill rule set: 9 rules from verified facts, rule-file `keywords` so `G41 NORM` blocks are read, lint only, 810M and Heidenhain left | [9-nc-lint-sinumerik.md](9-nc-lint-sinumerik.md) |
+| CamCraftLabs#23 | cl-check multiaxis first slice: `.mch` kinematics and poses, control-style interpolation with a chord bound, parry3d gouge/holder/fixture checks, pose budget; catalog cases with meshes left | [23-cl-check-multiaxis.md](23-cl-check-multiaxis.md) |
 | CamCraftLabs#22 | cl-check 3+2 and indexed 4th axis, first slice: each tool axis checked as 3-axis work in its tool frame, rotary axes and chain order from the project machine, posted axis compared with the CL axis; lathe, oracle run and report wiring left | [22-cl-check-indexed.md](22-cl-check-indexed.md) |
 | CamCraftLabs#24 | offset-check first slice: Clipper2 (pure Rust port) and i_overlay as references, Hausdorff and loop checks, hard cases and seeded faults as data, slot case from the catalog; `geo` and C++ Clipper2 dropped | [24-offset-check.md](24-offset-check.md) |
 | CamCraftLabs#8 | nc-lint rules generated from ncfacts, first slice: spec per control, three predicate kinds, `from_facts` kept in each rule, drift and staleness tests, partial lane over generated sets; 7 of 20 pilot rules covered, alarm_if left | [8-rules-from-ncfacts.md](8-rules-from-ncfacts.md) |
@@ -55,6 +57,7 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 | CamCraftLabs#1 | nc-lint pilot: dialect rules as TOML data, rs274 read-back as a non-blocking lane | [1-nc-lint-pilot.md](1-nc-lint-pilot.md) |
 | CamCraftLabs#9 | nc-lint: Tormach PathPilot and LinuxCNC rule sets (ncfacts and verified facts, small engine additions, warning when rs274 disagrees) | [9-nc-lint-pathpilot-linuxcnc.md](9-nc-lint-pathpilot-linuxcnc.md) |
 | CamCraftLabs#6 | ncfacts-extract part 1: one adapter owns the fact format, stdlib Python + external tools, second-model verify, conservative audit | [6-ncfacts-extract-part1.md](6-ncfacts-extract-part1.md) |
+| CamCraftLabs#26 | grblHAL lint rules: 13 rules from verified facts for the grblhal post, seeded faults, no allowed-codes rule | [26-grblhal-rules.md](26-grblhal-rules.md) |
 | CamCraftLabs#32 | Rename kg-facts to ncfacts and kgf to ncfacts-extract; kb only for a document library | [32-ncfacts-rename.md](32-ncfacts-rename.md) |
 | CamCraftLabs#25 | never-crash harness: own workspace over a read-only CamCraft clone, one target function for proptest, cargo-fuzz and corpus replay, slow jobs reported not hung | [25-never-crash.md](25-never-crash.md) |
 | CamCraftLabs#2 | ncfacts v0: JSONL claims keyed by control/subject/qualifier/predicate, audited pilot export, serde loader | [2-ncfacts-schema.md](2-ncfacts-schema.md) |

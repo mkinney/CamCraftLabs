@@ -78,6 +78,18 @@ impl App {
         })
     }
 
+    /// The values of the `control` dropdown of the offer form: the posts and the ncfacts controls.
+    pub(crate) fn form_controls(&self) -> Vec<String> {
+        let mut v = self.support.posts.clone();
+        for c in self.facts.controls() {
+            // As `statuslib.controls()`: a post name wins over an id that differs only in case.
+            if !v.iter().any(|x| x.eq_ignore_ascii_case(c)) {
+                v.push(c.to_string());
+            }
+        }
+        v
+    }
+
     /// Answers one request. `now` is the time in seconds (for the rate limits).
     /// The signature is checked before the body is read as anything.
     pub fn handle(
@@ -130,14 +142,14 @@ impl App {
                 "formula" => cmd_formula::run(&self.sources, opts),
                 "nclint" => cmd_nclint::run(&self.rules, self.fetcher.as_ref(), data, opts),
                 "support" => cmd_support::run(&self.support, &self.help, opts),
-                "helpwanted" => cmd_help::helpwanted(&self.help, &self.support.posts, opts),
+                "helpwanted" => cmd_help::helpwanted(&self.help, &self.form_controls(), opts),
                 "report" => cmd_help::report(
                     &self.help,
                     &self.support.posts,
                     &cmd_support::FEATURES,
                     opts,
                 ),
-                "ican-help" => cmd_help::ican_help(&self.help, &self.support.posts, opts),
+                "ican-help" => cmd_help::ican_help(&self.help, &self.form_controls(), opts),
                 other => match NOT_READY.iter().find(|(n, _)| *n == other) {
                     Some((_, waits)) => reply::Reply::new(format!(
                         "`/{other}` is not ready yet: it waits for {waits}."
@@ -172,7 +184,7 @@ impl App {
                 .collect(),
             (Some("nclint"), Some("control")) => self.rules.0.keys().cloned().collect(),
             (Some("support" | "report"), Some("post")) => self.support.posts.clone(),
-            (Some("helpwanted" | "ican-help"), Some("control")) => self.support.posts.clone(),
+            (Some("helpwanted" | "ican-help"), Some("control")) => self.form_controls(),
             (Some("helpwanted"), Some("capability")) => self.help.capabilities.clone(),
             _ => Vec::new(),
         };

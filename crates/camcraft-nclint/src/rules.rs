@@ -31,6 +31,11 @@ pub struct RuleSet {
     /// Control id, the same as in the ncfacts data (for example `fanuc-0if-mc`).
     pub control: String,
     pub title: String,
+    /// Bare keywords of the control (for example Sinumerik `NORM`) that the tokenizer skips, so
+    /// that a block with one is still read word by word. Any other multi-letter word makes the
+    /// block a macro statement.
+    #[serde(default)]
+    pub keywords: Vec<String>,
     #[serde(rename = "rule")]
     pub rules: Vec<Rule>,
 }
@@ -253,12 +258,17 @@ pub enum Check {
 }
 
 /// The rule files that ship with the crate: `(control id, JSON text)`.
-const BUILTIN: [(&str, &str); 6] = [
+const BUILTIN: [(&str, &str); 8] = [
     ("fanuc-0if-mc", include_str!("../rules/fanuc-0if-mc.json")),
     ("grbl", include_str!("../rules/grbl.json")),
+    ("grblhal", include_str!("../rules/grblhal.json")),
     ("haas-ngc-mill", include_str!("../rules/haas-ngc-mill.json")),
     ("linuxcnc", include_str!("../rules/linuxcnc.json")),
     ("mach4", include_str!("../rules/mach4.json")),
+    (
+        "sinumerik-840d",
+        include_str!("../rules/sinumerik-840d.json"),
+    ),
     (
         "tormach-pathpilot",
         include_str!("../rules/tormach-pathpilot.json"),

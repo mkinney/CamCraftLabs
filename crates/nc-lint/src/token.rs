@@ -92,13 +92,19 @@ impl Block {
 
 /// Splits a program into blocks, one per line.
 pub fn tokenize(text: &str) -> Vec<Block> {
+    tokenize_with(text, &[])
+}
+
+/// Like [`tokenize`], and skips the bare `keywords` (upper case) of a control
+/// instead of treating their block as a macro statement.
+pub fn tokenize_with(text: &str, keywords: &[String]) -> Vec<Block> {
     text.lines()
         .enumerate()
-        .map(|(i, line)| tokenize_line(i + 1, line))
+        .map(|(i, line)| tokenize_line(i + 1, line, keywords))
         .collect()
 }
 
-fn tokenize_line(line_no: usize, line: &str) -> Block {
+fn tokenize_line(line_no: usize, line: &str, keywords: &[String]) -> Block {
     let mut block = Block {
         line: line_no,
         text: line.trim().to_string(),
@@ -129,6 +135,18 @@ fn tokenize_line(line_no: usize, line: &str) -> Block {
             }
             c if c.is_ascii_alphabetic() => {
                 if chars.get(i + 1).is_some_and(|n| n.is_ascii_alphabetic()) {
+                    let end = chars[i..]
+                        .iter()
+                        .position(|c| !c.is_ascii_alphabetic())
+                        .map_or(chars.len(), |n| i + n);
+                    let run: String = chars[i..end].iter().collect();
+                    let bare = !chars
+                        .get(end)
+                        .is_some_and(|n| n.is_ascii_alphanumeric() || *n == '=' || *n == '[');
+                    if bare && keywords.iter().any(|k| k.eq_ignore_ascii_case(&run)) {
+                        i = end;
+                        continue;
+                    }
                     // A keyword such as IF, GOTO, WHILE or DPRNT.
                     block.is_macro = true;
                     break;
@@ -202,6 +220,22 @@ fn read_word(chars: &[char], i: usize, block: &mut Block) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Tokenizes one line with no control keywords.
+    fn tokenize_line(line_no: usize, line: &str) -> Block {
+        super::tokenize_line(line_no, line, &[])
+    }
+
+    #[test]
+    fn keywords_are_skipped_and_other_words_make_a_macro() {
+        let kw = ["NORM".to_string()];
+        let b = super::tokenize_line(1, "N90 G1 G41 NORM X5 F800", &kw);
+        assert!(!b.is_macro);
+        assert!(b.words.iter().any(|w| w.raw == "X5"));
+        assert!(super::tokenize_line(1, "G1 KONT X5", &kw).is_macro);
+        assert!(super::tokenize_line(1, "G1 NORM=1 X5", &kw).is_macro);
+        assert!(tokenize_line(1, "G1 NORM X5").is_macro);
+    }
 
     #[test]
     fn words_comments_and_decimals() {
