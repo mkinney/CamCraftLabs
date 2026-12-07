@@ -160,7 +160,7 @@ fn alarm_if_claims_are_negative_tests_that_fire_their_rule() {
                     && f.object == c.object
                     && f.pdf_page == c.page
                     && f.predicate == "alarm_if"
-                    && f.verified == ncfacts::Verified::Yes
+                    && f.trust == ncfacts::Trust::PageChecked
             });
             assert!(
                 in_data,

@@ -90,3 +90,23 @@ fn query_by_subject_finds_a_known_fact() {
     assert!(set.by_subject("linuxcnc", "G43").count() > 0);
     assert!(set.by_subject("grbl", "g10 l2").count() > 0);
 }
+
+#[test]
+fn no_v0_verified_field_remains_in_committed_data() {
+    // The v1 migration (CamCraftLabs#91) rewrote every v0 `"verified":"yes"` to
+    // `"trust":"page-checked"`. The loader still reads v0 lines, but the committed
+    // data must hold none, so one format is the format of the repo.
+    let mut left = Vec::new();
+    for e in std::fs::read_dir(data_dir()).unwrap_or_else(|e| panic!("{e}")) {
+        let p = e.unwrap_or_else(|e| panic!("{e}")).path();
+        let is_jsonl = p.extension().is_some_and(|x| x == "jsonl");
+        if is_jsonl
+            && std::fs::read_to_string(&p)
+                .unwrap_or_else(|e| panic!("{e}"))
+                .contains("\"verified\"")
+        {
+            left.push(p);
+        }
+    }
+    assert!(left.is_empty(), "v0 `verified` field in: {left:?}");
+}
