@@ -1,0 +1,56 @@
+# Running the Discord bot on a test server
+
+Status: **written, not run.** It needs a Discord application and a server whose owner agrees
+(CamCraftLabs#44, "Approval"). Use a test server of your own, never the CamCraft or
+SolidCraft community server, until that server's owner says yes. Do not put the keys below in
+this repository, in an issue, in a log or in a message.
+
+## What you need
+
+- A Discord account and a test server that you own.
+- A computer that Discord can reach over HTTPS (a tunnel such as `cloudflared` is enough; any
+  host with a certificate works). The bot speaks plain HTTP on `127.0.0.1:8787`; the tunnel
+  or a reverse proxy gives it HTTPS.
+- Rust (see `Cargo.toml` for the version) and a C compiler with `cmake` (for `rustls`).
+- For `/machinability`: Docker and the reader image, `docker build -t camcraftlabs-step-reader tools/step-reader`.
+
+## Steps
+
+1. In the Discord developer portal, create an application. Copy its **Application ID** and its
+   **Public Key** (64 hex characters). The bot needs the public key only. It needs no bot
+   token for the interactions endpoint.
+2. Start the bot on your computer:
+
+   ```sh
+   DISCORD_PUBLIC_KEY=<the public key> cargo run -p discord-bot --release -- serve --root .
+   ```
+
+3. Make it reachable over HTTPS, and set the **Interactions Endpoint URL** of the application to
+   `https://<your host>/interactions`. Discord sends a signed ping first; the bot answers it.
+   If Discord refuses the URL, the key is wrong or the tunnel is down.
+4. Register the commands on your test server (guild commands appear at once). This is the one
+   step that needs a **bot token** or a client-credentials token, and it is done by you, from
+   your own shell, not by the bot:
+
+   ```sh
+   cargo run -p discord-bot -- commands > commands.json
+   curl -X PUT -H "Authorization: Bot $DISCORD_BOT_TOKEN" -H "Content-Type: application/json" \
+        --data @commands.json \
+        "https://discord.com/api/v10/applications/<application id>/guilds/<guild id>/commands"
+   ```
+
+   The token stays in your shell and your secret store. Do not paste it anywhere else.
+5. Invite the application to the test server with the `applications.commands` scope.
+6. Try each command in the table of the README (for example `/ncfact control:haas-ngc-mill code:G01`,
+   `/nclint` with a small `.nc` file, `/audit` with a `.camproj`, `/machinability` with a `.step`).
+   `/machinability` and `/audit` answer "working" first. Then the result replaces it.
+7. Record the run on CamCraftLabs#44: the date, the commands tried, what the answers were, and
+   that no file stays on the host (`ls $TMPDIR` before and after).
+
+## What a good run shows
+
+- A signed ping is accepted and an unsigned POST is refused (401).
+- Each command answers only to its caller (ephemeral) unless `post_to_channel` is set.
+- A file from another host, a file that is too big and a file of the wrong kind each get a clear
+  refusal and no download.
+- After the answers the host holds no copy of an attachment.

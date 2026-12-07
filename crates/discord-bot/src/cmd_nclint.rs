@@ -1,7 +1,7 @@
 //! `/nclint <file> <control>`: lints an attached G-code program with the `nc-lint` rule set
 //! of the control, answers with the findings in the CamCraftLabs#34 form (what, why, source,
 //! suggestions). The attachment is processed in memory and dropped; nothing is written to
-//! disk. Our own code.
+//! disk (see `attach`). Our own code.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -9,21 +9,13 @@ use std::path::Path;
 use nc_lint::{RuleSet, lint};
 use serde_json::Value;
 
+use crate::attach::{Fetch, download, locate};
 use crate::reply::{ADVICE, Reply, opt_bool, opt_str};
 
 /// Largest attachment accepted, in bytes (posted programs are text; this is generous).
 pub const MAX_BYTES: usize = 200_000;
 /// Findings shown in one answer; the rest are counted.
 const MAX_SHOWN: usize = 5;
-/// Discord serves attachments only from these hosts; nothing else is fetched.
-const HOSTS: [&str; 2] = ["cdn.discordapp.com", "media.discordapp.net"];
-
-/// Downloads an attachment. The real downloader is not part of this build (see the PR);
-/// tests give the bot their own.
-pub trait Fetch: Send + Sync {
-    fn fetch(&self, url: &str, max: usize) -> Result<Vec<u8>, String>;
-}
-
 /// The rule sets of `rules/`, by control id.
 #[derive(Default)]
 pub struct Rules(pub BTreeMap<String, RuleSet>);
@@ -58,22 +50,9 @@ fn from_other_cam(text: &str) -> bool {
     OTHER_CAM.iter().any(|w| head.contains(w))
 }
 
-fn host_ok(url: &str) -> bool {
-    url.strip_prefix("https://")
-        .and_then(|r| r.split(['/', '?', '#']).next())
-        .is_some_and(|h| HOSTS.contains(&h))
-}
-
-fn plain(name: &str) -> String {
-    name.chars()
-        .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
-        .take(60)
-        .collect()
-}
-
 pub fn run(rules: &Rules, fetcher: &dyn Fetch, data: &Value, options: &[Value]) -> Reply {
     let public = opt_bool(options, "post_to_channel");
-    let (Some(control), Some(id)) = (opt_str(options, "control"), opt_str(options, "file")) else {
+    let (Some(control), Some(_)) = (opt_str(options, "control"), opt_str(options, "file")) else {
         return Reply::new(
             "Attach a program and pick a control: `/nclint file:<program> control:<control>`.",
         );
@@ -85,26 +64,13 @@ pub fn run(rules: &Rules, fetcher: &dyn Fetch, data: &Value, options: &[Value]) 
             known.join(", ")
         ));
     };
-    let att = &data["resolved"]["attachments"][id];
-    let (Some(url), Some(size)) = (att["url"].as_str(), att["size"].as_u64()) else {
-        return Reply::new("I could not find that attachment in the request.");
+    let at = match locate(data, options, MAX_BYTES) {
+        Ok(a) => a,
+        Err(r) => return r,
     };
-    if size > MAX_BYTES as u64 {
-        return Reply::new(format!(
-            "The file is too large: {size} bytes; the limit is {MAX_BYTES}."
-        ));
-    }
-    if !host_ok(url) {
-        return Reply::new("I only read attachments that Discord itself hosts.");
-    }
-    let bytes = match fetcher.fetch(url, MAX_BYTES) {
-        Ok(b) if b.len() <= MAX_BYTES => b,
-        Ok(_) => {
-            return Reply::new(format!(
-                "The file is too large; the limit is {MAX_BYTES} bytes."
-            ));
-        }
-        Err(e) => return Reply::new(format!("I could not read the attachment: {e}.")),
+    let bytes = match download(fetcher, &at, MAX_BYTES) {
+        Ok(b) => b,
+        Err(r) => return r,
     };
     let Ok(text) = String::from_utf8(bytes) else {
         return Reply::new("The file is not text. I check NC programs (plain text) only.");
@@ -118,7 +84,11 @@ pub fn run(rules: &Rules, fetcher: &dyn Fetch, data: &Value, options: &[Value]) 
              so I did not read it further, and I did not keep it.",
         );
     }
-    let name = att["filename"].as_str().map_or("program.nc".into(), plain);
+    let name = if at.name.is_empty() {
+        "program.nc".to_string()
+    } else {
+        at.name
+    };
     let mut shared: Vec<_> = lint(&text, set)
         .iter()
         .map(|f| f.to_shared(&name))

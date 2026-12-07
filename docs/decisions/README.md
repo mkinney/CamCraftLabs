@@ -26,6 +26,7 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 
 | Issue | Decision | File |
 |---|---|---|
+| CamCraftLabs#44 | Discord bot: `/machinability` and `/audit` wired in as queued jobs ("working" first, then an edit), real HTTPS attachment download with `ureq`, a test that no attachment stays on disk, test-server steps written and not run | [44-discord-bot-heavy-commands.md](44-discord-bot-heavy-commands.md) |
 | CamCraftLabs#44 | Discord bot: `/helpwanted`, `/report`, `/ican-help` wired to the help asks of CamCraftLabs#40; links pre-fill pick-list values checked against the forms; no token, no new dependency; `/machinability` and `/audit` left | [44-discord-bot-help-commands.md](44-discord-bot-help-commands.md) |
 | CamCraftLabs#22 | cl-check lathe, second slice: separate pure-Rust 2D check (insert shape against the turned profile), insert offsets read off the posted data, per-operation windows with named unreachable points, refusal over guessing, own data in CI and the five turning catalog cases at 0 findings | [22-cl-check-lathe.md](22-cl-check-lathe.md) |
 | CamCraftLabs#27 | nc-lint web: engine as WebAssembly with a hand-written C interface, plain HTML and JS, CSP plus a test for no upload, built and tested in CI, deployment steps written and not run | [27-nclint-web.md](27-nclint-web.md) |

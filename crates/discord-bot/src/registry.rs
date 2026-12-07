@@ -7,17 +7,10 @@ use serde_json::{Value, json};
 use crate::cmd_help::ASK_TYPES;
 use crate::cmd_support::FEATURES;
 
-/// Commands of the issue that answer "not ready yet", and what each still lacks.
-pub const NOT_READY: [(&str, &str); 2] = [
-    (
-        "machinability",
-        "the machinability check of CamCraftLabs#33 (merged; not wired into the bot yet, CamCraftLabs#44)",
-    ),
-    (
-        "audit",
-        "the project audit of CamCraftLabs#19 (merged; not wired into the bot yet, CamCraftLabs#44)",
-    ),
-];
+/// Commands of the issue that answer "not ready yet", and what each still lacks. Empty now:
+/// every tool of the issue is merged and wired in. A tool that is added to the issue before
+/// it is merged goes here, and a test fails when a registered command is on this list.
+pub const NOT_READY: [(&str, &str); 0] = [];
 
 const STRING: u8 = 3;
 const BOOL: u8 = 5;
@@ -97,6 +90,22 @@ pub fn commands() -> Value {
             "options": [
                 opt(ATTACHMENT, "file", "The program (plain text, up to 200 kB)", true),
                 auto("control", "The control whose rules to use"),
+                public()
+            ]
+        },
+        {
+            "name": "machinability",
+            "description": "Score and findings for an attached STEP part; the file is not kept",
+            "options": [
+                opt(ATTACHMENT, "file", "The part (.step or .stp, up to 10 MB)", true),
+                public()
+            ]
+        },
+        {
+            "name": "audit",
+            "description": "Project review of an attached CamCraft project; the file is not kept",
+            "options": [
+                opt(ATTACHMENT, "file", "The project (.camproj, up to 8 MiB)", true),
                 public()
             ]
         },
