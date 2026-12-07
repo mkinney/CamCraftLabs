@@ -48,8 +48,8 @@ const RULES: [Rule; 8] = [
         severity: Severity::Costly,
         what: "The stepover for a cusp tolerance is larger than the exact formula gives",
         why: "A ball-end cutter leaves ridges (cusps) between passes. The exact stepover for a cusp of height h is 2 sqrt(2 R h - h^2). A shorter form, sqrt(8 R h), is close for small h but always gives a larger stepover, so the finished floor is rougher than the user asked for.",
-        document: "Qu and Stucker 2001, STL-based Finish Machining of Rapid Manufacturing Parts and Tools (refs qu2001stlbased), pdf p.4",
-        page: None,
+        document: "Qu and Stucker 2001, STL-based Finish Machining of Rapid Manufacturing Parts and Tools (refs qu2001stlbased) (pdf page)",
+        page: Some(4),
         fixes: &[
             (
                 "Use the exact inverse, 2 sqrt(2 R h - h^2), for the stepover.",
@@ -69,8 +69,8 @@ const RULES: [Rule; 8] = [
         severity: Severity::Costly,
         what: "The stepover leaves a cusp taller than the requested tolerance on a flat floor",
         why: "On a flat floor with parallel ball-end passes the cusp is h = R - sqrt(R^2 - (s/2)^2). When the stepover s comes from a short approximation, h comes out above the tolerance that the user set, so the surface can fail a finish check.",
-        document: "Qu and Stucker 2001, STL-based Finish Machining of Rapid Manufacturing Parts and Tools (refs qu2001stlbased), pdf p.4",
-        page: None,
+        document: "Qu and Stucker 2001, STL-based Finish Machining of Rapid Manufacturing Parts and Tools (refs qu2001stlbased) (pdf page)",
+        page: Some(4),
         fixes: &[
             (
                 "Compute the stepover with the exact inverse of the cusp law.",
@@ -229,7 +229,7 @@ pub fn finding(c: &Comparison, tol: f64) -> Result<Option<Finding>, String> {
                 "relative difference {:.3e} (worst of {} inputs)",
                 c.max_rel, c.cases
             )),
-            limit: Some(format!("{tol:.0e}")),
+            limit: Some(format!("{tol:e}")),
             source: Source {
                 document: Some(rule.document.into()),
                 page: rule.page,

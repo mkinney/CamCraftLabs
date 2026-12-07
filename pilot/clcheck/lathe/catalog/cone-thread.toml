@@ -1,0 +1,60 @@
+# CamCraft catalog case turning/cone-thread (see bushing.toml). The finished
+# part is the profile (neck and thread grooves cut in it); the facing and the
+# two profile operations cut to the blank, so their windows stop at Z60. The
+# thread insert has no shape in this check: its operation is skipped, and the
+# report says so.
+name = "turning/cone-thread"
+nc = "camcraft:examples/catalog/turning/cone-thread/cone-thread.nc"
+part_obj = "camcraft:examples/catalog/turning/cone-thread/model/cone-thread.obj"
+
+[[tool]]
+name = "TN-1600-0R8"
+tcode = 101
+shape = "round"
+nose_radius = 0.8
+centre = [1.0, 1.0]
+
+[[tool]]
+name = "GT-0300"
+tcode = 202
+shape = "blade"
+width = 3.0
+z_side = 1.0
+
+[[op]]
+name = "Face"
+tool = "TN-1600-0R8"
+# The face Z78 inside the thread's major radius 5 (the edge is a convex corner).
+z = [77.9, 78.1]
+r = [0.0, 4.9]
+
+# Roughing leaves 0.25 mm.
+[[op]]
+name = "Rough profile"
+tool = "TN-1600-0R8"
+leave = 0.25
+z = [20.0, 60.0]
+r = [5.0, 15.0]
+
+[[op]]
+name = "Finish profile"
+tool = "TN-1600-0R8"
+z = [20.0, 60.0]
+r = [5.0, 15.0]
+
+# The neck Z60..Z63 down to diameter 8.
+[[op]]
+name = "Neck"
+tool = "GT-0300"
+z = [60.0, 63.0]
+r = [4.0, 5.1]
+
+[[op]]
+name = "Thread"
+skip = "thread insert (60 degree V, G32 passes) has no shape in the lathe check"
+
+[[op]]
+name = "Part off"
+tool = "GT-0300"
+z = [15.0, 15.0]
+r = [0.0, 15.0]

@@ -10,6 +10,7 @@ pub mod case;
 pub mod cl;
 pub mod findings;
 pub mod index;
+pub mod lathe;
 pub mod multiaxis;
 pub mod nc;
 pub mod report;

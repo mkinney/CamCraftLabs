@@ -12,7 +12,7 @@ use formulas as f;
 use std::f64::consts::PI;
 
 /// Two values "agree" when they differ by no more than floating-point noise.
-const AGREE: f64 = 1e-9;
+use formulas::check::AGREE;
 
 fn scallop() -> Vec<Row> {
     // CamCraft: stepover for a cusp tolerance. Oracle: the exact inverse, and the cusp

@@ -32,6 +32,10 @@ The answer has a markdown text in `content` (at most 200 findings, most serious 
 | `PRJ-SET-01` | will fail | the project has operations and no stock |
 | `PRJ-SET-02` | will fail | the part is inside none of the stocks (only box stocks with no rotation are compared; silent if any stock is of another shape) |
 | `PRJ-SET-03` | will fail | a setup names a stock that the project does not have |
+| `PRJ-FS-01` | will fail | a spinning tool has no usable `rpm` or `feed` (missing, zero or negative); cites the `spindle-speed-feed` formula record |
+| `PRJ-FS-02` | costly | an end mill, ball nose, bull nose, taper or thread mill has no flute count, so a feed per tooth cannot be found |
+| `PRJ-FS-03` | will fail | an operation's `feed` or `plunge_feed` is zero, negative or not a number |
+| `PRJ-OPS-03` | costly | an operation of a kind with a `stepover` (pocket, adaptive, face, slot, circular, 3D finish and the multi-axis finishes) steps over more than the tool's diameter |
 
 A request line is read with a bound of 16 MiB; a longer one gets `-32600` and its rest is dropped unread into memory.
 

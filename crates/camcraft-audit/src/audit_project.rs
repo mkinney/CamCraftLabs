@@ -82,14 +82,20 @@ pub fn audit(text: &str, label: &str) -> Result<Vec<Finding>, String> {
         used.push(tool_name);
         let params = e["operation"]["params"]
             .as_object()
-            .and_then(|m| m.values().next());
+            .and_then(|m| m.iter().next());
         match tools.get(tool_name) {
             None => out.push(build(label, missing_tool(op, tool_name))),
-            Some(tool) => out.extend(check_use(label, op, tool_name, tool, params)),
+            Some(tool) => {
+                out.extend(check_use(label, op, tool_name, tool, params.map(|p| p.1)));
+                if let Some((kind, p)) = params {
+                    out.extend(crate::speeds::check_op(label, op, tool_name, tool, kind, p));
+                }
+            }
         }
     }
     for (name, tool) in &tools {
         out.extend(check_tool(label, name, tool, used.contains(name)));
+        out.extend(crate::speeds::check_tool(label, name, tool));
     }
     out.extend(duplicate_numbers(label, &tools));
     out.extend(crate::setup_ops::check(label, entities));
@@ -132,7 +138,7 @@ const NOT_FLUTED: [&str; 10] = [
     "wire",
 ];
 
-fn is_cutter(tool: &Value) -> bool {
+pub(crate) fn is_cutter(tool: &Value) -> bool {
     tool["kind"]
         .as_str()
         .is_some_and(|k| !NOT_FLUTED.contains(&k))
