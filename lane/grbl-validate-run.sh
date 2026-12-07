@@ -20,7 +20,7 @@ while IFS= read -r f; do
   # The validator reads to the end of the input; a last line without a
   # newline would be lost, so the sent text always ends with one.
   { cat "$f"; printf '\n'; } > /tmp/in.nc
-  if timeout "${GRBL_VALIDATE_TIMEOUT:-120}" "$val" -o "$f.resp" /tmp/in.nc > /dev/null 2> "$f.pos"; then
+  if timeout "${GRBL_VALIDATE_TIMEOUT:-20}" "$val" -o "$f.resp" /tmp/in.nc > /dev/null 2> "$f.pos"; then
     :
   else
     # A non-zero exit is the validator's first error code, not a failure to run.
