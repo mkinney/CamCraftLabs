@@ -1,0 +1,21 @@
+[
+  {
+    "crate": "pathkernel",
+    "safety": true,
+    "total": 44,
+    "caught": 37,
+    "timeout": 0,
+    "unviable": 0,
+    "missed": [
+      "replace - with + in touches_segment",
+      "replace * with / in touches_segment",
+      "replace - with / in touches_segment",
+      "replace * with / in touches_segment",
+      "replace > with >= in touches_segment",
+      "replace < with <= in touches_segment",
+      "replace || with && in first_crossing"
+    ],
+    "seconds": 701,
+    "note": ""
+  }
+]

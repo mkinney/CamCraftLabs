@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "findings": [
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.negation",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `delete ! in read` (a safety path: `post`).",
+      "location": {
+        "file": "crates/post/src/machine/parse_parts.rs",
+        "line": 242,
+        "block": "if part.get(\"stroke\").is_some_and(|v| !v.is_null()) {",
+        "detail": "fn read"
+      },
+      "why": {
+        "text": "The tests pass when `!` is deleted, so no test notices that the sign or the condition is reversed.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test where the result is different with and without `!`.",
+          "trade_off": "A small test.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.arithmetic",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `replace + with - in MachineCheck::check_span` (a safety path: `post`).",
+      "location": {
+        "file": "crates/post/src/machine/span.rs",
+        "line": 84,
+        "block": "if span > stroke + SPAN_SLACK {",
+        "detail": "fn MachineCheck::check_span"
+      },
+      "why": {
+        "text": "The tests pass when `+` is changed to `-`, so no test would notice a wrong formula here.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test whose expected value is worked out by hand from this formula, with inputs that make `+` and `-` differ (not zero, not one).",
+          "trade_off": "A hand-worked value is a good pin, but it fixes the formula; write the working in a comment.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.boundary",
+      "severity": "note",
+      "what": "No test fails when the code is changed as `replace > with >= in MachineCheck::check_span` (a safety path: `post`).",
+      "location": {
+        "file": "crates/post/src/machine/span.rs",
+        "line": 84,
+        "block": "if span > stroke + SPAN_SLACK {",
+        "detail": "fn MachineCheck::check_span"
+      },
+      "why": {
+        "text": "The tests pass when `>` is changed to `>=`: no test uses a value exactly at the limit. This is often an equivalent change (a value at the limit cannot occur), so check before you write a test.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test with the value exactly at the limit, and say in it which side is meant.",
+          "trade_off": "A small test. If the exact value cannot occur, the change is equivalent: mark the line `#[mutants::skip]` with a comment that says why, which hides it from the check.",
+          "confidence": "unsure"
+        }
+      ],
+      "no_safe_suggestion": null
+    }
+  ]
+}
