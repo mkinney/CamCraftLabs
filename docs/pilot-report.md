@@ -294,12 +294,14 @@ Probe moves are not compared, the same as G31 in the pilot. Moves that follow a 
 | Tormach PathPilot | 22 (2 warning) | 54 | about 40 min, with the shared engine work and the rs274 triage | 0 |
 | LinuxCNC | 26 (2 warning) | 16 | about 20 min (it reused the PathPilot work) | 0 |
 | Mach4 | 10 (1 warning) | 14 (13 goldens and `synth_mach4`) | about 30 min, with one new check kind | 0 |
+| Heidenhain TNC ISO | 9 | 15 (14 goldens and `synth_heidenhain`) | about 2 h, with the new tokenizer and two check kinds | 0 |
+| Siemens Sinumerik 810M | 13 | 14 (13 goldens and `synth_sinumerik-810m`) | about 1 h | 0 |
 
 These times are wall time of one agent session, and they are estimates, not exact measures. Most of the time went into choosing facts that a check kind can express, and into rs274 triage. The engine additions took about 15 minutes. Run time: lint is 322 ms for 70 files, one process per file. rs274 is 607 ms in total (largest file 48 ms), and nc-lint read-back is 259 ms.
 
 ### Left on CamCraftLabs#9
 
-Heidenhain (Klartext and ISO). It needs a new tokenizer. (GRBL has its rules and a simulator read-back under CamCraftLabs#26; grblHAL, FluidNC and the rest of that family are there too. Mach4 mill and Sinumerik 840D sl / 828D mill are done, see "Mach4" and "Siemens Sinumerik" below. The Sinumerik 810M post has no rule set yet.)
+Nothing is left of the "Done means": PathPilot, LinuxCNC, Mach4 and Sinumerik 840D sl / 828D were done before, Heidenhain TNC ISO and Sinumerik 810M are done now (see "Heidenhain TNC ISO" and "Siemens Sinumerik 810M" below), and the GRBL family read-back is done under CamCraftLabs#26. The Klartext post of CamCraft writes no golden under the lane roots, so a Klartext rule set is dropped on record (docs/decisions/9-nc-lint-heidenhain-iso-810m.md).
 
 ### Mach4
 
@@ -320,11 +322,27 @@ Each needs state that nc-lint does not track.
 
 `rules/sinumerik-840d.toml`: 9 rules, 8 `error` and 1 `warning` (the D word: machine data can supply one), from `verified` facts of `data/ncfacts/sinumerik-840d.jsonl` (Fundamentals manual and ISO Milling manual): dwell G4 alone and with a duration, pole definitions G110-G112 alone, Q on G73/G83, D and an axis word on G41/G42, no plane change while compensation is on, no G00-G03 with a drilling cycle in one block, and a program end. Each `error` rule has a seeded fault on a real golden in `lane/seeded-faults-sinumerik.toml` and one in `crates/nc-lint/tests/sinumerik.rs`. One engine addition: a rule file may list bare `keywords` (`NORM`, `KONT`, `KONTC`, `KONTT`) that the tokenizer skips. Without it, every block with `G41 NORM` was read as a macro statement and no rule saw it (the first lane run showed this: three seeded faults on such blocks were not caught).
 
-Lane result at CamCraft `6f758108d`: 398 programs, 167 linted (20 with `sinumerik-840d`), 0 findings, 95 of 95 seeded faults caught. Lint only: rs274 does not read this dialect, and no independent Sinumerik interpreter that we may run is known. The 20 programs are the `sinumerik/` and `inch/sinumerik/` goldens and `synth_sinumerik.nc`; the 810M post (`sinumerik-810m/`) is another control and is not linted.
+Lane result at CamCraft `6f758108d`: 398 programs, 167 linted (20 with `sinumerik-840d`), 0 findings, 95 of 95 seeded faults caught. Lint only: rs274 does not read this dialect, and no independent Sinumerik interpreter that we may run is known. The 20 programs are the `sinumerik/` and `inch/sinumerik/` goldens and `synth_sinumerik.nc`; the 810M post (`sinumerik-810m/`) is another control and has its own rule set since, see "Siemens Sinumerik 810M" below.
 
 Still not read: the control-flow and system-variable lines of the native language (`IF`, `MSG`, `SETAL`, `MEAS=1`, `$AC_...`) are macro statements to nc-lint, and a block with a multi-letter word that is not a listed keyword is skipped. In the probe golden (`probe_bore_centre.nc`), that is every `MEAS=1` move. Facts left out are in [the decision file](decisions/9-nc-lint-sinumerik.md).
 
 Cost: one agent session, estimated at about 3 hours of work for one person to read the facts, choose rules and run the lane (not measured). Most of it went into choosing facts that a check can express and into the keyword addition. False positives on the goldens: 0. One fact was left out on purpose because it would be a finding on the first line of every golden (G40 needs an axis word, see the decision file).
+
+### Heidenhain TNC ISO (mill)
+
+`rules/heidenhain-tnc640.toml`: 9 rules, all `error`, from the `verified` ISO facts of `data/ncfacts/heidenhain-tnc640.jsonl` (HEIDENHAIN TNC 640 User's Manual, ISO Programming, NC Software 34059x-18, ID 892909-2C): the program end M2/M30, the `%` header and `N99999999 %` end-block frame, Q parameters on the G200/G206/G207 cycle blocks, the ranges of Q201, Q206 and Q239, an axis word on M99, the preset number on G247, and well-formed words. Each rule has a seeded fault on a real golden in `lane/seeded-faults-heidenhain.toml` and one in `crates/nc-lint/tests/heidenhain.rs`.
+
+The `heidenhain/**` goldens are the TNC's documented DIN/ISO programming mode, written by CamCraft's `heidenhain` post; they are not Klartext (the issue named Klartext; the evidence is in the [decision file](decisions/9-nc-lint-heidenhain-iso-810m.md)). A new tokenizer, `crates/nc-lint/src/heidenhain.rs`, reads them: it is selected by `dialect = "heidenhain_iso"` in the rule file, treats the `%` header and end block as program markers, `;` and `( )` as comments, the trailing `*` as the block end, and a cycle parameter as a word with its parameter number (`Q200=+2`: parameter 200, value +2). Two new check kinds, `program_frame` and `param_range`, and one extension: `same_group` now also reads M codes, which the 810M set uses. The Klartext post of CamCraft writes no golden under the lane roots, so its rule set is dropped on record.
+
+Lane result at CamCraft `f3702f7f5`: 399 programs, 225 linted (15 with `heidenhain-tnc640`), 0 findings, 138 of 138 seeded faults caught. Lint only: rs274 does not read the Heidenhain dialect, and no independent Heidenhain interpreter that we may run is known. The 15 programs are the `heidenhain/` goldens and `synth_heidenhain.nc`.
+
+### Siemens Sinumerik 810M (mill)
+
+`rules/sinumerik-810m.toml`: 13 rules, all `error`, from the `verified` facts of `data/ncfacts/sinumerik-810m.jsonl` (SINUMERIK 810M/820M Basic Version 3, Part 2: Programming, User Documentation 6ZB5 410-0EQ02-0BA2, 01.93): the dwell G4 alone in its block and with a duration, one code per modal group for the G groups (interpolation, plane, compensation, settable zero offsets, units, cycles, dimensioning, feed modes) and the M groups (program end, spindle), and a program end M02/M17/M30. Each rule has a seeded fault on a real golden in `lane/seeded-faults-sinumerik-810m.toml` and one in `crates/nc-lint/tests/sinumerik810m.rs`.
+
+The 810M dialect is word-address, so the existing tokenizer reads it and the post's R-parameter definition lines (`R05=0 R10=6 ...`) are macro statements no rule reads, as in the 840D set. The only engine change it needed is the `same_group` extension above (M codes).
+
+Lane result at CamCraft `f3702f7f5`: 399 programs, 225 linted (14 with `sinumerik-810m`), 0 findings, 138 of 138 seeded faults caught. Lint only: rs274 does not read the Sinumerik dialect. The 14 programs are the `sinumerik-810m/` goldens and `synth_sinumerik-810m.nc`.
 
 ### Reproduce
 

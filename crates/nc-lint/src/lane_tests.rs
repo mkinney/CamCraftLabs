@@ -13,6 +13,8 @@ const FAULTS_GRBLHAL: &str = include_str!("../../../lane/seeded-faults-grblhal.t
 const FAULTS_TINYG: &str = include_str!("../../../lane/seeded-faults-tinyg.toml");
 const FAULTS_MACH4: &str = include_str!("../../../lane/seeded-faults-mach4.toml");
 const FAULTS_SINUMERIK: &str = include_str!("../../../lane/seeded-faults-sinumerik.toml");
+const FAULTS_HEIDENHAIN: &str = include_str!("../../../lane/seeded-faults-heidenhain.toml");
+const FAULTS_SINUMERIK_810M: &str = include_str!("../../../lane/seeded-faults-sinumerik-810m.toml");
 const G: &str = "crates/app/tests/golden/nc";
 
 fn rules_dir() -> PathBuf {
@@ -34,8 +36,10 @@ fn family_table_names_rule_sets_that_load() {
             "grbl",
             "grblhal",
             "haas-ngc-mill",
+            "heidenhain-tnc640",
             "linuxcnc",
             "mach4",
+            "sinumerik-810m",
             "sinumerik-840d",
             "tinyg",
             "tormach-pathpilot"
@@ -153,8 +157,26 @@ fn posts_map_to_their_families() {
             Some("sinumerik-840d"),
             false,
         ),
-        (format!("{G}/sinumerik-810m/drill_peck.nc"), None, false),
-        (format!("{G}/synth_sinumerik-810m.nc"), None, false),
+        (
+            format!("{G}/sinumerik-810m/drill_peck.nc"),
+            Some("sinumerik-810m"),
+            false,
+        ),
+        (
+            format!("{G}/synth_sinumerik-810m.nc"),
+            Some("sinumerik-810m"),
+            false,
+        ),
+        (
+            format!("{G}/heidenhain/drill_peck.nc"),
+            Some("heidenhain-tnc640"),
+            false,
+        ),
+        (
+            format!("{G}/synth_heidenhain.nc"),
+            Some("heidenhain-tnc640"),
+            false,
+        ),
         (format!("{G}/mach3/drill_peck.nc"), None, false),
         (format!("{G}/doosan-dnm/drill_peck.nc"), None, false),
         (
@@ -195,6 +217,8 @@ fn every_error_rule_has_a_seeded_fault() {
     faults.extend(faults_from_toml(FAULTS_SINUMERIK).unwrap());
     faults.extend(faults_from_toml(FAULTS_GRBLHAL).unwrap());
     faults.extend(faults_from_toml(FAULTS_TINYG).unwrap());
+    faults.extend(faults_from_toml(FAULTS_HEIDENHAIN).unwrap());
+    faults.extend(faults_from_toml(FAULTS_SINUMERIK_810M).unwrap());
     for set in sets.values() {
         for rule in set.rules.iter().filter(|r| r.severity == Severity::Error) {
             assert!(

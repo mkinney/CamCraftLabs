@@ -12,6 +12,10 @@ pub struct Word {
     pub has_decimal: bool,
     /// The word as written (upper case, no spaces).
     pub raw: String,
+    /// For a parameter assignment (`Q200=+0` in the Heidenhain ISO dialect,
+    /// read by [`crate::heidenhain`]): the parameter number. `None` for every
+    /// other word.
+    pub param: Option<i64>,
 }
 
 /// One block (line) of the program.
@@ -182,6 +186,7 @@ fn read_word(chars: &[char], i: usize, block: &mut Block) -> usize {
             value: None,
             has_decimal: false,
             raw: letter.to_string(),
+            param: None,
         });
         return chars.len();
     }
@@ -213,6 +218,7 @@ fn read_word(chars: &[char], i: usize, block: &mut Block) -> usize {
         value,
         has_decimal: dots > 0,
         raw,
+        param: None,
     });
     j
 }

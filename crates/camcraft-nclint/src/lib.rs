@@ -7,6 +7,7 @@
 
 pub mod advice;
 pub mod check;
+pub mod heidenhain;
 pub mod rules;
 pub mod state;
 pub mod token;

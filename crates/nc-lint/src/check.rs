@@ -2,7 +2,7 @@
 //! block, with the modal state of RS-274 / ISO 6983 mill controls.
 
 use crate::advice::Advice;
-use crate::rules::{Check, Rule, RuleSet, Scope, Severity, State, When, codes};
+use crate::rules::{Check, Dialect, Rule, RuleSet, Scope, Severity, State, When, codes};
 use crate::state::{Modal, MoveKind, block_motion, is_cycle, letter_index, moves_axis};
 use crate::token::{Block, Code, FormatIssue, tokenize_with};
 
@@ -32,7 +32,10 @@ pub struct Finding {
 pub fn lint(text: &str, set: &RuleSet) -> Vec<Finding> {
     let mut modal = Modal::default();
     let mut out = Vec::new();
-    let blocks = tokenize_with(text, &set.keywords);
+    let blocks = match set.dialect {
+        Dialect::WordAddress => tokenize_with(text, &set.keywords),
+        Dialect::HeidenhainIso => crate::heidenhain::tokenize(text),
+    };
     for block in &blocks {
         if block.is_percent {
             continue;
@@ -82,6 +85,36 @@ pub fn lint(text: &str, set: &RuleSet) -> Vec<Finding> {
                 let names: Vec<String> = c.into_iter().map(show).collect();
                 let msg = format!("program has no end code ({})", names.join(", "));
                 push(&mut out, rule, &last, msg);
+            }
+        }
+    }
+    for rule in &set.rules {
+        if let Check::ProgramFrame {} = &rule.check {
+            // The `%` header and the `N99999999 %` end block frame the
+            // program; comment lines carry no G or M word and do not count.
+            let marks: Vec<&Block> = blocks.iter().filter(|b| b.is_percent).collect();
+            let cmds: Vec<&Block> = blocks
+                .iter()
+                .filter(|b| b.words.iter().any(|w| w.letter == 'G' || w.letter == 'M'))
+                .collect();
+            let opens = !marks.is_empty()
+                && cmds
+                    .first()
+                    .is_none_or(|h| marks.iter().any(|m| m.line < h.line));
+            let closes = cmds.last().is_none_or(|t| {
+                marks
+                    .iter()
+                    .any(|m| m.line > t.line && m.text.contains("N99999999"))
+            });
+            if !opens || !closes {
+                let mut last = blocks.last().cloned().unwrap_or_default();
+                last.line = last.line.max(1);
+                push(
+                    &mut out,
+                    rule,
+                    &last,
+                    "program does not open with a % header and close with the N99999999 % end block".to_string(),
+                );
             }
         }
     }
@@ -138,6 +171,18 @@ fn measure(check: &Check, block: &Block) -> Option<(String, String)> {
         Check::MaxPerBlock { letter, max } => {
             let n = block.words.iter().filter(|w| w.letter == *letter).count();
             Some((format!("{n} {letter} words"), format!("at most {max}")))
+        }
+        Check::ParamRange {
+            letter,
+            param,
+            min,
+            max,
+        } => {
+            let w = block
+                .words
+                .iter()
+                .find(|w| w.letter == *letter && w.param == Some(*param))?;
+            Some((w.raw.clone(), format!("{min}..{max}")))
         }
         _ => None,
     }
@@ -309,7 +354,9 @@ fn check_after(
         Check::SameGroup { groups } => groups.iter().find_map(|g| {
             let g = codes(g);
             let hits: Vec<String> = block
-                .codes('G')
+                .words
+                .iter()
+                .filter_map(|w| w.code())
                 .filter(|c| g.contains(c))
                 .map(show)
                 .collect();
@@ -347,8 +394,22 @@ fn check_after(
             };
             (same(a) && same(b)).then(|| "full circle programmed with R".to_string())
         }
+        Check::ParamRange {
+            letter,
+            param,
+            min,
+            max,
+        } => {
+            let w = block
+                .words
+                .iter()
+                .find(|w| w.letter == *letter && w.param == Some(*param))?;
+            let v = w.value?;
+            (v < *min || v > *max).then(|| format!("`{}` outside {min}..{max}", w.raw))
+        }
         Check::ForbiddenWhile { .. }
         | Check::WordFormat {}
+        | Check::ProgramFrame {}
         | Check::AxisAfterCancel { .. }
         | Check::ProgramEnd { .. } => None,
     }

@@ -10,6 +10,7 @@ mod generate_claims;
 pub mod generate_spec;
 pub mod glob;
 pub mod grbl_sim;
+pub mod heidenhain;
 pub mod lane;
 pub mod lane_report;
 pub mod readback;
