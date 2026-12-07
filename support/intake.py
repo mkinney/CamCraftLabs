@@ -92,6 +92,23 @@ def toml_block(row):
     return "\n".join(lines) + "\n"
 
 
+def candidate_text(lists, machine, control, issue):
+    """The new candidates.toml text for a machine that is not on the list, or None.
+
+    A machine that is on the list is never a candidate, whatever control was typed
+    (check_candidates rejects it). The text is checked with the candidate rules before it is returned.
+    """
+    if not machine["unknown"] or issue is None:
+        return None
+    entry = dict(vendor=machine["vendor"], model=machine["model"], control=control, type=machine["type"],
+                 capabilities=machine["capabilities"])
+    text = st.candidate_toml(st.register_candidate(lists.candidates, entry, f"CamCraftLabs#{issue}"))
+    problems = st.check_candidates(tomllib.loads(text).get("candidate", []), lists.machines, lists.types, lists.caps)
+    if problems:
+        raise IntakeError("\n".join(str(p) for p in problems))
+    return text
+
+
 def accept(body, issue, older_post, support_path, d=DATA):
     """Return (support text, candidates text or None, row, notes), or raise IntakeError with every problem.
 
@@ -114,12 +131,11 @@ def accept(body, issue, older_post, support_path, d=DATA):
         notes.append(f"control typed by hand; nearest known names: {control_sugg}")
     if machine["differences"]:
         notes.append(f"capabilities differ from the machine file (a candidate change, not applied): {machine['differences']}")
-    cands = None
-    if (machine["unknown"] or control_unknown) and issue is not None:
-        entry = dict(vendor=machine["vendor"], model=machine["model"], control=control, type=machine["type"],
-                     capabilities=machine["capabilities"])
-        cands = st.candidate_toml(st.register_candidate(lists.candidates, entry, f"CamCraftLabs#{issue}"))
+    cands = candidate_text(lists, machine, control, issue)
+    if cands is not None:
         notes.append("recorded as a candidate machine in candidates.toml")
+    elif control_unknown and not machine["unknown"]:
+        notes.append("control typed by hand on a machine that is on the list: not recorded as a candidate")
     return new, cands, row, notes
 
 

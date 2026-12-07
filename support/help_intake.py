@@ -38,7 +38,7 @@ def read_offer(body, lists):
     if not asks:
         raise IntakeError("tick at least one thing that you can help with")
     material = fl.one(s, "Material I can cut (optional)") or "Any material"
-    if material != "Any material" and material not in lists.materials and material != st.OTHER:
+    if material != "Any material" and material not in lists.materials:
         raise IntakeError(f"the material {material!r} is not on the list")
     if fl.one(s, "How to reach me") not in CONTACTS:
         raise IntakeError("say how to reach you: on this issue, or through the Discord server")
@@ -48,7 +48,7 @@ def read_offer(body, lists):
                 asks=asks, material=material)
 
 
-def matching(offer, asks, status_asks):
+def matching(offer, status_asks):
     """The open asks that fit the offer: its ask types, its control or machine post, capability and material."""
     posts = {offer["control"]}
     if offer["machine"]["known"] and offer["machine"]["known"].get("post"):
@@ -71,13 +71,8 @@ def run(body, issue, d=DATA):
     lists = intake.Lists(d)
     offer = read_offer(body, lists)
     _status, status_asks = st.load_status(Path(d) / "status.toml")
-    cands = None
-    m = offer["machine"]
-    if (m["unknown"] or offer["control_unknown"]) and issue is not None:
-        entry = dict(vendor=m["vendor"], model=m["model"], control=offer["control"], type=m["type"],
-                     capabilities=m["capabilities"])
-        cands = st.candidate_toml(st.register_candidate(lists.candidates, entry, f"CamCraftLabs#{issue}"))
-    return offer, matching(offer, offer["asks"], status_asks), cands
+    cands = intake.candidate_text(lists, offer["machine"], offer["control"], issue)
+    return offer, matching(offer, status_asks), cands
 
 
 def main():

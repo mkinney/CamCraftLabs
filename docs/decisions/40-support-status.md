@@ -93,3 +93,9 @@ Builds on CamCraftLabs#39 (support tiers, merged). Usage and files: [`docs/suppo
 ### Not done
 
 **Decided.** The issue is complete as written except these items, named so that nobody reads them as done: `open_issues` is filled only where an issue is known to name a post; the feeds and speeds class and the link to the audit (CamCraftLabs#19) are not built; no real report or offer exists in the data (the first ones come from real people through the forms); the page is local and not published.
+
+## Review fixes (round 1)
+
+- **Known machine, typed control.** Not a candidate. A candidate is a machine that is not on the list; `check_candidates` rejects a known one, so the scripts do not register it, and print a note instead. Both scripts now check the candidates text with `check_candidates` before they return it, so a write cannot make the data fail its own rules. The cost: a retrofit control on a known machine is not counted on the page; a person reads the note.
+- **Offer form, material.** "Other (type it)" is removed from "Material I can cut"; the offer has no free-text field, and the value would have filtered out every ask that names a material.
+- **Stage from a Borked report.** `computed_stage` lets a Borked report with `measured-part` evidence raise the stage to "measured part". This is intended: a part was cut, and the stage says how far testing went, not whether it worked.

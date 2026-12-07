@@ -111,6 +111,27 @@ class Machines(unittest.TestCase):
         self.assertEqual(text, (DATA / "machines.toml").read_text(encoding="utf-8"))
 
 
+class MachineRules(unittest.TestCase):
+    def problems(self, **change):
+        m = {**MACHINES[0], **change}
+        return st.check_machines([m], TYPES, CAPS, POSTS)
+
+    def test_the_committed_machine_is_clean(self):
+        self.assertEqual([], self.problems())
+
+    def test_an_unknown_type_fails(self):
+        self.assertEqual(["machine"], rules(self.problems(type="spaceship")))
+
+    def test_an_unknown_capability_fails(self):
+        self.assertEqual(["machine"], rules(self.problems(capabilities=["warp drive"])))
+
+    def test_a_post_that_is_not_shipped_fails(self):
+        self.assertEqual(["machine"], rules(self.problems(post="No Such Post")))
+
+    def test_a_vendor_and_model_twice_fail(self):
+        self.assertEqual(["machine"], rules(st.check_machines([MACHINES[0], dict(MACHINES[0])], TYPES, CAPS, POSTS)))
+
+
 class Candidates(unittest.TestCase):
     ENTRY = dict(vendor="Acme", model="Mill 9", control="Acme C5", type="router", capabilities=["3-axis"])
 
@@ -296,6 +317,31 @@ class HelpOffer(unittest.TestCase):
         _o, _asks, cands = help_intake.run(text, 9)
         self.assertIn('issues = ["CamCraftLabs#9"]', cands)
         self.assertNotIn("somebody", cands)
+
+    def test_a_known_machine_with_a_typed_control_is_not_a_candidate_and_the_files_stay_valid(self):
+        text = self.offer(Control=st.OTHER, **{"Control not on the list": "Mach4"})
+        _o, _asks, cands = help_intake.run(text, 9)
+        self.assertIsNone(cands)
+        import intake as it
+        new, cands, _row, notes = it.accept(report_body(Control=st.OTHER, **{"Control not on the list": "Mach4"}), 9,
+                                            False, DATA / "support.toml", DATA)
+        self.assertIsNone(cands)
+        self.assertIn("not recorded as a candidate", " ".join(notes))
+
+    def test_candidate_text_is_checked_before_it_is_returned(self):
+        import intake as it
+        lists = it.Lists(DATA)
+        known = {"unknown": True, "vendor": MACHINES[0]["vendor"], "model": MACHINES[0]["model"], "type": "mill (VMC)",
+                 "capabilities": ["3-axis"]}
+        with self.assertRaises(it.IntakeError):
+            it.candidate_text(lists, known, "Mach4", 9)
+
+    def test_the_offer_form_has_no_other_material_and_other_is_refused(self):
+        form = (DATA.parent.parent / ".github" / "ISSUE_TEMPLATE" / "help-offer.yml").read_text(encoding="utf-8")
+        block = form.split("id: material\n", 1)[1].split("  - type:", 1)[0]
+        self.assertNotIn(st.OTHER, block)
+        with self.assertRaises(help_intake.IntakeError):
+            help_intake.run(self.offer(**{"Material I can cut (optional)": st.OTHER}), 9)
 
     def test_an_email_address_or_no_ask_refuses_the_offer(self):
         for text in (self.offer(Handle="me@example.org"), self.offer(**{"What I can help with": "- [ ] air-cut"}),

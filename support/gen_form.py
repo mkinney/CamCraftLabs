@@ -160,7 +160,7 @@ def offer(L):
                      "air-cut: run a test program above the part. measured-part: cut the test part and measure it. "
                      "control-check: load our output on the control or its simulator. machine-data: travels, rpm, tool changer, tables. "
                      "manual-pages: pages of your own manual on one topic. review: read the post options.")
-            + dropdown("material", "Material I can cut (optional)", ["Any material"] + L["materials"], "", False)
+            + dropdown("material", "Material I can cut (optional)", ["Any material"] + [m for m in L["materials"] if m != st.OTHER], "", False)
             + dropdown("contact", "How to reach me", ["Reply on this issue", "Through the Discord server"])
             + text("handle", "Handle", "Your GitHub handle or Discord name, only if it is not the author of this issue.")
             + ["  - type: checkboxes", "    id: agree", "    attributes:", "      label: Before you send", "      options:",
