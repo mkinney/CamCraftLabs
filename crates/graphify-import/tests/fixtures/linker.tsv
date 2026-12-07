@@ -1,0 +1,7 @@
+fact_id	node_id	file	line	method
+test-mill:G01::in_modal_group	n_linear	crates/post/src/linear.rs	5	label
+test-mill:G83 Q::takes_word	n_check_q	crates/lint/src/rules.rs	12	label
+test-mill:G83 Q::takes_word	n_emit_drill	crates/post/src/drill.rs	40	label
+test-mill:G83::in_modal_group	n_check_q	crates/lint/src/rules.rs	12	label
+test-mill:G83::in_modal_group	n_emit_drill	crates/post/src/drill.rs	40	label
+test-mill:M30::ends	n_end	crates/post/src/m30.rs	1	file
