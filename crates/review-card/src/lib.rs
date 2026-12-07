@@ -70,7 +70,7 @@ pub fn build(inp: &Inputs) -> Result<(Card, Vec<(String, String)>), String> {
     ));
     checks.push(checks::not_run(
         "formula-checks",
-        "not in this workspace yet (CamCraftLabs#20)",
+        "crates/formulas is in this workspace now (CamCraftLabs#20), but it is not wired into the card yet",
     ));
     let (meta, reviews) = match inp.pr_json {
         Some(j) => {

@@ -14,12 +14,15 @@ use review_tui::post::{now_secs, utc_date};
 use review_tui::ui::draw;
 
 fn run(dir: &str) -> Result<Vec<String>, String> {
-    let entries = load(std::path::Path::new(dir))?;
+    let (entries, skipped) = load(std::path::Path::new(dir))?;
     if entries.is_empty() {
         return Err(format!("{dir}: no cards (pr-<N>/<head>/card.json)"));
     }
     let now = now_secs();
     let mut app = App::new(entries, now, utc_date(now));
+    if !skipped.is_empty() {
+        app.message = format!("skipped unreadable card(s): {}", skipped.join("; "));
+    }
     let mut term = ratatui::init();
     let res = loop_events(&mut term, &mut app);
     ratatui::restore();

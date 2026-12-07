@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # Machine outputs of one CamCraft revision (CamCraftLabs#31): posts every catalog
 # case with that revision's own `camcraft-cli script` (the run line of the
 # catalog's README: from the case directory), and copies its committed golden
@@ -13,6 +13,8 @@
 # before a run, so a case that no longer posts shows as missing, not as stale.
 # A refusal case keeps the stderr lines that start with "camcraft-cli: ",
 # without that prefix (the catalog's own refusal.txt format).
+# Exit status is 0 even when cases do not post: they show as removed in the
+# card. The count is printed on the last line.
 
 set -u
 if [ $# -ne 4 ]; then
@@ -32,7 +34,8 @@ mkdir -p "$out/crates/app/tests/golden"
 cp -R "$work/crates/app/tests/golden/." "$out/crates/app/tests/golden/"
 
 failed=0
-for script in $(cd "$work" && find examples/catalog -name build.camscript | sort); do
+(cd "$work" && find examples/catalog -name build.camscript -print0 | sort -z) >"$work/scripts.list"
+while IFS= read -r -d '' script; do
   rel=$(dirname "$script")
   src="$work/$rel"
   run="$work/run/$rel"
@@ -51,5 +54,5 @@ for script in $(cd "$work" && find examples/catalog -name build.camscript | sort
   for f in "$run"/*.nc "$run"/*.ISO "$run"/*.SBL "$run"/*.SBR; do
     [ -f "$f" ] && cp "$f" "$out/$rel/"
   done
-done
+done <"$work/scripts.list"
 echo "collect: $ref done, $failed case(s) did not post" >&2

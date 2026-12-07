@@ -53,18 +53,25 @@ pub struct App {
 }
 
 /// Loads the newest card of each PR under `dir/pr-<N>/<head>/card.json`.
-pub fn load(dir: &Path) -> Result<Vec<Entry>, String> {
+/// A PR whose card cannot be read is skipped; the second value tells which.
+pub fn load(dir: &Path) -> Result<(Vec<Entry>, Vec<String>), String> {
     let mut out = Vec::new();
+    let mut skipped = Vec::new();
     let top = std::fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     for pr in top
         .flatten()
-        .filter(|e| e.file_name().to_string_lossy().starts_with("pr-"))
+        .filter(|e| e.file_name().to_string_lossy().starts_with("pr-") && e.path().is_dir())
     {
+        let name = pr.file_name().to_string_lossy().into_owned();
+        let heads = match std::fs::read_dir(pr.path()) {
+            Ok(h) => h,
+            Err(e) => {
+                skipped.push(format!("{name}: {e}"));
+                continue;
+            }
+        };
         let mut best: Option<(std::time::SystemTime, PathBuf)> = None;
-        for head in std::fs::read_dir(pr.path())
-            .map_err(|e| e.to_string())?
-            .flatten()
-        {
+        for head in heads.flatten() {
             let json = head.path().join("card.json");
             if let Ok(t) = std::fs::metadata(&json).and_then(|m| m.modified())
                 && best.as_ref().is_none_or(|(b, _)| t > *b)
@@ -73,13 +80,13 @@ pub fn load(dir: &Path) -> Result<Vec<Entry>, String> {
             }
         }
         if let Some((_, d)) = best {
-            out.push(Entry {
-                card: read(&d)?,
-                dir: d,
-            });
+            match read(&d) {
+                Ok(card) => out.push(Entry { card, dir: d }),
+                Err(e) => skipped.push(format!("{name}: {e}")),
+            }
         }
     }
-    Ok(out)
+    Ok((out, skipped))
 }
 
 impl App {
@@ -312,16 +319,23 @@ impl App {
     fn confirm_key(&mut self, actions: Vec<Action>, k: KeyCode) {
         match k {
             KeyCode::Char('y') => {
+                let mut errors = Vec::new();
                 for a in &actions {
                     match dry_run(a, &self.date) {
                         Ok(lines) => self.log.extend(lines),
-                        Err(e) => self.message = e,
+                        Err(e) => errors.push(e),
                     }
                     if let Action::Sign { pr, .. } = a {
                         self.marked.remove(pr);
                     }
                 }
-                self.message = format!("{} dry run(s) recorded; nothing was sent", actions.len());
+                self.message = format!(
+                    "{} dry run(s) recorded; nothing was sent",
+                    actions.len() - errors.len()
+                );
+                if !errors.is_empty() {
+                    self.message += &format!("; failed: {}", errors.join("; "));
+                }
                 self.mode = self.back.clone();
             }
             KeyCode::Char('n') | KeyCode::Esc => self.mode = self.back.clone(),

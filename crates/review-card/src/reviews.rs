@@ -105,6 +105,16 @@ fn entry(v: &Value, at_key: &str, state: String, head: &str) -> Option<ReviewEnt
 /// Reads the `gh pr view --json` output for the card of `head`.
 pub fn from_gh(json: &str, head: &str) -> Result<(Meta, Reviews), String> {
     let v: Value = serde_json::from_str(json).map_err(|e| format!("pr json: {e}"))?;
+    // The PR must still be at the head the outputs were built from; otherwise
+    // the CI and reviews belong to another head. A missing field is accepted.
+    if let Some(pr_head) = v.get("headRefOid").and_then(Value::as_str)
+        && !pr_head.is_empty()
+        && pr_head != head
+    {
+        return Err(format!(
+            "pr json is for head {pr_head}, but the card is for {head}: fetch it again"
+        ));
+    }
     let mut entries = Vec::new();
     for r in v
         .get("reviews")
@@ -207,5 +217,14 @@ mod tests {
     #[test]
     fn bad_json_is_an_error() {
         assert!(from_gh("{", HEAD).is_err());
+    }
+
+    #[test]
+    fn a_pr_json_for_another_head_is_refused() {
+        let json = r#"{"title":"t","headRefOid":"cccc"}"#;
+        let e = from_gh(json, HEAD).unwrap_err();
+        assert!(e.contains("cccc"), "{e}");
+        let ok = format!(r#"{{"title":"t","headRefOid":"{HEAD}"}}"#);
+        assert!(from_gh(&ok, HEAD).is_ok());
     }
 }

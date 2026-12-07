@@ -54,15 +54,19 @@ fn fixture(tag: &str) -> PathBuf {
 
 fn app(dir: &Path) -> App {
     let now = parse_iso("2026-12-06T12:00:00Z").expect("time");
-    App::new(load(dir).expect("load"), now, "2026-12-06".to_string())
+    App::new(load(dir).expect("load").0, now, "2026-12-06".to_string())
 }
 
 fn screen(app: &App) -> String {
-    let mut t = Terminal::new(TestBackend::new(140, 24)).expect("term");
+    screen_w(app, 140)
+}
+
+fn screen_w(app: &App, w: u16) -> String {
+    let mut t = Terminal::new(TestBackend::new(w, 24)).expect("term");
     t.draw(|f| draw(f, app)).expect("draw");
     let buf = t.backend().buffer().clone();
     buf.content()
-        .chunks(140)
+        .chunks(w as usize)
         .map(|r| r.iter().map(|c| c.symbol()).collect::<String>() + "\n")
         .collect()
 }
@@ -197,5 +201,55 @@ fn empty_words_are_refused_before_the_confirmation() {
     a.key(KeyCode::Enter);
     assert_eq!(a.mode, Mode::Queue);
     assert!(a.message.contains("words"), "{}", a.message);
+    std::fs::remove_dir_all(&dir).expect("rm");
+}
+
+/// The whole sign line of every action is on screen at 80 columns, with the prompt.
+#[test]
+fn confirmation_shows_every_sign_line_in_full_at_80_columns() {
+    let dir = fixture("conf80");
+    let mut a = app(&dir);
+    keys(&mut a, " j "); // mark 12 and 11
+    keys(&mut a, "Sall fine");
+    a.key(KeyCode::Enter);
+    assert!(matches!(a.mode, Mode::Confirm(_)));
+    let s = screen_w(&a, 80).replace(['\n', ' ', '│'], "");
+    for pr in [11u8, 12] {
+        let want = format!(
+            "Maintainer:#{pr}·{}·approve·\"allfine\"·2026-12-06",
+            head(pr)
+        );
+        assert!(s.contains(&want), "missing {want} in {s}");
+    }
+    assert!(s.contains("[y]") || s.contains("Pressy"), "{s}");
+    std::fs::remove_dir_all(&dir).expect("rm");
+}
+
+/// A PR marked before a filter is still listed in the confirmation.
+#[test]
+fn batch_confirmation_lists_marked_prs_hidden_by_the_filter() {
+    let dir = fixture("hidden");
+    let mut a = app(&dir);
+    keys(&mut a, " "); // mark 12
+    keys(&mut a, "/11");
+    a.key(KeyCode::Enter);
+    keys(&mut a, "Sok");
+    a.key(KeyCode::Enter);
+    let s = screen_w(&a, 140);
+    assert!(s.contains("#12"), "{s}");
+    std::fs::remove_dir_all(&dir).expect("rm");
+}
+
+#[test]
+fn a_bad_card_or_a_stray_file_is_skipped_and_reported() {
+    let dir = fixture("bad");
+    let bad = dir.join("pr-99").join(head(99));
+    std::fs::create_dir_all(&bad).expect("mk");
+    std::fs::write(bad.join("card.json"), "{").expect("w");
+    std::fs::write(dir.join("pr-100"), "not a dir").expect("w");
+    let (entries, skipped) = load(&dir).expect("load");
+    assert_eq!(entries.len(), 3);
+    assert_eq!(skipped.len(), 1, "{skipped:?}");
+    assert!(skipped[0].contains("pr-99"));
     std::fs::remove_dir_all(&dir).expect("rm");
 }

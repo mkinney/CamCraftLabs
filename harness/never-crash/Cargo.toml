@@ -1,0 +1,32 @@
+# The never-crash harness (CamCraftLabs#25). Its own workspace: it depends on
+# CamCraft's public crates through a read-only clone in `scratch/camcraft`
+# (`harness/never-crash/run.sh clone`), so the main workspace and its CI never
+# need that clone.
+[workspace]
+resolver = "3"
+
+[package]
+name = "never-crash"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+publish = false
+description = "Property and fuzz targets that check CamCraft's never-crash rule through its public crates."
+
+[dependencies]
+camcraft-geometry = { path = "../../scratch/camcraft/crates/geometry" }
+camcraft-cl = { path = "../../scratch/camcraft/crates/cl" }
+camcraft-pathkernel = { path = "../../scratch/camcraft/crates/pathkernel" }
+camcraft-motion = { path = "../../scratch/camcraft/crates/motion" }
+camcraft-post = { path = "../../scratch/camcraft/crates/post" }
+camcraft-gcode = { path = "../../scratch/camcraft/crates/gcode" }
+serde_json = "1"
+
+[dev-dependencies]
+proptest = { version = "1", default-features = false, features = ["std"] }
+
+# Dependencies are optimized in dev builds, as in CamCraft, so a debug run
+# (with overflow checks, which find more panics) stays short.
+[profile.dev.package."*"]
+opt-level = 1

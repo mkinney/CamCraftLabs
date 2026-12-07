@@ -2,5 +2,7 @@
 **/target
 .DS_Store
 /scratch
+/harness/*/Cargo.lock
 /site-out
 __pycache__/
+/.hy

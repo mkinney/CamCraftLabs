@@ -2,7 +2,7 @@
 //! view and the confirmation line, with ratatui widgets.
 
 use ratatui::Frame;
-use ratatui::layout::{Constraint, Layout};
+use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 use ratatui::widgets::{Block, Borders, List, ListItem, ListState, Paragraph, Wrap};
@@ -11,7 +11,7 @@ use review_card::card::{Card, Status};
 use review_card::checks::CheckStatus;
 
 use crate::app::{App, Entry, InputKind, Mode};
-use crate::post::{dry_run, parse_iso};
+use crate::post::{Action, dry_run, parse_iso};
 
 fn age(now: u64, e: &Entry) -> String {
     let t = e.card.meta.as_ref().and_then(|m| parse_iso(&m.created_at));
@@ -54,12 +54,13 @@ pub fn draw(f: &mut Frame, app: &App) {
         Mode::Detail => detail(f, rows[0], app),
         Mode::Diff => diff(f, rows[0], app),
         Mode::Toolpath => toolpath(f, rows[0], app),
+        Mode::Confirm(actions) => confirm(f, rows[0], app, actions),
         _ => queue(f, rows[0], app),
     }
     footer(f, rows[1], app);
 }
 
-fn queue(f: &mut Frame, area: ratatui::layout::Rect, app: &App) {
+fn queue(f: &mut Frame, area: Rect, app: &App) {
     let vis = app.visible();
     let items: Vec<ListItem> = vis
         .iter()
@@ -177,7 +178,7 @@ fn card_lines(c: &Card) -> Vec<Line<'static>> {
     v
 }
 
-fn detail(f: &mut Frame, area: ratatui::layout::Rect, app: &App) {
+fn detail(f: &mut Frame, area: Rect, app: &App) {
     let lines = app
         .current()
         .map(|e| card_lines(&e.card))
@@ -189,7 +190,7 @@ fn detail(f: &mut Frame, area: ratatui::layout::Rect, app: &App) {
     f.render_widget(p, area);
 }
 
-fn diff(f: &mut Frame, area: ratatui::layout::Rect, app: &App) {
+fn diff(f: &mut Frame, area: Rect, app: &App) {
     let lines: Vec<Line> = app
         .diff_text()
         .lines()
@@ -213,7 +214,7 @@ fn diff(f: &mut Frame, area: ratatui::layout::Rect, app: &App) {
     f.render_widget(p, area);
 }
 
-fn toolpath(f: &mut Frame, area: ratatui::layout::Rect, app: &App) {
+fn toolpath(f: &mut Frame, area: Rect, app: &App) {
     let text = match app.current().map(|e| &e.card.pictures) {
         Some(p) if !p.files.is_empty() => format!("{} image file(s): {}", p.files.len(), p.files.join(", ")),
         _ => "No before/after toolpath images for this head yet: the card generator\ndoes not render them (CamCraftLabs#31, part 1 remainder).\nThe NC diff is on `d`.".to_string(),
@@ -222,7 +223,31 @@ fn toolpath(f: &mut Frame, area: ratatui::layout::Rect, app: &App) {
     f.render_widget(p, area);
 }
 
-fn footer(f: &mut Frame, area: ratatui::layout::Rect, app: &App) {
+/// The confirmation: every action of the batch, one line each, then the prompt.
+fn confirm(f: &mut Frame, area: Rect, app: &App, actions: &[Action]) {
+    let mut lines: Vec<String> = Vec::new();
+    for a in actions {
+        match dry_run(a, &app.date) {
+            Ok(l) => lines.extend(l),
+            Err(e) => lines.push(format!("error: {e}")),
+        }
+    }
+    lines.push(String::new());
+    lines.push(format!(
+        "{} action(s). Press y to record the dry run, n to cancel. Nothing is sent.",
+        actions.len()
+    ));
+    let p = Paragraph::new(lines.join("\n"))
+        .wrap(Wrap { trim: false })
+        .block(
+            Block::default()
+                .borders(Borders::ALL)
+                .title(" Confirm (DRY RUN) "),
+        );
+    f.render_widget(p, area);
+}
+
+fn footer(f: &mut Frame, area: Rect, app: &App) {
     let text = match &app.mode {
         Mode::Input(k, t) => {
             let what = match k {
@@ -233,14 +258,7 @@ fn footer(f: &mut Frame, area: ratatui::layout::Rect, app: &App) {
             };
             format!("{what}: {t}_   (Enter ok, Esc cancel)")
         }
-        Mode::Confirm(actions) => {
-            let shown: Vec<String> = actions
-                .iter()
-                .filter_map(|a| dry_run(a, &app.date).ok())
-                .map(|l| l.join(" "))
-                .collect();
-            format!("{}  [y] record dry run  [n] cancel", shown.join(" | "))
-        }
+        Mode::Confirm(_) => "[y] record dry run   [n] / Esc cancel".to_string(),
         _ if !app.message.is_empty() => app.message.clone(),
         _ => "j/k move  / filter  Enter card  d diff  v toolpath  s sign  S sign marked  space mark  h hold  a ask  q quit  (DRY RUN: nothing is posted)".to_string(),
     };

@@ -404,6 +404,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 
 [[package]]
+name = "formulas"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
 name = "futures-core"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -638,6 +645,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "machinability"
+version = "0.1.0"
+dependencies = [
+ "findings",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "memchr"
 version = "2.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -682,6 +698,18 @@ version = "0.1.0"
 dependencies = [
  "findings",
  "serde",
+ "toml",
+]
+
+[[package]]
+name = "nc-sim"
+version = "0.1.0"
+dependencies = [
+ "findings",
+ "nc-lint",
+ "ncfacts",
+ "serde",
+ "serde_json",
  "toml",
 ]
 

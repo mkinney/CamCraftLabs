@@ -125,10 +125,24 @@ fn walk(dir: &Path, rel: &str, out: &mut Tree) -> Result<(), String> {
             walk(&e.path(), &path, out)?;
         } else if ft.is_file() && kind_of(&name).is_some() {
             let bytes = std::fs::read(e.path()).map_err(|e| format!("{path}: {e}"))?;
-            out.insert(path, String::from_utf8_lossy(&bytes).into_owned());
+            out.insert(path, decode(bytes));
         }
     }
     Ok(())
+}
+
+/// Text of a file without losing bytes: valid UTF-8 as it is; anything else
+/// byte for byte as Latin-1 behind a marker, so two different binary files
+/// never compare as identical.
+fn decode(bytes: Vec<u8>) -> String {
+    match String::from_utf8(bytes) {
+        Ok(s) => s,
+        Err(e) => {
+            let mut s = String::from("\u{0}not-utf8\n");
+            s.extend(e.as_bytes().iter().map(|&b| char::from(b)));
+            s
+        }
+    }
 }
 
 /// The kind of an output file name, or none for a file that is not an output.
@@ -187,7 +201,12 @@ fn entry(
     } else {
         let ops = diff::diff(old.map_or("", |s| s), new.map_or("", |s| s));
         let (a, r) = diff::size(&ops);
-        (a, r, Some(diff::render(&ops, 3)))
+        let mut text = diff::render(&ops, 3);
+        if a == 0 && r == 0 {
+            text = "The lines are the same; only line endings or the final newline differ.\n"
+                .to_string();
+        }
+        (a, r, Some(text))
     };
     let out = Output {
         path: path.to_string(),
@@ -281,5 +300,22 @@ mod tests {
     fn files_that_are_not_outputs_are_ignored() {
         let t = tree(&[("examples/catalog/2d/slots/README.md", "x")]);
         assert!(compare(&t, &t).is_empty());
+    }
+
+    #[test]
+    fn different_invalid_bytes_are_not_identical() {
+        let a: Tree = [("x/a.nc".to_string(), decode(vec![0xff, b'\n']))].into();
+        let b: Tree = [("x/a.nc".to_string(), decode(vec![0xfe, b'\n']))].into();
+        let outs = compare(&a, &b);
+        assert_eq!(outs[0].0.status, Status::Changed);
+    }
+
+    #[test]
+    fn a_line_ending_only_change_says_so() {
+        let a: Tree = [("x/a.nc".to_string(), "G0 X1\n".to_string())].into();
+        let b: Tree = [("x/a.nc".to_string(), "G0 X1\r\n".to_string())].into();
+        let outs = compare(&a, &b);
+        assert_eq!(outs[0].0.status, Status::Changed);
+        assert!(outs[0].1.as_deref().unwrap_or("").contains("line endings"));
     }
 }

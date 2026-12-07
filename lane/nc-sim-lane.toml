@@ -1,0 +1,16 @@
+# nc-sim lane (CamCraftLabs#46): which posted programs of a NeoTech/Camcraft checkout are
+# simulated for the Tormach 770MX (PathPilot). Only mill programs of CamCraft's tormach post:
+# the lathe and plasma posts are other machine kinds (nc-sim has no machine file for them).
+# The 4th-axis catalog program `multiaxis/wrapped` is posted for the 770MX with a microARC 4.
+#
+# Paths: `*` matches inside one path segment, `**` any number of segments.
+roots = ["crates/app/tests/golden/nc", "examples/catalog"]
+include = [
+  "crates/app/tests/golden/nc/tormach/*.nc",
+  "crates/app/tests/golden/nc/inch/tormach/*.nc",
+  "crates/app/tests/golden/nc/synth_tormach.nc",
+  "examples/catalog/multiaxis/wrapped/wrapped.nc",
+]
+
+# Known differences between the simulator and rs274 are listed here, each with its reason
+# (a cited fact, or a difference between PathPilot and stock LinuxCNC). See docs/nc-sim.md.

@@ -22,6 +22,8 @@ cargo run --release -p review-card -- build --pr <N> --head <full head sha> --ba
   --families lane/families.toml --rules rules --out cards
 ```
 
+`build` refuses a `--pr-json` whose `headRefOid` is not `--head`: fetch it again if the PR moved. The TUI shows the newest card of each PR by file time; it does not ask GitHub whether that head is still the PR's head, so build a new card after a push.
+
 The card is `cards/pr-<N>/<head>/card.json`, with `diffs/*.diff` beside it. A card that exists for the head is reused (`--force` builds it again). `review-card show <card dir>` prints a summary.
 
 Card fields: `risk` (A: all output byte-identical, refusals may differ; B: a program or golden changed, appeared or disappeared), `outputs` (each file: identical, changed, added or removed, lines added and removed, diff file), `checks` (nc-lint; `cl-check` and `formula-checks` are `not-run` with the reason), `meta` and `reviews` (from GitHub), `pictures` (`none`: not generated yet).
