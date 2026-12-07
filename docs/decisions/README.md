@@ -35,6 +35,7 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 | CamCraftLabs#20 | refs and formulas part 1: 106 confirmed open-access citations, 5 formula facts with a property-tested crate, a harness against CamCraft's own functions | [20-refs-formulas.md](20-refs-formulas.md) |
 | CamCraftLabs#28 | Velocity council 2026-12-06 published: answers as received apart from sanitization, ideas tracked in one checklist issue, raw data and scripts not published | [28-council-2026-12-06.md](28-council-2026-12-06.md) |
 | CamCraftLabs#33 | machinability: STEP through an OpenCascade container, test parts from a script, own ray casting, first 13 rules as data, MCP tool `analyze_part` | [33-machinability.md](33-machinability.md) |
+| CamCraftLabs#34 | cl-check emits the shared form: 5 `CLCHECK-*` rules, `--format`, seeded case per rule, README example kept equal by a test | [34-cl-check-findings.md](34-cl-check-findings.md) |
 | CamCraftLabs#34 | Findings for users: one shared form (what, why, severity, suggestions, rule id), `findings` crate, renderers, nc-lint guidance for all 20 rules | [34-findings-form.md](34-findings-form.md) |
 | CamCraftLabs#21 | cl-check pilot: OpenCAMLib drop-cutter path check (feed and rapids, stock to leave by grown-tool levels) as the gate; CAMotics stock check non-blocking | [21-cl-check.md](21-cl-check.md) |
 | CamCraftLabs#44 | Discord bot: HTTP interactions endpoint with a signature check, commands only for merged tools, no download or deployment yet | [44-discord-bot.md](44-discord-bot.md) |

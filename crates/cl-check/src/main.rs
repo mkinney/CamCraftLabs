@@ -10,11 +10,14 @@ use cl_check::run::{self, Options};
 const USAGE: &str =
     "usage: cl-check run --cases <cases.toml> --camcraft <checkout> --host <ssh-host|local>
                     [--case <name>]... [--no-cl] [--no-sim] [--json <file>] [--limit <n>]
+                    [--format brief|text|markdown|json]
 
 Runs, per case: the drop-cutter check of the posted NC program, the same
 check of CamCraft's CL moves (--no-cl skips it), and the CAMotics cut-stock
 check (--no-sim skips it). The containers must be up (pilot/clcheck/containers.sh).
-Prints the text report; --json also writes the JSON report. Exit status 1
+Prints the brief report (the default), or with --format each finding in the
+shared form (what, why, severity, suggestions, rule id) as text, Markdown or
+JSON; --json also writes the JSON report. Exit status 1
 when there is a finding or an error.";
 
 fn main() -> ExitCode {
@@ -38,6 +41,7 @@ fn real_main() -> Result<bool, String> {
     }
     let (mut cases, mut camcraft, mut host, mut json) = (None, None, None, None);
     let (mut only, mut cl, mut sim, mut limit) = (Vec::new(), true, true, 20usize);
+    let mut format = String::from("brief");
     let mut it = rest.iter();
     while let Some(a) = it.next() {
         let mut val = || {
@@ -52,6 +56,12 @@ fn real_main() -> Result<bool, String> {
             "--json" => json = Some(val()?),
             "--case" => only.push(val()?),
             "--limit" => limit = val()?.parse().map_err(|e| format!("--limit: {e}"))?,
+            "--format" => {
+                format = val()?;
+                if !["brief", "text", "markdown", "json"].contains(&format.as_str()) {
+                    return Err(format!("--format: brief, text, markdown or json\n{USAGE}"));
+                }
+            }
             "--no-cl" => cl = false,
             "--no-sim" => sim = false,
             _ => return Err(format!("unknown argument {a}\n{USAGE}")),
@@ -79,7 +89,31 @@ fn real_main() -> Result<bool, String> {
     if reports.is_empty() {
         return Err("no case selected".into());
     }
-    print!("{}", report::text(&reports, limit));
+    if format == "brief" {
+        print!("{}", report::text(&reports, limit));
+    } else {
+        let mut all = Vec::new();
+        for r in &reports {
+            let case = file
+                .case
+                .iter()
+                .find(|c| c.name == r.case)
+                .ok_or_else(|| format!("no case {}", r.case))?;
+            all.extend(report::shared(r, case, &file.tolerance));
+        }
+        match format.as_str() {
+            "text" => {
+                for f in &all {
+                    println!("{}", findings::render_text(f));
+                }
+            }
+            "markdown" => println!("{}", findings::render_markdown(&all)),
+            _ => println!("{}", findings::Report::new(all).to_json()?),
+        }
+        for r in reports.iter().flat_map(|r| r.errors.iter()) {
+            eprintln!("cl-check: error: {r}");
+        }
+    }
     if let Some(j) = json {
         let s = serde_json::to_string_pretty(&reports).map_err(|e| e.to_string())?;
         std::fs::write(&j, s + "\n").map_err(|e| format!("{j}: {e}"))?;
