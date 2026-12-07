@@ -29,6 +29,7 @@ fn case() -> Case {
         stock_min: [0.0; 3],
         stock_max: [1.0; 3],
         stock_to_leave: 0.0,
+        indexed: false,
         op: vec![Op {
             name: "Rough".into(),
             tool: "EM".into(),

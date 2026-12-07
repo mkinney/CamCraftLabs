@@ -26,6 +26,7 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 
 | Issue | Decision | File |
 |---|---|---|
+| CamCraftLabs#22 | cl-check 3+2 and indexed 4th axis, first slice: each tool axis checked as 3-axis work in its tool frame, rotary axes and chain order from the project machine, posted axis compared with the CL axis; lathe, oracle run and report wiring left | [22-cl-check-indexed.md](22-cl-check-indexed.md) |
 | CamCraftLabs#8 | nc-lint rules generated from ncfacts, first slice: spec per control, three predicate kinds, `from_facts` kept in each rule, drift and staleness tests, partial lane over generated sets; 7 of 20 pilot rules covered, alarm_if left | [8-rules-from-ncfacts.md](8-rules-from-ncfacts.md) |
 | CamCraftLabs#10 | Fold-in crates `camcraft-nclint` and `camcraft-ncfacts`: JSON rules generated from TOML with a parity test, only CamCraft's workspace dependencies, a CI job that copies the crates into a CamCraft clone | [10-foldin-crates.md](10-foldin-crates.md) |
 | CamCraftLabs#61 | Model ranking by swarm role published: matrix, CSV, method with a rerun path, review key and cleaned scripts; role case files and raw answers not published; information, not a trust rule | [61-model-ranking.md](61-model-ranking.md) |

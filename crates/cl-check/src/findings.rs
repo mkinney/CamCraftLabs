@@ -59,6 +59,20 @@ pub struct PathStats {
     pub within_op_tolerance: usize,
 }
 
+impl PathStats {
+    /// Adds the stats of another group of moves (another tool axis).
+    pub fn merge(&mut self, o: &PathStats) {
+        self.feed_moves += o.feed_moves;
+        self.samples += o.samples;
+        self.min_margin = self.min_margin.min(o.min_margin);
+        self.rapid_samples += o.rapid_samples;
+        self.min_rapid_margin = self.min_rapid_margin.min(o.min_rapid_margin);
+        self.below += o.below;
+        self.below_tol += o.below_tol;
+        self.within_op_tolerance += o.within_op_tolerance;
+    }
+}
+
 /// The grow amounts of an operation's drop-cutter queries: 0 (the tool
 /// itself) and, with a stock to leave, `levels` equal steps up to it.
 pub fn grow_levels(stock_to_leave: f64, levels: u32) -> Vec<f64> {

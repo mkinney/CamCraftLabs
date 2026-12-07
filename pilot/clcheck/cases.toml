@@ -93,3 +93,43 @@ shape = "flat"
 diameter = 6.0
 stock_to_leave = 0.2
 floor_z = 4.0
+
+# Indexed (3+2) case, CamCraftLabs#22. X Y Z of the program are in the part
+# frame (the head is a tilt-head with TCP on); the tool axis of each
+# operation follows from its A and B words and the rotary axes of the
+# machine in the .camproj. The stock box is the README's 30 x 30 x 35 mm box
+# centred on the origin. floor_z is the pocket floor's distance along the
+# tool axis (13 mm, README table); it is a tool-frame Z.
+[[case]]
+name = "multiaxis/indexed"
+nc = "examples/catalog/multiaxis/indexed/indexed.nc"
+mesh = "examples/catalog/multiaxis/indexed/model/indexed.obj"
+camproj = "examples/catalog/multiaxis/indexed/indexed.camproj"
+indexed = true
+stock_min = [-15.0, -15.0, -17.5]
+stock_max = [15.0, 15.0, 17.5]
+stock_to_leave = 0.0
+
+[[case.op]]
+name = "Front pocket"
+tool = "EM-0600-4FL"
+tool_number = 1
+shape = "flat"
+diameter = 6.0
+floor_z = 13.0
+
+[[case.op]]
+name = "Back pocket"
+tool = "EM-0600-4FL"
+tool_number = 1
+shape = "flat"
+diameter = 6.0
+floor_z = 13.0
+
+[[case.op]]
+name = "Tilted pocket"
+tool = "EM-0600-4FL"
+tool_number = 1
+shape = "flat"
+diameter = 6.0
+floor_z = 13.0

@@ -66,6 +66,11 @@ pub struct Case {
     pub stock_max: [f64; 3],
     /// The stock that the case means to leave on the part at the end.
     pub stock_to_leave: f64,
+    /// Indexed (3+2 / 4th axis) work: the rotary axes are read from the
+    /// machine in `camproj`, and each tool axis gets its own 3-axis check
+    /// in the tool frame. CAMotics is 3-axis, so there is no simulation.
+    #[serde(default)]
+    pub indexed: bool,
     pub op: Vec<Op>,
 }
 
@@ -126,6 +131,9 @@ impl CaseFile {
         for c in &f.case {
             if c.op.is_empty() {
                 return Err(format!("case {}: no operation", c.name));
+            }
+            if c.indexed && c.camproj.is_none() {
+                return Err(format!("case {}: indexed needs a camproj", c.name));
             }
             for o in &c.op {
                 if o.diameter <= 0.0 || o.corner() < 0.0 || o.corner() > o.diameter / 2.0 + 1e-9 {

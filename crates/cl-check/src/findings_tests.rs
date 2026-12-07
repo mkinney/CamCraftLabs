@@ -26,6 +26,7 @@ fn case(stl: f64) -> Case {
         stock_min: [0.0; 3],
         stock_max: [1.0; 3],
         stock_to_leave: 0.0,
+        indexed: false,
         op: vec![Op {
             name: "R".into(),
             tool: "EM".into(),
@@ -48,6 +49,7 @@ fn feed(line: usize) -> Move {
         to: [1.0, 0.0, 0.0],
         arc: None,
         op: 0,
+        axis: [0.0, 0.0, 1.0],
     }
 }
 

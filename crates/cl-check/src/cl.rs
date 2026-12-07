@@ -66,6 +66,12 @@ fn one(m: &Value, op: usize, line: usize) -> Result<Move, String> {
                 .ok_or_else(|| format!("camproj: move {line}: arc without ccw"))?,
         }),
     };
+    let axis = crate::index::unit(axis_of(m, line)?)?;
+    if arc.is_some() && crate::index::key(axis) != crate::index::key(crate::index::Z) {
+        return Err(format!(
+            "camproj: move {line}: an arc with a tilted tool axis is not supported"
+        ));
+    }
     Ok(Move {
         line,
         kind,
@@ -73,7 +79,16 @@ fn one(m: &Value, op: usize, line: usize) -> Result<Move, String> {
         to: point(&m["to"], line)?,
         arc,
         op,
+        axis,
     })
+}
+
+/// The move's tool axis; a move without one is a 3-axis move (axis Z).
+fn axis_of(m: &Value, line: usize) -> Result<[f64; 3], String> {
+    match &m["axis"] {
+        Value::Null => Ok([0.0, 0.0, 1.0]),
+        a => point(a, line),
+    }
 }
 
 fn point(v: &Value, line: usize) -> Result<[f64; 3], String> {

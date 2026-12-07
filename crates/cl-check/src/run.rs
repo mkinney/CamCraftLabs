@@ -11,7 +11,7 @@ use crate::case::{Case, CaseFile};
 use crate::findings::{self, Finding, PathStats};
 use crate::report::{CaseReport, PathCheck, StockCheck};
 use crate::sample::{Sample, sample};
-use crate::{Move, camotics, cl, nc};
+use crate::{Move, camotics, cl, index, nc};
 
 /// Runs a program in a container: `docker exec -i <container>` on this
 /// machine (`host` = "local") or on a docker host reached by ssh.
@@ -82,14 +82,23 @@ pub fn case(file: &CaseFile, case: &Case, opt: &Options) -> CaseReport {
     };
     let ocl = Exec::new(opt.host, &file.harness.ocl_container);
     let names = case.op_names();
+    let rotary = match rotary(case, opt) {
+        Ok(r) => r,
+        Err(e) => {
+            rep.errors.push(e);
+            return rep;
+        }
+    };
     match std::fs::read_to_string(format!("{}/{}", opt.camcraft, case.nc)) {
         Err(e) => rep.errors.push(format!("{}: {e}", case.nc)),
         Ok(text) => {
-            match nc::read(&text, &names).and_then(|m| path_check(file, case, &ocl, &m)) {
+            match nc::read_indexed(&text, &names, &rotary)
+                .and_then(|m| path_check(file, case, &ocl, &m))
+            {
                 Ok(c) => rep.nc = Some(c),
                 Err(e) => rep.errors.push(format!("nc: {e}")),
             }
-            if opt.sim {
+            if opt.sim && !case.indexed {
                 match sim_check(file, case, opt, &ocl, &text) {
                     Ok(c) => rep.sim = Some(c),
                     Err(e) => rep.errors.push(format!("sim: {e}")),
@@ -110,6 +119,19 @@ pub fn case(file: &CaseFile, case: &Case, opt: &Options) -> CaseReport {
     rep
 }
 
+/// The rotary axes of an indexed case, from the machine in its project.
+fn rotary(case: &Case, opt: &Options) -> Result<Vec<index::Rotary>, String> {
+    let Some(p) = case.camproj.as_ref().filter(|_| case.indexed) else {
+        return Ok(Vec::new());
+    };
+    std::fs::read_to_string(format!("{}/{p}", opt.camcraft))
+        .map_err(|e| format!("{p}: {e}"))
+        .and_then(|j| index::rotary_from_camproj(&j))
+}
+
+/// The path check. Moves with one tool axis form one group: the group is
+/// turned into the tool frame (moves here, the part mesh in the oracle) and
+/// checked as 3-axis work. A 3-axis case is one group, with no turn.
 fn path_check(
     file: &CaseFile,
     case: &Case,
@@ -117,13 +139,21 @@ fn path_check(
     moves: &[Move],
 ) -> Result<PathCheck, String> {
     let t0 = Instant::now();
-    let samples = sample(moves, file.tolerance.sample_step);
-    let d = drops(file, case, ocl, moves, &samples)?;
-    let (findings, stats): (Vec<Finding>, PathStats) =
-        findings::path(case, moves, &samples, &d, &file.tolerance)?;
+    let mut all: Vec<Finding> = Vec::new();
+    let mut stats: Option<PathStats> = None;
+    for (frame, group) in index::groups(moves) {
+        let samples = sample(&group, file.tolerance.sample_step);
+        let d = drops(file, case, ocl, &group, &samples, &frame)?;
+        let (findings, st) = findings::path(case, &group, &samples, &d, &file.tolerance)?;
+        all.extend(findings);
+        match stats.as_mut() {
+            Some(s) => s.merge(&st),
+            None => stats = Some(st),
+        }
+    }
     Ok(PathCheck {
-        stats,
-        findings,
+        stats: stats.unwrap_or_default(),
+        findings: all,
         seconds: t0.elapsed().as_secs_f64(),
     })
 }
@@ -136,16 +166,19 @@ fn drops(
     ocl: &Exec,
     moves: &[Move],
     samples: &[Sample],
+    frame: &index::Mat,
 ) -> Result<Vec<Vec<f64>>, String> {
     let levels = file.tolerance.stock_to_leave_levels;
+    let flat: Vec<String> = frame.iter().flatten().map(|v| format!("{v:.12}")).collect();
     let mut args = vec![
         format!("{}/ocl_drop.py", file.harness.py_dir),
+        format!("--frame={}", flat.join(",")),
         format!("{}/{}", file.harness.camcraft_dir, case.mesh),
     ];
     // The cutter list: per operation, one cutter per grow level.
     let mut first = Vec::new();
     for o in &case.op {
-        first.push(args.len() - 2);
+        first.push(args.len() - 3);
         for g in findings::grow_levels(o.stock_to_leave, levels) {
             args.push(o.cutter_spec(g));
         }
