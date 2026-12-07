@@ -76,24 +76,36 @@ pub fn code_tokens(text: &str) -> BTreeSet<String> {
     out
 }
 
-fn fact_id(f: &Fact) -> String {
+pub fn fact_id(f: &Fact) -> String {
     format!(
         "{}:{}:{}:{}",
         f.control, f.subject, f.qualifier, f.predicate
     )
 }
 
-/// The code of a fact: the first word of its subject, when that word is exactly a G or M code.
-fn fact_code(f: &Fact) -> Option<String> {
-    let word = f.subject.split_whitespace().next()?;
+/// The one code in a word, when the whole word is exactly a G or M code (`G83`, `g01`, `G83.1`).
+fn plain_code(word: &str) -> Option<String> {
     let mut tokens = code_tokens(word);
     if tokens.len() != 1 {
         return None;
     }
-    let code = tokens.pop_first()?;
     let digits = word.get(1..)?;
     let plain = digits.chars().all(|c| c.is_ascii_digit() || c == '.');
-    plain.then_some(code)
+    if plain { tokens.pop_first() } else { None }
+}
+
+/// The codes of a fact: the first word of its subject, split on `/`, when each part is exactly
+/// one G or M code. `G02/G03` gives `G2` and `G3`. `G00-override`, `G00FEED` and `G02/foo`
+/// give none: the word is not a plain code list, so the fact is not linked.
+pub fn fact_codes(f: &Fact) -> Vec<String> {
+    let Some(word) = f.subject.split_whitespace().next() else {
+        return Vec::new();
+    };
+    let parts: Vec<Option<String>> = word.split('/').map(plain_code).collect();
+    if parts.iter().any(Option::is_none) {
+        return Vec::new();
+    }
+    parts.into_iter().flatten().collect()
 }
 
 fn node_file(n: &Node) -> String {
@@ -116,11 +128,14 @@ pub fn link_facts<'a>(facts: impl IntoIterator<Item = &'a Fact>, graph: &Graph) 
         .collect();
     let mut out = BTreeSet::new();
     for f in facts {
-        let Some(code) = fact_code(f) else { continue };
+        let codes = fact_codes(f);
+        if codes.is_empty() {
+            continue;
+        }
         let id = fact_id(f);
         for (n, (by_label, by_file)) in graph.nodes.iter().zip(&node_tokens) {
             for (hit, method) in [(by_label, Method::Label), (by_file, Method::File)] {
-                if hit.contains(&code) {
+                if codes.iter().any(|c| hit.contains(c)) {
                     out.insert(Link {
                         fact_id: id.clone(),
                         node_id: n.id.clone(),
