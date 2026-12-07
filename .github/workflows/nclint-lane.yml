@@ -44,6 +44,7 @@ jobs:
           label="NeoTech/Camcraft $CAMCRAFT_REF @ $(git -C camcraft rev-parse --short HEAD)"
           target/release/nc-lint lane camcraft --faults lane/seeded-faults.toml \
             --faults lane/seeded-faults-controls.toml \
+            --faults lane/seeded-faults-mach4.toml \
             --report lane-report.md --label "$label"
       - name: A seeded fault in a copy of a golden fails the lane
         run: |

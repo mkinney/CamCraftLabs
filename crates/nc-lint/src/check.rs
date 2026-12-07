@@ -328,6 +328,13 @@ fn check_after(
             (!bad.is_empty())
                 .then(|| format!("code not supported by this control: {}", bad.join(" ")))
         }
+        Check::OnlyGCode { codes: c } => {
+            let own = codes(c);
+            let code = own.iter().copied().find(|c| block.has_code(*c))?;
+            let others: Vec<String> = block.codes('G').filter(|g| *g != code).map(show).collect();
+            (!others.is_empty())
+                .then(|| format!("{} shares its block with {}", show(code), others.join(" ")))
+        }
         Check::FullCircleR {} => {
             let s = step?;
             if !matches!(s.kind, MoveKind::Arc { .. }) || s.radius.is_none() {

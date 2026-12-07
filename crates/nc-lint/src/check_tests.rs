@@ -147,3 +147,30 @@ fn grbl_rules_accept_a_clean_program_and_catch_unsupported_codes() {
     }
     assert!(!has(&found, 1, "GRBL-02"));
 }
+
+#[test]
+fn only_g_code_flags_a_shared_block_and_ignores_a_lone_code() {
+    let set = RuleSet::from_toml(
+        "control = \"x\"\ntitle = \"x\"\n[[rule]]\nid = \"X-1\"\nkind = \"only_g_code\"\n\
+         codes = [\"G04\"]\nfact = \"f\"\nsource = { doc = \"d\", page = 1 }\n",
+    )
+    .unwrap();
+    assert!(lint("G4 P1\nG90 G1 X1 F10\n", &set).is_empty());
+    let found = lint("G4 P1 G90\n", &set);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].message.contains("G90"), "{}", found[0].message);
+}
+
+#[test]
+fn only_g_code_with_two_listed_codes_in_one_block_gives_one_finding() {
+    let set = RuleSet::from_toml(
+        "control = \"x\"\ntitle = \"x\"\n[[rule]]\nid = \"X-1\"\nkind = \"only_g_code\"\n\
+         codes = [\"G04\", \"G11\"]\nfact = \"f\"\nsource = { doc = \"d\", page = 1 }\n",
+    )
+    .unwrap();
+    // The first listed code that is present is the subject; the other is named as a companion.
+    let found = lint("G4 P1 G11\n", &set);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].message.starts_with("G04 "), "{}", found[0].message);
+    assert!(found[0].message.contains("G11"), "{}", found[0].message);
+}

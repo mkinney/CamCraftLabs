@@ -218,6 +218,8 @@ pub enum Check {
         letters: Vec<char>,
         codes: Vec<String>,
     },
+    /// A block with one of these codes must have no other G code.
+    OnlyGCode { codes: Vec<String> },
     /// A full circle (end point equals start point) must not use R.
     FullCircleR {},
     /// Each word is an address letter with a well-formed number.
@@ -270,6 +272,7 @@ impl Check {
             }
             Check::ForbiddenWhile { codes, .. }
             | Check::AllowedCodes { codes, .. }
+            | Check::OnlyGCode { codes }
             | Check::ProgramEnd { codes, .. } => vec![codes],
             Check::AxisAfterCancel { exempt } => vec![exempt],
             Check::SameGroup { groups } => groups.iter().collect(),
