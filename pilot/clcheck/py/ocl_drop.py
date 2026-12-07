@@ -5,7 +5,11 @@ used only inside its own container, called by cl-check as an external program. M
 OpenCAMLib's BatchDropCutter (the lowest tool-tip Z at which the cutter
 touches the triangle mesh), as described in the OpenCAMLib documentation.
 
-usage: python3 ocl_drop.py <part-mesh> <cutter> [<cutter> ...] < points > drops
+usage: python3 ocl_drop.py [--frame=<9 numbers>] <part-mesh> <cutter> [<cutter> ...] < points > drops
+
+--frame is a row-major 3x3 rotation that cl-check chose for one tool axis
+(indexed work): the part mesh is turned by it, so the tool axis is +Z in the
+frame of the points, and the drop-cutter test is the same as for 3-axis work.
 
 <cutter> is `shape:diameter:corner_r` with shape flat, ball or bull.
 Each stdin line is `<cutter-index> <x> <y>`; each stdout line is the drop Z
@@ -41,8 +45,19 @@ def surface(mesh):
 
 
 def main():
-    mesh = trimesh.load(sys.argv[1], force="mesh")
-    cutters = [cutter(c) for c in sys.argv[2:]]
+    argv = sys.argv[1:]
+    frame = None
+    if argv and argv[0].startswith("--frame="):
+        vals = [float(v) for v in argv.pop(0)[len("--frame="):].split(",")]
+        if len(vals) != 9:
+            raise SystemExit("ocl_drop: --frame needs 9 numbers")
+        frame = np.array(vals).reshape(3, 3)
+    mesh = trimesh.load(argv[0], force="mesh")
+    if frame is not None:
+        t = np.eye(4)
+        t[:3, :3] = frame
+        mesh.apply_transform(t)
+    cutters = [cutter(c) for c in argv[1:]]
     floor = float(mesh.bounds[0][2]) - 100.0
     rows = np.loadtxt(sys.stdin, ndmin=2)
     out = np.full(len(rows), floor)

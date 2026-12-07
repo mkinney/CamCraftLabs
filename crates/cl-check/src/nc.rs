@@ -1,15 +1,29 @@
-//! Reads the tool-tip moves of a posted 3-axis word-address program
+//! Reads the tool-tip moves of a posted 3-axis or indexed (3+2) word-address program
 //! (RS-274 / ISO 6983 subset: G0-G3 in G17, G20/G21, G90/G91, I/J incremental
 //! arc centres, R arcs; Fanuc-style `(OPERATION: ...)` comments name the
 //! operation). Moves to machine home (G28/G30/G53) make the axes unknown
-//! until a later block states them again.
+//! until a later block states them again. With rotary axes (a tilt-head
+//! machine, TCP on: X Y Z stay in the part frame), the rotary words set the
+//! tool axis of the moves that follow; the move that turns the head has an
+//! unknown start, because the control chooses the way it gets there.
 
+use crate::index::{self, Rotary};
 use crate::{Arc, Move, MoveKind};
+
+/// Reads a 3-axis program (rotary words, if any, are ignored).
+pub fn read(text: &str, ops: &[String]) -> Result<Vec<Move>, String> {
+    read_indexed(text, ops, &[])
+}
 
 /// Reads `text` into moves. `ops` are the operation names of the case;
 /// an `(OPERATION: <name> - ...)` comment switches to that operation.
-pub fn read(text: &str, ops: &[String]) -> Result<Vec<Move>, String> {
-    let mut st = State::default();
+/// `rotary` are the machine's rotary axes in chain order (empty: 3-axis).
+pub fn read_indexed(text: &str, ops: &[String], rotary: &[Rotary]) -> Result<Vec<Move>, String> {
+    let mut st = State {
+        angles: vec![0.0; rotary.len()],
+        rotary: rotary.to_vec(),
+        ..State::default()
+    };
     let mut out = Vec::new();
     for (i, raw) in text.lines().enumerate() {
         let line = i + 1;
@@ -41,6 +55,11 @@ struct State {
     absolute: bool,
     scale: f64,
     op: Option<usize>,
+    rotary: Vec<Rotary>,
+    /// Current angle of each rotary axis, degrees.
+    angles: Vec<f64>,
+    /// The head turned since the last move: that move's start is unknown.
+    turn_pending: bool,
 }
 
 impl Default for State {
@@ -51,6 +70,9 @@ impl Default for State {
             absolute: true,
             scale: 1.0,
             op: None,
+            rotary: Vec::new(),
+            angles: Vec::new(),
+            turn_pending: false,
         }
     }
 }
@@ -86,6 +108,15 @@ impl State {
         }
         let get = |c: char| words.iter().find(|w| w.0 == c).map(|w| w.1);
         let axes = [get('X'), get('Y'), get('Z')];
+        let before = index::tool_axis(&self.rotary, &self.angles);
+        for (r, a) in self.rotary.iter().zip(self.angles.iter_mut()) {
+            if let Some(v) = get(r.letter) {
+                *a = v;
+            }
+        }
+        let axis = index::tool_axis(&self.rotary, &self.angles);
+        self.turn_pending |= index::key(axis) != index::key(before);
+        let turned = self.turn_pending;
         if home {
             // A move to machine home: the axes named go to an unknown place.
             for (k, a) in axes.iter().enumerate() {
@@ -115,8 +146,12 @@ impl State {
                 (Some(_), None, false) | (None, None, _) => f64::NAN,
             };
         }
-        let from_known = self.pos.iter().all(Option::is_some);
-        let from = self.pos.map(|p| p.unwrap_or(f64::NAN));
+        let from_known = self.pos.iter().all(Option::is_some) && !turned;
+        let mut from = self.pos.map(|p| p.unwrap_or(f64::NAN));
+        if turned {
+            from = [f64::NAN; 3];
+            self.turn_pending = false;
+        }
         for (p, t) in self.pos.iter_mut().zip(to) {
             if !t.is_nan() {
                 *p = Some(t);
@@ -130,6 +165,7 @@ impl State {
                 to,
                 arc: None,
                 op: 0,
+                axis,
             }));
         }
         if !from_known || to.iter().any(|v| v.is_nan()) {
@@ -140,6 +176,9 @@ impl State {
         let arc = if motion == 1 {
             None
         } else {
+            if index::key(axis) != index::key(index::Z) {
+                return Err("an arc with a tilted tool axis is not supported".into());
+            }
             Some(self.arc(words, from, to, motion == 3)?)
         };
         Ok(Some(Move {
@@ -149,6 +188,7 @@ impl State {
             to,
             arc,
             op: 0,
+            axis,
         }))
     }
 

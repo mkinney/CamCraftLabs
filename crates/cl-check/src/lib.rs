@@ -9,6 +9,7 @@ pub mod camotics;
 pub mod case;
 pub mod cl;
 pub mod findings;
+pub mod index;
 pub mod nc;
 pub mod report;
 pub mod run;
@@ -26,6 +27,8 @@ pub struct Move {
     pub arc: Option<Arc>,
     /// Index of the operation (in the case's operation list).
     pub op: usize,
+    /// Unit tool axis in the part frame (0, 0, 1 for 3-axis work).
+    pub axis: [f64; 3],
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

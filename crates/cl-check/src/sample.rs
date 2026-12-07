@@ -108,6 +108,7 @@ mod tests {
             to,
             arc,
             op: 0,
+            axis: [0.0, 0.0, 1.0],
         }
     }
 

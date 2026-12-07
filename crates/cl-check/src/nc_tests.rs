@@ -68,3 +68,46 @@ fn comments_and_semicolons_are_not_code() {
     assert_eq!(code.trim(), "G01 X1.  Y2.");
     assert_eq!(c, vec!["a".to_string(), " tail".to_string()]);
 }
+
+fn tilt_head() -> Vec<crate::index::Rotary> {
+    use crate::index::Rotary;
+    vec![
+        Rotary {
+            letter: 'A',
+            axis: [1.0, 0.0, 0.0],
+        },
+        Rotary {
+            letter: 'B',
+            axis: [0.0, 1.0, 0.0],
+        },
+    ]
+}
+
+#[test]
+fn rotary_words_set_the_tool_axis_and_the_turning_move_starts_unknown() {
+    let nc = "(OPERATION: Front - X)\nG90 G00 X0 Y-40 Z5\n\
+              G00 X0 Y-40 Z5 A90. B0.\nG01 X0 Y-20 Z5 F100\n\
+              G00 A0.\nG00 X1 Y-20 Z5\nG01 X2 Y-20 Z5 F100\n";
+    let m = read_indexed(nc, &["Front".to_string()], &tilt_head()).expect("reads");
+    assert_eq!(m.len(), 5);
+    assert_eq!(m[0].axis, [0.0, 0.0, 1.0]);
+    // The block that turns the head: new axis, start unknown.
+    assert!((m[1].axis[1] + 1.0).abs() < 1e-9);
+    assert!(m[1].from.iter().all(|v| v.is_nan()));
+    assert_eq!(m[1].to, [0.0, -40.0, 5.0]);
+    assert_eq!(m[2].from, [0.0, -40.0, 5.0]);
+    // A rotary-only block turns the head; the next move's start is unknown.
+    assert_eq!(m[3].axis, [0.0, 0.0, 1.0]);
+    assert!(m[3].from.iter().all(|v| v.is_nan()));
+    assert_eq!(m[4].from, [1.0, -20.0, 5.0]);
+}
+
+#[test]
+fn rotary_words_are_ignored_without_rotary_axes_and_arcs_need_axis_z() {
+    let one = ["Front".to_string()];
+    let plain = read("(OPERATION: Front - X)\nG90 G00 X0 Y0 Z5 A90.\n", &one).expect("reads");
+    assert_eq!(plain[0].axis, [0.0, 0.0, 1.0]);
+    let arc = "(OPERATION: Front - X)\nG90 G00 X0 Y0 Z5 A90. B0.\nG03 X1 Y1 I1 J0 F100\n";
+    let e = read_indexed(arc, &one, &tilt_head()).expect_err("refused");
+    assert!(e.contains("line 3") && e.contains("arc"), "{e}");
+}
