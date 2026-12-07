@@ -28,6 +28,8 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`camcraft-nclint`, `camcraft-ncfacts`](docs/fold-in.md) | The fold-in form of `nc-lint` and `ncfacts`: two libraries that are copied into CamCraft's `crates/`, and a CI job that does the copy into a CamCraft clone and runs check, clippy and tests there | Merged when PR for CamCraftLabs#10 lands; see the [fold-in guide](docs/fold-in.md) |
 | [Model ranking by swarm role](docs/models/2026-12-06/README.md) | Which model fits which CamCraft swarm role: score 0-100, cost and time per task for 16 models in 9 roles, a recommended model and a cheap alternative per role, local models, and a [method](docs/models/2026-12-06/method.md) with scripts to rerun it. Information for choosing models, not a trust rule | Published 2026-12-06 (CamCraftLabs#61) |
 
+**Evaluation site.** `scripts/site/build.sh` builds a static site with an index of the tools that run in the browser (status computed from the issues and merged pull requests) and their pages (nc-lint web so far). CI builds and checks it; the repo owner deploys it. See [docs/evaluation-site.md](docs/evaluation-site.md) (CamCraftLabs#88).
+
 Other folders: [`data/`](#data) (facts, formulas, references, support, test parts and the schema) and [`docs/council/`, `docs/velocity/`](#council-reports).
 
 ### nc-lint

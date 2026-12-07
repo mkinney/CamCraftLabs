@@ -26,6 +26,7 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 
 | Issue | Decision | File |
 |---|---|---|
+| CamCraftLabs#88 | Evaluation site: static folder with a computed index of the web tools only (status from issues and merged PRs, three groups), nclint-web live page, an output check for links, banner, commit and private data; `deploy.sh` copies one folder into `camcraft/labs` only, never `--delete`, run by the owner, not CI | [88-evaluation-site.md](88-evaluation-site.md) |
 | CamCraftLabs#26 | Grbl-family read-back in the lane: validator of grbl-sim (Grbl's own parser in check mode) replaces the streamed simulator, M0 stripped, comparison lets a move to the reached place use no row, 9-entry noise list (error 20), non-blocking `grbl-readback` job, 70 goldens at 0 untriaged; no FluidNC or Carvera rules (no verified facts) | [26-grbl-readback-lane.md](26-grbl-readback-lane.md) |
 | CamCraftLabs#34 | Formula checks emit the shared form: `formulas::check` with 8 `FORMULA-*` rules, built in CI, sources tied to the formula records by a test, harness prints findings and writes JSON | [34-formula-check-findings.md](34-formula-check-findings.md) |
 | CamCraftLabs#44 | Discord bot: `/helpwanted`, `/report`, `/ican-help` wired to the help asks of CamCraftLabs#40; links pre-fill pick-list values checked against the forms; no token, no new dependency; `/machinability` and `/audit` left | [44-discord-bot-help-commands.md](44-discord-bot-help-commands.md) |
