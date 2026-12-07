@@ -14,6 +14,11 @@ toml = "0.8"
 # The shared finding form of CamCraftLabs#34 (a crate in this workspace).
 findings = { path = "../findings" }
 
+[dev-dependencies]
+# Parity test with the fold-in crate (CamCraftLabs#10): JSON rule files are made from the TOML ones.
+camcraft-nclint = { path = "../camcraft-nclint" }
+serde_json = { workspace = true }
+
 [[bin]]
 name = "nc-lint"
 path = "src/main.rs"

@@ -123,6 +123,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "camcraft-ncfacts"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "camcraft-nclint"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "castaway"
 version = "0.2.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -835,8 +853,10 @@ dependencies = [
 name = "nc-lint"
 version = "0.1.0"
 dependencies = [
+ "camcraft-nclint",
  "findings",
  "serde",
+ "serde_json",
  "toml",
 ]
 
