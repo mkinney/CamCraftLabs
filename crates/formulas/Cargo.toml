@@ -8,6 +8,8 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+# The shared finding form (CamCraftLabs#34), a path crate of this workspace.
+findings = { path = "../findings" }
 
 [dev-dependencies]
 # The data tests read data/formulas and data/refs (JSON Lines). serde_json is the same

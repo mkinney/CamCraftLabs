@@ -19,6 +19,17 @@ impl Row {
     pub fn agrees(&self, tol: f64) -> bool {
         self.max_rel <= tol
     }
+
+    /// The row as input of the formula check, which writes the finding (CamCraftLabs#34).
+    pub fn comparison(&self) -> formulas::check::Comparison {
+        formulas::check::Comparison {
+            label: self.formula.to_string(),
+            camcraft_fn: self.camcraft_fn.to_string(),
+            cases: self.cases,
+            max_rel: self.max_rel,
+            worst: self.worst.clone(),
+        }
+    }
 }
 
 /// Relative difference of `got` from `want`, safe at zero.
