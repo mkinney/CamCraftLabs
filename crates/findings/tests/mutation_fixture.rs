@@ -18,6 +18,31 @@ fn every_mutation_finding_passes_validate() -> Result<(), String> {
     Ok(())
 }
 
+/// The real findings of the replay (docs/mutation-check.md) pass the form too.
+#[test]
+fn every_replay_finding_passes_validate() -> Result<(), String> {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../mutation/replay");
+    let mut seen = 0;
+    for entry in std::fs::read_dir(&dir).map_err(|e| format!("{}: {e}", dir.display()))? {
+        let path = entry
+            .map_err(|e| e.to_string())?
+            .path()
+            .join("findings.json");
+        if !path.exists() {
+            continue;
+        }
+        let json =
+            std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+        for f in Report::from_json(&json)?.findings {
+            f.validate()
+                .map_err(|e| format!("{}: {e}", path.display()))?;
+            seen += 1;
+        }
+    }
+    assert_eq!(seen, 27, "the replay table lists 27 surviving mutants");
+    Ok(())
+}
+
 #[test]
 fn safety_paths_come_first() -> Result<(), String> {
     let report = Report::from_json(GOLDEN)?;

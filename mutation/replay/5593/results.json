@@ -1,0 +1,13 @@
+[
+  {
+    "crate": "motion",
+    "safety": true,
+    "total": 5,
+    "caught": 5,
+    "timeout": 0,
+    "unviable": 0,
+    "missed": [],
+    "seconds": 692,
+    "note": ""
+  }
+]

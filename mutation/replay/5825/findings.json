@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "findings": [
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.arithmetic",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `replace - with + in touches_segment` (a safety path: `pathkernel`).",
+      "location": {
+        "file": "crates/pathkernel/src/selection.rs",
+        "line": 164,
+        "block": "let (dx, dy) = (b.x - a.x, b.y - a.y);",
+        "detail": "fn touches_segment"
+      },
+      "why": {
+        "text": "The tests pass when `-` is changed to `+`, so no test would notice a wrong formula here.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test whose expected value is worked out by hand from this formula, with inputs that make `-` and `+` differ (not zero, not one).",
+          "trade_off": "A hand-worked value is a good pin, but it fixes the formula; write the working in a comment.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.arithmetic",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `replace * with / in touches_segment` (a safety path: `pathkernel`).",
+      "location": {
+        "file": "crates/pathkernel/src/selection.rs",
+        "line": 165,
+        "block": "let from_a = (p.x - a.x) * dx + (p.y - a.y) * dy;",
+        "detail": "fn touches_segment"
+      },
+      "why": {
+        "text": "The tests pass when `*` is changed to `/`, so no test would notice a wrong formula here.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test whose expected value is worked out by hand from this formula, with inputs that make `*` and `/` differ (not zero, not one).",
+          "trade_off": "A hand-worked value is a good pin, but it fixes the formula; write the working in a comment.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.arithmetic",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `replace - with / in touches_segment` (a safety path: `pathkernel`).",
+      "location": {
+        "file": "crates/pathkernel/src/selection.rs",
+        "line": 165,
+        "block": "let from_a = (p.x - a.x) * dx + (p.y - a.y) * dy;",
+        "detail": "fn touches_segment"
+      },
+      "why": {
+        "text": "The tests pass when `-` is changed to `/`, so no test would notice a wrong formula here.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test whose expected value is worked out by hand from this formula, with inputs that make `-` and `/` differ (not zero, not one).",
+          "trade_off": "A hand-worked value is a good pin, but it fixes the formula; write the working in a comment.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.arithmetic",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `replace * with / in touches_segment` (a safety path: `pathkernel`).",
+      "location": {
+        "file": "crates/pathkernel/src/selection.rs",
+        "line": 166,
+        "block": "let from_b = (p.x - b.x) * dx + (p.y - b.y) * dy;",
+        "detail": "fn touches_segment"
+      },
+      "why": {
+        "text": "The tests pass when `*` is changed to `/`, so no test would notice a wrong formula here.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test whose expected value is worked out by hand from this formula, with inputs that make `*` and `/` differ (not zero, not one).",
+          "trade_off": "A hand-worked value is a good pin, but it fixes the formula; write the working in a comment.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.logic",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `replace || with && in first_crossing` (a safety path: `pathkernel`).",
+      "location": {
+        "file": "crates/pathkernel/src/selection.rs",
+        "line": 212,
+        "block": "|| touches_segment(s.b, t.a, t.b)",
+        "detail": "fn first_crossing"
+      },
+      "why": {
+        "text": "The tests pass when `||` is changed to `&&`: no test makes exactly one of the two conditions true, so each condition is not checked on its own.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add two tests: one where only the first condition holds, one where only the second holds.",
+          "trade_off": "Two small tests; they pin the current truth table.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.boundary",
+      "severity": "note",
+      "what": "No test fails when the code is changed as `replace > with >= in touches_segment` (a safety path: `pathkernel`).",
+      "location": {
+        "file": "crates/pathkernel/src/selection.rs",
+        "line": 167,
+        "block": "from_a > 0.0 && from_b < 0.0 && orient(a, b, p).abs() <= KERNEL_TOL * dx.hypot(dy)",
+        "detail": "fn touches_segment"
+      },
+      "why": {
+        "text": "The tests pass when `>` is changed to `>=`: no test uses a value exactly at the limit. This is often an equivalent change (a value at the limit cannot occur), so check before you write a test.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test with the value exactly at the limit, and say in it which side is meant.",
+          "trade_off": "A small test. If the exact value cannot occur, the change is equivalent: mark the line `#[mutants::skip]` with a comment that says why, which hides it from the check.",
+          "confidence": "unsure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.boundary",
+      "severity": "note",
+      "what": "No test fails when the code is changed as `replace < with <= in touches_segment` (a safety path: `pathkernel`).",
+      "location": {
+        "file": "crates/pathkernel/src/selection.rs",
+        "line": 167,
+        "block": "from_a > 0.0 && from_b < 0.0 && orient(a, b, p).abs() <= KERNEL_TOL * dx.hypot(dy)",
+        "detail": "fn touches_segment"
+      },
+      "why": {
+        "text": "The tests pass when `<` is changed to `<=`: no test uses a value exactly at the limit. This is often an equivalent change (a value at the limit cannot occur), so check before you write a test.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test with the value exactly at the limit, and say in it which side is meant.",
+          "trade_off": "A small test. If the exact value cannot occur, the change is equivalent: mark the line `#[mutants::skip]` with a comment that says why, which hides it from the check.",
+          "confidence": "unsure"
+        }
+      ],
+      "no_safe_suggestion": null
+    }
+  ]
+}

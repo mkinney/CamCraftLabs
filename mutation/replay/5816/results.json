@@ -1,0 +1,28 @@
+[
+  {
+    "crate": "post",
+    "safety": true,
+    "total": 31,
+    "caught": 28,
+    "timeout": 0,
+    "unviable": 0,
+    "missed": [
+      "delete ! in read",
+      "replace > with >= in MachineCheck::check_span",
+      "replace + with - in MachineCheck::check_span"
+    ],
+    "seconds": 382,
+    "note": ""
+  },
+  {
+    "crate": "app",
+    "safety": false,
+    "total": 0,
+    "caught": 0,
+    "timeout": 0,
+    "unviable": 0,
+    "missed": [],
+    "seconds": 0,
+    "note": "skipped: 80 test file(s) read testdata/models, which this check does not use"
+  }
+]
