@@ -1,0 +1,37 @@
+# Spec for the generated rule file rules/generated/fanuc-0if-mc.toml (CamCraftLabs#8).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "fanuc-0if-mc"
+title = "FANUC Series 0i-F (machining centre) (generated from ncfacts)"
+
+[docs]
+"FANUC America Setup, Programming and Machining D74F-0210-PB11/02.1" = "D74F-0210-PB11-02.1-2018"
+
+[[rule]]
+id = "FANUC-0IF-MC-01"
+predicate = "needs_decimal_point"
+subjects = ["X", "Y"]
+page = 98
+impact = "will_fail"
+why = "With default settings the control reads X10 as 0.010 mm, not 10 mm: a whole number without a decimal point counts in least input increments. The move is wrong by a factor of 1000."
+suggest = [
+  { fix = "Write a decimal point after every whole X or Y value (X10.).", trade_off = "Longer program text; no cost on the machine." },
+]
+clean = "G01 X10. Y5.5 F100.\n"
+fault = "G01 X10 Y5.5 F100.\n"
+
+[[rule]]
+id = "FANUC-0IF-MC-03"
+predicate = "requires_word"
+subjects = ["G01"]
+page = 99
+when = "motion"
+scope = "modal"
+impact = "will_fail"
+why = "A G01 cutting move needs a feed rate. F is modal, but the first G01 must have an F in it or earlier; otherwise the control stops with an alarm."
+suggest = [
+  { fix = "Add an F word to this block or an earlier one.", trade_off = "The feed must suit the tool and the material; take it from your cutting data." },
+]
+clean = "G01 X1. F100.\nG01 X2.\n"
+fault = "G90\nG01 X1.\n"
