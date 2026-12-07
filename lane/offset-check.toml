@@ -1,0 +1,128 @@
+# offset-check cases (CamCraftLabs#24). All numbers are millimetres.
+# Hard cases are generated here, from nothing but our own geometry: the two
+# references (Clipper2 and i_overlay) offset each one and must agree.
+# Catalog cases read CamCraft's own .camproj (read only) and compare its path.
+
+[tolerance]
+hausdorff = 0.01   # two loops agree when no point of one is farther than this from the other
+sag = 0.002        # largest chord sag of a sampled arc or a rounded join
+density = 0.02     # spacing of the sample points along a segment when measuring
+
+# ---------------------------------------------------------------- hard cases
+
+[[case]]
+name = "plate-with-island"
+note = "60 x 40 pocket with a 10 x 10 island, tool radius 2: two loops"
+delta = -2.0
+outer = { start = [0, 0], segs = [{ to = [60, 0] }, { to = [60, 40] }, { to = [0, 40] }, { to = [0, 0] }] }
+holes = [
+  { start = [25, 15], segs = [{ to = [35, 15] }, { to = [35, 25] }, { to = [25, 25] }, { to = [25, 15] }] },
+]
+
+[[case]]
+name = "stadium"
+note = "50 x 10 slot with round ends (arcs), tool radius 3"
+delta = -3.0
+outer = { start = [-25, -5], segs = [
+  { to = [25, -5] },
+  { to = [25, 5], center = [25, 0], ccw = true },
+  { to = [-25, 5] },
+  { to = [-25, -5], center = [-25, 0], ccw = true },
+] }
+
+[[case]]
+name = "thin-slot"
+note = "40 x 5 slot, tool radius 2: a sliver of centre path 1 mm wide"
+delta = -2.0
+outer = { start = [0, 0], segs = [{ to = [40, 0] }, { to = [40, 5] }, { to = [0, 5] }, { to = [0, 0] }] }
+
+[[case]]
+name = "slot-narrower-than-tool"
+note = "40 x 3 slot, tool radius 2: the tool does not fit, no path"
+delta = -2.0
+outer = { start = [0, 0], segs = [{ to = [40, 0] }, { to = [40, 3] }, { to = [0, 3] }, { to = [0, 0] }] }
+
+[[case]]
+name = "island-near-wall"
+note = "island 3 mm from the wall, tool radius 2: the gap is narrower than the tool"
+delta = -2.0
+outer = { start = [0, 0], segs = [{ to = [60, 0] }, { to = [60, 40] }, { to = [0, 40] }, { to = [0, 0] }] }
+holes = [
+  { start = [3, 10], segs = [{ to = [13, 10] }, { to = [13, 30] }, { to = [3, 30] }, { to = [3, 10] }] },
+]
+
+[[case]]
+name = "island-gap-equals-tool"
+note = "island exactly one tool diameter (4 mm) from the wall: the two loops touch"
+delta = -2.0
+outer = { start = [0, 0], segs = [{ to = [60, 0] }, { to = [60, 40] }, { to = [0, 40] }, { to = [0, 0] }] }
+holes = [
+  { start = [4, 10], segs = [{ to = [14, 10] }, { to = [14, 30] }, { to = [4, 30] }, { to = [4, 10] }] },
+]
+
+[[case]]
+name = "self-touching-loop"
+note = "two 10 x 10 squares that touch at one corner, tool radius 1"
+delta = -1.0
+outer = { start = [0, 0], segs = [
+  { to = [10, 0] }, { to = [10, 10] }, { to = [20, 10] }, { to = [20, 20] },
+  { to = [10, 20] }, { to = [10, 10] }, { to = [0, 10] }, { to = [0, 0] },
+] }
+
+[[case]]
+name = "very-small-arcs"
+note = "20 x 20 pocket with corner arcs of radius 0.05 and a round island of radius 0.2, tool radius 1.5"
+delta = -1.5
+outer = { start = [0.05, 0], segs = [
+  { to = [19.95, 0] },
+  { to = [20, 0.05], center = [19.95, 0.05], ccw = true },
+  { to = [20, 19.95] },
+  { to = [19.95, 20], center = [19.95, 19.95], ccw = true },
+  { to = [0.05, 20] },
+  { to = [0, 19.95], center = [0.05, 19.95], ccw = true },
+  { to = [0, 0.05] },
+  { to = [0.05, 0], center = [0.05, 0.05], ccw = true },
+] }
+holes = [
+  { start = [10.2, 10], segs = [{ to = [10.2, 10], center = [10, 10], ccw = false }] },
+]
+
+[[case]]
+name = "offset-larger-than-feature"
+note = "round boss of radius 3 offset inward by 3.5: nothing is left"
+delta = -3.5
+outer = { start = [3, 0], segs = [{ to = [3, 0], center = [0, 0], ccw = true }] }
+
+[[case]]
+name = "outside-contour-notch"
+note = "L-shaped part, outside contour with tool radius 3: round outer corners, a sharp inner corner"
+delta = 3.0
+outer = { start = [0, 0], segs = [
+  { to = [30, 0] }, { to = [30, 10] }, { to = [10, 10] }, { to = [10, 30] }, { to = [0, 30] }, { to = [0, 0] },
+] }
+
+# ------------------------------------------------------------ catalog cases
+
+[[catalog]]
+name = "catalog/2d/slots Slot1"
+camproj = "2d/slots/slots.camproj"
+op = "Slot1"
+boundary = "slot"
+
+# ------------------------------------------------------------- seeded faults
+
+[[fault]]
+name = "wrong-tool-radius"
+case = "plate-with-island"
+kind = "wrong_distance"
+amount = 0.2
+
+[[fault]]
+name = "island-loop-missing"
+case = "plate-with-island"
+kind = "drop_loop"
+
+[[fault]]
+name = "loop-direction-reversed"
+case = "plate-with-island"
+kind = "reverse_loop"

@@ -1,0 +1,22 @@
+[package]
+name = "offset-check"
+version = "0.1.0"
+description = "Independent check of 2D offsets (pocket and contour paths) against Clipper2 and i_overlay"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+# Reference offset 1: a pure Rust port of Clipper2 (Boost licence).
+clipper2-rust = "1.3"
+# Reference offset 2: i_overlay, the engine under geo's buffer (MIT or Apache-2.0).
+i_overlay = "9.2"
+# Cases and tolerances are data (TOML); the CamCraft project file is JSON.
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+serde_json = "1"
+
+[[bin]]
+name = "offset-check"
+path = "src/main.rs"

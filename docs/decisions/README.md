@@ -26,6 +26,7 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 
 | Issue | Decision | File |
 |---|---|---|
+| CamCraftLabs#24 | offset-check first slice: Clipper2 (pure Rust port) and i_overlay as references, Hausdorff and loop checks, hard cases and seeded faults as data, slot case from the catalog; `geo` and C++ Clipper2 dropped | [24-offset-check.md](24-offset-check.md) |
 | CamCraftLabs#8 | nc-lint rules generated from ncfacts, first slice: spec per control, three predicate kinds, `from_facts` kept in each rule, drift and staleness tests, partial lane over generated sets; 7 of 20 pilot rules covered, alarm_if left | [8-rules-from-ncfacts.md](8-rules-from-ncfacts.md) |
 | CamCraftLabs#10 | Fold-in crates `camcraft-nclint` and `camcraft-ncfacts`: JSON rules generated from TOML with a parity test, only CamCraft's workspace dependencies, a CI job that copies the crates into a CamCraft clone | [10-foldin-crates.md](10-foldin-crates.md) |
 | CamCraftLabs#61 | Model ranking by swarm role published: matrix, CSV, method with a rerun path, review key and cleaned scripts; role case files and raw answers not published; information, not a trust rule | [61-model-ranking.md](61-model-ranking.md) |
