@@ -111,7 +111,7 @@ or-gemini-4-carbon,google/gemini-4-carbon,OpenRouter,worker_high,,,,,not tested
 or-gemini-4-carbon,google/gemini-4-carbon,OpenRouter,scout,100,0.072,token usage x OpenRouter list prices,17,
 or-gemini-4-carbon,google/gemini-4-carbon,OpenRouter,reviewer,51,0.45,billed (OpenRouter),164,
 or-gemini-4-carbon,google/gemini-4-carbon,OpenRouter,reviewer_evidence,100,0.2898,billed (OpenRouter),117,
-or-gemini-4-carbon,google/gemini-4-carbon,OpenRouter,merger,0,0.4114,billed (OpenRouter),324,
+or-gemini-4-carbon,google/gemini-4-carbon,OpenRouter,merger,,0.4114,billed (OpenRouter),324,"not tested: first call HTTP 402; the 16,384-token retry ran out"
 or-gemini-4-carbon,google/gemini-4-carbon,OpenRouter,gate,96,0.0469,billed (OpenRouter),21,
 or-gemini-4-carbon,google/gemini-4-carbon,OpenRouter,second,100,0.0883,billed (OpenRouter),53,
 or-gemini-4-carbon,google/gemini-4-carbon,OpenRouter,kg,82,0.0756,billed (OpenRouter),49,
@@ -122,8 +122,8 @@ or-deepseek-v4.1-flash,deepseek/deepseek-v4.1-flash-1017,OpenRouter,worker_low,1
 or-deepseek-v4.1-flash,deepseek/deepseek-v4.1-flash-1017,OpenRouter,worker_medium,100,0.0114,token usage x OpenRouter list prices,228,
 or-deepseek-v4.1-flash,deepseek/deepseek-v4.1-flash-1017,OpenRouter,worker_high,100,0.0217,token usage x OpenRouter list prices,707,
 or-deepseek-v4.1-flash,deepseek/deepseek-v4.1-flash-1017,OpenRouter,scout,100,0.0004,token usage x OpenRouter list prices,5,
-or-deepseek-v4.1-flash,deepseek/deepseek-v4.1-flash-1017,OpenRouter,reviewer,15,0.03,billed (OpenRouter),96,
-or-deepseek-v4.1-flash,deepseek/deepseek-v4.1-flash-1017,OpenRouter,reviewer_evidence,0,0.0142,billed (OpenRouter),72,
+or-deepseek-v4.1-flash,deepseek/deepseek-v4.1-flash-1017,OpenRouter,reviewer,,0.03,billed (OpenRouter),96,"not tested: reviewer evidence is n/t"
+or-deepseek-v4.1-flash,deepseek/deepseek-v4.1-flash-1017,OpenRouter,reviewer_evidence,,0.0142,billed (OpenRouter),72,"not tested: first call HTTP 402; the 16,384-token retry ran out"
 or-deepseek-v4.1-flash,deepseek/deepseek-v4.1-flash-1017,OpenRouter,merger,100,0.0081,billed (OpenRouter),78,
 or-deepseek-v4.1-flash,deepseek/deepseek-v4.1-flash-1017,OpenRouter,gate,100,0.0009,billed (OpenRouter),6,
 or-deepseek-v4.1-flash,deepseek/deepseek-v4.1-flash-1017,OpenRouter,second,100,0.0011,billed (OpenRouter),5,

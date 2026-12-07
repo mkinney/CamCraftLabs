@@ -4,6 +4,7 @@
 Denominators: 6 BLOCKER, 6 SHOULD-FIX, 20 NIT (the swarm-308 merge-conflict BLOCKER is not scored: no diff shows it).
 A key item counts as found at any severity; 'B@B' counts BLOCKERs that the model also tagged BLOCKER.
 reviewer score (0-100) = 70 * important recall (/12) + 15 * precision + 15 * evidence score / 100 (score_roles.py).
+A model whose scored call raised an error on any PR gets `errored_prs` and is n/t (make_matrix.py), not 0 recall.
 Writes review/scores.json."""
 import json, os, pathlib, statistics
 
@@ -34,6 +35,9 @@ for pr, letters in mp.items():
 for lab, s in out.items():
     calls = [c for v in meta[lab].values() for c in v["calls"]]
     scored = [next(c for c in v["calls"] if c["src"] == v["scored_src"]) for v in meta[lab].values() if v["scored_src"]]
+    # a scored call that raised (HTTP error, timeout) is the harness's failure, not an empty answer: the model is n/t
+    s["errored_prs"] = sorted(pr for pr, v in meta[lab].items() for c in v["calls"]
+                              if c["src"] == v["scored_src"] and c.get("error"))
     s["recall_important"] = s["B"] + s["S"]; s["recall_all"] = s["B"] + s["S"] + s["N"]
     s["precision"] = round((s["match_f"] + s["valid"]) / s["findings"], 2) if s["findings"] else 0.0
     s["median_s"] = round(statistics.median(c["seconds"] for c in scored), 1) if scored else None
@@ -42,4 +46,5 @@ for lab, s in out.items():
 (R / "scores.json").write_text(json.dumps(out, indent=1))
 for lab, s in sorted(out.items(), key=lambda kv: -kv[1]["recall_important"]):
     print(f"{lab:28s} imp {s['recall_important']:2d}/12 all {s['recall_all']:2d}/32 prec {s['precision']} "
-          f"FA {s['fa']} verdict {s['verdict_ok']}/10 median {s['median_s']}s ${s['cost_usd_per_pr']}/PR")
+          f"FA {s['fa']} verdict {s['verdict_ok']}/10 median {s['median_s']}s ${s['cost_usd_per_pr']}/PR"
+          + (f" n/t (errored: {', '.join(s['errored_prs'])})" if s["errored_prs"] else ""))

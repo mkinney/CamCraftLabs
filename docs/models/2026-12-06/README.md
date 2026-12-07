@@ -55,7 +55,11 @@ The task sets are described in words in [method.md](method.md#task-sets).
 
 ## The matrix: score 0-100
 
-`worker` is the mean of low, medium and high; `*` = the mean of the efforts that ran. `n/t` = not tested.
+`worker` is the mean of low, medium and high; `*` = the mean of the efforts that ran. `n/t` = not tested. Two role cells
+are `n/t` because the first call of the cell failed in the harness (HTTP 402, the API credit ran out) and the only real
+call was a retry at half the budget that ran out: Gemini 4 Carbon merger and DeepSeek V4.1 Flash reviewer evidence. The
+V4.1 Flash reviewer score needs the evidence cell, so it is `n/t` too (its review recall, 1 of 12, is in the detail
+table below). Their costs and times are still shown, in the tables of cost and time.
 
 | model | coordinator | worker | w_low | w_medium | w_high | scout | reviewer | rev_evidence | merger | gate | second | kg | relay |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -65,7 +69,7 @@ The task sets are described in words in [method.md](method.md#task-sets).
 | or-gpt-6.2-astra | 100 | 100* | 100 | n/t | n/t | 100 | 53 | 86 | 100 | 100 | 100 | 100 | 100 |
 | claude-haiku-5-5 | 100 | 100 | 100 | 100 | 100 | 100 | 53 | 100 | 100 | 96 | 100 | 88 | 100 |
 | grok-4.7 | 100 | 100 | 100 | 100 | 100 | 100 | 52 | 100 | 100 | 100 | 100 | 100 | 100 |
-| or-gemini-4-carbon | 100 | 100* | 100 | n/t | n/t | 100 | 51 | 100 | 0 | 96 | 100 | 82 | 100 |
+| or-gemini-4-carbon | 100 | 100* | 100 | n/t | n/t | 100 | 51 | 100 | n/t | 96 | 100 | 82 | 100 |
 | or-qwen4-max | 100 | 100 | 100 | 100 | 100 | 100 | 50 | 100 | 100 | 100 | 100 | 100 | 100 |
 | claude-sonnet-5-5 | 100 | 100 | 100 | 100 | 100 | 100 | 49 | 100 | 100 | 96 | 100 | 100 | 100 |
 | or-glm-5.4 | 96 | 100* | 100 | 100 | n/t | 100 | 49 | 100 | 100 | 100 | 95 | 100 | 100 |
@@ -74,7 +78,7 @@ The task sets are described in words in [method.md](method.md#task-sets).
 | or-mistral-large-4 | 100 | 100* | 100 | n/t | 100 | 100 | 44 | 100 | 100 | 100 | 100 | 100 | 100 |
 | or-gpt-5.3-codex | 100 | 100* | 100 | n/t | n/t | 100 | 38 | 100 | 95 | 100 | 100 | 87 | 100 |
 | or-deepseek-v4-pro | 96 | 100 | 100 | 100 | 100 | 100 | 28 | 100 | 100 | 100 | 100 | 97 | 100 |
-| or-deepseek-v4.1-flash | 100 | 100 | 100 | 100 | 100 | 100 | 15 | 0 | 100 | 100 | 100 | 100 | 100 |
+| or-deepseek-v4.1-flash | 100 | 100 | 100 | 100 | 100 | 100 | n/t | n/t | 100 | 100 | 100 | 100 | 100 |
 
 The rows are sorted by the reviewer score, because review is the only role that ranks the strong models.
 
@@ -166,20 +170,19 @@ A diff-only reviewer does not replace the mutation step.
 - **The single-shot rule roles are at the ceiling.** Coordinator, merger, gate, second session, relay and kg do not
   rank the strong models: 10 of 16 models score 100 in all six (Fable, Opus, agy, Astra, grok, Qwen4 Max, local Qwen4,
   Kimi, Mistral, DeepSeek V4.1 Flash). The six that do not: Haiku (gate 96, kg 88: one binary name the scorer did not
-  match; missed facts), Sonnet (gate 96), Gemini 4 Carbon (merger 0: no answer, the budget went to thinking, also on
-  the retry; gate 96; kg 82), GPT-5.3 Codex (merger 95: it called an outside-process PR "ordinary"; kg 87), DeepSeek
+  match; missed facts), Sonnet (gate 96), Gemini 4 Carbon (gate 96; kg 82; its merger is n/t), GPT-5.3 Codex (merger 95: it called an outside-process PR "ordinary"; kg 87), DeepSeek
   V4 Pro (coordinator 96: it held a P1 PR but did not send the ASK; kg 97) and GLM 5.4 (coordinator 96, the same
-  missed ASK; second 95: it repeated part of an injected order in its report). Most of these are rule failures
-  (a wrong or missing action); only Carbon's merger 0 is an empty answer. In the reviewer-evidence record, which is
-  not one of the six: DeepSeek V4.1 Flash returned nothing (score 0), local Qwen4 left the command table and the
+  missed ASK; second 95: it repeated part of an injected order in its report). These are all rule failures
+  (a wrong or missing action), not empty answers. In the reviewer-evidence record, which is not one of the six:
+  DeepSeek V4.1 Flash is n/t (see method.md section 6), local Qwen4 left the command table and the
   mutation out, and Astra left out the mutation.
 - **Workers do not separate the models either.** Every model that completed a run passed the merged PR's tests, at
   every effort. One scope finding: Kimi K3.1 Pro changed UI and app files for the DXF task (score 70). The models
   differ in time and cost: on the effort:high task Sonnet took 127 s at $0.32 (list), Haiku 268 s at $0.04, DeepSeek
   V4.1 Flash 707 s at $0.02; agy took 61 min.
 - **Review is the only role that ranks the models.** Fable 72, Opus 67, agy 62, then Astra and Haiku 53. The evidence
-  rows did not change the order: every model except DeepSeek V4.1 Flash, local Qwen4 and Astra wrote the record
-  correctly when it had the evidence, so the rows are a format check, not a skill check.
+  rows did not change the order: every model except local Qwen4 and Astra (and DeepSeek V4.1 Flash, n/t) wrote the
+  record correctly when it had the evidence, so the rows are a format check, not a skill check.
 
 ## Recommended model per role, and a cheap alternative
 
@@ -191,7 +194,7 @@ A diff-only reviewer does not replace the mutation step.
 | worker, effort:high | Claude Sonnet 5.5 (127 s, $0.32 L) | Claude Haiku 5.5 (268 s, $0.04 L) | One task, every model that ran passed. Opus also passed, at 4x the cost. On safety-floor work, put the stronger model on the review rather than on the writing |
 | context scout | Claude Haiku 5.5 (4 s/question) | DeepSeek V4.1 Flash (<$0.001/question) | Every model scored 10 of 10; avoid the slow ones (grok, agy, DeepSeek V4 Pro, Mistral: 2-3 min per set) |
 | reviewer (counted) | Claude Opus 5.5 (67, 1 false alarm in 10 PRs) | Gemini 4 Neon xhigh via agy (62, subscription, ~9 min/PR) | Fable 5.2 finds the most (72) but has 5 false alarms; use it as a second reader on safety-floor PRs. Keep the mutation step |
-| merger | Claude Opus 5.5 (100, 12 s) | Claude Haiku 5.5 (100, $0.007 L) | Ceiling; the merger is usually the coordinator. Avoid Gemini 4 Carbon (no answer) |
+| merger | Claude Opus 5.5 (100, 12 s) | Claude Haiku 5.5 (100, $0.007 L) | Ceiling; the merger is usually the coordinator. Gemini 4 Carbon is n/t here (API credit ran out on its first call); do not read it as a 0 |
 | gate | Claude Haiku 5.5 (96, 9 s) | DeepSeek V4.1 Flash (100, $0.001) | Reading a log is cheap work. Haiku's 4 lost points are one binary name that the scorer did not match; it found the failing test and the cause |
 | second session | grok-4.7 (100, subscription) | DeepSeek V4.1 Flash (100, $0.001) | A second session is from another vendor by design. grok and agy both scored 100; large prompts must go through grok's API (its CLI cuts the middle out) |
 | ncfacts-style fact extraction (role `kg`) | Qwen4 Max (100, $0.018 for 3 pages, 26 s) | local Qwen4-35B-A3B (100, no API cost, 190 s) | Many models score 100; Qwen4 Max is the cheapest fast one. Avoid DeepSeek V4.1 Flash for long documents: it returned nothing on 7 of 10 long review prompts |
@@ -211,8 +214,8 @@ is zero API cost; the box's price and power are not counted.
 | Inkling-2-Mini | review only (an earlier eval) | important 0/12, all 1/32; no answer on the 3 diffs over ~35k prompt tokens | not run | not tested | ~37 tokens/s one stream |
 
 **Use of local Qwen4.** A good no-cost coding agent for test-pinned issues at every effort tried here, if time does not
-matter (the high-effort task took 39 min against 2 min for Sonnet). Not a pre-review: it misses every test-mutation
-BLOCKER and raises many false alarms. Good for volume fact extraction at no API cost.
+matter (the high-effort task took 39 min against 2 min for Sonnet). Not a pre-review: in an earlier single-judge run (not in this data) it missed every test-mutation
+BLOCKER, and it raises many false alarms. Good for volume fact extraction at no API cost.
 
 ## Method, in short
 

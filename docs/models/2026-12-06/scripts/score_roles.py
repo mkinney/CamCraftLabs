@@ -20,6 +20,9 @@ import json, os, pathlib, re
 
 BENCH = pathlib.Path(os.environ.get("BENCH_DIR", "bench-out"))
 T = pathlib.Path(os.environ.get("ROLE_TASKS", "role-tasks")); OUT = BENCH / "roles/out"
+# Cells whose only scored call ran on a reduced budget because the first call hit an API failure (HTTP 402, credit out):
+# JSON list of "label|role" strings, reported as n/t (the harness failed, not the model).
+HARNESS_FAILED = set(json.loads(os.environ.get("NOT_TESTED_ROLES", "[]")))
 KEY = {r: json.load(open(T / r / "key.json")) for r in ("coordinator", "merger", "second", "relay", "reviewer", "gate", "kg")}
 
 
@@ -202,6 +205,8 @@ def score_role(role, name, text, meta):
     (`error` in the call's json: HTTP 4xx or 5xx, timeout) is not the model's fault, so it is not scored."""
     if meta.get("error"):
         return None, {"error": meta["error"]}
+    if f"{name}|{role}" in HARNESS_FAILED:  # listed by hand: the first call failed in the harness (402), only a half-budget retry ran
+        return None, {"error": "first call failed in the harness; the retry ran on half the budget"}
     try:
         if role == "kg":
             r = kg_judged(name) if text.strip() else (0, {"empty": True})

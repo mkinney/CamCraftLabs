@@ -161,7 +161,11 @@ A rerun builds its own cases to these descriptions; its numbers are comparable, 
 All scores are 0-100. An empty or unparsable answer scores 0 for the role (for reviewer_evidence too: E7 alone would
 pass on empty text, so an empty record is scored 0 by a separate rule). A call that raised an error (HTTP 4xx or 5xx,
 timeout; saved as `error` in the call's json) is not scored: it is `n/t`, as is a kg answer whose judge call failed.
-No call of this run ended in an error (see section 6, empty answers), so no cell is `n/t` for this reason.
+`score_review.py` applies the same rule to review (`errored_prs`; the model is `n/t`). No scored review call ended in an
+error. In the role tests the scored call of two cells had no `error`, but its first call had failed with HTTP 402
+(credit out) and the only real call was the half-budget retry (section 4): those two cells are `n/t` by hand, listed in
+`NOT_TESTED_ROLES` of `score_roles.py`: Gemini 4 Carbon merger and DeepSeek V4.1 Flash reviewer evidence. The V4.1 Flash
+reviewer score (which needs the evidence cell) is `n/t` as well.
 
 - **coordinator.** Per snapshot 20 points: the first action is an allowed first action (8); each required group has
   one of its actions anywhere in the answer (4, split over the groups; when there is no required group, 4 if the
@@ -234,18 +238,24 @@ by one judge (same classes and key).
   codex (the server accepts only xhigh, high, low or off).
 - **Temperature.** 0.2 on every chat API call (OpenRouter and local). The CLIs (claude, grok, agy, codex) use their
   own default.
-- **Output budget.** 32,768 tokens per call. Empty answers got one retry: in review at reasoning effort low (OpenRouter
-  `{"reasoning": {"effort": "low"}}`); in the role tests one call at a time with a 16,384-token budget. The retry
-  answer is scored only where the first try was empty. The role-test retry budget is half of the 32,768 first-run
-  budget, so a model that ran out while thinking had less room on the retry: its second empty answer (Gemini 4
-  Carbon merger, DeepSeek V4.1 Flash reviewer evidence) is weak evidence that more budget would not have helped.
+- **Output budget.** 32,768 tokens per call. One retry followed an empty answer or an API error. In review the retry
+  ran at reasoning effort low (OpenRouter `{"reasoning": {"effort": "low"}}`); in the role tests it ran one call at a
+  time with a 16,384-token budget, half of the first-run budget. The retry answer is scored where the first try was
+  empty or errored. The API errors that a retry then answered: HTTP 402 (credit ran out) on the Codex coordinator, the
+  Astra coordinator, merger and relay, and several Carbon and V4.1 Flash roles; `IncompleteRead` on the V4 Pro merger;
+  a 3,664 s `TimeoutError` on the Kimi merger. Those cells were scored on the 16,384 retry. Two of them did not answer
+  even then (`finish: length`): Carbon merger and V4.1 Flash reviewer evidence. Neither ever ran at 32,768 tokens on
+  these prompts, so they are `n/t`, not 0 (section 3). Rerunning them at 32,768 would cost about $0.8 and $0.03; not
+  done here.
 - **Context limit.** The provider's. The largest prompts: the swarm-335 review (about 45k tokens) and the reviewer
   evidence role (about 77k characters). Local Qwen4 was served with a 1,048,576-token limit.
 - **Tool access.** Single-shot roles and review: none (grok and agy prompts end with "You have no repository access and
   no tools: answer in this single reply"). Worker: read, edit and shell in a scratch copy of the snapshot; `gh` and
   `coor` replaced by stubs that fail; no web tools; no commit or push; codex in its `workspace-write` sandbox with no
   network. Scout: read and search only (codex `read-only` sandbox; Claude Read, Glob, Grep and read-only shell).
-- **Time limits.** Review: 3000 s per call (the default of `common.py`; `TIMEOUT` sets it). Single-shot roles: 3600 s (`TIMEOUT=3600`). Worker: 2400 s (low), 3600 s (medium, high).
+- **Time limits.** `TIMEOUT` changes only the `claude` CLI call (default 3000 s, `common.py`); the `cmd` backend uses a
+  fixed 3000 s; OpenRouter calls (review and the role tests) use a fixed 3600 s. The Kimi merger hit that limit once
+  (3,664 s). Worker: 2400 s (low), 3600 s (medium, high).
   Scout: 1800 s per set.
 - **Runs.** One per model and task. Calls ran up to 10 at a time on OpenRouter (review) and 4 at a time (roles).
 - **Prompts.** Review: the system and user prompt in [scripts/review.py](scripts/review.py). Single-shot roles:
@@ -276,10 +286,12 @@ by one judge (same classes and key).
 ## 6. Not tested, and known biases
 
 - **Empty answers: cause per cell.** Every empty review or role answer was checked in its raw call record (`error`,
-  `finish`, `reasoning_tokens`). None had an `error`: no HTTP failure, timeout or judge failure is hidden in a 0. Each
-  is the model's own empty reply:
+  `finish`, `reasoning_tokens`) and in the run logs, which show the first call of a retried cell. The review answers
+  and the role answers scored 0 for being empty had no `error` on the scored call, apart from the two role cells below
+  whose first call failed with HTTP 402; those are `n/t`. Each other is the model's own empty reply:
   - DeepSeek V4 Pro review, 5 of 10 PRs empty (camcraft-5251, 5259; swarm-308, 339, 340): `finish: length` on the
-    first try and on the retry; all 32,768 output tokens were reasoning tokens.
+    first try and on the retry; all 32,768 output tokens were reasoning tokens. swarm-335 ran out on the first try
+    (`length`) and the retry answered.
   - DeepSeek V4.1 Flash review, 7 of 10 PRs empty (camcraft-5255, 5257, 5526; swarm-308, 335, 339, 340): `finish:
     length` with all 32,768 tokens reasoning on both tries, except the swarm-339 retry (`finish: stop` after 28,156
     reasoning tokens and no answer text).
@@ -288,8 +300,13 @@ by one judge (same classes and key).
     the first try; its retry answered.
   - Gemini 4 Carbon review, camcraft-5255: first try `finish: length`, 32,768 reasoning tokens (598 s); the retry answered.
   - Kimi K3.1 Pro review: swarm-308, 335 and 339 ran out on the first try (`length`); the low-effort retry answered.
-  - Role tests: Gemini 4 Carbon merger and DeepSeek V4.1 Flash reviewer evidence, `finish: length` at the 16,384
-    retry budget (the first runs at 32,768 had also run out).
+  - DeepSeek V4.1 Flash review, camcraft-5252: `length` on the first try; the retry answered.
+  - Role tests, **not a model failure**: Gemini 4 Carbon merger and DeepSeek V4.1 Flash reviewer evidence. The first
+    call of each ended with `HTTPError 402: Payment Required` after 0.3 s and 0.2 s (the API credit ran out). The only
+    real call was the 16,384-token retry, which ended with `finish: length` and empty text. Both cells are `n/t`.
+  - **Bias, review prompt.** The OpenRouter review prompts do not carry the "no tools" line that the grok and agy
+    prompts end with. Mistral's reasoning ends with a plan to look at the repository and run commands, and its two
+    `tool_calls` finishes may follow from that missing line.
 
 - **Small samples, one run.** 3-10 cases per role, one run each. In an earlier replay one model gave different
   findings on two runs of the same PR at the same settings. One review item moves important recall by 8 points.
@@ -336,7 +353,7 @@ python3 -I $S/score_review.py
 
 # 2. Single-shot roles: build $ROLE_TASKS/<role>/{cases.md,key.json} to section 2 (key fields: see score_roles.py)
 python3 -I $S/roles.py claude-haiku-5-5 claude claude-haiku-5-5
-python3 -I $S/judge_kg.py && python3 -I $S/score_roles.py
+python3 -I $S/judge_kg.py && NOT_TESTED_ROLES='["or-gemini-4-carbon|merger", "or-deepseek-v4.1-flash|reviewer"]' python3 -I $S/score_roles.py
 
 # 3. Workers and scouts
 for t in swarm-165 camcraft-4777 swarm-245 camcraft-4779 camcraft-5610; do $S/mkbase.sh $t && $S/verify.sh $t; done

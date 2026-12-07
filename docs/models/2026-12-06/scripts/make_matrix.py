@@ -7,6 +7,7 @@ reviewer          = 70 * important recall/12 + 15 * precision + 15 * reviewer_ev
 worker            = mean of worker_low (mean of the 3 low tasks), worker_medium, worker_high; '*' note if one is missing
 scout             = 100 * mean over the two sets of score_of_5 / 5; cost and time are per question (set / 5)
 others            = the role's rubric score from score_roles.py
+A reviewer whose evidence cell is n/t, or whose scored review call errored (`errored_prs`), is n/t.
 A run that a harness failure stopped (credit, HTTP 4xx before the first answer) is left out by hand: NOT_TESTED env,
 JSON list of "label|task" strings."""
 import csv, json, os, pathlib, statistics
@@ -33,7 +34,7 @@ for lab in labels:
     ev = cell("reviewer"); out["reviewer_evidence"] = ev
     rv = REV.get(lab)
     out["reviewer"] = (round(70 * rv["recall_important"] / 12 + 15 * rv["precision"] + 15 * ev[0] / 100),
-                       rv["cost_usd_per_pr"], rv["median_s"]) if rv and ev[0] is not None else (None, None, None)
+                       rv["cost_usd_per_pr"], rv["median_s"]) if rv and ev[0] is not None and not rv.get("errored_prs") else (None, None, None)
     for eff in ("low", "medium", "high"):
         runs = [v for t, v in AG.get(lab, {}).items() if TASKS[t]["effort"] == eff and f"{lab}|{t}" not in NT]
         out[f"worker_{eff}"] = ((round(statistics.mean(x["score"] for x in runs)),

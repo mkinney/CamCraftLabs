@@ -36,6 +36,14 @@ class Scoring(unittest.TestCase):
     def test_empty_model_answer_scores_zero(self):  # finish length, no error: the model's own failure
         self.assertEqual(sr.score_role("gate", "m", "", {"finish": "length"})[0], 0)
 
+    def test_listed_harness_failure_is_not_scored(self):  # first call 402, only the half-budget retry ran
+        sr.HARNESS_FAILED.add("m|merger")
+        try:
+            self.assertIsNone(sr.score_role("merger", "m", "", {"finish": "length"})[0])
+            self.assertEqual(sr.score_role("merger", "other", "", {"finish": "length"})[0], 0)
+        finally:
+            sr.HARNESS_FAILED.discard("m|merger")
+
     def test_kg_judge_failure_is_not_scored(self):
         self.assertIsNone(sr.score_role("kg", "m", "some facts", {})[0])  # no judge output in the temp dir
         self.assertEqual(sr.score_role("kg", "m", "", {})[0], 0)
