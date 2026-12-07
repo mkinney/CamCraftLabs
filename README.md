@@ -13,12 +13,12 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | Part 1 merged (CamCraftLabs#6) |
 | [`camcraft-audit`](#camcraft-audit) | An MCP server that audits posted programs and saved projects | `audit_nc` and a first `audit_project` merged. `audit_toolpath` and more project rules remain (CamCraftLabs#19) |
 | [`nc-sim`](#nc-sim) | Data-driven simulator of an NC control; first machine Tormach 770MX | Step 1 merged. Steps 2 to 5 remain (CamCraftLabs#46) |
-| [`cl-check`](#cl-check) | Independent gouge check of 3-axis toolpaths | Pilot merged ([report](docs/clcheck-report.md)). 3+2 and indexed 4th axis: first slice in review (CamCraftLabs#22); lathe and 5-axis (CamCraftLabs#23) remain |
+| [`cl-check`](#cl-check) | Independent gouge check of 3-axis toolpaths | Pilot merged ([report](docs/clcheck-report.md)). 3+2 and indexed 4th axis: first slice in review (CamCraftLabs#22); lathe remains. Simultaneous 4/5-axis (`cl-check multiaxis`, parry3d): first slice in review (CamCraftLabs#23) |
 | [`offset-check`](#offset-check) | Independent check of CamCraft's 2D offsets against Clipper2 and i_overlay | First slice in review: slot case, hard cases, seeded faults (CamCraftLabs#24); pockets and contours remain |
 | [`never-crash`](#never-crash) | Property and fuzz tests for CamCraft's never-crash rule | Merged, runs nightly (CamCraftLabs#25) |
 | [`mutation-check`](#mutation-check) | Asks whether the tests of a CamCraft PR would notice a wrong changed line | Merged (CamCraftLabs#55) |
 | [`hygiene`](#hygiene) | Links, spelling, licences, advisories and semver checks over a CamCraft ref | Merged, with a [baseline report](docs/hygiene-baseline.md) (CamCraftLabs#56) |
-| [`refs`, `formulas`](#refs-and-formulas) | Open-access references and published formulas as data, with a crate and a harness against CamCraft's functions | Part 1 merged. Import and export remain (CamCraftLabs#20) |
+| [`refs`, `formulas`](#refs-and-formulas) | Open-access references and published formulas as data, with a crate and a harness against CamCraft's functions | Parts 1 and 2 done (`refs` BibTeX import, export, merge). PDF import, audit in CI and the guide remain (CamCraftLabs#20) |
 | [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill | First check set, no web page yet (CamCraftLabs#33) |
 | [`review-card`, `review-tui`](#review-card-and-review-tui) | Evidence card of a CamCraft PR and a terminal UI for merge decisions | Part 1 and a dry-run TUI merged (CamCraftLabs#31) |
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) | Prototype, local page only (CamCraftLabs#39) |
@@ -156,7 +156,9 @@ An independent check that a posted 3-axis toolpath does not gouge the part. It u
 cargo run --release -p cl-check -- run --cases pilot/clcheck/cases.toml --camcraft <checkout> --host local
 ```
 
-Indexed work (3+2 and 4th axis): each tool axis is checked as 3-axis work in its own frame, with the rotary axes read from the machine in the project (case flag `indexed = true`, [decisions](docs/decisions/22-cl-check-indexed.md)). Remains: the lathe and the OpenCAMLib run of the indexed case (CamCraftLabs#22), and simultaneous 4/5-axis (CamCraftLabs#23).
+Indexed work (3+2 and 4th axis): each tool axis is checked as 3-axis work in its own frame, with the rotary axes read from the machine in the project (case flag `indexed = true`, [decisions](docs/decisions/22-cl-check-indexed.md)). Remains: the lathe and the OpenCAMLib run of the indexed case (CamCraftLabs#22), and the catalog cases of simultaneous 4/5-axis (CamCraftLabs#23).
+
+Simultaneous 4/5-axis (first slice): `cl-check multiaxis --case pilot/clcheck/multiaxis/case.toml` reads the machine (`.mch`), turns the posted rotary moves into tool poses, and tests the flutes against the part mesh (gouge) and the shank, holder and tool against the part, stock and fixtures, in Rust with parry3d and no container. Method, limits and run time: [docs/clcheck-multiaxis.md](docs/clcheck-multiaxis.md); decisions: [23-cl-check-multiaxis.md](docs/decisions/23-cl-check-multiaxis.md).
 
 ### offset-check
 
@@ -196,7 +198,15 @@ hygiene/run-all.sh <camcraft-clone> <ref> <out>
 
 ### refs and formulas
 
-[`data/refs/refs.jsonl`](data/refs/refs.jsonl) holds 106 open-access references (citations only). [`data/formulas/formulas.jsonl`](data/formulas/formulas.jsonl) holds 5 published machining formulas with variables, units, range and source. The crate `formulas` implements them (`cargo test -p formulas`). The harness [`harness/camcraft-oracle`](harness/camcraft-oracle) checks CamCraft's own functions against them: 4 of 5 formulas agree, and the scallop stepover differs ([results](harness/camcraft-oracle/results.md)). Run it with `harness/run.sh` (it clones CamCraft main read-only). Remains: import and export of your own library (CamCraftLabs#20). Fields and rules: [docs/refs.md](docs/refs.md).
+[`data/refs/refs.jsonl`](data/refs/refs.jsonl) holds 106 open-access references (citations only). [`data/formulas/formulas.jsonl`](data/formulas/formulas.jsonl) holds 5 published machining formulas with variables, units, range and source. The crate `formulas` implements them (`cargo test -p formulas`). The harness [`harness/camcraft-oracle`](harness/camcraft-oracle) checks CamCraft's own functions against them: 4 of 5 formulas agree, and the scallop stepover differs ([results](harness/camcraft-oracle/results.md)). Run it with `harness/run.sh` (it clones CamCraft main read-only). The crate `refs` (`cargo build --release -p refs`) imports and exports your own references:
+
+```sh
+target/release/refs import-bib mine.bib > mine.jsonl     # BibTeX to refs; entries with no DOI, arXiv id or ISBN are named and skipped (exit 1)
+target/release/refs export-bib data/refs/refs.jsonl      # refs to BibTeX
+target/release/refs merge a.jsonl b.jsonl > merged.jsonl # by DOI, arXiv id or ISBN; keeps all claims, prints DISAGREE lines (exit 1)
+```
+
+Remains: a folder of PDFs into refs, RIS and CSL-JSON, audit in CI and the bring-your-own-library guide (CamCraftLabs#20). Fields and rules: [docs/refs.md](docs/refs.md).
 
 ### review-card and review-tui
 

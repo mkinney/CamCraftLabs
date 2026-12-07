@@ -195,7 +195,10 @@ fn audit_project_reads_a_camproj_by_path() {
     let dir = std::env::temp_dir().join(format!("camcraft-audit-p-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let p = dir.join("a.camproj");
-    let ent = json!([{ "name": "Op", "kind": "operation", "operation": { "tool": "GONE", "params": {} } }]);
+    let ent = json!([
+        { "name": "Op", "kind": "operation", "operation": { "tool": "GONE", "params": {} } },
+        { "name": "Stock", "kind": "stock", "stock": { "cylinder": { "diameter": 1.0, "height": 1.0 } } }
+    ]);
     std::fs::write(&p, json!({ "version": 85, "entities": ent }).to_string()).unwrap();
     let mut s = Session::start(&[]);
     s.handshake();

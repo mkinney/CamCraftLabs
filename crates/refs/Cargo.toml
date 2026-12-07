@@ -1,0 +1,12 @@
+[package]
+name = "refs"
+version = "0.1.0"
+description = "Import, export and merge of reference data (data/refs/*.jsonl), metadata only"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }

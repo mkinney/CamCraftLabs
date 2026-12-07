@@ -13,18 +13,18 @@ use serde_json::Value;
 const TOOL: &str = "camcraft-audit";
 
 /// What one finding needs besides its place.
-struct Spec<'a> {
-    rule: &'a str,
-    severity: Severity,
-    what: String,
-    detail: String,
-    why: String,
+pub(crate) struct Spec<'a> {
+    pub rule: &'a str,
+    pub severity: Severity,
+    pub what: String,
+    pub detail: String,
+    pub why: String,
     /// `(measured, limit)`.
-    values: Option<(String, String)>,
-    fixes: Vec<(&'a str, &'a str)>,
+    pub values: Option<(String, String)>,
+    pub fixes: Vec<(&'a str, &'a str)>,
 }
 
-fn build(label: &str, s: Spec) -> Finding {
+pub(crate) fn build(label: &str, s: Spec) -> Finding {
     Finding {
         tool: TOOL.into(),
         rule_id: s.rule.into(),
@@ -92,6 +92,7 @@ pub fn audit(text: &str, label: &str) -> Result<Vec<Finding>, String> {
         out.extend(check_tool(label, name, tool, used.contains(name)));
     }
     out.extend(duplicate_numbers(label, &tools));
+    out.extend(crate::setup_ops::check(label, entities));
     out.sort_by_key(|f| (f.severity, f.rule_id.clone()));
     Ok(out)
 }
@@ -108,7 +109,7 @@ fn missing_tool(op: &str, tool: &str) -> Spec<'static> {
     }
 }
 
-fn number(v: &Value, key: &str) -> Option<f64> {
+pub(crate) fn number(v: &Value, key: &str) -> Option<f64> {
     v[key].as_f64().filter(|x| x.is_finite())
 }
 

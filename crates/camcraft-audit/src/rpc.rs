@@ -45,20 +45,71 @@ pub fn handle(server: &Server, msg: &Value) -> Option<Value> {
 }
 
 /// Reads lines until the input ends. A line that is not JSON gets a `-32700`.
-pub fn serve(server: &Server, input: impl BufRead, mut out: impl Write) -> std::io::Result<()> {
-    for line in input.lines() {
-        let line = line?;
-        if line.trim().is_empty() {
-            continue;
+pub fn serve(server: &Server, input: impl BufRead, out: impl Write) -> std::io::Result<()> {
+    serve_with_limit(server, input, out, MAX_LINE)
+}
+
+/// One line as read by `read_line`.
+enum Line {
+    /// A whole line (at most `max` bytes, plus its newline).
+    Text(Vec<u8>),
+    /// A line longer than `max`: its rest was dropped without being stored.
+    TooLong,
+    /// The end of input.
+    Eof,
+}
+
+/// One line, read with at most `max + 1` bytes in memory.
+fn read_line(input: &mut impl BufRead, max: usize) -> std::io::Result<Line> {
+    let mut buf = Vec::new();
+    let mut limited = std::io::Read::take(&mut *input, max as u64 + 1);
+    let n = limited.read_until(b'\n', &mut buf)?;
+    if n == 0 {
+        return Ok(Line::Eof);
+    }
+    if buf.ends_with(b"\n") || buf.len() <= max {
+        return Ok(Line::Text(buf));
+    }
+    // Too long: skip up to the next newline.
+    loop {
+        let (skip, found) = {
+            let chunk = input.fill_buf()?;
+            if chunk.is_empty() {
+                break;
+            }
+            match chunk.iter().position(|&b| b == b'\n') {
+                Some(i) => (i + 1, true),
+                None => (chunk.len(), false),
+            }
+        };
+        input.consume(skip);
+        if found {
+            break;
         }
-        // `lines()` has already buffered the whole line, so this answers an
-        // oversize line but does not bound memory (see the decision file).
-        let reply = if line.len() > MAX_LINE {
-            Some(error(&Value::Null, -32600, "request line too long"))
-        } else {
-            match serde_json::from_str::<Value>(&line) {
-                Ok(msg) => handle(server, &msg),
-                Err(e) => Some(error(&Value::Null, -32700, &format!("parse error: {e}"))),
+    }
+    Ok(Line::TooLong)
+}
+
+/// `serve` with the longest line as a parameter (tests use a small one).
+pub fn serve_with_limit(
+    server: &Server,
+    mut input: impl BufRead,
+    mut out: impl Write,
+    max: usize,
+) -> std::io::Result<()> {
+    loop {
+        let reply = match read_line(&mut input, max)? {
+            Line::Eof => break,
+            Line::TooLong => Some(error(&Value::Null, -32600, "request line too long")),
+            Line::Text(bytes) => {
+                let line = String::from_utf8_lossy(&bytes);
+                if line.trim().is_empty() {
+                    continue;
+                }
+                match serde_json::from_str::<Value>(&line) {
+                    Ok(msg) => handle(server, &msg),
+                    Err(e) => Some(error(&Value::Null, -32700, &format!("parse error: {e}"))),
+                }
             }
         };
         if let Some(r) = reply {
