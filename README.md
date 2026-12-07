@@ -7,7 +7,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | Utility | What it does | State |
 |---|---|---|
 | [`nc-lint`](#nc-lint) | Checks a posted NC program against the rules of its control, and compares it with an independent interpreter | Pilot, nightly lane and five rule sets merged (CamCraftLabs#1, #7). More controls remain (CamCraftLabs#9); the Grbl read-back stopped after the spike; CamCraftLabs#26 stays open |
-| [`findings`](#findings-shared-form) | The one report form that all tools share | Merged; the formula checks remain (CamCraftLabs#34) |
+| [`findings`](#findings-shared-form) | The one report form that all tools share | Merged; nc-lint and cl-check emit it; the formula checks remain (CamCraftLabs#34) |
 | [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | Merged: 96 controls. More controls and the merge tools remain (CamCraftLabs#2) |
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | Part 1 merged (CamCraftLabs#6) |
 | [`camcraft-audit`](#camcraft-audit) | An MCP server that audits posted programs and saved projects | `audit_nc` and a first `audit_project` merged. `audit_toolpath` and more project rules remain (CamCraftLabs#19) |
@@ -74,7 +74,20 @@ a.nc:1: will fail [FANUC-0IF-MC-03] G01 without a F word in this or an earlier b
         trade-off: The feed must suit the tool and the material; take it from your cutting data.
 ```
 
-`cl-check` reports in this form. The formula checks do not yet (CamCraftLabs#34 stays open for them). Print a saved JSON report with `cargo run -p findings -- text report.json` (or `markdown`).
+`cl-check run ... --format text|markdown|json` prints its findings in this form too (5 rules, `CLCHECK-*`). Example, for a rapid move that goes through the part (a test keeps this text equal to the real output):
+
+```
+part.nc:42, operation Rough, deepest at X12.500 Y3.000 Z-1.200, 3 point(s): unsafe [CLCHECK-RAPID-GOUGE] A rapid move goes through the part surface
+    why: A rapid runs at full machine speed with no chance to stop; a tool that meets the part there crashes, which can break the tool, the part and the spindle.
+    measured: 0.800 mm below the surface; limit: 0.010 mm
+    source: docs/clcheck-report.md
+    suggestion 1: Raise the retract plane, or the clearance height of this operation, above the part
+        trade-off: A little more air-cutting time on every retract
+    suggestion 2: Change the move to a feed move down to the start of the cut (not sure: check it for your job)
+        trade-off: Slower approach, but the tool then meets the part at feed, which is safer than at rapid
+```
+
+The formula checks do not report findings yet (CamCraftLabs#34 stays open for them). Print a saved JSON report with `cargo run -p findings -- text report.json` (or `markdown`).
 
 ### machinability
 

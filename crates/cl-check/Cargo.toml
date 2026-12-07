@@ -8,6 +8,8 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+# The shared finding form (CamCraftLabs#34), a path crate of this workspace.
+findings = { path = "../findings" }
 # Cases and tolerances are data (TOML), decoded with serde derive.
 serde = { version = "1", features = ["derive"] }
 toml = "0.8"
