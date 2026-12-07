@@ -78,7 +78,7 @@ Each rule was checked against `kg --verified` (the knowledge-graph CLI, read-onl
 | Programs found | 398 (`*.nc`, `*.ISO`, `*.SBL`, `*.SBR` under the two roots) |
 | Linted | 118: 42 with `fanuc-0if-mc`, 22 with `haas-ngc-mill`, 41 with `tormach-pathpilot`, 13 with `linuxcnc`. The Fanuc and Haas 64 are the pilot's 58 plus 6 new goldens: `inverted/`, `pattern_folder/`, `program_entry/`. The Tormach and LinuxCNC 54 were added with CamCraftLabs#9. |
 | Findings | 0 errors, 0 warnings |
-| Not linted (no rule set yet) | 280, in 10 families: Doosan, Mazak, Sinumerik, Heidenhain, Mach, Grbl and kin, lathe, plasma, EDM, and other synthetic goldens |
+| Not linted (no rule set yet) | 280, in 10 families: Doosan, Mazak, Sinumerik, Heidenhain, Mach3, Grbl and kin, lathe, plasma, EDM, and other synthetic goldens |
 | Not mapped | 0 |
 | Seeded faults | 68 of 68 caught, each on a real golden: 20 for Fanuc and Haas, one per rule; 48 for Tormach and LinuxCNC, one per `error` rule plus 4 same-block cases |
 | Lane run time | 0.2 s wall time for the whole lane with the seeded faults (release build, Apple-silicon laptop, including the `cargo run` start) |

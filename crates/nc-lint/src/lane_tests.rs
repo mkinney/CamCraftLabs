@@ -30,6 +30,7 @@ fn family_table_names_rule_sets_that_load() {
             "grbl",
             "haas-ngc-mill",
             "linuxcnc",
+            "mach4",
             "tormach-pathpilot"
         ]
     );
@@ -123,7 +124,9 @@ fn posts_map_to_their_families() {
             false,
         ),
         (format!("{G}/tormach-lathe/x.nc"), None, false),
-        (format!("{G}/mach4/drill_peck.nc"), None, false),
+        (format!("{G}/mach4/drill_peck.nc"), Some("mach4"), false),
+        (format!("{G}/synth_mach4.nc"), Some("mach4"), false),
+        (format!("{G}/mach3/drill_peck.nc"), None, false),
         (format!("{G}/doosan-dnm/drill_peck.nc"), None, false),
         (
             "examples/catalog/2d/slots/slots.nc".into(),

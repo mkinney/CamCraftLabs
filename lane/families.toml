@@ -148,6 +148,16 @@ patterns = [
 grbl_sim = true
 note = "grblHAL, FluidNC, Carvera and TinyG posts: read back with the Grbl simulator, no rule set yet"
 
+# --- Mach4 mill (CamCraftLabs#9) ---------------------------------------------
+
+[[family]]
+patterns = [
+  "crates/app/tests/golden/nc/mach4/**",
+  "crates/app/tests/golden/nc/synth_mach4.nc",
+]
+rules = "mach4"
+note = "Mach4 mill post: linted, not read back (no independent Mach4 interpreter; rs274 reads LinuxCNC's dialect, not Mach4's)"
+
 # --- Other synthetic goldens (named by post), before the default-post entry ---
 
 [[family]]
@@ -187,9 +197,8 @@ note = "Heidenhain post: no rule set yet (other syntax)"
 [[family]]
 patterns = [
   "crates/app/tests/golden/nc/mach3/**",
-  "crates/app/tests/golden/nc/mach4/**",
 ]
-note = "Mach post: no rule set yet"
+note = "Mach3 post: no rule set yet"
 
 [[family]]
 patterns = ["crates/app/tests/golden/nc/richauto/**"]

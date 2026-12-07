@@ -1,0 +1,96 @@
+# Dialect rules for Mach4 (the control of the `mach4` post), mill.
+# Each rule is one fact marked "verified" in data/ncfacts/mach4.jsonl,
+# restated in our own words, with the PDF page of the Mach4 CNC Controller
+# Mill Programming Guide (the page is the `pdf_page` of the ncfacts row).
+# No manual text is copied here.
+#
+# Mach4 lets several G codes of one modal group share a block (the last one
+# wins; p10), so there is no same-group rule. It does not need decimal points
+# (p10), so there is no decimal-point rule.
+
+control = "mach4"
+title = "Mach4 (mill)"
+
+[[rule]]
+id = "MACH4-01"
+kind = "requires_word"
+triggers = ["G04"]
+any_of = ["P", "X", "U"]
+fact = "A dwell G4 needs its time in a P, X or U word."
+source = { doc = "Mach4 Mill Programming Guide", page = 17 }
+
+[[rule]]
+id = "MACH4-02"
+kind = "only_g_code"
+codes = ["G04"]
+fact = "A dwell G4 may not share its block with another G code."
+source = { doc = "Mach4 Mill Programming Guide", page = 17 }
+
+[[rule]]
+id = "MACH4-03"
+kind = "requires_word"
+triggers = ["G54.1"]
+any_of = ["P"]
+fact = "G54.1 selects an extra fixture offset by number, so it needs a P word."
+source = { doc = "Mach4 Mill Programming Guide", page = 45 }
+
+[[rule]]
+id = "MACH4-04"
+kind = "requires_word"
+triggers = ["G65", "G66"]
+any_of = ["P"]
+fact = "A macro call G65 or modal macro call G66 names the macro program number in a P word."
+source = { doc = "Mach4 Mill Programming Guide", page = 47 }
+
+[[rule]]
+id = "MACH4-05"
+kind = "requires_word"
+triggers = ["M98"]
+any_of = ["P"]
+fact = "A subprogram call M98 names the subprogram number in a P word."
+source = { doc = "Mach4 Mill Programming Guide", page = 86 }
+
+[[rule]]
+id = "MACH4-06"
+kind = "requires_word"
+triggers = ["M62", "M63", "M64", "M65"]
+any_of = ["P"]
+fact = "The output codes M62 to M65 take the zero-based output number in a P word."
+source = { doc = "Mach4 Mill Programming Guide", page = 84 }
+
+[[rule]]
+id = "MACH4-07"
+kind = "words_together"
+triggers = ["G02", "G03"]
+first = ["R"]
+second = ["I", "J", "K"]
+fact = "An arc is written with a radius R or with centre offsets I/J/K, not with both."
+source = { doc = "Mach4 Mill Programming Guide", page = 15 }
+
+[[rule]]
+id = "MACH4-08"
+kind = "requires_word"
+triggers = ["G01", "G02", "G03"]
+when = "motion"
+any_of = ["F"]
+state = "inverse_time"
+fact = "With inverse time feed G93 the feed word is not modal: every feed move block has its own F."
+source = { doc = "Mach4 Mill Programming Guide", page = 54 }
+
+[[rule]]
+id = "MACH4-09"
+kind = "max_per_block"
+letter = "M"
+max = 1
+fact = "A block holds at most one M code."
+source = { doc = "Mach4 Mill Programming Guide", page = 10 }
+
+# Warning: the manual says G11 "should" be on its own line, not that the
+# control refuses it.
+[[rule]]
+id = "MACH4-10"
+kind = "only_g_code"
+codes = ["G11"]
+severity = "warning"
+fact = "G11, which ends a multi-line G10 data block, is meant to stand alone in its block."
+source = { doc = "Mach4 Mill Programming Guide", page = 30 }
