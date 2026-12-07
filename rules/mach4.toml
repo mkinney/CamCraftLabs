@@ -40,7 +40,7 @@ kind = "requires_word"
 triggers = ["G65", "G66"]
 any_of = ["P"]
 fact = "A macro call G65 or modal macro call G66 names the macro program number in a P word."
-source = { doc = "Mach4 Mill Programming Guide", page = 47 }
+source = { doc = "Mach4 Mill Programming Guide", page = 47 } # G65 on p47, G66 on p48
 
 [[rule]]
 id = "MACH4-05"

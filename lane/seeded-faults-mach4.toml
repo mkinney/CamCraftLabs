@@ -1,0 +1,68 @@
+# Seeded faults for the nc-lint lane, Mach4 mill (CamCraftLabs#9): one fault
+# per `error` rule, in the format of lane/seeded-faults.toml, which explains
+# the fields. The lane reads this file with its own `--faults`. It is split from
+# seeded-faults-controls.toml to keep each file under 400 lines.
+# MACH4-10 is a warning and has no fault here; its test is crates/nc-lint/tests/mach4.rs.
+
+[[fault]]
+rule = "MACH4-01"
+file = "crates/app/tests/golden/nc/mach4/contour_disc_hole.nc"
+find = "\nM8\n"
+replace = "\nM8\nG4\n"
+what = "G4 with no P, X or U"
+
+[[fault]]
+rule = "MACH4-02"
+file = "crates/app/tests/golden/nc/mach4/contour_disc_hole.nc"
+find = "\nM8\n"
+replace = "\nM8\nG4 P1 G90\n"
+what = "G4 sharing its block with G90"
+
+[[fault]]
+rule = "MACH4-03"
+file = "crates/app/tests/golden/nc/mach4/contour_disc_hole.nc"
+find = "\nM8\n"
+replace = "\nM8\nG54.1\n"
+what = "G54.1 with no P"
+
+[[fault]]
+rule = "MACH4-04"
+file = "crates/app/tests/golden/nc/mach4/contour_disc_hole.nc"
+find = "\nM8\n"
+replace = "\nM8\nG65\n"
+what = "G65 with no P"
+
+[[fault]]
+rule = "MACH4-05"
+file = "crates/app/tests/golden/nc/mach4/contour_disc_hole.nc"
+find = "\nM8\n"
+replace = "\nM8\nM98\n"
+what = "M98 with no P"
+
+[[fault]]
+rule = "MACH4-06"
+file = "crates/app/tests/golden/nc/mach4/contour_disc_hole.nc"
+find = "\nM8\n"
+replace = "\nM8\nM62\n"
+what = "M62 with no P"
+
+[[fault]]
+rule = "MACH4-07"
+file = "crates/app/tests/golden/nc/mach4/contour_disc_hole.nc"
+find = "\nG03 X40.346 Y-2.98 Z-2. I-1.997 J-0.116 F500\n"
+replace = "\nG03 X40.346 Y-2.98 Z-2. I-1.997 J-0.116 R2. F500\n"
+what = "arc with both R and I/J"
+
+[[fault]]
+rule = "MACH4-08"
+file = "crates/app/tests/golden/nc/mach4/contour_disc_hole.nc"
+find = "\nG01 X40. Y-3. Z-2. F500\n"
+replace = "\nG93\nG01 X40. Y-3. Z-2.\n"
+what = "feed move without F under G93"
+
+[[fault]]
+rule = "MACH4-09"
+file = "crates/app/tests/golden/nc/mach4/contour_disc_hole.nc"
+find = "\nM8\n"
+replace = "\nM8 M7\n"
+what = "two M codes in one block"

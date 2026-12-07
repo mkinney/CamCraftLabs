@@ -160,3 +160,17 @@ fn only_g_code_flags_a_shared_block_and_ignores_a_lone_code() {
     assert_eq!(found.len(), 1, "{found:?}");
     assert!(found[0].message.contains("G90"), "{}", found[0].message);
 }
+
+#[test]
+fn only_g_code_with_two_listed_codes_in_one_block_gives_one_finding() {
+    let set = RuleSet::from_toml(
+        "control = \"x\"\ntitle = \"x\"\n[[rule]]\nid = \"X-1\"\nkind = \"only_g_code\"\n\
+         codes = [\"G04\", \"G11\"]\nfact = \"f\"\nsource = { doc = \"d\", page = 1 }\n",
+    )
+    .unwrap();
+    // The first listed code that is present is the subject; the other is named as a companion.
+    let found = lint("G4 P1 G11\n", &set);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].message.starts_with("G04 "), "{}", found[0].message);
+    assert!(found[0].message.contains("G11"), "{}", found[0].message);
+}

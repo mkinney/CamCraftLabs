@@ -14,7 +14,7 @@ Third slice of CamCraftLabs#9, after PathPilot and LinuxCNC (the file [9-nc-lint
 
 ### Rules come only from verified facts that a check can express
 
-**Decided.** Each rule is a `verified` fact of `data/ncfacts/mach4.jsonl`, in our own words, with the PDF page of the ncfacts row (doc id `Mach4 Mill Programming Guide`). Ten facts were chosen: G4 needs P/X/U and stands alone (p17), G54.1 needs P (p45), G65/G66 need P (p47), M98 needs P (p86), M62-M65 need P (p84), an arc takes R or I/J/K and not both (p15), G93 needs F in every feed block (p54), one M per block (p10), G11 alone (p30).
+**Decided.** Each rule is a `verified` fact of `data/ncfacts/mach4.jsonl`, in our own words, with the PDF page of the ncfacts row (doc id `Mach4 Mill Programming Guide`). Ten facts were chosen: G4 needs P/X/U and stands alone (p17), G54.1 needs P (p45), G65 needs P (p47), G66 needs P (p48), M98 needs P (p86), M62-M65 need P (p84), an arc takes R or I/J/K and not both (p15), G93 needs F in every feed block (p54), one M per block (p10), G11 alone (p30).
 
 **Why.** The Mach4 manual differs from Fanuc where a Fanuc-style rule would be wrong: several G codes of one modal group may share a block (p10), and decimal points are optional (p10). So the rules the Fanuc and Haas sets use for those two are left out on purpose. A rule that the manual contradicts would fail correct programs.
 
@@ -54,7 +54,7 @@ Third slice of CamCraftLabs#9, after PathPilot and LinuxCNC (the file [9-nc-lint
 
 ### Seeded faults: nine on real goldens, ten in Rust
 
-**Decided.** `lane/seeded-faults-controls.toml` gains nine faults on `mach4/contour_disc_hole.nc`, one for each `error` rule. `crates/nc-lint/tests/mach4.rs` seeds one fault per rule (all ten) into a clean program, and checks the severities. The existing lane unit test already fails when an `error` rule has no lane fault.
+**Decided.** `lane/seeded-faults-mach4.toml` (a new file, because `seeded-faults-controls.toml` would pass the 400-line limit; the workflow gets its own `--faults`) holds nine faults on `mach4/contour_disc_hole.nc`, one for each `error` rule. `crates/nc-lint/tests/mach4.rs` seeds one fault per rule (all ten) into a clean program, and checks the severities. The existing lane unit test already fails when an `error` rule has no lane fault.
 
 **Why.** Same method as CamCraftLabs#7 and the earlier slices: the lane fault shows the rule fires in real post output; the Rust test runs with no checkout.
 

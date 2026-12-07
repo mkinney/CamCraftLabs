@@ -9,6 +9,7 @@ use crate::lane_report::render;
 const FAMILIES: &str = include_str!("../../../lane/families.toml");
 const FAULTS: &str = include_str!("../../../lane/seeded-faults.toml");
 const FAULTS_CONTROLS: &str = include_str!("../../../lane/seeded-faults-controls.toml");
+const FAULTS_MACH4: &str = include_str!("../../../lane/seeded-faults-mach4.toml");
 const G: &str = "crates/app/tests/golden/nc";
 
 fn rules_dir() -> PathBuf {
@@ -162,6 +163,7 @@ fn every_error_rule_has_a_seeded_fault() {
     let sets = load_rule_sets(&rules_dir(), &f).unwrap();
     let mut faults = faults_from_toml(FAULTS).unwrap();
     faults.extend(faults_from_toml(FAULTS_CONTROLS).unwrap());
+    faults.extend(faults_from_toml(FAULTS_MACH4).unwrap());
     for set in sets.values() {
         for rule in set.rules.iter().filter(|r| r.severity == Severity::Error) {
             assert!(
