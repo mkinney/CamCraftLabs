@@ -130,7 +130,7 @@ def run(path: str, work: str | None = None, env: dict | None = None) -> tuple[li
             n += 1
             mine = scan_text(ln, "(line)", raw, keys)  # provenance and extra fields too
             try:
-                f = adapter.from_record(json.loads(raw))
+                f = adapter.from_any(json.loads(raw))
             except ValueError as e:
                 findings.append(Finding(ln, "format", "(line)", str(e)))
                 continue

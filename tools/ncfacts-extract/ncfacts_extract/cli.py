@@ -53,14 +53,23 @@ def cmd_extract(a) -> int:
     if stats["pages"] and stats["failed_pages"] == stats["pages"]:
         _err(f"ncfacts-extract extract: every page failed, nothing written: {extract.summary(stats)}")
         return 2
-    adapter.write_jsonl(out, facts)
-    _err(f"extract: {extract.summary(stats)} -> {out}")
+    adapter.write_draft(out, facts)
+    _err(f"extract: {extract.summary(stats)} -> {out} (a local draft; verify writes the ncfacts file)")
     return 0
 
 
+def _verify_out(a, items) -> str:
+    if a.out:
+        return a.out
+    controls = {f.control for f in items}
+    if len(controls) == 1:  # the name the loader and the merge want: <control>.jsonl
+        return f"{controls.pop()}.jsonl"
+    return re.sub(r"(\.facts)?\.jsonl$", "", a.facts) + ".verified.jsonl"
+
+
 def cmd_verify(a) -> int:
-    items = list(adapter.read_jsonl(a.facts))
-    out = a.out or re.sub(r"(\.facts)?\.jsonl$", "", a.facts) + ".verified.jsonl"
+    items = list(adapter.read_any(a.facts))
+    out = _verify_out(a, items)
     if os.path.abspath(out) == os.path.abspath(a.facts):
         raise ValueError("--out must differ from the input file")
     passed, stats = verify.run(a.work, items, from_env(a.backend), a.allow_same_model, log=_err)
@@ -103,20 +112,22 @@ def parser() -> argparse.ArgumentParser:
     pdf_opts(p, True)
     p.set_defaults(f=cmd_intake)
 
-    p = sp.add_parser("extract", help="a model reads each page and writes facts with the page cited")
+    p = sp.add_parser("extract", help="a model reads each page and writes facts with the page cited "
+                                 "(a local draft; verify turns it into an ncfacts file)")
     p.add_argument("source", help="a PDF (intake runs first) or an intake folder")
     pdf_opts(p, False)
     p.add_argument("--backend", required=True, help="backend name: reads NCFACTS_EXTRACT_<NAME>_BASE_URL, _MODEL, _API_KEY")
     p.add_argument("--pages", default="", help="page ranges, e.g. 12-40,55 (default: all)")
-    p.add_argument("--out", help="output JSONL (default <control>.facts.jsonl)")
+    p.add_argument("--out", help="draft JSONL (default <control>.facts.jsonl; local, never commit it)")
     p.set_defaults(f=cmd_extract)
 
-    p = sp.add_parser("verify", help="a second backend checks each fact against its page")
+    p = sp.add_parser("verify", help="a second backend checks each fact against its page; the output is "
+                                 "ncfacts v0, named <control>.jsonl")
     p.add_argument("facts")
     p.add_argument("--work", required=True, help="the intake folder of the same manual")
     p.add_argument("--backend", required=True)
     p.add_argument("--allow-same-model", action="store_true", help="allow the extractor's model to verify itself")
-    p.add_argument("--out", help="output JSONL (default <name>.verified.jsonl)")
+    p.add_argument("--out", help="output ncfacts JSONL (default <control>.jsonl, the name the loader wants)")
     p.set_defaults(f=cmd_verify)
 
     p = sp.add_parser("audit", help="wording, clean-room and private-data checks; exit 1 on any finding")
