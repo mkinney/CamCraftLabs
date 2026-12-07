@@ -9,6 +9,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`nc-lint`](#nc-lint) | Checks a posted NC program against the rules of its control's G-code dialect, and compares it with an independent interpreter | Pilot merged ([report](docs/pilot-report.md)) |
 | [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | In review ([PR #12](https://github.com/mkinney/CamCraftLabs/pull/12)) |
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | In review ([PR #11](https://github.com/mkinney/CamCraftLabs/pull/11)) |
+| `camcraft-audit` | An MCP server that audits posted programs (`audit_nc`) and saved projects (`audit_project`), in the shared findings form ([guide](docs/camcraft-audit.md)) | First version in review; `audit_toolpath` and most `audit_project` areas remain (CamCraftLabs#19) |
 | [`nc-sim`](docs/nc-sim.md) | Data-driven simulator of an NC control (rules from `ncfacts`, machine as a file); first machine Tormach 770MX with PathPilot, checked against `rs274` and seeded faults | Step 1 in review (CamCraftLabs#46) |
 | [`never-crash`](docs/never-crash.md) | Property and fuzz tests that check CamCraft's never-crash rule through its public crates | In review |
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) from accepted reports, with software checks beside it | Prototype, local page only (CamCraftLabs#39) |

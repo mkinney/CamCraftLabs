@@ -26,6 +26,7 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 
 | Issue | Decision | File |
 |---|---|---|
+| CamCraftLabs#19 | camcraft-audit MCP server: CamCraft passes arguments only (spike), hand-written stdio MCP, `audit_nc` on nc-lint, five `audit_project` rules from the project's own data, file access limits | [19-camcraft-audit.md](19-camcraft-audit.md) |
 | CamCraftLabs#40 | Support status and help asks: stored stage checked against the data, six ask types with four required fields, message script that only prints, offers kept in their own issue, generated pick-list forms with free text and candidates, machine capabilities mapped to features, materials on every tier row | [40-support-status.md](40-support-status.md) |
 | CamCraftLabs#55 | mutation check: cargo-mutants `--in-diff` per touched crate in a scratch clone, safety crates first, findings in the shared form, skip rules and a replay on 11 merged PRs | [55-mutation-check.md](55-mutation-check.md) |
 | CamCraftLabs#56 | Hygiene checks: one script per tool over a shared-object clone, shared findings form, semver against a fixed release type, polite cached lychee, proposed configs from a triaged baseline | [56-hygiene-checks.md](56-hygiene-checks.md) |
