@@ -215,18 +215,24 @@ fn the_time_is_shown_once() {
         asks: vec![
             ask_row("a1", "Run it (about 15 minutes).", "about 15 minutes", None),
             ask_row("a2", "Run it.", "5 minutes", None),
+            // `5 minutes` is a substring of the text, but not its `(<time>)` tail.
+            ask_row("a3", "Run it (about 15 minutes).", "5 minutes", None),
         ],
         ..Default::default()
     };
     let t = crate::cmd_help::helpwanted(&h, &["Haas".to_string()], &[])
         .to_json()
         .to_string();
-    assert_eq!(t.matches("about 15 minutes").count(), 1, "{t}");
+    assert_eq!(t.matches("about 15 minutes").count(), 2, "{t}");
     assert!(t.contains("Run it. Time: 5 minutes."), "{t}");
+    assert!(
+        t.contains("Run it (about 15 minutes). Time: 5 minutes."),
+        "{t}"
+    );
 }
 
 /// A copy of the data that `Help::load` reads, with the manifest and status text given.
-fn help_root(tag: &str, manifest: &str, status: Option<&str>) -> std::path::PathBuf {
+fn help_root(tag: &str, manifest: &str, status: Option<&str>) -> TempRoot {
     let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let root = std::env::temp_dir().join(format!("help-load-{tag}-{}", std::process::id()));
     let dir = root.join("data/support");
@@ -242,7 +248,23 @@ fn help_root(tag: &str, manifest: &str, status: Option<&str>) -> std::path::Path
     )
     .expect("copy");
     std::fs::write(root.join("Cargo.toml"), manifest).expect("write");
-    root
+    TempRoot(root)
+}
+
+/// A temp directory that is removed when it goes out of scope, also after a failed assert.
+struct TempRoot(std::path::PathBuf);
+
+impl std::ops::Deref for TempRoot {
+    type Target = std::path::Path;
+    fn deref(&self) -> &std::path::Path {
+        &self.0
+    }
+}
+
+impl Drop for TempRoot {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
 }
 
 #[test]

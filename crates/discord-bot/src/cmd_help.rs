@@ -166,8 +166,10 @@ fn line(a: &Ask) -> String {
         .as_deref()
         .map(|m| format!(", {m}"))
         .unwrap_or_default();
-    // `who` often ends with the time already; show `time` only when it does not.
-    let time = if a.who.contains(a.time.as_str()) {
+    // `who` often ends with `(<time>)` already; show `time` only when it does not.
+    // An exact suffix test: `5 minutes` must not hide in `about 15 minutes`.
+    let tail = format!("({})", a.time);
+    let time = if a.who.trim_end_matches('.').ends_with(&tail) {
         String::new()
     } else {
         format!(" Time: {}.", a.time)
