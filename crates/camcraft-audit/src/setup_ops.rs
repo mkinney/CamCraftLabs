@@ -71,9 +71,7 @@ pub fn check(label: &str, entities: &[Value]) -> Vec<Finding> {
     if !ops.is_empty() && stocks.is_empty() {
         out.push(build(label, no_stock()));
     }
-    for st in &stocks {
-        out.extend(part_outside(label, entities, &ops, st));
-    }
+    out.extend(part_outside(label, entities, &ops, &stocks));
     for e in entities.iter().filter(|e| kind_of(e) == "setup") {
         if let Some(name) = e["setup"]["stock"].as_str()
             && !name.is_empty()
@@ -85,7 +83,12 @@ pub fn check(label: &str, entities: &[Value]) -> Vec<Finding> {
             ));
         }
     }
-    out.extend(order(label, &ops));
+    // The operation does not record its setup, so `order` is only comparable
+    // when the project has at most one setup.
+    let setups = entities.iter().filter(|e| kind_of(e) == "setup").count();
+    if setups <= 1 {
+        out.extend(order(label, &ops));
+    }
     out
 }
 
@@ -113,25 +116,56 @@ fn setup_stock(setup: &str, stock: &str) -> Spec<'static> {
     }
 }
 
-/// Only a box stock with no transform (the shape that the catalog writes) is
-/// compared: other stocks and transforms are left alone, never guessed.
-fn part_outside(label: &str, entities: &[Value], ops: &[&Value], st: &Value) -> Vec<Finding> {
+/// Bounds `[lo, hi]` of a box stock with no rotation (the shape that the
+/// catalog writes). Any other stock gives `None`.
+fn stock_bounds(st: &Value) -> Option<([f64; 3], [f64; 3])> {
     let b = &st["stock"]["box"];
-    let (Some(dx), Some(dy), Some(dz)) = (number(b, "dx"), number(b, "dy"), number(b, "dz")) else {
-        return Vec::new();
-    };
-    let Some(t) = st["translation"].as_array().filter(|t| t.len() == 3) else {
-        return Vec::new();
-    };
-    let rot_ok = st["rotation"].as_array().is_some_and(|r| {
-        r.iter().filter_map(Value::as_f64).collect::<Vec<_>>() == [0.0, 0.0, 0.0, 1.0]
-    });
+    let (dx, dy, dz) = (number(b, "dx")?, number(b, "dy")?, number(b, "dz")?);
+    let t = st["translation"].as_array().filter(|t| t.len() == 3)?;
+    let r = st["rotation"].as_array().filter(|r| r.len() == 4)?;
+    for (v, w) in r.iter().zip([0.0, 0.0, 0.0, 1.0]) {
+        if (v.as_f64()? - w).abs() >= 1e-9 {
+            return None;
+        }
+    }
     let c: Vec<f64> = t.iter().filter_map(Value::as_f64).collect();
-    if !rot_ok || c.len() != 3 {
+    if c.len() != 3 {
+        return None;
+    }
+    Some((
+        [c[0] - dx / 2.0, c[1] - dy / 2.0, c[2]],
+        [c[0] + dx / 2.0, c[1] + dy / 2.0, c[2] + dz],
+    ))
+}
+
+/// Axes on which the part lies outside the stock bounds.
+fn axes_outside(lo: [f64; 3], hi: [f64; 3], slo: [f64; 3], shi: [f64; 3]) -> Vec<String> {
+    let mut axes = Vec::new();
+    for (i, ax) in ["x", "y", "z"].iter().enumerate() {
+        if lo[i] < slo[i] - EPS || hi[i] > shi[i] + EPS {
+            axes.push(format!(
+                "{ax}: part {:.3} to {:.3}, stock {:.3} to {:.3}",
+                lo[i], hi[i], slo[i], shi[i]
+            ));
+        }
+    }
+    axes
+}
+
+/// A part is reported only when it fits inside no stock. Only box stocks with
+/// no transform are compared; if the project has any other stock the rule
+/// stays silent, since the part may belong to that one (never guessed).
+fn part_outside(
+    label: &str,
+    entities: &[Value],
+    ops: &[&Value],
+    stocks: &[&Value],
+) -> Vec<Finding> {
+    let bounds: Vec<_> = stocks.iter().map(|s| stock_bounds(s)).collect();
+    if bounds.is_empty() || bounds.iter().any(Option::is_none) {
         return Vec::new();
     }
-    let slo = [c[0] - dx / 2.0, c[1] - dy / 2.0, c[2]];
-    let shi = [c[0] + dx / 2.0, c[1] + dy / 2.0, c[2] + dz];
+    let bounds: Vec<([f64; 3], [f64; 3])> = bounds.into_iter().flatten().collect();
     let mut seen: Vec<&str> = Vec::new();
     let mut out = Vec::new();
     for op in ops {
@@ -151,29 +185,30 @@ fn part_outside(label: &str, entities: &[Value], ops: &[&Value], st: &Value) -> 
         let Some((lo, hi)) = (identity(mesh)).then(|| mesh_bounds(mesh)).flatten() else {
             continue;
         };
-        let mut axes = Vec::new();
-        for (i, ax) in ["x", "y", "z"].iter().enumerate() {
-            if lo[i] < slo[i] - EPS || hi[i] > shi[i] + EPS {
-                axes.push(format!(
-                    "{ax}: part {:.3} to {:.3}, stock {:.3} to {:.3}",
-                    lo[i], hi[i], slo[i], shi[i]
-                ));
-            }
+        let misses: Vec<Vec<String>> = bounds
+            .iter()
+            .map(|(slo, shi)| axes_outside(lo, hi, *slo, *shi))
+            .collect();
+        if misses.iter().any(Vec::is_empty) {
+            continue;
         }
-        if !axes.is_empty() {
-            out.push(build(label, Spec {
-                rule: "PRJ-SET-02",
-                severity: Severity::WillFail,
-                what: format!("part `{src}` does not fit inside the stock"),
-                detail: format!("stock {}, part {src}", st["name"].as_str().unwrap_or("Stock")),
-                why: "Where the part is outside the stock there is no material, so the finished part cannot be cut from this stock.".into(),
-                values: Some((axes.join("; "), "part inside the stock on x, y and z".into())),
-                fixes: vec![
-                    ("Make the stock larger on the axes shown.", "More material to cut and to buy."),
-                    ("Move the part or the stock so that they overlap as intended.", "The work offset changes with the part position."),
-                ],
-            }));
-        }
+        // Show the stock that misses on the fewest axes (the likely intended one).
+        let Some((k, axes)) = misses.iter().enumerate().min_by_key(|(_, m)| m.len()) else {
+            continue;
+        };
+        let name = stocks[k]["name"].as_str().unwrap_or("Stock");
+        out.push(build(label, Spec {
+            rule: "PRJ-SET-02",
+            severity: Severity::WillFail,
+            what: format!("part `{src}` does not fit inside the stock"),
+            detail: format!("stock {name}, part {src}"),
+            why: "Where the part is outside the stock there is no material, so the finished part cannot be cut from this stock.".into(),
+            values: Some((axes.join("; "), "part inside the stock on x, y and z".into())),
+            fixes: vec![
+                ("Make the stock larger on the axes shown.", "More material to cut and to buy."),
+                ("Move the part or the stock so that they overlap as intended.", "The work offset changes with the part position."),
+            ],
+        }));
     }
     out
 }

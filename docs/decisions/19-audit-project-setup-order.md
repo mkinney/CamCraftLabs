@@ -8,6 +8,15 @@
 
 **Cost to change.** Each rule is one function and one seeded test in `tests/setup_ops.rs`. Moving a project's fixtures to include a stock was the only change to existing tests (the clean fixtures now carry a stock).
 
+## Review fixes (PR #73)
+
+- `PRJ-SET-02` reports a part only when it fits inside none of the stocks; with several stocks a part is no longer compared against the stock of another part. If any stock is not an unrotated box, the rule stays silent (the part may belong to that stock).
+- `PRJ-OPS-02` runs only when the project has at most one `setup` entity. The operation does not record its setup, so `order` of two setups cannot be compared. This matches the dropped duplicate-`order` check above.
+- `PRJ-SET-03` accepts any entity with the stock's name, not only `kind == "stock"`, on purpose: a model can be the stock.
+- The stock rotation is checked with the same 1e-9 tolerance as the part's, and a rotation with a non-number or a wrong length is left alone.
+- The line reader decodes with `from_utf8_lossy`: invalid UTF-8 inside a JSON string becomes U+FFFD without notice (NC text passed to `audit_nc` could change), where before the server stopped with an I/O error. Kept, since not stopping is better.
+- `read_line` returns a small enum (`Line`, `TooLong`, `Eof`). Tests: two stocks, two setups, low-side bounds, and an oversize line through a 16-byte `BufReader`.
+
 ## Remains for CamCraftLabs#19 (so the PR says `Refs`, not `Fixes`)
 
 - `audit_toolpath` (waits for the cl-check pilot).

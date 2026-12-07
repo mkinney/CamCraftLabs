@@ -144,9 +144,78 @@ fn oversize_line_is_answered_and_the_next_line_still_works() {
     input.push('\n');
     input.push_str("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"}\n");
     let mut out = Vec::new();
-    serve_with_limit(&server, input.as_bytes(), &mut out, 1000).unwrap();
+    let reader = std::io::BufReader::with_capacity(16, input.as_bytes());
+    serve_with_limit(&server, reader, &mut out, 1000).unwrap();
     let lines: Vec<&str> = std::str::from_utf8(&out).unwrap().lines().collect();
     assert_eq!(lines.len(), 2, "{lines:?}");
     assert!(lines[0].contains("-32600"), "{}", lines[0]);
     assert!(lines[1].contains("\"result\""), "{}", lines[1]);
+}
+
+#[test]
+fn part_outside_on_the_low_side_only() {
+    // Part z from -2 to 6 in a stock that starts at z=0; x and y fit.
+    let mut p = part(5.0, 6.0);
+    p["facets"] = json!([[[-5.0, -5.0, -2.0], [5.0, -5.0, 0.0], [5.0, 5.0, 6.0]]]);
+    let f = found(vec![stock(20.0, 10.0), p, tool(), op("R", 0, "pocket")]);
+    assert_eq!(f.len(), 1);
+    let m = f[0].why.measured.clone().unwrap_or_default();
+    assert!(m.starts_with("z:") && !m.contains("x:"), "{m}");
+    // And on -x only.
+    let mut p = part(5.0, 6.0);
+    p["facets"] = json!([[[-11.0, -5.0, 0.0], [5.0, -5.0, 0.0], [5.0, 5.0, 6.0]]]);
+    let m = found(vec![stock(20.0, 10.0), p, tool(), op("R", 0, "pocket")])[0]
+        .why
+        .measured
+        .clone()
+        .unwrap_or_default();
+    assert!(m.starts_with("x:"), "{m}");
+}
+
+#[test]
+fn two_stocks_each_holding_its_part_is_clean() {
+    let mut s2 = stock(20.0, 10.0);
+    s2["name"] = json!("Stock 2");
+    s2["translation"] = json!([100.0, 0.0, 0.0]);
+    let mut b = part(5.0, 6.0);
+    b["name"] = json!("partB");
+    b["facets"] = json!([[[95.0, -5.0, 0.0], [105.0, -5.0, 0.0], [105.0, 5.0, 6.0]]]);
+    let mut ob = op("RB", 1, "pocket");
+    ob["operation"]["src"]["entity"]["name"] = json!("partB");
+    let e = vec![
+        stock(20.0, 10.0),
+        s2,
+        part(5.0, 6.0),
+        b,
+        tool(),
+        op("RA", 0, "pocket"),
+        ob,
+    ];
+    assert!(rules(e).is_empty());
+}
+
+#[test]
+fn rotation_with_a_non_number_is_left_alone() {
+    let mut s = stock(1.0, 1.0);
+    s["rotation"] = json!([0.0, 0.0, 0.0, 1.0, "x"]);
+    assert!(rules(vec![s, part(10.0, 8.0), tool(), op("R", 0, "pocket")]).is_empty());
+}
+
+#[test]
+fn two_setups_restarting_order_are_not_compared() {
+    let setup = |n: &str| json!({ "name": n, "kind": "setup", "setup": { "stock": "Stock" } });
+    let e = vec![
+        stock(20.0, 10.0),
+        part(5.0, 6.0),
+        tool(),
+        setup("S1"),
+        setup("S2"),
+        op("R1", 0, "pocket3d"),
+        op("R2", 1, "pocket3d"),
+        op("R3", 2, "pocket3d"),
+        op("F1", 3, "finish3d"),
+        op("R4", 0, "pocket3d"),
+        op("F2", 1, "finish3d"),
+    ];
+    assert!(rules(e).is_empty());
 }

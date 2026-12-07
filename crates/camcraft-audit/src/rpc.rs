@@ -49,18 +49,26 @@ pub fn serve(server: &Server, input: impl BufRead, out: impl Write) -> std::io::
     serve_with_limit(server, input, out, MAX_LINE)
 }
 
-/// One line, read with at most `max + 1` bytes in memory. `Ok(None)` at the end of
-/// input. `Ok(Some(None))` for a line longer than `max`: its rest is dropped
-/// without being stored.
-fn read_line(input: &mut impl BufRead, max: usize) -> std::io::Result<Option<Option<Vec<u8>>>> {
+/// One line as read by `read_line`.
+enum Line {
+    /// A whole line (at most `max` bytes, plus its newline).
+    Text(Vec<u8>),
+    /// A line longer than `max`: its rest was dropped without being stored.
+    TooLong,
+    /// The end of input.
+    Eof,
+}
+
+/// One line, read with at most `max + 1` bytes in memory.
+fn read_line(input: &mut impl BufRead, max: usize) -> std::io::Result<Line> {
     let mut buf = Vec::new();
     let mut limited = std::io::Read::take(&mut *input, max as u64 + 1);
     let n = limited.read_until(b'\n', &mut buf)?;
     if n == 0 {
-        return Ok(None);
+        return Ok(Line::Eof);
     }
     if buf.ends_with(b"\n") || buf.len() <= max {
-        return Ok(Some(Some(buf)));
+        return Ok(Line::Text(buf));
     }
     // Too long: skip up to the next newline.
     loop {
@@ -79,7 +87,7 @@ fn read_line(input: &mut impl BufRead, max: usize) -> std::io::Result<Option<Opt
             break;
         }
     }
-    Ok(Some(None))
+    Ok(Line::TooLong)
 }
 
 /// `serve` with the longest line as a parameter (tests use a small one).
@@ -89,18 +97,20 @@ pub fn serve_with_limit(
     mut out: impl Write,
     max: usize,
 ) -> std::io::Result<()> {
-    while let Some(read) = read_line(&mut input, max)? {
-        let reply = if let Some(bytes) = read {
-            let line = String::from_utf8_lossy(&bytes);
-            if line.trim().is_empty() {
-                continue;
+    loop {
+        let reply = match read_line(&mut input, max)? {
+            Line::Eof => break,
+            Line::TooLong => Some(error(&Value::Null, -32600, "request line too long")),
+            Line::Text(bytes) => {
+                let line = String::from_utf8_lossy(&bytes);
+                if line.trim().is_empty() {
+                    continue;
+                }
+                match serde_json::from_str::<Value>(&line) {
+                    Ok(msg) => handle(server, &msg),
+                    Err(e) => Some(error(&Value::Null, -32700, &format!("parse error: {e}"))),
+                }
             }
-            match serde_json::from_str::<Value>(&line) {
-                Ok(msg) => handle(server, &msg),
-                Err(e) => Some(error(&Value::Null, -32700, &format!("parse error: {e}"))),
-            }
-        } else {
-            Some(error(&Value::Null, -32600, "request line too long"))
         };
         if let Some(r) = reply {
             writeln!(out, "{r}")?;
