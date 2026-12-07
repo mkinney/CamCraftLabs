@@ -7,7 +7,7 @@ The lane for CamCraftLabs#7. It follows the nc-lint pilot (CamCraftLabs#1, [pilo
 | Part | What it is |
 |---|---|
 | [`lane/families.toml`](../lane/families.toml) | Data. For each post family: path patterns, its rule set (or none), and whether the program goes into the read-back job. The first family that matches wins. A program that no family matches is listed as "not mapped" in the report. |
-| [`lane/seeded-faults.toml`](../lane/seeded-faults.toml), [`lane/seeded-faults-controls.toml`](../lane/seeded-faults-controls.toml), [`lane/seeded-faults-mach4.toml`](../lane/seeded-faults-mach4.toml) | Data. At least one fault per `error` rule: Fanuc and Haas in the first file, Tormach PathPilot and LinuxCNC (CamCraftLabs#9) in the second, Mach4 (CamCraftLabs#9) in the third. Each fault is a find/replace on a real golden. |
+| [`lane/seeded-faults.toml`](../lane/seeded-faults.toml), [`lane/seeded-faults-controls.toml`](../lane/seeded-faults-controls.toml), [`lane/seeded-faults-mach4.toml`](../lane/seeded-faults-mach4.toml), [`lane/seeded-faults-grblhal.toml`](../lane/seeded-faults-grblhal.toml) | Data. At least one fault per `error` rule: Fanuc and Haas in the first file, Tormach PathPilot and LinuxCNC (CamCraftLabs#9) in the second, Mach4 (CamCraftLabs#9) in the third, grblHAL (CamCraftLabs#26) in the fourth. Each fault is a find/replace on a real golden. |
 | `crates/nc-lint/src/lane.rs`, `lane_report.rs`, `glob.rs` | Code. The checkout walk, the family lookup, lint, seeding and the Markdown report. These use only `lint` and `RuleSet` from the rest of the crate. |
 | `nc-lint lane <checkout>` | CLI. Options: `--faults <file>` (may be given more than once), `--report <md>`, `--label <text>`, `--list-readback`. Exit codes: 0 pass, 1 fail, 2 usage or I/O error. |
 | [`lane/readback.sh`](../lane/readback.sh) | The non-blocking rs274 read-back over the programs marked `readback = true`. It runs on a docker host: this machine (`-`) or one reached by ssh. |
@@ -23,7 +23,7 @@ git -C <dir> sparse-checkout set examples/catalog crates/app/tests/golden/nc
 git -C <dir> checkout <ref>              # main, a branch, a tag or a commit
 cargo build --release
 target/release/nc-lint lane <dir> --faults lane/seeded-faults.toml \
-  --faults lane/seeded-faults-controls.toml --faults lane/seeded-faults-mach4.toml --report lane-report.md --label "<ref>"
+  --faults lane/seeded-faults-controls.toml --faults lane/seeded-faults-mach4.toml --faults lane/seeded-faults-grblhal.toml --report lane-report.md --label "<ref>"
 sh lane/readback.sh <dir> readback-out <ssh-host>|-     # optional, needs docker
 ```
 

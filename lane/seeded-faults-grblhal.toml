@@ -1,0 +1,95 @@
+# Seeded faults for the nc-lint lane, grblHAL (CamCraftLabs#26): one fault per
+# `error` rule, in the format of lane/seeded-faults.toml, which explains the
+# fields. The lane reads this file with its own `--faults`. It is a separate
+# file to keep each file under 400 lines.
+
+[[fault]]
+rule = "GRBLHAL-01"
+file = "crates/app/tests/golden/nc/grblhal/drill_peck.nc"
+find = "\nG17 G90 G54 G40 G80\n"
+replace = "\nG17 G90 G54 G40 G80 G18\n"
+what = "G17 and G18 in one block"
+
+[[fault]]
+rule = "GRBLHAL-02"
+file = "crates/app/tests/golden/nc/grblhal/drill_peck.nc"
+find = "\nM8\n"
+replace = "\nM8\nG4\n"
+what = "G4 with no P"
+
+[[fault]]
+rule = "GRBLHAL-03"
+file = "crates/app/tests/golden/nc/grblhal/drill_peck.nc"
+find = "\nM8\n"
+replace = "\nM8\nG10 L2 X0 Y0\n"
+what = "G10 L2 with no P"
+
+[[fault]]
+rule = "GRBLHAL-04"
+file = "crates/app/tests/golden/nc/grblhal/drill_peck.nc"
+find = "\nG73 X20 Y10 Z-24 R0 Q18 F60\n"
+replace = "\nG73 X20 Y10 R0 Q18 F60\n"
+what = "G73 with no Z"
+
+[[fault]]
+rule = "GRBLHAL-05"
+file = "crates/app/tests/golden/nc/grblhal/drill_peck.nc"
+find = "\nG73 X20 Y10 Z-24 R0 Q18 F60\n"
+replace = "\nG73 X20 Y10 Z-24 Q18 F60\n"
+what = "G73 with no R"
+
+[[fault]]
+rule = "GRBLHAL-06"
+file = "crates/app/tests/golden/nc/grblhal/drill_peck.nc"
+find = "\nG73 X20 Y10 Z-24 R0 Q18 F60\n"
+replace = "\nG82 X20 Y10 Z-24 R0 F60\n"
+what = "G82 with no dwell P"
+
+[[fault]]
+rule = "GRBLHAL-07"
+file = "crates/app/tests/golden/nc/grblhal/drill_peck.nc"
+find = "\nG73 X20 Y10 Z-24 R0 Q18 F60\n"
+replace = "\nG73 X20 Y10 Z-24 R0 F60\n"
+what = "G73 with no peck depth Q"
+
+[[fault]]
+rule = "GRBLHAL-08"
+file = "crates/app/tests/golden/nc/grblhal/contour_disc_hole.nc"
+find = "\nG1 X42.458 Y-4.861 Z-2 F100\n"
+replace = "\nG1 X42.458 Y-4.861 Z-2\n"
+what = "first G1 with no F anywhere before it"
+
+[[fault]]
+rule = "GRBLHAL-09"
+file = "crates/app/tests/golden/nc/grblhal/contour_disc_hole.nc"
+find = "\nG3 X40.346 Y-2.98 Z-2 I-1.997 J-0.116 F500\n"
+replace = "\nG3 X40.346 Y-2.98 Z-2 F500\n"
+what = "arc with no I, J, K or R"
+
+[[fault]]
+rule = "GRBLHAL-10"
+file = "crates/app/tests/golden/nc/grblhal/drill_peck.nc"
+find = "\nM8\n"
+replace = "\nM8\nG92\n"
+what = "G92 with no axis word"
+
+[[fault]]
+rule = "GRBLHAL-11"
+file = "crates/app/tests/golden/nc/grblhal/drill_peck.nc"
+find = "\nG53 G0 Z0\n"
+replace = "\nG53 G2 Z0 I1\n"
+what = "G53 with an arc mode"
+
+[[fault]]
+rule = "GRBLHAL-12"
+file = "crates/app/tests/golden/nc/grblhal/drill_peck.nc"
+find = "\nM8\n"
+replace = "\nM8\nM62\n"
+what = "M62 with no P"
+
+[[fault]]
+rule = "GRBLHAL-13"
+file = "crates/app/tests/golden/nc/grblhal/drill_peck.nc"
+find = "\nM8\n"
+replace = "\nM8\nM98\n"
+what = "M98 with no P"
