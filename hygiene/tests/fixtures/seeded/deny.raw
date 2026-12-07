@@ -1,0 +1,7 @@
+{"fields":{"code":"source-not-allowed","graphs":[{"Krate":{"name":"foo","version":"1.0.0"}}],"labels":[{"column":15,"line":146,"message":"source","span":"git+https://example.invalid/foo?rev=abc"}],"message":"detected 'git' source not explicitly allowed","severity":"error"},"type":"diagnostic"}
+{"fields":{"code":"duplicate","graphs":[{"Krate":{"name":"bar","version":"0.2.0"}}],"message":"found 2 duplicate entries for crate 'bar'","severity":"warning"},"type":"diagnostic"}
+{"fields":{"code":"license-not-encountered","message":"license was not encountered","severity":"warning"},"type":"diagnostic"}
+{"fields":{"code":"helper","message":"help line","severity":"help"},"type":"diagnostic"}
+{"fields":{"bans":{"errors":0,"warnings":1}},"type":"summary"}
+{"fields":{"code":"unlicensed","graphs":[{"Krate":{"name":"mine","version":"0.1.0"}}],"message":"mine = 0.1.0 is unlicensed","severity":"warning"},"type":"diagnostic"}
+{"fields":{"code":"unlicensed","graphs":[{"Krate":{"name":"mine","version":"0.1.0"}}],"message":"a valid license expression could not be retrieved for the crate","severity":"error"},"type":"diagnostic"}

@@ -1,0 +1,8 @@
+# Proposed cargo-audit ignores for CamCraft (CamCraftLabs#56): one advisory id
+# per line, then the reason. Owner decides each one at fold-in.
+# lz4_flex 0.7.5 and quick-xml 0.22.0 come only through vtkio, which the
+# off-by-default `truck` feature of camcraft-kernel pulls for its own bench;
+# the shipped app does not build them (crates/kernel/Cargo.toml says so).
+RUSTSEC-2026-0041 lz4_flex via vtkio, kernel bench only
+RUSTSEC-2026-0194 quick-xml via vtkio, kernel bench only
+RUSTSEC-2026-0195 quick-xml via vtkio, kernel bench only
