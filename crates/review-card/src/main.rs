@@ -1,0 +1,137 @@
+//! review-card CLI (CamCraftLabs#31). Usage:
+//!   review-card build --pr N --head SHA --base SHA --base-dir D --head-dir D
+//!       --out DIR [--pr-json FILE] [--families FILE --rules DIR] [--force]
+//!   review-card show CARD-DIR
+
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+
+use nc_lint::lane::{Families, load_rule_sets};
+use review_card::{Inputs, build, card, card_dir, is_full_sha, read, write};
+
+const USAGE: &str = "usage: review-card build --pr N --head SHA --base SHA --base-dir D --head-dir D --out DIR [--pr-json FILE] [--families FILE --rules DIR] [--force]\n       review-card show CARD-DIR";
+
+#[derive(Default)]
+struct Args {
+    opts: Vec<(String, String)>,
+    force: bool,
+}
+
+impl Args {
+    fn parse(list: &[String]) -> Result<Args, String> {
+        let mut a = Args::default();
+        let mut it = list.iter();
+        while let Some(k) = it.next() {
+            if k == "--force" {
+                a.force = true;
+                continue;
+            }
+            let key = k.strip_prefix("--").ok_or(format!("unexpected `{k}`"))?;
+            let v = it.next().ok_or(format!("`{k}` needs a value"))?;
+            a.opts.push((key.to_string(), v.clone()));
+        }
+        Ok(a)
+    }
+
+    fn get(&self, key: &str) -> Option<&str> {
+        self.opts
+            .iter()
+            .find(|(k, _)| k == key)
+            .map(|(_, v)| v.as_str())
+    }
+
+    fn need(&self, key: &str) -> Result<&str, String> {
+        self.get(key).ok_or(format!("--{key} is required"))
+    }
+}
+
+fn run(args: &[String]) -> Result<String, String> {
+    match args.first().map(String::as_str) {
+        Some("build") => build_cmd(&Args::parse(&args[1..])?),
+        Some("show") => {
+            let dir = args.get(1).ok_or("show needs a card directory")?;
+            let c = read(Path::new(dir))?;
+            Ok(summary(&c))
+        }
+        _ => Err(USAGE.to_string()),
+    }
+}
+
+fn build_cmd(a: &Args) -> Result<String, String> {
+    let pr: u64 = a.need("pr")?.parse().map_err(|_| "--pr is not a number")?;
+    let head = a.need("head")?;
+    if !is_full_sha(head) {
+        return Err("--head must be the full 40-digit sha".to_string());
+    }
+    let dir = card_dir(Path::new(a.need("out")?), pr, head);
+    if dir.join("card.json").exists() && !a.force {
+        return Ok(format!("cached: {}\n", dir.display()));
+    }
+    let base_tree = card::read_tree(Path::new(a.need("base-dir")?))?;
+    let head_tree = card::read_tree(Path::new(a.need("head-dir")?))?;
+    let pr_json = a
+        .get("pr-json")
+        .map(|p| std::fs::read_to_string(p).map_err(|e| format!("{p}: {e}")))
+        .transpose()?;
+    let lint = match (a.get("families"), a.get("rules")) {
+        (Some(f), Some(r)) => {
+            let text = std::fs::read_to_string(f).map_err(|e| format!("{f}: {e}"))?;
+            let fam = Families::from_toml(&text)?;
+            let sets = load_rule_sets(&PathBuf::from(r), &fam)?;
+            Some((fam, sets))
+        }
+        (None, None) => None,
+        _ => return Err("--families and --rules go together".to_string()),
+    };
+    let (c, diffs) = build(&Inputs {
+        pr,
+        head,
+        base: a.need("base")?,
+        base_tree: &base_tree,
+        head_tree: &head_tree,
+        pr_json: pr_json.as_deref(),
+        lint: lint.as_ref().map(|(f, s)| (f, s)),
+    })?;
+    write(&dir, &c, &diffs)?;
+    Ok(format!("{}\n{}", dir.display(), summary(&c)))
+}
+
+/// A short text of a card.
+pub fn summary(c: &card::Card) -> String {
+    let n = &c.counts;
+    let mut s = format!(
+        "PR {} head {} class {:?}: {} outputs, {} identical, {} changed, {} added, {} removed\n",
+        c.pr, c.head, c.risk, n.total, n.identical, n.changed, n.added, n.removed
+    );
+    for o in c
+        .outputs
+        .iter()
+        .filter(|o| o.status != card::Status::Identical)
+    {
+        s.push_str(&format!(
+            "  {:?} {} (+{} -{})\n",
+            o.status, o.path, o.added, o.removed
+        ));
+    }
+    for k in &c.checks {
+        s.push_str(&format!(
+            "  check {}: {:?} - {}\n",
+            k.name, k.status, k.detail
+        ));
+    }
+    s
+}
+
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    match run(&args) {
+        Ok(text) => {
+            print!("{text}");
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            eprintln!("review-card: {e}");
+            ExitCode::from(2)
+        }
+    }
+}

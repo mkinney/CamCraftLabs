@@ -15,6 +15,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`mutation-check`](docs/mutation-check.md) | Asks whether the tests of a CamCraft PR would notice a wrong changed line (`cargo-mutants` on the diff), and reports in the shared findings form | In review (replay on 11 merged PRs in the doc) |
 | [`hygiene`](hygiene/README.md) | Links, spelling, dependency licences and advisories, and semver checks over a CamCraft ref, in the shared findings form | Baseline done ([report](docs/hygiene-baseline.md), CamCraftLabs#56) |
 | [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill (STEP in; score, findings, MCP tool `analyze_part`) | First check set, no web page yet (CamCraftLabs#33) |
+| [`review-card`, `review-tui`](docs/review-tui.md) | Evidence card of a CamCraft PR head (output diff, risk class, checks, reviews) and a terminal UI for the maintainer's merge decisions; sign, hold and ask are dry runs | In review (CamCraftLabs#31, part 1 and the dry-run TUI) |
 | `cl-check` | Independent gouge check of 3-axis toolpaths | Pilot in review ([PR #21](https://github.com/mkinney/CamCraftLabs/pull/21), [report](docs/clcheck-report.md)) |
 | [`refs`, `formulas`](docs/refs.md) | Open-access references and published formula facts as data; a crate of the formulas, and a harness that checks CamCraft's own functions against them | In review (CamCraftLabs#20, part 1; [results](harness/camcraft-oracle/results.md)) |
 
