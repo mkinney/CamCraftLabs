@@ -1,0 +1,17 @@
+[package]
+name = "nclint-web"
+description = "nc-lint in the browser: the rule engine as a WebAssembly module with a plain C interface"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# `cdylib` is the .wasm file; `rlib` lets the tests call the same code natively.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# No new dependency: the engine and serde_json are already in the workspace. No wasm-bindgen.
+[dependencies]
+camcraft-nclint = { path = "../camcraft-nclint" }
+serde_json = { workspace = true }

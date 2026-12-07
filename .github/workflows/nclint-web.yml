@@ -1,0 +1,40 @@
+# nc-lint web (CamCraftLabs#27): builds the static page (nc-lint as WebAssembly) and tests it
+# with Node. The build is an artifact only; nothing is deployed from here.
+name: nclint-web
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/nclint-web.yml"
+      - "Cargo.*"
+      - "crates/nclint-web/**"
+      - "crates/camcraft-nclint/**"
+  push:
+    branches: [main]
+    paths:
+      - "crates/nclint-web/**"
+      - "crates/camcraft-nclint/**"
+permissions:
+  contents: read
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy, rustfmt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: cargo fmt -p nclint-web --check
+      - run: cargo clippy -p nclint-web --all-targets -- -D warnings
+      - run: cargo test -p nclint-web
+      - name: Build the page
+        run: sh crates/nclint-web/build.sh target/nclint-web
+      - name: Test the built page
+        run: node crates/nclint-web/web/test.mjs target/nclint-web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nclint-web
+          path: target/nclint-web

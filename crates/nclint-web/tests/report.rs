@@ -1,0 +1,88 @@
+//! The JSON report the page reads: every built-in control works, and a seeded faulty program
+//! gives the expected findings with their citations (CamCraftLabs#27).
+
+use nclint_web::report::{controls_json, lint_json};
+use serde_json::Value;
+
+const EXAMPLE: &str = include_str!("../web/example.nc");
+
+fn parse(text: &str) -> Value {
+    serde_json::from_str(text).expect("valid JSON")
+}
+
+#[test]
+fn controls_list_has_every_builtin_rule_set() {
+    let list = parse(&controls_json());
+    let ids: Vec<&str> = list
+        .as_array()
+        .expect("array")
+        .iter()
+        .map(|c| c["id"].as_str().expect("id"))
+        .collect();
+    for id in [
+        "fanuc-0if-mc",
+        "grbl",
+        "haas-ngc-mill",
+        "linuxcnc",
+        "mach4",
+        "tormach-pathpilot",
+    ] {
+        assert!(ids.contains(&id), "{id} missing from {ids:?}");
+    }
+    for c in list.as_array().expect("array") {
+        assert!(!c["title"].as_str().expect("title").is_empty());
+    }
+}
+
+#[test]
+fn seeded_program_shows_the_expected_findings_with_citations() {
+    let r = parse(&lint_json("fanuc-0if-mc", EXAMPLE));
+    assert_eq!(r["ok"], true);
+    let findings = r["findings"].as_array().expect("findings");
+    // X55 on line 5 has no decimal point; G73 on line 6 has no Q.
+    let on = |line: u64| -> Vec<&Value> { findings.iter().filter(|f| f["line"] == line).collect() };
+    assert!(!on(5).is_empty(), "no finding on line 5: {findings:?}");
+    assert!(!on(6).is_empty(), "no finding on line 6: {findings:?}");
+    for f in findings {
+        assert!(!f["doc"].as_str().expect("doc").is_empty());
+        assert!(f["page"].as_u64().expect("page") > 0);
+        assert!(
+            f["fact_url"]
+                .as_str()
+                .expect("url")
+                .ends_with("fanuc-0if-mc.json")
+        );
+        assert!(!f["fact"].as_str().expect("fact").is_empty());
+        assert!(!f["why"].as_str().expect("why").is_empty());
+    }
+}
+
+#[test]
+fn every_control_lints_without_error() {
+    let list = parse(&controls_json());
+    for c in list.as_array().expect("array") {
+        let id = c["id"].as_str().expect("id");
+        let r = parse(&lint_json(id, EXAMPLE));
+        assert_eq!(r["ok"], true, "{id}");
+    }
+}
+
+#[test]
+fn unknown_control_is_an_error_not_a_crash() {
+    let r = parse(&lint_json("no-such-control", EXAMPLE));
+    assert_eq!(r["ok"], false);
+    assert!(
+        r["error"]
+            .as_str()
+            .expect("error")
+            .contains("no-such-control")
+    );
+}
+
+#[test]
+fn odd_input_does_not_crash() {
+    for p in ["", "\0\0", "G1 X", "((((", "%\n%", &"G1 X1.\n".repeat(5000)] {
+        let r = parse(&lint_json("haas-ngc-mill", p));
+        assert_eq!(r["ok"], true);
+    }
+}
