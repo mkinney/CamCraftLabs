@@ -123,6 +123,8 @@ fn key_prefers_doi_then_arxiv_then_isbn() {
     r.isbn = Some("978-0-12".into());
     assert_eq!(r.key().as_deref(), Some("doi:10.1/abc"));
     r.doi = None;
+    r.arxiv = Some("2001.00001".into());
+    assert_eq!(r.key().as_deref(), Some("arxiv:2001.00001"));
     r.arxiv = None;
     assert_eq!(r.key().as_deref(), Some("isbn:978012"));
 }

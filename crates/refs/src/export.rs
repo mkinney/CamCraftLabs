@@ -15,15 +15,27 @@ pub fn export_bib(refs: &[Ref]) -> String {
         };
         s.push_str(&format!("@{kind}{{{},\n", r.id));
         if !r.authors.is_empty() {
-            line(&mut s, "author", &r.authors.join(" and "));
+            // A name without a comma is a corporate or single-word name: braces keep it whole.
+            let names: Vec<String> = r
+                .authors
+                .iter()
+                .map(|a| {
+                    if a.contains(',') {
+                        esc(a)
+                    } else {
+                        format!("{{{}}}", esc(a))
+                    }
+                })
+                .collect();
+            verbatim(&mut s, "author", &names.join(" and "));
         }
-        line(&mut s, "title", &format!("{{{}}}", esc(&r.title)));
+        verbatim(&mut s, "title", &format!("{{{}}}", esc(&r.title)));
         line(&mut s, "year", &r.year.to_string());
         if let Some(d) = &r.doi {
-            line(&mut s, "doi", d);
+            verbatim(&mut s, "doi", d);
         }
         if let Some(a) = &r.arxiv {
-            line(&mut s, "eprint", a);
+            verbatim(&mut s, "eprint", a);
             line(&mut s, "archiveprefix", "arXiv");
         }
         if let Some(i) = &r.isbn {
@@ -37,7 +49,7 @@ pub fn export_bib(refs: &[Ref]) -> String {
             line(&mut s, "pubstate", "prepublished");
         }
         if let Some(u) = &r.url {
-            line(&mut s, "url", u);
+            verbatim(&mut s, "url", u);
         }
         s.push_str("}\n\n");
     }
@@ -48,8 +60,31 @@ fn line(s: &mut String, name: &str, v: &str) {
     s.push_str(&format!("  {name} = {{{}}},\n", esc(v)));
 }
 
-/// Escape the characters that BibTeX and LaTeX treat specially.
+/// `doi`, `eprint` and `url` are read verbatim by biblatex: no escapes.
+fn verbatim(s: &mut String, name: &str, v: &str) {
+    s.push_str(&format!("  {name} = {{{v}}},\n"));
+}
+
+/// Escape the characters that BibTeX and LaTeX treat specially. Braces that do not pair up are escaped too,
+/// so that the entry stays well formed.
 fn esc(s: &str) -> String {
+    let mut depth = 0i32;
+    let mut balanced = true;
+    for ch in s.chars() {
+        match ch {
+            '{' => depth += 1,
+            '}' => {
+                depth -= 1;
+                balanced &= depth >= 0;
+            }
+            _ => {}
+        }
+    }
+    let s = if balanced && depth == 0 {
+        s.to_string()
+    } else {
+        s.replace('{', "\\{").replace('}', "\\}")
+    };
     s.replace('&', "\\&")
         .replace('%', "\\%")
         .replace('_', "\\_")

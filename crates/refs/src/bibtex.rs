@@ -30,11 +30,8 @@ pub fn parse(text: &str) -> Result<Vec<Entry>, String> {
         let close = match c.get(i) {
             Some('{') => '}',
             Some('(') => ')',
-            _ => {
-                return Err(format!(
-                    "@{kind}: expected an opening brace after the entry type"
-                ));
-            }
+            // An '@' that opens no entry (an e-mail address in a comment, say) is text outside entries.
+            _ => continue,
         };
         i += 1;
         if kind == "string" {
@@ -134,6 +131,12 @@ fn value(
                 while *i < c.len() {
                     let ch = c[*i];
                     *i += 1;
+                    if ch == '\\' && *i < c.len() {
+                        out.push(ch);
+                        out.push(c[*i]);
+                        *i += 1;
+                        continue;
+                    }
                     if ch == '{' {
                         depth += 1;
                     } else if ch == '}' {
@@ -156,6 +159,12 @@ fn value(
                         return Err(format!("entry {key}: unterminated quoted value"));
                     };
                     *i += 1;
+                    if ch == '\\' && *i < c.len() {
+                        out.push(ch);
+                        out.push(c[*i]);
+                        *i += 1;
+                        continue;
+                    }
                     if ch == '"' && depth == 0 {
                         break;
                     }
@@ -193,14 +202,18 @@ fn value(
     }
 }
 
-/// Remove BibTeX markup from a value: braces, escaped `& % _ # $`, and runs of white space.
+/// Remove BibTeX markup from a value: braces, escaped `& % _ # $ { }`, and runs of white space.
 pub fn clean(s: &str) -> String {
     let t = s
+        .replace("\\{", "\u{1}")
+        .replace("\\}", "\u{2}")
         .replace("\\&", "&")
         .replace("\\%", "%")
         .replace("\\_", "_")
         .replace("\\#", "#")
         .replace("\\$", "$")
-        .replace(['{', '}'], "");
+        .replace(['{', '}'], "")
+        .replace('\u{1}', "{")
+        .replace('\u{2}', "}");
     t.split_whitespace().collect::<Vec<_>>().join(" ")
 }

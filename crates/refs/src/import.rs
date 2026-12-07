@@ -50,13 +50,16 @@ fn entry_to_ref(e: &Entry) -> Result<Ref, String> {
     if doi.is_none() && arxiv.is_none() && isbn.is_none() {
         return Err("no public citation (needs a DOI, arXiv id or ISBN)".into());
     }
-    let authors: Vec<String> = field(e, "author")
-        .map(|a| split_authors(&a))
+    let authors: Vec<String> = e
+        .fields
+        .get("author")
+        .map(|a| split_authors(a))
         .unwrap_or_default();
     let publisher = field(e, "publisher")
         .or_else(|| field(e, "journal"))
         .or_else(|| field(e, "journaltitle"))
         .or_else(|| field(e, "institution"))
+        .or_else(|| field(e, "school"))
         .or_else(|| field(e, "booktitle"))
         .or_else(|| arxiv.as_ref().map(|_| "arXiv".to_string()))
         .ok_or("no publisher, journal or institution")?;
@@ -97,7 +100,7 @@ fn entry_to_ref(e: &Entry) -> Result<Ref, String> {
 
 fn strip_prefix(s: &str, prefixes: &[&str]) -> String {
     for p in prefixes {
-        if s.len() >= p.len() && s[..p.len()].eq_ignore_ascii_case(p) {
+        if s.get(..p.len()).is_some_and(|h| h.eq_ignore_ascii_case(p)) {
             return s[p.len()..].to_string();
         }
     }
@@ -133,18 +136,47 @@ fn kind_of(bib: &str, preprint: bool, has_doi: bool) -> String {
     .to_string()
 }
 
-/// `Family, Given` for each name. `Given Family` is turned around; a name in braces or a single word is kept.
-fn split_authors(s: &str) -> Vec<String> {
-    s.split(" and ")
-        .map(str::trim)
+/// `Family, Given` for each name, from the raw `author` value: it is split at the word `and` outside braces, before
+/// the braces are removed. `Given Family` is turned around; a name wholly in braces (a corporate author) or a single
+/// word is kept as written.
+fn split_authors(raw: &str) -> Vec<String> {
+    let mut names = Vec::new();
+    let mut cur = String::new();
+    let mut word = String::new();
+    let mut depth = 0i32;
+    for ch in raw.chars().chain(std::iter::once(' ')) {
+        if ch.is_whitespace() && depth <= 0 {
+            if word == "and" {
+                names.push(std::mem::take(&mut cur));
+            } else if !word.is_empty() {
+                if !cur.is_empty() {
+                    cur.push(' ');
+                }
+                cur.push_str(&word);
+            }
+            word.clear();
+            continue;
+        }
+        match ch {
+            '{' => depth += 1,
+            '}' => depth -= 1,
+            _ => {}
+        }
+        word.push(ch);
+    }
+    names.push(cur);
+    names
+        .iter()
         .filter(|n| !n.is_empty())
         .map(|n| {
-            if n.contains(',') {
-                return n.to_string();
+            let corporate = n.starts_with('{') && n.ends_with('}') && n.matches('{').count() == 1;
+            let name = bibtex::clean(n);
+            if corporate || name.contains(',') {
+                return name;
             }
-            match n.rsplit_once(' ') {
+            match name.rsplit_once(' ') {
                 Some((given, family)) => format!("{family}, {given}"),
-                None => n.to_string(),
+                None => name,
             }
         })
         .collect()

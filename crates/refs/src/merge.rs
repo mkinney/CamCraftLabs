@@ -21,8 +21,9 @@ pub struct Merged {
 }
 
 /// Merge `sets` in order. Records with the same key and the same claims become one (topics and `used_by` are joined).
-/// When the title, the year, the family names of the authors or the type differ, both records are kept and the
-/// difference is reported: no claim is dropped.
+/// When the title, the year, the family names of the authors, the type or the publisher differ, or when both records
+/// have an arXiv id, ISBN or edition and these differ, both records are kept and the difference is reported. A missing
+/// arXiv id, ISBN or edition is filled in from the later record. `url` is derived from the key and is not compared.
 pub fn merge(sets: &[Vec<Ref>]) -> Merged {
     let mut m = Merged::default();
     let mut first: HashMap<String, usize> = HashMap::new();
@@ -44,6 +45,9 @@ pub fn merge(sets: &[Vec<Ref>]) -> Merged {
             join(&mut kept.used_by, &r.used_by);
             if kept.isbn.is_none() {
                 kept.isbn.clone_from(&r.isbn);
+            }
+            if kept.arxiv.is_none() {
+                kept.arxiv.clone_from(&r.arxiv);
             }
             if kept.edition.is_none() {
                 kept.edition.clone_from(&r.edition);
@@ -91,6 +95,21 @@ fn compare(key: &str, a: &Ref, b: &Ref) -> Vec<Disagreement> {
     let (fa, fb) = (families(a), families(b));
     check("authors", fa.join("; "), fb.join("; "), fa == fb);
     check("type", a.kind.clone(), b.kind.clone(), a.kind == b.kind);
+    check(
+        "publisher",
+        a.publisher.clone(),
+        b.publisher.clone(),
+        norm(&a.publisher) == norm(&b.publisher),
+    );
+    // The identifiers and the edition are compared only when both records have a value; a missing one is filled in.
+    let mut both = |field: &'static str, x: &Option<String>, y: &Option<String>| {
+        if let (Some(x), Some(y)) = (x, y) {
+            check(field, x.clone(), y.clone(), norm(x) == norm(y));
+        }
+    };
+    both("arxiv", &a.arxiv, &b.arxiv);
+    both("isbn", &a.isbn, &b.isbn);
+    both("edition", &a.edition, &b.edition);
     d
 }
 
