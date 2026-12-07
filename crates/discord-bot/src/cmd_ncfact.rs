@@ -45,8 +45,7 @@ pub fn run(facts: &FactSet, options: &[Value]) -> Reply {
     if facts.by_control(control).next().is_none() {
         return Reply::new(format!(
             "No facts for the control `{control}`. Pick one from the list that appears while you type."
-        ))
-        .visible(public);
+        ));
     }
     let names = spellings(code);
     let mut found = Vec::new();

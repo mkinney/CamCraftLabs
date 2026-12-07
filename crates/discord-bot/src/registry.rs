@@ -6,13 +6,28 @@ use serde_json::{Value, json};
 
 use crate::cmd_support::FEATURES;
 
-/// Commands of the issue that answer "not ready yet", and what each waits for.
+/// Commands of the issue that answer "not ready yet", and what each still lacks.
 pub const NOT_READY: [(&str, &str); 5] = [
-    ("helpwanted", "the help asks of CamCraftLabs#40"),
-    ("report", "the pre-filled forms of CamCraftLabs#40"),
-    ("ican-help", "the pre-filled forms of CamCraftLabs#40"),
-    ("machinability", "the machinability check, CamCraftLabs#33"),
-    ("audit", "the project audit, CamCraftLabs#19"),
+    (
+        "helpwanted",
+        "the help asks of CamCraftLabs#40 (merged; not wired into the bot yet, CamCraftLabs#44)",
+    ),
+    (
+        "report",
+        "the pre-filled forms of CamCraftLabs#40 (merged; not wired into the bot yet, CamCraftLabs#44)",
+    ),
+    (
+        "ican-help",
+        "the pre-filled forms of CamCraftLabs#40 (merged; not wired into the bot yet, CamCraftLabs#44)",
+    ),
+    (
+        "machinability",
+        "the machinability check of CamCraftLabs#33 (merged; not wired into the bot yet, CamCraftLabs#44)",
+    ),
+    (
+        "audit",
+        "the project audit of CamCraftLabs#19 (merged; not wired into the bot yet, CamCraftLabs#44)",
+    ),
 ];
 
 const STRING: u8 = 3;

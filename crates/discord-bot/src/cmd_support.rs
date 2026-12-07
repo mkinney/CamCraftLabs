@@ -143,7 +143,7 @@ pub fn run(s: &Support, options: &[Value]) -> Reply {
     if let Some((_, state)) = s.lint.iter().find(|(n, _)| n == post) {
         text.push_str(&format!("Software check (not a tier): nc-lint {state}.\n"));
     }
-    text.push_str("Open help asks for this post: not ready yet (waits for CamCraftLabs#40).\n");
+    text.push_str("Open help asks for this post: not ready yet (the help asks are merged in CamCraftLabs#40; not wired into the bot yet, CamCraftLabs#44).\n");
     text.push_str("A tier is not a safety certificate: it says what people reported for one feature of one post.\n");
     text.push_str(ADVICE);
     Reply::new(text).visible(public)

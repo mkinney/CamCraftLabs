@@ -59,6 +59,10 @@ fn tier_rule_matches_the_python_rule() {
         .stdout(Stdio::piped())
         .spawn()
     else {
+        assert!(
+            std::env::var_os("CI").is_none(),
+            "python3 is missing in CI: the tier drift test cannot run"
+        );
         eprintln!("python3 not found: tier drift test skipped");
         return;
     };

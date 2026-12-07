@@ -259,7 +259,7 @@ fn support_shows_pending_and_not_ready_help_asks() {
     ));
     assert!(t.contains("**Haas** post") && t.contains("Pending"), "{t}");
     assert!(
-        t.contains("not ready yet (waits for CamCraftLabs#40)"),
+        t.contains("not ready yet (the help asks are merged in CamCraftLabs#40"),
         "{t}"
     );
     assert!(t.contains("not a safety certificate"), "{t}");

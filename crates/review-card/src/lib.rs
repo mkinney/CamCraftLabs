@@ -1,0 +1,206 @@
+//! review-card: the evidence card of one CamCraft PR head (CamCraftLabs#31).
+//! Built from the machine outputs of CamCraft on `main` and on the head
+//! (made by `scripts/collect.sh`), the check results, and the PR data that
+//! `gh pr view --json` prints. Cached by PR head: `<out>/pr-<N>/<head>/`.
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+
+use nc_lint::RuleSet;
+use nc_lint::lane::Families;
+
+pub mod card;
+pub mod checks;
+pub mod diff;
+pub mod reviews;
+
+pub use card::{Card, Risk, Status};
+
+/// Everything a card is built from.
+pub struct Inputs<'a> {
+    pub pr: u64,
+    /// Full head sha (40 hex digits): a card belongs to one exact head.
+    pub head: &'a str,
+    pub base: &'a str,
+    pub base_tree: &'a card::Tree,
+    pub head_tree: &'a card::Tree,
+    /// Output of `gh pr view --json ...`; none when the PR was not fetched.
+    pub pr_json: Option<&'a str>,
+    /// The nc-lint family table and rule sets; none skips nc-lint.
+    pub lint: Option<(&'a Families, &'a BTreeMap<String, RuleSet>)>,
+}
+
+/// A full sha: 40 lower-case hex digits.
+pub fn is_full_sha(s: &str) -> bool {
+    s.len() == 40 && s.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+}
+
+/// The directory of a card, inside the cache directory.
+pub fn card_dir(out: &Path, pr: u64, head: &str) -> PathBuf {
+    out.join(format!("pr-{pr}")).join(head)
+}
+
+fn diff_name(path: &str) -> String {
+    format!("diffs/{}.diff", path.replace('/', "__"))
+}
+
+/// Builds the card and the diff files (name relative to the card directory, text).
+pub fn build(inp: &Inputs) -> Result<(Card, Vec<(String, String)>), String> {
+    if !is_full_sha(inp.head) {
+        return Err(format!("head `{}` is not a full 40-digit sha", inp.head));
+    }
+    // A card over trees with no catalog program on either side would call
+    // "nothing posted" class A: refuse it (the collect run failed or the catalog moved).
+    let has_program = |t: &card::Tree| {
+        t.keys().any(|p| {
+            p.starts_with("examples/catalog/")
+                && p.rsplit('/')
+                    .next()
+                    .and_then(card::kind_of)
+                    .is_some_and(|k| k == card::Kind::Program)
+        })
+    };
+    if !has_program(inp.base_tree) && !has_program(inp.head_tree) {
+        return Err(
+            "neither tree has a catalog program (examples/catalog/**): the collect run posted nothing"
+                .to_string(),
+        );
+    }
+    let mut outputs = Vec::new();
+    let mut diffs = Vec::new();
+    for (mut o, text) in card::compare(inp.base_tree, inp.head_tree) {
+        if let Some(t) = text {
+            let name = diff_name(&o.path);
+            o.diff_file = Some(name.clone());
+            diffs.push((name, t));
+        }
+        outputs.push(o);
+    }
+    let mut checks = Vec::new();
+    match inp.lint {
+        Some((fam, sets)) => checks.push(checks::nc_lint(inp.head_tree, &outputs, fam, sets)),
+        None => checks.push(checks::not_run("nc-lint", "no family table given")),
+    }
+    checks.push(checks::not_run(
+        "cl-check",
+        "needs the CAMotics simulator in its own container; run it by hand (docs/clcheck-report.md)",
+    ));
+    checks.push(checks::not_run(
+        "formula-checks",
+        "crates/formulas is in this workspace now (CamCraftLabs#20), but it is not wired into the card yet",
+    ));
+    let (meta, reviews) = match inp.pr_json {
+        Some(j) => {
+            let (m, r) = reviews::from_gh(j, inp.head)?;
+            (Some(m), Some(r))
+        }
+        None => (None, None),
+    };
+    let card = Card {
+        schema: card::SCHEMA,
+        pr: inp.pr,
+        head: inp.head.to_string(),
+        base: inp.base.to_string(),
+        risk: card::risk(&outputs),
+        counts: card::counts(&outputs),
+        outputs,
+        checks,
+        meta,
+        reviews,
+        pictures: card::Pictures {
+            status: "none".to_string(),
+            files: Vec::new(),
+        },
+    };
+    Ok((card, diffs))
+}
+
+/// Writes `card.json` and the diff files into the card directory.
+pub fn write(dir: &Path, card: &Card, diffs: &[(String, String)]) -> Result<(), String> {
+    let put = |p: PathBuf, text: &str| -> Result<(), String> {
+        if let Some(parent) = p.parent() {
+            std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
+        }
+        std::fs::write(&p, text).map_err(|e| format!("{}: {e}", p.display()))
+    };
+    for (name, text) in diffs {
+        put(dir.join(name), text)?;
+    }
+    let json = serde_json::to_string_pretty(card).map_err(|e| format!("card: {e}"))?;
+    put(dir.join("card.json"), &(json + "\n"))
+}
+
+/// Reads a card back from its directory.
+pub fn read(dir: &Path) -> Result<Card, String> {
+    let p = dir.join("card.json");
+    let text = std::fs::read_to_string(&p).map_err(|e| format!("{}: {e}", p.display()))?;
+    serde_json::from_str(&text).map_err(|e| format!("{}: {e}", p.display()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const HEAD: &str = "0123456789abcdef0123456789abcdef01234567";
+
+    fn inputs<'a>(b: &'a card::Tree, h: &'a card::Tree, head: &'a str) -> Inputs<'a> {
+        Inputs {
+            pr: 7,
+            head,
+            base: "base",
+            base_tree: b,
+            head_tree: h,
+            pr_json: None,
+            lint: None,
+        }
+    }
+
+    #[test]
+    fn trees_without_a_catalog_program_are_refused() {
+        let t = card::Tree::new();
+        let e = build(&inputs(&t, &t, HEAD)).unwrap_err();
+        assert!(e.contains("catalog program"), "{e}");
+        let g: card::Tree = [(
+            "crates/app/tests/golden/a.cl".to_string(),
+            "x\n".to_string(),
+        )]
+        .into();
+        assert!(build(&inputs(&g, &g, HEAD)).is_err());
+    }
+
+    #[test]
+    fn short_head_is_refused() {
+        let t = card::Tree::new();
+        assert!(build(&inputs(&t, &t, "0123abc")).is_err());
+        assert!(!is_full_sha(&HEAD.to_uppercase()));
+    }
+
+    #[test]
+    fn card_round_trips_through_its_directory() {
+        let p = "examples/catalog/2d/s/s.nc".to_string();
+        let base: card::Tree = [(p.clone(), "G0 X1\n".to_string())].into();
+        let head: card::Tree = [(p, "G0 X2\n".to_string())].into();
+        let (c, diffs) = build(&inputs(&base, &head, HEAD)).unwrap();
+        assert_eq!(c.risk, Risk::B);
+        assert_eq!(diffs.len(), 1);
+        let dir = std::env::temp_dir().join(format!("review-card-rt-{}", std::process::id()));
+        let cd = card_dir(&dir, 7, HEAD);
+        write(&cd, &c, &diffs).unwrap();
+        let back = read(&cd).unwrap();
+        assert_eq!(back.head, HEAD);
+        let df = back.outputs[0].diff_file.as_deref().unwrap();
+        assert!(
+            std::fs::read_to_string(cd.join(df))
+                .unwrap()
+                .contains("+G0 X2")
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
+        // the three named checks are present; only nc-lint could have run
+        assert_eq!(back.checks.len(), 3);
+        assert!(
+            back.checks
+                .iter()
+                .all(|c| c.status == checks::CheckStatus::NotRun)
+        );
+    }
+}

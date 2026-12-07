@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "findings": [
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.arithmetic",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `replace + with - in AvoidSpec::hits_named` (a safety path: `sim`).",
+      "location": {
+        "file": "crates/sim/src/verify/avoid.rs",
+        "line": 174,
+        "block": "check_frame_item(&fr, fr.local(*b), item, &atoms, req + grow, tol, fl, sl, &mut pts, &mut hit)?;",
+        "detail": "fn AvoidSpec::hits_named"
+      },
+      "why": {
+        "text": "The tests pass when `+` is changed to `-`, so no test would notice a wrong formula here.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test whose expected value is worked out by hand from this formula, with inputs that make `+` and `-` differ (not zero, not one).",
+          "trade_off": "A hand-worked value is a good pin, but it fixes the formula; write the working in a comment.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.arithmetic",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `replace + with * in AvoidSpec::hits_named` (a safety path: `sim`).",
+      "location": {
+        "file": "crates/sim/src/verify/avoid.rs",
+        "line": 201,
+        "block": "item: (ii + 1) as u32,",
+        "detail": "fn AvoidSpec::hits_named"
+      },
+      "why": {
+        "text": "The tests pass when `+` is changed to `*`, so no test would notice a wrong formula here.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test whose expected value is worked out by hand from this formula, with inputs that make `+` and `*` differ (not zero, not one).",
+          "trade_off": "A hand-worked value is a good pin, but it fixes the formula; write the working in a comment.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    },
+    {
+      "tool": "mutation-check",
+      "rule_id": "mutation.survived.comparison",
+      "severity": "costly",
+      "what": "No test fails when the code is changed as `replace > with < in check_frame_item` (a safety path: `sim`).",
+      "location": {
+        "file": "crates/sim/src/verify/avoid.rs",
+        "line": 254,
+        "block": "if best.is_none_or(|(_, prev)| short > prev) {",
+        "detail": "fn check_frame_item"
+      },
+      "why": {
+        "text": "The tests pass when the comparison `>` is changed to `<`, so no test has an input where the two give a different answer. The limit that the comparison guards is not checked.",
+        "measured": "0 tests fail with the change",
+        "limit": "at least 1 test fails",
+        "source": {
+          "document": "cargo-mutants book, 'Using the results' (missed mutants)",
+          "page": null,
+          "ncfact": null
+        }
+      },
+      "suggestions": [
+        {
+          "fix": "Add a test with a value on each side of the limit, so that the two comparisons differ.",
+          "trade_off": "A small test; it pins today's behaviour at the limit.",
+          "confidence": "sure"
+        }
+      ],
+      "no_safe_suggestion": null
+    }
+  ]
+}

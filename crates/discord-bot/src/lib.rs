@@ -107,8 +107,13 @@ impl App {
             .or(v["user"]["id"].as_str())
             .unwrap_or("?");
         let guild = v["guild_id"].as_str().unwrap_or("dm");
-        let limited = !self.per_user.allow(&format!("u{user}"), now)
-            || !self.per_guild.allow(&format!("g{guild}"), now);
+        // Interactions without a user id share one `u?` bucket (Discord always sends one).
+        // A call is recorded only when both limits allow it.
+        let (uk, gk) = (format!("u{user}"), format!("g{guild}"));
+        let limited = !(self.per_user.would_allow(&uk, now)
+            && self.per_guild.would_allow(&gk, now)
+            && self.per_user.allow(&uk, now)
+            && self.per_guild.allow(&gk, now));
         let data = &v["data"];
         let name = data["name"].as_str().unwrap_or("");
         let opts: &[Value] = data["options"].as_array().map_or(&[], |a| &a[..]);
@@ -174,3 +179,6 @@ mod drift_tests;
 
 #[cfg(test)]
 mod nclint_tests;
+
+#[cfg(test)]
+mod limits_tests;

@@ -5,3 +5,4 @@
 /harness/*/Cargo.lock
 /site-out
 __pycache__/
+/.hy

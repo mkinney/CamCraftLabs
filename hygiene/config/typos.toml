@@ -1,0 +1,65 @@
+# Proposed typos config for CamCraft (CamCraftLabs#56). Original work.
+# Made from the triage of the baseline run (docs/hygiene-baseline.md): each
+# entry below removed a group of findings that were not misspellings.
+[files]
+extend-exclude = [
+  "vendor/", "docs/reviews/", "*.lock",
+  # NC programs, post scripts and test fixtures are machine text, not prose
+  "*.cps", "*.nc", "*.SBL", "*.camproj", "crates/gpu/tests/fixtures/",
+]
+
+[default]
+extend-ignore-re = [
+  # commit hashes in CHANGELOG tables (ba1d45f06 reads as "ba")
+  '\b[0-9a-f]{7,40}\b',
+  # a line that a test or a quote spells wrong on purpose
+  '(?Rm)^.*(#|//)\s*typos:ignore-line$',
+]
+
+[default.extend-words]
+# file extension of machine definitions (.mch)
+mch = "mch"
+# CAM and control words
+collet = "collet"
+collets = "collets"
+relead = "relead"
+heros = "heros"   # HEIDENHAIN control OS
+gud = "gud"       # Siemens global user data
+loca = "loca"     # TrueType table
+# grid indices and short math names in code (ix/iy/iz, lo/hi, n/d, ...)
+iy = "iy"
+iz = "iz"
+thi = "thi"
+alo = "alo"
+nd = "nd"
+thr = "thr"
+thn = "thn"
+ths = "ths"
+hel = "hel"
+fo = "fo"
+pn = "pn"
+ot = "ot"
+cpy = "cpy"
+clen = "clen"
+cips = "cips"
+anc = "anc"
+froms = "froms"
+strat = "strat"
+hed = "hed"
+ba = "ba"
+restat = "restat"
+# authors, brands, journal abbreviations and vendor identifiers in citations
+shepperd = "shepperd"
+sandstrom = "sandstrom"
+yau = "yau"
+comput = "comput"
+numer = "numer"
+techniks = "techniks"
+garant = "garant"
+makro = "makro"
+trak = "trak"       # ProtoTRAK
+flate = "flate"     # the flate2 crate
+stategy = "stategy" # a constant name of a wire EDM vendor API
+inser = "inser"     # DXF INSERTs
+# prefix in "mis-pick", "mis-cut"
+mis = "mis"

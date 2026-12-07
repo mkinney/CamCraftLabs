@@ -14,6 +14,8 @@ from html import escape
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import page_status as ps
+import statuslib as st
 import supportlib as sl
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -84,7 +86,9 @@ def post_row(post, rows, entry):
             tiers.append(tier)
         note = " <small>(reports disagree: the worse tier is shown; both reports are listed)</small>" if disagree else ""
         shown = f"{badge(tier)}" if current else '<small>no current report</small>'
-        lines.append(f"<div>{escape(feat)}: {shown}{note}</div>")
+        mats = sl.tiers_by_material(rows, name, feat)
+        behind = " <small>(" + escape("; ".join(f"{m}: {t}" for m, t in sorted(mats.items()))) + ")</small>" if mats else ""
+        lines.append(f"<div>{escape(feat)}: {shown}{behind}{note}</div>")
     if not any(r for r in mine if not r.get("older_post", False) and r["tier"] != "Pending"):
         tiers.append("Pending")
     if not lines:
@@ -100,13 +104,14 @@ def post_row(post, rows, entry):
             f'<td class="sw">{check_cell(post, entry)}</td></tr>')
 
 
-def build(rows, posts, checks, commit):
+def build(rows, posts, checks, commit, extra=None):
     counts = {t: sum(1 for r in rows if r["tier"] == t) for t in sl.TIERS}
     older = sum(1 for r in rows if r.get("older_post", False))
     count_rows = "".join(f"<tr><td>{badge(t)}</td><td>{counts[t]}</td></tr>" for t in sl.TIERS)
     ff = "".join(f'<option value="{f}">{f}</option>' for f in sl.FEATURES)
     ft = "".join(f'<option value="{t}">{t}</option>' for t in sl.TIERS)
     body = "\n".join(post_row(p, rows, checks.get(p["name"])) for p in posts)
+    extra_html = extra or ""
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
@@ -131,7 +136,8 @@ When a post file changes, its older reports stay visible and no longer set the t
 <table><tr><th>Post</th><th>Tier by feature</th><th>Reports</th><th class="sw">Software checks (software check, not a cut)</th></tr>
 {body}
 </table>
-<script>{SCRIPT}</script></body></html>
+{extra_html}
+<script>{SCRIPT}{ps.SCRIPT}</script></body></html>
 """
 
 
@@ -149,11 +155,21 @@ def main():
     commit, posts = sl.load_posts(d / "posts.toml")
     rows = sl.load_rows(d / "support.toml")
     checks = sl.load_checks(d / "software-checks.toml")
-    problems = sl.check_rows(rows, posts) + sl.check_checks(checks, posts)
+    types, caps = st.load_capabilities(d / "capabilities.toml")
+    families = st.load_materials(d / "materials.toml")
+    _mc, machines = st.load_machines(d / "machines.toml")
+    candidates = st.load_candidates(d / "candidates.toml")
+    status_rows, asks = st.load_status(d / "status.toml")
+    problems = (sl.check_rows(rows, posts) + sl.check_checks(checks, posts) + st.check_capabilities(types, caps)
+                + st.check_machines(machines, types, caps, posts) + st.check_candidates(candidates, machines, types, caps)
+                + st.check_report_picks(rows, types, caps, families)
+                + st.check_status(status_rows, asks, posts, machines, rows, checks, caps, families))
     if problems:
         print("\n".join(str(p) for p in problems), file=sys.stderr)
         raise SystemExit(1)
-    html = build(rows, posts, checks, commit)
+    extra = (ps.requested_section(candidates) + ps.machines_section(machines, candidates, caps, rows, status_rows, asks, families, types)
+             + ps.status_section(status_rows, asks))
+    html = build(rows, posts, checks, commit, extra)
     lost = missing_names(html, posts)
     if lost:
         print(f"the page does not list: {lost}", file=sys.stderr)

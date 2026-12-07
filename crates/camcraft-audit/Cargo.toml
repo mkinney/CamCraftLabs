@@ -1,0 +1,19 @@
+[package]
+name = "camcraft-audit"
+version = "0.1.0"
+description = "An MCP server (stdio) that audits posted NC programs and CamCraft projects and reports findings in the shared form"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+# The shared finding form (CamCraftLabs#34) and the dialect checker (CamCraftLabs#1); both in this workspace.
+findings = { path = "../findings" }
+nc-lint = { path = "../nc-lint" }
+# Already used by findings and ncfacts: no new dependency. The MCP layer is written by hand (no SDK).
+serde_json = "1"
+
+[[bin]]
+name = "camcraft-audit"
+path = "src/main.rs"

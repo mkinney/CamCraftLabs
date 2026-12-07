@@ -20,6 +20,15 @@ impl Limiter {
         }
     }
 
+    /// Says whether a call at `now` would be allowed, without recording it.
+    pub fn would_allow(&self, key: &str, now: u64) -> bool {
+        let Ok(map) = self.seen.lock() else {
+            return false;
+        };
+        map.get(key)
+            .is_none_or(|v| v.iter().filter(|t| now < **t + self.window).count() < self.max)
+    }
+
     /// Records a call at `now` (seconds) and says whether it is allowed. A refused call
     /// is not recorded, so waiting always frees a slot.
     pub fn allow(&self, key: &str, now: u64) -> bool {

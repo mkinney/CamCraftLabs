@@ -1,0 +1,13 @@
+[
+  {
+    "crate": "post",
+    "safety": true,
+    "total": 5,
+    "caught": 4,
+    "timeout": 0,
+    "unviable": 1,
+    "missed": [],
+    "seconds": 205,
+    "note": ""
+  }
+]

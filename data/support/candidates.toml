@@ -1,0 +1,11 @@
+# Machines that users report and CamCraft has no machine file for (CamCraftLabs#40).
+# One row for each vendor, model and control; `issues` lists the reports or offers that name it
+# (the count of them is the number of requests). A person accepts a candidate into the lists
+# (status = "accepted"; when the machine file lands in CamCraft it moves to machines.toml) or merges it
+# with a known name (status = "merged", merged_into = "<known model>"). No names of people here.
+# support/intake.py and support/help_intake.py add rows with --write; a person reviews the pull request.
+#
+# Row: vendor, model, control, type (a machine type, or "other: <text>"), capabilities (names of
+# capabilities.toml, or "other: <text>"), status (open | accepted | merged), issues (CamCraftLabs#N).
+
+schema = 1

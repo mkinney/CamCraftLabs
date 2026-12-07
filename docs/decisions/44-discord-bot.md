@@ -27,3 +27,13 @@
 - `hex` and `sha2` crates: the 12-line hex decoder is in `verify.rs`.
 
 **Cost to change.** The `Fetch` trait takes one implementation; the registration JSON and the not-ready table are in `registry.rs`. Moving to a serverless host means calling `App::handle` from its request handler. The Rust copy of the tier rule goes away if CamCraft adopts the tiers in its own code (the drift test then goes too).
+
+## Fix round (review of PR #57)
+
+- Merged with main. The not-ready texts now say "merged; not wired into the bot yet (CamCraftLabs#44)" for #40, #33 and #19 instead of "waits for". Wiring them in is a follow-up.
+- `/support` shows one tier per feature. Main's support page also shows tiers by material (`tiers_by_material`); the bot does not yet. Follow-up.
+- Tests added for the size check on the downloaded bytes, the NUL byte, the 2000 character cut, `allowed_mentions.parse == []` and the 60 per server limit.
+- A call refused by the server limit no longer uses a user slot (`Limiter::would_allow`). Interactions without a user id share one `u?` bucket.
+- The tier drift test fails when `CI` is set and python3 is missing.
+- The "no facts for control" reply is now ephemeral, like the other error replies.
+- Left as is: the other-CAM filter matches the bare word `fusion` in the first 4096 characters. The match rule goes to the maintainer with the wording.
