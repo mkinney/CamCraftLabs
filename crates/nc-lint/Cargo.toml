@@ -11,6 +11,8 @@ repository.workspace = true
 # Rules are data (TOML files), so we need a TOML reader and derive-based decoding.
 serde = { version = "1", features = ["derive"] }
 toml = "0.8"
+# Reads the ncfacts claims that rules are generated from (a crate in this workspace).
+ncfacts = { path = "../ncfacts" }
 # The shared finding form of CamCraftLabs#34 (a crate in this workspace).
 findings = { path = "../findings" }
 

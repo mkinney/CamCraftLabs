@@ -16,6 +16,7 @@ on:
       - ".github/workflows/nclint-lane.yml"
       - "Cargo.*"
       - "crates/nc-lint/**"
+      - "data/ncfacts/**"
       - "lane/**"
       - "pilot/rs274-noise.toml"
       - "rules/**"
@@ -46,6 +47,17 @@ jobs:
             --faults lane/seeded-faults-controls.toml \
             --faults lane/seeded-faults-mach4.toml \
             --report lane-report.md --label "$label"
+      - name: Lint CamCraft goldens and catalog with the rules generated from ncfacts (CamCraftLabs#8)
+        run: |
+          label="NeoTech/Camcraft $CAMCRAFT_REF @ $(git -C camcraft rev-parse --short HEAD)"
+          target/release/nc-lint lane camcraft --partial --rules-dir rules/generated \
+            --report lane-report-generated.md --label "$label"
+      - name: Generated rules are fresh and no fact has drifted
+        run: |
+          for c in haas-ngc-mill fanuc-0if-mc; do
+            target/release/nc-lint gen rules/generated/spec/$c.toml --check rules/generated/$c.toml
+            target/release/nc-lint drift --rules rules/generated/$c.toml
+          done
       - name: A seeded fault in a copy of a golden fails the lane
         run: |
           mkdir -p faulty/crates/app/tests/golden faulty/examples
@@ -65,6 +77,7 @@ jobs:
           name: nclint-lane-report
           path: |
             lane-report.md
+            lane-report-generated.md
             faulty-run.txt
           if-no-files-found: ignore
 

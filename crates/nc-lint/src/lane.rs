@@ -132,9 +132,30 @@ impl Families {
 /// Loads `rules/<id>.toml` for every rule set the table names, and checks
 /// that each file states the same control id as its name.
 pub fn load_rule_sets(dir: &Path, fam: &Families) -> Result<BTreeMap<String, RuleSet>, String> {
+    load_sets(dir, fam, false)
+}
+
+/// Like [`load_rule_sets`], but a family whose file is not in `dir` is left out
+/// (its programs are then not linted), for a directory of generated rule sets
+/// that covers only some controls (CamCraftLabs#8).
+pub fn load_rule_sets_partial(
+    dir: &Path,
+    fam: &Families,
+) -> Result<BTreeMap<String, RuleSet>, String> {
+    load_sets(dir, fam, true)
+}
+
+fn load_sets(
+    dir: &Path,
+    fam: &Families,
+    partial: bool,
+) -> Result<BTreeMap<String, RuleSet>, String> {
     let mut sets = BTreeMap::new();
     for id in fam.rule_set_ids() {
         let path = dir.join(format!("{id}.toml"));
+        if partial && !path.exists() {
+            continue;
+        }
         let text =
             std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
         let set = RuleSet::from_toml(&text).map_err(|e| format!("{}: {e}", path.display()))?;

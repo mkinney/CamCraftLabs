@@ -17,13 +17,17 @@ const USAGE: &str = "usage:
                    <file.nc> <responses.txt>      (grbl-sim output instead of rs274)
 
   nc-lint lane <camcraft-checkout> [--families <families.toml>] [--rules-dir <dir>]
-               [--faults <faults.toml>]... [--report <report.md>] [--label <text>]
+               [--faults <faults.toml>]... [--report <report.md>] [--label <text>] [--partial]
+  nc-lint gen <spec.toml> [--facts-dir <dir>] [--check <rules.toml>]
+  nc-lint drift --rules <rules.toml> [--facts-dir <dir>]
   nc-lint lane <camcraft-checkout> --list-readback|--list-grbl-sim [--families <families.toml>]
 
 lint exits 1 when a rule of severity error fires; readback exits 1 when an
 issue is not explained by the noise list; lane exits 1 on an error finding or
 on a seeded fault that it does not catch. lane defaults: lane/families.toml,
-rules/.";
+rules/. --partial lints only the families that have a file in --rules-dir. gen
+writes a rule file from ncfacts claims (exit 1 with --check when the file is
+stale); drift exits 1 when a claim that a rule names is gone or changed.";
 
 fn read(path: &str) -> Result<String, String> {
     std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))
@@ -140,11 +144,13 @@ fn run_lane(args: &[String]) -> Result<bool, String> {
     let mut list_readback = false;
     let mut fault_files = Vec::new();
     let mut list_grbl_sim = false;
+    let mut partial = false;
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
             "--list-readback" => list_readback = true,
             "--list-grbl-sim" => list_grbl_sim = true,
+            "--partial" => partial = true,
             "--faults" => fault_files.push(it.next().ok_or("--faults needs a value")?),
             k @ ("--families" | "--rules-dir" | "--report" | "--label") => {
                 let v = it.next().ok_or_else(|| format!("{k} needs a value"))?;
@@ -174,7 +180,12 @@ fn run_lane(args: &[String]) -> Result<bool, String> {
         }
         return Ok(false);
     }
-    let sets = lane::load_rule_sets(Path::new(opt.get("--rules-dir").unwrap_or(&"rules")), &fam)?;
+    let dir = Path::new(opt.get("--rules-dir").unwrap_or(&"rules"));
+    let sets = if partial {
+        lane::load_rule_sets_partial(dir, &fam)?
+    } else {
+        lane::load_rule_sets(dir, &fam)?
+    };
     let mut run = Lane {
         files: lane::run(checkout, &fam, &sets)?,
         seeds: Vec::new(),
@@ -226,6 +237,8 @@ fn main() -> ExitCode {
         Some("lint") => run_lint(&args[1..]),
         Some("readback") => run_readback(&args[1..]),
         Some("lane") => run_lane(&args[1..]),
+        Some("gen") => nc_lint::generate::run_gen(&args[1..]),
+        Some("drift") => nc_lint::generate::run_drift(&args[1..]),
         _ => Err(USAGE.to_string()),
     };
     match result {

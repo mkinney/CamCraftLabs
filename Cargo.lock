@@ -836,6 +836,7 @@ name = "nc-lint"
 version = "0.1.0"
 dependencies = [
  "findings",
+ "ncfacts",
  "serde",
  "toml",
 ]
