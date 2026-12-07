@@ -81,7 +81,7 @@ Each rule was checked against `kg --verified` (the knowledge-graph CLI, read-onl
 | Findings | 0 errors, 0 warnings |
 | Not linted (no rule set yet) | 231, in 10 families: Doosan, Mazak, Sinumerik 810M, Heidenhain, Mach3, Grbl and kin, lathe, plasma, EDM, and other synthetic goldens |
 | Not mapped | 0 |
-| Seeded faults | 87 of 87 caught, each on a real golden: 20 for Fanuc and Haas, one per rule; 48 for Tormach and LinuxCNC, one per `error` rule plus 4 same-block cases; 9 for Mach4 (one per `error` rule); the other 10 for Grbl |
+| Seeded faults | 95 of 95 caught, each on a real golden: 20 for Fanuc and Haas, one per rule; 48 for Tormach and LinuxCNC, one per `error` rule plus 4 same-block cases; 9 for Mach4 (one per `error` rule); 8 for Sinumerik (one per `error` rule); the other 10 for Grbl |
 | Lane run time | 0.2 s wall time for the whole lane with the seeded faults (release build, Apple-silicon laptop, including the `cargo run` start) |
 
 ### Read-back (non-blocking)

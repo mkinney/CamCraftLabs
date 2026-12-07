@@ -264,7 +264,10 @@ const BUILTIN: [(&str, &str); 7] = [
     ("haas-ngc-mill", include_str!("../rules/haas-ngc-mill.json")),
     ("linuxcnc", include_str!("../rules/linuxcnc.json")),
     ("mach4", include_str!("../rules/mach4.json")),
-    ("sinumerik", include_str!("../rules/sinumerik.json")),
+    (
+        "sinumerik-840d",
+        include_str!("../rules/sinumerik-840d.json"),
+    ),
     (
         "tormach-pathpilot",
         include_str!("../rules/tormach-pathpilot.json"),

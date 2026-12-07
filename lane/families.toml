@@ -169,7 +169,7 @@ patterns = [
   "crates/app/tests/golden/nc/inch/sinumerik/**",
   "crates/app/tests/golden/nc/synth_sinumerik.nc",
 ]
-rules = "sinumerik"
+rules = "sinumerik-840d"
 note = "Sinumerik 840D sl / 828D mill post: linted, not read back"
 
 [[family]]

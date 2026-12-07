@@ -31,7 +31,7 @@ Other folders: [`data/`](#data) (facts, formulas, references, support, test part
 
 ### nc-lint
 
-Build it, then lint one or more programs with a rule set. Rule sets are TOML files, one for each control, in [`rules/`](rules): `fanuc-0if-mc`, `grbl`, `haas-ngc-mill`, `linuxcnc`, `mach4`, `sinumerik` and `tormach-pathpilot`.
+Build it, then lint one or more programs with a rule set. Rule sets are TOML files, one for each control, in [`rules/`](rules): `fanuc-0if-mc`, `grbl`, `haas-ngc-mill`, `linuxcnc`, `mach4`, `sinumerik-840d` and `tormach-pathpilot`.
 
 ```sh
 cargo build --release -p nc-lint

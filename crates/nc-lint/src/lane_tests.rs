@@ -33,7 +33,7 @@ fn family_table_names_rule_sets_that_load() {
             "haas-ngc-mill",
             "linuxcnc",
             "mach4",
-            "sinumerik",
+            "sinumerik-840d",
             "tormach-pathpilot"
         ]
     );
@@ -131,15 +131,19 @@ fn posts_map_to_their_families() {
         (format!("{G}/synth_mach4.nc"), Some("mach4"), false),
         (
             format!("{G}/sinumerik/drill_peck.nc"),
-            Some("sinumerik"),
+            Some("sinumerik-840d"),
             false,
         ),
         (
             format!("{G}/inch/sinumerik/drill_peck.nc"),
-            Some("sinumerik"),
+            Some("sinumerik-840d"),
             false,
         ),
-        (format!("{G}/synth_sinumerik.nc"), Some("sinumerik"), false),
+        (
+            format!("{G}/synth_sinumerik.nc"),
+            Some("sinumerik-840d"),
+            false,
+        ),
         (format!("{G}/sinumerik-810m/drill_peck.nc"), None, false),
         (format!("{G}/synth_sinumerik-810m.nc"), None, false),
         (format!("{G}/mach3/drill_peck.nc"), None, false),

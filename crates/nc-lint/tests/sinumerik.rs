@@ -5,7 +5,7 @@
 
 use nc_lint::{RuleSet, lint};
 
-const SINUMERIK: &str = include_str!("../../../rules/sinumerik.toml");
+const SINUMERIK: &str = include_str!("../../../rules/sinumerik-840d.toml");
 
 /// A clean program in the style of CamCraft's Sinumerik post. Line numbers
 /// below refer to it (1-based).
@@ -97,8 +97,28 @@ fn approach_keywords_do_not_hide_a_block_but_other_words_do() {
 }
 
 #[test]
-fn sinumerik_every_rule_is_an_error() {
+fn sinumerik_rules_are_errors_except_the_d_word_check() {
     for r in &set().rules {
-        assert_eq!(r.severity, nc_lint::Severity::Error, "{}", r.id);
+        // A tool change can activate an edge with no D word (MD20270), so
+        // SINUMERIK-05 is only a warning.
+        let want = if r.id == "SINUMERIK-05" {
+            nc_lint::Severity::Warning
+        } else {
+            nc_lint::Severity::Error
+        };
+        assert_eq!(r.severity, want, "{}", r.id);
     }
+}
+
+#[test]
+fn control_id_is_the_ncfacts_file_name() {
+    let id = set().control;
+    let facts = format!(
+        "{}/../../data/ncfacts/{id}.jsonl",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    assert!(
+        std::path::Path::new(&facts).exists(),
+        "no ncfacts file {facts}"
+    );
 }

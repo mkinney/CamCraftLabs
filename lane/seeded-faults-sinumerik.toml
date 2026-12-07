@@ -1,7 +1,7 @@
-# Seeded faults for the nc-lint lane, Sinumerik 840D sl / 828D mill
-# (CamCraftLabs#9): one fault per `error` rule, in the format of
+# Seeded faults for the nc-lint lane, Sinumerik 840D sl mill
+# (CamCraftLabs#9): one fault per `error` rule (SINUMERIK-05 is a warning and has none), in the format of
 # lane/seeded-faults.toml, which explains the fields. The lane reads this file
-# with its own `--faults`. All nine rules are errors.
+# with its own `--faults`. Eight rules are errors.
 
 [[fault]]
 rule = "SINUMERIK-01"
@@ -30,13 +30,6 @@ file = "crates/app/tests/golden/nc/sinumerik/drill_peck.nc"
 find = "G73 X20 Y10 Z-24 R0 Q18 F60\n"
 replace = "G73 X20 Y10 Z-24 R0 F60\n"
 what = "G73 with no Q"
-
-[[fault]]
-rule = "SINUMERIK-05"
-file = "crates/app/tests/golden/nc/sinumerik/contour_control_comp.nc"
-find = "\nN20 T1 D1 M6\n"
-replace = "\nN20 T1 M6\n"
-what = "G41 with no D anywhere before it"
 
 [[fault]]
 rule = "SINUMERIK-06"
