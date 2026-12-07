@@ -253,3 +253,37 @@ fn a_bad_card_or_a_stray_file_is_skipped_and_reported() {
     assert!(skipped[0].contains("pr-99"));
     std::fs::remove_dir_all(&dir).expect("rm");
 }
+
+/// A batch larger than the confirmation pane can show is refused, not clipped.
+#[test]
+fn a_batch_over_the_cap_is_refused_before_the_confirmation() {
+    let dir = std::env::temp_dir().join(format!("review-tui-cap-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let base: Tree = [(P.to_string(), "G0 X1\n".to_string())].into();
+    let n = review_tui::app::MAX_BATCH as u64 + 1;
+    for pr in 20..20 + n {
+        let hd = head(pr as u8);
+        let json = r#"{"title":"t","author":{"login":"dev"},"createdAt":"2026-12-01T10:00:00Z","labels":[],"reviews":[],"comments":[],"statusCheckRollup":[]}"#;
+        let (c, d) = build(&Inputs {
+            pr,
+            head: &hd,
+            base: "b",
+            base_tree: &base,
+            head_tree: &base,
+            pr_json: Some(json),
+            lint: None,
+        })
+        .expect("build");
+        write(&card_dir(&dir, pr, &hd), &c, &d).expect("write");
+    }
+    let mut a = app(&dir);
+    for _ in 0..n {
+        keys(&mut a, " j"); // mark, then move down
+    }
+    assert_eq!(a.marked.len() as u64, n);
+    keys(&mut a, "Sok");
+    a.key(KeyCode::Enter);
+    assert_eq!(a.mode, Mode::Queue);
+    assert!(a.message.contains("at most"), "{}", a.message);
+    std::fs::remove_dir_all(&dir).expect("rm");
+}

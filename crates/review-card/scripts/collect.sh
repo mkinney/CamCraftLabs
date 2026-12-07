@@ -14,7 +14,10 @@
 # A refusal case keeps the stderr lines that start with "camcraft-cli: ",
 # without that prefix (the catalog's own refusal.txt format).
 # Exit status is 0 even when cases do not post: they show as removed in the
-# card. The count is printed on the last line.
+# card. The count is printed on the last line. Exit status is 1 when the
+# revision has no build.camscript at all (wrong ref or moved catalog): a run
+# that posts nothing must not look like a run that changed nothing.
+# Needs bash (read -d); run it as `bash collect.sh ...`.
 
 set -u
 if [ $# -ne 4 ]; then
@@ -35,6 +38,10 @@ cp -R "$work/crates/app/tests/golden/." "$out/crates/app/tests/golden/"
 
 failed=0
 (cd "$work" && find examples/catalog -name build.camscript -print0 | sort -z) >"$work/scripts.list"
+if [ ! -s "$work/scripts.list" ]; then
+  echo "collect: $ref has no examples/catalog/**/build.camscript" >&2
+  exit 1
+fi
 while IFS= read -r -d '' script; do
   rel=$(dirname "$script")
   src="$work/$rel"

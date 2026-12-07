@@ -49,6 +49,23 @@ pub fn build(inp: &Inputs) -> Result<(Card, Vec<(String, String)>), String> {
     if !is_full_sha(inp.head) {
         return Err(format!("head `{}` is not a full 40-digit sha", inp.head));
     }
+    // A card over trees with no catalog program on either side would call
+    // "nothing posted" class A: refuse it (the collect run failed or the catalog moved).
+    let has_program = |t: &card::Tree| {
+        t.keys().any(|p| {
+            p.starts_with("examples/catalog/")
+                && p.rsplit('/')
+                    .next()
+                    .and_then(card::kind_of)
+                    .is_some_and(|k| k == card::Kind::Program)
+        })
+    };
+    if !has_program(inp.base_tree) && !has_program(inp.head_tree) {
+        return Err(
+            "neither tree has a catalog program (examples/catalog/**): the collect run posted nothing"
+                .to_string(),
+        );
+    }
     let mut outputs = Vec::new();
     let mut diffs = Vec::new();
     for (mut o, text) in card::compare(inp.base_tree, inp.head_tree) {
@@ -136,6 +153,19 @@ mod tests {
             pr_json: None,
             lint: None,
         }
+    }
+
+    #[test]
+    fn trees_without_a_catalog_program_are_refused() {
+        let t = card::Tree::new();
+        let e = build(&inputs(&t, &t, HEAD)).unwrap_err();
+        assert!(e.contains("catalog program"), "{e}");
+        let g: card::Tree = [(
+            "crates/app/tests/golden/a.cl".to_string(),
+            "x\n".to_string(),
+        )]
+        .into();
+        assert!(build(&inputs(&g, &g, HEAD)).is_err());
     }
 
     #[test]

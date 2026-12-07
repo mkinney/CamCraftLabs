@@ -7,8 +7,8 @@ Evidence cards for the CamCraft maintainer's merge decisions, and a terminal UI 
 CamCraft is read with `git archive` only. Build `camcraft-cli` once for each revision (for example from `git archive <ref>` unpacked in a scratch directory; `cargo run -p camcraft-app --bin camcraft-cli`), then:
 
 ```sh
-crates/review-card/scripts/collect.sh <camcraft-git-dir> origin/main  <cli-of-main>  out/base
-crates/review-card/scripts/collect.sh <camcraft-git-dir> <pr-head-sha> <cli-of-head> out/head
+bash crates/review-card/scripts/collect.sh <camcraft-git-dir> origin/main  <cli-of-main>  out/base
+bash crates/review-card/scripts/collect.sh <camcraft-git-dir> <pr-head-sha> <cli-of-head> out/head
 ```
 
 Each output tree has the paths of CamCraft: `examples/catalog/<family>/<case>/<case>.nc` (or `refusal.txt`) and `crates/app/tests/golden/**`.

@@ -41,7 +41,7 @@ printf '%s\n' "$STUB_TEXT" > "$name.nc"
 
 fn collect(repo: &Path, rf: &str, cli: &Path, out: &Path, text: &str) {
     let script = concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/collect.sh");
-    let st = Command::new("sh")
+    let st = Command::new("bash")
         .args([script, repo.to_str().unwrap(), rf, cli.to_str().unwrap()])
         .arg(out)
         .env("STUB_TEXT", text)
@@ -150,5 +150,31 @@ fn same_revision_twice_is_class_a() {
     assert_eq!(card.risk, Risk::A);
     assert!(diffs.is_empty());
     assert_eq!(card.counts.total, 2); // the program and the golden
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn an_empty_catalog_is_an_error_not_class_a() {
+    let root = scratch("empty");
+    let repo = root.join("repo");
+    sh(&root, "git", &["init", "-q", repo.to_str().unwrap()]);
+    write(&repo.join("crates/app/tests/golden/a.cl"), "START 0 0 0\n");
+    write(&repo.join("examples/catalog/README.md"), "no cases\n");
+    git(&repo, &["add", "."]);
+    git(&repo, &["commit", "-q", "-m", "one"]);
+    let cli = root.join("camcraft-cli");
+    write(&cli, STUB);
+    let out = root.join("out");
+    let st = Command::new("bash")
+        .args([
+            concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/collect.sh"),
+            repo.to_str().unwrap(),
+            "HEAD",
+            cli.to_str().unwrap(),
+        ])
+        .arg(&out)
+        .status()
+        .unwrap();
+    assert_eq!(st.code(), Some(1));
     std::fs::remove_dir_all(&root).unwrap();
 }

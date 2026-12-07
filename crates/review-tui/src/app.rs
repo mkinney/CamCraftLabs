@@ -24,6 +24,9 @@ pub enum InputKind {
     Question,
 }
 
+/// Most PRs one batch sign takes: the confirmation pane shows them all, without scrolling.
+pub const MAX_BATCH: usize = 6;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Mode {
     Queue,
@@ -302,6 +305,15 @@ impl App {
                 })
                 .collect(),
         };
+        // The confirmation pane does not scroll: a batch must fit on it.
+        if actions.len() > MAX_BATCH {
+            self.message = format!(
+                "{} PRs are marked; sign at most {MAX_BATCH} at once so every line is seen",
+                actions.len()
+            );
+            self.mode = self.back.clone();
+            return;
+        }
         // Show the exact lines first; a bad input is told now, not after `y`.
         match actions
             .iter()
