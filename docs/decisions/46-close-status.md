@@ -1,18 +1,20 @@
-# 46: close #46 with a status line
+## CamCraftLabs#46 - close with a status line (decided partial-scope close)
 
-## Chosen
+**Decided.** Add a status line to `docs/nc-sim.md` and close CamCraftLabs#46 through a PR
+with `Fixes #46`. This is a decided partial-scope close. Step 1 is done. Two of the five
+"Done means" items (agreement with the real control, the owner's test runs) are not met.
+The rest of step 2 is in CamCraftLabs#99. Steps 3 to 5 are in CamCraftLabs#121.
 
-Add a status line to `docs/nc-sim.md` and close #46 through a PR with `Fixes #46`.
-The owner's real-machine runs move to #99. Steps 3 to 5 become future issues.
+**Why.** The audit comment on CamCraftLabs#46
+([issues/46#issuecomment-7486611201](https://github.com/mkinney/CamCraftLabs/issues/46#issuecomment-7486611201))
+recommends CLOSE + FOLLOW-UP. The owner decided the same on the issue: the remaining work
+moves to CamCraftLabs#99 and the issue closes. Only step 1 is on `main`
+(`46-nc-sim-step1.md`). The open items need the owner's machine or new engine work, and
+each has its own issue now.
 
-## Why
+**Dropped.** Keep CamCraftLabs#46 open until the owner's runs exist: this holds a closed
+engine open for an indefinite time and duplicates CamCraftLabs#99. Close it by hand without
+a PR: the close then has no record in `git log`.
 
-The engine work of steps 1 and 2 is on `main` and green. The rest needs the owner's
-machine, not more engine code. #99 lists that work as four items. Issues close only
-through a merged PR.
-
-## Dropped
-
-- Keep #46 open until the owner's runs exist. This blocks a closed engine for an
-  indefinite time and duplicates #99.
-- Close #46 by hand. The repository rule is: close through a merged PR.
+**Cost to change.** Low. Reopen CamCraftLabs#46, or move an item between
+CamCraftLabs#99 and CamCraftLabs#121, and edit the status line in `docs/nc-sim.md`.

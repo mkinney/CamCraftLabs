@@ -26,6 +26,7 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 
 | Issue | Decision | File |
 |---|---|---|
+| CamCraftLabs#46 | nc-sim close: a decided partial-scope close (step 1 done); step 2 in CamCraftLabs#99, steps 3 to 5 in CamCraftLabs#121 | [46-close-status.md](46-close-status.md) |
 | CamCraftLabs#24 | offset-check catalog cases, last slice: four comparison modes (loops, on, rings, inside), boundary kinds `circle`, `sketch` and open sides, direction left free for edge work, drills and threads listed as not an offset, shared findings form; observations for CamCraft's owner recorded, not filed | [24-offset-check-catalog.md](24-offset-check-catalog.md) |
 | CamCraftLabs#6 | ncfacts-extract part 2: `verify` writes ncfacts v0 (extract's output stays a local draft), a recorded run on the public GRBL v1.1 wiki with a local and an API backend, the run merged with the committed grbl data as a CI fixture, and the live CLI output loaded by the Rust loader in CI | [6-ncfacts-extract-part2.md](6-ncfacts-extract-part2.md) |
 | CamCraftLabs#44 | Discord bot: `/machinability` and `/audit` wired in as queued jobs ("working" first, then an edit), real HTTPS attachment download with `ureq`, a test that no attachment stays on disk, test-server steps written and not run | [44-discord-bot-heavy-commands.md](44-discord-bot-heavy-commands.md) |
