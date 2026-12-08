@@ -6,6 +6,10 @@ data: its rules come from [ncfacts](ncfacts.md) (each with document and page) an
 machine from a small machine file. First machine: Tormach 770MX with PathPilot
 (CamCraftLabs#46, step 1: interpreter and limits, comparison with `rs274`, seeded faults).
 
+**Status:** steps 1 and 2 of #46 are done as far as code can do them. The owner's
+real-machine runs are tracked in #99. Steps 3 to 5 (motion model, collision, a second
+control) are future issues.
+
 ## Use
 
 ```sh
