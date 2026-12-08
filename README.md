@@ -11,7 +11,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`findings`](#findings-shared-form) | The one report form that all tools share | nc-lint, cl-check, machinability and the formula checks emit it. Open (CamCraftLabs#34): nc-lint guidance (why, impact, suggest) exists for 2 of 9 hand-written rule sets (FANUC 0i-F, Haas NGC); grbl, grblhal, linuxcnc, mach4, sinumerik-840d, tinyg and tormach-pathpilot (98 rules) and the generated `rules/generated/linuxcnc.toml` (10 rules) still print "no guidance written yet" (108 rules in all); the review-tui and web pages read the JSON form (CamCraftLabs#31, #27) |
 | [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | Merged: 96 controls. More controls and the merge tools remain (CamCraftLabs#2) |
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | In review ([PR #106](https://github.com/mkinney/CamCraftLabs/pull/106); CamCraftLabs#6) |
-| [`camcraft-audit`](#camcraft-audit) | An MCP server that audits posted programs, saved projects and toolpaths | `audit_nc`, `audit_project` (21 rules) and `audit_toolpath` built, in review; headless run against a build recorded (CamCraftLabs#19). A recorded run inside a real CamCraft waits for CamCraft's external-server wiring |
+| [`camcraft-audit`](#camcraft-audit) | An MCP server that audits posted programs, saved projects and toolpaths | `audit_nc`, `audit_project` (28 rules) and `audit_toolpath` built, in review; headless run against a build recorded (CamCraftLabs#19). A recorded run inside a real CamCraft waits for CamCraft's external-server wiring |
 | [`nc-sim`](#nc-sim) | Data-driven simulator of an NC control; first machine Tormach 770MX | Step 1 merged. Steps 2 to 5 remain (CamCraftLabs#46) |
 | [`cl-check`](#cl-check) | Independent gouge check of 3-axis toolpaths | Pilot merged ([report](docs/clcheck-report.md)). Tilt-head 3+2 indexed OpenCAMLib lane and lathe (`cl-check lathe`) merged (CamCraftLabs#22). Simultaneous 4/5-axis (`cl-check multiaxis`, parry3d): first slice merged; catalog cases, project shapes, triage, table-table proof, seeded faults and the fold-in crate `camcraft-clcheck` in review (CamCraftLabs#23, #95) |
 | [`offset-check`](#offset-check) | Independent check of CamCraft's 2D offsets against Clipper2 and i_overlay | Slot case, hard cases, seeded faults and first-part pocket merged; all `2d/*` catalog cases, sketch fixtures and the shared findings form in review (CamCraftLabs#24) |
@@ -143,7 +143,7 @@ Facts are in `data/ncfacts/<control>.jsonl`, one fact for each line, for 96 cont
 
 ### camcraft-audit
 
-An MCP server (stdio) that audits a posted program (`audit_nc`), a saved `.camproj` with its posted program (`audit_project`, 21 rules: tools, operations, setup, feeds and speeds, documentation, posted output) or a toolpath (`audit_toolpath`, over cl-check), and answers in the shared findings form (rule list in the guide). Setup in CamCraft and the headless run: [docs/camcraft-audit.md](docs/camcraft-audit.md).
+An MCP server (stdio) that audits a posted program (`audit_nc`), a saved `.camproj` with its posted program (`audit_project`, 28 rules: tools, operations, setup, feeds and speeds, documentation, posted output) or a toolpath (`audit_toolpath`, over cl-check), and answers in the shared findings form (rule list in the guide). Setup in CamCraft and the headless run: [docs/camcraft-audit.md](docs/camcraft-audit.md).
 
 ```sh
 cargo build --release -p camcraft-audit

@@ -24,6 +24,8 @@ fn a_missing_section_is_reported() {
         &prog,
         &frames(),
         &[op("Pocket1", "pocket")],
+        None,
+        None,
     );
     assert_eq!(f.len(), 1);
     assert_eq!(f[0].rule_id, "PRJ-NC-01");
@@ -42,7 +44,15 @@ fn an_air_heavy_program_is_reported() {
     let prog = crate::nc::read(
         "(OPERATION: P - P)\nG00 X0. Y0. Z25.\nG01 Z5. F600.\nG00 X5000. Y5000. Z25.\n",
     );
-    let f = check("p.camproj", "p.nc", &prog, &frames(), &[op("P", "pocket")]);
+    let f = check(
+        "p.camproj",
+        "p.nc",
+        &prog,
+        &frames(),
+        &[op("P", "pocket")],
+        None,
+        None,
+    );
     assert!(f.iter().any(|f| f.rule_id == "PRJ-NC-02"), "{f:?}");
 }
 
@@ -51,7 +61,15 @@ fn a_retract_that_stops_short_is_reported() {
     let prog = crate::nc::read(
         "(OPERATION: P - P)\nG00 X0. Y0. Z25.\nG01 Z5. F600.\nG00 X1. Y1. Z12.\nG00 X9. Y9. Z12.\n",
     );
-    let f = check("p.camproj", "p.nc", &prog, &frames(), &[op("P", "pocket")]);
+    let f = check(
+        "p.camproj",
+        "p.nc",
+        &prog,
+        &frames(),
+        &[op("P", "pocket")],
+        None,
+        None,
+    );
     assert!(f.iter().any(|f| f.rule_id == "PRJ-NC-03"), "{f:?}");
 }
 
@@ -60,7 +78,15 @@ fn turning_and_inch_programs_are_left_alone() {
     let prog = crate::nc::read(
         "(OPERATION: T - T)\nG20\nG00 X0. Y0. Z25.\nG01 Z0.1 F1.\nG00 X99. Y99. Z25.\n",
     );
-    let f = check("p.camproj", "p.nc", &prog, &frames(), &[op("T", "turning")]);
+    let f = check(
+        "p.camproj",
+        "p.nc",
+        &prog,
+        &frames(),
+        &[op("T", "turning")],
+        None,
+        None,
+    );
     assert!(f.is_empty(), "{f:?}");
     let rotary = crate::nc::read(
         "(OPERATION: T - T)\nG00 X0. Y0. Z25. A0.\nG01 Z5. F600.\nG00 X500. Y500. Z25.\n",
@@ -71,6 +97,8 @@ fn turning_and_inch_programs_are_left_alone() {
         &rotary,
         &frames(),
         &[op("T", "pocket")],
+        None,
+        None,
     );
     assert!(f.is_empty(), "{f:?}");
 }
@@ -84,7 +112,15 @@ fn a_non_milling_kind_is_left_alone_in_a_metric_program() {
     let prog = crate::nc::read(
         "(OPERATION: T - T)\nG21\nG00 X0. Y0. Z25.\nG01 Z5. F600.\nG00 X5000. Y5000. Z12.\n",
     );
-    let f = check("p.camproj", "p.nc", &prog, &frames(), &[op("T", "turning")]);
+    let f = check(
+        "p.camproj",
+        "p.nc",
+        &prog,
+        &frames(),
+        &[op("T", "turning")],
+        None,
+        None,
+    );
     assert!(f.is_empty(), "{f:?}");
 }
 
@@ -99,9 +135,25 @@ fn an_operation_with_its_own_retract_height_is_not_judged() {
     );
     let mut with_retract = op("P", "pocket");
     with_retract.has_retract = true;
-    let f = check("p.camproj", "p.nc", &prog, &frames(), &[with_retract]);
+    let f = check(
+        "p.camproj",
+        "p.nc",
+        &prog,
+        &frames(),
+        &[with_retract],
+        None,
+        None,
+    );
     assert!(f.is_empty(), "{f:?}");
-    let f = check("p.camproj", "p.nc", &prog, &frames(), &[op("P", "pocket")]);
+    let f = check(
+        "p.camproj",
+        "p.nc",
+        &prog,
+        &frames(),
+        &[op("P", "pocket")],
+        None,
+        None,
+    );
     assert!(f.iter().any(|f| f.rule_id == "PRJ-NC-03"), "{f:?}");
 }
 
@@ -129,11 +181,27 @@ fn a_two_setup_project_is_left_alone() {
     let prog = crate::nc::read(
         "(OPERATION: P - P)\nG00 X0. Y0. Z25.\nG01 Z5. F600.\nG00 X5000. Y5000. Z12.\n",
     );
-    let f = check("p.camproj", "p.nc", &prog, &f_frames, &[op("P", "pocket")]);
+    let f = check(
+        "p.camproj",
+        "p.nc",
+        &prog,
+        &f_frames,
+        &[op("P", "pocket")],
+        None,
+        None,
+    );
     assert!(f.is_empty(), "{f:?}");
     // The same program in the single-frame project is reported: the
     // `multi_wcs` guard is what separates the two.
-    let f = check("p.camproj", "p.nc", &prog, &frames(), &[op("P", "pocket")]);
+    let f = check(
+        "p.camproj",
+        "p.nc",
+        &prog,
+        &frames(),
+        &[op("P", "pocket")],
+        None,
+        None,
+    );
     assert!(f.iter().any(|f| f.rule_id == "PRJ-NC-02"), "{f:?}");
 }
 
@@ -146,7 +214,15 @@ fn a_canned_cycle_program_is_left_alone() {
     let prog = crate::nc::read(
         "(OPERATION: P - P)\nG98 G81 X0. Y0. Z5. R25. F600.\nX10.\nX20.\nG00 X5000. Y5000. Z25.\n",
     );
-    let f = check("p.camproj", "p.nc", &prog, &frames(), &[op("P", "drill")]);
+    let f = check(
+        "p.camproj",
+        "p.nc",
+        &prog,
+        &frames(),
+        &[op("P", "drill")],
+        None,
+        None,
+    );
     assert!(f.is_empty(), "{f:?}");
 }
 
@@ -155,19 +231,43 @@ fn a_program_with_g18_or_a_decimal_g_word_is_left_alone() {
     let plane = crate::nc::read(
         "(OPERATION: P - P)\nG18\nG00 X0. Y0. Z25.\nG01 Z5. F600.\nG00 X5000. Y5000. Z12.\n",
     );
-    let f = check("p.camproj", "p.nc", &plane, &frames(), &[op("P", "pocket")]);
+    let f = check(
+        "p.camproj",
+        "p.nc",
+        &plane,
+        &frames(),
+        &[op("P", "pocket")],
+        None,
+        None,
+    );
     assert!(f.is_empty(), "{f:?}");
     let dec = crate::nc::read(
         "(OPERATION: P - P)\nG90 G91.1\nG00 X0. Y0. Z25.\nG01 Z5. F600.\nG00 X5000. Y5000. Z25.\n",
     );
-    let f = check("p.camproj", "p.nc", &dec, &frames(), &[op("P", "pocket")]);
+    let f = check(
+        "p.camproj",
+        "p.nc",
+        &dec,
+        &frames(),
+        &[op("P", "pocket")],
+        None,
+        None,
+    );
     assert!(f.is_empty(), "{f:?}");
     // The same program without the decimal word is reported: the
     // `exact` guard is what separates the two.
     let clean = crate::nc::read(
         "(OPERATION: P - P)\nG90\nG00 X0. Y0. Z25.\nG01 Z5. F600.\nG00 X5000. Y5000. Z25.\n",
     );
-    let f = check("p.camproj", "p.nc", &clean, &frames(), &[op("P", "pocket")]);
+    let f = check(
+        "p.camproj",
+        "p.nc",
+        &clean,
+        &frames(),
+        &[op("P", "pocket")],
+        None,
+        None,
+    );
     assert!(f.iter().any(|f| f.rule_id == "PRJ-NC-02"), "{f:?}");
 }
 
@@ -181,7 +281,15 @@ fn an_r_arc_is_timed_like_the_same_arc_with_i_and_j() {
     for arc in ["G03 X100. Y0. I50. J0.\n", "G03 X100. Y0. R50.\n"] {
         let prog = crate::nc::read(&format!("{head}{arc}{tail}"));
         assert!(prog.exact);
-        let f = check("p.camproj", "p.nc", &prog, &frames(), &[op("P", "pocket")]);
+        let f = check(
+            "p.camproj",
+            "p.nc",
+            &prog,
+            &frames(),
+            &[op("P", "pocket")],
+            None,
+            None,
+        );
         assert!(f.is_empty(), "{arc}: {f:?}");
     }
 }
@@ -198,7 +306,15 @@ fn a_g91_program_is_read_like_the_same_moves_in_g90() {
     for text in [abs, inc] {
         let prog = crate::nc::read(text);
         assert!(prog.exact);
-        let f = check("p.camproj", "p.nc", &prog, &frames(), &[op("P", "pocket")]);
+        let f = check(
+            "p.camproj",
+            "p.nc",
+            &prog,
+            &frames(),
+            &[op("P", "pocket")],
+            None,
+            None,
+        );
         assert!(f.is_empty(), "{text}: {f:?}");
     }
 }

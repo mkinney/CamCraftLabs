@@ -28,24 +28,31 @@ The answer has a markdown text in `content` (at most 200 findings, most serious 
 | `PRJ-TOOL-03` | note | a tool is defined and no operation uses it |
 | `PRJ-TOOL-04` | will fail | a milling or drilling tool has no diameter or no flute length |
 | `PRJ-OPS-01` | will fail | an operation's stepdown is deeper than the tool's flute length |
-| `PRJ-OPS-02` | costly | a finishing operation runs before the roughing operation of its pair on the same source (`profile_rough`/`profile_finish`, `groove_rough`/`groove_finish`, `pocket3d`/`finish3d`); only checked when the project has at most one setup, since an operation does not record its setup |
+| `PRJ-OPS-02` | costly | a finishing operation runs before the roughing operation of its pair on the same source (`profile_rough`/`profile_finish`, `groove_rough`/`groove_finish`, `pocket3d`/`finish3d`); with several setups the pair is compared only inside one setup (the operation's own `setup`), and an operation that names no setup is left out |
 | `PRJ-SET-01` | will fail | the project has operations and no stock |
 | `PRJ-SET-02` | will fail | the part is inside none of the stocks (only box stocks with no rotation are compared; silent if any stock is of another shape) |
 | `PRJ-SET-03` | will fail | a setup names a stock that the project does not have |
 | `PRJ-FS-01` | will fail | a spinning tool has no usable `rpm` or `feed` (missing, zero or negative); cites the `spindle-speed-feed` formula record |
 | `PRJ-FS-02` | costly | an end mill, ball nose, bull nose, taper or thread mill has no flute count, so a feed per tooth cannot be found |
 | `PRJ-FS-03` | will fail | an operation's `feed` or `plunge_feed` is zero, negative or not a number |
+| `PRJ-FS-04` | will fail | a spinning tool's `rpm` is outside the machine's `spindle_min` to `spindle_max`; only checked when the project mounts a machine that states a range |
+| `PRJ-FS-05` | will fail | an operation's `feed` is above the machine's fastest linear-axis feed, or its `plunge_feed` above the Z axis' feed; only checked when the project mounts a machine whose axes state feeds |
 | `PRJ-OPS-03` | costly | an operation of a kind with a `stepover` (pocket, adaptive, face, slot, circular, 3D finish and the multi-axis finishes) steps over more than the tool's diameter |
 | `PRJ-TOOL-05` | will fail | a 2D operation reaches deeper (resolved `top_z` - `bottom_z`) than the tool's flute length: the shank or holder would run into the work |
+| `PRJ-TOOL-06` | will fail | a tool's number is outside the machine's tool-table range (1 to `max_tool_number`); only checked when the project mounts a machine that states `max_tool_number` - the changer capacity (`tool_count`) is not the number range, and the audit does not read it |
+| `PRJ-SET-05` | will fail, or a note | two setups of one combined program post at the same work offset word while the part sits differently in them (their own placement, a `part_alignment` one states and the other does not, or the work-offset entity they name); will fail when the post runs straight on between setups (`between_setups: "continue"`), a note when it stops there (CamCraft's default `pause`, M0, or `optional-stop`, M1: the operator sets the offset again at the stop); off when the post writes one file per setup or per operation |
+| `PRJ-SET-06` | will fail | the project's unit (`units`: absent is mm, `in` is inch) and the unit the posted program states (`G20`/`G21`) disagree |
 | `PRJ-OPS-04` | costly | an operation's cached moves never bring the tool to or below the top of the stock at a cutting rate: it cuts air |
 | `PRJ-OPS-05` | costly | an operation's resolved clearance height is below the top of the stock: its rapid travel runs through unmachined material |
 | `PRJ-SET-04` | will fail | a setup names a work offset the project does not define (only checked when the project defines work offsets at all) |
 | `PRJ-DOC-01` | costly | operation names duplicated or empty |
+| `PRJ-DOC-02` | costly | the project's program number (`program.number`) and the program's O word disagree; a project that states no number states nothing to compare (the post then writes O0001) |
+| `PRJ-DOC-03` | costly | an operation's posted section carries only its name, with no comment after it; each section belongs to the longest project operation name it matches |
 | `PRJ-NC-01` | will fail | an operation has no `(OPERATION: ...)` section in the posted program (given as `nc`): its cut is missing from the part |
 | `PRJ-NC-02` | costly | the posted program spends far more time in the air (rapids and feed moves above the stock top) than cutting; the rapid is estimated at a nominal 5000 mm/min when the program states none |
 | `PRJ-NC-03` | costly | a retract hop of the posted program stops below the operation's clearance height |
 
-`PRJ-NC-02` and `-03` run only for plain 3-axis milling programs: a rotary word, `G20`, an unread stock, an operation kind outside the milling set, a program the NC reader does not model exactly (a canned cycle, `G18`/`G19`, an unknown or decimal G word such as `G91.1`), or a project with more than one `wcs` entity (its posted frame is not known) turns them off (the decision file has the measurements).
+`PRJ-NC-02` and `-03` run only for plain 3-axis milling programs: a rotary word, `G20`, an unread stock, an operation kind outside the milling set, a program the NC reader does not model exactly (a canned cycle, `G18`/`G19`, an unknown or decimal G word such as `G91.1`, a `G91` block that establishes the program's first position), or a project with more than one `wcs` entity (its posted frame is not known) turns them off (the decision file has the measurements).
 
 A request line is read with a bound of 16 MiB; a longer one gets `-32600` and its rest is dropped unread into memory.
 
@@ -82,4 +89,4 @@ A refused post is CamCraft's verdict on the project: it is recorded, and the pro
 
 ## Tests
 
-`cargo test -p camcraft-audit`: a fake CamCraft session over the real binary (handshake as CamCraft does it, name and schema checks like CamCraft's), seeded faults for each rule, and a clean-catalog check: `CAMCRAFT_CATALOG=<dir with .camproj files> cargo test -p camcraft-audit --test project catalog`. The catalog check audits each project with its posted program when one is beside it, and skips a project whose post was refused (`refusal.txt`). On 2026-12-07 all 26 catalog projects of CamCraft main 15cbe5f gave no finding. The driver script has its own unit tests over stub binaries: `python3 -m unittest discover -s tests -t .` in `pilot/camcraft-audit` (CI runs them).
+`cargo test -p camcraft-audit`: a fake CamCraft session over the real binary (handshake as CamCraft does it, name and schema checks like CamCraft's), seeded faults for each rule, and a clean-catalog check: `CAMCRAFT_CATALOG=<dir with .camproj files> cargo test -p camcraft-audit --test project catalog`. The catalog check audits each project with its posted program when one is beside it, and skips a project whose post was refused (`refusal.txt`). On 2026-12-07 all 26 catalog projects of CamCraft main 15cbe5f gave no finding; on 2026-12-08 all 19 catalog projects of CamCraft main bd6c63e (18 with a posted program) gave no finding under the 28 rules. The driver script has its own unit tests over stub binaries: `python3 -m unittest discover -s tests -t .` in `pilot/camcraft-audit` (CI runs them).
