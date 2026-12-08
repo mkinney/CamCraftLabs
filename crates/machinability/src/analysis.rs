@@ -5,7 +5,7 @@ use crate::brep::Brep;
 use crate::geom::{Mesh, V};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label};
-use crate::{corners, holes, stock, walls};
+use crate::{corners, holes, small, stock, tubes, walls};
 use findings::{Finding, Report, Severity};
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -55,6 +55,15 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     hits.extend(access::setups_hit(&rules, brep, &set, s));
     hits.extend(walls::deep(&rules, brep, &mesh, &acc, s));
     hits.extend(walls::thin(&rules, brep, &mesh, &acc, s));
+    hits.extend(tubes::thin(&rules, brep, &mesh, &acc, s));
+    let small_hits = small::check(&rules, brep, &mesh, &acc, s);
+    // A tool cannot get beside the walls of a feature that is narrower than the tool: the small
+    // feature finding says it, so the same faces are not also reported as an undercut.
+    let small_faces: Vec<usize> = small_hits.iter().flat_map(|h| h.faces.clone()).collect();
+    hits.retain(|h| {
+        h.finding.rule_id != "MACH-UNDERCUT" || !h.faces.iter().all(|f| small_faces.contains(f))
+    });
+    hits.extend(small_hits);
     hits.extend(holes::check(&rules, brep, s));
     hits.extend(stock::check(&rules, brep, s));
     for h in &mut hits {
