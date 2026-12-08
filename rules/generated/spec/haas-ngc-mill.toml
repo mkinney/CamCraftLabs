@@ -95,6 +95,25 @@ suggest = [
 clean = "G41 D1 G01 X1. F10.\n"
 fault = "G41 G01 X1. F10.\n"
 
+# An arc is given by its centre (I/J/K) or by its radius R, not both (workbook p.41).
+[[rule]]
+id = "HAAS-NGC-MILL-07"
+predicate = "claims"
+page = 41
+claims = [
+  { subject = "G02", predicate = "conflicts_with", object = "mixing I/J/K and R in the same block", page = 41 },
+  { subject = "G03", predicate = "conflicts_with", object = "mixing I/J/K and R in the same block", page = 41 },
+]
+check = { kind = "words_together", triggers = ["G02", "G03"], when = "motion", first = ["R"], second = ["I", "J", "K"] }
+impact = "will_fail"
+why = "An arc is described either by its centre (I/J/K) or by its radius R. With both, the control alarms or picks one, and the arc may be a different one than you meant."
+suggest = [
+  { fix = "Keep I/J/K and remove R.", trade_off = "I/J/K are exact for any arc, including a full circle; the numbers are harder to read." },
+  { fix = "Keep R and remove I/J/K.", trade_off = "Easier to read; not valid for a full circle, and the sign of R picks the short or the long arc." },
+]
+clean = "G90\nG01 X1. Y0. F10.\nG02 X0. Y1. R1.\n"
+fault = "G90\nG01 X1. Y0. F10.\nG02 X0. Y1. R1. I1. J1.\n"
+
 # The limit claim (cited at the workbook page) says R cannot make a full circle.
 [[rule]]
 id = "HAAS-NGC-MILL-08"
