@@ -2,7 +2,11 @@
 //! the order of operations. Provenance: our own checks on the project's own
 //! data; the file layout is read from CamCraft's catalog projects (stock
 //! `box` with its translation at the centre of x and y and the bottom in z;
-//! `setup.stock`, `setup.wcs`; `operation.order`, `operation.src`).
+//! `setup.stock`, `setup.wcs`, `setup.work_offset`; `operation.order`,
+//! `operation.src`, `operation.setup`; the post options `per_op_files` and
+//! `post_options.between_setups`).
+
+use std::collections::BTreeMap;
 
 use findings::{Finding, Severity};
 use serde_json::Value;
@@ -40,8 +44,10 @@ fn identity(e: &Value) -> bool {
     at_origin && unrotated(e)
 }
 
-/// The findings of the setup and operation-order rules.
-pub fn check(label: &str, entities: &[Value]) -> Vec<Finding> {
+/// The findings of the setup and operation-order rules. `doc` is the whole
+/// project file: the work-offset rule reads its post options, since one file
+/// per setup or per operation puts the setups in separate programs.
+pub fn check(label: &str, entities: &[Value], doc: &Value) -> Vec<Finding> {
     let ops: Vec<&Value> = entities
         .iter()
         .filter(|e| kind_of(e) == "operation")
@@ -75,13 +81,146 @@ pub fn check(label: &str, entities: &[Value]) -> Vec<Finding> {
             out.push(build(label, setup_wcs(setup, name)));
         }
     }
-    // The operation does not record its setup, so `order` is only comparable
-    // when the project has at most one setup.
-    let setups = entities.iter().filter(|e| kind_of(e) == "setup").count();
-    if setups <= 1 {
-        out.extend(order(label, &ops));
+    out.extend(work_offset_conflict(label, entities, doc));
+    // With one setup or none, every operation runs in it and `order` is
+    // comparable across the project; with several, an operation's own
+    // `setup` says which one it runs in, and only operations of the same
+    // setup are compared (one with no setup is left out, never guessed).
+    let setups: Vec<&Value> = entities.iter().filter(|e| kind_of(e) == "setup").collect();
+    out.extend(order(label, &ops, setups.len() > 1));
+    out
+}
+
+/// Two setups of one combined program posting at the same work offset while
+/// the part sits differently in them (PRJ-SET-05): the second setup's
+/// coordinates then run against an origin that is not its own. The effective
+/// word is the setup's picked `work_offset`, or its `wcs` name when that name
+/// is the G word itself (what the catalog writes); a setup that picked none
+/// and names no G word is left out. Setups posted as their own files
+/// (`per_op_files`, or `between_setups` = `"file-per-setup"`) never share a
+/// program, and the rule stays off for them.
+fn work_offset_conflict(label: &str, entities: &[Value], doc: &Value) -> Vec<Finding> {
+    // The severity reads the stop the post writes between setups:
+    // `"continue"` runs the whole program into the next setup with no stop
+    // (a refusal); CamCraft's default `"pause"` (M0) and `"optional-stop"`
+    // (M1) stop the program there, where the operator re-clamps and can set
+    // the work offset again (a note).
+    let between = doc["post_options"]["between_setups"].as_str();
+    if doc["per_op_files"].as_bool() == Some(true) || between == Some("file-per-setup") {
+        return Vec::new();
+    }
+    let (severity, why) = if between == Some("continue") {
+        (
+            Severity::WillFail,
+            "One combined program runs every setup against one work offset with no stop between them; when the part sits differently in two setups at the same offset, the second setup's coordinates cut against an origin that is not its own.".to_string(),
+        )
+    } else {
+        (
+            Severity::Note,
+            "The program stops between setups (CamCraft's default `pause`, M0, or `optional-stop`, M1), so the operator re-clamps and can set the work offset again at the stop; if the offset is not set again there, the second setup's coordinates cut against an origin that is not its own.".to_string(),
+        )
+    };
+    let setups: Vec<&Value> = entities.iter().filter(|e| kind_of(e) == "setup").collect();
+    if setups.len() < 2 {
+        return Vec::new();
+    }
+    let mut by_word: BTreeMap<&str, Vec<&&Value>> = BTreeMap::new();
+    for setup in &setups {
+        if let Some(word) = work_offset_word(setup) {
+            by_word.entry(word).or_default().push(setup);
+        }
+    }
+    let mut out = Vec::new();
+    for (word, group) in &by_word {
+        if group.len() < 2 {
+            continue;
+        }
+        for (i, a) in group.iter().enumerate() {
+            for b in &group[i + 1..] {
+                if placements_differ(a, b, entities) {
+                    let an = a["name"].as_str().unwrap_or("(unnamed setup)");
+                    let bn = b["name"].as_str().unwrap_or("(unnamed setup)");
+                    out.push(build(label, Spec {
+                        rule: "PRJ-SET-05",
+                        severity,
+                        what: format!("setups `{an}` and `{bn}` post at {word} but the part sits differently in them"),
+                        detail: format!("setups {an}, {bn}"),
+                        why: why.clone(),
+                        values: Some((format!("both at {word}"), "one setup per posted offset word".into())),
+                        fixes: vec![
+                            ("Give one of the setups its own work offset.", "The control's offset table carries one more entry."),
+                            ("Post the setups as their own files.", "One program per setup to load and to run."),
+                        ],
+                    }));
+                }
+            }
+        }
     }
     out
+}
+
+/// The offset word a setup posts at: its picked `work_offset`, or its `wcs`
+/// name when the name is a G word (the catalog names its work offsets that
+/// way). None when the setup states no word of its own.
+fn work_offset_word(setup: &Value) -> Option<&str> {
+    setup["setup"]["work_offset"]
+        .as_str()
+        .filter(|w| is_g_word(w))
+        .or_else(|| {
+            let wcs = setup["setup"]["wcs"].as_str()?;
+            is_g_word(wcs).then_some(wcs)
+        })
+}
+
+fn is_g_word(word: &str) -> bool {
+    let mut chars = word.chars();
+    matches!(chars.next(), Some(c) if c == 'G' || c == 'g') && chars.all(|c| c.is_ascii_digit())
+}
+
+/// True when the two setups place the part differently, as far as the file
+/// says: their own translation or rotation, a `part_alignment` one states and
+/// the other does not (or states a different one), or the translation of the
+/// work-offset entity they each name. Setups the file places identically -
+/// or that state nothing that differs - are the same placement.
+fn placements_differ(a: &&Value, b: &&Value, entities: &[Value]) -> bool {
+    if !same_placement(&a["translation"], &b["translation"])
+        || !same_placement(&a["rotation"], &b["rotation"])
+    {
+        return true;
+    }
+    let (aa, bb) = (
+        a["setup"]["part_alignment"].as_object(),
+        b["setup"]["part_alignment"].as_object(),
+    );
+    if aa != bb {
+        return true;
+    }
+    let wcs_a = a["setup"]["wcs"].as_str();
+    let wcs_b = b["setup"]["wcs"].as_str();
+    if wcs_a != wcs_b {
+        let ta = wcs_a.and_then(|n| entity_translation(entities, n));
+        let tb = wcs_b.and_then(|n| entity_translation(entities, n));
+        if let (Some(x), Some(y)) = (ta, tb)
+            && !same_placement(x, y)
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn same_placement(a: &Value, b: &Value) -> bool {
+    match (a.as_array(), b.as_array()) {
+        (Some(x), Some(y)) => x == y,
+        _ => a == b,
+    }
+}
+
+fn entity_translation<'a>(entities: &'a [Value], name: &str) -> Option<&'a Value> {
+    entities
+        .iter()
+        .find(|e| e["name"].as_str() == Some(name))?
+        .get("translation")
 }
 
 fn no_stock() -> Spec<'static> {
@@ -198,24 +337,29 @@ fn part_outside(
 
 /// A finishing operation that runs before the roughing operation of its pair on
 /// the same source: the roughing pass then cuts into the finished surface.
-fn order(label: &str, ops: &[&Value]) -> Vec<Finding> {
-    fn info(o: &Value) -> Option<(i64, &str, &str, &str)> {
+fn order(label: &str, ops: &[&Value], per_setup: bool) -> Vec<Finding> {
+    fn info(o: &Value) -> Option<(i64, &str, &str, &str, Option<&str>)> {
         Some((
             o["operation"]["order"].as_i64()?,
             param_kind(o)?,
             src_name(o).unwrap_or(""),
             o["name"].as_str().unwrap_or("(unnamed operation)"),
+            o["operation"]["setup"].as_str(),
         ))
     }
     let all: Vec<_> = ops.iter().filter_map(|o| info(o)).collect();
     let mut out = Vec::new();
     for (rough_kind, finish_kind) in ROUGH_THEN_FINISH {
-        for (fo, fk, fsrc, fname) in &all {
+        for (fo, fk, fsrc, fname, fsetup) in &all {
             if *fk != finish_kind {
                 continue;
             }
-            for (ro, rk, rsrc, rname) in &all {
-                if *rk == rough_kind && rsrc == fsrc && ro > fo {
+            for (ro, rk, rsrc, rname, rsetup) in &all {
+                if *rk == rough_kind
+                    && rsrc == fsrc
+                    && ro > fo
+                    && (!per_setup || (fsetup.is_some() && fsetup == rsetup))
+                {
                     out.push(build(label, Spec {
                         rule: "PRJ-OPS-02",
                         severity: Severity::Costly,

@@ -11,14 +11,14 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`findings`](#findings-shared-form) | The one report form that all tools share | nc-lint, cl-check, machinability and the formula checks emit it. Open (CamCraftLabs#34): nc-lint guidance (why, impact, suggest) exists for 2 of 9 hand-written rule sets (FANUC 0i-F, Haas NGC); grbl, grblhal, linuxcnc, mach4, sinumerik-840d, tinyg and tormach-pathpilot (98 rules) and the generated `rules/generated/linuxcnc.toml` (10 rules) still print "no guidance written yet" (108 rules in all); the review-tui and web pages read the JSON form (CamCraftLabs#31, #27) |
 | [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | Merged: 96 controls. More controls and the merge tools remain (CamCraftLabs#2) |
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | In review ([PR #106](https://github.com/mkinney/CamCraftLabs/pull/106); CamCraftLabs#6) |
-| [`camcraft-audit`](#camcraft-audit) | An MCP server that audits posted programs, saved projects and toolpaths | `audit_nc`, `audit_project` (21 rules) and `audit_toolpath` built, in review; headless run against a build recorded (CamCraftLabs#19). A recorded run inside a real CamCraft waits for CamCraft's external-server wiring |
+| [`camcraft-audit`](#camcraft-audit) | An MCP server that audits posted programs, saved projects and toolpaths | `audit_nc`, `audit_project` (28 rules) and `audit_toolpath` built, in review; headless run against a build recorded (CamCraftLabs#19). A recorded run inside a real CamCraft waits for CamCraft's external-server wiring |
 | [`nc-sim`](#nc-sim) | Data-driven simulator of an NC control; first machine Tormach 770MX | Step 1 merged. Steps 2 to 5 remain (CamCraftLabs#46) |
 | [`cl-check`](#cl-check) | Independent gouge check of 3-axis toolpaths | Pilot merged ([report](docs/clcheck-report.md)). Tilt-head 3+2 indexed OpenCAMLib lane and lathe (`cl-check lathe`) merged (CamCraftLabs#22). Simultaneous 4/5-axis (`cl-check multiaxis`, parry3d): first slice merged; catalog cases, project shapes, triage, table-table proof, seeded faults and the fold-in crate `camcraft-clcheck` in review (CamCraftLabs#23, #95) |
 | [`offset-check`](#offset-check) | Independent check of CamCraft's 2D offsets against Clipper2 and i_overlay | Slot case, hard cases, seeded faults and first-part pocket merged; all `2d/*` catalog cases, sketch fixtures and the shared findings form in review (CamCraftLabs#24) |
 | [`never-crash`](#never-crash) | Property and fuzz tests for CamCraft's never-crash rule | Merged, runs nightly (CamCraftLabs#25) |
 | [`mutation-check`](#mutation-check) | Asks whether the tests of a CamCraft PR would notice a wrong changed line | Merged (CamCraftLabs#55) |
 | [`hygiene`](#hygiene) | Links, spelling, licences, advisories and semver checks over a CamCraft ref | Merged, with a [baseline report](docs/hygiene-baseline.md) (CamCraftLabs#56) |
-| [`refs`, `formulas`](#refs-and-formulas) | Open-access references and published formulas as data, with a crate and a harness against CamCraft's functions | Parts 1 to 3 done (`refs` BibTeX import, export, merge, PDF import, audit in CI). RIS and CSL-JSON and the guide remain (CamCraftLabs#94) |
+| [`refs`, `formulas`](#refs-and-formulas) | Open-access references and published formulas as data, with a crate and a harness against CamCraft's functions | Done for references (BibTeX, RIS, PDF and CSL-JSON import; BibTeX and CSL-JSON export; merge; audit in CI) and the bring-your-own-library guide (CamCraftLabs#20, CamCraftLabs#94) |
 | [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill | First check set, picture and local page; no interactive web page yet (CamCraftLabs#33) |
 | [`review-card`, `review-tui`](#review-card-and-review-tui) | Evidence card of a CamCraft PR and a terminal UI for merge decisions | Part 1 and a dry-run TUI merged (CamCraftLabs#31) |
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) | Live: [craftydevs.org/camcraft/labs/support/](https://craftydevs.org/camcraft/labs/support/) (evaluation build; CamCraftLabs#39, CamCraftLabs#88) |
@@ -143,7 +143,7 @@ Facts are in `data/ncfacts/<control>.jsonl`, one fact for each line, for 96 cont
 
 ### camcraft-audit
 
-An MCP server (stdio) that audits a posted program (`audit_nc`), a saved `.camproj` with its posted program (`audit_project`, 21 rules: tools, operations, setup, feeds and speeds, documentation, posted output) or a toolpath (`audit_toolpath`, over cl-check), and answers in the shared findings form (rule list in the guide). Setup in CamCraft and the headless run: [docs/camcraft-audit.md](docs/camcraft-audit.md).
+An MCP server (stdio) that audits a posted program (`audit_nc`), a saved `.camproj` with its posted program (`audit_project`, 28 rules: tools, operations, setup, feeds and speeds, documentation, posted output) or a toolpath (`audit_toolpath`, over cl-check), and answers in the shared findings form (rule list in the guide). Setup in CamCraft and the headless run: [docs/camcraft-audit.md](docs/camcraft-audit.md).
 
 ```sh
 cargo build --release -p camcraft-audit
@@ -219,13 +219,16 @@ hygiene/run-all.sh <camcraft-clone> <ref> <out>
 
 ```sh
 target/release/refs import-bib mine.bib > mine.jsonl     # BibTeX to refs; entries with no DOI, arXiv id or ISBN are named and skipped (exit 1)
+target/release/refs import-ris mine.ris > mine.jsonl     # RIS to refs; records with no DOI, arXiv id or ISBN are named and skipped (exit 1)
+target/release/refs import-csl mine.csl.json > mine.jsonl # CSL-JSON to refs; items with no public citation are named and skipped (exit 1)
 target/release/refs import-pdf papers/ > mine.jsonl      # a folder of PDFs to refs; metadata only; files left out are named (exit 1)
 target/release/refs export-bib data/refs/refs.jsonl      # refs to BibTeX
+target/release/refs export-csl data/refs/refs.jsonl      # refs to CSL-JSON
 target/release/refs merge a.jsonl b.jsonl > merged.jsonl # by DOI, arXiv id or ISBN; keeps all claims, prints DISAGREE lines (exit 1)
 target/release/refs audit data/refs/refs.jsonl           # clean room, private data, citations, copied text (exit 1 on a finding)
 ```
 
-Remains: RIS and CSL-JSON import and export, and the bring-your-own-library guide (CamCraftLabs#94). Fields and rules: [docs/refs.md](docs/refs.md).
+Use your own library with [docs/bring-your-own-library.md](docs/bring-your-own-library.md). Fields and rules: [docs/refs.md](docs/refs.md). Formula extraction with page citations stays separate (CamCraftLabs#134).
 
 ### review-card and review-tui
 
