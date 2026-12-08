@@ -69,6 +69,11 @@ pub struct Frames {
     /// has no `wcs` entity, or more than one: an operation does not record
     /// its setup, so the offset of a multi-`wcs` project is not known.
     pub wcs: Option<[f64; 3]>,
+    /// True when the project has more than one `wcs` entity: which offset
+    /// the posted program ran at is not known, so the posted time and
+    /// retract checks stay off for it (`crate::posted`); judging them at
+    /// the part frame would compare program Z with the wrong stock top.
+    pub multi_wcs: bool,
 }
 
 impl Frames {
@@ -108,6 +113,7 @@ impl Frames {
             stock,
             model,
             wcs: if wcs.len() == 1 { Some(wcs[0]) } else { None },
+            multi_wcs: wcs.len() > 1,
         }
     }
 
@@ -181,6 +187,12 @@ mod tests {
             json!({ "kind": "wcs", "translation": [0.0, 0.0, 1.0] }),
             json!({ "kind": "wcs", "translation": [0.0, 0.0, 2.0] }),
         ];
-        assert!(Frames::new(&ents).wcs.is_none());
+        let f = Frames::new(&ents);
+        assert!(f.wcs.is_none());
+        assert!(f.multi_wcs);
+        // A single `wcs`, or none at all, is not multi: the offset is the
+        // one `wcs` carries, or the part frame itself.
+        assert!(!Frames::new(&ents[..1]).multi_wcs);
+        assert!(!Frames::new(&[]).multi_wcs);
     }
 }

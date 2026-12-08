@@ -4,10 +4,10 @@ An MCP server (stdio, JSON-RPC 2.0, protocol 2025-06-18, no SDK) that audits pos
 
 ```sh
 cargo build --release -p camcraft-audit
-target/release/camcraft-audit mcp [--root <dir>] [--rules-dir <dir>]
+target/release/camcraft-audit mcp [--root <dir>] [--rules-dir <dir>] [--harness <file>]
 ```
 
-`--root` limits the files that the tools read to one directory (use it). `--rules-dir` adds nc-lint rule files (`*.toml`) to the three that are built in (`fanuc-0if-mc`, `grbl`, `haas-ngc-mill`).
+`--root` limits the files that the tools read to one directory (use it). `--rules-dir` adds nc-lint rule files (`*.toml`) to the three that are built in (`fanuc-0if-mc`, `grbl`, `haas-ngc-mill`). `--harness` is the `audit_toolpath` harness: a TOML file with one `[harness]` table (the pilot containers of `pilot/clcheck/containers.sh` by default); a case file whose `[harness]` is not the operator's is refused.
 
 ## Tools
 
@@ -15,7 +15,7 @@ target/release/camcraft-audit mcp [--root <dir>] [--rules-dir <dir>]
 |---|---|---|
 | `audit_nc` | `control` (one of the built-in or added controls), and exactly one of `program` (the text) or `path` (a `.nc`, `.gcode`, `.ngc`, `.tap` or `.txt` file) | nc-lint findings: line, why, manual and page, suggestions |
 | `audit_project` | `path` of a saved `.camproj`, and optionally `nc` (the program the project posted: a `.nc`, `.gcode`, `.ngc`, `.tap` or `.txt` file) | project findings, plus the posted-output findings when `nc` is given (rules below) |
-| `audit_toolpath` | `cases` (a TOML case file in cl-check's format, `pilot/clcheck/cases.toml`), `camcraft` (a CamCraft checkout the case paths point into), and optionally `case` (a name filter), `sim` (default off) | gouge and leftover-stock findings in the same form (cl-check, CamCraftLabs#21); the oracles run in containers on the local docker host (`pilot/clcheck/containers.sh`), so without them the call is an error. A `host` argument is refused: the tool never takes a host from the call |
+| `audit_toolpath` | `cases` (a TOML case file in cl-check's format, `pilot/clcheck/cases.toml`), `camcraft` (a CamCraft checkout the case paths point into), and optionally `case` (a name filter), `sim` (default off) | gouge and leftover-stock findings in the same form (cl-check, CamCraftLabs#21); the oracles run in containers on the local docker host (`pilot/clcheck/containers.sh`), so without them the call is an error. A `host` argument is refused: the tool never takes a host from the call. The case file's `[harness]` must be the operator's (the pilot containers by default; the server's `--harness` file replaces them): a case file that names other containers or paths is refused |
 
 The answer has a markdown text in `content` (at most 200 findings, most serious first) and the full report in `structuredContent` (`schema_version` 1, the JSON form of `findings::Report`). A failed audit (unknown control, unreadable file) is a result with `isError: true`; only a bad argument shape is a JSON-RPC error.
 
@@ -45,7 +45,7 @@ The answer has a markdown text in `content` (at most 200 findings, most serious 
 | `PRJ-NC-02` | costly | the posted program spends far more time in the air (rapids and feed moves above the stock top) than cutting; the rapid is estimated at a nominal 5000 mm/min when the program states none |
 | `PRJ-NC-03` | costly | a retract hop of the posted program stops below the operation's clearance height |
 
-`PRJ-NC-02` and `-03` run only for plain 3-axis milling programs: a rotary word, `G20`, an unread stock, or any operation kind outside the milling set turns them off (the decision file has the measurements).
+`PRJ-NC-02` and `-03` run only for plain 3-axis milling programs: a rotary word, `G20`, an unread stock, an operation kind outside the milling set, a program the NC reader does not model exactly (a canned cycle, `G18`/`G19`, an unknown or decimal G word such as `G91.1`), or a project with more than one `wcs` entity (its posted frame is not known) turns them off (the decision file has the measurements).
 
 A request line is read with a bound of 16 MiB; a longer one gets `-32600` and its rest is dropped unread into memory.
 

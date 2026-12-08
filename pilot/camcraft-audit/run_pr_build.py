@@ -105,6 +105,28 @@ def work_relative(file, work_dir):
     return rel if not rel.startswith(os.pardir + os.sep) and rel != os.pardir else file
 
 
+def source_relative(doc, work_dir):
+    """A finding's `source` recorded without an absolute path: the source of
+    a posted finding is the program's path plus a label, and the program
+    lives in the work directory (a run from a home directory must not commit
+    a private path). A source that is not an absolute path is kept as it is."""
+    if not doc or not doc.startswith("/"):
+        return doc
+    return work_relative(doc, work_dir)
+
+
+def cli_relative(cmd):
+    """The `--camcraft` value recorded without a private path: relative to
+    the current directory when it is under it, the file's own name
+    otherwise."""
+    if not os.path.isabs(cmd):
+        return cmd
+    rel = os.path.relpath(cmd)
+    if rel.startswith(os.pardir + os.sep) or rel == os.pardir:
+        return os.path.basename(cmd)
+    return rel
+
+
 def run_project(cli, audit, project, projects_dir, work_dir, control):
     """One project through CamCraft and back through the audit server."""
     rel = os.path.relpath(project, projects_dir)
@@ -160,7 +182,7 @@ def audit_result(result, work_dir):
             "what": f.get("what"),
             "file": work_relative((f.get("location") or {}).get("file"), work_dir),
             "line": (f.get("location") or {}).get("line"),
-            "source": (why.get("source") or {}).get("document"),
+            "source": source_relative((why.get("source") or {}).get("document"), work_dir),
         })
     count = len(findings)
     text = ""
@@ -232,7 +254,7 @@ def main(argv=None):
 
     record = {
         "driver": "pilot/camcraft-audit/run_pr_build.py",
-        "camcraft_cli": args.camcraft,
+        "camcraft_cli": cli_relative(args.camcraft),
         "camcraft_version": version,
         "note": args.note,
         "control": args.control,

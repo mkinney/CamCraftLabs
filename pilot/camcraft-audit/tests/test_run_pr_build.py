@@ -71,6 +71,14 @@ class DriverTest(unittest.TestCase):
         self.assertEqual(first["audit_nc"]["findings"][0]["file"], "a.nc")
         self.assertEqual(first["audit_project"]["findings"][0]["file"], "a.camproj")
         self.assertFalse(os.path.isabs(first["audit_nc"]["findings"][0]["file"]))
+        # The posted finding's source names the program the project posted,
+        # by its absolute work path; the record must carry it relative too,
+        # and the `--camcraft` value must not be an absolute private path.
+        self.assertEqual(
+            first["audit_project"]["findings"][0]["source"],
+            "a.nc (the program the project posted)",
+        )
+        self.assertFalse(os.path.isabs(record["camcraft_cli"]))
         with open(os.path.join(self.out, "pr-build.txt")) as fh:
             text = fh.read()
         self.assertIn("STUB-NC-01", text)

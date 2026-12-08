@@ -2,6 +2,7 @@
 //! `isError: true` and a text (MCP 2025-06-18, Tools); only an unknown tool or
 //! a bad argument shape is a JSON-RPC error. Provenance: the public MCP specification.
 
+use cl_check::case::Harness;
 use findings::{Finding, Report};
 use serde_json::{Value, json};
 
@@ -19,6 +20,9 @@ pub struct BadParams(pub String);
 pub struct Server {
     pub rules: Rules,
     pub access: Access,
+    /// The operator's harness for `audit_toolpath`: the containers and the
+    /// paths inside them that a case file's `[harness]` must match.
+    pub harness: Harness,
 }
 
 impl Server {
@@ -55,7 +59,7 @@ impl Server {
             },
             {
                 "name": "audit_toolpath",
-                "description": "Check that a posted toolpath does not gouge the part and leaves the expected stock (cl-check). `cases` is a TOML case file and `camcraft` a CamCraft checkout the case paths point into; the oracles run in containers on this machine's docker host. Needs the cl-check pilot containers (pilot/clcheck/containers.sh).",
+                "description": "Check that a posted toolpath does not gouge the part and leaves the expected stock (cl-check). `cases` is a TOML case file and `camcraft` a CamCraft checkout the case paths point into; the oracles run in containers on this machine's docker host. Needs the cl-check pilot containers (pilot/clcheck/containers.sh). The case file's `[harness]` must be the operator's (the pilot containers by default; the server's `--harness` file replaces them): a case file that names other containers or paths is refused.",
                 "inputSchema": {
                     "type": "object",
                     "properties": {
@@ -86,8 +90,14 @@ impl Server {
             // path outside the root) is a tool error, like the other tools.
             let (cases, camcraft, only, sim) =
                 crate::audit_toolpath::args(args).map_err(BadParams)?;
-            let found =
-                crate::audit_toolpath::run(&self.access, &cases, &camcraft, only.as_deref(), sim);
+            let found = crate::audit_toolpath::run(
+                &self.access,
+                &cases,
+                &camcraft,
+                &self.harness,
+                only.as_deref(),
+                sim,
+            );
             return Ok(match found {
                 Ok(found) => answer(found),
                 Err(e) => json!({ "isError": true, "content": [{ "type": "text", "text": e }] }),

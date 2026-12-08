@@ -49,7 +49,14 @@ def main():
             else:
                 f = dict(FINDINGS.get(name, {}))
                 f["location"] = {"file": arguments.get("path", ""), "line": 3}
-                f["why"] = {"source": {"document": "stub (the project's own data)"}}
+                # A posted finding's source names the program the project
+                # posted (as the real server does); the driver must record
+                # it relative to the work directory, never absolute.
+                if name == "audit_project" and arguments.get("nc"):
+                    doc = "%s (the program the project posted)" % arguments["nc"]
+                else:
+                    doc = "stub (the project's own data)"
+                f["why"] = {"source": {"document": doc}}
                 result = {"content": [{"type": "text", "text": "1 finding(s)"}],
                           "structuredContent": {"schema_version": 1, "findings": [f]},
                           "isError": False}

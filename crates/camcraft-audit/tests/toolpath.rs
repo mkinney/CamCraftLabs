@@ -113,21 +113,11 @@ fn audit_toolpath_offers_no_host_and_refuses_one() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-#[test]
-fn audit_toolpath_refuses_case_paths_that_leave_the_checkout() {
-    let dir = std::env::temp_dir().join(format!("camcraft-audit-esc-{}", std::process::id()));
-    let checkout = dir.join("camcraft");
-    std::fs::create_dir_all(&checkout).unwrap();
-    // The escape target exists, so the run judges the path, not a missing
-    // file: `..` in the case file must not leave the checkout it names.
-    std::fs::write(
-        dir.join("escape.nc"),
-        "(OPERATION: E - E)\nG00 X0. Y0. Z5.\n",
-    )
-    .unwrap();
-    std::fs::write(checkout.join("m.stl"), "solid").unwrap();
-    std::fs::write(
-        dir.join("c.toml"),
+/// A case file in cl-check's format, with `cam` as its `cam_container`:
+/// the harness the server runs with by default is the pilot's
+/// (`pilot/clcheck/containers.sh`), and any other container is a refusal.
+fn case_file(cam: &str) -> String {
+    format!(
         r#"[tolerance]
 gouge = 0.01
 stock_to_leave = 0.1
@@ -141,11 +131,11 @@ envelope_dilate = 0.5
 cluster = 1.0
 
 [harness]
-ocl_container = "ocl"
-cam_container = "cam"
-camcraft_dir = "/camcraft"
-work_dir = "/work"
-py_dir = "/py"
+ocl_container = "labs-clcheck-ocl"
+cam_container = "{cam}"
+camcraft_dir = "/w/cc"
+work_dir = "/w/out"
+py_dir = "/w/py"
 
 [[case]]
 name = "esc"
@@ -162,9 +152,26 @@ tool_number = 1
 shape = "flat"
 diameter = 6.0
 floor_z = 0.0
-"#,
+"#
+    )
+}
+
+#[test]
+fn audit_toolpath_refuses_case_paths_that_leave_the_checkout() {
+    let dir = std::env::temp_dir().join(format!("camcraft-audit-esc-{}", std::process::id()));
+    let checkout = dir.join("camcraft");
+    std::fs::create_dir_all(&checkout).unwrap();
+    // The escape target exists, so the run judges the path, not a missing
+    // file: `..` in the case file must not leave the checkout it names.
+    std::fs::write(
+        dir.join("escape.nc"),
+        "(OPERATION: E - E)\nG00 X0. Y0. Z5.\n",
     )
     .unwrap();
+    std::fs::write(checkout.join("m.stl"), "solid").unwrap();
+    // The harness is the operator's (the pilot's default); only the `nc`
+    // path leaves the checkout, so the run must refuse that path.
+    std::fs::write(dir.join("c.toml"), case_file("labs-clcheck-cam")).unwrap();
     let mut s = Session::start(&["--root", dir.to_str().unwrap()]);
     s.handshake();
     let r = s.call(
@@ -181,6 +188,41 @@ floor_z = 0.0
             .as_str()
             .unwrap()
             .contains("leaves the CamCraft checkout"),
+        "{res:?}"
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn audit_toolpath_refuses_a_case_file_that_names_another_container() {
+    let dir = std::env::temp_dir().join(format!("camcraft-audit-cont-{}", std::process::id()));
+    let checkout = dir.join("camcraft");
+    std::fs::create_dir_all(&checkout).unwrap();
+    std::fs::write(checkout.join("m.stl"), "solid").unwrap();
+    std::fs::write(
+        checkout.join("escape.nc"),
+        "(OPERATION: E - E)\nG00 X0. Y0. Z5.\n",
+    )
+    .unwrap();
+    std::fs::write(dir.join("c.toml"), case_file("someone-elses-container")).unwrap();
+    let mut s = Session::start(&["--root", dir.to_str().unwrap()]);
+    s.handshake();
+    // The case file is data a model may have written: its containers and
+    // the paths inside them must not select what runs on the docker host.
+    let r = s.call(
+        "audit_toolpath",
+        json!({
+            "cases": dir.join("c.toml").to_str().unwrap(),
+            "camcraft": checkout.to_str().unwrap(),
+        }),
+    );
+    let res = &r["result"];
+    assert_eq!(res["isError"], true);
+    assert!(
+        res["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("not the operator's harness"),
         "{res:?}"
     );
     let _ = std::fs::remove_dir_all(&dir);

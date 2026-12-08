@@ -8,10 +8,24 @@
 
 use std::path::Path;
 
+use cl_check::case::Harness;
 use findings::Finding;
 use serde_json::Value;
 
 use crate::files::Access;
+
+/// The operator's default harness: the containers and the paths inside them
+/// that `pilot/clcheck/containers.sh` brings up (the pilot's own
+/// `cases.toml`). The server's `--harness` file replaces it.
+pub fn default_harness() -> Harness {
+    Harness {
+        ocl_container: "labs-clcheck-ocl".into(),
+        cam_container: "labs-clcheck-cam".into(),
+        camcraft_dir: "/w/cc".into(),
+        work_dir: "/w/out".into(),
+        py_dir: "/w/py".into(),
+    }
+}
 
 /// Runs the cases of `cases` (a TOML file) against the CamCraft checkout
 /// `camcraft`, on the local docker host only: the caller is a model, and a
@@ -22,6 +36,7 @@ pub fn run(
     access: &Access,
     cases: &str,
     camcraft: &str,
+    harness: &Harness,
     only: Option<&str>,
     sim: bool,
 ) -> Result<Vec<Finding>, String> {
@@ -29,6 +44,15 @@ pub fn run(
     let text = access.read(cases, &["toml"])?;
     let file = cl_check::case::CaseFile::parse(&text)
         .map_err(|e| format!("{cases}: not a case file: {e}"))?;
+    // The harness of the run is the operator's, not the case file's: the
+    // case file is data a model may have written, and its containers and
+    // the paths inside them must not select what runs on the docker host
+    // (`docker exec <container>`, `mkdir`/`tee` in it).
+    if &file.harness != harness {
+        return Err(format!(
+            "{cases}: [harness] is not the operator's harness: the containers and the paths inside them come from the server, not from the case file"
+        ));
+    }
     let picked: Vec<&cl_check::case::Case> = file
         .case
         .iter()

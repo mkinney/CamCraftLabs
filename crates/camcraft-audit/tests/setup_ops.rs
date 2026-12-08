@@ -140,6 +140,7 @@ fn oversize_line_is_answered_and_the_next_line_still_works() {
     let server = Server {
         rules: Rules::load(None).unwrap(),
         access: Access { root: None },
+        harness: camcraft_audit::audit_toolpath::default_harness(),
     };
     let mut input = "x".repeat(5000);
     input.push('\n');

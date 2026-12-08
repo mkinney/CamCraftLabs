@@ -15,7 +15,11 @@ use crate::nc::{NcMove, Program};
 /// The operation kinds the posted checks judge: 3-axis milling. Any other
 /// kind (turning, EDM, multi-axis, probing) turns the time and retract
 /// checks off for the whole program: their heights and feeds mean other
-/// things there, and the catalog run confirms the guard.
+/// things there, and the catalog run confirms the guard. The same guard
+/// covers the programs whose positions the reader cannot trust (a canned
+/// cycle, G18/G19, an unknown or decimal G word: `Program::exact`) and the
+/// projects whose posted frame is not known (more than one `wcs` entity:
+/// `Frames::multi_wcs`).
 pub(crate) const MILL3: [&str; 16] = [
     "adaptive2_d",
     "pocket",
@@ -72,7 +76,13 @@ pub fn check(
             out.push(nc(build(label, missing_section(&op.name)), nc_label));
         }
     }
-    if prog.rotary || prog.inch || frames.stock.is_none() || ops.is_empty() {
+    if prog.rotary
+        || prog.inch
+        || !prog.exact
+        || frames.stock.is_none()
+        || frames.multi_wcs
+        || ops.is_empty()
+    {
         return out;
     }
     if !ops.iter().all(|o| MILL3.contains(&o.kind.as_str())) {
@@ -351,5 +361,67 @@ mod tests {
         assert!(f.is_empty(), "{f:?}");
         let f = check("p.camproj", "p.nc", &prog, &frames(), &[op("P", "pocket")]);
         assert!(f.iter().any(|f| f.rule_id == "PRJ-NC-03"), "{f:?}");
+    }
+
+    /// The same stock the `frames()` helper carries.
+    fn stock() -> serde_json::Value {
+        json!({ "kind": "stock", "translation": [0.0, 0.0, 0.0],
+            "rotation": [0.0, 0.0, 1.0], "stock": { "box": { "dx": 10.0, "dy": 10.0, "dz": 10.0 } } })
+    }
+
+    #[test]
+    fn a_two_setup_project_is_left_alone() {
+        // The air-heavy program the single-frame tests report, in a project
+        // with two `wcs` entities: which offset the program ran at is not
+        // known, so its Z against the stock top is not known either, and
+        // PRJ-NC-02/-03 stay off rather than judge a wrong frame.
+        let f_frames = Frames::new(&[
+            stock(),
+            json!({ "kind": "wcs", "translation": [0.0, 0.0, 12.0] }),
+            json!({ "kind": "wcs", "translation": [0.0, 0.0, 20.0] }),
+        ]);
+        let prog = crate::nc::read(
+            "(OPERATION: P - P)\nG00 X0. Y0. Z25.\nG01 Z5. F600.\nG00 X5000. Y5000. Z12.\n",
+        );
+        let f = check("p.camproj", "p.nc", &prog, &f_frames, &[op("P", "pocket")]);
+        assert!(f.is_empty(), "{f:?}");
+        // The same program in the single-frame project is reported: the
+        // `multi_wcs` guard is what separates the two.
+        let f = check("p.camproj", "p.nc", &prog, &frames(), &[op("P", "pocket")]);
+        assert!(f.iter().any(|f| f.rule_id == "PRJ-NC-02"), "{f:?}");
+    }
+
+    #[test]
+    fn a_canned_cycle_program_is_left_alone() {
+        // A drilling program with a canned cycle: the cycle blocks keep the
+        // earlier modal motion, so the reader's positions are wrong and the
+        // checks stay off (`drill` is in MILL3, so the kind guard alone
+        // would not cover it).
+        let prog = crate::nc::read(
+            "(OPERATION: P - P)\nG98 G81 X0. Y0. Z5. R25. F600.\nX10.\nX20.\nG00 X5000. Y5000. Z25.\n",
+        );
+        let f = check("p.camproj", "p.nc", &prog, &frames(), &[op("P", "drill")]);
+        assert!(f.is_empty(), "{f:?}");
+    }
+
+    #[test]
+    fn a_program_with_g18_or_a_decimal_g_word_is_left_alone() {
+        let plane = crate::nc::read(
+            "(OPERATION: P - P)\nG18\nG00 X0. Y0. Z25.\nG01 Z5. F600.\nG00 X5000. Y5000. Z12.\n",
+        );
+        let f = check("p.camproj", "p.nc", &plane, &frames(), &[op("P", "pocket")]);
+        assert!(f.is_empty(), "{f:?}");
+        let dec = crate::nc::read(
+            "(OPERATION: P - P)\nG90 G91.1\nG00 X0. Y0. Z25.\nG01 Z5. F600.\nG00 X5000. Y5000. Z25.\n",
+        );
+        let f = check("p.camproj", "p.nc", &dec, &frames(), &[op("P", "pocket")]);
+        assert!(f.is_empty(), "{f:?}");
+        // The same program without the decimal word is reported: the
+        // `exact` guard is what separates the two.
+        let clean = crate::nc::read(
+            "(OPERATION: P - P)\nG90\nG00 X0. Y0. Z25.\nG01 Z5. F600.\nG00 X5000. Y5000. Z25.\n",
+        );
+        let f = check("p.camproj", "p.nc", &clean, &frames(), &[op("P", "pocket")]);
+        assert!(f.iter().any(|f| f.rule_id == "PRJ-NC-02"), "{f:?}");
     }
 }

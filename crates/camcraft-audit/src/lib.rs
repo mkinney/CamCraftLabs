@@ -6,7 +6,7 @@
 
 pub mod audit_nc;
 pub mod audit_project;
-mod audit_toolpath;
+pub mod audit_toolpath;
 pub mod files;
 mod heights;
 mod nc;
