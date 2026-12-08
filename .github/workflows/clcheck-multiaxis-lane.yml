@@ -1,0 +1,61 @@
+# cl-check multiaxis lane (CamCraftLabs#23, #95): runs CamCraft's own
+# multi-axis catalog cases through the gouge and collision check with their
+# part meshes, triages every finding, and runs the seeded faults and the
+# table-table sign proof. Nightly against CamCraft `main`, and on pull
+# requests that touch the check. CamCraft is cloned read-only (sparse, no
+# credentials kept). The pose budget is in pilot/clcheck/multiaxis/catalog.toml.
+name: cl-check multiaxis lane
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+    inputs:
+      camcraft_ref:
+        description: NeoTech/Camcraft branch, tag or commit
+        default: main
+  pull_request:
+    paths:
+      - ".github/workflows/clcheck-multiaxis-lane.yml"
+      - "Cargo.*"
+      - "crates/cl-check/**"
+      - "crates/camcraft-clcheck/**"
+      - "pilot/clcheck/multiaxis/**"
+permissions:
+  contents: read
+env:
+  CAMCRAFT_REF: ${{ inputs.camcraft_ref || 'main' }}
+jobs:
+  lane:
+    runs-on: ubuntu-latest
+    env:
+      CAMCRAFT_CHECKOUT: ${{ github.workspace }}/camcraft
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: NeoTech/Camcraft
+          ref: ${{ env.CAMCRAFT_REF }}
+          path: camcraft
+          persist-credentials: false
+          sparse-checkout: |
+            examples/catalog/multiaxis
+            assets/machines/tilthead.mch
+            assets/machines/tormach-770mx-microarc4.mch
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release -p cl-check
+      - name: Run the catalog cases
+        run: |
+          set -o pipefail
+          target/release/cl-check multiaxis-catalog \
+            --cases pilot/clcheck/multiaxis/catalog.toml \
+            --checkout "$CAMCRAFT_CHECKOUT" \
+            --triage pilot/clcheck/multiaxis/triage.toml \
+            | tee clcheck-multiaxis-lane.txt
+      - name: Seeded faults and table-table proof
+        run: cargo test --release -p cl-check --test multiaxis_seeded --test multiaxis_catalog_run
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clcheck-multiaxis-lane
+          path: clcheck-multiaxis-lane.txt
+          if-no-files-found: ignore

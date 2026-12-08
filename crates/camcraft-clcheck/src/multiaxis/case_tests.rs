@@ -3,7 +3,7 @@ use std::path::Path;
 use super::*;
 
 fn sample() -> std::path::PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../pilot/clcheck/multiaxis/case.toml")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("cases/case.toml")
 }
 
 #[test]
@@ -19,10 +19,13 @@ fn unknown_keys_and_missing_files_are_errors_with_the_name() {
     let t = std::fs::read_to_string(sample()).expect("case");
     let e = Case::parse(&t.replace("gouge = 0.01", "gouge = 0.01\ngoug = 1"))
         .err()
+        .map(|e| e.to_string())
         .unwrap_or_default();
     assert!(e.contains("goug"), "{e}");
     assert!(Case::parse("name = 'x'").is_err());
-    let e = run_file(Path::new("/nonexistent/case.toml")).expect_err("missing");
+    let e = run_file(Path::new("/nonexistent/case.toml"))
+        .expect_err("missing")
+        .to_string();
     assert!(e.contains("case.toml"), "{e}");
 }
 
@@ -43,6 +46,7 @@ fn solids_say_what_is_missing_or_unknown() {
         s("box")
             .build(dir)
             .err()
+            .map(|e| e.to_string())
             .unwrap_or_default()
             .contains("needs min")
     );
@@ -50,6 +54,7 @@ fn solids_say_what_is_missing_or_unknown() {
         s("cylinder_z")
             .build(dir)
             .err()
+            .map(|e| e.to_string())
             .unwrap_or_default()
             .contains("needs base")
     );
@@ -57,6 +62,7 @@ fn solids_say_what_is_missing_or_unknown() {
         s("obj")
             .build(dir)
             .err()
+            .map(|e| e.to_string())
             .unwrap_or_default()
             .contains("needs file")
     );
@@ -64,6 +70,7 @@ fn solids_say_what_is_missing_or_unknown() {
         s("torus")
             .build(dir)
             .err()
+            .map(|e| e.to_string())
             .unwrap_or_default()
             .contains("unknown shape")
     );

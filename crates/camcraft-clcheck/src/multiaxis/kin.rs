@@ -10,7 +10,8 @@
 
 use serde_json::Value;
 
-use crate::index::{self, Mat, Z};
+use crate::error::Error;
+use crate::math::{self, Mat, Z};
 
 /// Which side of the machine a rotary axis moves.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -57,15 +58,30 @@ pub struct Pose {
 
 impl Kinematics {
     /// Reads the machine from the text of a `.mch` file.
-    pub fn from_mch(json: &str) -> Result<Kinematics, String> {
-        let doc: Value = serde_json::from_str(json).map_err(|e| format!("machine: {e}"))?;
+    pub fn from_mch(json: &str) -> Result<Kinematics, Error> {
+        Self::from_mch_with_rtcp(json, None)
+    }
+
+    /// As [`from_mch`](Self::from_mch), with the tool-centre-point statement
+    /// of the case file (CamCraftLabs#23, #95), for a machine whose `.mch`
+    /// does not state `controller.rtcp`: the machine file is the first source,
+    /// a leaning head-side axis is then inferred as CamCraft infers it, and
+    /// only when both are silent does the case file state the frame. When
+    /// machine and case both state it, they must agree.
+    pub fn from_mch_with_rtcp(json: &str, stated: Option<bool>) -> Result<Kinematics, Error> {
+        let doc: Value =
+            serde_json::from_str(json).map_err(|e| Error::Machine(format!("machine: {e}")))?;
         let parts = doc["kinematics"]["default"]["parts"]
             .as_array()
-            .ok_or("machine: no kinematics.default.parts")?;
+            .ok_or_else(|| Error::Machine("machine: no kinematics.default.parts".into()))?;
         let scale = match doc["kinematics"]["default"]["units"]["length"].as_str() {
             None | Some("mm") => 1.0,
             Some("inch" | "inches") => 25.4,
-            Some(u) => return Err(format!("machine: unknown length unit {u:?}")),
+            Some(u) => {
+                return Err(Error::Machine(format!(
+                    "machine: unknown length unit {u:?}"
+                )));
+            }
         };
         let mut rotary = Vec::new();
         for p in parts {
@@ -79,20 +95,30 @@ impl Kinematics {
         let head_leans = rotary
             .iter()
             .any(|r| r.side == Side::Head && r.axis[2].abs() < 0.99);
-        let rtcp = match doc["controller"]["rtcp"].as_bool() {
-            Some(b) => b,
-            None if head_leans => true,
-            None if rotary.iter().any(|r| r.side == Side::Table) => {
-                return Err("machine: a work-turning rotary needs controller.rtcp stated (true: X Y Z are part-frame tip positions; false: machine positions, the work turns about its pivot)".into());
+        let rtcp = match (doc["controller"]["rtcp"].as_bool(), stated) {
+            (Some(b), Some(s)) if b != s => {
+                return Err(Error::Machine(
+                    "machine: the case file states a controller.rtcp that disagrees with the machine"
+                        .into(),
+                ));
             }
-            None => false,
+            (Some(b), _) => b,
+            (None, Some(s)) => s,
+            (None, None) if head_leans => true,
+            (None, None) if rotary.iter().any(|r| r.side == Side::Table) => {
+                return Err(Error::Machine(
+                    "machine: a work-turning rotary needs controller.rtcp stated (true: X Y Z are part-frame tip positions; false: machine positions, the work turns about its pivot)"
+                        .into(),
+                ));
+            }
+            (None, None) => false,
         };
         let k = Kinematics { rotary, rtcp };
         if !k.rtcp && k.rotary.iter().any(|r| r.side == Side::Head) {
-            return Err(
+            return Err(Error::Machine(
                 "machine: a head-side rotary without tool centre point control is not supported (set controller.rtcp true)"
                     .into(),
-            );
+            ));
         }
         Ok(k)
     }
@@ -117,7 +143,7 @@ impl Kinematics {
     pub fn tool_axis(&self, angles: &[f64]) -> [f64; 3] {
         let mut v = Z;
         let turn = |r: &RotaryAxis, deg: f64, v: [f64; 3]| {
-            index::apply(&index::about(r.axis, deg.to_radians()), v)
+            math::apply(&math::about(r.axis, deg.to_radians()), v)
         };
         let pairs = || self.rotary.iter().zip(angles);
         for (r, a) in pairs().rev().filter(|(r, _)| r.side == Side::Head) {
@@ -145,9 +171,9 @@ impl Kinematics {
             .zip(angles)
             .filter(|(r, _)| r.side == Side::Table)
         {
-            let m: Mat = index::about(r.axis, a.to_radians());
+            let m: Mat = math::about(r.axis, a.to_radians());
             let d = [p[0] - r.pivot[0], p[1] - r.pivot[1], p[2] - r.pivot[2]];
-            let t = index::apply(&m, d);
+            let t = math::apply(&m, d);
             p = [t[0] + r.pivot[0], t[1] + r.pivot[1], t[2] + r.pivot[2]];
         }
         Pose { tip: p, axis }
@@ -161,7 +187,7 @@ fn walk(
     out: &mut Vec<(RotaryAxis, usize)>,
     scale: f64,
     parent_pivot: [f64; 3],
-) -> Result<bool, String> {
+) -> Result<bool, Error> {
     let kind = part["type"].as_str().unwrap_or("");
     let first = out.len();
     let mut pivot = parent_pivot;
@@ -169,13 +195,17 @@ fn walk(
         let name = part["name"].as_str().or(part["id"].as_str()).unwrap_or("");
         let mut ch = name.chars();
         let (Some(letter), None) = (ch.next(), ch.next()) else {
-            return Err(format!(
+            return Err(Error::Machine(format!(
                 "machine: rotary axis name {name:?} is not one letter"
-            ));
+            )));
         };
         let v = &part["axis"];
         let raw = [num(&v[0])?, num(&v[1])?, num(&v[2])?];
-        let axis = index::unit(raw).map_err(|e| format!("machine: rotary {name}: {e}"))?;
+        let axis = math::unit(raw).ok_or_else(|| {
+            Error::Machine(format!(
+                "machine: rotary {name}: axis {raw:?} has no direction"
+            ))
+        })?;
         if let Some(p) = vec3(&part["pivot"], scale)? {
             pivot = p;
         } else if let Some(o) = vec3(&part["offset"], scale)? {
@@ -203,16 +233,16 @@ fn walk(
     Ok(head_below)
 }
 
-fn num(v: &Value) -> Result<f64, String> {
+fn num(v: &Value) -> Result<f64, Error> {
     v.as_f64()
-        .ok_or_else(|| "machine: bad rotary axis vector".into())
+        .ok_or_else(|| Error::Machine("machine: bad rotary axis vector".into()))
 }
 
-fn vec3(v: &Value, scale: f64) -> Result<Option<[f64; 3]>, String> {
+fn vec3(v: &Value, scale: f64) -> Result<Option<[f64; 3]>, Error> {
     if v.is_null() {
         return Ok(None);
     }
-    let bad = || "machine: bad pivot or offset vector".to_string();
+    let bad = || Error::Machine("machine: bad pivot or offset vector".into());
     let a = v.as_array().filter(|a| a.len() == 3).ok_or_else(bad)?;
     let n = |i: usize| a[i].as_f64().map(|x| x * scale).ok_or_else(bad);
     Ok(Some([n(0)?, n(1)?, n(2)?]))

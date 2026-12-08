@@ -7,6 +7,7 @@
 //! name rather than guessed.
 
 use super::kin::Kinematics;
+use crate::error::Error;
 use crate::nc::{split_comments, words};
 
 #[derive(Debug, Clone, PartialEq)]
@@ -29,7 +30,7 @@ pub struct Waypoint {
     pub from: Option<State>,
 }
 
-pub fn read(text: &str, kin: &Kinematics) -> Result<Vec<Waypoint>, String> {
+pub fn read(text: &str, kin: &Kinematics) -> Result<Vec<Waypoint>, Error> {
     let n = kin.rotary.len();
     let mut st = Reader {
         pos: [None; 3],
@@ -50,8 +51,11 @@ pub fn read(text: &str, kin: &Kinematics) -> Result<Vec<Waypoint>, String> {
                 st.op = rest.split(" - ").next().unwrap_or("").trim().to_string();
             }
         }
-        let w = words(&code).map_err(|e| format!("line {line}: {e}"))?;
-        if let Some(mut p) = st.block(&w, kin).map_err(|e| format!("line {line}: {e}"))? {
+        let w = words(&code).map_err(|e| Error::Program(format!("line {line}: {e}")))?;
+        if let Some(mut p) = st
+            .block(&w, kin)
+            .map_err(|e| Error::Program(format!("line {line}: {e}")))?
+        {
             p.line = line;
             p.op = st.op.clone();
             out.push(p);
@@ -79,14 +83,16 @@ impl Reader {
         &mut self,
         words: &[(char, f64)],
         kin: &Kinematics,
-    ) -> Result<Option<Waypoint>, String> {
+    ) -> Result<Option<Waypoint>, Error> {
         let mut home = false;
         let mut here = None;
         for &(_, v) in words.iter().filter(|w| w.0 == 'G') {
             match (v * 10.0).round() as i64 {
                 g @ (0 | 10) => here = Some((g / 10) as u8),
                 20 | 30 => {
-                    return Err("arcs (G2/G3) are not supported by the multi-axis check".into());
+                    return Err(Error::Program(
+                        "arcs (G2/G3) are not supported by the multi-axis check".into(),
+                    ));
                 }
                 170..=190 | 500 | 501 | 690 | 921 | 930 | 940 | 540..=590 => {}
                 // G49 and plain G43 end tool centre point control; G43.4 and
@@ -106,12 +112,14 @@ impl Reader {
                 280 | 300 | 530 => home = true,
                 800 => self.motion = None,
                 730 | 740 | 760 | 810..=890 => {
-                    return Err(format!("canned cycle G{v} is not supported"));
+                    return Err(Error::Program(format!(
+                        "canned cycle G{v} is not supported"
+                    )));
                 }
                 680 | 682 | 510 | 511 | 520 | 920 | 922 | 923 => {
-                    return Err(format!(
+                    return Err(Error::Program(format!(
                         "G{v} changes the frame the words are read in and is not supported by the multi-axis check"
-                    ));
+                    )));
                 }
                 _ => {}
             }
@@ -146,7 +154,10 @@ impl Reader {
         }
         if !self.tcp && kin.rtcp {
             if lin.iter().any(Option::is_some) {
-                return Err("a move naming X, Y or Z while tool centre point control is off (after G49) is not supported by the multi-axis check".into());
+                return Err(Error::Program(
+                    "a move naming X, Y or Z while tool centre point control is off (after G49) is not supported by the multi-axis check"
+                        .into(),
+                ));
             }
             // A rotary-only move with control off moves the tip: the angles
             // are kept and the next start is unknown.
@@ -156,7 +167,9 @@ impl Reader {
             self.unknown = true;
             return Ok(None);
         }
-        let motion = self.motion.ok_or("axis words without a motion mode")?;
+        let motion = self
+            .motion
+            .ok_or_else(|| Error::Program("axis words without a motion mode".into()))?;
         let before = self.state();
         let from = if self.unknown { None } else { before };
         for (p, w) in self.pos.iter_mut().zip(lin) {
@@ -171,15 +184,15 @@ impl Reader {
                 self.unknown = true;
                 return Ok(None);
             }
-            return Err(
+            return Err(Error::Program(
                 "a feed move to a position that is not known (after G28/G53 or at the start)"
                     .into(),
-            );
+            ));
         };
         if motion == 1 && from.is_none() {
-            return Err(
+            return Err(Error::Program(
                 "feed move from an unknown position (after G28/G53 or at the start)".into(),
-            );
+            ));
         }
         self.unknown = false;
         Ok(Some(Waypoint {

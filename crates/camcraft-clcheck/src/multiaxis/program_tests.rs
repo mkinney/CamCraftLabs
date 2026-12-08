@@ -65,13 +65,19 @@ fn a_move_to_home_makes_the_next_start_unknown() {
 #[test]
 fn arcs_cycles_and_unknown_feeds_are_refused_by_name() {
     let k = kin();
-    let e = read("G0 X0 Y0 Z0 A0 B0\nG2 X1 Y1 I1 F5\n", &k).expect_err("arc");
+    let e = read("G0 X0 Y0 Z0 A0 B0\nG2 X1 Y1 I1 F5\n", &k)
+        .expect_err("arc")
+        .to_string();
     assert!(e.starts_with("line 2:") && e.contains("arcs"), "{e}");
-    let e = read("G81 X0 Y0 Z-1 R2 F5\n", &k).expect_err("cycle");
+    let e = read("G81 X0 Y0 Z-1 R2 F5\n", &k)
+        .expect_err("cycle")
+        .to_string();
     assert!(e.contains("canned cycle"), "{e}");
-    let e = read("G1 X1 Y1 Z1 A0 B0 F5\n", &k).expect_err("feed");
+    let e = read("G1 X1 Y1 Z1 A0 B0 F5\n", &k)
+        .expect_err("feed")
+        .to_string();
     assert!(e.contains("unknown position"), "{e}");
-    let e = read("X1\n", &k).expect_err("mode");
+    let e = read("X1\n", &k).expect_err("mode").to_string();
     assert!(e.contains("motion mode"), "{e}");
 }
 
@@ -86,7 +92,9 @@ fn codes_that_change_the_frame_are_refused_by_name() {
         "G92 X0 Y0",
         "G51.1 X0",
     ] {
-        let e = read(&format!("G0 X0 Y0 Z0 A0 B0\n{g}\n"), &k).expect_err(g);
+        let e = read(&format!("G0 X0 Y0 Z0 A0 B0\n{g}\n"), &k)
+            .expect_err(g)
+            .to_string();
         assert!(e.starts_with("line 2:") && e.contains("frame"), "{g}: {e}");
     }
     // The cancels are harmless.
@@ -105,7 +113,9 @@ fn the_safe_start_block_with_g49_then_g43_4_reads() {
 #[test]
 fn a_cutting_move_after_g49_without_g43_4_is_refused() {
     let t = "G43.4 H1\nG0 X0 Y0 Z5 A0 B0\nG49\nG1 X5 Y0 Z5 F100\n";
-    let e = read(t, &kin()).expect_err("move with control off");
+    let e = read(t, &kin())
+        .expect_err("move with control off")
+        .to_string();
     assert!(e.starts_with("line 4:") && e.contains("G49"), "{e}");
     // A rotary-only move with control off reads, and the start after the
     // next G43.4 is unknown.

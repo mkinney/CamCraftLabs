@@ -13,6 +13,7 @@ use super::interp::{self, Limits};
 use super::kin::Kinematics;
 use super::program::Waypoint;
 use super::shapes::{self, Assembly, Obstacle};
+use crate::error::Error;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -92,7 +93,7 @@ pub fn count(w: &[Waypoint], lim: &Limits) -> usize {
 /// coarsened (tolerance and tip step grown together) until it fits. The
 /// factor is returned so that a report never hides it. This is the bounded
 /// check of a pre-merge lane.
-pub fn plan(w: &[Waypoint], lim: Limits, budget: usize) -> Result<(Limits, Option<f64>), String> {
+pub fn plan(w: &[Waypoint], lim: Limits, budget: usize) -> Result<(Limits, Option<f64>), Error> {
     if count(w, &lim) <= budget {
         return Ok((lim, None));
     }
@@ -108,9 +109,9 @@ pub fn plan(w: &[Waypoint], lim: Limits, budget: usize) -> Result<(Limits, Optio
             return Ok((l, Some(f)));
         }
     }
-    Err(format!(
+    Err(Error::Check(format!(
         "the program needs more than {budget} poses even at {f:.0}x coarser sampling"
-    ))
+    )))
 }
 
 /// How far inside the clearance `c` is from `o` (clearance minus the gap),
@@ -120,7 +121,7 @@ fn within(
     at: &parry3d::math::Pose,
     o: &Obstacle,
     clearance: f64,
-) -> Result<Option<f64>, String> {
+) -> Result<Option<f64>, Error> {
     Ok(c.gap(at, o, clearance)?
         .filter(|g| *g < clearance)
         .map(|g| clearance - g))
@@ -135,7 +136,7 @@ pub fn run(
     scene: &Scene,
     tol: &Tolerances,
     lim: &Limits,
-) -> Result<Output, String> {
+) -> Result<Output, Error> {
     let t0 = Instant::now();
     let mut found: BTreeMap<Key, Finding> = BTreeMap::new();
     let mut poses = 0;
