@@ -1,5 +1,6 @@
-// The refs command line: BibTeX in, JSONL out, BibTeX out again, a merge with a disagreement,
-// a folder of PDFs in, and an audit of a refs file. CamCraftLabs#20.
+// The refs command line: BibTeX, RIS and CSL-JSON in, JSONL out, BibTeX and CSL-JSON out again,
+// a merge with a disagreement, a folder of PDFs in, and an audit of a refs file.
+// CamCraftLabs#20, CamCraftLabs#94.
 mod support;
 
 use std::path::PathBuf;
@@ -67,6 +68,54 @@ fn import_export_merge_through_the_command_line() {
 #[test]
 fn usage_error_exits_2() {
     assert_eq!(refs(&["nonsense"]).status.code(), Some(2));
+}
+
+#[test]
+fn ris_and_csl_through_the_command_line() {
+    let ris = scratch("formats.ris");
+    std::fs::write(
+        &ris,
+        "TY  - JOUR\n\
+         AU  - Example, C.\n\
+         T1  - A Command Line Note\n\
+         PY  - 2024\n\
+         DO  - 10.1234/cli\n\
+         PB  - Example Press\n\
+         ER  - \n",
+    )
+    .expect("write RIS");
+    let imported = refs(&["import-ris", ris.to_str().expect("path")]);
+    assert!(
+        imported.status.success(),
+        "{:?}",
+        String::from_utf8_lossy(&imported.stderr)
+    );
+    let jsonl = String::from_utf8(imported.stdout).expect("utf-8");
+    assert_eq!(jsonl.lines().count(), 1);
+
+    let records = scratch("formats.jsonl");
+    std::fs::write(&records, &jsonl).expect("write records");
+    let csl = refs(&["export-csl", records.to_str().expect("path")]);
+    assert!(
+        csl.status.success(),
+        "{:?}",
+        String::from_utf8_lossy(&csl.stderr)
+    );
+    let csl_text = String::from_utf8(csl.stdout).expect("utf-8");
+    assert!(
+        csl_text.contains("\"type\": \"article-journal\""),
+        "{csl_text}"
+    );
+
+    let csl_file = scratch("formats.csl.json");
+    std::fs::write(&csl_file, csl_text).expect("write CSL-JSON");
+    let again = refs(&["import-csl", csl_file.to_str().expect("path")]);
+    assert!(
+        again.status.success(),
+        "{:?}",
+        String::from_utf8_lossy(&again.stderr)
+    );
+    assert_eq!(String::from_utf8(again.stdout).expect("utf-8"), jsonl);
 }
 
 /// A small preprint fixture: the arXiv id on the page makes the publisher "arXiv" by itself.
