@@ -1,9 +1,12 @@
 fact_id	node_id	file	line	method	role
 test-mill:G01::in_modal_group	n_check_linear	crates/lint/src/modal.rs	8	label	checks
-test-mill:G01::in_modal_group	n_linear	crates/post/src/linear.rs	5	label	emits
-test-mill:G02/G03::in_modal_group	n_arc	crates/post/src/arc.rs	20	label	emits
+test-mill:G01::in_modal_group	n_linear	crates/post/src/linear.rs	5	label	unknown
+test-mill:G02/G03::in_modal_group	n_arc	crates/post/src/arc.rs	20	label	unknown
+test-mill:G02/G03::in_modal_group	n_g2_note	crates/docs/src/notes.rs	3	label	checks
 test-mill:G83 Q::takes_word	n_check_q	crates/lint/src/rules.rs	12	label	checks
-test-mill:G83 Q::takes_word	n_emit_drill	crates/post/src/drill.rs	40	label	emits
+test-mill:G83 Q::takes_word	n_emit_drill	crates/post/src/drill.rs	40	label	checks
+test-mill:G83 Q::takes_word	n_format_peck	crates/post/src/drill_fmt.rs	55	label	unknown
 test-mill:G83::in_modal_group	n_check_q	crates/lint/src/rules.rs	12	label	checks
-test-mill:G83::in_modal_group	n_emit_drill	crates/post/src/drill.rs	40	label	emits
-test-mill:M30::ends	n_end	crates/post/src/m30.rs	1	file	emits
+test-mill:G83::in_modal_group	n_emit_drill	crates/post/src/drill.rs	40	label	checks
+test-mill:G83::in_modal_group	n_format_peck	crates/post/src/drill_fmt.rs	55	label	unknown
+test-mill:M30::ends	n_end	crates/post/src/m30.rs	1	file	unknown

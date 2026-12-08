@@ -28,17 +28,18 @@ impl Method {
 /// What a matched node does with the code it names, read from the edges of the graph.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Role {
-    /// The node has no edge to another node of the same code, so it is read as its emitter.
-    Emits,
     /// The node has an edge (any relation) to another node matched to the same code: it inspects it.
     Checks,
+    /// The node has no edge to another node of the same code. The graph gives no evidence
+    /// either way, so the role is unknown: no edge signal is not evidence that the node emits.
+    Unknown,
 }
 
 impl Role {
     pub fn as_str(self) -> &'static str {
         match self {
-            Role::Emits => "emits",
             Role::Checks => "checks",
+            Role::Unknown => "unknown",
         }
     }
 }
@@ -140,7 +141,8 @@ pub(crate) fn file_name(n: &Node) -> String {
 /// each (fact key, node, method), sorted; a key with several claims gives one row.
 /// The match looks at the code only, so it is the same for every control. Each row also reads
 /// the role of the node from the edges: a node that points at another node of the same code
-/// checks it; every other matched node is read as its emitter.
+/// checks it; every other matched node is unknown (no edge signal is not evidence that the
+/// node emits).
 pub fn link_facts<'a>(facts: impl IntoIterator<Item = &'a Fact>, graph: &Graph) -> Vec<Link> {
     let node_tokens: Vec<(BTreeSet<String>, BTreeSet<String>)> = graph
         .nodes
@@ -179,7 +181,7 @@ pub fn link_facts<'a>(facts: impl IntoIterator<Item = &'a Fact>, graph: &Graph) 
                     }) {
                         Role::Checks
                     } else {
-                        Role::Emits
+                        Role::Unknown
                     };
                     out.insert(Link {
                         fact_id: id.clone(),

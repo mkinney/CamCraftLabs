@@ -21,41 +21,59 @@ pub struct KbLink {
     pub method: Method,
 }
 
-/// A document of a kb: a plain-text file this reader can scan for codes.
+/// A document of a kb: a plain-text file this reader can scan for codes. The extension is
+/// compared without case, so `.MD` and `.md` are both documents.
 fn is_doc(path: &Path) -> bool {
-    matches!(
-        path.extension().and_then(|e| e.to_str()),
-        Some("md" | "txt" | "markdown")
-    )
+    match path.extension().and_then(|e| e.to_str()) {
+        Some(e) => {
+            e.eq_ignore_ascii_case("md")
+                || e.eq_ignore_ascii_case("txt")
+                || e.eq_ignore_ascii_case("markdown")
+        }
+        None => false,
+    }
 }
 
-/// The document files under `dir`, in a sorted, repeatable order.
+/// The document files under `dir`, in a sorted, repeatable order. Symlinks are skipped: a
+/// symlink to a folder cannot repeat the walk, and a symlink to a document is not read.
 fn doc_files(dir: &Path, out: &mut Vec<PathBuf>) -> Result<(), Error> {
     let entries =
         std::fs::read_dir(dir).map_err(|e| Error(format!("cannot read {}: {e}", dir.display())))?;
-    let mut paths = Vec::new();
+    let mut found = Vec::new();
     for entry in entries {
         let entry = entry.map_err(|e| Error(format!("cannot read {}: {e}", dir.display())))?;
-        paths.push(entry.path());
+        let kind = entry
+            .file_type()
+            .map_err(|e| Error(format!("cannot read {}: {e}", dir.display())))?;
+        found.push((entry.path(), kind));
     }
-    paths.sort();
-    for path in paths {
-        if path.is_dir() {
+    found.sort_by(|a, b| a.0.cmp(&b.0));
+    for (path, kind) in found {
+        if kind.is_dir() {
             doc_files(&path, out)?;
-        } else if is_doc(&path) {
+        } else if kind.is_file() && is_doc(&path) {
             out.push(path);
         }
     }
     Ok(())
 }
 
-fn rel_path(doc: &Path, kb_dir: &Path) -> String {
-    doc.strip_prefix(kb_dir)
-        .unwrap_or(doc)
+/// The document path relative to the kb folder, joined with `/` so the table is the same on
+/// Windows and Unix. A path that is not under the kb folder is an error, never a fallback to
+/// the full path: the privacy promise must not rest on a fallback.
+fn rel_path(doc: &Path, kb_dir: &Path) -> Result<String, Error> {
+    let rest = doc.strip_prefix(kb_dir).map_err(|_| {
+        Error(format!(
+            "{} is not under the kb folder {}",
+            doc.display(),
+            kb_dir.display()
+        ))
+    })?;
+    Ok(rest
         .components()
         .map(|c| c.as_os_str().to_string_lossy())
         .collect::<Vec<_>>()
-        .join("/")
+        .join("/"))
 }
 
 /// A graph node with its code tokens, ready to match against a document.
@@ -89,7 +107,7 @@ pub fn link_kb_docs(kb_dir: &Path, graph: &Graph) -> Result<Vec<KbLink>, Error> 
     for doc in &docs {
         let text = std::fs::read_to_string(doc)
             .map_err(|e| Error(format!("cannot read {}: {e}", doc.display())))?;
-        let doc = rel_path(doc, kb_dir);
+        let doc = rel_path(doc, kb_dir)?;
         for code in code_tokens(&text) {
             for node in &node_codes {
                 let (by_label, by_file) = (&node.label_codes, &node.file_codes);
@@ -128,4 +146,24 @@ pub fn kb_table(links: &[KbLink]) -> String {
         );
     }
     s
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rel_path_refuses_a_document_outside_the_kb_folder() {
+        let e = rel_path(Path::new("/elsewhere/doc.md"), Path::new("/kb"))
+            .expect_err("outside the kb folder");
+        assert!(e.to_string().contains("is not under the kb folder"));
+    }
+
+    #[test]
+    fn rel_path_joins_the_parts_with_slashes() {
+        assert_eq!(
+            rel_path(Path::new("/kb/sub/deep.txt"), Path::new("/kb")).expect("under the kb folder"),
+            "sub/deep.txt"
+        );
+    }
 }

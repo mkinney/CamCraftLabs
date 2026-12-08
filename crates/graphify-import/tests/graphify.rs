@@ -1,5 +1,6 @@
 //! Reader and linker tests on a small graph made for the tests (no real repository graph).
 
+use std::collections::BTreeSet;
 use std::path::PathBuf;
 
 use graphify_import::{
@@ -19,8 +20,8 @@ fn read(name: &str) -> String {
 #[test]
 fn loads_the_test_graph() {
     let g = load_dir(&fixtures()).expect("loads");
-    assert_eq!(g.nodes.len(), 10);
-    assert_eq!(g.edges.len(), 3);
+    assert_eq!(g.nodes.len(), 12);
+    assert_eq!(g.edges.len(), 5);
     assert_eq!(g.nodes[0].line, Some(40));
     assert_eq!(g.nodes[0].community, Some(0));
     assert_eq!(g.edges[1].relation, "references");
@@ -108,7 +109,7 @@ fn seeded_fact_finds_its_known_emitter() {
 }
 
 #[test]
-fn role_reads_emits_from_checks_with_the_edges() {
+fn role_reads_checks_and_unknown_from_the_edges() {
     let g = load_dir(&fixtures()).expect("loads");
     let links = link_facts(&test_facts(), &g);
     let role = |fact: &str, node: &str| {
@@ -117,29 +118,49 @@ fn role_reads_emits_from_checks_with_the_edges() {
             .find(|l| l.fact_id == fact && l.node_id == node)
             .map(|l| l.role)
     };
-    // the check node points at the emit node of the same code: it checks; the other emits
+    // the check node points at the emit node of the same code: it checks
     assert_eq!(
         role("test-mill:G83::in_modal_group", "n_check_q"),
         Some(Role::Checks)
-    );
-    assert_eq!(
-        role("test-mill:G83::in_modal_group", "n_emit_drill"),
-        Some(Role::Emits)
     );
     // seeded: a check node for G01 points at the G01 emitter
     assert_eq!(
         role("test-mill:G01::in_modal_group", "n_check_linear"),
         Some(Role::Checks)
     );
+    // seeded: the emitter calls a same-code helper of its own crate, so it reads as checks
+    // even though it emits (a known limit of the one signal, pinned here)
+    assert_eq!(
+        role("test-mill:G83::in_modal_group", "n_emit_drill"),
+        Some(Role::Checks)
+    );
+    // no edge signal is unknown, not a claim that the node emits
+    assert_eq!(
+        role("test-mill:G83::in_modal_group", "n_format_peck"),
+        Some(Role::Unknown)
+    );
     assert_eq!(
         role("test-mill:G01::in_modal_group", "n_linear"),
-        Some(Role::Emits)
+        Some(Role::Unknown)
     );
-    // every checking row is a seeded check node; every other row emits
-    assert!(
+    // seeded: the fact's codes are one unit: a node matched to G2 of the G02/G03 fact,
+    // pointing at the G3 node, reads as checks
+    assert_eq!(
+        role("test-mill:G02/G03::in_modal_group", "n_g2_note"),
+        Some(Role::Checks)
+    );
+    assert_eq!(
+        role("test-mill:G02/G03::in_modal_group", "n_arc"),
+        Some(Role::Unknown)
+    );
+    // every checking row is a seeded edge case; no other node reads as checks
+    assert_eq!(
         links
             .iter()
-            .all(|l| (l.role == Role::Checks) == l.node_id.starts_with("n_check"))
+            .filter(|l| l.role == Role::Checks)
+            .map(|l| l.node_id.as_str())
+            .collect::<BTreeSet<_>>(),
+        BTreeSet::from(["n_check_linear", "n_g2_note", "n_check_q", "n_emit_drill"])
     );
 }
 
@@ -148,8 +169,35 @@ fn kb_docs_link_with_the_same_matcher() {
     let g = load_dir(&fixtures()).expect("loads");
     let t = kb_table(&link_kb_docs(&fixtures().join("kb"), &g).expect("kb"));
     assert_eq!(t, read("kb.tsv"));
+    // the walk reads a document of a subfolder, and the `/` join keeps the table the same
+    assert!(t.contains("sub/deep.txt\tG83\tn_check_q"));
+    // a document with an upper-case extension is a document too
+    assert!(t.contains("sub/case.MD\tG1\tn_linear"));
+    // a file that is not a document never links, even when it names codes
+    assert!(!t.contains("skip.pdf"));
+    assert!(!t.contains("data.json"));
     // privacy: a row holds the document path relative to the kb folder, never the folder itself
     assert!(!t.contains(&fixtures().display().to_string()));
+}
+
+#[cfg(unix)]
+#[test]
+fn kb_walk_skips_symlinks() {
+    use std::os::unix::fs::symlink;
+    let root = std::env::temp_dir().join(format!("graphify-import-kb-link-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    std::fs::create_dir_all(root.join("real")).expect("mkdir");
+    std::fs::write(root.join("real/doc.txt"), "The G83 cycle takes a Q word.\n").expect("write");
+    // a symlink to a document is not read
+    symlink(root.join("real/doc.txt"), root.join("alias.txt")).expect("symlink");
+    // a symlink to a folder is not followed: it would repeat the walk
+    symlink(root.join("real"), root.join("real/link")).expect("symlink");
+    let g = load_dir(&fixtures()).expect("loads");
+    let links = link_kb_docs(&root, &g).expect("kb");
+    // the one real document gives the three G83 nodes; the symlinks give nothing
+    assert_eq!(links.len(), 3);
+    assert!(links.iter().all(|l| l.doc == "real/doc.txt"));
+    let _ = std::fs::remove_dir_all(&root);
 }
 
 #[test]
@@ -215,8 +263,8 @@ fn emitters_by_code_and_by_fact_id() {
     let g = load_dir(&fixtures()).expect("loads");
     let facts = test_facts();
     let by_code = emitters(&facts, &g, "g083").expect("code");
-    // G83 and `G83 Q` facts, two nodes each; the G83.1 node is not G83.
-    assert_eq!(by_code.len(), 4);
+    // G83 and `G83 Q` facts, three nodes each; the G83.1 node is not G83.
+    assert_eq!(by_code.len(), 6);
     assert!(by_code.iter().all(|l| l.node_id != "n_sub"));
     let by_id = emitters(&facts, &g, "test-mill:M30::ends").expect("id");
     assert_eq!(

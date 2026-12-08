@@ -66,6 +66,12 @@ fn run(args: &[String]) -> Result<String, Error> {
             if !o.positional.is_empty() {
                 return Err(Error(format!("kb takes no argument\n{USAGE}")));
             }
+            if o.facts.is_some() {
+                return Err(Error(format!("kb does not take --facts\n{USAGE}")));
+            }
+            if o.control.is_some() {
+                return Err(Error(format!("kb does not take --control\n{USAGE}")));
+            }
             let kb =
                 o.kb.as_ref()
                     .ok_or_else(|| Error(format!("kb needs --kb\n{USAGE}")))?;
@@ -74,6 +80,9 @@ fn run(args: &[String]) -> Result<String, Error> {
         }
         Some(cmd @ ("link" | "emits" | "touches")) => {
             let o = parse_opts(&args[1..])?;
+            if o.kb.is_some() {
+                return Err(Error(format!("{cmd} does not take --kb\n{USAGE}")));
+            }
             let facts = o
                 .facts
                 .as_ref()
