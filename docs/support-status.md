@@ -1,6 +1,6 @@
 # Support status and help asks (prototype)
 
-CamCraftLabs#40, next to the support tiers of CamCraftLabs#39 ([support-tiers.md](support-tiers.md)). Where each post and machine stands, what is missing, and what a user with that machine, control or material can do to help. Nothing here is published.
+CamCraftLabs#40, next to the support tiers of CamCraftLabs#39 ([support-tiers.md](support-tiers.md)). Where each post and machine stands, what is missing, and what a user with that machine, control or material can do to help. It is part of the live support page, https://craftydevs.org/camcraft/labs/support/.
 
 **The public data names posts, machines, controls and asks only.** The list of known people and their machines stays outside this repository. A report row names only the handle that the tester chose. An "I can help" offer stays in its own issue.
 
@@ -64,7 +64,7 @@ gh issue view <N> --json body -q .body | python3 -I support/help_intake.py --iss
 
 ## The page
 
-`python3 -I support/build_page.py` writes `site-out/support/index.html` (not published). Besides the tiers of CamCraftLabs#39 it shows:
+`python3 -I support/build_page.py` writes `site-out/support/index.html` locally; the evaluation site's build publishes the same page. Besides the tiers of CamCraftLabs#39 it shows:
 
 - the most requested machines that we do not support yet (candidates by number of reports and offers);
 - a table of machines (known and candidates) with type, control, capabilities and, for each capability, the tier of its feature with the materials behind it ("Gold: aluminium: 6061; not tested in: steel, ..."); a capability with no feature shows "no test yet". Filters: type, vendor, control, tier, stage, material (family or grade), capabilities (all checked), and "has open help asks";

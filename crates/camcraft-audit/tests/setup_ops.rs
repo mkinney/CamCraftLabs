@@ -31,7 +31,7 @@ fn op(name: &str, order: i64, kind: &str) -> Value {
 
 fn found(entities: Vec<Value>) -> Vec<findings::Finding> {
     let text = json!({ "version": 88, "entities": entities }).to_string();
-    let found = audit(&text, "p.camproj").unwrap();
+    let found = audit(&text, "p.camproj", None).unwrap();
     for f in &found {
         f.validate().unwrap_or_else(|e| panic!("form: {e}"));
     }
@@ -140,6 +140,7 @@ fn oversize_line_is_answered_and_the_next_line_still_works() {
     let server = Server {
         rules: Rules::load(None).unwrap(),
         access: Access { root: None },
+        harness: camcraft_audit::audit_toolpath::default_harness(),
     };
     let mut input = "x".repeat(5000);
     input.push('\n');

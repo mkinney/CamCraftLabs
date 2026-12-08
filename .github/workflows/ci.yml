@@ -53,6 +53,19 @@ jobs:
         run: python3 tests/e2e_to_loader.py --out "$RUNNER_TEMP/demo-1.jsonl"
       - name: The Rust loader reads the end-to-end output
         run: NCFRACTS_EXTRACT_E2E_FILE="$RUNNER_TEMP/demo-1.jsonl" cargo test -p ncfacts --test extract_bridge
+  camcraft-audit-pilot:
+    # CamCraftLabs#19: the headless-run driver, over stub camcraft-cli and
+    # camcraft-audit binaries (the real run needs a CamCraft build and is
+    # recorded in pilot/camcraft-audit/results/).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Driver unit tests
+        working-directory: pilot/camcraft-audit
+        run: python3 -m unittest discover -s tests -t . -v
   mutation:
     runs-on: ubuntu-latest
     steps:
@@ -71,7 +84,7 @@ jobs:
           python-version: "3.12"
       - name: Support-tier rule tests (CamCraftLabs#39)
         run: python3 -I -m unittest discover -s support -p 'test_*.py'
-      - name: Build the support page (a build check; the page is not published)
+      - name: Build the support page (a build check; CI does not deploy it)
         run: python3 -I support/build_page.py --out "$RUNNER_TEMP/support/index.html"
   site:
     # CamCraftLabs#88: the evaluation site. CI builds and checks it; nothing is deployed from here.

@@ -1,0 +1,206 @@
+"""Tests of the deploy workflow and its two helper scripts (CamCraftLabs#89).
+
+    python3 -I -m unittest discover -s scripts/site -p 'test_*.py'
+
+No outside network: the smoke test talks to a server on 127.0.0.1. The rrsync mode of deploy.sh is
+tested in test_deploy.py.
+"""
+
+import http.server
+import re
+import shutil
+import sys
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+sys.path.insert(0, str(HERE))
+
+import items as it  # noqa: E402
+import smoke  # noqa: E402
+import sitelib as sl  # noqa: E402
+from test_site import write_site  # noqa: E402
+
+WORKFLOW = ROOT / ".github" / "workflows" / "labs-site.yml"
+
+
+class WorkflowTests(unittest.TestCase):
+    """The text of labs-site.yml holds the safety rules of the issue."""
+
+    def setUp(self):
+        self.text = WORKFLOW.read_text(encoding="utf-8")
+        self.code = "\n".join(
+            line for line in self.text.splitlines() if not line.lstrip().startswith("#")
+        )
+
+    def test_never_runs_on_pull_request(self):
+        self.assertNotIn("pull_request", self.code.replace("pull-requests", ""))
+        self.assertIn("workflow_dispatch", self.code)
+        self.assertRegex(self.code, r"(?m)^  push:\n    branches: \[main\]")
+        self.assertNotIn("schedule", self.code)
+
+    def test_permissions_are_read_only(self):
+        self.assertRegex(self.code, r"(?m)^permissions:\n  contents: read\n")
+        perms = re.findall(r"(?m)^\s+([a-z-]+): (read|write|none)\b", self.code)
+        self.assertTrue(perms)
+        for name, level in perms:
+            self.assertEqual(level, "read", name)
+
+    def test_every_action_is_pinned_by_commit_sha(self):
+        uses = re.findall(r"(?m)^\s*- uses: (\S+)", self.code)
+        self.assertTrue(uses)
+        for u in uses:
+            self.assertRegex(u, r"^[\w.-]+/[\w.-]+@[0-9a-f]{40}$", u)
+
+    def test_job_uses_the_environment_and_only_main(self):
+        self.assertIn("environment: labs-site", self.code)
+        self.assertIn("github.ref == 'refs/heads/main'", self.code)
+
+    def test_secrets_are_the_three_the_owner_makes_and_no_path_secret(self):
+        names = set(re.findall(r"secrets\.([A-Z_]+)", self.code))
+        self.assertEqual(names, {"DEPLOY_KEY", "KNOWN_HOSTS", "DEPLOY_HOST"})
+        self.assertNotIn("DEPLOY_PATH", self.text)
+        self.assertNotIn("vars.", self.code)
+
+    def test_secrets_and_inputs_reach_the_shell_only_through_env(self):
+        for block in re.findall(r"(?ms)^\s+run: (?:\|\n(.*?)(?=^\s+- |\Z)|(.*?)$)", self.code):
+            run = block[0] or block[1]
+            self.assertNotIn("${{", run)
+
+    def test_deploy_uses_rrsync_mode_and_never_delete(self):
+        self.assertIn('deploy.sh --rrsync "$DEPLOY_HOST:"', self.code)
+        for word in ("--delete", "--del ", "--remove-source", "set -x"):
+            self.assertNotIn(word, self.code)
+
+    def test_ssh_checks_the_host_key(self):
+        self.assertIn("StrictHostKeyChecking=yes", self.code)
+        self.assertNotIn("StrictHostKeyChecking=no", self.code)
+        self.assertIn("umask 077", self.code)
+
+    def test_build_remaps_paths_and_the_steps_run_in_order(self):
+        self.assertIn("--remap-path-prefix", self.code)
+        self.assertIn("wasm32-unknown-unknown", self.code)
+        order = [
+            "scripts/site/build.sh",
+            "scripts/site/check_site.py",
+            "scripts/site/items.py",
+            "scripts/site/deploy.sh",
+            "scripts/site/smoke.py",
+        ]
+        at = [self.code.index(s) for s in order]
+        self.assertEqual(at, sorted(at))
+
+    def test_no_server_host_user_or_path_in_the_repo_files_of_this_change(self):
+        text = self.text + (ROOT / "docs" / "site-deploy.md").read_text(encoding="utf-8")
+        self.assertNotRegex(text, r"[\w.-]+@[\w-]+\.[\w.-]+")  # user@host.tld
+        self.assertNotRegex(text, r"/Users/|/home/(?!runner)")
+
+
+class ItemsTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.site = Path(self._tmp.name)
+        self.addCleanup(self._tmp.cleanup)
+        for tool in it.web_tools():
+            (self.site / tool).mkdir()
+            (self.site / tool / "index.html").write_text("x")
+
+    def test_all_web_tools_then_the_index_last(self):
+        got = it.items(self.site)
+        self.assertEqual(got[-1], "index")
+        self.assertEqual(got[:-1], it.web_tools())
+        self.assertIn("nclint-web", got)
+        self.assertLess(got.index("support"), got.index("index"))
+
+    def test_one_tool(self):
+        self.assertEqual(it.items(self.site, "nclint-web"), ["nclint-web"])
+
+    def test_bad_tools_are_refused(self):
+        for tool in ("nc-lint", "../x", "index", "nclint-web/", "nope", "NCLINT-WEB"):
+            with self.subTest(tool=tool), self.assertRaises(ValueError):
+                it.items(self.site, tool)
+
+    def test_a_web_tool_without_a_built_page_fails(self):
+        shutil.rmtree(self.site / "support")
+        with self.assertRaises(ValueError):
+            it.items(self.site)
+        with self.assertRaises(ValueError):
+            it.items(self.site, "support")
+
+
+class _Handler(http.server.BaseHTTPRequestHandler):
+    types = {}  # path -> content type; a path that is missing answers 404
+
+    def do_GET(self):
+        ctype = self.types.get(self.path)
+        if ctype is None:
+            self.send_response(404)
+            self.end_headers()
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", "1")
+        self.end_headers()
+        self.wfile.write(b"x")
+
+    def log_message(self, *args):
+        pass
+
+
+class SmokeTests(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.site = Path(self._tmp.name)
+        self.addCleanup(self._tmp.cleanup)
+        write_site(self.site)
+        (self.site / "nclint-web" / "nclint_web.wasm").write_bytes(b"\0asm")
+        (self.site / "nclint-web" / "app.js").write_text("1")
+        self.types = {
+            "/labs/": "text/html",
+            "/labs/index.html": "text/html; charset=utf-8",
+            "/labs/site.css": "text/css",
+            "/labs/nclint-web/": "text/html",
+            "/labs/nclint-web/index.html": "text/html",
+            "/labs/nclint-web/nclint_web.wasm": "application/wasm",
+            "/labs/nclint-web/app.js": "text/javascript",
+        }
+        _Handler.types = self.types
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+        self.base = f"http://127.0.0.1:{self.server.server_address[1]}/labs/"
+
+    def test_all_good(self):
+        self.assertEqual(smoke.check(self.base, self.site, ["nclint-web", "index"]), [])
+
+    def test_wrong_content_type_for_wasm_fails(self):
+        self.types["/labs/nclint-web/nclint_web.wasm"] = "application/octet-stream"
+        bad = smoke.check(self.base, self.site, ["nclint-web"])
+        self.assertEqual(len(bad), 1)
+        self.assertIn("nclint_web.wasm", bad[0])
+
+    def test_missing_file_fails(self):
+        del self.types["/labs/site.css"]
+        bad = smoke.check(self.base, self.site, ["index"])
+        self.assertEqual(len(bad), 1)
+        self.assertIn("HTTP 404", bad[0])
+
+    def test_nothing_listening_fails(self):
+        self.server.shutdown()
+        self.server.server_close()
+        self.assertTrue(smoke.check(self.base, self.site, ["index"]))
+
+    def test_files_of_an_item(self):
+        self.assertEqual(smoke.files_of(self.site, "index"), ["", "index.html", "site.css"])
+        files = smoke.files_of(self.site, "nclint-web")
+        self.assertEqual(files[0], "nclint-web/")
+        self.assertIn("nclint-web/nclint_web.wasm", files)
+        self.assertEqual(smoke.expected("a/b.wasm"), "application/wasm")
+
+
+if __name__ == "__main__":
+    unittest.main()

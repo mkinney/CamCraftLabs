@@ -10,6 +10,7 @@ pub mod check;
 pub mod frame;
 pub mod heidenhain;
 pub mod rules;
+pub mod source;
 pub mod state;
 pub mod token;
 

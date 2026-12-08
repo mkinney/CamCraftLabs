@@ -2,6 +2,7 @@
 //! `isError: true` and a text (MCP 2025-06-18, Tools); only an unknown tool or
 //! a bad argument shape is a JSON-RPC error. Provenance: the public MCP specification.
 
+use cl_check::case::Harness;
 use findings::{Finding, Report};
 use serde_json::{Value, json};
 
@@ -19,6 +20,9 @@ pub struct BadParams(pub String);
 pub struct Server {
     pub rules: Rules,
     pub access: Access,
+    /// The operator's harness for `audit_toolpath`: the containers and the
+    /// paths inside them that a case file's `[harness]` must match.
+    pub harness: Harness,
 }
 
 impl Server {
@@ -42,13 +46,31 @@ impl Server {
             },
             {
                 "name": "audit_project",
-                "description": "Review a saved CamCraft project (.camproj): tools, and how the operations use them. First set of checks only. Save the project first and pass its path.",
+                "description": "Review a saved CamCraft project (.camproj): tools, operations, setup, feeds and speeds, and the posted program when it is given with the project. Save the project first and pass its path; pass the posted program too for the posted-output checks.",
                 "inputSchema": {
                     "type": "object",
-                    "properties": { "path": { "type": "string", "description": "Path of the .camproj file." } },
+                    "properties": {
+                        "path": { "type": "string", "description": "Path of the .camproj file." },
+                        "nc": { "type": "string", "description": "Path of the program the project posted (.nc, .gcode, .ngc, .tap or .txt); the posted-output checks then run against it." }
+                    },
                     "required": ["path"]
                 },
                 "annotations": { "readOnlyHint": true, "idempotentHint": true, "openWorldHint": false }
+            },
+            {
+                "name": "audit_toolpath",
+                "description": "Check that a posted toolpath does not gouge the part and leaves the expected stock (cl-check). `cases` is a TOML case file and `camcraft` a CamCraft checkout the case paths point into; the oracles run in containers on this machine's docker host. Needs the cl-check pilot containers (pilot/clcheck/containers.sh). The case file's `[harness]` must be the operator's (the pilot containers by default; the server's `--harness` file replaces them): a case file that names other containers or paths is refused.",
+                "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                        "cases": { "type": "string", "description": "Path of the TOML case file (the format of pilot/clcheck/cases.toml)." },
+                        "camcraft": { "type": "string", "description": "Path of the CamCraft checkout the case paths are relative to." },
+                        "case": { "type": "string", "description": "Run only the cases whose name contains this." },
+                        "sim": { "type": "boolean", "description": "Add the CAMotics simulation check (default off)." }
+                    },
+                    "required": ["cases", "camcraft"]
+                },
+                "annotations": { "readOnlyHint": false, "idempotentHint": true, "openWorldHint": true }
             }
         ])
     }
@@ -63,6 +85,24 @@ impl Server {
             Some(Value::String(s)) => Ok(Some(s.as_str())),
             Some(_) => Err(BadParams(format!("`{k}` must be a string"))),
         };
+        if name == "audit_toolpath" {
+            // Bad arguments are a `-32602`; a failed run (no containers, a
+            // path outside the root) is a tool error, like the other tools.
+            let (cases, camcraft, only, sim) =
+                crate::audit_toolpath::args(args).map_err(BadParams)?;
+            let found = crate::audit_toolpath::run(
+                &self.access,
+                &cases,
+                &camcraft,
+                &self.harness,
+                only.as_deref(),
+                sim,
+            );
+            return Ok(match found {
+                Ok(found) => answer(found),
+                Err(e) => json!({ "isError": true, "content": [{ "type": "text", "text": e }] }),
+            });
+        }
         let run = match name {
             "audit_nc" => {
                 let control =
@@ -80,9 +120,22 @@ impl Server {
             }
             "audit_project" => {
                 let path = text("path")?.ok_or_else(|| BadParams("`path` is required".into()))?;
-                self.access
-                    .read(path, &["camproj"])
-                    .and_then(|t| audit_project::audit(&t, path))
+                let proj = self.access.read(path, &["camproj"]);
+                match (text("nc")?, proj) {
+                    (_, Err(e)) => Err(e),
+                    (None, Ok(proj)) => audit_project::audit(&proj, path, None),
+                    (Some(nc_path), Ok(proj)) => {
+                        match self
+                            .access
+                            .read(nc_path, &["nc", "gcode", "ngc", "tap", "txt"])
+                        {
+                            Ok(nc_text) => {
+                                audit_project::audit(&proj, path, Some((&nc_text, nc_path)))
+                            }
+                            Err(e) => Err(e),
+                        }
+                    }
+                }
             }
             other => return Err(BadParams(format!("unknown tool `{other}`"))),
         };

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mkinney/CamCraftLabs/schema/ncfacts-v1.schema.json",
+  "title": "ncfacts v1: one claim about a CNC control, with its source",
+  "description": "One line of data/ncfacts/<control>.jsonl. Key: control, subject, qualifier, predicate. A v0 line (\"verified\":\"yes\") still loads and means trust \"page-checked\". See docs/ncfacts.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["control", "subject", "qualifier", "predicate", "object", "source", "pdf_page", "extractor", "trust", "extracted_at"],
+  "$defs": {
+    "text": { "type": "string", "minLength": 1, "pattern": "^\\S(.*\\S)?$" }
+  },
+  "properties": {
+    "control": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "Control id; equals the file stem." },
+    "subject": { "$ref": "#/$defs/text", "description": "The item the claim is about (code, word, parameter, alarm, ...)." },
+    "qualifier": { "type": "string", "pattern": "^(\\S(.*\\S)?)?$", "description": "Narrows the subject; empty string when none." },
+    "predicate": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "Relation name, snake_case." },
+    "object": { "$ref": "#/$defs/text", "description": "The value of the claim." },
+    "note": { "$ref": "#/$defs/text", "description": "Short explanation in our own words. Optional." },
+    "source": { "$ref": "#/$defs/text", "description": "Public title and/or part number of the source document." },
+    "edition": { "$ref": "#/$defs/text", "description": "Edition, revision or date of the source, when known. Facts can change between revisions." },
+    "url": { "$ref": "#/$defs/text", "pattern": "^https://", "description": "Link to the public document, only when the publisher offers it freely (for example the LinuxCNC and GRBL documentation). Absent for documents that are not freely published." },
+    "pdf_page": { "type": "integer", "minimum": 1, "description": "1-based PDF page index (section index for web sources)." },
+    "printed_page": { "type": "integer", "minimum": 1, "description": "The page number printed on the page, when it differs from pdf_page. A person with a paper manual looks for this number." },
+    "source_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 of the source document, so that two people can confirm they cite the same edition." },
+    "extractor": { "$ref": "#/$defs/text", "description": "Person, model or tool that extracted the claim." },
+    "trust": { "enum": ["page-checked", "independent-extraction-agrees", "machine-confirmed"], "description": "Trust level: a checker agreed with the cited page; a second independent extraction agrees; or a test program or real cut on a named control and version confirmed it. The v0 value \"verified\":\"yes\" maps to page-checked." },
+    "extracted_at": { "type": "string", "format": "date", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$", "description": "Extraction date, a real calendar date (the loader rejects e.g. 2026-02-31)." }
+  }
+}

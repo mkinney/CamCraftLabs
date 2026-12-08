@@ -1,4 +1,4 @@
-//! ncfacts v0 loader: reads `data/ncfacts/<control>.jsonl`, checks the key rules, answers queries.
+//! ncfacts loader: reads `data/ncfacts/<control>.jsonl`, checks the key rules, answers queries.
 //! Implements our own open format for CamCraftLabs#2 (docs/ncfacts.md); no third-party source.
 
 mod fact;
@@ -8,7 +8,7 @@ mod validate;
 use std::fmt;
 use std::path::{Path, PathBuf};
 
-pub use fact::{Fact, Key, Verified};
+pub use fact::{Fact, Key, Trust};
 pub use merge::{Coverage, Disagreement, MergeReport, merge};
 pub use validate::{check_fact, check_order};
 
