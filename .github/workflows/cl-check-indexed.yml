@@ -77,7 +77,13 @@ jobs:
             (.[0].nc.stats.feed_moves > 0) and
             (.[0].cl.stats.feed_moves > 0)
           ' "$OUT/clean.json" > /dev/null
-          echo "diagnostic clean run finished with status $status; findings are triaged in the next iteration"
+          jq -ef pilot/clcheck/indexed-triage.jq \
+            --slurpfile baseline pilot/clcheck/indexed-known-findings.json \
+            --arg camcraft_commit "$CAMCRAFT_COMMIT" \
+            "$OUT/clean.json" > /dev/null
+          nc_findings=$(jq '[.[0].nc.findings[]] | length' "$OUT/clean.json")
+          cl_findings=$(jq '[.[0].cl.findings[]] | length' "$OUT/clean.json")
+          echo "indexed clean case: $nc_findings NC and $cl_findings CL findings triaged; 0 untriaged"
       - name: Generate the indexed seeds
         run: |
           python3 -I pilot/clcheck/seed-faults.py \
@@ -100,12 +106,18 @@ jobs:
             exit 1
           fi
           jq -e '
-            [.[0].nc.findings[] | select(
-              .kind == "axis_mismatch" and
-              .line == 14 and
-              .op == "Front pocket" and
-              .depth > 9.9 and .depth < 10.1
-            )] | length == 1
+            def near($a; $b): (($a - $b) | fabs) <= 0.001;
+            .[0] as $report
+            | ([ $report.nc.findings[] | select(.kind == "axis_mismatch") ]) as $axis
+            | $report.errors == []
+              and ($axis | length) == 1
+              and $axis[0].line == 14
+              and $axis[0].op == "Front pocket"
+              and $axis[0].count == 30
+              and $axis[0].depth > 9.99 and $axis[0].depth < 10.01
+              and near($axis[0].at[0]; 10.243)
+              and near($axis[0].at[1]; -40.0)
+              and near($axis[0].at[2]; 12.743)
           ' "$OUT/wrong-angle.json" > /dev/null
           grep -F 'CLCHECK-AXIS-MISMATCH' "$OUT/wrong-angle.txt" > /dev/null
       - name: Check the rotated-frame gouge seed
@@ -125,10 +137,71 @@ jobs:
             exit 1
           fi
           jq -e '
-            [.[0].nc.findings[] | select(
-              .kind == "gouge" and .line == 45
-            )] | length >= 1
-          ' "$OUT/rotated-gouge.json" > /dev/null
+            def entry_key:
+              [.source, .kind, .op, (.line | tostring), (.count | tostring)] | join("|");
+            def in_band($finding; $baseline):
+              $finding.depth >= $baseline.depth_min
+              and $finding.depth <= $baseline.depth_max;
+            def near($a; $b): (($a - $b) | fabs) <= 0.001;
+            def changed($finding):
+              $finding.kind == "gouge"
+              and $finding.op == "Front pocket"
+              and ($finding.line == 45 or $finding.line == 46);
+            .[0] as $report
+            | ($report.nc.findings | map(. + {source: "nc"})) as $actual
+            | ($baseline[0].findings | map(select(.source == "nc"))) as $expected
+            | ([ $actual[] | select(
+                .kind == "gouge" and .op == "Front pocket" and .line == 45
+              ) ]) as $seed
+            | ([ $expected[] | select(
+                .kind == "gouge" and .op == "Front pocket" and .line == 45
+              ) ]) as $clean
+            | ([ $actual[] | select(
+                .kind == "gouge" and .op == "Front pocket" and .line == 46
+              ) ]) as $neighbor
+            | ([ $expected[] | select(
+                .kind == "gouge" and .op == "Front pocket" and .line == 46
+              ) ]) as $clean_neighbor
+            | $report.errors == []
+              and ($seed | length) == 1
+              and ($clean | length) == 1
+              and ($neighbor | length) == 1
+              and ($clean_neighbor | length) == 1
+              and $seed[0].count == 9
+              and $seed[0].count != $clean[0].count
+              and $seed[0].depth > 2.29 and $seed[0].depth < 2.31
+              and near($seed[0].at[0]; -4.0)
+              and near($seed[0].at[1]; -12.7)
+              and near($seed[0].at[2]; -4.0)
+              and $seed[0].depth > $clean[0].depth_max + 0.2
+              and $neighbor[0].count == 9
+              and $neighbor[0].count != $clean_neighbor[0].count
+              and $neighbor[0].depth > 2.26 and $neighbor[0].depth < 2.27
+              and near($neighbor[0].at[0]; -4.2222)
+              and near($neighbor[0].at[1]; -12.7333)
+              and near($neighbor[0].at[2]; -4.0)
+              and $neighbor[0].depth > $clean_neighbor[0].depth_max + 0.2
+              and ($actual
+                    | map(select(changed(.) | not) | entry_key)
+                    | sort)
+                  == ($expected
+                    | map(select(changed(.) | not) | entry_key)
+                    | sort)
+              and all($actual[];
+                . as $finding
+                | if changed($finding)
+                  then true
+                  else
+                    ([ $expected[] | select(
+                        .kind == $finding.kind
+                        and .op == $finding.op
+                        and .line == $finding.line
+                        and .count == $finding.count
+                      ) ] | .[0]) as $entry
+                    | $entry != null and in_band($finding; $entry)
+                  end)
+          ' --slurpfile baseline pilot/clcheck/indexed-known-findings.json \
+            "$OUT/rotated-gouge.json" > /dev/null
           grep -F 'CLCHECK-GOUGE' "$OUT/rotated-gouge.txt" > /dev/null
       - uses: actions/upload-artifact@v4
         if: always()

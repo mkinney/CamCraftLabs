@@ -110,24 +110,28 @@ pub fn case(file: &CaseFile, case: &Case, opt: &Options) -> CaseReport {
             Err(e) => rep.errors.push(format!("nc: {e}")),
         }
     }
-    let cl = match cl_moves(case, opt, project) {
-        Ok(moves) => moves,
-        Err(e) => {
-            rep.errors.push(format!("cl: {e}"));
-            None
+    let cl = if opt.cl || case.indexed {
+        match cl_moves(case, opt, project) {
+            Ok(moves) => moves,
+            Err(e) => {
+                rep.errors.push(format!("cl: {e}"));
+                None
+            }
         }
+    } else {
+        None
     };
     let axis = match (&nc_moves, &cl) {
         (Some(nc), Some(cl)) => axis_findings(case, nc, cl, &file.tolerance),
         _ => Vec::new(),
     };
     if let Some(moves) = &nc_moves {
-        match path_check(file, case, &ocl, moves) {
-            Ok(mut check) => {
-                check.findings.extend(axis);
-                rep.nc = Some(check);
-            }
-            Err(e) => rep.errors.push(format!("nc: {e}")),
+        let feed_moves = moves.iter().filter(|m| m.kind == MoveKind::Feed).count();
+        let (check, error) =
+            nc_oracle_result(path_check(file, case, &ocl, moves), axis, feed_moves);
+        rep.nc = check;
+        if let Some(e) = error {
+            rep.errors.push(format!("nc: {e}"));
         }
     }
     if opt.sim
@@ -219,6 +223,34 @@ fn axis_findings(
             }
         })
         .collect()
+}
+
+/// Adds the pure posted-axis/CL-axis findings to the NC report. If the
+/// external drop-cutter oracle fails, those findings still appear in a partial
+/// NC report beside the error; a clean oracle result is never replaced by one.
+fn nc_oracle_result(
+    result: Result<PathCheck, String>,
+    axis: Vec<Finding>,
+    feed_moves: usize,
+) -> (Option<PathCheck>, Option<String>) {
+    match result {
+        Ok(mut check) => {
+            check.findings.extend(axis);
+            (Some(check), None)
+        }
+        Err(error) if axis.is_empty() => (None, Some(error)),
+        Err(error) => (
+            Some(PathCheck {
+                stats: PathStats {
+                    feed_moves,
+                    ..PathStats::default()
+                },
+                findings: axis,
+                seconds: 0.0,
+            }),
+            Some(error),
+        ),
+    }
 }
 
 /// The path check. Moves with one tool axis form one group: the group is

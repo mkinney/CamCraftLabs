@@ -23,7 +23,8 @@ fn oracle_cutter_indices_follow_the_frame_and_mesh_arguments() {
         .find(|c| c.name == "multiaxis/indexed")
         .expect("indexed case")
         .clone();
-    let frame = index::frame(index::Z);
+    let axis = index::unit([0.433013, -0.5, 0.75]).expect("tilted tool axis");
+    let frame = index::frame(axis);
     let (args, first) = index::oracle_args(
         "/w/py/ocl_drop.py",
         "/w/cc/indexed.obj",
@@ -33,9 +34,12 @@ fn oracle_cutter_indices_follow_the_frame_and_mesh_arguments() {
     );
     assert_eq!(first, vec![0, 1, 2]);
     assert_eq!(args[0], "/w/py/ocl_drop.py");
-    assert_eq!(
-        args[1],
-        "--frame=1.000000000000,0.000000000000,0.000000000000,0.000000000000,1.000000000000,0.000000000000,0.000000000000,0.000000000000,1.000000000000"
+    let (flag, flat) = args[1].split_once('=').expect("frame argument");
+    assert_eq!(flag, "--frame");
+    assert_eq!(flat.split(',').count(), 9);
+    assert_ne!(
+        flat,
+        "1.000000000000,0.000000000000,0.000000000000,0.000000000000,1.000000000000,0.000000000000,0.000000000000,0.000000000000,1.000000000000"
     );
     assert_eq!(args[2], "/w/cc/indexed.obj");
     assert_eq!(&args[3..], ["flat:6:0", "flat:6:0", "flat:6:0"]);
@@ -84,6 +88,47 @@ fn axis_findings_use_the_turning_block_and_its_part_point() {
     assert_eq!(found[0].at, turn_point);
     assert!((found[0].depth - 10.0).abs() < 1e-9);
     assert_eq!(found[0].count, 2);
+}
+
+#[test]
+fn axis_findings_join_the_nc_report_and_survive_an_oracle_failure() {
+    let finding = Finding {
+        kind: Kind::AxisMismatch,
+        op: "Front pocket".into(),
+        line: Some(14),
+        at: [10.243, -40.0, 12.743],
+        depth: 10.0,
+        count: 30,
+    };
+    let ok = PathCheck {
+        stats: PathStats {
+            feed_moves: 3,
+            ..PathStats::default()
+        },
+        findings: vec![],
+        seconds: 1.0,
+    };
+    let (check, error) = nc_oracle_result(Ok(ok), vec![finding.clone()], 4);
+    assert_eq!(error, None);
+    let check = check.expect("oracle report");
+    assert_eq!(check.stats.feed_moves, 3);
+    assert_eq!(check.findings.len(), 1);
+    assert_eq!(check.findings[0].kind, Kind::AxisMismatch);
+    assert_eq!(check.findings[0].line, Some(14));
+    assert_eq!(check.findings[0].at, [10.243, -40.0, 12.743]);
+
+    let (check, error) = nc_oracle_result(Err("oracle down".into()), vec![finding], 4);
+    assert_eq!(error.as_deref(), Some("oracle down"));
+    let check = check.expect("axis findings survive the oracle failure");
+    assert_eq!(check.stats.feed_moves, 4);
+    assert_eq!(check.findings.len(), 1);
+    assert_eq!(check.findings[0].kind, Kind::AxisMismatch);
+    assert_eq!(check.findings[0].line, Some(14));
+    assert_eq!(check.findings[0].at, [10.243, -40.0, 12.743]);
+
+    let (check, error) = nc_oracle_result(Err("oracle down".into()), vec![], 4);
+    assert!(check.is_none());
+    assert_eq!(error.as_deref(), Some("oracle down"));
 }
 
 #[test]
