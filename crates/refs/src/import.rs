@@ -183,7 +183,7 @@ fn split_authors(raw: &str) -> Vec<String> {
 }
 
 /// The id rule of docs/refs.md: first author's family name, year, first word of the title; with no author, first title word, year, next title word.
-fn derive_id(authors: &[String], year: u32, title: &str) -> String {
+pub(crate) fn derive_id(authors: &[String], year: u32, title: &str) -> String {
     let words: Vec<String> = title
         .split_whitespace()
         .map(alnum)
