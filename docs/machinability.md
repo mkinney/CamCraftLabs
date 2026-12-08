@@ -22,7 +22,7 @@ MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?)` re
 
 ## In the browser
 
-`crates/machinability-web` is a static page (WebAssembly) on the evaluation site: drop or choose a STEP file and get the score, the setups, the deductions, the findings and a 3D view (drag to turn, wheel to zoom). Click a finding to mark its faces; the part is drawn see-through so a hidden face shows. The file stays on your computer: the page makes no request after it loads. The same settings as the CLI are on the page (directions, smallest tool radius, stock, travel).
+`crates/machinability-web` is a static page (WebAssembly) on the evaluation site: drop or choose a STEP file and get the score, the setups, the deductions, the findings and a 3D view (drag to turn, wheel to zoom). Click a finding to mark its faces; the part is drawn see-through so a hidden face shows. The file stays on your computer: the page asks only its own site for its files (and for the example part, if you press the example button); nothing is uploaded. The same settings as the CLI are on the page (directions, smallest tool radius, stock, travel).
 
 ```sh
 rustup target add wasm32-unknown-unknown

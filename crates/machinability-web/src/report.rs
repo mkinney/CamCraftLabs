@@ -108,7 +108,7 @@ pub fn analyze_json(name: &str, step_text: &str, options: &str) -> String {
         "analysis": a,
         "faces": faces,
         "reader": { "faces": brep.faces.len(), "edges": brep.edges.len(), "triangles": tris, "kinds": kinds,
-                    "mm_per_unit": step::unit_scale(step_text) },
+                    "mm_per_unit": step::unit_scale(step_text).unwrap_or(1.0) },
     })
     .to_string()
 }

@@ -24,18 +24,52 @@ pub fn p(x: Point3) -> V {
     [x.x, x.y, x.z]
 }
 
-/// Millimetres per model unit: inch and metre files are scaled, millimetre files are not.
-pub fn unit_scale(text: &str) -> f64 {
+/// Millimetres per model unit: millimetre files are 1, inch files 25.4, metre files 1000.
+/// Any other length unit (centimetre, foot, ...) is refused: reading it as mm would make every
+/// size, and every finding that depends on size, wrong by that factor.
+pub fn unit_scale(text: &str) -> Result<f64, String> {
     let up = text.to_ascii_uppercase();
     let compact: String = up.chars().filter(|c| !c.is_whitespace()).collect();
-    if compact.contains("CONVERSION_BASED_UNIT('INCH'") {
-        25.4
-    } else if compact.contains("SI_UNIT($,.METRE.)")
-        && !compact.contains("SI_UNIT(.MILLI.,.METRE.)")
-    {
-        1000.0
-    } else {
-        1.0
+    // A conversion-based unit (inch) names the unit; its factor is itself given in mm, so the
+    // SI unit inside it must not be read as the file's unit.
+    if let Some(at) = compact.find("CONVERSION_BASED_UNIT(") {
+        let rest = &compact[at + "CONVERSION_BASED_UNIT(".len()..];
+        return if rest.starts_with("'INCH'") {
+            Ok(25.4)
+        } else {
+            let name: String = rest.chars().skip(1).take_while(|c| *c != '\'').collect();
+            Err(format!(
+                "the length unit '{}' is not supported; the page reads millimetre, inch and metre files",
+                name.to_lowercase()
+            ))
+        };
+    }
+    let mut found: Vec<f64> = Vec::new();
+    for part in compact.split("SI_UNIT(").skip(1) {
+        let args = part.split(')').next().unwrap_or("");
+        let Some((prefix, unit)) = args.split_once(',') else {
+            continue;
+        };
+        if unit != ".METRE." {
+            continue; // an angle, area or volume unit
+        }
+        let k = match prefix {
+            ".MILLI." => 1.0,
+            "$" => 1000.0,
+            other => {
+                return Err(format!(
+                    "the length unit SI_UNIT({other},.METRE.) is not supported; the page reads millimetre, inch and metre files"
+                ));
+            }
+        };
+        if !found.contains(&k) {
+            found.push(k);
+        }
+    }
+    match found.as_slice() {
+        [k] => Ok(*k),
+        [] => Err("the STEP file names no length unit".into()),
+        _ => Err("the STEP file names more than one length unit".into()),
     }
 }
 
@@ -51,13 +85,21 @@ pub fn read(text: &str) -> Result<Brep, String> {
     if !head.starts_with("ISO-10303-21") || !text.contains("DATA;") {
         return Err("this is not a STEP file (ISO-10303-21 with a DATA section)".into());
     }
-    let k = unit_scale(text);
+    // The sign of the volume and so the side of every face (`finish`) means nothing for a
+    // surface that does not close: refuse it instead of guessing.
+    if text.to_ascii_uppercase().contains("OPEN_SHELL") {
+        return Err(
+            "the STEP file holds an open shell (a surface, not a closed solid); the page reads solids only"
+                .into(),
+        );
+    }
     let table = Table::from_step(text).map_err(|e| format!("the STEP file cannot be read: {e}"))?;
     let mut ids: Vec<u64> = table.shell.keys().copied().collect();
     ids.sort_unstable();
     if ids.is_empty() {
-        return Err("the STEP file holds no solid or shell (no CLOSED_SHELL or OPEN_SHELL)".into());
+        return Err("the STEP file holds no solid or shell (no CLOSED_SHELL)".into());
     }
+    let k = unit_scale(text)?;
     let mut b = Brep {
         volume: 0.0,
         faces: Vec::new(),

@@ -1,6 +1,6 @@
 //! Bad and unusual input gives a clean answer: an error in the JSON, never a panic.
 
-use machinability_web::{analyze_json, step};
+use machinability_web::{abi, analyze_json, step};
 use serde_json::Value;
 
 fn part(name: &str) -> String {
@@ -93,7 +93,7 @@ fn an_inch_file_is_scaled_to_millimetres() {
         "( CONVERSION_BASED_UNIT('INCH',#1) LENGTH_UNIT() NAMED_UNIT(*) )",
     );
     assert_ne!(mm, inch, "the unit entity was not found");
-    assert_eq!(step::unit_scale(&inch), 25.4);
+    assert_eq!(step::unit_scale(&inch), Ok(25.4));
     let (a, b) = (
         step::read(&mm).expect("mm"),
         step::read(&inch).expect("inch"),
@@ -111,6 +111,138 @@ fn an_inch_file_is_scaled_to_millimetres() {
         (b.volume - want).abs() < 1e-3 * want,
         "volume {} vs {want}",
         b.volume
+    );
+}
+
+const MM_UNIT: &str = "( LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.MILLI.,.METRE.) )";
+
+#[test]
+fn a_metre_file_is_scaled_to_millimetres() {
+    let mm = part("deep_hole");
+    let metre = mm.replace(
+        MM_UNIT,
+        "( LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT($,.METRE.) )",
+    );
+    assert_ne!(mm, metre, "the unit entity was not found");
+    assert_eq!(step::unit_scale(&metre), Ok(1000.0));
+    assert_eq!(step::unit_scale(&mm), Ok(1.0));
+    let (a, b) = (
+        step::read(&mm).expect("mm"),
+        step::read(&metre).expect("metre"),
+    );
+    let ((alo, ahi), (blo, bhi)) = (a.bbox(), b.bbox());
+    for k in 0..3 {
+        let (sa, sb) = (ahi[k] - alo[k], bhi[k] - blo[k]);
+        assert!(
+            (sb - 1000.0 * sa).abs() < 1e-6 * sb,
+            "axis {k}: {sb} vs {sa}"
+        );
+    }
+}
+
+#[test]
+fn an_unknown_length_unit_is_refused() {
+    let mm = part("deep_hole");
+    let centi = mm.replace(
+        MM_UNIT,
+        "( LENGTH_UNIT() NAMED_UNIT(*) SI_UNIT(.CENTI.,.METRE.) )",
+    );
+    let foot = mm.replace(
+        MM_UNIT,
+        "( CONVERSION_BASED_UNIT('FOOT',#1) LENGTH_UNIT() NAMED_UNIT(*) )",
+    );
+    let none = mm.replace(MM_UNIT, "( NAMED_UNIT(*) )");
+    for (text, want) in [
+        (&centi, "CENTI"),
+        (&foot, "foot"),
+        (&none, "no length unit"),
+    ] {
+        assert_ne!(&mm, text, "the unit entity was not found");
+        let e = error_of(text, "");
+        assert!(e.contains(want), "{e}");
+    }
+}
+
+#[test]
+fn an_open_shell_is_refused() {
+    let text = part("deep_hole").replacen("CLOSED_SHELL", "OPEN_SHELL", 1);
+    assert!(error_of(&text, "").contains("open shell"));
+}
+
+/// Turns the side of every face. The mesh then comes out inside-out and the reader must turn
+/// it back: same volume, normals, concave flags and findings as the original.
+#[test]
+fn an_inside_out_part_reads_like_the_original() {
+    for name in ["deep_hole", "three_setups"] {
+        let text = part(name);
+        let flipped: String = text
+            .lines()
+            .map(|l| {
+                match (
+                    l.contains("ADVANCED_FACE("),
+                    l.strip_suffix(".T.);"),
+                    l.strip_suffix(".F.);"),
+                ) {
+                    (true, Some(h), _) => format!("{h}.F.);"),
+                    (true, _, Some(h)) => format!("{h}.T.);"),
+                    _ => l.to_string(),
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n");
+        assert_ne!(text.trim_end(), flipped.trim_end(), "no face was flipped");
+        let (a, b) = (
+            step::read(&text).expect("a"),
+            step::read(&flipped).expect("b"),
+        );
+        assert!((a.volume - b.volume).abs() < 1e-6 * a.volume);
+        assert_eq!(a.faces.len(), b.faces.len());
+        let mut turned = 0;
+        for (fa, fb) in a.faces.iter().zip(&b.faces) {
+            assert_eq!(fa.concave, fb.concave, "face {} concave", fa.id);
+            for k in 0..3 {
+                assert!(
+                    (fa.normal[k] - fb.normal[k]).abs() < 1e-6,
+                    "face {} normal",
+                    fa.id
+                );
+            }
+            if fa.triangles != fb.triangles {
+                turned += 1;
+            }
+        }
+        assert!(
+            turned > 0,
+            "{name}: the flip did not reach the inside-out branch"
+        );
+        let findings = |t: &str| answer(t, "")["analysis"]["report"]["findings"].to_string();
+        assert_eq!(findings(&text), findings(&flipped));
+    }
+}
+
+/// Raw 0xFF bytes in the text (not UTF-8): the page reads them as ISO-8859-1.
+#[test]
+fn a_non_utf8_step_file_is_read_as_latin1() {
+    let text = part("deep_hole");
+    let mut bytes = text.clone().into_bytes();
+    let at = text.find("FILE_NAME('").expect("FILE_NAME") + "FILE_NAME('".len();
+    bytes.insert(at, 0xFF);
+    assert!(std::str::from_utf8(&bytes).is_err());
+    let name = b"x.step";
+    let dst = abi::input_buffer(name.len() + bytes.len()).cast_mut();
+    // SAFETY: input_buffer made the area exactly this long; nothing else uses it meanwhile.
+    unsafe {
+        std::ptr::copy_nonoverlapping(name.as_ptr(), dst, name.len());
+        std::ptr::copy_nonoverlapping(bytes.as_ptr(), dst.add(name.len()), bytes.len());
+    }
+    let n = abi::analyze(name.len(), 0, bytes.len());
+    // SAFETY: output_ptr and n are the answer that analyze has just set.
+    let out = unsafe { std::slice::from_raw_parts(abi::output_ptr(), n) };
+    let a: Value = serde_json::from_slice(out).expect("JSON");
+    assert_eq!(a["ok"], true, "{a}");
+    assert_eq!(
+        a["analysis"]["report"]["findings"],
+        answer(&text, "")["analysis"]["report"]["findings"]
     );
 }
 
