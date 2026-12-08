@@ -31,7 +31,7 @@ fn op(name: &str, order: i64, kind: &str) -> Value {
 
 fn found(entities: Vec<Value>) -> Vec<findings::Finding> {
     let text = json!({ "version": 88, "entities": entities }).to_string();
-    let found = audit(&text, "p.camproj").unwrap();
+    let found = audit(&text, "p.camproj", None).unwrap();
     for f in &found {
         f.validate().unwrap_or_else(|e| panic!("form: {e}"));
     }

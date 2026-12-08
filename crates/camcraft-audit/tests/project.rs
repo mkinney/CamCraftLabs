@@ -22,7 +22,7 @@ fn project(entities: Vec<Value>) -> String {
 fn rules_of(mut entities: Vec<Value>) -> Vec<String> {
     entities.push(json!({ "name": "Stock", "kind": "stock", "translation": [0.0, 0.0, 0.0],
         "rotation": [0.0, 0.0, 0.0, 1.0], "stock": { "box": { "dx": 10.0, "dy": 10.0, "dz": 10.0 } } }));
-    let found = audit(&project(entities), "p.camproj").unwrap();
+    let found = audit(&project(entities), "p.camproj", None).unwrap();
     for f in &found {
         f.validate().unwrap_or_else(|e| panic!("form: {e}"));
     }
@@ -117,10 +117,93 @@ fn stepdown_deeper_than_flutes() {
 }
 
 #[test]
+fn setup_names_a_missing_work_offset() {
+    let mut entities = vec![
+        op("A", "EM6", 2.0, 1200.0),
+        tool("EM6", 1),
+        json!({ "name": "Setup1", "kind": "setup", "setup": { "stock": "Stock", "wcs": "G55" } }),
+        json!({ "name": "G54", "kind": "wcs", "translation": [0.0, 0.0, 0.0] }),
+    ];
+    // The rule fires only when the project carries work offsets at all.
+    entities.retain(|e| e["kind"].as_str() != Some("wcs"));
+    assert_eq!(rules_of(entities), Vec::<String>::new());
+    let mut entities = vec![
+        op("A", "EM6", 2.0, 1200.0),
+        tool("EM6", 1),
+        json!({ "name": "Setup1", "kind": "setup", "setup": { "stock": "Stock", "wcs": "G55" } }),
+        json!({ "name": "G54", "kind": "wcs", "translation": [0.0, 0.0, 0.0] }),
+    ];
+    entities.push(json!({ "name": "Stock2", "kind": "stock", "translation": [50.0, 0.0, 0.0],
+        "rotation": [0.0, 0.0, 0.0, 1.0], "stock": { "box": { "dx": 4.0, "dy": 4.0, "dz": 4.0 } } }));
+    let ids = rules_of(entities);
+    assert_eq!(ids, ["PRJ-SET-04"]);
+}
+
+#[test]
+fn reach_deeper_than_the_flutes() {
+    let mut e = op("A", "EM6", 2.0, 1200.0);
+    e["operation"]["params"]["contour"]["top_z"] = json!({ "reference": "fixed", "offset": 20.0 });
+    e["operation"]["params"]["contour"]["bottom_z"] =
+        json!({ "reference": "fixed", "offset": 0.0 });
+    assert_eq!(rules_of(vec![e, tool("EM6", 1)]), ["PRJ-TOOL-05"]);
+    // A depth within the flute length is clean, and so is a 3D kind.
+    let mut e = op("A", "EM6", 2.0, 1200.0);
+    e["operation"]["params"]["contour"]["top_z"] = json!({ "reference": "fixed", "offset": 12.0 });
+    e["operation"]["params"]["contour"]["bottom_z"] =
+        json!({ "reference": "fixed", "offset": 0.0 });
+    assert!(rules_of(vec![e, tool("EM6", 1)]).is_empty());
+}
+
+#[test]
+fn an_operation_that_never_reaches_the_stock_cuts_air() {
+    let mut e = op("A", "EM6", 2.0, 1200.0);
+    e["operation"]["cache"] = json!({ "moves": [
+        { "kind": "rapid", "from": [0.0, 0.0, 20.0], "to": [0.0, 0.0, 20.0] },
+        { "kind": "feed", "from": [0.0, 0.0, 20.0], "to": [5.0, 0.0, 15.0], "feed": 1200.0 }
+    ] });
+    assert_eq!(rules_of(vec![e, tool("EM6", 1)]), ["PRJ-OPS-04"]);
+    // A move at or below the stock top (z 10) cuts.
+    let mut e = op("A", "EM6", 2.0, 1200.0);
+    e["operation"]["cache"] = json!({ "moves": [
+        { "kind": "plunge", "from": [0.0, 0.0, 12.0], "to": [0.0, 0.0, 8.0] }
+    ] });
+    assert!(rules_of(vec![e, tool("EM6", 1)]).is_empty());
+}
+
+#[test]
+fn a_clearance_below_the_stock_top_is_reported() {
+    let mut e = op("A", "EM6", 2.0, 1200.0);
+    e["operation"]["params"]["contour"]["clearance_z"] =
+        json!({ "reference": "fixed", "offset": 5.0 });
+    assert_eq!(rules_of(vec![e, tool("EM6", 1)]), ["PRJ-OPS-05"]);
+    // At or above the stock top (z 10) is clean.
+    let mut e = op("A", "EM6", 2.0, 1200.0);
+    e["operation"]["params"]["contour"]["clearance_z"] =
+        json!({ "reference": "top_of_stock", "offset": 2.0 });
+    assert!(rules_of(vec![e, tool("EM6", 1)]).is_empty());
+}
+
+#[test]
+fn operation_names_are_unique_and_present() {
+    assert_eq!(
+        rules_of(vec![
+            op("A", "EM6", 2.0, 1200.0),
+            op("A", "EM6", 2.0, 1200.0),
+            tool("EM6", 1)
+        ]),
+        ["PRJ-DOC-01"]
+    );
+    let mut e = op("A", "EM6", 2.0, 1200.0);
+    e["name"] = json!("");
+    assert_eq!(rules_of(vec![e, tool("EM6", 1)]), ["PRJ-DOC-01"]);
+}
+
+#[test]
 fn measured_and_limit_are_shown() {
     let found = audit(
         &project(vec![op("A", "EM6", 20.0, 1200.0), tool("EM6", 1)]),
         "p.camproj",
+        None,
     )
     .unwrap();
     assert_eq!(found[0].why.measured.as_deref(), Some("stepdown 20"));
@@ -129,9 +212,9 @@ fn measured_and_limit_are_shown() {
 
 #[test]
 fn not_a_project_is_an_error_with_the_file_name() {
-    let e = audit("[1,2]", "x.camproj").unwrap_err();
+    let e = audit("[1,2]", "x.camproj", None).unwrap_err();
     assert!(e.contains("x.camproj"), "{e}");
-    assert!(audit("nope", "x.camproj").is_err());
+    assert!(audit("nope", "x.camproj", None).is_err());
 }
 
 /// The catalog of a CamCraft checkout, when `CAMCRAFT_CATALOG` names its
@@ -151,9 +234,18 @@ fn catalog_projects_are_clean_when_a_checkout_is_given() {
             if p.is_dir() {
                 stack.push(p);
             } else if p.extension().is_some_and(|x| x == "camproj") {
+                // A project whose post was refused (CamCraft wrote refusal.txt)
+                // has no posted program to check.
+                if p.parent().is_some_and(|d| d.join("refusal.txt").exists()) {
+                    continue;
+                }
                 seen += 1;
                 let text = std::fs::read_to_string(&p).unwrap();
-                for f in audit(&text, &p.display().to_string()).unwrap() {
+                let nc_path = p.with_extension("nc");
+                let nc = std::fs::read_to_string(&nc_path).ok();
+                let nc_label = nc_path.display().to_string();
+                let posted = nc.as_ref().map(|t| (t.as_str(), nc_label.as_str()));
+                for f in audit(&text, &p.display().to_string(), posted).unwrap() {
                     bad.push(format!("{}: {} {}", p.display(), f.rule_id, f.what));
                 }
             }

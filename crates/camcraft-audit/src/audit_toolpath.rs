@@ -1,0 +1,115 @@
+//! `audit_toolpath`: the cl-check pipeline (CamCraftLabs#21) over the cases
+//! of a TOML case file, reported in the shared finding form. The case file
+//! and the CamCraft checkout it points at are both limited to the server's
+//! root, like every other input. Provenance: the case file format and the
+//! check pipeline are cl-check's own (`crates/cl-check`, pilot/clcheck);
+//! this module only reads the arguments, keeps the paths inside the root
+//! and maps the reports.
+
+use std::path::Path;
+
+use findings::Finding;
+use serde_json::Value;
+
+use crate::files::Access;
+
+/// Runs the cases of `cases` (a TOML file) against the CamCraft checkout
+/// `camcraft`. `host` is the docker host (default `local`), `only` keeps the
+/// case whose name contains it, and `sim` adds the CAMotics simulation.
+pub fn run(
+    access: &Access,
+    cases: &str,
+    camcraft: &str,
+    host: &str,
+    only: Option<&str>,
+    sim: bool,
+) -> Result<Vec<Finding>, String> {
+    let root = access.dir(camcraft)?;
+    let text = access.read(cases, &["toml"])?;
+    let file = cl_check::case::CaseFile::parse(&text)
+        .map_err(|e| format!("{cases}: not a case file: {e}"))?;
+    let picked: Vec<&cl_check::case::Case> = file
+        .case
+        .iter()
+        .filter(|c| only.is_none_or(|o| c.name.contains(o)))
+        .collect();
+    if picked.is_empty() {
+        return Err(format!("{cases}: no case matches `{}`", only.unwrap_or("")));
+    }
+    // Every path the run reads must stay inside the checkout: the case file
+    // is data a model may have written, and `..` in it must not escape.
+    for c in &picked {
+        for p in [&c.nc, &c.mesh] {
+            inside(&root, p, &c.name)?;
+        }
+        if let Some(p) = &c.camproj {
+            inside(&root, p, &c.name)?;
+        }
+    }
+    // cl-check joins the checkout with the case paths; the canonical root
+    // is what the path checks above judged.
+    let checkout = root.to_string_lossy().trim_end_matches('/').to_string();
+    let opt = cl_check::run::Options {
+        host,
+        camcraft: &checkout,
+        cl: true,
+        sim,
+    };
+    let mut out = Vec::new();
+    let mut errors: Vec<String> = Vec::new();
+    for c in &picked {
+        let rep = cl_check::run::case(&file, c, &opt);
+        if !rep.errors.is_empty() {
+            errors.extend(rep.errors.iter().map(|e| format!("{}: {e}", c.name)));
+        }
+        out.extend(cl_check::report::shared(&rep, c, &file.tolerance));
+    }
+    if !errors.is_empty() {
+        return Err(errors.join("\n"));
+    }
+    Ok(out)
+}
+
+/// The case path `p` joined to `root` must stay inside `root`.
+fn inside(root: &Path, p: &str, case: &str) -> Result<(), String> {
+    let joined = root.join(p);
+    let real = joined
+        .canonicalize()
+        .map_err(|e| format!("{case}: {p}: {e}"))?;
+    if !real.starts_with(root) {
+        return Err(format!("{case}: {p} leaves the CamCraft checkout"));
+    }
+    Ok(())
+}
+
+/// The arguments of an `audit_toolpath` call: `cases` and `camcraft` are
+/// required strings, `host` a string (default `local`), `case` a string and
+/// `sim` a boolean; anything else is a bad call.
+pub fn args(
+    obj: &serde_json::Map<String, Value>,
+) -> Result<(String, String, String, Option<String>, bool), String> {
+    let text = |k: &str, d: &str| match obj.get(k) {
+        None | Some(Value::Null) => Ok(d.to_string()),
+        Some(Value::String(s)) => Ok(s.clone()),
+        Some(_) => Err(format!("`{k}` must be a string")),
+    };
+    let need = |k: &str| match obj.get(k) {
+        Some(Value::String(s)) => Ok(s.clone()),
+        Some(_) => Err(format!("`{k}` must be a string")),
+        None => Err(format!("`{k}` is required")),
+    };
+    let sim = match obj.get("sim") {
+        None | Some(Value::Null) => Ok(false),
+        Some(Value::Bool(b)) => Ok(*b),
+        Some(_) => Err("`sim` must be a boolean".to_string()),
+    }?;
+    let cases = need("cases")?;
+    let camcraft = need("camcraft")?;
+    let host = text("host", "local")?;
+    let only = match obj.get("case") {
+        None | Some(Value::Null) => None,
+        Some(Value::String(s)) => Some(s.clone()),
+        Some(_) => return Err("`case` must be a string".into()),
+    };
+    Ok((cases, camcraft, host, only, sim))
+}

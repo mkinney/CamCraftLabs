@@ -23,7 +23,7 @@ fn found(entities: Vec<Value>) -> Vec<findings::Finding> {
     entities.push(json!({ "name": "Stock", "kind": "stock", "translation": [0.0, 0.0, 0.0],
         "rotation": [0.0, 0.0, 0.0, 1.0], "stock": { "box": { "dx": 10.0, "dy": 10.0, "dz": 10.0 } } }));
     let text = json!({ "version": 88, "entities": entities }).to_string();
-    let found = audit(&text, "p.camproj").unwrap();
+    let found = audit(&text, "p.camproj", None).unwrap();
     for f in &found {
         f.validate().unwrap_or_else(|e| panic!("form: {e}"));
     }
