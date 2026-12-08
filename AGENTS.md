@@ -28,7 +28,16 @@ Work goes through issues and pull requests. Each PR gets a review by someone who
 
 A PR that completes an issue has `Fixes #N` in its body, so the merge closes the issue. A PR that does only part of an issue has `Refs #N`, and its body says what remains.
 
-Each PR records its decisions (what was chosen, why, what was dropped) in its own file `docs/decisions/<issue>-<slug>.md`. See [docs/decisions/README.md](docs/decisions/README.md).
+**Produce, then report.** A tool is done when a person can use it: a page on the evaluation site, a downloadable build, a Discord command that answers, or code folded into CamCraft. Work one tool through to usable before the next. A job reports the link to what it made, not an audit. No audit comments on issues; a PR body says what it adds and what remains.
+
+**Decisions: critical ones only.** A PR writes `docs/decisions/<issue>-<slug>.md` (see [docs/decisions/README.md](docs/decisions/README.md)) only when it decides something critical:
+- safety of machine output (what G-code is accepted, refused or emitted; a check that can pass a bad program),
+- clean room or licence (a source, a GPL boundary, a dependency),
+- private data or publishing (what goes public, where, deploy and secrets),
+- a data format or schema that others depend on (ncfacts, findings, support records),
+- anything the owner or CamCraft's maintainer decided.
+
+Everything else needs no decision file. If unsure whether it is critical, write the file.
 
 ## Fold-in to CamCraft
 

@@ -3,9 +3,13 @@
 # server with rsync. CI never runs this: the repo owner's session runs it after review.
 # The repository holds no host, user or path.
 #
-# Usage: scripts/site/deploy.sh <target> <item> [site-dir]
+# Usage: scripts/site/deploy.sh [--rrsync] <target> <item> [site-dir]
 #   <target>    [host:]<path>/camcraft/labs  or  [host:]<path>/camcraft/labs/<tool>
 #               Any other target is refused. SITE_DEPLOY_TARGET gives it when the argument is "-".
+#   --rrsync    The mode of the restricted deploy key (CamCraftLabs#89). The server limits the key to
+#               rrsync, so the remote side sees the labs folder as its root. The target is then only
+#               "[user@]host:" with no path, and the script writes "./" (index) or "<tool>/" (a tool).
+#               It refuses a path, "..", an absolute path and a name that is not a tool folder name.
 #   <item>      "index" (index.html and site.css) or one tool folder of the site, for example nclint-web.
 #               With a target of the form .../camcraft/labs/<tool>, the item must be that tool.
 #   [site-dir]  the folder that build.sh wrote (default: target/site)
@@ -26,6 +30,11 @@ refuse() {
   exit 2
 }
 
+mode=path
+if [ "${1:-}" = --rrsync ]; then
+  mode=rrsync
+  shift
+fi
 target=${1:-}
 [ "$target" = - ] && target=${SITE_DEPLOY_TARGET:-}
 item=${2:-}
@@ -42,7 +51,15 @@ esac
 case "$item" in
   *[!a-z0-9-]* | -*) refuse "bad item name: $item" ;;
 esac
-if [ "${t%/camcraft/labs}" != "$t" ]; then
+if [ "$mode" = rrsync ]; then
+  # Only "host:" or "user@host:". No path: the server key fixes the folder. No "/" so no absolute path.
+  case "$target" in
+    *[!A-Za-z0-9._@:-]* | *:*:* | *@*@* | :* | @* | *@: | *[!:]) refuse "in --rrsync mode the target is only [user@]host: with no path: $target" ;;
+  esac
+  labs=$target
+  tool=$item
+  [ "$item" != index ] || tool=
+elif [ "${t%/camcraft/labs}" != "$t" ]; then
   labs=$t
   tool=
 elif [ "${t%/camcraft/labs/*}" != "$t" ] && [ "${t%/camcraft/labs/*}/camcraft/labs/${t##*/}" = "$t" ]; then
@@ -70,9 +87,14 @@ dry=
 [ "${SITE_DRY_RUN:-}" = 1 ] && dry=--dry-run
 if [ "$item" = index ]; then
   [ -z "$tool" ] || refuse "the item 'index' goes to .../camcraft/labs, not to a tool folder"
+  # In --rrsync mode "$labs" is "host:" and the remote root is the labs folder: "./" is the labs folder.
+  dest=$labs/
+  [ "$mode" != rrsync ] || dest=$labs./
   # shellcheck disable=SC2086
-  rsync -t $dry -- "$site/index.html" "$site/site.css" "$labs/"
+  rsync -t $dry -- "$site/index.html" "$site/site.css" "$dest"
 else
+  dest=$labs/$item/
+  [ "$mode" != rrsync ] || dest=$labs$item/
   # shellcheck disable=SC2086
-  rsync -rt $dry -- "$site/$item/" "$labs/$item/"
+  rsync -rt $dry -- "$site/$item/" "$dest"
 fi

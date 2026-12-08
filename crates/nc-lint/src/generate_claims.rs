@@ -3,7 +3,7 @@
 //! generator cites the claims it rests on. A missing or unverified claim is an
 //! error, and the drift test watches each claim afterwards.
 
-use ncfacts::{Fact, Verified};
+use ncfacts::Fact;
 
 use crate::generate_spec::SpecRule;
 use crate::rules::FactRef;
@@ -36,7 +36,7 @@ pub fn shape(
                     && f.predicate == c.predicate
                     && f.object == c.object
                     && f.pdf_page == c.page
-                    && f.verified == Verified::Yes
+                    && f.trust.is_verified()
             })
             .ok_or_else(|| {
                 format!(

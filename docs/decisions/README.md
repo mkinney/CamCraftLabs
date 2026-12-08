@@ -18,7 +18,7 @@ The entry format follows CamCraft's `docs/decisions/README.md`: a heading, then 
 **Cost to change.** What a later change would need.
 ```
 
-One PR, one file. A review fix on the same PR edits that PR's file, never the file of a different PR. A PR that decides nothing (a typo, a CI tweak) needs no file.
+Only for critical decisions: the list is in [AGENTS.md](../../AGENTS.md) ("Decisions: critical ones only"). One PR, one file. A review fix on the same PR edits that PR's file, never the file of a different PR. A PR that decides nothing (a typo, a CI tweak) needs no file.
 
 **Issue numbers.** Labs and CamCraft number their issues separately. Write each Labs reference as `CamCraftLabs#N`, never a bare `#N`. At fold-in, the CamCraft PR renames the file to `<CamCraft issue>-<slug>.md`, adds a `## #<CamCraft issue> - <title>` heading above the Labs one, and keeps the `CamCraftLabs#N` references. CamCraft's release cut then gathers the file into its `RECOMMENDED.md`.
 
@@ -26,6 +26,8 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 
 | Issue | Decision | File |
 |---|---|---|
+| CamCraftLabs#89 | Deploy of the evaluation site from GitHub Actions: rsync over ssh with a new key limited by `rrsync` to the labs folder, a `--rrsync` mode of `deploy.sh` (target only `[user@]host:`, no path), no `DEPLOY_PATH`, environment `labs-site` (main only), pinned actions, `--remap-path-prefix`, smoke test with curl; no hosting service, no `--delete` | [89-labs-site-deploy.md](89-labs-site-deploy.md) |
+| CamCraftLabs#46 | nc-sim close: a decided partial-scope close (step 1 done); step 2 in CamCraftLabs#99, steps 3 to 5 in CamCraftLabs#121 | [46-close-status.md](46-close-status.md) |
 | CamCraftLabs#24 | offset-check catalog cases, last slice: four comparison modes (loops, on, rings, inside), boundary kinds `circle`, `sketch` and open sides, direction left free for edge work, drills and threads listed as not an offset, shared findings form; observations for CamCraft's owner recorded, not filed | [24-offset-check-catalog.md](24-offset-check-catalog.md) |
 | CamCraftLabs#6 | ncfacts-extract part 2: `verify` writes ncfacts v0 (extract's output stays a local draft), a recorded run on the public GRBL v1.1 wiki with a local and an API backend, the run merged with the committed grbl data as a CI fixture, and the live CLI output loaded by the Rust loader in CI | [6-ncfacts-extract-part2.md](6-ncfacts-extract-part2.md) |
 | CamCraftLabs#44 | Discord bot: `/machinability` and `/audit` wired in as queued jobs ("working" first, then an edit), real HTTPS attachment download with `ureq`, a test that no attachment stays on disk, test-server steps written and not run | [44-discord-bot-heavy-commands.md](44-discord-bot-heavy-commands.md) |
@@ -78,6 +80,7 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 | CamCraftLabs#32 | Rename kg-facts to ncfacts and kgf to ncfacts-extract; kb only for a document library | [32-ncfacts-rename.md](32-ncfacts-rename.md) |
 | CamCraftLabs#25 | never-crash harness: own workspace over a read-only CamCraft clone, one target function for proptest, cargo-fuzz and corpus replay, slow jobs reported not hung | [25-never-crash.md](25-never-crash.md) |
 | CamCraftLabs#2 | ncfacts v0: JSONL claims keyed by control/subject/qualifier/predicate, audited pilot export, serde loader | [2-ncfacts-schema.md](2-ncfacts-schema.md) |
+| CamCraftLabs#91 | ncfacts v1: citation fields (url, printed_page, source_sha256), trust-level enum replaces verified, nc-lint citation form, CI source denylist, contributing guide | [91-ncfacts-v1.md](91-ncfacts-v1.md) |
 | CamCraftLabs#39 | Support-tiers prototype: Python rules as tests, generated post list with the CamCraft commit, software checks apart from the tier, form plus intake script, local static page | [39-support-tiers.md](39-support-tiers.md) |
 | CamCraftLabs#2 | ncfacts full export: 92 more controls in 7 batches, pilot audit rules, one decision file per batch | [2-ncfacts-batch-1.md](2-ncfacts-batch-1.md) |
 | CamCraftLabs#2 | ncfacts merge CLI: claims unioned by key, disagreements flagged and kept, coverage per control | [2-ncfacts-merge.md](2-ncfacts-merge.md) |
