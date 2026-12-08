@@ -12,6 +12,9 @@ fn parse(text: &str) -> Value {
 
 #[test]
 fn controls_list_has_every_builtin_rule_set() {
+    // The expected list is the engine's own built-in rule sets (CamCraftLabs#96), so a new
+    // set is covered the day it lands, and the picker cannot drop, reorder or duplicate one.
+    let expected: Vec<&str> = camcraft_nclint::RuleSet::builtin_controls().collect();
     let list = parse(&controls_json());
     let ids: Vec<&str> = list
         .as_array()
@@ -19,16 +22,10 @@ fn controls_list_has_every_builtin_rule_set() {
         .iter()
         .map(|c| c["id"].as_str().expect("id"))
         .collect();
-    for id in [
-        "fanuc-0if-mc",
-        "grbl",
-        "haas-ngc-mill",
-        "linuxcnc",
-        "mach4",
-        "tormach-pathpilot",
-    ] {
-        assert!(ids.contains(&id), "{id} missing from {ids:?}");
-    }
+    assert_eq!(
+        ids, expected,
+        "the picker must list every built-in rule set, in id order"
+    );
     for c in list.as_array().expect("array") {
         assert!(!c["title"].as_str().expect("title").is_empty());
     }
