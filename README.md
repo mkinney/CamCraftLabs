@@ -236,7 +236,7 @@ cargo run --release -p review-tui -- cards      # cards/ holds the built cards
 
 ### support-tiers
 
-A prototype of the support rating that NeoTech/Camcraft#5157 researches. The record is `data/support/support.toml` (accepted reports: two so far, both for Tormach PathPilot; every other shipped post is Pending). `python3 -I support/build_page.py` builds a static page in `site-out/support/` on your computer; nothing is published. Rules, issue form, intake script and the software-checks column are in [`docs/support-tiers.md`](docs/support-tiers.md). Tests: `python3 -I -m unittest discover -s support -p 'test_*.py'`.
+A prototype of the support rating that NeoTech/Camcraft#5157 researches. The record is `data/support/support.toml` (accepted reports: two so far, both for Tormach PathPilot; every other shipped post is Pending). `python3 -I support/build_page.py` builds a static page in `site-out/support/` on your computer; the evaluation site's build publishes it at https://craftydevs.org/camcraft/labs/support/. Rules, issue form, intake script and the software-checks column are in [`docs/support-tiers.md`](docs/support-tiers.md). Tests: `python3 -I -m unittest discover -s support -p 'test_*.py'`.
 
 ### discord-bot
 
