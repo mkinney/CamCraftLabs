@@ -1,0 +1,63 @@
+# The four measurements of the LABS-TP1 support test part and the tolerance bands
+# (CamCraftLabs#105). A report gives its tier from these bands without extra judgment:
+# every measurement in its band proposes Gold, any out of band proposes Silver and
+# the deviations are listed. The bands are our own criterion, not a machine spec:
+# they catch the gross faults a support report is for (a wrong offset, deflection,
+# a burr, a missing operation) and tolerate normal caliper and machine variation.
+# They are calibrated on the first real run (CamCraftLabs#107, Tormach 770MX,
+# 2026-12-07): width +0.007 by both measurers is out of its band, the other three
+# are in, and the run then proposes the Silver the owner proposed. The metric band
+# is the inch band converted (0.005 in = 0.127 mm), so a metric report on the same
+# physical part grades the same. Provenance: our own table, the run above as evidence.
+
+schema = 1
+part = "LABS-TP1"
+# One report is for one feature (#39); the part is one feature.
+feature = "3-axis-contour"
+# The material of the standard part (the first real run, CamCraftLabs#107); it must
+# equal support/testpart/part.toml, and a test checks it.
+material = "aluminium: 6061"
+
+[[measurement]]
+id = "length_x"
+label = "length X"
+nominal_inch = 1.250
+nominal_mm = 31.750
+band_inch = 0.005
+band_mm = 0.127
+how = "the pad's length, calipers across the two cut sides (X)"
+
+[[measurement]]
+id = "width_y"
+label = "width Y"
+nominal_inch = 0.750
+nominal_mm = 19.050
+band_inch = 0.005
+band_mm = 0.127
+how = "the pad's width, calipers across the two cut sides (Y)"
+
+[[measurement]]
+id = "bore_diameter"
+label = "bore diameter"
+nominal_inch = 0.375
+nominal_mm = 9.525
+band_inch = 0.005
+band_mm = 0.127
+how = "the bore's diameter, calipers in the bore"
+
+[[measurement]]
+id = "bore_depth"
+label = "bore depth"
+nominal_inch = 0.100
+nominal_mm = 2.540
+band_inch = 0.005
+band_mm = 0.127
+how = "the faced top to the bore floor, depth gauge or calipers"
+
+[tier]
+# The proposal a report gets from the bands. Platinum and Native stay with a person
+# (the rules only cap a tier by evidence: measured-part allows up to Platinum).
+all_in_band = "Gold"
+any_out_of_band = "Silver"
+# What the reply and the sheet say the bands are for.
+rule = "every measurement in its band proposes Gold; any out of band proposes Silver and the deviations are listed. A tier is not a safety certificate."

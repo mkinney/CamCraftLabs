@@ -14,12 +14,15 @@ script, so the CSP allows only files of the same folder). scripts/site/build.sh 
 """
 
 import argparse
+import json
 import sys
+import tomllib
 from html import escape
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import page_status as ps
+import reportlib
 import statuslib as st
 import supportlib as sl
 
@@ -55,6 +58,124 @@ document.getElementById('ff').onchange=filt;document.getElementById('ft').onchan
 
 def badge(tier):
     return f'<span class="tier t-{escape(tier)}">{escape(tier)}</span>'
+
+
+def repo_url():
+    """The repository URL of the forms (`repository` of the workspace manifest)."""
+    with open(ROOT / "Cargo.toml", "rb") as f:
+        return tomllib.load(f)["workspace"]["package"]["repository"].rstrip("/")
+
+
+def report_data(loaded):
+    """The data of the page's four-number report form (CamCraftLabs#105): the four
+    measurements with their bands, the tier proposal, the lists and the link target. The
+    bands come from `data/support/testpart.toml` through `support/reportlib.py`, so the
+    page cannot drift from the data; the comparison itself is the three lines of
+    REPORT_JS below, which `drift_tests.rs` keeps equal to the Python grade."""
+    tp = loaded["tp"]
+    measures = {m["id"]: m for m in tp["measurement"]}
+    ordered = [measures[k] for k in reportlib.ORDER]
+    return {
+        "repo": repo_url(),
+        "part": tp["part"],
+        "feature": tp["feature"],
+        "material": tp["material"],
+        "rule": tp["tier"]["rule"],
+        "t1": tp["tier"]["all_in_band"],
+        "t2": tp["tier"]["any_out_of_band"],
+        "release": loaded["commit"][:12],
+        "m": [{"id": m["id"], "l": m["label"], "ni": m["nominal_inch"], "bi": m["band_inch"],
+               "nm": m["nominal_mm"], "bm": m["band_mm"]} for m in ordered],
+        "posts": {name: p["sha256"] for name, p in loaded["posts"].items()},
+        "machines": [[f"{m['vendor']} | {m['model']}", m.get("post", "")]
+                     for m in sorted(loaded["machines"],
+                                     key=lambda m: (m["vendor"].lower(), m["model"].lower()))],
+    }
+
+
+# The report form script: it grades the four numbers against the bands of the page's own
+# data (RPD), writes the same Notes text as `support/reportlib.py`, and builds the same
+# pre-filled report link. No inline event handler: the listener is attached by id, so the
+# evaluation-site CSP (script-src 'self') allows it.
+REPORT_JS = """
+(function(){var el=document.getElementById('rp');if(!el||typeof RPD==='undefined')return;
+var out=document.getElementById('rp-out');
+function num(v){var s=v.toFixed(4);s=s.replace(/0+$/,'').replace(/\\.$/,'');return(s===''||s==='-')?'0':s;}
+function grade(vals){var units=[],res=[];
+for(var i=0;i<4;i++){var m=RPD.m[i],di=Math.abs(vals[i]-m.ni),dm=Math.abs(vals[i]-m.nm);
+var u=(di<=dm)?'inch':'mm';if(units.indexOf(u)<0)units.push(u);
+var n=(u==='inch')?m.ni:m.nm,b=(u==='inch')?m.bi:m.bm,d=vals[i]-n;
+res.push({l:m.l,v:vals[i],n:n,b:b,d:d,inb:Math.abs(d)<=b+1e-9});}
+if(units.length!==1)return{error:'the four numbers do not agree on a unit'};
+return{units:units[0],res:res};}
+function machine(){var sel=document.getElementById('rp-machine').value;
+for(var i=0;i<RPD.machines.length;i++){if(RPD.machines[i][0]===sel)return RPD.machines[i];}
+return['',''];}
+function build(){var vals=[],bad=false;
+for(var i=0;i<4;i++){var el2=document.getElementById('rp-'+i);
+if(el2.value===''){bad=true;break;}vals.push(parseFloat(el2.value));if(isNaN(vals[i])){bad=true;break;}}
+if(bad){out.textContent='Give all four measured numbers, in inches or in millimetres.';return;}
+var g=grade(vals);
+if(g.error){out.textContent=g.error+'; check the unit of the numbers.';return;}
+var u=g.units,outids=[],post=document.getElementById('rp-post').value,mach=machine();
+var lines=[RPD.part+' support test part, '+u+' program, post '+post+' on '+(mach[0].split(' | ')[1]||mach[0])+'.','Measured with calipers:'];
+for(var i=0;i<4;i++){var r=g.res[i];
+lines.push('- '+r.l+' '+num(r.v)+' (nominal '+r.n.toFixed(3)+', band +/-'+r.b.toFixed(3)+'): '+(r.inb?'in band':'OUT of band by '+num(Math.abs(r.d))));
+if(!r.inb)outids.push(RPD.m[i].id);}
+var tier=outids.length?RPD.t2:RPD.t1;
+lines.push('The bands propose '+tier+': '+RPD.rule);
+var notes=document.getElementById('rp-notes').value.trim().replace(/\\s+/g,' ');
+if(notes)lines.push("Reporter's notes: "+notes);
+var parts=[['post',post],['vendor',mach[0].split(' | ')[0]],['model',mach[0]],
+['machine_type',"As in CamCraft's machine file (known machines)"],['control',mach[1]],
+['feature',RPD.feature],['tier',tier],['evidence','measured-part'],['material',RPD.material],
+['release',RPD.release],['post_hash',RPD.posts[post]||''],['notes',lines.join('\\n')]];
+var url=RPD.repo+'/issues/new?template=support-report.yml';
+parts.forEach(function(p){if(p[1]!=='')url+='&'+p[0]+'='+encodeURIComponent(p[1]);});
+out.innerHTML='';
+var p1=document.createElement('p');
+p1.textContent='The bands propose '+tier+(outids.length?' (out of band: '+outids.join(', ')+').':' Every measurement is in its band.');
+var a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';
+a.textContent='Open the report form, filled in';
+var p2=document.createElement('p');p2.className='muted';
+p2.textContent='On GitHub add your handle, the NC software version and the tick box. A person accepts each report: the accepted row goes into the support record through support/intake.py in a pull request. A tier is not a safety certificate.';
+out.appendChild(p1);out.appendChild(a);out.appendChild(p2);}
+document.getElementById('rp-go').onclick=build;})();
+"""
+
+
+def report_script(rd):
+    """The report form script of one build: the page's data, then REPORT_JS."""
+    return f"var RPD={json.dumps(rd, ensure_ascii=False)};{REPORT_JS}"
+
+
+def report_section(rd, posts):
+    """The four-number report form of the page (CamCraftLabs#105): the same fields the
+    Discord /report takes; the script grades and builds the report link, and nothing is
+    sent anywhere until the reporter opens the link and submits on GitHub."""
+    post_opts = "".join(f'<option value="{escape(n)}">{escape(n)}</option>'
+                        for n in sorted((p["name"] for p in posts), key=str.lower))
+    machine_opts = "".join(f'<option value="{escape(opt)}">{escape(opt)}</option>'
+                           for opt, _ in rd["machines"])
+    fields = "".join(
+        f'<label>{i + 1}. {escape(m["l"])} <input id="rp-{i}" type="number" step="any" min="0">'
+        f'<small>({m["ni"]:.3f} +/-{m["bi"]:.3f} in / {m["nm"]:.3f} +/-{m["bm"]:.3f} mm)</small></label> '
+        for i, m in enumerate(rd["m"]))
+    return f"""<h2 id="report">Report your machine</h2>
+<p>Cut the {escape(rd['part'])} support test part (the generator, the programs and the setup sheet are in
+<code>support/testpart/</code> of the Labs repository), measure the four numbers with calipers, and this
+form fills the support report for you: the post file hash, the CamCraft release, the evidence and the tier
+the tolerance bands give. The page runs the script; nothing is sent anywhere until you open the link and
+submit on GitHub.</p>
+<div id="rp">
+<p><label>Post <select id="rp-post">{post_opts}</select></label>
+<label>Machine <select id="rp-machine">{machine_opts}</select></label></p>
+<p>{fields}</p>
+<p><label>Notes <textarea id="rp-notes" rows="2" cols="60"></textarea></label></p>
+<p><button id="rp-go" type="button">Build the report link</button></p>
+<div id="rp-out" role="status"></div>
+</div>
+"""
 
 
 def check_cell(post, entry):
@@ -115,9 +236,10 @@ def post_row(post, rows, entry):
             f'<td class="sw">{check_cell(post, entry)}</td></tr>')
 
 
-def build(rows, posts, checks, commit, extra=None, site_commit=None):
+def build(rows, posts, checks, commit, extra=None, site_commit=None, report=None):
     """The page. With `site_commit` it is the evaluation-site form: banner, build commit, a link to the
-    index, and style.css and filter.js as files beside it (see `site_files`)."""
+    index, and style.css and filter.js as files beside it (see `site_files`). With `report` (the data of
+    `report_data`) it carries the four-number report form (CamCraftLabs#105)."""
     counts = {t: sum(1 for r in rows if r["tier"] == t) for t in sl.TIERS}
     older = sum(1 for r in rows if r.get("older_post", False))
     count_rows = "".join(f"<tr><td>{badge(t)}</td><td>{counts[t]}</td></tr>" for t in sl.TIERS)
@@ -125,9 +247,11 @@ def build(rows, posts, checks, commit, extra=None, site_commit=None):
     ft = "".join(f'<option value="{t}">{t}</option>' for t in sl.TIERS)
     body = "\n".join(post_row(p, rows, checks.get(p["name"])) for p in sorted(posts, key=lambda p: p["name"].lower()))
     extra_html = extra or ""
+    report_html = report_section(report, posts) if report else ""
+    report_js = report_script(report) if report else ""
     if site_commit is None:
         csp = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
-        head, top, tail = f"<style>{STYLE}</style>", "", f"<script>{SCRIPT}{ps.SCRIPT}</script>"
+        head, top, tail = f"<style>{STYLE}</style>", "", f"<script>{SCRIPT}{ps.SCRIPT}{report_js}</script>"
     else:
         csp = SITE_CSP
         head = '<link rel="stylesheet" href="style.css">'
@@ -145,7 +269,7 @@ If the output of a post is unsafe, file a bug first: say so in its first line.</
 <p><b>A software check is not a cut.</b> A golden test, nc-lint or a read-back with another interpreter
 never raises a tier. The tier comes only from accepted reports; with no accepted report a post is Pending.</p>
 <p><b>A tier counts only for the machine it was reported on.</b> Other machines on the same post stay Pending until they have a report of their own.</p></div>
-<p>Posts: the {len(posts)} names in <code>BUILTINS</code> of NeoTech/Camcraft at commit <code>{escape(commit[:12])}</code>.
+{report_html}<p>Posts: the {len(posts)} names in <code>BUILTINS</code> of NeoTech/Camcraft at commit <code>{escape(commit[:12])}</code>.
 Platinum, Gold and Native need a measured part; an air cut or a simulator supports Silver at most.
 When two current reports disagree, the page shows the worse tier and both reports.
 When a post file changes, its older reports stay visible and no longer set the tier.</p>
@@ -164,9 +288,10 @@ When a post file changes, its older reports stay visible and no longer set the t
 """
 
 
-def site_files():
+def site_files(report=None):
     """The files beside the evaluation-site page: {name: text}."""
-    return {"style.css": STYLE + sitelib.BANNER_CSS, "filter.js": SCRIPT + ps.SCRIPT}
+    report_js = report_script(report) if report else ""
+    return {"style.css": STYLE + sitelib.BANNER_CSS, "filter.js": SCRIPT + ps.SCRIPT + report_js}
 
 
 def missing_names(html, posts):
@@ -201,7 +326,9 @@ def main():
         raise SystemExit(1)
     extra = (ps.requested_section(candidates) + ps.machines_section(machines, candidates, caps, rows, status_rows, asks, families, types)
              + ps.status_section(status_rows, asks))
-    html = build(rows, posts, checks, commit, extra, site_commit=args.commit if args.site else None)
+    report = report_data(reportlib.load(d))
+    html = build(rows, posts, checks, commit, extra, site_commit=args.commit if args.site else None,
+                 report=report)
     lost = missing_names(html, posts)
     if lost:
         print(f"the page does not list: {lost}", file=sys.stderr)
@@ -209,7 +336,7 @@ def main():
     if args.site:
         folder = Path(args.site)
         folder.mkdir(parents=True, exist_ok=True)
-        for name, text in site_files().items():
+        for name, text in site_files(report).items():
             (folder / name).write_text(text, encoding="utf-8")
     out = Path(args.site) / "index.html" if args.site else Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)

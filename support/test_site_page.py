@@ -59,6 +59,69 @@ class SitePageTests(unittest.TestCase):
             self.assertEqual(sorted(p.name for p in Path(t).iterdir()), ["filter.js", "index.html", "style.css"])
 
 
+class ReportFormTests(unittest.TestCase):
+    """The four-number report form of the page (CamCraftLabs#105): the same fields the
+    Discord /report takes, the bands of the data, and the script that builds the link."""
+
+    def data(self):
+        import reportlib
+        return build_page.report_data(reportlib.load(DATA))
+
+    def test_the_page_carries_the_four_number_form(self):
+        html = build_page.build([], POSTS, {}, COMMIT, report=self.data())
+        for want in ('id="rp"', 'id="rp-post"', 'id="rp-machine"', 'id="rp-0"', 'id="rp-1"',
+                     'id="rp-2"', 'id="rp-3"', 'id="rp-notes"', 'id="rp-go"', 'id="rp-out"',
+                     "Report your machine", "Tormach 770MX", "Tormach PathPilot",
+                     "support-report.yml", "var RPD=", "measured-part",
+                     "1.250", "31.750", "+/-0.005", "+/-0.127"):
+            self.assertIn(want, html)
+        # the four measurements, in the order of the report
+        self.assertEqual([m["id"] for m in self.data()["m"]],
+                         ["length_x", "width_y", "bore_diameter", "bore_depth"])
+
+    def test_the_site_form_keeps_the_report_script_in_filter_js(self):
+        rd = self.data()
+        html = build_page.build([], POSTS, {}, COMMIT, site_commit="abc1234", report=rd)
+        self.assertNotIn("<script>", html)  # no inline script in the site form
+        self.assertIn('<script src="filter.js"></script>', html)
+        self.assertIn("Report your machine", html)
+        files = build_page.site_files(rd)
+        self.assertIn("var RPD=", files["filter.js"])
+        self.assertIn("rp-go", files["filter.js"])
+        self.assertIn("support-report.yml", files["filter.js"])
+
+    def test_without_report_data_the_page_is_unchanged(self):
+        html = build_page.build([], POSTS, {}, COMMIT)
+        self.assertNotIn('id="rp"', html)
+        self.assertNotIn("var RPD=", html)
+
+    def test_the_report_data_carries_the_bands_and_the_lists(self):
+        rd = self.data()
+        self.assertEqual(rd["m"][0]["ni"], 1.250)
+        self.assertEqual(rd["m"][0]["nm"], 31.750)
+        self.assertEqual(rd["m"][0]["bi"], 0.005)
+        self.assertEqual(rd["m"][0]["bm"], 0.127)
+        self.assertEqual(rd["t1"], "Gold")
+        self.assertEqual(rd["t2"], "Silver")
+        self.assertIn("Tormach PathPilot", rd["posts"])
+        self.assertIn(["Tormach | Tormach 770MX", "Tormach PathPilot"], rd["machines"])
+        self.assertEqual(rd["release"], COMMIT[:12])
+        self.assertEqual(rd["feature"], "3-axis-contour")
+        self.assertEqual(rd["material"], "aluminium: 6061")
+        self.assertTrue(rd["repo"].startswith("https://github.com/"))
+
+    def test_the_cli_builds_a_site_with_the_report_form(self):
+        script = str(Path(build_page.__file__))
+        with tempfile.TemporaryDirectory() as t:
+            r = subprocess.run([sys.executable, "-I", script, "--site", t, "--commit", "abc1234"],
+                               capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            index = (Path(t) / "index.html").read_text()
+            filt = (Path(t) / "filter.js").read_text()
+            self.assertIn('id="rp"', index)
+            self.assertIn("var RPD=", filt)
+
+
 def tables(html):
     return re.findall(r"<table.*?</table>", html, re.S)
 
