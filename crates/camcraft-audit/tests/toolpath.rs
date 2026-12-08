@@ -143,6 +143,7 @@ sim_resolution = 0.5
 envelope_grid = 2.0
 envelope_dilate = 0.5
 cluster = 1.0
+axis_degrees = 0.01
 
 [harness]
 ocl_container = "labs-clcheck-ocl"
