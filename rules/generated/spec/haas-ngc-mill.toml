@@ -102,6 +102,7 @@ predicate = "claims"
 page = 41
 claims = [
   { subject = "G02", predicate = "conflicts_with", object = "mixing I/J/K and R in the same block", page = 41 },
+  { subject = "G03", predicate = "conflicts_with", object = "mixing I/J/K and R in the same block", page = 41 },
 ]
 check = { kind = "words_together", triggers = ["G02", "G03"], when = "motion", first = ["R"], second = ["I", "J", "K"] }
 impact = "will_fail"

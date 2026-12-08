@@ -19,7 +19,7 @@ fn committed_data_loads_and_validates() {
     let want = [
         ("fanuc-0if-mc", 485),
         ("grbl", 235),
-        ("haas-ngc-mill", 2601),
+        ("haas-ngc-mill", 2602),
         ("linuxcnc", 1326),
         ("sinumerik-840d", 8855),
         ("tormach-pathpilot", 1170),

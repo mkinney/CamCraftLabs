@@ -182,6 +182,45 @@ fn alarm_if_claims_are_negative_tests_that_fire_their_rule() {
     assert_eq!(alarms, 28, "update the decision file with the new count");
 }
 
+/// Every code that a `claims` rule's check acts on - the `codes` of a
+/// `forbidden_while` and the `triggers` of a `requires_word` or
+/// `words_together` check - has its own claim in the spec, so the drift watch
+/// covers every code the rule can fire on (review of PR #126).
+#[test]
+fn every_code_a_claims_rule_checks_has_its_own_claim() {
+    // The data keys codes as `G1` or `M6`, the checks as `G01` or `M06`;
+    // compare them in one form.
+    let norm = |s: &str| {
+        let (letter, num) = s.split_at(1);
+        match num.parse::<u32>() {
+            Ok(n) => format!("{letter}{n:02}"),
+            Err(_) => s.to_string(),
+        }
+    };
+    for c in CONTROLS {
+        for sr in spec(c).rules {
+            if sr.predicate != "claims" {
+                continue;
+            }
+            let value = toml::Value::Table(sr.check.clone().unwrap());
+            let check: Check = value.try_into().unwrap();
+            let codes: &[String] = match &check {
+                Check::RequiresWord { triggers, .. } => triggers.as_slice(),
+                Check::WordsTogether { triggers, .. } => triggers.as_slice(),
+                Check::ForbiddenWhile { codes, .. } => codes.as_slice(),
+                _ => continue,
+            };
+            for code in codes {
+                assert!(
+                    sr.claims.iter().any(|cl| norm(&cl.subject) == norm(code)),
+                    "{}: the code {code} of the check has no claim of its own",
+                    sr.id
+                );
+            }
+        }
+    }
+}
+
 /// A fact raised to `machine-confirmed` — the flow the contributing guide documents —
 /// still generates the committed rules: every trust level counts as verified
 /// (CamCraftLabs#91, review of PR #104).

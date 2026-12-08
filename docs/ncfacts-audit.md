@@ -8,15 +8,15 @@ Audit of the first ncfacts export (CamCraftLabs#2) for six controls: `fanuc-0if-
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | fanuc-0if-mc | 1642 | 572 | 485 | 3 | 1 | 0 | 1070 | 0 | 104 | 0 | 0 |
 | grbl | 250 | 235 | 235 | 2 | 0 | 0 | 15 | 0 | 0 | 0 | 0 |
-| haas-ngc-mill | 2700 | 2652 | 2601 | 63 | 11 | 0 | 48 | 9 | 42 | 0 | 0 |
+| haas-ngc-mill | 2700 | 2652 | 2602 | 63 | 11 | 0 | 48 | 9 | 42 | 0 | 0 |
 | linuxcnc | 1430 | 1326 | 1326 | 13 | 6 | 0 | 104 | 0 | 0 | 0 | 0 |
 | sinumerik-840d | 11490 | 11033 | 8855 | 110 | 36 | 0 | 457 | 1546 | 170 | 0 | 462 |
 | tormach-pathpilot | 1413 | 1231 | 1170 | 28 | 9 | 0 | 182 | 61 | 0 | 0 | 0 |
-| **total** | **18925** | **17049** | **14672** | **219** | **63** | **0** | **1876** | **1616** | **316** | **0** | **462** |
+| **total** | **18925** | **17049** | **14673** | **219** | **63** | **0** | **1876** | **1616** | **316** | **0** | **462** |
 
 *extracted*: all facts of the control before the audit. *exported*: lines in `data/ncfacts/<control>.jsonl`. *held: bulk list*: alarm/message-list facts kept out of `data/` (section e). *held: no public source*: facts from a source with no public title or part number, kept out of `data/` (section f). *dropped: duplicate*: two extracted facts that became the same claim (same key, object, source and page) after the source ids were mapped to public titles; one line is kept.
 
-*Addendum (CamCraftLabs#8, 2026-12-07): `fanuc-0if-mc` holds 17 more lines than at the export. They are the individual `alarm_if` claims the generated nc-lint rules rest on, restated in our own words from the reviewed hand-written rules (`rules/fanuc-0if-mc.toml`, same citation B-64697EN/01 pp410-414); the extracted and verified columns are unchanged because these lines did not come from the export. They are not a bulk alarm/message list: the 104 held-out facts of section e stay held out, with their text in the private extraction. See `docs/decisions/8-rules-from-ncfacts-pilot-coverage.md`.*
+*Addendum (CamCraftLabs#8, 2026-12-07): `fanuc-0if-mc` holds 17 more lines than at the export. They are the individual `alarm_if` claims the generated nc-lint rules rest on, restated in our own words from the reviewed hand-written rules (`rules/fanuc-0if-mc.toml`, same citation B-64697EN/01 pp410-414); the extracted and verified columns are unchanged because these lines did not come from the export. They are not a bulk alarm/message list: the 104 held-out facts of section e stay held out, with their text in the private extraction. See `docs/decisions/8-rules-from-ncfacts-pilot-coverage.md` `haas-ngc-mill` holds 1 more line than at the export: the G03 `conflicts_with` claim (Haas Mill Programming Workbook 2015, p41) that the generated rule HAAS-NGC-MILL-07 rests on, restated in our own words from the committed hand-written rule (`rules/haas-ngc-mill.toml`), which triggers on G02 and G03 alike; its `extractor` names the restatement. See `docs/decisions/8-rules-from-ncfacts-pilot-coverage.md`.*
 
 ## a. Wording (no copied text)
 
@@ -140,6 +140,8 @@ Source ids: the internal document ids of the extraction are replaced by the publ
 ## e. Bulk alarm/message lists
 
 Rule: predicates `alarm_if`, `has_alarm`, `message`, or a subject that is itself an alarm/error number. A complete list of a manual's alarms or messages may carry database-right risk even when each line is in our own words. Pilot decision: include them only for the open/public docs (`grbl`, `linuxcnc`, `tormach-pathpilot`); hold them out of `data/` for the others.
+
+*Owner decision (CamCraftLabs#8, PR #126, 2026-12-08, the comment on that PR): individual `alarm_if` claims that a committed rule rests on may go into `data/` - one claim per code, in our own words, with the alarm number in the note and the citation of the committed rule, and an `extractor` that names the restatement. This does not extend to bulk lists: the held-out facts below (the 104 of `fanuc-0if-mc` and the rest) stay held out until the owner decides the database-right question of a complete list.*
 
 | control | bulk-list facts (after b, c) | in data/ | held out |
 |---|---|---|---|
