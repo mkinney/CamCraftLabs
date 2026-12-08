@@ -3,14 +3,12 @@
 //! seeded faults (each must be caught). Source: our own design
 //! (CamCraftLabs#24).
 
-use std::fs;
 use std::path::Path;
 
-use crate::camproj;
-use crate::cases::{CaseFile, CatalogCase, Fault, HardCase, slot_region};
+use crate::cases::{CaseFile, Fault, HardCase};
+use crate::catalog::run_catalog;
 use crate::compare::{Diff, Tol, compare};
 use crate::geom::{Loop, reversed};
-use crate::obj::floor_region;
 use crate::offset::{Reference, Region, offset};
 use crate::svg::{Layer, render};
 
@@ -24,6 +22,9 @@ pub enum Status {
     /// A seeded fault the comparison did not catch.
     Missed,
     Caught,
+    /// The operation makes no offset path (a drill, a facing pass): nothing
+    /// to compare, and the case file says why.
+    NotOffset(String),
     Error(String),
 }
 
@@ -46,14 +47,14 @@ pub struct Row {
     pub svg: Option<(String, String)>,
 }
 
-fn tol(f: &CaseFile) -> Tol {
+pub(crate) fn tol(f: &CaseFile) -> Tol {
     Tol {
         hausdorff: f.tolerance.hausdorff,
         density: f.tolerance.density,
     }
 }
 
-fn describe(d: &Diff, a: &str, b: &str) -> Vec<String> {
+pub(crate) fn describe(d: &Diff, a: &str, b: &str) -> Vec<String> {
     let mut v = Vec::new();
     for p in &d.pairs {
         if p.reversed {
@@ -80,7 +81,7 @@ fn describe(d: &Diff, a: &str, b: &str) -> Vec<String> {
     v
 }
 
-fn picture(
+pub(crate) fn picture(
     name: &str,
     region: &Region,
     a: (&str, &[Loop]),
@@ -100,18 +101,21 @@ fn picture(
             colour: "#888",
             dashed: true,
             loops: &bound,
+            closed: true,
         },
         Layer {
             label: a.0,
             colour: "#0072b2",
             dashed: false,
             loops: a.1,
+            closed: true,
         },
         Layer {
             label: b.0,
             colour: "#d55e00",
             dashed: true,
             loops: b.1,
+            closed: true,
         },
     ];
     let file = format!("{}.svg", name.replace(['/', ' '], "-"));
@@ -159,73 +163,6 @@ fn run_hard(f: &CaseFile, c: &HardCase) -> Result<(Row, Vec<Loop>), String> {
         svg,
     };
     Ok((row, clip))
-}
-
-fn run_catalog(f: &CaseFile, c: &CatalogCase, dir: &Path) -> Result<Row, String> {
-    let sag = f.tolerance.sag;
-    let text =
-        fs::read_to_string(dir.join(&c.camproj)).map_err(|e| format!("{}: {e}", c.camproj))?;
-    let op = camproj::read(&text, &c.op, sag)?;
-    let region = match c.boundary.as_str() {
-        "slot" => slot_region(&op.params, sag)?,
-        "obj_floor" => {
-            let (Some(path), Some(z)) = (&c.obj, c.floor_z) else {
-                return Err("obj_floor needs obj and floor_z".into());
-            };
-            let text = fs::read_to_string(dir.join(path)).map_err(|e| format!("{path}: {e}"))?;
-            floor_region(&text, z)?
-        }
-        other => return Err(format!("unknown boundary kind {other:?}")),
-    };
-    let delta = -(op.tool_diameter / 2.0 + op.stock_to_leave);
-    if op.levels.is_empty() {
-        return Err("the operation has no closed feed loop".into());
-    }
-    let refs: Vec<(Reference, Vec<Loop>)> = Reference::ALL
-        .iter()
-        .map(|&r| offset(&region, delta, sag, r).map(|l| (r, l)))
-        .collect::<Result<_, _>>()?;
-    // One closed loop for each chain of feed moves (see camproj.rs): the
-    // loops at one Z level together are CamCraft's path for that level.
-    let mut by_z: Vec<(f64, Vec<Loop>)> = Vec::new();
-    for (z, lp) in &op.levels {
-        match by_z.iter_mut().find(|(y, _)| y == z) {
-            Some((_, v)) => v.push(lp.clone()),
-            None => by_z.push((*z, vec![lp.clone()])),
-        }
-    }
-    let (mut worst, mut details, mut svg, mut ok) = (0.0_f64, vec![], None, true);
-    for (z, cand) in &by_z {
-        for (r, loops) in &refs {
-            let d = compare(loops, cand, &tol(f));
-            worst = worst.max(d.worst());
-            if !d.agrees(&tol(f)) {
-                ok = false;
-                details.extend(describe(&d, r.name(), &format!("CamCraft at Z {z}")));
-                svg.get_or_insert_with(|| {
-                    picture(&c.name, &region, (r.name(), loops), ("CamCraft", cand), &d)
-                });
-            }
-        }
-    }
-    let status = match (ok, &c.triage) {
-        (true, _) => Status::Agree,
-        (false, Some(t)) => Status::Triaged(t.clone()),
-        (false, None) => Status::Differ,
-    };
-    Ok(Row {
-        name: c.name.clone(),
-        what: format!(
-            "{} Z levels, tool {} mm, stock to leave {} mm, offset {delta} mm, against clipper2 and i_overlay",
-            by_z.len(),
-            op.tool_diameter,
-            op.stock_to_leave
-        ),
-        status,
-        worst,
-        details,
-        svg,
-    })
 }
 
 fn seeded(f: &CaseFile, x: &Fault, c: &HardCase, clip: &[Loop]) -> Result<Row, String> {

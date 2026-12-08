@@ -4,7 +4,7 @@
 use crate::advice::Advice;
 use crate::rules::{Check, Rule, RuleSet, Scope, Severity, State, When, codes};
 use crate::state::{Modal, MoveKind, block_motion, is_cycle, letter_index, moves_axis};
-use crate::token::{Block, Code, FormatIssue, tokenize_with};
+use crate::token::{Block, Code, Dialect, FormatIssue, tokenize_with};
 
 /// One finding.
 #[derive(Debug, Clone, PartialEq)]
@@ -32,7 +32,10 @@ pub struct Finding {
 pub fn lint(text: &str, set: &RuleSet) -> Vec<Finding> {
     let mut modal = Modal::default();
     let mut out = Vec::new();
-    let blocks = tokenize_with(text, &set.keywords);
+    let blocks = match set.dialect {
+        Dialect::WordAddress => tokenize_with(text, &set.keywords),
+        Dialect::HeidenhainIso => crate::heidenhain::tokenize(text),
+    };
     for block in &blocks {
         if block.is_percent {
             continue;
@@ -69,20 +72,20 @@ pub fn lint(text: &str, set: &RuleSet) -> Vec<Finding> {
             codes: c,
             or_percent,
         } = &rule.check
+            && let Some((line, msg)) = crate::frame::program_end(&blocks, c, *or_percent)
         {
-            let c = codes(c);
-            let ended = blocks
-                .iter()
-                .any(|b| !b.is_macro && c.iter().any(|&x| b.has_code(x)));
-            let percents = blocks.iter().filter(|b| b.is_percent).count();
-            if !ended && !(*or_percent && percents >= 2) {
-                let mut last = blocks.last().cloned().unwrap_or_default();
-                // An empty program has no block: report line 1, not line 0.
-                last.line = last.line.max(1);
-                let names: Vec<String> = c.into_iter().map(show).collect();
-                let msg = format!("program has no end code ({})", names.join(", "));
-                push(&mut out, rule, &last, msg);
-            }
+            let mut last = blocks.last().cloned().unwrap_or_default();
+            last.line = line;
+            push(&mut out, rule, &last, msg);
+        }
+    }
+    for rule in &set.rules {
+        if let Check::ProgramFrame {} = &rule.check
+            && let Some((line, msg)) = crate::frame::program_frame(&blocks)
+        {
+            let mut last = blocks.last().cloned().unwrap_or_default();
+            last.line = line;
+            push(&mut out, rule, &last, msg);
         }
     }
     out
@@ -139,11 +142,23 @@ fn measure(check: &Check, block: &Block) -> Option<(String, String)> {
             let n = block.words.iter().filter(|w| w.letter == *letter).count();
             Some((format!("{n} {letter} words"), format!("at most {max}")))
         }
+        Check::ParamRange {
+            letter,
+            param,
+            min,
+            max,
+        } => {
+            let w = block
+                .words
+                .iter()
+                .find(|w| w.letter == *letter && w.param == Some(*param))?;
+            Some((w.raw.clone(), format!("{min}..{max}")))
+        }
         _ => None,
     }
 }
 
-fn show(c: Code) -> String {
+pub(crate) fn show(c: Code) -> String {
     if c.1 % 10 == 0 {
         format!("{}{:02}", c.0, c.1 / 10)
     } else {
@@ -309,7 +324,9 @@ fn check_after(
         Check::SameGroup { groups } => groups.iter().find_map(|g| {
             let g = codes(g);
             let hits: Vec<String> = block
-                .codes('G')
+                .words
+                .iter()
+                .filter_map(|w| w.code())
                 .filter(|c| g.contains(c))
                 .map(show)
                 .collect();
@@ -347,8 +364,22 @@ fn check_after(
             };
             (same(a) && same(b)).then(|| "full circle programmed with R".to_string())
         }
+        Check::ParamRange {
+            letter,
+            param,
+            min,
+            max,
+        } => {
+            let w = block
+                .words
+                .iter()
+                .find(|w| w.letter == *letter && w.param == Some(*param))?;
+            let v = w.value?;
+            (v < *min || v > *max).then(|| format!("`{}` outside {min}..{max}", w.raw))
+        }
         Check::ForbiddenWhile { .. }
         | Check::WordFormat {}
+        | Check::ProgramFrame {}
         | Check::AxisAfterCancel { .. }
         | Check::ProgramEnd { .. } => None,
     }
