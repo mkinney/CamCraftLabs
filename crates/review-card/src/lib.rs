@@ -29,6 +29,10 @@ pub struct Inputs<'a> {
     pub pr_json: Option<&'a str>,
     /// The nc-lint family table and rule sets; none skips nc-lint.
     pub lint: Option<(&'a Families, &'a BTreeMap<String, RuleSet>)>,
+    /// The findings report (JSON of `findings::Report`) that the
+    /// camcraft-oracle harness wrote for this head; none keeps the formula
+    /// checks `not-run` (CamCraftLabs#31).
+    pub formula_findings: Option<&'a str>,
 }
 
 /// A full sha: 40 lower-case hex digits.
@@ -102,10 +106,13 @@ pub fn build(inp: &Inputs) -> Result<(Card, Vec<(String, String)>), String> {
         "cl-check",
         "needs the CAMotics simulator in its own container; run it by hand (docs/clcheck-report.md)",
     ));
-    checks.push(checks::not_run(
-        "formula-checks",
-        "crates/formulas is in this workspace now (CamCraftLabs#20), but it is not wired into the card yet",
-    ));
+    match inp.formula_findings {
+        Some(json) => checks.push(checks::formula_findings(json)?),
+        None => checks.push(checks::not_run(
+            "formula-checks",
+            "run the camcraft-oracle harness on this head (FORMULA_FINDINGS_JSON) and pass its report with --formula-findings; the card does not build CamCraft itself",
+        )),
+    }
     let (meta, reviews) = match inp.pr_json {
         Some(j) => {
             let (m, r) = reviews::from_gh(j, inp.head)?;
@@ -169,6 +176,7 @@ mod tests {
             head_tree: h,
             pr_json: None,
             lint: None,
+            formula_findings: None,
         }
     }
 
@@ -271,5 +279,52 @@ mod tests {
         assert_eq!(c.pictures.files.len(), 2);
         assert!(!blank(&get(&files, &c.pictures.files[0])));
         assert!(blank(&get(&files, &c.pictures.files[1])));
+    }
+
+    #[test]
+    fn a_formula_findings_report_becomes_a_real_check() {
+        let p = "examples/catalog/2d/s/s.nc".to_string();
+        let base: card::Tree = [(p.clone(), "G0 X1\n".to_string())].into();
+        let head: card::Tree = [(p, "G0 X2\n".to_string())].into();
+        let use_report = |json: Option<&str>| {
+            let mut inp = inputs(&base, &head, HEAD);
+            inp.formula_findings = json;
+            build(&inp).unwrap()
+        };
+        // no report: not-run, with the reason that says how to fill it
+        let (c, _) = use_report(None);
+        let f = c
+            .checks
+            .iter()
+            .find(|k| k.name == "formula-checks")
+            .unwrap();
+        assert_eq!(f.status, checks::CheckStatus::NotRun);
+        assert!(f.detail.contains("camcraft-oracle"), "{}", f.detail);
+        // a report of the harness: a real pass or fail
+        let comp = formulas::check::Comparison {
+            label: "chord-sagitta".to_string(),
+            camcraft_fn: "geometry::profile_mesh::profile_chord_error".to_string(),
+            cases: 2400,
+            max_rel: 2.0,
+            worst: "r=1.00".to_string(),
+        };
+        let list = formulas::check::findings(&[comp], formulas::check::AGREE).unwrap();
+        let json = findings::Report::new(list).to_json().unwrap();
+        let (c, _) = use_report(Some(&json));
+        let f = c
+            .checks
+            .iter()
+            .find(|k| k.name == "formula-checks")
+            .unwrap();
+        assert_eq!(f.status, checks::CheckStatus::Fail);
+        assert!(
+            f.findings[0].contains("FORMULA-CHORD-SAGITTA"),
+            "{:?}",
+            f.findings
+        );
+        // a broken report is an error, not a silent pass
+        let mut inp = inputs(&base, &head, HEAD);
+        inp.formula_findings = Some("not json");
+        assert!(build(&inp).is_err());
     }
 }

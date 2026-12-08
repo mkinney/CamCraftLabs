@@ -92,3 +92,6 @@ Only for critical decisions: the list is in [AGENTS.md](../../AGENTS.md) ("Decis
 | CamCraftLabs#2 | ncfacts merge CLI: claims unioned by key, disagreements flagged and kept, coverage per control | [2-ncfacts-merge.md](2-ncfacts-merge.md) |
 | CamCraftLabs#107 | First two accepted support reports (Tormach PathPilot, CamCraftLabs#107 and CamCraftLabs#109, Silver), status row moved to measured part | [107-first-support-reports.md](107-first-support-reports.md) |
 | CamCraftLabs#5 | Council 2026-12-06 outcome report for both councils (CamCraftLabs#5, CamCraftLabs#28): DONE, FILED or DROPPED for each idea, five new issues, process ideas left to the CamCraft maintainer | [5-council-outcome.md](5-council-outcome.md) |
+| CamCraftLabs#31 | The card's formula checks run on the camcraft-oracle harness findings report; without it the check stays not-run | [31-formula-checks-in-card.md](31-formula-checks-in-card.md) |
+| CamCraftLabs#31 | Recorded set of real waiting CamCraft PRs (#6055, #6071, #5824, #5896), cards committed as TUI fixtures, one command re-records them | [31-recorded-real-pr-set.md](31-recorded-real-pr-set.md) |
+| CamCraftLabs#31 | Demo cast: asciinema v2 over the recorded set, recorded by a Python pseudo-terminal script, format checked in CI | [31-demo-cast.md](31-demo-cast.md) |

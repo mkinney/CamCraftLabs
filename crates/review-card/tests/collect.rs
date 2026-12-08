@@ -102,6 +102,7 @@ fn collect_then_card_over_two_revisions() {
         head_tree: &ht,
         pr_json: None,
         lint: None,
+        formula_findings: None,
     })
     .unwrap();
     assert_eq!(card.risk, Risk::B);
@@ -145,6 +146,7 @@ fn same_revision_twice_is_class_a() {
         head_tree: &bt,
         pr_json: None,
         lint: None,
+        formula_findings: None,
     })
     .unwrap();
     assert_eq!(card.risk, Risk::A);

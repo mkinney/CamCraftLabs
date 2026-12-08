@@ -1,10 +1,12 @@
 //! Check results on the changed outputs of a card (CamCraftLabs#31). nc-lint
 //! runs here, as a library, with the family table of the nc-lint lane. The
-//! checks that need an outside program or are not in this workspace yet are
-//! listed as `not-run` with the reason, never as a pass.
+//! formula checks run on the findings report of the camcraft-oracle harness.
+//! The checks that need an outside program are listed as `not-run` with the
+//! reason, never as a pass.
 
 use std::collections::BTreeMap;
 
+use findings::Finding;
 use nc_lint::lane::Families;
 use nc_lint::{RuleSet, Severity, lint};
 use serde::{Deserialize, Serialize};
@@ -35,6 +37,11 @@ pub struct CheckResult {
     pub status: CheckStatus,
     pub detail: String,
     pub files: Vec<CheckFile>,
+    /// Findings in the shared form, one line each (`RULE [severity]: what
+    /// (measured)`). A check that reports findings in that form fills this;
+    /// older cards read back with it empty.
+    #[serde(default)]
+    pub findings: Vec<String>,
 }
 
 /// A check that was not run, and why.
@@ -44,7 +51,51 @@ pub fn not_run(name: &str, why: &str) -> CheckResult {
         status: CheckStatus::NotRun,
         detail: why.to_string(),
         files: Vec::new(),
+        findings: Vec::new(),
     }
+}
+
+/// One finding as a single line of the card.
+fn finding_line(f: &Finding) -> String {
+    let mut s = format!("{} [{}]: {}", f.rule_id, f.severity.label(), f.what);
+    if let Some(m) = &f.why.measured {
+        s.push_str(&format!(" ({m})"));
+    }
+    if let Some(d) = &f.location.detail {
+        s.push_str(&format!(" - {d}"));
+    }
+    s
+}
+
+/// The formula checks of one head (CamCraftLabs#31): the findings report that
+/// the camcraft-oracle harness (`harness/camcraft-oracle`, with
+/// `FORMULA_FINDINGS_JSON`) wrote for this head, in the shared finding form of
+/// `crates/formulas`. The card does not build CamCraft itself: with no report
+/// the caller keeps the check `not-run`, never a pass.
+pub fn formula_findings(json: &str) -> Result<CheckResult, String> {
+    let report = findings::Report::from_json(json)?;
+    let n = report.findings.len();
+    Ok(CheckResult {
+        name: "formula-checks".to_string(),
+        status: if n == 0 {
+            CheckStatus::Pass
+        } else {
+            CheckStatus::Fail
+        },
+        detail: if n == 0 {
+            format!(
+                "the camcraft-oracle harness at this head: every formula check agrees with the published formulas (tolerance {})",
+                formulas::check::AGREE
+            )
+        } else {
+            format!(
+                "{n} CamCraft function(s) differ from the published formulas at this head (camcraft-oracle harness, tolerance {})",
+                formulas::check::AGREE
+            )
+        },
+        files: Vec::new(),
+        findings: report.findings.iter().map(finding_line).collect(),
+    })
 }
 
 const SHOWN: usize = 5;
@@ -101,6 +152,7 @@ pub fn nc_lint(
             files.len()
         ),
         files,
+        findings: Vec::new(),
     }
 }
 
@@ -175,5 +227,57 @@ note = "t"
                 .iter()
                 .any(|f| f.contains("FANUC-0IF-MC-01"))
         );
+    }
+
+    /// The findings report the camcraft-oracle harness writes (FORMULA_FINDINGS_JSON).
+    fn report_json(with_finding: bool) -> String {
+        use formulas::check::{AGREE, Comparison};
+        let c = Comparison {
+            label: "spindle-speed-feed (n)".to_string(),
+            camcraft_fn: "tools::cutting::rpm_for".to_string(),
+            cases: 1600,
+            max_rel: if with_finding { 0.5 } else { AGREE / 2.0 },
+            worst: "Vc=100.0, D=10.00".to_string(),
+        };
+        let list = formulas::check::findings(&[c], AGREE).unwrap();
+        findings::Report::new(list).to_json().unwrap()
+    }
+
+    #[test]
+    fn a_differing_formula_makes_the_check_fail_with_its_finding() {
+        let r = formula_findings(&report_json(true)).unwrap();
+        assert_eq!(r.name, "formula-checks");
+        assert_eq!(r.status, CheckStatus::Fail, "{r:?}");
+        assert!(
+            r.detail.contains("1 CamCraft function(s) differ"),
+            "{}",
+            r.detail
+        );
+        assert_eq!(r.findings.len(), 1);
+        assert!(
+            r.findings[0].contains("FORMULA-SPINDLE-SPEED"),
+            "{}",
+            r.findings[0]
+        );
+        assert!(r.findings[0].contains("will fail"), "{}", r.findings[0]);
+        assert!(
+            r.findings[0].contains("Vc=100.0, D=10.00"),
+            "{}",
+            r.findings[0]
+        );
+    }
+
+    #[test]
+    fn an_empty_report_passes_and_a_bad_one_is_an_error() {
+        let r = formula_findings(&report_json(false)).unwrap();
+        assert_eq!(r.status, CheckStatus::Pass, "{r:?}");
+        assert!(r.findings.is_empty());
+        assert!(
+            r.detail.contains("every formula check agrees"),
+            "{}",
+            r.detail
+        );
+        assert!(formula_findings("{").is_err());
+        assert!(formula_findings(r#"{"schema_version":999,"findings":[]}"#).is_err());
     }
 }

@@ -1,6 +1,7 @@
 //! review-card CLI (CamCraftLabs#31). Usage:
 //!   review-card build --pr N --head SHA --base SHA --base-dir D --head-dir D
 //!       --out DIR [--pr-json FILE] [--families FILE --rules DIR] [--force]
+//!       [--formula-findings FILE]
 //!   review-card show CARD-DIR
 
 use std::path::{Path, PathBuf};
@@ -9,7 +10,7 @@ use std::process::ExitCode;
 use nc_lint::lane::{Families, load_rule_sets};
 use review_card::{Inputs, build, card, card_dir, is_full_sha, read, write};
 
-const USAGE: &str = "usage: review-card build --pr N --head SHA --base SHA --base-dir D --head-dir D --out DIR [--pr-json FILE] [--families FILE --rules DIR] [--force]\n       review-card show CARD-DIR";
+const USAGE: &str = "usage: review-card build --pr N --head SHA --base SHA --base-dir D --head-dir D --out DIR [--pr-json FILE] [--families FILE --rules DIR] [--formula-findings FILE] [--force]\n       review-card show CARD-DIR";
 
 #[derive(Default)]
 struct Args {
@@ -83,6 +84,10 @@ fn build_cmd(a: &Args) -> Result<String, String> {
         (None, None) => None,
         _ => return Err("--families and --rules go together".to_string()),
     };
+    let formula_findings = a
+        .get("formula-findings")
+        .map(|p| std::fs::read_to_string(p).map_err(|e| format!("{p}: {e}")))
+        .transpose()?;
     let (c, diffs) = build(&Inputs {
         pr,
         head,
@@ -91,6 +96,7 @@ fn build_cmd(a: &Args) -> Result<String, String> {
         head_tree: &head_tree,
         pr_json: pr_json.as_deref(),
         lint: lint.as_ref().map(|(f, s)| (f, s)),
+        formula_findings: formula_findings.as_deref(),
     })?;
     write(&dir, &c, &diffs)?;
     Ok(format!("{}\n{}", dir.display(), summary(&c)))

@@ -146,6 +146,9 @@ fn card_lines(c: &Card) -> Vec<Line<'static>> {
             Span::styled(tag, Style::default().fg(col)),
             Span::raw(format!(" - {}", k.detail)),
         ]));
+        for l in &k.findings {
+            v.push(Line::from(format!("    {l}")));
+        }
         for file in k.files.iter().filter(|x| x.errors + x.warnings > 0) {
             v.push(Line::from(format!("    {} ({})", file.path, file.rules)));
             v.extend(

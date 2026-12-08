@@ -12,6 +12,11 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # Check results on the changed programs: the nc-lint crate of this workspace.
 nc-lint = { path = "../nc-lint" }
+# The formula checks of a head (CamCraftLabs#31): the independent formulas crate
+# and the shared finding form it reports in. Both are path crates of this
+# workspace; no new external dependency.
+formulas = { path = "../formulas" }
+findings = { path = "../findings" }
 
 [[bin]]
 name = "review-card"
