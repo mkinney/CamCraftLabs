@@ -18,7 +18,7 @@ The entry format follows CamCraft's `docs/decisions/README.md`: a heading, then 
 **Cost to change.** What a later change would need.
 ```
 
-One PR, one file. A review fix on the same PR edits that PR's file, never the file of a different PR. A PR that decides nothing (a typo, a CI tweak) needs no file.
+Only for critical decisions: the list is in [AGENTS.md](../../AGENTS.md) ("Decisions: critical ones only"). One PR, one file. A review fix on the same PR edits that PR's file, never the file of a different PR. A PR that decides nothing (a typo, a CI tweak) needs no file.
 
 **Issue numbers.** Labs and CamCraft number their issues separately. Write each Labs reference as `CamCraftLabs#N`, never a bare `#N`. At fold-in, the CamCraft PR renames the file to `<CamCraft issue>-<slug>.md`, adds a `## #<CamCraft issue> - <title>` heading above the Labs one, and keeps the `CamCraftLabs#N` references. CamCraft's release cut then gathers the file into its `RECOMMENDED.md`.
 
