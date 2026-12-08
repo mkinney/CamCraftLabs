@@ -2,14 +2,14 @@
   "schema": 1,
   "pr": 5896,
   "head": "3800b586f605a31e9383ab6917e34843dc977868",
-  "base": "aed4e47c425cba8a99091c24565825b9e7ddee7c",
-  "risk": "B",
+  "base": "bd4890b60b1e797a082f8aaac455b40681c7a836",
+  "risk": "A",
   "counts": {
-    "total": 482,
-    "identical": 476,
-    "changed": 1,
+    "total": 477,
+    "identical": 477,
+    "changed": 0,
     "added": 0,
-    "removed": 5
+    "removed": 0
   },
   "outputs": [
     {
@@ -283,31 +283,13 @@
       "diff_file": null
     },
     {
-      "path": "crates/app/tests/golden/kernel_pocket2d_fig8_rings_outside.macos-arm64.cl",
-      "source": "golden",
-      "kind": "toolpath",
-      "status": "removed",
-      "added": 0,
-      "removed": 9467,
-      "diff_file": "diffs/crates__app__tests__golden__kernel_pocket2d_fig8_rings_outside.macos-arm64.cl.diff"
-    },
-    {
       "path": "crates/app/tests/golden/kernel_pocket2d_fig8_waterline_auto.cl",
       "source": "golden",
       "kind": "toolpath",
-      "status": "changed",
-      "added": 679,
-      "removed": 7977,
-      "diff_file": "diffs/crates__app__tests__golden__kernel_pocket2d_fig8_waterline_auto.cl.diff"
-    },
-    {
-      "path": "crates/app/tests/golden/kernel_pocket2d_fig8_waterline_auto.macos-arm64.cl",
-      "source": "golden",
-      "kind": "toolpath",
-      "status": "removed",
+      "status": "identical",
       "added": 0,
-      "removed": 8001,
-      "diff_file": "diffs/crates__app__tests__golden__kernel_pocket2d_fig8_waterline_auto.macos-arm64.cl.diff"
+      "removed": 0,
+      "diff_file": null
     },
     {
       "path": "crates/app/tests/golden/kernel_pocket2d_fig8_waterline_inside.cl",
@@ -328,15 +310,6 @@
       "diff_file": null
     },
     {
-      "path": "crates/app/tests/golden/kernel_pocket2d_fig8_waterline_outside.macos-arm64.cl",
-      "source": "golden",
-      "kind": "toolpath",
-      "status": "removed",
-      "added": 0,
-      "removed": 8003,
-      "diff_file": "diffs/crates__app__tests__golden__kernel_pocket2d_fig8_waterline_outside.macos-arm64.cl.diff"
-    },
-    {
       "path": "crates/app/tests/golden/kernel_pocket2d_fig8_zigzag.cl",
       "source": "golden",
       "kind": "toolpath",
@@ -344,15 +317,6 @@
       "added": 0,
       "removed": 0,
       "diff_file": null
-    },
-    {
-      "path": "crates/app/tests/golden/kernel_pocket2d_fig8_zigzag.macos-arm64.cl",
-      "source": "golden",
-      "kind": "toolpath",
-      "status": "removed",
-      "added": 0,
-      "removed": 11063,
-      "diff_file": "diffs/crates__app__tests__golden__kernel_pocket2d_fig8_zigzag.macos-arm64.cl.diff"
     },
     {
       "path": "crates/app/tests/golden/nc/agie-native/CCSEP20.ISO",
@@ -1397,15 +1361,6 @@
       "added": 0,
       "removed": 0,
       "diff_file": null
-    },
-    {
-      "path": "crates/app/tests/golden/nc/haas/drill_default_r_plane.nc",
-      "source": "golden",
-      "kind": "program",
-      "status": "removed",
-      "added": 0,
-      "removed": 78,
-      "diff_file": "diffs/crates__app__tests__golden__nc__haas__drill_default_r_plane.nc.diff"
     },
     {
       "path": "crates/app/tests/golden/nc/haas/drill_peck.nc",
@@ -4368,12 +4323,12 @@
     },
     {
       "name": "formula-checks",
-      "status": "fail",
-      "detail": "2 CamCraft function(s) differ from the published formulas at this head (camcraft-oracle harness, tolerance 0.000000001)",
+      "status": "pass",
+      "detail": "2 CamCraft function(s) differ at this head; all 2 also differ on CamCraft main, so this head adds none (camcraft-oracle harness, tolerance 0.000000001)",
       "files": [],
       "findings": [
-        "FORMULA-SCALLOP-STEPOVER [costly]: The stepover for a cusp tolerance is larger than the exact formula gives (relative difference 1.547e-1 (worst of 2604 inputs)) - CamCraft function motion::finishing3d::scallop_stepover, worst input r=4.491, tol/r=0.4999",
-        "FORMULA-SCALLOP-CUSP [costly]: The stepover leaves a cusp taller than the requested tolerance on a flat floor (relative difference 9.721e-1 (worst of 2604 inputs)) - CamCraft function motion::finishing3d::scallop_stepover, worst input r=11.200, tol/r=0.4999: cusp 1.9721*tol"
+        "FORMULA-SCALLOP-STEPOVER [costly]: The stepover for a cusp tolerance is larger than the exact formula gives (relative difference 1.547e-1 (worst of 2604 inputs)) - CamCraft function motion::finishing3d::scallop_stepover, worst input r=4.491, tol/r=0.4999 [also on main]",
+        "FORMULA-SCALLOP-CUSP [costly]: The stepover leaves a cusp taller than the requested tolerance on a flat floor (relative difference 9.721e-1 (worst of 2604 inputs)) - CamCraft function motion::finishing3d::scallop_stepover, worst input r=11.200, tol/r=0.4999: cusp 1.9721*tol [also on main]"
       ]
     }
   ],
@@ -4437,10 +4392,7 @@
     ]
   },
   "pictures": {
-    "status": "text",
-    "files": [
-      "plots/crates__app__tests__golden__nc__haas__drill_default_r_plane.nc.before.txt",
-      "plots/crates__app__tests__golden__nc__haas__drill_default_r_plane.nc.after.txt"
-    ]
+    "status": "none",
+    "files": []
   }
 }

@@ -103,6 +103,7 @@ fn collect_then_card_over_two_revisions() {
         pr_json: None,
         lint: None,
         formula_findings: None,
+        formula_findings_main: None,
     })
     .unwrap();
     assert_eq!(card.risk, Risk::B);
@@ -147,6 +148,7 @@ fn same_revision_twice_is_class_a() {
         pr_json: None,
         lint: None,
         formula_findings: None,
+        formula_findings_main: None,
     })
     .unwrap();
     assert_eq!(card.risk, Risk::A);
@@ -178,5 +180,115 @@ fn an_empty_catalog_is_an_error_not_class_a() {
         .status()
         .unwrap();
     assert_eq!(st.code(), Some(1));
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+/// Runs a command and returns its stdout, trimmed; fails the test on error.
+fn out(dir: &Path, prog: &str, args: &[&str]) -> String {
+    let o = Command::new(prog)
+        .args(args)
+        .current_dir(dir)
+        .output()
+        .expect("spawn");
+    assert!(
+        o.status.success(),
+        "{prog} {args:?}: {}",
+        String::from_utf8_lossy(&o.stderr)
+    );
+    String::from_utf8_lossy(&o.stdout).trim().to_string()
+}
+
+/// The B1 rule of record-set.sh pinned (CamCraftLabs#31): a head that is
+/// behind main and changes no output of its own is class A when the card is
+/// built over the merge-base of main and the head, and would wrongly be
+/// class B over main itself (main's own additions would show as removed).
+#[test]
+fn a_stale_head_with_no_own_change_is_class_a_at_its_merge_base() {
+    let root = scratch("stale");
+    let repo = root.join("repo");
+    sh(&root, "git", &["init", "-q", repo.to_str().unwrap()]);
+    let case = repo.join("examples/catalog/2d/slots");
+    write(&case.join("build.camscript"), "// x\n");
+    write(&case.join("case.toml"), "expect = \"post\"\n");
+    write(&repo.join("crates/app/tests/golden/a.cl"), "START 0 0 0\n");
+    git(&repo, &["add", "."]);
+    git(&repo, &["commit", "-q", "-m", "branch point"]);
+    git(&repo, &["tag", "ref-branch"]);
+    // main moves on after the branch point: it adds a golden the head lacks.
+    write(&repo.join("crates/app/tests/golden/b.cl"), "START 0 0 1\n");
+    git(&repo, &["add", "."]);
+    git(&repo, &["commit", "-q", "-m", "main adds a golden"]);
+    git(&repo, &["tag", "ref-main"]);
+    // the head branches from the branch point and changes only a doc.
+    let rp = repo.to_str().unwrap();
+    sh(
+        &root,
+        "git",
+        &["-C", rp, "checkout", "-q", "ref-branch", "-b", "topic"],
+    );
+    write(&repo.join("README-head.md"), "docs only\n");
+    git(&repo, &["add", "."]);
+    git(&repo, &["commit", "-q", "-m", "docs only"]);
+    git(&repo, &["tag", "ref-head"]);
+    sh(&root, "git", &["-C", rp, "checkout", "-q", "ref-main"]);
+
+    let branch = out(&root, "git", &["-C", rp, "rev-parse", "ref-branch"]);
+    let merge_base = out(
+        &root,
+        "git",
+        &["-C", rp, "merge-base", "ref-main", "ref-head"],
+    );
+    assert_eq!(merge_base, branch, "the branch point is the merge-base");
+
+    let cli = root.join("camcraft-cli");
+    write(&cli, STUB);
+    sh(&root, "chmod", &["+x", cli.to_str().unwrap()]);
+    // The same posted program on every side: no output change anywhere.
+    let (mb, hd, mn) = (root.join("mb"), root.join("hd"), root.join("mn"));
+    collect(&repo, "ref-branch", &cli, &mb, "G0 X1");
+    collect(&repo, "ref-head", &cli, &hd, "G0 X1");
+    collect(&repo, "ref-main", &cli, &mn, "G0 X1");
+    let (mbt, hdt, mnt) = (
+        read_tree(&mb).unwrap(),
+        read_tree(&hd).unwrap(),
+        read_tree(&mn).unwrap(),
+    );
+    let head = "0123456789abcdef0123456789abcdef01234567";
+    // over the merge-base: the PR's own change is nothing, so class A.
+    let (card, _) = build(&Inputs {
+        pr: 3,
+        head,
+        base: "merge-base",
+        base_tree: &mbt,
+        head_tree: &hdt,
+        pr_json: None,
+        lint: None,
+        formula_findings: None,
+        formula_findings_main: None,
+    })
+    .unwrap();
+    assert_eq!(card.risk, Risk::A);
+    // over main itself: main's golden shows as removed by the head, class B —
+    // the wrong evidence record-set.sh used to post before the merge-base rule.
+    let (card, _) = build(&Inputs {
+        pr: 4,
+        head,
+        base: "main",
+        base_tree: &mnt,
+        head_tree: &hdt,
+        pr_json: None,
+        lint: None,
+        formula_findings: None,
+        formula_findings_main: None,
+    })
+    .unwrap();
+    assert_eq!(card.risk, Risk::B);
+    assert!(
+        card.outputs
+            .iter()
+            .any(|o| o.path.ends_with("b.cl") && o.status == Status::Removed),
+        "{:?}",
+        card.outputs
+    );
     std::fs::remove_dir_all(&root).unwrap();
 }

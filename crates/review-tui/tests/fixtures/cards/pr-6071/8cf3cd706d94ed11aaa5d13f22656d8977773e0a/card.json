@@ -2,7 +2,7 @@
   "schema": 1,
   "pr": 6071,
   "head": "8cf3cd706d94ed11aaa5d13f22656d8977773e0a",
-  "base": "aed4e47c425cba8a99091c24565825b9e7ddee7c",
+  "base": "133be8544727de6ca6efd7e42592f781fac7ad4c",
   "risk": "A",
   "counts": {
     "total": 482,
@@ -4368,12 +4368,12 @@
     },
     {
       "name": "formula-checks",
-      "status": "fail",
-      "detail": "2 CamCraft function(s) differ from the published formulas at this head (camcraft-oracle harness, tolerance 0.000000001)",
+      "status": "pass",
+      "detail": "2 CamCraft function(s) differ at this head; all 2 also differ on CamCraft main, so this head adds none (camcraft-oracle harness, tolerance 0.000000001)",
       "files": [],
       "findings": [
-        "FORMULA-SCALLOP-STEPOVER [costly]: The stepover for a cusp tolerance is larger than the exact formula gives (relative difference 1.547e-1 (worst of 2604 inputs)) - CamCraft function motion::finishing3d::scallop_stepover, worst input r=4.491, tol/r=0.4999",
-        "FORMULA-SCALLOP-CUSP [costly]: The stepover leaves a cusp taller than the requested tolerance on a flat floor (relative difference 9.721e-1 (worst of 2604 inputs)) - CamCraft function motion::finishing3d::scallop_stepover, worst input r=11.200, tol/r=0.4999: cusp 1.9721*tol"
+        "FORMULA-SCALLOP-STEPOVER [costly]: The stepover for a cusp tolerance is larger than the exact formula gives (relative difference 1.547e-1 (worst of 2604 inputs)) - CamCraft function motion::finishing3d::scallop_stepover, worst input r=4.491, tol/r=0.4999 [also on main]",
+        "FORMULA-SCALLOP-CUSP [costly]: The stepover leaves a cusp taller than the requested tolerance on a flat floor (relative difference 9.721e-1 (worst of 2604 inputs)) - CamCraft function motion::finishing3d::scallop_stepover, worst input r=11.200, tol/r=0.4999: cusp 1.9721*tol [also on main]"
       ]
     }
   ],

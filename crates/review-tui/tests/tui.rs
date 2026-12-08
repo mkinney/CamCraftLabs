@@ -1,6 +1,6 @@
 //! The TUI driven with keys over cards that review-card built (CamCraftLabs#31).
-//! The synthetic fixtures below are made-up PRs; the last test drives the
-//! recorded set of real waiting CamCraft PRs under tests/fixtures/cards.
+//! The fixtures below are made-up PRs; the recorded set of real waiting CamCraft
+//! PRs under tests/fixtures/cards is driven by tests/recorded.rs.
 
 use std::path::{Path, PathBuf};
 
@@ -8,9 +8,9 @@ use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::crossterm::event::KeyCode;
 use review_card::card::Tree;
-use review_card::{Inputs, Risk, build, card_dir, is_full_sha, write};
+use review_card::{Inputs, build, card_dir, write};
 use review_tui::app::{App, Mode, load};
-use review_tui::post::{parse_iso, sign_line};
+use review_tui::post::parse_iso;
 use review_tui::ui::draw;
 
 const P: &str = "examples/catalog/2d/slots/slots.nc";
@@ -47,6 +47,7 @@ fn fixture(tag: &str) -> PathBuf {
             pr_json: Some(&json),
             lint: None,
             formula_findings: None,
+            formula_findings_main: None,
         })
         .expect("build");
         write(&card_dir(&dir, pr, &hd), &c, &diffs).expect("write");
@@ -77,53 +78,6 @@ fn keys(app: &mut App, s: &str) {
     for c in s.chars() {
         app.key(KeyCode::Char(c));
     }
-}
-
-/// The recorded set of real waiting PRs (CamCraftLabs#31), committed by
-/// crates/review-card/scripts/record-set.sh on 2026-12-08; see the README
-/// beside it for why each PR waited and what its card holds.
-fn recorded_dir() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/cards")
-}
-
-#[test]
-fn the_recorded_real_pr_set_loads_and_signs_by_exact_head() {
-    let dir = recorded_dir();
-    let a = app(&dir);
-    // Class A first, then the oldest first: the queue order of the recording.
-    let prs: Vec<u64> = a.visible().iter().map(|e| e.card.pr).collect();
-    assert_eq!(prs, vec![6071, 5824, 5896, 6055]);
-    assert_eq!(a.visible()[0].card.risk, Risk::A);
-    assert!(a.visible()[1..].iter().all(|e| e.card.risk == Risk::B));
-    let s = screen(&a);
-    assert!(s.contains("#6071"), "{s}");
-    // Every card is for one exact head, and the sign line carries it.
-    for e in a.visible() {
-        assert!(is_full_sha(&e.card.head), "{}", e.card.head);
-        let line = sign_line(e.card.pr, &e.card.head, "ship it", "2026-12-08").unwrap();
-        assert!(
-            line.starts_with(&format!("Maintainer: #{}", e.card.pr)),
-            "{line}"
-        );
-        assert!(line.contains(&e.card.head), "{line}");
-    }
-    // The detail of the class A PR shows the wired formula check with its
-    // findings, not a silent pass.
-    let mut a = a;
-    a.key(KeyCode::Enter);
-    assert_eq!(a.mode, Mode::Detail);
-    let s = screen(&a);
-    assert!(s.contains("formula-checks"), "{s}");
-    assert!(s.contains("FORMULA-SCALLOP-STEPOVER"), "{s}");
-    assert!(s.contains("FORMULA-SCALLOP-CUSP"), "{s}");
-    // The toolpath view names the changed program of a class B PR.
-    keys(&mut a, "q");
-    keys(&mut a, "/5824");
-    a.key(KeyCode::Enter);
-    keys(&mut a, "v");
-    assert_eq!(a.mode, Mode::Toolpath);
-    let s = screen(&a);
-    assert!(s.contains("drill_default_r_plane"), "{s}");
 }
 
 #[test]
@@ -322,6 +276,7 @@ fn a_batch_over_the_cap_is_refused_before_the_confirmation() {
             pr_json: Some(json),
             lint: None,
             formula_findings: None,
+            formula_findings_main: None,
         })
         .expect("build");
         write(&card_dir(&dir, pr, &hd), &c, &d).expect("write");
@@ -391,6 +346,7 @@ fn toolpath_view_titles_with_the_program_path_and_names_an_empty_side() {
         pr_json: None,
         lint: None,
         formula_findings: None,
+        formula_findings_main: None,
     })
     .expect("build");
     write(&card_dir(&dir, 31, &hd), &c, &diffs).expect("write");
