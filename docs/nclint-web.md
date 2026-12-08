@@ -10,15 +10,21 @@ Needs Rust with the `wasm32-unknown-unknown` target (`rustup target add wasm32-u
     node crates/nclint-web/web/test.mjs target/nclint-web
     cargo test -p nclint-web
 
+The smoke test needs Node 22 or later (its built-in WebSocket) and a Google Chrome or Chromium install, and no package either: it serves the build, opens the page in headless Chrome over the DevTools protocol, and checks what a person checks by hand. Point it at another browser with `--chrome <path>` or `CHROME_PATH`.
+
+    node crates/nclint-web/web/smoke.mjs target/nclint-web
+
+It checks the three things the manual browser check of CamCraftLabs#96 recorded: the control picker lists every built-in rule set, equal to the engine's own list; the program with seeded faults shows the findings on lines 5 and 6 with document and page; and every control in the picker lints the program. It also fails on any console error or CSP violation, so the page stays upload-free in a real browser on the paths the smoke test drives.
+
 To look at it, serve the folder with any static server and open it (the page needs `fetch`, so not `file://`):
 
     python3 -m http.server -d target/nclint-web 8080
 
-The CI workflow [`nclint-web.yml`](../.github/workflows/nclint-web.yml) does the same and keeps the build as an artifact.
+The CI workflow [`nclint-web.yml`](../.github/workflows/nclint-web.yml) does all of this and keeps the build as an artifact.
 
 ## What is in the page
 
-Control picker (every built-in rule set: Fanuc 0i-F, Grbl, Haas, LinuxCNC, Mach4, Tormach PathPilot), file drop or paste, findings with line, rule, message, document and page, a link to the rule file of the control, why it matters, and the suggested fixes. A button loads a program with seeded faults. The page text has the provenance, "not affiliated with any control maker or CAM vendor", and "findings are advice, not a guarantee".
+Control picker (every built-in rule set; 11 today: FANUC 0i-F, Grbl, grblHAL, Haas NGC mill, Heidenhain TNC 640 ISO, LinuxCNC, Mach4, Siemens Sinumerik 810M, Siemens Sinumerik 840D sl, TinyG, Tormach PathPilot), file drop or paste, findings with line, rule, message, document and page, a link to the rule file of the control, why it matters, and the suggested fixes. A button loads a program with seeded faults. The page text has the provenance, "not affiliated with any control maker or CAM vendor", and "findings are advice, not a guarantee".
 
 No-upload and no-tracking are held by a Content-Security-Policy (`default-src 'none'`, `connect-src 'self'`, `form-action 'none'`), no external script, font or image, and a test that scans `index.html`, `app.js` and `glue.js` and fails on an external script, a loosened policy, or the common request and navigation calls (a text scan: it is a guard, the policy is the real limit). Text is put in the page with `textContent` only.
 
@@ -28,7 +34,7 @@ No wasm-bindgen: `input_buffer(n)`, `controls()`, `lint(control_len, program_len
 
 ## Deployment
 
-Live at https://craftydevs.org/camcraft/labs/nclint-web/ (evaluation build). Publishing is OK'd ([decision](decisions/88-publishing-ok.md)). Build and deploy with `scripts/site/build.sh` and `scripts/site/deploy.sh` ([evaluation-site.md](evaluation-site.md)). After a deploy, open the page, press "Load a program with seeded faults", and check that the Fanuc 0i-F set reports findings on lines 5 and 6.
+Live at https://craftydevs.org/camcraft/labs/nclint-web/ (evaluation build). Publishing is OK'd ([decision](decisions/88-publishing-ok.md)). Build and deploy with `scripts/site/build.sh` and `scripts/site/deploy.sh` ([evaluation-site.md](evaluation-site.md)). After a deploy, open the page, press "Load a program with seeded faults", and check that the Fanuc 0i-F set reports findings on lines 5 and 6. The CI smoke test runs this flow on every build (CamCraftLabs#96).
 
 Two facts a deploy depends on:
 - The server must serve `.wasm` as `application/wasm`; with a wrong type the page falls back.
