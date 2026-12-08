@@ -201,6 +201,8 @@ fn folded_text_cannot_hide_a_cleanroom_term() {
             "the probing vendor Renishaw",
         ),
         ("A probe  macro in the path", "a probing macro"),
+        // A no-break space between the words is whitespace like any other (review N1, round 2).
+        ("A probe\u{a0}macro in the path", "a probing macro"),
     ] {
         let (findings, _) = audit_text(&clean(title));
         assert_eq!(findings.len(), 1, "{title:?}: {findings:?}");

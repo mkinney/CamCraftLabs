@@ -13,6 +13,7 @@ pub mod pdftext;
 pub mod record;
 
 mod auditchecks;
+mod fold;
 mod identifiers;
 mod pdf;
 mod pdfparse;
