@@ -8,15 +8,18 @@ Checks: the index and the nclint-web page exist, every link of every page resolv
 output (external links go to github.com only; a script never loads from outside), every page has the
 evaluation banner and the same build commit (not "unknown"), and no text file has a home path, an
 e-mail address, a `user@host:` target or a host name other than github.com (in a URL or bare).
-A bare dotted name in prose is a host name unless its last label is a known file extension (the
-CamCraft `.cps` posts and `.mch` machines included). In code (`.js`, `.mjs`, `.css` files and the
-<script>/<style> parts of a page), `object.member` is code, so a bare name counts only when it ends
-in a common real top-level domain; URLs, e-mail addresses and `user@host:` targets are caught there too.
+A bare dotted name in a page or other text file is a host name unless its last label is a known file
+extension or it is exactly the file name of a CamCraft post or machine (`data/support/posts.toml`,
+`machines.toml`). A whole `.html` file is checked this way, inline <script>/<style> included. Only in
+`.js`, `.mjs` and `.css` files, where `object.member` is code, does a bare name count only when it ends
+in a real top-level domain (CODE_TLDS); URLs, e-mail addresses and `user@host:` targets are caught
+everywhere.
 Exit 0 when all pass, 1 otherwise.
 """
 
 import re
 import sys
+import tomllib
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
@@ -32,38 +35,50 @@ URL = re.compile(r"https?://([^/\s\"'<>:]+)", re.I)
 REL_URL = re.compile(r"(?<![:/\w])//((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})\b")
 SCRIPT_SRC = re.compile(r"""<script\b[^>]*?\bsrc\s*=\s*["']?([^"'\s>]+)""", re.I)
 SSH_TARGET = re.compile(r"\b[\w.-]+@[\w.-]+:")  # user@host:path, the form of an rsync or scp target
-# A bare dotted name, e.g. buildbox.example.net. In prose it is a host name unless its last label is a
-# file extension. In code (CODE_SUFFIXES files, <script> and <style> parts) it is a host name only when
-# its last label is in CODE_TLDS: there `object.member` (d.type, r.hidden) is code, not a host.
+# A bare dotted name, e.g. buildbox.example.net. In a page or other text file it is a host name unless its
+# last label is a file extension or it is a known CamCraft file name. In CODE_SUFFIXES files it is a host
+# name only when its last label is in CODE_TLDS: there `object.member` (d.type, r.hidden) is code.
 DOTTED = re.compile(r"(?<![\w@./-])((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})\b(?![\w-]*\()")
 FILE_EXT = {
     "nc", "ngc", "tap", "gcode", "css", "js", "mjs", "html", "htm", "json", "toml", "md", "txt", "wasm",
     "rs", "py", "sh", "yml", "yaml", "svg", "png", "ico", "csv", "map", "xml", "pdf", "zip", "lock",
-    "cps", "mch",  # CamCraft post files and machine files (the support page lists them by name)
 }
 CODE_TLDS = {
     "com", "org", "net", "io", "dev", "edu", "gov", "info", "biz", "cloud", "xyz", "eu", "uk", "de", "se",
-    "local", "lan", "internal", "localdomain", "corp",
+    "local", "lan", "internal", "localdomain", "corp", "arpa", "home", "lab", "co", "me", "app", "ai", "ch",
+    "nl", "fr", "us", "ca", "au",
 }
 CODE_SUFFIXES = {".js", ".mjs", ".css"}
-CODE_BLOCK = re.compile(r"<(script|style)\b[^>]*>(.*?)</\1\s*>", re.I | re.S)
+SUPPORT_DATA = Path(__file__).resolve().parent.parent.parent / "data" / "support"
+
+
+def known_files(data: Path = SUPPORT_DATA) -> set[str]:
+    """The exact file names of the CamCraft posts and machines the support page lists (x.cps, x.mch).
+
+    Only these names are exempt; any other name ending in .cps or .mch is still a host name."""
+    names = set()
+    for f, key in (("posts.toml", "post"), ("machines.toml", "machine")):
+        path = data / f
+        if path.is_file():
+            names |= {e["file"].lower() for e in tomllib.loads(path.read_text(encoding="utf-8")).get(key, [])}
+    return names
+
+
+KNOWN_FILES = known_files()
 
 
 def bare_hosts(text: str, suffix: str) -> list[str]:
     """The bare dotted names of a text file that look like host names (see DOTTED)."""
-    if suffix in CODE_SUFFIXES:
-        prose, code = "", text
-    elif suffix == ".html":
-        prose = CODE_BLOCK.sub(" ", text)
-        code = "\n".join(m.group(2) for m in CODE_BLOCK.finditer(text))
-    else:
-        prose, code = text, ""
     found = []
-    for name in DOTTED.findall(prose):
-        if name.lower() not in ALLOWED_HOSTS and name.rsplit(".", 1)[1].lower() not in FILE_EXT:
-            found.append(name)
-    for name in DOTTED.findall(code):
-        if name.lower() not in ALLOWED_HOSTS and name.rsplit(".", 1)[1].lower() in CODE_TLDS:
+    for name in DOTTED.findall(text):
+        low = name.lower()
+        if low in ALLOWED_HOSTS:
+            continue
+        last = low.rsplit(".", 1)[1]
+        if suffix in CODE_SUFFIXES:
+            if last in CODE_TLDS:
+                found.append(name)
+        elif last not in FILE_EXT and low not in KNOWN_FILES:
             found.append(name)
     return found
 

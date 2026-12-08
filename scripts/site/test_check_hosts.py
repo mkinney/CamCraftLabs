@@ -2,9 +2,10 @@
 
     python3 -I -m unittest discover -s scripts/site -p 'test_*.py'
 
-A CamCraft post file name (x.cps), a machine file name (x.mch) and JavaScript member access (d.type)
-are not host names; a real host (example.org, user@host:path, a URL) is still caught, in prose, in an
-inline script and in a .js file. No network.
+A known CamCraft post or machine file name (exactly as listed in data/support/) and JavaScript member
+access in a .js/.css file (d.type) are not host names. Any other .cps/.mch name and a real host
+(example.org, nas.home.arpa, user@host:path, a URL) are caught in prose, in an inline <script>/<style>
+of a page (checked as strictly as prose, as on main) and in a .js file. No network.
 """
 
 import subprocess
@@ -22,7 +23,6 @@ import sitelib as sl  # noqa: E402
 from test_site import write_site  # noqa: E402
 
 ROOT = HERE.parent.parent
-SCRIPT = "<script>var d=r.dataset;if(d.type===x.value){r.hidden=!ok;}e.onchange=f;</script>"
 
 
 class HostRuleTests(unittest.TestCase):
@@ -36,9 +36,15 @@ class HostRuleTests(unittest.TestCase):
         (self.out / "r1" / "index.html").write_text(sl.page("r1", body, "abc1234"))
         return cs.check(self.out)
 
-    def test_post_and_machine_files_and_script_members_are_not_hosts(self):
-        body = "<p><b>Tormach</b><br><small>tormach-pathpilot.cps</small> ac-trunnion-mach4.mch x.cps</p>" + SCRIPT
+    def test_known_post_and_machine_files_are_not_hosts(self):
+        body = "<p><b>Tormach</b><br><small>tormach.cps</small> ac-trunnion-mach4.mch haas.cps</p>"
         self.assertEqual(self.page(body), [])
+
+    def test_unknown_cps_or_mch_name_is_still_a_host(self):
+        # The exemption is the exact file names of data/support/, not the .cps/.mch suffix.
+        for bad in ("<p>x.cps</p>", "<p>buildbox.cps</p>", "<p>nas.home.mch</p>"):
+            with self.subTest(bad=bad):
+                self.assertTrue(self.page(bad), f"not caught: {bad}")
 
     def test_member_access_in_a_js_or_css_file_is_not_a_host(self):
         (self.out / "r1" / "filter.js").write_text("var t=d.type;r.hidden=x.checked;d.dataset.tiers.split(' ');")
@@ -58,9 +64,26 @@ class HostRuleTests(unittest.TestCase):
             with self.subTest(bad=bad):
                 self.assertTrue(self.page(bad), f"not caught: {bad}")
 
+    def test_any_host_in_inline_script_or_style_of_the_index_fails(self):
+        # The seeded faults of the PR #111 review: they passed while inline code got the code rule.
+        for bad in ("<script>var h='nas.home.arpa';</script>", "<style>/* pi.home */</style>",
+                    "<script>var h='mail.example.ch';</script>",
+                    '<script type="application/json">{"h":"nas.home.arpa"}</script>',
+                    "<script>var h='box.homelab';</script>", "<style>/* x.cps */</style>"):
+            with self.subTest(bad=bad):
+                index = self.out / "index.html"
+                orig = index.read_text(encoding="utf-8")
+                index.write_text(orig.replace("</body>", bad + "</body>"), encoding="utf-8")
+                try:
+                    errs = cs.check(self.out)
+                finally:
+                    index.write_text(orig, encoding="utf-8")
+                self.assertTrue(any(e.startswith("index.html: host name") for e in errs), f"not caught: {bad}")
+
     def test_real_hosts_are_still_caught_in_a_js_file(self):
         for bad in ("var h='example.org';", "x('user@host:path')", "fetch('//cdn.example.net/x')",
-                    "var m='someone@example.com';"):
+                    "var m='someone@example.com';", "var h='nas.home.arpa';", "/* pi.home */",
+                    "var h='mail.example.ch';"):
             with self.subTest(bad=bad):
                 (self.out / "r1" / "app.js").write_text(bad)
                 self.assertTrue(cs.check(self.out), f"not caught: {bad}")

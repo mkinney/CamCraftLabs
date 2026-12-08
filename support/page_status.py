@@ -52,7 +52,8 @@ def untested_families(rows, post, families):
 def machine_row(m, caps, rows, status, asks, families, candidate=False):
     post = m.get("post", "")
     # A tier counts only for the machine the report names (owner decision 2026-12-07), not for the post.
-    names = {m["model"], f"{m['vendor']} {m['model']}".strip()}
+    # The same name intake writes (st.machine_name), plus the bare model.
+    names = {m["model"], st.machine_name(m["vendor"], m["model"])}
     rows = [r for r in rows if r.get("machine") in names]
     by_name = {c["name"]: c for c in caps}
     have = [c for c in m["capabilities"] if c in by_name]
