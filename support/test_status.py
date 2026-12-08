@@ -244,7 +244,11 @@ class Status(unittest.TestCase):
         rows = [row(post=name, tier="Gold", evidence="measured-part", post_hash=hashes[name])]
         self.assertEqual("measured part", st.computed_stage(name, rows, CHECKS))
         # the status row still says the old stage, and still lists "no accepted report": the data disagrees
-        problems = status_problems(rows=rows)
+        status = copy.deepcopy(STATUS)
+        for s in status:
+            if s["post"] == name:
+                s.update(stage="software checks pass", missing=s["missing"] + ["no accepted report from a real control"])
+        problems = status_problems(status=status, rows=rows)
         self.assertIn("stage-mismatch", rules(problems))
 
     def test_what_the_data_shows_missing_must_be_listed(self):

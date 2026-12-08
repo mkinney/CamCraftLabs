@@ -32,6 +32,10 @@ fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
+pub(crate) fn key() -> PublicKey {
+    PublicKey::from_hex(&hex(signing().verifying_key().as_bytes())).expect("key")
+}
+
 pub(crate) fn app_with(bytes: &[u8]) -> (App, Arc<AtomicUsize>) {
     let calls = Arc::new(AtomicUsize::new(0));
     let stub = Stub {
@@ -39,8 +43,10 @@ pub(crate) fn app_with(bytes: &[u8]) -> (App, Arc<AtomicUsize>) {
         calls: calls.clone(),
     };
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let key = PublicKey::from_hex(&hex(signing().verifying_key().as_bytes())).expect("key");
-    (App::load(&root, key, Box::new(stub)).expect("load"), calls)
+    (
+        App::load(&root, key(), Box::new(stub)).expect("load"),
+        calls,
+    )
 }
 
 pub(crate) fn sign(body: &str) -> String {
