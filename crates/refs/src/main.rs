@@ -1,11 +1,15 @@
-// refs command line: import-bib, export-bib, merge. Results go to stdout; messages go to stderr.
-use refs::{export_bib, import_bib, merge, parse_jsonl, to_jsonl};
+// refs command line: import-bib, import-pdf, export-bib, merge and audit. Results go to stdout;
+// messages go to stderr.
+use refs::{audit_text, export_bib, import_bib, import_pdf_folder, merge, parse_jsonl, to_jsonl};
+use std::path::Path;
 use std::process::ExitCode;
 
 const USAGE: &str = "usage:
   refs import-bib <file.bib>          BibTeX to refs JSONL (exit 1 if an entry was skipped)
+  refs import-pdf <folder>            a folder of PDFs to refs JSONL (exit 1 if a file was skipped)
   refs export-bib <refs.jsonl>        refs JSONL to BibTeX
-  refs merge <a.jsonl> <b.jsonl>...   merge by DOI, arXiv id or ISBN (exit 1 on a disagreement)";
+  refs merge <a.jsonl> <b.jsonl>...   merge by DOI, arXiv id or ISBN (exit 1 on a disagreement)
+  refs audit <refs.jsonl>             check a refs file: clean room, private data, citations, copied text (exit 1 on a finding)";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -37,6 +41,17 @@ fn run(args: &[String]) -> Result<u8, String> {
             }
             Ok(u8::from(!got.skipped.is_empty()))
         }
+        (Some("import-pdf"), [dir]) => {
+            let got = import_pdf_folder(Path::new(dir))?;
+            print!("{}", to_jsonl(&got.refs)?);
+            for s in &got.skipped {
+                eprintln!("skipped {s}");
+            }
+            for s in &got.notes {
+                eprintln!("note {s}");
+            }
+            Ok(u8::from(!got.skipped.is_empty()))
+        }
         (Some("export-bib"), [path]) => {
             print!("{}", export_bib(&load(path)?));
             Ok(0)
@@ -58,6 +73,17 @@ fn run(args: &[String]) -> Result<u8, String> {
                 eprintln!("no key (kept, not merged): {id}");
             }
             Ok(u8::from(!m.disagreements.is_empty()))
+        }
+        (Some("audit"), [path]) => {
+            let (findings, records) = audit_text(&read(path)?);
+            for f in &findings {
+                eprintln!(
+                    "{}: line {}: {} ({}): {}",
+                    path, f.line, f.check, f.field, f.detail
+                );
+            }
+            eprintln!("{records} records, {} findings", findings.len());
+            Ok(u8::from(!findings.is_empty()))
         }
         _ => Err(USAGE.to_string()),
     }
