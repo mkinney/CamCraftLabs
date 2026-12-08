@@ -2,8 +2,8 @@
 
 Provenance: our own design, NeoTech/Camcraft#5157 and #5162. One HTML file, no
 external request, no cookie, no tracking; the filter is a few lines of inline
-script and the page reads without it. Nothing is published: the output stays on
-this computer until the owner and the CamCraft maintainer agree.
+script and the page reads without it. This script only builds; the evaluation
+site publishes the page (docs/decisions/88-publishing-ok.md).
 
     python3 -I support/build_page.py [--out site-out/support/index.html]
     python3 -I support/build_page.py --site <site>/support --commit SHA

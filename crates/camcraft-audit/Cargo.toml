@@ -11,6 +11,9 @@ repository.workspace = true
 # The shared finding form (CamCraftLabs#34) and the dialect checker (CamCraftLabs#1); both in this workspace.
 findings = { path = "../findings" }
 nc-lint = { path = "../nc-lint" }
+# The gouge and stock check (CamCraftLabs#21); a path crate of this workspace, so no
+# new third-party dependency: audit_toolpath runs its proved pipeline (CamCraftLabs#19).
+cl-check = { path = "../cl-check" }
 # Already used by findings and ncfacts: no new dependency. The MCP layer is written by hand (no SDK).
 serde_json = "1"
 

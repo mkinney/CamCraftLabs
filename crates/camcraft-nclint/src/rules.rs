@@ -8,6 +8,7 @@ use serde_json::{Map, Value};
 use thiserror::Error;
 
 use crate::advice::{Advice, Impact, SuggestSpec};
+use crate::source::Source;
 use crate::token::{Code, Dialect, parse_code};
 
 /// A rule file could not be read or does not follow the format.
@@ -121,16 +122,6 @@ impl TryFrom<Map<String, Value>> for Rule {
             check,
         })
     }
-}
-
-/// Where the fact comes from.
-#[derive(Debug, Clone, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Source {
-    /// Manual document number.
-    pub doc: String,
-    /// PDF page of the manual.
-    pub page: u32,
 }
 
 #[derive(Debug, Clone, Copy, Default, Deserialize, PartialEq, Eq)]

@@ -13,7 +13,7 @@ pub struct Finding {
     pub rule: String,
     pub severity: Severity,
     pub message: String,
-    /// `doc p.N`
+    /// The citation `<document> <edition> p.<printed_page or page>`.
     pub source: String,
     /// The manual document of the rule's fact, and its page.
     pub doc: String,
@@ -121,7 +121,7 @@ fn push(out: &mut Vec<Finding>, rule: &Rule, block: &Block, message: String) {
         rule: rule.id.clone(),
         severity: rule.severity,
         message,
-        source: format!("{} p.{}", rule.source.doc, rule.source.page),
+        source: rule.source.citation(),
         doc: rule.source.doc.clone(),
         page: rule.source.page,
         fact: rule.fact.clone(),

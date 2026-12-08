@@ -1,14 +1,18 @@
-//! `audit_project`: checks of a `.camproj` project file. First set only (the
-//! tools and one check of an operation's stepdown); the other areas of CamCraftLabs#19
-//! are not done yet. Every limit here is the project's own data (the tool
-//! that the operation names), so the finding cites that data, not a handbook.
-//! Provenance: our own checks; the file layout is read from CamCraft's
-//! catalog projects (`entities` with `kind` operation, tool, stock).
+//! `audit_project`: checks of a `.camproj` project file and, when the posted
+//! program is given with it, of that program against the project. Every
+//! limit here is the project's own data (the tool that the operation names,
+//! the stock, the cached moves), so the finding cites that data, not a
+//! handbook. Provenance: our own checks; the file layout is read from
+//! CamCraft's catalog projects (`entities` with `kind` operation, tool,
+//! stock, wcs, setup).
 
 use std::collections::BTreeMap;
 
 use findings::{Confidence, Finding, Location, Severity, Source, Suggestion, Why};
 use serde_json::Value;
+
+use crate::heights::Frames;
+use crate::posted::OpHeights;
 
 const TOOL: &str = "camcraft-audit";
 
@@ -57,8 +61,10 @@ pub(crate) fn build(label: &str, s: Spec) -> Finding {
     }
 }
 
-/// The findings of a project's text. `label` is the file name that they show.
-pub fn audit(text: &str, label: &str) -> Result<Vec<Finding>, String> {
+/// The findings of a project's text. `label` is the file name that they
+/// show. `nc` is the text and the file name of the program the project
+/// posted, when it is given: the posted-output checks then run against it.
+pub fn audit(text: &str, label: &str, nc: Option<(&str, &str)>) -> Result<Vec<Finding>, String> {
     let doc: Value = serde_json::from_str(text)
         .map_err(|e| format!("{label}: not a project file (JSON): {e}"))?;
     let entities = doc["entities"]
@@ -72,17 +78,30 @@ pub fn audit(text: &str, label: &str) -> Result<Vec<Finding>, String> {
         .filter(|e| kind(e, "tool"))
         .filter_map(|e| Some((e["name"].as_str()?, &e["tool"])))
         .collect();
+    let frames = Frames::new(entities);
     let mut out = Vec::new();
     let mut used: Vec<&str> = Vec::new();
+    let mut op_heights: Vec<OpHeights> = Vec::new();
     for e in entities.iter().filter(|e| kind(e, "operation")) {
         let op = e["name"].as_str().unwrap_or("(unnamed operation)");
+        let params = e["operation"]["params"]
+            .as_object()
+            .and_then(|m| m.iter().next());
+        if let Some((kind, p)) = params {
+            op_heights.push(OpHeights {
+                name: e["name"].as_str().unwrap_or("").to_string(),
+                kind: kind.to_string(),
+                clearance: frames.height(&p["clearance_z"]),
+                has_retract: p.get("retract_z").is_some(),
+            });
+            if let Some(tool) = e["operation"]["tool"].as_str().and_then(|t| tools.get(t)) {
+                out.extend(reach(label, op, kind, p, tool, &frames));
+            }
+        }
         let Some(tool_name) = e["operation"]["tool"].as_str() else {
             continue;
         };
         used.push(tool_name);
-        let params = e["operation"]["params"]
-            .as_object()
-            .and_then(|m| m.iter().next());
         match tools.get(tool_name) {
             None => out.push(build(label, missing_tool(op, tool_name))),
             Some(tool) => {
@@ -99,8 +118,101 @@ pub fn audit(text: &str, label: &str) -> Result<Vec<Finding>, String> {
     }
     out.extend(duplicate_numbers(label, &tools));
     out.extend(crate::setup_ops::check(label, entities));
+    out.extend(crate::sanity::check(label, entities, &frames));
+    if let Some((nc_text, nc_label)) = nc {
+        let prog = crate::nc::read(nc_text);
+        out.extend(crate::posted::check(
+            label,
+            nc_label,
+            &prog,
+            &frames,
+            &op_heights,
+        ));
+    }
     out.sort_by_key(|f| (f.severity, f.rule_id.clone()));
     Ok(out)
+}
+
+/// The 2D operation kinds whose `top_z` and `bottom_z` bound how deep the
+/// tool goes into the work: the reach of the tool is the difference. The 3D
+/// kinds are not here: their Z range follows a surface, and a form tool's
+/// flute length is not its reach there.
+const TOOL2D: [&str; 9] = [
+    "adaptive2_d",
+    "pocket",
+    "contour",
+    "slot",
+    "trochoidal_slot",
+    "circular",
+    "deburr",
+    "engrave",
+    "trace",
+];
+
+/// A 2D operation that reaches deeper than the flutes of its tool are long
+/// (PRJ-TOOL-05): the shank or the holder would run into the work.
+fn reach(
+    label: &str,
+    op: &str,
+    kind: &str,
+    prm: &Value,
+    tool: &Value,
+    frames: &Frames,
+) -> Vec<Finding> {
+    if !TOOL2D.contains(&kind) {
+        return Vec::new();
+    }
+    let (Some(top), Some(bot)) = (
+        frames.height(&prm["top_z"]),
+        frames.height(&prm["bottom_z"]),
+    ) else {
+        return Vec::new();
+    };
+    let Some(flute) = number(tool, "flute_len").filter(|x| *x > 0.0) else {
+        return Vec::new();
+    };
+    let depth = top - bot;
+    if depth <= flute + 1e-9 {
+        return Vec::new();
+    }
+    vec![build(label, Spec {
+        rule: "PRJ-TOOL-05",
+        severity: Severity::WillFail,
+        what: format!(
+            "operation `{op}` reaches {depth:.3} deep, more than the flutes of its tool are long ({flute})"
+        ),
+        detail: format!("operation {op}"),
+        why: "Only the flutes reach the cut; a depth below the flute length drives the shank or the holder into the work, which rubs, burns the tool and can break it.".into(),
+        values: Some((
+            format!("reach {depth:.3} (top {top:.3} to bottom {bot:.3})"),
+            format!("flute length {flute}"),
+        )),
+        fixes: vec![
+            ("Use a tool whose flutes reach the depth.", "A longer tool is less stiff."),
+            ("Split the depth into operations that each stay within the flute length, with a deeper stock allowed between them.", "More setups or more passes."),
+        ],
+    })]
+}
+
+/// The entity an operation cuts: the name its `src` carries. The project
+/// writes it in three forms (CamCraft's catalog shows all three): the bare
+/// name, `src.entity` as a name or as `{name: ...}`, and
+/// `src.selection.items[].entity`.
+pub(crate) fn src_name(op: &Value) -> Option<&str> {
+    let src = &op["operation"]["src"];
+    if let Some(s) = src.as_str() {
+        return Some(s);
+    }
+    if let Some(s) = src["entity"].as_str() {
+        return Some(s);
+    }
+    if let Some(s) = src["entity"]["name"].as_str() {
+        return Some(s);
+    }
+    src["selection"]["items"]
+        .as_array()?
+        .iter()
+        .find_map(|it| it["entity"].as_str())
 }
 
 fn missing_tool(op: &str, tool: &str) -> Spec<'static> {
@@ -233,4 +345,30 @@ fn check_use(
             }));
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    // The catalog writes the source of an operation in three shapes; one
+    // test per shape, so the part-outside and order checks cannot silently
+    // skip an operation (the old reader read only `src.entity.name`).
+    #[test]
+    fn src_name_reads_every_shape_the_catalog_writes() {
+        let bare: Value = json!({ "operation": { "src": "Stock1" } });
+        assert_eq!(src_name(&bare), Some("Stock1"));
+        let entity: Value = json!({ "operation": { "src": { "entity": "Stock1" } } });
+        assert_eq!(src_name(&entity), Some("Stock1"));
+        let entity_dict: Value =
+            json!({ "operation": { "src": { "entity": { "name": "Stock1" } } } });
+        assert_eq!(src_name(&entity_dict), Some("Stock1"));
+        let selection: Value = json!({ "operation": { "src": { "selection": { "items": [
+            { "entity": "Stock1" }
+        ] } } } });
+        assert_eq!(src_name(&selection), Some("Stock1"));
+        let none: Value = json!({ "operation": {} });
+        assert_eq!(src_name(&none), None);
+    }
 }
