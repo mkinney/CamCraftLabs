@@ -90,9 +90,10 @@ def machines_section(machines, candidates, caps, rows, status_rows, asks, famili
     all_mats = [f["name"] for f in families] + st.material_options(families)
     head = "".join(f"<th>{h}</th>" for h in ("Machine", "Type", "Control (post)", "Capabilities, tier and materials",
                                              "Stage", "Open asks"))
-    body = [machine_row(m, caps, rows, status, asks, families) for m in machines]
-    body += [machine_row({**c, "post": ""}, caps, rows, status, asks, families, candidate=True)
-             for c in candidates if c["status"] == "open"]
+    # Listed machines and open candidates are mixed, alphabetical by vendor then model (owner request 2026-12-07).
+    entries = [(m, False) for m in machines] + [({**c, "post": ""}, True) for c in candidates if c["status"] == "open"]
+    entries.sort(key=lambda e: (e[0]["vendor"].lower(), e[0]["model"].lower()))
+    body = [machine_row(m, caps, rows, status, asks, families, candidate=cand) for m, cand in entries]
     boxes = "".join(f'<label><input type="checkbox" value="{escape(c["name"])}"> {escape(c["name"])}</label> ' for c in caps)
     selects = "".join(f'<label>{lab} <select id="{i}"><option value="">all</option>{_options(opts)}</select></label> '
                       for lab, i, opts in (("Type", "mtype", types), ("Vendor", "mvendor", vendors),
@@ -109,7 +110,7 @@ def machines_section(machines, candidates, caps, rows, status_rows, asks, famili
 
 def requested_section(candidates):
     open_c = sorted((c for c in candidates if c["status"] == "open"),
-                    key=lambda c: (-len(c["issues"]), c["vendor"].lower(), c["model"].lower()))
+                    key=lambda c: (c["vendor"].lower(), c["model"].lower()))  # alphabetical, not by count (owner request 2026-12-07)
     if not open_c:
         return ("<h2>Most requested machines that we do not support yet</h2>"
                 "<p>None yet. A machine that a user types into a report or an offer lands here.</p>")
@@ -124,7 +125,7 @@ def status_section(status_rows, asks):
         return (f"<li><b>{escape(a['type'])}</b>: {escape(a['who'])}<br><small>We send: {escape(a['we_send'])}. "
                 f"We need: {escape(a['we_need'])}. Time: {escape(a['time'])}. Safety: {escape(a['safety'])}</small></li>")
     body = []
-    for s in status_rows:
+    for s in sorted(status_rows, key=lambda s: s["post"].lower()):
         mine = [a for a in asks if a["post"] == s["post"] and a.get("status", "open") == "open"]
         miss = "".join(f"<li>{escape(x)}</li>" for x in s["missing"]) or "<li>nothing listed</li>"
         issues = ", ".join(escape(i) for i in s["open_issues"]) or "none listed"

@@ -74,7 +74,7 @@ def report_table(rows):
     head = "".join(f"<th>{h}</th>" for h in ("feature", "tier", "evidence", "machine", "control", "NC software",
                                             "release", "post hash", "tester", "notes", ""))
     body = []
-    for r in rows:
+    for r in sorted(rows, key=lambda r: (r["feature"].lower(), (r["machine"] or "").lower())):
         older = r.get("older_post", False)
         cls = ' class="older"' if older else ""
         cells = [r["feature"], r["tier"], r["evidence"], r["machine"] or "(control only)", r["control"],
@@ -123,7 +123,7 @@ def build(rows, posts, checks, commit, extra=None, site_commit=None):
     count_rows = "".join(f"<tr><td>{badge(t)}</td><td>{counts[t]}</td></tr>" for t in sl.TIERS)
     ff = "".join(f'<option value="{f}">{f}</option>' for f in sl.FEATURES)
     ft = "".join(f'<option value="{t}">{t}</option>' for t in sl.TIERS)
-    body = "\n".join(post_row(p, rows, checks.get(p["name"])) for p in posts)
+    body = "\n".join(post_row(p, rows, checks.get(p["name"])) for p in sorted(posts, key=lambda p: p["name"].lower()))
     extra_html = extra or ""
     if site_commit is None:
         csp = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"

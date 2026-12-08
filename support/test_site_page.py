@@ -59,5 +59,63 @@ class SitePageTests(unittest.TestCase):
             self.assertEqual(sorted(p.name for p in Path(t).iterdir()), ["filter.js", "index.html", "style.css"])
 
 
+def tables(html):
+    return re.findall(r"<table.*?</table>", html, re.S)
+
+
+class SortedTablesTests(unittest.TestCase):
+    """Owner request 2026-12-07: every table is alphabetical, case-insensitive, by its first column.
+    The per-tier summary keeps its tier order (a scale, not a list)."""
+
+    def test_posts_table_is_alphabetical_by_name(self):
+        posts = [{**POSTS[0], "name": n} for n in ("zeta", "Beta", "alpha", "Gamma")]
+        html = build_page.build([], posts, {}, COMMIT)
+        names = re.findall(r'<tr data-post="([^"]*)"', html)
+        self.assertEqual(names, ["alpha", "Beta", "Gamma", "zeta"])
+
+    def test_tier_summary_keeps_tier_order(self):
+        html = build_page.build([], POSTS, {}, COMMIT)
+        got = re.findall(r't-(\w+)">', tables(html)[0])
+        self.assertEqual(got, list(sl.TIERS))
+
+    def test_report_rows_sorted_by_feature_then_machine(self):
+        base = {"tier": "Silver", "evidence": "", "control": "", "nc_software": "", "release": "",
+                "post_hash": "0" * 12, "tester": "", "notes": ""}
+        rows = [{**base, "feature": f, "machine": m} for f, m in
+                (("turning", "b mill"), ("Milling", "Z mill"), ("milling", "a Mill"), ("milling", "B mill"))]
+        got = re.findall(r"<tr><td>([^<]*)</td><td>[^<]*</td><td>[^<]*</td><td>([^<]*)</td>", build_page.report_table(rows))
+        self.assertEqual(got, sorted(got, key=lambda g: (g[0].lower(), g[1].lower())))
+        self.assertEqual([g[0].lower() for g in got], ["milling", "milling", "milling", "turning"])
+        self.assertEqual([g[1] for g in got][:3], ["a Mill", "B mill", "Z mill"])
+
+
+class SortedStatusTablesTests(unittest.TestCase):
+    def test_machines_mix_candidates_alphabetically_and_requested_and_status_sorted(self):
+        import page_status as ps
+        import statuslib as st
+        _mc, machines = st.load_machines(DATA / "machines.toml")
+        types, caps = st.load_capabilities(DATA / "capabilities.toml")
+        families = st.load_materials(DATA / "materials.toml")
+        status_rows, asks = st.load_status(DATA / "status.toml")
+        cand = lambda v, m, n: {"vendor": v, "model": m, "type": types[0], "control": "x", "status": "open",
+                                "issues": list(range(n)), "capabilities": []}
+        cands = [cand("zzz", "Last", 9), cand("AAA", "first", 1), cand(machines[0]["vendor"].lower(), "mid", 5)]
+        html = ps.machines_section(machines, cands, caps, [], status_rows, asks, families, types)
+        got = re.findall(r'<tr data-machine="[^"]*"[^>]*><td><b>([^<]*)</b><br>([^<]*)', html)
+        keys = [(v.lower(), m.lower()) for v, m in got]
+        self.assertEqual(keys, sorted(keys))
+        self.assertIn(("AAA", "first"), got)
+        self.assertIn(("zzz", "Last"), got)
+        self.assertEqual(len(got), len(machines) + 3)
+        rq = ps.requested_section(cands)
+        names = re.findall(r"<tr><td>([^<]*)</td>", rq)
+        self.assertEqual(names, sorted(names, key=str.lower))
+        self.assertEqual(names[0], "AAA first")  # one request, yet first: alphabetical, not by count
+        st_html = ps.status_section(status_rows[::-1], asks)
+        posts = re.findall(r"<tr><td><b>([^<]*)</b>", st_html)
+        self.assertEqual(posts, sorted(posts, key=str.lower))
+        self.assertEqual(len(posts), len(status_rows))
+
+
 if __name__ == "__main__":
     unittest.main()

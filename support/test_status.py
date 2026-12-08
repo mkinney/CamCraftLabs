@@ -159,7 +159,9 @@ class Candidates(unittest.TestCase):
         c = st.register_candidate(c, {**self.ENTRY, "model": "Other 1"}, "CamCraftLabs#2")
         c = st.register_candidate(c, {**self.ENTRY, "model": "Other 1"}, "CamCraftLabs#3")
         html = page_status.requested_section(c)
-        self.assertLess(html.index("Other 1"), html.index("Mill 9"))  # the more requested comes first
+        # alphabetical, not by count (owner request 2026-12-07): "Mill 9" (1 request) before "Other 1" (2)
+        self.assertLess(html.index("Mill 9"), html.index("Other 1"))
+        self.assertIn("<td>2</td></tr>", html)  # the count is still shown
 
 
 class Materials(unittest.TestCase):
