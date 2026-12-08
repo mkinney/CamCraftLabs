@@ -26,6 +26,9 @@ pub enum Kind {
     /// The simulated cut stock is above the part by more than expected, where
     /// the tools could have reached.
     Leftover,
+    /// A posted index angle gives a tool axis that differs from the CL axis
+    /// of the same operation.
+    AxisMismatch,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -36,7 +39,8 @@ pub struct Finding {
     pub line: Option<usize>,
     /// Where the depth is largest.
     pub at: [f64; 3],
-    /// How far past the surface (mm), without the tolerance.
+    /// How far past the surface (mm), or, for an axis mismatch, the angle
+    /// between the posted and CL tool axes (degrees).
     pub depth: f64,
     /// Samples or vertices in this finding.
     pub count: usize,

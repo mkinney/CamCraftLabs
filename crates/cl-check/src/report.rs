@@ -7,7 +7,7 @@ use serde::Serialize;
 
 use crate::advice::Origin;
 use crate::case::{Case, Tolerances};
-use crate::findings::{Finding, PathStats, StockStats};
+use crate::findings::{Finding, Kind, PathStats, StockStats};
 
 #[derive(Debug, Clone, Serialize)]
 pub struct CaseReport {
@@ -116,6 +116,11 @@ pub fn text(reports: &[CaseReport], limit: usize) -> String {
 
 fn findings(s: &mut String, src: &str, f: &[Finding], limit: usize) {
     for x in f.iter().take(limit) {
+        let unit = if x.kind == Kind::AxisMismatch {
+            "deg"
+        } else {
+            "mm"
+        };
         let line = x.line.map_or(String::new(), |l| format!(" line {l}"));
         let op = if x.op.is_empty() {
             String::new()
@@ -124,8 +129,8 @@ fn findings(s: &mut String, src: &str, f: &[Finding], limit: usize) {
         };
         let _ = writeln!(
             s,
-            "  {src} {:?}{line}{op} at X{:.3} Y{:.3} Z{:.3} depth {:.3} mm ({} points)",
-            x.kind, x.at[0], x.at[1], x.at[2], x.depth, x.count
+            "  {src} {:?}{line}{op} at X{:.3} Y{:.3} Z{:.3} depth {:.3} {} ({} points)",
+            x.kind, x.at[0], x.at[1], x.at[2], x.depth, unit, x.count
         );
     }
     if f.len() > limit {
@@ -168,5 +173,31 @@ mod tests {
         assert!(t.contains("error: boom"));
         let j = serde_json::to_string(&r).expect("json");
         assert!(j.contains("\"kind\":\"gouge\""));
+    }
+
+    #[test]
+    fn text_uses_degrees_for_an_axis_mismatch() {
+        let r = CaseReport {
+            case: "c".into(),
+            nc: Some(PathCheck {
+                stats: PathStats::default(),
+                findings: vec![Finding {
+                    kind: Kind::AxisMismatch,
+                    op: "Front pocket".into(),
+                    line: Some(14),
+                    at: [10.243, -40.0, 12.743],
+                    depth: 10.0,
+                    count: 17,
+                }],
+                seconds: 1.0,
+            }),
+            cl: None,
+            sim: None,
+            errors: vec![],
+        };
+        let t = text(std::slice::from_ref(&r), 20);
+        assert!(t.contains(
+            "nc AxisMismatch line 14 [Front pocket] at X10.243 Y-40.000 Z12.743 depth 10.000 deg (17 points)"
+        ));
     }
 }

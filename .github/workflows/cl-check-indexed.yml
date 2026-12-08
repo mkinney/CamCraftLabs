@@ -1,0 +1,214 @@
+# cl-check indexed lane (CamCraftLabs#22): run the public tilt-head 3+2
+# catalog case through the OpenCAMLib drop-cutter oracle, then check the
+# wrong-index-angle and rotated-frame gouge seeds. CamCraft is checked out
+# read-only at a pinned commit. OpenCAMLib (LGPL) runs only as an external
+# program in its own throwaway container; it is never vendored or linked.
+name: cl-check indexed lane
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/cl-check-indexed.yml"
+      - "Cargo.lock"
+      - "Cargo.toml"
+      - "crates/cl-check/**"
+      - "pilot/clcheck/**"
+permissions:
+  contents: read
+env:
+  CAMCRAFT_COMMIT: bd6c63e61c8f56f9f9a2bfff4d67046f072c57c1
+  ORACLE_CONTAINER: labs-clcheck-ocl
+  OUT: clcheck-indexed-out
+jobs:
+  indexed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: NeoTech/Camcraft
+          ref: ${{ env.CAMCRAFT_COMMIT }}
+          path: camcraft
+          persist-credentials: false
+          sparse-checkout: |
+            examples/catalog/3d/rough-finish
+            examples/catalog/3d/rest
+            examples/catalog/multiaxis/indexed
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build cl-check
+        run: cargo build --release -p cl-check
+      - name: Indexed reader test against the pinned catalog
+        run: |
+          CAMCRAFT_CHECKOUT="$GITHUB_WORKSPACE/camcraft" \
+            cargo test -p cl-check --test indexed_catalog -- --nocapture
+      - name: Start the OpenCAMLib oracle container
+        run: |
+          docker run -d --name "$ORACLE_CONTAINER" \
+            -v "$GITHUB_WORKSPACE/pilot/clcheck/py:/w/py:ro" \
+            -v "$GITHUB_WORKSPACE/camcraft:/w/cc:ro" \
+            python:3.11-slim sleep 3600
+          docker exec "$ORACLE_CONTAINER" \
+            python3 -m pip install --no-cache-dir --root-user-action=ignore \
+            opencamlib==2023.1.11 trimesh numpy scipy rtree
+          docker exec "$ORACLE_CONTAINER" \
+            python3 -c 'import opencamlib, trimesh; print(opencamlib.version(), trimesh.__version__)'
+      - name: Run the clean indexed catalog case
+        run: |
+          mkdir -p "$OUT"
+          status=0
+          target/release/cl-check run \
+            --cases pilot/clcheck/cases.toml \
+            --camcraft "$GITHUB_WORKSPACE/camcraft" \
+            --host local \
+            --case multiaxis/indexed \
+            --no-sim \
+            --format text \
+            --json "$OUT/clean.json" > "$OUT/clean.txt" 2> "$OUT/clean.err" || status=$?
+          cat "$OUT/clean.txt" "$OUT/clean.err"
+          if [ "$status" != 0 ] && [ "$status" != 1 ]; then
+            echo "clean indexed case failed with status $status" >&2
+            exit "$status"
+          fi
+          jq -e '
+            type == "array" and
+            length == 1 and
+            .[0].errors == [] and
+            (.[0].nc.stats.feed_moves > 0) and
+            (.[0].cl.stats.feed_moves > 0)
+          ' "$OUT/clean.json" > /dev/null
+          jq -ef pilot/clcheck/indexed-triage.jq \
+            --slurpfile baseline pilot/clcheck/indexed-known-findings.json \
+            --arg camcraft_commit "$CAMCRAFT_COMMIT" \
+            "$OUT/clean.json" > /dev/null
+          nc_findings=$(jq '[.[0].nc.findings[]] | length' "$OUT/clean.json")
+          cl_findings=$(jq '[.[0].cl.findings[]] | length' "$OUT/clean.json")
+          echo "indexed clean case: $nc_findings NC and $cl_findings CL findings triaged; 0 untriaged"
+      - name: Generate the indexed seeds
+        run: |
+          python3 -I pilot/clcheck/seed-faults.py \
+            "$GITHUB_WORKSPACE/camcraft" "$OUT/seed-input"
+      - name: Check the wrong-index-angle seed
+        run: |
+          # --no-cl skips the CL path check, not the posted-axis/CL comparison.
+          status=0
+          target/release/cl-check run \
+            --cases pilot/clcheck/seeded.toml \
+            --camcraft "$OUT/seed-input" \
+            --host local \
+            --case seed/indexed-wrong-angle \
+            --no-cl --no-sim \
+            --format text \
+            --json "$OUT/wrong-angle.json" > "$OUT/wrong-angle.txt" 2> "$OUT/wrong-angle.err" || status=$?
+          cat "$OUT/wrong-angle.txt" "$OUT/wrong-angle.err"
+          if [ "$status" -ne 1 ]; then
+            echo "wrong-index-angle seed: expected exit 1, got $status" >&2
+            exit 1
+          fi
+          jq -e '
+            def near($a; $b): (($a - $b) | fabs) <= 0.001;
+            .[0] as $report
+            | ([ $report.nc.findings[] | select(.kind == "axis_mismatch") ]) as $axis
+            | $report.errors == []
+              and ($axis | length) == 1
+              and $axis[0].line == 14
+              and $axis[0].op == "Front pocket"
+              and $axis[0].count == 30
+              and $axis[0].depth > 9.99 and $axis[0].depth < 10.01
+              and near($axis[0].at[0]; 10.243)
+              and near($axis[0].at[1]; -40.0)
+              and near($axis[0].at[2]; 12.743)
+          ' "$OUT/wrong-angle.json" > /dev/null
+          grep -F 'CLCHECK-AXIS-MISMATCH' "$OUT/wrong-angle.txt" > /dev/null
+      - name: Check the rotated-frame gouge seed
+        run: |
+          status=0
+          target/release/cl-check run \
+            --cases pilot/clcheck/seeded.toml \
+            --camcraft "$OUT/seed-input" \
+            --host local \
+            --case seed/indexed-rotated-gouge \
+            --no-cl --no-sim \
+            --format text \
+            --json "$OUT/rotated-gouge.json" > "$OUT/rotated-gouge.txt" 2> "$OUT/rotated-gouge.err" || status=$?
+          cat "$OUT/rotated-gouge.txt" "$OUT/rotated-gouge.err"
+          if [ "$status" -ne 1 ]; then
+            echo "rotated-gouge seed: expected exit 1, got $status" >&2
+            exit 1
+          fi
+          jq -e '
+            def entry_key:
+              [.source, .kind, .op, (.line | tostring), (.count | tostring)] | join("|");
+            def in_band($finding; $baseline):
+              $finding.depth >= $baseline.depth_min
+              and $finding.depth <= $baseline.depth_max;
+            def near($a; $b): (($a - $b) | fabs) <= 0.001;
+            def changed($finding):
+              $finding.kind == "gouge"
+              and $finding.op == "Front pocket"
+              and ($finding.line == 45 or $finding.line == 46);
+            .[0] as $report
+            | ($report.nc.findings | map(. + {source: "nc"})) as $actual
+            | ($baseline[0].findings | map(select(.source == "nc"))) as $expected
+            | ([ $actual[] | select(
+                .kind == "gouge" and .op == "Front pocket" and .line == 45
+              ) ]) as $seed
+            | ([ $expected[] | select(
+                .kind == "gouge" and .op == "Front pocket" and .line == 45
+              ) ]) as $clean
+            | ([ $actual[] | select(
+                .kind == "gouge" and .op == "Front pocket" and .line == 46
+              ) ]) as $neighbor
+            | ([ $expected[] | select(
+                .kind == "gouge" and .op == "Front pocket" and .line == 46
+              ) ]) as $clean_neighbor
+            | $report.errors == []
+              and ($seed | length) == 1
+              and ($clean | length) == 1
+              and ($neighbor | length) == 1
+              and ($clean_neighbor | length) == 1
+              and $seed[0].count == 9
+              and $seed[0].count != $clean[0].count
+              and $seed[0].depth > 2.29 and $seed[0].depth < 2.31
+              and near($seed[0].at[0]; -4.0)
+              and near($seed[0].at[1]; -12.7)
+              and near($seed[0].at[2]; -4.0)
+              and $seed[0].depth > $clean[0].depth_max + 0.2
+              and $neighbor[0].count == 9
+              and $neighbor[0].count != $clean_neighbor[0].count
+              and $neighbor[0].depth > 2.26 and $neighbor[0].depth < 2.27
+              and near($neighbor[0].at[0]; -4.2222)
+              and near($neighbor[0].at[1]; -12.7333)
+              and near($neighbor[0].at[2]; -4.0)
+              and $neighbor[0].depth > $clean_neighbor[0].depth_max + 0.2
+              and ($actual
+                    | map(select(changed(.) | not) | entry_key)
+                    | sort)
+                  == ($expected
+                    | map(select(changed(.) | not) | entry_key)
+                    | sort)
+              and all($actual[];
+                . as $finding
+                | if changed($finding)
+                  then true
+                  else
+                    ([ $expected[] | select(
+                        .kind == $finding.kind
+                        and .op == $finding.op
+                        and .line == $finding.line
+                        and .count == $finding.count
+                      ) ] | .[0]) as $entry
+                    | $entry != null and in_band($finding; $entry)
+                  end)
+          ' --slurpfile baseline pilot/clcheck/indexed-known-findings.json \
+            "$OUT/rotated-gouge.json" > /dev/null
+          grep -F 'CLCHECK-GOUGE' "$OUT/rotated-gouge.txt" > /dev/null
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cl-check-indexed-lane
+          path: clcheck-indexed-out
+          if-no-files-found: ignore
+      - name: Remove the OpenCAMLib container
+        if: always()
+        run: docker rm -f "$ORACLE_CONTAINER" > /dev/null 2>&1 || true

@@ -13,7 +13,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | In review ([PR #106](https://github.com/mkinney/CamCraftLabs/pull/106); CamCraftLabs#6) |
 | [`camcraft-audit`](#camcraft-audit) | An MCP server that audits posted programs, saved projects and toolpaths | `audit_nc`, `audit_project` (21 rules) and `audit_toolpath` built, in review; headless run against a build recorded (CamCraftLabs#19). A recorded run inside a real CamCraft waits for CamCraft's external-server wiring |
 | [`nc-sim`](#nc-sim) | Data-driven simulator of an NC control; first machine Tormach 770MX | Step 1 merged. Steps 2 to 5 remain (CamCraftLabs#46) |
-| [`cl-check`](#cl-check) | Independent gouge check of 3-axis toolpaths | Pilot merged ([report](docs/clcheck-report.md)). 3+2 and indexed 4th axis: first slice merged, lathe (`cl-check lathe`) in review (CamCraftLabs#22). Simultaneous 4/5-axis (`cl-check multiaxis`, parry3d): first slice in review (CamCraftLabs#23) |
+| [`cl-check`](#cl-check) | Independent gouge check of 3-axis toolpaths | Pilot merged ([report](docs/clcheck-report.md)). Tilt-head 3+2 indexed OpenCAMLib lane and lathe (`cl-check lathe`) merged (CamCraftLabs#22). Simultaneous 4/5-axis (`cl-check multiaxis`, parry3d): first slice in review (CamCraftLabs#23) |
 | [`offset-check`](#offset-check) | Independent check of CamCraft's 2D offsets against Clipper2 and i_overlay | Slot case, hard cases, seeded faults and first-part pocket merged; all `2d/*` catalog cases, sketch fixtures and the shared findings form in review (CamCraftLabs#24) |
 | [`never-crash`](#never-crash) | Property and fuzz tests for CamCraft's never-crash rule | Merged, runs nightly (CamCraftLabs#25) |
 | [`mutation-check`](#mutation-check) | Asks whether the tests of a CamCraft PR would notice a wrong changed line | Merged (CamCraftLabs#55) |
@@ -79,7 +79,7 @@ a.nc:1: will fail [FANUC-0IF-MC-03] G01 without a F word in this or an earlier b
         trade-off: The feed must suit the tool and the material; take it from your cutting data.
 ```
 
-`cl-check run ... --format text|markdown|json` prints its findings in this form too (5 rules, `CLCHECK-*`). Example, for a rapid move that goes through the part (a test keeps this text equal to the real output):
+`cl-check run ... --format text|markdown|json` prints its findings in this form too (6 rules, `CLCHECK-*`). Example, for a rapid move that goes through the part (a test keeps this text equal to the real output):
 
 ```
 part.nc:42, operation Rough, deepest at X12.500 Y3.000 Z-1.200, 3 point(s): unsafe [CLCHECK-RAPID-GOUGE] A rapid move goes through the part surface
@@ -171,7 +171,7 @@ An independent check that a posted 3-axis toolpath does not gouge the part. It u
 cargo run --release -p cl-check -- run --cases pilot/clcheck/cases.toml --camcraft <checkout> --host local
 ```
 
-Indexed work (3+2 and 4th axis): each tool axis is checked as 3-axis work in its own frame, with the rotary axes read from the machine in the project (case flag `indexed = true`, [decisions](docs/decisions/22-cl-check-indexed.md)). Remains: the OpenCAMLib run of the indexed case (CamCraftLabs#22), and the catalog cases of simultaneous 4/5-axis (CamCraftLabs#23).
+Indexed work (tilt-head 3+2): each tool axis is checked as 3-axis work in its own frame, with the rotary axes read from the machine in the project (case flag `indexed = true`, [decisions](docs/decisions/22-cl-check-indexed.md)). The public `multiaxis/indexed` case now runs through the external OpenCAMLib oracle in CI. Its clean NC and CL runs have 34 and 36 reviewed contact findings in the [pinned baseline](pilot/clcheck/indexed-known-findings.json), with 0 untriaged; the wrong-index and rotated-frame gouge seeds are caught at NC lines 14 and 45 ([result](pilot/clcheck/results/indexed-catalog.txt), [decision](docs/decisions/22-cl-check-indexed-oracle.md)). The table-type, part-turning 4th axis remains a separate follow-up. The catalog cases of simultaneous 4/5-axis remain (CamCraftLabs#23).
 
 Lathe (second slice of CamCraftLabs#22): `cl-check lathe --case pilot/clcheck/lathe/stub.toml` moves the insert shape (round nose, form tool or blade) along the posted G00/G01 moves and compares it with the part's turned profile: gouge, rapid gouge and leftover, in Rust with no container. The five turning catalog cases of CamCraft run with 0 findings, and seeded faults are caught at their NC line. Threading, arcs and canned cycles are not checked (refused or skipped with a note). Method and limits: [docs/clcheck-lathe.md](docs/clcheck-lathe.md); results: [pilot/clcheck/results/lathe-catalog.txt](pilot/clcheck/results/lathe-catalog.txt); decisions: [22-cl-check-lathe.md](docs/decisions/22-cl-check-lathe.md).
 
