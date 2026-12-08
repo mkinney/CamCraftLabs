@@ -1,0 +1,55 @@
+cl-check indexed 3+2 catalog run (CamCraftLabs#22)
+
+Input: NeoTech/Camcraft commit bd6c63e61c8f56f9f9a2bfff4d67046f072c57c1,
+public examples/catalog/multiaxis/indexed only, read only.
+Oracle: OpenCAMLib 2023.1.11 BatchDropCutter in a python:3.11-slim container;
+CAMotics was not run (--no-sim).
+Command: cargo run --release -p cl-check -- run
+  --cases pilot/clcheck/cases.toml --camcraft <pinned-export> --host local
+  --case multiaxis/indexed --no-sim --format text --json <out>/clean.json
+CI lane: .github/workflows/cl-check-indexed.yml
+
+Clean case
+  NC: 3440 feed moves, 33570 samples, minimum margin -2.0000 mm,
+      433 samples below drop Z, 114 beyond the 0.010 mm tolerance,
+      0 within the operation tolerance; 16886 rapid samples,
+      minimum rapid margin -1.7506 mm; 34 findings.
+  CL: 3440 feed moves, 33288 samples, minimum margin -2.0000011 mm,
+      440 samples below drop Z, 135 beyond the 0.010 mm tolerance,
+      0 within the operation tolerance; 16573 rapid samples,
+      minimum rapid margin -1.7508 mm; 36 findings.
+
+Findings by operation
+  NC Front pocket: 5 gouges on lines 44-48 (2.000 mm) and 1 rapid gouge
+    on line 49 (1.750 mm).
+  NC Back pocket: 5 gouges on lines 72-76 (2.000 mm) and 1 rapid gouge
+    on line 77 (1.750 mm).
+  NC Tilted pocket: 20 gouges on lines 3187-3634 and 2 rapid gouges on
+    lines 3192 and 3635.
+  CL Front pocket: 5 gouges on lines 30-34 and 1 rapid gouge on line 35.
+  CL Back pocket: 5 gouges on lines 7-11 and 1 rapid gouge on line 12.
+  CL Tilted pocket: 22 gouges on lines 3095-3542 and 2 rapid gouges on
+    lines 3100 and 3543.
+
+Triage
+  The 70 clean findings are pinned in pilot/clcheck/indexed-known-findings.json
+  and checked by pilot/clcheck/indexed-triage.jq. Each entry matches one
+  source/kind/operation/line/count key and a +/-0.005 mm depth band; a missing,
+  duplicated or additional finding fails the lane. This is a reviewed exception
+  list, not a change to the 0.010 mm gouge tolerance.
+  The front and back 2.000 mm entries are final-pass contacts where the 6 mm
+  cylindrical cutter is tangent to the vertical wall of a 2 mm pocket; their
+  1.750 mm entries are retract samples at the same wall/edge geometry. The
+  0.010-0.017 mm tilted entries lie along the sloped corner and agree with the
+  posted three-decimal path and mesh chord. Untriaged findings: 0.
+
+Seeded faults
+  indexed-wrong-angle: line 14 A90. -> A80. gives 40 NC findings and exactly
+    one axis_mismatch: Front pocket, line 14, point [10.243, -40.0, 12.743],
+    10.000000000000012 degrees, 30 samples, rule CLCHECK-AXIS-MISMATCH.
+  indexed-rotated-gouge: line 45 Y-13. -> Y-12.700 gives 34 NC findings. Line
+    45 is a Front pocket gouge at [-4.0, -12.7, -4.0], depth 2.3000000000000007
+    mm, 9 samples, rule CLCHECK-GOUGE. The clean baseline for the same key has
+    depth 2.000 mm and 8 samples, so the lane proves the seeded change. The
+    adjacent line 46 cluster also changes to depth 2.2666666666666675 mm and
+    9 samples; the other 32 NC findings still match the clean baseline.

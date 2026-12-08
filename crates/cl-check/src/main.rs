@@ -34,8 +34,10 @@ file: exit 1 when a finding is untriaged or a triage entry is stale. Without
 --triage, any finding fails the run (as the other subcommands do).
 
 Runs, per case: the drop-cutter check of the posted NC program, the same
-check of CamCraft's CL moves (--no-cl skips it), and the CAMotics cut-stock
-check (--no-sim skips it). The containers must be up (pilot/clcheck/containers.sh).
+check of CamCraft's CL moves (--no-cl skips that oracle run; an indexed case
+still reads the CL axes for the posted-axis comparison), and the CAMotics
+cut-stock check (--no-sim skips it). The containers must be up
+(pilot/clcheck/containers.sh).
 Prints the brief report (the default), or with --format each finding in the
 shared form (what, why, severity, suggestions, rule id) as text, Markdown or
 JSON; --json also writes the JSON report. Exit status 1

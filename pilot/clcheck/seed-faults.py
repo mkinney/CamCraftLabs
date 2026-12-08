@@ -6,14 +6,19 @@ usage: python3 -I pilot/clcheck/seed-faults.py <camcraft-checkout> <outdir>
 Writes <outdir>/seeded/<name>.nc; pilot/clcheck/seeded.toml names them (run
 cl-check with --camcraft <outdir> --cases pilot/clcheck/seeded.toml --no-cl).
 Each fault keeps the line count, so NC line numbers stay those of the
-original program. Line numbers are those of NeoTech/Camcraft bd4890b60.
+original program. The 3D line numbers are those of NeoTech/Camcraft
+bd4890b60; the indexed ones are those of bd6c63e. Indexed cases also need
+their .camproj, so it is copied to <outdir> at the same relative path.
 """
 import os
 import re
+import shutil
 import sys
 
 RF = "examples/catalog/3d/rough-finish/rough-finish.nc"
 REST = "examples/catalog/3d/rest/rest.nc"
+INDEXED = "examples/catalog/multiaxis/indexed/indexed.nc"
+INDEXED_PROJECT = "examples/catalog/multiaxis/indexed/indexed.camproj"
 
 
 def sub_word(line, letter, fn):
@@ -89,6 +94,18 @@ def rest_floor_missing(lines):
         lines[i] = f"(seeded: removed {lines[i]})"
 
 
+def indexed_wrong_angle(lines):
+    # The front pocket's A90 index posted as A80: the tool axis is 10 degrees
+    # from the CL axis, at the block that holds the wrong word.
+    edit(lines, 14, "G00 X10.243 Y-40. Z12.743 A90. B0.", lambda l: l.replace("A90.", "A80.", 1))
+
+
+def indexed_rotated_gouge(lines):
+    # The front pocket floor is 2 mm along -Y from the Y-15 face. This feed
+    # ends 0.3 mm deeper along the indexed tool axis, inside the part.
+    edit(lines, 45, "G01 X-4. Y-13. Z-4. F800.", lambda l: l.replace("Y-13.", "Y-12.700", 1))
+
+
 def unchanged(lines):
     # The program as posted, for the tool-model case (the fault is in the
     # case data: the ball finishing tool declared as a flat end mill).
@@ -103,12 +120,19 @@ FAULTS = {
     "rest-wall": (REST, rest_wall),
     "rest-missing": (REST, rest_missing),
     "rest-floor-missing": (REST, rest_floor_missing),
+    "indexed-wrong-angle": (INDEXED, indexed_wrong_angle),
+    "indexed-rotated-gouge": (INDEXED, indexed_rotated_gouge),
 }
 
 
 def main():
     src, out = sys.argv[1], sys.argv[2]
     os.makedirs(os.path.join(out, "seeded"), exist_ok=True)
+    if any(path == INDEXED for path, _ in FAULTS.values()):
+        project = os.path.join(out, INDEXED_PROJECT)
+        os.makedirs(os.path.dirname(project), exist_ok=True)
+        shutil.copyfile(os.path.join(src, INDEXED_PROJECT), project)
+        print(f"project: {INDEXED_PROJECT}")
     for name, (path, fn) in FAULTS.items():
         with open(os.path.join(src, path)) as f:
             lines = f.read().split("\n")

@@ -102,3 +102,21 @@ fn a_posted_axis_that_differs_from_the_cl_axis_is_found_at_its_line() {
     assert!((m[0].degrees - 10.0).abs() < 1e-6);
     assert!(axis_mismatches(&[mv(12, 0, down)], &cl, 0.01).is_empty());
 }
+
+#[test]
+fn to_part_turns_a_tool_frame_point_back() {
+    for a in [[0.0, -1.0, 0.0], [0.433013, -0.5, 0.75], Z] {
+        let frame = frame(unit(a).expect("unit"));
+        let p = [1.25, -2.5, 13.0];
+        assert!(close(to_part(&frame, apply(&frame, p)), p), "{a:?}");
+    }
+}
+
+#[test]
+fn keys_group_equal_axes_and_angles_are_measured() {
+    assert_eq!(key([0.0, -1.0, 0.0]), key([1e-9, -1.0, -1e-9]));
+    assert_ne!(key([0.0, -1.0, 0.0]), key([0.0, 1.0, 0.0]));
+    assert!((angle_between([0.0, 0.0, 1.0], [0.0, -1.0, 0.0]) - 90.0).abs() < 1e-9);
+    // The branch's `unit` returns an Option (the maths moved to the fold-in crate).
+    assert!(unit([0.0; 3]).is_none());
+}

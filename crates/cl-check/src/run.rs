@@ -7,11 +7,12 @@ use std::io::Write as _;
 use std::process::{Command, Stdio};
 use std::time::Instant;
 
+use crate::axis_report::{axis_findings, nc_oracle_result};
 use crate::case::{Case, CaseFile};
 use crate::findings::{self, Finding, PathStats};
 use crate::report::{CaseReport, PathCheck, StockCheck};
 use crate::sample::{Sample, sample};
-use crate::{Move, camotics, cl, index, nc};
+use crate::{Move, MoveKind, camotics, cl, index, nc};
 
 /// Runs a program in a container: `docker exec -i <container>` on this
 /// machine (`host` = "local") or on a docker host reached by ssh.
@@ -102,36 +103,71 @@ pub fn case(file: &CaseFile, case: &Case, opt: &Options) -> CaseReport {
         }
     };
     let names = case.op_names();
-    let rotary = match rotary(case, opt) {
+    let project = match project(case, opt) {
+        Ok(p) => p,
+        Err(e) => {
+            rep.errors.push(e);
+            return rep;
+        }
+    };
+    let rotary = match rotary(case, project.as_deref()) {
         Ok(r) => r,
         Err(e) => {
             rep.errors.push(e);
             return rep;
         }
     };
-    match std::fs::read_to_string(format!("{}/{}", opt.camcraft, case.nc)) {
-        Err(e) => rep.errors.push(format!("{}: {e}", case.nc)),
-        Ok(text) => {
-            match nc::read_indexed(&text, &names, &rotary)
-                .and_then(|m| path_check(file, case, &ocl, &m))
-            {
-                Ok(c) => rep.nc = Some(c),
-                Err(e) => rep.errors.push(format!("nc: {e}")),
-            }
-            if opt.sim && !case.indexed {
-                match sim_check(file, case, opt, &ocl, &text) {
-                    Ok(c) => rep.sim = Some(c),
-                    Err(e) => rep.errors.push(format!("sim: {e}")),
-                }
-            }
+    let mut nc_moves = None;
+    let nc_text = match std::fs::read_to_string(format!("{}/{}", opt.camcraft, case.nc)) {
+        Ok(text) => Some(text),
+        Err(e) => {
+            rep.errors.push(format!("{}: {e}", case.nc));
+            None
+        }
+    };
+    if let Some(text) = &nc_text {
+        match nc::read_indexed(text, &names, &rotary) {
+            Ok(moves) => nc_moves = Some(moves),
+            Err(e) => rep.errors.push(format!("nc: {e}")),
         }
     }
-    if let (true, Some(p)) = (opt.cl, &case.camproj) {
-        let got = std::fs::read_to_string(format!("{}/{p}", opt.camcraft))
-            .map_err(|e| format!("{p}: {e}"))
-            .and_then(|j| cl::read(&j, &names))
-            .and_then(|m| path_check(file, case, &ocl, &m));
-        match got {
+    let cl = if opt.cl || case.indexed {
+        match cl_moves(case, opt, project) {
+            Ok(moves) => moves,
+            Err(e) => {
+                rep.errors.push(format!("cl: {e}"));
+                None
+            }
+        }
+    } else {
+        None
+    };
+    let axis = match (&nc_moves, &cl) {
+        (Some(nc), Some(cl)) => axis_findings(case, nc, cl, &file.tolerance),
+        _ => Vec::new(),
+    };
+    if let Some(moves) = &nc_moves {
+        let feed_moves = moves.iter().filter(|m| m.kind == MoveKind::Feed).count();
+        let (check, error) =
+            nc_oracle_result(path_check(file, case, &ocl, moves), axis, feed_moves);
+        rep.nc = check;
+        if let Some(e) = error {
+            rep.errors.push(format!("nc: {e}"));
+        }
+    }
+    if opt.sim
+        && !case.indexed
+        && let Some(text) = &nc_text
+    {
+        match sim_check(file, case, opt, &ocl, text) {
+            Ok(c) => rep.sim = Some(c),
+            Err(e) => rep.errors.push(format!("sim: {e}")),
+        }
+    }
+    if opt.cl
+        && let Some(moves) = &cl
+    {
+        match path_check(file, case, &ocl, moves) {
             Ok(c) => rep.cl = Some(c),
             Err(e) => rep.errors.push(format!("cl: {e}")),
         }
@@ -139,19 +175,49 @@ pub fn case(file: &CaseFile, case: &Case, opt: &Options) -> CaseReport {
     rep
 }
 
-/// The rotary axes of an indexed case, from the machine in its project.
-fn rotary(case: &Case, opt: &Options) -> Result<Vec<index::Rotary>, String> {
-    let Some(p) = case.camproj.as_ref().filter(|_| case.indexed) else {
-        return Ok(Vec::new());
+/// The project text of an indexed case, read once for the rotary axes and
+/// the CL moves. Other cases read it only when their CL check runs.
+fn project(case: &Case, opt: &Options) -> Result<Option<String>, String> {
+    match case.camproj.as_ref().filter(|_| case.indexed) {
+        Some(p) => std::fs::read_to_string(format!("{}/{}", opt.camcraft, p))
+            .map(Some)
+            .map_err(|e| format!("{p}: {e}")),
+        None => Ok(None),
+    }
+}
+
+/// The CL moves of a case, from the project text already read when possible.
+fn cl_moves(
+    case: &Case,
+    opt: &Options,
+    project: Option<String>,
+) -> Result<Option<Vec<Move>>, String> {
+    let Some(p) = &case.camproj else {
+        return Ok(None);
     };
-    std::fs::read_to_string(format!("{}/{p}", opt.camcraft))
-        .map_err(|e| format!("{p}: {e}"))
-        .and_then(|j| index::rotary_from_camproj(&j))
+    let json = match project {
+        Some(json) => json,
+        None => std::fs::read_to_string(format!("{}/{}", opt.camcraft, p))
+            .map_err(|e| format!("{p}: {e}"))?,
+    };
+    cl::read(&json, &case.op_names()).map(Some)
+}
+
+/// The rotary axes of an indexed case, from the machine in its project.
+fn rotary(case: &Case, project: Option<&str>) -> Result<Vec<index::Rotary>, String> {
+    if !case.indexed {
+        return Ok(Vec::new());
+    }
+    let Some(json) = project else {
+        return Err("camproj: indexed case has no project".into());
+    };
+    index::rotary_from_camproj(json)
 }
 
 /// The path check. Moves with one tool axis form one group: the group is
 /// turned into the tool frame (moves here, the part mesh in the oracle) and
-/// checked as 3-axis work. A 3-axis case is one group, with no turn.
+/// checked as 3-axis work. Findings go back into the part frame before they
+/// are merged. A 3-axis case is one group with no turn.
 fn path_check(
     file: &CaseFile,
     case: &Case,
@@ -165,7 +231,10 @@ fn path_check(
         let samples = sample(&group, file.tolerance.sample_step);
         let d = drops(file, case, ocl, &group, &samples, &frame)?;
         let (findings, st) = findings::path(case, &group, &samples, &d, &file.tolerance)?;
-        all.extend(findings);
+        for mut f in findings {
+            f.at = index::to_part(&frame, f.at);
+            all.push(f);
+        }
         match stats.as_mut() {
             Some(s) => s.merge(&st),
             None => stats = Some(st),
@@ -189,20 +258,13 @@ fn drops(
     frame: &index::Mat,
 ) -> Result<Vec<Vec<f64>>, String> {
     let levels = file.tolerance.stock_to_leave_levels;
-    let flat: Vec<String> = frame.iter().flatten().map(|v| format!("{v:.12}")).collect();
-    let mut args = vec![
-        format!("{}/ocl_drop.py", file.harness.py_dir),
-        format!("--frame={}", flat.join(",")),
-        format!("{}/{}", file.harness.camcraft_dir, case.mesh),
-    ];
-    // The cutter list: per operation, one cutter per grow level.
-    let mut first = Vec::new();
-    for o in &case.op {
-        first.push(args.len() - 3);
-        for g in findings::grow_levels(o.stock_to_leave, levels) {
-            args.push(o.cutter_spec(g));
-        }
-    }
+    let (args, first) = index::oracle_args(
+        &format!("{}/ocl_drop.py", file.harness.py_dir),
+        &format!("{}/{}", file.harness.camcraft_dir, case.mesh),
+        frame,
+        &case.op,
+        levels,
+    );
     let mut input = String::with_capacity(samples.len() * 48);
     let mut per = Vec::with_capacity(samples.len());
     for s in samples {
@@ -291,55 +353,5 @@ fn sim_check(
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn exec_prefix_local_and_ssh() {
-        assert_eq!(
-            Exec::new("local", "c").unwrap().prefix,
-            ["docker", "exec", "-i", "c"]
-        );
-        assert_eq!(
-            Exec::new("h", "c").unwrap().prefix[..5],
-            ["ssh", "-o", "BatchMode=yes", "--", "h"]
-        );
-    }
-
-    #[test]
-    fn a_container_name_with_shell_words_is_refused() {
-        assert!(Exec::new("local", "c; touch PWNED").is_err());
-        assert!(Exec::new("local", "c && rm -rf /").is_err());
-        assert!(Exec::new("local", "").is_err());
-        assert!(Exec::new("local", "cam-1.0_x").is_ok());
-        // A host that starts with `-` stays a destination: `--` before it.
-        let p = Exec::new("-oProxyCommand=touch PWNED", "c").unwrap().prefix;
-        assert_eq!(
-            p[..5],
-            [
-                "ssh",
-                "-o",
-                "BatchMode=yes",
-                "--",
-                "-oProxyCommand=touch PWNED"
-            ]
-        );
-    }
-
-    #[test]
-    fn failing_program_is_an_error() {
-        let e = Exec {
-            prefix: vec![
-                "sh".into(),
-                "-c".into(),
-                "cat >/dev/null; echo oops >&2; exit 3".into(),
-            ],
-        };
-        let err = e.run(&[], b"x").expect_err("fails");
-        assert!(err.contains("oops"));
-        let ok = Exec {
-            prefix: vec!["cat".into()],
-        };
-        assert_eq!(ok.run(&[], b"abc").expect("runs"), b"abc");
-    }
-}
+#[path = "run_tests.rs"]
+mod tests;
