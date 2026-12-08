@@ -315,3 +315,35 @@ fn a_partial_lane_lints_what_has_a_generated_set_and_skips_the_rest() {
         "a Grbl program has no generated set"
     );
 }
+
+/// The decision record of the 17 `alarm_if` lines: the owner confirmed and
+/// adopted the decision on 2026-12-08 in comment 7519872165 on PR #126, so the
+/// decision file, section e of the audit doc and the decision index record the
+/// confirmation and carry none of the pending-decision text (review of PR #126
+/// at 337afc5, BLOCKER 1).
+#[test]
+fn the_alarm_if_decision_record_records_the_owner_confirmation() {
+    let docs = [
+        "docs/decisions/8-rules-from-ncfacts-pilot-coverage.md",
+        "docs/ncfacts-audit.md",
+        "docs/decisions/README.md",
+    ];
+    for rel in docs {
+        let doc = read(rel);
+        assert!(
+            doc.contains("7519872165"),
+            "{rel}: the owner's confirmation comment 7519872165 is not recorded"
+        );
+        for stale in [
+            "must not merge",
+            "neither confirmed nor reversed",
+            "no recorded decision",
+            "pending the owner's confirmation",
+        ] {
+            assert!(
+                !doc.contains(stale),
+                "{rel}: the stale decision text {stale:?} remains after the owner's confirmation"
+            );
+        }
+    }
+}
