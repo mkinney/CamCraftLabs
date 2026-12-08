@@ -7,6 +7,7 @@ title = "FANUC Series 0i-F (machining centre) (generated from ncfacts)"
 
 [docs]
 "FANUC America Setup, Programming and Machining D74F-0210-PB11/02.1" = "D74F-0210-PB11-02.1-2018"
+"FANUC Series 0i-MODEL F Plus Operation and Maintenance Handbook B-64697EN/01" = "B-64697EN/01"
 
 [[rule]]
 id = "FANUC-0IF-MC-01"
@@ -20,6 +21,23 @@ suggest = [
 ]
 clean = "G01 X10. Y5.5 F100.\n"
 fault = "G01 X10 Y5.5 F100.\n"
+
+# The alarm claim (B-64697EN p414) is the evidence; the range check is the spec's.
+[[rule]]
+id = "FANUC-0IF-MC-02"
+predicate = "claims"
+page = 414
+claims = [
+  { subject = "O", qualifier = "0i-F Plus", predicate = "alarm_if", object = "program number is not a whole number from 1 to 9999", page = 414 },
+]
+check = { kind = "word_range", word = "O", min = 1, max = 9999, integer = true }
+impact = "will_fail"
+why = "The control accepts program numbers from 1 to 9999 as whole numbers (default settings). Another number raises alarm PS0074 and the program does not load."
+suggest = [
+  { fix = "Use a whole program number from 1 to 9999.", trade_off = "Must not clash with a program number that is already on the control." },
+]
+clean = "O0001\nG01 X1. F100.\n"
+fault = "O12345\nG01 X1. F100.\n"
 
 [[rule]]
 id = "FANUC-0IF-MC-03"
@@ -35,3 +53,125 @@ suggest = [
 ]
 clean = "G01 X1. F100.\nG01 X2.\n"
 fault = "G90\nG01 X1.\n"
+
+# The claim is about cutting feed; the check covers every F word on purpose,
+# because F is modal: an F0 in any block becomes the feed of the next cutting
+# move that does not state F again.
+[[rule]]
+id = "FANUC-0IF-MC-04"
+predicate = "claims"
+page = 410
+claims = [
+  { subject = "F", qualifier = "0i-F Plus", predicate = "alarm_if", object = "cutting feed rate is zero", page = 410 },
+]
+check = { kind = "word_range", word = "F", min = 0.000001, max = 1e9 }
+impact = "will_fail"
+why = "F0 makes the feed zero. F is modal, so the next cutting move that does not repeat F has no feed and the control raises alarm PS0011."
+suggest = [
+  { fix = "Write a feed above zero, or remove the F0 word.", trade_off = "If F0 was meant as a rapid, use G00 instead, which needs no F." },
+]
+clean = "G01 X1. F100.\n"
+fault = "G01 X1. F0.\n"
+
+[[rule]]
+id = "FANUC-0IF-MC-05"
+predicate = "claims"
+page = 411
+claims = [
+  { subject = "G02", qualifier = "0i-F Plus", predicate = "alarm_if", object = "circular move with neither radius R nor centre offsets I, J or K", page = 411 },
+  { subject = "G03", qualifier = "0i-F Plus", predicate = "alarm_if", object = "circular move with neither radius R nor centre offsets I, J or K", page = 411 },
+]
+check = { kind = "requires_word", triggers = ["G02", "G03"], when = "motion", any_of = ["R", "I", "J", "K"] }
+impact = "will_fail"
+why = "An arc needs its size: a radius R or a centre offset I, J or K. Without one the control raises alarm PS0022."
+suggest = [
+  { fix = "Add I/J/K for the centre, or R for the radius.", trade_off = "I/J/K work for every arc; R cannot describe a full circle." },
+]
+clean = "G02 X0. Y5. I5. J0.\n"
+fault = "G02 X0. Y5.\n"
+
+[[rule]]
+id = "FANUC-0IF-MC-06"
+predicate = "claims"
+page = 412
+claims = [
+  { subject = "G73", qualifier = "0i-F Plus", predicate = "alarm_if", object = "peck depth Q is missing or zero", page = 412 },
+  { subject = "G83", qualifier = "0i-F Plus", predicate = "alarm_if", object = "peck depth Q is missing or zero", page = 412 },
+]
+check = { kind = "requires_word", triggers = ["G73", "G83"], any_of = ["Q"], nonzero = true }
+impact = "will_fail"
+why = "The peck cycles G73 and G83 drill in steps of the depth Q. Without a non-zero Q the cycle cannot step and the control raises alarm PS0045."
+suggest = [
+  { fix = "Add Q with the peck depth.", trade_off = "A small Q means more steps and a longer cycle; a large Q may break the drill or pack the chips.", sure = false },
+]
+clean = "G83 X1. Y1. Z-5. R1. Q2. F10.\n"
+fault = "G83 X1. Y1. Z-5. R1. F10.\n"
+
+[[rule]]
+id = "FANUC-0IF-MC-07"
+predicate = "claims"
+page = 412
+claims = [
+  { subject = "G27", qualifier = "0i-F Plus", predicate = "alarm_if", object = "commanded while a drilling canned cycle is active", page = 412 },
+  { subject = "G28", qualifier = "0i-F Plus", predicate = "alarm_if", object = "commanded while a drilling canned cycle is active", page = 412 },
+  { subject = "G29", qualifier = "0i-F Plus", predicate = "alarm_if", object = "commanded while a drilling canned cycle is active", page = 412 },
+  { subject = "G30", qualifier = "0i-F Plus", predicate = "alarm_if", object = "commanded while a drilling canned cycle is active", page = 412 },
+]
+check = { kind = "forbidden_while", codes = ["G27", "G28", "G29", "G30"], state = "canned_cycle" }
+impact = "will_fail"
+why = "The reference return commands G27 to G30 are not allowed while a drilling cycle is active; the control raises alarm PS0044."
+suggest = [
+  { fix = "Cancel the cycle with G80 before the reference command.", trade_off = "One more block." },
+]
+clean = "G83 X1. Y1. Z-5. R1. Q2. F10.\nG80\nG28 Z0.\n"
+fault = "G83 X1. Y1. Z-5. R1. Q2. F10.\nG28 Z0.\n"
+
+[[rule]]
+id = "FANUC-0IF-MC-08"
+predicate = "claims"
+page = 411
+claims = [
+  { subject = "G17", qualifier = "0i-F Plus", predicate = "alarm_if", object = "commanded while cutter radius compensation G41/G42 is active", page = 411 },
+  { subject = "G18", qualifier = "0i-F Plus", predicate = "alarm_if", object = "commanded while cutter radius compensation G41/G42 is active", page = 411 },
+  { subject = "G19", qualifier = "0i-F Plus", predicate = "alarm_if", object = "commanded while cutter radius compensation G41/G42 is active", page = 411 },
+]
+check = { kind = "forbidden_while", codes = ["G17", "G18", "G19"], state = "cutter_comp" }
+impact = "will_fail"
+why = "The plane (G17, G18, G19) must not change while cutter compensation is on; the control raises alarm PS0037."
+suggest = [
+  { fix = "Cancel compensation with G40, change the plane, then switch compensation on again.", trade_off = "Two more blocks and a new lead-in move for the compensation." },
+]
+clean = "G41 D1 G01 X1. F10.\nG40\nG17\n"
+fault = "G41 D1 G01 X1. F10.\nG18\n"
+
+[[rule]]
+id = "FANUC-0IF-MC-09"
+predicate = "claims"
+page = 411
+claims = [
+  { subject = "G40", qualifier = "0i-F Plus", predicate = "alarm_if", object = "commanded while the motion mode is an arc (G02 or G03)", page = 411 },
+  { subject = "G41", qualifier = "0i-F Plus", predicate = "alarm_if", object = "commanded while the motion mode is an arc (G02 or G03)", page = 411 },
+  { subject = "G42", qualifier = "0i-F Plus", predicate = "alarm_if", object = "commanded while the motion mode is an arc (G02 or G03)", page = 411 },
+]
+check = { kind = "forbidden_while", codes = ["G40", "G41", "G42"], state = "arc_motion" }
+impact = "will_fail"
+why = "Cutter compensation must start and end in a straight move (G00 or G01). Starting or ending it in an arc mode raises alarm PS0034."
+suggest = [
+  { fix = "Make the block with G40, G41 or G42 a G01 or G00 move.", trade_off = "The lead-in or lead-out must be a straight line, which may need room next to the part." },
+]
+clean = "G01 X1. F10.\nG40 X3.\n"
+fault = "G02 X2. Y2. I1. J0.\nG40 X3.\n"
+
+[[rule]]
+id = "FANUC-0IF-MC-10"
+predicate = "claims"
+page = 410
+claims = [
+  { subject = "word", qualifier = "0i-F Plus", predicate = "alarm_if", object = "an address letter has no number, a number has no address letter, or a word has more than one decimal point", page = 410 },
+]
+check = { kind = "word_format" }
+impact = "will_fail"
+why = "Each address letter needs a number, each number needs a letter, and a number has at most one decimal point. Otherwise the control raises alarm PS0004 or PS0005 and stops."
+no_safe_suggestion = "The tool cannot tell what the word should have been (a missing number, a mistyped letter), so it offers no fix; look at the text of this block."
+clean = "G00 Z6.\n"
+fault = "G00 Z\n"

@@ -133,49 +133,92 @@ fn generated_rules_cover_the_hand_written_ones_they_replace() {
         }
     }
     assert_eq!(
-        covered, 21,
-        "update docs/decisions/8-rules-from-ncfacts.md with the new count"
+        covered, 30,
+        "update docs/decisions/8-rules-from-ncfacts-pilot-coverage.md with the new count"
     );
 }
 
-/// Pilot controls: the generated rules cover 11 of the 20 hand-written rules.
+/// Pilot controls: the generated rules cover all 20 hand-written rules.
 #[test]
 fn pilot_coverage_is_what_the_decision_file_says() {
     let n = |c: &str| generated(c).rules.len();
-    assert_eq!((n("haas-ngc-mill"), n("fanuc-0if-mc")), (9, 2));
+    assert_eq!((n("haas-ngc-mill"), n("fanuc-0if-mc")), (10, 10));
 }
 
 /// An `alarm_if` claim is a negative test: the faulty program of a rule that rests
 /// on one must fire the rule, and every `alarm_if` claim it names must be in the data.
 #[test]
 fn alarm_if_claims_are_negative_tests_that_fire_their_rule() {
-    let set = generated("linuxcnc");
-    let sp = spec("linuxcnc");
     let mut alarms = 0;
-    for (rule, sr) in set.rules.iter().zip(&sp.rules) {
-        for c in sr.claims.iter().filter(|c| c.predicate == "alarm_if") {
-            alarms += 1;
-            let in_data = facts("linuxcnc").iter().any(|f| {
-                f.subject == c.subject
-                    && f.object == c.object
-                    && f.pdf_page == c.page
-                    && f.predicate == "alarm_if"
-                    && f.trust.is_verified()
-            });
-            assert!(
-                in_data,
-                "{}: alarm claim {} is not in the data",
-                rule.id, c.object
-            );
-            assert!(
-                lint(&sr.fault, &set).iter().any(|f| f.rule == rule.id),
-                "{}: the program for `{}` does not fire the rule",
-                rule.id,
-                c.object
-            );
+    for c in CONTROLS {
+        let set = generated(c);
+        let sp = spec(c);
+        let all = facts(c);
+        for (rule, sr) in set.rules.iter().zip(&sp.rules) {
+            for cl in sr.claims.iter().filter(|cl| cl.predicate == "alarm_if") {
+                alarms += 1;
+                let in_data = all.iter().any(|f| {
+                    f.subject == cl.subject
+                        && f.qualifier == cl.qualifier
+                        && f.object == cl.object
+                        && f.pdf_page == cl.page
+                        && f.predicate == "alarm_if"
+                        && f.trust.is_verified()
+                });
+                assert!(
+                    in_data,
+                    "{}: alarm claim {} is not in the data",
+                    rule.id, cl.object
+                );
+                assert!(
+                    lint(&sr.fault, &set).iter().any(|f| f.rule == rule.id),
+                    "{}: the program for `{}` does not fire the rule",
+                    rule.id,
+                    cl.object
+                );
+            }
         }
     }
-    assert_eq!(alarms, 11, "update the decision file with the new count");
+    assert_eq!(alarms, 28, "update the decision file with the new count");
+}
+
+/// Every code that a `claims` rule's check acts on - the `codes` of a
+/// `forbidden_while` and the `triggers` of a `requires_word` or
+/// `words_together` check - has its own claim in the spec, so the drift watch
+/// covers every code the rule can fire on (review of PR #126).
+#[test]
+fn every_code_a_claims_rule_checks_has_its_own_claim() {
+    // The data keys codes as `G1` or `M6`, the checks as `G01` or `M06`;
+    // compare them in one form.
+    let norm = |s: &str| {
+        let (letter, num) = s.split_at(1);
+        match num.parse::<u32>() {
+            Ok(n) => format!("{letter}{n:02}"),
+            Err(_) => s.to_string(),
+        }
+    };
+    for c in CONTROLS {
+        for sr in spec(c).rules {
+            if sr.predicate != "claims" {
+                continue;
+            }
+            let value = toml::Value::Table(sr.check.clone().unwrap());
+            let check: Check = value.try_into().unwrap();
+            let codes: &[String] = match &check {
+                Check::RequiresWord { triggers, .. } => triggers.as_slice(),
+                Check::WordsTogether { triggers, .. } => triggers.as_slice(),
+                Check::ForbiddenWhile { codes, .. } => codes.as_slice(),
+                _ => continue,
+            };
+            for code in codes {
+                assert!(
+                    sr.claims.iter().any(|cl| norm(&cl.subject) == norm(code)),
+                    "{}: the code {code} of the check has no claim of its own",
+                    sr.id
+                );
+            }
+        }
+    }
 }
 
 /// A fact raised to `machine-confirmed` — the flow the contributing guide documents —
@@ -271,4 +314,36 @@ fn a_partial_lane_lints_what_has_a_generated_set_and_skips_the_rest() {
         by("g.nc").rules.is_none(),
         "a Grbl program has no generated set"
     );
+}
+
+/// The decision record of the 17 `alarm_if` lines: the owner confirmed and
+/// adopted the decision on 2026-12-08 in comment 7519872165 on PR #126, so the
+/// decision file, section e of the audit doc and the decision index record the
+/// confirmation and carry none of the pending-decision text (review of PR #126
+/// at 337afc5, BLOCKER 1).
+#[test]
+fn the_alarm_if_decision_record_records_the_owner_confirmation() {
+    let docs = [
+        "docs/decisions/8-rules-from-ncfacts-pilot-coverage.md",
+        "docs/ncfacts-audit.md",
+        "docs/decisions/README.md",
+    ];
+    for rel in docs {
+        let doc = read(rel);
+        assert!(
+            doc.contains("7519872165"),
+            "{rel}: the owner's confirmation comment 7519872165 is not recorded"
+        );
+        for stale in [
+            "must not merge",
+            "neither confirmed nor reversed",
+            "no recorded decision",
+            "pending the owner's confirmation",
+        ] {
+            assert!(
+                !doc.contains(stale),
+                "{rel}: the stale decision text {stale:?} remains after the owner's confirmation"
+            );
+        }
+    }
 }

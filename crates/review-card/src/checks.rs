@@ -1,10 +1,12 @@
 //! Check results on the changed outputs of a card (CamCraftLabs#31). nc-lint
 //! runs here, as a library, with the family table of the nc-lint lane. The
-//! checks that need an outside program or are not in this workspace yet are
-//! listed as `not-run` with the reason, never as a pass.
+//! formula checks run on the findings report of the camcraft-oracle harness.
+//! The checks that need an outside program are listed as `not-run` with the
+//! reason, never as a pass.
 
 use std::collections::BTreeMap;
 
+use findings::Finding;
 use nc_lint::lane::Families;
 use nc_lint::{RuleSet, Severity, lint};
 use serde::{Deserialize, Serialize};
@@ -35,6 +37,11 @@ pub struct CheckResult {
     pub status: CheckStatus,
     pub detail: String,
     pub files: Vec<CheckFile>,
+    /// Findings in the shared form, one line each (`RULE [severity]: what
+    /// (measured)`). A check that reports findings in that form fills this;
+    /// older cards read back with it empty.
+    #[serde(default)]
+    pub findings: Vec<String>,
 }
 
 /// A check that was not run, and why.
@@ -44,7 +51,160 @@ pub fn not_run(name: &str, why: &str) -> CheckResult {
         status: CheckStatus::NotRun,
         detail: why.to_string(),
         files: Vec::new(),
+        findings: Vec::new(),
     }
+}
+
+/// One finding as a single line of the card.
+fn finding_line(f: &Finding) -> String {
+    let mut s = format!("{} [{}]: {}", f.rule_id, f.severity.label(), f.what);
+    if let Some(m) = &f.why.measured {
+        s.push_str(&format!(" ({m})"));
+    }
+    if let Some(d) = &f.location.detail {
+        s.push_str(&format!(" - {d}"));
+    }
+    s
+}
+
+/// A head finding counts as `also at the base` when its measured relative
+/// difference is no larger than the base's by more than this relative margin:
+/// the two harness runs of the same code can differ by floating-point noise,
+/// and a real worsening is far above it. The margin keeps noise from failing a
+/// card; it is not a tolerance for a real difference (CamCraftLabs#31, B1).
+const MEASURE_TOL: f64 = 1e-6;
+
+/// Where a head's finding stands against the baseline report.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Mark {
+    /// The base carries the same rule and the same CamCraft function, with no
+    /// larger a measured difference.
+    Also,
+    /// The base carries no such rule and function.
+    New,
+    /// The base carries the rule and the function, but the head's measured
+    /// difference is larger than the base's.
+    Worse,
+}
+
+impl Mark {
+    fn tag(self) -> &'static str {
+        match self {
+            Mark::Also => "also at the base",
+            Mark::New => "new at this head",
+            Mark::Worse => "worse at this head",
+        }
+    }
+}
+
+/// The formula checks of one head (CamCraftLabs#31): the findings report that
+/// the camcraft-oracle harness (`harness/camcraft-oracle`, with
+/// `FORMULA_FINDINGS_JSON`) wrote for this head, in the shared finding form of
+/// `crates/formulas`. `base` is the same report for the card's base commit:
+/// the merge-base the PR branched from, the commit the card's output diff is
+/// taken against. A head finding is marked `also at the base` when the base
+/// report carries the same rule and the same CamCraft function and the head's
+/// measured relative difference is no larger than the base's within
+/// [`MEASURE_TOL`]; a finding the base does not carry is `new at this head`,
+/// and one the base carries with a smaller difference is `worse at this head`;
+/// either fails the check, so a head that breaks another function under a
+/// known rule, or makes a known finding worse, cannot pass as one that adds
+/// none. Without a base report the marking is absent and every finding fails,
+/// as before. The card does not build CamCraft itself: with no head report the
+/// caller keeps the check `not-run`, never a pass.
+pub fn formula_findings(json: &str, base: Option<&str>) -> Result<CheckResult, String> {
+    let report = findings::Report::from_json(json)?;
+    // The baseline keyed by rule plus CamCraft function: one rule covers more
+    // than one function (`FORMULA-SPINDLE-SPEED` is the rule of both
+    // `tools::cutting::rpm_for` and `tools::turning_data::rpm_at`), so a rule
+    // id alone would call a finding of another function a known one (B1).
+    // When a report carries the same key twice, the larger difference stands.
+    let base_by_key: Option<BTreeMap<(String, String), f64>> = match base {
+        Some(b) => {
+            let mut m: BTreeMap<(String, String), f64> = BTreeMap::new();
+            for f in &findings::Report::from_json(b)?.findings {
+                let key = (
+                    f.rule_id.clone(),
+                    formulas::check::camcraft_fn_of(f)?.to_string(),
+                );
+                let rel = formulas::check::measured_rel_of(f)?;
+                m.entry(key)
+                    .and_modify(|r| *r = (*r).max(rel))
+                    .or_insert(rel);
+            }
+            Some(m)
+        }
+        None => None,
+    };
+    let marked: Vec<(String, Option<Mark>)> = report
+        .findings
+        .iter()
+        .map(|f| {
+            let mark = match &base_by_key {
+                None => None,
+                Some(m) => {
+                    let key = (
+                        f.rule_id.clone(),
+                        formulas::check::camcraft_fn_of(f)?.to_string(),
+                    );
+                    let rel = formulas::check::measured_rel_of(f)?;
+                    Some(match m.get(&key) {
+                        None => Mark::New,
+                        Some(&base_rel) if rel <= base_rel * (1.0 + MEASURE_TOL) => Mark::Also,
+                        Some(_) => Mark::Worse,
+                    })
+                }
+            };
+            Ok((finding_line(f), mark))
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    let n = report.findings.len();
+    let count = |mark: Mark| marked.iter().filter(|(_, m)| *m == Some(mark)).count();
+    let (also, new, worse) = (count(Mark::Also), count(Mark::New), count(Mark::Worse));
+    let (status, detail) = match (base_by_key.is_some(), n, new + worse) {
+        (_, 0, _) => (
+            CheckStatus::Pass,
+            format!(
+                "the camcraft-oracle harness at this head: every formula check agrees with the published formulas (tolerance {})",
+                formulas::check::AGREE
+            ),
+        ),
+        (false, _, _) => (
+            CheckStatus::Fail,
+            format!(
+                "{n} CamCraft function(s) differ from the published formulas at this head (camcraft-oracle harness, tolerance {})",
+                formulas::check::AGREE
+            ),
+        ),
+        (true, _, 0) => (
+            CheckStatus::Pass,
+            format!(
+                "{n} CamCraft function(s) differ at this head; all {n} also differ at the card's base and none is worse there, so this head adds none (camcraft-oracle harness, tolerance {})",
+                formulas::check::AGREE
+            ),
+        ),
+        (true, _, _) => (
+            CheckStatus::Fail,
+            format!(
+                "{n} CamCraft function(s) differ at this head: {new} new at this head, {worse} worse at this head, {also} also at the base (camcraft-oracle harness, tolerance {})",
+                formulas::check::AGREE
+            ),
+        ),
+    };
+    let findings = marked
+        .into_iter()
+        .map(|(line, mark)| match mark {
+            Some(m) => format!("{line} [{}]", m.tag()),
+            None => line,
+        })
+        .collect();
+    Ok(CheckResult {
+        name: "formula-checks".to_string(),
+        status,
+        detail,
+        files: Vec::new(),
+        findings,
+    })
 }
 
 const SHOWN: usize = 5;
@@ -101,6 +261,7 @@ pub fn nc_lint(
             files.len()
         ),
         files,
+        findings: Vec::new(),
     }
 }
 

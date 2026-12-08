@@ -1,6 +1,7 @@
 //! review-card CLI (CamCraftLabs#31). Usage:
 //!   review-card build --pr N --head SHA --base SHA --base-dir D --head-dir D
 //!       --out DIR [--pr-json FILE] [--families FILE --rules DIR] [--force]
+//!       [--formula-findings FILE] [--formula-findings-base FILE]
 //!   review-card show CARD-DIR
 
 use std::path::{Path, PathBuf};
@@ -9,7 +10,7 @@ use std::process::ExitCode;
 use nc_lint::lane::{Families, load_rule_sets};
 use review_card::{Inputs, build, card, card_dir, is_full_sha, read, write};
 
-const USAGE: &str = "usage: review-card build --pr N --head SHA --base SHA --base-dir D --head-dir D --out DIR [--pr-json FILE] [--families FILE --rules DIR] [--force]\n       review-card show CARD-DIR";
+const USAGE: &str = "usage: review-card build --pr N --head SHA --base SHA --base-dir D --head-dir D --out DIR [--pr-json FILE] [--families FILE --rules DIR] [--formula-findings FILE] [--formula-findings-base FILE] [--force]\n       review-card show CARD-DIR";
 
 #[derive(Default)]
 struct Args {
@@ -57,7 +58,29 @@ fn run(args: &[String]) -> Result<String, String> {
     }
 }
 
+/// The options `build` takes (`--force` is consumed by the parser). An
+/// unknown option is an error, so a renamed or mistyped flag cannot pass a
+/// value silently to nothing.
+const BUILD_KEYS: [&str; 11] = [
+    "pr",
+    "head",
+    "base",
+    "base-dir",
+    "head-dir",
+    "out",
+    "pr-json",
+    "families",
+    "rules",
+    "formula-findings",
+    "formula-findings-base",
+];
+
 fn build_cmd(a: &Args) -> Result<String, String> {
+    for (k, _) in &a.opts {
+        if !BUILD_KEYS.contains(&k.as_str()) {
+            return Err(format!("unknown --{k}"));
+        }
+    }
     let pr: u64 = a.need("pr")?.parse().map_err(|_| "--pr is not a number")?;
     let head = a.need("head")?;
     if !is_full_sha(head) {
@@ -83,6 +106,13 @@ fn build_cmd(a: &Args) -> Result<String, String> {
         (None, None) => None,
         _ => return Err("--families and --rules go together".to_string()),
     };
+    let read_report = |key: &str| -> Result<Option<String>, String> {
+        a.get(key)
+            .map(|p| std::fs::read_to_string(p).map_err(|e| format!("{p}: {e}")))
+            .transpose()
+    };
+    let formula_findings = read_report("formula-findings")?;
+    let formula_findings_base = read_report("formula-findings-base")?;
     let (c, diffs) = build(&Inputs {
         pr,
         head,
@@ -91,6 +121,8 @@ fn build_cmd(a: &Args) -> Result<String, String> {
         head_tree: &head_tree,
         pr_json: pr_json.as_deref(),
         lint: lint.as_ref().map(|(f, s)| (f, s)),
+        formula_findings: formula_findings.as_deref(),
+        formula_findings_base: formula_findings_base.as_deref(),
     })?;
     write(&dir, &c, &diffs)?;
     Ok(format!("{}\n{}", dir.display(), summary(&c)))

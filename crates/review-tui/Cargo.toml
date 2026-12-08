@@ -14,6 +14,10 @@ review-card = { path = "../review-card" }
 # (re-exported as `ratatui::crossterm`, so there is no second dependency).
 ratatui = "0.30"
 
+[dev-dependencies]
+# The test that checks the committed demo cast reads its JSON lines.
+serde_json = "1"
+
 [[bin]]
 name = "review-tui"
 path = "src/main.rs"
