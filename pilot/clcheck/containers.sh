@@ -1,11 +1,16 @@
 #!/bin/sh
 # cl-check harness containers: OpenCAMLib (LGPL) + trimesh in one container and
-# CAMotics (GPL) in another, on a docker host reached by ssh. Both tools run
-# only as external programs; nothing is vendored or linked, nothing is
-# installed on any host, and `down` removes the containers and the volume.
+# CAMotics (GPL) in another, on a docker host reached by ssh, or on the local
+# docker host (`-`). Both tools run only as external programs; nothing is
+# vendored or linked, nothing is installed on any host, and `down` removes the
+# containers and the volume.
 #
-# usage: pilot/clcheck/containers.sh up <ssh-host> <camcraft-commit>
-#        pilot/clcheck/containers.sh down <ssh-host>
+# usage: pilot/clcheck/containers.sh up <ssh-host|-> <camcraft-commit>
+#        pilot/clcheck/containers.sh down <ssh-host|->
+#
+# <ssh-host> `-` uses the local docker, as pilot/rs274-readback.sh does.
+# <camcraft-commit> is a hex commit id; nothing else is accepted, because it
+# goes into a shell command on the docker host.
 #
 # - labs-clcheck-ocl: python:3.11-slim (native arm64 or amd64). pip installs
 #   opencamlib 2023.1.11 (the newest wheel; it has no cp312+ aarch64 wheel),
@@ -26,7 +31,11 @@ vol=labs-clcheck-w
 deb=https://github.com/CauldronDevelopmentLLC/CAMotics/releases/download/1.2.0-release/camotics_1.2.0_amd64.deb
 debsum=5dc5ba0c53a8eb8ce6b3bd2c3bd903465fde860742a7764f2511b188a507c2c0
 
-r() { ssh -o BatchMode=yes "$host" "$@"; }
+if [ "$host" = "-" ]; then
+  r() { sh -c "$1"; }
+else
+  r() { ssh -o BatchMode=yes "$host" "$@"; }
+fi
 
 if [ "$cmd" = down ]; then
   r "docker rm -f $ocl $cam >/dev/null 2>&1; docker volume rm $vol >/dev/null 2>&1" || true
@@ -34,6 +43,10 @@ if [ "$cmd" = down ]; then
 fi
 
 commit=$3
+case $commit in
+  ''|*[!0-9a-fA-F]*) echo "containers.sh: <camcraft-commit> must be a hex commit id" >&2; exit 2 ;;
+esac
+
 r "docker volume create $vol >/dev/null"
 r "docker run -d --name $ocl -v $vol:/w python:3.11-slim sleep 86400 >/dev/null"
 r "docker run -d --platform linux/amd64 --name $cam -v $vol:/w ubuntu:18.04 sleep 86400 >/dev/null"
