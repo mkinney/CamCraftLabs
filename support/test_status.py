@@ -159,7 +159,9 @@ class Candidates(unittest.TestCase):
         c = st.register_candidate(c, {**self.ENTRY, "model": "Other 1"}, "CamCraftLabs#2")
         c = st.register_candidate(c, {**self.ENTRY, "model": "Other 1"}, "CamCraftLabs#3")
         html = page_status.requested_section(c)
-        self.assertLess(html.index("Other 1"), html.index("Mill 9"))  # the more requested comes first
+        # alphabetical, not by count (owner request 2026-12-07): "Mill 9" (1 request) before "Other 1" (2)
+        self.assertLess(html.index("Mill 9"), html.index("Other 1"))
+        self.assertIn("<td>2</td></tr>", html)  # the count is still shown
 
 
 class Materials(unittest.TestCase):
@@ -244,7 +246,11 @@ class Status(unittest.TestCase):
         rows = [row(post=name, tier="Gold", evidence="measured-part", post_hash=hashes[name])]
         self.assertEqual("measured part", st.computed_stage(name, rows, CHECKS))
         # the status row still says the old stage, and still lists "no accepted report": the data disagrees
-        problems = status_problems(rows=rows)
+        status = copy.deepcopy(STATUS)
+        for s in status:
+            if s["post"] == name:
+                s.update(stage="software checks pass", missing=s["missing"] + ["no accepted report from a real control"])
+        problems = status_problems(status=status, rows=rows)
         self.assertIn("stage-mismatch", rules(problems))
 
     def test_what_the_data_shows_missing_must_be_listed(self):
@@ -282,6 +288,20 @@ class Message(unittest.TestCase):
         self.assertIn("any other CAM product", ask_message.message(ASKS[0]))
 
 
+class MachineTierIsPerMachine(unittest.TestCase):
+    def test_a_report_counts_only_for_the_machine_it_names(self):
+        by = {m["model"]: m for m in MACHINES if m["post"] == POST}
+        a, b = by["Tormach 770MX"], by["Tormach 770M"]
+        rows = [row(machine="Tormach 770MX", tier="Silver")]
+        args = (CAPS, rows, {s["post"]: s for s in STATUS}, ASKS, FAMILIES)
+        ha = page_status.machine_row(a, *args)
+        hb = page_status.machine_row(b, *args)
+        self.assertIn('data-tiers="Silver"', ha)
+        self.assertIn('data-tiers="Pending"', hb)
+        self.assertNotIn("Silver", hb)
+        self.assertNotIn("aluminium", hb)
+
+
 class Page(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -298,6 +318,9 @@ class Page(unittest.TestCase):
         self.assertEqual([], build_page.missing_names(self.html, POSTS))
         for m in MACHINES:
             self.assertIn(f'data-machine="{m["vendor"]} | {m["model"]}"', self.html.replace("&amp;", "&"))
+
+    def test_the_banner_says_a_tier_counts_for_the_reported_machine_only(self):
+        self.assertIn("A tier counts only for the machine it was reported on", self.html)
 
     def test_the_asks_are_in_plain_words(self):
         for a in ASKS:

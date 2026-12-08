@@ -20,5 +20,9 @@ if [ -z "$gh_json" ]; then
   python3 -I "$here/fetch_gh.py" "$gh_json"
 fi
 
-python3 -I "$here/build_site.py" --out "$out" --gh "$gh_json" --live "$root/target/nclint-web"
+# One build commit for every page ("unknown" fails the check).
+commit=$(git rev-parse HEAD 2>/dev/null || echo unknown)
+python3 -I "$here/build_site.py" --out "$out" --gh "$gh_json" --live "$root/target/nclint-web" --commit "$commit"
+# The support-tiers page (CamCraftLabs#39) in its evaluation-site form: <out>/support/.
+python3 -I support/build_page.py --site "$out/support" --commit "$commit"
 python3 -I "$here/check_site.py" "$out"
