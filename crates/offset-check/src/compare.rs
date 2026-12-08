@@ -50,7 +50,7 @@ impl Diff {
     }
 }
 
-fn dist_seg(p: P2, a: P2, b: P2) -> f64 {
+pub fn dist_seg(p: P2, a: P2, b: P2) -> f64 {
     let (dx, dy) = (b[0] - a[0], b[1] - a[1]);
     let len2 = dx * dx + dy * dy;
     let t = if len2 > 0.0 {

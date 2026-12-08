@@ -34,7 +34,7 @@ fn json_of(control: &str) -> String {
 fn json_rule_files_match_the_toml_rule_files() {
     let update = std::env::var_os("UPDATE_FOLDIN_RULES").is_some();
     let names = control_files();
-    assert_eq!(names.len(), 9, "{names:?}");
+    assert_eq!(names.len(), 11, "{names:?}");
     for control in &names {
         let path = root().join(format!("crates/camcraft-nclint/rules/{control}.json"));
         let want = json_of(control);

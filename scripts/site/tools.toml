@@ -99,10 +99,14 @@ row = "review-card, review-tui"
 group = "review"
 issues = [31]
 
+# The static support page (support/build_page.py --site), built by build.sh into <site>/support/.
+# support-status (CamCraftLabs#40) is a part of the same page; it keeps no row of its own, because a
+# folder has one row (docs/decisions/88-support-page.md).
 [[tool]]
-id = "support-tiers"
+id = "support"
 row = "support-tiers"
 group = "review"
+web = true
 issues = [39]
 
 [[tool]]

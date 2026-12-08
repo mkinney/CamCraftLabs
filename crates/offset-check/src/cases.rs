@@ -40,14 +40,61 @@ pub struct CatalogCase {
     /// Path of the `.camproj` under the catalog directory.
     pub camproj: String,
     pub op: String,
-    /// How the boundary is found: `slot` (from the operation's parameters) or
-    /// `obj_floor` (the upward faces of a model at `floor_z`).
+    /// How the boundary is found: `slot` or `circle` (from the operation's
+    /// parameters), `obj_floor` (the upward faces of a model at `floor_z`), or
+    /// `none` (the operation makes no offset path; `triage` says why).
     pub boundary: String,
     /// For `obj_floor`: path of the OBJ model under the catalog directory.
     pub obj: Option<String>,
     /// For `obj_floor`: the Z of the pocket floor in the model (mm).
     pub floor_z: Option<f64>,
+    /// For `obj_floor`: one side of the model (`+x`, `-x`, `+y`, `-y`) where
+    /// the pocket is open; the boundary there is moved out by `open_extend`
+    /// mm, so that no wall is assumed where the tool leaves the stock.
+    pub open_side: Option<String>,
+    pub open_extend: Option<f64>,
+    /// For `circle`: the index in the operation's `holes`; without it the
+    /// operation's own `center` and `radius` are used.
+    pub hole: Option<usize>,
+    /// For `sketch`: the name of the sketch entity in the project. Each
+    /// closed chain of lines in it is one boundary.
+    pub sketch: Option<String>,
+    /// Which side of the boundary the tool centre path is on: `inside`
+    /// (default; pockets, bores), `outside` (contours) or `edge` (on the
+    /// boundary; chamfers, engraving).
+    #[serde(default = "inside")]
+    pub side: String,
+    /// What is compared: `loops` (default; the closed loops of each Z level
+    /// against the reference loops), `on` (every cutting move lies on a
+    /// reference loop; lead-in and lead-out are cut off), `rings` (the same
+    /// against the rings at each `stepover`), `inside` (no move leaves the
+    /// reference region).
+    #[serde(default = "loops")]
+    pub mode: String,
+    /// For `inside`: the largest distance (mm) from the reference boundary to
+    /// the nearest cutting move; without it the reach is only reported.
+    pub reach: Option<f64>,
+    /// For `on` and `rings`: the most moves cut off at each end (default 2).
+    pub max_lead_moves: Option<usize>,
+    /// For `on`: the share (0 to 1) of the reference length that the cutting
+    /// moves of the best Z level must cover. Tabs leave gaps at the lower
+    /// levels; a path that covers one corner only does not agree.
+    pub min_coverage: Option<f64>,
+    /// For `rings`: the operation parameter that, times the tool diameter,
+    /// is the ring spacing; without it the parameter `stepover` is used.
+    pub step_param: Option<String>,
+    /// The loop direction is not judged (edge work: the cone has no side).
+    #[serde(default)]
+    pub direction_free: bool,
     pub triage: Option<String>,
+}
+
+fn inside() -> String {
+    "inside".into()
+}
+
+fn loops() -> String {
+    "loops".into()
 }
 
 /// A seeded offset fault: applied to the Clipper2 offset of a hard case, it
@@ -92,7 +139,90 @@ impl CaseFile {
                 return Err(format!("case file: fault {}: no case {}", x.name, x.case));
             }
         }
+        for c in &f.catalog {
+            c.check()?;
+        }
         Ok(f)
+    }
+}
+
+impl CatalogCase {
+    fn check(&self) -> Result<(), String> {
+        let bad =
+            |what: &str, v: &str| Err(format!("case file: {}: unknown {what} {v:?}", self.name));
+        if self.boundary == "sketch" && self.sketch.is_none() {
+            return Err(format!(
+                "case file: {}: boundary sketch needs the sketch name",
+                self.name
+            ));
+        }
+        if !["slot", "circle", "sketch", "obj_floor", "none"].contains(&self.boundary.as_str()) {
+            return bad("boundary", &self.boundary);
+        }
+        if !["inside", "outside", "edge"].contains(&self.side.as_str()) {
+            return bad("side", &self.side);
+        }
+        if !["loops", "on", "rings", "inside"].contains(&self.mode.as_str()) {
+            return bad("mode", &self.mode);
+        }
+        if self.boundary == "none" && self.triage.is_none() {
+            return Err(format!(
+                "case file: {}: boundary none needs a triage text that says why",
+                self.name
+            ));
+        }
+        if self.boundary == "obj_floor" && (self.obj.is_none() || self.floor_z.is_none()) {
+            return Err(format!(
+                "case file: {}: obj_floor needs obj and floor_z",
+                self.name
+            ));
+        }
+        if let Some(s) = &self.open_side {
+            if !["+x", "-x", "+y", "-y"].contains(&s.as_str()) {
+                return bad("open_side", s);
+            }
+            if !self.open_extend.is_some_and(|e| e.is_finite() && e > 0.0) {
+                return Err(format!(
+                    "case file: {}: open_side needs a positive open_extend",
+                    self.name
+                ));
+            }
+        }
+        Ok(())
+    }
+}
+
+/// A full circle of the given centre and radius as a region.
+pub fn circle_region(c: [f64; 2], r: f64, sag: f64) -> Result<Region, String> {
+    if !(r.is_finite() && r > 0.0 && c.iter().all(|v| v.is_finite())) {
+        return Err("circle: needs a centre and a positive radius".into());
+    }
+    let start = [c[0] + r, c[1]];
+    Ok(Region {
+        outer: arc_points(start, start, c, true, sag)?,
+        holes: vec![],
+    })
+}
+
+/// The circle of a hole (`holes[i]`: `xy`, `radius`) or of an operation
+/// (`center`, `radius`).
+pub fn operation_circle(
+    params: &serde_json::Value,
+    hole: Option<usize>,
+    sag: f64,
+) -> Result<Region, String> {
+    let src = match hole {
+        Some(i) => &params["holes"][i],
+        None => params,
+    };
+    let key = if hole.is_some() { "xy" } else { "center" };
+    match (
+        src[key][0].as_f64(),
+        src[key][1].as_f64(),
+        src["radius"].as_f64(),
+    ) {
+        (Some(x), Some(y), Some(r)) => circle_region([x, y], r, sag),
+        _ => Err(format!("circle: no {key} and radius in the operation")),
     }
 }
 

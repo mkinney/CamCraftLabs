@@ -1,6 +1,19 @@
 //! Tokenizer for word-address NC programs (RS-274 / ISO 6983 block format: an
 //! address letter followed by a number). Written from the public standards.
 
+use serde::Deserialize;
+/// The dialect of a control's program text, and with it the tokenizer that
+/// reads it.
+#[derive(Debug, Clone, Copy, Default, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Dialect {
+    /// RS-274 / ISO 6983 word-address blocks, read by [`crate::token`].
+    #[default]
+    WordAddress,
+    /// Heidenhain TNC ISO (DIN/ISO) blocks, read by [`crate::heidenhain`].
+    HeidenhainIso,
+}
+
 /// One address word, for example `X-12.5`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Word {
@@ -12,6 +25,10 @@ pub struct Word {
     pub has_decimal: bool,
     /// The word as written (upper case, no spaces).
     pub raw: String,
+    /// For a parameter assignment (`Q200=+0` in the Heidenhain ISO dialect,
+    /// read by [`crate::heidenhain`]): the parameter number. `None` for every
+    /// other word.
+    pub param: Option<i64>,
 }
 
 /// One block (line) of the program.
@@ -182,6 +199,7 @@ fn read_word(chars: &[char], i: usize, block: &mut Block) -> usize {
             value: None,
             has_decimal: false,
             raw: letter.to_string(),
+            param: None,
         });
         return chars.len();
     }
@@ -213,6 +231,7 @@ fn read_word(chars: &[char], i: usize, block: &mut Block) -> usize {
         value,
         has_decimal: dots > 0,
         raw,
+        param: None,
     });
     j
 }

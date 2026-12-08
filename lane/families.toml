@@ -176,7 +176,7 @@ note = "Mach4 mill post: linted, not read back (no independent Mach4 interpreter
 
 # --- Siemens Sinumerik 840D sl / 828D mill (CamCraftLabs#9) -------------------
 # Lint only: rs274 does not read the Sinumerik dialect. The 810M post is a
-# different control (older word-address dialect) and has no rule set yet.
+# different control (older word-address dialect) with its own rule set below.
 # Before the generic `synth_*` row, which would catch the synthetic goldens.
 
 [[family]]
@@ -194,7 +194,23 @@ patterns = [
   "crates/app/tests/golden/nc/inch/sinumerik-810m/**",
   "crates/app/tests/golden/nc/synth_sinumerik-810m.nc",
 ]
-note = "Sinumerik 810M post: no rule set yet"
+rules = "sinumerik-810m"
+note = "Sinumerik 810M mill post: linted, not read back (rs274 does not read the Sinumerik dialect)"
+
+# --- Heidenhain TNC ISO mill (CamCraftLabs#9) ---------------------------------
+# Lint only: rs274 does not read the Heidenhain dialect. The `heidenhain/**`
+# goldens are the TNC's documented DIN/ISO programming mode (CamCraft's
+# `heidenhain` post); the Klartext post writes no golden under the lane roots
+# (docs/decisions/9-nc-lint-heidenhain-iso-810m.md). Before the generic
+# `synth_*` row, which would catch the synthetic golden.
+
+[[family]]
+patterns = [
+  "crates/app/tests/golden/nc/heidenhain/**",
+  "crates/app/tests/golden/nc/synth_heidenhain.nc",
+]
+rules = "heidenhain-tnc640"
+note = "Heidenhain TNC ISO (DIN/ISO) mill post: linted, not read back"
 
 # --- Other synthetic goldens (named by post), before the default-post entry ---
 
@@ -219,10 +235,6 @@ note = "Doosan DNM post: no rule set yet"
 [[family]]
 patterns = ["crates/app/tests/golden/nc/mazak/**", "crates/app/tests/golden/nc/inch/mazak/**"]
 note = "Mazak post: no rule set yet"
-
-[[family]]
-patterns = ["crates/app/tests/golden/nc/heidenhain/**"]
-note = "Heidenhain post: no rule set yet (other syntax)"
 
 [[family]]
 patterns = [

@@ -29,6 +29,7 @@ From #5162, each with a test that breaks it:
 - When two current rows for one post and feature disagree, the page shows the worse tier and both rows. The order, from worse to better: Borked, Bronze, Silver, Gold, Platinum, Native. A Pending row sets no tier.
 - When the `.cps` bytes change, the test fails until a person marks each current row of that post `older_post = true`. The tests write no hash. An older row stays visible and does not set the tier.
 - The tier is computed from report rows only. Software checks are another file and another column, and a software check with a `tier` key is refused.
+- Added here: in the Machines section a tier counts only for the machine the report names, not for every machine on the same post; a machine with no report of its own stays Pending (owner decision 2026-12-07).
 - Added here: no e-mail address in `tester` or `notes`.
 
 ## Update the list of posts
@@ -55,7 +56,9 @@ A reporter may use a handle. No e-mail address or street address is stored.
 python3 -I support/build_page.py        # writes site-out/support/index.html
 ```
 
-One HTML file: no external request, no cookie, no tracking. The filter by feature and tier needs a few lines of inline script; the page reads without it. Publishing on the owner's site needs the owner's OK and the CamCraft maintainer's OK, because the page names CamCraft posts.
+One HTML file: no external request, no cookie, no tracking. The filter by feature and tier needs a few lines of inline script; the page reads without it.
+
+For the evaluation site (CamCraftLabs#88), `scripts/site/build.sh` runs `python3 -I support/build_page.py --site <site>/support --commit <sha>`: the same page with the banner "Labs evaluation build - not a released tool", the build commit and a link to the index, and the style and filter as `style.css` and `filter.js` beside it (no inline script). See [the decision](decisions/88-support-page.md). Publishing on the owner's site needs the owner's OK and the CamCraft maintainer's OK, because the page names CamCraft posts.
 
 ## Not done: item 6 of CamCraftLabs#39
 

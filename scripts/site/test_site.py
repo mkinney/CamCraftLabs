@@ -328,11 +328,11 @@ class IndexTests(unittest.TestCase):
         entries = bs.compute_entries(readme, registry, data([]))
         self.assertEqual([e["id"] for e in entries], ["a"])  # b has no browser build; c is not registered
 
-    def test_registry_lists_the_live_page_as_the_only_web_tool_with_a_group(self):
+    def test_registry_lists_the_live_page_and_the_support_page_as_web_tools(self):
         import tomllib
 
         reg = tomllib.loads((HERE / "tools.toml").read_text(encoding="utf-8"))
-        self.assertEqual([t["id"] for t in reg["tool"] if t.get("web")], ["nclint-web"])
+        self.assertEqual([t["id"] for t in reg["tool"] if t.get("web")], ["nclint-web", "support"])
         self.assertTrue(all(t["group"] in dict(bs.GROUPS) for t in reg["tool"]))
 
     def test_live_page_gets_banner_commit_and_style(self):

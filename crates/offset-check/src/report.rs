@@ -9,6 +9,7 @@ fn label(s: &Status) -> String {
         Status::Differ => "**DIFFER**".into(),
         Status::Missed => "**MISSED**".into(),
         Status::Caught => "caught".into(),
+        Status::NotOffset(_) => "not an offset".into(),
         Status::Error(_) => "**ERROR**".into(),
     }
 }
@@ -35,6 +36,7 @@ pub fn markdown(rows: &[Row], label_text: &str, hausdorff: f64) -> String {
         s.push_str(&format!("\n## {}\n\n", r.name));
         match &r.status {
             Status::Triaged(t) => s.push_str(&format!("Triaged: {t}\n\n")),
+            Status::NotOffset(t) => s.push_str(&format!("Not an offset path: {t}\n\n")),
             Status::Error(e) => s.push_str(&format!("Error: {e}\n\n")),
             _ => {}
         }
