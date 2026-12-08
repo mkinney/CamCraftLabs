@@ -26,6 +26,7 @@ Only for critical decisions: the list is in [AGENTS.md](../../AGENTS.md) ("Decis
 
 | Issue | Decision | File |
 |---|---|---|
+| CamCraftLabs#27 | nc-lint web headless smoke test: drives the system Chrome over the DevTools protocol with Node's built-in WebSocket (no new dependency), and checks in CI that the picker equals the engine's list, the seeded findings cite document and page, every control lints, and the console stays clean | [27-nclint-web-smoke.md](27-nclint-web-smoke.md) |
 | CamCraftLabs#94 | Bring your own library, final part: dependency-free RIS import and CSL-JSON import/export in `refs`, one command surface and record rules, round-trip tests over the published data, and a guide that keeps documents local and contributes only audited data | [94-ris-csl-json-and-guide.md](94-ris-csl-json-and-guide.md) |
 | CamCraftLabs#20 | Bring your own library, part 3: `refs import-pdf` reads a folder of PDFs (own metadata and first pages, no new dependency) into refs records; `refs audit` checks a refs file for clean-room terms, private data, missing public citations and copied text, and CI runs it over `data/refs/` in the existing job | [20-pdf-import-and-audit.md](20-pdf-import-and-audit.md) |
 | CamCraftLabs#96 | nc-lint web controls test: the picker list is derived from the engine's built-in rule sets and asserted equal to it, instead of a hardcoded six-id list, so a new set is covered the day it lands | [96-controls-list-test.md](96-controls-list-test.md) |
