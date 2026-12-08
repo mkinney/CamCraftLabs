@@ -4,23 +4,28 @@
 #
 #   record-set.sh <scratch-camcraft-clone> <remote> <main-ref> <out-dir> <pr> [<pr>...]
 #
-# For every PR it fetches the head from <remote>, builds camcraft-cli at the
-# head and at its merge-base with <main-ref> (the point the PR branched from),
-# posts the catalog and goldens at both with collect.sh, runs the
-# camcraft-oracle harness at the head for the formula findings
-# (FORMULA_FINDINGS_JSON), reads the PR data with `gh pr view`, and builds the
-# card with `review-card build` into <out-dir>/cards. The card's base is the
-# merge-base, so a card shows the PR's own change to the machine output, not
-# the changes that landed on main after the PR branched. The PR data and the
-# head sha are checked against each other; a PR that moved since the fetch is
-# an error, not a stale card.
+# For every PR it checks the PR is still OPEN, fetches the head from <remote>,
+# builds camcraft-cli at the head and at its merge-base with <main-ref> (the
+# point the PR branched from), posts the catalog and goldens at both with
+# collect.sh, runs the camcraft-oracle harness at the head and at the
+# merge-base for the formula findings (FORMULA_FINDINGS_JSON), reads the PR
+# data with `gh pr view`, and builds the card with `review-card build` into
+# <out-dir>/cards. The card's base is the merge-base, so a card shows the
+# PR's own change to the machine output, not the changes that landed on main
+# after the PR branched. The PR data and the head sha are checked against
+# each other; a PR that moved since the fetch is an error, not a stale card,
+# and a PR that is no longer OPEN is an error too: a recorded PR must still
+# be waiting for the maintainer's word.
 #
-# The harness also runs once on <main-ref> before the heads: its report is the
-# baseline the cards mark findings against (`also on main` / `new at this
-# head`, --formula-findings-main), so a finding CamCraft main already carries
-# does not fail the card. Without that baseline the cards cannot tell the
-# heads' findings from main's, so a harness failure on main is an error here.
-# Every harness run logs to <out-dir>/work/harness-*.log.
+# The formula baseline of each card is the camcraft-oracle harness run at that
+# card's own base commit — the same merge-base the card's outputs are taken
+# against, not the remote tip of <main-ref>, which can be a different commit
+# (review S1): its report (--formula-findings-base) is what the card marks
+# findings against (`also at the base` / `new at this head` / `worse at this
+# head`), so a finding the branch point already carries does not fail the
+# card. Without that baseline the cards cannot tell the heads' findings from
+# the base's, so a harness failure at a base is an error here. Every harness
+# run logs to <out-dir>/work/harness-*.log.
 #
 # Needs: git, cargo, gh (logged in), bash. <scratch-camcraft-clone> must be a
 # scratch clone: the script fetches <remote> into it, so it writes objects and
@@ -76,7 +81,7 @@ main_sha=$(git -C "$clone" rev-parse "$main_ref")
 echo "record: CamCraft main $main_sha"
 
 # The camcraft-oracle harness runs from this repository's scratch clone of
-# CamCraft (its Cargo.toml names that path); one detached checkout per head.
+# CamCraft (its Cargo.toml names that path); one detached checkout per ref.
 harness=$repo_root/scratch/camcraft
 if [ ! -d "$harness/.git" ]; then
   git clone --quiet --no-hardlinks "$clone" "$harness"
@@ -85,27 +90,15 @@ fi
 # from its URL instead.
 harness_remote=$(git -C "$clone" remote get-url "$remote" 2>/dev/null || echo "$remote")
 
-# The formula baseline of CamCraft main itself: run the harness on <main-ref>
-# once, before the heads. Its report is what the cards mark findings against.
-findings_main=$work/findings-main.json
-rm -f "$findings_main"
-main_branch=${main_ref##*/}
-if ! git -C "$harness" fetch --quiet "$harness_remote" "$main_branch" \
-  && ! git -C "$harness" fetch --quiet "$harness_remote" "$main_sha"; then
-  echo "record: cannot fetch $main_ref into the harness clone" >&2
-  exit 1
-fi
-if git -C "$harness" checkout --quiet --detach FETCH_HEAD \
-  && FORMULA_FINDINGS_JSON="$findings_main" cargo test -q --manifest-path "$repo_root/harness/camcraft-oracle/Cargo.toml" >"$work/harness-main.log" 2>&1 \
-  && [ -f "$findings_main" ]; then
-  echo "record: main formula findings written at $(git -C "$harness" rev-parse HEAD) (log: $work/harness-main.log)"
-else
-  echo "record: the camcraft-oracle harness did not run on $main_ref; without its baseline the cards cannot tell the heads' findings from main's (log: $work/harness-main.log)" >&2
-  exit 1
-fi
-
 for pr in "$@"; do
   case $pr in ''|*[!0-9]*) echo "record: $pr is not a PR number" >&2; exit 2;; esac
+  # A recorded PR must still be waiting for the maintainer's word: a PR that
+  # merged or closed left the set (#5824 and #6055 both merged on 2026-12-08).
+  state=$(gh pr view "$pr" --repo "$repo" --json state --jq .state)
+  if [ "$state" != "OPEN" ]; then
+    echo "record: PR $pr is $state, not OPEN: leave it and re-record the set without it" >&2
+    exit 1
+  fi
   git -C "$clone" fetch --quiet "$remote" "pull/$pr/head"
   head=$(git -C "$clone" rev-parse FETCH_HEAD)
   gh pr view "$pr" --repo "$repo" --json title,author,createdAt,labels,headRefOid,reviews,comments,statusCheckRollup >"$work/pr-$pr.json"
@@ -151,13 +144,31 @@ for pr in "$@"; do
   else
     echo "record: PR $pr: the camcraft-oracle harness did not run; the card keeps formula-checks not-run (log: $work/harness-$pr.log)" >&2
   fi
+  # The formula baseline of this card: the harness at the card's own base
+  # commit — the merge-base above, the same commit the outputs are taken
+  # against (review S1: not the remote tip of <main-ref>, which can be a
+  # different commit). Unlike the head run this one is fatal: without it the
+  # card cannot mark the head's findings, and an unmarked finding reads as
+  # the PR's own.
+  findings_base=$work/findings-base-$pr.json
+  rm -f "$findings_base"
+  if git -C "$harness" fetch --quiet "$harness_remote" "$base" \
+    && git -C "$harness" checkout --quiet --detach FETCH_HEAD \
+    && [ "$(git -C "$harness" rev-parse HEAD)" = "$base" ] \
+    && FORMULA_FINDINGS_JSON="$findings_base" cargo test -q --manifest-path "$repo_root/harness/camcraft-oracle/Cargo.toml" >"$work/harness-base-$pr.log" 2>&1 \
+    && [ -f "$findings_base" ]; then
+    echo "record: PR $pr formula baseline written at $base (log: $work/harness-base-$pr.log)"
+  else
+    echo "record: PR $pr: the camcraft-oracle harness did not run at the base $base; without its baseline the cards cannot tell the heads' findings from the base's (log: $work/harness-base-$pr.log)" >&2
+    exit 1
+  fi
   args=(build --pr "$pr" --head "$head" --base "$base"
         --base-dir "$bdir" --head-dir "$hdir"
         --pr-json "$work/pr-$pr.json"
         --families "$repo_root/lane/families.toml" --rules "$repo_root/rules"
         --out "$out/cards")
   [ -f "$findings" ] && args+=(--formula-findings "$findings")
-  [ -f "$findings_main" ] && args+=(--formula-findings-main "$findings_main")
+  [ -f "$findings_base" ] && args+=(--formula-findings-base "$findings_base")
   (cd "$repo_root" && cargo run -q --release -p review-card -- "${args[@]}")
 done
 echo "record: done, cards under $out/cards"

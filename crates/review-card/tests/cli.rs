@@ -125,15 +125,15 @@ fn a_missing_report_file_is_an_error() {
 }
 
 #[test]
-fn the_cli_marks_findings_against_the_main_report() {
-    let root = scratch("main");
+fn the_cli_marks_findings_against_the_base_report() {
+    let root = scratch("base");
     let base = tree(&root, "base", "G0 X1\n");
     let head_dir = tree(&root, "head", "G0 X2\n");
     let head_report = root.join("head.json");
-    let main_report = root.join("main.json");
+    let base_report = root.join("base.json");
     let one = report("spindle-speed-feed (n)", "tools::cutting::rpm_for");
     std::fs::write(&head_report, &one).expect("w");
-    std::fs::write(&main_report, &one).expect("w");
+    std::fs::write(&base_report, &one).expect("w");
     let out = root.join("cards");
     let (ok, _stdout, stderr) = build(&[
         "build",
@@ -149,8 +149,8 @@ fn the_cli_marks_findings_against_the_main_report() {
         head_dir.to_str().unwrap(),
         "--formula-findings",
         head_report.to_str().unwrap(),
-        "--formula-findings-main",
-        main_report.to_str().unwrap(),
+        "--formula-findings-base",
+        base_report.to_str().unwrap(),
         "--out",
         out.to_str().unwrap(),
     ]);
@@ -163,9 +163,44 @@ fn the_cli_marks_findings_against_the_main_report() {
         .expect("check");
     assert_eq!(f.status, review_card::checks::CheckStatus::Pass, "{f:?}");
     assert!(
-        f.findings[0].ends_with("[also on main]"),
+        f.findings[0].ends_with("[also at the base]"),
         "{:?}",
         f.findings
     );
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn an_unknown_flag_is_an_error_not_a_silently_dropped_value() {
+    // The baseline flag was renamed from --formula-findings-main to
+    // --formula-findings-base (CamCraftLabs#31, review S1/B1 round); the old
+    // name must fail, not pass a report silently to nothing.
+    let root = scratch("unknown");
+    let base = tree(&root, "base", "G0 X1\n");
+    let head_dir = tree(&root, "head", "G0 X2\n");
+    let out = root.join("cards");
+    let (ok, _stdout, stderr) = build(&[
+        "build",
+        "--pr",
+        "4",
+        "--head",
+        HEAD,
+        "--base",
+        "b",
+        "--base-dir",
+        base.to_str().unwrap(),
+        "--head-dir",
+        head_dir.to_str().unwrap(),
+        "--formula-findings-main",
+        "any.json",
+        "--out",
+        out.to_str().unwrap(),
+    ]);
+    assert!(!ok, "the old flag name must be an error");
+    assert!(
+        stderr.contains("unknown --formula-findings-main"),
+        "{stderr}"
+    );
+    assert!(!out.join("pr-4").join(HEAD).join("card.json").exists());
     std::fs::remove_dir_all(&root).unwrap();
 }

@@ -20,16 +20,16 @@ gh pr view <N> --repo NeoTech/Camcraft --json title,author,createdAt,labels,head
 cargo run --release -p review-card -- build --pr <N> --head <full head sha> --base <merge-base sha> \
   --base-dir out/base --head-dir out/head --pr-json pr-N.json \
   --families lane/families.toml --rules rules \
-  [--formula-findings findings.json] [--formula-findings-main main-findings.json] --out cards
+  [--formula-findings findings.json] [--formula-findings-base base-findings.json] --out cards
 ```
 
 `build` refuses a `--pr-json` whose `headRefOid` is not `--head`: fetch it again if the PR moved. The TUI shows the newest card of each PR by file time; it does not ask GitHub whether that head is still the PR's head, so build a new card after a push.
 
 The card is `cards/pr-<N>/<head>/card.json`, with `diffs/*.diff` beside it. A card that exists for the head is reused (`--force` builds it again). `review-card show <card dir>` prints a summary.
 
-Card fields: `risk` (A: all output byte-identical, refusals may differ; B: a program or golden changed, appeared or disappeared), `outputs` (each file: identical, changed, added or removed, lines added and removed, diff file), `checks` (nc-lint runs; `formula-checks` reports the findings of the camcraft-oracle harness for this head when `--formula-findings` is given, and is `not-run` with the reason when it is not; with `--formula-findings-main`, the report of CamCraft main, each finding is marked `also on main` or `new at this head` and only a finding new at this head fails the check; `cl-check` is `not-run` with the reason), `meta` and `reviews` (from GitHub), `pictures` (`text`: block-character before/after plots of each changed program, `plots/*.txt`; `none`: no program changed; real images are not generated yet).
+Card fields: `risk` (A: all output byte-identical, refusals may differ; B: a program or golden changed, appeared or disappeared), `outputs` (each file: identical, changed, added or removed, lines added and removed, diff file), `checks` (nc-lint runs; `formula-checks` reports the findings of the camcraft-oracle harness for this head when `--formula-findings` is given, and is `not-run` with the reason when it is not; with `--formula-findings-base`, the report of the card's base commit (the merge-base the card's outputs are taken against), each finding is marked `also at the base` when the base carries the same rule and the same CamCraft function with no larger a measured difference, `new at this head` or `worse at this head` otherwise, and only a finding also at the base passes the check; `cl-check` is `not-run` with the reason), `meta` and `reviews` (from GitHub), `pictures` (`text`: block-character before/after plots of each changed program, `plots/*.txt`; `none`: no program changed; real images are not generated yet).
 
-The formula findings report is written by the camcraft-oracle harness (`harness/run.sh`, with `FORMULA_FINDINGS_JSON=<file>`), which compares CamCraft's own formula functions with the independent `crates/formulas` at the head's code. The card does not build CamCraft itself; `record-set.sh` below runs the harness for each recorded head and once for CamCraft main, whose report is the baseline the cards mark findings against.
+The formula findings report is written by the camcraft-oracle harness (`harness/run.sh`, with `FORMULA_FINDINGS_JSON=<file>`), which compares CamCraft's own formula functions with the independent `crates/formulas` at the head's code. The card does not build CamCraft itself; `record-set.sh` below runs the harness for each recorded head and at each card's merge-base, whose report is the baseline the cards mark findings against.
 
 ## 3. The TUI
 
@@ -58,11 +58,12 @@ cargo run --release -p review-tui -- cards
 
 ```sh
 bash crates/review-card/scripts/record-set.sh <scratch-clone> <remote> <main-ref> <out-dir> <pr> [<pr>...]
-# e.g. the set recorded on 2026-12-08 (fix round):
-bash crates/review-card/scripts/record-set.sh <scratch-clone> origin origin/main /tmp/rec 6071 5896 6055
+# e.g. the waiting PRs of the set recorded on 2026-12-08 (#6055 merged that
+# day and left the set; the script refuses a PR that is not OPEN):
+bash crates/review-card/scripts/record-set.sh <scratch-clone> origin origin/main /tmp/rec 6071 5896
 ```
 
-`<scratch-clone>` must be a scratch clone of CamCraft in a temp directory: the script fetches `<remote>` into it (it writes objects and `FETCH_HEAD` there) and archives refs out of it; never point it at a checkout with uncommitted work. It builds `camcraft-cli` at each head and at its merge-base with `<main-ref>` (from `git archive` of the scratch clone; CamCraft itself is only read), posts the catalog and goldens with `collect.sh`, runs the camcraft-oracle harness once for `<main-ref>` and once at each head for the formula findings (every run logs to `<out-dir>/work/harness-*.log`), reads the PR data with `gh pr view`, and builds the cards into `<out-dir>/cards`. The script builds and runs code from every recorded head, so run it only in a sandbox. The recorded set is committed as fixtures under `crates/review-tui/tests/fixtures/cards/`; the TUI tests load it, and the demo runs over it.
+`<scratch-clone>` must be a scratch clone of CamCraft in a temp directory: the script fetches `<remote>` into it (it writes objects and `FETCH_HEAD` there) and archives refs out of it; never point it at a checkout with uncommitted work. It checks every PR is still `OPEN`, builds `camcraft-cli` at each head and at its merge-base with `<main-ref>` (from `git archive` of the scratch clone; CamCraft itself is only read), posts the catalog and goldens with `collect.sh`, runs the camcraft-oracle harness at each head and at each head's merge-base for the formula findings (the merge-base report is the baseline the card marks findings against; every run logs to `<out-dir>/work/harness-*.log`), reads the PR data with `gh pr view`, and builds the cards into `<out-dir>/cards`. The script builds and runs code from every recorded head, so run it only in a sandbox. The recorded set is committed as fixtures under `crates/review-tui/tests/fixtures/cards/`; the TUI tests load it, and the demo runs over it.
 
 The demo recording is an asciinema v2 cast of queue → card → `v` (toolpath) → `d` (diff) → `s` (the exact `Maintainer:` line, dry run). Re-record it with:
 

@@ -33,11 +33,13 @@ pub struct Inputs<'a> {
     /// camcraft-oracle harness wrote for this head; none keeps the formula
     /// checks `not-run` (CamCraftLabs#31).
     pub formula_findings: Option<&'a str>,
-    /// The same report for CamCraft's main ref: a finding whose rule also
-    /// fires there is marked `also on main`, and only a finding new at this
-    /// head fails the check (CamCraftLabs#31). None marks nothing and lets
-    /// every finding fail, as before.
-    pub formula_findings_main: Option<&'a str>,
+    /// The same report for the card's base commit (the merge-base the PR
+    /// branched from): a finding whose rule and CamCraft function the base
+    /// carries too, with no larger a measured difference, is marked `also at
+    /// the base`; a finding new at this head or worse than the base fails the
+    /// check (CamCraftLabs#31). None marks nothing and lets every finding
+    /// fail, as before.
+    pub formula_findings_base: Option<&'a str>,
 }
 
 /// A full sha: 40 lower-case hex digits.
@@ -112,10 +114,10 @@ pub fn build(inp: &Inputs) -> Result<(Card, Vec<(String, String)>), String> {
         "needs the CAMotics simulator in its own container; run it by hand (docs/clcheck-report.md)",
     ));
     match inp.formula_findings {
-        Some(json) => checks.push(checks::formula_findings(json, inp.formula_findings_main)?),
+        Some(json) => checks.push(checks::formula_findings(json, inp.formula_findings_base)?),
         None => checks.push(checks::not_run(
             "formula-checks",
-            "run the camcraft-oracle harness on this head (FORMULA_FINDINGS_JSON) and pass its report with --formula-findings, and the report of CamCraft main with --formula-findings-main; the card does not build CamCraft itself",
+            "run the camcraft-oracle harness on this head (FORMULA_FINDINGS_JSON) and pass its report with --formula-findings, and the report of the card's base commit with --formula-findings-base; the card does not build CamCraft itself",
         )),
     }
     let (meta, reviews) = match inp.pr_json {
@@ -182,7 +184,7 @@ mod tests {
             pr_json: None,
             lint: None,
             formula_findings: None,
-            formula_findings_main: None,
+            formula_findings_base: None,
         }
     }
 
@@ -332,11 +334,12 @@ mod tests {
         let mut inp = inputs(&base, &head, HEAD);
         inp.formula_findings = Some("not json");
         assert!(build(&inp).is_err());
-        // a main report carrying the same rule: the finding is marked `also on
-        // main` and the check passes, because this head adds nothing
+        // a base report carrying the same rule and function with the same
+        // measured difference: the finding is marked `also at the base` and
+        // the check passes, because this head adds nothing
         let mut inp = inputs(&base, &head, HEAD);
         inp.formula_findings = Some(&json);
-        inp.formula_findings_main = Some(&json);
+        inp.formula_findings_base = Some(&json);
         let (c, _) = build(&inp).unwrap();
         let f = c
             .checks
@@ -345,7 +348,7 @@ mod tests {
             .unwrap();
         assert_eq!(f.status, checks::CheckStatus::Pass, "{f:?}");
         assert!(
-            f.findings[0].ends_with("[also on main]"),
+            f.findings[0].ends_with("[also at the base]"),
             "{:?}",
             f.findings
         );
