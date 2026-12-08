@@ -242,8 +242,11 @@ fn a_measurement_smaller_than_the_bases_is_also_at_the_base() {
 #[test]
 fn a_baseline_repeating_a_key_keeps_the_larger_difference() {
     // Review N2: the baseline is a map of (rule, function) to the largest
-    // measured difference; a baseline report that carries the same key twice
-    // does not weaken the comparison to its smaller entry.
+    // measured difference, so a repeated key keeps the larger, more lenient
+    // entry and a regression in the smaller row hides under it. The case is
+    // hypothetical - the harness emits each (rule, function) once
+    // (harness/camcraft-oracle/tests/oracle.rs) - and the leniency is a
+    // choice, pinned here (review N1 of the delta review).
     use formulas::check::{AGREE, Comparison};
     let row = |max_rel: f64| Comparison {
         label: "spindle-speed-feed (n)".to_string(),

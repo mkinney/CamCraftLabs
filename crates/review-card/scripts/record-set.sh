@@ -4,18 +4,19 @@
 #
 #   record-set.sh <scratch-camcraft-clone> <remote> <main-ref> <out-dir> <pr> [<pr>...]
 #
-# For every PR it checks the PR is still OPEN, fetches the head from <remote>,
-# builds camcraft-cli at the head and at its merge-base with <main-ref> (the
-# point the PR branched from), posts the catalog and goldens at both with
-# collect.sh, runs the camcraft-oracle harness at the head and at the
-# merge-base for the formula findings (FORMULA_FINDINGS_JSON), reads the PR
-# data with `gh pr view`, and builds the card with `review-card build` into
-# <out-dir>/cards. The card's base is the merge-base, so a card shows the
-# PR's own change to the machine output, not the changes that landed on main
-# after the PR branched. The PR data and the head sha are checked against
-# each other; a PR that moved since the fetch is an error, not a stale card,
-# and a PR that is no longer OPEN is an error too: a recorded PR must still
-# be waiting for the maintainer's word.
+# For every PR it fetches the head from <remote>, then checks in one `gh pr
+# view` call that the PR is still OPEN and that the head sha GitHub names is
+# the one it fetched, builds camcraft-cli at the head and at its merge-base
+# with <main-ref> (the point the PR branched from), posts the catalog and
+# goldens at both with collect.sh, runs the camcraft-oracle harness at the
+# head and at the merge-base for the formula findings
+# (FORMULA_FINDINGS_JSON), reads the PR data with `gh pr view`, and builds
+# the card with `review-card build` into <out-dir>/cards. The card's base is
+# the merge-base, so a card shows the PR's own change to the machine output,
+# not the changes that landed on main after the PR branched. A PR that moved
+# since the fetch is an error, not a stale card, and a PR that is no longer
+# OPEN is an error too: a recorded PR must still be waiting for the
+# maintainer's word.
 #
 # The formula baseline of each card is the camcraft-oracle harness run at that
 # card's own base commit — the same merge-base the card's outputs are taken
@@ -92,17 +93,25 @@ harness_remote=$(git -C "$clone" remote get-url "$remote" 2>/dev/null || echo "$
 
 for pr in "$@"; do
   case $pr in ''|*[!0-9]*) echo "record: $pr is not a PR number" >&2; exit 2;; esac
-  # A recorded PR must still be waiting for the maintainer's word: a PR that
-  # merged or closed left the set (#5824 and #6055 both merged on 2026-12-08).
-  state=$(gh pr view "$pr" --repo "$repo" --json state --jq .state)
+  git -C "$clone" fetch --quiet "$remote" "pull/$pr/head"
+  head=$(git -C "$clone" rev-parse FETCH_HEAD)
+  # State and head sha are read in one call after the fetch: read in two
+  # calls, a PR that merges between them is recorded (review N2 of the delta
+  # review). A recorded PR must still be waiting for the maintainer's word: a
+  # PR that merged or closed left the set (#5824 and #6055 both merged on
+  # 2026-12-08).
+  gate=$(gh pr view "$pr" --repo "$repo" --json state,headRefOid --jq '"\(.state) \(.headRefOid)"')
+  if [ -z "$gate" ]; then
+    echo "record: PR $pr: gh pr view gave nothing; cannot check the PR" >&2
+    exit 1
+  fi
+  state=${gate%% *}
+  fetched=${gate##* }
   if [ "$state" != "OPEN" ]; then
     echo "record: PR $pr is $state, not OPEN: leave it and re-record the set without it" >&2
     exit 1
   fi
-  git -C "$clone" fetch --quiet "$remote" "pull/$pr/head"
-  head=$(git -C "$clone" rev-parse FETCH_HEAD)
   gh pr view "$pr" --repo "$repo" --json title,author,createdAt,labels,headRefOid,reviews,comments,statusCheckRollup >"$work/pr-$pr.json"
-  fetched=$(gh pr view "$pr" --repo "$repo" --json headRefOid --jq .headRefOid)
   if [ -z "$fetched" ]; then
     echo "record: PR $pr: gh gave no headRefOid; cannot check the head" >&2
     exit 1

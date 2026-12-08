@@ -1,8 +1,10 @@
 //! The recorded set of real waiting CamCraft PRs (CamCraftLabs#31), driven
 //! with keys over the cards committed under tests/fixtures/cards. See the
 //! README beside the cards for why each PR waited, what its base is and what
-//! its checks hold; the set was re-recorded with the merge-base rule of the
-//! review fix (B1) and the formula baseline of S2.
+//! its checks hold; every card's base is the merge-base rule of the review
+//! fix (B1). The committed cards keep the wording of the script that recorded
+//! them: their formula baseline was CamCraft main `de7fdfae`, not each card's
+//! own merge-base; the README beside the cards states this.
 
 use std::path::{Path, PathBuf};
 
@@ -77,8 +79,13 @@ fn the_recorded_real_pr_set_loads_and_signs_by_exact_head() {
         let n = &docs.card.counts;
         assert_eq!(n.changed + n.added + n.removed, 0, "{n:?}");
     }
-    // The detail of a card shows the formula check with its findings, marked
-    // against main, not a silent pass.
+    // The detail of a card shows the formula check with its findings, not a
+    // silent pass. The committed cards were recorded before the merge-base
+    // rewiring (review S1 of the delta review), so they carry the first
+    // wiring's wording: the baseline was CamCraft main `de7fdfae` and the
+    // mark is `[also on main]`; the current script marks against each card's
+    // own merge-base with `[also at the base]`, so a re-recording with it
+    // changes this pin (the README beside the cards says the same).
     let mut a = a;
     a.key(KeyCode::Enter);
     assert_eq!(a.mode, Mode::Detail);
