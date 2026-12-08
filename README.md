@@ -131,7 +131,7 @@ deep_hole.step, hole D4.00 at (0.0, 0.0, 18.0): costly [MACH-HOLE-DEEP] Deep hol
 
 Rules, settings, score and test parts: [`docs/machinability.md`](docs/machinability.md). Not done yet: the web page, `.solidcraft` input, small-feature checks.
 
-Rules can also be generated from verified `ncfacts` claims (first slice, CamCraftLabs#8): `nc-lint gen rules/generated/spec/<control>.toml > rules/generated/<control>.toml` writes them, each rule keeps the claims it comes from, and `nc-lint drift --rules rules/generated/<control>.toml` fails when a claim is gone or changed. See `docs/decisions/8-rules-from-ncfacts.md`.
+Rules can also be generated from verified `ncfacts` claims (CamCraftLabs#8): `nc-lint gen rules/generated/spec/<control>.toml > rules/generated/<control>.toml` writes them, each rule keeps the claims it comes from, and `nc-lint drift --rules rules/generated/<control>.toml` fails when a claim is gone or changed. The generated sets cover all 20 hand-written pilot rules (Haas NGC mill, FANUC 0i-F) and 10 of the 26 LinuxCNC rules. See the slice decision files `docs/decisions/8-rules-from-ncfacts*.md`.
 
 ### ncfacts
 

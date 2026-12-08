@@ -133,49 +133,53 @@ fn generated_rules_cover_the_hand_written_ones_they_replace() {
         }
     }
     assert_eq!(
-        covered, 22,
-        "update docs/decisions/8-rules-from-ncfacts-claims.md with the new count"
+        covered, 30,
+        "update docs/decisions/8-rules-from-ncfacts-pilot-coverage.md with the new count"
     );
 }
 
-/// Pilot controls: the generated rules cover 12 of the 20 hand-written rules.
+/// Pilot controls: the generated rules cover all 20 hand-written rules.
 #[test]
 fn pilot_coverage_is_what_the_decision_file_says() {
     let n = |c: &str| generated(c).rules.len();
-    assert_eq!((n("haas-ngc-mill"), n("fanuc-0if-mc")), (10, 2));
+    assert_eq!((n("haas-ngc-mill"), n("fanuc-0if-mc")), (10, 10));
 }
 
 /// An `alarm_if` claim is a negative test: the faulty program of a rule that rests
 /// on one must fire the rule, and every `alarm_if` claim it names must be in the data.
 #[test]
 fn alarm_if_claims_are_negative_tests_that_fire_their_rule() {
-    let set = generated("linuxcnc");
-    let sp = spec("linuxcnc");
     let mut alarms = 0;
-    for (rule, sr) in set.rules.iter().zip(&sp.rules) {
-        for c in sr.claims.iter().filter(|c| c.predicate == "alarm_if") {
-            alarms += 1;
-            let in_data = facts("linuxcnc").iter().any(|f| {
-                f.subject == c.subject
-                    && f.object == c.object
-                    && f.pdf_page == c.page
-                    && f.predicate == "alarm_if"
-                    && f.verified == ncfacts::Verified::Yes
-            });
-            assert!(
-                in_data,
-                "{}: alarm claim {} is not in the data",
-                rule.id, c.object
-            );
-            assert!(
-                lint(&sr.fault, &set).iter().any(|f| f.rule == rule.id),
-                "{}: the program for `{}` does not fire the rule",
-                rule.id,
-                c.object
-            );
+    for c in CONTROLS {
+        let set = generated(c);
+        let sp = spec(c);
+        let all = facts(c);
+        for (rule, sr) in set.rules.iter().zip(&sp.rules) {
+            for cl in sr.claims.iter().filter(|cl| cl.predicate == "alarm_if") {
+                alarms += 1;
+                let in_data = all.iter().any(|f| {
+                    f.subject == cl.subject
+                        && f.qualifier == cl.qualifier
+                        && f.object == cl.object
+                        && f.pdf_page == cl.page
+                        && f.predicate == "alarm_if"
+                        && f.verified == ncfacts::Verified::Yes
+                });
+                assert!(
+                    in_data,
+                    "{}: alarm claim {} is not in the data",
+                    rule.id, cl.object
+                );
+                assert!(
+                    lint(&sr.fault, &set).iter().any(|f| f.rule == rule.id),
+                    "{}: the program for `{}` does not fire the rule",
+                    rule.id,
+                    cl.object
+                );
+            }
         }
     }
-    assert_eq!(alarms, 11, "update the decision file with the new count");
+    assert_eq!(alarms, 28, "update the decision file with the new count");
 }
 
 #[test]

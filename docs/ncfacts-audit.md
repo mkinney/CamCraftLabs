@@ -6,15 +6,17 @@ Audit of the first ncfacts export (CamCraftLabs#2) for six controls: `fanuc-0if-
 
 | control | extracted | verified=yes | exported | note reworded | object reworded | note dropped | dropped: unverified | dropped: clean room | held: bulk list | dropped: duplicate | held: no public source |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| fanuc-0if-mc | 1642 | 572 | 468 | 3 | 1 | 0 | 1070 | 0 | 104 | 0 | 0 |
+| fanuc-0if-mc | 1642 | 572 | 485 | 3 | 1 | 0 | 1070 | 0 | 104 | 0 | 0 |
 | grbl | 250 | 235 | 235 | 2 | 0 | 0 | 15 | 0 | 0 | 0 | 0 |
 | haas-ngc-mill | 2700 | 2652 | 2601 | 63 | 11 | 0 | 48 | 9 | 42 | 0 | 0 |
 | linuxcnc | 1430 | 1326 | 1326 | 13 | 6 | 0 | 104 | 0 | 0 | 0 | 0 |
 | sinumerik-840d | 11490 | 11033 | 8855 | 110 | 36 | 0 | 457 | 1546 | 170 | 0 | 462 |
 | tormach-pathpilot | 1413 | 1231 | 1170 | 28 | 9 | 0 | 182 | 61 | 0 | 0 | 0 |
-| **total** | **18925** | **17049** | **14655** | **219** | **63** | **0** | **1876** | **1616** | **316** | **0** | **462** |
+| **total** | **18925** | **17049** | **14672** | **219** | **63** | **0** | **1876** | **1616** | **316** | **0** | **462** |
 
 *extracted*: all facts of the control before the audit. *exported*: lines in `data/ncfacts/<control>.jsonl`. *held: bulk list*: alarm/message-list facts kept out of `data/` (section e). *held: no public source*: facts from a source with no public title or part number, kept out of `data/` (section f). *dropped: duplicate*: two extracted facts that became the same claim (same key, object, source and page) after the source ids were mapped to public titles; one line is kept.
+
+*Addendum (CamCraftLabs#8, 2026-12-07): `fanuc-0if-mc` holds 17 more lines than at the export. They are the individual `alarm_if` claims the generated nc-lint rules rest on, restated in our own words from the reviewed hand-written rules (`rules/fanuc-0if-mc.toml`, same citation B-64697EN/01 pp410-414); the extracted and verified columns are unchanged because these lines did not come from the export. They are not a bulk alarm/message list: the 104 held-out facts of section e stay held out, with their text in the private extraction. See `docs/decisions/8-rules-from-ncfacts-pilot-coverage.md`.*
 
 ## a. Wording (no copied text)
 
