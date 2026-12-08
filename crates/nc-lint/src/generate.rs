@@ -5,7 +5,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use ncfacts::{Fact, Verified};
+use ncfacts::Fact;
 
 pub use crate::generate_spec::{Spec, SpecClaim, SpecRule};
 use crate::rules::{FactRef, RuleSet};
@@ -25,10 +25,12 @@ fn code_key(s: &str) -> (char, i64) {
     parse_code(s).unwrap_or(('?', 0))
 }
 
+/// The claims of one control and predicate that a rule may rest on. Every trust
+/// level counts (CamCraftLabs#2 v1): each names a check the claim passed.
 fn verified<'a>(facts: &'a [Fact], control: &str, predicate: &str) -> Vec<&'a Fact> {
     facts
         .iter()
-        .filter(|f| f.control == control && f.predicate == predicate && f.verified == Verified::Yes)
+        .filter(|f| f.control == control && f.predicate == predicate && f.trust.is_verified())
         .collect()
 }
 
@@ -280,7 +282,7 @@ pub fn drift(set: &RuleSet, facts: &[Fact]) -> Vec<String> {
                     && f.predicate == x.predicate
                     && f.object == x.object
                     && f.pdf_page == x.page
-                    && f.verified == Verified::Yes
+                    && f.trust.is_verified()
             });
             if !found {
                 out.push(format!(

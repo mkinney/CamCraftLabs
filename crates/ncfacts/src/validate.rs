@@ -1,4 +1,4 @@
-//! Key and field rules of ncfacts v0 (docs/ncfacts.md). Our own rules, CamCraftLabs#2.
+//! Key and field rules of ncfacts (docs/ncfacts.md). Our own rules, CamCraftLabs#2.
 
 use crate::fact::Fact;
 
@@ -34,6 +34,31 @@ pub fn check_fact(f: &Fact, file_control: Option<&str>) -> Result<(), String> {
     }
     if f.pdf_page == 0 {
         return Err("pdf_page must be 1 or more".into());
+    }
+    if let Some(p) = f.printed_page
+        && p == 0
+    {
+        return Err("printed_page must be 1 or more".into());
+    }
+    if let Some(u) = &f.url {
+        text("url", u, false)?;
+        if !u.starts_with("https://") {
+            return Err(format!(
+                "url {u:?} is not an https link (only freely published documents)"
+            ));
+        }
+    }
+    if let Some(h) = &f.source_sha256 {
+        text("source_sha256", h, false)?;
+        if h.len() != 64
+            || !h
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+        {
+            return Err(format!(
+                "source_sha256 {h:?} is not 64 lower-case hex characters"
+            ));
+        }
     }
     if !is_date(&f.extracted_at) {
         return Err(format!(

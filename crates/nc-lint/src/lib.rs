@@ -16,6 +16,7 @@ pub mod lane;
 pub mod lane_report;
 pub mod readback;
 pub mod rules;
+pub mod source;
 pub mod state;
 pub mod token;
 
