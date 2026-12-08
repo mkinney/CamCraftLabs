@@ -14,7 +14,7 @@ The smoke test needs Node 22 or later (its built-in WebSocket) and a Google Chro
 
     node crates/nclint-web/web/smoke.mjs target/nclint-web
 
-It checks the three things the manual browser check of CamCraftLabs#96 recorded: the control picker lists every built-in rule set, equal to the engine's own list; the program with seeded faults shows the findings on lines 5 and 6 with document and page; and every control in the picker lints the program. It also fails on any console error or CSP violation, so the page stays upload-free in a real browser.
+It checks the three things the manual browser check of CamCraftLabs#96 recorded: the control picker lists every built-in rule set, equal to the engine's own list; the program with seeded faults shows the findings on lines 5 and 6 with document and page; and every control in the picker lints the program. It also fails on any console error or CSP violation, so the page stays upload-free in a real browser on the paths the smoke test drives.
 
 To look at it, serve the folder with any static server and open it (the page needs `fetch`, so not `file://`):
 

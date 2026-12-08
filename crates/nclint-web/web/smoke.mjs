@@ -11,18 +11,11 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
-import { createServer } from "node:http";
 import { tmpdir } from "node:os";
-import { join, resolve, sep } from "node:path";
+import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { startServer } from "./smoke-server.mjs";
 
-const MIME = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".wasm": "application/wasm",
-  ".nc": "text/plain; charset=utf-8",
-};
 const POLL_MS = 100;
 const READY_MS = 30_000;
 const LIMIT_MS = 150_000;
@@ -65,43 +58,6 @@ function findChrome(flag) {
     `no Google Chrome or Chromium found (tried: ${candidates.join(", ")}); ` +
       "pass --chrome <path> or set CHROME_PATH",
   );
-}
-
-// A static server for the build folder. The .wasm type matters: with a wrong type the page falls
-// back to reading the bytes (docs/nclint-web.md), and this test should see the real path.
-function startServer(dir) {
-  const server = createServer((req, res) => {
-    const pathname = decodeURIComponent(new URL(req.url, "http://smoke").pathname);
-    if (pathname === "/favicon.ico") {
-      res.writeHead(204); // the page has no icon; keep the console clean
-      res.end();
-      return;
-    }
-    const file = resolve(dir, `.${pathname === "/" ? "/index.html" : pathname}`);
-    if (file !== dir && !file.startsWith(dir + sep)) {
-      res.writeHead(403);
-      res.end("forbidden");
-      return;
-    }
-    readFile(file).then(
-      (body) => {
-        res.writeHead(200, {
-          "content-type": MIME[file.slice(file.lastIndexOf("."))] ?? "application/octet-stream",
-          "content-length": body.length,
-        });
-        res.end(body);
-      },
-      () => {
-        res.writeHead(404);
-        res.end("not found");
-      },
-    );
-  });
-  return new Promise((done) => {
-    server.listen(0, "127.0.0.1", () =>
-      done({ server, url: `http://127.0.0.1:${server.address().port}/` }),
-    );
-  });
 }
 
 function launchChrome(chrome) {
@@ -202,10 +158,32 @@ async function main() {
   let ws = null;
   const errors = [];
   const warnings = [];
+  // One cleanup for every ending of the test: close the DevTools socket (an open socket would
+  // keep the process alive), wait for Chrome to exit, then remove the browser profile, so rm
+  // cannot race the browser's own writes (the review of PR #131 found ENOTEMPTY and hangs).
+  let cleanedUp = false;
+  const cleanup = async () => {
+    if (cleanedUp) return;
+    cleanedUp = true;
+    clearTimeout(watchdog);
+    if (ws) ws.close();
+    if (child && child.exitCode === null && child.signalCode === null) {
+      const exited = new Promise((done) => child.once("exit", done));
+      child.kill("SIGKILL");
+      await exited;
+    }
+    server.close();
+    server.closeAllConnections();
+    if (userDataDir) {
+      await rm(userDataDir, { recursive: true, force: true, maxRetries: 5 }).catch((e) =>
+        console.error(`could not remove the browser profile: ${e.message}`),
+      );
+    }
+  };
   const watchdog = setTimeout(() => {
-    if (child) child.kill("SIGKILL");
     console.error(`smoke test timed out after ${LIMIT_MS / 1000} s`);
-    process.exit(1);
+    // Clean up before exiting, but bound the wait so a stuck browser cannot hang the exit too.
+    Promise.race([cleanup(), sleep(5_000)]).finally(() => process.exit(1));
   }, LIMIT_MS);
   try {
     const launched = await launchChrome(chrome);
@@ -338,6 +316,7 @@ async function main() {
           select.dispatchEvent(new Event("change"));
           out.push({
             id: option.value,
+            title: option.textContent,
             status: document.getElementById("status").textContent,
             shown: document.querySelectorAll("#findings li").length,
           });
@@ -352,6 +331,12 @@ async function main() {
     };
     for (const run of runs) {
       assert.match(run.status, DONE, `${run.id}: ${run.status}`);
+      // The status must name the control just selected: without a re-lint a control would pass
+      // on the previous control's result (the review of PR #131).
+      assert.ok(
+        run.status.includes(` for ${run.title}.`),
+        `${run.id}: the status names another control: ${run.status}`,
+      );
       assert.equal(
         run.shown,
         count(run),
@@ -374,13 +359,7 @@ async function main() {
     for (const warning of warnings) console.log(`  warning: ${warning}`);
     console.log("smoke test passed");
   } finally {
-    clearTimeout(watchdog);
-    if (child) child.kill("SIGKILL");
-    if (userDataDir) await rm(userDataDir, { recursive: true, force: true });
-    server.close();
-    server.closeAllConnections();
-    // An open DevTools socket would keep the process alive after a failure.
-    if (ws) ws.close();
+    await cleanup();
   }
 }
 
