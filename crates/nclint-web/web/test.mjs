@@ -88,3 +88,23 @@ test("the page text has the clean-room, no-affiliation and advice notices", asyn
   assert.match(html, /Nothing comes from the code, posts or output of other CAM software/);
   assert.match(html, /Your program stays on your computer/);
 });
+
+test("the smoke server serves the build with the right types and answers a malformed path with 400", async () => {
+  // The smoke test's own static server (web/smoke-server.mjs), pinned here so the CI step keeps
+  // it honest: the .wasm type matters to the page, and a malformed percent-escape must not
+  // throw in the request handler.
+  const { startServer } = await import("./smoke-server.mjs");
+  const { server, url } = await startServer(dir);
+  try {
+    const js = await fetch(new URL("glue.js", url));
+    assert.equal(js.status, 200);
+    assert.ok(js.headers.get("content-type")?.startsWith("text/javascript"), "glue.js type");
+    const wasm = await fetch(new URL("nclint_web.wasm", url));
+    assert.equal(wasm.status, 200);
+    assert.equal(wasm.headers.get("content-type"), "application/wasm", "the wasm type matters");
+    assert.equal((await fetch(new URL("/%E0", url))).status, 400, "a malformed path gives 400");
+  } finally {
+    server.close();
+    server.closeAllConnections();
+  }
+});

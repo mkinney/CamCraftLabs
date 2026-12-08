@@ -1,5 +1,5 @@
-# nc-lint web (CamCraftLabs#27): builds the static page (nc-lint as WebAssembly) and tests it
-# with Node. The build is an artifact only; nothing is deployed from here.
+# nc-lint web (CamCraftLabs#27): builds the static page (nc-lint as WebAssembly), tests it with
+# Node, and smoke-tests it in headless Chrome. The build is an artifact only; nothing is deployed.
 name: nclint-web
 on:
   pull_request:
@@ -20,6 +20,7 @@ permissions:
 jobs:
   page:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -36,6 +37,8 @@ jobs:
         run: sh crates/nclint-web/build.sh target/nclint-web
       - name: Test the built page
         run: node crates/nclint-web/web/test.mjs target/nclint-web
+      - name: Smoke test the page in headless Chrome
+        run: node crates/nclint-web/web/smoke.mjs target/nclint-web
       - uses: actions/upload-artifact@v4
         with:
           name: nclint-web
