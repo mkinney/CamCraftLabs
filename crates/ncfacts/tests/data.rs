@@ -17,9 +17,9 @@ fn committed_data_loads_and_validates() {
     // Per-control counts from the "exported" column of docs/ncfacts-audit.md. A truncated
     // or partly re-exported file fails here; a deliberate change updates both places.
     let want = [
-        ("fanuc-0if-mc", 468),
+        ("fanuc-0if-mc", 485),
         ("grbl", 235),
-        ("haas-ngc-mill", 2601),
+        ("haas-ngc-mill", 2602),
         ("linuxcnc", 1326),
         ("sinumerik-840d", 8855),
         ("tormach-pathpilot", 1170),
