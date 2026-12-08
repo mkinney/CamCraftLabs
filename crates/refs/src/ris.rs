@@ -7,6 +7,7 @@ use std::collections::BTreeMap;
 /// Import RIS text. A record without a known type, a public citation, a title, a year or a publisher
 /// is left out with a reason. Keywords become topics.
 pub fn import_ris(text: &str) -> Result<Imported, String> {
+    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
     let mut out = Imported::default();
     for (index, fields) in parse(text)?.into_iter().enumerate() {
         let number = index + 1;
@@ -78,6 +79,7 @@ fn record_to_ref(fields: &BTreeMap<String, Vec<String>>) -> Result<Ref, String> 
                 "https://doi.org/",
                 "http://doi.org/",
                 "https://dx.doi.org/",
+                "http://dx.doi.org/",
                 "doi:",
             ],
         )

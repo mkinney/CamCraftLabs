@@ -41,6 +41,7 @@ fn entry_to_ref(e: &Entry) -> Result<Ref, String> {
                 "https://doi.org/",
                 "http://doi.org/",
                 "https://dx.doi.org/",
+                "http://dx.doi.org/",
                 "doi:",
             ],
         )

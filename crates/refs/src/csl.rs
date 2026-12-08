@@ -1,5 +1,5 @@
 // CSL-JSON references to and from reference records, written from the public Citation Styles Language JSON schema.
-use crate::identifiers::find_arxiv;
+use crate::identifiers::{find_arxiv, find_isbn};
 use crate::import::{Imported, derive_id, strip_prefix};
 use crate::record::Ref;
 use serde_json::{Value, json};
@@ -7,6 +7,7 @@ use serde_json::{Value, json};
 /// Import a CSL-JSON array or one CSL-JSON item. A record without a public citation, a title, a year
 /// or a publisher is left out with a reason. Keywords become topics.
 pub fn import_csl(text: &str) -> Result<Imported, String> {
+    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
     let value: Value = serde_json::from_str(text).map_err(|e| format!("CSL-JSON: {e}"))?;
     let mut out = Imported::default();
     match value {
@@ -40,6 +41,7 @@ fn item_to_ref(item: &Value) -> Result<Ref, String> {
                 "https://doi.org/",
                 "http://doi.org/",
                 "https://dx.doi.org/",
+                "http://dx.doi.org/",
                 "doi:",
             ],
         )
@@ -54,7 +56,10 @@ fn item_to_ref(item: &Value) -> Result<Ref, String> {
         url.as_deref(),
         doi.is_some(),
     );
-    let isbn = text(item, &["ISBN", "isbn"]);
+    let isbn = text(item, &["ISBN", "isbn"]).and_then(|value| {
+        let labelled = format!("ISBN {value}");
+        find_isbn(std::slice::from_ref(&labelled.as_str()))
+    });
     if doi.is_none() && arxiv.is_none() && isbn.is_none() {
         return Err("no public citation (needs a DOI, arXiv id or ISBN)".into());
     }
@@ -151,6 +156,9 @@ fn author_text(value: &Value) -> Option<String> {
     if let Some(name) = value.as_str() {
         return Some(name.trim().to_string());
     }
+    if let Some(literal) = text(value, &["literal"]) {
+        return Some(literal);
+    }
     let family = text(value, &["family"])?;
     let given = text(value, &["given"]).unwrap_or_default();
     if given.is_empty() {
@@ -164,9 +172,16 @@ fn year(item: &Value) -> Option<u32> {
     let issued = get(item, &["issued"])?;
     if let Some(parts) = issued.get("date-parts").and_then(Value::as_array) {
         let first = parts.first()?.as_array()?.first()?;
-        return first.as_u64().and_then(|year| u32::try_from(year).ok());
+        if let Some(year) = first.as_u64().and_then(|year| u32::try_from(year).ok()) {
+            return Some(year);
+        }
+        return first.as_str().and_then(year_in);
     }
-    issued.as_str().and_then(year_in)
+    issued
+        .as_str()
+        .map(str::to_string)
+        .or_else(|| text(issued, &["raw", "literal"]))
+        .and_then(|value| year_in(&value))
 }
 
 fn year_in(value: &str) -> Option<u32> {
@@ -288,7 +303,7 @@ fn csl_type(kind: &str) -> &'static str {
         "preprint" | "report" => "report",
         "proceedings" => "paper-conference",
         "thesis" => "thesis",
-        _ => "report",
+        _ => "misc",
     }
 }
 

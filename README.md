@@ -228,7 +228,7 @@ target/release/refs merge a.jsonl b.jsonl > merged.jsonl # by DOI, arXiv id or I
 target/release/refs audit data/refs/refs.jsonl           # clean room, private data, citations, copied text (exit 1 on a finding)
 ```
 
-Use your own library with [docs/bring-your-own-library.md](docs/bring-your-own-library.md). Fields and rules: [docs/refs.md](docs/refs.md). Formula extraction with page citations stays separate (CamCraftLabs#94).
+Use your own library with [docs/bring-your-own-library.md](docs/bring-your-own-library.md). Fields and rules: [docs/refs.md](docs/refs.md). Formula extraction with page citations stays separate (CamCraftLabs#134).
 
 ### review-card and review-tui
 

@@ -4,11 +4,13 @@ CamCraftLabs keeps citations and facts, not documents. You can keep papers, book
 
 ## Keep the documents local
 
-Build `refs` from a clone of this repository. `ncfacts-extract` is the Python tool under `tools/ncfacts-extract`; run it from that folder with `python3 -m ncfacts_extract`, or install it with your usual Python tooling:
+Build `refs` from a clone of this repository:
 
 ```sh
 cargo build --release -p refs
 ```
+
+`ncfacts-extract` is the Python tool under `tools/ncfacts-extract`; run it from that folder with `python3 -m ncfacts_extract`, or install it with your usual Python tooling.
 
 Point them at a folder outside the clone, for example `~/library/machining/`. The `refs` commands read BibTeX, RIS, CSL-JSON or PDF files and write refs JSONL to stdout. Redirect that output to a file in your own folder:
 
@@ -28,7 +30,7 @@ Control facts about a machine or control go through `ncfacts-extract`; the forma
 Merge your sets when they overlap. The merge key is the DOI, else the arXiv id, else the ISBN; disagreeing claims are both kept and named:
 
 ```sh
-target/release/refs merge papers.jsonl standards.jsonl > ~/library/machining/merged.jsonl
+target/release/refs merge ~/library/machining/papers.jsonl ~/library/machining/standards.jsonl > ~/library/machining/merged.jsonl
 target/release/refs audit ~/library/machining/merged.jsonl
 ```
 
@@ -58,4 +60,4 @@ target/release/refs export-csl data/refs/refs.jsonl > ~/library/shared.csl.json
 
 The published set holds open-access publications only. A closed book, a vendor document or a manual can stay in your local library and still be cited as metadata; whether its citation belongs in the shared file is a question for the pull request, not for the import tool.
 
-Formula extraction with page citations is a separate design task (CamCraftLabs#94). Until it lands, write a formula fact by hand in `data/formulas/formulas.jsonl` with the source and page, in our own notation, and let the formula tests check it.
+Formula extraction with page citations is a separate design task (CamCraftLabs#134). Until it lands, write a formula fact by hand in `data/formulas/formulas.jsonl` with the source and page, in our own notation, and let the formula tests check it.
