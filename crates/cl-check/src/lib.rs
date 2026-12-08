@@ -5,6 +5,7 @@
 //! (OpenCAMLib, CAMotics) run as external programs in a throwaway container.
 
 pub mod advice;
+pub mod axis_report;
 pub mod camotics;
 pub mod case;
 pub mod cl;

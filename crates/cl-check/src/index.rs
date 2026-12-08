@@ -1,4 +1,4 @@
-//! Indexed (3+2 and 4th-axis) work: the tool axis that the rotary words of a
+//! Indexed tilt-head 3+2 work: the tool axis that the rotary words of a
 //! posted program set, and the rotation that takes the part into the tool
 //! frame, where the 3-axis drop-cutter check runs unchanged. Source: our own
 //! design; the rotary axes and their order come from the machine in the
@@ -6,6 +6,9 @@
 //! (Rodrigues) from any linear-algebra text.
 
 use serde_json::Value;
+
+use crate::case::Op;
+use crate::findings;
 
 pub type Mat = [[f64; 3]; 3];
 
@@ -106,6 +109,17 @@ pub fn apply(m: &Mat, p: [f64; 3]) -> [f64; 3] {
     [row(&m[0]), row(&m[1]), row(&m[2])]
 }
 
+/// Turns a point from a tool frame back into the part frame. The frame is a
+/// rotation, so its transpose is its inverse.
+pub fn to_part(frame: &Mat, p: [f64; 3]) -> [f64; 3] {
+    let transpose = [
+        [frame[0][0], frame[1][0], frame[2][0]],
+        [frame[0][1], frame[1][1], frame[2][1]],
+        [frame[0][2], frame[1][2], frame[2][2]],
+    ];
+    apply(&transpose, p)
+}
+
 /// The rotation that takes the unit tool `axis` to +Z (the minimal one). A
 /// round cutter does not care how it spins about its own axis, so the axis
 /// is all that the drop-cutter check needs.
@@ -163,6 +177,8 @@ pub struct AxisMismatch {
     /// The NC line of the block that turns the head to this axis.
     pub line: usize,
     pub op: usize,
+    /// The end point of that block, in the part frame.
+    pub at: [f64; 3],
     pub nc_axis: [f64; 3],
     pub cl_axis: [f64; 3],
     pub degrees: f64,
@@ -197,12 +213,39 @@ pub fn axis_mismatches(nc: &[crate::Move], cl: &[crate::Move], tol_deg: f64) -> 
         out.push(AxisMismatch {
             line: nc[first].line,
             op: m.op,
+            at: nc[first].to,
             nc_axis: m.axis,
             cl_axis: c.axis,
             degrees,
         });
     }
     out
+}
+
+/// The OpenCAMLib argv and the first cutter index of each operation. The
+/// script takes one cutter per grow level; the indices are relative to the
+/// first cutter, after the script, frame and mesh arguments.
+pub fn oracle_args(
+    script: &str,
+    mesh: &str,
+    frame: &Mat,
+    ops: &[Op],
+    levels: u32,
+) -> (Vec<String>, Vec<usize>) {
+    let flat: Vec<String> = frame.iter().flatten().map(|v| format!("{v:.12}")).collect();
+    let mut args = vec![
+        script.to_string(),
+        format!("--frame={}", flat.join(",")),
+        mesh.to_string(),
+    ];
+    let mut first = Vec::with_capacity(ops.len());
+    for o in ops {
+        first.push(args.len() - 3);
+        for g in findings::grow_levels(o.stock_to_leave, levels) {
+            args.push(o.cutter_spec(g));
+        }
+    }
+    (args, first)
 }
 
 /// The angle in degrees between two unit axes.

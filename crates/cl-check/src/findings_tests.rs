@@ -14,6 +14,7 @@ fn tol() -> Tolerances {
         envelope_grid: 0.2,
         envelope_dilate: 0.3,
         cluster: 1.0,
+        axis_degrees: 0.01,
     }
 }
 

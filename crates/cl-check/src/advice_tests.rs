@@ -17,6 +17,7 @@ fn tol() -> Tolerances {
         envelope_grid: 0.2,
         envelope_dilate: 0.3,
         cluster: 1.0,
+        axis_degrees: 0.01,
     }
 }
 
@@ -89,7 +90,12 @@ fn every_rule_seeded_case_renders_all_fields() {
             assert!(out.contains(&f.what), "{out}");
             assert!(out.contains(&f.why.text), "{out}");
             assert!(out.contains(f.severity.label()), "{out}");
-            assert!(out.contains("0.123 mm"), "{out}");
+            let measured = if kind == Kind::AxisMismatch {
+                "0.123 deg"
+            } else {
+                "0.123 mm"
+            };
+            assert!(out.contains(measured), "{out}");
             assert!(out.contains("docs/clcheck-report.md"), "{out}");
             assert!(out.contains("X1.000 Y2.000 Z-3.000"), "{out}");
             for s in &f.suggestions {
@@ -133,6 +139,25 @@ fn limit_is_the_tolerance_that_decided() {
     let s = seed(Kind::SimGouge).to_shared(&c, &tol(), Origin::Sim, "seed.nc");
     assert_eq!(s.location.file, None);
     assert_eq!(s.why.limit.as_deref(), Some("0.100 mm"));
+}
+
+#[test]
+fn axis_mismatch_reports_degrees_and_its_nc_line() {
+    let f = seed(Kind::AxisMismatch).to_shared(&case(), &tol(), Origin::Nc, "seed.nc");
+    assert_eq!(f.rule_id, "CLCHECK-AXIS-MISMATCH");
+    assert_eq!(f.location.line, Some(42));
+    assert_eq!(
+        f.why.measured.as_deref(),
+        Some("0.123 deg from the CL tool axis")
+    );
+    assert_eq!(f.why.limit.as_deref(), Some("0.010 deg"));
+    assert!(
+        f.location
+            .detail
+            .as_deref()
+            .unwrap()
+            .contains("axis error at")
+    );
 }
 
 #[test]

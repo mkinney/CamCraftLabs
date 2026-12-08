@@ -25,8 +25,10 @@ the part, the stock and the tool. The case file names the machine (.mch), the
 program, the part mesh, the tool and the fixtures (pilot/clcheck/multiaxis/).
 
 Runs, per case: the drop-cutter check of the posted NC program, the same
-check of CamCraft's CL moves (--no-cl skips it), and the CAMotics cut-stock
-check (--no-sim skips it). The containers must be up (pilot/clcheck/containers.sh).
+check of CamCraft's CL moves (--no-cl skips that oracle run; an indexed case
+still reads the CL axes for the posted-axis comparison), and the CAMotics
+cut-stock check (--no-sim skips it). The containers must be up
+(pilot/clcheck/containers.sh).
 Prints the brief report (the default), or with --format each finding in the
 shared form (what, why, severity, suggestions, rule id) as text, Markdown or
 JSON; --json also writes the JSON report. Exit status 1
