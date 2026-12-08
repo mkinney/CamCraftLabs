@@ -137,9 +137,15 @@ def run_project(cli, audit, project, projects_dir, work_dir, control):
     # directories; the driver makes them.
     os.makedirs(os.path.dirname(nc_path) or ".", exist_ok=True)
     os.makedirs(os.path.dirname(saved) or ".", exist_ok=True)
-    out = {"project": rel, "generate": None, "post": None, "save": None,
+    out = {"project": rel, "open": None, "generate": None, "post": None, "save": None,
            "audit_nc": None, "audit_project": None}
-    cli.tool("open_project", {"path": project, "read_only": True})
+    # A project CamCraft cannot open stops here: every later call would act
+    # on the project still open from the loop before, and record its results
+    # under this project's name.
+    err = tool_error(cli.tool("open_project", {"path": project, "read_only": True}))
+    out["open"] = {"ok": err is None, "message": err}
+    if err is not None:
+        return out
     generated = cli.tool("generate", {})
     err = tool_error(generated)
     out["generate"] = {"ok": err is None, "message": err}
@@ -274,6 +280,8 @@ def main(argv=None):
 def project_failed(r):
     """True when the run itself failed for a project (not when CamCraft
     refused the post: that is a recorded verdict, not a driver failure)."""
+    if not (r.get("open") and r["open"]["ok"]):
+        return True
     if not (r["generate"] and r["generate"]["ok"]):
         return True
     if not (r["save"] and r["save"]["ok"]):
@@ -289,6 +297,11 @@ def summary(record):
         lines += [f"Build: {record['note']}", ""]
     lines += [f"camcraft-cli: {record['camcraft_cli']}", f"control: {record['control']}", ""]
     for r in record["projects"]:
+        opened = r.get("open")
+        if not (opened and opened["ok"]):
+            lines.append(f"== {r['project']} (open failed: "
+                         f"{opened['message'] if opened else 'not opened'})")
+            continue
         post = r["post"]
         post_txt = "posted" if post and post["ok"] else f"post refused: {post['message'] if post else 'not posted'}"
         lines.append(f"== {r['project']} ({post_txt})")

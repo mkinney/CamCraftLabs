@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """A stub `camcraft-cli mcp` for the driver's unit tests: the same JSON-RPC
 stdio protocol, canned answers. `STUB_POST_MODE=refuse` makes `post` fail
-like a refused post; every call is appended to `STUB_LOG` as one JSON line."""
+like a refused post; `STUB_OPEN_REFUSE=<text>` makes `open_project` fail
+for a path that contains the text; every call is appended to `STUB_LOG` as one JSON line."""
 
 import json
 import os
@@ -36,7 +37,12 @@ def main():
             name = params.get("name")
             arguments = params.get("arguments", {})
             log({"tool": name, "arguments": arguments})
-            if name == "post" and os.environ.get("STUB_POST_MODE") == "refuse":
+            refuse_open = os.environ.get("STUB_OPEN_REFUSE")
+            if name == "open_project" and refuse_open and refuse_open in arguments.get("path", ""):
+                result = {"content": [{"type": "text",
+                                       "text": "open_project: stub cannot open"}],
+                          "isError": True}
+            elif name == "post" and os.environ.get("STUB_POST_MODE") == "refuse":
                 result = {"content": [{"type": "text",
                                        "text": "post: post blocked - stub refusal"}],
                           "isError": True}

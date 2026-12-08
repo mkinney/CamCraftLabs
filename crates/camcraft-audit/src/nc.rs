@@ -4,9 +4,10 @@
 //! CamCraft's posts write them; `(...)` and `;` to end of line are
 //! comments, and words are case-insensitive). Our own reader for the
 //! audit's own posted-output checks; the same public standard cl-check's
-//! reader implements. An R arc is read as the straight chord to its end
-//! (the catalog posts use I/J; the chord only shortens a time estimate a
-//! little). Moves to machine home (G28/G30/G53) end the current position.
+//! reader implements. An R arc gets its centre from R (R > 0 the arc of
+//! 180 degrees or less, R < 0 the longer one); an R that fits no arc (too
+//! short for the chord, or a full circle) makes the program not exact.
+//! Moves to machine home (G28/G30/G53) end the current position.
 //! A program that holds anything this reader does not model - a canned
 //! cycle (G73, G74, G76, G81-G89), a plane other than G17 (G18/G19), a G
 //! word it does not know, or a G word with a decimal (G91.1, G43.1) - is
@@ -146,15 +147,19 @@ pub fn read(text: &str) -> Program {
             continue;
         }
         let from = pos.unwrap_or([0.0; 3]);
-        let arc = (motion >= 2).then(|| {
-            (
-                [
-                    from[0] + d.get(&'I').copied().unwrap_or(0.0),
-                    from[1] + d.get(&'J').copied().unwrap_or(0.0),
-                ],
-                motion == 3,
-            )
-        });
+        let ccw = motion == 3;
+        let r_form = !moved('I') && !moved('J');
+        let center = match d.get(&'R') {
+            Some(r) if motion >= 2 && r_form => r_center(from, to, *r, ccw),
+            _ => Some([
+                from[0] + d.get(&'I').copied().unwrap_or(0.0),
+                from[1] + d.get(&'J').copied().unwrap_or(0.0),
+            ]),
+        };
+        if center.is_none() {
+            out.exact = false;
+        }
+        let arc = (motion >= 2).then(|| (center.unwrap_or([from[0], from[1]]), ccw));
         out.moves.push(NcMove {
             line,
             op: op.clone(),
@@ -167,6 +172,25 @@ pub fn read(text: &str) -> Program {
         pos = Some(to);
     }
     out
+}
+
+/// The centre of an R-form arc in G17 (RS-274: R > 0 takes the arc of 180
+/// degrees or less, R < 0 the longer one). None when no arc fits: an R
+/// shorter than half the chord (beyond rounding), or a full circle.
+fn r_center(from: [f64; 3], to: [f64; 3], r: f64, ccw: bool) -> Option<[f64; 2]> {
+    let (dx, dy) = (to[0] - from[0], to[1] - from[1]);
+    let chord = dx.hypot(dy);
+    let h2 = r * r - chord * chord / 4.0;
+    if chord < 1e-9 || h2 < -1e-3 {
+        return None;
+    }
+    // Left of the chord for a short CCW arc; right for a short CW one.
+    let side = if ccw == (r > 0.0) { 1.0 } else { -1.0 };
+    let h = side * h2.max(0.0).sqrt() / chord;
+    Some([
+        (from[0] + to[0]) / 2.0 - dy * h,
+        (from[1] + to[1]) / 2.0 + dx * h,
+    ])
 }
 
 /// The `O` word of a line, when the line starts with one.
@@ -311,6 +335,31 @@ mod tests {
         assert_eq!(p.moves.len(), 2);
         assert_eq!(p.moves[0].to, [5.0, 0.0, 0.0]);
         assert_eq!(p.moves[1].to, [5.0, 0.0, 0.0]);
+    }
+
+    #[test]
+    fn an_r_arc_gets_its_centre_from_r() {
+        // RS-274: R > 0 is the arc of 180 degrees or less, R < 0 the longer
+        // one; G2 runs clockwise, G3 counter-clockwise.
+        let p = read("G00 X0. Y0. Z0.\nG03 X100. Y0. R50. F600.\nG02 X110. Y0. R5.\n");
+        assert!(p.exact);
+        assert_eq!(p.moves[0].arc.map(|a| a.0), Some([50.0, 0.0]));
+        let c = p.moves[1].arc.map(|a| a.0).unwrap_or([0.0; 2]);
+        assert!((c[0] - 105.0).abs() < 1e-9 && c[1].abs() < 1e-9, "{c:?}");
+        let p = read("G00 X0. Y0. Z0.\nG02 X6. Y0. R5.\nG02 X0. Y0. R-5.\n");
+        let c = p.moves[0].arc.map(|a| a.0).unwrap_or([0.0; 2]);
+        assert!(
+            (c[0] - 3.0).abs() < 1e-9 && (c[1] + 4.0).abs() < 1e-9,
+            "{c:?}"
+        );
+        let c = p.moves[1].arc.map(|a| a.0).unwrap_or([0.0; 2]);
+        assert!(
+            (c[0] - 3.0).abs() < 1e-9 && (c[1] + 4.0).abs() < 1e-9,
+            "{c:?}"
+        );
+        // An R too small for the chord, or an R full circle, is not exact.
+        assert!(!read("G00 X0. Y0. Z0.\nG02 X10. Y0. R2.\n").exact);
+        assert!(!read("G00 X0. Y0. Z0.\nG02 X0. Y0. R2.\n").exact);
     }
 
     #[test]

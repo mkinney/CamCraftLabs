@@ -112,6 +112,31 @@ class DriverTest(unittest.TestCase):
         self.assertEqual(len(audited), 1)
         self.assertNotIn("nc", audited[0]["arguments"])
 
+    def test_a_project_that_does_not_open_is_failed_and_skipped(self):
+        # `a` opens; `b` does not. Without the check, the driver would
+        # generate, post, save and audit `a` again under `b`'s name.
+        make_projects(self.projects, ["a.camproj", "b.camproj"])
+        log = os.path.join(self.root, "log.jsonl")
+        proc = self.drive({"STUB_LOG": log, "STUB_OPEN_REFUSE": "b.camproj"})
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        with open(os.path.join(self.out, "pr-build.json")) as fh:
+            record = json.load(fh)
+        a, b = record["projects"]
+        self.assertTrue(a["open"]["ok"])
+        self.assertTrue(a["audit_project"]["ok"])
+        self.assertFalse(b["open"]["ok"])
+        self.assertIn("stub cannot open", b["open"]["message"])
+        for step in ("generate", "post", "save", "audit_nc", "audit_project"):
+            self.assertIsNone(b[step], step)
+        with open(os.path.join(self.out, "pr-build.txt")) as fh:
+            self.assertIn("open failed: open_project: stub cannot open", fh.read())
+        # Nothing ran after the failed open: the last call is that open.
+        with open(log) as fh:
+            calls = [json.loads(line) for line in fh]
+        self.assertEqual(calls[-1]["tool"], "open_project")
+        self.assertTrue(calls[-1]["arguments"]["path"].endswith("b.camproj"))
+        self.assertEqual(len([c for c in calls if c["tool"] == "generate"]), 1)
+
     def test_a_failing_audit_fails_the_project(self):
         make_projects(self.projects, ["a.camproj"])
         proc = self.drive({"STUB_AUDIT_MODE": "error"})

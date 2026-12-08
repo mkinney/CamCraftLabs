@@ -114,3 +114,18 @@ below, each with the reason it waits.
 **Dropped.** Modelling the canned cycles and the decimal G words in the reader (the checks are efficiency checks; turning them off is sound, modelling is a larger reader with its own fault surface). Taking the harness from the case file when the server has none (the default is the pilot's own harness, so the operator's is always known). Relativising the `source` of every finding (only the posted source carries the work path; the others cite the project's own data or the manual).
 
 **Cost to change.** Low: the harness is one comparison in `audit_toolpath::run`; the guards are one term each in `posted::check`; the reader keeps G values scaled by 10.
+
+## CamCraftLabs#19 - third review round: R arcs, the multi-`wcs` test, the driver's open check (review fix)
+
+**Decided.**
+
+- An R-form arc (G2/G3 with `R` and no `I`/`J`) gets its centre from R (RS-274: `R > 0` the arc of 180 degrees or less, `R < 0` the longer one). Before, its centre was the start point, so the arc had zero length, counted as no cut time, and a program of R arcs could report a false `PRJ-NC-02`. An R that fits no arc (shorter than half the chord beyond 0.001 mm, or start equal to end) makes the program not exact, so the posted checks stay off. A reader test checks the centres of a short and a long arc in each direction; a posted test times one program in its `I`/`J` and its `R` form and expects no finding from either.
+- `a_two_setup_project_is_left_alone` writes the stock rotation as a 4-value quaternion, so the stock is read and the `multi_wcs` term is the only guard that can stop the checks; the test asserts both. With the term removed, it fails.
+- `run_pr_build.py` reads the answer of `open_project`. A refused open is recorded (`open: {ok: false, message}`), the project is skipped (no generate, post, save or audit), and it counts as a failed project. Before, the later calls ran on the project still open from the loop before, and its results were recorded under the failed project's name. A stub case checks this.
+- `posted.rs`'s tests moved to `posted_tests.rs` (the `cl-check` pattern), so the file is under the 400-line limit.
+
+**Why.** Each one was a false result: a false finding (R arcs), a test that passed without the guard it pinned, and a false clean in the recorded run.
+
+**Dropped.** Making every R-arc program not exact (the reviewer's other option): R arcs are common in posts, and computing the centre keeps the checks on for them at the cost of one small function.
+
+**Cost to change.** Low: `nc::r_center` is one function; the driver check is one call.
