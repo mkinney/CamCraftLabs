@@ -1,5 +1,6 @@
 //! The TUI driven with keys over cards that review-card built (CamCraftLabs#31).
-//! The PRs here are made-up fixtures, not CamCraft PRs.
+//! The fixtures below are made-up PRs; the recorded set of real waiting CamCraft
+//! PRs under tests/fixtures/cards is driven by tests/recorded.rs.
 
 use std::path::{Path, PathBuf};
 
@@ -45,6 +46,8 @@ fn fixture(tag: &str) -> PathBuf {
             head_tree: &h,
             pr_json: Some(&json),
             lint: None,
+            formula_findings: None,
+            formula_findings_base: None,
         })
         .expect("build");
         write(&card_dir(&dir, pr, &hd), &c, &diffs).expect("write");
@@ -272,6 +275,8 @@ fn a_batch_over_the_cap_is_refused_before_the_confirmation() {
             head_tree: &base,
             pr_json: Some(json),
             lint: None,
+            formula_findings: None,
+            formula_findings_base: None,
         })
         .expect("build");
         write(&card_dir(&dir, pr, &hd), &c, &d).expect("write");
@@ -340,6 +345,8 @@ fn toolpath_view_titles_with_the_program_path_and_names_an_empty_side() {
         head_tree: &h,
         pr_json: None,
         lint: None,
+        formula_findings: None,
+        formula_findings_base: None,
     })
     .expect("build");
     write(&card_dir(&dir, 31, &hd), &c, &diffs).expect("write");

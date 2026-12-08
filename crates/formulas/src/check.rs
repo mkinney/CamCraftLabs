@@ -262,5 +262,63 @@ pub fn findings(list: &[Comparison], tol: f64) -> Result<Vec<Finding>, String> {
     Ok(out)
 }
 
+/// The CamCraft function a formula finding names, from its location detail
+/// (`CamCraft function <function>, worst input <input>`, the form [`finding`]
+/// writes). A card matches a finding against its baseline by rule id plus this
+/// function: one rule covers more than one function, so the rule id alone is
+/// not a key. An error when the finding does not carry the form: the report
+/// then is not one of these findings, and the caller fails rather than guesses.
+pub fn camcraft_fn_of(f: &Finding) -> Result<&str, String> {
+    let detail = f
+        .location
+        .detail
+        .as_deref()
+        .ok_or_else(|| format!("{}: no location detail", f.rule_id))?;
+    let rest = detail.strip_prefix("CamCraft function ").ok_or_else(|| {
+        format!(
+            "{}: location detail names no CamCraft function: `{detail}`",
+            f.rule_id
+        )
+    })?;
+    let (func, _) = rest.split_once(", worst input ").ok_or_else(|| {
+        format!(
+            "{}: location detail carries no worst input: `{detail}`",
+            f.rule_id
+        )
+    })?;
+    if func.is_empty() {
+        return Err(format!(
+            "{}: empty CamCraft function in `{detail}`",
+            f.rule_id
+        ));
+    }
+    Ok(func)
+}
+
+/// The relative difference a formula finding measured, from its `why.measured`
+/// (`relative difference <number> (worst of <n> inputs)`, the form [`finding`]
+/// writes). A card compares it with the baseline's measurement of the same
+/// rule and function: `also at the base` holds only when this difference is no
+/// larger than the baseline's. An error when the finding does not carry the
+/// form, as in [`camcraft_fn_of`].
+pub fn measured_rel_of(f: &Finding) -> Result<f64, String> {
+    let m = f
+        .why
+        .measured
+        .as_deref()
+        .ok_or_else(|| format!("{}: no measured value", f.rule_id))?;
+    let num = m
+        .strip_prefix("relative difference ")
+        .and_then(|r| r.split_whitespace().next())
+        .ok_or_else(|| {
+            format!(
+                "{}: measured value is no relative difference: `{m}`",
+                f.rule_id
+            )
+        })?;
+    num.parse()
+        .map_err(|_| format!("{}: measured value is no number: `{num}`", f.rule_id))
+}
+
 #[cfg(test)]
 mod tests;

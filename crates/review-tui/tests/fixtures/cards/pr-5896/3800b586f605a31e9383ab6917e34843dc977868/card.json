@@ -1,0 +1,4398 @@
+{
+  "schema": 1,
+  "pr": 5896,
+  "head": "3800b586f605a31e9383ab6917e34843dc977868",
+  "base": "bd4890b60b1e797a082f8aaac455b40681c7a836",
+  "risk": "A",
+  "counts": {
+    "total": 477,
+    "identical": 477,
+    "changed": 0,
+    "added": 0,
+    "removed": 0
+  },
+  "outputs": [
+    {
+      "path": "crates/app/tests/golden/adaptive2d_trochoidal_island.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/adaptive2d_trochoidal_l_shape.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/adaptive2d_trochoidal_pocket_face.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/adaptive2d_trochoidal_wide.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/arc_planes.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/circular_ramp_stay_down.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/circular_ring_arcs.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/contour_bore_arc_entry.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/contour_disc_hole.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/contour_plate_with_hole.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/contour_plate_with_hole_blended.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/contour_start_point.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/contour_tangential_lead.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/drill_peck.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/drill_plate.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/face_square_40x40.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/face_square_40x40_blended.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/face_square_40x40_stepped.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/face_start_exit.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/finish3d_contour_plateau.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/finish3d_project_dome.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/finish3d_radial_dome.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/finish3d_ramp_parallel_plateau.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/finish3d_scallop_plateau.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/finish3d_spiral_plateau.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/finish3d_waterline_cone.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/hole_order_bore.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/hole_order_drill.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/hole_order_thread.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/kernel_pocket2d_fig8_rings_outside.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/kernel_pocket2d_fig8_waterline_auto.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/kernel_pocket2d_fig8_waterline_inside.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/kernel_pocket2d_fig8_waterline_outside.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/kernel_pocket2d_fig8_zigzag.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/agie-native/CCSEP20.ISO",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/agie-native/CCSEP20.SBL",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/agie-native/CCSEP20.SBR",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/agie-native/CIRCLE20.ISO",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/agie-native/DUODI201.ISO",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/agie-native/DUODI202.ISO",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/agie-native/FINE20.ISO",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/agie-native/FINE20.SBL",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/agie-native/FINE20.SBR",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/agie-native/RACE20.ISO",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/agie-native/REENT20.ISO",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/agie-native/ROUND20.ISO",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/agie-native/THREEARC.ISO",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/agie-native/TRIO201.ISO",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/agie-native/TRIO202.ISO",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/agie-native/TRIO203.ISO",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/arc_planes.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/carvera/contour_disc_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/carvera/contour_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/carvera/contour_tangential_lead.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/carvera/drill_peck.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/carvera/drill_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/carvera/face_square_40x40.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/carvera/face_square_40x40_stepped.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/carvera/pocket_waterline_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/carvera/pocket_zigzag_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/carvera/slot_fullwidth_centerline.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/carvera/slot_wide_channel_rows.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/carvera/trace_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/carvera/two_tool_pocket.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/contour_control_comp.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/contour_disc_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/contour_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/contour_tangential_lead.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/contour_wear_comp.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/doosan-dnm/contour_disc_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/doosan-dnm/contour_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/doosan-dnm/contour_tangential_lead.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/doosan-dnm/drill_peck.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/doosan-dnm/drill_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/doosan-dnm/face_square_40x40.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/doosan-dnm/face_square_40x40_stepped.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/doosan-dnm/pocket_waterline_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/doosan-dnm/pocket_zigzag_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/doosan-dnm/slot_fullwidth_centerline.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/doosan-dnm/slot_wide_channel_rows.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/doosan-dnm/tap_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/doosan-dnm/trace_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/drill_peck.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/drill_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/face_square_40x40.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/face_square_40x40_stepped.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/fanuc-lathe/axial_drill.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/fanuc-lathe/c_axis_helix.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/fanuc-lathe/c_axis_unwind.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/fanuc-lathe/facing.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/fanuc-lathe/facing_css.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/fanuc-lathe/groove_part.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/fanuc-lathe/profile_rough_finish.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/fanuc-lathe/thread_g32_dips.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/fanuc-lathe/thread_g76.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/fanuc-lathe/thread_g76_area.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/fanuc/probe_bore_centre.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/fanuc/probe_corner.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/fanuc/probe_corner_negative.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/fanuc/probe_edge_negative_x.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/fluidnc/contour_disc_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/fluidnc/contour_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/fluidnc/contour_tangential_lead.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/fluidnc/drill_peck.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/fluidnc/drill_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/fluidnc/face_square_40x40.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/fluidnc/face_square_40x40_stepped.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/fluidnc/pocket_waterline_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/fluidnc/pocket_zigzag_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/fluidnc/slot_fullwidth_centerline.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/fluidnc/slot_wide_channel_rows.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/fluidnc/trace_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/g-edm/wire_dxf_die_circle.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/g-edm/wire_dxf_die_circle_arc_lead.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/g-edm/wire_dxf_punch_fillet.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/g-edm/wire_slug_punch.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grbl-laser/laser_holed_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grbl/contour_disc_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grbl/contour_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grbl/contour_tangential_lead.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grbl/drill_peck.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grbl/drill_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grbl/face_square_40x40.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grbl/face_square_40x40_stepped.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grbl/pocket_waterline_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grbl/pocket_zigzag_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grbl/shapeoko_5_pro_4x4_two_tool.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grbl/slot_fullwidth_centerline.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grbl/slot_wide_channel_rows.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grbl/trace_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grblhal/altmill_4x4_two_tool.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grblhal/altmill_4x4_two_tool_inch.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grblhal/contour_disc_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grblhal/contour_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grblhal/contour_tangential_lead.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grblhal/drill_peck.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grblhal/drill_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grblhal/face_square_40x40.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grblhal/face_square_40x40_stepped.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grblhal/pocket_waterline_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grblhal/pocket_zigzag_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grblhal/slot_fullwidth_centerline.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grblhal/slot_wide_channel_rows.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/grblhal/trace_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/haas/arc_planes.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/haas/contour_control_comp.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/haas/contour_disc_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/haas/contour_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/haas/contour_tangential_lead.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/haas/contour_wear_comp.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/haas/drill_peck.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/haas/drill_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/haas/face_square_40x40.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/haas/face_square_40x40_stepped.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/haas/pocket_waterline_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/haas/pocket_zigzag_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/haas/probe_bore_centre.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/haas/slot_fullwidth_centerline.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/haas/slot_wide_channel_rows.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/haas/tap_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/haas/trace_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/heidenhain/arc_planes.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/heidenhain/contour_disc_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/heidenhain/contour_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/heidenhain/contour_tangential_lead.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/heidenhain/drill_peck.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/heidenhain/drill_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/heidenhain/face_square_40x40.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/heidenhain/face_square_40x40_stepped.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/heidenhain/pocket_waterline_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/heidenhain/pocket_zigzag_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/heidenhain/slot_fullwidth_centerline.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/heidenhain/slot_wide_channel_rows.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/heidenhain/tap_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/heidenhain/trace_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/inch/doosan-dnm/contour_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/inch/doosan-dnm/drill_peck.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/inch/fanuc-lathe/axial_drill.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/inch/fanuc-lathe/facing.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/inch/fanuc-lathe/groove_part.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/inch/fanuc-lathe/profile_rough_finish.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/inch/fanuc-lathe/thread_g32.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/inch/fanuc-lathe/thread_g32_dips.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/inch/fanuc-lathe/thread_g76.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/inch/fanuc/contour_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/inch/fanuc/drill_peck.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/inch/haas/contour_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/inch/haas/drill_peck.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/inch/mazak/contour_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/inch/mazak/drill_peck.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/inch/sinumerik/contour_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/inch/sinumerik/drill_peck.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/inch/tormach/contour_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/inch/tormach/drill_peck.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/inverted/fanuc_x.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/inverted/haas_x.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/linuxcnc/contour_disc_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/linuxcnc/contour_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/linuxcnc/contour_tangential_lead.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/linuxcnc/drill_peck.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/linuxcnc/drill_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/linuxcnc/face_square_40x40.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/linuxcnc/face_square_40x40_stepped.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/linuxcnc/pocket_waterline_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/linuxcnc/pocket_zigzag_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/linuxcnc/slot_fullwidth_centerline.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/linuxcnc/slot_wide_channel_rows.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/linuxcnc/trace_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mach3/contour_disc_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mach3/contour_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mach3/contour_tangential_lead.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mach3/drill_peck.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mach3/drill_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mach3/face_square_40x40.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mach3/face_square_40x40_stepped.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mach3/pocket_waterline_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mach3/pocket_zigzag_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mach3/slot_fullwidth_centerline.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mach3/slot_wide_channel_rows.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mach3/trace_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mach4/contour_disc_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mach4/contour_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mach4/contour_tangential_lead.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mach4/drill_peck.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mach4/drill_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mach4/face_square_40x40.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mach4/face_square_40x40_stepped.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mach4/pocket_waterline_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mach4/pocket_zigzag_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mach4/slot_fullwidth_centerline.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mach4/slot_wide_channel_rows.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mach4/tap_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mach4/trace_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mazak/arc_planes.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mazak/contour_control_comp.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mazak/contour_disc_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mazak/contour_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mazak/contour_tangential_lead.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mazak/contour_wear_comp.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mazak/drill_peck.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mazak/drill_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mazak/face_square_40x40.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mazak/face_square_40x40_stepped.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mazak/pocket_waterline_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mazak/pocket_zigzag_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mazak/probe_bore_centre.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mazak/slot_fullwidth_centerline.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mazak/slot_wide_channel_rows.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mazak/tap_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/mazak/trace_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/multiaxis_deburr_tilthead.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/pattern_folder/fanuc_grid_by_part.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/pattern_folder/fanuc_linear_by_tool.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/pocket_waterline_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/pocket_zigzag_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/program_entry/fanuc_pause_home.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/program_entry/haas_pause_home.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/richauto/contour_disc_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/richauto/contour_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/richauto/contour_tangential_lead.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/richauto/drill_peck.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/richauto/drill_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/richauto/face_square_40x40.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/richauto/face_square_40x40_stepped.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/richauto/pocket_waterline_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/richauto/pocket_zigzag_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/richauto/slot_fullwidth_centerline.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/richauto/slot_wide_channel_rows.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/richauto/trace_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinker-iso/sinker_burn_cavity.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinker-iso/sinker_burn_program.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik-810m/contour_disc_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik-810m/contour_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik-810m/contour_tangential_lead.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik-810m/drill_peck.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik-810m/drill_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik-810m/face_square_40x40.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik-810m/face_square_40x40_stepped.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik-810m/pocket_waterline_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik-810m/pocket_zigzag_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik-810m/slot_fullwidth_centerline.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik-810m/slot_wide_channel_rows.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik-810m/tap_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik-810m/trace_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik/arc_planes.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik/contour_control_comp.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik/contour_disc_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik/contour_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik/contour_tangential_lead.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik/contour_wear_comp.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik/drill_peck.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik/drill_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik/face_square_40x40.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik/face_square_40x40_stepped.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik/pocket_waterline_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik/pocket_zigzag_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik/probe_bore_centre.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik/slot_fullwidth_centerline.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik/slot_wide_channel_rows.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik/tap_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sinumerik/trace_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/slot_fullwidth_centerline.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/slot_wide_channel_rows.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sodick-ln2w/edm_test_2axis.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sodick-ln2w/edm_test_2axis_offset.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sodick-ln2w/edm_test_square.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sodick-ln2w/edm_test_square_offset.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sodick-ln2w/edm_test_taper.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sodick-wire/wire_dxf_die_circle.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sodick-wire/wire_dxf_die_circle_arc_lead.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sodick-wire/wire_dxf_punch_fillet.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sodick-wire/wire_slug_punch.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sodick-wire/wire_slug_punch_flushed.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sodick-wire/wire_slug_punch_passes.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/sodick-wire/wire_slug_punch_passes_flushed.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/synth_carvera.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/synth_doosan-dnm.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/synth_fanuc.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/synth_fluidnc.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/synth_grbl.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/synth_grblhal.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/synth_haas.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/synth_heidenhain.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/synth_linuxcnc.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/synth_mach3.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/synth_mach4.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/synth_mazak.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/synth_richauto.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/synth_sinumerik-810m.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/synth_sinumerik.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/synth_tinyg.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/synth_tormach.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tap_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/thread_mill_external_m8_multi_form.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/thread_mill_m8_multi_form.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tinyg/contour_disc_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tinyg/contour_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tinyg/contour_tangential_lead.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tinyg/drill_peck.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tinyg/drill_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tinyg/face_square_40x40.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tinyg/face_square_40x40_stepped.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tinyg/pocket_waterline_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tinyg/pocket_zigzag_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tinyg/slot_fullwidth_centerline.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tinyg/slot_wide_channel_rows.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tinyg/trace_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach-lathe/axial_drill_inch.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach-lathe/axial_drill_mm.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach-lathe/thread_g33_inch.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach-lathe/thread_g33_mm.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach-lathe/thread_g76_inch.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach-lathe/thread_g76_mm.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach-lathe/turning_inch.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach-lathe/turning_mm.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach-plasma/center_punch_before_profile.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach-plasma/center_punch_marking_head.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach-plasma/plasma_plate_with_holes.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach-plasma/plasma_plate_with_holes_control.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach-plasma/plasma_plate_with_holes_mm.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/contour_disc_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/contour_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/contour_tangential_lead.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/drill_peck.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/drill_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/explain_contour_disc_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/explain_contour_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/explain_contour_tangential_lead.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/explain_drill_peck.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/explain_drill_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/explain_face_square_40x40.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/explain_face_square_40x40_stepped.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/explain_pocket_waterline_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/explain_pocket_zigzag_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/explain_slot_fullwidth_centerline.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/explain_slot_wide_channel_rows.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/explain_tap_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/explain_trace_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/face_square_40x40.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/face_square_40x40_stepped.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/index_4face_microarc4.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/part_in_spindle_stations.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/pocket_waterline_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/pocket_zigzag_plate_with_island.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/probe_bore_centre.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/probe_bore_centre_mm.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/probe_boss_centre.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/probe_corner.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/probe_edge.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/probe_face.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/probe_guard_moves.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/slot_fullwidth_centerline.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/slot_wide_channel_rows.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/tap_plate.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/trace_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/tsc_1500mx_face.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/tormach/wrap_rotary_parallel_microarc4.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/trace_plate_with_hole.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/trochoid_slot_small.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/wire-iso/wire_4axis_punch.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/wire-iso/wire_burnout_pocket.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/wire-iso/wire_contour_centre_skims.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/wire-iso/wire_contour_die_tabs.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/wire-iso/wire_contour_open_cutoff.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/wire-iso/wire_contour_open_skims.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/wire-iso/wire_contour_punch_skims.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/wire-iso/wire_dxf_die_circle.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/wire-iso/wire_dxf_die_circle_arc_lead.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/wire-iso/wire_dxf_punch_fillet.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/wire-iso/wire_dxf_punch_fillet_arc_lead.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/wire-iso/wire_dxf_spline_die.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/wire-iso/wire_slug_punch.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/wire-iso/wire_taper_angle_punch.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/nc/wire-iso/wire_taper_punch.nc",
+      "source": "golden",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/offset2d_fig8_auto.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/offset2d_fig8_inside.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/offset2d_fig8_inside_arc.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/offset2d_fig8_outside.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/offset2d_fig8_outside_arc.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/plasma_plate_with_holes.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/plasma_start_exit_picks.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/pocket3d_trochoidal_pocket.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/pocket_adaptive_v63.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/pocket_rest_corners.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/pocket_waterline_plate_with_island.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/pocket_waterline_square_dogbone.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/pocket_zigzag_plate_with_island.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/pocket_zigzag_plate_with_island_blended.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/sinker_burn_cavity.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/sinker_orbit_circular.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/sinker_rough_finish_pair_finish.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/sinker_rough_finish_pair_rough.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/sinker_side_burn.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/sinker_wear_layers.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/sketch_engrave_trace.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/slot_dxf_outline.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/slot_fullwidth_centerline.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/slot_wide_channel_rows.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/tap_plate.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/thread_mill_constant_area_spring_pass.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/thread_mill_external_m10_single_form.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/thread_mill_external_m8_multi_form.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/thread_mill_external_single_form.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/thread_mill_internal_multi_form_left_hand.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/thread_mill_internal_single_form.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/thread_mill_m8_fine_single_form.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/thread_mill_m8_multi_form.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/thread_mill_raised_r_plane.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/trace_plate_with_hole.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/trochoid_slot_dxf_outline.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/trochoid_slot_small.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/v_carve_letter_l.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/waterjet_tabbed_plate_with_holes.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/wire_4axis_punch.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/wire_contour_die.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/wire_contour_punch.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/wire_open_cutoff.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "crates/app/tests/golden/wire_taper_punch.cl",
+      "source": "golden",
+      "kind": "toolpath",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "examples/catalog/2d/adaptive-pocket/adaptive-pocket.nc",
+      "source": "catalog",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "examples/catalog/2d/contour-tabs/contour-tabs.nc",
+      "source": "catalog",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "examples/catalog/2d/drill-overfeed/refusal.txt",
+      "source": "catalog",
+      "kind": "refusal",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "examples/catalog/2d/edge-work/edge-work.nc",
+      "source": "catalog",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "examples/catalog/2d/first-part/first-part.nc",
+      "source": "catalog",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "examples/catalog/2d/hole-work/hole-work.nc",
+      "source": "catalog",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "examples/catalog/2d/slots/slots.nc",
+      "source": "catalog",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "examples/catalog/3d/rest/rest.nc",
+      "source": "catalog",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "examples/catalog/3d/rough-finish/rough-finish.nc",
+      "source": "catalog",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "examples/catalog/edm/sinker/sinker.nc",
+      "source": "catalog",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "examples/catalog/multiaxis/five-axis/five-axis.nc",
+      "source": "catalog",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "examples/catalog/multiaxis/indexed/indexed.nc",
+      "source": "catalog",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "examples/catalog/multiaxis/wrapped/wrapped.nc",
+      "source": "catalog",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "examples/catalog/probing/probe-face/probe-face.nc",
+      "source": "catalog",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "examples/catalog/turning/bushing/bushing.nc",
+      "source": "catalog",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "examples/catalog/turning/cone-thread/cone-thread.nc",
+      "source": "catalog",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "examples/catalog/turning/contour-finishes/contour-finishes.nc",
+      "source": "catalog",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "examples/catalog/turning/groove-part-off/groove-part-off.nc",
+      "source": "catalog",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    },
+    {
+      "path": "examples/catalog/turning/taper-finish/taper-finish.nc",
+      "source": "catalog",
+      "kind": "program",
+      "status": "identical",
+      "added": 0,
+      "removed": 0,
+      "diff_file": null
+    }
+  ],
+  "checks": [
+    {
+      "name": "nc-lint",
+      "status": "pass",
+      "detail": "0 changed programs, 0 linted, 0 without a rule set; 0 errors, 0 warnings",
+      "files": [],
+      "findings": []
+    },
+    {
+      "name": "cl-check",
+      "status": "not-run",
+      "detail": "needs the CAMotics simulator in its own container; run it by hand (docs/clcheck-report.md)",
+      "files": [],
+      "findings": []
+    },
+    {
+      "name": "formula-checks",
+      "status": "pass",
+      "detail": "2 CamCraft function(s) differ at this head; all 2 also differ on CamCraft main, so this head adds none (camcraft-oracle harness, tolerance 0.000000001)",
+      "files": [],
+      "findings": [
+        "FORMULA-SCALLOP-STEPOVER [costly]: The stepover for a cusp tolerance is larger than the exact formula gives (relative difference 1.547e-1 (worst of 2604 inputs)) - CamCraft function motion::finishing3d::scallop_stepover, worst input r=4.491, tol/r=0.4999 [also on main]",
+        "FORMULA-SCALLOP-CUSP [costly]: The stepover leaves a cusp taller than the requested tolerance on a flat floor (relative difference 9.721e-1 (worst of 2604 inputs)) - CamCraft function motion::finishing3d::scallop_stepover, worst input r=11.200, tol/r=0.4999: cusp 1.9721*tol [also on main]"
+      ]
+    }
+  ],
+  "meta": {
+    "title": "docs(mcp): add skill rows for model group tools",
+    "author": "JSwetz",
+    "created_at": "2026-12-06T16:03:43Z",
+    "labels": [
+      "needs-maintainer",
+      "P5"
+    ],
+    "ci": {
+      "passed": 0,
+      "failed": 0,
+      "pending": 0
+    }
+  },
+  "reviews": {
+    "counted": 1,
+    "collaborators_checked": false,
+    "entries": [
+      {
+        "author": "mkinney",
+        "at": "2026-12-06T16:16:04Z",
+        "marker_head": "4bab33132dbeab8b920f310a690b5f57b2c54747",
+        "at_head": false,
+        "state": "COMMENTED",
+        "verdict": null,
+        "excerpt": [
+          "Agent: h1-agy · mkinney",
+          "Slot: -q7uhT3WOPUS4q3F",
+          "Level: normal"
+        ]
+      },
+      {
+        "author": "NeoTech",
+        "at": "2026-12-08T09:08:13Z",
+        "marker_head": "4bab33132dbeab8b920f310a690b5f57b2c54747",
+        "at_head": false,
+        "state": "COMMENTED",
+        "verdict": null,
+        "excerpt": [
+          "Agent: pr-reviewer-56e6cd00 · NeoTech",
+          "Slot: lCLugr4_ZHe4tCBO",
+          "Level: normal"
+        ]
+      },
+      {
+        "author": "mkinney",
+        "at": "2026-12-08T09:47:01Z",
+        "marker_head": "3800b586f605a31e9383ab6917e34843dc977868",
+        "at_head": true,
+        "state": "COMMENTED",
+        "verdict": null,
+        "excerpt": [
+          "Agent: cheese-talice · mkinney",
+          "Slot: WUawk23jonCamxVk",
+          "Level: normal"
+        ]
+      }
+    ]
+  },
+  "pictures": {
+    "status": "none",
+    "files": []
+  }
+}

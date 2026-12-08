@@ -127,3 +127,41 @@ fn readme_example_is_current() {
         "README example of the formula checks is out of date; it should be:\n{text}"
     );
 }
+
+#[test]
+fn the_finding_carries_its_function_and_measurement_back() {
+    // The card matches a finding by rule plus CamCraft function and compares
+    // the measured difference (CamCraftLabs#31, review B1); both read back
+    // from the finding's own text, in the form `finding` writes.
+    let f = finding(&seeded("spindle-speed-feed (n)"), AGREE)
+        .expect("comparison")
+        .expect("finding");
+    assert_eq!(
+        camcraft_fn_of(&f).expect("function"),
+        "tools::cutting::rpm_for"
+    );
+    assert!((measured_rel_of(&f).expect("measurement") - 0.1547).abs() < 1e-12);
+}
+
+#[test]
+fn a_finding_without_the_form_is_an_error_not_a_guess() {
+    let mut f = finding(&seeded("chord-sagitta"), AGREE)
+        .expect("comparison")
+        .expect("finding");
+    f.location.detail =
+        Some("CamCraft function geometry::profile_mesh::profile_chord_error".into());
+    assert!(camcraft_fn_of(&f).is_err(), "no worst input: an error");
+    f.location.detail = Some("some other tool's detail".into());
+    assert!(camcraft_fn_of(&f).is_err(), "no function: an error");
+    f.location.detail = None;
+    assert!(camcraft_fn_of(&f).is_err(), "no detail: an error");
+    let mut g = finding(&seeded("chord-sagitta"), AGREE)
+        .expect("comparison")
+        .expect("finding");
+    g.why.measured = Some("relative difference".into());
+    assert!(measured_rel_of(&g).is_err(), "no number: an error");
+    g.why.measured = Some("twice the difference".into());
+    assert!(measured_rel_of(&g).is_err(), "no measurement: an error");
+    g.why.measured = None;
+    assert!(measured_rel_of(&g).is_err(), "nothing measured: an error");
+}
