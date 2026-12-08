@@ -1,0 +1,576 @@
+{
+ "driver": "pilot/camcraft-audit/run_toolpath.py",
+ "audit": "target/release/camcraft-audit",
+ "cases": "cases.toml",
+ "camcraft": "cc",
+ "case_filter": null,
+ "sim": false,
+ "note": "CamCraft main a6270d8ad, examples/catalog exported with git archive; pilot containers on the local docker host (pilot/clcheck/containers.sh up - a6270d8ad); drop-cutter path check, sim off",
+ "result": {
+  "ok": true,
+  "count": 70,
+  "findings": [
+   {
+    "rule_id": "CLCHECK-RAPID-GOUGE",
+    "severity": "unsafe",
+    "what": "A rapid move goes through the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 49,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-RAPID-GOUGE",
+    "severity": "unsafe",
+    "what": "A rapid move goes through the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 77,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-RAPID-GOUGE",
+    "severity": "unsafe",
+    "what": "A rapid move goes through the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 3192,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-RAPID-GOUGE",
+    "severity": "unsafe",
+    "what": "A rapid move goes through the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 3635,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-RAPID-GOUGE",
+    "severity": "unsafe",
+    "what": "A rapid move goes through the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-RAPID-GOUGE",
+    "severity": "unsafe",
+    "what": "A rapid move goes through the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-RAPID-GOUGE",
+    "severity": "unsafe",
+    "what": "A rapid move goes through the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-RAPID-GOUGE",
+    "severity": "unsafe",
+    "what": "A rapid move goes through the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 44,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 45,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 46,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 47,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 48,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 72,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 73,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 74,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 75,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 76,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 3187,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 3188,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 3189,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 3191,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 3551,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 3552,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 3553,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 3554,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 3555,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 3556,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 3557,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 3558,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 3559,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 3560,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 3561,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 3562,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 3630,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 3631,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 3632,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": 3634,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "examples/catalog/multiaxis/indexed/indexed.nc",
+    "line": null,
+    "source": "docs/clcheck-report.md"
+   }
+  ]
+ },
+ "seconds": 7.6
+}

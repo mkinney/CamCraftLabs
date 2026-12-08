@@ -85,8 +85,23 @@ python3 pilot/camcraft-audit/run_pr_build.py \
 
 A refused post is CamCraft's verdict on the project: it is recorded, and the project is still audited without the program. The results are `pr-build.json` (every finding the server returned) and `pr-build.txt` (the summary); the generated programs and saved copies stay in a scratch directory. The recorded run against CamCraft main 15cbe5f and its catalog is in `pilot/camcraft-audit/results/`: `audit_project` clean on all 26 projects; `audit_nc` clean on 20 and flagging `FANUC-0IF-MC-01` (a whole X or Y without a decimal point) on the three posts that write whole coordinates - the findings cite the Fanuc manual; whether the posts should write `X53.` is a question for the CamCraft team.
 
-**Inside a real CamCraft** the server is not yet usable: CamCraft main (15cbe5f) carries the external-MCP client (`crates/app/src/mcp/external_client.rs`) and the `externalMcpServers` preference (`crates/app/src/prefs_mcp.rs`), but nothing in the app starts an external server or merges its tools (`tools_with_external` in `crates/app/src/mcp/provider.rs` is called only from that file's tests). The recorded run inside CamCraft waits for that wiring on the CamCraft side; the headless run above is the issue's second use and is done.
+**Inside a real CamCraft** the server is not yet usable: CamCraft main (15cbe5f) carries the external-MCP client (`crates/app/src/mcp/external_client.rs`) and the `externalMcpServers` preference (`crates/app/src/prefs_mcp.rs`), but nothing in the app starts an external server or merges its tools (`tools_with_external` in `crates/app/src/mcp/provider.rs` is called only from that file's tests; re-checked on CamCraft main `a6270d8ad`, 2026-12-08, and it still is). The recorded run inside CamCraft waits for that wiring on the CamCraft side; the headless run above is the issue's second use and is done.
+
+## The toolpath run
+
+`pilot/camcraft-audit/run_toolpath.py` drives `audit_toolpath` over a case file and the CamCraft checkout its paths point into, on the local docker host. Bring the containers up with `pilot/clcheck/containers.sh up - <camcraft-commit>` (`-` is the local docker, as in `rs274-readback.sh`), stage the case file and the checkout under one directory (the server reads only inside its `--root`), and drive the server:
+
+```sh
+python3 pilot/camcraft-audit/run_toolpath.py \
+  --cases <staged case file> --camcraft <staged checkout> \
+  --out pilot/camcraft-audit/results --name toolpath-catalog \
+  --note "<which CamCraft commit and docker host ran>"
+```
+
+For the seeded case file, regenerate the seeded programs first (`python3 -I pilot/clcheck/seed-faults.py <checkout> <dir>`) and stage them with the catalog's `examples/` the case meshes point into. The tool's answer caps at 200 findings; the record carries the count and the first findings.
+
+The recorded runs are in `pilot/camcraft-audit/results/` at CamCraft main `a6270d8ad`: `toolpath-catalog` (the pilot's three clean cases; the indexed case's 70 findings are exactly the reviewed exceptions of CamCraftLabs#22) and `toolpath-seeded` (the nine seeded faults, 1611 findings; the per-case counts are verified in [docs/decisions/19-recorded-toolpath-run.md](decisions/19-recorded-toolpath-run.md)).
 
 ## Tests
 
-`cargo test -p camcraft-audit`: a fake CamCraft session over the real binary (handshake as CamCraft does it, name and schema checks like CamCraft's), seeded faults for each rule, and a clean-catalog check: `CAMCRAFT_CATALOG=<dir with .camproj files> cargo test -p camcraft-audit --test project catalog`. The catalog check audits each project with its posted program when one is beside it, and skips a project whose post was refused (`refusal.txt`). On 2026-12-07 all 26 catalog projects of CamCraft main 15cbe5f gave no finding; on 2026-12-08 all 19 catalog projects of CamCraft main bd6c63e (18 with a posted program) gave no finding under the 28 rules. The driver script has its own unit tests over stub binaries: `python3 -m unittest discover -s tests -t .` in `pilot/camcraft-audit` (CI runs them).
+`cargo test -p camcraft-audit`: a fake CamCraft session over the real binary (handshake as CamCraft does it, name and schema checks like CamCraft's), seeded faults for each rule, and a clean-catalog check: `CAMCRAFT_CATALOG=<dir with .camproj files> cargo test -p camcraft-audit --test project catalog`. The catalog check audits each project with its posted program when one is beside it, and skips a project whose post was refused (`refusal.txt`). On 2026-12-07 all 26 catalog projects of CamCraft main 15cbe5f gave no finding; on 2026-12-08 all 19 catalog projects of CamCraft main bd6c63e (18 with a posted program) gave no finding under the 28 rules. The driver scripts have their own unit tests over stub binaries: `python3 -m unittest discover -s tests -t .` in `pilot/camcraft-audit` (CI runs them).

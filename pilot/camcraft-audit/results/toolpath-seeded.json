@@ -1,0 +1,1616 @@
+{
+ "driver": "pilot/camcraft-audit/run_toolpath.py",
+ "audit": "target/release/camcraft-audit",
+ "cases": "seeded.toml",
+ "camcraft": "out",
+ "case_filter": null,
+ "sim": false,
+ "note": "CamCraft main a6270d8ad; seeded programs regenerated with pilot/clcheck/seed-faults.py (its line checks pass at this commit); pilot containers on the local docker host (pilot/clcheck/containers.sh up - a6270d8ad); drop-cutter path check, sim off",
+ "result": {
+  "ok": true,
+  "count": 1611,
+  "findings": [
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-dip.nc",
+    "line": 2294,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-dip.nc",
+    "line": 2295,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-arc-direction.nc",
+    "line": 2292,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 361,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 367,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 368,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 369,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 371,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 377,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 378,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 380,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 387,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 388,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 390,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 396,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 397,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 399,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 406,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 407,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 409,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 416,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 417,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 419,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 425,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 426,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 449,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 450,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 451,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 452,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 453,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 454,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 455,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 456,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 457,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 458,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 459,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 460,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 461,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 462,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 463,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 464,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 465,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 466,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 467,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 468,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 469,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 470,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 471,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 472,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 473,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 474,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 475,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 476,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 477,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 478,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 479,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 480,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 481,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 482,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 483,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 484,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 485,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 486,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 487,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 488,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 489,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 490,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 491,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 492,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 493,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 494,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 495,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 496,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 497,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 498,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 499,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 500,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 501,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 502,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 503,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 504,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 505,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 506,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 507,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 508,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 509,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 510,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 511,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 512,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 513,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 514,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 515,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 516,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 517,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 518,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 519,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 520,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 521,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 522,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 523,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 524,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 525,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 526,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 527,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 528,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 529,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 530,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 531,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 532,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 533,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 534,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 535,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 536,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 537,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 538,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 539,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 540,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 541,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 542,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 543,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 544,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 545,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 546,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 547,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 548,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 549,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 550,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 551,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 552,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 553,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 554,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 555,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 556,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 557,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 558,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 559,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 560,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 561,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 562,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 563,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 564,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 565,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 566,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 567,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 568,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 569,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 570,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 571,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 572,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 573,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 574,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 575,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 576,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 577,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 578,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 579,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 580,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 581,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 582,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 583,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 584,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 585,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 586,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 587,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 588,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 589,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 590,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 591,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 592,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 593,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 594,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 595,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 596,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 597,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 598,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 599,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 600,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 601,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 602,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 603,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 604,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 605,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 606,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 607,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 608,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 609,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 610,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 611,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 612,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 613,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 614,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 615,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 616,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 617,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 618,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 619,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 620,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 621,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 622,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-STOCK-TO-LEAVE",
+    "severity": "costly",
+    "what": "The tool cuts closer to the surface than the stock to leave of its operation",
+    "file": "seeded/rf-pocket-low.nc",
+    "line": 623,
+    "source": "docs/clcheck-report.md"
+   }
+  ]
+ },
+ "seconds": 15.6
+}
