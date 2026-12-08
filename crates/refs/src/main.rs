@@ -6,7 +6,7 @@ use std::process::ExitCode;
 
 const USAGE: &str = "usage:
   refs import-bib <file.bib>          BibTeX to refs JSONL (exit 1 if an entry was skipped)
-  refs import-pdf <folder>            a folder of PDFs to refs JSONL, metadata only (exit 1 if a file was skipped)
+  refs import-pdf <folder>            a folder of PDFs to refs JSONL (exit 1 if a file was skipped)
   refs export-bib <refs.jsonl>        refs JSONL to BibTeX
   refs merge <a.jsonl> <b.jsonl>...   merge by DOI, arXiv id or ISBN (exit 1 on a disagreement)
   refs audit <refs.jsonl>             check a refs file: clean room, private data, citations, copied text (exit 1 on a finding)";
@@ -46,6 +46,9 @@ fn run(args: &[String]) -> Result<u8, String> {
             print!("{}", to_jsonl(&got.refs)?);
             for s in &got.skipped {
                 eprintln!("skipped {s}");
+            }
+            for s in &got.notes {
+                eprintln!("note {s}");
             }
             Ok(u8::from(!got.skipped.is_empty()))
         }

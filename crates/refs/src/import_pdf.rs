@@ -1,6 +1,8 @@
 // A folder of PDFs into `refs` records: title, authors, year, identifiers and publisher, taken
-// from the document's own metadata (the XMP packet, the information dictionary) and its first
-// pages; metadata only, no document text; CamCraftLabs#20. Our own rules; docs/refs.md.
+// from the document's own metadata (the XMP packet, the information dictionary) first; the
+// identifiers are scanned in the metadata and in the text of the first and last pages, and the
+// title falls back to the first plausible line of that page text; a year taken only from the
+// file's own date is returned with a note; CamCraftLabs#20. Our own rules; docs/refs.md.
 
 use std::path::Path;
 
@@ -16,6 +18,8 @@ use crate::xmp::{xmp_field, xmp_items};
 pub struct PdfImported {
     pub refs: Vec<Ref>,
     pub skipped: Vec<String>,
+    /// One note per record whose year comes only from the file's own date, not a publication date.
+    pub notes: Vec<String>,
 }
 
 /// Import a folder of PDFs: every `*.pdf` file, in file-name order. A file that cannot be read
@@ -47,14 +51,17 @@ pub fn import_pdf_folder(dir: &Path) -> Result<PdfImported, String> {
                 continue;
             }
         };
-        match import_pdf_bytes(&bytes) {
-            Ok(r) => {
+        match import_pdf_bytes_noted(&bytes) {
+            Ok((r, note)) => {
                 if out.refs.iter().any(|old| old.id == r.id) {
                     out.skipped.push(format!(
                         "{name}: duplicate id {} (another PDF in the folder gives the same id)",
                         r.id
                     ));
                 } else {
+                    if let Some(n) = note {
+                        out.notes.push(format!("{name}: {n}"));
+                    }
                     out.refs.push(r);
                 }
             }
@@ -66,6 +73,12 @@ pub fn import_pdf_folder(dir: &Path) -> Result<PdfImported, String> {
 
 /// One PDF file to one record; the error is the reason the file is left out.
 pub fn import_pdf_bytes(bytes: &[u8]) -> Result<Ref, String> {
+    import_pdf_bytes_noted(bytes).map(|(r, _)| r)
+}
+
+/// One PDF file to one record, and the note on its year when the year comes only from the file's
+/// own date (`CreationDate` or `ModDate`) rather than a publication date.
+pub fn import_pdf_bytes_noted(bytes: &[u8]) -> Result<(Ref, Option<String>), String> {
     let doc = Document::open(bytes).map_err(|e| format!("not a readable PDF: {e}"))?;
     let xmp = doc.xmp();
     let info = doc.info();
@@ -77,7 +90,8 @@ pub fn import_pdf_bytes(bytes: &[u8]) -> Result<Ref, String> {
         .collect();
     let title = find_title(&xmp, info, &texts).ok_or("no title found")?;
     let authors = find_authors(&xmp, info);
-    let year = find_year(&xmp, info).ok_or("no year in the document's metadata")?;
+    let (year, from_file_date) =
+        find_year(&xmp, info).ok_or("no year in the document's metadata")?;
     let doi = find_doi(&scanned);
     let arxiv = find_arxiv(&scanned);
     let isbn = find_isbn(&scanned);
@@ -101,21 +115,26 @@ pub fn import_pdf_bytes(bytes: &[u8]) -> Result<Ref, String> {
         .map(|d| format!("https://doi.org/{d}"))
         .or_else(|| arxiv.as_ref().map(|a| format!("https://arxiv.org/abs/{a}")));
     let id = derive_id(&authors, year, &title);
-    Ok(Ref {
-        id,
-        authors,
-        title,
-        year,
-        kind: kind.to_string(),
-        doi,
-        arxiv,
-        isbn,
-        edition: None,
-        publisher,
-        url,
-        topics: Vec::new(),
-        used_by: Vec::new(),
-    })
+    let note = from_file_date
+        .then(|| format!("year {year} is the file's own date, not a publication date; check it"));
+    Ok((
+        Ref {
+            id,
+            authors,
+            title,
+            year,
+            kind: kind.to_string(),
+            doi,
+            arxiv,
+            isbn,
+            edition: None,
+            publisher,
+            url,
+            topics: Vec::new(),
+            used_by: Vec::new(),
+        },
+        note,
+    ))
 }
 
 /// The text of the first pages and of the last page: where the title, the DOI and the ISBN are.
@@ -217,18 +236,20 @@ fn turn_around(name: &str) -> String {
     }
 }
 
-fn find_year(xmp: &Option<String>, info: Option<&Dict>) -> Option<u32> {
-    if let Some(y) = xmp_field(xmp.as_deref(), "dc:date")
-        .as_deref()
-        .and_then(year_in)
-    {
-        return Some(y);
+/// The year, and whether it comes only from the file's own date: a publication date from the
+/// metadata first (`dc:date`, then the prism dates); else `CreationDate` or `ModDate`, which is
+/// the date the file was produced, not the date the work was published.
+fn find_year(xmp: &Option<String>, info: Option<&Dict>) -> Option<(u32, bool)> {
+    for tag in ["dc:date", "prism:coverDate", "prism:publicationDate"] {
+        if let Some(y) = xmp_field(xmp.as_deref(), tag).as_deref().and_then(year_in) {
+            return Some((y, false));
+        }
     }
     for key in ["CreationDate", "ModDate"] {
         if let Some(Obj::Str(s)) = info.and_then(|d| d.get(key))
             && let Some(y) = year_in(&decode_text_bytes(s))
         {
-            return Some(y);
+            return Some((y, true));
         }
     }
     None

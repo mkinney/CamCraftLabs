@@ -4,7 +4,7 @@
 
 mod support;
 
-use refs::import_pdf::{import_pdf_bytes, import_pdf_folder};
+use refs::import_pdf::{import_pdf_bytes, import_pdf_bytes_noted, import_pdf_folder};
 use support::{Spec, make_pdf, write_folder};
 
 const ARTICLE_LINES: &[&str] = &[
@@ -312,4 +312,69 @@ fn a_missing_folder_is_an_error() {
     let err = import_pdf_folder(std::path::Path::new("/nonexistent/q20-folder"))
         .expect_err("the folder cannot be read");
     assert!(err.contains("nonexistent"), "{err}");
+}
+
+/// A packet with a prism cover date and no `dc:date`; the file's own date is 2015.
+fn prism_pdf() -> Vec<u8> {
+    let xmp = "<?xpacket begin=\"\" id=\"W5M0MpCehiHzreSzNTczkc9d\"?>\n<x:xmpmeta xmlns:x=\"adobe:ns:meta/\">\n<rdf:RDF xmlns:rdf=\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\">\n<rdf:Description rdf:about=\"\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:prism=\"http://prismstandard.org/namespaces/basic/3.0/\">\n<dc:title>Scallop height in ball-end milling of curved pockets</dc:title>\n<dc:publisher>Journal of Toolpath Research</dc:publisher>\n<prism:coverDate>1998-01-01</prism:coverDate>\n</rdf:Description>\n</rdf:RDF>\n</x:xmpmeta>\n<?xpacket end=\"w\"?>";
+    make_pdf(&Spec {
+        pages: vec![vec!["doi:10.1234/labs.2024.003"]],
+        info: vec![("CreationDate", "D:20150601120000Z")],
+        xmp: Some(xmp.to_string()),
+        compress: false,
+        raw_flate: None,
+    })
+}
+
+#[test]
+fn a_publication_date_wins_over_the_file_date() {
+    // The prism cover date is the publication year; the file's 2015 date is not (review S2).
+    let (r, note) = import_pdf_bytes_noted(&prism_pdf()).expect("the cover date imports");
+    assert_eq!(r.year, 1998);
+    assert_eq!(note, None);
+}
+
+#[test]
+fn a_year_from_the_file_date_is_marked() {
+    // The article fixture has no publication date, only a CreationDate (review S2).
+    let (r, note) = import_pdf_bytes_noted(&article_pdf()).expect("the fixture imports");
+    assert_eq!(r.year, 2024);
+    let note = note.expect("the year comes only from CreationDate");
+    assert!(note.contains("file's own date"), "{note}");
+}
+
+#[test]
+fn the_folder_names_the_file_of_a_file_date_year() {
+    let dir = write_folder(
+        "q20-year-note",
+        &[("a-article.pdf", article_pdf().as_slice())],
+    );
+    let got = import_pdf_folder(&dir).expect("the folder imports");
+    assert_eq!(got.refs.len(), 1);
+    assert!(got.skipped.is_empty(), "{:?}", got.skipped);
+    assert_eq!(got.notes.len(), 1, "{:?}", got.notes);
+    assert!(
+        got.notes[0].starts_with("a-article.pdf: year 2024"),
+        "{:?}",
+        got.notes
+    );
+}
+
+#[test]
+fn an_unterminated_entity_keeps_the_text_as_written() {
+    // A `&` the packet did not close with `;` is written back without adding one (review N4).
+    let bytes = make_pdf(&Spec {
+        pages: vec![vec!["doi:10.1234/labs.2024.009"]],
+        info: Vec::new(),
+        xmp: Some(xmp(
+            Some("R & D &end"),
+            None,
+            Some("Demo Academic Press"),
+            Some("2024-05-06"),
+        )),
+        compress: false,
+        raw_flate: None,
+    });
+    let r = import_pdf_bytes(&bytes).expect("the packet imports");
+    assert_eq!(r.title, "R & D &end");
 }

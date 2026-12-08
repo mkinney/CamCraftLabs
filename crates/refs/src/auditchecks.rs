@@ -44,24 +44,48 @@ const CLEANROOM_TERMS: &[(&str, &str)] = &[
 
 pub(crate) fn cleanroom_reasons(line: &str) -> Vec<&'static str> {
     let mut out: Vec<&'static str> = Vec::new();
+    // The text forms a PDF extraction leaves are folded first, so a soft hyphen or a zero-width
+    // character cannot hide a term; full NFKC stays a recorded gap
+    // (docs/decisions/20-pdf-import-and-audit.md).
+    let line = fold_pdf_text(line);
     for (term, why) in CLEANROOM_TERMS {
-        if contains_term_ci(line, term) && !out.contains(why) {
+        if contains_term_ci(&line, term) && !out.contains(why) {
             out.push(why);
         }
     }
-    if has_vendor_macro_call(line) && !out.contains(&"a call to a vendor macro program number") {
+    if has_vendor_macro_call(&line)
+        && !out.contains(&"a call to a vendor macro program number (O9000-O9999)")
+    {
         out.push("a call to a vendor macro program number (O9000-O9999)");
     }
-    if has_post_file(line) && !out.contains(&"a CAM post-processor file") {
+    if has_post_file(&line) && !out.contains(&"a CAM post-processor file") {
         out.push("a CAM post-processor file");
     }
     out
 }
 
+/// The text forms a PDF extraction leaves where the terms are plain ASCII: soft hyphens and
+/// zero-width characters out, curly quotes and Unicode hyphens folded to their ASCII forms,
+/// the forms the ncfacts audit folds for its word checks.
+fn fold_pdf_text(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            '\u{ad}' | '\u{200b}' | '\u{200c}' | '\u{200d}' | '\u{2060}' | '\u{feff}' => {}
+            '\u{2018}' | '\u{2019}' | '\u{201b}' | '\u{2032}' | '\u{bc}' => out.push('\''),
+            '\u{2010}' | '\u{2011}' => out.push('-'),
+            _ => out.push(c),
+        }
+    }
+    out
+}
+
 /// A term at a word boundary, in any case: the neighbouring characters are not letters or digits.
+/// A hyphen counts as a space on both sides, and a run of spaces is one space, so
+/// `probe  macro` matches as `probe macro` does (the ncfacts audit's `[ -]+`).
 fn contains_term_ci(haystack: &str, term: &str) -> bool {
-    let h: Vec<char> = haystack.chars().flat_map(char::to_lowercase).collect();
-    let t: Vec<char> = term.chars().flat_map(char::to_lowercase).collect();
+    let h = fold_ci(haystack);
+    let t = fold_ci(term);
     if t.is_empty() || t.len() > h.len() {
         return false;
     }
@@ -70,6 +94,19 @@ fn contains_term_ci(haystack: &str, term: &str) -> bool {
             && (i == 0 || !h[i - 1].is_alphanumeric())
             && (i + t.len() >= h.len() || !h[i + t.len()].is_alphanumeric())
     })
+}
+
+/// Lower-cased, with every hyphen a space and every run of spaces one space.
+fn fold_ci(s: &str) -> Vec<char> {
+    let mut out: Vec<char> = Vec::with_capacity(s.len());
+    for c in s.chars().flat_map(char::to_lowercase) {
+        let c = if c == '-' { ' ' } else { c };
+        if c == ' ' && out.last() == Some(&' ') {
+            continue;
+        }
+        out.push(c);
+    }
+    out
 }
 
 /// `G65` then `P`, then optional zeros, a 9 and three more digits: a vendor macro program call.
@@ -215,7 +252,12 @@ fn find_home_path(line: &str) -> Option<String> {
         if chars[i].is_ascii_alphabetic()
             && chars[i + 1] == ':'
             && (chars[i + 2] == '\\' || chars[i + 2] == '/')
-            && line[i + 3..].to_ascii_lowercase().starts_with("users")
+            // The index is a char index: compare chars, not a byte slice of the line.
+            && chars[i + 3..]
+                .iter()
+                .take(5)
+                .map(char::to_ascii_lowercase)
+                .eq("users".chars())
         {
             return Some(chars[i..(i + 12).min(chars.len())].iter().collect());
         }
@@ -278,23 +320,29 @@ fn find_private_ip(line: &str) -> Option<String> {
 }
 
 fn find_private_host(line: &str) -> Option<String> {
-    let lower = line.to_lowercase();
+    // Char indices, so non-ASCII text before the host name cannot shift the finding.
+    let chars: Vec<char> = line.chars().collect();
     for suffix in [".local", ".lan", ".internal", ".home.arpa"] {
+        let suf: Vec<char> = suffix.chars().collect();
         let mut from = 0;
-        while let Some(p) = lower[from..].find(suffix) {
-            let p = from + p;
-            let end = p + suffix.len();
-            let tail_ok = end >= lower.len() || !lower.as_bytes()[end].is_ascii_alphanumeric();
+        while let Some(k) = chars[from..].windows(suf.len()).position(|w| {
+            w.iter()
+                .zip(&suf)
+                .all(|(a, b)| a.to_ascii_lowercase() == *b)
+        }) {
+            let p = from + k;
+            let end = p + suf.len();
+            let tail_ok = end >= chars.len() || !chars[end].is_ascii_alphanumeric();
             let mut start = p;
             while start > 0
-                && (lower.as_bytes()[start - 1].is_ascii_alphanumeric()
-                    || lower.as_bytes()[start - 1] == b'.'
-                    || lower.as_bytes()[start - 1] == b'-')
+                && (chars[start - 1].is_ascii_alphanumeric()
+                    || chars[start - 1] == '.'
+                    || chars[start - 1] == '-')
             {
                 start -= 1;
             }
             if tail_ok && start < p {
-                let host: String = line.chars().skip(start).take(end - start).collect();
+                let host: String = chars[start..end].iter().collect();
                 return Some(host);
             }
             from = p + 1;

@@ -86,9 +86,11 @@ fn xml_unescape(s: &str) -> String {
             continue;
         }
         let mut entity = String::new();
+        let mut terminated = false;
         while let Some(&e) = chars.peek() {
             if e == ';' {
                 chars.next();
+                terminated = true;
                 break;
             }
             entity.push(e);
@@ -114,9 +116,13 @@ fn xml_unescape(s: &str) -> String {
                         continue;
                     }
                 }
+                // An entity the input did not close with `;` is written back as it was read:
+                // no `;` is added that was not in the packet.
                 out.push('&');
                 out.push_str(&entity);
-                out.push(';');
+                if terminated {
+                    out.push(';');
+                }
             }
         }
     }

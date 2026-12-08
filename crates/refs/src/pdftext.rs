@@ -83,6 +83,9 @@ pub fn text_of_stream(content: &[u8], fonts: &BTreeMap<String, Font>) -> String 
             b'0'..=b'9' | b'+' | b'-' | b'.' => {
                 if let Ok(Obj::Num(n)) = crate::pdfparse::parse_value(content, &mut i, 0) {
                     ops.push(Item::Num(n));
+                } else {
+                    // A lone sign or dot is not a number: skip the byte, never spin on it.
+                    i += 1;
                 }
             }
             b'B' if content[i..].starts_with(b"BI")
@@ -144,6 +147,9 @@ fn parse_item_array(content: &[u8], i: &mut usize) -> Item {
             Some(c) if c.is_ascii_digit() || *c == b'.' || *c == b'-' || *c == b'+' => {
                 if let Ok(Obj::Num(n)) = crate::pdfparse::parse_value(content, i, 0) {
                     out.push(Item::Num(n));
+                } else {
+                    // A lone sign or dot is not a number: skip the byte, never spin on it.
+                    *i += 1;
                 }
             }
             _ => *i += 1,

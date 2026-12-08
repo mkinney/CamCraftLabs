@@ -166,3 +166,45 @@ fn a_broken_line_is_still_checked_for_clean_room_and_private_data() {
         "{findings:?}"
     );
 }
+
+#[test]
+fn an_accented_title_with_a_drive_path_still_finds_the_path() {
+    // A char index used as a byte index into the line used to panic the audit (review B3).
+    let line = r#"{"id":"x","authors":[],"title":"ééééééa:/users/q","year":2020,"type":"article","publisher":"p","doi":"10.1234/x"}"#;
+    let (findings, records) = audit_text(line);
+    assert_eq!(records, 1);
+    assert_eq!(findings.len(), 1, "{findings:?}");
+    assert_eq!(findings[0].check, "private");
+    assert!(findings[0].detail.contains("users"), "{:?}", findings[0]);
+}
+
+#[test]
+fn a_host_finding_names_the_whole_host_after_accented_text() {
+    // A byte offset used as a char count used to name the wrong substring (review N2).
+    let (findings, _) = audit_text(&clean("The builder at café machine.local"));
+    assert_eq!(findings.len(), 1, "{findings:?}");
+    assert_eq!(findings[0].check, "private");
+    assert_eq!(findings[0].detail, "a private host name (machine.local)");
+}
+
+#[test]
+fn folded_text_cannot_hide_a_cleanroom_term() {
+    // A soft hyphen and a run of spaces are folded, as the ncfacts audit folds them
+    // (review N3).
+    for (title, why) in [
+        (
+            "Cutting with Ren\u{ad}ishaw probes",
+            "the probing vendor Renishaw",
+        ),
+        (
+            "Cutting with Ren\u{200b}ishaw probes",
+            "the probing vendor Renishaw",
+        ),
+        ("A probe  macro in the path", "a probing macro"),
+    ] {
+        let (findings, _) = audit_text(&clean(title));
+        assert_eq!(findings.len(), 1, "{title:?}: {findings:?}");
+        assert_eq!(findings[0].check, "cleanroom", "{title:?}");
+        assert_eq!(findings[0].detail, why, "{title:?}");
+    }
+}

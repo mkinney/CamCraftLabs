@@ -93,7 +93,9 @@ fn arxiv_in(text: &str) -> Option<String> {
     let mut from = 0;
     while let Some(p) = lower[from..].find("arxiv") {
         let p = from + p;
-        let window = &lower[p + 5..(p + 5 + 80).min(lower.len())];
+        // The window ends on a char boundary, so accented text after the word cannot panic.
+        let end = lower.floor_char_boundary((p + 5 + 80).min(lower.len()));
+        let window = &lower[p + 5..end];
         if let Some(id) = arxiv_id_in(window) {
             return Some(id);
         }
@@ -153,11 +155,16 @@ fn isbn_in(text: &str) -> Option<String> {
     let lower = text.to_lowercase();
     let mut from = 0;
     while let Some(p) = lower[from..].find("isbn") {
-        let window = &text[p + 4..(p + 4 + 40).min(text.len())];
-        if let Some(s) = isbn_candidate(window) {
+        // `p` is relative to `from`, so it must be moved to an absolute offset; the window is
+        // taken from the lower-cased text at its own offsets (a lower-casing can change the
+        // byte length), and ends on a char boundary, so accented text cannot panic.
+        let p = from + p;
+        let start = p + 4;
+        let end = lower.floor_char_boundary((start + 40).min(lower.len()));
+        if let Some(s) = isbn_candidate(&lower[start..end]) {
             return Some(s);
         }
-        from = p + 4;
+        from = start;
     }
     isbn_bare(text)
 }
@@ -249,4 +256,59 @@ fn isbn10_ok(plain: &str) -> bool {
         sum + v * (10 - i as u32)
     }) % 11
         == 0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{find_arxiv, find_isbn};
+
+    #[test]
+    fn two_isbn_words_without_a_number_terminate() {
+        // The keyword offset used to be read as an absolute one, so the scan bounced
+        // between two matches forever; it must now end with no ISBN.
+        assert_eq!(find_isbn(&["ISBN ISBN none"]), None);
+        assert_eq!(find_isbn(&["isbn isbn isbn isbn none"]), None);
+    }
+
+    #[test]
+    fn the_keyword_window_starts_at_the_number_after_a_length_change() {
+        // 'İ' lowercases to two characters, so the offset of the keyword in the lower-cased
+        // text is longer than in the original; the window must still start at the number.
+        // The bare scan cannot save it here: the 'x' before 978 is not a word boundary.
+        let text = "İİİİİ ISBN x978-3-16-148410-0";
+        assert_eq!(find_isbn(&[text]).as_deref(), Some("978-3-16-148410-0"));
+    }
+
+    #[test]
+    fn accented_text_after_a_keyword_does_not_panic() {
+        // A window cut inside a multi-byte character used to panic; it now stops at a
+        // boundary and finds nothing.
+        let arxiv = format!("arXiv {}", "é".repeat(60));
+        assert_eq!(find_arxiv(&[arxiv.as_str()]), None);
+        let isbn = format!("ISBN {}", "é".repeat(30));
+        assert_eq!(find_isbn(&[isbn.as_str()]), None);
+        // Accented text before the id does not stop the find.
+        let ok = "arXiv café 2401.00001 v2".to_string();
+        assert_eq!(find_arxiv(&[ok.as_str()]).as_deref(), Some("2401.00001"));
+    }
+
+    #[test]
+    fn a_wrong_check_digit_is_not_an_isbn() {
+        // 978-3-030-12345-1 and 0-306-40615-2 are valid; a changed digit or a wrong X is not.
+        assert_eq!(
+            find_isbn(&["ISBN 978-3-030-12345-1"]).as_deref(),
+            Some("978-3-030-12345-1")
+        );
+        assert_eq!(find_isbn(&["ISBN 978-3-030-12345-2"]), None);
+        assert_eq!(find_isbn(&["Call 978-3-030-12345-2 any time"]), None);
+        assert_eq!(
+            find_isbn(&["ISBN 0-306-40615-2"]).as_deref(),
+            Some("0-306-40615-2")
+        );
+        assert_eq!(find_isbn(&["ISBN 0-306-40615X"]), None);
+        assert_eq!(
+            find_isbn(&["ISBN 0-306-40611X"]).as_deref(),
+            Some("0-306-40611X")
+        );
+    }
 }
