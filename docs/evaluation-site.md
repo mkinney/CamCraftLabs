@@ -33,7 +33,7 @@ With the restricted CI key the target is only `<user>@<host>:` and the flag `--r
 | `nclint-web/` | live: nc-lint as WebAssembly | `crates/nclint-web` |
 | `support/` | static: support tiers, status and help asks of each CamCraft post, with filters (`filter.js`) | `support/build_page.py --site`, `data/support/` ([decision](decisions/88-support-page.md)) |
 
-Publishing `support/` needs the owner's OK and the CamCraft maintainer's OK ([support-tiers.md](support-tiers.md)). Deploy the `support` folder before an index that links it.
+Publishing is OK'd for every Labs evaluation page under `camcraft/labs/` ([decision](decisions/88-publishing-ok.md)). Deploy the `support` folder before an index that links it.
 
 Remains: a live page for each further tool that has a browser build (`formulas`, `machinability` as WebAssembly if a small step), each as its own slice. A tool joins the index when its `tools.toml` entry has `web = true`.
 

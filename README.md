@@ -7,7 +7,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | Utility | What it does | State |
 |---|---|---|
 | [`nc-lint`](#nc-lint) | Checks a posted NC program against the rules of its control, and compares it with an independent interpreter | Pilot, nightly lane and rule sets for Fanuc, Haas, PathPilot, LinuxCNC, Grbl, Mach4 merged (CamCraftLabs#1, #7, #9); Sinumerik 840D sl / 828D in review (CamCraftLabs#9). Heidenhain remains (CamCraftLabs#9); the Grbl read-back stopped after the spike; CamCraftLabs#26 stays open |
-| [`nclint-web`](docs/nclint-web.md) | nc-lint as a static web page (WebAssembly): paste or drop a program, pick the control, get findings with document and page; nothing is uploaded | Built and tested in CI, not deployed: publishing needs the CamCraft maintainer's OK (CamCraftLabs#27) |
+| [`nclint-web`](docs/nclint-web.md) | nc-lint as a static web page (WebAssembly): paste or drop a program, pick the control, get findings with document and page; nothing is uploaded | Live: [craftydevs.org/camcraft/labs/nclint-web/](https://craftydevs.org/camcraft/labs/nclint-web/) (evaluation build; CamCraftLabs#27, CamCraftLabs#96) |
 | [`findings`](#findings-shared-form) | The one report form that all tools share | nc-lint, cl-check, machinability and the formula checks emit it. Open (CamCraftLabs#34): nc-lint guidance (why, impact, suggest) exists for 2 of 9 hand-written rule sets (FANUC 0i-F, Haas NGC); grbl, grblhal, linuxcnc, mach4, sinumerik-840d, tinyg and tormach-pathpilot (98 rules) and the generated `rules/generated/linuxcnc.toml` (10 rules) still print "no guidance written yet" (108 rules in all); the review-tui and web pages read the JSON form (CamCraftLabs#31, #27) |
 | [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | Merged: 96 controls. More controls and the merge tools remain (CamCraftLabs#2) |
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | In review ([PR #106](https://github.com/mkinney/CamCraftLabs/pull/106); CamCraftLabs#6) |
@@ -21,7 +21,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`refs`, `formulas`](#refs-and-formulas) | Open-access references and published formulas as data, with a crate and a harness against CamCraft's functions | Parts 1 and 2 done (`refs` BibTeX import, export, merge). PDF import, audit in CI and the guide remain (CamCraftLabs#20) |
 | [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill | First check set, picture and local page; no interactive web page yet (CamCraftLabs#33) |
 | [`review-card`, `review-tui`](#review-card-and-review-tui) | Evidence card of a CamCraft PR and a terminal UI for merge decisions | Part 1 and a dry-run TUI merged (CamCraftLabs#31) |
-| [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) | Prototype, local page; built into the evaluation site, not deployed (CamCraftLabs#39, CamCraftLabs#88) |
+| [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) | Live: [craftydevs.org/camcraft/labs/support/](https://craftydevs.org/camcraft/labs/support/) (evaluation build; CamCraftLabs#39, CamCraftLabs#88) |
 | [`support-status`](#support-status) | Where each post and machine stands, and how a user can help | Merged, part of the support page (CamCraftLabs#40) |
 | [`discord-bot`](#discord-bot) | Slash commands on Discord for the merged tools | All eight commands built, with the attachment download and a job queue; tested on this computer, not deployed: no Discord application exists yet (CamCraftLabs#44) |
 | [`graphify-import`](#graphify-import) | Reads a local graphify code graph and links ncfacts to the code that names them | Reader, linker and queries (`emits`, `touches`); kb links remain (CamCraftLabs#58) |
@@ -236,7 +236,7 @@ cargo run --release -p review-tui -- cards      # cards/ holds the built cards
 
 ### support-tiers
 
-A prototype of the support rating that NeoTech/Camcraft#5157 researches. The record is `data/support/support.toml` (accepted reports: two so far, both for Tormach PathPilot; every other shipped post is Pending). `python3 -I support/build_page.py` builds a static page in `site-out/support/` on your computer; nothing is published. Rules, issue form, intake script and the software-checks column are in [`docs/support-tiers.md`](docs/support-tiers.md). Tests: `python3 -I -m unittest discover -s support -p 'test_*.py'`.
+A prototype of the support rating that NeoTech/Camcraft#5157 researches. The record is `data/support/support.toml` (accepted reports: two so far, both for Tormach PathPilot; every other shipped post is Pending). `python3 -I support/build_page.py` builds a static page in `site-out/support/` on your computer; the evaluation site's build publishes it at https://craftydevs.org/camcraft/labs/support/. Rules, issue form, intake script and the software-checks column are in [`docs/support-tiers.md`](docs/support-tiers.md). Tests: `python3 -I -m unittest discover -s support -p 'test_*.py'`.
 
 ### discord-bot
 

@@ -1,6 +1,6 @@
 # Support tiers (prototype)
 
-The prototype for CamCraftLabs#39 of the support rating that NeoTech/Camcraft#5157 researches and #5162 specifies. If the CamCraft maintainer adopts the idea, the data file and the rules move into CamCraft's site (#5162) and app (#5163). Nothing here is published.
+The prototype for CamCraftLabs#39 of the support rating that NeoTech/Camcraft#5157 researches and #5162 specifies. If the CamCraft maintainer adopts the idea, the data file and the rules move into CamCraft's site (#5162) and app (#5163). The page is live at https://craftydevs.org/camcraft/labs/support/ (evaluation build; [decision](decisions/88-publishing-ok.md)).
 
 Status, help asks, machines, capabilities and materials (CamCraftLabs#40) are in [support-status.md](support-status.md). A report row now also names the machine type, its capabilities and the materials, and a row with a tier needs at least one material (a tier on one material does not prove another).
 
@@ -58,7 +58,7 @@ python3 -I support/build_page.py        # writes site-out/support/index.html
 
 One HTML file: no external request, no cookie, no tracking. The filter by feature and tier needs a few lines of inline script; the page reads without it.
 
-For the evaluation site (CamCraftLabs#88), `scripts/site/build.sh` runs `python3 -I support/build_page.py --site <site>/support --commit <sha>`: the same page with the banner "Labs evaluation build - not a released tool", the build commit and a link to the index, and the style and filter as `style.css` and `filter.js` beside it (no inline script). See [the decision](decisions/88-support-page.md). Publishing on the owner's site needs the owner's OK and the CamCraft maintainer's OK, because the page names CamCraft posts.
+For the evaluation site (CamCraftLabs#88), `scripts/site/build.sh` runs `python3 -I support/build_page.py --site <site>/support --commit <sha>`: the same page with the banner "Labs evaluation build - not a released tool", the build commit and a link to the index, and the style and filter as `style.css` and `filter.js` beside it (no inline script). See [the decision](decisions/88-support-page.md). Publishing is OK'd: the owner OK'd it and the CamCraft maintainer accepted the page ([decision](decisions/88-publishing-ok.md)).
 
 ## Not done: item 6 of CamCraftLabs#39
 
