@@ -29,3 +29,9 @@ No wasm-bindgen: `input_buffer(n)`, `controls()`, `lint(control_len, program_len
 ## Deployment
 
 Live at https://craftydevs.org/camcraft/labs/nclint-web/ (evaluation build). Publishing is OK'd ([decision](decisions/88-publishing-ok.md)). Build and deploy with `scripts/site/build.sh` and `scripts/site/deploy.sh` ([evaluation-site.md](evaluation-site.md)). After a deploy, open the page, press "Load a program with seeded faults", and check that the Fanuc 0i-F set reports findings on lines 5 and 6.
+
+Two facts a deploy depends on:
+- The server must serve `.wasm` as `application/wasm`; with a wrong type the page falls back to the slower loader.
+- The rule links use `NCLINT_WEB_REF`, which defaults to `HEAD` in `crates/nclint-web/build.sh`. Build only from a pushed commit, or the rule links return 404.
+
+Since CamCraftLabs#89, a push to `main` deploys the site from GitHub Actions (workflow `labs-site`).
