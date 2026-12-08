@@ -30,31 +30,88 @@ impl Trust {
     }
 }
 
-/// Reads the trust level from either field name and value: v1 `trust` with the three
-/// levels, or the v0 `verified` field with its single value `yes`.
-fn trust_of<'de, D>(d: D) -> Result<Trust, D::Error>
-where
-    D: serde::Deserializer<'de>,
-{
-    let s = <String as serde::Deserialize>::deserialize(d)?;
-    match s.as_str() {
-        "page-checked" | "yes" => Ok(Trust::PageChecked),
-        "independent-extraction-agrees" => Ok(Trust::IndependentExtractionAgrees),
-        "machine-confirmed" => Ok(Trust::MachineConfirmed),
-        other => Err(serde::de::Error::unknown_variant(
-            other,
-            &[
-                "page-checked",
-                "independent-extraction-agrees",
-                "machine-confirmed",
-            ],
-        )),
+/// The wire form of a fact line. `trust` (v1) and `verified` (v0) are read as
+/// separate keys, so each value is accepted only under its own key, as the v1
+/// schema requires: the three levels under `trust`, `yes` under `verified`
+/// (CamCraftLabs#91, review of PR #104).
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FactCompat {
+    control: String,
+    subject: String,
+    qualifier: String,
+    predicate: String,
+    object: String,
+    #[serde(default)]
+    note: Option<String>,
+    source: String,
+    #[serde(default)]
+    edition: Option<String>,
+    #[serde(default)]
+    url: Option<String>,
+    pdf_page: u32,
+    #[serde(default)]
+    printed_page: Option<u32>,
+    #[serde(default)]
+    source_sha256: Option<String>,
+    extractor: String,
+    #[serde(default)]
+    trust: Option<Trust>,
+    #[serde(default)]
+    verified: Option<String>,
+    extracted_at: String,
+}
+
+impl TryFrom<FactCompat> for Fact {
+    type Error = String;
+
+    fn try_from(c: FactCompat) -> Result<Self, Self::Error> {
+        let trust = match (c.trust, c.verified) {
+            (Some(level), None) => level,
+            (None, Some(v)) if v == "yes" => Trust::PageChecked,
+            (None, Some(v)) => {
+                return Err(format!(
+                    "unknown variant `{v}` for `verified`, expected `yes`"
+                ));
+            }
+            (Some(_), Some(_)) => {
+                return Err("a fact carries `trust` or `verified`, not both".into());
+            }
+            (None, None) => return Err("missing field `trust`".into()),
+        };
+        Ok(Fact {
+            control: c.control,
+            subject: c.subject,
+            qualifier: c.qualifier,
+            predicate: c.predicate,
+            object: c.object,
+            note: c.note,
+            source: c.source,
+            edition: c.edition,
+            url: c.url,
+            pdf_page: c.pdf_page,
+            printed_page: c.printed_page,
+            source_sha256: c.source_sha256,
+            extractor: c.extractor,
+            trust,
+            extracted_at: c.extracted_at,
+        })
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for Fact {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        FactCompat::deserialize(deserializer)?
+            .try_into()
+            .map_err(serde::de::Error::custom)
     }
 }
 
 /// One line of a `data/ncfacts/<control>.jsonl` file.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Fact {
     /// Control id, the same as the file stem, e.g. `haas-ngc-mill`.
     pub control: String,
@@ -92,8 +149,8 @@ pub struct Fact {
     /// Who or what extracted the claim (a person, a model name, a tool).
     pub extractor: String,
     /// Trust level. v0 files say `"verified":"yes"`, which reads as `PageChecked`;
-    /// the writer always emits `trust`.
-    #[serde(alias = "verified", deserialize_with = "trust_of")]
+    /// the writer always emits `trust`. The loader reads `yes` only under `verified`
+    /// and the three levels only under `trust`, as the v1 schema requires.
     pub trust: Trust,
     /// Date of the extraction, `YYYY-MM-DD`.
     pub extracted_at: String,

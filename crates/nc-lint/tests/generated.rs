@@ -160,7 +160,7 @@ fn alarm_if_claims_are_negative_tests_that_fire_their_rule() {
                     && f.object == c.object
                     && f.pdf_page == c.page
                     && f.predicate == "alarm_if"
-                    && f.trust == ncfacts::Trust::PageChecked
+                    && f.trust.is_verified()
             });
             assert!(
                 in_data,
@@ -176,6 +176,22 @@ fn alarm_if_claims_are_negative_tests_that_fire_their_rule() {
         }
     }
     assert_eq!(alarms, 11, "update the decision file with the new count");
+}
+
+/// A fact raised to `machine-confirmed` — the flow the contributing guide documents —
+/// still generates the committed rules: every trust level counts as verified
+/// (CamCraftLabs#91, review of PR #104).
+#[test]
+fn raised_facts_still_generate_the_committed_rules() {
+    let raised: Vec<ncfacts::Fact> = facts("linuxcnc")
+        .into_iter()
+        .map(|mut f| {
+            f.trust = ncfacts::Trust::MachineConfirmed;
+            f
+        })
+        .collect();
+    let text = generate(&spec("linuxcnc"), &raised).unwrap();
+    assert_eq!(text, read("rules/generated/linuxcnc.toml"));
 }
 
 #[test]

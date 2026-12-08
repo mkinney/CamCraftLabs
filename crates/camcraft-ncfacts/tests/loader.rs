@@ -158,6 +158,36 @@ fn reads_every_trust_level() {
 }
 
 #[test]
+fn each_trust_value_is_read_only_under_its_own_key() {
+    // The v1 schema allows the three levels under `trust` and `yes` under
+    // `verified` only; the loader is as strict as the schema (CamCraftLabs#91).
+    let cases = [
+        (
+            V1.replace("\"trust\":\"page-checked\"", "\"trust\":\"yes\""),
+            "unknown variant",
+        ),
+        (
+            V1.replace(
+                "\"trust\":\"page-checked\"",
+                "\"verified\":\"machine-confirmed\"",
+            ),
+            "expected `yes`",
+        ),
+        (
+            V1.replace(
+                "\"trust\":\"page-checked\"",
+                "\"trust\":\"page-checked\",\"verified\":\"yes\"",
+            ),
+            "not both",
+        ),
+    ];
+    for (line, want) in cases {
+        let e = parse_jsonl(&format!("{line}\n"), None).unwrap_err();
+        assert!(e.to_string().contains(want), "{want}: {e}");
+    }
+}
+
+#[test]
 fn reads_v1_citation_fields() {
     let f = parse_jsonl(&format!("{V1}\n"), None).unwrap();
     let f = &f[0];

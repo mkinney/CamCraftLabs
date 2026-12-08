@@ -1,4 +1,4 @@
-## CamCraftLabs#2 - ncfacts v1: citation fields, trust levels, intake denylist, contributing guide
+## CamCraftLabs#91 - ncfacts v1: citation fields, trust levels, intake denylist, contributing guide
 
 The work the 2026-12-07 audit left of CamCraftLabs#2 (tracked in #91): the owner's citation fields, the trust levels of the issue scope, the nc-lint citation form, the CI intake check and the contribution guide. The v0 decisions are in [2-ncfacts-schema.md](2-ncfacts-schema.md).
 
@@ -8,13 +8,13 @@ The work the 2026-12-07 audit left of CamCraftLabs#2 (tracked in #91): the owner
 
 **Why.** The owner asked for these on 2026-12-06: a person with a paper manual looks for the printed page; facts can change between revisions, so a link and a hash let two people confirm they cite the same edition. `kb_sha` never reached the schema, so the rename becomes "add `source_sha256`".
 
-**Dropped.** Making the fields required: the 14655+ committed facts have no URLs or hashes yet, and a required field would rewrite every line for no gain. Storing the document itself or its page text: the manuals are not committed and some are not free. Validating that a `url` resolves: the intake check would need the network and would break on dead links; the loader only checks the shape.
+**Dropped.** Making the fields required: the 109727 committed facts (96 files) have no URLs or hashes yet, and a required field would rewrite every line for no gain. Storing the document itself or its page text: the manuals are not committed and some are not free. Validating that a `url` resolves: the intake check would need the network and would break on dead links; the loader only checks the shape.
 
 **Cost to change.** Low: all three are optional and additive; a later pass can fill them per control. Dropping one later means a schema change and a data rewrite, as for any field.
 
 ### The trust-level enum replaces `verified`; every level counts as verified
 
-**Decided.** The `verified` field is replaced by `trust` with the three levels of the issue scope: `page-checked`, `independent-extraction-agrees`, `machine-confirmed`. A v0 line (`"verified":"yes"`) still reads and means `page-checked`; the writer always emits `trust`. The committed data migrates line for line (no claim dropped; the count per control stays pinned). `Trust::is_verified()` is true at every level, and the rule generator and its drift check accept any level: each level names a check the claim passed.
+**Decided.** The `verified` field is replaced by `trust` with the three levels of the issue scope: `page-checked`, `independent-extraction-agrees`, `machine-confirmed`. A v0 line (`"verified":"yes"`) still reads and means `page-checked`; the writer always emits `trust`. The committed data migrates line for line (no claim dropped; the count per control stays pinned). `Trust::is_verified()` is true at every level, and the rule generator and its drift check accept any level: each level names a check the claim passed. The loader reads `yes` only under the v0 `verified` key and the three levels only under `trust`, so the loader is as strict as the v1 schema (pinned by `each_trust_value_is_read_only_under_its_own_key` in the loader tests of both crates).
 
 **Why.** The scope asks for the three levels; `verified: yes` mapped to `page-checked` alone. A fact raised to `machine-confirmed` — exactly what the contribution guide asks a machine owner to do — must not break `nc-lint gen` or the drift test, so "verified" becomes "checked at some level" rather than "equal to page-checked".
 

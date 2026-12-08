@@ -8,6 +8,7 @@
 pub mod advice;
 pub mod check;
 pub mod rules;
+pub mod source;
 pub mod state;
 pub mod token;
 
