@@ -11,7 +11,15 @@ pub mod cl;
 pub mod findings;
 pub mod index;
 pub mod lathe;
-pub mod multiaxis;
+/// The multi-axis check engine ([`camcraft_clcheck::multiaxis`]) with the
+/// text report and the shared finding form of this CLI ([`multiaxis::report`]).
+pub mod multiaxis {
+    pub use camcraft_clcheck::multiaxis::{
+        case, catalog, check, interp, kin, program, project, shapes,
+    };
+    #[path = "report.rs"]
+    pub mod report;
+}
 pub mod nc;
 pub mod report;
 pub mod run;

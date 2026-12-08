@@ -51,13 +51,13 @@ fn table_chain_axis_is_rc_c_ra_a_z() {
     assert_eq!(k.layout(), Layout::TableTable);
     assert!(k.rotary.iter().all(|r| r.side == Side::Table));
     // A first (tilt Z towards -Y for +A about X), then C about Z.
-    let a = index::apply(&index::about([1.0, 0.0, 0.0], 30f64.to_radians()), Z);
-    let want = index::apply(&index::about([0.0, 0.0, 1.0], 40f64.to_radians()), a);
+    let a = math::apply(&math::about([1.0, 0.0, 0.0], 30f64.to_radians()), Z);
+    let want = math::apply(&math::about([0.0, 0.0, 1.0], 40f64.to_radians()), a);
     assert!(close(k.tool_axis(&[30.0, 40.0]), want));
     // The other order gives another axis: the order is not a free choice.
-    let other = index::apply(
-        &index::about([1.0, 0.0, 0.0], 30f64.to_radians()),
-        index::apply(&index::about([0.0, 0.0, 1.0], 40f64.to_radians()), Z),
+    let other = math::apply(
+        &math::about([1.0, 0.0, 0.0], 30f64.to_radians()),
+        math::apply(&math::about([0.0, 0.0, 1.0], 40f64.to_radians()), Z),
     );
     assert!(!close(want, other));
 }
@@ -93,7 +93,7 @@ fn with_rtcp_the_program_point_is_the_tip() {
 #[test]
 fn a_head_rotary_without_rtcp_is_refused_by_name() {
     let j = HEAD_HEAD.replace("] } } }", "] } }, \"controller\": { \"rtcp\": false } }");
-    let e = Kinematics::from_mch(&j).expect_err("refused");
+    let e = Kinematics::from_mch(&j).expect_err("refused").to_string();
     assert!(
         e.contains("head-side rotary without tool centre point control"),
         "{e}"
@@ -103,13 +103,56 @@ fn a_head_rotary_without_rtcp_is_refused_by_name() {
 #[test]
 fn a_work_turning_rotary_must_state_the_program_frame() {
     let j = TABLE_TABLE.replace(",\n  \"controller\": { \"rtcp\": false }", "");
-    let e = Kinematics::from_mch(&j).expect_err("refused");
+    let e = Kinematics::from_mch(&j).expect_err("refused").to_string();
     assert!(e.contains("needs controller.rtcp stated"), "{e}");
     // Stated true: the program words are part-frame tip positions.
     let j = TABLE_TABLE.replace("\"rtcp\": false", "\"rtcp\": true");
     let k = Kinematics::from_mch(&j).expect("machine");
     assert!(k.rtcp);
     assert_eq!(k.pose([1.0, 2.0, 3.0], &[90.0, 0.0]).tip, [1.0, 2.0, 3.0]);
+}
+
+#[test]
+fn the_case_states_the_frame_only_when_the_machine_is_silent() {
+    // The machine file is the first source: a stated rtcp it disagrees with is refused.
+    let e = Kinematics::from_mch_with_rtcp(TABLE_TABLE, Some(true))
+        .expect_err("disagrees")
+        .to_string();
+    assert!(e.contains("disagrees with the machine"), "{e}");
+    // A work-turning machine the file leaves silent: the case states the frame.
+    let j = TABLE_TABLE.replace(",\n  \"controller\": { \"rtcp\": false }", "");
+    assert!(
+        !Kinematics::from_mch_with_rtcp(&j, Some(false))
+            .expect("stated")
+            .rtcp
+    );
+    assert!(
+        Kinematics::from_mch_with_rtcp(&j, Some(true))
+            .expect("stated")
+            .rtcp
+    );
+    assert!(
+        Kinematics::from_mch_with_rtcp(&j, None).is_err(),
+        "silent machine, silent case: refused"
+    );
+    // A leaning head infers tool centre point control; the case cannot turn it off.
+    assert!(
+        Kinematics::from_mch_with_rtcp(HEAD_HEAD, None)
+            .expect("inferred")
+            .rtcp
+    );
+    assert!(
+        Kinematics::from_mch_with_rtcp(HEAD_HEAD, Some(true))
+            .expect("agrees")
+            .rtcp
+    );
+    let e = Kinematics::from_mch_with_rtcp(HEAD_HEAD, Some(false))
+        .expect_err("refused")
+        .to_string();
+    assert!(
+        e.contains("head-side rotary without tool centre point control"),
+        "{e}"
+    );
 }
 
 #[test]
@@ -120,18 +163,21 @@ fn bad_machines_are_errors_not_panics() {
     assert!(
         Kinematics::from_mch(&j)
             .expect_err("zero axis")
+            .to_string()
             .contains("no direction")
     );
     let j = HEAD_HEAD.replace("\"name\": \"A\"", "\"name\": \"AB\"");
     assert!(
         Kinematics::from_mch(&j)
             .expect_err("name")
+            .to_string()
             .contains("one letter")
     );
     let j = HEAD_HEAD.replace("\"mm\"", "\"furlong\"");
     assert!(
         Kinematics::from_mch(&j)
             .expect_err("unit")
+            .to_string()
             .contains("furlong")
     );
 }

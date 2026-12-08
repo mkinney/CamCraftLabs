@@ -142,7 +142,12 @@ fn obj_polygons_negative_indices_and_errors() {
     // Fan of a quad and `a/b/c` indices; negative indices count from the end.
     let faces = "f 1/1/1 4 3 2\nf 5 6 7 8\nf 1 2 6 5\nf 4 8 7 3\nf 1 5 8 4\nf -7 -6 -2 -1\n";
     assert!(Obstacle::from_obj(&format!("{quad}{faces}")).is_ok());
-    let e = |t: &str| Obstacle::from_obj(t).err().unwrap_or_default();
+    let e = |t: &str| {
+        Obstacle::from_obj(t)
+            .err()
+            .map(|e| e.to_string())
+            .unwrap_or_default()
+    };
     assert!(e("v 0 0\n").contains("line 1: bad vertex"));
     assert!(e("v 0 0 x\n").contains("bad vertex"));
     assert!(e("v 0 0 0\nf 1 2 3\n").contains("line 2: bad face"));
@@ -167,6 +172,7 @@ fn solids_and_tools_refuse_bad_dimensions() {
     assert!(
         Assembly::new(&no_d)
             .expect_err("holder")
+            .to_string()
             .contains("holder_d")
     );
     let bull = ToolSpec {
@@ -177,6 +183,7 @@ fn solids_and_tools_refuse_bad_dimensions() {
     assert!(
         Assembly::new(&bull)
             .expect_err("corner")
+            .to_string()
             .contains("corner_r")
     );
     let bull = ToolSpec {
@@ -217,4 +224,68 @@ fn a_cylinder_fixture_stands_on_its_base() {
         .gap(&pose([9.0, 0.0, 5.0], [0.0, 0.0, 1.0]), &c, 5.0)
         .expect("q");
     assert!((g.expect("near") - 1.0).abs() < 1e-3, "{g:?}");
+}
+
+#[test]
+fn the_spindle_body_stands_on_the_tool_and_is_checked_like_the_holder() {
+    let t = Assembly::new(&flat(10.0)).expect("tool");
+    let reach = t.reach;
+    assert_eq!(reach, 10.0 + 20.0 + 30.0);
+    let a = t.with_spindle(90.0, 110.0).expect("spindle");
+    assert_eq!(a.reach, reach, "the reach stays the end of the holder");
+    let spindle = a
+        .parts
+        .iter()
+        .find(|p| p.name == "spindle")
+        .expect("a spindle part");
+    assert!(!spindle.cutting, "the spindle is checked like the holder");
+    let up = pose([0.0, 0.0, 0.0], [0.0, 0.0, 1.0]);
+    let slab =
+        |z0: f64, z1: f64| Obstacle::cuboid([-45.0, -45.0, z0], [45.0, 45.0, z1]).expect("box");
+    // A slab across the middle of the body: the body is inside it, a negative gap.
+    let g = spindle
+        .gap(&up, &slab(reach + 50.0, reach + 60.0), 0.5)
+        .expect("gap");
+    assert!(g.is_some_and(|d| d < 0.0), "{g:?}");
+    // A slab below the end of the tool: nothing near the spindle.
+    let g = spindle
+        .gap(&up, &slab(reach - 10.0, reach - 1.0), 0.5)
+        .expect("gap");
+    assert!(g.is_none(), "{g:?}");
+    assert!(
+        Assembly::new(&flat(10.0))
+            .expect("tool")
+            .with_spindle(0.0, 10.0)
+            .is_err()
+    );
+    assert!(
+        Assembly::new(&flat(10.0))
+            .expect("tool")
+            .with_spindle(90.0, -1.0)
+            .is_err()
+    );
+}
+
+#[test]
+fn a_cylinder_stock_lies_across_x_and_the_bounds_come_from_the_vertices() {
+    // The stock of the wrapped catalog case: a cylinder on the X axis.
+    let stock = Obstacle::cylinder_x([0.0, 0.0, 0.0], 2.0, 10.0).expect("cyl");
+    let tool = Assembly::new(&flat(10.0)).expect("tool");
+    let flutes = &tool.parts[0];
+    // Upright at the origin the flutes (r 3, z 0..10) stand in the stock (r 2).
+    let up = pose([0.0, 0.0, 0.0], [0.0, 0.0, 1.0]);
+    let g = flutes.gap(&up, &stock, 0.5).expect("gap");
+    assert!(g.is_some_and(|d| d < 0.0), "{g:?}");
+    // Lifted above it: nothing near.
+    let up = pose([0.0, 0.0, 10.0], [0.0, 0.0, 1.0]);
+    assert!(flutes.gap(&up, &stock, 0.5).expect("gap").is_none());
+    assert!(Obstacle::cylinder_x([0.0; 3], 0.0, 1.0).is_err());
+    assert!(Obstacle::cylinder_x([0.0; 3], 1.0, 0.0).is_err());
+    // The bounds of an OBJ are the bounds of its vertices.
+    let (min, max) =
+        Obstacle::obj_bounds(&box_obj([-1.0, -2.0, -3.0], [4.0, 5.0, 6.0])).expect("bounds");
+    assert_eq!(min, [-1.0, -2.0, -3.0]);
+    assert_eq!(max, [4.0, 5.0, 6.0]);
+    assert!(Obstacle::obj_bounds("v 0 0 x").is_err());
+    assert!(Obstacle::obj_bounds("# nothing").is_err());
 }

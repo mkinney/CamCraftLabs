@@ -1,0 +1,13 @@
+# Every finding of the multi-axis catalog runs that is expected, with the
+# reason it is expected (CamCraftLabs#23, #95: the catalog cases run with
+# zero untriaged findings). A finding that matches no entry fails the run
+# (untriaged); an entry that matches no finding also fails it (stale), so the
+# list stays honest in both directions.
+#
+# The match is on case, kind (`gouge`, `holder_part`, `holder_stock`,
+# `fixture_touch`), operation (`op`), obstacle (`part`, `stock` or a fixture
+# name) and piece of the tool (`flutes`, `shank`, `holder`, `spindle`). The
+# NC line is not part of the key: a re-posted program that moves a finding to
+# another line keeps its triage. A bug in CamCraft or in the check is filed,
+# not triaged here; an entry is a tolerance record, in our own words.
+

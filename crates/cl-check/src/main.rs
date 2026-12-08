@@ -12,6 +12,8 @@ const USAGE: &str =
                     [--case <name>]... [--no-cl] [--no-sim] [--json <file>] [--limit <n>]
                     [--format brief|text|markdown|json]
        cl-check multiaxis --case <case.toml> [--limit <n>] [--format brief|text|markdown|json]
+       cl-check multiaxis-catalog --cases <catalog.toml> --checkout <camcraft-checkout>
+                    [--triage <triage.toml>] [--limit <n>]
        cl-check lathe --case <case.toml>... [--camcraft <checkout>] [--limit <n>]
                     [--format brief|text|markdown|json]
 
@@ -22,7 +24,14 @@ A case path that begins with camcraft: is read from the --camcraft checkout.
 multiaxis checks a simultaneous 4/5-axis program in pure Rust (no containers):
 gouge of the flutes against the part mesh, and the holder and fixtures against
 the part, the stock and the tool. The case file names the machine (.mch), the
-program, the part mesh, the tool and the fixtures (pilot/clcheck/multiaxis/).
+program, the part mesh, the tool and the fixtures (crates/camcraft-clcheck/
+cases/ for the sample case).
+
+multiaxis-catalog runs CamCraft's own multi-axis catalog cases (the tool, the
+holder and the spindle body come from the .camproj) through the check, from a
+CamCraft checkout (--checkout), and triages every finding against a triage
+file: exit 1 when a finding is untriaged or a triage entry is stale. Without
+--triage, any finding fails the run (as the other subcommands do).
 
 Runs, per case: the drop-cutter check of the posted NC program, the same
 check of CamCraft's CL moves (--no-cl skips it), and the CAMotics cut-stock
@@ -67,7 +76,7 @@ fn multiaxis(args: &[String]) -> Result<bool, String> {
         }
     }
     let path = path.ok_or_else(|| USAGE.to_string())?;
-    let (c, out) = case::run_file(std::path::Path::new(&path))?;
+    let (c, out) = case::run_file(std::path::Path::new(&path)).map_err(|e| e.to_string())?;
     if format == "brief" {
         print!("{}", ma::text(&c.name, &out, limit));
     } else {
@@ -89,6 +98,78 @@ fn multiaxis(args: &[String]) -> Result<bool, String> {
         }
     }
     Ok(out.findings.is_empty())
+}
+
+/// `cl-check multiaxis-catalog`: CamCraft's own catalog cases, run through the
+/// multi-axis check with their part meshes, every finding triaged
+/// (CamCraftLabs#23, #95).
+fn multiaxis_catalog(args: &[String]) -> Result<bool, String> {
+    use cl_check::multiaxis::{catalog, report as ma};
+    let (mut cases, mut checkout, mut triage, mut limit) = (None, None, None, 20usize);
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        let mut val = || {
+            it.next()
+                .cloned()
+                .ok_or_else(|| format!("{a} needs a value\n{USAGE}"))
+        };
+        match a.as_str() {
+            "--cases" => cases = Some(val()?),
+            "--checkout" => checkout = Some(val()?),
+            "--triage" => triage = Some(val()?),
+            "--limit" => limit = val()?.parse().map_err(|e| format!("--limit: {e}"))?,
+            _ => return Err(format!("unknown argument {a}\n{USAGE}")),
+        }
+    }
+    let (Some(cases), Some(checkout)) = (cases, checkout) else {
+        return Err(USAGE.into());
+    };
+    let read = |p: &str| std::fs::read_to_string(p).map_err(|e| format!("{p}: {e}"));
+    let cat = catalog::Catalog::parse(&read(&cases)?).map_err(|e| e.to_string())?;
+    let tri = match triage {
+        Some(t) => Some(catalog::Triage::parse(&read(&t)?).map_err(|e| e.to_string())?),
+        None => None,
+    };
+    let root = std::path::Path::new(&checkout);
+    let mut ok = true;
+    for c in &cat.cases {
+        eprintln!("cl-check: {}", c.name);
+        let out = match catalog::run(root, c) {
+            Ok(out) => out,
+            Err(e) => {
+                eprintln!("cl-check: error: {e}");
+                ok = false;
+                continue;
+            }
+        };
+        print!("{}", ma::text(&c.name, &out, limit));
+        match &tri {
+            Some(t) => {
+                let (untriaged, stale) = t.split(&c.name, &out.findings);
+                for f in &untriaged {
+                    println!(
+                        "  untriaged: {:?} on {} at line {} ({}): {} against {}, depth {:.3}",
+                        f.kind,
+                        f.op,
+                        f.line,
+                        if f.rapid { "rapid" } else { "feed" },
+                        f.piece,
+                        f.obstacle,
+                        f.depth
+                    );
+                }
+                for e in &stale {
+                    println!(
+                        "  stale triage entry ({} on {}): {}",
+                        e.kind, e.piece, e.reason
+                    );
+                }
+                ok &= untriaged.is_empty() && stale.is_empty();
+            }
+            None => ok &= out.findings.is_empty(),
+        }
+    }
+    Ok(ok)
 }
 
 /// `cl-check lathe`: one or more lathe case files, no containers.
@@ -151,6 +232,9 @@ fn real_main() -> Result<bool, String> {
     };
     if cmd == "multiaxis" {
         return multiaxis(rest);
+    }
+    if cmd == "multiaxis-catalog" {
+        return multiaxis_catalog(rest);
     }
     if cmd == "lathe" {
         return lathe(rest);
