@@ -16,7 +16,9 @@ pub mod reader;
 pub mod render;
 pub mod rules;
 pub mod settings;
+pub mod small;
 pub mod stock;
+pub mod tubes;
 pub mod walls;
 
 pub use analysis::{Analysis, analyze};

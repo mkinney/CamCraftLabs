@@ -53,6 +53,42 @@ fn analyze_part_returns_findings_json() {
 }
 
 #[test]
+fn analyze_part_shows_the_small_feature_and_thin_tube_findings() {
+    for (part, rule, n) in [
+        ("small_features", "MACH-SMALL-FEATURE", 3),
+        ("thin_tube", "MACH-THIN-CYL-WALL", 1),
+    ] {
+        let path = data(&format!("parts/{part}.brep.json"));
+        let r = call(json!({"jsonrpc":"2.0","id":8,"method":"tools/call",
+            "params":{"name":"analyze_part","arguments":{"path": path}}}));
+        assert_eq!(r["result"]["isError"], false, "{r}");
+        let text = r["result"]["content"][0]["text"].as_str().expect("text");
+        let a: Value = serde_json::from_str(text).expect("analysis json");
+        let found: Vec<&Value> = a["report"]["findings"]
+            .as_array()
+            .expect("findings")
+            .iter()
+            .filter(|f| f["rule_id"] == rule)
+            .collect();
+        assert_eq!(found.len(), n, "{part}");
+        assert!(found[0]["why"]["measured"].is_string());
+        assert!(
+            found[0]["suggestions"]
+                .as_array()
+                .is_some_and(|s| !s.is_empty())
+        );
+        // each finding marks faces for the picture
+        let marked = a["marks"]
+            .as_array()
+            .expect("marks")
+            .iter()
+            .filter(|m| m["rule_id"] == rule)
+            .all(|m| m["faces"].as_array().is_some_and(|f| !f.is_empty()));
+        assert!(marked, "{part}");
+    }
+}
+
+#[test]
 fn render_findings_returns_svg_and_html() {
     let path = data("parts/sharp_corner.brep.json");
     let args = |extra: Value| {

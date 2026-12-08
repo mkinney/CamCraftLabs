@@ -66,6 +66,71 @@ fn only_plus_z_cannot_reach_a_side_pocket() {
     assert_eq!(a.setups, 1);
 }
 
+fn count(r: &[String], id: &str) -> usize {
+    r.iter().filter(|x| *x == id).count()
+}
+
+#[test]
+fn the_smallest_tool_decides_what_a_small_feature_is() {
+    // 0.6 mm engraving: a 0.2 mm radius tool (0.4 mm diameter) fits, the default 1 mm radius does not
+    let fine = Settings {
+        tool_min_radius: 0.2,
+        ..Settings::default()
+    };
+    let r = rules("parts/small_features.brep.json", &fine);
+    assert_eq!(count(&r, "MACH-SMALL-FEATURE"), 0, "{r:?}");
+    // a 3 mm wide slot is narrower than a 4 mm diameter tool
+    let big = Settings {
+        tool_min_radius: 2.0,
+        ..Settings::default()
+    };
+    let r = rules("parts/deep_slot.brep.json", &big);
+    assert_eq!(count(&r, "MACH-SMALL-FEATURE"), 1, "{r:?}");
+    // the default tool leaves it alone
+    let r = rules("parts/deep_slot.brep.json", &Settings::default());
+    assert_eq!(count(&r, "MACH-SMALL-FEATURE"), 0, "{r:?}");
+}
+
+#[test]
+fn a_narrow_feature_is_not_also_reported_as_an_undercut() {
+    // the tool cannot get beside the walls of a 0.6 mm line; the one finding says so
+    let r = rules("parts/small_features.brep.json", &Settings::default());
+    assert_eq!(count(&r, "MACH-SMALL-FEATURE"), 3, "{r:?}");
+    assert_eq!(count(&r, "MACH-UNDERCUT"), 0, "{r:?}");
+}
+
+#[test]
+fn the_wall_limits_decide_what_a_thin_tube_is() {
+    // 0.5 mm wall, 20 mm free height
+    let r = rules("parts/thin_tube.brep.json", &Settings::default());
+    assert_eq!(count(&r, "MACH-THIN-CYL-WALL"), 1, "{r:?}");
+    // a 0.4 mm minimum wall alone does not clear it: the height to wall ratio is 40
+    let tall = Settings {
+        min_wall: 0.4,
+        ..Settings::default()
+    };
+    let r = rules("parts/thin_tube.brep.json", &tall);
+    assert_eq!(count(&r, "MACH-THIN-CYL-WALL"), 1, "{r:?}");
+    // both limits relaxed
+    let ok = Settings {
+        min_wall: 0.4,
+        max_wall_ratio: 50.0,
+        ..Settings::default()
+    };
+    let r = rules("parts/thin_tube.brep.json", &ok);
+    assert_eq!(count(&r, "MACH-THIN-CYL-WALL"), 0, "{r:?}");
+}
+
+#[test]
+fn a_thick_tube_wall_and_a_bore_in_a_block_are_not_flagged() {
+    // the clean part has a D8 through hole in a block, and a pocket: no round wall around the hole
+    let r = rules("parts/clean.brep.json", &Settings::default());
+    assert_eq!(count(&r, "MACH-THIN-CYL-WALL"), 0, "{r:?}");
+    // a deep drilled hole in a block has no round outside around it
+    let r = rules("parts/deep_hole.brep.json", &Settings::default());
+    assert_eq!(count(&r, "MACH-THIN-CYL-WALL"), 0, "{r:?}");
+}
+
 #[test]
 fn direction_lists_parse() {
     assert_eq!(parse_directions("+z,-x").expect("list").len(), 2);
