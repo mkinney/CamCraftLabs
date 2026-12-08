@@ -140,5 +140,117 @@ class DeployTests(unittest.TestCase):
         self.assertEqual(list(labs.iterdir()), [])
 
 
+class RrsyncModeTests(unittest.TestCase):
+    """deploy.sh --rrsync (CamCraftLabs#89): the key is limited to rrsync, so the remote root is the labs folder.
+
+    A stub `rsync` in front of PATH records its arguments, so no ssh and no network are needed.
+    """
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = Path(self._tmp.name)
+        self.addCleanup(self._tmp.cleanup)
+        self.site = self.tmp / "site"
+        self.site.mkdir()
+        write_site(self.site)
+        self.bin = self.tmp / "bin"
+        self.bin.mkdir()
+        self.log = self.tmp / "rsync.log"
+        stub = self.bin / "rsync"
+        stub.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "$RSYNC_LOG"\n')
+        stub.chmod(0o755)
+        self.env = {"PATH": f"{self.bin}{os.pathsep}{os.environ['PATH']}", "RSYNC_LOG": str(self.log)}
+
+    def run_deploy(self, *args, env=None):
+        return deploy("--rrsync", *args, env={**self.env, **(env or {})})
+
+    def args_of_rsync(self):
+        return self.log.read_text().split("\n")[:-1]
+
+    def refused(self, *args):
+        self.log.unlink(missing_ok=True)
+        r = self.run_deploy(*args)
+        self.assertEqual(r.returncode, 2, r.stderr)
+        self.assertIn("refused", r.stderr)
+        self.assertFalse(self.log.exists(), "rsync must not run")
+
+    def test_index_goes_to_the_remote_root(self):
+        r = self.run_deploy("deploy@host:", "index", str(self.site))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        got = self.args_of_rsync()
+        self.assertEqual(got[0], "-t")
+        self.assertEqual(got[-1], "deploy@host:./")
+        self.assertEqual(got[-3:-1], [str(self.site / "index.html"), str(self.site / "site.css")])
+
+    def test_tool_goes_to_its_relative_folder(self):
+        r = self.run_deploy("deploy@host:", "nclint-web", str(self.site))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        got = self.args_of_rsync()
+        self.assertEqual(got[0], "-rt")
+        self.assertEqual(got[-2:], [f"{self.site / 'nclint-web'}/", "deploy@host:nclint-web/"])
+
+    def test_alias_and_environment_target(self):
+        r = self.run_deploy("-", "r1", str(self.site), env={"SITE_DEPLOY_TARGET": "labs-alias:"})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.args_of_rsync()[-1], "labs-alias:r1/")
+
+    def test_dry_run_passes_the_flag_and_no_delete_is_passed(self):
+        self.run_deploy("h:", "index", str(self.site), env={"SITE_DRY_RUN": "1"})
+        got = self.args_of_rsync()
+        self.assertIn("--dry-run", got)
+        self.assertFalse([a for a in got if a.startswith("--del") or a == "--remove-source-files"])
+
+    def test_targets_with_a_path_are_refused(self):
+        for target in (
+            "host:/srv/www/camcraft/labs",  # a path: the key fixes the folder
+            "host:/",
+            "host:/camcraft/labs",
+            "host:.",
+            "host:./",
+            "host:..",
+            "host:../status",
+            "host:nclint-web",
+            "host:relative/path",
+            "host",  # no colon: a local folder
+            "/srv/camcraft/labs",
+            "host:host:",
+            "a@b@host:",
+            "@host:",
+            "user@:",
+            ":",
+            "",
+            "-e:",
+            "--rsh=x:",
+            "host :",
+            "ho$st:",
+            "ho;st:",
+            "[::1]:",
+        ):
+            with self.subTest(target=target):
+                self.refused(target, "index", str(self.site))
+
+    def test_items_other_than_index_or_a_tool_name_are_refused(self):
+        for item in ("..", "../status", "/abs", "a/b", ".", "./", "NCLINT", "-r", "--delete", "a b", "a..b", ""):
+            with self.subTest(item=item):
+                self.refused("host:", item, str(self.site))
+
+    def test_a_site_that_fails_the_check_is_not_copied(self):
+        (self.site / "r1" / "index.html").write_text(sl.page("r1", "<pre>/Users/x/y</pre>", "abc1234"))
+        r = self.run_deploy("host:", "r1", str(self.site))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertFalse(self.log.exists())
+
+    def test_the_path_mode_still_refuses_what_it_refused_and_takes_its_targets(self):
+        r = deploy("host:/srv/www/camcraft/status", "index", str(self.site), env=self.env)
+        self.assertEqual(r.returncode, 2, r.stderr)
+        self.assertFalse(self.log.exists())
+        r = deploy("alias:/srv/www/camcraft/labs", "nclint-web", str(self.site), env=self.env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.args_of_rsync()[-1], "alias:/srv/www/camcraft/labs/nclint-web/")
+        # the bare "host:" target is only for --rrsync
+        r = deploy("host:", "index", str(self.site), env=self.env)
+        self.assertEqual(r.returncode, 2, r.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
