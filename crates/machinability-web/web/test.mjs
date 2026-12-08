@@ -69,10 +69,16 @@ test("bad input gives an error answer, and the module keeps working after it", a
   assert.equal(ok.analysis.score, 100);
 });
 
+// The example is the undercut test part: the same findings as the CLI on undercut.brep.json, and the
+// 10 MACH-UNDERCUT of data/machinability/expected.json. The split between will_fail and costly is not
+// pinned: one face is near the 98% line, and its side differs between CPUs (CLI and page agree).
 test("the example part of the page is a test part", async () => {
   const r = await reader.analyze("example.step", await readFile(join(dir, "example.step")));
-  assert.equal(r.ok, true);
-  assert.deepEqual(summary(r.analysis).rules, { "MACH-UNDERCUT will_fail": 10 });
+  assert.equal(r.ok, true, r.error);
+  const out = execFileSync(cli, ["analyze", join(parts, "undercut.brep.json"), "--format", "json"], { encoding: "utf8" });
+  assert.deepEqual(summary(r.analysis), summary(JSON.parse(out)));
+  const ids = r.analysis.report.findings.map((f) => f.rule_id);
+  assert.deepEqual(ids, Array(10).fill("MACH-UNDERCUT"));
 });
 
 test("the page makes no request except to its own files", async () => {
