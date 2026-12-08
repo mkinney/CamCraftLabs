@@ -5,16 +5,22 @@
   "nodes": [
     {"id": "n_emit_drill", "label": "emit_g83_cycle()", "file_type": "code", "source_file": "crates/post/src/drill.rs", "source_location": "L40", "community": 0},
     {"id": "n_check_q", "label": "check_g83_q_word", "file_type": "code", "source_file": "crates/lint/src/rules.rs", "source_location": "L12", "community": 1},
+    {"id": "n_check_linear", "label": "check_g01_modal", "file_type": "code", "source_file": "crates/lint/src/modal.rs", "source_location": "L8", "community": 1},
     {"id": "n_linear", "label": "G01 linear move", "file_type": "code", "source_file": "crates/post/src/linear.rs", "source_location": "L5", "community": 0},
     {"id": "n_log", "label": "log1_helper", "file_type": "code", "source_file": "crates/util/src/log.rs", "source_location": "L3", "community": 2},
     {"id": "n_word", "label": "plan_g830x", "file_type": "code", "source_file": "crates/util/src/plan.rs", "source_location": "L9", "community": 2},
     {"id": "n_end", "label": "write_end", "file_type": "code", "source_file": "crates/post/src/m30.rs", "source_location": "L1", "community": 0},
     {"id": "n_sub", "label": "emit_g83.1_variant", "file_type": "code", "source_file": "crates/post/src/drill2.rs", "source_location": "L77", "community": 0},
     {"id": "n_arc", "label": "emit_g03_arc", "file_type": "code", "source_file": "crates/post/src/arc.rs", "source_location": "L20", "community": 0},
-    {"id": "n_rapid", "label": "G00 rapid", "file_type": "code", "source_file": "crates/post/src/rapid.rs", "source_location": "L2", "community": 0}
+    {"id": "n_rapid", "label": "G00 rapid", "file_type": "code", "source_file": "crates/post/src/rapid.rs", "source_location": "L2", "community": 0},
+    {"id": "n_format_peck", "label": "format_g83_peck()", "file_type": "code", "source_file": "crates/post/src/drill_fmt.rs", "source_location": "L55", "community": 0},
+    {"id": "n_g2_note", "label": "note_g2_group", "file_type": "code", "source_file": "crates/docs/src/notes.rs", "source_location": "L3", "community": 2}
   ],
   "links": [
     {"source": "n_emit_drill", "target": "n_linear", "relation": "calls", "confidence": "EXTRACTED"},
-    {"source": "n_check_q", "target": "n_emit_drill", "relation": "references", "confidence": "INFERRED"}
+    {"source": "n_check_q", "target": "n_emit_drill", "relation": "references", "confidence": "INFERRED"},
+    {"source": "n_check_linear", "target": "n_linear", "relation": "references", "confidence": "INFERRED"},
+    {"source": "n_emit_drill", "target": "n_format_peck", "relation": "calls", "confidence": "EXTRACTED"},
+    {"source": "n_g2_note", "target": "n_arc", "relation": "calls", "confidence": "EXTRACTED"}
   ]
 }
