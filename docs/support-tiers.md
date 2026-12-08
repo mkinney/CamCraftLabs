@@ -10,7 +10,7 @@ Status, help asks, machines, capabilities and materials (CamCraftLabs#40) are in
 
 | File | What it is |
 |---|---|
-| `data/support/support.toml` | The record: accepted report rows, with the fields of #5162. **No report rows yet**, so every shipped post is Pending. |
+| `data/support/support.toml` | The record: accepted report rows, with the fields of #5162. Two report rows so far (CamCraftLabs#107, CamCraftLabs#109, both Tormach PathPilot, Silver); every other shipped post is Pending. |
 | `data/support/posts.toml` | Generated: the posts of `BUILTINS` in CamCraft (`crates/app/src/posting_files.rs`), each with its file, the SHA-256 of the `.cps`, and its golden count, plus the CamCraft commit it came from. |
 | `data/support/software-checks.toml` | The results that Labs already has (nc-lint lane, rs274 read-back), by post. A post or a column that is not listed is "not checked". |
 | `support/supportlib.py` | The rules and the tier computation. |

@@ -70,11 +70,11 @@ release = "CamCraft main 49a77a95ad9a"
 
 [[status]]
 post = "Tormach PathPilot"
-stage = "software checks pass"
-missing = ["no accepted report from a real control", "no nc-lint result", "4th axis not tested"]
+stage = "measured part"
+missing = ["no nc-lint result", "4th axis not tested"]
 open_issues = []
-last_update = "2026-12-06"
-release = "CamCraft main 49a77a95ad9a"
+last_update = "2026-12-07"
+release = "CamCraft 0.30.0 (5a93fab8a12e)"
 
 [[status]]
 post = "grblHAL"
