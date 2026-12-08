@@ -1,0 +1,93 @@
+//! Thin cylindrical walls: the wall of a tube or a boss, between a bore and the round outside around it.
+//! Provenance: our own geometry (rays from the bore wall into the material); the limits are rules of thumb (rules.json, settings).
+
+use crate::access::Access;
+use crate::brep::Brep;
+use crate::cyl;
+use crate::geom::{Mesh, add, dot, scale};
+use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::settings::Settings;
+use crate::walls::samples_of;
+
+/// A probe must find the round outside on at least this share of the bore wall probes.
+const SHARE: f64 = 0.25;
+
+/// For each round bore: the thickness to a convex cylinder with a parallel axis (the outside of
+/// the tube or boss), against `min_wall`, and the free height of that outside against `max_wall_ratio`.
+pub fn thin(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Hit> {
+    let mut out = Vec::new();
+    for g in cyl::groups(brep).iter().filter(|g| g.is_hole()) {
+        let mut all = 0usize;
+        let mut ts: Vec<(f64, usize)> = Vec::new();
+        for &face in &g.faces {
+            for i in samples_of(acc, face) {
+                all += 1;
+                let sm = acc.samples[i];
+                let o = add(sm.p, scale(sm.n, -1e-3));
+                let Some((t, tri)) = mesh.hit(o, scale(sm.n, -1.0)) else {
+                    continue;
+                };
+                let Some(other) = mesh.tris.get(tri).and_then(|x| brep.faces.get(x.face)) else {
+                    continue;
+                };
+                let round = other.kind == "cylinder"
+                    && other.concave == Some(false)
+                    && other.radius.is_some_and(|r| r > g.radius)
+                    && other.axis.is_some_and(|a| dot(a, g.axis).abs() > 0.9999);
+                if round {
+                    ts.push((t + 1e-3, other.id));
+                }
+            }
+        }
+        if all == 0 || (ts.len() as f64) < SHARE * all as f64 {
+            continue;
+        }
+        ts.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let t = ts[ts.len() / 2].0;
+        let mut outside: Vec<usize> = ts.iter().map(|x| x.1).collect();
+        outside.sort_unstable();
+        outside.dedup();
+        let height = outside
+            .iter()
+            .filter_map(|&i| brep.faces.get(i))
+            .map(|f| brep.extent(f, g.axis))
+            .fold(0.0, f64::max)
+            .min(g.depth);
+        let tall = height > 0.0 && height / t > s.max_wall_ratio;
+        if t >= s.min_wall - 1e-6 && !tall {
+            continue;
+        }
+        let (measure, limit) = if t < s.min_wall - 1e-6 {
+            (
+                format!("wall {t:.2} mm"),
+                format!("{} mm or more", s.min_wall),
+            )
+        } else {
+            (
+                format!(
+                    "height {height:.1} mm, wall {t:.2} mm: ratio {:.1}",
+                    height / t
+                ),
+                format!("ratio {} or less", s.max_wall_ratio),
+            )
+        };
+        let faces: Vec<usize> = g.faces.iter().copied().chain(outside).collect();
+        out.push(hit(
+            rules,
+            HitSpec {
+                rule: "MACH-THIN-CYL-WALL",
+                severity: None,
+                what: format!(
+                    "round wall of a bore D{:.1} is {t:.2} mm thick and {height:.1} mm high",
+                    2.0 * g.radius
+                ),
+                detail: format!("faces {faces:?} near {}", p3(g.centre)),
+                measure: Some((measure, limit)),
+                extra: String::new(),
+                faces,
+                at: g.centre,
+            },
+        ));
+    }
+    out
+}

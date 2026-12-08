@@ -1,5 +1,5 @@
 {
-  "note": "Expected findings of each test part (tools/step-reader/make_parts.py). rules: rule id to exact count; every other rule must be absent. score: [low, high]. setups: the smallest number of directions. undercut_face_normal: an undercut finding marks a face with this outward normal.",
+  "note": "Expected findings of each test part (tools/step-reader/make_parts.py; small_features and thin_tube: make_parts_plain.py). rules: rule id to exact count; every other rule must be absent. score: [low, high]. setups: the smallest number of directions. undercut_face_normal: an undercut finding marks a face with this outward normal.",
   "parts": {
     "clean": { "rules": {}, "setups": 1, "score": [100, 100] },
     "sharp_corner": { "rules": { "MACH-SHARP-CORNER": 4 }, "setups": 1, "score": [0, 39] },
@@ -8,6 +8,8 @@
     "thin_wall": { "rules": { "MACH-THIN-WALL": 1 }, "setups": 1, "score": [60, 95] },
     "deep_hole": { "rules": { "MACH-HOLE-DEEP": 1, "MACH-HOLE-FLAT-BOTTOM": 1 }, "setups": 1, "score": [60, 95] },
     "odd_hole": { "rules": { "MACH-HOLE-SIZE": 1, "MACH-HOLE-SLANTED": 1 }, "setups": 1, "score": [60, 95] },
-    "three_setups": { "rules": { "MACH-SETUPS": 1 }, "setups": 3, "score": [60, 95] }
+    "three_setups": { "rules": { "MACH-SETUPS": 1 }, "setups": 3, "score": [60, 95] },
+    "small_features": { "rules": { "MACH-SMALL-FEATURE": 3 }, "setups": 1, "score": [60, 95] },
+    "thin_tube": { "rules": { "MACH-THIN-CYL-WALL": 1 }, "setups": 1, "score": [60, 95] }
   }
 }

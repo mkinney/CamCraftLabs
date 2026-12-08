@@ -83,6 +83,30 @@
         { "fix": "Cut the wall last, in light finishing passes, with support (a fixture or wax).", "trade_off": "More time and a special fixture." }
       ]
     },
+    "MACH-SMALL-FEATURE": {
+      "severity": "costly",
+      "title": "Feature narrower than the smallest tool",
+      "why": "A pocket, a slot or an engraved line is cut by a tool that fits inside it. When the feature is narrower than the smallest tool in the set, the usual end mills do not fit. It needs a micro tool or an engraving tool. These break easily, cut slowly and cannot go deep.",
+      "source": "Bralla, Design for Manufacturability Handbook (2nd ed.), machined-parts chapter: small features and engraving; Machinery's Handbook (Industrial Press): milling cutters, end mill sizes",
+      "source_checked": false,
+      "suggestions": [
+        { "fix": "Make the feature at least as wide as the smallest tool (the diameter is twice the smallest tool radius in the settings).", "trade_off": "The look or the fit of the feature changes." },
+        { "fix": "Keep the width and plan a micro end mill or a V-shaped engraving tool, with a shallow depth.", "trade_off": "A special tool, a high spindle speed and slow feeds; the depth is small." },
+        { "fix": "Make the mark by laser engraving, etching or a printed label.", "trade_off": "A different process, and the mark may not be as durable." }
+      ]
+    },
+    "MACH-THIN-CYL-WALL": {
+      "severity": "costly",
+      "title": "Thin round wall (tube or boss)",
+      "why": "A thin tube or boss wall bends away from the tool and rings like a bell, so the cut is not accurate and the surface shows chatter marks. The wall can also deform under the clamp. A tall thin tube is the worst case.",
+      "source": "Bralla, Design for Manufacturability Handbook (2nd ed.), machined-parts chapter: thin walls and ribs; Altintas, Manufacturing Automation (2nd ed.): chatter and the flexibility of the workpiece",
+      "source_checked": false,
+      "suggestions": [
+        { "fix": "Make the wall thicker, or the tube shorter, or add ribs or a flange that support it.", "trade_off": "More weight and material." },
+        { "fix": "Leave the bore for the last cut, support the tube with a mandrel, and take light finishing passes.", "trade_off": "A special fixture and more time." },
+        { "fix": "Make the tube from drawn tube stock and cut it to length.", "trade_off": "A different material form; the tube must be joined to the part." }
+      ]
+    },
     "MACH-HOLE-DEEP": {
       "severity": "costly",
       "title": "Deep hole",
