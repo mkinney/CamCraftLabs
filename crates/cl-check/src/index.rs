@@ -10,9 +10,8 @@ use serde_json::Value;
 use crate::case::Op;
 use crate::findings;
 
-pub type Mat = [[f64; 3]; 3];
-
-pub const Z: [f64; 3] = [0.0, 0.0, 1.0];
+// The rotation and vector maths live in the fold-in crate (CamCraftLabs#95).
+pub use camcraft_clcheck::math::{Mat, Z, about, angle_between, apply, frame, key, unit};
 
 /// One rotary axis of a tilt-head machine (the tool turns, the part stays).
 #[derive(Debug, Clone, PartialEq)]
@@ -46,7 +45,8 @@ pub fn rotary_from_camproj(json: &str) -> Result<Vec<Rotary>, String> {
             ));
         }
         let v = &a["axis"];
-        let axis = unit([num(&v[0])?, num(&v[1])?, num(&v[2])?])?;
+        let raw = [num(&v[0])?, num(&v[1])?, num(&v[2])?];
+        let axis = unit(raw).ok_or_else(|| format!("camproj: axis {raw:?} has no direction"))?;
         let order = a["chain_order"].as_i64().unwrap_or(found.len() as i64);
         found.push((order, Rotary { letter, axis }));
     }
@@ -56,15 +56,6 @@ pub fn rotary_from_camproj(json: &str) -> Result<Vec<Rotary>, String> {
 
 fn num(v: &Value) -> Result<f64, String> {
     v.as_f64().ok_or_else(|| "camproj: bad rotary axis".into())
-}
-
-/// `v` scaled to length 1; a zero or non-finite vector is an error.
-pub fn unit(v: [f64; 3]) -> Result<[f64; 3], String> {
-    let n = (v[0] * v[0] + v[1] * v[1] + v[2] * v[2]).sqrt();
-    if !n.is_finite() || n < 1e-9 {
-        return Err(format!("axis {v:?} has no direction"));
-    }
-    Ok([v[0] / n, v[1] / n, v[2] / n])
 }
 
 /// The tool axis (part frame) for rotary angles in degrees, one per rotary
@@ -81,34 +72,6 @@ pub fn tool_axis(rotary: &[Rotary], angles: &[f64]) -> [f64; 3] {
     v
 }
 
-/// Rotation by `rad` about the unit `axis` (right-handed).
-pub fn about(k: [f64; 3], rad: f64) -> Mat {
-    let (s, c) = rad.sin_cos();
-    let t = 1.0 - c;
-    [
-        [
-            t * k[0] * k[0] + c,
-            t * k[0] * k[1] - s * k[2],
-            t * k[0] * k[2] + s * k[1],
-        ],
-        [
-            t * k[0] * k[1] + s * k[2],
-            t * k[1] * k[1] + c,
-            t * k[1] * k[2] - s * k[0],
-        ],
-        [
-            t * k[0] * k[2] - s * k[1],
-            t * k[1] * k[2] + s * k[0],
-            t * k[2] * k[2] + c,
-        ],
-    ]
-}
-
-pub fn apply(m: &Mat, p: [f64; 3]) -> [f64; 3] {
-    let row = |r: &[f64; 3]| r[0] * p[0] + r[1] * p[1] + r[2] * p[2];
-    [row(&m[0]), row(&m[1]), row(&m[2])]
-}
-
 /// Turns a point from a tool frame back into the part frame. The frame is a
 /// rotation, so its transpose is its inverse.
 pub fn to_part(frame: &Mat, p: [f64; 3]) -> [f64; 3] {
@@ -118,28 +81,6 @@ pub fn to_part(frame: &Mat, p: [f64; 3]) -> [f64; 3] {
         [frame[0][2], frame[1][2], frame[2][2]],
     ];
     apply(&transpose, p)
-}
-
-/// The rotation that takes the unit tool `axis` to +Z (the minimal one). A
-/// round cutter does not care how it spins about its own axis, so the axis
-/// is all that the drop-cutter check needs.
-pub fn frame(axis: [f64; 3]) -> Mat {
-    let (vx, vy) = (axis[1], -axis[0]); // axis x Z
-    let c = axis[2];
-    if vx.abs() < 1e-12 && vy.abs() < 1e-12 {
-        return if c > 0.0 {
-            [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
-        } else {
-            [[1.0, 0.0, 0.0], [0.0, -1.0, 0.0], [0.0, 0.0, -1.0]]
-        };
-    }
-    // I + [v]x + [v]x^2 / (1 + c) with v = (vx, vy, 0).
-    let f = 1.0 / (1.0 + c);
-    [
-        [1.0 + f * -vy * vy, f * vx * vy, vy],
-        [f * vx * vy, 1.0 + f * -vx * vx, -vx],
-        [-vy, vx, 1.0 - f * (vx * vx + vy * vy)],
-    ]
 }
 
 /// Splits `moves` by tool axis (first appearance first) and turns each group
@@ -164,11 +105,6 @@ pub fn groups(moves: &[crate::Move]) -> Vec<(Mat, Vec<crate::Move>)> {
         out[at].2.push(r);
     }
     out.into_iter().map(|g| (g.1, g.2)).collect()
-}
-
-/// A grouping key for a tool axis (equal to 1e-6).
-pub fn key(axis: [f64; 3]) -> [i64; 3] {
-    axis.map(|v| (v * 1e6).round() as i64)
 }
 
 /// A posted tool axis that differs from the CL axis of its operation.
@@ -246,12 +182,6 @@ pub fn oracle_args(
         }
     }
     (args, first)
-}
-
-/// The angle in degrees between two unit axes.
-pub fn angle_between(a: [f64; 3], b: [f64; 3]) -> f64 {
-    let d = (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]).clamp(-1.0, 1.0);
-    d.acos().to_degrees()
 }
 
 #[cfg(test)]

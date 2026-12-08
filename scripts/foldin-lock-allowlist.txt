@@ -1,0 +1,24 @@
+# Package names that camcraft-clcheck adds to CamCraft's Cargo.lock, beyond
+# the fold-in crates themselves. Measured against CamCraft main c5aa918 on
+# 2026-12-08 with `cargo tree` after copying the crate and adding it to the
+# workspace members. A new name here is a dependency question for the
+# maintainer (docs/fold-in.md); remove a name when CamCraft gains it anyway.
+approx
+downcast-rs
+ena
+glam
+glamx
+hash32
+heapless
+num-derive
+parry3d
+rstar
+safe_arch
+serde_spanned
+simba
+toml
+toml_datetime
+toml_edit
+toml_write
+wide
+winnow
