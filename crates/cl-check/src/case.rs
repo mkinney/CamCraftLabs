@@ -41,7 +41,7 @@ pub struct Tolerances {
 }
 
 /// Where the external programs run.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Harness {
     pub ocl_container: String,
@@ -51,6 +51,23 @@ pub struct Harness {
     /// Scratch directory inside the containers (on the shared volume).
     pub work_dir: String,
     pub py_dir: String,
+}
+
+/// An operator's harness on its own: a TOML document with one `[harness]`
+/// table, the shape of a case file's harness section. The audit server
+/// reads it at start (`--harness`), so the containers and the paths inside
+/// them come from the operator, not from a case file a model may write.
+#[derive(Debug, Deserialize)]
+struct HarnessFile {
+    harness: Harness,
+}
+
+impl Harness {
+    /// Reads the `[harness]` table of `text`.
+    pub fn parse(text: &str) -> Result<Harness, String> {
+        let f: HarnessFile = toml::from_str(text).map_err(|e| format!("harness file: {e}"))?;
+        Ok(f.harness)
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]

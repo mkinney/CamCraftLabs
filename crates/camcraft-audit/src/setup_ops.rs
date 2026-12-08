@@ -1,13 +1,14 @@
-//! `audit_project` rules for the setup (stock, setups) and for the order of
-//! operations. Provenance: our own checks on the project's own data; the file
-//! layout is read from CamCraft's catalog projects (stock `box` with its
-//! translation at the centre of x and y and the bottom in z; `setup.stock`;
-//! `operation.order`, `operation.src.entity`).
+//! `audit_project` rules for the setup (stock, work offset, setups) and for
+//! the order of operations. Provenance: our own checks on the project's own
+//! data; the file layout is read from CamCraft's catalog projects (stock
+//! `box` with its translation at the centre of x and y and the bottom in z;
+//! `setup.stock`, `setup.wcs`; `operation.order`, `operation.src`).
 
 use findings::{Finding, Severity};
 use serde_json::Value;
 
-use crate::audit_project::{Spec, build, number};
+use crate::audit_project::{Spec, build, src_name};
+use crate::heights::{mesh_bounds, stock_bounds, unrotated};
 
 /// Roughing kind and the finishing kind that must come after it, on one source.
 const ROUGH_THEN_FINISH: [(&str, &str); 3] = [
@@ -30,34 +31,13 @@ fn param_kind(e: &Value) -> Option<&str> {
         .map(String::as_str)
 }
 
+/// True when the entity sits at the origin with no rotation.
 fn identity(e: &Value) -> bool {
     let t = e["translation"].as_array();
-    let r = e["rotation"].as_array();
-    let f = |a: Option<&Vec<Value>>, want: [f64; 4]| {
-        a.is_some_and(|a| {
-            a.iter().enumerate().all(|(i, v)| {
-                v.as_f64()
-                    .is_some_and(|x| (x - want.get(i).copied().unwrap_or(0.0)).abs() < 1e-9)
-            })
-        })
-    };
-    f(t, [0.0; 4]) && f(r, [0.0, 0.0, 0.0, 1.0])
-}
-
-/// Bounds of a mesh entity: `[min, max]` for x, y, z.
-fn mesh_bounds(e: &Value) -> Option<([f64; 3], [f64; 3])> {
-    let mut lo = [f64::INFINITY; 3];
-    let mut hi = [f64::NEG_INFINITY; 3];
-    for tri in e["facets"].as_array()? {
-        for p in tri.as_array()? {
-            for (i, c) in p.as_array()?.iter().enumerate().take(3) {
-                let v = c.as_f64()?;
-                lo[i] = lo[i].min(v);
-                hi[i] = hi[i].max(v);
-            }
-        }
-    }
-    lo.iter().all(|x| x.is_finite()).then_some((lo, hi))
+    let at_origin = t.is_some_and(|t| {
+        t.len() == 3 && t.iter().all(|v| v.as_f64().is_some_and(|x| x.abs() < 1e-9))
+    });
+    at_origin && unrotated(e)
 }
 
 /// The findings of the setup and operation-order rules.
@@ -72,15 +52,27 @@ pub fn check(label: &str, entities: &[Value]) -> Vec<Finding> {
         out.push(build(label, no_stock()));
     }
     out.extend(part_outside(label, entities, &ops, &stocks));
+    let has_wcs = entities.iter().any(|e| kind_of(e) == "wcs");
     for e in entities.iter().filter(|e| kind_of(e) == "setup") {
+        let setup = e["name"].as_str().unwrap_or("(unnamed setup)");
         if let Some(name) = e["setup"]["stock"].as_str()
             && !name.is_empty()
             && !entities.iter().any(|x| x["name"].as_str() == Some(name))
         {
-            out.push(build(
-                label,
-                setup_stock(e["name"].as_str().unwrap_or("(unnamed setup)"), name),
-            ));
+            out.push(build(label, setup_stock(setup, name)));
+        }
+        // A setup names its work offset only when the project carries work
+        // offsets at all: turning and EDM projects name `G54` with none
+        // defined, and the control's own offset then applies (the catalog
+        // run confirms it).
+        if has_wcs
+            && let Some(name) = e["setup"]["wcs"].as_str()
+            && !name.is_empty()
+            && !entities
+                .iter()
+                .any(|x| kind_of(x) == "wcs" && x["name"].as_str() == Some(name))
+        {
+            out.push(build(label, setup_wcs(setup, name)));
         }
     }
     // The operation does not record its setup, so `order` is only comparable
@@ -116,26 +108,17 @@ fn setup_stock(setup: &str, stock: &str) -> Spec<'static> {
     }
 }
 
-/// Bounds `[lo, hi]` of a box stock with no rotation (the shape that the
-/// catalog writes). Any other stock gives `None`.
-fn stock_bounds(st: &Value) -> Option<([f64; 3], [f64; 3])> {
-    let b = &st["stock"]["box"];
-    let (dx, dy, dz) = (number(b, "dx")?, number(b, "dy")?, number(b, "dz")?);
-    let t = st["translation"].as_array().filter(|t| t.len() == 3)?;
-    let r = st["rotation"].as_array().filter(|r| r.len() == 4)?;
-    for (v, w) in r.iter().zip([0.0, 0.0, 0.0, 1.0]) {
-        if (v.as_f64()? - w).abs() >= 1e-9 {
-            return None;
-        }
+/// A setup names a work offset the project does not define (PRJ-SET-04).
+fn setup_wcs(setup: &str, wcs: &str) -> Spec<'static> {
+    Spec {
+        rule: "PRJ-SET-04",
+        severity: Severity::WillFail,
+        what: format!("setup `{setup}` names the work offset `{wcs}`, which the project does not have"),
+        detail: format!("setup {setup}"),
+        why: "The work offset places the whole program on the machine; with no such entity the posted coordinates have no origin to run from.".into(),
+        values: None,
+        fixes: vec![("Choose a work offset that exists, or add the missing one.", "The offset changes where the program runs on the machine.")],
     }
-    let c: Vec<f64> = t.iter().filter_map(Value::as_f64).collect();
-    if c.len() != 3 {
-        return None;
-    }
-    Some((
-        [c[0] - dx / 2.0, c[1] - dy / 2.0, c[2]],
-        [c[0] + dx / 2.0, c[1] + dy / 2.0, c[2] + dz],
-    ))
 }
 
 /// Axes on which the part lies outside the stock bounds.
@@ -169,7 +152,7 @@ fn part_outside(
     let mut seen: Vec<&str> = Vec::new();
     let mut out = Vec::new();
     for op in ops {
-        let Some(src) = op["operation"]["src"]["entity"]["name"].as_str() else {
+        let Some(src) = src_name(op) else {
             continue;
         };
         if seen.contains(&src) {
@@ -220,9 +203,7 @@ fn order(label: &str, ops: &[&Value]) -> Vec<Finding> {
         Some((
             o["operation"]["order"].as_i64()?,
             param_kind(o)?,
-            o["operation"]["src"]["entity"]["name"]
-                .as_str()
-                .unwrap_or(""),
+            src_name(o).unwrap_or(""),
             o["name"].as_str().unwrap_or("(unnamed operation)"),
         ))
     }

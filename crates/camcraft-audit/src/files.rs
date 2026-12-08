@@ -53,4 +53,27 @@ impl Access {
         }
         std::fs::read_to_string(&real).map_err(|e| format!("{path}: {e}"))
     }
+
+    /// The directory `path`, canonicalized: it must exist, be a directory
+    /// and, when the root is set, be inside it. The error names the path
+    /// and the reason only.
+    pub fn dir(&self, path: &str) -> Result<PathBuf, String> {
+        let real = Path::new(path)
+            .canonicalize()
+            .map_err(|e| format!("{path}: {e}"))?;
+        if !real.is_dir() {
+            return Err(format!("{path}: not a directory"));
+        }
+        if let Some(root) = &self.root {
+            let root = root
+                .canonicalize()
+                .map_err(|e| format!("root {}: {e}", root.display()))?;
+            if !real.starts_with(&root) {
+                return Err(format!(
+                    "{path}: outside the directory this server may read"
+                ));
+            }
+        }
+        Ok(real)
+    }
 }
