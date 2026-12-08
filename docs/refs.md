@@ -43,3 +43,17 @@ The five formulas are scallop (cusp) height of a ball-end cutter, engagement ang
 ## Tool: `refs` (part 2)
 
 `crates/refs` reads and writes these files: `refs import-bib`, `refs export-bib` and `refs merge` (usage in the [README](../README.md#refs-and-formulas), decisions in [20-refs-tool.md](decisions/20-refs-tool.md)). The merge key is the DOI, else the arXiv id, else the ISBN, in lower case. Two records with one key must agree on title (letters and digits), year, the family names of the authors, type and publisher, and on arXiv id, ISBN and edition when both have one; if they do not, both stay and the difference is printed. A missing arXiv id, ISBN or edition is filled in from the later record. `isbn` and `edition` are optional fields for books.
+
+## Tool: `refs` (part 3): PDF import and the data audit
+
+`refs import-pdf <folder>` reads every `*.pdf` file of a folder, in file-name order, and writes one record per file (usage in the [README](../README.md#refs-and-formulas), decisions in [20-pdf-import-and-audit.md](decisions/20-pdf-import-and-audit.md)). Fields come only from the document's own metadata: the XMP packet, the information dictionary (title, authors, creation date) and the text of the first pages (the identifiers). The type follows the identifier: an ISBN makes a `book`, an arXiv id a `preprint`, else an `article`; an arXiv-only record gets the publisher `arXiv`. A file is left out and named on stderr with the reason when it cannot be read, has no title, no year in its metadata, no public citation or no publisher, and the exit code is 1 when any file is left out. Only metadata is read: no document text enters a record.
+
+`refs audit <file>` checks a refs JSONL file, the same rules the inclusion rules above state, as a program:
+
+1. **Clean room.** No vendor CAM product name, no probing-macro wording, no call to a vendor macro program number, no post-processor file name (the AGENTS.md rules).
+2. **Private data.** No e-mail address, home directory path, private IP address, private host name, or key or token shape. A broken line is checked too.
+3. **Format.** Every line parses as a reference; the id is non-empty and unique.
+4. **Citation.** Every record has a DOI, an arXiv id or an ISBN, and a url only as the landing page of its key (else an https page).
+5. **Wording.** A metadata field of eight or more words is a passage of a document, not metadata. The title is exempt (a citation is the document's own words, quoted); the publisher gets a wider bound of twelve words, where journal names run long.
+
+Findings go to stderr as `path: line N: check (field): detail`, with a `records, findings` summary; the exit code is 1 on any finding. CI runs the audit over `data/refs/*.jsonl` on every push and pull request, in the job that already tests the workspace.

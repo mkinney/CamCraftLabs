@@ -23,6 +23,12 @@ jobs:
         run: cargo clippy --all-targets -- -D warnings
       - if: steps.ws.outputs.present == 'true'
         run: cargo test --all
+      - if: steps.ws.outputs.present == 'true'
+        name: Audit the refs data (CamCraftLabs#20)
+        run: |
+          for f in data/refs/*.jsonl; do
+            cargo run -q -p refs -- audit "$f"
+          done
   machinability-step:
     # CamCraftLabs#33: the test parts from their STEP files, through the OpenCascade reader container
     runs-on: ubuntu-latest

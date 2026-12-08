@@ -18,7 +18,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`never-crash`](#never-crash) | Property and fuzz tests for CamCraft's never-crash rule | Merged, runs nightly (CamCraftLabs#25) |
 | [`mutation-check`](#mutation-check) | Asks whether the tests of a CamCraft PR would notice a wrong changed line | Merged (CamCraftLabs#55) |
 | [`hygiene`](#hygiene) | Links, spelling, licences, advisories and semver checks over a CamCraft ref | Merged, with a [baseline report](docs/hygiene-baseline.md) (CamCraftLabs#56) |
-| [`refs`, `formulas`](#refs-and-formulas) | Open-access references and published formulas as data, with a crate and a harness against CamCraft's functions | Parts 1 and 2 done (`refs` BibTeX import, export, merge). PDF import, audit in CI and the guide remain (CamCraftLabs#20) |
+| [`refs`, `formulas`](#refs-and-formulas) | Open-access references and published formulas as data, with a crate and a harness against CamCraft's functions | Parts 1 to 3 done (`refs` BibTeX import, export, merge, PDF import, audit in CI). RIS and CSL-JSON and the guide remain (CamCraftLabs#94) |
 | [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill | First check set, picture and local page; no interactive web page yet (CamCraftLabs#33) |
 | [`review-card`, `review-tui`](#review-card-and-review-tui) | Evidence card of a CamCraft PR and a terminal UI for merge decisions | Part 1 and a dry-run TUI merged (CamCraftLabs#31) |
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) | Prototype, local page; built into the evaluation site, not deployed (CamCraftLabs#39, CamCraftLabs#88) |
@@ -219,11 +219,13 @@ hygiene/run-all.sh <camcraft-clone> <ref> <out>
 
 ```sh
 target/release/refs import-bib mine.bib > mine.jsonl     # BibTeX to refs; entries with no DOI, arXiv id or ISBN are named and skipped (exit 1)
+target/release/refs import-pdf papers/ > mine.jsonl      # a folder of PDFs to refs; metadata only; files left out are named (exit 1)
 target/release/refs export-bib data/refs/refs.jsonl      # refs to BibTeX
 target/release/refs merge a.jsonl b.jsonl > merged.jsonl # by DOI, arXiv id or ISBN; keeps all claims, prints DISAGREE lines (exit 1)
+target/release/refs audit data/refs/refs.jsonl           # clean room, private data, citations, copied text (exit 1 on a finding)
 ```
 
-Remains: a folder of PDFs into refs, RIS and CSL-JSON, audit in CI and the bring-your-own-library guide (CamCraftLabs#20). Fields and rules: [docs/refs.md](docs/refs.md).
+Remains: RIS and CSL-JSON import and export, and the bring-your-own-library guide (CamCraftLabs#94). Fields and rules: [docs/refs.md](docs/refs.md).
 
 ### review-card and review-tui
 
