@@ -1,0 +1,70 @@
+# Seeded faults for the nc-lint lane, Heidenhain TNC ISO mill
+# (CamCraftLabs#9): one per rule, in the format of lane/seeded-faults.toml
+# (Fanuc and Haas), which explains the fields. The lane reads this file with
+# `--faults lane/seeded-faults-heidenhain.toml`. The faults are on the same
+# lines of the same CamCraft programs; the Rust seeded-fault tests in
+# crates/nc-lint/tests/heidenhain.rs cover the same rules on a hand-written
+# program.
+
+[[fault]]
+rule = "HEIDENHAIN-ISO-01"
+file = "crates/app/tests/golden/nc/heidenhain/drill_plate.nc"
+find = "\nN200 M2*"
+replace = "\nN200 M5*"
+what = "program with no M2 at the end"
+
+[[fault]]
+rule = "HEIDENHAIN-ISO-02"
+file = "crates/app/tests/golden/nc/heidenhain/drill_plate.nc"
+find = "N99999999 %VMC_3-AXIS G71 *"
+replace = "N99999998 %VMC_3-AXIS G71 *"
+what = "end block is not the N99999999 block"
+
+[[fault]]
+rule = "HEIDENHAIN-ISO-03"
+file = "crates/app/tests/golden/nc/heidenhain/drill_plate.nc"
+find = "N100 G200 Q200=+0 Q201=-5 Q206=+60 Q202=+5 Q210=+0 Q203=+0 Q204=+0 Q211=+0 Q395=+0*"
+replace = "N100 G200*"
+what = "drilling cycle block without its Q parameters"
+
+[[fault]]
+rule = "HEIDENHAIN-ISO-04"
+file = "crates/app/tests/golden/nc/heidenhain/drill_plate.nc"
+find = "Q201=-5"
+replace = "Q201=-999999"
+what = "hole depth below the manual's range"
+
+[[fault]]
+rule = "HEIDENHAIN-ISO-05"
+file = "crates/app/tests/golden/nc/heidenhain/drill_plate.nc"
+find = "Q206=+60"
+replace = "Q206=+100000"
+what = "plunging feed above the manual's range"
+
+[[fault]]
+rule = "HEIDENHAIN-ISO-06"
+file = "crates/app/tests/golden/nc/heidenhain/tap_plate.nc"
+find = "Q239=+1.5"
+replace = "Q239=+100"
+what = "thread pitch above the manual's range"
+
+[[fault]]
+rule = "HEIDENHAIN-ISO-07"
+file = "crates/app/tests/golden/nc/heidenhain/drill_plate.nc"
+find = "N110 G00 X+10 Y+10 Z+0 M99*"
+replace = "N110 G00 M99*"
+what = "M99 without a positioning axis"
+
+[[fault]]
+rule = "HEIDENHAIN-ISO-08"
+file = "crates/app/tests/golden/nc/heidenhain/arc_planes.nc"
+find = "N20 G247 Q339=1*"
+replace = "N20 G247*"
+what = "presetting block without the preset number"
+
+[[fault]]
+rule = "HEIDENHAIN-ISO-09"
+file = "crates/app/tests/golden/nc/heidenhain/drill_plate.nc"
+find = "N100 G200 "
+replace = "N100 G200 X "
+what = "address letter with no number"

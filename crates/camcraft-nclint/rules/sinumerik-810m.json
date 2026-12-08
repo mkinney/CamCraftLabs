@@ -1,0 +1,238 @@
+{
+  "control": "sinumerik-810m",
+  "rule": [
+    {
+      "codes": [
+        "G04"
+      ],
+      "fact": "The dwell G4 must occupy its own block: no other function may share it.",
+      "id": "SINUMERIK-810M-01",
+      "kind": "only_g_code",
+      "source": {
+        "doc": "SINUMERIK 810M/820M Programming (6ZB5 410-0EQ02-0BA2)",
+        "page": 86
+      }
+    },
+    {
+      "any_of": [
+        "X",
+        "F",
+        "S"
+      ],
+      "fact": "The dwell G4 needs its duration: X or F in seconds, S in spindle revolutions.",
+      "id": "SINUMERIK-810M-02",
+      "kind": "requires_word",
+      "source": {
+        "doc": "SINUMERIK 810M/820M Programming (6ZB5 410-0EQ02-0BA2)",
+        "page": 86
+      },
+      "triggers": [
+        "G04"
+      ]
+    },
+    {
+      "fact": "Only one G function per modal group per block: G00 to G03, G06, G10 to G13 and G33 to G36 are group G0 (interpolation).",
+      "groups": [
+        [
+          "G00",
+          "G01",
+          "G02",
+          "G03",
+          "G06",
+          "G10",
+          "G11",
+          "G12",
+          "G13",
+          "G33",
+          "G34",
+          "G35",
+          "G36"
+        ]
+      ],
+      "id": "SINUMERIK-810M-03",
+      "kind": "same_group",
+      "source": {
+        "doc": "SINUMERIK 810M/820M Programming (6ZB5 410-0EQ02-0BA2)",
+        "page": 223
+      }
+    },
+    {
+      "fact": "Only one G function per modal group per block: G16 to G19 are group G2 (plane selection).",
+      "groups": [
+        [
+          "G16",
+          "G17",
+          "G18",
+          "G19"
+        ]
+      ],
+      "id": "SINUMERIK-810M-04",
+      "kind": "same_group",
+      "source": {
+        "doc": "SINUMERIK 810M/820M Programming (6ZB5 410-0EQ02-0BA2)",
+        "page": 223
+      }
+    },
+    {
+      "fact": "Only one G function per modal group per block: G40 to G42 are group G3 (cutter radius compensation).",
+      "groups": [
+        [
+          "G40",
+          "G41",
+          "G42"
+        ]
+      ],
+      "id": "SINUMERIK-810M-05",
+      "kind": "same_group",
+      "source": {
+        "doc": "SINUMERIK 810M/820M Programming (6ZB5 410-0EQ02-0BA2)",
+        "page": 223
+      }
+    },
+    {
+      "fact": "Only one G function per modal group per block: G54 to G57 are group G5 (settable zero offsets 1 to 4).",
+      "groups": [
+        [
+          "G54",
+          "G55",
+          "G56",
+          "G57"
+        ]
+      ],
+      "id": "SINUMERIK-810M-06",
+      "kind": "same_group",
+      "source": {
+        "doc": "SINUMERIK 810M/820M Programming (6ZB5 410-0EQ02-0BA2)",
+        "page": 223
+      }
+    },
+    {
+      "fact": "Only one G function per modal group per block: G70 (inch) and G71 (metric) are group G8 (dimension input).",
+      "groups": [
+        [
+          "G70",
+          "G71"
+        ]
+      ],
+      "id": "SINUMERIK-810M-07",
+      "kind": "same_group",
+      "source": {
+        "doc": "SINUMERIK 810M/820M Programming (6ZB5 410-0EQ02-0BA2)",
+        "page": 223
+      }
+    },
+    {
+      "fact": "Only one G function per modal group per block: G80 (cancel) and the modal cycles G81 to G89, called as L81 to L89, are group G9.",
+      "groups": [
+        [
+          "G80",
+          "G81",
+          "G82",
+          "G83",
+          "G84",
+          "G85",
+          "G86",
+          "G87",
+          "G88",
+          "G89",
+          "L81",
+          "L82",
+          "L83",
+          "L84",
+          "L85",
+          "L86",
+          "L87",
+          "L88",
+          "L89"
+        ]
+      ],
+      "id": "SINUMERIK-810M-08",
+      "kind": "same_group",
+      "source": {
+        "doc": "SINUMERIK 810M/820M Programming (6ZB5 410-0EQ02-0BA2)",
+        "page": 224
+      }
+    },
+    {
+      "fact": "Only one G function per modal group per block: G90 (absolute), G91 (incremental) and G68 are group G10 (dimensioning).",
+      "groups": [
+        [
+          "G68",
+          "G90",
+          "G91"
+        ]
+      ],
+      "id": "SINUMERIK-810M-09",
+      "kind": "same_group",
+      "source": {
+        "doc": "SINUMERIK 810M/820M Programming (6ZB5 410-0EQ02-0BA2)",
+        "page": 224
+      }
+    },
+    {
+      "fact": "Only one G function per modal group per block: G94 to G98 are group G11 (feedrate and cutting speed modes).",
+      "groups": [
+        [
+          "G94",
+          "G95",
+          "G96",
+          "G97",
+          "G98"
+        ]
+      ],
+      "id": "SINUMERIK-810M-10",
+      "kind": "same_group",
+      "source": {
+        "doc": "SINUMERIK 810M/820M Programming (6ZB5 410-0EQ02-0BA2)",
+        "page": 224
+      }
+    },
+    {
+      "fact": "Only one M function per modal group per block: M02 and M30 (program end) and M17 (subroutine end) are group M2.",
+      "groups": [
+        [
+          "M02",
+          "M17",
+          "M30"
+        ]
+      ],
+      "id": "SINUMERIK-810M-11",
+      "kind": "same_group",
+      "source": {
+        "doc": "SINUMERIK 810M/820M Programming (6ZB5 410-0EQ02-0BA2)",
+        "page": 226
+      }
+    },
+    {
+      "fact": "Only one M function per modal group per block: M03, M04, M05 and M19 are group M3 (spindle).",
+      "groups": [
+        [
+          "M03",
+          "M04",
+          "M05",
+          "M19"
+        ]
+      ],
+      "id": "SINUMERIK-810M-12",
+      "kind": "same_group",
+      "source": {
+        "doc": "SINUMERIK 810M/820M Programming (6ZB5 410-0EQ02-0BA2)",
+        "page": 226
+      }
+    },
+    {
+      "codes": [
+        "M02",
+        "M30"
+      ],
+      "fact": "A program ends with M02 or M30, placed in the final block; M17 ends only an L subroutine and returns to the caller, so it is not a program end.",
+      "id": "SINUMERIK-810M-13",
+      "kind": "program_end",
+      "source": {
+        "doc": "SINUMERIK 810M/820M Programming (6ZB5 410-0EQ02-0BA2)",
+        "page": 7
+      }
+    }
+  ],
+  "title": "Siemens Sinumerik 810M (mill)"
+}
