@@ -1,0 +1,3651 @@
+{
+ "driver": "pilot/camcraft-audit/run_pr_build.py",
+ "camcraft_cli": "scratch/camcraft/target/debug/camcraft-cli",
+ "camcraft_version": "camcraft-cli 0.30.0 (boa_engine)",
+ "note": "CamCraft main 15cbe5f (debug build of scratch/camcraft); the catalog projects of the same checkout",
+ "control": "fanuc-0if-mc",
+ "projects": [
+  {
+   "project": "catalog/2d/adaptive-pocket/adaptive-pocket.camproj",
+   "generate": {
+    "ok": true,
+    "message": null
+   },
+   "post": {
+    "ok": true,
+    "message": null
+   },
+   "save": {
+    "ok": true,
+    "message": null
+   },
+   "audit_nc": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   },
+   "audit_project": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   }
+  },
+  {
+   "project": "catalog/2d/contour-tabs/contour-tabs.camproj",
+   "generate": {
+    "ok": true,
+    "message": null
+   },
+   "post": {
+    "ok": true,
+    "message": null
+   },
+   "save": {
+    "ok": true,
+    "message": null
+   },
+   "audit_nc": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   },
+   "audit_project": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   }
+  },
+  {
+   "project": "catalog/2d/drill-overfeed/drill-overfeed.camproj",
+   "generate": {
+    "ok": true,
+    "message": null
+   },
+   "post": {
+    "ok": false,
+    "message": "post: post blocked - Drill1: feeds 400 mm/min, above the 115 mm/min that tool DR-0600 states - lower the operation's feed, or raise the tool's feed if its maker allows more"
+   },
+   "save": {
+    "ok": true,
+    "message": null
+   },
+   "audit_nc": null,
+   "audit_project": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   }
+  },
+  {
+   "project": "catalog/2d/edge-work/edge-work.camproj",
+   "generate": {
+    "ok": true,
+    "message": null
+   },
+   "post": {
+    "ok": true,
+    "message": null
+   },
+   "save": {
+    "ok": true,
+    "message": null
+   },
+   "audit_nc": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   },
+   "audit_project": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   }
+  },
+  {
+   "project": "catalog/2d/first-part/first-part.camproj",
+   "generate": {
+    "ok": true,
+    "message": null
+   },
+   "post": {
+    "ok": true,
+    "message": null
+   },
+   "save": {
+    "ok": true,
+    "message": null
+   },
+   "audit_nc": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   },
+   "audit_project": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   }
+  },
+  {
+   "project": "catalog/2d/hole-work/hole-work.camproj",
+   "generate": {
+    "ok": true,
+    "message": null
+   },
+   "post": {
+    "ok": true,
+    "message": null
+   },
+   "save": {
+    "ok": true,
+    "message": null
+   },
+   "audit_nc": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   },
+   "audit_project": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   }
+  },
+  {
+   "project": "catalog/2d/slots/slots.camproj",
+   "generate": {
+    "ok": true,
+    "message": null
+   },
+   "post": {
+    "ok": true,
+    "message": null
+   },
+   "save": {
+    "ok": true,
+    "message": null
+   },
+   "audit_nc": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   },
+   "audit_project": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   }
+  },
+  {
+   "project": "catalog/3d/rest/rest.camproj",
+   "generate": {
+    "ok": true,
+    "message": null
+   },
+   "post": {
+    "ok": true,
+    "message": null
+   },
+   "save": {
+    "ok": true,
+    "message": null
+   },
+   "audit_nc": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   },
+   "audit_project": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   }
+  },
+  {
+   "project": "catalog/3d/rough-finish/rough-finish.camproj",
+   "generate": {
+    "ok": true,
+    "message": null
+   },
+   "post": {
+    "ok": true,
+    "message": null
+   },
+   "save": {
+    "ok": true,
+    "message": null
+   },
+   "audit_nc": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   },
+   "audit_project": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   }
+  },
+  {
+   "project": "catalog/edm/sinker/sinker.camproj",
+   "generate": {
+    "ok": true,
+    "message": null
+   },
+   "post": {
+    "ok": true,
+    "message": null
+   },
+   "save": {
+    "ok": true,
+    "message": null
+   },
+   "audit_nc": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   },
+   "audit_project": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   }
+  },
+  {
+   "project": "catalog/multiaxis/five-axis/five-axis.camproj",
+   "generate": {
+    "ok": true,
+    "message": null
+   },
+   "post": {
+    "ok": true,
+    "message": null
+   },
+   "save": {
+    "ok": true,
+    "message": null
+   },
+   "audit_nc": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   },
+   "audit_project": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   }
+  },
+  {
+   "project": "catalog/multiaxis/indexed/indexed.camproj",
+   "generate": {
+    "ok": true,
+    "message": null
+   },
+   "post": {
+    "ok": true,
+    "message": null
+   },
+   "save": {
+    "ok": true,
+    "message": null
+   },
+   "audit_nc": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   },
+   "audit_project": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   }
+  },
+  {
+   "project": "catalog/multiaxis/wrapped/wrapped.camproj",
+   "generate": {
+    "ok": true,
+    "message": null
+   },
+   "post": {
+    "ok": true,
+    "message": null
+   },
+   "save": {
+    "ok": true,
+    "message": null
+   },
+   "audit_nc": {
+    "ok": true,
+    "count": 1387,
+    "findings": [
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3242,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3243,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3244,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3259,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3260,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3261,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3262,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3263,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3264,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3265,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3266,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3267,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X4",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3271,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X4",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3272,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-4",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3292,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-4",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3293,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3297,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3298,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3299,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3300,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3301,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3302,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3303,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3304,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3305,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3306,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3307,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3341,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3342,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3343,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3344,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3345,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3346,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3347,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3348,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3349,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3350,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3351,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3385,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3386,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3387,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3388,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3389,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3390,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3391,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3392,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3393,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3394,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3395,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3429,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3430,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3431,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3432,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3433,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3434,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3435,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3436,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3437,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3438,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3439,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3473,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3474,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3475,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3476,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3477,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3478,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3479,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3480,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3481,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3482,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3483,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3498,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3499,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3500,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3550,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3555,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3559,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X4",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3585,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3589,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3593,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3598,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-4",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3627,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3631,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3635,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3662,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3667,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3671,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-4",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3675,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3703,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3707,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3712,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3737,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3741,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-4",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3745,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3776,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3780,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3807,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3811,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3815,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3847,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3851,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3885,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3890,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3894,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-4",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3898,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3933,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3938,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3942,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3971,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3975,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 3980,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4015,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4019,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4023,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4050,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4054,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-4",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4058,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4088,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4092,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4124,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4128,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4132,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4171,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4175,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4179,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4207,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4211,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4215,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-4",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4219,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4249,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4253,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4257,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4294,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4298,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4302,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4340,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4344,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4348,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4381,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4385,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4421,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4425,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4429,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4463,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4467,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4471,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4475,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4476,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X11",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4502,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4507,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4509,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4541,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4543,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4545,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-11",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4571,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4575,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4577,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4612,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4614,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4616,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4618,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4659,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4663,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4692,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4696,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4700,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4735,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4739,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4743,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4771,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4775,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4779,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X13",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4806,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X13",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4807,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X13",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4808,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X13",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4809,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X13",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4814,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X13",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4819,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4839,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4843,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4874,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4878,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4882,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-13",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4901,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-13",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4902,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-13",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4903,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-13",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4904,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-13",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4909,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-13",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4914,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4934,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X5",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4969,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X6",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4973,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4977,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4983,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X10",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 4984,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X13",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 5000,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X13",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 5005,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X13",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 5010,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X13",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 5013,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X13",
+      "file": "catalog/multiaxis/wrapped/wrapped.nc",
+      "line": 5016,
+      "source": "D74F-0210-PB11-02.1-2018"
+     }
+    ]
+   },
+   "audit_project": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   }
+  },
+  {
+   "project": "catalog/probing/probe-face/probe-face.camproj",
+   "generate": {
+    "ok": true,
+    "message": null
+   },
+   "post": {
+    "ok": true,
+    "message": null
+   },
+   "save": {
+    "ok": true,
+    "message": null
+   },
+   "audit_nc": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   },
+   "audit_project": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   }
+  },
+  {
+   "project": "catalog/turning/bushing/bushing.camproj",
+   "generate": {
+    "ok": true,
+    "message": null
+   },
+   "post": {
+    "ok": true,
+    "message": null
+   },
+   "save": {
+    "ok": true,
+    "message": null
+   },
+   "audit_nc": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   },
+   "audit_project": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   }
+  },
+  {
+   "project": "catalog/turning/cone-thread/cone-thread.camproj",
+   "generate": {
+    "ok": true,
+    "message": null
+   },
+   "post": {
+    "ok": true,
+    "message": null
+   },
+   "save": {
+    "ok": true,
+    "message": null
+   },
+   "audit_nc": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   },
+   "audit_project": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   }
+  },
+  {
+   "project": "catalog/turning/contour-finishes/contour-finishes.camproj",
+   "generate": {
+    "ok": true,
+    "message": null
+   },
+   "post": {
+    "ok": true,
+    "message": null
+   },
+   "save": {
+    "ok": true,
+    "message": null
+   },
+   "audit_nc": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   },
+   "audit_project": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   }
+  },
+  {
+   "project": "catalog/turning/groove-part-off/groove-part-off.camproj",
+   "generate": {
+    "ok": true,
+    "message": null
+   },
+   "post": {
+    "ok": true,
+    "message": null
+   },
+   "save": {
+    "ok": true,
+    "message": null
+   },
+   "audit_nc": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   },
+   "audit_project": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   }
+  },
+  {
+   "project": "catalog/turning/taper-finish/taper-finish.camproj",
+   "generate": {
+    "ok": true,
+    "message": null
+   },
+   "post": {
+    "ok": true,
+    "message": null
+   },
+   "save": {
+    "ok": true,
+    "message": null
+   },
+   "audit_nc": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   },
+   "audit_project": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   }
+  },
+  {
+   "project": "first-4axis-part.camproj",
+   "generate": {
+    "ok": true,
+    "message": null
+   },
+   "post": {
+    "ok": true,
+    "message": null
+   },
+   "save": {
+    "ok": true,
+    "message": null
+   },
+   "audit_nc": {
+    "ok": true,
+    "count": 4,
+    "findings": [
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-1",
+      "file": "first-4axis-part.nc",
+      "line": 56,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-1",
+      "file": "first-4axis-part.nc",
+      "line": 57,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-1",
+      "file": "first-4axis-part.nc",
+      "line": 58,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X-1",
+      "file": "first-4axis-part.nc",
+      "line": 59,
+      "source": "D74F-0210-PB11-02.1-2018"
+     }
+    ]
+   },
+   "audit_project": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   }
+  },
+  {
+   "project": "first-continuous-4axis-part.camproj",
+   "generate": {
+    "ok": true,
+    "message": null
+   },
+   "post": {
+    "ok": true,
+    "message": null
+   },
+   "save": {
+    "ok": true,
+    "message": null
+   },
+   "audit_nc": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   },
+   "audit_project": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   }
+  },
+  {
+   "project": "first-part.camproj",
+   "generate": {
+    "ok": true,
+    "message": null
+   },
+   "post": {
+    "ok": true,
+    "message": null
+   },
+   "save": {
+    "ok": true,
+    "message": null
+   },
+   "audit_nc": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   },
+   "audit_project": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   }
+  },
+  {
+   "project": "first-router-part.camproj",
+   "generate": {
+    "ok": true,
+    "message": null
+   },
+   "post": {
+    "ok": true,
+    "message": null
+   },
+   "save": {
+    "ok": true,
+    "message": null
+   },
+   "audit_nc": {
+    "ok": true,
+    "count": 171,
+    "findings": [
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X53 Y50",
+      "file": "first-router-part.nc",
+      "line": 10,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X53 Y50",
+      "file": "first-router-part.nc",
+      "line": 11,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X53 Y50",
+      "file": "first-router-part.nc",
+      "line": 13,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X53 Y50",
+      "file": "first-router-part.nc",
+      "line": 15,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X147 Y50",
+      "file": "first-router-part.nc",
+      "line": 16,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X147 Y50",
+      "file": "first-router-part.nc",
+      "line": 17,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X147 Y50",
+      "file": "first-router-part.nc",
+      "line": 19,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X147 Y50",
+      "file": "first-router-part.nc",
+      "line": 21,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X53 Y110",
+      "file": "first-router-part.nc",
+      "line": 22,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X53 Y110",
+      "file": "first-router-part.nc",
+      "line": 23,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X53 Y110",
+      "file": "first-router-part.nc",
+      "line": 25,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X53 Y110",
+      "file": "first-router-part.nc",
+      "line": 27,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X147 Y110",
+      "file": "first-router-part.nc",
+      "line": 28,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X147 Y110",
+      "file": "first-router-part.nc",
+      "line": 29,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X147 Y110",
+      "file": "first-router-part.nc",
+      "line": 31,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X147 Y110",
+      "file": "first-router-part.nc",
+      "line": 33,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X147 Y110",
+      "file": "first-router-part.nc",
+      "line": 34,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X113 Y77",
+      "file": "first-router-part.nc",
+      "line": 43,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X113 Y77",
+      "file": "first-router-part.nc",
+      "line": 44,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X113 Y77",
+      "file": "first-router-part.nc",
+      "line": 45,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y77",
+      "file": "first-router-part.nc",
+      "line": 46,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X113 Y77",
+      "file": "first-router-part.nc",
+      "line": 47,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y77",
+      "file": "first-router-part.nc",
+      "line": 48,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X113 Y77",
+      "file": "first-router-part.nc",
+      "line": 49,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X113 Y83",
+      "file": "first-router-part.nc",
+      "line": 50,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X87 Y83",
+      "file": "first-router-part.nc",
+      "line": 51,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X87 Y77",
+      "file": "first-router-part.nc",
+      "line": 52,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X113 Y77",
+      "file": "first-router-part.nc",
+      "line": 53,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X116 Y74",
+      "file": "first-router-part.nc",
+      "line": 54,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X116 Y86",
+      "file": "first-router-part.nc",
+      "line": 55,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X84 Y86",
+      "file": "first-router-part.nc",
+      "line": 56,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X84 Y74",
+      "file": "first-router-part.nc",
+      "line": 57,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X116 Y74",
+      "file": "first-router-part.nc",
+      "line": 58,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X119 Y71",
+      "file": "first-router-part.nc",
+      "line": 59,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X119 Y89",
+      "file": "first-router-part.nc",
+      "line": 60,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X81 Y89",
+      "file": "first-router-part.nc",
+      "line": 61,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X81 Y71",
+      "file": "first-router-part.nc",
+      "line": 62,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X119 Y71",
+      "file": "first-router-part.nc",
+      "line": 63,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X122 Y68",
+      "file": "first-router-part.nc",
+      "line": 64,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X122 Y92",
+      "file": "first-router-part.nc",
+      "line": 65,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X78 Y92",
+      "file": "first-router-part.nc",
+      "line": 66,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X78 Y68",
+      "file": "first-router-part.nc",
+      "line": 67,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X122 Y68",
+      "file": "first-router-part.nc",
+      "line": 68,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X122 Y68",
+      "file": "first-router-part.nc",
+      "line": 69,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X113 Y77",
+      "file": "first-router-part.nc",
+      "line": 70,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X113 Y77",
+      "file": "first-router-part.nc",
+      "line": 71,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y77",
+      "file": "first-router-part.nc",
+      "line": 72,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X113 Y77",
+      "file": "first-router-part.nc",
+      "line": 73,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X113 Y83",
+      "file": "first-router-part.nc",
+      "line": 74,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X87 Y83",
+      "file": "first-router-part.nc",
+      "line": 75,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X87 Y77",
+      "file": "first-router-part.nc",
+      "line": 76,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X113 Y77",
+      "file": "first-router-part.nc",
+      "line": 77,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X116 Y74",
+      "file": "first-router-part.nc",
+      "line": 78,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X116 Y86",
+      "file": "first-router-part.nc",
+      "line": 79,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X84 Y86",
+      "file": "first-router-part.nc",
+      "line": 80,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X84 Y74",
+      "file": "first-router-part.nc",
+      "line": 81,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X116 Y74",
+      "file": "first-router-part.nc",
+      "line": 82,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X119 Y71",
+      "file": "first-router-part.nc",
+      "line": 83,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X119 Y89",
+      "file": "first-router-part.nc",
+      "line": 84,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X81 Y89",
+      "file": "first-router-part.nc",
+      "line": 85,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X81 Y71",
+      "file": "first-router-part.nc",
+      "line": 86,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X119 Y71",
+      "file": "first-router-part.nc",
+      "line": 87,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X122 Y68",
+      "file": "first-router-part.nc",
+      "line": 88,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X122 Y92",
+      "file": "first-router-part.nc",
+      "line": 89,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X78 Y92",
+      "file": "first-router-part.nc",
+      "line": 90,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X78 Y68",
+      "file": "first-router-part.nc",
+      "line": 91,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X122 Y68",
+      "file": "first-router-part.nc",
+      "line": 92,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X122 Y68",
+      "file": "first-router-part.nc",
+      "line": 93,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 101,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 102,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 103,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 104,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X173",
+      "file": "first-router-part.nc",
+      "line": 105,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X173 Y30",
+      "file": "first-router-part.nc",
+      "line": 106,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X170 Y27",
+      "file": "first-router-part.nc",
+      "line": 107,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X30 Y27",
+      "file": "first-router-part.nc",
+      "line": 108,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X27 Y30",
+      "file": "first-router-part.nc",
+      "line": 109,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X27 Y130",
+      "file": "first-router-part.nc",
+      "line": 110,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X30 Y133",
+      "file": "first-router-part.nc",
+      "line": 111,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X170 Y133",
+      "file": "first-router-part.nc",
+      "line": 112,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X173 Y130",
+      "file": "first-router-part.nc",
+      "line": 113,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X173",
+      "file": "first-router-part.nc",
+      "line": 114,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 115,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 116,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 117,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 118,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 119,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X173",
+      "file": "first-router-part.nc",
+      "line": 120,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X173 Y30",
+      "file": "first-router-part.nc",
+      "line": 121,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X170 Y27",
+      "file": "first-router-part.nc",
+      "line": 122,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X30 Y27",
+      "file": "first-router-part.nc",
+      "line": 123,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X27 Y30",
+      "file": "first-router-part.nc",
+      "line": 124,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X27 Y130",
+      "file": "first-router-part.nc",
+      "line": 125,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X30 Y133",
+      "file": "first-router-part.nc",
+      "line": 126,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X170 Y133",
+      "file": "first-router-part.nc",
+      "line": 127,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X173 Y130",
+      "file": "first-router-part.nc",
+      "line": 128,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X173",
+      "file": "first-router-part.nc",
+      "line": 129,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 130,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 131,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 132,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 133,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 134,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X173",
+      "file": "first-router-part.nc",
+      "line": 135,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X173 Y30",
+      "file": "first-router-part.nc",
+      "line": 136,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X170 Y27",
+      "file": "first-router-part.nc",
+      "line": 137,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X30 Y27",
+      "file": "first-router-part.nc",
+      "line": 138,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X27 Y30",
+      "file": "first-router-part.nc",
+      "line": 139,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X27 Y130",
+      "file": "first-router-part.nc",
+      "line": 140,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X30 Y133",
+      "file": "first-router-part.nc",
+      "line": 141,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X170 Y133",
+      "file": "first-router-part.nc",
+      "line": 142,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X173 Y130",
+      "file": "first-router-part.nc",
+      "line": 143,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X173",
+      "file": "first-router-part.nc",
+      "line": 144,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 145,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 146,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 147,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 148,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 149,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 150,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 151,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 152,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 153,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 154,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 155,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X173",
+      "file": "first-router-part.nc",
+      "line": 156,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X173 Y30",
+      "file": "first-router-part.nc",
+      "line": 157,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X170 Y27",
+      "file": "first-router-part.nc",
+      "line": 158,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y27",
+      "file": "first-router-part.nc",
+      "line": 159,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y24",
+      "file": "first-router-part.nc",
+      "line": 160,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y24",
+      "file": "first-router-part.nc",
+      "line": 161,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y24",
+      "file": "first-router-part.nc",
+      "line": 162,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y24",
+      "file": "first-router-part.nc",
+      "line": 163,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y24",
+      "file": "first-router-part.nc",
+      "line": 164,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y24",
+      "file": "first-router-part.nc",
+      "line": 165,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y24",
+      "file": "first-router-part.nc",
+      "line": 166,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y24",
+      "file": "first-router-part.nc",
+      "line": 167,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y24",
+      "file": "first-router-part.nc",
+      "line": 168,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y24",
+      "file": "first-router-part.nc",
+      "line": 169,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y27",
+      "file": "first-router-part.nc",
+      "line": 170,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X30 Y27",
+      "file": "first-router-part.nc",
+      "line": 171,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X27 Y30",
+      "file": "first-router-part.nc",
+      "line": 172,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X27",
+      "file": "first-router-part.nc",
+      "line": 173,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X24",
+      "file": "first-router-part.nc",
+      "line": 174,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X24",
+      "file": "first-router-part.nc",
+      "line": 175,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X24",
+      "file": "first-router-part.nc",
+      "line": 176,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X24",
+      "file": "first-router-part.nc",
+      "line": 177,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X24",
+      "file": "first-router-part.nc",
+      "line": 178,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X24",
+      "file": "first-router-part.nc",
+      "line": 179,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X24",
+      "file": "first-router-part.nc",
+      "line": 180,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X24",
+      "file": "first-router-part.nc",
+      "line": 181,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X24",
+      "file": "first-router-part.nc",
+      "line": 182,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X24",
+      "file": "first-router-part.nc",
+      "line": 183,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X27",
+      "file": "first-router-part.nc",
+      "line": 184,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X27 Y130",
+      "file": "first-router-part.nc",
+      "line": 185,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X30 Y133",
+      "file": "first-router-part.nc",
+      "line": 186,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y133",
+      "file": "first-router-part.nc",
+      "line": 187,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y136",
+      "file": "first-router-part.nc",
+      "line": 188,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y136",
+      "file": "first-router-part.nc",
+      "line": 189,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y136",
+      "file": "first-router-part.nc",
+      "line": 190,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y136",
+      "file": "first-router-part.nc",
+      "line": 191,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y136",
+      "file": "first-router-part.nc",
+      "line": 192,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y136",
+      "file": "first-router-part.nc",
+      "line": 193,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y136",
+      "file": "first-router-part.nc",
+      "line": 194,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y136",
+      "file": "first-router-part.nc",
+      "line": 195,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y136",
+      "file": "first-router-part.nc",
+      "line": 196,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y136",
+      "file": "first-router-part.nc",
+      "line": 197,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: Y133",
+      "file": "first-router-part.nc",
+      "line": 198,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X170 Y133",
+      "file": "first-router-part.nc",
+      "line": 199,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X173 Y130",
+      "file": "first-router-part.nc",
+      "line": 200,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X173",
+      "file": "first-router-part.nc",
+      "line": 201,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 202,
+      "source": "D74F-0210-PB11-02.1-2018"
+     },
+     {
+      "rule_id": "FANUC-0IF-MC-01",
+      "severity": "will_fail",
+      "what": "no decimal point: X176",
+      "file": "first-router-part.nc",
+      "line": 203,
+      "source": "D74F-0210-PB11-02.1-2018"
+     }
+    ]
+   },
+   "audit_project": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   }
+  },
+  {
+   "project": "guide-3d.camproj",
+   "generate": {
+    "ok": true,
+    "message": null
+   },
+   "post": {
+    "ok": false,
+    "message": "post: post blocked - gouge: program cuts below the model in 16 cell(s), worst 0.06 mm at (-12.03, -0.03, z 13.31)"
+   },
+   "save": {
+    "ok": true,
+    "message": null
+   },
+   "audit_nc": null,
+   "audit_project": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   }
+  },
+  {
+   "project": "guide-multiaxis.camproj",
+   "generate": {
+    "ok": true,
+    "message": null
+   },
+   "post": {
+    "ok": false,
+    "message": "post: post blocked - machine TILT-HEAD 5-AXIS: 40 limit problem(s): Swarf1: move 661: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 662: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 663: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 664: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 665: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 666: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 667: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 668: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 669: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 670: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 671: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 672: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 673: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 674: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 675: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 676: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 677: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 678: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 679: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 680: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 681: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 682: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 683: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 684: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 685: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 686: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 687: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 688: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 689: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 727: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 728: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 729: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 730: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 731: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 732: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 733: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 734: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 735: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 736: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown; Swarf1: move 737: tilted move turns A and B - the machine file does not state which of the two rotaries carries the other, so their joint angles are unknown (+405 more); setups Setup1 and Setup2 both post at G54 from different placements (Setup1: X0.000 Y0.000 Z12.000, Setup2: X100.000 Y0.000 Z20.000) - one program holds one G54 register; pick another work offset for Setup2 on the Setups page, or post one file per operation"
+   },
+   "save": {
+    "ok": true,
+    "message": null
+   },
+   "audit_nc": null,
+   "audit_project": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   }
+  },
+  {
+   "project": "guide-workholding.camproj",
+   "generate": {
+    "ok": true,
+    "message": null
+   },
+   "post": {
+    "ok": true,
+    "message": null
+   },
+   "save": {
+    "ok": true,
+    "message": null
+   },
+   "audit_nc": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   },
+   "audit_project": {
+    "ok": true,
+    "count": 0,
+    "findings": []
+   }
+  }
+ ],
+ "seconds": 24.2
+}

@@ -15,7 +15,7 @@ Without `gh`, run `python3 -I scripts/site/fetch_gh.py issues.json` where you ha
 
 ## Deploy
 
-CI never deploys. The repository owner's session runs, after review, one part at a time:
+The workflow `labs-site.yml` deploys from `main` ([site-deploy.md](site-deploy.md), CamCraftLabs#89). The repository owner can also deploy by hand, one part at a time:
 
 ```sh
 scripts/site/deploy.sh <host>:<path>/camcraft/labs index        # index.html and site.css
@@ -23,7 +23,7 @@ scripts/site/deploy.sh <host>:<path>/camcraft/labs nclint-web   # one tool folde
 scripts/site/deploy.sh <host>:<path>/camcraft/labs/nclint-web nclint-web   # same, target names the tool
 ```
 
-`SITE_DRY_RUN=1` lists only. The script refuses any target that does not end in `/camcraft/labs` or `/camcraft/labs/<tool>` (and any target with `..`). It never deletes on the server. Nothing outside `camcraft/labs` is written. Tests: `DeployTests` in `scripts/site/test_site.py`.
+With the restricted CI key the target is only `<user>@<host>:` and the flag `--rrsync` goes first (see [site-deploy.md](site-deploy.md)). `SITE_DRY_RUN=1` lists only. The script refuses any target that does not end in `/camcraft/labs` or `/camcraft/labs/<tool>` (and any target with `..`). It never deletes on the server. Nothing outside `camcraft/labs` is written. Tests: `scripts/site/test_deploy.py`.
 
 ## Pages
 
@@ -33,7 +33,7 @@ scripts/site/deploy.sh <host>:<path>/camcraft/labs/nclint-web nclint-web   # sam
 | `nclint-web/` | live: nc-lint as WebAssembly | `crates/nclint-web` |
 | `support/` | static: support tiers, status and help asks of each CamCraft post, with filters (`filter.js`) | `support/build_page.py --site`, `data/support/` ([decision](decisions/88-support-page.md)) |
 
-Publishing `support/` needs the owner's OK and the CamCraft maintainer's OK ([support-tiers.md](support-tiers.md)). Deploy the `support` folder before an index that links it.
+Publishing is OK'd for every Labs evaluation page under `camcraft/labs/` ([decision](decisions/88-publishing-ok.md)). Deploy the `support` folder before an index that links it.
 
 Remains: a live page for each further tool that has a browser build (`formulas`, `machinability` as WebAssembly if a small step), each as its own slice. A tool joins the index when its `tools.toml` entry has `web = true`.
 

@@ -2,15 +2,40 @@
 
 use super::*;
 
+use crate::axis_report::{axis_findings, nc_oracle_result};
+use crate::findings::Kind;
+
 #[test]
 fn exec_prefix_local_and_ssh() {
     assert_eq!(
-        Exec::new("local", "c").prefix,
+        Exec::new("local", "c").expect("local exec").prefix,
         ["docker", "exec", "-i", "c"]
     );
     assert_eq!(
-        Exec::new("h", "c").prefix[..4],
-        ["ssh", "-o", "BatchMode=yes", "h"]
+        Exec::new("h", "c").expect("ssh exec").prefix[..5],
+        ["ssh", "-o", "BatchMode=yes", "--", "h"]
+    );
+}
+
+#[test]
+fn a_container_name_with_shell_words_is_refused() {
+    assert!(Exec::new("local", "c; touch PWNED").is_err());
+    assert!(Exec::new("local", "c && rm -rf /").is_err());
+    assert!(Exec::new("local", "").is_err());
+    assert!(Exec::new("local", "cam-1.0_x").is_ok());
+    // A host that starts with `-` stays a destination: `--` before it.
+    let prefix = Exec::new("-oProxyCommand=touch PWNED", "c")
+        .expect("destination host")
+        .prefix;
+    assert_eq!(
+        prefix[..5],
+        [
+            "ssh",
+            "-o",
+            "BatchMode=yes",
+            "--",
+            "-oProxyCommand=touch PWNED"
+        ]
     );
 }
 

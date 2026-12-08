@@ -1,9 +1,11 @@
 //! Loader, key-rule and query tests on small hand-written fixtures (our own example facts).
 
-use camcraft_ncfacts::{FactSet, Key, Query, parse_jsonl};
+use camcraft_ncfacts::{FactSet, Key, Query, Trust, parse_jsonl};
 
 const A: &str = r#"{"control":"demo","subject":"G43","qualifier":"","predicate":"in_modal_group","object":"8","source":"Demo manual","pdf_page":3,"extractor":"person","verified":"yes","extracted_at":"2026-12-06"}"#;
 const B: &str = r#"{"control":"demo","subject":"G49","qualifier":"","predicate":"cancels","object":"G43","note":"Turns tool length offset off.","source":"Demo manual","edition":"rev A","pdf_page":3,"extractor":"person","verified":"yes","extracted_at":"2026-12-06"}"#;
+
+const V1: &str = r#"{"control":"demo","subject":"G43","qualifier":"","predicate":"takes_word","object":"H","source":"Demo manual","edition":"rev A","url":"https://example.org/demo-manual","pdf_page":12,"printed_page":14,"source_sha256":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef","extractor":"person","trust":"page-checked","extracted_at":"2026-12-06"}"#;
 
 fn two() -> String {
     format!("{A}\n{B}\n")
@@ -123,6 +125,120 @@ fn loads_a_directory_and_names_the_bad_file() {
 
 #[test]
 fn round_trip_keeps_line() {
+    // A v0 line reads as page-checked and re-emits as the v1 `trust` field.
+    let v1 = B.replace("\"verified\":\"yes\"", "\"trust\":\"page-checked\"");
     let f = parse_jsonl(&format!("{B}\n"), None).unwrap();
-    assert_eq!(serde_json::to_string(&f[0]).unwrap(), B);
+    assert_eq!(serde_json::to_string(&f[0]).unwrap(), v1);
+    // A v1 line round-trips unchanged.
+    let f = parse_jsonl(&format!("{v1}\n"), None).unwrap();
+    assert_eq!(serde_json::to_string(&f[0]).unwrap(), v1);
+}
+
+#[test]
+fn v0_verified_reads_as_page_checked() {
+    let f = parse_jsonl(&format!("{A}\n"), None).unwrap();
+    assert_eq!(f[0].trust, Trust::PageChecked);
+}
+
+#[test]
+fn reads_every_trust_level() {
+    for (field, want) in [
+        ("\"trust\":\"page-checked\"", Trust::PageChecked),
+        (
+            "\"trust\":\"independent-extraction-agrees\"",
+            Trust::IndependentExtractionAgrees,
+        ),
+        ("\"trust\":\"machine-confirmed\"", Trust::MachineConfirmed),
+        ("\"verified\":\"yes\"", Trust::PageChecked),
+    ] {
+        let line = V1.replace("\"trust\":\"page-checked\"", field);
+        let f = parse_jsonl(&format!("{line}\n"), None).unwrap();
+        assert_eq!(f[0].trust, want, "{field}");
+    }
+}
+
+#[test]
+fn each_trust_value_is_read_only_under_its_own_key() {
+    // The v1 schema allows the three levels under `trust` and `yes` under
+    // `verified` only; the loader is as strict as the schema (CamCraftLabs#91).
+    let cases = [
+        (
+            V1.replace("\"trust\":\"page-checked\"", "\"trust\":\"yes\""),
+            "unknown variant",
+        ),
+        (
+            V1.replace(
+                "\"trust\":\"page-checked\"",
+                "\"verified\":\"machine-confirmed\"",
+            ),
+            "expected `yes`",
+        ),
+        (
+            V1.replace(
+                "\"trust\":\"page-checked\"",
+                "\"trust\":\"page-checked\",\"verified\":\"yes\"",
+            ),
+            "not both",
+        ),
+    ];
+    for (line, want) in cases {
+        let e = parse_jsonl(&format!("{line}\n"), None).unwrap_err();
+        assert!(e.to_string().contains(want), "{want}: {e}");
+    }
+}
+
+#[test]
+fn reads_v1_citation_fields() {
+    let f = parse_jsonl(&format!("{V1}\n"), None).unwrap();
+    let f = &f[0];
+    assert_eq!(f.url.as_deref(), Some("https://example.org/demo-manual"));
+    assert_eq!(f.printed_page, Some(14));
+    assert_eq!(f.citation_page(), 14);
+    assert_eq!(
+        f.source_sha256.as_deref(),
+        Some("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")
+    );
+    assert_eq!(f.citation(), "Demo manual rev A p.14");
+}
+
+#[test]
+fn citation_falls_back_and_drops_unknown_edition() {
+    let no_edition = V1.replace("\"edition\":\"rev A\",", "");
+    let f = parse_jsonl(&format!("{no_edition}\n"), None).unwrap();
+    assert_eq!(f[0].citation(), "Demo manual p.14");
+    let no_printed = V1.replace("\"printed_page\":14,", "");
+    let f = parse_jsonl(&format!("{no_printed}\n"), None).unwrap();
+    assert_eq!(f[0].citation_page(), 12);
+    assert_eq!(f[0].citation(), "Demo manual rev A p.12");
+}
+
+#[test]
+fn rejects_bad_v1_fields() {
+    let hash = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+    let cases = [
+        (
+            V1.replace("https://example.org/demo-manual", "http://example.org/m"),
+            "not an https link",
+        ),
+        (
+            V1.replace(
+                hash,
+                "0123456789ABCDEF0123456789abcdef0123456789abcdef0123456789abcdef",
+            ),
+            "64 lower-case hex",
+        ),
+        (V1.replace(hash, "0123"), "64 lower-case hex"),
+        (
+            V1.replace("\"printed_page\":14", "\"printed_page\":0"),
+            "printed_page",
+        ),
+        (
+            V1.replace("\"trust\":\"page-checked\"", "\"trust\":\"trusted\""),
+            "unknown variant",
+        ),
+    ];
+    for (line, want) in cases {
+        let e = parse_jsonl(&format!("{line}\n"), None).unwrap_err();
+        assert!(e.to_string().contains(want), "{want}: {e}");
+    }
 }

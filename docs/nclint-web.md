@@ -26,14 +26,12 @@ No-upload and no-tracking are held by a Content-Security-Policy (`default-src 'n
 
 No wasm-bindgen: `input_buffer(n)`, `controls()`, `lint(control_len, program_len)` and `output_ptr()` over one shared buffer each way (`crates/nclint-web/src/abi.rs`); `web/glue.js` wraps it.
 
-## Deployment to craftydevs.org (for the maintainer's decision)
+## Deployment
 
-Nothing is deployed. Publishing needs the CamCraft maintainer's OK first, because the page uses the CamCraft name. When it is given:
+Live at https://craftydevs.org/camcraft/labs/nclint-web/ (evaluation build). Publishing is OK'd ([decision](decisions/88-publishing-ok.md)). Build and deploy with `scripts/site/build.sh` and `scripts/site/deploy.sh` ([evaluation-site.md](evaluation-site.md)). After a deploy, open the page, press "Load a program with seeded faults", and check that the Fanuc 0i-F set reports findings on lines 5 and 6.
 
-1. Build: `sh crates/nclint-web/build.sh target/nclint-web` at a tagged commit of CamCraftLabs, with `NCLINT_WEB_REF=<tag>` set so the rule links name the tag (an unpushed commit gives links that 404; a dirty tree builds, but its links may not match the rules in the build). The output is five files plus the `.wasm` (the `.wasm` is about 0.6 MB).
-2. Copy the folder to a `nc-lint/` directory in `mkinney/craftydevs-dashboards` and open a pull request there. The owner of that repository merges and publishes it.
-3. The host should serve `.wasm` as `application/wasm` (recommended: the page falls back to a plain fetch of the bytes when the type is wrong). A response header `Content-Security-Policy` from the host would repeat the page's own policy; it is not required.
-4. After publishing, open the page, press "Load a program with seeded faults", and check that the Fanuc 0i-F set reports findings on lines 5 and 6.
-5. To update: rebuild at the new tag and replace the folder. The rule data is inside the `.wasm`, so a rule change needs a rebuild.
+Two facts a deploy depends on:
+- The server must serve `.wasm` as `application/wasm`; with a wrong type the page falls back.
+- The rule links use `NCLINT_WEB_REF`, which defaults to `HEAD` in `crates/nclint-web/build.sh`. Build only from a pushed commit, or the rule links return 404.
 
-Open for the decision: the page URL, whether the header names CamCraft or only CamCraftLabs, and whether the maintainer wants the build run in the dashboards repository's own CI instead of copying built files.
+Since CamCraftLabs#89, a push to `main` deploys the site from GitHub Actions (workflow `labs-site`).

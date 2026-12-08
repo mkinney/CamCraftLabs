@@ -7,8 +7,9 @@ use std::io::Write as _;
 use std::process::{Command, Stdio};
 use std::time::Instant;
 
+use crate::axis_report::{axis_findings, nc_oracle_result};
 use crate::case::{Case, CaseFile};
-use crate::findings::{self, Finding, Kind, PathStats};
+use crate::findings::{self, Finding, PathStats};
 use crate::report::{CaseReport, PathCheck, StockCheck};
 use crate::sample::{Sample, sample};
 use crate::{Move, MoveKind, camotics, cl, index, nc};
@@ -21,13 +22,27 @@ pub struct Exec {
 }
 
 impl Exec {
-    pub fn new(host: &str, container: &str) -> Exec {
+    /// `container` is a plain docker name (letters, digits, `_`, `.`, `-`):
+    /// on an ssh host the command line goes through a remote shell, so a
+    /// name with shell words in it must be refused, not quoted around.
+    pub fn new(host: &str, container: &str) -> Result<Exec, String> {
+        if container.is_empty()
+            || !container
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
+        {
+            return Err(format!(
+                "container name `{container}` is not a plain docker name (letters, digits, `.`, `_`, `-`)"
+            ));
+        }
         let mut prefix: Vec<String> = Vec::new();
         if host != "local" {
-            prefix.extend(["ssh", "-o", "BatchMode=yes", host].map(String::from));
+            // `--` ends the ssh options: a host that starts with `-` is a
+            // destination, never an option (the host is the operator's).
+            prefix.extend(["ssh", "-o", "BatchMode=yes", "--", host].map(String::from));
         }
         prefix.extend(["docker", "exec", "-i", container].map(String::from));
-        Exec { prefix }
+        Ok(Exec { prefix })
     }
 
     /// Runs `args` with `stdin`; returns stdout. A failing program is an
@@ -80,7 +95,13 @@ pub fn case(file: &CaseFile, case: &Case, opt: &Options) -> CaseReport {
         sim: None,
         errors: Vec::new(),
     };
-    let ocl = Exec::new(opt.host, &file.harness.ocl_container);
+    let ocl = match Exec::new(opt.host, &file.harness.ocl_container) {
+        Ok(ocl) => ocl,
+        Err(e) => {
+            rep.errors.push(e);
+            return rep;
+        }
+    };
     let names = case.op_names();
     let project = match project(case, opt) {
         Ok(p) => p,
@@ -193,66 +214,6 @@ fn rotary(case: &Case, project: Option<&str>) -> Result<Vec<index::Rotary>, Stri
     index::rotary_from_camproj(json)
 }
 
-/// A posted tool axis that differs from the CL axis of its operation, in the
-/// shared finding form. The point is the end of the NC block that holds the
-/// wrong index word, in the part frame.
-fn axis_findings(
-    case: &Case,
-    nc: &[Move],
-    cl: &[Move],
-    tol: &crate::case::Tolerances,
-) -> Vec<Finding> {
-    index::axis_mismatches(nc, cl, tol.axis_degrees)
-        .into_iter()
-        .map(|m| {
-            let count = nc
-                .iter()
-                .filter(|n| {
-                    n.op == m.op
-                        && n.kind == MoveKind::Feed
-                        && index::key(n.axis) == index::key(m.nc_axis)
-                })
-                .count();
-            Finding {
-                kind: Kind::AxisMismatch,
-                op: case.op[m.op].name.clone(),
-                line: Some(m.line),
-                at: m.at,
-                depth: m.degrees,
-                count,
-            }
-        })
-        .collect()
-}
-
-/// Adds the pure posted-axis/CL-axis findings to the NC report. If the
-/// external drop-cutter oracle fails, those findings still appear in a partial
-/// NC report beside the error; a clean oracle result is never replaced by one.
-fn nc_oracle_result(
-    result: Result<PathCheck, String>,
-    axis: Vec<Finding>,
-    feed_moves: usize,
-) -> (Option<PathCheck>, Option<String>) {
-    match result {
-        Ok(mut check) => {
-            check.findings.extend(axis);
-            (Some(check), None)
-        }
-        Err(error) if axis.is_empty() => (None, Some(error)),
-        Err(error) => (
-            Some(PathCheck {
-                stats: PathStats {
-                    feed_moves,
-                    ..PathStats::default()
-                },
-                findings: axis,
-                seconds: 0.0,
-            }),
-            Some(error),
-        ),
-    }
-}
-
 /// The path check. Moves with one tool axis form one group: the group is
 /// turned into the tool frame (moves here, the part mesh in the oracle) and
 /// checked as 3-axis work. Findings go back into the part frame before they
@@ -343,7 +304,7 @@ fn sim_check(
     ocl: &Exec,
     text: &str,
 ) -> Result<StockCheck, String> {
-    let cam = Exec::new(opt.host, &file.harness.cam_container);
+    let cam = Exec::new(opt.host, &file.harness.cam_container)?;
     let h = &file.harness;
     let base = case.name.replace('/', "-");
     let (ncs, rewritten) = camotics::sanitize(text)?;
