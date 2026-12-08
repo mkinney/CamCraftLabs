@@ -25,7 +25,7 @@ MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?)` re
 | Setting | Default | Meaning |
 |---|---|---|
 | directions | `6` | `6` axis directions (re-clamping allowed), `3axis` (+Z only), `3+2` (6 axes and 12 diagonals), or a list `+z,-x` |
-| tool_min_radius | 1.0 mm | smallest tool radius in use; also the room beside a wall that a tool needs |
+| tool_min_radius | 1.0 mm | smallest tool radius in use; also the room beside a wall that a tool needs; features narrower than its diameter are flagged |
 | max_depth_ratio | 4 | pocket depth to width, inside radius depth to diameter |
 | min_wall | 1.0 mm | thinner walls and floors are flagged |
 | max_wall_ratio | 12 | wall height to thickness |
@@ -47,6 +47,8 @@ The limits are rules of thumb. They are settings, and the rules table says so.
 | MACH-DEEP-NARROW | pocket or slot: depth to width over `max_depth_ratio` | costly |
 | MACH-DEEP-RADIUS | inside radius: depth to diameter over `max_depth_ratio` | costly |
 | MACH-THIN-WALL | thickness under `min_wall`, or height to thickness over `max_wall_ratio` | costly |
+| MACH-SMALL-FEATURE | pocket, slot or engraved line narrower than the smallest tool (`2 x tool_min_radius`) | costly |
+| MACH-THIN-CYL-WALL | wall of a tube or boss (bore to the round outside around it) under `min_wall`, or free height to wall over `max_wall_ratio` | costly |
 | MACH-HOLE-DEEP | depth to diameter over `max_hole_ratio` | costly |
 | MACH-HOLE-SIZE | diameter is not a common drill size | note |
 | MACH-HOLE-FLAT-BOTTOM | blind hole with a flat bottom | note |
@@ -73,9 +75,15 @@ Texts, fixes with their trade-offs and sources are in `data/machinability/rules.
 | deep_hole | MACH-HOLE-DEEP, MACH-HOLE-FLAT-BOTTOM (D4, 24 mm) |
 | odd_hole | MACH-HOLE-SIZE, MACH-HOLE-SLANTED (D6.3 on a 20 degree ramp) |
 | three_setups | MACH-SETUPS: 3 setups (+Z, -Y, +X) |
+| small_features | 3 x MACH-SMALL-FEATURE (engraving 0.6 mm wide, 0.4 mm deep: two lines across the top, one closed slot) |
+| thin_tube | MACH-THIN-CYL-WALL (tube R8 with a 0.5 mm wall, 20 mm high, on a plate; the bore goes through) |
+
+`small_features` and `thin_tube` are written by `tools/step-reader/make_parts_plain.py` (Python standard library only: STEP and the reader JSON from one face list). Run `python3 -I tools/step-reader/make_parts_plain.py data/machinability/parts` to write them again. They stand in for SolidCraft headless, which was not on the machine.
+
+A feature that is narrower than the smallest tool has walls that the tool cannot get beside, so it is reported once as MACH-SMALL-FEATURE and not also as MACH-UNDERCUT. The smallest tool is the setting `tool_min_radius`; to engrave with a smaller tool, lower it (`--tool-min-radius 0.2`).
 
 Tests: `cargo test -p machinability` (parts from the stored reader output, settings, MCP). `MACHINABILITY_DOCKER_TESTS=1 cargo test -p machinability --test step_reader` runs the STEP files through the container.
 
 ## Limits
 
-Reachability is by point probes on a mesh, not by a swept tool, so it is a screen, not a proof: it does not model tool length, holder collision or tool diameter beyond the smallest-radius clearance beside walls. Thin cylindrical walls and small features and engraving are not done yet. The picture is drawn far to near without exact hidden-surface removal, and there is no interactive 3D page that takes a dropped file yet.
+Reachability is by point probes on a mesh, not by a swept tool, so it is a screen, not a proof: it does not model tool length, holder collision or tool diameter beyond the smallest-radius clearance beside walls. Small features are found on pocket and slot floors that a tool direction reaches (a groove or text stroke that has a wall on both sides); a narrow rib or pin is judged by MACH-THIN-WALL, and a narrow round feature by the hole and radius rules. Thin round walls are found around a full round bore (a tube, or a boss with a hole) when the outside is a coaxial cylinder; a thin wall of a part that is not round is MACH-THIN-WALL. The picture is drawn far to near without exact hidden-surface removal, and there is no interactive 3D page that takes a dropped file yet.

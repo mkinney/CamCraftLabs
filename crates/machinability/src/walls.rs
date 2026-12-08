@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 /// At most this many samples of a face are probed.
 const PROBES: usize = 150;
 
-fn samples_of(acc: &Access, face: usize) -> Vec<usize> {
+pub(crate) fn samples_of(acc: &Access, face: usize) -> Vec<usize> {
     let all: Vec<usize> = (0..acc.samples.len())
         .filter(|&i| acc.samples[i].face == face)
         .collect();
@@ -117,9 +117,54 @@ fn wall_height(brep: &Brep, acc: &Access, face: usize, idx: &[usize], s: &Settin
     if best == f64::MAX { 0.0 } else { best }
 }
 
+/// A pocket or slot floor that a tool direction reaches, with the walls on both sides of it.
+pub struct Floor {
+    pub face: usize,
+    /// Depth over width of the median probe.
+    pub ratio: f64,
+    pub width: f64,
+    pub depth: f64,
+    pub at: V,
+    /// The faces on the two sides of the median probe (the walls of the pocket).
+    pub walls: Vec<usize>,
+}
+
 /// Pockets and slots: from a floor that a direction reaches, the width between the walls
 /// and the height of the walls.
 pub fn deep(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Hit> {
+    let mut out = Vec::new();
+    for fl in pocket_floors(brep, mesh, acc, s) {
+        let Floor {
+            face,
+            ratio,
+            width,
+            depth,
+            at,
+            ..
+        } = fl;
+        if ratio > s.max_depth_ratio {
+            out.push(hit(
+                rules,
+                HitSpec {
+                    rule: "MACH-DEEP-NARROW",
+                    severity: None,
+                    what: format!("pocket or slot floor (face {face}) is {depth:.1} mm deep and {width:.1} mm wide"),
+                    detail: format!("face {face} near {}", p3(at)),
+                    measure: Some((format!("depth {ratio:.1} x width"), format!("{} x", s.max_depth_ratio))),
+                    extra: format!("A tool narrower than {width:.1} mm must reach {depth:.1} mm."),
+                    faces: vec![face],
+                    at,
+                },
+            ));
+        }
+    }
+    out
+}
+
+/// The floors of pockets and slots: planar faces that a direction reaches and that have a wall
+/// on both sides across them. Each probe gives the narrower of the two directions across the
+/// floor; the median probe counts.
+pub fn pocket_floors(brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings) -> Vec<Floor> {
     let mut out = Vec::new();
     let hole_faces: Vec<usize> = crate::cyl::groups(brep)
         .iter()
@@ -151,14 +196,14 @@ pub fn deep(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings)
         if hole_bottom {
             continue;
         }
-        // Each probe gives the narrower of the two directions across the floor; the median probe counts.
-        let mut probes: Vec<(f64, f64, f64, V)> = Vec::new(); // ratio, width, depth, point
+        // ratio, width, depth, point, the two wall faces
+        let mut probes: Vec<(f64, f64, f64, V, [usize; 2])> = Vec::new();
         for i in samples_of(acc, f.id)
             .into_iter()
             .filter(|&i| acc.mask[i] >> k & 1 == 1)
         {
             let o = add(acc.samples[i].p, scale(*d, 0.05));
-            let mut best: Option<(f64, f64, f64, V)> = None;
+            let mut best: Option<(f64, f64, f64, V, [usize; 2])> = None;
             for axis in [u, v] {
                 let (Some(a), Some(b)) = (
                     wall(mesh, o, axis, *d),
@@ -168,37 +213,30 @@ pub fn deep(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings)
                 };
                 let (width, depth) = (a.0 + b.0, a.1.min(b.1));
                 if width > 1e-6 && best.is_none_or(|w| width < w.1) {
-                    best = Some((depth / width, width, depth, acc.samples[i].p));
+                    best = Some((depth / width, width, depth, acc.samples[i].p, [a.2, b.2]));
                 }
             }
             probes.extend(best);
         }
         probes.sort_by(|a, b| a.0.total_cmp(&b.0));
-        if let Some(&(ratio, width, depth, at)) = probes.get(probes.len() / 2)
-            && ratio > s.max_depth_ratio
-        {
-            out.push(hit(
-                rules,
-                HitSpec {
-                    rule: "MACH-DEEP-NARROW",
-                    severity: None,
-                    what: format!("pocket or slot floor (face {}) is {depth:.1} mm deep and {width:.1} mm wide", f.id),
-                    detail: format!("face {} near {}", f.id, p3(at)),
-                    measure: Some((format!("depth {ratio:.1} x width"), format!("{} x", s.max_depth_ratio))),
-                    extra: format!("A tool narrower than {width:.1} mm must reach {depth:.1} mm."),
-                    faces: vec![f.id],
-                    at,
-                },
-            ));
+        if let Some(&(ratio, width, depth, at, walls)) = probes.get(probes.len() / 2) {
+            out.push(Floor {
+                face: f.id,
+                ratio,
+                width,
+                depth,
+                at,
+                walls: walls.to_vec(),
+            });
         }
     }
     out
 }
 
-/// Distance from `o` to the wall along `dir`, and the height of that wall along `up`.
-fn wall(mesh: &Mesh, o: V, dir: V, up: V) -> Option<(f64, f64)> {
-    let (t, _) = mesh.hit(o, dir)?;
+/// Distance from `o` to the wall along `dir`, the height of that wall along `up`, and the wall face.
+fn wall(mesh: &Mesh, o: V, dir: V, up: V) -> Option<(f64, f64, usize)> {
+    let (t, tri) = mesh.hit(o, dir)?;
     let inside = add(o, add(scale(dir, t), scale(dir, 0.01)));
     let (h, _) = mesh.hit(inside, up)?;
-    Some((t, h + 0.05))
+    Some((t, h + 0.05, mesh.tris.get(tri)?.face))
 }
