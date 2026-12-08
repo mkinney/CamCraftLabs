@@ -6,6 +6,11 @@ script and the page reads without it. Nothing is published: the output stays on
 this computer until the owner and the CamCraft maintainer agree.
 
     python3 -I support/build_page.py [--out site-out/support/index.html]
+    python3 -I support/build_page.py --site <site>/support --commit SHA
+
+--site writes the evaluation-site form (CamCraftLabs#88) into a folder: index.html with the
+evaluation banner and the build commit, its own style.css and filter.js (no inline style or
+script, so the CSP allows only files of the same folder). scripts/site/build.sh runs it.
 """
 
 import argparse
@@ -19,6 +24,12 @@ import statuslib as st
 import supportlib as sl
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts" / "site"))
+import sitelib  # noqa: E402  (the banner of the evaluation site)
+
+# The evaluation-site form: the site's CSP plus scripts of the same folder (filter.js), as the
+# nclint-web page does. No inline script or style.
+SITE_CSP = sitelib.CSP.replace("default-src 'none';", "default-src 'none'; script-src 'self';")
 DATA = ROOT / "data" / "support"
 
 STYLE = """
@@ -29,7 +40,7 @@ th{background:#eee}.notice{border:2px solid #7a4b00;background:#fff4dc;padding:.
 .t-Native,.t-Platinum{background:#d6ecff}.t-Gold{background:#fff0b3}.t-Silver{background:#e6e6e6}
 .t-Bronze{background:#f3d9c4}.t-Borked{background:#f6c8c8}.t-Pending{background:#fff}
 .sw{background:#f4f4f4}.older{color:#666;text-decoration:line-through}small,.muted{color:#555}
-label{margin-right:1rem}details{margin-top:.3rem}
+label{margin-right:1rem}details{margin-top:.3rem}.narrow{width:auto}
 """
 
 SCRIPT = """
@@ -104,7 +115,9 @@ def post_row(post, rows, entry):
             f'<td class="sw">{check_cell(post, entry)}</td></tr>')
 
 
-def build(rows, posts, checks, commit, extra=None):
+def build(rows, posts, checks, commit, extra=None, site_commit=None):
+    """The page. With `site_commit` it is the evaluation-site form: banner, build commit, a link to the
+    index, and style.css and filter.js as files beside it (see `site_files`)."""
     counts = {t: sum(1 for r in rows if r["tier"] == t) for t in sl.TIERS}
     older = sum(1 for r in rows if r.get("older_post", False))
     count_rows = "".join(f"<tr><td>{badge(t)}</td><td>{counts[t]}</td></tr>" for t in sl.TIERS)
@@ -112,11 +125,20 @@ def build(rows, posts, checks, commit, extra=None):
     ft = "".join(f'<option value="{t}">{t}</option>' for t in sl.TIERS)
     body = "\n".join(post_row(p, rows, checks.get(p["name"])) for p in posts)
     extra_html = extra or ""
+    if site_commit is None:
+        csp = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+        head, top, tail = f"<style>{STYLE}</style>", "", f"<script>{SCRIPT}{ps.SCRIPT}</script>"
+    else:
+        csp = SITE_CSP
+        head = '<link rel="stylesheet" href="style.css">'
+        top = f'{sitelib.banner(site_commit)}\n<p><a href="../">All tools</a></p>\n'
+        tail = '<script src="filter.js"></script>'
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
-<title>CamCraft post support tiers (prototype)</title><style>{STYLE}</style></head><body>
-<h1>CamCraft post support tiers <small>(prototype, CamCraftLabs#39)</small></h1>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{csp}">
+<title>CamCraft post support tiers (prototype)</title>{head}</head><body>
+{top}<h1>CamCraft post support tiers <small>(prototype, CamCraftLabs#39)</small></h1>
 <div class="notice"><p><b>A tier is not a safety certificate.</b> It says what people reported for one post and one feature.
 Check every program in a simulator and with an air cut before you cut a part.
 If the output of a post is unsafe, file a bug first: say so in its first line.</p>
@@ -127,7 +149,7 @@ Platinum, Gold and Native need a measured part; an air cut or a simulator suppor
 When two current reports disagree, the page shows the worse tier and both reports.
 When a post file changes, its older reports stay visible and no longer set the tier.</p>
 <h2>Reports per tier</h2>
-<table style="width:auto"><tr><th>Tier</th><th>Accepted reports</th></tr>{count_rows}</table>
+<table class="narrow"><tr><th>Tier</th><th>Accepted reports</th></tr>{count_rows}</table>
 <p class="muted">{len(rows)} accepted reports in all, {older} of them for an older post file.</p>
 <h2>Posts</h2>
 <p><label>Feature <select id="ff"><option value="">all</option>{ff}</select></label>
@@ -137,8 +159,13 @@ When a post file changes, its older reports stay visible and no longer set the t
 {body}
 </table>
 {extra_html}
-<script>{SCRIPT}{ps.SCRIPT}</script></body></html>
+{tail}</body></html>
 """
+
+
+def site_files():
+    """The files beside the evaluation-site page: {name: text}."""
+    return {"style.css": STYLE + sitelib.BANNER_CSS, "filter.js": SCRIPT + ps.SCRIPT}
 
 
 def missing_names(html, posts):
@@ -150,7 +177,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "site-out" / "support" / "index.html"))
     ap.add_argument("--data", default=str(DATA))
+    ap.add_argument("--site", help="write the evaluation-site form into this folder (needs --commit)")
+    ap.add_argument("--commit", help="the Labs build commit that the site banner names")
     args = ap.parse_args()
+    if args.site and not (args.commit or "").strip():
+        ap.error("--site needs --commit")
     d = Path(args.data)
     commit, posts = sl.load_posts(d / "posts.toml")
     rows = sl.load_rows(d / "support.toml")
@@ -169,12 +200,17 @@ def main():
         raise SystemExit(1)
     extra = (ps.requested_section(candidates) + ps.machines_section(machines, candidates, caps, rows, status_rows, asks, families, types)
              + ps.status_section(status_rows, asks))
-    html = build(rows, posts, checks, commit, extra)
+    html = build(rows, posts, checks, commit, extra, site_commit=args.commit if args.site else None)
     lost = missing_names(html, posts)
     if lost:
         print(f"the page does not list: {lost}", file=sys.stderr)
         raise SystemExit(1)
-    out = Path(args.out)
+    if args.site:
+        folder = Path(args.site)
+        folder.mkdir(parents=True, exist_ok=True)
+        for name, text in site_files().items():
+            (folder / name).write_text(text, encoding="utf-8")
+    out = Path(args.site) / "index.html" if args.site else Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html, encoding="utf-8")
     print(f"wrote {out}", file=sys.stderr)

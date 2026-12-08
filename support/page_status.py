@@ -112,7 +112,7 @@ def requested_section(candidates):
     rows = "".join(f"<tr><td>{escape(c['vendor'])} {escape(c['model'])}</td><td>{escape(c['type'])}</td>"
                    f"<td>{escape(c['control'])}</td><td>{len(c['issues'])}</td></tr>" for c in open_c)
     return ("<h2>Most requested machines that we do not support yet</h2>"
-            f"<table style=\"width:auto\"><tr><th>Machine</th><th>Type</th><th>Control</th><th>Requests</th></tr>{rows}</table>")
+            f"<table class=\"narrow\"><tr><th>Machine</th><th>Type</th><th>Control</th><th>Requests</th></tr>{rows}</table>")
 
 
 def status_section(status_rows, asks):

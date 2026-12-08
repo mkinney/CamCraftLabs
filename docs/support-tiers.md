@@ -55,7 +55,9 @@ A reporter may use a handle. No e-mail address or street address is stored.
 python3 -I support/build_page.py        # writes site-out/support/index.html
 ```
 
-One HTML file: no external request, no cookie, no tracking. The filter by feature and tier needs a few lines of inline script; the page reads without it. Publishing on the owner's site needs the owner's OK and the CamCraft maintainer's OK, because the page names CamCraft posts.
+One HTML file: no external request, no cookie, no tracking. The filter by feature and tier needs a few lines of inline script; the page reads without it.
+
+For the evaluation site (CamCraftLabs#88), `scripts/site/build.sh` runs `python3 -I support/build_page.py --site <site>/support --commit <sha>`: the same page with the banner "Labs evaluation build - not a released tool", the build commit and a link to the index, and the style and filter as `style.css` and `filter.js` beside it (no inline script). See [the decision](decisions/88-support-page.md). Publishing on the owner's site needs the owner's OK and the CamCraft maintainer's OK, because the page names CamCraft posts.
 
 ## Not done: item 6 of CamCraftLabs#39
 
