@@ -27,6 +27,12 @@ pub fn analyze_file(path: &str, s: &Settings) -> Result<Analysis, String> {
     analyze_with_brep(path, s).map(|(_, a)| a)
 }
 
+/// Analyzes an uploaded part held in memory (see [`reader::load_upload`]).
+pub fn analyze_upload(name: &str, bytes: &[u8], s: &Settings) -> Result<Analysis, String> {
+    let b = reader::load_upload(name, bytes)?;
+    analyze(name, &b, s)
+}
+
 /// Like `analyze_file`, and also gives the part, for a picture.
 pub fn analyze_with_brep(path: &str, s: &Settings) -> Result<(brep::Brep, Analysis), String> {
     let b = reader::load(path)?;

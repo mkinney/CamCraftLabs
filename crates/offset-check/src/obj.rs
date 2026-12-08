@@ -138,9 +138,57 @@ pub fn floor_region(obj: &str, z: f64) -> Result<Region, String> {
     })
 }
 
+/// The extreme of the model on one side (`+x`, `-x`, `+y`, `-y`): the axis,
+/// the sign, and the largest value of `sign * coordinate` over all vertices.
+pub fn extreme(obj: &str, side: &str) -> Result<(usize, f64, f64), String> {
+    let axis = usize::from(side.ends_with('y'));
+    let sign = if side.starts_with('-') { -1.0 } else { 1.0 };
+    let mut best: Option<f64> = None;
+    for (i, line) in obj.lines().enumerate() {
+        let mut w = line.split_whitespace();
+        if w.next() == Some("v") {
+            let v = vertex(w.map(String::from), i + 1)?;
+            let c = v[axis] * sign;
+            best = Some(best.map_or(c, |e| e.max(c)));
+        }
+    }
+    Ok((axis, sign, best.ok_or("obj: no vertex")?))
+}
+
+/// Opens one side of a pocket: the outer boundary points that lie on the
+/// model's extreme at `side` move out by `extend` mm. A pocket that runs out
+/// through the model's side has no wall there; the tool leaves the stock, so
+/// the offset must not close the end.
+pub fn open_side(mut r: Region, obj: &str, side: &str, extend: f64) -> Result<Region, String> {
+    let (axis, sign, extreme) = extreme(obj, side)?;
+    let mut moved = 0;
+    for p in &mut r.outer {
+        if (p[axis] * sign - extreme).abs() <= EPS {
+            p[axis] += sign * extend;
+            moved += 1;
+        }
+    }
+    if moved == 0 {
+        return Err(format!(
+            "obj: the pocket does not reach the {side} side of the model"
+        ));
+    }
+    Ok(r)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_open_side_moves_out_and_a_closed_side_is_an_error() {
+        let plate = "v 0 0 5\nv 10 0 5\nv 10 10 5\nv 0 10 5\nv 0 0 0\nv 30 0 0\nf 1 2 3 4\n";
+        let r = floor_region(plate, 5.0).unwrap();
+        let o = open_side(r.clone(), plate, "-x", 20.0).unwrap();
+        assert!((area(&o.outer).abs() - 300.0).abs() < 1e-9);
+        // The model reaches x 30, the pocket only x 10: no wall to open.
+        assert!(open_side(r, plate, "+x", 20.0).is_err());
+    }
 
     /// A 10 x 10 floor with a 2 x 2 hole (no face there), and a down face.
     const PLATE: &str = "v 0 0 5\nv 10 0 5\nv 10 10 5\nv 0 10 5\n\

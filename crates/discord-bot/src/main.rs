@@ -1,25 +1,25 @@
 //! discord-bot command line: `serve` runs the local test endpoint, `commands` prints the
 //! command definitions that Discord's registration takes. It never calls Discord, holds no
-//! bot token, and deploys nothing.
+//! bot token, and deploys nothing. It downloads attachments from Discord's hosts and sends the
+//! follow-up of heavy commands; those are the only network calls.
 
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use discord_bot::{App, Fetch, PublicKey, commands, server};
+use std::sync::Arc;
+
+use discord_bot::https::{HttpsFetch, HttpsFollowup};
+use discord_bot::jobs::{Jobs, Queue};
+use discord_bot::{App, PublicKey, commands, server};
 
 const USAGE: &str = "usage:
   discord-bot commands
   discord-bot serve [--root <repo checkout>] [--addr <host:port>]   (env DISCORD_PUBLIC_KEY: 64 hex characters)
 The server listens on 127.0.0.1:8787 by default. POST /interactions.";
 
-/// The real attachment download is not part of this build: /nclint answers with this text.
-struct NoDownload;
-
-impl Fetch for NoDownload {
-    fn fetch(&self, _url: &str, _max: usize) -> Result<Vec<u8>, String> {
-        Err("attachment download is not set up on this server".into())
-    }
-}
+/// Heavy commands: two workers, and at most eight jobs that wait.
+const WORKERS: usize = 2;
+const QUEUE_DEPTH: usize = 8;
 
 fn serve(args: &[String]) -> Result<(), String> {
     let mut root = PathBuf::from(".");
@@ -34,7 +34,16 @@ fn serve(args: &[String]) -> Result<(), String> {
     }
     let key = std::env::var("DISCORD_PUBLIC_KEY")
         .map_err(|_| "set DISCORD_PUBLIC_KEY (the application's public key)")?;
-    let app = App::load(&root, PublicKey::from_hex(&key)?, Box::new(NoDownload))?;
+    let jobs = Jobs {
+        exec: Arc::new(Queue::start(WORKERS, QUEUE_DEPTH)?),
+        followup: Arc::new(HttpsFollowup::discord()),
+    };
+    let app = App::load(
+        &root,
+        PublicKey::from_hex(&key)?,
+        Box::new(HttpsFetch::discord()),
+    )?
+    .with_jobs(jobs);
     let srv =
         tiny_http::Server::http(&addr).map_err(|e| format!("cannot listen on {addr}: {e}"))?;
     eprintln!("listening on http://{addr}/interactions");

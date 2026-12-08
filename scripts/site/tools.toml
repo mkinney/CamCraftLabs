@@ -1,0 +1,140 @@
+# Evaluation site registry (CamCraftLabs#88). One entry per row of the README table "Utilities".
+# `row`     the first cell of that row, as plain text (links and backticks removed).
+# `id`      the folder of the tool page: <site>/<id>/.
+# `group`   the index group: check (check posted G-code), facts (control facts), review (review and project tools).
+# `web`     true when the tool has a browser build and a page on the site. Only these tools are listed on the
+#           index (owner scope change, CamCraftLabs#88: no pages for command-line tools).
+# `issues`  the issues that track the tool. Status is computed from them (docs/decisions/88-evaluation-site.md).
+# The one-line description comes from the README row, so it stays true. A README row with no entry here
+# shows as a warning in the build log and is not listed.
+
+[[tool]]
+id = "nc-lint"
+row = "nc-lint"
+group = "check"
+issues = [7, 9]
+
+[[tool]]
+id = "nclint-web"
+row = "nclint-web"
+group = "check"
+web = true
+issues = [27]
+
+[[tool]]
+id = "findings"
+row = "findings"
+group = "check"
+issues = [34]
+
+[[tool]]
+id = "ncfacts"
+row = "ncfacts"
+group = "facts"
+issues = [2]
+
+[[tool]]
+id = "ncfacts-extract"
+row = "ncfacts-extract"
+group = "facts"
+issues = [6]
+
+[[tool]]
+id = "camcraft-audit"
+row = "camcraft-audit"
+group = "review"
+issues = [19]
+
+[[tool]]
+id = "nc-sim"
+row = "nc-sim"
+group = "check"
+issues = [46]
+
+[[tool]]
+id = "cl-check"
+row = "cl-check"
+group = "check"
+issues = [22, 23]
+
+[[tool]]
+id = "offset-check"
+row = "offset-check"
+group = "check"
+issues = [24]
+
+[[tool]]
+id = "never-crash"
+row = "never-crash"
+group = "review"
+issues = [25]
+
+[[tool]]
+id = "mutation-check"
+row = "mutation-check"
+group = "review"
+issues = [55]
+
+[[tool]]
+id = "hygiene"
+row = "hygiene"
+group = "review"
+issues = [56]
+
+[[tool]]
+id = "refs-formulas"
+row = "refs, formulas"
+group = "facts"
+issues = [20]
+
+[[tool]]
+id = "machinability"
+row = "machinability"
+group = "review"
+issues = [33]
+
+[[tool]]
+id = "review-card"
+row = "review-card, review-tui"
+group = "review"
+issues = [31]
+
+# The static support page (support/build_page.py --site), built by build.sh into <site>/support/.
+# support-status (CamCraftLabs#40) is a part of the same page; it keeps no row of its own, because a
+# folder has one row (docs/decisions/88-support-page.md).
+[[tool]]
+id = "support"
+row = "support-tiers"
+group = "review"
+web = true
+issues = [39]
+
+[[tool]]
+id = "support-status"
+row = "support-status"
+group = "review"
+issues = [40]
+
+[[tool]]
+id = "discord-bot"
+row = "discord-bot"
+group = "review"
+issues = [44]
+
+[[tool]]
+id = "graphify-import"
+row = "graphify-import"
+group = "facts"
+issues = [58]
+
+[[tool]]
+id = "foldin"
+row = "camcraft-nclint, camcraft-ncfacts"
+group = "review"
+issues = [10]
+
+[[tool]]
+id = "model-ranking"
+row = "Model ranking by swarm role"
+group = "review"
+issues = [61]

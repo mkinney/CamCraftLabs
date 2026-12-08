@@ -35,6 +35,8 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             examples/catalog
+            crates/app/tests/fixtures/sketch_chamfer_c274_whole.camproj
+            crates/app/tests/fixtures/sketch_chamfer_c274_picked.camproj
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo build --release -p offset-check
       - name: Check the offsets

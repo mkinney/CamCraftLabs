@@ -10,23 +10,25 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`nclint-web`](docs/nclint-web.md) | nc-lint as a static web page (WebAssembly): paste or drop a program, pick the control, get findings with document and page; nothing is uploaded | Built and tested in CI, not deployed: publishing needs the CamCraft maintainer's OK (CamCraftLabs#27) |
 | [`findings`](#findings-shared-form) | The one report form that all tools share | nc-lint, cl-check, machinability and the formula checks emit it. Open (CamCraftLabs#34): nc-lint guidance (why, impact, suggest) exists for 2 of 9 hand-written rule sets (FANUC 0i-F, Haas NGC); grbl, grblhal, linuxcnc, mach4, sinumerik-840d, tinyg and tormach-pathpilot (98 rules) and the generated `rules/generated/linuxcnc.toml` (10 rules) still print "no guidance written yet" (108 rules in all); the review-tui and web pages read the JSON form (CamCraftLabs#31, #27) |
 | [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | Merged: 96 controls. More controls and the merge tools remain (CamCraftLabs#2) |
-| [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | Part 1 merged (CamCraftLabs#6) |
+| [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | In review ([PR #106](https://github.com/mkinney/CamCraftLabs/pull/106); CamCraftLabs#6) |
 | [`camcraft-audit`](#camcraft-audit) | An MCP server that audits posted programs and saved projects | `audit_nc` and `audit_project` (13 rules) merged. `audit_toolpath` and more project rules (value ranges with citations, stick-out, documentation) remain (CamCraftLabs#19) |
 | [`nc-sim`](#nc-sim) | Data-driven simulator of an NC control; first machine Tormach 770MX | Step 1 merged. Steps 2 to 5 remain (CamCraftLabs#46) |
 | [`cl-check`](#cl-check) | Independent gouge check of 3-axis toolpaths | Pilot merged ([report](docs/clcheck-report.md)). 3+2 and indexed 4th axis: first slice merged, lathe (`cl-check lathe`) in review (CamCraftLabs#22). Simultaneous 4/5-axis (`cl-check multiaxis`, parry3d): first slice in review (CamCraftLabs#23) |
-| [`offset-check`](#offset-check) | Independent check of CamCraft's 2D offsets against Clipper2 and i_overlay | Slot case, hard cases, seeded faults merged (CamCraftLabs#24); first-part pocket in review; contours and open pockets remain |
+| [`offset-check`](#offset-check) | Independent check of CamCraft's 2D offsets against Clipper2 and i_overlay | Slot case, hard cases, seeded faults and first-part pocket merged; all `2d/*` catalog cases, sketch fixtures and the shared findings form in review (CamCraftLabs#24) |
 | [`never-crash`](#never-crash) | Property and fuzz tests for CamCraft's never-crash rule | Merged, runs nightly (CamCraftLabs#25) |
 | [`mutation-check`](#mutation-check) | Asks whether the tests of a CamCraft PR would notice a wrong changed line | Merged (CamCraftLabs#55) |
 | [`hygiene`](#hygiene) | Links, spelling, licences, advisories and semver checks over a CamCraft ref | Merged, with a [baseline report](docs/hygiene-baseline.md) (CamCraftLabs#56) |
 | [`refs`, `formulas`](#refs-and-formulas) | Open-access references and published formulas as data, with a crate and a harness against CamCraft's functions | Parts 1 and 2 done (`refs` BibTeX import, export, merge). PDF import, audit in CI and the guide remain (CamCraftLabs#20) |
 | [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill | First check set, picture and local page; no interactive web page yet (CamCraftLabs#33) |
 | [`review-card`, `review-tui`](#review-card-and-review-tui) | Evidence card of a CamCraft PR and a terminal UI for merge decisions | Part 1 and a dry-run TUI merged (CamCraftLabs#31) |
-| [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) | Prototype, local page only (CamCraftLabs#39) |
-| [`support-status`](#support-status) | Where each post and machine stands, and how a user can help | Merged, local page only (CamCraftLabs#40) |
-| [`discord-bot`](#discord-bot) | Slash commands on Discord for the merged tools | Local test endpoint only, not deployed (CamCraftLabs#44) |
+| [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) | Prototype, local page; built into the evaluation site, not deployed (CamCraftLabs#39, CamCraftLabs#88) |
+| [`support-status`](#support-status) | Where each post and machine stands, and how a user can help | Merged, part of the support page (CamCraftLabs#40) |
+| [`discord-bot`](#discord-bot) | Slash commands on Discord for the merged tools | All eight commands built, with the attachment download and a job queue; tested on this computer, not deployed: no Discord application exists yet (CamCraftLabs#44) |
 | [`graphify-import`](#graphify-import) | Reads a local graphify code graph and links ncfacts to the code that names them | Reader, linker and queries (`emits`, `touches`); kb links remain (CamCraftLabs#58) |
 | [`camcraft-nclint`, `camcraft-ncfacts`](docs/fold-in.md) | The fold-in form of `nc-lint` and `ncfacts`: two libraries that are copied into CamCraft's `crates/`, and a CI job that does the copy into a CamCraft clone and runs check, clippy and tests there | Merged when PR for CamCraftLabs#10 lands; see the [fold-in guide](docs/fold-in.md) |
 | [Model ranking by swarm role](docs/models/2026-12-06/README.md) | Which model fits which CamCraft swarm role: score 0-100, cost and time per task for 16 models in 9 roles, a recommended model and a cheap alternative per role, local models, and a [method](docs/models/2026-12-06/method.md) with scripts to rerun it. Information for choosing models, not a trust rule | Published 2026-12-06 (CamCraftLabs#61) |
+
+**Evaluation site.** `scripts/site/build.sh` builds a static site with an index of the tools that run in the browser (status computed from the issues and merged pull requests) and their pages (nc-lint web so far). CI builds and checks it; the repo owner deploys it. See [docs/evaluation-site.md](docs/evaluation-site.md) (CamCraftLabs#88).
 
 Other folders: [`data/`](#data) (facts, formulas, references, support, test parts and the schema) and [`docs/council/`, `docs/velocity/`](#council-reports).
 
@@ -137,7 +139,7 @@ Facts are in `data/ncfacts/<control>.jsonl`, one fact for each line, for 96 cont
 
 ### ncfacts-extract
 
-`ncfacts-extract intake`, `extract`, `verify` and `audit` turn your own manual into `ncfacts`. The manual stays on your computer. You can use a hosted model API with your own key, or a local model server. Only facts are shared, never pages. It needs Python 3.10 and `pdftotext`. Run it from `tools/ncfacts-extract` with `python3 -m ncfacts_extract <command>`; usage is in [`tools/ncfacts-extract/README.md`](tools/ncfacts-extract/README.md). State: part 1 (the pipeline and the CLI) is merged, and its output is an interim format (CamCraftLabs#6).
+`ncfacts-extract intake`, `extract`, `verify` and `audit` turn your own manual into `ncfacts`. The manual stays on your computer. You can use a hosted model API with your own key, or a local model server. Only facts are shared, never pages. It needs Python 3.10 and `pdftotext`. Run it from `tools/ncfacts-extract` with `python3 -m ncfacts_extract <command>`; usage is in [`tools/ncfacts-extract/README.md`](tools/ncfacts-extract/README.md). State: part 1 (the pipeline and the CLI) is merged; part 2 (CamCraftLabs#6) makes the output `ncfacts` v0, which `crates/ncfacts` loads and merges with `data/ncfacts`, and records a run on the public GRBL v1.1 wiki.
 
 ### camcraft-audit
 
@@ -177,13 +179,13 @@ Simultaneous 4/5-axis (first slice): `cl-check multiaxis --case pilot/clcheck/mu
 
 ### offset-check
 
-Offsets a region by the tool radius plus the stock to leave with two references, Clipper2 (`clipper2-rust`) and `i_overlay`, and compares the result with a candidate path: Hausdorff distance, missing or extra loops, wrong loop direction. Arcs are sampled on the true arc. It runs ten generated hard cases (thin slots, islands near walls, a self-touching loop, very small arcs, an offset larger than the feature), the `2d/slots` and `2d/first-part` (pocket, floor read from the model's OBJ) catalog cases of CamCraft (read only), and three seeded faults that must be caught. A difference gets numbers and an SVG picture; it is a finding for review and is not filed on CamCraft without the owner's OK.
+Offsets a region by the tool radius plus the stock to leave with two references, Clipper2 (`clipper2-rust`) and `i_overlay`, and compares the result with a candidate path: Hausdorff distance, missing or extra loops, wrong loop direction. Arcs are sampled on the true arc. It runs ten generated hard cases (thin slots, islands near walls, a self-touching loop, very small arcs, an offset larger than the feature), every operation of the seven `2d/*` catalog cases of CamCraft (read only), the two sketch fixtures `sketch_chamfer_c274_*`, and three seeded faults that must be caught. An operation that makes no offset path (a drill, a facing pass, a thread helix) is listed as "not an offset", with the reason. Each case is compared in one of four ways: closed loops per Z level, every cutting move on the reference (contour tabs), moves on the rings of an offset-ring finish, or every move inside the offset region (adaptive and trochoidal passes). A difference gets numbers and an SVG picture; it is a finding for review and is not filed on CamCraft without the owner's OK. The result is also written in the shared `findings` form (`findings.json`, `findings.md` in the output directory).
 
 ```sh
 cargo run --release -p offset-check -- run --cases lane/offset-check.toml --catalog <camcraft>/examples/catalog --out offset-check-out
 ```
 
-Remains: the contour-tabs, adaptive-pocket and edge-work catalog cases (each needs its own boundary rule), the clearing passes of a pocket, the sketch fixtures, and the shared `findings` form (CamCraftLabs#24). The workflow is [`offset-check-lane.yml`](.github/workflows/offset-check-lane.yml). Decisions: [docs/decisions/24-offset-check.md](docs/decisions/24-offset-check.md), [docs/decisions/24-offset-check-pockets.md](docs/decisions/24-offset-check-pockets.md).
+Nothing of CamCraftLabs#24 remains. Limits: a sketch is read for lines only (an arc is an error), and the rough passes of an adaptive pocket are checked to stay inside the offset region, not to touch it. The workflow is [`offset-check-lane.yml`](.github/workflows/offset-check-lane.yml). Decisions: [docs/decisions/24-offset-check.md](docs/decisions/24-offset-check.md), [docs/decisions/24-offset-check-pockets.md](docs/decisions/24-offset-check-pockets.md), [docs/decisions/24-offset-check-catalog.md](docs/decisions/24-offset-check-catalog.md).
 
 ### never-crash
 
@@ -234,31 +236,33 @@ cargo run --release -p review-tui -- cards      # cards/ holds the built cards
 
 ### support-tiers
 
-A prototype of the support rating that NeoTech/Camcraft#5157 researches. The record is `data/support/support.toml` (accepted reports, none yet: every shipped post is Pending). `python3 -I support/build_page.py` builds a static page in `site-out/support/` on your computer; nothing is published. Rules, issue form, intake script and the software-checks column are in [`docs/support-tiers.md`](docs/support-tiers.md). Tests: `python3 -I -m unittest discover -s support -p 'test_*.py'`.
+A prototype of the support rating that NeoTech/Camcraft#5157 researches. The record is `data/support/support.toml` (accepted reports: two so far, both for Tormach PathPilot; every other shipped post is Pending). `python3 -I support/build_page.py` builds a static page in `site-out/support/` on your computer; nothing is published. Rules, issue form, intake script and the software-checks column are in [`docs/support-tiers.md`](docs/support-tiers.md). Tests: `python3 -I -m unittest discover -s support -p 'test_*.py'`.
 
 ### discord-bot
 
-An HTTP interactions endpoint for a Discord bot (no gateway connection). It checks Discord's request signature, answers only the caller (ephemeral) by default, limits each user and server, and holds no token. It is not deployed and no bot exists yet: it runs on this computer for tests.
+An HTTP interactions endpoint for a Discord bot (no gateway connection). It checks Discord's request signature, answers only the caller (ephemeral) by default, limits each user and server, and holds no bot token. It is not deployed and no bot exists yet: it runs on this computer for tests. The steps for a test server (they need a Discord application and the server owner's OK) are in [docs/discord-test-server.md](docs/discord-test-server.md).
 
 | Command | Does | Waits for | State |
 |---|---|---|---|
-| `/support <post> [feature]` | Support tier by feature, the nc-lint check (not a tier), the stage and the open help asks | #39, #40 (merged) | Ready |
-| `/ncfact <control> <code>` | Cited facts for a G or M code (document and page) | ncfacts (#12, merged) | Ready |
-| `/formula <name> ...` | Scallop height and stepover, chip thinning, rpm, feed, with the source | #20 | Ready |
-| `/nclint <file> <control>` | Lints an attached program; findings in the #34 form; the file is not kept | nc-lint, #34 | Ready; the attachment download is not built yet |
-| `/helpwanted [type] [capability] [control]` | Open help asks that match, with the time each takes | #40 (merged) | Ready |
-| `/report [post] [feature]`, `/ican-help [control]` | A link to the report form or the "I can help" form, with the pick lists filled in | #39, #40 (merged) | Ready |
-| `/machinability <file>` | Score and findings for an attached model | #33 (merged; not wired in yet) | Not ready yet |
-| `/audit <file>` | Project review of an attached `.camproj` | #19 (merged; not wired in yet) | Not ready yet |
+| `/support <post> [feature]` | Support tier by feature, the nc-lint check (not a tier), the stage and the open help asks | CamCraftLabs#39 (first slice merged, issue open), CamCraftLabs#40 (closed) | Ready |
+| `/ncfact <control> <code>` | Cited facts for a G or M code (document and page) | ncfacts (CamCraftLabs#32, closed) | Ready |
+| `/formula <name> ...` | Scallop height and stepover, chip thinning, rpm, feed, with the source | CamCraftLabs#20 (formulas crate merged, issue open) | Ready |
+| `/nclint <file> <control>` | Lints an attached program; findings in the CamCraftLabs#34 form; the file is not kept | nc-lint, CamCraftLabs#34 (form merged, issue open) | Ready |
+| `/helpwanted [type] [capability] [control]` | Open help asks that match, with the time each takes | CamCraftLabs#40 (closed) | Ready |
+| `/report [post] [feature]`, `/ican-help [control]` | A link to the report form or the "I can help" form, with the pick lists filled in | CamCraftLabs#39, CamCraftLabs#40 | Ready |
+| `/machinability <file>` | Score and findings for an attached STEP part (`.solidcraft` is not read yet); answers "working", then the result | CamCraftLabs#33 (first check set merged, issue open) | Ready; needs the STEP reader container on the host |
+| `/audit <file>` | Project review of an attached `.camproj`; answers "working", then the result | CamCraftLabs#19 (project checks merged, issue open) | Ready |
 
-Commands that are not ready are not registered; if one is called anyway, the bot says "not ready yet".
+Attachments are downloaded only from Discord's own hosts (`cdn.discordapp.com`, `media.discordapp.net`, HTTPS, no redirects), held in memory, and dropped after the answer; the bot writes no file. Limits: 200 kB for `/nclint`, 10 MB for `/machinability`, 8 MiB for `/audit`. Heavy commands run on a queue of two workers with at most eight waiting jobs; a full queue answers "busy". A command whose tool is not merged is not registered; if one is called anyway, the bot says "not ready yet" (the list is empty now).
 
 ```sh
 cargo run -p discord-bot -- commands > commands.json            # the registration JSON (nothing is sent to Discord)
 DISCORD_PUBLIC_KEY=<64 hex characters> cargo run -p discord-bot -- serve --root .   # 127.0.0.1:8787, POST /interactions
 ```
 
-Decisions: [docs/decisions/44-discord-bot.md](docs/decisions/44-discord-bot.md).
+The `serve` command makes two kinds of outgoing HTTPS call: the attachment download and the follow-up edit of a "working" answer (`discord.com`, with the interaction token of that request, valid 15 minutes). It reads no other secret. `/machinability` runs the STEP reader as `docker run camcraftlabs-step-reader` (or the program named in `MACHINABILITY_READER`); see the [machinability](#machinability) section.
+
+Decisions: [docs/decisions/44-discord-bot.md](docs/decisions/44-discord-bot.md), [44-discord-bot-help-commands.md](docs/decisions/44-discord-bot-help-commands.md), [44-discord-bot-heavy-commands.md](docs/decisions/44-discord-bot-heavy-commands.md).
 
 ### support-status
 
