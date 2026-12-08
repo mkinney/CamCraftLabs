@@ -21,6 +21,8 @@ leftover = 0.3
 envelope_grid = 0.2
 envelope_dilate = 0.3
 cluster = 1.0
+# A posted tool axis may differ from the CL axis by no more than this.
+axis_degrees = 0.01
 
 [harness]
 ocl_container = "labs-clcheck-ocl"
@@ -94,7 +96,7 @@ diameter = 6.0
 stock_to_leave = 0.2
 floor_z = 4.0
 
-# Indexed (3+2) case, CamCraftLabs#22. X Y Z of the program are in the part
+# Indexed tilt-head 3+2 case, CamCraftLabs#22. X Y Z of the program are in the part
 # frame (the head is a tilt-head with TCP on); the tool axis of each
 # operation follows from its A and B words and the rotary axes of the
 # machine in the .camproj. The stock box is the README's 30 x 30 x 35 mm box

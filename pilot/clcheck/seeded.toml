@@ -23,6 +23,8 @@ leftover = 0.3
 envelope_grid = 0.2
 envelope_dilate = 0.3
 cluster = 1.0
+# A posted tool axis may differ from the CL axis by no more than this.
+axis_degrees = 0.01
 
 [harness]
 ocl_container = "labs-clcheck-ocl"
@@ -258,3 +260,75 @@ shape = "flat"
 diameter = 6.0
 stock_to_leave = 0.2
 floor_z = 4.0
+
+# Indexed tilt-head 3+2 seeded faults, CamCraftLabs#22. The program is a copy of the
+# catalog case with one fault; the .camproj is copied beside it so the posted
+# axis can be compared with CamCraft's own CL axis. The mesh stays in the
+# container's CamCraft clone.
+[[case]]
+name = "seed/indexed-wrong-angle"
+nc = "seeded/indexed-wrong-angle.nc"
+mesh = "examples/catalog/multiaxis/indexed/model/indexed.obj"
+camproj = "examples/catalog/multiaxis/indexed/indexed.camproj"
+indexed = true
+stock_min = [-15.0, -15.0, -17.5]
+stock_max = [15.0, 15.0, 17.5]
+stock_to_leave = 0.0
+
+[[case.op]]
+name = "Front pocket"
+tool = "EM-0600-4FL"
+tool_number = 1
+shape = "flat"
+diameter = 6.0
+floor_z = 13.0
+
+[[case.op]]
+name = "Back pocket"
+tool = "EM-0600-4FL"
+tool_number = 1
+shape = "flat"
+diameter = 6.0
+floor_z = 13.0
+
+[[case.op]]
+name = "Tilted pocket"
+tool = "EM-0600-4FL"
+tool_number = 1
+shape = "flat"
+diameter = 6.0
+floor_z = 13.0
+
+[[case]]
+name = "seed/indexed-rotated-gouge"
+nc = "seeded/indexed-rotated-gouge.nc"
+mesh = "examples/catalog/multiaxis/indexed/model/indexed.obj"
+camproj = "examples/catalog/multiaxis/indexed/indexed.camproj"
+indexed = true
+stock_min = [-15.0, -15.0, -17.5]
+stock_max = [15.0, 15.0, 17.5]
+stock_to_leave = 0.0
+
+[[case.op]]
+name = "Front pocket"
+tool = "EM-0600-4FL"
+tool_number = 1
+shape = "flat"
+diameter = 6.0
+floor_z = 13.0
+
+[[case.op]]
+name = "Back pocket"
+tool = "EM-0600-4FL"
+tool_number = 1
+shape = "flat"
+diameter = 6.0
+floor_z = 13.0
+
+[[case.op]]
+name = "Tilted pocket"
+tool = "EM-0600-4FL"
+tool_number = 1
+shape = "flat"
+diameter = 6.0
+floor_z = 13.0
