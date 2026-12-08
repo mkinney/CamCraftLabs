@@ -185,3 +185,20 @@ fn an_r_arc_is_timed_like_the_same_arc_with_i_and_j() {
         assert!(f.is_empty(), "{arc}: {f:?}");
     }
 }
+
+#[test]
+fn a_g91_program_is_read_like_the_same_moves_in_g90() {
+    // A 2 mm plunge, a 100 mm cut at F600, then a rapid up: no finding in
+    // G90. The same moves in G91 must give none either (the reader once
+    // added the last position twice for an axis a G91 block does not name,
+    // which lifted the cut far above the stock: a false PRJ-NC-02).
+    let abs = "(OPERATION: P - P)\nG90\nG00 X0. Y0. Z9.\nG01 Z7. F600.\nG01 X100.\nG00 Z25.\n";
+    let inc =
+        "(OPERATION: P - P)\nG90\nG00 X0. Y0. Z9.\nG91\nG01 Z-2. F600.\nG01 X100.\nG00 Z18.\n";
+    for text in [abs, inc] {
+        let prog = crate::nc::read(text);
+        assert!(prog.exact);
+        let f = check("p.camproj", "p.nc", &prog, &frames(), &[op("P", "pocket")]);
+        assert!(f.is_empty(), "{text}: {f:?}");
+    }
+}

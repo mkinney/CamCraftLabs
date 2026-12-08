@@ -17,7 +17,16 @@ struct Session {
 
 impl Session {
     fn start(extra: &[&str]) -> Session {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_camcraft-audit"))
+        Session::start_with_path(extra, None)
+    }
+
+    /// `path`, when given, is the server's `PATH` (a stub `docker` first).
+    fn start_with_path(extra: &[&str], path: Option<&std::ffi::OsStr>) -> Session {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_camcraft-audit"));
+        if let Some(p) = path {
+            cmd.env("PATH", p);
+        }
+        let mut child = cmd
             .arg("mcp")
             .args(extra)
             .stdin(Stdio::piped())
@@ -117,6 +126,11 @@ fn audit_toolpath_offers_no_host_and_refuses_one() {
 /// the harness the server runs with by default is the pilot's
 /// (`pilot/clcheck/containers.sh`), and any other container is a refusal.
 fn case_file(cam: &str) -> String {
+    case_file_for(cam, "../escape.nc")
+}
+
+/// The same case file, with `nc` as its program.
+fn case_file_for(cam: &str, nc: &str) -> String {
     format!(
         r#"[tolerance]
 gouge = 0.01
@@ -139,7 +153,7 @@ py_dir = "/w/py"
 
 [[case]]
 name = "esc"
-nc = "../escape.nc"
+nc = "{nc}"
 mesh = "m.stl"
 stock_min = [0.0, 0.0, 0.0]
 stock_max = [10.0, 10.0, 10.0]
@@ -226,4 +240,66 @@ fn audit_toolpath_refuses_a_case_file_that_names_another_container() {
         "{res:?}"
     );
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Runs `audit_toolpath` over one case whose program is `nc`, with a stub
+/// `docker` first on the server's `PATH`: it stands in for the OpenCAMLib
+/// container and answers every drop-cutter query with Z 0 (a flat part top
+/// at Z 0). Returns the rule ids of the findings.
+#[cfg(unix)]
+fn run_with_stub_oracle(tag: &str, nc: &str) -> Vec<String> {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = std::env::temp_dir().join(format!("camcraft-audit-{tag}-{}", std::process::id()));
+    let checkout = dir.join("camcraft");
+    let bin = dir.join("bin");
+    std::fs::create_dir_all(&checkout).unwrap();
+    std::fs::create_dir_all(&bin).unwrap();
+    let docker = bin.join("docker");
+    // `docker exec -i <container> python3 ocl_drop.py ...` reads one query
+    // per line and writes one Z per line.
+    std::fs::write(&docker, "#!/bin/sh\nwhile read -r _; do echo 0.0; done\n").unwrap();
+    std::fs::set_permissions(&docker, std::fs::Permissions::from_mode(0o755)).unwrap();
+    std::fs::write(checkout.join("m.stl"), "solid").unwrap();
+    std::fs::write(checkout.join("cut.nc"), nc).unwrap();
+    std::fs::write(
+        dir.join("c.toml"),
+        case_file_for("labs-clcheck-cam", "cut.nc"),
+    )
+    .unwrap();
+    let mut path = std::ffi::OsString::from(bin.as_os_str());
+    if let Some(old) = std::env::var_os("PATH") {
+        path.push(":");
+        path.push(old);
+    }
+    let mut s = Session::start_with_path(&["--root", dir.to_str().unwrap()], Some(&path));
+    s.handshake();
+    let r = s.call(
+        "audit_toolpath",
+        json!({
+            "cases": dir.join("c.toml").to_str().unwrap(),
+            "camcraft": checkout.to_str().unwrap(),
+        }),
+    );
+    let res = &r["result"];
+    assert_eq!(res["isError"], false, "{r:?}");
+    let ids = res["structuredContent"]["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|f| f["rule_id"].as_str().unwrap().to_string())
+        .collect();
+    let _ = std::fs::remove_dir_all(&dir);
+    ids
+}
+
+#[cfg(unix)]
+#[test]
+fn audit_toolpath_reports_a_seeded_gouge_and_passes_the_clean_program() {
+    // The clean program cuts 0.5 mm above the part top; the seeded fault
+    // is the same cut 1 mm into it (line 3), past the 0.01 mm tolerance.
+    let clean = "(OPERATION: op - X)\nG00 X1. Y1. Z5.\nG01 Z0.5 F300.\nG01 X8.\nG00 Z5.\n";
+    let seeded = clean.replace("Z0.5", "Z-1.");
+    assert_eq!(run_with_stub_oracle("clean", clean), Vec::<String>::new());
+    let ids = run_with_stub_oracle("seeded", &seeded);
+    assert!(ids.iter().any(|i| i == "CLCHECK-GOUGE"), "{ids:?}");
 }

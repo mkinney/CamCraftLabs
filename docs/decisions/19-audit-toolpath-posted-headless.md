@@ -129,3 +129,18 @@ below, each with the reason it waits.
 **Dropped.** Making every R-arc program not exact (the reviewer's other option): R arcs are common in posts, and computing the centre keeps the checks on for them at the cost of one small function.
 
 **Cost to change.** Low: `nc::r_center` is one function; the driver check is one call.
+
+## CamCraftLabs#19 - fourth review round: G91 axes, the audit_toolpath runs, the R tolerance, G93 (review fix)
+
+**Decided.**
+
+- In `G91` an axis the block does not name is an increment of 0. Before, the reader filled it with the last position and then added the last position again, so `G90 / G00 X10. Y10. Z25. / G91 / G01 Z-5.` ended at `[20, 20, 20]`, and a `G91` program could report a false `PRJ-NC-02` (the cut lifted far above the stock). A reader test checks the `[10, 10, 20]` end; a posted test reads one air/cut program in its `G90` and its `G91` form and expects no finding from either.
+- `audit_toolpath` has a session test that gives a finding and a clean result: a stub `docker` first on the server's `PATH` answers each drop-cutter query with Z 0 (a flat part top). The clean program cuts 0.5 mm above it and gives no finding; the same program 1 mm into it gives `CLCHECK-GOUGE`. With the tool's findings dropped, the test fails. This tests the tool's own path (arguments, root checks, the cl-check run, the mapping to the shared form); the oracle itself is cl-check's and is not under test here.
+- The R-arc tolerance is a length, as the round above records: an R is refused when `|R|` is more than 0.001 mm short of half the chord. Before, the test was on `R^2 - chord^2/4` (mm squared), so `G02 X10.001 Y0. R5.` from the origin (a half circle with a 3-decimal end) was refused. A reader test checks that end and a 0.01 mm one.
+- `G93` (inverse-time feed) is out of the known set: F there is not mm/min, so the posted times would be wrong, and the program is now not exact. A reader test checks it.
+
+**Why.** Each one was a false result or a gap between the code and this record: a false finding (`G91`), an item the PR body called complete with no run that showed a finding (`audit_toolpath`), a refusal the record did not describe (the R tolerance), and a feed mode the reader times wrongly (`G93`).
+
+**Dropped.** A recorded run of `audit_toolpath` over `pilot/clcheck/seeded.toml` and a clean catalog case with the real pilot containers: this round had no docker daemon and no CamCraft catalog checkout to run them against. It stays in the PR body under what remains. Modelling `G93` time (no catalog post writes it; turning the checks off is sound).
+
+**Cost to change.** Low: the `G91` fix and the R tolerance are a few lines in `nc::read` and `nc::r_center`; the stub is a two-line shell script written by the test.
