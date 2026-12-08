@@ -4,6 +4,7 @@
 use serde::Deserialize;
 
 use crate::advice::{Advice, SuggestSpec};
+use crate::source::Source;
 use crate::token::{Code, Dialect, parse_code};
 
 /// A rule file: the rules of one control.
@@ -124,16 +125,6 @@ impl TryFrom<toml::Table> for Rule {
             check,
         })
     }
-}
-
-/// Where the fact comes from.
-#[derive(Debug, Clone, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct Source {
-    /// Manual document number.
-    pub doc: String,
-    /// PDF page of the manual.
-    pub page: u32,
 }
 
 #[derive(Debug, Clone, Copy, Default, Deserialize, PartialEq, Eq)]

@@ -86,7 +86,7 @@ fn listed_tools_pass_camcrafts_name_and_schema_checks() {
     let list = s.request("tools/list", json!({}));
     let tools = list["result"]["tools"].as_array().unwrap();
     let names: Vec<&str> = tools.iter().map(|t| t["name"].as_str().unwrap()).collect();
-    assert_eq!(names, ["audit_nc", "audit_project"]);
+    assert_eq!(names, ["audit_nc", "audit_project", "audit_toolpath"]);
     for t in tools {
         let name = t["name"].as_str().unwrap();
         // CamCraft: letters, digits, '_' or '-'; `<id>__<name>` at most 64; the id is at most 32.
@@ -238,6 +238,103 @@ fn findings_are_capped_with_a_note() {
             .as_str()
             .unwrap()
             .contains("50 more finding(s)")
+    );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn audit_project_reads_the_posted_program_when_it_is_given() {
+    let dir = std::env::temp_dir().join(format!("camcraft-audit-n-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    // A pocket project whose posted program has no section for the operation.
+    let p = dir.join("a.camproj");
+    let ent = json!([
+        { "name": "Pocket1", "kind": "operation", "operation": {
+            "tool": "EM6",
+            "params": { "pocket": { "stepdown": 2.0, "feed": 1200.0,
+                "clearance_z": { "reference": "fixed", "offset": 25.0 } } } } },
+        { "name": "EM6", "kind": "tool", "tool": {
+            "kind": "end_mill", "diameter": 6.0, "flute_len": 15.0, "feed": 1800.0,
+            "rpm": 9500.0, "flutes": 4, "number": 1 } },
+        { "name": "Stock", "kind": "stock", "translation": [0.0, 0.0, 0.0],
+            "rotation": [0.0, 0.0, 0.0, 1.0],
+            "stock": { "box": { "dx": 10.0, "dy": 10.0, "dz": 10.0 } } }
+    ]);
+    std::fs::write(&p, json!({ "version": 85, "entities": ent }).to_string()).unwrap();
+    let nc = dir.join("a.nc");
+    std::fs::write(&nc, "(OPERATION: Other - X)\nG00 X1. Y1. Z25.\nM30\n").unwrap();
+    let mut s = Session::start(&[]);
+    s.handshake();
+    let r = s.call(
+        "audit_project",
+        json!({ "path": p.to_str().unwrap(), "nc": nc.to_str().unwrap() }),
+    );
+    let res = &r["result"];
+    assert_eq!(res["isError"], false);
+    let ids: Vec<&str> = res["structuredContent"]["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|f| f["rule_id"].as_str().unwrap())
+        .collect();
+    assert!(ids.contains(&"PRJ-NC-01"), "{ids:?}");
+    // Without the program the posted-output checks do not run.
+    let r = s.call("audit_project", json!({ "path": p.to_str().unwrap() }));
+    let ids: Vec<&str> = r["result"]["structuredContent"]["findings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|f| f["rule_id"].as_str().unwrap())
+        .collect();
+    assert!(!ids.contains(&"PRJ-NC-01"), "{ids:?}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn audit_toolpath_limits_its_arguments_and_paths() {
+    let dir = std::env::temp_dir().join(format!("camcraft-audit-t-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut s = Session::start(&["--root", dir.to_str().unwrap()]);
+    s.handshake();
+    // Bad argument shapes are JSON-RPC errors.
+    assert_eq!(
+        s.call(
+            "audit_toolpath",
+            json!({ "camcraft": dir.to_str().unwrap() })
+        )["error"]["code"],
+        -32602
+    );
+    assert_eq!(
+        s.call(
+            "audit_toolpath",
+            json!({ "cases": 5, "camcraft": dir.to_str().unwrap() })
+        )["error"]["code"],
+        -32602
+    );
+    assert_eq!(
+        s.call(
+            "audit_toolpath",
+            json!({ "cases": "c.toml", "camcraft": dir.to_str().unwrap(), "sim": "yes" })
+        )["error"]["code"],
+        -32602
+    );
+    // A missing case file is a tool error, not a protocol error.
+    let missing = s.call(
+        "audit_toolpath",
+        json!({ "cases": dir.join("none.toml").to_str().unwrap(), "camcraft": dir.to_str().unwrap() }),
+    );
+    assert_eq!(missing["result"]["isError"], true);
+    // A checkout outside the root is refused.
+    let outside = s.call(
+        "audit_toolpath",
+        json!({ "cases": dir.join("c.toml").to_str().unwrap(), "camcraft": "/" }),
+    );
+    assert_eq!(outside["result"]["isError"], true);
+    assert!(
+        outside["result"]["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("outside")
     );
     let _ = std::fs::remove_dir_all(&dir);
 }

@@ -4,22 +4,22 @@ An MCP server (stdio, JSON-RPC 2.0, protocol 2025-06-18, no SDK) that audits pos
 
 ```sh
 cargo build --release -p camcraft-audit
-target/release/camcraft-audit mcp [--root <dir>] [--rules-dir <dir>]
+target/release/camcraft-audit mcp [--root <dir>] [--rules-dir <dir>] [--harness <file>]
 ```
 
-`--root` limits the files that the tools read to one directory (use it). `--rules-dir` adds nc-lint rule files (`*.toml`) to the three that are built in (`fanuc-0if-mc`, `grbl`, `haas-ngc-mill`).
+`--root` limits the files that the tools read to one directory (use it). `--rules-dir` adds nc-lint rule files (`*.toml`) to the three that are built in (`fanuc-0if-mc`, `grbl`, `haas-ngc-mill`). `--harness` is the `audit_toolpath` harness: a TOML file with one `[harness]` table (the pilot containers of `pilot/clcheck/containers.sh` by default); a case file whose `[harness]` is not the operator's is refused.
 
 ## Tools
 
 | Tool | Input | Output |
 |---|---|---|
 | `audit_nc` | `control` (one of the built-in or added controls), and exactly one of `program` (the text) or `path` (a `.nc`, `.gcode`, `.ngc`, `.tap` or `.txt` file) | nc-lint findings: line, why, manual and page, suggestions |
-| `audit_project` | `path` of a saved `.camproj` | project findings (first set below) |
-| `audit_toolpath` | not built: waits for the cl-check pilot (CamCraftLabs#21) | |
+| `audit_project` | `path` of a saved `.camproj`, and optionally `nc` (the program the project posted: a `.nc`, `.gcode`, `.ngc`, `.tap` or `.txt` file) | project findings, plus the posted-output findings when `nc` is given (rules below) |
+| `audit_toolpath` | `cases` (a TOML case file in cl-check's format, `pilot/clcheck/cases.toml`), `camcraft` (a CamCraft checkout the case paths point into), and optionally `case` (a name filter), `sim` (default off) | gouge and leftover-stock findings in the same form (cl-check, CamCraftLabs#21); the oracles run in containers on the local docker host (`pilot/clcheck/containers.sh`), so without them the call is an error. A `host` argument is refused: the tool never takes a host from the call. The case file's `[harness]` must be the operator's (the pilot containers by default; the server's `--harness` file replaces them): a case file that names other containers or paths is refused |
 
 The answer has a markdown text in `content` (at most 200 findings, most serious first) and the full report in `structuredContent` (`schema_version` 1, the JSON form of `findings::Report`). A failed audit (unknown control, unreadable file) is a result with `isError: true`; only a bad argument shape is a JSON-RPC error.
 
-`audit_project` rules (first set; every limit is the project's own data, which the finding cites):
+`audit_project` rules (every limit is the project's own data or the program it posted, which the finding cites):
 
 | Rule | Severity | What |
 |---|---|---|
@@ -36,6 +36,16 @@ The answer has a markdown text in `content` (at most 200 findings, most serious 
 | `PRJ-FS-02` | costly | an end mill, ball nose, bull nose, taper or thread mill has no flute count, so a feed per tooth cannot be found |
 | `PRJ-FS-03` | will fail | an operation's `feed` or `plunge_feed` is zero, negative or not a number |
 | `PRJ-OPS-03` | costly | an operation of a kind with a `stepover` (pocket, adaptive, face, slot, circular, 3D finish and the multi-axis finishes) steps over more than the tool's diameter |
+| `PRJ-TOOL-05` | will fail | a 2D operation reaches deeper (resolved `top_z` - `bottom_z`) than the tool's flute length: the shank or holder would run into the work |
+| `PRJ-OPS-04` | costly | an operation's cached moves never bring the tool to or below the top of the stock at a cutting rate: it cuts air |
+| `PRJ-OPS-05` | costly | an operation's resolved clearance height is below the top of the stock: its rapid travel runs through unmachined material |
+| `PRJ-SET-04` | will fail | a setup names a work offset the project does not define (only checked when the project defines work offsets at all) |
+| `PRJ-DOC-01` | costly | operation names duplicated or empty |
+| `PRJ-NC-01` | will fail | an operation has no `(OPERATION: ...)` section in the posted program (given as `nc`): its cut is missing from the part |
+| `PRJ-NC-02` | costly | the posted program spends far more time in the air (rapids and feed moves above the stock top) than cutting; the rapid is estimated at a nominal 5000 mm/min when the program states none |
+| `PRJ-NC-03` | costly | a retract hop of the posted program stops below the operation's clearance height |
+
+`PRJ-NC-02` and `-03` run only for plain 3-axis milling programs: a rotary word, `G20`, an unread stock, an operation kind outside the milling set, a program the NC reader does not model exactly (a canned cycle, `G18`/`G19`, an unknown or decimal G word such as `G91.1`), or a project with more than one `wcs` entity (its posted frame is not known) turns them off (the decision file has the measurements).
 
 A request line is read with a bound of 16 MiB; a longer one gets `-32600` and its rest is dropped unread into memory.
 
@@ -58,8 +68,18 @@ What CamCraft passes (found in CamCraft `crates/app/src/mcp/external_client.rs` 
 
 ## Without the window (before a merge)
 
-A script drives `camcraft-cli mcp` on the build of the pull request (open the catalog project, `generate`, `post`, `save_project`), then calls `camcraft-audit` with the saved path and the posted program. Not built yet: see "Remains" in `docs/decisions/19-camcraft-audit.md`.
+`pilot/camcraft-audit/run_pr_build.py` (standard library only) drives `camcraft-cli mcp` on the build of a pull request - open the project read-only, `generate`, `post`, `save_project` - and then drives this server over the saved project and the posted program:
+
+```sh
+python3 pilot/camcraft-audit/run_pr_build.py \
+  --projects <dir with .camproj files> --out <results dir> \
+  --camcraft <path to the build's camcraft-cli> --note "<which build>"
+```
+
+A refused post is CamCraft's verdict on the project: it is recorded, and the project is still audited without the program. The results are `pr-build.json` (every finding the server returned) and `pr-build.txt` (the summary); the generated programs and saved copies stay in a scratch directory. The recorded run against CamCraft main 15cbe5f and its catalog is in `pilot/camcraft-audit/results/`: `audit_project` clean on all 26 projects; `audit_nc` clean on 20 and flagging `FANUC-0IF-MC-01` (a whole X or Y without a decimal point) on the three posts that write whole coordinates - the findings cite the Fanuc manual; whether the posts should write `X53.` is a question for the CamCraft team.
+
+**Inside a real CamCraft** the server is not yet usable: CamCraft main (15cbe5f) carries the external-MCP client (`crates/app/src/mcp/external_client.rs`) and the `externalMcpServers` preference (`crates/app/src/prefs_mcp.rs`), but nothing in the app starts an external server or merges its tools (`tools_with_external` in `crates/app/src/mcp/provider.rs` is called only from that file's tests). The recorded run inside CamCraft waits for that wiring on the CamCraft side; the headless run above is the issue's second use and is done.
 
 ## Tests
 
-`cargo test -p camcraft-audit`: a fake CamCraft session over the real binary (handshake as CamCraft does it, name and schema checks like CamCraft's), seeded faults for each rule, and a clean-catalog check: `CAMCRAFT_CATALOG=<dir with .camproj files> cargo test -p camcraft-audit --test project catalog`. On 2026-12-06 all 19 catalog projects of CamCraft main gave no finding.
+`cargo test -p camcraft-audit`: a fake CamCraft session over the real binary (handshake as CamCraft does it, name and schema checks like CamCraft's), seeded faults for each rule, and a clean-catalog check: `CAMCRAFT_CATALOG=<dir with .camproj files> cargo test -p camcraft-audit --test project catalog`. The catalog check audits each project with its posted program when one is beside it, and skips a project whose post was refused (`refusal.txt`). On 2026-12-07 all 26 catalog projects of CamCraft main 15cbe5f gave no finding. The driver script has its own unit tests over stub binaries: `python3 -m unittest discover -s tests -t .` in `pilot/camcraft-audit` (CI runs them).

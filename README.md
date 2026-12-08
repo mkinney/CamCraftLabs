@@ -7,11 +7,11 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | Utility | What it does | State |
 |---|---|---|
 | [`nc-lint`](#nc-lint) | Checks a posted NC program against the rules of its control, and compares it with an independent interpreter | Pilot, nightly lane and rule sets for Fanuc, Haas, PathPilot, LinuxCNC, Grbl, Mach4 merged (CamCraftLabs#1, #7, #9); Sinumerik 840D sl / 828D in review (CamCraftLabs#9). Heidenhain remains (CamCraftLabs#9); the Grbl read-back stopped after the spike; CamCraftLabs#26 stays open |
-| [`nclint-web`](docs/nclint-web.md) | nc-lint as a static web page (WebAssembly): paste or drop a program, pick the control, get findings with document and page; nothing is uploaded | Built and tested in CI, not deployed: publishing needs the CamCraft maintainer's OK (CamCraftLabs#27) |
+| [`nclint-web`](docs/nclint-web.md) | nc-lint as a static web page (WebAssembly): paste or drop a program, pick the control, get findings with document and page; nothing is uploaded | Live: [craftydevs.org/camcraft/labs/nclint-web/](https://craftydevs.org/camcraft/labs/nclint-web/) (evaluation build; CamCraftLabs#27, CamCraftLabs#96) |
 | [`findings`](#findings-shared-form) | The one report form that all tools share | nc-lint, cl-check, machinability and the formula checks emit it. Open (CamCraftLabs#34): nc-lint guidance (why, impact, suggest) exists for 2 of 9 hand-written rule sets (FANUC 0i-F, Haas NGC); grbl, grblhal, linuxcnc, mach4, sinumerik-840d, tinyg and tormach-pathpilot (98 rules) and the generated `rules/generated/linuxcnc.toml` (10 rules) still print "no guidance written yet" (108 rules in all); the review-tui and web pages read the JSON form (CamCraftLabs#31, #27) |
 | [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | Merged: 96 controls. More controls and the merge tools remain (CamCraftLabs#2) |
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | In review ([PR #106](https://github.com/mkinney/CamCraftLabs/pull/106); CamCraftLabs#6) |
-| [`camcraft-audit`](#camcraft-audit) | An MCP server that audits posted programs and saved projects | `audit_nc` and `audit_project` (13 rules) merged. `audit_toolpath` and more project rules (value ranges with citations, stick-out, documentation) remain (CamCraftLabs#19) |
+| [`camcraft-audit`](#camcraft-audit) | An MCP server that audits posted programs, saved projects and toolpaths | `audit_nc`, `audit_project` (21 rules) and `audit_toolpath` built, in review; headless run against a build recorded (CamCraftLabs#19). A recorded run inside a real CamCraft waits for CamCraft's external-server wiring |
 | [`nc-sim`](#nc-sim) | Data-driven simulator of an NC control; first machine Tormach 770MX | Step 1 merged. Steps 2 to 5 remain (CamCraftLabs#46) |
 | [`cl-check`](#cl-check) | Independent gouge check of 3-axis toolpaths | Pilot merged ([report](docs/clcheck-report.md)). 3+2 and indexed 4th axis: first slice merged, lathe (`cl-check lathe`) in review (CamCraftLabs#22). Simultaneous 4/5-axis (`cl-check multiaxis`, parry3d): first slice in review (CamCraftLabs#23) |
 | [`offset-check`](#offset-check) | Independent check of CamCraft's 2D offsets against Clipper2 and i_overlay | Slot case, hard cases, seeded faults and first-part pocket merged; all `2d/*` catalog cases, sketch fixtures and the shared findings form in review (CamCraftLabs#24) |
@@ -21,7 +21,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`refs`, `formulas`](#refs-and-formulas) | Open-access references and published formulas as data, with a crate and a harness against CamCraft's functions | Parts 1 and 2 done (`refs` BibTeX import, export, merge). PDF import, audit in CI and the guide remain (CamCraftLabs#20) |
 | [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill | First check set, picture and local page; no interactive web page yet (CamCraftLabs#33) |
 | [`review-card`, `review-tui`](#review-card-and-review-tui) | Evidence card of a CamCraft PR and a terminal UI for merge decisions | Part 1 and a dry-run TUI merged (CamCraftLabs#31) |
-| [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) | Prototype, local page; built into the evaluation site, not deployed (CamCraftLabs#39, CamCraftLabs#88) |
+| [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) | Live: [craftydevs.org/camcraft/labs/support/](https://craftydevs.org/camcraft/labs/support/) (evaluation build; CamCraftLabs#39, CamCraftLabs#88) |
 | [`support-status`](#support-status) | Where each post and machine stands, and how a user can help | Merged, part of the support page (CamCraftLabs#40) |
 | [`discord-bot`](#discord-bot) | Slash commands on Discord for the merged tools | All eight commands built, with the attachment download and a job queue; tested on this computer, not deployed: no Discord application exists yet (CamCraftLabs#44) |
 | [`graphify-import`](#graphify-import) | Reads a local graphify code graph and links ncfacts to the code that names them | Reader, linker and queries (`emits`, `touches`); kb links remain (CamCraftLabs#58) |
@@ -135,7 +135,7 @@ Rules can also be generated from verified `ncfacts` claims (CamCraftLabs#8): `nc
 
 ### ncfacts
 
-Facts are in `data/ncfacts/<control>.jsonl`, one fact for each line, for 96 controls. Each fact has a key (control, subject, predicate), a value, a short note in our own words, the source document and page, and a `verified` mark. The format is in [`docs/ncfacts.md`](docs/ncfacts.md), the schema in [`schema/ncfacts-v0.schema.json`](schema/ncfacts-v0.schema.json), and the audit of the batches in [`docs/ncfacts-audit.md`](docs/ncfacts-audit.md). The Rust crate `ncfacts` loads, validates and queries the files (`cargo test -p ncfacts`). Remains: more controls, and the merge and export of fact sets (CamCraftLabs#2).
+Facts are in `data/ncfacts/<control>.jsonl`, one fact for each line, for 96 controls. Each fact has a key (control, subject, qualifier, predicate), a value, a short note in our own words, the source document and page, and a `trust` level (`page-checked`, `independent-extraction-agrees` or `machine-confirmed`). The format is in [`docs/ncfacts.md`](docs/ncfacts.md), the schema in [`schema/ncfacts-v1.schema.json`](schema/ncfacts-v1.schema.json), and the audit of the batches in [`docs/ncfacts-audit.md`](docs/ncfacts-audit.md). The Rust crate `ncfacts` loads, validates, merges and queries the files (`cargo test -p ncfacts`). A machine owner adds a `machine-confirmed` result as described in [`docs/ncfacts-contributing.md`](docs/ncfacts-contributing.md). Remains: more controls (CamCraftLabs#2).
 
 ### ncfacts-extract
 
@@ -143,14 +143,14 @@ Facts are in `data/ncfacts/<control>.jsonl`, one fact for each line, for 96 cont
 
 ### camcraft-audit
 
-An MCP server (stdio) that audits a posted program (`audit_nc`) or a saved `.camproj` (`audit_project`), and answers in the shared findings form. `audit_project` has 13 rules: tools, operations, setup and order, spindle speed and feeds present, and stepover (rule list in the guide). `audit_toolpath` is not built. Setup in CamCraft: [docs/camcraft-audit.md](docs/camcraft-audit.md).
+An MCP server (stdio) that audits a posted program (`audit_nc`), a saved `.camproj` with its posted program (`audit_project`, 21 rules: tools, operations, setup, feeds and speeds, documentation, posted output) or a toolpath (`audit_toolpath`, over cl-check), and answers in the shared findings form (rule list in the guide). Setup in CamCraft and the headless run: [docs/camcraft-audit.md](docs/camcraft-audit.md).
 
 ```sh
 cargo build --release -p camcraft-audit
 target/release/camcraft-audit mcp --root <dir with your files>
 ```
 
-Remains: `audit_toolpath`, more `audit_project` areas, and a run without the CamCraft window (CamCraftLabs#19).
+The headless run against a CamCraft build (`pilot/camcraft-audit/run_pr_build.py`) is recorded in `pilot/camcraft-audit/results/`. A recorded run inside a real CamCraft window waits for CamCraft's external-server wiring (CamCraftLabs#19).
 
 ### nc-sim
 
@@ -236,7 +236,7 @@ cargo run --release -p review-tui -- cards      # cards/ holds the built cards
 
 ### support-tiers
 
-A prototype of the support rating that NeoTech/Camcraft#5157 researches. The record is `data/support/support.toml` (accepted reports: two so far, both for Tormach PathPilot; every other shipped post is Pending). `python3 -I support/build_page.py` builds a static page in `site-out/support/` on your computer; nothing is published. Rules, issue form, intake script and the software-checks column are in [`docs/support-tiers.md`](docs/support-tiers.md). Tests: `python3 -I -m unittest discover -s support -p 'test_*.py'`.
+A prototype of the support rating that NeoTech/Camcraft#5157 researches. The record is `data/support/support.toml` (accepted reports: two so far, both for Tormach PathPilot; every other shipped post is Pending). `python3 -I support/build_page.py` builds a static page in `site-out/support/` on your computer; the evaluation site's build publishes it at https://craftydevs.org/camcraft/labs/support/. Rules, issue form, intake script and the software-checks column are in [`docs/support-tiers.md`](docs/support-tiers.md). Tests: `python3 -I -m unittest discover -s support -p 'test_*.py'`.
 
 ### discord-bot
 
@@ -276,7 +276,7 @@ Next to the tiers: `data/support/status.toml` holds, for each shipped post, its 
 | `data/refs/`, `data/formulas/` | References and formulas ([refs and formulas](#refs-and-formulas)) |
 | `data/machinability/` | Test parts (STEP and boundary form), expected scores and the rule list ([machinability](#machinability)) |
 | `data/support/` | Posts, machines, capabilities, materials, tiers, status and software checks ([support-tiers](#support-tiers)) |
-| `schema/ncfacts-v0.schema.json` | JSON Schema of one fact |
+| `schema/ncfacts-v1.schema.json` | JSON Schema of one fact (v0 lines still load; the v0 schema is kept for old files) |
 
 ### Council reports
 

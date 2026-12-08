@@ -31,7 +31,7 @@ pub fn run(fetcher: &dyn Fetch, at: &Located) -> Reply {
     let Ok(text) = String::from_utf8(bytes) else {
         return Reply::new("The file is not text. A `.camproj` file is JSON text.");
     };
-    let result = audit(&text, &at.name);
+    let result = audit(&text, &at.name, None);
     drop(text);
     let mut found = match result {
         Ok(f) => f,
