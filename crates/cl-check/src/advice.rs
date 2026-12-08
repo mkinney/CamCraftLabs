@@ -19,12 +19,13 @@ pub enum Origin {
 }
 
 /// All kinds of finding, one rule each; for tests and for a rule list.
-pub const ALL_KINDS: [Kind; 5] = [
+pub const ALL_KINDS: [Kind; 6] = [
     Kind::Gouge,
     Kind::RapidGouge,
     Kind::StockToLeave,
     Kind::SimGouge,
     Kind::Leftover,
+    Kind::AxisMismatch,
 ];
 
 /// The stable rule id of a kind, for a user to look up or turn off for a job.
@@ -35,6 +36,7 @@ pub fn rule_id(kind: Kind) -> &'static str {
         Kind::StockToLeave => "CLCHECK-STOCK-TO-LEAVE",
         Kind::SimGouge => "CLCHECK-SIM-GOUGE",
         Kind::Leftover => "CLCHECK-LEFTOVER",
+        Kind::AxisMismatch => "CLCHECK-AXIS-MISMATCH",
     }
 }
 
@@ -56,6 +58,7 @@ struct Guide {
     what: &'static str,
     why: &'static str,
     measure: &'static str,
+    unit: &'static str,
     limit: f64,
     fixes: Vec<Suggestion>,
 }
@@ -67,6 +70,7 @@ fn guide(kind: Kind, tol: &Tolerances, op_tol: f64) -> Guide {
             what: "The tool tip goes below the part surface",
             why: "A cut below the surface removes material that belongs to the finished part, so the part is scrapped or needs repair.",
             measure: "below the surface",
+            unit: "mm",
             limit: tol.gouge.max(op_tol),
             fixes: vec![
                 sug(
@@ -86,6 +90,7 @@ fn guide(kind: Kind, tol: &Tolerances, op_tol: f64) -> Guide {
             what: "A rapid move goes through the part surface",
             why: "A rapid runs at full machine speed with no chance to stop; a tool that meets the part there crashes, which can break the tool, the part and the spindle.",
             measure: "below the surface",
+            unit: "mm",
             limit: tol.gouge,
             fixes: vec![
                 sug(
@@ -105,6 +110,7 @@ fn guide(kind: Kind, tol: &Tolerances, op_tol: f64) -> Guide {
             what: "The tool cuts closer to the surface than the stock to leave of its operation",
             why: "A roughing or semi-finishing pass should leave a known layer for the finishing pass. When it leaves less, the finishing pass cuts an uneven layer, which costs tool life and surface quality.",
             measure: "short of the stock to leave",
+            unit: "mm",
             limit: tol.stock_to_leave,
             fixes: vec![
                 sug(
@@ -124,6 +130,7 @@ fn guide(kind: Kind, tol: &Tolerances, op_tol: f64) -> Guide {
             what: "The simulated cut stock goes into the part",
             why: "The simulation of all operations together removes material from inside the finished part, so the part is scrapped or needs repair. This check does not depend on one program line, so it also finds a fault that comes from two operations together.",
             measure: "inside the part",
+            unit: "mm",
             limit: tol.sim_gouge,
             fixes: vec![
                 sug(
@@ -143,6 +150,7 @@ fn guide(kind: Kind, tol: &Tolerances, op_tol: f64) -> Guide {
             what: "Material is left on the part where the tools could reach",
             why: "Material above the stock to leave, in a place that the tools of the program can reach, means that a region was missed. It needs a rework pass, or the part is out of tolerance.",
             measure: "above the stock to leave",
+            unit: "mm",
             limit: tol.leftover,
             fixes: vec![
                 sug(
@@ -153,6 +161,26 @@ fn guide(kind: Kind, tol: &Tolerances, op_tol: f64) -> Guide {
                 sug(
                     "Check that the stock model is right if the region is far from any cut",
                     "A wrong stock size would also show as leftover or gouge elsewhere",
+                    false,
+                ),
+            ],
+        },
+        Kind::AxisMismatch => Guide {
+            severity: Severity::WillFail,
+            what: "The posted index angle gives a tool axis that differs from the CL axis of its operation",
+            why: "A wrong index angle turns the part into the wrong tool frame. The cut is then in the wrong place, and a drop-cutter check alone reports it at cutting lines rather than at the block that holds the index word.",
+            measure: "from the CL tool axis",
+            unit: "deg",
+            limit: tol.axis_degrees,
+            fixes: vec![
+                sug(
+                    "Post the rotary angles that the machine solves for this operation, and check them against the CAM operation",
+                    "A program edit and a new post run",
+                    true,
+                ),
+                sug(
+                    "Recalculate the operation with the indexed surface and tool axis it is meant to use",
+                    "Recalculation time; this check compares with the CL path already in the project",
                     false,
                 ),
             ],
@@ -185,8 +213,13 @@ impl Finding {
         } else {
             format!("operation {}, ", self.op)
         };
+        let position = if self.kind == Kind::AxisMismatch {
+            "axis error at"
+        } else {
+            "deepest at"
+        };
         let detail = format!(
-            "{place}{op}deepest at X{:.3} Y{:.3} Z{:.3}, {} point(s)",
+            "{place}{op}{position} X{:.3} Y{:.3} Z{:.3}, {} point(s)",
             self.at[0], self.at[1], self.at[2], self.count
         );
         findings::Finding {
@@ -202,8 +235,8 @@ impl Finding {
             },
             why: Why {
                 text: g.why.into(),
-                measured: Some(format!("{:.3} mm {}", self.depth, g.measure)),
-                limit: Some(format!("{:.3} mm", g.limit)),
+                measured: Some(format!("{:.3} {} {}", self.depth, g.unit, g.measure)),
+                limit: Some(format!("{:.3} {}", g.limit, g.unit)),
                 source: Source {
                     document: Some("docs/clcheck-report.md".into()),
                     page: None,

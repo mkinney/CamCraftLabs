@@ -12,7 +12,7 @@ pub struct CaseFile {
     pub case: Vec<Case>,
 }
 
-/// All tolerances in mm.
+/// All tolerances in mm, except `axis_degrees`, which is in degrees.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Tolerances {
@@ -38,6 +38,9 @@ pub struct Tolerances {
     pub envelope_dilate: f64,
     /// Findings closer than this in XY form one region.
     pub cluster: f64,
+    /// A posted tool axis may differ from the CL axis of its operation by no
+    /// more than this many degrees.
+    pub axis_degrees: f64,
 }
 
 /// Where the external programs run.
@@ -66,7 +69,7 @@ pub struct Case {
     pub stock_max: [f64; 3],
     /// The stock that the case means to leave on the part at the end.
     pub stock_to_leave: f64,
-    /// Indexed (3+2 / 4th axis) work: the rotary axes are read from the
+    /// Indexed tilt-head 3+2 work: the rotary axes are read from the
     /// machine in `camproj`, and each tool axis gets its own 3-axis check
     /// in the tool frame. CAMotics is 3-axis, so there is no simulation.
     #[serde(default)]
@@ -142,8 +145,16 @@ impl CaseFile {
             }
         }
         let t = &f.tolerance;
-        if t.sample_step <= 0.0 || t.envelope_grid <= 0.0 || t.cluster <= 0.0 {
-            return Err("tolerance: sample_step, envelope_grid and cluster must be > 0".into());
+        if t.sample_step <= 0.0
+            || t.envelope_grid <= 0.0
+            || t.cluster <= 0.0
+            || t.axis_degrees <= 0.0
+            || t.axis_degrees > 90.0
+        {
+            return Err(
+                "tolerance: sample_step, envelope_grid and cluster must be > 0, and axis_degrees must be in (0, 90]"
+                    .into(),
+            );
         }
         Ok(f)
     }

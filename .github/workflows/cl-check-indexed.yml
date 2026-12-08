@@ -1,0 +1,140 @@
+# cl-check indexed lane (CamCraftLabs#22): run the public tilt-head 3+2
+# catalog case through the OpenCAMLib drop-cutter oracle, then check the
+# wrong-index-angle and rotated-frame gouge seeds. CamCraft is checked out
+# read-only at a pinned commit. OpenCAMLib (LGPL) runs only as an external
+# program in its own throwaway container; it is never vendored or linked.
+name: cl-check indexed lane
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/cl-check-indexed.yml"
+      - "Cargo.lock"
+      - "Cargo.toml"
+      - "crates/cl-check/**"
+      - "pilot/clcheck/**"
+permissions:
+  contents: read
+env:
+  CAMCRAFT_COMMIT: bd6c63e61c8f56f9f9a2bfff4d67046f072c57c1
+  ORACLE_CONTAINER: labs-clcheck-ocl
+  OUT: clcheck-indexed-out
+jobs:
+  indexed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: NeoTech/Camcraft
+          ref: ${{ env.CAMCRAFT_COMMIT }}
+          path: camcraft
+          persist-credentials: false
+          sparse-checkout: |
+            examples/catalog/3d/rough-finish
+            examples/catalog/3d/rest
+            examples/catalog/multiaxis/indexed
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build cl-check
+        run: cargo build --release -p cl-check
+      - name: Indexed reader test against the pinned catalog
+        run: |
+          CAMCRAFT_CHECKOUT="$GITHUB_WORKSPACE/camcraft" \
+            cargo test -p cl-check --test indexed_catalog -- --nocapture
+      - name: Start the OpenCAMLib oracle container
+        run: |
+          docker run -d --name "$ORACLE_CONTAINER" \
+            -v "$GITHUB_WORKSPACE/pilot/clcheck/py:/w/py:ro" \
+            -v "$GITHUB_WORKSPACE/camcraft:/w/cc:ro" \
+            python:3.11-slim sleep 3600
+          docker exec "$ORACLE_CONTAINER" \
+            python3 -m pip install --no-cache-dir --root-user-action=ignore \
+            opencamlib==2023.1.11 trimesh numpy scipy rtree
+          docker exec "$ORACLE_CONTAINER" \
+            python3 -c 'import opencamlib, trimesh; print(opencamlib.version(), trimesh.__version__)'
+      - name: Run the clean indexed catalog case
+        run: |
+          mkdir -p "$OUT"
+          status=0
+          target/release/cl-check run \
+            --cases pilot/clcheck/cases.toml \
+            --camcraft "$GITHUB_WORKSPACE/camcraft" \
+            --host local \
+            --case multiaxis/indexed \
+            --no-sim \
+            --format text \
+            --json "$OUT/clean.json" > "$OUT/clean.txt" 2> "$OUT/clean.err" || status=$?
+          cat "$OUT/clean.txt" "$OUT/clean.err"
+          if [ "$status" -ne 0 ]; then
+            echo "clean indexed case failed with status $status" >&2
+            exit "$status"
+          fi
+          jq -e '
+            .errors == [] and
+            (.nc.findings | length) == 0 and
+            (.cl.findings | length) == 0 and
+            .nc.stats.feed_moves > 0 and
+            .cl.stats.feed_moves > 0
+          ' "$OUT/clean.json" > /dev/null
+      - name: Generate the indexed seeds
+        run: |
+          python3 -I pilot/clcheck/seed-faults.py \
+            "$GITHUB_WORKSPACE/camcraft" "$OUT/seed-input"
+      - name: Check the wrong-index-angle seed
+        run: |
+          # --no-cl skips the CL path check, not the posted-axis/CL comparison.
+          status=0
+          target/release/cl-check run \
+            --cases pilot/clcheck/seeded.toml \
+            --camcraft "$OUT/seed-input" \
+            --host local \
+            --case seed/indexed-wrong-angle \
+            --no-cl --no-sim \
+            --format text \
+            --json "$OUT/wrong-angle.json" > "$OUT/wrong-angle.txt" 2> "$OUT/wrong-angle.err" || status=$?
+          cat "$OUT/wrong-angle.txt" "$OUT/wrong-angle.err"
+          if [ "$status" -ne 1 ]; then
+            echo "wrong-index-angle seed: expected exit 1, got $status" >&2
+            exit 1
+          fi
+          jq -e '
+            [.nc.findings[] | select(
+              .kind == "AxisMismatch" and
+              .line == 14 and
+              .op == "Front pocket" and
+              .depth > 9.9 and .depth < 10.1
+            )] | length == 1
+          ' "$OUT/wrong-angle.json" > /dev/null
+          grep -F 'CLCHECK-AXIS-MISMATCH' "$OUT/wrong-angle.txt" > /dev/null
+      - name: Check the rotated-frame gouge seed
+        run: |
+          status=0
+          target/release/cl-check run \
+            --cases pilot/clcheck/seeded.toml \
+            --camcraft "$OUT/seed-input" \
+            --host local \
+            --case seed/indexed-rotated-gouge \
+            --no-cl --no-sim \
+            --format text \
+            --json "$OUT/rotated-gouge.json" > "$OUT/rotated-gouge.txt" 2> "$OUT/rotated-gouge.err" || status=$?
+          cat "$OUT/rotated-gouge.txt" "$OUT/rotated-gouge.err"
+          if [ "$status" -ne 1 ]; then
+            echo "rotated-gouge seed: expected exit 1, got $status" >&2
+            exit 1
+          fi
+          jq -e '
+            [.nc.findings[] | select(
+              .kind == "Gouge" and .line == 45
+            )] | length >= 1
+          ' "$OUT/rotated-gouge.json" > /dev/null
+          grep -F 'CLCHECK-GOUGE' "$OUT/rotated-gouge.txt" > /dev/null
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cl-check-indexed-lane
+          path: clcheck-indexed-out
+          if-no-files-found: ignore
+      - name: Remove the OpenCAMLib container
+        if: always()
+        run: docker rm -f "$ORACLE_CONTAINER" > /dev/null 2>&1 || true
