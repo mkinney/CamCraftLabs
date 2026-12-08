@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fold-in check (CamCraftLabs#10): would the crates drop into a CamCraft workspace?
+# Fold-in check (CamCraftLabs#10, #23): would the crates drop into a CamCraft workspace?
 #
 # Usage: scripts/foldin-check.sh <work-dir> [<camcraft-ref>]
 #
@@ -16,7 +16,7 @@ set -euo pipefail
 work=${1:?usage: foldin-check.sh <work-dir> [<camcraft-ref>]}
 ref=${2:-main}
 url=${CAMCRAFT_URL:-https://github.com/NeoTech/Camcraft.git}
-crates=(camcraft-nclint camcraft-ncfacts)
+crates=(camcraft-nclint camcraft-ncfacts camcraft-clcheck)
 here=$(cd "$(dirname "$0")/.." && pwd)
 
 mkdir -p "$work"
@@ -49,9 +49,17 @@ cargo check "${pkgs[@]}"
 cargo clippy "${pkgs[@]}" --all-targets -- -D warnings
 CAMCRAFT_REQUIRE_GOLDENS=1 cargo test "${pkgs[@]}"
 
-# The crates may add no third-party package to CamCraft's lock file.
+# The crates may add only the packages of scripts/foldin-lock-allowlist.txt
+# (the parry3d and toml stacks of camcraft-clcheck) to CamCraft's lock file.
 added=$(git diff -U0 Cargo.lock | grep '^+name = ' | sort || true)
-want=$(printf '+name = "%s"\n' "${crates[@]}" | sort)
+allow=${here}/scripts/foldin-lock-allowlist.txt
+[ -f "$allow" ] || { echo "foldin-check: missing $allow" >&2; exit 2; }
+want=$(
+  {
+    printf '+name = "%s"\n' "${crates[@]}"
+    grep -v '^[[:space:]]*#' "$allow" | grep -v '^[[:space:]]*$' | sed 's/.*/+name = "&"/'
+  } | sort
+)
 if [ "$added" != "$want" ]; then
   echo "foldin-check: the lock file gained other packages than the fold-in crates:" >&2
   git diff -U0 Cargo.lock >&2

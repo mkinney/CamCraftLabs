@@ -66,7 +66,9 @@ fn one(m: &Value, op: usize, line: usize) -> Result<Move, String> {
                 .ok_or_else(|| format!("camproj: move {line}: arc without ccw"))?,
         }),
     };
-    let axis = crate::index::unit(axis_of(m, line)?)?;
+    let raw = axis_of(m, line)?;
+    let axis = crate::index::unit(raw)
+        .ok_or_else(|| format!("camproj: move {line}: axis {raw:?} has no direction"))?;
     if arc.is_some() && crate::index::key(axis) != crate::index::key(crate::index::Z) {
         return Err(format!(
             "camproj: move {line}: an arc with a tilted tool axis is not supported"

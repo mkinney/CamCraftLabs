@@ -1,5 +1,5 @@
 use super::*;
-use crate::index::angle_between;
+use crate::math::angle_between;
 use crate::multiaxis::kin::tests::HEAD_HEAD;
 
 const LIM: Limits = Limits {

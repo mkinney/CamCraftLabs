@@ -8,7 +8,7 @@ use crate::multiaxis::case::{self, Case};
 use crate::multiaxis::program;
 
 fn dir() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../pilot/clcheck/multiaxis")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("cases")
 }
 
 fn load() -> (Case, String) {
@@ -232,7 +232,7 @@ fn tolerances_that_are_not_finite_and_positive_are_refused() {
     for (name, f) in bad {
         let mut c = case.clone();
         f(&mut c);
-        let e = case::run_with(&c, &dir(), &nc).expect_err(name);
+        let e = case::run_with(&c, &dir(), &nc).expect_err(name).to_string();
         assert!(e.contains(name) && e.contains("tolerance"), "{name}: {e}");
     }
 }
@@ -241,7 +241,9 @@ fn tolerances_that_are_not_finite_and_positive_are_refused() {
 fn a_budget_that_cannot_be_met_is_an_error() {
     let (mut case, nc) = load();
     case.tolerance.budget = 1;
-    let e = case::run_with(&case, &dir(), &nc).expect_err("budget");
+    let e = case::run_with(&case, &dir(), &nc)
+        .expect_err("budget")
+        .to_string();
     assert!(e.contains("more than 1 poses"), "{e}");
 }
 

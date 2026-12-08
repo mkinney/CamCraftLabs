@@ -1,0 +1,79 @@
+# The multi-axis catalog cases of CamCraft, run through the gouge and
+# collision check with their own part meshes (CamCraftLabs#23, #95).
+#
+# Every path is relative to the CamCraft checkout (the --checkout argument of
+# the CLI, or CAMCRAFT_CHECKOUT for the tests; CI gets the files from a sparse
+# checkout of NeoTech/Camcraft, local runs from pilot/clcheck/multiaxis/
+# checkout.sh). The tool, the holder and the spindle body come from the
+# .camproj, never from this file (CamCraftLabs#23 Done means 1).
+#
+# The stock is the fit each build.camscript states (recorded per case, and
+# checked against the stock entity of the project when the case runs).
+# `budget` bounds the poses of a run; above it the sampling is coarsened and
+# the report says so (docs/clcheck-multiaxis.md).
+
+[[case]]
+name = "multiaxis/five-axis"
+machine = "assets/machines/tilthead.mch"
+nc = "examples/catalog/multiaxis/five-axis/five-axis.nc"
+camproj = "examples/catalog/multiaxis/five-axis/five-axis.camproj"
+part = "examples/catalog/multiaxis/five-axis/model/five-axis.obj"
+tool = "BN-0600"
+# No rtcp stated: the machine leans its head-side A, so the leaning-head
+# inference applies (as in CamCraft).
+[case.tolerance]
+gouge = 0.01
+clearance = 0.1
+chord = 0.01
+max_step = 1.0
+budget = 400000
+[case.stock]
+# build.camscript: cam.call("fit_stock", { shape: "box", margin: 0.0 })
+fit = "box"
+margin = 0.0
+
+[[case]]
+name = "multiaxis/indexed"
+machine = "assets/machines/tilthead.mch"
+nc = "examples/catalog/multiaxis/indexed/indexed.nc"
+camproj = "examples/catalog/multiaxis/indexed/indexed.camproj"
+part = "examples/catalog/multiaxis/indexed/model/indexed.obj"
+tool = "EM-0600-4FL"
+[case.tolerance]
+gouge = 0.01
+clearance = 0.1
+chord = 0.01
+max_step = 1.0
+budget = 400000
+[case.stock]
+# build.camscript: cam.call("fit_stock", { shape: "box", margin: 0.0 })
+fit = "box"
+margin = 0.0
+
+[[case]]
+name = "multiaxis/wrapped"
+machine = "assets/machines/tormach-770mx-microarc4.mch"
+nc = "examples/catalog/multiaxis/wrapped/wrapped.nc"
+camproj = "examples/catalog/multiaxis/wrapped/wrapped.camproj"
+part = "examples/catalog/multiaxis/wrapped/model/wrapped.obj"
+tool = "BN-0600"
+# The .mch does not state controller.rtcp and the machine has no head-side
+# rotary: the case states the frame the program is posted in - machine
+# positions, the work turns about the A axis (the program comment says
+# "G54 Y0 Z0 ON THE A CENTERLINE"). The test
+# the_table_table_sign_is_proved_against_the_posted_program proves it against
+# the project's own CL moves.
+rtcp = false
+[case.tolerance]
+gouge = 0.01
+clearance = 0.1
+chord = 0.01
+max_step = 1.0
+budget = 400000
+[case.stock]
+# build.camscript: cam.call("set_stock", { cylinder: { diameter: 22.0,
+# height: 20.0 }, axis: "x" }) then cam.call("fit_stock", { shape: "cylinder",
+# margin: 1.0 })
+fit = "cylinder"
+axis = "x"
+margin = 1.0

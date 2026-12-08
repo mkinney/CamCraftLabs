@@ -13,11 +13,14 @@ use parry3d::shape::{Capsule, Cuboid, Cylinder, Shape, SharedShape, TriMesh, Tri
 use serde::Deserialize;
 
 use super::kin::Pose as ToolPose;
+use crate::error::Error;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum CutterKind {
     BallNose,
+    /// CamCraft's tool entity calls a flat end mill `end_mill`.
+    #[serde(alias = "end_mill")]
     FlatEnd,
     BullNose,
 }
@@ -59,10 +62,12 @@ pub struct Assembly {
 }
 
 impl Assembly {
-    pub fn new(t: &ToolSpec) -> Result<Assembly, String> {
+    pub fn new(t: &ToolSpec) -> Result<Assembly, Error> {
         let pos = |v: f64| v.is_finite() && v > 0.0;
         if !(pos(t.diameter) && pos(t.flute_len) && pos(t.shank_d) && pos(t.shank_len)) {
-            return Err("tool: diameter, flute_len, shank_d and shank_len must be positive".into());
+            return Err(Error::Shape(
+                "tool: diameter, flute_len, shank_d and shank_len must be positive".into(),
+            ));
         }
         let r = t.diameter / 2.0;
         let mut parts = Vec::new();
@@ -98,7 +103,9 @@ impl Assembly {
             CutterKind::BullNose => {
                 let c = t.corner_r;
                 if !(c.is_finite() && c > 0.0 && c < r + 1e-9 && c < l) {
-                    return Err("tool: a bull-nose needs 0 < corner_r <= diameter / 2".into());
+                    return Err(Error::Shape(
+                        "tool: a bull-nose needs 0 < corner_r <= diameter / 2".into(),
+                    ));
                 }
                 // The corner is the core below the corner height and the
                 // full body above it; the sliver between them is not modelled.
@@ -124,7 +131,9 @@ impl Assembly {
         let mut reach = l + t.shank_len;
         if t.holder_len > 0.0 {
             if !pos(t.holder_d) {
-                return Err("tool: holder_len needs a positive holder_d".into());
+                return Err(Error::Shape(
+                    "tool: holder_len needs a positive holder_d".into(),
+                ));
             }
             parts.push(z(
                 "holder",
@@ -137,6 +146,31 @@ impl Assembly {
             reach += t.holder_len;
         }
         Ok(Assembly { parts, reach })
+    }
+
+    /// Adds the machine spindle body: a cylinder of the machine's
+    /// `spindle_d` by `spindle_len`, coaxial with the tool, standing on the
+    /// end of the tool assembly (the stick-out of the tool in the spindle is
+    /// not stated in the project, so the body is taken to start where the
+    /// tool ends). It is not a cutting piece: it is checked like the holder.
+    pub fn with_spindle(mut self, diameter: f64, len: f64) -> Result<Assembly, Error> {
+        if !(diameter.is_finite() && diameter > 0.0 && len.is_finite() && len > 0.0) {
+            return Err(Error::Shape(
+                "spindle: diameter and length must be positive".into(),
+            ));
+        }
+        let z0 = self.reach;
+        self.parts.push(Component {
+            name: "spindle",
+            cutting: false,
+            shape: SharedShape::new(Cylinder::new((len / 2.0) as f32, (diameter / 2.0) as f32)),
+            local: Pose::from_parts(
+                Vector::new(0.0, 0.0, (z0 + len / 2.0) as f32),
+                Rotation::from_rotation_x(FRAC_PI_2),
+            ),
+            probes: Vec::new(),
+        });
+        Ok(self)
     }
 }
 
@@ -157,9 +191,11 @@ pub enum Obstacle {
 }
 
 impl Obstacle {
-    pub fn cuboid(min: [f64; 3], max: [f64; 3]) -> Result<Obstacle, String> {
+    pub fn cuboid(min: [f64; 3], max: [f64; 3]) -> Result<Obstacle, Error> {
         if (0..3).any(|k| max[k].partial_cmp(&min[k]) != Some(std::cmp::Ordering::Greater)) {
-            return Err("box: max must be above min on every axis".into());
+            return Err(Error::Shape(
+                "box: max must be above min on every axis".into(),
+            ));
         }
         let h = |k: usize| ((max[k] - min[k]) / 2.0) as f32;
         let c = |k: usize| ((max[k] + min[k]) / 2.0) as f32;
@@ -168,10 +204,28 @@ impl Obstacle {
         Ok(Obstacle::Solid(b, at))
     }
 
-    /// A cylinder about a vertical line: `base` is the centre of the bottom face.
-    pub fn cylinder_z(base: [f64; 3], radius: f64, height: f64) -> Result<Obstacle, String> {
+    /// A cylinder about a line parallel to X: `centre` is the centre of the
+    /// solid on that line, the solid runs `height` long across it.
+    pub fn cylinder_x(centre: [f64; 3], radius: f64, height: f64) -> Result<Obstacle, Error> {
         if !(radius > 0.0 && height > 0.0) {
-            return Err("cylinder: radius and height must be positive".into());
+            return Err(Error::Shape(
+                "cylinder: radius and height must be positive".into(),
+            ));
+        }
+        let c = Cylinder::new((height / 2.0) as f32, radius as f32);
+        let at = Pose::from_parts(
+            Vector::new(centre[0] as f32, centre[1] as f32, centre[2] as f32),
+            Rotation::from_rotation_arc(Vector::Z, Vector::X),
+        );
+        Ok(Obstacle::Solid(SharedShape::new(c), at))
+    }
+
+    /// A cylinder about a vertical line: `base` is the centre of the bottom face.
+    pub fn cylinder_z(base: [f64; 3], radius: f64, height: f64) -> Result<Obstacle, Error> {
+        if !(radius > 0.0 && height > 0.0) {
+            return Err(Error::Shape(
+                "cylinder: radius and height must be positive".into(),
+            ));
         }
         let c = Cylinder::new((height / 2.0) as f32, radius as f32);
         let at = Pose::from_parts(
@@ -187,10 +241,10 @@ impl Obstacle {
 
     /// A closed triangle mesh from the text of an OBJ file (vertices `v`,
     /// faces `f`, any polygon fanned into triangles; other lines are ignored).
-    pub fn from_obj(text: &str) -> Result<Obstacle, String> {
+    pub fn from_obj(text: &str) -> Result<Obstacle, Error> {
         let (mut v, mut tri) = (Vec::<Vector>::new(), Vec::<[u32; 3]>::new());
         for (i, line) in text.lines().enumerate() {
-            let err = |m: &str| format!("obj line {}: {m}", i + 1);
+            let err = |m: &str| Error::Shape(format!("obj line {}: {m}", i + 1));
             let mut it = line.split_whitespace();
             match it.next() {
                 Some("v") => {
@@ -222,9 +276,35 @@ impl Obstacle {
                 _ => {}
             }
         }
-        let mesh =
-            TriMesh::with_flags(v, tri, TriMeshFlags::ORIENTED).map_err(|e| format!("obj: {e}"))?;
+        let mesh = TriMesh::with_flags(v, tri, TriMeshFlags::ORIENTED)
+            .map_err(|e| Error::Shape(format!("obj: {e}")))?;
         Ok(Obstacle::Mesh(Box::new(mesh)))
+    }
+
+    /// The bounds of the vertices of an OBJ text: `(min, max)`, mm.
+    pub fn obj_bounds(text: &str) -> Result<([f64; 3], [f64; 3]), Error> {
+        let mut min = [f64::INFINITY; 3];
+        let mut max = [f64::NEG_INFINITY; 3];
+        let mut n = 0;
+        for (i, line) in text.lines().enumerate() {
+            let mut it = line.split_whitespace();
+            if it.next() != Some("v") {
+                continue;
+            }
+            let c: Vec<f64> = it.take(3).map(|s| s.parse().unwrap_or(f64::NAN)).collect();
+            if c.len() != 3 || c.iter().any(|x| !x.is_finite()) {
+                return Err(Error::Shape(format!("obj line {}: bad vertex", i + 1)));
+            }
+            for k in 0..3 {
+                min[k] = min[k].min(c[k]);
+                max[k] = max[k].max(c[k]);
+            }
+            n += 1;
+        }
+        if n == 0 {
+            return Err(Error::Shape("obj: no vertices".into()));
+        }
+        Ok((min, max))
     }
 
     fn shape(&self) -> &dyn Shape {
@@ -245,7 +325,7 @@ impl Obstacle {
 impl Component {
     /// The signed gap to `o`: positive apart, negative when they overlap
     /// (the overlap depth); none when they are farther apart than `within`.
-    pub fn gap(&self, tool: &Pose, o: &Obstacle, within: f64) -> Result<Option<f64>, String> {
+    pub fn gap(&self, tool: &Pose, o: &Obstacle, within: f64) -> Result<Option<f64>, Error> {
         let at = *tool * self.local;
         let c = query::contact(
             &o.place(),
@@ -254,7 +334,7 @@ impl Component {
             self.shape.as_ref(),
             within as f32,
         )
-        .map_err(|e| format!("contact: {e}"))?;
+        .map_err(|e| Error::Check(format!("contact: {e}")))?;
         Ok(c.map(|c| f64::from(c.dist)))
     }
 

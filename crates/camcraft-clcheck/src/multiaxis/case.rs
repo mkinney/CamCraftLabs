@@ -3,7 +3,9 @@
 //! Relative paths are read from the folder of the case file. Source: our own
 //! design; the tool fields are the names of CamCraft's tool entity.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
+
+use crate::error::Error;
 
 use serde::Deserialize;
 
@@ -60,7 +62,7 @@ impl Default for Tol {
 
 impl Tol {
     /// Refuses a value that is not finite and positive (and a zero budget).
-    pub fn validate(&self) -> Result<(), String> {
+    pub fn validate(&self) -> Result<(), Error> {
         let v = [
             ("gouge", self.gouge),
             ("clearance", self.clearance),
@@ -69,13 +71,15 @@ impl Tol {
         ];
         for (name, x) in v {
             if !x.is_finite() || x <= 0.0 {
-                return Err(format!(
+                return Err(Error::Case(format!(
                     "tolerance {name} must be finite and greater than 0, not {x}"
-                ));
+                )));
             }
         }
         if self.budget == 0 {
-            return Err("tolerance budget must be greater than 0".into());
+            return Err(Error::Case(
+                "tolerance budget must be greater than 0".into(),
+            ));
         }
         Ok(())
     }
@@ -98,14 +102,19 @@ pub struct Solid {
 }
 
 impl Case {
-    pub fn parse(text: &str) -> Result<Case, String> {
-        toml::from_str(text).map_err(|e| format!("case: {e}"))
+    pub fn parse(text: &str) -> Result<Case, Error> {
+        toml::from_str(text).map_err(|e| Error::Case(format!("case: {e}")))
     }
 }
 
 impl Solid {
-    fn build(&self, dir: &Path) -> Result<Obstacle, String> {
-        let need = |what: &str| format!("solid {:?}: {} needs {what}", self.name, self.shape);
+    pub(crate) fn build(&self, dir: &Path) -> Result<Obstacle, Error> {
+        let need = |what: &str| {
+            Error::Shape(format!(
+                "solid {:?}: {} needs {what}",
+                self.name, self.shape
+            ))
+        };
         match self.shape.as_str() {
             "box" => Obstacle::cuboid(
                 self.min.ok_or_else(|| need("min"))?,
@@ -120,24 +129,30 @@ impl Solid {
                 let f = self.file.as_ref().ok_or_else(|| need("file"))?;
                 Obstacle::from_obj(&read(&dir.join(f))?)
             }
-            s => Err(format!("solid {:?}: unknown shape {s:?}", self.name)),
+            s => Err(Error::Shape(format!(
+                "solid {:?}: unknown shape {s:?}",
+                self.name
+            ))),
         }
     }
 }
 
-fn read(p: &PathBuf) -> Result<String, String> {
-    std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))
+fn read(p: &Path) -> Result<String, Error> {
+    std::fs::read_to_string(p).map_err(|e| Error::Io {
+        path: p.to_path_buf(),
+        source: e,
+    })
 }
 
 /// Reads the files of the case at `path` and runs the checks.
-pub fn run_file(path: &Path) -> Result<(Case, Output), String> {
+pub fn run_file(path: &Path) -> Result<(Case, Output), Error> {
     let dir = path.parent().unwrap_or(Path::new("."));
     let dir = if dir.as_os_str().is_empty() {
         Path::new(".")
     } else {
         dir
     };
-    let case = Case::parse(&read(&path.to_path_buf())?)?;
+    let case = Case::parse(&read(path)?)?;
     let nc = read(&dir.join(&case.nc))?;
     let out = run_with(&case, dir, &nc)?;
     Ok((case, out))
@@ -145,7 +160,7 @@ pub fn run_file(path: &Path) -> Result<(Case, Output), String> {
 
 /// Runs `case` on the program text `nc` (the case's own files otherwise,
 /// from `dir`): the seeded faults of the tests change only the program.
-pub fn run_with(case: &Case, dir: &Path, nc: &str) -> Result<Output, String> {
+pub fn run_with(case: &Case, dir: &Path, nc: &str) -> Result<Output, Error> {
     case.tolerance.validate()?;
     let kin = Kinematics::from_mch(&read(&dir.join(&case.machine))?)?;
     let waypoints = program::read(nc, &kin)?;

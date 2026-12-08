@@ -10,11 +10,21 @@
 //! Moves to machine home (G28/G30/G53) end the current position.
 //! A program that holds anything this reader does not model - a canned
 //! cycle (G73, G74, G76, G81-G89), a plane other than G17 (G18/G19), a G
-//! word it does not know, or a G word with a decimal (G91.1, G43.1) - is
-//! read with `exact: false`, and the posted checks (`crate::posted`) then
-//! stay off for it: their positions would be wrong there.
+//! word it does not know, a G word with a decimal (G91.1, G43.1), or a G91
+//! block that establishes the first position - is read with `exact: false`,
+//! and the posted checks (`crate::posted`) then stay off for it: their
+//! positions would be wrong there.
 
 use std::collections::BTreeMap;
+
+/// The length unit a program states with G20 or G21.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Unit {
+    /// G20: inches.
+    Inch,
+    /// G21: millimeters.
+    Millimeter,
+}
 
 /// One tool-tip move of the program.
 pub struct NcMove {
@@ -41,8 +51,9 @@ pub struct Program {
     /// True when any block carries a rotary word (A, B or C): the program
     /// is not plain 3-axis work.
     pub rotary: bool,
-    /// True when the program states G20 (inches).
-    pub inch: bool,
+    /// The unit the program states last with G20 or G21; `None` when it
+    /// states neither and the control's default applies.
+    pub units: Option<Unit>,
     /// The program number (an O word), when the program has one.
     pub number: Option<String>,
     /// False when the program holds something this reader does not model
@@ -58,7 +69,7 @@ pub fn read(text: &str) -> Program {
         moves: Vec::new(),
         sections: Vec::new(),
         rotary: false,
-        inch: false,
+        units: None,
         number: None,
         exact: true,
     };
@@ -74,9 +85,8 @@ pub fn read(text: &str) -> Program {
         let mut gs: Vec<i64> = Vec::new();
         for (letter, value) in words(&code) {
             match letter {
-                // The value keeps its decimal: G91.1 is not G91. A G word
-                // with a decimal (G91.1, G43.1) is one this reader does
-                // not model, so the program is not exact.
+                // The value keeps its decimal: G91.1 scales to 911, outside
+                // the known set, so the program is not exact.
                 'G' => {
                     let scaled = (value * 10.0).round() as i64;
                     if (value * 10.0 - scaled as f64).abs() > 1e-6 {
@@ -115,7 +125,8 @@ pub fn read(text: &str) -> Program {
                 0 | 10 | 20 | 30 => motion = (g / 10) as u8,
                 900 => absolute = true,
                 910 => absolute = false,
-                200 => out.inch = true,
+                200 => out.units = Some(Unit::Inch),
+                210 => out.units = Some(Unit::Millimeter),
                 _ => {}
             }
         }
@@ -142,6 +153,9 @@ pub fn read(text: &str) -> Program {
                 (None, _) => last[i],
             });
         if pos.is_none() {
+            if !absolute {
+                out.exact = false;
+            }
             pos = Some(to);
             continue;
         }
@@ -234,13 +248,22 @@ fn strip_comments(raw: &str, sections: &mut Vec<String>, op: &mut Option<String>
     code
 }
 
-/// Records an `OPERATION: <name> - ...` comment as the operation of the
-/// blocks that follow.
+/// Records an `OPERATION: ...` comment as the operation of the blocks that
+/// follow. The whole text after `OPERATION:` is kept: an operation's own
+/// name may contain `" - "`, so splitting at the first one would read the
+/// wrong name. `crate::posted` matches the project's operation names against
+/// it.
 fn note_operation(txt: &str, sections: &mut Vec<String>, op: &mut Option<String>) {
     let Some(rest) = txt.trim().strip_prefix("OPERATION:") else {
         return;
     };
-    let name = rest.split(" - ").next().unwrap_or("").trim().to_string();
+    // A trailing " -" is the dash with an empty comment after it: the
+    // section is then the name alone, and the comment check reads it as a
+    // missing comment rather than a name that matches no operation.
+    let mut name = rest.trim().to_string();
+    if let Some(stripped) = name.strip_suffix(" -") {
+        name = stripped.trim_end().to_string();
+    }
     if name.is_empty() {
         return;
     }
