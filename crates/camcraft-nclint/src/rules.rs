@@ -8,7 +8,7 @@ use serde_json::{Map, Value};
 use thiserror::Error;
 
 use crate::advice::{Advice, Impact, SuggestSpec};
-use crate::token::{Code, parse_code};
+use crate::token::{Code, Dialect, parse_code};
 
 /// A rule file could not be read or does not follow the format.
 #[derive(Debug, Error)]
@@ -36,6 +36,10 @@ pub struct RuleSet {
     /// block a macro statement.
     #[serde(default)]
     pub keywords: Vec<String>,
+    /// The dialect of the program text, and with it the tokenizer that reads it (default:
+    /// RS-274 / ISO 6983 word-address blocks).
+    #[serde(default)]
+    pub dialect: Dialect,
     #[serde(rename = "rule")]
     pub rules: Vec<Rule>,
 }
@@ -248,6 +252,17 @@ pub enum Check {
     /// new motion code or one of the `exempt` codes (codes that take axis words for another
     /// purpose, such as G28 or G92).
     AxisAfterCancel { exempt: Vec<String> },
+    /// The program opens with a `%` header line and closes with the `N99999999 %` end block
+    /// (the frame of a Heidenhain ISO program).
+    ProgramFrame {},
+    /// The value of a numbered parameter word (`Q201=-8` in a Heidenhain ISO cycle block) must
+    /// lie in a range.
+    ParamRange {
+        letter: char,
+        param: i64,
+        min: f64,
+        max: f64,
+    },
     /// The program must contain one of these codes (M02, M30), or, when `or_percent`, be
     /// wrapped in two `%` lines.
     ProgramEnd {
@@ -258,13 +273,21 @@ pub enum Check {
 }
 
 /// The rule files that ship with the crate: `(control id, JSON text)`.
-const BUILTIN: [(&str, &str); 9] = [
+const BUILTIN: [(&str, &str); 11] = [
     ("fanuc-0if-mc", include_str!("../rules/fanuc-0if-mc.json")),
     ("grbl", include_str!("../rules/grbl.json")),
     ("grblhal", include_str!("../rules/grblhal.json")),
     ("haas-ngc-mill", include_str!("../rules/haas-ngc-mill.json")),
+    (
+        "heidenhain-tnc640",
+        include_str!("../rules/heidenhain-tnc640.json"),
+    ),
     ("linuxcnc", include_str!("../rules/linuxcnc.json")),
     ("mach4", include_str!("../rules/mach4.json")),
+    (
+        "sinumerik-810m",
+        include_str!("../rules/sinumerik-810m.json"),
+    ),
     (
         "sinumerik-840d",
         include_str!("../rules/sinumerik-840d.json"),

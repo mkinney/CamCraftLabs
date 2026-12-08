@@ -5,13 +5,14 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use offset_check::cases::CaseFile;
+use offset_check::findings::findings_of;
 use offset_check::report::markdown;
 use offset_check::run::run;
 
 const USAGE: &str = "usage: offset-check run --cases FILE [--catalog DIR] [--out DIR] [--label TEXT]\n\
   FILE     the case file (TOML), for example lane/offset-check.toml\n\
   DIR      for --catalog: the examples/catalog directory of a CamCraft checkout (read only)\n\
-  --out    where report.md and the SVG pictures go (default offset-check-out)\n\
+  --out    where report.md, findings.json (shared finding form), findings.md and the SVG pictures go (default offset-check-out)\n\
 exit status: 0 all agree and all seeded faults are caught, 1 a failure, 2 a usage error";
 
 fn go(args: &[String]) -> Result<bool, String> {
@@ -45,6 +46,13 @@ fn go(args: &[String]) -> Result<bool, String> {
     }
     let md = markdown(&rows, &label, file.tolerance.hausdorff);
     fs::write(out.join("report.md"), &md).map_err(|e| format!("report.md: {e}"))?;
+    // The same result in the shared finding form: JSON for the web pages,
+    // Markdown for a PR comment.
+    let found = findings_of(&rows, file.tolerance.hausdorff);
+    let json = findings::Report::new(found.clone()).to_json()?;
+    fs::write(out.join("findings.json"), json).map_err(|e| format!("findings.json: {e}"))?;
+    fs::write(out.join("findings.md"), findings::render_markdown(&found))
+        .map_err(|e| format!("findings.md: {e}"))?;
     print!("{md}");
     Ok(!rows.iter().any(|r| r.status.is_failure()))
 }

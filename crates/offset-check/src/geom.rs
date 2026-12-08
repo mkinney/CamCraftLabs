@@ -34,7 +34,9 @@ pub fn arc_points(from: P2, to: P2, center: P2, ccw: bool, sag: f64) -> Result<L
     if !(r.is_finite() && r > 0.0) {
         return Err("arc with zero radius".into());
     }
-    if (r - r_end).abs() > 1e-6 * r.max(1.0) {
+    // CamCraft writes coordinates with six decimals: the two ends of an arc
+    // may differ by about 1e-6 mm from rounding alone.
+    if (r - r_end).abs() > 5e-6 * r.max(1.0) {
         return Err(format!("arc ends are {r} and {r_end} from the centre"));
     }
     let a0 = (from[1] - center[1]).atan2(from[0] - center[0]);

@@ -8,9 +8,11 @@ pub struct Layer<'a> {
     pub colour: &'a str,
     pub dashed: bool,
     pub loops: &'a [Loop],
+    /// A closed loop joins its last point to its first; an open path does not.
+    pub closed: bool,
 }
 
-fn path(l: &[P2], flip_y: f64) -> String {
+fn path(l: &[P2], flip_y: f64, closed: bool) -> String {
     let mut s = String::new();
     for (i, p) in l.iter().enumerate() {
         s.push_str(&format!(
@@ -20,7 +22,9 @@ fn path(l: &[P2], flip_y: f64) -> String {
             flip_y - p[1]
         ));
     }
-    s.push('Z');
+    if closed {
+        s.push('Z');
+    }
     s
 }
 
@@ -70,7 +74,7 @@ pub fn render(title: &str, layers: &[Layer], mark: Option<(P2, f64)>) -> String 
         for lp in l.loops {
             s.push_str(&format!(
                 "<path d=\"{}\" fill=\"none\" stroke=\"{}\" stroke-width=\"{:.4}\"{}><title>{}</title></path>\n",
-                path(lp, flip),
+                path(lp, flip, l.closed),
                 l.colour,
                 sw * 2.0,
                 dash,
@@ -125,10 +129,25 @@ mod tests {
             colour: "#06c",
             dashed: true,
             loops: &sq,
+            closed: true,
         };
         let s = render("t<1>", &[l], Some(([1.0, 1.0], 0.25)));
         assert!(s.starts_with("<svg") && s.contains("a &amp; b") && s.contains("t&lt;1&gt;"));
         assert!(s.contains("0.2500 mm") && s.contains("<circle"));
+        assert!(s.contains("Z\""));
+    }
+
+    #[test]
+    fn an_open_path_is_not_closed() {
+        let p = vec![vec![[0.0, 0.0], [4.0, 0.0], [4.0, 4.0]]];
+        let l = Layer {
+            label: "p",
+            colour: "#06c",
+            dashed: false,
+            loops: &p,
+            closed: false,
+        };
+        assert!(!render("t", &[l], None).contains("Z\""));
     }
 
     #[test]
