@@ -3,7 +3,8 @@
 use std::path::PathBuf;
 
 use graphify_import::{
-    code_tokens, emitters, fact_codes, link_facts, load_dir, parse, table, touches,
+    Role, code_tokens, emitters, fact_codes, kb_table, link_facts, link_kb_docs, load_dir, parse,
+    table, touches,
 };
 use ncfacts::parse_jsonl;
 
@@ -18,8 +19,8 @@ fn read(name: &str) -> String {
 #[test]
 fn loads_the_test_graph() {
     let g = load_dir(&fixtures()).expect("loads");
-    assert_eq!(g.nodes.len(), 9);
-    assert_eq!(g.edges.len(), 2);
+    assert_eq!(g.nodes.len(), 10);
+    assert_eq!(g.edges.len(), 3);
     assert_eq!(g.nodes[0].line, Some(40));
     assert_eq!(g.nodes[0].community, Some(0));
     assert_eq!(g.edges[1].relation, "references");
@@ -104,6 +105,60 @@ fn seeded_fact_finds_its_known_emitter() {
             .iter()
             .all(|l| !["n_log", "n_word", "n_sub"].contains(&l.node_id.as_str()))
     );
+}
+
+#[test]
+fn role_reads_emits_from_checks_with_the_edges() {
+    let g = load_dir(&fixtures()).expect("loads");
+    let links = link_facts(&test_facts(), &g);
+    let role = |fact: &str, node: &str| {
+        links
+            .iter()
+            .find(|l| l.fact_id == fact && l.node_id == node)
+            .map(|l| l.role)
+    };
+    // the check node points at the emit node of the same code: it checks; the other emits
+    assert_eq!(
+        role("test-mill:G83::in_modal_group", "n_check_q"),
+        Some(Role::Checks)
+    );
+    assert_eq!(
+        role("test-mill:G83::in_modal_group", "n_emit_drill"),
+        Some(Role::Emits)
+    );
+    // seeded: a check node for G01 points at the G01 emitter
+    assert_eq!(
+        role("test-mill:G01::in_modal_group", "n_check_linear"),
+        Some(Role::Checks)
+    );
+    assert_eq!(
+        role("test-mill:G01::in_modal_group", "n_linear"),
+        Some(Role::Emits)
+    );
+    // every checking row is a seeded check node; every other row emits
+    assert!(
+        links
+            .iter()
+            .all(|l| (l.role == Role::Checks) == l.node_id.starts_with("n_check"))
+    );
+}
+
+#[test]
+fn kb_docs_link_with_the_same_matcher() {
+    let g = load_dir(&fixtures()).expect("loads");
+    let t = kb_table(&link_kb_docs(&fixtures().join("kb"), &g).expect("kb"));
+    assert_eq!(t, read("kb.tsv"));
+    // privacy: a row holds the document path relative to the kb folder, never the folder itself
+    assert!(!t.contains(&fixtures().display().to_string()));
+}
+
+#[test]
+fn kb_missing_folder_is_an_error_not_a_panic() {
+    let g = load_dir(&fixtures()).expect("loads");
+    let e = link_kb_docs(&fixtures().join("nope"), &g)
+        .expect_err("missing")
+        .to_string();
+    assert!(e.contains("cannot read"));
 }
 
 fn test_facts() -> Vec<ncfacts::Fact> {

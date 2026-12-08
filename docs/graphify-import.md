@@ -1,6 +1,6 @@
 # graphify-import
 
-CamCraftLabs#58, first two slices: a reader for a local graphify graph, a linker from ncfacts to code, and the query commands `emits` and `touches`. Crate: [`crates/graphify-import`](../crates/graphify-import).
+CamCraftLabs#58: a reader for a local graphify graph, a linker from ncfacts to code with an emits/checks role read from the edges of the graph, the query commands `emits` and `touches`, and links from the documents of a local kb to code. Crate: [`crates/graphify-import`](../crates/graphify-import).
 
 ## Input
 
@@ -19,13 +19,27 @@ graphify-import check <graphify-out>
 graphify-import link --graph <graphify-out> --facts data/ncfacts [--control <id>]
 graphify-import emits <fact-id|G-or-M-code> --graph <graphify-out> --facts data/ncfacts [--control <id>]
 graphify-import touches <node-id|label> --graph <graphify-out> --facts data/ncfacts [--control <id>]
+graphify-import kb --graph <graphify-out> --kb <kb-dir>
 ```
 
-`link`, `emits` and `touches` print a tab-separated table with a header: `fact_id`, `node_id`, `file`, `line`, `method`.
+`link`, `emits` and `touches` print a tab-separated table with a header: `fact_id`, `node_id`, `file`, `line`, `method`, `role`. `kb` prints its own table: `doc`, `code`, `node_id`, `file`, `line`, `method`.
 
 - `emits`: which code nodes name this ncfact. The selector is a full fact id (`control:subject:qualifier:predicate`) or a bare G or M code (`G83`, `g01`, `G03`), which selects every fact of that code (also a fact such as `G02/G03`). A selector that matches no fact, or a fact whose subject has no G or M code, is an error (exit 2). A fact with no matching node gives the header only.
 - `touches`: which facts this node names. The selector is the node id or the node label (a trailing `()` is ignored). An unknown node is an error (exit 2). A node that names no code gives the header only.
-- "Names" is the linker's name match. The answer does not say that the code emits the fact or only checks it (see Limits).
+- "Names" is the linker's name match. Each row also carries the role read from the edges, so the answer says whether the node emits the code or checks it (see "Emits versus checks").
+
+## Emits versus checks (the role)
+
+Every row reads a role from the edges of the graph:
+
+- `checks`: the node has an edge (any relation) to another node matched to the same code. A checker inspects the emitter it points at.
+- `emits`: every other matched node. The graph has no emits or checks edge relation, so a node without such an edge is read as the emitter of the code.
+
+The role is a heuristic on this one structural signal; the pinned table `tests/fixtures/linker.tsv` shows both values on the test graph.
+
+## kb links
+
+`kb --graph <graphify-out> --kb <kb-dir>` reads the documents of a local kb folder (`*.md`, `*.txt`, `*.markdown`, recursively, in sorted order) and links each G or M code in a document to the code nodes that name the same code, with the same matcher as the fact linker (a token of the node label or of the node's source file name). The documents stay on the user's machine: a row holds the document path relative to the kb folder, never an absolute or home path, and no document text beyond the codes. A missing kb folder, or a document that cannot be read, is an error with a message (exit 2).
 
 ## How the linker matches
 
@@ -38,9 +52,9 @@ graphify-import touches <node-id|label> --graph <graphify-out> --facts data/ncfa
 
 ## Limits
 
-- The match is by name only. It says a node names the code, not whether the node emits it or checks it; a person reads the node. Edge-based refinement (emits versus checks) is still left.
+- The match is by name; the role is read from the edges (above). Both are heuristics: a row says a node names the code and how it was read, and a person still reads the node.
 - The match is the same for every control: a Haas fact and a Fanuc fact with the same code link to the same nodes. Use `--control` to cut the table.
-- No kb links yet (CamCraftLabs#20 data must exist locally first).
+- The kb links read plain-text documents only; reading a manual PDF is `ncfacts-extract`'s job (CamCraftLabs#20 and its follow-up).
 
 ## Privacy
 

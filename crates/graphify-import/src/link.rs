@@ -1,6 +1,6 @@
 //! The linker: an ncfacts fact whose subject is a G or M code, matched to code nodes that name it.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
 use ncfacts::Fact;
@@ -25,6 +25,24 @@ impl Method {
     }
 }
 
+/// What a matched node does with the code it names, read from the edges of the graph.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Role {
+    /// The node has no edge to another node of the same code, so it is read as its emitter.
+    Emits,
+    /// The node has an edge (any relation) to another node matched to the same code: it inspects it.
+    Checks,
+}
+
+impl Role {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Role::Emits => "emits",
+            Role::Checks => "checks",
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Link {
     pub fact_id: String,
@@ -32,6 +50,7 @@ pub struct Link {
     pub file: String,
     pub line: Option<u32>,
     pub method: Method,
+    pub role: Role,
 }
 
 /// The G and M codes in a text, normalised: letter (upper case), digits without leading
@@ -108,24 +127,39 @@ pub fn fact_codes(f: &Fact) -> Vec<String> {
     parts.into_iter().flatten().collect()
 }
 
-fn node_file(n: &Node) -> String {
+pub(crate) fn node_file(n: &Node) -> String {
     n.source_file.clone().unwrap_or_default()
 }
 
-fn file_name(n: &Node) -> String {
+pub(crate) fn file_name(n: &Node) -> String {
     let f = node_file(n);
     f.rsplit(['/', '\\']).next().unwrap_or("").to_owned()
 }
 
 /// Links every fact with a G or M code subject to the nodes that name that code. One row for
 /// each (fact key, node, method), sorted; a key with several claims gives one row.
-/// The match looks at the code only, so it is the same for every control.
+/// The match looks at the code only, so it is the same for every control. Each row also reads
+/// the role of the node from the edges: a node that points at another node of the same code
+/// checks it; every other matched node is read as its emitter.
 pub fn link_facts<'a>(facts: impl IntoIterator<Item = &'a Fact>, graph: &Graph) -> Vec<Link> {
     let node_tokens: Vec<(BTreeSet<String>, BTreeSet<String>)> = graph
         .nodes
         .iter()
         .map(|n| (code_tokens(&n.label), code_tokens(&file_name(n))))
         .collect();
+    let mut peers: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    let mut out_edges: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for (n, (by_label, by_file)) in graph.nodes.iter().zip(&node_tokens) {
+        for code in by_label.iter().chain(by_file.iter()) {
+            peers.entry(code.clone()).or_default().insert(n.id.clone());
+        }
+    }
+    for e in &graph.edges {
+        out_edges
+            .entry(e.source.clone())
+            .or_default()
+            .insert(e.target.clone());
+    }
     let mut out = BTreeSet::new();
     for f in facts {
         let codes = fact_codes(f);
@@ -136,12 +170,24 @@ pub fn link_facts<'a>(facts: impl IntoIterator<Item = &'a Fact>, graph: &Graph) 
         for (n, (by_label, by_file)) in graph.nodes.iter().zip(&node_tokens) {
             for (hit, method) in [(by_label, Method::Label), (by_file, Method::File)] {
                 if codes.iter().any(|c| hit.contains(c)) {
+                    let role = if codes.iter().any(|c| {
+                        peers.get(c).is_some_and(|set| {
+                            out_edges.get(&n.id).is_some_and(|targets| {
+                                targets.iter().any(|t| t != &n.id && set.contains(t))
+                            })
+                        })
+                    }) {
+                        Role::Checks
+                    } else {
+                        Role::Emits
+                    };
                     out.insert(Link {
                         fact_id: id.clone(),
                         node_id: n.id.clone(),
                         file: node_file(n),
                         line: n.line,
                         method,
+                        role,
                     });
                 }
             }
@@ -150,19 +196,20 @@ pub fn link_facts<'a>(facts: impl IntoIterator<Item = &'a Fact>, graph: &Graph) 
     out.into_iter().collect()
 }
 
-/// The table, tab separated, one header line: fact id, node id, file, line, how matched.
+/// The table, tab separated, one header line: fact id, node id, file, line, how matched, role.
 pub fn table(links: &[Link]) -> String {
-    let mut s = String::from("fact_id\tnode_id\tfile\tline\tmethod\n");
+    let mut s = String::from("fact_id\tnode_id\tfile\tline\tmethod\trole\n");
     for l in links {
         let line = l.line.map_or_else(String::new, |n| n.to_string());
         let _ = writeln!(
             s,
-            "{}\t{}\t{}\t{}\t{}",
+            "{}\t{}\t{}\t{}\t{}\t{}",
             l.fact_id,
             l.node_id,
             l.file,
             line,
-            l.method.as_str()
+            l.method.as_str(),
+            l.role.as_str()
         );
     }
     s
