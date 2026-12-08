@@ -29,6 +29,7 @@ From #5162, each with a test that breaks it:
 - When two current rows for one post and feature disagree, the page shows the worse tier and both rows. The order, from worse to better: Borked, Bronze, Silver, Gold, Platinum, Native. A Pending row sets no tier.
 - When the `.cps` bytes change, the test fails until a person marks each current row of that post `older_post = true`. The tests write no hash. An older row stays visible and does not set the tier.
 - The tier is computed from report rows only. Software checks are another file and another column, and a software check with a `tier` key is refused.
+- Added here: in the Machines section a tier counts only for the machine the report names, not for every machine on the same post; a machine with no report of its own stays Pending (owner decision 2026-12-07).
 - Added here: no e-mail address in `tester` or `notes`.
 
 ## Update the list of posts

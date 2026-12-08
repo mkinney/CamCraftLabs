@@ -286,6 +286,20 @@ class Message(unittest.TestCase):
         self.assertIn("any other CAM product", ask_message.message(ASKS[0]))
 
 
+class MachineTierIsPerMachine(unittest.TestCase):
+    def test_a_report_counts_only_for_the_machine_it_names(self):
+        by = {m["model"]: m for m in MACHINES if m["post"] == POST}
+        a, b = by["Tormach 770MX"], by["Tormach 770M"]
+        rows = [row(machine="Tormach 770MX", tier="Silver")]
+        args = (CAPS, rows, {s["post"]: s for s in STATUS}, ASKS, FAMILIES)
+        ha = page_status.machine_row(a, *args)
+        hb = page_status.machine_row(b, *args)
+        self.assertIn('data-tiers="Silver"', ha)
+        self.assertIn('data-tiers="Pending"', hb)
+        self.assertNotIn("Silver", hb)
+        self.assertNotIn("aluminium", hb)
+
+
 class Page(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -302,6 +316,9 @@ class Page(unittest.TestCase):
         self.assertEqual([], build_page.missing_names(self.html, POSTS))
         for m in MACHINES:
             self.assertIn(f'data-machine="{m["vendor"]} | {m["model"]}"', self.html.replace("&amp;", "&"))
+
+    def test_the_banner_says_a_tier_counts_for_the_reported_machine_only(self):
+        self.assertIn("A tier counts only for the machine it was reported on", self.html)
 
     def test_the_asks_are_in_plain_words(self):
         for a in ASKS:

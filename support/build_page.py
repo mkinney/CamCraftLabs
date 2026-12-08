@@ -143,7 +143,8 @@ def build(rows, posts, checks, commit, extra=None, site_commit=None):
 Check every program in a simulator and with an air cut before you cut a part.
 If the output of a post is unsafe, file a bug first: say so in its first line.</p>
 <p><b>A software check is not a cut.</b> A golden test, nc-lint or a read-back with another interpreter
-never raises a tier. The tier comes only from accepted reports; with no accepted report a post is Pending.</p></div>
+never raises a tier. The tier comes only from accepted reports; with no accepted report a post is Pending.</p>
+<p><b>A tier counts only for the machine it was reported on.</b> Other machines on the same post stay Pending until they have a report of their own.</p></div>
 <p>Posts: the {len(posts)} names in <code>BUILTINS</code> of NeoTech/Camcraft at commit <code>{escape(commit[:12])}</code>.
 Platinum, Gold and Native need a measured part; an air cut or a simulator supports Silver at most.
 When two current reports disagree, the page shows the worse tier and both reports.

@@ -51,6 +51,9 @@ def untested_families(rows, post, families):
 
 def machine_row(m, caps, rows, status, asks, families, candidate=False):
     post = m.get("post", "")
+    # A tier counts only for the machine the report names (owner decision 2026-12-07), not for the post.
+    names = {m["model"], f"{m['vendor']} {m['model']}".strip()}
+    rows = [r for r in rows if r.get("machine") in names]
     by_name = {c["name"]: c for c in caps}
     have = [c for c in m["capabilities"] if c in by_name]
     other = [c for c in m["capabilities"] if c not in by_name]
@@ -96,7 +99,7 @@ def machines_section(machines, candidates, caps, rows, status_rows, asks, famili
                                            ("Stage", "mstage", st.STAGES), ("Material", "mmat", all_mats)))
     return (f"<h2>Machines</h2><p>Each machine shows its type and capabilities (from CamCraft's machine file, or as a user "
             f"reported it). A capability's tier is the tier of its feature for the machine's post, with the materials behind it: "
-            f"a tier on one material does not prove another. A machine that is not on the list is a candidate.</p>"
+            f"a tier on one material does not prove another. A tier counts only for the machine the report was made on, not for every machine on the same post; a machine with no report of its own stays Pending. A machine that is not on the list is a candidate.</p>"
             f'<div id="mfilters"><p>{selects}</p><p id="mcaps"><b>Capabilities (all checked)</b> {boxes}</p>'
             f'<p><label><input type="checkbox" id="mhelp"> has open help asks</label>'
             f" <small>The filters need JavaScript.</small></p></div>"
