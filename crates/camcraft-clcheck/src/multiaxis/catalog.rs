@@ -83,7 +83,6 @@ impl Catalog {
 }
 
 /// Runs one catalog case from the CamCraft checkout at `root`.
-/// Runs one catalog case from the CamCraft checkout at `root`.
 pub fn run(root: &Path, c: &Case) -> Result<Output, Error> {
     let nc = read(&root.join(&c.nc))?;
     run_with(root, c, &nc)
@@ -208,14 +207,13 @@ fn stock_solid(proj: &str, c: &Case, part_text: &str) -> Result<Option<Obstacle>
                 diameter,
                 height: h,
             }) = stated
+                && ((diameter - 2.0 * radius).abs() > 1e-6 || (h - height).abs() > 1e-6)
             {
-                if (diameter - 2.0 * radius).abs() > 1e-6 || (h - height).abs() > 1e-6 {
-                    return Err(Error::Case(format!(
-                        "case {}: the project stock is {diameter} by {h}, the fit gives {} by {height}",
-                        c.name,
-                        2.0 * radius,
-                    )));
-                }
+                return Err(Error::Case(format!(
+                    "case {}: the project stock is {diameter} by {h}, the fit gives {} by {height}",
+                    c.name,
+                    2.0 * radius,
+                )));
             }
             Obstacle::cylinder_x(centre, radius, height).map(Some)
         }
@@ -236,8 +234,10 @@ pub struct Triage {
 
 /// One triaged finding: the case, the finding kind (`gouge`, `holder_part`,
 /// `holder_stock`, `fixture_touch`), the operation, the obstacle (`part`,
-/// `stock` or a fixture name) and the piece of the tool (`flutes`, `shank`,
-/// `holder`, `spindle`), and why the finding is expected.
+/// `stock` or a fixture name), the piece of the tool (`flutes`, `shank`,
+/// `holder`, `spindle`), an optional depth bound and why the finding is
+/// expected. A finding deeper than `max_depth` stays untriaged: the record is
+/// a tolerance for a measured graze, not a blanket pass for the operation.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TriageEntry {
@@ -246,6 +246,8 @@ pub struct TriageEntry {
     pub op: String,
     pub obstacle: String,
     pub piece: String,
+    #[serde(default)]
+    pub max_depth: Option<f64>,
     pub reason: String,
 }
 
@@ -256,9 +258,10 @@ impl Triage {
 
     /// Splits the findings of one case against the entries: the findings that
     /// match no entry (untriaged) and the entries that match no finding
-    /// (stale). The match is on case, kind, operation, obstacle and piece;
-    /// the NC line is not part of the key, so a re-posted program that moves
-    /// a finding to another line keeps its triage.
+    /// (stale). The match is on case, kind, operation, obstacle, piece and,
+    /// when the entry states one, `max_depth`; the NC line is not part of the
+    /// key, so a re-posted program that moves a finding to another line keeps
+    /// its triage.
     pub fn split<'a>(
         &self,
         case: &str,
@@ -270,6 +273,7 @@ impl Triage {
                 && e.obstacle == f.obstacle
                 && e.piece == f.piece
                 && e.kind == kind_str(f)
+                && e.max_depth.is_none_or(|max| f.depth <= max + 1e-9)
         };
         let untriaged: Vec<&'a Finding> = findings
             .iter()

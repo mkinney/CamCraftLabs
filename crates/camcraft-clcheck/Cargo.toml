@@ -4,8 +4,6 @@ description = "Independent gouge and holder-collision check of posted 4/5-axis t
 version = "0.1.0"
 edition.workspace = true
 rust-version.workspace = true
-license.workspace = true
-repository.workspace = true
 
 # Only CamCraft's [workspace.dependencies], except parry3d and toml, which
 # are listed as dependency questions for the maintainer (docs/fold-in.md,

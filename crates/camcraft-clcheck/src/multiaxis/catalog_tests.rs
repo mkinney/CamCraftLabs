@@ -201,10 +201,10 @@ fn finding(op: &str, piece: &str) -> Finding {
 
 #[test]
 fn triage_splits_findings_and_entries_in_both_directions() {
-    let t = Triage::parse(&format!(
+    let t = Triage::parse(
         "[[finding]]\ncase = 'a'\nkind = 'gouge'\nop = 'Cut'\nobstacle = 'part'\npiece = 'flutes'\nreason = 'r'\n\
          [[finding]]\ncase = 'a'\nkind = 'gouge'\nop = 'Old'\nobstacle = 'part'\npiece = 'flutes'\nreason = 'r'\n"
-    ))
+    )
     .expect("parse");
     let findings = [finding("Cut", "flutes"), finding("Other", "flutes")];
     let (untriaged, stale) = t.split("a", &findings);
@@ -216,4 +216,27 @@ fn triage_splits_findings_and_entries_in_both_directions() {
     let (untriaged, stale) = t.split("b", &findings);
     assert_eq!(untriaged.len(), 2);
     assert!(stale.is_empty());
+}
+
+#[test]
+fn a_triage_depth_bound_leaves_a_deeper_finding_untriaged() {
+    let t = Triage::parse(
+        "[[finding]]\ncase = 'a'\nkind = 'gouge'\nop = 'Cut'\nobstacle = 'part'\npiece = 'flutes'\nmax_depth = 0.02\nreason = 'r'\n",
+    )
+    .expect("parse");
+    assert_eq!(t.findings[0].max_depth, Some(0.02));
+    let mut shallow = finding("Cut", "flutes");
+    shallow.depth = 0.02;
+    let mut deep = finding("Cut", "flutes");
+    deep.depth = 0.03;
+    let both = [shallow, deep.clone()];
+    let (untriaged, stale) = t.split("a", &both);
+    assert_eq!(untriaged.len(), 1);
+    assert!((untriaged[0].depth - 0.03).abs() < 1e-12);
+    assert!(stale.is_empty());
+    // An entry whose bound no finding reaches is stale, so the record stays honest.
+    let only_deep = [deep.clone()];
+    let (untriaged, stale) = t.split("a", &only_deep);
+    assert_eq!(untriaged.len(), 1);
+    assert_eq!(stale.len(), 1);
 }
