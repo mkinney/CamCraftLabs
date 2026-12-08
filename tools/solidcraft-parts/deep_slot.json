@@ -1,0 +1,10 @@
+{
+  "note": "CamCraftLabs#33 test part 'deep_slot': a 60x40x40 block with a 24x3 slot 20 deep, R1.45 ends. The same part as tools/step-reader/make_parts.py, made with SolidCraft headless.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 40, "corner": [-30, -20, 0], "name": "Block" } },
+    { "command": "sketch.create", "params": { "plane": "XY", "offset": "41", "name": "SlotSketch" } },
+    { "command": "sketch.rectangle.rounded", "params": { "p0": [-12, -1.5], "p1": [12, 1.5], "radius": 1.45 } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 21, "direction": "negative", "operation": "cut", "name": "Slot" } }
+  ]
+}

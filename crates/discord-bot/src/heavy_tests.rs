@@ -133,11 +133,7 @@ fn heavy_commands_refuse_before_any_download_or_job() {
     };
     assert!(said(request("audit", "a.txt", 5, &[])).contains(".camproj"));
     assert!(said(request("audit", "a.camproj", 9_000_000, &[])).contains("too large"));
-    assert!(said(request("machinability", "a.stl", 5, &[])).contains("STEP parts only"));
-    assert!(
-        said(request("machinability", "a.solidcraft", 5, &[]))
-            .contains("Export the design to STEP")
-    );
+    assert!(said(request("machinability", "a.stl", 5, &[])).contains("STEP and SolidCraft parts"));
     assert!(said(request("machinability", "a.step", 11_000_000, &[])).contains("too large"));
     let mut v = request("audit", "a.camproj", 5, &[]);
     v["data"]["resolved"]["attachments"]["a1"]["url"] = json!("https://evil.example/a.camproj");
@@ -189,6 +185,27 @@ fn machinability_reports_a_reader_failure_in_one_line() {
     let t = text(&sent);
     assert!(
         t.contains("could not analyze") && t.contains("not kept"),
+        "{t}"
+    );
+    assert_eq!(t.matches('\n').count(), 0, "one line of the error: {t}");
+}
+
+#[test]
+fn machinability_sends_a_solidcraft_file_to_solidcraft_headless() {
+    // Whether or not SolidCraft is on the host, an invalid design fails in one line that names
+    // SolidCraft (MACHINABILITY_SOLIDCRAFT is not set here). The success path needs SolidCraft;
+    // see the machinability crate's tests/solidcraft.rs (MACHINABILITY_SOLIDCRAFT_TESTS=1).
+    let (app, calls, sent) = jobs_app(b"not a design", Arc::new(Inline));
+    let r = body(&send(
+        &app,
+        &request("machinability", "a.solidcraft", 12, &[]),
+        0,
+    ));
+    assert_eq!(r["type"], 5);
+    assert_eq!(calls.load(Ordering::SeqCst), 1);
+    let t = text(&sent);
+    assert!(
+        t.contains("could not analyze") && t.contains("SolidCraft"),
         "{t}"
     );
     assert_eq!(t.matches('\n').count(), 0, "one line of the error: {t}");
