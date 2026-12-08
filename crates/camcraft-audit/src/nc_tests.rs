@@ -6,8 +6,10 @@ fn moves_feed_and_operations_are_read() {
         "%\nO0001 (VMC)\nG21\n(OPERATION: Pocket1 - POCKET - G54)\nG90 G17 G94\nG00 Z27.\nG01 X5. Y0. Z9. F800.\nG03 X9. Y0. I2. F800.\nM30\n",
     );
     assert_eq!(p.number.as_deref(), Some("0001"));
-    assert_eq!(p.sections, ["Pocket1"]);
-    assert!(!p.rotary && !p.inch);
+    // The whole text after `OPERATION:` is the section: the operation's own
+    // name may hold a `" - "`, so the reader keeps it whole.
+    assert_eq!(p.sections, ["Pocket1 - POCKET - G54"]);
+    assert!(!p.rotary && p.units == Some(Unit::Millimeter));
     // The first block (G00 Z27.) establishes the position; the two
     // blocks after it are the moves.
     assert_eq!(p.moves.len(), 2);
@@ -29,7 +31,7 @@ fn a_home_move_ends_the_position() {
 #[test]
 fn rotary_words_and_inches_are_seen() {
     let p = read("G20\nG01 X1. A90. F5.\n");
-    assert!(p.rotary && p.inch);
+    assert!(p.rotary && p.units == Some(Unit::Inch));
 }
 
 #[test]
@@ -139,4 +141,37 @@ fn inverse_time_feed_is_not_exact() {
     // G93 reads F as the inverse of the move's minutes, not mm/min: the
     // posted times would be wrong, so the program is not exact.
     assert!(!read("G93\nG00 X0. Y0. Z5.\nG01 X10. F2.\n").exact);
+}
+
+#[test]
+fn units_are_modal_and_the_last_stated_wins() {
+    assert_eq!(
+        read("G21 G90\nG01 X1. F100.\n").units,
+        Some(Unit::Millimeter)
+    );
+    let p = read("G21\nG20\nG01 X1. F100.\n");
+    assert_eq!(p.units, Some(Unit::Inch));
+    // A program that states neither leaves the control's default in place.
+    assert_eq!(read("G90\nG01 X1. F100.\n").units, None);
+}
+
+#[test]
+fn an_operation_name_with_a_dash_is_kept_whole() {
+    // The catalog writes `(OPERATION: Name - TYPE - G54)`; a name that
+    // itself holds a `" - "` must not be cut at the first one.
+    let p = read("(OPERATION: Face - Slot - POCKET - G54)\nG00 X1. Y1. Z1.\nG01 X2. F100.\n");
+    assert_eq!(p.sections, ["Face - Slot - POCKET - G54"]);
+    assert_eq!(p.moves[0].op.as_deref(), Some("Face - Slot - POCKET - G54"));
+}
+
+#[test]
+fn a_g91_block_that_establishes_the_first_position_is_not_exact() {
+    // In G91 the first position block reads as an increment from nowhere:
+    // the reader cannot place it, so the program is not exact and the
+    // posted checks stay off for it.
+    let p = read("G91\nG00 X5. Y0. Z0.\nG01 X5. F100.\n");
+    assert!(!p.exact);
+    // The same program in G90 is exact.
+    let p = read("G90\nG00 X5. Y0. Z0.\nG01 X5. F100.\n");
+    assert!(p.exact);
 }

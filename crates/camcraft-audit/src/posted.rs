@@ -10,7 +10,7 @@ use findings::{Finding, Severity};
 
 use crate::audit_project::{Spec, build};
 use crate::heights::Frames;
-use crate::nc::{NcMove, Program};
+use crate::nc::{NcMove, Program, Unit};
 
 /// The operation kinds the posted checks judge: 3-axis milling. Any other
 /// kind (turning, EDM, multi-axis, probing) turns the time and retract
@@ -69,15 +69,29 @@ pub fn check(
     prog: &Program,
     frames: &Frames,
     ops: &[OpHeights],
+    project_units: Option<Unit>,
+    project_program: Option<u32>,
 ) -> Vec<Finding> {
     let mut out: Vec<Finding> = Vec::new();
+    out.extend(crate::program_checks::check(
+        label,
+        nc_label,
+        prog,
+        ops,
+        project_units,
+        project_program,
+    ));
     for op in ops {
-        if !prog.sections.iter().any(|s| s == &op.name) {
+        if !prog
+            .sections
+            .iter()
+            .any(|s| crate::program_checks::section_matches(s, &op.name))
+        {
             out.push(nc(build(label, missing_section(&op.name)), nc_label));
         }
     }
     if prog.rotary
-        || prog.inch
+        || prog.units == Some(Unit::Inch)
         || !prog.exact
         || frames.stock.is_none()
         || frames.multi_wcs
@@ -204,11 +218,10 @@ fn retract(
 ) -> Option<Finding> {
     let mut first: Option<&NcMove> = None;
     let mut count = 0usize;
-    for m in prog
-        .moves
-        .iter()
-        .filter(|m| m.op.as_deref() == Some(op.name.as_str()))
-    {
+    for m in prog.moves.iter().filter(|m| {
+        m.op.as_deref()
+            .is_some_and(|section| crate::program_checks::section_matches(section, &op.name))
+    }) {
         if !m.rapid || m.to[2] - m.from[2] <= SLACK {
             continue;
         }

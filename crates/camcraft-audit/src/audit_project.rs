@@ -79,8 +79,9 @@ pub fn audit(text: &str, label: &str, nc: Option<(&str, &str)>) -> Result<Vec<Fi
         .filter_map(|e| Some((e["name"].as_str()?, &e["tool"])))
         .collect();
     let frames = Frames::new(entities);
+    let machine = crate::machine::Machine::from_doc(&doc);
     let mut out = Vec::new();
-    let mut used: Vec<&str> = Vec::new();
+    let mut used: BTreeMap<&str, usize> = BTreeMap::new();
     let mut op_heights: Vec<OpHeights> = Vec::new();
     for e in entities.iter().filter(|e| kind(e, "operation")) {
         let op = e["name"].as_str().unwrap_or("(unnamed operation)");
@@ -97,11 +98,14 @@ pub fn audit(text: &str, label: &str, nc: Option<(&str, &str)>) -> Result<Vec<Fi
             if let Some(tool) = e["operation"]["tool"].as_str().and_then(|t| tools.get(t)) {
                 out.extend(reach(label, op, kind, p, tool, &frames));
             }
+            if let Some(m) = &machine {
+                out.extend(m.check_op(label, op, p));
+            }
         }
         let Some(tool_name) = e["operation"]["tool"].as_str() else {
             continue;
         };
-        used.push(tool_name);
+        *used.entry(tool_name).or_default() += 1;
         match tools.get(tool_name) {
             None => out.push(build(label, missing_tool(op, tool_name))),
             Some(tool) => {
@@ -113,11 +117,15 @@ pub fn audit(text: &str, label: &str, nc: Option<(&str, &str)>) -> Result<Vec<Fi
         }
     }
     for (name, tool) in &tools {
-        out.extend(check_tool(label, name, tool, used.contains(name)));
+        out.extend(check_tool(label, name, tool, used.contains_key(name)));
         out.extend(crate::speeds::check_tool(label, name, tool));
     }
     out.extend(duplicate_numbers(label, &tools));
-    out.extend(crate::setup_ops::check(label, entities));
+    if let Some(m) = &machine {
+        out.extend(m.check_tools(label, &tools));
+    }
+    out.extend(crate::tool_notes::check(label, &tools, &used));
+    out.extend(crate::setup_ops::check(label, entities, &doc));
     out.extend(crate::sanity::check(label, entities, &frames));
     if let Some((nc_text, nc_label)) = nc {
         let prog = crate::nc::read(nc_text);
@@ -127,6 +135,8 @@ pub fn audit(text: &str, label: &str, nc: Option<(&str, &str)>) -> Result<Vec<Fi
             &prog,
             &frames,
             &op_heights,
+            crate::program_checks::project_units(&doc),
+            crate::program_checks::project_program(&doc),
         ));
     }
     out.sort_by_key(|f| (f.severity, f.rule_id.clone()));
