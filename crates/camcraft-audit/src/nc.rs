@@ -257,7 +257,13 @@ fn note_operation(txt: &str, sections: &mut Vec<String>, op: &mut Option<String>
     let Some(rest) = txt.trim().strip_prefix("OPERATION:") else {
         return;
     };
-    let name = rest.trim().to_string();
+    // A trailing " -" is the dash with an empty comment after it: the
+    // section is then the name alone, and the comment check reads it as a
+    // missing comment rather than a name that matches no operation.
+    let mut name = rest.trim().to_string();
+    if let Some(stripped) = name.strip_suffix(" -") {
+        name = stripped.trim_end().to_string();
+    }
     if name.is_empty() {
         return;
     }

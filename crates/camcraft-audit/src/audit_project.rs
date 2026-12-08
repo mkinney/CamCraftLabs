@@ -124,7 +124,6 @@ pub fn audit(text: &str, label: &str, nc: Option<(&str, &str)>) -> Result<Vec<Fi
     if let Some(m) = &machine {
         out.extend(m.check_tools(label, &tools));
     }
-    out.extend(crate::tool_notes::check(label, &tools, &used));
     out.extend(crate::setup_ops::check(label, entities, &doc));
     out.extend(crate::sanity::check(label, entities, &frames));
     if let Some((nc_text, nc_label)) = nc {

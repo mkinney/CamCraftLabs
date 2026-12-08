@@ -38,6 +38,16 @@ pub(crate) fn section_matches(section: &str, op: &str) -> bool {
             .is_some_and(|rest| rest.starts_with(" - "))
 }
 
+/// The operation a posted section belongs to: the project operation with
+/// the longest name the section matches. A short name that is a prefix of a
+/// longer one (`Pocket` against `Pocket - Deep`) does not take the longer
+/// one's section: that would hide the missing cut of the shorter name.
+pub(crate) fn section_owner<'a>(section: &str, ops: &'a [OpHeights]) -> Option<&'a OpHeights> {
+    ops.iter()
+        .filter(|op| section_matches(section, &op.name))
+        .max_by_key(|op| op.name.len())
+}
+
 /// The text a posted section carries after the operation's name, when it has
 /// one. `None` is a section that is only the name.
 fn section_comment<'a>(section: &'a str, op: &str) -> Option<&'a str> {
@@ -70,7 +80,11 @@ pub fn check(
         out.push(nc(build(label, program_number(project, posted)), nc_label));
     }
     for op in ops {
-        let Some(section) = prog.sections.iter().find(|s| section_matches(s, &op.name)) else {
+        let Some(section) = prog
+            .sections
+            .iter()
+            .find(|s| section_owner(s, ops).is_some_and(|owner| owner.name == op.name))
+        else {
             continue;
         };
         if section_comment(section, &op.name).is_none_or(str::is_empty) {

@@ -82,11 +82,9 @@ pub fn check(
         project_program,
     ));
     for op in ops {
-        if !prog
-            .sections
-            .iter()
-            .any(|s| crate::program_checks::section_matches(s, &op.name))
-        {
+        if !prog.sections.iter().any(|s| {
+            crate::program_checks::section_owner(s, ops).is_some_and(|owner| owner.name == op.name)
+        }) {
             out.push(nc(build(label, missing_section(&op.name)), nc_label));
         }
     }
@@ -213,14 +211,17 @@ fn retract(
     nc_label: &str,
     prog: &Program,
     frames: &Frames,
+    ops: &[OpHeights],
     op: &OpHeights,
     cz: f64,
 ) -> Option<Finding> {
     let mut first: Option<&NcMove> = None;
     let mut count = 0usize;
     for m in prog.moves.iter().filter(|m| {
-        m.op.as_deref()
-            .is_some_and(|section| crate::program_checks::section_matches(section, &op.name))
+        m.op.as_deref().is_some_and(|section| {
+            crate::program_checks::section_owner(section, ops)
+                .is_some_and(|owner| owner.name == op.name)
+        })
     }) {
         if !m.rapid || m.to[2] - m.from[2] <= SLACK {
             continue;
@@ -262,7 +263,7 @@ fn retracts(
         .filter(|o| !o.has_retract)
         .filter_map(|o| {
             o.clearance
-                .and_then(|cz| retract(label, nc_label, prog, frames, o, cz))
+                .and_then(|cz| retract(label, nc_label, prog, frames, ops, o, cz))
         })
         .collect()
 }

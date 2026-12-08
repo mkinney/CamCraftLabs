@@ -87,11 +87,7 @@ pub fn check(label: &str, entities: &[Value], doc: &Value) -> Vec<Finding> {
     // `setup` says which one it runs in, and only operations of the same
     // setup are compared (one with no setup is left out, never guessed).
     let setups: Vec<&Value> = entities.iter().filter(|e| kind_of(e) == "setup").collect();
-    if setups.len() <= 1 {
-        out.extend(order(label, &ops, false));
-    } else {
-        out.extend(order(label, &ops, true));
-    }
+    out.extend(order(label, &ops, setups.len() > 1));
     out
 }
 
@@ -104,11 +100,26 @@ pub fn check(label: &str, entities: &[Value], doc: &Value) -> Vec<Finding> {
 /// (`per_op_files`, or `between_setups` = `"file-per-setup"`) never share a
 /// program, and the rule stays off for them.
 fn work_offset_conflict(label: &str, entities: &[Value], doc: &Value) -> Vec<Finding> {
-    if doc["per_op_files"].as_bool() == Some(true)
-        || doc["post_options"]["between_setups"].as_str() == Some("file-per-setup")
-    {
+    // The severity reads the stop the post writes between setups:
+    // `"continue"` runs the whole program into the next setup with no stop
+    // (a refusal); CamCraft's default `"pause"` (M0) and `"optional-stop"`
+    // (M1) stop the program there, where the operator re-clamps and can set
+    // the work offset again (a note).
+    let between = doc["post_options"]["between_setups"].as_str();
+    if doc["per_op_files"].as_bool() == Some(true) || between == Some("file-per-setup") {
         return Vec::new();
     }
+    let (severity, why) = if between == Some("continue") {
+        (
+            Severity::WillFail,
+            "One combined program runs every setup against one work offset with no stop between them; when the part sits differently in two setups at the same offset, the second setup's coordinates cut against an origin that is not its own.".to_string(),
+        )
+    } else {
+        (
+            Severity::Note,
+            "The program stops between setups (CamCraft's default `pause`, M0, or `optional-stop`, M1), so the operator re-clamps and can set the work offset again at the stop; if the offset is not set again there, the second setup's coordinates cut against an origin that is not its own.".to_string(),
+        )
+    };
     let setups: Vec<&Value> = entities.iter().filter(|e| kind_of(e) == "setup").collect();
     if setups.len() < 2 {
         return Vec::new();
@@ -131,10 +142,10 @@ fn work_offset_conflict(label: &str, entities: &[Value], doc: &Value) -> Vec<Fin
                     let bn = b["name"].as_str().unwrap_or("(unnamed setup)");
                     out.push(build(label, Spec {
                         rule: "PRJ-SET-05",
-                        severity: Severity::WillFail,
+                        severity,
                         what: format!("setups `{an}` and `{bn}` post at {word} but the part sits differently in them"),
                         detail: format!("setups {an}, {bn}"),
-                        why: "One combined program runs every setup against one work offset; when the part sits differently in two setups at the same offset, the second setup's coordinates cut against an origin that is not its own.".into(),
+                        why: why.clone(),
                         values: Some((format!("both at {word}"), "one setup per posted offset word".into())),
                         fixes: vec![
                             ("Give one of the setups its own work offset.", "The control's offset table carries one more entry."),

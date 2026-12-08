@@ -17,5 +17,4 @@ pub mod rpc;
 mod sanity;
 mod setup_ops;
 mod speeds;
-mod tool_notes;
 pub mod tools;

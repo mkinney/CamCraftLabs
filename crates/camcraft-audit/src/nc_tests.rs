@@ -162,6 +162,11 @@ fn an_operation_name_with_a_dash_is_kept_whole() {
     let p = read("(OPERATION: Face - Slot - POCKET - G54)\nG00 X1. Y1. Z1.\nG01 X2. F100.\n");
     assert_eq!(p.sections, ["Face - Slot - POCKET - G54"]);
     assert_eq!(p.moves[0].op.as_deref(), Some("Face - Slot - POCKET - G54"));
+    // A trailing " -" is the dash with an empty comment after it: the
+    // section is then the name alone, and the comment check reads it as a
+    // missing comment.
+    let p = read("(OPERATION: Pocket1 - )\nG00 X1. Y1. Z1.\nG01 X2. F100.\n");
+    assert_eq!(p.sections, ["Pocket1"]);
 }
 
 #[test]

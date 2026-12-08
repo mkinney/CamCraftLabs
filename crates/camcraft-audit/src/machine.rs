@@ -2,8 +2,12 @@
 //! speed, axis feed and tool-number range. Provenance: our own checks on the
 //! project's own machine data; the file layout is read from CamCraft's catalog
 //! projects (`machine.machine` with `spindle_min`, `spindle_max`, `axes`,
-//! `tool_count`). A project that mounts no machine, or a machine that states
-//! no limit, is left alone: the limit is never guessed.
+//! `max_tool_number`). The tool-number limit is `max_tool_number`, the
+//! machine file's `tooling.max_tool_number` - the highest number the
+//! control's tool table holds (CamCraft #4087, recorded in #5614); the
+//! machine's `tool_count` is the changer's capacity, not the number range,
+//! and the audit does not read it. A project that mounts no machine, or a
+//! machine that states no limit, is left alone: the limit is never guessed.
 
 use std::collections::BTreeMap;
 
@@ -17,7 +21,7 @@ use crate::audit_project::{Spec, build, is_cutter, number};
 pub struct Machine {
     spindle_min: Option<f64>,
     spindle_max: Option<f64>,
-    tool_count: Option<i64>,
+    max_tool_number: Option<i64>,
     linear_feed: Option<f64>,
     plunge_feed: Option<f64>,
 }
@@ -47,7 +51,7 @@ impl Machine {
         Some(Machine {
             spindle_min: number(machine, "spindle_min"),
             spindle_max: number(machine, "spindle_max"),
-            tool_count: machine["tool_count"].as_i64(),
+            max_tool_number: machine["max_tool_number"].as_i64(),
             linear_feed,
             plunge_feed,
         })
@@ -57,18 +61,18 @@ impl Machine {
     pub fn check_tools(&self, label: &str, tools: &BTreeMap<&str, &Value>) -> Vec<Finding> {
         let mut out = Vec::new();
         for (name, tool) in tools {
-            if let Some(count) = self.tool_count
+            if let Some(max) = self.max_tool_number
                 && let Some(n) = tool["number"].as_i64()
-                && (n < 1 || n > count)
+                && (n < 1 || n > max)
             {
                 out.push(build(label, Spec {
                     rule: "PRJ-TOOL-06",
                     severity: Severity::WillFail,
-                    what: format!("tool `{name}` has number T{n}, outside the machine's 1 to {count}"),
+                    what: format!("tool `{name}` has number T{n}, outside the machine's tool table's 1 to {max}"),
                     detail: format!("tool {name}"),
-                    why: "The control picks a tool from its magazine by number; a number outside the magazine calls a pocket that is not there or the wrong tool.".into(),
-                    values: Some((format!("T{n}"), format!("1 to {count}"))),
-                    fixes: vec![("Give the tool a number the machine has.", "The program and the magazine list change with the number.")],
+                    why: "The control calls a tool by its number from its tool table; a number outside the table's stated range has no entry there, so the call cannot run.".into(),
+                    values: Some((format!("T{n}"), format!("1 to {max}"))),
+                    fixes: vec![("Give the tool a number the machine's tool table holds.", "The program and the tool list change with the number.")],
                 }));
             }
             if is_cutter(tool)

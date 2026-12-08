@@ -1,12 +1,13 @@
 //! Seeded faults for the rules that read the project's machine, its setups
 //! and its posted program against the project: PRJ-TOOL-06 (tool number in
-//! the machine's range), PRJ-FS-04 (rpm in the spindle range), PRJ-FS-05
-//! (feeds against the axis limits), PRJ-TOOL-07 (a smaller unused tool for
-//! a tool used once), PRJ-SET-05 (two setups at one work offset), the
+//! the machine's tool-table range), PRJ-FS-04 (rpm in the spindle range),
+//! PRJ-FS-05 (feeds against the axis limits), PRJ-SET-05 (two setups at one
+//! work offset, its severity reading the stop between setups), the
 //! setup-aware PRJ-OPS-02, and the posted-program comparisons PRJ-SET-06,
 //! PRJ-DOC-02 and PRJ-DOC-03.
 
 use camcraft_audit::audit_project::audit;
+use findings::Severity;
 use serde_json::{Value, json};
 
 fn tool(name: &str, number: i64) -> Value {
@@ -31,7 +32,8 @@ fn with_machine(entities: Vec<Value>) -> Value {
     entities.push(stock());
     json!({ "version": 88,
         "machine": { "path": "built-in: test", "machine": {
-            "model": "Test", "spindle_min": 100.0, "spindle_max": 12000.0, "tool_count": 12,
+            "model": "Test", "spindle_min": 100.0, "spindle_max": 12000.0,
+            "tool_count": 12, "max_tool_number": 12,
             "axes": [
                 { "name": "X", "feed": 4000.0 },
                 { "name": "Y", "feed": 4000.0 },
@@ -49,13 +51,13 @@ fn rules_of(doc: Value, nc: Option<(&str, &str)>) -> Vec<String> {
 }
 
 #[test]
-fn a_tool_number_outside_the_machine_range_is_reported() {
+fn a_tool_number_outside_the_tool_table_is_reported() {
     let ids = rules_of(
         with_machine(vec![op("A", "EM6", 1200.0), tool("EM6", 20)]),
         None,
     );
     assert_eq!(ids, ["PRJ-TOOL-06"]);
-    // A number the machine has is clean, and so is a project with no machine.
+    // A number the tool table holds is clean.
     assert!(
         rules_of(
             with_machine(vec![op("A", "EM6", 1200.0), tool("EM6", 12)]),
@@ -63,6 +65,16 @@ fn a_tool_number_outside_the_machine_range_is_reported() {
         )
         .is_empty()
     );
+    // A machine that states no tool-table maximum states nothing, whatever
+    // its changer capacity (`tool_count`) is: the capacity counts the tools
+    // the changer holds, it is not the number range.
+    let mut doc = with_machine(vec![op("A", "EM6", 1200.0), tool("EM6", 20)]);
+    doc["machine"]["machine"]
+        .as_object_mut()
+        .unwrap()
+        .remove("max_tool_number");
+    assert!(rules_of(doc, None).is_empty());
+    // A project with no machine states nothing.
     let mut doc = with_machine(vec![op("A", "EM6", 1200.0), tool("EM6", 20)]);
     doc.as_object_mut().unwrap().remove("machine");
     assert!(rules_of(doc, None).is_empty());
@@ -104,33 +116,6 @@ fn a_feed_above_the_machine_limit_is_reported() {
             None
         )
         .is_empty()
-    );
-}
-
-#[test]
-fn a_smaller_unused_tool_is_a_note_on_the_tool_used_once() {
-    let mut small = tool("EM3", 2);
-    small["tool"]["diameter"] = json!(3.0);
-    let ids = rules_of(
-        json!({ "version": 88, "entities": [op("A", "EM6", 1200.0), tool("EM6", 1), small, stock()] }),
-        None,
-    );
-    assert_eq!(ids, ["PRJ-TOOL-03", "PRJ-TOOL-07"]);
-    // A tool used twice draws no note, and a larger unused tool neither.
-    let ids = rules_of(
-        json!({ "version": 88, "entities": [
-            op("A", "EM6", 1200.0), op("B", "EM6", 1200.0), tool("EM6", 1), small, stock()] }),
-        None,
-    );
-    assert_eq!(ids, ["PRJ-TOOL-03"]);
-    let mut big = tool("EM8", 2);
-    big["tool"]["diameter"] = json!(8.0);
-    assert_eq!(
-        rules_of(
-            json!({ "version": 88, "entities": [op("A", "EM6", 1200.0), tool("EM6", 1), big, stock()] }),
-            None,
-        ),
-        ["PRJ-TOOL-03"]
     );
 }
 
@@ -184,6 +169,73 @@ fn two_setups_at_one_work_offset_with_different_placements() {
         rules_of(json!({ "version": 88, "entities": entities }), None),
         ["PRJ-SET-05"]
     );
+}
+
+#[test]
+fn the_work_offset_conflict_is_a_note_when_the_post_stops_between_setups() {
+    fn doc_with_between(between: Option<&str>) -> Value {
+        let mut entities = vec![op("A", "EM6", 1200.0), tool("EM6", 1), stock()];
+        entities.push(setup("S1", [0.0, 0.0, 0.0], "G54"));
+        entities.push(setup("S2", [10.0, 0.0, 0.0], "G54"));
+        let mut doc = json!({ "version": 88, "entities": entities });
+        if let Some(word) = between {
+            doc["post_options"]["between_setups"] = json!(word);
+        }
+        doc
+    }
+    let severities = |doc: Value| {
+        audit(&doc.to_string(), "p.camproj", None)
+            .unwrap()
+            .into_iter()
+            .filter(|f| f.rule_id == "PRJ-SET-05")
+            .map(|f| f.severity)
+            .collect::<Vec<_>>()
+    };
+    // CamCraft's post pauses between setups by default (M0), and
+    // `optional-stop` stops there too (M1): at the stop the operator
+    // re-clamps and can set the work offset again, so the conflict is a
+    // note.
+    assert_eq!(severities(doc_with_between(None)), [Severity::Note]);
+    assert_eq!(
+        severities(doc_with_between(Some("pause"))),
+        [Severity::Note]
+    );
+    assert_eq!(
+        severities(doc_with_between(Some("optional-stop"))),
+        [Severity::Note]
+    );
+    // `continue` runs the whole program into the next setup with no stop:
+    // the second setup's coordinates cut against an origin that is not its
+    // own - a refusal.
+    assert_eq!(
+        severities(doc_with_between(Some("continue"))),
+        [Severity::WillFail]
+    );
+    // One file per setup never shares a program: the rule stays off.
+    assert!(severities(doc_with_between(Some("file-per-setup"))).is_empty());
+}
+
+#[test]
+fn two_setups_at_one_offset_naming_work_offsets_at_different_translations() {
+    // The setups sit identically themselves and pick the same word; the
+    // difference is in the two work-offset entities they name (the seeded
+    // fault for this branch: compare the entities' translations, never the
+    // names alone).
+    let mut entities = vec![op("A", "EM6", 1200.0), tool("EM6", 1), stock()];
+    entities.push(json!({ "name": "WCS1", "kind": "wcs", "translation": [0.0, 0.0, 0.0] }));
+    entities.push(json!({ "name": "WCS2", "kind": "wcs", "translation": [5.0, 0.0, 0.0] }));
+    let mut s1 = setup("S1", [0.0, 0.0, 0.0], "G54");
+    s1["setup"]["wcs"] = json!("WCS1");
+    let mut s2 = setup("S2", [0.0, 0.0, 0.0], "G54");
+    s2["setup"]["wcs"] = json!("WCS2");
+    entities.push(s1);
+    entities.push(s2);
+    let mut doc = json!({ "version": 88, "entities": entities });
+    assert_eq!(rules_of(doc.clone(), None), ["PRJ-SET-05"]);
+    // The same translation in both entities is clean: the setups then sit
+    // the same however they are named.
+    doc["entities"][4]["translation"] = json!([0.0, 0.0, 0.0]);
+    assert!(rules_of(doc, None).is_empty());
 }
 
 #[test]
@@ -287,4 +339,35 @@ fn an_operation_section_without_its_comment_is_reported() {
     );
     // The catalog's own shape - name, type and work offset - is clean.
     assert!(rules_of(doc_with(json!({})), Some((PROGRAM, "p.nc"))).is_empty());
+}
+
+#[test]
+fn a_shorter_operation_name_does_not_take_a_longer_names_section() {
+    let entities = vec![
+        op("Pocket", "EM6", 600.0),
+        op("Pocket - Deep", "EM6", 600.0),
+        tool("EM6", 1),
+        stock(),
+    ];
+    let doc = json!({ "version": 88, "entities": entities });
+    // The program posts only the longer operation's section: the shorter
+    // operation's cut is missing (PRJ-NC-01), and the section is the longer
+    // operation's own, so its comment check stays clean.
+    let prog =
+        "(OPERATION: Pocket - Deep - POCKET - G54)\nG00 X0. Y0. Z5.\nG01 X5. Y0. Z5. F600.\n";
+    assert_eq!(rules_of(doc.clone(), Some((prog, "p.nc"))), ["PRJ-NC-01"]);
+    // Both operations posted: clean.
+    let both = "(OPERATION: Pocket - POCKET - G54)\n(OPERATION: Pocket - Deep - POCKET - G54)\nG00 X0. Y0. Z5.\nG01 X5. Y0. Z5. F600.\n";
+    assert!(rules_of(doc, Some((both, "p.nc"))).is_empty());
+}
+
+#[test]
+fn an_empty_comment_after_the_dash_is_reported_as_a_missing_comment() {
+    // The post writes "name - comment"; an empty comment leaves "name -".
+    // The reader trims it to the name, so the comment check reports it.
+    let prog = "(OPERATION: Pocket1 - )\nG00 X0. Y0. Z5.\nG01 X5. Y0. Z5. F600.\n";
+    assert_eq!(
+        rules_of(doc_with(json!({})), Some((prog, "p.nc"))),
+        ["PRJ-DOC-03"]
+    );
 }
