@@ -100,8 +100,8 @@ jobs:
             exit 1
           fi
           jq -e '
-            [.nc.findings[] | select(
-              .kind == "AxisMismatch" and
+            [.[0].nc.findings[] | select(
+              .kind == "axis_mismatch" and
               .line == 14 and
               .op == "Front pocket" and
               .depth > 9.9 and .depth < 10.1
@@ -125,8 +125,8 @@ jobs:
             exit 1
           fi
           jq -e '
-            [.nc.findings[] | select(
-              .kind == "Gouge" and .line == 45
+            [.[0].nc.findings[] | select(
+              .kind == "gouge" and .line == 45
             )] | length >= 1
           ' "$OUT/rotated-gouge.json" > /dev/null
           grep -F 'CLCHECK-GOUGE' "$OUT/rotated-gouge.txt" > /dev/null
