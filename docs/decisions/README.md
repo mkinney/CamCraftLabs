@@ -83,3 +83,4 @@ One PR, one file. A review fix on the same PR edits that PR's file, never the fi
 | CamCraftLabs#2 | ncfacts full export: 92 more controls in 7 batches, pilot audit rules, one decision file per batch | [2-ncfacts-batch-1.md](2-ncfacts-batch-1.md) |
 | CamCraftLabs#2 | ncfacts merge CLI: claims unioned by key, disagreements flagged and kept, coverage per control | [2-ncfacts-merge.md](2-ncfacts-merge.md) |
 | CamCraftLabs#107 | First two accepted support reports (Tormach PathPilot, CamCraftLabs#107 and CamCraftLabs#109, Silver), status row moved to measured part | [107-first-support-reports.md](107-first-support-reports.md) |
+| CamCraftLabs#5 | Council 2026-12-06 outcome report for both councils (CamCraftLabs#5, CamCraftLabs#28): DONE, FILED or DROPPED for each idea, five new issues, process ideas left to the CamCraft maintainer | [5-council-outcome.md](5-council-outcome.md) |
