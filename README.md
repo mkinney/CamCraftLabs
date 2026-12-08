@@ -19,7 +19,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`mutation-check`](#mutation-check) | Asks whether the tests of a CamCraft PR would notice a wrong changed line | Merged (CamCraftLabs#55) |
 | [`hygiene`](#hygiene) | Links, spelling, licences, advisories and semver checks over a CamCraft ref | Merged, with a [baseline report](docs/hygiene-baseline.md) (CamCraftLabs#56) |
 | [`refs`, `formulas`](#refs-and-formulas) | Open-access references and published formulas as data, with a crate and a harness against CamCraft's functions | Done for references (BibTeX, RIS, PDF and CSL-JSON import; BibTeX and CSL-JSON export; merge; audit in CI) and the bring-your-own-library guide (CamCraftLabs#20, CamCraftLabs#94) |
-| [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill | First check set, picture and local page; no interactive web page yet (CamCraftLabs#33) |
+| [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill | First check set, picture, local page and SolidCraft input; no interactive web page yet (CamCraftLabs#33, #97) |
 | [`review-card`, `review-tui`](#review-card-and-review-tui) | Evidence card of a CamCraft PR and a terminal UI for merge decisions | Part 1 and a dry-run TUI merged (CamCraftLabs#31) |
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) | Live: [craftydevs.org/camcraft/labs/support/](https://craftydevs.org/camcraft/labs/support/) (evaluation build; CamCraftLabs#39, CamCraftLabs#88) |
 | [`support-status`](#support-status) | Where each post and machine stands, and how a user can help | Merged, part of the support page (CamCraftLabs#40) |
@@ -109,7 +109,7 @@ Print a saved JSON report with `cargo run -p findings -- text report.json` (or `
 
 ### machinability
 
-Reads a part (STEP, through an OpenCascade container) and reports a score, the number of setups and findings in the shared form. Build the reader once with `docker build -t camcraftlabs-step-reader tools/step-reader`, then:
+Reads a part (STEP through an OpenCascade container, or a SolidCraft design through SolidCraft headless) and reports a score, the number of setups and findings in the shared form. Build the reader once with `docker build -t camcraftlabs-step-reader tools/step-reader`, then:
 
 ```sh
 cargo build --release -p machinability
@@ -129,7 +129,7 @@ deep_hole.step, hole D4.00 at (0.0, 0.0, 18.0): costly [MACH-HOLE-DEEP] Deep hol
         trade-off: The shape changes.
 ```
 
-Rules, settings, score and test parts: [`docs/machinability.md`](docs/machinability.md). Not done yet: the web page, `.solidcraft` input, small-feature checks.
+Rules, settings, score and test parts: [`docs/machinability.md`](docs/machinability.md). Not done yet: the interactive browser page (CamCraftLabs#97 item 2, PR #138 in review) and the page numbers of the rule sources, which need the owner's books (CamCraftLabs#97 item 5).
 
 Rules can also be generated from verified `ncfacts` claims (CamCraftLabs#8): `nc-lint gen rules/generated/spec/<control>.toml > rules/generated/<control>.toml` writes them, each rule keeps the claims it comes from, and `nc-lint drift --rules rules/generated/<control>.toml` fails when a claim is gone or changed. The generated sets cover all 20 hand-written pilot rules (Haas NGC mill, FANUC 0i-F) and 10 of the 26 LinuxCNC rules. See the slice decision files `docs/decisions/8-rules-from-ncfacts*.md`.
 
@@ -255,10 +255,10 @@ An HTTP interactions endpoint for a Discord bot (no gateway connection). It chec
 | `/nclint <file> <control>` | Lints an attached program; findings in the CamCraftLabs#34 form; the file is not kept | nc-lint, CamCraftLabs#34 (form merged, issue open) | Ready |
 | `/helpwanted [type] [capability] [control]` | Open help asks that match, with the time each takes | CamCraftLabs#40 (closed) | Ready |
 | `/report [post] [feature]`, `/ican-help [control]` | A link to the report form or the "I can help" form, with the pick lists filled in | CamCraftLabs#39, CamCraftLabs#40 | Ready |
-| `/machinability <file>` | Score and findings for an attached STEP part (`.solidcraft` is not read yet); answers "working", then the result | CamCraftLabs#33 (first check set merged, issue open) | Ready; needs the STEP reader container on the host |
+| `/machinability <file>` | Score and findings for an attached STEP or SolidCraft part; answers "working", then the result | CamCraftLabs#33 (first check set merged, issue open) | Ready; needs the STEP reader container on the host, and SolidCraft for `.solidcraft` files |
 | `/audit <file>` | Project review of an attached `.camproj`; answers "working", then the result | CamCraftLabs#19 (project checks merged, issue open) | Ready |
 
-Attachments are downloaded only from Discord's own hosts (`cdn.discordapp.com`, `media.discordapp.net`, HTTPS, no redirects), held in memory, and dropped after the answer; the bot writes no file. Limits: 200 kB for `/nclint`, 10 MB for `/machinability`, 8 MiB for `/audit`. Heavy commands run on a queue of two workers with at most eight waiting jobs; a full queue answers "busy". A command whose tool is not merged is not registered; if one is called anyway, the bot says "not ready yet" (the list is empty now).
+Attachments are downloaded only from Discord's own hosts (`cdn.discordapp.com`, `media.discordapp.net`, HTTPS, no redirects), held in memory, and dropped after the answer; the bot writes no file, except that a `.solidcraft` design goes to SolidCraft headless through a temp file that is removed at once. Limits: 200 kB for `/nclint`, 10 MB for `/machinability`, 8 MiB for `/audit`. Heavy commands run on a queue of two workers with at most eight waiting jobs; a full queue answers "busy". A command whose tool is not merged is not registered; if one is called anyway, the bot says "not ready yet" (the list is empty now).
 
 ```sh
 cargo run -p discord-bot -- commands > commands.json            # the registration JSON (nothing is sent to Discord)
