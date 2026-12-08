@@ -20,6 +20,20 @@ A `.json` file in the reader form (`data/machinability/parts/*.brep.json`) is an
 
 MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?)` returns: `score`, `verdict`, `setups`, `setup_directions`, `deductions`, `report` (the findings) and `marks` (the faces and the point of each finding, in the same order, for a picture).
 
+## In the browser
+
+`crates/machinability-web` is a static page (WebAssembly) on the evaluation site: drop or choose a STEP file and get the score, the setups, the deductions, the findings and a 3D view (drag to turn, wheel to zoom). Click a finding to mark its faces; the part is drawn see-through so a hidden face shows. The file stays on your computer: the page makes no request after it loads. The same settings as the CLI are on the page (directions, smallest tool radius, stock, travel).
+
+```sh
+rustup target add wasm32-unknown-unknown
+sh crates/machinability-web/build.sh target/machinability-web     # page and example part
+cargo build --release -p machinability                             # the CLI, the reference
+node crates/machinability-web/web/test.mjs target/machinability-web target/release/machinability
+node crates/machinability-web/web/smoke.mjs target/machinability-web   # headless Chrome
+```
+
+No container is needed: a Rust STEP reader (`monstertruck-io`) and our own face mesher replace the OpenCascade reader, and give the CLI's findings on the eight test parts. Plane and cylinder faces are exact; cone, sphere, torus and freeform faces are meshed numerically and no test part has them yet. Decision: [decisions/97-step-reader.md](decisions/97-step-reader.md).
+
 ## Settings and defaults
 
 | Setting | Default | Meaning |
@@ -78,4 +92,4 @@ Tests: `cargo test -p machinability` (parts from the stored reader output, setti
 
 ## Limits
 
-Reachability is by point probes on a mesh, not by a swept tool, so it is a screen, not a proof: it does not model tool length, holder collision or tool diameter beyond the smallest-radius clearance beside walls. Thin cylindrical walls and small features and engraving are not done yet. The picture is drawn far to near without exact hidden-surface removal, and there is no interactive 3D page that takes a dropped file yet.
+Reachability is by point probes on a mesh, not by a swept tool, so it is a screen, not a proof: it does not model tool length, holder collision or tool diameter beyond the smallest-radius clearance beside walls. Thin cylindrical walls and small features and engraving are not done yet. The SVG picture is drawn far to near without exact hidden-surface removal (the web page has a depth-tested 3D view). The web page reads cone, sphere, torus and freeform faces with a numeric mesh that no test part pins yet, and does not assemble parts that a STEP assembly places by a transform.

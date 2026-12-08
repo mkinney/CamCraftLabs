@@ -1,0 +1,78 @@
+<!doctype html>
+<!-- The page of machinability web (CamCraftLabs#97): original design; the rules are our own, with their sources. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>machinability: how easy is a part to mill? Check a STEP file in your browser</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>machinability</h1>
+<p class="lead">Drop a STEP file of a part. The page rates how easy the part is to make on a 3-axis mill, lists each problem with the reason, its source and possible fixes, and marks the faces in a 3D view.</p>
+<p class="privacy"><strong>Your file stays on your computer.</strong> The STEP reader and the checks run in this page as WebAssembly. Nothing is uploaded, and the page has no tracking and no cookies.</p>
+
+<section>
+<div id="drop" class="drop">
+<label for="file">Drop a STEP file here, or choose one</label>
+<input id="file" type="file" accept=".step,.stp,.STEP,.STP">
+</div>
+<div class="settings">
+<label for="directions">Tool directions</label>
+<select id="directions">
+<option value="6">The 6 axis directions (default)</option>
+<option value="3axis">From the top only (+Z)</option>
+<option value="3+2">3+2: the 6 axes and 12 directions at 45 degrees</option>
+</select>
+<label for="radius">Smallest tool radius (mm)</label>
+<input id="radius" type="number" min="0.05" max="100" step="0.05" value="1">
+<label for="stock">Stock size X, Y, Z in mm (optional)</label>
+<input id="stock" type="text" inputmode="decimal" placeholder="for example 80, 50, 40">
+<label for="travel">Machine travel X, Y, Z in mm (optional)</label>
+<input id="travel" type="text" inputmode="decimal" placeholder="for example 300, 200, 150">
+</div>
+<div class="buttons">
+<button id="again" type="button" disabled>Check again with these settings</button>
+<button id="example" type="button">Load an example part (a T-slot that no tool reaches)</button>
+</div>
+</section>
+
+<section aria-live="polite">
+<h2>Result</h2>
+<p id="status">Loading the reader...</p>
+<div id="score" class="score" hidden>
+<p><span id="score-value" class="value"></span> <span id="verdict"></span></p>
+<p id="setups"></p>
+<table id="deductions"><thead><tr><th>Rule</th><th>Findings</th><th>Points off</th></tr></thead><tbody></tbody></table>
+</div>
+</section>
+
+<section id="view-section" hidden>
+<h2>3D view</h2>
+<canvas id="view" aria-label="3D view of the part; marked faces are coloured by the worst finding on them"></canvas>
+<p class="legend"><span class="sw unsafe"></span> unsafe <span class="sw will_fail"></span> cannot be made as designed <span class="sw costly"></span> costly <span class="sw note"></span> note <span class="sw selected"></span> faces of the chosen finding. Faces without a mark are see-through. Drag to turn, wheel to zoom, double-click to reset.</p>
+</section>
+
+<section>
+<h2>Findings</h2>
+<p class="hint">Choose a finding to see its faces in the 3D view.</p>
+<ol id="findings"></ol>
+</section>
+
+<section>
+<h2>What runs in the browser</h2>
+<p>All checks of the command-line tool run here, with the same rules and the same score: sharp inside corners, inside radii, undercuts, setups, deep and narrow pockets, thin walls, holes, and the part size against the stock and the machine travel (when you give them). The checks are the same code as the command-line tool; for the eight test parts the page gives the same findings.</p>
+<p>The STEP reader is exact for plane and cylinder faces. Cone, sphere, torus and freeform faces are meshed from the surface by a numeric search; they are not yet checked against test parts. A cylinder face that closes on itself without a seam edge is not read yet: the page then names the face. Units: millimetre, inch and metre files are read.</p>
+</section>
+
+<footer>
+<p><strong>Findings are advice, not a guarantee.</strong> A part with no findings can still be hard to make, and a finding can be wrong for your shop. The limits are rules of thumb; each one names its source.</p>
+<p>Not affiliated with any CAD, CAM or design-for-manufacturing vendor.</p>
+<p><strong>Provenance.</strong> The rules are our own words from public machining handbooks, each with its source. Nothing comes from the code, rules or output of other CAD, CAM or design-for-manufacturing software. The STEP reader is the open-source monstertruck-io crate (Apache License 2.0) and the triangulation is the spade crate (MIT or Apache License 2.0). The page is part of <a href="https://github.com/mkinney/CamCraftLabs" rel="noopener noreferrer">CamCraftLabs</a>, utilities for <a href="https://github.com/NeoTech/Camcraft" rel="noopener noreferrer">CamCraft</a>, under the Apache License 2.0.</p>
+</footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

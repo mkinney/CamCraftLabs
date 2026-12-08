@@ -19,7 +19,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`mutation-check`](#mutation-check) | Asks whether the tests of a CamCraft PR would notice a wrong changed line | Merged (CamCraftLabs#55) |
 | [`hygiene`](#hygiene) | Links, spelling, licences, advisories and semver checks over a CamCraft ref | Merged, with a [baseline report](docs/hygiene-baseline.md) (CamCraftLabs#56) |
 | [`refs`, `formulas`](#refs-and-formulas) | Open-access references and published formulas as data, with a crate and a harness against CamCraft's functions | Done for references (BibTeX, RIS, PDF and CSL-JSON import; BibTeX and CSL-JSON export; merge; audit in CI) and the bring-your-own-library guide (CamCraftLabs#20, CamCraftLabs#94) |
-| [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill | First check set, picture and local page; no interactive web page yet (CamCraftLabs#33) |
+| [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill; in the browser, drop a STEP file and see the score, the findings and the marked faces in 3D; nothing is uploaded | First check set, picture, local page and web page (evaluation build; CamCraftLabs#33, CamCraftLabs#97) |
 | [`review-card`, `review-tui`](#review-card-and-review-tui) | Evidence card of a CamCraft PR and a terminal UI for merge decisions | Part 1 and a dry-run TUI merged (CamCraftLabs#31) |
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) | Live: [craftydevs.org/camcraft/labs/support/](https://craftydevs.org/camcraft/labs/support/) (evaluation build; CamCraftLabs#39, CamCraftLabs#88) |
 | [`support-status`](#support-status) | Where each post and machine stands, and how a user can help | Merged, part of the support page (CamCraftLabs#40) |
@@ -28,7 +28,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`camcraft-nclint`, `camcraft-ncfacts`](docs/fold-in.md) | The fold-in form of `nc-lint` and `ncfacts`: two libraries that are copied into CamCraft's `crates/`, and a CI job that does the copy into a CamCraft clone and runs check, clippy and tests there | Merged when PR for CamCraftLabs#10 lands; see the [fold-in guide](docs/fold-in.md) |
 | [Model ranking by swarm role](docs/models/2026-12-06/README.md) | Which model fits which CamCraft swarm role: score 0-100, cost and time per task for 16 models in 9 roles, a recommended model and a cheap alternative per role, local models, and a [method](docs/models/2026-12-06/method.md) with scripts to rerun it. Information for choosing models, not a trust rule | Published 2026-12-06 (CamCraftLabs#61) |
 
-**Evaluation site.** `scripts/site/build.sh` builds a static site with an index of the tools that run in the browser (status computed from the issues and merged pull requests) and their pages (nc-lint web so far). CI builds and checks it; the repo owner deploys it. See [docs/evaluation-site.md](docs/evaluation-site.md) (CamCraftLabs#88).
+**Evaluation site.** `scripts/site/build.sh` builds a static site with an index of the tools that run in the browser (status computed from the issues and merged pull requests) and their pages (nc-lint web and machinability). CI builds and checks it; the repo owner deploys it. See [docs/evaluation-site.md](docs/evaluation-site.md) (CamCraftLabs#88).
 
 Other folders: [`data/`](#data) (facts, formulas, references, support, test parts and the schema) and [`docs/council/`, `docs/velocity/`](#council-reports).
 
@@ -129,7 +129,9 @@ deep_hole.step, hole D4.00 at (0.0, 0.0, 18.0): costly [MACH-HOLE-DEEP] Deep hol
         trade-off: The shape changes.
 ```
 
-Rules, settings, score and test parts: [`docs/machinability.md`](docs/machinability.md). Not done yet: the web page, `.solidcraft` input, small-feature checks.
+In the browser: `sh crates/machinability-web/build.sh` builds a static page (WebAssembly, no container) where you drop a STEP file and get the same findings with a 3D view; the file stays on your computer ([docs/machinability.md](docs/machinability.md#in-the-browser), CamCraftLabs#97).
+
+Rules, settings, score and test parts: [`docs/machinability.md`](docs/machinability.md). Not done yet: `.solidcraft` input, small-feature checks.
 
 Rules can also be generated from verified `ncfacts` claims (first slice, CamCraftLabs#8): `nc-lint gen rules/generated/spec/<control>.toml > rules/generated/<control>.toml` writes them, each rule keeps the claims it comes from, and `nc-lint drift --rules rules/generated/<control>.toml` fails when a claim is gone or changed. See `docs/decisions/8-rules-from-ncfacts.md`.
 
