@@ -152,6 +152,14 @@ fn reach_deeper_than_the_flutes() {
     e["operation"]["params"]["contour"]["bottom_z"] =
         json!({ "reference": "fixed", "offset": 0.0 });
     assert!(rules_of(vec![e, tool("EM6", 1)]).is_empty());
+    // The 3D kind at a depth past the flutes: its Z range follows a surface,
+    // so the flute length is not its reach and the rule stays silent.
+    let mut e = op("A", "EM6", 2.0, 1200.0);
+    e["operation"]["params"] = json!({ "pocket3d": {
+        "stepdown": 2.0, "feed": 1200.0,
+        "top_z": { "reference": "fixed", "offset": 20.0 },
+        "bottom_z": { "reference": "fixed", "offset": 0.0 } } });
+    assert!(rules_of(vec![e, tool("EM6", 1)]).is_empty());
 }
 
 #[test]

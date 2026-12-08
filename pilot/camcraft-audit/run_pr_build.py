@@ -15,7 +15,9 @@ usage:
 
 Writes `<out>/pr-build.json` (every finding) and `<out>/pr-build.txt` (the
 summary). The generated programs and saved copies stay in `--work` (a temp
-directory by default); they are not results. Standard library only.
+directory by default); they are not results, and a finding's `file` is
+recorded relative to `--work`, so no run records an absolute scratch path.
+Standard library only.
 """
 
 import argparse
@@ -90,6 +92,19 @@ def tool_error(result):
     return None
 
 
+def work_relative(file, work_dir):
+    """A finding's `file` recorded relative to the work directory: the work
+    directory is scratch (a temp directory by default), and a run from a home
+    directory must not commit an absolute path into the results."""
+    if not file:
+        return file
+    try:
+        rel = os.path.relpath(file, work_dir)
+    except ValueError:
+        return file
+    return rel if not rel.startswith(os.pardir + os.sep) and rel != os.pardir else file
+
+
 def run_project(cli, audit, project, projects_dir, work_dir, control):
     """One project through CamCraft and back through the audit server."""
     rel = os.path.relpath(project, projects_dir)
@@ -120,16 +135,16 @@ def run_project(cli, audit, project, projects_dir, work_dir, control):
         return out
     if out["post"]["ok"]:
         nc = audit.tool("audit_nc", {"control": control, "path": nc_path})
-        out["audit_nc"] = audit_result(nc)
+        out["audit_nc"] = audit_result(nc, work_dir)
     args = {"path": saved}
     if out["post"]["ok"]:
         args["nc"] = nc_path
     audited = audit.tool("audit_project", args)
-    out["audit_project"] = audit_result(audited)
+    out["audit_project"] = audit_result(audited, work_dir)
     return out
 
 
-def audit_result(result):
+def audit_result(result, work_dir):
     """The audit tool's answer as a record: every finding it returned (the
     server caps an answer at 200; `count` is the total it reports)."""
     err = tool_error(result)
@@ -143,7 +158,7 @@ def audit_result(result):
             "rule_id": f.get("rule_id"),
             "severity": f.get("severity"),
             "what": f.get("what"),
-            "file": (f.get("location") or {}).get("file"),
+            "file": work_relative((f.get("location") or {}).get("file"), work_dir),
             "line": (f.get("location") or {}).get("line"),
             "source": (why.get("source") or {}).get("document"),
         })

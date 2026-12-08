@@ -55,19 +55,18 @@ impl Server {
             },
             {
                 "name": "audit_toolpath",
-                "description": "Check that a posted toolpath does not gouge the part and leaves the expected stock (cl-check). `cases` is a TOML case file and `camcraft` a CamCraft checkout the case paths point into; the oracles run in containers on `host`. Needs the cl-check pilot containers (pilot/clcheck/containers.sh).",
+                "description": "Check that a posted toolpath does not gouge the part and leaves the expected stock (cl-check). `cases` is a TOML case file and `camcraft` a CamCraft checkout the case paths point into; the oracles run in containers on this machine's docker host. Needs the cl-check pilot containers (pilot/clcheck/containers.sh).",
                 "inputSchema": {
                     "type": "object",
                     "properties": {
                         "cases": { "type": "string", "description": "Path of the TOML case file (the format of pilot/clcheck/cases.toml)." },
                         "camcraft": { "type": "string", "description": "Path of the CamCraft checkout the case paths are relative to." },
-                        "host": { "type": "string", "description": "Docker host: `local` (default) or an ssh host." },
                         "case": { "type": "string", "description": "Run only the cases whose name contains this." },
                         "sim": { "type": "boolean", "description": "Add the CAMotics simulation check (default off)." }
                     },
                     "required": ["cases", "camcraft"]
                 },
-                "annotations": { "readOnlyHint": true, "idempotentHint": true, "openWorldHint": false }
+                "annotations": { "readOnlyHint": false, "idempotentHint": true, "openWorldHint": true }
             }
         ])
     }
@@ -85,16 +84,10 @@ impl Server {
         if name == "audit_toolpath" {
             // Bad arguments are a `-32602`; a failed run (no containers, a
             // path outside the root) is a tool error, like the other tools.
-            let (cases, camcraft, host, only, sim) =
+            let (cases, camcraft, only, sim) =
                 crate::audit_toolpath::args(args).map_err(BadParams)?;
-            let found = crate::audit_toolpath::run(
-                &self.access,
-                &cases,
-                &camcraft,
-                &host,
-                only.as_deref(),
-                sim,
-            );
+            let found =
+                crate::audit_toolpath::run(&self.access, &cases, &camcraft, only.as_deref(), sim);
             return Ok(match found {
                 Ok(found) => answer(found),
                 Err(e) => json!({ "isError": true, "content": [{ "type": "text", "text": e }] }),

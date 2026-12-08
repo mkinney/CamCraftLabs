@@ -346,3 +346,29 @@ fn check_use(
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    // The catalog writes the source of an operation in three shapes; one
+    // test per shape, so the part-outside and order checks cannot silently
+    // skip an operation (the old reader read only `src.entity.name`).
+    #[test]
+    fn src_name_reads_every_shape_the_catalog_writes() {
+        let bare: Value = json!({ "operation": { "src": "Stock1" } });
+        assert_eq!(src_name(&bare), Some("Stock1"));
+        let entity: Value = json!({ "operation": { "src": { "entity": "Stock1" } } });
+        assert_eq!(src_name(&entity), Some("Stock1"));
+        let entity_dict: Value =
+            json!({ "operation": { "src": { "entity": { "name": "Stock1" } } } });
+        assert_eq!(src_name(&entity_dict), Some("Stock1"));
+        let selection: Value = json!({ "operation": { "src": { "selection": { "items": [
+            { "entity": "Stock1" }
+        ] } } } });
+        assert_eq!(src_name(&selection), Some("Stock1"));
+        let none: Value = json!({ "operation": {} });
+        assert_eq!(src_name(&none), None);
+    }
+}

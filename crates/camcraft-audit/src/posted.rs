@@ -322,4 +322,34 @@ mod tests {
         );
         assert!(f.is_empty(), "{f:?}");
     }
+
+    #[test]
+    fn a_non_milling_kind_is_left_alone_in_a_metric_program() {
+        // No `G20` and no rotary word: only the 3-axis kind guard can turn
+        // the checks off here, so the turning operation in a metric program
+        // is the seeded fault the guard exists for. Without it, the air-heavy
+        // program below reports PRJ-NC-02 and the hop to Z12 reports PRJ-NC-03.
+        let prog = crate::nc::read(
+            "(OPERATION: T - T)\nG21\nG00 X0. Y0. Z25.\nG01 Z5. F600.\nG00 X5000. Y5000. Z12.\n",
+        );
+        let f = check("p.camproj", "p.nc", &prog, &frames(), &[op("T", "turning")]);
+        assert!(f.is_empty(), "{f:?}");
+    }
+
+    #[test]
+    fn an_operation_with_its_own_retract_height_is_not_judged() {
+        // Two retract hops below the clearance height, but the operation
+        // states its own `retract_z`: the hops are by design, so PRJ-NC-03
+        // stays off for it. The same program without the stated retract is
+        // reported (the filter `!o.has_retract` is what separates the two).
+        let prog = crate::nc::read(
+            "(OPERATION: P - P)\nG00 X0. Y0. Z5.\nG01 X10. Y10. Z5. F600.\nG00 X1. Y1. Z12.\nG01 X2. Y2. Z5. F600.\nG00 X9. Y9. Z25.\n",
+        );
+        let mut with_retract = op("P", "pocket");
+        with_retract.has_retract = true;
+        let f = check("p.camproj", "p.nc", &prog, &frames(), &[with_retract]);
+        assert!(f.is_empty(), "{f:?}");
+        let f = check("p.camproj", "p.nc", &prog, &frames(), &[op("P", "pocket")]);
+        assert!(f.iter().any(|f| f.rule_id == "PRJ-NC-03"), "{f:?}");
+    }
 }

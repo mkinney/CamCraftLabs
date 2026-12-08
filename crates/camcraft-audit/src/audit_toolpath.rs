@@ -14,13 +14,14 @@ use serde_json::Value;
 use crate::files::Access;
 
 /// Runs the cases of `cases` (a TOML file) against the CamCraft checkout
-/// `camcraft`. `host` is the docker host (default `local`), `only` keeps the
-/// case whose name contains it, and `sim` adds the CAMotics simulation.
+/// `camcraft`, on the local docker host only: the caller is a model, and a
+/// `host` from the call could be an ssh option or another machine (the
+/// cl-check CLI keeps `host` for the operator). `only` keeps the case whose
+/// name contains it, and `sim` adds the CAMotics simulation.
 pub fn run(
     access: &Access,
     cases: &str,
     camcraft: &str,
-    host: &str,
     only: Option<&str>,
     sim: bool,
 ) -> Result<Vec<Finding>, String> {
@@ -50,7 +51,7 @@ pub fn run(
     // is what the path checks above judged.
     let checkout = root.to_string_lossy().trim_end_matches('/').to_string();
     let opt = cl_check::run::Options {
-        host,
+        host: "local",
         camcraft: &checkout,
         cl: true,
         sim,
@@ -83,16 +84,12 @@ fn inside(root: &Path, p: &str, case: &str) -> Result<(), String> {
 }
 
 /// The arguments of an `audit_toolpath` call: `cases` and `camcraft` are
-/// required strings, `host` a string (default `local`), `case` a string and
-/// `sim` a boolean; anything else is a bad call.
+/// required strings, `case` a string and `sim` a boolean; anything else is a
+/// bad call, `host` named or unnamed: the tool runs on the local docker host
+/// only, and a `host` from the call must never reach a command line.
 pub fn args(
     obj: &serde_json::Map<String, Value>,
-) -> Result<(String, String, String, Option<String>, bool), String> {
-    let text = |k: &str, d: &str| match obj.get(k) {
-        None | Some(Value::Null) => Ok(d.to_string()),
-        Some(Value::String(s)) => Ok(s.clone()),
-        Some(_) => Err(format!("`{k}` must be a string")),
-    };
+) -> Result<(String, String, Option<String>, bool), String> {
     let need = |k: &str| match obj.get(k) {
         Some(Value::String(s)) => Ok(s.clone()),
         Some(_) => Err(format!("`{k}` must be a string")),
@@ -105,11 +102,18 @@ pub fn args(
     }?;
     let cases = need("cases")?;
     let camcraft = need("camcraft")?;
-    let host = text("host", "local")?;
     let only = match obj.get("case") {
         None | Some(Value::Null) => None,
         Some(Value::String(s)) => Some(s.clone()),
         Some(_) => return Err("`case` must be a string".into()),
     };
-    Ok((cases, camcraft, host, only, sim))
+    match obj.get("host") {
+        None | Some(Value::Null) => {}
+        Some(_) => {
+            return Err(
+                "`host` is not accepted: the tool runs on the local docker host only".into(),
+            );
+        }
+    }
+    Ok((cases, camcraft, only, sim))
 }

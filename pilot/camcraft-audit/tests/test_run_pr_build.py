@@ -63,9 +63,19 @@ class DriverTest(unittest.TestCase):
             self.assertEqual(r["audit_nc"]["findings"][0]["rule_id"], "STUB-NC-01")
             self.assertEqual(r["audit_project"]["findings"][0]["rule_id"], "STUB-PRJ-01")
             self.assertTrue(r["audit_project"]["findings"][0]["source"])
+        # The stub reports the absolute path it was called with; the record
+        # must carry it relative to the work directory, never absolute (a run
+        # from a home directory would commit a private path).
+        first = record["projects"][0]
+        self.assertEqual(first["project"], "a.camproj")
+        self.assertEqual(first["audit_nc"]["findings"][0]["file"], "a.nc")
+        self.assertEqual(first["audit_project"]["findings"][0]["file"], "a.camproj")
+        self.assertFalse(os.path.isabs(first["audit_nc"]["findings"][0]["file"]))
         with open(os.path.join(self.out, "pr-build.txt")) as fh:
             text = fh.read()
         self.assertIn("STUB-NC-01", text)
+        self.assertIn("a.nc:3", text)
+        self.assertNotIn(self.root, text)
         # The audit ran on the saved copy, with the posted program.
         with open(log) as fh:
             calls = [json.loads(line) for line in fh]

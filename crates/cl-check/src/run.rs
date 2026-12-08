@@ -21,13 +21,27 @@ pub struct Exec {
 }
 
 impl Exec {
-    pub fn new(host: &str, container: &str) -> Exec {
+    /// `container` is a plain docker name (letters, digits, `_`, `.`, `-`):
+    /// on an ssh host the command line goes through a remote shell, so a
+    /// name with shell words in it must be refused, not quoted around.
+    pub fn new(host: &str, container: &str) -> Result<Exec, String> {
+        if container.is_empty()
+            || !container
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
+        {
+            return Err(format!(
+                "container name `{container}` is not a plain docker name (letters, digits, `.`, `_`, `-`)"
+            ));
+        }
         let mut prefix: Vec<String> = Vec::new();
         if host != "local" {
-            prefix.extend(["ssh", "-o", "BatchMode=yes", host].map(String::from));
+            // `--` ends the ssh options: a host that starts with `-` is a
+            // destination, never an option (the host is the operator's).
+            prefix.extend(["ssh", "-o", "BatchMode=yes", "--", host].map(String::from));
         }
         prefix.extend(["docker", "exec", "-i", container].map(String::from));
-        Exec { prefix }
+        Ok(Exec { prefix })
     }
 
     /// Runs `args` with `stdin`; returns stdout. A failing program is an
@@ -80,7 +94,13 @@ pub fn case(file: &CaseFile, case: &Case, opt: &Options) -> CaseReport {
         sim: None,
         errors: Vec::new(),
     };
-    let ocl = Exec::new(opt.host, &file.harness.ocl_container);
+    let ocl = match Exec::new(opt.host, &file.harness.ocl_container) {
+        Ok(ocl) => ocl,
+        Err(e) => {
+            rep.errors.push(e);
+            return rep;
+        }
+    };
     let names = case.op_names();
     let rotary = match rotary(case, opt) {
         Ok(r) => r,
@@ -222,7 +242,7 @@ fn sim_check(
     ocl: &Exec,
     text: &str,
 ) -> Result<StockCheck, String> {
-    let cam = Exec::new(opt.host, &file.harness.cam_container);
+    let cam = Exec::new(opt.host, &file.harness.cam_container)?;
     let h = &file.harness;
     let base = case.name.replace('/', "-");
     let (ncs, rewritten) = camotics::sanitize(text)?;
@@ -277,12 +297,32 @@ mod tests {
     #[test]
     fn exec_prefix_local_and_ssh() {
         assert_eq!(
-            Exec::new("local", "c").prefix,
+            Exec::new("local", "c").unwrap().prefix,
             ["docker", "exec", "-i", "c"]
         );
         assert_eq!(
-            Exec::new("h", "c").prefix[..4],
-            ["ssh", "-o", "BatchMode=yes", "h"]
+            Exec::new("h", "c").unwrap().prefix[..5],
+            ["ssh", "-o", "BatchMode=yes", "--", "h"]
+        );
+    }
+
+    #[test]
+    fn a_container_name_with_shell_words_is_refused() {
+        assert!(Exec::new("local", "c; touch PWNED").is_err());
+        assert!(Exec::new("local", "c && rm -rf /").is_err());
+        assert!(Exec::new("local", "").is_err());
+        assert!(Exec::new("local", "cam-1.0_x").is_ok());
+        // A host that starts with `-` stays a destination: `--` before it.
+        let p = Exec::new("-oProxyCommand=touch PWNED", "c").unwrap().prefix;
+        assert_eq!(
+            p[..5],
+            [
+                "ssh",
+                "-o",
+                "BatchMode=yes",
+                "--",
+                "-oProxyCommand=touch PWNED"
+            ]
         );
     }
 
