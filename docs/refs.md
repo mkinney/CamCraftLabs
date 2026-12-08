@@ -1,6 +1,6 @@
 # References and formula facts
 
-Two data files from CamCraftLabs#20, part 1:
+Two data files from CamCraftLabs#20 and its follow-up CamCraftLabs#94:
 
 - [`data/refs/refs.jsonl`](../data/refs/refs.jsonl): open-access publications on CAM, toolpaths, machining and NC, one citation for each line. A citation is a fact: authors, title, year, identifier, publisher and a landing page. No text of any document is here.
 - [`data/formulas/formulas.jsonl`](../data/formulas/formulas.jsonl): five published machining formulas in our own notation, each with its variables, units, valid range, properties, source and page, and the CamCraft functions it can check. [`crates/formulas`](../crates/formulas) implements them; [`harness/`](../harness) checks CamCraft's own functions against them ([results](../harness/camcraft-oracle/results.md)).
@@ -13,8 +13,8 @@ Only citations are published: no document, file path or catalogue field.
 |---|---|
 | `id` | Key: first author's family name, year, first word of the title (`kramer2000nist`). When the metadata lists no authors, the first word of the title is used in place of the family name, then the year, then the next word of the title (`test2014results`) |
 | `authors` | `Family, Given`, in the order of the publisher's metadata (empty when the metadata has none) |
-| `title`, `year`, `type` | From the DOI or arXiv metadata. `type` is `article`, `preprint` or `report` |
-| `doi`, `arxiv` | At least one. Both are checked at doi.org or the arXiv API |
+| `title`, `year`, `type` | From the source metadata. `type` is `article`, `preprint`, `report`, `book`, `proceedings` or `thesis` |
+| `doi`, `arxiv`, `isbn` | A record needs at least one. DOI and arXiv records are checked at doi.org or the arXiv API; an ISBN carries a book |
 | `publisher` | From the metadata (`arXiv` for arXiv-only records) |
 | `url` | Only `https://doi.org/<doi>`, else `https://arxiv.org/abs/<id>` |
 | `topics` | Our topic tags (toolpath kind, feeds and speeds, geometry, G-code, simulation, ...) |
@@ -43,6 +43,12 @@ The five formulas are scallop (cusp) height of a ball-end cutter, engagement ang
 ## Tool: `refs` (part 2)
 
 `crates/refs` reads and writes these files: `refs import-bib`, `refs export-bib` and `refs merge` (usage in the [README](../README.md#refs-and-formulas), decisions in [20-refs-tool.md](decisions/20-refs-tool.md)). The merge key is the DOI, else the arXiv id, else the ISBN, in lower case. Two records with one key must agree on title (letters and digits), year, the family names of the authors, type and publisher, and on arXiv id, ISBN and edition when both have one; if they do not, both stay and the difference is printed. A missing arXiv id, ISBN or edition is filled in from the later record. `isbn` and `edition` are optional fields for books.
+
+## Tool: `refs` (CamCraftLabs#94): RIS and CSL-JSON
+
+`refs import-ris <file.ris>` reads the two-character RIS tags: `AU` authors, `T1` title, `PY` or `Y1` year, `DO` DOI, `SN` ISBN, `PB`, `JO` or `T2` publisher, `ET` edition and `KW` topics. `TY` selects the record type; an unknown type is named and skipped. An arXiv id can come from a `UR` landing page. A CSL-JSON array or single item is read by `refs import-csl <file.json>`; `refs export-csl <refs.jsonl>` writes a CSL-JSON array. CSL-JSON `archive`/`archive_location` carries an arXiv id, a preprint is a `report` with `status: prepublished`, and `keyword` carries topics.
+
+Both readers keep the record rules above: a title, a year, a publisher and a DOI, arXiv id or ISBN are needed; the url is only the landing page of the key. CSL-JSON has no field for the Labs-internal `used_by` list, so export does not write it. The readers and the writer are dependency-free and follow the public RIS tag format and the Citation Styles Language JSON schema; decisions are in [94-ris-csl-json-and-guide.md](decisions/94-ris-csl-json-and-guide.md). Use them with your own library as [bring-your-own-library.md](bring-your-own-library.md) describes.
 
 ## Tool: `refs` (part 3): PDF import and the data audit
 

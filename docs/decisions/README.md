@@ -26,6 +26,7 @@ Only for critical decisions: the list is in [AGENTS.md](../../AGENTS.md) ("Decis
 
 | Issue | Decision | File |
 |---|---|---|
+| CamCraftLabs#94 | Bring your own library, final part: dependency-free RIS import and CSL-JSON import/export in `refs`, one command surface and record rules, round-trip tests over the published data, and a guide that keeps documents local and contributes only audited data | [94-ris-csl-json-and-guide.md](94-ris-csl-json-and-guide.md) |
 | CamCraftLabs#20 | Bring your own library, part 3: `refs import-pdf` reads a folder of PDFs (own metadata and first pages, no new dependency) into refs records; `refs audit` checks a refs file for clean-room terms, private data, missing public citations and copied text, and CI runs it over `data/refs/` in the existing job | [20-pdf-import-and-audit.md](20-pdf-import-and-audit.md) |
 | CamCraftLabs#96 | nc-lint web controls test: the picker list is derived from the engine's built-in rule sets and asserted equal to it, instead of a hardcoded six-id list, so a new set is covered the day it lands | [96-controls-list-test.md](96-controls-list-test.md) |
 | CamCraftLabs#89 | Deploy of the evaluation site from GitHub Actions: rsync over ssh with a new key limited by `rrsync` to the labs folder, a `--rrsync` mode of `deploy.sh` (target only `[user@]host:`, no path), no `DEPLOY_PATH`, environment `labs-site` (main only), pinned actions, `--remap-path-prefix`, smoke test with curl; no hosting service, no `--delete` | [89-labs-site-deploy.md](89-labs-site-deploy.md) |

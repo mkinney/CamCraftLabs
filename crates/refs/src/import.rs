@@ -98,7 +98,7 @@ fn entry_to_ref(e: &Entry) -> Result<Ref, String> {
     })
 }
 
-fn strip_prefix(s: &str, prefixes: &[&str]) -> String {
+pub(crate) fn strip_prefix(s: &str, prefixes: &[&str]) -> String {
     for p in prefixes {
         if s.get(..p.len()).is_some_and(|h| h.eq_ignore_ascii_case(p)) {
             return s[p.len()..].to_string();
