@@ -3,8 +3,10 @@
 # this ISO dialect, not Klartext, and the Klartext post of CamCraft writes no
 # golden under the lane roots (docs/decisions/9-nc-lint-heidenhain-iso-810m.md).
 # Each rule is one fact marked "verified" in data/ncfacts/heidenhain-tnc640.jsonl
-# (HEIDENHAIN TNC 640 User's Manual, ISO Programming, NC Software 34059x-18,
-# ID 892909-2C), restated in our own words, with the PDF page of the manual.
+# (HEIDENHAIN TNC 640 User's Manual, ISO Programming, ID 892909-2C, for the
+# program frame and the end code, and the same manual family's Programming of
+# Machining Cycles, ID 1303406-23, for the cycle facts), restated in our own
+# words, with the PDF page of the manual.
 # No manual text is copied here. Lint only: rs274 does not read the Heidenhain
 # dialect, and no independent Heidenhain interpreter that we may run is known.
 
@@ -31,7 +33,7 @@ kind = "requires_word"
 triggers = ["G200", "G206", "G207"]
 any_of = ["Q"]
 fact = "A drilling, floating-tapping or rigid-tapping cycle block carries its cycle parameters as Q words (Q200 set-up clearance, Q201 depth, ...). Inferred: the rows only say the cycles take Q parameters."
-source = { doc = "HEIDENHAIN TNC 640 User's Manual, ISO Programming (ID 892909-2C)", page = 78 } # Cycle 200 p78-81, G206 p133, G207 p137
+source = { doc = "HEIDENHAIN TNC 640 User's Manual, Programming of Machining Cycles (ID 1303406-23)", page = 78 } # Cycle 200 p78-81; G206 p131, G207 p134, same manual
 
 [[rule]]
 id = "HEIDENHAIN-ISO-04"
@@ -41,7 +43,7 @@ param = 201
 min = -99999.9999
 max = 99999.9999
 fact = "The hole depth Q201 lies in -99999.9999 to +99999.9999 mm."
-source = { doc = "HEIDENHAIN TNC 640 User's Manual, ISO Programming (ID 892909-2C)", page = 80 }
+source = { doc = "HEIDENHAIN TNC 640 User's Manual, Programming of Machining Cycles (ID 1303406-23)", page = 80 } # Cycle 200 Q201
 
 [[rule]]
 id = "HEIDENHAIN-ISO-05"
@@ -51,7 +53,7 @@ param = 206
 min = 0
 max = 99999.999
 fact = "The plunging feed Q206 lies in 0 to 99999.999 mm/min."
-source = { doc = "HEIDENHAIN TNC 640 User's Manual, ISO Programming (ID 892909-2C)", page = 80 }
+source = { doc = "HEIDENHAIN TNC 640 User's Manual, Programming of Machining Cycles (ID 1303406-23)", page = 80 } # Cycle 200 Q206
 
 [[rule]]
 id = "HEIDENHAIN-ISO-06"
@@ -61,7 +63,7 @@ param = 239
 min = -99.9999
 max = 99.9999
 fact = "The rigid-tapping thread pitch Q239 lies in -99.9999 to +99.9999 mm; its sign selects the thread hand."
-source = { doc = "HEIDENHAIN TNC 640 User's Manual, ISO Programming (ID 892909-2C)", page = 137 }
+source = { doc = "HEIDENHAIN TNC 640 User's Manual, Programming of Machining Cycles (ID 1303406-23)", page = 137 } # Cycle 207 Q239
 
 [[rule]]
 id = "HEIDENHAIN-ISO-07"
@@ -69,7 +71,7 @@ kind = "requires_word"
 triggers = ["M99"]
 any_of = ["X", "Y", "Z"]
 fact = "M99 calls the defined cycle once at the end of a positioning block, so the block reaches a position: it needs an axis word. Inferred: the row says M99 stands at the end of a positioning block."
-source = { doc = "HEIDENHAIN TNC 640 User's Manual, ISO Programming (ID 892909-2C)", page = 52 } # ISO summary: p621
+source = { doc = "HEIDENHAIN TNC 640 User's Manual, Programming of Machining Cycles (ID 1303406-23)", page = 52 } # ISO summary: p621
 
 [[rule]]
 id = "HEIDENHAIN-ISO-08"
@@ -77,10 +79,10 @@ kind = "requires_word"
 triggers = ["G247"]
 any_of = ["Q"]
 fact = "A presetting block G247 names the preset table row to activate in a Q word (Q339). Inferred: the row says Cycle 247 (ISO G247) takes the preset number as Q339."
-source = { doc = "HEIDENHAIN TNC 640 User's Manual, ISO Programming (ID 892909-2C)", page = 256 }
+source = { doc = "HEIDENHAIN TNC 640 User's Manual, Programming of Machining Cycles (ID 1303406-23)", page = 256 } # Cycle 247 Q339
 
 [[rule]]
 id = "HEIDENHAIN-ISO-09"
 kind = "word_format"
 fact = "Each ISO block is one numbered line of words ending in `*`, and every word is an address letter with a well-formed number."
-source = { doc = "HEIDENHAIN TNC 640 User's Manual, ISO Programming (ID 892909-2C)", page = 130 }
+source = { doc = "HEIDENHAIN TNC 640 User's Manual, ISO Programming (ID 892909-2C)", page = 634 }

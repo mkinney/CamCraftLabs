@@ -5,6 +5,7 @@
 pub mod advice;
 pub mod canon;
 pub mod check;
+pub mod frame;
 pub mod generate;
 mod generate_claims;
 pub mod generate_spec;

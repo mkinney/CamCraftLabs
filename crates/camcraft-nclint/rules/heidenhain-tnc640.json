@@ -32,7 +32,7 @@
       "id": "HEIDENHAIN-ISO-03",
       "kind": "requires_word",
       "source": {
-        "doc": "HEIDENHAIN TNC 640 User's Manual, ISO Programming (ID 892909-2C)",
+        "doc": "HEIDENHAIN TNC 640 User's Manual, Programming of Machining Cycles (ID 1303406-23)",
         "page": 78
       },
       "triggers": [
@@ -50,7 +50,7 @@
       "min": -99999.9999,
       "param": 201,
       "source": {
-        "doc": "HEIDENHAIN TNC 640 User's Manual, ISO Programming (ID 892909-2C)",
+        "doc": "HEIDENHAIN TNC 640 User's Manual, Programming of Machining Cycles (ID 1303406-23)",
         "page": 80
       }
     },
@@ -63,7 +63,7 @@
       "min": 0,
       "param": 206,
       "source": {
-        "doc": "HEIDENHAIN TNC 640 User's Manual, ISO Programming (ID 892909-2C)",
+        "doc": "HEIDENHAIN TNC 640 User's Manual, Programming of Machining Cycles (ID 1303406-23)",
         "page": 80
       }
     },
@@ -76,7 +76,7 @@
       "min": -99.9999,
       "param": 239,
       "source": {
-        "doc": "HEIDENHAIN TNC 640 User's Manual, ISO Programming (ID 892909-2C)",
+        "doc": "HEIDENHAIN TNC 640 User's Manual, Programming of Machining Cycles (ID 1303406-23)",
         "page": 137
       }
     },
@@ -90,7 +90,7 @@
       "id": "HEIDENHAIN-ISO-07",
       "kind": "requires_word",
       "source": {
-        "doc": "HEIDENHAIN TNC 640 User's Manual, ISO Programming (ID 892909-2C)",
+        "doc": "HEIDENHAIN TNC 640 User's Manual, Programming of Machining Cycles (ID 1303406-23)",
         "page": 52
       },
       "triggers": [
@@ -105,7 +105,7 @@
       "id": "HEIDENHAIN-ISO-08",
       "kind": "requires_word",
       "source": {
-        "doc": "HEIDENHAIN TNC 640 User's Manual, ISO Programming (ID 892909-2C)",
+        "doc": "HEIDENHAIN TNC 640 User's Manual, Programming of Machining Cycles (ID 1303406-23)",
         "page": 256
       },
       "triggers": [
@@ -118,7 +118,7 @@
       "kind": "word_format",
       "source": {
         "doc": "HEIDENHAIN TNC 640 User's Manual, ISO Programming (ID 892909-2C)",
-        "page": 130
+        "page": 634
       }
     }
   ],

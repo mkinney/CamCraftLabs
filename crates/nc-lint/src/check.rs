@@ -2,9 +2,9 @@
 //! block, with the modal state of RS-274 / ISO 6983 mill controls.
 
 use crate::advice::Advice;
-use crate::rules::{Check, Dialect, Rule, RuleSet, Scope, Severity, State, When, codes};
+use crate::rules::{Check, Rule, RuleSet, Scope, Severity, State, When, codes};
 use crate::state::{Modal, MoveKind, block_motion, is_cycle, letter_index, moves_axis};
-use crate::token::{Block, Code, FormatIssue, tokenize_with};
+use crate::token::{Block, Code, Dialect, FormatIssue, tokenize_with};
 
 /// One finding.
 #[derive(Debug, Clone, PartialEq)]
@@ -72,50 +72,20 @@ pub fn lint(text: &str, set: &RuleSet) -> Vec<Finding> {
             codes: c,
             or_percent,
         } = &rule.check
+            && let Some((line, msg)) = crate::frame::program_end(&blocks, c, *or_percent)
         {
-            let c = codes(c);
-            let ended = blocks
-                .iter()
-                .any(|b| !b.is_macro && c.iter().any(|&x| b.has_code(x)));
-            let percents = blocks.iter().filter(|b| b.is_percent).count();
-            if !ended && !(*or_percent && percents >= 2) {
-                let mut last = blocks.last().cloned().unwrap_or_default();
-                // An empty program has no block: report line 1, not line 0.
-                last.line = last.line.max(1);
-                let names: Vec<String> = c.into_iter().map(show).collect();
-                let msg = format!("program has no end code ({})", names.join(", "));
-                push(&mut out, rule, &last, msg);
-            }
+            let mut last = blocks.last().cloned().unwrap_or_default();
+            last.line = line;
+            push(&mut out, rule, &last, msg);
         }
     }
     for rule in &set.rules {
-        if let Check::ProgramFrame {} = &rule.check {
-            // The `%` header and the `N99999999 %` end block frame the
-            // program; comment lines carry no G or M word and do not count.
-            let marks: Vec<&Block> = blocks.iter().filter(|b| b.is_percent).collect();
-            let cmds: Vec<&Block> = blocks
-                .iter()
-                .filter(|b| b.words.iter().any(|w| w.letter == 'G' || w.letter == 'M'))
-                .collect();
-            let opens = !marks.is_empty()
-                && cmds
-                    .first()
-                    .is_none_or(|h| marks.iter().any(|m| m.line < h.line));
-            let closes = cmds.last().is_none_or(|t| {
-                marks
-                    .iter()
-                    .any(|m| m.line > t.line && m.text.contains("N99999999"))
-            });
-            if !opens || !closes {
-                let mut last = blocks.last().cloned().unwrap_or_default();
-                last.line = last.line.max(1);
-                push(
-                    &mut out,
-                    rule,
-                    &last,
-                    "program does not open with a % header and close with the N99999999 % end block".to_string(),
-                );
-            }
+        if let Check::ProgramFrame {} = &rule.check
+            && let Some((line, msg)) = crate::frame::program_frame(&blocks)
+        {
+            let mut last = blocks.last().cloned().unwrap_or_default();
+            last.line = line;
+            push(&mut out, rule, &last, msg);
         }
     }
     out
@@ -188,7 +158,7 @@ fn measure(check: &Check, block: &Block) -> Option<(String, String)> {
     }
 }
 
-fn show(c: Code) -> String {
+pub(crate) fn show(c: Code) -> String {
     if c.1 % 10 == 0 {
         format!("{}{:02}", c.0, c.1 / 10)
     } else {

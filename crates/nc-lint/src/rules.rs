@@ -4,7 +4,7 @@
 use serde::Deserialize;
 
 use crate::advice::{Advice, SuggestSpec};
-use crate::token::{Code, parse_code};
+use crate::token::{Code, Dialect, parse_code};
 
 /// A rule file: the rules of one control.
 #[derive(Debug, Clone, Deserialize)]
@@ -24,17 +24,6 @@ pub struct RuleSet {
     pub dialect: Dialect,
     #[serde(rename = "rule")]
     pub rules: Vec<Rule>,
-}
-
-/// The dialect of a control's program text.
-#[derive(Debug, Clone, Copy, Default, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-pub enum Dialect {
-    /// RS-274 / ISO 6983 word-address blocks, read by [`crate::token`].
-    #[default]
-    WordAddress,
-    /// Heidenhain TNC ISO (DIN/ISO) blocks, read by [`crate::heidenhain`].
-    HeidenhainIso,
 }
 
 /// One rule: one verified fact and the check that applies it. Unknown keys

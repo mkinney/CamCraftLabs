@@ -108,6 +108,6 @@ source = { doc = "SINUMERIK 810M/820M Programming (6ZB5 410-0EQ02-0BA2)", page =
 [[rule]]
 id = "SINUMERIK-810M-13"
 kind = "program_end"
-codes = ["M02", "M17", "M30"]
-fact = "A program ends with M02 or M30; a subroutine ends with M17 and returns to the caller."
-source = { doc = "SINUMERIK 810M/820M Programming (6ZB5 410-0EQ02-0BA2)", page = 7 } # M30 in the final block; group table p226
+codes = ["M02", "M30"]
+fact = "A program ends with M02 or M30, placed in the final block; M17 ends only an L subroutine and returns to the caller, so it is not a program end."
+source = { doc = "SINUMERIK 810M/820M Programming (6ZB5 410-0EQ02-0BA2)", page = 7 } # end codes p7; M17 subroutine end p111; group table p226

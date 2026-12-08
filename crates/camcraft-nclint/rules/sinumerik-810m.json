@@ -223,10 +223,9 @@
     {
       "codes": [
         "M02",
-        "M17",
         "M30"
       ],
-      "fact": "A program ends with M02 or M30; a subroutine ends with M17 and returns to the caller.",
+      "fact": "A program ends with M02 or M30, placed in the final block; M17 ends only an L subroutine and returns to the caller, so it is not a program end.",
       "id": "SINUMERIK-810M-13",
       "kind": "program_end",
       "source": {

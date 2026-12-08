@@ -106,6 +106,33 @@ fn header_and_end_block_frame_the_program() {
 }
 
 #[test]
+fn a_percent_in_a_comment_does_not_swallow_the_block() {
+    let set = set();
+    // Review probe: a `%` in a comment (an operation or setup name can carry
+    // one) is text, not a program marker. The block is still read, so the
+    // cycle rule still fires on G200 without Q.
+    let seeded = seed(11, "N100 G200 ; 100% feed*");
+    let found = lint(&seeded, &set);
+    assert!(
+        found.iter().any(|f| f.rule == "HEIDENHAIN-ISO-03"),
+        "a % in a comment hid the block: {found:?}"
+    );
+}
+
+#[test]
+fn a_percent_in_a_comment_is_not_a_header() {
+    let set = set();
+    // Review probe: with no `%` header, a first line whose comment carries a
+    // `%` must not count as the header: the frame rule still fires.
+    let seeded = seed(1, "N5 ; STEPOVER 40%*");
+    let found = lint(&seeded, &set);
+    assert!(
+        found.iter().any(|f| f.rule == "HEIDENHAIN-ISO-02"),
+        "a % in a comment counted as the header: {found:?}"
+    );
+}
+
+#[test]
 fn multi_letter_words_still_make_a_macro() {
     let set = set();
     // A Klartext word left in an ISO program: the block is a macro statement

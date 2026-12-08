@@ -2,7 +2,10 @@
 
 One file for the one PR that finished the remaining items of CamCraftLabs#9
 (the list the audit of 2026-12 left on the issue, continued as CamCraftLabs#92).
-Each choice below is its own section.
+CamCraftLabs#92 said "one PR each" for its items; both items went into this one
+PR because they share the engine work (the `same_group` extension serves both
+sets, and the two new check kinds are used by both), and that choice is
+recorded here. Each choice below is its own section.
 
 ## CamCraftLabs#9 - the Heidenhain goldens are DIN/ISO, not Klartext
 
@@ -158,3 +161,97 @@ need a rewrite at fold-in, which CamCraft's AGENTS.md forbids).
 
 **Cost to change.** Low: the mirror is mechanical; the parity test catches
 drift.
+
+## CamCraftLabs#9 - review fixes: the cycle facts cite the Cycles manual
+
+**Decided.** Rules HEIDENHAIN-ISO-03 to -08 cite "HEIDENHAIN TNC 640 User's
+Manual, Programming of Machining Cycles (ID 1303406-23)", the manual their
+ncfacts rows come from, and rule -09 cites ISO Programming p634 (the `*`
+end-of-block fact), not p130. The rule file header, the `heidenhain.rs`
+provenance comment and `docs/pilot-report.md` name both manuals where they
+are used.
+
+**Why.** The review of 2026-12-07 found that the first version cited the ISO
+Programming manual for every rule, while the rows behind 03-08 (the Q
+parameters of Cycles 200/206/207, p78/80/133/137; M99, p52; Cycle 247 Q339,
+p256) are in the Cycles manual, and no row exists on p130. AGENTS.md requires
+each fact with its manual and page; a wrong citation breaks traceability.
+
+**Dropped.** Re-extracting the rows: the rows and their pages were right;
+only the citations in the rule file and the prose were wrong.
+
+**Cost to change.** Low: the citations are data in the rule file plus three
+prose places.
+
+## CamCraftLabs#9 - review fixes: a `%` is a program marker only where one opens
+
+**Decided.** The tokenizer treats a line as a program marker only when it
+opens with `%`, or with `N99999999 %` before any comment starts; a `%` later
+in the line (a `;` or `( )` comment from an operation or setup name) is text,
+and the block is read normally.
+
+**Why.** The review's probes: `N10 G200 ; 100% feed*` lost its whole block to
+the old `contains('%')` test and HEIDENHAIN-ISO-03 did not fire; and a
+program with no `%` header whose first line was `N5 ; STEPOVER 40%*` passed
+the frame check, because the comment line counted as the header. Both are
+false negatives that no golden shows. Each probe is pinned by a test in
+`crates/nc-lint/tests/heidenhain.rs` and by the tokenizer's unit tests.
+
+**Dropped.** Keeping `contains('%')` and special-casing comments: the same
+false negative returns for any comment form not covered; the prefix rule is
+what the goldens and the program structure actually show.
+
+**Cost to change.** Low: one predicate in the tokenizer.
+
+## CamCraftLabs#9 - review fixes: the 810M program end is M02/M30
+
+**Decided.** SINUMERIK-810M-13 accepts M02 or M30 only; M17 left its end
+codes.
+
+**Why.** The review noted that a main program ending with a subroutine
+return passed the rule. The facts say M02/M30 are the part program end codes
+in the final block (p7) and that M17 ends an L subroutine and returns to the
+caller (p111); all thirteen 810M goldens end with M30, so the tighter rule
+changes no lane result. M17 stays in the M2 modal-group rule (-11), where
+the group table (p226) puts it.
+
+**Dropped.** Recording M17 as accepted: the facts do not support M17 as a
+program end, and recording a wrong acceptance as a decision would mislead
+the next reader.
+
+**Cost to change.** Low: the code list in the rule file and its generated
+JSON.
+
+## CamCraftLabs#9 - the inferred checks are `error`
+
+**Decided.** HEIDENHAIN-ISO-03, -07 and -08 say "Inferred" in their fact
+text but stay `error`, unlike the 840D set, which uses `warning` where a
+fact does not fully guarantee the check.
+
+**Why.** The 840D warning is for the D word, where machine data can supply
+the value the rule wants to see. Here the Q words and the axis word are
+always written in the block itself, no hidden source can supply them, and
+the cited facts are `verified`. The goldens are clean at `error`, and a false
+positive would have shown in the lane before merge, not after.
+
+**Dropped.** Downgrading to `warning`: the lane counts only `error` findings
+and seeded faults, so a warning rule would escape the lane's check.
+
+**Cost to change.** Low: the severity key in the rule file.
+
+## CamCraftLabs#9 - review fixes: the file layout follows the 400-line rule
+
+**Decided.** The `program_end` and `program_frame` passes moved from
+`check.rs` into `crates/nc-lint/src/frame.rs` (mirrored in `camcraft-nclint`),
+the `Dialect` enum moved to `token.rs`, and the lane fixture tests moved to
+`lane_run_tests.rs`.
+
+**Why.** The review found four files over the 400-line limit of AGENTS.md
+(`check.rs` 420 and 416, `rules.rs` 410, `lane_tests.rs` 403). The moves put
+every file under the limit without changing behaviour.
+
+**Dropped.** Trimming doc comments to fit: the code was right, the file
+layout was not.
+
+**Cost to change.** Low: the modules are mechanical splits; the parity test
+catches drift between the two crates.

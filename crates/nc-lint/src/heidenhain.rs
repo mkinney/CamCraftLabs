@@ -3,10 +3,11 @@
 //! TNC 640 User's Manual, ISO Programming (NC Software 34059x-18, ID
 //! 892909-2C; behaviour only, no manual text): an ISO program opens with a
 //! `%` header line and closes with the `N99999999 %` end block (p93, p95),
-//! each block is one numbered line of words ending in `*` (p130), and a
-//! cycle block assigns its cycle parameters as `Q<number>=<value>` words
-//! (p78 ff). Blocks, words and findings are the ones of [`crate::token`], so
-//! the rules and the modal state read them unchanged.
+//! and each block is one numbered line of words ending in `*` (p634). The
+//! cycle blocks and their `Q<number>=<value>` parameter words come from the
+//! manual family's Programming of Machining Cycles (ID 1303406-23, p78 ff).
+//! Blocks, words and findings are the ones of [`crate::token`], so the rules
+//! and the modal state read them unchanged.
 
 use crate::token::{Block, FormatIssue, Word};
 
@@ -27,8 +28,10 @@ fn tokenize_line(line_no: usize, line: &str) -> Block {
     let upper = line.to_ascii_uppercase();
     // The `%` header and the `N99999999 %` end block carry the program name
     // and the unit word, not machining words: they are program markers, and
-    // no rule reads them block by block.
-    if upper.contains('%') {
+    // no rule reads them block by block. Only a line that opens the program
+    // marker is one: a `%` inside the line (a comment from a name such as
+    // `; 100% feed`) is text, and the block is still read.
+    if is_program_marker(&upper) {
         block.is_percent = true;
         return block;
     }
@@ -77,6 +80,20 @@ fn tokenize_line(line_no: usize, line: &str) -> Block {
         }
     }
     block
+}
+
+/// A line is a program marker only when it opens with `%`, or with
+/// `N99999999 %` before any comment starts: a `%` later in the line (in a
+/// `;` or `( )` comment) is text, not a marker.
+fn is_program_marker(upper: &str) -> bool {
+    let trimmed = upper.trim_start();
+    if trimmed.starts_with('%') {
+        return true;
+    }
+    let code = trimmed.split([';', '(']).next().unwrap_or(trimmed);
+    let mut words = code.split_whitespace();
+    // The end block writes the `%` without a space: `N99999999 %VMC_3-AXIS`.
+    words.next() == Some("N99999999") && words.next().is_some_and(|w| w.starts_with('%'))
 }
 
 /// Reads the word whose letter is at `i`, or the parameter assignment
@@ -184,6 +201,23 @@ mod tests {
         assert!(!blocks[1].is_percent);
         assert!(blocks[2].is_percent && blocks[2].words.is_empty());
         assert_eq!(blocks[1].text, "N10 G01 X+5*");
+    }
+
+    #[test]
+    fn a_percent_inside_a_comment_is_not_a_marker() {
+        // Probe from the review: a `%` in a comment (an operation or setup
+        // name) is text; the block is still read, so its rules still fire.
+        let b = super::tokenize_line(10, "N10 G200 ; 100% feed*");
+        assert!(!b.is_percent);
+        let raws: Vec<&str> = b.words.iter().map(|w| w.raw.as_str()).collect();
+        assert_eq!(raws, ["N10", "G200"]);
+        let b = super::tokenize_line(5, "N5 ; STEPOVER 40%*");
+        assert!(!b.is_percent);
+        let raws: Vec<&str> = b.words.iter().map(|w| w.raw.as_str()).collect();
+        assert_eq!(raws, ["N5"]);
+        // The real markers are still markers, wherever the comment is.
+        assert!(super::tokenize_line(1, "%VMC_3-AXIS G71 ; name*").is_percent);
+        assert!(super::tokenize_line(2, "N99999999 %VMC_3-AXIS G71 *").is_percent);
     }
 
     #[test]
