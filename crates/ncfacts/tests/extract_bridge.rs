@@ -10,7 +10,7 @@
 
 use std::path::{Path, PathBuf};
 
-use ncfacts::{FactSet, Verified, load_file, merge};
+use ncfacts::{FactSet, load_file, merge};
 
 fn golden(name: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -34,7 +34,7 @@ fn extract_golden_files_load() {
         let facts = load(&golden(name));
         assert!(!facts.is_empty(), "{name}: the golden file is empty");
         assert!(
-            facts.iter().all(|f| f.verified == Verified::Yes),
+            facts.iter().all(|f| f.trust.is_verified()),
             "{name}: unverified fact"
         );
     }
@@ -74,5 +74,5 @@ fn e2e_cli_output_loads() {
     };
     let facts = load(Path::new(&path));
     assert!(!facts.is_empty(), "the end-to-end run wrote no facts");
-    assert!(facts.iter().all(|f| f.verified == Verified::Yes));
+    assert!(facts.iter().all(|f| f.trust.is_verified()));
 }
