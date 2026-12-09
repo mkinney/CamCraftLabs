@@ -1,0 +1,18 @@
+{
+  "note": "CamCraftLabs#33 test part 'small_features': a 60x40x10 block with three engravings 0.6 wide and 0.4 deep: two lines across the whole top (at y -10 and y 0) and one closed slot 30 long (at y 10). The same part as tools/step-reader/make_parts_plain.py, made with SolidCraft headless.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 10, "corner": [-30, -20, 0], "name": "Block" } },
+    { "command": "sketch.create", "params": { "plane": "XY", "offset": "11", "name": "Line1Sketch" } },
+    { "command": "sketch.rectangle.center", "params": { "center": [0, -10], "corner": [31, -9.7] } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 1.4, "direction": "negative", "operation": "cut", "name": "Line1" } },
+    { "command": "sketch.create", "params": { "plane": "XY", "offset": "11", "name": "Line2Sketch" } },
+    { "command": "sketch.rectangle.center", "params": { "center": [0, 0], "corner": [31, 0.3] } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 1.4, "direction": "negative", "operation": "cut", "name": "Line2" } },
+    { "command": "sketch.create", "params": { "plane": "XY", "offset": "11", "name": "SlotSketch" } },
+    { "command": "sketch.rectangle.center", "params": { "center": [0, 10], "corner": [15, 10.3] } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 1.4, "direction": "negative", "operation": "cut", "name": "Slot" } }
+  ]
+}

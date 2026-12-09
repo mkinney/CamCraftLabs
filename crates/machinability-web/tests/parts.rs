@@ -1,20 +1,39 @@
 //! The browser path (STEP read and meshed in Rust) gives the same findings as the command-line
-//! path (the OpenCascade reader's stored output, `<part>.brep.json`) for every test part.
+//! path (the stored reader output, `<part>.brep.json`) for every test part in `expected.json`.
 
 use machinability::brep::Brep;
 use machinability::{Analysis, Settings, analyze};
 use std::collections::BTreeMap;
 
-const PARTS: [&str; 8] = [
-    "clean",
-    "sharp_corner",
-    "undercut",
-    "deep_slot",
-    "thin_wall",
-    "deep_hole",
-    "odd_hole",
-    "three_setups",
-];
+/// Every test part that `data/machinability/expected.json` names, sorted.
+fn parts() -> Vec<String> {
+    let exp: serde_json::Value =
+        serde_json::from_str(&read("expected.json")).expect("expected.json parses");
+    let mut names: Vec<String> = exp["parts"]
+        .as_object()
+        .expect("expected.json has parts")
+        .keys()
+        .cloned()
+        .collect();
+    names.sort();
+    names
+}
+
+#[test]
+fn the_part_list_is_every_test_part() {
+    let names = parts();
+    // The eight first parts and the two of the small-feature and thin round wall checks.
+    for p in ["clean", "small_features", "thin_tube", "three_setups"] {
+        assert!(names.iter().any(|n| n == p), "{p} missing from {names:?}");
+    }
+    assert!(names.len() >= 10, "{names:?}");
+    for p in &names {
+        for ext in ["step", "brep.json"] {
+            let f = data(&format!("parts/{p}.{ext}"));
+            assert!(std::path::Path::new(&f).is_file(), "{f} missing");
+        }
+    }
+}
 
 fn data(rel: &str) -> String {
     format!(
@@ -44,7 +63,8 @@ fn summary(a: &Analysis) -> String {
 fn every_part_gives_the_same_findings_as_the_cli() {
     let s = Settings::default();
     let mut fails = Vec::new();
-    for p in PARTS {
+    for p in parts() {
+        let p = p.as_str();
         let cli = Brep::from_json(&read(&format!("parts/{p}.brep.json"))).expect("brep json");
         let cli = analyze(p, &cli, &s).expect("cli analysis");
         let web = machinability_web::step::read(&read(&format!("parts/{p}.step")))
@@ -73,7 +93,8 @@ fn every_part_gives_the_same_findings_as_the_cli() {
 
 #[test]
 fn the_reader_gives_the_same_faces_as_the_opencascade_reader() {
-    for p in PARTS {
+    for p in parts() {
+        let p = p.as_str();
         let cli = Brep::from_json(&read(&format!("parts/{p}.brep.json"))).expect("brep json");
         let web = machinability_web::step::read(&read(&format!("parts/{p}.step"))).expect("read");
         assert_eq!(web.faces.len(), cli.faces.len(), "{p}: faces");
