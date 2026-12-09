@@ -17,6 +17,7 @@ mod cmd_support;
 pub mod https;
 pub mod jobs;
 mod limit;
+pub mod preflight;
 mod registry;
 mod reply;
 pub mod server;
