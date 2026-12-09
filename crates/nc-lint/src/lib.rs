@@ -3,6 +3,7 @@
 //! independent RS-274/NGC interpreter run as an external program.
 
 pub mod advice;
+pub mod builtin;
 pub mod canon;
 pub mod check;
 pub mod frame;

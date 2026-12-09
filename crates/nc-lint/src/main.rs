@@ -5,13 +5,14 @@ use std::collections::BTreeMap;
 use std::path::Path;
 use std::process::ExitCode;
 
+use nc_lint::builtin;
 use nc_lint::lane::{self, Families, Lane};
 use nc_lint::lane_report;
 use nc_lint::readback::{IssueKind, NoiseList, WINDOW_SEGMENTED, compare, compare_with};
 use nc_lint::{RuleSet, Severity, canon, grbl_sim, lint};
 
 const USAGE: &str = "usage:
-  nc-lint lint --rules <rules.toml> [--format brief|text|markdown|json] <file.nc>...
+  nc-lint lint --control <name> | --rules <rules.toml> [--format brief|text|markdown|json] <file.nc>...
   nc-lint readback [--noise <noise.toml>] [--tol <units>] <file.nc> <file.canon>
   nc-lint readback --grbl-blocks <blocks.txt> [--noise <noise.toml>] [--tol <units>]
                    <file.nc> <responses.txt>      (grbl-sim output instead of rs274)
@@ -35,12 +36,14 @@ fn read(path: &str) -> Result<String, String> {
 
 fn run_lint(args: &[String]) -> Result<bool, String> {
     let mut rules = None;
+    let mut control = None;
     let mut format = "brief";
     let mut files = Vec::new();
     let mut it = args.iter();
     while let Some(a) = it.next() {
         match a.as_str() {
             "--rules" => rules = Some(it.next().ok_or("--rules needs a file")?),
+            "--control" => control = Some(it.next().ok_or("--control needs a name")?),
             "--format" => format = it.next().ok_or("--format needs a value")?,
             _ => files.push(a),
         }
@@ -48,7 +51,20 @@ fn run_lint(args: &[String]) -> Result<bool, String> {
     if !["brief", "text", "markdown", "json"].contains(&format) {
         return Err(format!("unknown --format `{format}`"));
     }
-    let set = RuleSet::from_toml(&read(rules.ok_or("--rules is required")?)?)?;
+    let set = match (rules, control) {
+        (Some(_), Some(_)) => return Err("use --rules or --control, not both".into()),
+        (Some(r), None) => RuleSet::from_toml(&read(r)?)?,
+        (None, Some(c)) => {
+            let t = builtin::rules_toml(c).ok_or_else(|| {
+                format!(
+                    "unknown control `{c}`; one of: {}",
+                    builtin::CONTROLS.join(", ")
+                )
+            })?;
+            RuleSet::from_toml(t)?
+        }
+        (None, None) => return Err("--control or --rules is required".into()),
+    };
     let mut failed = false;
     let mut shared = Vec::new();
     for f in files {
