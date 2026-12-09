@@ -3,7 +3,8 @@
 use nc_lint::{RuleSet, lint};
 
 fn set() -> RuleSet {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../rules/tinyg.toml");
+    let path =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../rules/generated/tinyg.toml");
     let text = std::fs::read_to_string(path).unwrap();
     RuleSet::from_toml(&text).unwrap()
 }

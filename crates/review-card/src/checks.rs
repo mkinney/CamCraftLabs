@@ -282,7 +282,7 @@ note = "t"
     fn rules() -> BTreeMap<String, RuleSet> {
         let text = std::fs::read_to_string(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../rules/fanuc-0if-mc.toml"
+            "/../../rules/generated/fanuc-0if-mc.toml"
         ))
         .unwrap();
         let mut m = BTreeMap::new();

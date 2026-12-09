@@ -1,0 +1,263 @@
+# Spec for the generated rule file rules/generated/grblhal.toml (CamCraftLabs#125).
+# The checks are the reviewed hand-written rules of rules/grblhal.toml, option for
+# option; each rule cites the verified ncfacts claims of data/ncfacts/grblhal.jsonl
+# it rests on. The faulty program is the negative test of the claim: it is the
+# program that should cause the error, and the rule must fire on it.
+
+control = "grblhal"
+title = "grblHAL (generated from ncfacts)"
+
+[docs]
+"grblHAL documentation" = "grblHAL documentation"
+
+# The modal-group table of the documentation (p2): one claim per code of the
+# hand-written groups, so the drift watch covers every code the check acts on;
+# the M7/M8 pair states the rule itself for one group.
+[[rule]]
+id = "GRBLHAL-01"
+predicate = "claims"
+page = 2
+claims = [
+  { subject = "G0", predicate = "in_modal_group", object = "G1", page = 2 },
+  { subject = "G1", predicate = "in_modal_group", object = "G1", page = 2 },
+  { subject = "G17", predicate = "in_modal_group", object = "G2", page = 2 },
+  { subject = "G18", predicate = "in_modal_group", object = "G2", page = 2 },
+  { subject = "G19", predicate = "in_modal_group", object = "G2", page = 2 },
+  { subject = "G2", predicate = "in_modal_group", object = "G1", page = 2 },
+  { subject = "G20", predicate = "in_modal_group", object = "G6", page = 2 },
+  { subject = "G21", predicate = "in_modal_group", object = "G6", page = 2 },
+  { subject = "G3", predicate = "in_modal_group", object = "G1", page = 2 },
+  { subject = "G33", predicate = "in_modal_group", object = "G1", page = 2 },
+  { subject = "G33.1", predicate = "in_modal_group", object = "G1", page = 2 },
+  { subject = "G38.2", predicate = "in_modal_group", object = "G1", page = 2 },
+  { subject = "G38.3", predicate = "in_modal_group", object = "G1", page = 2 },
+  { subject = "G38.4", predicate = "in_modal_group", object = "G1", page = 2 },
+  { subject = "G38.5", predicate = "in_modal_group", object = "G1", page = 2 },
+  { subject = "G40", predicate = "in_modal_group", object = "G7", page = 2 },
+  { subject = "G41", predicate = "in_modal_group", object = "G7", page = 2 },
+  { subject = "G41.1", predicate = "in_modal_group", object = "G7", page = 2 },
+  { subject = "G42", predicate = "in_modal_group", object = "G7", page = 2 },
+  { subject = "G42.1", predicate = "in_modal_group", object = "G7", page = 2 },
+  { subject = "G43", predicate = "in_modal_group", object = "G8", page = 2 },
+  { subject = "G43.1", predicate = "in_modal_group", object = "G8", page = 2 },
+  { subject = "G49", predicate = "in_modal_group", object = "G8", page = 2 },
+  { subject = "G50", qualifier = "scaling", predicate = "in_modal_group", object = "G11", page = 2 },
+  { subject = "G51", predicate = "in_modal_group", object = "G11", page = 2 },
+  { subject = "G54", predicate = "in_modal_group", object = "G12", page = 2 },
+  { subject = "G55", predicate = "in_modal_group", object = "G12", page = 2 },
+  { subject = "G56", predicate = "in_modal_group", object = "G12", page = 2 },
+  { subject = "G57", predicate = "in_modal_group", object = "G12", page = 2 },
+  { subject = "G58", predicate = "in_modal_group", object = "G12", page = 2 },
+  { subject = "G59", predicate = "in_modal_group", object = "G12", page = 2 },
+  { subject = "G59.1", predicate = "in_modal_group", object = "G12", page = 2 },
+  { subject = "G59.2", predicate = "in_modal_group", object = "G12", page = 2 },
+  { subject = "G59.3", predicate = "in_modal_group", object = "G12", page = 2 },
+  { subject = "G65", predicate = "in_modal_group", object = "G16", page = 2 },
+  { subject = "G66", predicate = "in_modal_group", object = "G16", page = 2 },
+  { subject = "G67", predicate = "in_modal_group", object = "G16", page = 2 },
+  { subject = "G80", predicate = "in_modal_group", object = "G1", page = 2 },
+  { subject = "G81", predicate = "in_modal_group", object = "G1", page = 2 },
+  { subject = "G82", predicate = "in_modal_group", object = "G1", page = 2 },
+  { subject = "G83", predicate = "in_modal_group", object = "G1", page = 2 },
+  { subject = "G84", predicate = "in_modal_group", object = "G1", page = 2 },
+  { subject = "G85", predicate = "in_modal_group", object = "G1", page = 2 },
+  { subject = "G86", predicate = "in_modal_group", object = "G1", page = 2 },
+  { subject = "G89", predicate = "in_modal_group", object = "G1", page = 2 },
+  { subject = "G90", predicate = "in_modal_group", object = "G3", page = 2 },
+  { subject = "G91", predicate = "in_modal_group", object = "G3", page = 2 },
+  { subject = "G93", predicate = "in_modal_group", object = "G5", page = 2 },
+  { subject = "G94", predicate = "in_modal_group", object = "G5", page = 2 },
+  { subject = "G95", predicate = "in_modal_group", object = "G5", page = 2 },
+  { subject = "G98", predicate = "in_modal_group", object = "G10", page = 2 },
+  { subject = "G99", predicate = "in_modal_group", object = "G10", page = 2 },
+  { subject = "M0", predicate = "in_modal_group", object = "M4", page = 2 },
+  { subject = "M1", predicate = "in_modal_group", object = "M4", page = 2 },
+  { subject = "M2", predicate = "in_modal_group", object = "M4", page = 2 },
+  { subject = "M3", predicate = "in_modal_group", object = "M7", page = 2 },
+  { subject = "M30", predicate = "in_modal_group", object = "M4", page = 2 },
+  { subject = "M4", predicate = "in_modal_group", object = "M7", page = 2 },
+  { subject = "M5", predicate = "in_modal_group", object = "M7", page = 2 },
+  { subject = "M7", predicate = "in_modal_group", object = "M8", page = 2 },
+  { subject = "M8", predicate = "in_modal_group", object = "M8", page = 2 },
+  { subject = "M9", predicate = "in_modal_group", object = "M8", page = 2 },
+  { subject = "M98", predicate = "in_modal_group", object = "G16", page = 2 },
+  { subject = "M99", predicate = "in_modal_group", object = "M4", page = 2 },
+  { subject = "M7", predicate = "conflicts_with", object = "M8 in same block", page = 18 },
+  { subject = "M8", predicate = "conflicts_with", object = "M7 in same block", page = 18 },
+]
+check = { kind = "same_group", groups = [["G0", "G1", "G2", "G3", "G33", "G33.1", "G38.2", "G38.3", "G38.4", "G38.5", "G5", "G5.1", "G80", "G81", "G82", "G83", "G84", "G85", "G86", "G89"], ["G17", "G18", "G19"], ["G90", "G91"], ["G93", "G94", "G95"], ["G20", "G21"], ["G40", "G41", "G41.1", "G42", "G42.1"], ["G43", "G43.1", "G49"], ["G54", "G55", "G56", "G57", "G58", "G59", "G59.1", "G59.2", "G59.3"], ["G98", "G99"], ["G50", "G51"], ["G65", "G66", "G67", "M98"], ["M3", "M4", "M5"], ["M7", "M8", "M9"], ["M0", "M1", "M2", "M30", "M99"]] }
+why = "Two codes of one modal group (motion, plane, distance, feed mode, units, cutter compensation, tool length, work offset, canned-cycle return, scaling, subprogram call, spindle, coolant, stop) must not be in one block."
+clean = "G17 G21 G90 G94 G40 G43 G54 G80 G98 G50 G65 M3 M7 M0\n"
+fault = "G17 G18\n"
+
+[[rule]]
+id = "GRBLHAL-02"
+predicate = "claims"
+page = 4
+claims = [
+  { subject = "G4", predicate = "requires_word", object = "P", page = 4 },
+]
+check = { kind = "requires_word", triggers = ["G4"], any_of = ["P"] }
+why = "A dwell G4 needs its P word, the dwell time."
+clean = "G4 P0.5\n"
+fault = "G4\n"
+
+[[rule]]
+id = "GRBLHAL-03"
+predicate = "claims"
+page = 6
+claims = [
+  { subject = "G10", predicate = "requires_word", object = "P", page = 6 },
+  { subject = "G10 L2", predicate = "requires_word", object = "P", page = 6 },
+]
+check = { kind = "requires_word", triggers = ["G10"], any_of = ["P"] }
+why = "G10 with L1, L2, L10, L11 or L20 needs its P word: the tool number or the work coordinate system. The engine cannot read the L value, so G10 L0 (reload the tool table, no P needed) is a known false positive."
+clean = "G10 L2 P1\n"
+fault = "G10 L2\n"
+
+[[rule]]
+id = "GRBLHAL-04"
+predicate = "claims"
+page = 12
+claims = [
+  { subject = "G73", predicate = "requires_word", object = "Z, R, Q", page = 12 },
+  { subject = "G81", predicate = "requires_word", object = "Z, R", page = 12 },
+  { subject = "G82", predicate = "requires_word", object = "Z, R, P", page = 12 },
+  { subject = "G83", predicate = "requires_word", object = "Z, R, Q", page = 12 },
+  { subject = "G85", predicate = "requires_word", object = "Z, R", page = 12 },
+  { subject = "G86", predicate = "requires_word", object = "Z, R", page = 12 },
+  { subject = "G89", predicate = "requires_word", object = "Z, R, P", page = 12 },
+]
+check = { kind = "requires_word", triggers = ["G73", "G81", "G82", "G83", "G85", "G86", "G89"], any_of = ["Z"] }
+why = "A drilling canned cycle needs its final depth Z in the block that calls it."
+clean = "G81 X1. Y1. Z-0.5 R0.1\n"
+fault = "G81 X1. Y1. R0.1\n"
+
+[[rule]]
+id = "GRBLHAL-05"
+predicate = "claims"
+page = 12
+claims = [
+  { subject = "G73", predicate = "requires_word", object = "Z, R, Q", page = 12 },
+  { subject = "G81", predicate = "requires_word", object = "Z, R", page = 12 },
+  { subject = "G82", predicate = "requires_word", object = "Z, R, P", page = 12 },
+  { subject = "G83", predicate = "requires_word", object = "Z, R, Q", page = 12 },
+  { subject = "G85", predicate = "requires_word", object = "Z, R", page = 12 },
+  { subject = "G86", predicate = "requires_word", object = "Z, R", page = 12 },
+  { subject = "G89", predicate = "requires_word", object = "Z, R, P", page = 12 },
+]
+check = { kind = "requires_word", triggers = ["G73", "G81", "G82", "G83", "G85", "G86", "G89"], any_of = ["R"] }
+why = "A drilling canned cycle needs its retract plane R in the block that calls it."
+clean = "G81 X1. Y1. Z-0.5 R0.1\n"
+fault = "G81 X1. Y1. Z-0.5\n"
+
+[[rule]]
+id = "GRBLHAL-06"
+predicate = "claims"
+page = 12
+claims = [
+  { subject = "G82", predicate = "requires_word", object = "Z, R, P", page = 12 },
+  { subject = "G89", predicate = "requires_word", object = "Z, R, P", page = 12 },
+]
+check = { kind = "requires_word", triggers = ["G82", "G89"], any_of = ["P"] }
+why = "A cycle with a dwell at the bottom (G82, G89) needs its dwell time P."
+clean = "G82 X1. Y1. Z-0.5 R0.1 P0.5\n"
+fault = "G82 X1. Y1. Z-0.5 R0.1\n"
+
+[[rule]]
+id = "GRBLHAL-07"
+predicate = "claims"
+page = 12
+claims = [
+  { subject = "G73", predicate = "requires_word", object = "Z, R, Q", page = 12 },
+  { subject = "G83", predicate = "requires_word", object = "Z, R, Q", page = 12 },
+]
+check = { kind = "requires_word", triggers = ["G73", "G83"], any_of = ["Q"] }
+why = "A peck cycle (G73, G83) needs its peck depth Q."
+clean = "G73 X1. Y1. Z-0.5 R0.1 Q0.1\n"
+fault = "G73 X1. Y1. Z-0.5 R0.1\n"
+
+[[rule]]
+id = "GRBLHAL-08"
+predicate = "claims"
+page = 3
+claims = [
+  { subject = "G1", predicate = "note", object = "requires active F feed rate", page = 3 },
+]
+check = { kind = "requires_word", triggers = ["G1"], when = "motion", any_of = ["F"], scope = "modal" }
+why = "A G1 feed move needs a feed rate that was set earlier or in the block."
+clean = "G1 X1. F10.\n"
+fault = "G1 X1.\n"
+
+[[rule]]
+id = "GRBLHAL-09"
+predicate = "claims"
+page = 4
+claims = [
+  { subject = "G2", predicate = "takes_word", object = "I, J, K", page = 4 },
+  { subject = "G2", predicate = "takes_word", object = "R", page = 4 },
+  { subject = "G3", predicate = "takes_word", object = "I, J, K", page = 4 },
+  { subject = "G3", predicate = "takes_word", object = "R", page = 4 },
+]
+check = { kind = "requires_word", triggers = ["G2", "G3"], when = "motion", any_of = ["I", "J", "K", "R"] }
+why = "An arc takes its centre offsets (I, J, K) or a radius R; an arc move with neither has no centre."
+clean = "G2 X1. Y1. I0.5 J0\n"
+fault = "G2 X1. Y1.\n"
+
+[[rule]]
+id = "GRBLHAL-10"
+predicate = "claims"
+page = 11
+claims = [
+  { subject = "G53", predicate = "requires_word", object = "axes", page = 11 },
+  { subject = "G92", predicate = "requires_word", object = "axes", page = 14 },
+  { subject = "G38.2", predicate = "requires_word", object = "axes", page = 8 },
+  { subject = "G38.3", predicate = "requires_word", object = "axes", page = 8 },
+  { subject = "G38.4", predicate = "requires_word", object = "axes", page = 8 },
+  { subject = "G38.5", predicate = "requires_word", object = "axes", page = 8 },
+]
+check = { kind = "requires_word", triggers = ["G53", "G92", "G38.2", "G38.3", "G38.4", "G38.5"], any_of = ["X", "Y", "Z", "A", "B", "C"] }
+why = "G53 (machine coordinates, page 11), G92 (page 14) and the probing moves G38.2 to G38.5 (page 8) need at least one axis word, the target or the new value."
+clean = "G53 X0 Y0 Z0\n"
+fault = "G53\n"
+
+[[rule]]
+id = "GRBLHAL-11"
+predicate = "claims"
+page = 11
+claims = [
+  { subject = "G53", predicate = "same_block", object = "must be combined with G0 or G1", page = 11 },
+]
+check = { kind = "forbidden_while", codes = ["G53"], state = "arc_motion" }
+why = "G53 must be combined with G0 or G1; it is not allowed with an arc mode."
+clean = "G1 X1. F10.\nG53 Z0\n"
+fault = "G2 X1. Y1. I0.5 J0\nG53 Z0\n"
+
+[[rule]]
+id = "GRBLHAL-12"
+predicate = "claims"
+page = 19
+claims = [
+  { subject = "M62", predicate = "requires_word", object = "P", page = 19 },
+  { subject = "M63", predicate = "requires_word", object = "P", page = 19 },
+  { subject = "M64", predicate = "requires_word", object = "P", page = 19 },
+  { subject = "M65", predicate = "requires_word", object = "P", page = 19 },
+]
+check = { kind = "requires_word", triggers = ["M62", "M63", "M64", "M65"], any_of = ["P"] }
+why = "The digital output codes M62 to M65 need P, the output pin number."
+clean = "M62 P1\n"
+fault = "M62\n"
+
+[[rule]]
+id = "GRBLHAL-13"
+predicate = "claims"
+page = 12
+claims = [
+  { subject = "G65", predicate = "requires_word", object = "P", page = 12 },
+  { subject = "G66", predicate = "requires_word", object = "P", page = 12 },
+  { subject = "M98", predicate = "requires_word", object = "P", page = 21 },
+]
+check = { kind = "requires_word", triggers = ["M98", "G65", "G66"], any_of = ["P"] }
+why = "A macro call (G65, G66, page 12) or subprogram call (M98, page 21) needs its P word, the identifier."
+clean = "G65 P100\n"
+fault = "G65\n"

@@ -7,16 +7,18 @@ Audit of the first ncfacts export (CamCraftLabs#2) for six controls: `fanuc-0if-
 | control | extracted | verified=yes | exported | note reworded | object reworded | note dropped | dropped: unverified | dropped: clean room | held: bulk list | dropped: duplicate | held: no public source |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | fanuc-0if-mc | 1642 | 572 | 485 | 3 | 1 | 0 | 1070 | 0 | 104 | 0 | 0 |
-| grbl | 250 | 235 | 235 | 2 | 0 | 0 | 15 | 0 | 0 | 0 | 0 |
+| grbl | 250 | 235 | 240 | 2 | 0 | 0 | 15 | 0 | 0 | 0 | 0 |
 | haas-ngc-mill | 2700 | 2652 | 2602 | 63 | 11 | 0 | 48 | 9 | 42 | 0 | 0 |
-| linuxcnc | 1430 | 1326 | 1326 | 13 | 6 | 0 | 104 | 0 | 0 | 0 | 0 |
-| sinumerik-840d | 11490 | 11033 | 8855 | 110 | 36 | 0 | 457 | 1546 | 170 | 0 | 462 |
+| linuxcnc | 1430 | 1326 | 1356 | 13 | 6 | 0 | 104 | 0 | 0 | 0 | 0 |
+| sinumerik-840d | 11490 | 11033 | 8858 | 110 | 36 | 0 | 457 | 1546 | 170 | 0 | 462 |
 | tormach-pathpilot | 1413 | 1231 | 1170 | 28 | 9 | 0 | 182 | 61 | 0 | 0 | 0 |
-| **total** | **18925** | **17049** | **14673** | **219** | **63** | **0** | **1876** | **1616** | **316** | **0** | **462** |
+| **total** | **18925** | **17049** | **14711** | **219** | **63** | **0** | **1876** | **1616** | **316** | **0** | **462** |
 
 *extracted*: all facts of the control before the audit. *exported*: lines in `data/ncfacts/<control>.jsonl`. *held: bulk list*: alarm/message-list facts kept out of `data/` (section e). *held: no public source*: facts from a source with no public title or part number, kept out of `data/` (section f). *dropped: duplicate*: two extracted facts that became the same claim (same key, object, source and page) after the source ids were mapped to public titles; one line is kept.
 
 *Addendum (CamCraftLabs#8, 2026-12-07): `fanuc-0if-mc` holds 17 more lines than at the export. They are the individual `alarm_if` claims the generated nc-lint rules rest on, restated in our own words from the reviewed hand-written rules (`rules/fanuc-0if-mc.toml`, same citation B-64697EN/01 pp410-414); the extracted and verified columns are unchanged because these lines did not come from the export. They are not a bulk alarm/message list: the 104 held-out facts of section e stay held out, with their text in the private extraction. See `docs/decisions/8-rules-from-ncfacts-pilot-coverage.md`. Added 2026-12-08: `haas-ngc-mill` holds 1 more line than at the export: the G03 `conflicts_with` claim (Haas Mill Programming Workbook 2015, p41) that the generated rule HAAS-NGC-MILL-07 rests on, restated in our own words from the committed hand-written rule (`rules/haas-ngc-mill.toml`), which triggers on G02 and G03 alike; its `extractor` names the restatement. See `docs/decisions/8-rules-from-ncfacts-pilot-coverage.md`.*
+
+*Addendum (CamCraftLabs#125, 2026-12-09): the generated rule sets beyond the pilot rest on individual claims restated in our own words from the committed hand-written rules. In this six-control table, `grbl` gains 5 lines, `linuxcnc` 30 and `sinumerik-840d` 3; the extracted and verified columns are unchanged because these lines did not come from the export. The same work adds 1 line to `grblhal`, 5 to `mach4`, 3 to `tinyg` and 4 to `heidenhain-tnc640`, which are not columns of this table. These are rule-tied claims, not bulk alarm/message lists: the held-out facts of section e stay held out, and the database-right question for a complete list remains open for the owner. See `docs/decisions/125-generated-sets-beyond-pilot.md`.*
 
 ## a. Wording (no copied text)
 

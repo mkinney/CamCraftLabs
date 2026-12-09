@@ -4,8 +4,8 @@
 
 use nc_lint::{RuleSet, lint};
 
-const TORMACH: &str = include_str!("../../../rules/tormach-pathpilot.toml");
-const LINUXCNC: &str = include_str!("../../../rules/linuxcnc.toml");
+const TORMACH: &str = include_str!("../../../rules/generated/tormach-pathpilot.toml");
+const LINUXCNC: &str = include_str!("../../../rules/generated/linuxcnc.toml");
 
 /// A clean mill program in the LinuxCNC / PathPilot dialect. Line numbers
 /// below refer to it (1-based).

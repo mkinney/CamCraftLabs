@@ -1,0 +1,131 @@
+# Spec for the generated rule file rules/generated/heidenhain-tnc640.toml
+# (CamCraftLabs#125). The checks are the reviewed hand-written rules of
+# rules/heidenhain-tnc640.toml, option for option; each rule cites the verified
+# ncfacts claims of data/ncfacts/heidenhain-tnc640.jsonl it rests on. The faulty
+# program is the negative test of the claim: it is the program that should cause
+# the error, and the rule must fire on it. The dialect is the hand-written
+# set's: the Heidenhain TNC ISO tokenizer reads the program.
+
+control = "heidenhain-tnc640"
+title = "Heidenhain TNC 640 (ISO programming, mill, generated from ncfacts)"
+dialect = "heidenhain_iso"
+
+[docs]
+"HEIDENHAIN TNC 640 User's Manual, ISO Programming, NC Software 34059x-18, ID 892909-2C" = "HEIDENHAIN TNC 640 User's Manual, ISO Programming (ID 892909-2C)"
+"HEIDENHAIN TNC 640 User's Manual, Programming of Machining Cycles, NC Software 34059x-18, ID 1303406-23" = "HEIDENHAIN TNC 640 User's Manual, Programming of Machining Cycles (ID 1303406-23)"
+
+[[rule]]
+id = "HEIDENHAIN-ISO-01"
+predicate = "claims"
+page = 229
+claims = [
+  { subject = "M2", qualifier = "iso", predicate = "is_a", object = "program end with rewind to block 0", page = 229 },
+  { subject = "M30", qualifier = "iso", predicate = "is_a", object = "program end equivalent to M2", page = 229 },
+]
+check = { kind = "program_end", codes = ["M02", "M30"] }
+why = "A program ends with M2 or M30: both stop spindle and coolant and rewind to block 0."
+clean = "%VMC_3-AXIS G71 *\nN10 G00 Z+5*\nN20 M2*\nN99999999 %VMC_3-AXIS G71 *\n"
+fault = "%VMC_3-AXIS G71 *\nN10 G00 Z+5*\nN20 M5*\nN99999999 %VMC_3-AXIS G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-ISO-02"
+predicate = "claims"
+page = 93
+claims = [
+  { subject = "%", qualifier = "iso", predicate = "is_a", object = "ISO program header delimiter", page = 93 },
+  { subject = "N99999999", qualifier = "iso", predicate = "is_a", object = "ISO program end block identifier", page = 93 },
+  { subject = "G71", qualifier = "iso", predicate = "note", object = "unit of measure word in % header and N99999999 footer", page = 95 },
+]
+check = { kind = "program_frame" }
+why = "An ISO program opens with a % header line (program name and unit of measure) and closes with the N99999999 % end block."
+clean = "%VMC_3-AXIS G71 *\nN10 M2*\nN99999999 %VMC_3-AXIS G71 *\n"
+fault = "N10 M2*\nN99999999 %VMC_3-AXIS G71 *\n"
+
+# The cycle rows say the cycles take Q parameters; the claims key the ISO cycle
+# code, as the hand-written rule does (inferred from those rows).
+[[rule]]
+id = "HEIDENHAIN-ISO-03"
+predicate = "claims"
+page = 78
+claims = [
+  { subject = "G200", qualifier = "iso", predicate = "requires_word", object = "Q", page = 78 },
+  { subject = "G206", qualifier = "iso", predicate = "requires_word", object = "Q", page = 131 },
+  { subject = "G207", qualifier = "iso", predicate = "requires_word", object = "Q", page = 134 },
+]
+check = { kind = "requires_word", triggers = ["G200", "G206", "G207"], any_of = ["Q"] }
+why = "A drilling, floating-tapping or rigid-tapping cycle block carries its cycle parameters as Q words (Q200 set-up clearance, Q201 depth, ...). Inferred: the rows only say the cycles take Q parameters."
+clean = "%VMC_3-AXIS G71 *\nN100 G200 Q200=+2 Q201=-8 Q206=+60*\nN110 M2*\nN99999999 %VMC_3-AXIS G71 *\n"
+fault = "%VMC_3-AXIS G71 *\nN100 G200*\nN110 M2*\nN99999999 %VMC_3-AXIS G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-ISO-04"
+predicate = "claims"
+page = 80
+claims = [
+  { subject = "Cycle 200 DRILLING Q201", predicate = "limit", object = "-99999.9999 to +99999.9999", page = 80 },
+]
+check = { kind = "param_range", letter = "Q", param = 201, min = -99999.9999, max = 99999.9999 }
+why = "The hole depth Q201 lies in -99999.9999 to +99999.9999 mm."
+clean = "%VMC_3-AXIS G71 *\nN100 G200 Q200=+2 Q201=-8 Q206=+60*\nN110 M2*\nN99999999 %VMC_3-AXIS G71 *\n"
+fault = "%VMC_3-AXIS G71 *\nN100 G200 Q200=+2 Q201=-999999 Q206=+60*\nN110 M2*\nN99999999 %VMC_3-AXIS G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-ISO-05"
+predicate = "claims"
+page = 80
+claims = [
+  { subject = "Cycle 200 DRILLING Q206", predicate = "limit", object = "0 to 99999.999 or FAUTO, FU", page = 80 },
+]
+check = { kind = "param_range", letter = "Q", param = 206, min = 0, max = 99999.999 }
+why = "The plunging feed Q206 lies in 0 to 99999.999 mm/min."
+clean = "%VMC_3-AXIS G71 *\nN100 G200 Q200=+2 Q201=-8 Q206=+60*\nN110 M2*\nN99999999 %VMC_3-AXIS G71 *\n"
+fault = "%VMC_3-AXIS G71 *\nN100 G200 Q200=+2 Q201=-8 Q206=+100000*\nN110 M2*\nN99999999 %VMC_3-AXIS G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-ISO-06"
+predicate = "claims"
+page = 137
+claims = [
+  { subject = "Cycle 207 RIGID TAPPING Q239", predicate = "limit", object = "-99.9999 to +99.9999", page = 137 },
+]
+check = { kind = "param_range", letter = "Q", param = 239, min = -99.9999, max = 99.9999 }
+why = "The rigid-tapping thread pitch Q239 lies in -99.9999 to +99.9999 mm; its sign selects the thread hand."
+clean = "%VMC_3-AXIS G71 *\nN130 G207 Q200=+2 Q201=-12 Q239=+1.5*\nN140 M2*\nN99999999 %VMC_3-AXIS G71 *\n"
+fault = "%VMC_3-AXIS G71 *\nN130 G207 Q200=+2 Q201=-12 Q239=+100*\nN140 M2*\nN99999999 %VMC_3-AXIS G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-ISO-07"
+predicate = "claims"
+page = 52
+claims = [
+  { subject = "M99", predicate = "same_block", object = "positioning block", page = 52 },
+]
+check = { kind = "requires_word", triggers = ["M99"], any_of = ["X", "Y", "Z"] }
+why = "M99 calls the defined cycle once at the end of a positioning block, so the block reaches a position: it needs an axis word. Inferred: the row says M99 stands at the end of a positioning block."
+clean = "%VMC_3-AXIS G71 *\nN110 G00 X+10 Y+10 Z+0 M99*\nN120 M2*\nN99999999 %VMC_3-AXIS G71 *\n"
+fault = "%VMC_3-AXIS G71 *\nN110 G00 M99*\nN120 M2*\nN99999999 %VMC_3-AXIS G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-ISO-08"
+predicate = "claims"
+page = 256
+claims = [
+  { subject = "G247", qualifier = "iso", predicate = "requires_word", object = "Q", page = 256 },
+  { subject = "Cycle 247 PRESETTING Q339", predicate = "limit", object = "0 to 65535", page = 256 },
+]
+check = { kind = "requires_word", triggers = ["G247"], any_of = ["Q"] }
+why = "A presetting block G247 names the preset table row to activate in a Q word (Q339). Inferred: the row says Cycle 247 (ISO G247) takes the preset number as Q339."
+clean = "%VMC_3-AXIS G71 *\nN120 G247 Q339=1*\nN130 M2*\nN99999999 %VMC_3-AXIS G71 *\n"
+fault = "%VMC_3-AXIS G71 *\nN120 G247*\nN130 M2*\nN99999999 %VMC_3-AXIS G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-ISO-09"
+predicate = "claims"
+page = 634
+claims = [
+  { subject = "*", qualifier = "iso", predicate = "word_meaning", object = "end-of-block delimiter in ISO programs", page = 634 },
+]
+check = { kind = "word_format" }
+why = "Each ISO block is one numbered line of words ending in `*`, and every word is an address letter with a well-formed number."
+clean = "%VMC_3-AXIS G71 *\nN100 G200 Q200=+2 Q201=-8*\nN110 M2*\nN99999999 %VMC_3-AXIS G71 *\n"
+fault = "%VMC_3-AXIS G71 *\nN100 G200 Q200=+2 X*\nN110 M2*\nN99999999 %VMC_3-AXIS G71 *\n"

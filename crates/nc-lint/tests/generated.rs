@@ -1,6 +1,7 @@
-//! Tests of the generated rule sets (CamCraftLabs#8): the committed files match
-//! the generator, each rule fires on its faulty program and not on its clean one,
-//! drift in the facts is caught, and the generated rules cover hand-written ones.
+//! Tests of the generated rule sets (CamCraftLabs#8 and #125): the committed
+//! files match the generator, each rule fires on its faulty program and not on
+//! its clean one, drift in the facts is caught, and the retired hand-written
+//! files are empty pointers to the generated sets.
 
 use std::path::{Path, PathBuf};
 
@@ -8,7 +9,19 @@ use nc_lint::generate::{Spec, drift, generate};
 use nc_lint::rules::Check;
 use nc_lint::{RuleSet, lint};
 
-const CONTROLS: [&str; 3] = ["haas-ngc-mill", "fanuc-0if-mc", "linuxcnc"];
+const CONTROLS: [&str; 11] = [
+    "fanuc-0if-mc",
+    "grbl",
+    "grblhal",
+    "haas-ngc-mill",
+    "heidenhain-tnc640",
+    "linuxcnc",
+    "mach4",
+    "sinumerik-810m",
+    "sinumerik-840d",
+    "tinyg",
+    "tormach-pathpilot",
+];
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -102,43 +115,40 @@ fn a_removed_changed_or_moved_fact_is_drift() {
     }
 }
 
-/// A generated rule covers a hand-written one when it makes the same check (a
-/// same_group rule may hold more codes in a group, never fewer).
-fn covers(gen_check: &Check, hand: &Check) -> bool {
-    match (gen_check, hand) {
-        (Check::SameGroup { groups: g }, Check::SameGroup { groups: h }) => h
-            .iter()
-            .all(|hg| g.iter().any(|gg| hg.iter().all(|c| gg.contains(c)))),
-        _ => format!("{gen_check:?}") == format!("{hand:?}"),
-    }
-}
-
 #[test]
-fn generated_rules_cover_the_hand_written_ones_they_replace() {
-    let mut covered = 0;
-    for c in CONTROLS {
-        let hand = RuleSet::from_toml(&read(&format!("rules/{c}.toml"))).unwrap();
-        for g in generated(c).rules {
-            let h = hand.rules.iter().find(|h| h.id == g.id);
-            let h = h.unwrap_or_else(|| panic!("{} has no hand-written rule", g.id));
-            assert!(
-                covers(&g.check, &h.check),
-                "{}: {:?} vs {:?}",
-                g.id,
-                g.check,
-                h.check
-            );
-            assert_eq!(g.severity, h.severity);
-            covered += 1;
-        }
+fn hand_written_rule_sets_are_retired_and_generated_counts_match_decision() {
+    const EXPECTED: [(&str, usize); 11] = [
+        ("fanuc-0if-mc", 10),
+        ("grbl", 10),
+        ("grblhal", 13),
+        ("haas-ngc-mill", 10),
+        ("heidenhain-tnc640", 9),
+        ("linuxcnc", 26),
+        ("mach4", 10),
+        ("sinumerik-810m", 13),
+        ("sinumerik-840d", 9),
+        ("tinyg", 8),
+        ("tormach-pathpilot", 22),
+    ];
+    let mut total = 0;
+    for (control, count) in EXPECTED {
+        let hand = RuleSet::from_toml(&read(&format!("rules/{control}.toml"))).unwrap();
+        assert!(
+            hand.rules.is_empty(),
+            "{control} hand-written file still has rules"
+        );
+        let generated = generated(control);
+        assert_eq!(generated.rules.len(), count, "{control} generated count");
+        total += generated.rules.len();
     }
     assert_eq!(
-        covered, 30,
-        "update docs/decisions/8-rules-from-ncfacts-pilot-coverage.md with the new count"
+        total, 140,
+        "update docs/decisions/125-generated-sets-beyond-pilot.md"
     );
 }
 
-/// Pilot controls: the generated rules cover all 20 hand-written rules.
+/// Pilot controls: the generated rules still cover all 20 rules their retired
+/// pointers named.
 #[test]
 fn pilot_coverage_is_what_the_decision_file_says() {
     let n = |c: &str| generated(c).rules.len();
@@ -179,7 +189,7 @@ fn alarm_if_claims_are_negative_tests_that_fire_their_rule() {
             }
         }
     }
-    assert_eq!(alarms, 28, "update the decision file with the new count");
+    assert_eq!(alarms, 132, "update the decision file with the new count");
 }
 
 /// Every code that a `claims` rule's check acts on - the `codes` of a
@@ -281,19 +291,40 @@ fn a_claims_rule_needs_a_check_and_a_claim() {
 fn the_lane_loads_the_generated_directory_as_a_partial_set() {
     let fam = nc_lint::lane::Families::from_toml(&read("lane/families.toml")).unwrap();
     let dir = root().join("rules/generated");
-    assert!(nc_lint::lane::load_rule_sets(&dir, &fam).is_err());
     let sets = nc_lint::lane::load_rule_sets_partial(&dir, &fam).unwrap();
     let ids: Vec<&str> = sets.keys().map(String::as_str).collect();
-    assert_eq!(ids, ["fanuc-0if-mc", "haas-ngc-mill", "linuxcnc"]);
+    assert_eq!(ids, CONTROLS);
+
+    let tmp = std::env::temp_dir().join(format!("nclint-gen-partial-{}", std::process::id()));
+    let partial_dir = tmp.join("rules");
+    std::fs::create_dir_all(&partial_dir).unwrap();
+    std::fs::copy(
+        root().join("rules/generated/fanuc-0if-mc.toml"),
+        partial_dir.join("fanuc-0if-mc.toml"),
+    )
+    .unwrap();
+    assert!(nc_lint::lane::load_rule_sets(&partial_dir, &fam).is_err());
+    let partial = nc_lint::lane::load_rule_sets_partial(&partial_dir, &fam).unwrap();
+    assert_eq!(
+        partial.keys().map(String::as_str).collect::<Vec<_>>(),
+        ["fanuc-0if-mc"]
+    );
+    std::fs::remove_dir_all(&tmp).unwrap();
 }
 
 #[test]
 fn a_partial_lane_lints_what_has_a_generated_set_and_skips_the_rest() {
     let mut fam = nc_lint::lane::Families::from_toml(&read("lane/families.toml")).unwrap();
-    let dir = root().join("rules/generated");
+    let tmp = std::env::temp_dir().join(format!("nclint-gen-lane-{}", std::process::id()));
+    let dir = tmp.join("rules");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::copy(
+        root().join("rules/generated/fanuc-0if-mc.toml"),
+        dir.join("fanuc-0if-mc.toml"),
+    )
+    .unwrap();
     let sets = nc_lint::lane::load_rule_sets_partial(&dir, &fam).unwrap();
     fam.without_missing_sets(&sets);
-    let tmp = std::env::temp_dir().join(format!("nclint-gen-lane-{}", std::process::id()));
     let nc = tmp.join("crates/app/tests/golden/nc");
     std::fs::create_dir_all(nc.join("grbl")).unwrap();
     std::fs::create_dir_all(tmp.join("examples/catalog")).unwrap();

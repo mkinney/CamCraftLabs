@@ -75,12 +75,12 @@ pub struct App {
 }
 
 impl App {
-    /// Loads the data of a checkout of this repository (`data/`, `rules/`).
+    /// Loads the data of a checkout of this repository (`data/`, `rules/generated/`).
     pub fn load(root: &Path, key: PublicKey, fetcher: Box<dyn Fetch>) -> Result<Self, String> {
         Ok(Self {
             key,
             facts: FactSet::load_dir(&root.join("data/ncfacts")).map_err(|e| e.to_string())?,
-            rules: cmd_nclint::Rules::load(&root.join("rules"))?,
+            rules: cmd_nclint::Rules::load(&root.join("rules/generated"))?,
             sources: cmd_formula::Sources::load(root)?,
             support: cmd_support::Support::load(root)?,
             report: cmd_report::Report::load(root)?,
