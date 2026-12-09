@@ -1,0 +1,19 @@
+[package]
+name = "pin-check"
+version = "0.1.0"
+description = "A fix PR's new tests must fail on its base commit: the PR's test changes replayed on the parent in a throwaway clone"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+# serde and serde_json are already used across the workspace; no new dependency.
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# The shared finding form of CamCraftLabs#34 (a crate in this workspace).
+findings = { path = "../findings" }
+
+[[bin]]
+name = "pin-check"
+path = "src/main.rs"
