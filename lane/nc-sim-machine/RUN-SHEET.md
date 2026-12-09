@@ -46,7 +46,9 @@ the 10 pockets of the changer, so you load it by hand. That is expected.
 
 Save each filled record as `data/machine-runs/tormach-770mx/<date>-<nn>-<name>.toml`.
 A run that differs from `nc-sim` is still a good record: fill `difference` only when you
-know the cited fact, else leave it and say so in `notes`. Check the records with
+know the cited fact. Until then, do not commit the record (the test below needs a
+`difference` for each run that differs): post it on the issue, with the open question in
+`notes`, and commit it once `difference` is known. Check the records with
 `cargo test -p nc-sim --test run_records`.
 
 ## Blank records
