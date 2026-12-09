@@ -1,0 +1,7 @@
+{
+  "case": "multiaxis/wrapped",
+  "camcraft_commit": "bd6c63e61c8f56f9f9a2bfff4d67046f072c57c1",
+  "oracle": "OpenCAMLib 2023.1.11",
+  "note": "Pending the first lane run.",
+  "findings": []
+}

@@ -91,6 +91,15 @@ pub struct Case {
     /// in the tool frame. CAMotics is 3-axis, so there is no simulation.
     #[serde(default)]
     pub indexed: bool,
+    /// For an indexed case on a part-turning 4th axis (CamCraftLabs#129):
+    /// the frame of the program's X Y Z. Only `false` (machine positions,
+    /// the part turns about `table_pivot`) is verified; it must be stated.
+    #[serde(default)]
+    pub rtcp: Option<bool>,
+    /// The program point on the part-turning axis (the post's work offset
+    /// on the rotary centre line), in mm.
+    #[serde(default)]
+    pub table_pivot: Option<[f64; 3]>,
     pub op: Vec<Op>,
 }
 
@@ -154,6 +163,16 @@ impl CaseFile {
             }
             if c.indexed && c.camproj.is_none() {
                 return Err(format!("case {}: indexed needs a camproj", c.name));
+            }
+            match (c.table_pivot, c.rtcp) {
+                (None, None) => {}
+                (Some(p), Some(false)) if c.indexed && p.iter().all(|v| v.is_finite()) => {}
+                _ => {
+                    return Err(format!(
+                        "case {}: a part-turning axis needs indexed = true, a finite table_pivot and rtcp = false (the only verified frame), stated together",
+                        c.name
+                    ));
+                }
             }
             for o in &c.op {
                 if o.diameter <= 0.0 || o.corner() < 0.0 || o.corner() > o.diameter / 2.0 + 1e-9 {
@@ -226,6 +245,11 @@ mod tests {
             CASES.replace("diameter = 12.0", "diameter = -1.0"),
             CASES.replace("gouge = 0.01", "gouge = 0.01\nbogus = 1"),
             CASES.replace("sample_step = 0.25", "sample_step = 0.0"),
+            // A part-turning axis states its frame completely, and only the
+            // verified one (CamCraftLabs#129).
+            CASES.replace("rtcp = false\n", ""),
+            CASES.replace("rtcp = false", "rtcp = true"),
+            CASES.replace("table_pivot = [0.0, 0.0, 0.0]\n", ""),
         ];
         for b in bad {
             assert!(CaseFile::parse(&b).is_err());

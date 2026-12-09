@@ -116,7 +116,11 @@ fn the_table_table_sign_is_proved_against_the_posted_program() {
     let ops = ["Wrap rough", "Wrap finish", "Groove rings"];
     let names: Vec<String> = ops.iter().map(|s| s.to_string()).collect();
     let cl = cl::read(&proj, &names).expect("CL moves");
-    let feeds: Vec<&cl_check::Move> = cl.iter().filter(|m| m.kind == MoveKind::Feed).collect();
+    // Feed moves that turn the axis while they cut are `Simultaneous` (#129).
+    let feeds: Vec<&cl_check::Move> = cl
+        .iter()
+        .filter(|m| matches!(m.kind, MoveKind::Feed | MoveKind::Simultaneous))
+        .collect();
     assert!(feeds.len() >= 300, "only {} CL feed moves", feeds.len());
     for (i, op) in ops.iter().enumerate() {
         let n = feeds.iter().filter(|m| m.op == i).count();

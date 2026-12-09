@@ -1,8 +1,9 @@
-# cl-check indexed lane (CamCraftLabs#22): run the public tilt-head 3+2
-# catalog case through the OpenCAMLib drop-cutter oracle, then check the
-# wrong-index-angle and rotated-frame gouge seeds. CamCraft is checked out
-# read-only at a pinned commit. OpenCAMLib (LGPL) runs only as an external
-# program in its own throwaway container; it is never vendored or linked.
+# cl-check indexed lane (CamCraftLabs#22, #129): run the public tilt-head 3+2
+# catalog case and the part-turning 4th-axis catalog case (wrapped) through
+# the OpenCAMLib drop-cutter oracle, then check the wrong-index-angle and
+# rotated-frame gouge seeds of each. CamCraft is checked out read-only at a
+# pinned commit. OpenCAMLib (LGPL) runs only as an external program in its
+# own throwaway container; it is never vendored or linked.
 name: cl-check indexed lane
 on:
   workflow_dispatch:
@@ -22,7 +23,7 @@ env:
 jobs:
   indexed:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -35,13 +36,14 @@ jobs:
             examples/catalog/3d/rough-finish
             examples/catalog/3d/rest
             examples/catalog/multiaxis/indexed
+            examples/catalog/multiaxis/wrapped
       - uses: dtolnay/rust-toolchain@stable
       - name: Build cl-check
         run: cargo build --release -p cl-check
       - name: Indexed reader test against the pinned catalog
         run: |
           CAMCRAFT_CHECKOUT="$GITHUB_WORKSPACE/camcraft" \
-            cargo test -p cl-check --test indexed_catalog -- --nocapture
+            cargo test -p cl-check --test indexed_catalog --test table_catalog -- --nocapture
       - name: Start the OpenCAMLib oracle container
         run: |
           docker run -d --name "$ORACLE_CONTAINER" \
@@ -203,6 +205,77 @@ jobs:
           ' --slurpfile baseline pilot/clcheck/indexed-known-findings.json \
             "$OUT/rotated-gouge.json" > /dev/null
           grep -F 'CLCHECK-GOUGE' "$OUT/rotated-gouge.txt" > /dev/null
+      - name: Run the table (part-turning 4th axis) case and its seeds
+        run: |
+          # Exit 1 means findings; any other non-zero status stops the lane.
+          run_case() {
+            local name=$1 cases=$2 camcraft=$3 case=$4
+            shift 4
+            local status=0
+            target/release/cl-check run \
+              --cases "$cases" \
+              --camcraft "$camcraft" \
+              --host local \
+              --case "$case" \
+              --no-sim "$@" \
+              --format text \
+              --json "$OUT/$name.json" > "$OUT/$name.txt" 2> "$OUT/$name.err" || status=$?
+            cat "$OUT/$name.txt" "$OUT/$name.err"
+            if [ "$status" != 0 ] && [ "$status" != 1 ]; then
+              echo "$case failed with status $status" >&2
+              exit "$status"
+            fi
+          }
+          run_case table-clean pilot/clcheck/cases.toml \
+            "$GITHUB_WORKSPACE/camcraft" multiaxis/wrapped
+          run_case table-wrong-angle pilot/clcheck/seeded.toml \
+            "$OUT/seed-input" seed/table-wrong-angle --no-cl
+          run_case table-rotated-gouge pilot/clcheck/seeded.toml \
+            "$OUT/seed-input" seed/table-rotated-gouge --no-cl
+      - name: Check the clean table case against its pinned baseline
+        run: |
+          jq -e '
+            type == "array"
+            and length == 1
+            and .[0].errors == []
+            and .[0].nc.stats.feed_moves == 343
+            and .[0].nc.stats.simultaneous_moves == 9395
+            and (.[0].nc.stats.samples > 0)
+            and (.[0].cl.stats.feed_moves > 0)
+            and (.[0].cl.stats.simultaneous_moves > 0)
+            and ([.[0].nc.findings[] | select(.kind == "axis_mismatch")] | length) == 0
+          ' "$OUT/table-clean.json" > /dev/null
+          jq -ef pilot/clcheck/indexed-triage.jq \
+            --slurpfile baseline pilot/clcheck/table-known-findings.json \
+            --arg camcraft_commit "$CAMCRAFT_COMMIT" \
+            "$OUT/table-clean.json" > /dev/null
+          nc_findings=$(jq '[.[0].nc.findings[]] | length' "$OUT/table-clean.json")
+          cl_findings=$(jq '[.[0].cl.findings[]] | length' "$OUT/table-clean.json")
+          echo "table clean case: $nc_findings NC and $cl_findings CL findings triaged; 0 untriaged"
+      - name: Check the table wrong-index-angle seed
+        run: |
+          jq -e '
+            .[0] as $report
+            | ([ $report.nc.findings[] | select(.kind == "axis_mismatch") ]) as $axis
+            | $report.errors == []
+              and ($axis | length) == 1
+              and $axis[0].line == 3241
+              and $axis[0].op == "Wrap finish"
+              and $axis[0].count == 4
+              and $axis[0].depth > 9.999 and $axis[0].depth < 10.001
+          ' "$OUT/table-wrong-angle.json" > /dev/null
+          grep -F 'AxisMismatch line 3241 [Wrap finish]' "$OUT/table-wrong-angle.txt" > /dev/null
+      - name: Check the table rotated-frame gouge seed
+        run: |
+          jq -e '
+            .[0] as $report
+            | ([ $report.nc.findings[] | select(
+                .kind == "gouge" and .op == "Wrap finish" and .line == 3268
+              ) ]) as $seed
+            | ($report.nc.findings | map(select(.kind == "axis_mismatch"))) == []
+              and ($seed | length) == 1
+              and $seed[0].depth > 0.4
+          ' "$OUT/table-rotated-gouge.json" > /dev/null
       - uses: actions/upload-artifact@v4
         if: always()
         with:

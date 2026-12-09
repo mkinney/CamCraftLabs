@@ -31,6 +31,8 @@ fn case() -> Case {
         stock_max: [1.0; 3],
         stock_to_leave: 0.0,
         indexed: false,
+        rtcp: None,
+        table_pivot: None,
         op: vec![Op {
             name: "Rough".into(),
             tool: "EM".into(),

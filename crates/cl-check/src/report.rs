@@ -88,6 +88,13 @@ pub fn text(reports: &[CaseReport], limit: usize) -> String {
                 c.findings.len(),
                 c.seconds
             );
+            if st.simultaneous_moves > 0 {
+                let _ = writeln!(
+                    s,
+                    "{name}: {} feed moves turn the part while they cut: not drop-cutter checked here (the multi-axis check covers them); their end axes are compared with the CL",
+                    st.simultaneous_moves
+                );
+            }
             findings(&mut s, name, &c.findings, limit);
         }
         if let Some(c) = &r.sim {

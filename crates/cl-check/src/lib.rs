@@ -25,6 +25,7 @@ pub mod nc;
 pub mod report;
 pub mod run;
 pub mod sample;
+pub mod table;
 
 /// A straight or circular (XY plane, helical in Z) tool-tip move.
 #[derive(Debug, Clone, PartialEq)]
@@ -46,6 +47,11 @@ pub struct Move {
 pub enum MoveKind {
     Rapid,
     Feed,
+    /// A feed move that turns a part-turning axis while it cuts (CamCraftLabs
+    /// #129): the tool axis changes along it, so the drop-cutter check does
+    /// not sample it as a line (the multi-axis check of #95 checks these);
+    /// the posted/CL axis comparison still checks its end pose.
+    Simultaneous,
 }
 
 /// A circular move in the XY plane, with its centre and direction.

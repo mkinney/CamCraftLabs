@@ -7,8 +7,9 @@ Writes <outdir>/seeded/<name>.nc; pilot/clcheck/seeded.toml names them (run
 cl-check with --camcraft <outdir> --cases pilot/clcheck/seeded.toml --no-cl).
 Each fault keeps the line count, so NC line numbers stay those of the
 original program. The 3D line numbers are those of NeoTech/Camcraft
-bd4890b60; the indexed ones are those of bd6c63e. Indexed cases also need
-their .camproj, so it is copied to <outdir> at the same relative path.
+bd4890b60; the indexed and table (wrapped) ones are those of bd6c63e.
+Indexed cases also need their .camproj, so it is copied to <outdir> at the
+same relative path.
 """
 import os
 import re
@@ -19,6 +20,9 @@ RF = "examples/catalog/3d/rough-finish/rough-finish.nc"
 REST = "examples/catalog/3d/rest/rest.nc"
 INDEXED = "examples/catalog/multiaxis/indexed/indexed.nc"
 INDEXED_PROJECT = "examples/catalog/multiaxis/indexed/indexed.camproj"
+TABLE = "examples/catalog/multiaxis/wrapped/wrapped.nc"
+TABLE_PROJECT = "examples/catalog/multiaxis/wrapped/wrapped.camproj"
+PROJECTS = {INDEXED: INDEXED_PROJECT, TABLE: TABLE_PROJECT}
 
 
 def sub_word(line, letter, fn):
@@ -106,6 +110,21 @@ def indexed_rotated_gouge(lines):
     edit(lines, 45, "G01 X-4. Y-13. Z-4. F800.", lambda l: l.replace("Y-13.", "Y-12.700", 1))
 
 
+def table_wrong_angle(lines):
+    # The Wrap finish index word on the part-turning A axis posted 10 degrees
+    # off (A38.826 -> A28.826). The part is a solid of revolution, so the
+    # drop-cutter test cannot see it; the posted/CL axis comparison finds it
+    # at the block that holds the word (CamCraftLabs#129).
+    edit(lines, 3241, "G0 A38.826", lambda l: l.replace("A38.826", "A28.826", 1))
+
+
+def table_rotated_gouge(lines):
+    # A Wrap finish pass along X at A29.636 ends 0.5 mm closer to the A axis
+    # (machine Z, the tool axis in the turned frame): 0.5 mm inside the
+    # 10 mm skin, past the operation's 0.2 mm tolerance.
+    edit(lines, 3268, "G1 X8.648 Y0 Z9.999 F800", lambda l: l.replace("Z9.999", "Z9.499", 1))
+
+
 def unchanged(lines):
     # The program as posted, for the tool-model case (the fault is in the
     # case data: the ball finishing tool declared as a flat end mill).
@@ -122,17 +141,21 @@ FAULTS = {
     "rest-floor-missing": (REST, rest_floor_missing),
     "indexed-wrong-angle": (INDEXED, indexed_wrong_angle),
     "indexed-rotated-gouge": (INDEXED, indexed_rotated_gouge),
+    "table-wrong-angle": (TABLE, table_wrong_angle),
+    "table-rotated-gouge": (TABLE, table_rotated_gouge),
 }
 
 
 def main():
     src, out = sys.argv[1], sys.argv[2]
     os.makedirs(os.path.join(out, "seeded"), exist_ok=True)
-    if any(path == INDEXED for path, _ in FAULTS.values()):
-        project = os.path.join(out, INDEXED_PROJECT)
+    for nc, rel in PROJECTS.items():
+        if not any(path == nc for path, _ in FAULTS.values()):
+            continue
+        project = os.path.join(out, rel)
         os.makedirs(os.path.dirname(project), exist_ok=True)
-        shutil.copyfile(os.path.join(src, INDEXED_PROJECT), project)
-        print(f"project: {INDEXED_PROJECT}")
+        shutil.copyfile(os.path.join(src, rel), project)
+        print(f"project: {rel}")
     for name, (path, fn) in FAULTS.items():
         with open(os.path.join(src, path)) as f:
             lines = f.read().split("\n")

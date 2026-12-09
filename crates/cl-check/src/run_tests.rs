@@ -106,7 +106,8 @@ fn axis_findings_use_the_turning_block_and_its_part_point() {
         op: 0,
         axis: down,
     }];
-    let found = axis_findings(&case, &nc, &cl, &file.tolerance);
+    let (found, error) = axis_findings(&case, &[], &nc, &cl, &file.tolerance);
+    assert_eq!(error, None);
     assert_eq!(found.len(), 1);
     assert_eq!(found[0].kind, Kind::AxisMismatch);
     assert_eq!(found[0].line, Some(11));
