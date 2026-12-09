@@ -23,7 +23,7 @@ permissions:
 env:
   CARGO_TERM_COLOR: never
   # Build paths are not kept in the binary.
-  RUSTFLAGS: --remap-path-prefix=${{ github.workspace }}=/build --remap-path-prefix=${{ runner.temp }}=/tmp
+  RUSTFLAGS: --remap-path-prefix=${{ github.workspace }}=/build
 jobs:
   build:
     name: build ${{ matrix.target }}
