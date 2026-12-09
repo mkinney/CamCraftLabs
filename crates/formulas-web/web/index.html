@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- The page of formulas web (CamCraftLabs#88): original design; the formulas and sources are the repository's formula records (data/formulas). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>formulas web: machining formulas with their sources</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>formulas web</h1>
+<p class="lead">Published machining formulas as a calculator: cusp height, engagement angle, mean chip thickness, chord error, spindle speed and table feed. Each formula shows its relation, where it is valid, and the source and page it comes from.</p>
+<p class="privacy"><strong>Your numbers stay on your computer.</strong> The formulas run in this page as WebAssembly. Nothing is uploaded, and the page has no tracking and no cookies.</p>
+
+<section>
+<label for="calc">Formula</label>
+<select id="calc"></select>
+<p id="relation" class="relation"></p>
+<p id="valid" class="valid"></p>
+<p id="source" class="cite"></p>
+<div id="inputs" class="inputs"></div>
+<div class="buttons">
+<button id="compute" type="button">Compute</button>
+</div>
+</section>
+
+<section aria-live="polite">
+<h2>Result</h2>
+<p id="status">Loading the formulas...</p>
+<table id="results"><tbody></tbody></table>
+</section>
+
+<footer>
+<p><strong>A formula is not a cutting recommendation.</strong> This page suggests no cutting speed, chip load or depth of cut: every input is yours. Take cutting data from your tool maker, and keep within your machine's speed and feed limits.</p>
+<p><strong>Provenance.</strong> The formulas were written out independently from public references and handbooks, each with its source and page, in our own notation and code. Nothing comes from the code, posts or output of other CAM software. The calculator is part of <a href="https://github.com/mkinney/CamCraftLabs" rel="noopener noreferrer">CamCraftLabs</a>, utilities for <a href="https://github.com/NeoTech/Camcraft" rel="noopener noreferrer">CamCraft</a>, under the Apache License 2.0.</p>
+</footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

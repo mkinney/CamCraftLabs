@@ -5,6 +5,7 @@
 No network and no built binary: the issue data is inline and the output folders are synthetic.
 """
 
+import re
 import sys
 import tempfile
 import unittest
@@ -332,8 +333,23 @@ class IndexTests(unittest.TestCase):
         import tomllib
 
         reg = tomllib.loads((HERE / "tools.toml").read_text(encoding="utf-8"))
-        self.assertEqual([t["id"] for t in reg["tool"] if t.get("web")], ["nclint-web", "machinability", "support"])
+        self.assertEqual(
+            [t["id"] for t in reg["tool"] if t.get("web")], ["nclint-web", "formulas-web", "machinability", "support"]
+        )
         self.assertTrue(all(t["group"] in dict(bs.GROUPS) for t in reg["tool"]))
+
+    def test_build_script_makes_a_page_for_every_web_tool(self):
+        # A web tool on the index links <id>/; build.sh must build that folder, or the link breaks.
+        import tomllib
+
+        reg = tomllib.loads((HERE / "tools.toml").read_text(encoding="utf-8"))
+        script = (HERE / "build.sh").read_text(encoding="utf-8")
+        built = set(re.findall(r'--live "([a-z0-9-]+)=', script))
+        built |= set(re.findall(r'--site "\$out/([a-z0-9-]+)"', script))
+        for t in reg["tool"]:
+            if t.get("web"):
+                self.assertIn(t["id"], built, f"build.sh builds no page for {t['id']}")
+        self.assertIn("sh crates/formulas-web/build.sh", script)
 
     def test_live_argument_names_the_page_folder(self):
         import argparse

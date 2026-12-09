@@ -26,7 +26,9 @@ fn a_machine_shows_post_capabilities_tiers_stage_and_asks() {
     assert!(t.contains("CamCraft post: Doosan DNM\n"), "{t}");
     for (cap, feature) in [("3-axis", "3-axis-contour"), ("rigid tapping", "tap")] {
         let (tier, n) = app.support.tier("Doosan DNM", feature);
-        let want = format!("- {cap}: {feature} {tier} ({n} current report(s))\n");
+        let want = format!(
+            "- {cap}: {feature} {tier} (post Doosan DNM: {n} current report(s), any machine)\n"
+        );
         assert!(t.contains(&want), "{want} missing in {t}");
     }
     assert!(t.contains("- automatic tool changer: no test yet\n"), "{t}");
@@ -124,6 +126,41 @@ fn the_asks_that_name_a_machine_are_counted_for_it() {
         .find(|l| l.starts_with("Open help asks for this machine"))
         .expect("line");
     assert!(line.contains(&ask.kind), "{line}");
+}
+
+#[test]
+fn every_tier_line_names_the_post_it_comes_from() {
+    // A tier is the post's tier, from reports on any machine of that post (CamCraftLabs#166:
+    // "The answer names the post that a tier comes from").
+    let (app, _) = app_with(b"");
+    let mut checked = 0;
+    for (i, m) in (0u64..).zip(app.machines.list.iter().filter(|m| !m.post.is_empty())) {
+        let o = options(&[("vendor", json!(m.vendor)), ("model", json!(m.model))]);
+        let t = content(&send(&app, &command("support", o), i * 61));
+        let tier_lines: Vec<&str> = t
+            .lines()
+            .filter(|l| l.starts_with("- ") && l.contains("current report(s)"))
+            .collect();
+        let want = format!("(post {}: ", m.post);
+        for l in &tier_lines {
+            assert!(l.contains(&want) && l.ends_with(", any machine)"), "{l}");
+        }
+        checked += tier_lines.len();
+    }
+    assert!(checked > 0, "no tier line was checked");
+}
+
+#[test]
+fn a_capability_missing_from_the_capability_list_is_not_called_untested() {
+    let (mut app, _) = app_with(b"");
+    app.machines.features.retain(|(n, _)| n != "rigid tapping");
+    let o = options(&[("model", json!("Doosan DNM 5700"))]);
+    let t = content(&send(&app, &command("support", o), 0));
+    assert!(
+        t.contains("- rigid tapping: not in the capability list, so no tier\n"),
+        "{t}"
+    );
+    assert!(t.contains("- automatic tool changer: no test yet\n"), "{t}");
 }
 
 #[test]
