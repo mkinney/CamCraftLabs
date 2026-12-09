@@ -1,0 +1,51 @@
+camcraft-audit through CamCraft's own external-MCP client (CamCraftLabs#19)
+
+Note: CamCraft main 328d3c3d (2026-12-09), debug build of its camcraft-app crate with the client example; camcraft-audit release build of this PR's head; catalog projects of the same CamCraft commit
+
+CamCraft commit: 328d3c3d275a3c4a13960d04379e3ed1df5f8c75
+control: fanuc-0if-mc
+
+protocol: 2025-06-18
+prefs notes: none
+cloud-model turn: this server's data may not go to a cloud model
+tools as CamCraft lists them:
+  audit__audit_nc (asks first: yes)
+  audit__audit_project (asks first: yes)
+  audit__audit_toolpath (asks first: yes)
+  in the anthropic request: audit__audit_nc, audit__audit_project, audit__audit_toolpath
+  in the openai-chat request: audit__audit_nc, audit__audit_project, audit__audit_toolpath
+  in the openai-responses request: audit__audit_nc, audit__audit_project, audit__audit_toolpath
+  in the gemini request: audit__audit_nc, audit__audit_project, audit__audit_toolpath
+
+== audit__audit_project catalog/2d/first-part/first-part.camproj
+  without the person's yes: audit__audit_project runs only after the person says yes
+  0 finding(s)
+== audit__audit_nc catalog/2d/first-part/first-part.nc
+  without the person's yes: audit__audit_nc runs only after the person says yes
+  0 finding(s)
+== audit__audit_project catalog/multiaxis/wrapped/wrapped.camproj
+  without the person's yes: audit__audit_project runs only after the person says yes
+  0 finding(s)
+== audit__audit_nc catalog/multiaxis/wrapped/wrapped.nc
+  without the person's yes: audit__audit_nc runs only after the person says yes
+  1387 finding(s), the first 20 shown
+    FANUC-0IF-MC-01 [will_fail] no decimal point: X-10 (catalog/multiaxis/wrapped/wrapped.nc:3242) - D74F-0210-PB11-02.1-2018 p.98
+    FANUC-0IF-MC-01 [will_fail] no decimal point: X-10 (catalog/multiaxis/wrapped/wrapped.nc:3243) - D74F-0210-PB11-02.1-2018 p.98
+    FANUC-0IF-MC-01 [will_fail] no decimal point: X-10 (catalog/multiaxis/wrapped/wrapped.nc:3244) - D74F-0210-PB11-02.1-2018 p.98
+    FANUC-0IF-MC-01 [will_fail] no decimal point: X10 (catalog/multiaxis/wrapped/wrapped.nc:3259) - D74F-0210-PB11-02.1-2018 p.98
+    FANUC-0IF-MC-01 [will_fail] no decimal point: X10 (catalog/multiaxis/wrapped/wrapped.nc:3260) - D74F-0210-PB11-02.1-2018 p.98
+    FANUC-0IF-MC-01 [will_fail] no decimal point: X10 (catalog/multiaxis/wrapped/wrapped.nc:3261) - D74F-0210-PB11-02.1-2018 p.98
+    FANUC-0IF-MC-01 [will_fail] no decimal point: X10 (catalog/multiaxis/wrapped/wrapped.nc:3262) - D74F-0210-PB11-02.1-2018 p.98
+    FANUC-0IF-MC-01 [will_fail] no decimal point: X10 (catalog/multiaxis/wrapped/wrapped.nc:3263) - D74F-0210-PB11-02.1-2018 p.98
+    FANUC-0IF-MC-01 [will_fail] no decimal point: X10 (catalog/multiaxis/wrapped/wrapped.nc:3264) - D74F-0210-PB11-02.1-2018 p.98
+    FANUC-0IF-MC-01 [will_fail] no decimal point: X10 (catalog/multiaxis/wrapped/wrapped.nc:3265) - D74F-0210-PB11-02.1-2018 p.98
+    FANUC-0IF-MC-01 [will_fail] no decimal point: X10 (catalog/multiaxis/wrapped/wrapped.nc:3266) - D74F-0210-PB11-02.1-2018 p.98
+    FANUC-0IF-MC-01 [will_fail] no decimal point: X10 (catalog/multiaxis/wrapped/wrapped.nc:3267) - D74F-0210-PB11-02.1-2018 p.98
+    FANUC-0IF-MC-01 [will_fail] no decimal point: X4 (catalog/multiaxis/wrapped/wrapped.nc:3271) - D74F-0210-PB11-02.1-2018 p.98
+    FANUC-0IF-MC-01 [will_fail] no decimal point: X4 (catalog/multiaxis/wrapped/wrapped.nc:3272) - D74F-0210-PB11-02.1-2018 p.98
+    FANUC-0IF-MC-01 [will_fail] no decimal point: X-4 (catalog/multiaxis/wrapped/wrapped.nc:3292) - D74F-0210-PB11-02.1-2018 p.98
+    FANUC-0IF-MC-01 [will_fail] no decimal point: X-4 (catalog/multiaxis/wrapped/wrapped.nc:3293) - D74F-0210-PB11-02.1-2018 p.98
+    FANUC-0IF-MC-01 [will_fail] no decimal point: X-10 (catalog/multiaxis/wrapped/wrapped.nc:3297) - D74F-0210-PB11-02.1-2018 p.98
+    FANUC-0IF-MC-01 [will_fail] no decimal point: X-10 (catalog/multiaxis/wrapped/wrapped.nc:3298) - D74F-0210-PB11-02.1-2018 p.98
+    FANUC-0IF-MC-01 [will_fail] no decimal point: X-10 (catalog/multiaxis/wrapped/wrapped.nc:3299) - D74F-0210-PB11-02.1-2018 p.98
+    FANUC-0IF-MC-01 [will_fail] no decimal point: X-10 (catalog/multiaxis/wrapped/wrapped.nc:3300) - D74F-0210-PB11-02.1-2018 p.98
