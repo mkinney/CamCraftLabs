@@ -23,7 +23,8 @@ Status, help asks, machines, capabilities and materials (CamCraftLabs#40) are in
 | `support/testpart/reference/` | The committed reference run of 2026-12-08: the manifest, the setup sheet and the 17 posted programs, including the Tormach PathPilot program the owner's 770MX cuts (CamCraftLabs#107). |
 | `data/support/testpart.toml` | The four measurements and their tolerance bands: a report gives its tier from the bands without extra judgment (calibrated on CamCraftLabs#107). |
 | `support/reportlib.py` | The four-number grade, the report form body and the pre-filled link; the Discord bot carries the same in `crates/discord-bot/src/cmd_report.rs` (a drift test keeps them equal), and the evaluation page the same form builds a link (CamCraftLabs#105). |
-| `support/test_rules.py`, `support/test_intake.py`, `support/test_testpart.py`, `support/test_report.py` | The tests. CI runs them (job `support`). |
+| `support/intake_pr.py` | Opens the row pull request of an accepted report (workflow `support-intake`, CamCraftLabs#105). |
+| `support/test_rules.py`, `support/test_intake.py`, `support/test_intake_pr.py`, `support/test_testpart.py`, `support/test_report.py` | The tests. CI runs them (job `support`). |
 
 ## The rules (tests)
 
@@ -51,8 +52,8 @@ With `CAMCRAFT_CHECKOUT=<dir>` set, the tests also check that `posts.toml` equal
 0. The reporter cuts the standard test part (LABS-TP1, CamCraftLabs#105): one command makes the project and the posted program for their machine's post (`support/testpart/make.py`, sheet in `support/testpart/reference/SETUP.md`), they cut it and measure four numbers.
 1. A reporter opens an issue with the form "Support report" — or runs `/report <post> <machine> <x> <y> <bore> <depth> [notes]` in Discord, or uses the four-field form on the evaluation page — and the form is filled in: post file hash, CamCraft release, evidence `measured-part`, the tier the tolerance bands give, and the measurements in the notes. One report is for one feature. The form cannot ask for Native or Pending.
 2. A person reads the report and accepts it, or asks for more.
-3. The person runs `gh issue view <N> --json body -q .body | python3 -I support/intake.py --issue <N>` (prints the row), then again with `--write`. The script checks every rule before it writes. A report for an older post file needs `--older-post`: the person decides that.
-4. The person opens a pull request with the row. A second person reviews it. The page changes only when the PR merges.
+3. The person accepts it by giving the issue the label `support-accepted` (or runs the `support-intake` workflow by hand with the issue number: `gh workflow run support-intake -f issue=<N>`). The workflow runs `support/intake_pr.py`: it makes the row with `support/intake.py` (every rule checked before it writes), pushes it on the branch `support-report/<N>`, opens the pull request (`Closes #<N>`) and links it on the issue. A report that breaks a rule gets the reasons on the issue and no branch. A report for an older post file needs the workflow's `older_post` input: the person decides that. By hand, the same row: `gh issue view <N> --json body -q .body | python3 -I support/intake.py --issue <N>` (prints the row), then again with `--write`.
+4. A second person reviews the row pull request (close and reopen it once to start CI: a pull request the workflow opens does not start the other workflows by itself). The page changes only when the PR merges.
 
 A reporter may use a handle. No e-mail address or street address is stored.
 
