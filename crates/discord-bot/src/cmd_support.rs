@@ -1,13 +1,15 @@
-//! `/support <post> [feature]`: the support tier of a CamCraft post, from the accepted report
-//! rows in `data/support` (CamCraftLabs#39). The tier rule is the one of `support/supportlib.py`
-//! `tier_for`, written again here; a test runs both and compares. The stage and the open help
-//! asks of CamCraftLabs#40 come from `cmd_help`. Our own code.
+//! `/support [post] [vendor model] [feature]`: the support tier of a CamCraft post, from the
+//! accepted report rows in `data/support` (CamCraftLabs#39); the machine view is in
+//! `cmd_machine`. The tier rule is the one of `support/supportlib.py` `tier_for`, written
+//! again here; a test runs both and compares. The stage and the open help asks of
+//! CamCraftLabs#40 come from `cmd_help`. Our own code.
 
 use std::path::Path;
 
 use serde_json::Value;
 
 use crate::cmd_help::Help;
+use crate::cmd_machine::{self, Machines};
 use crate::reply::{ADVICE, Reply, opt_bool, opt_str};
 
 /// From worse to better; the same order as `TIER_ORDER` in `support/supportlib.py`.
@@ -109,23 +111,37 @@ impl Support {
     }
 }
 
-pub fn run(s: &Support, help: &Help, options: &[Value]) -> Reply {
+/// `/support`: by machine (`vendor`, `model`) or by post (`post`).
+pub fn run(s: &Support, ms: &Machines, help: &Help, options: &[Value]) -> Reply {
     let public = opt_bool(options, "post_to_channel");
+    let feature = opt_str(options, "feature");
+    if feature.is_some_and(|f| !FEATURES.contains(&f)) {
+        return Reply::new("Unknown feature. Pick one from the list.");
+    }
+    let (vendor, model) = (opt_str(options, "vendor"), opt_str(options, "model"));
+    if opt_str(options, "post").is_some() && model.is_some() {
+        return Reply::new("Give a post or a machine (vendor and model), not both.");
+    }
+    if let Some(model) = model {
+        return cmd_machine::run(ms, s, help, vendor, model, feature, public);
+    }
     let Some(post) = opt_str(options, "post") else {
-        return Reply::new("Pick a post, for example `/support post:Haas`.");
+        return Reply::new(match vendor {
+            Some(v) => format!("Pick a model of `{v}` from the list that appears while you type."),
+            None => "Pick a machine (`/support vendor:Tormach model:Tormach 770MX`) or a post \
+                     (`/support post:Haas`)."
+                .to_string(),
+        });
     };
     let Some(post) = s.posts.iter().find(|p| p.eq_ignore_ascii_case(post)) else {
         return Reply::new(format!(
             "No post named `{post}`. Pick one from the list that appears while you type."
         ));
     };
-    let features: Vec<&str> = match opt_str(options, "feature") {
+    let features: Vec<&str> = match feature {
         Some(f) => FEATURES.iter().copied().filter(|x| *x == f).collect(),
         None => FEATURES.to_vec(),
     };
-    if features.is_empty() {
-        return Reply::new("Unknown feature. Pick one from the list.");
-    }
     let mut text = format!("**{post}** post, support tier by feature\n");
     let mut pending = 0;
     for f in &features {

@@ -111,9 +111,11 @@ pub fn commands() -> Value {
         },
         {
             "name": "support",
-            "description": "Support tier of a CamCraft post, by feature",
+            "description": "Support tier, stage, capabilities and help asks of a machine or a post",
             "options": [
-                auto("post", "The post"),
+                maybe_auto("vendor", "The machine's vendor"),
+                maybe_auto("model", "The machine (give this or a post)"),
+                maybe_auto("post", "The post (give this or a machine)"),
                 {"type": STRING, "name": "feature", "description": "One feature only",
                  "required": false, "choices": features},
                 public()
