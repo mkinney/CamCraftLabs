@@ -18,6 +18,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`never-crash`](#never-crash) | Property and fuzz tests for CamCraft's never-crash rule | Merged, runs nightly (CamCraftLabs#25) |
 | [`mutation-check`](#mutation-check) | Asks whether the tests of a CamCraft PR would notice a wrong changed line | Merged (CamCraftLabs#55) |
 | [`hygiene`](#hygiene) | Links, spelling, licences, advisories and semver checks over a CamCraft ref | Merged, with a [baseline report](docs/hygiene-baseline.md) (CamCraftLabs#56) |
+| [`pr-lint`](#pr-lint) | Mechanical pre-review checks of a pull request: body, decision file, file sizes, forbidden Rust APIs | New (CamCraftLabs#114) |
 | [`refs`, `formulas`](#refs-and-formulas) | Open-access references and published formulas as data, with a crate and a harness against CamCraft's functions | Done for references (BibTeX, RIS, PDF and CSL-JSON import; BibTeX and CSL-JSON export; merge; audit in CI) and the bring-your-own-library guide (CamCraftLabs#20, CamCraftLabs#94) |
 | [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill | First check set, picture and local page; no interactive web page yet (CamCraftLabs#33) |
 | [`review-card`, `review-tui`](#review-card-and-review-tui) | Evidence card of a CamCraft PR and a terminal UI for merge decisions | Part 1 and a dry-run TUI merged (CamCraftLabs#31) |
@@ -211,6 +212,14 @@ Five mechanical checks over a CamCraft ref, one script each: links (`lychee`), s
 
 ```sh
 hygiene/run-all.sh <camcraft-clone> <ref> <out>
+```
+
+### pr-lint
+
+Five mechanical checks of one pull request, before a review starts: the body names an issue (`Fixes`/`Refs`), a decision file when the diff changes a critical area, no source file over 400 lines, no new unwrap, expect, panic or allow attribute outside tests. Findings come in the shared form; the tool only reads and never posts. New (CamCraftLabs#114). See [docs/pr-lint.md](docs/pr-lint.md), with a replay on ten merged pull requests.
+
+```sh
+target/release/pr-lint pr <N> --repo mkinney/CamCraftLabs   # or: pr-lint diff <patch> --root .
 ```
 
 ### refs and formulas
