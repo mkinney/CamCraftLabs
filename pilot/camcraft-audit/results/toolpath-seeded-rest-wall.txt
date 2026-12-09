@@ -1,0 +1,14 @@
+camcraft-audit toolpath run (CamCraftLabs#19)
+
+Note: CamCraft main a6270d8ad; seeded programs regenerated with pilot/clcheck/seed-faults.py (its line checks pass at this commit); pilot containers on the local docker host (pilot/clcheck/containers.sh up - a6270d8ad); drop-cutter path check, sim off; per-case record of the recorded seeded run (one --case run)
+
+cases: seeded.toml
+camcraft: out
+case filter: seed/rest-wall
+sim: off
+audit: target/release/camcraft-audit
+
+3 finding(s)
+  CLCHECK-GOUGE [will_fail] The tool tip goes below the part surface (seeded/rest-wall.nc:2012)
+  CLCHECK-GOUGE [will_fail] The tool tip goes below the part surface (seeded/rest-wall.nc:2013)
+  CLCHECK-GOUGE [will_fail] The tool tip goes below the part surface (seeded/rest-wall.nc:2014)

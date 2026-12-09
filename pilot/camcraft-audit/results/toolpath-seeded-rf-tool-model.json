@@ -1,0 +1,1616 @@
+{
+ "driver": "pilot/camcraft-audit/run_toolpath.py",
+ "audit": "target/release/camcraft-audit",
+ "cases": "seeded.toml",
+ "camcraft": "out",
+ "case_filter": "seed/rf-tool-model",
+ "sim": false,
+ "note": "CamCraft main a6270d8ad; seeded programs regenerated with pilot/clcheck/seed-faults.py (its line checks pass at this commit); pilot containers on the local docker host (pilot/clcheck/containers.sh up - a6270d8ad); drop-cutter path check, sim off; per-case record of the recorded seeded run (one --case run)",
+ "result": {
+  "ok": true,
+  "count": 1219,
+  "findings": [
+   {
+    "rule_id": "CLCHECK-RAPID-GOUGE",
+    "severity": "unsafe",
+    "what": "A rapid move goes through the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 2210,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-RAPID-GOUGE",
+    "severity": "unsafe",
+    "what": "A rapid move goes through the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 2242,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-RAPID-GOUGE",
+    "severity": "unsafe",
+    "what": "A rapid move goes through the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 2285,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-RAPID-GOUGE",
+    "severity": "unsafe",
+    "what": "A rapid move goes through the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 2333,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-RAPID-GOUGE",
+    "severity": "unsafe",
+    "what": "A rapid move goes through the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 2389,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-RAPID-GOUGE",
+    "severity": "unsafe",
+    "what": "A rapid move goes through the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 2596,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-RAPID-GOUGE",
+    "severity": "unsafe",
+    "what": "A rapid move goes through the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 2670,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-RAPID-GOUGE",
+    "severity": "unsafe",
+    "what": "A rapid move goes through the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 2714,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-RAPID-GOUGE",
+    "severity": "unsafe",
+    "what": "A rapid move goes through the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 2786,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-RAPID-GOUGE",
+    "severity": "unsafe",
+    "what": "A rapid move goes through the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 2816,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-RAPID-GOUGE",
+    "severity": "unsafe",
+    "what": "A rapid move goes through the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 2852,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-RAPID-GOUGE",
+    "severity": "unsafe",
+    "what": "A rapid move goes through the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 2922,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-RAPID-GOUGE",
+    "severity": "unsafe",
+    "what": "A rapid move goes through the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 2978,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-RAPID-GOUGE",
+    "severity": "unsafe",
+    "what": "A rapid move goes through the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 3024,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-RAPID-GOUGE",
+    "severity": "unsafe",
+    "what": "A rapid move goes through the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 3078,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-RAPID-GOUGE",
+    "severity": "unsafe",
+    "what": "A rapid move goes through the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 3124,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-RAPID-GOUGE",
+    "severity": "unsafe",
+    "what": "A rapid move goes through the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 3188,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1530,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1531,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1532,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1533,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1534,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1535,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1537,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1538,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1539,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1540,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1558,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1559,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1560,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1561,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1563,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1564,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1565,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1566,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1567,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1568,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1569,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1570,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1571,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1572,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1573,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1574,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1575,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1576,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1578,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1579,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1580,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1581,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1593,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1594,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1595,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1596,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1597,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1599,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1600,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1601,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1602,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1603,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1604,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1605,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1606,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1607,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1608,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1609,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1610,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1611,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1612,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1613,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1614,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1615,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1616,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1617,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1618,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1619,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1620,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1621,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1622,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1623,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1624,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1625,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1626,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1627,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1629,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1630,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1631,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1644,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1645,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1646,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1648,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1649,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1650,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1651,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1652,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1653,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1654,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1655,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1656,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1657,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1658,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1659,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1660,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1661,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1662,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1663,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1664,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1665,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1666,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1667,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1668,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1669,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1670,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1671,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1672,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1673,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1674,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1675,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1676,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1678,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1679,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1680,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1689,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1690,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1691,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1692,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1694,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1695,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1696,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1697,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1698,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1699,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1700,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1701,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1702,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1703,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1704,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1705,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1706,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1707,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1708,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1709,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1710,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1711,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1712,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1713,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1714,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1715,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1716,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1717,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1718,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1719,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1720,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1721,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1722,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1723,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1724,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1725,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1726,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1727,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1728,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1729,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1730,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1732,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1733,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1734,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1744,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1745,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1746,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1748,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1749,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1750,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1751,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1752,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1753,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1754,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1755,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1756,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1757,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1758,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1759,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1760,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1761,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1762,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1763,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1764,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1765,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1771,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1772,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1773,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1774,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1775,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1776,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1777,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1778,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1779,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1780,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1781,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1782,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1783,
+    "source": "docs/clcheck-report.md"
+   },
+   {
+    "rule_id": "CLCHECK-GOUGE",
+    "severity": "will_fail",
+    "what": "The tool tip goes below the part surface",
+    "file": "seeded/rf-unchanged.nc",
+    "line": 1784,
+    "source": "docs/clcheck-report.md"
+   }
+  ]
+ },
+ "seconds": 1.5
+}
