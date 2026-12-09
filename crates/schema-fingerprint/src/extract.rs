@@ -1,6 +1,7 @@
 //! Extraction of serde type shapes from Rust source text. Our own design
 //! (CamCraftLabs#116); it reads source, it does not compile or run it.
 
+use serde::Serialize;
 use sha2::{Digest, Sha256};
 
 /// One saved type and the hash of its normalised shape.
@@ -12,38 +13,84 @@ pub struct TypeShape {
     pub hash: String,
 }
 
+/// One serde item the extractor could not read. It is reported in the
+/// comparison, never dropped silently.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct SkippedItem {
+    pub file: String,
+    pub line: usize,
+    pub reason: String,
+}
+
+/// The shapes of one file and the items of it that could not be read.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct FileShapes {
+    pub shapes: Vec<TypeShape>,
+    pub skipped: Vec<SkippedItem>,
+}
+
 /// Extracts every top-level struct or enum that derives Serialize or
-/// Deserialize from one Rust file.
-pub fn extract_file(file: &str, text: &str) -> Vec<TypeShape> {
+/// Deserialize from one Rust file, and records what it could not read.
+/// Only column-0 attributes mark a top-level item, so a serde type inside
+/// an inner module is left to that module.
+pub fn extract_items(file: &str, text: &str) -> FileShapes {
     let lines: Vec<&str> = text.lines().collect();
-    let mut out = Vec::new();
+    let mut out = FileShapes::default();
     let mut index = 0;
     while index < lines.len() {
-        let line = lines[index].trim();
-        if line.is_empty() || line.starts_with("//") {
+        if !lines[index].starts_with("#[") {
             index += 1;
             continue;
         }
-        if line.starts_with("#[") {
-            let (attrs, next) = attribute_block(&lines, index);
-            if let Some((kind, name)) = item_header(lines.get(next).copied().unwrap_or(""))
-                && attrs.iter().any(|attr| is_serde_derive(attr))
-                && let Some(raw) = item_body(&lines, next)
-            {
-                let canonical = canonical_shape(&attrs, &raw);
-                out.push(TypeShape {
-                    file: file.to_string(),
-                    name: name.clone(),
-                    kind: kind.to_string(),
-                    hash: sha256_hex(canonical.as_bytes()),
-                });
-            }
+        let (attrs, next) = attribute_block(&lines, index);
+        if !attrs.iter().any(|attr| is_serde_derive(attr)) {
             index = next.max(index + 1);
             continue;
         }
-        index += 1;
+        // A doc comment or a blank line may sit between the attributes
+        // and the item header; the header is the first real line after.
+        let mut header_line = next;
+        while header_line < lines.len() {
+            let candidate = lines[header_line].trim();
+            if candidate.is_empty() || candidate.starts_with("//") {
+                header_line += 1;
+                continue;
+            }
+            break;
+        }
+        let header = lines.get(header_line).copied().unwrap_or("");
+        match item_header(header) {
+            Some((kind, name)) => match item_body(&lines, header_line) {
+                Some(raw) => {
+                    let canonical = canonical_shape(&attrs, &raw);
+                    out.shapes.push(TypeShape {
+                        file: file.to_string(),
+                        name: name.clone(),
+                        kind: kind.to_string(),
+                        hash: sha256_hex(canonical.as_bytes()),
+                    });
+                }
+                None => out.skipped.push(SkippedItem {
+                    file: file.to_string(),
+                    line: index + 1,
+                    reason: "serde derive with an item body that is never closed".to_string(),
+                }),
+            },
+            None => out.skipped.push(SkippedItem {
+                file: file.to_string(),
+                line: index + 1,
+                reason: "serde derive with no item header after it".to_string(),
+            }),
+        }
+        index = header_line.max(index + 1);
     }
     out
+}
+
+/// Extracts every top-level struct or enum that derives Serialize or
+/// Deserialize from one Rust file.
+pub fn extract_file(file: &str, text: &str) -> Vec<TypeShape> {
+    extract_items(file, text).shapes
 }
 
 /// Hashes one canonical shape text.
@@ -163,11 +210,23 @@ fn item_body(lines: &[&str], start: usize) -> Option<String> {
     if header.ends_with(';') {
         return Some(header.to_string());
     }
-    if header.contains('{') && header.contains('}') {
-        return Some(header.to_string());
+    if header.contains('{') {
+        if header.contains('}') {
+            return Some(header.to_string());
+        }
+        return item_until(lines, start, |line| line == "}");
     }
+    if header.contains('(') {
+        // A tuple struct closed by `);`, possibly on its own line.
+        return item_until(lines, start, |line| line.trim().ends_with(");"));
+    }
+    None
+}
+
+fn item_until(lines: &[&str], start: usize, closes: impl Fn(&str) -> bool) -> Option<String> {
+    let header = lines.get(start)?.trim_end();
     let mut end = start + 1;
-    while end < lines.len() && lines[end] != "}" {
+    while end < lines.len() && !closes(lines[end]) {
         end += 1;
     }
     if end == lines.len() {

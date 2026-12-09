@@ -48,6 +48,12 @@ pub fn compare_text(comparison: &Comparison) -> String {
             short(change.new_hash.as_deref())
         );
     }
+    if !comparison.skipped.is_empty() {
+        let _ = writeln!(out, "skipped items: {}", comparison.skipped.len());
+        for item in &comparison.skipped {
+            let _ = writeln!(out, "  {}:{}: {}", item.file, item.line, item.reason);
+        }
+    }
     for finding in &comparison.findings {
         out.push_str(&findings::render_text(finding));
     }
@@ -85,6 +91,12 @@ pub fn compare_markdown(comparison: &Comparison) -> String {
                 short(change.old_hash.as_deref()),
                 short(change.new_hash.as_deref())
             );
+        }
+    }
+    if !comparison.skipped.is_empty() {
+        out.push_str("\nSkipped items the extractor could not read:\n\n");
+        for item in &comparison.skipped {
+            let _ = writeln!(out, "- `{}` line {}: {}", item.file, item.line, item.reason);
         }
     }
     if !comparison.findings.is_empty() {

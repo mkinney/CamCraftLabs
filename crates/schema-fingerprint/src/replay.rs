@@ -6,7 +6,7 @@ use std::path::Path;
 use serde::Serialize;
 
 use crate::{
-    compare::{Comparison, Git, compare},
+    compare::{Git, compare, is_saved_source_path},
     manifest::Manifest,
 };
 use findings::Finding;
@@ -125,44 +125,11 @@ pub fn replay(
 }
 
 fn touches_saved_source(manifest: &Manifest, path: &str) -> bool {
-    if !path.ends_with(".rs") || path.ends_with("_tests.rs") || path.contains("/tests/") {
+    if !is_saved_source_path(path) {
         return false;
     }
     manifest.source_roots.iter().any(|root| {
         let root = root.trim_end_matches('/');
         path == root || path.starts_with(&format!("{root}/"))
-    })
-}
-
-/// Keeps the comparison type reachable from this module for callers that
-/// build a report from one comparison.
-pub fn row_from_comparison(
-    git: &Git<'_>,
-    merge_commit: &str,
-    base: &str,
-    head: &str,
-    subject: &str,
-    comparison: Comparison,
-) -> Result<ReplayRow, String> {
-    let changed_files = git.diff_names(base, head)?.len();
-    let missing_bump = comparison.shape_changed && !comparison.version_changed;
-    let missing_fixture = comparison.shape_changed && !comparison.fixture_present;
-    Ok(ReplayRow {
-        pull_request: None,
-        merge: merge_commit.to_string(),
-        base: base.to_string(),
-        head: head.to_string(),
-        subject: subject.to_string(),
-        changed_files,
-        shape_changed: comparison.shape_changed,
-        changed_types: comparison.changed_types,
-        version_changed: comparison.version_changed,
-        versions_old: crate::findings::version_summary(&comparison.versions_old),
-        versions_new: crate::findings::version_summary(&comparison.versions_new),
-        fixture_present: comparison.fixture_present,
-        fixture_files: comparison.fixture_files,
-        missing_bump,
-        missing_fixture,
-        findings: comparison.findings,
     })
 }

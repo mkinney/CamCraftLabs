@@ -16,7 +16,8 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # The manifest is TOML, as the other lane data are.
 toml = "0.8"
-# A stable 64-bit hex shape hash; sha2 is already in the workspace lock file.
+# A stable SHA-256 shape hash (256 bits, 64 hex characters); sha2 is already
+# in the workspace lock file.
 sha2 = "0.10"
 
 [[bin]]

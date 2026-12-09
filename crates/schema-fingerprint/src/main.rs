@@ -17,8 +17,8 @@ shared form (CamCraftLabs#34). Exit status: 0 clean or --allow-findings,
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match run(&args) {
-        Ok(findings) => {
-            if findings {
+        Ok(clean) => {
+            if clean {
                 ExitCode::SUCCESS
             } else {
                 ExitCode::from(1)

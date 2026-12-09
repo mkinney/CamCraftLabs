@@ -195,6 +195,49 @@ pub struct Saved {
 }
 
 #[test]
+fn compare_reports_items_the_extractor_could_not_read() {
+    let repo = Repo::new("skipped");
+    let base = repo.rev_parse("HEAD");
+    repo.write(
+        "src/types.rs",
+        r#"#[derive(Serialize)]
+pub struct Open {
+    pub a: u32,
+"#,
+    );
+    repo.commit_all("unclosed type");
+    let head = repo.rev_parse("HEAD");
+    let output = repo.schema(&[
+        "compare",
+        "--old",
+        &base,
+        "--new",
+        &head,
+        "--manifest",
+        &repo.manifest_path(),
+        "--format",
+        "json",
+        "--allow-findings",
+    ]);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+    let skipped = report["skipped"].as_array().unwrap();
+    assert_eq!(skipped.len(), 1);
+    assert_eq!(skipped[0]["file"], Value::from("src/types.rs"));
+    assert_eq!(skipped[0]["line"], Value::from(1));
+    assert!(
+        skipped[0]["reason"]
+            .as_str()
+            .unwrap()
+            .contains("never closed")
+    );
+}
+
+#[test]
 fn replay_finds_the_last_merged_pull_request_that_touches_saved_types() {
     let repo = Repo::new("replay");
     repo.git(&["checkout", "-b", "feature"]);

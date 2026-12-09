@@ -7,7 +7,7 @@ use findings::{Finding, Severity};
 
 use crate::{
     compare::ChangeKind,
-    extract::extract_file,
+    extract::{extract_file, extract_items},
     findings::{RULE_NO_MIGRATION_FIXTURE, RULE_SHAPE_NO_VERSION, for_comparison},
     manifest::Manifest,
 };
@@ -162,6 +162,167 @@ pub struct Plain { pub value: u32 }
     assert!(shapes.iter().any(|shape| shape.name == "WriteOnly"));
     assert!(shapes.iter().any(|shape| shape.name == "ReadOnly"));
     assert!(!shapes.iter().any(|shape| shape.name == "Plain"));
+}
+
+#[test]
+fn a_doc_comment_between_derive_and_item_does_not_hide_the_type() {
+    let result = extract_items(
+        "src/types.rs",
+        r#"
+#[derive(Serialize, Deserialize)]
+/// A saved document; the doc comment sits after the attribute.
+pub struct Saved {
+    pub version: u32,
+}
+"#,
+    );
+    assert_eq!(result.shapes.len(), 1);
+    assert_eq!(result.shapes[0].name, "Saved");
+    assert!(result.skipped.is_empty());
+}
+
+#[test]
+fn a_multi_line_tuple_struct_covers_only_itself() {
+    let base = extract_items(
+        "src/types.rs",
+        r#"
+#[derive(Serialize)]
+pub struct Mm(
+    f64,
+);
+
+#[derive(Serialize)]
+pub struct Next {
+    pub a: u32,
+}
+"#,
+    );
+    assert_eq!(base.shapes.len(), 2);
+    let mm = &base.shapes[0];
+    assert_eq!(mm.name, "Mm");
+    let edited_next = extract_items(
+        "src/types.rs",
+        r#"
+#[derive(Serialize)]
+pub struct Mm(
+    f64,
+);
+
+#[derive(Serialize)]
+pub struct Next {
+    pub a: u64,
+}
+"#,
+    );
+    assert_eq!(edited_next.shapes[0].hash, mm.hash);
+    let edited_mm = extract_items(
+        "src/types.rs",
+        r#"
+#[derive(Serialize)]
+pub struct Mm(
+    u32,
+);
+
+#[derive(Serialize)]
+pub struct Next {
+    pub a: u32,
+}
+"#,
+    );
+    assert_ne!(edited_mm.shapes[0].hash, mm.hash);
+}
+
+#[test]
+fn items_inside_an_inner_module_are_not_top_level_shapes() {
+    let base = extract_items(
+        "src/types.rs",
+        r#"
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[derive(Serialize)]
+    struct Helper {
+        pub value: u32,
+    }
+}
+
+#[derive(Serialize, Deserialize)]
+pub struct Saved {
+    pub version: u32,
+}
+"#,
+    );
+    assert_eq!(base.shapes.len(), 1);
+    assert_eq!(base.shapes[0].name, "Saved");
+    assert!(base.skipped.is_empty());
+    let edited_helper = extract_items(
+        "src/types.rs",
+        r#"
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[derive(Serialize)]
+    struct Helper {
+        pub value: u64,
+        pub extra: bool,
+    }
+}
+
+#[derive(Serialize, Deserialize)]
+pub struct Saved {
+    pub version: u32,
+}
+"#,
+    );
+    assert_eq!(edited_helper.shapes[0].hash, base.shapes[0].hash);
+}
+
+#[test]
+fn an_unreadable_serde_item_is_skipped_not_dropped_silently() {
+    let no_header = extract_items("src/types.rs", "#[derive(Serialize)]\n");
+    assert!(no_header.shapes.is_empty());
+    assert_eq!(no_header.skipped.len(), 1);
+    assert_eq!(no_header.skipped[0].line, 1);
+    assert!(no_header.skipped[0].reason.contains("no item header"));
+
+    let unclosed = extract_items(
+        "src/types.rs",
+        "#[derive(Serialize)]\npub struct Open {\n    pub a: u32,\n",
+    );
+    assert!(unclosed.shapes.is_empty());
+    assert_eq!(unclosed.skipped.len(), 1);
+    assert!(unclosed.skipped[0].reason.contains("never closed"));
+
+    let unclosed_tuple = extract_items(
+        "src/types.rs",
+        "#[derive(Serialize)]\npub struct Open(\n    f64,\n",
+    );
+    assert!(unclosed_tuple.shapes.is_empty());
+    assert_eq!(unclosed_tuple.skipped.len(), 1);
+}
+
+#[test]
+fn test_module_files_are_not_saved_sources() {
+    assert!(crate::compare::is_saved_source_path(
+        "src/project/params.rs"
+    ));
+    assert!(!crate::compare::is_saved_source_path(
+        "src/project/params_tests.rs"
+    ));
+    assert!(!crate::compare::is_saved_source_path(
+        "src/project/tests.rs"
+    ));
+    assert!(!crate::compare::is_saved_source_path(
+        "src/project/tests/mod.rs"
+    ));
+    assert!(!crate::compare::is_saved_source_path(
+        "src/project/tests/seed.rs"
+    ));
+    assert!(!crate::compare::is_saved_source_path(
+        "src/project/notes.md"
+    ));
 }
 
 #[test]

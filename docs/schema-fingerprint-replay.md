@@ -4,6 +4,10 @@ CamCraft ref: `upstream/main` at `035655762553618885191d6ab76f0dc2be6085ad`, rec
 
 Summary: **14 rows changed a saved shape; 8 had no version bump; 11 had no changed migration fixture; 33 shared-form findings.**
 
+In plain words: of the last 20 merged pull requests that touch any `.rs` file
+under the saved-type root, 14 of the 20 changed a saved type; the other 6
+touched the root without changing a shape and are kept as visible rows.
+
 | PR | Merge | Base | Head | Shape changed | Changed types | Version changed | Fixture changed | Missing bump | Missing fixture |
 |---:|---|---|---|---|---:|---|---|---|---|
 | #6093 | `03565576` | `a6270d8a` | `6ed52206` | yes | 1 | no | yes | yes | no |

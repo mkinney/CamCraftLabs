@@ -70,6 +70,11 @@ files under one of the manifest's fixture roots whose name contains one of the
 fixture markers. Both are deliberately simple: the tool flags a change for a
 person to judge, it does not decide that a migration is wrong.
 
+The extractor only reads top-level, column-0 items of non-test source files.
+A serde derive it cannot read — no item header after it, or a body that is
+never closed — is listed in the report's `skipped` field instead of being
+dropped silently, so a type the tool cannot see is always visible.
+
 Every finding uses the shared form of CamCraftLabs#34 (`what`, location, `why`,
 measured value against limit, source, suggestions with trade-offs, severity and
 a stable rule id). The two rules are:
@@ -96,6 +101,12 @@ Example, rendered by the shared Markdown renderer:
 - The extractor understands the top-level Rust item style used by the project
   module; it is not a full Rust parser. A type moved into another module or
   renamed appears as one removal and one addition.
+- The manifest covers the saved project types under `crates/app/src/project`
+  only. The cache keys and generator settings the issue names live outside
+  that root (CamCraft keeps its carried-body cache under `crates/app/src/rest/`
+  and its generators under `crates/app/src/operation/` and `crates/motion/`);
+  they are not fingerprinted yet. Adding their source roots to
+  `lane/schema-fingerprint.toml` covers them without a code change.
 - The shape hash is syntactic. A change only in a referenced type outside the
   manifest roots is not covered until that root is added to the manifest.
 - A fixture is recognised by one of the manifest fixture roots and its markers,

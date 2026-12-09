@@ -6,7 +6,7 @@ use std::{collections::BTreeMap, path::Path, process::Command};
 use serde::Serialize;
 
 use crate::{
-    extract::{TypeShape, extract_file},
+    extract::{SkippedItem, TypeShape, extract_items},
     findings,
     manifest::Manifest,
 };
@@ -48,6 +48,7 @@ pub struct Comparison {
     pub version_changed: bool,
     pub fixture_present: bool,
     pub fixture_files: Vec<String>,
+    pub skipped: Vec<SkippedItem>,
     pub findings: Vec<findings::Finding>,
 }
 
@@ -197,21 +198,42 @@ impl Merge {
 }
 
 /// Fingerprints every saved type under the manifest roots at one ref.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Fingerprints {
+    pub types: BTreeMap<String, TypeShape>,
+    pub skipped: Vec<SkippedItem>,
+}
+
+/// True for a `.rs` file that can carry a saved type: not a test module
+/// file (`*_tests.rs`, `tests.rs`) and not under a `tests/` directory.
+pub fn is_saved_source_path(path: &str) -> bool {
+    if !path.ends_with(".rs") {
+        return false;
+    }
+    let name = path.rsplit('/').next().unwrap_or(path);
+    !(name.ends_with("_tests.rs") || name == "tests.rs" || path.contains("/tests/"))
+}
+
+/// Fingerprints every saved type under the manifest roots at one ref,
+/// and records the items the extractor could not read.
 pub fn fingerprints(
     git: &Git<'_>,
     manifest: &Manifest,
     revision: &str,
-) -> Result<BTreeMap<String, TypeShape>, String> {
-    let mut out = BTreeMap::new();
+) -> Result<Fingerprints, String> {
+    let mut out = Fingerprints::default();
     for root in &manifest.source_roots {
         for path in git.ls_files(revision, root)? {
-            if !path.ends_with(".rs") || path.ends_with("_tests.rs") || path.contains("/tests/") {
+            if !is_saved_source_path(&path) {
                 continue;
             }
             let text = git.show(revision, &path)?;
-            for shape in extract_file(&path, &text) {
-                out.insert(format!("{}::{}", shape.file, shape.name), shape);
+            let file = extract_items(&path, &text);
+            for shape in file.shapes {
+                out.types
+                    .insert(format!("{}::{}", shape.file, shape.name), shape);
             }
+            out.skipped.extend(file.skipped);
         }
     }
     Ok(out)
@@ -226,9 +248,11 @@ pub fn compare(
 ) -> Result<Comparison, String> {
     let old_commit = git.rev_parse(old_ref)?;
     let new_commit = git.rev_parse(new_ref)?;
-    let old_types = fingerprints(git, manifest, &old_commit)?;
-    let new_types = fingerprints(git, manifest, &new_commit)?;
-    let changed_types = changed(&old_types, &new_types);
+    let old_fingerprints = fingerprints(git, manifest, &old_commit)?;
+    let new_fingerprints = fingerprints(git, manifest, &new_commit)?;
+    let old_types = &old_fingerprints.types;
+    let new_types = &new_fingerprints.types;
+    let changed_types = changed(old_types, new_types);
     let shape_changed = !changed_types.is_empty();
     let versions_old = versions(git, manifest, &old_commit)?;
     let versions_new = versions(git, manifest, &new_commit)?;
@@ -243,6 +267,12 @@ pub fn compare(
         fixture_present,
         &manifest.fixture_paths,
     );
+    let mut skipped = old_fingerprints.skipped;
+    for item in new_fingerprints.skipped {
+        if !skipped.contains(&item) {
+            skipped.push(item);
+        }
+    }
     Ok(Comparison {
         schema_version: crate::manifest::SCHEMA_VERSION,
         old_ref: old_ref.to_string(),
@@ -251,8 +281,8 @@ pub fn compare(
         new_commit,
         old_type_count: old_types.len(),
         new_type_count: new_types.len(),
-        aggregate_old_hash: aggregate_hash(&old_types),
-        aggregate_new_hash: aggregate_hash(&new_types),
+        aggregate_old_hash: aggregate_hash(old_types),
+        aggregate_new_hash: aggregate_hash(new_types),
         shape_changed,
         changed_types,
         versions_old,
@@ -260,6 +290,7 @@ pub fn compare(
         version_changed,
         fixture_present,
         fixture_files,
+        skipped,
         findings,
     })
 }
