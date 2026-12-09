@@ -49,14 +49,15 @@ struct Lex {
     block: usize,
     /// Hash count of the raw string that is open, when one is open.
     raw: Option<usize>,
+    /// True while an ordinary (non-raw) string is open.
+    in_string: bool,
 }
 
 /// The lines of a file as code only: comments removed and string and char
 /// contents blanked (the quotes stay), so that neither a comment nor a string
-/// can fake an attribute or hide a brace. Block comments and raw strings may
-/// span lines, so the scanner carries state across the file. Limitation: a
-/// string continued with a backslash at the end of a line is not carried over;
-/// Rust code rarely does that.
+/// can fake an attribute or hide a brace. Block comments, raw strings and
+/// ordinary strings may span lines, so the scanner carries state across the
+/// file.
 fn code_view(lines: &[&str]) -> Vec<String> {
     let mut lex = Lex::default();
     lines.iter().map(|line| code_line(line, &mut lex)).collect()
@@ -66,7 +67,9 @@ fn code_line(line: &str, lex: &mut Lex) -> String {
     let chars: Vec<char> = line.chars().collect();
     let mut out = String::with_capacity(line.len());
     let mut i = 0;
-    let mut in_string = false;
+    let mut in_string = lex.in_string;
+    // A backslash at the end of a line escapes the line break itself, so an
+    // escape never carries over to the next line's first character.
     let mut escape = false;
     while i < chars.len() {
         let c = chars[i];
@@ -149,6 +152,7 @@ fn code_line(line: &str, lex: &mut Lex) -> String {
         out.push(c);
         i += 1;
     }
+    lex.in_string = in_string;
     out
 }
 

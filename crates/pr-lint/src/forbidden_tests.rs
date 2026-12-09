@@ -130,3 +130,79 @@ pub fn after() {}
     // The line after the module is not inside it.
     assert!(!spans.iter().any(|(s, e)| *s <= 10 && 10 <= *e));
 }
+
+/// A test module that holds a plain string over several lines, with a brace
+/// inside it, followed by non-test code (the finrev144-1 BLOCKER seed).
+const MULTILINE_IN_TEST: &str = "\
+#[cfg(test)]
+mod tests {
+    const S: &str = \"
+{
+\";
+}
+pub fn after() -> i32 {
+    v.unwrap()
+}
+";
+
+#[test]
+fn a_brace_in_a_multi_line_string_does_not_stretch_the_test_span() {
+    // The module runs from line 1 to its closing brace on line 6; the code
+    // after it (lines 7 to 9) is not test code.
+    assert_eq!(test_spans(MULTILINE_IN_TEST), vec![(1, 6)]);
+}
+
+#[test]
+fn a_test_attribute_in_a_multi_line_string_is_not_a_test_marker() {
+    let content = "\
+pub const S: &str = \"
+#[test]
+\";
+pub fn after() -> i32 {
+    v.unwrap()
+}
+";
+    assert!(test_spans(content).is_empty(), "{:?}", test_spans(content));
+}
+
+#[test]
+fn a_string_line_ending_in_a_backslash_closes_on_the_next_line() {
+    // A backslash at the end of a line escapes the line break, not the quote
+    // that starts the next line.
+    let content = concat!(
+        "#[cfg(test)]\n",
+        "mod tests {\n",
+        "    const S: &str = \"a\\\n",
+        "\";\n",
+        "}\n",
+        "pub fn after() {}\n",
+    );
+    assert_eq!(test_spans(content), vec![(1, 5)]);
+}
+
+#[test]
+fn forbidden_call_after_a_multi_line_string_in_tests_is_found() {
+    use crate::diff::AddedLine;
+    use crate::file_checks::forbidden_api;
+    use crate::{FileChange, Status};
+
+    let f = FileChange {
+        status: Status::Added,
+        old_path: None,
+        new_path: Some("src/a.rs".to_string()),
+        added: MULTILINE_IN_TEST
+            .lines()
+            .enumerate()
+            .map(|(i, t)| AddedLine {
+                line: i + 1,
+                text: t.to_string(),
+            })
+            .collect(),
+        max_new_line: MULTILINE_IN_TEST.lines().count(),
+        content: Some(MULTILINE_IN_TEST.to_string()),
+    };
+    let (found, skipped) = forbidden_api(&[f]);
+    assert_eq!(skipped, 0);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(found[0].location.line, Some(8));
+}
