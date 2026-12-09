@@ -84,10 +84,28 @@ pub fn check(repo: &Path, old: &str, new: &str, base: &str) -> Result<Report, St
     // A merge of the base branch (a refresh of main into the branch) keeps
     // the own-commits list intact, and git range-diff skips merge commits;
     // a merge that brings in commits the base branch does not have is not a
-    // linear series of own commits, so the check refuses it.
-    let mut merges = git::merge_commits(repo, &range_old)?;
-    merges.extend(git::merge_commits(repo, &range_new)?);
+    // linear series of own commits, so the check refuses it, and so it does a
+    // merge of more than two parents. A merge that is new since the reviewed
+    // head must also be exactly the merge git builds by itself: range-diff and
+    // the patch-ids never see a merge's own changes (an amended merge, a
+    // resolved conflict), so such a change is a cannot-tell, never an
+    // unchanged. A merge the old head already has is part of the reviewed
+    // head and the same commit on the new head.
+    let mut merges = git::merge_commits(repo, &[&range_old])?;
+    merges.extend(git::merge_commits(repo, &[&range_new])?);
+    let not_old = format!("^{old_sha}");
+    let not_fork = format!("^{fork_new}");
+    let unreviewed = git::merge_commits(repo, &[&new_sha, &not_old, &not_fork])?;
     for m in &merges {
+        if let Some(why) = merge_not_plain(repo, m, unreviewed.contains(m))? {
+            return Ok(skeleton(
+                Verdict::CannotTell,
+                why,
+                &old_sha,
+                &new_sha,
+                &base_sha,
+            ));
+        }
         match git::rev_parse_commit(repo, &format!("{m}^2")) {
             Ok(brought) => {
                 if !git::is_ancestor(repo, &brought, &base_sha)? {
@@ -130,9 +148,10 @@ pub fn check(repo: &Path, old: &str, new: &str, base: &str) -> Result<Report, St
             &base_sha,
         ));
     }
-    let commits_old = fingerprint(repo, &subjects_old)?;
-    let commits_new = match fingerprint(repo, &subjects_new) {
-        Ok(c) => c,
+    let fingerprints = fingerprint(repo, &subjects_old)
+        .and_then(|o| fingerprint(repo, &subjects_new).map(|n| (o, n)));
+    let (commits_old, commits_new) = match fingerprints {
+        Ok(pair) => pair,
         Err(e) => {
             return Ok(skeleton(
                 Verdict::CannotTell,
@@ -194,6 +213,36 @@ pub fn check(repo: &Path, old: &str, new: &str, base: &str) -> Result<Report, St
         patch_ids_equal: Some(pids_equal),
         range_diff_all_equal: Some(all_equal),
     })
+}
+
+/// Why a merge commit is not a plain two-parent merge (and, when `new` says
+/// it is new since the reviewed head, one that git builds by itself), or
+/// None when it is one.
+fn merge_not_plain(repo: &Path, m: &str, new: bool) -> Result<Option<String>, String> {
+    let parents = git::parent_count(repo, m)?;
+    if parents != 2 {
+        return Ok(Some(format!(
+            "the merge commit `{m}` has {parents} parents: the check reads two-parent merges only"
+        )));
+    }
+    if !new {
+        return Ok(None);
+    }
+    let rd = match git::remerge_diff(repo, m) {
+        Ok(s) => s,
+        Err(e) => {
+            return Ok(Some(format!(
+                "cannot re-do the merge commit `{m}` (git show --remerge-diff): {e}"
+            )));
+        }
+    };
+    if rd.trim().is_empty() {
+        Ok(None)
+    } else {
+        Ok(Some(format!(
+            "the merge commit `{m}` is not the merge git builds by itself (an amended merge or a resolved conflict): range-diff and patch-id do not see a merge's own changes, so a person must read it"
+        )))
+    }
 }
 
 fn resolve(repo: &Path, what: &str, rev: &str) -> Result<String, String> {

@@ -102,14 +102,44 @@ pub fn merge_base(dir: &Path, a: &str, b: &str) -> Result<Option<String>, String
     }
 }
 
-/// The merge commits of a range, oldest first.
-pub fn merge_commits(dir: &Path, range: &str) -> Result<Vec<String>, String> {
-    let out = git(dir, &["rev-list", "--merges", "--reverse", range])?;
+/// The merge commits of a revision set (`a..b`, or `b ^a ^c`), oldest first.
+pub fn merge_commits(dir: &Path, revs: &[&str]) -> Result<Vec<String>, String> {
+    let mut args = vec!["rev-list", "--merges", "--reverse"];
+    args.extend_from_slice(revs);
+    let out = git(dir, &args)?;
     Ok(out
         .lines()
         .map(str::to_string)
         .filter(|s| !s.is_empty())
         .collect())
+}
+
+/// The number of parents of a commit.
+pub fn parent_count(dir: &Path, commit: &str) -> Result<usize, String> {
+    let out = git(dir, &["rev-list", "--parents", "-n", "1", commit])?;
+    Ok(out.split_whitespace().count().saturating_sub(1))
+}
+
+/// The remerge diff of a two-parent merge: git re-does the merge of the two
+/// parents by itself and diffs that result against the recorded merge
+/// (`git show --remerge-diff`, git 2.36 or later). Empty when the merge is
+/// exactly what git builds alone; text when the merge was amended, had a
+/// conflict resolved, or carries any change of its own. git keeps the
+/// re-merge objects in a temporary store, so the clone stays unwritten.
+/// Source: git's documented `--remerge-diff`.
+pub fn remerge_diff(dir: &Path, merge: &str) -> Result<String, String> {
+    git(
+        dir,
+        &[
+            "show",
+            "--no-color",
+            "--no-ext-diff",
+            "--no-textconv",
+            "--format=",
+            "--remerge-diff",
+            merge,
+        ],
+    )
 }
 
 /// One commit's diff for the patch-id: pinned config, no color, no external

@@ -64,14 +64,26 @@ pub fn read_cases(path: &Path) -> Result<Vec<Case>, String> {
 }
 
 /// Runs the check on every case. A case whose merge commit is not in the
-/// clone is a cannot-tell row, not a stop.
+/// clone, or whose check fails, is a cannot-tell row, not a stop.
 pub fn run(repo: &Path, cases: &[Case]) -> Result<(Vec<CaseResult>, Summary), String> {
     let mut results = Vec::new();
     for case in cases {
         let anchor = git::rev_parse_commit(repo, &format!("{}^1", case.merge));
         match anchor {
             Ok(anchor) => {
-                let report = check::check(repo, &case.old, &case.new, &anchor)?;
+                let report = match check::check(repo, &case.old, &case.new, &anchor) {
+                    Ok(r) => r,
+                    Err(e) => {
+                        results.push(CaseResult {
+                            verdict: Verdict::CannotTell,
+                            reason: format!("the check failed: {e}"),
+                            transition: None,
+                            report: None,
+                            case: case.clone(),
+                        });
+                        continue;
+                    }
+                };
                 results.push(CaseResult {
                     verdict: report.verdict,
                     reason: report.reason.clone(),

@@ -14,7 +14,7 @@ The clone is only read; the tool never writes to it. `check` reports whether
 the PR's own diff is unchanged between the reviewed head (--old) and the
 current head (--new), with git patch-id and git range-diff only. --base is a
 commit on the PR's base branch: for a merged PR, the merge commit's first
-parent; for an open PR, its base commit. The answer is one of unchanged,
+parent; for an open PR, the head of its base branch. The answer is one of unchanged,
 changed, cannot-tell; --out writes the label suggestion as a JSON file.
 `replay` runs the same check over a case file, one JSON object per line
 ({\"pr\", \"merge\", \"old\", \"new\"}), and writes results.json and table.md

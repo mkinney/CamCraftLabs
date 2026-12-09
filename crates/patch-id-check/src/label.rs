@@ -68,8 +68,13 @@ fn unchanged_note(transition: Option<Transition>) -> String {
 }
 
 /// Writes the suggestion as pretty JSON with a trailing newline; the same
-/// inputs always give the same bytes (no timestamps in the file).
+/// inputs always give the same bytes (no timestamps in the file). The parent
+/// directory is created when it is missing.
 pub fn write(path: &Path, s: &Suggestion) -> Result<(), String> {
+    if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
+        std::fs::create_dir_all(dir)
+            .map_err(|e| format!("cannot create `{}`: {e}", dir.display()))?;
+    }
     let json = serde_json::to_string_pretty(s)
         .map_err(|e| format!("cannot encode the suggestion: {e}"))?;
     std::fs::write(path, format!("{json}\n"))
