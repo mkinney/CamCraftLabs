@@ -1,0 +1,11 @@
+{
+  "note": "CamCraftLabs#33 test part 'clean': a 60x40x20 block, a 20x20 pocket 8 deep with R5 corners, and a D8 through hole. The same part as tools/step-reader/make_parts.py, made with SolidCraft headless; the findings must match data/machinability/expected.json.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 20, "corner": [-30, -20, 0], "name": "Block" } },
+    { "command": "sketch.create", "params": { "plane": "XY", "offset": "21", "name": "PocketSketch" } },
+    { "command": "sketch.rectangle.rounded", "params": { "p0": [-20, -10], "p1": [0, 10], "radius": 5 } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 9, "direction": "negative", "operation": "cut", "name": "Pocket" } },
+    { "command": "solid.cylinder", "params": { "diameter": 8, "height": 22, "base": [15, 0, -1], "operation": "cut", "name": "Hole" } }
+  ]
+}

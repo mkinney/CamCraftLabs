@@ -1,0 +1,7 @@
+{
+  "note": "CamCraftLabs#33 test part 'deep_hole': a 40x40x30 block with a D4 hole 24 deep. The same part as tools/step-reader/make_parts.py, made with SolidCraft headless.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 40, "width": 40, "height": 30, "corner": [-20, -20, 0], "name": "Block" } },
+    { "command": "solid.cylinder", "params": { "diameter": 4, "height": 25, "base": [0, 0, 6], "operation": "cut", "name": "Hole" } }
+  ]
+}

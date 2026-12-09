@@ -1,0 +1,10 @@
+{
+  "note": "CamCraftLabs#33 test part 'thin_wall': a 60x40x8 plate with a 1 mm rib standing 15 above it. The same part as tools/step-reader/make_parts.py, made with SolidCraft headless.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 8, "corner": [-30, -20, 0], "name": "Plate" } },
+    { "command": "sketch.create", "params": { "plane": "XY", "offset": "7", "name": "RibSketch" } },
+    { "command": "sketch.rectangle.center", "params": { "center": [0, 0], "corner": [0.5, 15] } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 16, "direction": "positive", "operation": "join", "name": "Rib" } }
+  ]
+}

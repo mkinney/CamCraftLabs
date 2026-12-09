@@ -1,0 +1,18 @@
+{
+  "note": "CamCraftLabs#33 test part 'three_setups': a 60x40x30 block with three R4-cornered pockets, one per setup (top, front, right side). The same part as tools/step-reader/make_parts.py, made with SolidCraft headless.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 30, "corner": [-30, -20, 0], "name": "Block" } },
+    { "command": "sketch.create", "params": { "plane": "XY", "offset": "31", "name": "TopSketch" } },
+    { "command": "sketch.rectangle.rounded", "params": { "p0": [-10, -8], "p1": [10, 8], "radius": 4 } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 9, "direction": "negative", "operation": "cut", "name": "TopPocket" } },
+    { "command": "sketch.create", "params": { "plane": "XZ", "offset": "-21", "name": "FrontSketch" } },
+    { "command": "sketch.rectangle.rounded", "params": { "p0": [-10, -20], "p1": [10, -8], "radius": 4 } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 9, "direction": "positive", "operation": "cut", "name": "FrontPocket" } },
+    { "command": "sketch.create", "params": { "plane": "YZ", "offset": "31", "name": "SideSketch" } },
+    { "command": "sketch.rectangle.rounded", "params": { "p0": [-8, 8], "p1": [8, 20], "radius": 4 } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 9, "direction": "negative", "operation": "cut", "name": "SidePocket" } }
+  ]
+}
