@@ -140,17 +140,20 @@ and table-table tests, against a sparse read-only CamCraft checkout. The pose
 budget is in `catalog.toml` (400 000 per case); `check::plan` coarsens the
 sampling to fit and reports the factor.
 
-**Why.** CamCraftLabs#95 item 6 asks for a bounded lane. The lane uses the same
-trigger types as the other lanes (schedule, dispatch, pull-request paths).
+**Why.** CamCraftLabs#95 item 6 asks for a bounded lane. The lane has the same
+shape of triggers as the other lanes (schedule, dispatch, pull-request paths),
+but it is a new workflow, so its triggers are new triggers of this repository.
 
-**Open: the maintainer's approval.** CamCraftLabs#95 states that item 6 needs
-the maintainer's approval for a new Actions trigger. No approval is recorded on
-the issue or on PR #130 yet, and this file does not record one. The lane runs
-as merged in PR #130. The maintainer either approves the `schedule` and
-`pull_request` triggers (a link to that comment then belongs here), or asks for
-the lane to keep only `workflow_dispatch`.
+**Open: the maintainer's approval.** The Notes of
+[CamCraftLabs#95](https://github.com/mkinney/CamCraftLabs/issues/95) state
+that item 6 needs the maintainer's approval for a new Actions trigger. That
+approval covers this lane's triggers whatever their type. No approval is
+recorded on the issue or on PR #130 yet, and this file does not record one.
+The lane runs as merged in PR #130. The maintainer either approves the
+`schedule` and `pull_request` triggers (a link to that comment then belongs
+here), or asks for the lane to keep only `workflow_dispatch`.
 
-**Dropped.** A new trigger type (none is needed) and an unbounded full-fidelity
+**Dropped.** An unbounded full-fidelity
 run on every pull request (the budget and coarsening factor keep the lane
 bounded and honest).
 
