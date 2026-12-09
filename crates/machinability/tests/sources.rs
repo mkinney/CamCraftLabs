@@ -31,6 +31,70 @@ fn the_table_cites_books_for_thirteen_rules() {
     assert_eq!(book_rules(&r).len(), 13, "{:?}", book_rules(&r));
 }
 
+/// The rules whose first source was Bralla or Boothroyd and Knight (before CamCraftLabs#164)
+/// cite that book again, from the library copy, with its printed page (CamCraftLabs#190).
+#[test]
+fn the_rules_that_first_cited_bralla_or_boothroyd_cite_them_with_a_page() {
+    let r = rules().unwrap_or_else(|e| panic!("{e}"));
+    let first = [
+        (
+            "MACH-SHARP-CORNER",
+            "Bralla (ed.), Design for Manufacturability Handbook (2nd ed.",
+        ),
+        (
+            "MACH-SMALL-RADIUS",
+            "Bralla (ed.), Design for Manufacturability Handbook (2nd ed.",
+        ),
+        (
+            "MACH-UNDERCUT",
+            "Boothroyd and Knight, Fundamentals of Machining and Machine Tools (2nd ed.",
+        ),
+        (
+            "MACH-SETUPS",
+            "Bralla (ed.), Design for Manufacturability Handbook (2nd ed.",
+        ),
+        (
+            "MACH-DEEP-NARROW",
+            "Bralla (ed.), Design for Manufacturability Handbook (2nd ed.",
+        ),
+        (
+            "MACH-DEEP-RADIUS",
+            "Bralla (ed.), Design for Manufacturability Handbook (2nd ed.",
+        ),
+        (
+            "MACH-THIN-WALL",
+            "Bralla (ed.), Design for Manufacturability Handbook (2nd ed.",
+        ),
+        (
+            "MACH-SMALL-FEATURE",
+            "Bralla (ed.), Design for Manufacturability Handbook (2nd ed.",
+        ),
+        (
+            "MACH-THIN-CYL-WALL",
+            "Bralla (ed.), Design for Manufacturability Handbook (2nd ed.",
+        ),
+    ];
+    for (id, book) in first {
+        let rule = &r.rules[id];
+        assert!(rule.source_checked, "{id}");
+        let doc = rule.document();
+        let at = doc
+            .find(book)
+            .unwrap_or_else(|| panic!("{id} does not cite {book}: {doc}"));
+        // the book's own part of the document ends with its page
+        let part = doc[at..].split("; ").next().unwrap_or("");
+        assert!(
+            part.contains(", p. ") || part.contains(", pp. "),
+            "{id}: no page for {book}: {part}"
+        );
+        // the substitute of CamCraftLabs#164 stays next to it
+        assert!(
+            doc.contains("Chitale and Gupta") || doc.contains("Davim"),
+            "{id}: {doc}"
+        );
+    }
+}
+
 #[test]
 fn a_checked_rule_without_pages_is_refused() {
     let r = rule("Bralla, Handbook: corners", true, "[]");

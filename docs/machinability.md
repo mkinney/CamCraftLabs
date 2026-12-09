@@ -46,7 +46,7 @@ No container is needed: a Rust STEP reader (`monstertruck-io`) and our own face 
 | max_depth_ratio | 4 | pocket depth to width, inside radius depth to diameter |
 | min_wall | 1.0 mm | thinner walls and floors are flagged |
 | max_wall_ratio | 12 | wall height to thickness |
-| max_hole_ratio | 5 | hole depth to diameter |
+| max_hole_ratio | 3 | hole depth to diameter (Bralla 2nd ed. pp. 4.47, 4.50; Machinery's Handbook 29th ed. p. 1064; CamCraftLabs#190) |
 | spacing | 1.0 mm | sample grid on the surface |
 | machine_stock_faces | false | the faces of the stock block (planar, on the bounding box) need no tool |
 | stock, travel | none | part must fit, in some orientation |
@@ -87,21 +87,21 @@ A finding then shows the book with its page (`Book, ..., p. 312`, or `pp. 868-87
 
 | Rule id | Books in `source` | Pages | Checked |
 |---|---|---|---|
-| MACH-SHARP-CORNER | Chitale and Gupta (for Bralla) | 179-180 | yes |
-| MACH-SMALL-RADIUS | Chitale and Gupta (for Bralla) | 179, 181 | yes |
-| MACH-UNDERCUT | Chitale and Gupta (for Boothroyd and Knight) | 176, 178 | yes |
-| MACH-SETUPS | Chitale and Gupta (for Bralla) | 180-181 | yes |
-| MACH-DEEP-NARROW | Davim (ed.), ch. 8 (for Bralla) | 234 | yes |
-| MACH-DEEP-RADIUS | Davim (ed.), ch. 8 (for Bralla) | 234 | yes |
-| MACH-THIN-WALL | Chitale and Gupta (for Bralla) | 176 | yes |
-| MACH-SMALL-FEATURE | Chitale and Gupta (for Bralla); Machinery's Handbook 29th ed. | 179, 181; 816, 1122-1123 | yes |
-| MACH-THIN-CYL-WALL | Chitale and Gupta (for Bralla); Altintas 2nd ed. | 176; 130 | yes |
-| MACH-HOLE-DEEP | Machinery's Handbook 29th ed. | 1064 | yes |
-| MACH-HOLE-SIZE | Machinery's Handbook 29th ed. | 868-875 | yes |
+| MACH-SHARP-CORNER | Chitale and Gupta; Bralla 2nd ed. | 179-180; 4.65, 4.67 | yes |
+| MACH-SMALL-RADIUS | Chitale and Gupta; Bralla 2nd ed. | 179, 181; 4.65, 4.68-4.69 | yes |
+| MACH-UNDERCUT | Chitale and Gupta; Boothroyd and Knight 2nd ed. | 176, 178; 417, 419 | yes |
+| MACH-SETUPS | Chitale and Gupta; Bralla 2nd ed. | 180-181; 4.5, 4.7 | yes |
+| MACH-DEEP-NARROW | Davim (ed.), ch. 8; Bralla 2nd ed. | 234; 4.6-4.7, 4.69-4.70 | yes |
+| MACH-DEEP-RADIUS | Davim (ed.), ch. 8; Bralla 2nd ed. | 234; 4.6-4.7, 4.68-4.69 | yes |
+| MACH-THIN-WALL | Chitale and Gupta; Bralla 2nd ed. | 176; 4.6-4.7 | yes |
+| MACH-SMALL-FEATURE | Chitale and Gupta; Machinery's Handbook 29th ed.; Bralla 2nd ed. | 179, 181; 816, 1122-1123; 4.65, 4.68-4.69, 8.108 | yes |
+| MACH-THIN-CYL-WALL | Chitale and Gupta; Altintas 2nd ed.; Bralla 2nd ed. | 176; 130; 4.6-4.7 | yes |
+| MACH-HOLE-DEEP | Machinery's Handbook 29th ed.; Bralla 2nd ed. | 1064; 4.47, 4.50, 4.56 | yes |
+| MACH-HOLE-SIZE | Machinery's Handbook 29th ed.; Bralla 2nd ed. | 868-875; 4.49, 4.53 | yes |
 | MACH-HOLE-FLAT-BOTTOM | Machinery's Handbook 29th ed. | 867 | yes |
-| MACH-HOLE-SLANTED | Machinery's Handbook 29th ed. | 1125 | yes |
+| MACH-HOLE-SLANTED | Machinery's Handbook 29th ed.; Bralla 2nd ed. | 1125; 4.49 | yes |
 
-Bralla (Design for Manufacturability Handbook) and Boothroyd and Knight (Fundamentals of Machining and Machine Tools) are not in the library; the rules that cited them now cite a book that states the same guideline (CamCraftLabs#164, `docs/decisions/164-rule-pages.md`). Where a book gives a different number than the rule, the rule keeps its number and the decision file lists the difference.
+CamCraftLabs#164 replaced Bralla (*Design for Manufacturability Handbook*) and Boothroyd and Knight (*Fundamentals of Machining and Machine Tools*), which were not in the library then, with books that state the same guideline (`docs/decisions/164-rule-pages.md`). CamCraftLabs#190 adds the two books back, read from the library copies, next to those substitutes: Bralla 2nd ed. (McGraw-Hill, 1999; pages are printed as chapter.page, for example `4.50`) and Boothroyd and Knight 2nd ed. (Marcel Dekker, 1989). The numbers each book gives, and the one threshold that changed (`max_hole_ratio` from 5 to 3), are in `docs/decisions/190-library-pages.md`.
 
 ## Score
 
