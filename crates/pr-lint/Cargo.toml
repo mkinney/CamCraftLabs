@@ -1,0 +1,17 @@
+[package]
+name = "pr-lint"
+version = "0.1.0"
+description = "Mechanical pre-review checks of one pull request: body, decision file, file sizes, forbidden Rust APIs (CamCraftLabs#114)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+# The shared finding form (CamCraftLabs#34), a path crate of this workspace.
+findings = { path = "../findings" }
+# serde and serde_json read the JSON that `gh api` prints; both are already
+# workspace dependencies, so no new third-party dependency. The `gh` and `git`
+# CLIs run as separate programs, as the pilot runs rs274.
+serde = { workspace = true }
+serde_json = { workspace = true }

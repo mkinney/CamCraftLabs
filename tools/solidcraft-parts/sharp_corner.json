@@ -1,0 +1,10 @@
+{
+  "note": "CamCraftLabs#33 test part 'sharp_corner': a 60x40x20 block with a sharp 20x20 pocket 8 deep. The same part as tools/step-reader/make_parts.py, made with SolidCraft headless.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 20, "corner": [-30, -20, 0], "name": "Block" } },
+    { "command": "sketch.create", "params": { "plane": "XY", "offset": "21", "name": "PocketSketch" } },
+    { "command": "sketch.rectangle.center", "params": { "center": [0, 0], "corner": [10, 10] } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 9, "direction": "negative", "operation": "cut", "name": "Pocket" } }
+  ]
+}

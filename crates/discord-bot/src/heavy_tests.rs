@@ -195,6 +195,26 @@ fn machinability_reports_a_reader_failure_in_one_line() {
 }
 
 #[test]
+fn machinability_refuses_a_solidcraft_design_before_any_download() {
+    // The bot host does not run uploaded designs: the memory-only rule of decision 44 stands
+    // until its owner answers (CamCraftLabs#33, decision 33-solidcraft-input). Both design
+    // extensions are refused, before a download or a job.
+    let (app, calls, sent) = jobs_app(b"x", Arc::new(Inline));
+    for name in ["a.solidcraft", "a.sc"] {
+        let r = body(&send(&app, &request("machinability", name, 12, &[]), 0));
+        assert!(
+            r["data"]["content"]
+                .as_str()
+                .unwrap_or_default()
+                .contains("Export the design to STEP"),
+            "{r}"
+        );
+    }
+    assert_eq!(calls.load(Ordering::SeqCst), 0, "nothing was downloaded");
+    assert!(sent.lock().expect("lock").is_empty(), "no job ran");
+}
+
+#[test]
 fn a_failed_download_ends_the_working_state() {
     struct Down;
     impl crate::Fetch for Down {
