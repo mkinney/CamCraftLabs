@@ -283,12 +283,13 @@ fn run_with_stub_oracle(tag: &str, nc: &str) -> Vec<String> {
     );
     let res = &r["result"];
     assert_eq!(res["isError"], false, "{r:?}");
-    let ids = res["structuredContent"]["findings"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .map(|f| f["rule_id"].as_str().unwrap().to_string())
-        .collect();
+    let report: findings::Report =
+        serde_json::from_value(res["structuredContent"].clone()).unwrap();
+    // Every finding carries every field of the shared form (CamCraftLabs#34).
+    for f in &report.findings {
+        f.validate().unwrap_or_else(|e| panic!("form: {e}"));
+    }
+    let ids = report.findings.into_iter().map(|f| f.rule_id).collect();
     let _ = std::fs::remove_dir_all(&dir);
     ids
 }
