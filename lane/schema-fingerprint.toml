@@ -1,0 +1,15 @@
+# schema-fingerprint manifest (CamCraftLabs#116). The paths name the public
+# persistence contract of a CamCraft clone; the tool reads them read-only.
+version = 1
+source_roots = ["crates/app/src/project"]
+version_file = "crates/app/src/project/file.rs"
+fixture_paths = [
+  "crates/app/tests",
+  "crates/gpu/tests",
+  "crates/motion/tests",
+  "crates/sim/tests",
+  "crates/simview/tests",
+  "examples",
+]
+fixture_markers = [".camproj", "fixture", "legacy", "migrat"]
+replay_path = "crates/app/src/project"
