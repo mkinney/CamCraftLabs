@@ -1,0 +1,11 @@
+# SAMPLE, not a real run. It shows a run that differs from the simulator: the machine
+# accepted the program, the simulator refuses it, so `difference` must say why.
+sample = true
+date = "2000-01-01"
+pathpilot_version = "sample"
+program = "lane/nc-sim-machine/05-g0-no-axis.nc"
+result = "accepted"
+alarm_text = ""
+cycle_time_s = 9.0
+cycle_time_source = "control"
+difference = "sample text: a real record names the fact (document and page) that explains it"
