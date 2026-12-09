@@ -191,6 +191,12 @@ pub fn generate(spec: &Spec, facts: &[Fact]) -> Result<String, String> {
         q(&spec.title),
         c = spec.control
     );
+    if let Some(d) = &spec.dialect {
+        out.push_str(&format!("dialect = {}\n", q(d)));
+    }
+    if !spec.keywords.is_empty() {
+        out.push_str(&format!("keywords = {}\n", list(&spec.keywords)));
+    }
     for r in &spec.rules {
         let (lines, sentence, refs) = shape(r, &spec.control, facts)?;
         let page_fact = refs

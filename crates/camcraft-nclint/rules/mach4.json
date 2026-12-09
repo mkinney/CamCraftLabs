@@ -7,7 +7,7 @@
         "X",
         "U"
       ],
-      "fact": "A dwell G4 needs its time in a P, X or U word.",
+      "fact": "Check of the spec, from verified ncfacts claims (mach4 p.17): G04 requires_word: P, X, or U.",
       "id": "MACH4-01",
       "kind": "requires_word",
       "source": {
@@ -16,25 +16,27 @@
       },
       "triggers": [
         "G04"
-      ]
+      ],
+      "why": "A dwell G4 needs its time in a P, X or U word."
     },
     {
       "codes": [
         "G04"
       ],
-      "fact": "A dwell G4 may not share its block with another G code.",
+      "fact": "Check of the spec, from verified ncfacts claims (mach4 p.17): G04 same_block: no other G code allowed in that block.",
       "id": "MACH4-02",
       "kind": "only_g_code",
       "source": {
         "doc": "Mach4 Mill Programming Guide",
         "page": 17
-      }
+      },
+      "why": "A dwell G4 may not share its block with another G code."
     },
     {
       "any_of": [
         "P"
       ],
-      "fact": "G54.1 selects an extra fixture offset by number, so it needs a P word.",
+      "fact": "Check of the spec, from verified ncfacts claims (mach4 p.45): G54.1 requires_word: P.",
       "id": "MACH4-03",
       "kind": "requires_word",
       "source": {
@@ -43,13 +45,14 @@
       },
       "triggers": [
         "G54.1"
-      ]
+      ],
+      "why": "G54.1 selects an extra fixture offset by number, so it needs a P word."
     },
     {
       "any_of": [
         "P"
       ],
-      "fact": "A macro call G65 or modal macro call G66 names the macro program number in a P word.",
+      "fact": "Check of the spec, from verified ncfacts claims (mach4 p.47): G65 requires_word: P; G66 requires_word: P.",
       "id": "MACH4-04",
       "kind": "requires_word",
       "source": {
@@ -59,13 +62,14 @@
       "triggers": [
         "G65",
         "G66"
-      ]
+      ],
+      "why": "A macro call G65 or modal macro call G66 names the macro program number in a P word."
     },
     {
       "any_of": [
         "P"
       ],
-      "fact": "A subprogram call M98 names the subprogram number in a P word.",
+      "fact": "Check of the spec, from verified ncfacts claims (mach4 p.86): M98 requires_word: P.",
       "id": "MACH4-05",
       "kind": "requires_word",
       "source": {
@@ -74,13 +78,14 @@
       },
       "triggers": [
         "M98"
-      ]
+      ],
+      "why": "A subprogram call M98 names the subprogram number in a P word."
     },
     {
       "any_of": [
         "P"
       ],
-      "fact": "The output codes M62 to M65 take the zero-based output number in a P word.",
+      "fact": "Check of the spec, from verified ncfacts claims (mach4 p.84): M62 requires_word: P; M63 requires_word: P; M64 requires_word: P; M65 requires_word: P.",
       "id": "MACH4-06",
       "kind": "requires_word",
       "source": {
@@ -92,10 +97,11 @@
         "M63",
         "M64",
         "M65"
-      ]
+      ],
+      "why": "The output codes M62 to M65 take the zero-based output number in a P word."
     },
     {
-      "fact": "An arc is written with a radius R or with centre offsets I/J/K, not with both.",
+      "fact": "Check of the spec, from verified ncfacts claims (mach4 p.15): G02 conflicts_with: radius R and centre offsets I/J/K in the same block; G03 conflicts_with: radius R and centre offsets I/J/K in the same block.",
       "first": [
         "R"
       ],
@@ -113,13 +119,14 @@
       "triggers": [
         "G02",
         "G03"
-      ]
+      ],
+      "why": "An arc is written with a radius R or with centre offsets I/J/K, not with both."
     },
     {
       "any_of": [
         "F"
       ],
-      "fact": "With inverse time feed G93 the feed word is not modal: every feed move block has its own F.",
+      "fact": "Check of the spec, from verified ncfacts claims (mach4 p.54): G93 same_block: F word required in every feed move block; G01 same_block: F word required in every feed move block while G93 is active; G02 same_block: F word required in every feed move block while G93 is active; G03 same_block: F word required in every feed move block while G93 is active.",
       "id": "MACH4-08",
       "kind": "requires_word",
       "source": {
@@ -132,10 +139,11 @@
         "G02",
         "G03"
       ],
-      "when": "motion"
+      "when": "motion",
+      "why": "With inverse time feed G93 the feed word is not modal: every feed move block has its own F."
     },
     {
-      "fact": "A block holds at most one M code.",
+      "fact": "Check of the spec, from verified ncfacts claims (mach4 p.10): block same_block: at most one M code per block.",
       "id": "MACH4-09",
       "kind": "max_per_block",
       "letter": "M",
@@ -143,21 +151,23 @@
       "source": {
         "doc": "Mach4 Mill Programming Guide",
         "page": 10
-      }
+      },
+      "why": "A block holds at most one M code."
     },
     {
       "codes": [
         "G11"
       ],
-      "fact": "G11, which ends a multi-line G10 data block, is meant to stand alone in its block.",
+      "fact": "Check of the spec, from verified ncfacts claims (mach4 p.30): G11 same_block: should be specified on its own line.",
       "id": "MACH4-10",
       "kind": "only_g_code",
       "severity": "warning",
       "source": {
         "doc": "Mach4 Mill Programming Guide",
         "page": 30
-      }
+      },
+      "why": "G11, which ends a multi-line G10 data block, is meant to stand alone in its block."
     }
   ],
-  "title": "Mach4 (mill)"
+  "title": "Mach4 (mill, generated from ncfacts)"
 }

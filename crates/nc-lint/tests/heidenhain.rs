@@ -6,7 +6,7 @@
 
 use nc_lint::{RuleSet, lint};
 
-const HEIDENHAIN: &str = include_str!("../../../rules/heidenhain-tnc640.toml");
+const HEIDENHAIN: &str = include_str!("../../../rules/generated/heidenhain-tnc640.toml");
 
 /// A clean program in the style of CamCraft's Heidenhain post. Line numbers
 /// below refer to it (1-based).

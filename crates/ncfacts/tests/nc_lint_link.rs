@@ -18,7 +18,7 @@ fn rule_block(text: &str, id: &str) -> Option<String> {
 
 #[test]
 fn haas_one_m_code_rule_cites_an_exported_fact() {
-    let rules = std::fs::read_to_string(repo().join("rules/haas-ngc-mill.toml"))
+    let rules = std::fs::read_to_string(repo().join("rules/generated/haas-ngc-mill.toml"))
         .unwrap_or_else(|e| panic!("rules file: {e}"));
     let block = rule_block(&rules, "HAAS-NGC-MILL-02").expect("rule HAAS-NGC-MILL-02");
     assert!(block.contains("kind = \"max_per_block\""), "{block}");

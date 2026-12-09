@@ -1,0 +1,138 @@
+# Spec for the generated rule file rules/generated/tinyg.toml (CamCraftLabs#125).
+# The checks are the reviewed hand-written rules of rules/tinyg.toml, option for
+# option; each rule cites the verified ncfacts claims of data/ncfacts/tinyg.jsonl
+# it rests on. The faulty program is the negative test of the claim: it is the
+# program that should cause the error, and the rule must fire on it.
+
+control = "tinyg"
+title = "TinyG (generated from ncfacts)"
+
+[docs]
+"TinyG Wiki (github.com/synthetos/TinyG)" = "TinyG wiki"
+
+# The modal-group table of the wiki (p32): one claim per code of the hand-written
+# groups; the G43.1/G49 pair (p7) states the group conflict for the tool-length
+# group, which has no modal-group claim.
+[[rule]]
+id = "TINYG-01"
+predicate = "claims"
+page = 32
+claims = [
+  { subject = "G43.1", predicate = "conflicts_with", object = "G49 on same line", page = 7 },
+  { subject = "G49", predicate = "conflicts_with", object = "G43.1 on same line", page = 7 },
+  { subject = "G0", predicate = "in_modal_group", object = "motion (momo)", page = 32 },
+  { subject = "G1", predicate = "in_modal_group", object = "motion (momo)", page = 32 },
+  { subject = "G17", predicate = "in_modal_group", object = "plane (plan)", page = 32 },
+  { subject = "G18", predicate = "in_modal_group", object = "plane (plan)", page = 32 },
+  { subject = "G19", predicate = "in_modal_group", object = "plane (plan)", page = 32 },
+  { subject = "G2", predicate = "in_modal_group", object = "motion (momo)", page = 32 },
+  { subject = "G20", predicate = "in_modal_group", object = "units (unit)", page = 32 },
+  { subject = "G21", predicate = "in_modal_group", object = "units (unit)", page = 32 },
+  { subject = "G3", predicate = "in_modal_group", object = "motion (momo)", page = 32 },
+  { subject = "G54", predicate = "in_modal_group", object = "coordinate-system (coor)", page = 32 },
+  { subject = "G55", predicate = "in_modal_group", object = "coordinate-system (coor)", page = 32 },
+  { subject = "G56", predicate = "in_modal_group", object = "coordinate-system (coor)", page = 32 },
+  { subject = "G57", predicate = "in_modal_group", object = "coordinate-system (coor)", page = 32 },
+  { subject = "G58", predicate = "in_modal_group", object = "coordinate-system (coor)", page = 32 },
+  { subject = "G59", predicate = "in_modal_group", object = "coordinate-system (coor)", page = 32 },
+  { subject = "G61", predicate = "in_modal_group", object = "path-control (path)", page = 32 },
+  { subject = "G61.1", predicate = "in_modal_group", object = "path-control (path)", page = 32 },
+  { subject = "G64", predicate = "in_modal_group", object = "path-control (path)", page = 32 },
+  { subject = "G80", predicate = "in_modal_group", object = "motion (momo)", page = 32 },
+  { subject = "G90", predicate = "in_modal_group", object = "distance (dist)", page = 32 },
+  { subject = "G91", predicate = "in_modal_group", object = "distance (dist)", page = 32 },
+  { subject = "G93", predicate = "in_modal_group", object = "feed-rate (frmo)", page = 32 },
+  { subject = "G94", predicate = "in_modal_group", object = "feed-rate (frmo)", page = 32 },
+]
+check = { kind = "same_group", groups = [["G0", "G1", "G2", "G3", "G80"], ["G17", "G18", "G19"], ["G20", "G21"], ["G54", "G55", "G56", "G57", "G58", "G59"], ["G61", "G61.1", "G64"], ["G90", "G91"], ["G93", "G94"], ["G43.1", "G49"]] }
+why = "Two codes of one modal group (motion, plane, units, work offset, path control, distance, feed mode) must not be in one block; G43.1 and G49 in one line is a group conflict (status 133, build 450, page 7)."
+clean = "G17 G21 G90 G94 G40 G49 G54 G61 G80\n"
+fault = "G17 G18\n"
+
+[[rule]]
+id = "TINYG-02"
+predicate = "claims"
+page = 30
+claims = [
+  { subject = "G4", predicate = "requires_word", object = "P", page = 30 },
+]
+check = { kind = "requires_word", triggers = ["G4"], any_of = ["P"] }
+why = "A dwell G4 needs its P word, the dwell time in seconds."
+clean = "G4 P0.5\n"
+fault = "G4\n"
+
+[[rule]]
+id = "TINYG-03"
+predicate = "claims"
+page = 5
+claims = [
+  { subject = "G10", predicate = "requires_word", object = "L", page = 5 },
+]
+check = { kind = "requires_word", triggers = ["G10"], any_of = ["L"] }
+why = "G10 needs its L word, which selects what it sets."
+clean = "G10 L2 P1 X0\n"
+fault = "G10 P1 X0\n"
+
+[[rule]]
+id = "TINYG-04"
+predicate = "claims"
+page = 2
+claims = [
+  { subject = "G2", predicate = "requires_word", object = "I, J, K, or R", page = 2 },
+  { subject = "G3", predicate = "requires_word", object = "I, J, K, or R", page = 2 },
+]
+check = { kind = "requires_word", triggers = ["G2", "G3"], when = "motion", any_of = ["I", "J", "K", "R"] }
+why = "An arc takes its centre offsets (I, J, K) or a radius R; an arc move with neither has no centre."
+clean = "G2 X1. Y1. I0.5 J0\n"
+fault = "G2 X1. Y1.\n"
+
+[[rule]]
+id = "TINYG-05"
+predicate = "claims"
+page = 5
+claims = [
+  { subject = "G93", predicate = "requires_word", object = "F", page = 5 },
+  { subject = "G1", predicate = "requires_word", object = "F", page = 5 },
+  { subject = "G2", predicate = "requires_word", object = "F", page = 5 },
+  { subject = "G3", predicate = "requires_word", object = "F", page = 5 },
+]
+check = { kind = "requires_word", triggers = ["G1", "G2", "G3"], when = "motion", any_of = ["F"], state = "inverse_time", positive = true }
+why = "In inverse time feed mode G93, every G1, G2 or G3 move, written or modal, needs a positive F word in its own block."
+clean = "G93\nG1 X1. F10.\n"
+fault = "G93\nG1 X1.\n"
+
+[[rule]]
+id = "TINYG-06"
+predicate = "claims"
+page = 2
+claims = [
+  { subject = "G28.2", predicate = "requires_word", object = "at least one axis (X, Y, Z, A, B, or C)", page = 2 },
+]
+check = { kind = "requires_word", triggers = ["G28.2"], any_of = ["X", "Y", "Z", "A", "B", "C"] }
+why = "The homing cycle G28.2 needs at least one axis word, the axis to home."
+clean = "G28.2 X1. Y1. Z1.\n"
+fault = "G28.2\n"
+
+[[rule]]
+id = "TINYG-07"
+predicate = "claims"
+page = 30
+claims = [
+  { subject = "G38.2", predicate = "conflicts_with", object = "G93 inverse time feed mode", page = 30 },
+]
+check = { kind = "forbidden_while", codes = ["G38.2"], state = "inverse_time", same_block = true }
+why = "The probing move G38.2 cannot run in inverse time feed mode G93; the control answers with status 143."
+clean = "G94\nG38.2 Z-1. F5.\n"
+fault = "G93\nG38.2 Z-1. F5.\n"
+
+[[rule]]
+id = "TINYG-08"
+predicate = "claims"
+page = 30
+claims = [
+  { subject = "G53", predicate = "same_block", object = "requires G0 or G1 motion mode active", page = 30 },
+]
+check = { kind = "forbidden_while", codes = ["G53"], state = "arc_motion" }
+why = "G53 needs G0 or G1 as the active motion mode; with an arc mode it fails (status 145). A G53 block with no G0 or G1 under G80 is not checked."
+clean = "G1 X1. F10.\nG53 Z0\n"
+fault = "G2 X1. Y1. I0.5 J0\nG53 Z0\n"

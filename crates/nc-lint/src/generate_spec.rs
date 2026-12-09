@@ -14,6 +14,14 @@ pub struct Spec {
     pub title: String,
     /// Fact source title (as in the data) to the short manual id used in rules.
     pub docs: std::collections::BTreeMap<String, String>,
+    /// The program dialect of the set (for example `heidenhain_iso`); the
+    /// default is RS-274 / ISO 6983 word-address blocks.
+    #[serde(default)]
+    pub dialect: Option<String>,
+    /// Bare keywords of the control that the tokenizer skips, as in the
+    /// hand-written set of the same control.
+    #[serde(default)]
+    pub keywords: Vec<String>,
     #[serde(rename = "rule")]
     pub rules: Vec<SpecRule>,
 }

@@ -1,7 +1,9 @@
 //! Parity of the fold-in crate `camcraft-nclint` (CamCraftLabs#10) with this crate.
-//! The JSON rule files of the fold-in crate are generated from `rules/*.toml`: this test fails
-//! when one is out of date (`UPDATE_FOLDIN_RULES=1 cargo test -p nc-lint --test foldin_parity`
-//! rewrites them), and it lints the same programs with both engines and compares the findings.
+//! The JSON rule files of the fold-in crate are generated from
+//! `rules/generated/*.toml`: this test fails when one is out of date
+//! (`UPDATE_FOLDIN_RULES=1 cargo test -p nc-lint --test foldin_parity` rewrites
+//! them), and it lints the same programs with both engines and compares the
+//! findings.
 
 use std::path::PathBuf;
 
@@ -10,7 +12,7 @@ fn root() -> PathBuf {
 }
 
 fn control_files() -> Vec<String> {
-    let mut names: Vec<String> = std::fs::read_dir(root().join("rules"))
+    let mut names: Vec<String> = std::fs::read_dir(root().join("rules/generated"))
         .unwrap()
         .filter_map(|e| {
             let p = e.unwrap().path();
@@ -23,8 +25,16 @@ fn control_files() -> Vec<String> {
 }
 
 fn json_of(control: &str) -> String {
-    let text = std::fs::read_to_string(root().join(format!("rules/{control}.toml"))).unwrap();
-    let value: toml::Value = toml::from_str(&text).unwrap();
+    let text =
+        std::fs::read_to_string(root().join(format!("rules/generated/{control}.toml"))).unwrap();
+    let mut value: toml::Value = toml::from_str(&text).unwrap();
+    if let Some(rules) = value.get_mut("rule").and_then(toml::Value::as_array_mut) {
+        for rule in rules {
+            if let Some(rule) = rule.as_table_mut() {
+                rule.remove("from_facts");
+            }
+        }
+    }
     let mut out = serde_json::to_string_pretty(&value).unwrap();
     out.push('\n');
     out
@@ -67,7 +77,8 @@ const PROGRAMS: [&str; 5] = [
 fn both_engines_give_the_same_findings() {
     let mut total = 0;
     for control in control_files() {
-        let text = std::fs::read_to_string(root().join(format!("rules/{control}.toml"))).unwrap();
+        let text = std::fs::read_to_string(root().join(format!("rules/generated/{control}.toml")))
+            .unwrap();
         let old = nc_lint::RuleSet::from_toml(&text).unwrap();
         let new = camcraft_nclint::RuleSet::builtin(&control).unwrap();
         assert_eq!(old.rules.len(), new.rules.len(), "{control}");
