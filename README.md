@@ -126,9 +126,9 @@ Example (the part with a D4 hole, 24 mm deep):
 ```
 deep_hole.step: score 90 (easy), 1 setup(s) +Z
 deep_hole.step, hole D4.00 at (0.0, 0.0, 18.0): costly [MACH-HOLE-DEEP] Deep hole: D4.00 hole, 24.0 mm deep
-    why: A twist drill gets harder to use as the depth grows: chips do not leave, coolant does not arrive and the drill wanders. Beyond about 5 diameters the drill must be pecked, and far beyond 10 a special drill is used.
-    measured: depth 6.0 x diameter; limit: 5 x
-    source: Machinery's Handbook (29th ed., Industrial Press, 2012): drilling difficulties, peck feed for deep holes, p. 1064
+    why: A twist drill gets harder to use as the depth grows: chips do not leave, coolant does not arrive and the drill wanders. Beyond about 3 diameters the drill must be pecked, and beyond about 8 a gun drill or another deep-hole method is used.
+    measured: depth 6.0 x diameter; limit: 3 x
+    source: Machinery's Handbook (29th ed., Industrial Press, 2012): drilling difficulties, peck feed for deep holes, p. 1064; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.5 machined round holes: usual and practical drilling depth, deep holes over 3 diameters, gun drilling, pp. 4.47, 4.50, 4.56
     suggestion 1: Make the hole shorter or larger in diameter.
         trade-off: The shape changes.
 ```

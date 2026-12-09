@@ -95,6 +95,46 @@ fn no_private_paths_in_data() {
     }
 }
 
+/// A record that cites Smith (1993) or Fitzpatrick (3rd ed.) carries, for that book, the
+/// edition, the volume, the printed page and the pdf page of the library copy, and its
+/// citation says what the page shows (CamCraftLabs#190).
+#[test]
+fn smith_and_fitzpatrick_carry_edition_volume_and_printed_page() {
+    let forms = read_jsonl("data/formulas/formulas.jsonl");
+    let mut seen = Vec::new();
+    for f in &forms {
+        let id = s(f, "id");
+        let src = &f["source"];
+        let citation = s(src, "citation");
+        for author in ["Smith", "Fitzpatrick"] {
+            let Some(work) = citation
+                .split("; ")
+                .find(|w| w.split(',').next() == Some(author))
+            else {
+                continue;
+            };
+            seen.push(author);
+            let book = src["books"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .find(|b| s(b, "author") == author)
+                .unwrap_or_else(|| panic!("{id}: no books entry for {author}"));
+            for field in ["title", "edition", "volume", "page", "pdf_page", "shows"] {
+                assert!(!s(book, field).is_empty(), "{id}: {author} has no {field}");
+            }
+            let (page, pdf_page, shows) = (s(book, "page"), s(book, "pdf_page"), s(book, "shows"));
+            assert!(
+                work.contains(&format!("p. {page} (pdf page {pdf_page}): {shows}")),
+                "{id}: the citation of {author} must give p. {page}, the pdf page and what the page shows: {work}"
+            );
+            assert!(work.contains(s(book, "title")), "{id}: {author} title");
+        }
+    }
+    seen.sort_unstable();
+    assert_eq!(seen, ["Fitzpatrick", "Smith"], "both books are cited");
+}
+
 #[test]
 fn formulas_match_the_crate_and_cite_a_source() {
     let refs: HashSet<String> = read_jsonl("data/refs/refs.jsonl")

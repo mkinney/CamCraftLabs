@@ -16,7 +16,7 @@ pub struct Settings {
     pub min_wall: f64,
     /// Largest wall height to thickness ratio.
     pub max_wall_ratio: f64,
-    /// Largest hole depth to diameter ratio for a plain twist drill.
+    /// Largest hole depth to diameter ratio for a plain twist drill without pecking.
     pub max_hole_ratio: f64,
     /// Spacing of the surface sample points in mm (finer is slower).
     pub spacing: f64,
@@ -37,7 +37,8 @@ impl Default for Settings {
             max_depth_ratio: 4.0,
             min_wall: 1.0,
             max_wall_ratio: 12.0,
-            max_hole_ratio: 5.0,
+            // Bralla 2nd ed. pp. 4.47, 4.50 and Machinery's Handbook 29th ed. p. 1064 (CamCraftLabs#190).
+            max_hole_ratio: 3.0,
             spacing: 1.0,
             machine_stock_faces: false,
             stock: None,
