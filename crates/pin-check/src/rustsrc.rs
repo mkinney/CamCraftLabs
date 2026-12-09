@@ -37,6 +37,22 @@ pub fn is_test_file(path: &str) -> bool {
         && (stem == "tests" || stem.ends_with("_test") || stem.ends_with("_tests"))
 }
 
+/// True for any changed file under a package's `tests/` directory: the test
+/// fixtures (golden programs, refusal records) belong to the PR's test
+/// changes too, so they are applied with the test files.
+pub fn is_test_data(path: &str) -> bool {
+    let segs: Vec<&str> = Path::new(path)
+        .components()
+        .filter_map(|c| c.as_os_str().to_str())
+        .collect();
+    let rooted = segs.first().is_some_and(|s| PACKAGE_ROOTS.contains(s));
+    rooted
+        && segs
+            .iter()
+            .position(|s| *s == "tests")
+            .is_some_and(|i| i + 1 < segs.len())
+}
+
 /// The test function names in one Rust source, in file order: a `fn` whose
 /// preceding attribute block (up to six lines above) carries a `test`
 /// attribute (`#[test]`, `#[tokio::test]`, ...).
@@ -175,7 +191,10 @@ pub fn module_path(file: &str) -> Option<String> {
         return None;
     }
     // The path is relative to the target root (the `tests/<target>/` dir).
-    let mut parts: Vec<String> = rel[1..rel.len() - 1].iter().map(|s| s.to_string()).collect();
+    let mut parts: Vec<String> = rel[1..rel.len() - 1]
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
     parts.push(last.trim_end_matches(".rs").to_string());
     Some(parts.join("::"))
 }
@@ -183,6 +202,15 @@ pub fn module_path(file: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_data_under_tests_dirs() {
+        assert!(is_test_data("crates/post/tests/golden/bore/tormach.nc"));
+        assert!(is_test_data("crates/app/tests/golden/nc/drill_peck.nc"));
+        assert!(!is_test_data("crates/post/src/post.rs"));
+        assert!(!is_test_data("docs/x/y.nc"));
+        assert!(!is_test_data("crates/post/tests"));
+    }
 
     #[test]
     fn test_file_layout_rules() {

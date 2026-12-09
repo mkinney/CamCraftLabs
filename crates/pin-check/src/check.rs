@@ -81,6 +81,9 @@ pub struct PrReport {
     /// Test files that were skipped, with the reason.
     pub skipped: Vec<String>,
     pub groups: Vec<GroupReport>,
+    /// True when the PR changed test code without adding or altering a test
+    /// function, so every test of the changed targets ran.
+    pub ran_all: bool,
     pub seconds: u64,
 }
 
@@ -112,36 +115,62 @@ pub fn run(opts: &Options) -> Result<PrReport, String> {
     )?;
     let changes = git::diff_name_status(&opts.scratch, &pr_info.base, &pr_info.head)?;
     let mut skipped = Vec::new();
+    // Every changed test file is applied to the base commit (a target's
+    // `main.rs` may carry the `mod` declaration of a new test file without
+    // holding a test itself); the named tests come only from the files that
+    // add or alter a test function.
+    let mut applied: Vec<(String, Vec<u8>)> = Vec::new(); // file, head bytes
     let mut named: Vec<(String, Vec<String>)> = Vec::new(); // file -> test names
     for ch in &changes {
-        if !rustsrc::is_test_file(&ch.new) {
+        if !rustsrc::is_test_file(&ch.new) && !rustsrc::is_test_data(&ch.new) {
             continue;
         }
         if ch.status == "D" {
             skipped.push(format!("{}: deleted test files are not replayed", ch.new));
             continue;
         }
-        let head_src = git::show(&opts.scratch, &pr_info.head, &ch.new)?;
-        let base_ref = ch.old.as_deref().unwrap_or(&ch.new);
-        let base_src = if git::has_path(&opts.scratch, &pr_info.base, base_ref) {
-            git::show(&opts.scratch, &pr_info.base, base_ref).ok()
-        } else {
-            None
-        };
-        let names = rustsrc::named_tests(base_src.as_deref(), &head_src);
-        if !names.is_empty() {
-            named.push((ch.new.clone(), names));
+        let head_bytes = git::show_bytes(&opts.scratch, &pr_info.head, &ch.new)?;
+        if rustsrc::is_test_file(&ch.new) {
+            let head_src = String::from_utf8_lossy(&head_bytes).into_owned();
+            let base_ref = ch.old.as_deref().unwrap_or(&ch.new);
+            let base_src = if git::has_path(&opts.scratch, &pr_info.base, base_ref) {
+                git::show(&opts.scratch, &pr_info.base, base_ref).ok()
+            } else {
+                None
+            };
+            let names = rustsrc::named_tests(base_src.as_deref(), &head_src);
+            if !names.is_empty() {
+                named.push((ch.new.clone(), names));
+            }
         }
+        applied.push((ch.new.clone(), head_bytes));
     }
-    if named.is_empty() {
+    let rs_test_files: Vec<&str> = applied
+        .iter()
+        .map(|(f, _)| f.as_str())
+        .filter(|f| rustsrc::is_test_file(f))
+        .collect();
+    if rs_test_files.is_empty() {
         return Err(format!(
-            "PR #{}: no test functions added or changed in its test files, so there is nothing to pin",
+            "PR #{}: no test file changed, so there is nothing to pin",
             opts.pr
         ));
     }
-    // Group the named tests by cargo target.
+    // A PR may change test code without adding or altering a `#[test]`
+    // function (a shared helper, an assertion inside an existing function).
+    // Then every test of the changed targets runs, not a named few.
+    let ran_all = named.is_empty();
+    // Group the tests by cargo target.
     let mut groups: Vec<(String, Target, Vec<NamedTest>)> = Vec::new();
-    for (file, names) in &named {
+    let pairs: Vec<(&str, Vec<String>)> = if ran_all {
+        rs_test_files.iter().map(|f| (*f, Vec::new())).collect()
+    } else {
+        named
+            .iter()
+            .map(|(f, ns)| (f.as_str(), ns.clone()))
+            .collect()
+    };
+    for (file, names) in pairs {
         let (pkg_dir, target) = cargo::target_of(file)
             .ok_or_else(|| format!("PR #{}: cannot map {file} to a cargo target", opts.pr))?;
         match groups
@@ -149,7 +178,7 @@ pub fn run(opts: &Options) -> Result<PrReport, String> {
             .find(|(d, t, _)| d == &pkg_dir && *t == target)
         {
             Some((_, _, tests)) => tests.extend(names.iter().map(|n| NamedTest {
-                file: file.clone(),
+                file: file.to_string(),
                 name: cargo::full_name(file, n),
             })),
             None => groups.push((
@@ -158,7 +187,7 @@ pub fn run(opts: &Options) -> Result<PrReport, String> {
                 names
                     .iter()
                     .map(|n| NamedTest {
-                        file: file.clone(),
+                        file: file.to_string(),
                         name: cargo::full_name(file, n),
                     })
                     .collect(),
@@ -166,14 +195,13 @@ pub fn run(opts: &Options) -> Result<PrReport, String> {
         }
     }
     git::checkout_base(&opts.scratch, &pr_info.base)?;
-    let files: Vec<String> = named.iter().map(|(f, _)| f.clone()).collect();
-    for (file, _) in &named {
-        let head_src = git::show(&opts.scratch, &pr_info.head, file)?;
+    let files: Vec<String> = applied.iter().map(|(f, _)| f.clone()).collect();
+    for (file, head_bytes) in &applied {
         let path = opts.scratch.join(file);
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
         }
-        std::fs::write(&path, head_src).map_err(|e| format!("{}: {e}", path.display()))?;
+        std::fs::write(&path, head_bytes).map_err(|e| format!("{}: {e}", path.display()))?;
     }
     let mut reports = Vec::new();
     for (pkg_dir, target, tests) in &groups {
@@ -196,7 +224,14 @@ pub fn run(opts: &Options) -> Result<PrReport, String> {
                 opts.jobs,
             )
         };
-        reports.push(group_report(pkg_dir, target, tests, &run, opts.no_run));
+        reports.push(group_report(
+            pkg_dir,
+            target,
+            tests,
+            &run,
+            opts.no_run,
+            ran_all,
+        ));
     }
     git::cleanup(&opts.scratch)?;
     let outcome = if opts.no_run {
@@ -214,6 +249,7 @@ pub fn run(opts: &Options) -> Result<PrReport, String> {
         files,
         skipped,
         groups: reports,
+        ran_all,
         seconds: started.elapsed().as_secs(),
     };
     report::write(&opts.out, opts.pr, &pr_report)?;
@@ -227,6 +263,7 @@ fn group_report(
     tests: &[NamedTest],
     run: &GroupRun,
     no_run: bool,
+    ran_all: bool,
 ) -> GroupReport {
     if no_run {
         return GroupReport {
@@ -252,6 +289,29 @@ fn group_report(
                 .collect(),
             seconds: run.seconds,
             note: err.clone(),
+        };
+    }
+    if ran_all {
+        // Every test of the target ran: one failure is a fail, an empty run
+        // is a look (the target holds no test), ignored tests are normal.
+        let verdict = if run.lines.is_empty() {
+            GroupVerdict::NeedsLook
+        } else if run.lines.iter().any(|l| l.result == "FAILED") {
+            GroupVerdict::Fails
+        } else {
+            GroupVerdict::Passes
+        };
+        return GroupReport {
+            pkg_dir: pkg_dir.to_string(),
+            target: target.show(),
+            verdict,
+            tests: run
+                .lines
+                .iter()
+                .map(|l| (l.name.clone(), l.result.clone()))
+                .collect(),
+            seconds: run.seconds,
+            note: format!("all tests of the target ran ({} reported)", run.lines.len()),
         };
     }
     let names: Vec<String> = tests.iter().map(|t| t.name.clone()).collect();
@@ -305,27 +365,4 @@ pub fn fold(verdicts: &[GroupVerdict]) -> Outcome {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn fold_orders_the_verdicts() {
-        use GroupVerdict::*;
-        assert_eq!(fold(&[Fails, Passes]), Outcome::FailsOnParent);
-        assert_eq!(fold(&[Passes, Passes]), Outcome::PassesOnParent);
-        assert_eq!(fold(&[Passes, DoesNotCompile]), Outcome::DoesNotCompile);
-        assert_eq!(fold(&[Fails, DoesNotCompile]), Outcome::DoesNotCompile);
-        assert_eq!(fold(&[NeedsLook, Passes]), Outcome::NeedsLook);
-        assert_eq!(fold(&[]), Outcome::PassesOnParent);
-    }
-
-    #[test]
-    fn outcome_words() {
-        assert_eq!(Outcome::FailsOnParent.show(), "fails on the parent (good)");
-        assert_eq!(
-            Outcome::PassesOnParent.show(),
-            "passes on the parent (does not pin)"
-        );
-        assert!(Outcome::DoesNotCompile.show().contains("human look"));
-    }
-}
+mod check_tests;

@@ -32,17 +32,17 @@ fn fixture(root: &Path) {
     git(root, &["init", "-q", "-b", "main", root.to_str().unwrap()]);
     git(root, &["config", "user.email", "t@example.com"]);
     git(root, &["config", "user.name", "t"]);
-    write(root, "Cargo.toml", "[workspace]\nmembers = [\"crates/demo\"]\n");
+    write(
+        root,
+        "Cargo.toml",
+        "[workspace]\nmembers = [\"crates/demo\"]\n",
+    );
     write(
         root,
         "crates/demo/Cargo.toml",
         "[package]\nname = \"demo-pkg\"\nversion = \"0.1.0\"\n",
     );
-    write(
-        root,
-        "crates/demo/tests/thing/main.rs",
-        "mod a;\n",
-    );
+    write(root, "crates/demo/tests/thing/main.rs", "mod a;\n");
     write(
         root,
         "crates/demo/tests/thing/a.rs",
@@ -56,13 +56,30 @@ fn fixture(root: &Path) {
         "crates/demo/tests/thing/a.rs",
         "#[test]\nfn existing_test() {\n    assert!(true);\n}\n\n#[test]\nfn pins_the_fix() {\n    assert!(true);\n}\n",
     );
+    // The target root changes too, but carries no test of its own: it must
+    // still be applied, or the new test would not compile into the target.
+    write(
+        root,
+        "crates/demo/tests/thing/main.rs",
+        "mod a;\n// the root carries the mod declaration only\n",
+    );
     git(root, &["commit", "-qam", "fix: add the pinning test"]);
     let fix_head = git(root, &["rev-parse", "HEAD"]);
     git(root, &["checkout", "-q", "main"]);
     write(root, "crates/demo/src_note.txt", "unrelated change\n");
     git(root, &["add", "."]);
     git(root, &["commit", "-qm", "chore: unrelated"]);
-    git(root, &["merge", "-q", "--no-ff", "fix", "-m", "Merge pull request #7 from x/fix"]);
+    git(
+        root,
+        &[
+            "merge",
+            "-q",
+            "--no-ff",
+            "fix",
+            "-m",
+            "Merge pull request #7 from x/fix",
+        ],
+    );
     let _ = fix_head;
 }
 
@@ -121,11 +138,15 @@ fn run_no_run_resolves_the_pr_and_names_the_test() {
     let base = json["base"].as_str().unwrap();
     assert_eq!(git(&source, &["rev-parse", "fix^"]), base);
     assert_ne!(base, git(&source, &["rev-parse", "main"]));
-    assert_eq!(json["files"][0], "crates/demo/tests/thing/a.rs");
+    let files = json["files"].as_array().unwrap();
+    assert!(files.iter().any(|f| f == "crates/demo/tests/thing/a.rs"));
+    assert!(files.iter().any(|f| f == "crates/demo/tests/thing/main.rs"));
     let tests = json["groups"][0]["tests"].as_array().unwrap();
-    assert!(tests
-        .iter()
-        .any(|t| t[0] == "a::pins_the_fix" && t[1] == "not-run"));
+    assert!(
+        tests
+            .iter()
+            .any(|t| t[0] == "a::pins_the_fix" && t[1] == "not-run")
+    );
     // A --no-run plan has no finding.
     assert!(!out.join("7").join("findings.json").exists());
     let _ = std::fs::remove_dir_all(&base_dir);
@@ -153,7 +174,10 @@ fn unknown_pr_fails_with_a_clear_message() {
         base_dir.join("target").to_str().unwrap(),
     ]);
     assert!(!ok);
-    assert!(stderr.contains("Merge pull request #99"), "stderr: {stderr}");
+    assert!(
+        stderr.contains("Merge pull request #99"),
+        "stderr: {stderr}"
+    );
     let _ = std::fs::remove_dir_all(&base_dir);
 }
 

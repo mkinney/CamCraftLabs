@@ -122,6 +122,24 @@ pub fn show(scratch: &Path, rev: &str, path: &str) -> Result<String, String> {
     git(scratch, &["show", &format!("{rev}:{path}")])
 }
 
+/// The bytes of `path` at `rev` (test data can be any file; never lossy).
+pub fn show_bytes(scratch: &Path, rev: &str, path: &str) -> Result<Vec<u8>, String> {
+    let out = Command::new("git")
+        .arg("-C")
+        .arg(scratch)
+        .args(["show", &format!("{rev}:{path}")])
+        .output()
+        .map_err(|e| format!("git show {rev}:{path}: {e}"))?;
+    if out.status.success() {
+        Ok(out.stdout)
+    } else {
+        Err(format!(
+            "git show {rev}:{path}: {}",
+            String::from_utf8_lossy(&out.stderr).trim()
+        ))
+    }
+}
+
 /// True when `rev:path` exists.
 pub fn has_path(scratch: &Path, rev: &str, path: &str) -> bool {
     git(scratch, &["cat-file", "-e", &format!("{rev}:{path}")]).is_ok()

@@ -241,9 +241,14 @@ pub fn replay_table(reports: &[PrReport]) -> String {
 /// The one-line summary shown while the replay runs.
 pub fn one_line(report: &PrReport) -> String {
     let (passed, failed, unrun, total) = counts(report);
+    let of = if report.ran_all {
+        "every test of the changed targets".to_string()
+    } else {
+        format!("of {total} named tests")
+    };
     format!(
-        "PR #{}: {} — {passed} passed, {failed} failed, {unrun} did not run, of {total} named \
-         tests on {} ({}s)",
+        "PR #{}: {} — {passed} passed, {failed} failed, {unrun} did not run, {of} on {} \
+         ({}s)",
         report.pr,
         report.outcome.show(),
         short(&report.base),
@@ -280,6 +285,7 @@ mod tests {
                 seconds: 3,
                 note: String::new(),
             }],
+            ran_all: false,
             seconds: 4,
         }
     }

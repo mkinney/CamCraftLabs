@@ -67,7 +67,10 @@ pub fn package_name(scratch: &Path, pkg_dir: &str) -> Result<String, String> {
             in_package = t.trim_matches(['[', ']']) == "package";
             continue;
         }
-                if let Some(value) = t.strip_prefix("name").and_then(|r| r.trim_start().strip_prefix('=')) {
+        if let Some(value) = t
+            .strip_prefix("name")
+            .and_then(|r| r.trim_start().strip_prefix('='))
+        {
             let name = value.trim().trim_matches('"').to_string();
             if in_package {
                 return Ok(name);
