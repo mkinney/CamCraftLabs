@@ -221,6 +221,34 @@ pub fn fixture_new_module(root: &Path, test_fn: &str) {
     merge_pr7(root);
 }
 
+/// A merged "fix" PR (#7) that renames a `src/` test module (delta review
+/// B1): `a_tests.rs` (four unchanged tests, so `git diff -M` sees a rename,
+/// and `same`) moves to `b_tests.rs`, `lib.rs` follows, and `same` asserts the
+/// flipped value. `lib.rs` is not applied, so the base compiles only the old
+/// `a_tests`: its `same` must not stand in for `b_tests::same`.
+pub fn fixture_renamed_module(root: &Path) {
+    init_repo(root);
+    let lib = "pub fn value() -> i32 { VALUE }\n#[cfg(test)]\nmod MODNAME;\n";
+    let keep: String = (1..=4)
+        .map(|i| format!("#[test]\nfn keep_{i}() {{\n    assert!(crate::value() > 0);\n}}\n\n"))
+        .collect();
+    let lib_at = |v: &str, m: &str| lib.replace("VALUE", v).replace("MODNAME", m);
+    let (a, b) = ("crates/demo/src/a_tests.rs", "crates/demo/src/b_tests.rs");
+    write(root, "crates/demo/src/lib.rs", &lib_at("1", "a_tests"));
+    let same_old = "#[test]\nfn same() {\n    assert!(crate::value() > 0);\n}\n";
+    write(root, a, &format!("{keep}{same_old}"));
+    git(root, &["add", "."]);
+    git(root, &["commit", "-qm", "base layout"]);
+    git(root, &["checkout", "-q", "-b", "fix"]);
+    git(root, &["mv", a, b]);
+    write(root, "crates/demo/src/lib.rs", &lib_at("2", "b_tests"));
+    let same_new = "#[test]\nfn same() {\n    assert_eq!(crate::value(), 2);\n}\n";
+    write(root, b, &format!("{keep}{same_new}"));
+    git(root, &["add", "."]);
+    git(root, &["commit", "-qm", "fix: rename the module"]);
+    merge_pr7(root);
+}
+
 /// A merged "fix" PR (#7) that changes only a shared helper under
 /// `tests/common/` (S1): there is no `common` target, so every test target of
 /// the package runs and the test using the helper fails on the base. Before

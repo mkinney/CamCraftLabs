@@ -1,6 +1,7 @@
 //! End-to-end tests that really run cargo on a fixture repository
 //! (CamCraftLabs#115): the PIN-01 to PIN-03 results, two `src/` test modules
-//! sharing a test name (B1: the match must land on the altered module), a
+//! sharing a test name (B1: the match must land on the altered module; a new
+//! or renamed module is never matched to another one), a
 //! `#[path]` module (the #4846 shape), a shared helper under `tests/common/`
 //! (S1: it is no target, so every test target of the package runs), a shared
 //! module and a target file in one PR (N4: the package runs once), and the
@@ -197,6 +198,30 @@ fn b1_a_new_module_test_is_not_matched_to_another_module() {
     let json = check(&base_dir);
     assert_eq!(json["outcome"], "needs-look");
     assert_eq!(json["groups"][0]["tests"][0][1], "not-found");
+    let _ = std::fs::remove_dir_all(&base_dir);
+}
+
+#[test]
+fn b1_a_renamed_module_test_is_not_matched_to_the_old_module() {
+    // Delta review B1: the PR renames `src/a_tests.rs` to `src/b_tests.rs`.
+    // The base compiles only the old module, so the only `::same` line is
+    // `a_tests::same` (ok, the old body); before the fix the rename counted as
+    // "on the base", the suffix fallback took that line and gave a false
+    // PIN-02.
+    let base_dir = setup("renamed-module", common::fixture_renamed_module);
+    let json = check(&base_dir);
+    assert_eq!(json["outcome"], "needs-look");
+    let tests = json["groups"][0]["tests"].as_array().unwrap();
+    assert_eq!(tests.len(), 1);
+    assert_eq!(tests[0][0], "b_tests::same");
+    assert_eq!(tests[0][1], "not-found");
+    // The fixture is a coherent fix: the head passes.
+    let head = Command::new("cargo")
+        .current_dir(base_dir.join("source"))
+        .args(["test", "-p", "demo-pkg"])
+        .output()
+        .unwrap_or_else(|e| panic!("cargo test on the head: {e}"));
+    assert!(head.status.success(), "the head must pass");
     let _ = std::fs::remove_dir_all(&base_dir);
 }
 

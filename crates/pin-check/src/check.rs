@@ -145,7 +145,10 @@ pub fn run(opts: &Options) -> Result<PrReport, String> {
             } else {
                 None
             };
-            if base_src.is_some() {
+            // A renamed file is read at its old path for the diff, but the
+            // base compiles only the old module: the new path is on the base
+            // only when the file itself is there.
+            if base_src.is_some() && ch.old.is_none() {
                 on_base.push(ch.new.clone());
             }
             let names = rustsrc::named_tests(base_src.as_deref(), &head_src);
