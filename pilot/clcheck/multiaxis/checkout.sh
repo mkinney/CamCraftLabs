@@ -4,8 +4,8 @@
 #
 # Usage: pilot/clcheck/multiaxis/checkout.sh <camcraft-git-dir> <dest-dir>
 #
-# The files are written with `git show <ref>:<path>` (the user's rule for the
-# read-only CamCraft clone); nothing in the CamCraft checkout is changed. The
+# The files are written with `git show <ref>:<path>`, so the CamCraft git
+# directory is only read; nothing in the CamCraft checkout is changed. The
 # default ref is upstream/main; set CAMCRAFT_REF to check another ref.
 # The CI lanes get the same files from a sparse actions/checkout of
 # NeoTech/Camcraft instead.
