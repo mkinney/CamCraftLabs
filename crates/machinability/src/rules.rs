@@ -63,7 +63,15 @@ impl Rule {
         self.books()
             .iter()
             .zip(&self.pages)
-            .map(|(book, page)| format!("{book}, p. {}", page.trim()))
+            .map(|(book, page)| {
+                let page = page.trim();
+                let pp = if page.contains(['-', ',']) {
+                    "pp."
+                } else {
+                    "p."
+                };
+                format!("{book}, {pp} {page}")
+            })
             .collect::<Vec<_>>()
             .join("; ")
     }
