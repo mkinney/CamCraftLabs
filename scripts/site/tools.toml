@@ -91,7 +91,8 @@ issues = [20]
 id = "machinability"
 row = "machinability"
 group = "review"
-issues = [33]
+web = true
+issues = [33, 97]
 
 [[tool]]
 id = "review-card"

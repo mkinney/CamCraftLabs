@@ -22,7 +22,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`hygiene`](#hygiene) | Links, spelling, licences, advisories and semver checks over a CamCraft ref | Merged, with a [baseline report](docs/hygiene-baseline.md) (CamCraftLabs#56) |
 | [`pr-lint`](#pr-lint) | Mechanical pre-review checks of a pull request: body, decision file, file sizes, forbidden Rust APIs | New (CamCraftLabs#114) |
 | [`refs`, `formulas`](#refs-and-formulas) | Open-access references and published formulas as data, with a crate and a harness against CamCraft's functions | Done for references (BibTeX, RIS, PDF and CSL-JSON import; BibTeX and CSL-JSON export; merge; audit in CI) and the bring-your-own-library guide (CamCraftLabs#20, CamCraftLabs#94) |
-| [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill | First check set, picture, local page and SolidCraft input; no interactive web page yet (CamCraftLabs#33, #97) |
+| [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill; in the browser, drop a STEP file and see the score, the findings and the marked faces in 3D; nothing is uploaded | First check set, picture, local page, SolidCraft input and web page (evaluation build; CamCraftLabs#33, CamCraftLabs#97) |
 | [`review-card`, `review-tui`](#review-card-and-review-tui) | Evidence card of a CamCraft PR and a terminal UI for merge decisions | Part 1 and a dry-run TUI merged (CamCraftLabs#31) |
 | [`patch-id-check`](#patch-id-check) | Does a review still apply after the head moved? The PR's own diff between its two heads, by git patch-id and range-diff only: unchanged, changed or cannot-tell, as a label suggestion in a file | In review ([PR #150](https://github.com/mkinney/CamCraftLabs/pull/150); CamCraftLabs#117); shadow mode, nothing posted on CamCraft PRs; replay over 220 re-review transitions of merged CamCraft PRs: 1 unchanged, 114 changed, 105 cannot-tell (101 of them a merge of main with a hand-resolved conflict) |
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked), the standard test part and the four-number report | Live: [craftydevs.org/camcraft/labs/support/](https://craftydevs.org/camcraft/labs/support/) (evaluation build; CamCraftLabs#39, CamCraftLabs#88, CamCraftLabs#105) |
@@ -32,7 +32,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`camcraft-nclint`, `camcraft-ncfacts`](docs/fold-in.md) | The fold-in form of `nc-lint` and `ncfacts`: two libraries that are copied into CamCraft's `crates/`, and a CI job that does the copy into a CamCraft clone and runs check, clippy and tests there | Merged when PR for CamCraftLabs#10 lands; see the [fold-in guide](docs/fold-in.md) |
 | [Model ranking by swarm role](docs/models/2026-12-06/README.md) | Which model fits which CamCraft swarm role: score 0-100, cost and time per task for 16 models in 9 roles, a recommended model and a cheap alternative per role, local models, and a [method](docs/models/2026-12-06/method.md) with scripts to rerun it. Information for choosing models, not a trust rule | Published 2026-12-06 (CamCraftLabs#61) |
 
-**Evaluation site.** `scripts/site/build.sh` builds a static site with an index of the tools that run in the browser (status computed from the issues and merged pull requests) and their pages (nc-lint web so far). CI builds and checks it; the repo owner deploys it. See [docs/evaluation-site.md](docs/evaluation-site.md) (CamCraftLabs#88).
+**Evaluation site.** `scripts/site/build.sh` builds a static site with an index of the tools that run in the browser (status computed from the issues and merged pull requests) and their pages (nc-lint web and machinability). CI builds and checks it; the repo owner deploys it. See [docs/evaluation-site.md](docs/evaluation-site.md) (CamCraftLabs#88).
 
 Other folders: [`data/`](#data) (facts, formulas, references, support, test parts and the schema) and [`docs/council/`, `docs/velocity/`](#council-reports).
 
@@ -133,7 +133,9 @@ deep_hole.step, hole D4.00 at (0.0, 0.0, 18.0): costly [MACH-HOLE-DEEP] Deep hol
         trade-off: The shape changes.
 ```
 
-Rules, settings, score and test parts: [`docs/machinability.md`](docs/machinability.md). Not done yet: the interactive browser page (CamCraftLabs#97 item 2, PR #138 in review) and the page numbers of the rule sources, which need the owner's books (CamCraftLabs#97 item 5).
+In the browser: `sh crates/machinability-web/build.sh` builds a static page (WebAssembly, no container) where you drop a STEP file and get the same findings with a 3D view; the file stays on your computer ([docs/machinability.md](docs/machinability.md#in-the-browser), CamCraftLabs#97).
+
+Rules, settings, score and test parts: [`docs/machinability.md`](docs/machinability.md). Not done yet: the page numbers of the rule sources, which need the owner's books (CamCraftLabs#97 item 5).
 
 Rules can also be generated from verified `ncfacts` claims (CamCraftLabs#8, #125): `nc-lint gen rules/generated/spec/<control>.toml > rules/generated/<control>.toml` writes them, each rule keeps the claims it comes from, and `nc-lint drift --rules rules/generated/<control>.toml` fails when a claim is gone or changed. The generated sets now cover all 140 rules of the 11 controls; the former hand-written files remain as empty pointers. See `docs/decisions/8-rules-from-ncfacts*.md` and `docs/decisions/125-generated-sets-beyond-pilot.md`.
 

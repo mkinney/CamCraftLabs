@@ -1,0 +1,63 @@
+// Glue between JavaScript and machinability_web.wasm (CamCraftLabs#97). Original design; the
+// interface is the one in crates/machinability-web/src/abi.rs. Used by the page and by the Node test.
+//
+// The STEP reader's dependencies link a few host imports (random numbers and clock helpers of
+// other crates). The analysis never calls them; each one is given here as a function that throws,
+// so a call would show as a clear error and never as a silent wrong answer. A module that traps
+// is replaced by a fresh instance before the next file.
+
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
+function stubImports(module) {
+  const imports = {};
+  for (const i of WebAssembly.Module.imports(module)) {
+    if (i.kind !== "function") throw new Error(`the module needs a ${i.kind} import ${i.module}.${i.name}`);
+    imports[i.module] ??= {};
+    imports[i.module][i.name] = () => {
+      throw new Error(`the module called the host function ${i.name}, which this page does not give`);
+    };
+  }
+  return imports;
+}
+
+async function compile(source) {
+  if (source instanceof Response) {
+    // A host with the wrong MIME type for .wasm fails the streaming call; read the bytes then.
+    const copy = source.clone();
+    try {
+      return await WebAssembly.compileStreaming(source);
+    } catch {
+      return await WebAssembly.compile(await copy.arrayBuffer());
+    }
+  }
+  return await WebAssembly.compile(source);
+}
+
+export async function load(wasmBytesOrResponse) {
+  const module = await compile(wasmBytesOrResponse);
+  const imports = stubImports(module);
+  let x = (await WebAssembly.instantiate(module, imports)).exports;
+
+  return {
+    // Returns {ok, analysis, faces, reader} or {ok: false, error}. `step` is the file's bytes.
+    async analyze(name, step, options = {}) {
+      const n = encoder.encode(name);
+      const o = encoder.encode(JSON.stringify(options));
+      const s = step instanceof Uint8Array ? step : new Uint8Array(step);
+      try {
+        const ptr = x.input_buffer(n.length + o.length + s.length);
+        // The memory may have grown while the buffer was made, so the view is taken after.
+        const view = new Uint8Array(x.memory.buffer, ptr, n.length + o.length + s.length);
+        view.set(n, 0);
+        view.set(o, n.length);
+        view.set(s, n.length + o.length);
+        const len = x.analyze(n.length, o.length, s.length);
+        return JSON.parse(decoder.decode(new Uint8Array(x.memory.buffer, x.output_ptr(), len)));
+      } catch (e) {
+        x = (await WebAssembly.instantiate(module, imports)).exports;
+        return { ok: false, error: `the reader stopped on this file (${e.message})` };
+      }
+    },
+  };
+}

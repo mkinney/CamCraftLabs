@@ -1,0 +1,17 @@
+#!/bin/sh
+# Builds the static page of machinability web into <out> (default: target/machinability-web).
+# Needs the Rust target wasm32-unknown-unknown (rustup target add wasm32-unknown-unknown); nothing else.
+# Usage: crates/machinability-web/build.sh [out-dir]   (run from anywhere)
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+root=$(cd "$here/../.." && pwd)
+out=${1:-$root/target/machinability-web}
+cd "$root"
+cargo build -p machinability-web --release --target wasm32-unknown-unknown --locked
+rm -rf "$out"
+mkdir -p "$out"
+cp target/wasm32-unknown-unknown/release/machinability_web.wasm "$out/machinability_web.wasm"
+cp "$here"/web/index.html "$here"/web/app.js "$here"/web/view.js "$here"/web/glue.js "$here"/web/style.css "$out/"
+# The example part: a test part of the analysis (tools/step-reader/make_parts.py).
+cp data/machinability/parts/undercut.step "$out/example.step"
+echo "built $out"

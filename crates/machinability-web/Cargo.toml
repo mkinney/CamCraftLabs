@@ -1,0 +1,25 @@
+[package]
+name = "machinability-web"
+description = "machinability in the browser: a STEP reader, a face mesher and the analysis as a WebAssembly module with a plain C interface (CamCraftLabs#97)"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# `cdylib` is the .wasm file; `rlib` lets the tests call the same code natively.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# Two new dependencies, decided in docs/decisions/97-step-reader.md:
+# - monstertruck-io (Apache-2.0): reads the STEP file into B-rep topology and exact geometry.
+# - spade (MIT OR Apache-2.0): constrained Delaunay triangulation, for our own face mesher.
+# No wasm-bindgen of our own; the page loads the module with plain imports (web/glue.js).
+[dependencies]
+machinability = { path = "../machinability" }
+monstertruck-io = { version = "0.4.3", default-features = false, features = ["step"] }
+# The shell type that monstertruck-io returns (already in its tree; the same project and licence).
+monstertruck-topology = "0.4.3"
+spade = "2.15"
+serde = { workspace = true }
+serde_json = { workspace = true }
