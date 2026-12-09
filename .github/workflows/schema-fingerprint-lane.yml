@@ -1,0 +1,62 @@
+name: schema-fingerprint lane
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/schema-fingerprint-lane.yml"
+      - "Cargo.lock"
+      - "Cargo.toml"
+      - "crates/schema-fingerprint/**"
+      - "lane/schema-fingerprint.toml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CAMCRAFT_REF: main
+
+jobs:
+  lane:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: NeoTech/Camcraft
+          ref: ${{ env.CAMCRAFT_REF }}
+          path: camcraft
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Crate tests
+        run: cargo test -p schema-fingerprint
+      - name: Build
+        run: cargo build --release -p schema-fingerprint
+      - name: Replay the last 20 saved-type merges (read-only; findings do not fail the lane)
+        run: |
+          mkdir -p schema-fingerprint-out
+          target/release/schema-fingerprint replay \
+            --checkout camcraft \
+            --ref main \
+            --count 20 \
+            --format json \
+            --output schema-fingerprint-out/replay.json \
+            --allow-findings
+      - name: Check the replay report
+        run: |
+          jq -e '
+            .schema_version == 1 and
+            (.rows | length) == 20 and
+            (.changes_found | type == "number") and
+            (.missing_bumps | type == "number") and
+            (.missing_fixtures | type == "number") and
+            (.findings | type == "array")
+          ' schema-fingerprint-out/replay.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: schema-fingerprint-lane
+          path: schema-fingerprint-out
+          if-no-files-found: ignore
