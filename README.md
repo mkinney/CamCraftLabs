@@ -20,7 +20,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`mutation-check`](#mutation-check) | Asks whether the tests of a CamCraft PR would notice a wrong changed line | Merged (CamCraftLabs#55) |
 | [`hygiene`](#hygiene) | Links, spelling, licences, advisories and semver checks over a CamCraft ref | Merged, with a [baseline report](docs/hygiene-baseline.md) (CamCraftLabs#56) |
 | [`refs`, `formulas`](#refs-and-formulas) | Open-access references and published formulas as data, with a crate and a harness against CamCraft's functions | Done for references (BibTeX, RIS, PDF and CSL-JSON import; BibTeX and CSL-JSON export; merge; audit in CI) and the bring-your-own-library guide (CamCraftLabs#20, CamCraftLabs#94) |
-| [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill | First check set, picture and local page; no interactive web page yet (CamCraftLabs#33) |
+| [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill | First check set, picture, local page and SolidCraft input; no interactive web page yet (CamCraftLabs#33, #97) |
 | [`review-card`, `review-tui`](#review-card-and-review-tui) | Evidence card of a CamCraft PR and a terminal UI for merge decisions | Part 1 and a dry-run TUI merged (CamCraftLabs#31) |
 | [`patch-id-check`](#patch-id-check) | Does a review still apply after the head moved? The PR's own diff between its two heads, by git patch-id and range-diff only: unchanged, changed or cannot-tell, as a label suggestion in a file | In review ([PR #150](https://github.com/mkinney/CamCraftLabs/pull/150); CamCraftLabs#117); shadow mode, nothing posted on CamCraft PRs; replay over 220 re-review transitions of merged CamCraft PRs: 1 unchanged, 114 changed, 105 cannot-tell (101 of them a merge of main with a hand-resolved conflict) |
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) | Live: [craftydevs.org/camcraft/labs/support/](https://craftydevs.org/camcraft/labs/support/) (evaluation build; CamCraftLabs#39, CamCraftLabs#88) |
@@ -111,7 +111,7 @@ Print a saved JSON report with `cargo run -p findings -- text report.json` (or `
 
 ### machinability
 
-Reads a part (STEP, through an OpenCascade container) and reports a score, the number of setups and findings in the shared form. Build the reader once with `docker build -t camcraftlabs-step-reader tools/step-reader`, then:
+Reads a part (STEP through an OpenCascade container, or a SolidCraft design through SolidCraft headless) and reports a score, the number of setups and findings in the shared form. Build the reader once with `docker build -t camcraftlabs-step-reader tools/step-reader`, then:
 
 ```sh
 cargo build --release -p machinability
@@ -131,7 +131,7 @@ deep_hole.step, hole D4.00 at (0.0, 0.0, 18.0): costly [MACH-HOLE-DEEP] Deep hol
         trade-off: The shape changes.
 ```
 
-Rules, settings, score and test parts: [`docs/machinability.md`](docs/machinability.md). Not done yet: the web page, `.solidcraft` input, small-feature checks.
+Rules, settings, score and test parts: [`docs/machinability.md`](docs/machinability.md). Not done yet: the interactive browser page (CamCraftLabs#97 item 2, PR #138 in review) and the page numbers of the rule sources, which need the owner's books (CamCraftLabs#97 item 5).
 
 Rules can also be generated from verified `ncfacts` claims (CamCraftLabs#8): `nc-lint gen rules/generated/spec/<control>.toml > rules/generated/<control>.toml` writes them, each rule keeps the claims it comes from, and `nc-lint drift --rules rules/generated/<control>.toml` fails when a claim is gone or changed. The generated sets cover all 20 hand-written pilot rules (Haas NGC mill, FANUC 0i-F) and 10 of the 26 LinuxCNC rules. See the slice decision files `docs/decisions/8-rules-from-ncfacts*.md`.
 

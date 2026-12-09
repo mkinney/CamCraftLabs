@@ -5,7 +5,7 @@ use machinability::{Settings, analyze_file, analyze_with_brep, mcp, page, render
 use std::process::ExitCode;
 
 const USAGE: &str = "usage:
-  machinability analyze <part.step|part.json> [--format text|json|markdown] [--directions 6|3axis|3+2|+z,-x,..]
+  machinability analyze <part.step|part.solidcraft|part.json> [--format text|json|markdown] [--directions 6|3axis|3+2|+z,-x,..]
                         [--tool-min-radius MM] [--stock X,Y,Z] [--travel X,Y,Z]
   machinability render <part> [--view iso|iso-back|top|bottom|front|back|left|right] [--page] [analyze options]
                         SVG picture with the findings marked; --page writes the whole HTML page
