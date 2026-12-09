@@ -251,10 +251,10 @@ An HTTP interactions endpoint for a Discord bot (no gateway connection). It chec
 |---|---|---|---|
 | `/support <post> [feature]` | Support tier by feature, the nc-lint check (not a tier), the stage and the open help asks | CamCraftLabs#39 (first slice merged, issue open), CamCraftLabs#40 (closed) | Ready |
 | `/ncfact <control> <code>` | Cited facts for a G or M code (document and page) | ncfacts (CamCraftLabs#32, closed) | Ready |
-| `/formula <name> ...` | Scallop height and stepover, chip thinning, rpm, feed, with the source | CamCraftLabs#20 (formulas crate merged, issue open) | Ready |
-| `/nclint <file> <control>` | Lints an attached program; findings in the CamCraftLabs#34 form; the file is not kept | nc-lint, CamCraftLabs#34 (form merged, issue open) | Ready |
+| `/formula <name> ...` | Scallop height and stepover, chip thinning, rpm, feed, with the source | CamCraftLabs#20 (formulas crate merged, closed) | Ready |
+| `/nclint <file> <control>` | Lints an attached program; findings in the CamCraftLabs#34 form; the file is not kept | nc-lint, CamCraftLabs#34 (form merged, closed) | Ready |
 | `/helpwanted [type] [capability] [control]` | Open help asks that match, with the time each takes | CamCraftLabs#40 (closed) | Ready |
-| `/report [post] [feature]`, `/ican-help [control]` | A link to the report form or the "I can help" form, with the pick lists filled in | CamCraftLabs#39, CamCraftLabs#40 | Ready |
+| `/report [post] [feature]`, `/ican-help [control]` | A link to the report form or the "I can help" form, with the pick lists filled in | CamCraftLabs#39 (issue open), CamCraftLabs#40 (closed) | Ready |
 | `/machinability <file>` | Score and findings for an attached STEP part (`.solidcraft` is not read yet); answers "working", then the result | CamCraftLabs#33 (first check set merged, issue open) | Ready; needs the STEP reader container on the host |
 | `/audit <file>` | Project review of an attached `.camproj`; answers "working", then the result | CamCraftLabs#19 (project checks merged, issue open) | Ready |
 
