@@ -1,7 +1,8 @@
 #!/bin/sh
 # Regenerates data/machinability/solidcraft/<name>.{step,brep.json} and designs/<name>.sc
 # from the command scripts in this folder (CamCraftLabs#33). Our own script. The design zip
-# carries a timestamp, so its bytes are not reproducible; the STEP is the gate.
+# stores SolidCraft's model cache, whose measured times and build ids change from run to run,
+# so its bytes are not reproducible; the STEP is the gate.
 # Needs SolidCraft headless (solidcraft-cli on PATH; SOLIDCRAFT=<command> overrides it)
 # and the STEP reader, chosen like crates/machinability/src/reader.rs does:
 # MACHINABILITY_READER="<python> <path>/step_to_json.py" for a host with OCP installed,

@@ -1,8 +1,9 @@
 //! Pins the SolidCraft path of the reader with stand-in commands, so every CI sees the
-//! success path, the argument contract (`run <input> --out <path>`), the temp-file cleanup,
-//! the "SolidCraft wrote no STEP file" branch and the failure error, without SolidCraft or
-//! Docker. The stand-ins are `solidcraft_stub.sh` and `reader_stub.sh` in this folder; the
-//! real programs run in the gated lane of tests/solidcraft.rs.
+//! success path, the upload path (`load_upload`), the argument contract
+//! (`run <input> --out <path>`), the temp-file cleanup, the "SolidCraft wrote no STEP file"
+//! branch and the failure error, without SolidCraft or Docker. The stand-ins are
+//! `solidcraft_stub.sh` and `reader_stub.sh` in this folder; the real programs run in the
+//! gated lane of tests/solidcraft.rs.
 
 mod common;
 
@@ -225,4 +226,46 @@ fn a_design_loads_through_solidcraft_and_the_reader() {
         "the output temp file is gone"
     );
     std::fs::remove_file(&design).ok();
+}
+
+#[test]
+fn a_design_upload_loads_through_solidcraft_and_the_reader() {
+    // `reader::load_upload` on a `.sc` upload: the bytes go to a temp file that keeps the
+    // `.sc` extension, SolidCraft runs on that path, and the STEP it writes goes to the
+    // reader. The bot refuses designs before `load_upload` (decision 33-solidcraft-input,
+    // item 2), so this test is what covers the design branch of the upload path.
+    let _guard = ENV.lock().unwrap_or_else(|e| e.into_inner());
+    let stored = data("solidcraft/clean.step");
+    let log = stub_log("upload");
+    use_stub(&stored, &log, false, None);
+    let reader = format!("{}/tests/reader_stub.sh", env!("CARGO_MANIFEST_DIR"));
+    unsafe {
+        std::env::set_var("MACHINABILITY_READER", format!("sh {reader}"));
+        std::env::set_var("READER_BREP", data("solidcraft/clean.brep.json"));
+    }
+    let b = reader::load_upload("part.sc", b"stub design").unwrap_or_else(|e| panic!("{e}"));
+    drop_stub_env();
+    let stored_brep = reader::load(&data("solidcraft/clean.brep.json")).expect("stored");
+    assert_eq!(b.faces.len(), stored_brep.faces.len(), "faces");
+    assert_eq!(b.edges.len(), stored_brep.edges.len(), "edges");
+    assert!(
+        (b.volume - stored_brep.volume).abs() < 1e-3 * stored_brep.volume.max(1.0),
+        "volume {} vs {}",
+        b.volume,
+        stored_brep.volume
+    );
+    let exp = common::expected();
+    let fails = common::check_brep("clean", &b, &exp["parts"]["clean"]);
+    assert!(fails.is_empty(), "{}", fails.join("\n"));
+    let (run, input, out_flag, output) = logged_call(&log);
+    assert_eq!((run.as_str(), out_flag.as_str()), ("run", "--out"));
+    assert!(
+        input.ends_with(".sc"),
+        "the temp input keeps the upload extension: {input}"
+    );
+    assert!(output.ends_with(".step"), "{output}");
+    assert!(
+        !std::path::Path::new(&input).exists() && !std::path::Path::new(&output).exists(),
+        "both temp files are gone"
+    );
 }

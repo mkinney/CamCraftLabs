@@ -37,6 +37,8 @@ pub fn load(path: &str) -> Result<Brep, String> {
 /// Loads a part from bytes in memory (nothing is kept; a SolidCraft design goes to a temp file
 /// only while SolidCraft runs). `name` only selects the kind, by its extension, like [`load`];
 /// the reader JSON is not accepted here, because this is the path for files that a user uploads.
+/// The Discord bot refuses designs before this call (decision 33-solidcraft-input, item 2), so
+/// no production caller sends a design here yet; the design branch is pinned by a stand-in test.
 pub fn load_upload(name: &str, bytes: &[u8]) -> Result<Brep, String> {
     let lower = name.to_ascii_lowercase();
     if lower.ends_with(".step") || lower.ends_with(".stp") {
@@ -77,7 +79,12 @@ pub fn solidcraft_to_step(name: &str, script: &[u8]) -> Result<Vec<u8>, String> 
         .create_new(true)
         .open(&input)
         .map_err(|e| format!("{name}: {e}"))?;
-    file.write_all(script).map_err(|e| format!("{name}: {e}"))?;
+    // A write that fails partway (a full disk, for example) must not leave the partial upload
+    // in the temp folder either.
+    file.write_all(script).map_err(|e| {
+        let _ = std::fs::remove_file(&input);
+        format!("{name}: {e}")
+    })?;
     drop(file);
     let result = run_solidcraft(&input).and_then(|out| {
         let step = std::fs::read(&out).map_err(|e| format!("SolidCraft wrote no STEP file: {e}"));
