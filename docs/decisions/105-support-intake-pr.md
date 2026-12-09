@@ -33,7 +33,8 @@ off, the workflow pushes the branch and says on the issue that a person opens th
 from it; with it on, the workflow opens it. The label `support-accepted` does not exist yet;
 until it does, the run by hand works. A pull request opened with `GITHUB_TOKEN` does not start
 the other workflows, so the row PR's body asks the reviewer to close and reopen it once to run
-CI.
+CI. `support/intake_ready.py` reads the workflow state, the label and this setting (GET only)
+and prints what is still missing; the label and the setting stay the owner's to change.
 
 **Cost to change.** Low: the trigger is two lines of the workflow, and the script's git and gh
 calls go through one runner function that the tests replace.
