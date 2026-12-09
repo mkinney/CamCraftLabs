@@ -90,6 +90,26 @@ class PrefsEntryTest(unittest.TestCase):
                 self.assertEqual(out, "")
                 self.assertIn(why, err)
 
+    def test_refuses_the_home_folder_and_a_symlink_to_it(self):
+        home = os.path.realpath(os.path.join(self.dir, "home"))
+        os.mkdir(home)
+        link = os.path.join(self.dir, "link-to-home")
+        os.symlink(home, link)
+        old = os.environ.get("HOME")
+        os.environ["HOME"] = home
+        try:
+            for root in (home, link):
+                with self.subTest(root=root):
+                    code, out, err = run(["--audit", self.audit, "--root", root])
+                    self.assertEqual(code, 2)
+                    self.assertEqual(out, "")
+                    self.assertIn("home folder", err)
+        finally:
+            if old is None:
+                del os.environ["HOME"]
+            else:
+                os.environ["HOME"] = old
+
     def test_ids_camcraft_accepts(self):
         for server_id in ("audit", "cam-audit-2", "a" * 32):
             with self.subTest(server_id=server_id):

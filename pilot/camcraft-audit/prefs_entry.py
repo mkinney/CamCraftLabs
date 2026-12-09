@@ -54,7 +54,8 @@ def entry(audit, root, server_id="audit"):
     root = os.path.abspath(root)
     if not os.path.isdir(root):
         raise ValueError(f"no projects directory at {root}")
-    wide = wide_root(root)
+    # The resolved path too: a symlink to the home folder is the home folder.
+    wide = wide_root(root) or wide_root(os.path.realpath(root))
     if wide:
         raise ValueError(f"--root is {wide}; give the projects directory")
     if not SERVER_ID.fullmatch(server_id):
