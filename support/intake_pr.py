@@ -118,7 +118,8 @@ def open_pr(issue, root, runner, older_post=False, dry_run=False):
         return f"would open `{p['branch']}`: {p['title']}\n\n{p['body']}"
     rc, out, _ = runner(["git", "ls-remote", "--heads", "origin", p["branch"]], root)
     if rc == 0 and out.strip():
-        raise Stop(f"The branch `{p['branch']}` already exists: its pull request is open or was made. "
+        raise Stop(f"The branch `{p['branch']}` already exists: its pull request is open or was made, "
+                   "or it could not be opened (then a person opens it from the branch). "
                    "Delete the branch to make the row again.", ok=True)
     git(root, runner, "switch", "-c", p["branch"])
     for rel, text in p["files"].items():

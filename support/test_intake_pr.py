@@ -158,6 +158,8 @@ class ReportToPullRequestTests(RepoCase):
         self.assertEqual(self.run_intake(again), 0)
         self.assertEqual(again.pr_creates(), [])
         self.assertIn("already exists", again.comments[0])
+        # A first run whose PR was refused also leaves a branch: say how to finish it.
+        self.assertIn("a person opens it from the branch", again.comments[0])
 
     def test_a_refused_pull_request_leaves_the_branch_and_says_what_to_do(self):
         fake = FakeGh(report_body(), pr_rc=1)
@@ -201,7 +203,38 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("python3 -I support/intake_pr.py", self.TEXT)
 
     def test_the_token_is_scoped_to_the_job(self):
-        self.assertIn("permissions: {}", self.TEXT)
+        # CamCraftLabs#169 Done means 3: every `permissions:` key in the file, with its grants.
+        # The top level grants nothing; the one job grants exactly these three scopes.
+        self.assertEqual(permission_blocks(self.TEXT), [
+            ("permissions: {}", []),
+            ("    permissions:", ["contents: write", "pull-requests: write", "issues: write"]),
+        ])
+
+    def test_the_permission_pin_sees_an_extra_or_moved_grant(self):
+        good = self.TEXT
+        extra = good.replace("      issues: write\n", "      issues: write\n      actions: write\n")
+        moved = good.replace("permissions: {}\n", "permissions:\n  contents: write\n")
+        self.assertNotEqual(extra, good)
+        self.assertNotEqual(moved, good)
+        for text in (extra, moved):
+            self.assertNotEqual(permission_blocks(text), permission_blocks(good))
+
+
+def permission_blocks(text):
+    """Each `permissions:` line (with its indent) and the grant lines nested under it."""
+    lines = text.splitlines()
+    blocks = []
+    for i, line in enumerate(lines):
+        if line.strip().startswith("permissions:"):
+            indent = len(line) - len(line.lstrip())
+            grants = []
+            for nxt in lines[i + 1:]:
+                if nxt.strip() and len(nxt) - len(nxt.lstrip()) <= indent:
+                    break
+                if nxt.strip():
+                    grants.append(nxt.strip())
+            blocks.append((line.rstrip(), grants))
+    return blocks
 
 
 class PlanTests(unittest.TestCase):
