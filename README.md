@@ -18,7 +18,9 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`schema-fingerprint`](#schema-fingerprint) | Hashes the shape of CamCraft's saved project types and flags a change with no version bump or migration fixture | Command, manifest, shared findings and 20-merge replay recorded; CI lane added (CamCraftLabs#116) |
 | [`never-crash`](#never-crash) | Property and fuzz tests for CamCraft's never-crash rule | Merged, runs nightly (CamCraftLabs#25) |
 | [`mutation-check`](#mutation-check) | Asks whether the tests of a CamCraft PR would notice a wrong changed line | Merged (CamCraftLabs#55) |
+| [`pin-check`](#pin-check) | Asks whether a fix PR's new tests fail on the PR's base commit: a test that passes before the fix does not pin it | In review ([PR #145](https://github.com/mkinney/CamCraftLabs/pull/145); CamCraftLabs#115), with a replay on 10 merged fix PRs |
 | [`hygiene`](#hygiene) | Links, spelling, licences, advisories and semver checks over a CamCraft ref | Merged, with a [baseline report](docs/hygiene-baseline.md) (CamCraftLabs#56) |
+| [`pr-lint`](#pr-lint) | Mechanical pre-review checks of a pull request: body, decision file, file sizes, forbidden Rust APIs | New (CamCraftLabs#114) |
 | [`refs`, `formulas`](#refs-and-formulas) | Open-access references and published formulas as data, with a crate and a harness against CamCraft's functions | Done for references (BibTeX, RIS, PDF and CSL-JSON import; BibTeX and CSL-JSON export; merge; audit in CI) and the bring-your-own-library guide (CamCraftLabs#20, CamCraftLabs#94) |
 | [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill | First check set, picture, local page and SolidCraft input; no interactive web page yet (CamCraftLabs#33, #97) |
 | [`review-card`, `review-tui`](#review-card-and-review-tui) | Evidence card of a CamCraft PR and a terminal UI for merge decisions | Part 1 and a dry-run TUI merged (CamCraftLabs#31) |
@@ -215,12 +217,29 @@ python3 -I mutation/mutation_check.py --scratch-clone scratch/cc --head <merge s
 python3 -I -m unittest discover -s mutation -p 'test_*.py'   # its own tests
 ```
 
+### pin-check
+
+Asks, for a CamCraft `fix` PR, whether its new tests fail on the PR's base commit: a test that passes before the fix does not pin it. It copies only the PR's test changes onto the base commit in a throwaway clone (the CamCraft clone is only read), runs the named tests there, and reports one of: fails on the parent (good), passes on the parent (does not pin), does not compile on the parent (needs a human look) — each as a finding in the shared form. It posts nothing on CamCraft PRs. In review ([PR #145](https://github.com/mkinney/CamCraftLabs/pull/145); CamCraftLabs#115), with a replay on 10 merged fix PRs. Full steps, limits and the table: [docs/pin-check.md](docs/pin-check.md).
+
+```sh
+cargo run -p pin-check -- run --camcraft <camcraft-clone> --pr <N> --out scratch/pin-check
+cargo run -p pin-check -- replay --camcraft <camcraft-clone> --list pin-check/replay-prs.txt --out scratch/pin-replay
+```
+
 ### hygiene
 
 Five mechanical checks over a CamCraft ref, one script each: links (`lychee`), spelling (`typos`), licences and bans (`cargo-deny`), advisories (`cargo-audit`) and semver (`cargo-semver-checks`). Nothing is filed on CamCraft. Merged, with a [baseline run](docs/hygiene-baseline.md) (CamCraftLabs#56). See [hygiene/README.md](hygiene/README.md).
 
 ```sh
 hygiene/run-all.sh <camcraft-clone> <ref> <out>
+```
+
+### pr-lint
+
+Five mechanical checks of one pull request, before a review starts: the body names an issue (`Fixes`/`Refs`), a decision file when the diff changes a critical area, no source file over 400 lines, no new unwrap, expect, panic or allow attribute outside tests. Findings come in the shared form; the tool only reads and never posts. New (CamCraftLabs#114). See [docs/pr-lint.md](docs/pr-lint.md), with a replay on ten merged pull requests.
+
+```sh
+target/release/pr-lint pr <N> --repo mkinney/CamCraftLabs   # or: pr-lint diff <patch> --root .
 ```
 
 ### refs and formulas

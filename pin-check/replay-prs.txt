@@ -1,0 +1,15 @@
+# Replay set of pin-check (CamCraftLabs#115): "CamCraft PR [merge commit]".
+# Ten merged `fix` PRs of NeoTech/Camcraft, their test changes replayed on
+# the PR's base commit. The merge commits are on upstream/main at 3248e2430
+# (CamCraft rewrites main, so the shas are kept here for a deterministic
+# replay). Crate spread: post x4, geometry x2, motion x3, sim x1.
+4544 7a5a65154ca7c46151b00d51d396f154d7a1829f
+4551 4479ca1dfc41ff52e174a087f6ff84e174f4c124
+3731 6167d30af724eb8fa8904b6744c26cd295ff08dd
+3221 478e97cb59dfb3b9b14204e61c0d628965c1eaf7
+4777 07b302d4d1761d9a77ddf866f93fa9d4c402ecc5
+4805 9990be796a67c6ea7fb2cb38b84102250d923a27
+5361 5b341c377b429e3718fd43aa76ac6b795a3b486d
+4875 10fc9c8e48fbc532cd45bf930081fff5a52df0f2
+4846 7b9e36ad37a166903aa57e161dd0f4dc24523ae3
+5808 0ca9e5f385cb2610cd051a30ce73bc05d685c217
