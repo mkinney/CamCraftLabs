@@ -1,6 +1,6 @@
-//! `/helpwanted`, `/report` and `/ican-help`, and the help lines of `/support`: the open help asks
+//! `/helpwanted` and `/ican-help`, and the help lines of `/support`: the open help asks
 //! and the stage of each post from `data/support/status.toml` (CamCraftLabs#40), and links to the
-//! two issue forms. The link only pre-fills pick-list values that exist in the form (a test reads
+//! issue forms. (`/report` itself is in `cmd_report.rs`, CamCraftLabs#105.) The link only pre-fills pick-list values that exist in the form (a test reads
 //! the form files). The bot sends nothing and stores nothing. Our own code; the pre-fill query
 //! parameters are from GitHub's public documentation of issue forms.
 
@@ -181,7 +181,7 @@ fn line(a: &Ask) -> String {
 }
 
 /// Percent-encodes everything except the unreserved characters of RFC 3986.
-fn enc(v: &str) -> String {
+pub(crate) fn enc(v: &str) -> String {
     v.bytes()
         .map(|b| match b {
             b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => {
@@ -268,31 +268,6 @@ pub fn helpwanted(h: &Help, controls: &[String], options: &[Value]) -> Reply {
     t.push_str("You can say no to any ask. A first run is always an air cut, never on a part that matters. Offer help with `/ican-help`.\n");
     t.push_str(ADVICE);
     Reply::new(t).visible(public)
-}
-
-/// `/report [post] [feature]`: a link to the support report form.
-pub fn report(h: &Help, posts: &[String], features: &[&str], options: &[Value]) -> Reply {
-    let public = opt_bool(options, "post_to_channel");
-    let mut fields: Vec<(&str, &str)> = Vec::new();
-    if let Some(p) = opt_str(options, "post") {
-        let Some(p) = posts.iter().find(|x| x.eq_ignore_ascii_case(p)) else {
-            return Reply::new(
-                "No post with that name. Pick one from the list that appears while you type.",
-            );
-        };
-        fields.push(("post", p));
-    }
-    if let Some(f) = opt_str(options, "feature") {
-        let Some(f) = features.iter().find(|x| **x == f) else {
-            return Reply::new("Unknown feature. Pick one from the list.");
-        };
-        fields.push(("feature", f));
-    }
-    let link = form_link(&h.repo, "support-report.yml", &fields);
-    Reply::new(format!(
-        "Report what happened with a post: {link}\nThe form fills in what you picked; check it and finish it on GitHub. A tier is not a safety certificate. Do not write an e-mail address or a phone number in it.\n{ADVICE}"
-    ))
-    .visible(public)
 }
 
 /// `/ican-help [control]`: a link to the "I can help" form.

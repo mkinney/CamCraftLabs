@@ -132,11 +132,18 @@ pub fn commands() -> Value {
         },
         {
             "name": "report",
-            "description": "A link to the support report form, filled in from your choices",
+            "description": "The four-number LABS-TP1 support report: the tier the bands give and the filled link",
             "options": [
-                maybe_auto("post", "The post"),
-                {"type": STRING, "name": "feature", "description": "The feature",
-                 "required": false, "choices": features},
+                auto("post", "The post"),
+                auto("machine", "Your machine, from the list"),
+                num("x", "Length X, as measured"),
+                num("y", "Width Y, as measured"),
+                num("bore", "Bore diameter, as measured"),
+                num("depth", "Bore depth, as measured"),
+                {"type": STRING, "name": "notes", "description": "Anything else about the cut",
+                 "required": false, "max_length": 500},
+                {"type": STRING, "name": "units", "description": "Set the unit when the four numbers do not say",
+                 "required": false, "choices": [{"name": "inch", "value": "inch"}, {"name": "mm", "value": "mm"}]},
                 public()
             ]
         },

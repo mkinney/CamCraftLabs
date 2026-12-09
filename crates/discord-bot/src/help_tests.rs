@@ -1,4 +1,5 @@
-//! Tests of `/helpwanted`, `/report` and `/ican-help`: signed request in, expected reply out.
+//! Tests of `/helpwanted` and `/ican-help`: signed request in, expected reply out.
+//! (`/report` itself is tested in `report_tests.rs`, CamCraftLabs#105.)
 
 use serde_json::{Value, json};
 
@@ -77,29 +78,13 @@ fn replies_are_ephemeral_by_default() {
 }
 
 #[test]
-fn report_and_ican_help_link_to_the_forms_with_values_filled_in() {
+fn ican_help_links_to_the_form_with_the_control_filled_in() {
     let (app, _) = app_with(b"");
-    let t = ask(
-        &app,
-        "report",
-        &[("post", json!("haas")), ("feature", json!("drill"))],
-    );
-    let want = format!(
-        "{}/issues/new?template=support-report.yml&post=Haas&feature=drill",
-        app.help.repo
-    );
-    assert!(t.contains(&want), "{t}");
-    assert!(t.contains("not a safety certificate"), "{t}");
     let t = ask(&app, "ican-help", &[("control", json!("siemens 840d"))]);
     assert!(
         t.contains("template=help-offer.yml&control=Siemens%20840D"),
         "{t}"
     );
-    let t = ask(&app, "report", &[("post", json!("a&b=c"))]);
-    assert!(t.contains("No post"), "{t}");
-    assert!(!t.contains("http"), "{t}");
-    let t = ask(&app, "report", &[("feature", json!("warp"))]);
-    assert!(t.contains("Unknown feature"), "{t}");
 }
 
 #[test]

@@ -1,0 +1,90 @@
+# The standard support test part (CamCraftLabs#105): LABS-TP1.
+#
+# One physical part, the same for every machine, so an owner measures four numbers
+# and sends them. The numbers CamCraft works in are millimetres (the app's internal
+# unit: every number a job script or MCP call carries is mm whatever the document
+# unit); the inch numbers are what an inch program posts and what the first real
+# run measured (CamCraftLabs#107, Tormach 770MX, cut 2026-12-07). make.py reads
+# this file and writes the CamCraft project, the posted program and the setup
+# sheet for each shipped post; test_testpart.py checks the two unit readings of
+# every number agree. Provenance: our own part, sized from the #107 run.
+
+[part]
+name = "LABS-TP1"
+# The report feature of the part: one report is for one feature (#39), and the
+# part is milled in one setup with one tool.
+feature = "3-axis-contour"
+# The material of the first real run (#107); the report form names it too.
+material = "aluminium: 6061"
+work_material = "aluminium_6061"   # the document's workpiece material word
+
+[stock]
+# The stock the program posts for, and the least stock that still cuts the part.
+# G54 sits at the stock's front-left top corner, so a larger stock only leaves
+# more material beyond +X/+Y; the part is cut with its margins from that corner.
+mm = [50.8, 38.1, 9.525]        # 2.0 x 1.5 x 0.375 in
+inch = [2.0, 1.5, 0.375]
+min_mm = [45.72, 33.02, 9.525]  # 1.8 x 1.3 x 0.375 in (the issue's "at least about")
+min_inch = [1.8, 1.3, 0.375]
+
+[tool]
+name = "TP-14-3FL"
+# The owner's 770MX tool table holds the 1/4 in 3-flute end mill at T31 and the
+# first run was cut as posted with it (#107), so the standard program posts T31.
+# A machine whose table has no T31 moves the tool or renumbers the program (the
+# setup sheet says so).
+number = 31
+kind = "end_mill"
+diameter_mm = 6.35
+diameter_inch = 0.25
+flutes = 3
+flute_len_mm = 19.0
+shank_d_mm = 6.35
+shank_len_mm = 38.0
+holder_d_mm = 32.0
+holder_len_mm = 38.0
+material_group = "aluminum"
+tool_material = "carbide"
+rpm = 9500
+# The feeds of the first real run (#107): 9500 rpm, F34 in/min in 6061. The
+# plunge is half the cutting feed (our choice; the run does not state it).
+feed_inch = 34.0
+plunge_inch = 17.0
+
+[profile]
+# The outside profile: a rounded rectangle, centred on the stock. The 2D Contour
+# cuts it out of the stock from the faced top, leaving the pad standing in a moat.
+length_mm = 31.75
+width_mm = 19.05
+length_inch = 1.250
+width_inch = 0.750
+corner_radius_mm = 3.175
+corner_radius_inch = 0.125
+
+[face]
+# The face takes 0.010 in off the stock top; every other depth is from the faced top.
+depth_mm = 0.254
+depth_inch = 0.010
+
+[contour]
+# 0.100 in deep from the faced top, in one stepdown (the depth is under the
+# stepdown limit). The lead-in is short: the default 8 mm is most of the part.
+depth_mm = 2.540
+depth_inch = 0.100
+lead_mm = 2.0
+
+[bore]
+# One helical bore at the centre of the part: 0.375 in diameter, 0.100 in deep
+# from the faced top, milled with the same end mill on a helix. The helix pitch
+# is 0.050 in per turn (about 7 degrees, under the 15 degrees CamCraft allows).
+diameter_mm = 9.525
+diameter_inch = 0.375
+depth_mm = 2.540
+depth_inch = 0.100
+helix_pitch_mm = 1.27
+helix_pitch_inch = 0.050
+
+[wcs]
+# G54 at the stock's front-left top corner: the min corner in X and Y, the top in Z.
+point = ["min", "min", "max"]
+offset = 1   # G54 (the post's work offset word for the setup)
