@@ -1,0 +1,156 @@
+//! The sources of the rule table (CamCraftLabs#97 item 5): a rule marked `source_checked`
+//! gives one page for each book it names, and findings show the page once checked.
+
+use machinability::rules::{Rules, book_rules, check_sources, parse_rules, rules};
+
+const WEIGHTS: &str = r#""weights": { "will_fail": 25, "costly": 8, "note": 2, "repeat_factor": 0.25, "repeat_cap": 2.0, "impossible_score_cap": 39 }"#;
+
+fn table(rule: &str) -> Rules {
+    let json = format!(r#"{{ {WEIGHTS}, "rules": {{ "R": {rule} }} }}"#);
+    match parse_rules(&json) {
+        Ok(r) => r,
+        Err(e) => panic!("{e}"),
+    }
+}
+
+fn rule(source: &str, checked: bool, pages: &str) -> Rules {
+    table(&format!(
+        r#"{{ "severity": "costly", "title": "t", "why": "w", "source": "{source}", "source_checked": {checked}, "pages": {pages}, "suggestions": [] }}"#
+    ))
+}
+
+#[test]
+fn the_shipped_table_passes_the_source_check() {
+    let r = rules().unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(check_sources(&r), Vec::<String>::new());
+}
+
+#[test]
+fn the_table_cites_books_for_thirteen_rules() {
+    let r = rules().unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(book_rules(&r).len(), 13, "{:?}", book_rules(&r));
+}
+
+#[test]
+fn a_checked_rule_without_pages_is_refused() {
+    let r = rule("Bralla, Handbook: corners", true, "[]");
+    let problems = check_sources(&r);
+    assert_eq!(problems.len(), 1, "{problems:?}");
+    assert!(problems[0].contains("source_checked is true but it gives 0 page(s) for 1 book(s)"));
+}
+
+#[test]
+fn a_checked_rule_with_two_books_needs_two_pages() {
+    let r = rule(
+        "Bralla, Handbook: walls; Altintas, Automation: chatter",
+        true,
+        r#"["5.47"]"#,
+    );
+    let problems = check_sources(&r);
+    assert!(
+        problems[0].contains("1 page(s) for 2 book(s)"),
+        "{problems:?}"
+    );
+    let ok = rule(
+        "Bralla, Handbook: walls; Altintas, Automation: chatter",
+        true,
+        r#"["5.47", "126"]"#,
+    );
+    assert!(check_sources(&ok).is_empty());
+}
+
+#[test]
+fn an_empty_page_or_a_misaligned_list_is_refused_even_when_unchecked() {
+    assert!(
+        check_sources(&rule("Bralla, Handbook: walls", false, r#"[" "]"#))[0]
+            .contains("empty page")
+    );
+    assert!(
+        check_sources(&rule("A, B: c", false, r#"["1", "2"]"#))[0]
+            .contains("2 page(s) for 1 book(s)")
+    );
+    assert!(check_sources(&rule("A, B: c", false, "[]")).is_empty());
+}
+
+#[test]
+fn an_own_rule_needs_no_page_and_takes_none() {
+    assert!(check_sources(&rule("Own rule: the part must fit", true, "[]")).is_empty());
+    assert!(
+        check_sources(&rule("Own rule: the part must fit", true, r#"["3"]"#))[0]
+            .contains("own rule with pages")
+    );
+}
+
+#[test]
+fn the_pages_field_may_be_left_out() {
+    let r = table(
+        r#"{ "severity": "note", "title": "t", "why": "w", "source": "A, B: c", "source_checked": false, "suggestions": [] }"#,
+    );
+    assert!(r.rules["R"].pages.is_empty());
+    assert!(check_sources(&r).is_empty());
+}
+
+#[test]
+fn the_document_shows_the_pages_once_checked() {
+    let unchecked = rule("Bralla, Handbook: corners", false, r#"["312"]"#);
+    assert_eq!(
+        unchecked.rules["R"].document(),
+        "Bralla, Handbook: corners (page not yet checked)"
+    );
+    assert_eq!(unchecked.rules["R"].page(), None);
+
+    let one = rule("Bralla, Handbook: corners", true, r#"["312"]"#);
+    assert_eq!(
+        one.rules["R"].document(),
+        "Bralla, Handbook: corners, p. 312"
+    );
+    assert_eq!(one.rules["R"].page(), Some(312));
+
+    let section = rule("Bralla, Handbook: corners", true, r#"["5.47"]"#);
+    assert_eq!(
+        section.rules["R"].document(),
+        "Bralla, Handbook: corners, p. 5.47"
+    );
+    assert_eq!(
+        section.rules["R"].page(),
+        None,
+        "a section page is not a plain number"
+    );
+
+    let two = rule(
+        "Bralla, Handbook: walls; Altintas, Automation: chatter",
+        true,
+        r#"["5.47", "126"]"#,
+    );
+    assert_eq!(
+        two.rules["R"].document(),
+        "Bralla, Handbook: walls, p. 5.47; Altintas, Automation: chatter, p. 126"
+    );
+    assert_eq!(two.rules["R"].page(), None, "two books have no single page");
+
+    let own = rule("Own rule: the part must fit", true, "[]");
+    assert_eq!(own.rules["R"].document(), "Own rule: the part must fit");
+}
+
+#[test]
+fn a_finding_carries_the_checked_page() {
+    let r = rule("Bralla, Handbook: corners", true, r#"["312"]"#);
+    let h = machinability::rules::hit(
+        &r,
+        machinability::rules::HitSpec {
+            rule: "R",
+            severity: None,
+            what: "w".into(),
+            detail: "d".into(),
+            measure: None,
+            extra: String::new(),
+            faces: vec![],
+            at: [0.0, 0.0, 0.0],
+        },
+    );
+    assert_eq!(
+        h.finding.why.source.document.as_deref(),
+        Some("Bralla, Handbook: corners, p. 312")
+    );
+    assert_eq!(h.finding.why.source.page, Some(312));
+}

@@ -29,9 +29,52 @@ pub struct Rule {
     pub severity: Severity,
     pub title: String,
     pub why: String,
+    /// One book or more, separated by `"; "`.
     pub source: String,
     pub source_checked: bool,
+    /// The page of each book in `source`, in the same order, as printed in the book
+    /// (for example `"312"` or `"5.47"`). Empty until the pages are checked.
+    #[serde(default)]
+    pub pages: Vec<String>,
     pub suggestions: Vec<RuleSuggestion>,
+}
+
+/// A source of this form is our own rule and cites no book.
+const OWN_RULE: &str = "Own rule";
+
+impl Rule {
+    fn books(&self) -> Vec<&str> {
+        self.source.split("; ").map(str::trim).collect()
+    }
+
+    fn is_own(&self) -> bool {
+        self.source.starts_with(OWN_RULE)
+    }
+
+    /// The source as shown in a finding: the books with their pages once checked,
+    /// else the books with "(page not yet checked)".
+    pub fn document(&self) -> String {
+        if !self.source_checked {
+            return format!("{} (page not yet checked)", self.source);
+        }
+        if self.is_own() || self.pages.len() != self.books().len() {
+            return self.source.clone();
+        }
+        self.books()
+            .iter()
+            .zip(&self.pages)
+            .map(|(book, page)| format!("{book}, p. {}", page.trim()))
+            .collect::<Vec<_>>()
+            .join("; ")
+    }
+
+    /// The page as a number, when the rule cites one book and its page is checked and plain.
+    pub fn page(&self) -> Option<u32> {
+        match (self.source_checked, self.pages.as_slice()) {
+            (true, [one]) if self.books().len() == 1 => one.trim().parse().ok(),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Debug, Deserialize)]
@@ -41,7 +84,56 @@ pub struct Rules {
 }
 
 pub fn rules() -> Result<Rules, String> {
-    serde_json::from_str(RULES_JSON).map_err(|e| format!("machinability rules.json: {e}"))
+    parse_rules(RULES_JSON)
+}
+
+pub fn parse_rules(json: &str) -> Result<Rules, String> {
+    serde_json::from_str(json).map_err(|e| format!("machinability rules.json: {e}"))
+}
+
+/// Problems with the sources of a rule table (CamCraftLabs#97 item 5): a rule marked
+/// `source_checked` must give one page for each book it names, and a page list must
+/// line up with the books. Our own rules cite no book and need no page.
+pub fn check_sources(rules: &Rules) -> Vec<String> {
+    let mut out = Vec::new();
+    for (id, r) in &rules.rules {
+        if r.source.trim().is_empty() {
+            out.push(format!("{id}: no source"));
+            continue;
+        }
+        if r.is_own() {
+            if !r.pages.is_empty() {
+                out.push(format!("{id}: own rule with pages"));
+            }
+            continue;
+        }
+        let books = r.books().len();
+        if r.pages.iter().any(|p| p.trim().is_empty()) {
+            out.push(format!("{id}: empty page"));
+        }
+        if r.source_checked && r.pages.len() != books {
+            out.push(format!(
+                "{id}: source_checked is true but it gives {} page(s) for {books} book(s)",
+                r.pages.len()
+            ));
+        } else if !r.pages.is_empty() && r.pages.len() != books {
+            out.push(format!(
+                "{id}: {} page(s) for {books} book(s)",
+                r.pages.len()
+            ));
+        }
+    }
+    out
+}
+
+/// The rules that cite a book (not our own rules).
+pub fn book_rules(rules: &Rules) -> Vec<&str> {
+    rules
+        .rules
+        .iter()
+        .filter(|(_, r)| !r.is_own())
+        .map(|(id, _)| id.as_str())
+        .collect()
 }
 
 /// A finding with the faces and the point that the picture marks.
@@ -67,11 +159,12 @@ pub struct HitSpec<'a> {
 
 pub fn hit(rules: &Rules, s: HitSpec) -> Hit {
     let rule = rules.rules.get(s.rule);
-    let (title, why, source, sev, sugg) = match rule {
+    let (title, why, document, page, sev, sugg) = match rule {
         Some(r) => (
             r.title.as_str(),
             r.why.as_str(),
-            r.source.as_str(),
+            (!r.source.is_empty()).then(|| r.document()),
+            r.page(),
             r.severity,
             r.suggestions
                 .iter()
@@ -82,7 +175,7 @@ pub fn hit(rules: &Rules, s: HitSpec) -> Hit {
                 })
                 .collect::<Vec<_>>(),
         ),
-        None => ("unknown rule", "", "", Severity::Note, Vec::new()),
+        None => ("unknown rule", "", None, None, Severity::Note, Vec::new()),
     };
     let (measured, limit) = match s.measure {
         Some((m, l)) => (Some(m), Some(l)),
@@ -107,14 +200,8 @@ pub fn hit(rules: &Rules, s: HitSpec) -> Hit {
             measured,
             limit,
             source: Source {
-                document: (!source.is_empty()).then(|| {
-                    if rule.is_some_and(|r| !r.source_checked) {
-                        format!("{source} (page not yet checked)")
-                    } else {
-                        source.to_string()
-                    }
-                }),
-                page: None,
+                document,
+                page,
                 ncfact: None,
             },
         },
