@@ -1,0 +1,56 @@
+cl-check indexed, part-turning 4th axis catalog run (CamCraftLabs#129)
+
+Input: NeoTech/Camcraft commit bd6c63e61c8f56f9f9a2bfff4d67046f072c57c1,
+public examples/catalog/multiaxis/wrapped only, read only.
+Machine (from the .camproj): Tormach 770MX + microARC 4, one rotary axis A
+about [1, 0, 0], turns_part true. Frame stated in pilot/clcheck/cases.toml:
+rtcp = false, table_pivot = [0, 0, 0] (post comment "G54 Y0 Z0 ON THE A
+CENTERLINE"; proved by the CamCraftLabs#23 table-table test and by
+crates/cl-check/tests/table_catalog.rs).
+Oracle: OpenCAMLib 2023.1.11 BatchDropCutter in a python:3.11-slim container;
+CAMotics was not run (--no-sim).
+Command: cl-check run --cases pilot/clcheck/cases.toml --camcraft <pinned>
+  --host local --case multiaxis/wrapped --no-sim --format text --json <out>
+CI lane: .github/workflows/cl-check-indexed.yml (first run: GitHub Actions
+run 48371554605 on this branch, workflow_dispatch).
+
+Clean case
+  NC: 343 feed blocks hold A (drop-cutter checked in the tool frame of their
+      angle), 9395 feed blocks turn A while they cut (not sampled; counted in
+      simultaneous_moves and named in a "cl-check: note:" line); 6319 samples,
+      minimum margin -0.0056 mm, 627 samples below drop Z, 0 beyond the
+      0.010 mm tolerance; 908 rapid samples, minimum rapid margin +0.244 mm;
+      0 findings, 68.8 s.
+  CL: 298 feed moves hold the axis, 7146 turn it; 8751 samples, minimum
+      margin -0.0050 mm, 441 below drop Z, 0 beyond the tolerance; 3649 rapid
+      samples, minimum rapid margin +0.244 mm; 0 findings, 284.5 s.
+  Posted/CL pose comparison: every CL feed move of the three operations has
+      a posted block with its pose; 0 axis mismatches; no error.
+  Feed blocks per operation (hold A / turn A): Wrap rough 10 / 2757,
+      Wrap finish 290 / 5578, Groove rings 43 / 1060.
+
+Triage
+  pilot/clcheck/table-known-findings.json pins an empty finding list for this
+  commit and oracle, checked by pilot/clcheck/indexed-triage.jq (the same
+  exact-match rule as the tilt-head case). Reviewed: no sample is below the
+  drop Z by more than 0.0056 mm (NC) or 0.0050 mm (CL), inside the 0.010 mm
+  check tolerance and every operation's own tolerance (0.05 / 0.2 / 0.05 mm).
+  For scale, the Wrap finish passes along X are posted at Z9.963-Z9.999 over
+  the nominal 10 mm skin of a 36-sector mesh. Untriaged findings: 0.
+
+Seeded faults (seed-faults.py, pilot/clcheck/seeded.toml)
+  table-wrong-angle: line 3241 "G0 A38.826" -> "G0 A28.826" (the Wrap finish
+    index word). Exactly one NC finding: axis_mismatch, Wrap finish, line
+    3241, 4 feed blocks (3244-3247), 9.9996 degrees (the CL axis is CamCraft's
+    unrounded angle; the posted A has 3 decimals), point
+    [-10.0, -10.1252, 18.3978] (line 3243, the first known end of the run),
+    rule CLCHECK-AXIS-MISMATCH; no error. The part is a solid of revolution,
+    so the drop-cutter check alone sees nothing.
+  table-rotated-gouge: line 3268 "G1 X8.648 Y0 Z9.999 F800" -> Z9.499 (0.5 mm
+    toward the A axis at A29.636). Two NC findings: gouge, Wrap finish, line
+    3268, depth 0.5001 mm, 4 samples, at [8.648, -4.6971, 8.2564] (part
+    frame), rule CLCHECK-GOUGE; and line 3269 (the block back out of it),
+    depth 0.4287 mm, 4 samples. Both are past the operation's 0.2 mm
+    tolerance. The report error names the one CL move (Wrap finish CL move
+    20) that the moved block no longer reaches: "1 CL feed moves of
+    operation 1 have no posted block with their pose".

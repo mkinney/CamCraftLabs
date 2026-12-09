@@ -1,8 +1,9 @@
-# cl-check indexed lane (CamCraftLabs#22): run the public tilt-head 3+2
-# catalog case through the OpenCAMLib drop-cutter oracle, then check the
-# wrong-index-angle and rotated-frame gouge seeds. CamCraft is checked out
-# read-only at a pinned commit. OpenCAMLib (LGPL) runs only as an external
-# program in its own throwaway container; it is never vendored or linked.
+# cl-check indexed lane (CamCraftLabs#22, #129): run the public tilt-head 3+2
+# catalog case and the part-turning 4th-axis catalog case (wrapped) through
+# the OpenCAMLib drop-cutter oracle, then check the wrong-index-angle and
+# rotated-frame gouge seeds of each. CamCraft is checked out read-only at a
+# pinned commit. OpenCAMLib (LGPL) runs only as an external program in its
+# own throwaway container; it is never vendored or linked.
 name: cl-check indexed lane
 on:
   workflow_dispatch:
@@ -22,7 +23,7 @@ env:
 jobs:
   indexed:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -35,13 +36,14 @@ jobs:
             examples/catalog/3d/rough-finish
             examples/catalog/3d/rest
             examples/catalog/multiaxis/indexed
+            examples/catalog/multiaxis/wrapped
       - uses: dtolnay/rust-toolchain@stable
       - name: Build cl-check
         run: cargo build --release -p cl-check
       - name: Indexed reader test against the pinned catalog
         run: |
           CAMCRAFT_CHECKOUT="$GITHUB_WORKSPACE/camcraft" \
-            cargo test -p cl-check --test indexed_catalog -- --nocapture
+            cargo test -p cl-check --test indexed_catalog --test table_catalog -- --nocapture
       - name: Start the OpenCAMLib oracle container
         run: |
           docker run -d --name "$ORACLE_CONTAINER" \
@@ -203,6 +205,99 @@ jobs:
           ' --slurpfile baseline pilot/clcheck/indexed-known-findings.json \
             "$OUT/rotated-gouge.json" > /dev/null
           grep -F 'CLCHECK-GOUGE' "$OUT/rotated-gouge.txt" > /dev/null
+      - name: Run the table (part-turning 4th axis) case and its seeds
+        run: |
+          # Exit 1 means findings; any other non-zero status stops the lane.
+          run_case() {
+            local name=$1 cases=$2 camcraft=$3 case=$4
+            shift 4
+            local status=0
+            target/release/cl-check run \
+              --cases "$cases" \
+              --camcraft "$camcraft" \
+              --host local \
+              --case "$case" \
+              --no-sim "$@" \
+              --format text \
+              --json "$OUT/$name.json" > "$OUT/$name.txt" 2> "$OUT/$name.err" || status=$?
+            cat "$OUT/$name.txt" "$OUT/$name.err"
+            if [ "$status" != 0 ] && [ "$status" != 1 ]; then
+              echo "$case failed with status $status" >&2
+              exit "$status"
+            fi
+          }
+          run_case table-clean pilot/clcheck/cases.toml \
+            "$GITHUB_WORKSPACE/camcraft" multiaxis/wrapped
+          run_case table-wrong-angle pilot/clcheck/seeded.toml \
+            "$OUT/seed-input" seed/table-wrong-angle --no-cl
+          run_case table-rotated-gouge pilot/clcheck/seeded.toml \
+            "$OUT/seed-input" seed/table-rotated-gouge --no-cl
+      - name: Check the clean table case against its pinned baseline
+        run: |
+          jq -e '
+            type == "array"
+            and length == 1
+            and .[0].errors == []
+            and .[0].nc.stats.feed_moves == 343
+            and .[0].nc.stats.simultaneous_moves == 9395
+            and (.[0].nc.stats.samples > 0)
+            and (.[0].cl.stats.feed_moves > 0)
+            and (.[0].cl.stats.simultaneous_moves > 0)
+            and ([.[0].nc.findings[] | select(.kind == "axis_mismatch")] | length) == 0
+          ' "$OUT/table-clean.json" > /dev/null
+          jq -ef pilot/clcheck/indexed-triage.jq \
+            --slurpfile baseline pilot/clcheck/table-known-findings.json \
+            --arg camcraft_commit "$CAMCRAFT_COMMIT" \
+            "$OUT/table-clean.json" > /dev/null
+          grep -F 'cl-check: note: multiaxis/wrapped: nc: 9395 feed moves turn the part' \
+            "$OUT/table-clean.err" > /dev/null
+          nc_findings=$(jq '[.[0].nc.findings[]] | length' "$OUT/table-clean.json")
+          cl_findings=$(jq '[.[0].cl.findings[]] | length' "$OUT/table-clean.json")
+          echo "table clean case: $nc_findings NC and $cl_findings CL findings triaged; 0 untriaged"
+      - name: Check the table wrong-index-angle seed
+        run: |
+          # The part is a solid of revolution: the wrong angle changes no
+          # drop-cutter result, so the axis finding is the only finding.
+          jq -e '
+            def near($a; $b): (($a - $b) | fabs) <= 0.001;
+            .[0] as $report
+            | $report.nc.findings as $all
+            | $report.errors == []
+              and ($all | length) == 1
+              and $all[0].kind == "axis_mismatch"
+              and $all[0].line == 3241
+              and $all[0].op == "Wrap finish"
+              and $all[0].count == 4
+              and $all[0].depth > 9.99 and $all[0].depth < 10.01
+              and near($all[0].at[0]; -10.0)
+              and near($all[0].at[1]; -10.1252)
+              and near($all[0].at[2]; 18.3978)
+          ' "$OUT/table-wrong-angle.json" > /dev/null
+          grep -F 'table-wrong-angle.nc:3241, operation Wrap finish, axis error' "$OUT/table-wrong-angle.txt" \
+            | grep -F 'CLCHECK-AXIS-MISMATCH' > /dev/null
+      - name: Check the table rotated-frame gouge seed
+        run: |
+          # The clean baseline is empty, so the seeded block and the block
+          # that climbs back out of it are the only findings. Its CL move no
+          # longer has a posted block with its pose: that is reported too.
+          jq -e '
+            def near($a; $b): (($a - $b) | fabs) <= 0.001;
+            .[0] as $report
+            | ($report.nc.findings | sort_by(.line)) as $all
+            | $report.errors == [
+                "nc: axis: 1 CL feed moves of operation 1 have no posted block with their pose (first: CL move 20)"
+              ]
+              and ($all | length) == 2
+              and all($all[]; .kind == "gouge" and .op == "Wrap finish" and .count == 4)
+              and $all[0].line == 3268
+              and $all[0].depth > 0.4995 and $all[0].depth < 0.5005
+              and near($all[0].at[0]; 8.648)
+              and near($all[0].at[1]; -4.6971)
+              and near($all[0].at[2]; 8.2564)
+              and $all[1].line == 3269
+              and $all[1].depth > 0.4282 and $all[1].depth < 0.4292
+          ' "$OUT/table-rotated-gouge.json" > /dev/null
+          grep -F 'CLCHECK-GOUGE' "$OUT/table-rotated-gouge.txt" > /dev/null
       - uses: actions/upload-artifact@v4
         if: always()
         with:

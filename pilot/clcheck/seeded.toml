@@ -332,3 +332,87 @@ tool_number = 1
 shape = "flat"
 diameter = 6.0
 floor_z = 13.0
+
+# Part-turning 4th-axis seeded faults, CamCraftLabs#129: copies of the wrapped
+# catalog program (multiaxis/wrapped in cases.toml, the same frame and
+# operations) with one fault each; its .camproj is copied beside it for the
+# posted/CL axis comparison. The mesh stays in the container's CamCraft clone.
+[[case]]
+name = "seed/table-wrong-angle"
+nc = "seeded/table-wrong-angle.nc"
+mesh = "examples/catalog/multiaxis/wrapped/model/wrapped.obj"
+camproj = "examples/catalog/multiaxis/wrapped/wrapped.camproj"
+indexed = true
+rtcp = false
+table_pivot = [0.0, 0.0, 0.0]
+stock_min = [-11.0, -11.0, -11.0]
+stock_max = [11.0, 11.0, 11.0]
+stock_to_leave = 0.0
+
+[[case.op]]
+name = "Wrap rough"
+tool = "BN-0600"
+tool_number = 1
+shape = "ball"
+diameter = 6.0
+stock_to_leave = 0.3
+tolerance = 0.05
+floor_z = 0.0
+
+[[case.op]]
+name = "Wrap finish"
+tool = "BN-0600"
+tool_number = 1
+shape = "ball"
+diameter = 6.0
+tolerance = 0.2
+floor_z = 0.0
+
+[[case.op]]
+name = "Groove rings"
+tool = "BN-0600"
+tool_number = 1
+shape = "ball"
+diameter = 6.0
+tolerance = 0.05
+floor_z = 0.0
+
+[[case]]
+name = "seed/table-rotated-gouge"
+nc = "seeded/table-rotated-gouge.nc"
+mesh = "examples/catalog/multiaxis/wrapped/model/wrapped.obj"
+camproj = "examples/catalog/multiaxis/wrapped/wrapped.camproj"
+indexed = true
+rtcp = false
+table_pivot = [0.0, 0.0, 0.0]
+stock_min = [-11.0, -11.0, -11.0]
+stock_max = [11.0, 11.0, 11.0]
+stock_to_leave = 0.0
+
+[[case.op]]
+name = "Wrap rough"
+tool = "BN-0600"
+tool_number = 1
+shape = "ball"
+diameter = 6.0
+stock_to_leave = 0.3
+tolerance = 0.05
+floor_z = 0.0
+
+[[case.op]]
+name = "Wrap finish"
+tool = "BN-0600"
+tool_number = 1
+shape = "ball"
+diameter = 6.0
+tolerance = 0.2
+floor_z = 0.0
+
+[[case.op]]
+name = "Groove rings"
+tool = "BN-0600"
+tool_number = 1
+shape = "ball"
+diameter = 6.0
+tolerance = 0.05
+floor_z = 0.0
