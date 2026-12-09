@@ -117,11 +117,41 @@ impl Machines {
         })
     }
 
-    fn feature_of(&self, capability: &str) -> Option<&str> {
-        self.features
-            .iter()
-            .find(|(n, _)| n == capability)
-            .and_then(|(_, f)| f.as_deref())
+    /// The feature of a capability: `Listed(None)` is "no test yet"; `Unlisted` means
+    /// `capabilities.toml` does not name the capability at all.
+    fn feature_of(&self, capability: &str) -> Feature<'_> {
+        match self.features.iter().find(|(n, _)| n == capability) {
+            Some((_, f)) => Feature::Listed(f.as_deref()),
+            None => Feature::Unlisted,
+        }
+    }
+}
+
+enum Feature<'a> {
+    Listed(Option<&'a str>),
+    Unlisted,
+}
+
+impl Feature<'_> {
+    fn name(&self) -> Option<&str> {
+        match self {
+            Feature::Listed(f) => *f,
+            Feature::Unlisted => None,
+        }
+    }
+}
+
+/// One capability line. The tier is the tier of the machine's post, which reports on any
+/// machine of that post set (the tier rule of `cmd_support`), so the line names the post.
+fn capability_line(s: &Support, post: &str, c: &str, f: &Feature<'_>) -> String {
+    match f {
+        Feature::Listed(Some(f)) if !post.is_empty() => {
+            let (tier, n) = s.tier(post, f);
+            format!("- {c}: {f} {tier} (post {post}: {n} current report(s), any machine)\n")
+        }
+        Feature::Listed(Some(f)) => format!("- {c}: {f}\n"),
+        Feature::Listed(None) => format!("- {c}: no test yet\n"),
+        Feature::Unlisted => format!("- {c}: not in the capability list, so no tier\n"),
     }
 }
 
@@ -188,18 +218,11 @@ pub fn run(
     let mut shown = 0;
     for c in &m.capabilities {
         let f = ms.feature_of(c);
-        if feature.is_some_and(|want| f != Some(want)) {
+        if feature.is_some_and(|want| f.name() != Some(want)) {
             continue;
         }
         shown += 1;
-        match f {
-            Some(f) if !m.post.is_empty() => {
-                let (tier, n) = s.tier(&m.post, f);
-                out.push_str(&format!("- {c}: {f} {tier} ({n} current report(s))\n"));
-            }
-            Some(f) => out.push_str(&format!("- {c}: {f}\n")),
-            None => out.push_str(&format!("- {c}: no test yet\n")),
-        }
+        out.push_str(&capability_line(s, &m.post, c, &f));
     }
     if shown == 0 {
         out.push_str("- none for this feature\n");

@@ -52,7 +52,9 @@ this repository, in an issue, in a log or in a message.
    reject.
 5. Invite the application to the test server with the `applications.commands` scope.
 6. Try each command in the table of the README (for example `/ncfact control:haas-ngc-mill code:G01`,
-   `/nclint` with a small `.nc` file, `/audit` with a `.camproj`, `/machinability` with a `.step`).
+   `/nclint` with a small `.nc` file, `/audit` with a `.camproj`, `/machinability` with a `.step`,
+   and both forms of `/support`: `/support post:<post>` and `/support vendor:<vendor> model:<model>`,
+   picking the vendor and model from the autocomplete list).
    `/machinability` and `/audit` answer "working" first. Then the result replaces it.
 7. Record the run on CamCraftLabs#44: the date, the commands tried, what the answers were, and
    that no file stays on the host (`ls $TMPDIR` before and after). A record in this form is
