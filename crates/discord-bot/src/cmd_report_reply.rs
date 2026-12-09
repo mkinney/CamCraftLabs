@@ -14,6 +14,11 @@ use crate::reply::{ADVICE, MAX_CHARS, Reply, opt_bool, opt_f64, opt_str};
 pub const NOTE_LEFT_OUT: &str =
     "Your note did not fit in the link: add it to the Notes field of the form.";
 
+/// Said when the per-row lines were left out so that the link and the warnings fit: the
+/// four numbers and their bands are still in the Notes of the link.
+pub const ROWS_LEFT_OUT: &str =
+    "The four rows did not fit here; they are in the Notes of the filled-in form.";
+
 /// What one answer is about: the report data, the form's repository, the reporter, the
 /// machine, the post and its pinned hash, and the grade.
 struct Answer<'a> {
@@ -28,8 +33,9 @@ struct Answer<'a> {
 
 impl Answer<'_> {
     /// The answer text with `user_note` in the link (an empty note leaves it out);
-    /// `left_out` adds the line that says the note was left out.
-    fn text(&self, user_note: &str, left_out: bool) -> String {
+    /// `left_out` adds the line that says the note was left out; `rows` false replaces
+    /// the per-row lines with [`ROWS_LEFT_OUT`].
+    fn text(&self, user_note: &str, left_out: bool, rows: bool) -> String {
         let (r, g) = (self.r, self.g);
         let notes = r.notes_text(self.post_name, &self.machine.model, g, user_note);
         let params = r.link_params(
@@ -46,7 +52,12 @@ impl Answer<'_> {
             "**{} support test report**: {} on {}, {} program.\n",
             r.part, self.post_name, self.machine.model, g.units
         );
-        for row in &g.results {
+        if !rows {
+            text.push_str(ROWS_LEFT_OUT);
+            text.push('\n');
+        }
+        let shown = if rows { g.results.as_slice() } else { &[] };
+        for row in shown {
             let state = if row.in_band {
                 "in band".to_string()
             } else {
@@ -127,13 +138,18 @@ pub fn run(r: &Report, repo: &str, tester: &str, options: &[Value]) -> Reply {
         g: &g,
     };
     let note = opt_str(options, "notes").unwrap_or("");
-    let text = answer.text(note, false);
+    let has_note = !note.trim().is_empty();
+    let fits = |t: &String| t.chars().count() <= MAX_CHARS;
+    let mut text = answer.text(note, false, true);
     // A note percent-encoded into the one-line link can push the answer past the limit,
     // and a cut there would drop the whole link line: then the link goes without the note.
-    let text = if text.chars().count() > MAX_CHARS && !note.trim().is_empty() {
-        answer.text("", true)
-    } else {
-        text
-    };
+    if !fits(&text) && has_note {
+        text = answer.text("", true, true);
+    }
+    // Long machine and post names with long numbers can still be too long, and a cut
+    // would drop the warnings: then the per-row lines go (the link's Notes keep them).
+    if !fits(&text) {
+        text = answer.text("", has_note, false);
+    }
     Reply::new(text).visible(public)
 }

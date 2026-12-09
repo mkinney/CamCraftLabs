@@ -136,6 +136,46 @@ fn a_note_of_the_longest_accepted_length_keeps_the_link_and_the_warnings() {
 }
 
 #[test]
+fn every_machine_and_post_keeps_the_link_and_the_warnings_without_a_note() {
+    // Long names, mm, four out-of-band numbers with 4 decimals and no note made the
+    // longest answers; the link and the warnings must still fit in one message.
+    let (app, _) = app_with(b"");
+    let r = &app.report;
+    let mut rows_left_out = 0;
+    for m in &r.machines {
+        for (post, _) in &r.posts {
+            let opts = options(&[
+                ("post", json!(post)),
+                ("machine", json!(m.model)),
+                ("x", json!(33.1234)),
+                ("y", json!(21.1234)),
+                ("bore", json!(11.1234)),
+                ("depth", json!(4.1234)),
+                ("units", json!("mm")),
+            ]);
+            let t = crate::cmd_report_reply::run(r, &app.help.repo, "?", &opts).text;
+            assert!(t.contains("/issues/new?template=support-report.yml"), "{t}");
+            assert!(t.contains("not a safety certificate"), "{t}");
+            assert!(t.contains("Advice, not a guarantee"), "{t}");
+            assert!(t.chars().count() <= 2000, "{post} / {}: {t}", m.model);
+            if t.contains(crate::cmd_report_reply::ROWS_LEFT_OUT) {
+                rows_left_out += 1;
+                assert!(!t.contains("(nominal "), "{t}");
+                assert!(
+                    t.contains("length%20X%2033.1234"),
+                    "the link keeps the rows: {t}"
+                );
+            }
+        }
+    }
+    // the fallback is reached by the longest names, and only by them
+    assert!(rows_left_out > 0);
+    assert!(rows_left_out < r.machines.len() * r.posts.len());
+    // the real run keeps its rows
+    assert!(!four(&app, REAL).contains(crate::cmd_report_reply::ROWS_LEFT_OUT));
+}
+
+#[test]
 fn a_short_note_goes_into_the_link() {
     let (app, _) = app_with(b"");
     let t = with_note(&app, "two measurers");
