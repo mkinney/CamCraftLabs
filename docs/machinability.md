@@ -74,6 +74,33 @@ The limits are rules of thumb. They are settings, and the rules table says so.
 
 Texts, fixes with their trade-offs and sources are in `data/machinability/rules.json`. The sources are named by book and chapter; the page numbers are not yet checked (`source_checked: false`).
 
+### Checking the sources (CamCraftLabs#97 item 5)
+
+Thirteen rules cite a book; MACH-STOCK and MACH-TRAVEL are our own rules and cite none. The pages must be read from the book itself, not from memory or a search. For each rule:
+
+1. Find the topic named in `source` in that book and edition.
+2. Write the page of each book in `pages`, in the order of the books in `source` (books are separated by `; `). Write the page as the book prints it, for example `"312"` or `"5.47"`. If `source` does not name the edition (Machinery's Handbook), add it to `source` too.
+3. Set `source_checked` to `true`.
+4. Run `cargo test -p machinability`. The test `the_shipped_table_passes_the_source_check` fails if a checked rule has no page for one of its books, or if a page is empty.
+
+A finding then shows the book with its page (`Bralla, ..., p. 312`) instead of "(page not yet checked)". The `page` number of a finding is set when the rule cites one book and its page is a plain number.
+
+| Rule id | Books in `source` |
+|---|---|
+| MACH-SHARP-CORNER | Bralla |
+| MACH-SMALL-RADIUS | Bralla |
+| MACH-UNDERCUT | Boothroyd and Knight |
+| MACH-SETUPS | Bralla |
+| MACH-DEEP-NARROW | Bralla |
+| MACH-DEEP-RADIUS | Bralla |
+| MACH-THIN-WALL | Bralla |
+| MACH-SMALL-FEATURE | Bralla; Machinery's Handbook |
+| MACH-THIN-CYL-WALL | Bralla; Altintas |
+| MACH-HOLE-DEEP | Machinery's Handbook |
+| MACH-HOLE-SIZE | Machinery's Handbook |
+| MACH-HOLE-FLAT-BOTTOM | Machinery's Handbook |
+| MACH-HOLE-SLANTED | Machinery's Handbook |
+
 ## Score
 
 100 minus the weight of each rule that fires (will fail 25, costly 8, note 2); a repeat of one rule adds a quarter of its weight, and one rule costs at most twice its weight. A `will fail` finding caps the score at 39 and the verdict is "impossible on 3-axis as designed". Above 89 is "easy", above 69 "moderate", else "hard". The weights are in `rules.json`.
