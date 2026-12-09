@@ -18,6 +18,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`schema-fingerprint`](#schema-fingerprint) | Hashes the shape of CamCraft's saved project types and flags a change with no version bump or migration fixture | Command, manifest, shared findings and 20-merge replay recorded; CI lane added (CamCraftLabs#116) |
 | [`never-crash`](#never-crash) | Property and fuzz tests for CamCraft's never-crash rule | Merged, runs nightly (CamCraftLabs#25) |
 | [`mutation-check`](#mutation-check) | Asks whether the tests of a CamCraft PR would notice a wrong changed line | Merged (CamCraftLabs#55) |
+| [`pin-check`](#pin-check) | Asks whether a fix PR's new tests fail on the PR's base commit: a test that passes before the fix does not pin it | In review ([PR #145](https://github.com/mkinney/CamCraftLabs/pull/145); CamCraftLabs#115), with a replay on 10 merged fix PRs |
 | [`hygiene`](#hygiene) | Links, spelling, licences, advisories and semver checks over a CamCraft ref | Merged, with a [baseline report](docs/hygiene-baseline.md) (CamCraftLabs#56) |
 | [`pr-lint`](#pr-lint) | Mechanical pre-review checks of a pull request: body, decision file, file sizes, forbidden Rust APIs | New (CamCraftLabs#114) |
 | [`refs`, `formulas`](#refs-and-formulas) | Open-access references and published formulas as data, with a crate and a harness against CamCraft's functions | Done for references (BibTeX, RIS, PDF and CSL-JSON import; BibTeX and CSL-JSON export; merge; audit in CI) and the bring-your-own-library guide (CamCraftLabs#20, CamCraftLabs#94) |
@@ -214,6 +215,15 @@ Asks, for each line a CamCraft PR changed, whether a test would fail if the line
 ```sh
 python3 -I mutation/mutation_check.py --scratch-clone scratch/cc --head <merge sha> --out scratch/out/<pr>
 python3 -I -m unittest discover -s mutation -p 'test_*.py'   # its own tests
+```
+
+### pin-check
+
+Asks, for a CamCraft `fix` PR, whether its new tests fail on the PR's base commit: a test that passes before the fix does not pin it. It copies only the PR's test changes onto the base commit in a throwaway clone (the CamCraft clone is only read), runs the named tests there, and reports one of: fails on the parent (good), passes on the parent (does not pin), does not compile on the parent (needs a human look) — each as a finding in the shared form. It posts nothing on CamCraft PRs. In review ([PR #145](https://github.com/mkinney/CamCraftLabs/pull/145); CamCraftLabs#115), with a replay on 10 merged fix PRs. Full steps, limits and the table: [docs/pin-check.md](docs/pin-check.md).
+
+```sh
+cargo run -p pin-check -- run --camcraft <camcraft-clone> --pr <N> --out scratch/pin-check
+cargo run -p pin-check -- replay --camcraft <camcraft-clone> --list pin-check/replay-prs.txt --out scratch/pin-replay
 ```
 
 ### hygiene
