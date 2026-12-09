@@ -9,6 +9,7 @@ mod cmd_audit;
 mod cmd_formula;
 mod cmd_help;
 mod cmd_machinability;
+mod cmd_machine;
 mod cmd_ncfact;
 mod cmd_nclint;
 mod cmd_report;
@@ -66,6 +67,7 @@ pub struct App {
     rules: cmd_nclint::Rules,
     sources: cmd_formula::Sources,
     support: cmd_support::Support,
+    machines: cmd_machine::Machines,
     report: cmd_report::Report,
     help: cmd_help::Help,
     fetcher: Arc<dyn Fetch>,
@@ -83,6 +85,7 @@ impl App {
             rules: cmd_nclint::Rules::load(&root.join("rules/generated"))?,
             sources: cmd_formula::Sources::load(root)?,
             support: cmd_support::Support::load(root)?,
+            machines: cmd_machine::Machines::load(root)?,
             report: cmd_report::Report::load(root)?,
             help: cmd_help::Help::load(root)?,
             fetcher: Arc::from(fetcher),
@@ -162,7 +165,7 @@ impl App {
                 "ncfact" => cmd_ncfact::run(&self.facts, opts),
                 "formula" => cmd_formula::run(&self.sources, opts),
                 "nclint" => cmd_nclint::run(&self.rules, self.fetcher.as_ref(), data, opts),
-                "support" => cmd_support::run(&self.support, &self.help, opts),
+                "support" => cmd_support::run(&self.support, &self.machines, &self.help, opts),
                 "helpwanted" => cmd_help::helpwanted(&self.help, &self.form_controls(), opts),
                 "report" => {
                     let tester = v["member"]["user"]["global_name"]
@@ -269,6 +272,9 @@ impl App {
             (Some("nclint"), Some("control")) => self.rules.0.keys().cloned().collect(),
             (Some("support" | "report"), Some("post")) => self.support.posts.clone(),
             (Some("report"), Some("machine")) => self.report.machine_options(),
+            (Some("support"), Some(f @ ("vendor" | "model"))) => {
+                cmd_machine::autocomplete(&self.machines, f, opts)
+            }
             (Some("helpwanted" | "ican-help"), Some("control")) => self.form_controls(),
             (Some("helpwanted"), Some("capability")) => self.help.capabilities.clone(),
             _ => Vec::new(),
@@ -295,6 +301,9 @@ mod help_tests;
 
 #[cfg(test)]
 mod jobs_tests;
+
+#[cfg(test)]
+mod machine_tests;
 
 #[cfg(test)]
 mod no_disk_tests;
