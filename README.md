@@ -11,10 +11,11 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`findings`](#findings-shared-form) | The one report form that all tools share | nc-lint, cl-check, machinability and the formula checks emit it. Open (CamCraftLabs#34): nc-lint guidance (why, impact, suggest) exists for 2 of 9 hand-written rule sets (FANUC 0i-F, Haas NGC); grbl, grblhal, linuxcnc, mach4, sinumerik-840d, tinyg and tormach-pathpilot (98 rules) and the generated `rules/generated/linuxcnc.toml` (10 rules) still print "no guidance written yet" (108 rules in all); the review-tui and web pages read the JSON form (CamCraftLabs#31, #27) |
 | [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | Merged: 96 controls. More controls and the merge tools remain (CamCraftLabs#2) |
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | In review ([PR #106](https://github.com/mkinney/CamCraftLabs/pull/106); CamCraftLabs#6) |
-| [`camcraft-audit`](#camcraft-audit) | An MCP server that audits posted programs, saved projects and toolpaths | `audit_nc`, `audit_project` (28 rules) and `audit_toolpath` built, in review; headless run against a build and the toolpath run over the pilot containers recorded (CamCraftLabs#19). A recorded run inside a real CamCraft waits for CamCraft's external-server wiring |
+| [`camcraft-audit`](#camcraft-audit) | An MCP server that audits posted programs, saved projects and toolpaths | `audit_nc`, `audit_project` (28 rules) and `audit_toolpath` built and on main; headless run against a build and the toolpath run over the pilot containers recorded (CamCraftLabs#19). A recorded run inside a real CamCraft waits for CamCraft's external-server wiring (CamCraft #3813) |
 | [`nc-sim`](#nc-sim) | Data-driven simulator of an NC control; first machine Tormach 770MX | Step 1 merged. Steps 2 to 5 remain (CamCraftLabs#46) |
 | [`cl-check`](#cl-check) | Independent gouge check of 3-axis toolpaths | Pilot merged ([report](docs/clcheck-report.md)). Tilt-head 3+2 indexed OpenCAMLib lane and lathe (`cl-check lathe`) merged (CamCraftLabs#22). Simultaneous 4/5-axis (`cl-check multiaxis`, parry3d): first slice merged; catalog cases, project shapes, triage, table-table proof, seeded faults and the fold-in crate `camcraft-clcheck` in review (CamCraftLabs#23, #95) |
 | [`offset-check`](#offset-check) | Independent check of CamCraft's 2D offsets against Clipper2 and i_overlay | Slot case, hard cases, seeded faults and first-part pocket merged; all `2d/*` catalog cases, sketch fixtures and the shared findings form in review (CamCraftLabs#24) |
+| [`schema-fingerprint`](#schema-fingerprint) | Hashes the shape of CamCraft's saved project types and flags a change with no version bump or migration fixture | Command, manifest, shared findings and 20-merge replay recorded; CI lane added (CamCraftLabs#116) |
 | [`never-crash`](#never-crash) | Property and fuzz tests for CamCraft's never-crash rule | Merged, runs nightly (CamCraftLabs#25) |
 | [`mutation-check`](#mutation-check) | Asks whether the tests of a CamCraft PR would notice a wrong changed line | Merged (CamCraftLabs#55) |
 | [`pin-check`](#pin-check) | Asks whether a fix PR's new tests fail on the PR's base commit: a test that passes before the fix does not pin it | In review ([PR #145](https://github.com/mkinney/CamCraftLabs/pull/145); CamCraftLabs#115), with a replay on 10 merged fix PRs |
@@ -22,6 +23,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`refs`, `formulas`](#refs-and-formulas) | Open-access references and published formulas as data, with a crate and a harness against CamCraft's functions | Done for references (BibTeX, RIS, PDF and CSL-JSON import; BibTeX and CSL-JSON export; merge; audit in CI) and the bring-your-own-library guide (CamCraftLabs#20, CamCraftLabs#94) |
 | [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill | First check set, picture and local page; no interactive web page yet (CamCraftLabs#33) |
 | [`review-card`, `review-tui`](#review-card-and-review-tui) | Evidence card of a CamCraft PR and a terminal UI for merge decisions | Part 1 and a dry-run TUI merged (CamCraftLabs#31) |
+| [`patch-id-check`](#patch-id-check) | Does a review still apply after the head moved? The PR's own diff between its two heads, by git patch-id and range-diff only: unchanged, changed or cannot-tell, as a label suggestion in a file | In review ([PR #150](https://github.com/mkinney/CamCraftLabs/pull/150); CamCraftLabs#117); shadow mode, nothing posted on CamCraft PRs; replay over 220 re-review transitions of merged CamCraft PRs: 1 unchanged, 114 changed, 105 cannot-tell (101 of them a merge of main with a hand-resolved conflict) |
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) | Live: [craftydevs.org/camcraft/labs/support/](https://craftydevs.org/camcraft/labs/support/) (evaluation build; CamCraftLabs#39, CamCraftLabs#88) |
 | [`support-status`](#support-status) | Where each post and machine stands, and how a user can help | Merged, part of the support page (CamCraftLabs#40) |
 | [`discord-bot`](#discord-bot) | Slash commands on Discord for the merged tools | All nine commands built, with the attachment download and a job queue; tested on this computer, not deployed: no Discord application exists yet (CamCraftLabs#44) |
@@ -188,6 +190,14 @@ cargo run --release -p offset-check -- run --cases lane/offset-check.toml --cata
 
 Nothing of CamCraftLabs#24 remains. Limits: a sketch is read for lines only (an arc is an error), and the rough passes of an adaptive pocket are checked to stay inside the offset region, not to touch it. The workflow is [`offset-check-lane.yml`](.github/workflows/offset-check-lane.yml). Decisions: [docs/decisions/24-offset-check.md](docs/decisions/24-offset-check.md), [docs/decisions/24-offset-check-pockets.md](docs/decisions/24-offset-check-pockets.md), [docs/decisions/24-offset-check-catalog.md](docs/decisions/24-offset-check-catalog.md).
 
+### schema-fingerprint
+
+Reads a CamCraft clone read-only, hashes the normalised shape of every saved project type that derives `Serialize` or `Deserialize`, and reports a shape change with no version bump or no migration fixture. The contract is `lane/schema-fingerprint.toml`; findings use the shared form of CamCraftLabs#34. The 20-merge replay is recorded in [docs/schema-fingerprint-replay.md](docs/schema-fingerprint-replay.md); method and limits are in [docs/schema-fingerprint.md](docs/schema-fingerprint.md).
+
+```sh
+cargo run --release -p schema-fingerprint -- replay --checkout <camcraft> --ref upstream/main --count 20 --format markdown
+```
+
 ### never-crash
 
 Property tests (`proptest`) and fuzz targets (`cargo-fuzz`) that feed degenerate input to CamCraft's public crates (mesh and STEP readers, regions, pocket and contour, post). The rule: a clean error or a valid result, never a panic or a hang. It is its own workspace in [`harness/never-crash`](harness/never-crash), and the nightly workflow runs it. Merged (CamCraftLabs#25). Targets and properties: [docs/never-crash.md](docs/never-crash.md).
@@ -247,6 +257,15 @@ Use your own library with [docs/bring-your-own-library.md](docs/bring-your-own-l
 ```sh
 cargo run --release -p review-card -- show <card dir>
 cargo run --release -p review-tui -- cards      # cards/ holds the built cards
+```
+
+### patch-id-check
+
+Does a review still apply after the head moved? A review is for a diff, not a commit hash: patch-id-check takes a PR with its two heads — the head a review was posted on and the current head — and answers unchanged, changed or cannot-tell with git's own `patch-id` and `range-diff` and nothing else, writing a label suggestion to a file. Shadow mode: nothing is posted on CamCraft PRs; the maintainer decides (CamCraftLabs#117). The replay over 220 re-review transitions of merged CamCraft PRs: 1 unchanged (a plain merge of main — class SAME), 114 changed, 105 cannot-tell, and no rebase between re-reviews at all. 101 of the cannot-tell hold a new merge of main that is not the merge git builds by itself (each one sampled is a hand-resolved conflict), which range-diff cannot see, so a person reads it. Full steps, limits, the label file and the replay table: [docs/patch-id-check.md](docs/patch-id-check.md).
+
+```sh
+cargo run -p patch-id-check -- check --repo <camcraft-clone> --old <reviewed-head> --new <current-head> --base <base-branch-commit> --out scratch/patch-id-check/suggestion.json
+cargo run -p patch-id-check -- replay --repo <camcraft-clone> --cases patch-id-check/replay-cases.jsonl --out scratch/patch-id-replay
 ```
 
 ### support-tiers
