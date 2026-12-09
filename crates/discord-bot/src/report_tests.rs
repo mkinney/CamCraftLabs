@@ -135,36 +135,40 @@ fn a_note_of_the_longest_accepted_length_keeps_the_link_and_the_warnings() {
     }
 }
 
+/// The answer for `post` on `machine` with four out-of-band mm numbers with 4 decimals and
+/// tester `?`, checked to fit with the link and the warnings.
+fn long_answer(app: &crate::App, post: &str, machine: &str, note: &str) -> String {
+    let opts = options(&[
+        ("post", json!(post)),
+        ("machine", json!(machine)),
+        ("x", json!(33.1234)),
+        ("y", json!(21.1234)),
+        ("bore", json!(11.1234)),
+        ("depth", json!(4.1234)),
+        ("units", json!("mm")),
+        ("notes", json!(note)),
+    ]);
+    let t = crate::cmd_report_reply::run(&app.report, &app.help.repo, "?", &opts).text;
+    for kept in ["support-report.yml", "safety certificate", "Advice, not a"] {
+        assert!(t.contains(kept), "{post} / {machine}: {kept} lost: {t}");
+    }
+    assert!(t.chars().count() <= 2000, "{post} / {machine}: {t}");
+    t
+}
+
 #[test]
 fn every_machine_and_post_keeps_the_link_and_the_warnings_without_a_note() {
-    // Long names, mm, four out-of-band numbers with 4 decimals and no note made the
-    // longest answers; the link and the warnings must still fit in one message.
+    // Long names and no note made the longest answers; they must still fit.
     let (app, _) = app_with(b"");
     let r = &app.report;
     let mut rows_left_out = 0;
     for m in &r.machines {
         for (post, _) in &r.posts {
-            let opts = options(&[
-                ("post", json!(post)),
-                ("machine", json!(m.model)),
-                ("x", json!(33.1234)),
-                ("y", json!(21.1234)),
-                ("bore", json!(11.1234)),
-                ("depth", json!(4.1234)),
-                ("units", json!("mm")),
-            ]);
-            let t = crate::cmd_report_reply::run(r, &app.help.repo, "?", &opts).text;
-            assert!(t.contains("/issues/new?template=support-report.yml"), "{t}");
-            assert!(t.contains("not a safety certificate"), "{t}");
-            assert!(t.contains("Advice, not a guarantee"), "{t}");
-            assert!(t.chars().count() <= 2000, "{post} / {}: {t}", m.model);
+            let t = long_answer(&app, post, &m.model, "");
             if t.contains(crate::cmd_report_reply::ROWS_LEFT_OUT) {
                 rows_left_out += 1;
                 assert!(!t.contains("(nominal "), "{t}");
-                assert!(
-                    t.contains("length%20X%2033.1234"),
-                    "the link keeps the rows: {t}"
-                );
+                assert!(t.contains("length%20X%2033.1234"), "link keeps rows: {t}");
             }
         }
     }
@@ -173,6 +177,31 @@ fn every_machine_and_post_keeps_the_link_and_the_warnings_without_a_note() {
     assert!(rows_left_out < r.machines.len() * r.posts.len());
     // the real run keeps its rows
     assert!(!four(&app, REAL).contains(crate::cmd_report_reply::ROWS_LEFT_OUT));
+}
+
+#[test]
+fn every_machine_and_post_keeps_the_link_and_the_warnings_with_a_long_note() {
+    // The longest note the form accepts (500 characters, each one percent-encoded to nine)
+    // with the long names: the note and the rows leave the answer, and the one line that
+    // says so must not push the ADVICE line out again.
+    let (app, _) = app_with(b"");
+    let note = "\u{20ac}".repeat(500);
+    let mut both_left_out = 0;
+    for m in &app.report.machines {
+        for (post, _) in &app.report.posts {
+            let t = long_answer(&app, post, &m.model, &note);
+            assert!(!t.contains("%E2%82%AC"), "the note is not in the link: {t}");
+            if t.contains(crate::cmd_report_reply::ROWS_AND_NOTE_LEFT_OUT) {
+                both_left_out += 1;
+                assert!(!t.contains(crate::cmd_report_reply::ROWS_LEFT_OUT), "{t}");
+                assert!(!t.contains(crate::cmd_report_reply::NOTE_LEFT_OUT), "{t}");
+                assert!(!t.contains("(nominal "), "{t}");
+            } else {
+                assert!(t.contains(crate::cmd_report_reply::NOTE_LEFT_OUT), "{t}");
+            }
+        }
+    }
+    assert!(both_left_out > 0);
 }
 
 #[test]

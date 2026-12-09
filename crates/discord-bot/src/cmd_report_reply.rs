@@ -19,6 +19,11 @@ pub const NOTE_LEFT_OUT: &str =
 pub const ROWS_LEFT_OUT: &str =
     "The four rows did not fit here; they are in the Notes of the filled-in form.";
 
+/// Said in place of both lines above when the rows and the note were both left out: one
+/// short line, so that it cannot push the answer back over the limit.
+pub const ROWS_AND_NOTE_LEFT_OUT: &str =
+    "Rows and note did not fit: rows are in the form's Notes; add your note there.";
+
 /// What one answer is about: the report data, the form's repository, the reporter, the
 /// machine, the post and its pinned hash, and the grade.
 struct Answer<'a> {
@@ -34,7 +39,8 @@ struct Answer<'a> {
 impl Answer<'_> {
     /// The answer text with `user_note` in the link (an empty note leaves it out);
     /// `left_out` adds the line that says the note was left out; `rows` false replaces
-    /// the per-row lines with [`ROWS_LEFT_OUT`].
+    /// the per-row lines with [`ROWS_LEFT_OUT`]; both together give the one line
+    /// [`ROWS_AND_NOTE_LEFT_OUT`].
     fn text(&self, user_note: &str, left_out: bool, rows: bool) -> String {
         let (r, g) = (self.r, self.g);
         let notes = r.notes_text(self.post_name, &self.machine.model, g, user_note);
@@ -53,7 +59,11 @@ impl Answer<'_> {
             r.part, self.post_name, self.machine.model, g.units
         );
         if !rows {
-            text.push_str(ROWS_LEFT_OUT);
+            text.push_str(if left_out {
+                ROWS_AND_NOTE_LEFT_OUT
+            } else {
+                ROWS_LEFT_OUT
+            });
             text.push('\n');
         }
         let shown = if rows { g.results.as_slice() } else { &[] };
@@ -76,7 +86,7 @@ impl Answer<'_> {
         }
         text.push_str(&format!("The bands propose {}.\n", g.tier));
         text.push_str(&format!("Report form, filled in: {link}\n"));
-        if left_out {
+        if left_out && rows {
             text.push_str(NOTE_LEFT_OUT);
             text.push('\n');
         }
