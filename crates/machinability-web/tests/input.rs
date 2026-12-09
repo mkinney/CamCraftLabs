@@ -163,6 +163,36 @@ fn an_unknown_length_unit_is_refused() {
     }
 }
 
+const RADIAN_UNIT: &str = "( NAMED_UNIT(*) PLANE_ANGLE_UNIT() SI_UNIT($,.RADIAN.) );";
+
+/// Many CAD exporters write a degree angle unit; it is not a length unit and must not refuse
+/// the file, whether it comes before or after the length unit.
+#[test]
+fn a_degree_angle_unit_is_not_a_length_unit() {
+    let mm = part("deep_hole");
+    let degree = "( CONVERSION_BASED_UNIT('DEGREE',#900001) NAMED_UNIT(#900002) PLANE_ANGLE_UNIT() );\n\
+                  #900001 = PLANE_ANGLE_MEASURE_WITH_UNIT(PLANE_ANGLE_MEASURE(0.0174532925199433),#900003);\n\
+                  #900002 = DIMENSIONAL_EXPONENTS(0.,0.,0.,0.,0.,0.,0.);\n\
+                  #900003 = ( NAMED_UNIT(*) PLANE_ANGLE_UNIT() SI_UNIT($,.RADIAN.) );";
+    let after = mm.replace(RADIAN_UNIT, degree);
+    assert_ne!(mm, after, "the angle unit entity was not found");
+    let before = after.replacen("DATA;", &format!("DATA;\n#900004 = {degree}"), 1);
+    for text in [&after, &before] {
+        assert_eq!(step::unit_scale(text), Ok(1.0));
+        assert_eq!(answer(text, "")["ok"], true);
+    }
+    let inch = after.replace(
+        MM_UNIT,
+        "( CONVERSION_BASED_UNIT('INCH',#1) LENGTH_UNIT() NAMED_UNIT(*) )",
+    );
+    assert_eq!(step::unit_scale(&inch), Ok(25.4));
+    let inch_before = before.replace(
+        MM_UNIT,
+        "( CONVERSION_BASED_UNIT('INCH',#1) LENGTH_UNIT() NAMED_UNIT(*) )",
+    );
+    assert_eq!(step::unit_scale(&inch_before), Ok(25.4));
+}
+
 #[test]
 fn an_open_shell_is_refused() {
     let text = part("deep_hole").replacen("CLOSED_SHELL", "OPEN_SHELL", 1);

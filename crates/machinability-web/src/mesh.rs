@@ -191,6 +191,8 @@ pub fn mesh_face(
     tol: f64,
 ) -> Result<FaceMesh, String> {
     let (pu, pv) = chart.periods();
+    // The 3D loops kept, in step with `uv_loops` (a loop under 3 points is dropped from both).
+    let mut kept: Vec<&Vec<V>> = Vec::new();
     let mut uv_loops: Vec<Vec<(f64, f64)>> = Vec::new();
     for lp in loops {
         let mut out: Vec<(f64, f64)> = Vec::with_capacity(lp.len());
@@ -214,6 +216,7 @@ pub fn mesh_face(
             }
         }
         if out.len() >= 3 {
+            kept.push(lp);
             uv_loops.push(out);
         }
     }
@@ -247,10 +250,7 @@ pub fn mesh_face(
         }
         Ok::<_, String>(h)
     };
-    for (li, lp) in loops.iter().enumerate() {
-        let (Some(uvs), Some(sc)) = (uv_loops.get(li), scaled.get(li)) else {
-            continue;
-        };
+    for ((lp, uvs), sc) in kept.iter().zip(&uv_loops).zip(&scaled) {
         let mut handles = Vec::with_capacity(lp.len());
         for ((p, q), s) in lp.iter().zip(uvs).zip(sc) {
             handles.push(insert(&mut cdt, *s, *p, *q)?);

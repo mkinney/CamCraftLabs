@@ -31,8 +31,14 @@ pub fn unit_scale(text: &str) -> Result<f64, String> {
     let up = text.to_ascii_uppercase();
     let compact: String = up.chars().filter(|c| !c.is_whitespace()).collect();
     // A conversion-based unit (inch) names the unit; its factor is itself given in mm, so the
-    // SI unit inside it must not be read as the file's unit.
-    if let Some(at) = compact.find("CONVERSION_BASED_UNIT(") {
+    // SI unit inside it must not be read as the file's unit. Only a conversion-based unit in a
+    // LENGTH_UNIT entity counts: a degree angle unit (PLANE_ANGLE_UNIT) is not a length unit.
+    for (at, _) in compact.match_indices("CONVERSION_BASED_UNIT(") {
+        let start = compact[..at].rfind(';').map_or(0, |i| i + 1);
+        let end = compact[at..].find(';').map_or(compact.len(), |i| at + i);
+        if !compact[start..end].contains("LENGTH_UNIT(") {
+            continue;
+        }
         let rest = &compact[at + "CONVERSION_BASED_UNIT(".len()..];
         return if rest.starts_with("'INCH'") {
             Ok(25.4)
