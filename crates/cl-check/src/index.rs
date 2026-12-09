@@ -1,8 +1,10 @@
-//! Indexed tilt-head 3+2 work: the tool axis that the rotary words of a
-//! posted program set, and the rotation that takes the part into the tool
-//! frame, where the 3-axis drop-cutter check runs unchanged. Source: our own
-//! design; the rotary axes and their order come from the machine in the
-//! CamCraft project, and the rotation is the standard rotation-matrix form
+//! Indexed 3+2 work on a tilt-head, or on one part-turning 4th axis
+//! (CamCraftLabs#129): the tool axis that the rotary words of a posted
+//! program set, the part-frame point of a table program's machine position,
+//! and the rotation that takes the part into the tool frame, where the
+//! 3-axis drop-cutter check runs unchanged. Source: our own design; the
+//! rotary axes and their order come from the machine in the CamCraft
+//! project, and the rotation is the standard rotation-matrix form
 //! (Rodrigues) from any linear-algebra text.
 
 use serde_json::Value;

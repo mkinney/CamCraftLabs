@@ -2,6 +2,6 @@
   "case": "multiaxis/wrapped",
   "camcraft_commit": "bd6c63e61c8f56f9f9a2bfff4d67046f072c57c1",
   "oracle": "OpenCAMLib 2023.1.11",
-  "note": "Pending the first lane run.",
+  "note": "Reviewed clean run (pilot/clcheck/results/table-catalog.txt): the posted NC path and CamCraft's CL path have no finding. The deepest NC sample is 0.0056 mm and the deepest CL sample 0.0050 mm below the drop-cutter Z, inside the 0.010 mm gouge tolerance. An empty list means every finding of a later run is untriaged.",
   "findings": []
 }
