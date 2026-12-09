@@ -154,3 +154,19 @@ fn a_finding_carries_the_checked_page() {
     );
     assert_eq!(h.finding.why.source.page, Some(312));
 }
+
+#[test]
+fn the_docs_checklist_names_every_rule_that_cites_a_book() {
+    let docs = include_str!("../../../docs/machinability.md");
+    let section = docs
+        .split("### Checking the sources")
+        .nth(1)
+        .unwrap_or_else(|| panic!("docs/machinability.md has no source checklist"));
+    let r = rules().unwrap_or_else(|e| panic!("{e}"));
+    for id in book_rules(&r) {
+        assert!(
+            section.contains(&format!("| {id} |")),
+            "{id} is not in the checklist"
+        );
+    }
+}
