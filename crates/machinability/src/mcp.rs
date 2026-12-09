@@ -78,11 +78,11 @@ fn error(id: Value, code: i64, message: &str) -> String {
 fn tool_def() -> Value {
     json!({
         "name": "analyze_part",
-        "description": "Rate how easy a part is to mill on a 3-axis mill. Reads a STEP file (or a reader .json) and returns a score, a verdict, the setups and findings (what, where, why, severity, suggestions, rule id).",
+        "description": "Rate how easy a part is to mill on a 3-axis mill. Reads a STEP file, a SolidCraft design (.solidcraft, .sc, through SolidCraft headless) or a reader .json, and returns a score, a verdict, the setups and findings (what, where, why, severity, suggestions, rule id).",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "path": { "type": "string", "description": "Path of a .step or .stp file" },
+                "path": { "type": "string", "description": "Path of a .step, .stp, .solidcraft or .sc file (or a reader .json)" },
                 "directions": { "description": "Tool directions: \"6\" (default), \"3axis\", \"3+2\", or a list such as [\"+z\", \"-x\"]", "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
                 "tool_min_radius": { "type": "number", "description": "Smallest tool radius in mm (default 1.0)" },
                 "stock": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "Stock size X, Y, Z in mm" },
