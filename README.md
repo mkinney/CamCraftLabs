@@ -24,7 +24,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) | Live: [craftydevs.org/camcraft/labs/support/](https://craftydevs.org/camcraft/labs/support/) (evaluation build; CamCraftLabs#39, CamCraftLabs#88) |
 | [`support-status`](#support-status) | Where each post and machine stands, and how a user can help | Merged, part of the support page (CamCraftLabs#40) |
 | [`discord-bot`](#discord-bot) | Slash commands on Discord for the merged tools | All eight commands built, with the attachment download and a job queue; tested on this computer, not deployed: no Discord application exists yet (CamCraftLabs#44) |
-| [`graphify-import`](#graphify-import) | Reads a local graphify code graph and links ncfacts to the code that names them | Reader, linker and queries (`emits`, `touches`); kb links remain (CamCraftLabs#58) |
+| [`graphify-import`](#graphify-import) | Reads a local graphify code graph and links ncfacts, and the documents of a local kb, to the code that names them | Reader, linker, queries (`emits`, `touches`) and kb links (CamCraftLabs#58) |
 | [`camcraft-nclint`, `camcraft-ncfacts`](docs/fold-in.md) | The fold-in form of `nc-lint` and `ncfacts`: two libraries that are copied into CamCraft's `crates/`, and a CI job that does the copy into a CamCraft clone and runs check, clippy and tests there | Merged when PR for CamCraftLabs#10 lands; see the [fold-in guide](docs/fold-in.md) |
 | [Model ranking by swarm role](docs/models/2026-12-06/README.md) | Which model fits which CamCraft swarm role: score 0-100, cost and time per task for 16 models in 9 roles, a recommended model and a cheap alternative per role, local models, and a [method](docs/models/2026-12-06/method.md) with scripts to rerun it. Information for choosing models, not a trust rule | Published 2026-12-06 (CamCraftLabs#61) |
 
@@ -296,6 +296,7 @@ cargo run -p graphify-import -- check <graphify-out>
 cargo run -p graphify-import -- link --graph <graphify-out> --facts data/ncfacts [--control haas-ngc-mill]
 cargo run -p graphify-import -- emits G83 --graph <graphify-out> --facts data/ncfacts   # which code names this fact
 cargo run -p graphify-import -- touches <node-id|label> --graph <graphify-out> --facts data/ncfacts   # which facts this node names
+cargo run -p graphify-import -- kb --graph <graphify-out> --kb <kb-dir>   # which code nodes the documents of a local kb name
 ```
 
 ## Words and acronyms
@@ -314,7 +315,7 @@ cargo run -p graphify-import -- touches <node-id|label> --graph <graphify-out> -
 | Golden | A stored, reviewed output file that a test compares with new output |
 | Gouge | A cut into the finished part that should not happen |
 | GPL, LGPL | Copyleft open-source licences: code under them that is copied or linked brings their terms with it. We only run such tools as separate programs |
-| graphify | A tool that builds a graph of a code repository (files, functions, calls, concepts) in a local `graphify-out/` folder. `graphify-import` reads that graph and links it to ncfacts and, later, to a kb. The graph is local input, never published |
+| graphify | A tool that builds a graph of a code repository (files, functions, calls, concepts) in a local `graphify-out/` folder. `graphify-import` reads that graph and links it to ncfacts and to the documents of a local kb. The graph is local input, never published |
 | kb | A library of manuals and other documents with search, from which ncfacts are taken. A user's own kb stays on the user's computer |
 | MCP | Model Context Protocol: the interface that agents use to drive CamCraft without its window |
 | MSRV | Minimum supported Rust version (1.95, the same as CamCraft) |
