@@ -7,7 +7,8 @@ use serde_json::{Map, Value};
 
 use crate::Error;
 
-/// The one format version we read, as the optional `format_version` marker.
+/// The one graph schema version we read: the `graph.schema_version` marker
+/// written by graphify v0.9.129.
 pub const SUPPORTED_FORMAT: i64 = 1;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -65,15 +66,20 @@ fn id_of(v: &Value) -> Option<String> {
 }
 
 fn check_marker(root: &Map<String, Value>) -> Result<(), Error> {
-    let marker = root
-        .get("format_version")
-        .or_else(|| root.get("graph").and_then(|g| g.get("format_version")));
-    match marker {
-        None => Ok(()),
+    let graph = root
+        .get("graph")
+        .and_then(Value::as_object)
+        .ok_or_else(|| {
+            bad("graph has no `graph` object with the graphify `schema_version` marker")
+        })?;
+    match graph.get("schema_version") {
         Some(v) if v.as_i64() == Some(SUPPORTED_FORMAT) => Ok(()),
         Some(v) => Err(bad(format!(
-            "unknown graph format_version {v}; this reader reads version {SUPPORTED_FORMAT}"
+            "unknown graph schema_version {v}; this reader reads version {SUPPORTED_FORMAT}"
         ))),
+        None => Err(bad(
+            "graph has no `graph.schema_version` marker; this reader reads version 1",
+        )),
     }
 }
 
@@ -85,7 +91,6 @@ pub fn parse(text: &str) -> Result<Graph, Error> {
     let Value::Object(root) = root else {
         return Err(bad("graph is not a JSON object"));
     };
-    check_marker(&root)?;
     let nodes_v = root
         .get("nodes")
         .and_then(Value::as_array)
@@ -141,6 +146,7 @@ pub fn parse(text: &str) -> Result<Graph, Error> {
             confidence: opt_string(o, "confidence"),
         });
     }
+    check_marker(&root)?;
     Ok(Graph { nodes, edges })
 }
 

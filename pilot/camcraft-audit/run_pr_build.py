@@ -314,11 +314,12 @@ def summary(record):
                 lines.append(f"  {tool}: ERROR {a['error']}")
                 continue
             found = a["findings"]
-            more = f" ({a['count'] - len(found)} more over the 200 cap)" if a["count"] > len(found) else ""
+            more = (f" ({a['count'] - len(found)} more than this record holds)"
+                    if a["count"] > len(found) else "")
             lines.append(f"  {tool}: {a['count']} finding(s){more}")
             for f in found:
                 where = f["file"] or ""
-                if f["line"]:
+                if f["line"] is not None:
                     where += f":{f['line']}"
                 lines.append(f"    {f['rule_id']} [{f['severity']}] {f['what']}"
                              + (f" ({where})" if where else ""))
