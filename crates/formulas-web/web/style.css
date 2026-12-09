@@ -1,0 +1,24 @@
+/* Plain styles for formulas web (CamCraftLabs#88). No external fonts, images or scripts. */
+body { font: 16px/1.5 system-ui, sans-serif; margin: 0; color: #1b1b1b; background: #fafafa; }
+main { max-width: 52rem; margin: 0 auto; padding: 1rem; }
+h1 { margin-bottom: 0.25rem; }
+.lead { margin-top: 0; }
+.privacy { background: #e8f3e8; border-left: 4px solid #2f7d32; padding: 0.5rem 0.75rem; }
+label { display: block; font-weight: 600; margin: 0.75rem 0 0.25rem; }
+select, input, button { font: inherit; }
+select { max-width: 100%; }
+input { width: 14rem; max-width: 100%; box-sizing: border-box; }
+.relation { font-family: ui-monospace, monospace; }
+.valid, .cite { font-size: 0.92rem; }
+.buttons { margin-top: 0.75rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+button { padding: 0.4rem 0.9rem; cursor: pointer; }
+#results { border-collapse: collapse; }
+#results th { text-align: left; font-weight: 600; padding: 0.25rem 1rem 0.25rem 0; }
+#results td.value { font-family: ui-monospace, monospace; text-align: right; padding: 0.25rem 0.5rem; }
+footer { border-top: 1px solid #ccc; margin-top: 2rem; font-size: 0.9rem; color: #444; }
+@media (prefers-color-scheme: dark) {
+  body { background: #161616; color: #e6e6e6; }
+  .privacy { background: #1c2e1d; }
+  footer { color: #bbb; border-color: #444; }
+  a { color: #8ab4ff; }
+}

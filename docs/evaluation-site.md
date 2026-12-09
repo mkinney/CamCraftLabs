@@ -31,11 +31,14 @@ With the restricted CI key the target is only `<user>@<host>:` and the flag `--r
 |---|---|---|
 | index | computed tables of the web tools (three groups) with status, issues, merged PRs and open "Done means" items | README, `gh`, `scripts/site/tools.toml` |
 | `nclint-web/` | live: nc-lint as WebAssembly | `crates/nclint-web` |
+| `formulas-web/` | live: the published formulas as a calculator (WebAssembly), each with relation, valid range, source and page; no input has a default value | `crates/formulas-web`, `data/formulas/`, `data/refs/` |
 | `machinability/` | live: STEP reader and machinability as WebAssembly, 3D view | `crates/machinability-web` |
 | `support/` | static: support tiers, status and help asks of each CamCraft post, with filters (`filter.js`) | `support/build_page.py --site`, `data/support/` ([decision](decisions/88-support-page.md)) |
 
 Publishing is OK'd for every Labs evaluation page under `camcraft/labs/` ([decision](decisions/88-publishing-ok.md)). Deploy the `support` folder before an index that links it.
 
-Remains: a live page for each further tool that has a browser build (`formulas`, `machinability` as WebAssembly if a small step), each as its own slice. A tool joins the index when its `tools.toml` entry has `web = true`.
+A further tool joins the site when it has a browser build: its page folder, one `--live` line in `build.sh` and a `tools.toml` entry with `web = true` (a test checks that `build.sh` builds a page for every web tool). Both candidates that CamCraftLabs#88 named (`formulas`, `machinability`) have their page now.
+
+Build one page alone: `sh crates/formulas-web/build.sh` (then `node crates/formulas-web/web/test.mjs target/formulas-web`), and the same for `nclint-web` and `machinability-web`.
 
 Every page says "Labs evaluation build - not a released tool" and names the build commit. `scripts/site/check_site.py` fails the build when a link breaks, a page lacks the banner or the commit, a script loads from outside, or a text file holds a home path, an e-mail address, a `user@host:` target or a host name other than `github.com`. A bare dotted name is a host name in prose unless it ends in a file extension (`.nc`, ...) or is exactly the name of a CamCraft post or machine file listed in `data/support/` (any other `x.cps` or `x.mch` is a host). A whole page is checked this way, inline `<script>` and `<style>` included. Only in `.js`, `.mjs` and `.css` files is a bare name a host when it ends in a real top-level domain, because `object.member` is code there.

@@ -87,6 +87,15 @@ row = "refs, formulas"
 group = "facts"
 issues = [20]
 
+# The browser calculator of the formulas crate (crates/formulas-web). Its own row, as nclint-web
+# has its own row next to nc-lint.
+[[tool]]
+id = "formulas-web"
+row = "formulas-web"
+group = "facts"
+web = true
+issues = [20, 88]
+
 [[tool]]
 id = "machinability"
 row = "machinability"
