@@ -15,6 +15,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`nc-sim`](#nc-sim) | Data-driven simulator of an NC control; first machine Tormach 770MX | Step 1 merged. Steps 2 to 5 remain (CamCraftLabs#46) |
 | [`cl-check`](#cl-check) | Independent gouge check of 3-axis toolpaths | Pilot merged ([report](docs/clcheck-report.md)). Tilt-head 3+2 indexed OpenCAMLib lane and lathe (`cl-check lathe`) merged (CamCraftLabs#22). Simultaneous 4/5-axis (`cl-check multiaxis`, parry3d): first slice merged; catalog cases, project shapes, triage, table-table proof, seeded faults and the fold-in crate `camcraft-clcheck` in review (CamCraftLabs#23, #95) |
 | [`offset-check`](#offset-check) | Independent check of CamCraft's 2D offsets against Clipper2 and i_overlay | Slot case, hard cases, seeded faults and first-part pocket merged; all `2d/*` catalog cases, sketch fixtures and the shared findings form in review (CamCraftLabs#24) |
+| [`schema-fingerprint`](#schema-fingerprint) | Hashes the shape of CamCraft's saved project types and flags a change with no version bump or migration fixture | Command, manifest, shared findings and 20-merge replay recorded; CI lane added (CamCraftLabs#116) |
 | [`never-crash`](#never-crash) | Property and fuzz tests for CamCraft's never-crash rule | Merged, runs nightly (CamCraftLabs#25) |
 | [`mutation-check`](#mutation-check) | Asks whether the tests of a CamCraft PR would notice a wrong changed line | Merged (CamCraftLabs#55) |
 | [`hygiene`](#hygiene) | Links, spelling, licences, advisories and semver checks over a CamCraft ref | Merged, with a [baseline report](docs/hygiene-baseline.md) (CamCraftLabs#56) |
@@ -188,6 +189,14 @@ cargo run --release -p offset-check -- run --cases lane/offset-check.toml --cata
 ```
 
 Nothing of CamCraftLabs#24 remains. Limits: a sketch is read for lines only (an arc is an error), and the rough passes of an adaptive pocket are checked to stay inside the offset region, not to touch it. The workflow is [`offset-check-lane.yml`](.github/workflows/offset-check-lane.yml). Decisions: [docs/decisions/24-offset-check.md](docs/decisions/24-offset-check.md), [docs/decisions/24-offset-check-pockets.md](docs/decisions/24-offset-check-pockets.md), [docs/decisions/24-offset-check-catalog.md](docs/decisions/24-offset-check-catalog.md).
+
+### schema-fingerprint
+
+Reads a CamCraft clone read-only, hashes the normalised shape of every saved project type that derives `Serialize` or `Deserialize`, and reports a shape change with no version bump or no migration fixture. The contract is `lane/schema-fingerprint.toml`; findings use the shared form of CamCraftLabs#34. The 20-merge replay is recorded in [docs/schema-fingerprint-replay.md](docs/schema-fingerprint-replay.md); method and limits are in [docs/schema-fingerprint.md](docs/schema-fingerprint.md).
+
+```sh
+cargo run --release -p schema-fingerprint -- replay --checkout <camcraft> --ref upstream/main --count 20 --format markdown
+```
 
 ### never-crash
 
