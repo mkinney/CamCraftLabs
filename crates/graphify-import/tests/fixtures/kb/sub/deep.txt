@@ -1,0 +1,3 @@
+Deep-hole notes (invented, for the tests).
+
+The G83 cycle takes a Q word. M30 ends the program.
