@@ -1996,6 +1996,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "schema-fingerprint"
+version = "0.1.0"
+dependencies = [
+ "findings",
+ "serde",
+ "serde_json",
+ "sha2",
+ "toml",
+]
+
+[[package]]
 name = "scopeguard"
 version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
