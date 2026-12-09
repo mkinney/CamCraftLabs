@@ -48,7 +48,7 @@ def main():
         lines[line - 1] = lines[line - 1].replace(old, new, 1)
         nc = os.path.join(out, fid + ".nc")
         open(nc, "w").write("\n".join(lines))
-        lint = subprocess.run([BIN, "lint", "--rules", os.path.join(ROOT, "rules", rules + ".toml"), nc],
+        lint = subprocess.run([BIN, "lint", "--rules", os.path.join(ROOT, "rules", "generated", rules + ".toml"), nc],
                               capture_output=True, text=True).stdout
         cmd = ("docker exec -i %s sh -c 'cat > /tmp/f.nc; seq 1 30 | sed \"s/.*/T& P& D0 Z0/\" > /tmp/t.tbl; "
                "rs274 -t /tmp/t.tbl -n 0 -g /tmp/f.nc 2>&1 </dev/null'" % container)

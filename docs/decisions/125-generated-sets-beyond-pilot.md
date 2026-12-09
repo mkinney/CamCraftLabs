@@ -9,7 +9,9 @@
 - Extend the generator with set-level `dialect` and `keywords` so generated Heidenhain and other non-default tokenization sets reproduce their hand-written behavior.
 - Regenerate the fold-in crate's JSON copies from the generated TOML. The JSON schema does not carry the generator's internal `from_facts` list, so the parity test removes that field before comparison and still checks that both engines return the same findings.
 - Add only individual claims that named generated rules rest on, restated in our own words with their public source and page. This adds 51 claims across Grbl, grblHAL, Heidenhain TNC 640, LinuxCNC, Mach4, Sinumerik 840D and TinyG; Sinumerik 810M and PathPilot needed no new claim.
-- Finish all remaining #125 items in this PR. No split is needed: the work is one coherent change to generator support, generated specs and rules, retirement pointers, tests and the generated lane.
+- Finish the remaining code items of #125 in this PR: the work is one coherent change to generator support, generated specs and rules, retirement pointers, tests and the generated lane.
+- This PR refers to #125 and does not close it. #125 stays open because it also tracks the database-right question in section e of the ncfacts audit, which needs the owner and has no other issue (review of PR #152 at 3e44b7c, BLOCKER 1).
+- The pilot scripts (`pilot/run-pilot.py`, `pilot/seeded-faults.py`, `pilot/controls/seeded-faults.py`) lint with `rules/generated`, so a retired pointer cannot make them report zero findings.
 
 **Why.**
 
