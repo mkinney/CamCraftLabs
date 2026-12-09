@@ -178,6 +178,29 @@ fn b1_a_path_module_test_is_still_matched() {
 }
 
 #[test]
+fn b1_a_new_module_test_is_not_matched_to_another_module() {
+    // Final review B1: the PR adds `src/b_tests.rs`, which the base does not
+    // compile. The only `::same` line is `a_tests::same` (ok); before the fix
+    // the suffix fallback took it and reported a false PIN-02.
+    let base_dir = setup("new-module-dup", |r| common::fixture_new_module(r, "same"));
+    let json = check(&base_dir);
+    assert_eq!(json["outcome"], "needs-look");
+    let tests = json["groups"][0]["tests"].as_array().unwrap();
+    assert_eq!(tests.len(), 1);
+    assert_eq!(tests[0][0], "b_tests::same");
+    assert_eq!(tests[0][1], "not-found");
+    let _ = std::fs::remove_dir_all(&base_dir);
+    // Control: the same fixture with a unique name gives the same answer.
+    let base_dir = setup("new-module-unique", |r| {
+        common::fixture_new_module(r, "pins_new")
+    });
+    let json = check(&base_dir);
+    assert_eq!(json["outcome"], "needs-look");
+    assert_eq!(json["groups"][0]["tests"][0][1], "not-found");
+    let _ = std::fs::remove_dir_all(&base_dir);
+}
+
+#[test]
 fn s1_a_shared_helper_runs_the_whole_package() {
     let base_dir = setup("shared-helper", fixture_shared_helper);
     let json = check(&base_dir);

@@ -143,8 +143,8 @@ fn outcomes_match_by_full_name_and_refuse_ambiguity() {
         compile_error: false,
         seconds: 0,
     };
-    let names: Vec<String> = ["a_tests::same", "b_tests::same", "c", "d", "same", "e::dup"]
-        .map(String::from)
+    let names: Vec<(String, bool)> = ["a_tests::same", "b_tests::same", "c", "d", "same", "e::dup"]
+        .map(|n| (n.to_string(), true))
         .to_vec();
     let got = outcomes(&names, &run);
     assert_eq!(got[0].1, TestOutcome::Passed);
@@ -175,7 +175,10 @@ fn a_path_module_test_matches_by_unique_suffix() {
         compile_error: false,
         seconds: 0,
     };
-    let names = ["machining2d::contour_run_side_tests::a_run".to_string()];
+    let names = [(
+        "machining2d::contour_run_side_tests::a_run".to_string(),
+        true,
+    )];
     let got = outcomes(&names, &run);
     assert_eq!(got[0].1, TestOutcome::Failed);
     // Two lines with the same function name: ambiguous, a human look — the
@@ -196,8 +199,33 @@ fn a_path_module_test_matches_by_unique_suffix() {
         compile_error: false,
         seconds: 0,
     };
-    let got = outcomes(&["x::same".to_string()], &two);
+    let got = outcomes(&[("x::same".to_string(), true)], &two);
     assert_eq!(got[0].1, TestOutcome::NotFound);
+}
+
+#[test]
+fn a_test_file_the_pr_adds_gets_no_suffix_match() {
+    // Final review B1: a new `src/b_tests.rs` is not compiled on the base (its
+    // `mod` line is in a non-test file), so the only line ending in `::same`
+    // is another module's test. It must not stand in for the named test.
+    let run = GroupRun {
+        ran: true,
+        lines: vec![TestLine {
+            name: "a_tests::same".to_string(),
+            result: "ok".to_string(),
+        }],
+        build_error: None,
+        compile_error: false,
+        seconds: 0,
+    };
+    let got = outcomes(&[("b_tests::same".to_string(), false)], &run);
+    assert_eq!(got[0].1, TestOutcome::NotFound);
+    // The same line for a file the base has: the #[path] fallback still holds.
+    let got = outcomes(&[("b_tests::same".to_string(), true)], &run);
+    assert_eq!(got[0].1, TestOutcome::Passed);
+    // An exact line is found for a new file too.
+    let got = outcomes(&[("a_tests::same".to_string(), false)], &run);
+    assert_eq!(got[0].1, TestOutcome::Passed);
 }
 
 #[test]

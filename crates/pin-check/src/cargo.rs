@@ -314,11 +314,15 @@ pub enum TestOutcome {
 /// function's own name (a `#[path]` module can make the layout's path wrong).
 /// The first of several candidates is never taken — that was the B1 false
 /// not-pin. A name with no or several candidates is NotFound: a human look.
-pub fn outcomes(names: &[String], run: &GroupRun) -> Vec<(String, TestOutcome)> {
+/// Each name carries `on_base`: whether its file exists on the base commit.
+/// A file the PR adds gets no suffix fallback: its `mod` line lives in a
+/// non-test file that is not applied, so on the base the module is not
+/// compiled and a suffix line is another module's test (the false PIN-02).
+pub fn outcomes(names: &[(String, bool)], run: &GroupRun) -> Vec<(String, TestOutcome)> {
     names
         .iter()
-        .map(|name| {
-            let outcome = match_line(name, &run.lines)
+        .map(|(name, on_base)| {
+            let outcome = match_line(name, &run.lines, *on_base)
                 .map(|line| match line.result.as_str() {
                     "ok" => TestOutcome::Passed,
                     "FAILED" => TestOutcome::Failed,
@@ -331,14 +335,18 @@ pub fn outcomes(names: &[String], run: &GroupRun) -> Vec<(String, TestOutcome)> 
 }
 
 /// The run line of a named test: the line whose name is it (one only), else —
-/// when none carries it — the unique line ending with the function's own name.
-fn match_line<'a>(name: &str, lines: &'a [TestLine]) -> Option<&'a TestLine> {
+/// when none carries it and the file exists on the base — the unique line
+/// ending with the function's own name.
+fn match_line<'a>(name: &str, lines: &'a [TestLine], suffix_ok: bool) -> Option<&'a TestLine> {
     let exact: Vec<&TestLine> = lines.iter().filter(|l| l.name == name).collect();
     if exact.len() > 1 {
         return None;
     }
     if let [one] = exact.as_slice() {
         return Some(one);
+    }
+    if !suffix_ok {
+        return None;
     }
     // No exact line: the function name is the last segment of the named
     // test's full name. A bare name has no such segment to try.

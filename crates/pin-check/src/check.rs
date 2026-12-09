@@ -52,6 +52,9 @@ pub enum GroupVerdict {
 pub struct NamedTest {
     pub file: String,
     pub name: String,
+    /// The file exists on the base commit (else the PR adds it).
+    #[serde(default)]
+    pub on_base: bool,
 }
 
 /// One cargo run's report.
@@ -124,6 +127,7 @@ pub fn run(opts: &Options) -> Result<PrReport, String> {
     // add or alter a test function.
     let mut applied: Vec<(String, Vec<u8>)> = Vec::new(); // file, head bytes
     let mut named: Vec<(String, Vec<String>)> = Vec::new(); // file -> test names
+    let mut on_base: Vec<String> = Vec::new(); // test files the base has
     for ch in &changes {
         if !rustsrc::is_test_file(&ch.new) && !rustsrc::is_test_data(&ch.new) {
             continue;
@@ -141,6 +145,9 @@ pub fn run(opts: &Options) -> Result<PrReport, String> {
             } else {
                 None
             };
+            if base_src.is_some() {
+                on_base.push(ch.new.clone());
+            }
             let names = rustsrc::named_tests(base_src.as_deref(), &head_src);
             if !names.is_empty() {
                 named.push((ch.new.clone(), names));
@@ -177,25 +184,17 @@ pub fn run(opts: &Options) -> Result<PrReport, String> {
         let (pkg_dir, target) = cargo::target_of(file)
             .ok_or_else(|| format!("PR #{}: cannot map {file} to a cargo target", opts.pr))?;
         let target = cargo::run_target(&opts.scratch, &pr_info.head, &pkg_dir, file, target)?;
+        let new_tests = names.iter().map(|n| NamedTest {
+            file: file.to_string(),
+            name: cargo::full_name(file, n),
+            on_base: on_base.iter().any(|f| f == file),
+        });
         match groups
             .iter_mut()
             .find(|(d, t, _)| d == &pkg_dir && *t == target)
         {
-            Some((_, _, tests)) => tests.extend(names.iter().map(|n| NamedTest {
-                file: file.to_string(),
-                name: cargo::full_name(file, n),
-            })),
-            None => groups.push((
-                pkg_dir,
-                target,
-                names
-                    .iter()
-                    .map(|n| NamedTest {
-                        file: file.to_string(),
-                        name: cargo::full_name(file, n),
-                    })
-                    .collect(),
-            )),
+            Some((_, _, tests)) => tests.extend(new_tests),
+            None => groups.push((pkg_dir, target, new_tests.collect())),
         }
     }
     // Review N4: in a PR that names no test (`ran_all`), a shared-module
@@ -341,7 +340,7 @@ fn group_report(
             note: format!("all tests of the target ran ({} reported)", run.lines.len()),
         };
     }
-    let names: Vec<String> = tests.iter().map(|t| t.name.clone()).collect();
+    let names: Vec<(String, bool)> = tests.iter().map(|t| (t.name.clone(), t.on_base)).collect();
     let outs = cargo::outcomes(&names, run);
     let any_failed = outs.iter().any(|(_, o)| *o == TestOutcome::Failed);
     let any_unrun = outs

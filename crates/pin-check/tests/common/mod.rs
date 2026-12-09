@@ -188,6 +188,39 @@ pub fn fixture_dup_names(root: &Path) {
     merge_pr7(root);
 }
 
+/// A merged "fix" PR (#7) that adds a new `src/` test module (final review
+/// B1): the base has `a_tests::same` (passes everywhere); the fix flips the
+/// value, adds `mod b_tests;` to `lib.rs` and a new `b_tests.rs` whose `same`
+/// asserts the new value. `lib.rs` is not a test file, so on the base
+/// `b_tests` is not compiled: the only `::same` line is `a_tests::same`.
+/// `test_fn` names the new test (`same` collides, any other does not).
+pub fn fixture_new_module(root: &Path, test_fn: &str) {
+    init_repo(root);
+    let lib = "pub fn value() -> i32 { VALUE }\n#[cfg(test)]\nmod a_tests;\n";
+    write(root, "crates/demo/src/lib.rs", &lib.replace("VALUE", "1"));
+    write(
+        root,
+        "crates/demo/src/a_tests.rs",
+        "#[test]\nfn same() {\n    assert!(crate::value() > 0);\n}\n",
+    );
+    git(root, &["add", "."]);
+    git(root, &["commit", "-qm", "base layout"]);
+    git(root, &["checkout", "-q", "-b", "fix"]);
+    let lib_fix = format!("{}#[cfg(test)]\nmod b_tests;\n", lib.replace("VALUE", "2"));
+    write(root, "crates/demo/src/lib.rs", &lib_fix);
+    write(
+        root,
+        "crates/demo/src/b_tests.rs",
+        &format!("#[test]\nfn {test_fn}() {{\n    assert_eq!(crate::value(), 2);\n}}\n"),
+    );
+    git(root, &["add", "."]);
+    git(
+        root,
+        &["commit", "-qm", "fix: flip the value, add a test module"],
+    );
+    merge_pr7(root);
+}
+
 /// A merged "fix" PR (#7) that changes only a shared helper under
 /// `tests/common/` (S1): there is no `common` target, so every test target of
 /// the package runs and the test using the helper fails on the base. Before
