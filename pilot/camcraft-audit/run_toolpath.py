@@ -39,6 +39,20 @@ def default_root(cases, camcraft):
     ])
 
 
+def wide_root(root):
+    """Why `root` is too wide to be the server's root, or None: the filesystem
+    root or the user's home folder, where the server would read the whole
+    filesystem and a record would carry private folder names. `default_root`
+    can hand back `/` when the two inputs share no directory; `main` refuses
+    it instead of running with it."""
+    if root == os.sep:
+        return "the filesystem root"
+    home = os.path.expanduser("~")
+    if home and os.path.abspath(home) == root:
+        return "the user's home folder"
+    return None
+
+
 def rel_to(path, base):
     """`path` recorded relative to `base`; a path outside `base` keeps only
     its file name, so a record never carries an absolute private path."""
@@ -65,12 +79,12 @@ def summary(record):
         lines += [f"ERROR: {res['error']}", ""]
         return "\n".join(lines)
     found = res["findings"]
-    more = (f" ({res['count'] - len(found)} more over the 200 cap)"
+    more = (f" ({res['count'] - len(found)} more than this record holds)"
             if res["count"] > len(found) else "")
     lines.append(f"{res['count']} finding(s){more}")
     for f in found:
         where = f["file"] or ""
-        if f["line"]:
+        if f["line"] is not None:
             where += f":{f['line']}"
         lines.append(f"  {f['rule_id']} [{f['severity']}] {f['what']}"
                      + (f" ({where})" if where else ""))
@@ -110,6 +124,11 @@ def main(argv=None):
     cases = os.path.abspath(args.cases)
     camcraft = os.path.abspath(args.camcraft)
     root = os.path.abspath(args.root) if args.root else default_root(cases, camcraft)
+    why = wide_root(root)
+    if why:
+        ap.error(f"the root {root} is {why}: it would let the server read the "
+                 "whole filesystem and put private folder names in the record; "
+                 "give a narrower --root or stage the two inputs under one directory")
 
     audit = Mcp([audit_cmd, "mcp", "--root", root])
     try:

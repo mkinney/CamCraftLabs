@@ -1,0 +1,15 @@
+{
+ "driver": "pilot/camcraft-audit/run_toolpath.py",
+ "audit": "target/release/camcraft-audit",
+ "cases": "seeded.toml",
+ "camcraft": "out",
+ "case_filter": "seed/rest-missing",
+ "sim": false,
+ "note": "CamCraft main a6270d8ad; seeded programs regenerated with pilot/clcheck/seed-faults.py (its line checks pass at this commit); pilot containers on the local docker host (pilot/clcheck/containers.sh up - a6270d8ad); drop-cutter path check, sim off; per-case record of the recorded seeded run (one --case run)",
+ "result": {
+  "ok": true,
+  "count": 0,
+  "findings": []
+ },
+ "seconds": 1.0
+}

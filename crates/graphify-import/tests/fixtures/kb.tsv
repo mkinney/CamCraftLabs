@@ -1,0 +1,13 @@
+doc	code	node_id	file	line	method
+g83-and-m30.md	G1	n_check_linear	crates/lint/src/modal.rs	8	label
+g83-and-m30.md	G1	n_linear	crates/post/src/linear.rs	5	label
+g83-and-m30.md	G83	n_check_q	crates/lint/src/rules.rs	12	label
+g83-and-m30.md	G83	n_emit_drill	crates/post/src/drill.rs	40	label
+g83-and-m30.md	G83	n_format_peck	crates/post/src/drill_fmt.rs	55	label
+g83-and-m30.md	M30	n_end	crates/post/src/m30.rs	1	file
+sub/case.MD	G1	n_check_linear	crates/lint/src/modal.rs	8	label
+sub/case.MD	G1	n_linear	crates/post/src/linear.rs	5	label
+sub/deep.txt	G83	n_check_q	crates/lint/src/rules.rs	12	label
+sub/deep.txt	G83	n_emit_drill	crates/post/src/drill.rs	40	label
+sub/deep.txt	G83	n_format_peck	crates/post/src/drill_fmt.rs	55	label
+sub/deep.txt	M30	n_end	crates/post/src/m30.rs	1	file
