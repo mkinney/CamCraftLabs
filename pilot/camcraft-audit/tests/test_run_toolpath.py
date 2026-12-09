@@ -27,8 +27,31 @@ class DefaultRootTest(unittest.TestCase):
         self.assertEqual(
             run_toolpath.default_root("/a/b/cc/cases.toml", "/a/b/cc"), "/a/b/cc")
 
-    def test_unrelated_inputs_fall_back_to_the_filesystem_root(self):
+    def test_unrelated_inputs_give_the_filesystem_root_which_main_refuses(self):
+        # `default_root` stays the pure common-directory function; the driver
+        # refuses this root one step later (WideRootTest and DriverTest).
         self.assertEqual(run_toolpath.default_root("/a/b/cases.toml", "/x/y"), "/")
+
+
+class WideRootTest(unittest.TestCase):
+    def test_the_filesystem_root_is_wide(self):
+        self.assertIsNotNone(run_toolpath.wide_root("/"))
+
+    def test_a_narrow_directory_is_not_wide(self):
+        self.assertIsNone(run_toolpath.wide_root("/a/b"))
+
+    def test_the_home_folder_is_wide(self):
+        with tempfile.TemporaryDirectory() as home:
+            old = os.environ.get("HOME")
+            os.environ["HOME"] = home
+            try:
+                self.assertIsNotNone(run_toolpath.wide_root(home))
+                self.assertIsNone(run_toolpath.wide_root(os.path.join(home, "run")))
+            finally:
+                if old is None:
+                    del os.environ["HOME"]
+                else:
+                    os.environ["HOME"] = old
 
 
 class DriverTest(unittest.TestCase):
@@ -100,6 +123,20 @@ class DriverTest(unittest.TestCase):
         self.assertEqual(record["result"]["error"], "stub failure")
         with open(os.path.join(self.out, "toolpath.txt")) as fh:
             self.assertIn("ERROR: stub failure", fh.read())
+
+    def test_an_explicit_filesystem_root_is_refused(self):
+        proc = self.drive(("--root", "/"))
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("the filesystem root", proc.stderr)
+        self.assertIn("--root", proc.stderr)
+
+    def test_inputs_directly_under_home_give_a_home_root_and_are_refused(self):
+        # The two inputs sit directly under HOME, so the computed root is the
+        # home folder: the driver refuses it instead of running with it.
+        proc = self.drive(env={"HOME": self.root})
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("home folder", proc.stderr)
+        self.assertFalse(os.path.exists(os.path.join(self.out, "toolpath.json")))
 
 
 if __name__ == "__main__":

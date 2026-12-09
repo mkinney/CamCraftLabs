@@ -8,9 +8,11 @@ CamCraftLabs#58: a reader for a local graphify graph, a linker from ncfacts to c
 
 - `nodes`: array of objects. Required: `id` (unique). Read when present: `label`, `file_type`, `source_file`, `source_location` (`L42` or `42`), `community`.
 - `links` (or `edges`): array of objects. Required: `source` and `target`, each the id of a node. Read when present: `relation`, `confidence`.
-- Optional `format_version` (top level or inside `graph`): must be `1`.
+- `graph`: object. Required: `schema_version`, which must be `1`. This is the marker graphify v0.9.129 writes; `graphify_version` is also written by the tool, but the reader does not require it.
 
-Other fields are ignored. The reader refuses, with a message and exit code 2 (never a panic): a missing file, text that is not JSON, a top level that is not an object, a missing `nodes` or `links`/`edges` array, a node without an id, a duplicate id, an edge to an unknown node, an unknown `format_version`. See the decision file for what this check can and cannot prove.
+Other fields are ignored. The reader refuses, with a message and exit code 2 (never a panic): a missing file, text that is not JSON, a top level that is not an object, a missing `nodes` or `links`/`edges` array, a node without an id, a duplicate id, an edge to an unknown node, a missing `graph` object, a missing `graph.schema_version`, or an unknown `graph.schema_version`. See the decision file for what this check can and cannot prove.
+
+The format pin comes from one code-only `graphify update` run on a small invented Rust repository in a temporary directory. The run wrote `graph.schema_version: 1` and `graph.graphify_version: "0.9.129"`. No graph or node list is committed.
 
 ## Commands
 
