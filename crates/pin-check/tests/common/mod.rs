@@ -192,10 +192,16 @@ pub fn fixture_dup_names(root: &Path) {
 /// `tests/common/` (S1): there is no `common` target, so every test target of
 /// the package runs and the test using the helper fails on the base. Before
 /// the fix this was reported as "does not compile" (PIN-03) because no test
-/// target named `common` exists.
+/// target named `common` exists. The fix is coherent (review N2): it flips
+/// the product value and the helper that mirrors it, and the test asserts the
+/// two are equal — so the head passes and only the base fails.
 pub fn fixture_shared_helper(root: &Path) {
     init_repo(root);
-    write(root, "crates/demo/src/lib.rs", "pub fn unused() {}\n");
+    write(
+        root,
+        "crates/demo/src/lib.rs",
+        "pub fn value() -> i32 { 1 }\n",
+    );
     write(
         root,
         "crates/demo/tests/common/mod.rs",
@@ -209,11 +215,16 @@ pub fn fixture_shared_helper(root: &Path) {
     write(
         root,
         "crates/demo/tests/val/uses.rs",
-        "#[test]\nfn uses_helper() {\n    assert_eq!(crate::common::helper(), 1);\n}\n",
+        "#[test]\nfn uses_helper() {\n    assert_eq!(crate::common::helper(), demo_pkg::value());\n}\n",
     );
     git(root, &["add", "."]);
     git(root, &["commit", "-qm", "base layout"]);
     git(root, &["checkout", "-q", "-b", "fix"]);
+    write(
+        root,
+        "crates/demo/src/lib.rs",
+        "pub fn value() -> i32 { 2 }\n",
+    );
     write(
         root,
         "crates/demo/tests/common/mod.rs",
@@ -222,6 +233,92 @@ pub fn fixture_shared_helper(root: &Path) {
     git(
         root,
         &["commit", "-qam", "fix: the helper follows the new value"],
+    );
+    merge_pr7(root);
+}
+
+/// A merged "fix" PR (#7) whose new test calls an API the fix adds: on the
+/// base the test file does not compile, so the check reports it for a human
+/// look (PIN-03) — not a fail, and not a cargo misuse either (SF1: no earlier
+/// fixture failed to compile on the base, so the real compile-failure path
+/// was never run end to end).
+pub fn fixture_new_api(root: &Path) {
+    init_repo(root);
+    write(
+        root,
+        "crates/demo/src/lib.rs",
+        "pub fn value() -> i32 { 1 }\n",
+    );
+    git(root, &["add", "."]);
+    git(root, &["commit", "-qm", "base layout"]);
+    git(root, &["checkout", "-q", "-b", "fix"]);
+    write(
+        root,
+        "crates/demo/src/lib.rs",
+        "pub fn value() -> i32 { 1 }\npub fn new_api() -> i32 { 2 }\n",
+    );
+    write(
+        root,
+        "crates/demo/tests/pin.rs",
+        "#[test]\nfn uses_new_api() {\n    assert_eq!(demo_pkg::new_api(), 2);\n}\n",
+    );
+    git(root, &["add", "."]);
+    git(
+        root,
+        &["commit", "-qm", "fix: add the new api and its test"],
+    );
+    merge_pr7(root);
+}
+
+/// A merged "fix" PR (#7) that changes a shared module under `tests/common/`
+/// and a file of a real target (`tests/val/uses.rs`, a comment only — no test
+/// function added or altered, so `ran_all` holds): the `--tests` run covers
+/// the target's tests, so a `--test val` group would run and count them twice
+/// (review N4). Only the `--tests` group stays.
+pub fn fixture_shared_and_target(root: &Path) {
+    init_repo(root);
+    write(
+        root,
+        "crates/demo/src/lib.rs",
+        "pub fn value() -> i32 { 1 }\n",
+    );
+    write(
+        root,
+        "crates/demo/tests/common/mod.rs",
+        "pub fn helper() -> i32 { 1 }\n",
+    );
+    write(
+        root,
+        "crates/demo/tests/val/main.rs",
+        "#[path = \"../common/mod.rs\"]\nmod common;\nmod uses;\n",
+    );
+    write(
+        root,
+        "crates/demo/tests/val/uses.rs",
+        "// the val target\n#[test]\nfn uses_helper() {\n    assert_eq!(crate::common::helper(), demo_pkg::value());\n}\n",
+    );
+    git(root, &["add", "."]);
+    git(root, &["commit", "-qm", "base layout"]);
+    git(root, &["checkout", "-q", "-b", "fix"]);
+    write(
+        root,
+        "crates/demo/src/lib.rs",
+        "pub fn value() -> i32 { 2 }\n",
+    );
+    write(
+        root,
+        "crates/demo/tests/common/mod.rs",
+        "pub fn helper() -> i32 { 2 }\n",
+    );
+    write(
+        root,
+        "crates/demo/tests/val/uses.rs",
+        "// the val target, touched\n#[test]\nfn uses_helper() {\n    assert_eq!(crate::common::helper(), demo_pkg::value());\n}\n",
+    );
+    git(root, &["add", "."]);
+    git(
+        root,
+        &["commit", "-qm", "fix: the helper follows the new value"],
     );
     merge_pr7(root);
 }

@@ -24,8 +24,9 @@ holds `PR [MERGE_SHA]` lines, as mutation/replay-prs.txt does. Defaults:
 --out scratch/pin-check, --scratch <out>/clone, --target-dir <out>/target,
 --ref: the first of refs/remotes/upstream/main, refs/remotes/origin/main,
 refs/heads/main that the clone has. Each cargo run is capped at --timeout
-seconds (default 1800, 0 removes the cap); a run past the cap is killed and
-reported as a human look. Exit 0 when the check ran, 2 on an error.";
+seconds (default 1800, 0 removes the cap); a run past the cap is stopped with
+its whole process group on Unix and reported as a human look. Exit 0 when the
+check ran, 2 on an error.";
 
 struct Args {
     opts: Options,

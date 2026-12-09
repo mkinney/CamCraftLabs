@@ -54,7 +54,7 @@ Usage and the replay table: [`docs/pin-check.md`](../pin-check.md).
 
 ### A `--lib` test is matched by its full module path; an ambiguous name is a human look
 
-**Decided.** A named test is matched to its run line by full name, exactly: a `src/` test module carries its module path (`src/verify/reach_tests.rs` → `verify::reach_tests::<name>`), as an integration file already did. When no line carries that name — a `#[path]` module can make the path the file layout suggests wrong — the unique line ending with the test function's own name is used. A lib run is filtered on the function name alone: the layout's path can be no substring of the real one (`contour_run_side_tests::` is not in `contour_run_side::tests::`), and the function name always is; the extra lines the filter runs are placed by the match, never guessed. A name that matches no line, or more than one, is reported not-found: a human look. The first of several matches is never taken.
+**Decided.** A named test is matched to its run line by full name, exactly: a `src/` test module carries its module path (`src/verify/reach_tests.rs` → `verify::reach_tests::<name>`), as an integration file already did. The derivation maps a `src/<dir>/mod.rs` to `<dir>` and the crate root files (`src/lib.rs`, `src/main.rs`) to no prefix at all: their tests carry the bare name (review N3). When no line carries that name — a `#[path]` module can make the path the file layout suggests wrong — the unique line ending with the test function's own name is used. A lib run is filtered on the function name alone: the layout's path can be no substring of the real one (`contour_run_side_tests::` is not in `contour_run_side::tests::`), and the function name always is; the extra lines the filter runs are placed by the match, never guessed. A name that matches no line, or more than one, is reported not-found: a human look. The first of several matches is never taken.
 
 **Why.** Review B1 (independent review of this PR): libtest filters by substring, so with two modules holding a test of the same short name, the first run line ending with `::same` can belong to the other module — a pinning test was reported as "passes on the parent (does not pin)", PIN-02, `costly`: the one result the tool must never get wrong. Exact matching is what the test binary itself prints, and an ambiguous or missing name goes to a person instead of guessing. The re-check of #4846 (which the review asked for) showed why the filter and the fallback are both needed: that module is declared `#[path = "contour_run_side_tests.rs"] mod tests;`, so its real module is `machining2d::contour_run_side::tests`. Exact matching alone regressed the row to "needs a human look" — the filter (`contour_run_side_tests::<name>`) is no substring of the real name, so no test ran; the function-name filter plus the unique-suffix match restored the recorded result line for line, and refusing ambiguity keeps the B1 guard.
 
@@ -64,20 +64,30 @@ Usage and the replay table: [`docs/pin-check.md`](../pin-check.md).
 
 ### A shared test module runs the whole package; a cargo error that is not a compile error is a human look
 
-**Decided.** A changed file under `tests/<dir>/` whose `<dir>` has no `main.rs` at the head commit (the `tests/common/mod.rs` layout) is not a target: every test target of the package runs (`cargo test --tests`) instead. A cargo failure that is not a compilation error of the test code — "no test target named X", a manifest error, a run killed at the timeout (`--timeout <secs>`, default 1800, `0` removes the cap) — is reported as needs-a-human-look with the cargo error as the note, not as "does not compile" (PIN-03).
+**Decided.** A changed file under `tests/<dir>/` whose `<dir>` has no `main.rs` at the head commit (the `tests/common/mod.rs` layout) is not a target: every test target of the package runs (`cargo test --tests`) instead. In a PR that names no test, the package's single-target groups are dropped: the `--tests` run already runs their tests, and keeping them would run and count the same tests twice (review N4). A cargo failure that is not a compilation error of the test code — "no test target named X", a manifest error, a run killed at the timeout (`--timeout <secs>`, default 1800, `0` removes the cap) — is reported as needs-a-human-look with the cargo error as the note, not as "does not compile" (PIN-03).
 
 **Why.** Review S1: `tests/common/mod.rs` mapped to `--test common`, a target that does not exist; cargo's own error was then reported as "does not compile", hiding the real answer (the tests fail on the parent). The decision above already says a helper-only change runs the whole target; `--tests` is the cargo that runs every test target of the package. Only a compilation error of the test code deserves PIN-03.
 
 **Dropped.** Reporting NeedsLook for every shared module: it would hide the result the tool can compute (the whole package ran; the verdict is in the run). Enumerating the integration targets from `cargo metadata`: one more moving part for the same run.
 
-**Cost to change.** Low. `check::run_target` is one function; the compile-error classification is one predicate (`cargo::looks_compiled`).
+**Cost to change.** Low. `cargo::run_target` is one function; the compile-error classification is one predicate (`cargo::run::looks_compiled`).
 
 ### The core is pinned by real cargo runs on a fixture repository
 
-**Decided.** The end-to-end tests run the check for real (no `--no-run`) on small fixture repositories: a changed test that fails on the base (PIN-01), a new test the base passes (PIN-02), two `src/` test modules sharing a test name (B1), a shared helper under `tests/common/` (S1), and a hung run killed at `--timeout`.
+**Decided.** The end-to-end tests run the check for real (no `--no-run`) on small fixture repositories: a changed test that fails on the base (PIN-01), a new test the base passes (PIN-02), a test that calls an API the fix adds and does not compile on the base (PIN-03), two `src/` test modules sharing a test name (B1), a shared helper under `tests/common/` (S1), a shared module and a target file in one PR that must run the package once (N4), and timed-out runs whose whole process group is stopped, the hung child checked dead (SF2). The S1 fixture is a coherent fix: the head passes, so a failure reads as the base's (review N2), and the test runs the head to pin it.
 
-**Why.** Review S2: every earlier CLI test used `--no-run` on a fixture crate with no `src/`, so no test ran cargo; two seeded faults (the base checkout swapped for the head, the compile-failure detection inverted) left all 25 tests green. A real run on a crate with no dependencies is cheap (seconds).
+**Why.** Review S2: every earlier CLI test used `--no-run` on a fixture crate with no `src/`, so no test ran cargo; two seeded faults (the base checkout swapped for the head, the compile-failure detection inverted) left all 25 tests green. Review SF1 then found the second fault still unpinned at the earlier head: no fixture failed to compile on the base, so the real compile-failure path — `build_error`, `looks_compiled`, `DoesNotCompile` — was never run end to end; the PIN-03 fixture is it. A real run on a crate with no dependencies is cheap (seconds).
 
-**Dropped.** Testing the timeout kill with a hanging Rust test: killing the run can leave the hung test process behind; the fixture uses a fake `cargo` that `exec sleep`s, one process the kill takes with it.
+**Dropped.** Testing the timeout with a hanging Rust test: a real hang is slow to set up, and the fake `cargo` keeps the test fast; the group stop the timeout needs is pinned by its own fixture — a fake `cargo` that leaves a child behind, checked dead after the run.
 
-**Cost to change.** Low. The fixtures are one function each in `tests/real_run.rs`; a new result kind is one fixture plus its assertions.
+**Cost to change.** Low. The fixtures are one function each in `tests/common/mod.rs`; a new result kind is one fixture plus its assertions.
+
+### A timed-out run is stopped with its whole process group
+
+**Decided.** On Unix every cargo run leads its own process group (`CommandExt::process_group(0)`) and is stopped with the whole group at `--timeout` — the shell's own `kill` builtin, no new dependency; other platforms kill the cargo process alone.
+
+**Why.** Review SF2: killing the cargo process left the test binary it started running. A real hang does not end, so every hung PR of a replay left one more process in the scratch clone, using CPU, and the pipes it held open cost the full grace on every timeout.
+
+**Dropped.** A `libc` dependency for `kill(2)`: the shell builtin does the same with none. Documenting the leftover instead of stopping it (the review's other option): a leftover that uses CPU is worse than a note; the group stop fixes it where CI runs, and the platform split is written down here and in the usage text.
+
+**Cost to change.** Low. One call at spawn and one helper (`cargo::run::stop`); the group stop is Unix-only, the single-process kill is the fallback everywhere.

@@ -13,7 +13,7 @@ target/debug/pin-check replay --camcraft <camcraft-clone> --list pin-check/repla
 cargo run -p findings -- markdown scratch/pin-check/<pr>/findings.json   # render the finding
 ```
 
-The CamCraft clone is only read: pin-check clones it (hardlinked, cheap) into `--scratch` (default `<out>/clone`) and works there, one PR at a time. `--target-dir` (default `<out>/target`) is shared across PRs, so a second run is fast. `--no-run` makes the plan without running cargo. Each cargo run is capped at `--timeout` seconds (default 1800, `0` removes the cap); a run past the cap is killed and reported as a human look. Exit 0 when the check ran, 2 on an error.
+The CamCraft clone is only read: pin-check clones it (hardlinked, cheap) into `--scratch` (default `<out>/clone`) and works there, one PR at a time. `--target-dir` (default `<out>/target`) is shared across PRs, so a second run is fast. `--no-run` makes the plan without running cargo. Each cargo run is capped at `--timeout` seconds (default 1800, `0` removes the cap); a run past the cap is stopped with its whole process group on Unix — the test binary cargo started does not survive it — and reported as a human look. Exit 0 when the check ran, 2 on an error.
 
 ## What it does
 

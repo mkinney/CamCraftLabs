@@ -198,6 +198,19 @@ pub fn run(opts: &Options) -> Result<PrReport, String> {
             )),
         }
     }
+    // Review N4: in a PR that names no test (`ran_all`), a shared-module
+    // change runs every test target of the package (`Target::Tests`); the
+    // package's single-target groups hold no named tests either, so the
+    // `--tests` run already runs their tests. Keeping them would run and
+    // count the same tests twice: only the `--tests` group stays.
+    if ran_all {
+        let whole: Vec<String> = groups
+            .iter()
+            .filter(|(_, t, _)| matches!(t, Target::Tests))
+            .map(|(p, _, _)| p.clone())
+            .collect();
+        groups.retain(|(p, t, _)| !matches!(t, Target::Test(_)) || !whole.contains(p));
+    }
     git::checkout_base(&opts.scratch, &pr_info.base)?;
     let files: Vec<String> = applied.iter().map(|(f, _)| f.clone()).collect();
     for (file, head_bytes) in &applied {

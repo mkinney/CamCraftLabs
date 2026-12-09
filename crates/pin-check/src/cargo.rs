@@ -1,12 +1,16 @@
 //! Maps a test file to its cargo test target and runs it in the scratch
 //! checkout. Only `cargo test` is run, never a build of CamCraft itself beyond
 //! what that needs; the source clone is never written to. Original design; no
-//! outside source.
+//! outside source. The mechanics of one run — the stop, the drain, the two
+//! failure readers — live in `run`.
 
 use std::path::Path;
 use std::process::Command;
 
 use crate::{git, rustsrc};
+
+mod run;
+use run::{drain, first_errors, looks_compiled, stop};
 
 /// The cap on one cargo run when the caller gives none (`--timeout`; 0 lifts).
 pub const RUN_TIMEOUT_SECS: u64 = 1800;
@@ -178,6 +182,14 @@ pub fn run_tests(
     if let Some(j) = jobs {
         cmd.env("CARGO_BUILD_JOBS", j.to_string());
     }
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        // The run leads its own process group (review SF2): at the cap the
+        // whole group is stopped, the test binary cargo started and the pipes
+        // it holds open included.
+        cmd.process_group(0);
+    }
     let mut child = match cmd
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped())
@@ -195,7 +207,7 @@ pub fn run_tests(
         }
     };
     // The pipes are drained on threads while the run is waited for (no pipe
-    // deadlock); past the timeout the run is killed, output kept.
+    // deadlock); past the timeout the run is stopped, output kept.
     let (tx, rx) = std::sync::mpsc::channel();
     if let Some(pipe) = child.stdout.take() {
         drain(pipe, tx.clone());
@@ -209,12 +221,12 @@ pub fn run_tests(
         match child.try_wait() {
             Ok(Some(_)) => break false,
             Ok(None) if cap > 0 && start.elapsed().as_secs() >= cap => {
-                let _ = child.kill();
+                stop(&mut child);
                 break true;
             }
             Ok(None) => std::thread::sleep(std::time::Duration::from_millis(100)),
             Err(e) => {
-                let _ = child.kill();
+                stop(&mut child);
                 return GroupRun {
                     ran: false,
                     lines: Vec::new(),
@@ -268,28 +280,6 @@ pub fn run_tests(
     }
 }
 
-/// True when the text carries a compilation error of the test code (rustc's
-/// `error[..]` lines or cargo's "could not compile"): a cargo misuse, a
-/// manifest error or a killed run is not one.
-fn looks_compiled(text: &str) -> bool {
-    text.lines().any(|l| {
-        let t = l.trim();
-        t.starts_with("error[") || t.contains("could not compile")
-    })
-}
-
-/// Reads a pipe to the end on its own thread, so a full pipe cannot deadlock.
-fn drain<T>(mut pipe: T, tx: std::sync::mpsc::Sender<String>)
-where
-    T: std::io::Read + Send + 'static,
-{
-    std::thread::spawn(move || {
-        let mut text = String::new();
-        let _ = std::io::Read::read_to_string(&mut pipe, &mut text);
-        let _ = tx.send(text);
-    });
-}
-
 /// The `test <name> ... <result>` lines of a cargo test run.
 pub fn parse_test_lines(text: &str) -> Vec<TestLine> {
     text.lines()
@@ -306,25 +296,6 @@ pub fn parse_test_lines(text: &str) -> Vec<TestLine> {
             })
         })
         .collect()
-}
-
-/// The first lines that say why a build failed, for the report note.
-fn first_errors(text: &str) -> String {
-    let picked: Vec<&str> = text
-        .lines()
-        .filter(|l| {
-            let t = l.trim();
-            t.starts_with("error")
-                || t.starts_with("could not compile")
-                || t.starts_with("warning: unused")
-        })
-        .take(4)
-        .collect();
-    if picked.is_empty() {
-        text.lines().rev().take(4).collect::<Vec<_>>().join(" | ")
-    } else {
-        picked.join(" | ")
-    }
 }
 
 /// The result of one named test against the run that was asked for it.

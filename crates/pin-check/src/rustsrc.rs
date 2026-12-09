@@ -189,8 +189,10 @@ pub fn named_tests(base: Option<&str>, head: &str) -> Vec<String> {
 /// relative to its target root (`tests/script_cycles/bore_cycle.rs` is module
 /// `bore_cycle`); for a `src/` test module it is the module path in the lib
 /// (`src/verify/reach_tests.rs` is module `verify::reach_tests`,
-/// `src/x/tests.rs` is `x::tests`). A file that is its target's root
-/// (`tests/<t>.rs`, `tests/<t>/main.rs`) is None.
+/// `src/x/tests.rs` is `x::tests`, `src/x/mod.rs` is `x`). A file that is its
+/// target's root (`tests/<t>.rs`, `tests/<t>/main.rs`) is None, and so are
+/// the crate root files (`src/lib.rs`, `src/main.rs`): their tests carry the
+/// bare name (review N3).
 pub fn module_path(file: &str) -> Option<String> {
     let segs: Vec<&str> = Path::new(file)
         .components()
@@ -217,8 +219,18 @@ pub fn module_path(file: &str) -> Option<String> {
     let src_at = segs.iter().position(|s| *s == "src")?;
     let rel = &segs[src_at + 1..];
     let last = *rel.last()?;
+    // The crate root files carry no module prefix (review N3).
+    if last == "lib.rs" || last == "main.rs" {
+        return None;
+    }
     let mut parts: Vec<String> = rel[..rel.len() - 1].iter().map(|s| s.to_string()).collect();
-    parts.push(last.trim_end_matches(".rs").to_string());
+    // A `mod.rs` takes the name of its directory, not `mod` (review N3).
+    let stem = if last == "mod.rs" {
+        parts.pop()?
+    } else {
+        last.trim_end_matches(".rs").to_string()
+    };
+    parts.push(stem);
     Some(parts.join("::"))
 }
 
@@ -328,6 +340,18 @@ async fn three() {}
         assert_eq!(
             module_path("crates/post/src/tests.rs").as_deref(),
             Some("tests")
+        );
+        // Review N3: the crate root files carry no prefix; a `mod.rs` takes
+        // its directory's name.
+        assert_eq!(module_path("crates/demo/src/lib.rs"), None);
+        assert_eq!(module_path("crates/demo/src/main.rs"), None);
+        assert_eq!(
+            module_path("crates/demo/src/x/mod.rs").as_deref(),
+            Some("x")
+        );
+        assert_eq!(
+            module_path("crates/demo/src/x/deep/mod.rs").as_deref(),
+            Some("x::deep")
         );
     }
 }
