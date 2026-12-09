@@ -31,6 +31,7 @@ directory, so no record carries a local path. Standard library only.
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -133,8 +134,14 @@ def scrub(value, root):
             out = out.replace(base.rstrip(os.sep) + os.sep, "")
         if os.path.isabs(out):
             return os.path.basename(out)
-        return out
+        return ABS_PATH.sub(lambda m: os.path.basename(m.group(0).rstrip("/")), out)
     return value
+
+
+# An absolute path inside a longer string (an error that names a program or a
+# folder): a `/` that does not follow a word, a `.`, `/`, `:` or `~`, then no
+# space, quote or bracket. URLs (`https://`) and relative paths (`a/b`) stay.
+ABS_PATH = re.compile(r"(?<![\w./:~-])/[^\s'\"`()\[\]{},;]+")
 
 
 def record_of(client, root, commit, note, control, seconds):
@@ -173,10 +180,13 @@ def cited(result, root):
 
 
 def failed(record):
-    """Why the run failed, or None: the client failed, a tool was refused,
-    or a call that asks first ran without the person's yes."""
+    """Why the run failed, or None: the client failed, a cloud model's turn
+    was not refused, a tool was refused, or a call that asks first ran without
+    the person's yes."""
     if not record.get("ok"):
         return record.get("error") or "the client failed"
+    if not record.get("cloud_turn_refused"):
+        return "a cloud model's turn was not refused"
     if not record.get("tools"):
         return "the client listed no tool"
     for call in record.get("calls", []):

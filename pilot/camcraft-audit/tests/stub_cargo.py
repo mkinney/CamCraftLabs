@@ -6,7 +6,8 @@ would check (the example is staged, the prefs format, the entry's id and its
 trustedHash against the program's SHA-256), and prints one client record.
 
 STUB_CARGO_MODE: `ok` (default), `fail` (no record, exit 101), `unasked`
-(a call runs without the person's yes)."""
+(a call runs without the person's yes), `cloud` (a cloud model's turn is
+not refused)."""
 
 import hashlib
 import json
@@ -52,7 +53,7 @@ def record(prefs_path, server_id, calls_path):
              for t in ("audit_nc", "audit_project", "audit_toolpath")]
     return {
         "ok": True, "protocol": "2025-06-18", "prefs_notes": [],
-        "cloud_turn_refused": "this server's data may not go to a cloud model",
+        "cloud_turn_refused": None if MODE == "cloud" else "this server's data may not go to a cloud model",
         "tools": tools, "refused_tools": [],
         "providers": [{"provider": "anthropic",
                        "external_tools_carried": [t["full_name"] for t in tools]}],

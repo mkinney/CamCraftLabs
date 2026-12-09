@@ -124,6 +124,12 @@ class DriverTest(unittest.TestCase):
         self.assertIn("without the person's yes", proc.stdout)
         self.assertIn("without the person's yes: RAN", self.read("txt"))
 
+    def test_a_cloud_turn_that_is_not_refused_fails_the_run(self):
+        proc = self.drive(mode="cloud")
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("cloud model's turn was not refused", proc.stdout)
+        self.assertIn("cloud-model turn: NOT refused", self.read("txt"))
+
     def test_refusals_before_any_build(self):
         proc = self.drive(projects=("catalog/none.camproj",))
         self.assertEqual(proc.returncode, 2)
@@ -149,6 +155,16 @@ class ScrubTest(unittest.TestCase):
                                    "see " + os.path.join(os.path.realpath(root), "z.nc") + " line 3",
                                    "/elsewhere/private/p.nc", 4]}, link)
         self.assertEqual(got, {"a": ["x/y.nc", "see z.nc line 3", "p.nc", 4]})
+
+    def test_an_absolute_path_inside_a_string_loses_its_folders(self):
+        got = rcc.scrub(["cannot start /home/u/build/camcraft-audit: denied",
+                         "error: could not write '/tmp/t/target/debug/x.d' (os error 13)",
+                         "see /var/w/a.rs:12:5, then retry",
+                         "https://example.invalid/a/b stays, so do a/b, I/O and 3 / 4"], "/nowhere")
+        self.assertEqual(got, ["cannot start camcraft-audit: denied",
+                               "error: could not write 'x.d' (os error 13)",
+                               "see a.rs:12:5, then retry",
+                               "https://example.invalid/a/b stays, so do a/b, I/O and 3 / 4"])
 
 
 if __name__ == "__main__":
