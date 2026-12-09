@@ -21,6 +21,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`refs`, `formulas`](#refs-and-formulas) | Open-access references and published formulas as data, with a crate and a harness against CamCraft's functions | Done for references (BibTeX, RIS, PDF and CSL-JSON import; BibTeX and CSL-JSON export; merge; audit in CI) and the bring-your-own-library guide (CamCraftLabs#20, CamCraftLabs#94) |
 | [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill | First check set, picture and local page; no interactive web page yet (CamCraftLabs#33) |
 | [`review-card`, `review-tui`](#review-card-and-review-tui) | Evidence card of a CamCraft PR and a terminal UI for merge decisions | Part 1 and a dry-run TUI merged (CamCraftLabs#31) |
+| [`patch-id-check`](#patch-id-check) | Does a review still apply after the head moved? The PR's own diff between its two heads, by git patch-id and range-diff only: unchanged, changed or cannot-tell, as a label suggestion in a file | In review (CamCraftLabs#117); shadow mode, nothing posted on CamCraft PRs; replay over 220 re-review transitions of merged CamCraft PRs: 69 unchanged, 147 changed, 4 cannot-tell |
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) | Live: [craftydevs.org/camcraft/labs/support/](https://craftydevs.org/camcraft/labs/support/) (evaluation build; CamCraftLabs#39, CamCraftLabs#88) |
 | [`support-status`](#support-status) | Where each post and machine stands, and how a user can help | Merged, part of the support page (CamCraftLabs#40) |
 | [`discord-bot`](#discord-bot) | Slash commands on Discord for the merged tools | All eight commands built, with the attachment download and a job queue; tested on this computer, not deployed: no Discord application exists yet (CamCraftLabs#44) |
@@ -237,6 +238,15 @@ Use your own library with [docs/bring-your-own-library.md](docs/bring-your-own-l
 ```sh
 cargo run --release -p review-card -- show <card dir>
 cargo run --release -p review-tui -- cards      # cards/ holds the built cards
+```
+
+### patch-id-check
+
+Does a review still apply after the head moved? A review is for a diff, not a commit hash: patch-id-check takes a PR with its two heads — the head a review was posted on and the current head — and answers unchanged, changed or cannot-tell with git's own `patch-id` and `range-diff` and nothing else, writing a label suggestion to a file. Shadow mode: nothing is posted on CamCraft PRs; the maintainer decides (CamCraftLabs#117). The replay over 220 re-review transitions of merged CamCraft PRs: 69 unchanged (all clean merges of main — class SAME), 147 changed, 4 cannot-tell, and no rebase between re-reviews at all. Full steps, limits, the label file and the replay table: [docs/patch-id-check.md](docs/patch-id-check.md).
+
+```sh
+cargo run -p patch-id-check -- check --repo <camcraft-clone> --old <reviewed-head> --new <current-head> --base <base-branch-commit> --out scratch/patch-id-check/suggestion.json
+cargo run -p patch-id-check -- replay --repo <camcraft-clone> --cases patch-id-check/replay-cases.jsonl --out scratch/patch-id-replay
 ```
 
 ### support-tiers
