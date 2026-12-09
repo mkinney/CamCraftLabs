@@ -136,10 +136,13 @@ fn code_line(line: &str, lex: &mut Lex) -> String {
             continue;
         }
         if c == '\'' {
+            // A char literal is `'\…'` or `'<any one char>'`, punctuation
+            // included (`'"'`, `'{'`); a lifetime or label has no closing
+            // quote right after its first char.
             let next = chars.get(i + 1);
             let is_char = match next {
                 Some('\\') => true,
-                Some(n) if n.is_alphanumeric() || *n == '_' => chars.get(i + 2) == Some(&'\''),
+                Some(n) if *n != '\'' => chars.get(i + 2) == Some(&'\''),
                 _ => false,
             };
             out.push('\'');

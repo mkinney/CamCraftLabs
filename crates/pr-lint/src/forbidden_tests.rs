@@ -206,3 +206,84 @@ fn forbidden_call_after_a_multi_line_string_in_tests_is_found() {
     assert_eq!(found.len(), 1, "{found:?}");
     assert_eq!(found[0].location.line, Some(8));
 }
+
+/// A test module that holds a `'"'` char literal, followed by non-test code
+/// (the finrev144-3 BLOCKER seed).
+const QUOTE_CHAR_IN_TEST: &str = "\
+#[cfg(test)]
+mod tests {
+    const Q: char = '\"';
+}
+
+pub fn after() -> i32 {
+    None::<i32>.unwrap()
+}
+";
+
+#[test]
+fn a_quote_char_literal_does_not_open_a_string() {
+    // The module runs from line 1 to its closing brace on line 4.
+    assert_eq!(test_spans(QUOTE_CHAR_IN_TEST), vec![(1, 4)]);
+    // The byte form and a brace char literal are char literals too.
+    let content = "\
+#[cfg(test)]
+mod tests {
+    const B: u8 = b'\"';
+    const O: char = '{';
+}
+pub fn after() {}
+";
+    assert_eq!(test_spans(content), vec![(1, 5)]);
+    // A string after a quote char literal still blanks its contents, so a
+    // test attribute inside it is not a test marker.
+    let content = "\
+pub const Q: char = '\"';
+pub const S: &str = \"#[test]\";
+pub fn after() {}
+";
+    assert!(test_spans(content).is_empty(), "{:?}", test_spans(content));
+}
+
+#[test]
+fn lifetimes_and_labels_are_not_char_literals() {
+    let content = "\
+#[cfg(test)]
+mod tests {
+    fn f<'a, 'b>(x: &'a str, _y: &'b str) -> &'a str {
+        'outer: loop {
+            break 'outer;
+        }
+        x
+    }
+}
+pub fn after() {}
+";
+    assert_eq!(test_spans(content), vec![(1, 9)]);
+}
+
+#[test]
+fn forbidden_call_after_a_quote_char_literal_in_tests_is_found() {
+    use crate::diff::AddedLine;
+    use crate::file_checks::forbidden_api;
+    use crate::{FileChange, Status};
+
+    let f = FileChange {
+        status: Status::Added,
+        old_path: None,
+        new_path: Some("src/a.rs".to_string()),
+        added: QUOTE_CHAR_IN_TEST
+            .lines()
+            .enumerate()
+            .map(|(i, t)| AddedLine {
+                line: i + 1,
+                text: t.to_string(),
+            })
+            .collect(),
+        max_new_line: QUOTE_CHAR_IN_TEST.lines().count(),
+        content: Some(QUOTE_CHAR_IN_TEST.to_string()),
+    };
+    let (found, skipped) = forbidden_api(&[f]);
+    assert_eq!(skipped, 0);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!(found[0].location.line, Some(7));
+}
