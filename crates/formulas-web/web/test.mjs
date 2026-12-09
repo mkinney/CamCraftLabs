@@ -47,6 +47,16 @@ test("wrong input gives an error, not a number", () => {
   assert.equal(m.compute("scallop-height", { R: "3 (Größe ✓)", s: 1 }).ok, false);
 });
 
+test("inch entry gives the same cut as millimetres", () => {
+  const mm = m.compute("spindle-speed-feed", { Vc: 30.48, D: 12.7, fz: 0.0508, z: 2 }).results;
+  const inch = m.compute("spindle-speed-feed", { units: "inch", Vc: 100, D: 0.5, fz: 0.002, z: 2 }).results;
+  close(inch[0].value, mm[0].value);
+  close(inch[1].value * 25.4, mm[1].value);
+  assert.equal(inch[1].unit, "in/min");
+  assert.equal(m.compute("scallop-height", { units: "furlong", R: 5, s: 6 }).ok, false);
+  assert.equal(m.calculators()[0].inputs[0].unit_inch, "in");
+});
+
 test("many calls in a row stay correct", () => {
   for (let i = 1; i < 2000; i++) {
     close(m.compute("scallop-height", { R: i, s: 2 * i }).results[0].value, i);
