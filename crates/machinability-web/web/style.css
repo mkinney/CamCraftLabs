@@ -1,0 +1,50 @@
+/* Plain styles for machinability web (CamCraftLabs#97). No external fonts, images or scripts. */
+body { font: 16px/1.5 system-ui, sans-serif; margin: 0; color: #1b1b1b; background: #fafafa; }
+main { max-width: 56rem; margin: 0 auto; padding: 1rem; }
+h1 { margin-bottom: 0.25rem; }
+.lead { margin-top: 0; }
+.privacy { background: #e8f3e8; border-left: 4px solid #2f7d32; padding: 0.5rem 0.75rem; }
+label { display: block; font-weight: 600; margin: 0.75rem 0 0.25rem; }
+select, input, button { font: inherit; }
+select, input[type="text"] { max-width: 100%; }
+.drop { border: 2px dashed #888; border-radius: 6px; padding: 0.75rem; margin-top: 0.75rem; }
+.drop.over { background: #eef3ff; border-color: #2a5bd7; }
+.drop label { margin-top: 0; }
+.buttons { margin-top: 0.75rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+button { padding: 0.4rem 0.9rem; cursor: pointer; }
+.score .value { font-size: 1.6rem; font-weight: 700; }
+.score p { margin: 0.25rem 0; }
+table { border-collapse: collapse; margin-top: 0.5rem; }
+th, td { border: 1px solid #ccc; padding: 0.2rem 0.6rem; text-align: left; }
+canvas#view { width: 100%; height: 26rem; display: block; background: #eef0f3; border: 1px solid #ccc; border-radius: 4px; touch-action: none; cursor: grab; }
+.legend { font-size: 0.9rem; }
+.sw { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 2px; vertical-align: -0.1rem; margin: 0 0.25rem 0 0.6rem; }
+.sw.unsafe { background: #cc79a7; }
+.sw.will_fail { background: #d55e00; }
+.sw.costly { background: #e69f00; }
+.sw.note { background: #0072b2; }
+.sw.selected { background: #f0e442; }
+.hint { font-size: 0.9rem; color: #555; }
+#findings { padding-left: 0; list-style: none; }
+.finding { background: #fff; border: 1px solid #ccc; border-left-width: 6px; border-radius: 4px; padding: 0.5rem 0.75rem; margin: 0.75rem 0; cursor: pointer; }
+.finding.unsafe { border-left-color: #cc79a7; }
+.finding.will_fail { border-left-color: #d55e00; }
+.finding.costly { border-left-color: #e69f00; }
+.finding.note { border-left-color: #0072b2; }
+.finding.chosen { outline: 3px solid #f0e442; }
+.head span { margin-right: 0.6rem; }
+.head .sev { font-weight: 700; }
+.head .rule { font-family: ui-monospace, monospace; font-size: 0.9rem; }
+.finding p { margin: 0.35rem 0; }
+.finding .why, .finding .fix, .finding .cite, .finding .measure, .finding .where { font-size: 0.92rem; }
+footer { border-top: 1px solid #ccc; margin-top: 2rem; font-size: 0.9rem; color: #444; }
+@media (prefers-color-scheme: dark) {
+  body { background: #161616; color: #e6e6e6; }
+  .finding { background: #1f1f1f; border-color: #444; }
+  canvas#view { background: #24272b; border-color: #444; }
+  th, td { border-color: #444; }
+  .privacy { background: #1c2e1d; }
+  .hint { color: #aaa; }
+  footer { color: #bbb; border-color: #444; }
+  a { color: #8ab4ff; }
+}
