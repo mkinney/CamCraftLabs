@@ -140,7 +140,7 @@ fn every_listed_machine_answers_whole_within_the_limit() {
 
 #[test]
 fn bad_or_mixed_machine_options_are_refused_clearly() {
-    let cases: [(&[(&str, Value)], &str); 6] = [
+    let cases: [(&[(&str, Value)], &str); 8] = [
         (
             &[
                 ("vendor", json!("Nope")),
@@ -158,6 +158,18 @@ fn bad_or_mixed_machine_options_are_refused_clearly() {
         (&[("model", json!("Nope 1"))], "No machine named `Nope 1`"),
         (
             &[("post", json!("Haas")), ("model", json!("Doosan DNM 5700"))],
+            "not both",
+        ),
+        (
+            &[("post", json!("Haas")), ("vendor", json!("Tormach"))],
+            "not both",
+        ),
+        (
+            &[
+                ("post", json!("Haas")),
+                ("vendor", json!("Doosan")),
+                ("model", json!("Doosan DNM 5700")),
+            ],
             "not both",
         ),
         (&[("vendor", json!("Tormach"))], "Pick a model of `Tormach`"),

@@ -119,7 +119,7 @@ pub fn run(s: &Support, ms: &Machines, help: &Help, options: &[Value]) -> Reply 
         return Reply::new("Unknown feature. Pick one from the list.");
     }
     let (vendor, model) = (opt_str(options, "vendor"), opt_str(options, "model"));
-    if opt_str(options, "post").is_some() && model.is_some() {
+    if opt_str(options, "post").is_some() && (model.is_some() || vendor.is_some()) {
         return Reply::new("Give a post or a machine (vendor and model), not both.");
     }
     if let Some(model) = model {
