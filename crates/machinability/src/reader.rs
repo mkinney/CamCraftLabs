@@ -58,7 +58,9 @@ fn is_design(lower: &str) -> bool {
 /// SolidCraft headless. The bytes go to a temp file, because SolidCraft reads designs from a
 /// path; the temp files are removed before this returns.
 pub fn solidcraft_to_step(name: &str, script: &[u8]) -> Result<Vec<u8>, String> {
-    // SolidCraft runs a command script only from a .json file; designs are .sc/.solidcraft.
+    // `solidcraft-cli run` opens a command script (.json), a design (.sc, .solidcraft) or a
+    // STEP file by the file's extension, so the temp input keeps the upload's extension
+    // (checked on SolidCraft 0.57.0).
     let lower = name.to_ascii_lowercase();
     let ext = if lower.ends_with(".sc") {
         "sc"
@@ -68,7 +70,15 @@ pub fn solidcraft_to_step(name: &str, script: &[u8]) -> Result<Vec<u8>, String> 
         "solidcraft"
     };
     let input = temp_file(ext);
-    std::fs::write(&input, script).map_err(|e| format!("{name}: {e}"))?;
+    // create_new: the write fails rather than follow a file or a symlink that already sits
+    // at the temp name (the name carries the process id, the time and a counter).
+    let mut file = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&input)
+        .map_err(|e| format!("{name}: {e}"))?;
+    file.write_all(script).map_err(|e| format!("{name}: {e}"))?;
+    drop(file);
     let result = run_solidcraft(&input).and_then(|out| {
         let step = std::fs::read(&out).map_err(|e| format!("SolidCraft wrote no STEP file: {e}"));
         let _ = std::fs::remove_file(&out);
@@ -117,12 +127,26 @@ fn run_solidcraft(input: &Path) -> Result<std::path::PathBuf, String> {
         Ok(output)
     } else {
         let _ = std::fs::remove_file(&output);
+        // SolidCraft echoes the input path in its errors, and this text can reach a Discord
+        // answer: the temp paths are taken out, and the variable is named as the
+        // cannot-start branch names it (decision 33-solidcraft-input).
+        let tail = String::from_utf8_lossy(&out.stderr)
+            .lines()
+            .last()
+            .unwrap_or("no message")
+            .to_string();
+        let tail = tail
+            .replace(&input.display().to_string(), "[input]")
+            .replace(&output.display().to_string(), "[output]")
+            .replace(&std::env::temp_dir().display().to_string(), "[temp]");
+        let code = out
+            .status
+            .code()
+            .map(|c| c.to_string())
+            .unwrap_or_else(|| "a signal".to_string());
         Err(format!(
-            "SolidCraft failed: {}",
-            String::from_utf8_lossy(&out.stderr)
-                .lines()
-                .last()
-                .unwrap_or("no message")
+            "SolidCraft failed (exit {code}); if the command is wrong, set \
+             MACHINABILITY_SOLIDCRAFT to its command. Last line: {tail}"
         ))
     }
 }

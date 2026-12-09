@@ -2,9 +2,10 @@
 //! tools/solidcraft-parts/, and their STEP and reader output are stored as
 //! data/machinability/solidcraft/<name>.{step,brep.json} (regenerate with make.sh).
 //! The stored output runs in every CI, like tests/parts.rs. The end-to-end lane runs
-//! SolidCraft headless and the STEP reader over the scripts themselves; it runs only when
-//! MACHINABILITY_SOLIDCRAFT_TESTS=1 (SolidCraft is a desktop program CI does not have;
-//! see docs/machinability.md).
+//! SolidCraft headless and the STEP reader over the scripts themselves and over the
+//! designs saved from them (tools/solidcraft-parts/designs/<name>.sc, read through
+//! reader::load); it runs only when MACHINABILITY_SOLIDCRAFT_TESTS=1 (SolidCraft is a
+//! desktop program CI does not have; see docs/machinability.md).
 
 mod common;
 
@@ -74,6 +75,80 @@ fn solidcraft_scripts_give_the_expected_findings() {
         fails.extend(common::check_one(&name, tmp.to_str().expect("utf8"), want));
         std::fs::remove_file(&tmp).ok();
     }
+    assert!(fails.is_empty(), "{}", fails.join("\n"));
+}
+
+#[test]
+fn solidcraft_designs_give_the_expected_findings() {
+    if !enabled() {
+        eprintln!("skipped: MACHINABILITY_SOLIDCRAFT_TESTS is not 1");
+        return;
+    }
+    let _guard = ENV.lock().unwrap_or_else(|e| e.into_inner());
+    let designs = format!(
+        "{}/../../tools/solidcraft-parts/designs",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let exp = common::expected();
+    let mut fails: Vec<String> = Vec::new();
+    let mut names: Vec<String> = std::fs::read_dir(&designs)
+        .unwrap_or_else(|e| panic!("{designs}: {e}"))
+        .filter_map(|e| e.ok())
+        .filter_map(|e| e.file_name().into_string().ok())
+        .filter(|f| f.ends_with(".sc"))
+        .map(|f| f.trim_end_matches(".sc").to_string())
+        .collect();
+    names.sort();
+    assert!(
+        names.len() >= 8,
+        "the designs have a clean part and seven problem parts"
+    );
+    for name in names {
+        let want = &exp["parts"][&name];
+        let fresh =
+            reader::load(&format!("{designs}/{name}.sc")).unwrap_or_else(|e| panic!("{name}: {e}"));
+        let stored = reader::load(&data(&format!("solidcraft/{name}.brep.json"))).expect("stored");
+        assert_eq!(fresh.faces.len(), stored.faces.len(), "{name}: faces");
+        assert_eq!(fresh.edges.len(), stored.edges.len(), "{name}: edges");
+        assert!(
+            (fresh.volume - stored.volume).abs() < 1e-3 * stored.volume.max(1.0),
+            "{name}: volume {} vs {}",
+            fresh.volume,
+            stored.volume
+        );
+        fails.extend(common::check_brep(&name, &fresh, want));
+    }
+    // The `.solidcraft` extension goes the same way; the designs are stored as `.sc`.
+    let clean = std::env::temp_dir().join(format!(
+        "machinability-test-{}-design.solidcraft",
+        std::process::id()
+    ));
+    std::fs::copy(format!("{designs}/clean.sc"), &clean).expect("copy the design");
+    let fresh = reader::load(clean.to_str().expect("utf8"))
+        .unwrap_or_else(|e| panic!("clean.solidcraft: {e}"));
+    let stored = reader::load(&data("solidcraft/clean.brep.json")).expect("stored");
+    assert_eq!(
+        fresh.faces.len(),
+        stored.faces.len(),
+        "clean.solidcraft: faces"
+    );
+    assert_eq!(
+        fresh.edges.len(),
+        stored.edges.len(),
+        "clean.solidcraft: edges"
+    );
+    assert!(
+        (fresh.volume - stored.volume).abs() < 1e-3 * stored.volume.max(1.0),
+        "clean.solidcraft: volume {} vs {}",
+        fresh.volume,
+        stored.volume
+    );
+    fails.extend(common::check_brep(
+        "clean.solidcraft",
+        &fresh,
+        &exp["parts"]["clean"],
+    ));
+    std::fs::remove_file(&clean).ok();
     assert!(fails.is_empty(), "{}", fails.join("\n"));
 }
 

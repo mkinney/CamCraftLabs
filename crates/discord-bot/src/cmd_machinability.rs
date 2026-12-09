@@ -1,7 +1,9 @@
-//! `/machinability <file>`: score and findings for an attached STEP or SolidCraft part, from
-//! the `machinability` crate (CamCraftLabs#33). The job runs on a worker after the bot
-//! answered "working"; the STEP text goes to the reader program on stdin, and a `.solidcraft`
-//! design goes to SolidCraft headless through a temp file that is removed at once. Our own code.
+//! `/machinability <file>`: score and findings for an attached STEP part, from the
+//! `machinability` crate (CamCraftLabs#33). The job runs on a worker after the bot answered
+//! "working"; the STEP text goes to the reader program on stdin and nothing is written to
+//! disk. A `.solidcraft` or `.sc` design is not run on the bot host: the memory-only rule of
+//! decision 44 stands until its owner answers whether the host may run uploaded designs
+//! (CamCraftLabs#33, decision 33-solidcraft-input). Our own code.
 
 use machinability::{Settings, analyze_upload};
 
@@ -13,18 +15,18 @@ pub const MAX_BYTES: usize = 10_000_000;
 /// Findings shown in one answer; the rest are counted.
 const MAX_SHOWN: usize = 5;
 
-/// The checks that need no download: the file kind.
+/// The checks that need no download: the file kind. A design gets its own words, as before.
 pub fn check(at: &Located) -> Result<(), Reply> {
     let lower = at.name.to_ascii_lowercase();
-    if lower.ends_with(".step")
-        || lower.ends_with(".stp")
-        || lower.ends_with(".solidcraft")
-        || lower.ends_with(".sc")
-    {
+    if lower.ends_with(".step") || lower.ends_with(".stp") {
         Ok(())
+    } else if lower.ends_with(".solidcraft") || lower.ends_with(".sc") {
+        Err(Reply::new(
+            "I do not read `.solidcraft` or `.sc` files yet. Export the design to STEP from SolidCraft and attach that file.",
+        ))
     } else {
         Err(Reply::new(
-            "I check STEP and SolidCraft parts: attach a `.step`, `.stp`, `.solidcraft` or `.sc` file.",
+            "I check STEP parts only: attach a `.step` or `.stp` file.",
         ))
     }
 }
@@ -63,14 +65,7 @@ pub fn run(fetcher: &dyn Fetch, at: &Located) -> Reply {
     if total > MAX_SHOWN {
         out.push_str(&format!("... and {} more.\n", total - MAX_SHOWN));
     }
-    let lower = at.name.to_ascii_lowercase();
-    out.push_str(
-        if lower.ends_with(".solidcraft") || lower.ends_with(".sc") {
-            "The design went through SolidCraft headless in a temp file, which was removed.\n"
-        } else {
-            "The file was checked in memory and was not kept.\n"
-        },
-    );
+    out.push_str("The file was checked in memory and was not kept.\n");
     out.push_str(ADVICE);
     Reply::new(out)
 }
