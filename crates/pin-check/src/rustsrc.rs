@@ -54,8 +54,10 @@ pub fn is_test_data(path: &str) -> bool {
 }
 
 /// The test function names in one Rust source, in file order: a `fn` whose
-/// preceding attribute block (up to six lines above) carries a `test`
-/// attribute (`#[test]`, `#[tokio::test]`, ...).
+/// preceding attribute block (up to six lines above) carries a test
+/// attribute (`#[test]`, `#[tokio::test]`, ...). An attribute that merely
+/// contains `test` (`#[cfg(test)]`) is not one: a `#[cfg(test)] fn helper()`
+/// is no test.
 pub fn test_fns(source: &str) -> Vec<String> {
     let lines: Vec<&str> = source.lines().collect();
     let mut names = Vec::new();
@@ -63,7 +65,7 @@ pub fn test_fns(source: &str) -> Vec<String> {
     let mut since = 0usize;
     for line in lines.iter() {
         let t = line.trim();
-        if t.starts_with("#[") && t.ends_with(']') && t.contains("test") {
+        if t.starts_with("#[") && t.ends_with(']') && is_test_attribute(t) {
             attr_seen = true;
             since = 0;
             continue;
@@ -81,6 +83,15 @@ pub fn test_fns(source: &str) -> Vec<String> {
         }
     }
     names
+}
+
+/// True for an attribute line that is a test attribute: its path (the part
+/// before any argument or space) is `test` or ends with `::test`
+/// (`#[test]`, `#[tokio::test]`). `#[cfg(test)]` is not one.
+fn is_test_attribute(line: &str) -> bool {
+    let inner = line.trim_start_matches("#[").trim_end_matches(']');
+    let path = inner.split(['(', ' ']).next().unwrap_or("");
+    path == "test" || path.ends_with("::test")
 }
 
 /// The function name of a `fn name(` line, if the line is one.
@@ -173,28 +184,40 @@ pub fn named_tests(base: Option<&str>, head: &str) -> Vec<String> {
         .collect()
 }
 
-/// The cargo module path an integration test file sits at, relative to its
-/// test target: `tests/script_cycles/bore_cycle.rs` is module `bore_cycle`;
-/// a target's `main.rs` is the root (None).
+/// The cargo test module path a test file sits at: the name the test binary
+/// prints before the test function. For an integration file it is the path
+/// relative to its target root (`tests/script_cycles/bore_cycle.rs` is module
+/// `bore_cycle`); for a `src/` test module it is the module path in the lib
+/// (`src/verify/reach_tests.rs` is module `verify::reach_tests`,
+/// `src/x/tests.rs` is `x::tests`). A file that is its target's root
+/// (`tests/<t>.rs`, `tests/<t>/main.rs`) is None.
 pub fn module_path(file: &str) -> Option<String> {
     let segs: Vec<&str> = Path::new(file)
         .components()
         .filter_map(|c| c.as_os_str().to_str())
         .collect();
-    let i = segs.iter().position(|s| *s == "tests")?;
-    let rel = &segs[i + 1..];
-    if rel.len() < 2 {
-        return None; // tests/<t>.rs is the target root itself
+    if let Some(i) = segs.iter().position(|s| *s == "tests") {
+        let rel = &segs[i + 1..];
+        if rel.len() < 2 {
+            return None; // tests/<t>.rs is the target root itself
+        }
+        let last = *rel.last()?;
+        if last == "main.rs" {
+            return None;
+        }
+        // The path is relative to the target root (the `tests/<target>/` dir).
+        let mut parts: Vec<String> = rel[1..rel.len() - 1]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+        parts.push(last.trim_end_matches(".rs").to_string());
+        return Some(parts.join("::"));
     }
+    // A `src/` test module: the directories under `src/`, then the file stem.
+    let src_at = segs.iter().position(|s| *s == "src")?;
+    let rel = &segs[src_at + 1..];
     let last = *rel.last()?;
-    if last == "main.rs" {
-        return None;
-    }
-    // The path is relative to the target root (the `tests/<target>/` dir).
-    let mut parts: Vec<String> = rel[1..rel.len() - 1]
-        .iter()
-        .map(|s| s.to_string())
-        .collect();
+    let mut parts: Vec<String> = rel[..rel.len() - 1].iter().map(|s| s.to_string()).collect();
     parts.push(last.trim_end_matches(".rs").to_string());
     Some(parts.join("::"))
 }
@@ -250,6 +273,17 @@ async fn three() {}
     }
 
     #[test]
+    fn a_cfg_test_attribute_names_no_test() {
+        // `#[cfg(test)]` is no test attribute: a helper under it is not named
+        // (it would be reported not-found, a human look, for nothing).
+        let src = "#[cfg(test)]\nfn helper() {}\n#[test]\nfn real_test() {}\n";
+        assert_eq!(test_fns(src), vec!["real_test"]);
+        // A real test still counts when `#[cfg(test)]` sits above `#[test]`.
+        let src = "#[cfg(test)]\n#[test]\nfn gated_test() {}\n";
+        assert_eq!(test_fns(src), vec!["gated_test"]);
+    }
+
+    #[test]
     fn spans_cover_the_whole_function() {
         let src = "#[test]\nfn a() {\n    let x = 1;\n}\n#[test]\nfn b() {\n    if true {\n        x();\n    }\n}\n";
         let spans = test_spans(src);
@@ -281,6 +315,19 @@ async fn three() {}
             module_path("crates/motion/tests/contour2d/sub/deep.rs").as_deref(),
             Some("sub::deep")
         );
-        assert_eq!(module_path("crates/sim/src/verify/reach_tests.rs"), None);
+        // A `src/` test module carries its module path, so two modules with
+        // the same test function name stay apart (the B1 false PIN-02).
+        assert_eq!(
+            module_path("crates/sim/src/verify/reach_tests.rs").as_deref(),
+            Some("verify::reach_tests")
+        );
+        assert_eq!(
+            module_path("crates/ui/src/egui_app/tests.rs").as_deref(),
+            Some("egui_app::tests")
+        );
+        assert_eq!(
+            module_path("crates/post/src/tests.rs").as_deref(),
+            Some("tests")
+        );
     }
 }

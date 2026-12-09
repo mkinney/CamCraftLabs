@@ -9,9 +9,11 @@ use pin_check::{replay, report};
 
 const USAGE: &str = "usage:
   pin-check run --camcraft <clone> --pr <N> [--merge <sha>] [--base <sha>] [--ref <ref>]
-                [--out <dir>] [--scratch <dir>] [--target-dir <dir>] [--jobs <n>] [--no-run]
+                [--out <dir>] [--scratch <dir>] [--target-dir <dir>] [--jobs <n>]
+                [--timeout <secs>] [--no-run]
   pin-check replay --camcraft <clone> --list <file> [--only <N>...] [--out <dir>]
-                  [--scratch <dir>] [--target-dir <dir>] [--jobs <n>] [--no-run]
+                  [--scratch <dir>] [--target-dir <dir>] [--jobs <n>] [--timeout <secs>]
+                  [--no-run]
 
 The CamCraft clone is only read; pin-check works in a throwaway clone under
 --scratch. It copies the PR's test files onto the PR's base commit (the merge
@@ -21,7 +23,9 @@ not pin), does not compile on the parent (needs a human look). The replay list
 holds `PR [MERGE_SHA]` lines, as mutation/replay-prs.txt does. Defaults:
 --out scratch/pin-check, --scratch <out>/clone, --target-dir <out>/target,
 --ref: the first of refs/remotes/upstream/main, refs/remotes/origin/main,
-refs/heads/main that the clone has. Exit 0 when the check ran, 2 on an error.";
+refs/heads/main that the clone has. Each cargo run is capped at --timeout
+seconds (default 1800, 0 removes the cap); a run past the cap is killed and
+reported as a human look. Exit 0 when the check ran, 2 on an error.";
 
 struct Args {
     opts: Options,
@@ -68,6 +72,7 @@ fn parse(args: &[String]) -> Result<Args, String> {
     let mut scratch: Option<PathBuf> = None;
     let mut target_dir: Option<PathBuf> = None;
     let mut jobs: Option<u32> = None;
+    let mut timeout: Option<u64> = None;
     let mut no_run = false;
     let mut pr: Option<u32> = None;
     let mut merge: Option<String> = None;
@@ -86,6 +91,13 @@ fn parse(args: &[String]) -> Result<Args, String> {
                     value(&mut it, "--jobs")?
                         .parse()
                         .map_err(|_| "--jobs needs a number".to_string())?,
+                )
+            }
+            "--timeout" => {
+                timeout = Some(
+                    value(&mut it, "--timeout")?
+                        .parse()
+                        .map_err(|_| "--timeout needs a number of seconds".to_string())?,
                 )
             }
             "--no-run" => no_run = true,
@@ -113,6 +125,7 @@ fn parse(args: &[String]) -> Result<Args, String> {
         scratch,
         target_dir,
         jobs,
+        timeout,
         no_run,
         pr: pr.unwrap_or(0),
         merge,

@@ -95,6 +95,9 @@ pub struct Options {
     pub scratch: PathBuf,
     pub target_dir: PathBuf,
     pub jobs: Option<u32>,
+    /// The cap on one cargo run, in seconds: `None` is the default
+    /// (`cargo::RUN_TIMEOUT_SECS`), `Some(0)` removes the cap.
+    pub timeout: Option<u64>,
     pub no_run: bool,
     pub pr: u32,
     pub merge: Option<String>,
@@ -173,6 +176,7 @@ pub fn run(opts: &Options) -> Result<PrReport, String> {
     for (file, names) in pairs {
         let (pkg_dir, target) = cargo::target_of(file)
             .ok_or_else(|| format!("PR #{}: cannot map {file} to a cargo target", opts.pr))?;
+        let target = cargo::run_target(&opts.scratch, &pr_info.head, &pkg_dir, file, target)?;
         match groups
             .iter_mut()
             .find(|(d, t, _)| d == &pkg_dir && *t == target)
@@ -211,6 +215,7 @@ pub fn run(opts: &Options) -> Result<PrReport, String> {
                 ran: false,
                 lines: Vec::new(),
                 build_error: None,
+                compile_error: false,
                 seconds: 0,
             }
         } else {
@@ -222,6 +227,7 @@ pub fn run(opts: &Options) -> Result<PrReport, String> {
                 &names,
                 &opts.target_dir,
                 opts.jobs,
+                opts.timeout,
             )
         };
         reports.push(group_report(
@@ -279,10 +285,18 @@ fn group_report(
         };
     }
     if let Some(err) = &run.build_error {
+        // Only a compilation error of the test code is "does not compile"; a
+        // cargo misuse ("no test target named X") or a run killed at the
+        // timeout is an honest human look, with the cargo error as the note.
+        let verdict = if run.compile_error {
+            GroupVerdict::DoesNotCompile
+        } else {
+            GroupVerdict::NeedsLook
+        };
         return GroupReport {
             pkg_dir: pkg_dir.to_string(),
             target: target.show(),
-            verdict: GroupVerdict::DoesNotCompile,
+            verdict,
             tests: tests
                 .iter()
                 .map(|t| (t.name.clone(), "not-run".to_string()))

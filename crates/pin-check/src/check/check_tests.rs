@@ -31,6 +31,7 @@ fn ran_all_groups_classify_on_the_whole_target() {
             },
         ],
         build_error: None,
+        compile_error: false,
         seconds: 1,
     };
     let rep = group_report("crates/geometry", &target, &[], &failing, false, true);
@@ -43,6 +44,7 @@ fn ran_all_groups_classify_on_the_whole_target() {
             result: "ok".to_string(),
         }],
         build_error: None,
+        compile_error: false,
         seconds: 1,
     };
     assert_eq!(
@@ -53,11 +55,41 @@ fn ran_all_groups_classify_on_the_whole_target() {
         ran: true,
         lines: Vec::new(),
         build_error: None,
+        compile_error: false,
         seconds: 0,
     };
     assert_eq!(
         group_report("crates/geometry", &target, &[], &empty, false, true).verdict,
         GroupVerdict::NeedsLook
+    );
+}
+
+#[test]
+fn a_cargo_error_that_is_not_a_compile_error_is_a_human_look() {
+    let target = Target::Test("common".to_string());
+    let misuse = GroupRun {
+        ran: false,
+        lines: Vec::new(),
+        build_error: Some("error: no test target named `common` in `demo-pkg` package".to_string()),
+        compile_error: false,
+        seconds: 0,
+    };
+    let rep = group_report("crates/demo", &target, &[], &misuse, false, false);
+    assert_eq!(rep.verdict, GroupVerdict::NeedsLook);
+    assert!(rep.note.contains("no test target named `common`"));
+    let compiled = GroupRun {
+        ran: false,
+        lines: Vec::new(),
+        build_error: Some(
+            "error[E0432]: unresolved import\nerror: could not compile `demo-pkg` (test \"val\")"
+                .to_string(),
+        ),
+        compile_error: true,
+        seconds: 0,
+    };
+    assert_eq!(
+        group_report("crates/demo", &target, &[], &compiled, false, false).verdict,
+        GroupVerdict::DoesNotCompile
     );
 }
 

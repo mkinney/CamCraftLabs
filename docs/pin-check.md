@@ -13,7 +13,7 @@ target/debug/pin-check replay --camcraft <camcraft-clone> --list pin-check/repla
 cargo run -p findings -- markdown scratch/pin-check/<pr>/findings.json   # render the finding
 ```
 
-The CamCraft clone is only read: pin-check clones it (hardlinked, cheap) into `--scratch` (default `<out>/clone`) and works there, one PR at a time. `--target-dir` (default `<out>/target`) is shared across PRs, so a second run is fast. `--no-run` makes the plan without running cargo. Exit 0 when the check ran, 2 on an error.
+The CamCraft clone is only read: pin-check clones it (hardlinked, cheap) into `--scratch` (default `<out>/clone`) and works there, one PR at a time. `--target-dir` (default `<out>/target`) is shared across PRs, so a second run is fast. `--no-run` makes the plan without running cargo. Each cargo run is capped at `--timeout` seconds (default 1800, `0` removes the cap); a run past the cap is killed and reported as a human look. Exit 0 when the check ran, 2 on an error.
 
 ## What it does
 
@@ -21,14 +21,14 @@ The CamCraft clone is only read: pin-check clones it (hardlinked, cheap) into `-
 2. **Find the parent.** The base commit is the merge base of the merge commit's two parents: the PR's fork point, the commit the tests must fail on. Not the main tip at merge time, which can carry other changes.
 3. **Apply the PR's test changes.** Every changed file under a package's `tests/` directory (test files and their fixtures, golden programs included) and every `src/` test module (`*_tests.rs`, `tests.rs`) takes the PR's version in the scratch clone, on top of the base commit. Product source stays at the base: that is the point. Deleted test files are skipped with a note.
 4. **Name the tests.** The `#[test]` functions the PR adds or alters in those files (a changed body counts). A PR that changes test code without adding or altering a test function — a shared helper, an assertion inside an existing function — runs every test of the changed targets instead.
-5. **Run them.** `cargo test` per target in the scratch, filtered to the named tests. The result of the PR is the worst of its targets:
+5. **Run them.** `cargo test` per target in the scratch, filtered to the named tests. A named test is matched by its full name, exactly — the module path the test binary prints included — so a `--lib` test is never matched to another module's test of the same short name. A lib run is filtered on the function name: a `#[path]` module's layout path can be no substring of the real name, and the function name always is; the extra lines that filter runs are placed by the match, never guessed. When no line carries the full name, the unique line ending with the test's own name is used; a name that matches no line, or more than one, is not found: a human look. A changed file under `tests/<dir>/` whose `<dir>` has no `main.rs` at the head (a shared module, `tests/common/mod.rs`) is no target of its own: every test target of the package runs (`--tests`). The result of the PR is the worst of its targets:
 
 | Result | Rule id | Meaning |
 |---|---|---|
 | fails on the parent (good) | PIN-01 | at least one named test fails on the base commit: the tests pin the fix |
 | passes on the parent (does not pin) | PIN-02 | every named test passes on the base commit: the fix is not pinned |
 | does not compile on the parent (needs a human look) | PIN-03 | the test files do not compile on the base commit: the test may call an API the fix adds (expected) or test the wrong layer |
-| needs a human look | PIN-04 | a named test did not run (not found or ignored) |
+| needs a human look | PIN-04 | a named test did not run (not found or ignored), or cargo failed without compiling the tests |
 
 A test target's `main.rs` that only carries `mod` declarations is applied too, or a new test file would not compile into its target. Per-test results (each named test: ok / FAILED / ignored / not-found) are in `result.json` beside the finding.
 
@@ -53,6 +53,7 @@ PIN-02 (does not pin) is `costly`; the human-look results are `note` and say so 
 - A control test (one that asserts behaviour the fix keeps) passes on the parent by design; it is counted with its siblings, and the per-test results show which failed.
 - Golden fixtures under `tests/` take the PR's version. Without them a golden test would compare against the pre-fix golden and can pass for the wrong reason (PR #3221 is exactly this case).
 - The check runs CamCraft's own tests in the scratch clone; CamCraft's `testdata/models` are the maintainer's files and are never checked out or used here.
+- A "fails on the parent" result is not checked against the head: a test that also fails on the head (a broken environment, a flaky test) reads as pinning. A control run of the named tests on the head would make PIN-01 sure; the tool does not do it (it would double the work), so compare the per-test results by hand when it matters.
 
 ## Replay on 10 merged fix PRs
 

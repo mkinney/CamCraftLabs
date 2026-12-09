@@ -69,9 +69,8 @@ pub fn prepare(
 fn lookup_merge(scratch: &Path, pr: u32) -> Result<(String, Vec<String>, String), String> {
     let grep = format!("pull request #{pr} from");
     let merges = git::log_merges(scratch, "refs/pin/main", &grep)?;
-    let prefix = format!("merge pull request #{pr} from ");
     for (sha, parents, subject) in merges {
-        if subject.to_lowercase().starts_with(&prefix) {
+        if merge_subject_matches(pr, &subject) {
             return Ok((sha, parents, subject));
         }
     }
@@ -79,6 +78,15 @@ fn lookup_merge(scratch: &Path, pr: u32) -> Result<(String, Vec<String>, String)
         "no `Merge pull request #{pr} from ...` commit on refs/pin/main; CamCraft rewrites \
          main, so pass the merge commit with --merge <sha>"
     ))
+}
+
+/// True when a merge commit's subject is CamCraft's merge subject for this
+/// PR: `Merge pull request #<pr> from ...` (the shape CamCraft's merge
+/// commits carry). The lookup guard of `lookup_merge`.
+fn merge_subject_matches(pr: u32, subject: &str) -> bool {
+    subject
+        .to_lowercase()
+        .starts_with(&format!("merge pull request #{pr} from "))
 }
 
 /// Resolves the pull request: the merge commit (looked up or given), its two
@@ -149,18 +157,14 @@ mod tests {
 
     #[test]
     fn merge_subject_must_match_the_pr_number() {
-        // The prefix check is the whole lookup guard; keep it honest here.
-        let prefix = format!("merge pull request #{} from ", 42);
-        assert!(
-            "Merge pull request #42 from a/b"
-                .to_lowercase()
-                .starts_with(&prefix)
-        );
-        assert!(
-            !"Merge pull request #420 from a/b"
-                .to_lowercase()
-                .starts_with(&prefix)
-        );
-        assert!(!"fix: thing (#42)".to_lowercase().starts_with(&prefix));
+        // The lookup guard is `merge_subject_matches` itself (N1): a change
+        // to the guard fails here.
+        assert!(merge_subject_matches(42, "Merge pull request #42 from a/b"));
+        assert!(merge_subject_matches(42, "merge pull request #42 from a/b"));
+        assert!(!merge_subject_matches(
+            42,
+            "Merge pull request #420 from a/b"
+        ));
+        assert!(!merge_subject_matches(42, "fix: thing (#42)"));
     }
 }

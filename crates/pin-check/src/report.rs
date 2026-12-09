@@ -52,7 +52,22 @@ fn counts(report: &PrReport) -> (usize, usize, usize, usize) {
 /// The measured line shared by the findings.
 fn measured_line(report: &PrReport) -> String {
     let (passed, failed, unrun, total) = counts(report);
-    format!("{passed} passed, {failed} failed, {unrun} did not run, of {total} named tests")
+    format!(
+        "{passed} passed, {failed} failed, {unrun} did not run, of {}",
+        counted(report, total)
+    )
+}
+
+/// The words for what was counted: the named few, or, when the PR changed
+/// test code without naming a test (`ran_all`), every test of the changed
+/// targets. The count is not "named tests" in that case: it is the whole
+/// target.
+fn counted(report: &PrReport, total: usize) -> String {
+    if report.ran_all {
+        format!("{total} tests of the changed targets")
+    } else {
+        format!("{total} named tests")
+    }
 }
 
 /// The finding of one PR in the shared form of CamCraftLabs#34. Every branch
@@ -73,8 +88,9 @@ pub fn finding_for(report: &PrReport) -> Finding {
             "PIN-01",
             Severity::Note,
             format!(
-                "CamCraft fix PR #{pr}: {failed} of {total} named tests fail on the base commit \
-                 {base}: the tests pin the fix."
+                "CamCraft fix PR #{pr}: {failed} of {} fail on the base commit \
+                 {base}: the tests pin the fix.",
+                counted(report, total)
             ),
             "at least one named test fails on the base commit".to_string(),
             vec![Suggestion {
@@ -91,8 +107,9 @@ pub fn finding_for(report: &PrReport) -> Finding {
             "PIN-02",
             Severity::Costly,
             format!(
-                "CamCraft fix PR #{pr}: all {total} named tests pass on the base commit {base}: \
-                 they do not pin the fix."
+                "CamCraft fix PR #{pr}: all {} pass on the base commit {base}: \
+                 they do not pin the fix.",
+                counted(report, total)
             ),
             "at least one named test fails on the base commit".to_string(),
             vec![Suggestion {
@@ -128,8 +145,9 @@ pub fn finding_for(report: &PrReport) -> Finding {
             "PIN-04",
             Severity::Note,
             format!(
-                "CamCraft fix PR #{pr}: {unrun} of {total} named tests did not run on the base \
-                 commit {base} (not found or ignored): a person must look."
+                "CamCraft fix PR #{pr}: {unrun} of {} did not run on the base commit {base}: \
+                 a person must look.",
+                counted(report, total)
             ),
             "every named test runs on the base commit".to_string(),
             vec![Suggestion {
@@ -341,5 +359,20 @@ mod tests {
         let r = report(Outcome::PassesOnParent);
         assert_eq!(counts(&r), (1, 1, 0, 2));
         assert!(measured_line(&r).contains("1 passed, 1 failed"));
+    }
+
+    #[test]
+    fn ran_all_wording_does_not_say_named_tests() {
+        // When no test was named, the count is every test of the changed
+        // targets, not "named tests" (N3).
+        let mut r = report(Outcome::FailsOnParent);
+        r.ran_all = true;
+        let measured = measured_line(&r);
+        assert!(measured.contains("of 2 tests of the changed targets"));
+        assert!(!measured.contains("named tests"));
+        let f = finding_for(&r);
+        assert!(f.what.contains("1 of 2 tests of the changed targets fail"));
+        assert!(!f.what.contains("named tests"));
+        f.validate().unwrap();
     }
 }
