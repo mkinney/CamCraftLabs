@@ -20,7 +20,8 @@ fn load() -> Option<(PathBuf, catalog::Catalog, catalog::Triage)> {
     let root = PathBuf::from(std::env::var_os("CAMCRAFT_CHECKOUT")?);
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../pilot/clcheck/multiaxis");
     let read = |name: &str| {
-        std::fs::read_to_string(dir.join(name)).unwrap_or_else(|e| panic!("read {name}: {e}"))
+        let path = dir.join(name);
+        std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("read {}: {e}", path.display()))
     };
     let cat = catalog::Catalog::parse(&read("catalog.toml")).expect("parse catalog.toml");
     let tri = catalog::Triage::parse(&read("triage.toml")).expect("parse triage.toml");
