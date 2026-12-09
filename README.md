@@ -6,9 +6,9 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 
 | Utility | What it does | State |
 |---|---|---|
-| [`nc-lint`](#nc-lint) | Checks a posted NC program against the rules of its control, and compares it with an independent interpreter | Pilot, nightly lane and rule sets for Fanuc, Haas, PathPilot, LinuxCNC, Grbl, Mach4 merged (CamCraftLabs#1, #7, #9); Sinumerik 840D sl / 828D in review (CamCraftLabs#9). Heidenhain remains (CamCraftLabs#9); the Grbl read-back stopped after the spike; CamCraftLabs#26 stays open |
+| [`nc-lint`](#nc-lint) | Checks a posted NC program against the rules of its control, and compares it with an independent interpreter | Pilot, nightly lane and generated rule sets for 11 controls: Fanuc, Haas, PathPilot, LinuxCNC, Grbl, grblHAL, Mach4, TinyG, Sinumerik 840D sl / 828D, Sinumerik 810M and Heidenhain TNC ISO (CamCraftLabs#1, #7, #9, #125). The Grbl read-back stopped after the spike; CamCraftLabs#26 stays open |
 | [`nclint-web`](docs/nclint-web.md) | nc-lint as a static web page (WebAssembly): paste or drop a program, pick the control, get findings with document and page; nothing is uploaded | Live: [craftydevs.org/camcraft/labs/nclint-web/](https://craftydevs.org/camcraft/labs/nclint-web/) (evaluation build; CamCraftLabs#27, CamCraftLabs#96) |
-| [`findings`](#findings-shared-form) | The one report form that all tools share | nc-lint, cl-check, machinability and the formula checks emit it. Open (CamCraftLabs#34): nc-lint guidance (why, impact, suggest) exists for 2 of 9 hand-written rule sets (FANUC 0i-F, Haas NGC); grbl, grblhal, linuxcnc, mach4, sinumerik-840d, tinyg and tormach-pathpilot (98 rules) and the generated `rules/generated/linuxcnc.toml` (10 rules) still print "no guidance written yet" (108 rules in all); the review-tui and web pages read the JSON form (CamCraftLabs#31, #27) |
+| [`findings`](#findings-shared-form) | The one report form that all tools share | nc-lint, cl-check, machinability and the formula checks emit it. Open (CamCraftLabs#34): every generated nc-lint rule has a `why` in its spec; whether `impact` and suggestions are complete for all 140 rules remains open; the review-tui and web pages read the JSON form (CamCraftLabs#31, #27) |
 | [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | Merged: 96 controls. More controls and the merge tools remain (CamCraftLabs#2) |
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | In review ([PR #106](https://github.com/mkinney/CamCraftLabs/pull/106); CamCraftLabs#6) |
 | [`camcraft-audit`](#camcraft-audit) | An MCP server that audits posted programs, saved projects and toolpaths | `audit_nc`, `audit_project` (28 rules) and `audit_toolpath` built and on main; headless run against a build and the toolpath run over the pilot containers recorded (CamCraftLabs#19). A recorded run inside a real CamCraft waits for CamCraft's external-server wiring (CamCraft #3813) |
@@ -38,11 +38,11 @@ Other folders: [`data/`](#data) (facts, formulas, references, support, test part
 
 ### nc-lint
 
-Build it, then lint one or more programs with a rule set. Rule sets are TOML files, one for each control, in [`rules/`](rules): `fanuc-0if-mc`, `grbl`, `haas-ngc-mill`, `linuxcnc`, `mach4`, `sinumerik-840d` and `tormach-pathpilot`.
+Build it, then lint one or more programs with a rule set. Generated rule sets are TOML files, one for each of 11 controls, in [`rules/generated/`](rules/generated). The files in [`rules/`](rules) remain as empty pointers that keep the family table stable.
 
 ```sh
 cargo build --release -p nc-lint
-target/release/nc-lint lint --rules rules/haas-ngc-mill.toml program.nc
+target/release/nc-lint lint --rules rules/generated/haas-ngc-mill.toml program.nc
 ```
 
 Each finding shows the file, the line, the rule, and the manual and page that the rule comes from. The command exits 1 when a rule of severity `error` fires.
@@ -62,10 +62,10 @@ python3 -I pilot/run-pilot.py <camcraft-checkout> rs274-output.txt              
 
 `run-pilot.py` writes the results to `pilot/results/`. The noise list holds the known dialect differences that are not faults. Results: [docs/pilot-report.md](docs/pilot-report.md).
 
-**Lane.** `nc-lint lane <camcraft-checkout>` lints every posted program and catalog example of a CamCraft checkout with the rule set of its post family (`lane/families.toml`), and checks that each seeded fault is caught (`lane/seeded-faults*.toml`). It fails on an `error` finding or a missed fault. The workflow [`nclint-lane.yml`](.github/workflows/nclint-lane.yml) runs it every night. When a rule may be an `error`, and how to run the lane locally: [docs/nclint-lane.md](docs/nclint-lane.md).
+**Lane.** `nc-lint lane <camcraft-checkout> --partial --rules-dir rules/generated` lints every posted program and catalog example of a CamCraft checkout with the generated rule set of its post family (`lane/families.toml`). It fails on an `error` finding; every generated rule also has a clean and faulty program in its spec, and tests check that the rule fires only on the faulty program. The workflow [`nclint-lane.yml`](.github/workflows/nclint-lane.yml) runs it every night. When a rule may be an `error`, and how to run the lane locally: [docs/nclint-lane.md](docs/nclint-lane.md).
 
 ```sh
-target/release/nc-lint lane <camcraft-checkout> --faults lane/seeded-faults.toml --faults lane/seeded-faults-controls.toml --report lane-report.md
+target/release/nc-lint lane <camcraft-checkout> --partial --rules-dir rules/generated --report lane-report.md
 ```
 
 **Grbl read-back.** The Grbl, grblHAL and TinyG rule sets are merged ([decision](docs/decisions/26-tinyg-rules.md)). FluidNC and Carvera have none: their facts name no required word and no exhaustive code list. The nightly lane has a non-blocking `grbl-readback` job: Grbl's own parser (the validator of `grbl-sim`, GPL, in a throwaway container) reads the 70 Grbl-family goldens, with 0 untriaged findings and a reviewed noise list ([decision](docs/decisions/26-grbl-readback-lane.md), CamCraftLabs#26). An earlier streamed simulator run was stopped because its output was not reliable ([decision](docs/decisions/26-grbl-readback.md)).
@@ -137,7 +137,7 @@ In the browser: `sh crates/machinability-web/build.sh` builds a static page (Web
 
 Rules, settings, score and test parts: [`docs/machinability.md`](docs/machinability.md). Not done yet: the page numbers of the rule sources, which need the owner's books (CamCraftLabs#97 item 5).
 
-Rules can also be generated from verified `ncfacts` claims (CamCraftLabs#8): `nc-lint gen rules/generated/spec/<control>.toml > rules/generated/<control>.toml` writes them, each rule keeps the claims it comes from, and `nc-lint drift --rules rules/generated/<control>.toml` fails when a claim is gone or changed. The generated sets cover all 20 hand-written pilot rules (Haas NGC mill, FANUC 0i-F) and 10 of the 26 LinuxCNC rules. See the slice decision files `docs/decisions/8-rules-from-ncfacts*.md`.
+Rules can also be generated from verified `ncfacts` claims (CamCraftLabs#8, #125): `nc-lint gen rules/generated/spec/<control>.toml > rules/generated/<control>.toml` writes them, each rule keeps the claims it comes from, and `nc-lint drift --rules rules/generated/<control>.toml` fails when a claim is gone or changed. The generated sets now cover all 140 rules of the 11 controls; the former hand-written files remain as empty pointers. See `docs/decisions/8-rules-from-ncfacts*.md` and `docs/decisions/125-generated-sets-beyond-pilot.md`.
 
 ### ncfacts
 
@@ -302,9 +302,12 @@ An HTTP interactions endpoint for a Discord bot (no gateway connection). It chec
 Attachments are downloaded only from Discord's own hosts (`cdn.discordapp.com`, `media.discordapp.net`, HTTPS, no redirects), held in memory, and dropped after the answer; the bot writes no file. Limits: 200 kB for `/nclint`, 10 MB for `/machinability`, 8 MiB for `/audit`. Heavy commands run on a queue of two workers with at most eight waiting jobs; a full queue answers "busy". A command whose tool is not merged is not registered; if one is called anyway, the bot says "not ready yet" (the list is empty now).
 
 ```sh
-cargo run -p discord-bot -- commands > commands.json            # the registration JSON (nothing is sent to Discord)
+cargo run -p discord-bot -- commands > commands.json            # the registration JSON, checked against Discord's limits (nothing is sent to Discord)
 DISCORD_PUBLIC_KEY=<64 hex characters> cargo run -p discord-bot -- serve --root .   # 127.0.0.1:8787, POST /interactions
+cargo run -p discord-bot -- preflight https://<host>/interactions   # the endpoint refuses unsigned and wrongly signed pings (401)
 ```
+
+`commands` refuses to print a list that Discord would reject (name, description and choice lengths, at most 25 options and choices, required options first). `preflight` sends two pings that must be refused, as Discord does before it accepts an endpoint URL; it needs no key.
 
 The `serve` command makes two kinds of outgoing HTTPS call: the attachment download and the follow-up edit of a "working" answer (`discord.com`, with the interaction token of that request, valid 15 minutes). It reads no other secret. `/machinability` runs the STEP reader as `docker run camcraftlabs-step-reader` (or the program named in `MACHINABILITY_READER`); see the [machinability](#machinability) section.
 

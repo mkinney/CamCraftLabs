@@ -1,0 +1,176 @@
+# Spec for the generated rule file rules/generated/sinumerik-810m.toml
+# (CamCraftLabs#125). The checks are the reviewed hand-written rules of
+# rules/sinumerik-810m.toml, option for option; each rule cites the verified
+# ncfacts claims of data/ncfacts/sinumerik-810m.jsonl it rests on. The faulty
+# program is the negative test of the claim: it is the program that should cause
+# the error, and the rule must fire on it.
+
+control = "sinumerik-810m"
+title = "Siemens Sinumerik 810M (mill, generated from ncfacts)"
+
+[docs]
+"SINUMERIK 810M/820M Basic Version 3, Software Version 3, Part 2: Programming, User Documentation 6ZB5 410-0EQ02-0BA2" = "SINUMERIK 810M/820M Programming (6ZB5 410-0EQ02-0BA2)"
+
+[[rule]]
+id = "SINUMERIK-810M-01"
+predicate = "claims"
+page = 86
+claims = [
+  { subject = "G04", predicate = "same_block", object = "no other functions allowed in dwell block", page = 86 },
+]
+check = { kind = "only_g_code", codes = ["G04"] }
+why = "The dwell G4 must occupy its own block: no other function may share it."
+clean = "%MPF1\nG17 G71 G90 G94 G54 G40 G80\nM30\n"
+fault = "M8 G04 X1 G1\n"
+
+[[rule]]
+id = "SINUMERIK-810M-02"
+predicate = "claims"
+page = 86
+claims = [
+  { subject = "G04", predicate = "requires_word", object = "X, F, or S", page = 86 },
+]
+check = { kind = "requires_word", triggers = ["G04"], any_of = ["X", "F", "S"] }
+why = "The dwell G4 needs its duration: X or F in seconds, S in spindle revolutions."
+clean = "%MPF1\nG04 X1\nM30\n"
+fault = "M8 G04\n"
+
+[[rule]]
+id = "SINUMERIK-810M-03"
+predicate = "claims"
+page = 223
+claims = [
+  { subject = "G00", predicate = "in_modal_group", object = "G0", page = 223 },
+  { subject = "G01", predicate = "in_modal_group", object = "G0", page = 223 },
+  { subject = "G02", predicate = "in_modal_group", object = "G0", page = 223 },
+  { subject = "G03", predicate = "in_modal_group", object = "G0", page = 223 },
+  { subject = "G06", predicate = "in_modal_group", object = "G0", page = 90 },
+  { subject = "G10", predicate = "in_modal_group", object = "G0", page = 223 },
+  { subject = "G33", predicate = "in_modal_group", object = "G0", page = 223 },
+  { subject = "G36", predicate = "in_modal_group", object = "G0", page = 82 },
+]
+check = { kind = "same_group", groups = [["G00", "G01", "G02", "G03", "G06", "G10", "G11", "G12", "G13", "G33", "G34", "G35", "G36"]] }
+why = "Only one G function per modal group per block: G00 to G03, G06, G10 to G13 and G33 to G36 are group G0 (interpolation)."
+clean = "%MPF1\nG17 G71 G90 G94 G54 G40 G80\nM30\n"
+fault = "G0 G1 X-5 Y5\n"
+
+[[rule]]
+id = "SINUMERIK-810M-04"
+predicate = "claims"
+page = 223
+claims = [
+  { subject = "G17", predicate = "in_modal_group", object = "G2", page = 223 },
+]
+check = { kind = "same_group", groups = [["G16", "G17", "G18", "G19"]] }
+why = "Only one G function per modal group per block: G16 to G19 are group G2 (plane selection)."
+clean = "%MPF1\nG17 G71 G90 G94 G54 G40 G80\nM30\n"
+fault = "G17 G18 G71 G90 G94 G54 G40 G80\n"
+
+[[rule]]
+id = "SINUMERIK-810M-05"
+predicate = "claims"
+page = 223
+claims = [
+  { subject = "G40", predicate = "in_modal_group", object = "G3", page = 223 },
+]
+check = { kind = "same_group", groups = [["G40", "G41", "G42"]] }
+why = "Only one G function per modal group per block: G40 to G42 are group G3 (cutter radius compensation)."
+clean = "%MPF1\nG17 G71 G90 G94 G54 G40 G80\nM30\n"
+fault = "G17 G71 G90 G94 G54 G40 G41 G80\n"
+
+[[rule]]
+id = "SINUMERIK-810M-06"
+predicate = "claims"
+page = 223
+claims = [
+  { subject = "G54", predicate = "in_modal_group", object = "G5", page = 223 },
+]
+check = { kind = "same_group", groups = [["G54", "G55", "G56", "G57"]] }
+why = "Only one G function per modal group per block: G54 to G57 are group G5 (settable zero offsets 1 to 4)."
+clean = "%MPF1\nG17 G71 G90 G94 G54 G40 G80\nM30\n"
+fault = "G17 G71 G90 G94 G54 G55 G40 G80\n"
+
+[[rule]]
+id = "SINUMERIK-810M-07"
+predicate = "claims"
+page = 223
+claims = [
+  { subject = "G70", predicate = "in_modal_group", object = "G8", page = 223 },
+]
+check = { kind = "same_group", groups = [["G70", "G71"]] }
+why = "Only one G function per modal group per block: G70 (inch) and G71 (metric) are group G8 (dimension input)."
+clean = "%MPF1\nG17 G71 G90 G94 G54 G40 G80\nM30\n"
+fault = "G17 G71 G70 G90 G94 G54 G40 G80\n"
+
+[[rule]]
+id = "SINUMERIK-810M-08"
+predicate = "claims"
+page = 224
+claims = [
+  { subject = "G80", predicate = "in_modal_group", object = "G9", page = 224 },
+]
+check = { kind = "same_group", groups = [["G80", "G81", "G82", "G83", "G84", "G85", "G86", "G87", "G88", "G89", "L81", "L82", "L83", "L84", "L85", "L86", "L87", "L88", "L89"]] }
+why = "Only one G function per modal group per block: G80 (cancel) and the modal cycles G81 to G89, called as L81 to L89, are group G9."
+clean = "%MPF1\nG17 G71 G90 G94 G54 G40 G80\nM30\n"
+fault = "G17 G71 G90 G94 G54 G40 G80 G81\n"
+
+[[rule]]
+id = "SINUMERIK-810M-09"
+predicate = "claims"
+page = 224
+claims = [
+  { subject = "G90", predicate = "in_modal_group", object = "G10", page = 224 },
+]
+check = { kind = "same_group", groups = [["G68", "G90", "G91"]] }
+why = "Only one G function per modal group per block: G90 (absolute), G91 (incremental) and G68 are group G10 (dimensioning)."
+clean = "%MPF1\nG17 G71 G90 G94 G54 G40 G80\nM30\n"
+fault = "G17 G71 G90 G91 G94 G54 G40 G80\n"
+
+[[rule]]
+id = "SINUMERIK-810M-10"
+predicate = "claims"
+page = 224
+claims = [
+  { subject = "G94", predicate = "in_modal_group", object = "G11", page = 224 },
+]
+check = { kind = "same_group", groups = [["G94", "G95", "G96", "G97", "G98"]] }
+why = "Only one G function per modal group per block: G94 to G98 are group G11 (feedrate and cutting speed modes)."
+clean = "%MPF1\nG17 G71 G90 G94 G54 G40 G80\nM30\n"
+fault = "G17 G71 G90 G94 G95 G54 G40 G80\n"
+
+[[rule]]
+id = "SINUMERIK-810M-11"
+predicate = "claims"
+page = 226
+claims = [
+  { subject = "M02", predicate = "in_modal_group", object = "M2", page = 226 },
+]
+check = { kind = "same_group", groups = [["M02", "M17", "M30"]] }
+why = "Only one M function per modal group per block: M02 and M30 (program end) and M17 (subroutine end) are group M2."
+clean = "%MPF1\nG01 X1. F10.\nM30\n"
+fault = "M30 M17\n"
+
+[[rule]]
+id = "SINUMERIK-810M-12"
+predicate = "claims"
+page = 226
+claims = [
+  { subject = "M05", predicate = "in_modal_group", object = "M3", page = 226 },
+]
+check = { kind = "same_group", groups = [["M03", "M04", "M05", "M19"]] }
+why = "Only one M function per modal group per block: M03, M04, M05 and M19 are group M3 (spindle)."
+clean = "%MPF1\nS4500 M3\nM30\n"
+fault = "S4500 M3 M5\n"
+
+[[rule]]
+id = "SINUMERIK-810M-13"
+predicate = "claims"
+page = 7
+claims = [
+  { subject = "M02", predicate = "is_a", object = "part program end code", page = 7 },
+  { subject = "M30", predicate = "is_a", object = "part program end code", page = 7 },
+]
+check = { kind = "program_end", codes = ["M02", "M30"] }
+why = "A program ends with M02 or M30, placed in the final block; M17 ends only an L subroutine and returns to the caller, so it is not a program end."
+clean = "%MPF1\nG01 X1. F10.\nM30\n"
+fault = "M5\n"

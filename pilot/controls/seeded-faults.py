@@ -99,7 +99,7 @@ def main():
         nc = os.path.join(out, rule + ".nc")
         text = "\n".join(lines)
         open(nc, "w").write(text)
-        rules = os.path.join(ROOT, "rules", rules_of(rule) + ".toml")
+        rules = os.path.join(ROOT, "rules", "generated", rules_of(rule) + ".toml")
         lint = subprocess.run([BIN, "lint", "--rules", rules, nc], capture_output=True, text=True).stdout
         cmd = ("docker exec -i %s sh -c 'cat > /tmp/f.nc; seq 1 1000 | sed \"s/.*/T& P& D0 Z0/\" > /tmp/t.tbl; "
                "timeout 20 rs274 -t /tmp/t.tbl -n 0 -g /tmp/f.nc 2>&1 </dev/null | head -n 100000'" % container)

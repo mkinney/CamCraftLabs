@@ -25,9 +25,17 @@ this repository, in an issue, in a log or in a message.
    DISCORD_PUBLIC_KEY=<the public key> cargo run -p discord-bot --release -- serve --root .
    ```
 
-3. Make it reachable over HTTPS, and set the **Interactions Endpoint URL** of the application to
-   `https://<your host>/interactions`. Discord sends a signed ping first; the bot answers it.
-   If Discord refuses the URL, the key is wrong or the tunnel is down.
+3. Make it reachable over HTTPS and check it from outside before Discord does:
+
+   ```sh
+   cargo run -p discord-bot -- preflight https://<your host>/interactions
+   ```
+
+   It must print two `ok:` lines (an unsigned ping and a wrongly signed ping, each refused with
+   401). If it fails, the tunnel is down, the path is wrong, or another server answers. Then
+   set the **Interactions Endpoint URL** of the application to `https://<your host>/interactions`.
+   Discord sends a signed ping first; the bot answers it. If Discord still refuses the URL, the
+   public key is wrong.
 4. Register the commands on your test server (guild commands appear at once). This is the one
    step that needs a **bot token** or a client-credentials token, and it is done by you, from
    your own shell, not by the bot:
@@ -40,12 +48,24 @@ this repository, in an issue, in a log or in a message.
    ```
 
    The token stays in your shell and your secret store. Do not paste it anywhere else.
+   `commands` stops with a list of problems instead of printing JSON that Discord would
+   reject.
 5. Invite the application to the test server with the `applications.commands` scope.
 6. Try each command in the table of the README (for example `/ncfact control:haas-ngc-mill code:G01`,
    `/nclint` with a small `.nc` file, `/audit` with a `.camproj`, `/machinability` with a `.step`).
    `/machinability` and `/audit` answer "working" first. Then the result replaces it.
 7. Record the run on CamCraftLabs#44: the date, the commands tried, what the answers were, and
-   that no file stays on the host (`ls $TMPDIR` before and after).
+   that no file stays on the host (`ls $TMPDIR` before and after). A record in this form is
+   enough (no host name, URL, ID or token in it):
+
+   ```text
+   Test-server run, <date>, commit <sha>
+   preflight: 2 ok lines | Discord accepted the endpoint URL: yes/no
+   commands registered: 9 (/ncfact /formula /nclint /machinability /audit /support /helpwanted /report /ican-help)
+   /<command> <options>: <what the answer said>, ephemeral yes/no   (one line per command)
+   refusals: other host / too big / wrong kind: <answers>
+   $TMPDIR before and after: same / differs
+   ```
 
 ## What a good run shows
 

@@ -16,7 +16,7 @@ use crate::reply::{ADVICE, Reply, opt_bool, opt_str};
 pub const MAX_BYTES: usize = 200_000;
 /// Findings shown in one answer; the rest are counted.
 const MAX_SHOWN: usize = 5;
-/// The rule sets of `rules/`, by control id.
+/// The generated rule sets of `rules/generated/`, by control id.
 #[derive(Default)]
 pub struct Rules(pub BTreeMap<String, RuleSet>);
 

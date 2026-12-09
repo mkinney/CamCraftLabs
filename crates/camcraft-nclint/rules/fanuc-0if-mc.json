@@ -2,7 +2,7 @@
   "control": "fanuc-0if-mc",
   "rule": [
     {
-      "fact": "With default parameters, an X or Y value meant in whole millimetres or inches needs a decimal point; without it the number counts least input increments.",
+      "fact": "A whole value of X, Y needs a decimal point (verified ncfacts claim, fanuc-0if-mc p.98).",
       "id": "FANUC-0IF-MC-01",
       "impact": "will_fail",
       "kind": "decimal_point",
@@ -23,7 +23,7 @@
       ]
     },
     {
-      "fact": "With default parameters, a program number O must be a whole number from 1 to 9999 (alarm PS0074 otherwise).",
+      "fact": "Check of the spec, from verified ncfacts claims (fanuc-0if-mc p.414): O alarm_if: program number is not a whole number from 1 to 9999.",
       "id": "FANUC-0IF-MC-02",
       "impact": "will_fail",
       "integer": true,
@@ -47,7 +47,7 @@
       "any_of": [
         "F"
       ],
-      "fact": "Linear interpolation needs a feed rate F, given in the block or earlier (F is modal).",
+      "fact": "G01 needs the word F (verified ncfacts claim, fanuc-0if-mc p.99).",
       "id": "FANUC-0IF-MC-03",
       "impact": "will_fail",
       "kind": "requires_word",
@@ -69,7 +69,7 @@
       "why": "A G01 cutting move needs a feed rate. F is modal, but the first G01 must have an F in it or earlier; otherwise the control stops with an alarm."
     },
     {
-      "fact": "A cutting feed rate of zero raises alarm PS0011 (FEED ZERO).",
+      "fact": "Check of the spec, from verified ncfacts claims (fanuc-0if-mc p.410): F alarm_if: cutting feed rate is zero.",
       "id": "FANUC-0IF-MC-04",
       "impact": "will_fail",
       "kind": "word_range",
@@ -95,7 +95,7 @@
         "J",
         "K"
       ],
-      "fact": "A circular move needs either the radius R or a centre offset I, J or K (alarm PS0022 otherwise).",
+      "fact": "Check of the spec, from verified ncfacts claims (fanuc-0if-mc p.411): G02 alarm_if: circular move with neither radius R nor centre offsets I, J or K; G03 alarm_if: circular move with neither radius R nor centre offsets I, J or K.",
       "id": "FANUC-0IF-MC-05",
       "impact": "will_fail",
       "kind": "requires_word",
@@ -120,7 +120,7 @@
       "any_of": [
         "Q"
       ],
-      "fact": "The peck cycles G73 and G83 need a non-zero peck depth Q (alarm PS0045 otherwise).",
+      "fact": "Check of the spec, from verified ncfacts claims (fanuc-0if-mc p.412): G73 alarm_if: peck depth Q is missing or zero; G83 alarm_if: peck depth Q is missing or zero.",
       "id": "FANUC-0IF-MC-06",
       "impact": "will_fail",
       "kind": "requires_word",
@@ -149,7 +149,7 @@
         "G29",
         "G30"
       ],
-      "fact": "Reference-position commands G27 to G30 are not allowed while a drilling canned cycle is active (alarm PS0044).",
+      "fact": "Check of the spec, from verified ncfacts claims (fanuc-0if-mc p.412): G27 alarm_if: commanded while a drilling canned cycle is active; G28 alarm_if: commanded while a drilling canned cycle is active; G29 alarm_if: commanded while a drilling canned cycle is active; G30 alarm_if: commanded while a drilling canned cycle is active.",
       "id": "FANUC-0IF-MC-07",
       "impact": "will_fail",
       "kind": "forbidden_while",
@@ -172,7 +172,7 @@
         "G18",
         "G19"
       ],
-      "fact": "The plane must not change while cutter radius compensation G41/G42 is active (alarm PS0037).",
+      "fact": "Check of the spec, from verified ncfacts claims (fanuc-0if-mc p.411): G17 alarm_if: commanded while cutter radius compensation G41/G42 is active; G18 alarm_if: commanded while cutter radius compensation G41/G42 is active; G19 alarm_if: commanded while cutter radius compensation G41/G42 is active.",
       "id": "FANUC-0IF-MC-08",
       "impact": "will_fail",
       "kind": "forbidden_while",
@@ -195,7 +195,7 @@
         "G41",
         "G42"
       ],
-      "fact": "Cutter radius compensation must start and end in G00 or G01 mode, not in an arc mode (alarm PS0034).",
+      "fact": "Check of the spec, from verified ncfacts claims (fanuc-0if-mc p.411): G40 alarm_if: commanded while the motion mode is an arc (G02 or G03); G41 alarm_if: commanded while the motion mode is an arc (G02 or G03); G42 alarm_if: commanded while the motion mode is an arc (G02 or G03).",
       "id": "FANUC-0IF-MC-09",
       "impact": "will_fail",
       "kind": "forbidden_while",
@@ -213,7 +213,7 @@
       "why": "Cutter compensation must start and end in a straight move (G00 or G01). Starting or ending it in an arc mode raises alarm PS0034."
     },
     {
-      "fact": "Each address needs a number after it, a number needs an address, and a word has at most one decimal point (alarms PS0004, PS0005).",
+      "fact": "Check of the spec, from verified ncfacts claims (fanuc-0if-mc p.410): word alarm_if: an address letter has no number, a number has no address letter, or a word has more than one decimal point.",
       "id": "FANUC-0IF-MC-10",
       "impact": "will_fail",
       "kind": "word_format",
@@ -225,5 +225,5 @@
       "why": "Each address letter needs a number, each number needs a letter, and a number has at most one decimal point. Otherwise the control raises alarm PS0004 or PS0005 and stops."
     }
   ],
-  "title": "FANUC Series 0i-F (machining centre)"
+  "title": "FANUC Series 0i-F (machining centre) (generated from ncfacts)"
 }

@@ -1,7 +1,10 @@
 //! discord-bot command line: `serve` runs the local test endpoint, `commands` prints the
-//! command definitions that Discord's registration takes. It never calls Discord, holds no
-//! bot token, and deploys nothing. It downloads attachments from Discord's hosts and sends the
-//! follow-up of heavy commands; those are the only network calls.
+//! command definitions that Discord's registration takes (after checking them against
+//! Discord's limits), `preflight` checks a running endpoint before its URL is given to
+//! Discord. It never calls Discord's API for registration, holds no bot token, and deploys
+//! nothing. It downloads attachments from Discord's hosts and sends the follow-up of heavy
+//! commands; with the preflight requests to the URL the caller names, those are the only
+//! network calls.
 
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -10,12 +13,37 @@ use std::sync::Arc;
 
 use discord_bot::https::{HttpsFetch, HttpsFollowup};
 use discord_bot::jobs::{Jobs, Queue};
-use discord_bot::{App, PublicKey, commands, server};
+use discord_bot::{App, PublicKey, commands, preflight, server};
 
 const USAGE: &str = "usage:
   discord-bot commands
   discord-bot serve [--root <repo checkout>] [--addr <host:port>]   (env DISCORD_PUBLIC_KEY: 64 hex characters)
+  discord-bot preflight <https://<host>/interactions>
 The server listens on 127.0.0.1:8787 by default. POST /interactions.";
+
+/// Prints the command list only when it fits Discord's registration limits.
+fn print_commands() -> Result<(), String> {
+    let list = commands();
+    let problems = preflight::registration_problems(&list);
+    if !problems.is_empty() {
+        return Err(format!(
+            "the command list breaks Discord's limits:\n  {}",
+            problems.join("\n  ")
+        ));
+    }
+    println!("{list}");
+    Ok(())
+}
+
+fn run_preflight(args: &[String]) -> Result<(), String> {
+    let [url] = args else {
+        return Err("preflight needs exactly one URL".into());
+    };
+    for line in preflight::endpoint(url)? {
+        println!("{line}");
+    }
+    Ok(())
+}
 
 /// Heavy commands: two workers, and at most eight jobs that wait.
 const WORKERS: usize = 2;
@@ -54,11 +82,9 @@ fn serve(args: &[String]) -> Result<(), String> {
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let result = match args.first().map(String::as_str) {
-        Some("commands") => {
-            println!("{}", commands());
-            Ok(())
-        }
+        Some("commands") => print_commands(),
         Some("serve") => serve(&args[1..]),
+        Some("preflight") => run_preflight(&args[1..]),
         _ => Err(USAGE.to_string()),
     };
     match result {

@@ -19,7 +19,7 @@ Each output tree has the paths of CamCraft: `examples/catalog/<family>/<case>/<c
 gh pr view <N> --repo NeoTech/Camcraft --json title,author,createdAt,labels,headRefOid,reviews,comments,statusCheckRollup > pr-N.json
 cargo run --release -p review-card -- build --pr <N> --head <full head sha> --base <merge-base sha> \
   --base-dir out/base --head-dir out/head --pr-json pr-N.json \
-  --families lane/families.toml --rules rules \
+  --families lane/families.toml --rules rules/generated \
   [--formula-findings findings.json] [--formula-findings-base base-findings.json] --out cards
 ```
 

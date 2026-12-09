@@ -4,7 +4,7 @@
 
 use nc_lint::{RuleSet, Severity, lint};
 
-const MACH4: &str = include_str!("../../../rules/mach4.toml");
+const MACH4: &str = include_str!("../../../rules/generated/mach4.toml");
 
 /// A clean Mach4 mill program. Line numbers below refer to it (1-based).
 const BASE: &str = "\

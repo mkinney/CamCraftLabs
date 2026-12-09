@@ -1,4 +1,4 @@
-//! Tests of the lane: the family table and the fault file in `lane/`, and a
+//! Tests of the lane: the family table, the generated rule directory, and a
 //! run over a small fixture checkout.
 
 use std::path::{Path, PathBuf};
@@ -6,17 +6,13 @@ use std::path::{Path, PathBuf};
 use super::*;
 
 const FAMILIES: &str = include_str!("../../../lane/families.toml");
-const FAULTS: &str = include_str!("../../../lane/seeded-faults.toml");
-const FAULTS_CONTROLS: &str = include_str!("../../../lane/seeded-faults-controls.toml");
-const FAULTS_GRBLHAL: &str = include_str!("../../../lane/seeded-faults-grblhal.toml");
-const FAULTS_TINYG: &str = include_str!("../../../lane/seeded-faults-tinyg.toml");
-const FAULTS_MACH4: &str = include_str!("../../../lane/seeded-faults-mach4.toml");
-const FAULTS_SINUMERIK: &str = include_str!("../../../lane/seeded-faults-sinumerik.toml");
-const FAULTS_HEIDENHAIN: &str = include_str!("../../../lane/seeded-faults-heidenhain.toml");
-const FAULTS_SINUMERIK_810M: &str = include_str!("../../../lane/seeded-faults-sinumerik-810m.toml");
 const G: &str = "crates/app/tests/golden/nc";
 
 fn rules_dir() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../rules/generated")
+}
+
+fn hand_rules_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../rules")
 }
 
@@ -25,7 +21,7 @@ fn fam() -> Families {
 }
 
 #[test]
-fn family_table_names_rule_sets_that_load() {
+fn family_table_names_generated_rule_sets_that_load() {
     let f = fam();
     let sets = load_rule_sets(&rules_dir(), &f).unwrap();
     assert_eq!(
@@ -44,6 +40,15 @@ fn family_table_names_rule_sets_that_load() {
             "tormach-pathpilot"
         ]
     );
+    assert!(sets.values().all(|set| !set.rules.is_empty()));
+}
+
+#[test]
+fn hand_written_rule_sets_are_retired_pointers() {
+    let f = fam();
+    let sets = load_rule_sets(&hand_rules_dir(), &f).unwrap();
+    assert_eq!(sets.len(), f.rule_set_ids().len());
+    assert!(sets.values().all(|set| set.rules.is_empty()));
 }
 
 #[test]
@@ -204,45 +209,6 @@ fn posts_map_to_their_families() {
     }
     assert!(f.family_of(&format!("{G}/new-post/x.nc")).is_none());
     assert!(f.family_of("examples/catalog/5d/new/new.nc").is_none());
-}
-
-#[test]
-fn every_error_rule_has_a_seeded_fault() {
-    let f = fam();
-    let sets = load_rule_sets(&rules_dir(), &f).unwrap();
-    let mut faults = faults_from_toml(FAULTS).unwrap();
-    faults.extend(faults_from_toml(FAULTS_CONTROLS).unwrap());
-    faults.extend(faults_from_toml(FAULTS_MACH4).unwrap());
-    faults.extend(faults_from_toml(FAULTS_SINUMERIK).unwrap());
-    faults.extend(faults_from_toml(FAULTS_GRBLHAL).unwrap());
-    faults.extend(faults_from_toml(FAULTS_TINYG).unwrap());
-    faults.extend(faults_from_toml(FAULTS_HEIDENHAIN).unwrap());
-    faults.extend(faults_from_toml(FAULTS_SINUMERIK_810M).unwrap());
-    for set in sets.values() {
-        for rule in set.rules.iter().filter(|r| r.severity == Severity::Error) {
-            assert!(
-                faults.iter().any(|x| x.rule == rule.id),
-                "{} has no seeded fault",
-                rule.id
-            );
-        }
-    }
-    for x in &faults {
-        let id = f.family_of(&x.file).and_then(|y| y.rules.as_deref());
-        let set = id.and_then(|i| sets.get(i));
-        // The lane counts a fault as caught only when its rule fires as an
-        // error, so a fault for a warning rule would fail every run.
-        assert!(
-            set.is_some_and(|s| s
-                .rules
-                .iter()
-                .any(|r| r.id == x.rule && r.severity == Severity::Error)),
-            "fault for {} is in {}, whose rule set has no error rule of that id",
-            x.rule,
-            x.file
-        );
-        assert_ne!(x.find, x.replace, "{}", x.rule);
-    }
 }
 
 #[test]

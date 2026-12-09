@@ -57,7 +57,7 @@ def main():
         nc = os.path.join(src, path)
         ms_lint = 0.0
         if rules != "-":
-            o, ms_lint = run(["lint", "--rules", os.path.join(ROOT, "rules", rules + ".toml"), nc])
+            o, ms_lint = run(["lint", "--rules", os.path.join(ROOT, "rules", "generated", rules + ".toml"), nc])
             lint_out.append(o.replace(src + "/", ""))
         cpath = os.path.join(cdir, path + ".canon")
         os.makedirs(os.path.dirname(cpath), exist_ok=True)
