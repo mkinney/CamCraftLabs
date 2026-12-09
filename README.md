@@ -15,6 +15,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`nc-sim`](#nc-sim) | Data-driven simulator of an NC control; first machine Tormach 770MX | Step 1 merged. Steps 2 to 5 remain (CamCraftLabs#46) |
 | [`cl-check`](#cl-check) | Independent gouge check of 3-axis toolpaths | Pilot merged ([report](docs/clcheck-report.md)). Tilt-head 3+2 indexed OpenCAMLib lane and lathe (`cl-check lathe`) merged (CamCraftLabs#22). Simultaneous 4/5-axis (`cl-check multiaxis`, parry3d): first slice merged; catalog cases, project shapes, triage, table-table proof, seeded faults and the fold-in crate `camcraft-clcheck` in review (CamCraftLabs#23, #95) |
 | [`offset-check`](#offset-check) | Independent check of CamCraft's 2D offsets against Clipper2 and i_overlay | Slot case, hard cases, seeded faults and first-part pocket merged; all `2d/*` catalog cases, sketch fixtures and the shared findings form in review (CamCraftLabs#24) |
+| [`schema-fingerprint`](#schema-fingerprint) | Hashes the shape of CamCraft's saved project types and flags a change with no version bump or migration fixture | Command, manifest, shared findings and 20-merge replay recorded; CI lane added (CamCraftLabs#116) |
 | [`never-crash`](#never-crash) | Property and fuzz tests for CamCraft's never-crash rule | Merged, runs nightly (CamCraftLabs#25) |
 | [`mutation-check`](#mutation-check) | Asks whether the tests of a CamCraft PR would notice a wrong changed line | Merged (CamCraftLabs#55) |
 | [`hygiene`](#hygiene) | Links, spelling, licences, advisories and semver checks over a CamCraft ref | Merged, with a [baseline report](docs/hygiene-baseline.md) (CamCraftLabs#56) |
@@ -24,7 +25,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`patch-id-check`](#patch-id-check) | Does a review still apply after the head moved? The PR's own diff between its two heads, by git patch-id and range-diff only: unchanged, changed or cannot-tell, as a label suggestion in a file | In review ([PR #150](https://github.com/mkinney/CamCraftLabs/pull/150); CamCraftLabs#117); shadow mode, nothing posted on CamCraft PRs; replay over 220 re-review transitions of merged CamCraft PRs: 1 unchanged, 114 changed, 105 cannot-tell (101 of them a merge of main with a hand-resolved conflict) |
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) | Live: [craftydevs.org/camcraft/labs/support/](https://craftydevs.org/camcraft/labs/support/) (evaluation build; CamCraftLabs#39, CamCraftLabs#88) |
 | [`support-status`](#support-status) | Where each post and machine stands, and how a user can help | Merged, part of the support page (CamCraftLabs#40) |
-| [`discord-bot`](#discord-bot) | Slash commands on Discord for the merged tools | All eight commands built, with the attachment download and a job queue; tested on this computer, not deployed: no Discord application exists yet (CamCraftLabs#44) |
+| [`discord-bot`](#discord-bot) | Slash commands on Discord for the merged tools | All nine commands built, with the attachment download and a job queue; tested on this computer, not deployed: no Discord application exists yet (CamCraftLabs#44) |
 | [`graphify-import`](#graphify-import) | Reads a local graphify code graph and links ncfacts, and the documents of a local kb, to the code that names them | Reader, linker, queries (`emits`, `touches`) and kb links (CamCraftLabs#58) |
 | [`camcraft-nclint`, `camcraft-ncfacts`](docs/fold-in.md) | The fold-in form of `nc-lint` and `ncfacts`: two libraries that are copied into CamCraft's `crates/`, and a CI job that does the copy into a CamCraft clone and runs check, clippy and tests there | Merged when PR for CamCraftLabs#10 lands; see the [fold-in guide](docs/fold-in.md) |
 | [Model ranking by swarm role](docs/models/2026-12-06/README.md) | Which model fits which CamCraft swarm role: score 0-100, cost and time per task for 16 models in 9 roles, a recommended model and a cheap alternative per role, local models, and a [method](docs/models/2026-12-06/method.md) with scripts to rerun it. Information for choosing models, not a trust rule | Published 2026-12-06 (CamCraftLabs#61) |
@@ -188,6 +189,14 @@ cargo run --release -p offset-check -- run --cases lane/offset-check.toml --cata
 
 Nothing of CamCraftLabs#24 remains. Limits: a sketch is read for lines only (an arc is an error), and the rough passes of an adaptive pocket are checked to stay inside the offset region, not to touch it. The workflow is [`offset-check-lane.yml`](.github/workflows/offset-check-lane.yml). Decisions: [docs/decisions/24-offset-check.md](docs/decisions/24-offset-check.md), [docs/decisions/24-offset-check-pockets.md](docs/decisions/24-offset-check-pockets.md), [docs/decisions/24-offset-check-catalog.md](docs/decisions/24-offset-check-catalog.md).
 
+### schema-fingerprint
+
+Reads a CamCraft clone read-only, hashes the normalised shape of every saved project type that derives `Serialize` or `Deserialize`, and reports a shape change with no version bump or no migration fixture. The contract is `lane/schema-fingerprint.toml`; findings use the shared form of CamCraftLabs#34. The 20-merge replay is recorded in [docs/schema-fingerprint-replay.md](docs/schema-fingerprint-replay.md); method and limits are in [docs/schema-fingerprint.md](docs/schema-fingerprint.md).
+
+```sh
+cargo run --release -p schema-fingerprint -- replay --checkout <camcraft> --ref upstream/main --count 20 --format markdown
+```
+
 ### never-crash
 
 Property tests (`proptest`) and fuzz targets (`cargo-fuzz`) that feed degenerate input to CamCraft's public crates (mesh and STEP readers, regions, pocket and contour, post). The rule: a clean error or a valid result, never a panic or a hang. It is its own workspace in [`harness/never-crash`](harness/never-crash), and the nightly workflow runs it. Merged (CamCraftLabs#25). Targets and properties: [docs/never-crash.md](docs/never-crash.md).
@@ -261,10 +270,10 @@ An HTTP interactions endpoint for a Discord bot (no gateway connection). It chec
 |---|---|---|---|
 | `/support <post> [feature]` | Support tier by feature, the nc-lint check (not a tier), the stage and the open help asks | CamCraftLabs#39 (first slice merged, issue open), CamCraftLabs#40 (closed) | Ready |
 | `/ncfact <control> <code>` | Cited facts for a G or M code (document and page) | ncfacts (CamCraftLabs#32, closed) | Ready |
-| `/formula <name> ...` | Scallop height and stepover, chip thinning, rpm, feed, with the source | CamCraftLabs#20 (formulas crate merged, issue open) | Ready |
-| `/nclint <file> <control>` | Lints an attached program; findings in the CamCraftLabs#34 form; the file is not kept | nc-lint, CamCraftLabs#34 (form merged, issue open) | Ready |
+| `/formula <name> ...` | Scallop height and stepover, chip thinning, rpm, feed, with the source | CamCraftLabs#20 (formulas crate merged, closed) | Ready |
+| `/nclint <file> <control>` | Lints an attached program; findings in the CamCraftLabs#34 form; the file is not kept | nc-lint, CamCraftLabs#34 (form merged, closed) | Ready |
 | `/helpwanted [type] [capability] [control]` | Open help asks that match, with the time each takes | CamCraftLabs#40 (closed) | Ready |
-| `/report [post] [feature]`, `/ican-help [control]` | A link to the report form or the "I can help" form, with the pick lists filled in | CamCraftLabs#39, CamCraftLabs#40 | Ready |
+| `/report [post] [feature]`, `/ican-help [control]` | A link to the report form or the "I can help" form, with the pick lists filled in | CamCraftLabs#39 (issue open), CamCraftLabs#40 (closed) | Ready |
 | `/machinability <file>` | Score and findings for an attached STEP part (`.solidcraft` is not read yet); answers "working", then the result | CamCraftLabs#33 (first check set merged, issue open) | Ready; needs the STEP reader container on the host |
 | `/audit <file>` | Project review of an attached `.camproj`; answers "working", then the result | CamCraftLabs#19 (project checks merged, issue open) | Ready |
 

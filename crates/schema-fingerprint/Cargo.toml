@@ -1,0 +1,25 @@
+[package]
+name = "schema-fingerprint"
+version = "0.1.0"
+description = "Fingerprint saved Rust data types and flag a shape change without a version bump or migration fixture"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+# The shared finding form (CamCraftLabs#34), a path crate of this workspace.
+findings = { path = "../findings" }
+# The manifest and the JSON report are data; serde and serde_json are already
+# used by ncfacts and findings.
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# The manifest is TOML, as the other lane data are.
+toml = "0.8"
+# A stable SHA-256 shape hash (256 bits, 64 hex characters); sha2 is already
+# in the workspace lock file.
+sha2 = "0.10"
+
+[[bin]]
+name = "schema-fingerprint"
+path = "src/main.rs"
