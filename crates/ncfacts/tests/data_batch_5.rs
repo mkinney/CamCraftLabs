@@ -11,7 +11,7 @@ fn data_dir() -> PathBuf {
 const WANT: [(&str, usize); 13] = [
     ("langmuir-firecontrol", 47),
     ("mach3", 844),
-    ("mach4", 627),
+    ("mach4", 632),
     ("makino-edaf", 1496),
     ("masso-g3", 337),
     ("mazak-eia-iso", 1931),
@@ -31,7 +31,7 @@ fn batch_5_counts_match_the_audit() {
         assert_eq!(set.by_control(c).count(), n, "{c}: fact count");
     }
     let total: usize = WANT.iter().map(|(_, n)| n).sum();
-    assert_eq!(total, 14263);
+    assert_eq!(total, 14268);
 }
 
 #[test]

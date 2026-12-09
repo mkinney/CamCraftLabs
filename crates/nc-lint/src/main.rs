@@ -25,7 +25,7 @@ const USAGE: &str = "usage:
 lint exits 1 when a rule of severity error fires; readback exits 1 when an
 issue is not explained by the noise list; lane exits 1 on an error finding or
 on a seeded fault that it does not catch. lane defaults: lane/families.toml,
-rules/. --partial lints only the families that have a file in --rules-dir. gen
+rules/generated/. --partial lints only the families that have a file in --rules-dir. gen
 writes a rule file from ncfacts claims (exit 1 with --check when the file is
 stale); drift exits 1 when a claim that a rule names is gone or changed.";
 
@@ -180,7 +180,7 @@ fn run_lane(args: &[String]) -> Result<bool, String> {
         }
         return Ok(false);
     }
-    let dir = Path::new(opt.get("--rules-dir").unwrap_or(&"rules"));
+    let dir = Path::new(opt.get("--rules-dir").unwrap_or(&"rules/generated"));
     let sets = if partial {
         let sets = lane::load_rule_sets_partial(dir, &fam)?;
         fam.without_missing_sets(&sets);

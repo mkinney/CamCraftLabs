@@ -44,8 +44,18 @@ pub fn read(json: &str, ops: &[String]) -> Result<Vec<Move>, String> {
         let moves = moves
             .as_array()
             .ok_or("camproj: operation without cached moves")?;
+        let mut last_axis: Option<[f64; 3]> = None;
         for (line, m) in moves.iter().enumerate() {
-            out.push(one(m, op, line)?);
+            let mut mv = one(m, op, line)?;
+            // A feed whose axis differs from the move before it turns the
+            // tool axis while it cuts (simultaneous 4/5-axis work).
+            if mv.kind == MoveKind::Feed
+                && last_axis.is_some_and(|a| crate::index::key(a) != crate::index::key(mv.axis))
+            {
+                mv.kind = MoveKind::Simultaneous;
+            }
+            last_axis = Some(mv.axis);
+            out.push(mv);
         }
     }
     Ok(out)
@@ -128,5 +138,26 @@ mod tests {
         );
         assert_eq!((m[2].op, m[2].kind, m[2].line), (1, MoveKind::Feed, 0));
         assert!(read(j, &ops[..1]).is_err());
+    }
+
+    #[test]
+    fn a_feed_that_turns_the_axis_is_simultaneous() {
+        let j = r#"{"entities":[
+          {"name":"A","kind":"operation","operation":{"order":0,"cache":{"moves":[
+            {"kind":"rapid","from":[0,0,9],"to":[0,0,5],"axis":[0,0,1]},
+            {"kind":"plunge","from":[0,0,5],"to":[0,0,1],"axis":[0,0,1]},
+            {"kind":"feed","from":[0,0,1],"to":[0,-1,0],"axis":[0,-1,0]},
+            {"kind":"feed","from":[0,-1,0],"to":[1,-1,0],"axis":[0,-1,0]}]}}}]}"#;
+        let m = read(j, &["A".to_string()]).expect("reads");
+        let kinds: Vec<MoveKind> = m.iter().map(|m| m.kind).collect();
+        assert_eq!(
+            kinds,
+            [
+                MoveKind::Rapid,
+                MoveKind::Feed,
+                MoveKind::Simultaneous,
+                MoveKind::Feed
+            ]
+        );
     }
 }

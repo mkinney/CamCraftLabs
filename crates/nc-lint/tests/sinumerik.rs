@@ -5,7 +5,7 @@
 
 use nc_lint::{RuleSet, lint};
 
-const SINUMERIK: &str = include_str!("../../../rules/sinumerik-840d.toml");
+const SINUMERIK: &str = include_str!("../../../rules/generated/sinumerik-840d.toml");
 
 /// A clean program in the style of CamCraft's Sinumerik post. Line numbers
 /// below refer to it (1-based).

@@ -23,6 +23,20 @@ A SolidCraft design (`.solidcraft` or `.sc`) is read through SolidCraft headless
 
 MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?)` returns: `score`, `verdict`, `setups`, `setup_directions`, `deductions`, `report` (the findings) and `marks` (the faces and the point of each finding, in the same order, for a picture).
 
+## In the browser
+
+`crates/machinability-web` is a static page (WebAssembly) on the evaluation site: drop or choose a STEP file and get the score, the setups, the deductions, the findings and a 3D view (drag to turn, wheel to zoom). Click a finding to mark its faces; the part is drawn see-through so a hidden face shows. The file stays on your computer: the page asks only its own site for its files (and for the example part, if you press the example button); nothing is uploaded. The same settings as the CLI are on the page (directions, smallest tool radius, stock, travel).
+
+```sh
+rustup target add wasm32-unknown-unknown
+sh crates/machinability-web/build.sh target/machinability-web     # page and example part
+cargo build --release -p machinability                             # the CLI, the reference
+node crates/machinability-web/web/test.mjs target/machinability-web target/release/machinability
+node crates/machinability-web/web/smoke.mjs target/machinability-web   # headless Chrome
+```
+
+No container is needed: a Rust STEP reader (`monstertruck-io`) and our own face mesher replace the OpenCascade reader, and give the CLI's findings on the eight test parts. Plane and cylinder faces are exact; cone, sphere, torus and freeform faces are meshed numerically and no test part has them yet. Decision: [decisions/97-step-reader.md](decisions/97-step-reader.md).
+
 ## Settings and defaults
 
 | Setting | Default | Meaning |
@@ -60,6 +74,33 @@ The limits are rules of thumb. They are settings, and the rules table says so.
 
 Texts, fixes with their trade-offs and sources are in `data/machinability/rules.json`. The sources are named by book and chapter; the page numbers are not yet checked (`source_checked: false`).
 
+### Checking the sources (CamCraftLabs#97 item 5)
+
+Thirteen rules cite a book; MACH-STOCK and MACH-TRAVEL are our own rules and cite none. The pages must be read from the book itself, not from memory or a search. For each rule:
+
+1. Find the topic named in `source` in that book and edition.
+2. Write the page of each book in `pages`, in the order of the books in `source` (books are separated by `; `). Write the page as the book prints it, for example `"312"` or `"5.47"`. If `source` does not name the edition (Machinery's Handbook), add it to `source` too.
+3. Set `source_checked` to `true`.
+4. Run `cargo test -p machinability`. The test `the_shipped_table_passes_the_source_check` fails if a checked rule has no page for one of its books, or if a page is empty.
+
+A finding then shows the book with its page (`Bralla, ..., p. 312`) instead of "(page not yet checked)". The `page` number of a finding is set when the rule cites one book and its page is a plain number.
+
+| Rule id | Books in `source` |
+|---|---|
+| MACH-SHARP-CORNER | Bralla |
+| MACH-SMALL-RADIUS | Bralla |
+| MACH-UNDERCUT | Boothroyd and Knight |
+| MACH-SETUPS | Bralla |
+| MACH-DEEP-NARROW | Bralla |
+| MACH-DEEP-RADIUS | Bralla |
+| MACH-THIN-WALL | Bralla |
+| MACH-SMALL-FEATURE | Bralla; Machinery's Handbook |
+| MACH-THIN-CYL-WALL | Bralla; Altintas |
+| MACH-HOLE-DEEP | Machinery's Handbook |
+| MACH-HOLE-SIZE | Machinery's Handbook |
+| MACH-HOLE-FLAT-BOTTOM | Machinery's Handbook |
+| MACH-HOLE-SLANTED | Machinery's Handbook |
+
 ## Score
 
 100 minus the weight of each rule that fires (will fail 25, costly 8, note 2); a repeat of one rule adds a quarter of its weight, and one rule costs at most twice its weight. A `will fail` finding caps the score at 39 and the verdict is "impossible on 3-axis as designed". Above 89 is "easy", above 69 "moderate", else "hard". The weights are in `rules.json`.
@@ -91,4 +132,4 @@ Tests: `cargo test -p machinability` (parts from the stored reader output, the S
 
 ## Limits
 
-Reachability is by point probes on a mesh, not by a swept tool, so it is a screen, not a proof: it does not model tool length, holder collision or tool diameter beyond the smallest-radius clearance beside walls. Small features are found on pocket and slot floors that a tool direction reaches (a groove or text stroke that has a wall on both sides); a narrow rib or pin is judged by MACH-THIN-WALL, and a narrow round feature by the hole and radius rules. Thin round walls are found around a full round bore (a tube, or a boss with a hole) when the outside is a coaxial cylinder; a thin wall of a part that is not round is MACH-THIN-WALL. The picture is drawn far to near without exact hidden-surface removal, and there is no interactive 3D page that takes a dropped file yet.
+Reachability is by point probes on a mesh, not by a swept tool, so it is a screen, not a proof: it does not model tool length, holder collision or tool diameter beyond the smallest-radius clearance beside walls. Small features are found on pocket and slot floors that a tool direction reaches (a groove or text stroke that has a wall on both sides); a narrow rib or pin is judged by MACH-THIN-WALL, and a narrow round feature by the hole and radius rules. Thin round walls are found around a full round bore (a tube, or a boss with a hole) when the outside is a coaxial cylinder; a thin wall of a part that is not round is MACH-THIN-WALL. The SVG picture is drawn far to near without exact hidden-surface removal (the web page has a depth-tested 3D view). The web page reads cone, sphere, torus and freeform faces with a numeric mesh that no test part pins yet, and does not assemble parts that a STEP assembly places by a transform.

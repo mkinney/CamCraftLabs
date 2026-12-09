@@ -4,8 +4,8 @@ use super::*;
 use crate::{RuleSet, lint};
 use std::collections::BTreeSet;
 
-const FANUC: &str = include_str!("../../../rules/fanuc-0if-mc.toml");
-const HAAS: &str = include_str!("../../../rules/haas-ngc-mill.toml");
+const FANUC: &str = include_str!("../../../rules/generated/fanuc-0if-mc.toml");
+const HAAS: &str = include_str!("../../../rules/generated/haas-ngc-mill.toml");
 
 const FANUC_SEED: &str = "O12345\nG00 X10 Y0.\nG01 X5.\nF0.\nG02 X0. Y5.\nG83 X1. Y1. Z-5. R1. F10.\n\
                 G28 Z0.\nG80\nG41 D1 G01 X1. F10.\nG18\nG40\nG02 X2. Y2. I1. J0.\nG40 X3.\nG01 X\n";

@@ -4,7 +4,8 @@
 //! absolute path, or one relative to the working directory; a read-only copy
 //! made with `git show upstream/main:<path>`, or a sparse checkout of
 //! NeoTech/Camcraft), and returns at once when it is not set, so CI without
-//! a checkout skips it. The lane
+//! a checkout skips it. With the checkout set, a missing or bad catalog or
+//! triage file fails the tests instead of skipping them. The lane
 //! `.github/workflows/clcheck-multiaxis-lane.yml` runs these against CamCraft
 //! `main` every night and on pull requests that touch the check.
 //! Provenance: our own test of our own check against CamCraft's own catalog
@@ -18,10 +19,11 @@ use cl_check::{MoveKind, cl};
 fn load() -> Option<(PathBuf, catalog::Catalog, catalog::Triage)> {
     let root = PathBuf::from(std::env::var_os("CAMCRAFT_CHECKOUT")?);
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../pilot/clcheck/multiaxis");
-    let cat =
-        catalog::Catalog::parse(&std::fs::read_to_string(dir.join("catalog.toml")).ok()?).ok()?;
-    let tri =
-        catalog::Triage::parse(&std::fs::read_to_string(dir.join("triage.toml")).ok()?).ok()?;
+    let read = |name: &str| {
+        std::fs::read_to_string(dir.join(name)).unwrap_or_else(|e| panic!("read {name}: {e}"))
+    };
+    let cat = catalog::Catalog::parse(&read("catalog.toml")).expect("parse catalog.toml");
+    let tri = catalog::Triage::parse(&read("triage.toml")).expect("parse triage.toml");
     Some((root, cat, tri))
 }
 
@@ -116,7 +118,11 @@ fn the_table_table_sign_is_proved_against_the_posted_program() {
     let ops = ["Wrap rough", "Wrap finish", "Groove rings"];
     let names: Vec<String> = ops.iter().map(|s| s.to_string()).collect();
     let cl = cl::read(&proj, &names).expect("CL moves");
-    let feeds: Vec<&cl_check::Move> = cl.iter().filter(|m| m.kind == MoveKind::Feed).collect();
+    // Feed moves that turn the axis while they cut are `Simultaneous` (#129).
+    let feeds: Vec<&cl_check::Move> = cl
+        .iter()
+        .filter(|m| matches!(m.kind, MoveKind::Feed | MoveKind::Simultaneous))
+        .collect();
     assert!(feeds.len() >= 300, "only {} CL feed moves", feeds.len());
     for (i, op) in ops.iter().enumerate() {
         let n = feeds.iter().filter(|m| m.op == i).count();

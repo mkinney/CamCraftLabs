@@ -127,8 +127,9 @@ many turns).
 
 ## Seeded faults in a catalog case
 
-`crates/cl-check/tests/multiaxis_seeded.rs` seeds the three faults into the
-five-axis catalog case and requires the finding at the NC line that holds it.
+`crates/cl-check/tests/multiaxis_seeded.rs` seeds the three faults, and a
+spindle-body touch, into the five-axis catalog case and requires the finding
+at the NC line that holds it.
 The clean catalog program runs with the same case at a 0.5 mm gouge threshold
 and has no finding (the catalog's own grazes reach 0.074 mm), so each finding
 below comes from its seed.
@@ -138,6 +139,13 @@ below comes from its seed.
 | Tilted gouge | an appended feed to a swarf pose with the B sign wrong (`B-75.` where the program cuts at `B75.`) | `gouge`, flutes against the part, at the seeded line |
 | Holder touch | a horizontal feed at Z-100 under the part: the flutes and shank stay clear, the holder does not | `holder_part` at the seeded line |
 | Fixture touch | a horizontal feed at Z-100 into a clamp box below the part | `fixture_touch`, flutes against the clamp, at the seeded line |
+| Spindle touch | a horizontal feed at Z-150 under the part: the flutes, shank and holder stay below the part, the project's 90 mm by 110 mm spindle body (on top of the holder) runs through it | `holder_part`, piece `spindle` and no other piece, at the seeded line |
+
+The spindle seed fails when the catalog run stops adding the project's
+spindle body, so it pins the spindle wiring of `catalog::run_with`, not only
+`Assembly::with_spindle`. With `CAMCRAFT_CHECKOUT` set, a missing or bad
+`catalog.toml` or `triage.toml` fails the catalog tests; they skip only when
+no checkout is set.
 
 The sample case in `crates/camcraft-clcheck/cases/` keeps the original three
 seeded-fault tests (`multiaxis/check_tests.rs`) as well.
@@ -206,7 +214,9 @@ requests that touch the check. It builds `cl-check` in release, runs the
 catalog cases through `multiaxis-catalog` with the triage file, and runs the
 seeded-fault and table-table tests against a sparse read-only checkout of
 CamCraft. It uses the same trigger types as the other lanes (schedule,
-dispatch, pull-request paths); no new Actions trigger type is introduced.
+dispatch, pull-request paths). CamCraftLabs#95 states that this lane needs
+the maintainer's approval for a new Actions trigger; that approval is not yet
+recorded on the issue.
 
 ## Not done
 

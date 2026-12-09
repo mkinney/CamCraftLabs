@@ -31,6 +31,7 @@ With the restricted CI key the target is only `<user>@<host>:` and the flag `--r
 |---|---|---|
 | index | computed tables of the web tools (three groups) with status, issues, merged PRs and open "Done means" items | README, `gh`, `scripts/site/tools.toml` |
 | `nclint-web/` | live: nc-lint as WebAssembly | `crates/nclint-web` |
+| `machinability/` | live: STEP reader and machinability as WebAssembly, 3D view | `crates/machinability-web` |
 | `support/` | static: support tiers, status and help asks of each CamCraft post, with filters (`filter.js`) | `support/build_page.py --site`, `data/support/` ([decision](decisions/88-support-page.md)) |
 
 Publishing is OK'd for every Labs evaluation page under `camcraft/labs/` ([decision](decisions/88-publishing-ok.md)). Deploy the `support` folder before an index that links it.

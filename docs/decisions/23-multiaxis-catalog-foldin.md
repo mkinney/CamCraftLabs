@@ -1,5 +1,3 @@
-# CamCraftLabs#23 - multi-axis catalog run, project shapes and fold-in
-
 ## CamCraftLabs#23 - multi-axis catalog run, project shapes and fold-in
 
 **Decided.** The multi-axis engine moves into a new fold-in crate
@@ -81,6 +79,23 @@ sampling for tools without a spindle body).
 **Cost to change.** Low: the proof is one test and the spindle body is one
 component in `shapes.rs`.
 
+**Decided.** The spindle body of the catalog run is pinned by a fourth seed in
+the five-axis catalog case: a feed at Z-150 under the part, where only the
+project's spindle body (90 mm by 110 mm, on top of the 135 mm tool and holder)
+reaches the part. The test requires a `holder_part` finding at the seeded line
+whose piece is `spindle`, and no other piece at that line.
+
+**Why.** The unit tests covered `project::spindle` and
+`Assembly::with_spindle`, but no test failed when `catalog::run_with` stopped
+adding the spindle (found in review of PR #130). The seed fails in exactly that
+case: with the spindle dropped from the run, nothing touches at that line.
+
+**Dropped.** A unit test on the assembly that `run_with` builds (it would need
+a new public accessor only for the test) and a seed on the wrapped case (the
+five-axis case already holds the other seeds).
+
+**Cost to change.** Low: one test in `multiaxis_seeded.rs`.
+
 **Decided.** The three seeded faults are seeded into the five-axis catalog case
 and caught at their NC lines. The clean catalog program runs at a 0.5 mm gouge
 threshold with no finding; every seeded fault is far deeper.
@@ -126,9 +141,14 @@ budget is in `catalog.toml` (400 000 per case); `check::plan` coarsens the
 sampling to fit and reports the factor.
 
 **Why.** CamCraftLabs#95 item 6 asks for a bounded lane. The lane uses the same
-trigger types as the other lanes (schedule, dispatch, pull-request paths), so
-no new Actions trigger type is introduced; the issue instruction to finish the
-item covers adding the lane.
+trigger types as the other lanes (schedule, dispatch, pull-request paths).
+
+**Open: the maintainer's approval.** CamCraftLabs#95 states that item 6 needs
+the maintainer's approval for a new Actions trigger. No approval is recorded on
+the issue or on PR #130 yet, and this file does not record one. The lane runs
+as merged in PR #130. The maintainer either approves the `schedule` and
+`pull_request` triggers (a link to that comment then belongs here), or asks for
+the lane to keep only `workflow_dispatch`.
 
 **Dropped.** A new trigger type (none is needed) and an unbounded full-fidelity
 run on every pull request (the budget and coarsening factor keep the lane
@@ -146,8 +166,3 @@ part measures nothing the catalog does not, and its findings mean nothing.
 the smoke test now, and the stand-in mesh was 80 000 triangles of test code).
 
 **Cost to change.** Low: the test is gone; a new benchmark would be new code.
-
-**Note.** The task asked for `git worktree add` in the main checkout. The
-sandbox mounts the main checkout's `.git` read-only, so `git worktree add`
-could not write its metadata; the branch was made in a clone at
-`.worktrees/q23` instead and the main checkout was never touched.

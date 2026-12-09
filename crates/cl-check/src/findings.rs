@@ -61,6 +61,9 @@ pub struct PathStats {
     pub below: usize,
     pub below_tol: usize,
     pub within_op_tolerance: usize,
+    /// Feed moves that turn the tool axis while they cut (a part-turning
+    /// 4th axis, CamCraftLabs#129): not sampled by the drop-cutter check.
+    pub simultaneous_moves: usize,
 }
 
 impl PathStats {

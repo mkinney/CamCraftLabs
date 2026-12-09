@@ -10,8 +10,9 @@ root=$(cd "$here/../.." && pwd)
 out=${1:-$root/target/site}
 cd "$root"
 
-# The live page: nc-lint as WebAssembly.
+# The browser pages: nc-lint and machinability as WebAssembly.
 sh crates/nclint-web/build.sh "$root/target/nclint-web"
+sh crates/machinability-web/build.sh "$root/target/machinability-web"
 
 gh_json=${SITE_GH_JSON:-}
 if [ -z "$gh_json" ]; then
@@ -22,7 +23,8 @@ fi
 
 # One build commit for every page ("unknown" fails the check).
 commit=$(git rev-parse HEAD 2>/dev/null || echo unknown)
-python3 -I "$here/build_site.py" --out "$out" --gh "$gh_json" --live "$root/target/nclint-web" --commit "$commit"
+python3 -I "$here/build_site.py" --out "$out" --gh "$gh_json" --live "nclint-web=$root/target/nclint-web" \
+  --live "machinability=$root/target/machinability-web" --commit "$commit"
 # The support-tiers page (CamCraftLabs#39) in its evaluation-site form: <out>/support/.
 python3 -I support/build_page.py --site "$out/support" --commit "$commit"
 python3 -I "$here/check_site.py" "$out"

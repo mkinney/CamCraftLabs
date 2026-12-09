@@ -5,7 +5,10 @@
 //! until a later block states them again. With rotary axes (a tilt-head
 //! machine, TCP on: X Y Z stay in the part frame), the rotary words set the
 //! tool axis of the moves that follow; the move that turns the head has an
-//! unknown start, because the control chooses the way it gets there.
+//! unknown start, because the control chooses the way it gets there. With
+//! one part-turning axis (a rotary table, CamCraftLabs#129) X Y Z are
+//! machine positions and each end is turned into the part frame by its
+//! angle; G93 inverse-time feed changes only F, which the check ignores.
 
 use camcraft_clcheck::nc::{split_comments, words};
 
@@ -111,12 +114,19 @@ impl State {
         let get = |c: char| words.iter().find(|w| w.0 == c).map(|w| w.1);
         let axes = [get('X'), get('Y'), get('Z')];
         let before = index::tool_axis(&self.rotary, &self.angles);
+        let old_angles = self.angles.clone();
         for (r, a) in self.rotary.iter().zip(self.angles.iter_mut()) {
             if let Some(v) = get(r.letter) {
                 *a = v;
             }
         }
         let axis = index::tool_axis(&self.rotary, &self.angles);
+        if index::is_table(&self.rotary) && !home {
+            if motion_here.is_some() {
+                self.motion = motion_here;
+            }
+            return self.table_move(words, axes, &old_angles, axis);
+        }
         self.turn_pending |= index::key(axis) != index::key(before);
         let turned = self.turn_pending;
         if home {
@@ -192,6 +202,78 @@ impl State {
             op: 0,
             axis,
         }))
+    }
+
+    /// One block on a part-turning 4th axis (CamCraftLabs#129). X Y Z are
+    /// machine positions; the move is turned into the part frame by the
+    /// rotary angle at each end. A rapid that turns the part has an unknown
+    /// path (from unknown, also for a block with only the rotary word, which
+    /// moves the part under the tool); a feed that turns it is
+    /// `Simultaneous`; an arc that turns it is refused.
+    fn table_move(
+        &mut self,
+        words: &[(char, f64)],
+        axes: [Option<f64>; 3],
+        old_angles: &[f64],
+        axis: [f64; 3],
+    ) -> Result<Option<Move>, String> {
+        let turned = old_angles != self.angles.as_slice();
+        if axes.iter().all(Option::is_none) && !turned {
+            return Ok(None);
+        }
+        let motion = self.motion.ok_or("axis words without a motion mode")?;
+        let mut to = [0.0; 3];
+        for k in 0..3 {
+            to[k] = match (axes[k], self.pos[k], self.absolute) {
+                (Some(a), _, true) => a * self.scale,
+                (Some(a), Some(p), false) => p + a * self.scale,
+                (None, Some(p), _) => p,
+                (Some(_), None, false) | (None, None, _) => f64::NAN,
+            };
+        }
+        let from_known = self.pos.iter().all(Option::is_some);
+        let from_m = self.pos.map(|p| p.unwrap_or(f64::NAN));
+        for (p, t) in self.pos.iter_mut().zip(to) {
+            if !t.is_nan() {
+                *p = Some(t);
+            }
+        }
+        let from = index::part_point(&self.rotary, old_angles, from_m);
+        let to_part = index::part_point(&self.rotary, &self.angles, to);
+        let mv = |kind, from, arc| Move {
+            line: 0,
+            kind,
+            from,
+            to: to_part,
+            arc,
+            op: 0,
+            axis,
+        };
+        if motion == 0 {
+            let from = if turned { [f64::NAN; 3] } else { from };
+            return Ok(Some(mv(MoveKind::Rapid, from, None)));
+        }
+        if !from_known || to.iter().any(|v| v.is_nan()) {
+            return Err(
+                "feed move from or to an unknown position (after G28/G53 or at start)".into(),
+            );
+        }
+        if motion == 1 {
+            let kind = if turned {
+                MoveKind::Simultaneous
+            } else {
+                MoveKind::Feed
+            };
+            return Ok(Some(mv(kind, from, None)));
+        }
+        if turned {
+            return Err("an arc that turns the part is not supported".into());
+        }
+        if index::key(axis) != index::key(index::Z) {
+            return Err("an arc with a tilted tool axis is not supported".into());
+        }
+        let arc = self.arc(words, from, to_part, motion == 3)?;
+        Ok(Some(mv(MoveKind::Feed, from, Some(arc))))
     }
 
     fn arc(

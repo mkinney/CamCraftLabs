@@ -143,7 +143,13 @@ pub fn case(file: &CaseFile, case: &Case, opt: &Options) -> CaseReport {
         None
     };
     let axis = match (&nc_moves, &cl) {
-        (Some(nc), Some(cl)) => axis_findings(case, nc, cl, &file.tolerance),
+        (Some(nc), Some(cl)) => {
+            let (found, error) = axis_findings(case, &rotary, nc, cl, &file.tolerance);
+            if let Some(e) = error {
+                rep.errors.push(format!("nc: {e}"));
+            }
+            found
+        }
         _ => Vec::new(),
     };
     if let Some(moves) = &nc_moves {
@@ -211,13 +217,14 @@ fn rotary(case: &Case, project: Option<&str>) -> Result<Vec<index::Rotary>, Stri
     let Some(json) = project else {
         return Err("camproj: indexed case has no project".into());
     };
-    index::rotary_from_camproj(json)
+    index::rotary_from_camproj(json, case.table_pivot)
 }
 
 /// The path check. Moves with one tool axis form one group: the group is
 /// turned into the tool frame (moves here, the part mesh in the oracle) and
 /// checked as 3-axis work. Findings go back into the part frame before they
-/// are merged. A 3-axis case is one group with no turn.
+/// are merged. A 3-axis case is one group with no turn. Feed moves that turn
+/// the axis while they cut are counted in `simultaneous_moves`, not sampled.
 fn path_check(
     file: &CaseFile,
     case: &Case,
@@ -227,9 +234,17 @@ fn path_check(
     let t0 = Instant::now();
     let mut all: Vec<Finding> = Vec::new();
     let mut stats: Option<PathStats> = None;
-    for (frame, group) in index::groups(moves) {
+    let (turning, fixed): (Vec<Move>, Vec<Move>) = moves
+        .iter()
+        .cloned()
+        .partition(|m| m.kind == MoveKind::Simultaneous);
+    for (frame, group) in index::groups(&fixed) {
         let samples = sample(&group, file.tolerance.sample_step);
-        let d = drops(file, case, ocl, &group, &samples, &frame)?;
+        let d = if samples.is_empty() {
+            Vec::new()
+        } else {
+            drops(file, case, ocl, &group, &samples, &frame)?
+        };
         let (findings, st) = findings::path(case, &group, &samples, &d, &file.tolerance)?;
         for mut f in findings {
             f.at = index::to_part(&frame, f.at);
@@ -240,8 +255,10 @@ fn path_check(
             None => stats = Some(st),
         }
     }
+    let mut stats = stats.unwrap_or_default();
+    stats.simultaneous_moves = turning.len();
     Ok(PathCheck {
-        stats: stats.unwrap_or_default(),
+        stats,
         findings: all,
         seconds: t0.elapsed().as_secs_f64(),
     })

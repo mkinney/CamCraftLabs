@@ -318,6 +318,9 @@ fn real_main() -> Result<bool, String> {
         for r in reports.iter().flat_map(|r| r.errors.iter()) {
             eprintln!("cl-check: error: {r}");
         }
+        for n in report::notes(&reports) {
+            eprintln!("cl-check: note: {n}");
+        }
     }
     if let Some(j) = json {
         let s = serde_json::to_string_pretty(&reports).map_err(|e| e.to_string())?;

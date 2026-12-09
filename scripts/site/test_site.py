@@ -332,8 +332,17 @@ class IndexTests(unittest.TestCase):
         import tomllib
 
         reg = tomllib.loads((HERE / "tools.toml").read_text(encoding="utf-8"))
-        self.assertEqual([t["id"] for t in reg["tool"] if t.get("web")], ["nclint-web", "support"])
+        self.assertEqual([t["id"] for t in reg["tool"] if t.get("web")], ["nclint-web", "machinability", "support"])
         self.assertTrue(all(t["group"] in dict(bs.GROUPS) for t in reg["tool"]))
+
+    def test_live_argument_names_the_page_folder(self):
+        import argparse
+
+        self.assertEqual(bs.live_arg("machinability=t/mw"), ("machinability", Path("t/mw")))
+        self.assertEqual(bs.live_arg("t/nclint-web"), ("nclint-web", Path("t/nclint-web")))
+        for bad in ("../x=t", "A=t", "=t"):
+            with self.assertRaises(argparse.ArgumentTypeError):
+                bs.live_arg(bad)
 
     def test_live_page_gets_banner_commit_and_style(self):
         with tempfile.TemporaryDirectory() as t:

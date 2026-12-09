@@ -1,0 +1,338 @@
+# Spec for the generated rule file rules/generated/tormach-pathpilot.toml
+# (CamCraftLabs#125). The checks are the reviewed hand-written rules of
+# rules/tormach-pathpilot.toml, option for option; each rule cites the verified
+# ncfacts claims of data/ncfacts/tormach-pathpilot.jsonl it rests on. The faulty
+# program is the negative test of the claim: it is the program that should cause
+# the error, and the rule must fire on it.
+
+control = "tormach-pathpilot"
+title = "Tormach PathPilot (mill, generated from ncfacts)"
+
+[docs]
+"Tormach Knowledge Base: Programming - 1100MX" = "KB-1100MX-Programming"
+"Tormach Knowledge Base: PathPilot Post Processor Guidelines" = "Tormach Knowledge Base: PathPilot Post Processor Guidelines"
+
+[[rule]]
+id = "TORMACH-PP-01"
+predicate = "claims"
+page = 5
+claims = [
+  { subject = "G01", predicate = "requires_word", object = "F", page = 5 },
+]
+check = { kind = "requires_word", triggers = ["G01"], when = "motion", any_of = ["F"], scope = "modal" }
+why = "A straight feed move G01 is an error when no feed rate F has been given."
+clean = "G1 X1. F10.\nM30\n"
+fault = "G1 Z-0.1\n"
+
+[[rule]]
+id = "TORMACH-PP-02"
+predicate = "claims"
+page = 5
+severity = "warning"
+claims = [
+  { subject = "G00", predicate = "alarm_if", object = "all axis words omitted", page = 5 },
+  { subject = "G01", predicate = "alarm_if", object = "all axis words omitted", page = 5 },
+]
+check = { kind = "requires_word", triggers = ["G00", "G01"], any_of = ["X", "Y", "Z", "A", "B", "C"] }
+why = "A G00 or G01 block needs at least one axis word; each axis word on its own is optional."
+clean = "G0 X0 Y0 Z1.\nM30\n"
+fault = "G0\n"
+
+[[rule]]
+id = "TORMACH-PP-03"
+predicate = "claims"
+page = 6
+claims = [
+  { subject = "G02", predicate = "alarm_if", object = "R omitted or endpoint equals start in radius format", page = 6 },
+  { subject = "G03", predicate = "alarm_if", object = "R omitted or endpoint equals start in radius format", page = 6 },
+]
+check = { kind = "full_circle_r" }
+why = "A radius-format arc cannot be a full circle: an end point equal to the start point is an error."
+clean = "G90\nG01 X1. Y0. F10.\nG02 X1. Y1. R1.\nM30\n"
+fault = "G90\nG01 X1. Y0. F10.\nG02 X1. Y0. R1.\n"
+
+[[rule]]
+id = "TORMACH-PP-04"
+predicate = "claims"
+page = 7
+claims = [
+  { subject = "G02", predicate = "takes_word", object = "X, Y, Z, A, R, I, J, K", page = 6 },
+  { subject = "G03", predicate = "takes_word", object = "X, Y, Z, A, R, I, J, K", page = 6 },
+  { subject = "G02", predicate = "note", object = "I/J/K follow G90.1 absolute or G91.1 incremental arc mode", page = 7 },
+]
+check = { kind = "requires_word", triggers = ["G02", "G03"], when = "motion", any_of = ["R", "I", "J", "K"] }
+why = "An arc without R is in centre format and needs a centre word of its plane (I/J in XY, I/K in XZ, J/K in YZ)."
+clean = "G90\nG01 X1. Y0. F10.\nG02 X2. Y0 I1. J0\nM30\n"
+fault = "G90\nG01 X1. Y0. F10.\nG02 X2. Y0\n"
+
+[[rule]]
+id = "TORMACH-PP-05"
+predicate = "claims"
+page = 8
+claims = [
+  { subject = "G04", predicate = "requires_word", object = "P", page = 8 },
+]
+check = { kind = "requires_word", triggers = ["G04"], any_of = ["P"] }
+why = "A dwell G04 takes its time in seconds from a P word."
+clean = "G4 P0.5\nM30\n"
+fault = "G4\n"
+
+[[rule]]
+id = "TORMACH-PP-06"
+predicate = "claims"
+page = 9
+claims = [
+  { subject = "G28", qualifier = "mill", predicate = "alarm_if", object = "cutter compensation is active", page = 9 },
+  { subject = "G30", qualifier = "mill", predicate = "alarm_if", object = "cutter compensation is active", page = 9 },
+]
+check = { kind = "forbidden_while", codes = ["G28", "G30"], state = "cutter_comp", same_block = true }
+why = "G28 and G30 are errors while cutter compensation is on."
+clean = "G0 X0 Y0 Z1.\nG28 Z1.\nM30\n"
+fault = "G41 D4 G28 Z1.\n"
+
+[[rule]]
+id = "TORMACH-PP-07"
+predicate = "claims"
+page = 12
+claims = [
+  { subject = "G41", qualifier = "mill", predicate = "alarm_if", object = "cutter compensation is already on", page = 12 },
+  { subject = "G42", qualifier = "mill", predicate = "alarm_if", object = "cutter compensation is already on", page = 12 },
+  { subject = "G41.1", qualifier = "mill", predicate = "alarm_if", object = "cutter compensation is already on", page = 12 },
+  { subject = "G42.1", qualifier = "mill", predicate = "alarm_if", object = "cutter compensation is already on", page = 12 },
+]
+check = { kind = "forbidden_while", codes = ["G41", "G42", "G41.1", "G42.1"], state = "cutter_comp" }
+why = "Cutter compensation cannot be turned on while it is already on; cancel it with G40 first."
+clean = "G41 D4 G1 X1. Y0 F10.\nG40 G1 X2.\nM30\n"
+fault = "G41 D4 G1 X1. Y0 F10.\nG42 D4 G1 X2. Y0 F10.\n"
+
+[[rule]]
+id = "TORMACH-PP-08"
+predicate = "claims"
+page = 12
+claims = [
+  { subject = "G43", qualifier = "mill", predicate = "alarm_if", object = "H is non-integer, negative, or invalid tool number", page = 12 },
+]
+check = { kind = "word_range", word = "H", min = 0, integer = true }
+why = "The H word of G43 must be a whole number that is not negative (and a valid tool number)."
+clean = "G43 H4\nM30\n"
+fault = "G43 H-1\n"
+
+[[rule]]
+id = "TORMACH-PP-09"
+predicate = "claims"
+page = 13
+severity = "warning"
+claims = [
+  { subject = "G53", predicate = "alarm_if", object = "cutter radius compensation is active", page = 13 },
+]
+check = { kind = "forbidden_while", codes = ["G53"], state = "cutter_comp", same_block = true }
+why = "A machine-coordinate move G53 is an error while cutter compensation is on."
+clean = "G0 X0 Y0 Z1.\nG53 G0 Z0\nM30\n"
+fault = "G41 D4 G1 X1. Y0 F10.\nG53 G0 Z0\n"
+
+[[rule]]
+id = "TORMACH-PP-10"
+predicate = "claims"
+page = 13
+claims = [
+  { subject = "work-offsets", qualifier = "mill", predicate = "alarm_if", object = "selected while cutter radius compensation is active", page = 13 },
+  { subject = "G54", qualifier = "mill", predicate = "is_a", object = "select work offset 1 (same as G54.1 P1)", page = 13 },
+  { subject = "G55", qualifier = "mill", predicate = "is_a", object = "select work offset 2 (same as G54.1 P2)", page = 13 },
+  { subject = "G56", qualifier = "mill", predicate = "is_a", object = "select work offset 3 (same as G54.1 P3)", page = 13 },
+  { subject = "G57", qualifier = "mill", predicate = "is_a", object = "select work offset 4 (same as G54.1 P4)", page = 13 },
+  { subject = "G58", qualifier = "mill", predicate = "is_a", object = "select work offset 5 (same as G54.1 P5)", page = 13 },
+  { subject = "G59", qualifier = "mill", predicate = "is_a", object = "select work offset 6 (same as G54.1 P6)", page = 13 },
+  { subject = "G59.1", qualifier = "mill", predicate = "is_a", object = "select work offset 7 (same as G54.1 P7)", page = 13 },
+  { subject = "G59.2", qualifier = "mill", predicate = "is_a", object = "select work offset 8 (same as G54.1 P8)", page = 13 },
+  { subject = "G59.3", qualifier = "mill", predicate = "is_a", object = "select work offset 9 (same as G54.1 P9)", page = 13 },
+  { subject = "G54.1", qualifier = "mill", predicate = "is_a", object = "select extended work offset 1 through 500", page = 13 },
+]
+check = { kind = "forbidden_while", codes = ["G54", "G55", "G56", "G57", "G58", "G59", "G59.1", "G59.2", "G59.3", "G54.1"], state = "cutter_comp", same_block = true }
+why = "Changing the work offset while cutter compensation is on is an error."
+clean = "G54\nM30\n"
+fault = "G41 D4 G1 X1. Y0 F10.\nG55\n"
+
+[[rule]]
+id = "TORMACH-PP-11"
+predicate = "claims"
+page = 14
+claims = [
+  { subject = "G92", qualifier = "mill", predicate = "alarm_if", object = "all axis words omitted", page = 14 },
+]
+check = { kind = "requires_word", triggers = ["G92"], any_of = ["X", "Y", "Z", "A", "B", "C"] }
+why = "G92 needs at least one axis word."
+clean = "G92 X0\nM30\n"
+fault = "G92\n"
+
+[[rule]]
+id = "TORMACH-PP-12"
+predicate = "claims"
+page = 15
+claims = [
+  { subject = "G93", predicate = "alarm_if", object = "G01, G02, or G03 block omits F word", page = 15 },
+  { subject = "G01", predicate = "alarm_if", object = "no F word specified", page = 5 },
+  { subject = "G02", predicate = "is_a", object = "clockwise circular or helical arc at feed rate", page = 6 },
+  { subject = "G03", predicate = "is_a", object = "counterclockwise circular or helical arc at feed rate", page = 6 },
+]
+check = { kind = "requires_word", triggers = ["G01", "G02", "G03"], when = "motion", any_of = ["F"], state = "inverse_time" }
+why = "With inverse time feed G93 on, each G01, G02 or G03 move, written or modal, needs its own F word."
+clean = "G93\nG1 X0 Y0 F20.\nM30\n"
+fault = "G93\nG1 X0 Y0\n"
+
+[[rule]]
+id = "TORMACH-PP-13"
+predicate = "claims"
+page = 16
+claims = [
+  { subject = "canned-cycle", predicate = "alarm_if", object = "cutter radius compensation is active", page = 16 },
+  { subject = "G73", qualifier = "mill", predicate = "is_a", object = "high-speed chip-breaking peck drilling cycle", page = 16 },
+  { subject = "G81", predicate = "is_a", object = "simple drilling cycle", page = 17 },
+  { subject = "G82", predicate = "is_a", object = "drilling cycle with bottom dwell", page = 18 },
+  { subject = "G83", predicate = "is_a", object = "full-retract peck drilling cycle", page = 18 },
+  { subject = "G84", qualifier = "mill", predicate = "is_a", object = "right-hand tapping cycle", page = 18 },
+  { subject = "G85", predicate = "is_a", object = "boring or reaming cycle with feed retract", page = 18 },
+  { subject = "G86", predicate = "is_a", object = "boring cycle with dwell, spindle stop, rapid retract", page = 18 },
+  { subject = "G87", qualifier = "mill", predicate = "note", object = "not supported on mill/router", page = 1 },
+  { subject = "G88", predicate = "is_a", object = "boring cycle with dwell, spindle stop, manual retract", page = 19 },
+  { subject = "G89", predicate = "is_a", object = "boring cycle with bottom dwell and feed retract", page = 19 },
+]
+check = { kind = "forbidden_while", codes = ["G73", "G81", "G82", "G83", "G84", "G85", "G86", "G87", "G88", "G89"], state = "cutter_comp", same_block = true }
+why = "A canned cycle is an error while cutter compensation G41/G42 is on."
+clean = "G0 X0 Y0 Z1.\nG81 X1. Y1. Z-0.5 R0.1 F5.\nG80\nM30\n"
+fault = "G41 D4 G1 X1. Y0 F10.\nG81 X1. Y1. Z-0.5 R0.1 F5.\n"
+
+[[rule]]
+id = "TORMACH-PP-14"
+predicate = "claims"
+page = 16
+claims = [
+  { subject = "canned-cycle", predicate = "alarm_if", object = "G93 inverse time feed rate mode is active", page = 16 },
+  { subject = "G73", qualifier = "mill", predicate = "is_a", object = "high-speed chip-breaking peck drilling cycle", page = 16 },
+  { subject = "G81", predicate = "is_a", object = "simple drilling cycle", page = 17 },
+  { subject = "G82", predicate = "is_a", object = "drilling cycle with bottom dwell", page = 18 },
+  { subject = "G83", predicate = "is_a", object = "full-retract peck drilling cycle", page = 18 },
+  { subject = "G84", qualifier = "mill", predicate = "is_a", object = "right-hand tapping cycle", page = 18 },
+  { subject = "G85", predicate = "is_a", object = "boring or reaming cycle with feed retract", page = 18 },
+  { subject = "G86", predicate = "is_a", object = "boring cycle with dwell, spindle stop, rapid retract", page = 18 },
+  { subject = "G87", qualifier = "mill", predicate = "note", object = "not supported on mill/router", page = 1 },
+  { subject = "G88", predicate = "is_a", object = "boring cycle with dwell, spindle stop, manual retract", page = 19 },
+  { subject = "G89", predicate = "is_a", object = "boring cycle with bottom dwell and feed retract", page = 19 },
+]
+check = { kind = "forbidden_while", codes = ["G73", "G81", "G82", "G83", "G84", "G85", "G86", "G87", "G88", "G89"], state = "inverse_time", same_block = true }
+why = "A canned cycle cannot run in inverse time feed mode G93."
+clean = "G94\nG73 X1. Y1. Z-0.5 R0.1 Q0.1 F5.\nG80\nM30\n"
+fault = "G93\nG73 X1. Y1. Z-0.5 R0.1 Q0.1 F5.\n"
+
+[[rule]]
+id = "TORMACH-PP-15"
+predicate = "claims"
+page = 16
+claims = [
+  { subject = "canned-cycle", predicate = "alarm_if", object = "none of the X, Y or Z words present", page = 16 },
+  { subject = "canned-cycle", predicate = "takes_word", object = "X, Y, Z, A, R, L", page = 15 },
+  { subject = "G73", qualifier = "mill", predicate = "is_a", object = "high-speed chip-breaking peck drilling cycle", page = 16 },
+  { subject = "G81", predicate = "is_a", object = "simple drilling cycle", page = 17 },
+  { subject = "G82", predicate = "is_a", object = "drilling cycle with bottom dwell", page = 18 },
+  { subject = "G83", predicate = "is_a", object = "full-retract peck drilling cycle", page = 18 },
+  { subject = "G84", qualifier = "mill", predicate = "is_a", object = "right-hand tapping cycle", page = 18 },
+  { subject = "G85", predicate = "is_a", object = "boring or reaming cycle with feed retract", page = 18 },
+  { subject = "G86", predicate = "is_a", object = "boring cycle with dwell, spindle stop, rapid retract", page = 18 },
+  { subject = "G87", qualifier = "mill", predicate = "note", object = "not supported on mill/router", page = 1 },
+  { subject = "G88", predicate = "is_a", object = "boring cycle with dwell, spindle stop, manual retract", page = 19 },
+  { subject = "G89", predicate = "is_a", object = "boring cycle with bottom dwell and feed retract", page = 19 },
+]
+check = { kind = "requires_word", triggers = ["G73", "G81", "G82", "G83", "G84", "G85", "G86", "G87", "G88", "G89"], any_of = ["X", "Y", "Z"] }
+why = "A canned cycle block needs at least one of the linear axis words X, Y or Z."
+clean = "G73 X1. Y1. Z-0.5 R0.1 Q0.1 F5.\nG80\nM30\n"
+fault = "G73 R0.1 Q0.1 F5.\n"
+
+[[rule]]
+id = "TORMACH-PP-16"
+predicate = "claims"
+page = 17
+claims = [
+  { subject = "G73", qualifier = "mill", predicate = "alarm_if", object = "R is not specified", page = 17 },
+  { subject = "G73", qualifier = "mill", predicate = "requires_word", object = "Q, R", page = 17 },
+]
+check = { kind = "requires_word", triggers = ["G73"], any_of = ["R"] }
+why = "The G73 cycle needs a retract level R."
+clean = "G73 X1. Y1. Z-0.5 R0.1 Q0.1 F5.\nG80\nM30\n"
+fault = "G73 X1. Y1. Z-0.5 Q0.1 F5.\n"
+
+[[rule]]
+id = "TORMACH-PP-17"
+predicate = "claims"
+page = 17
+claims = [
+  { subject = "G73", qualifier = "mill", predicate = "alarm_if", object = "Q is negative or zero", page = 17 },
+]
+check = { kind = "requires_word", triggers = ["G73"], any_of = ["Q"], positive = true }
+why = "The G73 cycle needs a peck increment Q greater than zero."
+clean = "G73 X1. Y1. Z-0.5 R0.1 Q0.1 F5.\nG80\nM30\n"
+fault = "G73 X1. Y1. Z-0.5 R0.1 Q-0.1 F5.\n"
+
+[[rule]]
+id = "TORMACH-PP-18"
+predicate = "claims"
+page = 17
+claims = [
+  { subject = "G80", predicate = "alarm_if", object = "axis words used after G80 without new motion mode", page = 17 },
+]
+check = { kind = "axis_after_cancel", exempt = ["G10", "G28", "G30", "G38.2", "G38.3", "G38.4", "G38.5", "G92"] }
+why = "After G80, axis words need a new motion mode (G00, G01, ...) first."
+clean = "G80\nG0 X1.\nM30\n"
+fault = "G80\nZ1.\n"
+
+[[rule]]
+id = "TORMACH-PP-19"
+predicate = "claims"
+page = 18
+claims = [
+  { subject = "G83", predicate = "alarm_if", object = "Q is negative or zero", page = 18 },
+  { subject = "G83", predicate = "requires_word", object = "Q", page = 18 },
+]
+check = { kind = "requires_word", triggers = ["G83"], any_of = ["Q"], positive = true }
+why = "The G83 cycle needs a peck increment Q greater than zero."
+clean = "G83 X2. Y1. Z-0.5 R0.1 Q0.1 F5.\nG80\nM30\n"
+fault = "G83 X2. Y1. Z-0.5 R0.1 Q0 F5.\n"
+
+[[rule]]
+id = "TORMACH-PP-20"
+predicate = "claims"
+page = 11
+claims = [
+  { subject = "G38.x", predicate = "alarm_if", object = "no X, Y, or Z word specified", page = 11 },
+  { subject = "G38.x", predicate = "takes_word", object = "X, Y, Z, A", page = 11 },
+  { subject = "G38.2", predicate = "is_a", object = "probe toward workpiece, stop on contact, error on fail", page = 11 },
+  { subject = "G38.3", predicate = "is_a", object = "probe toward workpiece, stop on contact, no error", page = 11 },
+  { subject = "G38.4", predicate = "is_a", object = "probe away from workpiece, stop on loss, error on fail", page = 11 },
+  { subject = "G38.5", predicate = "is_a", object = "probe away from workpiece, stop on loss, no error", page = 11 },
+]
+check = { kind = "requires_word", triggers = ["G38.2", "G38.3", "G38.4", "G38.5"], any_of = ["X", "Y", "Z"] }
+why = "A probing move G38.x needs at least one linear axis word X, Y or Z."
+clean = "G38.2 Z-1. F5.\nM30\n"
+fault = "G38.2 F5.\n"
+
+[[rule]]
+id = "TORMACH-PP-21"
+predicate = "claims"
+page = 22
+claims = [
+  { subject = "S", predicate = "alarm_if", object = "S value is negative", page = 22 },
+]
+check = { kind = "word_range", word = "S", min = 0 }
+why = "A negative spindle speed S is an error."
+clean = "S1500 M3\nM30\n"
+fault = "S-1500 M3\n"
+
+[[rule]]
+id = "TORMACH-PP-22"
+predicate = "claims"
+page = 22
+claims = [
+  { subject = "T", qualifier = "mill", predicate = "alarm_if", object = "T is negative or greater than 1000", page = 22 },
+]
+check = { kind = "word_range", word = "T", min = 0, max = 1000 }
+why = "A tool number T below 0 or above 1000 is an error on the mill."
+clean = "T4 M6\nM30\n"
+fault = "T1001 M6\n"

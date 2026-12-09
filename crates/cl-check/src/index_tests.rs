@@ -10,28 +10,83 @@ fn close(a: [f64; 3], b: [f64; 3]) -> bool {
 }
 
 fn tilt_head() -> Vec<Rotary> {
-    rotary_from_camproj(MACHINE).expect("reads")
+    rotary_from_camproj(MACHINE, None).expect("reads")
 }
+
+/// The axes of the wrapped catalog project's machine (Tormach 770MX +
+/// microARC 4): one rotary, A about X, that turns the part.
+const TABLE: &str = r#"{"machine":{"machine":{"axes":[
+  {"name":"X"},{"name":"Y"},{"name":"Z"},
+  {"name":"A","rotary":true,"axis":[1.0,0.0,0.0],"turns_part":true,"chain_order":0}]}}}"#;
 
 #[test]
 fn rotary_axes_come_in_chain_order() {
     let r = tilt_head();
     assert_eq!(r.iter().map(|r| r.letter).collect::<String>(), "AB");
     assert_eq!(r[1].axis, [0.0, 1.0, 0.0]);
+    assert!(!is_table(&r));
 }
 
 #[test]
-fn a_part_turning_axis_is_refused() {
-    let j = MACHINE.replace(
-        "\"turns_part\":false,\"chain_order\":0",
-        "\"turns_part\":true",
-    );
+fn one_part_turning_axis_is_read_with_the_stated_pivot() {
+    let r = rotary_from_camproj(TABLE, Some([0.0, 0.0, 0.0])).expect("reads");
+    assert_eq!(r.len(), 1);
+    assert!(r[0].turns_part && is_table(&r));
+    // Without the case's statement of the frame it is refused.
+    let e = rotary_from_camproj(TABLE, None).expect_err("refused");
     assert!(
-        rotary_from_camproj(&j)
-            .expect_err("refused")
-            .contains("turns the part")
+        e.contains("turns the part") && e.contains("table_pivot"),
+        "{e}"
     );
-    assert!(rotary_from_camproj("{}").is_err());
+    // A stated pivot on a machine without a part-turning axis is refused.
+    assert!(rotary_from_camproj(MACHINE, Some([0.0; 3])).is_err());
+    assert!(rotary_from_camproj("{}", None).is_err());
+}
+
+#[test]
+fn mixed_ambiguous_and_unverifiable_table_chains_are_refused() {
+    let mixed = MACHINE.replace(
+        "\"turns_part\":false,\"chain_order\":0",
+        "\"turns_part\":true,\"chain_order\":0",
+    );
+    let e = rotary_from_camproj(&mixed, Some([0.0; 3])).expect_err("mixed");
+    assert!(e.contains("chain"), "{e}");
+    let two = TABLE.replace(
+        "\"chain_order\":0}",
+        "\"chain_order\":0},{\"name\":\"C\",\"rotary\":true,\"axis\":[0,0,1],\"turns_part\":true,\"chain_order\":1}",
+    );
+    let e = rotary_from_camproj(&two, Some([0.0; 3])).expect_err("two tables");
+    assert!(e.contains("more than one"), "{e}");
+    let c_table = TABLE.replace("[1.0,0.0,0.0]", "[0.0,0.0,1.0]");
+    let e = rotary_from_camproj(&c_table, Some([0.0; 3])).expect_err("along Z");
+    assert!(e.contains("along Z"), "{e}");
+}
+
+#[test]
+fn a_table_turns_the_program_point_about_its_pivot() {
+    let mut r = rotary_from_camproj(TABLE, Some([0.0; 3])).expect("reads");
+    // The tool_rh sense: A+90 about X takes the tool axis +Z to -Y in the
+    // part frame, and the machine point (0, 0, 10) to (0, -10, 0).
+    assert!(close(tool_axis(&r, &[90.0]), [0.0, -1.0, 0.0]));
+    assert!(close(
+        part_point(&r, &[90.0], [5.0, 0.0, 10.0]),
+        [5.0, -10.0, 0.0]
+    ));
+    // About a pivot off the origin, the pivot stays put.
+    r[0].pivot = [0.0, 2.0, 3.0];
+    assert!(close(
+        part_point(&r, &[37.0], [4.0, 2.0, 3.0]),
+        [4.0, 2.0, 3.0]
+    ));
+    assert!(close(
+        part_point(&r, &[90.0], [0.0, 2.0, 13.0]),
+        [0.0, -8.0, 3.0]
+    ));
+    // A tool-turning chain leaves the point (TCP on).
+    assert_eq!(
+        part_point(&tilt_head(), &[90.0, 0.0], [1.0, 2.0, 3.0]),
+        [1.0, 2.0, 3.0]
+    );
 }
 
 #[test]

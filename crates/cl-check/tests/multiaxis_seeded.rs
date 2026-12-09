@@ -1,6 +1,8 @@
 //! The three seeded faults of CamCraftLabs#23 and #95 seeded into the
 //! five-axis case of the CamCraft catalog: a tilted gouge, a holder touch
-//! and a fixture touch, each caught at the NC line that holds it. The clean
+//! and a fixture touch, each caught at the NC line that holds it, and a
+//! spindle-body touch that pins the project's spindle in the catalog run
+//! (CamCraftLabs#95 item 4). The clean
 //! catalog program runs with the same case and a coarser gouge threshold and
 //! has no finding, so each finding below comes from the seed.
 //! Provenance: our own test of our own check against CamCraft's own catalog.
@@ -18,14 +20,19 @@ use cl_check::multiaxis::{
 /// finding and a seeded fault stands out.
 const CLEAN_GOUGE: f64 = 0.5;
 
+/// The five-axis case, or none when `CAMCRAFT_CHECKOUT` is not set (CI without
+/// a checkout skips). With the checkout set, a missing or bad catalog file
+/// fails the test: it must not pass by checking nothing.
 fn five_axis() -> Option<(PathBuf, Case)> {
     let root = PathBuf::from(std::env::var_os("CAMCRAFT_CHECKOUT")?);
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../pilot/clcheck/multiaxis");
-    let cat = Catalog::parse(&std::fs::read_to_string(dir.join("catalog.toml")).ok()?).ok()?;
+    let text = std::fs::read_to_string(dir.join("catalog.toml")).expect("read catalog.toml");
+    let cat = Catalog::parse(&text).expect("parse catalog.toml");
     let mut c = cat
         .cases
         .into_iter()
-        .find(|c| c.name.ends_with("five-axis"))?;
+        .find(|c| c.name.ends_with("five-axis"))
+        .expect("the five-axis case in catalog.toml");
     c.tolerance.gouge = CLEAN_GOUGE;
     Some((root, c))
 }
@@ -106,6 +113,41 @@ fn a_seeded_holder_touch_is_caught_at_its_line() {
         assert_eq!(f.op, "Seeded holder");
         assert_eq!(f.obstacle, "part");
         assert!(f.piece == "holder" || f.piece == "shank", "{f:?}");
+        assert!(!f.rapid);
+    }
+}
+
+/// The spindle body comes from the project's machine (`spindle_d` 90 mm by
+/// `spindle_len` 110 mm in the five-axis project) and stands on the end of
+/// the holder, 135 mm above the tip of BN-0600. A feed at Z-150 under the
+/// part keeps the flutes, the shank and the holder (top at Z-15) below the
+/// part (bottom at Z-12), while the spindle body (Z-15 to Z95) runs through
+/// it. Only the spindle can touch, so the test fails when the catalog run
+/// stops adding the project's spindle body.
+#[test]
+fn a_seeded_spindle_touch_is_caught_at_its_line() {
+    let Some((root, c)) = five_axis() else { return };
+    let nc = append_seed(
+        &std::fs::read_to_string(root.join(&c.nc)).expect("nc"),
+        "(OPERATION: Seeded spindle)\n\
+         G00 X80. Y80. Z-150. A0. B0.\n\
+         G01 X0. Y0. Z-150. A0. B0. F500.\n",
+    );
+    let line = line_of(&nc, "G01 X0. Y0. Z-150. A0. B0. F500.");
+    let out = cl_check::multiaxis::catalog::run_with(&root, &c, &nc).expect("run");
+    let at_line: Vec<_> = out.findings.iter().filter(|f| f.line == line).collect();
+    let hits: Vec<_> = at_line
+        .iter()
+        .filter(|f| f.kind == Kind::HolderPart)
+        .collect();
+    assert!(
+        !hits.is_empty(),
+        "no spindle touch at line {line}: {:?}",
+        out.findings
+    );
+    for f in &at_line {
+        assert_eq!(f.op, "Seeded spindle");
+        assert_eq!(f.piece, "spindle", "only the spindle body may touch: {f:?}");
         assert!(!f.rapid);
     }
 }

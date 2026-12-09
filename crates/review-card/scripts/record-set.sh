@@ -174,7 +174,7 @@ for pr in "$@"; do
   args=(build --pr "$pr" --head "$head" --base "$base"
         --base-dir "$bdir" --head-dir "$hdir"
         --pr-json "$work/pr-$pr.json"
-        --families "$repo_root/lane/families.toml" --rules "$repo_root/rules"
+        --families "$repo_root/lane/families.toml" --rules "$repo_root/rules/generated"
         --out "$out/cards")
   [ -f "$findings" ] && args+=(--formula-findings "$findings")
   [ -f "$findings_base" ] && args+=(--formula-findings-base "$findings_base")
