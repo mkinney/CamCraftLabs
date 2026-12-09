@@ -56,7 +56,7 @@ PIN-02 (does not pin) is `costly`; the human-look results are `note` and say so 
 
 ## Replay on 10 merged fix PRs
 
-The set ([`pin-check/replay-prs.txt`](../pin-check/replay-prs.txt)): ten merged `fix` PRs of NeoTech/Camcraft, chosen from thirteen replayed while building the tool, spread over four crates (post ×4, geometry ×2, motion ×3, sim ×1). Run against `upstream/main` at `3248e2430`, 2026-12-08. Re-run with the `replay` command above; the shas in the list keep it deterministic.
+The set ([`pin-check/replay-prs.txt`](../pin-check/replay-prs.txt)): ten merged `fix` PRs of NeoTech/Camcraft, chosen from thirteen replayed while building the tool, spread over four crates (post ×4, geometry ×2, motion ×3, sim ×1). Run 2026-12-08 against `upstream/main` (then at `3248e2430`; it moves, and the set is sha-pinned, so a re-run does not depend on the ref). Re-run with the `replay` command above.
 
 | PR | Result | Crate | Target | Named tests | Note |
 |---|---|---|---|---|---|
