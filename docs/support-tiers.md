@@ -66,6 +66,8 @@ One HTML file: no external request, no cookie, no tracking. The filter by featur
 
 For the evaluation site (CamCraftLabs#88), `scripts/site/build.sh` runs `python3 -I support/build_page.py --site <site>/support --commit <sha>`: the same page with the banner "Labs evaluation build - not a released tool", the build commit and a link to the index, and the style and filter as `style.css` and `filter.js` beside it (no inline script). See [the decision](decisions/88-support-page.md). Publishing is OK'd: the owner OK'd it and the CamCraft maintainer accepted the page ([decision](decisions/88-publishing-ok.md)).
 
-## Not done: item 6 of CamCraftLabs#39
+## Item 6 of CamCraftLabs#39: the first real reports
 
-The first measured-part report comes from the owner of a real machine, through the form. The data file has none.
+Done. The owner of a Tormach 770MX filed two measured-part reports with the form (CamCraftLabs#107, 3-axis-contour; CamCraftLabs#109, probe). A person accepted them, and `support/intake.py --write` added both rows (CamCraftLabs#110, [decision](decisions/107-first-support-reports.md)). The page shows Tormach PathPilot as Silver; every other shipped post is Pending. The test `test_a_real_measured_part_report_is_a_row` fails if no current measured-part row from an accepted form is left.
+
+More reports (a second post, other features) are CamCraftLabs#98.

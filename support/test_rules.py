@@ -9,10 +9,12 @@ that keeps it and expects none. The committed data files must pass all rules.
 import copy
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
 import unittest
+from html import escape
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -52,6 +54,22 @@ class CommittedData(unittest.TestCase):
         self.assertEqual(40, len(COMMIT))
         for p in POSTS:
             self.assertRegex(p["sha256"], r"^[0-9a-f]{64}$")
+
+    def test_a_real_measured_part_report_is_a_row(self):
+        # CamCraftLabs#39, done means: at least one real measured-part report goes
+        # through the form into a row. intake.py ends such a row with its issue.
+        rows = sl.load_rows(DATA / "support.toml")
+        real = [r for r in rows if r["evidence"] == "measured-part" and not r.get("older_post")
+                and re.search(r"^report: CamCraftLabs#\d+$", r["notes"], re.M)]
+        self.assertTrue(real, "no current measured-part row from an accepted report form")
+        html = build_page.build(rows, POSTS, sl.load_checks(DATA / "software-checks.toml"), COMMIT)
+        above = re.compile(r'class="tier t-(Native|Platinum|Gold|Silver|Bronze|Borked)"')
+        rated = {r["post"] for r in real if sl.tier_for(rows, r["post"], r["feature"])[0] != "Pending"}
+        self.assertTrue(rated)
+        for post in rated:
+            lines = [x for x in html.splitlines() if x.startswith(f'<tr data-post="{escape(post)}"')]
+            self.assertEqual(1, len(lines), post)
+            self.assertRegex(lines[0], above)
 
     @unittest.skipUnless(os.environ.get("CAMCRAFT_CHECKOUT"), "set CAMCRAFT_CHECKOUT to compare with CamCraft")
     def test_post_list_matches_camcraft(self):
