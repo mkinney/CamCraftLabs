@@ -1,7 +1,10 @@
 {
   "directed": true,
   "multigraph": false,
-  "graph": {},
+  "graph": {
+    "schema_version": 1,
+    "graphify_version": "0.9.129"
+  },
   "nodes": [
     {"id": "n_emit_drill", "label": "emit_g83_cycle()", "file_type": "code", "source_file": "crates/post/src/drill.rs", "source_location": "L40", "community": 0},
     {"id": "n_check_q", "label": "check_g83_q_word", "file_type": "code", "source_file": "crates/lint/src/rules.rs", "source_location": "L12", "community": 1},

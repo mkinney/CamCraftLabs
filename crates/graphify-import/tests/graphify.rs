@@ -29,8 +29,10 @@ fn loads_the_test_graph() {
 
 #[test]
 fn edges_key_is_read_too() {
-    let g = parse(r#"{"nodes":[{"id":"a"},{"id":"b"}],"edges":[{"source":"a","target":"b"}]}"#)
-        .expect("edges key");
+    let g = parse(
+        r#"{"graph":{"schema_version":1},"nodes":[{"id":"a"},{"id":"b"}],"edges":[{"source":"a","target":"b"}]}"#,
+    )
+    .expect("edges key");
     assert_eq!(g.edges.len(), 1);
     assert_eq!(g.nodes[0].label, "a");
 }
@@ -53,10 +55,14 @@ fn refuses_bad_graphs_with_a_clear_message() {
         message(r#"{"nodes":[{"id":"a"}],"links":[{"source":"a","target":"z"}]}"#)
             .contains("unknown node `z`")
     );
-    assert!(message(r#"{"format_version":2,"nodes":[],"links":[]}"#).contains("format_version 2"));
+    assert!(message(r#"{"nodes":[],"links":[],"graph":{}}"#).contains("no `graph.schema_version`"));
     assert!(
-        message(r#"{"graph":{"format_version":"x"},"nodes":[],"links":[]}"#)
-            .contains("format_version")
+        message(r#"{"nodes":[],"links":[],"graph":{"schema_version":2}}"#)
+            .contains("schema_version 2")
+    );
+    assert!(
+        message(r#"{"nodes":[],"links":[],"graph":{"schema_version":"x"}}"#)
+            .contains("schema_version")
     );
 }
 
