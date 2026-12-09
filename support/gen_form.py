@@ -95,8 +95,8 @@ REPORT_HEAD = """# Support report form (CamCraftLabs#39, pick lists CamCraftLabs
 # machines of NeoTech/Camcraft at the commits in posts.toml and machines.toml). Do
 # not edit by hand: change the data and run the script. A test fails when this file
 # is older than the lists. support/intake.py reads the issue body by these labels.
-# A maintainer accepts a report by running the intake script and opening a pull
-# request. An open issue changes nothing on the page.
+# A maintainer accepts a report with the label support-accepted: the support-intake
+# workflow then opens the row pull request. An open issue changes nothing on the page.
 name: Support report
 description: Tell us what happened when you used one CamCraft post on a control or machine
 title: "support: <post> on <machine or control>"

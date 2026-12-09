@@ -1,0 +1,48 @@
+name: support-intake
+# CamCraftLabs#105: an accepted support report becomes a support-row pull request.
+# A person accepts a report by giving its issue the label `support-accepted`, or by running
+# this workflow by hand with the issue number (both need triage or write access). The script
+# support/intake_pr.py makes the row with support/intake.py (every rule checked before it
+# writes), pushes the branch `support-report/<N>`, opens the pull request and says so on the
+# issue; a second person reviews and merges it. The issue body is untrusted: it is read by
+# the script through `gh`, never put into this file's expressions or a shell line.
+on:
+  issues:
+    types: [labeled]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: "The support-report issue number"
+        required: true
+      older_post:
+        description: "The report's post file is an older one, and a person accepts it anyway"
+        type: boolean
+        default: false
+permissions: {}
+concurrency:
+  group: support-intake-${{ github.event.issue.number || inputs.issue }}
+jobs:
+  intake:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'support-accepted'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Make the row pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number || inputs.issue }}
+          OLDER_POST: ${{ inputs.older_post }}
+        run: |
+          args=(--issue "$ISSUE")
+          if [ "$OLDER_POST" = "true" ]; then args+=(--older-post); fi
+          python3 -I support/intake_pr.py "${args[@]}"
