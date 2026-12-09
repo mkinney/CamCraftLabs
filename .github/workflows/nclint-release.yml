@@ -1,7 +1,7 @@
 # nc-lint release (CamCraftLabs#27): builds the nc-lint command for macOS (arm64, x86_64),
 # Linux (x86_64, static musl) and Windows (x86_64) on GitHub-hosted runners, and on a tag
 # `nc-lint-v*` attaches the archives and SHA256SUMS to a GitHub Release. A manual run
-# (workflow_dispatch) builds and tests everything and keeps the archives as a run artifact;
+# (workflow_dispatch, or a pull request that changes the command) builds and tests everything and keeps the archives as a run artifact;
 # it uploads nothing to a release. Only the `release` job has write access.
 name: nc-lint release
 on:
@@ -9,6 +9,15 @@ on:
     tags:
       - "nc-lint-v*"
   workflow_dispatch:
+  pull_request:
+    # The same build and smoke test on a PR that changes the command or this file; no release.
+    paths:
+      - ".github/workflows/nclint-release.yml"
+      - "Cargo.*"
+      - "crates/nc-lint/**"
+      - "crates/ncfacts/**"
+      - "crates/findings/**"
+      - "rules/generated/*.toml"
 permissions:
   contents: read
 env:
