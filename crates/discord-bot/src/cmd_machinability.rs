@@ -1,7 +1,9 @@
 //! `/machinability <file>`: score and findings for an attached STEP part, from the
 //! `machinability` crate (CamCraftLabs#33). The job runs on a worker after the bot answered
 //! "working"; the STEP text goes to the reader program on stdin and nothing is written to
-//! disk. Our own code.
+//! disk. A `.solidcraft` or `.sc` design is not run on the bot host: the memory-only rule of
+//! decision 44 stands until its owner answers whether the host may run uploaded designs
+//! (CamCraftLabs#33, decision 33-solidcraft-input). Our own code.
 
 use machinability::{Settings, analyze_upload};
 
@@ -13,14 +15,14 @@ pub const MAX_BYTES: usize = 10_000_000;
 /// Findings shown in one answer; the rest are counted.
 const MAX_SHOWN: usize = 5;
 
-/// The checks that need no download: the file kind. A `.solidcraft` file gets its own words.
+/// The checks that need no download: the file kind. A design gets its own words, as before.
 pub fn check(at: &Located) -> Result<(), Reply> {
     let lower = at.name.to_ascii_lowercase();
     if lower.ends_with(".step") || lower.ends_with(".stp") {
         Ok(())
-    } else if lower.ends_with(".solidcraft") {
+    } else if lower.ends_with(".solidcraft") || lower.ends_with(".sc") {
         Err(Reply::new(
-            "I do not read `.solidcraft` files yet. Export the design to STEP from SolidCraft and attach that file.",
+            "I do not read `.solidcraft` or `.sc` files yet. Export the design to STEP from SolidCraft and attach that file.",
         ))
     } else {
         Err(Reply::new(

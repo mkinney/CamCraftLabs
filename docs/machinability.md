@@ -9,6 +9,7 @@ docker build -t camcraftlabs-step-reader tools/step-reader      # once; the STEP
 cargo build --release -p machinability
 target/release/machinability analyze part.step                   # text; --format json|markdown
 target/release/machinability analyze part.step --directions +z,-x --tool-min-radius 3 --stock 80,60,30 --travel 300,200,200
+target/release/machinability analyze part.solidcraft             # a SolidCraft design, through SolidCraft headless
 target/release/machinability render part.step --view iso-back > part.svg   # picture with the findings marked
 target/release/machinability render part.step --page > part.html           # whole page: score, two pictures, findings
 target/release/machinability mcp                                 # MCP server on stdio, tools analyze_part and render_findings
@@ -16,7 +17,9 @@ target/release/machinability mcp                                 # MCP server on
 
 The page is one static file with no script and no outside request: open it in a browser, the part stays on your computer. Views: `iso`, `iso-back`, `top`, `bottom`, `front`, `back`, `left`, `right`. Marked faces are coloured by severity (unsafe reddish purple, will fail vermillion, costly orange, note blue); each finding has a numbered dot, in the order of the list. MCP tool `render_findings(path, view?, format?, ...)` takes the inputs of `analyze_part` and returns the SVG (`format` `svg`, default) or the page (`html`). Decisions: [decisions/33-machinability-picture.md](decisions/33-machinability-picture.md).
 
-A `.json` file in the reader form (`data/machinability/parts/*.brep.json`) is analyzed without the container. `MACHINABILITY_READER` replaces the `docker run` command (for a host that has the `OCP` Python package; it gets `- 0.1` as arguments and the STEP text on stdin). `.solidcraft` files are not read yet: export STEP from SolidCraft.
+A `.json` file in the reader form (`data/machinability/parts/*.brep.json`) is analyzed without the container. `MACHINABILITY_READER` replaces the `docker run` command (for a host that has the `OCP` Python package; it gets `- 0.1` as arguments and the STEP text on stdin).
+
+A SolidCraft design (`.solidcraft` or `.sc`) is read through SolidCraft headless: the program runs `solidcraft-cli run <design> --out <temp>.step` as a separate program (nothing of SolidCraft is read, traced or linked) and sends the STEP it writes to the STEP reader; the temp files are removed before the call returns. `MACHINABILITY_SOLIDCRAFT` replaces the command, as `MACHINABILITY_READER` does; a design that cannot be read gives one error naming that variable, and the failure error keeps the temp paths out of it. The command scripts of the test parts (`tools/solidcraft-parts/*.json`) go the same way, and the designs saved from them are in `tools/solidcraft-parts/designs/`. The Discord bot `/machinability` does not run uploaded designs yet: its host keeps the memory-only rule of decision 44, and the follow-up needs the owner's call. Decisions: [decisions/33-solidcraft-input.md](decisions/33-solidcraft-input.md).
 
 MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?)` returns: `score`, `verdict`, `setups`, `setup_directions`, `deductions`, `report` (the findings) and `marks` (the faces and the point of each finding, in the same order, for a picture).
 
@@ -94,9 +97,11 @@ Texts, fixes with their trade-offs and sources are in `data/machinability/rules.
 
 `small_features` and `thin_tube` are written by `tools/step-reader/make_parts_plain.py` (Python standard library only: STEP and the reader JSON from one face list). Run `python3 -I tools/step-reader/make_parts_plain.py data/machinability/parts` to write them again. They stand in for SolidCraft headless, which was not on the machine.
 
+The first eight parts are made again in SolidCraft: `tools/solidcraft-parts/*.json` are command scripts for `solidcraft-cli run` (the same part as `make_parts.py`, with the same note), and `tools/solidcraft-parts/make.sh` stores their STEP and reader output as `data/machinability/solidcraft/<name>.{step,brep.json}` (SolidCraft on PATH or `SOLIDCRAFT=<command>`; the reader as above). The same parts are saved as designs too (`make.sh` writes `tools/solidcraft-parts/designs/<name>.sc` with `run <script>.json --save`; the design zip stores SolidCraft's model cache, whose measured times and build ids change from run to run, so the STEP is the gate). `cargo test -p machinability` checks that stored output against the same `expected.json` findings in every CI; the scripts and the designs were checked to write byte-identical STEP under SolidCraft 0.57.0.
+
 A feature that is narrower than the smallest tool has walls that the tool cannot get beside, so it is reported once as MACH-SMALL-FEATURE and not also as MACH-UNDERCUT. The smallest tool is the setting `tool_min_radius`; to engrave with a smaller tool, lower it (`--tool-min-radius 0.2`).
 
-Tests: `cargo test -p machinability` (parts from the stored reader output, settings, MCP). `MACHINABILITY_DOCKER_TESTS=1 cargo test -p machinability --test step_reader` runs the STEP files through the container.
+Tests: `cargo test -p machinability` (parts from the stored reader output, the SolidCraft parts from their stored output, settings, MCP; `tests/solidcraft_stub.rs` pins the SolidCraft argument contract, the bytes, the temp-file cleanup and the failure error in every CI, with stand-in commands and no SolidCraft or Docker). `MACHINABILITY_DOCKER_TESTS=1 cargo test -p machinability --test step_reader` runs the STEP files through the container. `MACHINABILITY_SOLIDCRAFT_TESTS=1 cargo test -p machinability --test solidcraft` runs the command scripts and the eight designs through `reader::load` (plus one part under the `.solidcraft` extension) through SolidCraft headless and a fresh read (it skips with a message when the variable is not `1`: SolidCraft is a desktop program CI does not have).
 
 ## Limits
 
