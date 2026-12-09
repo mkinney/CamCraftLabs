@@ -117,16 +117,60 @@ fn a_seeded_holder_touch_is_caught_at_its_line() {
     }
 }
 
-/// The spindle body comes from the project's machine (`spindle_d` 90 mm by
-/// `spindle_len` 110 mm in the five-axis project) and stands on the end of
-/// the holder, 135 mm above the tip of BN-0600. A feed at Z-150 under the
-/// part keeps the flutes, the shank and the holder (top at Z-15) below the
-/// part (bottom at Z-12), while the spindle body (Z-15 to Z95) runs through
-/// it. Only the spindle can touch, so the test fails when the catalog run
-/// stops adding the project's spindle body.
+/// The tip height of the spindle seed (the `Z-150.` words of its NC lines).
+const SPINDLE_SEED_Z: f64 = -150.0;
+
+/// Checks the geometry the spindle seed relies on, from the same project and
+/// part files the run reads: with the tip at [`SPINDLE_SEED_Z`] the holder top
+/// is below the part by more than the clearance, the spindle body reaches into
+/// the part's Z range, and the seed path ends inside the part's XY extent. A
+/// catalog change that breaks this fails here with the numbers, not later as
+/// "no spindle touch".
+fn assert_spindle_seed_geometry(root: &std::path::Path, c: &Case) {
+    use cl_check::multiaxis::{
+        project,
+        shapes::{Assembly, Obstacle},
+    };
+    let proj = std::fs::read_to_string(root.join(&c.camproj)).expect("camproj");
+    let tool = project::tool(&proj, &c.tool).expect("project tool");
+    let reach = Assembly::new(&tool).expect("tool assembly").reach;
+    let (_, len) = project::spindle(&proj)
+        .expect("project spindle")
+        .expect("the five-axis project states a spindle body");
+    let part = std::fs::read_to_string(root.join(&c.part)).expect("part");
+    let (min, max) = Obstacle::obj_bounds(&part).expect("part bounds");
+    let holder_top = SPINDLE_SEED_Z + reach;
+    assert!(
+        holder_top < min[2] - c.tolerance.clearance,
+        "seed geometry: holder top Z{holder_top} is not below the part bottom Z{} \
+         by more than the clearance {}",
+        min[2],
+        c.tolerance.clearance
+    );
+    assert!(
+        holder_top + len > min[2],
+        "seed geometry: the spindle body (Z{holder_top} to Z{}) does not reach \
+         the part bottom Z{}",
+        holder_top + len,
+        min[2]
+    );
+    assert!(
+        (min[0]..=max[0]).contains(&0.0) && (min[1]..=max[1]).contains(&0.0),
+        "seed geometry: the seed ends at X0 Y0, outside the part {min:?}..{max:?}"
+    );
+}
+
+/// The spindle body comes from the project's machine (`spindle_d` by
+/// `spindle_len`) and stands on the end of the holder. A feed at
+/// [`SPINDLE_SEED_Z`] under the part keeps the flutes, the shank and the holder
+/// below the part, while the spindle body runs through it
+/// ([`assert_spindle_seed_geometry`] checks this). Only the spindle can touch,
+/// so the test fails when the catalog run stops adding the project's spindle
+/// body.
 #[test]
 fn a_seeded_spindle_touch_is_caught_at_its_line() {
     let Some((root, c)) = five_axis() else { return };
+    assert_spindle_seed_geometry(&root, &c);
     let nc = append_seed(
         &std::fs::read_to_string(root.join(&c.nc)).expect("nc"),
         "(OPERATION: Seeded spindle)\n\
