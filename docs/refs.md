@@ -38,7 +38,9 @@ The title written is the metadata's, with obvious typos in the metadata correcte
 
 ## Formula facts
 
-The five formulas are scallop (cusp) height of a ball-end cutter, engagement angle, mean chip thickness, chord error (sagitta), and spindle speed with table feed. Only the scallop source is open access and in `refs.jsonl`; the other four cite closed books (citation only: `ref` is null, `open_access` is false, and the record says so). Pages are PDF page numbers of the copy that was read, not printed folios.
+The five formulas are scallop (cusp) height of a ball-end cutter, engagement angle, mean chip thickness, chord error (sagitta), and spindle speed with table feed. Only the scallop source is open access and in `refs.jsonl`; the other four cite closed books (citation only: `ref` is null, `open_access` is false, and the record says so). `pdf_page` is the PDF page number of the copy that was read, not the printed folio.
+
+A closed book that is in the owner's library has an entry in `source.books` (CamCraftLabs#190): `author` (as the citation names the work), `title`, `edition`, `volume`, `page` (the printed page), `pdf_page` and `shows` (what the page shows, in our own words). The citation of that work gives `p. <page> (pdf page <pdf_page>): <shows>`, and a formula-check finding names the printed page. Smith (`chord-sagitta`, one-volume 1993 edition, p. 295) and Fitzpatrick (`spindle-speed-feed`, 3rd ed., p. 769) have entries; the test `smith_and_fitzpatrick_carry_edition_volume_and_printed_page` keeps them complete.
 
 ## Tool: `refs` (part 2)
 

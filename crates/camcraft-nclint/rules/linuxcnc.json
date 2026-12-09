@@ -5,7 +5,7 @@
       "any_of": [
         "F"
       ],
-      "fact": "A straight feed move G1 needs a feed rate that has already been set, in this block or an earlier one.",
+      "fact": "Check of the spec, from verified ncfacts claims (linuxcnc p.932): G1 alarm_if: no feed rate has been set.",
       "id": "LINUXCNC-01",
       "kind": "requires_word",
       "scope": "modal",
@@ -16,13 +16,14 @@
       "triggers": [
         "G01"
       ],
-      "when": "motion"
+      "when": "motion",
+      "why": "A straight feed move G1 needs a feed rate that has already been set, in this block or an earlier one."
     },
     {
       "any_of": [
         "F"
       ],
-      "fact": "An arc move G2/G3 also runs at the current feed rate, so a feed rate must be set first.",
+      "fact": "Check of the spec, from verified ncfacts claims (linuxcnc p.933): G2 alarm_if: no feed rate has been set; G3 alarm_if: no feed rate has been set.",
       "id": "LINUXCNC-02",
       "kind": "requires_word",
       "scope": "modal",
@@ -34,7 +35,8 @@
         "G02",
         "G03"
       ],
-      "when": "motion"
+      "when": "motion",
+      "why": "An arc move G2/G3 also runs at the current feed rate, so a feed rate must be set first."
     },
     {
       "any_of": [
@@ -43,7 +45,7 @@
         "J",
         "K"
       ],
-      "fact": "An arc without R is in centre format and needs at least one centre offset (I, J or K of the active plane) in its block.",
+      "fact": "Check of the spec, from verified ncfacts claims (linuxcnc p.934): G2 alarm_if: no center offsets are programmed; G3 alarm_if: no center offsets are programmed.",
       "id": "LINUXCNC-03",
       "kind": "requires_word",
       "source": {
@@ -54,22 +56,24 @@
         "G02",
         "G03"
       ],
-      "when": "motion"
+      "when": "motion",
+      "why": "An arc without R is in centre format and needs at least one centre offset (I, J or K of the active plane) in its block."
     },
     {
-      "fact": "A radius-format arc whose end point is its start point (a full circle) is an error; full circles need centre format.",
+      "fact": "Check of the spec, from verified ncfacts claims (linuxcnc p.937): G2 alarm_if: endpoint equals current position; G3 alarm_if: endpoint equals current position.",
       "id": "LINUXCNC-04",
       "kind": "full_circle_r",
       "source": {
         "doc": "LinuxCNC-2.9.7-Docs-ch11",
         "page": 937
-      }
+      },
+      "why": "A radius-format arc whose end point is its start point (a full circle) is an error; full circles need centre format."
     },
     {
       "any_of": [
         "P"
       ],
-      "fact": "A dwell G4 needs its time in a P word.",
+      "fact": "Check of the spec, from verified ncfacts claims (linuxcnc p.937): G4 requires_word: P; G4 alarm_if: P is negative or omitted.",
       "id": "LINUXCNC-05",
       "kind": "requires_word",
       "source": {
@@ -78,13 +82,14 @@
       },
       "triggers": [
         "G04"
-      ]
+      ],
+      "why": "A dwell G4 needs its time in a P word."
     },
     {
       "any_of": [
         "R"
       ],
-      "fact": "The chip-break drilling cycle G73 needs a retract plane R.",
+      "fact": "Check of the spec, from verified ncfacts claims (linuxcnc p.958): G73 alarm_if: R is omitted.",
       "id": "LINUXCNC-06",
       "kind": "requires_word",
       "source": {
@@ -93,13 +98,14 @@
       },
       "triggers": [
         "G73"
-      ]
+      ],
+      "why": "The chip-break drilling cycle G73 needs a retract plane R."
     },
     {
       "any_of": [
         "Q"
       ],
-      "fact": "G73 needs a peck increment Q greater than zero.",
+      "fact": "Check of the spec, from verified ncfacts claims (linuxcnc p.958): G73 alarm_if: Q is zero or negative.",
       "id": "LINUXCNC-07",
       "kind": "requires_word",
       "positive": true,
@@ -109,13 +115,14 @@
       },
       "triggers": [
         "G73"
-      ]
+      ],
+      "why": "G73 needs a peck increment Q greater than zero."
     },
     {
       "any_of": [
         "Q"
       ],
-      "fact": "The peck drilling cycle G83 needs a peck increment Q greater than zero.",
+      "fact": "Check of the spec, from verified ncfacts claims (linuxcnc p.971): G83 requires_word: Q; G83 alarm_if: Q is zero or negative.",
       "id": "LINUXCNC-08",
       "kind": "requires_word",
       "positive": true,
@@ -125,13 +132,14 @@
       },
       "triggers": [
         "G83"
-      ]
+      ],
+      "why": "The peck drilling cycle G83 needs a peck increment Q greater than zero."
     },
     {
       "codes": [
         "G28"
       ],
-      "fact": "G28 (go to the stored position) is an error while cutter compensation is on.",
+      "fact": "Check of the spec, from verified ncfacts claims (linuxcnc p.945): G28 alarm_if: cutter compensation is active.",
       "id": "LINUXCNC-09",
       "kind": "forbidden_while",
       "same_block": true,
@@ -139,13 +147,14 @@
         "doc": "LinuxCNC-2.9.7-Docs-ch11",
         "page": 945
       },
-      "state": "cutter_comp"
+      "state": "cutter_comp",
+      "why": "G28 (go to the stored position) is an error while cutter compensation is on."
     },
     {
       "codes": [
         "G30"
       ],
-      "fact": "G30 (go to the second stored position) is an error while cutter compensation is on.",
+      "fact": "Check of the spec, from verified ncfacts claims (linuxcnc p.946): G30 alarm_if: cutter compensation is active.",
       "id": "LINUXCNC-10",
       "kind": "forbidden_while",
       "same_block": true,
@@ -153,13 +162,14 @@
         "doc": "LinuxCNC-2.9.7-Docs-ch11",
         "page": 946
       },
-      "state": "cutter_comp"
+      "state": "cutter_comp",
+      "why": "G30 (go to the second stored position) is an error while cutter compensation is on."
     },
     {
       "codes": [
         "G53"
       ],
-      "fact": "A move in machine coordinates G53 is an error while cutter compensation is on.",
+      "fact": "Check of the spec, from verified ncfacts claims (linuxcnc p.954): G53 alarm_if: cutter compensation is active.",
       "id": "LINUXCNC-11",
       "kind": "forbidden_while",
       "same_block": true,
@@ -168,7 +178,8 @@
         "doc": "LinuxCNC-2.9.7-Docs-ch11",
         "page": 954
       },
-      "state": "cutter_comp"
+      "state": "cutter_comp",
+      "why": "A move in machine coordinates G53 is an error while cutter compensation is on."
     },
     {
       "codes": [
@@ -182,7 +193,7 @@
         "G59.2",
         "G59.3"
       ],
-      "fact": "Selecting a work coordinate system (G54 to G59.3) is an error while cutter compensation is on.",
+      "fact": "Check of the spec, from verified ncfacts claims (linuxcnc p.955): G54 alarm_if: cutter compensation is active; G55 alarm_if: cutter compensation is active; G56 alarm_if: cutter compensation is active; G57 alarm_if: cutter compensation is active; G58 alarm_if: cutter compensation is active; G59 alarm_if: cutter compensation is active; G59.1 alarm_if: cutter compensation is active; G59.2 alarm_if: cutter compensation is active; G59.3 alarm_if: cutter compensation is active.",
       "id": "LINUXCNC-12",
       "kind": "forbidden_while",
       "same_block": true,
@@ -190,7 +201,8 @@
         "doc": "LinuxCNC-2.9.7-Docs-ch11",
         "page": 955
       },
-      "state": "cutter_comp"
+      "state": "cutter_comp",
+      "why": "Selecting a work coordinate system (G54 to G59.3) is an error while cutter compensation is on."
     },
     {
       "codes": [
@@ -205,7 +217,7 @@
         "G88",
         "G89"
       ],
-      "fact": "A canned cycle is an error while cutter compensation is on.",
+      "fact": "Check of the spec, from verified ncfacts claims (linuxcnc p.963): G73 alarm_if: cutter compensation is active; G81 alarm_if: cutter compensation is active; G82 alarm_if: cutter compensation is active; G83 alarm_if: cutter compensation is active; G84 alarm_if: cutter compensation is active; G85 alarm_if: cutter compensation is active; G86 alarm_if: cutter compensation is active; G87 alarm_if: cutter compensation is active; G88 alarm_if: cutter compensation is active; G89 alarm_if: cutter compensation is active.",
       "id": "LINUXCNC-13",
       "kind": "forbidden_while",
       "same_block": true,
@@ -213,7 +225,8 @@
         "doc": "LinuxCNC-2.9.7-Docs-ch11",
         "page": 963
       },
-      "state": "cutter_comp"
+      "state": "cutter_comp",
+      "why": "A canned cycle is an error while cutter compensation is on."
     },
     {
       "codes": [
@@ -228,7 +241,7 @@
         "G88",
         "G89"
       ],
-      "fact": "A canned cycle is an error while inverse time feed G93 is active.",
+      "fact": "Check of the spec, from verified ncfacts claims (linuxcnc p.963): G73 alarm_if: G93 inverse time feed mode is active; G81 alarm_if: G93 inverse time feed mode is active; G82 alarm_if: G93 inverse time feed mode is active; G83 alarm_if: G93 inverse time feed mode is active; G84 alarm_if: G93 inverse time feed mode is active; G85 alarm_if: G93 inverse time feed mode is active; G86 alarm_if: G93 inverse time feed mode is active; G87 alarm_if: G93 inverse time feed mode is active; G88 alarm_if: G93 inverse time feed mode is active; G89 alarm_if: G93 inverse time feed mode is active.",
       "id": "LINUXCNC-14",
       "kind": "forbidden_while",
       "same_block": true,
@@ -236,7 +249,8 @@
         "doc": "LinuxCNC-2.9.7-Docs-ch11",
         "page": 963
       },
-      "state": "inverse_time"
+      "state": "inverse_time",
+      "why": "A canned cycle is an error while inverse time feed G93 is active."
     },
     {
       "any_of": [
@@ -244,7 +258,7 @@
         "Y",
         "Z"
       ],
-      "fact": "A canned cycle block with no axis word at all is an error.",
+      "fact": "Check of the spec, from verified ncfacts claims (linuxcnc p.963): G73 alarm_if: all axis words are omitted; G81 alarm_if: all axis words are omitted; G82 alarm_if: all axis words are omitted; G83 alarm_if: all axis words are omitted; G84 alarm_if: all axis words are omitted; G85 alarm_if: all axis words are omitted; G86 alarm_if: all axis words are omitted; G87 alarm_if: all axis words are omitted; G88 alarm_if: all axis words are omitted; G89 alarm_if: all axis words are omitted.",
       "id": "LINUXCNC-15",
       "kind": "requires_word",
       "source": {
@@ -262,7 +276,8 @@
         "G87",
         "G88",
         "G89"
-      ]
+      ],
+      "why": "A canned cycle block with no axis word at all is an error."
     },
     {
       "codes": [
@@ -271,7 +286,7 @@
         "G38.4",
         "G38.5"
       ],
-      "fact": "A straight probe G38.2 to G38.5 is an error while cutter compensation is on.",
+      "fact": "Check of the spec, from verified ncfacts claims (linuxcnc p.950): G38.2 alarm_if: cutter compensation is active; G38.3 alarm_if: cutter compensation is active; G38.4 alarm_if: cutter compensation is active; G38.5 alarm_if: cutter compensation is active.",
       "id": "LINUXCNC-16",
       "kind": "forbidden_while",
       "same_block": true,
@@ -279,7 +294,8 @@
         "doc": "LinuxCNC-2.9.7-Docs-ch11",
         "page": 950
       },
-      "state": "cutter_comp"
+      "state": "cutter_comp",
+      "why": "A straight probe G38.2 to G38.5 is an error while cutter compensation is on."
     },
     {
       "any_of": [
@@ -290,19 +306,20 @@
         "B",
         "C"
       ],
-      "fact": "A straight probe G38.2 to G38.5 needs at least one axis word (its destination).",
+      "fact": "Check of the spec, from verified ncfacts claims (linuxcnc p.949): G38.2 requires_word: at least one axis word; G38.3 requires_word: at least one axis word; G38.4 requires_word: at least one axis word; G38.5 requires_word: at least one axis word.",
       "id": "LINUXCNC-17",
       "kind": "requires_word",
       "source": {
         "doc": "LinuxCNC-2.9.7-Docs-ch11",
-        "page": 950
+        "page": 949
       },
       "triggers": [
         "G38.2",
         "G38.3",
         "G38.4",
         "G38.5"
-      ]
+      ],
+      "why": "A straight probe G38.2 to G38.5 needs at least one axis word (its destination)."
     },
     {
       "codes": [
@@ -311,20 +328,21 @@
         "G41.1",
         "G42.1"
       ],
-      "fact": "Turning cutter compensation on while it is already on is an error; it must be cancelled with G40 first.",
+      "fact": "Check of the spec, from verified ncfacts claims (linuxcnc p.951): G41 alarm_if: cutter compensation is already active; G42 alarm_if: cutter compensation is already active; G41.1 alarm_if: cutter compensation is already active; G42.1 alarm_if: cutter compensation is already active.",
       "id": "LINUXCNC-18",
       "kind": "forbidden_while",
       "source": {
         "doc": "LinuxCNC-2.9.7-Docs-ch11",
         "page": 951
       },
-      "state": "cutter_comp"
+      "state": "cutter_comp",
+      "why": "Turning cutter compensation on while it is already on is an error; it must be cancelled with G40 first."
     },
     {
       "any_of": [
         "F"
       ],
-      "fact": "In inverse time feed mode G93, every G1, G2 or G3 move, written or modal, needs an F word in its own block.",
+      "fact": "Check of the spec, from verified ncfacts claims (linuxcnc p.975): G93 alarm_if: G1, G2, or G3 block lacks an F word; G1 alarm_if: no feed rate has been set; G2 alarm_if: no feed rate has been set; G3 alarm_if: no feed rate has been set.",
       "id": "LINUXCNC-19",
       "kind": "requires_word",
       "source": {
@@ -337,7 +355,8 @@
         "G02",
         "G03"
       ],
-      "when": "motion"
+      "when": "motion",
+      "why": "In inverse time feed mode G93, every G1, G2 or G3 move, written or modal, needs an F word in its own block."
     },
     {
       "exempt": [
@@ -352,27 +371,29 @@
         "G52",
         "G92"
       ],
-      "fact": "Once G80 has cancelled the motion mode, axis words are an error until a motion code is given again.",
+      "fact": "Check of the spec, from verified ncfacts claims (linuxcnc p.965): G80 alarm_if: axis words programmed while G80 is active.",
       "id": "LINUXCNC-20",
       "kind": "axis_after_cancel",
       "source": {
         "doc": "LinuxCNC-2.9.7-Docs-ch11",
         "page": 965
-      }
+      },
+      "why": "Once G80 has cancelled the motion mode, axis words are an error until a motion code is given again."
     },
     {
       "codes": [
         "M02",
         "M30"
       ],
-      "fact": "A program must end with M2 or M30, or be wrapped between two percent lines.",
+      "fact": "Check of the spec, from verified ncfacts claims (linuxcnc p.908): M2 is_a: program end command; M30 is_a: program end command; file-structure alarm_if: opening % line lacks a closing % line.",
       "id": "LINUXCNC-21",
       "kind": "program_end",
       "or_percent": true,
       "source": {
         "doc": "LinuxCNC-2.9.7-Docs-ch11",
-        "page": 929
-      }
+        "page": 908
+      },
+      "why": "A program must end with M2 or M30, or be wrapped between two percent lines."
     },
     {
       "any_of": [
@@ -386,7 +407,7 @@
         "V",
         "W"
       ],
-      "fact": "G92 (coordinate system offset) needs at least one axis word.",
+      "fact": "Check of the spec, from verified ncfacts claims (linuxcnc p.974): G92 requires_word: at least one axis word; G92 alarm_if: all axis words are omitted.",
       "id": "LINUXCNC-22",
       "kind": "requires_word",
       "source": {
@@ -395,10 +416,11 @@
       },
       "triggers": [
         "G92"
-      ]
+      ],
+      "why": "G92 (coordinate system offset) needs at least one axis word."
     },
     {
-      "fact": "The H word of tool length offset G43 must be a whole number that is not negative.",
+      "fact": "Check of the spec, from verified ncfacts claims (linuxcnc p.952): G43 alarm_if: H is negative, non-integer, or invalid tool number.",
       "id": "LINUXCNC-23",
       "integer": true,
       "kind": "word_range",
@@ -407,10 +429,11 @@
         "doc": "LinuxCNC-2.9.7-Docs-ch11",
         "page": 952
       },
+      "why": "The H word of tool length offset G43 must be a whole number that is not negative.",
       "word": "H"
     },
     {
-      "fact": "A negative spindle speed S is an error.",
+      "fact": "Check of the spec, from verified ncfacts claims (linuxcnc p.996): S alarm_if: S value is negative.",
       "id": "LINUXCNC-24",
       "kind": "word_range",
       "min": 0,
@@ -418,10 +441,11 @@
         "doc": "LinuxCNC-2.9.7-Docs-ch11",
         "page": 996
       },
+      "why": "A negative spindle speed S is an error.",
       "word": "S"
     },
     {
-      "fact": "A negative tool number T is an error.",
+      "fact": "Check of the spec, from verified ncfacts claims (linuxcnc p.996): T alarm_if: T number is negative.",
       "id": "LINUXCNC-25",
       "kind": "word_range",
       "min": 0,
@@ -429,13 +453,14 @@
         "doc": "LinuxCNC-2.9.7-Docs-ch11",
         "page": 996
       },
+      "why": "A negative tool number T is an error.",
       "word": "T"
     },
     {
       "any_of": [
         "T"
       ],
-      "fact": "The built-in tool change M6 fails when no earlier T word has prepared a tool.",
+      "fact": "Check of the spec, from verified ncfacts claims (linuxcnc p.606): M6 alarm_if: no preceding T command has prepared a tool.",
       "id": "LINUXCNC-26",
       "kind": "requires_word",
       "scope": "modal",
@@ -446,8 +471,9 @@
       },
       "triggers": [
         "M06"
-      ]
+      ],
+      "why": "The built-in tool change M6 fails when no earlier T word has prepared a tool."
     }
   ],
-  "title": "LinuxCNC 2.9 (mill)"
+  "title": "LinuxCNC 2.9 (mill, generated from ncfacts)"
 }

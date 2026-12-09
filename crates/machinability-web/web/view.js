@@ -1,0 +1,250 @@
+// The 3D view of machinability web (CamCraftLabs#97). Original code on plain WebGL 1, no library:
+// flat-shaded triangles with a light at the eye, a colour for each face, and an orbit camera
+// (drag to turn, wheel to zoom, double-click to reset). Z is up, as in the part's file.
+
+// Two passes: the opaque faces (alpha 1) with depth writes, then the see-through ones blended on
+// top, so marked faces inside the part (an undercut) show through the faces in front of them.
+const VS = `
+attribute vec3 p; attribute vec3 n; attribute vec4 c;
+uniform mat4 mvp; uniform mat4 mv;
+varying vec4 vc; varying float lit;
+void main() {
+  gl_Position = mvp * vec4(p, 1.0);
+  vec3 vn = normalize((mv * vec4(n, 0.0)).xyz);
+  lit = 0.3 + 0.7 * abs(vn.z);
+  vc = c;
+}`;
+const FS = `
+precision mediump float;
+uniform float seeThrough;
+varying vec4 vc; varying float lit;
+void main() {
+  if ((vc.a < 0.99) != (seeThrough > 0.5)) discard;
+  gl_FragColor = vec4(vc.rgb * lit, vc.a);
+}`;
+const SEE_THROUGH = 0.25;
+
+// The severity colours of the SVG picture (docs/machinability.md): unsafe reddish purple, will
+// fail vermillion, costly orange, note blue; the chosen finding is yellow.
+export const COLOURS = {
+  base: [0.74, 0.76, 0.8],
+  unsafe: [0.8, 0.475, 0.655],
+  will_fail: [0.835, 0.369, 0.0],
+  costly: [0.902, 0.624, 0.0],
+  note: [0.0, 0.447, 0.698],
+  selected: [0.941, 0.894, 0.259],
+  dim: [0.5, 0.52, 0.55],
+};
+const RANK = { note: 1, costly: 2, will_fail: 3, unsafe: 4 };
+
+function mul(a, b) {
+  const o = new Float32Array(16);
+  for (let i = 0; i < 4; i++)
+    for (let j = 0; j < 4; j++) {
+      let s = 0;
+      for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k];
+      o[i * 4 + j] = s;
+    }
+  return o;
+}
+const ident = () => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+function translate(x, y, z) {
+  const m = ident();
+  m[12] = x;
+  m[13] = y;
+  m[14] = z;
+  return m;
+}
+function rotX(t) {
+  const [c, s] = [Math.cos(t), Math.sin(t)];
+  return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]);
+}
+function rotZ(t) {
+  const [c, s] = [Math.cos(t), Math.sin(t)];
+  return new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+}
+function perspective(fovy, aspect, near, far) {
+  const f = 1 / Math.tan(fovy / 2);
+  const m = new Float32Array(16);
+  m[0] = f / aspect;
+  m[5] = f;
+  m[10] = (far + near) / (near - far);
+  m[11] = -1;
+  m[14] = (2 * far * near) / (near - far);
+  return m;
+}
+
+function shader(gl, type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? "shader");
+  return s;
+}
+
+// Returns null when the browser has no WebGL; the page then shows the findings without a view.
+export function createView(canvas) {
+  const gl = canvas.getContext("webgl", { antialias: true });
+  if (!gl) return null;
+  const prog = gl.createProgram();
+  gl.attachShader(prog, shader(gl, gl.VERTEX_SHADER, VS));
+  gl.attachShader(prog, shader(gl, gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) ?? "link");
+  const loc = { p: gl.getAttribLocation(prog, "p"), n: gl.getAttribLocation(prog, "n"), c: gl.getAttribLocation(prog, "c") };
+  const mvpLoc = gl.getUniformLocation(prog, "mvp");
+  const mvLoc = gl.getUniformLocation(prog, "mv");
+  const seeLoc = gl.getUniformLocation(prog, "seeThrough");
+  const buf = { p: gl.createBuffer(), n: gl.createBuffer(), c: gl.createBuffer() };
+
+  let count = 0;
+  let faceOf = new Int32Array(0); // the face id of each vertex
+  let base = new Map(); // face id -> colour without a selection
+  let centre = [0, 0, 0];
+  let size = 1;
+  const cam = { azim: -0.6, elev: 0.5, zoom: 1 };
+  const resetCamera = () => {
+    cam.azim = -0.6;
+    cam.elev = 0.5;
+    cam.zoom = 1;
+  };
+
+  function draw() {
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
+    const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    gl.viewport(0, 0, w, h);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    if (!count) return;
+    const dist = (size * 1.6) / cam.zoom;
+    let mv = translate(-centre[0], -centre[1], -centre[2]);
+    mv = mul(rotZ(-cam.azim), mv);
+    mv = mul(rotX(cam.elev - Math.PI / 2), mv);
+    mv = mul(translate(0, 0, -dist), mv);
+    const mvp = mul(perspective(0.7, w / h, dist / 50, dist + size * 4), mv);
+    gl.useProgram(prog);
+    gl.enable(gl.DEPTH_TEST);
+    gl.uniformMatrix4fv(mvpLoc, false, mvp);
+    gl.uniformMatrix4fv(mvLoc, false, mv);
+    for (const k of ["p", "n", "c"]) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf[k]);
+      gl.enableVertexAttribArray(loc[k]);
+      gl.vertexAttribPointer(loc[k], k === "c" ? 4 : 3, gl.FLOAT, false, 0, 0);
+    }
+    gl.disable(gl.BLEND);
+    gl.depthMask(true);
+    gl.uniform1f(seeLoc, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, count);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    gl.uniform1f(seeLoc, 1);
+    gl.drawArrays(gl.TRIANGLES, 0, count);
+    gl.depthMask(true);
+    // For the smoke test: what was drawn, and whether WebGL reported an error.
+    canvas.dataset.triangles = String(count / 3);
+    canvas.dataset.glError = String(gl.getError());
+  }
+
+  // colourOf(face id) -> [r, g, b] or [r, g, b, alpha].
+  function paint(colourOf) {
+    const col = new Float32Array(count * 4);
+    for (let i = 0; i < count; i++) {
+      const c = colourOf(faceOf[i]);
+      col.set([c[0], c[1], c[2], c[3] ?? 1], i * 4);
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf.c);
+    gl.bufferData(gl.ARRAY_BUFFER, col, gl.STATIC_DRAW);
+    draw();
+  }
+
+  // faces: [{id, p: [x,y,z,...], t: [i,j,k,...]}]; findings and marks: the analysis, same order.
+  function setPart(faces, findings, marks) {
+    count = faces.reduce((s, f) => s + f.t.length, 0);
+    const pos = new Float32Array(count * 3);
+    const nor = new Float32Array(count * 3);
+    faceOf = new Int32Array(count);
+    const lo = [Infinity, Infinity, Infinity];
+    const hi = [-Infinity, -Infinity, -Infinity];
+    let v = 0;
+    for (const f of faces) {
+      for (let i = 0; i < f.t.length; i += 3) {
+        const q = [0, 1, 2].map((k) => f.p.slice(f.t[i + k] * 3, f.t[i + k] * 3 + 3));
+        const e1 = q[1].map((x, k) => x - q[0][k]);
+        const e2 = q[2].map((x, k) => x - q[0][k]);
+        const n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+        for (const pt of q) {
+          pos.set(pt, v * 3);
+          nor.set(n, v * 3);
+          faceOf[v] = f.id;
+          for (let k = 0; k < 3; k++) {
+            lo[k] = Math.min(lo[k], pt[k]);
+            hi[k] = Math.max(hi[k], pt[k]);
+          }
+          v++;
+        }
+      }
+    }
+    centre = lo.map((x, k) => (x + hi[k]) / 2);
+    size = Math.max(1e-6, Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]));
+    resetCamera();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf.p);
+    gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf.n);
+    gl.bufferData(gl.ARRAY_BUFFER, nor, gl.STATIC_DRAW);
+    // Each marked face takes the colour of its worst finding.
+    const worst = new Map();
+    marks.forEach((m, i) => {
+      const sev = findings[i]?.severity ?? "note";
+      for (const id of m.faces) if ((RANK[sev] ?? 0) > (RANK[worst.get(id)] ?? 0)) worst.set(id, sev);
+    });
+    base = new Map([...worst].map(([id, sev]) => [id, COLOURS[sev] ?? COLOURS.note]));
+    highlight(null);
+  }
+
+  // Shows the faces of one finding (null: the colours of all findings). Faces without a mark
+  // are see-through while any face is marked.
+  function highlight(ids) {
+    const set = ids ? new Set(ids) : null;
+    canvas.dataset.selected = String(set ? set.size : 0);
+    const other = (set ? set.size : base.size) > 0 ? [...COLOURS.base, SEE_THROUGH] : COLOURS.base;
+    if (!set) return paint((id) => base.get(id) ?? other);
+    paint((id) => (set.has(id) ? COLOURS.selected : [...COLOURS.dim, SEE_THROUGH]));
+  }
+
+  let drag = null;
+  canvas.addEventListener("pointerdown", (e) => {
+    drag = { x: e.clientX, y: e.clientY };
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    cam.azim -= (e.clientX - drag.x) * 0.01;
+    cam.elev = Math.max(-1.55, Math.min(1.55, cam.elev + (e.clientY - drag.y) * 0.01));
+    drag = { x: e.clientX, y: e.clientY };
+    draw();
+  });
+  canvas.addEventListener("pointerup", () => (drag = null));
+  canvas.addEventListener("pointercancel", () => (drag = null));
+  canvas.addEventListener(
+    "wheel",
+    (e) => {
+      e.preventDefault();
+      cam.zoom = Math.max(0.2, Math.min(20, cam.zoom * Math.exp(-e.deltaY * 0.001)));
+      draw();
+    },
+    { passive: false },
+  );
+  canvas.addEventListener("dblclick", () => {
+    resetCamera();
+    draw();
+  });
+  window.addEventListener("resize", draw);
+
+  return { setPart, highlight, draw };
+}

@@ -2,10 +2,11 @@
 
 Provenance: our own design. Normally run through `scripts/site/build.sh`.
 
-    python3 -I scripts/site/build_site.py --out OUT --gh gh.json [--live DIR] [--commit SHA]
+    python3 -I scripts/site/build_site.py --out OUT --gh gh.json [--live [ID=]DIR ...] [--commit SHA]
 
 --gh    issue and PR data from fetch_gh.py (the index status is computed from it)
---live  the built nclint-web folder; it is copied to <out>/nclint-web/ with the banner added
+--live  a built browser page; it is copied to <out>/<ID>/ with the banner added. Give it once for
+        each page. A bare DIR is the nclint-web page (ID nclint-web).
 """
 
 import argparse
@@ -59,15 +60,25 @@ def commit_id(root: Path, given: str | None) -> str:
     return out or "unknown"
 
 
+def live_arg(value: str) -> tuple[str, Path]:
+    """`ID=DIR` or a bare `DIR` (the nclint-web page) of --live."""
+    page_id, sep, folder = value.partition("=")
+    if not sep:
+        return LIVE_ID, Path(value)
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", page_id):
+        raise argparse.ArgumentTypeError(f"--live: bad page id {page_id!r}")
+    return page_id, Path(folder)
+
+
 def add_live_page(live: Path, dest: Path, commit: str) -> None:
-    """Copy the built nclint-web page and add the banner, the build commit and a link home."""
+    """Copy a built browser page and add the banner, the build commit and a link home."""
     if dest.exists():
         shutil.rmtree(dest)
     shutil.copytree(live, dest)
     index = dest / "index.html"
     html = index.read_text(encoding="utf-8")
     if "<main>" not in html:
-        raise SystemExit("build_site: the nclint-web page has no <main>; cannot add the banner")
+        raise SystemExit(f"build_site: the {dest.name} page has no <main>; cannot add the banner")
     nav = '<p><a href="../">All tools</a></p>'
     html = html.replace("<main>", f"<main>\n{sl.banner(commit)}\n{nav}", 1)
     index.write_text(html, encoding="utf-8")
@@ -147,7 +158,7 @@ def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--gh", required=True, type=Path)
-    ap.add_argument("--live", type=Path)
+    ap.add_argument("--live", type=live_arg, action="append", default=[])
     ap.add_argument("--commit")
     ap.add_argument("--root", type=Path, default=ROOT)
     a = ap.parse_args(argv)
@@ -161,8 +172,8 @@ def main(argv: list[str]) -> int:
         shutil.rmtree(a.out)
     a.out.mkdir(parents=True)
     (a.out / "site.css").write_text(sl.SITE_CSS, encoding="utf-8")
-    if a.live:
-        add_live_page(a.live, a.out / LIVE_ID, commit)
+    for page_id, folder in a.live:
+        add_live_page(folder, a.out / page_id, commit)
     entries = compute_entries(readme, registry, data)
     (a.out / "index.html").write_text(index_html(entries, data["repo"], commit), encoding="utf-8")
     print(f"built {a.out}: {len(entries)} web tools")

@@ -18,7 +18,7 @@ const WANT: [(&str, usize); 13] = [
     ("sinumerik-840c", 349),
     ("sinumerik-one", 4335),
     ("sodick-edm", 386),
-    ("tinyg", 221),
+    ("tinyg", 224),
     ("uccnc", 377),
     ("weihong-ncstudio-plasma", 107),
     ("winpcnc", 193),
@@ -31,7 +31,7 @@ fn batch_7_counts_match_the_audit() {
         assert_eq!(set.by_control(c).count(), n, "{c}: fact count");
     }
     let total: usize = WANT.iter().map(|(_, n)| n).sum();
-    assert_eq!(total, 10227);
+    assert_eq!(total, 10230);
 }
 
 #[test]

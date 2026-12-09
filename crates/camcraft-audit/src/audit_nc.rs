@@ -6,12 +6,12 @@ use std::path::Path;
 
 use nc_lint::{RuleSet, lint};
 
-/// The rule sets shipped in `rules/`, compiled in so the server needs no
+/// The generated rule sets shipped in `rules/generated/`, compiled in so the server needs no
 /// files next to it.
 const EMBEDDED: [&str; 3] = [
-    include_str!("../../../rules/fanuc-0if-mc.toml"),
-    include_str!("../../../rules/grbl.toml"),
-    include_str!("../../../rules/haas-ngc-mill.toml"),
+    include_str!("../../../rules/generated/fanuc-0if-mc.toml"),
+    include_str!("../../../rules/generated/grbl.toml"),
+    include_str!("../../../rules/generated/haas-ngc-mill.toml"),
 ];
 
 /// The rule sets that this server knows, by control name.

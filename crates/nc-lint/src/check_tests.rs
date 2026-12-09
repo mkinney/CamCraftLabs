@@ -2,10 +2,10 @@
 
 use super::*;
 
-const FANUC: &str = include_str!("../../../rules/fanuc-0if-mc.toml");
-const HAAS: &str = include_str!("../../../rules/haas-ngc-mill.toml");
-const TORMACH: &str = include_str!("../../../rules/tormach-pathpilot.toml");
-const LINUXCNC: &str = include_str!("../../../rules/linuxcnc.toml");
+const FANUC: &str = include_str!("../../../rules/generated/fanuc-0if-mc.toml");
+const HAAS: &str = include_str!("../../../rules/generated/haas-ngc-mill.toml");
+const TORMACH: &str = include_str!("../../../rules/generated/tormach-pathpilot.toml");
+const LINUXCNC: &str = include_str!("../../../rules/generated/linuxcnc.toml");
 
 fn ids(text: &str, rules: &str) -> Vec<(usize, String)> {
     let set = RuleSet::from_toml(rules).unwrap();
@@ -133,7 +133,7 @@ fn finding_names_its_source() {
     assert_eq!(f[0].severity, Severity::Error);
 }
 
-const GRBL: &str = include_str!("../../../rules/grbl.toml");
+const GRBL: &str = include_str!("../../../rules/generated/grbl.toml");
 
 #[test]
 fn grbl_rules_accept_a_clean_program_and_catch_unsupported_codes() {

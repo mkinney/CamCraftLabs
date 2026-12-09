@@ -1,8 +1,10 @@
-//! Indexed tilt-head 3+2 work: the tool axis that the rotary words of a
-//! posted program set, and the rotation that takes the part into the tool
-//! frame, where the 3-axis drop-cutter check runs unchanged. Source: our own
-//! design; the rotary axes and their order come from the machine in the
-//! CamCraft project, and the rotation is the standard rotation-matrix form
+//! Indexed 3+2 work on a tilt-head, or on one part-turning 4th axis
+//! (CamCraftLabs#129): the tool axis that the rotary words of a posted
+//! program set, the part-frame point of a table program's machine position,
+//! and the rotation that takes the part into the tool frame, where the
+//! 3-axis drop-cutter check runs unchanged. Source: our own design; the
+//! rotary axes and their order come from the machine in the CamCraft
+//! project, and the rotation is the standard rotation-matrix form
 //! (Rodrigues) from any linear-algebra text.
 
 use serde_json::Value;
@@ -13,19 +15,33 @@ use crate::findings;
 // The rotation and vector maths live in the fold-in crate (CamCraftLabs#95).
 pub use camcraft_clcheck::math::{Mat, Z, about, angle_between, apply, frame, key, unit};
 
-/// One rotary axis of a tilt-head machine (the tool turns, the part stays).
+/// One rotary axis: of a tilt-head (the tool turns, the part stays), or a
+/// part-turning 4th axis (a rotary table: the part turns, the tool stays).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Rotary {
     /// The NC address letter (A, B, C).
     pub letter: char,
     /// Rotation axis in the machine frame, unit length.
     pub axis: [f64; 3],
+    /// The axis turns the part (`turns_part` in the project, CamCraftLabs#129).
+    pub turns_part: bool,
+    /// The program point on a part-turning axis (the case states it; the
+    /// project does not). Unused for a tool-turning axis.
+    pub pivot: [f64; 3],
 }
 
 /// Reads the rotary axes of the machine in a `.camproj`, in `chain_order`
-/// (the first one turns the tool first). A machine whose rotary axes turn
-/// the part (`turns_part`) is refused: that kinematics is not covered yet.
-pub fn rotary_from_camproj(json: &str) -> Result<Vec<Rotary>, String> {
+/// (the first one turns the tool first). `table_pivot` is the case's
+/// statement for a part-turning axis: its program point, with X Y Z posted
+/// as machine positions (no tool centre point control). Supported are
+/// tool-turning chains, and one part-turning axis alone; a mixed chain, two
+/// part-turning axes, a part-turning axis along Z (it never changes the tool
+/// axis, so its angle cannot be checked against the CL axis), a part-turning
+/// axis without a stated pivot and a stated pivot without one are refused.
+pub fn rotary_from_camproj(
+    json: &str,
+    table_pivot: Option<[f64; 3]>,
+) -> Result<Vec<Rotary>, String> {
     let doc: Value = serde_json::from_str(json).map_err(|e| format!("camproj: {e}"))?;
     let axes = doc["machine"]["machine"]["axes"]
         .as_array()
@@ -39,19 +55,81 @@ pub fn rotary_from_camproj(json: &str) -> Result<Vec<Rotary>, String> {
                 "camproj: rotary axis name {name:?} is not a letter"
             ));
         };
-        if a["turns_part"] == true {
-            return Err(format!(
-                "camproj: rotary axis {name} turns the part; only tool-turning (tilt-head) axes are supported"
-            ));
-        }
         let v = &a["axis"];
         let raw = [num(&v[0])?, num(&v[1])?, num(&v[2])?];
         let axis = unit(raw).ok_or_else(|| format!("camproj: axis {raw:?} has no direction"))?;
         let order = a["chain_order"].as_i64().unwrap_or(found.len() as i64);
-        found.push((order, Rotary { letter, axis }));
+        let turns_part = a["turns_part"] == true;
+        found.push((
+            order,
+            Rotary {
+                letter,
+                axis,
+                turns_part,
+                pivot: [0.0; 3],
+            },
+        ));
     }
     found.sort_by_key(|f| f.0);
-    Ok(found.into_iter().map(|f| f.1).collect())
+    let mut rotary: Vec<Rotary> = found.into_iter().map(|f| f.1).collect();
+    let table = rotary.iter().filter(|r| r.turns_part).count();
+    match (table, table_pivot) {
+        (0, None) => {}
+        (0, Some(_)) => {
+            return Err(
+                "camproj: the case states table_pivot, but no rotary axis of the machine turns the part"
+                    .into(),
+            );
+        }
+        (_, _) if table != rotary.len() => {
+            return Err(
+                "camproj: a chain of part-turning and tool-turning rotary axes is not supported"
+                    .into(),
+            );
+        }
+        (1, None) => {
+            return Err(format!(
+                "camproj: rotary axis {} turns the part; the case must state table_pivot and rtcp = false",
+                rotary[0].letter
+            ));
+        }
+        (1, Some(pivot)) => {
+            if rotary[0].axis[2].abs() > 0.999 {
+                return Err(format!(
+                    "camproj: part-turning axis {} lies along Z: it does not change the tool axis, so the posted angle cannot be checked",
+                    rotary[0].letter
+                ));
+            }
+            rotary[0].pivot = pivot;
+        }
+        _ => {
+            return Err(
+                "camproj: more than one part-turning rotary axis is not supported (the multi-axis check covers table-table machines)"
+                    .into(),
+            );
+        }
+    }
+    Ok(rotary)
+}
+
+/// Whether the rotary axes are a part-turning (table) 4th axis.
+pub fn is_table(rotary: &[Rotary]) -> bool {
+    rotary.iter().any(|r| r.turns_part)
+}
+
+/// The part-frame tool tip for the program point `xyz` (machine position)
+/// and the rotary angles (degrees). A part-turning axis turns the program
+/// point about its pivot by the angle, the same sense as the tool axis
+/// (CamCraft's `tool_rh` convention, proved against the posted wrapped
+/// program in CamCraftLabs#23); a tool-turning chain leaves it (TCP on).
+pub fn part_point(rotary: &[Rotary], angles: &[f64], xyz: [f64; 3]) -> [f64; 3] {
+    let mut p = xyz;
+    for (r, deg) in rotary.iter().zip(angles).filter(|(r, _)| r.turns_part) {
+        let d = [p[0] - r.pivot[0], p[1] - r.pivot[1], p[2] - r.pivot[2]];
+        let t = apply(&about(r.axis, deg.to_radians()), d);
+        p = [t[0] + r.pivot[0], t[1] + r.pivot[1], t[2] + r.pivot[2]];
+    }
+    p
 }
 
 fn num(v: &Value) -> Result<f64, String> {
@@ -118,6 +196,8 @@ pub struct AxisMismatch {
     pub nc_axis: [f64; 3],
     pub cl_axis: [f64; 3],
     pub degrees: f64,
+    /// The NC feed moves that this mismatch covers.
+    pub count: usize,
 }
 
 /// Compares the posted tool axes with CamCraft's CL axes: the first CL move
@@ -146,6 +226,12 @@ pub fn axis_mismatches(nc: &[crate::Move], cl: &[crate::Move], tol_deg: f64) -> 
         while first > 0 && nc[first - 1].op == m.op && key(nc[first - 1].axis) == key(m.axis) {
             first -= 1;
         }
+        let count = nc
+            .iter()
+            .filter(|n| {
+                n.op == m.op && n.kind == crate::MoveKind::Feed && key(n.axis) == key(m.axis)
+            })
+            .count();
         out.push(AxisMismatch {
             line: nc[first].line,
             op: m.op,
@@ -153,6 +239,7 @@ pub fn axis_mismatches(nc: &[crate::Move], cl: &[crate::Move], tol_deg: f64) -> 
             nc_axis: m.axis,
             cl_axis: c.axis,
             degrees,
+            count,
         });
     }
     out

@@ -67,6 +67,12 @@ The public `multiaxis/indexed` tilt-head case now runs through the same OpenCAML
 
 The baseline is an exact exception list, not a wider tolerance: each entry must match its source, kind, operation, line, sample count and a +/-0.005 mm depth band. Raising the global gouge tolerance to 2 mm would hide the 0.3 mm change made by the rotated-frame seed. That seed is caught at NC line 45 with depth 2.300 mm against the clean baseline's 2.000 mm; the wrong-index seed is caught at NC line 14 as `CLCHECK-AXIS-MISMATCH`, 10 degrees from the CL axis. Full numbers, the adjacent line-46 cluster change and the method are in [`pilot/clcheck/results/indexed-catalog.txt`](../pilot/clcheck/results/indexed-catalog.txt) and [`docs/decisions/22-cl-check-indexed-oracle.md`](decisions/22-cl-check-indexed-oracle.md).
 
+## Part-turning 4th-axis catalog run (CamCraftLabs#129)
+
+The public `multiaxis/wrapped` case (A about X turns the part, Tormach 770MX + microARC 4) runs in the same lane at the same pinned commit. The case file states the frame: X Y Z are machine positions and the part turns about the program origin. The `table_catalog` test proves this against CamCraft's CL poses, and the other frame fails. The 343 posted feed blocks that hold A still are drop-cutter checked in the tool frame of their angle. The 9 395 blocks that turn A while they cut are not sampled; they are counted and named in a `cl-check: note:` line, and the multi-axis lane (CamCraftLabs#23) checks them. Every posted feed pose is compared with the CL pose. The clean NC and CL runs have 0 findings (deepest sample 0.0056 mm below the drop Z, inside the 0.010 mm tolerance), pinned as an empty list in [`pilot/clcheck/table-known-findings.json`](../pilot/clcheck/table-known-findings.json).
+
+A Wrap finish index word posted 10 degrees off is caught only by the axis comparison, because the bar is a solid of revolution. It is reported at NC line 3241, for 4 feed blocks. A pass block posted 0.5 mm toward the axis is caught as a 0.500 mm gouge at line 3268 (and 0.429 mm at line 3269). Numbers: [`pilot/clcheck/results/table-catalog.txt`](../pilot/clcheck/results/table-catalog.txt); method and choices: [`docs/decisions/129-cl-check-table-axis.md`](decisions/129-cl-check-table-axis.md).
+
 ## Real findings and false alarms
 
 | Class | Where it came from | Count | Handled by |

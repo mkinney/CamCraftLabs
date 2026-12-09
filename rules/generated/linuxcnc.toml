@@ -17,6 +17,7 @@ source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 932 }
 from_facts = [
   { subject = "G1", predicate = "alarm_if", object = "no feed rate has been set", page = 932 },
 ]
+why = "A straight feed move G1 needs a feed rate that has already been set, in this block or an earlier one."
 
 [[rule]]
 id = "LINUXCNC-02"
@@ -31,6 +32,32 @@ from_facts = [
   { subject = "G2", predicate = "alarm_if", object = "no feed rate has been set", page = 933 },
   { subject = "G3", predicate = "alarm_if", object = "no feed rate has been set", page = 933 },
 ]
+why = "An arc move G2/G3 also runs at the current feed rate, so a feed rate must be set first."
+
+[[rule]]
+id = "LINUXCNC-03"
+kind = "requires_word"
+any_of = ["R", "I", "J", "K"]
+triggers = ["G02", "G03"]
+when = "motion"
+fact = "Check of the spec, from verified ncfacts claims (linuxcnc p.934): G2 alarm_if: no center offsets are programmed; G3 alarm_if: no center offsets are programmed."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 934 }
+from_facts = [
+  { subject = "G2", qualifier = "center-format", predicate = "alarm_if", object = "no center offsets are programmed", page = 934 },
+  { subject = "G3", qualifier = "center-format", predicate = "alarm_if", object = "no center offsets are programmed", page = 934 },
+]
+why = "An arc without R is in centre format and needs at least one centre offset (I, J or K of the active plane) in its block."
+
+[[rule]]
+id = "LINUXCNC-04"
+kind = "full_circle_r"
+fact = "Check of the spec, from verified ncfacts claims (linuxcnc p.937): G2 alarm_if: endpoint equals current position; G3 alarm_if: endpoint equals current position."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 937 }
+from_facts = [
+  { subject = "G2", qualifier = "radius-format", predicate = "alarm_if", object = "endpoint equals current position", page = 937 },
+  { subject = "G3", qualifier = "radius-format", predicate = "alarm_if", object = "endpoint equals current position", page = 937 },
+]
+why = "A radius-format arc whose end point is its start point (a full circle) is an error; full circles need centre format."
 
 [[rule]]
 id = "LINUXCNC-05"
@@ -43,6 +70,7 @@ from_facts = [
   { subject = "G4", predicate = "requires_word", object = "P", page = 937 },
   { subject = "G4", predicate = "alarm_if", object = "P is negative or omitted", page = 937 },
 ]
+why = "A dwell G4 needs its time in a P word."
 
 [[rule]]
 id = "LINUXCNC-06"
@@ -54,6 +82,7 @@ source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 958 }
 from_facts = [
   { subject = "G73", predicate = "alarm_if", object = "R is omitted", page = 958 },
 ]
+why = "The chip-break drilling cycle G73 needs a retract plane R."
 
 [[rule]]
 id = "LINUXCNC-07"
@@ -66,6 +95,7 @@ source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 958 }
 from_facts = [
   { subject = "G73", predicate = "alarm_if", object = "Q is zero or negative", page = 958 },
 ]
+why = "G73 needs a peck increment Q greater than zero."
 
 [[rule]]
 id = "LINUXCNC-08"
@@ -79,6 +109,7 @@ from_facts = [
   { subject = "G83", predicate = "requires_word", object = "Q", page = 971 },
   { subject = "G83", predicate = "alarm_if", object = "Q is zero or negative", page = 971 },
 ]
+why = "The peck drilling cycle G83 needs a peck increment Q greater than zero."
 
 [[rule]]
 id = "LINUXCNC-09"
@@ -91,6 +122,7 @@ source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 945 }
 from_facts = [
   { subject = "G28", predicate = "alarm_if", object = "cutter compensation is active", page = 945 },
 ]
+why = "G28 (go to the stored position) is an error while cutter compensation is on."
 
 [[rule]]
 id = "LINUXCNC-10"
@@ -103,6 +135,195 @@ source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 946 }
 from_facts = [
   { subject = "G30", predicate = "alarm_if", object = "cutter compensation is active", page = 946 },
 ]
+why = "G30 (go to the second stored position) is an error while cutter compensation is on."
+
+[[rule]]
+id = "LINUXCNC-11"
+kind = "forbidden_while"
+codes = ["G53"]
+same_block = true
+state = "cutter_comp"
+severity = "warning"
+fact = "Check of the spec, from verified ncfacts claims (linuxcnc p.954): G53 alarm_if: cutter compensation is active."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 954 }
+from_facts = [
+  { subject = "G53", predicate = "alarm_if", object = "cutter compensation is active", page = 954 },
+]
+why = "A move in machine coordinates G53 is an error while cutter compensation is on."
+
+[[rule]]
+id = "LINUXCNC-12"
+kind = "forbidden_while"
+codes = ["G54", "G55", "G56", "G57", "G58", "G59", "G59.1", "G59.2", "G59.3"]
+same_block = true
+state = "cutter_comp"
+fact = "Check of the spec, from verified ncfacts claims (linuxcnc p.955): G54 alarm_if: cutter compensation is active; G55 alarm_if: cutter compensation is active; G56 alarm_if: cutter compensation is active; G57 alarm_if: cutter compensation is active; G58 alarm_if: cutter compensation is active; G59 alarm_if: cutter compensation is active; G59.1 alarm_if: cutter compensation is active; G59.2 alarm_if: cutter compensation is active; G59.3 alarm_if: cutter compensation is active."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 955 }
+from_facts = [
+  { subject = "G54", predicate = "alarm_if", object = "cutter compensation is active", page = 955 },
+  { subject = "G55", predicate = "alarm_if", object = "cutter compensation is active", page = 955 },
+  { subject = "G56", predicate = "alarm_if", object = "cutter compensation is active", page = 955 },
+  { subject = "G57", predicate = "alarm_if", object = "cutter compensation is active", page = 955 },
+  { subject = "G58", predicate = "alarm_if", object = "cutter compensation is active", page = 955 },
+  { subject = "G59", predicate = "alarm_if", object = "cutter compensation is active", page = 955 },
+  { subject = "G59.1", predicate = "alarm_if", object = "cutter compensation is active", page = 955 },
+  { subject = "G59.2", predicate = "alarm_if", object = "cutter compensation is active", page = 955 },
+  { subject = "G59.3", predicate = "alarm_if", object = "cutter compensation is active", page = 955 },
+]
+why = "Selecting a work coordinate system (G54 to G59.3) is an error while cutter compensation is on."
+
+[[rule]]
+id = "LINUXCNC-13"
+kind = "forbidden_while"
+codes = ["G73", "G81", "G82", "G83", "G84", "G85", "G86", "G87", "G88", "G89"]
+same_block = true
+state = "cutter_comp"
+fact = "Check of the spec, from verified ncfacts claims (linuxcnc p.963): G73 alarm_if: cutter compensation is active; G81 alarm_if: cutter compensation is active; G82 alarm_if: cutter compensation is active; G83 alarm_if: cutter compensation is active; G84 alarm_if: cutter compensation is active; G85 alarm_if: cutter compensation is active; G86 alarm_if: cutter compensation is active; G87 alarm_if: cutter compensation is active; G88 alarm_if: cutter compensation is active; G89 alarm_if: cutter compensation is active."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 963 }
+from_facts = [
+  { subject = "G73", predicate = "alarm_if", object = "cutter compensation is active", page = 963 },
+  { subject = "G81", predicate = "alarm_if", object = "cutter compensation is active", page = 963 },
+  { subject = "G82", predicate = "alarm_if", object = "cutter compensation is active", page = 963 },
+  { subject = "G83", predicate = "alarm_if", object = "cutter compensation is active", page = 963 },
+  { subject = "G84", predicate = "alarm_if", object = "cutter compensation is active", page = 963 },
+  { subject = "G85", predicate = "alarm_if", object = "cutter compensation is active", page = 963 },
+  { subject = "G86", predicate = "alarm_if", object = "cutter compensation is active", page = 963 },
+  { subject = "G87", predicate = "alarm_if", object = "cutter compensation is active", page = 963 },
+  { subject = "G88", predicate = "alarm_if", object = "cutter compensation is active", page = 963 },
+  { subject = "G89", predicate = "alarm_if", object = "cutter compensation is active", page = 963 },
+]
+why = "A canned cycle is an error while cutter compensation is on."
+
+[[rule]]
+id = "LINUXCNC-14"
+kind = "forbidden_while"
+codes = ["G73", "G81", "G82", "G83", "G84", "G85", "G86", "G87", "G88", "G89"]
+same_block = true
+state = "inverse_time"
+fact = "Check of the spec, from verified ncfacts claims (linuxcnc p.963): G73 alarm_if: G93 inverse time feed mode is active; G81 alarm_if: G93 inverse time feed mode is active; G82 alarm_if: G93 inverse time feed mode is active; G83 alarm_if: G93 inverse time feed mode is active; G84 alarm_if: G93 inverse time feed mode is active; G85 alarm_if: G93 inverse time feed mode is active; G86 alarm_if: G93 inverse time feed mode is active; G87 alarm_if: G93 inverse time feed mode is active; G88 alarm_if: G93 inverse time feed mode is active; G89 alarm_if: G93 inverse time feed mode is active."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 963 }
+from_facts = [
+  { subject = "G73", predicate = "alarm_if", object = "G93 inverse time feed mode is active", page = 963 },
+  { subject = "G81", predicate = "alarm_if", object = "G93 inverse time feed mode is active", page = 963 },
+  { subject = "G82", predicate = "alarm_if", object = "G93 inverse time feed mode is active", page = 963 },
+  { subject = "G83", predicate = "alarm_if", object = "G93 inverse time feed mode is active", page = 963 },
+  { subject = "G84", predicate = "alarm_if", object = "G93 inverse time feed mode is active", page = 963 },
+  { subject = "G85", predicate = "alarm_if", object = "G93 inverse time feed mode is active", page = 963 },
+  { subject = "G86", predicate = "alarm_if", object = "G93 inverse time feed mode is active", page = 963 },
+  { subject = "G87", predicate = "alarm_if", object = "G93 inverse time feed mode is active", page = 963 },
+  { subject = "G88", predicate = "alarm_if", object = "G93 inverse time feed mode is active", page = 963 },
+  { subject = "G89", predicate = "alarm_if", object = "G93 inverse time feed mode is active", page = 963 },
+]
+why = "A canned cycle is an error while inverse time feed G93 is active."
+
+[[rule]]
+id = "LINUXCNC-15"
+kind = "requires_word"
+any_of = ["X", "Y", "Z"]
+triggers = ["G73", "G81", "G82", "G83", "G84", "G85", "G86", "G87", "G88", "G89"]
+fact = "Check of the spec, from verified ncfacts claims (linuxcnc p.963): G73 alarm_if: all axis words are omitted; G81 alarm_if: all axis words are omitted; G82 alarm_if: all axis words are omitted; G83 alarm_if: all axis words are omitted; G84 alarm_if: all axis words are omitted; G85 alarm_if: all axis words are omitted; G86 alarm_if: all axis words are omitted; G87 alarm_if: all axis words are omitted; G88 alarm_if: all axis words are omitted; G89 alarm_if: all axis words are omitted."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 963 }
+from_facts = [
+  { subject = "G73", predicate = "alarm_if", object = "all axis words are omitted", page = 963 },
+  { subject = "G81", predicate = "alarm_if", object = "all axis words are omitted", page = 963 },
+  { subject = "G82", predicate = "alarm_if", object = "all axis words are omitted", page = 963 },
+  { subject = "G83", predicate = "alarm_if", object = "all axis words are omitted", page = 963 },
+  { subject = "G84", predicate = "alarm_if", object = "all axis words are omitted", page = 963 },
+  { subject = "G85", predicate = "alarm_if", object = "all axis words are omitted", page = 963 },
+  { subject = "G86", predicate = "alarm_if", object = "all axis words are omitted", page = 963 },
+  { subject = "G87", predicate = "alarm_if", object = "all axis words are omitted", page = 963 },
+  { subject = "G88", predicate = "alarm_if", object = "all axis words are omitted", page = 963 },
+  { subject = "G89", predicate = "alarm_if", object = "all axis words are omitted", page = 963 },
+]
+why = "A canned cycle block with no axis word at all is an error."
+
+[[rule]]
+id = "LINUXCNC-16"
+kind = "forbidden_while"
+codes = ["G38.2", "G38.3", "G38.4", "G38.5"]
+same_block = true
+state = "cutter_comp"
+fact = "Check of the spec, from verified ncfacts claims (linuxcnc p.950): G38.2 alarm_if: cutter compensation is active; G38.3 alarm_if: cutter compensation is active; G38.4 alarm_if: cutter compensation is active; G38.5 alarm_if: cutter compensation is active."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 950 }
+from_facts = [
+  { subject = "G38.2", predicate = "alarm_if", object = "cutter compensation is active", page = 950 },
+  { subject = "G38.3", predicate = "alarm_if", object = "cutter compensation is active", page = 950 },
+  { subject = "G38.4", predicate = "alarm_if", object = "cutter compensation is active", page = 950 },
+  { subject = "G38.5", predicate = "alarm_if", object = "cutter compensation is active", page = 950 },
+]
+why = "A straight probe G38.2 to G38.5 is an error while cutter compensation is on."
+
+[[rule]]
+id = "LINUXCNC-17"
+kind = "requires_word"
+any_of = ["X", "Y", "Z", "A", "B", "C"]
+triggers = ["G38.2", "G38.3", "G38.4", "G38.5"]
+fact = "Check of the spec, from verified ncfacts claims (linuxcnc p.949): G38.2 requires_word: at least one axis word; G38.3 requires_word: at least one axis word; G38.4 requires_word: at least one axis word; G38.5 requires_word: at least one axis word."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 949 }
+from_facts = [
+  { subject = "G38.2", predicate = "requires_word", object = "at least one axis word", page = 949 },
+  { subject = "G38.3", predicate = "requires_word", object = "at least one axis word", page = 949 },
+  { subject = "G38.4", predicate = "requires_word", object = "at least one axis word", page = 949 },
+  { subject = "G38.5", predicate = "requires_word", object = "at least one axis word", page = 949 },
+]
+why = "A straight probe G38.2 to G38.5 needs at least one axis word (its destination)."
+
+[[rule]]
+id = "LINUXCNC-18"
+kind = "forbidden_while"
+codes = ["G41", "G42", "G41.1", "G42.1"]
+state = "cutter_comp"
+fact = "Check of the spec, from verified ncfacts claims (linuxcnc p.951): G41 alarm_if: cutter compensation is already active; G42 alarm_if: cutter compensation is already active; G41.1 alarm_if: cutter compensation is already active; G42.1 alarm_if: cutter compensation is already active."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 951 }
+from_facts = [
+  { subject = "G41", predicate = "alarm_if", object = "cutter compensation is already active", page = 951 },
+  { subject = "G42", predicate = "alarm_if", object = "cutter compensation is already active", page = 951 },
+  { subject = "G41.1", predicate = "alarm_if", object = "cutter compensation is already active", page = 951 },
+  { subject = "G42.1", predicate = "alarm_if", object = "cutter compensation is already active", page = 951 },
+]
+why = "Turning cutter compensation on while it is already on is an error; it must be cancelled with G40 first."
+
+[[rule]]
+id = "LINUXCNC-19"
+kind = "requires_word"
+any_of = ["F"]
+state = "inverse_time"
+triggers = ["G01", "G02", "G03"]
+when = "motion"
+fact = "Check of the spec, from verified ncfacts claims (linuxcnc p.975): G93 alarm_if: G1, G2, or G3 block lacks an F word; G1 alarm_if: no feed rate has been set; G2 alarm_if: no feed rate has been set; G3 alarm_if: no feed rate has been set."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 975 }
+from_facts = [
+  { subject = "G93", predicate = "alarm_if", object = "G1, G2, or G3 block lacks an F word", page = 975 },
+  { subject = "G1", predicate = "alarm_if", object = "no feed rate has been set", page = 932 },
+  { subject = "G2", predicate = "alarm_if", object = "no feed rate has been set", page = 933 },
+  { subject = "G3", predicate = "alarm_if", object = "no feed rate has been set", page = 933 },
+]
+why = "In inverse time feed mode G93, every G1, G2 or G3 move, written or modal, needs an F word in its own block."
+
+[[rule]]
+id = "LINUXCNC-20"
+kind = "axis_after_cancel"
+exempt = ["G10", "G28", "G30", "G38.2", "G38.3", "G38.4", "G38.5", "G43.1", "G52", "G92"]
+fact = "Check of the spec, from verified ncfacts claims (linuxcnc p.965): G80 alarm_if: axis words programmed while G80 is active."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 965 }
+from_facts = [
+  { subject = "G80", predicate = "alarm_if", object = "axis words programmed while G80 is active", page = 965 },
+]
+why = "Once G80 has cancelled the motion mode, axis words are an error until a motion code is given again."
+
+[[rule]]
+id = "LINUXCNC-21"
+kind = "program_end"
+codes = ["M02", "M30"]
+or_percent = true
+fact = "Check of the spec, from verified ncfacts claims (linuxcnc p.908): M2 is_a: program end command; M30 is_a: program end command; file-structure alarm_if: opening % line lacks a closing % line."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 908 }
+from_facts = [
+  { subject = "M2", predicate = "is_a", object = "program end command", page = 908 },
+  { subject = "M30", predicate = "is_a", object = "program end command", page = 908 },
+  { subject = "file-structure", predicate = "alarm_if", object = "opening % line lacks a closing % line", page = 908 },
+]
+why = "A program must end with M2 or M30, or be wrapped between two percent lines."
 
 [[rule]]
 id = "LINUXCNC-22"
@@ -115,6 +336,44 @@ from_facts = [
   { subject = "G92", predicate = "requires_word", object = "at least one axis word", page = 974 },
   { subject = "G92", predicate = "alarm_if", object = "all axis words are omitted", page = 974 },
 ]
+why = "G92 (coordinate system offset) needs at least one axis word."
+
+[[rule]]
+id = "LINUXCNC-23"
+kind = "word_range"
+integer = true
+min = 0
+word = "H"
+fact = "Check of the spec, from verified ncfacts claims (linuxcnc p.952): G43 alarm_if: H is negative, non-integer, or invalid tool number."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 952 }
+from_facts = [
+  { subject = "G43", predicate = "alarm_if", object = "H is negative, non-integer, or invalid tool number", page = 952 },
+]
+why = "The H word of tool length offset G43 must be a whole number that is not negative."
+
+[[rule]]
+id = "LINUXCNC-24"
+kind = "word_range"
+min = 0
+word = "S"
+fact = "Check of the spec, from verified ncfacts claims (linuxcnc p.996): S alarm_if: S value is negative."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 996 }
+from_facts = [
+  { subject = "S", predicate = "alarm_if", object = "S value is negative", page = 996 },
+]
+why = "A negative spindle speed S is an error."
+
+[[rule]]
+id = "LINUXCNC-25"
+kind = "word_range"
+min = 0
+word = "T"
+fact = "Check of the spec, from verified ncfacts claims (linuxcnc p.996): T alarm_if: T number is negative."
+source = { doc = "LinuxCNC-2.9.7-Docs-ch11", page = 996 }
+from_facts = [
+  { subject = "T", predicate = "alarm_if", object = "T number is negative", page = 996 },
+]
+why = "A negative tool number T is an error."
 
 [[rule]]
 id = "LINUXCNC-26"
@@ -128,3 +387,4 @@ source = { doc = "LinuxCNC-2.9.7-Docs-ch9-remap", page = 606 }
 from_facts = [
   { subject = "M6", predicate = "alarm_if", object = "no preceding T command has prepared a tool", page = 606 },
 ]
+why = "The built-in tool change M6 fails when no earlier T word has prepared a tool."

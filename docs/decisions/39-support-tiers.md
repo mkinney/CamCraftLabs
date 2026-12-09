@@ -69,3 +69,5 @@ Prototype of NeoTech/Camcraft#5157 (design) and #5162 (data file, rules, page). 
 **Why.** A row without a measured part from a machine owner would be invented evidence.
 
 **Cost to change.** None.
+
+**Later.** Item 6 was done by CamCraftLabs#110: the first two real measured-part reports (CamCraftLabs#107, CamCraftLabs#109) came through the form and became rows. See [107-first-support-reports.md](107-first-support-reports.md).

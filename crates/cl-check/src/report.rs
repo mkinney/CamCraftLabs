@@ -88,6 +88,9 @@ pub fn text(reports: &[CaseReport], limit: usize) -> String {
                 c.findings.len(),
                 c.seconds
             );
+            if let Some(n) = simultaneous_note(name, c) {
+                let _ = writeln!(s, "{n}");
+            }
             findings(&mut s, name, &c.findings, limit);
         }
         if let Some(c) = &r.sim {
@@ -112,6 +115,30 @@ pub fn text(reports: &[CaseReport], limit: usize) -> String {
         }
     }
     s
+}
+
+/// The moves a check did not sample (CamCraftLabs#129), one line per case
+/// and path, for every output format: a finding list alone would not show
+/// them.
+pub fn notes(reports: &[CaseReport]) -> Vec<String> {
+    let mut out = Vec::new();
+    for r in reports {
+        for (name, c) in [("nc", &r.nc), ("cl", &r.cl)] {
+            if let Some(n) = c.as_ref().and_then(|c| simultaneous_note(name, c)) {
+                out.push(format!("{}: {n}", r.case));
+            }
+        }
+    }
+    out
+}
+
+fn simultaneous_note(name: &str, c: &PathCheck) -> Option<String> {
+    let n = c.stats.simultaneous_moves;
+    (n > 0).then(|| {
+        format!(
+            "{name}: {n} feed moves turn the part while they cut: not drop-cutter checked here (the multi-axis check covers them); their end axes are compared with the CL"
+        )
+    })
 }
 
 fn findings(s: &mut String, src: &str, f: &[Finding], limit: usize) {
@@ -173,6 +200,31 @@ mod tests {
         assert!(t.contains("error: boom"));
         let j = serde_json::to_string(&r).expect("json");
         assert!(j.contains("\"kind\":\"gouge\""));
+    }
+
+    #[test]
+    fn unsampled_turning_moves_are_named_in_every_format() {
+        let check = |n| PathCheck {
+            stats: PathStats {
+                simultaneous_moves: n,
+                ..PathStats::default()
+            },
+            findings: vec![],
+            seconds: 0.0,
+        };
+        let r = CaseReport {
+            case: "multiaxis/wrapped".into(),
+            nc: Some(check(9395)),
+            cl: Some(check(0)),
+            sim: None,
+            errors: vec![],
+        };
+        let n = notes(std::slice::from_ref(&r));
+        assert_eq!(n.len(), 1);
+        assert!(n[0].starts_with("multiaxis/wrapped: nc: 9395 feed moves turn the part"));
+        assert!(text(std::slice::from_ref(&r), 5).contains("nc: 9395 feed moves turn the part"));
+        let j = serde_json::to_string(&r).expect("json");
+        assert!(j.contains("\"simultaneous_moves\":9395"));
     }
 
     #[test]

@@ -33,8 +33,22 @@ fn source_of(label: &str) -> (String, Option<u32>) {
     (f.why.source.document.expect("document"), f.why.source.page)
 }
 
+/// The printed page of a work, written `p. N` (or `p. N-M`) in the citation (CamCraftLabs#190).
+fn printed_page(work: &str) -> Option<String> {
+    work.match_indices("p. ").find_map(|(i, key)| {
+        let rest = &work[i + key.len()..];
+        let starts_word = i == 0 || work[..i].ends_with(' ');
+        let page: String = rest
+            .chars()
+            .take_while(|c| c.is_ascii_digit() || *c == '-')
+            .collect();
+        (starts_word && page.starts_with(|c: char| c.is_ascii_digit())).then_some(page)
+    })
+}
+
 /// The works of a record's citation (`; ` separates two works): the author before the first
-/// comma, and the page of that work (`pdf page N` in the work, else the record's `pdf_page`).
+/// comma, and the page of that work: its printed page (`p. N`) when the citation gives one,
+/// else `pdf page N` in the work, else the record's `pdf_page`.
 fn works(src: &Value) -> Vec<(String, String)> {
     let pdf_page = src["pdf_page"].as_str().expect("pdf_page");
     let Some(c) = src["citation"].as_str() else {
@@ -43,15 +57,41 @@ fn works(src: &Value) -> Vec<(String, String)> {
     c.split("; ")
         .map(|w| {
             let author = w.split(',').next().expect("author").to_string();
-            let page = w
-                .split("pdf page ")
-                .nth(1)
-                .map_or(pdf_page.to_string(), |r| {
-                    r.chars().take_while(char::is_ascii_digit).collect()
-                });
+            let page = printed_page(w).unwrap_or_else(|| {
+                w.split("pdf page ")
+                    .nth(1)
+                    .map_or(pdf_page.to_string(), |r| {
+                        r.chars().take_while(char::is_ascii_digit).collect()
+                    })
+            });
             (author, page)
         })
         .collect()
+}
+
+#[test]
+fn a_printed_page_is_read_from_the_citation() {
+    assert_eq!(
+        printed_page("Smith, X, 1993, p. 295 (pdf page 305): y"),
+        Some("295".into())
+    );
+    assert_eq!(
+        printed_page("A, B, pp. 1-2, p. 56-58"),
+        Some("56-58".into())
+    );
+    assert_eq!(printed_page("A, B, pdf page 305"), None);
+    assert_eq!(printed_page("A, Group. 3"), None, "p. must start a word");
+    let src: Value = serde_json::from_str(
+        r#"{"pdf_page": "993", "citation": "Oberg, M (n); Fitzpatrick, M., T, p. 769 (pdf page 788): feed"}"#,
+    )
+    .expect("json");
+    assert_eq!(
+        works(&src),
+        [
+            ("Oberg".to_string(), "993".to_string()),
+            ("Fitzpatrick".to_string(), "769".to_string())
+        ]
+    );
 }
 
 /// The text names exactly this page or range: `p.56-58` is not found in `p.56-580`.
@@ -117,7 +157,8 @@ fn every_check_source_matches_its_formula_record() {
                 );
             }
         } else {
-            assert_eq!(page_text, pdf_page, "{label}: page is not in the record");
+            let record_page = works.first().map_or(pdf_page, |(_, p)| p.as_str());
+            assert_eq!(page_text, record_page, "{label}: page is not in the record");
             for (author, _) in &works {
                 assert!(
                     doc.contains(author.as_str()),

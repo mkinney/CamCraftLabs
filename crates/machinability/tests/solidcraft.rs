@@ -16,8 +16,118 @@ use std::sync::Mutex;
 /// Both env-driven tests below read MACHINABILITY_SOLIDCRAFT; keep them apart.
 static ENV: Mutex<()> = Mutex::new(());
 
+/// Test parts whose SolidCraft command script is in tools/solidcraft-parts/ but whose stored
+/// SolidCraft output (`make.sh <name>`) is not made yet. The check below fails as soon as the
+/// output exists, so a name leaves this list in the same change that adds its files.
+const AWAITING_OUTPUT: [&str; 2] = ["small_features", "thin_tube"];
+
 fn enabled() -> bool {
     std::env::var("MACHINABILITY_SOLIDCRAFT_TESTS").is_ok_and(|v| v == "1")
+}
+
+fn scripts_dir() -> String {
+    format!(
+        "{}/../../tools/solidcraft-parts",
+        env!("CARGO_MANIFEST_DIR")
+    )
+}
+
+/// What is missing for each test part: its command script (`<scripts>/<name>.json`), and its
+/// stored output (`<out>/<name>.{step,brep.json}`) and design (`<scripts>/designs/<name>.sc`)
+/// unless the part is in `awaiting`, which must then have none of them yet.
+fn missing_solidcraft(
+    parts: &[String],
+    scripts: &str,
+    out: &str,
+    awaiting: &[&str],
+) -> Vec<String> {
+    let is = |p: String| std::path::Path::new(&p).is_file();
+    let mut fails = Vec::new();
+    for p in parts {
+        if !is(format!("{scripts}/{p}.json")) {
+            fails.push(format!(
+                "{p}: no SolidCraft command script {scripts}/{p}.json"
+            ));
+        }
+        let made = [
+            format!("{out}/{p}.step"),
+            format!("{out}/{p}.brep.json"),
+            format!("{scripts}/designs/{p}.sc"),
+        ];
+        if awaiting.contains(&p.as_str()) {
+            for f in made.into_iter().filter(|f| is(f.clone())) {
+                fails.push(format!("{p}: {f} exists; take {p} off AWAITING_OUTPUT"));
+            }
+        } else {
+            for f in made.into_iter().filter(|f| !is(f.clone())) {
+                fails.push(format!("{p}: no SolidCraft file {f} (run make.sh {p})"));
+            }
+        }
+    }
+    fails
+}
+
+fn expected_parts() -> Vec<String> {
+    let mut names: Vec<String> = common::expected()["parts"]
+        .as_object()
+        .expect("parts")
+        .keys()
+        .cloned()
+        .collect();
+    names.sort();
+    names
+}
+
+#[test]
+fn every_test_part_has_its_solidcraft_files() {
+    let fails = missing_solidcraft(
+        &expected_parts(),
+        &scripts_dir(),
+        &data("solidcraft"),
+        &AWAITING_OUTPUT,
+    );
+    assert!(fails.is_empty(), "{}", fails.join("\n"));
+}
+
+#[test]
+fn a_test_part_without_solidcraft_files_fails_the_check() {
+    let dir = std::env::temp_dir().join(format!("machinability-sc-{}", std::process::id()));
+    let (scripts, out) = (dir.join("scripts"), dir.join("out"));
+    std::fs::create_dir_all(scripts.join("designs")).expect("mkdir");
+    std::fs::create_dir_all(&out).expect("mkdir");
+    for f in ["a.json", "designs/a.sc", "b.json"] {
+        std::fs::write(scripts.join(f), b"{}").expect("write");
+    }
+    for f in ["a.step", "a.brep.json"] {
+        std::fs::write(out.join(f), b"{}").expect("write");
+    }
+    let parts = ["a", "b", "c"].map(String::from);
+    let (s, o) = (scripts.to_str().expect("utf8"), out.to_str().expect("utf8"));
+    let fails = missing_solidcraft(&parts, s, o, &[]);
+    let awaiting = missing_solidcraft(&parts, s, o, &["a", "b"]);
+    std::fs::remove_dir_all(&dir).ok();
+    // a is complete; b has only its script; c has nothing.
+    assert!(!fails.iter().any(|f| f.starts_with("a:")), "{fails:?}");
+    assert_eq!(
+        fails.iter().filter(|f| f.starts_with("b:")).count(),
+        3,
+        "{fails:?}"
+    );
+    assert_eq!(
+        fails.iter().filter(|f| f.starts_with("c:")).count(),
+        4,
+        "{fails:?}"
+    );
+    // On the awaiting list, b passes, and a fails because its output now exists.
+    assert!(
+        !awaiting.iter().any(|f| f.starts_with("b:")),
+        "{awaiting:?}"
+    );
+    assert_eq!(
+        awaiting.iter().filter(|f| f.contains("take a off")).count(),
+        3,
+        "{awaiting:?}"
+    );
 }
 
 #[test]
@@ -33,10 +143,7 @@ fn solidcraft_scripts_give_the_expected_findings() {
         return;
     }
     let _guard = ENV.lock().unwrap_or_else(|e| e.into_inner());
-    let scripts = format!(
-        "{}/../../tools/solidcraft-parts",
-        env!("CARGO_MANIFEST_DIR")
-    );
+    let scripts = scripts_dir();
     let exp = common::expected();
     let mut fails: Vec<String> = Vec::new();
     let mut names: Vec<String> = std::fs::read_dir(&scripts)
@@ -63,6 +170,12 @@ fn solidcraft_scripts_give_the_expected_findings() {
         std::fs::write(&tmp, &step).expect("write the fresh STEP");
         let (fresh, _) = analyze_with_brep(tmp.to_str().expect("utf8"), &Settings::default())
             .unwrap_or_else(|e| panic!("{name}: {e}"));
+        if AWAITING_OUTPUT.contains(&name.as_str()) {
+            // No stored output to compare with yet: the findings must still be the expected ones.
+            fails.extend(common::check_one(&name, tmp.to_str().expect("utf8"), want));
+            std::fs::remove_file(&tmp).ok();
+            continue;
+        }
         let stored = reader::load(&data(&format!("solidcraft/{name}.brep.json"))).expect("stored");
         assert_eq!(fresh.faces.len(), stored.faces.len(), "{name}: faces");
         assert_eq!(fresh.edges.len(), stored.edges.len(), "{name}: edges");

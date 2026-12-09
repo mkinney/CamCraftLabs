@@ -1,0 +1,150 @@
+# Spec for the generated rule file rules/generated/sinumerik-840d.toml
+# (CamCraftLabs#125). The checks are the reviewed hand-written rules of
+# rules/sinumerik-840d.toml, option for option; each rule cites the verified
+# ncfacts claims of data/ncfacts/sinumerik-840d.jsonl it rests on. The faulty
+# program is the negative test of the claim: it is the program that should cause
+# the error, and the rule must fire on it.
+
+control = "sinumerik-840d"
+title = "Siemens Sinumerik 840D sl (mill, generated from ncfacts)"
+keywords = ["NORM", "KONT", "KONTC", "KONTT"]
+
+[docs]
+"SINUMERIK 840D sl Fundamentals Programming Manual A5E40869423B AB" = "SINUMERIK 840D sl Fundamentals Programming Manual"
+"SINUMERIK ONE / 840D sl / 828D ISO Milling Programming Manual 6FC5398-7BP40-3BA2" = "SINUMERIK ONE / 840D sl / 828D ISO Milling"
+
+[[rule]]
+id = "SINUMERIK-01"
+predicate = "claims"
+page = 393
+claims = [
+  { subject = "G4", predicate = "same_block", object = "must be alone in block", page = 393 },
+]
+check = { kind = "only_g_code", codes = ["G04"] }
+why = "A dwell G4 must have its own block: no other G code may share it."
+clean = "N10 G17 G710 G90 G94 G54 G40 G80\nN20 T1 D1 M6\nN140 M2\n"
+fault = "N50 G4 F1 G90\n"
+
+[[rule]]
+id = "SINUMERIK-02"
+predicate = "claims"
+page = 393
+claims = [
+  { subject = "G4", predicate = "takes_word", object = "F", page = 393 },
+  { subject = "G4", predicate = "takes_word", object = "S", page = 393 },
+  { subject = "G04", qualifier = "iso-dialect", predicate = "takes_word", object = "X, P, U", page = 68 },
+]
+check = { kind = "requires_word", triggers = ["G04"], any_of = ["F", "S", "X", "P", "U"] }
+why = "A dwell G4 needs its duration: F (seconds) or S (spindle turns) in the native language, X, P or U in ISO mode. Inferred: the rows only say G4 takes these words."
+clean = "N50 G4 F1\n"
+fault = "N50 G4\n"
+
+[[rule]]
+id = "SINUMERIK-03"
+predicate = "claims"
+page = 183
+claims = [
+  { subject = "G110", predicate = "same_block", object = "must be in separate NC block", page = 183 },
+  { subject = "G111", predicate = "same_block", object = "must be in separate NC block", page = 183 },
+  { subject = "G112", predicate = "same_block", object = "must be in separate NC block", page = 183 },
+]
+check = { kind = "only_g_code", codes = ["G110", "G111", "G112"] }
+why = "A pole definition G110, G111 or G112 must have its own block."
+clean = "N60 G110 X0 Y0\n"
+fault = "N60 G110 X0 Y0 G90\n"
+
+[[rule]]
+id = "SINUMERIK-04"
+predicate = "claims"
+page = 94
+claims = [
+  { subject = "G73", qualifier = "iso-dialect", predicate = "takes_word", object = "X, Y, Z, R, Q, F, K", page = 94 },
+  { subject = "G83", qualifier = "iso-dialect", predicate = "takes_word", object = "X, Y, Z, R, Q, F, K", page = 103 },
+]
+check = { kind = "requires_word", triggers = ["G73", "G83"], any_of = ["Q"] }
+why = "The peck cycles G73 and G83 need the peck depth in a Q word. Inferred: the rows only say the cycles take Q."
+clean = "N100 G73 X20 Y10 Z-24 R0 Q18 F60\n"
+fault = "N100 G73 X20 Y10 Z-24 R0 F60\n"
+
+[[rule]]
+id = "SINUMERIK-05"
+predicate = "claims"
+page = 72
+severity = "warning"
+claims = [
+  { subject = "G41", qualifier = "iso-dialect", predicate = "takes_word", object = "D", page = 72 },
+  { subject = "G42", qualifier = "iso-dialect", predicate = "takes_word", object = "D", page = 72 },
+]
+check = { kind = "requires_word", triggers = ["G41", "G42"], any_of = ["D"], scope = "modal" }
+why = "Cutter compensation G41 or G42 normally needs a cutting edge number D, in its block or an earlier one. Only a warning: machine data MD20270 can activate an edge on a tool change, and $MC_CUTTING_EDGE_DEFAULT sets a default, so a program with no D can be valid."
+clean = "N20 T1 D1 M6\nN70 G1 G41 NORM X5 Y0 Z2.5 F800\n"
+fault = "N20 T1 M6\nN70 G1 G41 NORM X5 Y0 Z2.5 F800\n"
+
+[[rule]]
+id = "SINUMERIK-06"
+predicate = "claims"
+page = 266
+claims = [
+  { subject = "G41", predicate = "same_block", object = "G0 or G1 and at least one plane axis", page = 266 },
+  { subject = "G42", predicate = "same_block", object = "G0 or G1 and at least one plane axis", page = 266 },
+]
+check = { kind = "requires_word", triggers = ["G41", "G42"], any_of = ["X", "Y", "Z"] }
+why = "Switching on cutter compensation G41 or G42 needs at least one axis of the working plane in the block. Weaker than the manual: the manual also wants G0 or G1 active and the axis in the active plane, which this check does not read."
+clean = "N70 G1 G41 NORM X5 Y0 Z2.5 F800\n"
+fault = "N70 G1 G41 NORM F800\n"
+
+[[rule]]
+id = "SINUMERIK-07"
+predicate = "claims"
+page = 273
+claims = [
+  { subject = "G41", predicate = "conflicts_with", object = "G17/G18/G19 working plane change", page = 273 },
+  { subject = "G42", predicate = "conflicts_with", object = "G17/G18/G19 working plane change", page = 273 },
+  { subject = "G17", predicate = "conflicts_with", object = "working plane change while cutter radius compensation is active", page = 273 },
+  { subject = "G18", predicate = "conflicts_with", object = "working plane change while cutter radius compensation is active", page = 273 },
+  { subject = "G19", predicate = "conflicts_with", object = "working plane change while cutter radius compensation is active", page = 273 },
+]
+check = { kind = "forbidden_while", codes = ["G17", "G18", "G19"], state = "cutter_comp" }
+why = "The working plane may not be changed while cutter compensation G41 or G42 is on."
+clean = "N70 G1 G41 NORM X5 Y0 Z2.5 F800\nN80 G1 X0 Y10 F800\n"
+fault = "N70 G1 G41 NORM X5 Y0 Z2.5 F800\nN80 G18 G1 X0 Y10 F800\n"
+
+[[rule]]
+id = "SINUMERIK-08"
+predicate = "claims"
+page = 96
+claims = [
+  { subject = "G00", qualifier = "iso-dialect", predicate = "in_modal_group", object = "01", page = 33 },
+  { subject = "G01", qualifier = "iso-dialect", predicate = "in_modal_group", object = "01", page = 33 },
+  { subject = "G02", qualifier = "iso-dialect", predicate = "in_modal_group", object = "01", page = 33 },
+  { subject = "G03", qualifier = "iso-dialect", predicate = "in_modal_group", object = "01", page = 33 },
+  { subject = "G73", qualifier = "iso-dialect", predicate = "conflicts_with", object = "G00, G01, G02, G03", page = 96 },
+  { subject = "G76", qualifier = "iso-dialect", predicate = "conflicts_with", object = "G00, G01, G02, G03", page = 98 },
+  { subject = "G81", qualifier = "iso-dialect", predicate = "cancelled_by", object = "G80, G00, G01, G02, G03, another cycle", page = 93 },
+  { subject = "G82", qualifier = "iso-dialect", predicate = "conflicts_with", object = "G00, G01, G02, G03", page = 102 },
+  { subject = "G83", qualifier = "iso-dialect", predicate = "conflicts_with", object = "G00, G01, G02, G03", page = 104 },
+  { subject = "G84", qualifier = "iso-dialect", predicate = "conflicts_with", object = "G00, G01, G02, G03", page = 117 },
+  { subject = "G85", qualifier = "iso-dialect", predicate = "conflicts_with", object = "G00, G01, G02, G03", page = 106 },
+  { subject = "G86", qualifier = "iso-dialect", predicate = "conflicts_with", object = "G00, G01, G02, G03", page = 108 },
+  { subject = "G87", qualifier = "iso-dialect", predicate = "conflicts_with", object = "G00, G01, G02, G03", page = 111 },
+  { subject = "G88", qualifier = "iso-dialect", predicate = "conflicts_with", object = "G00, G01, G02, G03", page = 113 },
+  { subject = "G89", qualifier = "iso-dialect", predicate = "conflicts_with", object = "G00, G01, G02, G03", page = 114 },
+]
+check = { kind = "same_group", groups = [["G00", "G01", "G02", "G03", "G73", "G76", "G81", "G82", "G83", "G84", "G85", "G86", "G87", "G88", "G89"]] }
+why = "A drilling cycle is deselected by a G00 to G03 motion code in the same block, so only one of them may stand in a block."
+clean = "N100 G73 X20 Y10 Z-24 R0 Q18 F60\n"
+fault = "N100 G1 G73 X20 Y10 Z-24 R0 Q18 F60\n"
+
+[[rule]]
+id = "SINUMERIK-09"
+predicate = "claims"
+page = 42
+claims = [
+  { subject = "M2", predicate = "is_a", object = "end-of-program command", page = 42 },
+  { subject = "M30", predicate = "is_a", object = "end-of-program command", page = 42 },
+  { subject = "M17", predicate = "is_a", object = "end-of-program command", page = 42 },
+]
+check = { kind = "program_end", codes = ["M02", "M30", "M17"] }
+why = "A program ends with M2, M30 (main program) or M17 (subprogram)."
+clean = "N140 M2\n"
+fault = "N140 M5\n"

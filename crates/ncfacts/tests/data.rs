@@ -18,10 +18,10 @@ fn committed_data_loads_and_validates() {
     // or partly re-exported file fails here; a deliberate change updates both places.
     let want = [
         ("fanuc-0if-mc", 485),
-        ("grbl", 235),
+        ("grbl", 240),
         ("haas-ngc-mill", 2602),
-        ("linuxcnc", 1326),
-        ("sinumerik-840d", 8855),
+        ("linuxcnc", 1356),
+        ("sinumerik-840d", 8858),
         ("tormach-pathpilot", 1170),
     ];
     let controls = set.controls();

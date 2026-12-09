@@ -1,9 +1,10 @@
-# Spec for the generated rule file rules/generated/linuxcnc.toml (CamCraftLabs#8).
-# The ncfacts claims of LinuxCNC are mostly `alarm_if` claims: free text that names
-# a condition the interpreter rejects. Each rule below states its check and cites
-# the claims it rests on. The faulty program is the negative test of the claim: it
-# is the program that should cause the error, and the rule must fire on it.
-# The rule ids are the ids of the hand-written rules in rules/linuxcnc.toml.
+# Spec for the generated rule file rules/generated/linuxcnc.toml (CamCraftLabs#8,
+# completed in CamCraftLabs#125). The ncfacts claims of LinuxCNC are mostly `alarm_if`
+# claims: free text that names a condition the interpreter rejects. Each rule below
+# states its check and cites the claims it rests on. The faulty program is the
+# negative test of the claim: it is the program that should cause the error, and the
+# rule must fire on it. The rule ids are the ids of the hand-written rules in
+# rules/linuxcnc.toml; the checks are those reviewed rules, option for option.
 
 control = "linuxcnc"
 title = "LinuxCNC 2.9 (mill, generated from ncfacts)"
@@ -19,6 +20,7 @@ claims = [
   { subject = "G1", predicate = "alarm_if", object = "no feed rate has been set", page = 932 },
 ]
 check = { kind = "requires_word", triggers = ["G01"], when = "motion", any_of = ["F"], scope = "modal" }
+why = "A straight feed move G1 needs a feed rate that has already been set, in this block or an earlier one."
 clean = "G1 X1. F10\n"
 fault = "G1 Z-0.1\n"
 
@@ -31,8 +33,37 @@ claims = [
   { subject = "G3", predicate = "alarm_if", object = "no feed rate has been set", page = 933 },
 ]
 check = { kind = "requires_word", triggers = ["G02", "G03"], when = "motion", any_of = ["F"], scope = "modal" }
+why = "An arc move G2/G3 also runs at the current feed rate, so a feed rate must be set first."
 clean = "G2 X0 Y0 I0.5 J0 F10\n"
 fault = "G2 X0 Y0 Z-0.1 I0.5 J0\n"
+
+# An arc without R is in centre format (p934): it needs a centre offset of its plane.
+[[rule]]
+id = "LINUXCNC-03"
+predicate = "claims"
+page = 934
+claims = [
+  { subject = "G2", qualifier = "center-format", predicate = "alarm_if", object = "no center offsets are programmed", page = 934 },
+  { subject = "G3", qualifier = "center-format", predicate = "alarm_if", object = "no center offsets are programmed", page = 934 },
+]
+check = { kind = "requires_word", triggers = ["G02", "G03"], when = "motion", any_of = ["R", "I", "J", "K"] }
+why = "An arc without R is in centre format and needs at least one centre offset (I, J or K of the active plane) in its block."
+clean = "G2 X2. Y0 I1. J0 F10.\n"
+fault = "G2 X2. Y0 F10.\n"
+
+# A full circle in radius format has no centre for R to describe (p937).
+[[rule]]
+id = "LINUXCNC-04"
+predicate = "claims"
+page = 937
+claims = [
+  { subject = "G2", qualifier = "radius-format", predicate = "alarm_if", object = "endpoint equals current position", page = 937 },
+  { subject = "G3", qualifier = "radius-format", predicate = "alarm_if", object = "endpoint equals current position", page = 937 },
+]
+check = { kind = "full_circle_r" }
+why = "A radius-format arc whose end point is its start point (a full circle) is an error; full circles need centre format."
+clean = "G90\nG01 X1. Y0. F10.\nG02 X0. Y1. R1.\n"
+fault = "G90\nG01 X1. Y0. F10.\nG02 X1. Y0. R1.\n"
 
 [[rule]]
 id = "LINUXCNC-05"
@@ -43,6 +74,7 @@ claims = [
   { subject = "G4", predicate = "alarm_if", object = "P is negative or omitted", page = 937 },
 ]
 check = { kind = "requires_word", triggers = ["G04"], any_of = ["P"] }
+why = "A dwell G4 needs its time in a P word."
 clean = "G4 P1\n"
 fault = "G4\n"
 
@@ -54,6 +86,7 @@ claims = [
   { subject = "G73", predicate = "alarm_if", object = "R is omitted", page = 958 },
 ]
 check = { kind = "requires_word", triggers = ["G73"], any_of = ["R"] }
+why = "The chip-break drilling cycle G73 needs a retract plane R."
 clean = "G73 X1. Y1. Z-0.5 R0.1 Q0.1 F5.\n"
 fault = "G73 X1. Y1. Z-0.5 Q0.1 F5.\n"
 
@@ -65,6 +98,7 @@ claims = [
   { subject = "G73", predicate = "alarm_if", object = "Q is zero or negative", page = 958 },
 ]
 check = { kind = "requires_word", triggers = ["G73"], any_of = ["Q"], positive = true }
+why = "G73 needs a peck increment Q greater than zero."
 clean = "G73 X1. Y1. Z-0.5 R0.1 Q0.1 F5.\n"
 fault = "G73 X1. Y1. Z-0.5 R0.1 Q-0.1 F5.\n"
 
@@ -77,6 +111,7 @@ claims = [
   { subject = "G83", predicate = "alarm_if", object = "Q is zero or negative", page = 971 },
 ]
 check = { kind = "requires_word", triggers = ["G83"], any_of = ["Q"], positive = true }
+why = "The peck drilling cycle G83 needs a peck increment Q greater than zero."
 clean = "G83 X2. Y1. Z-0.5 R0.1 Q0.1 F5.\n"
 fault = "G83 X2. Y1. Z-0.5 R0.1 F5.\n"
 
@@ -88,6 +123,7 @@ claims = [
   { subject = "G28", predicate = "alarm_if", object = "cutter compensation is active", page = 945 },
 ]
 check = { kind = "forbidden_while", codes = ["G28"], state = "cutter_comp", same_block = true }
+why = "G28 (go to the stored position) is an error while cutter compensation is on."
 clean = "G28\n"
 fault = "G41 D4\nG28\n"
 
@@ -99,8 +135,199 @@ claims = [
   { subject = "G30", predicate = "alarm_if", object = "cutter compensation is active", page = 946 },
 ]
 check = { kind = "forbidden_while", codes = ["G30"], state = "cutter_comp", same_block = true }
+why = "G30 (go to the second stored position) is an error while cutter compensation is on."
 clean = "G30\n"
 fault = "G41 D4\nG30\n"
+
+# Warning, as in the hand-written file: page 954 lists this error, but rs274 2.9.4
+# runs G53 with cutter compensation on without an error (seeded fault).
+[[rule]]
+id = "LINUXCNC-11"
+predicate = "claims"
+page = 954
+severity = "warning"
+claims = [
+  { subject = "G53", predicate = "alarm_if", object = "cutter compensation is active", page = 954 },
+]
+check = { kind = "forbidden_while", codes = ["G53"], state = "cutter_comp", same_block = true }
+why = "A move in machine coordinates G53 is an error while cutter compensation is on."
+clean = "G53 G0 Z0\n"
+fault = "G41 D4 G53 G0 Z0\n"
+
+# One claim per code, as in the exported claims of G54 to G59 and in the
+# restated claims of CamCraftLabs#8: the drift watch covers every code.
+[[rule]]
+id = "LINUXCNC-12"
+predicate = "claims"
+page = 955
+claims = [
+  { subject = "G54", predicate = "alarm_if", object = "cutter compensation is active", page = 955 },
+  { subject = "G55", predicate = "alarm_if", object = "cutter compensation is active", page = 955 },
+  { subject = "G56", predicate = "alarm_if", object = "cutter compensation is active", page = 955 },
+  { subject = "G57", predicate = "alarm_if", object = "cutter compensation is active", page = 955 },
+  { subject = "G58", predicate = "alarm_if", object = "cutter compensation is active", page = 955 },
+  { subject = "G59", predicate = "alarm_if", object = "cutter compensation is active", page = 955 },
+  { subject = "G59.1", predicate = "alarm_if", object = "cutter compensation is active", page = 955 },
+  { subject = "G59.2", predicate = "alarm_if", object = "cutter compensation is active", page = 955 },
+  { subject = "G59.3", predicate = "alarm_if", object = "cutter compensation is active", page = 955 },
+]
+check = { kind = "forbidden_while", codes = ["G54", "G55", "G56", "G57", "G58", "G59", "G59.1", "G59.2", "G59.3"], state = "cutter_comp", same_block = true }
+why = "Selecting a work coordinate system (G54 to G59.3) is an error while cutter compensation is on."
+clean = "G54\n"
+fault = "G41 D4 G55\n"
+
+# The ten cycle codes, one claim per code (p963 lists the error for canned
+# cycles as a group; the claims restate it per code, as in CamCraftLabs#8).
+[[rule]]
+id = "LINUXCNC-13"
+predicate = "claims"
+page = 963
+claims = [
+  { subject = "G73", predicate = "alarm_if", object = "cutter compensation is active", page = 963 },
+  { subject = "G81", predicate = "alarm_if", object = "cutter compensation is active", page = 963 },
+  { subject = "G82", predicate = "alarm_if", object = "cutter compensation is active", page = 963 },
+  { subject = "G83", predicate = "alarm_if", object = "cutter compensation is active", page = 963 },
+  { subject = "G84", predicate = "alarm_if", object = "cutter compensation is active", page = 963 },
+  { subject = "G85", predicate = "alarm_if", object = "cutter compensation is active", page = 963 },
+  { subject = "G86", predicate = "alarm_if", object = "cutter compensation is active", page = 963 },
+  { subject = "G87", predicate = "alarm_if", object = "cutter compensation is active", page = 963 },
+  { subject = "G88", predicate = "alarm_if", object = "cutter compensation is active", page = 963 },
+  { subject = "G89", predicate = "alarm_if", object = "cutter compensation is active", page = 963 },
+]
+check = { kind = "forbidden_while", codes = ["G73", "G81", "G82", "G83", "G84", "G85", "G86", "G87", "G88", "G89"], state = "cutter_comp", same_block = true }
+why = "A canned cycle is an error while cutter compensation is on."
+clean = "G81 X1. Y1. Z-0.5 R0.1 F5.\n"
+fault = "G41 D4\nG81 X1. Y1. Z-0.5 R0.1 F5.\n"
+
+[[rule]]
+id = "LINUXCNC-14"
+predicate = "claims"
+page = 963
+claims = [
+  { subject = "G73", predicate = "alarm_if", object = "G93 inverse time feed mode is active", page = 963 },
+  { subject = "G81", predicate = "alarm_if", object = "G93 inverse time feed mode is active", page = 963 },
+  { subject = "G82", predicate = "alarm_if", object = "G93 inverse time feed mode is active", page = 963 },
+  { subject = "G83", predicate = "alarm_if", object = "G93 inverse time feed mode is active", page = 963 },
+  { subject = "G84", predicate = "alarm_if", object = "G93 inverse time feed mode is active", page = 963 },
+  { subject = "G85", predicate = "alarm_if", object = "G93 inverse time feed mode is active", page = 963 },
+  { subject = "G86", predicate = "alarm_if", object = "G93 inverse time feed mode is active", page = 963 },
+  { subject = "G87", predicate = "alarm_if", object = "G93 inverse time feed mode is active", page = 963 },
+  { subject = "G88", predicate = "alarm_if", object = "G93 inverse time feed mode is active", page = 963 },
+  { subject = "G89", predicate = "alarm_if", object = "G93 inverse time feed mode is active", page = 963 },
+]
+check = { kind = "forbidden_while", codes = ["G73", "G81", "G82", "G83", "G84", "G85", "G86", "G87", "G88", "G89"], state = "inverse_time", same_block = true }
+why = "A canned cycle is an error while inverse time feed G93 is active."
+clean = "G73 X1. Y1. Z-0.5 R0.1 Q0.1 F5.\n"
+fault = "G93\nG73 X1. Y1. Z-0.5 R0.1 Q0.1 F5.\n"
+
+[[rule]]
+id = "LINUXCNC-15"
+predicate = "claims"
+page = 963
+claims = [
+  { subject = "G73", predicate = "alarm_if", object = "all axis words are omitted", page = 963 },
+  { subject = "G81", predicate = "alarm_if", object = "all axis words are omitted", page = 963 },
+  { subject = "G82", predicate = "alarm_if", object = "all axis words are omitted", page = 963 },
+  { subject = "G83", predicate = "alarm_if", object = "all axis words are omitted", page = 963 },
+  { subject = "G84", predicate = "alarm_if", object = "all axis words are omitted", page = 963 },
+  { subject = "G85", predicate = "alarm_if", object = "all axis words are omitted", page = 963 },
+  { subject = "G86", predicate = "alarm_if", object = "all axis words are omitted", page = 963 },
+  { subject = "G87", predicate = "alarm_if", object = "all axis words are omitted", page = 963 },
+  { subject = "G88", predicate = "alarm_if", object = "all axis words are omitted", page = 963 },
+  { subject = "G89", predicate = "alarm_if", object = "all axis words are omitted", page = 963 },
+]
+check = { kind = "requires_word", triggers = ["G73", "G81", "G82", "G83", "G84", "G85", "G86", "G87", "G88", "G89"], any_of = ["X", "Y", "Z"] }
+why = "A canned cycle block with no axis word at all is an error."
+clean = "G73 X1. Y1. Z-0.5 R0.1 Q0.1 F5.\n"
+fault = "G73 R0.1 Q0.1 F5.\n"
+
+[[rule]]
+id = "LINUXCNC-16"
+predicate = "claims"
+page = 950
+claims = [
+  { subject = "G38.2", predicate = "alarm_if", object = "cutter compensation is active", page = 950 },
+  { subject = "G38.3", predicate = "alarm_if", object = "cutter compensation is active", page = 950 },
+  { subject = "G38.4", predicate = "alarm_if", object = "cutter compensation is active", page = 950 },
+  { subject = "G38.5", predicate = "alarm_if", object = "cutter compensation is active", page = 950 },
+]
+check = { kind = "forbidden_while", codes = ["G38.2", "G38.3", "G38.4", "G38.5"], state = "cutter_comp", same_block = true }
+why = "A straight probe G38.2 to G38.5 is an error while cutter compensation is on."
+clean = "G38.3 Z-1. F5.\n"
+fault = "G41 D4\nG38.3 Z-1. F5.\n"
+
+[[rule]]
+id = "LINUXCNC-17"
+predicate = "claims"
+page = 949
+claims = [
+  { subject = "G38.2", predicate = "requires_word", object = "at least one axis word", page = 949 },
+  { subject = "G38.3", predicate = "requires_word", object = "at least one axis word", page = 949 },
+  { subject = "G38.4", predicate = "requires_word", object = "at least one axis word", page = 949 },
+  { subject = "G38.5", predicate = "requires_word", object = "at least one axis word", page = 949 },
+]
+check = { kind = "requires_word", triggers = ["G38.2", "G38.3", "G38.4", "G38.5"], any_of = ["X", "Y", "Z", "A", "B", "C"] }
+why = "A straight probe G38.2 to G38.5 needs at least one axis word (its destination)."
+clean = "G38.2 Z-1. F5.\n"
+fault = "G38.2 F5.\n"
+
+[[rule]]
+id = "LINUXCNC-18"
+predicate = "claims"
+page = 951
+claims = [
+  { subject = "G41", predicate = "alarm_if", object = "cutter compensation is already active", page = 951 },
+  { subject = "G42", predicate = "alarm_if", object = "cutter compensation is already active", page = 951 },
+  { subject = "G41.1", predicate = "alarm_if", object = "cutter compensation is already active", page = 951 },
+  { subject = "G42.1", predicate = "alarm_if", object = "cutter compensation is already active", page = 951 },
+]
+check = { kind = "forbidden_while", codes = ["G41", "G42", "G41.1", "G42.1"], state = "cutter_comp" }
+why = "Turning cutter compensation on while it is already on is an error; it must be cancelled with G40 first."
+clean = "G40\nG41 D4 G1 X1. Y0\n"
+fault = "G41 D4 G1 X1. Y0\nG41.1 D0.25 G1 X2. Y0\n"
+
+# The G93 claim (p975) is the fact; the feed claim of each code is its per-code
+# evidence, so the drift watch covers every trigger of the check.
+[[rule]]
+id = "LINUXCNC-19"
+predicate = "claims"
+page = 975
+claims = [
+  { subject = "G93", predicate = "alarm_if", object = "G1, G2, or G3 block lacks an F word", page = 975 },
+  { subject = "G1", predicate = "alarm_if", object = "no feed rate has been set", page = 932 },
+  { subject = "G2", predicate = "alarm_if", object = "no feed rate has been set", page = 933 },
+  { subject = "G3", predicate = "alarm_if", object = "no feed rate has been set", page = 933 },
+]
+check = { kind = "requires_word", triggers = ["G01", "G02", "G03"], when = "motion", any_of = ["F"], state = "inverse_time" }
+why = "In inverse time feed mode G93, every G1, G2 or G3 move, written or modal, needs an F word in its own block."
+clean = "G93\nG1 X0 Y0 F20.\n"
+fault = "G93\nG1 X0 Y0\n"
+
+[[rule]]
+id = "LINUXCNC-20"
+predicate = "claims"
+page = 965
+claims = [
+  { subject = "G80", predicate = "alarm_if", object = "axis words programmed while G80 is active", page = 965 },
+]
+check = { kind = "axis_after_cancel", exempt = ["G10", "G28", "G30", "G38.2", "G38.3", "G38.4", "G38.5", "G43.1", "G52", "G92"] }
+why = "Once G80 has cancelled the motion mode, axis words are an error until a motion code is given again."
+clean = "G80\nG0 Z1.\nM30\n"
+fault = "G80\nX1. Y1.\nM30\n"
+
+[[rule]]
+id = "LINUXCNC-21"
+predicate = "claims"
+page = 908
+claims = [
+  { subject = "M2", predicate = "is_a", object = "program end command", page = 908 },
+  { subject = "M30", predicate = "is_a", object = "program end command", page = 908 },
+  { subject = "file-structure", predicate = "alarm_if", object = "opening % line lacks a closing % line", page = 908 },
+]
+check = { kind = "program_end", codes = ["M02", "M30"], or_percent = true }
+why = "A program must end with M2 or M30, or be wrapped between two percent lines."
+clean = "G0 X1.\nM30\n"
+fault = "G0 X1.\nM5\n"
 
 [[rule]]
 id = "LINUXCNC-22"
@@ -111,8 +338,45 @@ claims = [
   { subject = "G92", predicate = "alarm_if", object = "all axis words are omitted", page = 974 },
 ]
 check = { kind = "requires_word", triggers = ["G92"], any_of = ["X", "Y", "Z", "A", "B", "C", "U", "V", "W"] }
+why = "G92 (coordinate system offset) needs at least one axis word."
 clean = "G92 X0\n"
 fault = "G92\n"
+
+[[rule]]
+id = "LINUXCNC-23"
+predicate = "claims"
+page = 952
+claims = [
+  { subject = "G43", predicate = "alarm_if", object = "H is negative, non-integer, or invalid tool number", page = 952 },
+]
+check = { kind = "word_range", word = "H", min = 0, integer = true }
+why = "The H word of tool length offset G43 must be a whole number that is not negative."
+clean = "G43 H4\n"
+fault = "G43 H-1\n"
+
+[[rule]]
+id = "LINUXCNC-24"
+predicate = "claims"
+page = 996
+claims = [
+  { subject = "S", predicate = "alarm_if", object = "S value is negative", page = 996 },
+]
+check = { kind = "word_range", word = "S", min = 0 }
+why = "A negative spindle speed S is an error."
+clean = "S1500 M3\n"
+fault = "S-1500 M3\n"
+
+[[rule]]
+id = "LINUXCNC-25"
+predicate = "claims"
+page = 996
+claims = [
+  { subject = "T", predicate = "alarm_if", object = "T number is negative", page = 996 },
+]
+check = { kind = "word_range", word = "T", min = 0 }
+why = "A negative tool number T is an error."
+clean = "T4 M6\n"
+fault = "T-1 M6\n"
 
 # Warning, as in the hand-written file: the claim is from the remap chapter and
 # rs274 2.9.4 runs M6 without an earlier T in standalone mode.
@@ -126,5 +390,6 @@ claims = [
   { subject = "M6", predicate = "alarm_if", object = "no preceding T command has prepared a tool", page = 606 },
 ]
 check = { kind = "requires_word", triggers = ["M06"], any_of = ["T"], scope = "modal" }
+why = "The built-in tool change M6 fails when no earlier T word has prepared a tool."
 clean = "T1 M6\n"
 fault = "M6\n"

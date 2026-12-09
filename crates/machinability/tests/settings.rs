@@ -132,6 +132,39 @@ fn a_thick_tube_wall_and_a_bore_in_a_block_are_not_flagged() {
 }
 
 #[test]
+fn a_hole_deeper_than_three_diameters_is_flagged_by_default() {
+    // Bralla 2nd ed. pp. 4.47, 4.50 and Machinery's Handbook p. 1064: 3 diameters (CamCraftLabs#190)
+    assert_eq!(Settings::default().max_hole_ratio, 3.0);
+    // D4 hole, 24 mm deep: 6 diameters
+    let a =
+        analyze_file(&data("parts/deep_hole.brep.json"), &Settings::default()).expect("analyze");
+    let deep = a
+        .report
+        .findings
+        .iter()
+        .find(|f| f.rule_id == "MACH-HOLE-DEEP")
+        .expect("MACH-HOLE-DEEP");
+    assert_eq!(deep.why.limit.as_deref(), Some("3 x"));
+    assert!(
+        deep.why.text.contains("about 3 diameters"),
+        "{}",
+        deep.why.text
+    );
+    let doc = deep.why.source.document.as_deref().unwrap_or("");
+    assert!(
+        doc.contains("Bralla") && doc.contains("pp. 4.47, 4.50, 4.56"),
+        "{doc}"
+    );
+    // the limit is a setting: at 6.5 diameters the same hole passes
+    let loose = Settings {
+        max_hole_ratio: 6.5,
+        ..Settings::default()
+    };
+    let r = rules("parts/deep_hole.brep.json", &loose);
+    assert_eq!(count(&r, "MACH-HOLE-DEEP"), 0, "{r:?}");
+}
+
+#[test]
 fn direction_lists_parse() {
     assert_eq!(parse_directions("+z,-x").expect("list").len(), 2);
     assert_eq!(parse_directions("3+2").expect("3+2").len(), 18);

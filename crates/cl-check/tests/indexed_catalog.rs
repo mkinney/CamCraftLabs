@@ -32,7 +32,7 @@ fn load() -> Option<Loaded> {
     let proj = std::fs::read_to_string(format!("{root}/{camproj}")).expect("camproj");
     let text = std::fs::read_to_string(format!("{root}/{}", case.nc)).expect("nc");
     Some(Loaded {
-        rotary: index::rotary_from_camproj(&proj).expect("rotary"),
+        rotary: index::rotary_from_camproj(&proj, case.table_pivot).expect("rotary"),
         cl: cl::read(&proj, &names).expect("cl reads"),
         names,
         text,

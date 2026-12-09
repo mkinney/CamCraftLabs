@@ -24,8 +24,9 @@
 # A maintainer adds a row only in a pull request. An open issue changes nothing.
 # `python3 support/intake.py` turns an accepted issue form into a row.
 #
-# No report rows yet: every shipped post is Pending. The first measured-part
-# report comes from the owner of a machine (CamCraftLabs#39, item 6).
+# A post with no current row is Pending. The first measured-part reports came
+# through the form (CamCraftLabs#107, CamCraftLabs#109) and were added by
+# intake.py in CamCraftLabs#110 (CamCraftLabs#39, item 6).
 
 schema = 1
 

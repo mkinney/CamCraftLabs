@@ -135,3 +135,57 @@ tool_number = 1
 shape = "flat"
 diameter = 6.0
 floor_z = 13.0
+
+# Part-turning 4th axis, CamCraftLabs#129: the A axis of the Tormach 770MX +
+# microARC 4 turns the part about X (`turns_part` in the .camproj). X Y Z of
+# the program are machine positions and the part turns about the program
+# origin: the post's comment says "G54 Y0 Z0 ON THE A CENTERLINE", and the
+# table-table proof of CamCraftLabs#23 matched every CL feed move with this
+# frame (and failed with rtcp = true). Feed blocks that hold A still are
+# drop-cutter checked in the tool frame of their angle; feed blocks that
+# turn A while they cut are counted, not sampled (the multi-axis lane of
+# #95 checks them), and every feed block's axis is compared with the CL.
+# The stock is the build.camscript cylinder (22 x 22 mm along X); floor_z is
+# not used without a simulation, and 0 is the A centre line.
+[[case]]
+name = "multiaxis/wrapped"
+nc = "examples/catalog/multiaxis/wrapped/wrapped.nc"
+mesh = "examples/catalog/multiaxis/wrapped/model/wrapped.obj"
+camproj = "examples/catalog/multiaxis/wrapped/wrapped.camproj"
+indexed = true
+rtcp = false
+table_pivot = [0.0, 0.0, 0.0]
+stock_min = [-11.0, -11.0, -11.0]
+stock_max = [11.0, 11.0, 11.0]
+stock_to_leave = 0.0
+
+[[case.op]]
+name = "Wrap rough"
+tool = "BN-0600"
+tool_number = 1
+shape = "ball"
+diameter = 6.0
+# build.camscript: stock_to_leave 0.3 (radial), tolerance 0.05.
+stock_to_leave = 0.3
+tolerance = 0.05
+floor_z = 0.0
+
+[[case.op]]
+name = "Wrap finish"
+tool = "BN-0600"
+tool_number = 1
+shape = "ball"
+diameter = 6.0
+# build.camscript: tolerance 0.2.
+tolerance = 0.2
+floor_z = 0.0
+
+[[case.op]]
+name = "Groove rings"
+tool = "BN-0600"
+tool_number = 1
+shape = "ball"
+diameter = 6.0
+# build.camscript: tolerance 0.05.
+tolerance = 0.05
+floor_z = 0.0

@@ -1,0 +1,52 @@
+# machinability web (CamCraftLabs#97): builds the static page (STEP reader and machinability as
+# WebAssembly), compares its findings with the CLI on every test part of data/machinability/expected.json in Node, and smoke-tests
+# it in headless Chrome. The build is an artifact only; nothing is deployed.
+name: machinability-web
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/machinability-web.yml"
+      - "Cargo.*"
+      - "crates/machinability-web/**"
+      - "crates/machinability/**"
+      - "crates/nclint-web/web/smoke-server.mjs"
+      - "data/machinability/**"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/machinability-web.yml"
+      - "Cargo.*"
+      - "crates/machinability-web/**"
+      - "crates/machinability/**"
+      - "crates/nclint-web/web/smoke-server.mjs"
+      - "data/machinability/**"
+permissions:
+  contents: read
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy, rustfmt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: cargo fmt -p machinability-web --check
+      - run: cargo clippy -p machinability-web --all-targets -- -D warnings
+      - run: cargo test -p machinability-web
+      - name: Build the page
+        run: sh crates/machinability-web/build.sh target/machinability-web
+      - name: Build the CLI (the reference for the findings)
+        run: cargo build -p machinability --release --locked
+      - name: Test the built page (same findings as the CLI on the eight parts)
+        run: node crates/machinability-web/web/test.mjs target/machinability-web target/release/machinability
+      - name: Smoke test the page in headless Chrome
+        run: node crates/machinability-web/web/smoke.mjs target/machinability-web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: machinability-web
+          path: target/machinability-web

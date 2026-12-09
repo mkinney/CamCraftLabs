@@ -132,8 +132,8 @@ const RULES: [Rule; 8] = [
         severity: Severity::Costly,
         what: "The chord error of a flattened arc differs from the formula",
         why: "An arc cut into straight chords misses the true arc by r (1 - cos(theta/2)). If the reported error is smaller than the real one, the part can be out of tolerance while the report says it is good.",
-        document: "Smith, CNC Machining Technology, Springer-Verlag, 1993 (pdf page)",
-        page: Some(305),
+        document: "Smith, CNC Machining Technology, 1st ed., one-volume edition, Springer-Verlag, 1993: maximum allowable chordal deviation (printed page)",
+        page: Some(295),
         fixes: &[
             (
                 "Compute the error from the radius and the chord angle with the formula.",
@@ -167,8 +167,8 @@ const RULES: [Rule; 8] = [
         severity: Severity::WillFail,
         what: "The table feed from the chip load differs from the formula",
         why: "The table feed is vf = fz z n mm/min. A feed that is too high breaks the tool and one that is too low rubs; a wrong number changes the chip load on every operation that uses it.",
-        document: "Fitzpatrick, Machining and CNC Technology, 3rd ed., McGraw-Hill (pdf page)",
-        page: Some(788),
+        document: "Fitzpatrick, Machining and CNC Technology, 3rd ed., McGraw-Hill, 2014: table feed from feed per tooth, teeth and spindle speed (printed page)",
+        page: Some(769),
         fixes: &[(
             "Use vf = fz z n with fz in mm per tooth, z teeth and n in rev/min.",
             "Programs that used the old value get another feed.",

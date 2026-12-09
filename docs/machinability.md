@@ -23,6 +23,20 @@ A SolidCraft design (`.solidcraft` or `.sc`) is read through SolidCraft headless
 
 MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?)` returns: `score`, `verdict`, `setups`, `setup_directions`, `deductions`, `report` (the findings) and `marks` (the faces and the point of each finding, in the same order, for a picture).
 
+## In the browser
+
+`crates/machinability-web` is a static page (WebAssembly) on the evaluation site: drop or choose a STEP file and get the score, the setups, the deductions, the findings and a 3D view (drag to turn, wheel to zoom). Click a finding to mark its faces; the part is drawn see-through so a hidden face shows. The file stays on your computer: the page asks only its own site for its files (and for the example part, if you press the example button); nothing is uploaded. The same settings as the CLI are on the page (directions, smallest tool radius, stock, travel).
+
+```sh
+rustup target add wasm32-unknown-unknown
+sh crates/machinability-web/build.sh target/machinability-web     # page and example part
+cargo build --release -p machinability                             # the CLI, the reference
+node crates/machinability-web/web/test.mjs target/machinability-web target/release/machinability
+node crates/machinability-web/web/smoke.mjs target/machinability-web   # headless Chrome
+```
+
+No container is needed: a Rust STEP reader (`monstertruck-io`) and our own face mesher replace the OpenCascade reader, and give the CLI's findings on every test part in `expected.json` (ten; `tests/parts.rs` and `web/test.mjs` take the list from that file). Plane and cylinder faces are exact; cone, sphere, torus and freeform faces are meshed numerically and no test part has them yet. Decision: [decisions/97-step-reader.md](decisions/97-step-reader.md).
+
 ## Settings and defaults
 
 | Setting | Default | Meaning |
@@ -32,7 +46,7 @@ MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?)` re
 | max_depth_ratio | 4 | pocket depth to width, inside radius depth to diameter |
 | min_wall | 1.0 mm | thinner walls and floors are flagged |
 | max_wall_ratio | 12 | wall height to thickness |
-| max_hole_ratio | 5 | hole depth to diameter |
+| max_hole_ratio | 3 | hole depth to diameter (Bralla 2nd ed. pp. 4.47, 4.50; Machinery's Handbook 29th ed. p. 1064; CamCraftLabs#190) |
 | spacing | 1.0 mm | sample grid on the surface |
 | machine_stock_faces | false | the faces of the stock block (planar, on the bounding box) need no tool |
 | stock, travel | none | part must fit, in some orientation |
@@ -58,7 +72,36 @@ The limits are rules of thumb. They are settings, and the rules table says so.
 | MACH-HOLE-SLANTED | hole starts on a face that is not square to its axis | costly |
 | MACH-STOCK, MACH-TRAVEL | part larger than stock or machine travel | will fail |
 
-Texts, fixes with their trade-offs and sources are in `data/machinability/rules.json`. The sources are named by book and chapter; the page numbers are not yet checked (`source_checked: false`).
+Texts, fixes with their trade-offs and sources are in `data/machinability/rules.json`. The sources are named by book, edition and topic, with the printed page of each book (CamCraftLabs#164).
+
+### Checking the sources (CamCraftLabs#97 item 5)
+
+Thirteen rules cite a book; MACH-STOCK and MACH-TRAVEL are our own rules and cite none. The pages must be read from the book itself, not from memory or a search. For each rule:
+
+1. Find the topic named in `source` in that book and edition.
+2. Write the page of each book in `pages`, in the order of the books in `source` (books are separated by `; `). Write the page as the book prints it, for example `"312"` or `"5.47"`. If `source` does not name the edition (Machinery's Handbook), add it to `source` too.
+3. Set `source_checked` to `true`.
+4. Run `cargo test -p machinability`. The test `the_shipped_table_passes_the_source_check` fails if a checked rule has no page for one of its books, or if a page is empty.
+
+A finding then shows the book with its page (`Book, ..., p. 312`, or `pp. 868-875` for a range or a list) instead of "(page not yet checked)". The `page` number of a finding is set when the rule cites one book and its page is a plain number.
+
+| Rule id | Books in `source` | Pages | Checked |
+|---|---|---|---|
+| MACH-SHARP-CORNER | Chitale and Gupta; Bralla 2nd ed. | 179-180; 4.65, 4.67 | yes |
+| MACH-SMALL-RADIUS | Chitale and Gupta; Bralla 2nd ed. | 179, 181; 4.65, 4.68-4.69 | yes |
+| MACH-UNDERCUT | Chitale and Gupta; Boothroyd and Knight 2nd ed. | 176, 178; 417, 419 | yes |
+| MACH-SETUPS | Chitale and Gupta; Bralla 2nd ed. | 180-181; 4.5, 4.7 | yes |
+| MACH-DEEP-NARROW | Davim (ed.), ch. 8; Bralla 2nd ed. | 234; 4.6-4.7, 4.69-4.70 | yes |
+| MACH-DEEP-RADIUS | Davim (ed.), ch. 8; Bralla 2nd ed. | 234; 4.6-4.7, 4.68-4.69 | yes |
+| MACH-THIN-WALL | Chitale and Gupta; Bralla 2nd ed. | 176; 4.6-4.7 | yes |
+| MACH-SMALL-FEATURE | Chitale and Gupta; Machinery's Handbook 29th ed.; Bralla 2nd ed. | 179, 181; 816, 1122-1123; 4.65, 4.68-4.69, 8.108 | yes |
+| MACH-THIN-CYL-WALL | Chitale and Gupta; Altintas 2nd ed.; Bralla 2nd ed. | 176; 130; 4.6-4.7 | yes |
+| MACH-HOLE-DEEP | Machinery's Handbook 29th ed.; Bralla 2nd ed. | 1064; 4.47, 4.50, 4.56 | yes |
+| MACH-HOLE-SIZE | Machinery's Handbook 29th ed.; Bralla 2nd ed. | 868-875; 4.49, 4.53 | yes |
+| MACH-HOLE-FLAT-BOTTOM | Machinery's Handbook 29th ed. | 867 | yes |
+| MACH-HOLE-SLANTED | Machinery's Handbook 29th ed.; Bralla 2nd ed. | 1125; 4.49 | yes |
+
+CamCraftLabs#164 replaced Bralla (*Design for Manufacturability Handbook*) and Boothroyd and Knight (*Fundamentals of Machining and Machine Tools*), which were not in the library then, with books that state the same guideline (`docs/decisions/164-rule-pages.md`). CamCraftLabs#190 adds the two books back, read from the library copies, next to those substitutes: Bralla 2nd ed. (McGraw-Hill, 1999; pages are printed as chapter.page, for example `4.50`) and Boothroyd and Knight 2nd ed. (Marcel Dekker, 1989). The numbers each book gives, and the one threshold that changed (`max_hole_ratio` from 5 to 3), are in `docs/decisions/190-library-pages.md`.
 
 ## Score
 
@@ -85,10 +128,12 @@ Texts, fixes with their trade-offs and sources are in `data/machinability/rules.
 
 The first eight parts are made again in SolidCraft: `tools/solidcraft-parts/*.json` are command scripts for `solidcraft-cli run` (the same part as `make_parts.py`, with the same note), and `tools/solidcraft-parts/make.sh` stores their STEP and reader output as `data/machinability/solidcraft/<name>.{step,brep.json}` (SolidCraft on PATH or `SOLIDCRAFT=<command>`; the reader as above). The same parts are saved as designs too (`make.sh` writes `tools/solidcraft-parts/designs/<name>.sc` with `run <script>.json --save`; the design zip stores SolidCraft's model cache, whose measured times and build ids change from run to run, so the STEP is the gate). `cargo test -p machinability` checks that stored output against the same `expected.json` findings in every CI; the scripts and the designs were checked to write byte-identical STEP under SolidCraft 0.57.0.
 
+`small_features` and `thin_tube` have command scripts too (`tools/solidcraft-parts/{small_features,thin_tube}.json`, the same parts as `make_parts_plain.py`). Their stored SolidCraft output is not made yet: `sh tools/solidcraft-parts/make.sh small_features thin_tube` writes it (with no names, `make.sh` makes every part), and then the two names leave `AWAITING_OUTPUT` in `crates/machinability/tests/solidcraft.rs`. `every_test_part_has_its_solidcraft_files` fails when a part in `expected.json` has no command script, or no stored STEP, reader output or design while it is not on that list, or has them while it still is.
+
 A feature that is narrower than the smallest tool has walls that the tool cannot get beside, so it is reported once as MACH-SMALL-FEATURE and not also as MACH-UNDERCUT. The smallest tool is the setting `tool_min_radius`; to engrave with a smaller tool, lower it (`--tool-min-radius 0.2`).
 
-Tests: `cargo test -p machinability` (parts from the stored reader output, the SolidCraft parts from their stored output, settings, MCP; `tests/solidcraft_stub.rs` pins the SolidCraft argument contract, the bytes, the temp-file cleanup and the failure error in every CI, with stand-in commands and no SolidCraft or Docker). `MACHINABILITY_DOCKER_TESTS=1 cargo test -p machinability --test step_reader` runs the STEP files through the container. `MACHINABILITY_SOLIDCRAFT_TESTS=1 cargo test -p machinability --test solidcraft` runs the command scripts and the eight designs through `reader::load` (plus one part under the `.solidcraft` extension) through SolidCraft headless and a fresh read (it skips with a message when the variable is not `1`: SolidCraft is a desktop program CI does not have).
+Tests: `cargo test -p machinability` (parts from the stored reader output, the SolidCraft parts from their stored output, settings, MCP; `tests/solidcraft_stub.rs` pins the SolidCraft argument contract, the bytes, the temp-file cleanup and the failure error in every CI, with stand-in commands and no SolidCraft or Docker). `MACHINABILITY_DOCKER_TESTS=1 cargo test -p machinability --test step_reader` runs the STEP files through the container. `MACHINABILITY_SOLIDCRAFT_TESTS=1 cargo test -p machinability --test solidcraft` runs the command scripts (a part still on `AWAITING_OUTPUT` is checked only against its expected findings) and the stored designs through `reader::load` (plus one part under the `.solidcraft` extension) through SolidCraft headless and a fresh read (it skips with a message when the variable is not `1`: SolidCraft is a desktop program CI does not have).
 
 ## Limits
 
-Reachability is by point probes on a mesh, not by a swept tool, so it is a screen, not a proof: it does not model tool length, holder collision or tool diameter beyond the smallest-radius clearance beside walls. Small features are found on pocket and slot floors that a tool direction reaches (a groove or text stroke that has a wall on both sides); a narrow rib or pin is judged by MACH-THIN-WALL, and a narrow round feature by the hole and radius rules. Thin round walls are found around a full round bore (a tube, or a boss with a hole) when the outside is a coaxial cylinder; a thin wall of a part that is not round is MACH-THIN-WALL. The picture is drawn far to near without exact hidden-surface removal, and there is no interactive 3D page that takes a dropped file yet.
+Reachability is by point probes on a mesh, not by a swept tool, so it is a screen, not a proof: it does not model tool length, holder collision or tool diameter beyond the smallest-radius clearance beside walls. Small features are found on pocket and slot floors that a tool direction reaches (a groove or text stroke that has a wall on both sides); a narrow rib or pin is judged by MACH-THIN-WALL, and a narrow round feature by the hole and radius rules. Thin round walls are found around a full round bore (a tube, or a boss with a hole) when the outside is a coaxial cylinder; a thin wall of a part that is not round is MACH-THIN-WALL. The SVG picture is drawn far to near without exact hidden-surface removal (the web page has a depth-tested 3D view). The web page reads cone, sphere, torus and freeform faces with a numeric mesh that no test part pins yet, and does not assemble parts that a STEP assembly places by a transform.

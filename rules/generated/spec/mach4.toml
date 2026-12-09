@@ -1,0 +1,141 @@
+# Spec for the generated rule file rules/generated/mach4.toml (CamCraftLabs#125).
+# The checks are the reviewed hand-written rules of rules/mach4.toml, option for
+# option; each rule cites the verified ncfacts claims of data/ncfacts/mach4.jsonl
+# it rests on. The faulty program is the negative test of the claim: it is the
+# program that should cause the error, and the rule must fire on it.
+
+control = "mach4"
+title = "Mach4 (mill, generated from ncfacts)"
+
+[docs]
+"Mach4 CNC Controller Mill Programming Guide (Newfangled Solutions)" = "Mach4 Mill Programming Guide"
+
+[[rule]]
+id = "MACH4-01"
+predicate = "claims"
+page = 17
+claims = [
+  { subject = "G04", qualifier = "mill", predicate = "requires_word", object = "P, X, or U", page = 17 },
+]
+check = { kind = "requires_word", triggers = ["G04"], any_of = ["P", "X", "U"] }
+why = "A dwell G4 needs its time in a P, X or U word."
+clean = "G4 P0.5\n"
+fault = "G4\n"
+
+[[rule]]
+id = "MACH4-02"
+predicate = "claims"
+page = 17
+claims = [
+  { subject = "G04", qualifier = "mill", predicate = "same_block", object = "no other G code allowed in that block", page = 17 },
+]
+check = { kind = "only_g_code", codes = ["G04"] }
+why = "A dwell G4 may not share its block with another G code."
+clean = "G4 P0.5\n"
+fault = "G4 P0.5 G90\n"
+
+[[rule]]
+id = "MACH4-03"
+predicate = "claims"
+page = 45
+claims = [
+  { subject = "G54.1", predicate = "requires_word", object = "P", page = 45 },
+]
+check = { kind = "requires_word", triggers = ["G54.1"], any_of = ["P"] }
+why = "G54.1 selects an extra fixture offset by number, so it needs a P word."
+clean = "G54.1 P1\n"
+fault = "G54.1\n"
+
+[[rule]]
+id = "MACH4-04"
+predicate = "claims"
+page = 47
+claims = [
+  { subject = "G65", predicate = "requires_word", object = "P", page = 47 },
+  { subject = "G66", predicate = "requires_word", object = "P", page = 48 },
+]
+check = { kind = "requires_word", triggers = ["G65", "G66"], any_of = ["P"] }
+why = "A macro call G65 or modal macro call G66 names the macro program number in a P word."
+clean = "G65 P100\n"
+fault = "G65\n"
+
+[[rule]]
+id = "MACH4-05"
+predicate = "claims"
+page = 86
+claims = [
+  { subject = "M98", predicate = "requires_word", object = "P", page = 86 },
+]
+check = { kind = "requires_word", triggers = ["M98"], any_of = ["P"] }
+why = "A subprogram call M98 names the subprogram number in a P word."
+clean = "M98 P4\n"
+fault = "M98\n"
+
+[[rule]]
+id = "MACH4-06"
+predicate = "claims"
+page = 84
+claims = [
+  { subject = "M62", predicate = "requires_word", object = "P", page = 84 },
+  { subject = "M63", predicate = "requires_word", object = "P", page = 84 },
+  { subject = "M64", predicate = "requires_word", object = "P", page = 84 },
+  { subject = "M65", predicate = "requires_word", object = "P", page = 85 },
+]
+check = { kind = "requires_word", triggers = ["M62", "M63", "M64", "M65"], any_of = ["P"] }
+why = "The output codes M62 to M65 take the zero-based output number in a P word."
+clean = "M62 P0\n"
+fault = "M62\n"
+
+[[rule]]
+id = "MACH4-07"
+predicate = "claims"
+page = 15
+claims = [
+  { subject = "G02", predicate = "conflicts_with", object = "radius R and centre offsets I/J/K in the same block", page = 15 },
+  { subject = "G03", predicate = "conflicts_with", object = "radius R and centre offsets I/J/K in the same block", page = 15 },
+]
+check = { kind = "words_together", triggers = ["G02", "G03"], first = ["R"], second = ["I", "J", "K"] }
+why = "An arc is written with a radius R or with centre offsets I/J/K, not with both."
+clean = "G2 X1. Y1. R0.5\n"
+fault = "G2 X1. Y1. R0.5 I0.5 J0\n"
+
+[[rule]]
+id = "MACH4-08"
+predicate = "claims"
+page = 54
+claims = [
+  { subject = "G93", predicate = "same_block", object = "F word required in every feed move block", page = 54 },
+  { subject = "G01", predicate = "same_block", object = "F word required in every feed move block while G93 is active", page = 54 },
+  { subject = "G02", predicate = "same_block", object = "F word required in every feed move block while G93 is active", page = 54 },
+  { subject = "G03", predicate = "same_block", object = "F word required in every feed move block while G93 is active", page = 54 },
+]
+check = { kind = "requires_word", triggers = ["G01", "G02", "G03"], when = "motion", any_of = ["F"], state = "inverse_time" }
+why = "With inverse time feed G93 the feed word is not modal: every feed move block has its own F."
+clean = "G93\nG1 X1. F10.\n"
+fault = "G93\nG1 X1.\n"
+
+[[rule]]
+id = "MACH4-09"
+predicate = "claims"
+page = 10
+claims = [
+  { subject = "block", predicate = "same_block", object = "at most one M code per block", page = 10 },
+]
+check = { kind = "max_per_block", letter = "M", max = 1 }
+why = "A block holds at most one M code."
+clean = "M3\n"
+fault = "M3 M8\n"
+
+# Warning, as in the hand-written file: the manual says G11 "should" stand alone.
+[[rule]]
+id = "MACH4-10"
+predicate = "claims"
+page = 30
+severity = "warning"
+claims = [
+  { subject = "G11", predicate = "same_block", object = "should be specified on its own line", page = 30 },
+]
+check = { kind = "only_g_code", codes = ["G11"] }
+why = "G11, which ends a multi-line G10 data block, is meant to stand alone in its block."
+clean = "G11\n"
+fault = "G90 G11\n"

@@ -1,5 +1,6 @@
-# nc-lint lane (CamCraftLabs#7): lints every posted program of NeoTech/Camcraft
-# (goldens and catalog) with the rule set of its post family, every night
+# nc-lint lane (CamCraftLabs#7, #125): lints every posted program of
+# NeoTech/Camcraft (goldens and catalog) with the generated rule set of its post
+# family from rules/generated, every night
 # against CamCraft `main`. The lint job is the gate; the rs274 read-back job is
 # non-blocking. CamCraft is cloned read-only (sparse, no credentials kept).
 name: nc-lint lane
@@ -41,23 +42,11 @@ jobs:
             crates/app/tests/golden/nc
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo build --release
-      - name: Lint CamCraft goldens and catalog, with seeded faults
-        run: |
-          label="NeoTech/Camcraft $CAMCRAFT_REF @ $(git -C camcraft rev-parse --short HEAD)"
-          target/release/nc-lint lane camcraft --faults lane/seeded-faults.toml \
-            --faults lane/seeded-faults-controls.toml \
-            --faults lane/seeded-faults-mach4.toml \
-            --faults lane/seeded-faults-sinumerik.toml \
-            --faults lane/seeded-faults-grblhal.toml \
-            --faults lane/seeded-faults-tinyg.toml \
-            --faults lane/seeded-faults-heidenhain.toml \
-            --faults lane/seeded-faults-sinumerik-810m.toml \
-            --report lane-report.md --label "$label"
-      - name: Lint CamCraft goldens and catalog with the rules generated from ncfacts (CamCraftLabs#8)
+      - name: Lint CamCraft goldens and catalog with the rules generated from ncfacts
         run: |
           label="NeoTech/Camcraft $CAMCRAFT_REF @ $(git -C camcraft rev-parse --short HEAD)"
           target/release/nc-lint lane camcraft --partial --rules-dir rules/generated \
-            --report lane-report-generated.md --label "$label"
+            --report lane-report.md --label "$label"
       - name: Generated rules are fresh and no fact has drifted
         run: |
           for s in rules/generated/spec/*.toml; do
@@ -65,7 +54,7 @@ jobs:
             target/release/nc-lint gen rules/generated/spec/$c.toml --check rules/generated/$c.toml
             target/release/nc-lint drift --rules rules/generated/$c.toml
           done
-      - name: A seeded fault in a copy of a golden fails the lane
+      - name: A seeded fault in a copy of a golden fails the generated lane
         run: |
           mkdir -p faulty/crates/app/tests/golden faulty/examples
           cp -r camcraft/crates/app/tests/golden/nc faulty/crates/app/tests/golden/
@@ -73,7 +62,7 @@ jobs:
           f=faulty/crates/app/tests/golden/nc/drill_peck.nc
           sed -i 's/^\(G73 .*\) Q18\. /\1 /' "$f"
           grep -q '^G73 X20\. Y10\. Z-24\. R0\. F60\.' "$f" || { echo "fault not applied"; exit 1; }
-          if target/release/nc-lint lane faulty > faulty-run.txt; then
+          if target/release/nc-lint lane faulty --partial --rules-dir rules/generated > faulty-run.txt; then
             cat faulty-run.txt; echo "the lane passed on a faulty golden"; exit 1
           fi
           cat faulty-run.txt
@@ -84,7 +73,6 @@ jobs:
           name: nclint-lane-report
           path: |
             lane-report.md
-            lane-report-generated.md
             faulty-run.txt
           if-no-files-found: ignore
 
