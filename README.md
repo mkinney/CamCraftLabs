@@ -11,7 +11,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`findings`](#findings-shared-form) | The one report form that all tools share | nc-lint, cl-check, machinability and the formula checks emit it. Open (CamCraftLabs#34): nc-lint guidance (why, impact, suggest) exists for 2 of 9 hand-written rule sets (FANUC 0i-F, Haas NGC); grbl, grblhal, linuxcnc, mach4, sinumerik-840d, tinyg and tormach-pathpilot (98 rules) and the generated `rules/generated/linuxcnc.toml` (10 rules) still print "no guidance written yet" (108 rules in all); the review-tui and web pages read the JSON form (CamCraftLabs#31, #27) |
 | [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | Merged: 96 controls. More controls and the merge tools remain (CamCraftLabs#2) |
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | In review ([PR #106](https://github.com/mkinney/CamCraftLabs/pull/106); CamCraftLabs#6) |
-| [`camcraft-audit`](#camcraft-audit) | An MCP server that audits posted programs, saved projects and toolpaths | `audit_nc`, `audit_project` (28 rules) and `audit_toolpath` built, in review; headless run against a build recorded (CamCraftLabs#19). A recorded run inside a real CamCraft waits for CamCraft's external-server wiring |
+| [`camcraft-audit`](#camcraft-audit) | An MCP server that audits posted programs, saved projects and toolpaths | `audit_nc`, `audit_project` (28 rules) and `audit_toolpath` built, in review; headless run against a build and the toolpath run over the pilot containers recorded (CamCraftLabs#19). A recorded run inside a real CamCraft waits for CamCraft's external-server wiring |
 | [`nc-sim`](#nc-sim) | Data-driven simulator of an NC control; first machine Tormach 770MX | Step 1 merged. Steps 2 to 5 remain (CamCraftLabs#46) |
 | [`cl-check`](#cl-check) | Independent gouge check of 3-axis toolpaths | Pilot merged ([report](docs/clcheck-report.md)). Tilt-head 3+2 indexed OpenCAMLib lane and lathe (`cl-check lathe`) merged (CamCraftLabs#22). Simultaneous 4/5-axis (`cl-check multiaxis`, parry3d): first slice merged; catalog cases, project shapes, triage, table-table proof, seeded faults and the fold-in crate `camcraft-clcheck` in review (CamCraftLabs#23, #95) |
 | [`offset-check`](#offset-check) | Independent check of CamCraft's 2D offsets against Clipper2 and i_overlay | Slot case, hard cases, seeded faults and first-part pocket merged; all `2d/*` catalog cases, sketch fixtures and the shared findings form in review (CamCraftLabs#24) |
@@ -23,8 +23,8 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`review-card`, `review-tui`](#review-card-and-review-tui) | Evidence card of a CamCraft PR and a terminal UI for merge decisions | Part 1 and a dry-run TUI merged (CamCraftLabs#31) |
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked) | Live: [craftydevs.org/camcraft/labs/support/](https://craftydevs.org/camcraft/labs/support/) (evaluation build; CamCraftLabs#39, CamCraftLabs#88) |
 | [`support-status`](#support-status) | Where each post and machine stands, and how a user can help | Merged, part of the support page (CamCraftLabs#40) |
-| [`discord-bot`](#discord-bot) | Slash commands on Discord for the merged tools | All eight commands built, with the attachment download and a job queue; tested on this computer, not deployed: no Discord application exists yet (CamCraftLabs#44) |
-| [`graphify-import`](#graphify-import) | Reads a local graphify code graph and links ncfacts to the code that names them | Reader, linker and queries (`emits`, `touches`); kb links remain (CamCraftLabs#58) |
+| [`discord-bot`](#discord-bot) | Slash commands on Discord for the merged tools | All nine commands built, with the attachment download and a job queue; tested on this computer, not deployed: no Discord application exists yet (CamCraftLabs#44) |
+| [`graphify-import`](#graphify-import) | Reads a local graphify code graph and links ncfacts, and the documents of a local kb, to the code that names them | Reader, linker, queries (`emits`, `touches`) and kb links (CamCraftLabs#58) |
 | [`camcraft-nclint`, `camcraft-ncfacts`](docs/fold-in.md) | The fold-in form of `nc-lint` and `ncfacts`: two libraries that are copied into CamCraft's `crates/`, and a CI job that does the copy into a CamCraft clone and runs check, clippy and tests there | Merged when PR for CamCraftLabs#10 lands; see the [fold-in guide](docs/fold-in.md) |
 | [Model ranking by swarm role](docs/models/2026-12-06/README.md) | Which model fits which CamCraft swarm role: score 0-100, cost and time per task for 16 models in 9 roles, a recommended model and a cheap alternative per role, local models, and a [method](docs/models/2026-12-06/method.md) with scripts to rerun it. Information for choosing models, not a trust rule | Published 2026-12-06 (CamCraftLabs#61) |
 
@@ -145,7 +145,7 @@ Facts are in `data/ncfacts/<control>.jsonl`, one fact for each line, for 96 cont
 
 ### camcraft-audit
 
-An MCP server (stdio) that audits a posted program (`audit_nc`), a saved `.camproj` with its posted program (`audit_project`, 28 rules: tools, operations, setup, feeds and speeds, documentation, posted output) or a toolpath (`audit_toolpath`, over cl-check), and answers in the shared findings form (rule list in the guide). Setup in CamCraft and the headless run: [docs/camcraft-audit.md](docs/camcraft-audit.md).
+An MCP server (stdio) that audits a posted program (`audit_nc`), a saved `.camproj` with its posted program (`audit_project`, 28 rules: tools, operations, setup, feeds and speeds, documentation, posted output) or a toolpath (`audit_toolpath`, over cl-check), and answers in the shared findings form (rule list in the guide). Setup in CamCraft, the headless run and the recorded toolpath run: [docs/camcraft-audit.md](docs/camcraft-audit.md).
 
 ```sh
 cargo build --release -p camcraft-audit
@@ -253,10 +253,10 @@ An HTTP interactions endpoint for a Discord bot (no gateway connection). It chec
 |---|---|---|---|
 | `/support <post> [feature]` | Support tier by feature, the nc-lint check (not a tier), the stage and the open help asks | CamCraftLabs#39 (first slice merged, issue open), CamCraftLabs#40 (closed) | Ready |
 | `/ncfact <control> <code>` | Cited facts for a G or M code (document and page) | ncfacts (CamCraftLabs#32, closed) | Ready |
-| `/formula <name> ...` | Scallop height and stepover, chip thinning, rpm, feed, with the source | CamCraftLabs#20 (formulas crate merged, issue open) | Ready |
-| `/nclint <file> <control>` | Lints an attached program; findings in the CamCraftLabs#34 form; the file is not kept | nc-lint, CamCraftLabs#34 (form merged, issue open) | Ready |
+| `/formula <name> ...` | Scallop height and stepover, chip thinning, rpm, feed, with the source | CamCraftLabs#20 (formulas crate merged, closed) | Ready |
+| `/nclint <file> <control>` | Lints an attached program; findings in the CamCraftLabs#34 form; the file is not kept | nc-lint, CamCraftLabs#34 (form merged, closed) | Ready |
 | `/helpwanted [type] [capability] [control]` | Open help asks that match, with the time each takes | CamCraftLabs#40 (closed) | Ready |
-| `/report [post] [feature]`, `/ican-help [control]` | A link to the report form or the "I can help" form, with the pick lists filled in | CamCraftLabs#39, CamCraftLabs#40 | Ready |
+| `/report [post] [feature]`, `/ican-help [control]` | A link to the report form or the "I can help" form, with the pick lists filled in | CamCraftLabs#39 (issue open), CamCraftLabs#40 (closed) | Ready |
 | `/machinability <file>` | Score and findings for an attached STEP part (`.solidcraft` is not read yet); answers "working", then the result | CamCraftLabs#33 (first check set merged, issue open) | Ready; needs the STEP reader container on the host |
 | `/audit <file>` | Project review of an attached `.camproj`; answers "working", then the result | CamCraftLabs#19 (project checks merged, issue open) | Ready |
 
@@ -298,6 +298,7 @@ cargo run -p graphify-import -- check <graphify-out>
 cargo run -p graphify-import -- link --graph <graphify-out> --facts data/ncfacts [--control haas-ngc-mill]
 cargo run -p graphify-import -- emits G83 --graph <graphify-out> --facts data/ncfacts   # which code names this fact
 cargo run -p graphify-import -- touches <node-id|label> --graph <graphify-out> --facts data/ncfacts   # which facts this node names
+cargo run -p graphify-import -- kb --graph <graphify-out> --kb <kb-dir>   # which code nodes the documents of a local kb name
 ```
 
 ## Words and acronyms
@@ -316,7 +317,7 @@ cargo run -p graphify-import -- touches <node-id|label> --graph <graphify-out> -
 | Golden | A stored, reviewed output file that a test compares with new output |
 | Gouge | A cut into the finished part that should not happen |
 | GPL, LGPL | Copyleft open-source licences: code under them that is copied or linked brings their terms with it. We only run such tools as separate programs |
-| graphify | A tool that builds a graph of a code repository (files, functions, calls, concepts) in a local `graphify-out/` folder. `graphify-import` reads that graph and links it to ncfacts and, later, to a kb. The graph is local input, never published |
+| graphify | A tool that builds a graph of a code repository (files, functions, calls, concepts) in a local `graphify-out/` folder. `graphify-import` reads that graph and links it to ncfacts and to the documents of a local kb. The graph is local input, never published |
 | kb | A library of manuals and other documents with search, from which ncfacts are taken. A user's own kb stays on the user's computer |
 | MCP | Model Context Protocol: the interface that agents use to drive CamCraft without its window |
 | MSRV | Minimum supported Rust version (1.95, the same as CamCraft) |

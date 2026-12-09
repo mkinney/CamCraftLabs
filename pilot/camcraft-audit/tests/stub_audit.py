@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""A stub `camcraft-audit mcp` for the driver's unit tests: canned findings,
-every call appended to `STUB_LOG`. `STUB_AUDIT_MODE=error` makes both tools
-fail, so the driver's failure path is exercised."""
+"""A stub `camcraft-audit mcp` for the drivers' unit tests: canned findings,
+every call appended to `STUB_LOG`. `STUB_AUDIT_MODE=error` makes every tool
+fail, so the drivers' failure path is exercised."""
 
 import json
 import os
@@ -21,6 +21,8 @@ FINDINGS = {
                  "what": "stub nc finding"},
     "audit_project": {"rule_id": "STUB-PRJ-01", "severity": "will_fail",
                       "what": "stub project finding"},
+    "audit_toolpath": {"rule_id": "STUB-TP-01", "severity": "will_fail",
+                       "what": "stub toolpath finding"},
 }
 
 
@@ -48,7 +50,13 @@ def main():
                           "isError": True}
             else:
                 f = dict(FINDINGS.get(name, {}))
-                f["location"] = {"file": arguments.get("path", ""), "line": 3}
+                if name == "audit_toolpath":
+                    # The toolpath finding names the program the case posted;
+                    # the stub reports the checkout's absolute path and the
+                    # driver must record it relative to the root, never absolute.
+                    f["location"] = {"file": arguments.get("camcraft", ""), "line": 3}
+                else:
+                    f["location"] = {"file": arguments.get("path", ""), "line": 3}
                 # A posted finding's source names the program the project
                 # posted (as the real server does); the driver must record
                 # it relative to the work directory, never absolute.
