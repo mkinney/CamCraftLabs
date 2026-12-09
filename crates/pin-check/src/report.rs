@@ -223,17 +223,24 @@ pub fn replay_table(reports: &[PrReport]) -> String {
     lines.push(String::new());
     lines.push("## Summary".to_string());
     lines.push(String::new());
-    let mut order = vec![
+    // All result kinds are listed, counts included: a replay with none of a
+    // kind says so instead of hiding it.
+    let order = [
         Outcome::FailsOnParent,
         Outcome::PassesOnParent,
         Outcome::DoesNotCompile,
         Outcome::NeedsLook,
-        Outcome::NotRun,
     ];
-    order.retain(|o| reports.iter().any(|r| r.outcome == *o));
     for o in &order {
         let n = reports.iter().filter(|r| &r.outcome == o).count();
         lines.push(format!("- {} — {} PR(s)", o.show(), n));
+    }
+    let not_run = reports
+        .iter()
+        .filter(|r| r.outcome == Outcome::NotRun)
+        .count();
+    if not_run > 0 {
+        lines.push(format!("- {} — {} PR(s)", Outcome::NotRun.show(), not_run));
     }
     lines.join("\n") + "\n"
 }
@@ -316,6 +323,17 @@ mod tests {
         assert!(table.contains("## Summary"));
         assert!(table.contains("mazak_refuses FAILED"));
         assert!(table.contains("mazak_posts ok"));
+    }
+
+    #[test]
+    fn summary_lists_every_result_kind_even_at_zero() {
+        let table = replay_table(&[report(Outcome::FailsOnParent)]);
+        let summary = table.split_once("## Summary").unwrap().1;
+        assert!(summary.contains("fails on the parent (good) — 1 PR(s)"));
+        assert!(summary.contains("passes on the parent (does not pin) — 0 PR(s)"));
+        assert!(summary.contains("does not compile on the parent (needs a human look) — 0 PR(s)"));
+        assert!(summary.contains("needs a human look — 0 PR(s)"));
+        assert!(!summary.contains("not run"));
     }
 
     #[test]

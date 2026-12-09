@@ -74,6 +74,8 @@ The set ([`pin-check/replay-prs.txt`](../pin-check/replay-prs.txt)): ten merged 
 ## Summary
 
 - fails on the parent (good) — 8 PR(s)
+- passes on the parent (does not pin) — 0 PR(s)
 - does not compile on the parent (needs a human look) — 2 PR(s)
+- needs a human look — 0 PR(s)
 
 **What the replay shows.** Eight of the ten pin their fix: the new tests fail on the base commit. None of the ten passes on the parent — no fix PR in the sample ships a test that does not pin, which matches CamCraft's red-main discipline (a fix lands with its failing test). The two human-look results are honest cases of the third kind: in PR #4805 the test change touches a shared helper whose new form calls the fix's changed `cell_rect` signature, and in PR #5808 the new tests read `ReachStats` fields (`max_raw`, `raw_sum`) the fix adds; a person confirms both test the right layer. PR #3221 needed its golden fixture applied with the test file: on the base golden alone the test would have compared against pre-fix output.
