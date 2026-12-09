@@ -128,14 +128,14 @@ deep_hole.step: score 90 (easy), 1 setup(s) +Z
 deep_hole.step, hole D4.00 at (0.0, 0.0, 18.0): costly [MACH-HOLE-DEEP] Deep hole: D4.00 hole, 24.0 mm deep
     why: A twist drill gets harder to use as the depth grows: chips do not leave, coolant does not arrive and the drill wanders. Beyond about 5 diameters the drill must be pecked, and far beyond 10 a special drill is used.
     measured: depth 6.0 x diameter; limit: 5 x
-    source: Machinery's Handbook (Industrial Press): drilling, depth to diameter ratio (page not yet checked)
+    source: Machinery's Handbook (29th ed., Industrial Press, 2012): drilling difficulties, peck feed for deep holes, p. 1064
     suggestion 1: Make the hole shorter or larger in diameter.
         trade-off: The shape changes.
 ```
 
 In the browser: `sh crates/machinability-web/build.sh` builds a static page (WebAssembly, no container) where you drop a STEP file and get the same findings with a 3D view; the file stays on your computer ([docs/machinability.md](docs/machinability.md#in-the-browser), CamCraftLabs#97).
 
-Rules, settings, score and test parts: [`docs/machinability.md`](docs/machinability.md). Not done yet: the page numbers of the rule sources, which need the owner's books (CamCraftLabs#97 item 5).
+Rules, settings, score and test parts: [`docs/machinability.md`](docs/machinability.md).
 
 Rules can also be generated from verified `ncfacts` claims (CamCraftLabs#8, #125): `nc-lint gen rules/generated/spec/<control>.toml > rules/generated/<control>.toml` writes them, each rule keeps the claims it comes from, and `nc-lint drift --rules rules/generated/<control>.toml` fails when a claim is gone or changed. The generated sets now cover all 140 rules of the 11 controls; the former hand-written files remain as empty pointers. See `docs/decisions/8-rules-from-ncfacts*.md` and `docs/decisions/125-generated-sets-beyond-pilot.md`.
 

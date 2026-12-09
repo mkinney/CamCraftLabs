@@ -128,6 +128,16 @@ fn the_document_shows_the_pages_once_checked() {
     );
     assert_eq!(two.rules["R"].page(), None, "two books have no single page");
 
+    let range = rule("A, B: c", true, r#"["868-875"]"#);
+    assert_eq!(range.rules["R"].document(), "A, B: c, pp. 868-875");
+    assert_eq!(
+        range.rules["R"].page(),
+        None,
+        "a page range is not one page"
+    );
+    let list = rule("A, B: c", true, r#"["179, 181"]"#);
+    assert_eq!(list.rules["R"].document(), "A, B: c, pp. 179, 181");
+
     let own = rule("Own rule: the part must fit", true, "[]");
     assert_eq!(own.rules["R"].document(), "Own rule: the part must fit");
 }

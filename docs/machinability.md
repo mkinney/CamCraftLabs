@@ -72,7 +72,7 @@ The limits are rules of thumb. They are settings, and the rules table says so.
 | MACH-HOLE-SLANTED | hole starts on a face that is not square to its axis | costly |
 | MACH-STOCK, MACH-TRAVEL | part larger than stock or machine travel | will fail |
 
-Texts, fixes with their trade-offs and sources are in `data/machinability/rules.json`. The sources are named by book and chapter; the page numbers are not yet checked (`source_checked: false`).
+Texts, fixes with their trade-offs and sources are in `data/machinability/rules.json`. The sources are named by book, edition and topic, with the printed page of each book (CamCraftLabs#164).
 
 ### Checking the sources (CamCraftLabs#97 item 5)
 
@@ -83,23 +83,25 @@ Thirteen rules cite a book; MACH-STOCK and MACH-TRAVEL are our own rules and cit
 3. Set `source_checked` to `true`.
 4. Run `cargo test -p machinability`. The test `the_shipped_table_passes_the_source_check` fails if a checked rule has no page for one of its books, or if a page is empty.
 
-A finding then shows the book with its page (`Bralla, ..., p. 312`) instead of "(page not yet checked)". The `page` number of a finding is set when the rule cites one book and its page is a plain number.
+A finding then shows the book with its page (`Book, ..., p. 312`, or `pp. 868-875` for a range or a list) instead of "(page not yet checked)". The `page` number of a finding is set when the rule cites one book and its page is a plain number.
 
-| Rule id | Books in `source` |
-|---|---|
-| MACH-SHARP-CORNER | Bralla |
-| MACH-SMALL-RADIUS | Bralla |
-| MACH-UNDERCUT | Boothroyd and Knight |
-| MACH-SETUPS | Bralla |
-| MACH-DEEP-NARROW | Bralla |
-| MACH-DEEP-RADIUS | Bralla |
-| MACH-THIN-WALL | Bralla |
-| MACH-SMALL-FEATURE | Bralla; Machinery's Handbook |
-| MACH-THIN-CYL-WALL | Bralla; Altintas |
-| MACH-HOLE-DEEP | Machinery's Handbook |
-| MACH-HOLE-SIZE | Machinery's Handbook |
-| MACH-HOLE-FLAT-BOTTOM | Machinery's Handbook |
-| MACH-HOLE-SLANTED | Machinery's Handbook |
+| Rule id | Books in `source` | Pages | Checked |
+|---|---|---|---|
+| MACH-SHARP-CORNER | Chitale and Gupta (for Bralla) | 179-180 | yes |
+| MACH-SMALL-RADIUS | Chitale and Gupta (for Bralla) | 179, 181 | yes |
+| MACH-UNDERCUT | Chitale and Gupta (for Boothroyd and Knight) | 176, 178 | yes |
+| MACH-SETUPS | Chitale and Gupta (for Bralla) | 180-181 | yes |
+| MACH-DEEP-NARROW | Davim (ed.), ch. 8 (for Bralla) | 234 | yes |
+| MACH-DEEP-RADIUS | Davim (ed.), ch. 8 (for Bralla) | 234 | yes |
+| MACH-THIN-WALL | Chitale and Gupta (for Bralla) | 176 | yes |
+| MACH-SMALL-FEATURE | Chitale and Gupta (for Bralla); Machinery's Handbook 29th ed. | 179, 181; 816, 1122-1123 | yes |
+| MACH-THIN-CYL-WALL | Chitale and Gupta (for Bralla); Altintas 2nd ed. | 176; 130 | yes |
+| MACH-HOLE-DEEP | Machinery's Handbook 29th ed. | 1064 | yes |
+| MACH-HOLE-SIZE | Machinery's Handbook 29th ed. | 868-875 | yes |
+| MACH-HOLE-FLAT-BOTTOM | Machinery's Handbook 29th ed. | 867 | yes |
+| MACH-HOLE-SLANTED | Machinery's Handbook 29th ed. | 1125 | yes |
+
+Bralla (Design for Manufacturability Handbook) and Boothroyd and Knight (Fundamentals of Machining and Machine Tools) are not in the library; the rules that cited them now cite a book that states the same guideline (CamCraftLabs#164, `docs/decisions/164-rule-pages.md`). Where a book gives a different number than the rule, the rule keeps its number and the decision file lists the difference.
 
 ## Score
 
