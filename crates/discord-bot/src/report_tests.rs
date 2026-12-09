@@ -89,6 +89,64 @@ fn the_real_run_reports_silver_and_fills_the_form() {
     assert!(t.chars().count() <= 2000, "{}", t.chars().count());
 }
 
+fn with_note(app: &crate::App, note: &str) -> String {
+    ask(
+        app,
+        &[
+            ("post", json!("Tormach PathPilot")),
+            ("machine", json!("Tormach 770MX")),
+            ("x", json!(REAL[0])),
+            ("y", json!(REAL[1])),
+            ("bore", json!(REAL[2])),
+            ("depth", json!(REAL[3])),
+            ("notes", json!(note)),
+        ],
+    )
+}
+
+/// The link, the human steps and the warnings are all there, and nothing was cut.
+fn assert_whole(t: &str) {
+    assert!(t.contains("/issues/new?template=support-report.yml"), "{t}");
+    assert!(t.contains("tier=Silver"), "{t}");
+    assert!(t.contains("NC software version"), "{t}");
+    assert!(t.contains("tick the box"), "{t}");
+    assert!(t.contains("intake.py"), "{t}");
+    assert!(t.contains("not a safety certificate"), "{t}");
+    assert!(t.contains("Advice, not a guarantee"), "{t}");
+    assert!(!t.contains("(cut:"), "{t}");
+    assert!(t.chars().count() <= 2000, "{}", t.chars().count());
+}
+
+#[test]
+fn a_note_of_the_longest_accepted_length_keeps_the_link_and_the_warnings() {
+    let (app, _) = app_with(b"");
+    // registry.rs accepts notes of up to 500 characters; ASCII and non-ASCII (each
+    // character percent-encodes to 6 or 9 characters in the link)
+    for note in [
+        "a".repeat(500),
+        "é".repeat(500),
+        "€".repeat(500),
+        "x ".repeat(250),
+    ] {
+        let t = with_note(&app, &note);
+        assert_whole(&t);
+        assert!(t.contains(crate::cmd_report_reply::NOTE_LEFT_OUT), "{t}");
+        assert!(!t.contains("Reporter%27s%20notes"), "{t}");
+    }
+}
+
+#[test]
+fn a_short_note_goes_into_the_link() {
+    let (app, _) = app_with(b"");
+    let t = with_note(&app, "two measurers");
+    assert_whole(&t);
+    assert!(
+        t.contains("Reporter%27s%20notes%3A%20two%20measurers"),
+        "{t}"
+    );
+    assert!(!t.contains(crate::cmd_report_reply::NOTE_LEFT_OUT), "{t}");
+}
+
 #[test]
 fn nominal_numbers_propose_gold() {
     let (app, _) = app_with(b"");

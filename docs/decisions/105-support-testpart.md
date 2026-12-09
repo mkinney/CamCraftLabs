@@ -126,6 +126,24 @@ logic.
 a different field set is an edit of `link_params` (Rust), `link_params` (Python) and
 `REPORT_JS`, with the drift test failing until all three agree.
 
+## CamCraftLabs#105 - /report keeps the link inside one Discord message
+
+**Chosen.** The bot's answer (`cmd_report_reply.rs`) puts the reporter's note in the
+link only when the whole answer stays within Discord's 2000 characters for one message.
+When it does not (a note of about 250 characters or more, or fewer non-ASCII ones, since
+the note is percent-encoded into the one-line link), the link is made without the note
+and the answer says so: the reporter adds the note in the form's Notes field. The fixed
+text after the link is shorter, to leave room.
+
+**Why.** The final review of PR #141 found that `reply::clip` cut at the last line end,
+so a long note dropped the whole link line and the warnings after it: the command
+accepted the input (notes up to 500 characters) and answered without the report link.
+
+**Dropped.** Lowering the notes limit alone: the answer with no note was already 1973
+characters, so no useful limit fits, and a non-ASCII note costs up to 12 characters each
+in the link. The link as its own message or a button: more change than this fix needs;
+left for later if the note-less link proves awkward.
+
 ## CamCraftLabs#105 - the committed reference run
 
 **Decided.** `support/testpart/reference/` commits the record of the run of

@@ -12,6 +12,7 @@ mod cmd_machinability;
 mod cmd_ncfact;
 mod cmd_nclint;
 mod cmd_report;
+mod cmd_report_reply;
 mod cmd_support;
 pub mod https;
 pub mod jobs;
@@ -167,7 +168,7 @@ impl App {
                         .as_str()
                         .or(v["member"]["user"]["username"].as_str())
                         .unwrap_or("?");
-                    cmd_report::run(&self.report, &self.help.repo, tester, opts)
+                    cmd_report_reply::run(&self.report, &self.help.repo, tester, opts)
                 }
                 "ican-help" => cmd_help::ican_help(&self.help, &self.form_controls(), opts),
                 "machinability" | "audit" => return self.heavy(name, v, opts),

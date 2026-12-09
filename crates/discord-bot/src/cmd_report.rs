@@ -12,11 +12,6 @@
 
 use std::path::Path;
 
-use serde_json::Value;
-
-use crate::cmd_help::form_link;
-use crate::reply::{ADVICE, Reply, opt_bool, opt_f64, opt_str};
-
 /// The four measurements, in the order the part, the sheet and the report state them
 /// (the same order as `ORDER` in `support/reportlib.py`).
 pub const ORDER: [&str; 4] = ["length_x", "width_y", "bore_diameter", "bore_depth"];
@@ -343,83 +338,4 @@ pub fn num(v: f64) -> String {
 /// A nominal or a band: three decimals (the same as `_fixed3` in `support/reportlib.py`).
 pub fn fixed3(v: f64) -> String {
     format!("{v:.3}")
-}
-
-/// `/report <post> <machine> <x> <y> <bore> <depth> [notes] [units]`.
-pub fn run(r: &Report, repo: &str, tester: &str, options: &[Value]) -> Reply {
-    let public = opt_bool(options, "post_to_channel");
-    let (Some(post), Some(machine)) = (opt_str(options, "post"), opt_str(options, "machine"))
-    else {
-        return Reply::new(
-            "Pick the post and the machine from the lists, and give the four measured numbers.",
-        )
-        .visible(public);
-    };
-    let Some((post_name, sha)) = r.find_post(post) else {
-        return Reply::new(format!(
-            "No post named `{post}`. Pick one from the list that appears while you type."
-        ))
-        .visible(public);
-    };
-    let Some(machine) = r.find_machine(machine) else {
-        return Reply::new(format!(
-            "`{machine}` is not a machine on the list. Pick one from the list that appears \
-             while you type; for a machine not on the list, file the full form instead."
-        ))
-        .visible(public);
-    };
-    let values: Vec<f64> = ["x", "y", "bore", "depth"]
-        .iter()
-        .filter_map(|name| opt_f64(options, name))
-        .collect();
-    if values.len() != ORDER.len() {
-        return Reply::new(
-            "Give the four measured numbers: x (length), y (width), bore (diameter) and depth.",
-        )
-        .visible(public);
-    }
-    let units = match r.units(&values, opt_str(options, "units")) {
-        Ok(u) => u,
-        Err(e) => return Reply::new(e).visible(public),
-    };
-    let g = r.grade(&values, &units);
-    let notes = r.notes_text(
-        post_name,
-        &machine.model,
-        &g,
-        opt_str(options, "notes").unwrap_or(""),
-    );
-    let params = r.link_params(machine, post_name, sha, &g, tester, &notes);
-    let fields: Vec<(&str, &str)> = params.iter().map(|(k, v)| (*k, v.as_str())).collect();
-    let link = form_link(repo, "support-report.yml", &fields);
-    let mut text = format!(
-        "**{} support test report**: {post_name} on {}, {units} program.\n",
-        r.part, machine.model
-    );
-    for row in &g.results {
-        let state = if row.in_band {
-            "in band".to_string()
-        } else {
-            format!("OUT of band by {}", num(row.deviation.abs()))
-        };
-        text.push_str(&format!(
-            "- {} {} (nominal {}, +/-{}): {state}\n",
-            row.label,
-            num(row.value),
-            fixed3(row.nominal),
-            fixed3(row.band)
-        ));
-    }
-    if !g.out.is_empty() {
-        text.push_str(&format!("Out of band: {}.\n", g.out.join(", ")));
-    }
-    text.push_str(&format!("The bands propose {}.\n", g.tier));
-    text.push_str(&format!(
-        "The report form is filled in, except the NC software version and the box: {link}\n\
-         Fill the NC software version, tick the box and submit. A person accepts each report: \
-         the accepted row goes into the support record through `support/intake.py` in a pull request.\n\
-         A tier is not a safety certificate. Do not write an e-mail address or a phone number in it.\n\
-         {ADVICE}"
-    ));
-    Reply::new(text).visible(public)
 }
