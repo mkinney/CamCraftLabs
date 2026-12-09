@@ -4,6 +4,7 @@
 /scratch
 /harness/*/Cargo.lock
 /site-out
+/support/testpart/out
 __pycache__/
 /.hy
 

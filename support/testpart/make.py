@@ -1,0 +1,323 @@
+"""One command makes the LABS-TP1 test part project and program for the shipped posts
+(CamCraftLabs#105).
+
+Provenance: our own tool for CamCraftLabs#105; the part is support/testpart/part.toml,
+the posts are data/support/posts.toml, and the post scripts are read from the CamCraft
+repository at the commit posts.toml pins, with `git archive` only (no checkout, no HEAD
+change - the pattern of crates/review-card/scripts/collect.sh). The camcraft-cli binary
+must be built from that same commit: the post code is what changes between revisions.
+CamCraft is never changed; its testdata and models are never read.
+
+    python3 -I support/testpart/make.py <camcraft-cli-binary> [options]
+      --posts NAME,NAME   only these shipped posts (default: every one)
+      --out DIR           where to write (default: support/testpart/out)
+      --camcraft GITDIR   the CamCraft git directory (default: scratch/camcraft)
+      --commit SHA        the CamCraft commit (default: the one posts.toml pins)
+      --data DIR          the data directory (default: data/support; the tests use a
+                          throwaway one with a stub CLI)
+
+For each post the unit follows the post itself: `programUnits` in the .cps says whether
+it writes inch; a post that cannot write inch gets the metric program of the same
+physical part. A refusal from CamCraft is a result, not a crash: it is recorded in the
+manifest and the run goes on. The run writes, per post, its camscript, the profile DXF,
+the project and the program, plus SETUP.md (the one-page sheet) and manifest.toml.
+Python 3.11+, standard library only.
+"""
+
+import argparse
+import hashlib
+import re
+import shutil
+import subprocess
+import sys
+import tomllib
+from datetime import date
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import profile as tp_profile  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+DATA = ROOT / "data" / "support"
+PART = Path(__file__).resolve().parent / "part.toml"
+UNIT_RE = re.compile(r'^programUnits\s*=\s*"([^"]*)"', re.M)
+
+
+class MakeError(Exception):
+    pass
+
+
+def slug(name):
+    return re.sub(r"-+", "-", re.sub(r"[^a-z0-9]+", "-", name.lower())).strip("-")
+
+
+def read_cps_units(text):
+    m = UNIT_RE.search(text)
+    if not m:
+        raise MakeError("the .cps states no programUnits")
+    return m.group(1).split()
+
+
+def units_for(supported):
+    """The unit of the program of one post: the post's own `programUnits` decides.
+
+    A post that cannot write inch gets the metric program of the same physical part;
+    CamCraft works in mm internally whatever the document unit is.
+    """
+    return "inch" if "inch" in supported else "mm"
+
+
+def sha256_file(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def extract_posts(gitdir, commit, posts, work):
+    """The .cps files of the posts at `commit`, by `git archive` only; hashes checked."""
+    files = [p["file"] for p in posts]
+    proc = subprocess.run(["git", "-C", str(gitdir), "archive", commit,
+                           *[f"assets/posts/{f}" for f in files]],
+                          capture_output=True, check=False)
+    if proc.returncode != 0:
+        raise MakeError(f"git archive failed: {proc.stderr.decode().strip()}")
+    archive = work / "posts.tar"
+    archive.write_bytes(proc.stdout)
+    shutil.unpack_archive(archive, work, "tar")
+    out = {}
+    for p in posts:
+        path = work / "assets" / "posts" / p["file"]
+        if not path.exists():
+            raise MakeError(f"{commit} has no assets/posts/{p['file']}")
+        digest = sha256_file(path)
+        if digest != p["sha256"]:
+            raise MakeError(f"assets/posts/{p['file']} at {commit} hashes to {digest[:12]}, "
+                           f"posts.toml pins {p['sha256'][:12]}: the list is older than the commit")
+        out[p["name"]] = (path, read_cps_units(path.read_text(encoding="utf-8")))
+    return out
+
+
+def camscript(part, post_name, cps_path, units, slug_name):
+    """The job script of one post, from the part definition (CamCraft's own verbs)."""
+    tool, stock = part["tool"], part["stock"]
+    face, contour, bore = part["face"], part["contour"], part["bore"]
+    dx, dy, dz = stock["mm"]
+    feed = f"{tool['feed_inch'] * 25.4:g}"
+    plunge = f"{tool['plunge_inch'] * 25.4:g}"
+    faced = f"{-face['depth_mm']:g}"                       # the faced top, from the stock top
+    bottom = f"{-(face['depth_mm'] + contour['depth_mm']):g}"
+    entry = f"{dz - face['depth_mm']:g}"                   # absolute world Z of the faced top
+    floor = f"{dz - face['depth_mm'] - bore['depth_mm']:g}"
+    radius = f"{bore['diameter_mm'] / 2:g}"
+    units_line = f'cam.call("set_units", {{ unit: "inch" }});\n' if units == "inch" else ""
+    return f"""// {part['part']['name']} support test part (CamCraftLabs#105), for the post {post_name}.
+// Generated by support/testpart/make.py from support/testpart/part.toml: do not edit.
+{units_line}cam.call("set_stock", {{ box: {{ dx: {dx:g}, dy: {dy:g}, dz: {dz:g} }} }});
+cam.call("set_wcs", {{ stock_point: {{ x: "{part['wcs']['point'][0]}", y: "{part['wcs']['point'][1]}", z: "{part['wcs']['point'][2]}" }} }});
+cam.call("set_work_material", {{ material: "{part['part']['work_material']}" }});
+cam.importDxf("profile.dxf", {{ units: "mm", name: "profile" }});
+cam.call("add_tool", {{ name: "{tool['name']}", holder: "none", definition: {{
+  kind: "{tool['kind']}", diameter: {tool['diameter_mm']:g}, corner_r: 0.0, tip_angle: 0.0,
+  pitch: 0.0, nose_radius: 0.0, width: 0.0, flute_len: {tool['flute_len_mm']:g},
+  shank_d: {tool['shank_d_mm']:g}, shank_len: {tool['shank_len_mm']:g},
+  holder_d: {tool['holder_d_mm']:g}, holder_len: {tool['holder_len_mm']:g},
+  material_group: "{tool['material_group']}", rpm: {tool['rpm']}, feed: {feed},
+  tool_material: "{tool['tool_material']}", flutes: {tool['flutes']} }} }});
+cam.call("set_tool_number", {{ number: {tool['number']}, tool: "{tool['name']}" }});
+cam.call("add_operation", {{ kind: "face", name: "Face", tool: "{tool['name']}", params: {{
+  cut_z: {{ reference: "top_of_stock", offset: {faced} }}, feed: {feed}, plunge_feed: {plunge} }} }});
+cam.call("add_operation", {{ kind: "contour", name: "Profile", tool: "{tool['name']}", source: "profile", params: {{
+  side: "outside", top_z: {{ reference: "top_of_stock", offset: {faced} }},
+  bottom_z: {{ reference: "top_of_stock", offset: {bottom} }},
+  feed: {feed}, plunge_feed: {plunge}, stepdown: {contour['depth_mm']:g},
+  lead: {{ linear: {{ length: {contour['lead_mm']:g} }} }} }} }});
+cam.call("add_operation", {{ kind: "bore", name: "Bore", tool: "{tool['name']}", params: {{
+  holes: [{{ xy: [0.0, 0.0], radius: {radius}, entry_z: {entry}, floor_z: {floor},
+            through: false, stepped: false }}],
+  top_z: {{ reference: "top_of_stock", offset: {faced} }},
+  helical: true, stepdown: {bore['helix_pitch_mm']:g}, feed: {feed}, plunge_feed: {plunge} }} }});
+cam.generate();
+var verdict = cam.verify();
+if (!verdict.ok) {{ throw new Error("{part['part']['name']} verify failed: " + JSON.stringify(verdict.operations)); }}
+cam.save("{slug_name}.camproj");
+cam.post({{ to: "{slug_name}.nc", cps: "{cps_path}" }});
+cam.report();
+"""
+
+
+def run_post(cli, part, post_name, post_file, cps_path, units, out_root):
+    """One post: write the camscript and the profile, run camcraft-cli, collect the outcome."""
+    d = out_root / slug(post_name)
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "profile.dxf").write_text(tp_profile.dxf_profile(part), encoding="utf-8")
+    script = d / f"{slug(post_name)}.camscript"
+    script.write_text(camscript(part, post_name, str(cps_path), units, slug(post_name)), encoding="utf-8")
+    proc = subprocess.run([str(cli), "script", script.name], cwd=d, capture_output=True, text=False)
+    stderr = proc.stderr.decode(errors="replace")
+    if proc.returncode != 0:
+        lines = [l for l in stderr.splitlines() if l.startswith("camcraft-cli: ")]
+        reason = lines[-1][len("camcraft-cli: "):] if lines else stderr.strip().splitlines()[-1:] or ["failed"]
+        (d / "refused.txt").write_text("\n".join(lines or [stderr.strip()]) + "\n", encoding="utf-8")
+        return dict(status="refused", reason=reason[:300], program=None, sha256="", lines=0)
+    nc = d / f"{slug(post_name)}.nc"
+    text = nc.read_text(encoding="utf-8")
+    return dict(status="posted", reason="", program=nc.name, sha256=sha256_file(nc),
+                lines=text.count("\n") + (0 if text.endswith("\n") else 1))
+
+
+def setup_sheet(part, loaded_tp, rows, commit):
+    """The one-page setup sheet of the run (CamCraftLabs#105)."""
+    tool, stock = part["tool"], part["stock"]
+    m = loaded_tp
+
+    def both(mm, inch):
+        return f"{inch:g} in / {mm:g} mm"
+
+    stock_txt = " x ".join(f"{v:g}" for v in stock["inch"]) + " in / " + \
+        " x ".join(f"{v:g}" for v in stock["mm"]) + " mm"
+    stock_min = " x ".join(f"{v:g}" for v in stock["min_inch"]) + " in"
+    lines = [
+        f"# {part['part']['name']} - support test part: setup sheet",
+        "",
+        f"One standard part for every machine (CamCraftLabs#105): three operations with one",
+        f"end mill, about one to two minutes of cutting. Generated from CamCraft commit",
+        f"`{commit[:12]}` by `support/testpart/make.py`; the post file hashes are the ones",
+        f"`data/support/posts.toml` pins.",
+        "",
+        "## Stock, tool, setup",
+        "",
+        f"- Stock: {stock_txt} nominal; at least {stock_min}. Aluminium 6061.",
+        f"- **G54 at the stock's front-left top corner.** A larger stock only leaves more",
+        f"  material beyond +X/+Y; the part is cut with its margins from that corner.",
+        f"- Tool **T{tool['number']}**: {both(tool['diameter_mm'], tool['diameter_inch'])} "
+        f"{tool['flutes']}-flute carbide end mill. A machine whose table has no T{tool['number']} "
+        f"moves the tool to T{tool['number']} or renumbers the program.",
+        f"- Speeds and feeds of the first real run (CamCraftLabs#107): {tool['rpm']} rpm, "
+        f"F{tool['feed_inch']:g} in/min ({tool['feed_inch'] * 25.4:g} mm/min), plunge half of it.",
+        f"- The post writes `G30` before each tool change: set G30 to a safe height above the",
+        f"  stock before the first run, or the change moves Z to the stored G30 position.",
+        "",
+        "## The four measurements",
+        "",
+        "Measure with calipers (a depth gauge for the bore). A report gives its tier from the",
+        "bands below without extra judgment: every measurement in its band proposes Gold, any",
+        "out of band proposes Silver and the deviations are listed.",
+        "",
+        "| # | Measurement | Nominal | Band | How |",
+        "|---|---|---|---|---|",
+    ]
+    for i, meas in enumerate(m["measurement"], 1):
+        lines.append(f"| {i} | {meas['label']} | {meas['nominal_inch']:.3f} in / "
+                     f"{meas['nominal_mm']:.3f} mm | +/-{meas['band_inch']:.3f} in / "
+                     f"+/-{meas['band_mm']:.3f} mm | {meas['how']} |")
+    lines += [
+        "",
+        f"The part: face {part['face']['depth_inch']:.3f} in; outside profile "
+        f"{part['profile']['length_inch']:.3f} x {part['profile']['width_inch']:.3f} in "
+        f"(R{part['profile']['corner_radius_inch']:.3f} corners) {part['contour']['depth_inch']:.3f} in "
+        f"deep from the faced top; one helical bore {part['bore']['diameter_inch']:.3f} in diameter, "
+        f"{part['bore']['depth_inch']:.3f} in deep from the faced top.",
+        "",
+        "## The programs of this run",
+        "",
+        "| Post | Program | Units | Status |",
+        "|---|---|---|---|",
+    ]
+    for name, r in rows:
+        status = r["status"] if r["status"] == "posted" else f"refused: {r['reason']}"
+        lines.append(f"| {name} | {r['program'] or '-'} | {r['units']} | {status} |")
+    lines += [
+        "",
+        "## Report it",
+        "",
+        f"Cut the part, measure the four numbers, and send them:",
+        "",
+        "```",
+        f"/report <post> <machine> <x> <y> <bore> <depth> [notes]",
+        "```",
+        "",
+        "in Discord, or use the four-field form on the Labs evaluation page. The report fills",
+        "the form fields it can know (post file hash, CamCraft release, evidence, the proposed",
+        "tier); you add the NC software version and tick the box. A person accepts each report:",
+        "the accepted row goes into the support record through `support/intake.py` in a pull",
+        "request.",
+        "",
+        "**A tier is not a safety certificate.** Check every program in a simulator and with an",
+        "air cut before you cut a part. If the output of a post is unsafe, file a bug on",
+        "NeoTech/Camcraft first and say so in the report's first line.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("cli", help="the camcraft-cli binary, built from the pinned CamCraft commit")
+    ap.add_argument("--posts", help="comma-separated shipped post names (default: every one)")
+    ap.add_argument("--out", default=str(Path(__file__).resolve().parent / "out"))
+    ap.add_argument("--camcraft", default=str(ROOT / "scratch" / "camcraft"),
+                    help="the CamCraft git directory (read with git archive only)")
+    ap.add_argument("--commit", help="the CamCraft commit (default: the one posts.toml pins)")
+    ap.add_argument("--data", default=str(DATA), help="the data directory (posts.toml, testpart.toml)")
+    args = ap.parse_args()
+    cli = Path(args.cli).resolve()
+    if not cli.exists():
+        raise MakeError(f"no camcraft-cli at {cli}")
+    part = tp_profile.load_part(PART)
+    tp_profile.check_units(part)
+    data_dir = Path(args.data)
+    with open(data_dir / "posts.toml", "rb") as f:
+        posts_data = tomllib.load(f)
+    commit = args.commit or posts_data["camcraft_commit"]
+    posts = posts_data["post"]
+    if args.posts:
+        want = {w.strip().lower() for w in args.posts.split(",") if w.strip()}
+        posts = [p for p in posts if p["name"].lower() in want]
+        if not posts:
+            raise MakeError(f"none of {sorted(want)} is a shipped post")
+    with open(data_dir / "testpart.toml", "rb") as f:
+        loaded_tp = tomllib.load(f)
+    out_root = Path(args.out)
+    out_root.mkdir(parents=True, exist_ok=True)
+    work = out_root / ".work"
+    if work.exists():
+        shutil.rmtree(work)
+    work.mkdir()
+    try:
+        cps = extract_posts(Path(args.camcraft), commit, posts, work)
+        rows = []
+        for p in posts:
+            path, supported = cps[p["name"]]
+            units = units_for(supported)
+            r = run_post(cli, part, p["name"], p["file"], path, units, out_root)
+            r["units"] = units
+            rows.append((p["name"], r))
+            state = "posted" if r["status"] == "posted" else f"REFUSED: {r['reason']}"
+            print(f"{p['name']}: {units} {state}", file=sys.stderr)
+        manifest = [f"# Generated by support/testpart/make.py: the record of this run (CamCraftLabs#105).",
+                    f"part = \"{part['part']['name']}\"",
+                    f"camcraft_commit = \"{commit}\"",
+                    f"date = \"{date.today().isoformat()}\"", ""]
+        for name, r in rows:
+            p = next(x for x in posts if x["name"] == name)
+            manifest += ["[[post]]", f"name = {name!r}", f"file = {p['file']!r}",
+                         f"units = {r['units']!r}", f"status = {r['status']!r}"]
+            if r["program"]:
+                manifest += [f"program = {r['program']!r}", f"program_sha256 = {r['sha256']!r}",
+                             f"program_lines = {r['lines']}"]
+            if r["reason"]:
+                manifest += [f"refused = {r['reason']!r}"]
+            manifest.append("")
+        (out_root / "manifest.toml").write_text("\n".join(manifest), encoding="utf-8")
+        (out_root / "SETUP.md").write_text(setup_sheet(part, loaded_tp, rows, commit), encoding="utf-8")
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    refused = [n for n, r in rows if r["status"] != "posted"]
+    print(f"{len(rows) - len(refused)} of {len(rows)} posts posted; refusals: {refused or 'none'}",
+          file=sys.stderr)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except MakeError as e:
+        print(f"make: {e}", file=sys.stderr)
+        raise SystemExit(1)

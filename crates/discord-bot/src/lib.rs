@@ -11,6 +11,8 @@ mod cmd_help;
 mod cmd_machinability;
 mod cmd_ncfact;
 mod cmd_nclint;
+mod cmd_report;
+mod cmd_report_reply;
 mod cmd_support;
 pub mod https;
 pub mod jobs;
@@ -63,6 +65,7 @@ pub struct App {
     rules: cmd_nclint::Rules,
     sources: cmd_formula::Sources,
     support: cmd_support::Support,
+    report: cmd_report::Report,
     help: cmd_help::Help,
     fetcher: Arc<dyn Fetch>,
     jobs: Option<jobs::Jobs>,
@@ -79,6 +82,7 @@ impl App {
             rules: cmd_nclint::Rules::load(&root.join("rules"))?,
             sources: cmd_formula::Sources::load(root)?,
             support: cmd_support::Support::load(root)?,
+            report: cmd_report::Report::load(root)?,
             help: cmd_help::Help::load(root)?,
             fetcher: Arc::from(fetcher),
             jobs: None,
@@ -159,12 +163,13 @@ impl App {
                 "nclint" => cmd_nclint::run(&self.rules, self.fetcher.as_ref(), data, opts),
                 "support" => cmd_support::run(&self.support, &self.help, opts),
                 "helpwanted" => cmd_help::helpwanted(&self.help, &self.form_controls(), opts),
-                "report" => cmd_help::report(
-                    &self.help,
-                    &self.support.posts,
-                    &cmd_support::FEATURES,
-                    opts,
-                ),
+                "report" => {
+                    let tester = v["member"]["user"]["global_name"]
+                        .as_str()
+                        .or(v["member"]["user"]["username"].as_str())
+                        .unwrap_or("?");
+                    cmd_report_reply::run(&self.report, &self.help.repo, tester, opts)
+                }
                 "ican-help" => cmd_help::ican_help(&self.help, &self.form_controls(), opts),
                 "machinability" | "audit" => return self.heavy(name, v, opts),
                 other => match NOT_READY.iter().find(|(n, _)| *n == other) {
@@ -262,6 +267,7 @@ impl App {
                 .collect(),
             (Some("nclint"), Some("control")) => self.rules.0.keys().cloned().collect(),
             (Some("support" | "report"), Some("post")) => self.support.posts.clone(),
+            (Some("report"), Some("machine")) => self.report.machine_options(),
             (Some("helpwanted" | "ican-help"), Some("control")) => self.form_controls(),
             (Some("helpwanted"), Some("capability")) => self.help.capabilities.clone(),
             _ => Vec::new(),
@@ -294,6 +300,9 @@ mod no_disk_tests;
 
 #[cfg(test)]
 mod nclint_tests;
+
+#[cfg(test)]
+mod report_tests;
 
 #[cfg(test)]
 mod limits_tests;

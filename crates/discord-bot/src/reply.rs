@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 pub const ADVICE: &str = "Advice, not a guarantee; check your control's manual.";
 
 /// Discord's limit for the text of one message.
-const MAX_CHARS: usize = 2000;
+pub const MAX_CHARS: usize = 2000;
 
 /// A text answer. Ephemeral (only the caller sees it) unless `public`.
 pub struct Reply {
