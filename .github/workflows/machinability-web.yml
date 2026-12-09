@@ -1,5 +1,5 @@
 # machinability web (CamCraftLabs#97): builds the static page (STEP reader and machinability as
-# WebAssembly), compares its findings with the CLI on the eight test parts in Node, and smoke-tests
+# WebAssembly), compares its findings with the CLI on every test part of data/machinability/expected.json in Node, and smoke-tests
 # it in headless Chrome. The build is an artifact only; nothing is deployed.
 name: machinability-web
 on:

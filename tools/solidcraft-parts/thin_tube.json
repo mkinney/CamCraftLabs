@@ -1,0 +1,8 @@
+{
+  "note": "CamCraftLabs#33 test part 'thin_tube': a 60x40x8 plate with a tube on it, outer D16, inner D15 (a 0.5 wall), 20 high above the plate; the bore goes through the plate. The same part as tools/step-reader/make_parts_plain.py, made with SolidCraft headless.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 8, "corner": [-30, -20, 0], "name": "Plate" } },
+    { "command": "solid.cylinder", "params": { "diameter": 16, "height": 21, "base": [0, 0, 7], "operation": "join", "name": "Tube" } },
+    { "command": "solid.cylinder", "params": { "diameter": 15, "height": 30, "base": [0, 0, -1], "operation": "cut", "name": "Bore" } }
+  ]
+}

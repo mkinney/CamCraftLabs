@@ -17,7 +17,9 @@ assert.ok(buildArg && cliArg, "usage: node test.mjs <build-dir> <machinability-c
 const dir = resolve(buildArg);
 const cli = resolve(cliArg);
 const parts = join(dirname(fileURLToPath(import.meta.url)), "../../../data/machinability/parts");
-const PARTS = ["clean", "sharp_corner", "undercut", "deep_slot", "thin_wall", "deep_hole", "odd_hole", "three_setups"];
+// Every test part that expected.json names, so a new part cannot be left out of this test.
+const PARTS = Object.keys(JSON.parse(await readFile(join(parts, "../expected.json"), "utf8")).parts).sort();
+assert.ok(PARTS.length >= 10, `expected.json names ${PARTS.length} parts`);
 
 const { load } = await import(pathToFileURL(join(dir, "glue.js")).href);
 const reader = await load(await readFile(join(dir, "machinability_web.wasm")));
