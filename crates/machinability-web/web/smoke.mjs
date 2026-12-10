@@ -10,10 +10,59 @@ import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { startServer } from "../../nclint-web/web/smoke-server.mjs";
+import { checkLayout, checkList } from "./smoke-list.mjs";
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+// Test parts of the repository for the drop and choose tests (CamCraftLabs#260).
+const DATA = resolve(dirname(fileURLToPath(import.meta.url)), "../../../data/machinability");
+
+// The page-side half of a drop: a real DataTransfer with one File, given as DragEvents to the
+// element of `selector` (they bubble to the window as in a browser drag). Returns what the page did
+// at each step. Run in the page with Runtime.evaluate.
+const DROP_IN_PAGE = `(selector, name, b64) => {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+  const dt = new DataTransfer();
+  dt.items.add(new File([bytes], name));
+  const target = document.querySelector(selector);
+  const fire = (kind, on = target) => {
+    const e = new DragEvent(kind, { dataTransfer: dt, bubbles: true, cancelable: true, composed: true });
+    on.dispatchEvent(e);
+    return e.defaultPrevented;
+  };
+  const lit = () => document.body.classList.contains("dragging") && document.getElementById("drop").classList.contains("over");
+  const out = { enter: fire("dragenter"), over: fire("dragover"), litWhileOver: lit() };
+  out.dropTaken = fire("drop");
+  out.litAfterDrop = lit();
+  return out;
+}`;
+
+// Drag over the page, then over a child of the drop box, then leave the page: the highlight must
+// stay on while the pointer is over a child and go off only when the drag leaves the page.
+const LEAVE_IN_PAGE = `(() => {
+  const dt = new DataTransfer();
+  dt.items.add(new File(["x"], "x.step"));
+  const fire = (kind, on) => on.dispatchEvent(new DragEvent(kind, { dataTransfer: dt, bubbles: true, cancelable: true }));
+  const lit = () => document.body.classList.contains("dragging");
+  const label = document.querySelector("#drop label");
+  fire("dragenter", document.body);
+  fire("dragenter", label);
+  fire("dragleave", document.body);
+  const overChild = lit();
+  fire("dragleave", label);
+  return { overChild, afterLeave: lit() };
+})()`;
+
+// The rule ids of a test part, sorted, from data/machinability/expected.json.
+function expectedRules(expected, part) {
+  return Object.entries(expected.parts[part].rules)
+    .flatMap(([rule, n]) => Array(n).fill(rule))
+    .sort();
+}
 
 function args(argv) {
   const out = { dir: null, chrome: process.env.CHROME_PATH ?? null, shot: null };
@@ -89,147 +138,6 @@ function client(ws) {
   };
 }
 
-// What the page shows now: the cards in view, the faces marked yellow and coloured by kind, the
-// legend and the chosen card.
-const STATE = `(() => {
-  const c = document.getElementById("view");
-  const cards = [...document.querySelectorAll("#findings > li.finding")];
-  return {
-    visible: cards.filter((li) => !li.hidden).length,
-    selected: Number(c.dataset.selected),
-    coloured: Number(c.dataset.coloured),
-    kinds: (c.dataset.kinds ?? "").split(" ").filter(Boolean),
-    chosen: cards.findIndex((li) => li.classList.contains("chosen")),
-    legend: [...document.querySelectorAll("#legend button.kind")].map((b) => ({
-      kind: b.dataset.kind, text: b.textContent, on: b.getAttribute("aria-pressed") === "true", disabled: b.disabled,
-    })),
-  };
-})()`;
-const click = (selector) => `document.querySelector(${JSON.stringify(selector)}).click()`;
-const key = (k) =>
-  `document.querySelector("#findings").dispatchEvent(new KeyboardEvent("keydown", { key: "${k}", bubbles: true }))`;
-
-// The legend filters, the highlight with Clear, and the up/down keys (CamCraftLabs#268).
-async function checkList(evaluate) {
-  const state = () => evaluate(STATE);
-  const s0 = await state();
-  assert.equal(s0.chosen, 0, "the first finding is chosen");
-  assert.ok(s0.coloured > 0, `the other findings keep their colours while one is chosen: ${JSON.stringify(s0)}`);
-  // Choosing it again drops the mark; Clear drops it too.
-  await evaluate(click("#findings > li"));
-  assert.deepEqual([(await state()).selected, (await state()).chosen], [0, -1], "choosing again drops the mark");
-  await evaluate(click("#findings > li"));
-  assert.ok((await state()).selected > 0);
-  await evaluate(click("#clear"));
-  assert.deepEqual([(await state()).selected, (await state()).chosen], [0, -1], "Clear drops the mark");
-  const all = await state();
-  const total = all.visible;
-
-  // Each legend entry has its count; an entry with no finding is greyed (disabled).
-  let sum = 0;
-  for (const e of all.legend) {
-    const n = Number(/\((\d+)\)$/.exec(e.text)?.[1]);
-    assert.ok(Number.isInteger(n), `legend entry with a count: ${e.text}`);
-    assert.equal(e.disabled, n === 0, `${e.kind}: greyed when its count is 0`);
-    assert.ok(e.on, `${e.kind} is on at the start`);
-    sum += n;
-    e.n = n;
-  }
-  assert.equal(sum, total, "the legend counts add up to the cards");
-  const used = all.legend.filter((e) => e.n > 0);
-  assert.ok(used.length > 0);
-
-  // A kind toggled off hides its cards and its face colours; toggled on again, they come back.
-  for (const e of used) {
-    await evaluate(click(`#legend button[data-kind="${e.kind}"]`));
-    const off = await state();
-    assert.equal(off.visible, total - e.n, `${e.kind} off hides its ${e.n} card(s)`);
-    assert.equal(off.legend.find((x) => x.kind === e.kind).on, false);
-    assert.ok(all.kinds.includes(e.kind), `${e.kind} colours faces while on: ${all.kinds}`);
-    assert.ok(!off.kinds.includes(e.kind), `${e.kind} off drops its face colours: ${off.kinds}`);
-    if (used.length === 1) assert.equal(off.coloured, 0, "no colour is left with the only kind off");
-    else assert.ok(off.coloured <= all.coloured, `${e.kind} off: ${off.coloured} of ${all.coloured} faces coloured`);
-    await evaluate(click(`#legend button[data-kind="${e.kind}"]`));
-    const on = await state();
-    assert.deepEqual([on.visible, on.coloured, on.kinds], [total, all.coloured, all.kinds]);
-  }
-  // Every kind off: no card and no colour; "All" turns every kind back on.
-  for (const e of used) await evaluate(click(`#legend button[data-kind="${e.kind}"]`));
-  const none = await state();
-  assert.deepEqual([none.visible, none.coloured], [0, 0], "every kind off");
-  await evaluate(click("#all"));
-  const back = await state();
-  assert.deepEqual([back.visible, back.coloured], [total, all.coloured], "All shows every kind again");
-  assert.ok(back.legend.every((e) => e.on));
-
-  // A chosen card whose kind goes off loses its mark.
-  await evaluate(click("#findings > li"));
-  const kind0 = await evaluate(`document.querySelector("#findings > li").dataset.kind`);
-  await evaluate(click(`#legend button[data-kind="${kind0}"]`));
-  assert.deepEqual([(await state()).selected, (await state()).chosen], [0, -1], "a hidden card loses its mark");
-  await evaluate(click("#all"));
-
-  // Up and down move between the findings and update the view.
-  await evaluate(key("ArrowDown"));
-  const k1 = await state();
-  assert.equal(k1.chosen, 0, "down from nothing chooses the first finding");
-  assert.ok(k1.selected > 0);
-  await evaluate(key("ArrowDown"));
-  await evaluate(key("ArrowDown"));
-  assert.equal((await state()).chosen, 2, "down moves on");
-  await evaluate(key("ArrowUp"));
-  const k2 = await state();
-  assert.equal(k2.chosen, 1, "up moves back");
-  assert.equal(await evaluate(`document.activeElement === document.querySelectorAll("#findings > li")[1]`), true, "focus follows");
-  await evaluate(click("#clear"));
-}
-
-// The 3D view stays in the viewport while the findings list scrolls: on a wide screen beside the
-// list, which scrolls on its own; on a phone at the top, smaller, with the list under it.
-async function checkLayout(api, evaluate) {
-  const at = (width, height) =>
-    api.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
-  // Brings the list into view, notes where the view is, then chooses the last finding (the list or
-  // the page scrolls to it) and notes where both are.
-  const LAST = `(() => {
-    document.getElementById("workspace").scrollIntoView();
-    const view = document.getElementById("view");
-    const before = view.getBoundingClientRect();
-    const list = document.getElementById("findings");
-    const cards = list.querySelectorAll(":scope > li");
-    cards[cards.length - 1].click();
-    const v = view.getBoundingClientRect();
-    const l = cards[cards.length - 1].getBoundingClientRect();
-    return { view: [v.top, v.bottom, v.left, v.right], before: [before.top, before.bottom], last: [l.top, l.bottom, l.left],
-      listScrolled: list.scrollTop, pageScrolled: scrollY, listScrolls: getComputedStyle(list).overflowY,
-      selected: Number(view.dataset.selected), height: innerHeight, width: innerWidth };
-  })()`;
-  const inView = (r, s) => r.view[0] >= 0 && r.view[1] <= s.height && r.view[1] - r.view[0] > 100;
-
-  await at(1280, 800);
-  await sleep(300);
-  const wide = await evaluate(LAST);
-  assert.ok(inView(wide, wide), `wide: the view stays in the viewport: ${JSON.stringify(wide)}`);
-  assert.equal(wide.listScrolls, "auto", "wide: the list scrolls on its own");
-  assert.ok(wide.listScrolled > 0, `wide: the list scrolled to the last finding: ${JSON.stringify(wide)}`);
-  assert.deepEqual(wide.view.slice(0, 2), wide.before, "wide: the view did not move while the list scrolled");
-  assert.ok(wide.last[2] > wide.view[3], "wide: the list is beside the view");
-  assert.ok(wide.last[0] >= 0 && wide.last[1] <= wide.height, "wide: the chosen finding is in view");
-  assert.ok(wide.selected > 0, "wide: its faces are marked");
-
-  await at(390, 800);
-  await sleep(300);
-  const narrow = await evaluate(LAST);
-  assert.ok(inView(narrow, narrow), `narrow: the view sticks to the top: ${JSON.stringify(narrow)}`);
-  assert.ok(narrow.pageScrolled > 0, "narrow: the page scrolled to the last finding");
-  assert.ok(narrow.view[1] - narrow.view[0] < wide.view[1] - wide.view[0], "narrow: the view is smaller");
-  assert.ok(narrow.last[1] > narrow.view[1] && narrow.last[1] <= narrow.height, `narrow: the chosen finding shows under the view: ${JSON.stringify(narrow)}`);
-  assert.equal(narrow.listScrolls, "visible", "narrow: the page scrolls the list");
-  await api.send("Emulation.clearDeviceMetricsOverride");
-  await evaluate(click("#clear"));
-  await sleep(200);
-}
-
 async function main() {
   const a = args(process.argv.slice(2));
   const chrome = findChrome(a.chrome);
@@ -300,7 +208,63 @@ async function main() {
     const selected = await evaluate(`(() => { document.querySelector("#findings li").click(); return Number(document.getElementById("view").dataset.selected); })()`);
     assert.ok(selected > 0, "the finding marks faces in the view");
     await checkList(evaluate);
-    await checkLayout(api, evaluate);
+    const heights = await checkLayout(api, evaluate);
+
+    // Drag and drop anywhere on the page (CamCraftLabs#260): two different parts, each dropped on
+    // the page body and on the drop box; each drop replaces the result of the one before.
+    const expected = JSON.parse(await readFile(join(DATA, "expected.json"), "utf8"));
+    const partB64 = async (p) => (await readFile(join(DATA, "parts", `${p}.step`))).toString("base64");
+    const shown = () =>
+      evaluate(`({
+        status: document.getElementById("status").textContent,
+        rules: [...document.querySelectorAll("#findings li .rule")].map((x) => x.textContent).sort(),
+        scoreShown: !document.getElementById("score").hidden,
+        again: !document.getElementById("again").disabled,
+      })`);
+    const drops = [];
+    for (const [selector, part] of [
+      ["body", "sharp_corner"],
+      ["body", "deep_hole"],
+      ["#drop", "sharp_corner"],
+      ["#drop", "deep_hole"],
+    ]) {
+      const name = `${part}.step`;
+      const step = await evaluate(`(${DROP_IN_PAGE})(${JSON.stringify(selector)}, ${JSON.stringify(name)}, ${JSON.stringify(await partB64(part))})`);
+      const where = `drop of ${name} on ${selector}`;
+      assert.deepEqual(step, { enter: true, over: true, litWhileOver: true, dropTaken: true, litAfterDrop: false }, `${where}: the page takes the drag and the drop`);
+      const want = expectedRules(expected, part);
+      const s = await until((x) => x.startsWith(`${name}: `) || x.startsWith("Cannot check"), where);
+      assert.match(s, new RegExp(`^${name.replace(".", "\\.")}: ${want.length} findings? `), where);
+      const r = await shown();
+      assert.deepEqual(r.rules, want, `${where}: the findings of ${part}`);
+      assert.ok(r.scoreShown && r.again, `${where}: score shown, "check again" on`);
+      drops.push(`${selector} ${part}: ${want.length}`);
+    }
+
+    // The highlight stays on over a child of the drop box and goes off when the drag leaves.
+    const leave = await evaluate(LEAVE_IN_PAGE);
+    assert.deepEqual(leave, { overChild: true, afterLeave: false }, "the page highlight while a file is dragged");
+
+    // A dropped file that is not STEP gets a clear message and clears the old result.
+    const txt = await evaluate(`(${DROP_IN_PAGE})("body", "notes.txt", ${JSON.stringify(Buffer.from("not a part").toString("base64"))})`);
+    assert.equal(txt.dropTaken, true, "a non-STEP drop is taken, not opened by the browser");
+    const notStep = await shown();
+    assert.equal(notStep.status, "notes.txt is not a STEP file. Drop a file that ends in .step or .stp.");
+    assert.deepEqual([notStep.rules, notStep.scoreShown, notStep.again], [[], false, false], "the old result is cleared");
+
+    // "Choose File" with the same file twice checks it twice (the input is emptied after use).
+    const { root } = await api.send("DOM.getDocument");
+    const { nodeId } = await api.send("DOM.querySelector", { nodeId: root.nodeId, selector: "#file" });
+    const chosen = join(DATA, "parts", "thin_wall.step");
+    const wantWall = expectedRules(expected, "thin_wall");
+    for (const round of [1, 2]) {
+      await evaluate(`document.getElementById("status").textContent = "waiting for choose ${round}"`);
+      await api.send("DOM.setFileInputFiles", { nodeId, files: [chosen] });
+      await until((x) => x.startsWith("thin_wall.step: ") || x.startsWith("Cannot check"), `choose ${round}`);
+      const r = await shown();
+      assert.deepEqual(r.rules, wantWall, `choose ${round}: the findings of thin_wall`);
+      assert.equal(await evaluate(`document.getElementById("file").value`), "", `choose ${round}: the input is emptied`);
+    }
 
     if (a.shot) {
       await evaluate(`document.getElementById("view").scrollIntoView()`);
@@ -310,6 +274,8 @@ async function main() {
     }
     assert.equal(errors.length, 0, `the console must stay clean:\n  ${errors.join("\n  ")}`);
     console.log(`browser: headless; ${done}; ${page.score}; ${page.setups.split(".")[0]}; view: ${page.triangles} triangles, ${selected} face(s) marked by the first finding`);
+    console.log(`list: filters, Clear and up/down pass; view height ${heights.wide} px beside the list (1280x800), ${heights.narrow} px on top (390x800)`);
+    console.log(`drops (target part: findings): ${drops.join("; ")}; not-STEP drop: message; same file chosen twice: checked twice`);
     console.log("smoke test passed");
   } finally {
     clearTimeout(watchdog);
