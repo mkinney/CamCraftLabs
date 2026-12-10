@@ -145,7 +145,8 @@ def report(L):
             + text("release", "CamCraft release", "The release or commit you posted with.", True)
             + text("post_hash", "Post file hash (SHA-256)",
                    "The SHA-256 of the .cps file you used, 64 hex digits (for example: shasum -a 256 assets/posts/fanuc.cps).", True)
-            + text("tester", "Tester", "A handle is enough.", True)
+            + text("tester", "Tester",
+                   "A handle only: one word of letters, digits, '.', '_' or '-'. No name, no e-mail, no address.", True)
             + ["  - type: textarea", "    id: notes", "    attributes:", "      label: Notes",
                "      description: Options (through-spindle coolant, chip conveyor), what you changed by hand, what went wrong."]
             + ["  - type: checkboxes", "    id: agree", "    attributes:", "      label: Before you send", "      options:",
