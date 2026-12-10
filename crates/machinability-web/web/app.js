@@ -39,19 +39,96 @@ function options() {
   return o;
 }
 
-function renderFinding(f, mark, index) {
+// A picture that the analysis drew (our own SVG) as an image. An <img> runs no script and loads
+// nothing; the page's policy allows data: images only.
+const svgUrl = (svg) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+
+// "<strong>Label:</strong> text" (CamCraftLabs#269: the labels are bold, the text is not).
+function labelled(className, label, text) {
+  const p = el("p", className);
+  p.append(el("strong", "", `${label}:`), ` ${text}`);
+  return p;
+}
+
+// One source per line. Its web address is a link that opens in a new tab; a book stays text.
+function sourceLine(s) {
+  const li = el("li", "", s.before);
+  if (s.url) {
+    let web = false;
+    try {
+      web = ["https:", "http:"].includes(new URL(s.url).protocol);
+    } catch {
+      web = false;
+    }
+    if (web) {
+      const a = el("a", "", s.url);
+      a.href = s.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      li.append(a);
+    } else li.append(s.url);
+  }
+  li.append(s.after);
+  return li;
+}
+
+function picture(className, svg, alt, width, height) {
+  const img = el("img", className);
+  img.src = svgUrl(svg);
+  img.alt = alt;
+  img.width = width;
+  img.height = height;
+  return img;
+}
+
+// The card of a finding: the title in bold, the close-up of the part and the sketch of the rule,
+// Where, Measured, Why it matters, the fixes with their trade-offs, and the sources last, closed.
+function renderFinding(f, mark, card, index) {
   const li = el("li", `finding ${f.severity}`);
   li.tabIndex = 0;
   const head = el("div", "head");
   head.append(el("span", "sev", SEVERITY[f.severity] ?? f.severity), el("span", "rule", f.rule_id));
-  li.append(head, el("p", "what", f.what));
-  if (f.location?.detail) li.append(el("p", "where", `Where: ${f.location.detail}`));
-  li.append(el("p", "why", `Why it matters: ${f.why.text}`));
-  if (f.why.measured) li.append(el("p", "measure", `Measured ${f.why.measured}; limit ${f.why.limit ?? "-"}.`));
-  if (f.why.source?.document) li.append(el("p", "cite", `Source: ${f.why.source.document}.`));
-  for (const s of f.suggestions ?? []) li.append(el("p", "fix", `Fix: ${s.fix} (${s.trade_off})`));
-  if (f.no_safe_suggestion) li.append(el("p", "fix", `No safe fix: ${f.no_safe_suggestion}`));
+  const what = el("p", "what title");
+  what.append(el("strong", "", card?.title ?? f.what));
+  if (card?.rest) what.append(`: ${card.rest}`);
+  li.append(head, what);
   const faces = mark?.faces ?? [];
+  const pics = el("div", "pics");
+  if (card?.closeup) {
+    const alt = faces.length ? "Close-up of the part with the faces of this finding highlighted" : "The whole part (this finding marks no face)";
+    const img = picture("closeup", card.closeup, alt, 240, 180);
+    img.title = "Show this finding in the 3D view";
+    img.addEventListener("click", () => $("view-section").scrollIntoView({ block: "nearest" }));
+    pics.append(img);
+  }
+  if (card?.sketch) pics.append(picture("sketch", card.sketch, `Sketch of the problem (${card.title})`, 240, 150));
+  if (pics.childElementCount) li.append(pics);
+  if (f.location?.detail) li.append(labelled("where", "Where", f.location.detail));
+  if (f.why.measured) li.append(labelled("measure", "Measured", `${f.why.measured}; limit ${f.why.limit ?? "-"}`));
+  li.append(labelled("why", "Why it matters", f.why.text));
+  const fixes = el("div", "fixes");
+  if ((f.suggestions ?? []).length) {
+    const label = el("p");
+    label.append(el("strong", "", "Fix:"));
+    const list = el("ul", "fix");
+    for (const s of f.suggestions) {
+      const item = el("li", "", s.fix);
+      item.append(el("span", "trade", `Trade-off: ${s.trade_off}`));
+      list.append(item);
+    }
+    fixes.append(label, list);
+  } else if (f.no_safe_suggestion) fixes.append(labelled("", "Fix", `no safe fix: ${f.no_safe_suggestion}`));
+  li.append(fixes);
+  const sources = card?.sources ?? [];
+  if (sources.length) {
+    const box = el("details", "sources");
+    const summary = el("summary");
+    summary.append(el("strong", "", "Sources"), ` (${sources.length})`);
+    const list = el("ol");
+    list.append(...sources.map(sourceLine));
+    box.append(summary, list);
+    li.append(box);
+  }
   if (faces.length === 0) li.append(el("p", "where", "This finding is about the whole part; it marks no face."));
   const show = () => {
     for (const other of document.querySelectorAll("#findings li.chosen")) other.classList.remove("chosen");
@@ -84,7 +161,7 @@ function showResult(r) {
   }
   $("deductions").hidden = a.deductions.length === 0;
   const list = $("findings");
-  list.replaceChildren(...a.report.findings.map((f, i) => renderFinding(f, a.marks[i], i)));
+  list.replaceChildren(...a.report.findings.map((f, i) => renderFinding(f, a.marks[i], r.cards?.[i], i)));
   if (a.report.findings.length === 0) list.append(el("li", "none", "No findings. That is not a guarantee: see the notes below."));
   if (view) {
     $("view-section").hidden = false;
