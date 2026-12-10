@@ -1,0 +1,161 @@
+//! The finding card (CamCraftLabs#269), the same in the Markdown output, the static page and the
+//! web page: the title in bold, then Where, Measured and Why it matters, then the fixes with their
+//! trade-offs, and the sources last, one per line, each web address a link. Each card has two
+//! pictures: a close-up of the part's flagged faces and the sketch of its rule.
+//! Provenance: our own layout.
+
+use crate::analysis::Analysis;
+use crate::brep::Brep;
+use crate::geom::Mesh;
+use crate::{closeup, pictures};
+use findings::Finding;
+use serde::Serialize;
+
+/// One source of a finding: its text, split around the web address when it has one.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct SourceLine {
+    pub before: String,
+    pub url: Option<String>,
+    pub after: String,
+}
+
+impl SourceLine {
+    /// The whole line as plain text.
+    pub fn text(&self) -> String {
+        format!(
+            "{}{}{}",
+            self.before,
+            self.url.as_deref().unwrap_or(""),
+            self.after
+        )
+    }
+}
+
+/// Splits one source at its web address. Only http and https addresses count; an address ends at
+/// a space or a comma (the sources of rules.json put a comma after it).
+fn split_url(s: &str) -> SourceLine {
+    let start = s.find("https://").or_else(|| s.find("http://"));
+    let plain = || SourceLine {
+        before: s.to_string(),
+        url: None,
+        after: String::new(),
+    };
+    let Some(i) = start else {
+        return plain();
+    };
+    let rest = &s[i..];
+    let end = rest.find([' ', ',', ';']).unwrap_or(rest.len());
+    let url = rest[..end].trim_end_matches(['.', ')']);
+    if url.len() <= "https://".len() || url.contains(['"', '<', '>', '\'']) {
+        return plain();
+    }
+    SourceLine {
+        before: s[..i].to_string(),
+        url: Some(url.to_string()),
+        after: s[i + url.len()..].to_string(),
+    }
+}
+
+/// The sources of a finding, one per entry (rules.json separates them with "; ").
+pub fn sources(f: &Finding) -> Vec<SourceLine> {
+    f.why
+        .source
+        .show()
+        .split("; ")
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(split_url)
+        .collect()
+}
+
+/// The title of a finding (the rule's title) and the rest of its sentence. A machinability finding
+/// says `"<title>: <what>"`; a sentence without a colon is all title.
+pub fn title(f: &Finding) -> (&str, &str) {
+    f.what.split_once(": ").unwrap_or((f.what.as_str(), ""))
+}
+
+/// What the web page needs to draw a card besides the finding itself.
+#[derive(Debug, Clone, Serialize)]
+pub struct Card {
+    pub title: String,
+    pub rest: String,
+    pub sources: Vec<SourceLine>,
+    /// The close-up SVG of the part's flagged faces.
+    pub closeup: String,
+    /// The SVG sketch of the rule (empty for a rule without one).
+    pub sketch: String,
+}
+
+/// The cards of all findings of `a`, in the order of the findings.
+pub fn cards(brep: &Brep, a: &Analysis) -> Vec<Card> {
+    let mesh = Mesh::from_brep(brep);
+    a.report
+        .findings
+        .iter()
+        .enumerate()
+        .map(|(i, f)| {
+            let (t, rest) = title(f);
+            Card {
+                title: t.to_string(),
+                rest: rest.to_string(),
+                sources: sources(f),
+                closeup: closeup::svg(&mesh, a, i),
+                sketch: pictures::sketch(&f.rule_id).unwrap_or("").to_string(),
+            }
+        })
+        .collect()
+}
+
+/// The findings as Markdown cards, most serious first.
+pub fn markdown(findings: &[Finding]) -> String {
+    let mut sorted: Vec<&Finding> = findings.iter().collect();
+    sorted.sort_by_key(|f| f.severity);
+    if sorted.is_empty() {
+        return "No findings.\n".to_string();
+    }
+    let mut s = String::new();
+    for f in sorted {
+        let (t, rest) = title(f);
+        let rest = if rest.is_empty() {
+            String::new()
+        } else {
+            format!(": {rest}")
+        };
+        s.push_str(&format!(
+            "- **{t}**{rest} _({}, `{}`)_\n",
+            f.severity.label(),
+            f.rule_id
+        ));
+        if let Some(d) = &f.location.detail {
+            s.push_str(&format!("  - **Where:** {d}\n"));
+        }
+        if let (Some(m), Some(l)) = (&f.why.measured, &f.why.limit) {
+            s.push_str(&format!("  - **Measured:** {m}; limit {l}\n"));
+        }
+        s.push_str(&format!("  - **Why it matters:** {}\n", f.why.text));
+        if f.suggestions.is_empty() {
+            if let Some(r) = &f.no_safe_suggestion {
+                s.push_str(&format!("  - **Fix:** no safe fix: {r}\n"));
+            }
+        } else {
+            s.push_str("  - **Fix:**\n");
+            for g in &f.suggestions {
+                s.push_str(&format!(
+                    "    - {}  \n      _Trade-off: {}_\n",
+                    g.fix, g.trade_off
+                ));
+            }
+        }
+        let src = sources(f);
+        s.push_str(&format!("  - **Sources ({}):**\n", src.len()));
+        for x in &src {
+            let link = x
+                .url
+                .as_deref()
+                .map(|u| format!("[{u}]({u})"))
+                .unwrap_or_default();
+            s.push_str(&format!("    - {}{link}{}\n", x.before, x.after));
+        }
+    }
+    s
+}
