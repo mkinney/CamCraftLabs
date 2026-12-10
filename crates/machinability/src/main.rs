@@ -3,12 +3,14 @@
 
 use machinability::fix::{Pick, SHARP_CORNER};
 use machinability::settings::{length, parse_directions, parse_thread};
-use machinability::{Settings, analyze_file, analyze_with_brep, apply, fix, mcp, page, render};
+use machinability::{
+    Settings, analyze_file, analyze_with_brep, apply, fix, machines, mcp, page, render,
+};
 use std::process::ExitCode;
 
 const USAGE: &str = "usage:
   machinability analyze <part.step|part.solidcraft|part.json> [--format text|json|markdown] [--directions 6|3axis|3+2|+z,-x,..]
-                        [--tool-min-radius MM] [--stock X,Y,Z] [--travel X,Y,Z]
+                        [--tool-min-radius MM] [--stock X,Y,Z] [--travel X,Y,Z | --machine ID]
                         [--workholding-height MM] [--tool-length MM] (Z room, default 100 each)
                         [--material aluminum-6061|stainless-304|titanium-6al4v|..] [--thread SPEC:DEPTH[:HOLE_DEPTH]]..
   machinability render <part> [--view iso|iso-back|top|bottom|front|back|left|right] [--page] [analyze options]
@@ -19,7 +21,40 @@ const USAGE: &str = "usage:
                         and writes it; findings are numbered from 1 as analyze lists them (default: all of
                         the rule; --like N: all in the group of finding N); the radius defaults to 1.3 x
                         --tool-min-radius; a design input also gets the changed design (default fixed.sc)
-  machinability mcp          MCP server on stdin and stdout (tools analyze_part, render_findings, apply_fix)";
+  machinability machines [WORDS..] [--format text|json]
+                        the machines that --machine takes, with their X, Y, Z travel; WORDS filter them
+                        (\"770\" lists the Tormach 770s); --machine takes an id or words that match one machine
+  machinability mcp          MCP server on stdin and stdout (tools analyze_part, render_findings, apply_fix, list_machines)";
+
+/// `machinability machines [WORDS..] [--format text|json]`.
+fn run_machines(args: &[String]) -> Result<(), String> {
+    let (mut query, mut format) = (Vec::new(), "text".to_string());
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "--format" => format = it.next().cloned().ok_or("--format needs a value")?,
+            f if f.starts_with("--") => return Err(format!("unknown argument {f}\n{USAGE}")),
+            w => query.push(w.to_string()),
+        }
+    }
+    let list = machines::search(&query.join(" "))?;
+    match format.as_str() {
+        "json" => println!(
+            "{}",
+            serde_json::to_string_pretty(&list).map_err(|e| e.to_string())?
+        ),
+        "text" => {
+            if list.is_empty() {
+                return Err(format!("no machine matches '{}'", query.join(" ")));
+            }
+            for m in &list {
+                println!("{}", machines::line(m));
+            }
+        }
+        other => return Err(format!("unknown format {other}")),
+    }
+    Ok(())
+}
 
 fn triple(t: &str) -> Result<[f64; 3], String> {
     let n: Vec<f64> = t.split(',').filter_map(|x| x.trim().parse().ok()).collect();
@@ -43,6 +78,9 @@ fn setting(
                 .map_err(|_| "--tool-min-radius: a number")?
         }
         "--stock" => s.stock = Some(triple(&value(a)?)?),
+        "--travel" | "--machine" if s.travel.is_some() => {
+            return Err("give --machine or --travel once, not both".into());
+        }
         "--travel" => s.travel = Some(triple(&value(a)?)?),
         "--workholding-height" | "--tool-length" => {
             let x = value(a)?
@@ -55,6 +93,7 @@ fn setting(
                 s.workholding_height = x;
             }
         }
+        "--machine" => s.travel = Some(machines::lookup(&value(a)?)?.travel_mm),
         "--material" => {
             let m = value(a)?;
             machinability::material::lookup(&m)?;
@@ -163,6 +202,7 @@ fn run(args: &[String]) -> Result<(), String> {
     match args.first().map(String::as_str) {
         Some("mcp") => mcp::serve(std::io::stdin().lock(), std::io::stdout().lock()),
         Some("fix") => run_fix(&args[1..]),
+        Some("machines") => run_machines(&args[1..]),
         Some("analyze" | "render") => {
             let render_cmd = args[0] == "render";
             let (mut view, mut as_page) = (None, false);

@@ -326,3 +326,23 @@ fn the_answer_carries_the_mesh_and_the_marks() {
             .all(|m| !m["faces"].as_array().expect("faces").is_empty())
     );
 }
+
+#[test]
+fn the_page_gets_the_machine_list() {
+    let v: Value =
+        serde_json::from_str(&machinability_web::machines_json()).expect("the list is JSON");
+    assert_eq!(v["ok"], true, "{v}");
+    let list = v["machines"].as_array().expect("machines");
+    let m = list
+        .iter()
+        .find(|m| m["id"] == "tormach-770mx")
+        .expect("the 770MX");
+    assert_eq!(m["travel_mm"], serde_json::json!([355.6, 190.5, 336.55]));
+    assert_eq!(m["maker"], "Tormach");
+    // The same list through the WebAssembly interface.
+    let n = abi::machines();
+    // SAFETY: output_ptr and n are the answer that machines has just set.
+    let out = unsafe { std::slice::from_raw_parts(abi::output_ptr(), n) };
+    let w: Value = serde_json::from_slice(out).expect("JSON");
+    assert_eq!(w, v);
+}

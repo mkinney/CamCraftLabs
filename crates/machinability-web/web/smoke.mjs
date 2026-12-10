@@ -13,6 +13,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { startServer } from "../../nclint-web/web/smoke-server.mjs";
+import { checkBoxes } from "./smoke-boxes.mjs";
 import { checkLayout, checkList } from "./smoke-list.mjs";
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -282,11 +283,16 @@ async function main() {
         tight: [...box.querySelectorAll("g.env-row.tight")].map((g) => g.dataset.axis),
         costly: [...box.querySelectorAll("g.env-row.tight rect")].some((r) => r.getAttribute("fill") === "#e69f00"),
         card: [...document.querySelectorAll("#findings li .rule")].some((x) => x.textContent === "MACH-NEAR-TRAVEL"),
+        boxTight: document.getElementById("view").dataset.boxTight,
+        tightLabel: [...document.querySelectorAll(".box-label.tight")].map((x) => x.textContent),
       };
     })()`);
     assert.equal(env.shown && env.rows, 3, `the envelope has a bar per axis: ${JSON.stringify(env)}`);
     assert.equal(env.tight.length, 1, `one tight axis: ${JSON.stringify(env)}`);
     assert.ok(env.costly && env.card, `the tight axis is costly and has its finding: ${JSON.stringify(env)}`);
+    // the Envelope box of the 3D view (CamCraftLabs#276) marks the same axis, its label with the share
+    assert.equal(env.boxTight, env.tight.join(" "), `the 3D envelope box marks the tight axis: ${JSON.stringify(env)}`);
+    assert.ok(env.tightLabel.length === 1 && / \(90%\)$/.test(env.tightLabel[0]), `tight label: ${JSON.stringify(env)}`);
     await evaluate(`document.getElementById("travel").value = ""`);
 
     if (a.shot) {
@@ -321,12 +327,16 @@ async function main() {
     assert.ok(after.shown && after.href.startsWith("blob:") && after.download === "sharp_corner-fixed.step", JSON.stringify(after));
     assert.equal(after.gone, 4);
 
+    // The machine picker and the Envelope and Stock boxes (CamCraftLabs#276).
+    const boxes = await checkBoxes(evaluate, until, "sharp_corner-fixed.step");
+
     assert.equal(errors.length, 0, `the console must stay clean:\n  ${errors.join("\n  ")}`);
     console.log(`browser: headless; ${done}; ${page.score}; ${page.setups.split(".")[0]}; view: ${page.triangles} triangles, ${selected} face(s) marked by the first finding`);
     console.log(`list: filters, Clear and up/down pass; view height ${heights.wide} px beside the list (1280x800), ${heights.narrow} px on top (390x800)`);
     console.log(`drops (target part: findings): ${drops.join("; ")}; not-STEP drop: message; same file chosen twice: checked twice`);
     console.log(`Apply fix: ${fixed} ${after.score}; download ${after.download}`);
-    console.log(`envelope: 3 bars, tight axis ${env.tight.join(", ")} in the costly colour, MACH-NEAR-TRAVEL card shown`);
+    console.log(`envelope: 3 bars, tight axis ${env.tight.join(", ")} in the costly colour, MACH-NEAR-TRAVEL card shown; 3D Envelope box: ${env.tightLabel[0]}`);
+    console.log(boxes);
     console.log("smoke test passed");
   } finally {
     clearTimeout(watchdog);

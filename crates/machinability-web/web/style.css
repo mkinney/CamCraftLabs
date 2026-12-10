@@ -82,6 +82,30 @@ main > :not(.workspace), footer { max-width: 56rem; }
 #fix label { display: block; margin-top: 0.5rem; }
 #fix-lines .gone { color: #1b6e20; }
 footer { border-top: 1px solid #ccc; margin-top: 2rem; font-size: 0.9rem; color: #444; }
+/* The machine picker and the Envelope and Stock boxes of the 3D view (CamCraftLabs#276). */
+.machine-picker { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.machine-picker input { flex: 1 1 12rem; }
+.machine-picker select { max-width: 100%; }
+#machine-info { margin: 0.25rem 0 0; }
+.view-buttons { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 0.5rem; font-size: 0.9rem; }
+.view-buttons[hidden], .view-buttons button[hidden] { display: none; }
+.view-buttons button { padding: 0.2rem 0.6rem; border: 1px solid #888; border-radius: 4px; background: #fff; color: inherit; }
+.view-buttons button[aria-pressed="false"] { opacity: 0.55; text-decoration: line-through; background: transparent; }
+.stage { position: relative; }
+canvas#view { --box-envelope: #3c3c3c; --box-stock: #2a5bd7; }
+.box-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.box-label { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: 0.75rem; padding: 0 0.25rem; border-radius: 3px; background: rgba(250, 250, 250, 0.8); color: #3c3c3c; }
+.box-label.stock { color: #2a5bd7; }
+.box-label.over { color: #b34c00; font-weight: 700; }
+.box-label.tight { color: #8a5a00; font-weight: 700; }
+@media (prefers-color-scheme: dark) {
+  .box-label.tight { color: #e69f00; }
+  canvas#view { --box-envelope: #d0d0d0; --box-stock: #8ab4ff; }
+  .box-label { background: rgba(22, 22, 22, 0.8); color: #d0d0d0; }
+  .box-label.stock { color: #8ab4ff; }
+  .box-label.over { color: #ff9a4d; }
+  .view-buttons button { background: #1f1f1f; border-color: #666; }
+}
 @media (prefers-color-scheme: dark) {
   body { background: #161616; color: #e6e6e6; }
   .finding { background: #1f1f1f; border-color: #444; }

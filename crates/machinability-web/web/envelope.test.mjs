@@ -4,6 +4,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
+import { TIGHT, labelText, nearAxes } from "./boxes.js";
 import { COSTLY, envelopeRows, layout } from "./envelope.js";
 
 // The `envelope` of the analysis (src/near.rs) for a 330 x 100 x 120 mm part on a 356 x 300 x 300
@@ -47,4 +48,17 @@ test("Z stacks workholding, part and tool; a row past its travel still fits the 
   assert.deepEqual(l.segments.map((s) => Math.round(s.x)), [0, 120, 360]);
   const over = layout({ ...z, used: 400 }, 600);
   assert.equal(over.travelW, 450, "the travel box is shorter than the bar that overflows it");
+});
+
+test("the 3D envelope box gets the tight axes on the file's axes, with the share in the label", () => {
+  assert.deepEqual(nearAxes(e), { tight: [true, false, true], share: e.share });
+  // a part turned a quarter turn: machine X is the file's Y
+  const turned = nearAxes({ ...e, turned: true });
+  assert.deepEqual(turned.tight, [false, true, true]);
+  assert.deepEqual(turned.share, [e.share[1], e.share[0], e.share[2]]);
+  assert.equal(nearAxes(null), null);
+  assert.equal(labelText("envelope", 0, [356, 300, 300], [330, 100, 120], 330 / 356), "X 356 mm, part 330 (93%)");
+  assert.equal(labelText("envelope", 1, [356, 300, 300], [330, 100, 120]), "Y 300 mm");
+  // the costly colour of the 3D lines is the drawing's #e69f00
+  assert.deepEqual(TIGHT.map((x) => Math.round(x * 255)), [0xe6, 0x9f, 0x00]);
 });

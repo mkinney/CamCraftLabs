@@ -1,9 +1,10 @@
 # SolidCraft plugin release tooling (CamCraftLabs#222). Checks the parts of the
-# public plugin repository's release workflow that run before the plugin
-# exists (CamCraftLabs#220): the packager's zip read by other zip readers, the
-# pinned SolidCraft command line installed by its digest, SolidCraft's own
-# `plugin check` reading a packaged stand-in plugin, the dry-run script over a
-# stub, and the repository files. Publishes nothing.
+# public plugin repository's release workflow: the packager's zip read by other
+# zip readers, the pinned SolidCraft command line installed by its digest,
+# SolidCraft's own `plugin check` reading a packaged stand-in plugin, the
+# dry-run script over a stub, the repository files, and the machinability
+# plugin (CamCraftLabs#220) built, tested, packaged and checked the way the
+# release workflow does it. Publishes nothing.
 name: plugin release
 on:
   pull_request:
@@ -11,6 +12,7 @@ on:
       - ".github/workflows/plugin-release.yml"
       - "Cargo.*"
       - "crates/plugin-release/**"
+      - "crates/machinability-plugin/**"
       - "release/solidcraft-machinability/**"
   push:
     branches: [main]
@@ -33,6 +35,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           toolchain: stable
+          targets: wasm32-unknown-unknown
       - name: Dry-run script tests (stub solidcraft-cli)
         run: python3 -I release/solidcraft-machinability/test_dry_run.py -v
       - name: Release script tests (fake shell; nothing is pushed)
@@ -43,14 +46,6 @@ jobs:
         run: |
           ruby -ryaml -e 'w = YAML.load_file(ARGV[0]); j = w.fetch("jobs"); raise "jobs: #{j.keys}" unless j.keys == %w[build release]; puts "release.yml: #{j.map { |k, v| "#{k} #{v.fetch("steps").size} steps" }.join(", ")}"' \
             "$RUNNER_TEMP/plugin-repo/.github/workflows/release.yml"
-      - name: build-package.sh says what is missing until the plugin crate exists
-        run: |
-          if sh release/solidcraft-machinability/build-package.sh "$RUNNER_TEMP/pkg" 2> err.txt; then
-            test -f crates/machinability-plugin/package.sh
-          else
-            cat err.txt
-            grep -q 'CamCraftLabs#220' err.txt
-          fi
       - name: Package the stand-in plugin
         run: |
           cargo build --locked -p plugin-release
@@ -70,6 +65,8 @@ jobs:
         run: |
           solidcraft-cli --version
           wasm-tools --version | grep -q '^wasm-tools 1\.243\.0'
+      - name: build-package.sh builds the plugin package (CamCraftLabs#220)
+        run: sh release/solidcraft-machinability/build-package.sh "$RUNNER_TEMP/pkg"
       - name: SolidCraft's own check reads the zip and its manifest
         run: |
           # The stand-in's component is not a real component, so the check must
@@ -107,3 +104,12 @@ jobs:
           for p in problems:
               print(" ", p.get("field"), "-", p.get("problem"))
           EOF
+      - name: The machinability plugin as the release workflow takes it (test, package, check)
+        run: |
+          solidcraft-cli plugin test "$RUNNER_TEMP/pkg" --require-cases
+          version=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["version"])' "$RUNNER_TEMP/pkg/plugin.json")
+          target/debug/plugin-release package --dir "$RUNNER_TEMP/pkg" --tag "v$version" \
+            --repo mkinney/solidcraft-machinability --out dist-plugin | tee plugin.txt
+          grep -qx "asset=machinability-$version.zip" plugin.txt
+          unzip -t "dist-plugin/machinability-$version.zip"
+          solidcraft-cli plugin check "dist-plugin/machinability-$version.zip"

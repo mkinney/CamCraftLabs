@@ -2,10 +2,12 @@
 // the browser and given to the WebAssembly module; nothing is sent anywhere. Text from the file and
 // the rules is put in the page with textContent only, never as HTML.
 
+import { nearAxes } from "./boxes.js";
 import { drawEnvelope } from "./envelope.js";
 import { load } from "./glue.js";
 import { createFindings } from "./findings.js";
 import { fixPicks } from "./list.js";
+import { createPicker } from "./machines.js";
 import { createView } from "./view.js";
 
 const $ = (id) => document.getElementById(id);
@@ -74,7 +76,8 @@ function fixButtons(card, findings) {
   return fixes;
 }
 
-function showResult(r) {
+// opts: the options of the run; its travel and stock are drawn as boxes in the 3D view.
+function showResult(r, opts) {
   const a = r.analysis;
   $("score").hidden = false;
   $("score-value").textContent = `Score ${Math.round(a.score)} of 100`;
@@ -96,6 +99,7 @@ function showResult(r) {
   drawEnvelope($("envelope"), a.envelope ?? null);
   $("workspace").hidden = false;
   view?.setPart(r.faces);
+  view?.setBoxes({ envelope: opts.travel ?? null, stock: opts.stock ?? null, near: nearAxes(a.envelope) });
   list.show(a.report.findings, a.marks);
   $("fix").hidden = !a.report.findings.some((f) => f.rule_id === FIX_RULE);
   $("fix-radius").placeholder = `${(RADIUS_FACTOR * Number($("radius").value)).toFixed(2)} (default)`;
@@ -139,7 +143,7 @@ async function run() {
   }
   const n = r.analysis.report.findings.length;
   status.textContent = `${file.name}: ${n} finding${n === 1 ? "" : "s"} (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).`;
-  showResult(r);
+  showResult(r, opts);
   $("fix-result").hidden = true;
 }
 
@@ -193,7 +197,7 @@ async function applyFix(pick) {
     for (const l of list) lines.push(el("li", head === "Gone" ? "gone" : "", `${head}: ${l.rule_id} ${l.what}`));
   }
   $("fix-lines").replaceChildren(...lines);
-  showResult(r);
+  showResult(r, request.options);
   $("fix-result").hidden = false;
 }
 
@@ -225,7 +229,12 @@ async function useFile(file, how) {
 
 async function start() {
   try {
-    view = createView($("view"));
+    view = createView($("view"), {
+      labels: $("box-labels"),
+      toolbar: $("view-buttons"),
+      envelope: $("show-envelope"),
+      stock: $("show-stock"),
+    });
   } catch {
     view = null;
   }
@@ -234,6 +243,12 @@ async function start() {
   list = createFindings({ list: $("findings"), legend: $("legend"), all: $("all"), clear: $("clear"), pane: $("pane") }, view, fixButtons);
   try {
     reader = await load(await fetch("machinability_web.wasm"));
+    const m = reader.machines();
+    if (m.ok) {
+      createPicker({ find: $("machine-find"), maker: $("maker"), machine: $("machine"), info: $("machine-info"), travel: $("travel") }, m.machines);
+    } else {
+      $("machine-info").textContent = `The machine list did not load: ${m.error}`;
+    }
     $("status").textContent = view
       ? "Ready. Drop a STEP file or choose one."
       : "Ready. Drop a STEP file or choose one. This browser has no WebGL, so the 3D view is off.";

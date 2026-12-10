@@ -23,7 +23,25 @@ A `.json` file in the reader form (`data/machinability/parts/*.brep.json`) is an
 
 A SolidCraft design (`.solidcraft` or `.sc`) is read through SolidCraft headless: the program runs `solidcraft-cli run <design> --out <temp>.step` as a separate program (nothing of SolidCraft is read, traced or linked) and sends the STEP it writes to the STEP reader; the temp files are removed before the call returns. `MACHINABILITY_SOLIDCRAFT` replaces the command, as `MACHINABILITY_READER` does; a design that cannot be read gives one error naming that variable, and the failure error keeps the temp paths out of it. The command scripts of the test parts (`tools/solidcraft-parts/*.json`) go the same way, and the designs saved from them are in `tools/solidcraft-parts/designs/`. The Discord bot `/machinability` does not run uploaded designs yet: its host keeps the memory-only rule of decision 44, and the follow-up needs the owner's call. Decisions: [decisions/33-solidcraft-input.md](decisions/33-solidcraft-input.md).
 
-MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?, workholding_height?, tool_length?, material?, threads?)` returns: `score`, `verdict`, `setups`, `setup_directions`, `deductions`, `report` (the findings), `marks` (the faces and the point of each finding, in the same order, for a picture) and `envelope` (the part in the travel, when a travel is given).
+MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?, machine?, workholding_height?, tool_length?, material?, threads?)` returns: `score`, `verdict`, `setups`, `setup_directions`, `deductions`, `report` (the findings), `marks` (the faces and the point of each finding, in the same order, for a picture) and `envelope` (the part in the travel, when a travel or machine is given).
+
+## Machines
+
+Pick the machine by maker and model instead of typing its travel (CamCraftLabs#276). The list is `data/machinability/machines.json`: 44 mills and routers (Tormach, Haas, DN Solutions, EMCO, Fehlmann, Mikron, Carbide 3D, Inventables, Sienci, Makera, Ooznest, SainSmart), each with its X, Y and Z stroke in mm, the figures and units the maker publishes, the source and the date it was read, and a note where the source is weak (a reseller listing, a page that was not fetched directly, makers' pages that disagree). Decisions: [decisions/276-machine-travel.md](decisions/276-machine-travel.md).
+
+```sh
+target/release/machinability machines                     # all, with travel in mm and inches; --format json
+target/release/machinability machines 770                 # every word must be in the maker, model or id: the Tormach 770s
+target/release/machinability analyze part.step --machine tormach-770mx   # the machine's travel, as --travel
+```
+
+`--machine` takes an id, or words that match one machine (`--machine "pcnc 440"`); words that match several give the list of their ids. `--machine` and `--travel` together are refused. MCP: `analyze_part`, `render_findings` and `apply_fix` take `machine` (instead of `travel`), and the tool `list_machines(query?)` returns the list.
+
+The ids are CamCraft's machine file names (`assets/machines/*.mch`). Each file's travel (max minus min, `data/support/machines.toml`) was checked against the maker's stroke: `camcraft_check` is `same`, `half` (the file models the axis around home, so its span is twice the stroke; most files) or `differs` (the spec sheet is used). CamCraft files that are not mills (lathes, EDM, laser, the 1300PL plasma table), generic templates, and machines with no published travel are in `left_out`, each with the reason. Check the travel against your own machine: a machine can be an older version or have options.
+
+On the page, "Machine" has a search field, the maker and the model; picking one fills "Machine travel" (which stays editable) and shows the travel in mm and inches with its source. "None" empties the travel again unless you changed it.
+
+**Envelope and Stock in the 3D view.** When the travel is set (a picked machine or typed values), the view has an **Envelope** toggle, on when the travel is first set: the travel as a box outline around the part, with its X, Y and Z sizes labelled. The part sits in the middle of it (the page knows no setup position). An axis on which the part is longer than the travel is drawn in the colour of "cannot be made as designed", and its label gives the part's length. Choosing the MACH-TRAVEL finding marks the box in yellow and turns it on. With a stock size, a **Stock** toggle draws the stock box the same way (MACH-STOCK marks it). The axes are those of the part as it lies in the file; MACH-TRAVEL and MACH-STOCK also try the part turned, so an axis can be marked while the part fits when turned (no finding then). The colours follow the light or dark system theme.
 
 ## Apply fix
 
@@ -42,9 +60,11 @@ MCP tool `apply_fix(path, rule, out, radius?, findings?, like?, save?, ...)` doe
 
 The page has "Apply fix" too, for STEP files, without SolidCraft: its own exact fillet (see below).
 
+The SolidCraft plugin applies the fix to the design open in SolidCraft: **Round this corner**, **Round all like this** and **Round all sharp corners** in its panel, or **Round sharp inside corners** with a dialog. The fillet is a step of the design, one Undo takes it back, and a fix that fails the check is rolled back ([machinability-plugin.md](machinability-plugin.md), Apply fix).
+
 ## In the browser
 
-`crates/machinability-web` is a static page (WebAssembly) on the evaluation site: drop a STEP file anywhere on the page (or choose one) and get the score, the setups, the deductions, the findings and a 3D view (drag to turn, wheel to zoom). Click a finding to mark its faces in yellow (the other findings keep their colours); click it again, or Clear, to drop the mark, and use the up and down keys to move between findings. The legend entries are filters with their counts: a kind that is off hides its findings and its face colours, and "All" shows every kind again. On a wide screen the 3D view stays beside the findings list, which scrolls on its own; on a phone the view sticks to the top and the list scrolls under it. Findings that share a group id (#263) are one card with a list of their places. The part is drawn see-through so a hidden face shows. The file stays on your computer: the page asks only its own site for its files (and for the example part, if you press the example button); nothing is uploaded. The same settings as the CLI are on the page (directions, smallest tool radius, stock, travel, vise or fixture height, tool length, material, threads). With a machine travel, an envelope drawing under the score shows the part in the travel, one bar per axis, Z stacked as workholding, part and tool with its holder; the 70 % line is dashed, and an axis past it is drawn in the costly colour (MACH-NEAR-TRAVEL, CamCraftLabs#278).
+`crates/machinability-web` is a static page (WebAssembly) on the evaluation site: drop a STEP file anywhere on the page (or choose one) and get the score, the setups, the deductions, the findings and a 3D view (drag to turn, wheel to zoom). Click a finding to mark its faces in yellow (the other findings keep their colours); click it again, or Clear, to drop the mark, and use the up and down keys to move between findings. The legend entries are filters with their counts: a kind that is off hides its findings and its face colours, and "All" shows every kind again. On a wide screen the 3D view stays beside the findings list, which scrolls on its own; on a phone the view sticks to the top and the list scrolls under it. Findings that share a group id (#263) are one card with a list of their places. The part is drawn see-through so a hidden face shows. The file stays on your computer: the page asks only its own site for its files (and for the example part, if you press the example button); nothing is uploaded. The same settings as the CLI are on the page (directions, smallest tool radius, stock, travel, vise or fixture height, tool length, material, threads). With a machine travel, an axis the part uses more than 70 % of is drawn in the costly colour on the Envelope box of the 3D view, with its share in the label, and a drawing under the score shows the part in the travel, one bar per axis, Z stacked as workholding, part and tool with its holder (MACH-NEAR-TRAVEL, CamCraftLabs#278).
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -83,6 +103,10 @@ A STEP file is the dead shape of a part; a SolidCraft design (`.sc` or `.solidcr
 
 When an item starts to work, its "coming" goes from the note on the page (`crates/machinability-web/web/index.html`) and from this list; `scripts/site/test_machinability_examples.py` checks that the note and this list say the same.
 
+## In SolidCraft
+
+A SolidCraft plugin rates the open design with the same reader and settings and shows the findings in a docked panel; a click on a finding selects its faces. Install, use and limits: [machinability-plugin.md](machinability-plugin.md) (CamCraftLabs#220).
+
 ## Settings and defaults
 
 | Setting | Default | Meaning |
@@ -95,7 +119,7 @@ When an item starts to work, its "coming" goes from the note on the page (`crate
 | max_hole_ratio | 3 | hole depth to diameter (Bralla 2nd ed. pp. 4.47, 4.50; Machinery's Handbook 29th ed. p. 1064; CamCraftLabs#190) |
 | spacing | 1.0 mm | sample grid on the surface |
 | machine_stock_faces | false | the faces of the stock block (planar, on the bounding box) need no tool |
-| stock, travel | none | part must fit, in some orientation; a part that fits but uses more than 70 % of an axis of the travel loses points (MACH-NEAR-TRAVEL) |
+| stock, travel | none | part must fit, in some orientation; `--machine` sets the travel of a listed machine (see Machines); a part that fits but uses more than 70 % of an axis of the travel loses points (MACH-NEAR-TRAVEL) |
 | workholding_height | 100 mm | height of the vise or fixture under the part (`--workholding-height`): the Z room of MACH-NEAR-TRAVEL. A round planning value, not a measured vise: set your own |
 | tool_length | 100 mm | longest tool with its holder below the spindle (`--tool-length`): the Z room of MACH-NEAR-TRAVEL. A round planning value: set your own |
 | material | `aluminum-6061` | work material, from `data/machinability/materials.json` (`--material`); sets the score factor and may make `min_wall` and `max_hole_ratio` stricter (see below) |

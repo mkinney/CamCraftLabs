@@ -79,6 +79,14 @@ pub fn settings(options: &str) -> Result<Settings, String> {
     Ok(s)
 }
 
+/// The machines of the page's picker (CamCraftLabs#276): `{ok, machines}` from machines.json.
+pub fn machines_json() -> String {
+    match machinability::machines::all() {
+        Ok(list) => json!({ "ok": true, "machines": list }).to_string(),
+        Err(e) => error(&e),
+    }
+}
+
 pub(crate) fn error(e: &str) -> String {
     json!({ "ok": false, "error": e }).to_string()
 }
