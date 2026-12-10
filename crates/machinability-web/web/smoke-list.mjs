@@ -109,20 +109,22 @@ export async function checkList(evaluate) {
 export async function checkLayout(api, evaluate) {
   const at = (width, height) =>
     api.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
-  // Brings the list into view, notes where the view is, then chooses the last finding (the list or
-  // the page scrolls to it) and notes where both are.
+  // Brings the list into view, notes where the view is, then chooses the last finding by key (up
+  // from no finding; the list or the page scrolls to it) and notes where both are.
   const LAST = `(() => {
+    document.getElementById("clear").click();
     document.getElementById("workspace").scrollIntoView();
     const view = document.getElementById("view");
     const before = view.getBoundingClientRect();
     const list = document.getElementById("findings");
     const cards = list.querySelectorAll(":scope > li");
-    cards[cards.length - 1].click();
+    list.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowUp", bubbles: true }));
     const v = view.getBoundingClientRect();
     const l = cards[cards.length - 1].getBoundingClientRect();
     return { view: [v.top, v.bottom, v.left, v.right], before: [before.top, before.bottom], last: [l.top, l.bottom, l.left],
       listScrolled: list.scrollTop, pageScrolled: scrollY, listScrolls: getComputedStyle(list).overflowY,
-      selected: Number(view.dataset.selected), height: innerHeight, width: innerWidth };
+      selected: Number(view.dataset.selected), paneBottom: document.getElementById("pane").getBoundingClientRect().bottom,
+      height: innerHeight, width: innerWidth };
   })()`;
   const inView = (r) => r.view[0] >= 0 && r.view[1] <= r.height && r.view[1] - r.view[0] > 100;
 
@@ -138,7 +140,8 @@ export async function checkLayout(api, evaluate) {
     `wide: the view did not move while the list scrolled: ${JSON.stringify(wide)}`,
   );
   assert.ok(wide.last[2] > wide.view[3], "wide: the list is beside the view");
-  assert.ok(wide.last[0] >= 0 && wide.last[1] <= wide.height, `wide: the chosen finding is in view: ${JSON.stringify(wide)}`);
+  // A card can be taller than the screen: its top (rule and what) must show.
+  assert.ok(wide.last[0] >= 0 && wide.last[0] < wide.height - 100, `wide: the top of the chosen finding is in view: ${JSON.stringify(wide)}`);
   assert.ok(wide.selected > 0, "wide: its faces are marked");
 
   await at(390, 800);
@@ -147,7 +150,10 @@ export async function checkLayout(api, evaluate) {
   assert.ok(inView(narrow), `narrow: the view sticks to the top: ${JSON.stringify(narrow)}`);
   assert.ok(narrow.pageScrolled > 0, "narrow: the page scrolled to the last finding");
   assert.ok(narrow.view[1] - narrow.view[0] < wide.view[1] - wide.view[0], "narrow: the view is smaller");
-  assert.ok(narrow.last[1] > narrow.view[1] && narrow.last[1] <= narrow.height, `narrow: the chosen finding shows under the view: ${JSON.stringify(narrow)}`);
+  assert.ok(
+    narrow.last[0] >= narrow.paneBottom - 1 && narrow.last[0] < narrow.height - 50,
+    `narrow: the top of the chosen finding shows under the view: ${JSON.stringify(narrow)}`,
+  );
   assert.equal(narrow.listScrolls, "visible", "narrow: the page scrolls the list");
   await api.send("Emulation.clearDeviceMetricsOverride");
   await evaluate(click("#clear"));

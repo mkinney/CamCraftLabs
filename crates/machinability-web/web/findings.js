@@ -31,7 +31,7 @@ function cardBody(li, card) {
   if (card.faces.length === 0) li.append(el("p", "where", "This finding is about the whole part; it marks no face."));
 }
 
-// ui: {list, legend, all, clear} elements; view: the 3D view or null (no WebGL).
+// ui: {list, legend, all, clear, pane} elements (pane: the sticky 3D view block); view: the 3D view or null (no WebGL).
 export function createFindings(ui, view) {
   let findings = [];
   let cards = [];
@@ -77,9 +77,23 @@ export function createFindings(ui, view) {
     const li = items[i];
     li.classList.add("chosen");
     li.setAttribute("aria-current", "true");
-    if (focus) li.focus({ preventScroll: true });
-    li.scrollIntoView({ block: "nearest" });
+    if (focus) {
+      li.focus({ preventScroll: true });
+      reveal(li);
+    }
     mark(cards[i].faces);
+  }
+
+  // Scrolls a card chosen by key so that its top shows: at the top of the list when the list scrolls
+  // on its own (wide screen), else just under the sticky 3D view (phone). A click needs no scroll.
+  function reveal(li) {
+    const top = li.getBoundingClientRect().top;
+    if (getComputedStyle(ui.list).overflowY === "auto") {
+      ui.list.scrollTop += top - ui.list.getBoundingClientRect().top - 4;
+    } else {
+      const below = ui.pane ? ui.pane.getBoundingClientRect().bottom : 0;
+      window.scrollBy(0, top - below - 8);
+    }
   }
 
   function choosePlace(i, place, button) {

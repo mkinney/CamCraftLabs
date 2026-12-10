@@ -136,7 +136,7 @@ async function start() {
   }
   // Without WebGL the list and its filters still work; only the canvas is gone.
   if (!view) $("view").hidden = true;
-  list = createFindings({ list: $("findings"), legend: $("legend"), all: $("all"), clear: $("clear") }, view);
+  list = createFindings({ list: $("findings"), legend: $("legend"), all: $("all"), clear: $("clear"), pane: $("pane") }, view);
   try {
     reader = await load(await fetch("machinability_web.wasm"));
     $("status").textContent = view

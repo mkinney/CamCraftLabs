@@ -61,7 +61,6 @@ main > :not(.workspace), footer { max-width: 56rem; }
 .pane h2 { margin: 0.5rem 0 0; }
 .pane .hint { margin: 0.25rem 0 0; }
 .workspace canvas#view { height: 38vh; min-height: 11rem; }
-.finding { scroll-margin-top: calc(38vh + 9rem); }
 @media (min-width: 60rem) {
   .workspace { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
   .pane, .list { position: sticky; top: 0; }
@@ -70,7 +69,6 @@ main > :not(.workspace), footer { max-width: 56rem; }
   .list { height: 100vh; display: flex; flex-direction: column; }
   .list h2 { margin: 0.5rem 0 0; }
   #findings { flex: 1 1 0; min-height: 0; overflow-y: auto; margin: 0 0 0.5rem; padding-right: 0.25rem; overscroll-behavior: contain; }
-  .finding { scroll-margin-top: 0; }
 }
 .head span { margin-right: 0.6rem; }
 .head .sev { font-weight: 700; }
