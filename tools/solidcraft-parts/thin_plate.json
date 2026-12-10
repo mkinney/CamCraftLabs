@@ -1,0 +1,6 @@
+{
+  "note": "CamCraftLabs#33 test part 'thin_plate' (web research pass): a plate 80x50x2, too thin to grip in a vise. The same part as tools/step-reader/make_parts_plain2.py, made with SolidCraft headless. Not yet run in SolidCraft: on AWAITING_OUTPUT.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 80, "width": 50, "height": 2, "corner": [-40, -25, 0], "name": "Plate" } }
+  ]
+}

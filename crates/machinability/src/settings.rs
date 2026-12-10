@@ -27,6 +27,61 @@ pub struct Settings {
     pub stock: Option<V>,
     /// Machine travel X, Y, Z in mm; the part must fit in some orientation.
     pub travel: Option<V>,
+    /// Work material, an id of data/machinability/materials.json (default aluminum-6061).
+    #[serde(default = "default_material")]
+    pub material: String,
+    /// Least depth of part that a vise must grip, in mm (MACH-THIN-PART, MACH-CLAMP).
+    #[serde(default = "default_grip")]
+    pub min_grip: f64,
+    /// Threads of the part. A STEP file has no thread data, so the user names them.
+    #[serde(default)]
+    pub threads: Vec<ThreadSpec>,
+}
+
+/// One tapped thread: its designation (`M6x1`, `1/4-20 UNC`, `1/8-27 NPT`, `M8x1 LH`), the
+/// thread depth in mm and, for a blind hole, the depth of the drilled hole in mm.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct ThreadSpec {
+    pub spec: String,
+    pub depth: f64,
+    #[serde(default)]
+    pub hole_depth: Option<f64>,
+}
+
+/// Reads `SPEC:DEPTH` (a through hole) or `SPEC:DEPTH:HOLE_DEPTH` (a blind hole), depths in mm.
+pub fn parse_thread(text: &str) -> Result<ThreadSpec, String> {
+    let parts: Vec<&str> = text.split(':').map(str::trim).collect();
+    let num = |t: &str, what: &str| -> Result<f64, String> {
+        t.parse::<f64>()
+            .ok()
+            .filter(|x| x.is_finite() && *x > 0.0)
+            .ok_or(format!("thread '{text}': {what} must be a number above 0"))
+    };
+    match parts.as_slice() {
+        [spec, depth] if !spec.is_empty() => Ok(ThreadSpec {
+            spec: spec.to_string(),
+            depth: num(depth, "the thread depth")?,
+            hole_depth: None,
+        }),
+        [spec, depth, hole] if !spec.is_empty() => Ok(ThreadSpec {
+            spec: spec.to_string(),
+            depth: num(depth, "the thread depth")?,
+            hole_depth: Some(num(hole, "the hole depth")?),
+        }),
+        _ => Err(format!(
+            "thread '{text}': give SPEC:DEPTH or SPEC:DEPTH:HOLE_DEPTH, for example M6x1:12:16"
+        )),
+    }
+}
+
+fn default_material() -> String {
+    crate::material::DEFAULT.to_string()
+}
+
+fn default_grip() -> f64 {
+    // At least 1/8 inch (3.2 mm) in the jaws (MIT LEAP machining FAQ); a 3 mm clamping depth
+    // (LANG Technik Makro-Grip). See rules.json, MACH-THIN-PART.
+    3.0
 }
 
 impl Default for Settings {
@@ -43,6 +98,9 @@ impl Default for Settings {
             machine_stock_faces: false,
             stock: None,
             travel: None,
+            material: default_material(),
+            min_grip: default_grip(),
+            threads: Vec::new(),
         }
     }
 }

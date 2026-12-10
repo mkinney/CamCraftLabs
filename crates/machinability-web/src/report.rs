@@ -19,6 +19,10 @@ pub struct Options {
     pub stock: Option<[f64; 3]>,
     /// The CLI's `--travel X,Y,Z`, in mm.
     pub travel: Option<[f64; 3]>,
+    /// The CLI's `--material`, an id of materials.json.
+    pub material: Option<String>,
+    /// The CLI's `--thread`, one `SPEC:DEPTH[:HOLE_DEPTH]` each.
+    pub threads: Option<Vec<String>>,
 }
 
 fn size(what: &str, v: Option<[f64; 3]>) -> Result<Option<[f64; 3]>, String> {
@@ -53,6 +57,15 @@ pub fn settings(options: &str) -> Result<Settings, String> {
     }
     s.stock = size("stock", o.stock)?;
     s.travel = size("machine travel", o.travel)?;
+    if let Some(m) = o.material.filter(|m| !m.trim().is_empty()) {
+        machinability::material::lookup(&m)?;
+        s.material = m;
+    }
+    for t in o.threads.unwrap_or_default() {
+        if !t.trim().is_empty() {
+            s.threads.push(machinability::settings::parse_thread(&t)?);
+        }
+    }
     Ok(s)
 }
 

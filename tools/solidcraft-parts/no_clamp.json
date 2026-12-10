@@ -1,0 +1,18 @@
+{
+  "note": "CamCraftLabs#33 test part 'no_clamp' (web research pass): a 60x40x30 block with no two parallel faces: the top slopes down to -X at 30 degrees, the +X side leans back 30 degrees, and the +Y side is turned 30 degrees about Z. The same part as tools/step-reader/make_parts_plain2.py, made with SolidCraft headless (XZ sketches take (x, -z) as in odd_hole.json). Not yet run in SolidCraft: on AWAITING_OUTPUT.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 30, "corner": [-30, -20, 0], "name": "Block" } },
+    { "command": "sketch.create", "params": { "plane": "XZ", "name": "RampSketch" } },
+    { "command": "sketch.line", "params": { "points": [[-31, -4.7817], [-31, -31], [14.4115, -31]], "closed": true } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 44, "direction": "symmetric", "operation": "cut", "name": "Ramp" } },
+    { "command": "sketch.create", "params": { "plane": "XZ", "name": "LeanSketch" } },
+    { "command": "sketch.line", "params": { "points": [[30.5774, 1], [31, 1], [31, -31], [12.1022, -31]], "closed": true } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 44, "direction": "symmetric", "operation": "cut", "name": "Lean" } },
+    { "command": "sketch.create", "params": { "plane": "XY", "offset": "31", "name": "TurnSketch" } },
+    { "command": "sketch.line", "params": { "points": [[-31, 20.5774], [31, -15.2180], [31, 21], [-31, 21]], "closed": true } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 32, "direction": "negative", "operation": "cut", "name": "Turn" } }
+  ]
+}
