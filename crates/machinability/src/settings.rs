@@ -84,12 +84,17 @@ fn default_grip() -> f64 {
     3.0
 }
 
+/// The default smallest tool radius in mm: a 6 mm end mill. Molds and dies use smaller tools;
+/// lower the setting for them.
+pub const DEFAULT_TOOL_MIN_RADIUS: f64 = 3.0;
+
 impl Default for Settings {
     fn default() -> Self {
         Settings {
             // A 3-axis mill and one setup (CamCraftLabs#261): the tool comes from the top only.
             directions: top_only(),
-            tool_min_radius: 1.0,
+            // A 6 mm (about 1/4") end mill (CamCraftLabs#261, owner comment 7600927259); was 1.0.
+            tool_min_radius: DEFAULT_TOOL_MIN_RADIUS,
             max_depth_ratio: 4.0,
             min_wall: 1.0,
             max_wall_ratio: 12.0,

@@ -20,6 +20,7 @@ pub mod rules;
 pub mod settings;
 pub mod small;
 pub mod stock;
+pub mod summary;
 pub mod threads;
 pub mod tubes;
 pub mod walls;

@@ -22,7 +22,7 @@ A `.json` file in the reader form (`data/machinability/parts/*.brep.json`) is an
 
 A SolidCraft design (`.solidcraft` or `.sc`) is read through SolidCraft headless: the program runs `solidcraft-cli run <design> --out <temp>.step` as a separate program (nothing of SolidCraft is read, traced or linked) and sends the STEP it writes to the STEP reader; the temp files are removed before the call returns. `MACHINABILITY_SOLIDCRAFT` replaces the command, as `MACHINABILITY_READER` does; a design that cannot be read gives one error naming that variable, and the failure error keeps the temp paths out of it. The command scripts of the test parts (`tools/solidcraft-parts/*.json`) go the same way, and the designs saved from them are in `tools/solidcraft-parts/designs/`. The Discord bot `/machinability` does not run uploaded designs yet: its host keeps the memory-only rule of decision 44, and the follow-up needs the owner's call. Decisions: [decisions/33-solidcraft-input.md](decisions/33-solidcraft-input.md).
 
-MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?, material?, threads?)` returns: `score`, `verdict`, `setups`, `setup_directions` (the sides in plain words: `top`, `front`, `top-front` ...), `setups_text` (the score line's text, for example `2 setups: top, bottom`), `deductions`, `report` (the findings) and `marks` (the faces and the point of each finding, in the same order, for a picture).
+MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?, material?, threads?)` returns: `score`, `verdict`, `setups`, `setup_directions` (the sides in plain words: `top`, `front`, `top-front` ...), `setups_text` (the score line's text, for example `2 setups: top, bottom`), `checks` (the titles of the rules that ran), `summary` (the plain summary that the page, the CLI text and markdown show when there are no findings, for example `No problems found: all faces reachable in 1 setup (top). Checked: ... Not checked: see the notes below.`), `deductions`, `report` (the findings) and `marks` (the faces and the point of each finding, in the same order, for a picture).
 
 ## Tool directions
 
@@ -59,7 +59,7 @@ No container is needed: a Rust STEP reader (`monstertruck-io`) and our own face 
 | Setting | Default | Meaning |
 |---|---|---|
 | directions | `top` | `top` (+Z only, one setup), `6` (the 6 sides, the part flipped), `4axis[-b][-reclamp]` (4-axis indexing), `3+2` (6 sides and 12 diagonals), or a list `+z,-x`; see [Tool directions](#tool-directions) |
-| tool_min_radius | 1.0 mm | smallest tool radius in use; also the room beside a wall that a tool needs; features narrower than its diameter are flagged |
+| tool_min_radius | 3.0 mm (a 6 mm end mill; 1 mm before CamCraftLabs#261) | smallest tool radius in use; also the room beside a wall that a tool needs; features narrower than its diameter are flagged. Common end mills: 3 mm = R1.5, 1/8 inch = R1.59, 6 mm = R3, 1/4 inch = R3.18, 3/8 inch = R4.76, 10 mm = R5, 12 mm = R6, 1/2 inch = R6.35. Molds and dies often use smaller tools: lower it for them |
 | max_depth_ratio | 4 | pocket depth to width, inside radius depth to diameter |
 | min_wall | 1.0 mm | thinner walls and floors are flagged |
 | max_wall_ratio | 12 | wall height to thickness |

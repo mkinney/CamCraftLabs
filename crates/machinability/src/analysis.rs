@@ -5,7 +5,9 @@ use crate::brep::Brep;
 use crate::geom::{Mesh, V};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
-use crate::{angles, corners, holes, material, small, stock, threads, tubes, walls, workhold};
+use crate::{
+    angles, corners, holes, material, small, stock, summary, threads, tubes, walls, workhold,
+};
 use findings::{Finding, Report, Severity};
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -36,6 +38,11 @@ pub struct Analysis {
     pub setup_directions: Vec<String>,
     /// The setups for the score line, for example `2 setups: top, bottom`.
     pub setups_text: String,
+    /// The titles of the rules that ran (CamCraftLabs#261).
+    pub checks: Vec<String>,
+    /// The plain summary; shown when there are no findings, for example `No problems found: all
+    /// faces reachable in 1 setup (top). Checked: ... Not checked: see the notes below.`
+    pub summary: String,
     pub bbox_size: V,
     pub volume: f64,
     /// The work material (an id of materials.json) and the factor the score was multiplied by.
@@ -120,7 +127,10 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
             at: h.at,
         })
         .collect();
+    let checks = summary::checks(&rules, s);
     Ok(Analysis {
+        summary: summary::summary(hits.len(), &setup_directions, &checks),
+        checks,
         file: file.into(),
         score: if impossible {
             score.min(rules.weights.impossible_score_cap)

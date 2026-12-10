@@ -110,6 +110,41 @@ test("the tool directions default to the top only, and the 4-axis choice matches
   assert.equal(four.analysis.setups_text, "2 setups: top, front");
 });
 
+// CamCraftLabs#261, the two items added by the owner: a 3 mm default radius with a list of common
+// tools, and a plain summary (the CLI's text) for a part with no findings.
+test("the smallest tool radius defaults to 3 mm and lists common tools", async () => {
+  const html = await readFile(join(dir, "index.html"), "utf8");
+  assert.match(html, /<input id="radius"[^>]* value="3"[^>]* list="radius-tools"/);
+  const list = html.match(/<datalist id="radius-tools">([\s\S]*?)<\/datalist>/)[1];
+  const tools = [...list.matchAll(/<option value="([^"]+)" label="([^"]+)">/g)].map((m) => [Number(m[1]), m[2]]);
+  // each radius is half the diameter of its label; inch sizes at 25.4 mm
+  for (const [r, label] of tools) {
+    const m = label.match(/^(\d+) mm|^(\d+)\/(\d+) inch/);
+    const dia = m[1] ? Number(m[1]) : (25.4 * Number(m[2])) / Number(m[3]);
+    assert.ok(Math.abs(r - dia / 2) < 0.006, `${label}: R${r}`);
+  }
+  assert.ok(tools.some(([r, l]) => r === 3 && /default/.test(l)));
+  assert.match(html, /<p id="radius-help"[^>]*>[^<]*Molds and dies often use smaller tools/);
+  const slot = await reader.analyze("deep_slot.step", await readFile(join(parts, "deep_slot.step")));
+  assert.ok(slot.analysis.report.findings.some((f) => f.rule_id === "MACH-SMALL-FEATURE"), "a 6 mm tool does not fit the 3 mm slot");
+  const old = await reader.analyze("deep_slot.step", await readFile(join(parts, "deep_slot.step")), { tool_min_radius: 1 });
+  assert.ok(!old.analysis.report.findings.some((f) => f.rule_id === "MACH-SMALL-FEATURE"));
+});
+
+test("a part with no findings gets the CLI's plain summary, linked to the notes", async () => {
+  const r = await reader.analyze("clean.step", await readFile(join(parts, "clean.step")));
+  assert.equal(r.analysis.report.findings.length, 0);
+  assert.match(r.analysis.summary, /^No problems found: all faces reachable in 1 setup \(top\)\. Checked: sharp inside corner, /);
+  assert.match(r.analysis.summary, /Not checked: see the notes below\.$/);
+  const text = execFileSync(cli, ["analyze", join(parts, "clean.brep.json")], { encoding: "utf8" });
+  assert.ok(text.includes(r.analysis.summary), text);
+  const html = await readFile(join(dir, "index.html"), "utf8");
+  assert.match(html, /<section id="notes">/);
+  const app = await readFile(join(dir, "app.js"), "utf8");
+  assert.doesNotMatch(app, /No findings\./);
+  assert.match(app, /link\.href = "#notes"/);
+});
+
 test("the page makes no request except to its own files", async () => {
   const html = await readFile(join(dir, "index.html"), "utf8");
   // The real policy is the content of the CSP meta tag (not a comment), and it is exactly this.

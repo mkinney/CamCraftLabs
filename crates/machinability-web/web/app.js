@@ -71,6 +71,21 @@ function renderFinding(f, mark, index) {
   return li;
 }
 
+// The analysis summary for a part with no findings (CamCraftLabs#261), the same text as the CLI;
+// its "see the notes below" links to the notes on what is not checked.
+const NOTES = "see the notes below.";
+function noFindings(summary) {
+  const li = el("li", "none");
+  if (!summary.endsWith(NOTES)) {
+    li.textContent = summary;
+    return li;
+  }
+  const link = el("a", "", NOTES.slice(0, -1));
+  link.href = "#notes";
+  li.append(summary.slice(0, -NOTES.length), link, ".");
+  return li;
+}
+
 function showResult(r) {
   const a = r.analysis;
   $("score").hidden = false;
@@ -91,7 +106,7 @@ function showResult(r) {
   $("deductions").hidden = a.deductions.length === 0;
   const list = $("findings");
   list.replaceChildren(...a.report.findings.map((f, i) => renderFinding(f, a.marks[i], i)));
-  if (a.report.findings.length === 0) list.append(el("li", "none", "No findings. That is not a guarantee: see the notes below."));
+  if (a.report.findings.length === 0) list.append(noFindings(a.summary));
   if (view) {
     $("view-section").hidden = false;
     view.setPart(r.faces, a.report.findings, a.marks);

@@ -13,6 +13,9 @@ const USAGE: &str = "usage:
                         SVG picture with the findings marked; --page writes the whole HTML page
   machinability mcp          MCP server on stdin and stdout (tools analyze_part, render_findings)";
 
+/// The notes that the summary's "Not checked: see the notes below" points to, for the CLI.
+const NOTES: &str = "Notes: the checks are a screen by point probes on a mesh, not a proof, and the limits are rules of thumb that are settings. What is not checked: docs/machinability.md, section Limits.";
+
 fn triple(t: &str) -> Result<[f64; 3], String> {
     let n: Vec<f64> = t.split(',').filter_map(|x| x.trim().parse().ok()).collect();
     match n.as_slice() {
@@ -75,12 +78,18 @@ fn run(args: &[String]) -> Result<(), String> {
                     "{}",
                     serde_json::to_string_pretty(&a).map_err(|e| e.to_string())?
                 ),
+                "markdown" if a.report.findings.is_empty() => {
+                    print!("{}\n\n{NOTES}\n", a.summary)
+                }
                 "markdown" => print!("{}", findings::render_markdown(&a.report.findings)),
                 "text" => {
                     println!(
                         "{file}: score {:.0} ({}), {}, material {}",
                         a.score, a.verdict, a.setups_text, a.material
                     );
+                    if a.report.findings.is_empty() {
+                        println!("{}\n{NOTES}", a.summary);
+                    }
                     for f in &a.report.findings {
                         println!("{}", findings::render_text(f));
                     }
