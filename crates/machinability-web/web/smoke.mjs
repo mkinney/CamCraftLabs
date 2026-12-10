@@ -150,7 +150,19 @@ async function main() {
       };
     })()`);
     assert.match(page.score, /^Score \d+ of 100$/);
-    assert.match(page.setups, /^1 setup \(from \+Z\)/);
+    // The default tool directions are the top only (CamCraftLabs#261), named in plain words.
+    assert.match(page.setups, /^1 setup: top\. /);
+    const choice = await evaluate(`(() => {
+      const d = document.getElementById("directions");
+      const before = { value: d.value, rotaryHidden: document.getElementById("rotary-settings").hidden };
+      d.value = "4axis";
+      d.dispatchEvent(new Event("change"));
+      const after = !document.getElementById("rotary-settings").hidden;
+      d.value = "top";
+      d.dispatchEvent(new Event("change"));
+      return { ...before, rotaryShownFor4axis: after };
+    })()`);
+    assert.deepEqual(choice, { value: "top", rotaryHidden: true, rotaryShownFor4axis: true });
     assert.deepEqual(page.findings, Array(10).fill("MACH-UNDERCUT"));
     assert.ok(page.viewShown && page.triangles > 100, `the 3D view drew the part: ${JSON.stringify(page)}`);
     assert.equal(page.glError, 0, "no WebGL error");

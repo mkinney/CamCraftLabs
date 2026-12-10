@@ -4,7 +4,7 @@ use crate::access::{self, Access};
 use crate::brep::Brep;
 use crate::geom::{Mesh, V};
 use crate::rules::{Hit, Rules, rules};
-use crate::settings::{Settings, label};
+use crate::settings::{Settings, label, setups_text};
 use crate::{angles, corners, holes, material, small, stock, threads, tubes, walls, workhold};
 use findings::{Finding, Report, Severity};
 use serde::Serialize;
@@ -32,7 +32,10 @@ pub struct Analysis {
     pub score: f64,
     pub verdict: String,
     pub setups: usize,
+    /// The sides the setups come from, in plain words (`top`, `bottom`, `top-front` ...).
     pub setup_directions: Vec<String>,
+    /// The setups for the score line, for example `2 setups: top, bottom`.
+    pub setups_text: String,
     pub bbox_size: V,
     pub volume: f64,
     /// The work material (an id of materials.json) and the factor the score was multiplied by.
@@ -108,6 +111,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let impossible = hits
         .iter()
         .any(|h| h.finding.severity == Severity::WillFail);
+    let setup_directions: Vec<String> = set.iter().map(|&k| label(s.directions[k])).collect();
     let marks = hits
         .iter()
         .map(|h| Mark {
@@ -125,7 +129,8 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         },
         verdict: verdict(impossible, score),
         setups: set.len(),
-        setup_directions: set.iter().map(|&k| label(s.directions[k])).collect(),
+        setups_text: setups_text(&setup_directions),
+        setup_directions,
         bbox_size: [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]],
         volume: brep.volume,
         material: mat_id,

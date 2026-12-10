@@ -28,8 +28,15 @@ function triple(id, what) {
   return n;
 }
 
+// The --directions value of the CLI: 4-axis adds the rotary axis and the re-clamp of its ends.
+function directions() {
+  const d = $("directions").value;
+  if (d !== "4axis") return d;
+  return `4axis-${$("rotary").value}${$("reclamp").checked ? "-reclamp" : ""}`;
+}
+
 function options() {
-  const o = { directions: $("directions").value, tool_min_radius: Number($("radius").value), material: $("material").value };
+  const o = { directions: directions(), tool_min_radius: Number($("radius").value), material: $("material").value };
   const threads = $("threads").value.split("\n").map((x) => x.trim()).filter(Boolean);
   if (threads.length) o.threads = threads;
   const stock = triple("stock", "Stock size");
@@ -69,9 +76,8 @@ function showResult(r) {
   $("score").hidden = false;
   $("score-value").textContent = `Score ${Math.round(a.score)} of 100`;
   $("verdict").textContent = `(${a.verdict})`;
-  const dirs = a.setup_directions.join(", ");
   $("setups").textContent =
-    `${a.setups} setup${a.setups === 1 ? "" : "s"}${dirs ? ` (from ${dirs})` : ""}. ` +
+    `${a.setups_text}. ` +
     `Part size ${a.bbox_size.map((x) => x.toFixed(1)).join(" x ")} mm. ` +
     `Read ${r.reader.faces} faces (${Object.entries(r.reader.kinds).map(([k, n]) => `${n} ${k}`).join(", ")}).` +
     (r.reader.mm_per_unit !== 1 ? ` The file is in ${r.reader.mm_per_unit === 25.4 ? "inches" : "metres"}; shown in mm.` : "");
@@ -144,6 +150,11 @@ async function start() {
 
 $("file").addEventListener("change", (e) => useFile(e.target.files[0]));
 $("again").addEventListener("click", run);
+const showRotary = () => {
+  $("rotary-settings").hidden = $("directions").value !== "4axis";
+};
+$("directions").addEventListener("change", showRotary);
+showRotary();
 const drop = $("drop");
 drop.addEventListener("dragover", (e) => {
   e.preventDefault();

@@ -21,11 +21,21 @@
 </div>
 <div class="settings">
 <label for="directions">Tool directions</label>
-<select id="directions">
-<option value="6">The 6 axis directions (default)</option>
-<option value="3axis">From the top only (+Z)</option>
-<option value="3+2">3+2: the 6 axes and 12 directions at 45 degrees</option>
+<select id="directions" aria-describedby="directions-help">
+<option value="top" selected>3-axis, one setup: from the top only (+Z) (default)</option>
+<option value="6">3-axis, flip the part: any of the 6 sides (several setups)</option>
+<option value="4axis">4-axis indexing: rotary A around X (top, front, bottom, back, and 45 degrees between)</option>
+<option value="3+2">5-axis 3+2 (indexed): the 6 sides and 12 directions at 45 degrees</option>
 </select>
+<p id="directions-help" class="hint">Top only: one setup. Flip: one setup for each side used. 4-axis: one clamping, the rotary turns the part to each position used. 3+2: one clamping, the machine tilts to each direction used. Simultaneous 5-axis is not rated: the check is reach by fixed tool directions, so a part that needs continuous 5-axis gets findings for the faces that no fixed direction reaches.</p>
+<div id="rotary-settings" hidden>
+<label for="rotary">Rotary axis</label>
+<select id="rotary">
+<option value="a" selected>A around X (default)</option>
+<option value="b">B around Y</option>
+</select>
+<label><input id="reclamp" type="checkbox"> Allow a re-clamp to reach the two ends of the rotary axis</label>
+</div>
 <label for="material">Material</label>
 <select id="material">
 <option value="aluminum-6061">Aluminium 6061-T6 (default)</option>

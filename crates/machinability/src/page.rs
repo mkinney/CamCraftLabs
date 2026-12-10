@@ -26,11 +26,10 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
     let _ = writeln!(s, "<h1>Machinability of {title}</h1>");
     let _ = writeln!(
         s,
-        "<p><span class=\"score\">{:.0}</span> / 100 &mdash; <strong>{}</strong>. {} setup(s) {}. Part size {:.1} x {:.1} x {:.1} mm.</p>",
+        "<p><span class=\"score\">{:.0}</span> / 100 &mdash; <strong>{}</strong>. {}. Part size {:.1} x {:.1} x {:.1} mm.</p>",
         a.score,
         esc(&a.verdict),
-        a.setups,
-        esc(&a.setup_directions.join(" ")),
+        esc(&a.setups_text),
         a.bbox_size[0],
         a.bbox_size[1],
         a.bbox_size[2]

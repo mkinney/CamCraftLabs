@@ -83,6 +83,33 @@ test("the example part of the page is a test part", async () => {
   assert.deepEqual(ids, Array(10).fill("MACH-UNDERCUT"));
 });
 
+// CamCraftLabs#261: the tool direction list, its order and default, the help line, and the
+// 4-axis choice giving the CLI's answer.
+test("the tool directions default to the top only, and the 4-axis choice matches the CLI", async () => {
+  const html = await readFile(join(dir, "index.html"), "utf8");
+  const select = html.match(/<select id="directions"[^>]*>([\s\S]*?)<\/select>/)[1];
+  const options = [...select.matchAll(/<option value="([^"]+)"( selected)?>([^<]*)<\/option>/g)];
+  assert.deepEqual(options.map((m) => m[1]), ["top", "6", "4axis", "3+2"]);
+  assert.deepEqual(options.filter((m) => m[2]).map((m) => m[1]), ["top"], "top only is the selected default");
+  assert.match(options[0][3], /^3-axis, one setup: from the top only \(\+Z\)/);
+  assert.match(options[1][3], /^3-axis, flip the part: any of the 6 sides \(several setups\)/);
+  assert.match(options[2][3], /^4-axis indexing: rotary A around X \(top, front, bottom, back, and 45 degrees between\)/);
+  assert.match(options[3][3], /^5-axis 3\+2 \(indexed\): the 6 sides and 12 directions at 45 degrees/);
+  assert.match(html, /<p id="directions-help"[^>]*>[^<]*Simultaneous 5-axis is not rated/);
+  const step = await readFile(join(parts, "three_setups.step"));
+  const brep = join(parts, "three_setups.brep.json");
+  for (const [page, cli] of [[undefined, []], ["4axis-a", ["--directions", "4axis"]], ["4axis-b-reclamp", ["--directions", "4axis-b-reclamp"]]]) {
+    const r = await reader.analyze("three_setups.step", step, page ? { directions: page } : undefined);
+    assert.equal(r.ok, true, r.error);
+    const out = execFileSync(cli, ["analyze", brep, "--format", "json", ...cli], { encoding: "utf8" });
+    assert.deepEqual(summary(r.analysis), summary(JSON.parse(out)), String(page));
+  }
+  const top = await reader.analyze("three_setups.step", step);
+  assert.equal(top.analysis.setups_text, "1 setup: top");
+  const four = await reader.analyze("three_setups.step", step, { directions: "4axis-a" });
+  assert.equal(four.analysis.setups_text, "2 setups: top, front");
+});
+
 test("the page makes no request except to its own files", async () => {
   const html = await readFile(join(dir, "index.html"), "utf8");
   // The real policy is the content of the CSP meta tag (not a comment), and it is exactly this.

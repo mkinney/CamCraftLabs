@@ -83,7 +83,7 @@ fn tool_def() -> Value {
             "type": "object",
             "properties": {
                 "path": { "type": "string", "description": "Path of a .step, .stp, .solidcraft or .sc file (or a reader .json)" },
-                "directions": { "description": "Tool directions: \"6\" (default), \"3axis\", \"3+2\", or a list such as [\"+z\", \"-x\"]", "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
+                "directions": { "description": "Tool directions: \"top\" (default: 3-axis, one setup, from the top only), \"6\" (3-axis, the part flipped: any of the 6 sides, several setups), \"4axis\" (4-axis indexing, rotary A around X: top, front, bottom, back and 45 degrees between; \"4axis-b\" for B around Y; a \"-reclamp\" suffix adds the two ends of the rotary axis), \"3+2\" (5-axis indexed: the 6 sides and 12 directions at 45 degrees), or a list such as [\"+z\", \"-x\"]. Simultaneous 5-axis is not rated.", "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
                 "tool_min_radius": { "type": "number", "description": "Smallest tool radius in mm (default 1.0)" },
                 "stock": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "Stock size X, Y, Z in mm" },
                 "travel": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "Machine travel X, Y, Z in mm" },

@@ -179,11 +179,7 @@ pub fn setups_hit(rules: &Rules, brep: &Brep, set: &[usize], s: &Settings) -> Op
         HitSpec {
             rule: "MACH-SETUPS",
             severity: Some(sev),
-            what: format!(
-                "the part needs {} setups, from {}",
-                set.len(),
-                names.join(", ")
-            ),
+            what: format!("the part needs {}", crate::settings::setups_text(&names)),
             detail: format!("whole part, centre {}", p3(at)),
             measure: Some((format!("{} setups", set.len()), "1 setup".into())),
             extra: String::new(),

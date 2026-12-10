@@ -169,5 +169,7 @@ fn direction_lists_parse() {
     assert_eq!(parse_directions("+z,-x").expect("list").len(), 2);
     assert_eq!(parse_directions("3+2").expect("3+2").len(), 18);
     assert!(parse_directions("+q").is_err());
-    assert!(parse_directions("").map(|d| d.len()).is_ok_and(|n| n == 6));
+    // Top only by default (CamCraftLabs#261); the six sides are `6`.
+    assert!(parse_directions("").map(|d| d.len()).is_ok_and(|n| n == 1));
+    assert!(parse_directions("6").map(|d| d.len()).is_ok_and(|n| n == 6));
 }

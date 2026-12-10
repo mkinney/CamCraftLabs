@@ -5,7 +5,8 @@ use machinability::{Settings, analyze_file, analyze_with_brep, mcp, page, render
 use std::process::ExitCode;
 
 const USAGE: &str = "usage:
-  machinability analyze <part.step|part.solidcraft|part.json> [--format text|json|markdown] [--directions 6|3axis|3+2|+z,-x,..]
+  machinability analyze <part.step|part.solidcraft|part.json> [--format text|json|markdown]
+                        [--directions top|6|4axis|4axis-b|4axis-reclamp|3+2|+z,-x,..]
                         [--tool-min-radius MM] [--stock X,Y,Z] [--travel X,Y,Z]
                         [--material aluminum-6061|stainless-304|titanium-6al4v|..] [--thread SPEC:DEPTH[:HOLE_DEPTH]]..
   machinability render <part> [--view iso|iso-back|top|bottom|front|back|left|right] [--page] [analyze options]
@@ -77,12 +78,8 @@ fn run(args: &[String]) -> Result<(), String> {
                 "markdown" => print!("{}", findings::render_markdown(&a.report.findings)),
                 "text" => {
                     println!(
-                        "{file}: score {:.0} ({}), {} setup(s) {}, material {}",
-                        a.score,
-                        a.verdict,
-                        a.setups,
-                        a.setup_directions.join(" "),
-                        a.material
+                        "{file}: score {:.0} ({}), {}, material {}",
+                        a.score, a.verdict, a.setups_text, a.material
                     );
                     for f in &a.report.findings {
                         println!("{}", findings::render_text(f));

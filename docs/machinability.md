@@ -8,7 +8,7 @@ Rates how easy a part is to mill on a 3-axis mill, and says why, with the place 
 docker build -t camcraftlabs-step-reader tools/step-reader      # once; the STEP reader (OpenCascade, separate program)
 cargo build --release -p machinability
 target/release/machinability analyze part.step                   # text; --format json|markdown
-target/release/machinability analyze part.step --directions +z,-x --tool-min-radius 3 --stock 80,60,30 --travel 300,200,200
+target/release/machinability analyze part.step --directions 4axis --tool-min-radius 3 --stock 80,60,30 --travel 300,200,200
 target/release/machinability analyze part.step --material stainless-304 --thread M6x1:12:16 --thread "1/4-20 UNC:10"
 target/release/machinability analyze part.solidcraft             # a SolidCraft design, through SolidCraft headless
 target/release/machinability render part.step --view iso-back > part.svg   # picture with the findings marked
@@ -22,7 +22,23 @@ A `.json` file in the reader form (`data/machinability/parts/*.brep.json`) is an
 
 A SolidCraft design (`.solidcraft` or `.sc`) is read through SolidCraft headless: the program runs `solidcraft-cli run <design> --out <temp>.step` as a separate program (nothing of SolidCraft is read, traced or linked) and sends the STEP it writes to the STEP reader; the temp files are removed before the call returns. `MACHINABILITY_SOLIDCRAFT` replaces the command, as `MACHINABILITY_READER` does; a design that cannot be read gives one error naming that variable, and the failure error keeps the temp paths out of it. The command scripts of the test parts (`tools/solidcraft-parts/*.json`) go the same way, and the designs saved from them are in `tools/solidcraft-parts/designs/`. The Discord bot `/machinability` does not run uploaded designs yet: its host keeps the memory-only rule of decision 44, and the follow-up needs the owner's call. Decisions: [decisions/33-solidcraft-input.md](decisions/33-solidcraft-input.md).
 
-MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?, material?, threads?)` returns: `score`, `verdict`, `setups`, `setup_directions`, `deductions`, `report` (the findings) and `marks` (the faces and the point of each finding, in the same order, for a picture).
+MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?, material?, threads?)` returns: `score`, `verdict`, `setups`, `setup_directions` (the sides in plain words: `top`, `front`, `top-front` ...), `setups_text` (the score line's text, for example `2 setups: top, bottom`), `deductions`, `report` (the findings) and `marks` (the faces and the point of each finding, in the same order, for a picture).
+
+## Tool directions
+
+The check asks which faces a tool reaches along a fixed direction, and how few directions reach them all (the setups). The choices, the same on the page, the CLI (`--directions`) and MCP (`directions`):
+
+| Choice | `--directions` | Directions | Setups |
+|---|---|---|---|
+| 3-axis, one setup: from the top only (+Z) | `top` (default; also `3axis`) | +Z | one |
+| 3-axis, flip the part: any of the 6 sides | `6` (also `flip`) | the 6 sides | one for each side used (the part is turned in the vise) |
+| 4-axis indexing: rotary A around X | `4axis` (A around X), `4axis-b` (B around Y); a `-reclamp` suffix (`4axis-reclamp`, `4axis-b-reclamp`) adds the two ends of the rotary axis | 8 square to the rotary axis at 45 degree steps (A: top, top-front, front, bottom-front, bottom, bottom-back, back, top-back), plus the 2 ends on a re-clamp | one clamping; each rotary position used counts; a re-clamp adds the ends |
+| 5-axis 3+2 (indexed) | `3+2` | the 6 sides and the 12 directions at 45 degrees between two of them | one clamping; each tilt used counts |
+| a list | `+z,-x,..` | those axis directions | |
+
+The sides are named as the views of the picture: top +Z, bottom -Z, front -Y, back +Y, right +X, left -X; a 45 degree direction joins two (`top-front`). Without a re-clamp, the 4-axis choice does not reach a face that only the end of the rotary axis sees (the `+X` side for A).
+
+**Simultaneous 5-axis is not rated.** The check is reach along fixed tool directions; a part that needs continuous 5-axis motion gets findings for the faces that no fixed direction reaches.
 
 ## In the browser
 
@@ -42,7 +58,7 @@ No container is needed: a Rust STEP reader (`monstertruck-io`) and our own face 
 
 | Setting | Default | Meaning |
 |---|---|---|
-| directions | `6` | `6` axis directions (re-clamping allowed), `3axis` (+Z only), `3+2` (6 axes and 12 diagonals), or a list `+z,-x` |
+| directions | `top` | `top` (+Z only, one setup), `6` (the 6 sides, the part flipped), `4axis[-b][-reclamp]` (4-axis indexing), `3+2` (6 sides and 12 diagonals), or a list `+z,-x`; see [Tool directions](#tool-directions) |
 | tool_min_radius | 1.0 mm | smallest tool radius in use; also the room beside a wall that a tool needs; features narrower than its diameter are flagged |
 | max_depth_ratio | 4 | pocket depth to width, inside radius depth to diameter |
 | min_wall | 1.0 mm | thinner walls and floors are flagged |
@@ -127,7 +143,7 @@ The material then multiplies the score by a factor: 1 for a rating of 100 per ce
 
 ## Test parts
 
-`tools/step-reader/make_parts.py` writes the parts; `data/machinability/expected.json` has the expected findings of each:
+`tools/step-reader/make_parts.py` writes the parts; `data/machinability/expected.json` has the expected findings of each, with the six sides allowed (`--directions 6`), so that the side features are checked too (the default, top only, would report them as undercuts; `crates/machinability/tests/directions.rs` checks the other choices on `three_setups`):
 
 | Part | Expected |
 |---|---|
@@ -138,7 +154,7 @@ The material then multiplies the score by a factor: 1 for a rating of 100 per ce
 | thin_wall | MACH-THIN-WALL (1 mm rib, 15 mm high) |
 | deep_hole | MACH-HOLE-DEEP, MACH-HOLE-FLAT-BOTTOM (D4, 24 mm) |
 | odd_hole | MACH-HOLE-SIZE, MACH-HOLE-SLANTED (D6.3 on a 20 degree ramp) |
-| three_setups | MACH-SETUPS: 3 setups (+Z, -Y, +X) |
+| three_setups | MACH-SETUPS: 3 setups (top, right, front); top only: 1 setup and the side pockets unreachable; 4-axis (A): 2 setups (top, front) and the right pocket unreachable |
 | small_features | 3 x MACH-SMALL-FEATURE (engraving 0.6 mm wide, 0.4 mm deep: two lines across the top, one closed slot) |
 | thin_tube | MACH-THIN-CYL-WALL (tube R8 with a 0.5 mm wall, 20 mm high, on a plate; the bore goes through) |
 | thin_plate | MACH-THIN-PART, MACH-THIN-WALL (plate 80 x 50 x 2) |
