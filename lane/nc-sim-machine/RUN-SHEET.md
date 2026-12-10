@@ -57,7 +57,10 @@ open question in `notes`, and commit it once `difference` is known. Check the re
 with `cargo run -p nc-sim -- settle --machine tormach-770mx`; it exits 0 only when every
 program has a real record that agrees or is explained (CamCraftLabs#174). Compare the
 air-cut cycle times with nc-sim (±10%) with
-`cargo run -p nc-sim -- runs --machine tormach-770mx`.
+`cargo run -p nc-sim -- runs --machine tormach-770mx`. An air cut whose time is outside
+the band needs either `cycle_time_difference = "<why, with the cited cause>"` in its
+record, or a `[motion]` calibration value in `machines/tormach-770mx.toml` whose `source`
+names the record path (`docs/nc-sim.md`, "Cycle time against the owner's runs").
 
 ## Blank records
 
