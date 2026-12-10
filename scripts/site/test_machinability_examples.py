@@ -190,7 +190,14 @@ class BuiltPagesTests(unittest.TestCase):
                 self.assertEqual(row["findings"], sum(exp["rules"].values()))
                 lo, hi = exp["score"]
                 self.assertTrue(lo <= row["score"] <= hi, row["score"])
-                self.assertIn(f"<h2>Findings ({row['findings']})</h2>", page)
+                # Repeated findings are grouped (CamCraftLabs#263): the heading counts problems and places.
+                if row["findings"]:
+                    self.assertIn(f"<h2>Findings: {row['summary']}</h2>", page)
+                    places = int(re.fullmatch(r"\d+ problems? in (\d+) places?", row["summary"]).group(1))
+                    self.assertEqual(places, row["findings"])
+                else:
+                    self.assertEqual(row["summary"], "no findings")
+                    self.assertIn("<h2>Findings</h2>\n<p>No findings.</p>", page)
                 self.assertEqual(page.count("<svg"), 2)
                 self.assertNotIn(mx.source(n, False), score_part(page))  # the pictures are labelled with the part name
                 self.assertIn(f'{exp["setups"]} setup(s)', page)
@@ -206,7 +213,16 @@ class BuiltPagesTests(unittest.TestCase):
             self.assertIn(f'<a href="{row["name"]}.html">{row["name"]}</a>', index)
             self.assertIn(f"<td>{row['score']:.0f}</td>", index)
             self.assertIn(row["shows"], index)
+            self.assertIn(f"<td>{row['summary']}</td></tr>", index)
         self.assertIn("../../site.css", index)
+
+    def test_the_slot_plate_corners_are_one_problem(self):
+        # CamCraftLabs#263: the 72 equal slot corners are one problem, not 72 cards.
+        row = next(r for r in self.rows if r["name"] == "slot_plate")
+        self.assertEqual(row["summary"], "2 problems in 73 places")
+        page = (self.out / "slot_plate.html").read_text(encoding="utf-8")
+        self.assertIn("<h2>Findings: 2 problems in 73 places</h2>", page)
+        self.assertIn(": 72 places", page)
 
     @unittest.skipUnless(os.environ.get("MACHINABILITY_SOLIDCRAFT_TESTS") == "1", "needs SolidCraft headless")
     def test_the_designs_give_the_same_pages(self):

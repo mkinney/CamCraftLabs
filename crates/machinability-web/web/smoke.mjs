@@ -217,7 +217,8 @@ async function main() {
     // Choosing the finding marks its faces in the view.
     const selected = await evaluate(`(() => { document.querySelector("#findings > li").click(); return Number(document.getElementById("view").dataset.selected); })()`);
     assert.ok(selected > 0, "the finding marks faces in the view");
-    await checkList(evaluate);
+    // The list checks walk however many cards the grouping leaves (CamCraftLabs#263).
+    assert.equal(await checkList(evaluate), Number(example[1]), "the list checks walked every card");
     const heights = await checkLayout(api, evaluate);
 
     // Drag and drop anywhere on the page (CamCraftLabs#260): two different parts, each dropped on
