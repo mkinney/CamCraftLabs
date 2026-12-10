@@ -10,6 +10,8 @@ use std::f64::consts::PI;
 use formulas as f;
 use serde_json::{Map, Value, json};
 
+use crate::units::System;
+
 /// The formula records and the reference list, built into the module so that the page shows the
 /// same relation, range and source as the data file.
 const FORMULAS: &str = include_str!("../../../data/formulas/formulas.jsonl");
@@ -95,7 +97,7 @@ pub const CALCULATORS: &[Calculator] = &[
         id: "mean-chip-thickness",
         formula: "mean-chip-thickness",
         inverse: false,
-        title: "Mean chip thickness of a peripheral cut",
+        title: "Chip thinning: mean chip thickness of a peripheral cut",
         inputs: &[FZ, AE, D_CUT],
         outputs: &[PHI_DEG, HM],
     },
@@ -119,7 +121,7 @@ pub const CALCULATORS: &[Calculator] = &[
         id: "spindle-speed-feed",
         formula: "spindle-speed-feed",
         inverse: false,
-        title: "Spindle speed and table feed",
+        title: "Spindle speed (rpm) and table feed from surface speed and chip load",
         inputs: &[VC, D_ANY, FZ, Z],
         outputs: &[N, VF],
     },
@@ -170,7 +172,10 @@ pub fn source_line(rec: &Value) -> Option<String> {
 
 fn quantities(list: &[Quantity]) -> Value {
     list.iter()
-        .map(|x| json!({"sym": x.sym, "label": x.label, "unit": x.unit}))
+        .map(|x| {
+            json!({"sym": x.sym, "label": x.label, "unit": x.unit,
+                   "unit_inch": System::Inch.label(x.unit)})
+        })
         .collect()
 }
 
@@ -272,6 +277,17 @@ pub fn compute_json(id: &str, values: &str) -> String {
         Ok(_) => return fail("the values are not a JSON object".into()),
         Err(err) => return fail(format!("the values are not JSON: {err}")),
     };
+    let system = match System::from_values(&map) {
+        Ok(s) => s,
+        Err(msg) => return fail(msg),
+    };
+    // Inch values become the data file's units; the results are turned back below.
+    let mut map = map;
+    for x in calc.inputs {
+        if let Some(v) = map.get(x.sym).and_then(Value::as_f64) {
+            map.insert(x.sym.into(), json!(v * system.to_metric(x.unit)));
+        }
+    }
     let out = match run(id, &map) {
         Ok(out) => out,
         Err(msg) => return fail(msg),
@@ -284,7 +300,10 @@ pub fn compute_json(id: &str, values: &str) -> String {
         .outputs
         .iter()
         .zip(out)
-        .map(|(x, value)| json!({"sym": x.sym, "label": x.label, "unit": x.unit, "value": value}))
+        .map(|(x, value)| {
+            let value = value / system.to_metric(x.unit);
+            json!({"sym": x.sym, "label": x.label, "unit": system.label(x.unit), "value": value})
+        })
         .collect();
     json!({"ok": true, "id": id, "results": results}).to_string()
 }

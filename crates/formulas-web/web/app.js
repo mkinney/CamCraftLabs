@@ -20,6 +20,11 @@ function current() {
   return calcs.find((c) => c.id === $("calc").value);
 }
 
+function unitOf(q) {
+  return $("units").value === "inch" ? q.unit_inch : q.unit;
+}
+
+// Changing the formula or the unit system clears the fields, so no value is read in the wrong unit.
 function showCalc() {
   const c = current();
   if (!c) return;
@@ -30,7 +35,7 @@ function showCalc() {
   box.replaceChildren();
   for (const q of c.inputs) {
     const id = `in-${q.sym}`;
-    const label = el("label", "", `${q.label} (${q.sym}, ${q.unit})`);
+    const label = el("label", "", `${q.label} (${q.sym}, ${unitOf(q)})`);
     label.htmlFor = id;
     const input = el("input");
     input.id = id;
@@ -55,7 +60,7 @@ function run() {
   const body = $("results").tBodies[0];
   body.replaceChildren();
   if (!module || !c) return;
-  const values = {};
+  const values = { units: $("units").value };
   for (const input of $("inputs").querySelectorAll("input")) {
     if (input.value.trim() === "") continue; // missing: the module names it
     values[input.dataset.sym] = Number(input.value);
@@ -90,6 +95,7 @@ async function start() {
 }
 
 $("calc").addEventListener("change", showCalc);
+$("units").addEventListener("change", showCalc);
 $("compute").addEventListener("click", run);
 
 start();
