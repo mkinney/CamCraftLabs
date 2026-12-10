@@ -1,0 +1,40 @@
+#!/bin/sh
+# Builds the machinability SolidCraft plugin's package folder (CamCraftLabs#220):
+#   <out>/plugin.json        the manifest (made by the crate's machinability-plugin-manifest)
+#   <out>/machinability.wasm the WebAssembly component
+#   <out>/tests/*.json       the plugin's own test cases (left out of the release zip)
+# The folder is what `solidcraft-cli plugin check|test` take; `ci/plugin_ci.py zip` makes the release zip.
+# Needs the Rust target wasm32-unknown-unknown, wasm-tools and python3.
+# Usage: crates/machinability-plugin/package.sh <out folder>   (run from anywhere)
+# Original script.
+set -eu
+
+here=$(cd "$(dirname "$0")" && pwd)
+root=$(cd "$here/../.." && pwd)
+out=${1:?usage: package.sh <out folder>}
+
+cd "$root"
+cargo build -p machinability-plugin --lib --release --target wasm32-unknown-unknown --locked
+core="$root/target/wasm32-unknown-unknown/release/machinability_plugin.wasm"
+
+rm -rf "$out"
+mkdir -p "$out/tests"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+# The wasm-bindgen imports of the STEP reader's dependencies become adapters that only trap
+# (stub_adapters.py says why); every other import must be SolidCraft's.
+python3 -I "$here/stub_adapters.py" "$core" "$work" > "$work/adapters.txt"
+set --
+while IFS='=' read -r name wat; do
+  wasm-tools parse "$wat" -o "$work/$name.wasm"
+  set -- "$@" --adapt "$name=$work/$name.wasm"
+done < "$work/adapters.txt"
+wasm-tools component new "$core" "$@" -o "$out/machinability.wasm"
+wasm-tools validate "$out/machinability.wasm"
+
+cargo run -q -p machinability-plugin --bin machinability-plugin-manifest --locked > "$out/plugin.json"
+cp "$here"/package-tests/*.json "$out/tests/"
+# The design the cases open: the clean test part, saved by SolidCraft (tools/solidcraft-parts).
+cp "$root/tools/solidcraft-parts/designs/clean.sc" "$out/tests/clean.sc"
+echo "built $out"

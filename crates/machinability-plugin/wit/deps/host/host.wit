@@ -1,0 +1,22 @@
+// SolidCraft v0.60.2 `crates/craft-plugin/wit-host/plugin.wit` (package craft:host@0.1.0,
+// Apache-2.0): the read-only budget query, unchanged apart from the comments. The plugin reads
+// its fuel left at the end of a rating and reports what it used. CamCraftLabs#220.
+package craft:host@0.1.0;
+
+interface capabilities {
+    granted: func() -> list<string>;
+}
+
+world host-query {
+    import capabilities;
+}
+
+interface limits {
+    record execution-limits {
+        fuel: u64,
+        memory-bytes: u64,
+        fuel-left: u64,
+        deadline-ms: u64,
+    }
+    get: func() -> execution-limits;
+}

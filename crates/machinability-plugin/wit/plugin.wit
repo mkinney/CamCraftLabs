@@ -1,0 +1,251 @@
+// The SolidCraft plugin contract that this plugin is built against: the interfaces and worlds of
+// SolidCraft v0.60.2 `crates/craft-plugin/wit/plugin.wit` (package craft:plugin@0.2.0) that the
+// `panel-plugin` world needs, with their names and types unchanged. SolidCraft is Apache-2.0
+// (https://github.com/bherbruck/solidcraft); its plugin guide says to copy this file into the
+// plugin's crate. Interfaces this plugin does not use (importers, exporters, screens, dialogs,
+// folders) are left out; most comments are shortened. CamCraftLabs#220.
+package craft:plugin@0.2.0;
+
+interface types {
+    type json = string;
+    /// A scalar the host can show, edit and store.
+    variant value {
+        none,
+        flag(bool),
+        integer(s64),
+        number(f64),
+        text(string),
+        /// A reference to a face, edge or body, stable across edits.
+        geometry-ref(string),
+    }
+
+    /// One entry in a panel's data, addressed by a slash path. Stored values are mm and degrees.
+    record datum {
+        path: string,
+        value: value,
+    }
+
+    /// Colour roles. Plugins never send RGB.
+    enum color-role { accent, ok, warn, danger, dim, series-1, series-2, series-3, series-4, series-5, series-6, series-7, series-8 }
+    record command-failure { command: string, reason: string }
+    record field-failure { field: string, reason: string }
+    variant plugin-error {
+        permission-denied(string),
+        command-failed(command-failure),
+        limit-exceeded(string),
+        invalid-manifest(field-failure),
+        invalid-input(field-failure),
+        trap(string),
+        cancelled,
+        unsupported(string),
+    }
+}
+// The app's command surface: the same commands, inputs and results its MCP clients get.
+interface commands {
+    use types.{json, plugin-error};
+    run: func(command: string, args: json) -> result<json, plugin-error>;
+}
+interface forms {
+    use types.{json, plugin-error};
+    open: func(entry: string, params: json) -> result<_, plugin-error>;
+}
+interface user-storage {
+    use types.{json, plugin-error};
+    get: func(key: string) -> result<option<json>, plugin-error>;
+    set: func(key: string, value: json) -> result<_, plugin-error>;
+    remove: func(key: string) -> result<bool, plugin-error>;
+    %list: func() -> result<list<string>, plugin-error>;
+}
+interface design-state {
+    use types.{json, plugin-error};
+    get-token: func() -> result<json, plugin-error>;
+}
+interface log {
+    enum level { debug, info, warn, error }
+    log: func(level: level, message: string);
+}
+interface control {
+    progress: func(fraction: f32, message: string);
+    cancelled: func() -> bool;
+}
+interface files {
+    use types.{plugin-error};
+    read-file: func(grant: string, path: string) -> result<list<u8>, plugin-error>;
+    write-file: func(grant: string, path: string, data: list<u8>) -> result<_, plugin-error>;
+}
+interface clock {
+    now: func() -> u64;
+}
+interface storage {
+    use types.{plugin-error};
+    put-blob: func(name: string, data: list<u8>, cache: bool, append: bool) -> result<u64, plugin-error>;
+    get-blob: func(plugin: option<string>, name: string, offset: u64, len: u32) -> result<list<u8>, plugin-error>;
+    get-document: func(plugin: option<string>, offset: u64, len: u32) -> result<list<u8>, plugin-error>;
+}
+// What the plugin exports: its manifest's entries, called by name.
+interface entry {
+    use types.{json, plugin-error};
+    execute: func(entry: string, params: json) -> result<json, plugin-error>;
+}
+world command-plugin {
+    import forms;
+    import commands;
+    import user-storage;
+    import design-state;
+    import log;
+    import control;
+    import files;
+    import clock;
+    import storage;
+    export entry;
+}
+
+/// Panels and workspaces. Host-drawn; a plugin ships no UI code.
+interface ui {
+    use types.{value, datum, color-role, plugin-error};
+
+    enum dock-zone { left, right, bottom }
+
+    record layout {
+        root: u32,
+        nodes: list<node>,
+    }
+
+    record node {
+        widget: widget,
+    }
+
+    enum field-kind { number, length, angle, text, toggle, choice, selection }
+
+    record field {
+        key: string,
+        label: string,
+        kind: field-kind,
+        choices: list<string>,
+        on-change: option<string>,
+    }
+
+    record column {
+        key: string,
+        label: string,
+        unit: option<string>,
+    }
+
+    enum selection-mode { none, single, multi }
+
+    record table-spec {
+        bind: string,
+        row-id: string,
+        columns: list<column>,
+        select: selection-mode,
+        on-select: option<string>,
+        on-edit: option<string>,
+    }
+
+    record button-spec {
+        label: string,
+        icon: option<string>,
+        entry: string,
+    }
+
+    record chart-series {
+        label: string,
+        role: color-role,
+        x: string,
+        y: string,
+    }
+
+    enum chart-kind { line, bar, scatter }
+
+    variant widget {
+        group(list<u32>),
+        tabs(list<tab>),
+        split(split-spec),
+        toolbar(list<button-spec>),
+        button(button-spec),
+        form(form-spec),
+        item-list(list-spec),
+        item-tree(tree-spec),
+        table(table-spec),
+        chart(chart-spec),
+        text(string),
+        progress(string),
+        empty-state(string),
+    }
+
+    record tab { label: string, child: u32 }
+    record split-spec { vertical: bool, first: u32, second: u32 }
+    record form-spec { bind: string, fields: list<field> }
+    record list-spec { bind: string, on-select: option<string> }
+    record tree-spec { bind: string, on-select: option<string> }
+    record chart-spec { kind: chart-kind, series: list<chart-series> }
+
+    record panel-spec {
+        id: string,
+        title: string,
+        zones: list<dock-zone>,
+        layout: layout,
+    }
+
+    record ribbon-group { name: string, entries: list<string> }
+    record ribbon-tab { name: string, groups: list<ribbon-group> }
+
+    enum design-kind { part, assembly, sketch, drawing }
+
+    record workspace-spec {
+        id: string,
+        name: string,
+        icon: string,
+        applies-to: list<design-kind>,
+        ribbon: list<ribbon-tab>,
+        panels: list<tuple<dock-zone, list<string>>>,
+        builtin-panels: list<string>,
+        on-enter: option<string>,
+        on-exit: option<string>,
+    }
+
+    record declarations {
+        ui-version: u32,
+        panels: list<panel-spec>,
+        workspaces: list<workspace-spec>,
+    }
+
+    enum event-kind { press, select, edit, change, enter, exit }
+
+    record ui-event {
+        panel: string,
+        event: event-kind,
+        path: string,
+        row: option<string>,
+        value: option<value>,
+    }
+
+    set-data: func(panel: string, updates: list<datum>) -> result<_, plugin-error>;
+    clear-data: func(panel: string) -> result<_, plugin-error>;
+    show-panel: func(panel: string, visible: bool) -> result<_, plugin-error>;
+}
+
+/// What a UI plugin exports.
+interface ui-provider {
+    use types.{plugin-error};
+    use ui.{declarations, ui-event};
+
+    describe: func() -> declarations;
+    on-event: func(event: ui-event) -> result<_, plugin-error>;
+    on-enter: func(workspace: string) -> result<_, plugin-error>;
+    on-exit: func(workspace: string) -> result<_, plugin-error>;
+}
+
+world panel-plugin {
+    include command-plugin;
+    import ui;
+    export ui-provider;
+}
+
+// Not in SolidCraft's file: the world this plugin is built for, SolidCraft's `panel-plugin` plus
+// the additive `craft:host/limits` import (capability host@0.1), which SolidCraft's plugins.md
+// allows beside any plugin world.
+world machinability {
+    include panel-plugin;
+    import craft:host/limits@0.1.0;
+}
