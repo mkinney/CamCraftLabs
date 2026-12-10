@@ -70,12 +70,17 @@ def check_expected(name, s, want):
     return fails
 
 
+# expected.json is made with the six sides allowed (its note); the default is the top only since
+# CamCraftLabs#261, so the CLI and the plugin both get the six sides.
+DIRECTIONS = "6"
+
+
 def case(name, s):
     return {
         "entry": "rate",
         "description": f"Test part {name}: the reply is the machinability CLI's result on the same design",
         "design": f"part-{name}.sc",
-        "params": {},
+        "params": {"directions": DIRECTIONS},
         "expect": {"reply": {"result": s}},
     }
 
@@ -102,7 +107,7 @@ def make_cases(scripts, expected, cli, solidcraft, tests):
     for name in sorted(parts):
         design = os.path.join(tests, f"part-{name}.sc")
         run([solidcraft, "run", os.path.join(scripts, f"{name}.json"), "--save", design])
-        s = summary(first_json(run([cli, "analyze", design, "--format", "json"])))
+        s = summary(first_json(run([cli, "analyze", design, "--format", "json", "--directions", DIRECTIONS])))
         fails += check_expected(name, s, parts[name])
         with open(os.path.join(tests, f"part-{name}.json"), "w", encoding="utf-8") as f:
             json.dump(case(name, s), f, indent=2)
@@ -150,11 +155,12 @@ def install(zip_path, design, case_file, solidcraft, scratch):
         fails.append(f"plugin.list: {ids}")
     # The installed copy, run the way the app runs a plugin entry (`plugin.run`).
     installed = os.path.join(plugins, "machinability")
-    reply = first_json(run(sc + ["exec", "--in", design, "plugin.run", json.dumps(
-        {"path": installed, "approval": approval, "entry": "rate", "params": {}})]))
-    print(json.dumps(reply)[:2000])
     with open(case_file, encoding="utf-8") as f:
-        want = json.load(f)["expect"]["reply"]["result"]
+        test_case = json.load(f)
+    want = test_case["expect"]["reply"]["result"]
+    reply = first_json(run(sc + ["exec", "--in", design, "plugin.run", json.dumps(
+        {"path": installed, "approval": approval, "entry": "rate", "params": test_case.get("params", {})})]))
+    print(json.dumps(reply)[:2000])
     result = reply.get("result", reply) if isinstance(reply, dict) else reply
     fails += contains(result, want)
     if not os.path.isfile(os.path.join(work, "machinability-plugin.step")):

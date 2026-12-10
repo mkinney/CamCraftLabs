@@ -59,6 +59,8 @@ class Cases(unittest.TestCase):
         self.assertEqual(c["design"], "part-odd.sc")
         self.assertEqual(c["entry"], "rate")
         self.assertEqual(c["expect"]["reply"]["result"], s)
+        # The six sides, as expected.json (the default is the top only since CamCraftLabs#261).
+        self.assertEqual(c["params"], {"directions": "6"})
 
     def test_a_cli_result_off_expected_json_fails(self):
         s = ci.summary(ANALYSIS)

@@ -11,7 +11,8 @@ use serde_json::{Value, json};
 #[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Options {
-    /// `6`, `3axis`, `3+2` or a list such as `+z,-x` (the CLI's `--directions`).
+    /// `top` (default), `6`, `4axis[-b][-reclamp]`, `3+2` or a list such as `+z,-x` (the CLI's
+    /// `--directions`).
     pub directions: Option<String>,
     /// The CLI's `--tool-min-radius`, in mm.
     pub tool_min_radius: Option<f64>,

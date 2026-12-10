@@ -32,11 +32,10 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
     let _ = writeln!(s, "<h1>Machinability of {title}</h1>");
     let _ = writeln!(
         s,
-        "<p><span class=\"score\">{:.0}</span> / 100 &mdash; <strong>{}</strong>. {} setup(s) {}. Part size {:.1} x {:.1} x {:.1} mm.</p>",
+        "<p><span class=\"score\">{:.0}</span> / 100 &mdash; <strong>{}</strong>. {}. Part size {:.1} x {:.1} x {:.1} mm.</p>",
         a.score,
         esc(&a.verdict),
-        a.setups,
-        esc(&a.setup_directions.join(" ")),
+        esc(&a.setups_text),
         a.bbox_size[0],
         a.bbox_size[1],
         a.bbox_size[2]
@@ -61,14 +60,15 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
     s.push_str("</div>\n<p class=\"dim\">The numbered dot is the finding below; the marked faces are coloured by severity. The second picture is the other corner, for faces the first one hides.</p>\n");
     let _ = writeln!(s, "<h2>Findings ({})</h2>", a.report.findings.len());
     if a.report.findings.is_empty() {
-        s.push_str("<p>No findings.</p>\n");
+        // The summary ends "see the notes below": the note at the end of this page.
+        let _ = writeln!(s, "<p>{}</p>", esc(&a.summary));
     }
     s.push_str("<ol style=\"padding:0\">\n");
     let cards = card::cards(brep, a);
     for (i, (f, k)) in a.report.findings.iter().zip(&cards).enumerate() {
         finding(&mut s, i, f, k);
     }
-    s.push_str("</ol>\n<p class=\"dim\">Screen by point probes on a mesh, not a proof. Limits are rules of thumb that are settings.</p></body></html>\n");
+    s.push_str("</ol>\n<p class=\"dim\" id=\"notes\">Notes: screen by point probes on a mesh, not a proof. Limits are rules of thumb that are settings. What is not checked: docs/machinability.md, section Limits.</p></body></html>\n");
     s
 }
 
