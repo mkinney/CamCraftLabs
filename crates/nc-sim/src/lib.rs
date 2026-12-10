@@ -23,6 +23,7 @@ pub mod motion_facts;
 pub mod report;
 pub mod rules;
 pub mod run_record;
+pub mod settle;
 pub mod timing;
 pub mod trajectory;
 

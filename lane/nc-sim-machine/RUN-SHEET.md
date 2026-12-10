@@ -41,16 +41,23 @@ the 10 pockets of the changer, so you load it by hand. That is expected.
    stopwatch from cycle start to the end (`stopwatch`). Say which.
 3. PathPilot version and the date.
 4. Parts 10 and 11: measure with calipers and a depth gauge. Pocket X and Y (10), diameter
-   (11), depth (both). Write the value, the unit and the instrument.
+   (11), depth (both). Write the value, the unit, the instrument and its resolution (the
+   smallest step it reads, in the same unit; for the peck gaps of 08 and 09, the DRO's
+   last digit). `nc-sim settle` compares a peck gap with the machine file: a gap that is
+   off by more than the resolution is a difference.
 5. Anything odd, in `notes`.
 
 Save each filled record as `data/machine-runs/tormach-770mx/<date>-<nn>-<name>.toml`.
 A run that differs from `nc-sim` is still a good record: fill `difference` only when you
-know the cited fact. Until then, do not commit the record (the test below needs a
-`difference` for each run that differs): post it on the issue, with the open question in
-`notes`, and commit it once `difference` is known. Check the records with
-`cargo test -p nc-sim --test run_records`. Compare the air-cut cycle times with nc-sim
-(±10%) with `cargo run -p nc-sim -- runs --machine tormach-770mx`.
+know the cited fact, with its document and printed page (`p. N`); the reader refuses a
+real record whose `difference` names no page. Until then, do not commit the record (the
+test below needs a `difference` for each run that differs): post it on the issue, with the
+open question in `notes`, and commit it once `difference` is known. Check the records with
+`cargo test -p nc-sim --test run_records`. See what is still open, program by program,
+with `cargo run -p nc-sim -- settle --machine tormach-770mx`; it exits 0 only when every
+program has a real record that agrees or is explained (CamCraftLabs#174). Compare the
+air-cut cycle times with nc-sim (±10%) with
+`cargo run -p nc-sim -- runs --machine tormach-770mx`.
 
 ## Blank records
 
@@ -159,6 +166,7 @@ notes = ""
 name = "G73 peck gap"
 value = 0.0
 unit = "in"
+resolution = 0.0
 instrument = ""           # for example control DRO
 ```
 
@@ -177,6 +185,7 @@ notes = ""
 name = "G83 re-entry gap"
 value = 0.0
 unit = "in"
+resolution = 0.0
 instrument = ""
 ```
 
@@ -195,18 +204,21 @@ notes = ""
 name = "pocket X (nominal 0.900)"
 value = 0.0
 unit = "in"
+resolution = 0.0
 instrument = ""
 
 [[measurement]]
 name = "pocket Y (nominal 0.900)"
 value = 0.0
 unit = "in"
+resolution = 0.0
 instrument = ""
 
 [[measurement]]
 name = "pocket depth (nominal 0.100)"
 value = 0.0
 unit = "in"
+resolution = 0.0
 instrument = ""
 ```
 
@@ -225,11 +237,13 @@ notes = ""
 name = "pocket diameter (nominal 0.800)"
 value = 0.0
 unit = "in"
+resolution = 0.0
 instrument = ""
 
 [[measurement]]
 name = "pocket depth (nominal 0.100)"
 value = 0.0
 unit = "in"
+resolution = 0.0
 instrument = ""
 ```

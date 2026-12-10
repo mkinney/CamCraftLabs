@@ -5,6 +5,7 @@ mod common;
 use std::path::PathBuf;
 
 use nc_sim::run_record::{Comparison, RunRecord};
+use nc_sim::settle::{self, State};
 use nc_sim::simulate;
 
 fn root() -> PathBuf {
@@ -54,7 +55,7 @@ fn bad_records_are_rejected_with_the_reason() {
 
 #[test]
 fn a_measurement_needs_its_instrument() {
-    let m = "[[measurement]]\nname = \"depth\"\nvalue = 0.1\nunit = \"in\"\ninstrument = \"\"\n";
+    let m = "[[measurement]]\nname = \"depth\"\nvalue = 0.1\nunit = \"in\"\ninstrument = \"\"\nresolution = 0.001\n";
     rejects(&format!("{GOOD}{m}"), "instrument");
     let ok = m.replace("instrument = \"\"", "instrument = \"depth gauge\"");
     assert_eq!(
@@ -106,18 +107,11 @@ fn each_record_on_file_matches_the_simulator_or_explains_the_difference() {
         let name = path.display().to_string();
         let text = std::fs::read_to_string(&path).expect("record");
         let r = RunRecord::from_toml(&text).unwrap_or_else(|e| panic!("{name}: {e}"));
-        match r.compare(&sim_of(&r.program)) {
-            Comparison::Same => assert!(
-                r.difference.is_empty(),
-                "{name}: a difference is stated but there is none"
-            ),
-            Comparison::Differs(t) => {
-                assert!(
-                    !r.difference.trim().is_empty(),
-                    "{name}: {t}; `difference` must explain it"
-                );
-            }
-            Comparison::NotSimulated => {}
+        // The accept/refuse result and the measured peck gap (CamCraftLabs#174).
+        let (_, machine) = common::rules_and_machine();
+        let state = settle::check_record(&r, &sim_of(&r.program), &machine);
+        if let State::Open(why) = state {
+            panic!("{name}: {why}");
         }
         seen.push((r.sample, r.difference.is_empty()));
     }
@@ -170,7 +164,8 @@ fn the_run_sheet_has_one_blank_record_for_each_program_and_each_fills_into_a_val
             .replace("result = \"\"", "result = \"accepted\"")
             .replace("# cycle_time_s", "cycle_time_s")
             .replace("# cycle_time_source", "cycle_time_source")
-            .replace("instrument = \"\"", "instrument = \"calipers\"");
+            .replace("instrument = \"\"", "instrument = \"calipers\"")
+            .replace("resolution = 0.0", "resolution = 0.001");
         filled = filled.replace("cycle_time_s = 0.0", "cycle_time_s = 5.0");
         let r = RunRecord::from_toml(&filled).unwrap_or_else(|e| panic!("{e}: {filled}"));
         assert!(!r.sample);

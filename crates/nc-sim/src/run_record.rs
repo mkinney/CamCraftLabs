@@ -14,6 +14,8 @@ pub struct Measurement {
     pub value: f64,
     pub unit: String,
     pub instrument: String,
+    /// The smallest step the instrument reads, in `unit` (CamCraftLabs#173 step 7).
+    pub resolution: f64,
 }
 
 /// One run of one test program on the machine.
@@ -100,6 +102,18 @@ impl RunRecord {
                     m.name
                 ));
             }
+            if !(m.resolution.is_finite() && m.resolution > 0.0) {
+                return Err(format!(
+                    "measurement `{}` needs the instrument's resolution, above zero",
+                    m.name
+                ));
+            }
+        }
+        let why = self.difference.trim();
+        if !self.sample && !why.is_empty() && !cites_a_page(why) {
+            return Err(format!(
+                "difference `{why}` cites no fact: name the document and its page (`p. N`)"
+            ));
         }
         Ok(())
     }
@@ -141,6 +155,21 @@ impl RunRecord {
             self.result
         ))
     }
+}
+
+/// Whether `text` names a printed page: `p. 12`, `p.12`, `pp. 60 to 67`, `p. A-4`.
+pub fn cites_a_page(text: &str) -> bool {
+    let word_start = |head: &str| {
+        head.chars()
+            .next_back()
+            .is_none_or(|c| !c.is_alphanumeric())
+    };
+    text.match_indices("p.").any(|(i, _)| {
+        let head = &text[..i];
+        let starts = word_start(head) || head.strip_suffix('p').is_some_and(word_start);
+        let token = text[i + 2..].split_whitespace().next().unwrap_or_default();
+        starts && token.chars().any(|c| c.is_ascii_digit())
+    })
 }
 
 fn is_date(s: &str) -> bool {

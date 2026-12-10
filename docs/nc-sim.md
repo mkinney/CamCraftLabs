@@ -173,6 +173,33 @@ accelerations, tool change and spindle start times are still missing, and the sa
 are their calibration source. The tolerance and its reason are in
 [decisions/121-nc-sim-cycle-runs.md](decisions/121-nc-sim-cycle-runs.md).
 
+## Settling the runs against the simulator (CamCraftLabs#174)
+
+`nc-sim settle` compares every record in `data/machine-runs/<machine>/` with nc-sim and
+says, record by record, whether it **agrees**, is **explained** in the record, or is
+**open**; then it lists the programs of `lane/nc-sim-machine/` that have no real
+(`sample = false`) record yet:
+
+```sh
+cargo run -p nc-sim -- settle --machine tormach-770mx [--report settle.md]
+```
+
+- Accepted or refused: the machine's result against nc-sim's.
+- The measured peck gap (`G73 peck gap` of program 08, `G83 re-entry gap` of program 09)
+  against `cycles.peck_clearance` of the machine file. A gap off by more than the
+  instrument's `resolution` is a difference. Other measurements (the pockets of 10 and 11)
+  are not compared: nc-sim does not model the cut part.
+- A difference is settled in one of two ways: fix nc-sim or the machine file so it goes
+  away, or explain it in the record's `difference`. In a real record, the explanation
+  must name the document and its printed page (`p. N`); the record reader refuses one that
+  does not. Each measurement needs the instrument's `resolution` (CamCraftLabs#173 step 7).
+
+It exits 0 only when every program has a real record and every real record agrees or is
+explained. `cargo test -p nc-sim --test run_records` fails on any open record on file.
+Today the folder holds only the two sample records, so `settle` lists all eleven programs
+and exits 1. The tests are in `crates/nc-sim/tests/settle.rs`; the decision is
+[decisions/174-settle-runs.md](decisions/174-settle-runs.md).
+
 ## Assumptions (printed with every run)
 
 - The work offsets are zero and the stored G28/G30 positions are zero. This is also what
@@ -255,7 +282,8 @@ values in the machine file. The programs are in
 `lane/nc-sim-machine/` (eleven programs, `expected.toml` with the simulator result of each,
 and `RUN-SHEET.md` with the order and a blank record for each). A run is recorded in
 `data/machine-runs/tormach-770mx/*.toml`; `crates/nc-sim/src/run_record.rs` reads it and
-compares it with the simulator (`cargo test -p nc-sim --test run_records`).
+compares it with the simulator (`cargo test -p nc-sim --test run_records`), and
+`nc-sim settle` shows what is still open (CamCraftLabs#174).
 CamCraftLabs#121: the owner must give sourced machine geometry and a tool/holder envelope
 for the 770MX (the checklist is in
 [nc-sim-770mx-manual-values.md](nc-sim-770mx-manual-values.md)), and the motion calibration values and real air-cut records that

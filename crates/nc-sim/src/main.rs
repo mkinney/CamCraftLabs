@@ -1,6 +1,7 @@
 //! nc-sim command line: `nc-sim <program> --machine tormach-770mx` simulates one program;
 //! `nc-sim lane` runs the lane over a CamCraft checkout; `nc-sim rules` lists what the
-//! facts give; `nc-sim runs` compares the owner's timed air cuts with the cycle time.
+//! facts give; `nc-sim runs` compares the owner's timed air cuts with the cycle time;
+//! `nc-sim settle` compares every machine run with the simulator.
 //! Provenance: our own CLI.
 
 use std::path::{Path, PathBuf};
@@ -10,7 +11,7 @@ use nc_lint::canon;
 use nc_sim::compare::{Verdict, compare};
 use nc_sim::lane::{self, LaneConfig};
 use nc_sim::rules::Support;
-use nc_sim::{Outcome, cycle_runs, lane_report, load, report, simulate};
+use nc_sim::{Outcome, cycle_runs, lane_report, load, report, settle, simulate};
 
 const USAGE: &str = "usage:
   nc-sim <program.nc> --machine <name|file.toml> [--facts <dir>] [--canon <file.canon>]
@@ -23,13 +24,18 @@ const USAGE: &str = "usage:
   nc-sim rules --machine <name|file.toml> [--facts <dir>]
   nc-sim runs --machine <name|file.toml> [--facts <dir>] [--records <dir>]
          [--expected <expected.toml>] [--report <report.md>]
+  nc-sim settle --machine <name|file.toml> [--facts <dir>] [--records <dir>]
+         [--set <dir>] [--report <report.md>]
 
 A machine name is looked up as machines/<name>.toml; facts default to data/ncfacts.
 A single program exits 1 when the control would refuse it; lane exits 1 when a
 program is refused, a program has a collision finding, a difference with rs274 is not
 explained, or a seeded fault is missed. runs compares each real timed air cut in
 --records (default data/machine-runs/<name>) with the cycle time in a ±10% band, and
-exits 1 when one is outside it or has no estimate. Run it from the repository root.";
+exits 1 when one is outside it or has no estimate. settle compares every record with
+nc-sim (accepted or refused, the measured peck gap) and exits 1 until each program of
+--set (default lane/nc-sim-machine) has a real record that agrees or is explained with a
+cited page. Run it from the repository root.";
 
 struct Opts {
     positional: Vec<String>,
@@ -46,6 +52,7 @@ struct Opts {
     list: bool,
     records: Option<String>,
     expected: Option<String>,
+    set: Option<String>,
 }
 
 fn parse(args: &[String]) -> Result<Opts, String> {
@@ -64,6 +71,7 @@ fn parse(args: &[String]) -> Result<Opts, String> {
         list: false,
         records: None,
         expected: None,
+        set: None,
     };
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -82,6 +90,7 @@ fn parse(args: &[String]) -> Result<Opts, String> {
             "--faulty-canon" => o.faulty_canon = Some(val("--faulty-canon")?),
             "--records" => o.records = Some(val("--records")?),
             "--expected" => o.expected = Some(val("--expected")?),
+            "--set" => o.set = Some(val("--set")?),
             s if s.starts_with("--") => return Err(format!("unknown option {s}")),
             _ => o.positional.push(a.clone()),
         }
@@ -223,23 +232,58 @@ fn emit_faulty(dir: &Path, lane: &lane::Lane) -> Result<(), String> {
     std::fs::write(dir.join("list.txt"), list).map_err(|e| format!("list.txt: {e}"))
 }
 
-/// Compares each real timed air cut with the cycle time (CamCraftLabs#121, #178).
-fn run_runs(o: &Opts) -> Result<bool, String> {
-    if !o.positional.is_empty() {
-        return Err("runs takes no program".to_string());
-    }
-    let path = machine_path(o)?;
-    let records = match &o.records {
+/// The record folder: `--records`, else `data/machine-runs/<machine file stem>`.
+fn records_dir(o: &Opts, machine: &Path) -> Result<PathBuf, String> {
+    Ok(match &o.records {
         Some(r) => PathBuf::from(r),
         None => {
-            let stem = path
+            let stem = machine
                 .file_stem()
                 .ok_or("the machine file has no name")?
                 .to_string_lossy()
                 .to_string();
             Path::new("data/machine-runs").join(stem)
         }
-    };
+    })
+}
+
+/// Writes a report to `--report`, or prints it.
+fn emit(o: &Opts, md: &str) -> Result<(), String> {
+    match &o.report {
+        Some(p) => std::fs::write(p, md).map_err(|e| format!("{p}: {e}")),
+        None => {
+            print!("{md}");
+            Ok(())
+        }
+    }
+}
+
+/// Compares every machine run with nc-sim and lists what is left (CamCraftLabs#174).
+fn run_settle(o: &Opts) -> Result<bool, String> {
+    if !o.positional.is_empty() {
+        return Err("settle takes no program".to_string());
+    }
+    let path = machine_path(o)?;
+    let records = records_dir(o, &path)?;
+    let set = o.set.as_deref().unwrap_or("lane/nc-sim-machine");
+    let (rules, machine) = load(&path, &o.facts)?;
+    let s = settle::settle(Path::new("."), &records, Path::new(set), &rules, &machine)?;
+    emit(o, &settle::markdown(&s, &machine.name))?;
+    eprintln!(
+        "nc-sim settle: {} open, {} programs with no real record",
+        s.open(),
+        s.missing.len()
+    );
+    Ok(s.settled())
+}
+
+/// Compares each real timed air cut with the cycle time (CamCraftLabs#121, #178).
+fn run_runs(o: &Opts) -> Result<bool, String> {
+    if !o.positional.is_empty() {
+        return Err("runs takes no program".to_string());
+    }
+    let path = machine_path(o)?;
+    let records = records_dir(o, &path)?;
     let expected = o
         .expected
         .as_deref()
@@ -247,11 +291,7 @@ fn run_runs(o: &Opts) -> Result<bool, String> {
     let air = cycle_runs::air_cut_programs(&read(expected)?)?;
     let (rules, machine) = load(&path, &o.facts)?;
     let checks = cycle_runs::check(Path::new("."), &records, &air, &rules, &machine)?;
-    let md = cycle_runs::markdown(&checks, &machine.name);
-    match &o.report {
-        Some(p) => std::fs::write(p, &md).map_err(|e| format!("{p}: {e}"))?,
-        None => print!("{md}"),
-    }
+    emit(o, &cycle_runs::markdown(&checks, &machine.name))?;
     eprintln!(
         "nc-sim runs: {} compared, {} outside the band or not estimated",
         checks.compared(),
@@ -293,6 +333,7 @@ fn main() -> ExitCode {
         Some("lane") => parse(&args[1..]).and_then(|o| run_lane(&o)),
         Some("rules") => parse(&args[1..]).and_then(|o| run_rules(&o)),
         Some("runs") => parse(&args[1..]).and_then(|o| run_runs(&o)),
+        Some("settle") => parse(&args[1..]).and_then(|o| run_settle(&o)),
         Some(_) => parse(&args).and_then(|o| single(&o)),
     };
     match result {
