@@ -167,6 +167,16 @@ def tiers_by_material(rows, post, feature):
     return out
 
 
+def posts_above_pending(rows):
+    """CamCraftLabs#98 item 2: the posts with a tier above Pending, sorted by name.
+
+    A post is above Pending when one of its features has a current tier (see
+    `tier_for`): Pending rows and older-post rows do not count.
+    """
+    return sorted({r["post"] for r in rows if tier_for(rows, r["post"], r["feature"])[0] != "Pending"},
+                  key=str.lower)
+
+
 def check_checks(checks, posts):
     """The software-check file may name only shipped posts, only known states, and no tier."""
     names = {p["name"] for p in posts}
