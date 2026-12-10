@@ -75,10 +75,21 @@ main > :not(.workspace), footer { max-width: 56rem; }
 .head .sev { font-weight: 700; }
 .head .rule { font-family: ui-monospace, monospace; font-size: 0.9rem; }
 .finding p { margin: 0.35rem 0; }
-.finding .why, .finding .fix, .finding .cite, .finding .measure, .finding .where { font-size: 0.92rem; }
+.finding .why, .finding .measure, .finding .where, .finding .fix-list { font-size: 0.92rem; }
 .finding .fixes { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 #fix label { display: block; margin-top: 0.5rem; }
 #fix-lines .gone { color: #1b6e20; }
+.finding .title { font-size: 1rem; }
+.finding .pics { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
+.finding .pics img { width: 240px; max-width: 100%; height: auto; border: 1px solid #ccc; border-radius: 3px; background: #fff; }
+.finding .pics img.closeup { cursor: zoom-in; }
+.finding ul.fix { margin: 0.2rem 0 0.4rem; padding-left: 1.3rem; }
+.finding ul.fix li { margin-bottom: 0.3rem; }
+.finding .trade { display: block; color: #666; font-size: 0.85rem; }
+.finding details.sources { margin-top: 0.5rem; font-size: 0.82rem; color: #444; background: #f4f4f4; border: 1px solid #ddd; border-radius: 3px; padding: 0.2rem 0.6rem; }
+.finding details.sources summary { cursor: pointer; }
+.finding details.sources ol { margin: 0.3rem 0; padding-left: 1.4rem; }
+.finding details.sources a { word-break: break-all; }
 footer { border-top: 1px solid #ccc; margin-top: 2rem; font-size: 0.9rem; color: #444; }
 /* The machine picker and the Envelope and Stock boxes of the 3D view (CamCraftLabs#276). */
 .machine-picker { display: flex; flex-wrap: wrap; gap: 0.4rem; }
@@ -105,6 +116,8 @@ canvas#view { --box-envelope: #3c3c3c; --box-stock: #2a5bd7; }
 @media (prefers-color-scheme: dark) {
   body { background: #161616; color: #e6e6e6; }
   .finding { background: #1f1f1f; border-color: #444; }
+  .finding .trade { color: #aaa; }
+  .finding details.sources { background: #262626; border-color: #444; color: #ccc; }
   canvas#view { background: #24272b; border-color: #444; }
   .pane { background: #161616; }
   .legend button { background: #1f1f1f; border-color: #666; }

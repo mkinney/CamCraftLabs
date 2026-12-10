@@ -1,0 +1,6 @@
+{
+  "entry": "rate",
+  "description": "A material that materials.json does not have is refused, naming the ones it has.",
+  "params": {"material": "unobtainium"},
+  "expect": {"error": "invalid_input", "message": "material 'unobtainium': use one of"}
+}

@@ -1,0 +1,7 @@
+{
+  "entry": "fix",
+  "description": "A finding of another rule (finding 73 of the slot plate is its thin wall): refused with a message, nothing changed.",
+  "design": "slot_plate.sc",
+  "params": {"finding": 73},
+  "expect": {"error": "unsupported", "message": "not MACH-SHARP-CORNER"}
+}
