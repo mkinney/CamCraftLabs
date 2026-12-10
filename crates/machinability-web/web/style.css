@@ -154,6 +154,7 @@ canvas#view { width: 100%; height: 26rem; display: block; background: var(--view
 .sw.note { background: var(--sev-note); }
 .sw.selected { background: var(--sev-chosen); }
 .hint { font-size: 0.9rem; color: var(--muted); }
+.sc-note { font-size: 0.9rem; color: var(--muted); margin: 0.5rem 0 0; }
 #findings { padding-left: 0; list-style: none; }
 .finding { background: var(--card); border: 1px solid var(--border); border-left-width: 6px; border-radius: 4px; padding: 0.5rem 0.75rem; margin: 0.75rem 0; cursor: pointer; }
 .finding.unsafe { border-left-color: var(--sev-unsafe); }

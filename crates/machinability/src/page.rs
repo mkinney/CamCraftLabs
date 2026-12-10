@@ -12,14 +12,14 @@ use findings::Severity;
 use std::fmt::Write;
 
 /// The page colours. Text pairs keep at least 4.5:1 (WCAG AA, CamCraftLabs#270), in both sets.
-const CSS: &str = ":root{color-scheme:light dark;--bg:#ffffff;--text:#222222;--muted:#555555;--border:#cccccc;--pic-bg:#ffffff}\
-@media (prefers-color-scheme:dark){:root{--bg:#161616;--text:#e6e6e6;--muted:#aaaaaa;--border:#555555;--pic-bg:#1f1f1f}}\
-body{font-family:sans-serif;max-width:1000px;margin:1.5em auto;padding:0 1em;color:var(--text);background:var(--bg)}\
+const CSS: &str = ":root{color-scheme:light dark;--bg:#ffffff;--text:#222222;--muted:#555555;--link:#1a4fc4;--border:#cccccc;--pic-bg:#ffffff}\
+@media (prefers-color-scheme:dark){:root{--bg:#161616;--text:#e6e6e6;--muted:#aaaaaa;--link:#8ab4ff;--border:#555555;--pic-bg:#1f1f1f}}\
+body{font-family:sans-serif;max-width:1000px;margin:1.5em auto;padding:0 1em;color:var(--text);background:var(--bg)}a{color:var(--link)}\
 h1{font-size:1.4em}.score{font-size:2.2em;font-weight:bold}.pics{display:flex;flex-wrap:wrap;gap:8px}\
 .pics svg{max-width:100%;height:auto;border:1px solid var(--border)}.pics svg .mv-bg{fill:var(--pic-bg)}.pics svg .mv-ring{stroke:var(--pic-bg)}\
-ol.fs{padding:0}li.f{margin:0 0 1.2em 0;list-style:none;padding-left:.6em;border-left:6px solid var(--border)}\
+.flist{padding:0}li.f{margin:0 0 1.2em 0;list-style:none;padding-left:.6em;border-left:6px solid var(--border)}\
 .n{display:inline-block;min-width:1.6em;text-align:center;border-radius:1em;font-weight:bold;margin-right:.4em}\
-.sev{font-weight:bold}ul.fix{margin:.2em 0}.dim{color:var(--muted);font-size:.9em}table{border-collapse:collapse}td,th{border:1px solid var(--border);padding:2px 8px;text-align:left}";
+.sev{font-weight:bold}.fix{margin:.2em 0}.dim{color:var(--muted);font-size:.9em}table{border-collapse:collapse}td,th{border:1px solid var(--border);padding:2px 8px;text-align:left}";
 
 const SEVERITIES: [Severity; 4] = [
     Severity::Unsafe,
@@ -97,7 +97,7 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
     if a.report.findings.is_empty() {
         s.push_str("<p>No findings.</p>\n");
     }
-    s.push_str("<ol class=\"fs\">\n");
+    s.push_str("<ol class=\"flist\">\n");
     for (i, f) in a.report.findings.iter().enumerate() {
         let k = class(f.severity);
         let _ = write!(

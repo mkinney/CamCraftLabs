@@ -62,7 +62,7 @@ fn the_page_text_keeps_4_5_to_1_in_the_light_and_the_dark_set() {
         ("dark", "(prefers-color-scheme:dark){:root{"),
     ] {
         let bg = rgb(&var(&css, from, "bg"));
-        for name in ["text", "muted"] {
+        for name in ["text", "muted", "link"] {
             let r = ratio(rgb(&var(&css, from, name)), bg);
             assert!(r >= 4.5, "{set}: --{name} on --bg is {r:.2}");
         }
