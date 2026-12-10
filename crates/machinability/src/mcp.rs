@@ -1,5 +1,5 @@
-//! MCP server on stdio (JSON-RPC 2.0, one message per line, no SDK): tools `analyze_part` and
-//! `render_findings`.
+//! MCP server on stdio (JSON-RPC 2.0, one message per line, no SDK): tools `analyze_part`,
+//! `render_findings` and `apply_fix` (mcp_fix.rs).
 //! Provenance: Model Context Protocol, public specification (initialize, tools/list, tools/call).
 
 use crate::page::html;
@@ -42,13 +42,17 @@ pub fn handle(line: &str) -> Option<String> {
             }),
         ),
         "ping" => ok(id, json!({})),
-        "tools/list" => ok(id, json!({ "tools": [tool_def(), render_def()] })),
+        "tools/list" => ok(
+            id,
+            json!({ "tools": [tool_def(), render_def(), crate::mcp_fix::apply_fix_def(tool_def())] }),
+        ),
         "tools/call" => {
             let p = req.get("params").cloned().unwrap_or(Value::Null);
             let args = p.get("arguments").cloned().unwrap_or(Value::Null);
             let result = match p.get("name").and_then(Value::as_str) {
                 Some("analyze_part") => analyze_part(&args),
                 Some("render_findings") => render_findings(&args),
+                Some("apply_fix") => crate::mcp_fix::apply_fix(&args),
                 _ => return Some(error(id, -32602, "unknown tool")),
             };
             match result {

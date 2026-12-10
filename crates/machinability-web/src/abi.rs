@@ -8,6 +8,7 @@
 
 use std::cell::RefCell;
 
+use crate::fixweb::fix_json;
 use crate::report::analyze_json;
 
 thread_local! {
@@ -45,6 +46,22 @@ pub extern "C" fn output_ptr() -> *const u8 {
 /// Analyzes the STEP text in the input area. Returns the JSON length.
 #[unsafe(no_mangle)]
 pub extern "C" fn analyze(name_len: usize, options_len: usize, step_len: usize) -> usize {
+    call(name_len, options_len, step_len, analyze_json)
+}
+
+/// Applies a fix to the STEP text in the input area; the second text is the fix request JSON
+/// instead of the options (fixweb.rs). Returns the JSON length.
+#[unsafe(no_mangle)]
+pub extern "C" fn fix(name_len: usize, request_len: usize, step_len: usize) -> usize {
+    call(name_len, request_len, step_len, fix_json)
+}
+
+fn call(
+    name_len: usize,
+    options_len: usize,
+    step_len: usize,
+    run: fn(&str, &str, &str) -> String,
+) -> usize {
     let out = INPUT.with(|b| {
         let b = b.borrow();
         let ends = name_len
@@ -65,7 +82,7 @@ pub extern "C" fn analyze(name_len: usize, options_len: usize, step_len: usize) 
             std::str::from_utf8(&b[..name_len]),
             std::str::from_utf8(&b[name_len..o_end]),
         ) {
-            (Ok(name), Ok(options)) => analyze_json(name, &step, options),
+            (Ok(name), Ok(options)) => run(name, &step, options),
             _ => BAD_UTF8.to_string(),
         }
     });
