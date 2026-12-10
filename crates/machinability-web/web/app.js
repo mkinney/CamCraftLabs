@@ -221,7 +221,7 @@ async function applyFix(pick) {
   link.textContent = `Download changed STEP (${name})`;
   const grown = o.volume_after - o.volume_before;
   status.textContent =
-    `${name}: ${o.corners} corner${o.corners === 1 ? "" : "s"} rounded with R${o.radius}; ` +
+    `${name}: ${o.corners} corner${o.corners === 1 ? "" : "s"} rounded with R${Number(o.radius.toFixed(2))}; ` +
     `${o.gone.length} finding${o.gone.length === 1 ? "" : "s"} gone, ${r.analysis.report.findings.length} left.`;
   $("fix-summary").textContent =
     `Checked again: score ${Math.round(o.score_before)} -> ${Math.round(o.score_after)} (${o.verdict_after}). ` +
