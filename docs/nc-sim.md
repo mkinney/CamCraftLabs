@@ -255,7 +255,11 @@ values in the machine file. The programs are in
 `lane/nc-sim-machine/` (eleven programs, `expected.toml` with the simulator result of each,
 and `RUN-SHEET.md` with the order and a blank record for each). A run is recorded in
 `data/machine-runs/tormach-770mx/*.toml`; `crates/nc-sim/src/run_record.rs` reads it and
-compares it with the simulator (`cargo test -p nc-sim --test run_records`).
+compares it with the simulator (`cargo test -p nc-sim --test run_records`): accepted or
+refused, and each peck gap measurement (`checks = "cycles.peck_clearance"`) against the
+machine file within the instrument's resolution. A record's `serial_prefix` (MF or ML)
+makes the tests require that manual's spindle minimum and feed limits in the machine file
+([decisions/99-run-record-prefix-and-gap.md](decisions/99-run-record-prefix-and-gap.md)).
 CamCraftLabs#121: the owner must give sourced machine geometry and a tool/holder envelope
 for the 770MX (the checklist is in
 [nc-sim-770mx-manual-values.md](nc-sim-770mx-manual-values.md)), and the motion calibration values and real air-cut records that

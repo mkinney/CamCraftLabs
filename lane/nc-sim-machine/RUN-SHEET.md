@@ -40,12 +40,21 @@ the 10 pockets of the changer, so you load it by hand. That is expected.
 2. **Cycle time.** Read it from the control if it shows one (`control`), else use a
    stopwatch from cycle start to the end (`stopwatch`). Say which.
 3. PathPilot version and the date.
-4. Parts 10 and 11: measure with calipers and a depth gauge. Pocket X and Y (10), diameter
-   (11), depth (both). Write the value, the unit and the instrument.
-5. Anything odd, in `notes`.
+4. The first letters of the machine's serial number, `MF` or `ML`, in `serial_prefix`. They
+   say which operator manual applies. Once a record names it, the test requires the
+   spindle minimum and feed limits of `machines/tormach-770mx.toml` to be that manual's
+   column (`docs/nc-sim-770mx-manual-values.md`), so commit the records and that file edit
+   together.
+5. Parts 10 and 11: measure with calipers and a depth gauge. Pocket X and Y (10), diameter
+   (11), depth (both). Write the value, the unit, the instrument and its resolution (the
+   smallest step it reads).
+6. Programs 08 and 09: the peck gap off the DRO. The test compares it with the machine
+   file's `cycles.peck_clearance`. More than one resolution step apart is a difference.
+7. Anything odd, in `notes`.
 
 Save each filled record as `data/machine-runs/tormach-770mx/<date>-<nn>-<name>.toml`.
-A run that differs from `nc-sim` is still a good record: fill `difference` only when you
+A run that differs from `nc-sim` (accepted or refused, or a peck gap) is still a good
+record: fill `difference` only when you
 know the cited fact. Until then, do not commit the record (the test below needs a
 `difference` for each run that differs): post it on the issue, with the open question in
 `notes`, and commit it once `difference` is known. Check the records with
@@ -61,6 +70,7 @@ program ran. A refused program has no cycle time.
 # 01
 date = ""                 # YYYY-MM-DD
 pathpilot_version = ""
+serial_prefix = ""        # MF or ML; delete this line if not read
 program = "lane/nc-sim-machine/01-retract-spindle.nc"
 result = ""               # accepted or refused
 alarm_text = ""           # exact text when refused
@@ -73,6 +83,7 @@ notes = ""
 # 02
 date = ""
 pathpilot_version = ""
+serial_prefix = ""        # MF or ML; delete this line if not read
 program = "lane/nc-sim-machine/02-x-travel.nc"
 result = ""
 alarm_text = ""
@@ -85,6 +96,7 @@ notes = ""
 # 03
 date = ""
 pathpilot_version = ""
+serial_prefix = ""        # MF or ML; delete this line if not read
 program = "lane/nc-sim-machine/03-y-travel.nc"
 result = ""
 alarm_text = ""
@@ -97,6 +109,7 @@ notes = ""
 # 04
 date = ""
 pathpilot_version = ""
+serial_prefix = ""        # MF or ML; delete this line if not read
 program = "lane/nc-sim-machine/04-z-travel.nc"
 result = ""
 alarm_text = ""
@@ -109,6 +122,7 @@ notes = ""
 # 05
 date = ""
 pathpilot_version = ""
+serial_prefix = ""        # MF or ML; delete this line if not read
 program = "lane/nc-sim-machine/05-g0-no-axis.nc"
 result = ""
 alarm_text = ""
@@ -122,6 +136,7 @@ notes = ""
 # 06
 date = ""
 pathpilot_version = ""
+serial_prefix = ""        # MF or ML; delete this line if not read
 program = "lane/nc-sim-machine/06-g41-d0.nc"
 result = ""
 alarm_text = ""
@@ -135,6 +150,7 @@ notes = ""
 # 07
 date = ""
 pathpilot_version = ""
+serial_prefix = ""        # MF or ML; delete this line if not read
 program = "lane/nc-sim-machine/07-g54-1-p501.nc"
 result = ""
 alarm_text = ""
@@ -148,6 +164,7 @@ notes = ""
 # 08  (peck gap: write the Z after each rise in notes, and the gap in a measurement)
 date = ""
 pathpilot_version = ""
+serial_prefix = ""        # MF or ML; delete this line if not read
 program = "lane/nc-sim-machine/08-g73-peck-gap.nc"
 result = ""
 alarm_text = ""
@@ -160,12 +177,15 @@ name = "G73 peck gap"
 value = 0.0
 unit = "in"
 instrument = ""           # for example control DRO
+resolution = 0.0          # the smallest step it reads, in unit
+checks = "cycles.peck_clearance"
 ```
 
 ```toml
 # 09
 date = ""
 pathpilot_version = ""
+serial_prefix = ""        # MF or ML; delete this line if not read
 program = "lane/nc-sim-machine/09-g83-peck-gap.nc"
 result = ""
 alarm_text = ""
@@ -178,12 +198,15 @@ name = "G83 re-entry gap"
 value = 0.0
 unit = "in"
 instrument = ""
+resolution = 0.0
+checks = "cycles.peck_clearance"
 ```
 
 ```toml
 # 10
 date = ""
 pathpilot_version = ""
+serial_prefix = ""        # MF or ML; delete this line if not read
 program = "lane/nc-sim-machine/10-part-a-square-pocket.nc"
 result = ""
 alarm_text = ""
@@ -196,24 +219,28 @@ name = "pocket X (nominal 0.900)"
 value = 0.0
 unit = "in"
 instrument = ""
+resolution = 0.0
 
 [[measurement]]
 name = "pocket Y (nominal 0.900)"
 value = 0.0
 unit = "in"
 instrument = ""
+resolution = 0.0
 
 [[measurement]]
 name = "pocket depth (nominal 0.100)"
 value = 0.0
 unit = "in"
 instrument = ""
+resolution = 0.0
 ```
 
 ```toml
 # 11
 date = ""
 pathpilot_version = ""
+serial_prefix = ""        # MF or ML; delete this line if not read
 program = "lane/nc-sim-machine/11-part-b-round-pocket.nc"
 result = ""
 alarm_text = ""
@@ -226,10 +253,12 @@ name = "pocket diameter (nominal 0.800)"
 value = 0.0
 unit = "in"
 instrument = ""
+resolution = 0.0
 
 [[measurement]]
 name = "pocket depth (nominal 0.100)"
 value = 0.0
 unit = "in"
 instrument = ""
+resolution = 0.0
 ```
