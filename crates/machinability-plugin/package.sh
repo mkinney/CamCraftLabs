@@ -4,7 +4,8 @@
 #   <out>/machinability.wasm the WebAssembly component
 #   <out>/tests/*.json       the plugin's own test cases (left out of the release zip)
 # The folder is what `solidcraft-cli plugin check|test` take; `ci/plugin_ci.py zip` makes the release zip.
-# Needs the Rust target wasm32-unknown-unknown, wasm-tools and python3.
+# Needs the Rust target wasm32-unknown-unknown and python3; wasm-tools is used from PATH, or
+# built at 1.243.0 when missing.
 # Usage: crates/machinability-plugin/package.sh <out folder>   (run from anywhere)
 # Original script.
 set -eu
@@ -14,6 +15,12 @@ root=$(cd "$here/../.." && pwd)
 out=${1:?usage: package.sh <out folder>}
 
 cd "$root"
+# The release workflow of CamCraftLabs#222 runs this with Rust only; without wasm-tools on PATH,
+# the pinned version is built once into target/wasm-tools.
+if ! command -v wasm-tools >/dev/null 2>&1; then
+  cargo install --locked --quiet wasm-tools@1.243.0 --root "$root/target/wasm-tools"
+  PATH="$root/target/wasm-tools/bin:$PATH"
+fi
 cargo build -p machinability-plugin --lib --release --target wasm32-unknown-unknown --locked
 core="$root/target/wasm32-unknown-unknown/release/machinability_plugin.wasm"
 
