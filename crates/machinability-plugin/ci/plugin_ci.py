@@ -141,13 +141,17 @@ def install(zip_path, design, case_file, solidcraft, scratch):
                "folders": [{"name": "work", "path": os.path.abspath(work), "read": True, "write": True}]}
     done = first_json(run(sc + ["exec", "plugin.install", json.dumps(
         {"path": zip_path, "approval": approval, "archive": archive, "approve": approve})]))
+    print("plugin.install:", json.dumps(done)[:1000])
     fails = [] if done.get("installed") is True else [f"plugin.install: {done}"]
     listed = first_json(run(sc + ["exec", "plugin.list"]))
     ids = [p.get("manifest", {}).get("id") for p in listed.get("plugins", [])]
+    print("plugin.list:", ids)
     if "machinability" not in ids:
         fails.append(f"plugin.list: {ids}")
-    reply = first_json(run(sc + ["exec", "--in", design, "machinability.rate",
-                                 json.dumps({"approval": approval, "params": {}})]))
+    # The installed copy, run the way the app runs a plugin entry (`plugin.run`).
+    installed = os.path.join(plugins, "machinability")
+    reply = first_json(run(sc + ["exec", "--in", design, "plugin.run", json.dumps(
+        {"path": installed, "approval": approval, "entry": "rate", "params": {}})]))
     print(json.dumps(reply)[:2000])
     with open(case_file, encoding="utf-8") as f:
         want = json.load(f)["expect"]["reply"]["result"]

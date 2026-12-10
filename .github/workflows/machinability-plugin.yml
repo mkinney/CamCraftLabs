@@ -70,8 +70,7 @@ jobs:
       - name: Memory of each rating (the largest test part is three_setups)
         if: always()
         run: |
-          ls -R target/machinability-plugin/out | head -50 || true
-          grep -rho "machinability: [0-9]* faces, usage {[^}]*}" target/machinability-plugin/out || true
+          grep -rHo "machinability: [0-9]* faces, usage {[^}]*}" target/machinability-plugin/out || true
       - name: The release zip, checked by SolidCraft
         run: |
           zip=$(python3 -I crates/machinability-plugin/ci/plugin_ci.py zip "$PKG" target/machinability-plugin/dist)
