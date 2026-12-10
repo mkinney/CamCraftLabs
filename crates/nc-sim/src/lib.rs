@@ -4,6 +4,7 @@
 //! First machine: Tormach 770MX with PathPilot (CamCraftLabs#46).
 
 pub mod checks;
+pub mod collision;
 pub mod compare;
 pub mod cycles;
 pub mod events;

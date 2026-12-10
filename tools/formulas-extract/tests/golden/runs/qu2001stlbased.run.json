@@ -1,0 +1,54 @@
+{
+ "audit_findings": [],
+ "candidates": {
+  "audit_findings": 0,
+  "file": "qu2001stlbased.candidates.jsonl",
+  "records": 1
+ },
+ "commands": [
+  "formulas-extract intake '<pdf>' --name qu2001stlbased --doc 'STL-based Finish Machining of Rapid Manufacturing Parts and Tools' --ocr never --work '<work>'",
+  "formulas-extract extract '<work>' --backend api --pages 4 --ref qu2001stlbased --out '<work>/qu2001stlbased.formulas.draft.jsonl'",
+  "formulas-extract verify '<work>/qu2001stlbased.formulas.draft.jsonl' --work '<work>' --backend local --out '<work>/qu2001stlbased.formulas.checked.jsonl'",
+  "formulas-extract audit '<work>/qu2001stlbased.formulas.checked.jsonl' --work '<work>' --strict --pass-out qu2001stlbased.candidates.jsonl"
+ ],
+ "counts": {
+  "audit": {
+   "cleanroom": 0,
+   "findings": 0,
+   "format": 0,
+   "page": 0,
+   "passed": 1,
+   "private": 0,
+   "records": 1,
+   "source": 0,
+   "verify": 0,
+   "wording": 0,
+   "wording_checked": true
+  },
+  "extract": {
+   "failed_pages": 0,
+   "formulas": 1,
+   "pages": 1,
+   "rejected": {
+    "relation is not in our notation: character '•' is not in our notation": 2
+   },
+   "skipped_blank": 0
+  },
+  "verify": {
+   "in": 1,
+   "out": 1,
+   "yes": 1
+  }
+ },
+ "date": "2026-12-10",
+ "document": {
+  "name": "qu2001stlbased",
+  "pdf_pages": 9,
+  "title": "STL-based Finish Machining of Rapid Manufacturing Parts and Tools"
+ },
+ "extractor": "openai/gpt-4.1-mini@api",
+ "issue": "CamCraftLabs#187",
+ "pages": "4",
+ "tool": "formulas-extract 0.1.0",
+ "verifier": "qwen4@local"
+}

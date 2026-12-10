@@ -256,15 +256,15 @@ fn a_recorded_run_may_hold_a_published_id_but_no_other_fault() {
 /// CamCraftLabs#187: the records of each recorded run on a real document
 /// (tools/formulas-extract/tests/golden/runs/<name>.candidates.jsonl, written by
 /// `formulas-extract record`) load here too. They are evidence of the run, so their ids may be
-/// published already.
+/// published already. A missing or empty runs folder fails the test: CI must always check a
+/// committed run (the review of PR #217 left this open for the run that lands now).
 #[test]
 fn recorded_runs_are_candidate_records() {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../..")
         .join("tools/formulas-extract/tests/golden/runs");
-    let Ok(entries) = std::fs::read_dir(&dir) else {
-        return;
-    };
+    let entries = std::fs::read_dir(&dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display()));
+    let mut checked = 0;
     for entry in entries {
         let path = entry
             .unwrap_or_else(|e| panic!("{}: {e}", dir.display()))
@@ -273,7 +273,9 @@ fn recorded_runs_are_candidate_records() {
         if !name.ends_with(".candidates.jsonl") {
             continue;
         }
+        checked += 1;
         let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{name}: {e}"));
         assert!(check_records(&name, &text, false) > 0, "{name}: no records");
     }
+    assert!(checked > 0, "no recorded runs under {}", dir.display());
 }
