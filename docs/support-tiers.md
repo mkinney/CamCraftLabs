@@ -79,3 +79,10 @@ Done. The owner of a Tormach 770MX filed two measured-part reports with the form
 The same 770MX part was then sent again through the four-number path of CamCraftLabs#105 (CamCraftLabs#170): `/report` with 1.251, 0.757, 0.371, 0.099 gives the form body (`support/reportlib.py`), and `intake_pr.plan` (`support/intake.py` inside) gives the row `report: CamCraftLabs#170`, Silver (width Y +0.007). It is the same cut, so its notes say so and point to the CamCraftLabs#107 row; both rows stay ([decision](decisions/105-support-intake-pr.md#camcraftlabs105---the-real-770mx-report-through-the-report-path)). `support/test_real_report.py` fails if that row is not exactly what the path makes from the four numbers.
 
 More reports (a second post, other features) are CamCraftLabs#98.
+
+## Item 2 of CamCraftLabs#98: a second post above Pending
+
+Open: it needs a real report for a post that is not Tormach PathPilot, cut on a machine (CamCraftLabs#171). The check is code, not a look at the page:
+
+- `python3 -I support/build_page.py` ends with the line `posts above Pending on the page (N): ...`, read from the Posts table it wrote.
+- `support/test_page_posts.py`: `test_98_item_2_more_than_one_post_above_pending` is skipped while only one post is above Pending, and the skip names the posts. When the row of the second post merges, it runs: each post above Pending must have current rows with the current `post_hash`. `test_page_and_rows_agree` checks that the page shows exactly the posts that the rows put above Pending (`supportlib.posts_above_pending`).
