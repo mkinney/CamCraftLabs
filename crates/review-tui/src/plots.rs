@@ -2,7 +2,9 @@
 //! after pictures that review-card wrote (`pictures.files`, in pairs), side by
 //! side. A card with status `image` and a terminal with an image protocol
 //! get the PNG pairs as inline images; every other case gets the
-//! block-character plots.
+//! block-character plots. Under them, the PNG pairs of CamCraft's own render
+//! (CamCraftLabs#183) are listed by name with the card's notes: a terminal
+//! shows them with an image viewer, not in this view.
 
 use std::path::PathBuf;
 
@@ -31,13 +33,16 @@ pub struct View {
     pub images: Vec<Placement>,
 }
 
-/// The pairs of `pictures.files` whose names end with `ext`.
+/// The plot pairs (`plots/...`) of `pictures.files` whose names end with
+/// `ext`. CamCraft's render pairs (`images/...`) are not plots.
 fn pairs<'a>(e: &'a Entry, ext: &str) -> Vec<&'a [String]> {
-    // The files of one kind are contiguous: text pairs, then PNG pairs.
+    // The files of one kind are contiguous: text pairs, then PNG plot pairs,
+    // then the render pairs.
     let files = &e.card.pictures.files;
-    match files.iter().position(|f| f.ends_with(ext)) {
+    let plot = |f: &String| f.starts_with("plots/") && f.ends_with(ext);
+    match files.iter().position(plot) {
         Some(s) => {
-            let n = files[s..].iter().take_while(|f| f.ends_with(ext)).count();
+            let n = files[s..].iter().take_while(|f| plot(f)).count();
             files[s..s + n].chunks(2).collect()
         }
         None => Vec::new(),
@@ -102,6 +107,7 @@ pub fn view(e: &Entry, protocol: Option<Protocol>) -> View {
         "Feed moves in XY only, one scale for both sides; rapids, Z and offsets are not drawn."
             .to_string(),
     );
+    render_lines(e, &mut v.lines);
     v
 }
 
@@ -113,6 +119,7 @@ pub fn plot_lines(e: &Entry) -> Vec<String> {
     if text.is_empty() {
         out.push("No toolpath plot for this head: no posted program changed.".to_string());
         out.push("The NC diff is on `d`.".to_string());
+        render_lines(e, &mut out);
         return out;
     }
     let paths = programs(e);
@@ -150,5 +157,40 @@ pub fn plot_lines(e: &Entry) -> Vec<String> {
         "Feed moves in XY only, one scale for both sides; rapids, Z and offsets are not drawn."
             .to_string(),
     );
+    render_lines(e, &mut out);
     out
+}
+
+/// The PNG pairs of CamCraft's own render (the stock after each changed
+/// operation) and the card's notes on them, with paths inside the card directory.
+fn render_lines(e: &Entry, out: &mut Vec<String>) {
+    let images: Vec<&String> = e
+        .card
+        .pictures
+        .files
+        .iter()
+        .filter(|f| f.starts_with("images/"))
+        .collect();
+    let notes = &e.card.pictures.notes;
+    if images.is_empty() && notes.is_empty() {
+        return;
+    }
+    out.push(String::new());
+    out.push(format!(
+        "CamCraft render, stock after each changed operation: {} pair(s) in {}",
+        images.len() / 2,
+        e.dir.display()
+    ));
+    for pair in images.chunks(2) {
+        out.push(format!(
+            "  {}",
+            pair.iter()
+                .map(|s| s.as_str())
+                .collect::<Vec<_>>()
+                .join("  ")
+        ));
+    }
+    for n in notes {
+        out.push(format!("  note: {n}"));
+    }
 }
