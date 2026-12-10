@@ -1,7 +1,7 @@
 {
  "driver": "pilot/camcraft-audit/run_camcraft_client.py",
- "camcraft_commit": "7c5feac7c566e792af29b7924172656c3c1505e3",
- "note": "CamCraft main 7c5feac (2026-12-10), camcraft-audit release build of CamCraftLabs main 60ff2e0",
+ "camcraft_commit": "17789967077fefaeb3c289ad206ad6e3d74546d8",
+ "note": "CamCraft main 1778996 (2026-12-10 19:18 UTC), camcraft-audit release build of CamCraftLabs main 8d4e90d",
  "control": "fanuc-0if-mc",
  "cloud_turn_refused": "this server's data may not go to a cloud model",
  "ok": true,
@@ -2120,5 +2120,5 @@
    }
   }
  ],
- "seconds": 210.4
+ "seconds": 117.3
 }
