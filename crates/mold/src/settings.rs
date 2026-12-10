@@ -1,0 +1,121 @@
+//! Settings of a mold check: the pull direction, the flat parting plane, the material and the
+//! texture. Provenance: our own choices; the limits are in data/mold/rules.json and materials.json.
+
+use machinability::geom::{V, dot, len, scale, unit};
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Settings {
+    /// The direction in which the moving half leaves the part (unit vector; default +Z).
+    pub pull: V,
+    /// Height of the flat parting plane along the pull, in mm. None: the lowest point of the
+    /// part along the pull, so that the whole part sits in the half that moves along the pull.
+    pub parting: Option<f64>,
+    /// Plastic, an id of data/mold/materials.json (default pp).
+    pub material: String,
+    /// Texture depth in mm on the textured faces (MOLD-DRAFT-TEXTURE); None: no texture.
+    pub texture_depth: Option<f64>,
+    /// The textured faces by id; empty means every face.
+    pub texture_faces: Vec<usize>,
+    /// Spacing of the surface sample points in mm; the check widens it on large parts.
+    pub spacing: f64,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Settings {
+            pull: [0.0, 0.0, 1.0],
+            parting: None,
+            material: crate::material::DEFAULT.to_string(),
+            texture_depth: None,
+            texture_faces: Vec::new(),
+            spacing: 1.0,
+        }
+    }
+}
+
+impl Settings {
+    /// True when face `id` carries the texture.
+    pub fn textured(&self, id: usize) -> bool {
+        self.texture_depth.is_some_and(|d| d > 0.0)
+            && (self.texture_faces.is_empty() || self.texture_faces.contains(&id))
+    }
+
+    /// The parting height for a part whose extent along the pull starts at `low`.
+    pub fn parting_at(&self, low: f64) -> f64 {
+        self.parting.unwrap_or(low)
+    }
+}
+
+/// Reads `+z`, `-x`, `y` (an axis) or `x,y,z` (any direction; made a unit vector).
+pub fn parse_pull(text: &str) -> Result<V, String> {
+    let t = text.trim().to_ascii_lowercase();
+    let axis = |sign: f64, a: &str| -> Option<V> {
+        let k = ["x", "y", "z"].iter().position(|n| *n == a)?;
+        let mut d = [0.0; 3];
+        d[k] = sign;
+        Some(d)
+    };
+    let named = match t.as_bytes() {
+        [b'+', _] => axis(1.0, &t[1..]),
+        [b'-', _] => axis(-1.0, &t[1..]),
+        [_] => axis(1.0, &t),
+        _ => None,
+    };
+    if let Some(d) = named {
+        return Ok(d);
+    }
+    let n: Vec<f64> = t
+        .split(',')
+        .map(|x| x.trim().parse::<f64>())
+        .collect::<Result<_, _>>()
+        .map_err(|_| format!("pull '{text}': use +z, -x, y or x,y,z"))?;
+    match n.as_slice() {
+        [x, y, z] if len([*x, *y, *z]) > 1e-9 && [x, y, z].iter().all(|v| v.is_finite()) => {
+            Ok(unit([*x, *y, *z]))
+        }
+        _ => Err(format!(
+            "pull '{text}': give three numbers that are not all zero"
+        )),
+    }
+}
+
+/// Reads `DEPTH` (every face) or `DEPTH:F1,F2` (those faces), depth in mm.
+pub fn parse_texture(text: &str) -> Result<(f64, Vec<usize>), String> {
+    let (depth, faces) = match text.split_once(':') {
+        Some((d, f)) => (d, Some(f)),
+        None => (text, None),
+    };
+    let depth: f64 = depth
+        .trim()
+        .parse()
+        .ok()
+        .filter(|d: &f64| d.is_finite() && *d > 0.0)
+        .ok_or(format!(
+            "texture '{text}': the depth must be a number of mm above 0"
+        ))?;
+    let faces = match faces {
+        None => Vec::new(),
+        Some(f) => f
+            .split(',')
+            .map(|x| x.trim().trim_start_matches(['F', 'f']).parse::<usize>())
+            .collect::<Result<_, _>>()
+            .map_err(|_| format!("texture '{text}': faces are numbers, as F3,F7 or 3,7"))?,
+    };
+    Ok((depth, faces))
+}
+
+/// `+Z`, `-X` ... or the three components for another direction.
+pub fn label(d: V) -> String {
+    machinability::settings::label(d)
+}
+
+/// Height of a point along the pull.
+pub fn height(p: V, pull: V) -> f64 {
+    dot(p, pull)
+}
+
+/// A point on the parting plane (for the solid.draft step).
+pub fn plane_origin(pull: V, h: f64) -> V {
+    scale(pull, h)
+}

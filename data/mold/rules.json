@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Own rule texts for the mold tool (CamCraftLabs#226, rule table of CamCraftLabs#231), from sections 2 and 10 of docs/decisions/226-mold-research.md. Sources are named by book, edition and topic, by data sheet or manual, or by web page (title, publisher, URL). pages holds, in the same order, the printed page of each book, PDF p. N for a copy without printed page numbers, or for a web page its section and the date it was read. Every book page was re-checked from the text of the library copy (text layer, or OCR where the copy is a scan) before source_checked was set (docs/decisions/231-mold-data.md). Web pages were read as text in the research pass of 2026-12-10 and are not re-read here. Open questions are listed under open_questions and stay not checked until a source or the owner answers them. The numbers are rules of thumb.",
+  "note": "Own rule texts for the mold tool (CamCraftLabs#226, rule table of CamCraftLabs#231), from sections 2 and 10 of docs/decisions/226-mold-research.md. Sources are named by book, edition and topic, by data sheet or manual, or by web page (title, publisher, URL). pages holds, in the same order, the printed page of each book, PDF p. N for a copy without printed page numbers, or for a web page its section and the date it was read. Every book page was re-checked from the text of the library copy (text layer, or OCR where the copy is a scan) before source_checked was set (docs/decisions/231-mold-data.md). Web pages were read as text in the research pass of 2026-12-10 and are not re-read here. Open questions are listed under open_questions and stay not checked until a source or the owner answers them. The numbers are rules of thumb. limits: the numbers that the part check of CamCraftLabs#232 uses, each within the numbers of its rule (MOLD-THICK's 0.6 is our own choice; its why says so).",
   "sources": {
     "bryce1": { "kind": "book", "cite": "Bryce, Plastic Injection Molding, vol. I Manufacturing Process Fundamentals (SME, 1996)" },
     "bryce2": { "kind": "book", "cite": "Bryce, Plastic Injection Molding, vol. II Material Selection and Product Design Fundamentals (SME, 1997)" },
@@ -64,6 +64,7 @@
   "rules": {
     "MOLD-DRAFT": {
       "severity": "costly",
+      "limits": { "outside_deg": 0.5, "inside_deg": 1.0 },
       "title": "Face without enough draft",
       "why": "The part shrinks onto the core and away from the cavity wall. A face along the pull with no draft scrapes or sticks as the mold opens.",
       "numbers": "Outside (cavity) faces at least 0.25-0.5 deg, inside (core) faces 0.5-1 deg; reinforced resins 1-1.5 deg under 1 in deep, 1.5-3 deg deeper (Campo). Services: Xometry 0.5 deg minimum and by depth 0.25-0.5 deg to 25 mm, 1-2 deg to 75 mm, 2-3 deg to 150 mm, 3-5 deg deeper; Protolabs 0.5 deg minimum, 2 deg for most; Hubs 2 deg plus 1 deg per 25 mm (the highest).",
@@ -78,6 +79,7 @@
     },
     "MOLD-DRAFT-TEXTURE": {
       "severity": "costly",
+      "limits": { "deg_per_0_025_mm": 1.5 },
       "title": "Textured face without extra draft",
       "why": "A texture grips the steel as the part shrinks; without extra draft the texture scuffs or the part sticks.",
       "numbers": "About 1-1.5 deg per side for each 0.025 mm (0.001 in) of texture depth (Malloy), 1 deg per 0.001 in (Bryce), 1.5 deg per 0.001 in (Fictiv); keep texture off cores.",
@@ -118,7 +120,7 @@
     },
     "MOLD-STRIP": {
       "severity": "costly",
-      "title": "Undercut deeper than the material can strip",
+      "title": "Undercut that must be stripped off",
       "why": "A small undercut can be pushed off if the part stretches only within its elastic strain; past that it stays deformed.",
       "numbers": "Per cent undercut = (A - B) / B x 100 (Rosato). Allowed (Menges Table 12.2): PS under 0.5 %, ABS under 1.5 %, PP under 2 %, HDPE under 3 %, LDPE under 5 %; rounded lead-in; the wall opposite must be free to move. Hubs allows 5 % for PP, HDPE, PA: the tool takes the book.",
       "processes": ["injection"],
@@ -126,7 +128,7 @@
       "source_checked": true,
       "pages": ["447", "594"],
       "suggestions": [
-        { "fix": "Reduce the undercut below the material's limit and round its lead-in.", "trade_off": "Less retention force." },
+        { "fix": "Keep the undercut below the material's limit and round its lead-in.", "trade_off": "Less retention force." },
         { "fix": "Use a collapsible core or a side action instead of stripping.", "trade_off": "A more costly mold." }
       ]
     },
@@ -145,6 +147,7 @@
     },
     "MOLD-WALL-UNIFORM": {
       "severity": "costly",
+      "limits": { "taper_ratio": 3.0 },
       "title": "Abrupt change of wall thickness",
       "why": "A step in the wall concentrates shrink stress and disturbs the flow.",
       "numbers": "Taper a change over about 3 times the change in thickness.",
@@ -159,7 +162,8 @@
     "MOLD-THICK": {
       "severity": "costly",
       "title": "Thick section",
-      "why": "A section thicker than the wall around it keeps shrinking after the gate freezes, which leaves a sink or a void.",
+      "limits": { "wall_ratio": 0.6 },
+      "why": "A section thicker than the wall around it keeps shrinking after the gate freezes, which leaves a sink or a void. The part check counts a section as thick when the nominal wall is less than 60 % of it. The 60 % is our own choice, not a number of the books cited here: it is the upper end of the Protolabs service guide's neighbouring walls 40-60 % of each other (docs/decisions/226-mold-research.md, section 2.1, MOLD-WALL-UNIFORM row).",
       "numbers": "Melt to solid volume change about 25 %; packing makes up about 15 %. Core out or use ribs.",
       "processes": ["injection", "gravity-permanent", "gravity-sand", "gravity-plaster", "zamak-gravity"],
       "source": "Rosato and Rosato, Injection Molding Handbook (3rd ed., 2000), sink marks; Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010), avoiding thick wall sections",
@@ -171,6 +175,7 @@
     },
     "MOLD-CORNER": {
       "severity": "costly",
+      "limits": { "inside_ratio": 0.5, "inside_min_mm": 0.8 },
       "title": "Sharp inside corner",
       "why": "A sharp inside corner starts cracks and blocks the flow.",
       "numbers": "Inside radius about half the wall (stress factor about 1.5 at R/T 0.5), at least 0.031 in (0.8 mm, Campo); outside radius = inside radius + wall (Rosato, Fictiv).",
@@ -184,6 +189,7 @@
     },
     "MOLD-RIB": {
       "severity": "costly",
+      "limits": { "thickness_ratio": 0.6, "height_ratio": 5.0 },
       "title": "Rib out of proportion",
       "why": "A thick rib sinks the face behind it; a tall thin rib does not fill or eject.",
       "numbers": "Thickness 0.4-0.8 x wall (Malloy), at most 0.6 x wall (Bryce), 0.4-0.5 on show faces with 0.75 deg draft (Campo), 0.5-0.6 (Fictiv); height at most 5 x wall, typically 2.5-3 (Malloy; Fictiv at most 2.5 x wall); spacing 2-3 x wall; root radius 0.25-0.4 x wall; draft 0.5-1.5 deg.",
@@ -197,6 +203,7 @@
     },
     "MOLD-BOSS": {
       "severity": "costly",
+      "limits": { "wall_ratio": 0.6 },
       "title": "Boss that will sink or crack",
       "why": "A boss merged into a wall or thicker than the wall sinks and voids; a thin one cracks under a screw.",
       "numbers": "Free-standing or tied by ribs, 3-4 gussets (Malloy); hole = screw pitch diameter, outside = 2.5 x screw major diameter (Campo); boss wall at most 60 % of the wall (Fictiv).",
