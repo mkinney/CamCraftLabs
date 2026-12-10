@@ -138,7 +138,7 @@ export async function checkLayout(api, evaluate) {
     `wide: the view did not move while the list scrolled: ${JSON.stringify(wide)}`,
   );
   assert.ok(wide.last[2] > wide.view[3], "wide: the list is beside the view");
-  assert.ok(wide.last[0] >= 0 && wide.last[1] <= wide.height, "wide: the chosen finding is in view");
+  assert.ok(wide.last[0] >= 0 && wide.last[1] <= wide.height, `wide: the chosen finding is in view: ${JSON.stringify(wide)}`);
   assert.ok(wide.selected > 0, "wide: its faces are marked");
 
   await at(390, 800);
