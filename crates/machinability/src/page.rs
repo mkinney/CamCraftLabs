@@ -15,9 +15,9 @@ h1{font-size:1.4em}.score{font-size:2.2em;font-weight:bold}.pics{display:flex;fl
 .pics svg{max-width:100%;height:auto;border:1px solid #ccc}li.f{margin:0 0 1.6em 0;list-style:none;padding-left:.6em;border-left:6px solid #888}\
 li.f p{margin:.3em 0}.n{display:inline-block;min-width:1.6em;text-align:center;color:#fff;border-radius:1em;font-weight:bold;margin-right:.4em}\
 .cp{display:flex;flex-wrap:wrap;gap:6px;margin:.4em 0}.cp svg{border:1px solid #ccc;max-width:100%;height:auto}\
-ul.fix{margin:.2em 0}ul.fix li{margin-bottom:.3em}.to{display:block;color:#666;font-size:.9em}\
-details.src{margin-top:.5em;font-size:.88em;color:#444;border:1px solid #ddd;background:#f8f8f8;padding:.2em .6em}\
-details.src ol{margin:.3em 0;padding-left:1.4em}details.src a{word-break:break-all}\
+.fix{margin:.2em 0}.fix li{margin-bottom:.3em}.to{display:block;color:#666;font-size:.9em}\
+.src{margin-top:.5em;font-size:.88em;color:#444;border:1px solid #ddd;background:#f8f8f8;padding:.2em .6em}\
+.src ol{margin:.3em 0;padding-left:1.4em}.src a{word-break:break-all}\
 .dim{color:#555;font-size:.9em}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:2px 8px;text-align:left}";
 
 pub fn html(brep: &Brep, a: &Analysis) -> String {
