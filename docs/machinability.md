@@ -74,16 +74,16 @@ The limits are rules of thumb. They are settings, and the rules table says so.
 
 Texts, fixes with their trade-offs and sources are in `data/machinability/rules.json`. The sources are named by book, edition and topic, with the printed page of each book (CamCraftLabs#164).
 
-### Checking the sources (CamCraftLabs#97 item 5)
+### Checking the sources (CamCraftLabs#97 item 5, CamCraftLabs#164, CamCraftLabs#190)
 
-Thirteen rules cite a book; MACH-STOCK and MACH-TRAVEL are our own rules and cite none. The pages must be read from the book itself, not from memory or a search. For each rule:
+Thirteen rules cite a book, and all thirteen are checked (the table below); MACH-STOCK and MACH-TRAVEL are our own rules and cite none. A new rule, or a new book on a rule, is checked the same way. The pages must be read from the book itself, not from memory or a search:
 
-1. Find the topic named in `source` in that book and edition.
-2. Write the page of each book in `pages`, in the order of the books in `source` (books are separated by `; `). Write the page as the book prints it, for example `"312"` or `"5.47"`. If `source` does not name the edition (Machinery's Handbook), add it to `source` too.
-3. Set `source_checked` to `true`.
-4. Run `cargo test -p machinability`. The test `the_shipped_table_passes_the_source_check` fails if a checked rule has no page for one of its books, or if a page is empty.
+1. Name the book with its edition, publisher and year in `source`, and the topic. Books are separated by `; `.
+2. Find the topic in that book and write its page in `pages`, in the order of the books in `source`. Write the page as the book prints it, for example `"312"` or `"5.47"`.
+3. Set `source_checked` to `true`, and add the rule's row to the table below.
+4. Run `cargo test -p machinability`. It fails if a rule that cites a book is not checked (`every_rule_that_cites_a_book_is_checked`), if a checked rule has no page for one of its books or a page is empty (`the_shipped_table_passes_the_source_check`), or if a row below does not show the pages of `rules.json` (`the_docs_checklist_shows_the_pages_of_the_table`).
 
-A finding then shows the book with its page (`Book, ..., p. 312`, or `pp. 868-875` for a range or a list) instead of "(page not yet checked)". The `page` number of a finding is set when the rule cites one book and its page is a plain number.
+A finding shows the book with its page (`Book, ..., p. 312`, or `pp. 868-875` for a range or a list); a rule that is not checked would show "(page not yet checked)". The `page` number of a finding is set when the rule cites one book and its page is a plain number.
 
 | Rule id | Books in `source` | Pages | Checked |
 |---|---|---|---|

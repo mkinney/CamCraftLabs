@@ -117,8 +117,40 @@ fn a_seeded_holder_touch_is_caught_at_its_line() {
     }
 }
 
-/// The tip height of the spindle seed (the `Z-150.` words of its NC lines).
+/// The tip height of the spindle seed. Its NC lines are built from this value.
 const SPINDLE_SEED_Z: f64 = -150.0;
+/// The X and Y where the spindle seed's feed ends. Its NC lines are built
+/// from these values.
+const SPINDLE_SEED_END: (f64, f64) = (0.0, 0.0);
+
+/// The rapid and the feed of the spindle seed, from [`SPINDLE_SEED_Z`] and
+/// [`SPINDLE_SEED_END`]. The geometry guard and the run use the same numbers.
+fn spindle_seed_lines() -> (String, String) {
+    let (x, y) = SPINDLE_SEED_END;
+    let z = SPINDLE_SEED_Z;
+    (
+        format!("G00 X80. Y80. Z{z:.1} A0. B0."),
+        format!("G01 X{x:.1} Y{y:.1} Z{z:.1} A0. B0. F500."),
+    )
+}
+
+/// The seed's NC words follow the constants, so the geometry guard checks the
+/// seed the run uses. Runs without a CamCraft checkout.
+#[test]
+fn the_spindle_seed_lines_follow_the_constants() {
+    let (rapid, feed) = spindle_seed_lines();
+    assert_eq!(rapid, "G00 X80. Y80. Z-150.0 A0. B0.");
+    assert_eq!(feed, "G01 X0.0 Y0.0 Z-150.0 A0. B0. F500.");
+    let (x, y) = SPINDLE_SEED_END;
+    for (word, v) in [('X', x), ('Y', y), ('Z', SPINDLE_SEED_Z)] {
+        let n: f64 = feed
+            .split_whitespace()
+            .find_map(|w| w.strip_prefix(word))
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(f64::NAN);
+        assert_eq!(n, v, "{word} word of {feed}");
+    }
+}
 
 /// Checks the geometry the spindle seed relies on, from the same project and
 /// part files the run reads: with the tip at [`SPINDLE_SEED_Z`] the holder top
@@ -154,9 +186,10 @@ fn assert_spindle_seed_geometry(root: &std::path::Path, c: &Case) {
         holder_top + len,
         min[2]
     );
+    let (x, y) = SPINDLE_SEED_END;
     assert!(
-        (min[0]..=max[0]).contains(&0.0) && (min[1]..=max[1]).contains(&0.0),
-        "seed geometry: the seed ends at X0 Y0, outside the part {min:?}..{max:?}"
+        (min[0]..=max[0]).contains(&x) && (min[1]..=max[1]).contains(&y),
+        "seed geometry: the seed ends at X{x} Y{y}, outside the part {min:?}..{max:?}"
     );
 }
 
@@ -171,13 +204,12 @@ fn assert_spindle_seed_geometry(root: &std::path::Path, c: &Case) {
 fn a_seeded_spindle_touch_is_caught_at_its_line() {
     let Some((root, c)) = five_axis() else { return };
     assert_spindle_seed_geometry(&root, &c);
+    let (rapid, feed) = spindle_seed_lines();
     let nc = append_seed(
         &std::fs::read_to_string(root.join(&c.nc)).expect("nc"),
-        "(OPERATION: Seeded spindle)\n\
-         G00 X80. Y80. Z-150. A0. B0.\n\
-         G01 X0. Y0. Z-150. A0. B0. F500.\n",
+        &format!("(OPERATION: Seeded spindle)\n{rapid}\n{feed}\n"),
     );
-    let line = line_of(&nc, "G01 X0. Y0. Z-150. A0. B0. F500.");
+    let line = line_of(&nc, &feed);
     let out = cl_check::multiaxis::catalog::run_with(&root, &c, &nc).expect("run");
     let at_line: Vec<_> = out.findings.iter().filter(|f| f.line == line).collect();
     let hits: Vec<_> = at_line
