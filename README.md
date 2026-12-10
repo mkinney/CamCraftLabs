@@ -290,7 +290,7 @@ target/release/refs merge a.jsonl b.jsonl > merged.jsonl # by DOI, arXiv id or I
 target/release/refs audit data/refs/refs.jsonl           # clean room, private data, citations, copied text (exit 1 on a finding)
 ```
 
-Use your own library with [docs/bring-your-own-library.md](docs/bring-your-own-library.md). Fields and rules: [docs/refs.md](docs/refs.md). Formula extraction with page citations: [tools/formulas-extract](tools/formulas-extract/README.md) writes a local draft; checked records that `crates/formulas` does not implement go to `data/formulas/candidates.jsonl` (CamCraftLabs#134).
+Use your own library with [docs/bring-your-own-library.md](docs/bring-your-own-library.md). Fields and rules: [docs/refs.md](docs/refs.md). Formula extraction with page citations: [tools/formulas-extract](tools/formulas-extract/README.md) writes a local draft, has a second model verify it and audits the result; checked records that `crates/formulas` does not implement go to `data/formulas/candidates.jsonl` (CamCraftLabs#134).
 
 ### review-card and review-tui
 
