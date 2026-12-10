@@ -48,6 +48,7 @@ fn fixture(tag: &str) -> PathBuf {
             lint: None,
             formula_findings: None,
             formula_findings_base: None,
+            collaborators: None,
         })
         .expect("build");
         write(&card_dir(&dir, pr, &hd), &c, &diffs).expect("write");
@@ -277,6 +278,7 @@ fn a_batch_over_the_cap_is_refused_before_the_confirmation() {
             lint: None,
             formula_findings: None,
             formula_findings_base: None,
+            collaborators: None,
         })
         .expect("build");
         write(&card_dir(&dir, pr, &hd), &c, &d).expect("write");
@@ -347,6 +349,7 @@ fn toolpath_view_titles_with_the_program_path_and_names_an_empty_side() {
         lint: None,
         formula_findings: None,
         formula_findings_base: None,
+        collaborators: None,
     })
     .expect("build");
     write(&card_dir(&dir, 31, &hd), &c, &diffs).expect("write");
