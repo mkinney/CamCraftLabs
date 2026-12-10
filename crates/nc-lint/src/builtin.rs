@@ -1,0 +1,46 @@
+//! The generated rule sets (`rules/generated/*.toml`) built into the binary, so a downloaded
+//! `nc-lint` runs with `--control <name>` and needs no rule files. Source: this repository's own generated rules.
+
+macro_rules! sets {
+    ($($name:literal),* $(,)?) => {
+        /// Control names accepted by `--control`.
+        pub const CONTROLS: &[&str] = &[$($name),*];
+
+        /// The rule-set TOML of a control, or `None` for an unknown name.
+        pub fn rules_toml(name: &str) -> Option<&'static str> {
+            match name {
+                $($name => Some(include_str!(concat!("../../../rules/generated/", $name, ".toml"))),)*
+                _ => None,
+            }
+        }
+    };
+}
+
+sets!(
+    "fanuc-0if-mc",
+    "grbl",
+    "grblhal",
+    "haas-ngc-mill",
+    "heidenhain-tnc640",
+    "linuxcnc",
+    "mach4",
+    "sinumerik-810m",
+    "sinumerik-840d",
+    "tinyg",
+    "tormach-pathpilot",
+);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::RuleSet;
+
+    #[test]
+    fn every_control_parses() {
+        for c in CONTROLS {
+            let t = rules_toml(c).unwrap_or_default();
+            assert!(RuleSet::from_toml(t).is_ok(), "{c}");
+        }
+        assert!(rules_toml("nope").is_none());
+    }
+}

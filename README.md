@@ -39,7 +39,28 @@ Other folders: [`data/`](#data) (facts, formulas, references, support, test part
 
 ### nc-lint
 
-Build it, then lint one or more programs with a rule set. Generated rule sets are TOML files, one for each of 11 controls, in [`rules/generated/`](rules/generated). The files in [`rules/`](rules) remain as empty pointers that keep the family table stable.
+**Install.** Download the archive for your system from the [releases page](https://github.com/mkinney/CamCraftLabs/releases) (tags `nc-lint-v*`): `aarch64-apple-darwin` (Mac with Apple silicon), `x86_64-apple-darwin` (Intel Mac), `x86_64-unknown-linux-musl` (Linux, static) or `x86_64-pc-windows-msvc` (Windows, a `.zip`). Check it against `SHA256SUMS` (`shasum -a 256 -c SHA256SUMS --ignore-missing`; on Windows, `certutil -hashfile <file> SHA256`). The rule sets of all 11 controls are inside the program.
+
+```sh
+tar -xzf nc-lint-aarch64-apple-darwin.tar.gz
+chmod +x nc-lint-aarch64-apple-darwin/nc-lint
+nc-lint-aarch64-apple-darwin/nc-lint lint --control fanuc-0if-mc --format text part.nc
+```
+
+On macOS, a downloaded program may be blocked the first time; run `xattr -d com.apple.quarantine nc-lint-aarch64-apple-darwin/nc-lint` once. `--control` takes `fanuc-0if-mc`, `grbl`, `grblhal`, `haas-ngc-mill`, `heidenhain-tnc640`, `linuxcnc`, `mach4`, `sinumerik-810m`, `sinumerik-840d`, `tinyg` or `tormach-pathpilot`. For `part.nc` with the lines `G21 G90`, `G01 X5.` and `M30`, the output is (exit code 1, because a rule of severity `will fail` fired):
+
+```
+part.nc:2: will fail [FANUC-0IF-MC-03] G01 without a F word in this or an earlier block
+    block: G01 X5.
+    why: A G01 cutting move needs a feed rate. F is modal, but the first G01 must have an F in it or earlier; otherwise the control stops with an alarm.
+    source: D74F-0210-PB11-02.1-2018 p.99
+    suggestion 1: Add an F word to this block or an earlier one.
+        trade-off: The feed must suit the tool and the material; take it from your cutting data.
+```
+
+The workflow [`nclint-release.yml`](.github/workflows/nclint-release.yml) builds these on a tag `nc-lint-v*`; a manual run is a dry run that uploads nothing to a release (CamCraftLabs#27).
+
+**Build from source.** Build it, then lint one or more programs with a rule set. Generated rule sets are TOML files, one for each of 11 controls, in [`rules/generated/`](rules/generated). The files in [`rules/`](rules) remain as empty pointers that keep the family table stable.
 
 ```sh
 cargo build --release -p nc-lint

@@ -1,0 +1,113 @@
+# nc-lint release (CamCraftLabs#27): builds the nc-lint command for macOS (arm64, x86_64),
+# Linux (x86_64, static musl) and Windows (x86_64) on GitHub-hosted runners, and on a tag
+# `nc-lint-v*` attaches the archives and SHA256SUMS to a GitHub Release. A manual run
+# (workflow_dispatch, or a pull request that changes the command) builds and tests everything and keeps the archives as a run artifact;
+# it uploads nothing to a release. Only the `release` job has write access.
+name: nc-lint release
+on:
+  push:
+    tags:
+      - "nc-lint-v*"
+  workflow_dispatch:
+  pull_request:
+    # The same build and smoke test on a PR that changes the command or this file; no release.
+    paths:
+      - ".github/workflows/nclint-release.yml"
+      - "Cargo.*"
+      - "crates/nc-lint/**"
+      - "crates/ncfacts/**"
+      - "crates/findings/**"
+      - "rules/generated/*.toml"
+permissions:
+  contents: read
+env:
+  CARGO_TERM_COLOR: never
+  # Build paths are not kept in the binary.
+  RUSTFLAGS: --remap-path-prefix=${{ github.workspace }}=/build
+jobs:
+  build:
+    name: build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, target: aarch64-apple-darwin, ext: tar.gz }
+          - { os: macos-15-intel, target: x86_64-apple-darwin, ext: tar.gz }
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-musl, ext: tar.gz }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, ext: zip }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+          targets: ${{ matrix.target }}
+      - name: Install musl tools
+        if: contains(matrix.target, 'musl')
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends musl-tools
+      - name: Build
+        shell: bash
+        run: |
+          # The registry and toolchain folders are remapped too, where the home folder is known.
+          export RUSTFLAGS="$RUSTFLAGS --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo --remap-path-prefix=${RUSTUP_HOME:-$HOME/.rustup}=/rustup"
+          cargo build --release --locked -p nc-lint --target ${{ matrix.target }}
+      - name: Smoke test (a program with a G01 and no feed must fail the Fanuc rule set)
+        shell: bash
+        run: |
+          bin=target/${{ matrix.target }}/release/nc-lint
+          [ -f "$bin.exe" ] && bin="$bin.exe"
+          printf 'G21 G90\nG01 X5.\nM30\n' > smoke.nc
+          if "$bin" lint --control fanuc-0if-mc smoke.nc > smoke.txt; then
+            cat smoke.txt; echo "no finding on a faulty program"; exit 1
+          fi
+          cat smoke.txt
+          grep -q 'FANUC-0IF-MC-03' smoke.txt
+          if grep -q "$GITHUB_WORKSPACE" "$bin" 2>/dev/null; then echo "build path left in the binary"; exit 1; fi
+      - name: Package
+        shell: bash
+        run: |
+          name=nc-lint-${{ matrix.target }}
+          mkdir "$name"
+          bin=target/${{ matrix.target }}/release/nc-lint
+          [ -f "$bin.exe" ] && bin="$bin.exe"
+          cp "$bin" LICENSE "$name"/
+          mkdir dist
+          if [ "${{ matrix.ext }}" = zip ]; then
+            7z a "dist/$name.zip" "$name" > /dev/null
+          else
+            tar -czf "dist/$name.tar.gz" "$name"
+          fi
+          ls -l dist
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nc-lint-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    # Tags only; a manual run stops after the build job.
+    if: startsWith(github.ref, 'refs/tags/nc-lint-v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: nc-lint-*
+          path: dist
+          merge-multiple: true
+      - name: Checksums and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          cd dist
+          sha256sum nc-lint-* > SHA256SUMS
+          cat SHA256SUMS
+          gh release create "$TAG" --repo "$REPO" --verify-tag --title "$TAG" \
+            --notes "nc-lint command line build. Download the archive for your system, check it against SHA256SUMS, and see the Install section of the README." \
+            nc-lint-* SHA256SUMS
