@@ -12,20 +12,51 @@ The decision and its reasons: [decisions/222-plugin-release.md](decisions/222-pl
 | `build-package.sh` | `release/solidcraft-machinability/` here | Runs at the released CamCraftLabs commit and calls the plugin crate's `package.sh` to write the package folder |
 | `plugin-release` | `crates/plugin-release` here | `package`: the release zip `machinability-X.Y.Z.zip` from the package folder, refused when the tag is not the manifest's version, `updates.github` is not the release repository, `min_host_version` is below 0.49.0 or the installer's limits are exceeded. `notes`: the changelog section. `check-release`: the published release read as SolidCraft reads it |
 | `dry_run.py` | `release/solidcraft-machinability/` here | Install from URL and update from one release to the next, headless, in scratch folders |
+| `publish.py` | `release/solidcraft-machinability/` here | One release end to end: the checks below, then (with `--go`) create or update the repository, push the tag, wait for the workflow, check the release, and run the dry run from the previous release |
 
 The release workflow, in order: source commit on CamCraftLabs `main` → build the package folder →
 `solidcraft-cli plugin test --require-cases` → `plugin-release package` → `unzip -t` and
 `solidcraft-cli plugin check` on the zip → publish (second job, the only one with write access) →
 `plugin-release check-release`. A failing step publishes nothing.
 
-## First release (owner)
+## Each release: one command
 
 Needs the plugin of CamCraftLabs#220 merged, with `crates/machinability-plugin/package.sh` and a
 `plugin.json` that has `"id": "machinability"`,
 `"updates": {"github": "mkinney/solidcraft-machinability"}`, `"min_host_version"` of 0.49.0 or later
-and `"version": "1.0.0"`.
+and the release's `"version"`. Creating the repository and publishing its stable releases are
+pre-approved on the issue
+([comment](https://github.com/mkinney/CamCraftLabs/issues/222#issuecomment-7582791825)), on three
+conditions that the script checks: only the release files in the repository, no secrets, the plugin
+test through SolidCraft headless before each release.
 
-1. Create the repository (pre-approved on the issue, 2026-12-10) and fill it:
+With `gh` signed in to the owner's account, SolidCraft's command line on `PATH` (or `--cli`) and a
+file with the changelog text for the version:
+
+```sh
+# Check and prepare, push nothing:
+python3 -I release/solidcraft-machinability/publish.py --commit <main commit> --tag v1.0.0 --notes notes.md
+# Then publish:
+python3 -I release/solidcraft-machinability/publish.py --commit <main commit> --tag v1.0.0 --notes notes.md --go
+```
+
+It refuses a commit that is not on CamCraftLabs main and a tag the repository already has. It builds
+the package from a snapshot of the commit (no checkout is touched), runs
+`solidcraft-cli plugin test --require-cases`, packages it (manifest version = tag, `updates.github` =
+the plugin repository) and runs `plugin check`. It writes the repository (first release) or clones it
+and copies the reviewed files over it (later releases), sets `source.toml`, adds the
+`## [x.y.z]` changelog section and checks that only the allowed files are there. The commit is made
+under the account's GitHub no-reply address. With `--go` it then creates the public repository (first
+release) or pushes to it, pushes the tag, waits for the release workflow, downloads the published zip
+and checks the release as SolidCraft reads it. From the second release on, it also runs the dry run
+below from the previous release to the new one. Any failed step stops it, and the workflow publishes
+nothing unless its own tests pass.
+
+The steps by hand, if the script cannot be used:
+
+### First release by hand
+
+1. Create the repository and fill it:
 
    ```sh
    sh release/solidcraft-machinability/make-repo.sh ../solidcraft-machinability
@@ -45,7 +76,7 @@ and `"version": "1.0.0"`.
    button, the panel with a rated part and the install review screen to the README with the next
    commit.
 
-## Later releases
+### Later releases by hand
 
 1. In CamCraftLabs, merge the change that raises `version` in the plugin's `plugin.json`.
 2. In the plugin repository, set `commit` in `source.toml` to that merge commit and add the
@@ -54,7 +85,7 @@ and `"version": "1.0.0"`.
 
 ## Dry run (after two releases exist)
 
-Headless, with SolidCraft's command line on `PATH`; nothing outside scratch folders is touched:
+`publish.py --go` runs it after the second and each later release. By hand, headless, with SolidCraft's command line on `PATH`; nothing outside scratch folders is touched:
 
 ```sh
 python3 -I release/solidcraft-machinability/dry_run.py mkinney/solidcraft-machinability v1.0.0 v1.0.1

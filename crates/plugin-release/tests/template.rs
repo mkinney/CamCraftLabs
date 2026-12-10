@@ -67,6 +67,9 @@ fn one_name_and_id_everywhere() {
     assert!(build.contains(&format!(r#""updates": {{"github": "{PLUGIN_REPO}"}}"#)));
     let dry = read("dry_run.py");
     assert!(dry.contains(&format!(r#"PLUGIN_ID = "{PLUGIN_ID}""#)));
+    let publish = read("publish.py");
+    assert!(publish.contains(&format!(r#"PLUGIN_REPO = "{PLUGIN_REPO}""#)));
+    assert!(publish.contains("PLUGIN_ID = dry_run.PLUGIN_ID"));
     // The source repository is this one.
     let source = read("repo/source.toml");
     let this = env!("CARGO_PKG_REPOSITORY").trim_start_matches("https://github.com/");
