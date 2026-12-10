@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <title>machinability: how easy is a part to mill? Check a STEP file in your browser</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -124,7 +124,7 @@ Coming: thread and hole data taken from the design instead of typed in.
 
 <section id="list" class="list">
 <h2>Findings</h2>
-<p class="hint">Choose a finding to see its faces in yellow; choose it again, or Clear, to drop the mark. The up and down keys move between findings.</p>
+<p class="hint">Choose a finding to see its faces in yellow; choose it again, or Clear, to drop the mark. The up and down keys move between findings. Each finding has a close-up of this part (choose it to mark the faces too) and a sketch of the problem; its sources are under "Sources".</p>
 <ol id="findings" aria-label="Findings"></ol>
 </section>
 </div>
