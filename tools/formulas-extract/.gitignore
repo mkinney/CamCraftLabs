@@ -1,0 +1,7 @@
+# Documents, their page text and the drafts never enter the repository.
+formulas-extract-work/
+*.pdf
+*.formulas.draft.jsonl
+__pycache__/
+*.egg-info/
+build/
