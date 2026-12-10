@@ -103,7 +103,11 @@ for the owner to settle on the machine:
 
 ## Remaining (issue steps)
 
-Step 2: the test program set and the owner's real-machine runs (accept/refuse, cycle
-time), to replace the "not yet confirmed" values and settle the differences above.
+Step 2: the owner's real-machine runs (accept/refuse, cycle time), to replace the "not yet
+confirmed" values and settle the differences above. The programs are in
+`lane/nc-sim-machine/` (eleven programs, `expected.toml` with the simulator result of each,
+and `RUN-SHEET.md` with the order and a blank record for each). A run is recorded in
+`data/machine-runs/tormach-770mx/*.toml`; `crates/nc-sim/src/run_record.rs` reads it and
+compares it with the simulator (`cargo test -p nc-sim --test run_records`).
 Steps 3 to 5: motion model and calibration, machine geometry and collision, a second
 control from data only.

@@ -14,6 +14,7 @@ pub mod lane_report;
 pub mod machine;
 pub mod motion;
 pub mod rules;
+pub mod run_record;
 
 pub use interp::simulate;
 pub use issue::{Issue, Move, MoveKind, Outcome, Run};

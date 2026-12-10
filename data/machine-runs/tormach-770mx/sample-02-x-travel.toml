@@ -1,0 +1,18 @@
+# SAMPLE, not a real run. It shows the format and exercises the reader test
+# (crates/nc-sim/tests/run_records.rs). Real records have no `sample` line.
+# One file for each run: <date>-<program number>-<short name>.toml.
+sample = true
+date = "2000-01-01"
+pathpilot_version = "sample"
+program = "lane/nc-sim-machine/02-x-travel.nc"
+result = "accepted"
+alarm_text = ""
+cycle_time_s = 12.5
+cycle_time_source = "stopwatch"   # control or stopwatch
+notes = "sample values only"
+
+[[measurement]]
+name = "X DRO at the far end"
+value = 3.0
+unit = "in"
+instrument = "control DRO"

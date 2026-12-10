@@ -1,0 +1,76 @@
+# The expected nc-sim result of each 770MX test program (CamCraftLabs#99, #172).
+# Read by crates/nc-sim/tests/machine_set.rs. The `(EXPECT ...)` line in each program
+# must say the same. `air = true` means: a nc-sim run must show no move below Z1.0
+# (after the first, safe, retract), and the program cuts nothing.
+# `notes` lists the non-refusing findings that the run must show (and no others).
+# Every program shows NS-TOOL-POCKET: T31 is outside the 10 pockets of the changer
+# (machines/tormach-770mx.toml), so the tool is loaded by hand.
+
+[[program]]
+file = "01-retract-spindle.nc"
+result = "accepted"
+air = true
+notes = ["NS-TOOL-POCKET"]
+
+[[program]]
+file = "02-x-travel.nc"
+result = "accepted"
+air = true
+notes = ["NS-TOOL-POCKET"]
+
+[[program]]
+file = "03-y-travel.nc"
+result = "accepted"
+air = true
+notes = ["NS-TOOL-POCKET"]
+
+[[program]]
+file = "04-z-travel.nc"
+result = "accepted"
+air = true
+notes = ["NS-TOOL-POCKET"]
+
+[[program]]
+file = "05-g0-no-axis.nc"
+result = "refused"
+rule = "NS-AXIS-MISSING"
+air = true
+notes = ["NS-TOOL-POCKET"]
+
+[[program]]
+file = "06-g41-d0.nc"
+result = "refused"
+rule = "NS-COMP-D"
+air = true
+notes = ["NS-TOOL-POCKET"]
+
+[[program]]
+file = "07-g54-1-p501.nc"
+result = "refused"
+rule = "NS-G541-P"
+air = true
+notes = ["NS-TOOL-POCKET"]
+
+[[program]]
+file = "08-g73-peck-gap.nc"
+result = "accepted"
+air = true
+notes = ["NS-TOOL-POCKET"]
+
+[[program]]
+file = "09-g83-peck-gap.nc"
+result = "accepted"
+air = true
+notes = ["NS-TOOL-POCKET"]
+
+[[program]]
+file = "10-part-a-square-pocket.nc"
+result = "accepted"
+air = false
+notes = ["NS-TOOL-POCKET"]
+
+[[program]]
+file = "11-part-b-round-pocket.nc"
+result = "accepted"
+air = false
+notes = ["NS-TOOL-POCKET"]

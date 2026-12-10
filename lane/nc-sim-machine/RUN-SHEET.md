@@ -1,0 +1,234 @@
+# 770MX run sheet (CamCraftLabs#99)
+
+Eleven programs, run in this order. Each program has the result that `nc-sim` expects.
+Your job: run it, write down what the control did, and compare. Nine programs are air
+cuts. Two make a part (6061 stock, 1.5 x 1.5 x 0.75 in).
+
+## Before the first run
+
+- Home the machine. Load the 1/4 in end mill as **T31** (PathPilot asks at `M6`).
+- **G54 at the stock top, front-left corner.** Touch off X, Y and Z there. Measure H31.
+- Every program starts with `G53 G0 Z0`: Z must go **up** to the machine Z0. Run 01 first
+  and watch the Z DRO. If Z goes down, hit feed hold and stop. Tell us before you go on.
+- Air cuts stay 1 in or more above the stock top. Parts go down to 0.100 in only.
+- Feed override at 25 percent for the first run of each program. Hand on feed hold.
+  Stop at the first thing you did not expect.
+
+## Order
+
+| # | Program | nc-sim says | Watch |
+|---|---|---|---|
+| 01 | `01-retract-spindle.nc` | accepted | Z goes up; spindle runs 3 s; tool prompt text |
+| 02 | `02-x-travel.nc` | accepted | X DRO 3.0000 at the far end, 0.0000 after |
+| 03 | `03-y-travel.nc` | accepted | Y DRO 2.5000 at the far end, 0.0000 after |
+| 04 | `04-z-travel.nc` | accepted | Z DRO 3.0000 at the top, 2.0000 after |
+| 05 | `05-g0-no-axis.nc` | refused: G0 with no axis word (`NS-AXIS-MISSING`) | alarm on the `G0` line, or it runs on |
+| 06 | `06-g41-d0.nc` | refused: G41 with a zero D (`NS-COMP-D`) | alarm on `G41 D0`, or it runs on |
+| 07 | `07-g54-1-p501.nc` | refused: P501 is outside 1 to 500 (`NS-G541-P`) | alarm on `G54.1 P501`, or it runs on |
+| 08 | `08-g73-peck-gap.nc` | accepted; rise 0.010 in after a peck | Z at the top of each rise |
+| 09 | `09-g83-peck-gap.nc` | accepted; rapid stops 0.010 in above the last depth | Z where each rapid down stops |
+| 10 | `10-part-a-square-pocket.nc` | accepted | chips, sound, the pocket floor |
+| 11 | `11-part-b-round-pocket.nc` | accepted | chips, sound, the pocket floor |
+
+The 0.010 in gap is the `rs274` value, not a PathPilot fact. Read the real number off
+the DRO at each peck. Every program also gives the note `NS-TOOL-POCKET`: T31 is not in
+the 10 pockets of the changer, so you load it by hand. That is expected.
+
+## Write down, for each program
+
+1. **Accepted or alarm.** Copy the alarm text word for word, with the line it names.
+2. **Cycle time.** Read it from the control if it shows one (`control`), else use a
+   stopwatch from cycle start to the end (`stopwatch`). Say which.
+3. PathPilot version and the date.
+4. Parts 10 and 11: measure with calipers and a depth gauge. Pocket X and Y (10), diameter
+   (11), depth (both). Write the value, the unit and the instrument.
+5. Anything odd, in `notes`.
+
+Save each filled record as `data/machine-runs/tormach-770mx/<date>-<nn>-<name>.toml`.
+A run that differs from `nc-sim` is still a good record: fill `difference` only when you
+know the cited fact. Until then, do not commit the record (the test below needs a
+`difference` for each run that differs): post it on the issue, with the open question in
+`notes`, and commit it once `difference` is known. Check the records with
+`cargo test -p nc-sim --test run_records`.
+
+## Blank records
+
+Fill the empty values. Remove the `#` before `cycle_time_s` and `cycle_time_source` when the
+program ran. A refused program has no cycle time.
+
+```toml
+# 01
+date = ""                 # YYYY-MM-DD
+pathpilot_version = ""
+program = "lane/nc-sim-machine/01-retract-spindle.nc"
+result = ""               # accepted or refused
+alarm_text = ""           # exact text when refused
+# cycle_time_s = 0.0
+# cycle_time_source = "control"   # control or stopwatch
+notes = ""
+```
+
+```toml
+# 02
+date = ""
+pathpilot_version = ""
+program = "lane/nc-sim-machine/02-x-travel.nc"
+result = ""
+alarm_text = ""
+# cycle_time_s = 0.0
+# cycle_time_source = "control"
+notes = ""
+```
+
+```toml
+# 03
+date = ""
+pathpilot_version = ""
+program = "lane/nc-sim-machine/03-y-travel.nc"
+result = ""
+alarm_text = ""
+# cycle_time_s = 0.0
+# cycle_time_source = "control"
+notes = ""
+```
+
+```toml
+# 04
+date = ""
+pathpilot_version = ""
+program = "lane/nc-sim-machine/04-z-travel.nc"
+result = ""
+alarm_text = ""
+# cycle_time_s = 0.0
+# cycle_time_source = "control"
+notes = ""
+```
+
+```toml
+# 05
+date = ""
+pathpilot_version = ""
+program = "lane/nc-sim-machine/05-g0-no-axis.nc"
+result = ""
+alarm_text = ""
+# cycle_time_s = 0.0
+# cycle_time_source = "control"
+difference = ""           # only with the cited fact
+notes = ""
+```
+
+```toml
+# 06
+date = ""
+pathpilot_version = ""
+program = "lane/nc-sim-machine/06-g41-d0.nc"
+result = ""
+alarm_text = ""
+# cycle_time_s = 0.0
+# cycle_time_source = "control"
+difference = ""
+notes = ""
+```
+
+```toml
+# 07
+date = ""
+pathpilot_version = ""
+program = "lane/nc-sim-machine/07-g54-1-p501.nc"
+result = ""
+alarm_text = ""
+# cycle_time_s = 0.0
+# cycle_time_source = "control"
+difference = ""
+notes = ""
+```
+
+```toml
+# 08  (peck gap: write the Z after each rise in notes, and the gap in a measurement)
+date = ""
+pathpilot_version = ""
+program = "lane/nc-sim-machine/08-g73-peck-gap.nc"
+result = ""
+alarm_text = ""
+# cycle_time_s = 0.0
+# cycle_time_source = "control"
+notes = ""
+
+[[measurement]]
+name = "G73 peck gap"
+value = 0.0
+unit = "in"
+instrument = ""           # for example control DRO
+```
+
+```toml
+# 09
+date = ""
+pathpilot_version = ""
+program = "lane/nc-sim-machine/09-g83-peck-gap.nc"
+result = ""
+alarm_text = ""
+# cycle_time_s = 0.0
+# cycle_time_source = "control"
+notes = ""
+
+[[measurement]]
+name = "G83 re-entry gap"
+value = 0.0
+unit = "in"
+instrument = ""
+```
+
+```toml
+# 10
+date = ""
+pathpilot_version = ""
+program = "lane/nc-sim-machine/10-part-a-square-pocket.nc"
+result = ""
+alarm_text = ""
+# cycle_time_s = 0.0
+# cycle_time_source = "control"
+notes = ""
+
+[[measurement]]
+name = "pocket X (nominal 0.900)"
+value = 0.0
+unit = "in"
+instrument = ""
+
+[[measurement]]
+name = "pocket Y (nominal 0.900)"
+value = 0.0
+unit = "in"
+instrument = ""
+
+[[measurement]]
+name = "pocket depth (nominal 0.100)"
+value = 0.0
+unit = "in"
+instrument = ""
+```
+
+```toml
+# 11
+date = ""
+pathpilot_version = ""
+program = "lane/nc-sim-machine/11-part-b-round-pocket.nc"
+result = ""
+alarm_text = ""
+# cycle_time_s = 0.0
+# cycle_time_source = "control"
+notes = ""
+
+[[measurement]]
+name = "pocket diameter (nominal 0.800)"
+value = 0.0
+unit = "in"
+instrument = ""
+
+[[measurement]]
+name = "pocket depth (nominal 0.100)"
+value = 0.0
+unit = "in"
+instrument = ""
+```
