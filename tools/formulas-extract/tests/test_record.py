@@ -11,6 +11,7 @@ import glob
 import json
 import os
 import unittest
+from unittest import mock
 
 from formulas_extract import audit, record
 from tests.helpers import GOLDEN_CHECKED, HAVE_POPPLER, HERE, PAGES, REPO, make_pdf, write_intake
@@ -93,6 +94,26 @@ class TestRecord(RecordBase):
         code, err = self.record(self.work, "bad")
         self.assertEqual(code, 2, err)
         self.assertFalse(os.path.exists(self.out))
+
+    def test_candidates_that_fail_the_second_audit_exit_2_and_write_nothing(self):
+        # The written candidates are audited again on their own; when that finds a fault the run exits 2,
+        # and exit 2 means nothing is left in the out folder (README, decisions file).
+        write_intake(self.work)
+        real, calls = audit.run, []
+
+        def second_audit_faults(path, work, refs):
+            calls.append(path)
+            findings, stats, passed = real(path, work, refs)
+            if len(calls) == 2:
+                findings = [audit.Finding(1, "format", "id", "forced fault")]
+            return findings, stats, passed
+
+        with mock.patch.object(record.audit, "run", side_effect=second_audit_faults):
+            code, err = self.record(self.work)
+        self.assertEqual(code, 2, err)
+        self.assertEqual(len(calls), 2)
+        self.assertIn("nothing kept", err)
+        self.assertEqual(os.listdir(self.out), [])
 
     @unittest.skipUnless(HAVE_POPPLER, "needs pdftotext and pdfinfo")
     def test_from_a_pdf_records_the_intake_command_with_placeholders(self):

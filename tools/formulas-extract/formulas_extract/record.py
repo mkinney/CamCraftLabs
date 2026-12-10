@@ -104,7 +104,11 @@ def run(a, extractor: Backend, verifier: Backend, refs: set[str] | None, log=pri
         f.write("\n")
     log(f"record: {len(passed)} of {len(checked)} checked records passed the audit -> {cand_f}, {run_f}")
     if again:
-        log(f"record: the written candidates have {len(again)} audit findings")
+        # Exit 2 means nothing was written: remove the pair so a bad run cannot be committed by mistake.
+        for p in (cand_f, run_f):
+            os.remove(p)
+        log(f"record: the written candidates have {len(again)} audit findings; nothing kept: "
+            f"{json.dumps(sorted({f'{f.check}:{f.field}' for f in again}))}")
         return 2
     return 0 if passed else 1
 
