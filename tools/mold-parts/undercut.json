@@ -1,0 +1,8 @@
+{
+  "note": "CamCraftLabs#232 mold test part 'undercut': the box of 'draft' with a window 10 x 6 through its +Y wall, from z 8 to 14. Pull +Z: the window is a 5 % undercut, more than PP strips off: MOLD-UNDERCUT. The same part as make_parts_plain.py.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 20, "corner": [-30, -20, 0], "name": "Box" } },
+    { "command": "solid.box", "params": { "length": 56, "width": 36, "height": 19, "corner": [-28, -18, 2], "operation": "cut", "name": "Pocket" } },
+    { "command": "solid.box", "params": { "length": 10, "width": 4, "height": 6, "corner": [-5, 17, 8], "operation": "cut", "name": "Window" } }
+  ]
+}

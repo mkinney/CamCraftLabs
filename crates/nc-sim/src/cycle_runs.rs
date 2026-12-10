@@ -9,6 +9,7 @@ use std::path::Path;
 use crate::issue::Outcome;
 use crate::machine::Machine;
 use crate::rules::Rules;
+pub use crate::run_citations::{Citation, cited_runs};
 use crate::run_record::RunRecord;
 use crate::{cycle_time, simulate};
 
@@ -20,6 +21,14 @@ pub const TOLERANCE: f64 = 0.10;
 pub enum Verdict {
     /// The estimate is inside the band.
     Within { sim: f64, measured: f64 },
+    /// The estimate is outside the band, and the record's `cycle_time_difference`
+    /// explains why (CamCraftLabs#178 done-means 3).
+    Explained {
+        sim: f64,
+        measured: f64,
+        why: String,
+        explanation: String,
+    },
     /// The estimate and the record do not agree; the text says why.
     Fails {
         sim: Option<f64>,
@@ -48,9 +57,18 @@ pub struct RunChecks {
     pub samples: usize,
     /// Real records of programs that are not air cuts (they cut a part).
     pub not_air: usize,
+    /// Motion values of the machine whose `source` names a run record.
+    pub citations: Vec<Citation>,
 }
 
 impl RunChecks {
+    pub fn explained(&self) -> usize {
+        self.checks
+            .iter()
+            .filter(|c| matches!(c.verdict, Verdict::Explained { .. }))
+            .count()
+    }
+
     pub fn compared(&self) -> usize {
         self.checks
             .iter()
@@ -89,15 +107,29 @@ pub fn difference(sim: Option<f64>, measured: Option<f64>, tolerance: f64) -> Op
     })
 }
 
+/// The programs of the lane, as `expected.toml` lists them (file names).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct LanePrograms {
+    /// Programs marked `air = true`.
+    pub air: BTreeSet<String>,
+    /// Programs marked `air = false` (they cut a part).
+    pub part: BTreeSet<String>,
+}
+
 /// The file names that `expected.toml` marks as air cuts (`air = true`).
 pub fn air_cut_programs(expected_toml: &str) -> Result<BTreeSet<String>, String> {
+    lane_programs(expected_toml).map(|l| l.air)
+}
+
+/// Every `[[program]]` of `expected.toml`, split by its `air` flag.
+pub fn lane_programs(expected_toml: &str) -> Result<LanePrograms, String> {
     let value: toml::Value =
         toml::from_str(expected_toml).map_err(|e| format!("expected.toml: {e}"))?;
     let programs = value
         .get("program")
         .and_then(toml::Value::as_array)
         .ok_or("expected.toml has no [[program]] tables")?;
-    let mut air = BTreeSet::new();
+    let mut lane = LanePrograms::default();
     for p in programs {
         let file = p
             .get("file")
@@ -107,19 +139,23 @@ pub fn air_cut_programs(expected_toml: &str) -> Result<BTreeSet<String>, String>
             .get("air")
             .and_then(toml::Value::as_bool)
             .ok_or(format!("expected.toml: {file} has no air = true or false"))?;
-        if is_air {
-            air.insert(file.to_string());
-        }
+        let set = if is_air {
+            &mut lane.air
+        } else {
+            &mut lane.part
+        };
+        set.insert(file.to_string());
     }
-    Ok(air)
+    Ok(lane)
 }
 
 /// Checks every real air-cut record in `records`. Program paths in a record are read
-/// from `root` (the repository root). A record that does not parse is an error.
+/// from `root` (the repository root). A record that does not parse, or a real record of a
+/// program that `lane` does not list (so it is not known to be an air cut), is an error.
 pub fn check(
     root: &Path,
     records: &Path,
-    air: &BTreeSet<String>,
+    lane: &LanePrograms,
     rules: &Rules,
     machine: &Machine,
 ) -> Result<RunChecks, String> {
@@ -143,9 +179,16 @@ pub fn check(
         let file = Path::new(&record.program)
             .file_name()
             .map_or(String::new(), |n| n.to_string_lossy().to_string());
-        if !air.contains(&file) {
+        if lane.part.contains(&file) {
             out.not_air += 1;
             continue;
+        }
+        if !lane.air.contains(&file) {
+            return Err(format!(
+                "{name}: program `{}` is not a [[program]] of expected.toml, so it is not \
+                 known to be an air cut or a part; add it there or fix the record",
+                record.program
+            ));
         }
         let program = root.join(&record.program);
         let source = std::fs::read_to_string(&program)
@@ -153,14 +196,35 @@ pub fn check(
         let run = simulate(&source, rules, machine);
         let verdict = if run.outcome == Outcome::Accepted {
             let estimate = cycle_time(&run, machine);
-            match difference(estimate.seconds, record.cycle_time_s, TOLERANCE) {
-                None => Verdict::Within {
-                    sim: estimate.seconds.unwrap_or_default(),
-                    measured: record.cycle_time_s.unwrap_or_default(),
+            let explanation = record.cycle_time_difference.trim();
+            match (
+                difference(estimate.seconds, record.cycle_time_s, TOLERANCE),
+                estimate.seconds,
+                record.cycle_time_s,
+            ) {
+                (None, Some(sim), Some(measured)) if explanation.is_empty() => {
+                    Verdict::Within { sim, measured }
+                }
+                (None, sim, measured) => Verdict::Fails {
+                    sim,
+                    measured,
+                    why: "cycle_time_difference explains a difference that is not there: \
+                          the estimate is inside the band, so remove it"
+                        .to_string(),
                 },
-                Some(why) => Verdict::Fails {
-                    sim: estimate.seconds,
-                    measured: record.cycle_time_s,
+                // Only a time outside the band can be explained; a missing estimate
+                // is a missing fact, never excused by a note.
+                (Some(why), Some(sim), Some(measured)) if !explanation.is_empty() => {
+                    Verdict::Explained {
+                        sim,
+                        measured,
+                        why,
+                        explanation: explanation.to_string(),
+                    }
+                }
+                (Some(why), sim, measured) => Verdict::Fails {
+                    sim,
+                    measured,
                     why: with_reasons(why, &estimate),
                 },
             }
@@ -179,6 +243,7 @@ pub fn check(
             verdict,
         });
     }
+    out.citations = cited_runs(root, records, machine)?;
     Ok(out)
 }
 
@@ -218,6 +283,16 @@ pub fn markdown(checks: &RunChecks, machine: &str) -> String {
                     let pct = (sim - measured) / measured * 100.0;
                     (Some(*measured), Some(*sim), format!("within ({pct:+.1}%)"))
                 }
+                Verdict::Explained {
+                    sim,
+                    measured,
+                    explanation,
+                    ..
+                } => {
+                    let pct = (sim - measured) / measured * 100.0;
+                    let text = format!("explained ({pct:+.1}%): {explanation}");
+                    (Some(*measured), Some(*sim), text)
+                }
                 Verdict::Fails { sim, measured, why } => {
                     (*measured, *sim, format!("**fails**: {why}"))
                 }
@@ -225,21 +300,35 @@ pub fn markdown(checks: &RunChecks, machine: &str) -> String {
             };
             md.push_str(&format!(
                 "| {} | {} | {} | {} | {} |\n",
-                c.record,
-                c.program,
+                cell(&c.record),
+                cell(&c.program),
                 secs(measured),
                 secs(sim),
-                result.replace('|', "\\|")
+                cell(&result)
             ));
         }
         md.push('\n');
     }
     md.push_str(&format!(
-        "- compared: {}; outside the band or not estimated: {}\n- skipped: {} sample records, {} records of programs that cut a part\n",
+        "- compared: {}; outside the band or not estimated: {}\n- outside the band but explained in the record: {}\n- skipped: {} sample records, {} records of programs that cut a part\n",
         checks.compared(),
         checks.failed(),
+        checks.explained(),
         checks.samples,
         checks.not_air
     ));
+    if checks.citations.is_empty() {
+        md.push_str("- motion values calibrated from these runs: none\n");
+    } else {
+        md.push_str("- motion values calibrated from these runs:\n");
+        for c in &checks.citations {
+            md.push_str(&format!("  - `{}` from `{}`\n", c.param, c.record));
+        }
+    }
     md
+}
+
+/// A Markdown table cell: newlines become spaces and `|` is escaped.
+fn cell(text: &str) -> String {
+    text.replace(['\n', '\r'], " ").replace('|', "\\|")
 }

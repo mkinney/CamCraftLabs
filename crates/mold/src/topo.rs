@@ -1,0 +1,192 @@
+//! Face neighbours, connected groups of faces, and the shape of an edge (concave, sharp) from
+//! the mesh next to it. Provenance: our own geometry on the B-rep of machinability's reader.
+
+use machinability::brep::{Brep, Edge, Face};
+use machinability::geom::{V, add, cross, dot, len, scale, sub};
+
+/// The point of triangle `abc` closest to `p` (by the regions of the triangle: corners,
+/// sides, inside). Our own code of the textbook construction.
+pub fn closest_on_triangle(p: V, a: V, b: V, c: V) -> V {
+    let (ab, ac, ap) = (sub(b, a), sub(c, a), sub(p, a));
+    let (d1, d2) = (dot(ab, ap), dot(ac, ap));
+    if d1 <= 0.0 && d2 <= 0.0 {
+        return a;
+    }
+    let bp = sub(p, b);
+    let (d3, d4) = (dot(ab, bp), dot(ac, bp));
+    if d3 >= 0.0 && d4 <= d3 {
+        return b;
+    }
+    let vc = d1 * d4 - d3 * d2;
+    if vc <= 0.0 && d1 >= 0.0 && d3 <= 0.0 {
+        return add(a, scale(ab, d1 / (d1 - d3)));
+    }
+    let cp = sub(p, c);
+    let (d5, d6) = (dot(ab, cp), dot(ac, cp));
+    if d6 >= 0.0 && d5 <= d6 {
+        return c;
+    }
+    let vb = d5 * d2 - d1 * d6;
+    if vb <= 0.0 && d2 >= 0.0 && d6 <= 0.0 {
+        return add(a, scale(ac, d2 / (d2 - d6)));
+    }
+    let va = d3 * d6 - d5 * d4;
+    if va <= 0.0 && d4 - d3 >= 0.0 && d5 - d6 >= 0.0 {
+        return add(b, scale(sub(c, b), (d4 - d3) / ((d4 - d3) + (d5 - d6))));
+    }
+    let denom = 1.0 / (va + vb + vc);
+    add(a, add(scale(ab, vb * denom), scale(ac, vc * denom)))
+}
+
+/// The triangle of `f` nearest to `p`: a point of it just inside the face next to `p`, and
+/// its normal.
+pub fn near(f: &Face, p: V) -> Option<(V, V)> {
+    f.triangles
+        .iter()
+        .filter_map(|t| {
+            let a = *f.vertices.get(t[0])?;
+            let b = *f.vertices.get(t[1])?;
+            let c = *f.vertices.get(t[2])?;
+            let x = cross(sub(b, a), sub(c, a));
+            let l = len(x);
+            if l < 1e-12 {
+                return None;
+            }
+            let q = closest_on_triangle(p, a, b, c);
+            let centre = scale(add(add(a, b), c), 1.0 / 3.0);
+            let inward = sub(centre, q);
+            let step = len(inward).min(1e-2);
+            let inside = if step > 0.0 {
+                add(q, scale(inward, step / len(inward)))
+            } else {
+                q
+            };
+            Some((len(sub(q, p)), inside, scale(x, 1.0 / l)))
+        })
+        .min_by(|x, y| x.0.total_cmp(&y.0))
+        .map(|(_, c, n)| (c, n))
+}
+
+/// True when face `b` bends towards the front of face `a` at `mid`: an inside corner.
+pub fn is_concave(a: &Face, b: &Face, mid: V) -> bool {
+    match (near(a, mid), near(b, mid)) {
+        (Some((_, na)), Some((cb, _))) => dot(sub(cb, mid), na) > 1e-7,
+        _ => false,
+    }
+}
+
+/// True when the two faces meet at an angle at `mid` (not tangent).
+pub fn is_sharp(a: &Face, b: &Face, mid: V) -> bool {
+    match (near(a, mid), near(b, mid)) {
+        (Some((_, na)), Some((_, nb))) => len(cross(na, nb)) > 0.02,
+        _ => false,
+    }
+}
+
+/// The two faces of an edge, when it has two.
+pub fn pair<'a>(brep: &'a Brep, e: &Edge) -> Option<(&'a Face, &'a Face)> {
+    match e.faces.as_slice() {
+        [a, b] if a != b => Some((brep.faces.get(*a)?, brep.faces.get(*b)?)),
+        _ => None,
+    }
+}
+
+/// The neighbours of each face (faces that share an edge with it).
+pub fn adjacency(brep: &Brep) -> Vec<Vec<usize>> {
+    let mut adj = vec![Vec::new(); brep.faces.len()];
+    for e in &brep.edges {
+        if let [a, b] = e.faces.as_slice()
+            && a != b
+            && *a < adj.len()
+            && *b < adj.len()
+        {
+            if !adj[*a].contains(b) {
+                adj[*a].push(*b);
+            }
+            if !adj[*b].contains(a) {
+                adj[*b].push(*a);
+            }
+        }
+    }
+    adj
+}
+
+/// The faces of `ids` in groups that are connected through faces of `ids`.
+pub fn connected(ids: &[usize], adj: &[Vec<usize>]) -> Vec<Vec<usize>> {
+    let mut left: Vec<usize> = ids.to_vec();
+    left.sort_unstable();
+    left.dedup();
+    let mut out = Vec::new();
+    while let Some(start) = left.pop() {
+        let mut group = vec![start];
+        let mut i = 0;
+        while i < group.len() {
+            let f = group[i];
+            for n in adj.get(f).into_iter().flatten() {
+                if let Some(k) = left.iter().position(|x| x == n) {
+                    group.push(left.remove(k));
+                }
+            }
+            i += 1;
+        }
+        group.sort_unstable();
+        out.push(group);
+    }
+    out.sort();
+    out
+}
+
+/// Groups of items that are joined when `joined(i, j)` holds (union-find).
+pub fn cluster(n: usize, joined: impl Fn(usize, usize) -> bool) -> Vec<Vec<usize>> {
+    let mut root: Vec<usize> = (0..n).collect();
+    fn find(root: &mut [usize], mut i: usize) -> usize {
+        while root[i] != i {
+            root[i] = root[root[i]];
+            i = root[i];
+        }
+        i
+    }
+    for i in 0..n {
+        for j in (i + 1)..n {
+            if joined(i, j) {
+                let (a, b) = (find(&mut root, i), find(&mut root, j));
+                root[a] = b;
+            }
+        }
+    }
+    let mut groups: std::collections::BTreeMap<usize, Vec<usize>> = Default::default();
+    for i in 0..n {
+        let r = find(&mut root, i);
+        groups.entry(r).or_default().push(i);
+    }
+    groups.into_values().collect()
+}
+
+/// A point on the face: the centre of its largest triangle (inside the face even when the
+/// face has holes or is not convex).
+pub fn face_point(f: &Face) -> V {
+    let mut best: Option<(f64, V)> = None;
+    for t in &f.triangles {
+        let (Some(a), Some(b), Some(c)) = (
+            f.vertices.get(t[0]),
+            f.vertices.get(t[1]),
+            f.vertices.get(t[2]),
+        ) else {
+            continue;
+        };
+        let area = len(cross(sub(*b, *a), sub(*c, *a)));
+        if best.is_none_or(|(x, _)| area > x) {
+            best = Some((area, scale(add(add(*a, *b), *c), 1.0 / 3.0)));
+        }
+    }
+    best.map(|(_, p)| p).unwrap_or(f.origin.unwrap_or([0.0; 3]))
+}
+
+/// The middle of a set of points (for the place of a finding).
+pub fn middle(points: &[V]) -> V {
+    if points.is_empty() {
+        return [0.0; 3];
+    }
+    let s = points.iter().fold([0.0; 3], |s, p| add(s, *p));
+    scale(s, 1.0 / points.len() as f64)
+}

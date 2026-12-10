@@ -1478,6 +1478,7 @@ name = "mold"
 version = "0.1.0"
 dependencies = [
  "findings",
+ "machinability",
  "serde",
  "serde_json",
 ]

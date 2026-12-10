@@ -10,6 +10,15 @@ select, input[type="text"] { max-width: 100%; }
 .drop { border: 2px dashed #888; border-radius: 6px; padding: 0.75rem; margin-top: 0.75rem; }
 .drop.over { background: #eef3ff; border-color: #2a5bd7; }
 .drop label { margin-top: 0; }
+/* While a file is dragged over the page, the whole page is the drop area (CamCraftLabs#260). The
+   frame lets every event through to the page below it. */
+body.dragging::after {
+  content: "Drop the STEP file anywhere to check it";
+  position: fixed; inset: 0; z-index: 10; pointer-events: none;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; font-weight: 700; color: #2a5bd7;
+  background: rgba(238, 243, 255, 0.85); border: 4px dashed #2a5bd7;
+}
 .buttons { margin-top: 0.75rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
 button { padding: 0.4rem 0.9rem; cursor: pointer; }
 .score .value { font-size: 1.6rem; font-weight: 700; }
@@ -17,7 +26,12 @@ button { padding: 0.4rem 0.9rem; cursor: pointer; }
 table { border-collapse: collapse; margin-top: 0.5rem; }
 th, td { border: 1px solid #ccc; padding: 0.2rem 0.6rem; text-align: left; }
 canvas#view { width: 100%; height: 26rem; display: block; background: #eef0f3; border: 1px solid #ccc; border-radius: 4px; touch-action: none; cursor: grab; }
-.legend { font-size: 0.9rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.5rem 0; font-size: 0.9rem; }
+.legend button { padding: 0.2rem 0.6rem; border: 1px solid #888; border-radius: 4px; background: #fff; color: inherit; }
+.legend button.kind[aria-pressed="false"] { opacity: 0.55; text-decoration: line-through; background: transparent; }
+.legend button.kind[aria-pressed="false"] .sw { background: transparent; outline: 1px solid #888; }
+.legend button:disabled { opacity: 0.4; cursor: default; }
+.legend .sw { margin-left: 0; }
 .sw { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 2px; vertical-align: -0.1rem; margin: 0 0.25rem 0 0.6rem; }
 .sw.unsafe { background: #cc79a7; }
 .sw.will_fail { background: #d55e00; }
@@ -25,6 +39,7 @@ canvas#view { width: 100%; height: 26rem; display: block; background: #eef0f3; b
 .sw.note { background: #0072b2; }
 .sw.selected { background: #f0e442; }
 .hint { font-size: 0.9rem; color: #555; }
+.sc-note { font-size: 0.9rem; color: #444; margin: 0.5rem 0 0; }
 #findings { padding-left: 0; list-style: none; }
 .finding { background: #fff; border: 1px solid #ccc; border-left-width: 6px; border-radius: 4px; padding: 0.5rem 0.75rem; margin: 0.75rem 0; cursor: pointer; }
 .finding.unsafe { border-left-color: #cc79a7; }
@@ -32,11 +47,38 @@ canvas#view { width: 100%; height: 26rem; display: block; background: #eef0f3; b
 .finding.costly { border-left-color: #e69f00; }
 .finding.note { border-left-color: #0072b2; }
 .finding.chosen { outline: 3px solid #f0e442; }
+.head .count { font-weight: 600; }
+.places ol { margin: 0.25rem 0; padding-left: 1.5rem; }
+.place { font-size: 0.9rem; padding: 0.1rem 0.4rem; margin: 0.1rem 0; text-align: left; }
+.place.chosen { outline: 2px solid #f0e442; }
+
+/* The 3D view and the findings list (CamCraftLabs#268). Narrow screen (phone): the view sticks to
+   the top with a smaller height, and the list scrolls under it. Wide screen: the view stays on the
+   left and the list scrolls on its own on the right, so a chosen finding always shows its faces. */
+main { max-width: 84rem; }
+main > :not(.workspace), footer { max-width: 56rem; }
+.workspace[hidden], canvas#view[hidden] { display: none; }
+.pane { position: sticky; top: 0; z-index: 1; background: #fafafa; padding-bottom: 0.25rem; }
+.pane h2 { margin: 0.5rem 0 0; }
+.pane .hint { margin: 0.25rem 0 0; }
+.workspace canvas#view { height: 38vh; min-height: 11rem; }
+@media (min-width: 60rem) {
+  .workspace { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+  .pane, .list { position: sticky; top: 0; }
+  .workspace canvas#view { height: calc(100vh - 12rem); min-height: 16rem; }
+  /* The list column is one screen high; the list takes what the heading and hint leave. */
+  .list { height: 100vh; display: flex; flex-direction: column; }
+  .list h2 { margin: 0.5rem 0 0; }
+  #findings { flex: 1 1 0; min-height: 0; overflow-y: auto; margin: 0 0 0.5rem; padding-right: 0.25rem; overscroll-behavior: contain; }
+}
 .head span { margin-right: 0.6rem; }
 .head .sev { font-weight: 700; }
 .head .rule { font-family: ui-monospace, monospace; font-size: 0.9rem; }
 .finding p { margin: 0.35rem 0; }
-.finding .why, .finding .measure, .finding .where, .finding .fixes { font-size: 0.92rem; }
+.finding .why, .finding .measure, .finding .where, .finding .fix-list { font-size: 0.92rem; }
+.finding .fixes { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+#fix label { display: block; margin-top: 0.5rem; }
+#fix-lines .gone { color: #1b6e20; }
 .finding .title { font-size: 1rem; }
 .finding .pics { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
 .finding .pics img { width: 240px; max-width: 100%; height: auto; border: 1px solid #ccc; border-radius: 3px; background: #fff; }
@@ -55,9 +97,14 @@ footer { border-top: 1px solid #ccc; margin-top: 2rem; font-size: 0.9rem; color:
   .finding .trade { color: #aaa; }
   .finding details.sources { background: #262626; border-color: #444; color: #ccc; }
   canvas#view { background: #24272b; border-color: #444; }
+  .pane { background: #161616; }
+  .legend button { background: #1f1f1f; border-color: #666; }
   th, td { border-color: #444; }
   .privacy { background: #1c2e1d; }
-  .hint { color: #aaa; }
+  .hint, .sc-note { color: #aaa; }
+  #fix-lines .gone { color: #7fd08a; }
   footer { color: #bbb; border-color: #444; }
+  .drop.over { background: #1c2438; }
+  body.dragging::after { background: rgba(28, 36, 56, 0.85); color: #8ab4ff; border-color: #8ab4ff; }
   a { color: #8ab4ff; }
 }

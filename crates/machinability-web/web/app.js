@@ -3,14 +3,24 @@
 // the rules is put in the page with textContent only, never as HTML.
 
 import { load } from "./glue.js";
+import { createFindings } from "./findings.js";
+import { fixPicks } from "./list.js";
 import { createView } from "./view.js";
 
 const $ = (id) => document.getElementById(id);
-const SEVERITY = { unsafe: "Unsafe", will_fail: "Cannot be made as designed", costly: "Costly", note: "Note" };
 
 let reader = null;
 let view = null;
+let list = null; // the findings list and its legend (findings.js)
 let current = null; // {name, bytes} of the last file
+let download = null; // the object URL of the last changed STEP
+
+// "Apply fix" (CamCraftLabs#264): the one rule with a fix so far, and the rule's own default
+// radius, 1.3 times the smallest tool radius (src/fixweb.rs, machinability::fix).
+const FIX_RULE = "MACH-SHARP-CORNER";
+const RADIUS_FACTOR = 1.3;
+// Findings of one rule with the same measured value and limit are one problem in many places.
+const groupKey = (f) => `${f.rule_id}|${f.why.measured ?? ""}|${f.why.limit ?? ""}`;
 
 function el(tag, className, text) {
   const e = document.createElement(tag);
@@ -39,106 +49,21 @@ function options() {
   return o;
 }
 
-// A picture that the analysis drew (our own SVG) as an image. An <img> runs no script and loads
-// nothing; the page's policy allows data: images only.
-const svgUrl = (svg) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-
-// "<strong>Label:</strong> text" (CamCraftLabs#269: the labels are bold, the text is not).
-function labelled(className, label, text) {
-  const p = el("p", className);
-  p.append(el("strong", "", `${label}:`), ` ${text}`);
-  return p;
-}
-
-// One source per line. Its web address is a link that opens in a new tab; a book stays text.
-function sourceLine(s) {
-  const li = el("li", "", s.before);
-  if (s.url) {
-    let web = false;
-    try {
-      web = ["https:", "http:"].includes(new URL(s.url).protocol);
-    } catch {
-      web = false;
-    }
-    if (web) {
-      const a = el("a", "", s.url);
-      a.href = s.url;
-      a.target = "_blank";
-      a.rel = "noopener";
-      li.append(a);
-    } else li.append(s.url);
+// The "Apply fix" buttons of a card (CamCraftLabs#264), for the one rule that has a fix. `card` is
+// a card of list.js (one finding, or the places of a group); findings: all findings of the part.
+function fixButtons(card, findings) {
+  if (card.first.rule_id !== FIX_RULE) return null;
+  const fixes = el("p", "fixes");
+  for (const { text, pick } of fixPicks(card, findings, (a, b) => groupKey(a) === groupKey(b))) {
+    const b = el("button", "", text);
+    b.type = "button";
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      applyFix(pick);
+    });
+    fixes.append(b);
   }
-  li.append(s.after);
-  return li;
-}
-
-function picture(className, svg, alt, width, height) {
-  const img = el("img", className);
-  img.src = svgUrl(svg);
-  img.alt = alt;
-  img.width = width;
-  img.height = height;
-  return img;
-}
-
-// The card of a finding: the title in bold, the close-up of the part and the sketch of the rule,
-// Where, Measured, Why it matters, the fixes with their trade-offs, and the sources last, closed.
-function renderFinding(f, mark, card, index) {
-  const li = el("li", `finding ${f.severity}`);
-  li.tabIndex = 0;
-  const head = el("div", "head");
-  head.append(el("span", "sev", SEVERITY[f.severity] ?? f.severity), el("span", "rule", f.rule_id));
-  const what = el("p", "what title");
-  what.append(el("strong", "", card?.title ?? f.what));
-  if (card?.rest) what.append(`: ${card.rest}`);
-  li.append(head, what);
-  const faces = mark?.faces ?? [];
-  const pics = el("div", "pics");
-  if (card?.closeup) {
-    const alt = faces.length ? "Close-up of the part with the faces of this finding highlighted" : "The whole part (this finding marks no face)";
-    const img = picture("closeup", card.closeup, alt, 240, 180);
-    img.title = "Show this finding in the 3D view";
-    img.addEventListener("click", () => $("view-section").scrollIntoView({ block: "nearest" }));
-    pics.append(img);
-  }
-  if (card?.sketch) pics.append(picture("sketch", card.sketch, `Sketch of the problem (${card.title})`, 240, 150));
-  if (pics.childElementCount) li.append(pics);
-  if (f.location?.detail) li.append(labelled("where", "Where", f.location.detail));
-  if (f.why.measured) li.append(labelled("measure", "Measured", `${f.why.measured}; limit ${f.why.limit ?? "-"}`));
-  li.append(labelled("why", "Why it matters", f.why.text));
-  const fixes = el("div", "fixes");
-  if ((f.suggestions ?? []).length) {
-    const label = el("p");
-    label.append(el("strong", "", "Fix:"));
-    const list = el("ul", "fix");
-    for (const s of f.suggestions) {
-      const item = el("li", "", s.fix);
-      item.append(el("span", "trade", `Trade-off: ${s.trade_off}`));
-      list.append(item);
-    }
-    fixes.append(label, list);
-  } else if (f.no_safe_suggestion) fixes.append(labelled("", "Fix", `no safe fix: ${f.no_safe_suggestion}`));
-  li.append(fixes);
-  const sources = card?.sources ?? [];
-  if (sources.length) {
-    const box = el("details", "sources");
-    const summary = el("summary");
-    summary.append(el("strong", "", "Sources"), ` (${sources.length})`);
-    const list = el("ol");
-    list.append(...sources.map(sourceLine));
-    box.append(summary, list);
-    li.append(box);
-  }
-  if (faces.length === 0) li.append(el("p", "where", "This finding is about the whole part; it marks no face."));
-  const show = () => {
-    for (const other of document.querySelectorAll("#findings li.chosen")) other.classList.remove("chosen");
-    li.classList.add("chosen");
-    view?.highlight(faces.length ? faces : null);
-  };
-  li.addEventListener("click", show);
-  li.addEventListener("focus", show);
-  li.dataset.index = String(index);
-  return li;
+  return fixes;
 }
 
 function showResult(r) {
@@ -160,17 +85,28 @@ function showResult(r) {
     body.append(tr);
   }
   $("deductions").hidden = a.deductions.length === 0;
-  const list = $("findings");
-  list.replaceChildren(...a.report.findings.map((f, i) => renderFinding(f, a.marks[i], r.cards?.[i], i)));
-  if (a.report.findings.length === 0) list.append(el("li", "none", "No findings. That is not a guarantee: see the notes below."));
-  if (view) {
-    $("view-section").hidden = false;
-    view.setPart(r.faces, a.report.findings, a.marks);
-  }
+  $("workspace").hidden = false;
+  view?.setPart(r.faces);
+  list.show(a.report.findings, a.marks, r.cards ?? []);
+  $("fix").hidden = !a.report.findings.some((f) => f.rule_id === FIX_RULE);
+  $("fix-radius").placeholder = `${(RADIUS_FACTOR * Number($("radius").value)).toFixed(2)} (default)`;
+}
+
+// Each run gets a number; a run that a newer file or click replaced does not show its result.
+let runs = 0;
+
+function clearResult() {
+  $("score").hidden = true;
+  $("workspace").hidden = true;
+  list.show([], []);
+  $("fix").hidden = true;
+  $("fix-result").hidden = true;
 }
 
 async function run() {
   if (!reader || !current) return;
+  const mine = ++runs;
+  const file = current;
   const status = $("status");
   let opts;
   try {
@@ -179,26 +115,100 @@ async function run() {
     status.textContent = e.message;
     return;
   }
-  status.textContent = `Reading and checking ${current.name}...`;
+  status.textContent = `Reading and checking ${file.name}...`;
   // Let the page paint the message before the work starts.
   await new Promise((resolve) => setTimeout(resolve, 20));
+  if (mine !== runs) return;
   const t0 = performance.now();
-  const r = await reader.analyze(current.name, current.bytes, opts);
+  const r = await reader.analyze(file.name, file.bytes, opts);
+  if (mine !== runs) return;
   if (!r.ok) {
-    status.textContent = `Cannot check ${current.name}: ${r.error}`;
-    $("score").hidden = true;
-    $("view-section").hidden = true;
-    $("findings").replaceChildren();
+    status.textContent = `Cannot check ${file.name}: ${r.error}`;
+    clearResult();
     return;
   }
   const n = r.analysis.report.findings.length;
-  status.textContent = `${current.name}: ${n} finding${n === 1 ? "" : "s"} (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).`;
+  status.textContent = `${file.name}: ${n} finding${n === 1 ? "" : "s"} (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).`;
   showResult(r);
+  $("fix-result").hidden = true;
 }
 
-async function useFile(file) {
-  if (!file) return;
-  current = { name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) };
+// Rounds the corners that `pick` names ({findings: [n]}, {like: n} or {} for all), checks the
+// changed part again and offers it as a download. The page goes on with the changed part.
+async function applyFix(pick) {
+  if (!reader || !current) return;
+  const status = $("status");
+  let request;
+  try {
+    request = { rule: FIX_RULE, options: options(), stamp: new Date().toISOString().slice(0, 19), ...pick };
+    const radius = $("fix-radius").value.trim();
+    if (radius) {
+      request.radius = Number(radius);
+      if (!Number.isFinite(request.radius)) throw new Error("Corner radius: give a number in mm");
+    }
+  } catch (e) {
+    status.textContent = e.message;
+    return;
+  }
+  // A fix is a run too: a newer file or click replaces it.
+  const mine = ++runs;
+  const file = current;
+  status.textContent = `Rounding corners of ${file.name} and checking it again...`;
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  if (mine !== runs) return;
+  const r = await reader.fix(file.name, file.bytes, request);
+  if (mine !== runs) return;
+  if (!r.ok) {
+    status.textContent = `Cannot apply the fix to ${file.name}: ${r.error}. Nothing was changed.`;
+    return;
+  }
+  const o = r.outcome;
+  const name = file.name.replace(/(-fixed)?\.(step|stp)$/i, "") + "-fixed.step";
+  current = { name, bytes: new TextEncoder().encode(r.step) };
+  if (download) URL.revokeObjectURL(download);
+  download = URL.createObjectURL(new Blob([current.bytes], { type: "application/step" }));
+  const link = $("fix-download");
+  link.href = download;
+  link.download = name;
+  link.textContent = `Download changed STEP (${name})`;
+  const grown = o.volume_after - o.volume_before;
+  status.textContent =
+    `${name}: ${o.corners} corner${o.corners === 1 ? "" : "s"} rounded with R${o.radius}; ` +
+    `${o.gone.length} finding${o.gone.length === 1 ? "" : "s"} gone, ${r.analysis.report.findings.length} left.`;
+  $("fix-summary").textContent =
+    `Checked again: score ${Math.round(o.score_before)} -> ${Math.round(o.score_after)} (${o.verdict_after}). ` +
+    `Volume +${grown.toFixed(3)} mm^3 in the mesh (the exact fillets add ${o.volume_expected.toFixed(3)} mm^3).`;
+  const lines = [];
+  for (const [head, list] of [["Gone", o.gone], ["Still there", o.kept], ["New", o.new]]) {
+    for (const l of list) lines.push(el("li", head === "Gone" ? "gone" : "", `${head}: ${l.rule_id} ${l.what}`));
+  }
+  $("fix-lines").replaceChildren(...lines);
+  showResult(r);
+  $("fix-result").hidden = false;
+}
+
+// A STEP file by its name, the same extensions as the file input accepts.
+const isStep = (name) => /\.(step|stp)$/i.test(name);
+
+// A new file replaces the last one and is checked at once. A file that is not STEP gets a message.
+let picks = 0;
+async function useFile(file, how) {
+  const mine = ++picks;
+  if (!file) {
+    $("status").textContent = `That was not a file. ${how} a STEP file (.step or .stp).`;
+    return;
+  }
+  if (!isStep(file.name)) {
+    runs += 1; // a run still going for an earlier file must not cover this message
+    current = null;
+    $("again").disabled = true;
+    clearResult();
+    $("status").textContent = `${file.name} is not a STEP file. ${how} a file that ends in .step or .stp.`;
+    return;
+  }
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (mine !== picks) return; // a newer file came while this one was read
+  current = { name: file.name, bytes };
   $("again").disabled = false;
   await run();
 }
@@ -209,6 +219,9 @@ async function start() {
   } catch {
     view = null;
   }
+  // Without WebGL the list and its filters still work; only the canvas is gone.
+  if (!view) $("view").hidden = true;
+  list = createFindings({ list: $("findings"), legend: $("legend"), all: $("all"), clear: $("clear"), pane: $("pane") }, view, fixButtons);
   try {
     reader = await load(await fetch("machinability_web.wasm"));
     $("status").textContent = view
@@ -219,24 +232,58 @@ async function start() {
   }
 }
 
-$("file").addEventListener("change", (e) => useFile(e.target.files[0]));
+$("file").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  // Empty the input, so that choosing the same file again fires "change" and checks it again.
+  e.target.value = "";
+  useFile(file, "Choose");
+});
 $("again").addEventListener("click", run);
-const drop = $("drop");
-drop.addEventListener("dragover", (e) => {
+
+// Drag and drop on the whole page (CamCraftLabs#260). The window takes every drag that carries
+// files, so a file dropped anywhere is checked and the browser does not open it. "dragenter" and
+// "dragleave" also fire for each child element under the pointer, so a count says when the drag
+// has left the page.
+const hasFiles = (e) => [...(e.dataTransfer?.types ?? [])].includes("Files");
+let depth = 0;
+function dragging(on) {
+  document.body.classList.toggle("dragging", on);
+  $("drop").classList.toggle("over", on);
+  if (!on) depth = 0;
+}
+window.addEventListener("dragenter", (e) => {
+  if (!hasFiles(e)) return;
   e.preventDefault();
-  drop.classList.add("over");
+  depth += 1;
+  dragging(true);
 });
-drop.addEventListener("dragleave", () => drop.classList.remove("over"));
-drop.addEventListener("drop", (e) => {
+window.addEventListener("dragover", (e) => {
+  if (!hasFiles(e)) return;
   e.preventDefault();
-  drop.classList.remove("over");
-  useFile(e.dataTransfer.files[0]);
+  e.dataTransfer.dropEffect = "copy";
+  dragging(true);
 });
+window.addEventListener("dragleave", (e) => {
+  if (!hasFiles(e)) return;
+  depth -= 1;
+  if (depth <= 0) dragging(false);
+});
+window.addEventListener("drop", (e) => {
+  if (!hasFiles(e)) return;
+  e.preventDefault();
+  dragging(false);
+  useFile(e.dataTransfer.files[0], "Drop");
+});
+
 $("example").addEventListener("click", async () => {
+  const mine = ++picks;
   const bytes = new Uint8Array(await (await fetch("example.step")).arrayBuffer());
+  if (mine !== picks) return;
   current = { name: "example.step", bytes };
   $("again").disabled = false;
   await run();
 });
+
+$("fix-all").addEventListener("click", () => applyFix({}));
 
 start();
