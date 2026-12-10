@@ -1,0 +1,75 @@
+# The real-run set (CamCraftLabs#184)
+
+Evidence cards of real waiting NeoTech/Camcraft PRs, recorded with the
+render step (CamCraftLabs#183) and the cl-check step (CamCraftLabs#181) on.
+They show the two items of CamCraftLabs#135 working on real pull requests:
+"real images" and "cl-check runs in the card".
+
+This folder is kept apart from the recorded set of CamCraftLabs#31
+(`../cards`): those tests pin exactly its three cards, so the #31 set stays
+as it is and the new cards go here.
+
+`tests/real_run.rs` holds every card here to what the two items need:
+
+- CamCraft's own render pairs (`images/*.png`) are beside the card, they are
+  PNG files, and at least one is a picture, not the blank stand-in;
+- `v` places inline images for the kitty protocol (kitty, WezTerm) and for
+  the iTerm2 protocol, and shows the block plot when the terminal has none;
+- the `cl-check` entry ran (pass or fail) and at least one case ran a check:
+  not `not-run`, and not a report in which every case stopped with an error.
+
+Until cards are committed here the test only says so. The look in the three
+terminals is not something a test can see: the table at the end records it.
+
+## Recording
+
+The run builds and runs code from each PR head, and the cl-check containers
+need a docker host: run it in a sandbox.
+
+1. Pick waiting PRs that change catalog programs of the cl-check cases
+   (`pilot/clcheck/cases.toml`: `3d/rough-finish`, `3d/rest`,
+   `multiaxis/indexed`, `multiaxis/wrapped`). On 2026-12-10,
+   NeoTech/Camcraft#6381 was open and changed the projects of `3d/rest` and
+   `3d/rough-finish`; check that a PR is still OPEN before you record it.
+2. Start the containers at the head commit of the PR (the cases read their
+   part meshes from the containers' own CamCraft clone):
+
+   ```sh
+   pilot/clcheck/containers.sh up <ssh-host or -> <head-commit>
+   ```
+
+3. Record into a scratch folder, with the cl-check step on (the render step
+   is on by default):
+
+   ```sh
+   RECORD_CLCHECK_HOST=<ssh-host or local> \
+     bash crates/review-card/scripts/record-set.sh <scratch-clone> origin origin/main <out-dir> <pr>...
+   ```
+
+   Each PR must log `cl-check report written`; `cl-check did not run` means
+   the card keeps cl-check `not-run`, and the test above refuses it.
+4. Stop the containers: `pilot/clcheck/containers.sh down <ssh-host or ->`.
+5. Look at the cards in each terminal: `review-tui <out-dir>/cards`, press
+   `v` on each card. In kitty, WezTerm and iTerm2 the before and after
+   images show; in a terminal without a protocol (for example
+   `REVIEW_TUI_IMAGES=off`, or inside tmux) the block plot shows.
+6. Copy the cards here and run the test:
+
+   ```sh
+   cp -R <out-dir>/cards/. crates/review-tui/tests/fixtures/real-run/
+   cargo test -p review-tui --test real_run
+   ```
+
+   Commit only `card.json`, its diffs and its `plots/` and `images/` PNGs;
+   nothing of `<out-dir>/work`.
+
+## The look in the terminals
+
+Filled in by the person who looked, in the PR that commits the cards.
+
+| Terminal | Version | Images show on `v` | Notes |
+|---|---|---|---|
+| kitty | | | |
+| WezTerm | | | |
+| iTerm2 | | | |
+| no protocol (block plot) | | | |
