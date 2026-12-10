@@ -93,6 +93,22 @@ def page_text_of(user: str) -> str:
     return user.split("-----\n", 1)[1].rsplit("\n-----", 1)[0]
 
 
+def echo_items(text: str) -> list[dict]:
+    """Records that each copy the page into one field only, so each field's guard is tested on its own.
+    The id, unit and symbol copies join the page words with '-' or '_' so they pass the shape checks."""
+    ws = re.findall(r"[a-z0-9]+", text.lower())
+    slug, sym = "-".join(ws), "p_" + "_".join(ws)
+    base = {"id": "echo", "name": "x from y", "relation": "x = y", "inverse": "",
+            "variables": [{"sym": "x", "meaning": "out", "unit": "mm"}, {"sym": "y", "meaning": "in", "unit": "mm"}],
+            "valid": "always", "properties": [], "page_text": text}
+    copies = [{"name": text}, {"valid": text}, {"properties": [text]}, {"id": slug},
+              {"variables": [{"sym": "x", "meaning": text, "unit": "mm"}, base["variables"][1]]},
+              {"variables": [{"sym": "x", "meaning": "out", "unit": slug}, base["variables"][1]]},
+              {"relation": f"x = {sym}",
+               "variables": [base["variables"][0], {"sym": sym, "meaning": "in", "unit": "mm"}]}]
+    return [base | c for c in copies]
+
+
 class FakeModel(BaseHTTPRequestHandler):
     """An OpenAI-compatible /chat/completions server. Model "echo" copies the page into every field;
     model "broken" answers HTTP 500; any other model answers ANSWERS for the page."""
@@ -109,11 +125,7 @@ class FakeModel(BaseHTTPRequestHandler):
             return
         user = body["messages"][1]["content"]
         if body["model"] == "echo":
-            text = page_text_of(user)
-            items = [{"id": "echo", "name": text, "relation": "x = y", "inverse": "",
-                      "variables": [{"sym": "x", "meaning": text, "unit": "mm"},
-                                    {"sym": "y", "meaning": "y", "unit": "mm"}],
-                      "valid": text, "properties": [text], "page_text": text}]
+            items = echo_items(page_text_of(user))
         else:
             items = ANSWERS.get(page_of(user), [])
         data = json.dumps({"choices": [{"message": {"role": "assistant",

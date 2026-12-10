@@ -16,7 +16,7 @@ from unittest import mock
 
 from formulas_extract import cli, draft
 from ncfacts_extract import audit
-from tests.helpers import COPIED, GOLDEN, HAVE_POPPLER, PAGES, REPO, make_pdf, start_server, write_intake
+from tests.helpers import COPIED, GOLDEN, echo_items, HAVE_POPPLER, PAGES, REPO, make_pdf, start_server, write_intake
 
 KEY = "test-key-Formulas-123"
 DATE = "2026-01-02"
@@ -153,6 +153,23 @@ class TestNoPageText(Base):
         self.assertEqual(draft.from_model(rec, page_runs(), [])[1], "copies 8+ words from the page")
         rec["properties"] = ["x doubles y"]
         self.assertEqual(draft.from_model(rec, page_runs(), [])[1], "")
+
+    def test_page_text_in_any_field_is_refused(self):
+        # Review of #202: page text got in through `unit` and `id`; the relation and symbols too.
+        items = echo_items(COPIED)
+        base = {k: v for k, v in items[0].items() if k != "name"} | {"name": "x from y"}
+        self.assertEqual(draft.from_model(base, page_runs(), [])[1], "")
+        for item in items:
+            core, why = draft.from_model(item, page_runs(), [])
+            self.assertIsNone(core, item)
+            self.assertEqual(why, "copies 8+ words from the page", item)
+
+    def test_unit_is_short(self):
+        rec = {"id": "x", "name": "x from y", "relation": "x = y", "valid": "always", "properties": [],
+               "variables": [{"sym": "x", "meaning": "out", "unit": "N m / s"}, {"sym": "y", "meaning": "in", "unit": "1"}]}
+        self.assertIn("unit longer than", draft.from_model(rec, set(), [])[1])
+        rec["variables"][0]["unit"] = "rev/min"
+        self.assertEqual(draft.from_model(rec, set(), [])[1], "")
 
 
 class TestNotation(unittest.TestCase):

@@ -18,6 +18,7 @@ FUNCTIONS = frozenset({"sqrt", "sin", "cos", "tan", "asin", "acos", "atan", "ata
 CONSTANTS = frozenset({"pi"})
 MAX_NAME_WORDS = 20
 MAX_TEXT_WORDS = 40  # valid and each property: short, in our own words
+MAX_UNIT_WORDS = 3  # a unit is a symbol such as mm, rev/min or 1, never a sentence
 ID = re.compile(r"[a-z0-9][a-z0-9-]*")
 SYM = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
 _TOKEN = re.compile(r"\s*(?:(\d+(?:\.\d+)?)|([A-Za-z_][A-Za-z0-9_]*)|([-+*/^(),=;]))")
@@ -99,6 +100,8 @@ def from_model(item, page_runs: set, keys: list[str]) -> tuple[dict | None, str]
         sym, meaning, unit = _text(v.get("sym")), _text(v.get("meaning")), _text(v.get("unit"))
         if not SYM.fullmatch(sym) or not meaning or not unit or _words(meaning) > MAX_NAME_WORDS:
             return None, "each variable needs sym, meaning and unit"
+        if _words(unit) > MAX_UNIT_WORDS:
+            return None, f"unit longer than {MAX_UNIT_WORDS} words"
         variables.append({"sym": sym, "meaning": meaning, "unit": unit})
     syms = {v["sym"] for v in variables}
     if len(syms) != len(variables):
@@ -117,7 +120,9 @@ def from_model(item, page_runs: set, keys: list[str]) -> tuple[dict | None, str]
     if inv:
         rec["inverse"] = inv
     rec |= {"variables": variables, "valid": valid, "properties": props}
-    texts = [name, valid, *props, *(v["meaning"] for v in variables)]
+    # Every string that is kept, so no field can carry page text. audit.words splits on '-' and '_',
+    # so an id or a symbol that spells out page words is caught as well.
+    texts = [fid, name, rel, inv, valid, *props, *(s for v in variables for s in v.values())]
     for t in texts:
         if audit.copied_run(t, page_runs):
             return None, f"copies {audit.RUN}+ words from the page"

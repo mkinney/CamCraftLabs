@@ -43,9 +43,10 @@ One JSON line per formula, with the fields of `data/formulas/formulas.jsonl`, `s
 - its relation or inverse is not in our notation: ASCII numbers, declared variable symbols, `+ - * / ^`,
   parentheses, `sqrt sin cos tan asin acos atan atan2 exp ln log log10 abs min max`, `pi`, one `=` per
   `;`-separated equation (no LaTeX, no Unicode symbols, no undeclared names);
-- a variable has no meaning or unit, or the relation does not use it;
-- a name, meaning, `valid` or property repeats 8 or more words of the page in order, or has a clean-room
-  or private-data finding.
+- a variable has no meaning or unit, its unit is longer than 3 words, or the relation does not use it;
+- any kept field (id, name, relation, inverse, `valid`, a property, a symbol, meaning or unit) repeats 8
+  or more words of the page in order, or has a clean-room or private-data finding. Words split at `-`
+  and `_`, so an id or symbol that spells out page words counts too.
 
 Fields the model adds beyond these are dropped, so no quote or page text reaches the draft.
 
