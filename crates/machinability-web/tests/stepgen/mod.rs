@@ -195,8 +195,10 @@ pub fn saddle_block(top: [f64; 4], lift: f64) -> String {
 /// A pyramid on a 40 x 40 base, apex 30 above its centre, whose four sides are B-spline
 /// patches with one side shrunk to the apex (two control points there): three-sided faces
 /// as CAD writes them, with a pole at the apex where the surface's u derivative is zero.
-/// Volume 40 * 40 * 30 / 3 = 16000.
-pub fn bspline_pyramid() -> String {
+/// Volume 40 * 40 * 30 / 3 = 16000. `weights` (rows along u, as the control points) makes each
+/// side a rational B-spline; with any positive weights a side is still the same flat triangle,
+/// only its parametrisation changes.
+pub fn bspline_pyramid(weights: Option<[[f64; 2]; 2]>) -> String {
     let mut s = Step::new();
     let xy = [[0.0, 0.0], [40.0, 0.0], [40.0, 40.0], [0.0, 40.0]];
     let b: Vec<(usize, P)> = xy.iter().map(|q| s.vertex([q[0], q[1], 0.0])).collect();
@@ -209,7 +211,8 @@ pub fn bspline_pyramid() -> String {
         let j = (i + 1) % 4;
         // u along the base edge, v up to the apex: d/du x d/dv points out of the pyramid.
         let rows = vec![vec![b[i].1, top], vec![b[j].1, top]];
-        let side = s.bspline((1, 1), &rows, None);
+        let w: Option<Vec<Vec<f64>>> = weights.map(|w| w.iter().map(|r| r.to_vec()).collect());
+        let side = s.bspline((1, 1), &rows, w.as_deref());
         faces.push(s.face(side, true, &[(eb[i], true), (es[j], true), (es[i], false)]));
     }
     let bottom = s.plane([0.0; 3], [0.0, 0.0, -1.0], X);

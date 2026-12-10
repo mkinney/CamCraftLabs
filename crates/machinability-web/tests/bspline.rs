@@ -77,6 +77,8 @@ fn a_part_with_a_bspline_face_is_read_and_scored() {
     assert!(!a.verdict.is_empty());
 }
 
+/// The reader before #258 already read this part (a review of PR #284 found it passes on main):
+/// it pins behaviour that must stay, not the change. The rational pyramid below pins the change.
 #[test]
 fn a_part_with_a_rational_bspline_face_is_read_and_scored() {
     let text = rational_quarter_cylinder();
@@ -114,8 +116,25 @@ fn three_sided_bspline_faces_with_a_pole_are_read() {
     // Before #258 this part failed with "face 0 (other): a boundary point is not on its
     // surface": the nearest-point search does not converge at the apex, where the surface's
     // u derivative is zero.
-    let text = bspline_pyramid();
-    let b = machinability_web::step::read(&text).unwrap_or_else(|e| panic!("{e}"));
+    check_pyramid(&bspline_pyramid(None));
+}
+
+#[test]
+fn three_sided_rational_bspline_faces_with_a_pole_are_read() {
+    // The same pyramid with RATIONAL_B_SPLINE_SURFACE sides (weights not all 1). The rational
+    // quarter cylinder above is read by the reader before #258 as well; this part is not: it
+    // failed there as the plain pyramid did. So this pins the change for rational faces.
+    let text = bspline_pyramid(Some([[1.0, 2.5], [0.5, 1.5]]));
+    assert!(
+        text.contains("RATIONAL_B_SPLINE_SURFACE(((1.0"),
+        "weights written"
+    );
+    check_pyramid(&text);
+}
+
+/// Reads the pyramid of `stepgen::bspline_pyramid` and checks its volume, sides and score.
+fn check_pyramid(text: &str) {
+    let b = machinability_web::step::read(text).unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(b.faces.len(), 5);
     assert!(
         (b.volume - 16000.0).abs() < 0.01 * 16000.0,
