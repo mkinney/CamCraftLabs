@@ -171,11 +171,14 @@ class TestCheckRun(RecordBase):
 class TestCommittedRuns(unittest.TestCase):
     """Every recorded run committed under tests/golden/runs/ (CamCraftLabs#187) is clean without the document:
     its candidates pass the audit's format, source, private and verify checks, its counts agree, and it was
-    verified by another model with the page text at hand."""
+    verified by another model with the page text at hand. A missing or empty runs folder fails the test:
+    CI must always check a committed run (the review of PR #217 left this open for the run that lands now)."""
 
     def test_committed_runs(self):
         refs = audit.ref_ids(os.path.join(REPO, "data", "refs", "refs.jsonl"))
-        for run_f in sorted(glob.glob(os.path.join(RUNS, "*" + record.RUN_SUFFIX))):
+        run_files = sorted(glob.glob(os.path.join(RUNS, "*" + record.RUN_SUFFIX)))
+        self.assertTrue(run_files, f"no recorded runs under {RUNS}")
+        for run_f in run_files:
             with self.subTest(run=os.path.basename(run_f)):
                 self.assertEqual(record.check_run(run_f, refs), [])
 
