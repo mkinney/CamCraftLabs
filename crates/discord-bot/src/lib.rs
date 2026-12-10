@@ -170,9 +170,11 @@ impl App {
                 "support" => cmd_support::run(&self.support, &self.machines, &self.help, opts),
                 "helpwanted" => cmd_help::helpwanted(&self.help, &self.form_controls(), opts),
                 "report" => {
-                    let tester = v["member"]["user"]["global_name"]
+                    // The username first: it is a handle (lowercase letters, digits, `_`, `.`),
+                    // which the support row rule `handle` accepts; a display name may not be.
+                    let tester = v["member"]["user"]["username"]
                         .as_str()
-                        .or(v["member"]["user"]["username"].as_str())
+                        .or(v["member"]["user"]["global_name"].as_str())
                         .unwrap_or("?");
                     cmd_report_reply::run(&self.report, &self.help.repo, tester, opts)
                 }

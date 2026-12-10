@@ -179,8 +179,8 @@ fn an_f_word_in_a_block_that_changes_units_is_not_simulated() {
 
 #[test]
 fn the_travel_span_follows_a_units_change() {
-    // 400 mm is 15.7 inch: within 28 inch of travel, however the units change midway.
-    let r = run("G21\nG0 X0 Y0 Z5\nG0 X400\nG20\nG0 X1");
+    // 300 mm is 11.8 inch: within 14 inch of travel, however the units change midway.
+    let r = run("G21\nG0 X0 Y0 Z5\nG0 X300\nG20\nG0 X1");
     assert!(
         r.issues.iter().all(|i| i.rule_id != "NS-TRAVEL"),
         "{:?}",
