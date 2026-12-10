@@ -9,7 +9,8 @@ use serde_json::{Map, Value, json};
 /// The panel's id; a `params` object whose `panel` is this is a click in the panel.
 pub const PANEL: &str = "machinability";
 
-/// The dialog fields, in the order they are drawn, with the CLI's defaults.
+/// The dialog fields. SolidCraft draws them in the schema's key order, which is alphabetical
+/// (see `rate_schema`).
 pub const FIELDS: [&str; 9] = [
     "material",
     "directions",
@@ -38,6 +39,26 @@ pub fn dialog_values(params: &Value) -> Value {
         }
     }
     Value::Object(out)
+}
+
+/// The settings to save after a rating: the dialog's values, or `None` when the call gave no
+/// setting at all (a script or MCP call with `{}`), so such a call does not reset what the user
+/// chose in the dialog. A panel click rates with the saved settings and saves nothing.
+pub fn settings_to_save(params: &Value) -> Option<Value> {
+    if is_panel_event(params) {
+        return None;
+    }
+    let values = dialog_values(params);
+    values
+        .as_object()
+        .is_some_and(|m| !m.is_empty())
+        .then_some(values)
+}
+
+/// The design token a `design.changed` event carries, or `None` when it has none (absent or
+/// `null`): the caller then asks the host for the current token.
+pub fn event_design(params: &Value) -> Option<Value> {
+    params.get("design").filter(|v| !v.is_null()).cloned()
 }
 
 fn number(params: &Value, key: &str) -> Result<Option<f64>, String> {
