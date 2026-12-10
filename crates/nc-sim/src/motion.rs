@@ -215,6 +215,7 @@ impl Sim<'_> {
             self.st.pos
         };
         self.emit(b, MoveKind::Traverse, mid, None, false);
+        let n = self.run.moves.len();
         let mut end = HOME;
         if any {
             for (i, a) in AXES.iter().enumerate() {
@@ -224,6 +225,10 @@ impl Sim<'_> {
             }
         }
         self.emit(b, MoveKind::Traverse, end, None, false);
+        // The second move ends at the stored position, which the simulator assumes.
+        if let Some(m) = self.run.moves.get_mut(n) {
+            m.home = true;
+        }
         Flow::Go
     }
 

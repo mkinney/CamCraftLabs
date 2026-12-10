@@ -6,7 +6,7 @@ use nc_lint::token::Block;
 
 use crate::execute::num;
 use crate::interp::{Flow, Sim, code_name};
-use crate::issue::MoveKind;
+use crate::issue::{EventKind, MoveKind};
 use crate::rules::Code;
 
 impl Sim<'_> {
@@ -95,13 +95,28 @@ impl Sim<'_> {
         let at = |z: f64| [x, y, z, p[3], p[4], p[5]];
         let k = self.machine.to_program(self.st.inch);
         let gap = self.machine.cycles.peck_clearance * k;
+        // Bottom dwell (G82, G84, G86, G89), G84 spindle reversal and G86 spindle stop
+        // and restart are recorded for the cycle time; the path does not change.
+        let dwell = self.st.cycle_p;
         match m.1 {
             810 | 820 | 860 => {
                 self.emit(b, MoveKind::Feed, at(z), None, true);
+                if m.1 != 810 {
+                    self.dwell_event(b.line, m, dwell);
+                }
                 self.emit(b, MoveKind::Traverse, at(clear), None, true);
+                if m.1 == 860 {
+                    self.event(b.line, EventKind::SpindleStart);
+                }
             }
             840 | 850 | 890 => {
                 self.emit(b, MoveKind::Feed, at(z), None, true);
+                if m.1 == 840 {
+                    self.event(b.line, EventKind::SpindleReverse);
+                }
+                if m.1 != 850 {
+                    self.dwell_event(b.line, m, dwell);
+                }
                 self.emit(b, MoveKind::Feed, at(r), None, true);
                 if clear > r {
                     self.emit(b, MoveKind::Traverse, at(clear), None, true);

@@ -1,0 +1,65 @@
+# Test machine for nc-sim's motion tests (CamCraftLabs#175). NOT a real machine: round
+# numbers chosen so that the expected times can be worked out by hand in the tests.
+name = "motion test mill"
+control = "tormach-pathpilot"
+kind = "mill"
+units = "inch"
+source = "test values for nc-sim's motion tests; not a real machine"
+
+[travel]
+x = 100.0
+y = 100.0
+z = 100.0
+
+[spindle]
+min_rpm = 100.0
+max_rpm = 10000.0
+
+[feed]
+max_per_min = 600.0
+
+[changer]
+pockets = 10
+
+[cycles]
+peck_clearance = 0.01
+
+[motion.rapid.x]
+value = 600.0
+basis = "calibration"
+source = "test value"
+
+[motion.rapid.y]
+value = 600.0
+basis = "calibration"
+source = "test value"
+
+[motion.rapid.z]
+value = 300.0
+basis = "calibration"
+source = "test value"
+
+[motion.accel.x]
+value = 10.0
+basis = "calibration"
+source = "test value"
+
+[motion.accel.y]
+value = 10.0
+basis = "calibration"
+source = "test value"
+
+[motion.accel.z]
+value = 10.0
+basis = "calibration"
+source = "test value"
+
+[motion.tool_change_s]
+value = 5.0
+basis = "calibration"
+source = "test value"
+
+[motion.spindle_start_s]
+value = 2.0
+basis = "calibration"
+source = "test value"

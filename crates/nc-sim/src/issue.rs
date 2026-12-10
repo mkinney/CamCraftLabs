@@ -95,6 +95,8 @@ pub enum MoveKind {
 pub struct Move {
     pub line: usize,
     pub kind: MoveKind,
+    /// Start point X, Y, Z, A, B, C (the end of the move before; zero for the first).
+    pub start: [f64; 6],
     /// End point X, Y, Z, A, B, C.
     pub end: [f64; 6],
     pub feed: f64,
@@ -102,6 +104,49 @@ pub struct Move {
     pub inverse_time: bool,
     /// Arc centre X, Y, Z and counter-clockwise flag.
     pub arc: Option<([f64; 3], bool)>,
+    /// Program units were inch (G20) for this move.
+    pub inch: bool,
+    /// Plane of an arc: 170 (G17), 180 (G18) or 190 (G19).
+    pub plane: i64,
+    /// Path mode in force for this move (decides the corner at its end).
+    pub blend: Blend,
+    /// A G28/G30 move: it ends at a stored position that the simulator assumes.
+    pub home: bool,
+}
+
+/// How the control joins a move to the next one (G61, G61.1, G64).
+#[derive(Debug, Clone, PartialEq)]
+pub enum Blend {
+    /// Stops at every end point unless the next move goes on in a straight line.
+    Exact(Cite),
+    /// Blends corners within this deviation, in the units of the machine file.
+    Tolerance { value: f64, cites: Vec<Cite> },
+    /// The facts do not say how the corner is run (the reason).
+    Unknown(String),
+}
+
+/// Something between two moves that takes time or stops the motion.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Event {
+    pub line: usize,
+    /// Number of moves before it: it sits between `moves[after_move - 1]` and `moves[after_move]`.
+    pub after_move: usize,
+    pub kind: EventKind,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum EventKind {
+    /// A dwell (G4, or at the bottom of G82/G86/G89): seconds and the fact that
+    /// gives the unit, or the reason why the time is not known.
+    Dwell(Result<(f64, Cite), String>),
+    /// M6.
+    ToolChange,
+    /// M3 or M4 starts the spindle or changes its direction (also the G86 restart).
+    SpindleStart,
+    /// G84 reverses the spindle at the bottom of the hole.
+    SpindleReverse,
+    /// M0 or M1: the machine waits for the operator.
+    OperatorStop,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -120,6 +165,8 @@ pub struct Run {
     pub outcome: Outcome,
     pub issues: Vec<Issue>,
     pub moves: Vec<Move>,
+    /// Dwells, tool changes, spindle starts and stops between the moves.
+    pub events: Vec<Event>,
     /// Line and reason of the first construct that is not simulated.
     pub not_simulated: Option<(usize, String)>,
     /// The modal state at the end, as `name=value` words.

@@ -5,12 +5,11 @@
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use findings::Report;
 use nc_lint::canon;
 use nc_sim::compare::{Verdict, compare};
 use nc_sim::lane::{self, LaneConfig};
 use nc_sim::rules::Support;
-use nc_sim::{Outcome, lane_report, load, simulate};
+use nc_sim::{Outcome, lane_report, load, report, simulate};
 
 const USAGE: &str = "usage:
   nc-sim <program.nc> --machine <name|file.toml> [--facts <dir>] [--canon <file.canon>]
@@ -109,17 +108,7 @@ fn single(o: &Opts) -> Result<bool, String> {
     let (rules, machine) = load(&machine_path(o)?, &o.facts)?;
     let run = simulate(&read(file)?, &rules, &machine);
     if o.format == "json" {
-        let f = run.issues.iter().map(|i| i.to_finding(file)).collect();
-        let report: serde_json::Value =
-            serde_json::from_str(&Report::new(f).to_json()?).map_err(|e| e.to_string())?;
-        let out = serde_json::json!({
-            "outcome": outcome_word(run.outcome),
-            "not_simulated": run.not_simulated.as_ref()
-                .map(|(line, why)| serde_json::json!({"line": line, "reason": why})),
-            "moves": run.moves.len(),
-            "final_modal": run.final_modal,
-            "findings": report,
-        });
+        let out = report::json(&run, file, &machine)?;
         println!(
             "{}",
             serde_json::to_string_pretty(&out).map_err(|e| e.to_string())?
@@ -146,6 +135,10 @@ fn single(o: &Opts) -> Result<bool, String> {
         );
     }
     println!("  final state: {}", run.final_modal.join(" "));
+    if run.outcome == Outcome::Accepted {
+        let ct = nc_sim::cycle_time(&run, &machine);
+        println!("  cycle time: {}", report::cycle_line(&ct));
+    }
     println!(
         "  assumed: work offsets and stored G28/G30 positions are zero (not known to the simulator)"
     );

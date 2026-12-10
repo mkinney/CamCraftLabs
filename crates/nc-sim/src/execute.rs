@@ -6,6 +6,7 @@ use findings::Severity;
 use nc_lint::token::Block;
 
 use crate::interp::{AXES, Flow, Sim, code_name};
+use crate::issue::EventKind;
 use crate::rules::Code;
 
 /// G codes that the simulator models; a documented code outside this list is "not simulated".
@@ -47,6 +48,10 @@ impl Sim<'_> {
         if let Some(f) = self.tool_words(b, hasm(60)) {
             return f;
         }
+        if hasm(60) {
+            self.event(b.line, EventKind::ToolChange);
+        }
+        let was = self.st.spindle;
         if hasm(30) {
             self.st.spindle = 30;
         }
@@ -62,6 +67,7 @@ impl Sim<'_> {
         if hasm(90) {
             self.st.coolant = false;
         }
+        self.spindle_event(b, was);
         self.spindle_limits(b);
         if has(40) {
             match num(b, 'P') {
@@ -75,7 +81,8 @@ impl Sim<'_> {
                         cite,
                     );
                 }
-                _ => {}
+                Some(p) => self.dwell_event(b.line, ('G', 40), p),
+                None => {}
             }
         }
         if let Some(f) = self.modes(b, &codes) {
@@ -122,6 +129,9 @@ impl Sim<'_> {
         };
         if r == Flow::Stop {
             return r;
+        }
+        if hasm(0) || hasm(10) {
+            self.event(b.line, EventKind::OperatorStop);
         }
         if hasm(20) || hasm(300) {
             self.st.spindle = 50;
@@ -270,6 +280,7 @@ impl Sim<'_> {
         for &p in &[610, 611, 640] {
             if has(p) {
                 self.st.path = p;
+                self.set_path_mode(b, p);
             }
         }
         if has(490) {

@@ -6,7 +6,7 @@
 use findings::Severity;
 use nc_lint::token::{Block, tokenize};
 
-use crate::issue::{Issue, Move, MoveKind, Outcome, Run};
+use crate::issue::{Blend, Event, EventKind, Issue, Move, MoveKind, Outcome, Run};
 use crate::machine::Machine;
 use crate::rules::{Cite, Code, Rules};
 
@@ -43,7 +43,13 @@ pub struct State {
     pub tool: i64,
     /// Sticky P and Q of the canned cycles.
     pub cycle_p: f64,
+    /// How corners are run (set by G61, G61.1, G64).
+    pub blend: Blend,
 }
+
+/// The path mode before the program sets one: no fact gives the mode at power-up.
+pub const START_BLEND: &str =
+    "no path mode (G61, G61.1 or G64) set yet: the facts do not give the mode at program start";
 
 impl Default for State {
     fn default() -> Self {
@@ -67,6 +73,7 @@ impl Default for State {
             tool_sel: 0,
             tool: 0,
             cycle_p: 0.0,
+            blend: Blend::Unknown(START_BLEND.to_string()),
         }
     }
 }
@@ -91,6 +98,7 @@ pub fn simulate(text: &str, rules: &Rules, machine: &Machine) -> Run {
             outcome: Outcome::Accepted,
             issues: Vec::new(),
             moves: Vec::new(),
+            events: Vec::new(),
             not_simulated: None,
             final_modal: Vec::new(),
         },
@@ -278,12 +286,26 @@ impl Sim<'_> {
         self.run.moves.push(Move {
             line,
             kind,
+            start: self.st.pos,
             end,
             feed: self.st.feed,
             inverse_time: self.st.inverse_time,
             arc,
+            inch: self.st.inch,
+            plane: self.st.plane,
+            blend: self.st.blend.clone(),
+            home: false,
         });
         self.st.pos = end;
+    }
+
+    /// Records a dwell, tool change, spindle start or stop after the moves so far.
+    pub(crate) fn event(&mut self, line: usize, kind: EventKind) {
+        self.run.events.push(Event {
+            line,
+            after_move: self.run.moves.len(),
+            kind,
+        });
     }
 }
 
