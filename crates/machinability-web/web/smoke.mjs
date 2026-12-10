@@ -371,7 +371,7 @@ async function main() {
     assert.match(plate, /^slot_plate\.step: 2 problems in 73 places /);
     const cards = await evaluate(`[...document.querySelectorAll("#findings > li")].map((li) => ({
       rule: li.querySelector(".rule")?.textContent, places: Number(li.dataset.places),
-      open: li.querySelector("details")?.open ?? null, items: li.querySelectorAll(".place").length,
+      open: li.querySelector("details.places")?.open ?? null, items: li.querySelectorAll(".place").length,
     }))`);
     assert.deepEqual(cards, [
       { rule: "MACH-SHARP-CORNER", places: 72, open: false, items: 72 },
