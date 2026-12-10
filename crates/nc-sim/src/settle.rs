@@ -9,25 +9,20 @@ use std::path::Path;
 
 use crate::machine::Machine;
 use crate::rules::Rules;
-use crate::run_record::{Comparison, Measurement, RunRecord};
+use crate::run_record::{Comparison, RunRecord};
 use crate::simulate;
 
-/// The measurement names of the run sheet that the machine file's peck gap predicts.
-pub const GAP_MEASUREMENTS: [&str; 2] = ["G73 peck gap", "G83 re-entry gap"];
+/// The programs of the set whose record must carry a measurement with
+/// `checks = "cycles.peck_clearance"` (the G73 peck gap and the G83 re-entry gap).
+pub const GAP_PROGRAMS: [&str; 2] = ["08-g73-peck-gap.nc", "09-g83-peck-gap.nc"];
 
-/// The program of the set whose record must carry each peck-gap measurement.
-pub const GAP_PROGRAMS: [(&str, &str); 2] = [
-    ("08-g73-peck-gap.nc", GAP_MEASUREMENTS[0]),
-    ("09-g83-peck-gap.nc", GAP_MEASUREMENTS[1]),
-];
+/// The machine-file key that the peck-gap measurement of programs 08 and 09 checks.
+pub const GAP_KEY: &str = "cycles.peck_clearance";
 
-/// The peck-gap measurement that a record of `program` must carry, if any.
-pub fn required_gap(program: &str) -> Option<&'static str> {
+/// The machine-file value that a record of `program` must check, if any.
+pub fn required_check(program: &str) -> Option<&'static str> {
     let file = Path::new(program).file_name()?.to_str()?;
-    GAP_PROGRAMS
-        .iter()
-        .find(|(p, _)| *p == file)
-        .map(|(_, name)| *name)
+    GAP_PROGRAMS.contains(&file).then_some(GAP_KEY)
 }
 
 /// Where one record stands.
@@ -78,48 +73,24 @@ impl Settlement {
     }
 }
 
-/// Why a measured peck gap does not match the machine file, or `None`. A measurement
-/// that is not a peck gap gives `None` (nc-sim does not model the cut part).
-pub fn gap_difference(m: &Measurement, machine: &Machine) -> Option<String> {
-    if !GAP_MEASUREMENTS.contains(&m.name.as_str()) {
-        return None;
-    }
-    let per_machine_unit = match (machine.units.as_str(), m.unit.as_str()) {
-        ("inch", "in") | ("mm", "mm") => 1.0,
-        ("inch", "mm") => 25.4,
-        ("mm", "in") => 1.0 / 25.4,
-        _ => return Some(format!("{}: unit `{}` is not in or mm", m.name, m.unit)),
-    };
-    let expected = machine.cycles.peck_clearance * per_machine_unit;
-    // A reading one step off must give the same answer in both directions; the relative
-    // slack absorbs the binary rounding of decimal values such as 0.009 - 0.010.
-    ((m.value - expected).abs() > m.resolution * (1.0 + 1e-9)).then(|| {
-        format!(
-            "{}: measured {} {u}, the machine file gives {expected:.4} {u} (resolution {} {u})",
-            m.name,
-            m.value,
-            m.resolution,
-            u = m.unit
-        )
-    })
-}
-
 /// Where one record stands against nc-sim (`run` is the simulation of its program).
+/// Measurements are compared with the machine file by
+/// [`RunRecord::measurement_differences`] (their `checks` key); a measurement with no
+/// `checks` is not compared (nc-sim does not model the cut part).
 pub fn check_record(r: &RunRecord, run: &crate::Run, machine: &Machine) -> State {
-    if let Some(name) = required_gap(&r.program)
-        && !r.measurement.iter().any(|m| m.name == name)
+    if let Some(key) = required_check(&r.program)
+        && !r
+            .measurement
+            .iter()
+            .any(|m| m.checks.as_deref() == Some(key))
     {
         return State::Open(format!(
-            "no `{name}` measurement: record it with that exact name \
-             (blank records of lane/nc-sim-machine/RUN-SHEET.md)"
+            "no measurement with `checks = \"{key}\"`: record the gap as the blank record \
+             of lane/nc-sim-machine/RUN-SHEET.md shows"
         ));
     }
     let comparison = r.compare(run);
-    let mut differs: Vec<String> = r
-        .measurement
-        .iter()
-        .filter_map(|m| gap_difference(m, machine))
-        .collect();
+    let mut differs = r.measurement_differences(machine);
     if let Comparison::Differs(t) = &comparison {
         differs.insert(0, t.clone());
     }

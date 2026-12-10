@@ -5,6 +5,10 @@
 use serde::Deserialize;
 
 use crate::issue::{Outcome, Run};
+use crate::machine::Machine;
+
+/// Machine-file values that a measurement can check (`checks = "..."`).
+pub const CHECKABLE: &[&str] = &["cycles.peck_clearance"];
 
 /// One measurement of the part, with the instrument that gave it.
 #[derive(Debug, Clone, Deserialize, PartialEq)]
@@ -16,6 +20,9 @@ pub struct Measurement {
     pub instrument: String,
     /// The smallest step the instrument reads, in `unit` (CamCraftLabs#173 step 7).
     pub resolution: f64,
+    /// The machine-file value this measurement checks (one of [`CHECKABLE`]), if any.
+    #[serde(default)]
+    pub checks: Option<String>,
 }
 
 /// One run of one test program on the machine.
@@ -28,6 +35,10 @@ pub struct RunRecord {
     /// Date of the run, `YYYY-MM-DD`.
     pub date: String,
     pub pathpilot_version: String,
+    /// `MF` or `ML`: how the machine's serial number starts. It says which operator
+    /// manual applies (docs/nc-sim-770mx-manual-values.md). Absent when not read.
+    #[serde(default)]
+    pub serial_prefix: Option<String>,
     /// The program, as a path from the repository root (`lane/nc-sim-machine/*.nc`).
     pub program: String,
     /// `accepted` or `refused`.
@@ -95,23 +106,14 @@ impl RunRecord {
             ("refused", true) => return Err("a refused run needs its alarm_text".to_string()),
             (other, _) => return Err(format!("result `{other}` is not accepted or refused")),
         }
+        if let Some(p) = &self.serial_prefix
+            && !matches!(p.as_str(), "MF" | "ML")
+        {
+            return Err(format!("serial_prefix `{p}` is not MF or ML"));
+        }
         self.check_cycle_time()?;
         for m in &self.measurement {
-            let blank = m.name.trim().is_empty()
-                || m.unit.trim().is_empty()
-                || m.instrument.trim().is_empty();
-            if blank || !m.value.is_finite() {
-                return Err(format!(
-                    "measurement `{}` needs a name, a finite value, a unit and an instrument",
-                    m.name
-                ));
-            }
-            if !(m.resolution.is_finite() && m.resolution > 0.0) {
-                return Err(format!(
-                    "measurement `{}` needs the instrument's resolution, above zero",
-                    m.name
-                ));
-            }
+            check_measurement(m)?;
         }
         let why = self.difference.trim();
         if !self.sample && !why.is_empty() && !cites_a_page(why) {
@@ -161,6 +163,106 @@ impl RunRecord {
             "the machine {} the program; the simulator {sim}{rule}",
             self.result
         ))
+    }
+
+    /// Each measurement that checks a machine-file value and lies more than its
+    /// resolution away from it, described. Empty when every one agrees (or none checks).
+    pub fn measurement_differences(&self, machine: &Machine) -> Vec<String> {
+        let mut out = Vec::new();
+        for m in &self.measurement {
+            let Some(key) = m.checks.as_deref() else {
+                continue;
+            };
+            let file_value = match key {
+                "cycles.peck_clearance" => machine.cycles.peck_clearance,
+                _ => continue,
+            };
+            let Some(want) = convert(file_value, &machine.units, &m.unit) else {
+                out.push(format!(
+                    "`{}`: cannot compare {} with the machine file in {}",
+                    m.name, m.unit, machine.units
+                ));
+                continue;
+            };
+            // One count of the instrument is no difference (the factor absorbs rounding).
+            if (m.value - want).abs() > m.resolution * (1.0 + 1e-9) {
+                out.push(format!(
+                    "`{}` measured {} {u}; the machine file ({key}) gives {want:.4} {u}, \
+                     more than the resolution {} {u} apart",
+                    m.name,
+                    m.value,
+                    m.resolution,
+                    u = m.unit
+                ));
+            }
+        }
+        out
+    }
+}
+
+/// The serial prefix that the real (not sample) records name, if any. Records that
+/// name different prefixes are an error: one machine has one serial number.
+pub fn serial_prefix_of(records: &[RunRecord]) -> Result<Option<String>, String> {
+    let mut found: Option<&str> = None;
+    for r in records.iter().filter(|r| !r.sample) {
+        match (found, r.serial_prefix.as_deref()) {
+            (_, None) => {}
+            (None, Some(p)) => found = Some(p),
+            (Some(a), Some(b)) if a == b => {}
+            (Some(a), Some(b)) => {
+                return Err(format!(
+                    "the records name two serial prefixes, {a} and {b} ({})",
+                    r.program
+                ));
+            }
+        }
+    }
+    Ok(found.map(str::to_string))
+}
+
+fn check_measurement(m: &Measurement) -> Result<(), String> {
+    let blank =
+        m.name.trim().is_empty() || m.unit.trim().is_empty() || m.instrument.trim().is_empty();
+    if blank || !m.value.is_finite() {
+        return Err(format!(
+            "measurement `{}` needs a name, a finite value, a unit and an instrument",
+            m.name
+        ));
+    }
+    if !(m.resolution.is_finite() && m.resolution > 0.0) {
+        return Err(format!(
+            "measurement `{}` needs the resolution of its instrument, above zero",
+            m.name
+        ));
+    }
+    if let Some(k) = &m.checks {
+        if !CHECKABLE.contains(&k.as_str()) {
+            return Err(format!(
+                "measurement `{}` checks `{k}`, which is not one of {CHECKABLE:?}",
+                m.name
+            ));
+        }
+        if !matches!(m.unit.as_str(), "in" | "mm") {
+            return Err(format!(
+                "measurement `{}` checks a length: its unit must be in or mm",
+                m.name
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// A length from the machine file's units (`inch` or `mm`) into a record unit (`in`, `mm`).
+fn convert(value: f64, file_units: &str, unit: &str) -> Option<f64> {
+    let to_mm = match file_units {
+        "inch" => 25.4,
+        "mm" => 1.0,
+        _ => return None,
+    };
+    match unit {
+        "in" => Some(value * to_mm / 25.4),
+        "mm" => Some(value * to_mm),
+        _ => None,
     }
 }
 

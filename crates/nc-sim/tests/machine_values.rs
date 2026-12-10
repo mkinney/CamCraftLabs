@@ -25,12 +25,12 @@ fn the_770mx_file_has_the_manual_travel_and_spindle_maximum() {
     let (_, m) = rules_and_machine();
     assert_eq!([m.travel.x, m.travel.y, m.travel.z], [14.0, 7.5, 13.25]);
     assert_eq!(m.spindle.max_rpm, 10000.0);
-    // Where the MF and ML manuals differ, the stricter value of the two.
-    assert_eq!(m.spindle.min_rpm, 250.0);
-    assert_eq!(m.feed.max_per_min, 300.0);
+    // Where the MF and ML manuals differ: the column of the serial prefix that the real
+    // runs name, else the stricter value of the two (run_records.rs checks the prefix).
+    let prefix = nc_sim::run_record::serial_prefix_of(&common::real_records()).expect("prefix");
     assert_eq!(
-        [m.feed.x, m.feed.y, m.feed.z],
-        [Some(300.0), Some(300.0), Some(250.0)]
+        common::file_column(&m),
+        common::prefix_column(prefix.as_deref())
     );
     assert_eq!(m.changer.pockets, 10);
 }

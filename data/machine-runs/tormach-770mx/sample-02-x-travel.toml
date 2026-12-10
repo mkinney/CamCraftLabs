@@ -16,4 +16,4 @@ name = "X DRO at the far end"
 value = 3.0
 unit = "in"
 instrument = "control DRO"
-resolution = 0.0001   # the smallest step the instrument reads, in `unit`
+resolution = 0.0001             # the smallest step the instrument reads, in unit

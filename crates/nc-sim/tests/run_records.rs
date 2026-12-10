@@ -4,7 +4,7 @@ mod common;
 
 use std::path::PathBuf;
 
-use nc_sim::run_record::{Comparison, RunRecord};
+use nc_sim::run_record::{Comparison, RunRecord, serial_prefix_of};
 use nc_sim::settle::{self, State};
 use nc_sim::simulate;
 
@@ -55,7 +55,8 @@ fn bad_records_are_rejected_with_the_reason() {
 
 #[test]
 fn a_measurement_needs_its_instrument() {
-    let m = "[[measurement]]\nname = \"depth\"\nvalue = 0.1\nunit = \"in\"\ninstrument = \"\"\nresolution = 0.001\n";
+    let m = "[[measurement]]\nname = \"depth\"\nvalue = 0.1\nunit = \"in\"\ninstrument = \"\"\n\
+        resolution = 0.001\n";
     rejects(&format!("{GOOD}{m}"), "instrument");
     let ok = m.replace("instrument = \"\"", "instrument = \"depth gauge\"");
     assert_eq!(
@@ -98,6 +99,7 @@ fn the_comparison_finds_agreement_and_difference() {
 #[test]
 fn each_record_on_file_matches_the_simulator_or_explains_the_difference() {
     let dir = root().join("data/machine-runs/tormach-770mx");
+    let (_, machine) = common::rules_and_machine();
     let mut seen = Vec::new();
     for e in std::fs::read_dir(&dir).expect("record folder") {
         let path = e.expect("entry").path();
@@ -107,8 +109,8 @@ fn each_record_on_file_matches_the_simulator_or_explains_the_difference() {
         let name = path.display().to_string();
         let text = std::fs::read_to_string(&path).expect("record");
         let r = RunRecord::from_toml(&text).unwrap_or_else(|e| panic!("{name}: {e}"));
-        // The accept/refuse result and the measured peck gap (CamCraftLabs#174).
-        let (_, machine) = common::rules_and_machine();
+        // The accept/refuse result and the measurements that check the machine file
+        // (`RunRecord::measurement_differences`), through `settle` (CamCraftLabs#174).
         let state = settle::check_record(&r, &sim_of(&r.program), &machine);
         if let State::Open(why) = state {
             panic!("{name}: {why}");
@@ -165,11 +167,121 @@ fn the_run_sheet_has_one_blank_record_for_each_program_and_each_fills_into_a_val
             .replace("# cycle_time_s", "cycle_time_s")
             .replace("# cycle_time_source", "cycle_time_source")
             .replace("instrument = \"\"", "instrument = \"calipers\"")
-            .replace("resolution = 0.0", "resolution = 0.001");
+            .replace("resolution = 0.0", "resolution = 0.001")
+            .replace("serial_prefix = \"\"", "serial_prefix = \"MF\"");
         filled = filled.replace("cycle_time_s = 0.0", "cycle_time_s = 5.0");
         let r = RunRecord::from_toml(&filled).unwrap_or_else(|e| panic!("{e}: {filled}"));
         assert!(!r.sample);
     }
     named.sort();
     assert_eq!(named, programs, "one blank record for each program");
+}
+
+const PECK: &str = "date = \"2026-12-10\"\npathpilot_version = \"x\"\n\
+    program = \"lane/nc-sim-machine/08-g73-peck-gap.nc\"\nresult = \"accepted\"\n\
+    cycle_time_s = 30.0\ncycle_time_source = \"stopwatch\"\n\
+    [[measurement]]\nname = \"G73 peck gap\"\nvalue = VALUE\nunit = \"UNIT\"\n\
+    instrument = \"control DRO\"\nresolution = RES\nchecks = \"cycles.peck_clearance\"\n";
+
+fn peck(value: &str, unit: &str, res: &str) -> RunRecord {
+    let t = PECK
+        .replace("VALUE", value)
+        .replace("UNIT", unit)
+        .replace("RES", res);
+    RunRecord::from_toml(&t).unwrap_or_else(|e| panic!("{e}: {t}"))
+}
+
+#[test]
+fn a_measurement_needs_the_resolution_of_its_instrument() {
+    let m =
+        "[[measurement]]\nname = \"depth\"\nvalue = 0.1\nunit = \"in\"\ninstrument = \"gauge\"\n";
+    rejects(&format!("{GOOD}{m}"), "resolution");
+    rejects(&format!("{GOOD}{m}resolution = 0.0\n"), "resolution");
+    rejects(&format!("{GOOD}{m}resolution = -0.001\n"), "resolution");
+    assert!(RunRecord::from_toml(&format!("{GOOD}{m}resolution = 0.001\n")).is_ok());
+}
+
+#[test]
+fn a_measurement_checks_only_a_known_machine_value_in_a_length_unit() {
+    let t = PECK
+        .replace("VALUE", "0.01")
+        .replace("RES", "0.0001")
+        .replace("UNIT", "in");
+    rejects(
+        &t.replace("cycles.peck_clearance", "travel.x"),
+        "not one of",
+    );
+    rejects(&t.replace("\"in\"", "\"s\""), "in or mm");
+}
+
+#[test]
+fn the_peck_gap_measurement_is_compared_with_the_machine_file() {
+    let (_, machine) = common::rules_and_machine();
+    assert_eq!(machine.cycles.peck_clearance, 0.01);
+    // Equal, and one DRO count away: no difference.
+    for v in ["0.0100", "0.0101", "0.0099"] {
+        let d = peck(v, "in", "0.0001").measurement_differences(&machine);
+        assert!(d.is_empty(), "{v}: {d:?}");
+    }
+    // Two counts away: a difference that names the value and the key.
+    let d = peck("0.0102", "in", "0.0001").measurement_differences(&machine);
+    assert_eq!(d.len(), 1, "{d:?}");
+    assert!(
+        d[0].contains("cycles.peck_clearance") && d[0].contains("0.0100"),
+        "{d:?}"
+    );
+    // In mm: 0.254 mm is the same gap; 0.30 mm is not.
+    let same = peck("0.254", "mm", "0.001").measurement_differences(&machine);
+    assert!(same.is_empty(), "{same:?}");
+    let off = peck("0.30", "mm", "0.001").measurement_differences(&machine);
+    assert_eq!(off.len(), 1, "{off:?}");
+    // A measurement that checks nothing is not compared.
+    let mut free = peck("0.5", "in", "0.001");
+    free.measurement[0].checks = None;
+    assert!(free.measurement_differences(&machine).is_empty());
+}
+
+#[test]
+fn the_serial_prefix_is_mf_or_ml_and_the_records_agree_on_it() {
+    rejects(&format!("{GOOD}serial_prefix = \"MX\"\n"), "MF or ML");
+    let with = |p: &str, sample: bool| {
+        let mut r = RunRecord::from_toml(&format!("{GOOD}serial_prefix = \"{p}\"\n")).expect("ok");
+        r.sample = sample;
+        r
+    };
+    let plain = RunRecord::from_toml(GOOD).expect("good");
+    assert_eq!(serial_prefix_of(std::slice::from_ref(&plain)), Ok(None));
+    assert_eq!(
+        serial_prefix_of(&[plain, with("ML", false), with("ML", false)]),
+        Ok(Some("ML".to_string()))
+    );
+    // A sample says nothing about the shop's machine.
+    assert_eq!(
+        serial_prefix_of(&[with("MF", true), with("ML", false)]),
+        Ok(Some("ML".to_string()))
+    );
+    let two = serial_prefix_of(&[with("MF", false), with("ML", false)]);
+    assert!(two.is_err_and(|e| e.contains("two serial prefixes")));
+}
+
+#[test]
+fn the_machine_file_follows_the_serial_prefix_that_the_runs_name() {
+    let (_, machine) = common::rules_and_machine();
+    let prefix = serial_prefix_of(&common::real_records()).expect("one prefix");
+    assert_eq!(
+        common::file_column(&machine),
+        common::prefix_column(prefix.as_deref()),
+        "machines/tormach-770mx.toml [spindle] min_rpm, [feed] max_per_min, x, y, z must be \
+         the {} column of docs/nc-sim-770mx-manual-values.md, with their [sources]",
+        prefix.as_deref().unwrap_or("stricter-of-two")
+    );
+    // A named prefix moves at least one value, so records that name it cannot pass while
+    // the file stays at the stricter column.
+    for p in ["MF", "ML"] {
+        assert_ne!(
+            common::prefix_column(Some(p)),
+            common::prefix_column(None),
+            "{p}"
+        );
+    }
 }

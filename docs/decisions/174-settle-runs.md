@@ -10,12 +10,17 @@ that could pass a bad comparison), and it changes the run record format of
   page (`p. N` or `pp. N`); the record reader refuses it otherwise. CamCraftLabs#174 asks
   for a difference "explained with a cited fact", and AGENTS.md cites a fact with its
   manual and page. Sample records are exempt; they show the format only.
-- Each `[[measurement]]` needs `resolution`, the smallest step the instrument reads, above
-  zero. CamCraftLabs#173 step 7 asks for the instrument and its resolution.
-- The measured peck gap (`G73 peck gap` of program 08, `G83 re-entry gap` of program 09)
-  is compared with `cycles.peck_clearance` of the machine file. It differs when it is off
-  by more than its own `resolution`. `in` and `mm` are read (25.4 mm to the inch); any
-  other unit is open. The record supplies the tolerance, so no number is chosen here.
+- The record format, `resolution` on each measurement, and the peck-gap comparison are
+  those of [99-run-record-prefix-and-gap.md](99-run-record-prefix-and-gap.md) (on `main`
+  first): a measurement with `checks = "cycles.peck_clearance"` is compared by
+  `RunRecord::measurement_differences`, off by more than its own `resolution` is a
+  difference, and the reader refuses a checked length in a unit other than `in` or `mm`.
+  `settle` uses that comparison; it has no second one. (This PR first keyed the gap on
+  the measurement names `G73 peck gap` / `G83 re-entry gap`; that was dropped when main
+  merged in, so there is one convention.)
+- What this PR adds on top: a record of program 08 or 09 with no measurement that checks
+  `cycles.peck_clearance` is open. Without this rule, a run of 08 or 09 that leaves out the
+  gap would agree, and the gap would never be compared.
 - The pocket measurements of programs 10 and 11 are not compared: nc-sim does not model
   the cut part.
 - `nc-sim settle` (module `settle`) shows every record as agrees, explained or open, and
@@ -37,6 +42,5 @@ real records.
 - Matching a citation against the ncfacts or the manual values file: a difference may rest
   on a page that no file here holds yet. The reviewer checks the page.
 
-**Cost to change.** `resolution` is a required field. A record written before this needs
-the one line, and only the sample record exists today. To loosen the page rule, change
-`run_record::cites_a_page` and its test.
+**Cost to change.** To loosen the page rule, change `run_record::cites_a_page` and its
+test. The programs that must carry a peck gap are `settle::GAP_PROGRAMS`.

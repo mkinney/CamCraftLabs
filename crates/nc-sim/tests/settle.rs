@@ -32,9 +32,19 @@ fn record(program: &str, result: &str, extra: &str) -> String {
     format!("{head}{tail}{extra}")
 }
 
-fn gap(name: &str, value: f64, unit: &str, resolution: f64) -> String {
+/// A measurement that checks nothing in the machine file (a part size).
+fn part(name: &str, value: f64, unit: &str, resolution: f64) -> String {
     format!(
         "[[measurement]]\nname = \"{name}\"\nvalue = {value}\nunit = \"{unit}\"\ninstrument = \"control DRO\"\nresolution = {resolution}\n"
+    )
+}
+
+/// A peck-gap measurement: it checks `cycles.peck_clearance`
+/// (decisions/99-run-record-prefix-and-gap.md).
+fn gap(name: &str, value: f64, unit: &str, resolution: f64) -> String {
+    format!(
+        "{}checks = \"cycles.peck_clearance\"\n",
+        part(name, value, unit, resolution)
     )
 }
 
@@ -148,7 +158,8 @@ fn a_peck_gap_off_by_more_than_the_resolution_is_open_until_explained() {
         "accepted",
         &gap("G83 re-entry gap", 10.0, "thou", 1.0),
     );
-    assert!(matches!(state_of(&thou), State::Open(t) if t.contains("not in or mm")));
+    let e = RunRecord::from_toml(&thou).expect_err("a gap in thou");
+    assert!(e.contains("in or mm"), "{e}");
 }
 
 #[test]
@@ -175,21 +186,23 @@ fn a_peck_gap_one_step_off_agrees_in_both_directions_and_two_steps_do_not() {
 #[test]
 fn a_peck_program_with_no_gap_measurement_is_open() {
     let cases = [
-        ("08-g73-peck-gap.nc", String::new(), "G73 peck gap"),
+        ("08-g73-peck-gap.nc", String::new()),
+        // The gap is written down but checks nothing, so it is not compared.
         (
             "09-g83-peck-gap.nc",
-            gap("G83 re-entry gap (in)", 0.010, "in", 0.001),
-            "G83 re-entry gap",
+            part("G83 re-entry gap", 0.010, "in", 0.001),
         ),
         (
             "08-g73-peck-gap.nc",
             "difference = \"document X p. 7\"\n".to_string(),
-            "G73 peck gap",
         ),
     ];
-    for (program, extra, name) in cases {
+    for (program, extra) in cases {
         match state_of(&record(program, "accepted", &extra)) {
-            State::Open(t) => assert!(t.contains(&format!("no `{name}` measurement")), "{t}"),
+            State::Open(t) => assert!(
+                t.contains("no measurement with `checks = \"cycles.peck_clearance\"`"),
+                "{t}"
+            ),
             s => panic!("{program}: {s:?}"),
         }
     }
@@ -207,13 +220,30 @@ fn a_peck_program_with_no_gap_measurement_is_open() {
 }
 
 #[test]
+fn the_gap_is_found_by_its_checks_key_not_by_its_name() {
+    // Any name: the `checks` key makes it the peck gap (main's record convention).
+    let ok = record(
+        "08-g73-peck-gap.nc",
+        "accepted",
+        &gap("Z rise after a peck", 0.010, "in", 0.001),
+    );
+    assert_eq!(state_of(&ok), State::Agrees);
+    let off = ok.replace("value = 0.01\n", "value = 0.02\n");
+    assert_ne!(off, ok);
+    match state_of(&off) {
+        State::Open(t) => assert!(t.contains("Z rise after a peck"), "{t}"),
+        s => panic!("{s:?}"),
+    }
+}
+
+#[test]
 fn a_part_measurement_is_not_compared() {
-    let part = record(
+    let pocket = record(
         "10-part-a-square-pocket.nc",
         "accepted",
-        &gap("pocket X (nominal 0.900)", 0.95, "in", 0.001),
+        &part("pocket X (nominal 0.900)", 0.95, "in", 0.001),
     );
-    assert_eq!(state_of(&part), State::Agrees);
+    assert_eq!(state_of(&pocket), State::Agrees);
 }
 
 #[test]
@@ -294,7 +324,7 @@ fn the_set_settles_only_when_every_program_has_a_real_record_that_agrees() {
     let s = settle::settle(&root(), &dir, &set(), &rules, &machine).expect("settle");
     assert_eq!(s.open(), 1);
     assert!(!s.settled());
-    assert!(settle::markdown(&s, "m").contains("**open**: G73 peck gap"));
+    assert!(settle::markdown(&s, "m").contains("**open**: `G73 peck gap`"));
 }
 
 #[test]

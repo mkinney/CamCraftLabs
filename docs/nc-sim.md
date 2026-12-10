@@ -196,11 +196,12 @@ cargo run -p nc-sim -- settle --machine tormach-770mx [--report settle.md]
 ```
 
 - Accepted or refused: the machine's result against nc-sim's.
-- The measured peck gap (`G73 peck gap` of program 08, `G83 re-entry gap` of program 09)
-  against `cycles.peck_clearance` of the machine file. A gap off by more than the
-  instrument's `resolution` is a difference (one step off, either way, agrees). A record
-  of 08 or 09 without that exact measurement name is open. Other measurements (the pockets of 10 and 11)
-  are not compared: nc-sim does not model the cut part.
+- Each measurement with `checks = "cycles.peck_clearance"` (the G73 peck gap of program
+  08, the G83 re-entry gap of program 09) against that value of the machine file, by
+  `RunRecord::measurement_differences`. A gap off by more than the instrument's
+  `resolution` is a difference (one step off, either way, agrees). A record of 08 or 09
+  with no measurement that checks `cycles.peck_clearance` is open. Measurements with no
+  `checks` (the pockets of 10 and 11) are not compared: nc-sim does not model the cut part.
 - A difference is settled in one of two ways: fix nc-sim or the machine file so it goes
   away, or explain it in the record's `difference`. In a real record, the explanation
   must name the document and its printed page (`p. N`); the record reader refuses one that
@@ -294,7 +295,11 @@ values in the machine file. The programs are in
 `lane/nc-sim-machine/` (eleven programs, `expected.toml` with the simulator result of each,
 and `RUN-SHEET.md` with the order and a blank record for each). A run is recorded in
 `data/machine-runs/tormach-770mx/*.toml`; `crates/nc-sim/src/run_record.rs` reads it and
-compares it with the simulator (`cargo test -p nc-sim --test run_records`), and
+compares it with the simulator (`cargo test -p nc-sim --test run_records`): accepted or
+refused, and each peck gap measurement (`checks = "cycles.peck_clearance"`) against the
+machine file within the instrument's resolution. A record's `serial_prefix` (MF or ML)
+makes the tests require that manual's spindle minimum and feed limits in the machine file
+([decisions/99-run-record-prefix-and-gap.md](decisions/99-run-record-prefix-and-gap.md)).
 `nc-sim settle` shows what is still open (CamCraftLabs#174).
 CamCraftLabs#121: the owner must give sourced machine geometry and a tool/holder envelope
 for the 770MX (the checklist is in
