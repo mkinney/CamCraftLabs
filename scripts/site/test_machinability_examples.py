@@ -206,7 +206,11 @@ class BuiltPagesTests(unittest.TestCase):
                 # Two pictures of the part, and a close-up and a sketch on each finding card (CamCraftLabs#269).
                 self.assertEqual(page.count("<svg"), 2 + 2 * row["findings"])
                 self.assertNotIn(mx.source(n, False), score_part(page))  # the pictures are labelled with the part name
-                self.assertIn(f'{exp["setups"]} setup(s)', page)
+                # The setups line of CamCraftLabs#261 ("1 setup: top", "3 setups: top, front, right"),
+                # with the six sides allowed as expected.json (three_setups needs three).
+                n_setups = exp["setups"]
+                self.assertIn(f"{n_setups} setup{'' if n_setups == 1 else 's'}: ", page)
+                self.assertIn("<code>--directions 6</code>", page)
                 for rule in exp["rules"]:
                     self.assertIn(f", {rule})", page)
                 if exp["rules"]:

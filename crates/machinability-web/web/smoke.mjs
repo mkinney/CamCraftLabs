@@ -201,7 +201,19 @@ async function main() {
       };
     })()`);
     assert.match(page.score, /^Score \d+ of 100$/);
-    assert.match(page.setups, /^1 setup \(from \+Z\)/);
+    // The default tool directions are the top only (CamCraftLabs#261), named in plain words.
+    assert.match(page.setups, /^1 setup: top\. /);
+    const choice = await evaluate(`(() => {
+      const d = document.getElementById("directions");
+      const before = { value: d.value, rotaryHidden: document.getElementById("rotary-settings").hidden };
+      d.value = "4axis";
+      d.dispatchEvent(new Event("change"));
+      const after = !document.getElementById("rotary-settings").hidden;
+      d.value = "top";
+      d.dispatchEvent(new Event("change"));
+      return { ...before, rotaryShownFor4axis: after };
+    })()`);
+    assert.deepEqual(choice, { value: "top", rotaryHidden: true, rotaryShownFor4axis: true });
     assert.deepEqual(page.findings, Array(10).fill("MACH-UNDERCUT"));
     assert.ok(page.viewShown && page.triangles > 100, `the 3D view drew the part: ${JSON.stringify(page)}`);
     assert.equal(page.glError, 0, "no WebGL error");
@@ -342,7 +354,9 @@ async function main() {
     assert.ok(offered.fixShown && offered.buttons >= 4, `Apply fix is offered: ${JSON.stringify(offered)}`);
     await evaluate(`document.getElementById("fix-all").click()`);
     const fixed = await until((s) => /^sharp_corner-fixed\.step: /.test(s) || s.startsWith("Cannot apply"), "Apply fix");
-    assert.match(fixed, /^sharp_corner-fixed\.step: 4 corners rounded with R1\.3; 4 findings gone, 0 left\.$/);
+    // The default radius is 1.3 x the 3 mm default tool radius (CamCraftLabs#261), shown as R3.9
+    // and not as the raw float 3.9000000000000004.
+    assert.match(fixed, /^sharp_corner-fixed\.step: 4 corners rounded with R3\.9; 4 findings gone, 0 left\.$/);
     const after = await evaluate(`(() => {
       const a = document.getElementById("fix-download");
       return {
