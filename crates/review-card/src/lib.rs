@@ -11,6 +11,7 @@ use nc_lint::lane::Families;
 
 pub mod card;
 pub mod checks;
+pub mod collaborators;
 pub mod diff;
 pub mod plot;
 pub mod reviews;
@@ -40,6 +41,10 @@ pub struct Inputs<'a> {
     /// check (CamCraftLabs#31). None marks nothing and lets every finding
     /// fail, as before.
     pub formula_findings_base: Option<&'a str>,
+    /// The collaborator logins (from [`collaborators::parse`]) a counted
+    /// review's author must be in; none leaves the authors unchecked and the
+    /// card says so (CamCraftLabs#179).
+    pub collaborators: Option<&'a [String]>,
 }
 
 /// A full sha: 40 lower-case hex digits.
@@ -122,7 +127,7 @@ pub fn build(inp: &Inputs) -> Result<(Card, Vec<(String, String)>), String> {
     }
     let (meta, reviews) = match inp.pr_json {
         Some(j) => {
-            let (m, r) = reviews::from_gh(j, inp.head)?;
+            let (m, r) = reviews::from_gh(j, inp.head, inp.collaborators)?;
             (Some(m), Some(r))
         }
         None => (None, None),
@@ -185,6 +190,7 @@ mod tests {
             lint: None,
             formula_findings: None,
             formula_findings_base: None,
+            collaborators: None,
         }
     }
 

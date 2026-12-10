@@ -17,11 +17,15 @@ Each output tree has the paths of CamCraft: `examples/catalog/<family>/<case>/<c
 
 ```sh
 gh pr view <N> --repo NeoTech/Camcraft --json title,author,createdAt,labels,headRefOid,reviews,comments,statusCheckRollup > pr-N.json
+gh api repos/NeoTech/Camcraft/collaborators --paginate > collaborators.json   # optional
 cargo run --release -p review-card -- build --pr <N> --head <full head sha> --base <merge-base sha> \
   --base-dir out/base --head-dir out/head --pr-json pr-N.json \
   --families lane/families.toml --rules rules/generated \
-  [--formula-findings findings.json] [--formula-findings-base base-findings.json] --out cards
+  [--formula-findings findings.json] [--formula-findings-base base-findings.json] \
+  [--collaborators collaborators.json] --out cards
 ```
+
+A review counts for the head when its first line is the `<!-- pr-reviewer: <head> -->` marker of that exact head. With `--collaborators`, a JSON list of logins (plain strings, or the user objects that `gh api .../collaborators --paginate` prints), it counts only when its author is in the list too: the card sets `reviews.collaborators_checked` to true, marks each review's `collaborator`, and the TUI shows `(by collaborators)` and `[not a collaborator: not counted]`. Without the flag, every marker review of the head counts and the card says `collaborators not checked`. The card does not call GitHub itself. An empty list, or `--collaborators` without `--pr-json`, is an error (CamCraftLabs#179).
 
 `build` refuses a `--pr-json` whose `headRefOid` is not `--head`: fetch it again if the PR moved. The TUI shows the newest card of each PR by file time; it does not ask GitHub whether that head is still the PR's head, so build a new card after a push.
 
@@ -78,4 +82,4 @@ The recorder (`record-demo.py`) needs Python 3 only: it runs the TUI in a pseudo
 
 ## Not done yet
 
-CamCraftLabs#135 picks up what is left after this: real before/after images (CamCraft's own render) and their inline display in kitty, WezTerm and iTerm2, cl-check inside the card, the queue from the digest data (NeoTech/agent-swarm#351), and the collaborator check. For the proposal, the block plot is the accepted image.
+CamCraftLabs#135 picks up what is left after this: real before/after images (CamCraft's own render) and their inline display in kitty, WezTerm and iTerm2, cl-check inside the card, and the queue from the digest data (NeoTech/agent-swarm#351). The collaborator check is done (CamCraftLabs#179). For the proposal, the block plot is the accepted image.
