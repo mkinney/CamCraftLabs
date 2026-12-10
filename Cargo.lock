@@ -1474,6 +1474,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "mold"
+version = "0.1.0"
+dependencies = [
+ "findings",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "monstertruck-assembly"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
