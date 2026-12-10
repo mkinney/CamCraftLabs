@@ -67,7 +67,7 @@ jobs:
           --cli target/release/machinability --solidcraft solidcraft-cli --tests "$PKG/tests"
       - name: The plugin's test cases through SolidCraft headless
         run: solidcraft-cli plugin test "$PKG" --require-cases --out target/machinability-plugin/out
-      - name: Memory of each rating (the largest test part is three_setups)
+      - name: Memory of each rating (the times are in the step above)
         if: always()
         run: |
           grep -rHo "machinability: [0-9]* faces, usage {[^}]*}" target/machinability-plugin/out || true
