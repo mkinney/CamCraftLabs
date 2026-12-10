@@ -269,9 +269,36 @@ async function main() {
       const shot = await api.send("Page.captureScreenshot", { format: "png" });
       await writeFile(a.shot, Buffer.from(shot.data, "base64"));
     }
+    // "Apply fix" (CamCraftLabs#264): a part with sharp inside corners through the file input,
+    // then "Round all sharp inside corners": the check after it has no sharp corner left and
+    // the changed STEP is offered for download.
+    await api.send("DOM.setFileInputFiles", { nodeId, files: [join(DATA, "parts", "sharp_corner.step")] });
+    await until((s) => /^sharp_corner\.step: /.test(s) || s.startsWith("Cannot check"), "the sharp-corner part");
+    const offered = await evaluate(`(() => ({
+      fixShown: !document.getElementById("fix").hidden,
+      buttons: document.querySelectorAll("#findings .fixes button").length,
+    }))()`);
+    assert.ok(offered.fixShown && offered.buttons >= 4, `Apply fix is offered: ${JSON.stringify(offered)}`);
+    await evaluate(`document.getElementById("fix-all").click()`);
+    const fixed = await until((s) => /^sharp_corner-fixed\.step: /.test(s) || s.startsWith("Cannot apply"), "Apply fix");
+    assert.match(fixed, /^sharp_corner-fixed\.step: 4 corners rounded with R1\.3; 4 findings gone, 0 left\.$/);
+    const after = await evaluate(`(() => {
+      const a = document.getElementById("fix-download");
+      return {
+        score: document.getElementById("score-value").textContent,
+        shown: !document.getElementById("fix-result").hidden,
+        href: a.getAttribute("href"), download: a.getAttribute("download"),
+        gone: [...document.querySelectorAll("#fix-lines li.gone")].length,
+      };
+    })()`);
+    assert.equal(after.score, "Score 100 of 100");
+    assert.ok(after.shown && after.href.startsWith("blob:") && after.download === "sharp_corner-fixed.step", JSON.stringify(after));
+    assert.equal(after.gone, 4);
+
     assert.equal(errors.length, 0, `the console must stay clean:\n  ${errors.join("\n  ")}`);
     console.log(`browser: headless; ${done}; ${page.score}; ${page.setups.split(".")[0]}; view: ${page.triangles} triangles, ${selected} face(s) marked by the first finding`);
     console.log(`drops (target part: findings): ${drops.join("; ")}; not-STEP drop: message; same file chosen twice: checked twice`);
+    console.log(`Apply fix: ${fixed} ${after.score}; download ${after.download}`);
     console.log("smoke test passed");
   } finally {
     clearTimeout(watchdog);

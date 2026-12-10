@@ -39,25 +39,32 @@ export async function load(wasmBytesOrResponse) {
   const imports = stubImports(module);
   let x = (await WebAssembly.instantiate(module, imports)).exports;
 
+  // Writes the file name, a JSON text and the file's bytes to the module and calls `fn` on them.
+  async function call(fn, name, json, step) {
+    const n = encoder.encode(name);
+    const o = encoder.encode(JSON.stringify(json));
+    const s = step instanceof Uint8Array ? step : new Uint8Array(step);
+    try {
+      const ptr = x.input_buffer(n.length + o.length + s.length);
+      // The memory may have grown while the buffer was made, so the view is taken after.
+      const view = new Uint8Array(x.memory.buffer, ptr, n.length + o.length + s.length);
+      view.set(n, 0);
+      view.set(o, n.length);
+      view.set(s, n.length + o.length);
+      const len = x[fn](n.length, o.length, s.length);
+      return JSON.parse(decoder.decode(new Uint8Array(x.memory.buffer, x.output_ptr(), len)));
+    } catch (e) {
+      x = (await WebAssembly.instantiate(module, imports)).exports;
+      return { ok: false, error: `the reader stopped on this file (${e.message})` };
+    }
+  }
+
   return {
     // Returns {ok, analysis, faces, reader} or {ok: false, error}. `step` is the file's bytes.
-    async analyze(name, step, options = {}) {
-      const n = encoder.encode(name);
-      const o = encoder.encode(JSON.stringify(options));
-      const s = step instanceof Uint8Array ? step : new Uint8Array(step);
-      try {
-        const ptr = x.input_buffer(n.length + o.length + s.length);
-        // The memory may have grown while the buffer was made, so the view is taken after.
-        const view = new Uint8Array(x.memory.buffer, ptr, n.length + o.length + s.length);
-        view.set(n, 0);
-        view.set(o, n.length);
-        view.set(s, n.length + o.length);
-        const len = x.analyze(n.length, o.length, s.length);
-        return JSON.parse(decoder.decode(new Uint8Array(x.memory.buffer, x.output_ptr(), len)));
-      } catch (e) {
-        x = (await WebAssembly.instantiate(module, imports)).exports;
-        return { ok: false, error: `the reader stopped on this file (${e.message})` };
-      }
-    },
+    analyze: (name, step, options = {}) => call("analyze", name, options, step),
+    // "Apply fix" (CamCraftLabs#264). `request` is {rule, options, radius, findings, like, stamp}
+    // (src/fixweb.rs). Returns what `analyze` returns for the changed part, with `step` (its
+    // text) and `outcome` (the findings gone, kept and new), or {ok: false, error}.
+    fix: (name, step, request) => call("fix", name, request, step),
   };
 }
