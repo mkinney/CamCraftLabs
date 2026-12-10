@@ -4,7 +4,8 @@
 use machinability::fix::{Pick, SHARP_CORNER};
 use machinability::settings::{parse_directions, parse_thread};
 use machinability::{
-    Settings, analyze_file, analyze_with_brep, apply, fix, groups, machines, mcp, page, render,
+    Settings, analyze_file, analyze_with_brep, apply, card, fix, groups, machines, mcp, page,
+    render,
 };
 use std::process::ExitCode;
 
@@ -231,7 +232,7 @@ fn run(args: &[String]) -> Result<(), String> {
                     "{}",
                     serde_json::to_string_pretty(&a).map_err(|e| e.to_string())?
                 ),
-                "markdown" => print!("{}", groups::render_markdown(&a.report.findings, &a.groups)),
+                "markdown" => print!("{}", card::markdown(&a.report.findings, &a.groups)),
                 "text" => {
                     println!(
                         "{file}: score {:.0} ({}), {} setup(s) {}, material {}; {}",

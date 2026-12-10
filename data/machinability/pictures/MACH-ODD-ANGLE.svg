@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" width="240" height="150" role="img" aria-label="Sketch: a face at an odd angle is square to no spindle direction; the part must be tilted">
+<title>A face at an odd angle is square to no spindle direction; the part must be tilted</title>
+<rect width="240" height="150" fill="#ffffff"/>
+<path d="M40 140 V60 H130 L200 100 V140 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M130 60 L200 100" stroke="#d55e00" stroke-width="4"/>
+<path d="M165 80 L146 113" stroke="#d55e00" stroke-dasharray="4 3"/>
+<rect x="158" y="2" width="14" height="50" fill="#9cb8de" stroke="#2f4f7f"/>
+<text x="178" y="20" font-family="sans-serif" font-size="11" fill="#2f4f7f">spindle</text>
+<text x="44" y="52" font-family="sans-serif" font-size="11" fill="#d55e00">face at an odd angle</text>
+<text x="44" y="100" font-family="sans-serif" font-size="11" fill="#222222">tilt the part</text>
+<text x="44" y="113" font-family="sans-serif" font-size="11" fill="#222222">to cut it</text>
+</svg>

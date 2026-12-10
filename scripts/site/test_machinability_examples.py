@@ -102,15 +102,27 @@ class SourceHostTests(unittest.TestCase):
         self.assertIn("www.sandvik.coromant.com", cs.SOURCE_HOSTS)
         self.assertNotIn("example.org", cs.SOURCE_HOSTS)
 
-    def test_a_source_host_is_allowed_in_text_but_not_as_a_link(self):
+    def test_a_source_host_is_allowed_in_text_and_as_a_noopener_anchor_only(self):
         host = sorted(cs.SOURCE_HOSTS)[0]
         with tempfile.TemporaryDirectory() as t:
             out = Path(t)
             write_site(out)
             (out / "r1" / "index.html").write_text(sl.page("r1", f"<p>Source: https://{host}/a</p>", "abc1234"))
             self.assertEqual(cs.check(out), [])
-            (out / "r1" / "index.html").write_text(sl.page("r1", f'<a href="https://{host}/a">s</a>', "abc1234"))
-            self.assertTrue(any("external link" in e for e in cs.check(out)))
+            # CamCraftLabs#269: a source link of a finding card, new tab and rel="noopener".
+            card = f'<a href="https://{host}/a" target="_blank" rel="noopener">https://{host}/a</a>'
+            (out / "r1" / "index.html").write_text(sl.page("r1", card, "abc1234"))
+            self.assertEqual(cs.check(out), [])
+            # Anything else to that host is still refused: no noopener, plain http, src, a stylesheet.
+            for bad in (
+                f'<a href="https://{host}/a">s</a>',
+                f'<a href="http://{host}/a" rel="noopener">s</a>',
+                f'<img src="https://{host}/a.png" alt="">',
+                f'<link rel="stylesheet noopener" href="https://{host}/a.css">',
+            ):
+                with self.subTest(bad=bad):
+                    (out / "r1" / "index.html").write_text(sl.page("r1", bad, "abc1234"))
+                    self.assertTrue(any("external link" in e for e in cs.check(out)), cs.check(out))
             (out / "r1" / "index.html").write_text(sl.page("r1", "<p>see https://other.example.net/a</p>", "abc1234"))
             self.assertTrue(any("other.example.net" in e for e in cs.check(out)))
 
@@ -193,18 +205,22 @@ class BuiltPagesTests(unittest.TestCase):
                 # Repeated findings are grouped (CamCraftLabs#263): the heading counts problems and places.
                 if row["findings"]:
                     self.assertIn(f"<h2>Findings: {row['summary']}</h2>", page)
-                    places = int(re.fullmatch(r"\d+ problems? in (\d+) places?", row["summary"]).group(1))
+                    m = re.fullmatch(r"(\d+) problems? in (\d+) places?", row["summary"])
+                    problems, places = int(m.group(1)), int(m.group(2))
                     self.assertEqual(places, row["findings"])
                 else:
                     self.assertEqual(row["summary"], "no findings")
                     self.assertIn("<h2>Findings</h2>\n<p>No findings.</p>", page)
-                self.assertEqual(page.count("<svg"), 2)
+                    problems = 0
+                # Two pictures of the part, and a close-up and a sketch on each card (CamCraftLabs#269):
+                # one card per problem, not per place.
+                self.assertEqual(page.count("<svg"), 2 + 2 * problems)
                 self.assertNotIn(mx.source(n, False), score_part(page))  # the pictures are labelled with the part name
                 self.assertIn(f'{exp["setups"]} setup(s)', page)
                 for rule in exp["rules"]:
-                    self.assertIn(f"({rule})", page)
+                    self.assertIn(f", {rule})", page)
                 if exp["rules"]:
-                    self.assertIn("Source:", page)
+                    self.assertIn("<strong>Sources</strong>", page)
                     self.assertIn('<ul class="fix">', page)
 
     def test_index_lists_each_part_with_score_findings_and_link(self):

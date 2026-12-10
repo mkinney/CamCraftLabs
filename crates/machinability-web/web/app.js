@@ -90,7 +90,7 @@ function showResult(r, opts) {
   $("workspace").hidden = false;
   view?.setPart(r.faces);
   view?.setBoxes({ envelope: opts.travel ?? null, stock: opts.stock ?? null });
-  list.show(a.report.findings, a.marks);
+  list.show(a.report.findings, a.marks, r.cards ?? []);
   $("fix").hidden = !a.report.findings.some((f) => f.rule_id === FIX_RULE);
   $("fix-radius").placeholder = `${(RADIUS_FACTOR * Number($("radius").value)).toFixed(2)} (default)`;
 }

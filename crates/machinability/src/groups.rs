@@ -138,47 +138,10 @@ pub fn render_text(findings: &[Finding], groups: &[Group]) -> String {
     s
 }
 
-/// Markdown: the summary line, then one list item for each group; the places of a larger group
-/// are in a list that is collapsed by default.
-pub fn render_markdown(findings: &[Finding], groups: &[Group]) -> String {
-    if groups.is_empty() {
-        return "No findings.\n".into();
-    }
-    let mut s = format!("{}.\n\n", capital(&summary(groups)));
-    for g in groups {
-        let Some(f) = first(findings, g) else {
-            continue;
-        };
-        let one = findings::render_markdown(std::slice::from_ref(f));
-        if g.count == 1 {
-            s.push_str(&one);
-            continue;
-        }
-        s.push_str(&format!(
-            "- **{}** `{}` {}: {}\n",
-            g.severity.label(),
-            g.rule_id,
-            g.title,
-            plural(g.count, "place", "places")
-        ));
-        // Skip the shared form's head and "where" lines; the places follow below.
-        for line in one.lines().skip(2) {
-            s.push_str(line);
-            s.push('\n');
-        }
-        s.push_str(&format!(
-            "  <details><summary>{}</summary>\n\n",
-            plural(g.count, "place", "places")
-        ));
-        for p in places(findings, g) {
-            s.push_str(&format!("  - {}\n", place(p)));
-        }
-        s.push_str("\n  </details>\n");
-    }
-    s
-}
+// The Markdown of the groups is the finding card's (`card::markdown`, CamCraftLabs#269).
 
-fn capital(t: &str) -> String {
+/// `t` with its first letter in capitals.
+pub fn capital(t: &str) -> String {
     let mut c = t.chars();
     c.next()
         .map(|x| x.to_uppercase().collect::<String>() + c.as_str())

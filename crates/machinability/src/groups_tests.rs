@@ -118,14 +118,24 @@ fn text_shows_a_group_once_with_its_places() {
 fn markdown_has_the_summary_and_collapsed_places() {
     let f = vec![corner(0, 1.0), corner(2, 1.0), wall()];
     let (g, _) = group(&f);
-    let m = render_markdown(&f, &g);
-    assert!(m.starts_with("2 problems in 3 places.\n\n- **will fail** `MACH-SHARP-CORNER` Sharp inside corner: 2 places\n  - why: "), "{m}");
-    assert_eq!(m.matches("  - why: ").count(), 2, "{m}");
-    assert!(!m.contains("  - where: edge between"), "{m}");
-    assert!(m.contains("  <details><summary>2 places</summary>\n\n  - edge between face 0 and face 1: inside corner of faces 0 and 1\n  - edge between face 2 and face 3: "), "{m}");
+    // The finding card of CamCraftLabs#269, once per problem.
+    let m = crate::card::markdown(&f, &g);
     assert!(
-        m.contains("\n  </details>\n- **costly** `MACH-THIN-WALL`"),
+        m.starts_with("2 problems in 3 places.\n\n- **Sharp inside corner**: 2 places _(will fail, `MACH-SHARP-CORNER`)_\n  - **Measured:** "),
         "{m}"
     );
-    assert_eq!(render_markdown(&[], &[]), "No findings.\n");
+    assert_eq!(m.matches("  - **Why it matters:** ").count(), 2, "{m}");
+    assert_eq!(m.matches("  - **Sources (").count(), 2, "{m}");
+    // A group names no single place as its Where; the wall (one place) keeps its Where.
+    assert_eq!(m.matches("  - **Where:** ").count(), 1, "{m}");
+    assert!(m.contains("  - **Where:** face 0\n"), "{m}");
+    let places = m
+        .find("  - <details><summary>2 places</summary>\n\n    - edge between face 0 and face 1: inside corner of faces 0 and 1\n    - edge between face 2 and face 3: ")
+        .expect(&m);
+    // The places come after the fixes and before the sources, which stay last.
+    let fix = m.find("  - **Fix:**").expect(&m);
+    let src = m.find("  - **Sources (").expect(&m);
+    assert!(fix < places && places < src, "{m}");
+    assert!(m.contains("\n    </details>\n"), "{m}");
+    assert_eq!(crate::card::markdown(&[], &[]), "No findings.\n");
 }

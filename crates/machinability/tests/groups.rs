@@ -53,7 +53,9 @@ fn cli_markdown_shows_one_problem_with_collapsed_places() {
     assert!(m.starts_with("2 problems in 73 places.\n\n"), "{m}");
     assert_eq!(m.matches("`MACH-SHARP-CORNER`").count(), 1);
     assert!(m.contains("<details><summary>72 places</summary>"));
-    assert_eq!(m.matches("\n  - edge between face ").count(), 72);
+    // The places are a list inside the corner card (CamCraftLabs#269), and only there.
+    assert_eq!(m.matches("\n    - edge between face ").count(), 72);
+    assert!(m.contains("- **Sharp inside corner**: 72 places _("), "{m}");
 }
 
 #[test]
