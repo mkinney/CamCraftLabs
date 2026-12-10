@@ -816,6 +816,14 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0ce7134b9999ecaf8bcd65542e436736ef32ddca1b3e06094cb6ec5755203b80"
 
 [[package]]
+name = "flow-telemetry"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "fnv"
 version = "1.0.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2371,6 +2379,7 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 name = "review-card"
 version = "0.1.0"
 dependencies = [
+ "cl-check",
  "findings",
  "formulas",
  "nc-lint",
@@ -2384,7 +2393,9 @@ version = "0.1.0"
 dependencies = [
  "ratatui",
  "review-card",
+ "serde",
  "serde_json",
+ "toml",
 ]
 
 [[package]]

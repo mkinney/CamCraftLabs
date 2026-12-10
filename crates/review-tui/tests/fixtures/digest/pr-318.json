@@ -1,0 +1,31 @@
+{
+ "number": 318,
+ "title": "fix: case 318",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-04T06:00:00Z",
+ "labels": [],
+ "headRefOid": "14860e88abaaa533da0727094d69188084d4e343",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w318 · dev-a",
+ "files": [
+  {
+   "path": ".github/workflows/x.yml"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: 14860e88abaaa533da0727094d69188084d4e343 -->\nAgent: h1 · rev-x\nNeeds changes before merge. This is an evidenced blocker report; the full safety-floor review is incomplete.\nFindings: 2 BLOCKER, 0 SHOULD-FIX, 0 NIT (1 inline, 1 in this body).\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}

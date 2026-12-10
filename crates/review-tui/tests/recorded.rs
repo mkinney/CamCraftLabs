@@ -11,11 +11,14 @@ use std::path::{Path, PathBuf};
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::crossterm::event::KeyCode;
+use ratatui::layout::Rect;
 use review_card::Risk;
+use review_card::checks::CheckStatus;
 use review_card::is_full_sha;
 use review_tui::app::{App, Mode, load};
+use review_tui::graphics::Protocol;
 use review_tui::post::{parse_iso, sign_line};
-use review_tui::ui::draw;
+use review_tui::ui::{draw, images};
 
 /// The recorded set of real waiting PRs (CamCraftLabs#31), committed by
 /// crates/review-card/scripts/record-set.sh; see the README beside it.
@@ -52,6 +55,15 @@ fn the_recorded_real_pr_set_loads_and_signs_by_exact_head() {
     let prs: Vec<u64> = a.visible().iter().map(|e| e.card.pr).collect();
     assert_eq!(prs, vec![5896, 6055, 6071]);
     assert!(a.visible().iter().all(|e| e.card.risk == Risk::A));
+    // The set was recorded before the digest queue (CamCraftLabs#180): its
+    // cards keep no digest inputs, so none leaves the queue and none gets a
+    // mark; the order stays the recording's.
+    assert!(a.left.is_empty());
+    assert!(
+        a.visible()
+            .iter()
+            .all(|e| matches!(e.queue, review_tui::digest::Queue::Unread(_)))
+    );
     let s = screen(&a);
     assert!(s.contains("#5896"), "{s}");
     // Every card is for one exact head, over its own merge-base, and the sign
@@ -102,6 +114,33 @@ fn the_recorded_real_pr_set_loads_and_signs_by_exact_head() {
 }
 
 #[test]
+fn the_recorded_set_keeps_its_block_plot_view_with_an_image_protocol() {
+    // CamCraftLabs#182: inline images change nothing for the recorded cards.
+    // They have status `none` (no posted program changed), so with any
+    // protocol, or none, `v` is the same block-plot view and places no image.
+    let dir = recorded_dir();
+    let n = app(&dir).visible().len();
+    for i in 0..n {
+        let mut shown = Vec::new();
+        for g in [None, Some(Protocol::Kitty), Some(Protocol::Iterm2)] {
+            let mut a = app(&dir);
+            a.graphics = g;
+            a.sel = i;
+            a.key(KeyCode::Char('v'));
+            assert_eq!(a.mode, Mode::Toolpath);
+            let c = &a.current().expect("card").card;
+            assert!(["none", "text"].contains(&c.pictures.status.as_str()));
+            assert!(images(&a, Rect::new(0, 0, 140, 24)).is_empty());
+            let s = screen(&a);
+            assert!(s.contains("Toolpath (block plot, XY)"), "{s}");
+            assert!(s.contains("no posted program changed"), "{s}");
+            shown.push(s);
+        }
+        assert!(shown.iter().all(|s| *s == shown[0]), "card {i}");
+    }
+}
+
+#[test]
 fn pressing_s_over_the_recorded_set_signs_the_exact_head() {
     // The sign flows through the TUI itself, over a recorded card: `s`, the
     // words, the confirmation, `y`. The dry-run log carries the exact line,
@@ -128,4 +167,33 @@ fn pressing_s_over_the_recorded_set_signs_the_exact_head() {
         a.log
     );
     assert!(line.contains(&head), "{line}");
+}
+
+#[test]
+fn recorded_cards_read_back_with_cl_check_not_run() {
+    // The recorded cards are older than the cl-check report in the card
+    // (CamCraftLabs#181): they read back unchanged, with cl-check `not-run`
+    // and their own recorded reason, never as a pass.
+    let dir = recorded_dir();
+    let mut a = app(&dir);
+    assert_eq!(a.visible().len(), 3);
+    for e in a.visible() {
+        let k: Vec<_> = e
+            .card
+            .checks
+            .iter()
+            .filter(|k| k.name == "cl-check")
+            .collect();
+        assert_eq!(k.len(), 1, "#{}", e.card.pr);
+        assert_eq!(k[0].status, CheckStatus::NotRun, "#{}", e.card.pr);
+        assert!(k[0].findings.is_empty(), "#{}", e.card.pr);
+        assert!(
+            k[0].detail.contains("docs/clcheck-report.md"),
+            "{}",
+            k[0].detail
+        );
+    }
+    a.key(KeyCode::Enter);
+    let s = screen(&a);
+    assert!(s.contains("cl-check: not run"), "{s}");
 }

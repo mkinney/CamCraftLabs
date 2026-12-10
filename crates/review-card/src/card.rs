@@ -71,9 +71,20 @@ pub struct Counts {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Pictures {
     /// `none`: no pictures. `text`: block-character plots, in pairs
-    /// (`plots/<path>.before.txt`, `.after.txt`); real images are not generated yet.
+    /// (`plots/<path>.before.txt`, `.after.txt`). `image` (CamCraftLabs#182):
+    /// the text pairs, then PNG pairs of the same programs in the same order
+    /// (`plots/<path>.before.png`, `.after.png`). A reader picks the plot
+    /// pairs by the `plots/` prefix and file extension and falls back to the
+    /// text pairs. Then, when the sides carry renders, CamCraft's own render
+    /// of each changed operation, in pairs
+    /// (`images/<case>__<n>-<operation>.before.png`, `.after.png`;
+    /// CamCraftLabs#183).
     pub status: String,
     pub files: Vec<String>,
+    /// Why an image side is blank or a case has no render. Absent in a card
+    /// without notes, so cards of earlier builds read the same.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub notes: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

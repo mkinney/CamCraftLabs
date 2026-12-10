@@ -1,0 +1,245 @@
+coor digest of NeoTech/Camcraft at 2026-12-10T08:13:27Z (rules: built-in Camcraft profile; read-only)
+60 open PRs wait for the maintainer's word; 9 marked REVIEWED. The mark is not a merge check.
+REVIEWED: the counted reviews at the head, no open change request or finding, MERGEABLE, no block label, no failed or pending check. Not read: the author's quick gate, the label events, the review level rows. CI unknown (no check) is not a pass.
+1 more PRs have a Maintainer: line with a merge decision for their head and are not listed.
+note: issue #901 could not be read; it counts as P1
+
+REVIEWED #220 P2 dev-a · fix: case 220 · waits: safety-path
+      head ffc840c61410afbcf1dbac04c5aed4201ad8a1ea · reviews 1/1 at head: h1  · MERGEABLE · CI pass
+      Maintainer: #220 · ffc840c61410afbcf1dbac04c5aed4201ad8a1ea · <decision> · "<his words>" · 2026-12-10
+
+REVIEWED #202 P3 dev-a · fix: case 202 · waits: safety-path
+      head e447472765dc117dea1ae96effe02561bfd2ec56 · reviews 1/1 at head: h1  · MERGEABLE · CI pass
+      Maintainer: #202 · e447472765dc117dea1ae96effe02561bfd2ec56 · <decision> · "<his words>" · 2026-12-10
+
+REVIEWED #333 P- dev-a · fix: case 333 · waits: maintainer-path
+      head 3c90fd8c41b019364756d63711948b05ffaf4318 · reviews 1/1 at head: h1  · MERGEABLE · CI unknown
+      Maintainer: #333 · 3c90fd8c41b019364756d63711948b05ffaf4318 · <decision> · "<his words>" · 2026-12-10
+
+REVIEWED #325 P- dev-a · fix: case 325 · waits: maintainer-path
+      head 380167441ad4c93a8f215b59490c040ddd5873fc · reviews 1/1 at head: h1  · MERGEABLE · CI unknown
+      Maintainer: #325 · 380167441ad4c93a8f215b59490c040ddd5873fc · <decision> · "<his words>" · 2026-12-10
+
+REVIEWED #326 P- dev-a · fix: case 326 · waits: maintainer-path
+      head be74db6fefe9176d61f2e7afab990049138ed972 · reviews 1/1 at head: h1  · MERGEABLE · CI unknown
+      Maintainer: #326 · be74db6fefe9176d61f2e7afab990049138ed972 · <decision> · "<his words>" · 2026-12-10
+
+REVIEWED #327 P- dev-a · fix: case 327 · waits: maintainer-path
+      head 74f0b1d63729a09e921f7b36ed8d0ae5d08e4c1c · reviews 1/1 at head: h1  · MERGEABLE · CI unknown
+      Maintainer: #327 · 74f0b1d63729a09e921f7b36ed8d0ae5d08e4c1c · <decision> · "<his words>" · 2026-12-10
+
+REVIEWED #328 P- dev-a · fix: case 328 · waits: maintainer-path
+      head b9f6aedcc1a45e25817f278a55dc7fcfe24b4cd4 · reviews 1/1 at head: h1  · MERGEABLE · CI unknown
+      Maintainer: #328 · b9f6aedcc1a45e25817f278a55dc7fcfe24b4cd4 · <decision> · "<his words>" · 2026-12-10
+
+REVIEWED #329 P- dev-a · fix: case 329 · waits: maintainer-path
+      head f7055f1f5babdaf36287cb63ef51a6d366466a60 · reviews 1/1 at head: h1  · MERGEABLE · CI unknown
+      Maintainer: #329 · f7055f1f5babdaf36287cb63ef51a6d366466a60 · <decision> · "<his words>" · 2026-12-10
+
+REVIEWED #213 P- dev-a · fix: case 213 · waits: safety-path
+      head 3908caa9b4c142ae07ee225fff965ff0f885afd6 · reviews 1/1 at head: h1  · MERGEABLE · CI unknown
+      Maintainer: #213 · 3908caa9b4c142ae07ee225fff965ff0f885afd6 · <decision> · "<his words>" · 2026-12-10
+
+wait     #227 P1 dev-a · fix: case 227 · waits: P1
+      head 57fb3103f853a84616db9f36613937a833605ccf · reviews 0/2 at head · MERGEABLE · CI unknown · not reviewed: reviews 0/2
+      Maintainer: #227 · 57fb3103f853a84616db9f36613937a833605ccf · <decision> · "<his words>" · 2026-12-10
+
+wait     #210 P1 dev-b · fix: case 210 · waits: P1
+      head 14b1bcb8f84e1802259d3d66779c92a9e30fc822 · reviews 0/2 at head · MERGEABLE · CI unknown · not reviewed: reviews 0/2
+      Maintainer: #210 · 14b1bcb8f84e1802259d3d66779c92a9e30fc822 · <decision> · "<his words>" · 2026-12-10
+
+wait     #211 P1 dev-a · fix: case 211 · waits: P1
+      head e31f1f3be36f1d1ac11a1f927134f0f85afc9981 · reviews 0/2 at head · MERGEABLE · CI unknown · not reviewed: reviews 0/2
+      Maintainer: #211 · e31f1f3be36f1d1ac11a1f927134f0f85afc9981 · <decision> · "<his words>" · 2026-12-10
+
+wait     #204 P1 dev-a · fix: case 204 · waits: P1, maintainer-path
+      head 58ad7ddbd42942980e1abafa20db6d19bcbe6302 · reviews 1/2 at head: h1  · MERGEABLE · CI pending · not reviewed: reviews 1/2, CI pending
+      Maintainer: #204 · 58ad7ddbd42942980e1abafa20db6d19bcbe6302 · <decision> · "<his words>" · 2026-12-10
+
+wait     #222 P8 dev-a · fix(sim):  [2J a very long title that the digest cuts at seventy-two ... · waits: safety-path
+      head 3b90c1ca334aca1145802c5d2ecb9a579180624c · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: reviews 0/1
+      Maintainer: #222 · 3b90c1ca334aca1145802c5d2ecb9a579180624c · <decision> · "<his words>" · 2026-12-10
+
+wait     #216 P- dev-a · fix: case 216 · waits: safety (diff not read)
+      head b4b539db0907fffbdac0e853f2a9dfc341c99a9e · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: reviews 0/1
+      Maintainer: #216 · b4b539db0907fffbdac0e853f2a9dfc341c99a9e · <decision> · "<his words>" · 2026-12-10
+
+wait     #315 P- dev-a · fix: case 315 · waits: maintainer-path
+      head 7d99b62821900b9a99360526113c3a18310e84df · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: findings open at 7d99b6282190: findings unreadable , reviews 0/1
+      Maintainer: #315 · 7d99b62821900b9a99360526113c3a18310e84df · <decision> · "<his words>" · 2026-12-10
+
+wait     #225 P- dev-a · fix: case 225 · waits: safety-path
+      head 13eeda868431f03b83bf7175814f713e95abf702 · reviews 1/1 at head: h1  · UNKNOWN · CI unknown · not reviewed: unknown
+      Maintainer: #225 · 13eeda868431f03b83bf7175814f713e95abf702 · <decision> · "<his words>" · 2026-12-10
+
+wait     #324 P- dev-a · fix: case 324 · waits: maintainer-path
+      head c2caa4a4f2409690c8546eaf19eecaa1410ef0d0 · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: findings open at c2caa4a4f240: findings unreadable , reviews 0/1
+      Maintainer: #324 · c2caa4a4f2409690c8546eaf19eecaa1410ef0d0 · <decision> · "<his words>" · 2026-12-10
+
+wait     #306 P- dev-a · fix: case 306 · waits: maintainer-path
+      head 8601c83fbe7ee98293939c5398dcbf20560cad2f · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: findings open at 8601c83fbe7e: findings unreadable , reviews 0/1
+      Maintainer: #306 · 8601c83fbe7ee98293939c5398dcbf20560cad2f · <decision> · "<his words>" · 2026-12-10
+
+wait     #217 P- dev-a · fix: case 217 · waits: safety-path
+      head ed2cd02df91059a270f7ea4a404b99f9d720f232 · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: reviews 0/1
+      Maintainer: #217 · ed2cd02df91059a270f7ea4a404b99f9d720f232 · <decision> · "<his words>" · 2026-12-10
+
+wait     #316 P- dev-a · fix: case 316 · waits: maintainer-path
+      head 2f00037d90afcd803b5ad3fefe319bd496c6c787 · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: findings open at 2f00037d90af: findings unreadable , reviews 0/1
+      Maintainer: #316 · 2f00037d90afcd803b5ad3fefe319bd496c6c787 · <decision> · "<his words>" · 2026-12-10
+
+wait     #226 P- reader · fix: case 226 · waits: outside
+      head 412677dcde798aafa30d19204a2ed0007c3110a1 · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: reviews 0/1
+      Maintainer: #226 · 412677dcde798aafa30d19204a2ed0007c3110a1 · <decision> · "<his words>" · 2026-12-10
+
+wait     #208 P- dev-a · fix: case 208 · waits: held-for-merge
+      head 025c57929a15fe8c19d5cb5283b501d087982748 · reviews 0/1 at head · reviewed at old head 6dfc70bdc58c · MERGEABLE · CI unknown · Maintainer: line is for old head 6dfc70bdc58c: head moved, a new line is needed · not reviewed: reviews 0/1
+      Maintainer: #208 · 025c57929a15fe8c19d5cb5283b501d087982748 · <decision> · "<his words>" · 2026-12-10
+
+wait     #307 P- dev-a · fix: case 307 · waits: maintainer-path
+      head ff9287fa7424111a6dbaa229176d8ca4ff18492d · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: findings open at ff9287fa7424: findings unreadable , reviews 0/1
+      Maintainer: #307 · ff9287fa7424111a6dbaa229176d8ca4ff18492d · <decision> · "<his words>" · 2026-12-10
+
+wait     #218 P- dev-a · fix: case 218 · waits: safety-path
+      head 1d77f96a2dc0da0b4c9a85b46aea57bc4d24b59f · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: reviews 0/1
+      Maintainer: #218 · 1d77f96a2dc0da0b4c9a85b46aea57bc4d24b59f · <decision> · "<his words>" · 2026-12-10
+
+wait     #317 P- dev-a · fix: case 317 · waits: maintainer-path
+      head a6f00cfd3b408c49b791c28cf5dd4978d8a489fa · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: findings open at a6f00cfd3b40: findings unreadable , reviews 0/1
+      Maintainer: #317 · a6f00cfd3b408c49b791c28cf5dd4978d8a489fa · <decision> · "<his words>" · 2026-12-10
+
+wait     #209 P- dev-a · fix: case 209 · waits: safety-path
+      head e42bad179f4e430030c56927944c8a865b9be321 · reviews 0/1 at head · CONFLICTING · CI fail · his word for this head (not a merge decision): "build and review" · not reviewed: conflicting, reviews 0/1, CI fail
+      Maintainer: #209 · e42bad179f4e430030c56927944c8a865b9be321 · <decision> · "<his words>" · 2026-12-10
+
+wait     #308 P- dev-a · fix: case 308 · waits: maintainer-path
+      head 23f3f677ba83e39782f25d94740cad8e03f8cb5a · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: findings open at 23f3f677ba83: findings unreadable , reviews 0/1
+      Maintainer: #308 · 23f3f677ba83e39782f25d94740cad8e03f8cb5a · <decision> · "<his words>" · 2026-12-10
+
+wait     #219 P- dev-a · fix: case 219 · waits: safety-path
+      head a0ac5640c58c2dd6e23d77132e7bd97f82045649 · reviews 1/1 at head: h1  · MERGEABLE · CI pending · not reviewed: findings open at a0ac5640c58c: 0 BLOCKER, 2 SHOULD-FIX , CI pending
+      Maintainer: #219 · a0ac5640c58c2dd6e23d77132e7bd97f82045649 · <decision> · "<his words>" · 2026-12-10
+
+wait     #318 P- dev-a · fix: case 318 · waits: maintainer-path
+      head 14860e88abaaa533da0727094d69188084d4e343 · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: findings open at 14860e88abaa: findings unreadable , reviews 0/1
+      Maintainer: #318 · 14860e88abaaa533da0727094d69188084d4e343 · <decision> · "<his words>" · 2026-12-10
+
+wait     #228 P- dev-a · fix: case 228 · waits: safety-path
+      head 799ad10080a5a143f7851a956d447214a9e924e7 · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: reviews 0/1
+      Maintainer: #228 · 799ad10080a5a143f7851a956d447214a9e924e7 · <decision> · "<his words>" · 2026-12-10
+
+wait     #300 P- dev-a · fix: case 300 · waits: maintainer-path
+      head 3248c401fd469279242fcdd53731d5ea284462f8 · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: not built - maintainer look at 3248c401fd46 , reviews 0/1
+      Maintainer: #300 · 3248c401fd469279242fcdd53731d5ea284462f8 · <decision> · "<his words>" · 2026-12-10
+
+wait     #309 P- dev-a · fix: case 309 · waits: maintainer-path
+      head f0bdb22137d4e9310319eeeea4fa71cd82f613c4 · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: findings open at f0bdb22137d4: findings unreadable , reviews 0/1
+      Maintainer: #309 · f0bdb22137d4e9310319eeeea4fa71cd82f613c4 · <decision> · "<his words>" · 2026-12-10
+
+wait     #319 P- dev-a · fix: case 319 · waits: maintainer-path
+      head 7c61b025d7d91a5e437a7f42f66f566dff0cb900 · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: findings open at 7c61b025d7d9: findings unreadable , reviews 0/1
+      Maintainer: #319 · 7c61b025d7d91a5e437a7f42f66f566dff0cb900 · <decision> · "<his words>" · 2026-12-10
+
+wait     #229 P- dev-a · fix: case 229 · waits: safety-path
+      head 8b7e17ff630d1c1e4115d62fa6f65bdc3e9fda9c · reviews 0/1 at head · MERGEABLE · CI unknown · his word for this head (not a merge decision): "hold for the cut" · not reviewed: reviews 0/1
+      Maintainer: #229 · 8b7e17ff630d1c1e4115d62fa6f65bdc3e9fda9c · <decision> · "<his words>" · 2026-12-10
+
+wait     #301 P- dev-a · fix: case 301 · waits: maintainer-path
+      head 5fc3ed19bd5493d6e1c3048ddb4b1b7f43911def · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: not built - maintainer look at 5fc3ed19bd54 , reviews 0/1
+      Maintainer: #301 · 5fc3ed19bd5493d6e1c3048ddb4b1b7f43911def · <decision> · "<his words>" · 2026-12-10
+
+wait     #310 P- dev-a · fix: case 310 · waits: maintainer-path
+      head ac9d77ab9b4103b9eb2792a05319a6e844ad4f6b · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: findings open at ac9d77ab9b41: findings unreadable , reviews 0/1
+      Maintainer: #310 · ac9d77ab9b4103b9eb2792a05319a6e844ad4f6b · <decision> · "<his words>" · 2026-12-10
+
+wait     #221 P- dev-a · fix: case 221 · waits: safety-path
+      head 21e8b0a2c0668cd695468bdf873903d88a10dd4a · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: reviews 0/1
+      Maintainer: #221 · 21e8b0a2c0668cd695468bdf873903d88a10dd4a · <decision> · "<his words>" · 2026-12-10
+
+wait     #320 P- dev-a · fix: case 320 · waits: maintainer-path
+      head 2d999b05af06473a5c1f5e1431bfe1115f8f8db1 · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: findings open at 2d999b05af06: findings unreadable , reviews 0/1
+      Maintainer: #320 · 2d999b05af06473a5c1f5e1431bfe1115f8f8db1 · <decision> · "<his words>" · 2026-12-10
+
+wait     #203 P- dev-a · fix: case 203 · waits: safety-word
+      head 233568aa05da6c68f826cf694feb511fdd89e9d6 · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: reviews 0/1
+      Maintainer: #203 · 233568aa05da6c68f826cf694feb511fdd89e9d6 · <decision> · "<his words>" · 2026-12-10
+
+wait     #302 P- dev-a · fix: case 302 · waits: maintainer-path
+      head 002800bd166305af1ed1e36dfd43afe34b1289cb · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: not built - maintainer look at 002800bd1663 , reviews 0/1
+      Maintainer: #302 · 002800bd166305af1ed1e36dfd43afe34b1289cb · <decision> · "<his words>" · 2026-12-10
+
+wait     #212 P- dev-a · fix: case 212 · waits: safety-path
+      head 009df48d2b9bb014692a7763c77a954efd7eed6b · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: change request open, findings open at 009df48d2b9b: 1 BLOCKER, 0 SHOULD-FIX , reviews 0/1
+      Maintainer: #212 · 009df48d2b9bb014692a7763c77a954efd7eed6b · <decision> · "<his words>" · 2026-12-10
+
+wait     #311 P- dev-a · fix: case 311 · waits: maintainer-path
+      head 5df98adfbf78128bbe128b087428b9896f0c1901 · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: findings open at 5df98adfbf78: findings unreadable , reviews 0/1
+      Maintainer: #311 · 5df98adfbf78128bbe128b087428b9896f0c1901 · <decision> · "<his words>" · 2026-12-10
+
+wait     #312 P- dev-a · fix: case 312 · waits: maintainer-path
+      head 1531ccf9552384c8bbea5ad1342b6fc2d35b30f6 · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: findings open at 1531ccf95523: findings unreadable , reviews 0/1
+      Maintainer: #312 · 1531ccf9552384c8bbea5ad1342b6fc2d35b30f6 · <decision> · "<his words>" · 2026-12-10
+
+wait     #321 P- dev-a · fix: case 321 · waits: maintainer-path
+      head 958d50b6b20ee47bf39f01feecd8749c50a98f95 · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: findings open at 958d50b6b20e: findings unreadable , reviews 0/1
+      Maintainer: #321 · 958d50b6b20ee47bf39f01feecd8749c50a98f95 · <decision> · "<his words>" · 2026-12-10
+
+wait     #303 P- dev-a · fix: case 303 · waits: maintainer-path
+      head 2ec8034ee0d199776384a65dbbcd4f2a1a777e85 · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: not built - maintainer look at 2ec8034ee0d1 , reviews 0/1
+      Maintainer: #303 · 2ec8034ee0d199776384a65dbbcd4f2a1a777e85 · <decision> · "<his words>" · 2026-12-10
+
+wait     #330 P- dev-a · fix: case 330 · waits: maintainer-path
+      head eb1e6ceb43380d17cb06a20417f5660791d0051e · reviews 1/1 at head: h1  · MERGEABLE · CI unknown · not reviewed: findings open at eb1e6ceb4338: 0 BLOCKER, 1 SHOULD-FIX 
+      Maintainer: #330 · eb1e6ceb43380d17cb06a20417f5660791d0051e · <decision> · "<his words>" · 2026-12-10
+
+wait     #313 P- dev-a · fix: case 313 · waits: maintainer-path
+      head 42e8be125fcf528ba6cbfbf98ca17f43400eccd1 · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: findings open at 42e8be125fcf: findings unreadable , reviews 0/1
+      Maintainer: #313 · 42e8be125fcf528ba6cbfbf98ca17f43400eccd1 · <decision> · "<his words>" · 2026-12-10
+
+wait     #223 P- dev-a · fix: case 223 · waits: safety-path
+      head cf85ece2d015a2999a27d0593895437037cd6e33 · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: reviews 0/1
+      Maintainer: #223 · cf85ece2d015a2999a27d0593895437037cd6e33 · <decision> · "<his words>" · 2026-12-10
+
+wait     #322 P- dev-a · fix: case 322 · waits: maintainer-path
+      head 5ffa9720aeeb40a5850336c3831c26730dad81bb · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: findings open at 5ffa9720aeeb: findings unreadable , reviews 0/1
+      Maintainer: #322 · 5ffa9720aeeb40a5850336c3831c26730dad81bb · <decision> · "<his words>" · 2026-12-10
+
+wait     #205 P- outsider · fix: case 205 · waits: outside
+      head 34c8d4e8f85db74ff5ee36f00b4ca0940a9f9203 · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: reviews 0/1
+      Maintainer: #205 · 34c8d4e8f85db74ff5ee36f00b4ca0940a9f9203 · <decision> · "<his words>" · 2026-12-10
+
+wait     #304 P- dev-a · fix: case 304 · waits: maintainer-path
+      head f5082b26a50c2ea32225d9de8539c357e0370c98 · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: findings open at f5082b26a50c: findings unreadable , reviews 0/1
+      Maintainer: #304 · f5082b26a50c2ea32225d9de8539c357e0370c98 · <decision> · "<his words>" · 2026-12-10
+
+wait     #331 P- dev-a · fix: case 331 · waits: maintainer-path
+      head f958bc33fd4cb1a3b85c067cccee3fa4d81d0793 · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: findings open at f958bc33fd4c: findings unreadable , reviews 0/1
+      Maintainer: #331 · f958bc33fd4cb1a3b85c067cccee3fa4d81d0793 · <decision> · "<his words>" · 2026-12-10
+
+wait     #214 P- dev-a · fix: case 214 · waits: safety-path
+      head cc867feaa1b7cf25008a1379ee841faedc34bb52 · reviews 0/1 at head · reviewed at old head 9312956de944 · MERGEABLE · CI unknown · not reviewed: findings open at cc867feaa1b7: findings unreadable , reviews 0/1
+      Maintainer: #214 · cc867feaa1b7cf25008a1379ee841faedc34bb52 · <decision> · "<his words>" · 2026-12-10
+
+wait     #314 P- dev-a · fix: case 314 · waits: maintainer-path
+      head e1af3f0b50b7bb081a2eeda11b2e8922d33595c2 · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: findings open at e1af3f0b50b7: findings unreadable , reviews 0/1
+      Maintainer: #314 · e1af3f0b50b7bb081a2eeda11b2e8922d33595c2 · <decision> · "<his words>" · 2026-12-10
+
+wait     #224 P- dev-a · fix: case 224 · waits: safety (diff not read)
+      head fee9eb9cc22b6c352d68ce863e7222fd4ddcd4a4 · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: reviews 0/1
+      Maintainer: #224 · fee9eb9cc22b6c352d68ce863e7222fd4ddcd4a4 · <decision> · "<his words>" · 2026-12-10
+
+wait     #323 P- dev-a · fix: case 323 · waits: maintainer-path
+      head 31be605a535b4dacb91f97606276d6b100b9138e · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: findings open at 31be605a535b: findings unreadable , reviews 0/1
+      Maintainer: #323 · 31be605a535b4dacb91f97606276d6b100b9138e · <decision> · "<his words>" · 2026-12-10
+
+wait     #206 P- dev-a · fix: case 206 · waits: process, needs-maintainer
+      head e186b952ad51573b549f87e633790ff46985fecf · reviews 1/1 at head: h1  · MERGEABLE · CI unknown · not reviewed: label needs-rework
+      Maintainer: #206 · e186b952ad51573b549f87e633790ff46985fecf · <decision> · "<his words>" · 2026-12-10
+
+wait     #305 P- dev-a · fix: case 305 · waits: maintainer-path
+      head 2cd9a9a703d01a20d7fe3f4ec1bcf8975faadbe3 · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: findings open at 2cd9a9a703d0: findings unreadable , reviews 0/1
+      Maintainer: #305 · 2cd9a9a703d01a20d7fe3f4ec1bcf8975faadbe3 · <decision> · "<his words>" · 2026-12-10
+
+wait     #332 P- dev-a · fix: case 332 · waits: maintainer-path
+      head fdd45667c6d704d8a03b9853b421f29b1f3e9cc9 · reviews 0/1 at head · MERGEABLE · CI unknown · not reviewed: findings open at fdd45667c6d7: findings unreadable , reviews 0/1
+      Maintainer: #332 · fdd45667c6d704d8a03b9853b421f29b1f3e9cc9 · <decision> · "<his words>" · 2026-12-10

@@ -2,16 +2,19 @@
 //!   review-card build --pr N --head SHA --base SHA --base-dir D --head-dir D
 //!       --out DIR [--pr-json FILE] [--families FILE --rules DIR] [--force]
 //!       [--formula-findings FILE] [--formula-findings-base FILE]
-//!       [--collaborators FILE]
+//!       [--collaborators FILE] [--pr-diff FILE] [--issues FILE]
+//!       [--clcheck-report FILE]
 //!   review-card show CARD-DIR
+//! The base and head directories may carry `renders/` (collect.sh with
+//! COLLECT_RENDER=1): the card then gets the PNG pairs (CamCraftLabs#183).
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use nc_lint::lane::{Families, load_rule_sets};
-use review_card::{Inputs, build, card, card_dir, is_full_sha, read, write};
+use review_card::{Inputs, build, card, card_dir, image, is_full_sha, read, render, stored, write};
 
-const USAGE: &str = "usage: review-card build --pr N --head SHA --base SHA --base-dir D --head-dir D --out DIR [--pr-json FILE] [--families FILE --rules DIR] [--formula-findings FILE] [--formula-findings-base FILE] [--collaborators FILE] [--force]\n       review-card show CARD-DIR";
+const USAGE: &str = "usage: review-card build --pr N --head SHA --base SHA --base-dir D --head-dir D --out DIR [--pr-json FILE] [--families FILE --rules DIR] [--formula-findings FILE] [--formula-findings-base FILE] [--collaborators FILE] [--pr-diff FILE] [--issues FILE] [--clcheck-report FILE] [--force]\n       review-card show CARD-DIR";
 
 #[derive(Default)]
 struct Args {
@@ -62,7 +65,7 @@ fn run(args: &[String]) -> Result<String, String> {
 /// The options `build` takes (`--force` is consumed by the parser). An
 /// unknown option is an error, so a renamed or mistyped flag cannot pass a
 /// value silently to nothing.
-const BUILD_KEYS: [&str; 12] = [
+const BUILD_KEYS: [&str; 15] = [
     "pr",
     "head",
     "base",
@@ -75,6 +78,9 @@ const BUILD_KEYS: [&str; 12] = [
     "formula-findings",
     "formula-findings-base",
     "collaborators",
+    "pr-diff",
+    "issues",
+    "clcheck-report",
 ];
 
 fn build_cmd(a: &Args) -> Result<String, String> {
@@ -92,8 +98,14 @@ fn build_cmd(a: &Args) -> Result<String, String> {
     if dir.join("card.json").exists() && !a.force {
         return Ok(format!("cached: {}\n", dir.display()));
     }
-    let base_tree = card::read_tree(Path::new(a.need("base-dir")?))?;
-    let head_tree = card::read_tree(Path::new(a.need("head-dir")?))?;
+    let (base_dir, head_dir) = (
+        Path::new(a.need("base-dir")?),
+        Path::new(a.need("head-dir")?),
+    );
+    let base_tree = card::read_tree(base_dir)?;
+    let head_tree = card::read_tree(head_dir)?;
+    // CamCraft's own render of each side (CamCraftLabs#183), when collect.sh made one.
+    let (base_renders, head_renders) = (render::read(base_dir)?, render::read(head_dir)?);
     let pr_json = a
         .get("pr-json")
         .map(|p| std::fs::read_to_string(p).map_err(|e| format!("{p}: {e}")))
@@ -115,13 +127,24 @@ fn build_cmd(a: &Args) -> Result<String, String> {
     };
     let formula_findings = read_report("formula-findings")?;
     let formula_findings_base = read_report("formula-findings-base")?;
-    let collaborators = read_report("collaborators")?
-        .map(|t| review_card::collaborators::parse(&t).map_err(|e| format!("--collaborators: {e}")))
+    let clcheck_report = read_report("clcheck-report")?;
+    let collaborators_text = read_report("collaborators")?;
+    let collaborators = collaborators_text
+        .as_deref()
+        .map(|t| review_card::collaborators::parse(t).map_err(|e| format!("--collaborators: {e}")))
         .transpose()?;
     if collaborators.is_some() && pr_json.is_none() {
         return Err("--collaborators needs --pr-json: there are no reviews to check".to_string());
     }
-    let (c, diffs) = build(&Inputs {
+    // The digest inputs of the review queue (CamCraftLabs#180), kept as given.
+    let (pr_diff, issues) = (read_report("pr-diff")?, read_report("issues")?);
+    let kept = stored::files(&stored::Stored {
+        pr_json: pr_json.as_deref(),
+        diff: pr_diff.as_deref(),
+        collaborators: collaborators_text.as_deref(),
+        issues: issues.as_deref(),
+    })?;
+    let (mut c, mut diffs) = build(&Inputs {
         pr,
         head,
         base: a.need("base")?,
@@ -132,7 +155,16 @@ fn build_cmd(a: &Args) -> Result<String, String> {
         formula_findings: formula_findings.as_deref(),
         formula_findings_base: formula_findings_base.as_deref(),
         collaborators: collaborators.as_deref(),
+        clcheck_report: clcheck_report.as_deref(),
     })?;
+    diffs.extend(kept);
+    // PNG pairs of the changed programs (CamCraftLabs#182), for a terminal
+    // with an image protocol; the text pairs stay for every other terminal.
+    let images = image::add(&mut c, &base_tree, &head_tree)?;
+    // Then CamCraft's own render of each changed operation (CamCraftLabs#183).
+    let renders = render::attach(&mut c, &base_renders, &head_renders);
+    image::write(&dir, &images)?;
+    render::write(&dir, &renders)?;
     write(&dir, &c, &diffs)?;
     Ok(format!("{}\n{}", dir.display(), summary(&c)))
 }
@@ -153,6 +185,15 @@ pub fn summary(c: &card::Card) -> String {
             "  {:?} {} (+{} -{})\n",
             o.status, o.path, o.added, o.removed
         ));
+    }
+    let images = c
+        .pictures
+        .files
+        .iter()
+        .filter(|f| f.ends_with(".png"))
+        .count();
+    if images > 0 {
+        s.push_str(&format!("  pictures: {} image pair(s)\n", images / 2));
     }
     for k in &c.checks {
         s.push_str(&format!(

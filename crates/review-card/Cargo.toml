@@ -18,6 +18,12 @@ nc-lint = { path = "../nc-lint" }
 formulas = { path = "../formulas" }
 findings = { path = "../findings" }
 
+[dev-dependencies]
+# Tests only: a report written by cl-check's own serializer reads back in the
+# card (CamCraftLabs#181). A path crate of this workspace; no new external
+# dependency.
+cl-check = { path = "../cl-check" }
+
 [[bin]]
 name = "review-card"
 path = "src/main.rs"

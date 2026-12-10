@@ -1,0 +1,31 @@
+{
+ "number": 331,
+ "title": "fix: case 331",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-08T19:00:00Z",
+ "labels": [],
+ "headRefOid": "f958bc33fd4cb1a3b85c067cccee3fa4d81d0793",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w331 · dev-a",
+ "files": [
+  {
+   "path": ".github/workflows/x.yml"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: f958bc33fd4cb1a3b85c067cccee3fa4d81d0793 -->\nAgent: h1 · rev-x\nReady to merge (second counted review of this head; delta review, class NEW CODE: one test-only commit 3b34dfd2a after b3f501f4e).\nFindings: 0 BLOCKER, 0 SHOULD-FIX, 0 NIT (inline: 1 `checked:`)\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}

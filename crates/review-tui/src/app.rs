@@ -9,11 +9,14 @@ use ratatui::crossterm::event::KeyCode;
 use review_card::card::{Card, Status};
 use review_card::{Risk, read};
 
-use crate::post::{Action, dry_run, parse_iso};
+use crate::digest::{DigestRules, Queue, camcraft, judge_card, render};
+use crate::post::{Action, REPO, dry_run, parse_iso};
 
 pub struct Entry {
     pub card: Card,
     pub dir: PathBuf,
+    /// The card by the digest rules (CamCraftLabs#180).
+    pub queue: Queue,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -53,11 +56,21 @@ pub struct App {
     pub scroll: u16,
     pub date: String,
     pub now: u64,
+    /// The cards whose PR does not wait for the maintainer: PR and why.
+    pub left: Vec<(u64, String)>,
+    /// The image protocol of the terminal (CamCraftLabs#182); none: block plot.
+    pub graphics: Option<crate::graphics::Protocol>,
 }
 
-/// Loads the newest card of each PR under `dir/pr-<N>/<head>/card.json`.
-/// A PR whose card cannot be read is skipped; the second value tells which.
+/// Loads the newest card of each PR under `dir/pr-<N>/<head>/card.json`,
+/// judged by the built-in digest rules. A PR whose card cannot be read is
+/// skipped; the second value tells which.
 pub fn load(dir: &Path) -> Result<(Vec<Entry>, Vec<String>), String> {
+    load_with(dir, &camcraft()?)
+}
+
+/// `load` with these digest rules.
+pub fn load_with(dir: &Path, rules: &DigestRules) -> Result<(Vec<Entry>, Vec<String>), String> {
     let mut out = Vec::new();
     let mut skipped = Vec::new();
     let top = std::fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
@@ -84,7 +97,14 @@ pub fn load(dir: &Path) -> Result<(Vec<Entry>, Vec<String>), String> {
         }
         if let Some((_, d)) = best {
             match read(&d) {
-                Ok(card) => out.push(Entry { card, dir: d }),
+                Ok(card) => {
+                    let queue = judge_card(&d, card.pr, &card.head, rules, REPO);
+                    out.push(Entry {
+                        card,
+                        dir: d,
+                        queue,
+                    });
+                }
                 Err(e) => skipped.push(format!("{name}: {e}")),
             }
         }
@@ -93,16 +113,36 @@ pub fn load(dir: &Path) -> Result<(Vec<Entry>, Vec<String>), String> {
 }
 
 impl App {
-    pub fn new(mut entries: Vec<Entry>, now: u64, date: String) -> App {
-        // Class A first, then the oldest PR first, then by number.
+    pub fn new(entries: Vec<Entry>, now: u64, date: String) -> App {
+        // A card whose PR does not wait leaves the queue.
+        let (mut entries, gone): (Vec<Entry>, Vec<Entry>) = entries
+            .into_iter()
+            .partition(|e| !matches!(e.queue, Queue::Leaves(_)));
+        let mut left: Vec<(u64, String)> = gone
+            .into_iter()
+            .filter_map(|e| match e.queue {
+                Queue::Leaves(why) => Some((e.card.pr, why)),
+                _ => None,
+            })
+            .collect();
+        left.sort();
+        // Class A first, then the digest order: REVIEWED first, then the
+        // priority, then the oldest PR, then by number. An unread card has
+        // no mark and no priority.
         entries.sort_by_key(|e| {
-            let age = e
-                .card
-                .meta
-                .as_ref()
-                .and_then(|m| parse_iso(&m.created_at))
-                .unwrap_or(u64::MAX);
-            (e.card.risk == Risk::B, age, e.card.pr)
+            let digest = match &e.queue {
+                Queue::Waits { entry, .. } => render::order_key(entry),
+                _ => {
+                    let age = e
+                        .card
+                        .meta
+                        .as_ref()
+                        .and_then(|m| parse_iso(&m.created_at))
+                        .unwrap_or(u64::MAX);
+                    (true, usize::MAX, age, e.card.pr)
+                }
+            };
+            (e.card.risk == Risk::B, digest)
         });
         App {
             entries,
@@ -116,6 +156,8 @@ impl App {
             scroll: 0,
             date,
             now,
+            left,
+            graphics: None,
         }
     }
 

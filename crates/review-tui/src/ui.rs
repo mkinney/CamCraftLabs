@@ -11,6 +11,7 @@ use review_card::card::{Card, Status};
 use review_card::checks::CheckStatus;
 
 use crate::app::{App, Entry, InputKind, Mode};
+use crate::digest::{Queue, render};
 use crate::post::{Action, dry_run, parse_iso};
 
 fn age(now: u64, e: &Entry) -> String {
@@ -35,6 +36,9 @@ fn ci(e: &Entry) -> String {
             format!("ci FAIL {}", c.failed)
         } else if c.pending > 0 {
             "ci wait".to_string()
+        } else if c.passed == 0 {
+            // No check is not a pass (coor digest: "CI unknown").
+            "ci none".to_string()
         } else {
             "ci ok".to_string()
         }
@@ -73,22 +77,23 @@ fn queue(f: &mut Frame, area: Rect, app: &App) {
             };
             let m = c.meta.as_ref();
             let line = format!(
-                "{mark} {:?} #{:<5} {:>4} {:<8} rev {} {:<40}",
+                "{mark} {:?} #{:<5} {:>4} {:<8} {} {:<40}",
                 c.risk,
                 c.pr,
                 age(app.now, e),
                 ci(e),
-                c.reviews.as_ref().map_or(0, |r| r.counted),
+                digest_cell(e),
                 m.map_or("", |m| m.title.as_str()),
             );
             ListItem::new(Line::styled(line, risk_style(c.risk)))
         })
         .collect();
     let title = format!(
-        " Queue: {} of {} PRs, filter `{}` ",
+        " Queue: {} of {} PRs, filter `{}`; {} left: they do not wait for the maintainer ",
         vis.len(),
         app.entries.len(),
-        app.filter
+        app.filter,
+        app.left.len()
     );
     let list = List::new(items)
         .block(Block::default().borders(Borders::ALL).title(title))
@@ -98,6 +103,50 @@ fn queue(f: &mut Frame, area: Rect, app: &App) {
         area,
         &mut ListState::default().with_selected(Some(app.sel)),
     );
+}
+
+/// The digest mark, the reviews and the wait reasons of a queue line.
+fn digest_cell(e: &Entry) -> String {
+    match &e.queue {
+        Queue::Waits { entry, .. } => format!(
+            "{:<8} {} rev {}/{} waits: {} |",
+            render::mark(entry),
+            render::priority(entry),
+            entry.counted.len(),
+            entry.needed,
+            render::reasons(entry)
+        ),
+        _ => format!(
+            "{:<8} rev {} |",
+            "unread",
+            e.card.reviews.as_ref().map_or(0, |r| r.counted)
+        ),
+    }
+}
+
+/// The digest block of a card: the three lines of `coor digest` and its
+/// notes, or why the digest could not read the card.
+fn digest_lines(e: &Entry, date: &str) -> Vec<Line<'static>> {
+    match &e.queue {
+        Queue::Waits { entry, notes } => {
+            let style = Style::default().fg(if entry.reviewed() {
+                Color::Green
+            } else {
+                Color::Yellow
+            });
+            let mut v: Vec<Line> = render::entry_block(entry, date)
+                .lines()
+                .map(|l| Line::styled(l.to_string(), style))
+                .collect();
+            v.extend(notes.iter().map(|n| Line::from(format!("note: {n}"))));
+            v
+        }
+        Queue::Unread(why) => vec![Line::styled(
+            format!("digest: not read ({why}); the card stays in the queue"),
+            Style::default().fg(Color::DarkGray),
+        )],
+        Queue::Leaves(why) => vec![Line::from(format!("digest: does not wait ({why})"))],
+    }
 }
 
 fn card_lines(c: &Card) -> Vec<Line<'static>> {
@@ -194,7 +243,11 @@ fn card_lines(c: &Card) -> Vec<Line<'static>> {
 fn detail(f: &mut Frame, area: Rect, app: &App) {
     let lines = app
         .current()
-        .map(|e| card_lines(&e.card))
+        .map(|e| {
+            let mut v = digest_lines(e, &app.date);
+            v.extend(card_lines(&e.card));
+            v
+        })
         .unwrap_or_default();
     let p = Paragraph::new(lines)
         .block(Block::default().borders(Borders::ALL).title(" Card "))
@@ -228,18 +281,46 @@ fn diff(f: &mut Frame, area: Rect, app: &App) {
 }
 
 fn toolpath(f: &mut Frame, area: Rect, app: &App) {
-    let text = app
+    let v = app
         .current()
-        .map(|e| crate::plots::plot_lines(e).join("\n"))
+        .map(|e| crate::plots::view(e, app.graphics))
         .unwrap_or_default();
-    let p = Paragraph::new(text)
-        .block(
-            Block::default()
-                .borders(Borders::ALL)
-                .title(" Toolpath (block plot, XY) "),
-        )
+    let title = if v.images.is_empty() {
+        " Toolpath (block plot, XY) "
+    } else {
+        " Toolpath (images, XY) "
+    };
+    let p = Paragraph::new(v.lines.join("\n"))
+        .block(Block::default().borders(Borders::ALL).title(title))
         .scroll((app.scroll, 0));
     f.render_widget(p, area);
+}
+
+/// The inline images to put on a screen of `size` after it is drawn
+/// (CamCraftLabs#182): (column, row, columns, rows, file), in screen cells.
+/// Only in the toolpath view, and only images that fit whole inside its
+/// border at the current scroll, with room for both sides of their pair.
+pub fn images(app: &App, size: Rect) -> Vec<(u16, u16, u16, u16, std::path::PathBuf)> {
+    let (Mode::Toolpath, Some(e)) = (&app.mode, app.current()) else {
+        return Vec::new();
+    };
+    let area = Layout::vertical([Constraint::Min(3), Constraint::Length(3)]).split(size)[0];
+    let inner = Block::default().borders(Borders::ALL).inner(area);
+    let top = usize::from(app.scroll);
+    crate::plots::view(e, app.graphics)
+        .images
+        .into_iter()
+        .filter(|p| {
+            p.line >= top
+                && p.line + usize::from(p.rows) <= top + usize::from(inner.height)
+                // both sides of a pair or neither
+                && 2 * p.cols + 3 <= inner.width
+        })
+        .map(|p| {
+            let y = inner.y + (p.line - top) as u16;
+            (inner.x + p.col, y, p.cols, p.rows, p.file)
+        })
+        .collect()
 }
 
 /// The confirmation: every action of the batch, one line each, then the prompt.

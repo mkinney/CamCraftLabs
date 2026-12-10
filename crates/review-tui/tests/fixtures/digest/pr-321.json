@@ -1,0 +1,31 @@
+{
+ "number": 321,
+ "title": "fix: case 321",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-07T09:00:00Z",
+ "labels": [],
+ "headRefOid": "958d50b6b20ee47bf39f01feecd8749c50a98f95",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w321 · dev-a",
+ "files": [
+  {
+   "path": ".github/workflows/x.yml"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: 958d50b6b20ee47bf39f01feecd8749c50a98f95 -->\nAgent: h1 · rev-x\n**Verdict: Ready.** No BLOCKER. Two SHOULD-FIX findings and one NIT follow.\n**Findings**\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}

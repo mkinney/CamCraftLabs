@@ -49,12 +49,14 @@ class Base(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.d = self.tmp.name
         env = {}
-        for name, model in (("LOCAL", "fake-model"), ("ECHO", "echo"), ("BAD", "broken")):
+        for name, model in (("LOCAL", "fake-model"), ("ECHO", "echo"), ("BAD", "broken"), ("CHECK", "checker"),
+                            ("DROP", "dropper"), ("COPY", "copier")):
             env[f"NCFACTS_EXTRACT_{name}_BASE_URL"] = self.url
             env[f"NCFACTS_EXTRACT_{name}_MODEL"] = model
         env["NCFACTS_EXTRACT_LOCAL_API_KEY"] = KEY
         for p in (mock.patch.dict(os.environ, env), mock.patch("ncfacts_extract.backend.time.sleep"),
-                  mock.patch("formulas_extract.extract.today", return_value=DATE)):
+                  mock.patch("formulas_extract.extract.today", return_value=DATE),
+                  mock.patch("formulas_extract.verify.today", return_value=DATE)):
             p.start()
             self.addCleanup(p.stop)
         self.work = os.path.join(self.d, "work")

@@ -38,3 +38,34 @@ and prints what is still missing; the label and the setting stay the owner's to 
 
 **Cost to change.** Low: the trigger is two lines of the workflow, and the script's git and gh
 calls go through one runner function that the tests replace.
+
+## CamCraftLabs#105 - the real 770MX report through the /report path
+
+**Chosen (by the agent, on the owner's instruction).** The owner had this step done by an agent
+run with no owner action
+([#170 comment](https://github.com/mkinney/CamCraftLabs/issues/170#issuecomment-7581758315)).
+The owner's 770MX numbers of 2026-12-07 (1.251, 0.757, 0.371, 0.099 in, CamCraftLabs#107) went
+through the code of the path: `reportlib` (the same grade and form body as the bot's `/report`,
+kept equal by the drift test), then `intake_pr.plan` (which calls `intake.accept`, every rule
+checked), for report number 170. The row it made is committed as it came out, in the pull
+request that fixes #105. That pull request is the row pull request: a second person reviews
+and merges it, as for any report. The row's own notes say that it is the CamCraftLabs#107 part
+sent again, not a second part. `support/test_real_report.py` runs the path again and fails if
+the committed row differs from its output in any field.
+
+**Both rows stay** (#170 step 4, the duplicate). The #107 row keeps the full readings of two
+measurers and the post observations, and the new row is the record that the four-number
+path takes a real report. Both are Silver with the same post file, so the page's tier does
+not change (no disagreement). The cost is that "accepted reports in all" counts the one cut
+twice. The new row's notes say "the same cut, not a second part", so a reader can see this.
+
+**Dropped.** Replacing the #107 row: this would drop the owner's own readings and notes.
+Leaving out the row: then the real report would not go through the path, which is the
+done-means item. Opening a report issue and starting the workflow with the label: the agent
+run was not allowed to open issues or post on them, and the label and the Actions setting are
+still missing (`support/intake_ready.py`). So the first workflow run on GitHub will be on a
+later report. The workflow's steps around `plan` (branch, push, `gh pr create`, comment) are
+covered by `support/test_intake_pr.py` with real git and a fake `gh`.
+
+**Cost to change.** Low: delete the row whose notes end in `report: CamCraftLabs#170`, and
+delete `support/test_real_report.py`.

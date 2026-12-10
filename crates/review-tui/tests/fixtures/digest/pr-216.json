@@ -1,0 +1,22 @@
+{
+ "number": 216,
+ "title": "fix: case 216",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-01T00:00:00Z",
+ "labels": [],
+ "headRefOid": "b4b539db0907fffbdac0e853f2a9dfc341c99a9e",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w216 · dev-a",
+ "files": [
+  {
+   "path": "crates/ui/src/b.rs"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [],
+ "comments": []
+}

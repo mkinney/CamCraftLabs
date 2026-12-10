@@ -1,0 +1,31 @@
+{
+ "number": 302,
+ "title": "fix: case 302",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-06T14:00:00Z",
+ "labels": [],
+ "headRefOid": "002800bd166305af1ed1e36dfd43afe34b1289cb",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w302 · dev-a",
+ "files": [
+  {
+   "path": ".github/workflows/x.yml"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: 002800bd166305af1ed1e36dfd43afe34b1289cb -->\nAgent: h1 · rev-x\nNot built - needs a maintainer look\nFindings: 0 BLOCKER, 0 SHOULD-FIX, 3 NIT (overall body; inline review API unavailable in this kit).\nNot built: outside pull request changing a process file (`.claude/skills/camcraft-mcp/SKILL.md`); read-only review per AGENTS.md **Outside PRs are reviewed with `/review-prs`**.\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}
