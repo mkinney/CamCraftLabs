@@ -1,0 +1,31 @@
+{
+ "number": 303,
+ "title": "fix: case 303",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-07T15:00:00Z",
+ "labels": [],
+ "headRefOid": "2ec8034ee0d199776384a65dbbcd4f2a1a777e85",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w303 · dev-a",
+ "files": [
+  {
+   "path": ".github/workflows/x.yml"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: 2ec8034ee0d199776384a65dbbcd4f2a1a777e85 -->\nAgent: h1 · rev-x\nVerdict: Not built - needs a maintainer look. Not a counted review: every command row is Not run.\nFindings: 0 BLOCKER, 2 SHOULD-FIX, 1 NIT (inline)\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}

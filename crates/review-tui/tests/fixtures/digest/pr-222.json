@@ -1,0 +1,26 @@
+{
+ "number": 222,
+ "title": "fix(sim): \u001b[2J a very long title that the digest cuts at seventy-two characters, with more",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-07T06:00:00Z",
+ "labels": [
+  {
+   "name": "P8"
+  }
+ ],
+ "headRefOid": "3b90c1ca334aca1145802c5d2ecb9a579180624c",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w222 · dev-a",
+ "files": [
+  {
+   "path": "crates/sim/d.rs"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [],
+ "comments": []
+}

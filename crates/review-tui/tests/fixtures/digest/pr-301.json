@@ -1,0 +1,31 @@
+{
+ "number": 301,
+ "title": "fix: case 301",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-05T13:00:00Z",
+ "labels": [],
+ "headRefOid": "5fc3ed19bd5493d6e1c3048ddb4b1b7f43911def",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w301 · dev-a",
+ "files": [
+  {
+   "path": ".github/workflows/x.yml"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: 5fc3ed19bd5493d6e1c3048ddb4b1b7f43911def -->\nAgent: h1 · rev-x\n**Not built - needs a maintainer look** (touches `.github/workflows/`, `.github/scripts/`, `scripts/`, and process files `.claude/skills/runners/SKILL.md`, `docs/process/release.md`, `xtask/`).\nFindings: 0 BLOCKER, 0 SHOULD-FIX, 3 NIT (in body; this kit denies `gh api` inline review comments).\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}

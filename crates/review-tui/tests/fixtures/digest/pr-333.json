@@ -1,0 +1,31 @@
+{
+ "number": 333,
+ "title": "fix: case 333",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-01T21:00:00Z",
+ "labels": [],
+ "headRefOid": "3c90fd8c41b019364756d63711948b05ffaf4318",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w333 · dev-a",
+ "files": [
+  {
+   "path": ".github/workflows/x.yml"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: 3c90fd8c41b019364756d63711948b05ffaf4318 -->\nAgent: h1 · rev-x\nReady to merge (counted review, first on this head). The diff touches `crates/cl/src`, so the PR waits for the maintainer's word.\nFindings: 0 BLOCKER, 0 SHOULD-FIX, 1 NIT (inline)\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}

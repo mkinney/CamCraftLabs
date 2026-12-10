@@ -1,0 +1,39 @@
+{
+ "number": 229,
+ "title": "fix: case 229",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-05T13:00:00Z",
+ "labels": [],
+ "headRefOid": "8b7e17ff630d1c1e4115d62fa6f65bdc3e9fda9c",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w229 · dev-a",
+ "files": [
+  {
+   "path": "crates/post/e.rs"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [],
+ "comments": [
+  {
+   "author": {
+    "login": "NeoTech"
+   },
+   "body": "Maintainer: #229 · 8b7e17ff630d1c1e4115d62fa6f65bdc3e9fda9c · merge · \"a\" · 2026-12-09",
+   "createdAt": "2026-12-09T10:00:00Z",
+   "url": "https://github.com/NeoTech/Camcraft/pull/229#issuecomment-229001"
+  },
+  {
+   "author": {
+    "login": "NeoTech"
+   },
+   "body": "Maintainer: #229 · 8b7e17ff630d1c1e4115d62fa6f65bdc3e9fda9c · hold for the cut · \"b\" · 2026-12-09",
+   "createdAt": "2026-12-09T11:00:00Z",
+   "url": "https://github.com/NeoTech/Camcraft/pull/229#issuecomment-229002"
+  }
+ ]
+}

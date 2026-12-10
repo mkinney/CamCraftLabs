@@ -1,0 +1,31 @@
+{
+ "number": 311,
+ "title": "fix: case 311",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-06T23:00:00Z",
+ "labels": [],
+ "headRefOid": "5df98adfbf78128bbe128b087428b9896f0c1901",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w311 · dev-a",
+ "files": [
+  {
+   "path": ".github/workflows/x.yml"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: 5df98adfbf78128bbe128b087428b9896f0c1901 -->\nAgent: h1 · rev-x\nVerdict: Ready to merge. 0 BLOCKER, 0 SHOULD-FIX, 2 NIT. This is an outside fork PR: the maintainer merges by hand.\n### Findings\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}

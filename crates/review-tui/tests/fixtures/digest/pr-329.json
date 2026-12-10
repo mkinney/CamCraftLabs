@@ -1,0 +1,31 @@
+{
+ "number": 329,
+ "title": "fix: case 329",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-06T17:00:00Z",
+ "labels": [],
+ "headRefOid": "f7055f1f5babdaf36287cb63ef51a6d366466a60",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w329 · dev-a",
+ "files": [
+  {
+   "path": ".github/workflows/x.yml"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: f7055f1f5babdaf36287cb63ef51a6d366466a60 -->\nAgent: h1 · rev-x\nReady to merge: the DELTA has no blocker. This safety PR waits for the maintainer's word.\nFindings: 0 BLOCKER, 0 SHOULD-FIX, 0 NIT (inline).\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}

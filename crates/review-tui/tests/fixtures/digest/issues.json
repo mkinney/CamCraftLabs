@@ -1,0 +1,21 @@
+[
+ {
+  "number": 900,
+  "labels": [
+   {
+    "name": "P4"
+   }
+  ]
+ },
+ {
+  "number": 902,
+  "labels": [
+   {
+    "name": "P1"
+   },
+   {
+    "name": "bug"
+   }
+  ]
+ }
+]

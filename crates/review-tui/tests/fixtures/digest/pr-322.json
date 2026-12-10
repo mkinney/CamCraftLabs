@@ -1,0 +1,31 @@
+{
+ "number": 322,
+ "title": "fix: case 322",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-08T10:00:00Z",
+ "labels": [],
+ "headRefOid": "5ffa9720aeeb40a5850336c3831c26730dad81bb",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w322 · dev-a",
+ "files": [
+  {
+   "path": ".github/workflows/x.yml"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: 5ffa9720aeeb40a5850336c3831c26730dad81bb -->\nAgent: h1 · rev-x\n**Counted review, level normal.** Clean: no BLOCKER. One NIT inline.\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}

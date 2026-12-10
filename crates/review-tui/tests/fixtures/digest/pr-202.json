@@ -1,0 +1,40 @@
+{
+ "number": 202,
+ "title": "fix: case 202",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-05T10:00:00Z",
+ "labels": [
+  {
+   "name": "P3"
+  }
+ ],
+ "headRefOid": "e447472765dc117dea1ae96effe02561bfd2ec56",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w202 · dev-a",
+ "files": [
+  {
+   "path": "crates/post/src/a.rs"
+  }
+ ],
+ "statusCheckRollup": [
+  {
+   "status": "COMPLETED",
+   "conclusion": "SUCCESS"
+  }
+ ],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: e447472765dc117dea1ae96effe02561bfd2ec56 -->\nAgent: h1 · rev-x\nFindings: 0 BLOCKER, 0 SHOULD-FIX, 0 NIT\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}

@@ -1,0 +1,31 @@
+{
+ "number": 217,
+ "title": "fix: case 217",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-02T01:00:00Z",
+ "labels": [],
+ "headRefOid": "ed2cd02df91059a270f7ea4a404b99f9d720f232",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "no agent line here",
+ "files": [
+  {
+   "path": "crates/sim/b.rs"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "dev-a"
+   },
+   "body": "<!-- pr-reviewer: ed2cd02df91059a270f7ea4a404b99f9d720f232 -->\nAgent: h9 · dev-a\nFindings: 0 BLOCKER, 0 SHOULD-FIX, 0 NIT\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}

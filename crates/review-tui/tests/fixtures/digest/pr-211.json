@@ -1,0 +1,41 @@
+{
+ "number": 211,
+ "title": "fix: case 211",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-05T19:00:00Z",
+ "labels": [],
+ "headRefOid": "e31f1f3be36f1d1ac11a1f927134f0f85afc9981",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w211 · dev-a",
+ "files": [
+  {
+   "path": "docs/f.md"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [
+  {
+   "number": 902,
+   "repository": {
+    "name": "Camcraft",
+    "owner": {
+     "login": "NeoTech"
+    }
+   }
+  },
+  {
+   "number": 5,
+   "repository": {
+    "name": "other",
+    "owner": {
+     "login": "someone"
+    }
+   }
+  }
+ ],
+ "reviews": [],
+ "comments": []
+}

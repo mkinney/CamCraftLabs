@@ -1,0 +1,35 @@
+{
+ "number": 219,
+ "title": "fix: case 219",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-04T03:00:00Z",
+ "labels": [],
+ "headRefOid": "a0ac5640c58c2dd6e23d77132e7bd97f82045649",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w219 · dev-a",
+ "files": [
+  {
+   "path": "crates/pathkernel/a.rs"
+  }
+ ],
+ "statusCheckRollup": [
+  {
+   "state": "PENDING"
+  }
+ ],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: a0ac5640c58c2dd6e23d77132e7bd97f82045649 -->\nAgent: h1 · rev-x\nFindings: 0 BLOCKER, 2 SHOULD-FIX, 1 NIT (inline)\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}

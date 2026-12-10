@@ -1,0 +1,39 @@
+{
+ "number": 214,
+ "title": "fix: case 214",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-08T22:00:00Z",
+ "labels": [],
+ "headRefOid": "cc867feaa1b7cf25008a1379ee841faedc34bb52",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w214 · dev-a",
+ "files": [
+  {
+   "path": "crates/motion/a.rs"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: 9312956de9442c17429560ce408f490485c78cce -->\nAgent: h1 · rev-x\nFindings: 0 BLOCKER, 0 SHOULD-FIX, 0 NIT\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-07T10:00:00Z"
+  },
+  {
+   "author": {
+    "login": "rev-y"
+   },
+   "body": "<!-- pr-reviewer: cc867feaa1b7cf25008a1379ee841faedc34bb52 -->\nAgent: h2 · rev-y\nVerdict: clean. 0 BLOCKER, 0 SHOULD-FIX, 0 NIT.\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}
