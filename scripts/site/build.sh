@@ -10,7 +10,8 @@ root=$(cd "$here/../.." && pwd)
 out=${1:-$root/target/site}
 cd "$root"
 
-# The browser pages: nc-lint, the formulas and machinability as WebAssembly.
+# The browser pages: nc-lint, the formulas and machinability as WebAssembly (and the machinability
+# example reports, below).
 sh crates/nclint-web/build.sh "$root/target/nclint-web"
 sh crates/formulas-web/build.sh "$root/target/formulas-web"
 sh crates/machinability-web/build.sh "$root/target/machinability-web"
@@ -28,4 +29,10 @@ python3 -I "$here/build_site.py" --out "$out" --gh "$gh_json" --live "nclint-web
   --live "formulas-web=$root/target/formulas-web" --live "machinability=$root/target/machinability-web" --commit "$commit"
 # The support-tiers page (CamCraftLabs#39) in its evaluation-site form: <out>/support/.
 python3 -I support/build_page.py --site "$out/support" --commit "$commit"
+# The example reports of machinability (CamCraftLabs#256): one page per SolidCraft test part and an
+# index, in <out>/machinability/examples/, made again with the CLI of this commit (so they follow the
+# rules) and deployed with the machinability folder.
+cargo build -p machinability --release --locked
+python3 -I "$here/machinability_examples.py" --out "$out/machinability/examples" \
+  --cli "$root/target/release/machinability" --commit "$commit"
 python3 -I "$here/check_site.py" "$out"
