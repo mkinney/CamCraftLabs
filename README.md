@@ -160,6 +160,8 @@ In the browser: `sh crates/machinability-web/build.sh` builds a static page (Web
 
 Rules, settings, score and test parts: [`docs/machinability.md`](docs/machinability.md).
 
+The SolidCraft plugin (CamCraftLabs#220) is released from its own repository, `mkinney/solidcraft-machinability`, so that SolidCraft offers its updates on the plugin card (CamCraftLabs#222). `crates/plugin-release` makes the release zip and checks the published release the way SolidCraft reads it; `release/solidcraft-machinability/` holds that repository's files and the dry run. Steps: [docs/machinability-plugin-release.md](docs/machinability-plugin-release.md).
+
 Rules can also be generated from verified `ncfacts` claims (CamCraftLabs#8, #125): `nc-lint gen rules/generated/spec/<control>.toml > rules/generated/<control>.toml` writes them, each rule keeps the claims it comes from, and `nc-lint drift --rules rules/generated/<control>.toml` fails when a claim is gone or changed. The generated sets now cover all 140 rules of the 11 controls; the former hand-written files remain as empty pointers. See `docs/decisions/8-rules-from-ncfacts*.md` and `docs/decisions/125-generated-sets-beyond-pilot.md`.
 
 ### ncfacts
@@ -338,9 +340,10 @@ Attachments are downloaded only from Discord's own hosts (`cdn.discordapp.com`, 
 cargo run -p discord-bot -- commands > commands.json            # the registration JSON, checked against Discord's limits (nothing is sent to Discord)
 DISCORD_PUBLIC_KEY=<64 hex characters> cargo run -p discord-bot -- serve --root .   # 127.0.0.1:8787, POST /interactions
 cargo run -p discord-bot -- preflight https://<host>/interactions   # the endpoint refuses unsigned and wrongly signed pings (401)
+cargo run -p discord-bot -- rehearse --root .                       # every command over HTTP on 127.0.0.1, fake Discord servers, prints the run record
 ```
 
-`commands` refuses to print a list that Discord would reject (name, description and choice lengths, at most 25 options and choices, required options first). `preflight` sends two pings that must be refused, as Discord does before it accepts an endpoint URL; it needs no key.
+`commands` refuses to print a list that Discord would reject (name, description and choice lengths, at most 25 options and choices, required options first). `preflight` sends two pings that must be refused, as Discord does before it accepts an endpoint URL; it needs no key. `rehearse` runs the test-server steps on the host without Discord: the real endpoint, downloader, queue and follow-up, with a fake Discord CDN and API on 127.0.0.1 and a signing key that exists only in that process. It runs the preflight, a signed ping, one request per registered command (both forms of `/support`) and the three refusals, then prints the record in the form of the guide's step 7, with links shown as `<link>`. It stops with an error if a registered command has no request in it. It is a rehearsal, not the test-server run.
 
 The `serve` command makes two kinds of outgoing HTTPS call: the attachment download and the follow-up edit of a "working" answer (`discord.com`, with the interaction token of that request, valid 15 minutes). It reads no other secret. `/machinability` runs the STEP reader as `docker run camcraftlabs-step-reader` (or the program named in `MACHINABILITY_READER`); see the [machinability](#machinability) section.
 

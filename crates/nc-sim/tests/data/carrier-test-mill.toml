@@ -1,0 +1,81 @@
+# Test machine for nc-sim's collision carriers (CamCraftLabs#121). NOT a real machine:
+# a bed mill whose table carries X and Y, so the column and enclosure move with the
+# spindle in X and Y and the head moves with it in X, Y and Z. The boxes and the tool
+# envelope are test fixtures, so no manual fact is claimed.
+name = "carrier test mill"
+control = "tormach-pathpilot"
+kind = "mill"
+units = "inch"
+source = "test fixture for nc-sim's collision carrier tests; not a real machine"
+
+[travel]
+x = 100.0
+y = 100.0
+z = 100.0
+
+[spindle]
+min_rpm = 100.0
+max_rpm = 10000.0
+
+[feed]
+max_per_min = 600.0
+
+[changer]
+pockets = 10
+
+[cycles]
+peck_clearance = 0.01
+
+# Fixed in the program frame: the table top at Z0.
+[geometry.table]
+source = "test fixture: table top at Z0, 20 x 20 in"
+basis = "calibration"
+x_min = -10.0
+x_max = 10.0
+y_min = -10.0
+y_max = 10.0
+z_min = -2.0
+z_max = 0.0
+
+# X and Y from the spindle axis, Z from the spindle nose.
+[geometry.head]
+source = "test fixture: head 4 x 4 in around the spindle, from the nose up"
+basis = "calibration"
+moves_with = "spindle"
+x_min = -2.0
+x_max = 2.0
+y_min = -2.0
+y_max = 2.0
+z_min = 0.0
+z_max = 3.0
+
+# X and Y from the spindle axis, Z in the program frame.
+[geometry.column]
+source = "test fixture: column face 12 in behind the spindle axis"
+basis = "calibration"
+moves_with = "spindle_xy"
+x_min = -3.0
+x_max = 3.0
+y_min = 12.0
+y_max = 14.0
+z_min = -5.0
+z_max = 20.0
+
+[geometry.enclosure]
+source = "test fixture: enclosure wall 25 in to the +X side of the spindle axis"
+basis = "calibration"
+moves_with = "spindle_xy"
+x_min = 25.0
+x_max = 26.0
+y_min = -20.0
+y_max = 20.0
+z_min = -5.0
+z_max = 20.0
+
+[collision]
+source = "test fixture: 0.25 in tool, 1 in long; 0.75 in holder, 1 in long"
+basis = "calibration"
+diameter = 0.25
+length = 1.0
+holder_diameter = 0.75
+holder_length = 1.0
