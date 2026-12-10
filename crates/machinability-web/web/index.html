@@ -65,7 +65,14 @@ Coming: thread and hole data taken from the design instead of typed in.
 <input id="radius" type="number" min="0.05" max="100" step="0.05" value="1">
 <label for="stock">Stock size X, Y, Z in mm (optional)</label>
 <input id="stock" type="text" inputmode="decimal" placeholder="for example 80, 50, 40">
-<label for="travel">Machine travel X, Y, Z in mm (optional)</label>
+<label for="machine-find">Machine (optional): type to search, or choose the maker and then the model</label>
+<div class="machine-picker">
+<input id="machine-find" type="search" placeholder="for example 770 or Shapeoko" autocomplete="off" aria-describedby="machine-info">
+<select id="maker" aria-label="Maker"><option value="">Any maker</option></select>
+<select id="machine" aria-label="Model"><option value="">None: type the travel below</option></select>
+</div>
+<p id="machine-info" class="hint" aria-live="polite"></p>
+<label for="travel">Machine travel X, Y, Z in mm (optional; a picked machine fills it, and you can change it)</label>
 <input id="travel" type="text" inputmode="decimal" placeholder="for example 300, 200, 150">
 <label for="threads">Threads (optional; a STEP file has none): SPEC:DEPTH or SPEC:DEPTH:HOLE_DEPTH in mm, one per line</label>
 <textarea id="threads" rows="2" placeholder="for example M6x1:12:16"></textarea>
@@ -107,8 +114,15 @@ Coming: thread and hole data taken from the design instead of typed in.
 <button id="all" type="button">All</button>
 <button id="clear" type="button" disabled>Clear</button>
 </div>
+<div id="view-buttons" class="view-buttons" role="toolbar" aria-label="Boxes in the 3D view" hidden>
+<button id="show-envelope" type="button" aria-pressed="true" hidden>Envelope</button>
+<button id="show-stock" type="button" aria-pressed="true" hidden>Stock</button>
+</div>
+<div class="stage">
 <canvas id="view" aria-label="3D view of the part; marked faces are coloured by the worst shown finding on them"></canvas>
-<p class="hint"><span class="sw selected"></span> faces of the chosen finding. A kind that is off hides its findings and its colours. Faces without a colour are see-through. Drag to turn, wheel to zoom, double-click to reset.</p>
+<div id="box-labels" class="box-labels" aria-hidden="true"></div>
+</div>
+<p class="hint"><span class="sw selected"></span> faces of the chosen finding. A kind that is off hides its findings and its colours. Faces without a colour are see-through. Drag to turn, wheel to zoom, double-click to reset. Envelope: the machine travel around the part, Stock: the stock size (when you give them); an axis the part is longer on, as it lies in the file, is in <span class="sw will_fail"></span> the colour of "cannot be made as designed".</p>
 </section>
 
 <section id="list" class="list">
@@ -127,7 +141,7 @@ Coming: thread and hole data taken from the design instead of typed in.
 <footer>
 <p><strong>Findings are advice, not a guarantee.</strong> A part with no findings can still be hard to make, and a finding can be wrong for your shop. The limits are rules of thumb; each one names its source.</p>
 <p>Not affiliated with any CAD, CAM or design-for-manufacturing vendor.</p>
-<p><strong>Provenance.</strong> The rules are our own words from public machining handbooks, each with its source. Nothing comes from the code, rules or output of other CAD, CAM or design-for-manufacturing software. The STEP reader is the open-source monstertruck-io crate (Apache License 2.0) and the triangulation is the spade crate (MIT or Apache License 2.0). The page is part of <a href="https://github.com/mkinney/CamCraftLabs" rel="noopener noreferrer">CamCraftLabs</a>, utilities for <a href="https://github.com/NeoTech/Camcraft" rel="noopener noreferrer">CamCraft</a>, under the Apache License 2.0.</p>
+<p><strong>Provenance.</strong> The rules are our own words from public machining handbooks, each with its source. Nothing comes from the code, rules or output of other CAD, CAM or design-for-manufacturing software. The machine travel of the picker comes from the makers' published specifications, each with its source and the date it was read (<a href="https://github.com/mkinney/CamCraftLabs/blob/main/data/machinability/machines.json" rel="noopener noreferrer">machines.json</a>); check it against your own machine. The STEP reader is the open-source monstertruck-io crate (Apache License 2.0) and the triangulation is the spade crate (MIT or Apache License 2.0). The page is part of <a href="https://github.com/mkinney/CamCraftLabs" rel="noopener noreferrer">CamCraftLabs</a>, utilities for <a href="https://github.com/NeoTech/Camcraft" rel="noopener noreferrer">CamCraft</a>, under the Apache License 2.0.</p>
 </footer>
 </main>
 <script type="module" src="app.js"></script>

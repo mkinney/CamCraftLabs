@@ -66,5 +66,11 @@ export async function load(wasmBytesOrResponse) {
     // (src/fixweb.rs). Returns what `analyze` returns for the changed part, with `step` (its
     // text) and `outcome` (the findings gone, kept and new), or {ok: false, error}.
     fix: (name, step, request) => call("fix", name, request, step),
+    // The machines of the picker (CamCraftLabs#276): {ok, machines: [{id, maker, model, kind,
+    // travel_mm, units, published, source, read, note}]}.
+    machines: () => {
+      const len = x.machines();
+      return JSON.parse(decoder.decode(new Uint8Array(x.memory.buffer, x.output_ptr(), len)));
+    },
   };
 }

@@ -41,6 +41,12 @@
   --sev-chosen: #f0e442;
   --pic-bg: #ffffff;
   --pic-line: #555555;
+  /* The Envelope and Stock boxes on the view (CamCraftLabs#276): the view is dark in both sets,
+     so the box lines and their labels keep one light-on-dark set. */
+  --box-envelope: #d0d0d0;
+  --box-stock: #8ab4ff;
+  --box-over: #ff9a4d;
+  --box-label-bg: rgba(22, 22, 22, 0.8);
 }
 /* The dark set, twice: for Auto under a dark system setting, and for the Dark choice. */
 @media (prefers-color-scheme: dark) {
@@ -205,3 +211,18 @@ main > :not(.workspace), footer { max-width: 56rem; }
 #fix label { display: block; margin-top: 0.5rem; }
 #fix-lines .gone { color: var(--gone); }
 footer { border-top: 1px solid var(--border); margin-top: 2rem; font-size: 0.9rem; color: var(--muted); }
+/* The machine picker and the Envelope and Stock boxes of the 3D view (CamCraftLabs#276). */
+.machine-picker { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.machine-picker input { flex: 1 1 12rem; }
+.machine-picker select { max-width: 100%; }
+#machine-info { margin: 0.25rem 0 0; }
+.view-buttons { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 0.5rem; font-size: 0.9rem; }
+.view-buttons[hidden], .view-buttons button[hidden] { display: none; }
+.view-buttons button { padding: 0.2rem 0.6rem; border: 1px solid var(--field-border); border-radius: 4px; background: var(--card); color: inherit; }
+/* A box that is off: struck through in the muted colour, like the legend (no opacity, keeps 4.5:1). */
+.view-buttons button[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; background: transparent; }
+.stage { position: relative; }
+.box-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.box-label { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: 0.75rem; padding: 0 0.25rem; border-radius: 3px; background: var(--box-label-bg); color: var(--box-envelope); }
+.box-label.stock { color: var(--box-stock); }
+.box-label.over { color: var(--box-over); font-weight: 700; }

@@ -56,6 +56,12 @@ pub extern "C" fn fix(name_len: usize, request_len: usize, step_len: usize) -> u
     call(name_len, request_len, step_len, fix_json)
 }
 
+/// Puts the machine list of the picker (JSON) at `output_ptr()`; returns its length.
+#[unsafe(no_mangle)]
+pub extern "C" fn machines() -> usize {
+    set_output(crate::report::machines_json())
+}
+
 fn call(
     name_len: usize,
     options_len: usize,

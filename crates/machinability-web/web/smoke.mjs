@@ -13,6 +13,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { startServer } from "../../nclint-web/web/smoke-server.mjs";
 import { close, connect, findChrome, launch, sleep } from "./chrome.mjs";
+import { checkBoxes } from "./smoke-boxes.mjs";
 import { checkLayout, checkList } from "./smoke-list.mjs";
 // Test parts of the repository for the drop and choose tests (CamCraftLabs#260).
 const DATA = resolve(dirname(fileURLToPath(import.meta.url)), "../../../data/machinability");
@@ -227,11 +228,15 @@ async function main() {
     assert.ok(after.shown && after.href.startsWith("blob:") && after.download === "sharp_corner-fixed.step", JSON.stringify(after));
     assert.equal(after.gone, 4);
 
+    // The machine picker and the Envelope and Stock boxes (CamCraftLabs#276).
+    const boxes = await checkBoxes(evaluate, until, "sharp_corner-fixed.step");
+
     assert.equal(errors.length, 0, `the console must stay clean:\n  ${errors.join("\n  ")}`);
     console.log(`browser: headless; ${done}; ${page.score}; ${page.setups.split(".")[0]}; view: ${page.triangles} triangles, ${selected} face(s) marked by the first finding`);
     console.log(`list: filters, Clear and up/down pass; view height ${heights.wide} px beside the list (1280x800), ${heights.narrow} px on top (390x800)`);
     console.log(`drops (target part: findings): ${drops.join("; ")}; not-STEP drop: message; same file chosen twice: checked twice`);
     console.log(`Apply fix: ${fixed} ${after.score}; download ${after.download}`);
+    console.log(boxes);
     console.log("smoke test passed");
   } finally {
     clearTimeout(watchdog);

@@ -22,7 +22,25 @@ A `.json` file in the reader form (`data/machinability/parts/*.brep.json`) is an
 
 A SolidCraft design (`.solidcraft` or `.sc`) is read through SolidCraft headless: the program runs `solidcraft-cli run <design> --out <temp>.step` as a separate program (nothing of SolidCraft is read, traced or linked) and sends the STEP it writes to the STEP reader; the temp files are removed before the call returns. `MACHINABILITY_SOLIDCRAFT` replaces the command, as `MACHINABILITY_READER` does; a design that cannot be read gives one error naming that variable, and the failure error keeps the temp paths out of it. The command scripts of the test parts (`tools/solidcraft-parts/*.json`) go the same way, and the designs saved from them are in `tools/solidcraft-parts/designs/`. The Discord bot `/machinability` does not run uploaded designs yet: its host keeps the memory-only rule of decision 44, and the follow-up needs the owner's call. Decisions: [decisions/33-solidcraft-input.md](decisions/33-solidcraft-input.md).
 
-MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?, material?, threads?)` returns: `score`, `verdict`, `setups`, `setup_directions`, `deductions`, `report` (the findings) and `marks` (the faces and the point of each finding, in the same order, for a picture).
+MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?, machine?, material?, threads?)` returns: `score`, `verdict`, `setups`, `setup_directions`, `deductions`, `report` (the findings) and `marks` (the faces and the point of each finding, in the same order, for a picture).
+
+## Machines
+
+Pick the machine by maker and model instead of typing its travel (CamCraftLabs#276). The list is `data/machinability/machines.json`: 44 mills and routers (Tormach, Haas, DN Solutions, EMCO, Fehlmann, Mikron, Carbide 3D, Inventables, Sienci, Makera, Ooznest, SainSmart), each with its X, Y and Z stroke in mm, the figures and units the maker publishes, the source and the date it was read, and a note where the source is weak (a reseller listing, a page that was not fetched directly, makers' pages that disagree). Decisions: [decisions/276-machine-travel.md](decisions/276-machine-travel.md).
+
+```sh
+target/release/machinability machines                     # all, with travel in mm and inches; --format json
+target/release/machinability machines 770                 # every word must be in the maker, model or id: the Tormach 770s
+target/release/machinability analyze part.step --machine tormach-770mx   # the machine's travel, as --travel
+```
+
+`--machine` takes an id, or words that match one machine (`--machine "pcnc 440"`); words that match several give the list of their ids. `--machine` and `--travel` together are refused. MCP: `analyze_part`, `render_findings` and `apply_fix` take `machine` (instead of `travel`), and the tool `list_machines(query?)` returns the list.
+
+The ids are CamCraft's machine file names (`assets/machines/*.mch`). Each file's travel (max minus min, `data/support/machines.toml`) was checked against the maker's stroke: `camcraft_check` is `same`, `half` (the file models the axis around home, so its span is twice the stroke; most files) or `differs` (the spec sheet is used). CamCraft files that are not mills (lathes, EDM, laser, the 1300PL plasma table), generic templates, and machines with no published travel are in `left_out`, each with the reason. Check the travel against your own machine: a machine can be an older version or have options.
+
+On the page, "Machine" has a search field, the maker and the model; picking one fills "Machine travel" (which stays editable) and shows the travel in mm and inches with its source. "None" empties the travel again unless you changed it.
+
+**Envelope and Stock in the 3D view.** When the travel is set (a picked machine or typed values), the view has an **Envelope** toggle, on when the travel is first set: the travel as a box outline around the part, with its X, Y and Z sizes labelled. The part sits in the middle of it (the page knows no setup position). An axis on which the part is longer than the travel is drawn in the colour of "cannot be made as designed", and its label gives the part's length. Choosing the MACH-TRAVEL finding marks the box in yellow and turns it on. With a stock size, a **Stock** toggle draws the stock box the same way (MACH-STOCK marks it). The axes are those of the part as it lies in the file; MACH-TRAVEL and MACH-STOCK also try the part turned, so an axis can be marked while the part fits when turned (no finding then). The colours follow the light or dark system theme.
 
 ## Apply fix
 
@@ -98,7 +116,7 @@ When an item starts to work, its "coming" goes from the note on the page (`crate
 | max_hole_ratio | 3 | hole depth to diameter (Bralla 2nd ed. pp. 4.47, 4.50; Machinery's Handbook 29th ed. p. 1064; CamCraftLabs#190) |
 | spacing | 1.0 mm | sample grid on the surface |
 | machine_stock_faces | false | the faces of the stock block (planar, on the bounding box) need no tool |
-| stock, travel | none | part must fit, in some orientation |
+| stock, travel | none | part must fit, in some orientation; `--machine` sets the travel of a listed machine (see Machines) |
 | material | `aluminum-6061` | work material, from `data/machinability/materials.json` (`--material`); sets the score factor and may make `min_wall` and `max_hole_ratio` stricter (see below) |
 | min_grip | 3.0 mm | height a vise jaw needs to hold the part (MACH-THIN-PART), and the side of the square two clamp faces must share (MACH-CLAMP) |
 | threads | none | threads the part needs, as `SPEC:DEPTH[:HOLE_DEPTH]` in mm (`--thread`, repeatable): `M6x1:12:16`, `1/4-20 UNC:10`, `#10-32:8`, `1/8-27 NPT:10`, `M8x1 LH:10`. A STEP file carries no thread data, so threads are named here; a hole depth makes it a blind hole |
