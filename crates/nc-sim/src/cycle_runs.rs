@@ -115,15 +115,29 @@ pub fn difference(sim: Option<f64>, measured: Option<f64>, tolerance: f64) -> Op
     })
 }
 
+/// The programs of the lane, as `expected.toml` lists them (file names).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct LanePrograms {
+    /// Programs marked `air = true`.
+    pub air: BTreeSet<String>,
+    /// Programs marked `air = false` (they cut a part).
+    pub part: BTreeSet<String>,
+}
+
 /// The file names that `expected.toml` marks as air cuts (`air = true`).
 pub fn air_cut_programs(expected_toml: &str) -> Result<BTreeSet<String>, String> {
+    lane_programs(expected_toml).map(|l| l.air)
+}
+
+/// Every `[[program]]` of `expected.toml`, split by its `air` flag.
+pub fn lane_programs(expected_toml: &str) -> Result<LanePrograms, String> {
     let value: toml::Value =
         toml::from_str(expected_toml).map_err(|e| format!("expected.toml: {e}"))?;
     let programs = value
         .get("program")
         .and_then(toml::Value::as_array)
         .ok_or("expected.toml has no [[program]] tables")?;
-    let mut air = BTreeSet::new();
+    let mut lane = LanePrograms::default();
     for p in programs {
         let file = p
             .get("file")
@@ -133,19 +147,23 @@ pub fn air_cut_programs(expected_toml: &str) -> Result<BTreeSet<String>, String>
             .get("air")
             .and_then(toml::Value::as_bool)
             .ok_or(format!("expected.toml: {file} has no air = true or false"))?;
-        if is_air {
-            air.insert(file.to_string());
-        }
+        let set = if is_air {
+            &mut lane.air
+        } else {
+            &mut lane.part
+        };
+        set.insert(file.to_string());
     }
-    Ok(air)
+    Ok(lane)
 }
 
 /// Checks every real air-cut record in `records`. Program paths in a record are read
-/// from `root` (the repository root). A record that does not parse is an error.
+/// from `root` (the repository root). A record that does not parse, or a real record of a
+/// program that `lane` does not list (so it is not known to be an air cut), is an error.
 pub fn check(
     root: &Path,
     records: &Path,
-    air: &BTreeSet<String>,
+    lane: &LanePrograms,
     rules: &Rules,
     machine: &Machine,
 ) -> Result<RunChecks, String> {
@@ -169,9 +187,16 @@ pub fn check(
         let file = Path::new(&record.program)
             .file_name()
             .map_or(String::new(), |n| n.to_string_lossy().to_string());
-        if !air.contains(&file) {
+        if lane.part.contains(&file) {
             out.not_air += 1;
             continue;
+        }
+        if !lane.air.contains(&file) {
+            return Err(format!(
+                "{name}: program `{}` is not a [[program]] of expected.toml, so it is not \
+                 known to be an air cut or a part; add it there or fix the record",
+                record.program
+            ));
         }
         let program = root.join(&record.program);
         let source = std::fs::read_to_string(&program)

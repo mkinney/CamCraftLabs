@@ -15,10 +15,14 @@ fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-fn air_cut_programs() -> BTreeSet<String> {
+fn lane_programs() -> cycle_runs::LanePrograms {
     let text = std::fs::read_to_string(root().join("lane/nc-sim-machine/expected.toml"))
         .expect("expected.toml");
-    cycle_runs::air_cut_programs(&text).expect("expected.toml parses")
+    cycle_runs::lane_programs(&text).expect("expected.toml parses")
+}
+
+fn air_cut_programs() -> BTreeSet<String> {
+    lane_programs().air
 }
 
 #[test]
@@ -52,7 +56,7 @@ fn each_real_air_cut_record_is_compared_within_the_stated_tolerance() {
     let checks = cycle_runs::check(
         &root(),
         &root().join("data/machine-runs/tormach-770mx"),
-        &air_cut_programs(),
+        &lane_programs(),
         &rules,
         &machine,
     )
@@ -141,11 +145,11 @@ fn estimate() -> f64 {
 fn check_repo(repo: &Path, machine: &Machine, rules: &Rules) -> cycle_runs::RunChecks {
     let expected =
         std::fs::read_to_string(repo.join("lane/nc-sim-machine/expected.toml")).expect("expected");
-    let air = cycle_runs::air_cut_programs(&expected).expect("air");
+    let lane = cycle_runs::lane_programs(&expected).expect("lane");
     cycle_runs::check(
         repo,
         &repo.join("data/machine-runs/test-mill"),
-        &air,
+        &lane,
         rules,
         machine,
     )
@@ -240,7 +244,7 @@ fn on_a_machine_with_no_accelerations_a_real_run_fails_and_names_the_missing_val
 fn a_record_that_does_not_parse_is_an_error_with_its_name() {
     let repo = fake_repo("bad", &[("bad.toml", "date = \"x\"\n".to_string())]);
     let (rules, machine) = test_mill();
-    let expected = cycle_runs::air_cut_programs(EXPECTED).expect("air");
+    let expected = cycle_runs::lane_programs(EXPECTED).expect("lane");
     let e = cycle_runs::check(
         &repo,
         &repo.join("data/machine-runs/test-mill"),
@@ -251,6 +255,56 @@ fn a_record_that_does_not_parse_is_an_error_with_its_name() {
     .expect_err("a broken record");
     assert!(e.starts_with("bad.toml"), "{e}");
     let _ = std::fs::remove_dir_all(&repo);
+}
+
+// CamCraftLabs#178 done-means 1 says "each air-cut record": a real record of a program
+// that expected.toml does not list must not be skipped as if it cut a part.
+#[test]
+fn a_real_record_of_a_program_expected_toml_does_not_list_is_an_error_not_skipped() {
+    let repo = fake_repo(
+        "unlisted",
+        &[("a.toml", record("04-unlisted.nc", Some(1.0), false))],
+    );
+    std::fs::write(repo.join("lane/nc-sim-machine/04-unlisted.nc"), AIR).expect("program");
+    let (rules, machine) = test_mill();
+    let lane = cycle_runs::lane_programs(EXPECTED).expect("lane");
+    assert!(lane.part.contains("03-part.nc") && !lane.air.contains("03-part.nc"));
+    let e = cycle_runs::check(
+        &repo,
+        &repo.join("data/machine-runs/test-mill"),
+        &lane,
+        &rules,
+        &machine,
+    )
+    .expect_err("an unlisted program");
+    assert!(
+        e.starts_with("a.toml") && e.contains("04-unlisted.nc") && e.contains("expected.toml"),
+        "{e}"
+    );
+    // A sample of an unlisted program is still only a format example.
+    let sample = fake_repo(
+        "unlisted-sample",
+        &[("a.toml", record("04-unlisted.nc", Some(1.0), true))],
+    );
+    let ok = cycle_runs::check(
+        &sample,
+        &sample.join("data/machine-runs/test-mill"),
+        &lane,
+        &rules,
+        &machine,
+    )
+    .expect("a sample is skipped");
+    assert_eq!(ok.samples, 1);
+    let out = runs_cli(&repo);
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert_ne!(
+        out.status.code(),
+        Some(0),
+        "the command does not pass: {err}"
+    );
+    assert!(err.contains("04-unlisted.nc"), "{err}");
+    let _ = std::fs::remove_dir_all(&repo);
+    let _ = std::fs::remove_dir_all(&sample);
 }
 
 fn runs_cli(repo: &Path) -> std::process::Output {
@@ -315,7 +369,7 @@ fn the_runs_command_reads_the_770mx_records_by_default() {
     let checks = cycle_runs::check(
         &root(),
         &root().join("data/machine-runs/tormach-770mx"),
-        &air_cut_programs(),
+        &lane_programs(),
         &rules,
         &machine,
     )
