@@ -39,17 +39,23 @@ the cards here and runs the test. It stops before it starts anything when
 containers named `labs-clcheck-ocl` or `labs-clcheck-cam` are already on the
 docker host (another run), and it always takes down the containers it
 started, also when a step fails. A PR whose log has no
-`cl-check report written` stops the run. Steps 1 and 5 and the commit stay
-with you. A session that runs it needs permission for that one command
-(it calls docker, gh, cargo and record-set.sh).
+`cl-check report written` stops the run, and so does a PR whose card is not
+at the head the containers came up at (pushed during the run). It copies only
+this run's cards (`pr-N/<head>`), never an earlier run's card left in
+`<out-dir>`, and runs the test with `REAL_RUN_REQUIRE_CARDS=1`, so an empty
+set fails. Steps 1 and 5 and the commit stay with you; for step 5, look at the
+copied cards: `review-tui crates/review-tui/tests/fixtures/real-run`. A session
+that runs it needs permission for that one command (it calls docker, gh, cargo
+and record-set.sh).
 
 ### Step by step
 
 1. Pick waiting PRs that change catalog programs of the cl-check cases
    (`pilot/clcheck/cases.toml`: `3d/rough-finish`, `3d/rest`,
    `multiaxis/indexed`, `multiaxis/wrapped`). On 2026-12-10,
-   NeoTech/Camcraft#6381 was open and changed the projects of `3d/rest` and
-   `3d/rough-finish`; check that a PR is still OPEN before you record it.
+   NeoTech/Camcraft#6381 was open and changed the projects of `3d/rest`,
+   `3d/rough-finish` and `multiaxis/wrapped`; check that a PR is still OPEN
+   before you record it.
 2. Start the containers at the head commit of the PR (the cases read their
    part meshes from the containers' own CamCraft clone):
 
@@ -79,18 +85,21 @@ with you. A session that runs it needs permission for that one command
 6. Copy the cards here and run the test:
 
    ```sh
-   cp -R <out-dir>/cards/. crates/review-tui/tests/fixtures/real-run/
-   cargo test -p review-tui --test real_run
+   cp -R <out-dir>/cards/pr-<N>/<head> crates/review-tui/tests/fixtures/real-run/pr-<N>/
+   REAL_RUN_REQUIRE_CARDS=1 cargo test -p review-tui --test real_run -- --nocapture
    ```
 
+   Copy only the cards of this run (a fresh `<out-dir>` is simplest).
    Commit only `card.json`, its diffs and its `plots/` and `images/` PNGs;
-   nothing of `<out-dir>/work`. The test prints how many cards it accepted:
-   it must be more than zero.
+   nothing of `<out-dir>/work`. With `REAL_RUN_REQUIRE_CARDS=1` the test fails
+   when the folder has no card; `--nocapture` shows how many it accepted.
 
 Several runs on one docker host: the container names are fixed in
-`containers.sh` and in the `[harness]` table of `cases.toml`. If another run
-already has containers by those names, wait for it, or use a copy of both
-with other names and point `RECORD_CLCHECK_CASES` at the copied cases file.
+`containers.sh` and in the `[harness]` table of `cases.toml`. To see whether
+another run is up: `docker ps -a --filter name=labs-clcheck`. If it is, wait
+for it, or use a copy of both with other names (the two containers and the
+volume `labs-clcheck-w`) and point `RECORD_CLCHECK_CASES` at the copied cases
+file.
 
 ## The look in the terminals
 

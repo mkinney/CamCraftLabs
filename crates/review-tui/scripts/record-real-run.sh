@@ -22,6 +22,10 @@
 # - The containers it brought up go down when it ends, also on an error.
 # - A PR whose cl-check did not write a report stops the run: its card would
 #   keep cl-check `not-run`, which the test refuses.
+# - A PR whose card is not at the head the containers came up at (pushed
+#   during the run) stops the run.
+# - Only this run's cards (pr-N/<head>) are copied, and the test then fails
+#   on an empty set (REAL_RUN_REQUIRE_CARDS=1).
 #
 # What it leaves to a person: the look in kitty, WezTerm and iTerm2 (README of
 # tests/fixtures/real-run), and the commit.
@@ -78,6 +82,7 @@ down() {
 trap down EXIT
 
 mkdir -p "$out/work"
+recorded=
 for pr in "$@"; do
   gate=$(gh pr view "$pr" --repo "$repo" --json state,headRefOid --jq '"\(.state) \(.headRefOid)"')
   state=${gate%% *}
@@ -92,21 +97,29 @@ for pr in "$@"; do
   echo "real-run: PR $pr: containers up at $head"
   sh "$containers" up "$dhost" "$head"
   log=$out/work/real-run-$pr.log
+  # An earlier run's card of this PR must not stand in for this run's.
+  rm -rf "$out/cards/pr-$pr"
   RECORD_CLCHECK_HOST=$clhost bash "$record" "$clone" origin origin/main "$out" "$pr" 2>&1 | tee "$log"
   if ! grep -q "record: PR $pr cl-check report written" "$log"; then
     echo "real-run: PR $pr: cl-check wrote no report; its card would keep cl-check not-run (log: $log)" >&2
     exit 1
   fi
+  # The card must be of the head the containers came up at: a PR pushed in
+  # between would pair a new card with cl-check on the old head's meshes.
+  if [ ! -f "$out/cards/pr-$pr/$head/card.json" ]; then
+    echo "real-run: PR $pr: no card at $head, the head the containers used (pushed during the run?); record it again" >&2
+    exit 1
+  fi
+  recorded="$recorded pr-$pr/$head"
 done
 down
 
-cards=$(find "$out/cards" -name card.json 2>/dev/null | wc -l | tr -d ' ')
-if [ "$cards" = 0 ]; then
-  echo "real-run: no card under $out/cards" >&2
-  exit 1
-fi
-mkdir -p "$fixtures"
-cp -R "$out/cards/." "$fixtures/"
-echo "real-run: $cards card(s) copied to $fixtures"
-(cd "$repo_root" && cargo test -q -p review-tui --test real_run -- --nocapture every_committed_real_run_card_is_accepted)
-echo "real-run: done. Look at the cards in kitty, WezTerm and iTerm2 (README of $fixtures), then commit them."
+# Only this run's cards go in: never a stale card from an earlier run into
+# the same <out-dir>.
+for c in $recorded; do
+  mkdir -p "$fixtures/${c%/*}"
+  cp -R "$out/cards/$c" "$fixtures/${c%/*}/"
+done
+echo "real-run: $# card(s) copied to $fixtures"
+(cd "$repo_root" && REAL_RUN_REQUIRE_CARDS=1 cargo test -q -p review-tui --test real_run -- --nocapture every_committed_real_run_card_is_accepted)
+echo "real-run: done. Look at the cards in $fixtures in kitty, WezTerm and iTerm2 (README there), then commit them."
