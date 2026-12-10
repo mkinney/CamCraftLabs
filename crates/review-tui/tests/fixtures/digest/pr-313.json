@@ -1,0 +1,31 @@
+{
+ "number": 313,
+ "title": "fix: case 313",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-08T01:00:00Z",
+ "labels": [],
+ "headRefOid": "42e8be125fcf528ba6cbfbf98ca17f43400eccd1",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w313 · dev-a",
+ "files": [
+  {
+   "path": ".github/workflows/x.yml"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: 42e8be125fcf528ba6cbfbf98ca17f43400eccd1 -->\nAgent: h1 · rev-x\n**Verdict: Ready to merge** (outside PR under the safety floor: the maintainer decides). 0 BLOCKER, 1 SHOULD-FIX, 0 NIT.\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}

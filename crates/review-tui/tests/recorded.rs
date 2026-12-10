@@ -53,6 +53,15 @@ fn the_recorded_real_pr_set_loads_and_signs_by_exact_head() {
     let prs: Vec<u64> = a.visible().iter().map(|e| e.card.pr).collect();
     assert_eq!(prs, vec![5896, 6055, 6071]);
     assert!(a.visible().iter().all(|e| e.card.risk == Risk::A));
+    // The set was recorded before the digest queue (CamCraftLabs#180): its
+    // cards keep no digest inputs, so none leaves the queue and none gets a
+    // mark; the order stays the recording's.
+    assert!(a.left.is_empty());
+    assert!(
+        a.visible()
+            .iter()
+            .all(|e| matches!(e.queue, review_tui::digest::Queue::Unread(_)))
+    );
     let s = screen(&a);
     assert!(s.contains("#5896"), "{s}");
     // Every card is for one exact head, over its own merge-base, and the sign

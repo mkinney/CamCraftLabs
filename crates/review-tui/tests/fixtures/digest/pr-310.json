@@ -1,0 +1,31 @@
+{
+ "number": 310,
+ "title": "fix: case 310",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-05T22:00:00Z",
+ "labels": [],
+ "headRefOid": "ac9d77ab9b4103b9eb2792a05319a6e844ad4f6b",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w310 · dev-a",
+ "files": [
+  {
+   "path": ".github/workflows/x.yml"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: ac9d77ab9b4103b9eb2792a05319a6e844ad4f6b -->\nAgent: h1 · rev-x\nCounted review of head `65a1bf30c735b1235ac5e1dde96916570f373833` (one commit on `main` `69bc6b5d2`; a trial merge with current `upstream/main` is clean).\n**Verdict: clean.** No BLOCKER, no SHOULD-FIX.\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}

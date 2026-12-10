@@ -1,0 +1,31 @@
+{
+ "number": 317,
+ "title": "fix: case 317",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-03T05:00:00Z",
+ "labels": [],
+ "headRefOid": "a6f00cfd3b408c49b791c28cf5dd4978d8a489fa",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w317 · dev-a",
+ "files": [
+  {
+   "path": ".github/workflows/x.yml"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: a6f00cfd3b408c49b791c28cf5dd4978d8a489fa -->\nAgent: h1 · rev-x\nNeeds changes before merge.\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}

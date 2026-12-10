@@ -2385,7 +2385,9 @@ version = "0.1.0"
 dependencies = [
  "ratatui",
  "review-card",
+ "serde",
  "serde_json",
+ "toml",
 ]
 
 [[package]]

@@ -1,0 +1,31 @@
+{
+ "number": 314,
+ "title": "fix: case 314",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-09T02:00:00Z",
+ "labels": [],
+ "headRefOid": "e1af3f0b50b7bb081a2eeda11b2e8922d33595c2",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w314 · dev-a",
+ "files": [
+  {
+   "path": ".github/workflows/x.yml"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: e1af3f0b50b7bb081a2eeda11b2e8922d33595c2 -->\nAgent: h1 · rev-x\n**Verdict: clean on my rows.** Findings: 0 BLOCKER, 1 SHOULD-FIX, 1 NIT (inline). No label set: the pre-check 6206974582 (alex-review5737) names two blockers on this head.\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}

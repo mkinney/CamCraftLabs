@@ -1,0 +1,40 @@
+{
+ "number": 209,
+ "title": "fix: case 209",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-03T17:00:00Z",
+ "labels": [],
+ "headRefOid": "e42bad179f4e430030c56927944c8a865b9be321",
+ "isDraft": false,
+ "mergeable": "CONFLICTING",
+ "body": "Agent: w209 · dev-a",
+ "files": [
+  {
+   "path": "crates/gcode/a.rs"
+  }
+ ],
+ "statusCheckRollup": [
+  {
+   "status": "COMPLETED",
+   "conclusion": "SUCCESS"
+  },
+  {
+   "status": "COMPLETED",
+   "conclusion": "FAILURE"
+  }
+ ],
+ "closingIssuesReferences": [],
+ "reviews": [],
+ "comments": [
+  {
+   "author": {
+    "login": "NeoTech"
+   },
+   "body": "Maintainer: #209 · e42bad179f4e430030c56927944c8a865b9be321 · build and review · \"go\" · 2026-12-09",
+   "createdAt": "2026-12-09T10:00:00Z",
+   "url": "https://github.com/NeoTech/Camcraft/pull/209#issuecomment-209001"
+  }
+ ]
+}

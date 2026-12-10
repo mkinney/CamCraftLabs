@@ -1,0 +1,26 @@
+{
+ "number": 227,
+ "title": "fix: case 227",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-03T11:00:00Z",
+ "labels": [
+  {
+   "name": "p1"
+  }
+ ],
+ "headRefOid": "57fb3103f853a84616db9f36613937a833605ccf",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w227 · dev-a",
+ "files": [
+  {
+   "path": "docs/h.md"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [],
+ "comments": []
+}

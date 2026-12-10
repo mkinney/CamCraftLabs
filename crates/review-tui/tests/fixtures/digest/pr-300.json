@@ -1,0 +1,31 @@
+{
+ "number": 300,
+ "title": "fix: case 300",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-04T12:00:00Z",
+ "labels": [],
+ "headRefOid": "3248c401fd469279242fcdd53731d5ea284462f8",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w300 · dev-a",
+ "files": [
+  {
+   "path": ".github/workflows/x.yml"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: 3248c401fd469279242fcdd53731d5ea284462f8 -->\nAgent: h1 · rev-x\nNot built - needs a maintainer look (not built: needs maintainer look at `.github/workflows/release.yml` and `xtask/tests/release_site_tests.rs` first). This is not a counted clean review.\nFindings: 0 BLOCKER, 0 SHOULD-FIX, 0 NIT (inline).\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}

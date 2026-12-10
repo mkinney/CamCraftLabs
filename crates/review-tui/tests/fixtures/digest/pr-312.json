@@ -1,0 +1,31 @@
+{
+ "number": 312,
+ "title": "fix: case 312",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-07T00:00:00Z",
+ "labels": [],
+ "headRefOid": "1531ccf9552384c8bbea5ad1342b6fc2d35b30f6",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w312 · dev-a",
+ "files": [
+  {
+   "path": ".github/workflows/x.yml"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: 1531ccf9552384c8bbea5ad1342b6fc2d35b30f6 -->\nAgent: h1 · rev-x\nVerdict: clean - 0 BLOCKER, 1 SHOULD-FIX, 1 NIT (inline). The BLOCKER of review 6207378084 on 9d8f88637 (later-region pass restart) is fixed on this head: mutation A turns both later-region pins red.\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}

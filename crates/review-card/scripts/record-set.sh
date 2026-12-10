@@ -10,7 +10,9 @@
 # with <main-ref> (the point the PR branched from), posts the catalog and
 # goldens at both with collect.sh, runs the camcraft-oracle harness at the
 # head and at the merge-base for the formula findings
-# (FORMULA_FINDINGS_JSON), reads the PR data with `gh pr view`, and builds
+# (FORMULA_FINDINGS_JSON), reads the PR data with `gh pr view` (with the diff,
+# the collaborators and the linked issues' labels for the review queue of
+# CamCraftLabs#180), and builds
 # the card with `review-card build` into <out-dir>/cards. The card's base is
 # the merge-base, so a card shows the PR's own change to the machine output,
 # not the changes that landed on main after the PR branched. A PR that moved
@@ -90,6 +92,14 @@ cli_of() {
   echo "$bindir/camcraft-cli"
 }
 
+# The accounts with push access, once for the set (CamCraftLabs#180): the
+# review queue counts a review and calls a PR "outside" by them. Reading them
+# needs push access to <repo>; without them each card stays unread in the queue.
+gh api --paginate "repos/$repo/collaborators" >"$work/collaborators.json" || {
+  echo "record: the collaborators of $repo could not be read; the cards stay unread in the review queue" >&2
+  rm -f "$work/collaborators.json"
+}
+
 main_sha=$(git -C "$clone" rev-parse "$main_ref")
 echo "record: CamCraft main $main_sha"
 
@@ -123,7 +133,21 @@ for pr in "$@"; do
     echo "record: PR $pr is $state, not OPEN: leave it and re-record the set without it" >&2
     exit 1
   fi
-  gh pr view "$pr" --repo "$repo" --json title,author,createdAt,labels,headRefOid,reviews,comments,statusCheckRollup >"$work/pr-$pr.json"
+  # The PR data of the card and of the review queue (CamCraftLabs#180): the
+  # fields that `coor digest` reads (review_card::stored::GH_FIELDS), the diff
+  # for its safety word test and the labels of each linked issue (for P1 and
+  # the priority). An input that cannot be read is left out: review-tui then
+  # reads the PR in doubt as `coor digest` does (diff: a safety PR; issue: P1).
+  # It needs a gh that knows `closingIssuesReferences` (coor digest needs the
+  # same); an older gh stops here with "Unknown JSON field".
+  gh pr view "$pr" --repo "$repo" --json number,title,author,createdAt,labels,headRefOid,isDraft,mergeable,body,files,statusCheckRollup,closingIssuesReferences,reviews,comments >"$work/pr-$pr.json"
+  gh pr diff "$pr" --repo "$repo" >"$work/pr-$pr.diff" || rm -f "$work/pr-$pr.diff"
+  : >"$work/issues-$pr.json"
+  linked=$(gh pr view "$pr" --repo "$repo" --json body,closingIssuesReferences --jq '[(.closingIssuesReferences[]? | select((.repository.owner.login + "/" + .repository.name) | ascii_downcase == "neotech/camcraft") | .number), (.body | scan("(?i)(?:fix|fixes|fixed|close|closes|closed|resolve|resolves|resolved|refs):?\\s+(?:NeoTech/Camcraft)?#([0-9]+)") | .[0] | tonumber)] | unique | .[]')
+  for n in $linked; do
+    gh issue view "$n" --repo "$repo" --json number,labels --jq '[.]' >>"$work/issues-$pr.json" \
+      || echo "record: PR $pr: issue #$n could not be read; review-tui counts it as P1" >&2
+  done
   if [ -z "$fetched" ]; then
     echo "record: PR $pr: gh gave no headRefOid; cannot check the head" >&2
     exit 1
@@ -200,9 +224,11 @@ for pr in "$@"; do
   fi
   args=(build --pr "$pr" --head "$head" --base "$base"
         --base-dir "$bdir" --head-dir "$hdir"
-        --pr-json "$work/pr-$pr.json"
+        --pr-json "$work/pr-$pr.json" --issues "$work/issues-$pr.json"
         --families "$repo_root/lane/families.toml" --rules "$repo_root/rules/generated"
         --out "$out/cards")
+  [ -f "$work/pr-$pr.diff" ] && args+=(--pr-diff "$work/pr-$pr.diff")
+  [ -f "$work/collaborators.json" ] && args+=(--collaborators "$work/collaborators.json")
   [ -f "$findings" ] && args+=(--formula-findings "$findings")
   [ -f "$findings_base" ] && args+=(--formula-findings-base "$findings_base")
   [ -f "$clc" ] && args+=(--clcheck-report "$clc")
