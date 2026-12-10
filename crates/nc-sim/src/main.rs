@@ -23,7 +23,8 @@ const USAGE: &str = "usage:
 
 A machine name is looked up as machines/<name>.toml; facts default to data/ncfacts.
 A single program exits 1 when the control would refuse it; lane exits 1 when a
-program is refused, a difference with rs274 is not explained, or a seeded fault is missed.";
+program is refused, a program has a collision finding, a difference with rs274 is not
+explained, or a seeded fault is missed.";
 
 struct Opts {
     positional: Vec<String>,
@@ -187,9 +188,10 @@ fn run_lane(o: &Opts) -> Result<bool, String> {
         None => print!("{md}"),
     }
     eprintln!(
-        "nc-sim lane: {} programs, {} refused, {} unexplained differences, {} seeded faults missed, {} faults where rs274 acts unexpectedly",
+        "nc-sim lane: {} programs, {} refused, {} with a collision, {} unexplained differences, {} seeded faults missed, {} faults where rs274 acts unexpectedly",
         result.programs.len(),
         result.refused(),
+        result.collided(),
         result.unexplained(),
         result.missed_seeds(),
         result.reader_surprises()
