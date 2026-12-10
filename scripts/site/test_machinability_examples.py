@@ -210,13 +210,17 @@ class BuiltPagesTests(unittest.TestCase):
                     self.assertEqual(places, row["findings"])
                 else:
                     self.assertEqual(row["summary"], "no findings")
-                    self.assertIn("<h2>Findings</h2>\n<p>No findings.</p>", page)
+                    self.assertIn("<h2>Findings</h2>\n<p>No problems found: ", page)
                     problems = 0
                 # Two pictures of the part, and a close-up and a sketch on each card (CamCraftLabs#269):
                 # one card per problem, not per place.
                 self.assertEqual(page.count("<svg"), 2 + 2 * problems)
                 self.assertNotIn(mx.source(n, False), score_part(page))  # the pictures are labelled with the part name
-                self.assertIn(f'{exp["setups"]} setup(s)', page)
+                # The setups line of CamCraftLabs#261 ("1 setup: top", "3 setups: top, front, right"),
+                # with the six sides allowed as expected.json (three_setups needs three).
+                n_setups = exp["setups"]
+                self.assertIn(f"{n_setups} setup{'' if n_setups == 1 else 's'}: ", page)
+                self.assertIn("<code>--directions 6</code>", page)
                 for rule in exp["rules"]:
                     self.assertIn(f", {rule})", page)
                 if exp["rules"]:

@@ -210,7 +210,19 @@ async function main() {
       };
     })()`);
     assert.match(page.score, /^Score \d+ of 100$/);
-    assert.match(page.setups, /^1 setup \(from \+Z\)/);
+    // The default tool directions are the top only (CamCraftLabs#261), named in plain words.
+    assert.match(page.setups, /^1 setup: top\. /);
+    const choice = await evaluate(`(() => {
+      const d = document.getElementById("directions");
+      const before = { value: d.value, rotaryHidden: document.getElementById("rotary-settings").hidden };
+      d.value = "4axis";
+      d.dispatchEvent(new Event("change"));
+      const after = !document.getElementById("rotary-settings").hidden;
+      d.value = "top";
+      d.dispatchEvent(new Event("change"));
+      return { ...before, rotaryShownFor4axis: after };
+    })()`);
+    assert.deepEqual(choice, { value: "top", rotaryHidden: true, rotaryShownFor4axis: true });
     assert.deepEqual(page.findings, Array(Number(example[1])).fill("MACH-UNDERCUT"));
     assert.equal(page.places, 10);
     assert.ok(page.viewShown && page.triangles > 100, `the 3D view drew the part: ${JSON.stringify(page)}`);
@@ -349,7 +361,11 @@ async function main() {
 
     // The slot plate (CamCraftLabs#263), chosen in the file input as a person would: its 72 sharp
     // corners are one card with a collapsed list of places; the card marks all their faces, one
-    // place marks its two.
+    // place marks its two. The six sides, as in expected.json: from the top only (the default since
+    // CamCraftLabs#261) the thin wall is not found.
+    const pickDirections = (v) =>
+      evaluate(`(() => { const d = document.getElementById("directions"); d.value = ${JSON.stringify(v)}; d.dispatchEvent(new Event("change")); return d.value; })()`);
+    assert.equal(await pickDirections("6"), "6");
     await api.send("DOM.setFileInputFiles", { nodeId, files: [join(DATA, "parts", "slot_plate.step")] });
     const plate = await until((s) => /^slot_plate\.step: /.test(s) || s.startsWith("Cannot check"), "the slot plate");
     assert.match(plate, /^slot_plate\.step: 2 problems in 73 places /);
@@ -365,6 +381,7 @@ async function main() {
     assert.equal(groupFaces, 72, "the card of the corners marks the walls of all 18 slots");
     const placeFaces = await evaluate(`(() => { document.querySelector("#findings .place").click(); return Number(document.getElementById("view").dataset.selected); })()`);
     assert.equal(placeFaces, 2, "one place marks the two faces of its corner");
+    assert.equal(await pickDirections("top"), "top");
 
     if (a.shot) {
       await evaluate(`document.getElementById("view").scrollIntoView()`);
@@ -387,7 +404,9 @@ async function main() {
     assert.deepEqual(offered.cards, [4], `the 4 corners are one card: ${JSON.stringify(offered)}`);
     await evaluate(`document.getElementById("fix-all").click()`);
     const fixed = await until((s) => /^sharp_corner-fixed\.step: /.test(s) || s.startsWith("Cannot apply"), "Apply fix");
-    assert.match(fixed, /^sharp_corner-fixed\.step: 4 corners rounded with R1\.3; 4 findings gone, 0 left\.$/);
+    // The default radius is 1.3 x the 3 mm default tool radius (CamCraftLabs#261), shown as R3.9
+    // and not as the raw float 3.9000000000000004.
+    assert.match(fixed, /^sharp_corner-fixed\.step: 4 corners rounded with R3\.9; 4 findings gone, 0 left\.$/);
     const after = await evaluate(`(() => {
       const a = document.getElementById("fix-download");
       return {

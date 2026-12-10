@@ -33,11 +33,10 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
     let _ = writeln!(s, "<h1>Machinability of {title}</h1>");
     let _ = writeln!(
         s,
-        "<p><span class=\"score\">{:.0}</span> / 100 &mdash; <strong>{}</strong>. {} setup(s) {}. Part size {:.1} x {:.1} x {:.1} mm.</p>",
+        "<p><span class=\"score\">{:.0}</span> / 100 &mdash; <strong>{}</strong>. {}. Part size {:.1} x {:.1} x {:.1} mm.</p>",
         a.score,
         esc(&a.verdict),
-        a.setups,
-        esc(&a.setup_directions.join(" ")),
+        esc(&a.setups_text),
         a.bbox_size[0],
         a.bbox_size[1],
         a.bbox_size[2]
@@ -62,9 +61,11 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
     }
     s.push_str("</div>\n<p class=\"dim\">A numbered dot is a place of the problem below with that number; the marked faces are coloured by severity. The second picture is the other corner, for faces the first one hides.</p>\n");
     if a.report.findings.is_empty() {
-        s.push_str("<h2>Findings</h2>\n<p>No findings.</p>\n");
+        // The summary ends "see the notes below": the note at the end of this page.
+        let _ = writeln!(s, "<h2>Findings</h2>\n<p>{}</p>", esc(&a.summary));
     } else {
-        let _ = writeln!(s, "<h2>Findings: {}</h2>", esc(&a.summary));
+        // The problems and their places (CamCraftLabs#263).
+        let _ = writeln!(s, "<h2>Findings: {}</h2>", esc(&a.problems));
     }
     s.push_str("<ol style=\"padding:0\">\n");
     let cards = card::cards(brep, a);
@@ -77,7 +78,7 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
             finding(&mut s, g, f, k, &a.report.findings);
         }
     }
-    s.push_str("</ol>\n<p class=\"dim\">Screen by point probes on a mesh, not a proof. Limits are rules of thumb that are settings.</p></body></html>\n");
+    s.push_str("</ol>\n<p class=\"dim\" id=\"notes\">Notes: screen by point probes on a mesh, not a proof. Limits are rules of thumb that are settings. What is not checked: docs/machinability.md, section Limits.</p></body></html>\n");
     s
 }
 

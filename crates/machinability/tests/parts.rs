@@ -21,13 +21,14 @@ fn clean_part_scores_full_and_is_easy() {
     assert!(a.report.findings.is_empty());
 }
 
-/// CamCraftLabs#263: the 72 sharp corners of the slot plate are one problem in 72 places.
+/// CamCraftLabs#263: the 72 sharp corners of the slot plate are one problem in 72 places (with
+/// the six sides of expected.json; the default is top only since CamCraftLabs#261).
 #[test]
 fn the_slot_plate_has_one_group_of_72_corners() {
     let a =
-        analyze_file(&data("parts/slot_plate.brep.json"), &Settings::default()).expect("analyze");
+        analyze_file(&data("parts/slot_plate.brep.json"), &common::six_sides()).expect("analyze");
     assert_eq!(a.report.findings.len(), 73);
-    assert_eq!(a.summary, "2 problems in 73 places");
+    assert_eq!(a.problems, "2 problems in 73 places");
     let g = &a.groups[0];
     assert_eq!(
         (g.rule_id.as_str(), g.count, g.id),

@@ -258,15 +258,16 @@ export function createFindings(ui, view, extra = () => null) {
   }
 
   // Shows the findings of a new analysis (marks: the faces of each finding, same order; cards: the
-  // analysis's card of each finding, same order, with its pictures and sources).
-  function show(list, marks, cardsOfFindings = []) {
+  // analysis's card of each finding, same order, with its pictures and sources). empty: the item
+  // shown when there are no findings (app.js: the analysis summary, CamCraftLabs#261).
+  function show(list, marks, cardsOfFindings = [], empty = null) {
     findings = list;
     looks = cardsOfFindings;
     cards = buildCards(list, marks);
     items = cards.map(render);
     chosen = -1;
     ui.list.replaceChildren(...items);
-    if (cards.length === 0) ui.list.append(el("li", "none", "No findings. That is not a guarantee: see the notes below."));
+    if (cards.length === 0 && empty) ui.list.append(empty);
     choose(-1);
     refresh();
   }

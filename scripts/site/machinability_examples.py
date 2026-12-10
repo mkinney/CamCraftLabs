@@ -56,6 +56,10 @@ PARTS = (
     ),
 )
 
+# The parts are made to show one problem each with the six sides allowed (three_setups needs three
+# sides), as data/machinability/expected.json; the default is the top only since CamCraftLabs#261.
+SETTINGS = ["--directions", "6"]
+
 SVG_NS = 'xmlns="http://www.w3.org/2000/svg"'
 PAGE_CSS =sl.BANNER_CSS + ".labs-nav{margin:0 0 1em}.shows{font-size:1.05em}"
 
@@ -105,7 +109,8 @@ def part_page(page: str, name: str, shows: str, src: str, commit: str, from_desi
         f"<h1>Machinability of the example part {escape(name)}</h1>\n"
         f'<p class="shows">{escape(shows)}</p>\n'
         f'<p class="dim">Made with <code>machinability render &lt;part&gt; --page</code> from the SolidCraft design '
-        f'<a href="{REPO_BLOB}/{design}"><code>{escape(name)}.sc</code></a>, {how}, with the default settings. '
+        f'<a href="{REPO_BLOB}/{design}"><code>{escape(name)}.sc</code></a>, {how}, with the six sides allowed '
+        "(<code>--directions 6</code>; the default is the top only) and the other default settings. "
         "The page is made again on every build of the site, so it follows the current rules.</p>"
     )
     marker = "\0heading\0"
@@ -121,8 +126,9 @@ def index_page(rows: list[dict], commit: str, from_designs: bool) -> str:
         f"<p>The {len(rows)} SolidCraft test parts of machinability, each made to show one kind of problem. "
         "Each page has the score, two pictures with the findings marked, the setups, and every finding "
         "with its reason, its source and the fixes. The parts are SolidCraft designs in "
-        f'<a href="{REPO_BLOB}/{DESIGNS}"><code>{DESIGNS}</code></a>; the default settings are used '
-        "(the 6 axis directions, smallest tool radius 1 mm, aluminium 6061).</p>",
+        f'<a href="{REPO_BLOB}/{DESIGNS}"><code>{DESIGNS}</code></a>; the settings are the six sides '
+        "(<code>--directions 6</code>; the default is the top only) and the defaults for the rest "
+        "(smallest tool radius 3 mm, aluminium 6061).</p>",
         '<table><tr><th>Part</th><th>Meant to show</th><th>Score</th><th>Verdict</th><th>Findings</th></tr>',
     ]
     for r in rows:
@@ -145,8 +151,8 @@ def build(out: Path, cli: str, commit: str, from_designs: bool = False) -> list[
     rows = []
     for name, shows in PARTS:
         src = source(name, from_designs)
-        a = json.loads(run_cli(cli, ["analyze", src, "--format", "json"]))
-        page = part_page(run_cli(cli, ["render", src, "--page"]), name, shows, src, commit, from_designs)
+        a = json.loads(run_cli(cli, ["analyze", src, "--format", "json", *SETTINGS]))
+        page = part_page(run_cli(cli, ["render", src, "--page", *SETTINGS]), name, shows, src, commit, from_designs)
         (out / f"{name}.html").write_text(page, encoding="utf-8")
         rows.append(
             {
@@ -156,7 +162,7 @@ def build(out: Path, cli: str, commit: str, from_designs: bool = False) -> list[
                 "verdict": a["verdict"],
                 "findings": len(a["report"]["findings"]),
                 # Repeated findings are one problem (CamCraftLabs#263): "2 problems in 73 places".
-                "summary": a["summary"],
+                "summary": a["problems"],
             }
         )
     (out / "index.html").write_text(index_page(rows, commit, from_designs), encoding="utf-8")

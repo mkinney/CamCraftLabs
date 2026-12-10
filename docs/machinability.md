@@ -8,7 +8,7 @@ Rates how easy a part is to mill on a 3-axis mill, and says why, with the place 
 docker build -t camcraftlabs-step-reader tools/step-reader      # once; the STEP reader (OpenCascade, separate program)
 cargo build --release -p machinability
 target/release/machinability analyze part.step                   # text; --format json|markdown
-target/release/machinability analyze part.step --directions +z,-x --tool-min-radius 3 --stock 80,60,30 --travel 300,200,200
+target/release/machinability analyze part.step --directions 4axis --tool-min-radius 3 --stock 80,60,30 --travel 300,200,200
 target/release/machinability analyze part.step --material stainless-304 --thread M6x1:12:16 --thread "1/4-20 UNC:10"
 target/release/machinability analyze part.solidcraft             # a SolidCraft design, through SolidCraft headless
 target/release/machinability render part.step --view iso-back > part.svg   # picture with the findings marked
@@ -26,11 +26,27 @@ A SolidCraft design (`.solidcraft` or `.sc`) is read through SolidCraft headless
 
 Each finding is shown the same way in `--format markdown`, the `render --page` file and the browser page: the rule's title in bold, then the bold labels **Where**, **Measured** and **Why it matters** with plain text after them, then **Fix** as a list with each trade-off in a lighter line under its fix, and the **Sources (n)** last, one per line, each web address a link (a new tab, `rel="noopener"`); a book stays plain text with its edition and pages. On the pages the sources sit in their own small box, closed until opened. Each card has two pictures: a close-up of this part (the renderer above, turned to the side that shows most of the finding's faces, zoomed to them, the faces drawn in the severity colour on top of the grey part; a finding that marks no face shows the whole part), and the sketch of its rule, `data/machinability/pictures/<rule id>.svg`. The sketches are our own drawings, made from scratch; none is copied from a book, web page or vendor. A test keeps one sketch for every rule id and checks that each is a small SVG with nothing that runs or loads. In the browser page, clicking the close-up selects the finding in the 3D view; the pictures are `data:` images, so the page still asks nothing of any other site. Decision: [decisions/269-finding-cards.md](decisions/269-finding-cards.md).
 
-MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?, machine?, material?, threads?)` returns: `score`, `verdict`, `setups`, `setup_directions`, `deductions`, `summary`, `report` (the findings), `marks` (the faces, the point and the `group` of each finding, in the same order, for a picture) and `groups`.
+MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?, machine?, material?, threads?)` returns: `score`, `verdict`, `setups`, `setup_directions` (the sides in plain words: `top`, `front`, `top-front` ...), `setups_text` (the score line's text, for example `2 setups: top, bottom`), `checks` (the titles of the rules that ran), `summary` (the plain summary that the page, the CLI text and markdown show when there are no findings, for example `No problems found: all faces reachable in 1 setup (top). Checked: ... Not checked: see the notes below.`; with findings it starts with the problems: `2 problems in 73 places. Checked: ...`), `problems` (the problems and their places, for example `2 problems in 73 places`, or `no findings`), `deductions`, `report` (the findings), `marks` (the faces, the point and the `group` of each finding, in the same order, for a picture) and `groups`.
 
 ### Repeated findings (CamCraftLabs#263)
 
 Findings of one rule with the same severity, measured value, limit and reason are one problem in several places, a **group**: the 72 sharp corners of a plate with 18 slots are "1 problem in 72 places". The text and Markdown output, the HTML page and the web page show each group once, with its count, the measured value and limit, the reason, the sources and the fixes, and then the list of its places (collapsed on the pages, `<details>` in Markdown). A group is one finding card (above): its title says its count, it has no single **Where**, its close-up shows the faces of all its places, and its list of places comes before the sources. A finding that differs (another value, another rule) is its own group. The JSON keeps every finding; `groups` lists each group with its `id`, `rule_id`, `severity`, `title`, `measured`, `limit`, `why`, `count` and `findings` (indexes in `report.findings`), and each mark names its `group`. The picture numbers each dot with its group, the number of its card. Decision: [decisions/263-grouped-findings.md](decisions/263-grouped-findings.md).
+
+## Tool directions
+
+The check asks which faces a tool reaches along a fixed direction, and how few directions reach them all (the setups). The choices, the same on the page, the CLI (`--directions`) and MCP (`directions`):
+
+| Choice | `--directions` | Directions | Setups |
+|---|---|---|---|
+| 3-axis, one setup: from the top only (+Z) | `top` (default; also `3axis`) | +Z | one |
+| 3-axis, flip the part: any of the 6 sides | `6` (also `flip`) | the 6 sides | one for each side used (the part is turned in the vise) |
+| 4-axis indexing: rotary A around X | `4axis` (A around X), `4axis-b` (B around Y); a `-reclamp` suffix (`4axis-reclamp`, `4axis-b-reclamp`) adds the two ends of the rotary axis | 8 square to the rotary axis at 45 degree steps (A: top, top-front, front, bottom-front, bottom, bottom-back, back, top-back), plus the 2 ends on a re-clamp | one clamping; each rotary position used counts; a re-clamp adds the ends |
+| 5-axis 3+2 (indexed) | `3+2` | the 6 sides and the 12 directions at 45 degrees between two of them | one clamping; each tilt used counts |
+| a list | `+z,-x,..` | those axis directions | |
+
+The sides are named as the views of the picture: top +Z, bottom -Z, front -Y, back +Y, right +X, left -X; a 45 degree direction joins two (`top-front`). Without a re-clamp, the 4-axis choice does not reach a face that only the end of the rotary axis sees (the `+X` side for A).
+
+**Simultaneous 5-axis is not rated.** The check is reach along fixed tool directions; a part that needs continuous 5-axis motion gets findings for the faces that no fixed direction reaches.
 
 ## Machines
 
@@ -118,8 +134,8 @@ A SolidCraft plugin rates the open design with the same reader and settings and 
 
 | Setting | Default | Meaning |
 |---|---|---|
-| directions | `6` | `6` axis directions (re-clamping allowed), `3axis` (+Z only), `3+2` (6 axes and 12 diagonals), or a list `+z,-x` |
-| tool_min_radius | 1.0 mm | smallest tool radius in use; also the room beside a wall that a tool needs; features narrower than its diameter are flagged |
+| directions | `top` | `top` (+Z only, one setup), `6` (the 6 sides, the part flipped), `4axis[-b][-reclamp]` (4-axis indexing), `3+2` (6 sides and 12 diagonals), or a list `+z,-x`; see [Tool directions](#tool-directions) |
+| tool_min_radius | 3.0 mm (a 6 mm end mill; 1 mm before CamCraftLabs#261) | smallest tool radius in use; also the room beside a wall that a tool needs; features narrower than its diameter are flagged. Common end mills: 3 mm = R1.5, 1/8 inch = R1.59, 6 mm = R3, 1/4 inch = R3.18, 3/8 inch = R4.76, 10 mm = R5, 12 mm = R6, 1/2 inch = R6.35. Molds and dies often use smaller tools: lower it for them |
 | max_depth_ratio | 4 | pocket depth to width, inside radius depth to diameter |
 | min_wall | 1.0 mm | thinner walls and floors are flagged |
 | max_wall_ratio | 12 | wall height to thickness |
@@ -203,7 +219,7 @@ The material then multiplies the score by a factor: 1 for a rating of 100 per ce
 
 ## Test parts
 
-`tools/step-reader/make_parts.py` writes the parts; `data/machinability/expected.json` has the expected findings of each:
+`tools/step-reader/make_parts.py` writes the parts; `data/machinability/expected.json` has the expected findings of each, with the six sides allowed (`--directions 6`), so that the side features are checked too (the default, top only, would report them as undercuts; `crates/machinability/tests/directions.rs` checks the other choices on `three_setups`):
 
 | Part | Expected |
 |---|---|
@@ -214,7 +230,7 @@ The material then multiplies the score by a factor: 1 for a rating of 100 per ce
 | thin_wall | MACH-THIN-WALL (1 mm rib, 15 mm high) |
 | deep_hole | MACH-HOLE-DEEP, MACH-HOLE-FLAT-BOTTOM (D4, 24 mm) |
 | odd_hole | MACH-HOLE-SIZE, MACH-HOLE-SLANTED (D6.3 on a 20 degree ramp) |
-| three_setups | MACH-SETUPS: 3 setups (+Z, -Y, +X) |
+| three_setups | MACH-SETUPS: 3 setups (top, right, front); top only: 1 setup and the side pockets unreachable; 4-axis (A): 2 setups (top, front) and the right pocket unreachable |
 | small_features | 3 x MACH-SMALL-FEATURE (engraving 0.6 mm wide, 0.4 mm deep: two lines across the top, one closed slot) |
 | thin_tube | MACH-THIN-CYL-WALL (tube R8 with a 0.5 mm wall, 20 mm high, on a plate; the bore goes through) |
 | thin_plate | MACH-THIN-PART, MACH-THIN-WALL (plate 80 x 50 x 2) |

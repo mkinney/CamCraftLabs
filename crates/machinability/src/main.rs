@@ -10,7 +10,8 @@ use machinability::{
 use std::process::ExitCode;
 
 const USAGE: &str = "usage:
-  machinability analyze <part.step|part.solidcraft|part.json> [--format text|json|markdown] [--directions 6|3axis|3+2|+z,-x,..]
+  machinability analyze <part.step|part.solidcraft|part.json> [--format text|json|markdown]
+                        [--directions top|6|4axis|4axis-b|4axis-reclamp|3+2|+z,-x,..]
                         [--tool-min-radius MM] [--stock X,Y,Z] [--travel X,Y,Z | --machine ID]
                         [--material aluminum-6061|stainless-304|titanium-6al4v|..] [--thread SPEC:DEPTH[:HOLE_DEPTH]]..
   machinability render <part> [--view iso|iso-back|top|bottom|front|back|left|right] [--page] [analyze options]
@@ -55,6 +56,9 @@ fn run_machines(args: &[String]) -> Result<(), String> {
     }
     Ok(())
 }
+
+/// The notes that the summary's "Not checked: see the notes below" points to, for the CLI.
+const NOTES: &str = "Notes: the checks are a screen by point probes on a mesh, not a proof, and the limits are rules of thumb that are settings. What is not checked: docs/machinability.md, section Limits.";
 
 fn triple(t: &str) -> Result<[f64; 3], String> {
     let n: Vec<f64> = t.split(',').filter_map(|x| x.trim().parse().ok()).collect();
@@ -232,17 +236,18 @@ fn run(args: &[String]) -> Result<(), String> {
                     "{}",
                     serde_json::to_string_pretty(&a).map_err(|e| e.to_string())?
                 ),
+                "markdown" if a.report.findings.is_empty() => {
+                    print!("{}\n\n{NOTES}\n", a.summary)
+                }
                 "markdown" => print!("{}", card::markdown(&a.report.findings, &a.groups)),
                 "text" => {
                     println!(
-                        "{file}: score {:.0} ({}), {} setup(s) {}, material {}; {}",
-                        a.score,
-                        a.verdict,
-                        a.setups,
-                        a.setup_directions.join(" "),
-                        a.material,
-                        a.summary
+                        "{file}: score {:.0} ({}), {}, material {}; {}",
+                        a.score, a.verdict, a.setups_text, a.material, a.problems
                     );
+                    if a.report.findings.is_empty() {
+                        println!("{}\n{NOTES}", a.summary);
+                    }
                     print!("{}", groups::render_text(&a.report.findings, &a.groups));
                 }
                 other => return Err(format!("unknown format {other}")),

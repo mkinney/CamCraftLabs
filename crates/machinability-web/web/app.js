@@ -39,8 +39,15 @@ function triple(id, what) {
   return n;
 }
 
+// The --directions value of the CLI: 4-axis adds the rotary axis and the re-clamp of its ends.
+function directions() {
+  const d = $("directions").value;
+  if (d !== "4axis") return d;
+  return `4axis-${$("rotary").value}${$("reclamp").checked ? "-reclamp" : ""}`;
+}
+
 function options() {
-  const o = { directions: $("directions").value, tool_min_radius: Number($("radius").value), material: $("material").value };
+  const o = { directions: directions(), tool_min_radius: Number($("radius").value), material: $("material").value };
   const threads = $("threads").value.split("\n").map((x) => x.trim()).filter(Boolean);
   if (threads.length) o.threads = threads;
   const stock = triple("stock", "Stock size");
@@ -67,15 +74,29 @@ function fixButtons(card, findings) {
   return fixes;
 }
 
+// The analysis summary for a part with no findings (CamCraftLabs#261), the same text as the CLI;
+// its "see the notes below" links to the notes on what is not checked.
+const NOTES = "see the notes below.";
+function noFindings(summary) {
+  const li = el("li", "none");
+  if (!summary.endsWith(NOTES)) {
+    li.textContent = summary;
+    return li;
+  }
+  const link = el("a", "", NOTES.slice(0, -1));
+  link.href = "#notes";
+  li.append(summary.slice(0, -NOTES.length), link, ".");
+  return li;
+}
+
 // opts: the options of the run; its travel and stock are drawn as boxes in the 3D view.
 function showResult(r, opts) {
   const a = r.analysis;
   $("score").hidden = false;
   $("score-value").textContent = `Score ${Math.round(a.score)} of 100`;
   $("verdict").textContent = `(${a.verdict})`;
-  const dirs = a.setup_directions.join(", ");
   $("setups").textContent =
-    `${a.setups} setup${a.setups === 1 ? "" : "s"}${dirs ? ` (from ${dirs})` : ""}. ` +
+    `${a.setups_text}. ` +
     `Part size ${a.bbox_size.map((x) => x.toFixed(1)).join(" x ")} mm. ` +
     `Read ${r.reader.faces} faces (${Object.entries(r.reader.kinds).map(([k, n]) => `${n} ${k}`).join(", ")}).` +
     (r.reader.mm_per_unit !== 1 ? ` The file is in ${r.reader.mm_per_unit === 25.4 ? "inches" : "metres"}; shown in mm.` : "");
@@ -90,7 +111,7 @@ function showResult(r, opts) {
   $("workspace").hidden = false;
   view?.setPart(r.faces);
   view?.setBoxes({ envelope: opts.travel ?? null, stock: opts.stock ?? null });
-  list.show(a.report.findings, a.marks, r.cards ?? []);
+  list.show(a.report.findings, a.marks, r.cards ?? [], noFindings(a.summary));
   $("fix").hidden = !a.report.findings.some((f) => f.rule_id === FIX_RULE);
   $("fix-radius").placeholder = `${(RADIUS_FACTOR * Number($("radius").value)).toFixed(2)} (default)`;
 }
@@ -130,7 +151,7 @@ async function run() {
     clearResult();
     return;
   }
-  status.textContent = `${file.name}: ${r.analysis.summary} (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).`;
+  status.textContent = `${file.name}: ${r.analysis.problems} (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).`;
   showResult(r, opts);
   $("fix-result").hidden = true;
 }
@@ -175,7 +196,7 @@ async function applyFix(pick) {
   link.textContent = `Download changed STEP (${name})`;
   const grown = o.volume_after - o.volume_before;
   status.textContent =
-    `${name}: ${o.corners} corner${o.corners === 1 ? "" : "s"} rounded with R${o.radius}; ` +
+    `${name}: ${o.corners} corner${o.corners === 1 ? "" : "s"} rounded with R${Number(o.radius.toFixed(2))}; ` +
     `${o.gone.length} finding${o.gone.length === 1 ? "" : "s"} gone, ${r.analysis.report.findings.length} left.`;
   $("fix-summary").textContent =
     `Checked again: score ${Math.round(o.score_before)} -> ${Math.round(o.score_after)} (${o.verdict_after}). ` +
@@ -252,6 +273,12 @@ $("file").addEventListener("change", (e) => {
   useFile(file, "Choose");
 });
 $("again").addEventListener("click", run);
+// The rotary axis and re-clamp settings apply to the 4-axis choice only (CamCraftLabs#261).
+const showRotary = () => {
+  $("rotary-settings").hidden = $("directions").value !== "4axis";
+};
+$("directions").addEventListener("change", showRotary);
+showRotary();
 
 // Drag and drop on the whole page (CamCraftLabs#260). The window takes every drag that carries
 // files, so a file dropped anywhere is checked and the browser does not open it. "dragenter" and

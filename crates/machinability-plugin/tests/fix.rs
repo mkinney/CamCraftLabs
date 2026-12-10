@@ -17,8 +17,19 @@ fn read(rel: &str) -> String {
     std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("{p}: {e}"))
 }
 
+/// The settings the stored fixed parts were made with (before CamCraftLabs#261 changed the
+/// defaults to a 3 mm tool and the top only): a 1 mm tool, so R1.3, and the six sides, where
+/// slot_plate's thin wall is found.
+fn made_with() -> Settings {
+    Settings {
+        tool_min_radius: 1.0,
+        directions: machinability::settings::six_axes(),
+        ..Settings::default()
+    }
+}
+
 fn r() -> f64 {
-    fix::radius(&json!({}), &Settings::default()).expect("default radius")
+    fix::radius(&json!({}), &made_with()).expect("default radius")
 }
 
 #[test]
@@ -63,7 +74,7 @@ fn a_panel_row_gives_its_finding_number() {
 
 #[test]
 fn the_plan_is_one_solid_fillet_on_the_flagged_edges() {
-    let s = Settings::default();
+    let s = made_with();
     let p = fix::plan(&read("solidcraft/sharp_corner.step"), &s, &Pick::All, r()).unwrap();
     assert_eq!(p.targets.len(), 4);
     assert_eq!(p.fillet["radius"], json!(r()));
@@ -80,7 +91,7 @@ fn the_plan_is_one_solid_fillet_on_the_flagged_edges() {
 
 #[test]
 fn a_part_without_sharp_corners_or_a_wrong_number_is_refused() {
-    let s = Settings::default();
+    let s = made_with();
     let clean = fix::plan(&read("solidcraft/clean.step"), &s, &Pick::All, r());
     assert!(
         clean
@@ -109,7 +120,7 @@ fn a_part_without_sharp_corners_or_a_wrong_number_is_refused() {
 }
 
 fn fixed(part: &str) -> Value {
-    let s = Settings::default();
+    let s = made_with();
     let p = fix::plan(
         &read(&format!("solidcraft/{part}.step")),
         &s,
@@ -161,7 +172,7 @@ fn after_the_fix_no_sharp_corner_is_left_on_the_slot_plate() {
 
 #[test]
 fn a_change_that_leaves_the_corners_is_refused_so_solidcraft_rolls_it_back() {
-    let s = Settings::default();
+    let s = made_with();
     let p = fix::plan(&read("solidcraft/sharp_corner.step"), &s, &Pick::All, r()).unwrap();
     // SolidCraft "changed" nothing: the design after is the design before.
     let e = fix::check(&p, &read("solidcraft/sharp_corner.step"), &s).unwrap_err();
@@ -194,7 +205,7 @@ fn after_a_fix_the_panel_keeps_its_result_and_says_when_to_rate_again() {
 
 #[test]
 fn the_wrong_volume_is_refused() {
-    let s = Settings::default();
+    let s = made_with();
     // Planned with a radius far from the one SolidCraft used for the stored fixed part.
     let p = fix::plan(&read("solidcraft/sharp_corner.step"), &s, &Pick::All, 5.0).unwrap();
     let e = fix::check(&p, &read("fixed/sharp_corner.step"), &s).unwrap_err();

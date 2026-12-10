@@ -5,8 +5,10 @@ use crate::brep::Brep;
 use crate::geom::{Mesh, V};
 use crate::groups::{self, Group};
 use crate::rules::{Hit, Rules, rules};
-use crate::settings::{Settings, label};
-use crate::{angles, corners, holes, material, small, stock, threads, tubes, walls, workhold};
+use crate::settings::{Settings, label, setups_text};
+use crate::{
+    angles, corners, holes, material, small, stock, summary, threads, tubes, walls, workhold,
+};
 use findings::{Report, Severity};
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -38,15 +40,25 @@ pub struct Analysis {
     pub score: f64,
     pub verdict: String,
     pub setups: usize,
+    /// The sides the setups come from, in plain words (`top`, `bottom`, `top-front` ...).
     pub setup_directions: Vec<String>,
+    /// The setups for the score line, for example `2 setups: top, bottom`.
+    pub setups_text: String,
+    /// The titles of the rules that ran (CamCraftLabs#261).
+    pub checks: Vec<String>,
+    /// The plain summary; shown when there are no findings, for example `No problems found: all
+    /// faces reachable in 1 setup (top). Checked: ... Not checked: see the notes below.` With
+    /// findings it starts with `problems`: `2 problems in 73 places. Checked: ...`.
+    pub summary: String,
     pub bbox_size: V,
     pub volume: f64,
     /// The work material (an id of materials.json) and the factor the score was multiplied by.
     pub material: String,
     pub material_factor: f64,
     pub deductions: Vec<Deduction>,
-    /// The problems and the number of their places, for example "1 problem in 72 places".
-    pub summary: String,
+    /// The problems and the number of their places, for example "1 problem in 72 places", or
+    /// "no findings" (CamCraftLabs#263).
+    pub problems: String,
     pub report: Report,
     pub marks: Vec<Mark>,
     /// Findings of one rule with the same measured value, limit and reason, as one problem.
@@ -116,6 +128,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let impossible = hits
         .iter()
         .any(|h| h.finding.severity == Severity::WillFail);
+    let setup_directions: Vec<String> = set.iter().map(|&k| label(s.directions[k])).collect();
     let marks = hits
         .iter()
         .zip(&group_of)
@@ -126,7 +139,11 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
             group,
         })
         .collect();
+    let checks = summary::checks(&rules, s);
+    let problems = groups::summary(&groups);
     Ok(Analysis {
+        summary: summary::summary(hits.len(), &problems, &setup_directions, &checks),
+        checks,
         file: file.into(),
         score: if impossible {
             score.min(rules.weights.impossible_score_cap)
@@ -135,13 +152,14 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         },
         verdict: verdict(impossible, score),
         setups: set.len(),
-        setup_directions: set.iter().map(|&k| label(s.directions[k])).collect(),
+        setups_text: setups_text(&setup_directions),
+        setup_directions,
         bbox_size: [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]],
         volume: brep.volume,
         material: mat_id,
         material_factor: factor,
         deductions,
-        summary: groups::summary(&groups),
+        problems,
         report: Report::new(found),
         marks,
         groups,

@@ -80,9 +80,18 @@ pub fn check_one(name: &str, path: &str, want: &Value) -> Vec<String> {
     check_brep(name, &b, want)
 }
 
+/// The settings that `expected.json` was written for: the six sides (`--directions 6`), so that
+/// the side features of the parts are checked too. The default is top only (CamCraftLabs#261).
+pub fn six_sides() -> Settings {
+    Settings {
+        directions: machinability::settings::six_axes(),
+        ..Settings::default()
+    }
+}
+
 /// Compares the analysis of an in-memory B-rep with its entry in `expected.json`.
 pub fn check_brep(name: &str, b: &machinability::brep::Brep, want: &Value) -> Vec<String> {
-    let a = machinability::analyze(name, b, &Settings::default()).expect("analyze");
+    let a = machinability::analyze(name, b, &six_sides()).expect("analyze");
     let got = counts(&a);
     let rules = want["rules"].as_object().expect("rules");
     let mut ok = got.keys().all(|k| rules.contains_key(k));
