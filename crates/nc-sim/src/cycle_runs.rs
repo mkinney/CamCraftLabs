@@ -9,6 +9,7 @@ use std::path::Path;
 use crate::issue::Outcome;
 use crate::machine::Machine;
 use crate::rules::Rules;
+pub use crate::run_citations::{Citation, cited_runs};
 use crate::run_record::RunRecord;
 use crate::{cycle_time, simulate};
 
@@ -58,15 +59,6 @@ pub struct RunChecks {
     pub not_air: usize,
     /// Motion values of the machine whose `source` names a run record.
     pub citations: Vec<Citation>,
-}
-
-/// A motion calibration value whose source is a run record.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Citation {
-    /// The value, as `motion.<name>`.
-    pub param: String,
-    /// The record, as a path from the repository root.
-    pub record: String,
 }
 
 impl RunChecks {
@@ -251,55 +243,7 @@ pub fn check(
             verdict,
         });
     }
-    out.citations = cited_runs(root, machine)?;
-    Ok(out)
-}
-
-const RUNS_DIR: &str = "data/machine-runs/";
-
-/// Every motion value whose `source` names a run record (`data/machine-runs/…`). Each
-/// one must be a calibration value, and each named record must exist under `root`, be a
-/// real run (not a sample) and have a recorded cycle time. Anything else is an error.
-pub fn cited_runs(root: &Path, machine: &Machine) -> Result<Vec<Citation>, String> {
-    let mut out = Vec::new();
-    for (name, p) in machine.motion.named() {
-        let param = format!("motion.{name}");
-        let mut rest = p.source.as_str();
-        while let Some(at) = rest.find(RUNS_DIR) {
-            let tail = &rest[at..];
-            let end = tail
-                .find(|c: char| c.is_whitespace() || ",;)]\"'`".contains(c))
-                .unwrap_or(tail.len());
-            let record = tail[..end].trim_end_matches('.').to_string();
-            rest = &tail[end..];
-            let bad = |why: &str| Err(format!("{param}: source names `{record}`, {why}"));
-            if p.basis != crate::machine::Basis::Calibration {
-                return bad("but only a calibration value can come from a run");
-            }
-            if !record.ends_with(".toml") || record.contains("..") {
-                return bad(
-                    "which is not a run record file (data/machine-runs/<machine>/<file>.toml)",
-                );
-            }
-            let Ok(text) = std::fs::read_to_string(root.join(&record)) else {
-                return bad("which does not exist");
-            };
-            let run = match RunRecord::from_toml(&text) {
-                Ok(run) => run,
-                Err(e) => return bad(&format!("which does not parse: {e}")),
-            };
-            if run.sample {
-                return bad("which is a sample, not a real run");
-            }
-            if run.cycle_time_s.is_none() {
-                return bad("which has no recorded cycle time");
-            }
-            out.push(Citation {
-                param: param.clone(),
-                record,
-            });
-        }
-    }
+    out.citations = cited_runs(root, records, machine)?;
     Ok(out)
 }
 
