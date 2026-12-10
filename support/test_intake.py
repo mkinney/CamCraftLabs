@@ -119,6 +119,13 @@ class Intake(unittest.TestCase):
             self.accept(body(Tester="me@example.org"))
         self.assertIn("private-data", str(cm.exception))
 
+    def test_a_name_or_address_as_tester_is_refused(self):
+        # CamCraftLabs#98: the row keeps a handle only.
+        for bad in ("Jane Doe", "12 Main Street"):
+            with self.assertRaises(intake.IntakeError) as cm:
+                self.accept(body(Tester=bad))
+            self.assertIn("handle", str(cm.exception))
+
     def test_a_report_for_an_older_post_file_needs_a_person(self):
         old = body(**{"Post file hash (SHA-256)": "1" * 64})
         with self.assertRaises(intake.IntakeError) as cm:
