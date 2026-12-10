@@ -51,8 +51,12 @@ need a docker host: run it in a sandbox.
 4. Stop the containers: `pilot/clcheck/containers.sh down <ssh-host or ->`.
 5. Look at the cards in each terminal: `review-tui <out-dir>/cards`, press
    `v` on each card. In kitty, WezTerm and iTerm2 the before and after
-   images show; in a terminal without a protocol (for example
-   `REVIEW_TUI_IMAGES=off`, or inside tmux) the block plot shows.
+   toolpath plots (`plots/*.png`) show as inline images; in a terminal
+   without a protocol (for example `REVIEW_TUI_IMAGES=off`, or inside tmux)
+   the block plot shows. CamCraft's render pairs (`images/*.png`) are not
+   drawn in the view: it lists them by name under the plot ("CamCraft
+   render, stock after each changed operation"), to open with an image
+   viewer.
 6. Copy the cards here and run the test:
 
    ```sh
@@ -61,7 +65,13 @@ need a docker host: run it in a sandbox.
    ```
 
    Commit only `card.json`, its diffs and its `plots/` and `images/` PNGs;
-   nothing of `<out-dir>/work`.
+   nothing of `<out-dir>/work`. The test prints how many cards it accepted:
+   it must be more than zero.
+
+Several runs on one docker host: the container names are fixed in
+`containers.sh` and in the `[harness]` table of `cases.toml`. If another run
+already has containers by those names, wait for it, or use a copy of both
+with other names and point `RECORD_CLCHECK_CASES` at the copied cases file.
 
 ## The look in the terminals
 
