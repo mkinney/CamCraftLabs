@@ -74,6 +74,11 @@ fn the_recorded_real_pr_set_loads_and_signs_by_exact_head() {
             "{line}"
         );
         assert!(line.contains(&e.card.head), "{line}");
+        // Recorded before the collaborator check (CamCraftLabs#179): the
+        // cards still load and say the authors were not checked.
+        let r = e.card.reviews.as_ref().expect("recorded with reviews");
+        assert!(!r.collaborators_checked, "#{}", e.card.pr);
+        assert!(r.entries.iter().all(|x| x.collaborator.is_none()));
     }
     // The docs-only PR of the set is class A over nothing else: the first
     // recording called it B on main's own changes (review B1); the merge-base

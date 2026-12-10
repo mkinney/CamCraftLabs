@@ -2,7 +2,7 @@
 //!   review-card build --pr N --head SHA --base SHA --base-dir D --head-dir D
 //!       --out DIR [--pr-json FILE] [--families FILE --rules DIR] [--force]
 //!       [--formula-findings FILE] [--formula-findings-base FILE]
-//!       [--pr-diff FILE] [--collaborators FILE] [--issues FILE]
+//!       [--collaborators FILE] [--pr-diff FILE] [--issues FILE]
 //!   review-card show CARD-DIR
 
 use std::path::{Path, PathBuf};
@@ -11,7 +11,7 @@ use std::process::ExitCode;
 use nc_lint::lane::{Families, load_rule_sets};
 use review_card::{Inputs, build, card, card_dir, is_full_sha, read, stored, write};
 
-const USAGE: &str = "usage: review-card build --pr N --head SHA --base SHA --base-dir D --head-dir D --out DIR [--pr-json FILE] [--families FILE --rules DIR] [--formula-findings FILE] [--formula-findings-base FILE] [--pr-diff FILE] [--collaborators FILE] [--issues FILE] [--force]\n       review-card show CARD-DIR";
+const USAGE: &str = "usage: review-card build --pr N --head SHA --base SHA --base-dir D --head-dir D --out DIR [--pr-json FILE] [--families FILE --rules DIR] [--formula-findings FILE] [--formula-findings-base FILE] [--collaborators FILE] [--pr-diff FILE] [--issues FILE] [--force]\n       review-card show CARD-DIR";
 
 #[derive(Default)]
 struct Args {
@@ -74,8 +74,8 @@ const BUILD_KEYS: [&str; 14] = [
     "rules",
     "formula-findings",
     "formula-findings-base",
-    "pr-diff",
     "collaborators",
+    "pr-diff",
     "issues",
 ];
 
@@ -117,16 +117,20 @@ fn build_cmd(a: &Args) -> Result<String, String> {
     };
     let formula_findings = read_report("formula-findings")?;
     let formula_findings_base = read_report("formula-findings-base")?;
+    let collaborators_text = read_report("collaborators")?;
+    let collaborators = collaborators_text
+        .as_deref()
+        .map(|t| review_card::collaborators::parse(t).map_err(|e| format!("--collaborators: {e}")))
+        .transpose()?;
+    if collaborators.is_some() && pr_json.is_none() {
+        return Err("--collaborators needs --pr-json: there are no reviews to check".to_string());
+    }
     // The digest inputs of the review queue (CamCraftLabs#180), kept as given.
-    let (pr_diff, collaborators, issues) = (
-        read_report("pr-diff")?,
-        read_report("collaborators")?,
-        read_report("issues")?,
-    );
+    let (pr_diff, issues) = (read_report("pr-diff")?, read_report("issues")?);
     let kept = stored::files(&stored::Stored {
         pr_json: pr_json.as_deref(),
         diff: pr_diff.as_deref(),
-        collaborators: collaborators.as_deref(),
+        collaborators: collaborators_text.as_deref(),
         issues: issues.as_deref(),
     })?;
     let (c, mut diffs) = build(&Inputs {
@@ -139,6 +143,7 @@ fn build_cmd(a: &Args) -> Result<String, String> {
         lint: lint.as_ref().map(|(f, s)| (f, s)),
         formula_findings: formula_findings.as_deref(),
         formula_findings_base: formula_findings_base.as_deref(),
+        collaborators: collaborators.as_deref(),
     })?;
     diffs.extend(kept);
     write(&dir, &c, &diffs)?;

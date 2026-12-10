@@ -22,12 +22,14 @@ gh api --paginate repos/NeoTech/Camcraft/collaborators > collaborators.json
 gh issue view <linked issue> --repo NeoTech/Camcraft --json number,labels --jq '[.]' >> issues-N.json   # once per linked issue
 cargo run --release -p review-card -- build --pr <N> --head <full head sha> --base <merge-base sha> \
   --base-dir out/base --head-dir out/head --pr-json pr-N.json \
-  [--pr-diff pr-N.diff --collaborators collaborators.json --issues issues-N.json] \
+  [--collaborators collaborators.json] [--pr-diff pr-N.diff --issues issues-N.json] \
   --families lane/families.toml --rules rules/generated \
   [--formula-findings findings.json] [--formula-findings-base base-findings.json] --out cards
 ```
 
-`--pr-json`, `--pr-diff`, `--collaborators` and `--issues` are kept beside the card as given (`pr.json`, `pr.diff`, `collaborators.json`, `issues.json`): they are the inputs of the review queue (section 3). The `gh pr view` fields are `review_card::stored::GH_FIELDS`; `record-set.sh` asks for the same list. `closingIssuesReferences` needs a recent gh (the same as `coor digest`). The collaborators list needs push access to the repository.
+`--pr-json`, `--pr-diff`, `--collaborators` and `--issues` are also kept beside the card as given (`pr.json`, `pr.diff`, `collaborators.json`, `issues.json`): they are the inputs of the review queue (section 3, CamCraftLabs#180). The `gh pr view` fields are `review_card::stored::GH_FIELDS`; `record-set.sh` asks for the same list. `closingIssuesReferences` needs a recent gh (the same as `coor digest`). The collaborators list needs push access to the repository. The queue reads that file as `coor digest` does: only a user object with `permissions.push` true (or a plain login) is a collaborator there, while the card's own review summary below counts every login in it.
+
+A review counts for the head when its first line is the `<!-- pr-reviewer: <head> -->` marker of that exact head. With `--collaborators`, a JSON list of logins (plain strings, or the user objects that `gh api .../collaborators --paginate` prints), it counts only when its author is in the list too: the card sets `reviews.collaborators_checked` to true, marks each review's `collaborator`, and the TUI shows `(by collaborators)` and `[not a collaborator: not counted]`. Without the flag, every marker review of the head counts and the card says `collaborators not checked`. The card does not call GitHub itself. An empty list, or `--collaborators` without `--pr-json`, is an error (CamCraftLabs#179).
 
 `build` refuses a `--pr-json` whose `headRefOid` is not `--head`: fetch it again if the PR moved. The TUI shows the newest card of each PR by file time; it does not ask GitHub whether that head is still the PR's head, so build a new card after a push.
 
@@ -94,4 +96,4 @@ The recorder (`record-demo.py`) needs Python 3 only: it runs the TUI in a pseudo
 
 ## Not done yet
 
-CamCraftLabs#135 picks up what is left after this: real before/after images (CamCraft's own render) and their inline display in kitty, WezTerm and iTerm2, cl-check inside the card, and the collaborator check of the card's own review summary (CamCraftLabs#179; the queue already counts reviews by the collaborators of `collaborators.json`, CamCraftLabs#180). For the proposal, the block plot is the accepted image.
+CamCraftLabs#135 picks up what is left after this: real before/after images (CamCraft's own render) and their inline display in kitty, WezTerm and iTerm2, and cl-check inside the card. The collaborator check (CamCraftLabs#179) and the queue from the digest rules (CamCraftLabs#180) are done. For the proposal, the block plot is the accepted image.
