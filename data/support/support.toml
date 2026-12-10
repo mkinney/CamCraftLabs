@@ -61,3 +61,19 @@ notes = "Machine: Tormach 770MX, mill (VMC), automatic tool changer (ATC), work 
 machine_type = "mill (VMC)"
 capabilities = ["3-axis", "rigid tapping", "flood, mist or air", "automatic tool changer"]
 materials = ["aluminium: 6061"]
+
+[[report]]
+post = "Tormach PathPilot"
+machine = "Tormach 770MX"
+control = "Tormach PathPilot"
+nc_software = "PathPilot v2.14.4"
+feature = "3-axis-contour"
+tier = "Silver"
+evidence = "measured-part"
+release = "49a77a95ad9a"
+post_hash = "a213a91a9e28fd71108f1db169ebf8b8c1c432d5373e326273aac0cf014ada00"
+tester = "mkinney"
+notes = "LABS-TP1 support test part, inch program, post Tormach PathPilot on Tormach 770MX.\nMeasured with calipers:\n- length X 1.251 (nominal 1.250, band +/-0.005): in band\n- width Y 0.757 (nominal 0.750, band +/-0.005): OUT of band by 0.007\n- bore diameter 0.371 (nominal 0.375, band +/-0.005): in band\n- bore depth 0.099 (nominal 0.100, band +/-0.005): in band\nThe bands propose Silver: every measurement in its band proposes Gold; any out of band proposes Silver and the deviations are listed. A tier is not a safety certificate.\nReporter's notes: The part of CamCraftLabs#107 (cut 2026-12-07, calipers, two measurers), sent again through /report for CamCraftLabs#105: the same cut, not a second part. Its full readings and the post observations are in the CamCraftLabs#107 row.\nreport: CamCraftLabs#170"
+machine_type = "mill (VMC)"
+capabilities = ["3-axis", "rigid tapping", "flood, mist or air", "automatic tool changer"]
+materials = ["aluminium: 6061"]
