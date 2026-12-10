@@ -10,6 +10,15 @@ select, input[type="text"] { max-width: 100%; }
 .drop { border: 2px dashed #888; border-radius: 6px; padding: 0.75rem; margin-top: 0.75rem; }
 .drop.over { background: #eef3ff; border-color: #2a5bd7; }
 .drop label { margin-top: 0; }
+/* While a file is dragged over the page, the whole page is the drop area (CamCraftLabs#260). The
+   frame lets every event through to the page below it. */
+body.dragging::after {
+  content: "Drop the STEP file anywhere to check it";
+  position: fixed; inset: 0; z-index: 10; pointer-events: none;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; font-weight: 700; color: #2a5bd7;
+  background: rgba(238, 243, 255, 0.85); border: 4px dashed #2a5bd7;
+}
 .buttons { margin-top: 0.75rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
 button { padding: 0.4rem 0.9rem; cursor: pointer; }
 .score .value { font-size: 1.6rem; font-weight: 700; }
@@ -46,5 +55,7 @@ footer { border-top: 1px solid #ccc; margin-top: 2rem; font-size: 0.9rem; color:
   .privacy { background: #1c2e1d; }
   .hint { color: #aaa; }
   footer { color: #bbb; border-color: #444; }
+  .drop.over { background: #1c2438; }
+  body.dragging::after { background: rgba(28, 36, 56, 0.85); color: #8ab4ff; border-color: #8ab4ff; }
   a { color: #8ab4ff; }
 }
