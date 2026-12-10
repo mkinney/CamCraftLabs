@@ -2,6 +2,7 @@
 formulas-extract-work/
 *.pdf
 *.formulas.draft.jsonl
+*.formulas.checked.jsonl
 __pycache__/
 *.egg-info/
 build/

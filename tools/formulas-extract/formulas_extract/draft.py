@@ -22,7 +22,9 @@ MAX_UNIT_WORDS = 3  # a unit is a symbol such as mm, rev/min or 1, never a sente
 ID = re.compile(r"[a-z0-9][a-z0-9-]*")
 SYM = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
 _TOKEN = re.compile(r"\s*(?:(\d+(?:\.\d+)?)|([A-Za-z_][A-Za-z0-9_]*)|([-+*/^(),=;]))")
-_CLOSED_NOTE = "not open access; citation only"
+CLOSED_NOTE = "not open access; citation only"
+# The fields a model writes (and a verifier may fix); source, camcraft and the provenance block are ours.
+CORE_FIELDS = ("id", "name", "relation", "inverse", "variables", "valid", "properties")
 
 
 def notation_errors(expr: str, syms: set[str]) -> list[str]:
@@ -138,7 +140,7 @@ def source(page: int, ref: str, citation: str, isbn: str) -> dict:
     src: dict = {"ref": None, "citation": citation}
     if isbn:
         src["isbn"] = isbn
-    return src | {"pdf_page": str(page), "open_access": False, "note": _CLOSED_NOTE}
+    return src | {"pdf_page": str(page), "open_access": False, "note": CLOSED_NOTE}
 
 
 def record(core: dict, page: int, ref: str, citation: str, isbn: str, extractor: str, date: str) -> dict:

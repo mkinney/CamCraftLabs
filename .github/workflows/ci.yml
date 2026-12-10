@@ -53,7 +53,7 @@ jobs:
       - name: Unit tests
         working-directory: tools/ncfacts-extract
         run: python -m unittest discover -s tests -t . -v
-      - name: formulas-extract tests (golden draft, no page text; CamCraftLabs#185)
+      - name: formulas-extract tests (golden draft, no page text, verify and audit; CamCraftLabs#185, #186)
         working-directory: tools/formulas-extract
         run: python -m unittest discover -s tests -t . -v
       - uses: dtolnay/rust-toolchain@stable
@@ -62,6 +62,11 @@ jobs:
         run: python3 tests/e2e_to_loader.py --out "$RUNNER_TEMP/demo-1.jsonl"
       - name: The Rust loader reads the end-to-end output
         run: NCFRACTS_EXTRACT_E2E_FILE="$RUNNER_TEMP/demo-1.jsonl" cargo test -p ncfacts --test extract_bridge
+      - name: "End to end: formulas-extract extract, verify and audit write candidate records (CamCraftLabs#186)"
+        working-directory: tools/formulas-extract
+        run: python3 tests/e2e_to_candidates.py --out "$RUNNER_TEMP/demo-book.candidates.jsonl"
+      - name: The candidates data test reads the end-to-end output
+        run: FORMULAS_EXTRACT_E2E_FILE="$RUNNER_TEMP/demo-book.candidates.jsonl" cargo test -p formulas --test candidates
   camcraft-audit-pilot:
     # CamCraftLabs#19: the headless-run driver, over stub camcraft-cli and
     # camcraft-audit binaries (the real run needs a CamCraft build and is
