@@ -184,8 +184,12 @@ pub fn pairs(
     let none = CaseRenders::default();
     for case in changed_cases(outputs) {
         let (b, h) = (base.get(&case), head.get(&case));
-        for (side, r) in [("before", b), ("after", h)] {
+        for (side, r, all) in [("before", b, base), ("after", h, head)] {
             match r {
+                // A side with no render at all was collected without it.
+                None if all.is_empty() => notes.push(format!(
+                    "{case}: {side}: no render (this side was collected without COLLECT_RENDER=1)"
+                )),
                 None => notes.push(format!(
                     "{case}: {side}: no render (the case did not post clean)"
                 )),
@@ -304,5 +308,44 @@ mod tests {
         assert_eq!(ops[1].png.as_deref(), Some(BLANK_PNG.as_slice()));
         assert!(read(&dir.join("nothing")).unwrap().is_empty());
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_side_collected_without_the_render_is_not_called_unposted() {
+        let path = "examples/catalog/2d/s/s.nc";
+        let outputs = vec![Output {
+            path: path.to_string(),
+            source: "catalog".to_string(),
+            kind: Kind::Program,
+            status: Status::Changed,
+            added: 1,
+            removed: 1,
+            diff_file: None,
+        }];
+        let other: Renders = [("examples/catalog/2d/t".to_string(), CaseRenders::default())].into();
+        let head: Renders = [(
+            "examples/catalog/2d/s".to_string(),
+            CaseRenders {
+                ops: vec![OpRender {
+                    key: "Face1".to_string(),
+                    params: String::new(),
+                    png: Some(BLANK_PNG.to_vec()),
+                    refused: None,
+                }],
+                error: None,
+            },
+        )]
+        .into();
+        let (_, notes) = pairs(&outputs, &Renders::new(), &head);
+        assert_eq!(
+            notes[0],
+            "examples/catalog/2d/s: before: no render (this side was collected without COLLECT_RENDER=1)"
+        );
+        // A side with renders of other cases: this case did not post clean.
+        let (_, notes) = pairs(&outputs, &other, &head);
+        assert_eq!(
+            notes[0],
+            "examples/catalog/2d/s: before: no render (the case did not post clean)"
+        );
     }
 }
