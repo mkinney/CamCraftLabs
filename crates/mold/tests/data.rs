@@ -281,3 +281,14 @@ fn a_mold_with_no_rating_refuses_every_metal() {
     let m = metal(&temp("pour", 100.0, 120.0, "C"));
     assert!(pour_check(&m, &mold).is_err_and(|e| e.contains("no rated temperature")));
 }
+
+#[test]
+fn an_unchecked_pour_or_rating_is_refused() {
+    let unchecked = |s: String| s.replace(r#""checked": true"#, r#""checked": false"#);
+    let mold = row(SILICONE);
+    let pour = metal(&unchecked(temp("pour", 270.0, 280.0, "C")));
+    assert!(pour_check(&pour, &mold).is_err_and(|e| e.contains("no pour temperature")));
+    let mold = row(&unchecked(SILICONE.to_string()));
+    let m = metal(&temp("pour", 270.0, 280.0, "C"));
+    assert!(pour_check(&m, &mold).is_err_and(|e| e.contains("no rated temperature")));
+}

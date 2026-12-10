@@ -181,7 +181,7 @@ pub fn check_table(name: &str, t: &Table, rules: &Rules) -> Vec<String> {
 }
 
 /// Whether a metal may be poured into a silicone mold: the metal needs a pour temperature from
-/// a source, the pour must stay below the silicone's rated temperature, and so must the top of
+/// a checked source (and so does the silicone's rating), the pour must stay below the silicone's rated temperature, and so must the top of
 /// the metal's melting range (an alloy still melting at the rating cannot be poured below it).
 /// No source gives a safety margin (OPEN-PEWTER-MARGIN), so none is added. Returns the gap in
 /// degrees Celsius between the rating and the pour.
@@ -189,13 +189,13 @@ pub fn pour_check(metal: &Row, mold: &Row) -> Result<f64, String> {
     let rating = mold
         .values
         .get("service")
-        .filter(|v| v.is_known())
+        .filter(|v| v.is_known() && v.checked)
         .and_then(Value::max_celsius)
         .ok_or_else(|| format!("{}: no rated temperature from a source", mold.name))?;
     let pour = metal
         .values
         .get("pour")
-        .filter(|v| v.is_known())
+        .filter(|v| v.is_known() && v.checked)
         .and_then(Value::max_celsius)
         .ok_or_else(|| format!("{}: no pour temperature from a source", metal.name))?;
     if pour >= rating {
