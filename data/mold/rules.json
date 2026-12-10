@@ -1,0 +1,130 @@
+{
+  "note": "Part checks for injection molding (CamCraftLabs#232). Rules, numbers and sources from docs/decisions/226-mold-research.md, section 2.1, in our own words. The pages were read from page images by the research step; source_checked stays false until CamCraftLabs#231 checks them again from the text. limits: the numbers that the checks use, from the same row of the research file.",
+  "rules": {
+    "MOLD-DRAFT": {
+      "severity": "costly",
+      "title": "Face along the pull has too little draft",
+      "why": "Without draft the part scrapes the mold wall or sticks as it comes out. The part shrinks onto the core and away from the cavity wall, so inside (core) faces need more draft than outside (cavity) faces.",
+      "source": "Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006): draft",
+      "source_checked": false,
+      "pages": ["213"],
+      "limits": { "outside_deg": 0.5, "inside_deg": 1.0 },
+      "suggestions": [
+        { "fix": "Add draft to these faces: at least the limit, more on deep faces. The finding gives the SolidCraft solid.draft step.", "trade_off": "The walls lean: the part is a little smaller at the far end, and mating faces must allow for it." },
+        { "fix": "Move the parting plane so that the faces are shorter along the pull.", "trade_off": "The parting line moves on the part and may show." }
+      ]
+    },
+    "MOLD-DRAFT-TEXTURE": {
+      "severity": "costly",
+      "title": "Textured face has too little draft for its texture",
+      "why": "A texture grips the mold steel as the part shrinks; each step of texture depth needs more draft on top of the plain draft. Keep texture off core faces where it can be.",
+      "source": "Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010): draft for textured faces; Bryce, Plastic Injection Molding, vol. II, Material Selection and Product Design Fundamentals (SME, 1997): texture draft",
+      "source_checked": false,
+      "pages": ["97", "267"],
+      "limits": { "deg_per_0_025_mm": 1.5 },
+      "suggestions": [
+        { "fix": "Add the draft the texture needs. The finding gives the SolidCraft solid.draft step.", "trade_off": "The walls lean more than a plain part needs." },
+        { "fix": "Use a shallower texture on these faces, or none on faces that run along the pull.", "trade_off": "The look of the part changes." }
+      ]
+    },
+    "MOLD-UNDERCUT": {
+      "severity": "will_fail",
+      "title": "Undercut: the mold cannot open over this part of the part",
+      "why": "Steel of one mold half lies behind this surface along the pull, so the halves cannot separate. The check casts rays along the pull from each point (our own geometry, as MACH-UNDERCUT), and the undercut is too deep to strip off for the material.",
+      "source": "Bryce, Plastic Injection Molding, vol. III, Mold Design and Construction Fundamentals (SME, 1998): side actions as extra parting lines",
+      "source_checked": false,
+      "pages": ["58"],
+      "suggestions": [
+        { "fix": "Change the part so that the pull reaches it: open the feature to one side of the pull, or move the parting plane through it.", "trade_off": "The part changes shape." },
+        { "fix": "Form the feature with a side action, a lifter or a loose core.", "trade_off": "A more costly mold and a longer cycle; a loose core is taken out by hand." }
+      ]
+    },
+    "MOLD-STRIP": {
+      "severity": "costly",
+      "title": "Small undercut that can be stripped off",
+      "why": "The undercut is within the strain the material takes back elastically, so the part may be pushed off over it. Per cent undercut is (A - B) / B x 100, where A is the size over the undercut and B the size at its root.",
+      "source": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001): strippable undercuts, Table 12.2; Rosato and Rosato, Injection Molding Handbook (2000): per cent undercut",
+      "source_checked": false,
+      "pages": ["447", "594"],
+      "suggestions": [
+        { "fix": "Give the undercut a rounded lead-in and strip the part off while it is still warm.", "trade_off": "The mold needs a stripper plate or a push-off, and the part takes some strain." },
+        { "fix": "Remove the undercut, or form it with a side action.", "trade_off": "The part changes shape, or the mold costs more." }
+      ]
+    },
+    "MOLD-WALL": {
+      "severity": "costly",
+      "title": "Wall thickness outside the range of the material",
+      "why": "A wall thinner than the range does not fill; a wall thicker than it sinks, forms voids and makes the cycle long.",
+      "source": "Bryce, Plastic Injection Molding, vol. II, Material Selection and Product Design Fundamentals (SME, 1997): wall thickness ranges by material",
+      "source_checked": false,
+      "pages": ["257"],
+      "suggestions": [
+        { "fix": "Bring the wall into the range of the material.", "trade_off": "A thicker wall uses more material and cools longer; a thinner one is less stiff." },
+        { "fix": "Choose a material whose range fits the wall.", "trade_off": "Other properties, shrink and cost change with the material." }
+      ]
+    },
+    "MOLD-WALL-UNIFORM": {
+      "severity": "costly",
+      "title": "Wall thickness changes in a step",
+      "why": "A step in the wall concentrates shrink stress and disturbs the flow. A change in thickness should taper over about three times the change.",
+      "source": "Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010): uniform walls and transitions; Bryce, Plastic Injection Molding, vol. II, Material Selection and Product Design Fundamentals (SME, 1997): wall transitions",
+      "source_checked": false,
+      "pages": ["66", "257"],
+      "limits": { "taper_ratio": 3.0 },
+      "suggestions": [
+        { "fix": "Taper the change in thickness over at least three times the change.", "trade_off": "The taper takes room on the part." },
+        { "fix": "Make the walls the same thickness.", "trade_off": "The thicker area loses stiffness or the thinner one gains weight." }
+      ]
+    },
+    "MOLD-THICK": {
+      "severity": "costly",
+      "title": "Thick section",
+      "why": "A section much thicker than the wall around it keeps shrinking after the gate has frozen: the melt loses about a quarter of its volume as it becomes solid and packing makes up only part of it, so the face sinks or a void forms inside. The section counts as thick when the nominal wall is less than 60 % of it (the neighbouring-wall ratio of the research file).",
+      "source": "Rosato and Rosato, Injection Molding Handbook (2000): thick sections; Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010): uniform walls",
+      "source_checked": false,
+      "pages": ["727", "66"],
+      "limits": { "wall_ratio": 0.6 },
+      "suggestions": [
+        { "fix": "Core the section out to the nominal wall, and add ribs where it must stay stiff.", "trade_off": "The mold gets a core; the stiffness now comes from ribs." },
+        { "fix": "Accept the section, pack longer and expect sink on the face behind it.", "trade_off": "A longer cycle and a visible sink." }
+      ]
+    },
+    "MOLD-CORNER": {
+      "severity": "costly",
+      "title": "Sharp inside corner",
+      "why": "A sharp inside corner starts cracks and holds back the flow. Round inside corners to about half the wall, and at least 0.8 mm; the outside radius is the inside radius plus the wall.",
+      "source": "Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006): corner radii; Rosato and Rosato, Injection Molding Handbook (2000): inside and outside radii",
+      "source_checked": false,
+      "pages": ["222", "727"],
+      "limits": { "inside_ratio": 0.5, "inside_min_mm": 0.8 },
+      "suggestions": [
+        { "fix": "Round the inside corner to at least the limit, and the outside corner to the inside radius plus the wall.", "trade_off": "A sharp edge the design needs is lost; the mold is easier to cut." }
+      ]
+    },
+    "MOLD-RIB": {
+      "severity": "costly",
+      "title": "Rib too thick or too tall for the wall it stands on",
+      "why": "A rib thicker than about 0.6 of the wall sinks the face behind it, and a rib taller than about five walls is hard to fill and to eject.",
+      "source": "Bryce, Plastic Injection Molding, vol. I, Manufacturing Process Fundamentals (SME, 1996): rib proportions; Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010): rib design",
+      "source_checked": false,
+      "pages": ["246", "227"],
+      "limits": { "thickness_ratio": 0.6, "height_ratio": 5.0 },
+      "suggestions": [
+        { "fix": "Make the rib thinner (0.4 to 0.6 of the wall), and use two lower ribs instead of one tall rib.", "trade_off": "More ribs to cut in the mold; each rib is less stiff alone." }
+      ]
+    },
+    "MOLD-BOSS": {
+      "severity": "costly",
+      "title": "Boss wall too thick",
+      "why": "A boss whose wall is more than about 60 % of the nominal wall makes a thick section where it meets the wall: it sinks and voids. Keep bosses free-standing or tie them to walls with ribs.",
+      "source": "Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006): boss design; Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010): bosses",
+      "source_checked": false,
+      "pages": ["430", "390-391"],
+      "limits": { "wall_ratio": 0.6 },
+      "suggestions": [
+        { "fix": "Thin the boss wall to about 60 % of the nominal wall, and support it with gussets.", "trade_off": "A screw boss holds less torque unless the gussets carry it." },
+        { "fix": "Core the boss out from the other side.", "trade_off": "The mold needs a core from the other half." }
+      ]
+    }
+  }
+}

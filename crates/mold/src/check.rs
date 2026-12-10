@@ -1,0 +1,130 @@
+//! Runs every part check along the pull and gathers the findings, the marked faces and the
+//! offered draft steps. Provenance: our own code.
+
+use crate::rules::{Hit, rules};
+use crate::sample::Field;
+use crate::settings::{Settings, label};
+use crate::{bosses, corners, draft, material, ribs, undercut, walls};
+use findings::Report;
+use machinability::brep::Brep;
+use machinability::geom::{Mesh, V, dot, len, unit};
+use serde::Serialize;
+use serde_json::{Value, json};
+
+/// What a picture marks for one finding (same order as the findings).
+#[derive(Debug, Clone, Serialize)]
+pub struct Mark {
+    pub rule_id: String,
+    pub faces: Vec<usize>,
+    pub at: V,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Check {
+    pub file: String,
+    pub pull: V,
+    pub pull_label: String,
+    /// Height of the flat parting plane along the pull, in mm.
+    pub parting: f64,
+    pub material: String,
+    /// The nominal wall in mm (the median wall measure), when the part has walls.
+    pub nominal_wall: Option<f64>,
+    /// Spacing of the sample points, in mm.
+    pub spacing: f64,
+    pub report: Report,
+    pub marks: Vec<Mark>,
+    /// The offered draft as a SolidCraft command script (`solid.draft` steps), when a draft
+    /// finding offers one. Run it on the part's design, or add its steps to the part's script.
+    pub draft_script: Option<Value>,
+}
+
+pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
+    let rules = rules()?;
+    let (mat_id, mat) = material::lookup(&s.material)?;
+    if len(s.pull) < 1e-9 || s.pull.iter().any(|x| !x.is_finite()) {
+        return Err("the pull direction must not be zero".into());
+    }
+    if !(s.spacing.is_finite() && s.spacing > 0.0) {
+        return Err("the sample spacing must be above 0".into());
+    }
+    let mut s = s.clone();
+    s.pull = unit(s.pull);
+    let mesh = Mesh::from_brep(brep);
+    if mesh.tris.is_empty() {
+        return Err(format!("{file}: the part has no surface mesh"));
+    }
+    let low = brep
+        .faces
+        .iter()
+        .flat_map(|f| f.vertices.iter())
+        .map(|v| dot(*v, s.pull))
+        .fold(f64::MAX, f64::min);
+    let parting = s.parting_at(low);
+    let field = Field::compute(&mesh, s.spacing);
+    let nominal = field.nominal();
+    let held = undercut::held(&mesh, &field, s.pull, parting);
+    let held_faces = undercut::held_faces(brep, &field, &held);
+
+    let mut hits: Vec<Hit> = Vec::new();
+    hits.extend(undercut::check(
+        &rules,
+        brep,
+        &mesh,
+        &field,
+        &held,
+        s.pull,
+        parting,
+        (&mat_id, &mat),
+    ));
+    let (draft_hits, steps) = draft::check(&rules, brep, &mesh, &field, &held_faces, &s, parting)?;
+    hits.extend(draft_hits);
+    hits.extend(corners::check(&rules, brep, nominal)?);
+    if let Some(t) = nominal {
+        hits.extend(walls::wall(&rules, brep, &field, t, (&mat_id, &mat)));
+        hits.extend(walls::uniform(&rules, &field, t)?);
+        let found = bosses::find(brep);
+        // A boss's wall is its own finding: a thick section that takes in a boss is not
+        // reported again as MOLD-THICK.
+        let boss_faces: Vec<usize> = found
+            .iter()
+            .flat_map(|b| b.faces.iter().chain(&b.hole_faces).copied())
+            .collect();
+        hits.extend(
+            walls::thick(&rules, brep, &field, t)?
+                .into_iter()
+                .filter(|h| !h.faces.iter().any(|f| boss_faces.contains(f))),
+        );
+        hits.extend(bosses::check(&rules, &found, t)?);
+        hits.extend(ribs::check(&rules, brep, &field, t)?);
+    }
+    for h in &mut hits {
+        h.finding.location.file = Some(file.to_string());
+    }
+    hits.sort_by_key(|h| h.finding.severity);
+    let marks = hits
+        .iter()
+        .map(|h| Mark {
+            rule_id: h.finding.rule_id.clone(),
+            faces: h.faces.clone(),
+            at: h.at,
+        })
+        .collect();
+    let draft_script = (!steps.is_empty()).then(|| {
+        json!({
+            "note": format!("Draft offered by mold check for {file} (pull {}, parting plane at {parting:.3} mm). Run these steps on the part's design, or add them to the part's command script.", label(s.pull)),
+            "commands": steps
+        })
+    });
+    Ok(Check {
+        file: file.into(),
+        pull: s.pull,
+        pull_label: label(s.pull),
+        parting,
+        material: mat_id,
+        nominal_wall: nominal,
+        spacing: field.spacing,
+        report: Report::new(hits.into_iter().map(|h| h.finding).collect()),
+        marks,
+        draft_script,
+    })
+}

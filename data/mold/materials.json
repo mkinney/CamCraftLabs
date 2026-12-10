@@ -1,0 +1,15 @@
+{
+  "note": "Plastics for the part checks (CamCraftLabs#232), from docs/decisions/226-mold-research.md, section 5.1. wall_mm: the wall range of the material; strip_pct: the largest undercut, in per cent, that can be stripped off (the material passes below it). The full material table of the research file is CamCraftLabs#231; it adds its rows to this file.",
+  "default": "pp",
+  "sources": {
+    "wall_mm": { "source": "Bryce, Plastic Injection Molding, vol. II, Material Selection and Product Design Fundamentals (SME, 1997): wall thickness ranges by material", "page": "257", "source_checked": false },
+    "strip_pct": { "source": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001): strippable undercuts, Table 12.2", "page": "447", "source_checked": false }
+  },
+  "materials": {
+    "pp": { "name": "polypropylene (PP)", "wall_mm": [0.64, 7.6], "strip_pct": 2.0 },
+    "hdpe": { "name": "high-density polyethylene (HDPE)", "wall_mm": [0.51, 6.4], "strip_pct": 3.0 },
+    "ldpe": { "name": "low-density polyethylene (LDPE)", "wall_mm": [0.76, 6.4], "strip_pct": 5.0 },
+    "ps": { "name": "general-purpose polystyrene (PS)", "wall_mm": [0.76, 6.4], "strip_pct": 0.5 },
+    "abs": { "name": "ABS", "wall_mm": [0.76, 3.2], "strip_pct": 1.5 }
+  }
+}
