@@ -226,6 +226,9 @@ async function main() {
       const sources = li.querySelector("details.sources");
       const weight = (e) => Number(getComputedStyle(e).fontWeight);
       return {
+        places: Number(li.dataset.places),
+        placesBeforeSources: Boolean(li.querySelector(":scope > details.places")?.compareDocumentPosition(sources) & Node.DOCUMENT_POSITION_FOLLOWING),
+        what: li.querySelector(".title")?.textContent ?? "",
         title: li.querySelector(".title strong")?.textContent ?? "",
         titleWeight: weight(li.querySelector(".title strong")),
         labels: [...li.querySelectorAll("p > strong, summary > strong")].map((s) => s.textContent),
@@ -244,7 +247,15 @@ async function main() {
     })()`);
     assert.equal(card.title, "Face that the tool cannot reach");
     assert.ok(card.titleWeight >= 600, `bold title: ${JSON.stringify(card)}`);
-    for (const l of ["Where:", "Why it matters:", "Fix:", "Sources"]) assert.ok(card.labels.includes(l), `label ${l}: ${card.labels}`);
+    for (const l of ["Why it matters:", "Fix:", "Sources"]) assert.ok(card.labels.includes(l), `label ${l}: ${card.labels}`);
+    // A card of one place has its Where; a problem in several places (CamCraftLabs#263) has no
+    // single Where: its title says the count, and its places come before the sources.
+    if (card.places === 1) assert.ok(card.labels.includes("Where:"), `label Where:: ${card.labels}`);
+    else {
+      assert.ok(!card.labels.includes("Where:"), `no single Where on a group: ${card.labels}`);
+      assert.equal(card.what, `${card.title}: ${card.places} places`);
+      assert.ok(card.placesBeforeSources, "the places come before the sources");
+    }
     assert.ok(card.labelWeights.every((w) => w >= 600), `bold labels: ${card.labelWeights}`);
     assert.ok(card.textWeights.length > 0 && card.textWeights.every((w) => w < 600), `normal text: ${card.textWeights}`);
     assert.ok(card.fixItems > 0 && card.trades === card.fixItems, "each fix has its trade-off under it");
@@ -263,7 +274,8 @@ async function main() {
     // Clicking the close-up selects its finding in the 3D view.
     const viaPicture = await evaluate(`(() => {
       const lis = document.querySelectorAll("#findings > li");
-      lis[1].click();
+      // Choose another card first; with one card (equal places are one card), drop the mark.
+      (lis[1] ?? document.getElementById("clear")).click();
       const before = lis[0].classList.contains("chosen");
       lis[0].querySelector("img.closeup").click();
       const out = { before, after: lis[0].classList.contains("chosen"), selected: Number(document.getElementById("view").dataset.selected) };
