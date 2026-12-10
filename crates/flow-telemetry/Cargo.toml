@@ -1,0 +1,15 @@
+[package]
+name = "flow-telemetry"
+version = "0.1.0"
+description = "Read-only flow numbers of a GitHub repository's pull requests for a date range: time in each state, merge-ready queue, reviews per PR, red main minutes (CamCraftLabs#118)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+# serde and serde_json read the JSON that `gh api` prints and write the
+# snapshot; both are already workspace dependencies, so no new third-party
+# dependency. The `gh` CLI runs as a separate program, as in pr-lint.
+serde = { workspace = true }
+serde_json = { workspace = true }

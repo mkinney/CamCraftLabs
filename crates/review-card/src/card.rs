@@ -71,7 +71,10 @@ pub struct Counts {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Pictures {
     /// `none`: no pictures. `text`: block-character plots, in pairs
-    /// (`plots/<path>.before.txt`, `.after.txt`); real images are not generated yet.
+    /// (`plots/<path>.before.txt`, `.after.txt`). `image` (CamCraftLabs#182):
+    /// the text pairs, then PNG pairs of the same programs in the same order
+    /// (`plots/<path>.before.png`, `.after.png`). A reader picks the pairs by
+    /// file extension and falls back to the text pairs.
     pub status: String,
     pub files: Vec<String>,
 }

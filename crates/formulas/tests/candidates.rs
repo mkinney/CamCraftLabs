@@ -72,6 +72,15 @@ fn problems(c: &Value, taken: &HashSet<String>, refs: &HashSet<String>) -> Vec<S
             "{id}: still a draft; check it against its page, then remove the draft block"
         ));
     }
+    // formulas-extract verify writes this block (CamCraftLabs#186); a hand-written record has none.
+    if let Some(chk) = c.get("checked") {
+        let verified = s(chk, "verified");
+        if !(verified == "yes" || verified == "fixed") || s(chk, "verifier").is_empty() {
+            out.push(format!(
+                "{id}: checked needs a verifier and verified yes or fixed"
+            ));
+        }
+    }
     let src = c.get("source").cloned().unwrap_or(Value::Null);
     if s(&src, "pdf_page").is_empty() {
         out.push(format!("{id}: source.pdf_page"));
@@ -96,26 +105,59 @@ fn problems(c: &Value, taken: &HashSet<String>, refs: &HashSet<String>) -> Vec<S
     out
 }
 
-#[test]
-fn candidates_file_is_valid() {
+/// Every record of a candidates-form JSONL text passes `problems`; returns how many there were.
+fn check_candidates(name: &str, text: &str) -> usize {
     let taken = ids_of("data/formulas/formulas.jsonl");
     let refs = ids_of("data/refs/refs.jsonl");
     let mut seen = HashSet::new();
-    for (i, line) in read("data/formulas/candidates.jsonl")
+    for (i, line) in text
         .lines()
         .enumerate()
         .filter(|(_, l)| !l.trim().is_empty())
     {
-        let c: Value = serde_json::from_str(line)
-            .unwrap_or_else(|e| panic!("candidates.jsonl:{}: {e}", i + 1));
+        let c: Value =
+            serde_json::from_str(line).unwrap_or_else(|e| panic!("{name}:{}: {e}", i + 1));
         assert!(
             seen.insert(s(&c, "id").to_string()),
-            "duplicate id {}",
+            "{name}: duplicate id {}",
             s(&c, "id")
         );
         let p = problems(&c, &taken, &refs);
-        assert!(p.is_empty(), "candidates.jsonl:{}: {p:?}", i + 1);
+        assert!(p.is_empty(), "{name}:{}: {p:?}", i + 1);
     }
+    seen.len()
+}
+
+#[test]
+fn candidates_file_is_valid() {
+    check_candidates("candidates.jsonl", &read("data/formulas/candidates.jsonl"));
+}
+
+/// CamCraftLabs#186 done-means 3: the records that passed formulas-extract verify and audit load
+/// in this candidates test. tools/formulas-extract/tests/test_verify.py (TestPipeline) shows that
+/// extract -> verify -> audit writes this golden file byte for byte.
+#[test]
+fn verified_and_audited_records_are_candidates() {
+    let n = check_candidates(
+        "demo-book.candidates.jsonl",
+        &read("tools/formulas-extract/tests/golden/demo-book.candidates.jsonl"),
+    );
+    assert_eq!(n, 2, "the golden pipeline output holds both demo records");
+}
+
+/// With FORMULAS_EXTRACT_E2E_FILE set (the CI end-to-end step), the file that a live CLI run
+/// wrote (tools/formulas-extract/tests/e2e_to_candidates.py) is checked too.
+#[test]
+fn e2e_cli_output_is_a_candidate_file() {
+    let Ok(path) = std::env::var("FORMULAS_EXTRACT_E2E_FILE") else {
+        eprintln!("FORMULAS_EXTRACT_E2E_FILE not set: the live end-to-end check runs in CI");
+        return;
+    };
+    let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
+    assert!(
+        check_candidates(&path, &text) > 0,
+        "the end-to-end run wrote no records"
+    );
 }
 
 fn good() -> Value {
@@ -138,7 +180,11 @@ fn problems_accepts_a_checked_record_and_refuses_each_fault() {
     open["source"] = json!({"ref": "demo2026", "pdf_page": "3", "open_access": true});
     assert_eq!(problems(&open, &taken, &refs), Vec::<String>::new());
 
-    let faults: [(&str, Value, &str); 9] = [
+    let mut checked = good();
+    checked["checked"] = json!({"extractor": "a@one", "verifier": "b@two", "verified": "fixed"});
+    assert_eq!(problems(&checked, &taken, &refs), Vec::<String>::new());
+
+    let faults: [(&str, Value, &str); 11] = [
         ("id", json!("scallop-ball-flat"), "implemented or published"),
         ("id", json!("published-one"), "implemented or published"),
         ("id", json!("Bad Id"), "lower-case"),
@@ -149,6 +195,12 @@ fn problems_accepts_a_checked_record_and_refuses_each_fault() {
             "sym, meaning and unit",
         ),
         ("draft", json!({"verified": "no"}), "still a draft"),
+        (
+            "checked",
+            json!({"verifier": "b@two", "verified": "no"}),
+            "checked needs",
+        ),
+        ("checked", json!({"verified": "yes"}), "checked needs"),
         (
             "source",
             json!({"ref": null, "citation": "x", "open_access": false, "note": "not open access"}),

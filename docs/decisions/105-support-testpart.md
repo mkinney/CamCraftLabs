@@ -168,3 +168,29 @@ owner cut this program" item has no artifact to point at).
 
 **Cost to change.** Low: regenerate with the command and commit the new run; the
 manifest names its commit, so staleness is visible.
+
+## CamCraftLabs#105 - comparing the program that was cut with the reference
+
+**Decided.** `support/testpart/compare.py` compares a program a machine cut with the
+reference program of its post and answers with one of four verdicts, from the strictest
+down. `identical`: the same bytes. `same-text`: equal once line ends, trailing blanks,
+empty lines and lone `%` tape marks are set aside. `same-motion`: equal once comments
+(`( ... )` and `; ...`) are also set aside. `different`: anything else, with each
+differing line numbered in both files. The tool refuses to compare (exit 2) when the
+reference program's SHA-256 is not the one `manifest.toml` records, when the post
+refused the part, or when the file is not UTF-8 text. It only reads.
+
+**Why.** The first Done-means item says "the 770MX program is the one the owner cut".
+Until now the match was shown by tool, feeds, geometry and post hash only; a byte
+compare was step 1 of #170 and needed the owner to diff by hand. With this tool, the
+owner runs one command and pastes its answer. `same-motion` passes a program whose
+comments differ. Comments do not move the machine, and the changed comment lines are
+still listed, so a person sees each one. A word moved into a comment (for example `S9500
+(M3)`) changes the words the control acts on and gives `different` (pinned by a test).
+
+**Dropped.** One yes/no answer: a transfer that only changes line ends would then look
+like a different program. Comparing parsed G-code words (so `X1.0` equals `X1.`): that
+would need a G-code reader per control and could call two programs equal that a control
+reads differently. The text compare is stricter and needs no reader.
+
+**Cost to change.** Low: one file with its tests (`support/test_testpart_compare.py`).

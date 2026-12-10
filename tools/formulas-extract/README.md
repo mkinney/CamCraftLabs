@@ -2,9 +2,12 @@
 
 `formulas-extract` reads the pages you choose from a book or paper you own (a PDF, or a scan) and writes a
 **draft** of formula records: the relation in our own notation, its variables and units, where it holds,
-and the PDF page it comes from. The document and its text stay on your computer. Tracking issues:
-CamCraftLabs#134 (design) and CamCraftLabs#185 (design and draft step). The design is recorded in
-[docs/decisions/134-formula-extract.md](../../docs/decisions/134-formula-extract.md).
+and the PDF page it comes from. A second model then checks each record against its page (`verify`), and
+`audit` checks what is left before it goes to `data/formulas`. The document and its text stay on your
+computer. Tracking issues: CamCraftLabs#134 (design), CamCraftLabs#185 (design and draft step) and
+CamCraftLabs#186 (verify, audit and hand-off). The decisions are in
+[docs/decisions/134-formula-extract.md](../../docs/decisions/134-formula-extract.md) and
+[docs/decisions/186-formula-verify-audit.md](../../docs/decisions/186-formula-verify-audit.md).
 
 It is a command set beside [`ncfacts-extract`](../ncfacts-extract/README.md) and uses that tool's `intake`,
 `pdftext`, `backend` and `audit` modules: the same page text and OCR, the same model backends and
@@ -27,6 +30,11 @@ formulas-extract intake book.pdf --name demo-book --doc "Demo Book of Shop Geome
 formulas-extract extract formulas-extract-work/demo-book --backend local --pages 52,56-58 \
     --citation "Author, A., Title, 2nd ed., Publisher" --isbn 9780000000000
 # -> demo-book.formulas.draft.jsonl (local; never commit it)
+formulas-extract verify demo-book.formulas.draft.jsonl --work formulas-extract-work/demo-book --backend api
+# -> demo-book.formulas.checked.jsonl (local)
+formulas-extract audit demo-book.formulas.checked.jsonl --work formulas-extract-work/demo-book --strict \
+    --pass-out demo-book.candidates.jsonl
+# -> one JSON finding per line, exit 1 on any; the records that passed are in demo-book.candidates.jsonl
 ```
 
 - `--pages` is required: choose the pages that state the formulas. Each page is one model call.
@@ -50,13 +58,42 @@ One JSON line per formula, with the fields of `data/formulas/formulas.jsonl`, `s
 
 Fields the model adds beyond these are dropped, so no quote or page text reaches the draft.
 
-## From draft to the repository
+## Verify
 
-1. Check each record against its page; add the printed page to the citation if you have it.
-2. Remove the `draft` block.
-3. If `crates/formulas` implements the formula, add the record to `data/formulas/formulas.jsonl` and its id
-   to `formulas::IMPLEMENTED` in the same PR. Otherwise add it to `data/formulas/candidates.jsonl`;
-   `crates/formulas/tests/candidates.rs` checks it.
+`verify` sends the records of each page, with the text of that page and its neighbours, to a second
+backend. For each record it answers `yes`, `fixed` (corrected `name`, `relation`, `inverse`, `variables`,
+`valid`, `properties`, or a `page` one away) or `drop`. A fixed record passes the draft checks again, so a
+fix cannot bring in page text or LaTeX. The `id` and the `source` never change.
+
+- The verifier must be **another model** than the extractor. Verify refuses the same model unless you
+  pass `--allow-same-model`; the record then says `"same_model": true`.
+- The `draft` block becomes a `checked` block: `extractor`, `verifier`, `verified` (`yes` or `fixed`) and
+  `date`.
+- It exits 2 and writes nothing when no record passed and some could not be checked (backend down).
+
+## Audit
+
+`audit` prints one JSON finding per line and exits 1 on any. It fails a record that:
+
+- repeats 8 or more words of its page or a neighbouring page in any field (`wording`; needs `--work`,
+  and `--strict` fails when it cannot run);
+- has no `source.pdf_page`, or one outside the document (`page`);
+- cites a closed source without ref null, a citation and the note "not open access; citation only", or
+  an open-access ref that is not in `data/refs/refs.jsonl` (`source`; give `--refs` outside a checkout);
+- holds a private path (`~/`, `/Users/`, `/home/`, `file://`, a drive path), an e-mail address, a private
+  host, a key (`private`), or a vendor CAM or probing-macro name (`cleanroom`);
+- still has a `draft` block or has no `checked` block (`verify`), or is not in our notation (`format`).
+
+Findings name the check and the field, never the copied words. `--pass-out` writes the records with no
+finding, in the form `crates/formulas/tests/candidates.rs` accepts.
+
+## From audit to the repository
+
+1. Check each record against its page yourself; add the printed page to the citation if you have it.
+   No test can do this for you.
+2. If `crates/formulas` implements the formula, add the record to `data/formulas/formulas.jsonl` and its id
+   to `formulas::IMPLEMENTED` in the same PR. Otherwise add the line to `data/formulas/candidates.jsonl`;
+   `crates/formulas/tests/candidates.rs` checks it (and refuses a `draft` block).
 
 ## Tests
 
@@ -68,3 +105,10 @@ The tests write a synthetic two-page book (our own text) and run `extract` again
 OpenAI-compatible server. `tests/golden/demo-book.draft.jsonl` is the expected draft, produced from an
 intake folder and from the PDF (with poppler). Other tests show that the draft never holds page text,
 even when the model echoes the page, and that the five published records are in our notation.
+
+`tests/test_verify.py` runs verify against fake verifiers that pass, fix, drop and copy the page, and one
+with the extractor's own model (refused without the flag). `tests/test_audit.py` makes one bad record for
+each audit check and shows that each fails. `TestPipeline` shows that extract, verify and audit write
+`tests/golden/demo-book.candidates.jsonl` byte for byte; `cargo test -p formulas --test candidates` loads
+that file through the candidates data test. In CI, `tests/e2e_to_candidates.py` runs the three commands on
+the PDF and the same Rust test reads its output (`FORMULAS_EXTRACT_E2E_FILE`).

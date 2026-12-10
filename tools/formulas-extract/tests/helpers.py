@@ -109,9 +109,36 @@ def echo_items(text: str) -> list[dict]:
     return [base | c for c in copies]
 
 
+GOLDEN_CHECKED = os.path.join(HERE, "golden", "demo-book.candidates.jsonl")
+# The fix the fake verifier makes to the spindle record: a sharper `valid` and one more property.
+SPINDLE_FIX = {"valid": "V > 0 and D > 0", "properties": ["n halves when D doubles", "n rises in step with V"]}
+
+
+def verify_checks(model: str, user: str) -> list[dict]:
+    """What a fake verifier answers. "dropper" drops every record; "copier" "fixes" each record by
+    copying a page sentence into `valid`; any other model passes chord-gap as it is, fixes the spindle
+    record, and drops everything else."""
+    listing = json.loads(user.split("\n")[1])
+    out = []
+    for item in listing:
+        rid = item["record"]["id"]
+        if model == "dropper":
+            out.append({"n": item["n"], "verdict": "drop"})
+        elif model == "copier":
+            out.append({"n": item["n"], "verdict": "fixed", "fix": {"valid": COPIED}})
+        elif rid == "chord-gap":
+            out.append({"n": item["n"], "verdict": "yes", "fix": {}, "too_close": False})
+        elif rid == "spindle-from-surface-speed":
+            out.append({"n": item["n"], "verdict": "fixed", "fix": SPINDLE_FIX, "too_close": False})
+        else:
+            out.append({"n": item["n"], "verdict": "drop"})
+    return out
+
+
 class FakeModel(BaseHTTPRequestHandler):
     """An OpenAI-compatible /chat/completions server. Model "echo" copies the page into every field;
-    model "broken" answers HTTP 500; any other model answers ANSWERS for the page."""
+    model "broken" answers HTTP 500; any other model answers ANSWERS for the page. A verify request
+    (its system prompt starts "You check formula records") gets verify_checks."""
 
     def log_message(self, *a):
         pass
@@ -124,12 +151,14 @@ class FakeModel(BaseHTTPRequestHandler):
             self.end_headers()
             return
         user = body["messages"][1]["content"]
-        if body["model"] == "echo":
-            items = echo_items(page_text_of(user))
+        if body["messages"][0]["content"].startswith("You check formula records"):
+            answer = {"checks": verify_checks(body["model"], user)}
+        elif body["model"] == "echo":
+            answer = {"formulas": echo_items(page_text_of(user))}
         else:
-            items = ANSWERS.get(page_of(user), [])
+            answer = {"formulas": ANSWERS.get(page_of(user), [])}
         data = json.dumps({"choices": [{"message": {"role": "assistant",
-                                                    "content": json.dumps({"formulas": items})}}]}).encode()
+                                                    "content": json.dumps(answer)}}]}).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(data)))

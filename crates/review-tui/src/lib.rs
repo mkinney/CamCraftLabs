@@ -3,6 +3,7 @@
 
 pub mod app;
 pub mod digest;
+pub mod graphics;
 pub mod plots;
 pub mod post;
 pub mod ui;
