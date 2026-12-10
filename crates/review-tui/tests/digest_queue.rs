@@ -58,6 +58,7 @@ fn cache(tag: &str, prs: &[u64]) -> PathBuf {
             formula_findings: None,
             formula_findings_base: None,
             collaborators: None,
+            clcheck_report: None,
         })
         .expect("build");
         let d = card_dir(&dir, pr, &head);

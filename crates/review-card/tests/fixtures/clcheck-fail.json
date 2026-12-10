@@ -1,0 +1,61 @@
+[
+  {
+    "case": "seed/rf-dip",
+    "nc": {
+      "stats": {
+        "feed_moves": 3061,
+        "samples": 61434,
+        "min_margin": -0.3022,
+        "rapid_samples": 21008,
+        "min_rapid_margin": 0.2483,
+        "below": 1995,
+        "below_tol": 64,
+        "within_op_tolerance": 58,
+        "simultaneous_moves": 0
+      },
+      "findings": [
+        {
+          "kind": "gouge",
+          "op": "3D Finish Parallel",
+          "line": 2294,
+          "at": [9.71, 3.338, 9.318],
+          "depth": 0.302,
+          "count": 3
+        },
+        {
+          "kind": "gouge",
+          "op": "3D Finish Parallel",
+          "line": 2295,
+          "at": [9.655, 3.532, 9.378],
+          "depth": 0.236,
+          "count": 3
+        }
+      ],
+      "seconds": 3.6
+    },
+    "cl": null,
+    "sim": null,
+    "errors": []
+  },
+  {
+    "case": "seed/rest-missing",
+    "nc": {
+      "stats": {
+        "feed_moves": 2118,
+        "samples": 69381,
+        "min_margin": 0.2,
+        "rapid_samples": 33916,
+        "min_rapid_margin": 0.4487,
+        "below": 0,
+        "below_tol": 0,
+        "within_op_tolerance": 0,
+        "simultaneous_moves": 0
+      },
+      "findings": [],
+      "seconds": 1.3
+    },
+    "cl": null,
+    "sim": null,
+    "errors": []
+  }
+]

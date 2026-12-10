@@ -30,6 +30,18 @@
 # the base's, so a harness failure at a base is an error here. Every harness
 # run logs to <out-dir>/work/harness-*.log.
 #
+# Optional cl-check step (CamCraftLabs#181): with RECORD_CLCHECK_HOST set
+# (`local` or the ssh host of the docker host with the cl-check containers,
+# pilot/clcheck/containers.sh), clcheck.sh runs `cl-check run --json` on the
+# cases of RECORD_CLCHECK_CASES (default pilot/clcheck/cases.toml) whose
+# posted program changed at the head, and the card reads the report with
+# --clcheck-report. The containers read the part meshes from their own
+# CamCraft clone: bring them up at the head's commit, or at one with the same
+# meshes. CLCHECK_SIM=1 adds the CAMotics stock check. Without the variable,
+# with no changed program of a case, or when cl-check writes no report, the
+# card keeps cl-check not-run (never a pass); the log is
+# <out-dir>/work/clcheck-*.log.
+#
 # Needs: git, cargo, gh (logged in), bash. <scratch-camcraft-clone> must be a
 # scratch clone: the script fetches <remote> into it, so it writes objects and
 # FETCH_HEAD there, and it archives refs out of it; never point it at a
@@ -195,6 +207,21 @@ for pr in "$@"; do
     echo "record: PR $pr: the camcraft-oracle harness did not run at the base $base; without its baseline the cards cannot tell the heads' findings from the base's (log: $work/harness-base-$pr.log)" >&2
     exit 1
   fi
+  # The cl-check report of this head (optional, see the top of this file).
+  clc=$work/clcheck-$pr.json
+  rm -f "$clc"
+  if [ -n "${RECORD_CLCHECK_HOST:-}" ]; then
+    clc_st=0
+    bash "$here/clcheck.sh" "${RECORD_CLCHECK_CASES:-$repo_root/pilot/clcheck/cases.toml}" \
+      "$work/cli-pr-$pr/src" "$bdir" "$hdir" "$RECORD_CLCHECK_HOST" "$clc" \
+      >"$work/clcheck-$pr.log" 2>&1 || clc_st=$?
+    case $clc_st in
+      0) echo "record: PR $pr cl-check report written (log: $work/clcheck-$pr.log)" ;;
+      3) echo "record: PR $pr: no changed program of a cl-check case; the card keeps cl-check not-run" ;;
+      *) echo "record: PR $pr: cl-check did not run; the card keeps cl-check not-run (log: $work/clcheck-$pr.log)" >&2
+         rm -f "$clc" ;;
+    esac
+  fi
   args=(build --pr "$pr" --head "$head" --base "$base"
         --base-dir "$bdir" --head-dir "$hdir"
         --pr-json "$work/pr-$pr.json" --issues "$work/issues-$pr.json"
@@ -204,6 +231,7 @@ for pr in "$@"; do
   [ -f "$work/collaborators.json" ] && args+=(--collaborators "$work/collaborators.json")
   [ -f "$findings" ] && args+=(--formula-findings "$findings")
   [ -f "$findings_base" ] && args+=(--formula-findings-base "$findings_base")
+  [ -f "$clc" ] && args+=(--clcheck-report "$clc")
   (cd "$repo_root" && cargo run -q --release -p review-card -- "${args[@]}")
 done
 echo "record: done, cards under $out/cards"

@@ -38,6 +38,7 @@ fn card(tag: &str, list: Option<&[String]>) -> PathBuf {
         formula_findings: None,
         formula_findings_base: None,
         collaborators: list,
+        clcheck_report: None,
     })
     .expect("build");
     write(&card_dir(&dir, 21, HEAD), &c, &diffs).expect("write");
