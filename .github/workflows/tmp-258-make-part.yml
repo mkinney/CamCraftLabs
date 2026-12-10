@@ -7,7 +7,7 @@ on:
     branches: [finwork258-bspline]
     paths:
       - ".github/workflows/tmp-258-make-part.yml"
-      - "tools/solidcraft-parts/loft_boss.json"
+      - "tools/solidcraft-parts/loft_*.json"
 permissions:
   contents: read
 jobs:
@@ -21,25 +21,36 @@ jobs:
         run: sh release/solidcraft-machinability/repo/ci/install-solidcraft-cli.sh "$RUNNER_TEMP/solidcraft"
       - name: Build the STEP reader image
         run: docker build -t camcraftlabs-step-reader tools/step-reader
-      - name: Make the part
+      - name: Make the parts
         run: |
           solidcraft-cli --version || true
-          sh tools/solidcraft-parts/make.sh loft_boss
+          sh tools/solidcraft-parts/make.sh loft_boss loft_overhang
+          # The main test set (data/machinability/parts) takes the same SolidCraft STEP and reader output.
+          for p in loft_boss loft_overhang; do
+            cp data/machinability/solidcraft/$p.step data/machinability/solidcraft/$p.brep.json data/machinability/parts/
+          done
       - name: Surface kinds in the STEP
         run: |
-          grep -oE "(PLANE|CYLINDRICAL_SURFACE|CONICAL_SURFACE|SPHERICAL_SURFACE|TOROIDAL_SURFACE|B_SPLINE_SURFACE_WITH_KNOTS|RATIONAL_B_SPLINE_SURFACE|SURFACE_OF_LINEAR_EXTRUSION|SURFACE_OF_REVOLUTION|OFFSET_SURFACE)\(" \
-            data/machinability/solidcraft/loft_boss.step | sort | uniq -c
-          grep -c "ADVANCED_FACE" data/machinability/solidcraft/loft_boss.step
+          for p in loft_boss loft_overhang; do
+            echo "== $p"
+            grep -oE "(PLANE|CYLINDRICAL_SURFACE|CONICAL_SURFACE|SPHERICAL_SURFACE|TOROIDAL_SURFACE|B_SPLINE_SURFACE_WITH_KNOTS|RATIONAL_B_SPLINE_SURFACE|SURFACE_OF_LINEAR_EXTRUSION|SURFACE_OF_REVOLUTION|OFFSET_SURFACE)\(" \
+              data/machinability/solidcraft/$p.step | sort | uniq -c
+            grep -c "ADVANCED_FACE" data/machinability/solidcraft/$p.step
+          done
       - name: Findings of the CLI on the reader output
         run: |
           cargo build -q -p machinability --release
-          ./target/release/machinability analyze data/machinability/solidcraft/loft_boss.brep.json --format json > loft_boss.findings.json
-          ./target/release/machinability analyze data/machinability/solidcraft/loft_boss.brep.json
+          for p in loft_boss loft_overhang; do
+            ./target/release/machinability analyze data/machinability/solidcraft/$p.brep.json --format json > $p.findings.json
+            ./target/release/machinability analyze data/machinability/solidcraft/$p.brep.json
+          done
       - uses: actions/upload-artifact@v4
         with:
-          name: loft_boss
+          name: loft_parts
           path: |
-            data/machinability/solidcraft/loft_boss.step
-            data/machinability/solidcraft/loft_boss.brep.json
-            tools/solidcraft-parts/designs/loft_boss.sc
-            loft_boss.findings.json
+            data/machinability/solidcraft/loft_*.step
+            data/machinability/solidcraft/loft_*.brep.json
+            data/machinability/parts/loft_*.step
+            data/machinability/parts/loft_*.brep.json
+            tools/solidcraft-parts/designs/loft_*.sc
+            loft_*.findings.json
