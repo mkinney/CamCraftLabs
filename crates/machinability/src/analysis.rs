@@ -75,7 +75,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         h.finding.rule_id != "MACH-UNDERCUT" || !h.faces.iter().all(|f| small_faces.contains(f))
     });
     hits.extend(small_hits);
-    hits.extend(holes::check(&rules, brep, s));
+    hits.extend(holes::check(&rules, brep, &mesh, s));
     hits.extend(stock::check(&rules, brep, s));
     hits.extend(angles::check(&rules, brep));
     hits.extend(workhold::thin(&rules, brep, s));

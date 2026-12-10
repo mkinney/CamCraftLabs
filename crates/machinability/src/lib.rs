@@ -25,6 +25,7 @@ pub mod settings;
 pub mod small;
 pub mod stock;
 pub mod threads;
+pub mod through;
 pub mod tubes;
 pub mod walls;
 pub mod workhold;
