@@ -82,8 +82,15 @@ jobs:
                       if r is not None:
                           return r
               return None
-          assert find(reply, "id") == "sample", reply
-          assert find(reply, "version") == "0.1.0", reply
-          assert find(reply, "ok") is False, reply
-          print("SolidCraft read sample 0.1.0 from the zip and refused its stand-in component")
+          # The zip opened and plugin.json passed: the only problems left are
+          # about the stand-in component (the field or text names it).
+          assert reply.get("ok") is False, reply
+          problems = reply.get("problems") or []
+          assert problems, reply
+          for p in problems:
+              said = (p.get("field", "") + " " + p.get("problem", "")).lower()
+              assert any(w in said for w in ("module", "component", "wasm")), p
+          print("SolidCraft read the zip and its manifest and refused only the stand-in component:")
+          for p in problems:
+              print(" ", p.get("field"), "-", p.get("problem"))
           EOF

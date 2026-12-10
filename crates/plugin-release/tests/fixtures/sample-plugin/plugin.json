@@ -9,6 +9,6 @@
   "runtime": {
     "module": "sample.wasm",
     "commands": [],
-    "entries": [{"name": "hello", "label": "Hello"}]
+    "entries": [{"name": "hello"}]
   }
 }
