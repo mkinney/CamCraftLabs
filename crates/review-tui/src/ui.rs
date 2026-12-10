@@ -281,18 +281,46 @@ fn diff(f: &mut Frame, area: Rect, app: &App) {
 }
 
 fn toolpath(f: &mut Frame, area: Rect, app: &App) {
-    let text = app
+    let v = app
         .current()
-        .map(|e| crate::plots::plot_lines(e).join("\n"))
+        .map(|e| crate::plots::view(e, app.graphics))
         .unwrap_or_default();
-    let p = Paragraph::new(text)
-        .block(
-            Block::default()
-                .borders(Borders::ALL)
-                .title(" Toolpath (block plot, XY) "),
-        )
+    let title = if v.images.is_empty() {
+        " Toolpath (block plot, XY) "
+    } else {
+        " Toolpath (images, XY) "
+    };
+    let p = Paragraph::new(v.lines.join("\n"))
+        .block(Block::default().borders(Borders::ALL).title(title))
         .scroll((app.scroll, 0));
     f.render_widget(p, area);
+}
+
+/// The inline images to put on a screen of `size` after it is drawn
+/// (CamCraftLabs#182): (column, row, columns, rows, file), in screen cells.
+/// Only in the toolpath view, and only images that fit whole inside its
+/// border at the current scroll, with room for both sides of their pair.
+pub fn images(app: &App, size: Rect) -> Vec<(u16, u16, u16, u16, std::path::PathBuf)> {
+    let (Mode::Toolpath, Some(e)) = (&app.mode, app.current()) else {
+        return Vec::new();
+    };
+    let area = Layout::vertical([Constraint::Min(3), Constraint::Length(3)]).split(size)[0];
+    let inner = Block::default().borders(Borders::ALL).inner(area);
+    let top = usize::from(app.scroll);
+    crate::plots::view(e, app.graphics)
+        .images
+        .into_iter()
+        .filter(|p| {
+            p.line >= top
+                && p.line + usize::from(p.rows) <= top + usize::from(inner.height)
+                // both sides of a pair or neither
+                && 2 * p.cols + 3 <= inner.width
+        })
+        .map(|p| {
+            let y = inner.y + (p.line - top) as u16;
+            (inner.x + p.col, y, p.cols, p.rows, p.file)
+        })
+        .collect()
 }
 
 /// The confirmation: every action of the batch, one line each, then the prompt.
