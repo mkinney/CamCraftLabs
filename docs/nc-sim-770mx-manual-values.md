@@ -3,7 +3,8 @@
 The values that `machines/tormach-770mx.toml` needs, read from Tormach's own manuals.
 Each value is written in our own words with the document, its version and the printed page.
 "Not in manual" means that the pages named below do not give a number; the owner's runs or
-another source must give it. This file does not change the machine file: CamCraftLabs#174
+another source must give it. "Not checked" means that nobody has looked for the value in that
+manual yet: it is open, not absent. This file does not change the machine file: CamCraftLabs#174
 does that after the first runs.
 
 ## Which manual
@@ -64,8 +65,9 @@ owner decides whether it counts as the source.
   needs a change to the machine file format. That choice belongs to CamCraftLabs#174.
 - The spindle minimum (175) and the feed limit (300) in the file match the MF manual, not
   the ML manual.
-- No manual gives the G83 gap, a rapid rate or an acceleration. These stay for the owner's
-  runs (run sheet programs 08 and 09 measure the peck gaps).
+- The G83 gap, a rapid rate and an acceleration were not found on the pages read (the ML
+  manual's rapid rate and G83 gap are not checked yet). These stay for the owner's runs (run
+  sheet programs 08 and 09 measure the peck gaps).
 
 ## How this was read
 

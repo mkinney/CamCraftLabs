@@ -4,7 +4,8 @@
 with both 770MX operator manuals side by side (MF serials: UM10587 Version 0626A; ML serials:
 UM10864 Version 1225B), each value with its printed page. The machine file
 `machines/tormach-770mx.toml` is not changed here. A value that the pages read do not give
-is written "not in manual".
+is written "not in manual"; a value nobody has looked for yet in that manual is written
+"not checked", so the two are never confused.
 
 **Why.** CamCraftLabs#173 asks only to copy the values with their sources; CamCraftLabs#174
 changes the machine file after the first runs. The two manuals disagree on the feed limit
