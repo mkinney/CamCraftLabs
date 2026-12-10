@@ -15,7 +15,7 @@ use crate::rules::Code;
 const HOME: [f64; 6] = [0.0; 6];
 
 /// (first axis, second axis, normal axis, offset letters) of a plane, as RS274NGC orders them.
-fn plane_axes(plane: i64) -> (usize, usize, usize, char, char) {
+pub(crate) fn plane_axes(plane: i64) -> (usize, usize, usize, char, char) {
     match plane {
         180 => (2, 0, 1, 'K', 'I'),
         190 => (1, 2, 0, 'J', 'K'),

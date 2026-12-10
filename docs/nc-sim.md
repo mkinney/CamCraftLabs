@@ -10,8 +10,10 @@ machine from a small machine file. First machine: Tormach 770MX with PathPilot
 record format and the owner's real-machine runs) is tracked in CamCraftLabs#99. Step 3,
 the motion model and cycle time (CamCraftLabs#175), is done; see "Motion and cycle time"
 below. Step 5, a second control from data only (CamCraftLabs#177), is done; see "A second
-control" below. Collision (CamCraftLabs#176) and the check of the cycle time against timed
-runs (CamCraftLabs#178) are tracked in CamCraftLabs#121.
+control" below. The collision check (CamCraftLabs#176) is in the engine, but the 770MX
+machine file has no sourced geometry or tool envelope yet, so on that machine it is "not
+simulated". The harness that compares the cycle time with the timed air cuts
+(CamCraftLabs#178) is ready and waits for the real records of CamCraftLabs#173.
 
 ## Use
 
@@ -106,6 +108,38 @@ a physical machine. Its values are CamCraft's numbers with that source. The G73/
 (0.254 mm) and the pocket count (1000) come from LinuxCNC facts. The choice and the
 sources are in [decisions/121-nc-sim-second-control.md](decisions/121-nc-sim-second-control.md).
 
+## Machine geometry and collision (CamCraftLabs#176)
+
+A machine file can give `[geometry.table]`, `[geometry.column]`, `[geometry.head]` and
+`[geometry.enclosure]` as axis-aligned boxes, and `[collision]` as one tool and holder
+envelope. Every solid and the envelope has a `source` and `basis`; a manual value also
+has a `page`. The loader refuses a missing source, a manual value with no page, an
+inverted box and a non-positive tool size.
+
+For an accepted run, `nc-sim` samples the path in the machine file's units and checks the
+vertical tool and holder cylinders against those boxes. A hit is one `NS-COLLISION`
+finding, severity `unsafe`, in the shared form, with the geometry and tool sources, the Z
+overlap and a suggestion. `--format json` adds a `collision` object; the brief output
+prints one collision line. A missing solid or tool envelope, a rotary move or a move too
+long for the sample cap makes the check "not simulated" with the reason.
+
+The seeded tool-into-table and holder-into-column cases, the clear path and the clear arc
+are in `crates/nc-sim/tests/collision.rs`, on the test machine
+`crates/nc-sim/tests/data/collision-test-mill.toml`. The real 770MX file has no sourced
+geometry or tool envelope, so its collision check is "not simulated"; the missing values
+are listed on CamCraftLabs#121 for the owner. The decision is
+[decisions/121-nc-sim-collision.md](decisions/121-nc-sim-collision.md).
+
+## Cycle time against the owner's runs (CamCraftLabs#178)
+
+`crates/nc-sim/tests/cycle_runs.rs` compares each real air-cut record in
+`data/machine-runs/tormach-770mx/` with the nc-sim estimate at **±10% relative**. A
+missing estimate or a run outside the band fails; a run the simulator does not accept is
+left to the run-record comparison. The folder holds only the two `sample = true` format
+examples, so the harness currently compares nothing and says so. The owner's real runs
+are CamCraftLabs#173. The tolerance and its reason are in
+[decisions/121-nc-sim-cycle-runs.md](decisions/121-nc-sim-cycle-runs.md).
+
 ## Assumptions (printed with every run)
 
 - The work offsets are zero and the stored G28/G30 positions are zero. This is also what
@@ -116,7 +150,7 @@ sources are in [decisions/121-nc-sim-second-control.md](decisions/121-nc-sim-sec
 - The travel values are probably **twice** the real 770MX travel (CamCraft's min/max read as
   lengths). Until they are confirmed, `NS-TRAVEL` does not catch a real overtravel.
 - `--format` takes `brief` or `json`; the JSON has `outcome`, `not_simulated` (line and
-  reason), `moves` (count), `path`, `cycle_time`, `final_modal` and `findings`. A caller must
+  reason), `moves` (count), `path`, `cycle_time`, `collision`, `final_modal` and `findings`. A caller must
   read `outcome` and `not_simulated`: the findings of an accepted program always hold the
   `NS-CYCLE-TIME` note, so a list without problems is not empty.
 - An arc in radius format whose R is shorter than half the chord is "not simulated"
@@ -170,6 +204,7 @@ confirmed" values and settle the differences above. The programs are in
 and `RUN-SHEET.md` with the order and a blank record for each). A run is recorded in
 `data/machine-runs/tormach-770mx/*.toml`; `crates/nc-sim/src/run_record.rs` reads it and
 compares it with the simulator (`cargo test -p nc-sim --test run_records`).
-CamCraftLabs#121: the calibration of the motion values from the timed runs and the check
-of the cycle time against them (CamCraftLabs#178), machine geometry and collision
-(CamCraftLabs#176).
+CamCraftLabs#121: the owner must give sourced machine geometry and a tool/holder envelope
+for the 770MX, and the motion calibration values and real air-cut records that
+CamCraftLabs#173 owns. The collision engine and the cycle-time comparison harness are
+ready; neither can confirm the real machine until those values and records exist.

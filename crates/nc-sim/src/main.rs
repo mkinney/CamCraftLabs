@@ -135,6 +135,8 @@ fn single(o: &Opts) -> Result<bool, String> {
         );
     }
     println!("  final state: {}", run.final_modal.join(" "));
+    let collision = nc_sim::collision::check(&run, &machine);
+    println!("  collision: {}", report::collision_line(&collision));
     if run.outcome == Outcome::Accepted {
         let ct = nc_sim::cycle_time(&run, &machine);
         println!("  cycle time: {}", report::cycle_line(&ct));
