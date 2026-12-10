@@ -94,6 +94,16 @@ class FromAReportForm(unittest.TestCase):
             self.assertEqual([], sl.check_rows(rows, POSTS))
             self.assertEqual([HAAS], sl.posts_above_pending_without_a_report(rows))
 
+    def test_a_copied_report_line_does_not_count(self):
+        # One report form names one post: a second post that reuses the first post's report number is a copy.
+        rows = [row(notes="report: CamCraftLabs#107"), row(HAAS, notes="report: CamCraftLabs#107")]
+        self.assertEqual([], sl.check_rows(rows, POSTS))
+        self.assertEqual([HAAS, TORMACH], sl.posts_above_pending_without_a_report(rows))
+        # The same post may carry its report number on several of its rows.
+        rows = [row(notes="report: CamCraftLabs#107"), row(feature="probe", notes="report: CamCraftLabs#107"),
+                row(HAAS, notes="report: CamCraftLabs#108")]
+        self.assertEqual([], sl.posts_above_pending_without_a_report(rows))
+
 
 class CommittedData(unittest.TestCase):
     def setUp(self):

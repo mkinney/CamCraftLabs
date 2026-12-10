@@ -182,20 +182,27 @@ REPORT_LINE_RE = re.compile(r"^report: CamCraftLabs#(\d+)$", re.M)
 
 
 def report_issue(row):
-    """The issue number of the report form a row came from, or None for a row added by hand."""
+    """The issue number in a row's `report: CamCraftLabs#N` line, or None when the row has no such line."""
     m = REPORT_LINE_RE.search(row.get("notes", ""))
     return int(m.group(1)) if m else None
 
 
 def posts_above_pending_without_a_report(rows):
-    """CamCraftLabs#98 item 2 is "a second report": the posts above Pending that no report form put there.
+    """CamCraftLabs#98 item 2 is "a second report": the posts above Pending with no report line of their own.
 
     A post counts as reported when one of its current rows with a tier (not Pending,
-    not older_post) came through `intake.py` from a report form (`report_issue`).
+    not older_post) has a `report_issue` that no row of another post also has: one
+    report form names one post, and `intake.py` refuses a report number it has seen.
+    This checks the intake convention; it cannot prove that a row was not typed by hand.
     """
+    posts_of = {}
+    for r in rows:
+        n = report_issue(r)
+        if n is not None:
+            posts_of.setdefault(n, set()).add(r["post"])
     return [post for post in posts_above_pending(rows)
             if not any(r["post"] == post and not r.get("older_post", False) and r["tier"] in TIER_ORDER
-                       and report_issue(r) is not None for r in rows)]
+                       and posts_of.get(report_issue(r)) == {post} for r in rows)]
 
 
 def check_checks(checks, posts):
