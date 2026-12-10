@@ -1,0 +1,9 @@
+# The CamCraftLabs commit that this repository's releases are built from
+# (CamCraftLabs#222). The release workflow checks out `repository` at `commit`,
+# refuses a commit that is not on its main branch, builds the plugin package
+# there and tests it with SolidCraft headless before it publishes anything.
+# For a new release: merge the version change of plugin.json in CamCraftLabs,
+# put that merge commit here, add the CHANGELOG.md section, then push the tag.
+repository = "mkinney/CamCraftLabs"
+# All zeros until the first release: the workflow refuses it.
+commit = "0000000000000000000000000000000000000000"

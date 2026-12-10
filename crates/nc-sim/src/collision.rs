@@ -2,19 +2,13 @@
 //! tool and holder envelope. Provenance: our own model and the machine file's sources;
 //! no control or CAM product's geometry code is used.
 
-use std::f64::consts::PI;
-
 use findings::Severity;
 
+use crate::collision_sample::{sample_step, samples};
+use crate::geometry::{Carrier, EPSILON, Geometry};
 use crate::issue::{Issue, Move, Outcome, Run};
 use crate::machine::{CollisionTool, Machine, Solid};
-use crate::motion::plane_axes;
 use crate::rules::Cite;
-
-/// More than this many sample points on one move is too coarse to claim a check.
-const MAX_SAMPLES: f64 = 8192.0;
-/// Touching is not a collision; this is only rounding room.
-const EPSILON: f64 = 1e-9;
 
 /// Whether the collision check ran over the whole accepted path.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -30,6 +24,8 @@ pub struct SolidUse {
     pub source: String,
     pub basis: &'static str,
     pub page: Option<u32>,
+    /// What the solid moves with: `table`, `spindle` or `spindle_xy`.
+    pub moves_with: &'static str,
 }
 
 /// The tool and holder envelope used by the check, with its source.
@@ -76,6 +72,7 @@ pub fn check(run: &Run, machine: &Machine) -> Collision {
             source: solid.source.clone(),
             basis: solid.basis.word(),
             page: solid.page,
+            moves_with: solid.moves_with.word(),
         })
         .collect();
     let tool = machine.collision.as_ref().map(|tool| ToolUse {
@@ -172,171 +169,153 @@ pub fn check(run: &Run, machine: &Machine) -> Collision {
     }
 }
 
-fn sample_step(tool: &CollisionTool, geometry: &crate::machine::Geometry) -> f64 {
-    let mut step = tool.diameter / 2.0;
-    if tool.holder_diameter > 0.0 {
-        step = step.min(tool.holder_diameter / 2.0);
-    }
-    for (_, solid) in geometry.named() {
-        step = step.min(solid.min_extent() / 2.0);
-    }
-    step.max(1e-6)
-}
-
-fn machine_point(machine: &Machine, move_: &Move, v: [f64; 6]) -> [f64; 3] {
-    let k = machine.to_program(move_.inch);
-    [v[0] / k, v[1] / k, v[2] / k]
-}
-
-fn samples(m: &Move, machine: &Machine, step: f64) -> Result<Vec<[f64; 3]>, String> {
-    let start = machine_point(machine, m, m.start);
-    let end = machine_point(machine, m, m.end);
-    match m.arc {
-        None => {
-            let d = [end[0] - start[0], end[1] - start[1], end[2] - start[2]];
-            let len = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt();
-            line_samples(start, end, len, step, m.line)
-        }
-        Some((centre, ccw)) => {
-            let (a1, a2, an, _, _) = plane_axes(m.plane);
-            let centre =
-                machine_point(machine, m, [centre[0], centre[1], centre[2], 0.0, 0.0, 0.0]);
-            let r = (start[a1] - centre[a1]).hypot(start[a2] - centre[a2]);
-            if r <= EPSILON {
-                return Err(format!("line {}: arc with zero radius", m.line));
-            }
-            let angle_start = (start[a2] - centre[a2]).atan2(start[a1] - centre[a1]);
-            let angle_end = (end[a2] - centre[a2]).atan2(end[a1] - centre[a1]);
-            let sweep = if ccw {
-                (angle_end - angle_start).rem_euclid(2.0 * PI)
-            } else {
-                (angle_start - angle_end).rem_euclid(2.0 * PI)
-            };
-            let sweep = if sweep < 1e-9 { 2.0 * PI } else { sweep };
-            let rise = (end[an] - start[an]).abs();
-            let len = (r * sweep).hypot(rise);
-            let mut out = Vec::new();
-            let count = sample_count(len, step, m.line)?;
-            for i in 0..=count {
-                let t = i as f64 / count as f64;
-                let angle = if ccw {
-                    angle_start + sweep * t
-                } else {
-                    angle_start - sweep * t
-                };
-                let mut point = end;
-                point[a1] = centre[a1] + r * angle.cos();
-                point[a2] = centre[a2] + r * angle.sin();
-                point[an] = start[an] + (end[an] - start[an]) * t;
-                out.push(point);
-            }
-            Ok(out)
-        }
-    }
-}
-
-fn line_samples(
-    start: [f64; 3],
-    end: [f64; 3],
-    len: f64,
-    step: f64,
-    line: usize,
-) -> Result<Vec<[f64; 3]>, String> {
-    let count = sample_count(len, step, line)?;
-    Ok((0..=count)
-        .map(|i| {
-            let t = i as f64 / count as f64;
-            [
-                start[0] + (end[0] - start[0]) * t,
-                start[1] + (end[1] - start[1]) * t,
-                start[2] + (end[2] - start[2]) * t,
-            ]
-        })
-        .collect())
-}
-
-fn sample_count(len: f64, step: f64, line: usize) -> Result<usize, String> {
-    let needed = len / step;
-    if !needed.is_finite() || needed > MAX_SAMPLES {
-        return Err(if line == 0 {
-            "a move is too long for the sampled collision check".to_string()
-        } else {
-            format!("line {line}: the move is too long for the sampled collision check")
-        });
-    }
-    Ok(needed.ceil().max(1.0) as usize)
-}
-
+/// The first hit at one sample point: the tool or holder against a solid fixed in the
+/// program frame, or a solid that moves with the spindle against one fixed in the
+/// program frame. Solids that move with the spindle keep a fixed place to the tool, so
+/// that pair is checked once, when the machine file is read.
 fn hit(
     m: &Move,
     point: [f64; 3],
     tool: &CollisionTool,
-    geometry: &crate::machine::Geometry,
+    geometry: &Geometry,
     machine: &Machine,
 ) -> Option<Issue> {
     let tip = point[2];
+    let nose = tip + tool.nose_above_tip();
     let pieces = [
         ("tool", tool.diameter / 2.0, tip, tip + tool.length),
         (
             "holder",
             tool.holder_diameter / 2.0,
             tip + tool.length,
-            tip + tool.length + tool.holder_length,
+            nose,
         ),
     ];
-    for (name, solid) in geometry.named() {
+    let fixed: Vec<(&str, &Solid)> = geometry
+        .named()
+        .into_iter()
+        .filter(|(_, s)| s.moves_with == Carrier::Table)
+        .collect();
+    for &(name, solid) in &fixed {
         for (piece, radius, z_min, z_max) in pieces {
             if radius <= 0.0 {
                 continue;
             }
-            let Some(overlap) = overlap(point, solid, radius, z_min, z_max) else {
-                continue;
-            };
-            let unit = &machine.units;
-            let cite = solid.page.map(|page| Cite {
-                document: solid.source.clone(),
-                page,
-                fact: format!("machine-geometry/{name}"),
-            });
-            let basis = format!(
-                "machine geometry {name}: {}; tool envelope: {}",
-                solid.source, tool.source
-            );
-            return Some(Issue {
-                line: m.line,
-                block: String::new(),
-                rule_id: "NS-COLLISION".to_string(),
-                what: format!("line {}: the {piece} meets the {name}", m.line),
-                why: format!(
-                    "the {piece} cylinder at the sampled position overlaps the {name} solid; \
-                     the geometry source is {} and the tool envelope source is {}",
-                    solid.source, tool.source
-                ),
-                severity: Severity::Unsafe,
-                refusal: false,
-                measured: Some((
-                    format!("{piece} overlaps {name} by {overlap:.3} {unit} in Z"),
-                    "no overlap".to_string(),
-                )),
-                cite,
-                basis: Some(basis),
-                fix: Some(format!("raise the tool or move the path around the {name}")),
-            });
+            if let Some(overlap) = cylinder_overlap(point, solid, radius, z_min, z_max) {
+                let what = Meeting {
+                    piece,
+                    piece_source: &tool.source,
+                    moves: "the tool envelope",
+                };
+                return Some(issue(m, &what, name, solid, overlap, machine));
+            }
+        }
+    }
+    for (moving_name, moving) in geometry.named() {
+        if moving.moves_with == Carrier::Table {
+            continue;
+        }
+        let placed = placed(moving, point, nose);
+        for &(name, solid) in &fixed {
+            if let Some(overlap) = box_overlap(&placed, solid) {
+                let what = Meeting {
+                    piece: moving_name,
+                    piece_source: &moving.source,
+                    moves: match moving.moves_with {
+                        Carrier::SpindleXy => "it moves with the spindle in X and Y",
+                        _ => "it moves with the spindle",
+                    },
+                };
+                return Some(issue(m, &what, name, solid, overlap, machine));
+            }
         }
     }
     None
 }
 
-fn overlap(point: [f64; 3], solid: &Solid, radius: f64, z_min: f64, z_max: f64) -> Option<f64> {
-    let dx = (solid.x_min - point[0])
-        .max(0.0)
-        .max(point[0] - solid.x_max);
-    let dy = (solid.y_min - point[1])
-        .max(0.0)
-        .max(point[1] - solid.y_max);
-    if dx * dx + dy * dy > radius * radius + EPSILON {
+/// The part that meets a fixed solid, with its own source.
+struct Meeting<'a> {
+    piece: &'a str,
+    piece_source: &'a str,
+    moves: &'a str,
+}
+
+fn issue(
+    m: &Move,
+    what: &Meeting,
+    name: &str,
+    solid: &Solid,
+    overlap: f64,
+    machine: &Machine,
+) -> Issue {
+    let piece = what.piece;
+    let unit = &machine.units;
+    let cite = solid.page.map(|page| Cite {
+        document: solid.source.clone(),
+        page,
+        fact: format!("machine-geometry/{name}"),
+    });
+    let basis = format!(
+        "machine geometry {name}: {}; {piece} ({}): {}",
+        solid.source, what.moves, what.piece_source
+    );
+    Issue {
+        line: m.line,
+        block: String::new(),
+        rule_id: "NS-COLLISION".to_string(),
+        what: format!("line {}: the {piece} meets the {name}", m.line),
+        why: format!(
+            "the {piece} at the sampled position overlaps the {name} solid; the geometry \
+             source is {} and the {piece} source is {}",
+            solid.source, what.piece_source
+        ),
+        severity: Severity::Unsafe,
+        refusal: false,
+        measured: Some((
+            format!("{piece} overlaps {name} by {overlap:.3} {unit} in Z"),
+            "no overlap".to_string(),
+        )),
+        cite,
+        basis: Some(basis),
+        fix: Some(format!("raise the tool or move the path around the {name}")),
+    }
+}
+
+/// A solid that moves with the spindle, placed for the tool tip at `point` with the
+/// spindle nose at height `nose`.
+fn placed(solid: &Solid, point: [f64; 3], nose: f64) -> Solid {
+    let dz = match solid.moves_with {
+        Carrier::Spindle => nose,
+        Carrier::Table | Carrier::SpindleXy => 0.0,
+    };
+    Solid {
+        x_min: solid.x_min + point[0],
+        x_max: solid.x_max + point[0],
+        y_min: solid.y_min + point[1],
+        y_max: solid.y_max + point[1],
+        z_min: solid.z_min + dz,
+        z_max: solid.z_max + dz,
+        ..solid.clone()
+    }
+}
+
+fn cylinder_overlap(
+    point: [f64; 3],
+    solid: &Solid,
+    radius: f64,
+    z_min: f64,
+    z_max: f64,
+) -> Option<f64> {
+    if solid.xy_distance_sq(point[0], point[1]) > radius * radius + EPSILON {
         return None;
     }
     let z_overlap = z_max.min(solid.z_max) - z_min.max(solid.z_min);
     (z_overlap > EPSILON).then_some(z_overlap)
+}
+
+fn box_overlap(a: &Solid, b: &Solid) -> Option<f64> {
+    let x = a.x_max.min(b.x_max) - a.x_min.max(b.x_min);
+    let y = a.y_max.min(b.y_max) - a.y_min.max(b.y_min);
+    let z = a.z_max.min(b.z_max) - a.z_min.max(b.z_min);
+    (x > EPSILON && y > EPSILON && z > EPSILON).then_some(z)
 }

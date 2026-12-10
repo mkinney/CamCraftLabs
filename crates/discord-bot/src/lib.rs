@@ -20,6 +20,8 @@ pub mod jobs;
 mod limit;
 pub mod preflight;
 mod registry;
+pub mod rehearse;
+mod rehearse_plan;
 mod reply;
 pub mod server;
 mod verify;

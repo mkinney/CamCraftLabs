@@ -2,7 +2,7 @@
 servers into the chat on a given commit?
 
 The recorded run inside a real CamCraft (CamCraftLabs#162, step 1) waits for
-CamCraft #3813. On CamCraft main up to 7c5feac (2026-12-10) the wiring is
+CamCraft #3813. On CamCraft main up to 1778996 (2026-12-10) the wiring is
 missing in two places, read from CamCraft's own source: `tools_in` in
 `crates/app/src/mcp/provider.rs` passes the empty list `&[]` to
 `tools_with_external`, and nothing outside the client's own module calls
