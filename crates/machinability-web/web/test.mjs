@@ -98,10 +98,10 @@ test("the tool directions default to the top only, and the 4-axis choice matches
   assert.match(html, /<p id="directions-help"[^>]*>[^<]*Simultaneous 5-axis is not rated/);
   const step = await readFile(join(parts, "three_setups.step"));
   const brep = join(parts, "three_setups.brep.json");
-  for (const [page, cli] of [[undefined, []], ["4axis-a", ["--directions", "4axis"]], ["4axis-b-reclamp", ["--directions", "4axis-b-reclamp"]]]) {
+  for (const [page, flags] of [[undefined, []], ["4axis-a", ["--directions", "4axis"]], ["4axis-b-reclamp", ["--directions", "4axis-b-reclamp"]]]) {
     const r = await reader.analyze("three_setups.step", step, page ? { directions: page } : undefined);
     assert.equal(r.ok, true, r.error);
-    const out = execFileSync(cli, ["analyze", brep, "--format", "json", ...cli], { encoding: "utf8" });
+    const out = execFileSync(cli, ["analyze", brep, "--format", "json", ...flags], { encoding: "utf8" });
     assert.deepEqual(summary(r.analysis), summary(JSON.parse(out)), String(page));
   }
   const top = await reader.analyze("three_setups.step", step);
