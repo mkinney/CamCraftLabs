@@ -5,16 +5,20 @@
 //! `findings` crate. The part is read like `machinability` reads it (STEP through the reader
 //! container, a SolidCraft design through SolidCraft headless).
 //! Provenance: our own code and rule texts; the numbers and their sources are named in
-//! data/mold/, from docs/decisions/226-mold-research.md.
+//! data/mold/, from docs/decisions/226-mold-research.md. The shot, clamp and machine fit
+//! (CamCraftLabs#233) is in `fit`.
 
 pub mod bosses;
 pub mod check;
 pub mod corners;
 pub mod data;
 pub mod draft;
+pub mod fit;
+mod fit_checks;
 pub mod hit;
 pub mod material;
 pub mod mcp;
+pub mod mesh;
 pub mod ribs;
 pub mod rules;
 pub mod sample;

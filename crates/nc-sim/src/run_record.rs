@@ -41,6 +41,10 @@ pub struct RunRecord {
     /// Why the run differs from the simulator, with the cited fact. Empty when it does not.
     #[serde(default)]
     pub difference: String,
+    /// Why the recorded cycle time is outside the band of the nc-sim estimate, with the
+    /// cited cause (CamCraftLabs#178). Empty when the time is inside the band.
+    #[serde(default)]
+    pub cycle_time_difference: String,
     #[serde(default)]
     pub notes: String,
 }
@@ -105,6 +109,9 @@ impl RunRecord {
     }
 
     fn check_cycle_time(&self) -> Result<(), String> {
+        if self.cycle_time_s.is_none() && !self.cycle_time_difference.trim().is_empty() {
+            return Err("cycle_time_difference without cycle_time_s".to_string());
+        }
         match (self.cycle_time_s, self.cycle_time_source.as_deref()) {
             (Some(t), Some("control" | "stopwatch")) if t.is_finite() && t > 0.0 => Ok(()),
             (Some(_), Some("control" | "stopwatch")) => {
