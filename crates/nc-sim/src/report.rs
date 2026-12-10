@@ -5,6 +5,7 @@
 use findings::{Finding, Location, Report, Severity, Source, Why};
 use serde_json::{Value, json};
 
+use crate::collision::{self, Collision, Status};
 use crate::issue::{MoveKind, Outcome, Run};
 use crate::machine::Machine;
 use crate::timing::{CycleTime, cycle_time};
@@ -68,6 +69,23 @@ pub fn cycle_line(ct: &CycleTime) -> String {
     }
 }
 
+/// The collision check as one line of text.
+pub fn collision_line(col: &Collision) -> String {
+    match col.status {
+        Status::NotSimulated => format!("not simulated: {}", col.not_simulated.join("; ")),
+        Status::Checked if col.issues.is_empty() => "checked: no collision".to_string(),
+        Status::Checked => format!(
+            "{} collision finding(s): {}",
+            col.issues.len(),
+            col.issues
+                .iter()
+                .map(|i| i.what.as_str())
+                .collect::<Vec<_>>()
+                .join("; ")
+        ),
+    }
+}
+
 /// The cycle time in the shared finding form: a note, never a problem.
 pub fn cycle_finding(ct: &CycleTime, file: &str, machine: &Machine) -> Finding {
     let what = match ct.seconds {
@@ -111,7 +129,9 @@ pub fn cycle_finding(ct: &CycleTime, file: &str, machine: &Machine) -> Finding {
 /// The whole JSON report of one program (`nc-sim <program> --format json`).
 pub fn json(run: &Run, file: &str, machine: &Machine) -> Result<Value, String> {
     let ct = cycle_time(run, machine);
+    let col = collision::check(run, machine);
     let mut f: Vec<Finding> = run.issues.iter().map(|i| i.to_finding(file)).collect();
+    f.extend(col.issues.iter().map(|i| i.to_finding(file)));
     if run.outcome == Outcome::Accepted {
         f.push(cycle_finding(&ct, file, machine));
     }
@@ -162,6 +182,27 @@ pub fn json(run: &Run, file: &str, machine: &Machine) -> Result<Value, String> {
             "operator_stops_not_counted": ct.operator_stops,
             "assumed_position_seconds": ct.assumed_position_s,
             "parameters": params,
+        },
+        "collision": {
+            "status": match col.status {
+                Status::Checked => "checked",
+                Status::NotSimulated => "not_simulated",
+            },
+            "not_simulated": col.not_simulated,
+            "solids": col
+                .solids
+                .iter()
+                .map(|s| json!({
+                    "name": s.name, "source": s.source, "basis": s.basis, "page": s.page,
+                    "moves_with": s.moves_with,
+                }))
+                .collect::<Vec<_>>(),
+            "tool": col.tool.as_ref().map(|t| json!({
+                "source": t.source, "basis": t.basis, "page": t.page,
+                "diameter": t.diameter, "length": t.length,
+                "holder_diameter": t.holder_diameter, "holder_length": t.holder_length,
+                "unit": t.unit,
+            })),
         },
         "final_modal": run.final_modal,
         "findings": findings,

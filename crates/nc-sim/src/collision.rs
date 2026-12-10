@@ -1,0 +1,321 @@
+//! Machine geometry and collision: simple axis-aligned solids checked against one
+//! tool and holder envelope. Provenance: our own model and the machine file's sources;
+//! no control or CAM product's geometry code is used.
+
+use findings::Severity;
+
+use crate::collision_sample::{sample_step, samples};
+use crate::geometry::{Carrier, EPSILON, Geometry};
+use crate::issue::{Issue, Move, Outcome, Run};
+use crate::machine::{CollisionTool, Machine, Solid};
+use crate::rules::Cite;
+
+/// Whether the collision check ran over the whole accepted path.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Status {
+    Checked,
+    NotSimulated,
+}
+
+/// One machine solid used by the check, with its source.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SolidUse {
+    pub name: &'static str,
+    pub source: String,
+    pub basis: &'static str,
+    pub page: Option<u32>,
+    /// What the solid moves with: `table`, `spindle` or `spindle_xy`.
+    pub moves_with: &'static str,
+}
+
+/// The tool and holder envelope used by the check, with its source.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ToolUse {
+    pub source: String,
+    pub basis: &'static str,
+    pub page: Option<u32>,
+    pub diameter: f64,
+    pub length: f64,
+    pub holder_diameter: f64,
+    pub holder_length: f64,
+    pub unit: String,
+}
+
+/// The result of the collision check for one run.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Collision {
+    pub status: Status,
+    pub not_simulated: Vec<String>,
+    pub issues: Vec<Issue>,
+    pub solids: Vec<SolidUse>,
+    pub tool: Option<ToolUse>,
+}
+
+impl Collision {
+    /// True when every accepted move was checked against every solid in the machine file.
+    pub fn checked(&self) -> bool {
+        self.status == Status::Checked
+    }
+}
+
+/// Checks an accepted run against the machine file's geometry. A missing solid or tool
+/// value is a reason for "not simulated", never a guess.
+pub fn check(run: &Run, machine: &Machine) -> Collision {
+    let mut not_simulated = Vec::new();
+    let mut issues = Vec::new();
+    let solids: Vec<SolidUse> = machine
+        .geometry
+        .named()
+        .into_iter()
+        .map(|(name, solid)| SolidUse {
+            name,
+            source: solid.source.clone(),
+            basis: solid.basis.word(),
+            page: solid.page,
+            moves_with: solid.moves_with.word(),
+        })
+        .collect();
+    let tool = machine.collision.as_ref().map(|tool| ToolUse {
+        source: tool.source.clone(),
+        basis: tool.basis.word(),
+        page: tool.page,
+        diameter: tool.diameter,
+        length: tool.length,
+        holder_diameter: tool.holder_diameter,
+        holder_length: tool.holder_length,
+        unit: machine.units.clone(),
+    });
+
+    match run.outcome {
+        Outcome::Accepted => {}
+        Outcome::Refused => not_simulated.push("the control refuses the program".to_string()),
+        Outcome::NotSimulated => not_simulated.push("the program is not simulated".to_string()),
+    }
+    let geometry = &machine.geometry;
+    for (name, present) in [
+        ("table", geometry.table.is_some()),
+        ("column", geometry.column.is_some()),
+        ("head", geometry.head.is_some()),
+        ("enclosure", geometry.enclosure.is_some()),
+    ] {
+        if !present {
+            not_simulated.push(format!("no geometry.{name} in the machine file"));
+        }
+    }
+    if machine.collision.is_none() {
+        not_simulated
+            .push("no tool and holder envelope in the machine file ([collision])".to_string());
+    }
+
+    if !not_simulated.is_empty() {
+        return Collision {
+            status: Status::NotSimulated,
+            not_simulated,
+            issues,
+            solids,
+            tool,
+        };
+    }
+
+    let Some(spec) = machine.collision.as_ref() else {
+        return Collision {
+            status: Status::NotSimulated,
+            not_simulated,
+            issues,
+            solids,
+            tool: None,
+        };
+    };
+    let step = sample_step(spec, &machine.geometry);
+    for m in &run.moves {
+        if (3..6).any(|i| (m.end[i] - m.start[i]).abs() > EPSILON) {
+            not_simulated.push(format!(
+                "line {}: a move of a rotary axis: the tool pose is not modelled",
+                m.line
+            ));
+            break;
+        }
+        let points = match samples(m, machine, step) {
+            Ok(points) => points,
+            Err(reason) => {
+                not_simulated.push(reason);
+                break;
+            }
+        };
+        for point in points {
+            if let Some(issue) = hit(m, point, spec, &machine.geometry, machine) {
+                issues.push(issue);
+                break;
+            }
+        }
+    }
+
+    if not_simulated.is_empty() {
+        Collision {
+            status: Status::Checked,
+            not_simulated,
+            issues,
+            solids,
+            tool,
+        }
+    } else {
+        Collision {
+            status: Status::NotSimulated,
+            not_simulated,
+            issues: Vec::new(),
+            solids,
+            tool,
+        }
+    }
+}
+
+/// The first hit at one sample point: the tool or holder against a solid fixed in the
+/// program frame, or a solid that moves with the spindle against one fixed in the
+/// program frame. Solids that move with the spindle keep a fixed place to the tool, so
+/// that pair is checked once, when the machine file is read.
+fn hit(
+    m: &Move,
+    point: [f64; 3],
+    tool: &CollisionTool,
+    geometry: &Geometry,
+    machine: &Machine,
+) -> Option<Issue> {
+    let tip = point[2];
+    let nose = tip + tool.nose_above_tip();
+    let pieces = [
+        ("tool", tool.diameter / 2.0, tip, tip + tool.length),
+        (
+            "holder",
+            tool.holder_diameter / 2.0,
+            tip + tool.length,
+            nose,
+        ),
+    ];
+    let fixed: Vec<(&str, &Solid)> = geometry
+        .named()
+        .into_iter()
+        .filter(|(_, s)| s.moves_with == Carrier::Table)
+        .collect();
+    for &(name, solid) in &fixed {
+        for (piece, radius, z_min, z_max) in pieces {
+            if radius <= 0.0 {
+                continue;
+            }
+            if let Some(overlap) = cylinder_overlap(point, solid, radius, z_min, z_max) {
+                let what = Meeting {
+                    piece,
+                    piece_source: &tool.source,
+                    moves: "the tool envelope",
+                };
+                return Some(issue(m, &what, name, solid, overlap, machine));
+            }
+        }
+    }
+    for (moving_name, moving) in geometry.named() {
+        if moving.moves_with == Carrier::Table {
+            continue;
+        }
+        let placed = placed(moving, point, nose);
+        for &(name, solid) in &fixed {
+            if let Some(overlap) = box_overlap(&placed, solid) {
+                let what = Meeting {
+                    piece: moving_name,
+                    piece_source: &moving.source,
+                    moves: match moving.moves_with {
+                        Carrier::SpindleXy => "it moves with the spindle in X and Y",
+                        _ => "it moves with the spindle",
+                    },
+                };
+                return Some(issue(m, &what, name, solid, overlap, machine));
+            }
+        }
+    }
+    None
+}
+
+/// The part that meets a fixed solid, with its own source.
+struct Meeting<'a> {
+    piece: &'a str,
+    piece_source: &'a str,
+    moves: &'a str,
+}
+
+fn issue(
+    m: &Move,
+    what: &Meeting,
+    name: &str,
+    solid: &Solid,
+    overlap: f64,
+    machine: &Machine,
+) -> Issue {
+    let piece = what.piece;
+    let unit = &machine.units;
+    let cite = solid.page.map(|page| Cite {
+        document: solid.source.clone(),
+        page,
+        fact: format!("machine-geometry/{name}"),
+    });
+    let basis = format!(
+        "machine geometry {name}: {}; {piece} ({}): {}",
+        solid.source, what.moves, what.piece_source
+    );
+    Issue {
+        line: m.line,
+        block: String::new(),
+        rule_id: "NS-COLLISION".to_string(),
+        what: format!("line {}: the {piece} meets the {name}", m.line),
+        why: format!(
+            "the {piece} at the sampled position overlaps the {name} solid; the geometry \
+             source is {} and the {piece} source is {}",
+            solid.source, what.piece_source
+        ),
+        severity: Severity::Unsafe,
+        refusal: false,
+        measured: Some((
+            format!("{piece} overlaps {name} by {overlap:.3} {unit} in Z"),
+            "no overlap".to_string(),
+        )),
+        cite,
+        basis: Some(basis),
+        fix: Some(format!("raise the tool or move the path around the {name}")),
+    }
+}
+
+/// A solid that moves with the spindle, placed for the tool tip at `point` with the
+/// spindle nose at height `nose`.
+fn placed(solid: &Solid, point: [f64; 3], nose: f64) -> Solid {
+    let dz = match solid.moves_with {
+        Carrier::Spindle => nose,
+        Carrier::Table | Carrier::SpindleXy => 0.0,
+    };
+    Solid {
+        x_min: solid.x_min + point[0],
+        x_max: solid.x_max + point[0],
+        y_min: solid.y_min + point[1],
+        y_max: solid.y_max + point[1],
+        z_min: solid.z_min + dz,
+        z_max: solid.z_max + dz,
+        ..solid.clone()
+    }
+}
+
+fn cylinder_overlap(
+    point: [f64; 3],
+    solid: &Solid,
+    radius: f64,
+    z_min: f64,
+    z_max: f64,
+) -> Option<f64> {
+    if solid.xy_distance_sq(point[0], point[1]) > radius * radius + EPSILON {
+        return None;
+    }
+    let z_overlap = z_max.min(solid.z_max) - z_min.max(solid.z_min);
+    (z_overlap > EPSILON).then_some(z_overlap)
+}
+
+fn box_overlap(a: &Solid, b: &Solid) -> Option<f64> {
+    let x = a.x_max.min(b.x_max) - a.x_min.max(b.x_min);
+    let y = a.y_max.min(b.y_max) - a.y_min.max(b.y_min);
+    let z = a.z_max.min(b.z_max) - a.z_min.max(b.z_min);
+    (x > EPSILON && y > EPSILON && z > EPSILON).then_some(z)
+}

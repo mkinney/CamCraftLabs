@@ -56,6 +56,53 @@ page 2: the ATC tray holds up to 10 tools; a tool that is not in the tray gets a
 tool change. This agrees with the machine file (10). It is not the operator manual, so the
 owner decides whether it counts as the source.
 
+## Geometry for the collision check (CamCraftLabs#121)
+
+These are the sizes the manuals give for nc-sim's `[geometry.*]` solids and `[collision]`
+envelope (see [nc-sim.md](nc-sim.md), "Machine geometry and collision"). They were read on
+the specification pages of both manuals and in the system reference of the MF manual.
+
+| Value | MF manual (UM10587, 0626A) | ML manual (UM10864, 1225B) |
+|---|---|---|
+| Table size | 26 x 8 in, p. 33 and p. 106 | 26 x 8 in, p. 30 |
+| T-slots | three, 5/8 in, along X, p. 106 (spacing 2-3/8 in) | three, 5/8 in, p. 30 (spacing 2 in) |
+| Spindle-to-table maximum clearance | 13.75 in, p. 33 | 13.75 in, p. 30 |
+| Spindle-to-table minimum clearance | not on p. 33 | 0.5 in, p. 30 |
+| Spindle centreline to machine column | 8.6 in, p. 33 | 8.6 in, p. 30 |
+| What carries each axis | X along the long side of the table, Y along its short side, Z along the column (p. 106, section 5.1.3 and Figure 5-1): the table carries X and Y, the head carries Z | not checked |
+| BT30 holder in the spindle | a gap of 2 mm between the holder flange and the spindle nose (p. 106) | not checked |
+| Machine coordinate origin | the reference position, which each axis finds at the end of its travel (p. 156 and p. 174) | not checked |
+| Head size, column width and height, enclosure walls | not in manual (not on the pages above) | not in manual (not on p. 30) |
+
+So the manuals give sizes, not places. nc-sim needs each box at its position in the frame
+of the program points. It assumes that the work offsets are zero. The manuals do not say
+which end of travel is the reference for X and Y. They also do not say where the table
+sits under the spindle at that point. On this machine the head, column and enclosure move
+with the spindle relative to the table (p. 106). The machine file gives them
+`moves_with = "spindle"` (head) or `"spindle_xy"` (column, enclosure); see
+[decisions/121-nc-sim-collision-carriers.md](decisions/121-nc-sim-collision-carriers.md).
+
+What the owner must measure or decide before `machines/tormach-770mx.toml` gets geometry
+(each value goes in with `basis = "calibration"` and the measurement as `source`, or
+`basis = "manual"` with the page above):
+
+1. **Table** (`moves_with = "table"`): the program-frame X and Y of two opposite corners
+   of the table top. For example, jog the spindle axis over each corner and read the
+   machine position. Also the program-frame Z of the table top for the tool point that
+   nc-sim simulates. The size (26 x 8 in) is a check on the two corners.
+2. **Column** (`moves_with = "spindle_xy"`): the side of the spindle it is on (+Y or -Y).
+   Its face is 8.6 in from the spindle axis (manual). Also its width in X and its Z span
+   in the program frame.
+3. **Head** (`moves_with = "spindle"`): its box around the spindle axis, from the spindle
+   nose up.
+4. **Enclosure** (`moves_with = "spindle_xy"`): the walls that the table can reach, from
+   the spindle axis. The enclosure document TD10712 is in the owner's library; it was not
+   read for this.
+5. **Tool envelope** (`[collision]`): the tool and holder of the job. Count the 2 mm gap
+   between the flange and the nose (p. 106) in `holder_length`.
+6. **Which manual**: the serial prefix (MF or ML), as asked on CamCraftLabs#173. The ML
+   minimum clearance (0.5 in) is a check on the table Z.
+
 ## What this means for the machine file (for CamCraftLabs#174)
 
 - The travel values in the machine file are twice the manual travel in both manuals, as the

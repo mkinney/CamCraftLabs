@@ -1,0 +1,20 @@
+[package]
+name = "plugin-release"
+version = "0.1.0"
+description = "Package a SolidCraft plugin as its release zip and check a GitHub release the way SolidCraft's installer and update check read it"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+# plugin.json and the `gh release view --json` reply are JSON; serde_json is
+# already a workspace dependency.
+serde_json = { workspace = true }
+# The SHA-256 of the zip, compared with the digest GitHub lists for the asset;
+# sha2 is already in the workspace lock file (schema-fingerprint).
+sha2 = "0.10"
+
+[[bin]]
+name = "plugin-release"
+path = "src/main.rs"

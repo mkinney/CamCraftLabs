@@ -241,7 +241,7 @@ fn the_render_pairs_join_the_plot_pairs_on_a_tall_screen() {
         .collect();
     assert!(text.contains("Toolpath (images, XY)"), "{text}");
     assert!(
-        text.contains("examples/catalog/2d/slots 01-Slot1"),
+        text.contains("examples/catalog/2d/slots: 01-Slot1"),
         "{text}"
     );
     assert!(!braille(&text), "{text}");

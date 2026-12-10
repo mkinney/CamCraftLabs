@@ -23,10 +23,44 @@ A draft record has the fields of `data/formulas/formulas.jsonl` (`id`, `name`, `
 
 **Decided.** A recorded run is made with `formulas-extract record`, which runs intake, extract, verify and `audit --strict` with two backends that must be different models, and writes two files to `tools/formulas-extract/tests/golden/runs/`: `<name>.candidates.jsonl` (the records that passed every check, audited again on their own with the page text) and `<name>.run.json` (the date, the tool version, the document name, title and page count, the chosen pages, `extractor` and `verifier` as `model@backend`, the four equivalent commands with `<pdf>` and `<work>` in place of paths, and the counts of extract, verify and audit). The draft, the checked file and the page text stay in the local work folder. CI re-checks each committed run without the document: `tests/test_record.py` (`TestCommittedRuns`: no private path, URL or key in the run record; two different models; counts that agree; the audit ran with the page text; the candidates pass the audit's format, source, private and verify checks) and `cargo test -p formulas --test candidates` (`recorded_runs_are_candidate_records`). A recorded run's record may have an id that is already in `formulas.jsonl` or `IMPLEMENTED`: it is evidence of the run, not a candidate, and it moves to `candidates.jsonl` only by hand, under the rules above.
 
-The first run is planned on the paper of `qu2001stlbased` (open access, in `data/refs/refs.jsonl`), PDF page 4, the page `scallop-ball-flat` cites; its commands, model names and counts go in a table here when it is made.
+The first run was made on 2026-12-10 on the paper of `qu2001stlbased` (open access, in `data/refs/refs.jsonl`), PDF page 4, the page `scallop-ball-flat` cites: the two subsections below record it and the test guard it landed with.
 
 **Why.** Issue step 4 asks for the commands, the model names and the counts beside a golden file. Written by the tool, they cannot drift from what ran, and they hold nothing private by construction (the same `model@backend` rule as ncfacts-extract's provenance). Re-checking in CI keeps a committed run honest after later changes to the audit or the candidates test.
 
 **Dropped.** Committing the draft or the checked file (they hold every rejected record and are local by the rules above); a run record with the base URL (it can name a private host); a run with one model on both sides (verify refuses it unless forced; `record` has no flag to force it).
 
 **Cost to change.** Low: the run record is read only by `check_run` and its test; new fields can be added freely.
+
+### The first recorded run: `qu2001stlbased`, PDF page 4 (2026-12-10)
+
+**Decided.** The first recorded run was made on 2026-12-10 with `record`, on the open-access paper of `qu2001stlbased` ("STL-based Finish Machining of Rapid Manufacturing Parts and Tools", Qu and Stucker, 2001, doi 10.26153/tsw/3322, 9 PDF pages), PDF page 4: the page states the stepover/cusp-height relation (its equations 4 to 6). The extractor was `openai/gpt-4.1-mini` on the `api` backend (OpenRouter, the operator's own key), the verifier `qwen4` on the `local` backend (an OpenAI-compatible vLLM server on the operator's own machine): two different models, as above, with the backends' environment variables as the ncfacts-extract README "Model backends" describes (the run record holds no URL and no key). One record passed every check, `stepover-distance-cusp-height`: equation (4) of the paper, the general form with the inclining angle, whose zero-angle case is the published `scallop-ball-flat` on a flat floor. For this run the worker checked the record against the page (step 1 of CamCraftLabs#187): the relation and the inverse match equation (4) and its algebra. The record stays evidence in `tests/golden/runs/`; it moves to `data/formulas/candidates.jsonl` only by hand, under the rules above. The paper's dot-product forms (equations 5 and 6) were refused by the notation guard: our notation has no dot product. The command that ran, and the counts of each step:
+
+```sh
+python -m formulas_extract record <pdf> --name qu2001stlbased --ocr never --pages 4 --ref qu2001stlbased \
+    --doc "STL-based Finish Machining of Rapid Manufacturing Parts and Tools" \
+    --extract-backend api --verify-backend local --out-dir tests/golden/runs
+```
+
+| step | model | counts |
+|---|---|---|
+| extract | `openai/gpt-4.1-mini@api` | 1 page, 1 formula, 2 rejected (the dot product's `•` is not in our notation) |
+| verify | `qwen4@local` | 1 in, 1 yes, 1 out |
+| audit --strict | (none: the audit is our own code) | 1 record, 0 findings, wording checked against the page text |
+
+The run record `qu2001stlbased.run.json` holds the same command with `<pdf>` and `<work>` in place of the local paths, the four equivalent CLI commands, and the full counts.
+
+**Why.** The direction of the two backends is the one finding of the run. The first attempt of 2026-12-10 extracted with `qwen4@local` and verified with `openai/gpt-4.1-mini@api`: both draft records were right, but the verifier answered "fixed" to both and its fixes broke the notation re-check (a relation symbol left undeclared), so both were refused, the guard doing its job on a real page. The run was then made in the other direction, as the recorded run of CamCraftLabs#6 ran both ways: `qwen4@local` answered "yes" to the `gpt-4.1-mini` records unchanged. No tool change was needed: `record` accepts any two different models, and a refused run leaves a pair `check_run` rejects, so it cannot be committed by mistake.
+
+**Dropped.** Promoting the record to `data/formulas/candidates.jsonl` in this PR (a recorded run is evidence; promotion is by hand after the page check). Committing the failed first attempt as a run of its own (its pair holds zero records, `check_run` refuses those, and the successful rerun under the same name replaced the files).
+
+**Cost to change.** Low: another document or page only needs its own `record` command and a table here; the run record and the two CI checks read any number of runs.
+
+### The committed-run checks fail on a missing or empty runs folder
+
+**Decided.** `TestCommittedRuns` (Python) and `recorded_runs_are_candidate_records` (Rust) now fail when `tools/formulas-extract/tests/golden/runs/` is missing or holds no run: the Python test asserts at least one `*.run.json` is found, the Rust test panics when the folder cannot be read and asserts at least one `*.candidates.jsonl` was checked. The review of PR #217 left this open "once the first real run lands"; this PR is that landing.
+
+**Why.** Before the first run the two checks passed while doing nothing. A folder that could vanish silently would let CI keep reporting a clean run check while checking no run at all.
+
+**Dropped.** A fake-backend fixture run in the folder (a real run is the better evidence, and the folder is no longer empty).
+
+**Cost to change.** Low: two test bodies.

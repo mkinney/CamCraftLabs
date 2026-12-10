@@ -3,6 +3,8 @@
 
 use serde::Deserialize;
 
+pub use crate::geometry::{Carrier, CollisionTool, Geometry, Solid};
+
 /// One machine, as a TOML file (see `machines/tormach-770mx.toml`).
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -25,6 +27,13 @@ pub struct Machine {
     /// a value that is missing makes the cycle time "not simulated".
     #[serde(default)]
     pub motion: Motion,
+    /// Simple machine solids for the collision check. A solid that is missing makes
+    /// the collision check "not simulated".
+    #[serde(default)]
+    pub geometry: Geometry,
+    /// The tool and holder envelope checked against the machine solids.
+    #[serde(default)]
+    pub collision: Option<CollisionTool>,
 }
 
 /// Where a motion value comes from.
@@ -186,6 +195,10 @@ impl Machine {
             return Err("machine file: `source` is empty".to_string());
         }
         m.motion.check()?;
+        if let Some(tool) = &m.collision {
+            tool.check()?;
+        }
+        m.geometry.check(m.collision.as_ref())?;
         Ok(m)
     }
 

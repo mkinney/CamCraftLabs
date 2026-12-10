@@ -1,0 +1,63 @@
+# Machinability for SolidCraft
+
+A SolidCraft plugin that rates how well the open design can be machined: a score, a verdict, the
+setups it needs, and a table of findings (thin walls, deep holes, sharp inside corners, faces a
+tool cannot reach, and the other checks of the CamCraftLabs machinability tool). It runs inside
+SolidCraft's plugin sandbox, needs no account and sends nothing over the network.
+
+This repository holds only the release: the workflow that builds the plugin from
+[CamCraftLabs](https://github.com/mkinney/CamCraftLabs) at the commit named in `source.toml`, tests
+it with SolidCraft headless and publishes it, plus this README, the changelog and the license. The
+code, its issues and its guide are in CamCraftLabs.
+
+## Install
+
+You need SolidCraft 0.49 or later (the release names its own minimum in `plugin.json`).
+
+1. In SolidCraft open **Preferences > Plugins** (or **File > Plugins…**).
+2. Choose **Install from URL…** and paste `mkinney/solidcraft-machinability`.
+   To pin a version, paste `mkinney/solidcraft-machinability@v1.0.0`.
+3. Choose **Review package**. SolidCraft downloads the release's one `.zip`, checks it against the
+   SHA-256 that GitHub lists for it, and shows the name, version, the command groups, folders,
+   fuel and memory the plugin asks for.
+4. Choose **Install**. The plugin's button and panel appear at once; no restart.
+
+Or download `machinability-<version>.zip` from the
+[latest release](https://github.com/mkinney/solidcraft-machinability/releases/latest) and use
+**Install plugin…** on the same page.
+
+Headless (scripts, CI), with SolidCraft's command line:
+
+```sh
+solidcraft-cli exec plugin.install '{"url":"https://github.com/mkinney/solidcraft-machinability","dry_run":true}'
+# read the reply, then install with its two hashes:
+solidcraft-cli --keep-plugin-approvals exec plugin.install '{"url":"https://github.com/mkinney/solidcraft-machinability","approval":"…","archive":"…","approve":{"command_groups":[…]}}'
+```
+
+## Updates
+
+The plugin names this repository in `updates.github`. SolidCraft checks it at start and once a day
+(unless you turned update checks off) and shows **Update to x.y.z** on the plugin's card in
+**Preferences > Plugins** when a newer stable release is out. The update shows the same review
+screen as an install.
+
+## Screenshots
+
+Added with the first release: the ribbon button, the docked panel with score, verdict and the
+findings table, and the install review screen.
+
+## Releasing (maintainers)
+
+1. In CamCraftLabs, merge the change that sets the new `version` in the plugin's `plugin.json`.
+2. Here, set `commit` in `source.toml` to that merge commit, and add a `## [x.y.z]` section to
+   `CHANGELOG.md`.
+3. Push the tag `vx.y.z`. The release workflow refuses a tag that is not the manifest's version, a
+   commit that is not on CamCraftLabs main, a changelog without the section, and any failing plugin
+   test case; it publishes nothing then.
+
+A manual run of the workflow (Actions > release > Run workflow, with a tag) builds and tests the
+same way and publishes nothing.
+
+## License
+
+Apache-2.0, the same as CamCraftLabs. See `LICENSE`.

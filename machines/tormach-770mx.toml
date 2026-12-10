@@ -40,6 +40,12 @@ peck_clearance = 0.01
 # - accel.x/y/z: no source yet (no fact, not in CamCraft's file). From the owner's timed
 #   runs (CamCraftLabs#173, compared in CamCraftLabs#178).
 # - tool_change_s, spindle_start_s: no source yet; the same runs.
+# Collision geometry (CamCraftLabs#121): none yet, so the collision check is "not simulated".
+# The manuals give sizes, not places in the program frame; the values and what the owner
+# must measure are in docs/nc-sim-770mx-manual-values.md. The table carries X and Y (manual
+# p. 106), so the head is `moves_with = "spindle"` and the column and enclosure are
+# `moves_with = "spindle_xy"` (docs/decisions/121-nc-sim-collision-carriers.md).
+
 [motion.rapid.x]
 value = 300.0
 basis = "calibration"
