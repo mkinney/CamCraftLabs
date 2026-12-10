@@ -27,7 +27,7 @@
 - Report pages for command-line tools (`nc-lint`, `nc-sim`, `offset-check`, `ncfacts`; the first version of this PR built them) and a row for every README tool: the owner reduced the scope (issue comment of 2026-12-07, "deploy only tools that run in the browser"). `reports.py` and the `--min-reports` rule are gone. If report pages are wanted later as a build artifact that is never deployed, that needs the owner's answer on CamCraftLabs#88 first.
 - `rsync --delete`: one wrong target would delete live pages outside the build. The owner forbade it.
 - Deploying the whole site in one call: the owner wants one tool folder or the index at a time.
-- A WebAssembly build of `formulas` or `machinability` in the first slice. Both came later as their own slices: `machinability/` with its own STEP reader (CamCraftLabs#97) and `formulas-web/` (the PR that closes CamCraftLabs#88).
+- A WebAssembly build of `formulas` or `machinability` in the first slice. Both came later as their own slices: `machinability/` with its own STEP reader (CamCraftLabs#97) and `formulas-web/` (CamCraftLabs#168, PR #161; millimetre or inch entry in PR #199).
 - Default or example values on the formulas page: a number shown by the page would read as a recommendation, and cutting data must come from the tool maker.
 - The README "State" column as the source of "what remains": it is written by hand.
 
