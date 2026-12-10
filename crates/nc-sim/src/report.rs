@@ -194,6 +194,7 @@ pub fn json(run: &Run, file: &str, machine: &Machine) -> Result<Value, String> {
                 .iter()
                 .map(|s| json!({
                     "name": s.name, "source": s.source, "basis": s.basis, "page": s.page,
+                    "moves_with": s.moves_with,
                 }))
                 .collect::<Vec<_>>(),
             "tool": col.tool.as_ref().map(|t| json!({

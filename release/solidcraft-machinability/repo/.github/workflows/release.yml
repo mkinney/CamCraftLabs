@@ -1,0 +1,133 @@
+# Release of the machinability SolidCraft plugin (CamCraftLabs#222).
+# A tag v1.2.3 builds the plugin from the CamCraftLabs commit in source.toml,
+# runs its test cases through SolidCraft headless (`solidcraft-cli plugin test
+# --require-cases`), checks the zip with `solidcraft-cli plugin check`, and only
+# then publishes a stable release whose one .zip is the tested zip. After the
+# upload it checks the release as SolidCraft's install and update read it.
+# A manual run builds and tests the same way and publishes nothing.
+name: release
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version tag to build and test as (v1.2.3); nothing is published"
+        required: true
+permissions:
+  contents: read
+env:
+  CARGO_TERM_COLOR: never
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      id: ${{ steps.package.outputs.id }}
+      asset: ${{ steps.package.outputs.asset }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Tag
+        id: tag
+        env:
+          PUSHED: ${{ github.ref_name }}
+          GIVEN: ${{ inputs.tag }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = push ]; then tag="$PUSHED"; else tag="$GIVEN"; fi
+          printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
+      - name: Source commit
+        id: source
+        run: |
+          python3 -I - <<'EOF' >> "$GITHUB_OUTPUT"
+          import re, tomllib
+          with open("source.toml", "rb") as f:
+              s = tomllib.load(f)
+          repo, commit = s["repository"], s["commit"]
+          if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", repo):
+              raise SystemExit(f"source.toml: bad repository {repo!r}")
+          if not re.fullmatch(r"[0-9a-f]{40}", commit) or set(commit) == {"0"}:
+              raise SystemExit("source.toml: set commit to the full CamCraftLabs commit to release")
+          print(f"repository={repo}")
+          print(f"commit={commit}")
+          EOF
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: ${{ steps.source.outputs.repository }}
+          ref: ${{ steps.source.outputs.commit }}
+          path: src
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The source commit is on main (merged and reviewed)
+        env:
+          COMMIT: ${{ steps.source.outputs.commit }}
+        run: git -C src merge-base --is-ancestor "$COMMIT" origin/main
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+      - name: Build the plugin package folder
+        run: sh src/release/solidcraft-machinability/build-package.sh "$RUNNER_TEMP/package"
+      - name: Install SolidCraft (headless command line, pinned and checked)
+        run: sh ci/install-solidcraft-cli.sh "$RUNNER_TEMP/solidcraft"
+      - name: Plugin test through SolidCraft headless (every entry needs a case)
+        run: solidcraft-cli plugin test "$RUNNER_TEMP/package" --require-cases
+      - name: Package (version from the tag; plugin.json must match it)
+        id: package
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          REPO: ${{ github.repository }}
+        run: |
+          cargo build --release --locked --manifest-path src/Cargo.toml -p plugin-release
+          mkdir -p dist
+          cp src/target/release/plugin-release dist/
+          dist/plugin-release package --dir "$RUNNER_TEMP/package" --tag "$TAG" --repo "$REPO" --out dist/zip | tee -a "$GITHUB_OUTPUT"
+          dist/plugin-release notes --changelog CHANGELOG.md --tag "$TAG" > dist/notes.md
+      - name: Check the zip as SolidCraft's installer reads it
+        env:
+          ASSET: ${{ steps.package.outputs.asset }}
+        run: |
+          unzip -t "dist/zip/$ASSET"
+          solidcraft-cli plugin check "dist/zip/$ASSET"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release
+          path: dist
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release
+          path: dist
+      - name: Publish the tested zip as the release's one .zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+          ASSET: ${{ needs.build.outputs.asset }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh release create "$TAG" --repo "$REPO" --verify-tag --latest \
+            --title "Machinability $TAG" --notes-file dist/notes.md "dist/zip/$ASSET"
+      - name: Check the published release as SolidCraft reads it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+          ID: ${{ needs.build.outputs.id }}
+          ASSET: ${{ needs.build.outputs.asset }}
+          REPO: ${{ github.repository }}
+        run: |
+          chmod +x dist/plugin-release
+          gh release view "$TAG" --repo "$REPO" --json tagName,isDraft,isPrerelease,assets > release.json
+          latest=$(gh api "repos/$REPO/releases/latest" --jq .tag_name)
+          dist/plugin-release check-release --release release.json --zip "dist/zip/$ASSET" \
+            --id "$ID" --tag "$TAG" --latest-tag "$latest"

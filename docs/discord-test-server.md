@@ -14,6 +14,22 @@ this repository, in an issue, in a log or in a message.
 - Rust (see `Cargo.toml` for the version) and a C compiler with `cmake` (for `rustls`).
 - For `/machinability`: Docker and the reader image, `docker build -t camcraftlabs-step-reader tools/step-reader`.
 
+## Before you start: rehearse on the host
+
+On the computer that will run the bot, run the whole set of commands once without Discord:
+
+```sh
+cargo run -p discord-bot -- rehearse --root .
+```
+
+It starts the real endpoint, downloader, job queue and follow-up on 127.0.0.1, with a fake
+Discord CDN and a fake Discord API, and a signing key that exists only in that process. It
+needs no account, key or token, and it sends nothing outside this computer. It prints a record
+in the form of step 7: the preflight, the nine commands (`/machinability` uses the STEP reader
+of this host, so start Docker first), the three refusals, and whether `$TMPDIR` is the same
+before and after. If a line is wrong here, it will be wrong on Discord too: fix the host first.
+The rehearsal does not replace the run below: Discord takes no part in it.
+
 ## Steps
 
 1. In the Discord developer portal, create an application. Copy its **Application ID** and its
