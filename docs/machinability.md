@@ -22,11 +22,29 @@ A `.json` file in the reader form (`data/machinability/parts/*.brep.json`) is an
 
 A SolidCraft design (`.solidcraft` or `.sc`) is read through SolidCraft headless: the program runs `solidcraft-cli run <design> --out <temp>.step` as a separate program (nothing of SolidCraft is read, traced or linked) and sends the STEP it writes to the STEP reader; the temp files are removed before the call returns. `MACHINABILITY_SOLIDCRAFT` replaces the command, as `MACHINABILITY_READER` does; a design that cannot be read gives one error naming that variable, and the failure error keeps the temp paths out of it. The command scripts of the test parts (`tools/solidcraft-parts/*.json`) go the same way, and the designs saved from them are in `tools/solidcraft-parts/designs/`. The Discord bot `/machinability` does not run uploaded designs yet: its host keeps the memory-only rule of decision 44, and the follow-up needs the owner's call. Decisions: [decisions/33-solidcraft-input.md](decisions/33-solidcraft-input.md).
 
-MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?, material?, threads?)` returns: `score`, `verdict`, `setups`, `setup_directions`, `deductions`, `summary`, `report` (the findings), `marks` (the faces, the point and the `group` of each finding, in the same order, for a picture) and `groups`.
+MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?, machine?, material?, threads?)` returns: `score`, `verdict`, `setups`, `setup_directions`, `deductions`, `summary`, `report` (the findings), `marks` (the faces, the point and the `group` of each finding, in the same order, for a picture) and `groups`.
 
 ### Repeated findings (CamCraftLabs#263)
 
 Findings of one rule with the same severity, measured value, limit and reason are one problem in several places, a **group**: the 72 sharp corners of a plate with 18 slots are "1 problem in 72 places". The text and Markdown output, the HTML page and the web page show each group once, with its count, the measured value and limit, the reason, the sources and the fixes, and then the list of its places (collapsed on the pages, `<details>` in Markdown). A finding that differs (another value, another rule) is its own group. The JSON keeps every finding; `groups` lists each group with its `id`, `rule_id`, `severity`, `title`, `measured`, `limit`, `why`, `count` and `findings` (indexes in `report.findings`), and each mark names its `group`. The picture numbers each dot with its group, the number of its card. Decision: [decisions/263-grouped-findings.md](decisions/263-grouped-findings.md).
+
+## Machines
+
+Pick the machine by maker and model instead of typing its travel (CamCraftLabs#276). The list is `data/machinability/machines.json`: 44 mills and routers (Tormach, Haas, DN Solutions, EMCO, Fehlmann, Mikron, Carbide 3D, Inventables, Sienci, Makera, Ooznest, SainSmart), each with its X, Y and Z stroke in mm, the figures and units the maker publishes, the source and the date it was read, and a note where the source is weak (a reseller listing, a page that was not fetched directly, makers' pages that disagree). Decisions: [decisions/276-machine-travel.md](decisions/276-machine-travel.md).
+
+```sh
+target/release/machinability machines                     # all, with travel in mm and inches; --format json
+target/release/machinability machines 770                 # every word must be in the maker, model or id: the Tormach 770s
+target/release/machinability analyze part.step --machine tormach-770mx   # the machine's travel, as --travel
+```
+
+`--machine` takes an id, or words that match one machine (`--machine "pcnc 440"`); words that match several give the list of their ids. `--machine` and `--travel` together are refused. MCP: `analyze_part`, `render_findings` and `apply_fix` take `machine` (instead of `travel`), and the tool `list_machines(query?)` returns the list.
+
+The ids are CamCraft's machine file names (`assets/machines/*.mch`). Each file's travel (max minus min, `data/support/machines.toml`) was checked against the maker's stroke: `camcraft_check` is `same`, `half` (the file models the axis around home, so its span is twice the stroke; most files) or `differs` (the spec sheet is used). CamCraft files that are not mills (lathes, EDM, laser, the 1300PL plasma table), generic templates, and machines with no published travel are in `left_out`, each with the reason. Check the travel against your own machine: a machine can be an older version or have options.
+
+On the page, "Machine" has a search field, the maker and the model; picking one fills "Machine travel" (which stays editable) and shows the travel in mm and inches with its source. "None" empties the travel again unless you changed it.
+
+**Envelope and Stock in the 3D view.** When the travel is set (a picked machine or typed values), the view has an **Envelope** toggle, on when the travel is first set: the travel as a box outline around the part, with its X, Y and Z sizes labelled. The part sits in the middle of it (the page knows no setup position). An axis on which the part is longer than the travel is drawn in the colour of "cannot be made as designed", and its label gives the part's length. Choosing the MACH-TRAVEL finding marks the box in yellow and turns it on. With a stock size, a **Stock** toggle draws the stock box the same way (MACH-STOCK marks it). The axes are those of the part as it lies in the file; MACH-TRAVEL and MACH-STOCK also try the part turned, so an axis can be marked while the part fits when turned (no finding then). The colours follow the light or dark system theme.
 
 ## Apply fix
 
@@ -44,6 +62,8 @@ The CLI and the MCP tool give the fix to SolidCraft headless as one `solid.fille
 MCP tool `apply_fix(path, rule, out, radius?, findings?, like?, save?, ...)` does the same (and takes the settings of `analyze_part`); it returns `out`, `save`, `outcome` (score before and after, volume, findings gone, kept and new) and `script` (the SolidCraft steps).
 
 The page has "Apply fix" too, for STEP files, without SolidCraft: its own exact fillet (see below).
+
+The SolidCraft plugin applies the fix to the design open in SolidCraft: **Round this corner**, **Round all like this** and **Round all sharp corners** in its panel, or **Round sharp inside corners** with a dialog. The fillet is a step of the design, one Undo takes it back, and a fix that fails the check is rolled back ([machinability-plugin.md](machinability-plugin.md), Apply fix).
 
 ## In the browser
 
@@ -86,6 +106,10 @@ A STEP file is the dead shape of a part; a SolidCraft design (`.sc` or `.solidcr
 
 When an item starts to work, its "coming" goes from the note on the page (`crates/machinability-web/web/index.html`) and from this list; `scripts/site/test_machinability_examples.py` checks that the note and this list say the same.
 
+## In SolidCraft
+
+A SolidCraft plugin rates the open design with the same reader and settings and shows the findings in a docked panel; a click on a finding selects its faces. Install, use and limits: [machinability-plugin.md](machinability-plugin.md) (CamCraftLabs#220).
+
 ## Settings and defaults
 
 | Setting | Default | Meaning |
@@ -98,7 +122,7 @@ When an item starts to work, its "coming" goes from the note on the page (`crate
 | max_hole_ratio | 3 | hole depth to diameter (Bralla 2nd ed. pp. 4.47, 4.50; Machinery's Handbook 29th ed. p. 1064; CamCraftLabs#190) |
 | spacing | 1.0 mm | sample grid on the surface |
 | machine_stock_faces | false | the faces of the stock block (planar, on the bounding box) need no tool |
-| stock, travel | none | part must fit, in some orientation |
+| stock, travel | none | part must fit, in some orientation; `--machine` sets the travel of a listed machine (see Machines) |
 | material | `aluminum-6061` | work material, from `data/machinability/materials.json` (`--material`); sets the score factor and may make `min_wall` and `max_hole_ratio` stricter (see below) |
 | min_grip | 3.0 mm | height a vise jaw needs to hold the part (MACH-THIN-PART), and the side of the square two clamp faces must share (MACH-CLAMP) |
 | threads | none | threads the part needs, as `SPEC:DEPTH[:HOLE_DEPTH]` in mm (`--thread`, repeatable): `M6x1:12:16`, `1/4-20 UNC:10`, `#10-32:8`, `1/8-27 NPT:10`, `M8x1 LH:10`. A STEP file carries no thread data, so threads are named here; a hole depth makes it a blind hole |
