@@ -1,4 +1,4 @@
-//! The eight test parts made again in SolidCraft: the command scripts are in
+//! Every test part made again in SolidCraft: the command scripts are in
 //! tools/solidcraft-parts/, and their STEP and reader output are stored as
 //! data/machinability/solidcraft/<name>.{step,brep.json} (regenerate with make.sh).
 //! The stored output runs in every CI, like tests/parts.rs. The end-to-end lane runs
@@ -17,9 +17,10 @@ use std::sync::Mutex;
 static ENV: Mutex<()> = Mutex::new(());
 
 /// Test parts whose SolidCraft command script is in tools/solidcraft-parts/ but whose stored
-/// SolidCraft output (`make.sh <name>`) is not made yet. The check below fails as soon as the
-/// output exists, so a name leaves this list in the same change that adds its files.
-const AWAITING_OUTPUT: [&str; 2] = ["small_features", "thin_tube"];
+/// SolidCraft output (`make.sh <name>`) is not made yet. Empty now that every test part has its
+/// output; a future part goes on this list until `make.sh <name>` writes its files, and leaves it
+/// in the same change that adds them (the check below fails as soon as the output exists).
+const AWAITING_OUTPUT: [&str; 0] = [];
 
 fn enabled() -> bool {
     std::env::var("MACHINABILITY_SOLIDCRAFT_TESTS").is_ok_and(|v| v == "1")
