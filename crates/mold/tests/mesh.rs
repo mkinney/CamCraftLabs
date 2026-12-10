@@ -3,7 +3,7 @@
 
 mod shapes;
 
-use mold::mesh::{extents, from_reader_json, projected_area, volume};
+use mold::mesh::{Tri, V, extents, from_reader_json, projected_area, volume};
 use shapes::{cuboid, cup};
 
 fn close(got: f64, want: f64, tol: f64) {
@@ -76,6 +76,57 @@ fn overlapping_shadows_are_counted_once() {
         175.0,
         1e-6,
     );
+}
+
+#[test]
+fn crossing_edges_inside_a_slab_are_not_smoothed_over() {
+    // Review of PR 275: the projected edges of these two flat triangles cross inside a slab
+    // in a way that a midpoint and quarter-point linearity test does not see, so a sampled
+    // integral gave 24.857, below the true union. Exact: area A 20 + area B 12 minus their
+    // convex intersection 200/29 (clipped by hand in exact fractions) = 728/29 = 25.1034...
+    let a: Tri = [[5.0, 0.0, 0.0], [5.0, 8.0, 0.0], [0.0, 1.0, 0.0]];
+    let b: Tri = [[0.0, 2.0, 0.0], [7.0, 6.0, 0.0], [6.0, 2.0, 0.0]];
+    let pull = [0.0, 0.0, 1.0];
+    close(projected_area(&[a], pull).expect("area"), 20.0, 1e-9);
+    close(projected_area(&[b], pull).expect("area"), 12.0, 1e-9);
+    close(
+        projected_area(&[a, b], pull).expect("area"),
+        728.0 / 29.0,
+        1e-9,
+    );
+}
+
+#[test]
+fn many_crossing_triangles_match_an_exact_grid_count() {
+    // Four triangles on a 0-8 integer grid whose edges cross each other many times. Their
+    // union is checked against a count of cell centres inside any of them on a fine grid.
+    let t = |p: [[f64; 2]; 3]| -> Tri { p.map(|q| [q[0], q[1], 0.0]) };
+    let tris = [
+        t([[0.0, 0.0], [8.0, 3.0], [2.0, 7.0]]),
+        t([[1.0, 6.0], [7.0, 0.0], [8.0, 8.0]]),
+        t([[0.0, 4.0], [6.0, 1.0], [5.0, 8.0]]),
+        t([[3.0, 0.0], [4.0, 8.0], [0.0, 2.0]]),
+    ];
+    let got = projected_area(&tris, [0.0, 0.0, 1.0]).expect("area");
+    let inside = |q: [f64; 2], tri: &Tri| {
+        let s = |a: V, b: V| (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]);
+        let (d0, d1, d2) = (s(tri[0], tri[1]), s(tri[1], tri[2]), s(tri[2], tri[0]));
+        (d0 >= 0.0 && d1 >= 0.0 && d2 >= 0.0) || (d0 <= 0.0 && d1 <= 0.0 && d2 <= 0.0)
+    };
+    let n = 2000;
+    let h = 8.0 / n as f64;
+    let mut count = 0usize;
+    for i in 0..n {
+        for j in 0..n {
+            let q = [(i as f64 + 0.5) * h, (j as f64 + 0.5) * h];
+            if tris.iter().any(|tri| inside(q, tri)) {
+                count += 1;
+            }
+        }
+    }
+    let want = count as f64 * h * h;
+    // The cell-centre count is off by at most the boundary cells: perimeter x h, well under 0.1.
+    close(got, want, 0.1);
 }
 
 #[test]

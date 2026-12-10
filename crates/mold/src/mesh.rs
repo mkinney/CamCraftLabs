@@ -92,7 +92,7 @@ fn section(t: &[P; 3], x: f64) -> Option<(f64, f64)> {
         lo = lo.min(y);
         hi = hi.max(y);
     }
-    (hi > lo).then_some((lo, hi))
+    (hi >= lo).then_some((lo, hi))
 }
 
 /// The length of the union of the active triangles' cross-sections at x.
@@ -115,24 +115,38 @@ fn union_length(tris: &[[P; 3]], active: &[usize], x: f64, buf: &mut Vec<(f64, f
     total + cur.map_or(0.0, |(a, b)| b - a)
 }
 
-/// The integral of the union length over [a, b]. Inside a slab the length is piecewise linear;
-/// a piece that is linear at its midpoint and quarter points is summed as a trapezoid, any
-/// other piece is halved.
-fn integrate(tris: &[[P; 3]], active: &[usize], a: f64, b: f64, depth: u32) -> f64 {
-    let mut buf = Vec::new();
-    let mut f = |x: f64| union_length(tris, active, x, &mut buf);
-    let (la, lb) = (f(a), f(b));
-    let lin = |x: f64| la + (lb - la) * (x - a) / (b - a);
-    let tol = 1e-9 * (1.0 + la.abs() + lb.abs());
-    let linear = [0.25, 0.5, 0.75].iter().all(|t| {
-        let x = a + (b - a) * t;
-        (f(x) - lin(x)).abs() <= tol
-    });
-    if linear || depth == 0 {
-        return (b - a) * (la + lb) / 2.0;
+/// The integral of the union length over the slab [a, b], which holds no vertex x inside it.
+/// Each active triangle spans the slab with one lower and one upper edge, both straight lines.
+/// The union length can only bend where two of these lines cross, so the slab is cut at every
+/// such crossing; between cuts the length is linear and the trapezoid is exact.
+fn integrate(tris: &[[P; 3]], active: &[usize], a: f64, b: f64) -> f64 {
+    let mut lines: Vec<(f64, f64)> = Vec::with_capacity(2 * active.len());
+    for &i in active {
+        if let (Some((lo0, hi0)), Some((lo1, hi1))) = (section(&tris[i], a), section(&tris[i], b)) {
+            lines.push((lo0, lo1));
+            lines.push((hi0, hi1));
+        }
     }
-    let m = (a + b) / 2.0;
-    integrate(tris, active, a, m, depth - 1) + integrate(tris, active, m, b, depth - 1)
+    let mut cuts = vec![a, b];
+    for (j, p) in lines.iter().enumerate() {
+        for q in &lines[j + 1..] {
+            let (d0, d1) = (p.0 - q.0, p.1 - q.1);
+            if d0 * d1 < 0.0 {
+                cuts.push(a + (b - a) * d0 / (d0 - d1));
+            }
+        }
+    }
+    cuts.sort_by(f64::total_cmp);
+    cuts.dedup_by(|x, y| (*x - *y).abs() < 1e-12);
+    let mut buf = Vec::new();
+    let ls: Vec<f64> = cuts
+        .iter()
+        .map(|&x| union_length(tris, active, x, &mut buf))
+        .collect();
+    cuts.windows(2)
+        .zip(ls.windows(2))
+        .map(|(x, l)| (x[1] - x[0]) * (l[0] + l[1]) / 2.0)
+        .sum()
 }
 
 /// The projected area of the mesh on the plane normal to the pull: the area of its shadow, each
@@ -165,7 +179,7 @@ pub fn projected_area(tris: &[Tri], pull: V) -> Result<f64, String> {
             next += 1;
         }
         active.retain(|&i| xmax(&flat[i]) > x0);
-        area += integrate(&flat, &active, x0, x1, 24);
+        area += integrate(&flat, &active, x0, x1);
     }
     Ok(area)
 }

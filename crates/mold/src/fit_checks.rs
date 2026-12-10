@@ -209,6 +209,10 @@ pub(crate) fn flow(c: &Ctx, tris: &[Tri], fit: &mut Fit) -> Result<(), String> {
         return Ok(());
     };
     let Some(lim) = lim_v.max.or(lim_v.min) else {
+        fit.notes.push(format!(
+            "MOLD-FLOW: the flow ratio of {} is a text with no number, so the path is not compared",
+            c.material.name
+        ));
         return Ok(());
     };
     let path = format!(

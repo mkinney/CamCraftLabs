@@ -149,6 +149,34 @@ fn a_flow_path_beyond_the_production_ratio_is_too_long_on_any_machine() {
 }
 
 #[test]
+fn a_flow_ratio_with_no_number_leaves_a_note() {
+    // A material row whose flow ratio is a text only: the path is not compared, and a note says
+    // so instead of the check returning silently.
+    let mut t = Tables::shipped().expect("tables");
+    let v = t
+        .materials
+        .rows
+        .get_mut("pp")
+        .and_then(|r| r.values.get_mut("flow_ratio"))
+        .expect("pp flow_ratio");
+    (v.min, v.max, v.text) = (None, None, Some("long".into()));
+    let mut j = job(MORGAN, "pp", 3);
+    j.flow = Some(Flow {
+        gate: [20.0, 15.0, 0.0],
+        wall_mm: 2.0,
+    });
+    let fit = check(&cup(), &j, &t).expect("check runs");
+    assert!(fit.findings.iter().all(|f| f.rule_id != "MOLD-FLOW"));
+    assert!(
+        fit.notes
+            .iter()
+            .any(|n| n.starts_with("MOLD-FLOW") && n.contains("no number")),
+        "{:?}",
+        fit.notes
+    );
+}
+
+#[test]
 fn morgan_mold_size_checks_the_plan_and_the_stack() {
     let mut j = job(MORGAN, "pp", 3);
     // Plan 8 x 11 in = 203.2 x 279.4 mm; 300 mm is too long whichever way it turns.
