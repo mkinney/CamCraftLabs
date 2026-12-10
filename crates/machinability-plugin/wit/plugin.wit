@@ -242,10 +242,9 @@ world panel-plugin {
     export ui-provider;
 }
 
-// Not in SolidCraft's file: the world this plugin is built for, SolidCraft's `panel-plugin` plus
-// the additive `craft:host/limits` import (capability host@0.1), which SolidCraft's plugins.md
-// allows beside any plugin world.
+// Not in SolidCraft's file: the world this plugin is built for, SolidCraft's `panel-plugin`.
+// No `craft:host/limits` import: SolidCraft 0.60.2 does not link its `get` for a panel plugin
+// ("instance export `get` has the wrong type: function implementation is missing").
 world machinability {
     include panel-plugin;
-    import craft:host/limits@0.1.0;
 }

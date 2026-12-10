@@ -18,7 +18,7 @@ import sys
 VALTYPES = {0x7F: "i32", 0x7E: "i64", 0x7D: "f32", 0x7C: "f64", 0x7B: "v128",
             0x70: "funcref", 0x6F: "externref"}
 STUBBED = "__wbindgen"
-ALLOWED = ("craft:plugin/", "craft:host/")
+ALLOWED = ("craft:plugin/",)
 
 
 class WasmError(Exception):

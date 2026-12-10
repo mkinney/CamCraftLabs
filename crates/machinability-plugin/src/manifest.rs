@@ -43,7 +43,7 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         "description": "Rates how easy the open design is to mill on a 3-axis mill: a score, the setups and each finding with its faces. The checks of the CamCraftLabs machinability tool; no network.",
         "min_host_version": MIN_HOST_VERSION,
         "updates": {"github": UPDATES_REPO},
-        "capabilities": ["commands@0.2", "ui@0.1", "user-storage@0.1", "design@0.1", "forms@0.1", "host@0.1"],
+        "capabilities": ["commands@0.2", "ui@0.1", "user-storage@0.1", "design@0.1", "forms@0.1"],
         "runtime": {
             "module": format!("{ID}.wasm"),
             "commands": COMMANDS,

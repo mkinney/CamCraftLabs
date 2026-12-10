@@ -69,10 +69,18 @@ fn the_plugin_asks_for_little() {
         "user-storage@0.1",
         "design@0.1",
         "forms@0.1",
-        "host@0.1",
     ] {
         assert!(caps.contains(&c), "{c}");
     }
+    // SolidCraft 0.60.2 does not link `craft:host/limits.get` for a panel plugin: every entry
+    // trapped before it ran. The world and the capabilities leave it out.
+    assert!(!caps.iter().any(|c| c.starts_with("host@")), "{caps:?}");
+    let wit = std::fs::read_to_string(format!("{}/wit/plugin.wit", env!("CARGO_MANIFEST_DIR")))
+        .expect("wit");
+    assert!(
+        !wit.contains("import craft:host"),
+        "the world imports craft:host"
+    );
 }
 
 /// SolidCraft 0.60.2's `plugin check` refuses an entry `label` or `extensions` on a command

@@ -7,7 +7,6 @@ wit_bindgen::generate!({ path: "wit", world: "machinability", generate_all });
 
 use crate::options::{self, PANEL};
 use crate::report::{self, Cell};
-use craft::host::limits;
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
 use craft::plugin::ui::{
     ButtonSpec, Column, Declarations, DockZone, Layout, Node, PanelSpec, SelectionMode, TableSpec,
@@ -61,12 +60,11 @@ fn step_text(bytes: Vec<u8>) -> String {
     }
 }
 
-/// Fuel and memory this run used, for the limits in the guide.
+/// Memory this run grew to, for the limits in the guide. (Fuel is SolidCraft's to report: its
+/// `craft:host/limits` is not linked for a panel plugin in 0.60.2.)
 fn usage() -> Value {
-    let l = limits::get();
     let pages = core::arch::wasm32::memory_size(0) as u64;
-    json!({"fuel_used": l.fuel.saturating_sub(l.fuel_left), "fuel": l.fuel,
-           "memory_bytes": pages * 65536, "memory_limit_bytes": l.memory_bytes})
+    json!({"memory_bytes": pages * 65536, "memory_limit_bytes": crate::manifest::MEMORY_MIB << 20})
 }
 
 fn rate(params: &Value) -> Result<Value, PluginError> {
