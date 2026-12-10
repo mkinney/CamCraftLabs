@@ -1,0 +1,1 @@
+not a component: the CI job checks that SolidCraft reads this zip and its manifest, and refuses this file
