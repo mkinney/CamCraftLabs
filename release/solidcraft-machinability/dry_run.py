@@ -87,6 +87,17 @@ class Run:
         return None
 
 
+def reviewed_version(reply):
+    """The `version` of the reviewed package: a top-level field of the reply
+    (inside `result` when the command line wraps it), never one found deeper,
+    such as the replacement information, which can name another version."""
+    body = reply.get("result", reply) if isinstance(reply, dict) else None
+    version = body.get("version") if isinstance(body, dict) else None
+    if not isinstance(version, str):
+        raise SystemExit("the review reply has no top-level version")
+    return version
+
+
 def bare(tag):
     return tag[1:] if tag.startswith("v") else tag
 
@@ -101,7 +112,7 @@ def dry_run(cli, repo, old, new, work):
     base = f"https://github.com/{repo}"
     steps = []
 
-    latest = find(run.review(base), "version")
+    latest = reviewed_version(run.review(base))
     if latest != bare(new):
         raise SystemExit(f"the latest release of {repo} is {latest}, expected {bare(new)}")
     steps.append(f"latest release reviewed from {base}: {latest}")

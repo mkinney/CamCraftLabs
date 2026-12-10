@@ -40,6 +40,7 @@ From #5162, each with a test that breaks it:
 - The tier is computed from report rows only. Software checks are another file and another column, and a software check with a `tier` key is refused.
 - Added here: in the Machines section a tier counts only for the machine the report names, not for every machine on the same post; a machine with no report of its own stays Pending (owner decision 2026-12-07).
 - Added here: no e-mail address in `tester` or `notes`.
+- Added here (CamCraftLabs#98): `tester` is a handle only: one word of letters, digits, `.`, `_` or `-`, at most 39 characters. A full name or a street address breaks the `handle` rule, so `intake.py` writes no row.
 
 ## Update the list of posts
 
@@ -59,7 +60,7 @@ With `CAMCRAFT_CHECKOUT=<dir>` set, the tests also check that `posts.toml` equal
    Before the first accepted report, a person with admin access runs `python3 -I support/intake_ready.py`: it reads (and changes nothing) whether the workflow is enabled, the label exists and Actions may open pull requests, and prints the exact change for each one that is missing.
 4. A second person reviews the row pull request (close and reopen it once to start CI: a pull request the workflow opens does not start the other workflows by itself). The page changes only when the PR merges.
 
-A reporter may use a handle. No e-mail address or street address is stored.
+A reporter gives a handle only. No e-mail address or street address is stored (rules `private-data` and `handle`).
 
 ## Build the page
 

@@ -39,6 +39,10 @@ jobs:
         run: python3 -I -W error::ResourceWarning release/solidcraft-machinability/test_publish.py -v
       - name: The public repository's files
         run: sh release/solidcraft-machinability/make-repo.sh "$RUNNER_TEMP/plugin-repo"
+      - name: Its release workflow is valid YAML with the two jobs
+        run: |
+          ruby -ryaml -e 'w = YAML.load_file(ARGV[0]); j = w.fetch("jobs"); raise "jobs: #{j.keys}" unless j.keys == %w[build release]; puts "release.yml: #{j.map { |k, v| "#{k} #{v.fetch("steps").size} steps" }.join(", ")}"' \
+            "$RUNNER_TEMP/plugin-repo/.github/workflows/release.yml"
       - name: build-package.sh says what is missing until the plugin crate exists
         run: |
           if sh release/solidcraft-machinability/build-package.sh "$RUNNER_TEMP/pkg" 2> err.txt; then
@@ -57,8 +61,15 @@ jobs:
         run: |
           unzip -t dist/sample-0.1.0.zip
           python3 -I -c 'import sys, zipfile; z = zipfile.ZipFile(sys.argv[1]); assert z.testzip() is None; print(z.namelist())' dist/sample-0.1.0.zip
-      - name: Install the pinned SolidCraft command line (digest checked)
-        run: sh release/solidcraft-machinability/repo/ci/install-solidcraft-cli.sh "$RUNNER_TEMP/solidcraft"
+      - name: Install the pinned SolidCraft command line and wasm-tools (digests checked)
+        run: |
+          sh release/solidcraft-machinability/repo/ci/install-tools.sh "$RUNNER_TEMP/tools" | tee tools.txt
+          grep -q '/solidcraft-cli$' tools.txt
+          grep -q '/wasm-tools$' tools.txt
+      - name: The installed tools run
+        run: |
+          solidcraft-cli --version
+          wasm-tools --version | grep -q '^wasm-tools 1\.243\.0'
       - name: SolidCraft's own check reads the zip and its manifest
         run: |
           # The stand-in's component is not a real component, so the check must

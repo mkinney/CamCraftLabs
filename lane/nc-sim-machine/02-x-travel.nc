@@ -5,8 +5,8 @@
 (WATCH - X DRO reads 3.0000 at the far end and 0.0000 at the end. Hand on feed hold)
 (RECORD - accepted or alarm text, X at the far end, cycle time)
 (SOURCE - F34: support/testpart/part.toml, first real run CamCraftLabs#107)
-(SOURCE - travel: machines/tormach-770mx.toml gives X 28 in, probably twice the real)
-(SOURCE - travel: 3 in is well inside 14 in, the half of that value)
+(SOURCE - travel: machines/tormach-770mx.toml gives X 14 in, from the operator manual)
+(SOURCE - travel: 3 in is well inside 7 in, the half of that value)
 G20 G17 G90 G94 G40 G49 G80 G54
 G53 G0 Z0
 T31 M6

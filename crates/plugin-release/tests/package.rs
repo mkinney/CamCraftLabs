@@ -166,6 +166,53 @@ fn the_command_packages_and_checks_a_release() {
     let bad = check("v1.0.0");
     assert!(!bad.status.success());
     assert!(String::from_utf8_lossy(&bad.stderr).contains("latest"));
+
+    // The same release as a draft, checked before the workflow publishes it.
+    let draft = dir.parent().unwrap().join("draft.json");
+    let mut reply = reply;
+    reply["isDraft"] = serde_json::json!(true);
+    fs::write(&draft, reply.to_string()).unwrap();
+    let stage = |json: &Path, stage: &str| {
+        bin()
+            .args(["check-release", "--release"])
+            .arg(json)
+            .arg("--zip")
+            .arg(&zip_path)
+            .args(["--id", "machinability", "--tag", "v2.0.1", "--stage", stage])
+            .output()
+            .unwrap()
+    };
+    let good = stage(&draft, "draft");
+    assert!(good.status.success());
+    assert!(String::from_utf8_lossy(&good.stdout).starts_with("ok (draft): "));
+    assert!(!stage(&draft, "published").status.success());
+    assert!(!stage(&release, "draft").status.success());
+    assert!(!stage(&draft, "maybe").status.success());
+}
+
+#[test]
+fn the_command_refuses_a_tag_that_is_not_newer() {
+    let newer = |tag: &str, released: &str| {
+        bin()
+            .args(["newer", "--tag", tag, "--released", released])
+            .output()
+            .unwrap()
+    };
+    assert!(newer("v1.0.0", "").status.success());
+    // `gh release list` prints one tag per line; a comma list works too.
+    assert!(newer("v1.2.0", "v1.0.0\nv1.1.0\n").status.success());
+    assert!(newer("v1.2.0", "v1.0.0,v1.1.0").status.success());
+    let out = newer("v1.0.2", "v1.0.0\nv1.1.0\n");
+    assert!(!out.status.success());
+    assert!(String::from_utf8_lossy(&out.stderr).contains("not newer"));
+    assert!(
+        !bin()
+            .args(["newer", "--tag", "v1.0.0"])
+            .output()
+            .unwrap()
+            .status
+            .success()
+    );
 }
 
 #[test]
