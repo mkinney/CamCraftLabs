@@ -1,0 +1,45 @@
+# TEMPORARY (CamCraftLabs#258): makes the loft_boss test part with SolidCraft headless and the
+# OpenCascade reader, because the job that wrote the part could not run either. Removed again
+# in the same pull request once its output is committed.
+name: tmp-258-make-part
+on:
+  push:
+    branches: [finwork258-bspline]
+    paths:
+      - ".github/workflows/tmp-258-make-part.yml"
+      - "tools/solidcraft-parts/loft_boss.json"
+permissions:
+  contents: read
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install SolidCraft headless (pinned, checksum checked)
+        run: sh release/solidcraft-machinability/repo/ci/install-solidcraft-cli.sh "$RUNNER_TEMP/solidcraft"
+      - name: Build the STEP reader image
+        run: docker build -t camcraftlabs-step-reader tools/step-reader
+      - name: Make the part
+        run: |
+          solidcraft-cli --version || true
+          sh tools/solidcraft-parts/make.sh loft_boss
+      - name: Surface kinds in the STEP
+        run: |
+          grep -oE "(PLANE|CYLINDRICAL_SURFACE|CONICAL_SURFACE|SPHERICAL_SURFACE|TOROIDAL_SURFACE|B_SPLINE_SURFACE_WITH_KNOTS|RATIONAL_B_SPLINE_SURFACE|SURFACE_OF_LINEAR_EXTRUSION|SURFACE_OF_REVOLUTION|OFFSET_SURFACE)\(" \
+            data/machinability/solidcraft/loft_boss.step | sort | uniq -c
+          grep -c "ADVANCED_FACE" data/machinability/solidcraft/loft_boss.step
+      - name: Findings of the CLI on the reader output
+        run: |
+          cargo build -q -p machinability --release
+          ./target/release/machinability analyze data/machinability/solidcraft/loft_boss.brep.json --format json > loft_boss.findings.json
+          ./target/release/machinability analyze data/machinability/solidcraft/loft_boss.brep.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: loft_boss
+          path: |
+            data/machinability/solidcraft/loft_boss.step
+            data/machinability/solidcraft/loft_boss.brep.json
+            tools/solidcraft-parts/designs/loft_boss.sc
+            loft_boss.findings.json

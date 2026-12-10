@@ -1,0 +1,13 @@
+{
+  "note": "CamCraftLabs#258 test part 'loft_boss': a 60x40x10 block with a lofted boss on it, from a 30x20 rounded rectangle (R4) on the top face to a D14 circle 18 higher and 5 off centre. The loft's walls are freeform (B_SPLINE_SURFACE_WITH_KNOTS) faces, as in logo and text parts. Made with SolidCraft headless.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 10, "corner": [-30, -20, 0], "name": "Base" } },
+    { "command": "sketch.create", "params": { "plane": "XY", "offset": "10", "name": "BossBottom" } },
+    { "command": "sketch.rectangle.rounded", "params": { "p0": [-15, -10], "p1": [15, 10], "radius": 4 } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "sketch.create", "params": { "plane": "XY", "offset": "28", "name": "BossTop" } },
+    { "command": "sketch.circle.center", "params": { "center": [5, 0], "diameter": 14 } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.loft", "params": { "sections": [{ "sketch": "BossBottom" }, { "sketch": "BossTop" }], "operation": "join", "name": "Boss" } }
+  ]
+}
