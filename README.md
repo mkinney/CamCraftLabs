@@ -329,7 +329,7 @@ An HTTP interactions endpoint for a Discord bot (no gateway connection). It chec
 | `/helpwanted [type] [capability] [control]` | Open help asks that match, with the time each takes | CamCraftLabs#40 (closed) | Ready |
 | `/report <post> <machine> <x> <y> <bore> <depth> [notes] [units]` | The four-number support test report: the tier the bands give, the four numbers, and the pre-filled report link | CamCraftLabs#105 (built; the owner's real 770MX report waits for the owner) | Ready |
 | `/ican-help [control]` | A link to the "I can help" form, with the pick lists filled in | CamCraftLabs#40 (closed) | Ready |
-| `/machinability <file>` | Score and findings for an attached STEP part (`.solidcraft` is not read yet); answers "working", then the result | CamCraftLabs#33 (first check set merged, issue open) | Ready; needs the STEP reader container on the host |
+| `/machinability <file>` | Score and findings for an attached STEP part (`.solidcraft` is not read yet); answers "working", then the result | CamCraftLabs#33 (closed) | Ready; needs the STEP reader container on the host |
 | `/audit <file>` | Project review of an attached `.camproj`; answers "working", then the result | CamCraftLabs#19 (project checks merged, issue open) | Ready |
 
 Attachments are downloaded only from Discord's own hosts (`cdn.discordapp.com`, `media.discordapp.net`, HTTPS, no redirects), held in memory, and dropped after the answer; the bot writes no file. Limits: 200 kB for `/nclint`, 10 MB for `/machinability`, 8 MiB for `/audit`. Heavy commands run on a queue of two workers with at most eight waiting jobs; a full queue answers "busy". A command whose tool is not merged is not registered; if one is called anyway, the bot says "not ready yet" (the list is empty now).
