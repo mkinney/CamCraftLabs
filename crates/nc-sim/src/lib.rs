@@ -6,6 +6,7 @@
 pub mod checks;
 pub mod compare;
 pub mod cycles;
+pub mod events;
 pub mod execute;
 pub mod interp;
 pub mod issue;
@@ -13,13 +14,18 @@ pub mod lane;
 pub mod lane_report;
 pub mod machine;
 pub mod motion;
+pub mod motion_facts;
+pub mod report;
 pub mod rules;
 pub mod run_record;
+pub mod timing;
+pub mod trajectory;
 
 pub use interp::simulate;
-pub use issue::{Issue, Move, MoveKind, Outcome, Run};
+pub use issue::{Blend, Event, EventKind, Issue, Move, MoveKind, Outcome, Run};
 pub use machine::Machine;
 pub use rules::Rules;
+pub use timing::{CycleTime, cycle_time};
 
 use std::path::Path;
 

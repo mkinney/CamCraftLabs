@@ -12,7 +12,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | Merged: 96 controls. More controls and the merge tools remain (CamCraftLabs#2) |
 | [`ncfacts-extract`](#ncfacts-extract) | Turns a control manual (PDF or scan) into `ncfacts` on your own computer | In review ([PR #106](https://github.com/mkinney/CamCraftLabs/pull/106); CamCraftLabs#6) |
 | [`camcraft-audit`](#camcraft-audit) | An MCP server that audits posted programs, saved projects and toolpaths | `audit_nc`, `audit_project` (28 rules) and `audit_toolpath` built and on main; headless run against a build and the toolpath run over the pilot containers recorded (CamCraftLabs#19). A recorded run inside a real CamCraft waits for CamCraft's external-server wiring (CamCraft #3813) |
-| [`nc-sim`](#nc-sim) | Data-driven simulator of an NC control; first machine Tormach 770MX | Step 1 merged. Steps 2 to 5 remain (CamCraftLabs#46) |
+| [`nc-sim`](#nc-sim) | Data-driven simulator of an NC control; first machine Tormach 770MX | Step 1 and the motion model with cycle time merged. Real-machine runs, collision and a second control remain (CamCraftLabs#99, CamCraftLabs#121) |
 | [`cl-check`](#cl-check) | Independent gouge check of 3-axis toolpaths | Pilot merged ([report](docs/clcheck-report.md)). Tilt-head 3+2 indexed OpenCAMLib lane and lathe (`cl-check lathe`) merged (CamCraftLabs#22). Simultaneous 4/5-axis (`cl-check multiaxis`, parry3d): first slice, catalog cases, project shapes, triage, table-table proof, seeded faults (with a spindle-body touch) and the fold-in crate `camcraft-clcheck` merged (CamCraftLabs#23, CamCraftLabs#95); the catalog lane's Actions triggers wait for the maintainer's approval (CamCraftLabs#95) |
 | [`offset-check`](#offset-check) | Independent check of CamCraft's 2D offsets against Clipper2 and i_overlay | Slot case, hard cases, seeded faults and first-part pocket merged; all `2d/*` catalog cases, sketch fixtures and the shared findings form in review (CamCraftLabs#24) |
 | [`schema-fingerprint`](#schema-fingerprint) | Hashes the shape of CamCraft's saved project types and flags a change with no version bump or migration fixture | Command, manifest, shared findings and 20-merge replay recorded; CI lane added (CamCraftLabs#116) |
@@ -183,10 +183,11 @@ The headless run against a CamCraft build (`pilot/camcraft-audit/run_pr_build.py
 
 ### nc-sim
 
-Reads an NC program the way a control does. It says whether the control accepts it, what path it moves, and which machine limits it touches. The rules come from `ncfacts`; the machine is a file in [`machines/`](machines) (first: `tormach-770mx`, PathPilot). Step 1 is merged: the interpreter, the limits, a comparison with `rs274`, and seeded faults. Steps 2 to 5 remain: real-machine runs, motion model, geometry and collision, a second control (CamCraftLabs#46). Details: [docs/nc-sim.md](docs/nc-sim.md).
+Reads an NC program the way a control does. It says whether the control accepts it, what path it moves, and which machine limits it touches. The rules come from `ncfacts`; the machine is a file in [`machines/`](machines) (first: `tormach-770mx`, PathPilot). Step 1 is merged: the interpreter, the limits, a comparison with `rs274`, and seeded faults. The motion model is merged too: `--format json` gives the path and a cycle time (or "not simulated" with the missing value, and a lower bound), CamCraftLabs#175. Remaining: real-machine runs (CamCraftLabs#99), geometry and collision, a second control (CamCraftLabs#121). Details: [docs/nc-sim.md](docs/nc-sim.md).
 
 ```sh
 cargo run --release -p nc-sim -- program.nc --machine tormach-770mx
+cargo run --release -p nc-sim -- program.nc --machine tormach-770mx --format json   # path, cycle time, findings
 cargo run --release -p nc-sim -- rules --machine tormach-770mx    # the codes that the facts refuse
 ```
 

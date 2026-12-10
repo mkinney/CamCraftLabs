@@ -21,6 +21,117 @@ pub struct Machine {
     pub feed: Feed,
     pub changer: Changer,
     pub cycles: Cycles,
+    /// Values of the motion model (cycle time). Each one has its own basis and source;
+    /// a value that is missing makes the cycle time "not simulated".
+    #[serde(default)]
+    pub motion: Motion,
+}
+
+/// Where a motion value comes from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Basis {
+    /// Printed in a manual: `source` names the document and `page` the page.
+    Manual,
+    /// Not printed in a manual: measured, read from another file, or fitted to timed runs.
+    Calibration,
+}
+
+impl Basis {
+    pub fn word(self) -> &'static str {
+        match self {
+            Basis::Manual => "manual",
+            Basis::Calibration => "calibration",
+        }
+    }
+}
+
+/// One value of the motion model with its source.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Param {
+    pub value: f64,
+    pub basis: Basis,
+    pub source: String,
+    /// Page of the manual (required when `basis = "manual"`).
+    pub page: Option<u32>,
+}
+
+/// One value per linear axis; a missing axis is not known.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AxisParams {
+    pub x: Option<Param>,
+    pub y: Option<Param>,
+    pub z: Option<Param>,
+}
+
+impl AxisParams {
+    /// The value of axis 0 (X), 1 (Y) or 2 (Z).
+    pub fn get(&self, axis: usize) -> Option<&Param> {
+        match axis {
+            0 => self.x.as_ref(),
+            1 => self.y.as_ref(),
+            2 => self.z.as_ref(),
+            _ => None,
+        }
+    }
+}
+
+/// The motion model's values (see `docs/decisions/121-nc-sim-motion.md`).
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Motion {
+    /// Rapid (G0) rate of each axis, in `units` per minute.
+    #[serde(default)]
+    pub rapid: AxisParams,
+    /// Acceleration of each axis, in `units` per second squared.
+    #[serde(default)]
+    pub accel: AxisParams,
+    /// Seconds from M6 until the program goes on.
+    pub tool_change_s: Option<Param>,
+    /// Seconds from M3/M4 (a start or a change of direction) until the program goes on.
+    pub spindle_start_s: Option<Param>,
+}
+
+impl Motion {
+    /// Every value that is set, with its name.
+    pub fn named(&self) -> Vec<(String, &Param)> {
+        let mut out = Vec::new();
+        for (group, axes) in [("rapid", &self.rapid), ("accel", &self.accel)] {
+            for (i, a) in ['x', 'y', 'z'].iter().enumerate() {
+                if let Some(p) = axes.get(i) {
+                    out.push((format!("{group}.{a}"), p));
+                }
+            }
+        }
+        for (name, p) in [
+            ("tool_change_s", &self.tool_change_s),
+            ("spindle_start_s", &self.spindle_start_s),
+        ] {
+            if let Some(p) = p {
+                out.push((name.to_string(), p));
+            }
+        }
+        out
+    }
+
+    fn check(&self) -> Result<(), String> {
+        for (name, p) in self.named() {
+            let bad = |why: &str| Err(format!("machine file: motion.{name}: {why}"));
+            if p.source.trim().is_empty() {
+                return bad("`source` is empty");
+            }
+            if p.basis == Basis::Manual && p.page.is_none() {
+                return bad("a manual value needs its `page`");
+            }
+            let timed = name.ends_with("_s");
+            if !p.value.is_finite() || p.value < 0.0 || (!timed && p.value == 0.0) {
+                return bad("the value must be a number above zero (a time may be zero)");
+            }
+        }
+        Ok(())
+    }
 }
 
 /// Values of the canned cycles that the manual facts do not give.
@@ -74,6 +185,7 @@ impl Machine {
         if m.source.trim().is_empty() {
             return Err("machine file: `source` is empty".to_string());
         }
+        m.motion.check()?;
         Ok(m)
     }
 

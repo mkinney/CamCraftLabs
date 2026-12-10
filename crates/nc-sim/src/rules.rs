@@ -8,6 +8,8 @@ use std::collections::BTreeMap;
 
 use ncfacts::{Fact, FactSet};
 
+use crate::motion_facts::MotionFacts;
+
 /// Where a rule comes from.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Cite {
@@ -18,7 +20,7 @@ pub struct Cite {
 }
 
 impl Cite {
-    fn of(f: &Fact) -> Cite {
+    pub(crate) fn of(f: &Fact) -> Cite {
         Cite {
             document: f.source.clone(),
             page: f.pdf_page,
@@ -71,6 +73,8 @@ pub struct Rules {
     /// `alarm_if` texts by code, kept for the checks that the interpreter implements.
     pub alarms: BTreeMap<Code, Vec<(String, Cite)>>,
     pub limits: Limits,
+    /// Dwell units and path modes, for the cycle time.
+    pub motion: MotionFacts,
 }
 
 /// Parses the leading `G12.3` / `M6` of a subject (`G10 L2` gives `G10`).
@@ -202,6 +206,11 @@ impl Rules {
             };
             r.support.insert(code, s);
         }
+        r.motion = MotionFacts::read(
+            facts
+                .by_control(control)
+                .filter(|f| f.qualifier.is_empty() || f.qualifier == kind),
+        );
         r
     }
 

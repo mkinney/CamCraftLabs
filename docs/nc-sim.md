@@ -7,8 +7,10 @@ machine from a small machine file. First machine: Tormach 770MX with PathPilot
 (CamCraftLabs#46, step 1: interpreter and limits, comparison with `rs274`, seeded faults).
 
 **Status:** step 1 of CamCraftLabs#46 is done. Step 2 (the test program set, the run
-record format and the owner's real-machine runs) is tracked in CamCraftLabs#99. Steps 3
-to 5 (motion and cycle time, collision, a second control) are tracked in CamCraftLabs#121.
+record format and the owner's real-machine runs) is tracked in CamCraftLabs#99. Step 3,
+the motion model and cycle time (CamCraftLabs#175), is done; see "Motion and cycle time"
+below. Collision (CamCraftLabs#176), a second control (CamCraftLabs#177) and the check of
+the cycle time against timed runs (CamCraftLabs#178) are tracked in CamCraftLabs#121.
 
 ## Use
 
@@ -44,8 +46,43 @@ measured value and limit, suggestion or the reason for none.
 Macro programs (`O` words, `#` parameters, expressions: the probing programs), `G10 L2/L20`
 and `G92` (they move the work offsets), rigid tapping, `G37`, G41.1/G42.1, cycles in other
 planes or in incremental mode, cycles that rely on sticky `Z`/`R`, the radius check of an
-arc end point, collision, trajectory and cycle time (steps 3 and 4 of the issue). These are
-reported as "not simulated" with the line and the reason.
+arc end point, and collision. These are reported as "not simulated" with the line and the
+reason.
+
+## Motion and cycle time (CamCraftLabs#175)
+
+`--format json` adds `path` (every move: line, kind, units, start, end, feed, arc centre,
+direction and plane, and its seconds) and `cycle_time`, and the findings get one
+`NS-CYCLE-TIME` note in the shared form (the estimate, or "not simulated" with the reason).
+The brief output prints the same as one `cycle time:` line. The model and its limits are
+in [decisions/121-nc-sim-motion.md](decisions/121-nc-sim-motion.md); in short:
+
+- Each move runs a trapezoid speed profile: it accelerates, cruises at its speed and
+  slows down, with the acceleration of the machine file. Feed moves run at F (capped at the
+  maximum feed), G93 moves in their given time, rapids at the slowest axis' rapid rate, and
+  arcs also at most at √(acceleration × radius).
+- Corners follow the path mode that the facts describe: `G61`/`G61.1` stop unless the next
+  move goes straight on; `G64 P` rounds the corner by at most P (inch, by the fact; a bare
+  `G64` takes the default the facts give). Before the program sets a mode, a corner is
+  "not simulated" (no fact gives the mode at power-up).
+- Dwells (`G4`, and the bottom dwell of G82/G86/G89) count in seconds where a fact gives
+  that unit; tool changes and spindle starts take the machine file's times; M0/M1 are
+  counted, not timed.
+- Every value of the model is in the machine file's `[motion]` table with a `basis`
+  (`manual` with a page, or `calibration`) and a `source`. A value that is missing makes the
+  cycle time "not simulated", with the name of the value. `cycle_time.parameters` lists every
+  value and fact that the estimate used.
+- `lower_bound_seconds` is the time at the programmed feeds and rapid rates with no
+  acceleration, plus the known dwells: no run can be faster. It is given even when the
+  estimate is not simulated.
+- `assumed_position_seconds` is the part of the time spent on moves that start or end at an
+  assumed position (the program start and the stored G28/G30 positions are taken as zero).
+
+**Tormach 770MX today:** the rapid rates are calibration values from CamCraft's own machine
+file. No source gives the axis accelerations, the tool change time or the spindle start
+time, so the 770MX cycle time is "not simulated" with those three named, plus the lower
+bound. The owner's timed runs (CamCraftLabs#173) give them; CamCraftLabs#178 compares the
+estimate with the runs.
 
 ## Assumptions (printed with every run)
 
@@ -56,10 +93,10 @@ reported as "not simulated" with the line and the reason.
   length of travel), not as positions.
 - The travel values are probably **twice** the real 770MX travel (CamCraft's min/max read as
   lengths). Until they are confirmed, `NS-TRAVEL` does not catch a real overtravel.
-- The path (the list of moves) is library-only for now: the CLI prints the move count, not
-  the moves. `--format` takes `brief` or `json`; the JSON has `outcome`, `not_simulated`
-  (line and reason), `moves` (count), `final_modal` and `findings`. A caller must read
-  `outcome` and `not_simulated`: empty `findings` alone is not a pass.
+- `--format` takes `brief` or `json`; the JSON has `outcome`, `not_simulated` (line and
+  reason), `moves` (count), `path`, `cycle_time`, `final_modal` and `findings`. A caller must
+  read `outcome` and `not_simulated`: the findings of an accepted program always hold the
+  `NS-CYCLE-TIME` note, so a list without problems is not empty.
 - An arc in radius format whose R is shorter than half the chord is "not simulated"
   (the facts do not say what the control does).
 - An F word in a block that changes units (`G20`/`G21`) is "not simulated" (no fact says
@@ -111,5 +148,6 @@ confirmed" values and settle the differences above. The programs are in
 and `RUN-SHEET.md` with the order and a blank record for each). A run is recorded in
 `data/machine-runs/tormach-770mx/*.toml`; `crates/nc-sim/src/run_record.rs` reads it and
 compares it with the simulator (`cargo test -p nc-sim --test run_records`).
-Steps 3 to 5: motion model and calibration, machine geometry and collision, a second
-control from data only.
+CamCraftLabs#121: the calibration of the motion values from the timed runs and the check
+of the cycle time against them (CamCraftLabs#178), machine geometry and collision
+(CamCraftLabs#176), a second control from data only (CamCraftLabs#177).
