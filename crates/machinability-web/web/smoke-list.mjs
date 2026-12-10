@@ -132,7 +132,11 @@ export async function checkLayout(api, evaluate) {
   assert.ok(inView(wide), `wide: the view stays in the viewport: ${JSON.stringify(wide)}`);
   assert.equal(wide.listScrolls, "auto", "wide: the list scrolls on its own");
   assert.ok(wide.listScrolled > 0, `wide: the list scrolled to the last finding: ${JSON.stringify(wide)}`);
-  assert.deepEqual(wide.view.slice(0, 2), wide.before, "wide: the view did not move while the list scrolled");
+  // Within 1 px: the page may round the sticky position to a sub-pixel step.
+  assert.ok(
+    wide.view.slice(0, 2).every((y, i) => Math.abs(y - wide.before[i]) < 1),
+    `wide: the view did not move while the list scrolled: ${JSON.stringify(wide)}`,
+  );
   assert.ok(wide.last[2] > wide.view[3], "wide: the list is beside the view");
   assert.ok(wide.last[0] >= 0 && wide.last[1] <= wide.height, "wide: the chosen finding is in view");
   assert.ok(wide.selected > 0, "wide: its faces are marked");
