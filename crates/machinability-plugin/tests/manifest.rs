@@ -75,29 +75,37 @@ fn the_plugin_asks_for_little() {
     }
 }
 
-/// SolidCraft 0.60.2's `plugin check` refuses a slot `label` or `extensions` outside an import
-/// or export slot (`runtime.entries.<entry>.extensions`), so `rate` sits in the Inspect tab
-/// with no slot label.
+/// SolidCraft 0.60.2's `plugin check` refuses an entry `label` or `extensions` on a command
+/// entry ("only an import or export slot claims file extensions and has a label"), and the
+/// importer and exporter fields too; the effect of a command is read or edit. The names the
+/// user sees come from the ribbon slot's label and the schema titles.
 #[test]
-fn the_ribbon_slot_has_only_kind_and_name() {
+fn command_entries_carry_only_command_fields() {
     let m = m();
+    for e in m["runtime"]["entries"].as_array().expect("entries") {
+        assert!(e.get("kind").is_none(), "{e}");
+        for f in [
+            "label",
+            "extensions",
+            "output",
+            "needs_plugin_data",
+            "file_first",
+        ] {
+            assert!(e.get(f).is_none(), "{} has `{f}`", e["name"]);
+        }
+        assert!(e["effect"] == "read" || e["effect"] == "edit", "{e}");
+    }
     let rate = &m["runtime"]["entries"][0];
     assert_eq!(rate["name"], "rate");
     assert_eq!(
         rate["slots"],
-        json!([{"kind": "ribbon", "name": "Inspect"}])
+        json!([{"kind": "ribbon", "name": "Inspect", "label": "Rate machinability"}])
     );
-    for e in m["runtime"]["entries"].as_array().expect("entries") {
-        for s in e["slots"].as_array().into_iter().flatten() {
-            let kind = s["kind"].as_str().unwrap_or_default();
-            if kind != "import" && kind != "export" {
-                assert!(
-                    s.get("label").is_none() && s.get("extensions").is_none(),
-                    "{s}"
-                );
-            }
-        }
-    }
+    assert_eq!(rate["input_schema"]["title"], "Rate machinability");
+    assert_eq!(
+        m["runtime"]["entries"][3]["input_schema"]["title"],
+        "Is the machinability rating current?"
+    );
 }
 
 #[test]

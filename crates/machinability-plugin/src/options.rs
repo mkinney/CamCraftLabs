@@ -129,5 +129,8 @@ pub fn rate_schema() -> Result<Value, String> {
             props.insert(format!("{what}_{axis}"), f);
         }
     }
-    Ok(json!({"type": "object", "additionalProperties": true, "properties": props}))
+    Ok(
+        json!({"type": "object", "title": "Rate machinability", "additionalProperties": true,
+              "properties": props}),
+    )
 }

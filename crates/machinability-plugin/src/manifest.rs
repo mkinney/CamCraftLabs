@@ -28,6 +28,12 @@ fn event_schema() -> Value {
     json!({"type": "object", "additionalProperties": true, "properties": {}})
 }
 
+fn changed_schema() -> Value {
+    let mut s = event_schema();
+    s["title"] = json!("Is the machinability rating current?");
+    s
+}
+
 /// The whole manifest of version `version`.
 pub fn manifest(version: &str) -> Result<Value, String> {
     Ok(json!({
@@ -42,16 +48,16 @@ pub fn manifest(version: &str) -> Result<Value, String> {
             "module": format!("{ID}.wasm"),
             "commands": COMMANDS,
             "entries": [
-                {"name": "rate", "label": "Rate machinability", "effect": "edit", "job": true,
+                // No entry `label`: SolidCraft 0.60.2's `plugin check` allows one only on an
+                // import or export entry. The ribbon slot's label names the button; the
+                // schema's `title` names the Plugins menu row and the dialog.
+                {"name": "rate", "effect": "edit", "job": true,
                  "input_schema": options::rate_schema()?,
-                 // No slot `label`: SolidCraft 0.60.2's `plugin check` allows one only on an
-                 // import or export slot. The Inspect tab shows a group named for the plugin
-                 // with the entry's label on its button.
-                 "slots": [{"kind": "ribbon", "name": "Inspect"}]},
+                 "slots": [{"kind": "ribbon", "name": "Inspect", "label": "Rate machinability"}]},
                 {"name": "show", "effect": "edit", "input_schema": event_schema()},
                 {"name": "settings", "effect": "read", "input_schema": event_schema()},
-                {"name": "changed", "label": "Is the machinability rating current?", "effect": "read",
-                 "model_group": false, "input_schema": event_schema()}
+                {"name": "changed", "effect": "read", "model_group": false,
+                 "input_schema": changed_schema()}
             ],
             "listeners": [{"entry": "changed", "on": ["design.changed"]}],
             "permissions": {
