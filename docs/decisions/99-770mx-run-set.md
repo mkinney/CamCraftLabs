@@ -20,6 +20,8 @@ runs, and the record is a format that later work (#174) reads.
   cycle time with its source, measurements with their instrument, and `difference`.
   A run that differs from the simulator needs a non-empty `difference`, else the test fails.
   The alarm text is not compared (the simulator cites a manual, the control has its own words).
+  An optional `cycle_time_difference` (added by CamCraftLabs#178) explains a timed air
+  cut outside the cycle-time band; see `121-nc-sim-cycle-runs.md`.
   `sample = true` marks an example.
 
 ## Dropped
