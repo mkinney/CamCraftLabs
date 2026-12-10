@@ -331,6 +331,7 @@
       "source": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), the sprue and the sprue gate; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), sprue bushing and nozzle contact",
       "source_checked": true,
       "pages": ["146, 149, 205", "640"],
+      "limits": { "entry_over_orifice_mm": 1.5, "seat_over_nozzle_mm": 1.0, "taper_included_deg": 2.4, "foot_over_wall_mm": 1.0 },
       "suggestions": [
         { "fix": "Cut the seat to the machine's nozzle radius + 1 mm and open the sprue 1-4 deg toward the part.", "trade_off": "A longer sprue to trim." }
       ]
@@ -344,6 +345,7 @@
       "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), Table V-1 runner diameters",
       "source_checked": true,
       "pages": ["97"],
+      "limits": { "pp_pe_3in": 0.062, "pp_pe_6in": 0.093, "pp_pe_10in": 0.125, "ps_3in": 0.093, "ps_6in": 0.109, "ps_10in": 0.125, "abs_3in": 0.093, "abs_6in": 0.109, "abs_10in": 0.156, "turn_growth": 0.2 },
       "suggestions": [
         { "fix": "Size the runner from the table for its length and material.", "trade_off": "A larger runner adds cooling time and scrap." }
       ]
@@ -357,6 +359,7 @@
       "source": "Jones, The Mould Design Guide (Smithers Rapra, 2008), runner and gate design, cold slug wells",
       "source_checked": true,
       "pages": ["349"],
+      "limits": { "length_runner_diameters": 1.0 },
       "suggestions": [
         { "fix": "Extend each runner end by one runner diameter as a well.", "trade_off": "A little more scrap." }
       ]
@@ -365,11 +368,12 @@
       "severity": "costly",
       "title": "Gate in the wrong place or of the wrong size",
       "why": "The gate freezes last and sets the packing; gating into a thin section leaves the thick one unpacked.",
-      "numbers": "Gate into the thickest section (Bryce, Menges); gate depth 40-90 % of that wall, thin end for easy-flowing resins, thick end for stiff ones (Bryce).",
+      "numbers": "Gate into the thickest section (Bryce, Menges); gate depth 40-90 % of that wall, thin end for easy-flowing resins, thick end for stiff ones (Bryce); gate width at least 2 x and up to 10 x the depth; edge-gate land 0.02-0.06 in (0.5-1.5 mm) (Bryce p. 108).",
       "processes": ["injection", "epoxy-tooling"],
-      "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), gate location and gate depth; Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), the sprue gate at the thickest section",
+      "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), gate location, gate depth, width and land; Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), the sprue gate at the thickest section",
       "source_checked": true,
-      "pages": ["28, 107", "205"],
+      "pages": ["28, 107, 108", "205"],
+      "limits": { "depth_easy_ratio": 0.4, "depth_stiff_ratio": 0.9, "width_min_depths": 2.0, "width_max_depths": 10.0, "land_mm": 1.0 },
       "suggestions": [
         { "fix": "Move the gate to the thickest section and size its depth at 40-90 % of that wall.", "trade_off": "The gate mark moves." }
       ]
@@ -383,6 +387,7 @@
       "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), Table V-2 vent depths and the vent land; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), cavity venting, Table 10-10",
       "source_checked": true,
       "pages": ["117", "676-678"],
+      "limits": { "land_mm": 1.016, "width_mm": 3.175, "relief_mm": 0.5588 },
       "suggestions": [
         { "fix": "Cut vents at the last place to fill and at the runner ends, with a relief behind the land.", "trade_off": "Too deep a vent flashes." }
       ]
@@ -391,11 +396,12 @@
       "severity": "costly",
       "title": "Ejection that marks or sticks",
       "why": "Small or badly placed pins pierce the part or leave it stuck.",
-      "numbers": "Pins as large as possible (one 8 mm pin is better than four 4 mm pins), near corners, under bosses, at rib crossings, on the moving half.",
+      "numbers": "Pins as large as possible (one 8 mm pin is better than four 4 mm pins), near corners, under bosses, at rib crossings, on the moving half (Bryce, Dangel); straight pins come from 1.5 to 25 mm (Menges).",
       "processes": ["injection", "gravity-permanent"],
-      "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), ejector pin location and size; Dangel, Injection Molds for Beginners (2nd ed., Hanser, 2020), ejectors",
+      "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), ejector pin location and size; Dangel, Injection Molds for Beginners (2nd ed., Hanser, 2020), ejectors; Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), design and dimensions of ejector pins",
       "source_checked": true,
-      "pages": ["30, 83", "167"],
+      "pages": ["30, 83", "167", "426"],
+      "limits": { "pin_min_mm": 1.5, "pin_max_mm": 25.0 },
       "suggestions": [
         { "fix": "Use fewer, larger pins on strong areas of the part.", "trade_off": "Larger witness marks." }
       ]
@@ -404,11 +410,12 @@
       "severity": "note",
       "title": "Halves not aligned",
       "why": "The halves must register each time the mold closes.",
-      "numbers": "Leader pins and bushings, usually four sets, one offset (Menges); small hand molds use two dowels (Tormach 0.250 in pins; Mini-Jector two diagonal dowels, see machines.json).",
+      "numbers": "Leader pins and bushings, usually four sets, one offset (Menges); placed as close to the mold edge as possible, one offset so the halves go together one way only (Bryce); small hand molds use two dowels (Tormach 0.250 in pins; Mini-Jector two diagonal dowels, see machines.json).",
       "processes": ["injection", "epoxy-tooling", "gravity-permanent", "zamak-gravity", "resin-silicone", "resin-epoxy"],
-      "source": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), alignment of the mold halves",
+      "source": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), alignment of the mold halves; Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), leader pins and bushings",
       "source_checked": true,
-      "pages": ["476"],
+      "pages": ["476", "138"],
+      "limits": { "dowel_in": 0.25 },
       "suggestions": [
         { "fix": "Add dowels or leader pins, one offset so the mold closes one way only.", "trade_off": "A little more machining." }
       ]
@@ -417,11 +424,12 @@
       "severity": "costly",
       "title": "Too little steel around the cavity",
       "why": "A thin side wall or plate bends under the injection pressure and the mold flashes.",
-      "numbers": "Side walls and floor at least 1.5 x the part depth; waterlines with steel of at least 2 diameters round them (Bryce); support behind the B plate (Bryce); cooling channel 1 diameter from the cavity in tool steel, 1.5 in beryllium copper, channels 3-4 diameters apart (Campo); about 1 in of metal round the cavity on the Morgan press (mHUB).",
+      "numbers": "Side walls and floor at least 1.5 x the part depth; waterlines with steel of at least 2 diameters round them (Bryce); support behind the B plate (Bryce); cooling channel 1 diameter from the cavity in tool steel, 1.5 in beryllium copper, channels 3-4 diameters apart (Campo); about 1 in of metal round the cavity on the Morgan press (mHUB); about 10 mm at least between the cavity and the sprue (Jones).",
       "processes": ["injection", "epoxy-tooling"],
-      "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), cavity side walls and support plates; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), cooling channel location and spacing; mHUB Metals Lab, Morgan Injection Molder G-100T user guide (V1.0, 2017), no printed pages, mold design",
+      "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), cavity side walls and support plates; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), cooling channel location and spacing; mHUB Metals Lab, Morgan Injection Molder G-100T user guide (V1.0, 2017), no printed pages, mold design; Jones, The Mould Design Guide (Smithers Rapra, 2008), impression centres",
       "source_checked": true,
-      "pages": ["51, 54", "620", "PDF p. 3"],
+      "pages": ["51, 54", "620", "PDF p. 3", "80"],
+      "limits": { "wall_depth_ratio": 1.5, "sprue_steel_mm": 10.0 },
       "suggestions": [
         { "fix": "Grow the block to 1.5 x the part depth on each side and under the cavity.", "trade_off": "A larger mold that must still fit the machine (MOLD-SIZE)." }
       ]
