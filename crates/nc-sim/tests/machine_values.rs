@@ -1,0 +1,145 @@
+//! The 770MX machine file takes the operator-manual values (CamCraftLabs#99 item 4), and
+//! the machine file format takes per-axis feed limits and a source for each value.
+
+mod common;
+
+use common::{rules_and_machine, run};
+use nc_sim::Machine;
+use nc_sim::machine::SOURCED_VALUES;
+
+fn ids(body: &str) -> Vec<String> {
+    run(body).issues.into_iter().map(|i| i.rule_id).collect()
+}
+
+fn texts(body: &str, rule: &str) -> Vec<String> {
+    run(body)
+        .issues
+        .into_iter()
+        .filter(|i| i.rule_id == rule)
+        .map(|i| i.what)
+        .collect()
+}
+
+#[test]
+fn the_770mx_file_has_the_manual_travel_and_spindle_maximum() {
+    let (_, m) = rules_and_machine();
+    assert_eq!([m.travel.x, m.travel.y, m.travel.z], [14.0, 7.5, 13.25]);
+    assert_eq!(m.spindle.max_rpm, 10000.0);
+    // Where the MF and ML manuals differ, the stricter value of the two.
+    assert_eq!(m.spindle.min_rpm, 250.0);
+    assert_eq!(m.feed.max_per_min, 300.0);
+    assert_eq!(
+        [m.feed.x, m.feed.y, m.feed.z],
+        [Some(300.0), Some(300.0), Some(250.0)]
+    );
+    assert_eq!(m.changer.pockets, 10);
+}
+
+#[test]
+fn every_770mx_value_names_its_source_and_the_unconfirmed_notes_are_gone() {
+    let (_, m) = rules_and_machine();
+    for key in SOURCED_VALUES {
+        let text = m
+            .sources
+            .get(key)
+            .unwrap_or_else(|| panic!("no source for {key}"));
+        assert!(text.contains("p. "), "{key}: a page is named: {text}");
+    }
+    let file = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../machines/tormach-770mx.toml"),
+    )
+    .expect("machine file");
+    for gone in [
+        "WARNING",
+        "probably twice",
+        "Not\n# confirmed",
+        "to confirm",
+    ] {
+        assert!(
+            !file.contains(gone),
+            "`{gone}` is still in the machine file"
+        );
+    }
+    // The rapid rates stay calibration values (no manual gives them); the file's own
+    // source now names the manuals.
+    assert!(m.source.contains("UM10587") && m.source.contains("UM10864"));
+}
+
+#[test]
+fn a_program_wider_than_the_real_y_travel_is_now_caught() {
+    // 8 in of Y: inside the old 15 in, outside the manual 7.5 in.
+    assert!(ids("G0 X0 Y0 Z1\nG0 Y8").contains(&"NS-TRAVEL".to_string()));
+    assert!(!ids("G0 X0 Y0 Z1\nG0 Y7").contains(&"NS-TRAVEL".to_string()));
+}
+
+#[test]
+fn a_spindle_speed_below_the_stricter_minimum_is_a_finding() {
+    assert!(ids("S200 M3\nG0 X0 Y0 Z1").contains(&"NS-RPM-MIN".to_string()));
+    assert!(!ids("S250 M3\nG0 X0 Y0 Z1").contains(&"NS-RPM-MIN".to_string()));
+}
+
+#[test]
+fn a_plunge_above_the_z_limit_is_a_finding_and_the_same_feed_in_x_is_not() {
+    let z = texts("G0 X0 Y0 Z1\nG1 Z-0.1 F280", "NS-FEED-MAX");
+    assert_eq!(z.len(), 1, "{z:?}");
+    assert!(z[0].contains("Z feed"), "{z:?}");
+    assert!(texts("G0 X0 Y0 Z1\nG1 Z-0.1 F250", "NS-FEED-MAX").is_empty());
+    assert!(texts("G0 X0 Y0 Z1\nG1 X2 F280", "NS-FEED-MAX").is_empty());
+}
+
+#[test]
+fn a_ramp_is_judged_by_the_z_part_of_its_feed() {
+    // F300 at 45 degrees: Z moves at 212 in/min, under 250.
+    assert!(texts("G0 X0 Y0 Z1\nG1 X1 Z0 F300", "NS-FEED-MAX").is_empty());
+    // F300 steeply down (dz 3, dx 1): Z at 285 in/min, over 250.
+    let steep = texts("G0 X0 Y0 Z1\nG1 X1 Z-2 F300", "NS-FEED-MAX");
+    assert!(steep.iter().any(|t| t.contains("Z feed")), "{steep:?}");
+}
+
+#[test]
+fn a_helix_entry_at_the_path_maximum_has_no_z_finding() {
+    // One turn of radius 0.2 down 0.05 at F300: Z at about 12 in/min.
+    let r = texts(
+        "G0 X0.2 Y0 Z0.1\nG1 Z0 F200\nG3 X0.2 Y0 Z-0.05 I-0.2 J0 F300",
+        "NS-FEED-MAX",
+    );
+    assert!(r.is_empty(), "{r:?}");
+}
+
+#[test]
+fn the_axis_limit_follows_the_program_units() {
+    // 7000 mm/min down is 275.6 in/min: over the 250 in/min Z limit.
+    let z = texts("G21\nG0 X0 Y0 Z25\nG1 Z-2 F7000", "NS-FEED-MAX");
+    assert!(z.iter().any(|t| t.contains("Z feed")), "{z:?}");
+    // 6000 mm/min is 236.2 in/min: under it.
+    assert!(texts("G21\nG0 X0 Y0 Z25\nG1 Z-2 F6000", "NS-FEED-MAX").is_empty());
+}
+
+const BASE: &str = "name = \"t\"\ncontrol = \"tormach-pathpilot\"\nkind = \"mill\"\nunits = \"inch\"\n\
+source = \"test\"\n[travel]\nx = 1.0\ny = 1.0\nz = 1.0\n[spindle]\nmin_rpm = 1.0\nmax_rpm = 2.0\n\
+[changer]\npockets = 1\n[cycles]\npeck_clearance = 0.01\n";
+
+fn machine(feed: &str, sources: &str) -> Result<Machine, String> {
+    Machine::from_toml(&format!("{BASE}[feed]\n{feed}\n[sources]\n{sources}\n"))
+}
+
+#[test]
+fn a_machine_file_without_axis_limits_or_sources_still_reads() {
+    let m = machine("max_per_min = 10.0", "").expect("old format");
+    assert_eq!([m.feed.x, m.feed.y, m.feed.z], [None, None, None]);
+    assert!(m.sources.is_empty());
+}
+
+#[test]
+fn the_reader_refuses_bad_axis_limits_and_bad_sources() {
+    let err = |feed: &str, sources: &str| machine(feed, sources).expect_err("refused");
+    assert!(err("max_per_min = 10.0\nz = 0.0", "").contains("feed.z"));
+    assert!(err("max_per_min = -1.0", "").contains("feed.max_per_min"));
+    assert!(err("max_per_min = 10.0", "\"travel.w\" = \"p. 1\"").contains("not a machine value"));
+    assert!(err("max_per_min = 10.0", "\"travel.x\" = \" \"").contains("empty"));
+    assert!(
+        err("max_per_min = 10.0", "\"feed.y\" = \"p. 1\"").contains("no such value"),
+        "a source for an axis limit that the file does not give"
+    );
+    assert!(machine("max_per_min = 10.0\ny = 5.0", "\"feed.y\" = \"p. 1\"").is_ok());
+}

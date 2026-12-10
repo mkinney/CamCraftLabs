@@ -6,6 +6,7 @@ use findings::Severity;
 use nc_lint::token::Block;
 
 use crate::execute::num;
+use crate::feed_limit::{ArcOf, axis_speeds};
 use crate::interp::{AXES, Flow, Sim, code_name};
 use crate::issue::MoveKind;
 use crate::rules::Code;
@@ -117,12 +118,19 @@ impl Sim<'_> {
         arc: Option<([f64; 3], bool)>,
         in_work_coords: bool,
     ) {
+        let start = self.st.pos;
         self.push_move(b.line, kind, end, arc);
         if in_work_coords {
             self.track_travel(b, end);
         }
         if matches!(kind, MoveKind::Feed | MoveKind::Arc) {
             self.check_feed(b);
+            let arc = arc.map(|(centre, ccw)| ArcOf {
+                plane: self.st.plane,
+                centre,
+                ccw,
+            });
+            self.check_axis_feed(b, start, end, arc);
             if self.st.tool == 0 {
                 self.no_tool(b);
             }
@@ -165,6 +173,38 @@ impl Sim<'_> {
                 Some((format!("F{f}"), format!("{max:.1} per minute maximum"))),
                 Some(format!("lower F to at most {max:.1}")),
             );
+        }
+    }
+
+    /// The feed of each axis against its own limit, where the machine file gives one.
+    fn check_axis_feed(&mut self, b: &Block, start: [f64; 6], end: [f64; 6], arc: Option<ArcOf>) {
+        if self.st.inverse_time {
+            return;
+        }
+        let k = self.machine.to_program(self.st.inch);
+        let speeds = axis_speeds(start, end, arc, self.st.feed);
+        for (i, v) in speeds.iter().enumerate() {
+            let Some(limit) = self.machine.feed.axis(i) else {
+                continue;
+            };
+            let max = limit * k;
+            if *v > max + 1e-9 {
+                let (axis, f) = (AXES[i], self.st.feed);
+                self.note_with(
+                    b,
+                    "NS-FEED-MAX",
+                    Severity::Costly,
+                    format!("the {axis} feed of this move is above the machine's {axis} maximum"),
+                    "an axis cannot feed faster than its own maximum feed rate",
+                    Some((
+                        format!("{v:.1} per minute on {axis} at F{f}"),
+                        format!("{max:.1} per minute {axis} maximum"),
+                    )),
+                    Some(format!(
+                        "lower F so that {axis} moves at most {max:.1} per minute"
+                    )),
+                );
+            }
         }
     }
 
