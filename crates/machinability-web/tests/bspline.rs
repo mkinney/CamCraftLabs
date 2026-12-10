@@ -7,7 +7,7 @@ mod stepgen;
 
 use machinability::{Settings, analyze};
 use std::f64::consts::PI;
-use stepgen::{rational_quarter_cylinder, saddle_block};
+use stepgen::{bspline_pyramid, rational_quarter_cylinder, saddle_block};
 
 /// Corner heights of the saddle: z0 + z2 differs from z1 + z3, so the patch is twisted (not a
 /// plane); the mean height is 10, so the block's volume is 12000.
@@ -106,6 +106,30 @@ fn a_part_with_a_rational_bspline_face_is_read_and_scored() {
         round.normal
     );
     let a = analyze("quarter", &b, &Settings::default()).expect("analysis");
+    assert!(a.score > 0.0 && a.score <= 100.0, "score {}", a.score);
+}
+
+#[test]
+fn three_sided_bspline_faces_with_a_pole_are_read() {
+    // Before #258 this part failed with "face 0 (other): a boundary point is not on its
+    // surface": the nearest-point search does not converge at the apex, where the surface's
+    // u derivative is zero.
+    let text = bspline_pyramid();
+    let b = machinability_web::step::read(&text).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(b.faces.len(), 5);
+    assert!(
+        (b.volume - 16000.0).abs() < 0.01 * 16000.0,
+        "volume {}",
+        b.volume
+    );
+    // Each side is a flat triangle: base 40, slant height sqrt(20^2 + 30^2).
+    let side = 20.0 * (20.0f64 * 20.0 + 30.0 * 30.0).sqrt();
+    for f in &b.faces[..4] {
+        assert_eq!(f.kind, "other");
+        assert!((f.area - side).abs() < 2e-3 * side, "side area {}", f.area);
+        assert!(f.normal[2] > 0.0, "the sides face up: {:?}", f.normal);
+    }
+    let a = analyze("pyramid", &b, &Settings::default()).expect("analysis");
     assert!(a.score > 0.0 && a.score <= 100.0, "score {}", a.score);
 }
 

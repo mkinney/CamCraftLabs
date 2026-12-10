@@ -3,7 +3,7 @@
 //! polylines, so the faces meet without gaps. Provenance: our own code on the textbook method
 //! (parameter-space constrained Delaunay triangulation); the `spade` crate triangulates.
 
-use crate::uvloop::{clearance, densify, inside};
+use crate::uvloop::{clearance, densify, inside, open_poles};
 use machinability::geom::{V, add, cross, dot, len, scale, sub};
 use spade::{ConstrainedDelaunayTriangulation, Point2, Triangulation};
 
@@ -189,6 +189,10 @@ pub struct FaceMesh {
     /// The surface area inside the boundary, integrated in (u, v), when the chart gives its
     /// area element (a freeform face: the mesh area would count the chords' small folds).
     pub area: Option<f64>,
+    /// The outward surface normal at the middle of the face's (u, v) box: the normal the
+    /// OpenCascade reader gives a face (tools/step-reader/step_to_json.py, at the middle of
+    /// the UV bounds).
+    pub mid_normal: V,
 }
 
 /// The (u, v) of one boundary loop's points.
@@ -239,6 +243,11 @@ pub fn mesh_face(
         lo = (lo.0.min(q.0), lo.1.min(q.1));
         hi = (hi.0.max(q.0), hi.1.max(q.1));
     }
+    let (kept, uv_loops): (Vec<Vec<V>>, Vec<UvLoop>) = kept
+        .iter()
+        .zip(&uv_loops)
+        .map(|(lp, uvs)| open_poles(chart, lp, uvs, lo, hi, 1e-6))
+        .unzip();
     let lay = chart.layout(lo, hi, tol);
     // With an interior grid, a long boundary segment (a straight edge has only its two ends)
     // would leave long triangles between it and the grid that cut through a curved face: the
@@ -251,7 +260,7 @@ pub fn mesh_face(
             .map(|(lp, uvs)| densify(lp, uvs, lay.ustep, lay.vstep))
             .unzip()
     } else {
-        (kept.into_iter().cloned().collect(), uv_loops)
+        (kept, uv_loops)
     };
     let at = |q: (f64, f64)| (q.0 * lay.su, q.1 * lay.sv);
     let scaled: Vec<Vec<(f64, f64)>> = uv_loops
@@ -333,6 +342,7 @@ pub fn mesh_face(
         vertices: points.into_iter().map(|(p, _)| p).collect(),
         triangles,
         area,
+        mid_normal: scale(chart.normal((lo.0 + hi.0) / 2.0, (lo.1 + hi.1) / 2.0), sign),
     })
 }
 

@@ -2,7 +2,71 @@
 //! segments, the even-odd inside test and the distance to the boundary.
 //! Provenance: our own code on textbook plane geometry.
 
-use machinability::geom::{V, add, scale, sub};
+use crate::mesh::Chart;
+use machinability::geom::{V, add, len, scale, sub};
+
+/// True when the iso-line of the box at `fixed` (a v value when `along_u`, else a u value)
+/// is one 3D point: a pole, as at the tip of a B-spline side shrunk to a point.
+fn collapsed(
+    chart: &dyn Chart,
+    lo: (f64, f64),
+    hi: (f64, f64),
+    fixed: f64,
+    along_u: bool,
+    tol: f64,
+) -> bool {
+    let (a, b) = if along_u { (lo.0, hi.0) } else { (lo.1, hi.1) };
+    if b - a <= 1e-9 {
+        return false;
+    }
+    let at = |t: f64| {
+        if along_u {
+            chart.point(t, fixed)
+        } else {
+            chart.point(fixed, t)
+        }
+    };
+    let p0 = at(a);
+    [0.25, 0.5, 0.75, 1.0]
+        .iter()
+        .all(|f| len(sub(at(a + (b - a) * f), p0)) <= tol)
+}
+
+/// A loop with each point that sits on a pole opened into two points along the collapsed
+/// iso-line, at the (u or v) of its neighbour before and after: the loop then goes round the
+/// face's whole (u, v) region, not across it (CamCraftLabs#258). The 3D point is kept for both.
+pub fn open_poles(
+    chart: &dyn Chart,
+    lp: &[V],
+    uvs: &[(f64, f64)],
+    lo: (f64, f64),
+    hi: (f64, f64),
+    tol: f64,
+) -> (Vec<V>, Vec<(f64, f64)>) {
+    let n = lp.len().min(uvs.len());
+    let (mut pts, mut qs) = (Vec::with_capacity(n), Vec::with_capacity(n));
+    for i in 0..n {
+        let (q, prev, next) = (uvs[i], uvs[(i + n - 1) % n], uvs[(i + 1) % n]);
+        let pair = if collapsed(chart, lo, hi, q.1, true, tol) {
+            Some(((prev.0, q.1), (next.0, q.1)))
+        } else if collapsed(chart, lo, hi, q.0, false, tol) {
+            Some(((q.0, prev.1), (q.0, next.1)))
+        } else {
+            None
+        };
+        match pair {
+            Some((a, b)) if a != b => {
+                pts.extend([lp[i], lp[i]]);
+                qs.extend([a, b]);
+            }
+            _ => {
+                pts.push(lp[i]);
+                qs.push(q);
+            }
+        }
+    }
+    (pts, qs)
+}
 
 /// A closed loop (3D points and their (u, v), in step) with extra points on each segment so
 /// that no segment is longer than the grid steps in (u, v); the new points are on the segment's

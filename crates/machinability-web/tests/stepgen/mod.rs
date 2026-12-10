@@ -192,6 +192,32 @@ pub fn saddle_block(top: [f64; 4], lift: f64) -> String {
     s.text(&faces)
 }
 
+/// A pyramid on a 40 x 40 base, apex 30 above its centre, whose four sides are B-spline
+/// patches with one side shrunk to the apex (two control points there): three-sided faces
+/// as CAD writes them, with a pole at the apex where the surface's u derivative is zero.
+/// Volume 40 * 40 * 30 / 3 = 16000.
+pub fn bspline_pyramid() -> String {
+    let mut s = Step::new();
+    let xy = [[0.0, 0.0], [40.0, 0.0], [40.0, 40.0], [0.0, 40.0]];
+    let b: Vec<(usize, P)> = xy.iter().map(|q| s.vertex([q[0], q[1], 0.0])).collect();
+    let top = [20.0, 20.0, 30.0];
+    let apex = s.vertex(top);
+    let eb: Vec<usize> = (0..4).map(|i| s.line(b[i], b[(i + 1) % 4])).collect();
+    let es: Vec<usize> = (0..4).map(|i| s.line(b[i], apex)).collect();
+    let mut faces = Vec::new();
+    for i in 0..4 {
+        let j = (i + 1) % 4;
+        // u along the base edge, v up to the apex: d/du x d/dv points out of the pyramid.
+        let rows = vec![vec![b[i].1, top], vec![b[j].1, top]];
+        let side = s.bspline((1, 1), &rows, None);
+        faces.push(s.face(side, true, &[(eb[i], true), (es[j], true), (es[i], false)]));
+    }
+    let bottom = s.plane([0.0; 3], [0.0, 0.0, -1.0], X);
+    let back: Vec<(usize, bool)> = eb.iter().rev().map(|e| (*e, false)).collect();
+    faces.push(s.face(bottom, true, &back));
+    s.text(&faces)
+}
+
 /// A quarter cylinder: radius 10 round the y axis, x >= 0 and z >= 0, 20 long; its round face is
 /// a rational B-spline. Volume 500 pi; round face area 100 pi.
 pub fn rational_quarter_cylinder() -> String {

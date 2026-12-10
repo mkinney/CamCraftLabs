@@ -214,16 +214,21 @@ impl Chart for GenericChart<'_> {
         // Then finer until the triangles of every cell are within `tol` of the surface: a
         // twisted face (a saddle, a loft between turned sections) has straight lines both
         // ways and still bends between them.
-        for _ in 0..8 {
+        // One way at a time: the bend along u (or v) also shows across the cell, and points
+        // added the straight way of a ruled face (an extruded logo wall) would lean its
+        // triangles off the rulings; both ways only for a bend left across the cell (a twist).
+        for _ in 0..16 {
             let (eu, ev, et) = self.cell_errors(lo, hi, nu, nv);
-            if eu <= tol && ev <= tol && et <= tol {
-                break;
-            }
-            if eu > tol || et > tol {
+            let (u_max, v_max) = (nu >= MAX_STEPS, nv >= MAX_STEPS);
+            if eu > tol && !u_max {
                 nu = (nu * 2).min(MAX_STEPS);
-            }
-            if ev > tol || et > tol {
+            } else if ev > tol && !v_max {
                 nv = (nv * 2).min(MAX_STEPS);
+            } else if et > tol && !(u_max && v_max) {
+                nu = (nu * 2).min(MAX_STEPS);
+                nv = (nv * 2).min(MAX_STEPS);
+            } else {
+                break;
             }
         }
         let step = |n: usize, span: f64| (n > 1).then(|| span / n as f64);

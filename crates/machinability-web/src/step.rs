@@ -182,7 +182,16 @@ fn add_shell(b: &mut Brep, cs: &Shell, k: f64) -> Result<(), String> {
             .or(m.area)
             .map(|a| a * k * k)
             .unwrap_or(area);
-        face.normal = if kind == "plane" { unit(nsum) } else { big.1 };
+        // A freeform face takes the surface normal at the middle of its (u, v) box, as the
+        // OpenCascade reader does: the largest triangle of a curved wall leans by its chord
+        // error, and a wall that leans down reads as an overhang (CamCraftLabs#258).
+        let mid = m.mid_normal;
+        face.normal = match kind {
+            "plane" => unit(nsum),
+            "cylinder" => big.1,
+            _ if len(mid) > 1e-12 && mid.iter().all(|x| x.is_finite()) => unit(mid),
+            _ => big.1,
+        };
         if let Surface::ElementarySurface(ElementarySurface::Plane(pl)) = &f.surface {
             face.origin = Some(scale(p(pl.origin()), k));
         }
