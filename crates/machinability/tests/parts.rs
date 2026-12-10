@@ -23,11 +23,13 @@ fn clean_part_scores_full_and_is_easy() {
 
 #[test]
 fn every_rule_of_the_table_is_seeded_by_a_part_or_a_setting() {
-    // rules not seeded by a part are seeded by a setting in tests/settings.rs and tests/material_threads.rs
+    // rules not seeded by a part are seeded by a setting in tests/settings.rs,
+    // tests/material_threads.rs and tests/near_travel.rs
     let by_setting = [
         "MACH-SMALL-RADIUS",
         "MACH-STOCK",
         "MACH-TRAVEL",
+        "MACH-NEAR-TRAVEL",
         "MACH-MATERIAL",
         "MACH-THREAD",
     ];

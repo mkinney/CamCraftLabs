@@ -2,13 +2,14 @@
 //! `machinability mcp`. Provenance: our own CLI.
 
 use machinability::fix::{Pick, SHARP_CORNER};
-use machinability::settings::{parse_directions, parse_thread};
+use machinability::settings::{length, parse_directions, parse_thread};
 use machinability::{Settings, analyze_file, analyze_with_brep, apply, fix, mcp, page, render};
 use std::process::ExitCode;
 
 const USAGE: &str = "usage:
   machinability analyze <part.step|part.solidcraft|part.json> [--format text|json|markdown] [--directions 6|3axis|3+2|+z,-x,..]
                         [--tool-min-radius MM] [--stock X,Y,Z] [--travel X,Y,Z]
+                        [--workholding-height MM] [--tool-length MM] (Z room, default 100 each)
                         [--material aluminum-6061|stainless-304|titanium-6al4v|..] [--thread SPEC:DEPTH[:HOLE_DEPTH]]..
   machinability render <part> [--view iso|iso-back|top|bottom|front|back|left|right] [--page] [analyze options]
                         SVG picture with the findings marked; --page writes the whole HTML page
@@ -43,6 +44,17 @@ fn setting(
         }
         "--stock" => s.stock = Some(triple(&value(a)?)?),
         "--travel" => s.travel = Some(triple(&value(a)?)?),
+        "--workholding-height" | "--tool-length" => {
+            let x = value(a)?
+                .parse::<f64>()
+                .map_err(|_| format!("{a}: a number in mm"))?;
+            let x = length(a, x)?;
+            if a == "--tool-length" {
+                s.tool_length = x;
+            } else {
+                s.workholding_height = x;
+            }
+        }
         "--material" => {
             let m = value(a)?;
             machinability::material::lookup(&m)?;

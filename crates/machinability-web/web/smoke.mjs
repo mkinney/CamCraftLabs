@@ -266,6 +266,29 @@ async function main() {
       assert.equal(await evaluate(`document.getElementById("file").value`), "", `choose ${round}: the input is emptied`);
     }
 
+    // The envelope drawing (CamCraftLabs#278): a travel at which the part's longer side uses 90 %
+    // of X and Y gives one tight bar in the costly colour and a MACH-NEAR-TRAVEL card.
+    const sizes = (await evaluate(`document.getElementById("setups").textContent`)).match(/Part size ([\d.]+) x ([\d.]+) x ([\d.]+) mm/);
+    assert.ok(sizes, "the part size is shown");
+    const xy = Math.max(Number(sizes[1]), Number(sizes[2])) / 0.9;
+    await evaluate(`document.getElementById("travel").value = "${xy}, ${xy}, 5000"; document.getElementById("status").textContent = "waiting for the envelope"`);
+    await evaluate(`document.getElementById("again").click()`);
+    await until((x) => x.startsWith("thin_wall.step: ") || x.startsWith("Cannot check"), "check again with a travel");
+    const env = await evaluate(`(() => {
+      const box = document.getElementById("envelope");
+      return {
+        shown: !box.hidden,
+        rows: box.querySelectorAll("g.env-row").length,
+        tight: [...box.querySelectorAll("g.env-row.tight")].map((g) => g.dataset.axis),
+        costly: [...box.querySelectorAll("g.env-row.tight rect")].some((r) => r.getAttribute("fill") === "#e69f00"),
+        card: [...document.querySelectorAll("#findings li .rule")].some((x) => x.textContent === "MACH-NEAR-TRAVEL"),
+      };
+    })()`);
+    assert.equal(env.shown && env.rows, 3, `the envelope has a bar per axis: ${JSON.stringify(env)}`);
+    assert.equal(env.tight.length, 1, `one tight axis: ${JSON.stringify(env)}`);
+    assert.ok(env.costly && env.card, `the tight axis is costly and has its finding: ${JSON.stringify(env)}`);
+    await evaluate(`document.getElementById("travel").value = ""`);
+
     if (a.shot) {
       await evaluate(`document.getElementById("view").scrollIntoView()`);
       await sleep(300);
@@ -303,6 +326,7 @@ async function main() {
     console.log(`list: filters, Clear and up/down pass; view height ${heights.wide} px beside the list (1280x800), ${heights.narrow} px on top (390x800)`);
     console.log(`drops (target part: findings): ${drops.join("; ")}; not-STEP drop: message; same file chosen twice: checked twice`);
     console.log(`Apply fix: ${fixed} ${after.score}; download ${after.download}`);
+    console.log(`envelope: 3 bars, tight axis ${env.tight.join(", ")} in the costly colour, MACH-NEAR-TRAVEL card shown`);
     console.log("smoke test passed");
   } finally {
     clearTimeout(watchdog);

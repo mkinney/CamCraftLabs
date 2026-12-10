@@ -54,6 +54,11 @@
 <input id="stock" type="text" inputmode="decimal" placeholder="for example 80, 50, 40">
 <label for="travel">Machine travel X, Y, Z in mm (optional)</label>
 <input id="travel" type="text" inputmode="decimal" placeholder="for example 300, 200, 150">
+<label for="workholding">Vise or fixture height under the part (mm; for the Z room with a machine travel)</label>
+<input id="workholding" type="number" min="0" max="10000" step="1" value="100">
+<label for="tool-length">Longest tool with its holder, below the spindle (mm; for the Z room)</label>
+<input id="tool-length" type="number" min="0" max="10000" step="1" value="100">
+<p class="hint">The 100 mm defaults are round planning values, not a measured vise or tool: set yours.</p>
 <label for="threads">Threads (optional; a STEP file has none): SPEC:DEPTH or SPEC:DEPTH:HOLE_DEPTH in mm, one per line</label>
 <textarea id="threads" rows="2" placeholder="for example M6x1:12:16"></textarea>
 </div>
@@ -70,6 +75,7 @@
 <p><span id="score-value" class="value"></span> <span id="verdict"></span></p>
 <p id="setups"></p>
 <table id="deductions"><thead><tr><th>Rule</th><th>Findings</th><th>Points off</th></tr></thead><tbody></tbody></table>
+<div id="envelope" class="envelope-box" hidden></div>
 </div>
 </section>
 
@@ -107,7 +113,7 @@
 
 <section>
 <h2>What runs in the browser</h2>
-<p>All checks of the command-line tool run here, with the same rules and the same score: sharp inside corners, inside radii, undercuts, setups, deep and narrow pockets, thin walls, holes, faces at an odd angle, workholding (a part too thin to grip, or with no parallel faces to clamp), the work material, the threads you name, and the part size against the stock and the machine travel (when you give them). The checks are the same code as the command-line tool; for every test part the page gives the same findings.</p>
+<p>All checks of the command-line tool run here, with the same rules and the same score: sharp inside corners, inside radii, undercuts, setups, deep and narrow pockets, thin walls, holes, faces at an odd angle, workholding (a part too thin to grip, or with no parallel faces to clamp), the work material, the threads you name, and the part size against the stock and the machine travel (when you give them). With a machine travel, the envelope drawing under the score shows the part in the travel, axis by axis, with the vise and the tool on Z; an axis past 70 % is drawn in the costly colour and loses points (MACH-NEAR-TRAVEL). The checks are the same code as the command-line tool; for every test part the page gives the same findings.</p>
 <p>The STEP reader is exact for plane and cylinder faces. Cone, sphere, torus and freeform faces are meshed from the surface by a numeric search; they are not yet checked against test parts. A cylinder face that closes on itself without a seam edge is not read yet: the page then names the face. Units: millimetre, inch and metre files are read; a file in any other length unit is refused. Solids only: a file with an open shell (a surface) is refused.</p>
 </section>
 

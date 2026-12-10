@@ -3,6 +3,7 @@
 use crate::access::{self, Access};
 use crate::brep::Brep;
 use crate::geom::{Mesh, V};
+use crate::near::{self, Envelope};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label};
 use crate::{angles, corners, holes, material, small, stock, threads, tubes, walls, workhold};
@@ -41,6 +42,9 @@ pub struct Analysis {
     pub deductions: Vec<Deduction>,
     pub report: Report,
     pub marks: Vec<Mark>,
+    /// The part in the machine travel, when a travel is given (MACH-NEAR-TRAVEL, the envelope
+    /// drawing of the page).
+    pub envelope: Option<Envelope>,
 }
 
 pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String> {
@@ -52,6 +56,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let (mat_id, mat) = material::lookup(&s.material)?;
     let s = &material::apply(s, &mat);
     let (lo, hi) = brep.bbox();
+    let size = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]];
     let middle = [
         (lo[0] + hi[0]) / 2.0,
         (lo[1] + hi[1]) / 2.0,
@@ -76,7 +81,10 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     });
     hits.extend(small_hits);
     hits.extend(holes::check(&rules, brep, s));
-    hits.extend(stock::check(&rules, brep, s));
+    let size_hits = stock::check(&rules, brep, s);
+    let travel_failed = size_hits.iter().any(|h| h.finding.rule_id == "MACH-TRAVEL");
+    hits.extend(size_hits);
+    hits.extend(near::check(&rules, brep, s, travel_failed));
     hits.extend(angles::check(&rules, brep));
     hits.extend(workhold::thin(&rules, brep, s));
     hits.extend(workhold::clamp(&rules, brep, s));
@@ -93,8 +101,8 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let (score, mut deductions) = score(
         &rules,
         hits.iter()
-            .map(|h| &h.finding)
-            .filter(|f| f.rule_id != MATERIAL),
+            .filter(|h| h.finding.rule_id != MATERIAL)
+            .map(|h| (&h.finding, h.points)),
     );
     let lost = score * (1.0 - factor);
     if lost > 0.0 {
@@ -126,13 +134,14 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         verdict: verdict(impossible, score),
         setups: set.len(),
         setup_directions: set.iter().map(|&k| label(s.directions[k])).collect(),
-        bbox_size: [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]],
+        bbox_size: size,
         volume: brep.volume,
         material: mat_id,
         material_factor: factor,
         deductions,
         report: Report::new(hits.into_iter().map(|h| h.finding).collect()),
         marks,
+        envelope: near::envelope(size, s),
     })
 }
 
@@ -151,25 +160,38 @@ fn verdict(impossible: bool, score: f64) -> String {
 }
 
 /// 100 minus the weight of each finding by severity; a repeat of the same rule counts a
-/// quarter, and the total of one rule is at most twice its weight.
-fn score<'a>(r: &Rules, findings: impl Iterator<Item = &'a Finding>) -> (f64, Vec<Deduction>) {
+/// quarter, and the total of one rule is at most twice its weight. A finding with its own
+/// points (a graded rule, MACH-NEAR-TRAVEL) adds those instead, under the same cap.
+pub fn score<'a>(
+    r: &Rules,
+    findings: impl Iterator<Item = (&'a Finding, Option<f64>)>,
+) -> (f64, Vec<Deduction>) {
     let w = &r.weights;
-    let mut by_rule: BTreeMap<&str, (usize, f64)> = BTreeMap::new();
-    for f in findings {
+    // count, weight, sum of graded points (None: the rule is not graded)
+    let mut by_rule: BTreeMap<&str, (usize, f64, Option<f64>)> = BTreeMap::new();
+    for (f, own) in findings {
         let weight = match f.severity {
             Severity::Unsafe | Severity::WillFail => w.will_fail,
             Severity::Costly => w.costly,
             Severity::Note => w.note,
         };
-        let e = by_rule.entry(f.rule_id.as_str()).or_insert((0, weight));
+        let e = by_rule
+            .entry(f.rule_id.as_str())
+            .or_insert((0, weight, None));
         e.0 += 1;
         e.1 = e.1.max(weight);
+        if let Some(p) = own {
+            e.2 = Some(e.2.unwrap_or(0.0) + p);
+        }
     }
     let mut total = 0.0;
     let mut list = Vec::new();
-    for (id, (n, weight)) in by_rule {
-        let points =
-            (weight * (1.0 + w.repeat_factor * (n as f64 - 1.0))).min(weight * w.repeat_cap);
+    for (id, (n, weight, graded)) in by_rule {
+        let points = match graded {
+            Some(sum) => sum,
+            None => weight * (1.0 + w.repeat_factor * (n as f64 - 1.0)),
+        }
+        .min(weight * w.repeat_cap);
         total += points;
         list.push(Deduction {
             rule_id: id.into(),

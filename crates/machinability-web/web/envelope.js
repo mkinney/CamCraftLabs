@@ -1,0 +1,100 @@
+// The envelope drawing of machinability web (CamCraftLabs#278): the part in the machine travel,
+// one bar per axis. On Z the bar stacks the workholding, the part and the tool with its holder.
+// An axis past the threshold of MACH-NEAR-TRAVEL is drawn in the costly colour. Our own drawing;
+// the numbers are the analysis's `envelope` (src/near.rs). Text goes in with textContent only.
+
+export const COSTLY = "#e69f00"; // the costly colour of the legend and the 3D view
+const PLAIN = { part: "#8c8c8c", workholding: "#c8c8c8", tool: "#5a5a5a" };
+const NAMES = { part: "part", workholding: "workholding", tool: "tool and holder" };
+
+const mm = (x) => `${Math.round(x)} mm`;
+const pct = (x) => `${Math.round(x * 100)}%`;
+
+// The rows of the drawing: [{axis, tight, travel, used, share, label, segments: [{kind, mm, colour}]}].
+export function envelopeRows(e) {
+  const rows = [];
+  for (const [k, axis] of ["X", "Y"].entries()) {
+    const tight = e.tight[k];
+    rows.push({
+      axis,
+      tight,
+      travel: e.travel[k],
+      used: e.part[k],
+      share: e.share[k],
+      label: `${axis}: ${mm(e.part[k])} of ${mm(e.travel[k])}, ${pct(e.share[k])}`,
+      segments: [{ kind: "part", mm: e.part[k], colour: tight ? COSTLY : PLAIN.part }],
+    });
+  }
+  const tight = e.tight[2];
+  const left = e.z_room - e.tool;
+  const room = left >= 0 ? `${mm(left)} to spare` : `${mm(-left)} short`;
+  rows.push({
+    axis: "Z",
+    tight,
+    travel: e.travel[2],
+    used: e.z_used,
+    share: e.share[2],
+    label:
+      `Z: ${mm(e.z_used)} of ${mm(e.travel[2])}, ${pct(e.share[2])} (workholding ${mm(e.workholding)} + part ${mm(e.part[2])} + ` +
+      `tool and holder ${mm(e.tool)}); ${mm(Math.max(e.z_room, 0))} above the part for the tool, ${room}`,
+    segments: ["workholding", "part", "tool"].map((kind) => ({
+      kind,
+      mm: kind === "part" ? e.part[2] : kind === "tool" ? e.tool : e.workholding,
+      colour: tight ? COSTLY : PLAIN[kind],
+    })),
+  });
+  return rows;
+}
+
+// Bar geometry of one row in a drawing `width` wide: the travel box and the segments, scaled so
+// that a row that overflows its travel still fits.
+export function layout(row, width) {
+  const scale = width / Math.max(row.travel, row.used);
+  let x = 0;
+  const segments = row.segments.map((s) => {
+    const out = { ...s, x, w: s.mm * scale };
+    x += out.w;
+    return out;
+  });
+  return { travelW: row.travel * scale, segments, scale };
+}
+
+const SVG = "http://www.w3.org/2000/svg";
+function node(tag, attrs, text) {
+  const n = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+// Draws the envelope into `holder` (an element), or empties it when `e` is null.
+export function drawEnvelope(holder, e) {
+  holder.replaceChildren();
+  holder.hidden = !e;
+  if (!e) return;
+  const rows = envelopeRows(e);
+  const W = 640, BAR = 18, ROW = 50, PAD = 8;
+  const inner = W - 2 * PAD;
+  const svg = node("svg", { viewBox: `0 0 ${W} ${rows.length * ROW + 24}`, role: "img", class: "envelope" });
+  svg.append(node("title", {}, `The part in the machine travel: ${rows.map((r) => r.label).join("; ")}`));
+  rows.forEach((row, i) => {
+    const y = i * ROW + 22;
+    const g = node("g", { class: row.tight ? "env-row tight" : "env-row", "data-axis": row.axis });
+    g.append(node("text", { x: PAD, y: y - 6, "font-size": 12, fill: row.tight ? "#8a5a00" : "currentColor" }, row.label));
+    const l = layout(row, inner);
+    for (const s of l.segments) {
+      const r = node("rect", { x: PAD + s.x, y, width: Math.max(s.w, 0), height: BAR, fill: s.colour, stroke: "#fff", "stroke-width": 0.5 });
+      r.append(node("title", {}, `${NAMES[s.kind]} ${mm(s.mm)}`));
+      g.append(r);
+    }
+    g.append(node("rect", { x: PAD, y, width: l.travelW, height: BAR, fill: "none", stroke: row.tight ? COSTLY : "#333", "stroke-width": row.tight ? 2.5 : 1 }));
+    const t = PAD + e.threshold * l.travelW;
+    g.append(node("line", { x1: t, x2: t, y1: y - 2, y2: y + BAR + 2, stroke: "#333", "stroke-dasharray": "3 2" }));
+    svg.append(g);
+  });
+  svg.append(
+    node("text", { x: PAD, y: rows.length * ROW + 18, "font-size": 11, fill: "currentColor" },
+      `Box: the travel. Dashed line: ${pct(e.threshold)}, past which points come off. ${e.turned ? "The part is turned a quarter turn on the table." : ""}`),
+  );
+  holder.append(svg);
+}

@@ -2,6 +2,7 @@
 // the browser and given to the WebAssembly module; nothing is sent anywhere. Text from the file and
 // the rules is put in the page with textContent only, never as HTML.
 
+import { drawEnvelope } from "./envelope.js";
 import { load } from "./glue.js";
 import { createFindings } from "./findings.js";
 import { fixPicks } from "./list.js";
@@ -46,6 +47,13 @@ function options() {
   const travel = triple("travel", "Machine travel");
   if (stock) o.stock = stock;
   if (travel) o.travel = travel;
+  for (const [id, key, what] of [["workholding", "workholding_height", "Vise or fixture height"], ["tool-length", "tool_length", "Tool length"]]) {
+    const t = $(id).value.trim();
+    if (!t) continue;
+    const x = Number(t);
+    if (!Number.isFinite(x)) throw new Error(`${what}: give a number in mm`);
+    o[key] = x;
+  }
   return o;
 }
 
@@ -85,6 +93,7 @@ function showResult(r) {
     body.append(tr);
   }
   $("deductions").hidden = a.deductions.length === 0;
+  drawEnvelope($("envelope"), a.envelope ?? null);
   $("workspace").hidden = false;
   view?.setPart(r.faces);
   list.show(a.report.findings, a.marks);
@@ -97,6 +106,7 @@ let runs = 0;
 
 function clearResult() {
   $("score").hidden = true;
+  drawEnvelope($("envelope"), null);
   $("workspace").hidden = true;
   list.show([], []);
   $("fix").hidden = true;

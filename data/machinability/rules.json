@@ -187,6 +187,20 @@
         { "fix": "Split the part, or cut it in two clampings.", "trade_off": "More setups and a position error between them." }
       ]
     },
+    "MACH-NEAR-TRAVEL": {
+      "severity": "costly",
+      "title": "Part nears the machine travel",
+      "why": "The part fits, but uses most of an axis. There is little room to load and clamp it, to touch off, and to reach its ends with the vise or clamps in the way; on Z, the vise or fixture, the part and the tool with its holder must all fit under the spindle. Points come off past 70 % of an axis and reach the full weight at 100 %.",
+      "source": "Fitzpatrick, Machining and CNC Technology (3rd ed., McGraw-Hill, 2014), ch. 21 program planning: the work turned to suit the workholding or the work envelope, and bolted to the table when it will not fit a vise or needs more Z room; Smith, CNC Machining Technology, Vol. II: Cutting, Fluids and Workholding Technologies (Springer-Verlag, 1993), ch. 3 workholding: clamp positions planned in the program to avoid tool crashes",
+      "source_checked": true,
+      "pages": ["658, 661", "125"],
+      "suggestions": [
+        { "fix": "Use a machine with a larger travel.", "trade_off": "A different, larger machine." },
+        { "fix": "Machine the part in two setups: re-clamp it along the long axis and cut the other end.", "trade_off": "One more setup and a position error between the two halves." },
+        { "fix": "Use lower workholding: clamp the part to the table (or a subplate) instead of a vise.", "trade_off": "Slower to load, and the clamps must be kept out of the tool path." },
+        { "fix": "Use shorter tools or shorter holders for the Z room.", "trade_off": "Less reach into deep features." }
+      ]
+    },
     "MACH-ODD-ANGLE": {
       "severity": "costly",
       "title": "Face or hole at an odd angle",

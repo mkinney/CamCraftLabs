@@ -16,6 +16,7 @@ pub mod holes;
 pub mod material;
 pub mod mcp;
 pub mod mcp_fix;
+pub mod near;
 pub mod page;
 pub mod raygrid;
 pub mod reader;

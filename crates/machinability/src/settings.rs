@@ -36,6 +36,34 @@ pub struct Settings {
     /// Threads of the part. A STEP file has no thread data, so the user names them.
     #[serde(default)]
     pub threads: Vec<ThreadSpec>,
+    /// Height of the vise or fixture under the part, in mm (MACH-NEAR-TRAVEL, Z room).
+    #[serde(default = "default_workholding")]
+    pub workholding_height: f64,
+    /// Length of the longest tool with its holder below the spindle, in mm (MACH-NEAR-TRAVEL).
+    #[serde(default = "default_tool_length")]
+    pub tool_length: f64,
+}
+
+/// Round planning values, not the size of any vise or tool: no book in the library prints a
+/// typical one (docs/decisions/278-near-travel.md). The user sets their own.
+pub const DEFAULT_WORKHOLDING: f64 = 100.0;
+pub const DEFAULT_TOOL_LENGTH: f64 = 100.0;
+
+fn default_workholding() -> f64 {
+    DEFAULT_WORKHOLDING
+}
+
+fn default_tool_length() -> f64 {
+    DEFAULT_TOOL_LENGTH
+}
+
+/// A length setting in mm: a finite number from 0 up to 10 m.
+pub fn length(what: &str, x: f64) -> Result<f64, String> {
+    if x.is_finite() && (0.0..=10_000.0).contains(&x) {
+        Ok(x)
+    } else {
+        Err(format!("{what}: give a number from 0 to 10000 mm"))
+    }
 }
 
 /// One tapped thread: its designation (`M6x1`, `1/4-20 UNC`, `1/8-27 NPT`, `M8x1 LH`), the
@@ -101,6 +129,8 @@ impl Default for Settings {
             material: default_material(),
             min_grip: default_grip(),
             threads: Vec::new(),
+            workholding_height: DEFAULT_WORKHOLDING,
+            tool_length: DEFAULT_TOOL_LENGTH,
         }
     }
 }

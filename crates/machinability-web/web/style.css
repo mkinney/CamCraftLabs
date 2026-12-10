@@ -36,6 +36,8 @@ canvas#view { width: 100%; height: 26rem; display: block; background: #eef0f3; b
 .sw.unsafe { background: #cc79a7; }
 .sw.will_fail { background: #d55e00; }
 .sw.costly { background: #e69f00; }
+.envelope-box { margin: 0.75rem 0; max-width: 40rem; }
+.envelope { width: 100%; height: auto; }
 .sw.note { background: #0072b2; }
 .sw.selected { background: #f0e442; }
 .hint { font-size: 0.9rem; color: #555; }
