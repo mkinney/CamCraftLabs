@@ -59,6 +59,8 @@ MCP tool `apply_fix(path, rule, out, radius?, findings?, like?, save?, ...)` doe
 
 The page has "Apply fix" too, for STEP files, without SolidCraft: its own exact fillet (see below).
 
+The SolidCraft plugin applies the fix to the design open in SolidCraft: **Round this corner**, **Round all like this** and **Round all sharp corners** in its panel, or **Round sharp inside corners** with a dialog. The fillet is a step of the design, one Undo takes it back, and a fix that fails the check is rolled back ([machinability-plugin.md](machinability-plugin.md), Apply fix).
+
 ## In the browser
 
 `crates/machinability-web` is a static page (WebAssembly) on the evaluation site: drop a STEP file anywhere on the page (or choose one) and get the score, the setups, the deductions, the findings and a 3D view (drag to turn, wheel to zoom). Click a finding to mark its faces in yellow (the other findings keep their colours); click it again, or Clear, to drop the mark, and use the up and down keys to move between findings. The legend entries are filters with their counts: a kind that is off hides its findings and its face colours, and "All" shows every kind again. On a wide screen the 3D view stays beside the findings list, which scrolls on its own; on a phone the view sticks to the top and the list scrolls under it. Findings that share a group id (#263) are one card with a list of their places. The part is drawn see-through so a hidden face shows. The file stays on your computer: the page asks only its own site for its files (and for the example part, if you press the example button); nothing is uploaded. The same settings as the CLI are on the page (directions, smallest tool radius, stock, travel, material, threads).
@@ -99,6 +101,10 @@ A STEP file is the dead shape of a part; a SolidCraft design (`.sc` or `.solidcr
 3. **Thread and hole data from the design (coming).** Today threads are named by hand (`--thread`, or the threads box of the page), because a STEP file carries none. Not working yet: the design is read only as its STEP shape.
 
 When an item starts to work, its "coming" goes from the note on the page (`crates/machinability-web/web/index.html`) and from this list; `scripts/site/test_machinability_examples.py` checks that the note and this list say the same.
+
+## In SolidCraft
+
+A SolidCraft plugin rates the open design with the same reader and settings and shows the findings in a docked panel; a click on a finding selects its faces. Install, use and limits: [machinability-plugin.md](machinability-plugin.md) (CamCraftLabs#220).
 
 ## Settings and defaults
 
