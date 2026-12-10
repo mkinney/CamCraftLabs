@@ -38,6 +38,31 @@ node crates/machinability-web/web/smoke.mjs target/machinability-web   # headles
 
 No container is needed: a Rust STEP reader (`monstertruck-io`) and our own face mesher replace the OpenCascade reader, and give the CLI's findings on every test part in `expected.json` (thirteen; `tests/parts.rs` and `web/test.mjs` take the list from that file). Plane and cylinder faces are exact; cone, sphere, torus and freeform faces are meshed numerically and no test part has them yet. Decision: [decisions/97-step-reader.md](decisions/97-step-reader.md).
 
+### Example reports
+
+The report pages of the ten SolidCraft test parts are at <https://craftydevs.org/camcraft/labs/machinability/examples/> (CamCraftLabs#256): an index with each part's score, verdict, finding count and what it is meant to show, and one page per part made with `machinability render <part> --page` (score, the two pictures, setups, findings with their fixes and sources). The machinability page links them.
+
+`scripts/site/machinability_examples.py` writes them, and `scripts/site/build.sh` runs it on every site build with the CLI of that commit, so the pages follow the rules; they are deployed with the machinability folder (`labs-site.yml`). The site build reads each part from the stored output of its design (`data/machinability/solidcraft/<name>.brep.json`), so CI needs no SolidCraft; `--from-designs` reads the designs (`tools/solidcraft-parts/designs/<name>.sc`) through SolidCraft headless instead:
+
+```sh
+cargo build --release -p machinability
+python3 -I scripts/site/machinability_examples.py --out target/examples --cli target/release/machinability
+python3 -I scripts/site/machinability_examples.py --out target/examples --cli target/release/machinability --from-designs
+MACHINABILITY_SOLIDCRAFT_TESTS=1 python3 -I -m unittest discover -s scripts/site -p 'test_machinability_examples.py'
+```
+
+The tests (`scripts/site/test_machinability_examples.py`) build the pages with the real CLI and check them against `expected.json` and the output check; with `MACHINABILITY_SOLIDCRAFT_TESTS=1` they also build them from the designs and check that both ways give the same pages.
+
+### Why a SolidCraft design rather than a STEP file
+
+A STEP file is the dead shape of a part; a SolidCraft design (`.sc` or `.solidcraft`) is the part as it was built. The page says this next to its file input, in short:
+
+1. **Fixes as real features (coming).** A fix such as rounding sharp inside corners (CamCraftLabs#264) can be made as a real SolidCraft feature, and you get back a changed design that you can still edit and undo. From a STEP file only the dead shape can be changed, and a fix that cannot be made exactly on it may be refused. Not working yet: CamCraftLabs#264 is in review.
+2. **Parameters (works now).** The design keeps its parameters, so you can change a size and check again. The command-line tool and the MCP server read designs now, through SolidCraft headless (above); the browser page reads STEP only.
+3. **Thread and hole data from the design (coming).** Today threads are named by hand (`--thread`, or the threads box of the page), because a STEP file carries none. Not working yet: the design is read only as its STEP shape.
+
+When an item starts to work, its "coming" goes from the note on the page (`crates/machinability-web/web/index.html`) and from this list; `scripts/site/test_machinability_examples.py` checks that the note and this list say the same.
+
 ## Settings and defaults
 
 | Setting | Default | Meaning |

@@ -34,6 +34,7 @@ canvas#view { width: 100%; height: 26rem; display: block; background: #eef0f3; b
 .sw.note { background: #0072b2; }
 .sw.selected { background: #f0e442; }
 .hint { font-size: 0.9rem; color: #555; }
+.sc-note { font-size: 0.9rem; color: #444; margin: 0.5rem 0 0; }
 #findings { padding-left: 0; list-style: none; }
 .finding { background: #fff; border: 1px solid #ccc; border-left-width: 6px; border-radius: 4px; padding: 0.5rem 0.75rem; margin: 0.75rem 0; cursor: pointer; }
 .finding.unsafe { border-left-color: #cc79a7; }
@@ -53,7 +54,7 @@ footer { border-top: 1px solid #ccc; margin-top: 2rem; font-size: 0.9rem; color:
   canvas#view { background: #24272b; border-color: #444; }
   th, td { border-color: #444; }
   .privacy { background: #1c2e1d; }
-  .hint { color: #aaa; }
+  .hint, .sc-note { color: #aaa; }
   footer { color: #bbb; border-color: #444; }
   .drop.over { background: #1c2438; }
   body.dragging::after { background: rgba(28, 36, 56, 0.85); color: #8ab4ff; border-color: #8ab4ff; }
