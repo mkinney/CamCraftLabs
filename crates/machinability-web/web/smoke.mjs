@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { startServer } from "../../nclint-web/web/smoke-server.mjs";
-import { checkLayout, checkList } from "./smoke-list.mjs";
+import { checkLayout, checkList, checkScoreTable } from "./smoke-list.mjs";
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 // Test parts of the repository for the drop and choose tests (CamCraftLabs#260).
@@ -266,6 +266,11 @@ async function main() {
       assert.equal(await evaluate(`document.getElementById("file").value`), "", `choose ${round}: the input is emptied`);
     }
 
+    // The score table (CamCraftLabs#282) on a part with three rules: titles link to their cards.
+    await api.send("DOM.setFileInputFiles", { nodeId, files: [join(DATA, "parts", "odd_hole.step")] });
+    await until((s) => s.startsWith("odd_hole.step: ") || s.startsWith("Cannot check"), "the odd-hole part");
+    const scored = await checkScoreTable(api, evaluate);
+
     if (a.shot) {
       await evaluate(`document.getElementById("view").scrollIntoView()`);
       await sleep(300);
@@ -303,6 +308,7 @@ async function main() {
     console.log(`list: filters, Clear and up/down pass; view height ${heights.wide} px beside the list (1280x800), ${heights.narrow} px on top (390x800)`);
     console.log(`drops (target part: findings): ${drops.join("; ")}; not-STEP drop: message; same file chosen twice: checked twice`);
     console.log(`Apply fix: ${fixed} ${after.score}; download ${after.download}`);
+    console.log(`score table (odd_hole): ${scored.rows.join("; ")}; Total ${scored.total}; title clicks: ${scored.clicks.join("; ")}`);
     console.log("smoke test passed");
   } finally {
     clearTimeout(watchdog);

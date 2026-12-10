@@ -3,7 +3,7 @@
 // face colours. Choosing a card marks its faces in yellow; choosing it again, or Clear, drops the
 // mark. Up and down move between the shown cards. Text is put in the page with textContent only.
 
-import { KINDS, buildCards, counts, faceKinds, step } from "./list.js";
+import { KINDS, buildCards, counts, faceKinds, firstCard, step } from "./list.js";
 
 export const SEVERITY = { unsafe: "Unsafe", will_fail: "Cannot be made as designed", costly: "Costly", note: "Note" };
 const LEGEND = { unsafe: "unsafe", will_fail: "cannot be made as designed", costly: "costly", note: "note" };
@@ -107,6 +107,8 @@ export function createFindings(ui, view, extra = () => null) {
     const li = el("li", `finding ${card.kind}`);
     li.tabIndex = 0;
     li.dataset.kind = card.kind;
+    // The first card of a rule is the target of its link in the score table (CamCraftLabs#282).
+    if (firstCard(cards, card.first.rule_id) === i) li.id = ruleAnchor(card.first.rule_id);
     cardBody(li, card);
     if (card.places.length > 1) {
       // The places of a group, collapsed: each one marks its own faces.
@@ -173,5 +175,23 @@ export function createFindings(ui, view, extra = () => null) {
     refresh();
   }
 
-  return { show };
+  // Chooses the first card of a rule (CamCraftLabs#282: a title in the score table): shows its kind
+  // again if a filter hid it, scrolls the findings into view and marks the card's faces. False
+  // when no card has the rule.
+  function chooseRule(rule) {
+    const i = firstCard(cards, rule);
+    if (i < 0) return false;
+    if (!shown.has(cards[i].kind)) {
+      shown.add(cards[i].kind);
+      refresh();
+    }
+    ui.list.closest(".workspace")?.scrollIntoView({ block: "start" });
+    choose(i, { focus: true });
+    return true;
+  }
+
+  return { show, chooseRule };
 }
+
+// The id of the first card of a rule, the target of the score table's link.
+export const ruleAnchor = (rule) => `rule-${rule}`;

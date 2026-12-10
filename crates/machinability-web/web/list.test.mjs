@@ -4,7 +4,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { KINDS, buildCards, counts, faceKinds, fixPicks, step } from "./list.js";
+import { KINDS, buildCards, counts, faceKinds, firstCard, fixPicks, points, step, total } from "./list.js";
 
 const f = (severity, extra = {}) => ({ rule_id: "MACH-X", severity, what: "w", why: { text: "y" }, ...extra });
 const m = (...faces) => ({ faces });
@@ -99,4 +99,24 @@ test("fix buttons of a card send its own finding numbers, and 'like' only when m
   const marks = list.map((x, i) => ({ faces: [i], group: x.rule_id === "MACH-SHARP-CORNER" ? 0 : 1 }));
   const grouped = buildCards(list, marks);
   assert.deepEqual(fixPicks(grouped[0], list, same), [{ text: "Apply fix: round these 4 corners", pick: { findings: [1, 2, 4, 5] } }]);
+});
+
+// The score table (CamCraftLabs#282): the same numbers as the CLI (src/table.rs).
+test("points are whole when whole, else one decimal, rounded as the CLI does", () => {
+  assert.deepEqual([8, 50, 0, 31.25, 13.333, 7.96, 2.5].map(points), ["8", "50", "0", "31.3", "13.3", "8", "2.5"]);
+});
+
+test("the total adds findings and points and says when the cap applied", () => {
+  const d = (count, points) => ({ rule_id: "MACH-X", count, points });
+  assert.deepEqual(total([d(11, 50), d(8, 50), d(10, 47)]), { findings: 29, points: 147, text: "147 (capped at 100)" });
+  assert.deepEqual(total([d(1, 8), d(2, 2.5)]), { findings: 3, points: 10.5, text: "10.5" });
+  assert.deepEqual(total([]), { findings: 0, points: 0, text: "0" });
+});
+
+test("a rule's link goes to its first card, a group card included", () => {
+  const list = [f("costly", { rule_id: "MACH-A" }), f("note", { rule_id: "MACH-B", group: 1 }), f("note", { rule_id: "MACH-B", group: 1 })];
+  const cards = buildCards(list, [m(1), m(2), m(3)]);
+  assert.equal(firstCard(cards, "MACH-A"), 0);
+  assert.equal(firstCard(cards, "MACH-B"), 1);
+  assert.equal(firstCard(cards, "MACH-C"), -1);
 });

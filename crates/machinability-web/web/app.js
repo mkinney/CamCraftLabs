@@ -3,8 +3,8 @@
 // the rules is put in the page with textContent only, never as HTML.
 
 import { load } from "./glue.js";
-import { createFindings } from "./findings.js";
-import { fixPicks } from "./list.js";
+import { SEVERITY, createFindings, ruleAnchor } from "./findings.js";
+import { fixPicks, points, total } from "./list.js";
 import { createView } from "./view.js";
 
 const $ = (id) => document.getElementById(id);
@@ -66,6 +66,35 @@ function fixButtons(card, findings) {
   return fixes;
 }
 
+// The score table (CamCraftLabs#282): a severity dot, the rule title as a link to its first card
+// (choosing it marks the faces in the 3D view), the rule id small and grey, the numbers
+// right-aligned, and a Total row. The rows come sorted from the analysis: points off, severity.
+function showTable(deductions) {
+  const body = $("deductions").tBodies[0];
+  body.replaceChildren();
+  for (const d of deductions) {
+    const rule = el("td", "rule-cell");
+    const link = el("a", "rule-link", d.title ?? d.rule_id);
+    link.href = `#${ruleAnchor(d.rule_id)}`;
+    link.dataset.rule = d.rule_id;
+    link.addEventListener("click", (e) => {
+      if (list.chooseRule(d.rule_id)) e.preventDefault();
+    });
+    const dot = el("span", `dot ${d.severity}`);
+    dot.title = SEVERITY[d.severity] ?? d.severity;
+    rule.append(dot, link, " ", el("span", "rid", d.rule_id));
+    const tr = el("tr");
+    tr.append(rule, el("td", "num", String(d.count)), el("td", "num", points(d.points)));
+    body.append(tr);
+  }
+  const t = total(deductions);
+  const foot = $("deductions").tFoot;
+  const tr = el("tr");
+  tr.append(el("th", "", "Total"), el("td", "num", String(t.findings)), el("td", "num", t.text));
+  foot.replaceChildren(tr);
+  $("deductions").hidden = deductions.length === 0;
+}
+
 function showResult(r) {
   const a = r.analysis;
   $("score").hidden = false;
@@ -77,17 +106,10 @@ function showResult(r) {
     `Part size ${a.bbox_size.map((x) => x.toFixed(1)).join(" x ")} mm. ` +
     `Read ${r.reader.faces} faces (${Object.entries(r.reader.kinds).map(([k, n]) => `${n} ${k}`).join(", ")}).` +
     (r.reader.mm_per_unit !== 1 ? ` The file is in ${r.reader.mm_per_unit === 25.4 ? "inches" : "metres"}; shown in mm.` : "");
-  const body = $("deductions").tBodies[0];
-  body.replaceChildren();
-  for (const d of a.deductions) {
-    const tr = el("tr");
-    tr.append(el("td", "", d.rule_id), el("td", "", String(d.count)), el("td", "", d.points.toFixed(1)));
-    body.append(tr);
-  }
-  $("deductions").hidden = a.deductions.length === 0;
   $("workspace").hidden = false;
   view?.setPart(r.faces);
   list.show(a.report.findings, a.marks);
+  showTable(a.deductions);
   $("fix").hidden = !a.report.findings.some((f) => f.rule_id === FIX_RULE);
   $("fix-radius").placeholder = `${(RADIUS_FACTOR * Number($("radius").value)).toFixed(2)} (default)`;
 }

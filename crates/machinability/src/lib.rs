@@ -24,6 +24,8 @@ pub mod rules;
 pub mod settings;
 pub mod small;
 pub mod stock;
+pub mod table;
+pub mod textout;
 pub mod threads;
 pub mod tubes;
 pub mod walls;

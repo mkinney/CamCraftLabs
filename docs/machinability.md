@@ -7,7 +7,7 @@ Rates how easy a part is to mill on a 3-axis mill, and says why, with the place 
 ```sh
 docker build -t camcraftlabs-step-reader tools/step-reader      # once; the STEP reader (OpenCascade, separate program)
 cargo build --release -p machinability
-target/release/machinability analyze part.step                   # text; --format json|markdown
+target/release/machinability analyze part.step                   # text; --format json|markdown; --all, --sources
 target/release/machinability analyze part.step --directions +z,-x --tool-min-radius 3 --stock 80,60,30 --travel 300,200,200
 target/release/machinability analyze part.step --material stainless-304 --thread M6x1:12:16 --thread "1/4-20 UNC:10"
 target/release/machinability analyze part.solidcraft             # a SolidCraft design, through SolidCraft headless
@@ -22,7 +22,13 @@ A `.json` file in the reader form (`data/machinability/parts/*.brep.json`) is an
 
 A SolidCraft design (`.solidcraft` or `.sc`) is read through SolidCraft headless: the program runs `solidcraft-cli run <design> --out <temp>.step` as a separate program (nothing of SolidCraft is read, traced or linked) and sends the STEP it writes to the STEP reader; the temp files are removed before the call returns. `MACHINABILITY_SOLIDCRAFT` replaces the command, as `MACHINABILITY_READER` does; a design that cannot be read gives one error naming that variable, and the failure error keeps the temp paths out of it. The command scripts of the test parts (`tools/solidcraft-parts/*.json`) go the same way, and the designs saved from them are in `tools/solidcraft-parts/designs/`. The Discord bot `/machinability` does not run uploaded designs yet: its host keeps the memory-only rule of decision 44, and the follow-up needs the owner's call. Decisions: [decisions/33-solidcraft-input.md](decisions/33-solidcraft-input.md).
 
-MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?, material?, threads?)` returns: `score`, `verdict`, `setups`, `setup_directions`, `deductions`, `report` (the findings) and `marks` (the faces and the point of each finding, in the same order, for a picture).
+MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?, material?, threads?)` returns: `score`, `verdict`, `setups`, `setup_directions`, `faces`, `tool_min_radius`, `deductions`, `report` (the findings) and `marks` (the faces and the point of each finding, in the same order, for a picture).
+
+### The score table and the text report
+
+The score table (CamCraftLabs#282) is the same in the CLI text and Markdown, `render --page` and the web page. Each row has a severity dot in the legend colour, the rule's title from `rules.json`, the rule id (short in the CLI, without `MACH-`), the findings and the points off. Rows are sorted by points off, then by the worst severity, then by rule id. Points are whole numbers when they are whole ("8", "50"), else they have one decimal. The numbers are right-aligned. A Total row adds them up, and says "capped at 100" when more than 100 points are off, because the score stops at 0. On the page and in `render --page`, each title links to the rule's first finding card. On the web page the link also chooses the card, so the 3D view marks its faces. Each `deductions[]` entry in JSON has `title` and `severity`.
+
+After the table, `analyze --format text` gives one card for each problem. A problem is the findings of one rule with the same severity, measured value and limit, the same key as the cards of the web page. Each card has a heading (CANNOT BE MADE, COSTLY, NOTE or UNSAFE, then the title, the place count and the card number), then Measured and Limit, Where (the first three places; `--all` lists every place), Why, the numbered fixes with their trade-offs under them, and the sources as [n]. `--sources` prints the sources in full at the end. Colour is used only on a terminal: there is none when the output is piped or `NO_COLOR` is set. `--format markdown` follows the same layout. `--format json` is still the complete analysis.
 
 ## Apply fix
 

@@ -25,6 +25,16 @@ button { padding: 0.4rem 0.9rem; cursor: pointer; }
 .score p { margin: 0.25rem 0; }
 table { border-collapse: collapse; margin-top: 0.5rem; }
 th, td { border: 1px solid #ccc; padding: 0.2rem 0.6rem; text-align: left; }
+/* The score table (CamCraftLabs#282): numbers right-aligned in figures of one width, the rule id
+   small and grey after its title, a severity dot in the legend colours, a Total row. */
+#deductions .num { text-align: right; font-variant-numeric: tabular-nums; }
+#deductions .rid { color: #6b6b6b; font-size: 0.8rem; font-family: ui-monospace, monospace; }
+#deductions tfoot th, #deductions tfoot td { font-weight: 700; border-top: 2px solid #888; }
+.dot { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; margin-right: 0.4rem; vertical-align: -0.05rem; }
+.dot.unsafe { background: #cc79a7; }
+.dot.will_fail { background: #d55e00; }
+.dot.costly { background: #e69f00; }
+.dot.note { background: #0072b2; }
 canvas#view { width: 100%; height: 26rem; display: block; background: #eef0f3; border: 1px solid #ccc; border-radius: 4px; touch-action: none; cursor: grab; }
 .legend { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.5rem 0; font-size: 0.9rem; }
 .legend button { padding: 0.2rem 0.6rem; border: 1px solid #888; border-radius: 4px; background: #fff; color: inherit; }
@@ -87,6 +97,7 @@ footer { border-top: 1px solid #ccc; margin-top: 2rem; font-size: 0.9rem; color:
   .pane { background: #161616; }
   .legend button { background: #1f1f1f; border-color: #666; }
   th, td { border-color: #444; }
+  #deductions .rid { color: #a0a0a0; }
   .privacy { background: #1c2e1d; }
   .hint, .sc-note { color: #aaa; }
   #fix-lines .gone { color: #7fd08a; }

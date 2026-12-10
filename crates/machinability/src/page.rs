@@ -6,13 +6,16 @@
 use crate::analysis::Analysis;
 use crate::brep::Brep;
 use crate::render::{View, colour, esc, hex, svg};
+use crate::table;
 use std::fmt::Write;
 
 const CSS: &str = "body{font-family:sans-serif;max-width:1000px;margin:1.5em auto;padding:0 1em;color:#222}\
 h1{font-size:1.4em}.score{font-size:2.2em;font-weight:bold}.pics{display:flex;flex-wrap:wrap;gap:8px}\
 .pics svg{max-width:100%;height:auto;border:1px solid #ccc}li.f{margin:0 0 1.2em 0;list-style:none;padding-left:.6em;border-left:6px solid #888}\
 .n{display:inline-block;min-width:1.6em;text-align:center;color:#fff;border-radius:1em;font-weight:bold;margin-right:.4em}\
-.sev{font-weight:bold}.fix{margin:.2em 0}.dim{color:#555;font-size:.9em}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:2px 8px;text-align:left}";
+.sev{font-weight:bold}.fix{margin:.2em 0}.dim{color:#555;font-size:.9em}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:2px 8px;text-align:left}\
+.num{text-align:right;font-variant-numeric:tabular-nums}.rid{color:#777;font-size:.8em}\
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.4em}li.f:target{outline:3px solid #f0e442}";
 
 pub fn html(brep: &Brep, a: &Analysis) -> String {
     let mut s = String::new();
@@ -35,19 +38,14 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
         a.bbox_size[1],
         a.bbox_size[2]
     );
-    if !a.deductions.is_empty() {
-        s.push_str("<table><tr><th>Rule</th><th>Findings</th><th>Points taken off</th></tr>");
-        for d in &a.deductions {
-            let _ = write!(
-                s,
-                "<tr><td>{}</td><td>{}</td><td>{:.1}</td></tr>",
-                esc(&d.rule_id),
-                d.count,
-                d.points
-            );
-        }
-        s.push_str("</table>\n");
-    }
+    // The score table (CamCraftLabs#282): each title links to the rule's first finding below.
+    s.push_str(&table::html(&a.deductions, |rule| {
+        a.report
+            .findings
+            .iter()
+            .position(|f| f.rule_id == rule)
+            .map(|i| format!("f{}", i + 1))
+    }));
     s.push_str("<h2>Pictures</h2><div class=\"pics\">\n");
     for v in [View::Iso, View::IsoBack] {
         s.push_str(&svg(brep, a, v));
@@ -62,7 +60,8 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
         let c = hex(colour(f.severity));
         let _ = write!(
             s,
-            "<li class=\"f\" style=\"border-color:{c}\"><span class=\"n\" style=\"background:{c}\">{}</span><span class=\"sev\">{}</span> {} <span class=\"dim\">({})</span><br>",
+            "<li class=\"f\" id=\"f{}\" style=\"border-color:{c}\"><span class=\"n\" style=\"background:{c}\">{}</span><span class=\"sev\">{}</span> {} <span class=\"dim\">({})</span><br>",
+            i + 1,
             i + 1,
             f.severity.label(),
             esc(&f.what),

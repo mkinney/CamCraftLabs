@@ -3,13 +3,21 @@
 
 use machinability::fix::{Pick, SHARP_CORNER};
 use machinability::settings::{parse_directions, parse_thread};
-use machinability::{Settings, analyze_file, analyze_with_brep, apply, fix, mcp, page, render};
+use machinability::table::Paint;
+use machinability::{
+    Settings, analyze_file, analyze_with_brep, apply, fix, mcp, page, render, textout,
+};
+use std::io::IsTerminal;
 use std::process::ExitCode;
 
 const USAGE: &str = "usage:
   machinability analyze <part.step|part.solidcraft|part.json> [--format text|json|markdown] [--directions 6|3axis|3+2|+z,-x,..]
                         [--tool-min-radius MM] [--stock X,Y,Z] [--travel X,Y,Z]
                         [--material aluminum-6061|stainless-304|titanium-6al4v|..] [--thread SPEC:DEPTH[:HOLE_DEPTH]]..
+                        [--all] [--sources]
+                        text and markdown: the score table, then one card per problem; --all lists
+                        every place of a problem, --sources prints the sources [n] in full; colour
+                        on a terminal only (not when piped or with NO_COLOR); json: everything
   machinability render <part> [--view iso|iso-back|top|bottom|front|back|left|right] [--page] [analyze options]
                         SVG picture with the findings marked; --page writes the whole HTML page
   machinability fix <part.step|part.sc|part.solidcraft> --rule MACH-SHARP-CORNER --out fixed.step [--save fixed.sc]
@@ -156,6 +164,7 @@ fn run(args: &[String]) -> Result<(), String> {
             let (mut view, mut as_page) = (None, false);
             let mut s = Settings::default();
             let (mut file, mut format) = (None, None);
+            let mut out = textout::Options::default();
             let mut it = args[1..].iter();
             while let Some(a) = it.next() {
                 let mut val =
@@ -167,6 +176,8 @@ fn run(args: &[String]) -> Result<(), String> {
                     "--view" if render_cmd => view = Some(val("--view")?),
                     "--page" if render_cmd => as_page = true,
                     "--format" if !render_cmd => format = Some(val("--format")?),
+                    "--all" if !render_cmd => out.all = true,
+                    "--sources" if !render_cmd => out.sources = true,
                     f if !f.starts_with("--") && file.is_none() => file = Some(f.to_string()),
                     other => return Err(format!("unknown argument {other}\n{USAGE}")),
                 }
@@ -191,19 +202,14 @@ fn run(args: &[String]) -> Result<(), String> {
                     "{}",
                     serde_json::to_string_pretty(&a).map_err(|e| e.to_string())?
                 ),
-                "markdown" => print!("{}", findings::render_markdown(&a.report.findings)),
+                "markdown" => print!("{}", textout::markdown(&a, out)),
                 "text" => {
-                    println!(
-                        "{file}: score {:.0} ({}), {} setup(s) {}, material {}",
-                        a.score,
-                        a.verdict,
-                        a.setups,
-                        a.setup_directions.join(" "),
-                        a.material
-                    );
-                    for f in &a.report.findings {
-                        println!("{}", findings::render_text(f));
-                    }
+                    // Colour on a terminal only: never when piped or with NO_COLOR (CamCraftLabs#282).
+                    out.paint = Paint(Paint::wanted(
+                        std::io::stdout().is_terminal(),
+                        std::env::var_os("NO_COLOR").as_deref(),
+                    ));
+                    print!("{}", textout::text(&a, out));
                 }
                 other => return Err(format!("unknown format {other}")),
             }
