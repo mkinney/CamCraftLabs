@@ -157,8 +157,14 @@ pub fn bounds(sets: &[&[Seg]]) -> Option<(f64, f64, f64, f64)> {
 /// Draws segments with braille dots into `CELLS` cells, in the given box (so
 /// that a before and an after plot share one scale). Y grows upward.
 pub fn render(segs: &[Seg], bx: (f64, f64, f64, f64)) -> Vec<String> {
-    let (cw, ch) = CELLS;
-    let (dw, dh) = (cw * 2, ch * 4);
+    cells(&raster(segs, bx, (CELLS.0 * 2, CELLS.1 * 4)))
+}
+
+/// The segments as a grid of dots (`size` = width, height; row 0 is the
+/// top), in the given box. Y grows upward. The braille plot and the PNG
+/// images of `crate::image` draw from it.
+pub fn raster(segs: &[Seg], bx: (f64, f64, f64, f64), size: (usize, usize)) -> Vec<Vec<bool>> {
+    let (dw, dh) = size;
     let mut dots = vec![vec![false; dw]; dh];
     let (w, h) = ((bx.2 - bx.0).max(1e-9), (bx.3 - bx.1).max(1e-9));
     let scale = ((dw - 1) as f64 / w).min((dh - 1) as f64 / h);
@@ -179,6 +185,12 @@ pub fn render(segs: &[Seg], bx: (f64, f64, f64, f64)) -> Vec<String> {
             }
         }
     }
+    dots
+}
+
+/// The braille cells of [`render`].
+fn cells(dots: &[Vec<bool>]) -> Vec<String> {
+    let (cw, ch) = CELLS;
     // Braille dot bits: column 0 rows 0..3 = 0x01 0x02 0x04 0x40, column 1 = 0x08 0x10 0x20 0x80.
     const BITS: [[u32; 2]; 4] = [[0x01, 0x08], [0x02, 0x10], [0x04, 0x20], [0x40, 0x80]];
     (0..ch)
