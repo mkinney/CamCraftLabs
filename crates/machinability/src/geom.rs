@@ -113,7 +113,7 @@ impl Mesh {
     }
 }
 
-fn ray_tri(o: V, d: V, t: &Tri) -> Option<f64> {
+pub(crate) fn ray_tri(o: V, d: V, t: &Tri) -> Option<f64> {
     const EPS: f64 = 1e-9;
     let e1 = sub(t.b, t.a);
     let e2 = sub(t.c, t.a);
