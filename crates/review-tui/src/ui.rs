@@ -160,14 +160,24 @@ fn card_lines(c: &Card) -> Vec<Line<'static>> {
     }
     match &c.reviews {
         Some(r) => {
+            let checked = if r.collaborators_checked {
+                "by collaborators"
+            } else {
+                "collaborators not checked"
+            };
             v.push(Line::from(format!(
-                "reviews at this head: {} (collaborators not checked)",
+                "reviews at this head: {} ({checked})",
                 r.counted
             )));
             for e in &r.entries {
                 let at = if e.at_head { "this head" } else { "other head" };
+                let outsider = if e.collaborator == Some(false) {
+                    " [not a collaborator: not counted]"
+                } else {
+                    ""
+                };
                 v.push(Line::from(format!(
-                    "  {} {} [{}] {}",
+                    "  {} {} [{}]{outsider} {}",
                     e.author,
                     e.state,
                     at,

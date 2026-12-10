@@ -53,6 +53,9 @@ jobs:
       - name: Unit tests
         working-directory: tools/ncfacts-extract
         run: python -m unittest discover -s tests -t . -v
+      - name: formulas-extract tests (golden draft, no page text; CamCraftLabs#185)
+        working-directory: tools/formulas-extract
+        run: python -m unittest discover -s tests -t . -v
       - uses: dtolnay/rust-toolchain@stable
       - name: "End to end: the live CLI writes a verified ncfacts file (CamCraftLabs#6)"
         working-directory: tools/ncfacts-extract

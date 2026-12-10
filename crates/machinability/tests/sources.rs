@@ -229,6 +229,71 @@ fn a_finding_carries_the_checked_page() {
     assert_eq!(h.finding.why.source.page, Some(312));
 }
 
+/// CamCraftLabs#97 item 5 is done: every rule of the shipped table that cites a book has its
+/// pages and `source_checked: true`. A new rule that cites a book needs its pages too.
+#[test]
+fn every_rule_that_cites_a_book_is_checked() {
+    let r = rules().unwrap_or_else(|e| panic!("{e}"));
+    let unchecked: Vec<&str> = book_rules(&r)
+        .into_iter()
+        .filter(|id| {
+            let rule = &r.rules[*id];
+            !rule.source_checked || rule.pages.is_empty()
+        })
+        .collect();
+    assert!(
+        unchecked.is_empty(),
+        "rules without a checked page (see \"Checking the sources\" in docs/machinability.md): {unchecked:?}"
+    );
+}
+
+/// The rows of the checklist table in docs/machinability.md: id, books, pages, checked.
+fn checklist_rows(docs: &str) -> Vec<Vec<String>> {
+    let section = docs
+        .split("### Checking the sources")
+        .nth(1)
+        .unwrap_or_else(|| panic!("docs/machinability.md has no source checklist"));
+    let section = section.split("\n## ").next().unwrap_or("");
+    section
+        .lines()
+        .filter(|l| l.starts_with("| MACH-"))
+        .map(|l| {
+            l.trim_matches('|')
+                .split('|')
+                .map(|c| c.trim().to_string())
+                .collect()
+        })
+        .collect()
+}
+
+/// The pages and the checked column of the docs checklist are those of `rules.json`, so the
+/// docs cannot drift from the table that the findings print.
+#[test]
+fn the_docs_checklist_shows_the_pages_of_the_table() {
+    let rows = checklist_rows(include_str!("../../../docs/machinability.md"));
+    let r = rules().unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(rows.len(), book_rules(&r).len(), "{rows:?}");
+    for row in rows {
+        assert_eq!(row.len(), 4, "{row:?}");
+        let rule = r
+            .rules
+            .get(&row[0])
+            .unwrap_or_else(|| panic!("{} is not in rules.json", row[0]));
+        assert_eq!(row[2], rule.pages.join("; "), "pages of {}", row[0]);
+        let checked = if rule.source_checked { "yes" } else { "no" };
+        assert_eq!(row[3], checked, "checked column of {}", row[0]);
+    }
+}
+
+#[test]
+fn the_checklist_reader_takes_only_the_rule_rows() {
+    let docs = "x\n### Checking the sources\n\n| Rule id | Books | Pages | Checked |\n|---|---|---|---|\n| MACH-A | B; C | 1; 2.3 | yes |\n\n## Score\n\n| MACH-Z | not | in | it |\n";
+    assert_eq!(
+        checklist_rows(docs),
+        vec![vec!["MACH-A", "B; C", "1; 2.3", "yes"]]
+    );
+}
+
 #[test]
 fn the_docs_checklist_names_every_rule_that_cites_a_book() {
     let docs = include_str!("../../../docs/machinability.md");

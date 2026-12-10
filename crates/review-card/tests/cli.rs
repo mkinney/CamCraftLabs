@@ -204,3 +204,95 @@ fn an_unknown_flag_is_an_error_not_a_silently_dropped_value() {
     assert!(!out.join("pr-4").join(HEAD).join("card.json").exists());
     std::fs::remove_dir_all(&root).unwrap();
 }
+
+/// A PR json with two marker reviews of `HEAD`: one by `collab`, one by
+/// `outsider` (CamCraftLabs#179).
+fn pr_json(root: &Path) -> PathBuf {
+    let p = root.join("pr.json");
+    let review = |who: &str| {
+        format!(
+            r#"{{"author":{{"login":"{who}"}},"state":"COMMENTED","submittedAt":"2026-12-06T08:00:00Z","body":"<!-- pr-reviewer: {HEAD} -->\nVerdict: clean"}}"#
+        )
+    };
+    let json = format!(
+        r#"{{"title":"t","headRefOid":"{HEAD}","reviews":[{},{}]}}"#,
+        review("collab"),
+        review("outsider")
+    );
+    std::fs::write(&p, json).expect("write");
+    p
+}
+
+/// Runs `build` for PR `pr` over two identical trees, with `extra` flags.
+fn build_with(root: &Path, pr: &str, extra: &[&str]) -> (bool, String, PathBuf) {
+    let base = tree(root, "base", "G0 X1\n");
+    let head_dir = tree(root, "head", "G0 X1\n");
+    let out = root.join("cards");
+    let (b, h, o) = (
+        base.to_str().unwrap(),
+        head_dir.to_str().unwrap(),
+        out.to_str().unwrap(),
+    );
+    let mut args = vec![
+        "build",
+        "--pr",
+        pr,
+        "--head",
+        HEAD,
+        "--base",
+        "b",
+        "--base-dir",
+        b,
+        "--head-dir",
+        h,
+        "--out",
+        o,
+    ];
+    args.extend_from_slice(extra);
+    let (ok, _stdout, stderr) = build(&args);
+    (ok, stderr, out)
+}
+
+#[test]
+fn the_cli_checks_counted_reviews_against_the_collaborators_file() {
+    let root = scratch("collab");
+    let pr = pr_json(&root);
+    // The shape of `gh api repos/<owner>/<repo>/collaborators --paginate`.
+    let list = root.join("collaborators.json");
+    std::fs::write(&list, r#"[{"login":"Collab","id":7}]"#).expect("write");
+    let (p, l) = (pr.to_str().unwrap(), list.to_str().unwrap());
+    let (ok, stderr, out) = build_with(&root, "5", &["--pr-json", p, "--collaborators", l]);
+    assert!(ok, "{stderr}");
+    let card = review_card::read(&review_card::card_dir(&out, 5, HEAD)).expect("read");
+    let r = card.reviews.expect("reviews");
+    assert!(r.collaborators_checked);
+    assert_eq!(r.counted, 1);
+    // Without the flag, both count and the card says it did not check.
+    let (ok, stderr, out) = build_with(&root, "6", &["--pr-json", p]);
+    assert!(ok, "{stderr}");
+    let card = review_card::read(&review_card::card_dir(&out, 6, HEAD)).expect("read");
+    let r = card.reviews.expect("reviews");
+    assert!(!r.collaborators_checked);
+    assert_eq!(r.counted, 2);
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn a_bad_collaborators_file_or_one_without_pr_json_is_an_error() {
+    let root = scratch("collab-bad");
+    let pr = pr_json(&root);
+    let empty = root.join("empty.json");
+    std::fs::write(&empty, "[]").expect("write");
+    let (p, e) = (pr.to_str().unwrap(), empty.to_str().unwrap());
+    let (ok, stderr, out) = build_with(&root, "7", &["--pr-json", p, "--collaborators", e]);
+    assert!(!ok, "an empty list must not build a card");
+    assert!(stderr.contains("--collaborators"), "{stderr}");
+    assert!(!out.join("pr-7").join(HEAD).join("card.json").exists());
+    // A list with no PR json has no reviews to check.
+    let list = root.join("list.json");
+    std::fs::write(&list, r#"["collab"]"#).expect("write");
+    let (ok, stderr, _) = build_with(&root, "8", &["--collaborators", list.to_str().unwrap()]);
+    assert!(!ok, "--collaborators without --pr-json must fail");
+    assert!(stderr.contains("needs --pr-json"), "{stderr}");
+    std::fs::remove_dir_all(&root).unwrap();
+}

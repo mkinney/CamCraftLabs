@@ -2,8 +2,9 @@
 //! `gh pr view <N> --json title,author,createdAt,labels,headRefOid,reviews,comments,statusCheckRollup`
 //! prints (CamCraftLabs#31). A review "counts" for the head here when its
 //! first line is the marker `<!-- pr-reviewer: <full head sha> -->` of that
-//! exact head (CamCraft's review law, docs/process/review.md). Whether its
-//! author is a collaborator is not checked: the card says so.
+//! exact head (CamCraft's review law, docs/process/review.md). Given a
+//! collaborator list (CamCraftLabs#179), it counts only when its author is in
+//! the list too; without one, the card says the authors were not checked.
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -35,14 +36,19 @@ pub struct ReviewEntry {
     pub verdict: Option<String>,
     /// The first lines of the text after the marker.
     pub excerpt: Vec<String>,
+    /// The author is in the collaborator list; none when no list was given
+    /// (CamCraftLabs#179). Absent in cards written before the check.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub collaborator: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Reviews {
-    /// Entries with a marker of this head.
+    /// Entries with a marker of this head, by a collaborator when the
+    /// collaborator list was given.
     pub counted: usize,
-    /// The authors of the counted entries are not checked against the
-    /// collaborator list.
+    /// The authors were checked against a collaborator list; false: every
+    /// marker of this head counts, whoever wrote it.
     pub collaborators_checked: bool,
     pub entries: Vec<ReviewEntry>,
 }
@@ -99,11 +105,18 @@ fn entry(v: &Value, at_key: &str, state: String, head: &str) -> Option<ReviewEnt
             .take(3)
             .map(|l| l.chars().take(200).collect())
             .collect(),
+        collaborator: None,
     })
 }
 
-/// Reads the `gh pr view --json` output for the card of `head`.
-pub fn from_gh(json: &str, head: &str) -> Result<(Meta, Reviews), String> {
+/// Reads the `gh pr view --json` output for the card of `head`. With
+/// `collaborators` (a list from [`crate::collaborators::parse`]), a review
+/// counts only when its author is in it.
+pub fn from_gh(
+    json: &str,
+    head: &str,
+    collaborators: Option<&[String]>,
+) -> Result<(Meta, Reviews), String> {
     let v: Value = serde_json::from_str(json).map_err(|e| format!("pr json: {e}"))?;
     // The PR must still be at the head the outputs were built from; otherwise
     // the CI and reviews belong to another head. A missing field is accepted.
@@ -162,12 +175,20 @@ pub fn from_gh(json: &str, head: &str) -> Result<(Meta, Reviews), String> {
             .collect(),
         ci,
     };
-    let counted = entries.iter().filter(|e| e.at_head).count();
+    if let Some(list) = collaborators {
+        for e in &mut entries {
+            e.collaborator = Some(crate::collaborators::contains(list, &e.author));
+        }
+    }
+    let counted = entries
+        .iter()
+        .filter(|e| e.at_head && e.collaborator != Some(false))
+        .count();
     Ok((
         meta,
         Reviews {
             counted,
-            collaborators_checked: false,
+            collaborators_checked: collaborators.is_some(),
             entries,
         },
     ))
@@ -201,7 +222,7 @@ mod tests {
             "comments":[{{"author":{{"login":"rev3"}},"createdAt":"2026-12-06T09:00:00Z","body":"just a note"}}],
             "statusCheckRollup":[{{"conclusion":"SUCCESS"}},{{"conclusion":"FAILURE"}},{{"status":"IN_PROGRESS"}}]}}"#
         );
-        let (meta, rev) = from_gh(&json, HEAD).unwrap();
+        let (meta, rev) = from_gh(&json, HEAD, None).unwrap();
         assert_eq!(
             (meta.title.as_str(), meta.author.as_str()),
             ("fix post", "dev")
@@ -211,20 +232,67 @@ mod tests {
         assert_eq!(rev.entries.len(), 2);
         assert_eq!(rev.counted, 1);
         assert!(rev.entries[0].at_head && !rev.entries[1].at_head);
+        assert!(!rev.collaborators_checked);
+        assert!(rev.entries.iter().all(|e| e.collaborator.is_none()));
         assert_eq!(rev.entries[0].verdict.as_deref(), Some("Verdict: clean"));
+    }
+
+    /// Two reviews of this head, one by a collaborator and one by someone
+    /// who is not (CamCraftLabs#179).
+    fn two_reviews_at_head() -> String {
+        format!(
+            r#"{{"title":"t","author":{{"login":"dev"}},
+            "reviews":[{{"author":{{"login":"Collab"}},"state":"COMMENTED","submittedAt":"2026-12-06T08:00:00Z",
+              "body":"<!-- pr-reviewer: {HEAD} -->\nVerdict: clean"}}],
+            "comments":[{{"author":{{"login":"outsider"}},"createdAt":"2026-12-06T09:00:00Z",
+              "body":"<!-- pr-reviewer: {HEAD} -->\nVerdict: clean"}}]}}"#
+        )
+    }
+
+    #[test]
+    fn a_non_collaborator_review_does_not_count_and_a_collaborator_review_does() {
+        let json = two_reviews_at_head();
+        let list = crate::collaborators::parse(r#"[{"login":"collab"},{"login":"dev"}]"#).unwrap();
+        let (_, rev) = from_gh(&json, HEAD, Some(&list)).unwrap();
+        assert!(rev.collaborators_checked);
+        assert_eq!(rev.counted, 1);
+        assert_eq!(rev.entries.len(), 2);
+        let by = |a: &str| rev.entries.iter().find(|e| e.author == a).unwrap();
+        assert!(by("Collab").at_head && by("outsider").at_head);
+        assert_eq!(by("Collab").collaborator, Some(true));
+        assert_eq!(by("outsider").collaborator, Some(false));
+        // Without the list both count, and the card says it did not check.
+        let (_, rev) = from_gh(&json, HEAD, None).unwrap();
+        assert!(!rev.collaborators_checked);
+        assert_eq!(rev.counted, 2);
+        // A list with neither reviewer counts nothing.
+        let list = crate::collaborators::parse(r#"["dev"]"#).unwrap();
+        let (_, rev) = from_gh(&json, HEAD, Some(&list)).unwrap();
+        assert!(rev.collaborators_checked);
+        assert_eq!(rev.counted, 0);
+    }
+
+    #[test]
+    fn a_collaborator_review_of_another_head_does_not_count() {
+        let json = r#"{"title":"t","reviews":[{"author":{"login":"collab"},"state":"APPROVED",
+            "submittedAt":"2026-12-06T08:00:00Z","body":"<!-- pr-reviewer: bbbb -->\nok"}]}"#;
+        let list = crate::collaborators::parse(r#"["collab"]"#).unwrap();
+        let (_, rev) = from_gh(json, HEAD, Some(&list)).unwrap();
+        assert_eq!(rev.counted, 0);
+        assert_eq!(rev.entries[0].collaborator, Some(true));
     }
 
     #[test]
     fn bad_json_is_an_error() {
-        assert!(from_gh("{", HEAD).is_err());
+        assert!(from_gh("{", HEAD, None).is_err());
     }
 
     #[test]
     fn a_pr_json_for_another_head_is_refused() {
         let json = r#"{"title":"t","headRefOid":"cccc"}"#;
-        let e = from_gh(json, HEAD).unwrap_err();
+        let e = from_gh(json, HEAD, None).unwrap_err();
         assert!(e.contains("cccc"), "{e}");
         let ok = format!(r#"{{"title":"t","headRefOid":"{HEAD}"}}"#);
-        assert!(from_gh(&ok, HEAD).is_ok());
+        assert!(from_gh(&ok, HEAD, None).is_ok());
     }
 }
