@@ -243,5 +243,20 @@ pub fn hit(rules: &Rules, s: HitSpec) -> Hit {
 }
 
 pub fn p3(v: V) -> String {
-    format!("({:.1}, {:.1}, {:.1})", v[0], v[1], v[2])
+    // A coordinate that rounds to zero prints as 0.0, never -0.0: the sign of a tiny rounding
+    // error must not change the text (an inside-out file gives the same findings).
+    let c = |x: f64| match format!("{x:.1}") {
+        t if t == "-0.0" => "0.0".to_string(),
+        t => t,
+    };
+    format!("({}, {}, {})", c(v[0]), c(v[1]), c(v[2]))
+}
+
+#[cfg(test)]
+mod p3_tests {
+    #[test]
+    fn a_coordinate_near_zero_has_no_sign() {
+        assert_eq!(super::p3([-0.0, -0.04, 0.04]), "(0.0, 0.0, 0.0)");
+        assert_eq!(super::p3([-1.25, 2.0, -0.06]), "(-1.2, 2.0, -0.1)");
+    }
 }

@@ -2,7 +2,7 @@
   "entry": "fix",
   "description": "Apply fix on the group of finding 1 (CamCraftLabs#263): all 72 sharp inside corners of the slot plate are rounded and gone, the thin wall finding stays, and the design has the volume of the stored fixed slot plate.",
   "design": "slot_plate.sc",
-  "params": {"like": 1},
+  "params": {"like": 1, "directions": "6", "tool_min_radius": 1},
   "expect": {
     "reply": {"result": {"corners": 72, "gone_count": 72, "kept_count": 1, "new_count": 0}},
     "model": {"body_count": 1, "total": {"volume_mm3": 35048.451005911214}},

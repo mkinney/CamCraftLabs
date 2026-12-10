@@ -106,10 +106,16 @@ fn every_part_gives_the_cli_findings() {
 #[test]
 fn the_reply_counts_match_expected_json() {
     let exp = expected();
+    // expected.json is made with the six sides allowed (its note; the default is the top only,
+    // CamCraftLabs#261).
+    let six = Settings {
+        directions: machinability::settings::six_axes(),
+        ..Settings::default()
+    };
     for p in parts() {
         let r = machinability_plugin::rate(
             &read(&format!("parts/{p}.step")),
-            &Settings::default(),
+            &six,
             std::slice::from_ref(&p),
             &[],
         )
