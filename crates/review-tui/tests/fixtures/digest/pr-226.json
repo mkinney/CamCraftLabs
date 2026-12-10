@@ -1,0 +1,22 @@
+{
+ "number": 226,
+ "title": "fix: case 226",
+ "author": {
+  "login": "reader"
+ },
+ "createdAt": "2026-12-02T10:00:00Z",
+ "labels": [],
+ "headRefOid": "412677dcde798aafa30d19204a2ed0007c3110a1",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w226 · reader",
+ "files": [
+  {
+   "path": "docs/g.md"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [],
+ "comments": []
+}

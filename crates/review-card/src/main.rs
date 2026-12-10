@@ -2,16 +2,17 @@
 //!   review-card build --pr N --head SHA --base SHA --base-dir D --head-dir D
 //!       --out DIR [--pr-json FILE] [--families FILE --rules DIR] [--force]
 //!       [--formula-findings FILE] [--formula-findings-base FILE]
-//!       [--collaborators FILE]
+//!       [--collaborators FILE] [--pr-diff FILE] [--issues FILE]
+//!       [--clcheck-report FILE]
 //!   review-card show CARD-DIR
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use nc_lint::lane::{Families, load_rule_sets};
-use review_card::{Inputs, build, card, card_dir, is_full_sha, read, write};
+use review_card::{Inputs, build, card, card_dir, is_full_sha, read, stored, write};
 
-const USAGE: &str = "usage: review-card build --pr N --head SHA --base SHA --base-dir D --head-dir D --out DIR [--pr-json FILE] [--families FILE --rules DIR] [--formula-findings FILE] [--formula-findings-base FILE] [--collaborators FILE] [--force]\n       review-card show CARD-DIR";
+const USAGE: &str = "usage: review-card build --pr N --head SHA --base SHA --base-dir D --head-dir D --out DIR [--pr-json FILE] [--families FILE --rules DIR] [--formula-findings FILE] [--formula-findings-base FILE] [--collaborators FILE] [--pr-diff FILE] [--issues FILE] [--clcheck-report FILE] [--force]\n       review-card show CARD-DIR";
 
 #[derive(Default)]
 struct Args {
@@ -62,7 +63,7 @@ fn run(args: &[String]) -> Result<String, String> {
 /// The options `build` takes (`--force` is consumed by the parser). An
 /// unknown option is an error, so a renamed or mistyped flag cannot pass a
 /// value silently to nothing.
-const BUILD_KEYS: [&str; 12] = [
+const BUILD_KEYS: [&str; 15] = [
     "pr",
     "head",
     "base",
@@ -75,6 +76,9 @@ const BUILD_KEYS: [&str; 12] = [
     "formula-findings",
     "formula-findings-base",
     "collaborators",
+    "pr-diff",
+    "issues",
+    "clcheck-report",
 ];
 
 fn build_cmd(a: &Args) -> Result<String, String> {
@@ -115,13 +119,24 @@ fn build_cmd(a: &Args) -> Result<String, String> {
     };
     let formula_findings = read_report("formula-findings")?;
     let formula_findings_base = read_report("formula-findings-base")?;
-    let collaborators = read_report("collaborators")?
-        .map(|t| review_card::collaborators::parse(&t).map_err(|e| format!("--collaborators: {e}")))
+    let clcheck_report = read_report("clcheck-report")?;
+    let collaborators_text = read_report("collaborators")?;
+    let collaborators = collaborators_text
+        .as_deref()
+        .map(|t| review_card::collaborators::parse(t).map_err(|e| format!("--collaborators: {e}")))
         .transpose()?;
     if collaborators.is_some() && pr_json.is_none() {
         return Err("--collaborators needs --pr-json: there are no reviews to check".to_string());
     }
-    let (c, diffs) = build(&Inputs {
+    // The digest inputs of the review queue (CamCraftLabs#180), kept as given.
+    let (pr_diff, issues) = (read_report("pr-diff")?, read_report("issues")?);
+    let kept = stored::files(&stored::Stored {
+        pr_json: pr_json.as_deref(),
+        diff: pr_diff.as_deref(),
+        collaborators: collaborators_text.as_deref(),
+        issues: issues.as_deref(),
+    })?;
+    let (c, mut diffs) = build(&Inputs {
         pr,
         head,
         base: a.need("base")?,
@@ -132,7 +147,9 @@ fn build_cmd(a: &Args) -> Result<String, String> {
         formula_findings: formula_findings.as_deref(),
         formula_findings_base: formula_findings_base.as_deref(),
         collaborators: collaborators.as_deref(),
+        clcheck_report: clcheck_report.as_deref(),
     })?;
+    diffs.extend(kept);
     write(&dir, &c, &diffs)?;
     Ok(format!("{}\n{}", dir.display(), summary(&c)))
 }

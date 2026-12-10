@@ -1,0 +1,22 @@
+{
+ "number": 201,
+ "title": "fix: case 201",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-04T09:00:00Z",
+ "labels": [],
+ "headRefOid": "94e2fd677ab311c6a68d8b3f35db273615e0fb24",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w201 · dev-a",
+ "files": [
+  {
+   "path": "docs/a.md"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [],
+ "comments": []
+}

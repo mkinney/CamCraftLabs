@@ -1,0 +1,22 @@
+{
+ "number": 210,
+ "title": "fix: case 210",
+ "author": {
+  "login": "dev-b"
+ },
+ "createdAt": "2026-12-04T18:00:00Z",
+ "labels": [],
+ "headRefOid": "14b1bcb8f84e1802259d3d66779c92a9e30fc822",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Fixes #900\nRefs NeoTech/Camcraft#901\nAgent: w210 · dev-b",
+ "files": [
+  {
+   "path": "docs/e.md"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [],
+ "comments": []
+}

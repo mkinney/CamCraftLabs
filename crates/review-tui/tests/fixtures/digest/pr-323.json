@@ -1,0 +1,31 @@
+{
+ "number": 323,
+ "title": "fix: case 323",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-09T11:00:00Z",
+ "labels": [],
+ "headRefOid": "31be605a535b4dacb91f97606276d6b100b9138e",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w323 · dev-a",
+ "files": [
+  {
+   "path": ".github/workflows/x.yml"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: 31be605a535b4dacb91f97606276d6b100b9138e -->\nAgent: h1 · rev-x\n**Review of head `050d9b31969cca2e84d0a62fbb17a2b3df22c4c6`: no BLOCKER. The PR was read and not built, so it needs a maintainer look.**\nFindings (inline):\nSHOULD-FIX: step 3 cites the guard by place, not by its bold name.\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}

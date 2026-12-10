@@ -1,0 +1,18 @@
+The digest port in crates/review-tui/src/digest/ and the two files
+digest-camcraft.toml and digest-review-cases.json in this folder come from
+NeoTech/agent-swarm (https://github.com/NeoTech/agent-swarm), commit
+3081f9d095b51a8b7b1326ab119bec3fe6c8d40a. The two data files are unchanged
+copies of schema/digest-camcraft.toml and schema/digest-review-cases.json.
+Each ported source file names the upstream file and what changed.
+
+The NOTICE of agent-swarm at that commit:
+
+agent-swarm (coor)
+Copyright 2026 The agent-swarm contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+Copyright in each contribution belongs to its contributor; the project
+is distributed as the collective work of all agent-swarm contributors.
+
+Third-party components keep their own licenses; each new dependency is listed
+with its license in the pull request that adds it (AGENTS.md).

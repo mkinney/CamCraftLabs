@@ -1,0 +1,31 @@
+{
+ "number": 325,
+ "title": "fix: case 325",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-02T13:00:00Z",
+ "labels": [],
+ "headRefOid": "380167441ad4c93a8f215b59490c040ddd5873fc",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w325 · dev-a",
+ "files": [
+  {
+   "path": ".github/workflows/x.yml"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: 380167441ad4c93a8f215b59490c040ddd5873fc -->\nAgent: h1 · rev-x\nReady to merge (after the maintainer's word, as before)\nFindings: 0 BLOCKER, 0 SHOULD-FIX, 0 NIT\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}
