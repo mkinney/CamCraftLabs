@@ -1,7 +1,7 @@
 //! plugin-release command (CamCraftLabs#222): the steps of the SolidCraft
 //! plugin release workflow that need checking, as subcommands. Original code.
 
-use plugin_release::version::Version;
+use plugin_release::version::{Version, newer_than_released};
 use plugin_release::{Error, changelog, fail, package, release};
 use std::collections::HashMap;
 use std::fs;
@@ -11,13 +11,17 @@ use std::process::ExitCode;
 const USAGE: &str = "usage:
   plugin-release version <tag>
       print the version of a release tag (v1.2.3 or 1.2.3); refuse anything else
+  plugin-release newer --tag <tag> --released <tags, comma-separated, may be empty>
+      refuse a tag that is not newer than every published stable release
   plugin-release package --dir <package folder> --tag <tag> --repo <owner/repo> --out <folder>
       check plugin.json against the tag and repository, write <id>-<version>.zip
       into --out and print id=, version=, asset= and sha256= lines
   plugin-release notes --changelog <CHANGELOG.md> --tag <tag>
       print the CHANGELOG.md section of that version
-  plugin-release check-release --release <gh release view JSON> --zip <tested zip> --id <id> --tag <tag> [--latest-tag <tag>]
-      check the published release as SolidCraft's install and update read it";
+  plugin-release check-release --release <gh release view JSON> --zip <tested zip> --id <id> --tag <tag>
+                               [--stage draft|published] [--latest-tag <tag>]
+      check the release as SolidCraft's install and update read it: the draft
+      before it is published (no --latest-tag), or the published release";
 
 fn flags(args: &[String], known: &[&str]) -> Result<HashMap<String, String>, Error> {
     let mut out = HashMap::new();
@@ -60,6 +64,15 @@ fn run(args: &[String]) -> Result<String, Error> {
             [tag] => Ok(Version::from_tag(tag)?.to_string()),
             _ => fail(USAGE),
         },
+        "newer" => {
+            let f = flags(rest, &["tag", "released"])?;
+            let released: Vec<&str> = need(&f, "released")?
+                .split([',', '\n'])
+                .filter(|t| !t.trim().is_empty())
+                .collect();
+            let v = newer_than_released(need(&f, "tag")?, &released)?;
+            Ok(format!("ok: {v} is newer than every published release"))
+        }
         "package" => {
             let f = flags(rest, &["dir", "tag", "repo", "out"])?;
             let p = package::package(
@@ -88,16 +101,30 @@ fn run(args: &[String]) -> Result<String, Error> {
             changelog::notes(&read_text(need(&f, "changelog")?)?, v)
         }
         "check-release" => {
-            let f = flags(rest, &["release", "zip", "id", "tag", "latest-tag"])?;
+            let f = flags(
+                rest,
+                &["release", "zip", "id", "tag", "latest-tag", "stage"],
+            )?;
+            let draft = match f.get("stage").map(String::as_str) {
+                None | Some("published") => false,
+                Some("draft") => true,
+                Some(other) => {
+                    return fail(format!(
+                        "`--stage {other}`: write draft or published\n{USAGE}"
+                    ));
+                }
+            };
             let sha = plugin_release::sha256_hex(&read(need(&f, "zip")?)?);
             let want = release::Expect {
                 id: need(&f, "id")?,
                 version: Version::from_tag(need(&f, "tag")?)?,
                 sha256: &sha,
                 latest_tag: f.get("latest-tag").map(String::as_str),
+                draft,
             };
             let asset = release::check(&read_text(need(&f, "release")?)?, &want)?;
-            Ok(format!("ok: {asset} sha256:{sha}"))
+            let stage = if draft { "draft" } else { "published" };
+            Ok(format!("ok ({stage}): {asset} sha256:{sha}"))
         }
         "-h" | "--help" | "help" => Ok(USAGE.to_string()),
         other => fail(format!("unknown command `{other}`\n{USAGE}")),

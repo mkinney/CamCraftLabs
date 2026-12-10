@@ -15,8 +15,59 @@ import { fileURLToPath } from "node:url";
 import { startServer } from "../../nclint-web/web/smoke-server.mjs";
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
-// The slot plate test part (CamCraftLabs#263), given to the page's file input.
-const SLOT_PLATE = join(dirname(fileURLToPath(import.meta.url)), "../../../data/machinability/parts/slot_plate.step");
+// Test parts of the repository for the drop and choose tests (CamCraftLabs#260).
+const DATA = resolve(dirname(fileURLToPath(import.meta.url)), "../../../data/machinability");
+
+// The page-side half of a drop: a real DataTransfer with one File, given as DragEvents to the
+// element of `selector` (they bubble to the window as in a browser drag). Returns what the page did
+// at each step. Run in the page with Runtime.evaluate.
+const DROP_IN_PAGE = `(selector, name, b64) => {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+  const dt = new DataTransfer();
+  dt.items.add(new File([bytes], name));
+  const target = document.querySelector(selector);
+  const fire = (kind, on = target) => {
+    const e = new DragEvent(kind, { dataTransfer: dt, bubbles: true, cancelable: true, composed: true });
+    on.dispatchEvent(e);
+    return e.defaultPrevented;
+  };
+  const lit = () => document.body.classList.contains("dragging") && document.getElementById("drop").classList.contains("over");
+  const out = { enter: fire("dragenter"), over: fire("dragover"), litWhileOver: lit() };
+  out.dropTaken = fire("drop");
+  out.litAfterDrop = lit();
+  return out;
+}`;
+
+// Drag over the page, then over a child of the drop box, then leave the page: the highlight must
+// stay on while the pointer is over a child and go off only when the drag leaves the page.
+const LEAVE_IN_PAGE = `(() => {
+  const dt = new DataTransfer();
+  dt.items.add(new File(["x"], "x.step"));
+  const fire = (kind, on) => on.dispatchEvent(new DragEvent(kind, { dataTransfer: dt, bubbles: true, cancelable: true }));
+  const lit = () => document.body.classList.contains("dragging");
+  const label = document.querySelector("#drop label");
+  fire("dragenter", document.body);
+  fire("dragenter", label);
+  fire("dragleave", document.body);
+  const overChild = lit();
+  fire("dragleave", label);
+  return { overChild, afterLeave: lit() };
+})()`;
+
+// The rule ids of a test part, sorted, from data/machinability/expected.json.
+function expectedRules(expected, part) {
+  return Object.entries(expected.parts[part].rules)
+    .flatMap(([rule, n]) => Array(n).fill(rule))
+    .sort();
+}
+
+// The rule of each place shown, sorted: a card of a repeated problem (CamCraftLabs#263) counts once
+// for each of its places. Run in the page.
+const PLACES_IN_PAGE = `[...document.querySelectorAll("#findings > li")]
+  .flatMap((li) => Array(Number(li.dataset.places) || 0).fill(li.querySelector(".rule")?.textContent))
+  .sort()`;
 
 function args(argv) {
   const out = { dir: null, chrome: process.env.CHROME_PATH ?? null, shot: null };
@@ -142,8 +193,8 @@ async function main() {
     await evaluate(`document.getElementById("example").click()`);
     const done = await until((s) => /^example\.step: /.test(s) || s.startsWith("Cannot check"), "the example part");
     // The 10 undercut findings; equal ones are one card (CamCraftLabs#263).
-    const shown = done.match(/^example\.step: (\d+) problems? in 10 places /);
-    assert.ok(shown, done);
+    const example = done.match(/^example\.step: (\d+) problems? in 10 places /);
+    assert.ok(example, done);
     const page = await evaluate(`(() => {
       const c = document.getElementById("view");
       return {
@@ -157,7 +208,7 @@ async function main() {
     })()`);
     assert.match(page.score, /^Score \d+ of 100$/);
     assert.match(page.setups, /^1 setup \(from \+Z\)/);
-    assert.deepEqual(page.findings, Array(Number(shown[1])).fill("MACH-UNDERCUT"));
+    assert.deepEqual(page.findings, Array(Number(example[1])).fill("MACH-UNDERCUT"));
     assert.equal(page.places, 10);
     assert.ok(page.viewShown && page.triangles > 100, `the 3D view drew the part: ${JSON.stringify(page)}`);
     assert.equal(page.glError, 0, "no WebGL error");
@@ -166,12 +217,66 @@ async function main() {
     const selected = await evaluate(`(() => { document.querySelector("#findings > li").click(); return Number(document.getElementById("view").dataset.selected); })()`);
     assert.ok(selected > 0, "the finding marks faces in the view");
 
+    // Drag and drop anywhere on the page (CamCraftLabs#260): two different parts, each dropped on
+    // the page body and on the drop box; each drop replaces the result of the one before.
+    const expected = JSON.parse(await readFile(join(DATA, "expected.json"), "utf8"));
+    const partB64 = async (p) => (await readFile(join(DATA, "parts", `${p}.step`))).toString("base64");
+    const shown = () =>
+      evaluate(`({
+        status: document.getElementById("status").textContent,
+        rules: ${PLACES_IN_PAGE},
+        scoreShown: !document.getElementById("score").hidden,
+        again: !document.getElementById("again").disabled,
+      })`);
+    const drops = [];
+    for (const [selector, part] of [
+      ["body", "sharp_corner"],
+      ["body", "deep_hole"],
+      ["#drop", "sharp_corner"],
+      ["#drop", "deep_hole"],
+    ]) {
+      const name = `${part}.step`;
+      const step = await evaluate(`(${DROP_IN_PAGE})(${JSON.stringify(selector)}, ${JSON.stringify(name)}, ${JSON.stringify(await partB64(part))})`);
+      const where = `drop of ${name} on ${selector}`;
+      assert.deepEqual(step, { enter: true, over: true, litWhileOver: true, dropTaken: true, litAfterDrop: false }, `${where}: the page takes the drag and the drop`);
+      const want = expectedRules(expected, part);
+      const s = await until((x) => x.startsWith(`${name}: `) || x.startsWith("Cannot check"), where);
+      assert.match(s, new RegExp(`^${name.replace(".", "\\.")}: \\d+ problems? in ${want.length} places? `), where);
+      const r = await shown();
+      assert.deepEqual(r.rules, want, `${where}: the findings of ${part}`);
+      assert.ok(r.scoreShown && r.again, `${where}: score shown, "check again" on`);
+      drops.push(`${selector} ${part}: ${want.length}`);
+    }
+
+    // The highlight stays on over a child of the drop box and goes off when the drag leaves.
+    const leave = await evaluate(LEAVE_IN_PAGE);
+    assert.deepEqual(leave, { overChild: true, afterLeave: false }, "the page highlight while a file is dragged");
+
+    // A dropped file that is not STEP gets a clear message and clears the old result.
+    const txt = await evaluate(`(${DROP_IN_PAGE})("body", "notes.txt", ${JSON.stringify(Buffer.from("not a part").toString("base64"))})`);
+    assert.equal(txt.dropTaken, true, "a non-STEP drop is taken, not opened by the browser");
+    const notStep = await shown();
+    assert.equal(notStep.status, "notes.txt is not a STEP file. Drop a file that ends in .step or .stp.");
+    assert.deepEqual([notStep.rules, notStep.scoreShown, notStep.again], [[], false, false], "the old result is cleared");
+
+    // "Choose File" with the same file twice checks it twice (the input is emptied after use).
+    const { root } = await api.send("DOM.getDocument");
+    const { nodeId } = await api.send("DOM.querySelector", { nodeId: root.nodeId, selector: "#file" });
+    const chosen = join(DATA, "parts", "thin_wall.step");
+    const wantWall = expectedRules(expected, "thin_wall");
+    for (const round of [1, 2]) {
+      await evaluate(`document.getElementById("status").textContent = "waiting for choose ${round}"`);
+      await api.send("DOM.setFileInputFiles", { nodeId, files: [chosen] });
+      await until((x) => x.startsWith("thin_wall.step: ") || x.startsWith("Cannot check"), `choose ${round}`);
+      const r = await shown();
+      assert.deepEqual(r.rules, wantWall, `choose ${round}: the findings of thin_wall`);
+      assert.equal(await evaluate(`document.getElementById("file").value`), "", `choose ${round}: the input is emptied`);
+    }
+
     // The slot plate (CamCraftLabs#263), chosen in the file input as a person would: its 72 sharp
     // corners are one card with a collapsed list of places; the card marks all their faces, one
     // place marks its two.
-    const doc = await api.send("DOM.getDocument", {});
-    const input = await api.send("DOM.querySelector", { nodeId: doc.root.nodeId, selector: "#file" });
-    await api.send("DOM.setFileInputFiles", { nodeId: input.nodeId, files: [SLOT_PLATE] });
+    await api.send("DOM.setFileInputFiles", { nodeId, files: [join(DATA, "parts", "slot_plate.step")] });
     const plate = await until((s) => /^slot_plate\.step: /.test(s) || s.startsWith("Cannot check"), "the slot plate");
     assert.match(plate, /^slot_plate\.step: 2 problems in 73 places /);
     const cards = await evaluate(`[...document.querySelectorAll("#findings > li")].map((li) => ({
@@ -195,6 +300,7 @@ async function main() {
     }
     assert.equal(errors.length, 0, `the console must stay clean:\n  ${errors.join("\n  ")}`);
     console.log(`browser: headless; ${done}; ${page.score}; ${page.setups.split(".")[0]}; view: ${page.triangles} triangles, ${selected} face(s) marked by the first finding`);
+    console.log(`drops (target part: findings): ${drops.join("; ")}; not-STEP drop: message; same file chosen twice: checked twice`);
     console.log(`browser: headless; ${plate}; the corner card marks ${groupFaces} faces, one place ${placeFaces}`);
     console.log("smoke test passed");
   } finally {

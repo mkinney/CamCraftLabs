@@ -255,8 +255,9 @@ fn each_travel_program_moves_one_axis_well_inside_half_the_machine_file_travel()
                 .fold(0.0, f64::max)
         };
         assert!(reach(axis) > 2.0, "{file}: the move is long enough to see");
+        // The machine file has the manual travel (CamCraftLabs#99 item 4).
         assert!(
-            reach(axis) < t[axis] / 2.0 / 2.0,
+            reach(axis) < t[axis] / 2.0,
             "{file}: well inside half of the travel"
         );
         for other in (0..2).filter(|i| *i != axis) {
