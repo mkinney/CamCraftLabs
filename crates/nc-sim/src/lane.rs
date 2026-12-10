@@ -9,11 +9,13 @@ use nc_lint::canon;
 use nc_lint::glob;
 use serde::Deserialize;
 
+use crate::collision::{self, Collision};
 use crate::compare::{Verdict, compare};
 use crate::interp::simulate;
-use crate::issue::{Outcome, Run};
+use crate::issue::{Issue, Outcome, Run};
 use crate::machine::Machine;
 use crate::rules::Rules;
+use crate::timing::{CycleTime, cycle_time};
 
 /// The lane file (`lane/nc-sim-lane.toml`).
 #[derive(Debug, Clone, Deserialize)]
@@ -86,6 +88,10 @@ pub struct ProgramResult {
     pub verdict: Option<Verdict>,
     /// The id of the explained-difference entry that covers a difference.
     pub explained: Option<String>,
+    /// The cycle time of an accepted program (`None` when the control would not run it).
+    pub cycle: Option<CycleTime>,
+    /// The collision check of the program against the machine file's geometry.
+    pub collision: Collision,
 }
 
 #[derive(Debug)]
@@ -125,6 +131,14 @@ impl Lane {
             .count()
     }
 
+    /// Programs with an `NS-COLLISION` finding: CamCraft posted a program that meets the machine.
+    pub fn collided(&self) -> usize {
+        self.programs
+            .iter()
+            .filter(|p| !p.collision.issues.is_empty())
+            .count()
+    }
+
     pub fn missed_seeds(&self) -> usize {
         self.seeds.iter().filter(|s| !s.caught).count()
     }
@@ -139,6 +153,7 @@ impl Lane {
 
     pub fn failed(&self) -> bool {
         self.refused() > 0
+            || self.collided() > 0
             || self.unexplained() > 0
             || self.missed_seeds() > 0
             || self.reader_surprises() > 0
@@ -212,11 +227,15 @@ pub fn run(
             .as_ref()
             .and_then(|v| explain(cfg, &path, v))
             .map(|e| e.id.clone());
+        let cycle = (run.outcome == Outcome::Accepted).then(|| cycle_time(&run, machine));
+        let collision = collision::check(&run, machine);
         lane.programs.push(ProgramResult {
             path,
             run,
             verdict,
             explained,
+            cycle,
+            collision,
         });
     }
     let mut cache: BTreeMap<String, String> = BTreeMap::new();
@@ -238,8 +257,15 @@ pub fn run(
     Ok(lane)
 }
 
-fn fires(run: &Run, f: &Fault) -> bool {
-    run.issues
+/// Every issue of a run: the simulator's own and the collision check's.
+fn all_issues(run: &Run, machine: &Machine) -> Vec<Issue> {
+    let mut issues = run.issues.clone();
+    issues.extend(collision::check(run, machine).issues);
+    issues
+}
+
+fn fires(issues: &[Issue], f: &Fault) -> bool {
+    issues
         .iter()
         .any(|i| i.rule_id == f.rule && i.refusal == (f.expect == "refusal"))
 }
@@ -253,7 +279,7 @@ pub fn seed(f: &Fault, text: &str, rules: &Rules, machine: &Machine) -> Result<S
             f.id, f.file
         ));
     }
-    let before = simulate(text, rules, machine);
+    let before = all_issues(&simulate(text, rules, machine), machine);
     if fires(&before, f) {
         return Err(format!(
             "fault {}: rule {} already fires on the original",
@@ -261,10 +287,9 @@ pub fn seed(f: &Fault, text: &str, rules: &Rules, machine: &Machine) -> Result<S
         ));
     }
     let faulty = text.replacen(&f.find, &f.replace, 1);
-    let after = simulate(&faulty, rules, machine);
+    let after = all_issues(&simulate(&faulty, rules, machine), machine);
     let caught = fires(&after, f);
     let detail = after
-        .issues
         .iter()
         .map(|i| format!("{} line {}: {}", i.rule_id, i.line, i.what))
         .collect::<Vec<_>>()

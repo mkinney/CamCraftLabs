@@ -158,7 +158,19 @@ for the collision check".
 missing estimate or a run outside the band fails; a run the simulator does not accept is
 left to the run-record comparison. The folder holds only the two `sample = true` format
 examples, so the harness currently compares nothing and says so. The owner's real runs
-are CamCraftLabs#173. The tolerance and its reason are in
+are CamCraftLabs#173.
+
+To see the result for each record, run from the repository root:
+
+```sh
+cargo run -p nc-sim -- runs --machine tormach-770mx [--report runs.md]
+```
+
+It prints a table (record, program, recorded time, estimate, within or fails, with the
+reason and the missing values) and exits 1 when a record is outside the band or has no
+estimate. On the 770MX today every real record would fail with "no cycle time": the
+accelerations, tool change and spindle start times are still missing, and the same runs
+are their calibration source. The tolerance and its reason are in
 [decisions/121-nc-sim-cycle-runs.md](decisions/121-nc-sim-cycle-runs.md).
 
 ## Assumptions (printed with every run)
@@ -192,19 +204,30 @@ NeoTech/Camcraft checkout (read-only), selects the 770MX programs with
 `lane/nc-sim-lane.toml` (the tormach goldens, `inch/tormach`, `synth_tormach`, and the
 catalog's `multiaxis/wrapped`), and:
 
-1. simulates each program;
+1. simulates each program, and for each accepted program estimates its cycle time and runs
+   the collision check, both as the single-program CLI does;
 2. runs each program through LinuxCNC `rs274` (GPL, only as a separate program in a
    throwaway Debian container: `lane/nc-sim-rs274.sh`), and compares the simulator's path
    (kind, end point, feed, arc centre and direction) with the reader's canonical moves;
 3. applies the seeded faults of `lane/nc-sim-faults.toml` to copies of real programs and
-   requires that the named rule fires and that it did not fire on the original;
+   requires that the named rule fires and that it did not fire on the original (a fault may
+   name `NS-COLLISION` with `expect = "finding"`);
 4. runs the faulty copies through `rs274` too, and compares what the reader does with what
    the fault file says (`reader = "refuse" | "accept"`, with a note where it differs from
    the simulator).
 
-The lane fails when a program is refused (CamCraft posted it), a difference with `rs274`
-is not explained in `lane/nc-sim-lane.toml`, a seeded fault is missed, or `rs274` does
-something the fault file does not expect.
+The lane fails when a program is refused (CamCraft posted it), a program has an
+`NS-COLLISION` finding, a difference with `rs274` is not explained in
+`lane/nc-sim-lane.toml`, a seeded fault is missed, or `rs274` does something the fault file
+does not expect.
+
+The report has a `cycle time` and a `collision` column for each program, and the summary
+counts the programs with an estimate and with a collision. Each reason for "not simulated"
+is written once in the summary, not in every row. On the 770MX both are "not simulated"
+until the machine file has its accelerations and geometry, so the lane shows the lower
+bound of each cycle time and does not fail for the missing values. The tests are in
+`crates/nc-sim/tests/lane_motion.rs`; the decision is
+[decisions/121-nc-sim-lane-motion.md](decisions/121-nc-sim-lane-motion.md).
 
 ### Result on CamCraft `main` (2026-12-06, LinuxCNC rs274 2.9.4)
 
