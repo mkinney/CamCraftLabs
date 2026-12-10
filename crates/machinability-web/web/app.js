@@ -3,13 +3,15 @@
 // the rules is put in the page with textContent only, never as HTML.
 
 import { load } from "./glue.js";
+import { createFindings } from "./findings.js";
+import { fixPicks } from "./list.js";
 import { createView } from "./view.js";
 
 const $ = (id) => document.getElementById(id);
-const SEVERITY = { unsafe: "Unsafe", will_fail: "Cannot be made as designed", costly: "Costly", note: "Note" };
 
 let reader = null;
 let view = null;
+let list = null; // the findings list and its legend (findings.js)
 let current = null; // {name, bytes} of the last file
 let download = null; // the object URL of the last changed STEP
 
@@ -47,44 +49,21 @@ function options() {
   return o;
 }
 
-function renderFinding(f, mark, index, groupSize) {
-  const li = el("li", `finding ${f.severity}`);
-  li.tabIndex = 0;
-  const head = el("div", "head");
-  head.append(el("span", "sev", SEVERITY[f.severity] ?? f.severity), el("span", "rule", f.rule_id));
-  li.append(head, el("p", "what", f.what));
-  if (f.location?.detail) li.append(el("p", "where", `Where: ${f.location.detail}`));
-  li.append(el("p", "why", `Why it matters: ${f.why.text}`));
-  if (f.why.measured) li.append(el("p", "measure", `Measured ${f.why.measured}; limit ${f.why.limit ?? "-"}.`));
-  if (f.why.source?.document) li.append(el("p", "cite", `Source: ${f.why.source.document}.`));
-  for (const s of f.suggestions ?? []) li.append(el("p", "fix", `Fix: ${s.fix} (${s.trade_off})`));
-  if (f.no_safe_suggestion) li.append(el("p", "fix", `No safe fix: ${f.no_safe_suggestion}`));
-  const faces = mark?.faces ?? [];
-  if (faces.length === 0) li.append(el("p", "where", "This finding is about the whole part; it marks no face."));
-  if (f.rule_id === FIX_RULE) {
-    const fixes = el("p", "fixes");
-    const button = (text, pick) => {
-      const b = el("button", "", text);
-      b.type = "button";
-      b.addEventListener("click", (e) => {
-        e.stopPropagation();
-        applyFix(pick);
-      });
-      fixes.append(b);
-    };
-    button("Apply fix: round this corner", { findings: [index + 1] });
-    if (groupSize > 1) button(`Round all ${groupSize} corners like this`, { like: index + 1 });
-    li.append(fixes);
+// The "Apply fix" buttons of a card (CamCraftLabs#264), for the one rule that has a fix. `card` is
+// a card of list.js (one finding, or the places of a group); findings: all findings of the part.
+function fixButtons(card, findings) {
+  if (card.first.rule_id !== FIX_RULE) return null;
+  const fixes = el("p", "fixes");
+  for (const { text, pick } of fixPicks(card, findings, (a, b) => groupKey(a) === groupKey(b))) {
+    const b = el("button", "", text);
+    b.type = "button";
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      applyFix(pick);
+    });
+    fixes.append(b);
   }
-  const show = () => {
-    for (const other of document.querySelectorAll("#findings li.chosen")) other.classList.remove("chosen");
-    li.classList.add("chosen");
-    view?.highlight(faces.length ? faces : null);
-  };
-  li.addEventListener("click", show);
-  li.addEventListener("focus", show);
-  li.dataset.index = String(index);
-  return li;
+  return fixes;
 }
 
 function showResult(r) {
@@ -106,17 +85,11 @@ function showResult(r) {
     body.append(tr);
   }
   $("deductions").hidden = a.deductions.length === 0;
-  const list = $("findings");
-  const groups = {};
-  for (const f of a.report.findings) groups[groupKey(f)] = (groups[groupKey(f)] ?? 0) + 1;
-  list.replaceChildren(...a.report.findings.map((f, i) => renderFinding(f, a.marks[i], i, groups[groupKey(f)])));
+  $("workspace").hidden = false;
+  view?.setPart(r.faces);
+  list.show(a.report.findings, a.marks);
   $("fix").hidden = !a.report.findings.some((f) => f.rule_id === FIX_RULE);
   $("fix-radius").placeholder = `${(RADIUS_FACTOR * Number($("radius").value)).toFixed(2)} (default)`;
-  if (a.report.findings.length === 0) list.append(el("li", "none", "No findings. That is not a guarantee: see the notes below."));
-  if (view) {
-    $("view-section").hidden = false;
-    view.setPart(r.faces, a.report.findings, a.marks);
-  }
 }
 
 // Each run gets a number; a run that a newer file or click replaced does not show its result.
@@ -124,8 +97,8 @@ let runs = 0;
 
 function clearResult() {
   $("score").hidden = true;
-  $("view-section").hidden = true;
-  $("findings").replaceChildren();
+  $("workspace").hidden = true;
+  list.show([], []);
   $("fix").hidden = true;
   $("fix-result").hidden = true;
 }
@@ -246,6 +219,9 @@ async function start() {
   } catch {
     view = null;
   }
+  // Without WebGL the list and its filters still work; only the canvas is gone.
+  if (!view) $("view").hidden = true;
+  list = createFindings({ list: $("findings"), legend: $("legend"), all: $("all"), clear: $("clear"), pane: $("pane") }, view, fixButtons);
   try {
     reader = await load(await fetch("machinability_web.wasm"));
     $("status").textContent = view

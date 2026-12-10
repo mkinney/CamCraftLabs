@@ -73,12 +73,6 @@
 </div>
 </section>
 
-<section id="view-section" hidden>
-<h2>3D view</h2>
-<canvas id="view" aria-label="3D view of the part; marked faces are coloured by the worst finding on them"></canvas>
-<p class="legend"><span class="sw unsafe"></span> unsafe <span class="sw will_fail"></span> cannot be made as designed <span class="sw costly"></span> costly <span class="sw note"></span> note <span class="sw selected"></span> faces of the chosen finding. Faces without a mark are see-through. Drag to turn, wheel to zoom, double-click to reset.</p>
-</section>
-
 <section id="fix" hidden>
 <h2>Apply fix</h2>
 <p class="hint">Sharp inside corners can be rounded here: the page changes the part with an exact round face (a cylinder) in each corner, checks it again and gives you the changed STEP file. It only does the simple case: a straight corner between two flat walls, ending on flat faces at right angles. Anything else is refused, never approximated; round it in your CAD program then. Check the changed part before you make it.</p>
@@ -93,11 +87,23 @@
 </div>
 </section>
 
-<section>
-<h2>Findings</h2>
-<p class="hint">Choose a finding to see its faces in the 3D view.</p>
-<ol id="findings"></ol>
+<div id="workspace" class="workspace" hidden>
+<section id="pane" class="pane">
+<h2>3D view</h2>
+<div id="legend" class="legend" role="toolbar" aria-label="Show the findings of a kind">
+<button id="all" type="button">All</button>
+<button id="clear" type="button" disabled>Clear</button>
+</div>
+<canvas id="view" aria-label="3D view of the part; marked faces are coloured by the worst shown finding on them"></canvas>
+<p class="hint"><span class="sw selected"></span> faces of the chosen finding. A kind that is off hides its findings and its colours. Faces without a colour are see-through. Drag to turn, wheel to zoom, double-click to reset.</p>
 </section>
+
+<section id="list" class="list">
+<h2>Findings</h2>
+<p class="hint">Choose a finding to see its faces in yellow; choose it again, or Clear, to drop the mark. The up and down keys move between findings.</p>
+<ol id="findings" aria-label="Findings"></ol>
+</section>
+</div>
 
 <section>
 <h2>What runs in the browser</h2>

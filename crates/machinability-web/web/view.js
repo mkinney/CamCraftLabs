@@ -33,9 +33,7 @@ export const COLOURS = {
   costly: [0.902, 0.624, 0.0],
   note: [0.0, 0.447, 0.698],
   selected: [0.941, 0.894, 0.259],
-  dim: [0.5, 0.52, 0.55],
 };
-const RANK = { note: 1, costly: 2, will_fail: 3, unsafe: 4 };
 
 function mul(a, b) {
   const o = new Float32Array(16);
@@ -99,7 +97,8 @@ export function createView(canvas) {
 
   let count = 0;
   let faceOf = new Int32Array(0); // the face id of each vertex
-  let base = new Map(); // face id -> colour without a selection
+  let base = new Map(); // face id -> colour of its kind (shown kinds only)
+  let chosen = null; // face ids of the chosen finding, or null
   let centre = [0, 0, 0];
   let size = 1;
   const cam = { azim: -0.6, elev: 0.5, zoom: 1 };
@@ -163,8 +162,8 @@ export function createView(canvas) {
     draw();
   }
 
-  // faces: [{id, p: [x,y,z,...], t: [i,j,k,...]}]; findings and marks: the analysis, same order.
-  function setPart(faces, findings, marks) {
+  // faces: [{id, p: [x,y,z,...], t: [i,j,k,...]}]. The colours come with setKinds.
+  function setPart(faces) {
     count = faces.reduce((s, f) => s + f.t.length, 0);
     const pos = new Float32Array(count * 3);
     const nor = new Float32Array(count * 3);
@@ -197,24 +196,33 @@ export function createView(canvas) {
     gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, buf.n);
     gl.bufferData(gl.ARRAY_BUFFER, nor, gl.STATIC_DRAW);
-    // Each marked face takes the colour of its worst finding.
-    const worst = new Map();
-    marks.forEach((m, i) => {
-      const sev = findings[i]?.severity ?? "note";
-      for (const id of m.faces) if ((RANK[sev] ?? 0) > (RANK[worst.get(id)] ?? 0)) worst.set(id, sev);
-    });
-    base = new Map([...worst].map(([id, sev]) => [id, COLOURS[sev] ?? COLOURS.note]));
-    highlight(null);
+    chosen = null;
+    setKinds(new Map());
   }
 
-  // Shows the faces of one finding (null: the colours of all findings). Faces without a mark
-  // are see-through while any face is marked.
+  // kinds: face id -> kind of finding (the shown kinds only, list.js faceKinds). Each such face
+  // takes the colour of its kind; a face of no shown kind has no colour.
+  function setKinds(kinds) {
+    base = new Map([...kinds].map(([id, kind]) => [id, COLOURS[kind] ?? COLOURS.note]));
+    // For the smoke test: the kinds that colour a face.
+    canvas.dataset.kinds = [...new Set(kinds.values())].sort().join(" ");
+    repaint();
+  }
+
+  // Marks the faces of the chosen finding in yellow (null: none). The other coloured faces keep
+  // their colours.
   function highlight(ids) {
-    const set = ids ? new Set(ids) : null;
-    canvas.dataset.selected = String(set ? set.size : 0);
-    const other = (set ? set.size : base.size) > 0 ? [...COLOURS.base, SEE_THROUGH] : COLOURS.base;
-    if (!set) return paint((id) => base.get(id) ?? other);
-    paint((id) => (set.has(id) ? COLOURS.selected : [...COLOURS.dim, SEE_THROUGH]));
+    chosen = ids && ids.length ? new Set(ids) : null;
+    repaint();
+  }
+
+  // Faces without a colour are see-through while any face has one.
+  function repaint() {
+    const set = chosen ?? new Set();
+    canvas.dataset.selected = String(set.size);
+    canvas.dataset.coloured = String([...base.keys()].filter((id) => !set.has(id)).length);
+    const other = set.size + base.size > 0 ? [...COLOURS.base, SEE_THROUGH] : COLOURS.base;
+    paint((id) => (set.has(id) ? COLOURS.selected : (base.get(id) ?? other)));
   }
 
   let drag = null;
@@ -246,5 +254,8 @@ export function createView(canvas) {
   });
   window.addEventListener("resize", draw);
 
-  return { setPart, highlight, draw };
+  // A resize of the canvas by the page layout (narrow and wide screens) redraws it.
+  if (typeof ResizeObserver === "function") new ResizeObserver(() => draw()).observe(canvas);
+
+  return { setPart, setKinds, highlight, draw };
 }

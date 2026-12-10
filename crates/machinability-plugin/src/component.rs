@@ -75,8 +75,8 @@ fn rate(params: &Value) -> Result<Value, PluginError> {
         options::dialog_values(params)
     };
     let s = options::settings(&values).map_err(|e| invalid("params", e))?;
-    if !options::is_panel_event(params) {
-        user_storage::set("settings", &values.to_string())?;
+    if let Some(save) = options::settings_to_save(params) {
+        user_storage::set("settings", &save.to_string())?;
     }
     control::progress(0.05, "reading the bodies");
     let bodies = bodies()?;
@@ -86,14 +86,22 @@ fn rate(params: &Value) -> Result<Value, PluginError> {
         ));
     }
     control::progress(0.1, "exporting the design to STEP");
-    let path = format!("grant:{}/{}", crate::WORK_GRANT, crate::STEP_FILE);
+    let path = format!("grant:{}", crate::manifest::step_file());
     run("file.export_step", &json!({ "path": path }))?;
     let text = step_text(files::read_file(crate::WORK_GRANT, crate::STEP_FILE)?);
     control::progress(0.2, "naming the faces");
+    // Naming is best effort: a body SolidCraft cannot list leaves its faces as `face <n>` and
+    // the rating stands; the log says why.
     let model_faces: Vec<Value> = bodies
         .iter()
         .take(crate::MAX_NAMED_BODIES)
-        .map(|b| run("model.faces", &json!({ "body": b })).unwrap_or(Value::Null))
+        .map(|b| {
+            run("model.faces", &json!({ "body": b })).unwrap_or_else(|e| {
+                let why = format!("machinability: model.faces of {b} failed ({e:?}); its faces are numbered, not named");
+                log::log(log::Level::Warn, &why);
+                Value::Null
+            })
+        })
         .collect();
     control::progress(0.3, "checking the part");
     let rated = crate::rate(&text, &s, &bodies, &model_faces).map_err(PluginError::Unsupported)?;
@@ -226,8 +234,8 @@ fn changed(params: &Value) -> Result<Value, PluginError> {
     let Some(rated) = stored("rated")? else {
         return Ok(json!({"rated": false}));
     };
-    let now = match params.get("design") {
-        Some(d) => d.clone(),
+    let now = match options::event_design(params) {
+        Some(d) => d,
         None => serde_json::from_str(&design_state::get_token()?).unwrap_or(Value::Null),
     };
     let (reply, text) = crate::fix::freshness(&rated, &now);

@@ -1,7 +1,9 @@
 //! The dialog's values become the CLI's settings, with the CLI's defaults and checks.
 
 use machinability::Settings;
-use machinability_plugin::options::{dialog_values, is_panel_event, settings};
+use machinability_plugin::options::{
+    dialog_values, event_design, is_panel_event, settings, settings_to_save,
+};
 use machinability_plugin::report::{Cell, status};
 use serde_json::json;
 
@@ -57,6 +59,35 @@ fn a_panel_click_is_not_dialog_values() {
         &json!({"material": "brass-360", "stock_x": 0, "extra": 1, "travel_y": null}),
     );
     assert_eq!(v, json!({"material": "brass-360", "stock_x": 0}));
+}
+
+/// A call with no settings (a script's `{}`) and a panel click keep the saved settings; a
+/// dialog's values replace them.
+#[test]
+fn only_dialog_values_are_saved() {
+    assert_eq!(settings_to_save(&json!({})), None);
+    assert_eq!(
+        settings_to_save(&json!({"extra": 1, "material": null})),
+        None
+    );
+    assert_eq!(
+        settings_to_save(&json!({"panel": "machinability", "material": "brass-360"})),
+        None
+    );
+    assert_eq!(
+        settings_to_save(&json!({"material": "brass-360", "stock_x": 0})),
+        Some(json!({"material": "brass-360", "stock_x": 0}))
+    );
+}
+
+/// A `design.changed` event with no token, or a `null` one, is not a token: the plugin then asks
+/// the host for the current one instead of calling every rating stale.
+#[test]
+fn a_null_design_is_no_token() {
+    assert_eq!(event_design(&json!({})), None);
+    assert_eq!(event_design(&json!({"design": null})), None);
+    let t = json!({"document_id": "d", "revision": "r:1"});
+    assert_eq!(event_design(&json!({ "design": t.clone() })), Some(t));
 }
 
 #[test]
