@@ -140,15 +140,15 @@ and table-table tests, against a sparse read-only CamCraft checkout. The pose
 budget is in `catalog.toml` (400 000 per case); `check::plan` coarsens the
 sampling to fit and reports the factor.
 
-**Why.** CamCraftLabs#95 item 6 asks for a bounded lane. The lane has the same
-shape of triggers as the other lanes (schedule, dispatch, pull-request paths),
-but it is a new workflow, so its triggers are new triggers of this repository.
+**Why.** CamCraftLabs#95 item 6 asks for a bounded lane. This workflow adds a
+`schedule` and a `pull_request` trigger that the owner has not yet approved.
 
 **Open: the maintainer's approval.** The Notes of
 [CamCraftLabs#95](https://github.com/mkinney/CamCraftLabs/issues/95) state
-that item 6 needs the maintainer's approval for a new Actions trigger. That
-approval covers this lane's triggers whatever their type. No approval is
-recorded on the issue or on PR #130 yet, and this file does not record one.
+that item 6 needs the maintainer's approval for a new Actions trigger. Our
+reading (not a statement of #95) is that this covers both of the lane's new
+triggers. No approval is recorded on the issue or on PRs #130, #160 or #165
+yet, and this file does not record one.
 The lane runs as merged in PR #130. The maintainer either approves the
 `schedule` and `pull_request` triggers (a link to that comment then belongs
 here), or asks for the lane to keep only `workflow_dispatch`.
