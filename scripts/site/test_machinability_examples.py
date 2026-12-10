@@ -49,9 +49,16 @@ def score_part(page: str) -> str:
 
 
 class PartListTests(unittest.TestCase):
-    def test_the_parts_are_the_ten_designs(self):
+    def test_the_parts_are_the_designs(self):
+        # Ten when #256 was written; slot_plate (CamCraftLabs#264) made it eleven.
         self.assertEqual(sorted(NAMES), mx.design_names())
-        self.assertEqual(len(NAMES), 10)
+        self.assertEqual(len(NAMES), 11)
+        self.assertIn("slot_plate", NAMES)
+
+    def test_the_page_and_docs_give_no_fixed_part_count(self):
+        # A fixed count went stale when a design was added; the index counts its rows.
+        self.assertNotIn("10 SolidCraft", WEB.read_text(encoding="utf-8"))
+        self.assertNotIn("ten SolidCraft", DOCS.read_text(encoding="utf-8"))
 
     def test_every_part_has_stored_output_and_expected_findings(self):
         for n in NAMES:
@@ -134,13 +141,17 @@ class WebPageNoteTests(unittest.TestCase):
         slugs = {re.sub(r"[^a-z0-9 -]", "", h.lower()).replace(" ", "-") for h in headings}
         self.assertIn(m.group(1), slugs)
 
-    def test_fixes_and_thread_data_are_coming_until_they_work(self):
+    def test_thread_data_is_coming_until_it_works(self):
         # Owner: state (1) and (3) as working only once CamCraftLabs#264 and the design reader do them.
+        # CamCraftLabs#264 (PR #287) does (1) in the CLI and MCP; (3) is still coming.
         coming = self.note[self.note.index("Coming:"):]
-        self.assertIn("rounding sharp corners", coming)
+        works = self.note[: self.note.index("Coming:")]
         self.assertIn("thread and hole data", coming)
-        self.assertIn("keeps its parameters", self.note[: self.note.index("Coming:")])
-        self.assertIn("**Fixes as real features (coming).**", self.docs)
+        self.assertNotIn("rounding sharp corners", coming)
+        self.assertIn("keeps its parameters", works)
+        self.assertIn("rounding sharp corners", works)
+        self.assertIn("**Fixes as real features (works now).**", self.docs)
+        self.assertNotIn("CamCraftLabs#264 is in review", self.docs)
         self.assertIn("**Thread and hole data from the design (coming).**", self.docs)
         self.assertIn("**Parameters (works now).**", self.docs)
 

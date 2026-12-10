@@ -49,6 +49,11 @@ PARTS = (
     ("three_setups", "Features on three sides: the part has to be clamped three times (+Z, -Y, +X)."),
     ("small_features", "Engraving 0.6 mm wide: grooves narrower than the smallest tool."),
     ("thin_tube", "A tube with a 0.5 mm wall, 20 mm high: a round wall too thin to cut."),
+    (
+        "slot_plate",
+        "A 4 mm plate with 18 through-slots and square corners: 72 sharp inside corners for Apply fix, "
+        "and the plate is a thin wall on its side.",
+    ),
 )
 
 SVG_NS = 'xmlns="http://www.w3.org/2000/svg"'

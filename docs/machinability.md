@@ -59,7 +59,7 @@ No container is needed: a Rust STEP reader (`monstertruck-io`) and our own face 
 
 ### Example reports
 
-The report pages of the ten SolidCraft test parts are at <https://craftydevs.org/camcraft/labs/machinability/examples/> (CamCraftLabs#256): an index with each part's score, verdict, finding count and what it is meant to show, and one page per part made with `machinability render <part> --page` (score, the two pictures, setups, findings with their fixes and sources). The machinability page links them.
+The report pages of the SolidCraft test parts (the table below) are at <https://craftydevs.org/camcraft/labs/machinability/examples/> (CamCraftLabs#256): an index with each part's score, verdict, finding count and what it is meant to show, and one page per part made with `machinability render <part> --page` (score, the two pictures, setups, findings with their fixes and sources). The machinability page links them.
 
 `scripts/site/machinability_examples.py` writes them, and `scripts/site/build.sh` runs it on every site build with the CLI of that commit, so the pages follow the rules; they are deployed with the machinability folder (`labs-site.yml`). The site build reads each part from the stored output of its design (`data/machinability/solidcraft/<name>.brep.json`), so CI needs no SolidCraft; `--from-designs` reads the designs (`tools/solidcraft-parts/designs/<name>.sc`) through SolidCraft headless instead:
 
@@ -76,7 +76,7 @@ The tests (`scripts/site/test_machinability_examples.py`) build the pages with t
 
 A STEP file is the dead shape of a part; a SolidCraft design (`.sc` or `.solidcraft`) is the part as it was built. The page says this next to its file input, in short:
 
-1. **Fixes as real features (coming).** A fix such as rounding sharp inside corners (CamCraftLabs#264) can be made as a real SolidCraft feature, and you get back a changed design that you can still edit and undo. From a STEP file only the dead shape can be changed, and a fix that cannot be made exactly on it may be refused. Not working yet: CamCraftLabs#264 is in review.
+1. **Fixes as real features (works now).** A fix such as rounding sharp inside corners (CamCraftLabs#264) is made as a real SolidCraft feature, and you get back a changed design that you can still edit and undo. From a STEP file only the dead shape can be changed, and a fix that cannot be made exactly on it may be refused. The command-line tool (`machinability fix part.sc`) and the MCP tool `apply_fix` do this now (see [Apply fix](#apply-fix)); the browser page reads STEP only.
 2. **Parameters (works now).** The design keeps its parameters, so you can change a size and check again. The command-line tool and the MCP server read designs now, through SolidCraft headless (above); the browser page reads STEP only.
 3. **Thread and hole data from the design (coming).** Today threads are named by hand (`--thread`, or the threads box of the page), because a STEP file carries none. Not working yet: the design is read only as its STEP shape.
 

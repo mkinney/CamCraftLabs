@@ -12,15 +12,15 @@
 <main>
 <h1>machinability</h1>
 <p class="lead">Drop a STEP file of a part. The page rates how easy the part is to make on a 3-axis mill, lists each problem with the reason, its source and possible fixes, and marks the faces in a 3D view.</p>
-<p class="examples">See it first on the <a href="examples/">example reports of the 10 SolidCraft test parts</a>: score, pictures, setups and each finding with its fixes and sources.</p>
+<p class="examples">See it first on the <a href="examples/">example reports of the SolidCraft test parts</a>: score, pictures, setups and each finding with its fixes and sources.</p>
 <p class="privacy"><strong>Your file stays on your computer.</strong> The STEP reader and the checks run in this page as WebAssembly. Nothing is uploaded, and the page has no tracking and no cookies.</p>
 
 <section>
 <div id="drop" class="drop">
 <label for="file">Drop a STEP file anywhere on this page, or choose one</label>
 <input id="file" type="file" accept=".step,.stp,.STEP,.STP">
-<p id="sc-note" class="sc-note">Have a SolidCraft design (.sc or .solidcraft)? It keeps its parameters, so you can change a size and check again; the command-line tool reads designs now, this page reads STEP only.
-Coming: fixes such as rounding sharp corners made as real SolidCraft features, giving back a design you can still edit and undo (a STEP file is a dead shape: a fix that cannot be made exactly on it may be refused), and thread and hole data taken from the design instead of typed in.
+<p id="sc-note" class="sc-note">Have a SolidCraft design (.sc or .solidcraft)? It keeps its parameters, so you can change a size and check again, and the command-line tool makes fixes such as rounding sharp corners as real SolidCraft features, giving back a design you can still edit and undo (a STEP file is a dead shape: a fix that cannot be made exactly on it may be refused). This page reads STEP only.
+Coming: thread and hole data taken from the design instead of typed in.
 <a href="https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#why-a-solidcraft-design-rather-than-a-step-file" rel="noopener noreferrer">More</a></p>
 </div>
 <div class="settings">
