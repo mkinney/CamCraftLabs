@@ -201,20 +201,43 @@ fn lines(a: &Analysis) -> Vec<Line> {
 }
 
 /// Compares the findings before and after. Face numbers change with the new faces, so a finding
-/// is the same when its rule is the same and its point lies within `near` mm (the fillet moves a
-/// corner's point by about the radius).
+/// may be the same when its rule is the same and its point lies within `near` mm (the fillet
+/// moves a corner's point by about the radius), or, for a rule the fix does not change, when its
+/// text is the same (a face-wide finding whose marker point the fillet moved). Each finding
+/// pairs with at most one other, nearest pairs first, so a corner left alone keeps its own
+/// finding and cannot also stand for a rounded neighbour.
 pub fn compare(before: &Analysis, after: &Analysis, targets: &[Target], r: f64) -> Outcome {
     let near = 2.0 * r + 0.5;
     let (b, a) = (lines(before), lines(after));
-    let same = |x: &Line, y: &Line| x.rule_id == y.rule_id && len(sub(x.at, y.at)) < near;
-    let (kept, gone): (Vec<Line>, Vec<Line>) = b
-        .iter()
-        .cloned()
-        .partition(|x| a.iter().any(|y| same(x, y)));
+    let mut pairs: Vec<(f64, usize, usize)> = Vec::new();
+    for (i, x) in b.iter().enumerate() {
+        for (j, y) in a.iter().enumerate() {
+            if x.rule_id != y.rule_id {
+                continue;
+            }
+            let d = len(sub(x.at, y.at));
+            if d < near || (x.rule_id != SHARP_CORNER && x.what == y.what) {
+                pairs.push((d, i, j));
+            }
+        }
+    }
+    pairs.sort_by(|p, q| p.0.total_cmp(&q.0));
+    let (mut in_b, mut in_a) = (vec![false; b.len()], vec![false; a.len()]);
+    for (_, i, j) in pairs {
+        if !in_b[i] && !in_a[j] {
+            in_b[i] = true;
+            in_a[j] = true;
+        }
+    }
+    let (mut kept, mut gone) = (Vec::new(), Vec::new());
+    for (x, paired) in b.into_iter().zip(&in_b) {
+        if *paired { kept.push(x) } else { gone.push(x) }
+    }
     let new = a
-        .iter()
-        .filter(|y| !b.iter().any(|x| same(x, y)))
-        .cloned()
+        .into_iter()
+        .zip(&in_a)
+        .filter(|(_, paired)| !**paired)
+        .map(|(y, _)| y)
         .collect();
     Outcome {
         rule: SHARP_CORNER.into(),
@@ -232,15 +255,16 @@ pub fn compare(before: &Analysis, after: &Analysis, targets: &[Target], r: f64) 
     }
 }
 
-/// The checks a changed part must pass before it is written: every target corner is gone, and
-/// the volume grew by the fillets within `slack` mm^3.
+/// The checks a changed part must pass before it is written: every target corner is gone (its
+/// own finding of before is not among the kept ones), and the volume grew by the fillets within
+/// `slack` mm^3.
 pub fn accept(o: &Outcome, targets: &[Target], slack: f64) -> Result<(), String> {
     let still: Vec<String> = targets
         .iter()
         .filter(|t| {
             o.kept
                 .iter()
-                .any(|k| k.rule_id == SHARP_CORNER && len(sub(k.at, t.at)) < 2.0 * o.radius + 0.5)
+                .any(|k| k.rule_id == SHARP_CORNER && len(sub(k.at, t.at)) < 1e-9)
         })
         .map(|t| t.number.to_string())
         .collect();

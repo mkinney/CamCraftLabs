@@ -141,6 +141,36 @@ fn one_finding_with_a_given_radius() {
     );
 }
 
+/// One slot-plate corner: only that corner is gone. The thin-wall finding is still there even
+/// though the fillet moves its marker point, and the neighbouring corner 4 mm away (not picked)
+/// neither hides the picked corner nor makes the fix refused (review of PR 287).
+#[test]
+fn one_slot_plate_corner_is_the_only_finding_gone() {
+    for radius in [1.3, 1.6, 1.9] {
+        let v = fix(
+            "slot_plate.step",
+            json!({ "rule": "MACH-SHARP-CORNER", "findings": [1], "radius": radius }),
+        );
+        assert_eq!(v["ok"], true, "R{radius}: {v}");
+        let o = &v["outcome"];
+        let list = |k: &str| -> Vec<String> {
+            o[k].as_array()
+                .expect("list")
+                .iter()
+                .map(|l| l["rule_id"].as_str().unwrap_or("").to_string())
+                .collect()
+        };
+        assert_eq!(list("gone"), vec!["MACH-SHARP-CORNER"], "R{radius}");
+        assert_eq!(list("new"), Vec::<String>::new(), "R{radius}");
+        assert_eq!(list("kept").len(), 72, "R{radius}");
+        assert!(
+            list("kept").iter().any(|r| r == "MACH-THIN-WALL"),
+            "R{radius}"
+        );
+        assert_eq!(rules(&v).len(), 72, "R{radius}");
+    }
+}
+
 #[test]
 fn the_fix_refuses_what_it_cannot_do_exactly() {
     let cases = [
