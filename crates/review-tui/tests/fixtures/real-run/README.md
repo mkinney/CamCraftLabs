@@ -14,7 +14,8 @@ as it is and the new cards go here.
 - CamCraft's own render pairs (`images/*.png`) are beside the card, they are
   PNG files, and at least one is a picture, not the blank stand-in;
 - `v` places inline images for the kitty protocol (kitty, WezTerm) and for
-  the iTerm2 protocol, and shows the block plot when the terminal has none;
+  the iTerm2 protocol - the plot PNGs and CamCraft's own render pairs - and
+  shows the block plot when the terminal has none;
 - the `cl-check` entry ran (pass or fail) and at least one case ran a check:
   not `not-run`, and not a report in which every case stopped with an error.
 
@@ -70,12 +71,12 @@ with you. A session that runs it needs permission for that one command
 4. Stop the containers: `pilot/clcheck/containers.sh down <ssh-host or ->`.
 5. Look at the cards in each terminal: `review-tui <out-dir>/cards`, press
    `v` on each card. In kitty, WezTerm and iTerm2 the before and after
-   toolpath plots (`plots/*.png`) show as inline images; in a terminal
-   without a protocol (for example `REVIEW_TUI_IMAGES=off`, or inside tmux)
-   the block plot shows. CamCraft's render pairs (`images/*.png`) are not
-   drawn in the view: it lists them by name under the plot ("CamCraft
-   render, stock after each changed operation"), to open with an image
-   viewer.
+   toolpath plots (`plots/*.png`) and CamCraft's render pairs
+   (`images/*.png`) show as inline images under them; in a terminal without
+   a protocol (for example `REVIEW_TUI_IMAGES=off`, or inside tmux) the
+   block plot shows, with the render pairs listed by name under it
+   ("CamCraft render, stock after each changed operation"), to open with an
+   image viewer.
 6. Copy the cards here and run the test:
 
    ```sh

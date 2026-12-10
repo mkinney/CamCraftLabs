@@ -5,9 +5,9 @@
 //!
 //! `accept` is what such a card must hold for the #135 items "real images"
 //! and "cl-check runs in the card": CamCraft's own render PNGs beside the
-//! card, inline images for the kitty (also WezTerm) and iTerm2 protocols with
-//! the block plot where there is none, and a cl-check entry that ran at least
-//! one check. The synthetic cards below test `accept` itself; the committed
+//! card, inline images for the kitty (also WezTerm) and iTerm2 protocols -
+//! the render pairs placed inline, not only listed - with the block plot
+//! where there is none, and a cl-check entry that ran at least one check. The synthetic cards below test `accept` itself; the committed
 //! set is held to it card by card. What no test can do is the look in the
 //! three terminals: the README of the set records that.
 
@@ -93,6 +93,17 @@ fn accept(e: &Entry) -> Result<(), String> {
         }
         for i in &v.images {
             is_png(&i.file)?;
+        }
+        // CamCraft's own render pairs are placed inline, not only listed
+        // (CamCraftLabs#135).
+        if !v
+            .images
+            .iter()
+            .any(|i| i.file.to_string_lossy().contains("images/"))
+        {
+            return Err(format!(
+                "#{pr}: the CamCraft render pair is not placed inline for {proto:?}"
+            ));
         }
     }
     let plain = view(e, None);

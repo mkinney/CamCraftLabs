@@ -1,10 +1,10 @@
-//! The toolpath view (CamCraftLabs#31, CamCraftLabs#182): the before and
-//! after pictures that review-card wrote (`pictures.files`, in pairs), side by
-//! side. A card with status `image` and a terminal with an image protocol
-//! get the PNG pairs as inline images; every other case gets the
-//! block-character plots. Under them, the PNG pairs of CamCraft's own render
-//! (CamCraftLabs#183) are listed by name with the card's notes: a terminal
-//! shows them with an image viewer, not in this view.
+//! The toolpath view (CamCraftLabs#31, CamCraftLabs#182, CamCraftLabs#135):
+//! the before and after pictures that review-card wrote (`pictures.files`, in
+//! pairs), side by side. A card with status `image` and a terminal with an
+//! image protocol get the PNG pairs - the plots and CamCraft's own render
+//! pairs (CamCraftLabs#183) - as inline images; every other case gets the
+//! block-character plots, with the render pairs listed by name under them
+//! and the card's notes.
 
 use std::path::PathBuf;
 
@@ -49,6 +49,35 @@ fn pairs<'a>(e: &'a Entry, ext: &str) -> Vec<&'a [String]> {
     }
 }
 
+/// The render pairs (`images/....png`) of `pictures.files`: CamCraft's own
+/// render (CamCraftLabs#183) after the plot pairs, in the same order.
+fn render_pairs(e: &Entry) -> Vec<&[String]> {
+    let files = &e.card.pictures.files;
+    let is = |f: &String| f.starts_with("images/") && f.ends_with(".png");
+    match files.iter().position(is) {
+        Some(s) => {
+            let n = files[s..].iter().take_while(|f| is(f)).count();
+            files[s..s + n].chunks(2).collect()
+        }
+        None => Vec::new(),
+    }
+}
+
+/// The title of a render pair: the case path and the operation, from the
+/// file name `images/<case>__<n>-<operation>.before.png`. The operation is
+/// the key with its spaces and punctuation replaced by `_` (review-card's
+/// `file_part`), so it reads as the key did before the file name did.
+fn render_title(file: &str) -> String {
+    let stem = file
+        .strip_prefix("images/")
+        .and_then(|s| s.strip_suffix(".before.png"))
+        .unwrap_or(file);
+    match stem.rsplit_once("__") {
+        Some((case, op)) => format!("{} {op}", case.replace("__", "/")),
+        None => stem.to_string(),
+    }
+}
+
 /// The changed, added and removed programs, in card order: the plot pairs
 /// follow them.
 fn programs(e: &Entry) -> Vec<&str> {
@@ -74,7 +103,11 @@ fn header() -> String {
 /// has PNG pairs (status `image`), else the block plot.
 pub fn view(e: &Entry, protocol: Option<Protocol>) -> View {
     let png = pairs(e, ".png");
-    if protocol.is_none() || e.card.pictures.status != STATUS || png.is_empty() {
+    let renders = render_pairs(e);
+    if protocol.is_none()
+        || e.card.pictures.status != STATUS
+        || (png.is_empty() && renders.is_empty())
+    {
         return View {
             lines: plot_lines(e),
             images: Vec::new(),
@@ -103,12 +136,52 @@ pub fn view(e: &Entry, protocol: Option<Protocol>) -> View {
         v.lines
             .extend(std::iter::repeat_n(String::new(), CELLS.1 + 1));
     }
-    v.lines.push(
-        "Feed moves in XY only, one scale for both sides; rapids, Z and offsets are not drawn."
-            .to_string(),
-    );
-    render_lines(e, &mut v.lines);
+    if !png.is_empty() {
+        v.lines.push(
+            "Feed moves in XY only, one scale for both sides; rapids, Z and offsets are not drawn."
+                .to_string(),
+        );
+    }
+    render_images(e, &mut v, cols, rows);
     v
+}
+
+/// The PNG pairs of CamCraft's own render (CamCraftLabs#183) as inline
+/// images under the plots, with the card's notes on them (CamCraftLabs#135).
+fn render_images(e: &Entry, v: &mut View, cols: u16, rows: u16) {
+    let renders = render_pairs(e);
+    let notes = &e.card.pictures.notes;
+    if renders.is_empty() && notes.is_empty() {
+        return;
+    }
+    v.lines.push(String::new());
+    v.lines.push(format!(
+        "CamCraft render, stock after each changed operation: {} pair(s)",
+        renders.len()
+    ));
+    for pair in renders.iter() {
+        let [before, after] = pair else {
+            v.lines.push(format!("(unpaired image file: {})", pair[0]));
+            continue;
+        };
+        v.lines.push(format!("=== {}", render_title(before)));
+        v.lines.push(header());
+        let line = v.lines.len();
+        for (col, f) in [(0, before), (cols + 3, after)] {
+            v.images.push(Placement {
+                line,
+                col,
+                cols,
+                rows,
+                file: e.dir.join(f),
+            });
+        }
+        v.lines
+            .extend(std::iter::repeat_n(String::new(), CELLS.1 + 1));
+    }
+    for n in notes {
+        v.lines.push(format!("  note: {n}"));
+    }
 }
 
 /// Lines of the block plot view: for each changed program, its path and the

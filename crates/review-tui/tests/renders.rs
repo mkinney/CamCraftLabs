@@ -135,8 +135,10 @@ fn both() -> (Renders, Renders) {
 #[test]
 fn plot_pngs_and_render_pairs_in_one_card_stay_apart() {
     // review-card build adds the plot PNGs (CamCraftLabs#182) and then the
-    // render pairs (CamCraftLabs#183): the inline images are the plot pair
-    // only, and the render pair is listed by name under them.
+    // render pairs (CamCraftLabs#183): with a protocol the inline images
+    // are the plot pair and then the render pair, each under its own title
+    // (CamCraftLabs#135); without one, the block plot, then the render pair
+    // listed by name.
     let dir = card("both", true, Some(both()));
     let (entries, _) = load(&dir).expect("load");
     let e = &entries[0];
@@ -147,20 +149,95 @@ fn plot_pngs_and_render_pairs_in_one_card_stay_apart() {
         "{f:?}"
     );
     let v = view(e, Some(Protocol::Kitty));
-    assert_eq!(v.images.len(), 2, "{:?}", v.images);
-    for p in &v.images {
+    assert_eq!(v.images.len(), 4, "{:?}", v.images);
+    for p in &v.images[..2] {
         assert!(p.file.to_string_lossy().contains("/plots/"), "{p:?}");
+    }
+    for p in &v.images[2..] {
+        assert!(p.file.to_string_lossy().contains("/images/"), "{p:?}");
     }
     let text = v.lines.join("\n");
     assert!(!text.contains("unpaired"), "{text}");
-    assert_eq!(text.matches("=== ").count(), 1, "{text}");
+    assert_eq!(text.matches("=== ").count(), 2, "{text}");
     assert!(
         text.contains("CamCraft render, stock after each changed operation: 1 pair(s)"),
         "{text}"
     );
-    // without a protocol: the block plot, then the same render list
+    // The image titles carry the names; the fallback's name list is not here.
+    assert!(!text.contains("images/examples"), "{text}");
+    // without a protocol: the block plot, then the render pair by name
     let text = view(e, None).lines.join("\n");
     assert_eq!(text.matches("=== ").count(), 1, "{text}");
     assert!(text.contains("01-Slot1.before.png"), "{text}");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn the_render_pairs_show_inline_with_a_protocol() {
+    let b: Renders = [(
+        CASE.to_string(),
+        CaseRenders {
+            ops: vec![op("Face1", Some(1)), op("Slot1", Some(2))],
+            error: None,
+        },
+    )]
+    .into();
+    let h: Renders = [(
+        CASE.to_string(),
+        CaseRenders {
+            ops: vec![op("Face1", Some(1)), op("Slot1", None)],
+            error: None,
+        },
+    )]
+    .into();
+    let dir = card("inline", false, Some((b, h)));
+    let (entries, _) = load(&dir).expect("load");
+    let e = &entries[0];
+    for g in [Protocol::Kitty, Protocol::Iterm2] {
+        let v = view(e, Some(g));
+        // The one changed operation's pair, before and after, in the plots'
+        // box; the blank stand-in of the refused side is placed too.
+        assert_eq!(v.images.len(), 2, "{:?}", v.images);
+        for im in &v.images {
+            assert_eq!((im.cols, im.rows), (48, 16), "{im:?}");
+        }
+        assert!(
+            v.images[0]
+                .file
+                .to_string_lossy()
+                .ends_with("01-Slot1.before.png")
+        );
+        assert!(
+            v.images[1]
+                .file
+                .to_string_lossy()
+                .ends_with("01-Slot1.after.png")
+        );
+        assert_eq!(v.images[0].col, 0);
+        assert!(v.images[1].col > v.images[0].col);
+        let text = v.lines.join("\n");
+        assert!(
+            text.contains("=== examples/catalog/2d/slots 01-Slot1"),
+            "{text}"
+        );
+        assert!(
+            text.contains("CamCraft render, stock after each changed operation: 1 pair(s)"),
+            "{text}"
+        );
+        assert!(
+            text.contains(&format!("note: {CASE} Slot1: after: posed program")),
+            "{text}"
+        );
+        // The name list is the fallback's; the image titles carry the names.
+        assert!(!text.contains("images/examples"), "{text}");
+    }
+    // Without a protocol the pairs stay listed by name under the block plot.
+    let v = view(e, None);
+    assert!(v.images.is_empty());
+    let text = v.lines.join("\n");
+    assert!(
+        text.contains("images/examples__catalog__2d__slots__01-Slot1.before.png"),
+        "{text}"
+    );
     std::fs::remove_dir_all(&dir).unwrap();
 }
