@@ -1,0 +1,7 @@
+{
+  "note": "CamCraftLabs#232 mold test part 'rib': a plate 60 x 40 x 2 with a rib 30 long, 2 thick and 12 high along X: thicker than 0.6 and taller than 5 times the wall: MOLD-RIB twice. The same part as make_parts_plain.py.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 2, "corner": [-30, -20, 0], "name": "Plate" } },
+    { "command": "solid.box", "params": { "length": 30, "width": 2, "height": 13, "corner": [-15, -1, 1], "operation": "join", "name": "Rib" } }
+  ]
+}

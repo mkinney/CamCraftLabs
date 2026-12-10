@@ -13,6 +13,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { startServer } from "../../nclint-web/web/smoke-server.mjs";
 import { close, connect, findChrome, launch, sleep } from "./chrome.mjs";
+import { checkLayout, checkList } from "./smoke-list.mjs";
 // Test parts of the repository for the drop and choose tests (CamCraftLabs#260).
 const DATA = resolve(dirname(fileURLToPath(import.meta.url)), "../../../data/machinability");
 
@@ -121,8 +122,8 @@ async function main() {
       return {
         score: document.getElementById("score-value").textContent,
         setups: document.getElementById("setups").textContent,
-        findings: [...document.querySelectorAll("#findings li")].map((li) => li.querySelector(".rule")?.textContent),
-        viewShown: !document.getElementById("view-section").hidden,
+        findings: [...document.querySelectorAll("#findings > li")].map((li) => li.querySelector(".rule")?.textContent),
+        viewShown: !document.getElementById("workspace").hidden && !c.hidden,
         triangles: Number(c.dataset.triangles), glError: Number(c.dataset.glError),
       };
     })()`);
@@ -135,6 +136,8 @@ async function main() {
     // Choosing the finding marks its faces in the view.
     const selected = await evaluate(`(() => { document.querySelector("#findings li").click(); return Number(document.getElementById("view").dataset.selected); })()`);
     assert.ok(selected > 0, "the finding marks faces in the view");
+    await checkList(evaluate);
+    const heights = await checkLayout(api, evaluate);
 
     // Drag and drop anywhere on the page (CamCraftLabs#260): two different parts, each dropped on
     // the page body and on the drop box; each drop replaces the result of the one before.
@@ -226,6 +229,7 @@ async function main() {
 
     assert.equal(errors.length, 0, `the console must stay clean:\n  ${errors.join("\n  ")}`);
     console.log(`browser: headless; ${done}; ${page.score}; ${page.setups.split(".")[0]}; view: ${page.triangles} triangles, ${selected} face(s) marked by the first finding`);
+    console.log(`list: filters, Clear and up/down pass; view height ${heights.wide} px beside the list (1280x800), ${heights.narrow} px on top (390x800)`);
     console.log(`drops (target part: findings): ${drops.join("; ")}; not-STEP drop: message; same file chosen twice: checked twice`);
     console.log(`Apply fix: ${fixed} ${after.score}; download ${after.download}`);
     console.log("smoke test passed");

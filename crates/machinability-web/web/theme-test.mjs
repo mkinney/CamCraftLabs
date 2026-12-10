@@ -59,9 +59,19 @@ const AUDIT = `(() => {${LIB}
   const hidden = [...document.querySelectorAll("[hidden]")];
   hidden.forEach((e) => (e.hidden = false));
   const fixLines = document.getElementById("fix-lines");
+  // One legend kind turned off, so the struck-through style is measured too.
+  const off = document.querySelector('.legend button.kind[aria-pressed="true"]');
+  off?.click();
   const gone = fixLines ? fixLines.appendChild(Object.assign(document.createElement("li"), { className: "gone", textContent: "Gone: example" })) : null;
   const out = { checked: 0, worst: Infinity, fails: [] };
-  const check = (what, fg, bg, need = 4.5) => {
+  // The opacity of an element and its ancestors fades its text too.
+  const opacity = (el) => {
+    let o = 1;
+    for (let e = el; e; e = e.parentElement) o *= Number(getComputedStyle(e).opacity);
+    return o;
+  };
+  const check = (what, fg, bg, need = 4.5, el = null) => {
+    if (el) fg = [fg[0], fg[1], fg[2], fg[3] * opacity(el)];
     const r = ratio(over(fg, bg), bg);
     out.checked += 1;
     out.worst = Math.min(out.worst, r);
@@ -73,8 +83,8 @@ const AUDIT = `(() => {${LIB}
     if (s.visibility !== "visible") continue;
     const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     const field = /^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName) && e.type !== "file";
-    if (own || field) check(name(e), parse(s.color), backdrop(e));
-    if (field && e.placeholder) check(name(e) + "::placeholder", parse(getComputedStyle(e, "::placeholder").color), backdrop(e));
+    if (own || field) check(name(e), parse(s.color), backdrop(e), 4.5, e);
+    if (field && e.placeholder) check(name(e) + "::placeholder", parse(getComputedStyle(e, "::placeholder").color), backdrop(e), 4.5, e);
   }
   for (const t of document.querySelectorAll("svg text.mv-num")) {
     const dot = t.parentElement.querySelector("circle");
@@ -88,6 +98,8 @@ const AUDIT = `(() => {${LIB}
   }
   gone?.remove();
   hidden.forEach((e) => (e.hidden = true));
+  off?.click();
+  out.offKind = off ? off.getAttribute("aria-pressed") === "true" : null;
   return out;
 })()`;
 
@@ -102,7 +114,7 @@ const VIEW = `(() => {${LIB}
     const full = pal[k].map((x) => Math.round(x * 255)).concat(1);
     const dark = pal[k].map((x) => Math.round(x * 255 * floor)).concat(1);
     out.contrast[k] = Math.min(ratio(full, bg), ratio(dark, bg));
-    const sw = parse(getComputedStyle(document.querySelector(".legend .sw." + k)).backgroundColor);
+    const sw = parse(getComputedStyle(document.querySelector("#pane .sw." + k)).backgroundColor);
     out.legend[k] = sw.slice(0, 3).every((v, i) => v === full[i]);
   }
   return out;

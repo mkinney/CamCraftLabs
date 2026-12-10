@@ -140,7 +140,13 @@ button:disabled { cursor: default; opacity: 0.6; }
 table { border-collapse: collapse; margin-top: 0.5rem; }
 th, td { border: 1px solid var(--border); padding: 0.2rem 0.6rem; text-align: left; }
 canvas#view { width: 100%; height: 26rem; display: block; background: var(--view-bg); border: 1px solid var(--view-border); border-radius: 4px; touch-action: none; cursor: grab; }
-.legend { font-size: 0.9rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.5rem 0; font-size: 0.9rem; }
+.legend button { padding: 0.2rem 0.6rem; border: 1px solid var(--field-border); border-radius: 4px; background: var(--card); color: inherit; }
+/* A kind that is off: struck through in the muted text colour (not opacity, so the text keeps 4.5:1). */
+.legend button.kind[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; background: transparent; }
+.legend button.kind[aria-pressed="false"] .sw { background: transparent; outline: 1px solid var(--muted); }
+.legend button:disabled { opacity: 0.4; cursor: default; }
+.legend .sw { margin-left: 0; }
 .sw { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 2px; vertical-align: -0.1rem; margin: 0 0.25rem 0 0.6rem; border: 1px solid var(--view-bg); }
 .sw.unsafe { background: var(--sev-unsafe); }
 .sw.will_fail { background: var(--sev-will-fail); }
@@ -155,6 +161,30 @@ canvas#view { width: 100%; height: 26rem; display: block; background: var(--view
 .finding.costly { border-left-color: var(--sev-costly); }
 .finding.note { border-left-color: var(--sev-note); }
 .finding.chosen { outline: 3px solid var(--chosen-ring); }
+.head .count { font-weight: 600; }
+.places ol { margin: 0.25rem 0; padding-left: 1.5rem; }
+.place { font-size: 0.9rem; padding: 0.1rem 0.4rem; margin: 0.1rem 0; text-align: left; }
+.place.chosen { outline: 2px solid var(--chosen-ring); }
+
+/* The 3D view and the findings list (CamCraftLabs#268). Narrow screen (phone): the view sticks to
+   the top with a smaller height, and the list scrolls under it. Wide screen: the view stays on the
+   left and the list scrolls on its own on the right, so a chosen finding always shows its faces. */
+main { max-width: 84rem; }
+main > :not(.workspace), footer { max-width: 56rem; }
+.workspace[hidden], canvas#view[hidden] { display: none; }
+.pane { position: sticky; top: 0; z-index: 1; background: var(--bg); padding-bottom: 0.25rem; }
+.pane h2 { margin: 0.5rem 0 0; }
+.pane .hint { margin: 0.25rem 0 0; }
+.workspace canvas#view { height: 38vh; min-height: 11rem; }
+@media (min-width: 60rem) {
+  .workspace { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+  .pane, .list { position: sticky; top: 0; }
+  .workspace canvas#view { height: calc(100vh - 12rem); min-height: 16rem; }
+  /* The list column is one screen high; the list takes what the heading and hint leave. */
+  .list { height: 100vh; display: flex; flex-direction: column; }
+  .list h2 { margin: 0.5rem 0 0; }
+  #findings { flex: 1 1 0; min-height: 0; overflow-y: auto; margin: 0 0 0.5rem; padding-right: 0.25rem; overscroll-behavior: contain; }
+}
 .head span { margin-right: 0.6rem; }
 .head .sev { font-weight: 700; }
 .head .rule { font-family: ui-monospace, monospace; font-size: 0.9rem; }
