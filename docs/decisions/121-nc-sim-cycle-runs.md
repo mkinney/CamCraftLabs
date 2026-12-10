@@ -4,8 +4,9 @@
 `crates/nc-sim/tests/cycle_runs.rs` reads every non-sample record in
 `data/machine-runs/tormach-770mx/`, keeps the programs that `lane/nc-sim-machine/expected.toml`
 marks as air cuts, simulates each one on the 770MX machine file and compares
-`cycle_time.seconds` with the record's `cycle_time_s`. A missing estimate, a run outside
-the band or a non-positive record fails the test. A run that the simulator does not accept
+`cycle_time.seconds` with the record's `cycle_time_s`. A missing estimate, an air-cut
+record with no `cycle_time_s`, a run outside the band or a non-positive record fails the
+test. A run that the simulator does not accept
 is left to the run-record comparison, which owns accepted/refused differences. When the
 folder holds no real air-cut record, the test says that it compared nothing; it does not
 turn the two `sample = true` format examples into evidence.

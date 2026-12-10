@@ -30,7 +30,10 @@ fn air_cut_programs() -> BTreeSet<String> {
 }
 
 /// The comparison itself, kept apart from the files so its edges are tested too.
-fn cycle_difference(sim: Option<f64>, measured: f64, tolerance: f64) -> Option<String> {
+fn cycle_difference(sim: Option<f64>, measured: Option<f64>, tolerance: f64) -> Option<String> {
+    let Some(measured) = measured else {
+        return Some("the air-cut record has no cycle_time_s to compare".to_string());
+    };
     let Some(sim) = sim else {
         return Some("the simulator has no cycle time".to_string());
     };
@@ -51,10 +54,16 @@ fn cycle_difference(sim: Option<f64>, measured: f64, tolerance: f64) -> Option<S
 
 #[test]
 fn the_comparison_catches_a_missing_estimate_and_a_run_outside_the_band() {
-    assert_eq!(cycle_difference(Some(10.5), 10.0, TOLERANCE), None);
-    assert!(cycle_difference(None, 10.0, TOLERANCE).is_some());
-    assert!(cycle_difference(Some(11.2), 10.0, TOLERANCE).is_some());
-    assert!(cycle_difference(Some(10.0), 0.0, TOLERANCE).is_some());
+    assert_eq!(cycle_difference(Some(10.5), Some(10.0), TOLERANCE), None);
+    assert!(cycle_difference(None, Some(10.0), TOLERANCE).is_some());
+    assert!(cycle_difference(Some(11.2), Some(10.0), TOLERANCE).is_some());
+    assert!(cycle_difference(Some(10.0), Some(0.0), TOLERANCE).is_some());
+}
+
+#[test]
+fn a_real_air_cut_record_with_no_cycle_time_fails_instead_of_being_skipped() {
+    let why = cycle_difference(Some(10.0), None, TOLERANCE).expect("a missing time is reported");
+    assert!(why.contains("no cycle_time_s"), "{why}");
 }
 
 #[test]
@@ -81,9 +90,6 @@ fn each_real_air_cut_record_is_compared_within_the_stated_tolerance() {
         if !air.contains(&file) {
             continue;
         }
-        let Some(measured) = record.cycle_time_s else {
-            continue;
-        };
         let run = simulate(
             &std::fs::read_to_string(root().join(&record.program)).expect("program"),
             &rules,
@@ -96,7 +102,7 @@ fn each_real_air_cut_record_is_compared_within_the_stated_tolerance() {
             continue;
         }
         let estimate = cycle_time(&run, &machine);
-        if let Some(why) = cycle_difference(estimate.seconds, measured, TOLERANCE) {
+        if let Some(why) = cycle_difference(estimate.seconds, record.cycle_time_s, TOLERANCE) {
             panic!(
                 "{name}: {why}. Explain the run in its record or change a motion calibration value with this record as its source (CamCraftLabs#178)."
             );
