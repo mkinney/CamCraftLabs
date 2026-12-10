@@ -72,34 +72,111 @@ fn mid_params(s: &Surface) -> (f64, f64) {
     (mid(ur), mid(vr))
 }
 
-/// Any other surface: (u, v) by the surface's own nearest-point search.
+/// Any other surface (cone, sphere, torus, B-spline, rational B-spline, swept): (u, v) by the
+/// surface's own nearest-point search, started from a coarse search of our own when the
+/// surface's search finds nothing (a B-spline face's first boundary point has no hint).
 pub struct GenericChart<'a> {
     s: &'a Surface,
+    /// Largest distance from a boundary point to its surface (model units): the mesh tolerance,
+    /// so a boundary that the mesh would not tell from the surface is on it.
+    on: f64,
 }
 
+/// Samples each way of the coarse nearest-point search.
+const PRESEARCH: usize = 16;
+/// Most grid steps each way that the layout refines to (the grid itself is capped in mesh.rs).
+const MAX_STEPS: usize = 256;
+
 impl<'a> GenericChart<'a> {
-    pub fn new(s: &'a Surface) -> Self {
-        GenericChart { s }
+    pub fn new(s: &'a Surface, on: f64) -> Self {
+        GenericChart { s, on }
+    }
+
+    fn dist(&self, q: V, uv: (f64, f64)) -> f64 {
+        len(sub(self.point(uv.0, uv.1), q))
+    }
+
+    /// The sample of a coarse grid over the surface's parameter range nearest to `q`.
+    fn presearch(&self, q: V) -> Option<(f64, f64)> {
+        let (ur, vr) = self.s.try_range_tuple();
+        let ((u0, u1), (v0, v1)) = (ur?, vr?);
+        if ![u0, u1, v0, v1].iter().all(|x| x.is_finite()) {
+            return None;
+        }
+        let mut best: Option<((f64, f64), f64)> = None;
+        for i in 0..=PRESEARCH {
+            for j in 0..=PRESEARCH {
+                let t = |a: f64, b: f64, k: usize| a + (b - a) * k as f64 / PRESEARCH as f64;
+                let uv = (t(u0, u1, i), t(v0, v1, j));
+                let d = self.dist(q, uv);
+                if best.is_none_or(|(_, bd)| d < bd) {
+                    best = Some((uv, d));
+                }
+            }
+        }
+        best.map(|(uv, _)| uv)
+    }
+
+    /// The largest distance between the surface and the two triangles of each cell of an
+    /// `nu` x `nv` grid over the box, at the centroids of the triangles of either diagonal, and
+    /// at the middle of the cell edges along u and along v: (along u, along v, across).
+    fn cell_errors(&self, lo: (f64, f64), hi: (f64, f64), nu: usize, nv: usize) -> (f64, f64, f64) {
+        // At most 24 x 24 cells are checked, spread over the grid.
+        let pick = |n: usize| -> Vec<usize> {
+            let m = n.min(24);
+            (0..m).map(|k| k * n / m).collect()
+        };
+        let at = |i: f64, j: f64| {
+            self.point(
+                lo.0 + (hi.0 - lo.0) * i / nu as f64,
+                lo.1 + (hi.1 - lo.1) * j / nv as f64,
+            )
+        };
+        let mean = |ps: &[V]| {
+            let k = 1.0 / ps.len() as f64;
+            ps.iter().fold([0.0; 3], |a, p| {
+                [a[0] + p[0] * k, a[1] + p[1] * k, a[2] + p[2] * k]
+            })
+        };
+        let (mut eu, mut ev, mut et) = (0.0f64, 0.0f64, 0.0f64);
+        for i in pick(nu) {
+            for j in pick(nv) {
+                let (x, y) = (i as f64, j as f64);
+                let (p00, p10, p01, p11) = (
+                    at(x, y),
+                    at(x + 1.0, y),
+                    at(x, y + 1.0),
+                    at(x + 1.0, y + 1.0),
+                );
+                eu = eu.max(len(sub(at(x + 0.5, y), mean(&[p00, p10]))));
+                ev = ev.max(len(sub(at(x, y + 0.5), mean(&[p00, p01]))));
+                let third = 1.0 / 3.0;
+                for (c, tri) in [
+                    ((third, third), [p00, p10, p01]),
+                    ((2.0 * third, 2.0 * third), [p11, p01, p10]),
+                    ((2.0 * third, third), [p00, p10, p11]),
+                    ((third, 2.0 * third), [p00, p11, p01]),
+                ] {
+                    et = et.max(len(sub(at(x + c.0, y + c.1), mean(&tri))));
+                }
+            }
+        }
+        (eu, ev, et)
     }
 }
 
 impl Chart for GenericChart<'_> {
     fn uv(&self, q: V, hint: Option<(f64, f64)>) -> Option<(f64, f64)> {
         let pt = Point3::from(q);
-        let found = SearchNearestParameter::<SurfaceParameter>::search_nearest_parameter(
-            self.s, pt, hint, 100,
-        );
-        if found.is_some() {
-            return found;
+        let search = |h: Option<(f64, f64)>| {
+            SearchNearestParameter::<SurfaceParameter>::search_nearest_parameter(self.s, pt, h, 100)
+        };
+        let near = |uv: Option<(f64, f64)>| uv.filter(|uv| self.dist(q, *uv) <= self.on);
+        if let Some(uv) = near(search(hint)) {
+            return Some(uv);
         }
-        let (ur, vr) = self.s.try_range_tuple();
-        let (ur, vr) = (ur?, vr?);
-        SearchNearestParameter::<SurfaceParameter>::search_nearest_parameter(
-            self.s,
-            pt,
-            (ur, vr),
-            100,
-        )
+        let start = self.presearch(q)?;
+        near(search(Some(start))).or_else(|| near(Some(start)))
     }
     fn point(&self, u: f64, v: f64) -> V {
         p(self.s.subs(u, v))
@@ -116,8 +193,35 @@ impl Chart for GenericChart<'_> {
         let sv = len(w(self.s.vder(uc, vc))).max(1e-9);
         let along =
             |f: &dyn Fn(f64) -> V| -> Vec<V> { (0..=64).map(|i| f(i as f64 / 64.0)).collect() };
-        let nu = steps_for(&along(&|t| self.point(lo.0 + (hi.0 - lo.0) * t, vc)), tol);
-        let nv = steps_for(&along(&|t| self.point(uc, lo.1 + (hi.1 - lo.1) * t)), tol);
+        // The turn and chord of five lines each way (a B-spline bends differently across it).
+        let (mut nu, mut nv) = (1, 1);
+        for k in 0..=4 {
+            let f = k as f64 / 4.0;
+            let (u, v) = (lo.0 + (hi.0 - lo.0) * f, lo.1 + (hi.1 - lo.1) * f);
+            nu = nu.max(steps_for(
+                &along(&|t| self.point(lo.0 + (hi.0 - lo.0) * t, v)),
+                tol,
+            ));
+            nv = nv.max(steps_for(
+                &along(&|t| self.point(u, lo.1 + (hi.1 - lo.1) * t)),
+                tol,
+            ));
+        }
+        // Then finer until the triangles of every cell are within `tol` of the surface: a
+        // twisted face (a saddle, a loft between turned sections) has straight lines both
+        // ways and still bends between them.
+        for _ in 0..8 {
+            let (eu, ev, et) = self.cell_errors(lo, hi, nu, nv);
+            if eu <= tol && ev <= tol && et <= tol {
+                break;
+            }
+            if eu > tol || et > tol {
+                nu = (nu * 2).min(MAX_STEPS);
+            }
+            if ev > tol || et > tol {
+                nv = (nv * 2).min(MAX_STEPS);
+            }
+        }
         let step = |n: usize, span: f64| (n > 1).then(|| span / n as f64);
         Layout {
             su,

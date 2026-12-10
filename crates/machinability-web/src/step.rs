@@ -4,7 +4,9 @@
 //! crate (Apache-2.0); the faces are meshed by our own mesher (mesh.rs).
 
 use crate::chart::{GenericChart, cylinder_chart, plane_chart};
+// B-spline, rational B-spline and swept faces go through the generic chart (CamCraftLabs#258).
 use crate::mesh::{self, Chart};
+use crate::surfaces::{surface_kind, surface_name, unread_surface};
 use machinability::brep::{Brep, Edge, Face};
 use machinability::geom::{V, add, cross, dot, len, scale, sub, unit};
 use monstertruck_io::step::load::Table;
@@ -99,6 +101,11 @@ pub fn read(text: &str) -> Result<Brep, String> {
                 .into(),
         );
     }
+    // A face on a surface kind that the reader does not take is named with its kind, before
+    // the conversion fails on it with a bare lookup error.
+    if let Some(e) = unread_surface(text) {
+        return Err(e);
+    }
     let table = Table::from_step(text).map_err(|e| format!("the STEP file cannot be read: {e}"))?;
     let mut ids: Vec<u64> = table.shell.keys().copied().collect();
     ids.sort_unstable();
@@ -145,26 +152,16 @@ fn add_shell(b: &mut Brep, cs: &Shell, k: f64) -> Result<(), String> {
         let id = base + i;
         let loops = face_loops(&f.boundaries, &polylines);
         let sign = if f.orientation { 1.0 } else { -1.0 };
-        let (kind, chart): (&str, Box<dyn Chart + '_>) = match &f.surface {
-            Surface::ElementarySurface(ElementarySurface::Plane(pl)) => {
-                ("plane", Box::new(plane_chart(pl)))
-            }
+        let kind = surface_kind(&f.surface);
+        let chart: Box<dyn Chart + '_> = match &f.surface {
+            Surface::ElementarySurface(ElementarySurface::Plane(pl)) => Box::new(plane_chart(pl)),
             Surface::ElementarySurface(ElementarySurface::CylindricalSurface(c)) => {
-                ("cylinder", Box::new(cylinder_chart(c, &f.surface)?))
+                Box::new(cylinder_chart(c, &f.surface)?)
             }
-            Surface::ElementarySurface(ElementarySurface::ConicalSurface(_)) => {
-                ("cone", Box::new(GenericChart::new(&f.surface)))
-            }
-            Surface::ElementarySurface(ElementarySurface::Sphere(_)) => {
-                ("sphere", Box::new(GenericChart::new(&f.surface)))
-            }
-            Surface::ElementarySurface(ElementarySurface::ToroidalSurface(_)) => {
-                ("torus", Box::new(GenericChart::new(&f.surface)))
-            }
-            _ => ("other", Box::new(GenericChart::new(&f.surface))),
+            _ => Box::new(GenericChart::new(&f.surface, tol)),
         };
         let m = mesh::mesh_face(chart.as_ref(), &loops, sign, tol)
-            .map_err(|e| format!("face {id} ({kind}): {e}"))?;
+            .map_err(|e| format!("face {id} ({}): {e}", surface_name(&f.surface)))?;
         let vertices: Vec<V> = m.vertices.iter().map(|v| scale(*v, k)).collect();
         let mut face = Face {
             id,

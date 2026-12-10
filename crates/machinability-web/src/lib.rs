@@ -9,5 +9,7 @@ pub mod chart;
 pub mod mesh;
 pub mod report;
 pub mod step;
+pub mod surfaces;
+pub mod uvloop;
 
 pub use report::analyze_json;
