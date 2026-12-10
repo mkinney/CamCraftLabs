@@ -13,6 +13,7 @@ pub mod cyl;
 pub mod fix;
 pub mod geom;
 pub mod holes;
+pub mod machines;
 pub mod material;
 pub mod mcp;
 pub mod mcp_fix;

@@ -12,7 +12,7 @@ const CSS: &str = "body{font-family:sans-serif;max-width:1000px;margin:1.5em aut
 h1{font-size:1.4em}.score{font-size:2.2em;font-weight:bold}.pics{display:flex;flex-wrap:wrap;gap:8px}\
 .pics svg{max-width:100%;height:auto;border:1px solid #ccc}li.f{margin:0 0 1.2em 0;list-style:none;padding-left:.6em;border-left:6px solid #888}\
 .n{display:inline-block;min-width:1.6em;text-align:center;color:#fff;border-radius:1em;font-weight:bold;margin-right:.4em}\
-.sev{font-weight:bold}ul.fix{margin:.2em 0}.dim{color:#555;font-size:.9em}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:2px 8px;text-align:left}";
+.sev{font-weight:bold}.fix{margin:.2em 0}.dim{color:#555;font-size:.9em}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:2px 8px;text-align:left}";
 
 pub fn html(brep: &Brep, a: &Analysis) -> String {
     let mut s = String::new();

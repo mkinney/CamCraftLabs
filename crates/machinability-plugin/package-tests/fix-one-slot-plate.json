@@ -1,0 +1,11 @@
+{
+  "entry": "fix",
+  "description": "Apply fix on one finding of the slot plate: only that corner is rounded and only its finding is gone; the design grew by one fillet (1/72 of the growth of the stored fixed slot plate, 34944 + 104.451006 / 72).",
+  "design": "slot_plate.sc",
+  "params": {"finding": 1, "directions": "6", "tool_min_radius": 1},
+  "expect": {
+    "reply": {"result": {"corners": 1, "gone_count": 1, "kept_count": 72, "new_count": 0}},
+    "model": {"body_count": 1, "total": {"volume_mm3": 34945.45070841543}},
+    "tolerance": 0.00001
+  }
+}

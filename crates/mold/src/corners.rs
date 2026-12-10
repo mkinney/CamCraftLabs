@@ -1,0 +1,87 @@
+//! Inside corners (MOLD-CORNER): sharp inside edges, joined into one finding where they meet,
+//! and inside radii (concave arcs that do not go round) below the limit.
+//! Provenance: our own geometry; the limits are in data/mold/rules.json.
+
+use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::rules::Rules;
+use crate::sample::dist;
+use crate::topo::{cluster, is_concave, is_sharp, middle, pair};
+use machinability::brep::{Brep, Edge};
+use machinability::cyl;
+use std::collections::BTreeSet;
+
+/// The smallest inside radius for a nominal wall (none known: the absolute minimum).
+pub fn radius_limit(rules: &Rules, nominal: Option<f64>) -> Result<f64, String> {
+    let ratio = rules.limit("MOLD-CORNER", "inside_ratio")?;
+    let least = rules.limit("MOLD-CORNER", "inside_min_mm")?;
+    Ok(nominal.map(|t| ratio * t).unwrap_or(0.0).max(least))
+}
+
+/// Two sharp inside edges are one corner finding when they meet or share a face (the floor
+/// edges of a pocket, the four corners of a window).
+fn touches(a: &Edge, b: &Edge) -> bool {
+    a.faces.iter().any(|f| b.faces.contains(f))
+        || [a.a, a.b]
+            .iter()
+            .any(|p| dist(*p, b.a) < 1e-3 || dist(*p, b.b) < 1e-3)
+}
+
+pub fn check(rules: &Rules, brep: &Brep, nominal: Option<f64>) -> Result<Vec<Hit>, String> {
+    let limit = radius_limit(rules, nominal)?;
+    let need = format!("inside radius at least {limit:.2} mm");
+    let sharp: Vec<&Edge> = brep
+        .edges
+        .iter()
+        .filter(|e| {
+            pair(brep, e).is_some_and(|(a, b)| is_sharp(a, b, e.mid) && is_concave(a, b, e.mid))
+        })
+        .collect();
+    let mut out = Vec::new();
+    for group in cluster(sharp.len(), |i, j| touches(sharp[i], sharp[j])) {
+        let faces: BTreeSet<usize> = group.iter().flat_map(|&k| sharp[k].faces.clone()).collect();
+        let faces: Vec<usize> = faces.into_iter().collect();
+        let at = middle(&group.iter().map(|&k| sharp[k].mid).collect::<Vec<_>>());
+        out.push(hit(
+            rules,
+            HitSpec {
+                rule: "MOLD-CORNER",
+                severity: None,
+                what: format!(
+                    "{} sharp inside edge(s) between faces {}",
+                    group.len(),
+                    face_list(&faces)
+                ),
+                detail: format!("edges between faces {} near {}", face_list(&faces), p3(at)),
+                measure: Some(("inside radius 0 mm".into(), need.clone())),
+                extra: String::new(),
+                first_fix: None,
+                faces,
+                at,
+            },
+        ));
+    }
+    for g in cyl::groups(brep).into_iter().filter(|g| !g.is_hole()) {
+        if g.radius >= limit - 1e-6 {
+            continue;
+        }
+        out.push(hit(
+            rules,
+            HitSpec {
+                rule: "MOLD-CORNER",
+                severity: None,
+                what: format!(
+                    "inside radius R{:.2} at faces {}",
+                    g.radius,
+                    face_list(&g.faces)
+                ),
+                detail: format!("faces {} near {}", face_list(&g.faces), p3(g.centre)),
+                measure: Some((format!("inside radius {:.2} mm", g.radius), need.clone())),
+                extra: String::new(),
+                first_fix: None,
+                faces: g.faces,
+                at: g.centre,
+            },
+        ));
+    }
+    Ok(out)
+}

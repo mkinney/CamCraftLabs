@@ -1,0 +1,8 @@
+{
+  "entry": "rate",
+  "description": "Without the file permission and the work folder the design cannot be exported, and nothing is rated.",
+  "design": "clean.sc",
+  "params": {},
+  "grants": {},
+  "expect": {"error": "permission_denied"}
+}

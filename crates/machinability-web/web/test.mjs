@@ -146,8 +146,11 @@ test("a part with no findings gets the CLI's plain summary, linked to the notes"
   const html = await readFile(join(dir, "index.html"), "utf8");
   assert.match(html, /<section id="notes">/);
   const app = await readFile(join(dir, "app.js"), "utf8");
-  assert.doesNotMatch(app, /No findings\./);
+  for (const js of ["app.js", "findings.js"]) {
+    assert.doesNotMatch(await readFile(join(dir, js), "utf8"), /No findings\./, `${js} has the old text`);
+  }
   assert.match(app, /link\.href = "#notes"/);
+  assert.match(app, /list\.show\(a\.report\.findings, a\.marks, noFindings\(a\.summary\)\)/);
 });
 
 // "Apply fix" (CamCraftLabs#264) through the glue: the corners are rounded, the check after it
@@ -190,7 +193,7 @@ test("the page makes no request except to its own files", async () => {
   }
   // The page's scripts: no network call except fetch of a plain relative file, no URL in a
   // variable, no image or beacon, no dynamic code.
-  for (const name of ["app.js", "glue.js", "view.js"]) {
+  for (const name of ["app.js", "glue.js", "view.js", "findings.js", "list.js"]) {
     const js = await readFile(join(dir, name), "utf8");
     assert.doesNotMatch(
       js,

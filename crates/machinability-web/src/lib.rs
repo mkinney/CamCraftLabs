@@ -13,4 +13,4 @@ pub mod report;
 pub mod step;
 
 pub use fixweb::fix_json;
-pub use report::analyze_json;
+pub use report::{analyze_json, machines_json};

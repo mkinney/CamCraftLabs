@@ -1,6 +1,9 @@
 // The 3D view of machinability web (CamCraftLabs#97). Original code on plain WebGL 1, no library:
 // flat-shaded triangles with a light at the eye, a colour for each face, and an orbit camera
-// (drag to turn, wheel to zoom, double-click to reset). Z is up, as in the part's file.
+// (drag to turn, wheel to zoom, double-click to reset). Z is up, as in the part's file. The
+// Envelope and Stock boxes are drawn by boxes.js (CamCraftLabs#276).
+
+import { createBoxes } from "./boxes.js";
 
 // Two passes: the opaque faces (alpha 1) with depth writes, then the see-through ones blended on
 // top, so marked faces inside the part (an undercut) show through the faces in front of them.
@@ -33,9 +36,7 @@ export const COLOURS = {
   costly: [0.902, 0.624, 0.0],
   note: [0.0, 0.447, 0.698],
   selected: [0.941, 0.894, 0.259],
-  dim: [0.5, 0.52, 0.55],
 };
-const RANK = { note: 1, costly: 2, will_fail: 3, unsafe: 4 };
 
 function mul(a, b) {
   const o = new Float32Array(16);
@@ -83,7 +84,8 @@ function shader(gl, type, src) {
 }
 
 // Returns null when the browser has no WebGL; the page then shows the findings without a view.
-export function createView(canvas) {
+// boxUi: the label layer and toggle buttons of the Envelope and Stock boxes (boxes.js).
+export function createView(canvas, boxUi = {}) {
   const gl = canvas.getContext("webgl", { antialias: true });
   if (!gl) return null;
   const prog = gl.createProgram();
@@ -99,15 +101,22 @@ export function createView(canvas) {
 
   let count = 0;
   let faceOf = new Int32Array(0); // the face id of each vertex
-  let base = new Map(); // face id -> colour without a selection
+  let base = new Map(); // face id -> colour of its kind (shown kinds only)
+  let chosen = null; // face ids of the chosen finding, or null
   let centre = [0, 0, 0];
   let size = 1;
+  let bounds = [
+    [0, 0, 0],
+    [0, 0, 0],
+  ]; // the part's bounding box, lo and hi
   const cam = { azim: -0.6, elev: 0.5, zoom: 1 };
   const resetCamera = () => {
     cam.azim = -0.6;
     cam.elev = 0.5;
     cam.zoom = 1;
   };
+  // Before any part, draw() stops before it needs the boxes.
+  const boxes = createBoxes(gl, canvas, boxUi, () => draw());
 
   function draw() {
     const dpr = window.devicePixelRatio || 1;
@@ -121,12 +130,14 @@ export function createView(canvas) {
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     if (!count) return;
-    const dist = (size * 1.6) / cam.zoom;
+    // A shown box larger than the part is framed too, so the part shows inside it.
+    const frame = Math.max(size, boxes.extent());
+    const dist = (frame * 1.6) / cam.zoom;
     let mv = translate(-centre[0], -centre[1], -centre[2]);
     mv = mul(rotZ(-cam.azim), mv);
     mv = mul(rotX(cam.elev - Math.PI / 2), mv);
     mv = mul(translate(0, 0, -dist), mv);
-    const mvp = mul(perspective(0.7, w / h, dist / 50, dist + size * 4), mv);
+    const mvp = mul(perspective(0.7, w / h, dist / 50, dist + frame * 4), mv);
     gl.useProgram(prog);
     gl.enable(gl.DEPTH_TEST);
     gl.uniformMatrix4fv(mvpLoc, false, mvp);
@@ -146,6 +157,7 @@ export function createView(canvas) {
     gl.uniform1f(seeLoc, 1);
     gl.drawArrays(gl.TRIANGLES, 0, count);
     gl.depthMask(true);
+    boxes.draw(mvp, canvas.clientWidth, canvas.clientHeight);
     // For the smoke test: what was drawn, and whether WebGL reported an error.
     canvas.dataset.triangles = String(count / 3);
     canvas.dataset.glError = String(gl.getError());
@@ -163,8 +175,8 @@ export function createView(canvas) {
     draw();
   }
 
-  // faces: [{id, p: [x,y,z,...], t: [i,j,k,...]}]; findings and marks: the analysis, same order.
-  function setPart(faces, findings, marks) {
+  // faces: [{id, p: [x,y,z,...], t: [i,j,k,...]}]. The colours come with setKinds.
+  function setPart(faces) {
     count = faces.reduce((s, f) => s + f.t.length, 0);
     const pos = new Float32Array(count * 3);
     const nor = new Float32Array(count * 3);
@@ -190,6 +202,7 @@ export function createView(canvas) {
         }
       }
     }
+    bounds = [lo, hi];
     centre = lo.map((x, k) => (x + hi[k]) / 2);
     size = Math.max(1e-6, Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]));
     resetCamera();
@@ -197,24 +210,39 @@ export function createView(canvas) {
     gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER, buf.n);
     gl.bufferData(gl.ARRAY_BUFFER, nor, gl.STATIC_DRAW);
-    // Each marked face takes the colour of its worst finding.
-    const worst = new Map();
-    marks.forEach((m, i) => {
-      const sev = findings[i]?.severity ?? "note";
-      for (const id of m.faces) if ((RANK[sev] ?? 0) > (RANK[worst.get(id)] ?? 0)) worst.set(id, sev);
-    });
-    base = new Map([...worst].map(([id, sev]) => [id, COLOURS[sev] ?? COLOURS.note]));
-    highlight(null);
+    chosen = null;
+    setKinds(new Map());
   }
 
-  // Shows the faces of one finding (null: the colours of all findings). Faces without a mark
-  // are see-through while any face is marked.
-  function highlight(ids) {
-    const set = ids ? new Set(ids) : null;
-    canvas.dataset.selected = String(set ? set.size : 0);
-    const other = (set ? set.size : base.size) > 0 ? [...COLOURS.base, SEE_THROUGH] : COLOURS.base;
-    if (!set) return paint((id) => base.get(id) ?? other);
-    paint((id) => (set.has(id) ? COLOURS.selected : [...COLOURS.dim, SEE_THROUGH]));
+  // kinds: face id -> kind of finding (the shown kinds only, list.js faceKinds). Each such face
+  // takes the colour of its kind; a face of no shown kind has no colour.
+  function setKinds(kinds) {
+    base = new Map([...kinds].map(([id, kind]) => [id, COLOURS[kind] ?? COLOURS.note]));
+    // For the smoke test: the kinds that colour a face.
+    canvas.dataset.kinds = [...new Set(kinds.values())].sort().join(" ");
+    repaint();
+  }
+
+  // Marks the faces of the chosen finding in yellow (null: none). The other coloured faces keep
+  // their colours. `rule`: the rule of the chosen finding; MACH-TRAVEL and MACH-STOCK mark their box.
+  function highlight(ids, rule = null) {
+    chosen = ids && ids.length ? new Set(ids) : null;
+    boxes.choose(rule);
+    repaint();
+  }
+
+  // The machine travel and the stock size in mm ({envelope, stock}: [x, y, z] or null).
+  function setBoxes(sizes) {
+    boxes.set(bounds[0], bounds[1], sizes);
+  }
+
+  // Faces without a colour are see-through while any face has one.
+  function repaint() {
+    const set = chosen ?? new Set();
+    canvas.dataset.selected = String(set.size);
+    canvas.dataset.coloured = String([...base.keys()].filter((id) => !set.has(id)).length);
+    const other = set.size + base.size > 0 ? [...COLOURS.base, SEE_THROUGH] : COLOURS.base;
+    paint((id) => (set.has(id) ? COLOURS.selected : (base.get(id) ?? other)));
   }
 
   let drag = null;
@@ -246,5 +274,8 @@ export function createView(canvas) {
   });
   window.addEventListener("resize", draw);
 
-  return { setPart, highlight, draw };
+  // A resize of the canvas by the page layout (narrow and wide screens) redraws it.
+  if (typeof ResizeObserver === "function") new ResizeObserver(() => draw()).observe(canvas);
+
+  return { setPart, setKinds, highlight, setBoxes, draw };
 }

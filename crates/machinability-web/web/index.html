@@ -12,12 +12,16 @@
 <main>
 <h1>machinability</h1>
 <p class="lead">Drop a STEP file of a part. The page rates how easy the part is to make on a 3-axis mill, lists each problem with the reason, its source and possible fixes, and marks the faces in a 3D view.</p>
+<p class="examples">See it first on the <a href="examples/">example reports of the SolidCraft test parts</a>: score, pictures, setups and each finding with its fixes and sources.</p>
 <p class="privacy"><strong>Your file stays on your computer.</strong> The STEP reader and the checks run in this page as WebAssembly. Nothing is uploaded, and the page has no tracking and no cookies.</p>
 
 <section>
 <div id="drop" class="drop">
 <label for="file">Drop a STEP file anywhere on this page, or choose one</label>
 <input id="file" type="file" accept=".step,.stp,.STEP,.STP">
+<p id="sc-note" class="sc-note">Have a SolidCraft design (.sc or .solidcraft)? It keeps its parameters, so you can change a size and check again, and the command-line tool makes fixes such as rounding sharp corners as real SolidCraft features, giving back a design you can still edit and undo (a STEP file is a dead shape: a fix that cannot be made exactly on it may be refused). This page reads STEP only.
+Coming: thread and hole data taken from the design instead of typed in.
+<a href="https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#why-a-solidcraft-design-rather-than-a-step-file" rel="noopener noreferrer">More</a></p>
 </div>
 <div class="settings">
 <label for="directions">Tool directions</label>
@@ -73,7 +77,14 @@
 <p id="radius-help" class="hint">The radius is half the diameter. Common end mills: 3 mm = R1.5, 1/8 inch (3.18 mm) = R1.59, 6 mm = R3 (default), 1/4 inch (6.35 mm) = R3.18, 3/8 inch (9.53 mm) = R4.76, 10 mm = R5, 12 mm = R6, 1/2 inch (12.7 mm) = R6.35. Molds and dies often use smaller tools: lower the radius for them.</p>
 <label for="stock">Stock size X, Y, Z in mm (optional)</label>
 <input id="stock" type="text" inputmode="decimal" placeholder="for example 80, 50, 40">
-<label for="travel">Machine travel X, Y, Z in mm (optional)</label>
+<label for="machine-find">Machine (optional): type to search, or choose the maker and then the model</label>
+<div class="machine-picker">
+<input id="machine-find" type="search" placeholder="for example 770 or Shapeoko" autocomplete="off" aria-describedby="machine-info">
+<select id="maker" aria-label="Maker"><option value="">Any maker</option></select>
+<select id="machine" aria-label="Model"><option value="">None: type the travel below</option></select>
+</div>
+<p id="machine-info" class="hint" aria-live="polite"></p>
+<label for="travel">Machine travel X, Y, Z in mm (optional; a picked machine fills it, and you can change it)</label>
 <input id="travel" type="text" inputmode="decimal" placeholder="for example 300, 200, 150">
 <label for="threads">Threads (optional; a STEP file has none): SPEC:DEPTH or SPEC:DEPTH:HOLE_DEPTH in mm, one per line</label>
 <textarea id="threads" rows="2" placeholder="for example M6x1:12:16"></textarea>
@@ -94,12 +105,6 @@
 </div>
 </section>
 
-<section id="view-section" hidden>
-<h2>3D view</h2>
-<canvas id="view" aria-label="3D view of the part; marked faces are coloured by the worst finding on them"></canvas>
-<p class="legend"><span class="sw unsafe"></span> unsafe <span class="sw will_fail"></span> cannot be made as designed <span class="sw costly"></span> costly <span class="sw note"></span> note <span class="sw selected"></span> faces of the chosen finding. Faces without a mark are see-through. Drag to turn, wheel to zoom, double-click to reset.</p>
-</section>
-
 <section id="fix" hidden>
 <h2>Apply fix</h2>
 <p class="hint">Sharp inside corners can be rounded here: the page changes the part with an exact round face (a cylinder) in each corner, checks it again and gives you the changed STEP file. It only does the simple case: a straight corner between two flat walls, ending on flat faces at right angles. Anything else is refused, never approximated; round it in your CAD program then. Check the changed part before you make it.</p>
@@ -114,11 +119,30 @@
 </div>
 </section>
 
-<section>
-<h2>Findings</h2>
-<p class="hint">Choose a finding to see its faces in the 3D view.</p>
-<ol id="findings"></ol>
+<div id="workspace" class="workspace" hidden>
+<section id="pane" class="pane">
+<h2>3D view</h2>
+<div id="legend" class="legend" role="toolbar" aria-label="Show the findings of a kind">
+<button id="all" type="button">All</button>
+<button id="clear" type="button" disabled>Clear</button>
+</div>
+<div id="view-buttons" class="view-buttons" role="toolbar" aria-label="Boxes in the 3D view" hidden>
+<button id="show-envelope" type="button" aria-pressed="true" hidden>Envelope</button>
+<button id="show-stock" type="button" aria-pressed="true" hidden>Stock</button>
+</div>
+<div class="stage">
+<canvas id="view" aria-label="3D view of the part; marked faces are coloured by the worst shown finding on them"></canvas>
+<div id="box-labels" class="box-labels" aria-hidden="true"></div>
+</div>
+<p class="hint"><span class="sw selected"></span> faces of the chosen finding. A kind that is off hides its findings and its colours. Faces without a colour are see-through. Drag to turn, wheel to zoom, double-click to reset. Envelope: the machine travel around the part, Stock: the stock size (when you give them); an axis the part is longer on, as it lies in the file, is in <span class="sw will_fail"></span> the colour of "cannot be made as designed".</p>
 </section>
+
+<section id="list" class="list">
+<h2>Findings</h2>
+<p class="hint">Choose a finding to see its faces in yellow; choose it again, or Clear, to drop the mark. The up and down keys move between findings.</p>
+<ol id="findings" aria-label="Findings"></ol>
+</section>
+</div>
 
 <section id="notes">
 <h2>What runs in the browser</h2>
@@ -129,7 +153,7 @@
 <footer>
 <p><strong>Findings are advice, not a guarantee.</strong> A part with no findings can still be hard to make, and a finding can be wrong for your shop. The limits are rules of thumb; each one names its source.</p>
 <p>Not affiliated with any CAD, CAM or design-for-manufacturing vendor.</p>
-<p><strong>Provenance.</strong> The rules are our own words from public machining handbooks, each with its source. Nothing comes from the code, rules or output of other CAD, CAM or design-for-manufacturing software. The STEP reader is the open-source monstertruck-io crate (Apache License 2.0) and the triangulation is the spade crate (MIT or Apache License 2.0). The page is part of <a href="https://github.com/mkinney/CamCraftLabs" rel="noopener noreferrer">CamCraftLabs</a>, utilities for <a href="https://github.com/NeoTech/Camcraft" rel="noopener noreferrer">CamCraft</a>, under the Apache License 2.0.</p>
+<p><strong>Provenance.</strong> The rules are our own words from public machining handbooks, each with its source. Nothing comes from the code, rules or output of other CAD, CAM or design-for-manufacturing software. The machine travel of the picker comes from the makers' published specifications, each with its source and the date it was read (<a href="https://github.com/mkinney/CamCraftLabs/blob/main/data/machinability/machines.json" rel="noopener noreferrer">machines.json</a>); check it against your own machine. The STEP reader is the open-source monstertruck-io crate (Apache License 2.0) and the triangulation is the spade crate (MIT or Apache License 2.0). The page is part of <a href="https://github.com/mkinney/CamCraftLabs" rel="noopener noreferrer">CamCraftLabs</a>, utilities for <a href="https://github.com/NeoTech/Camcraft" rel="noopener noreferrer">CamCraft</a>, under the Apache License 2.0.</p>
 </footer>
 </main>
 <script type="module" src="app.js"></script>
