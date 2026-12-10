@@ -1,10 +1,85 @@
-//! Markdown report of a lane run. Provenance: our own format.
+//! Markdown report of a lane run: outcome, rs274 comparison, cycle time and collision
+//! check per program. Provenance: our own format.
 
+use std::collections::BTreeSet;
 use std::fmt::Write;
 
 use crate::compare::Verdict;
 use crate::issue::Outcome;
-use crate::lane::Lane;
+use crate::lane::{Lane, ProgramResult};
+use crate::report::show_seconds;
+
+/// The cycle-time cell: the estimate, or "not simulated" with the lower bound.
+fn cycle_cell(p: &ProgramResult) -> String {
+    let Some(ct) = &p.cycle else {
+        return "-".to_string();
+    };
+    match (ct.seconds, ct.lower_bound_s) {
+        (Some(s), _) => show_seconds(s),
+        (None, Some(b)) => format!("not simulated (at least {})", show_seconds(b)),
+        (None, None) => "not simulated".to_string(),
+    }
+}
+
+/// The collision cell: `clear`, the hits, or `not simulated`.
+fn collision_cell(p: &ProgramResult) -> String {
+    let col = &p.collision;
+    if !col.checked() {
+        return "not simulated".to_string();
+    }
+    if col.issues.is_empty() {
+        return "clear".to_string();
+    }
+    col.issues
+        .iter()
+        .map(|i| format!("**{}**", i.what))
+        .collect::<Vec<_>>()
+        .join("; ")
+}
+
+/// The summary lines for the cycle time and the collision check, with each reason for
+/// "not simulated" written once rather than in every row.
+fn motion_summary(s: &mut String, lane: &Lane) {
+    let accepted: Vec<&ProgramResult> =
+        lane.programs.iter().filter(|p| p.cycle.is_some()).collect();
+    let timed = accepted
+        .iter()
+        .filter(|p| p.cycle.as_ref().is_some_and(|c| c.seconds.is_some()))
+        .count();
+    let _ = writeln!(
+        s,
+        "- cycle time estimated: {timed} of {} accepted",
+        accepted.len()
+    );
+    let why: BTreeSet<&str> = accepted
+        .iter()
+        .filter_map(|p| p.cycle.as_ref())
+        .flat_map(|c| c.not_simulated.iter().map(String::as_str))
+        .collect();
+    for w in why {
+        let _ = writeln!(s, "  - cycle time not simulated: {w}");
+    }
+    let checked = lane
+        .programs
+        .iter()
+        .filter(|p| p.collision.checked())
+        .count();
+    let _ = writeln!(
+        s,
+        "- collision checked: {checked} of {}; programs with a collision: {}",
+        lane.programs.len(),
+        lane.collided()
+    );
+    let why: BTreeSet<&str> = lane
+        .programs
+        .iter()
+        .filter(|p| p.run.outcome == Outcome::Accepted && !p.collision.checked())
+        .flat_map(|p| p.collision.not_simulated.iter().map(String::as_str))
+        .collect();
+    for w in why {
+        let _ = writeln!(s, "  - collision not simulated: {w}");
+    }
+}
 
 /// The report text; `label` says which CamCraft commit was read.
 pub fn markdown(lane: &Lane, label: &str, machine: &str) -> String {
@@ -23,6 +98,7 @@ pub fn markdown(lane: &Lane, label: &str, machine: &str) -> String {
     let _ = writeln!(s, "- not simulated: {}", count(Outcome::NotSimulated));
     let _ = writeln!(s, "- agree with rs274 (same outcome, same path): {agree}");
     let _ = writeln!(s, "- differences not explained: {}", lane.unexplained());
+    motion_summary(&mut s, lane);
     let _ = writeln!(
         s,
         "- seeded faults caught: {} of {}\n",
@@ -31,7 +107,7 @@ pub fn markdown(lane: &Lane, label: &str, machine: &str) -> String {
     );
     let _ = writeln!(
         s,
-        "| program | simulator | rs274 | findings |\n|---|---|---|---|"
+        "| program | simulator | rs274 | cycle time | collision | findings |\n|---|---|---|---|---|---|"
     );
     for p in &lane.programs {
         let sim = match p.run.outcome {
@@ -49,17 +125,25 @@ pub fn markdown(lane: &Lane, label: &str, machine: &str) -> String {
             (Some(v), Some(id)) => format!("differs, explained by {id}: {v:?}"),
             (Some(v), None) => format!("DIFFERS: {v:?}"),
         };
-        let findings = if p.run.issues.is_empty() {
+        let all: Vec<String> = p
+            .run
+            .issues
+            .iter()
+            .chain(&p.collision.issues)
+            .map(|i| format!("{} line {}", i.rule_id, i.line))
+            .collect();
+        let findings = if all.is_empty() {
             "-".to_string()
         } else {
-            p.run
-                .issues
-                .iter()
-                .map(|i| format!("{} line {}", i.rule_id, i.line))
-                .collect::<Vec<_>>()
-                .join(", ")
+            all.join(", ")
         };
-        let _ = writeln!(s, "| `{}` | {sim} | {rs} | {findings} |", p.path);
+        let _ = writeln!(
+            s,
+            "| `{}` | {sim} | {rs} | {} | {} | {findings} |",
+            p.path,
+            cycle_cell(p),
+            collision_cell(p)
+        );
     }
     let _ = writeln!(s, "\n## Seeded faults\n");
     for f in &lane.seeds {

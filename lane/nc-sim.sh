@@ -39,5 +39,6 @@ rc=0
 "$sim" lane "$src" $common --faults "$here/nc-sim-faults.toml" \
   --canon "$out/rs274/canon" --faulty-canon "$out/rs274-faulty/canon" \
   --report "$out/report.md" --label "$label" || rc=$?
-head -n 14 "$out/report.md"
+# the summary, up to the table header
+sed '/^| program/q' "$out/report.md"
 exit "$rc"
