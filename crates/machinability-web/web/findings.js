@@ -111,7 +111,9 @@ function cardBody(li, card, look, select) {
     box.addEventListener("click", (e) => e.stopPropagation());
     li.append(box);
   }
-  if (card.faces.length === 0) li.append(el("p", "where", "This finding is about the whole part; it marks no face."));
+  const box = { "MACH-TRAVEL": "the Envelope box", "MACH-STOCK": "the Stock box" }[f.rule_id];
+  if (card.faces.length === 0)
+    li.append(el("p", "where", `This finding is about the whole part; it marks ${box ? `${box} in the 3D view` : "no face"}.`));
 }
 
 // ui: {list, legend, all, clear, pane} elements (pane: the sticky 3D view block); view: the 3D view or null (no WebGL).
@@ -145,8 +147,9 @@ export function createFindings(ui, view, extra = () => null) {
     if (next >= 0) choose(next, { focus: true });
   });
 
-  function mark(faces) {
-    view?.highlight(faces);
+  // rule: the rule of the chosen card; the view marks the Envelope box for MACH-TRAVEL (boxes.js).
+  function mark(faces, rule = null) {
+    view?.highlight(faces, rule);
     ui.list.dataset.marked = String(faces?.length ?? 0);
   }
 
@@ -166,7 +169,7 @@ export function createFindings(ui, view, extra = () => null) {
       li.focus({ preventScroll: true });
       reveal(li);
     }
-    mark(cards[i].faces);
+    mark(cards[i].faces, cards[i].first.rule_id);
   }
 
   // Scrolls a card chosen by key so that its top shows: at the top of the list when the list scrolls
@@ -184,7 +187,7 @@ export function createFindings(ui, view, extra = () => null) {
   function choosePlace(i, place, button) {
     choose(i, { keep: true });
     button.classList.add("chosen");
-    mark(place.faces);
+    mark(place.faces, cards[i].first.rule_id);
   }
 
   function render(card, i) {
