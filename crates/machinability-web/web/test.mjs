@@ -22,6 +22,7 @@ const PARTS = Object.keys(JSON.parse(await readFile(join(parts, "../expected.jso
 assert.ok(PARTS.length >= 10, `expected.json names ${PARTS.length} parts`);
 
 const { load } = await import(pathToFileURL(join(dir, "glue.js")).href);
+const { featureEdges } = await import(pathToFileURL(join(dir, "edges.js")).href);
 const reader = await load(await readFile(join(dir, "machinability_web.wasm")));
 
 // What must be the same: each rule with its severity and count, the setups, the score, the verdict
@@ -55,6 +56,12 @@ for (const p of PARTS) {
     // The 3D view gets a mesh for every face, and every marked face is in it.
     const ids = new Set(r.faces.map((f) => f.id));
     for (const m of r.analysis.marks) for (const id of m.faces) assert.ok(ids.has(id), `${p}: face ${id}`);
+    // The edges the view draws (CamCraftLabs#272) are the reader's B-rep edges between two faces:
+    // one segment each on a part of planes only (straight edges), at least one each otherwise.
+    const segs = featureEdges(r.faces).length / 6;
+    const planes = Object.keys(r.reader.kinds).every((k) => k === "plane");
+    if (planes) assert.equal(segs, r.reader.edges, `${p}: one line for each B-rep edge`);
+    else assert.ok(segs >= r.reader.edges, `${p}: ${segs} segments for ${r.reader.edges} B-rep edges`);
   });
 }
 
@@ -120,7 +127,7 @@ test("the page makes no request except to its own files", async () => {
   }
   // The page's scripts: no network call except fetch of a plain relative file, no URL in a
   // variable, no image or beacon, no dynamic code.
-  for (const name of ["app.js", "glue.js", "view.js", "findings.js", "list.js"]) {
+  for (const name of ["app.js", "glue.js", "view.js", "viewbar.js", "camera.js", "edges.js", "findings.js", "list.js"]) {
     const js = await readFile(join(dir, name), "utf8");
     assert.doesNotMatch(
       js,

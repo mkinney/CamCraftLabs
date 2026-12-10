@@ -1,0 +1,212 @@
+// Headless-browser checks of the 3D view buttons (CamCraftLabs#272), run by smoke.mjs on the loaded
+// example part. Each toggle changes what is drawn, checked on the pixels of the canvas: the edges,
+// the other faces solid / see-through / hidden, and the finding colours. Choosing a finding turns
+// and zooms the camera, Fit all and double-click go back, the standard views look from their side
+// (a second click or Shift for the back side), the choices stay while findings are picked, and the
+// buttons sit over the view on wide and narrow screens. Original code on the DevTools protocol.
+
+import assert from "node:assert/strict";
+
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+
+// The picture is compared by a signature: the mean colour and alpha of each cell of a GRID x GRID
+// grid, and "the same" and "changed" by the mean difference of the signatures (0 to 255), so a
+// pixel or two of a line drawn differently does not count. The smallest change checked is a
+// standard view and its back side of the nearly symmetric example (about 0.35).
+const GRID = 32;
+const SAME = 0.1;
+const CHANGED = 0.2;
+function differ(a, b) {
+  let s = 0;
+  for (let i = 0; i < a.sig.length; i++) s += Math.abs(a.sig[i] - b.sig[i]);
+  return s / a.sig.length;
+}
+
+// Runs `action` in the page, then redraws the view and reads its pixels with gl.readPixels at once
+// (view.js canvas.readPixels), from the buffer just drawn. The colours are premultiplied by alpha:
+// the classes below look at opaque pixels (alpha > 200), where that changes little. Pixel classes of the
+// light theme: dark (the edges, #2a2d33), yellow (the chosen finding, also behind a see-through
+// face), finding colours (orange and red of will_fail and costly, blue of note), drawn (any alpha)
+// and opaque.
+const SNAP = (action = "") => `(() => {
+  ${action};
+  const c = document.getElementById("view");
+  const o = c.readPixels();
+  const d = o.data;
+  const n = { drawn: 0, opaque: 0, dark: 0, light: 0, yellow: 0, kind: 0, sig: new Array(${GRID * GRID * 4}).fill(0) };
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3];
+    const px = (i / 4) % o.width, py = Math.floor(i / 4 / o.width);
+    const cell = (Math.floor((py * ${GRID}) / o.height) * ${GRID} + Math.floor((px * ${GRID}) / o.width)) * 4;
+    n.sig[cell] += r * a / 255; n.sig[cell + 1] += g * a / 255; n.sig[cell + 2] += b * a / 255; n.sig[cell + 3] += a;
+    if (!a) continue;
+    n.drawn += 1;
+    if (a === 255) n.opaque += 1;
+    if (a > 200 && Math.max(r, g, b) < 56) n.dark += 1;
+    if (a > 200 && Math.min(r, g, b) > 200) n.light += 1;
+    const yellow = r > 120 && g > 110 && r - b > 60 && Math.abs(r - g) < 45;
+    if (yellow) n.yellow += 1;
+    else if (a > 200 && ((r > 100 && b < 60 && r - g > 45) || b > r + 60)) n.kind += 1;
+  }
+  const area = (o.width * o.height) / ${GRID * GRID};
+  n.sig = n.sig.map((x) => x / area);
+  const bar = document.getElementById("viewbar");
+  const pressed = [...bar.querySelectorAll("button")].filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.textContent);
+  return { ...n, camera: JSON.parse(c.dataset.camera), edges: Number(c.dataset.edges), others: c.dataset.others,
+    selected: Number(c.dataset.selected), pressed, glError: Number(c.dataset.glError) };
+})()`;
+const click = (selector, shift = false) =>
+  `document.querySelector(${JSON.stringify(selector)}).dispatchEvent(new MouseEvent("click", { bubbles: true, shiftKey: ${shift} }))`;
+const near = (a, b, what) => assert.ok(Math.abs(a - b) < 0.002, `${what}: ${a} vs ${b}`);
+
+// The buttons are inside the canvas box (over the view) and the canvas is still in the viewport.
+const OVER = `(() => {
+  const v = document.getElementById("view").getBoundingClientRect();
+  const b = document.getElementById("viewbar").getBoundingClientRect();
+  return { inside: b.top >= v.top && b.left >= v.left && b.right <= v.right + 0.5 && b.bottom < v.bottom - 40, height: v.height };
+})()`;
+
+export async function checkView(api, evaluate) {
+  const snap = (action) => evaluate(SNAP(action));
+  await api.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  await sleep(300);
+  await evaluate(`document.getElementById("workspace").scrollIntoView()`);
+  const out = {};
+
+  // The start: edges on, others see-through, colours on, nothing chosen, the first camera.
+  const DBL = `document.getElementById("view").dispatchEvent(new MouseEvent("dblclick", { bubbles: true }))`;
+  const s0 = await snap(click("#clear") + ";" + DBL);
+  near(s0.camera.azim, -0.6, "first camera azim");
+  // The noise: the same picture drawn twice more.
+  const again = [await snap(), await snap()];
+  const diffs = { noise: Math.max(...again.map((s) => differ(s, s0))) };
+  const same = (a, b, what) => {
+    const d = differ(a, b);
+    assert.ok(d < SAME, `${what}: the same picture (difference ${d.toFixed(3)})`);
+  };
+  const changed = (a, b, what) => {
+    const d = differ(a, b);
+    diffs[what] = Math.round(d * 100) / 100;
+    assert.ok(d > CHANGED, `${what}: the picture changes (difference ${d.toFixed(3)}; so far ${JSON.stringify(diffs)})`);
+  };
+  same(again[0], s0, "drawn again");
+  same(again[1], s0, "drawn again");
+  assert.deepEqual(s0.pressed, ["Edges", "See-through", "Finding colours"], "the default buttons");
+  assert.ok(s0.edges > 12 && s0.dark > 200, `the edges are drawn: ${s0.edges} edges, ${s0.dark} dark pixels`);
+  assert.equal(s0.glError, 0);
+  out.edges = s0.edges;
+
+  // Edges off and on again.
+  const noEdges = await snap(click('#viewbar [data-toggle="edges"]'));
+  assert.equal(noEdges.edges, 0);
+  assert.ok(noEdges.dark < s0.dark / 2, `edges off: ${noEdges.dark} dark pixels, ${s0.dark} with edges`);
+  assert.ok(noEdges.drawn > s0.drawn * 0.98, `edges off keeps the see-through faces: ${noEdges.drawn} of ${s0.drawn} pixels`);
+  changed(noEdges, s0, "edges off");
+  const edgesBack = await snap(click('#viewbar [data-toggle="edges"]'));
+  same(edgesBack, s0, "edges on again");
+
+  // Other faces: solid covers more than see-through; hidden draws less (the edges and finding faces).
+  const solid = await snap(click('#viewbar [data-others="solid"]'));
+  assert.equal(solid.others, "solid");
+  assert.ok(solid.opaque > s0.opaque, `solid: ${solid.opaque} opaque pixels, see-through ${s0.opaque}`);
+  changed(solid, s0, "solid");
+  const hidden = await snap(click('#viewbar [data-others="hidden"]'));
+  assert.ok(hidden.drawn < s0.drawn && hidden.dark > 0, `hidden: ${hidden.drawn} pixels drawn, see-through ${s0.drawn}`);
+  changed(hidden, s0, "hidden");
+  const see = await snap(click('#viewbar [data-others="see-through"]'));
+  same(see, s0, "see-through again");
+  out.pixels = { seeThrough: s0.drawn, solidOpaque: solid.opaque, hidden: hidden.drawn };
+
+  // Choosing a finding turns and zooms the camera to it and marks it yellow.
+  const chosen = await snap(click("#findings > li"));
+  assert.ok(chosen.selected > 0 && chosen.yellow > 0, `the finding is yellow: ${JSON.stringify(chosen)}`);
+  assert.notDeepEqual(chosen.camera, s0.camera, "choosing a finding moves the camera");
+  assert.ok(chosen.camera.radius <= s0.camera.radius, `it zooms in: ${chosen.camera.radius} of ${s0.camera.radius}`);
+  changed(chosen, s0, "zoom to a finding");
+  const second = await snap(click("#findings > li:nth-child(2)"));
+  assert.notDeepEqual(second.camera, chosen.camera, "another finding moves the camera again");
+  out.zoom = { part: s0.camera.radius, first: chosen.camera.radius };
+
+  // Fit all: the whole part again, from the same side, the finding still chosen.
+  const fit = await snap(click("#viewbar [data-fit]"));
+  assert.deepEqual([fit.camera.radius, fit.camera.target, fit.camera.zoom], [s0.camera.radius, s0.camera.target, 1], "Fit all");
+  assert.deepEqual([fit.camera.azim, fit.camera.elev], [second.camera.azim, second.camera.elev], "Fit all keeps the side");
+  assert.ok(fit.selected > 0);
+  changed(fit, second, "Fit all");
+
+  // Double-click resets the camera; the finding stays chosen.
+  const reset = await snap(click('#viewbar [data-view="top"]') + ";" + DBL);
+  assert.deepEqual(reset.camera, s0.camera, "double-click gives the first camera");
+  assert.ok(reset.selected > 0 && reset.yellow > 0);
+
+  // Finding colours off: only the chosen finding keeps its colour (yellow).
+  assert.ok(reset.kind > 0, `the other findings show their colours: ${reset.kind} pixels`);
+  const plain = await snap(click('#viewbar [data-toggle="colours"]'));
+  assert.ok(plain.kind < reset.kind / 20 + 5, `colours off: ${plain.kind} finding-colour pixels, ${reset.kind} with colours`);
+  assert.ok(plain.yellow > 0, "the chosen finding stays yellow");
+  changed(plain, reset, "colours off");
+  same(await snap(click('#viewbar [data-toggle="colours"]')), reset, "colours on again");
+
+  // Standard views; a second click or Shift gives the back side; choosing a finding drops the mark.
+  const views = [];
+  let before = reset;
+  for (const [sel, shift, label, azim, elev] of [
+    ['[data-view="top"]', false, "Top", 0, Math.PI / 2],
+    ['[data-view="top"]', false, "Bottom", 0, -Math.PI / 2],
+    ['[data-view="front"]', true, "Back", Math.PI, 0],
+    ['[data-view="right"]', false, "Right", Math.PI / 2, 0],
+    ['[data-view="iso"]', false, "Iso", Math.PI / 4, Math.atan(1 / Math.SQRT2)],
+    ['[data-view="iso"]', false, "Iso back", (-3 * Math.PI) / 4, Math.atan(1 / Math.SQRT2)],
+  ]) {
+    const s = await snap(click(`#viewbar ${sel}`, shift));
+    near(s.camera.azim, azim, `${label} azim`);
+    near(s.camera.elev, elev, `${label} elev`);
+    assert.equal(s.camera.radius, s0.camera.radius, `${label} shows the whole part`);
+    assert.ok(s.pressed.includes(label), `${label} is pressed: ${s.pressed}`);
+    changed(s, before, label);
+    before = s;
+    views.push(label);
+  }
+  const front = await evaluate(`document.querySelector('#viewbar [data-view="front"]').textContent`);
+  assert.equal(front, "Front", "a view not shown has its front label");
+  const picked = await snap(click("#findings > li"));
+  assert.ok(!picked.pressed.some((t) => views.includes(t)), `choosing a finding drops the view mark: ${picked.pressed}`);
+
+  // The choices stay while findings are picked: edges off and hidden, then other findings.
+  await snap(click('#viewbar [data-toggle="edges"]') + ";" + click('#viewbar [data-others="hidden"]'));
+  const kept = await snap(click("#findings > li:nth-child(3)") + ";" + `document.querySelector("#findings").dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }))`);
+  assert.deepEqual([kept.edges, kept.others, kept.pressed], [0, "hidden", ["Hidden", "Finding colours"]], "the view choices stay");
+
+  // With every legend kind off (#268), no finding colour is drawn; "All" brings them back.
+  await snap(click("#clear") + ";" + click('#viewbar [data-toggle="edges"]') + ";" + click('#viewbar [data-others="see-through"]') + ";" + click("#viewbar [data-fit]"));
+  const kinds = await evaluate(`[...document.querySelectorAll("#legend button.kind:not(:disabled)")].map((b) => b.dataset.kind)`);
+  const off = await snap(kinds.map((k) => click(`#legend button[data-kind="${k}"]`)).join(";"));
+  assert.equal(off.kind, 0, "every kind off: no finding colour in the view");
+  const all = await snap(click("#all"));
+  assert.ok(all.kind > 0 && all.pressed.join() === "Edges,See-through,Finding colours", `All: ${JSON.stringify(all.pressed)}`);
+
+  // The dark theme of the system: light edges on darker grey faces, no dark edge left.
+  const light = await snap(DBL);
+  await api.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] });
+  await sleep(300);
+  const dark = await snap(DBL);
+  assert.ok(dark.light > 100 && dark.dark < light.dark / 4, `dark theme: ${dark.light} light, ${dark.dark} dark edge pixels`);
+  changed(dark, light, "dark theme");
+  const darkNoEdges = await snap(click('#viewbar [data-toggle="edges"]'));
+  assert.ok(darkNoEdges.light < dark.light / 2, `dark theme, edges off: ${darkNoEdges.light} light pixels`);
+  await api.send("Emulation.setEmulatedMedia", { features: [] });
+  await sleep(300);
+  same(await snap(click('#viewbar [data-toggle="edges"]')), light, "light theme again");
+  out.theme = { lightEdgePixels: dark.light, darkEdgePixels: light.dark };
+
+  // The buttons sit over the view on a wide and on a narrow screen.
+  for (const [w, h] of [[1280, 800], [390, 800]]) {
+    await api.send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false });
+    await sleep(300);
+    const o = await evaluate(OVER);
+    assert.ok(o.inside, `${w}x${h}: the buttons are over the view and leave most of it: ${JSON.stringify(o)}`);
+  }
+  await api.send("Emulation.clearDeviceMetricsOverride");
+  await sleep(200);
+  return { ...out, views, diffs };
+}

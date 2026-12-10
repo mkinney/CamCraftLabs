@@ -46,6 +46,8 @@ jobs:
         run: node crates/machinability-web/web/test.mjs target/machinability-web target/release/machinability
       - name: Test the findings list (cards, groups, filter, up/down)
         run: node --test crates/machinability-web/web/list.test.mjs
+      - name: Test the 3D view maths (edges, standard views, zoom to a finding)
+        run: node --test crates/machinability-web/web/view.test.mjs
       - name: Smoke test the page in headless Chrome
         run: node crates/machinability-web/web/smoke.mjs target/machinability-web
       - uses: actions/upload-artifact@v4

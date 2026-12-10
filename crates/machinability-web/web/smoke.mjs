@@ -14,6 +14,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { startServer } from "../../nclint-web/web/smoke-server.mjs";
 import { checkLayout, checkList } from "./smoke-list.mjs";
+import { checkView } from "./smoke-view.mjs";
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 // Test parts of the repository for the drop and choose tests (CamCraftLabs#260).
@@ -209,6 +210,7 @@ async function main() {
     assert.ok(selected > 0, "the finding marks faces in the view");
     await checkList(evaluate);
     const heights = await checkLayout(api, evaluate);
+    const viewed = await checkView(api, evaluate);
 
     // Drag and drop anywhere on the page (CamCraftLabs#260): two different parts, each dropped on
     // the page body and on the drop box; each drop replaces the result of the one before.
@@ -301,6 +303,11 @@ async function main() {
     assert.equal(errors.length, 0, `the console must stay clean:\n  ${errors.join("\n  ")}`);
     console.log(`browser: headless; ${done}; ${page.score}; ${page.setups.split(".")[0]}; view: ${page.triangles} triangles, ${selected} face(s) marked by the first finding`);
     console.log(`list: filters, Clear and up/down pass; view height ${heights.wide} px beside the list (1280x800), ${heights.narrow} px on top (390x800)`);
+    console.log(
+      `view buttons: ${viewed.edges} edges drawn; pixels drawn see-through ${viewed.pixels.seeThrough}, solid opaque ${viewed.pixels.solidOpaque}, hidden ${viewed.pixels.hidden}; ` +
+        `zoom to the first finding radius ${viewed.zoom.first} of ${viewed.zoom.part}; views ${viewed.views.join(", ")}`,
+    );
+    console.log(`view picture differences (mean of a 32x32 signature, 0-255): ${JSON.stringify(viewed.diffs)}`);
     console.log(`drops (target part: findings): ${drops.join("; ")}; not-STEP drop: message; same file chosen twice: checked twice`);
     console.log(`Apply fix: ${fixed} ${after.score}; download ${after.download}`);
     console.log("smoke test passed");

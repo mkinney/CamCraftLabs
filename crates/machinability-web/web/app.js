@@ -6,6 +6,7 @@ import { load } from "./glue.js";
 import { createFindings } from "./findings.js";
 import { fixPicks } from "./list.js";
 import { createView } from "./view.js";
+import { createViewBar } from "./viewbar.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -219,8 +220,9 @@ async function start() {
   } catch {
     view = null;
   }
-  // Without WebGL the list and its filters still work; only the canvas is gone.
-  if (!view) $("view").hidden = true;
+  // Without WebGL the list and its filters still work; only the view and its buttons are gone.
+  if (view) createViewBar($("viewbar"), view);
+  else $("stage").hidden = true;
   list = createFindings({ list: $("findings"), legend: $("legend"), all: $("all"), clear: $("clear"), pane: $("pane") }, view, fixButtons);
   try {
     reader = await load(await fetch("machinability_web.wasm"));
