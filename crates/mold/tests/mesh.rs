@@ -1,0 +1,127 @@
+//! The part's own mesh gives its volume and its projected area on the parting plane (the area
+//! of its shadow, each point once), checked against hand-computed shapes (CamCraftLabs#233).
+
+mod shapes;
+
+use mold::mesh::{extents, from_reader_json, projected_area, volume};
+use shapes::{cuboid, cup};
+
+fn close(got: f64, want: f64, tol: f64) {
+    assert!((got - want).abs() <= tol, "got {got}, want {want}");
+}
+
+#[test]
+fn a_box_has_its_volume_and_face_area() {
+    let b = cuboid([1.0, 2.0, 3.0], [11.0, 7.0, 5.0]);
+    close(volume(&b), 10.0 * 5.0 * 2.0, 1e-9);
+    close(
+        projected_area(&b, [0.0, 0.0, 1.0]).expect("area"),
+        50.0,
+        1e-9,
+    );
+    close(
+        projected_area(&b, [1.0, 0.0, 0.0]).expect("area"),
+        10.0,
+        1e-9,
+    );
+    close(
+        projected_area(&b, [0.0, -1.0, 0.0]).expect("area"),
+        20.0,
+        1e-9,
+    );
+}
+
+#[test]
+fn the_cup_counts_its_shadow_once() {
+    let c = cup();
+    close(volume(&c), 7152.0, 1e-6);
+    // Along Z a line through the opening crosses the floor and the inside floor: half the sum
+    // of the projected triangles would give 1200 + 36*26 = 2136; the shadow is 40*30 = 1200.
+    close(
+        projected_area(&c, [0.0, 0.0, 1.0]).expect("area"),
+        1200.0,
+        1e-6,
+    );
+    close(
+        projected_area(&c, [0.0, 0.0, -1.0]).expect("area"),
+        1200.0,
+        1e-6,
+    );
+    // Along X the walls fill the 30 x 20 side; along Y the 40 x 20 side.
+    close(
+        projected_area(&c, [1.0, 0.0, 0.0]).expect("area"),
+        600.0,
+        1e-6,
+    );
+    close(
+        projected_area(&c, [0.0, 1.0, 0.0]).expect("area"),
+        800.0,
+        1e-6,
+    );
+    let e = extents(&c, [0.0, 0.0, 1.0]).expect("extents");
+    let mut plan = [e[0], e[1]];
+    plan.sort_by(f64::total_cmp);
+    close(plan[0], 30.0, 1e-9);
+    close(plan[1], 40.0, 1e-9);
+    close(e[2], 20.0, 1e-9);
+}
+
+#[test]
+fn overlapping_shadows_are_counted_once() {
+    // Two 10 x 10 plates, one above the other, offset by 5 in X and Y: 100 + 100 - 25 = 175.
+    let mut t = cuboid([0.0, 0.0, 0.0], [10.0, 10.0, 1.0]);
+    t.extend(cuboid([5.0, 5.0, 2.0], [15.0, 15.0, 3.0]));
+    close(
+        projected_area(&t, [0.0, 0.0, 1.0]).expect("area"),
+        175.0,
+        1e-6,
+    );
+}
+
+#[test]
+fn a_cube_seen_along_its_diagonal_is_a_hexagon() {
+    // The shadow of a convex solid along unit n is the sum of |n . face normal| x face area over
+    // one side: for a 10 mm cube along (1,1,1)/sqrt 3, 3 x 100 / sqrt 3 = 100 sqrt 3.
+    let c = cuboid([0.0; 3], [10.0; 3]);
+    close(
+        projected_area(&c, [1.0, 1.0, 1.0]).expect("area"),
+        100.0 * 3f64.sqrt(),
+        1e-6,
+    );
+    // A tilt in one plane: along (0, sin 30, cos 30) the shadow is 100 (cos 30 + sin 30).
+    let (s, co) = (30f64.to_radians().sin(), 30f64.to_radians().cos());
+    close(
+        projected_area(&c, [0.0, s, co]).expect("area"),
+        100.0 * (co + s),
+        1e-6,
+    );
+}
+
+#[test]
+fn a_zero_pull_or_empty_mesh_is_refused() {
+    let c = cuboid([0.0; 3], [1.0; 3]);
+    assert!(projected_area(&c, [0.0; 3]).is_err());
+    assert!(extents(&[], [0.0, 0.0, 1.0]).is_err());
+    assert!(from_reader_json(r#"{"volume": 1, "faces": []}"#).is_err());
+    assert!(
+        from_reader_json(r#"{"volume": 1, "faces": [{"vertices": [], "triangles": [[0,1,2]]}]}"#)
+            .is_err()
+    );
+}
+
+#[test]
+fn the_mesh_volume_of_a_reader_part_matches_the_reader() {
+    // A STEP reader output already stored for machinability: the mesh volume agrees with the
+    // volume OpenCascade gives for the solid (curved faces are faceted, so within 1 %).
+    let text = include_str!("../../../data/machinability/parts/clean.brep.json");
+    let (tris, reader) = from_reader_json(text).expect("reader json");
+    let v = volume(&tris);
+    assert!(reader > 0.0);
+    assert!(
+        ((v - reader) / reader).abs() < 0.01,
+        "mesh {v}, reader {reader}"
+    );
+    let a = projected_area(&tris, [0.0, 0.0, 1.0]).expect("area");
+    let e = extents(&tris, [0.0, 0.0, 1.0]).expect("extents");
+    assert!(a > 0.0 && a <= e[0] * e[1] + 1e-6, "{a} in {e:?}");
+}
