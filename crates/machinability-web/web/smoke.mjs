@@ -10,7 +10,8 @@ import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { startServer } from "../../nclint-web/web/smoke-server.mjs";
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -159,6 +160,27 @@ async function main() {
     const selected = await evaluate(`(() => { document.querySelector("#findings li").click(); return Number(document.getElementById("view").dataset.selected); })()`);
     assert.ok(selected > 0, "the finding marks faces in the view");
 
+    // A part with B-spline faces (CamCraftLabs#258), through the page's own file input: it is
+    // read, scored and drawn, not refused.
+    const bsPart = join(dirname(fileURLToPath(import.meta.url)), "../../../data/machinability/parts/loft_boss.step");
+    const { root } = await api.send("DOM.getDocument");
+    const { nodeId } = await api.send("DOM.querySelector", { nodeId: root.nodeId, selector: "#file" });
+    await api.send("DOM.setFileInputFiles", { nodeId, files: [bsPart] });
+    const bsDone = await until((s) => /^loft_boss\.step: /.test(s) || s.startsWith("Cannot check"), "the B-spline part");
+    assert.match(bsDone, /^loft_boss\.step: \d+ findings? /);
+    const bs = await evaluate(`(() => {
+      const c = document.getElementById("view");
+      return {
+        score: document.getElementById("score-value").textContent,
+        setups: document.getElementById("setups").textContent,
+        triangles: Number(c.dataset.triangles), glError: Number(c.dataset.glError),
+      };
+    })()`);
+    assert.match(bs.score, /^Score \d+ of 100$/);
+    assert.match(bs.setups, /Read \d+ faces \(.*\d+ other/, "the freeform faces are read");
+    assert.ok(bs.triangles > 1000, `the 3D view drew the B-spline part: ${JSON.stringify(bs)}`);
+    assert.equal(bs.glError, 0, "no WebGL error on the B-spline part");
+
     if (a.shot) {
       await evaluate(`document.getElementById("view").scrollIntoView()`);
       await sleep(300);
@@ -167,6 +189,7 @@ async function main() {
     }
     assert.equal(errors.length, 0, `the console must stay clean:\n  ${errors.join("\n  ")}`);
     console.log(`browser: headless; ${done}; ${page.score}; ${page.setups.split(".")[0]}; view: ${page.triangles} triangles, ${selected} face(s) marked by the first finding`);
+    console.log(`browser: headless; ${bsDone}; ${bs.score}; view: ${bs.triangles} triangles`);
     console.log("smoke test passed");
   } finally {
     clearTimeout(watchdog);

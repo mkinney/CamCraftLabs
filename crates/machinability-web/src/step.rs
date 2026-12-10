@@ -176,7 +176,10 @@ fn add_shell(b: &mut Brep, cs: &Shell, k: f64) -> Result<(), String> {
             triangles: m.triangles,
         };
         let (area, nsum, big) = face_sums(&face);
+        // Planes and cylinders: exact from the fine boundary; freeform faces: integrated over
+        // the surface in (u, v) (CamCraftLabs#258); else the mesh area.
         face.area = mesh::boundary_area(chart.as_ref(), &face_loops(&f.boundaries, &fine))
+            .or(m.area)
             .map(|a| a * k * k)
             .unwrap_or(area);
         face.normal = if kind == "plane" { unit(nsum) } else { big.1 };

@@ -187,6 +187,10 @@ impl Chart for GenericChart<'_> {
     fn periods(&self) -> (Option<f64>, Option<f64>) {
         (self.s.period_u(), self.s.period_v())
     }
+    fn area_element(&self, u: f64, v: f64) -> Option<f64> {
+        let a = len(cross(w(self.s.uder(u, v)), w(self.s.vder(u, v))));
+        a.is_finite().then_some(a)
+    }
     fn layout(&self, lo: (f64, f64), hi: (f64, f64), tol: f64) -> Layout {
         let (uc, vc) = ((lo.0 + hi.0) / 2.0, (lo.1 + hi.1) / 2.0);
         let su = len(w(self.s.uder(uc, vc))).max(1e-9);

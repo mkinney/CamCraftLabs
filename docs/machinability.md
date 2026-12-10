@@ -36,7 +36,7 @@ node crates/machinability-web/web/test.mjs target/machinability-web target/relea
 node crates/machinability-web/web/smoke.mjs target/machinability-web   # headless Chrome
 ```
 
-No container is needed: a Rust STEP reader (`monstertruck-io`) and our own face mesher replace the OpenCascade reader, and give the CLI's findings on every test part in `expected.json` (thirteen; `tests/parts.rs` and `web/test.mjs` take the list from that file). Plane and cylinder faces are exact; cone, sphere, torus and freeform faces are meshed numerically and no test part has them yet. Decision: [decisions/97-step-reader.md](decisions/97-step-reader.md).
+No container is needed: a Rust STEP reader (`monstertruck-io`) and our own face mesher replace the OpenCascade reader, and give the CLI's findings on every test part in `expected.json` (fourteen; `tests/parts.rs` and `web/test.mjs` take the list from that file). Plane and cylinder faces are exact. B-spline faces (`B_SPLINE_SURFACE_WITH_KNOTS`, rational ones too) are meshed numerically within the 0.1 mm deflection, the interior grid refined until every triangle is that close to the surface; the SolidCraft part `loft_boss` (a loft, `tools/solidcraft-parts/loft_boss.json`) and the exact parts of `crates/machinability-web/tests/bspline.rs` pin them (CamCraftLabs#258). Cone, sphere, torus and swept faces go the same way and no test part has them yet. A face on a STEP surface kind the reader does not take is refused with the face and the kind named ("face 8: offset surface (OFFSET_SURFACE) is not supported yet"), and so is a freeform face that cannot be meshed ("face 8 (B-spline surface): ..."). Decision: [decisions/97-step-reader.md](decisions/97-step-reader.md).
 
 ## Settings and defaults
 

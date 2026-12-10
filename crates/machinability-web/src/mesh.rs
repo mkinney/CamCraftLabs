@@ -30,6 +30,10 @@ pub trait Chart {
     fn isometric(&self) -> bool {
         false
     }
+    /// |dS/du x dS/dv| at (u, v): the surface area per unit of (u, v) area, when known.
+    fn area_element(&self, _u: f64, _v: f64) -> Option<f64> {
+        None
+    }
 }
 
 /// The face area from its boundary in (u, v) (shoelace formula), for an isometric chart.
@@ -182,6 +186,9 @@ pub fn steps_for(pts: &[V], tol: f64) -> usize {
 pub struct FaceMesh {
     pub vertices: Vec<V>,
     pub triangles: Vec<[usize; 3]>,
+    /// The surface area inside the boundary, integrated in (u, v), when the chart gives its
+    /// area element (a freeform face: the mesh area would count the chords' small folds).
+    pub area: Option<f64>,
 }
 
 /// The (u, v) of one boundary loop's points.
@@ -297,6 +304,7 @@ pub fn mesh_face(
         }
     }
     let mut triangles = Vec::new();
+    let mut area = Some(0.0);
     for f in cdt.inner_faces() {
         let [a, b, c] = f.vertices().map(|h| h.fix().index());
         let (Some(pa), Some(pb), Some(pc)) = (points.get(a), points.get(b), points.get(c)) else {
@@ -309,6 +317,7 @@ pub fn mesh_face(
         if !inside(&scaled, at(centre)) {
             continue;
         }
+        area = area.and_then(|sum| Some(sum + surface_area(chart, pa.1, pb.1, pc.1)?));
         let n = cross(sub(pb.0, pa.0), sub(pc.0, pa.0));
         if len(n) < 1e-12 {
             continue;
@@ -323,7 +332,20 @@ pub fn mesh_face(
     Ok(FaceMesh {
         vertices: points.into_iter().map(|(p, _)| p).collect(),
         triangles,
+        area,
     })
+}
+
+/// The surface area over one (u, v) triangle: its (u, v) area times the area element, by the
+/// three-point rule at the edge midpoints (exact for an element quadratic in u and v).
+fn surface_area(chart: &dyn Chart, a: (f64, f64), b: (f64, f64), c: (f64, f64)) -> Option<f64> {
+    let uv_area = ((b.0 - a.0) * (c.1 - a.1) - (c.0 - a.0) * (b.1 - a.1)).abs() / 2.0;
+    let mid = |p: (f64, f64), q: (f64, f64)| ((p.0 + q.0) / 2.0, (p.1 + q.1) / 2.0);
+    let mut sum = 0.0;
+    for m in [mid(a, b), mid(b, c), mid(c, a)] {
+        sum += chart.area_element(m.0, m.1)?;
+    }
+    Some(uv_area * sum / 3.0)
 }
 
 fn unwrap(x: f64, near: f64, period: Option<f64>) -> f64 {
