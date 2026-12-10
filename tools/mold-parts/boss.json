@@ -1,0 +1,8 @@
+{
+  "note": "CamCraftLabs#232 mold test part 'boss': a plate 60 x 40 x 2 with a round boss D12, 10 high, and a D3 hole through boss and plate: the boss wall (4.5) is more than 0.6 of the wall: MOLD-BOSS. The same part as make_parts_plain.py.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 2, "corner": [-30, -20, 0], "name": "Plate" } },
+    { "command": "solid.cylinder", "params": { "diameter": 12, "height": 11, "base": [0, 0, 1], "operation": "join", "name": "Boss" } },
+    { "command": "solid.cylinder", "params": { "diameter": 3, "height": 14, "base": [0, 0, -1], "operation": "cut", "name": "Hole" } }
+  ]
+}

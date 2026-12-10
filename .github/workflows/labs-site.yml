@@ -21,6 +21,7 @@ on:
       - "crates/machinability-web/**"
       - "crates/machinability/**"
       - "data/machinability/**"
+      - "tools/solidcraft-parts/**"
       - "scripts/site/**"
       - "support/**"
       - "data/support/**"

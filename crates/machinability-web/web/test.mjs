@@ -102,6 +102,27 @@ test("the example part of the page is a test part", async () => {
   assert.deepEqual(ids, Array(10).fill("MACH-UNDERCUT"));
 });
 
+// "Apply fix" (CamCraftLabs#264) through the glue: the corners are rounded, the check after it
+// has no MACH-SHARP-CORNER, the changed STEP reads again with the same findings, and a fix the
+// page cannot do exactly is refused with a message.
+test("Apply fix rounds the sharp corners and the changed STEP checks clean", async () => {
+  for (const [p, corners, left] of [["sharp_corner", 4, []], ["slot_plate", 72, ["MACH-THIN-WALL"]]]) {
+    const bytes = await readFile(join(parts, `${p}.step`));
+    const r = await reader.fix(`${p}.step`, bytes, { rule: "MACH-SHARP-CORNER", stamp: "2026-12-10T00:00:00" });
+    assert.equal(r.ok, true, r.error);
+    assert.equal(r.outcome.corners, corners);
+    assert.equal(r.outcome.gone.length, corners);
+    assert.deepEqual(r.analysis.report.findings.map((f) => f.rule_id), left);
+    const again = await reader.analyze(`${p}-fixed.step`, new TextEncoder().encode(r.step));
+    assert.equal(again.ok, true, again.error);
+    assert.deepEqual(summary(again.analysis), summary(r.analysis));
+  }
+  const bad = await reader.fix("slot_plate.step", await readFile(join(parts, "slot_plate.step")), { rule: "MACH-SHARP-CORNER", radius: 2.5 });
+  assert.equal(bad.ok, false);
+  assert.match(bad.error, /too short/);
+  assert.equal(bad.step, undefined);
+});
+
 test("the page makes no request except to its own files", async () => {
   const html = await readFile(join(dir, "index.html"), "utf8");
   // The real policy is the content of the CSP meta tag (not a comment), and it is exactly this.
@@ -118,7 +139,7 @@ test("the page makes no request except to its own files", async () => {
   }
   // The page's scripts: no network call except fetch of a plain relative file, no URL in a
   // variable, no image or beacon, no dynamic code.
-  for (const name of ["app.js", "glue.js", "view.js"]) {
+  for (const name of ["app.js", "glue.js", "view.js", "findings.js", "list.js"]) {
     const js = await readFile(join(dir, name), "utf8");
     assert.doesNotMatch(
       js,

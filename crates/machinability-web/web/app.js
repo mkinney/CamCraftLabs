@@ -3,14 +3,24 @@
 // the rules is put in the page with textContent only, never as HTML.
 
 import { load } from "./glue.js";
+import { createFindings } from "./findings.js";
+import { fixPicks } from "./list.js";
 import { createView } from "./view.js";
 
 const $ = (id) => document.getElementById(id);
-const SEVERITY = { unsafe: "Unsafe", will_fail: "Cannot be made as designed", costly: "Costly", note: "Note" };
 
 let reader = null;
 let view = null;
+let list = null; // the findings list and its legend (findings.js)
 let current = null; // {name, bytes} of the last file
+let download = null; // the object URL of the last changed STEP
+
+// "Apply fix" (CamCraftLabs#264): the one rule with a fix so far, and the rule's own default
+// radius, 1.3 times the smallest tool radius (src/fixweb.rs, machinability::fix).
+const FIX_RULE = "MACH-SHARP-CORNER";
+const RADIUS_FACTOR = 1.3;
+// Findings of one rule with the same measured value and limit are one problem in many places.
+const groupKey = (f) => `${f.rule_id}|${f.why.measured ?? ""}|${f.why.limit ?? ""}`;
 
 function el(tag, className, text) {
   const e = document.createElement(tag);
@@ -39,64 +49,21 @@ function options() {
   return o;
 }
 
-// Marks one card or one place as chosen and shows its faces in the 3D view.
-function choose(item, faces) {
-  for (const other of document.querySelectorAll("#findings .chosen")) other.classList.remove("chosen");
-  item.classList.add("chosen");
-  view?.highlight(faces.length ? faces : null);
-}
-
-// The place of one finding of a group: where it is, and what differs from the other places.
-function placeText(f) {
-  const i = f.what.indexOf(": ");
-  const what = i < 0 ? "" : f.what.slice(i + 2);
-  const where = f.location?.detail ?? "";
-  return where && what ? `${where}: ${what}` : where || what;
-}
-
-// One card for each problem (CamCraftLabs#263): findings of one rule with the same measured
-// value, limit and reason are one group; its places are a list, collapsed by default.
-function renderGroup(g, a) {
-  const f = a.report.findings[g.findings[0]];
-  const li = el("li", `finding ${g.severity}`);
-  li.tabIndex = 0;
-  const head = el("div", "head");
-  head.append(el("span", "sev", SEVERITY[g.severity] ?? g.severity), el("span", "rule", g.rule_id));
-  if (g.count > 1) head.append(el("span", "count", `${g.count} places`));
-  li.append(head, el("p", "what", g.count > 1 ? `${g.title}: ${g.count} places` : f.what));
-  if (g.count === 1 && f.location?.detail) li.append(el("p", "where", `Where: ${f.location.detail}`));
-  li.append(el("p", "why", `Why it matters: ${f.why.text}`));
-  if (f.why.measured) li.append(el("p", "measure", `Measured ${f.why.measured}; limit ${f.why.limit ?? "-"}.`));
-  if (f.why.source?.document) li.append(el("p", "cite", `Source: ${f.why.source.document}.`));
-  for (const s of f.suggestions ?? []) li.append(el("p", "fix", `Fix: ${s.fix} (${s.trade_off})`));
-  if (f.no_safe_suggestion) li.append(el("p", "fix", `No safe fix: ${f.no_safe_suggestion}`));
-  const facesOf = (i) => a.marks[i]?.faces ?? [];
-  const faces = [...new Set(g.findings.flatMap(facesOf))];
-  if (faces.length === 0) li.append(el("p", "where", "This finding is about the whole part; it marks no face."));
-  if (g.count > 1) {
-    const details = el("details", "places");
-    details.append(el("summary", "", `${g.count} places (choose one to see only its faces)`));
-    const list = el("ol");
-    for (const i of g.findings) {
-      const p = el("li", "place", placeText(a.report.findings[i]));
-      p.tabIndex = 0;
-      const one = (e) => {
-        e.stopPropagation();
-        choose(p, facesOf(i));
-      };
-      p.addEventListener("click", one);
-      p.addEventListener("focus", one);
-      list.append(p);
-    }
-    details.append(list);
-    li.append(details);
+// The "Apply fix" buttons of a card (CamCraftLabs#264), for the one rule that has a fix. `card` is
+// a card of list.js (one finding, or the places of a group); findings: all findings of the part.
+function fixButtons(card, findings) {
+  if (card.first.rule_id !== FIX_RULE) return null;
+  const fixes = el("p", "fixes");
+  for (const { text, pick } of fixPicks(card, findings, (a, b) => groupKey(a) === groupKey(b))) {
+    const b = el("button", "", text);
+    b.type = "button";
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      applyFix(pick);
+    });
+    fixes.append(b);
   }
-  const show = () => choose(li, faces);
-  li.addEventListener("click", show);
-  li.addEventListener("focus", show);
-  li.dataset.group = String(g.id);
-  li.dataset.places = String(g.count);
-  return li;
+  return fixes;
 }
 
 function showResult(r) {
@@ -118,13 +85,11 @@ function showResult(r) {
     body.append(tr);
   }
   $("deductions").hidden = a.deductions.length === 0;
-  const list = $("findings");
-  list.replaceChildren(...a.groups.map((g) => renderGroup(g, a)));
-  if (a.report.findings.length === 0) list.append(el("li", "none", "No findings. That is not a guarantee: see the notes below."));
-  if (view) {
-    $("view-section").hidden = false;
-    view.setPart(r.faces, a.report.findings, a.marks);
-  }
+  $("workspace").hidden = false;
+  view?.setPart(r.faces);
+  list.show(a.report.findings, a.marks);
+  $("fix").hidden = !a.report.findings.some((f) => f.rule_id === FIX_RULE);
+  $("fix-radius").placeholder = `${(RADIUS_FACTOR * Number($("radius").value)).toFixed(2)} (default)`;
 }
 
 // Each run gets a number; a run that a newer file or click replaced does not show its result.
@@ -132,8 +97,10 @@ let runs = 0;
 
 function clearResult() {
   $("score").hidden = true;
-  $("view-section").hidden = true;
-  $("findings").replaceChildren();
+  $("workspace").hidden = true;
+  list.show([], []);
+  $("fix").hidden = true;
+  $("fix-result").hidden = true;
 }
 
 async function run() {
@@ -162,6 +129,61 @@ async function run() {
   }
   status.textContent = `${file.name}: ${r.analysis.summary} (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).`;
   showResult(r);
+  $("fix-result").hidden = true;
+}
+
+// Rounds the corners that `pick` names ({findings: [n]}, {like: n} or {} for all), checks the
+// changed part again and offers it as a download. The page goes on with the changed part.
+async function applyFix(pick) {
+  if (!reader || !current) return;
+  const status = $("status");
+  let request;
+  try {
+    request = { rule: FIX_RULE, options: options(), stamp: new Date().toISOString().slice(0, 19), ...pick };
+    const radius = $("fix-radius").value.trim();
+    if (radius) {
+      request.radius = Number(radius);
+      if (!Number.isFinite(request.radius)) throw new Error("Corner radius: give a number in mm");
+    }
+  } catch (e) {
+    status.textContent = e.message;
+    return;
+  }
+  // A fix is a run too: a newer file or click replaces it.
+  const mine = ++runs;
+  const file = current;
+  status.textContent = `Rounding corners of ${file.name} and checking it again...`;
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  if (mine !== runs) return;
+  const r = await reader.fix(file.name, file.bytes, request);
+  if (mine !== runs) return;
+  if (!r.ok) {
+    status.textContent = `Cannot apply the fix to ${file.name}: ${r.error}. Nothing was changed.`;
+    return;
+  }
+  const o = r.outcome;
+  const name = file.name.replace(/(-fixed)?\.(step|stp)$/i, "") + "-fixed.step";
+  current = { name, bytes: new TextEncoder().encode(r.step) };
+  if (download) URL.revokeObjectURL(download);
+  download = URL.createObjectURL(new Blob([current.bytes], { type: "application/step" }));
+  const link = $("fix-download");
+  link.href = download;
+  link.download = name;
+  link.textContent = `Download changed STEP (${name})`;
+  const grown = o.volume_after - o.volume_before;
+  status.textContent =
+    `${name}: ${o.corners} corner${o.corners === 1 ? "" : "s"} rounded with R${o.radius}; ` +
+    `${o.gone.length} finding${o.gone.length === 1 ? "" : "s"} gone, ${r.analysis.report.findings.length} left.`;
+  $("fix-summary").textContent =
+    `Checked again: score ${Math.round(o.score_before)} -> ${Math.round(o.score_after)} (${o.verdict_after}). ` +
+    `Volume +${grown.toFixed(3)} mm^3 in the mesh (the exact fillets add ${o.volume_expected.toFixed(3)} mm^3).`;
+  const lines = [];
+  for (const [head, list] of [["Gone", o.gone], ["Still there", o.kept], ["New", o.new]]) {
+    for (const l of list) lines.push(el("li", head === "Gone" ? "gone" : "", `${head}: ${l.rule_id} ${l.what}`));
+  }
+  $("fix-lines").replaceChildren(...lines);
+  showResult(r);
+  $("fix-result").hidden = false;
 }
 
 // A STEP file by its name, the same extensions as the file input accepts.
@@ -196,6 +218,9 @@ async function start() {
   } catch {
     view = null;
   }
+  // Without WebGL the list and its filters still work; only the canvas is gone.
+  if (!view) $("view").hidden = true;
+  list = createFindings({ list: $("findings"), legend: $("legend"), all: $("all"), clear: $("clear"), pane: $("pane") }, view, fixButtons);
   try {
     reader = await load(await fetch("machinability_web.wasm"));
     $("status").textContent = view
@@ -257,5 +282,7 @@ $("example").addEventListener("click", async () => {
   $("again").disabled = false;
   await run();
 });
+
+$("fix-all").addEventListener("click", () => applyFix({}));
 
 start();

@@ -13,7 +13,9 @@ extension or it is exactly the file name of a CamCraft post or machine (`data/su
 `machines.toml`). A whole `.html` file is checked this way, inline <script>/<style> included. Only in
 `.js`, `.mjs` and `.css` files, where `object.member` is code, does a bare name count only when it ends
 in a real top-level domain (CODE_TLDS); URLs, e-mail addresses and `user@host:` targets are caught
-everywhere.
+everywhere. The one exception: a URL in text whose host is the host of a source URL in the
+machinability data (SOURCE_HOSTS; the cited public pages that the example reports of CamCraftLabs#256
+show). Links (href, src) still go to github.com only.
 Exit 0 when all pass, 1 otherwise.
 """
 
@@ -42,6 +44,7 @@ DOTTED = re.compile(r"(?<![\w@./-])((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})\b(?![\w-]*
 FILE_EXT = {
     "nc", "ngc", "tap", "gcode", "css", "js", "mjs", "html", "htm", "json", "toml", "md", "txt", "wasm",
     "rs", "py", "sh", "yml", "yaml", "svg", "png", "ico", "csv", "map", "xml", "pdf", "zip", "lock",
+    "sc", "solidcraft",  # SolidCraft designs, named by the machinability example reports (CamCraftLabs#256)
 }
 CODE_TLDS = {
     "com", "org", "net", "io", "dev", "edu", "gov", "info", "biz", "cloud", "xyz", "eu", "uk", "de", "se",
@@ -65,6 +68,24 @@ def known_files(data: Path = SUPPORT_DATA) -> set[str]:
 
 
 KNOWN_FILES = known_files()
+
+# The machinability report pages (CamCraftLabs#256) cite public web pages as sources of the rules, in
+# text (never as a link). Those hosts, and only those, may appear in a URL in the text of a page.
+MACH_DATA = SUPPORT_DATA.parent / "machinability"
+MACH_SOURCE_FILES = ("rules.json", "materials.json", "threads.json")
+
+
+def source_hosts(data: Path = MACH_DATA) -> set[str]:
+    """The hosts of the source URLs in the machinability data (public pages the rules cite)."""
+    hosts = set()
+    for f in MACH_SOURCE_FILES:
+        path = data / f
+        if path.is_file():
+            hosts |= {h.lower() for h in URL.findall(path.read_text(encoding="utf-8"))}
+    return hosts
+
+
+SOURCE_HOSTS = source_hosts()
 
 
 def bare_hosts(text: str, suffix: str) -> list[str]:
@@ -148,7 +169,7 @@ def check(out: Path) -> list[str]:
                 errs.append(f"{rel}: {what}: {m.group(0)!r}")
         rel_hosts = [h for h in REL_URL.findall(text) if h.rsplit(".", 1)[1].lower() not in FILE_EXT]
         for host in URL.findall(text) + rel_hosts:
-            if host.lower() not in ALLOWED_HOSTS:
+            if host.lower() not in ALLOWED_HOSTS | SOURCE_HOSTS:
                 errs.append(f"{rel}: host name {host!r}")
         for m in SSH_TARGET.finditer(text):
             errs.append(f"{rel}: user@host target: {m.group(0)!r}")

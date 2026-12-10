@@ -13,6 +13,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { startServer } from "../../nclint-web/web/smoke-server.mjs";
+import { checkLayout, checkList } from "./smoke-list.mjs";
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 // Test parts of the repository for the drop and choose tests (CamCraftLabs#260).
@@ -202,7 +203,7 @@ async function main() {
         setups: document.getElementById("setups").textContent,
         findings: [...document.querySelectorAll("#findings > li")].map((li) => li.querySelector(".rule")?.textContent),
         places: [...document.querySelectorAll("#findings > li")].reduce((n, li) => n + Number(li.dataset.places), 0),
-        viewShown: !document.getElementById("view-section").hidden,
+        viewShown: !document.getElementById("workspace").hidden && !c.hidden,
         triangles: Number(c.dataset.triangles), glError: Number(c.dataset.glError),
       };
     })()`);
@@ -216,6 +217,8 @@ async function main() {
     // Choosing the finding marks its faces in the view.
     const selected = await evaluate(`(() => { document.querySelector("#findings > li").click(); return Number(document.getElementById("view").dataset.selected); })()`);
     assert.ok(selected > 0, "the finding marks faces in the view");
+    await checkList(evaluate);
+    const heights = await checkLayout(api, evaluate);
 
     // Drag and drop anywhere on the page (CamCraftLabs#260): two different parts, each dropped on
     // the page body and on the drop box; each drop replaces the result of the one before.
@@ -281,7 +284,7 @@ async function main() {
     assert.match(plate, /^slot_plate\.step: 2 problems in 73 places /);
     const cards = await evaluate(`[...document.querySelectorAll("#findings > li")].map((li) => ({
       rule: li.querySelector(".rule")?.textContent, places: Number(li.dataset.places),
-      open: li.querySelector("details")?.open ?? null, items: li.querySelectorAll("li.place").length,
+      open: li.querySelector("details")?.open ?? null, items: li.querySelectorAll(".place").length,
     }))`);
     assert.deepEqual(cards, [
       { rule: "MACH-SHARP-CORNER", places: 72, open: false, items: 72 },
@@ -289,7 +292,7 @@ async function main() {
     ]);
     const groupFaces = await evaluate(`(() => { document.querySelector("#findings > li").click(); return Number(document.getElementById("view").dataset.selected); })()`);
     assert.equal(groupFaces, 72, "the card of the corners marks the walls of all 18 slots");
-    const placeFaces = await evaluate(`(() => { document.querySelector("#findings li.place").click(); return Number(document.getElementById("view").dataset.selected); })()`);
+    const placeFaces = await evaluate(`(() => { document.querySelector("#findings .place").click(); return Number(document.getElementById("view").dataset.selected); })()`);
     assert.equal(placeFaces, 2, "one place marks the two faces of its corner");
 
     if (a.shot) {
@@ -298,10 +301,38 @@ async function main() {
       const shot = await api.send("Page.captureScreenshot", { format: "png" });
       await writeFile(a.shot, Buffer.from(shot.data, "base64"));
     }
+    // "Apply fix" (CamCraftLabs#264): a part with sharp inside corners through the file input,
+    // then "Round all sharp inside corners": the check after it has no sharp corner left and
+    // the changed STEP is offered for download.
+    await api.send("DOM.setFileInputFiles", { nodeId, files: [join(DATA, "parts", "sharp_corner.step")] });
+    await until((s) => /^sharp_corner\.step: /.test(s) || s.startsWith("Cannot check"), "the sharp-corner part");
+    const offered = await evaluate(`(() => ({
+      fixShown: !document.getElementById("fix").hidden,
+      buttons: document.querySelectorAll("#findings .fixes button").length,
+    }))()`);
+    assert.ok(offered.fixShown && offered.buttons >= 4, `Apply fix is offered: ${JSON.stringify(offered)}`);
+    await evaluate(`document.getElementById("fix-all").click()`);
+    const fixed = await until((s) => /^sharp_corner-fixed\.step: /.test(s) || s.startsWith("Cannot apply"), "Apply fix");
+    assert.match(fixed, /^sharp_corner-fixed\.step: 4 corners rounded with R1\.3; 4 findings gone, 0 left\.$/);
+    const after = await evaluate(`(() => {
+      const a = document.getElementById("fix-download");
+      return {
+        score: document.getElementById("score-value").textContent,
+        shown: !document.getElementById("fix-result").hidden,
+        href: a.getAttribute("href"), download: a.getAttribute("download"),
+        gone: [...document.querySelectorAll("#fix-lines li.gone")].length,
+      };
+    })()`);
+    assert.equal(after.score, "Score 100 of 100");
+    assert.ok(after.shown && after.href.startsWith("blob:") && after.download === "sharp_corner-fixed.step", JSON.stringify(after));
+    assert.equal(after.gone, 4);
+
     assert.equal(errors.length, 0, `the console must stay clean:\n  ${errors.join("\n  ")}`);
     console.log(`browser: headless; ${done}; ${page.score}; ${page.setups.split(".")[0]}; view: ${page.triangles} triangles, ${selected} face(s) marked by the first finding`);
+    console.log(`list: filters, Clear and up/down pass; view height ${heights.wide} px beside the list (1280x800), ${heights.narrow} px on top (390x800)`);
     console.log(`drops (target part: findings): ${drops.join("; ")}; not-STEP drop: message; same file chosen twice: checked twice`);
     console.log(`browser: headless; ${plate}; the corner card marks ${groupFaces} faces, one place ${placeFaces}`);
+    console.log(`Apply fix: ${fixed} ${after.score}; download ${after.download}`);
     console.log("smoke test passed");
   } finally {
     clearTimeout(watchdog);

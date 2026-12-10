@@ -28,9 +28,26 @@ MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?, mat
 
 Findings of one rule with the same severity, measured value, limit and reason are one problem in several places, a **group**: the 72 sharp corners of a plate with 18 slots are "1 problem in 72 places". The text and Markdown output, the HTML page and the web page show each group once, with its count, the measured value and limit, the reason, the sources and the fixes, and then the list of its places (collapsed on the pages, `<details>` in Markdown). A finding that differs (another value, another rule) is its own group. The JSON keeps every finding; `groups` lists each group with its `id`, `rule_id`, `severity`, `title`, `measured`, `limit`, `why`, `count` and `findings` (indexes in `report.findings`), and each mark names its `group`. The picture numbers each dot with its group, the number of its card. Decision: [decisions/263-grouped-findings.md](decisions/263-grouped-findings.md).
 
+## Apply fix
+
+"Apply fix" changes the part so that a finding goes away, checks it again and writes the changed part (CamCraftLabs#264). The first fix is MACH-SHARP-CORNER: the flagged inside corners are rounded with one radius, by default 1.3 times the smallest tool radius (the rule's own fix text). Decisions: [decisions/264-apply-fix.md](decisions/264-apply-fix.md).
+
+```sh
+target/release/machinability fix part.step --rule MACH-SHARP-CORNER --out fixed.step              # every sharp corner, R = 1.3 x tool radius
+target/release/machinability fix part.sc --rule MACH-SHARP-CORNER --radius 2 --out fixed.step     # also writes fixed.sc (--save to name it)
+target/release/machinability fix part.step --rule MACH-SHARP-CORNER --finding 3 --out fixed.step  # one finding (numbers as in the list, from 1; repeatable, or 3,5)
+target/release/machinability fix part.step --rule MACH-SHARP-CORNER --like 3 --out fixed.step     # every finding of the group of finding 3 (same rule, measure and limit)
+```
+
+The CLI and the MCP tool give the fix to SolidCraft headless as one `solid.fillet` step (a point on each corner edge and the radius): on a design (`.sc`, `.solidcraft`) the step is added to the design, and the changed design is saved with its STEP; a STEP file is opened by SolidCraft (`--in`) and filleted the same way. The changed part is read and checked again before anything is written: if a chosen corner is still sharp, or the volume did not grow by the fillets' exact amount (within 2 %), nothing is written and the command says why. The answer lists the findings that are gone, those still there and any new ones, with the score before and after (`--format json` for all of it). `MACHINABILITY_SOLIDCRAFT` replaces the SolidCraft command as for `analyze`. Other options are those of `analyze`.
+
+MCP tool `apply_fix(path, rule, out, radius?, findings?, like?, save?, ...)` does the same (and takes the settings of `analyze_part`); it returns `out`, `save`, `outcome` (score before and after, volume, findings gone, kept and new) and `script` (the SolidCraft steps).
+
+The page has "Apply fix" too, for STEP files, without SolidCraft: its own exact fillet (see below).
+
 ## In the browser
 
-`crates/machinability-web` is a static page (WebAssembly) on the evaluation site: drop a STEP file anywhere on the page (or choose one) and get the score, the setups, the deductions, the findings and a 3D view (drag to turn, wheel to zoom). Click a finding to mark its faces; the part is drawn see-through so a hidden face shows. A repeated problem is one card: click it to mark the faces of all its places, or open its list of places and click one to mark only that one. The file stays on your computer: the page asks only its own site for its files (and for the example part, if you press the example button); nothing is uploaded. The same settings as the CLI are on the page (directions, smallest tool radius, stock, travel, material, threads).
+`crates/machinability-web` is a static page (WebAssembly) on the evaluation site: drop a STEP file anywhere on the page (or choose one) and get the score, the setups, the deductions, the findings and a 3D view (drag to turn, wheel to zoom). Click a finding to mark its faces in yellow (the other findings keep their colours); click it again, or Clear, to drop the mark, and use the up and down keys to move between findings. The legend entries are filters with their counts: a kind that is off hides its findings and its face colours, and "All" shows every kind again. On a wide screen the 3D view stays beside the findings list, which scrolls on its own; on a phone the view sticks to the top and the list scrolls under it. A repeated problem is one card (CamCraftLabs#263): click it to mark the faces of all its places, or open its list of places and click one to mark only that one. The part is drawn see-through so a hidden face shows. The file stays on your computer: the page asks only its own site for its files (and for the example part, if you press the example button); nothing is uploaded. The same settings as the CLI are on the page (directions, smallest tool radius, stock, travel, material, threads).
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -41,6 +58,33 @@ node crates/machinability-web/web/smoke.mjs target/machinability-web   # headles
 ```
 
 No container is needed: a Rust STEP reader (`monstertruck-io`) and our own face mesher replace the OpenCascade reader, and give the CLI's findings on every test part in `expected.json` (fourteen; `tests/parts.rs` and `web/test.mjs` take the list from that file). Plane and cylinder faces are exact; cone, sphere, torus and freeform faces are meshed numerically and no test part has them yet. Decision: [decisions/97-step-reader.md](decisions/97-step-reader.md).
+
+"Apply fix" on the page (CamCraftLabs#264): a MACH-SHARP-CORNER finding has the buttons "Apply fix: round this corner" and "Round all N corners like this" (its group), and "Round all sharp inside corners" takes them all; the corner radius field defaults to 1.3 times the smallest tool radius. The page rounds each corner with an exact cylinder face and two circle arcs in the part's own B-rep (`src/fillet.rs`), writes the changed STEP, reads it again with its own reader, checks it (one round face of the radius per corner, the volume grown by the fillets within the mesh tolerance, no chosen corner still flagged) and only then shows the new result, the findings gone, kept and new, and "Download changed STEP". It does only the case it can do exactly: a straight corner edge between two flat walls, each end on a flat face at right angles to the edge with three edges meeting there, room on each wall for the fillet, one solid, millimetre or metre units. Anything else (an inch file, a corner that is not a straight edge between planes, two chosen corners at one point, a wall too short for the radius, an outside corner) is refused with a message and nothing changes; use the CLI with SolidCraft then. The fillet is the same part SolidCraft makes: on both test parts the page's changed part and SolidCraft's read to the same volume (`tests/fix.rs`). A SolidCraft design cannot be dropped on the page yet (CamCraftLabs#256), so the page offers no `.sc` download yet.
+
+### Example reports
+
+The report pages of the SolidCraft test parts (the table below) are at <https://craftydevs.org/camcraft/labs/machinability/examples/> (CamCraftLabs#256): an index with each part's score, verdict, finding count and what it is meant to show, and one page per part made with `machinability render <part> --page` (score, the two pictures, setups, findings with their fixes and sources). The machinability page links them.
+
+`scripts/site/machinability_examples.py` writes them, and `scripts/site/build.sh` runs it on every site build with the CLI of that commit, so the pages follow the rules; they are deployed with the machinability folder (`labs-site.yml`). The site build reads each part from the stored output of its design (`data/machinability/solidcraft/<name>.brep.json`), so CI needs no SolidCraft; `--from-designs` reads the designs (`tools/solidcraft-parts/designs/<name>.sc`) through SolidCraft headless instead:
+
+```sh
+cargo build --release -p machinability
+python3 -I scripts/site/machinability_examples.py --out target/examples --cli target/release/machinability
+python3 -I scripts/site/machinability_examples.py --out target/examples --cli target/release/machinability --from-designs
+MACHINABILITY_SOLIDCRAFT_TESTS=1 python3 -I -m unittest discover -s scripts/site -p 'test_machinability_examples.py'
+```
+
+The tests (`scripts/site/test_machinability_examples.py`) build the pages with the real CLI and check them against `expected.json` and the output check; with `MACHINABILITY_SOLIDCRAFT_TESTS=1` they also build them from the designs and check that both ways give the same pages.
+
+### Why a SolidCraft design rather than a STEP file
+
+A STEP file is the dead shape of a part; a SolidCraft design (`.sc` or `.solidcraft`) is the part as it was built. The page says this next to its file input, in short:
+
+1. **Fixes as real features (works now).** A fix such as rounding sharp inside corners (CamCraftLabs#264) is made as a real SolidCraft feature, and you get back a changed design that you can still edit and undo. From a STEP file only the dead shape can be changed, and a fix that cannot be made exactly on it may be refused. The command-line tool (`machinability fix part.sc`) and the MCP tool `apply_fix` do this now (see [Apply fix](#apply-fix)); the browser page reads STEP only.
+2. **Parameters (works now).** The design keeps its parameters, so you can change a size and check again. The command-line tool and the MCP server read designs now, through SolidCraft headless (above); the browser page reads STEP only.
+3. **Thread and hole data from the design (coming).** Today threads are named by hand (`--thread`, or the threads box of the page), because a STEP file carries none. Not working yet: the design is read only as its STEP shape.
+
+When an item starts to work, its "coming" goes from the note on the page (`crates/machinability-web/web/index.html`) and from this list; `scripts/site/test_machinability_examples.py` checks that the note and this list say the same.
 
 ## Settings and defaults
 
@@ -148,11 +192,11 @@ The material then multiplies the score by a factor: 1 for a rating of 100 per ce
 | thin_plate | MACH-THIN-PART, MACH-THIN-WALL (plate 80 x 50 x 2) |
 | no_clamp | MACH-CLAMP (block 60 x 40 x 30 leaning on a 30 degree ramp and turned, so no two faces are opposite) |
 | compound_angle | 2 x MACH-ODD-ANGLE (block 60 x 40 x 25 with a corner cut at a compound angle, normal (1, 1, 1.5), and a 17.5 degree bevel) |
-| slot_plate | 72 x MACH-SHARP-CORNER in one group, MACH-THIN-WALL (vent plate 120 x 80 x 4 with 18 through-slots 5 x 16 with sharp corners; CamCraftLabs#263) |
+| slot_plate | 72 x MACH-SHARP-CORNER in one group, MACH-THIN-WALL (plate 120 x 80 x 4 with 18 slots 4 x 12 through it, square corners; the plate is 4 mm thick and 80 mm high on its side) |
 
 `expected.json` gives the place count of each group of a part where it matters (`groups`: rule id to the counts of its groups, in order).
 
-`slot_plate` is written by `tools/step-reader/make_slot_plate.py` (`python3 -I tools/step-reader/make_slot_plate.py data/machinability/parts`), on the face list writer of `make_parts_plain.py`; its command script is `tools/solidcraft-parts/slot_plate.json`, and it is on `AWAITING_OUTPUT` until `make.sh slot_plate` stores its SolidCraft output.
+`slot_plate` (CamCraftLabs#264, the many-findings part of CamCraftLabs#263) is made only in SolidCraft (`tools/solidcraft-parts/slot_plate.json`); `data/machinability/parts/slot_plate.*` are copies of its stored SolidCraft output. `tools/solidcraft-parts/make_fixed.sh` runs `machinability fix` on the `sharp_corner` and `slot_plate` designs and stores the changed parts as `data/machinability/fixed/<name>.{step,brep.json}`, which `crates/machinability/tests/fix.rs` and `crates/machinability-web/tests/fix.rs` check in every CI.
 
 `odd_hole` also gives a MACH-ODD-ANGLE note now (its 20 degree ramp). The material and threads are settings, not geometry, so their checks are tested with settings on the `clean` part (`crates/machinability/tests/material_threads.rs`).
 
