@@ -12,6 +12,7 @@ use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::crossterm::event::KeyCode;
 use review_card::Risk;
+use review_card::checks::CheckStatus;
 use review_card::is_full_sha;
 use review_tui::app::{App, Mode, load};
 use review_tui::post::{parse_iso, sign_line};
@@ -137,4 +138,33 @@ fn pressing_s_over_the_recorded_set_signs_the_exact_head() {
         a.log
     );
     assert!(line.contains(&head), "{line}");
+}
+
+#[test]
+fn recorded_cards_read_back_with_cl_check_not_run() {
+    // The recorded cards are older than the cl-check report in the card
+    // (CamCraftLabs#181): they read back unchanged, with cl-check `not-run`
+    // and their own recorded reason, never as a pass.
+    let dir = recorded_dir();
+    let mut a = app(&dir);
+    assert_eq!(a.visible().len(), 3);
+    for e in a.visible() {
+        let k: Vec<_> = e
+            .card
+            .checks
+            .iter()
+            .filter(|k| k.name == "cl-check")
+            .collect();
+        assert_eq!(k.len(), 1, "#{}", e.card.pr);
+        assert_eq!(k[0].status, CheckStatus::NotRun, "#{}", e.card.pr);
+        assert!(k[0].findings.is_empty(), "#{}", e.card.pr);
+        assert!(
+            k[0].detail.contains("docs/clcheck-report.md"),
+            "{}",
+            k[0].detail
+        );
+    }
+    a.key(KeyCode::Enter);
+    let s = screen(&a);
+    assert!(s.contains("cl-check: not run"), "{s}");
 }
