@@ -89,6 +89,147 @@ function client(ws) {
   };
 }
 
+// What the page shows now: the cards in view, the faces marked yellow and coloured by kind, the
+// legend and the chosen card.
+const STATE = `(() => {
+  const c = document.getElementById("view");
+  const cards = [...document.querySelectorAll("#findings > li.finding")];
+  return {
+    visible: cards.filter((li) => !li.hidden).length,
+    selected: Number(c.dataset.selected),
+    coloured: Number(c.dataset.coloured),
+    kinds: (c.dataset.kinds ?? "").split(" ").filter(Boolean),
+    chosen: cards.findIndex((li) => li.classList.contains("chosen")),
+    legend: [...document.querySelectorAll("#legend button.kind")].map((b) => ({
+      kind: b.dataset.kind, text: b.textContent, on: b.getAttribute("aria-pressed") === "true", disabled: b.disabled,
+    })),
+  };
+})()`;
+const click = (selector) => `document.querySelector(${JSON.stringify(selector)}).click()`;
+const key = (k) =>
+  `document.querySelector("#findings").dispatchEvent(new KeyboardEvent("keydown", { key: "${k}", bubbles: true }))`;
+
+// The legend filters, the highlight with Clear, and the up/down keys (CamCraftLabs#268).
+async function checkList(evaluate) {
+  const state = () => evaluate(STATE);
+  const s0 = await state();
+  assert.equal(s0.chosen, 0, "the first finding is chosen");
+  assert.ok(s0.coloured > 0, `the other findings keep their colours while one is chosen: ${JSON.stringify(s0)}`);
+  // Choosing it again drops the mark; Clear drops it too.
+  await evaluate(click("#findings > li"));
+  assert.deepEqual([(await state()).selected, (await state()).chosen], [0, -1], "choosing again drops the mark");
+  await evaluate(click("#findings > li"));
+  assert.ok((await state()).selected > 0);
+  await evaluate(click("#clear"));
+  assert.deepEqual([(await state()).selected, (await state()).chosen], [0, -1], "Clear drops the mark");
+  const all = await state();
+  const total = all.visible;
+
+  // Each legend entry has its count; an entry with no finding is greyed (disabled).
+  let sum = 0;
+  for (const e of all.legend) {
+    const n = Number(/\((\d+)\)$/.exec(e.text)?.[1]);
+    assert.ok(Number.isInteger(n), `legend entry with a count: ${e.text}`);
+    assert.equal(e.disabled, n === 0, `${e.kind}: greyed when its count is 0`);
+    assert.ok(e.on, `${e.kind} is on at the start`);
+    sum += n;
+    e.n = n;
+  }
+  assert.equal(sum, total, "the legend counts add up to the cards");
+  const used = all.legend.filter((e) => e.n > 0);
+  assert.ok(used.length > 0);
+
+  // A kind toggled off hides its cards and its face colours; toggled on again, they come back.
+  for (const e of used) {
+    await evaluate(click(`#legend button[data-kind="${e.kind}"]`));
+    const off = await state();
+    assert.equal(off.visible, total - e.n, `${e.kind} off hides its ${e.n} card(s)`);
+    assert.equal(off.legend.find((x) => x.kind === e.kind).on, false);
+    assert.ok(all.kinds.includes(e.kind), `${e.kind} colours faces while on: ${all.kinds}`);
+    assert.ok(!off.kinds.includes(e.kind), `${e.kind} off drops its face colours: ${off.kinds}`);
+    if (used.length === 1) assert.equal(off.coloured, 0, "no colour is left with the only kind off");
+    else assert.ok(off.coloured <= all.coloured, `${e.kind} off: ${off.coloured} of ${all.coloured} faces coloured`);
+    await evaluate(click(`#legend button[data-kind="${e.kind}"]`));
+    const on = await state();
+    assert.deepEqual([on.visible, on.coloured, on.kinds], [total, all.coloured, all.kinds]);
+  }
+  // Every kind off: no card and no colour; "All" turns every kind back on.
+  for (const e of used) await evaluate(click(`#legend button[data-kind="${e.kind}"]`));
+  const none = await state();
+  assert.deepEqual([none.visible, none.coloured], [0, 0], "every kind off");
+  await evaluate(click("#all"));
+  const back = await state();
+  assert.deepEqual([back.visible, back.coloured], [total, all.coloured], "All shows every kind again");
+  assert.ok(back.legend.every((e) => e.on));
+
+  // A chosen card whose kind goes off loses its mark.
+  await evaluate(click("#findings > li"));
+  const kind0 = await evaluate(`document.querySelector("#findings > li").dataset.kind`);
+  await evaluate(click(`#legend button[data-kind="${kind0}"]`));
+  assert.deepEqual([(await state()).selected, (await state()).chosen], [0, -1], "a hidden card loses its mark");
+  await evaluate(click("#all"));
+
+  // Up and down move between the findings and update the view.
+  await evaluate(key("ArrowDown"));
+  const k1 = await state();
+  assert.equal(k1.chosen, 0, "down from nothing chooses the first finding");
+  assert.ok(k1.selected > 0);
+  await evaluate(key("ArrowDown"));
+  await evaluate(key("ArrowDown"));
+  assert.equal((await state()).chosen, 2, "down moves on");
+  await evaluate(key("ArrowUp"));
+  const k2 = await state();
+  assert.equal(k2.chosen, 1, "up moves back");
+  assert.equal(await evaluate(`document.activeElement === document.querySelectorAll("#findings > li")[1]`), true, "focus follows");
+  await evaluate(click("#clear"));
+}
+
+// The 3D view stays in the viewport while the findings list scrolls: on a wide screen beside the
+// list, which scrolls on its own; on a phone at the top, smaller, with the list under it.
+async function checkLayout(api, evaluate) {
+  const at = (width, height) =>
+    api.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+  // Brings the list into view, notes where the view is, then chooses the last finding (the list or
+  // the page scrolls to it) and notes where both are.
+  const LAST = `(() => {
+    document.getElementById("workspace").scrollIntoView();
+    const view = document.getElementById("view");
+    const before = view.getBoundingClientRect();
+    const list = document.getElementById("findings");
+    const cards = list.querySelectorAll(":scope > li");
+    cards[cards.length - 1].click();
+    const v = view.getBoundingClientRect();
+    const l = cards[cards.length - 1].getBoundingClientRect();
+    return { view: [v.top, v.bottom, v.left, v.right], before: [before.top, before.bottom], last: [l.top, l.bottom, l.left],
+      listScrolled: list.scrollTop, pageScrolled: scrollY, listScrolls: getComputedStyle(list).overflowY,
+      selected: Number(view.dataset.selected), height: innerHeight, width: innerWidth };
+  })()`;
+  const inView = (r, s) => r.view[0] >= 0 && r.view[1] <= s.height && r.view[1] - r.view[0] > 100;
+
+  await at(1280, 800);
+  await sleep(300);
+  const wide = await evaluate(LAST);
+  assert.ok(inView(wide, wide), `wide: the view stays in the viewport: ${JSON.stringify(wide)}`);
+  assert.equal(wide.listScrolls, "auto", "wide: the list scrolls on its own");
+  assert.ok(wide.listScrolled > 0, `wide: the list scrolled to the last finding: ${JSON.stringify(wide)}`);
+  assert.deepEqual(wide.view.slice(0, 2), wide.before, "wide: the view did not move while the list scrolled");
+  assert.ok(wide.last[2] > wide.view[3], "wide: the list is beside the view");
+  assert.ok(wide.last[0] >= 0 && wide.last[1] <= wide.height, "wide: the chosen finding is in view");
+  assert.ok(wide.selected > 0, "wide: its faces are marked");
+
+  await at(390, 800);
+  await sleep(300);
+  const narrow = await evaluate(LAST);
+  assert.ok(inView(narrow, narrow), `narrow: the view sticks to the top: ${JSON.stringify(narrow)}`);
+  assert.ok(narrow.pageScrolled > 0, "narrow: the page scrolled to the last finding");
+  assert.ok(narrow.view[1] - narrow.view[0] < wide.view[1] - wide.view[0], "narrow: the view is smaller");
+  assert.ok(narrow.last[1] > narrow.view[1] && narrow.last[1] <= narrow.height, `narrow: the chosen finding shows under the view: ${JSON.stringify(narrow)}`);
+  assert.equal(narrow.listScrolls, "visible", "narrow: the page scrolls the list");
+  await api.send("Emulation.clearDeviceMetricsOverride");
+  await evaluate(click("#clear"));
+  await sleep(200);
+}
+
 async function main() {
   const a = args(process.argv.slice(2));
   const chrome = findChrome(a.chrome);
@@ -144,8 +285,8 @@ async function main() {
       return {
         score: document.getElementById("score-value").textContent,
         setups: document.getElementById("setups").textContent,
-        findings: [...document.querySelectorAll("#findings li")].map((li) => li.querySelector(".rule")?.textContent),
-        viewShown: !document.getElementById("view-section").hidden,
+        findings: [...document.querySelectorAll("#findings > li")].map((li) => li.querySelector(".rule")?.textContent),
+        viewShown: !document.getElementById("workspace").hidden && !c.hidden,
         triangles: Number(c.dataset.triangles), glError: Number(c.dataset.glError),
       };
     })()`);
@@ -158,6 +299,8 @@ async function main() {
     // Choosing the finding marks its faces in the view.
     const selected = await evaluate(`(() => { document.querySelector("#findings li").click(); return Number(document.getElementById("view").dataset.selected); })()`);
     assert.ok(selected > 0, "the finding marks faces in the view");
+    await checkList(evaluate);
+    await checkLayout(api, evaluate);
 
     if (a.shot) {
       await evaluate(`document.getElementById("view").scrollIntoView()`);

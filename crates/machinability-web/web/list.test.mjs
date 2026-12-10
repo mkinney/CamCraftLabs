@@ -1,0 +1,68 @@
+// Tests of the findings list state (CamCraftLabs#268): cards, grouped findings (#263), the kind
+// filter, the face colours of the shown kinds and the up/down step. Node 20 or later, no packages.
+// Usage: node --test crates/machinability-web/web/list.test.mjs
+
+import assert from "node:assert/strict";
+import test from "node:test";
+import { KINDS, buildCards, counts, faceKinds, step } from "./list.js";
+
+const f = (severity, extra = {}) => ({ rule_id: "MACH-X", severity, what: "w", why: { text: "y" }, ...extra });
+const m = (...faces) => ({ faces });
+const all = () => new Set(KINDS);
+
+test("one card for each finding without a group", () => {
+  const cards = buildCards([f("costly"), f("note"), f("costly")], [m(1), m(2), m(3, 4)]);
+  assert.deepEqual(cards.map((c) => c.kind), ["costly", "note", "costly"]);
+  assert.deepEqual(cards.map((c) => c.faces), [[1], [2], [3, 4]]);
+  assert.deepEqual(counts(cards), { unsafe: 0, will_fail: 0, costly: 2, note: 1 });
+});
+
+test("findings with one group id make one card with every place and every face", () => {
+  const list = [f("costly", { group: "g1" }), f("note"), f("costly", { group: "g1" }), f("costly", { group: "g1" })];
+  const cards = buildCards(list, [m(1, 2), m(9), m(2, 3), m(4)]);
+  assert.equal(cards.length, 2);
+  assert.deepEqual(cards[0].places.map((p) => p.index), [0, 2, 3]);
+  assert.deepEqual(cards[0].places.map((p) => p.faces), [[1, 2], [2, 3], [4]]);
+  assert.deepEqual(cards[0].faces, [1, 2, 3, 4]);
+  assert.equal(cards[0].first, list[0]);
+  // The legend counts cards: a group of three places is one costly card.
+  assert.deepEqual(counts(cards), { unsafe: 0, will_fail: 0, costly: 1, note: 1 });
+  // Up and down step over the group as one card.
+  assert.equal(step(cards, all(), 0, 1), 1);
+});
+
+test("a group takes the worst kind of its findings; group id 0 is a group", () => {
+  const cards = buildCards([f("note", { group: 0 }), f("will_fail", { group: 0 })], [m(1), m(2)]);
+  assert.equal(cards.length, 1);
+  assert.equal(cards[0].kind, "will_fail");
+});
+
+test("missing marks give a card with no face", () => {
+  const cards = buildCards([f("unsafe")], []);
+  assert.deepEqual(cards[0].faces, []);
+});
+
+test("face colours: each face takes its worst shown kind; a kind that is off gives no colour", () => {
+  const cards = buildCards([f("costly"), f("unsafe"), f("note")], [m(1, 2), m(2), m(3)]);
+  assert.deepEqual([...faceKinds(cards, all())].sort(), [[1, "costly"], [2, "unsafe"], [3, "note"]]);
+  const noUnsafe = new Set(["will_fail", "costly", "note"]);
+  assert.deepEqual([...faceKinds(cards, noUnsafe)].sort(), [[1, "costly"], [2, "costly"], [3, "note"]]);
+  assert.deepEqual([...faceKinds(cards, new Set(["note"]))], [[3, "note"]]);
+  assert.equal(faceKinds(cards, new Set()).size, 0);
+});
+
+test("up and down move between the shown cards only and stop at the ends", () => {
+  const cards = buildCards([f("costly"), f("note"), f("costly"), f("note")], [m(1), m(2), m(3), m(4)]);
+  assert.equal(step(cards, all(), -1, 1), 0);
+  assert.equal(step(cards, all(), -1, -1), 3);
+  assert.equal(step(cards, all(), 0, 1), 1);
+  assert.equal(step(cards, all(), 3, 1), 3);
+  assert.equal(step(cards, all(), 0, -1), 0);
+  const costly = new Set(["costly"]);
+  assert.equal(step(cards, costly, 0, 1), 2);
+  assert.equal(step(cards, costly, 2, -1), 0);
+  // From a card that is now hidden: down goes to the first shown card.
+  assert.equal(step(cards, costly, 1, 1), 0);
+  assert.equal(step(cards, new Set(), 0, 1), -1);
+  assert.equal(step([], all(), -1, 1), -1);
+});
