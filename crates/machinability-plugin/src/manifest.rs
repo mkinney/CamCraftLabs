@@ -11,12 +11,20 @@ pub const ID: &str = "machinability";
 pub const UPDATES_REPO: &str = "mkinney/solidcraft-machinability";
 /// The SolidCraft release the plugin is built and tested against (wit/plugin.wit, CI).
 pub const MIN_HOST_VERSION: &str = "0.60.2";
-/// The SolidCraft commands the plugin calls; nothing else is allowed to it.
-pub const COMMANDS: [&str; 4] = [
+/// The SolidCraft commands the plugin calls; nothing else is allowed to it. `solid.fillet` is
+/// the one that changes the design: the "Apply fix" entries (CamCraftLabs#264).
+pub const COMMANDS: [&str; 5] = [
     "inspect.measure",
     "file.export_step",
     "model.faces",
     "select.set",
+    "solid.fillet",
+];
+/// The panel's fix buttons, each an entry: the finding clicked last, its group, or all.
+pub const FIX_BUTTONS: [(&str, &str); 3] = [
+    ("fix_row", "Round this corner"),
+    ("fix_like", "Round all like this"),
+    ("fix_all", "Round all sharp corners"),
 ];
 /// Budgets of one run. Fuel and memory are at SolidCraft's default ceilings (100,000,000,000
 /// fuel, 128 MiB), so installing asks for no more than a plugin gets anyway; `rate` is a job,
@@ -36,29 +44,39 @@ fn changed_schema() -> Value {
 
 /// The whole manifest of version `version`.
 pub fn manifest(version: &str) -> Result<Value, String> {
+    let mut entries = vec![
+        // No entry `label`: SolidCraft 0.60.2's `plugin check` allows one only on an
+        // import or export entry. The ribbon slot's label names the button; the
+        // schema's `title` names the Plugins menu row and the dialog.
+        json!({"name": "rate", "effect": "edit", "job": true,
+         "input_schema": options::rate_schema()?,
+         "slots": [{"kind": "ribbon", "name": "Inspect", "label": "Rate machinability"}]}),
+        json!({"name": "show", "effect": "edit", "input_schema": event_schema()}),
+        json!({"name": "settings", "effect": "read", "input_schema": event_schema()}),
+        json!({"name": "changed", "effect": "read", "model_group": false,
+         "input_schema": changed_schema()}),
+        // Apply fix (CamCraftLabs#264): edits the design, as one undo step.
+        json!({"name": "fix", "effect": "edit", "job": true,
+         "input_schema": options::fix_schema(),
+         "slots": [{"kind": "ribbon", "name": "Inspect", "label": "Round sharp inside corners"}]}),
+    ];
+    for (name, title) in FIX_BUTTONS {
+        let mut schema = event_schema();
+        schema["title"] = json!(title);
+        entries.push(json!({"name": name, "effect": "edit", "job": true, "input_schema": schema}));
+    }
     Ok(json!({
         "id": ID,
         "name": "Machinability",
         "version": version,
-        "description": "Rates how easy the open design is to mill on a 3-axis mill: a score, the setups and each finding with its faces. The checks of the CamCraftLabs machinability tool; no network.",
+        "description": "Rates how easy the open design is to mill on a 3-axis mill: a score, the setups and each finding with its faces; rounds sharp inside corners to the tool. CamCraftLabs machinability checks; no network.",
         "min_host_version": MIN_HOST_VERSION,
         "updates": {"github": UPDATES_REPO},
         "capabilities": ["commands@0.2", "ui@0.1", "user-storage@0.1", "design@0.1", "forms@0.1"],
         "runtime": {
             "module": format!("{ID}.wasm"),
             "commands": COMMANDS,
-            "entries": [
-                // No entry `label`: SolidCraft 0.60.2's `plugin check` allows one only on an
-                // import or export entry. The ribbon slot's label names the button; the
-                // schema's `title` names the Plugins menu row and the dialog.
-                {"name": "rate", "effect": "edit", "job": true,
-                 "input_schema": options::rate_schema()?,
-                 "slots": [{"kind": "ribbon", "name": "Inspect", "label": "Rate machinability"}]},
-                {"name": "show", "effect": "edit", "input_schema": event_schema()},
-                {"name": "settings", "effect": "read", "input_schema": event_schema()},
-                {"name": "changed", "effect": "read", "model_group": false,
-                 "input_schema": changed_schema()}
-            ],
+            "entries": entries,
             "listeners": [{"entry": "changed", "on": ["design.changed"]}],
             "permissions": {
                 "command_groups": ["file"],

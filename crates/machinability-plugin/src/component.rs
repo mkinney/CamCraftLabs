@@ -1,5 +1,6 @@
 //! The glue to SolidCraft's plugin contract (wit/plugin.wit, world `machinability`): the
-//! entries `rate`, `show`, `settings` and `changed`, and the panel's declarations. Only the
+//! entries `rate`, `show`, `settings`, `changed` and the Apply fix entries `fix`, `fix_row`,
+//! `fix_like` and `fix_all` (CamCraftLabs#264), and the panel's declarations. Only the
 //! WebAssembly build has it; everything it calls is tested natively in the other modules.
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
@@ -117,8 +118,99 @@ fn show(params: &Value) -> Result<Value, PluginError> {
         .and_then(Value::as_str)
         .ok_or_else(|| invalid("row", "click a finding in the panel first"))?;
     let args = crate::select_params(row, &bodies()?).map_err(|e| invalid("row", e))?;
+    // The fix buttons act on the finding clicked last (CamCraftLabs#264).
+    user_storage::set("row", &Value::String(row.into()).to_string())?;
     let reply = run("select.set", &args)?;
     Ok(json!({"selected": reply.get("selected").cloned().unwrap_or(Value::Null)}))
+}
+
+/// Which findings a fix entry takes.
+enum FixFrom {
+    /// The `fix` dialog or a tool call: `finding`, `like` or all.
+    Params,
+    /// A panel button on the finding clicked last: that one, or its group.
+    Row { like: bool },
+    /// The panel button for every sharp inside corner.
+    All,
+}
+
+/// The finding number of the row clicked last, while the design is still the rated one.
+fn clicked() -> Result<usize, PluginError> {
+    let row = stored("row")?
+        .and_then(|v| v.as_str().map(String::from))
+        .ok_or_else(|| invalid("row", "click a sharp corner in the panel's findings first"))?;
+    let rated = stored("rated")?;
+    let now: Value = serde_json::from_str(&design_state::get_token()?).unwrap_or(Value::Null);
+    if rated.as_ref() != Some(&now) {
+        return Err(invalid(
+            "row",
+            "the design has changed since it was rated; press Rate again and click the corner",
+        ));
+    }
+    crate::fix::row_number(&row).map_err(|e| invalid("row", e))
+}
+
+fn export(file: &str) -> Result<String, PluginError> {
+    let path = format!("grant:{}/{file}", crate::WORK_GRANT);
+    run("file.export_step", &json!({ "path": path }))?;
+    Ok(step_text(files::read_file(crate::WORK_GRANT, file)?))
+}
+
+/// Apply fix (CamCraftLabs#264): rounds the chosen sharp inside corners with SolidCraft's own
+/// `solid.fillet`, checks the changed design again and shows the new rating. Any error fails
+/// the call, and SolidCraft then rolls the whole call back: the design stays as it was. A fix
+/// that passes is one undo step.
+fn fix(params: &Value, from: FixFrom) -> Result<Value, PluginError> {
+    let saved = stored("settings")?.unwrap_or_else(|| json!({}));
+    let s =
+        options::settings(&options::merged(&saved, params)).map_err(|e| invalid("params", e))?;
+    let pick = match from {
+        FixFrom::Params => crate::fix::pick(params).map_err(|e| invalid("finding", e))?,
+        FixFrom::Row { like: false } => machinability::fix::Pick::Numbers(vec![clicked()?]),
+        FixFrom::Row { like: true } => machinability::fix::Pick::Like(clicked()?),
+        FixFrom::All => machinability::fix::Pick::All,
+    };
+    let radius = match from {
+        FixFrom::Params => crate::fix::radius(params, &s).map_err(|e| invalid("radius", e))?,
+        _ => machinability::fix::default_radius(&s),
+    };
+    let bodies = bodies()?;
+    if bodies.len() != 1 {
+        return Err(PluginError::Unsupported(format!(
+            "the fix takes a design with one body; this one has {}",
+            bodies.len()
+        )));
+    }
+    let token: Value = serde_json::from_str(&design_state::get_token()?).unwrap_or(Value::Null);
+    control::progress(0.1, "exporting the design to STEP");
+    let before = export(crate::STEP_FILE)?;
+    control::progress(0.25, "finding the corners");
+    let plan = crate::fix::plan(&before, &s, &pick, radius).map_err(PluginError::Unsupported)?;
+    control::progress(0.4, "rounding the corners");
+    run("solid.fillet", &plan.fillet)?;
+    control::progress(0.55, "checking the changed design");
+    let after = export(crate::fix::FIXED_FILE)?;
+    let outcome = crate::fix::check(&plan, &after, &s).map_err(PluginError::Unsupported)?;
+    control::progress(0.75, "rating the changed design");
+    let model_faces: Vec<Value> = bodies
+        .iter()
+        .map(|b| run("model.faces", &json!({ "body": b })).unwrap_or(Value::Null))
+        .collect();
+    let rated = crate::rate(&after, &s, &bodies, &model_faces).map_err(PluginError::Unsupported)?;
+    let status = crate::fix::status(&outcome);
+    ui::clear_data(PANEL)?;
+    ui::set_data(PANEL, &to_wit(rated.cells))?;
+    ui::set_data(PANEL, &to_wit(report::status(&status)))?;
+    ui::show_panel(PANEL, true)?;
+    user_storage::remove("row")?;
+    // The design gets its new token only when SolidCraft commits this call, so the rating is
+    // stored against the token before the fix (see `changed`).
+    let marker = json!({"after_fix": token, "status": status});
+    user_storage::set("rated", &marker.to_string())?;
+    let mut reply = crate::fix::reply(&outcome);
+    reply["rating"] = rated.reply;
+    log::log(log::Level::Info, &format!("machinability: {status}"));
+    Ok(reply)
 }
 
 fn settings() -> Result<Value, PluginError> {
@@ -138,12 +230,11 @@ fn changed(params: &Value) -> Result<Value, PluginError> {
         Some(d) => d.clone(),
         None => serde_json::from_str(&design_state::get_token()?).unwrap_or(Value::Null),
     };
-    let stale = now != rated;
-    if stale {
-        let text = "The design has changed since this rating: press Rate again.";
-        ui::set_data(PANEL, &to_wit(report::status(text)))?;
+    let (reply, text) = crate::fix::freshness(&rated, &now);
+    if let Some(text) = text {
+        ui::set_data(PANEL, &to_wit(report::status(&text)))?;
     }
-    Ok(json!({"rated": true, "stale": stale}))
+    Ok(reply)
 }
 
 impl exports::craft::plugin::entry::Guest for Plugin {
@@ -154,6 +245,10 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "show" => show(&p)?,
             "settings" => settings()?,
             "changed" => changed(&p)?,
+            "fix" => fix(&p, FixFrom::Params)?,
+            "fix_row" => fix(&p, FixFrom::Row { like: false })?,
+            "fix_like" => fix(&p, FixFrom::Row { like: true })?,
+            "fix_all" => fix(&p, FixFrom::All)?,
             _ => return Err(invalid("entry", format!("no entry `{entry}`"))),
         };
         Ok(reply.to_string())

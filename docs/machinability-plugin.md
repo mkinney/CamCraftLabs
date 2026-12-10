@@ -10,11 +10,11 @@ You need SolidCraft 0.60.2 or newer (desktop).
 2. In SolidCraft, open **Preferences > Plugins**, choose **Install plugin…** and pick the zip.
 3. The confirmation screen lists what the plugin asks for:
    - **Files: the `file` command group.** The plugin uses it for one command: it exports the open design to STEP.
-   - **A folder `work`, read and write.** Use **Browse…** to choose an empty folder of your own. Each rating writes `machinability-plugin.step` there, replacing the last one. The plugin writes and reads no other file.
+   - **A folder `work`, read and write.** Use **Browse…** to choose an empty folder of your own. Each rating writes `machinability-plugin.step` there, replacing the last one; a fix also writes `machinability-fixed.step` (the design after the fix, for the check). The plugin writes and reads no other file.
    - **Fuel 100,000,000,000 and memory 128 MiB.** These are SolidCraft's default ceilings, so this asks for no more than any plugin gets.
 4. Choose **Install**.
 
-The plugin calls only four SolidCraft commands: `inspect.measure` (the body names), `file.export_step`, `model.faces` (the face names) and `select.set` (selects the faces of a finding).
+The plugin calls only five SolidCraft commands: `inspect.measure` (the body names), `file.export_step`, `model.faces` (the face names), `select.set` (selects the faces of a finding) and `solid.fillet` (Apply fix, the only one that changes the design).
 
 ## Use
 
@@ -25,6 +25,18 @@ The plugin calls only four SolidCraft commands: `inspect.measure` (the body name
 - **Click a finding** to select its faces in the model. The row also names the faces: by SolidCraft's face name when the face has one (with the body name first when the design has more than one body), else `<body> face <index>` with SolidCraft's face index. `face <n>` (no body) is a face SolidCraft's list did not match, numbered as in the exported STEP.
 - **Rate again** (in the panel) rates the design again with the saved settings. **Settings** opens the dialog.
 - **After an edit**, the panel says "The design has changed since this rating: press Rate again." The plugin cannot rate on its own when the design changes (see **Limits**).
+
+### Apply fix: round sharp inside corners
+
+A MACH-SHARP-CORNER finding is an inside vertical corner sharper than your smallest tool (CamCraftLabs#264). The plugin can round it in the open design with SolidCraft's own fillet, as a fillet step of the design:
+
+- In the panel, **click a sharp corner** in the findings, then choose **Round this corner**, or **Round all like this** (every finding with the same rule, measured value and limit). **Round all sharp corners** needs no click.
+- **Round sharp inside corners** (Inspect tab, also in the Plugins menu and as a tool for agents) opens a dialog: **Only finding number** (0 = every one), **Every finding like number** (0 = off) and **Radius** (0 = the default).
+- **The radius** is 1.3 times the smallest tool radius of the settings (1.3 mm with the 1 mm default), the rule's own advice; the dialog takes any radius above 0 and at most 100 mm. Why 1.3 times: [decisions/264-apply-fix.md](decisions/264-apply-fix.md), item 1.
+- **Checked before it stays.** The plugin runs one `solid.fillet` on the corner edges, exports the changed design, rates it again, and keeps the change only when every chosen corner is gone and the volume grew by the fillets. Otherwise the fix fails with a message and SolidCraft takes the whole call back, so the design is as it was.
+- **The result.** The panel shows the new rating, and its status says how many corners were rounded and how many findings are gone, still there and new. The reply has the same, with the lists. After a fix, click a finding only after **Rate again**: the finding numbers change.
+- **Undo.** A fix is one step: one **Undo** takes it back. Save the design to keep it, and use SolidCraft's STEP export for the changed STEP.
+- **One body.** The fix takes a design with one body; rate and fix a design with several bodies one body at a time, or use the CLI (`machinability fix`).
 
 ### Settings
 
@@ -58,6 +70,12 @@ The plugin keeps the settings for the next rating.
 | material 'x': use one of … | Pick a material from the list. |
 | stock: give X, Y and Z above 0 and at most 100000 mm, or all three 0 for none | Give all three sizes, or set all to 0 (machine travel likewise). |
 | the design has changed since it was rated; rate it again | A body was removed after the rating; press **Rate again**. |
+| click a sharp corner in the panel's findings first | **Round this corner** and **Round all like this** act on the finding you clicked last. |
+| the design has changed since it was rated; press Rate again and click the corner | The design changed (or was fixed) after the click; finding numbers may have changed. |
+| the part has no MACH-SHARP-CORNER finding to fix | Nothing to round. |
+| after the fix the check still finds sharp corners … nothing was changed | SolidCraft's fillet did not remove the corner (for example, a radius too small for the tool); the design is as it was. |
+| the changed part's volume grew by … nothing was changed | The fillet did not add the material it should; the design is as it was. |
+| the fix takes a design with one body | See **Apply fix**. |
 | SolidCraft found none of this finding's faces; its row names them instead | No face of that finding was matched, so read the faces in the row. |
 
 ## Build

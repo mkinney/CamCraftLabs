@@ -41,6 +41,8 @@ MCP tool `apply_fix(path, rule, out, radius?, findings?, like?, save?, ...)` doe
 
 The page has "Apply fix" too, for STEP files, without SolidCraft: its own exact fillet (see below).
 
+The SolidCraft plugin applies the fix to the design open in SolidCraft: **Round this corner**, **Round all like this** and **Round all sharp corners** in its panel, or **Round sharp inside corners** with a dialog. The fillet is a step of the design, one Undo takes it back, and a fix that fails the check is rolled back ([machinability-plugin.md](machinability-plugin.md), Apply fix).
+
 ## In the browser
 
 `crates/machinability-web` is a static page (WebAssembly) on the evaluation site: drop a STEP file anywhere on the page (or choose one) and get the score, the setups, the deductions, the findings and a 3D view (drag to turn, wheel to zoom). Click a finding to mark its faces; the part is drawn see-through so a hidden face shows. The file stays on your computer: the page asks only its own site for its files (and for the example part, if you press the example button); nothing is uploaded. The same settings as the CLI are on the page (directions, smallest tool radius, stock, travel, material, threads).

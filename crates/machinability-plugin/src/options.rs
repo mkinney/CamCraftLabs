@@ -93,6 +93,32 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
     Ok(s)
 }
 
+/// The settings of a fix: the saved rating settings, with any rating field `params` gives on
+/// top (a tool call may pass `tool_min_radius`, say).
+pub fn merged(saved: &Value, params: &Value) -> Value {
+    let mut out = dialog_values(saved);
+    if let (Some(o), Value::Object(p)) = (out.as_object_mut(), dialog_values(params)) {
+        o.extend(p);
+    }
+    out
+}
+
+/// The `fix` entry's input schema (CamCraftLabs#264): which MACH-SHARP-CORNER findings to round,
+/// and the radius. 0 means "not given" in each field, so the dialog's defaults round every
+/// sharp inside corner with 1.3 x the smallest tool radius. Rating fields (as in `rate`) may
+/// be given too (`additionalProperties`); the rest come from the last rating's settings.
+pub fn fix_schema() -> Value {
+    json!({"type": "object", "title": "Round sharp inside corners", "additionalProperties": true,
+    "properties": {
+        "finding": {"type": "integer", "title": "Only finding number (0 = every one)",
+                    "default": 0, "minimum": 0},
+        "like": {"type": "integer", "title": "Every finding like number (0 = off)",
+                 "default": 0, "minimum": 0},
+        "radius": {"type": "number", "title": "Radius (0 = 1.3 x smallest tool radius)",
+                   "default": 0, "minimum": 0, "maximum": 100, "unit": "mm"}
+    }})
+}
+
 /// The `rate` entry's input schema: the dialog. `additionalProperties` lets the panel's
 /// **Rate again** button send its click event to the same entry.
 pub fn rate_schema() -> Result<Value, String> {

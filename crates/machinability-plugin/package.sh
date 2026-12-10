@@ -42,6 +42,9 @@ wasm-tools validate "$out/machinability.wasm"
 
 cargo run -q -p machinability-plugin --bin machinability-plugin-manifest --locked > "$out/plugin.json"
 cp "$here"/package-tests/*.json "$out/tests/"
-# The design the cases open: the clean test part, saved by SolidCraft (tools/solidcraft-parts).
-cp "$root/tools/solidcraft-parts/designs/clean.sc" "$out/tests/clean.sc"
+# The designs the cases open, saved by SolidCraft (tools/solidcraft-parts): the clean test part,
+# and the two parts with sharp inside corners for the Apply fix cases (CamCraftLabs#264).
+for part in clean sharp_corner slot_plate; do
+  cp "$root/tools/solidcraft-parts/designs/$part.sc" "$out/tests/$part.sc"
+done
 echo "built $out"

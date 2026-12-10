@@ -15,6 +15,7 @@
 //! `crates/craft-plugin/wit/plugin.wit` (Apache-2.0), v0.60.2.
 
 pub mod faces;
+pub mod fix;
 pub mod manifest;
 pub mod options;
 pub mod report;

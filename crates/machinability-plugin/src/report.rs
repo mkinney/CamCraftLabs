@@ -206,7 +206,7 @@ pub fn panel_declarations() -> Value {
             "on_select": on_select, "on_edit": null}}})
     };
     let nodes = vec![
-        json!({"widget": {"group": [1, 2, 3, 4, 5, 6]}}),
+        json!({"widget": {"group": [1, 2, 3, 4, 5, 6, 7, 8]}}),
         json!({"widget": {"toolbar": [
             {"label": "Rate again", "icon": null, "entry": "rate"},
             {"label": "Settings", "icon": null, "entry": "settings"}
@@ -237,6 +237,11 @@ pub fn panel_declarations() -> Value {
             ],
             json!("show"),
         ),
+        json!({"widget": {"text": "Apply fix (MACH-SHARP-CORNER): click a sharp corner above, then round it, all like it, or all. One Undo takes a fix back."}}),
+        json!({"widget": {"toolbar": crate::manifest::FIX_BUTTONS
+            .iter()
+            .map(|(entry, label)| json!({"label": label, "icon": null, "entry": entry}))
+            .collect::<Vec<_>>()}}),
     ];
     let mut panel = Map::new();
     panel.insert("id".into(), json!(crate::options::PANEL));

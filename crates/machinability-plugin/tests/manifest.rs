@@ -127,12 +127,16 @@ fn every_entry_has_a_test_case() {
         let entry = case["entry"].as_str().expect("entry").to_string();
         assert!(entries().contains(&entry), "{}: {entry}", path.display());
         if let Some(d) = case.get("design").and_then(Value::as_str) {
-            assert_eq!(
-                d,
-                "clean.sc",
-                "{}: package.sh copies only clean.sc",
+            assert!(
+                ["clean.sc", "sharp_corner.sc", "slot_plate.sc"].contains(&d),
+                "{}: package.sh copies only clean, sharp_corner and slot_plate",
                 path.display()
             );
+            let design = format!(
+                "{}/../../tools/solidcraft-parts/designs/{d}",
+                env!("CARGO_MANIFEST_DIR")
+            );
+            assert!(std::path::Path::new(&design).is_file(), "{design}");
         }
         tested.insert(entry);
     }
@@ -172,8 +176,15 @@ fn the_panel_and_listener_name_real_entries() {
             assert!(c.as_u64().is_some_and(|c| (c as usize) < nodes.len()));
         }
     }
-    assert_eq!(named, ["rate", "settings", "show"]);
+    assert_eq!(
+        named,
+        ["rate", "settings", "show", "fix_row", "fix_like", "fix_all"]
+    );
     assert!(named.iter().all(|n| names.contains(n)));
+    // Apply fix (CamCraftLabs#264) changes the design, so its entries are edits (one undo step).
+    for e in ["fix", "fix_row", "fix_like", "fix_all"] {
+        assert_eq!(effect(e), Some(json!("edit")), "{e}");
+    }
     let listener = &rt["listeners"][0];
     assert_eq!(listener["on"], json!(["design.changed"]));
     assert_eq!(
@@ -182,6 +193,52 @@ fn the_panel_and_listener_name_real_entries() {
     );
     assert_eq!(effect("rate"), Some(json!("edit")));
     assert_eq!(effect("show"), Some(json!("edit")));
+}
+
+#[test]
+fn the_fix_dialog_defaults_to_every_corner_with_the_rule_radius() {
+    let m = m();
+    let fix = m["runtime"]["entries"]
+        .as_array()
+        .expect("entries")
+        .iter()
+        .find(|e| e["name"] == "fix")
+        .expect("fix entry")
+        .clone();
+    assert_eq!(fix["job"], true);
+    assert_eq!(
+        fix["slots"],
+        json!([{"kind": "ribbon", "name": "Inspect", "label": "Round sharp inside corners"}])
+    );
+    let p = &fix["input_schema"]["properties"];
+    for k in ["finding", "like", "radius"] {
+        assert_eq!(p[k]["default"], 0, "{k}");
+    }
+    assert_eq!(p["radius"]["maximum"], 100);
+    // The dialog's defaults are the same pick and radius as no parameters at all.
+    let defaults = json!({"finding": 0, "like": 0, "radius": 0});
+    let s = machinability::Settings::default();
+    assert_eq!(
+        machinability_plugin::fix::pick(&defaults).expect("pick"),
+        machinability::fix::Pick::All
+    );
+    assert_eq!(
+        machinability_plugin::fix::radius(&defaults, &s).expect("radius"),
+        machinability::fix::default_radius(&s)
+    );
+    // The only command that changes the design.
+    assert!(COMMANDS.contains(&"solid.fillet"));
+}
+
+#[test]
+fn a_fix_uses_the_saved_settings_with_the_given_fields_on_top() {
+    let saved = json!({"material": "steel-1018", "tool_min_radius": 2.0});
+    let merged = options::merged(&saved, &json!({"tool_min_radius": 3.0, "finding": 2}));
+    assert_eq!(
+        merged,
+        json!({"material": "steel-1018", "tool_min_radius": 3.0})
+    );
+    assert_eq!(options::merged(&saved, &json!({})), saved);
 }
 
 #[test]
