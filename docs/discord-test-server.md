@@ -1,7 +1,7 @@
 # Running the Discord bot on a test server
 
-Status: **written, not run.** It needs a Discord application and a server whose owner agrees
-(CamCraftLabs#44, "Approval"). Use a test server of your own, never the CamCraft or
+Status: **written, not run** (tracked in CamCraftLabs#167, `needs-owner`). It needs a Discord
+application and a server whose owner agrees (CamCraftLabs#44, "Approval"). Use a test server of your own, never the CamCraft or
 SolidCraft community server, until that server's owner says yes. Do not put the keys below in
 this repository, in an issue, in a log or in a message.
 
@@ -56,7 +56,8 @@ this repository, in an issue, in a log or in a message.
    and both forms of `/support`: `/support post:<post>` and `/support vendor:<vendor> model:<model>`,
    picking the vendor and model from the autocomplete list).
    `/machinability` and `/audit` answer "working" first. Then the result replaces it.
-7. Record the run on CamCraftLabs#44: the date, the commands tried, what the answers were, and
+7. Record the run on CamCraftLabs#167 (the test-server item of CamCraftLabs#44; close #167 after
+   the record, then #44 closes by hand): the date, the commands tried, what the answers were, and
    that no file stays on the host (`ls $TMPDIR` before and after). A record in this form is
    enough (no host name, URL, ID or token in it):
 
