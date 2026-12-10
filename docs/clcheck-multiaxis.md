@@ -213,11 +213,12 @@ The bounded pre-merge lane is
 requests that touch the check. It builds `cl-check` in release, runs the
 catalog cases through `multiaxis-catalog` with the triage file, and runs the
 seeded-fault and table-table tests against a sparse read-only checkout of
-CamCraft. Its triggers have the same shape as the other lanes' (schedule,
-dispatch, pull-request paths), but they are new triggers of this repository.
-The Notes of [CamCraftLabs#95](https://github.com/mkinney/CamCraftLabs/issues/95)
-state that this lane needs the maintainer's approval for a new Actions
-trigger, whatever its type; that approval is not yet recorded on the issue.
+CamCraft. This workflow adds a `schedule` and a `pull_request` trigger that
+the owner has not yet approved. The Notes of
+[CamCraftLabs#95](https://github.com/mkinney/CamCraftLabs/issues/95) state
+that this lane needs the maintainer's approval for a new Actions trigger (our
+reading: both of these triggers); that approval is not yet recorded on the
+issue.
 
 ## Not done
 
