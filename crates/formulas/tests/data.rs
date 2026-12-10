@@ -84,7 +84,11 @@ fn refs_have_required_fields_and_public_urls() {
 
 #[test]
 fn no_private_paths_in_data() {
-    for rel in ["data/refs/refs.jsonl", "data/formulas/formulas.jsonl"] {
+    for rel in [
+        "data/refs/refs.jsonl",
+        "data/formulas/formulas.jsonl",
+        "data/formulas/candidates.jsonl",
+    ] {
         let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("../..")
             .join(rel);

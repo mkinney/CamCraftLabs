@@ -1,0 +1,19 @@
+# formulas-extract: draft formula records with page citations (CamCraftLabs#134, CamCraftLabs#185).
+# Standard library only. It imports the sibling ncfacts-extract package (tools/ncfacts-extract):
+# install that one first, or run from this folder in a checkout of the repository.
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "formulas-extract"
+version = "0.1.0"
+description = "Draft formula records with page citations from documents you own, locally"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+formulas-extract = "formulas_extract.cli:main"
+
+[tool.setuptools]
+packages = ["formulas_extract"]
