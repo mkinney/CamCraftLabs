@@ -7,31 +7,38 @@ The decision and its reasons: [decisions/222-plugin-release.md](decisions/222-pl
 
 | Piece | Where | What it does |
 |---|---|---|
-| Public repository | `mkinney/solidcraft-machinability` | Holds only the release: workflow, CLI install script, `source.toml`, README, changelog, license. Users install from its URL; SolidCraft checks it for updates |
+| Public repository | `mkinney/solidcraft-machinability` | Holds only the release: workflow, tool install script (`ci/install-tools.sh`: SolidCraft's command line and `wasm-tools`, pinned by digest), `source.toml`, README, changelog, license. Users install from its URL; SolidCraft checks it for updates |
 | Its files | `release/solidcraft-machinability/repo/` here | Reviewed and tested here; `make-repo.sh <empty folder>` writes them, with this repository's LICENSE |
 | `build-package.sh` | `release/solidcraft-machinability/` here | Runs at the released CamCraftLabs commit and calls the plugin crate's `package.sh` to write the package folder |
-| `plugin-release` | `crates/plugin-release` here | `package`: the release zip `machinability-X.Y.Z.zip` from the package folder, refused when the tag is not the manifest's version, `updates.github` is not the release repository, `min_host_version` is below 0.49.0 or the installer's limits are exceeded. `notes`: the changelog section. `check-release`: the published release read as SolidCraft reads it |
+| `plugin-release` | `crates/plugin-release` here | `newer`: refuses a tag that is not newer than every published release. `package`: the release zip `machinability-X.Y.Z.zip` from the package folder, refused when the tag is not the manifest's version, `updates.github` is not the release repository, `min_host_version` is below 0.49.0 or the installer's limits are exceeded. `notes`: the changelog section. `check-release --stage draft\|published`: the release read as SolidCraft reads it, before and after it is published |
 | `dry_run.py` | `release/solidcraft-machinability/` here | Install from URL and update from one release to the next, headless, in scratch folders |
-| `publish.py` | `release/solidcraft-machinability/` here | One release end to end: the checks below, then (with `--go`) create or update the repository, push the tag, wait for the workflow, check the release, and run the dry run from the previous release |
+| `publish.py`, `repo_files.py` | `release/solidcraft-machinability/` here | One release end to end: the checks below, then (with `--go`) create or update the repository, push the tag, wait for the workflow, check the release, and run the dry run from the previous release. It can be run again after a stop |
 
-The release workflow, in order: source commit on CamCraftLabs `main` → build the package folder →
-`solidcraft-cli plugin test --require-cases` → `plugin-release package` → `unzip -t` and
-`solidcraft-cli plugin check` on the zip → publish (second job, the only one with write access) →
-`plugin-release check-release`. A failing step publishes nothing.
+The release workflow, in order: source commit on CamCraftLabs `main` → the tag is newer than every
+published release → install SolidCraft's command line and `wasm-tools` (pinned, digests checked) →
+build the package folder → `plugin-release package` → `solidcraft-cli plugin test --require-cases`
+on the zip's own files plus the package's `tests/` (so a file the zip leaves out fails the test) →
+`unzip -t` and `solidcraft-cli plugin check` on the zip → second job, the only one with write access:
+the tag is still newer → upload the tested zip to a **draft** release → `check-release --stage draft`
+→ publish it as the latest release → `check-release --stage published`. A failing step publishes
+nothing; a draft that fails its check stays a draft, which nobody can install.
 
 ## Each release: one command
 
 Needs the plugin of CamCraftLabs#220 merged, with `crates/machinability-plugin/package.sh` and a
 `plugin.json` that has `"id": "machinability"`,
 `"updates": {"github": "mkinney/solidcraft-machinability"}`, `"min_host_version"` of 0.49.0 or later
-and the release's `"version"`. Creating the repository and publishing its stable releases are
-pre-approved on the issue
+and the release's `"version"`. The tag is that version: if the merged plugin is at 0.1.0, the first
+release is `v0.1.0`, or a reviewed change raises the version to 1.0.0 first. Creating the repository
+and publishing its stable releases are pre-approved on the issue
 ([comment](https://github.com/mkinney/CamCraftLabs/issues/222#issuecomment-7582791825)), on three
-conditions that the script checks: only the release files in the repository, no secrets, the plugin
-test through SolidCraft headless before each release.
+conditions that the script checks: only the release files in the repository; no secrets (it scans
+every file for what tokens, private keys and local paths look like); the plugin test through
+SolidCraft headless before each release.
 
-With `gh` signed in to the owner's account, SolidCraft's command line on `PATH` (or `--cli`) and a
-file with the changelog text for the version:
+With `gh` signed in to the owner's account, SolidCraft's command line and `wasm-tools` on `PATH`
+(SolidCraft's with `--cli`), Python 3.12 or later (it needs `tarfile` extraction filters; it says so
+on an older one) and a file with the changelog text for the version:
 
 ```sh
 # Check and prepare, push nothing:
@@ -40,17 +47,39 @@ python3 -I release/solidcraft-machinability/publish.py --commit <main commit> --
 python3 -I release/solidcraft-machinability/publish.py --commit <main commit> --tag v1.0.0 --notes notes.md --go
 ```
 
-It refuses a commit that is not on CamCraftLabs main and a tag the repository already has. It builds
-the package from a snapshot of the commit (no checkout is touched), runs
-`solidcraft-cli plugin test --require-cases`, packages it (manifest version = tag, `updates.github` =
-the plugin repository) and runs `plugin check`. It writes the repository (first release) or clones it
-and copies the reviewed files over it (later releases), sets `source.toml`, adds the
-`## [x.y.z]` changelog section and checks that only the allowed files are there. The commit is made
-under the account's GitHub no-reply address. With `--go` it then creates the public repository (first
-release) or pushes to it, pushes the tag, waits for the release workflow, downloads the published zip
-and checks the release as SolidCraft reads it. From the second release on, it also runs the dry run
-below from the previous release to the new one. Any failed step stops it, and the workflow publishes
-nothing unless its own tests pass.
+Before it builds anything, it refuses a commit that is not on CamCraftLabs main and a tag that is not
+newer than every published release (a fix for an older line would become the latest release and be
+offered to every new install). It builds the package from a snapshot of the commit (no checkout is
+touched), runs `solidcraft-cli plugin test --require-cases`, packages it (manifest version = tag,
+`updates.github` = the plugin repository) and runs `plugin check`. It writes the repository (first
+release) or clones it and replaces its files with the reviewed ones (later releases; a file the
+template no longer has is removed, and the report names it), sets `source.toml`, adds the
+`## [x.y.z]` changelog section and checks that only the allowed files are there, with no secret or
+local path in them. The commit is made under the account's GitHub no-reply address. With `--go` it
+then creates the public repository (first release) or pushes to it, pushes the tag, waits for the
+release workflow, downloads the published zip and checks it against the digest GitHub lists. From
+the second release on, it also runs the dry run below from the previous release to the new one. Any
+failed step stops it, and the workflow publishes nothing unless its own tests pass.
+
+### When a release stops halfway
+
+Run the same command again, with the same `--commit` and the same notes (or no `--notes`: the
+section is already there).
+
+- **Stopped before the tag was pushed** (a build, a test or the main push failed): the tag is free
+  and the run starts over. A changelog section that was pushed with the same text is kept.
+- **The tag is pushed but there is no release** (the tag push succeeded, then the workflow failed or
+  the script was stopped while it waited): the script checks that the repository it prepares is
+  exactly the tagged commit, pushes nothing, runs the failed jobs of the tag's workflow again (or
+  only watches a run that is still going) and goes on from there. This is for a failure that a new
+  run can fix: a network error, a runner problem.
+- **A real fault in the release** (a failing plugin test, a wrong file): fix it in CamCraftLabs and
+  release the next version. A pushed tag is never moved, so a run with another `--commit` or other
+  notes for that tag is refused. The version stays unused, and its changelog section stays in the
+  repository's `CHANGELOG.md`.
+- **A draft release was left** (the draft check failed): it is not public. The workflow cannot
+  re-create the release while the draft exists, so delete the draft in the repository's Releases
+  page before the run is started again, or release the next version.
 
 The steps by hand, if the script cannot be used:
 
@@ -103,7 +132,7 @@ By hand in the desktop app (SolidCraft 0.49 or later), for the update offer on t
 
 ## Limits
 
-- The release is tested with SolidCraft 0.60.2 (Linux, headless). A newer SolidCraft is a change of
-  `VERSION` and `SHA256` in `repo/ci/install-solidcraft-cli.sh`.
+- The release is tested with SolidCraft 0.60.2 (Linux, headless) and built with `wasm-tools` 1.243.0.
+  A newer one is a change of its `*_VERSION` and `*_SHA256` in `repo/ci/install-tools.sh`.
 - SolidCraft's plugin API is still being built (bherbruck/solidcraft#1221); a plugin built for one
   capability version may need a new release when SolidCraft moves on.

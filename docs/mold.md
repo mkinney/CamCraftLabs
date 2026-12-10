@@ -30,15 +30,15 @@ Exit code 2 means an error (a file that cannot be read, a bad option). Findings 
 
 ## Rules
 
-The rules, their texts, sources and limits are in `data/mold/rules.json`, in the form of machinability's rule table plus `limits`. No page is marked as checked yet: the pages come from the research of CamCraftLabs#226, and the re-check against the books belongs to CamCraftLabs#231. A test reads every limit key from the code, so no limit in the table is unused.
+The rules, their texts, sources and limits are in `data/mold/rules.json`, the rule table of CamCraftLabs#231 (its pages re-checked from the books there). The ten rules below carry a `limits` map that the part check reads by name; the other rules of the table are not checked on a part yet. A test reads every limit key from the code, so no limit in the table is unused. The plastics' wall range and strip limit are the `wall` and `strip_undercut` values of the plastic rows of `data/mold/materials.json`.
 
 | Rule | Fires when | Limit (rules.json) |
 |---|---|---|
 | `MOLD-DRAFT` | A face along the pull has less draft than the limit. Inside (core) faces are told apart from outside (cavity) faces by a sideways ray that meets the part again. One finding per group; its first suggestion is the `solid.draft` step | outside 0.5 deg, inside 1.0 deg |
 | `MOLD-DRAFT-TEXTURE` | As MOLD-DRAFT, on textured faces, with the texture's extra draft added | 1.5 deg more per 0.025 mm of texture depth |
 | `MOLD-UNDERCUT` | Part of the part is held: a ray from a sample along its way out (+pull above the parting plane, -pull below) meets the part again. Held faces are grouped by connectivity. Per cent undercut is above the material's strip limit | will fail |
-| `MOLD-STRIP` | As MOLD-UNDERCUT, with a per cent undercut under the material's strip limit, so the part can be pushed off | `strip_pct` of the material |
-| `MOLD-WALL` | The nominal wall is outside the material's wall range, or faces are thinner than its minimum | `wall_mm` of the material |
+| `MOLD-STRIP` | As MOLD-UNDERCUT, with a per cent undercut under the material's strip limit, so the part can be pushed off | `strip_undercut` of the material |
+| `MOLD-WALL` | The nominal wall is outside the material's wall range, or faces are thinner than its minimum | `wall` of the material |
 | `MOLD-WALL-UNIFORM` | The wall steps from one thickness to another faster than the taper limit: the change happens within less than 3 x the change | taper 3 : 1 |
 | `MOLD-THICK` | A section is much thicker than the nominal wall (a sink and void risk) | wall above nominal / 0.6 (our own choice: the upper end of the Protolabs guide's neighbouring walls 40-60 %, research file section 2.1; not from the cited books) |
 | `MOLD-CORNER` | A sharp inside corner, or an inside radius below the limit | 0.5 x nominal wall, at least 0.8 mm |

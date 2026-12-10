@@ -3,7 +3,8 @@
 //! hole on the same axis, or its whole radius when it has no hole. The wall is compared with
 //! the nominal wall. Provenance: our own geometry; the limit is in data/mold/rules.json.
 
-use crate::rules::{Hit, HitSpec, Rules, face_list, hit, p3};
+use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::rules::Rules;
 use crate::topo::{is_concave, pair};
 use machinability::brep::Brep;
 use machinability::cyl;

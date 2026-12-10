@@ -1,7 +1,7 @@
 [package]
 name = "mold"
 version = "0.1.0"
-description = "Checks a part for injection molding along a pull direction: draft, undercuts, walls, corners, ribs and bosses, as shared findings (CamCraftLabs#232)"
+description = "Mold design data with their sources (CamCraftLabs#226, CamCraftLabs#231) and the injection-molding part check: draft, undercuts, walls, corners, ribs and bosses, as shared findings (CamCraftLabs#232)"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -13,6 +13,6 @@ findings = { path = "../findings" }
 # form are reused from machinability (docs/decisions/226-mold-research.md, section 7); no new
 # outside dependency.
 machinability = { path = "../machinability" }
-# serde and serde_json are already used by the findings and machinability crates.
+# serde and serde_json are already used by the findings and machinability crates; no new dependency.
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

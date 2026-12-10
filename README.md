@@ -165,7 +165,7 @@ The SolidCraft plugin (CamCraftLabs#220) is released from its own repository, `m
 
 ### mold
 
-Checks a part (STEP, SolidCraft design or reader `.json`, read as machinability reads it) for injection molding along a pull direction with a flat parting plane, and reports findings in the shared form (CamCraftLabs#232):
+Checks a part (STEP, SolidCraft design or reader `.json`, read as machinability reads it) for injection molding along a pull direction with a flat parting plane, and reports findings in the shared form (CamCraftLabs#232). The rules and materials come from the mold data tables of CamCraftLabs#231 (`data/mold/`):
 
 ```sh
 cargo build --release -p mold
@@ -178,7 +178,7 @@ Example (a square tube with a bead round it, 1.5 % undercut; first finding):
 
 ```
 data/mold/parts/strip.step: pull +Z, parting plane at 0.00 mm, material pp, nominal wall 1.50 mm, 6 finding(s)
-data/mold/parts/strip.step, faces F1, F2, F3, F4, F5 near (0.0, -0.0, 7.8): costly [MOLD-STRIP] Small undercut that can be stripped off: faces F1, F2, F3, F4, F5 hold the part by 1.49 % undercut
+data/mold/parts/strip.step, faces F1, F2, F3, F4, F5 near (0.0, -0.0, 7.8): costly [MOLD-STRIP] Undercut that must be stripped off: faces F1, F2, F3, F4, F5 hold the part by 1.49 % undercut
     measured: 1.49 % undercut; limit: under 2 % for pp to strip off
 ```
 

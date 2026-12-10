@@ -1,6 +1,6 @@
 #!/bin/sh
 # Writes the contents of the public plugin repository (CamCraftLabs#222) into
-# an empty folder: the files under repo/ (release workflow, CI script,
+# an empty folder: the files under repo/ (release workflow, tool install script,
 # source.toml, README.md, CHANGELOG.md) and this repository's LICENSE
 # (Apache-2.0). Nothing else: no plugin code, no test parts, no secrets.
 # Original script.
@@ -19,5 +19,5 @@ fi
 mkdir -p "$out"
 cp -R "$here/repo/." "$out/"
 cp "$root/LICENSE" "$out/LICENSE"
-chmod +x "$out/ci/install-solidcraft-cli.sh"
+chmod +x "$out/ci/install-tools.sh"
 (cd "$out" && find . -type f | LC_ALL=C sort)

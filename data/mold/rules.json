@@ -1,130 +1,746 @@
 {
-  "note": "Part checks for injection molding (CamCraftLabs#232). Rules, numbers and sources from docs/decisions/226-mold-research.md, section 2.1, in our own words. The pages were read from page images by the research step; source_checked stays false until CamCraftLabs#231 checks them again from the text. limits: the numbers that the checks use, from the same row of the research file.",
+  "version": 1,
+  "note": "Own rule texts for the mold tool (CamCraftLabs#226, rule table of CamCraftLabs#231), from sections 2 and 10 of docs/decisions/226-mold-research.md. Sources are named by book, edition and topic, by data sheet or manual, or by web page (title, publisher, URL). pages holds, in the same order, the printed page of each book, PDF p. N for a copy without printed page numbers, or for a web page its section and the date it was read. Every book page was re-checked from the text of the library copy (text layer, or OCR where the copy is a scan) before source_checked was set (docs/decisions/231-mold-data.md). Web pages were read as text in the research pass of 2026-12-10 and are not re-read here. Open questions are listed under open_questions and stay not checked until a source or the owner answers them. The numbers are rules of thumb. limits: the numbers that the part check of CamCraftLabs#232 uses, each within the numbers of its rule (MOLD-THICK's 0.6 is our own choice; its why says so).",
+  "sources": {
+    "bryce1": { "kind": "book", "cite": "Bryce, Plastic Injection Molding, vol. I Manufacturing Process Fundamentals (SME, 1996)" },
+    "bryce2": { "kind": "book", "cite": "Bryce, Plastic Injection Molding, vol. II Material Selection and Product Design Fundamentals (SME, 1997)" },
+    "bryce3": { "kind": "book", "cite": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998)" },
+    "campo": { "kind": "book", "cite": "Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006)" },
+    "dangel": { "kind": "book", "cite": "Dangel, Injection Molds for Beginners (2nd ed., Hanser, 2020)" },
+    "jones": { "kind": "book", "cite": "Jones, The Mould Design Guide (Smithers Rapra, 2008)" },
+    "malloy": { "kind": "book", "cite": "Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010)" },
+    "menges": { "kind": "book", "cite": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001)" },
+    "pruner": { "kind": "book", "cite": "Pruner and Nesch, Understanding Injection Molds (Hanser, 2013)" },
+    "rees": { "kind": "book", "cite": "Rees and Catoen, Selecting Injection Molds: Weighing Cost versus Productivity (Hanser, 2006)" },
+    "rosato": { "kind": "book", "cite": "Rosato and Rosato, Injection Molding Handbook (3rd ed., 2000)" },
+    "asm15": { "kind": "book", "cite": "ASM Handbook vol. 15, Casting (ASM International, 1988), electronic copy without printed page numbers" },
+    "asmcdp": { "kind": "book", "cite": "ASM International, Casting Design and Performance (2008)" },
+    "campbell-cp": { "kind": "book", "cite": "Campbell, Castings Practice: The 10 Rules of Castings (Elsevier Butterworth-Heinemann, 2004)" },
+    "campbell-cch": { "kind": "book", "cite": "Campbell, Complete Casting Handbook (Butterworth-Heinemann, 2011)" },
+    "chastain": { "kind": "book", "cite": "Chastain, Metal Casting: A Sand Casting Manual for the Small Foundry (2004)" },
+    "ammen": { "kind": "book", "cite": "Ammen, The Complete Book of Sand Casting (Tab Books, 1979)" },
+    "thomas": { "kind": "book", "cite": "Thomas, Bronze Casting: A Manual of Techniques (Crowood Press, 1996)" },
+    "mccreight": { "kind": "book", "cite": "McCreight, Practical Casting: A Studio Reference (revised ed., Brynmorgen Press)" },
+    "hobby": { "kind": "book", "cite": "The Hobbyist's Guide to Casting Metal (2nd ed.)" },
+    "navy": { "kind": "book", "cite": "US Navy, Foundry Manual (1958), copy without printed page numbers" },
+    "batesville": { "kind": "datasheet", "cite": "Batesville Products, Design Guide for Aluminum Permanent Mold Casting (2024)" },
+    "doe": { "kind": "book", "cite": "Schwam et al., Gating of Permanent Molds for Aluminum Castings (US Department of Energy and Case Western Reserve University, 2004)" },
+    "fictiv": { "kind": "datasheet", "cite": "Fictiv, Injection Molding Design Guide (2021)" },
+    "nyrstar": { "kind": "datasheet", "cite": "Nyrstar, Zamak technical data sheet (2020)" },
+    "trotter": { "kind": "datasheet", "cite": "Nathan Trotter, ZA-12 technical data sheet" },
+    "sika-ec415": { "kind": "datasheet", "cite": "Sika, Biresin EC-415 technical data sheet (2022)" },
+    "sika-ec433": { "kind": "datasheet", "cite": "Sika, EC-433 technical data sheet (2022)" },
+    "sika-ec439": { "kind": "datasheet", "cite": "Sika, EC-439 technical data sheet (2022)" },
+    "epoxacast655": { "kind": "datasheet", "cite": "Smooth-On, EpoxAcast 655 technical bulletin" },
+    "moldstar": { "kind": "datasheet", "cite": "Smooth-On, Mold Star 15 SLOW, 16 FAST, 30 technical bulletin" },
+    "moldmax": { "kind": "datasheet", "cite": "Smooth-On, Mold Max series technical bulletin" },
+    "smoothsil": { "kind": "datasheet", "cite": "Smooth-On, Smooth-Sil series technical bulletin" },
+    "smoothcast300": { "kind": "datasheet", "cite": "Smooth-On, Smooth-Cast 300 series technical bulletin" },
+    "morgan-g": { "kind": "manual", "cite": "Morgan Industries, Operating Instructions, Morgan-Press Models G-125T, G-100T and G-55T (07/13)" },
+    "protohaven": { "kind": "manual", "cite": "Protohaven, Morgan-Press Injection Molder SOP, Model G-100T" },
+    "mhub": { "kind": "manual", "cite": "mHUB Metals Lab, Morgan Injection Molder G-100T user guide (V1.0, 2017), no printed pages" },
+    "pim": { "kind": "manual", "cite": "LNS Technologies, PIM-Shooter Model 150A Operating and Safety Manual (PIM150-MAN-1218, 2018)" },
+    "gingery": { "kind": "book", "cite": "V. R. Gingery, The Secrets of Building a Plastic Injection Molding Machine (1997)" },
+    "holipress": { "kind": "manual", "cite": "HoliMaker, HoliPress catalogue (10/2021)" },
+    "galomb": { "kind": "datasheet", "cite": "Galomb, Mix-Molder System and Model B-100 technical data sheet (2020), no printed pages" },
+    "tormach": { "kind": "manual", "cite": "Tormach, Injection Molder Operator Manual UM10158" },
+    "minijector": { "kind": "manual", "cite": "Miniature Plastic Molding, Mini-Jector Model 55 Instruction Manual" },
+    "pp-barrel": { "kind": "manual", "cite": "Precious Plastic kit, injection barrel drawing V2.0 (2016), sheet 3/10" },
+    "pp-bom": { "kind": "manual", "cite": "Precious Plastic kit, injection bill of materials (2020)" },
+    "w-pp-community": { "kind": "web", "cite": "Precious Plastic Community, Work with the injection machine, https://community.preciousplastic.com/how-to/work-with-the-injection-machine" },
+    "w-pp": { "kind": "web", "cite": "Precious Plastic Community, Work with the injection machine, https://community.preciousplastic.com/how-to/work-with-the-injection-machine, with Precious Plastic Academy (One Army), Injection, https://onearmy.github.io/academy/build/injection (the research cites the two pages together)" },
+    "w-lns-300a": { "kind": "web", "cite": "LNS Technologies, Model 300A, https://www.techkits.com/products/model-300a" },
+    "w-lns-150a": { "kind": "web", "cite": "LNS Technologies, Model 150A, https://www.techkits.com/products/model-150a" },
+    "w-zmax": { "kind": "web", "cite": "PlasticHub, Arbor injection machine (ZMAX), https://service.polymech.info/api/vfs/get/machines/injection/elena-zmax/bazar/raw.html" },
+    "w-maderite": { "kind": "web", "cite": "MADE-RITE, Morgan-Press page, https://www.made-rite.biz/" },
+    "w-moldmax60": { "kind": "web", "cite": "Smooth-On, Mold Max 60, https://www.smooth-on.com/products/mold-max-60/" },
+    "w-pewter": { "kind": "web", "cite": "Smooth-On, Melting Low-Melting Pewter, https://www.smooth-on.com/tutorials/casting-pewter-mold-max-60/melting-low-melting-pewter/" },
+    "w-rotometals-za12": { "kind": "web", "cite": "RotoMetals, ZA-12 mini ingots, https://www.rotometals.com/zamak-za-12-mini-ingots-pack-of-12-1lb-each-free-shipping/" },
+    "w-formlabs": { "kind": "web", "cite": "Formlabs, Low Volume Rapid Injection Molding with 3D Printed Molds, https://formlabs.com/white-papers/low-volume-rapid-injection-molding-with-3d-printed-molds/" },
+    "w-xometry-hdpe": { "kind": "web", "cite": "Xometry, HDPE Injection Molding Services, https://www.xometry.com/capabilities/injection-molding-service/hdpe-injection-molding/" },
+    "w-protolabs-guide": { "kind": "web", "cite": "Protolabs, Plastic Injection Molding Design Guidelines, https://www.protolabs.com/services/injection-molding/plastic-injection-molding/design-guidelines/" },
+    "w-hubs-guide": { "kind": "web", "cite": "Hubs (Protolabs Network), Injection molding design guide, https://www.hubs.com/guides/injection-molding/" }
+  },
   "rules": {
     "MOLD-DRAFT": {
       "severity": "costly",
-      "title": "Face along the pull has too little draft",
-      "why": "Without draft the part scrapes the mold wall or sticks as it comes out. The part shrinks onto the core and away from the cavity wall, so inside (core) faces need more draft than outside (cavity) faces.",
-      "source": "Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006): draft",
-      "source_checked": false,
-      "pages": ["213"],
       "limits": { "outside_deg": 0.5, "inside_deg": 1.0 },
+      "title": "Face without enough draft",
+      "why": "The part shrinks onto the core and away from the cavity wall. A face along the pull with no draft scrapes or sticks as the mold opens.",
+      "numbers": "Outside (cavity) faces at least 0.25-0.5 deg, inside (core) faces 0.5-1 deg; reinforced resins 1-1.5 deg under 1 in deep, 1.5-3 deg deeper (Campo). Services: Xometry 0.5 deg minimum and by depth 0.25-0.5 deg to 25 mm, 1-2 deg to 75 mm, 2-3 deg to 150 mm, 3-5 deg deeper; Protolabs 0.5 deg minimum, 2 deg for most; Hubs 2 deg plus 1 deg per 25 mm (the highest).",
+      "processes": ["injection", "epoxy-tooling", "resin-epoxy"],
+      "source": "Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), wall draft angle per side; Xometry, Draft Angle: Calculations and Best Practices, https://www.xometry.com/resources/injection-molding/draft-angle/; Protolabs, Plastic Injection Molding Design Guidelines, https://www.protolabs.com/services/injection-molding/plastic-injection-molding/design-guidelines/; Hubs (Protolabs Network), Why is draft angle design essential for injection molding?, https://www.hubs.com/knowledge-base/draft-angle/",
+      "source_checked": true,
+      "pages": ["213", "draft by wall depth, read 2026-12-10", "section Draft, read 2026-12-10", "draft by height, read 2026-12-10"],
       "suggestions": [
-        { "fix": "Add draft to these faces: at least the limit, more on deep faces. The finding gives the SolidCraft solid.draft step.", "trade_off": "The walls lean: the part is a little smaller at the far end, and mating faces must allow for it." },
-        { "fix": "Move the parting plane so that the faces are shorter along the pull.", "trade_off": "The parting line moves on the part and may show." }
+        { "fix": "Add draft to the faces along the pull: at least 0.5 deg outside and 1 deg inside, more for deep walls.", "trade_off": "The walls taper, so a mating part or a constant wall thickness may need a change." },
+        { "fix": "Move the parting line to the middle of a deep wall so that each half drafts a shorter wall.", "trade_off": "A parting line mark around the middle of the part." }
       ]
     },
     "MOLD-DRAFT-TEXTURE": {
       "severity": "costly",
-      "title": "Textured face has too little draft for its texture",
-      "why": "A texture grips the mold steel as the part shrinks; each step of texture depth needs more draft on top of the plain draft. Keep texture off core faces where it can be.",
-      "source": "Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010): draft for textured faces; Bryce, Plastic Injection Molding, vol. II, Material Selection and Product Design Fundamentals (SME, 1997): texture draft",
-      "source_checked": false,
-      "pages": ["97", "267"],
       "limits": { "deg_per_0_025_mm": 1.5 },
+      "title": "Textured face without extra draft",
+      "why": "A texture grips the steel as the part shrinks; without extra draft the texture scuffs or the part sticks.",
+      "numbers": "About 1-1.5 deg per side for each 0.025 mm (0.001 in) of texture depth (Malloy), 1 deg per 0.001 in (Bryce), 1.5 deg per 0.001 in (Fictiv); keep texture off cores.",
+      "processes": ["injection"],
+      "source": "Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010), surface textures and draft; Bryce, Plastic Injection Molding, vol. II Material Selection and Product Design Fundamentals (SME, 1997), textured side walls; Fictiv, Injection Molding Design Guide (2021), draft and texture",
+      "source_checked": true,
+      "pages": ["97", "267", "15"],
       "suggestions": [
-        { "fix": "Add the draft the texture needs. The finding gives the SolidCraft solid.draft step.", "trade_off": "The walls lean more than a plain part needs." },
-        { "fix": "Use a shallower texture on these faces, or none on faces that run along the pull.", "trade_off": "The look of the part changes." }
+        { "fix": "Add about 1-1.5 deg of draft for each 0.025 mm of texture depth, or use a lighter texture.", "trade_off": "More taper on the textured walls, or a smoother look." }
+      ]
+    },
+    "MOLD-DRAFT-SHUTOFF": {
+      "severity": "costly",
+      "title": "Shut-off face with too little draft",
+      "why": "Where core and cavity steel slide on each other, a steep face wears and starts to flash.",
+      "numbers": "At least 3 deg (Protolabs, Xometry 3-5 deg). No book page was found.",
+      "processes": ["injection", "epoxy-tooling"],
+      "source": "Protolabs, Plastic Injection Molding Design Guidelines, https://www.protolabs.com/services/injection-molding/plastic-injection-molding/design-guidelines/; Xometry, On-Demand Webinar: The Path to Production, https://www.xometry.com/resources/injection-molding/on-demand-webinar-the-path-to-production-injection-molding/",
+      "source_checked": true,
+      "pages": ["section Shutoffs, read 2026-12-10", "draft rules of the webinar, read 2026-12-10"],
+      "suggestions": [
+        { "fix": "Give each shut-off face at least 3 deg.", "trade_off": "The opening it forms tapers." }
       ]
     },
     "MOLD-UNDERCUT": {
       "severity": "will_fail",
-      "title": "Undercut: the mold cannot open over this part of the part",
-      "why": "Steel of one mold half lies behind this surface along the pull, so the halves cannot separate. The check casts rays along the pull from each point (our own geometry, as MACH-UNDERCUT), and the undercut is too deep to strip off for the material.",
-      "source": "Bryce, Plastic Injection Molding, vol. III, Mold Design and Construction Fundamentals (SME, 1998): side actions as extra parting lines",
-      "source_checked": false,
+      "title": "Face that the pull cannot release",
+      "why": "A face that neither half can leave along the pull locks the part in the mold, unless it is a strippable undercut or a side action, core or loose piece forms it.",
+      "numbers": "No undercut, or a strippable one within MOLD-STRIP, or a side action, core or loose piece. Side actions add parting lines.",
+      "processes": ["injection", "epoxy-tooling", "gravity-permanent", "gravity-sand", "gravity-plaster", "zamak-gravity", "resin-epoxy"],
+      "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), determining the parting line, slides and extra parting lines",
+      "source_checked": true,
       "pages": ["58"],
       "suggestions": [
-        { "fix": "Change the part so that the pull reaches it: open the feature to one side of the pull, or move the parting plane through it.", "trade_off": "The part changes shape." },
-        { "fix": "Form the feature with a side action, a lifter or a loose core.", "trade_off": "A more costly mold and a longer cycle; a loose core is taken out by hand." }
+        { "fix": "Open the feature toward the pull (a slot through the wall, or an inclined wall).", "trade_off": "The part shape changes." },
+        { "fix": "Form it with a side action, a lifter or a hand-loaded core.", "trade_off": "A more costly mold and a slower cycle." }
       ]
     },
     "MOLD-STRIP": {
       "severity": "costly",
-      "title": "Small undercut that can be stripped off",
-      "why": "The undercut is within the strain the material takes back elastically, so the part may be pushed off over it. Per cent undercut is (A - B) / B x 100, where A is the size over the undercut and B the size at its root.",
-      "source": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001): strippable undercuts, Table 12.2; Rosato and Rosato, Injection Molding Handbook (2000): per cent undercut",
-      "source_checked": false,
+      "title": "Undercut that must be stripped off",
+      "why": "A small undercut can be pushed off if the part stretches only within its elastic strain; past that it stays deformed.",
+      "numbers": "Per cent undercut = (A - B) / B x 100 (Rosato). Allowed (Menges Table 12.2): PS under 0.5 %, ABS under 1.5 %, PP under 2 %, HDPE under 3 %, LDPE under 5 %; rounded lead-in; the wall opposite must be free to move. Hubs allows 5 % for PP, HDPE, PA: the tool takes the book.",
+      "processes": ["injection"],
+      "source": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), permissible depth of undercuts, Table 12.2; Rosato and Rosato, Injection Molding Handbook (3rd ed., 2000), stripped undercuts and the per cent formula",
+      "source_checked": true,
       "pages": ["447", "594"],
       "suggestions": [
-        { "fix": "Give the undercut a rounded lead-in and strip the part off while it is still warm.", "trade_off": "The mold needs a stripper plate or a push-off, and the part takes some strain." },
-        { "fix": "Remove the undercut, or form it with a side action.", "trade_off": "The part changes shape, or the mold costs more." }
+        { "fix": "Keep the undercut below the material's limit and round its lead-in.", "trade_off": "Less retention force." },
+        { "fix": "Use a collapsible core or a side action instead of stripping.", "trade_off": "A more costly mold." }
       ]
     },
     "MOLD-WALL": {
       "severity": "costly",
-      "title": "Wall thickness outside the range of the material",
-      "why": "A wall thinner than the range does not fill; a wall thicker than it sinks, forms voids and makes the cycle long.",
-      "source": "Bryce, Plastic Injection Molding, vol. II, Material Selection and Product Design Fundamentals (SME, 1997): wall thickness ranges by material",
-      "source_checked": false,
-      "pages": ["257"],
+      "title": "Wall outside the material's range",
+      "why": "A wall too thin does not fill; too thick sinks, voids and cools slowly.",
+      "numbers": "Per material in data/mold/materials.json (Bryce Table XII-1; Fictiv table); typical 1-3 mm (Xometry).",
+      "processes": ["injection", "gravity-permanent", "gravity-sand", "gravity-plaster", "zamak-gravity", "resin-silicone", "resin-epoxy"],
+      "source": "Bryce, Plastic Injection Molding, vol. II Material Selection and Product Design Fundamentals (SME, 1997), Table XII-1 wall thickness ranges; Fictiv, Injection Molding Design Guide (2021), recommended wall thickness",
+      "source_checked": true,
+      "pages": ["257", "8"],
       "suggestions": [
-        { "fix": "Bring the wall into the range of the material.", "trade_off": "A thicker wall uses more material and cools longer; a thinner one is less stiff." },
-        { "fix": "Choose a material whose range fits the wall.", "trade_off": "Other properties, shrink and cost change with the material." }
+        { "fix": "Bring the wall into the material's range; replace thick walls with a thinner wall and ribs.", "trade_off": "Stiffness changes; ribs need their own rules (MOLD-RIB)." }
       ]
     },
     "MOLD-WALL-UNIFORM": {
       "severity": "costly",
-      "title": "Wall thickness changes in a step",
-      "why": "A step in the wall concentrates shrink stress and disturbs the flow. A change in thickness should taper over about three times the change.",
-      "source": "Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010): uniform walls and transitions; Bryce, Plastic Injection Molding, vol. II, Material Selection and Product Design Fundamentals (SME, 1997): wall transitions",
-      "source_checked": false,
-      "pages": ["66", "257"],
       "limits": { "taper_ratio": 3.0 },
+      "title": "Abrupt change of wall thickness",
+      "why": "A step in the wall concentrates shrink stress and disturbs the flow.",
+      "numbers": "Taper a change over about 3 times the change in thickness.",
+      "processes": ["injection", "gravity-permanent", "gravity-sand", "gravity-plaster", "zamak-gravity"],
+      "source": "Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010), tapered wall transitions; Bryce, Plastic Injection Molding, vol. II Material Selection and Product Design Fundamentals (SME, 1997), uniform wall thickness",
+      "source_checked": true,
+      "pages": ["66", "257"],
       "suggestions": [
-        { "fix": "Taper the change in thickness over at least three times the change.", "trade_off": "The taper takes room on the part." },
-        { "fix": "Make the walls the same thickness.", "trade_off": "The thicker area loses stiffness or the thinner one gains weight." }
+        { "fix": "Taper the transition over three times the change in thickness.", "trade_off": "A longer transition zone." }
       ]
     },
     "MOLD-THICK": {
       "severity": "costly",
       "title": "Thick section",
-      "why": "A section much thicker than the wall around it keeps shrinking after the gate has frozen: the melt loses about a quarter of its volume as it becomes solid and packing makes up only part of it, so the face sinks or a void forms inside. The section counts as thick when the nominal wall is less than 60 % of it. The 60 % is our own choice, not a number of the books cited here: it is the upper end of the Protolabs service guide's neighbouring walls 40-60 % of each other (docs/decisions/226-mold-research.md, section 2.1, MOLD-WALL-UNIFORM row).",
-      "source": "Rosato and Rosato, Injection Molding Handbook (2000): thick sections; Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010): uniform walls",
-      "source_checked": false,
-      "pages": ["727", "66"],
       "limits": { "wall_ratio": 0.6 },
+      "why": "A section thicker than the wall around it keeps shrinking after the gate freezes, which leaves a sink or a void. The part check counts a section as thick when the nominal wall is less than 60 % of it. The 60 % is our own choice, not a number of the books cited here: it is the upper end of the Protolabs service guide's neighbouring walls 40-60 % of each other (docs/decisions/226-mold-research.md, section 2.1, MOLD-WALL-UNIFORM row).",
+      "numbers": "Melt to solid volume change about 25 %; packing makes up about 15 %. Core out or use ribs.",
+      "processes": ["injection", "gravity-permanent", "gravity-sand", "gravity-plaster", "zamak-gravity"],
+      "source": "Rosato and Rosato, Injection Molding Handbook (3rd ed., 2000), sink marks; Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010), avoiding thick wall sections",
+      "source_checked": true,
+      "pages": ["727", "66"],
       "suggestions": [
-        { "fix": "Core the section out to the nominal wall, and add ribs where it must stay stiff.", "trade_off": "The mold gets a core; the stiffness now comes from ribs." },
-        { "fix": "Accept the section, pack longer and expect sink on the face behind it.", "trade_off": "A longer cycle and a visible sink." }
+        { "fix": "Core out the thick section to the nominal wall.", "trade_off": "A new pocket or core in the mold." }
       ]
     },
     "MOLD-CORNER": {
       "severity": "costly",
-      "title": "Sharp inside corner",
-      "why": "A sharp inside corner starts cracks and holds back the flow. Round inside corners to about half the wall, and at least 0.8 mm; the outside radius is the inside radius plus the wall.",
-      "source": "Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006): corner radii; Rosato and Rosato, Injection Molding Handbook (2000): inside and outside radii",
-      "source_checked": false,
-      "pages": ["222", "727"],
       "limits": { "inside_ratio": 0.5, "inside_min_mm": 0.8 },
+      "title": "Sharp inside corner",
+      "why": "A sharp inside corner starts cracks and blocks the flow.",
+      "numbers": "Inside radius about half the wall (stress factor about 1.5 at R/T 0.5), at least 0.031 in (0.8 mm, Campo); outside radius = inside radius + wall (Rosato, Fictiv).",
+      "processes": ["injection", "gravity-permanent", "gravity-sand", "gravity-plaster", "zamak-gravity", "resin-silicone", "resin-epoxy"],
+      "source": "Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), internal radius and stress concentration; Rosato and Rosato, Injection Molding Handbook (3rd ed., 2000), inside and outside corner radii; Fictiv, Injection Molding Design Guide (2021), corners",
+      "source_checked": true,
+      "pages": ["222", "727", "12"],
       "suggestions": [
-        { "fix": "Round the inside corner to at least the limit, and the outside corner to the inside radius plus the wall.", "trade_off": "A sharp edge the design needs is lost; the mold is easier to cut." }
+        { "fix": "Round the inside corner to about half the wall and the outside corner to that plus the wall.", "trade_off": "A mating part may need a matching chamfer." }
       ]
     },
     "MOLD-RIB": {
       "severity": "costly",
-      "title": "Rib too thick or too tall for the wall it stands on",
-      "why": "A rib thicker than about 0.6 of the wall sinks the face behind it, and a rib taller than about five walls is hard to fill and to eject.",
-      "source": "Bryce, Plastic Injection Molding, vol. I, Manufacturing Process Fundamentals (SME, 1996): rib proportions; Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010): rib design",
-      "source_checked": false,
-      "pages": ["246", "227"],
       "limits": { "thickness_ratio": 0.6, "height_ratio": 5.0 },
+      "title": "Rib out of proportion",
+      "why": "A thick rib sinks the face behind it; a tall thin rib does not fill or eject.",
+      "numbers": "Thickness 0.4-0.8 x wall (Malloy), at most 0.6 x wall (Bryce), 0.4-0.5 on show faces with 0.75 deg draft (Campo), 0.5-0.6 (Fictiv); height at most 5 x wall, typically 2.5-3 (Malloy; Fictiv at most 2.5 x wall); spacing 2-3 x wall; root radius 0.25-0.4 x wall; draft 0.5-1.5 deg.",
+      "processes": ["injection"],
+      "source": "Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010), Figure 4.33 rib guidelines; Bryce, Plastic Injection Molding, vol. I Manufacturing Process Fundamentals (SME, 1996), excessive rib thickness; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), structural rib design; Fictiv, Injection Molding Design Guide (2021), rib design guidelines",
+      "source_checked": true,
+      "pages": ["227", "246", "213", "18"],
       "suggestions": [
-        { "fix": "Make the rib thinner (0.4 to 0.6 of the wall), and use two lower ribs instead of one tall rib.", "trade_off": "More ribs to cut in the mold; each rib is less stiff alone." }
+        { "fix": "Make the rib 0.4-0.6 of the wall thick, at most about 3 walls tall, with a root radius and draft.", "trade_off": "A thinner rib is less stiff; use more ribs." }
       ]
     },
     "MOLD-BOSS": {
       "severity": "costly",
-      "title": "Boss wall too thick",
-      "why": "A boss whose wall is more than about 60 % of the nominal wall makes a thick section where it meets the wall: it sinks and voids. Keep bosses free-standing or tie them to walls with ribs.",
-      "source": "Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006): boss design; Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010): bosses",
-      "source_checked": false,
-      "pages": ["430", "390-391"],
       "limits": { "wall_ratio": 0.6 },
+      "title": "Boss that will sink or crack",
+      "why": "A boss merged into a wall or thicker than the wall sinks and voids; a thin one cracks under a screw.",
+      "numbers": "Free-standing or tied by ribs, 3-4 gussets (Malloy); hole = screw pitch diameter, outside = 2.5 x screw major diameter (Campo); boss wall at most 60 % of the wall (Fictiv).",
+      "processes": ["injection"],
+      "source": "Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), bosses for self-tapping screws; Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010), screw boss design and gussets; Fictiv, Injection Molding Design Guide (2021), bosses",
+      "source_checked": true,
+      "pages": ["430", "390-391", "19"],
       "suggestions": [
-        { "fix": "Thin the boss wall to about 60 % of the nominal wall, and support it with gussets.", "trade_off": "A screw boss holds less torque unless the gussets carry it." },
-        { "fix": "Core the boss out from the other side.", "trade_off": "The mold needs a core from the other half." }
+        { "fix": "Stand the boss away from the wall, tie it with ribs or gussets, and core it to the wall thickness.", "trade_off": "More ribs in the mold." }
+      ]
+    },
+    "MOLD-CORE-PIN": {
+      "severity": "costly",
+      "title": "Long thin core",
+      "why": "The melt pressure bends a core pin that is held at one end.",
+      "numbers": "Blind hole at most 3 x its diameter, 2 x for small holes; a through core about twice as long, held at both ends (Rosato). The size below which a hole counts as small is not legible in the text (OPEN-ROSATO-SMALL-HOLE).",
+      "processes": ["injection", "gravity-permanent", "zamak-gravity"],
+      "source": "Rosato and Rosato, Injection Molding Handbook (3rd ed., 2000), coring and blind holes; Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010), core pin deflection",
+      "source_checked": true,
+      "pages": ["750", "393"],
+      "open": ["OPEN-ROSATO-SMALL-HOLE"],
+      "suggestions": [
+        { "fix": "Shorten the blind hole, or make it a through hole supported from both halves.", "trade_off": "The hole shape changes." }
+      ]
+    },
+    "MOLD-TEXT": {
+      "severity": "note",
+      "title": "Text or detail too fine",
+      "why": "A narrow groove in the steel is hard to cut and to fill.",
+      "numbers": "Stroke at least 0.5 mm (Protolabs 0.020 in; Hubs raised 0.5 mm, 20 pt). No book number was found (OPEN-TEXT-SIZE).",
+      "processes": ["injection", "resin-silicone", "resin-epoxy"],
+      "source": "Protolabs, Plastic Injection Molding Design Guidelines, https://www.protolabs.com/services/injection-molding/plastic-injection-molding/design-guidelines/; Hubs (Protolabs Network), Injection molding design guide, https://www.hubs.com/guides/injection-molding/",
+      "source_checked": true,
+      "pages": ["section Text, read 2026-12-10", "section Text and symbols, read 2026-12-10"],
+      "open": ["OPEN-TEXT-SIZE"],
+      "suggestions": [
+        { "fix": "Make the strokes at least 0.5 mm wide, raised on the part where possible.", "trade_off": "Larger lettering." }
+      ]
+    },
+    "MOLD-SHOT": {
+      "severity": "will_fail",
+      "title": "Shot outside the machine's range",
+      "why": "Below the range the shot is poorly controlled; above it the mold does not fill. For gravity casting the crucible must hold casting, feed and risers (CAST-MELT).",
+      "numbers": "Part plus feed system at 20-80 % of the barrel capacity, about 50 % ideal.",
+      "processes": ["injection", "epoxy-tooling", "gravity-permanent", "zamak-gravity"],
+      "source": "Bryce, Plastic Injection Molding, vol. I Manufacturing Process Fundamentals (SME, 1996), barrel capacity per shot",
+      "source_checked": true,
+      "pages": ["61"],
+      "suggestions": [
+        { "fix": "Choose a machine whose shot is 1.25 to 5 times the shot weight, or change the number of cavities.", "trade_off": "Another machine or a different mold." }
+      ]
+    },
+    "MOLD-CLAMP": {
+      "severity": "will_fail",
+      "title": "Clamp force too low",
+      "why": "The cavity pressure on the projected area of cavities and runners opens the mold and it flashes.",
+      "numbers": "Clamp force >= projected area x pressure x safety factor (Jones); at least 10 % above the opening force (Pruner); tonnage per in2 by material in materials.json (Rees).",
+      "processes": ["injection", "epoxy-tooling"],
+      "source": "Jones, The Mould Design Guide (Smithers Rapra, 2008), theoretical mould locking force; Pruner and Nesch, Understanding Injection Molds (Hanser, 2013), clamping force and cavity pressure; Rees and Catoen, Selecting Injection Molds: Weighing Cost versus Productivity (Hanser, 2006), Appendix 9 tonnage required",
+      "source_checked": true,
+      "pages": ["19", "15", "217, 219"],
+      "suggestions": [
+        { "fix": "Reduce the projected area (fewer cavities, a smaller runner) or use a machine with more clamp force.", "trade_off": "Fewer parts per shot, or another machine." }
+      ]
+    },
+    "MOLD-FLOW": {
+      "severity": "costly",
+      "title": "Flow path too long for the wall",
+      "why": "A long thin path freezes before it fills. The ratios are for production pressures: a hand or air machine fills less far (OPEN-FLOW-HAND).",
+      "numbers": "Maximum flow length to wall at 1 mm wall, per material in materials.json (Rees): PP 200-300, HDPE 250, LDPE 275, PS 200-250, ABS 30-150; example 120 mm at 0.8 mm = 150:1 (Pruner).",
+      "processes": ["injection"],
+      "source": "Rees and Catoen, Selecting Injection Molds: Weighing Cost versus Productivity (Hanser, 2006), Appendix 9 maximum L/t ratio; Pruner and Nesch, Understanding Injection Molds (Hanser, 2013), flow path to wall thickness ratio",
+      "source_checked": true,
+      "pages": ["217, 219", "15"],
+      "open": ["OPEN-FLOW-HAND"],
+      "suggestions": [
+        { "fix": "Gate closer to the far end, add a gate, or thicken the wall.", "trade_off": "A weld line where two flows meet, or more material." }
+      ]
+    },
+    "MOLD-SIZE": {
+      "severity": "will_fail",
+      "title": "Mold block does not fit",
+      "why": "The mold must fit between the platens, posts or vise of the machine, or in the flask or box.",
+      "numbers": "Per machine in data/mold/machines.json.",
+      "processes": ["injection", "epoxy-tooling", "gravity-permanent", "zamak-gravity"],
+      "source": "Morgan Industries, Operating Instructions, Morgan-Press Models G-125T, G-100T and G-55T (07/13), mold height and mounting; LNS Technologies, PIM-Shooter Model 150A Operating and Safety Manual (PIM150-MAN-1218, 2018), specifications",
+      "source_checked": true,
+      "pages": ["3, 30-31", "6"],
+      "suggestions": [
+        { "fix": "Reduce the block wall to the minimum of MOLD-BLOCK, or choose a larger machine.", "trade_off": "A weaker block, or another machine." }
+      ]
+    },
+    "MOLD-SHRINK": {
+      "severity": "note",
+      "title": "Cavity scaled by the shrinkage",
+      "why": "The plastic shrinks as it cools, so the cavity is made larger by the material's shrinkage.",
+      "numbers": "Cavity = part x (1 + s); example a 6 in part at 0.010 in/in makes a 6.060 in cavity. s per material in materials.json; an epoxy tool adds its own cure shrink.",
+      "processes": ["injection", "epoxy-tooling", "gravity-permanent", "gravity-sand", "gravity-plaster", "zamak-gravity", "resin-silicone", "resin-epoxy"],
+      "source": "Bryce, Plastic Injection Molding, vol. II Material Selection and Product Design Fundamentals (SME, 1997), shrinkage rate",
+      "source_checked": true,
+      "pages": ["27"],
+      "suggestions": [
+        { "fix": "Scale the cavity by the material's shrinkage; cut critical features steel-safe.", "trade_off": "The real shrink depends on wall, gate and process; a trial shot sets the last correction." }
+      ]
+    },
+    "MOLD-PARTING": {
+      "severity": "note",
+      "title": "Parting line and the moving half",
+      "why": "The part shrinks onto the male steel, which should be on the moving (ejector) half.",
+      "numbers": "Flat parting plane where possible; male steel on the moving half, female on the fixed half; a reversed parting line needs ejection on the fixed half.",
+      "processes": ["injection", "epoxy-tooling", "resin-epoxy"],
+      "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), determining the parting line",
+      "source_checked": true,
+      "pages": ["58"],
+      "suggestions": [
+        { "fix": "Put the cores on the moving half and the cavity on the fixed half.", "trade_off": "The gate side is set by the cavity side." }
+      ]
+    },
+    "MOLD-SPRUE": {
+      "severity": "will_fail",
+      "title": "Sprue that does not fit the nozzle or will not pull",
+      "why": "A sprue must seal on the nozzle and pull out of its bushing; an undersized seat leaks and forms an undercut.",
+      "numbers": "Entry at least the nozzle orifice + 1.5 mm (Menges) or + 0.031 in (Campo); seat radius 1 mm larger than the nozzle radius; foot about 1 mm larger than the thickest wall; taper 1-4 deg (US bushings 1/2 in per foot, about 2.4 deg). Machine seat sizes in machines.json.",
+      "processes": ["injection", "epoxy-tooling"],
+      "source": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), the sprue and the sprue gate; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), sprue bushing and nozzle contact",
+      "source_checked": true,
+      "pages": ["146, 149, 205", "640"],
+      "suggestions": [
+        { "fix": "Cut the seat to the machine's nozzle radius + 1 mm and open the sprue 1-4 deg toward the part.", "trade_off": "A longer sprue to trim." }
+      ]
+    },
+    "MOLD-RUNNER": {
+      "severity": "costly",
+      "title": "Runner too small",
+      "why": "A small runner loses pressure and freezes before the cavity fills.",
+      "numbers": "Diameter for runs of 3 / 6 / 10 in: PE and PP .062 / .093 / .125 in (1.6 / 2.4 / 3.1 mm), PS .093 / .109 / .125 in (2.4 / 2.8 / 3.1 mm), ABS .093 / .109 / .156 in (2.4 / 2.8 / 3.9 mm); 20 % larger for each right-angle turn.",
+      "processes": ["injection", "epoxy-tooling"],
+      "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), Table V-1 runner diameters",
+      "source_checked": true,
+      "pages": ["97"],
+      "suggestions": [
+        { "fix": "Size the runner from the table for its length and material.", "trade_off": "A larger runner adds cooling time and scrap." }
+      ]
+    },
+    "MOLD-COLD-SLUG": {
+      "severity": "note",
+      "title": "No cold-slug well",
+      "why": "The cold front of the melt must be caught before it reaches the gate.",
+      "numbers": "A well at the end of each runner and each branch, about one runner diameter long, an ejector under it where possible.",
+      "processes": ["injection", "epoxy-tooling"],
+      "source": "Jones, The Mould Design Guide (Smithers Rapra, 2008), runner and gate design, cold slug wells",
+      "source_checked": true,
+      "pages": ["349"],
+      "suggestions": [
+        { "fix": "Extend each runner end by one runner diameter as a well.", "trade_off": "A little more scrap." }
+      ]
+    },
+    "MOLD-GATE": {
+      "severity": "costly",
+      "title": "Gate in the wrong place or of the wrong size",
+      "why": "The gate freezes last and sets the packing; gating into a thin section leaves the thick one unpacked.",
+      "numbers": "Gate into the thickest section (Bryce, Menges); gate depth 40-90 % of that wall, thin end for easy-flowing resins, thick end for stiff ones (Bryce).",
+      "processes": ["injection", "epoxy-tooling"],
+      "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), gate location and gate depth; Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), the sprue gate at the thickest section",
+      "source_checked": true,
+      "pages": ["28, 107", "205"],
+      "suggestions": [
+        { "fix": "Move the gate to the thickest section and size its depth at 40-90 % of that wall.", "trade_off": "The gate mark moves." }
+      ]
+    },
+    "MOLD-VENT": {
+      "severity": "costly",
+      "title": "No vent where the air is trapped",
+      "why": "Trapped air burns the plastic and stops the fill.",
+      "numbers": "Depth at the cavity / runner: PP, PE, PS .001 / .002 in (0.025 / 0.05 mm), ABS .002 / .004 in (0.05 / 0.1 mm) (Bryce); land 0.031-0.125 in (0.79-3.2 mm, Bryce) or 0.040 in (Campo); width 0.093-0.187 in (Campo), at least .125 in (Bryce); relief channel 0.022 in deep behind the land (Campo).",
+      "processes": ["injection", "epoxy-tooling"],
+      "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), Table V-2 vent depths and the vent land; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), cavity venting, Table 10-10",
+      "source_checked": true,
+      "pages": ["117", "676-678"],
+      "suggestions": [
+        { "fix": "Cut vents at the last place to fill and at the runner ends, with a relief behind the land.", "trade_off": "Too deep a vent flashes." }
+      ]
+    },
+    "MOLD-EJECT": {
+      "severity": "costly",
+      "title": "Ejection that marks or sticks",
+      "why": "Small or badly placed pins pierce the part or leave it stuck.",
+      "numbers": "Pins as large as possible (one 8 mm pin is better than four 4 mm pins), near corners, under bosses, at rib crossings, on the moving half.",
+      "processes": ["injection", "gravity-permanent"],
+      "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), ejector pin location and size; Dangel, Injection Molds for Beginners (2nd ed., Hanser, 2020), ejectors",
+      "source_checked": true,
+      "pages": ["30, 83", "167"],
+      "suggestions": [
+        { "fix": "Use fewer, larger pins on strong areas of the part.", "trade_off": "Larger witness marks." }
+      ]
+    },
+    "MOLD-ALIGN": {
+      "severity": "note",
+      "title": "Halves not aligned",
+      "why": "The halves must register each time the mold closes.",
+      "numbers": "Leader pins and bushings, usually four sets, one offset (Menges); small hand molds use two dowels (Tormach 0.250 in pins; Mini-Jector two diagonal dowels, see machines.json).",
+      "processes": ["injection", "epoxy-tooling", "gravity-permanent", "zamak-gravity", "resin-silicone", "resin-epoxy"],
+      "source": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), alignment of the mold halves",
+      "source_checked": true,
+      "pages": ["476"],
+      "suggestions": [
+        { "fix": "Add dowels or leader pins, one offset so the mold closes one way only.", "trade_off": "A little more machining." }
+      ]
+    },
+    "MOLD-BLOCK": {
+      "severity": "costly",
+      "title": "Too little steel around the cavity",
+      "why": "A thin side wall or plate bends under the injection pressure and the mold flashes.",
+      "numbers": "Side walls and floor at least 1.5 x the part depth; waterlines with steel of at least 2 diameters round them (Bryce); support behind the B plate (Bryce); cooling channel 1 diameter from the cavity in tool steel, 1.5 in beryllium copper, channels 3-4 diameters apart (Campo); about 1 in of metal round the cavity on the Morgan press (mHUB).",
+      "processes": ["injection", "epoxy-tooling"],
+      "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), cavity side walls and support plates; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), cooling channel location and spacing; mHUB Metals Lab, Morgan Injection Molder G-100T user guide (V1.0, 2017), no printed pages, mold design",
+      "source_checked": true,
+      "pages": ["51, 54", "620", "PDF p. 3"],
+      "suggestions": [
+        { "fix": "Grow the block to 1.5 x the part depth on each side and under the cavity.", "trade_off": "A larger mold that must still fit the machine (MOLD-SIZE)." }
+      ]
+    },
+    "CAST-DRAFT": {
+      "severity": "costly",
+      "title": "Permanent-mold face without enough draft",
+      "why": "The casting shrinks onto cores; sticking wears the mold. Less draft means fewer pours between repairs.",
+      "numbers": "5 deg desirable, 2 deg outside and 3 deg inside workable (ASM 15); aluminium at least 1 deg for mechanical ejection (ASM 15); minimum by length of draw (Batesville): to 0.125 in 10 deg, to 0.5 in 7, to 1 in 5, to 5 in 3, to 12 in 2 deg. Batesville says outside walls need slightly more than inside ones, ASM 15 the opposite: the tool takes the larger of the two for both.",
+      "processes": ["gravity-permanent", "zamak-gravity"],
+      "source": "ASM Handbook vol. 15, Casting (ASM International, 1988), permanent mold casting: draft, ejection; Batesville Products, Design Guide for Aluminum Permanent Mold Casting (2024), draft",
+      "source_checked": true,
+      "pages": ["PDF pp. 600, 606", "4"],
+      "suggestions": [
+        { "fix": "Add the draft of the table for each wall's length of draw.", "trade_off": "Thicker sections at the base of the walls." }
+      ]
+    },
+    "CAST-CORED-HOLE": {
+      "severity": "costly",
+      "title": "Cored hole too small or without draft",
+      "why": "A steel core must pull out of the casting.",
+      "numbers": "No cored hole under 6.4 mm (1/4 in), 3.2 mm sometimes possible (ASM 15); draft by size (Batesville): 0.25 in dia to 0.25 in deep 10 deg, 0.5 x 1 in 7 deg, 1 x 2 in 5 deg, 2 x 4 and 4 x 8 in 3 deg.",
+      "processes": ["gravity-permanent", "zamak-gravity"],
+      "source": "ASM Handbook vol. 15, Casting (ASM International, 1988), cored holes in permanent mold castings; Batesville Products, Design Guide for Aluminum Permanent Mold Casting (2024), cored holes",
+      "source_checked": true,
+      "pages": ["PDF pp. 595, 607", "5"],
+      "suggestions": [
+        { "fix": "Make the hole at least 6.4 mm and give it the draft of the table, then machine it to size.", "trade_off": "A machining step." }
+      ]
+    },
+    "CAST-DRAFT-SAND": {
+      "severity": "costly",
+      "title": "Sand pattern without draft",
+      "why": "The pattern must draw from the sand without breaking the mold.",
+      "numbers": "Usually 1/8 in per foot (about 0.6 deg); inside surfaces more than outside.",
+      "processes": ["gravity-sand"],
+      "source": "US Navy, Foundry Manual (1958), copy without printed page numbers, draft",
+      "source_checked": true,
+      "pages": ["PDF p. 28"],
+      "suggestions": [
+        { "fix": "Give pattern faces at least 1/8 in per foot of draft.", "trade_off": "The casting tapers." }
+      ]
+    },
+    "CAST-SHRINK": {
+      "severity": "note",
+      "title": "Pattern and mold scaled by the metal's shrinkage",
+      "why": "The metal contracts as it solidifies and cools; the allowances are guides that depend on shape and mold rigidity.",
+      "numbers": "Per metal in materials.json: aluminium 1.3 % (5/32 in/ft), Zamak 0.4-0.5 %, ZA-8 0.8 %, ZA-12 0.75 %, bronze 1/8-1/4 in/ft.",
+      "processes": ["gravity-permanent", "gravity-sand", "gravity-plaster", "zamak-gravity", "pewter-silicone"],
+      "source": "ASM Handbook vol. 15, Casting (ASM International, 1988), pattern shrinkage allowances; US Navy, Foundry Manual (1958), copy without printed page numbers, Table 4 pattern shrinkage; Nyrstar, Zamak technical data sheet (2020), physical data",
+      "source_checked": true,
+      "pages": ["PDF p. 422", "PDF p. 28", "PDF p. 1"],
+      "suggestions": [
+        { "fix": "Scale the cavity by the metal's allowance; leave machining stock on critical faces.", "trade_off": "A first casting sets the final correction." }
+      ]
+    },
+    "CAST-WALL": {
+      "severity": "costly",
+      "title": "Cast wall too thin",
+      "why": "A thin section freezes before it fills.",
+      "numbers": "Aluminium permanent mold at least 0.180 in (4.6 mm, Batesville) or 0.093 in (2.4 mm, ASM Table 1 for economical production); sand 0.125 in (3.2 mm); plaster 0.080 in (2.0 mm); plaster molds can cast 0.64-1.02 mm in selected areas. No table of wall against flow length was found.",
+      "processes": ["gravity-permanent", "gravity-sand", "gravity-plaster", "zamak-gravity"],
+      "source": "Batesville Products, Design Guide for Aluminum Permanent Mold Casting (2024), wall thickness; ASM International, Casting Design and Performance (2008), Table 1 minimum sections; ASM Handbook vol. 15, Casting (ASM International, 1988), plaster mold casting",
+      "source_checked": true,
+      "pages": ["2", "121", "PDF p. 523"],
+      "suggestions": [
+        { "fix": "Thicken the wall to the process minimum, or change process.", "trade_off": "More metal and weight." }
+      ]
+    },
+    "CAST-FILLET": {
+      "severity": "costly",
+      "title": "Sharp corner in a casting mold",
+      "why": "Sharp corners crack the casting and start checking and cracks in the mold.",
+      "numbers": "Fillets and radii at least 0.030 in (0.8 mm).",
+      "processes": ["gravity-permanent", "zamak-gravity"],
+      "source": "Batesville Products, Design Guide for Aluminum Permanent Mold Casting (2024), fillets and radii; ASM Handbook vol. 15, Casting (ASM International, 1988), mold life and fillets",
+      "source_checked": true,
+      "pages": ["3", "PDF p. 600"],
+      "suggestions": [
+        { "fix": "Round every corner to at least 0.8 mm; machine a sharp corner after casting if it is needed.", "trade_off": "A machining step for sharp corners." }
+      ]
+    },
+    "CAST-SPRUE": {
+      "severity": "costly",
+      "title": "Sprue not tapered or not sized",
+      "why": "A straight or oversized sprue draws air in and lets the metal splash; the choke sets the fill time.",
+      "numbers": "Taper narrow at the bottom, at least 0.008 cm per cm (DOE); choke area A = W / (d t c sqrt(2 g H)) with c = 0.88 for a round tapered sprue (Chastain). The 13-19 mm sprue size of the research was not found in the text (OPEN-SPRUE-SIZE).",
+      "processes": ["gravity-permanent", "gravity-sand", "gravity-plaster", "zamak-gravity"],
+      "source": "Schwam et al., Gating of Permanent Molds for Aluminum Castings (US Department of Energy and Case Western Reserve University, 2004), the sprue; Chastain, Metal Casting: A Sand Casting Manual for the Small Foundry (2004), sprues and choke area",
+      "source_checked": true,
+      "pages": ["5", "80, 88-89"],
+      "open": ["OPEN-SPRUE-SIZE"],
+      "suggestions": [
+        { "fix": "Taper the sprue to the choke area computed for the casting weight and pour time.", "trade_off": "A longer pour time with a small choke." }
+      ]
+    },
+    "CAST-WELL": {
+      "severity": "note",
+      "title": "No sprue well",
+      "why": "The well takes the energy of the falling metal before it turns into the runner.",
+      "numbers": "Well area 5 x the choke, depth 2 x the runner (Chastain); height twice the runner, width about twice the sprue base (DOE).",
+      "processes": ["gravity-permanent", "gravity-sand", "zamak-gravity"],
+      "source": "Chastain, Metal Casting: A Sand Casting Manual for the Small Foundry (2004), the sprue well; Schwam et al., Gating of Permanent Molds for Aluminum Castings (US Department of Energy and Case Western Reserve University, 2004), sprue-well",
+      "source_checked": true,
+      "pages": ["81", "6"],
+      "suggestions": [
+        { "fix": "Add a well under the sprue, 5 choke areas wide and twice the runner deep.", "trade_off": "A little more metal." }
+      ]
+    },
+    "CAST-BASIN": {
+      "severity": "note",
+      "title": "No pouring basin for a large pour",
+      "why": "A basin stops a vortex that draws air into the sprue.",
+      "numbers": "When more than 90 in3 (about 1.5 l) is poured; rectangular, flat bottom, at least 2-1/2 in (64 mm) deep.",
+      "processes": ["gravity-permanent", "gravity-sand", "zamak-gravity"],
+      "source": "Chastain, Metal Casting: A Sand Casting Manual for the Small Foundry (2004), pouring basin",
+      "source_checked": true,
+      "pages": ["79"],
+      "suggestions": [
+        { "fix": "Add a flat-bottomed basin at least 64 mm deep over the sprue.", "trade_off": "A taller mold or a separate basin." }
+      ]
+    },
+    "CAST-GATING": {
+      "severity": "costly",
+      "title": "Gating ratio",
+      "why": "An unpressurized system slows the metal so it folds in less oxide.",
+      "numbers": "Sprue : runner : gate area, unpressurized 1:2:2, 1:2:4, 1:4:4, pressurized 4:8:3 (ASM CDP, Chastain 1:4:4); aluminium permanent mold 1:2:5 with the runner at least 2 x the choke (DOE); Campbell natural 1:1.2:1.4, with a foam filter in the gate 1:1:4.",
+      "processes": ["gravity-permanent", "gravity-sand", "zamak-gravity"],
+      "source": "ASM International, Casting Design and Performance (2008), pressurized and unpressurized gating; Schwam et al., Gating of Permanent Molds for Aluminum Castings (US Department of Energy and Case Western Reserve University, 2004), ratios; Campbell, Castings Practice: The 10 Rules of Castings (Elsevier Butterworth-Heinemann, 2004), Table 2.1 area ratios; Chastain, Metal Casting: A Sand Casting Manual for the Small Foundry (2004), gating ratios",
+      "source_checked": true,
+      "pages": ["76", "13", "24", "78"],
+      "suggestions": [
+        { "fix": "Size runner and gates from the choke by an unpressurized ratio (1:2:5 for aluminium permanent mold).", "trade_off": "Larger runners lower the yield." }
+      ]
+    },
+    "CAST-RUNNER-END": {
+      "severity": "note",
+      "title": "No runner extension",
+      "why": "A short extension past the last ingate traps the first, dirty metal.",
+      "numbers": "A small, squared extension past the last ingate.",
+      "processes": ["gravity-permanent", "gravity-sand", "zamak-gravity"],
+      "source": "Schwam et al., Gating of Permanent Molds for Aluminum Castings (US Department of Energy and Case Western Reserve University, 2004), conclusions on the runner extension; Chastain, Metal Casting: A Sand Casting Manual for the Small Foundry (2004), runner extensions",
+      "source_checked": true,
+      "pages": ["76", "82"],
+      "suggestions": [
+        { "fix": "Extend the runner past the last ingate with a small square end.", "trade_off": "A little more metal." }
+      ]
+    },
+    "CAST-RISER": {
+      "severity": "costly",
+      "title": "Thick section without a feeder",
+      "why": "A section that freezes last with no feeder shrinks inside.",
+      "numbers": "Feeder modulus at least 1.2 x the casting modulus (2 x on a T-junction, 1.33 x on an L-junction); feeding distance in aluminium about 2 x the section.",
+      "processes": ["gravity-permanent", "gravity-sand", "zamak-gravity"],
+      "source": "Campbell, Complete Casting Handbook (Butterworth-Heinemann, 2011), feeding rules, modulus; Campbell, Castings Practice: The 10 Rules of Castings (Elsevier Butterworth-Heinemann, 2004), feeder on junctions; Chastain, Metal Casting: A Sand Casting Manual for the Small Foundry (2004), feeding distance",
+      "source_checked": true,
+      "pages": ["663-664", "132-133", "105"],
+      "suggestions": [
+        { "fix": "Add a feeder of 1.2 x the modulus to each thick section the gate does not feed.", "trade_off": "Lower yield and a feeder to cut off." }
+      ]
+    },
+    "CAST-VENT": {
+      "severity": "costly",
+      "title": "No vent for the air",
+      "why": "Trapped air gives misruns.",
+      "numbers": "Permanent molds vent at the parting (poured vertical or tilted) and through a rough coating (ASM 15); pewter molds get fine scratched vent lines (McCreight). No vent size was found.",
+      "processes": ["gravity-permanent", "gravity-plaster", "zamak-gravity", "pewter-silicone"],
+      "source": "ASM Handbook vol. 15, Casting (ASM International, 1988), gating and misruns, mold coatings; McCreight, Practical Casting: A Studio Reference (revised ed., Brynmorgen Press), venting a pewter mold",
+      "source_checked": true,
+      "pages": ["PDF pp. 594, 603", "95"],
+      "suggestions": [
+        { "fix": "Vent at the parting and at high points; scratch fine vent lines in soft molds.", "trade_off": "Vent marks on the casting." }
+      ]
+    },
+    "CAST-COAT": {
+      "severity": "costly",
+      "title": "Mold coating missing, too thick or wet",
+      "why": "The coating insulates, stops soldering and lets air out; a wet coat makes steam.",
+      "numbers": "Cavity 0.076-0.15 mm (0.003-0.006 in), at most 0.8 mm; thicker on sprue, runners and risers; sprayed on a mold at about 205 C; fully dry before the pour (ASM 15); rough coatings fill better (DOE).",
+      "processes": ["gravity-permanent", "zamak-gravity"],
+      "source": "ASM Handbook vol. 15, Casting (ASM International, 1988), mold coatings and dimensional variation; Schwam et al., Gating of Permanent Molds for Aluminum Castings (US Department of Energy and Case Western Reserve University, 2004), conclusions on coatings",
+      "source_checked": true,
+      "pages": ["PDF pp. 601-603, 608", "vi, 77"],
+      "suggestions": [
+        { "fix": "Spray a thin dry coat on the cavity and a thicker one on the feed system, on a hot mold.", "trade_off": "Coating upkeep between runs." }
+      ]
+    },
+    "CAST-MACHINING": {
+      "severity": "note",
+      "title": "No machining stock",
+      "why": "Cast faces that are machined need stock for scale and distortion.",
+      "numbers": "0.8-1.6 mm up to 250 mm, up to 3.2 mm larger (ASM 15); per surface 0.045 in to 6 in, 0.060 to 12, 0.075 to 18, 0.090 to 24 in (Batesville).",
+      "processes": ["gravity-permanent", "gravity-sand", "gravity-plaster", "zamak-gravity"],
+      "source": "ASM Handbook vol. 15, Casting (ASM International, 1988), permanent mold design: machining stock; Batesville Products, Design Guide for Aluminum Permanent Mold Casting (2024), machine stock allowance",
+      "source_checked": true,
+      "pages": ["PDF p. 607", "9"],
+      "suggestions": [
+        { "fix": "Add the machining stock of the table to each face that will be machined.", "trade_off": "More metal to remove." }
+      ]
+    },
+    "CAST-MELT": {
+      "severity": "will_fail",
+      "title": "Crucible too small for the pour",
+      "why": "The mold must fill in one pour: the crucible must hold casting, sprue, runners and risers.",
+      "numbers": "A No. 20 crucible pours about 60 lb of bronze or 20 lb of aluminium (Ammen); 100 lb (45 kg) of bronze is about the most two people can safely lift to pour (Thomas). The sum of the parts is our arithmetic.",
+      "processes": ["gravity-permanent", "gravity-sand", "gravity-plaster", "zamak-gravity", "pewter-silicone"],
+      "source": "Ammen, The Complete Book of Sand Casting (Tab Books, 1979), nonferrous melting equipment; Thomas, Bronze Casting: A Manual of Techniques (Crowood Press, 1996), smelting bronze",
+      "source_checked": true,
+      "pages": ["173", "100"],
+      "suggestions": [
+        { "fix": "Reduce the feed system, or use a larger crucible within what the crew can lift.", "trade_off": "A smaller feed system may leave shrinkage." }
+      ]
+    },
+    "CAST-DRY": {
+      "severity": "will_fail",
+      "title": "Wet mold or tool",
+      "why": "Water under molten metal turns to steam and throws the metal out.",
+      "numbers": "Preheat permanent molds and tools; a mold that got wet is preheated before use (Hobbyist's Guide); every tool warmed before it touches the metal (Thomas); no water coolant may reach the metal (ASM 15).",
+      "processes": ["gravity-permanent", "gravity-sand", "gravity-plaster", "zamak-gravity", "pewter-silicone"],
+      "source": "The Hobbyist's Guide to Casting Metal (2nd ed.), steam explosions; Thomas, Bronze Casting: A Manual of Techniques (Crowood Press, 1996), equipment warmed before the pour; ASM Handbook vol. 15, Casting (ASM International, 1988), mold preheating and cooling",
+      "source_checked": true,
+      "pages": ["11", "100", "PDF p. 604"],
+      "suggestions": [
+        { "fix": "Dry and preheat mold, coating and tools before the pour.", "trade_off": "Time to heat the mold." }
+      ]
+    },
+    "RESIN-BOX": {
+      "severity": "costly",
+      "title": "Silicone mold wall too thin",
+      "why": "A thin silicone mold sags and distorts the casting.",
+      "numbers": "At least 1/2 in (1.3 cm) of silicone over the highest point of the model; pour spout at the low point of the fill, vents at the high points, keys on the parting face.",
+      "processes": ["resin-silicone", "pewter-silicone"],
+      "source": "Smooth-On, Mold Star 15 SLOW, 16 FAST, 30 technical bulletin, pouring; Smooth-On, Mold Max series technical bulletin, pouring",
+      "source_checked": true,
+      "pages": ["PDF p. 2", "PDF p. 2"],
+      "suggestions": [
+        { "fix": "Make the mold box 1/2 in larger than the model on every side and above it.", "trade_off": "More silicone." }
+      ]
+    },
+    "RESIN-DEGAS": {
+      "severity": "costly",
+      "title": "Bubbles in silicone or resin",
+      "why": "Air mixed in stays as bubbles in the mold or the casting.",
+      "numbers": "Vacuum the silicone at 29 inHg until it rises, breaks and falls (Mold Max; Mold Star 2-3 min); urethane resin cured in a pressure chamber at 60 psi.",
+      "processes": ["resin-silicone", "resin-epoxy", "pewter-silicone"],
+      "source": "Smooth-On, Mold Max series technical bulletin, vacuum degassing; Smooth-On, Mold Star 15 SLOW, 16 FAST, 30 technical bulletin, vacuum degassing; Smooth-On, Smooth-Cast 300 series technical bulletin, pressure casting",
+      "source_checked": true,
+      "pages": ["PDF p. 2", "PDF p. 2", "PDF p. 2"],
+      "suggestions": [
+        { "fix": "Degas the silicone and pressure-cure the resin.", "trade_off": "A vacuum pump and a pressure pot." }
+      ]
+    },
+    "RESIN-INHIBIT": {
+      "severity": "will_fail",
+      "title": "Silicone that will not cure",
+      "why": "Platinum silicone does not cure against latex, tin-cure silicone, sulfur clay and some fresh castings, or when cold.",
+      "numbers": "No latex, tin silicone or sulfur clay against platinum silicone; work above 65 F (18 C); urethane in low humidity (below 50 % RH).",
+      "processes": ["resin-silicone"],
+      "source": "Smooth-On, Mold Star 15 SLOW, 16 FAST, 30 technical bulletin, cure inhibition; Smooth-On, Smooth-Sil series technical bulletin, cure inhibition; Smooth-On, Smooth-Cast 300 series technical bulletin, moisture",
+      "source_checked": true,
+      "pages": ["PDF pp. 1-2", "PDF pp. 1-2", "PDF p. 1"],
+      "suggestions": [
+        { "fix": "Seal the model or choose a tin-cure silicone; keep the shop warm and dry.", "trade_off": "Tin silicone shrinks more and lives shorter." }
+      ]
+    },
+    "EPOXY-LIMITS": {
+      "severity": "will_fail",
+      "title": "Epoxy tool past its limits",
+      "why": "Above its service temperature the epoxy softens and the cavity deforms. No data sheet gives a pressure limit or a life in shots (OPEN-EPOXY-LIFE).",
+      "numbers": "Service temperature per product in materials.json (57-220 C) above the mold temperature; post-cure in steps, heat and cool at most 30 C (50 F) per hour (Sika); epoxy cavities one thousand parts or less (Mini-Jector); printed resin inserts 3-5 deg draft, 0.05 mm vents, metal frame (Formlabs).",
+      "processes": ["epoxy-tooling"],
+      "source": "Sika, Biresin EC-415 technical data sheet (2022), service temperature and post cure; Sika, EC-433 technical data sheet (2022), service temperature and post cure; Miniature Plastic Molding, Mini-Jector Model 55 Instruction Manual, alternative mold materials; Formlabs, Low Volume Rapid Injection Molding with 3D Printed Molds, https://formlabs.com/white-papers/low-volume-rapid-injection-molding-with-3d-printed-molds/",
+      "source_checked": true,
+      "pages": ["PDF pp. 1-3", "PDF pp. 1-3", "39", "design guidelines, read 2026-12-10"],
+      "open": ["OPEN-EPOXY-LIFE"],
+      "suggestions": [
+        { "fix": "Choose an epoxy whose service temperature is above the mold temperature, frame it in metal, and use generous draft.", "trade_off": "A short tool life that a trial must establish." }
       ]
     }
+  },
+  "service_tips": {
+    "XOM-DRAFT": { "tip": "Draft every face; more on textured faces.", "numbers": "At least 0.5 deg; up to 5 deg on a medium texture.", "source": "Xometry, Custom Plastic Injection Molding Services, https://www.xometry.com/capabilities/injection-molding-service/", "page": "design tips, read 2026-12-10", "rules": ["MOLD-DRAFT", "MOLD-DRAFT-TEXTURE"] },
+    "XOM-TEXTURE": { "tip": "The texture depth sets the draft.", "numbers": "MT11010 (0.025 mm) about 1.5 deg; MT11020 (0.038 mm) about 2.5 deg; MT11030 (0.051 mm) about 3 deg.", "source": "Xometry, Custom Plastic Injection Molding Services, https://www.xometry.com/capabilities/injection-molding-service/", "page": "design tips, read 2026-12-10", "rules": ["MOLD-DRAFT-TEXTURE"] },
+    "XOM-RIB": { "tip": "Ribs thinner than the wall, drafted.", "numbers": "40-60 % of the outer wall.", "source": "Xometry, Custom Plastic Injection Molding Services, https://www.xometry.com/capabilities/injection-molding-service/", "page": "design tips, read 2026-12-10", "rules": ["MOLD-RIB"] },
+    "XOM-BOSS": { "tip": "Core out bosses, groove their base and tie them to walls.", "numbers": "30 % of the wall as the depth of the groove (the page is not clear whether it means the boss depth).", "source": "Xometry, Custom Plastic Injection Molding Services, https://www.xometry.com/capabilities/injection-molding-service/", "page": "design tips, read 2026-12-10", "rules": ["MOLD-BOSS"] },
+    "XOM-TOOL-TOLERANCE": { "tip": "Tool tolerance; cut critical features steel-safe.", "numbers": "Mold machining +/-0.13 mm (0.005 in) plus 0.002 in/in for shrink; repeatability +/-0.1 mm (0.004 in) or better.", "source": "Xometry, Manufacturing Standards, https://www.xometry.com/manufacturing-standards/", "page": "injection molding, read 2026-12-10", "rules": ["MOLD-SHRINK"] },
+    "XOM-DRAFT-GEOMETRY": { "tip": "Draft from the geometry, more for texture and depth.", "numbers": "0.5-5 deg typical; 1-1.5 deg per 0.025 mm of texture; walls over 50 mm deep 2-3 deg.", "source": "Xometry, Draft Angle: Calculations and Best Practices, https://www.xometry.com/resources/injection-molding/draft-angle/", "page": "draft guidelines, read 2026-12-10", "rules": ["MOLD-DRAFT", "MOLD-DRAFT-TEXTURE"] },
+    "XOM-DRAFT-DEPTH": { "tip": "Draft by wall depth.", "numbers": "Up to 25 mm 0.25-0.5 deg; 25-75 mm 1-2; 75-150 mm 2-3; over 150 mm 3-5; heavy texture 5-7 deg.", "source": "Xometry, Draft Angle: Calculations and Best Practices, https://www.xometry.com/resources/injection-molding/draft-angle/", "page": "draft by wall depth, read 2026-12-10", "rules": ["MOLD-DRAFT"] },
+    "XOM-DRAFT-FRICTION": { "tip": "Draft by the friction of the material.", "numbers": "Soft plastics 3-5 deg; acetal, PTFE 0.25-1 deg; elastomers 5-7 deg.", "source": "Xometry, Draft Angle: Calculations and Best Practices, https://www.xometry.com/resources/injection-molding/draft-angle/", "page": "draft by material, read 2026-12-10", "rules": ["MOLD-DRAFT"] },
+    "XOM-SHRINK-FAMILY": { "tip": "Shrink by family.", "numbers": "Amorphous (ABS) 0.4-0.8 %; semi-crystalline (PP) 1.0-2.5 %.", "source": "Xometry, Draft Angle: Calculations and Best Practices, https://www.xometry.com/resources/injection-molding/draft-angle/", "page": "shrinkage, read 2026-12-10", "rules": ["MOLD-SHRINK"] },
+    "XOM-RIB-PROPORTIONS": { "tip": "Rib proportions.", "numbers": "Thickness at most 60 % of the wall (40 % on gloss faces); height at most 3 x rib thickness; base radius 0.5-1 x wall; draft 0.5-1.5 deg; spacing at least 2.5-3 x wall; taper thickness changes over 3 x the change.", "source": "Xometry, Plastic Ribs for Injection-Molding Design, https://www.xometry.com/resources/injection-molding/plastic-ribs-for-injection-molding-design/", "page": "rib guidelines, read 2026-12-10", "rules": ["MOLD-RIB", "MOLD-WALL-UNIFORM"] },
+    "XOM-SINK": { "tip": "Sink control.", "numbers": "Ribs and bosses 40-60 % of the wall; groove 30 % of the wall deep at 30 deg; light textures hide sink.", "source": "Xometry, Managing Sink in Injection Molding Designs, https://www.xometry.com/resources/injection-molding/managing-sink-in-injection-molding-designs/", "page": "sink control, read 2026-12-10", "rules": ["MOLD-THICK", "MOLD-RIB", "MOLD-BOSS"] },
+    "XOM-TOLERANCE-DESIGN": { "tip": "Design for tolerance.", "numbers": "Even walls, coring, ribs instead of thick walls, more gates on complex parts; draft 0.5-3 deg.", "source": "Xometry, Introduction to Injection Molding Tolerances, https://www.xometry.com/resources/injection-molding/introduction-to-injection-molding-tolerances/", "page": "design for tolerance, read 2026-12-10", "rules": ["MOLD-WALL-UNIFORM", "MOLD-THICK", "MOLD-GATE"] },
+    "XOM-GATE-TYPES": { "tip": "Gate types: edge (fan, tab), tunnel, cashew, direct sprue, diaphragm, hot runner.", "numbers": "No sizes; the sizes come from the books.", "source": "Xometry, Types of Injection Molded Gates, https://www.xometry.com/resources/injection-molding/injection-molding-gate-types/", "page": "gate types, read 2026-12-10", "rules": ["MOLD-GATE"] },
+    "XOM-SIDE-ACTIONS": { "tip": "Side actions: slides for outside undercuts, lifters for inside ones, hand-loaded cores for low volume, unscrewing and collapsible cores.", "numbers": "No numbers.", "source": "Xometry, Types of Injection Molding Side Actions, https://www.xometry.com/resources/injection-molding/injection-molding-types-of-side-actions/", "page": "side action types, read 2026-12-10", "rules": ["MOLD-UNDERCUT"] },
+    "XOM-WEBINAR": { "tip": "Rules from the production webinar; the design review takes the first two days of the quote.", "numbers": "At least 1 deg per wall; shut-offs 3-5 deg; about +1 deg for texture; very short walls at least 0.25 deg.", "source": "Xometry, On-Demand Webinar: The Path to Production, https://www.xometry.com/resources/injection-molding/on-demand-webinar-the-path-to-production-injection-molding/", "page": "draft rules of the webinar, read 2026-12-10", "rules": ["MOLD-DRAFT", "MOLD-DRAFT-SHUTOFF", "MOLD-DRAFT-TEXTURE"] },
+    "XOM-WALL": { "tip": "Typical wall.", "numbers": "1-3 mm.", "source": "Xometry, Rapid Injection Molding, https://www.xometry.com/resources/injection-molding/rapid-injection-molding/", "page": "design, read 2026-12-10", "rules": ["MOLD-WALL"] },
+    "XOM-THIN-WALL": { "tip": "Thin wall.", "numbers": "Under about 1 mm, or flow length to thickness over 150:1.", "source": "Xometry, Thin-Wall Injection Molding, https://www.xometry.com/resources/injection-molding/thin-wall-injection-molding/", "page": "definition, read 2026-12-10", "rules": ["MOLD-WALL", "MOLD-FLOW"] },
+    "XOM-GENERAL-TOLERANCE": { "tip": "General tolerance.", "numbers": "About +/-0.13 mm typical, +/-0.025 mm precision.", "source": "Xometry, Comprehensive Guide to Plastic Injection Molding, https://www.xometry.com/ultimate-guide/injection-molding/", "page": "tolerances, read 2026-12-10", "rules": ["MOLD-SHRINK"] },
+    "XOM-HDPE-SHRINK": { "tip": "HDPE shrink (in materials.json as hdpe.shrink_xometry).", "numbers": "1.5-4.0 %.", "source": "Xometry, HDPE Injection Molding Services, https://www.xometry.com/capabilities/injection-molding-service/hdpe-injection-molding/", "page": "shrink, read 2026-12-10", "rules": ["MOLD-SHRINK"] },
+    "DIFF-DRAFT-MIN": { "tip": "Minimum draft differs: Hubs asks for 2 deg plus 1 deg per 25 mm of height on one page and 0.5 deg absolute minimum on another; Xometry, Protolabs and Fictiv say 0.5 deg minimum.", "numbers": "0.5 deg minimum; Hubs 2 deg + 1 deg per 25 mm.", "source": "Hubs (Protolabs Network), Why is draft angle design essential for injection molding?, https://www.hubs.com/knowledge-base/draft-angle/", "page": "draft by height, read 2026-12-10", "rules": ["MOLD-DRAFT"] },
+    "DIFF-RIB": { "tip": "Rib thickness and root radius differ: Hubs 50 %, Fictiv 50-60 %, Xometry and Protolabs up to 60 %; root radius Xometry 0.5-1 x wall, Fictiv 0.25-0.5 x rib, Hubs over 0.25 x rib; the books side with Fictiv and Hubs (Malloy 0.25-0.4 x wall).", "numbers": "Rib 50-60 % of the wall; root radius 0.25-0.5.", "source": "Hubs (Protolabs Network), Injection molding design guide, https://www.hubs.com/guides/injection-molding/", "page": "ribs, read 2026-12-10", "rules": ["MOLD-RIB"] },
+    "DIFF-TOLERANCE": { "tip": "Tool tolerance differs: Protolabs +/-0.003 in machining plus 0.002 in/in; Xometry +/-0.005 in plus 0.002 in/in; Hubs +/-0.25 mm part tolerance standard.", "numbers": "+/-0.003 in plus 0.002 in/in (Protolabs).", "source": "Protolabs, Plastic Injection Molding Design Guidelines, https://www.protolabs.com/services/injection-molding/plastic-injection-molding/design-guidelines/", "page": "section Tolerances, read 2026-12-10", "rules": ["MOLD-SHRINK"] },
+    "DIFF-UNDERCUT": { "tip": "Stripping differs: Hubs allows up to 5 % of the diameter for PP, HDPE, PA; the book (Menges) gives PP under 2 %, HDPE under 3 %. The tool takes the book.", "numbers": "Hubs 5 %.", "source": "Hubs (Protolabs Network), Injection molding design guide, https://www.hubs.com/guides/injection-molding/", "page": "undercuts, read 2026-12-10", "rules": ["MOLD-STRIP"] },
+    "DIFF-WALL": { "tip": "Wall per material differs between Protolabs and Fictiv on PS (0.035-0.150 in against 0.025-0.125 in) and PP (0.035 against 0.040 in minimum); both are in materials.json.", "numbers": "See materials.json wall_protolabs and wall_fictiv.", "source": "Protolabs, Plastic Injection Molding Design Guidelines, https://www.protolabs.com/services/injection-molding/plastic-injection-molding/design-guidelines/", "page": "material wall thickness table, read 2026-12-10", "rules": ["MOLD-WALL"] },
+    "DIFF-TEXT": { "tip": "Text: Protolabs stroke 0.020 in (0.5 mm); Hubs raised 0.5 mm, 20 pt; Xometry and Fictiv give none.", "numbers": "0.5 mm stroke.", "source": "Protolabs, Plastic Injection Molding Design Guidelines, https://www.protolabs.com/services/injection-molding/plastic-injection-molding/design-guidelines/", "page": "section Text, read 2026-12-10", "rules": ["MOLD-TEXT"] },
+    "DIFF-GATES": { "tip": "Every service lists gate types; none gives a gate size. The sizes come from the books.", "numbers": "None.", "source": "Hubs (Protolabs Network), Injection molding design guide, https://www.hubs.com/guides/injection-molding/", "page": "gates, read 2026-12-10", "rules": ["MOLD-GATE"] }
+  },
+  "open_questions": {
+    "OPEN-ROSATO-SMALL-HOLE": { "section10": 1, "needs": "source", "source_checked": false, "question": "Rosato p. 750: the size below which a blind hole counts as small (L/D 2) is a stacked fraction that the text layer and OCR do not read (the page image looks like 1/4 in). A print copy or another book is needed before the tool uses a size." },
+    "OPEN-TEXT-SIZE": { "section10": 2, "needs": "source", "source_checked": false, "question": "No book gives a minimum text stroke or feature size; MOLD-TEXT rests on the service guides only." },
+    "OPEN-FLOW-HAND": { "section10": 3, "needs": "test", "source_checked": false, "question": "The flow ratios are for production pressures. No source gives a flow ratio for hand or air machines (Morgan 12,000 psi, PIM-Shooter about 1,000 psi); the tool warns and does not compute until a fill test on the owner's machine or a source gives one." },
+    "OPEN-EPOXY-LIFE": { "section10": 4, "needs": "owner", "source_checked": false, "question": "No data sheet gives an injection pressure limit or a life in shots for cast epoxy. The owner chooses: a test on a real machine, or the makers' figures (Mini-Jector epoxy cavities one thousand parts or less; HoliPress printed molds about 100)." },
+    "OPEN-DEFAULT-MACHINE": { "section10": 5, "needs": "owner", "source_checked": false, "question": "Which machine of machines.json is the default. The issue names the Morgan G-100T first; machines.json leaves the default empty until the owner decides." },
+    "OPEN-ZAMAK-GRAVITY": { "section10": 6, "needs": "source", "source_checked": false, "question": "No source here gives a gravity pour temperature or a mold preheat for Zamak 3 or 5, a minimum gravity wall for zinc, or a silicone rated above Zamak's solidification range with a number. Zamak into silicone is refused until one is found. ASM Handbook vol. 15 is cited by PDF page; a print copy would give printed pages. Campbell's critical ingate velocity was seen in a search but its page was not opened, so it is not used." },
+    "OPEN-PEWTER-MARGIN": { "section10": 7, "needs": "owner", "source_checked": false, "question": "No source gives a safe margin between the pour temperature and the silicone's rating, a pour temperature for the higher-melting pewter alloys, or a life in pours for the silicone. The tool passes only a pour below the rating with no margin, and says that the margin is not known; the owner may set a margin or ask for a test pour." },
+    "OPEN-HOBBY-SHRINK": { "section10": 0, "needs": "source", "source_checked": false, "question": "The research gives 1.2 % aluminium shrinkage from The Hobbyist's Guide to Casting Metal p. 127. That page is a ruler drawing whose figures neither the text layer nor OCR reads, so the value is not used; the ASM Handbook and US Navy values (1.3 %, 5/32 in per foot) stand." },
+    "OPEN-SOURCES-NOT-USED": { "section10": 8, "needs": "source", "source_checked": false, "question": "Unger (Gastrow, 4th ed.), Olmsted and Davis, Dubois and Pribble, and Beaumont's Runner and Gating Design Handbook (found in the library during the text check, although the research file says it is not there) were not read. They can add pages to the same rules." },
+    "OPEN-SPRUE-SIZE": { "section10": 0, "needs": "source", "source_checked": false, "question": "The research gives 13-19 mm sprues for small castings (CAST-SPRUE, Schwam et al. p. 5 and Chastain p. 80). Neither page holds that number in its text, so it is not used until a page is found." },
+    "OPEN-ZA12-RISERS": { "section10": 0, "needs": "source", "source_checked": false, "question": "The research says ZA-12 needs gates and risers like aluminium. The Nathan Trotter sheet and ASM Handbook vol. 15 do not say so; it rests on a web page (RotoMetals) until a book page is found." }
   }
 }

@@ -21,15 +21,13 @@ fn the_parts_fire_every_rule_of_the_table() {
         .values()
         .flat_map(|p| p["rules"].as_object().expect("rules").keys().cloned())
         .collect();
-    let table: BTreeSet<String> = mold::rules::rules()
-        .expect("rules")
-        .rules
-        .keys()
-        .cloned()
+    let table: BTreeSet<String> = mold::hit::PART_RULES
+        .iter()
+        .map(|s| s.to_string())
         .collect();
     assert_eq!(
         fired, table,
-        "a rule of data/mold/rules.json has no test part that fires it"
+        "a rule of the part check has no test part that fires it"
     );
 }
 

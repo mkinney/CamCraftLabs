@@ -2,8 +2,9 @@
 //! from the wall measures and sections of `sample::Field`.
 //! Provenance: our own geometry; the limits are in data/mold/rules.json and materials.json.
 
+use crate::hit::{Hit, HitSpec, face_list, hit, p3};
 use crate::material::Material;
-use crate::rules::{Hit, HitSpec, Rules, face_list, hit, p3};
+use crate::rules::Rules;
 use crate::sample::{Field, dist};
 use crate::topo::{adjacency, cluster, connected, middle};
 use findings::Severity;

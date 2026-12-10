@@ -2,7 +2,8 @@
 //! and inside radii (concave arcs that do not go round) below the limit.
 //! Provenance: our own geometry; the limits are in data/mold/rules.json.
 
-use crate::rules::{Hit, HitSpec, Rules, face_list, hit, p3};
+use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::rules::Rules;
 use crate::sample::dist;
 use crate::topo::{cluster, is_concave, is_sharp, middle, pair};
 use machinability::brep::{Brep, Edge};

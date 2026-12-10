@@ -3,7 +3,8 @@
 //! them and at least as high, are a rib. Its thickness and height are compared with the
 //! nominal wall. Provenance: our own geometry; the limits are in data/mold/rules.json.
 
-use crate::rules::{Hit, HitSpec, Rules, face_list, hit, p3};
+use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::rules::Rules;
 use crate::sample::Field;
 use crate::topo::{adjacency, is_concave, is_sharp, middle, pair};
 use machinability::brep::Brep;

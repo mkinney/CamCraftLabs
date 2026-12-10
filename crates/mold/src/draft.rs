@@ -5,7 +5,8 @@
 //! Provenance: our own geometry; the limits are in data/mold/rules.json; the step uses the
 //! parameters of SolidCraft's `solid.draft` command (faces as points, angle, neutral, pull).
 
-use crate::rules::{Hit, HitSpec, Rules, face_list, hit, p3};
+use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::rules::Rules;
 use crate::sample::Field;
 use crate::settings::{Settings, label, plane_origin};
 use crate::topo::{face_point, middle};

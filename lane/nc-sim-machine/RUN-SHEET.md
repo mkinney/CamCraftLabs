@@ -49,7 +49,8 @@ A run that differs from `nc-sim` is still a good record: fill `difference` only 
 know the cited fact. Until then, do not commit the record (the test below needs a
 `difference` for each run that differs): post it on the issue, with the open question in
 `notes`, and commit it once `difference` is known. Check the records with
-`cargo test -p nc-sim --test run_records`.
+`cargo test -p nc-sim --test run_records`. Compare the air-cut cycle times with nc-sim
+(±10%) with `cargo run -p nc-sim -- runs --machine tormach-770mx`.
 
 ## Blank records
 

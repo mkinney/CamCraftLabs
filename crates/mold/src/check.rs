@@ -1,7 +1,8 @@
 //! Runs every part check along the pull and gathers the findings, the marked faces and the
 //! offered draft steps. Provenance: our own code.
 
-use crate::rules::{Hit, rules};
+use crate::hit::Hit;
+use crate::rules::rules;
 use crate::sample::Field;
 use crate::settings::{Settings, label};
 use crate::{bosses, corners, draft, material, ribs, undercut, walls};

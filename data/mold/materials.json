@@ -1,15 +1,321 @@
 {
-  "note": "Plastics for the part checks (CamCraftLabs#232), from docs/decisions/226-mold-research.md, section 5.1. wall_mm: the wall range of the material; strip_pct: the largest undercut, in per cent, that can be stripped off (the material passes below it). The full material table of the research file is CamCraftLabs#231; it adds its rows to this file.",
-  "default": "pp",
-  "sources": {
-    "wall_mm": { "source": "Bryce, Plastic Injection Molding, vol. II, Material Selection and Product Design Fundamentals (SME, 1997): wall thickness ranges by material", "page": "257", "source_checked": false },
-    "strip_pct": { "source": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001): strippable undercuts, Table 12.2", "page": "447", "source_checked": false }
-  },
-  "materials": {
-    "pp": { "name": "polypropylene (PP)", "wall_mm": [0.64, 7.6], "strip_pct": 2.0 },
-    "hdpe": { "name": "high-density polyethylene (HDPE)", "wall_mm": [0.51, 6.4], "strip_pct": 3.0 },
-    "ldpe": { "name": "low-density polyethylene (LDPE)", "wall_mm": [0.76, 6.4], "strip_pct": 5.0 },
-    "ps": { "name": "general-purpose polystyrene (PS)", "wall_mm": [0.76, 6.4], "strip_pct": 0.5 },
-    "abs": { "name": "ABS", "wall_mm": [0.76, 3.2], "strip_pct": 1.5 }
+  "version": 1,
+  "note": "Materials of the mold tool (CamCraftLabs#226 section 5, data of CamCraftLabs#231): plastics for injection, metals for gravity casting, mold materials (epoxy and silicone) and casting resins. Each value gives its source id (data/mold/rules.json sources) and page; book and data-sheet pages were re-checked from the text before checked was set. A value that no source gives names its open question and is not checked. Values are in the unit the source uses. A cell that the research found nowhere and that no check needs is left out.",
+  "rows": {
+    "pp": {
+      "name": "Polypropylene (PP)",
+      "kind": "plastic",
+      "values": {
+        "melt": { "min": 230, "max": 275, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
+        "melt_jones": { "min": 200, "max": 280, "unit": "C", "src": "jones", "page": "43", "checked": true },
+        "mold_temp": { "min": 15, "max": 65, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
+        "mold_temp_jones": { "min": 50, "max": 80, "unit": "C", "src": "jones", "page": "53", "checked": true },
+        "shrink": { "min": 1.0, "max": 2.5, "unit": "%", "src": "rees", "page": "216, 218", "checked": true },
+        "wall": { "min": 0.635, "max": 7.62, "unit": "mm", "src": "bryce2", "page": "257", "checked": true },
+        "wall_protolabs": { "min": 0.035, "max": 0.150, "unit": "in", "src": "w-protolabs-guide", "page": "material wall thickness table, read 2026-12-10", "checked": true },
+        "wall_fictiv": { "min": 0.040, "max": 0.150, "unit": "in", "src": "fictiv", "page": "8", "checked": true },
+        "flow_ratio": { "min": 200, "max": 300, "unit": "L/t at 1 mm", "src": "rees", "page": "217, 219", "checked": true },
+        "vent_cavity": { "max": 0.001, "unit": "in", "src": "bryce3", "page": "117", "checked": true },
+        "vent_runner": { "max": 0.002, "unit": "in", "src": "bryce3", "page": "117", "checked": true },
+        "clamp": { "min": 2, "max": 3, "unit": "t/in2", "src": "rees", "page": "217, 219", "checked": true },
+        "injection_pressure": { "min": 100, "max": 130, "unit": "MPa", "src": "rees", "page": "217, 219", "checked": true },
+        "strip_undercut": { "max": 2, "unit": "%", "text": "under", "src": "menges", "page": "447", "checked": true },
+        "draft_hubs": { "min": 1, "max": 2, "unit": "deg", "text": "minimum / recommended", "src": "w-hubs-guide", "page": "draft by material, read 2026-12-10", "checked": true }
+      }
+    },
+    "hdpe": {
+      "name": "High-density polyethylene (HDPE)",
+      "kind": "plastic",
+      "values": {
+        "melt": { "min": 200, "max": 280, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
+        "melt_jones": { "min": 210, "max": 270, "unit": "C", "src": "jones", "page": "43", "checked": true },
+        "mold_temp": { "min": 10, "max": 70, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
+        "mold_temp_jones": { "min": 20, "max": 60, "unit": "C", "src": "jones", "page": "53", "checked": true },
+        "shrink": { "min": 1.2, "max": 2.2, "unit": "%", "src": "rees", "page": "216, 218", "checked": true },
+        "shrink_xometry": { "min": 1.5, "max": 4.0, "unit": "%", "src": "w-xometry-hdpe", "page": "shrink, read 2026-12-10", "checked": true },
+        "wall": { "min": 0.508, "max": 6.35, "unit": "mm", "src": "bryce2", "page": "257", "checked": true },
+        "wall_protolabs": { "min": 0.030, "max": 0.200, "unit": "in", "text": "polyethylene", "src": "w-protolabs-guide", "page": "material wall thickness table, read 2026-12-10", "checked": true },
+        "wall_fictiv": { "min": 0.030, "max": 0.200, "unit": "in", "text": "polyethylene", "src": "fictiv", "page": "8", "checked": true },
+        "flow_ratio": { "max": 250, "unit": "L/t at 1 mm", "src": "rees", "page": "217, 219", "checked": true },
+        "vent_cavity": { "max": 0.001, "unit": "in", "src": "bryce3", "page": "117", "checked": true },
+        "vent_runner": { "max": 0.002, "unit": "in", "src": "bryce3", "page": "117", "checked": true },
+        "clamp": { "min": 2, "max": 2.5, "unit": "t/in2", "src": "rees", "page": "217, 219", "checked": true },
+        "injection_pressure": { "min": 100, "max": 200, "unit": "MPa", "src": "rees", "page": "217, 219", "checked": true },
+        "strip_undercut": { "max": 3, "unit": "%", "text": "under", "src": "menges", "page": "447", "checked": true },
+        "draft_hubs": { "min": 0.5, "max": 1.5, "unit": "deg", "text": "polyethylene, minimum / recommended", "src": "w-hubs-guide", "page": "draft by material, read 2026-12-10", "checked": true }
+      }
+    },
+    "ldpe": {
+      "name": "Low-density polyethylene (LDPE)",
+      "kind": "plastic",
+      "values": {
+        "melt": { "min": 170, "max": 240, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
+        "melt_jones": { "min": 180, "max": 240, "unit": "C", "src": "jones", "page": "43", "checked": true },
+        "mold_temp": { "min": 10, "max": 50, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
+        "mold_temp_jones": { "min": 20, "max": 60, "unit": "C", "src": "jones", "page": "53", "checked": true },
+        "shrink": { "min": 1.5, "max": 3.0, "unit": "%", "src": "rees", "page": "216, 218", "checked": true },
+        "wall": { "min": 0.762, "max": 6.35, "unit": "mm", "src": "bryce2", "page": "257", "checked": true },
+        "wall_protolabs": { "min": 0.030, "max": 0.200, "unit": "in", "text": "polyethylene", "src": "w-protolabs-guide", "page": "material wall thickness table, read 2026-12-10", "checked": true },
+        "wall_fictiv": { "min": 0.030, "max": 0.200, "unit": "in", "text": "polyethylene", "src": "fictiv", "page": "8", "checked": true },
+        "flow_ratio": { "max": 275, "unit": "L/t at 1 mm", "src": "rees", "page": "217, 219", "checked": true },
+        "vent_cavity": { "max": 0.001, "unit": "in", "src": "bryce3", "page": "117", "checked": true },
+        "vent_runner": { "max": 0.002, "unit": "in", "src": "bryce3", "page": "117", "checked": true },
+        "clamp": { "min": 1.5, "max": 2, "unit": "t/in2", "src": "rees", "page": "217, 219", "checked": true },
+        "injection_pressure": { "min": 80, "max": 120, "unit": "MPa", "src": "rees", "page": "217, 219", "checked": true },
+        "strip_undercut": { "max": 5, "unit": "%", "text": "under", "src": "menges", "page": "447", "checked": true },
+        "draft_hubs": { "min": 0.5, "max": 1.5, "unit": "deg", "text": "polyethylene, minimum / recommended", "src": "w-hubs-guide", "page": "draft by material, read 2026-12-10", "checked": true }
+      }
+    },
+    "ps": {
+      "name": "General-purpose polystyrene (PS, GPPS)",
+      "kind": "plastic",
+      "values": {
+        "melt": { "min": 180, "max": 280, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
+        "melt_jones": { "min": 170, "max": 280, "unit": "C", "src": "jones", "page": "43", "checked": true },
+        "mold_temp": { "min": 10, "max": 85, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
+        "mold_temp_jones": { "min": 20, "max": 80, "unit": "C", "src": "jones", "page": "53", "checked": true },
+        "shrink": { "min": 0.4, "max": 0.7, "unit": "%", "src": "rees", "page": "216, 218", "checked": true },
+        "wall": { "min": 0.762, "max": 6.35, "unit": "mm", "src": "bryce2", "page": "257", "checked": true },
+        "wall_protolabs": { "min": 0.035, "max": 0.150, "unit": "in", "src": "w-protolabs-guide", "page": "material wall thickness table, read 2026-12-10", "checked": true },
+        "wall_fictiv": { "min": 0.025, "max": 0.125, "unit": "in", "src": "fictiv", "page": "8", "checked": true },
+        "flow_ratio": { "min": 200, "max": 250, "unit": "L/t at 1 mm", "src": "rees", "page": "217, 219", "checked": true },
+        "vent_cavity": { "max": 0.001, "unit": "in", "src": "bryce3", "page": "117", "checked": true },
+        "vent_runner": { "max": 0.002, "unit": "in", "src": "bryce3", "page": "117", "checked": true },
+        "clamp": { "min": 2, "max": 4, "unit": "t/in2", "src": "rees", "page": "217, 219", "checked": true },
+        "injection_pressure": { "min": 100, "max": 200, "unit": "MPa", "src": "rees", "page": "217, 219", "checked": true },
+        "strip_undercut": { "max": 0.5, "unit": "%", "text": "under", "src": "menges", "page": "447", "checked": true }
+      }
+    },
+    "abs": {
+      "name": "Acrylonitrile butadiene styrene (ABS)",
+      "kind": "plastic",
+      "values": {
+        "melt": { "min": 195, "max": 240, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
+        "melt_jones": { "min": 190, "max": 290, "unit": "C", "src": "jones", "page": "43", "checked": true },
+        "mold_temp": { "min": 38, "max": 93, "unit": "C", "src": "rees", "page": "217, 219", "checked": true },
+        "mold_temp_jones": { "min": 40, "max": 80, "unit": "C", "src": "jones", "page": "53", "checked": true },
+        "shrink": { "min": 0.5, "max": 0.8, "unit": "%", "src": "rees", "page": "216, 218", "checked": true },
+        "wall": { "min": 0.762, "max": 3.175, "unit": "mm", "src": "bryce2", "page": "257", "checked": true },
+        "wall_protolabs": { "min": 0.045, "max": 0.140, "unit": "in", "src": "w-protolabs-guide", "page": "material wall thickness table, read 2026-12-10", "checked": true },
+        "wall_fictiv": { "min": 0.045, "max": 0.140, "unit": "in", "src": "fictiv", "page": "8", "checked": true },
+        "flow_ratio": { "min": 30, "max": 150, "unit": "L/t at 1 mm", "src": "rees", "page": "217, 219", "checked": true },
+        "vent_cavity": { "max": 0.002, "unit": "in", "src": "bryce3", "page": "117", "checked": true },
+        "vent_runner": { "max": 0.004, "unit": "in", "src": "bryce3", "page": "117", "checked": true },
+        "clamp": { "min": 4, "max": 6, "unit": "t/in2", "src": "rees", "page": "217, 219", "checked": true },
+        "injection_pressure": { "min": 120, "max": 140, "unit": "MPa", "src": "rees", "page": "217, 219", "checked": true },
+        "strip_undercut": { "max": 1.5, "unit": "%", "text": "under", "src": "menges", "page": "447", "checked": true }
+      }
+    },
+    "aluminium-a356": {
+      "name": "Aluminium casting alloy (A356 and similar)",
+      "kind": "metal",
+      "values": {
+        "pour": { "min": 675, "max": 790, "unit": "C", "text": "permanent mold", "src": "asm15", "page": "PDF p. 605", "checked": true },
+        "pour_thin": { "max": 845, "unit": "C", "text": "permanent mold, thin walls", "src": "asm15", "page": "PDF p. 605", "checked": true },
+        "pour_hold": { "max": 8, "unit": "C", "text": "held within plus or minus this of the set pour temperature", "src": "asm15", "page": "PDF p. 606", "checked": true },
+        "pour_sand": { "min": 1250, "max": 1500, "unit": "F", "src": "ammen", "page": "190", "checked": true },
+        "shrink": { "max": 1.3, "unit": "%", "src": "asm15", "page": "PDF p. 422", "checked": true },
+        "shrink_navy": { "max": 0.15625, "unit": "in/ft", "text": "5/32 in per foot", "src": "navy", "page": "PDF p. 28", "checked": true },
+        "shrink_hobby": { "open": "OPEN-HOBBY-SHRINK", "checked": false },
+        "wall_permanent": { "min": 0.180, "unit": "in", "src": "batesville", "page": "2", "checked": true },
+        "wall_permanent_asm": { "min": 0.093, "unit": "in", "src": "asmcdp", "page": "121", "checked": true },
+        "wall_sand": { "min": 0.125, "unit": "in", "src": "asmcdp", "page": "121", "checked": true },
+        "wall_plaster": { "min": 0.080, "unit": "in", "src": "asmcdp", "page": "121", "checked": true },
+        "preheat": { "max": 315, "unit": "C", "text": "permanent mold in the trials", "src": "doe", "page": "35", "checked": true },
+        "coat_spray": { "max": 205, "unit": "C", "text": "mold temperature when the coating is sprayed", "src": "asm15", "page": "PDF p. 602", "checked": true },
+        "density": { "max": 2.41, "unit": "g/cm3", "src": "asmcdp", "page": "78", "checked": true }
+      }
+    },
+    "zamak-2": {
+      "name": "Zamak 2",
+      "kind": "metal",
+      "values": {
+        "melting": { "min": 379, "max": 390, "unit": "C", "text": "solidification range", "src": "nyrstar", "page": "PDF p. 1", "checked": true },
+        "pour": { "open": "OPEN-ZAMAK-GRAVITY", "checked": false },
+        "shrink": { "min": 0.4, "max": 0.5, "unit": "%", "src": "nyrstar", "page": "PDF p. 1", "checked": true },
+        "density": { "max": 6.8, "unit": "g/cm3", "src": "nyrstar", "page": "PDF p. 1", "checked": true }
+      }
+    },
+    "zamak-3": {
+      "name": "Zamak 3",
+      "kind": "metal",
+      "values": {
+        "melting": { "min": 381, "max": 387, "unit": "C", "text": "solidification range", "src": "nyrstar", "page": "PDF p. 1", "checked": true },
+        "pour": { "open": "OPEN-ZAMAK-GRAVITY", "checked": false },
+        "preheat": { "open": "OPEN-ZAMAK-GRAVITY", "checked": false },
+        "wall_gravity": { "open": "OPEN-ZAMAK-GRAVITY", "checked": false },
+        "shrink": { "min": 0.4, "max": 0.5, "unit": "%", "src": "nyrstar", "page": "PDF p. 1", "checked": true },
+        "density": { "max": 6.6, "unit": "g/cm3", "src": "nyrstar", "page": "PDF p. 1", "checked": true }
+      }
+    },
+    "zamak-5": {
+      "name": "Zamak 5",
+      "kind": "metal",
+      "values": {
+        "melting": { "min": 380, "max": 386, "unit": "C", "text": "solidification range", "src": "nyrstar", "page": "PDF p. 1", "checked": true },
+        "pour": { "open": "OPEN-ZAMAK-GRAVITY", "checked": false },
+        "preheat": { "open": "OPEN-ZAMAK-GRAVITY", "checked": false },
+        "wall_gravity": { "open": "OPEN-ZAMAK-GRAVITY", "checked": false },
+        "shrink": { "min": 0.4, "max": 0.5, "unit": "%", "src": "nyrstar", "page": "PDF p. 1", "checked": true },
+        "density": { "max": 6.7, "unit": "g/cm3", "src": "nyrstar", "page": "PDF p. 1", "checked": true }
+      }
+    },
+    "za-8": {
+      "name": "ZA-8",
+      "kind": "metal",
+      "values": {
+        "melting": { "min": 375, "max": 404, "unit": "C", "text": "solidification range", "src": "nyrstar", "page": "PDF p. 1", "checked": true },
+        "pour": { "open": "OPEN-ZAMAK-GRAVITY", "checked": false },
+        "shrink": { "max": 0.8, "unit": "%", "src": "nyrstar", "page": "PDF p. 1", "checked": true },
+        "density": { "max": 6.3, "unit": "g/cm3", "src": "nyrstar", "page": "PDF p. 1", "checked": true },
+        "permanent_mold": { "text": "the preferred zinc alloy for permanent molds", "src": "asm15", "page": "PDF p. 1737", "checked": true }
+      }
+    },
+    "za-12": {
+      "name": "ZA-12",
+      "kind": "metal",
+      "values": {
+        "melting": { "min": 377, "max": 432, "unit": "C", "src": "trotter", "page": "PDF p. 1", "checked": true },
+        "pour": { "max": 930, "unit": "F", "text": "under", "src": "w-rotometals-za12", "page": "pouring, read 2026-12-10", "checked": true },
+        "shrink": { "max": 0.0075, "unit": "in/in", "src": "trotter", "page": "PDF p. 1", "checked": true },
+        "density": { "max": 6.0, "unit": "g/cm3", "src": "trotter", "page": "PDF p. 1", "checked": true },
+        "permanent_mold": { "text": "cast in graphite permanent molds", "src": "asm15", "page": "PDF p. 1737", "checked": true },
+        "gates_risers": { "open": "OPEN-ZA12-RISERS", "checked": false }
+      }
+    },
+    "bronze": {
+      "name": "Bronze",
+      "kind": "metal",
+      "values": {
+        "pour": { "min": 1950, "max": 2250, "unit": "F", "text": "average 2150 F", "src": "ammen", "page": "188", "checked": true },
+        "pour_thomas": { "max": 1150, "unit": "C", "text": "about", "src": "thomas", "page": "100", "checked": true },
+        "pour_permanent": { "min": 980, "max": 1230, "unit": "C", "text": "copper alloys, permanent mold", "src": "asm15", "page": "PDF p. 606", "checked": true },
+        "shrink": { "min": 0.125, "max": 0.25, "unit": "in/ft", "src": "navy", "page": "PDF p. 28", "checked": true },
+        "shrink_brass": { "max": 0.1875, "unit": "in/ft", "text": "brass, 3/16 in per foot", "src": "navy", "page": "PDF p. 28", "checked": true },
+        "density_liquid": { "max": 0.266, "unit": "lb/in3", "src": "chastain", "page": "89", "checked": true },
+        "preheat_investment": { "max": 450, "unit": "C", "text": "investment mold baked, then poured warm", "src": "thomas", "page": "99", "checked": true }
+      }
+    },
+    "pewter": {
+      "name": "Pewter (tin alloys, the range across alloys)",
+      "kind": "metal",
+      "values": {
+        "melting": { "min": 458, "max": 560, "unit": "F", "src": "mccreight", "page": "89", "checked": true },
+        "pour": { "open": "OPEN-PEWTER-MARGIN", "checked": false },
+        "preheat_metal_mold": { "max": 200, "unit": "F", "text": "about, for a metal mold", "src": "mccreight", "page": "100", "checked": true }
+      }
+    },
+    "pewter-low-melt": {
+      "name": "Low-melting pewter (Smooth-On tutorial)",
+      "kind": "metal",
+      "values": {
+        "pour": { "max": 290, "unit": "C", "text": "about, melted on a hot plate", "src": "w-pewter", "page": "melting, read 2026-12-10", "checked": true }
+      }
+    },
+    "sika-ec415": {
+      "name": "Sika Biresin EC-415 (aluminium-filled epoxy)",
+      "kind": "epoxy",
+      "values": {
+        "service": { "max": 220, "unit": "C", "src": "sika-ec415", "page": "PDF p. 1", "checked": true },
+        "compressive": { "max": 110, "unit": "MPa", "src": "sika-ec415", "page": "PDF p. 2", "checked": true },
+        "shrink": { "max": 0.0075, "unit": "in/in", "src": "sika-ec415", "page": "PDF p. 2", "checked": true },
+        "shrink_filled": { "max": 0.0037, "unit": "in/in", "text": "with 50 vol % aluminium shot", "src": "sika-ec415", "page": "PDF p. 2", "checked": true },
+        "pot_life": { "min": 2, "max": 3, "unit": "h", "src": "sika-ec415", "page": "PDF p. 2", "checked": true },
+        "demold": { "max": 24, "unit": "h", "text": "then 3 h at 66 C on the model", "src": "sika-ec415", "page": "PDF p. 2", "checked": true },
+        "post_cure": { "text": "in steps at 93, 121, 149 and 176 C", "src": "sika-ec415", "page": "PDF p. 2", "checked": true },
+        "ramp": { "max": 30, "unit": "C/h", "text": "heating and cooling", "src": "sika-ec415", "page": "PDF p. 3", "checked": true }
+      }
+    },
+    "sika-ec433": {
+      "name": "Sika EC-433 (aluminium-filled epoxy)",
+      "kind": "epoxy",
+      "values": {
+        "service": { "max": 160, "unit": "C", "text": "continuous", "src": "sika-ec433", "page": "PDF p. 1", "checked": true },
+        "service_intermittent": { "max": 177, "unit": "C", "src": "sika-ec433", "page": "PDF p. 1", "checked": true },
+        "compressive": { "min": 16100, "max": 18650, "unit": "psi", "src": "sika-ec433", "page": "PDF p. 2", "checked": true },
+        "shrink": { "min": 0.004, "max": 0.005, "unit": "in/in", "src": "sika-ec433", "page": "PDF p. 2", "checked": true },
+        "shrink_filled": { "min": 0.002, "max": 0.003, "unit": "in/in", "src": "sika-ec433", "page": "PDF p. 2", "checked": true },
+        "pot_life": { "min": 120, "max": 270, "unit": "min", "src": "sika-ec433", "page": "PDF p. 2", "checked": true },
+        "demold": { "max": 24, "unit": "h", "src": "sika-ec433", "page": "PDF p. 2", "checked": true }
+      }
+    },
+    "sika-ec439": {
+      "name": "Sika EC-439 (binder for ceramic fill)",
+      "kind": "epoxy",
+      "values": {
+        "service": { "max": 300, "unit": "F", "text": "after post-cure", "src": "sika-ec439", "page": "PDF p. 1", "checked": true },
+        "compressive": { "max": 110, "unit": "MPa", "src": "sika-ec439", "page": "PDF p. 2", "checked": true },
+        "shrink_filled": { "max": 0.001, "unit": "in/in", "src": "sika-ec439", "page": "PDF p. 2", "checked": true },
+        "pot_life": { "min": 6, "max": 7, "unit": "h", "src": "sika-ec439", "page": "PDF p. 2", "checked": true }
+      }
+    },
+    "epoxacast655": {
+      "name": "Smooth-On EpoxAcast 655 (aluminium-filled epoxy)",
+      "kind": "epoxy",
+      "values": {
+        "service": { "max": 57, "unit": "C", "text": "heat deflection, room-temperature cure", "src": "epoxacast655", "page": "PDF p. 1", "checked": true },
+        "service_ht": { "max": 108, "unit": "C", "text": "HT hardener, post-cured", "src": "epoxacast655", "page": "PDF p. 1", "checked": true },
+        "compressive": { "max": 12500, "unit": "psi", "src": "epoxacast655", "page": "PDF p. 1", "checked": true },
+        "compressive_ht": { "max": 15700, "unit": "psi", "src": "epoxacast655", "page": "PDF p. 1", "checked": true },
+        "shrink": { "max": 0.0006, "unit": "in/in", "src": "epoxacast655", "page": "PDF p. 1", "checked": true },
+        "shrink_ht": { "max": 0.001, "unit": "in/in", "src": "epoxacast655", "page": "PDF p. 1", "checked": true },
+        "pot_life": { "min": 0.5, "max": 4, "unit": "h", "text": "by hardener", "src": "epoxacast655", "page": "PDF p. 1", "checked": true },
+        "demold": { "min": 3, "max": 24, "unit": "h", "text": "by hardener, at 23 C", "src": "epoxacast655", "page": "PDF p. 1", "checked": true }
+      }
+    },
+    "mold-star": {
+      "name": "Smooth-On Mold Star 15 SLOW, 16 FAST, 30 (platinum silicone)",
+      "kind": "silicone",
+      "values": {
+        "service": { "max": 232, "unit": "C", "src": "moldstar", "page": "PDF p. 1", "checked": true },
+        "shrink": { "max": 0.001, "unit": "in/in", "text": "under", "src": "moldstar", "page": "PDF p. 1", "checked": true },
+        "pot_life": { "min": 6, "max": 50, "unit": "min", "text": "16 FAST 6, 30 45, 15 SLOW 50", "src": "moldstar", "page": "PDF p. 1", "checked": true },
+        "demold": { "min": 0.5, "max": 6, "unit": "h", "text": "16 FAST 30 min, 15 SLOW 4 h, 30 6 h", "src": "moldstar", "page": "PDF p. 1", "checked": true },
+        "work_temp": { "min": 65, "unit": "F", "src": "moldstar", "page": "PDF p. 2", "checked": true }
+      }
+    },
+    "mold-max-10-40": {
+      "name": "Smooth-On Mold Max 10 to 40 (tin silicone)",
+      "kind": "silicone",
+      "values": {
+        "service": { "max": 205, "unit": "C", "src": "moldmax", "page": "PDF p. 1", "checked": true },
+        "shrink": { "min": 0.001, "max": 0.004, "unit": "in/in", "text": "Mold Max 10 to 25 0.001, 30 0.002, 40 0.004", "src": "moldmax", "page": "PDF p. 1", "checked": true },
+        "pot_life": { "max": 45, "unit": "min", "src": "moldmax", "page": "PDF p. 1", "checked": true },
+        "demold": { "max": 24, "unit": "h", "src": "moldmax", "page": "PDF p. 1", "checked": true },
+        "post_cure": { "text": "4 h at 150 F", "src": "moldmax", "page": "PDF p. 2", "checked": true }
+      }
+    },
+    "mold-max-60": {
+      "name": "Smooth-On Mold Max 60 (high-temperature tin silicone)",
+      "kind": "silicone",
+      "values": {
+        "service": { "max": 560, "unit": "F", "src": "w-moldmax60", "page": "product page, read 2026-12-10", "checked": true },
+        "shrink": { "max": 0.0015, "unit": "in/in", "src": "w-moldmax60", "page": "product page, read 2026-12-10", "checked": true },
+        "post_cure": { "text": "4-5 h at 65 C to drive out moisture before metal is poured", "src": "w-moldmax60", "page": "product page, read 2026-12-10", "checked": true },
+        "life_pours": { "open": "OPEN-PEWTER-MARGIN", "checked": false }
+      }
+    },
+    "smooth-sil": {
+      "name": "Smooth-On Smooth-Sil 935 to 960 (platinum silicone)",
+      "kind": "silicone",
+      "values": {
+        "service": { "max": 232, "unit": "C", "src": "smoothsil", "page": "PDF p. 1", "checked": true },
+        "shrink": { "max": 0.001, "unit": "in/in", "text": "under", "src": "smoothsil", "page": "PDF p. 1", "checked": true },
+        "pot_life": { "min": 25, "max": 60, "unit": "min", "src": "smoothsil", "page": "PDF p. 1", "checked": true },
+        "demold": { "min": 6, "max": 24, "unit": "h", "src": "smoothsil", "page": "PDF p. 1", "checked": true }
+      }
+    },
+    "smooth-cast-300": {
+      "name": "Smooth-On Smooth-Cast 300 series (urethane casting resin)",
+      "kind": "resin",
+      "values": {
+        "heat_deflection": { "max": 120, "unit": "F", "text": "50 C", "src": "smoothcast300", "page": "PDF p. 1", "checked": true },
+        "shrink": { "min": 0.0065, "max": 0.01, "unit": "in/in", "text": "305 and 310 0.0065, 300Q 0.01", "src": "smoothcast300", "page": "PDF p. 1", "checked": true },
+        "pot_life": { "min": 0.5, "max": 20, "unit": "min", "src": "smoothcast300", "page": "PDF p. 1", "checked": true },
+        "demold": { "min": 4, "max": 240, "unit": "min", "src": "smoothcast300", "page": "PDF p. 1", "checked": true },
+        "humidity": { "max": 50, "unit": "% RH", "text": "below", "src": "smoothcast300", "page": "PDF p. 1", "checked": true },
+        "pressure_cure": { "max": 60, "unit": "psi", "src": "smoothcast300", "page": "PDF p. 2", "checked": true }
+      }
+    }
   }
 }
