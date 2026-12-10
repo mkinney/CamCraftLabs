@@ -7,6 +7,7 @@ pub mod checks;
 pub mod collision;
 mod collision_sample;
 pub mod compare;
+pub mod cycle_runs;
 pub mod cycles;
 pub mod events;
 pub mod execute;
