@@ -26,7 +26,10 @@ state_path = os.path.join(plugins, "state.json")
 state = json.load(open(state_path)) if os.path.exists(state_path) else {}
 latest = os.environ.get("STUB_LATEST", "1.0.1")
 def version_of(url):
-    return url.rsplit("/v", 1)[1] if "/releases/tag/" in url else latest
+    if "/releases/tag/" not in url:
+        return latest
+    tag = url.rsplit("/releases/tag/", 1)[1]
+    return tag[1:] if tag.startswith("v") else tag
 if cmd == "plugin.install":
     v = version_of(params["url"])
     if params.get("dry_run"):
@@ -78,6 +81,10 @@ class DryRunTest(unittest.TestCase):
         self.assertIn("installed v1.0.0", steps[1])
         self.assertIn("updated v1.0.0 -> v1.0.1", steps[2])
 
+    def test_tags_without_v(self):
+        steps = self.run_it(old="1.0.0", new="1.0.1")
+        self.assertIn("updated 1.0.0 -> 1.0.1 from its URL: 1.0.1", steps[2])
+
     def test_latest_must_be_the_new_release(self):
         os.environ["STUB_LATEST"] = "1.0.0"
         with self.assertRaisesRegex(SystemExit, "latest release"):
@@ -93,6 +100,17 @@ class DryRunTest(unittest.TestCase):
             self.run_it(old="v1.0")
         with self.assertRaisesRegex(SystemExit, "repository"):
             dry_run.dry_run(self.cli, "not a repo", "v1.0.0", "v1.0.1", self.work)
+
+    def test_the_reviewed_version_is_the_top_level_one(self):
+        # SolidCraft docs/plugins.md, Installing: the reply holds the version
+        # beside "replacement information", which can name another version.
+        nested = {"result": {"replacement": {"version": "1.0.0"}, "version": "1.0.1"}}
+        self.assertEqual(dry_run.reviewed_version(nested), "1.0.1")
+        replaced_first = {"replacement": {"version": "1.0.0"}, "version": "1.0.1"}
+        self.assertEqual(dry_run.reviewed_version(replaced_first), "1.0.1")
+        for bad in ({"result": {"replacement": {"version": "1.0.0"}}}, {}, [], {"result": {"version": 1}}):
+            with self.assertRaisesRegex(SystemExit, "top-level version"):
+                dry_run.reviewed_version(bad)
 
     def test_find_searches_nested_replies(self):
         self.assertEqual(dry_run.find({"a": [{"b": {"approval": "x"}}]}, "approval"), "x")

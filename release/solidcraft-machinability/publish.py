@@ -2,20 +2,27 @@
 
 From the CamCraftLabs main commit that has the plugin at the new version:
 
-1. refuse a commit that is not on CamCraftLabs main, or a tag that exists;
+1. refuse, before any build: a commit that is not on CamCraftLabs main, a tag
+   that is not newer than every published release, and a tag the repository
+   already has (unless it is this release's own tag from a run that stopped
+   after its push: see 4);
 2. build the package from a snapshot of that commit (build-package.sh), run
    its test cases through SolidCraft headless (`plugin test --require-cases`),
    package it with `plugin-release package` (the manifest's version must be
    the tag's, `updates.github` the plugin repository) and run `plugin check`;
-3. fill the plugin repository: on the first release write it with
-   make-repo.sh, on a later one clone it and copy the reviewed files over it;
-   set `commit` in source.toml, add the CHANGELOG.md section (`--notes`), and
-   check that it holds only the files the owner allowed;
+3. fill the plugin repository (repo_files.py): on the first release write it
+   with make-repo.sh, on a later one clone it and replace its files with the
+   reviewed ones; set `commit` in source.toml, add the CHANGELOG.md section
+   (`--notes`), and check that it holds only the files the owner allowed, with
+   no secret or local path in them;
 4. with `--go` only: create the public repository on the first release
    (pre-approved by the owner on CamCraftLabs#222), push, push the tag, wait for
    the release workflow, check the published release as SolidCraft reads it
    and, when there was an earlier release, run the install/update dry run
-   (dry_run.py) from the old release to the new one.
+   (dry_run.py) from the old release to the new one. When the tag is already
+   there with no release (an earlier run stopped after its push, or its
+   workflow failed) and the prepared repository is exactly the tagged commit,
+   it pushes nothing and runs the tag's failed workflow again.
 
 Without `--go` nothing is pushed or created; it prints what it would do.
 
@@ -29,7 +36,6 @@ import datetime
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tarfile
@@ -39,24 +45,14 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import dry_run  # noqa: E402
+from repo_files import ALLOWED, add_notes, has_section, only_allowed, refresh, set_source  # noqa: E402,F401
+from repo_files import files_of as repo_files_of  # noqa: E402,F401
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 REL = "release/solidcraft-machinability"
 PLUGIN_REPO = "mkinney/solidcraft-machinability"
 PLUGIN_ID = dry_run.PLUGIN_ID
 DESCRIPTION = "Machinability rating for SolidCraft (plugin releases)"
-# The owner's first condition: the repository holds only these files.
-ALLOWED = {
-    ".github/workflows/release.yml",
-    "CHANGELOG.md",
-    "LICENSE",
-    "README.md",
-    "ci/install-solidcraft-cli.sh",
-    "source.toml",
-}
-# Files copied from the reviewed release/solidcraft-machinability/repo/ on each
-# release; source.toml and CHANGELOG.md keep the repository's history.
-SYNCED = sorted(ALLOWED - {"CHANGELOG.md", "source.toml", "LICENSE"})
 
 
 class Shell:
@@ -77,11 +73,36 @@ def bare(tag):
     return tag[1:] if tag.startswith("v") else tag
 
 
+def need_tar_filters(module=tarfile):
+    # snapshot() extracts with filter="data", which older Pythons do not have.
+    if not hasattr(module, "data_filter"):
+        raise SystemExit("publish.py needs a Python whose tarfile has extraction filters: "
+                         "3.12 or later (or 3.8.17, 3.9.17, 3.10.12, 3.11.4 and later)")
+
+
 def check_args(commit, tag):
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
         raise SystemExit(f"--commit must be a full 40-character commit, not {commit!r}")
     if not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
         raise SystemExit(f"--tag must be a stable version tag like v1.2.3, not {tag!r}")
+
+
+def version_of(tag):
+    m = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)", tag.strip())
+    return tuple(int(x) for x in m.groups()) if m else None
+
+
+def newest(tags):
+    known = [t for t in tags if version_of(t)]
+    return max(known, key=version_of) if known else None
+
+
+def must_be_newer(tag, released):
+    # The same rule as `plugin-release newer` in the release workflow, here so
+    # that a wrong tag is refused before the build.
+    top = newest(released)
+    if top and version_of(top) >= version_of(tag):
+        raise SystemExit(f"{tag} is not newer than the published release {top}: raise the version")
 
 
 def on_main(sh, commit):
@@ -127,82 +148,46 @@ def repo_exists(sh):
     return sh.run(["gh", "repo", "view", PLUGIN_REPO, "--json", "name"], check=False).returncode == 0
 
 
+def released_tags(sh):
+    out = sh.run(["gh", "release", "list", "-R", PLUGIN_REPO, "--exclude-drafts", "--exclude-pre-releases",
+                  "--limit", "1000", "--json", "tagName", "--jq", ".[].tagName"]).stdout
+    return [t.strip() for t in out.splitlines() if t.strip()]
+
+
 def latest_tag(sh):
     r = sh.run(["gh", "api", f"repos/{PLUGIN_REPO}/releases/latest", "--jq", ".tag_name"], check=False)
     return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else None
 
 
-def tag_is_free(sh, tag):
+def remote_tag(sh, tag):
+    """The commit of `tag` in the plugin repository, or None."""
     url = f"https://github.com/{PLUGIN_REPO}.git"
-    if sh.run(["git", "ls-remote", "--tags", url, f"refs/tags/{tag}"]).stdout.strip():
-        raise SystemExit(f"{PLUGIN_REPO} already has the tag {tag}: raise the version")
+    out = sh.run(["git", "ls-remote", "--tags", url, f"refs/tags/{tag}"]).stdout.split()
+    return out[0] if out else None
 
 
 def fill_repo(sh, src, repo, exists):
+    """Returns the files removed because they are not allowed."""
     if exists:
         sh.run(["gh", "repo", "clone", PLUGIN_REPO, repo])
-        for rel in SYNCED:
-            os.makedirs(os.path.dirname(os.path.join(repo, rel)) or repo, exist_ok=True)
-            shutil.copyfile(os.path.join(src, REL, "repo", rel), os.path.join(repo, rel))
-        shutil.copyfile(os.path.join(src, "LICENSE"), os.path.join(repo, "LICENSE"))
-    else:
-        sh.run(["sh", os.path.join(src, REL, "make-repo.sh"), repo])
-        sh.run(["git", "init", "--quiet", "-b", "main"], cwd=repo)
-    os.chmod(os.path.join(repo, "ci/install-solidcraft-cli.sh"), 0o755)
-
-
-def set_source(repo, commit):
-    path = os.path.join(repo, "source.toml")
-    with open(path) as f:
-        text = f.read()
-    new, n = re.subn(r'(?m)^commit = "[0-9a-f]{40}"$', f'commit = "{commit}"', text, count=1)
-    if n != 1:
-        raise SystemExit('source.toml has no `commit = "<40 hex>"` line')
-    with open(path, "w") as f:
-        f.write(new)
-
-
-def has_section(log, version):
-    return re.search(rf"(?m)^## \[?{re.escape(version)}\]?(\s|$)", log) is not None
-
-
-def add_notes(repo, version, notes, today):
-    path = os.path.join(repo, "CHANGELOG.md")
-    with open(path) as f:
-        log = f.read()
-    if has_section(log, version):
-        if notes is not None:
-            raise SystemExit(f"CHANGELOG.md already has a section for {version}; drop --notes")
-        return
-    if not notes or not notes.strip():
-        raise SystemExit(f"CHANGELOG.md has no section for {version}: give --notes <file> with what changed")
-    marker = "## [Unreleased]\n"
-    if marker not in log:
-        raise SystemExit("CHANGELOG.md has no `## [Unreleased]` heading")
-    section = f"\n## [{version}] - {today}\n\n{notes.strip()}\n"
-    with open(path, "w") as f:
-        f.write(log.replace(marker, marker + section, 1))
-
-
-def only_allowed(repo):
-    found = set()
-    for top, dirs, files in os.walk(repo):
-        dirs[:] = [d for d in dirs if not (top == repo and d == ".git")]
-        for name in files:
-            found.add(os.path.relpath(os.path.join(top, name), repo).replace(os.sep, "/"))
-    extra, missing = sorted(found - ALLOWED), sorted(ALLOWED - found)
-    if extra or missing:
-        raise SystemExit(f"the plugin repository must hold exactly the allowed files: extra {extra}, missing {missing}")
+        return refresh(repo, os.path.join(src, REL, "repo"), os.path.join(src, "LICENSE"))
+    sh.run(["sh", os.path.join(src, REL, "make-repo.sh"), repo])
+    sh.run(["git", "init", "--quiet", "-b", "main"], cwd=repo)
+    return []
 
 
 def commit_repo(sh, repo, tag, commit):
+    """Commits the prepared files; nothing when they are already committed."""
+    sh.run(["git", "add", "-A"], cwd=repo)
+    if not sh.run(["git", "status", "--porcelain"], cwd=repo).stdout.strip():
+        return False
     user = json.loads(sh.run(["gh", "api", "user"]).stdout)
     # GitHub's private address for the account, so no e-mail goes public.
     email = f"{user['id']}+{user['login']}@users.noreply.github.com"
-    sh.run(["git", "add", "-A"], cwd=repo)
     message = f"Release {tag} from CamCraftLabs {commit[:12]}"
     who = ["-c", f"user.name={user['login']}", "-c", f"user.email={email}"]
     sh.run(["git", *who, "commit", "--quiet", "-m", message], cwd=repo)
+    return True
 
 
 def push(sh, repo, tag, exists):
@@ -215,9 +200,9 @@ def push(sh, repo, tag, exists):
     sh.run(["git", "push", "--quiet", "origin", tag], cwd=repo)
 
 
-def wait_for_release(sh, tag, tries=60, pause=10):
+def wait_for_release(sh, tag, again=False, tries=60, pause=10):
     query = ["gh", "run", "list", "-R", PLUGIN_REPO, "--workflow", "release.yml", "--branch", tag,
-             "--event", "push", "--json", "databaseId", "--limit", "1"]
+             "--event", "push", "--json", "databaseId,status,conclusion", "--limit", "1"]
     for _ in range(tries):
         runs = json.loads(sh.run(query).stdout or "[]")
         if runs:
@@ -227,6 +212,8 @@ def wait_for_release(sh, tag, tries=60, pause=10):
         raise SystemExit(f"no release workflow run started for {tag}")
     run_id = str(runs[0]["databaseId"])
     url = f"https://github.com/{PLUGIN_REPO}/actions/runs/{run_id}"
+    if again and runs[0].get("status") == "completed" and runs[0].get("conclusion") != "success":
+        sh.run(["gh", "run", "rerun", run_id, "-R", PLUGIN_REPO, "--failed"])
     if sh.run(["gh", "run", "watch", run_id, "-R", PLUGIN_REPO, "--exit-status"], check=False).returncode:
         raise SystemExit(f"the release workflow failed, so nothing was published: {url}")
     return url
@@ -244,12 +231,15 @@ def check_published(sh, src, work, tag):
     with open(release_json, "w") as f:
         f.write(view)
     latest = latest_tag(sh) or ""
+    # The downloaded zip against GitHub's listed digest: what users get. The
+    # workflow already checked that this is the zip it tested.
     return plugin_release(sh, src, "check-release", "--release", release_json, "--zip",
                           os.path.join(down, zips[0]), "--id", PLUGIN_ID, "--tag", tag,
-                          "--latest-tag", latest).strip()
+                          "--stage", "published", "--latest-tag", latest).strip()
 
 
 def release(sh, a, work, today):
+    need_tar_filters()
     check_args(a.commit, a.tag)
     notes = None
     if a.notes:
@@ -258,31 +248,44 @@ def release(sh, a, work, today):
     report = []
     on_main(sh, a.commit)
     report.append(f"source: CamCraftLabs {a.commit} is on main")
+    exists = repo_exists(sh)
+    released = released_tags(sh) if exists else []
+    must_be_newer(a.tag, released)
+    previous = newest(released)
+    tagged = remote_tag(sh, a.tag) if exists else None
+    if tagged:
+        report.append(f"{a.tag} is already pushed with no release: finishing that release")
     src = os.path.join(work, "src")
     snapshot(sh, a.commit, src)
     info = build(sh, src, work, a.tag, a.cli)
-    report.append(f"built and tested: {info['asset']} sha256:{info['sha256']} (plugin test, plugin check)")
-    exists = repo_exists(sh)
-    previous = latest_tag(sh) if exists else None
-    if exists:
-        tag_is_free(sh, a.tag)
+    report.append(f"built and tested here: {info['asset']} sha256:{info['sha256']} (plugin test, plugin check)")
     repo = os.path.join(work, "repo")
-    fill_repo(sh, src, repo, exists)
+    dropped = fill_repo(sh, src, repo, exists)
+    if dropped:
+        report.append(f"removed from {PLUGIN_REPO}, not allowed there: {', '.join(dropped)}")
     set_source(repo, a.commit)
     add_notes(repo, bare(a.tag), notes, today)
     plugin_release(sh, src, "notes", "--changelog", os.path.join(repo, "CHANGELOG.md"), "--tag", a.tag)
     only_allowed(repo)
-    commit_repo(sh, repo, a.tag, a.commit)
+    committed = commit_repo(sh, repo, a.tag, a.commit)
+    if tagged:
+        head = sh.run(["git", "rev-parse", "HEAD"], cwd=repo).stdout.strip()
+        if committed or head != tagged:
+            raise SystemExit(f"{PLUGIN_REPO} has the tag {a.tag} at another commit than this release "
+                             f"(another --commit, notes or reviewed files): a pushed tag is never moved, so raise the version")
     where = PLUGIN_REPO if exists else f"{PLUGIN_REPO} (new public repository)"
-    report.append(f"repository files ready for {where}: only the allowed files")
+    report.append(f"repository files ready for {where}: only the allowed files, no secrets or local paths")
     if not a.go:
         report.append(f"not pushed: run again with --go to publish {a.tag}")
         return report
-    push(sh, repo, a.tag, exists)
-    report.append(f"pushed {a.tag} to {PLUGIN_REPO}")
-    report.append(f"release workflow passed: {wait_for_release(sh, a.tag)}")
-    report.append(f"published release checked: {check_published(sh, src, work, a.tag)}")
-    if previous and previous != a.tag:
+    if tagged:
+        report.append(f"nothing to push: {a.tag} is the prepared commit")
+    else:
+        push(sh, repo, a.tag, exists)
+        report.append(f"pushed {a.tag} to {PLUGIN_REPO}")
+    report.append(f"release workflow passed: {wait_for_release(sh, a.tag, again=bool(tagged))}")
+    report.append(f"published release checked (downloaded zip, GitHub digest): {check_published(sh, src, work, a.tag)}")
+    if previous:
         steps = dry_run.dry_run(a.cli, PLUGIN_REPO, previous, a.tag, os.path.join(work, "dry-run"))
         report.extend(f"dry run: {s}" for s in steps)
     else:

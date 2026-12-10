@@ -59,6 +59,27 @@ impl Version {
     }
 }
 
+/// The version of `tag`, if it is newer than every tag in `released` (the
+/// repository's published stable releases). GitHub marks the release made last
+/// as "latest", and SolidCraft installs and offers only the latest release, so
+/// a fix for an older line (1.0.2 after 1.1.0) would replace 1.1.0 for every
+/// new install. Released tags that are not version tags are ignored; the
+/// plugin repository makes only version tags.
+pub fn newer_than_released(tag: &str, released: &[&str]) -> Result<Version, Error> {
+    let v = Version::from_tag(tag)?;
+    let newest = released
+        .iter()
+        .filter_map(|t| Version::from_tag(t.trim()).ok().map(|r| (r, t.trim())))
+        .max_by_key(|(r, _)| *r);
+    match newest {
+        Some((r, name)) if r >= v => fail(format!(
+            "`{tag}` is not newer than the published release `{name}`: a release must raise the version, \
+             or it would become the latest release and be offered to every new install"
+        )),
+        _ => Ok(v),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -86,6 +107,25 @@ mod tests {
         ] {
             assert!(Version::from_tag(bad).is_err(), "accepted {bad}");
         }
+    }
+
+    #[test]
+    fn a_release_must_be_newer_than_every_published_one() {
+        assert_eq!(
+            newer_than_released("v1.0.0", &[]).unwrap().to_string(),
+            "1.0.0"
+        );
+        let out = ["v1.0.0", "v1.1.0", "v1.0.1"];
+        assert!(newer_than_released("v1.1.1", &out).is_ok());
+        assert!(newer_than_released("v2.0.0", &out).is_ok());
+        // A fix for the older line, a repeat and a step back are refused.
+        for bad in ["v1.0.2", "v1.1.0", "1.1.0", "v0.9.0"] {
+            let e = newer_than_released(bad, &out).unwrap_err();
+            assert!(e.0.contains("`v1.1.0`"), "{bad}: {e}");
+        }
+        // Not a version tag: ignored among the released, refused as the new tag.
+        assert!(newer_than_released("v1.0.0", &["nightly", " "]).is_ok());
+        assert!(newer_than_released("v1.0", &[]).is_err());
     }
 
     #[test]

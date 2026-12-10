@@ -47,7 +47,7 @@ fn the_repository_holds_only_the_release_files() {
             ".github/workflows/release.yml",
             "CHANGELOG.md",
             "README.md",
-            "ci/install-solidcraft-cli.sh",
+            "ci/install-tools.sh",
             "source.toml",
         ]
     );
@@ -88,25 +88,43 @@ fn the_workflow_tests_before_it_publishes() {
         wf.find(needle)
             .unwrap_or_else(|| panic!("release.yml lost `{needle}`"))
     };
-    // Build job: merged source, plugin test with every entry covered, package
-    // from the tag, SolidCraft's own check of the zip.
+    // Build job: merged source, a tag newer than every release, the pinned
+    // tools (wasm-tools for the plugin's package.sh), package from the tag,
+    // plugin test on the zip's own files with every entry covered, then
+    // SolidCraft's own check of the zip.
     let merged = at("merge-base --is-ancestor");
-    let test = at("solidcraft-cli plugin test \"$RUNNER_TEMP/package\" --require-cases");
+    let newer = at("plugin-release newer --tag");
+    let tools = at("sh ci/install-tools.sh");
+    let build = at("build-package.sh");
     let pack = at("plugin-release package --dir");
+    let unzip = at("unzip -q \"dist/zip/$ASSET\" -d \"$shipped\"");
+    let test = at("solidcraft-cli plugin test \"$shipped\" --require-cases");
     let check = at("solidcraft-cli plugin check");
-    assert!(merged < test && test < pack && pack < check);
-    // Release job: only on a pushed tag, after the build job, publishes the
-    // tested zip as latest and then checks the release as SolidCraft reads it.
+    let order = [merged, newer, tools, build, pack, unzip, test, check];
+    assert!(order.windows(2).all(|w| w[0] < w[1]), "{order:?}");
+    assert!(!wf.contains("plugin test \"$RUNNER_TEMP/package\""));
+    // Release job: only on a pushed tag, after the build job. The tested zip
+    // goes to a draft; the draft is checked; only then is it published as the
+    // latest release and checked again.
     let job = at("\n  release:\n");
     assert!(job > check);
     let rel = &wf[job..];
     assert!(rel.contains("if: github.event_name == 'push'"));
     assert!(rel.contains("needs: build"));
-    let create = rel.find("gh release create").unwrap();
-    let verify = rel.find("plugin-release check-release").unwrap();
-    assert!(create < verify);
-    assert!(rel[create..].contains("--latest"));
-    assert!(rel.contains("--latest-tag"));
+    let at_rel = |needle: &str| {
+        rel.find(needle)
+            .unwrap_or_else(|| panic!("release job lost `{needle}`"))
+    };
+    let again = at_rel("plugin-release newer --tag");
+    let create = at_rel("gh release create");
+    let draft = at_rel("--stage draft");
+    let publish = at_rel("gh release edit \"$TAG\" --repo \"$REPO\" --draft=false --latest");
+    let published = at_rel("--stage published --latest-tag");
+    let steps = [again, create, draft, publish, published];
+    assert!(steps.windows(2).all(|w| w[0] < w[1]), "{steps:?}");
+    let create_line = &rel[create..create + rel[create..].find("\n            --title").unwrap()];
+    assert!(create_line.contains("--draft") && !create_line.contains("--latest"));
+    assert_eq!(rel.matches("gh release create").count(), 1);
     // Read-only by default; write access only in the release job.
     assert_eq!(whole.matches("contents: write").count(), 1);
     assert!(rel.contains("contents: write"));
@@ -118,26 +136,31 @@ fn the_workflow_tests_before_it_publishes() {
 }
 
 #[test]
-fn the_solidcraft_cli_is_pinned_with_its_digest() {
-    let script = read("repo/ci/install-solidcraft-cli.sh");
-    let version = script
-        .lines()
-        .find_map(|l| l.strip_prefix("VERSION="))
-        .expect("VERSION=");
-    assert!(
-        plugin_release::version::Version::parse(version).is_ok(),
-        "{version}"
-    );
-    let sha = script
-        .lines()
-        .find_map(|l| l.strip_prefix("SHA256="))
-        .expect("SHA256=");
-    assert_eq!(sha.len(), 64);
-    assert!(
-        sha.bytes()
-            .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase())
-    );
+fn the_tools_are_pinned_with_their_digests() {
+    let script = read("repo/ci/install-tools.sh");
+    let value = |key: &str| {
+        script
+            .lines()
+            .find_map(|l| l.strip_prefix(key))
+            .unwrap_or_else(|| panic!("install-tools.sh lost {key}"))
+    };
+    for tool in ["SOLIDCRAFT", "WASM_TOOLS"] {
+        let version = value(&format!("{tool}_VERSION="));
+        assert!(
+            plugin_release::version::Version::parse(version).is_ok(),
+            "{tool}: {version}"
+        );
+        let sha = value(&format!("{tool}_SHA256="));
+        assert_eq!(sha.len(), 64, "{tool}");
+        assert!(
+            sha.bytes()
+                .all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase()),
+            "{tool}"
+        );
+    }
     assert!(script.contains("sha256sum -c"));
+    assert!(script.contains("\nfetch solidcraft-cli \\\n"));
+    assert!(script.contains("\nfetch wasm-tools \\\n"));
 }
 
 #[test]
