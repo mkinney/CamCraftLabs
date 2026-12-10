@@ -1,5 +1,5 @@
 {
-  "note": "Expected findings of each test part (tools/step-reader/make_parts.py; small_features and thin_tube: make_parts_plain.py; thin_plate, no_clamp and compound_angle: make_parts_plain2.py; loft_boss, loft_overhang and spline_logo, with B-spline faces: SolidCraft, tools/solidcraft-parts/make.sh). rules: rule id to exact count; every other rule must be absent. score: [low, high]. setups: the smallest number of directions. undercut_face_normal: an undercut finding marks a face with this outward normal.",
+  "note": "Expected findings of each test part (tools/step-reader/make_parts.py; small_features and thin_tube: make_parts_plain.py; thin_plate, no_clamp and compound_angle: make_parts_plain2.py; loft_boss, loft_overhang and spline_logo, with B-spline faces: SolidCraft, tools/solidcraft-parts/make.sh; slot_plate: the SolidCraft script tools/solidcraft-parts/slot_plate.json, its STEP copied into parts/). rules: rule id to exact count; every other rule must be absent. score: [low, high]. setups: the smallest number of directions. undercut_face_normal: an undercut finding marks a face with this outward normal.",
   "parts": {
     "clean": { "rules": {}, "setups": 1, "score": [100, 100] },
     "sharp_corner": { "rules": { "MACH-SHARP-CORNER": 4 }, "setups": 1, "score": [0, 39] },
@@ -16,6 +16,7 @@
     "compound_angle": { "rules": { "MACH-ODD-ANGLE": 2 }, "setups": 1, "score": [60, 95] },
     "loft_boss": { "rules": {}, "setups": 1, "score": [100, 100] },
     "loft_overhang": { "rules": { "MACH-SETUPS": 1 }, "setups": 3, "score": [60, 95] },
-    "spline_logo": { "rules": {}, "setups": 1, "score": [100, 100] }
+    "spline_logo": { "rules": {}, "setups": 1, "score": [100, 100] },
+    "slot_plate": { "rules": { "MACH-SHARP-CORNER": 72, "MACH-THIN-WALL": 1 }, "setups": 1, "score": [0, 39] }
   }
 }
