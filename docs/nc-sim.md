@@ -9,8 +9,9 @@ machine from a small machine file. First machine: Tormach 770MX with PathPilot
 **Status:** step 1 of CamCraftLabs#46 is done. Step 2 (the test program set, the run
 record format and the owner's real-machine runs) is tracked in CamCraftLabs#99. Step 3,
 the motion model and cycle time (CamCraftLabs#175), is done; see "Motion and cycle time"
-below. Collision (CamCraftLabs#176), a second control (CamCraftLabs#177) and the check of
-the cycle time against timed runs (CamCraftLabs#178) are tracked in CamCraftLabs#121.
+below. Step 5, a second control from data only (CamCraftLabs#177), is done; see "A second
+control" below. Collision (CamCraftLabs#176) and the check of the cycle time against timed
+runs (CamCraftLabs#178) are tracked in CamCraftLabs#121.
 
 ## Use
 
@@ -20,6 +21,7 @@ target/release/nc-sim program.nc --machine tormach-770mx          # one program
 target/release/nc-sim program.nc --machine tormach-770mx --format json   # shared findings (CamCraftLabs#34)
 target/release/nc-sim program.nc --machine tormach-770mx --canon program.nc.canon   # compare with rs274
 target/release/nc-sim rules --machine tormach-770mx               # codes the facts refuse or disagree on
+target/release/nc-sim program.nc --machine linuxcnc-3axis         # the second control (LinuxCNC)
 lane/nc-sim.sh <camcraft-checkout> out/                           # the whole lane (needs Docker)
 ```
 
@@ -45,7 +47,8 @@ measured value and limit, suggestion or the reason for none.
 
 Macro programs (`O` words, `#` parameters, expressions: the probing programs), `G10 L2/L20`
 and `G92` (they move the work offsets), rigid tapping, `G37`, G41.1/G42.1, cycles in other
-planes or in incremental mode, cycles that rely on sticky `Z`/`R`, the radius check of an
+planes or in incremental mode, cycles that rely on sticky `Z`/`R`, a G73/G83 without `Q`
+where the facts do not require it (no peck depth), the radius check of an
 arc end point, and collision. These are reported as "not simulated" with the line and the
 reason.
 
@@ -83,6 +86,25 @@ file. No source gives the axis accelerations, the tool change time or the spindl
 time, so the 770MX cycle time is "not simulated" with those three named, plus the lower
 bound. The owner's timed runs (CamCraftLabs#173) give them; CamCraftLabs#178 compares the
 estimate with the runs.
+
+## A second control (CamCraftLabs#177)
+
+LinuxCNC on a generic 3-axis mill runs from two data files only:
+`data/ncfacts/linuxcnc.jsonl` (LinuxCNC Documentation 2.9.7, each fact with its page) and
+`machines/linuxcnc-3axis.toml`. No engine code was added for it.
+`crates/nc-sim/tests/second_control.rs` shows that:
+
+- the two files, copied alone into an empty folder, are enough to run a program;
+- no engine source names a control or a machine;
+- the same program follows each control's facts. `G54.1` is accepted on PathPilot and
+  "not simulated" on LinuxCNC (no fact). A LinuxCNC refusal cites the LinuxCNC page.
+
+A missing fact gives "not simulated", never a guess. This holds for a code no fact
+mentions, for a code whose facts are taken out of the file, and for the motion values
+that the machine file lacks. The machine is CamCraft's generic `linuxcnc-3axis.mch`, not
+a physical machine. Its values are CamCraft's numbers with that source. The G73/G83 gap
+(0.254 mm) and the pocket count (1000) come from LinuxCNC facts. The choice and the
+sources are in [decisions/121-nc-sim-second-control.md](decisions/121-nc-sim-second-control.md).
 
 ## Assumptions (printed with every run)
 
@@ -150,4 +172,4 @@ and `RUN-SHEET.md` with the order and a blank record for each). A run is recorde
 compares it with the simulator (`cargo test -p nc-sim --test run_records`).
 CamCraftLabs#121: the calibration of the motion values from the timed runs and the check
 of the cycle time against them (CamCraftLabs#178), machine geometry and collision
-(CamCraftLabs#176), a second control from data only (CamCraftLabs#177).
+(CamCraftLabs#176).

@@ -187,3 +187,20 @@ fn the_travel_span_follows_a_units_change() {
         r.issues.len()
     );
 }
+
+#[test]
+fn a_peck_cycle_without_q_ends_as_not_simulated_when_no_fact_requires_q() {
+    // Rules whose facts do not make Q a required word of G73 and G83 (as LinuxCNC's
+    // G73): the cycle has no peck depth, so it is not simulated (it used to loop forever).
+    let (mut rules, machine) = common::rules_and_machine();
+    rules.needs.remove(&('G', 730));
+    rules.needs.remove(&('G', 830));
+    for cycle in ["G73", "G83"] {
+        let body = format!("G0 X0 Y0 Z1\n{cycle} X1 Y1 Z-0.1 R0.1 F10");
+        let program = format!("{}{body}\nM30\n", common::HEAD);
+        let r = nc_sim::simulate(&program, &rules, &machine);
+        assert_eq!(r.outcome, Outcome::NotSimulated, "{cycle}: {:?}", r.issues);
+        let (_, why) = r.not_simulated.expect("a reason");
+        assert!(why.contains("without Q"), "{why}");
+    }
+}
