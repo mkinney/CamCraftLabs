@@ -104,11 +104,86 @@ fn design_to_step(path: &str) -> Result<Vec<u8>, String> {
     })
 }
 
+/// Runs the SolidCraft command `script` (a command script, JSON) on the design or STEP file at
+/// `base` (`solidcraft-cli run <script> --in <base> --out <temp>.step [--save <temp>.sc]`), and
+/// gives the STEP of the changed part and, with `design`, the changed design. For "Apply fix"
+/// (CamCraftLabs#264). The files go in a new temp folder, removed before this returns; the STEP
+/// is written there under the base's own name, because SolidCraft names the part in the STEP
+/// after the output file.
+pub fn solidcraft_apply(
+    base: &Path,
+    script: &[u8],
+    design: bool,
+) -> Result<(Vec<u8>, Option<Vec<u8>>), String> {
+    // create_dir fails rather than use a folder that already sits at the temp name.
+    let dir = temp_file("fix");
+    std::fs::create_dir(&dir).map_err(|e| format!("fix temp folder: {e}"))?;
+    let result = apply_in(&dir, base, script, design);
+    let _ = std::fs::remove_dir_all(&dir);
+    result
+}
+
+fn apply_in(
+    dir: &Path,
+    base: &Path,
+    script: &[u8],
+    design: bool,
+) -> Result<(Vec<u8>, Option<Vec<u8>>), String> {
+    let input = dir.join("fix.json");
+    std::fs::write(&input, script).map_err(|e| format!("fix script: {e}"))?;
+    let stem: String = base
+        .file_stem()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default()
+        .chars()
+        .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
+        .collect();
+    let stem = if stem.is_empty() {
+        "part".to_string()
+    } else {
+        stem
+    };
+    let saved = design.then(|| dir.join(format!("{stem}.sc")));
+    let mut extra: Vec<std::ffi::OsString> = vec!["--in".into(), base.as_os_str().to_owned()];
+    if let Some(s) = &saved {
+        extra.push("--save".into());
+        extra.push(s.as_os_str().to_owned());
+    }
+    let out = run_solidcraft_into(&input, &extra, dir.join(format!("{stem}.step")))?;
+    let step = std::fs::read(&out).map_err(|e| format!("SolidCraft wrote no STEP file: {e}"))?;
+    let sc = match &saved {
+        Some(s) => Some(std::fs::read(s).map_err(|e| format!("SolidCraft saved no design: {e}"))?),
+        None => None,
+    };
+    Ok((step, sc))
+}
+
+/// Reads STEP bytes through the reader (the reader checks the file as it reads it).
+pub fn read_step(step: &[u8]) -> Result<Brep, String> {
+    Brep::from_json(&run_reader(step)?)
+}
+
 /// Runs `solidcraft-cli run <input> --out <temp>.step` and gives the output path.
 /// `MACHINABILITY_SOLIDCRAFT` replaces the command (words split on spaces), as
 /// `MACHINABILITY_READER` does for the STEP reader.
 fn run_solidcraft(input: &Path) -> Result<std::path::PathBuf, String> {
-    let output = temp_file("step");
+    run_solidcraft_with(input, &[])
+}
+
+/// `run_solidcraft` with more arguments after the input (`--in`, `--save`).
+fn run_solidcraft_with(
+    input: &Path,
+    extra: &[std::ffi::OsString],
+) -> Result<std::path::PathBuf, String> {
+    run_solidcraft_into(input, extra, temp_file("step"))
+}
+
+/// `run_solidcraft_with`, writing the STEP to `output`.
+fn run_solidcraft_into(
+    input: &Path,
+    extra: &[std::ffi::OsString],
+    output: std::path::PathBuf,
+) -> Result<std::path::PathBuf, String> {
     let mut cmd = match std::env::var("MACHINABILITY_SOLIDCRAFT") {
         Ok(line) if !line.trim().is_empty() => {
             let mut words = line.split_whitespace();
@@ -120,6 +195,7 @@ fn run_solidcraft(input: &Path) -> Result<std::path::PathBuf, String> {
     };
     cmd.arg("run")
         .arg(input)
+        .args(extra)
         .arg("--out")
         .arg(&output)
         .stdout(Stdio::piped())

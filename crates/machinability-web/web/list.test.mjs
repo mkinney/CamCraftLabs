@@ -4,7 +4,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { KINDS, buildCards, counts, faceKinds, step } from "./list.js";
+import { KINDS, buildCards, counts, faceKinds, fixPicks, step } from "./list.js";
 
 const f = (severity, extra = {}) => ({ rule_id: "MACH-X", severity, what: "w", why: { text: "y" }, ...extra });
 const m = (...faces) => ({ faces });
@@ -79,4 +79,24 @@ test("up and down move between the shown cards only and stop at the ends", () =>
   assert.equal(step(cards, costly, 1, 1), 0);
   assert.equal(step(cards, new Set(), 0, 1), -1);
   assert.equal(step([], all(), -1, 1), -1);
+});
+
+// "Apply fix" (CamCraftLabs#264) on the cards: the finding numbers a card's buttons send.
+test("fix buttons of a card send its own finding numbers, and 'like' only when more findings match", () => {
+  const corner = (measured, extra = {}) => f("costly", { rule_id: "MACH-SHARP-CORNER", why: { text: "y", measured }, ...extra });
+  const same = (a, b) => a.rule_id === b.rule_id && a.why.measured === b.why.measured;
+  // Four alike corners, one card each (no group): as before the merge, "this corner" and "all 4 like this".
+  const list = [corner("r0"), corner("r0"), f("note"), corner("r0"), corner("r0")];
+  const cards = buildCards(list, list.map((_, i) => m(i)));
+  assert.deepEqual(fixPicks(cards[1], list, same), [
+    { text: "Apply fix: round this corner", pick: { findings: [2] } },
+    { text: "Round all 4 corners like this", pick: { like: 2 } },
+  ]);
+  // A lone corner gets no "like" button.
+  const lone = [corner("r0"), corner("r1")];
+  assert.equal(fixPicks(buildCards(lone, [m(1), m(2)])[1], lone, same).length, 1);
+  // A group card (#279: group on the mark) rounds all its places; no "like" when the group is all of them.
+  const marks = list.map((x, i) => ({ faces: [i], group: x.rule_id === "MACH-SHARP-CORNER" ? 0 : 1 }));
+  const grouped = buildCards(list, marks);
+  assert.deepEqual(fixPicks(grouped[0], list, same), [{ text: "Apply fix: round these 4 corners", pick: { findings: [1, 2, 4, 5] } }]);
 });

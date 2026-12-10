@@ -32,7 +32,8 @@ function cardBody(li, card) {
 }
 
 // ui: {list, legend, all, clear, pane} elements (pane: the sticky 3D view block); view: the 3D view or null (no WebGL).
-export function createFindings(ui, view) {
+// extra(card, findings): an element to add at the end of a card (the "Apply fix" buttons), or null.
+export function createFindings(ui, view, extra = () => null) {
   let findings = [];
   let cards = [];
   let items = []; // the <li> of each card
@@ -127,6 +128,8 @@ export function createFindings(ui, view) {
       det.addEventListener("click", (e) => e.stopPropagation());
       li.append(det);
     }
+    const more = extra(card, findings);
+    if (more) li.append(more);
     li.addEventListener("click", () => choose(i));
     li.addEventListener("keydown", (e) => {
       if (e.target !== li || (e.key !== "Enter" && e.key !== " ")) return;

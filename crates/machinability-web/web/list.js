@@ -32,6 +32,18 @@ export function buildCards(findings, marks) {
   return cards;
 }
 
+// The "Apply fix" buttons of a card (CamCraftLabs#264): [{text, pick}], where `pick` is the fix
+// request part of src/fixweb.rs (finding numbers from 1, or `like`: every finding like that one).
+// `same(a, b)`: the two findings are one problem (the same rule, measured value and limit).
+export function fixPicks(card, findings, same) {
+  const numbers = card.places.map((p) => p.index + 1);
+  const one = numbers.length === 1;
+  const out = [{ text: one ? "Apply fix: round this corner" : `Apply fix: round these ${numbers.length} corners`, pick: { findings: numbers } }];
+  const like = findings.filter((f) => same(f, card.first)).length;
+  if (like > numbers.length) out.push({ text: `Round all ${like} corners like this`, pick: { like: numbers[0] } });
+  return out;
+}
+
 // The number of cards of each kind, for the legend: {unsafe: n, will_fail: n, costly: n, note: n}.
 export function counts(cards) {
   const n = Object.fromEntries(KINDS.map((k) => [k, 0]));

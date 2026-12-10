@@ -75,6 +75,9 @@ main > :not(.workspace), footer { max-width: 56rem; }
 .head .rule { font-family: ui-monospace, monospace; font-size: 0.9rem; }
 .finding p { margin: 0.35rem 0; }
 .finding .why, .finding .fix, .finding .cite, .finding .measure, .finding .where { font-size: 0.92rem; }
+.finding .fixes { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+#fix label { display: block; margin-top: 0.5rem; }
+#fix-lines .gone { color: #1b6e20; }
 footer { border-top: 1px solid #ccc; margin-top: 2rem; font-size: 0.9rem; color: #444; }
 @media (prefers-color-scheme: dark) {
   body { background: #161616; color: #e6e6e6; }
@@ -85,6 +88,7 @@ footer { border-top: 1px solid #ccc; margin-top: 2rem; font-size: 0.9rem; color:
   th, td { border-color: #444; }
   .privacy { background: #1c2e1d; }
   .hint { color: #aaa; }
+  #fix-lines .gone { color: #7fd08a; }
   footer { color: #bbb; border-color: #444; }
   .drop.over { background: #1c2438; }
   body.dragging::after { background: rgba(28, 36, 56, 0.85); color: #8ab4ff; border-color: #8ab4ff; }
