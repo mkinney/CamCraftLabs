@@ -173,6 +173,17 @@ accelerations, tool change and spindle start times are still missing, and the sa
 are their calibration source. The tolerance and its reason are in
 [decisions/121-nc-sim-cycle-runs.md](decisions/121-nc-sim-cycle-runs.md).
 
+A run outside the band passes in one of two ways (`tests/cycle_explained.rs`):
+
+- **Explain it** in the record: `cycle_time_difference = "<why, with the cited cause>"`.
+  The row reads "explained". The note never excuses a missing estimate, and a note on a
+  run that is inside the band fails as stale.
+- **Calibrate from it**: change the `[motion]` value with `basis = "calibration"` and the
+  record path in `source`, for example
+  `source = "fitted to the X move of data/machine-runs/tormach-770mx/<file>.toml"`.
+  Each record path in a motion source must exist, be a real run (not a sample) and have
+  a cycle time; the report lists each value and its run.
+
 ## Assumptions (printed with every run)
 
 - The work offsets are zero and the stored G28/G30 positions are zero. This is also what
