@@ -24,6 +24,23 @@ A SolidCraft design (`.solidcraft` or `.sc`) is read through SolidCraft headless
 
 MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?, material?, threads?)` returns: `score`, `verdict`, `setups`, `setup_directions`, `deductions`, `report` (the findings) and `marks` (the faces and the point of each finding, in the same order, for a picture).
 
+## Apply fix
+
+"Apply fix" changes the part so that a finding goes away, checks it again and writes the changed part (CamCraftLabs#264). The first fix is MACH-SHARP-CORNER: the flagged inside corners are rounded with one radius, by default 1.3 times the smallest tool radius (the rule's own fix text). Decisions: [decisions/264-apply-fix.md](decisions/264-apply-fix.md).
+
+```sh
+target/release/machinability fix part.step --rule MACH-SHARP-CORNER --out fixed.step              # every sharp corner, R = 1.3 x tool radius
+target/release/machinability fix part.sc --rule MACH-SHARP-CORNER --radius 2 --out fixed.step     # also writes fixed.sc (--save to name it)
+target/release/machinability fix part.step --rule MACH-SHARP-CORNER --finding 3 --out fixed.step  # one finding (numbers as in the list, from 1; repeatable, or 3,5)
+target/release/machinability fix part.step --rule MACH-SHARP-CORNER --like 3 --out fixed.step     # every finding of the group of finding 3 (same rule, measure and limit)
+```
+
+The CLI and the MCP tool give the fix to SolidCraft headless as one `solid.fillet` step (a point on each corner edge and the radius): on a design (`.sc`, `.solidcraft`) the step is added to the design, and the changed design is saved with its STEP; a STEP file is opened by SolidCraft (`--in`) and filleted the same way. The changed part is read and checked again before anything is written: if a chosen corner is still sharp, or the volume did not grow by the fillets' exact amount (within 2 %), nothing is written and the command says why. The answer lists the findings that are gone, those still there and any new ones, with the score before and after (`--format json` for all of it). `MACHINABILITY_SOLIDCRAFT` replaces the SolidCraft command as for `analyze`. Other options are those of `analyze`.
+
+MCP tool `apply_fix(path, rule, out, radius?, findings?, like?, save?, ...)` does the same (and takes the settings of `analyze_part`); it returns `out`, `save`, `outcome` (score before and after, volume, findings gone, kept and new) and `script` (the SolidCraft steps).
+
+The page has "Apply fix" too, for STEP files, without SolidCraft: its own exact fillet (see below).
+
 ## In the browser
 
 `crates/machinability-web` is a static page (WebAssembly) on the evaluation site: drop a STEP file anywhere on the page (or choose one) and get the score, the setups, the deductions, the findings and a 3D view (drag to turn, wheel to zoom). Click a finding to mark its faces; the part is drawn see-through so a hidden face shows. The file stays on your computer: the page asks only its own site for its files (and for the example part, if you press the example button); nothing is uploaded. The same settings as the CLI are on the page (directions, smallest tool radius, stock, travel, material, threads).
@@ -36,7 +53,9 @@ node crates/machinability-web/web/test.mjs target/machinability-web target/relea
 node crates/machinability-web/web/smoke.mjs target/machinability-web   # headless Chrome
 ```
 
-No container is needed: a Rust STEP reader (`monstertruck-io`) and our own face mesher replace the OpenCascade reader, and give the CLI's findings on every test part in `expected.json` (thirteen; `tests/parts.rs` and `web/test.mjs` take the list from that file). Plane and cylinder faces are exact; cone, sphere, torus and freeform faces are meshed numerically and no test part has them yet. Decision: [decisions/97-step-reader.md](decisions/97-step-reader.md).
+No container is needed: a Rust STEP reader (`monstertruck-io`) and our own face mesher replace the OpenCascade reader, and give the CLI's findings on every test part in `expected.json` (fourteen; `tests/parts.rs` and `web/test.mjs` take the list from that file). Plane and cylinder faces are exact; cone, sphere, torus and freeform faces are meshed numerically and no test part has them yet. Decision: [decisions/97-step-reader.md](decisions/97-step-reader.md).
+
+"Apply fix" on the page (CamCraftLabs#264): a MACH-SHARP-CORNER finding has the buttons "Apply fix: round this corner" and "Round all N corners like this" (its group), and "Round all sharp inside corners" takes them all; the corner radius field defaults to 1.3 times the smallest tool radius. The page rounds each corner with an exact cylinder face and two circle arcs in the part's own B-rep (`src/fillet.rs`), writes the changed STEP, reads it again with its own reader, checks it (one round face of the radius per corner, the volume grown by the fillets within the mesh tolerance, no chosen corner still flagged) and only then shows the new result, the findings gone, kept and new, and "Download changed STEP". It does only the case it can do exactly: a straight corner edge between two flat walls, each end on a flat face at right angles to the edge with three edges meeting there, room on each wall for the fillet, one solid, millimetre or metre units. Anything else (an inch file, a corner that is not a straight edge between planes, two chosen corners at one point, a wall too short for the radius, an outside corner) is refused with a message and nothing changes; use the CLI with SolidCraft then. The fillet is the same part SolidCraft makes: on both test parts the page's changed part and SolidCraft's read to the same volume (`tests/fix.rs`). A SolidCraft design cannot be dropped on the page yet (CamCraftLabs#256), so the page offers no `.sc` download yet.
 
 ### Example reports
 
@@ -169,6 +188,9 @@ The material then multiplies the score by a factor: 1 for a rating of 100 per ce
 | thin_plate | MACH-THIN-PART, MACH-THIN-WALL (plate 80 x 50 x 2) |
 | no_clamp | MACH-CLAMP (block 60 x 40 x 30 leaning on a 30 degree ramp and turned, so no two faces are opposite) |
 | compound_angle | 2 x MACH-ODD-ANGLE (block 60 x 40 x 25 with a corner cut at a compound angle, normal (1, 1, 1.5), and a 17.5 degree bevel) |
+| slot_plate | 72 x MACH-SHARP-CORNER, MACH-THIN-WALL (plate 120 x 80 x 4 with 18 slots 4 x 12 through it, square corners; the plate is 4 mm thick and 80 mm high on its side) |
+
+`slot_plate` (CamCraftLabs#264, the many-findings part of CamCraftLabs#263) is made only in SolidCraft (`tools/solidcraft-parts/slot_plate.json`); `data/machinability/parts/slot_plate.*` are copies of its stored SolidCraft output. `tools/solidcraft-parts/make_fixed.sh` runs `machinability fix` on the `sharp_corner` and `slot_plate` designs and stores the changed parts as `data/machinability/fixed/<name>.{step,brep.json}`, which `crates/machinability/tests/fix.rs` and `crates/machinability-web/tests/fix.rs` check in every CI.
 
 `odd_hole` also gives a MACH-ODD-ANGLE note now (its 20 degree ramp). The material and threads are settings, not geometry, so their checks are tested with settings on the `clean` part (`crates/machinability/tests/material_threads.rs`).
 

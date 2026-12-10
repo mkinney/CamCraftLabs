@@ -1,7 +1,9 @@
-//! `machinability analyze <file> [options]` and `machinability mcp`. Provenance: our own CLI.
+//! `machinability analyze <file> [options]`, `machinability render`, `machinability fix` and
+//! `machinability mcp`. Provenance: our own CLI.
 
+use machinability::fix::{Pick, SHARP_CORNER};
 use machinability::settings::{parse_directions, parse_thread};
-use machinability::{Settings, analyze_file, analyze_with_brep, mcp, page, render};
+use machinability::{Settings, analyze_file, analyze_with_brep, apply, fix, mcp, page, render};
 use std::process::ExitCode;
 
 const USAGE: &str = "usage:
@@ -10,7 +12,13 @@ const USAGE: &str = "usage:
                         [--material aluminum-6061|stainless-304|titanium-6al4v|..] [--thread SPEC:DEPTH[:HOLE_DEPTH]]..
   machinability render <part> [--view iso|iso-back|top|bottom|front|back|left|right] [--page] [analyze options]
                         SVG picture with the findings marked; --page writes the whole HTML page
-  machinability mcp          MCP server on stdin and stdout (tools analyze_part, render_findings)";
+  machinability fix <part.step|part.sc|part.solidcraft> --rule MACH-SHARP-CORNER --out fixed.step [--save fixed.sc]
+                        [--radius MM] [--finding N[,N..]].. [--like N] [--format text|json] [analyze options]
+                        rounds the flagged inside corners with SolidCraft headless, checks the part again
+                        and writes it; findings are numbered from 1 as analyze lists them (default: all of
+                        the rule; --like N: all in the group of finding N); the radius defaults to 1.3 x
+                        --tool-min-radius; a design input also gets the changed design (default fixed.sc)
+  machinability mcp          MCP server on stdin and stdout (tools analyze_part, render_findings, apply_fix)";
 
 fn triple(t: &str) -> Result<[f64; 3], String> {
     let n: Vec<f64> = t.split(',').filter_map(|x| x.trim().parse().ok()).collect();
@@ -20,9 +28,129 @@ fn triple(t: &str) -> Result<[f64; 3], String> {
     }
 }
 
+/// Sets one analyze option; false when `a` is not one.
+fn setting(
+    a: &str,
+    value: &mut dyn FnMut(&str) -> Result<String, String>,
+    s: &mut Settings,
+) -> Result<bool, String> {
+    match a {
+        "--directions" => s.directions = parse_directions(&value(a)?)?,
+        "--tool-min-radius" => {
+            s.tool_min_radius = value(a)?
+                .parse()
+                .map_err(|_| "--tool-min-radius: a number")?
+        }
+        "--stock" => s.stock = Some(triple(&value(a)?)?),
+        "--travel" => s.travel = Some(triple(&value(a)?)?),
+        "--material" => {
+            let m = value(a)?;
+            machinability::material::lookup(&m)?;
+            s.material = m;
+        }
+        "--thread" => s.threads.push(parse_thread(&value(a)?)?),
+        _ => return Ok(false),
+    }
+    Ok(true)
+}
+
+fn numbers(t: &str) -> Result<Vec<usize>, String> {
+    t.split(',')
+        .map(|x| {
+            x.trim()
+                .parse::<usize>()
+                .map_err(|_| format!("'{x}': a finding number"))
+        })
+        .collect()
+}
+
+fn run_fix(args: &[String]) -> Result<(), String> {
+    let mut s = Settings::default();
+    let (mut file, mut rule, mut out, mut save, mut radius, mut format) =
+        (None, None, None, None, None, None);
+    let mut pick = Pick::All;
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        let mut val = |name: &str| it.next().cloned().ok_or(format!("{name} needs a value"));
+        if setting(a, &mut val, &mut s)? {
+            continue;
+        }
+        match a.as_str() {
+            "--rule" => rule = Some(val("--rule")?),
+            "--out" => out = Some(val("--out")?),
+            "--save" => save = Some(val("--save")?),
+            "--format" => format = Some(val("--format")?),
+            "--radius" => {
+                radius = Some(
+                    val("--radius")?
+                        .parse::<f64>()
+                        .map_err(|_| "--radius: a number")?,
+                )
+            }
+            "--finding" => {
+                let mut ns = match pick {
+                    Pick::Numbers(ns) => ns,
+                    Pick::All => Vec::new(),
+                    Pick::Like(_) => return Err("--finding and --like do not go together".into()),
+                };
+                ns.extend(numbers(&val("--finding")?)?);
+                pick = Pick::Numbers(ns);
+            }
+            "--like" => {
+                if pick != Pick::All {
+                    return Err("--finding and --like do not go together".into());
+                }
+                pick = Pick::Like(
+                    val("--like")?
+                        .parse()
+                        .map_err(|_| "--like: a finding number")?,
+                );
+            }
+            f if !f.starts_with("--") && file.is_none() => file = Some(f.to_string()),
+            other => return Err(format!("unknown argument {other}\n{USAGE}")),
+        }
+    }
+    let file = file.ok_or(USAGE)?;
+    let rule = rule.ok_or(format!("--rule is needed ({SHARP_CORNER})"))?;
+    let out = out.ok_or("--out is needed: the file for the changed STEP")?;
+    let format = format.unwrap_or_else(|| "text".into());
+    if format != "text" && format != "json" {
+        return Err(format!("unknown format {format}"));
+    }
+    let save = save.or_else(|| {
+        apply::is_design(&file).then(|| {
+            let stem = out
+                .strip_suffix(".step")
+                .or_else(|| out.strip_suffix(".stp"))
+                .unwrap_or(&out);
+            format!("{stem}.sc")
+        })
+    });
+    let done = apply::apply_file(&file, &s, &rule, &pick, radius, save.is_some())?;
+    std::fs::write(&out, &done.step).map_err(|e| format!("{out}: {e}"))?;
+    if let (Some(path), Some(bytes)) = (&save, &done.design) {
+        std::fs::write(path, bytes).map_err(|e| format!("{path}: {e}"))?;
+    }
+    if format == "json" {
+        let v = serde_json::json!({ "out": out, "save": save, "outcome": done.outcome, "script": done.script });
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&v).map_err(|e| e.to_string())?
+        );
+    } else {
+        print!("{}", fix::text(&done.outcome));
+        println!(
+            "wrote {out}{}",
+            save.map(|p| format!(" and {p}")).unwrap_or_default()
+        );
+    }
+    Ok(())
+}
+
 fn run(args: &[String]) -> Result<(), String> {
     match args.first().map(String::as_str) {
         Some("mcp") => mcp::serve(std::io::stdin().lock(), std::io::stdout().lock()),
+        Some("fix") => run_fix(&args[1..]),
         Some("analyze" | "render") => {
             let render_cmd = args[0] == "render";
             let (mut view, mut as_page) = (None, false);
@@ -32,24 +160,13 @@ fn run(args: &[String]) -> Result<(), String> {
             while let Some(a) = it.next() {
                 let mut val =
                     |name: &str| it.next().cloned().ok_or(format!("{name} needs a value"));
+                if setting(a, &mut val, &mut s)? {
+                    continue;
+                }
                 match a.as_str() {
                     "--view" if render_cmd => view = Some(val("--view")?),
                     "--page" if render_cmd => as_page = true,
                     "--format" if !render_cmd => format = Some(val("--format")?),
-                    "--directions" => s.directions = parse_directions(&val("--directions")?)?,
-                    "--tool-min-radius" => {
-                        s.tool_min_radius = val("--tool-min-radius")?
-                            .parse()
-                            .map_err(|_| "--tool-min-radius: a number")?
-                    }
-                    "--stock" => s.stock = Some(triple(&val("--stock")?)?),
-                    "--travel" => s.travel = Some(triple(&val("--travel")?)?),
-                    "--material" => {
-                        let m = val("--material")?;
-                        machinability::material::lookup(&m)?;
-                        s.material = m;
-                    }
-                    "--thread" => s.threads.push(parse_thread(&val("--thread")?)?),
                     f if !f.starts_with("--") && file.is_none() => file = Some(f.to_string()),
                     other => return Err(format!("unknown argument {other}\n{USAGE}")),
                 }

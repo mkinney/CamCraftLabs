@@ -4,6 +4,7 @@
 
 use crate::brep::Brep;
 use crate::geom::{Mesh, Sample, add, dot, scale};
+use crate::raygrid::RayGrid;
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::{Settings, label};
 use findings::Severity;
@@ -21,15 +22,20 @@ pub struct Access {
 pub fn compute(mesh: &Mesh, s: &Settings) -> Access {
     let samples = crate::geom::sample_surface(mesh, s.spacing);
     let mut mask = vec![0u32; samples.len()];
+    let grids: Vec<RayGrid> = s
+        .directions
+        .iter()
+        .map(|d| RayGrid::new(mesh, *d))
+        .collect();
     for (i, sm) in samples.iter().enumerate() {
-        for (k, d) in s.directions.iter().enumerate() {
+        for (k, (d, grid)) in s.directions.iter().zip(&grids).enumerate() {
             let nd = dot(sm.n, *d);
             if nd < -FACING {
                 continue;
             }
             // A wall (the direction runs along it) needs room for the smallest tool beside it.
             let off = if nd > FACING { 1e-3 } else { s.tool_min_radius };
-            if !mesh.blocked(add(sm.p, scale(sm.n, off)), *d) {
+            if !grid.blocked(add(sm.p, scale(sm.n, off))) {
                 mask[i] |= 1 << k;
             }
         }
