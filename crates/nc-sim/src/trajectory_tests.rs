@@ -125,3 +125,22 @@ fn line_shares_and_turn_angle() {
         PI / 2.0
     ));
 }
+
+#[test]
+fn collinear_moves_off_an_axis_are_straight() {
+    // Directions built from decimal coordinates, as the planner builds them (CamCraftLabs#213
+    // review): acos of their dot product gave about 1.5e-8 rad, above STRAIGHT.
+    let pairs = [
+        ([0.0, 0.0, 0.0], [1.0, 1.0, 0.0], [2.0, 2.0, 0.0]),
+        ([0.0, 0.0, 0.0], [0.1, 0.3, 0.0], [0.2, 0.6, 0.0]),
+        ([0.1, 0.3, 0.0], [0.2, 0.6, 0.0], [0.3, 0.9, 0.0]),
+        ([0.0, 0.0, 0.0], [0.1, 0.2, -0.3], [0.3, 0.6, -0.9]),
+    ];
+    for (p, q, r) in pairs {
+        let t = turn_angle(line(p, q).dir_out, line(q, r).dir_in);
+        assert!(t < STRAIGHT, "{p:?} {q:?} {r:?}: {t:e} rad");
+    }
+    // A real turn of 1e-6 rad stays a corner.
+    let tiny = turn_angle([1.0, 0.0, 0.0], [1e-6f64.cos(), 1e-6f64.sin(), 0.0]);
+    assert!((tiny - 1e-6).abs() < 1e-12, "{tiny:e}");
+}

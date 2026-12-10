@@ -77,6 +77,29 @@ fn exact_stop_stops_at_a_corner_but_not_on_a_straight_line() {
 }
 
 #[test]
+fn exact_stop_runs_collinear_moves_off_an_axis_as_one_line() {
+    // CamCraftLabs#213 review: these took 1.897 s and 0.836 s against 1.202 s and 0.600 s.
+    for (split, whole) in [
+        ("G1 X1 Y1 F300\nG1 X2 Y2\nG1 X3 Y3", "G1 X3 Y3 F300"),
+        (
+            "G1 X0.1 Y0.3 F300\nG1 X0.2 Y0.6\nG1 X0.3 Y0.9",
+            "G1 X0.3 Y0.9 F300",
+        ),
+    ] {
+        let a = seconds(&time(&format!("G61\n{split}")));
+        let b = seconds(&time(&format!("G61\n{whole}")));
+        assert!(close(a, b), "{split:?}: {a} s against {b} s as one move");
+    }
+}
+
+#[test]
+fn collinear_moves_off_an_axis_need_no_path_mode() {
+    let ct = time("G1 X0.1 Y0.3 F300\nG1 X0.2 Y0.6\nG1 X0.3 Y0.9");
+    let whole = seconds(&time("G61\nG1 X0.3 Y0.9 F300"));
+    assert!(close(seconds(&ct), whole), "{ct:?}");
+}
+
+#[test]
 fn g64_blends_a_corner_within_its_tolerance() {
     let ct = time("G64 P0.001\nG1 X5 F300\nG1 Y5");
     // 90° corner, 0.001 in: r = 0.001·sin45°/(1 − sin45°), v = √(10·r).

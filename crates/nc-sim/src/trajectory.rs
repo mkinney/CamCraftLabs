@@ -65,13 +65,23 @@ pub fn plan(segs: &[Seg], limit: &[f64]) -> Vec<f64> {
         .collect()
 }
 
-/// Angle between two unit directions, 0 for straight on and π for a reversal.
+/// Angle between two unit directions, 0 for straight on and π for a reversal. It is
+/// atan2(|a × b|, a · b), not acos(a · b): near 1 the acos of a dot product rounded by one
+/// ulp is already about 1.5e-8 rad, so collinear moves off an axis would read as a corner.
+/// The cross product of two collinear directions is zero up to rounding (about 1e-16).
 pub fn turn_angle(a: [f64; 3], b: [f64; 3]) -> f64 {
     let dot = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-    dot.clamp(-1.0, 1.0).acos()
+    let cross = [
+        a[1] * b[2] - a[2] * b[1],
+        a[2] * b[0] - a[0] * b[2],
+        a[0] * b[1] - a[1] * b[0],
+    ];
+    let sin = (cross[0] * cross[0] + cross[1] * cross[1] + cross[2] * cross[2]).sqrt();
+    sin.atan2(dot)
 }
 
-/// Below this turn (radians) two moves count as one straight line.
+/// Below this turn (radians) two moves count as one straight line: far above the rounding
+/// of [`turn_angle`] (about 1e-16 rad), far below any turn a program writes on purpose.
 pub const STRAIGHT: f64 = 1e-9;
 
 /// Highest speed through a corner that may be rounded by at most `tol`: a circular

@@ -31,6 +31,10 @@ guess.
     exactly collinear" (Tormach Knowledge Base: PathPilot Post Processor Guidelines, p.4)
     and "exact path control mode" (Tormach Knowledge Base: Programming - 1100MX, p.13).
     An exact path cannot turn a corner at speed, so both stop at a corner.
+  - **Straight on.** Two moves are collinear when the turn between them is below 1e-9 rad.
+    The turn is atan2(|a × b|, a · b) of the two unit directions, whose rounding is about
+    1e-16 rad; acos(a · b) is not used, because one ulp below 1 already gives about
+    1.5e-8 rad. A straight junction keeps its speed in every path mode, and needs no mode.
   - **G64 P rounds the corner** by at most P, with a circular blend tangent to both moves.
     Its radius is r = P·sin(h)/(1 − sin(h)), where h is half the inside angle. The blend
     must fit in half the shorter move. The speed through it is √(a·r). The facts used:
