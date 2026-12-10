@@ -1,5 +1,5 @@
 {
-  "entry": "fix_like",
+  "entry": "fix-like",
   "description": "Round all like this before any finding was clicked: refused with a message.",
   "design": "sharp_corner.sc",
   "params": {"panel": "machinability", "event": "click"},

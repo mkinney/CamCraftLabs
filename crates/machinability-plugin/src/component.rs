@@ -1,6 +1,6 @@
 //! The glue to SolidCraft's plugin contract (wit/plugin.wit, world `machinability`): the
-//! entries `rate`, `show`, `settings`, `changed` and the Apply fix entries `fix`, `fix_row`,
-//! `fix_like` and `fix_all` (CamCraftLabs#264), and the panel's declarations. Only the
+//! entries `rate`, `show`, `settings`, `changed` and the Apply fix entries `fix`, `fix-row`,
+//! `fix-like` and `fix-all` (CamCraftLabs#264), and the panel's declarations. Only the
 //! WebAssembly build has it; everything it calls is tested natively in the other modules.
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
@@ -246,9 +246,9 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "settings" => settings()?,
             "changed" => changed(&p)?,
             "fix" => fix(&p, FixFrom::Params)?,
-            "fix_row" => fix(&p, FixFrom::Row { like: false })?,
-            "fix_like" => fix(&p, FixFrom::Row { like: true })?,
-            "fix_all" => fix(&p, FixFrom::All)?,
+            "fix-row" => fix(&p, FixFrom::Row { like: false })?,
+            "fix-like" => fix(&p, FixFrom::Row { like: true })?,
+            "fix-all" => fix(&p, FixFrom::All)?,
             _ => return Err(invalid("entry", format!("no entry `{entry}`"))),
         };
         Ok(reply.to_string())

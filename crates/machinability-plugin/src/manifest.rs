@@ -22,9 +22,9 @@ pub const COMMANDS: [&str; 5] = [
 ];
 /// The panel's fix buttons, each an entry: the finding clicked last, its group, or all.
 pub const FIX_BUTTONS: [(&str, &str); 3] = [
-    ("fix_row", "Round this corner"),
-    ("fix_like", "Round all like this"),
-    ("fix_all", "Round all sharp corners"),
+    ("fix-row", "Round this corner"),
+    ("fix-like", "Round all like this"),
+    ("fix-all", "Round all sharp corners"),
 ];
 /// Budgets of one run. Fuel and memory are at SolidCraft's default ceilings (100,000,000,000
 /// fuel, 128 MiB), so installing asks for no more than a plugin gets anyway; `rate` is a job,

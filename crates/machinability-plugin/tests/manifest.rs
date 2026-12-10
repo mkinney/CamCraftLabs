@@ -83,6 +83,22 @@ fn the_plugin_asks_for_little() {
     );
 }
 
+/// SolidCraft 0.60.2's `plugin check` takes 1 to 32 entries, each named with 1 to 64 lowercase
+/// letters, digits and dashes, not starting or ending with a dash (its error message).
+#[test]
+fn entry_names_are_what_plugin_check_accepts() {
+    let names = entries();
+    assert!((1..=32).contains(&names.len()), "{names:?}");
+    for n in &names {
+        let ok = (1..=64).contains(&n.len())
+            && n.chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+            && !n.starts_with('-')
+            && !n.ends_with('-');
+        assert!(ok, "entry name `{n}`");
+    }
+}
+
 /// SolidCraft 0.60.2's `plugin check` refuses an entry `label` or `extensions` on a command
 /// entry ("only an import or export slot claims file extensions and has a label"), and the
 /// importer and exporter fields too; the effect of a command is read or edit. The names the
@@ -178,11 +194,11 @@ fn the_panel_and_listener_name_real_entries() {
     }
     assert_eq!(
         named,
-        ["rate", "settings", "show", "fix_row", "fix_like", "fix_all"]
+        ["rate", "settings", "show", "fix-row", "fix-like", "fix-all"]
     );
     assert!(named.iter().all(|n| names.contains(n)));
     // Apply fix (CamCraftLabs#264) changes the design, so its entries are edits (one undo step).
-    for e in ["fix", "fix_row", "fix_like", "fix_all"] {
+    for e in ["fix", "fix-row", "fix-like", "fix-all"] {
         assert_eq!(effect(e), Some(json!("edit")), "{e}");
     }
     let listener = &rt["listeners"][0];

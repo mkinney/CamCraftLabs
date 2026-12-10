@@ -1,5 +1,5 @@
 {
-  "entry": "fix_all",
+  "entry": "fix-all",
   "description": "The panel's Round all sharp corners button on sharp_corner: the same result as the dialog's defaults.",
   "design": "sharp_corner.sc",
   "params": {"panel": "machinability", "event": "click"},

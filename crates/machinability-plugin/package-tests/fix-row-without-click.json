@@ -1,5 +1,5 @@
 {
-  "entry": "fix_row",
+  "entry": "fix-row",
   "description": "Round this corner before any finding was clicked: refused with a message.",
   "design": "sharp_corner.sc",
   "params": {"panel": "machinability", "event": "click"},
