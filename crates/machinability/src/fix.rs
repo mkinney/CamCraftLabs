@@ -1,0 +1,288 @@
+//! "Apply fix" (CamCraftLabs#264): which findings a fix takes, the SolidCraft steps that make it,
+//! the material it adds, and what the check says after it. The first fix is MACH-SHARP-CORNER:
+//! the flagged inside corners are rounded with one radius (docs/decisions/264-apply-fix.md).
+//! Provenance: our own code; the radius rule is the rule's own suggestion in rules.json, and the
+//! area of a fillet between two lines is plane geometry.
+
+use crate::analysis::Analysis;
+use crate::brep::{Brep, edge_len};
+use crate::geom::{V, dot, len, sub};
+use crate::settings::Settings;
+use findings::Finding;
+use serde::Serialize;
+use serde_json::{Value, json};
+
+/// The one rule with an "Apply fix" so far.
+pub const SHARP_CORNER: &str = "MACH-SHARP-CORNER";
+
+/// The default fillet radius as a multiple of the smallest tool radius: the rule's own fix
+/// text, "about 1.3 times the radius of the tool" (rules.json, decision 33-machinability-web
+/// section 3), so that the tool does not wrap the whole corner.
+pub const RADIUS_FACTOR: f64 = 1.3;
+
+/// Which findings of the rule to fix. Numbers count from 1 in the order of the findings list.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Pick {
+    All,
+    Numbers(Vec<usize>),
+    /// Every finding of the same group as this one (same rule, measured value and limit).
+    Like(usize),
+}
+
+/// The radius the fix uses when none is given.
+pub fn default_radius(s: &Settings) -> f64 {
+    RADIUS_FACTOR * s.tool_min_radius
+}
+
+/// Findings of one rule with the same measured value and limit are one problem in many places
+/// (the grouping of CamCraftLabs#263).
+pub fn group_key(f: &Finding) -> String {
+    format!(
+        "{}|{}|{}",
+        f.rule_id,
+        f.why.measured.as_deref().unwrap_or(""),
+        f.why.limit.as_deref().unwrap_or("")
+    )
+}
+
+/// One corner to round: its finding number (from 1), the edge's midpoint, faces and length,
+/// and the corner's angle in the void (radians; pi/2 for a square corner).
+#[derive(Debug, Clone, Serialize)]
+pub struct Target {
+    pub number: usize,
+    pub at: V,
+    pub faces: Vec<usize>,
+    pub length: f64,
+    pub angle: f64,
+}
+
+/// The corners that the pick takes. Refuses a rule without a fix, a number out of range, a
+/// number of another rule and a pick that takes nothing.
+pub fn targets(brep: &Brep, a: &Analysis, rule: &str, pick: &Pick) -> Result<Vec<Target>, String> {
+    if rule != SHARP_CORNER {
+        return Err(format!(
+            "{rule}: no Apply fix for this rule; only {SHARP_CORNER} has one"
+        ));
+    }
+    let list = &a.report.findings;
+    let of_rule = |n: usize| -> Result<&Finding, String> {
+        let f = n
+            .checked_sub(1)
+            .and_then(|i| list.get(i))
+            .ok_or_else(|| format!("finding {n}: the part has findings 1 to {}", list.len()))?;
+        if f.rule_id != rule {
+            return Err(format!("finding {n} is {}, not {rule}", f.rule_id));
+        }
+        Ok(f)
+    };
+    let numbers: Vec<usize> = match pick {
+        Pick::All => (1..=list.len())
+            .filter(|n| list[n - 1].rule_id == rule)
+            .collect(),
+        Pick::Numbers(ns) => {
+            for n in ns {
+                of_rule(*n)?;
+            }
+            let mut ns = ns.clone();
+            ns.sort_unstable();
+            ns.dedup();
+            ns
+        }
+        Pick::Like(n) => {
+            let key = group_key(of_rule(*n)?);
+            (1..=list.len())
+                .filter(|m| group_key(&list[m - 1]) == key)
+                .collect()
+        }
+    };
+    if numbers.is_empty() {
+        return Err(format!("the part has no {rule} finding to fix"));
+    }
+    numbers
+        .into_iter()
+        .map(|n| {
+            let mark = a.marks.get(n - 1).ok_or("a finding without a mark")?;
+            corner(brep, n, mark.at, &mark.faces)
+        })
+        .collect()
+}
+
+/// The corner edge of a finding: the edge of its two faces at its point.
+fn corner(brep: &Brep, number: usize, at: V, faces: &[usize]) -> Result<Target, String> {
+    let e = brep
+        .edges
+        .iter()
+        .find(|e| {
+            e.faces.len() == 2
+                && faces.iter().all(|f| e.faces.contains(f))
+                && len(sub(e.mid, at)) < 1e-3
+        })
+        .ok_or_else(|| format!("finding {number}: its corner edge is not in the part"))?;
+    let normal = |f: usize| brep.faces.get(f).map(|x| x.normal).unwrap_or([0.0; 3]);
+    let (na, nb) = (normal(e.faces[0]), normal(e.faces[1]));
+    // The void between two walls: their outward normals are pi minus the corner's angle apart.
+    let angle = std::f64::consts::PI - dot(na, nb).clamp(-1.0, 1.0).acos();
+    Ok(Target {
+        number,
+        at,
+        faces: e.faces.clone(),
+        length: edge_len(e),
+        angle,
+    })
+}
+
+/// Material a fillet of radius `r` adds in a corner of `angle` (radians), per mm of edge:
+/// r^2 (cot(a/2) - (pi - a)/2); 1 - pi/4 of r^2 for a square corner.
+pub fn fillet_area(r: f64, angle: f64) -> f64 {
+    r * r * (1.0 / (angle / 2.0).tan() - (std::f64::consts::PI - angle) / 2.0)
+}
+
+/// Material that the fillets of all targets add, mm^3.
+pub fn added_volume(targets: &[Target], r: f64) -> f64 {
+    targets
+        .iter()
+        .map(|t| t.length * fillet_area(r, t.angle))
+        .sum()
+}
+
+/// The SolidCraft command script of the fix: one `solid.fillet` with a point on each edge
+/// (SolidCraft picks an edge by a point on it; docs/scripts.md of SolidCraft).
+pub fn solidcraft_script(targets: &[Target], r: f64) -> Value {
+    let edges: Vec<Value> = targets
+        .iter()
+        .map(|t| json!([t.at[0], t.at[1], t.at[2]]))
+        .collect();
+    json!({
+        "note": format!("machinability Apply fix (CamCraftLabs#264): {} sharp inside corner(s) rounded with R{r}", targets.len()),
+        "commands": [{ "command": "solid.fillet", "params": { "edges": edges, "radius": r } }]
+    })
+}
+
+/// A finding before or after the fix, as the report lists it.
+#[derive(Debug, Clone, Serialize)]
+pub struct Line {
+    pub rule_id: String,
+    pub what: String,
+    pub at: V,
+}
+
+/// What the check says after the fix.
+#[derive(Debug, Clone, Serialize)]
+pub struct Outcome {
+    pub rule: String,
+    pub radius: f64,
+    pub corners: usize,
+    pub score_before: f64,
+    pub score_after: f64,
+    pub verdict_after: String,
+    pub volume_before: f64,
+    pub volume_after: f64,
+    /// Material the fillets add in exact geometry, mm^3.
+    pub volume_expected: f64,
+    /// Findings of before that the check no longer gives.
+    pub gone: Vec<Line>,
+    /// Findings of before that it still gives.
+    pub kept: Vec<Line>,
+    /// Findings that only the changed part has.
+    pub new: Vec<Line>,
+}
+
+fn lines(a: &Analysis) -> Vec<Line> {
+    a.report
+        .findings
+        .iter()
+        .zip(&a.marks)
+        .map(|(f, m)| Line {
+            rule_id: f.rule_id.clone(),
+            what: f.what.clone(),
+            at: m.at,
+        })
+        .collect()
+}
+
+/// Compares the findings before and after. Face numbers change with the new faces, so a finding
+/// is the same when its rule is the same and its point lies within `near` mm (the fillet moves a
+/// corner's point by about the radius).
+pub fn compare(before: &Analysis, after: &Analysis, targets: &[Target], r: f64) -> Outcome {
+    let near = 2.0 * r + 0.5;
+    let (b, a) = (lines(before), lines(after));
+    let same = |x: &Line, y: &Line| x.rule_id == y.rule_id && len(sub(x.at, y.at)) < near;
+    let (kept, gone): (Vec<Line>, Vec<Line>) = b
+        .iter()
+        .cloned()
+        .partition(|x| a.iter().any(|y| same(x, y)));
+    let new = a
+        .iter()
+        .filter(|y| !b.iter().any(|x| same(x, y)))
+        .cloned()
+        .collect();
+    Outcome {
+        rule: SHARP_CORNER.into(),
+        radius: r,
+        corners: targets.len(),
+        score_before: before.score,
+        score_after: after.score,
+        verdict_after: after.verdict.clone(),
+        volume_before: before.volume,
+        volume_after: after.volume,
+        volume_expected: added_volume(targets, r),
+        gone,
+        kept,
+        new,
+    }
+}
+
+/// The checks a changed part must pass before it is written: every target corner is gone, and
+/// the volume grew by the fillets within `slack` mm^3.
+pub fn accept(o: &Outcome, targets: &[Target], slack: f64) -> Result<(), String> {
+    let still: Vec<String> = targets
+        .iter()
+        .filter(|t| {
+            o.kept
+                .iter()
+                .any(|k| k.rule_id == SHARP_CORNER && len(sub(k.at, t.at)) < 2.0 * o.radius + 0.5)
+        })
+        .map(|t| t.number.to_string())
+        .collect();
+    if !still.is_empty() {
+        return Err(format!(
+            "after the fix the check still finds sharp corners at finding(s) {}; nothing was written",
+            still.join(", ")
+        ));
+    }
+    let grown = o.volume_after - o.volume_before;
+    if (grown - o.volume_expected).abs() > slack {
+        return Err(format!(
+            "the changed part's volume grew by {grown:.3} mm^3, not the {:.3} mm^3 of the fillets; nothing was written",
+            o.volume_expected
+        ));
+    }
+    Ok(())
+}
+
+/// The fix as text for the CLI: what changed and the findings that are gone.
+pub fn text(o: &Outcome) -> String {
+    let mut out = format!(
+        "{} corner(s) rounded with R{}: score {:.0} -> {:.0} ({}), volume +{:.3} mm^3 (fillets {:.3})\n",
+        o.corners,
+        o.radius,
+        o.score_before,
+        o.score_after,
+        o.verdict_after,
+        o.volume_after - o.volume_before,
+        o.volume_expected
+    );
+    for (head, list) in [("gone", &o.gone), ("still there", &o.kept), ("new", &o.new)] {
+        if !list.is_empty() {
+            out.push_str(&format!("{head} ({}):\n", list.len()));
+            for l in list {
+                out.push_str(&format!("  {} {}\n", l.rule_id, l.what));
+            }
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+#[path = "fix_tests.rs"]
+mod tests;

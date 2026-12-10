@@ -10,9 +10,11 @@ import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { startServer } from "../../nclint-web/web/smoke-server.mjs";
 
+const PARTS = join(dirname(fileURLToPath(import.meta.url)), "../../../data/machinability/parts");
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
 function args(argv) {
@@ -165,8 +167,37 @@ async function main() {
       const shot = await api.send("Page.captureScreenshot", { format: "png" });
       await writeFile(a.shot, Buffer.from(shot.data, "base64"));
     }
+    // "Apply fix" (CamCraftLabs#264): a part with sharp inside corners through the file input,
+    // then "Round all sharp inside corners": the check after it has no sharp corner left and
+    // the changed STEP is offered for download.
+    const { root } = await api.send("DOM.getDocument");
+    const { nodeId } = await api.send("DOM.querySelector", { nodeId: root.nodeId, selector: "#file" });
+    await api.send("DOM.setFileInputFiles", { nodeId, files: [join(PARTS, "sharp_corner.step")] });
+    await until((s) => /^sharp_corner\.step: /.test(s) || s.startsWith("Cannot check"), "the sharp-corner part");
+    const offered = await evaluate(`(() => ({
+      fixShown: !document.getElementById("fix").hidden,
+      buttons: document.querySelectorAll("#findings .fixes button").length,
+    }))()`);
+    assert.ok(offered.fixShown && offered.buttons >= 4, `Apply fix is offered: ${JSON.stringify(offered)}`);
+    await evaluate(`document.getElementById("fix-all").click()`);
+    const fixed = await until((s) => /^sharp_corner-fixed\.step: /.test(s) || s.startsWith("Cannot apply"), "Apply fix");
+    assert.match(fixed, /^sharp_corner-fixed\.step: 4 corners rounded with R1\.3; 4 findings gone, 0 left\.$/);
+    const after = await evaluate(`(() => {
+      const a = document.getElementById("fix-download");
+      return {
+        score: document.getElementById("score-value").textContent,
+        shown: !document.getElementById("fix-result").hidden,
+        href: a.getAttribute("href"), download: a.getAttribute("download"),
+        gone: [...document.querySelectorAll("#fix-lines li.gone")].length,
+      };
+    })()`);
+    assert.equal(after.score, "Score 100 of 100");
+    assert.ok(after.shown && after.href.startsWith("blob:") && after.download === "sharp_corner-fixed.step", JSON.stringify(after));
+    assert.equal(after.gone, 4);
+
     assert.equal(errors.length, 0, `the console must stay clean:\n  ${errors.join("\n  ")}`);
     console.log(`browser: headless; ${done}; ${page.score}; ${page.setups.split(".")[0]}; view: ${page.triangles} triangles, ${selected} face(s) marked by the first finding`);
+    console.log(`Apply fix: ${fixed} ${after.score}; download ${after.download}`);
     console.log("smoke test passed");
   } finally {
     clearTimeout(watchdog);
