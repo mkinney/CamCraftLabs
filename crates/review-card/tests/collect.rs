@@ -105,6 +105,7 @@ fn collect_then_card_over_two_revisions() {
         formula_findings: None,
         formula_findings_base: None,
         collaborators: None,
+        clcheck_report: None,
     })
     .unwrap();
     assert_eq!(card.risk, Risk::B);
@@ -151,6 +152,7 @@ fn same_revision_twice_is_class_a() {
         formula_findings: None,
         formula_findings_base: None,
         collaborators: None,
+        clcheck_report: None,
     })
     .unwrap();
     assert_eq!(card.risk, Risk::A);
@@ -268,6 +270,7 @@ fn a_stale_head_with_no_own_change_is_class_a_at_its_merge_base() {
         formula_findings: None,
         formula_findings_base: None,
         collaborators: None,
+        clcheck_report: None,
     })
     .unwrap();
     assert_eq!(card.risk, Risk::A);
@@ -284,6 +287,7 @@ fn a_stale_head_with_no_own_change_is_class_a_at_its_merge_base() {
         formula_findings: None,
         formula_findings_base: None,
         collaborators: None,
+        clcheck_report: None,
     })
     .unwrap();
     assert_eq!(card.risk, Risk::B);

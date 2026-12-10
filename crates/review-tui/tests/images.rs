@@ -37,6 +37,7 @@ fn fixture(tag: &str, png: bool) -> PathBuf {
         formula_findings: None,
         formula_findings_base: None,
         collaborators: None,
+        clcheck_report: None,
     })
     .expect("build");
     let d = card_dir(&dir, 13, &hd);

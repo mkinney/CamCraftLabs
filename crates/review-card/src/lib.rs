@@ -11,6 +11,7 @@ use nc_lint::lane::Families;
 
 pub mod card;
 pub mod checks;
+pub mod clcheck;
 pub mod collaborators;
 pub mod diff;
 pub mod image;
@@ -47,6 +48,10 @@ pub struct Inputs<'a> {
     /// review's author must be in; none leaves the authors unchecked and the
     /// card says so (CamCraftLabs#179).
     pub collaborators: Option<&'a [String]>,
+    /// The JSON report of `cl-check run --json` on the changed 3D outputs of
+    /// this head; none keeps the cl-check check `not-run` with the reason
+    /// (CamCraftLabs#181). A broken report is an error.
+    pub clcheck_report: Option<&'a str>,
 }
 
 /// A full sha: 40 lower-case hex digits.
@@ -116,10 +121,7 @@ pub fn build(inp: &Inputs) -> Result<(Card, Vec<(String, String)>), String> {
         Some((fam, sets)) => checks.push(checks::nc_lint(inp.head_tree, &outputs, fam, sets)),
         None => checks.push(checks::not_run("nc-lint", "no family table given")),
     }
-    checks.push(checks::not_run(
-        "cl-check",
-        "needs the CAMotics simulator in its own container; run it by hand (docs/clcheck-report.md)",
-    ));
+    checks.push(clcheck::result(inp.clcheck_report)?);
     match inp.formula_findings {
         Some(json) => checks.push(checks::formula_findings(json, inp.formula_findings_base)?),
         None => checks.push(checks::not_run(
@@ -193,6 +195,7 @@ mod tests {
             formula_findings: None,
             formula_findings_base: None,
             collaborators: None,
+            clcheck_report: None,
         }
     }
 
