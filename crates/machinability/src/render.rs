@@ -2,6 +2,8 @@
 //! flat shading). Faces named by a finding are coloured by severity; each finding has a numbered
 //! dot at its point. Provenance: our own code; orthographic projection and the painter's algorithm
 //! are textbook methods; colours are the Okabe-Ito set (Okabe and Ito 2008, colour-blind safe).
+//! The background and the dot rings carry the classes `mv-bg` and `mv-ring`, so a page can give
+//! them its theme colour (CamCraftLabs#270); alone, the picture is on white.
 
 use crate::analysis::Analysis;
 use crate::brep::Brep;
@@ -71,6 +73,16 @@ pub fn colour(s: Severity) -> (u8, u8, u8) {
         Severity::WillFail => (213, 94, 0),
         Severity::Costly => (230, 159, 0),
         Severity::Note => (0, 114, 178),
+    }
+}
+
+/// The colour of the number on a dot of `s`: black, or white on the dark blue of a note, so the
+/// number keeps at least 4.5:1 against the dot (WCAG AA, CamCraftLabs#270; tests/render.rs
+/// measures it).
+pub fn number_colour(s: Severity) -> (u8, u8, u8) {
+    match s {
+        Severity::Note => (255, 255, 255),
+        _ => (0, 0, 0),
     }
 }
 
@@ -155,7 +167,10 @@ pub fn svg(brep: &Brep, a: &Analysis, view: View) -> String {
         s,
         r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{label}">"##
     );
-    let _ = writeln!(s, r##"<rect width="{W}" height="{H}" fill="#ffffff"/>"##);
+    let _ = writeln!(
+        s,
+        r##"<rect class="mv-bg" width="{W}" height="{H}" fill="#ffffff"/>"##
+    );
     for (_, t) in tris {
         let lam = dot(t.n, light).max(0.0);
         let (r, g, b) = match face_sev.get(&t.face) {
@@ -185,11 +200,12 @@ pub fn svg(brep: &Brep, a: &Analysis, view: View) -> String {
         let (x, y) = cam.project(m.at);
         let title = esc(&format!("{} {}: {}", i + 1, f.rule_id, f.what));
         let fill = hex(colour(f.severity));
+        let ink = hex(number_colour(f.severity));
         let ty = y + 4.0;
         let n = i + 1;
         let _ = writeln!(
             s,
-            r##"<g><title>{title}</title><circle cx="{x:.1}" cy="{y:.1}" r="10" fill="{fill}" stroke="#ffffff" stroke-width="2"/><text x="{x:.1}" y="{ty:.1}" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#ffffff">{n}</text></g>"##
+            r##"<g><title>{title}</title><circle cx="{x:.1}" cy="{y:.1}" r="10" fill="{fill}" stroke="#ffffff" stroke-width="2" class="mv-ring"/><text class="mv-num" x="{x:.1}" y="{ty:.1}" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="{ink}">{n}</text></g>"##
         );
     }
     s.push_str("</svg>\n");

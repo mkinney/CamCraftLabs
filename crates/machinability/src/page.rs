@@ -1,18 +1,56 @@
 //! One self-contained HTML page for an analysis: score, verdict, setups, two pictures with the
 //! findings marked, and the findings list. No script and no outside request (the page says so in
-//! its content security policy), so the part never leaves the computer.
+//! its content security policy), so the part never leaves the computer. Light or dark follows the
+//! reader's system setting (`prefers-color-scheme`, CamCraftLabs#270): every colour of the page and
+//! of the picture backgrounds is a CSS variable; there is no toggle, since the page has no script.
 //! Provenance: our own markup.
 
 use crate::analysis::Analysis;
 use crate::brep::Brep;
-use crate::render::{View, colour, esc, hex, svg};
+use crate::render::{View, colour, esc, hex, number_colour, svg};
+use findings::Severity;
 use std::fmt::Write;
 
-const CSS: &str = "body{font-family:sans-serif;max-width:1000px;margin:1.5em auto;padding:0 1em;color:#222}\
+/// The page colours. Text pairs keep at least 4.5:1 (WCAG AA, CamCraftLabs#270), in both sets.
+const CSS: &str = ":root{color-scheme:light dark;--bg:#ffffff;--text:#222222;--muted:#555555;--border:#cccccc;--pic-bg:#ffffff}\
+@media (prefers-color-scheme:dark){:root{--bg:#161616;--text:#e6e6e6;--muted:#aaaaaa;--border:#555555;--pic-bg:#1f1f1f}}\
+body{font-family:sans-serif;max-width:1000px;margin:1.5em auto;padding:0 1em;color:var(--text);background:var(--bg)}\
 h1{font-size:1.4em}.score{font-size:2.2em;font-weight:bold}.pics{display:flex;flex-wrap:wrap;gap:8px}\
-.pics svg{max-width:100%;height:auto;border:1px solid #ccc}li.f{margin:0 0 1.2em 0;list-style:none;padding-left:.6em;border-left:6px solid #888}\
-.n{display:inline-block;min-width:1.6em;text-align:center;color:#fff;border-radius:1em;font-weight:bold;margin-right:.4em}\
-.sev{font-weight:bold}ul.fix{margin:.2em 0}.dim{color:#555;font-size:.9em}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:2px 8px;text-align:left}";
+.pics svg{max-width:100%;height:auto;border:1px solid var(--border)}.pics svg .mv-bg{fill:var(--pic-bg)}.pics svg .mv-ring{stroke:var(--pic-bg)}\
+ol.fs{padding:0}li.f{margin:0 0 1.2em 0;list-style:none;padding-left:.6em;border-left:6px solid var(--border)}\
+.n{display:inline-block;min-width:1.6em;text-align:center;border-radius:1em;font-weight:bold;margin-right:.4em}\
+.sev{font-weight:bold}ul.fix{margin:.2em 0}.dim{color:var(--muted);font-size:.9em}table{border-collapse:collapse}td,th{border:1px solid var(--border);padding:2px 8px;text-align:left}";
+
+const SEVERITIES: [Severity; 4] = [
+    Severity::Unsafe,
+    Severity::WillFail,
+    Severity::Costly,
+    Severity::Note,
+];
+
+/// The class of a severity in the page.
+fn class(s: Severity) -> &'static str {
+    match s {
+        Severity::Unsafe => "s-unsafe",
+        Severity::WillFail => "s-will-fail",
+        Severity::Costly => "s-costly",
+        Severity::Note => "s-note",
+    }
+}
+
+/// The page style: the theme colours, then the severity colours of the picture (the same in both
+/// themes, as the picture's faces), with the number on a badge in the colour that keeps 4.5:1.
+pub fn css() -> String {
+    let mut s = String::from(CSS);
+    for sev in SEVERITIES {
+        let (k, c, ink) = (class(sev), hex(colour(sev)), hex(number_colour(sev)));
+        let _ = write!(
+            s,
+            "li.f.{k}{{border-left-color:{c}}}.n.{k}{{background:{c};color:{ink}}}"
+        );
+    }
+    s
+}
 
 pub fn html(brep: &Brep, a: &Analysis) -> String {
     let mut s = String::new();
@@ -21,7 +59,9 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
         s,
         "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">\
 <meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">\
-<title>machinability: {title}</title><style>{CSS}</style></head><body>\n"
+<meta name=\"color-scheme\" content=\"light dark\">\
+<title>machinability: {title}</title><style>{}</style></head><body>\n",
+        css()
     );
     let _ = writeln!(s, "<h1>Machinability of {title}</h1>");
     let _ = writeln!(
@@ -57,12 +97,12 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
     if a.report.findings.is_empty() {
         s.push_str("<p>No findings.</p>\n");
     }
-    s.push_str("<ol style=\"padding:0\">\n");
+    s.push_str("<ol class=\"fs\">\n");
     for (i, f) in a.report.findings.iter().enumerate() {
-        let c = hex(colour(f.severity));
+        let k = class(f.severity);
         let _ = write!(
             s,
-            "<li class=\"f\" style=\"border-color:{c}\"><span class=\"n\" style=\"background:{c}\">{}</span><span class=\"sev\">{}</span> {} <span class=\"dim\">({})</span><br>",
+            "<li class=\"f {k}\"><span class=\"n {k}\">{}</span><span class=\"sev\">{}</span> {} <span class=\"dim\">({})</span><br>",
             i + 1,
             f.severity.label(),
             esc(&f.what),

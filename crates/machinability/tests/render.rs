@@ -27,7 +27,7 @@ fn every_part_has_a_dot_for_each_finding_and_a_page_that_lists_them() {
         }
         let p = page::html(&b, &a);
         assert_eq!(
-            p.matches(r#"<li class="f""#).count(),
+            p.matches(r#"<li class="f "#).count(),
             n,
             "{name}: findings in the page"
         );

@@ -4,14 +4,16 @@
 
 // Two passes: the opaque faces (alpha 1) with depth writes, then the see-through ones blended on
 // top, so marked faces inside the part (an undercut) show through the faces in front of them.
+// The shading of each vertex runs from its floor `f` (a face seen edge-on) to 1 (a face seen
+// square on).
 const VS = `
-attribute vec3 p; attribute vec3 n; attribute vec4 c;
+attribute vec3 p; attribute vec3 n; attribute vec4 c; attribute float f;
 uniform mat4 mvp; uniform mat4 mv;
 varying vec4 vc; varying float lit;
 void main() {
   gl_Position = mvp * vec4(p, 1.0);
   vec3 vn = normalize((mv * vec4(n, 0.0)).xyz);
-  lit = 0.3 + 0.7 * abs(vn.z);
+  lit = f + (1.0 - f) * abs(vn.z);
   vc = c;
 }`;
 const FS = `
@@ -24,18 +26,47 @@ void main() {
 }`;
 const SEE_THROUGH = 0.25;
 
-// The severity colours of the SVG picture (docs/machinability.md): unsafe reddish purple, will
-// fail vermillion, costly orange, note blue; the chosen finding is yellow.
+// The colours come from the CSS variables of the theme (style.css, CamCraftLabs#270), the same
+// variables as the legend: unsafe reddish purple, will fail vermillion, costly orange, note sky
+// blue; the chosen finding is yellow. These are the light-theme values, used when a variable is
+// missing.
 export const COLOURS = {
-  base: [0.74, 0.76, 0.8],
-  unsafe: [0.8, 0.475, 0.655],
-  will_fail: [0.835, 0.369, 0.0],
-  costly: [0.902, 0.624, 0.0],
-  note: [0.0, 0.447, 0.698],
-  selected: [0.941, 0.894, 0.259],
-  dim: [0.5, 0.52, 0.55],
+  base: "#bdc2cc",
+  unsafe: "#e08fbf",
+  will_fail: "#ef7b45",
+  costly: "#e69f00",
+  note: "#56b4e9",
+  selected: "#f0e442",
+  dim: "#80858c",
 };
+const VARS = {
+  base: "--view-face",
+  unsafe: "--sev-unsafe",
+  will_fail: "--sev-will-fail",
+  costly: "--sev-costly",
+  note: "--sev-note",
+  selected: "--sev-chosen",
+  dim: "--view-dim",
+};
+// Marked faces are never shaded darker than this, so their colour keeps 3:1 against the view
+// background (theme.mjs checks it); the other faces shade from FLOOR_BASE.
+export const FLOOR_MARKED = 0.8;
+const FLOOR_BASE = 0.45;
 const RANK = { note: 1, costly: 2, will_fail: 3, unsafe: 4 };
+
+// "#rrggbb" -> [r, g, b] in 0..1; null for anything else.
+function rgb(hex) {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex.trim());
+  return m ? [1, 2, 3].map((i) => Number.parseInt(m[i], 16) / 255) : null;
+}
+
+// The colours of the theme now in force, as [r, g, b] in 0..1.
+function palette(element) {
+  const style = getComputedStyle(element);
+  const out = {};
+  for (const [k, v] of Object.entries(VARS)) out[k] = rgb(style.getPropertyValue(v)) ?? rgb(COLOURS[k]);
+  return out;
+}
 
 function mul(a, b) {
   const o = new Float32Array(16);
@@ -91,15 +122,22 @@ export function createView(canvas) {
   gl.attachShader(prog, shader(gl, gl.FRAGMENT_SHADER, FS));
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) ?? "link");
-  const loc = { p: gl.getAttribLocation(prog, "p"), n: gl.getAttribLocation(prog, "n"), c: gl.getAttribLocation(prog, "c") };
+  const SIZE = { p: 3, n: 3, c: 4, f: 1 };
+  const loc = {};
+  const buf = {};
+  for (const k of Object.keys(SIZE)) {
+    loc[k] = gl.getAttribLocation(prog, k);
+    buf[k] = gl.createBuffer();
+  }
   const mvpLoc = gl.getUniformLocation(prog, "mvp");
   const mvLoc = gl.getUniformLocation(prog, "mv");
   const seeLoc = gl.getUniformLocation(prog, "seeThrough");
-  const buf = { p: gl.createBuffer(), n: gl.createBuffer(), c: gl.createBuffer() };
 
   let count = 0;
   let faceOf = new Int32Array(0); // the face id of each vertex
-  let base = new Map(); // face id -> colour without a selection
+  let worst = new Map(); // face id -> the worst severity on it
+  let shown = null; // the face ids of the chosen finding, or null
+  let colours = palette(canvas);
   let centre = [0, 0, 0];
   let size = 1;
   const cam = { azim: -0.6, elev: 0.5, zoom: 1 };
@@ -131,10 +169,10 @@ export function createView(canvas) {
     gl.enable(gl.DEPTH_TEST);
     gl.uniformMatrix4fv(mvpLoc, false, mvp);
     gl.uniformMatrix4fv(mvLoc, false, mv);
-    for (const k of ["p", "n", "c"]) {
+    for (const [k, n] of Object.entries(SIZE)) {
       gl.bindBuffer(gl.ARRAY_BUFFER, buf[k]);
       gl.enableVertexAttribArray(loc[k]);
-      gl.vertexAttribPointer(loc[k], k === "c" ? 4 : 3, gl.FLOAT, false, 0, 0);
+      gl.vertexAttribPointer(loc[k], n, gl.FLOAT, false, 0, 0);
     }
     gl.disable(gl.BLEND);
     gl.depthMask(true);
@@ -151,15 +189,22 @@ export function createView(canvas) {
     canvas.dataset.glError = String(gl.getError());
   }
 
-  // colourOf(face id) -> [r, g, b] or [r, g, b, alpha].
+  // colourOf(face id) -> {c: [r, g, b], a: alpha, f: shading floor}.
   function paint(colourOf) {
     const col = new Float32Array(count * 4);
+    const floor = new Float32Array(count);
     for (let i = 0; i < count; i++) {
-      const c = colourOf(faceOf[i]);
-      col.set([c[0], c[1], c[2], c[3] ?? 1], i * 4);
+      const { c, a, f } = colourOf(faceOf[i]);
+      col.set([c[0], c[1], c[2], a], i * 4);
+      floor[i] = f;
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, buf.c);
     gl.bufferData(gl.ARRAY_BUFFER, col, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf.f);
+    gl.bufferData(gl.ARRAY_BUFFER, floor, gl.STATIC_DRAW);
+    // For the theme test: the colours and the floor of the marked faces now drawn.
+    canvas.dataset.palette = JSON.stringify(colours);
+    canvas.dataset.floor = String(FLOOR_MARKED);
     draw();
   }
 
@@ -198,12 +243,11 @@ export function createView(canvas) {
     gl.bindBuffer(gl.ARRAY_BUFFER, buf.n);
     gl.bufferData(gl.ARRAY_BUFFER, nor, gl.STATIC_DRAW);
     // Each marked face takes the colour of its worst finding.
-    const worst = new Map();
+    worst = new Map();
     marks.forEach((m, i) => {
       const sev = findings[i]?.severity ?? "note";
       for (const id of m.faces) if ((RANK[sev] ?? 0) > (RANK[worst.get(id)] ?? 0)) worst.set(id, sev);
     });
-    base = new Map([...worst].map(([id, sev]) => [id, COLOURS[sev] ?? COLOURS.note]));
     highlight(null);
   }
 
@@ -211,10 +255,21 @@ export function createView(canvas) {
   // are see-through while any face is marked.
   function highlight(ids) {
     const set = ids ? new Set(ids) : null;
+    shown = set;
     canvas.dataset.selected = String(set ? set.size : 0);
-    const other = (set ? set.size : base.size) > 0 ? [...COLOURS.base, SEE_THROUGH] : COLOURS.base;
-    if (!set) return paint((id) => base.get(id) ?? other);
-    paint((id) => (set.has(id) ? COLOURS.selected : [...COLOURS.dim, SEE_THROUGH]));
+    const marked = (c) => ({ c, a: 1, f: FLOOR_MARKED });
+    if (set) {
+      const dim = { c: colours.dim, a: SEE_THROUGH, f: FLOOR_BASE };
+      return paint((id) => (set.has(id) ? marked(colours.selected) : dim));
+    }
+    const other = { c: colours.base, a: worst.size > 0 ? SEE_THROUGH : 1, f: FLOOR_BASE };
+    paint((id) => (worst.has(id) ? marked(colours[worst.get(id)] ?? colours.note) : other));
+  }
+
+  // The theme changed: take its colours and draw again, with the same finding chosen.
+  function refresh() {
+    colours = palette(canvas);
+    if (count) highlight(shown ? [...shown] : null);
   }
 
   let drag = null;
@@ -245,6 +300,7 @@ export function createView(canvas) {
     draw();
   });
   window.addEventListener("resize", draw);
+  window.addEventListener("themechange", refresh);
 
-  return { setPart, highlight, draw };
+  return { setPart, highlight, draw, refresh };
 }

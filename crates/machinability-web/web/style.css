@@ -1,14 +1,127 @@
-/* Plain styles for machinability web (CamCraftLabs#97). No external fonts, images or scripts. */
-body { font: 16px/1.5 system-ui, sans-serif; margin: 0; color: #1b1b1b; background: #fafafa; }
+/* Plain styles for machinability web (CamCraftLabs#97). No external fonts, images or scripts.
+   Light and dark theme (CamCraftLabs#270): every colour is a variable below. The light set is the
+   default; the dark set applies when the system asks for dark (prefers-color-scheme) and the
+   header toggle has not chosen Light, or when the toggle chose Dark (data-theme, see theme.js).
+   Text pairs meet WCAG AA (4.5:1, as CamCraftLabs#270 asks); the severity colours of the 3D view keep 3:1 against the
+   view background in both sets, also at the darkest shading (theme.mjs checks both). */
+:root {
+  color-scheme: light;
+  --bg: #fafafa;
+  --text: #1b1b1b;
+  --muted: #555555;
+  --card: #ffffff;
+  --border: #bbbbbb;
+  --link: #1a4fc4;
+  --accent: #2a5bd7;
+  --privacy-bg: #e8f3e8;
+  --privacy-border: #2f7d32;
+  --drop-border: #767676;
+  --drop-over-bg: #eef3ff;
+  --overlay-bg: rgba(238, 243, 255, 0.85);
+  --field-bg: #ffffff;
+  --field-text: #1b1b1b;
+  --field-border: #767676;
+  --button-bg: #eceef1;
+  --button-text: #1b1b1b;
+  --pressed-bg: #1a4fc4;
+  --pressed-text: #ffffff;
+  --gone: #1b6e20;
+  --chosen-ring: #9a8700;
+  /* The 3D view and the pictures. The view is dark in both themes: the chosen-finding yellow
+     cannot keep 3:1 against a light background. Severity colours: the Okabe-Ito hues (orange,
+     yellow and sky blue as published; reddish purple and vermillion one step lighter). */
+  --view-bg: #2b3038;
+  --view-border: #bbbbbb;
+  --view-face: #bdc2cc;
+  --view-dim: #80858c;
+  --sev-unsafe: #e08fbf;
+  --sev-will-fail: #ef7b45;
+  --sev-costly: #e69f00;
+  --sev-note: #56b4e9;
+  --sev-chosen: #f0e442;
+  --pic-bg: #ffffff;
+  --pic-line: #555555;
+}
+/* The dark set, twice: for Auto under a dark system setting, and for the Dark choice. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #161616;
+    --text: #e6e6e6;
+    --muted: #aaaaaa;
+    --card: #1f1f1f;
+    --border: #555555;
+    --link: #8ab4ff;
+    --accent: #8ab4ff;
+    --privacy-bg: #1c2e1d;
+    --privacy-border: #4caf50;
+    --drop-border: #888888;
+    --drop-over-bg: #1c2438;
+    --overlay-bg: rgba(28, 36, 56, 0.85);
+    --field-bg: #222222;
+    --field-text: #e6e6e6;
+    --field-border: #888888;
+    --button-bg: #2c2f33;
+    --button-text: #e6e6e6;
+    --pressed-bg: #8ab4ff;
+    --pressed-text: #111111;
+    --gone: #7fd08a;
+    --chosen-ring: #f0e442;
+    --view-bg: #15171a;
+    --view-border: #444444;
+    --pic-bg: #1f1f1f;
+    --pic-line: #aaaaaa;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #161616;
+  --text: #e6e6e6;
+  --muted: #aaaaaa;
+  --card: #1f1f1f;
+  --border: #555555;
+  --link: #8ab4ff;
+  --accent: #8ab4ff;
+  --privacy-bg: #1c2e1d;
+  --privacy-border: #4caf50;
+  --drop-border: #888888;
+  --drop-over-bg: #1c2438;
+  --overlay-bg: rgba(28, 36, 56, 0.85);
+  --field-bg: #222222;
+  --field-text: #e6e6e6;
+  --field-border: #888888;
+  --button-bg: #2c2f33;
+  --button-text: #e6e6e6;
+  --pressed-bg: #8ab4ff;
+  --pressed-text: #111111;
+  --gone: #7fd08a;
+  --chosen-ring: #f0e442;
+  --view-bg: #15171a;
+  --view-border: #444444;
+  --pic-bg: #1f1f1f;
+  --pic-line: #aaaaaa;
+}
+
+body { font: 16px/1.5 system-ui, sans-serif; margin: 0; color: var(--text); background: var(--bg); }
 main { max-width: 56rem; margin: 0 auto; padding: 1rem; }
+a { color: var(--link); }
+header.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
 h1 { margin-bottom: 0.25rem; }
+#theme { display: flex; gap: 0; font-size: 0.85rem; }
+#theme button { padding: 0.15rem 0.6rem; border-radius: 0; }
+#theme button:first-child { border-radius: 4px 0 0 4px; }
+#theme button:last-child { border-radius: 0 4px 4px 0; }
+#theme button + button { border-left-width: 0; }
+#theme button[aria-pressed="true"] { background: var(--pressed-bg); color: var(--pressed-text); border-color: var(--pressed-bg); }
 .lead { margin-top: 0; }
-.privacy { background: #e8f3e8; border-left: 4px solid #2f7d32; padding: 0.5rem 0.75rem; }
+.privacy { background: var(--privacy-bg); border-left: 4px solid var(--privacy-border); padding: 0.5rem 0.75rem; }
 label { display: block; font-weight: 600; margin: 0.75rem 0 0.25rem; }
-select, input, button { font: inherit; }
+select, input, button, textarea { font: inherit; }
+select, input, textarea { background: var(--field-bg); color: var(--field-text); border: 1px solid var(--field-border); border-radius: 3px; }
+::placeholder { color: var(--muted); opacity: 1; }
 select, input[type="text"] { max-width: 100%; }
-.drop { border: 2px dashed #888; border-radius: 6px; padding: 0.75rem; margin-top: 0.75rem; }
-.drop.over { background: #eef3ff; border-color: #2a5bd7; }
+.drop { border: 2px dashed var(--drop-border); border-radius: 6px; padding: 0.75rem; margin-top: 0.75rem; }
+.drop.over { background: var(--drop-over-bg); border-color: var(--accent); }
 .drop label { margin-top: 0; }
 /* While a file is dragged over the page, the whole page is the drop area (CamCraftLabs#260). The
    frame lets every event through to the page below it. */
@@ -16,50 +129,48 @@ body.dragging::after {
   content: "Drop the STEP file anywhere to check it";
   position: fixed; inset: 0; z-index: 10; pointer-events: none;
   display: flex; align-items: center; justify-content: center;
-  font-size: 1.5rem; font-weight: 700; color: #2a5bd7;
-  background: rgba(238, 243, 255, 0.85); border: 4px dashed #2a5bd7;
+  font-size: 1.5rem; font-weight: 700; color: var(--accent);
+  background: var(--overlay-bg); border: 4px dashed var(--accent);
 }
 .buttons { margin-top: 0.75rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
-button { padding: 0.4rem 0.9rem; cursor: pointer; }
+button { padding: 0.4rem 0.9rem; cursor: pointer; background: var(--button-bg); color: var(--button-text); border: 1px solid var(--field-border); border-radius: 4px; }
+button:disabled { cursor: default; opacity: 0.6; }
 .score .value { font-size: 1.6rem; font-weight: 700; }
 .score p { margin: 0.25rem 0; }
 table { border-collapse: collapse; margin-top: 0.5rem; }
-th, td { border: 1px solid #ccc; padding: 0.2rem 0.6rem; text-align: left; }
-canvas#view { width: 100%; height: 26rem; display: block; background: #eef0f3; border: 1px solid #ccc; border-radius: 4px; touch-action: none; cursor: grab; }
+th, td { border: 1px solid var(--border); padding: 0.2rem 0.6rem; text-align: left; }
+canvas#view { width: 100%; height: 26rem; display: block; background: var(--view-bg); border: 1px solid var(--view-border); border-radius: 4px; touch-action: none; cursor: grab; }
 .legend { font-size: 0.9rem; }
-.sw { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 2px; vertical-align: -0.1rem; margin: 0 0.25rem 0 0.6rem; }
-.sw.unsafe { background: #cc79a7; }
-.sw.will_fail { background: #d55e00; }
-.sw.costly { background: #e69f00; }
-.sw.note { background: #0072b2; }
-.sw.selected { background: #f0e442; }
-.hint { font-size: 0.9rem; color: #555; }
+.sw { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 2px; vertical-align: -0.1rem; margin: 0 0.25rem 0 0.6rem; border: 1px solid var(--view-bg); }
+.sw.unsafe { background: var(--sev-unsafe); }
+.sw.will_fail { background: var(--sev-will-fail); }
+.sw.costly { background: var(--sev-costly); }
+.sw.note { background: var(--sev-note); }
+.sw.selected { background: var(--sev-chosen); }
+.hint { font-size: 0.9rem; color: var(--muted); }
 #findings { padding-left: 0; list-style: none; }
-.finding { background: #fff; border: 1px solid #ccc; border-left-width: 6px; border-radius: 4px; padding: 0.5rem 0.75rem; margin: 0.75rem 0; cursor: pointer; }
-.finding.unsafe { border-left-color: #cc79a7; }
-.finding.will_fail { border-left-color: #d55e00; }
-.finding.costly { border-left-color: #e69f00; }
-.finding.note { border-left-color: #0072b2; }
-.finding.chosen { outline: 3px solid #f0e442; }
+.finding { background: var(--card); border: 1px solid var(--border); border-left-width: 6px; border-radius: 4px; padding: 0.5rem 0.75rem; margin: 0.75rem 0; cursor: pointer; }
+.finding.unsafe { border-left-color: var(--sev-unsafe); }
+.finding.will_fail { border-left-color: var(--sev-will-fail); }
+.finding.costly { border-left-color: var(--sev-costly); }
+.finding.note { border-left-color: var(--sev-note); }
+.finding.chosen { outline: 3px solid var(--chosen-ring); }
 .head span { margin-right: 0.6rem; }
 .head .sev { font-weight: 700; }
 .head .rule { font-family: ui-monospace, monospace; font-size: 0.9rem; }
 .finding p { margin: 0.35rem 0; }
 .finding .why, .finding .fix, .finding .cite, .finding .measure, .finding .where { font-size: 0.92rem; }
 .finding .fixes { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+/* Pictures in a finding card (CamCraftLabs#269) follow the theme: drawings use currentColor or
+   the classes pic-paper, pic-ink and pic-line; a drawing on white paper with near-black ink
+   (#ffffff, #222222, #555555) is mapped too. CSS wins over SVG presentation attributes. */
+.finding svg, svg.pic { color: var(--text); }
+.finding svg .pic-paper, .finding svg [fill="#ffffff"]:not(.mv-num), svg.pic .pic-paper, svg.pic [fill="#ffffff"]:not(.mv-num) { fill: var(--pic-bg); }
+.finding svg .pic-ink, .finding svg [fill="#222222"], svg.pic .pic-ink, svg.pic [fill="#222222"] { fill: var(--text); }
+.finding svg [stroke="#222222"], svg.pic [stroke="#222222"] { stroke: var(--text); }
+.finding svg .pic-line, .finding svg [stroke="#555555"], svg.pic .pic-line, svg.pic [stroke="#555555"] { stroke: var(--pic-line); }
+.finding svg .mv-bg, svg.pic .mv-bg { fill: var(--pic-bg); }
+.finding svg .mv-ring, svg.pic .mv-ring { stroke: var(--pic-bg); }
 #fix label { display: block; margin-top: 0.5rem; }
-#fix-lines .gone { color: #1b6e20; }
-footer { border-top: 1px solid #ccc; margin-top: 2rem; font-size: 0.9rem; color: #444; }
-@media (prefers-color-scheme: dark) {
-  body { background: #161616; color: #e6e6e6; }
-  .finding { background: #1f1f1f; border-color: #444; }
-  canvas#view { background: #24272b; border-color: #444; }
-  th, td { border-color: #444; }
-  .privacy { background: #1c2e1d; }
-  .hint { color: #aaa; }
-  #fix-lines .gone { color: #7fd08a; }
-  footer { color: #bbb; border-color: #444; }
-  .drop.over { background: #1c2438; }
-  body.dragging::after { background: rgba(28, 36, 56, 0.85); color: #8ab4ff; border-color: #8ab4ff; }
-  a { color: #8ab4ff; }
-}
+#fix-lines .gone { color: var(--gone); }
+footer { border-top: 1px solid var(--border); margin-top: 2rem; font-size: 0.9rem; color: var(--muted); }

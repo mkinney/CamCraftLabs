@@ -46,6 +46,10 @@ jobs:
         run: node crates/machinability-web/web/test.mjs target/machinability-web target/release/machinability
       - name: Smoke test the page in headless Chrome
         run: node crates/machinability-web/web/smoke.mjs target/machinability-web
+      - name: Light and dark theme in headless Chrome (the page and the static render --page)
+        run: |
+          target/release/machinability render data/machinability/parts/undercut.brep.json --page > target/theme-static.html
+          node crates/machinability-web/web/theme-test.mjs target/machinability-web --static target/theme-static.html
       - uses: actions/upload-artifact@v4
         with:
           name: machinability-web

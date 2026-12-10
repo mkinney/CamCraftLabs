@@ -6,11 +6,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <title>machinability: how easy is a part to mill? Check a STEP file in your browser</title>
+<meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
 </head>
 <body>
 <main>
+<header class="top">
 <h1>machinability</h1>
+<div id="theme" role="group" aria-label="Colour theme">
+<button type="button" value="auto" aria-pressed="true" title="Follow the system setting">Auto</button>
+<button type="button" value="light" aria-pressed="false">Light</button>
+<button type="button" value="dark" aria-pressed="false">Dark</button>
+</div>
+</header>
 <p class="lead">Drop a STEP file of a part. The page rates how easy the part is to make on a 3-axis mill, lists each problem with the reason, its source and possible fixes, and marks the faces in a 3D view.</p>
 <p class="privacy"><strong>Your file stays on your computer.</strong> The STEP reader and the checks run in this page as WebAssembly. Nothing is uploaded, and the page has no tracking and no cookies.</p>
 

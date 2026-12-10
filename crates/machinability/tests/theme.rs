@@ -1,0 +1,111 @@
+//! Light and dark theme of the static page and the picture (CamCraftLabs#270): the page follows
+//! `prefers-color-scheme` only (no script, no toggle), every colour of its style is a variable or a
+//! severity colour, its text pairs keep 4.5:1 in both sets, the picture background and dot rings
+//! carry the theme classes, and each dot number keeps 4.5:1 against its dot. The browser half (the
+//! page drawn light and dark in headless Chrome) is crates/machinability-web/web/theme-test.mjs.
+
+mod common;
+
+use common::data;
+use findings::Severity;
+use machinability::render::{View, colour, number_colour, svg};
+use machinability::{Settings, analyze_with_brep, page};
+
+/// Contrast ratio of two sRGB colours: (L1 + 0.05) / (L2 + 0.05) of the relative luminances.
+fn ratio(a: (u8, u8, u8), b: (u8, u8, u8)) -> f64 {
+    let lin = |c: u8| {
+        let c = f64::from(c) / 255.0;
+        if c <= 0.04045 {
+            c / 12.92
+        } else {
+            ((c + 0.055) / 1.055).powf(2.4)
+        }
+    };
+    let lum = |(r, g, b): (u8, u8, u8)| 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+    let (x, y) = (lum(a), lum(b));
+    (x.max(y) + 0.05) / (x.min(y) + 0.05)
+}
+
+fn rgb(hex: &str) -> (u8, u8, u8) {
+    let h = |i: usize| u8::from_str_radix(&hex[i..i + 2], 16).expect("hex");
+    (h(1), h(3), h(5))
+}
+
+/// The value of `--name` in the first `{...}` block of `css` that starts at `from`.
+fn var(css: &str, from: &str, name: &str) -> String {
+    let block = &css[css.find(from).expect(from)..];
+    let block = &block[..block.find('}').expect("block end")];
+    let at = block.find(&format!("--{name}:")).expect(name) + name.len() + 3;
+    block[at..at + 7].to_string()
+}
+
+const ALL: [Severity; 4] = [
+    Severity::Unsafe,
+    Severity::WillFail,
+    Severity::Costly,
+    Severity::Note,
+];
+
+#[test]
+fn dot_numbers_keep_4_5_to_1_against_their_dot() {
+    for s in ALL {
+        let r = ratio(number_colour(s), colour(s));
+        assert!(r >= 4.5, "{s:?}: {r:.2}");
+    }
+}
+
+#[test]
+fn the_page_text_keeps_4_5_to_1_in_the_light_and_the_dark_set() {
+    let css = page::css();
+    for (set, from) in [
+        ("light", ":root{"),
+        ("dark", "(prefers-color-scheme:dark){:root{"),
+    ] {
+        let bg = rgb(&var(&css, from, "bg"));
+        for name in ["text", "muted"] {
+            let r = ratio(rgb(&var(&css, from, name)), bg);
+            assert!(r >= 4.5, "{set}: --{name} on --bg is {r:.2}");
+        }
+    }
+    // The finding badges: the number on its severity colour, the same in both sets.
+    for s in ALL {
+        assert!(css.contains(&format!(
+            "background:{};color:{}",
+            machinability::render::hex(colour(s)),
+            machinability::render::hex(number_colour(s))
+        )));
+    }
+}
+
+#[test]
+fn the_page_follows_the_system_setting_only() {
+    let (b, a) = analyze_with_brep(&data("parts/undercut.brep.json"), &Settings::default())
+        .expect("analysis");
+    let p = page::html(&b, &a);
+    assert!(p.contains("@media (prefers-color-scheme:dark)"));
+    assert!(p.contains(r#"<meta name="color-scheme" content="light dark">"#));
+    assert!(!p.contains("<script") && !p.contains("data-theme") && !p.contains("localStorage"));
+    // No colour in a style attribute: every colour comes from the style sheet.
+    assert!(!p.contains("style=\""), "a style attribute is left");
+    // Body, text, borders and the picture background are variables.
+    for rule in [
+        "color:var(--text);background:var(--bg)",
+        ".mv-bg{fill:var(--pic-bg)}",
+        ".mv-ring{stroke:var(--pic-bg)}",
+    ] {
+        assert!(p.contains(rule), "{rule}");
+    }
+}
+
+#[test]
+fn the_picture_carries_the_theme_classes() {
+    let (b, a) = analyze_with_brep(&data("parts/undercut.brep.json"), &Settings::default())
+        .expect("analysis");
+    let s = svg(&b, &a, View::Iso);
+    assert_eq!(s.matches(r#"<rect class="mv-bg""#).count(), 1);
+    let n = a.report.findings.len();
+    assert_eq!(s.matches(r#"class="mv-ring""#).count(), n);
+    assert_eq!(s.matches(r#"<text class="mv-num""#).count(), n);
+    // Alone (no page style), the picture is still on white.
+    assert!(s.contains(r##"class="mv-bg" width="640" height="440" fill="#ffffff""##));
+}
