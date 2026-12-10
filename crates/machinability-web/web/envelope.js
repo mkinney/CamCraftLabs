@@ -59,23 +59,28 @@ export function layout(row, width) {
   return { travelW: row.travel * scale, segments, scale };
 }
 
-const SVG = "http://www.w3.org/2000/svg";
-function node(tag, attrs, text) {
-  const n = document.createElementNS(SVG, tag);
-  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
-  if (text !== undefined) n.textContent = text;
-  return n;
+// The page holds an empty <svg class="envelope"> in the holder (index.html): the HTML parser gives it
+// the SVG namespace, and every drawn element takes that namespace from it.
+function maker(ns) {
+  return (tag, attrs, text) => {
+    const n = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    if (text !== undefined) n.textContent = text;
+    return n;
+  };
 }
 
-// Draws the envelope into `holder` (an element), or empties it when `e` is null.
+// Draws the envelope into the <svg> of `holder`, or empties it and hides the holder when `e` is null.
 export function drawEnvelope(holder, e) {
-  holder.replaceChildren();
+  const svg = holder.querySelector("svg");
+  svg.replaceChildren();
   holder.hidden = !e;
   if (!e) return;
+  const node = maker(svg.namespaceURI);
   const rows = envelopeRows(e);
   const W = 640, BAR = 18, ROW = 50, PAD = 8;
   const inner = W - 2 * PAD;
-  const svg = node("svg", { viewBox: `0 0 ${W} ${rows.length * ROW + 24}`, role: "img", class: "envelope" });
+  svg.setAttribute("viewBox", `0 0 ${W} ${rows.length * ROW + 24}`);
   svg.append(node("title", {}, `The part in the machine travel: ${rows.map((r) => r.label).join("; ")}`));
   rows.forEach((row, i) => {
     const y = i * ROW + 22;
@@ -96,5 +101,4 @@ export function drawEnvelope(holder, e) {
     node("text", { x: PAD, y: rows.length * ROW + 18, "font-size": 11, fill: "currentColor" },
       `Box: the travel. Dashed line: ${pct(e.threshold)}, past which points come off. ${e.turned ? "The part is turned a quarter turn on the table." : ""}`),
   );
-  holder.append(svg);
 }
