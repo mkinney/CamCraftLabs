@@ -1,0 +1,39 @@
+// review-card render job (CamCraftLabs#183): CamCraft's own headless render of
+// one catalog case, after each operation. collect.sh writes @PROJECT@ (the
+// <case>.camproj that build.camscript saved) and runs this with the same
+// camcraft-cli, from the case directory:
+//   camcraft-cli script review-card-render.camscript
+//
+// The picture is the MCP tool `render_stock` (CamCraft #182) through
+// `cam.call`: the program's simulated stock, painted by deviation class. It
+// renders the whole program, so the stock after operation i is rendered with
+// the operations after i deleted, last first. Each line it logs starts with
+// "review-card-render <i> " (i: the operation's index in program order):
+//   op <key>          the operation's key
+//   params <json>     its get_job entry (what the card compares besides the picture)
+//   png <base64>      the PNG, or
+//   refused <text>    render_stock's refusal on one line
+// and its last line is "review-card-render done". A refusal caught here still
+// makes camcraft-cli exit 1 (the run's errors list keeps it), so collect.sh
+// reads that line, not the exit status, to tell a full run from a stop.
+//
+// Our own job script over CamCraft's public script verbs (cam.load,
+// cam.generate, cam.call, cam.log).
+
+var loaded = cam.load("@PROJECT@");
+cam.generate();
+var job = cam.call("get_job", {});
+var ops = loaded.operations;
+for (var i = ops.length - 1; i >= 0; i--) {
+  var tag = "review-card-render " + i + " ";
+  cam.log(tag + "op " + ops[i].key);
+  cam.log(tag + "params " + JSON.stringify(job.operations[i]));
+  try {
+    var r = cam.call("render_stock", { width: 640, height: 480, view: "iso" });
+    cam.log(tag + "png " + r._png_base64);
+  } catch (e) {
+    cam.log(tag + "refused " + String(e).replace(/\s+/g, " "));
+  }
+  cam.call("delete_operation", { name: ops[i].key });
+}
+cam.log("review-card-render done");

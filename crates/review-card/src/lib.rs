@@ -15,6 +15,7 @@ pub mod clcheck;
 pub mod collaborators;
 pub mod diff;
 pub mod plot;
+pub mod render;
 pub mod reviews;
 pub mod stored;
 
@@ -149,6 +150,7 @@ pub fn build(inp: &Inputs) -> Result<(Card, Vec<(String, String)>), String> {
         pictures: card::Pictures {
             status: if pic_files.is_empty() { "none" } else { "text" }.to_string(),
             files: pic_files,
+            notes: Vec::new(),
         },
     };
     Ok((card, diffs))

@@ -5,12 +5,14 @@
 //!       [--collaborators FILE] [--pr-diff FILE] [--issues FILE]
 //!       [--clcheck-report FILE]
 //!   review-card show CARD-DIR
+//! The base and head directories may carry `renders/` (collect.sh with
+//! COLLECT_RENDER=1): the card then gets the PNG pairs (CamCraftLabs#183).
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use nc_lint::lane::{Families, load_rule_sets};
-use review_card::{Inputs, build, card, card_dir, is_full_sha, read, stored, write};
+use review_card::{Inputs, build, card, card_dir, is_full_sha, read, render, stored, write};
 
 const USAGE: &str = "usage: review-card build --pr N --head SHA --base SHA --base-dir D --head-dir D --out DIR [--pr-json FILE] [--families FILE --rules DIR] [--formula-findings FILE] [--formula-findings-base FILE] [--collaborators FILE] [--pr-diff FILE] [--issues FILE] [--clcheck-report FILE] [--force]\n       review-card show CARD-DIR";
 
@@ -96,8 +98,14 @@ fn build_cmd(a: &Args) -> Result<String, String> {
     if dir.join("card.json").exists() && !a.force {
         return Ok(format!("cached: {}\n", dir.display()));
     }
-    let base_tree = card::read_tree(Path::new(a.need("base-dir")?))?;
-    let head_tree = card::read_tree(Path::new(a.need("head-dir")?))?;
+    let (base_dir, head_dir) = (
+        Path::new(a.need("base-dir")?),
+        Path::new(a.need("head-dir")?),
+    );
+    let base_tree = card::read_tree(base_dir)?;
+    let head_tree = card::read_tree(head_dir)?;
+    // CamCraft's own render of each side (CamCraftLabs#183), when collect.sh made one.
+    let (base_renders, head_renders) = (render::read(base_dir)?, render::read(head_dir)?);
     let pr_json = a
         .get("pr-json")
         .map(|p| std::fs::read_to_string(p).map_err(|e| format!("{p}: {e}")))
@@ -136,7 +144,7 @@ fn build_cmd(a: &Args) -> Result<String, String> {
         collaborators: collaborators_text.as_deref(),
         issues: issues.as_deref(),
     })?;
-    let (c, mut diffs) = build(&Inputs {
+    let (mut c, mut diffs) = build(&Inputs {
         pr,
         head,
         base: a.need("base")?,
@@ -150,6 +158,8 @@ fn build_cmd(a: &Args) -> Result<String, String> {
         clcheck_report: clcheck_report.as_deref(),
     })?;
     diffs.extend(kept);
+    let images = render::attach(&mut c, &base_renders, &head_renders);
+    render::write(&dir, &images)?;
     write(&dir, &c, &diffs)?;
     Ok(format!("{}\n{}", dir.display(), summary(&c)))
 }
@@ -170,6 +180,15 @@ pub fn summary(c: &card::Card) -> String {
             "  {:?} {} (+{} -{})\n",
             o.status, o.path, o.added, o.removed
         ));
+    }
+    let images = c
+        .pictures
+        .files
+        .iter()
+        .filter(|f| f.ends_with(".png"))
+        .count();
+    if images > 0 {
+        s.push_str(&format!("  pictures: {} image pair(s)\n", images / 2));
     }
     for k in &c.checks {
         s.push_str(&format!(
