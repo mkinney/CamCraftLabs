@@ -71,6 +71,16 @@ class CommittedData(unittest.TestCase):
             self.assertEqual(1, len(lines), post)
             self.assertRegex(lines[0], above)
 
+    def test_each_current_row_has_a_handle_and_the_current_post_hash(self):
+        # CamCraftLabs#98, done means item 3: each row has a handle only (no e-mail or
+        # address) and the current post_hash of its .cps file (older rows are marked).
+        rows = sl.load_rows(DATA / "support.toml")
+        self.assertTrue(rows)
+        for r in rows:
+            self.assertRegex(r["tester"], r"^[A-Za-z0-9._-]{1,39}$")
+            if not r.get("older_post"):
+                self.assertEqual(HASH[r["post"]], r["post_hash"], r["notes"][-30:])
+
     @unittest.skipUnless(os.environ.get("CAMCRAFT_CHECKOUT"), "set CAMCRAFT_CHECKOUT to compare with CamCraft")
     def test_post_list_matches_camcraft(self):
         text = gen_posts.render(os.environ["CAMCRAFT_CHECKOUT"], COMMIT)
@@ -117,6 +127,13 @@ class RowRules(unittest.TestCase):
     def test_no_email_in_tester_or_notes(self):
         self.assertEqual(["private-data"], rules([row(tester="a@example.org")]))
         self.assertEqual(["private-data"], rules([row(notes="write to a@example.org")]))
+
+    def test_tester_is_a_handle_only(self):
+        # CamCraftLabs#98: a handle only, no name and no street address.
+        for bad in ("Jane Doe", "12 Main Street", "me, Springfield", "x" * 40, "a#1234"):
+            self.assertEqual(["handle"], rules([row(tester=bad)]), bad)
+        for good in ("mkinney", "jane_doe", "jane.doe", "cnc-owner-2", "x" * 39):
+            self.assertEqual([], rules([row(tester=good)]), good)
 
 
 class Staleness(unittest.TestCase):
