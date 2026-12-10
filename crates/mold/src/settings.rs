@@ -105,9 +105,16 @@ pub fn parse_texture(text: &str) -> Result<(f64, Vec<usize>), String> {
     Ok((depth, faces))
 }
 
-/// `+Z`, `-X` ... or the three components for another direction.
+/// `+Z`, `-X` ... or the three components for another direction. Kept here: machinability's
+/// `label` names the sides in plain words (`top`, `front`) since CamCraftLabs#261, and a pull
+/// direction is an axis.
 pub fn label(d: V) -> String {
-    machinability::settings::label(d)
+    for (k, name) in ["X", "Y", "Z"].iter().enumerate() {
+        if d[k].abs() > 0.9999 {
+            return format!("{}{name}", if d[k] > 0.0 { '+' } else { '-' });
+        }
+    }
+    format!("({:.2}, {:.2}, {:.2})", d[0], d[1], d[2])
 }
 
 /// Height of a point along the pull.

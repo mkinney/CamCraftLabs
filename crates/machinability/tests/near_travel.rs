@@ -57,6 +57,10 @@ fn a_part_at_half_the_travel_gets_no_finding() {
     let e = a.envelope.as_ref().expect("envelope with a travel");
     assert_eq!(e.tight, [false, false, false]);
     assert!(base.envelope.is_none(), "no travel, no envelope");
+    // The summary names the check only when it ran (a travel was given).
+    let title = "part nears the machine travel".to_string();
+    assert!(!base.checks.contains(&title), "{:?}", base.checks);
+    assert!(a.checks.contains(&title), "{:?}", a.checks);
 }
 
 #[test]

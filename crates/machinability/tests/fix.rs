@@ -25,7 +25,20 @@ fn tmp(tag: &str) -> std::path::PathBuf {
     std::env::temp_dir().join(format!("machinability-fix-{}-{tag}", std::process::id()))
 }
 
-/// The analysis of a stored part and its sharp-corner targets with the default radius.
+/// The settings the stored fixed parts were made with (tools/solidcraft-parts/make_fixed.sh,
+/// before CamCraftLabs#261 changed the defaults): a 1 mm tool, so R1.3 fillets, and the six
+/// sides, where slot_plate's thin wall is found.
+fn made_with() -> Settings {
+    Settings {
+        tool_min_radius: 1.0,
+        ..common::six_sides()
+    }
+}
+
+/// The same settings as CLI flags and MCP arguments.
+const MADE_WITH_FLAGS: [&str; 4] = ["--tool-min-radius", "1", "--directions", "6"];
+
+/// The analysis of a stored part and its sharp-corner targets with the radius it was made with.
 fn before(
     name: &str,
 ) -> (
@@ -34,14 +47,14 @@ fn before(
     Vec<fix::Target>,
 ) {
     let b = reader::load(&data(&format!("solidcraft/{name}.brep.json"))).expect("before");
-    let a = analyze(name, &b, &Settings::default()).expect("analyze");
+    let a = analyze(name, &b, &made_with()).expect("analyze");
     let t = fix::targets(&b, &a, SHARP_CORNER, &Pick::All).expect("targets");
     (b, a, t)
 }
 
 #[test]
 fn the_stored_fixed_parts_have_no_sharp_corner_and_grew_by_the_fillets() {
-    let r = fix::default_radius(&Settings::default());
+    let r = fix::default_radius(&made_with());
     for (name, corners, left) in [
         ("sharp_corner", 4, vec![]),
         ("slot_plate", 72, vec!["MACH-THIN-WALL"]),
@@ -49,7 +62,7 @@ fn the_stored_fixed_parts_have_no_sharp_corner_and_grew_by_the_fillets() {
         let (b, a, t) = before(name);
         assert_eq!(t.len(), corners, "{name}");
         let fixed = reader::load(&data(&format!("fixed/{name}.brep.json"))).expect("fixed");
-        let after = analyze(name, &fixed, &Settings::default()).expect("analyze");
+        let after = analyze(name, &fixed, &made_with()).expect("analyze");
         let rules: Vec<&str> = after
             .report
             .findings
@@ -128,6 +141,7 @@ fn the_cli_fixes_a_step_file_and_prints_what_is_gone() {
     let run = std::process::Command::new(env!("CARGO_BIN_EXE_machinability"))
         .args(["fix", &base, "--rule", SHARP_CORNER, "--out"])
         .arg(&out)
+        .args(MADE_WITH_FLAGS)
         .output()
         .expect("run the CLI");
     drop_stubs();
@@ -204,7 +218,7 @@ fn the_mcp_tool_fixes_one_group_and_writes_the_design_too() {
     let list = mcp::handle(r#"{"jsonrpc":"2.0","id":1,"method":"tools/list"}"#).expect("reply");
     let first_sharp = {
         let b = reader::load(&data("solidcraft/slot_plate.brep.json")).expect("load");
-        let a = analyze("p", &b, &Settings::default()).expect("analyze");
+        let a = analyze("p", &b, &made_with()).expect("analyze");
         a.report
             .findings
             .iter()
@@ -213,7 +227,8 @@ fn the_mcp_tool_fixes_one_group_and_writes_the_design_too() {
             + 1
     };
     let call = json!({"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"apply_fix","arguments":{
-        "path": base, "rule": SHARP_CORNER, "like": first_sharp, "out": out, "save": design
+        "path": base, "rule": SHARP_CORNER, "like": first_sharp, "out": out, "save": design,
+        "tool_min_radius": 1.0, "directions": "6"
     }}});
     let reply: Value =
         serde_json::from_str(&mcp::handle(&call.to_string()).expect("reply")).expect("json");
@@ -343,7 +358,7 @@ fn solidcraft_fixes_the_designs_and_a_step_file() {
         "{}/../../tools/solidcraft-parts/designs",
         env!("CARGO_MANIFEST_DIR")
     );
-    let s = Settings::default();
+    let s = made_with();
     for name in ["sharp_corner", "slot_plate"] {
         for path in [
             format!("{designs}/{name}.sc"),
