@@ -8,7 +8,7 @@ use crate::settings::Settings;
 /// The end of the summary. The page links "the notes below" to its notes on what is not checked.
 pub const NOT_CHECKED: &str = "Not checked: see the notes below.";
 
-/// The titles of the rules that ran, in the order of the rules table, in lower case. The stock,
+/// The titles of the rules that ran, in rule-id order (the rules are a `BTreeMap`), in lower case. The stock,
 /// travel and thread rules run only when the stock, the travel or a thread is given.
 pub fn checks(rules: &Rules, s: &Settings) -> Vec<String> {
     rules

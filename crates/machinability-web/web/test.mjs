@@ -134,7 +134,12 @@ test("the smallest tool radius defaults to 3 mm and lists common tools", async (
 test("a part with no findings gets the CLI's plain summary, linked to the notes", async () => {
   const r = await reader.analyze("clean.step", await readFile(join(parts, "clean.step")));
   assert.equal(r.analysis.report.findings.length, 0);
-  assert.match(r.analysis.summary, /^No problems found: all faces reachable in 1 setup \(top\)\. Checked: sharp inside corner, /);
+  // The checks are listed in rule-id order (Rules.rules is a BTreeMap), so only the start of
+  // the list is pinned, and each check that ran must be named in it.
+  assert.match(r.analysis.summary, /^No problems found: all faces reachable in 1 setup \(top\)\. Checked: /);
+  assert.ok(r.analysis.checks.length > 0);
+  const checked = r.analysis.summary.slice(r.analysis.summary.indexOf("Checked: "));
+  for (const c of r.analysis.checks) assert.ok(checked.includes(c), `${c} not in: ${checked}`);
   assert.match(r.analysis.summary, /Not checked: see the notes below\.$/);
   const text = execFileSync(cli, ["analyze", join(parts, "clean.brep.json")], { encoding: "utf8" });
   assert.ok(text.includes(r.analysis.summary), text);
@@ -143,6 +148,30 @@ test("a part with no findings gets the CLI's plain summary, linked to the notes"
   const app = await readFile(join(dir, "app.js"), "utf8");
   assert.doesNotMatch(app, /No findings\./);
   assert.match(app, /link\.href = "#notes"/);
+});
+
+// "Apply fix" (CamCraftLabs#264) through the glue: the corners are rounded, the check after it
+// has no MACH-SHARP-CORNER, the changed STEP reads again with the same findings, and a fix the
+// page cannot do exactly is refused with a message.
+// The options are those the stored fixed parts were made with (before CamCraftLabs#261 changed
+// the defaults): a 1 mm tool (R1.3 fillets) and the six sides, where slot_plate's thin wall is found.
+test("Apply fix rounds the sharp corners and the changed STEP checks clean", async () => {
+  const options = { tool_min_radius: 1, directions: "6" };
+  for (const [p, corners, left] of [["sharp_corner", 4, []], ["slot_plate", 72, ["MACH-THIN-WALL"]]]) {
+    const bytes = await readFile(join(parts, `${p}.step`));
+    const r = await reader.fix(`${p}.step`, bytes, { rule: "MACH-SHARP-CORNER", options, stamp: "2026-12-10T00:00:00" });
+    assert.equal(r.ok, true, r.error);
+    assert.equal(r.outcome.corners, corners);
+    assert.equal(r.outcome.gone.length, corners);
+    assert.deepEqual(r.analysis.report.findings.map((f) => f.rule_id), left);
+    const again = await reader.analyze(`${p}-fixed.step`, new TextEncoder().encode(r.step), options);
+    assert.equal(again.ok, true, again.error);
+    assert.deepEqual(summary(again.analysis), summary(r.analysis));
+  }
+  const bad = await reader.fix("slot_plate.step", await readFile(join(parts, "slot_plate.step")), { rule: "MACH-SHARP-CORNER", options, radius: 2.5 });
+  assert.equal(bad.ok, false);
+  assert.match(bad.error, /too short/);
+  assert.equal(bad.step, undefined);
 });
 
 test("the page makes no request except to its own files", async () => {

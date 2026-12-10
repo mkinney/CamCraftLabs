@@ -11,6 +11,14 @@ const SEVERITY = { unsafe: "Unsafe", will_fail: "Cannot be made as designed", co
 let reader = null;
 let view = null;
 let current = null; // {name, bytes} of the last file
+let download = null; // the object URL of the last changed STEP
+
+// "Apply fix" (CamCraftLabs#264): the one rule with a fix so far, and the rule's own default
+// radius, 1.3 times the smallest tool radius (src/fixweb.rs, machinability::fix).
+const FIX_RULE = "MACH-SHARP-CORNER";
+const RADIUS_FACTOR = 1.3;
+// Findings of one rule with the same measured value and limit are one problem in many places.
+const groupKey = (f) => `${f.rule_id}|${f.why.measured ?? ""}|${f.why.limit ?? ""}`;
 
 function el(tag, className, text) {
   const e = document.createElement(tag);
@@ -46,7 +54,7 @@ function options() {
   return o;
 }
 
-function renderFinding(f, mark, index) {
+function renderFinding(f, mark, index, groupSize) {
   const li = el("li", `finding ${f.severity}`);
   li.tabIndex = 0;
   const head = el("div", "head");
@@ -60,6 +68,21 @@ function renderFinding(f, mark, index) {
   if (f.no_safe_suggestion) li.append(el("p", "fix", `No safe fix: ${f.no_safe_suggestion}`));
   const faces = mark?.faces ?? [];
   if (faces.length === 0) li.append(el("p", "where", "This finding is about the whole part; it marks no face."));
+  if (f.rule_id === FIX_RULE) {
+    const fixes = el("p", "fixes");
+    const button = (text, pick) => {
+      const b = el("button", "", text);
+      b.type = "button";
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        applyFix(pick);
+      });
+      fixes.append(b);
+    };
+    button("Apply fix: round this corner", { findings: [index + 1] });
+    if (groupSize > 1) button(`Round all ${groupSize} corners like this`, { like: index + 1 });
+    li.append(fixes);
+  }
   const show = () => {
     for (const other of document.querySelectorAll("#findings li.chosen")) other.classList.remove("chosen");
     li.classList.add("chosen");
@@ -105,7 +128,11 @@ function showResult(r) {
   }
   $("deductions").hidden = a.deductions.length === 0;
   const list = $("findings");
-  list.replaceChildren(...a.report.findings.map((f, i) => renderFinding(f, a.marks[i], i)));
+  const groups = {};
+  for (const f of a.report.findings) groups[groupKey(f)] = (groups[groupKey(f)] ?? 0) + 1;
+  list.replaceChildren(...a.report.findings.map((f, i) => renderFinding(f, a.marks[i], i, groups[groupKey(f)])));
+  $("fix").hidden = !a.report.findings.some((f) => f.rule_id === FIX_RULE);
+  $("fix-radius").placeholder = `${(RADIUS_FACTOR * Number($("radius").value)).toFixed(2)} (default)`;
   if (a.report.findings.length === 0) list.append(noFindings(a.summary));
   if (view) {
     $("view-section").hidden = false;
@@ -120,6 +147,8 @@ function clearResult() {
   $("score").hidden = true;
   $("view-section").hidden = true;
   $("findings").replaceChildren();
+  $("fix").hidden = true;
+  $("fix-result").hidden = true;
 }
 
 async function run() {
@@ -149,6 +178,61 @@ async function run() {
   const n = r.analysis.report.findings.length;
   status.textContent = `${file.name}: ${n} finding${n === 1 ? "" : "s"} (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).`;
   showResult(r);
+  $("fix-result").hidden = true;
+}
+
+// Rounds the corners that `pick` names ({findings: [n]}, {like: n} or {} for all), checks the
+// changed part again and offers it as a download. The page goes on with the changed part.
+async function applyFix(pick) {
+  if (!reader || !current) return;
+  const status = $("status");
+  let request;
+  try {
+    request = { rule: FIX_RULE, options: options(), stamp: new Date().toISOString().slice(0, 19), ...pick };
+    const radius = $("fix-radius").value.trim();
+    if (radius) {
+      request.radius = Number(radius);
+      if (!Number.isFinite(request.radius)) throw new Error("Corner radius: give a number in mm");
+    }
+  } catch (e) {
+    status.textContent = e.message;
+    return;
+  }
+  // A fix is a run too: a newer file or click replaces it.
+  const mine = ++runs;
+  const file = current;
+  status.textContent = `Rounding corners of ${file.name} and checking it again...`;
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  if (mine !== runs) return;
+  const r = await reader.fix(file.name, file.bytes, request);
+  if (mine !== runs) return;
+  if (!r.ok) {
+    status.textContent = `Cannot apply the fix to ${file.name}: ${r.error}. Nothing was changed.`;
+    return;
+  }
+  const o = r.outcome;
+  const name = file.name.replace(/(-fixed)?\.(step|stp)$/i, "") + "-fixed.step";
+  current = { name, bytes: new TextEncoder().encode(r.step) };
+  if (download) URL.revokeObjectURL(download);
+  download = URL.createObjectURL(new Blob([current.bytes], { type: "application/step" }));
+  const link = $("fix-download");
+  link.href = download;
+  link.download = name;
+  link.textContent = `Download changed STEP (${name})`;
+  const grown = o.volume_after - o.volume_before;
+  status.textContent =
+    `${name}: ${o.corners} corner${o.corners === 1 ? "" : "s"} rounded with R${o.radius}; ` +
+    `${o.gone.length} finding${o.gone.length === 1 ? "" : "s"} gone, ${r.analysis.report.findings.length} left.`;
+  $("fix-summary").textContent =
+    `Checked again: score ${Math.round(o.score_before)} -> ${Math.round(o.score_after)} (${o.verdict_after}). ` +
+    `Volume +${grown.toFixed(3)} mm^3 in the mesh (the exact fillets add ${o.volume_expected.toFixed(3)} mm^3).`;
+  const lines = [];
+  for (const [head, list] of [["Gone", o.gone], ["Still there", o.kept], ["New", o.new]]) {
+    for (const l of list) lines.push(el("li", head === "Gone" ? "gone" : "", `${head}: ${l.rule_id} ${l.what}`));
+  }
+  $("fix-lines").replaceChildren(...lines);
+  showResult(r);
+  $("fix-result").hidden = false;
 }
 
 // A STEP file by its name, the same extensions as the file input accepts.
@@ -250,5 +334,7 @@ $("example").addEventListener("click", async () => {
   $("again").disabled = false;
   await run();
 });
+
+$("fix-all").addEventListener("click", () => applyFix({}));
 
 start();
