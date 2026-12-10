@@ -26,12 +26,36 @@
 <option value="3axis">From the top only (+Z)</option>
 <option value="3+2">3+2: the 6 axes and 12 directions at 45 degrees</option>
 </select>
+<label for="material">Material</label>
+<select id="material">
+<option value="aluminum-6061">Aluminium 6061-T6 (default)</option>
+<option value="aluminum-7075">Aluminium 7075-T6</option>
+<option value="brass-c360">Free-cutting brass C360</option>
+<option value="steel-12l14">Free-machining steel 12L14</option>
+<option value="steel-1018">Mild steel 1018</option>
+<option value="steel-1045">Steel 1045</option>
+<option value="steel-4140">Alloy steel 4140</option>
+<option value="stainless-303">Stainless 303</option>
+<option value="stainless-304">Stainless 304</option>
+<option value="stainless-316">Stainless 316</option>
+<option value="stainless-17-4ph">Stainless 17-4 PH</option>
+<option value="titanium-6al4v">Titanium Ti-6Al-4V</option>
+<option value="inconel-718">Inconel 718</option>
+<option value="inconel-625">Inconel 625</option>
+<option value="acetal">Acetal (POM)</option>
+<option value="nylon">Nylon</option>
+<option value="peek">PEEK</option>
+<option value="polycarbonate">Polycarbonate</option>
+<option value="ptfe">PTFE</option>
+</select>
 <label for="radius">Smallest tool radius (mm)</label>
 <input id="radius" type="number" min="0.05" max="100" step="0.05" value="1">
 <label for="stock">Stock size X, Y, Z in mm (optional)</label>
 <input id="stock" type="text" inputmode="decimal" placeholder="for example 80, 50, 40">
 <label for="travel">Machine travel X, Y, Z in mm (optional)</label>
 <input id="travel" type="text" inputmode="decimal" placeholder="for example 300, 200, 150">
+<label for="threads">Threads (optional; a STEP file has none): SPEC:DEPTH or SPEC:DEPTH:HOLE_DEPTH in mm, one per line</label>
+<textarea id="threads" rows="2" placeholder="for example M6x1:12:16"></textarea>
 </div>
 <div class="buttons">
 <button id="again" type="button" disabled>Check again with these settings</button>
@@ -63,7 +87,7 @@
 
 <section>
 <h2>What runs in the browser</h2>
-<p>All checks of the command-line tool run here, with the same rules and the same score: sharp inside corners, inside radii, undercuts, setups, deep and narrow pockets, thin walls, holes, and the part size against the stock and the machine travel (when you give them). The checks are the same code as the command-line tool; for the eight test parts the page gives the same findings.</p>
+<p>All checks of the command-line tool run here, with the same rules and the same score: sharp inside corners, inside radii, undercuts, setups, deep and narrow pockets, thin walls, holes, faces at an odd angle, workholding (a part too thin to grip, or with no parallel faces to clamp), the work material, the threads you name, and the part size against the stock and the machine travel (when you give them). The checks are the same code as the command-line tool; for every test part the page gives the same findings.</p>
 <p>The STEP reader is exact for plane and cylinder faces. Cone, sphere, torus and freeform faces are meshed from the surface by a numeric search; they are not yet checked against test parts. A cylinder face that closes on itself without a seam edge is not read yet: the page then names the face. Units: millimetre, inch and metre files are read; a file in any other length unit is refused. Solids only: a file with an open shell (a surface) is refused.</p>
 </section>
 

@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "note": "Own rule texts for CamCraftLabs#33. The sources are named by book, edition and topic; pages holds the printed page of each book in source, in the same order, read from the book (CamCraftLabs#164, CamCraftLabs#190). To change a source: write its printed page into pages, set source_checked to true only after reading the page, and run cargo test -p machinability (docs/machinability.md, Checking the sources). The limits are rules of thumb that a user can change in the settings.",
-  "weights": { "will_fail": 25, "costly": 8, "note": 2, "repeat_factor": 0.25, "repeat_cap": 2.0, "impossible_score_cap": 39 },
+  "note": "Own rule texts for CamCraftLabs#33. The sources are named by book, edition and topic, and by web page (title, publisher, URL); pages holds, in the same order, the printed page of each book, read from the book (CamCraftLabs#164, CamCraftLabs#190), or for a web page the section heading and the date it was read (CamCraftLabs#33 web research pass, docs/decisions/33-machinability-web.md). To change a source: write its printed page into pages, set source_checked to true only after reading the page, and run cargo test -p machinability (docs/machinability.md, Checking the sources). The limits are rules of thumb that a user can change in the settings.",
+  "weights": { "will_fail": 25, "costly": 8, "note": 2, "repeat_factor": 0.25, "repeat_cap": 2.0, "impossible_score_cap": 39, "material_floor": 0.6 },
   "rules": {
     "MACH-SHARP-CORNER": {
       "severity": "will_fail",
       "title": "Sharp inside corner",
       "why": "A rotating cutter is round, so it leaves its own radius in every inside corner that runs along its axis. A corner with zero radius cannot be cut as drawn.",
-      "source": "Chitale and Gupta, Product Design and Manufacturing (7th ed., PHI Learning, 2023), design for machining ease: slots and recesses, corner radius of the cutter; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.6 milling: sharp inside corners avoided, the radius left by the cutter",
+      "source": "Chitale and Gupta, Product Design and Manufacturing (7th ed., PHI Learning, 2023), design for machining ease: slots and recesses, corner radius of the cutter; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.6 milling: sharp inside corners avoided, the radius left by the cutter; Sandvik Coromant, Milling inside corners, https://www.sandvik.coromant.com/en-us/knowledge/milling/milling-inside-corners; Xometry, 10 Tips to Improve Your CAD Designs for CNC Machining (updated 2026-02-27), https://www.xometry.com/resources/machining/10-tips-improve-cad-cnc-design/",
       "source_checked": true,
-      "pages": ["179-180", "4.65, 4.67"],
+      "pages": ["179-180", "4.65, 4.67", "sections Roughing and Finishing, read 2026-12-10", "Tip #6 Add a Radius When Designing Internal Vertical Edges, read 2026-12-10"],
       "suggestions": [
-        { "fix": "Add an inside corner radius a little larger than the tool radius that you plan to use (for example R3 for a 6 mm end mill).", "trade_off": "The mating part must have an outside corner radius or a chamfer that clears it." },
+        { "fix": "Add an inside corner radius about 1.3 times the radius of the tool that you plan to use (for example R4 for a 6 mm end mill), so that the tool does not wrap the whole corner.", "trade_off": "The mating part must have an outside corner radius or a chamfer that clears it." },
         { "fix": "Add a dog-bone relief at the corner, a small round cut that goes past the corner.", "trade_off": "The relief shows on the part; it does not suit a sealing or a cosmetic face." },
         { "fix": "Make the corner by EDM or broaching.", "trade_off": "A different process and a higher cost for each part." }
       ]
@@ -20,9 +20,9 @@
       "severity": "costly",
       "title": "Inside radius smaller than a practical tool",
       "why": "An inside radius is the smallest the tool can cut. A tool of that radius is small and weak, so it cuts slowly and breaks more easily.",
-      "source": "Chitale and Gupta, Product Design and Manufacturing (7th ed., PHI Learning, 2023), design for machining ease: corner radii to suit the cutter, larger tools, pocket radius equal to the tool radius; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.6 milling: radii to suit standard cutters, larger cutters rather than small ones",
+      "source": "Chitale and Gupta, Product Design and Manufacturing (7th ed., PHI Learning, 2023), design for machining ease: corner radii to suit the cutter, larger tools, pocket radius equal to the tool radius; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.6 milling: radii to suit standard cutters, larger cutters rather than small ones; Harvey Tool, Miniature End Mills - Square - Stub and Standard, https://harveytool.com/products/miniature-end-mills---square---stub--standard; Hubs (Protolabs Network), How to design parts for CNC machining, https://www.hubs.com/knowledge-base/how-design-parts-cnc-machining/",
       "source_checked": true,
-      "pages": ["179, 181", "4.65, 4.68-4.69"],
+      "pages": ["179, 181", "4.65, 4.68-4.69", "list of cutter diameters, read 2026-12-10", "section Internal corner radius, read 2026-12-10"],
       "suggestions": [
         { "fix": "Increase the inside radius to the radius of a common tool or more.", "trade_off": "Check the mating part still fits." },
         { "fix": "Keep the radius and plan a small tool for this corner only (a rest-machining step).", "trade_off": "An extra tool and an extra operation; slow cutting." }
@@ -32,9 +32,9 @@
       "severity": "costly",
       "title": "Face that the tool cannot reach",
       "why": "A cutter reaches a face only along a straight path that is free of material. Where material is in the way from every allowed direction, a plain end mill cannot cut the face.",
-      "source": "Chitale and Gupta, Product Design and Manufacturing (7th ed., PHI Learning, 2023), design for machining ease: access of the cutting tools to the surface, recesses in holes; Boothroyd and Knight, Fundamentals of Machining and Machine Tools (2nd ed., Marcel Dekker, 1989), ch. 13 design for machining: surfaces accessible to the tool, tool clear of other surfaces, a recess that no tool can reach",
+      "source": "Chitale and Gupta, Product Design and Manufacturing (7th ed., PHI Learning, 2023), design for machining ease: access of the cutting tools to the surface, recesses in holes; Boothroyd and Knight, Fundamentals of Machining and Machine Tools (2nd ed., Marcel Dekker, 1989), ch. 13 design for machining: surfaces accessible to the tool, tool clear of other surfaces, a recess that no tool can reach; Harvey Performance, In The Loupe: Undercutting End Mills for Maximum Versatility (2017-08-16), https://www.harveyperformance.com/in-the-loupe/undercutting-end-mills/; Hubs (Protolabs Network), How to design parts for CNC machining, https://www.hubs.com/knowledge-base/how-design-parts-cnc-machining/",
       "source_checked": true,
-      "pages": ["176, 178", "417, 419"],
+      "pages": ["176, 178", "417, 419", "section Undercutting, read 2026-12-10", "section Undercuts, read 2026-12-10"],
       "suggestions": [
         { "fix": "Open the feature so that a straight tool path reaches it from one of the directions (a through slot, or a slope).", "trade_off": "The shape of the part changes." },
         { "fix": "Cut it with a T-slot cutter or a lollipop cutter.", "trade_off": "A special tool, a small cut depth and a rounded profile." },
@@ -46,9 +46,9 @@
       "severity": "note",
       "title": "Number of setups",
       "why": "Each setup is one clamping of the part. Every setup adds time for fixturing and finding the zero, and each re-clamp adds a position error between the features of the two sides.",
-      "source": "Chitale and Gupta, Product Design and Manufacturing (7th ed., PHI Learning, 2023), ease of location and clamping, minimizing set-ups; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.1 general guidelines: easy fixturing, surfaces machined from one side or one setup",
+      "source": "Chitale and Gupta, Product Design and Manufacturing (7th ed., PHI Learning, 2023), ease of location and clamping, minimizing set-ups; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.1 general guidelines: easy fixturing, surfaces machined from one side or one setup; Hubs (Protolabs Network), How to design parts for CNC machining, https://www.hubs.com/knowledge-base/how-design-parts-cnc-machining/; CNCCookbook, CNC Design for Manufacturing, https://s3.amazonaws.com/s3.cnccookbook.com/CCCNCDesignForManufacturingDFM.htm; Protolabs, Fine-Tuning Tolerances for CNC Machined Parts, https://www.protolabs.com/en-gb/resources/design-tips/fine-tuning-tolerances-for-cnc-machined-parts/",
       "source_checked": true,
-      "pages": ["180-181", "4.5, 4.7"],
+      "pages": ["180-181", "4.5, 4.7", "section on the number of setups and multi-axis machining, read 2026-12-10", "section Setups, read 2026-12-10", "feature locations on one side against the general tolerance, read 2026-12-10"],
       "suggestions": [
         { "fix": "Move features to fewer sides of the part, or open them to the same direction.", "trade_off": "The design changes." },
         { "fix": "Use a 4th axis or a 3+2 machine to reach several sides in one clamping.", "trade_off": "A machine with a rotary axis." }
@@ -58,9 +58,9 @@
       "severity": "costly",
       "title": "Deep and narrow pocket or slot",
       "why": "A tool in a narrow pocket must be small, and it must reach deep. A long thin tool bends and chatters, so the feeds are low and the walls may not be accurate.",
-      "source": "Davim (ed.), Machining: Fundamentals and Recent Advances (1st ed., Springer, 2008), ch. 8 by López de Lacalle and Lamikiz, sculptured surface machining: tool deflection and tool slenderness; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.1 and 4.6: deep pockets and rigid cutters, depth of an end-milled slot",
+      "source": "Davim (ed.), Machining: Fundamentals and Recent Advances (1st ed., Springer, 2008), ch. 8 by López de Lacalle and Lamikiz, sculptured surface machining: tool deflection and tool slenderness; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.1 and 4.6: deep pockets and rigid cutters, depth of an end-milled slot; Sandvik Coromant, How to reduce vibration in milling, https://www.sandvik.coromant.com/en-us/knowledge/milling/vibration; Hubs (Protolabs Network), How to design parts for CNC machining, https://www.hubs.com/knowledge-base/how-design-parts-cnc-machining/",
       "source_checked": true,
-      "pages": ["234", "4.6-4.7, 4.69-4.70"],
+      "pages": ["234", "4.6-4.7, 4.69-4.70", "overhang over 4 times the tool diameter, read 2026-12-10", "section Cavities, read 2026-12-10"],
       "suggestions": [
         { "fix": "Make the pocket wider or less deep, so that the depth is at most about 4 times the width.", "trade_off": "Less volume or a different shape." },
         { "fix": "Cut with a long-reach tool with a necked shank and take light passes.", "trade_off": "A special tool and a long cycle time." }
@@ -70,9 +70,9 @@
       "severity": "costly",
       "title": "Small inside radius at a large depth",
       "why": "The tool that fits this radius has a diameter of twice the radius, and it must reach the full depth. Beyond about 4 diameters of reach an end mill deflects and chatters.",
-      "source": "Davim (ed.), Machining: Fundamentals and Recent Advances (1st ed., Springer, 2008), ch. 8 by López de Lacalle and Lamikiz, sculptured surface machining: tool deflection and tool slenderness; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.1 and 4.6: deep pockets and rigid cutters, small cutters deflect and chatter",
+      "source": "Davim (ed.), Machining: Fundamentals and Recent Advances (1st ed., Springer, 2008), ch. 8 by López de Lacalle and Lamikiz, sculptured surface machining: tool deflection and tool slenderness; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.1 and 4.6: deep pockets and rigid cutters, small cutters deflect and chatter; Mitsubishi Materials, Flute length and overhang, https://www.mmc-carbide.com/permanent/courses/70/length-of-cut.html; Sandvik Coromant, How to reduce vibration in milling, https://www.sandvik.coromant.com/en-us/knowledge/milling/vibration; Harvey Tool, Miniature End Mills - Square - Long Reach, Standard Flute, https://www.harveytool.com/products/miniature-end-mills---square---long-reach-standard-flute",
       "source_checked": true,
-      "pages": ["234", "4.6-4.7, 4.68-4.69"],
+      "pages": ["234", "4.6-4.7, 4.68-4.69", "deflection and overhang, read 2026-12-10", "overhang over 4 times the tool diameter, read 2026-12-10", "reach and reduced neck, read 2026-12-10"],
       "suggestions": [
         { "fix": "Increase the inside radius, or reduce the depth of the corner.", "trade_off": "The shape changes." },
         { "fix": "Use a necked long-reach tool with light passes.", "trade_off": "A special tool and a long cycle time." }
@@ -82,9 +82,9 @@
       "severity": "costly",
       "title": "Thin wall or floor",
       "why": "A thin wall bends away from the tool and vibrates, so the cut is not accurate and the surface shows chatter marks. A tall wall is the worst case. A thin floor can lift or tear.",
-      "source": "Chitale and Gupta, Product Design and Manufacturing (7th ed., PHI Learning, 2023), design for machining ease: rigidity of the workpiece; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.1 general guidelines: part rigid against clamping and cutting forces, thin walls and webs",
+      "source": "Chitale and Gupta, Product Design and Manufacturing (7th ed., PHI Learning, 2023), design for machining ease: rigidity of the workpiece; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.1 general guidelines: part rigid against clamping and cutting forces, thin walls and webs; Sandvik Coromant, Shoulder milling, https://www.sandvik.coromant.com/en-us/knowledge/milling/shoulder-milling; Zawada-Michalowska et al., Techniques for Thin-Walled Element Milling, Materials 13 (2020) 4723, https://pdfs.semanticscholar.org/da56/42779a1d5bb3638b319bae448480b4de9969.pdf; Xometry, CNC Machining: How to Avoid High Costs on Thin Walls (updated 2025-09-11), https://www.xometry.com/resources/machining/cnc-machining-thin-walls/",
       "source_checked": true,
-      "pages": ["176", "4.6-4.7"],
+      "pages": ["176", "4.6-4.7", "section Shoulder milling of thin deflecting walls, read 2026-12-10", "section 1 Introduction, read 2026-12-10", "sections Minimum Wall Thickness and H:T Ratio, read 2026-12-10"],
       "suggestions": [
         { "fix": "Make the wall thicker, or lower, or add a rib that supports it.", "trade_off": "More weight and material." },
         { "fix": "Cut the wall last, in light finishing passes, with support (a fixture or wax).", "trade_off": "More time and a special fixture." }
@@ -94,9 +94,9 @@
       "severity": "costly",
       "title": "Feature narrower than the smallest tool",
       "why": "A pocket, a slot or an engraved line is cut by a tool that fits inside it. When the feature is narrower than the smallest tool in the set, the usual end mills do not fit. It needs a micro tool or an engraving tool. These break easily, cut slowly and cannot go deep.",
-      "source": "Chitale and Gupta, Product Design and Manufacturing (7th ed., PHI Learning, 2023), design for machining ease: slot widths to standard end mill sizes, larger tools are stronger; Machinery's Handbook (29th ed., Industrial Press, 2012): milling cutters, end mill sizes, and micromilling; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.6 milling: slot widths to standard cutters, small cutters less rugged, and ch. 8.6 marking: smallest engraved letter height",
+      "source": "Chitale and Gupta, Product Design and Manufacturing (7th ed., PHI Learning, 2023), design for machining ease: slot widths to standard end mill sizes, larger tools are stronger; Machinery's Handbook (29th ed., Industrial Press, 2012): milling cutters, end mill sizes, and micromilling; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.6 milling: slot widths to standard cutters, small cutters less rugged, and ch. 8.6 marking: smallest engraved letter height; Harvey Tool, Miniature End Mills - Square - Stub and Standard, https://harveytool.com/products/miniature-end-mills---square---stub--standard; Protolabs, Design Guidelines: CNC Milling, https://www.protolabs.com/services/cnc-machining/cnc-milling/design-guidelines/",
       "source_checked": true,
-      "pages": ["179, 181", "816, 1122-1123", "4.65, 4.68-4.69, 8.108"],
+      "pages": ["179, 181", "816, 1122-1123", "4.65, 4.68-4.69, 8.108", "list of cutter diameters, read 2026-12-10", "section on engraved and embossed text, read 2026-12-10"],
       "suggestions": [
         { "fix": "Make the feature at least as wide as the smallest tool (the diameter is twice the smallest tool radius in the settings).", "trade_off": "The look or the fit of the feature changes." },
         { "fix": "Keep the width and plan a micro end mill or a V-shaped engraving tool, with a shallow depth.", "trade_off": "A special tool, a high spindle speed and slow feeds; the depth is small." },
@@ -107,9 +107,9 @@
       "severity": "costly",
       "title": "Thin round wall (tube or boss)",
       "why": "A thin tube or boss wall bends away from the tool and rings like a bell, so the cut is not accurate and the surface shows chatter marks. The wall can also deform under the clamp. A tall thin tube is the worst case.",
-      "source": "Chitale and Gupta, Product Design and Manufacturing (7th ed., PHI Learning, 2023), design for machining ease: rigidity of the workpiece; Altintas, Manufacturing Automation (2nd ed., Cambridge University Press, 2012): chatter stability, flexible workpiece; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.1 general guidelines: part rigid against clamping and cutting forces, thin walls",
+      "source": "Chitale and Gupta, Product Design and Manufacturing (7th ed., PHI Learning, 2023), design for machining ease: rigidity of the workpiece; Altintas, Manufacturing Automation (2nd ed., Cambridge University Press, 2012): chatter stability, flexible workpiece; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.1 general guidelines: part rigid against clamping and cutting forces, thin walls; Sandvik Coromant, Shoulder milling, https://www.sandvik.coromant.com/en-us/knowledge/milling/shoulder-milling",
       "source_checked": true,
-      "pages": ["176", "130", "4.6-4.7"],
+      "pages": ["176", "130", "4.6-4.7", "section Shoulder milling of thin deflecting walls, read 2026-12-10"],
       "suggestions": [
         { "fix": "Make the wall thicker, or the tube shorter, or add ribs or a flange that support it.", "trade_off": "More weight and material." },
         { "fix": "Leave the bore for the last cut, support the tube with a mandrel, and take light finishing passes.", "trade_off": "A special fixture and more time." },
@@ -120,9 +120,9 @@
       "severity": "costly",
       "title": "Deep hole",
       "why": "A twist drill gets harder to use as the depth grows: chips do not leave, coolant does not arrive and the drill wanders. Beyond about 3 diameters the drill must be pecked, and beyond about 8 a gun drill or another deep-hole method is used.",
-      "source": "Machinery's Handbook (29th ed., Industrial Press, 2012): drilling difficulties, peck feed for deep holes; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.5 machined round holes: usual and practical drilling depth, deep holes over 3 diameters, gun drilling",
+      "source": "Machinery's Handbook (29th ed., Industrial Press, 2012): drilling difficulties, peck feed for deep holes; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.5 machined round holes: usual and practical drilling depth, deep holes over 3 diameters, gun drilling; Sandvik Coromant, Drilling tips, https://www.sandvik.coromant.com/en-us/knowledge/drilling/drilling-tips; Cutting Tool Engineering, Right tool makes deep holes easier to drill (2015-01), https://ctemag.com/articles/right-tool-makes-deep-holes-easier-drill/",
       "source_checked": true,
-      "pages": ["1064", "4.47, 4.50, 4.56"],
+      "pages": ["1064", "4.47, 4.50, 4.56", "drilling deeper than 3 times the diameter, read 2026-12-10", "what counts as a deep hole, read 2026-12-10"],
       "suggestions": [
         { "fix": "Make the hole shorter or larger in diameter.", "trade_off": "The shape changes." },
         { "fix": "Drill from both sides if the hole goes through.", "trade_off": "Two setups and a small step where the holes meet." },
@@ -133,9 +133,9 @@
       "severity": "note",
       "title": "Hole diameter is not a common drill size",
       "why": "A drill of this exact diameter is not a common stock size, so the hole is made with an end mill moving in a circle or is bored. That is slower and the finish is different.",
-      "source": "Machinery's Handbook (29th ed., Industrial Press, 2012): ANSI straight shank twist drill sizes; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.5 machined round holes: standard drill sizes, boring dearer than drilling",
+      "source": "Machinery's Handbook (29th ed., Industrial Press, 2012): ANSI straight shank twist drill sizes; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.5 machined round holes: standard drill sizes, boring dearer than drilling; AmesWeb, Straight Shank Jobbers Twist Drills, https://amesweb.info/Tooling/StraightShankJobbersTwistDrills.aspx",
       "source_checked": true,
-      "pages": ["868-875", "4.49, 4.53"],
+      "pages": ["868-875", "4.49, 4.53", "size series of ANSI B94.11M, read 2026-12-10"],
       "suggestions": [
         { "fix": "Change the diameter to the nearest common drill size.", "trade_off": "Check the mating part." },
         { "fix": "Keep the diameter and make the hole by circular milling or boring.", "trade_off": "More cycle time." }
@@ -145,9 +145,9 @@
       "severity": "note",
       "title": "Blind hole with a flat bottom",
       "why": "A drill leaves a cone at the bottom of a blind hole. A flat bottom needs a second operation with an end mill.",
-      "source": "Machinery's Handbook (29th ed., Industrial Press, 2012): twist drill terms, teat drill for squaring the bottom of a drilled hole",
+      "source": "Machinery's Handbook (29th ed., Industrial Press, 2012): twist drill terms, teat drill for squaring the bottom of a drilled hole; Machinery's Handbook (31st ed., Industrial Press) online edition, Sharpening Twist Drills, https://online.flippingbook.com/view/954192180/1180; Harvey Performance, In The Loupe: articles on flat bottom drills (2018), https://www.harveyperformance.com/in-the-loupe/tag/flat-bottom-drills/",
       "source_checked": true,
-      "pages": ["867"],
+      "pages": ["867", "point angles (printed p. 1063), read 2026-12-10", "article 10 Reasons to Use Flat Bottom Tools, read 2026-12-10"],
       "suggestions": [
         { "fix": "Allow a drill-point (cone) bottom on the drawing.", "trade_off": "The hole must be a little deeper for the same usable depth." },
         { "fix": "Keep the flat bottom and add an end-mill pass.", "trade_off": "An extra tool and an extra operation." }
@@ -157,9 +157,9 @@
       "severity": "costly",
       "title": "Hole starts on a slanted face",
       "why": "A drill that meets a face at a slant is pushed sideways, so it walks and can break. The start of the hole is also not round.",
-      "source": "Machinery's Handbook (29th ed., Industrial Press, 2012): microdrilling, starting a slender drill on an irregular surface; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.5 machined round holes: drill entry and exit surfaces square to the drill",
+      "source": "Machinery's Handbook (29th ed., Industrial Press, 2012): microdrilling, starting a slender drill on an irregular surface; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.5 machined round holes: drill entry and exit surfaces square to the drill; Sandvik Coromant, Irregular surface drilling, https://sandvik.coromant.com/en-gb/knowledge/drilling/irregular-surface-drilling",
       "source_checked": true,
-      "pages": ["1125", "4.49"],
+      "pages": ["1125", "4.49", "entry angles for solid carbide, exchangeable-tip and indexable drills, read 2026-12-10"],
       "suggestions": [
         { "fix": "Add a flat spot (a boss or a counterbore) square to the hole axis.", "trade_off": "A small change of the shape." },
         { "fix": "Mill a flat spot first and then drill.", "trade_off": "An extra operation." }
@@ -185,6 +185,70 @@
       "suggestions": [
         { "fix": "Use a machine with a longer travel.", "trade_off": "A different machine." },
         { "fix": "Split the part, or cut it in two clampings.", "trade_off": "More setups and a position error between them." }
+      ]
+    },
+    "MACH-ODD-ANGLE": {
+      "severity": "costly",
+      "title": "Face or hole at an odd angle",
+      "why": "A 3-axis mill cuts flat faces square to its spindle and drills along it. A face or a hole that is square to no axis of the part, and not at the 30, 45 or 60 degrees of a standard angle cutter, needs the part tilted to that angle (a sine plate or sine vise, an angle plate, a tilting table or a 4th axis); a compound angle, tilted about two axes, needs a compound sine plate or a 3+2 or 5-axis machine. Each tilt is one more setup.",
+      "source": "Boothroyd and Knight, Fundamentals of Machining and Machine Tools (2nd ed., Marcel Dekker, 1989), ch. 13 design for machining: outer machined surfaces square and parallel to the base; Machinery's Handbook (29th ed., Industrial Press, 2012): the sine-bar set to an angle, and standard single- and double-angle milling cutters; Modus Advanced, CNC Machining Design Guidelines: Five-Axis vs. Three-Axis (2025-07-17), https://www.modusadvanced.com/resources/blog/cnc-machining-design-guidelines-five-axis-vs-three-axis-cnc-machined-parts; CNCCookbook, Sine bar, sine plate and sine vise guide, https://www.cnccookbook.com/sine-bar-sine-plate-sine-vise-complete-guide",
+      "source_checked": true,
+      "pages": ["426", "679, 814", "section How Feature Alignment Determines CNC Manufacturing Approach, read 2026-12-10", "sine bar, sine plate and sine vise, read 2026-12-10"],
+      "suggestions": [
+        { "fix": "Turn the face or the hole square to a main face of the part, or to 45 degrees about one axis.", "trade_off": "The design changes." },
+        { "fix": "Keep the angle and plan a sine plate, a tilting table or a 4th axis for it.", "trade_off": "One more setup, and the angle is set by hand or needs a rotary axis." },
+        { "fix": "For a sloped face that needs no exact flatness, finish it with a ball end mill in a 3D path.", "trade_off": "A longer cycle and a scalloped surface." }
+      ]
+    },
+    "MACH-CLAMP": {
+      "severity": "costly",
+      "title": "No parallel faces to clamp",
+      "why": "A vise holds a part between two parallel flat faces. A finished part with no such pair cannot be held square after the first setup without soft jaws cut to its shape, a fixture, or extra stock left on to hold it by.",
+      "source": "Boothroyd and Knight, Fundamentals of Machining and Machine Tools (2nd ed., Marcel Dekker, 1989), ch. 13 design for machining: a plane base surface for work-holding, outer surfaces parallel and normal to it; Fitzpatrick, Machining and CNC Technology (3rd ed., McGraw-Hill, 2014), ch. 21 program planning: fixtures for odd shapes, soft jaws cut to fit the part; Purdue University Bechtel Innovation Design Center, Workholding, https://www.purdue.edu/bidc/?p=8463; Haas Tooling, Proper Dovetail Usage (2023-01), https://www.haascnc.com/content/dam/haascnc/assets/campaigns/dovetail-guidelines/Dovetail_guidelines.pdf",
+      "source_checked": true,
+      "pages": ["426", "659-661", "sections Surface Types for Clamping and Soft Jaws, read 2026-12-10", "items 3 and 5, read 2026-12-10"],
+      "suggestions": [
+        { "fix": "Give the part two parallel flat faces, for example a flat back and a flat top, or two flat sides.", "trade_off": "The design changes." },
+        { "fix": "Leave a block of extra stock (a tab or a dovetail) to hold by, and cut it off last.", "trade_off": "More material and one more operation." },
+        { "fix": "Cut soft jaws or a fixture to the shape of the part.", "trade_off": "Time and material for the jaws; worth it for a batch." }
+      ]
+    },
+    "MACH-THIN-PART": {
+      "severity": "costly",
+      "title": "Part too thin to grip in a vise",
+      "why": "A vise grips a few millimetres of the part's height, and the cutter must stay above the jaws. A part thinner than that grip depth cannot be held by its edges; it needs a vacuum table, double-sided tape, a fixture plate with screws, or tabs to the stock.",
+      "source": "Fitzpatrick, Machining and CNC Technology (3rd ed., McGraw-Hill, 2014), ch. 21: vacuum chuck and double-sided tape for very thin work; MIT LEAP Group, Machining FAQs: How much of my part should sit in the vise?, https://machining-faq.readthedocs.io/en/latest/parallelsvises/sittinginvise.html; LANG Technik, Workholding for milling (Makro-Grip), https://lang-technik.de/en/solutions/workholding-milling; Tormach, Workholding of the Month: Double-Sided Tape, https://tormach.com/articles/workholding-double-sided-tape; DATRON, Workholding Tip for Milling Small, Thin Metal Parts, https://www.datron.com/resources/blog/workholding-tip-for-milling-small-thin-metal-parts/",
+      "source_checked": true,
+      "pages": ["662", "section Parallels and Vises, read 2026-12-10", "clamping depth of Makro-Grip, read 2026-12-10", "thin tags on tape, read 2026-12-10", "vacuum table for thin parts, read 2026-12-10"],
+      "suggestions": [
+        { "fix": "Make the part from thicker stock and face it down to size last, held by the extra thickness.", "trade_off": "More material and a facing operation." },
+        { "fix": "Hold it on a vacuum table or with double-sided tape, and take light cuts.", "trade_off": "Low holding force; the part may move or lift." },
+        { "fix": "Leave tabs that join the part to the stock plate, and cut them after.", "trade_off": "Tab marks to clean up." }
+      ]
+    },
+    "MACH-MATERIAL": {
+      "severity": "costly",
+      "title": "Work material is slow to cut",
+      "why": "Each material has a machinability rating: the cutting speed it allows, in percent of free-cutting B1112 steel. A lower rating means slower cutting, more tool wear and more heat, so the same part costs more. The score is multiplied by a factor that falls with the rating, and some limits get stricter (a thicker least wall for titanium and plastics, a shallower drilled hole in plastics).",
+      "source": "Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), Table 1.4.14 machining characteristics of various metals; Rolled Alloys, Alloy Machining (Bulletin 166USe 06/21), https://www.rolledalloys.com/wp-content/uploads/rolled_alloys_machining.pdf; Engineering ToolBox, Metals - Machinability, https://www.engineeringtoolbox.com/machinability-metals-d_1450.html; Sandvik Coromant, Workpiece materials, https://www.sandvik.coromant.com/en-gb/knowledge/materials/workpiece-materials; Ensinger (Curbell Plastics), Machining Recommendations for Semi-Finished Engineering Plastics, https://www.curbellplastics.com/wp-content/uploads/2022/11/Machining-Engineering-Plastics.pdf; RapidDirect, CNC Thin Wall Machining guide (2026-05-22), https://www.rapiddirect.com/blog/cnc-thin-wall-machining-guide/; Hubs (Protolabs Network), How to design parts for CNC machining, https://www.hubs.com/knowledge-base/how-design-parts-cnc-machining/",
+      "source_checked": true,
+      "pages": ["1.47-1.48", "table Speed as a % of B1112, read 2026-12-10", "machinability table, read 2026-12-10", "ISO workpiece groups, read 2026-12-10", "pp. 5, 9-10 and 22-23 of the PDF, read 2026-12-10", "minimum wall thickness by material, read 2026-12-10", "section Thin walls, read 2026-12-10"],
+      "suggestions": [
+        { "fix": "Use a free-cutting grade of the same family where the design allows (303 instead of 304, 12L14 instead of 1018, or aluminium instead of steel).", "trade_off": "Strength, corrosion or welding properties change." },
+        { "fix": "Keep the material and plan for it: rigid setups, short tools, coolant, and the slower speeds of its group.", "trade_off": "Longer cycle and more tool wear." }
+      ]
+    },
+    "MACH-THREAD": {
+      "severity": "costly",
+      "title": "Thread that is hard to make",
+      "why": "A tapped thread is cut by a tap of that exact size and pitch. A thread outside the common series needs a special tap or a thread mill; a deep thread, a blind hole with no room below the thread for the tap's tapered start, a very small tap or a tough material each make the tap slower or more likely to break.",
+      "source": "Machinery's Handbook (29th ed., Industrial Press, 2012): tapping speed and hole length, Table 2 Unified diameter-pitch combinations, Table 6 ISO metric diameter-pitch combinations, selection of taps and chamfer lengths, hole size and length of engagement; OSG, Tap Drill Size and Pitch Diameter Limit, Vol. 3 (2024), https://res.cloudinary.com/osg-usa-inc/image/upload/v1717093846/Literature/03%20-%20Charts%20and%20Guides/OSG_-_Chart_-_Tap_Drill_Size_and_Pitch_Diameter_Limit_-_Vol_3_-_2024_-_IA.pdf; University of Pennsylvania MEAM, Creating Threaded Holes, https://medesign.seas.upenn.edu/index.php/Guides.TapDrillChart; Cutting Tool Engineering, Tips for tapping hard materials, Part 2 (2024-09-15), https://ctemag.com/?p=94426; Nord-Lock, The Experts: Thread engagement in a tapped hole (2015), https://www.nord-lock.com/insights/bolting-tips/2015/the-experts-thread-engagement-in-a-tapped-hole/; Hubs (Protolabs Network), How to design parts for CNC machining, https://www.hubs.com/knowledge-base/how-design-parts-cnc-machining/",
+      "source_checked": true,
+      "pages": ["1072, 1816, 1919, 2015, 2031", "deep hole tapping and percent of thread, read 2026-12-10", "tap types and chamfer lengths, read 2026-12-10", "tapping above 38 HRC and blind holes in hard material, read 2026-12-10", "engagement in steel and aluminium, read 2026-12-10", "section on threads, read 2026-12-10"],
+      "suggestions": [
+        { "fix": "Use a coarse ISO metric or a UNC or UNF size, with a thread depth of about 1.5 to 2 diameters.", "trade_off": "Check that the mating screw fits." },
+        { "fix": "Drill a blind hole at least 5 pitches deeper than the thread, so that a plug tap can finish it.", "trade_off": "A deeper hole." },
+        { "fix": "Mill the thread with a thread mill.", "trade_off": "A thread mill and a helical program; slower for one small thread." }
       ]
     }
   }

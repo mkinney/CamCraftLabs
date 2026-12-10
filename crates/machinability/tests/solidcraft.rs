@@ -17,10 +17,11 @@ use std::sync::Mutex;
 static ENV: Mutex<()> = Mutex::new(());
 
 /// Test parts whose SolidCraft command script is in tools/solidcraft-parts/ but whose stored
-/// SolidCraft output (`make.sh <name>`) is not made yet. Empty now that every test part has its
-/// output; a future part goes on this list until `make.sh <name>` writes its files, and leaves it
-/// in the same change that adds them (the check below fails as soon as the output exists).
-const AWAITING_OUTPUT: [&str; 0] = [];
+/// SolidCraft output (`make.sh <name>`) is not made yet. A part stays on this list until
+/// `make.sh <name>` writes its files, and leaves it in the same change that adds them (the check
+/// below fails as soon as the output exists). The three parts of the web research pass
+/// (CamCraftLabs#33) were made with make_parts_plain2.py by a job that could not run SolidCraft.
+const AWAITING_OUTPUT: [&str; 3] = ["compound_angle", "no_clamp", "thin_plate"];
 
 fn enabled() -> bool {
     std::env::var("MACHINABILITY_SOLIDCRAFT_TESTS").is_ok_and(|v| v == "1")

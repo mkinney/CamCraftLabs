@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "note": "Work materials of the machinability tool (CamCraftLabs#33, web research pass; docs/decisions/33-machinability-web.md). rating: machinability in percent of AISI B1112 steel (100), from Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), Table 1.4.14, pp. 1.47-1.48, where it lists the alloy or a close one, and else from the web sources named in rating_source; null for plastics, which have no such scale. group: the ISO workpiece group (P steel, M stainless, N non-ferrous, S titanium and heat-resistant alloys) of Sandvik Coromant, 'Workpiece materials', or plastic. wall_factor multiplies the thinnest wall and floor (min_wall); hole_ratio_factor multiplies the hole depth limit (max_hole_ratio). The score factor is computed from the rating (rules.json weights.material_floor). The default is aluminum-6061.",
+  "default": "aluminum-6061",
+  "materials": {
+    "aluminum-6061": { "name": "Aluminium 6061-T6", "group": "N", "rating": 300, "rating_source": "Bralla p. 1.47: wrought aluminium alloys 300 (6061 not listed; Alro grades 6061-T6 C, below 2024 and 7075 at B)", "wall_factor": 1.0, "hole_ratio_factor": 1.0 },
+    "aluminum-7075": { "name": "Aluminium 7075-T6", "group": "N", "rating": 300, "rating_source": "Bralla p. 1.47: wrought aluminium alloys 300 (7075 not listed)", "wall_factor": 1.0, "hole_ratio_factor": 1.0 },
+    "brass-c360": { "name": "Free-cutting brass C360", "group": "N", "rating": 220, "rating_source": "Bralla p. 1.47: high-leaded brass 220", "wall_factor": 1.0, "hole_ratio_factor": 1.0 },
+    "steel-12l14": { "name": "Free-machining steel 12L14", "group": "P", "rating": 150, "rating_source": "Bralla p. 1.47: 105-195; Rolled Alloys 197; Engineering ToolBox 170", "wall_factor": 1.0, "hole_ratio_factor": 1.0 },
+    "steel-1018": { "name": "Mild steel 1018", "group": "P", "rating": 70, "rating_source": "Bralla p. 1.47: C1020 65-70; Rolled Alloys 72; Engineering ToolBox 78", "wall_factor": 1.0, "hole_ratio_factor": 1.0 },
+    "steel-1045": { "name": "Medium-carbon steel 1045", "group": "P", "rating": 50, "rating_source": "Bralla p. 1.47: C1040 50-55; Rolled Alloys 45", "wall_factor": 1.0, "hole_ratio_factor": 1.0 },
+    "steel-4140": { "name": "Alloy steel 4140", "group": "P", "rating": 60, "rating_source": "Bralla p. 1.47: 55-65; Engineering ToolBox 66 (annealed)", "wall_factor": 1.0, "hole_ratio_factor": 1.0 },
+    "stainless-303": { "name": "Stainless steel 303", "group": "M", "rating": 70, "rating_source": "Bralla p. 1.48: 70; Rolled Alloys 62; Engineering ToolBox 78", "wall_factor": 1.0, "hole_ratio_factor": 1.0 },
+    "stainless-304": { "name": "Stainless steel 304", "group": "M", "rating": 50, "rating_source": "Rolled Alloys 55; Engineering ToolBox 45 (not in Bralla's table)", "wall_factor": 1.0, "hole_ratio_factor": 1.0 },
+    "stainless-316": { "name": "Stainless steel 316", "group": "M", "rating": 50, "rating_source": "Rolled Alloys 61; Engineering ToolBox 45 (not in Bralla's table; the two disagree)", "wall_factor": 1.0, "hole_ratio_factor": 1.0 },
+    "stainless-17-4ph": { "name": "Stainless steel 17-4 PH", "group": "M", "rating": 45, "rating_source": "Rolled Alloys 45-48; Engineering ToolBox 48", "wall_factor": 1.0, "hole_ratio_factor": 1.0 },
+    "titanium-6al4v": { "name": "Titanium Ti-6Al-4V", "group": "S", "rating": 21, "rating_source": "Bralla p. 1.48: 20-30; Rolled Alloys 21", "wall_factor": 1.5, "hole_ratio_factor": 1.0 },
+    "inconel-718": { "name": "Nickel alloy Inconel 718", "group": "S", "rating": 18, "rating_source": "Rolled Alloys 18; Bralla p. 1.48: Inconel X-750 25, superalloys 6-10", "wall_factor": 1.0, "hole_ratio_factor": 1.0 },
+    "inconel-625": { "name": "Nickel alloy Inconel 625", "group": "S", "rating": 12, "rating_source": "Rolled Alloys 12", "wall_factor": 1.0, "hole_ratio_factor": 1.0 },
+    "acetal": { "name": "Acetal (POM)", "group": "plastic", "rating": null, "rating_source": "no percentage scale for plastics; Ensinger: very easy to machine", "wall_factor": 1.5, "hole_ratio_factor": 0.6667 },
+    "nylon": { "name": "Nylon (PA6, PA66)", "group": "plastic", "rating": null, "rating_source": "no percentage scale for plastics; Ensinger: stringy chips, takes up moisture", "wall_factor": 1.5, "hole_ratio_factor": 0.6667 },
+    "peek": { "name": "PEEK", "group": "plastic", "rating": null, "rating_source": "no percentage scale for plastics; Ensinger: very easy to machine", "wall_factor": 1.5, "hole_ratio_factor": 0.6667 },
+    "polycarbonate": { "name": "Polycarbonate", "group": "plastic", "rating": null, "rating_source": "no percentage scale for plastics; Ensinger: amorphous, cracks with some coolants", "wall_factor": 1.5, "hole_ratio_factor": 0.6667 },
+    "ptfe": { "name": "PTFE", "group": "plastic", "rating": null, "rating_source": "no percentage scale for plastics; Ensinger: soft, a rough surface", "wall_factor": 1.5, "hole_ratio_factor": 0.6667 }
+  }
+}

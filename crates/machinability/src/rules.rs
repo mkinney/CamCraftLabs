@@ -16,6 +16,14 @@ pub struct Weights {
     pub repeat_factor: f64,
     pub repeat_cap: f64,
     pub impossible_score_cap: f64,
+    /// The score factor of a material rated 0 % of B1112 (material.rs); 1 at 100 % and more.
+    /// A table without it gives the material no weight (factor 1).
+    #[serde(default = "no_material_weight")]
+    pub material_floor: f64,
+}
+
+fn no_material_weight() -> f64 {
+    1.0
 }
 
 #[derive(Debug, Deserialize)]
@@ -42,6 +50,11 @@ pub struct Rule {
 /// A source of this form is our own rule and cites no book.
 const OWN_RULE: &str = "Own rule";
 
+/// A web source names its URL; its `pages` entry is the section heading and the date it was read.
+pub fn is_web(source: &str) -> bool {
+    source.contains("https://") || source.contains("http://")
+}
+
 impl Rule {
     fn books(&self) -> Vec<&str> {
         self.source.split("; ").map(str::trim).collect()
@@ -65,6 +78,10 @@ impl Rule {
             .zip(&self.pages)
             .map(|(book, page)| {
                 let page = page.trim();
+                if is_web(book) {
+                    // a web page has no printed page: its entry is the section heading and the date read
+                    return format!("{book}, {page}");
+                }
                 let pp = if page.contains(['-', ',']) {
                     "pp."
                 } else {

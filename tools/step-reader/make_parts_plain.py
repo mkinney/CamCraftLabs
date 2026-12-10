@@ -26,9 +26,20 @@ def fmt(x):
     return s + "0" if s.endswith(".") else s
 
 
+def tilted_u(n):
+    """A unit vector square to the unit normal n, for a plane that is not square to an axis."""
+    r = [1.0, 0.0, 0.0] if abs(n[0]) < 0.9 else [0.0, 1.0, 0.0]
+    u = [r[i] - sum(r[j] * n[j] for j in range(3)) * n[i] for i in range(3)]
+    return [c / math.sqrt(sum(x * x for x in u)) for c in u]
+
+
 def axis_uv(n):
-    """Map a point to (u, v) with u x v along the face normal n (n is along one axis)."""
+    """Map a point to (u, v) with u x v along the face normal n (along one axis, or tilted)."""
     k = max(range(3), key=lambda i: abs(n[i]))
+    if abs(n[k]) < 1 - 1e-12:
+        u = tilted_u(n)
+        v = [n[1] * u[2] - n[2] * u[1], n[2] * u[0] - n[0] * u[2], n[0] * u[1] - n[1] * u[0]]
+        return lambda p: (sum(p[i] * u[i] for i in range(3)), sum(p[i] * v[i] for i in range(3)))
     sign = 1 if n[k] > 0 else -1
     a, b = [(1, 2), (2, 0), (0, 1)][k]  # (a, b) is right-handed with k
     return lambda p: (p[a], p[b] * sign)
@@ -294,7 +305,7 @@ class Solid:
                 bounds.append(add(f"{'FACE_OUTER_BOUND' if is_outer else 'FACE_BOUND'}('',{loop},.T.)"))
             if f["kind"] == "plane":
                 n = f["n"]
-                ref = [0, 0, 1] if abs(n[2]) < 0.5 else [1, 0, 0]
+                ref = tilted_u(n) if max(abs(c) for c in n) < 1 - 1e-12 else [0, 0, 1] if abs(n[2]) < 0.5 else [1, 0, 0]
                 surf = add(f"PLANE('',{placement(f['origin'], n, ref)})")
                 sense = ".T."
             else:

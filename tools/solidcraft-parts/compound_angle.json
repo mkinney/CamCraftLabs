@@ -1,0 +1,14 @@
+{
+  "note": "CamCraftLabs#33 test part 'compound_angle' (web research pass): a 60x40x25 block whose +X+Y top corner is cut by a plane with normal (1, 1, 1.5) through (30, 20, 15), and whose top edge at -X is cut by a plane tilted 17.5 degrees about Y through (-15, y, 25). The same part as tools/step-reader/make_parts_plain2.py. Not yet run in SolidCraft: on AWAITING_OUTPUT. The corner cut uses a sketch on a plane given by origin and normal, which no other script here uses; check that SolidCraft takes it before make.sh stores the output.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 25, "corner": [-30, -20, 0], "name": "Block" } },
+    { "command": "sketch.create", "params": { "plane": "XZ", "name": "BevelSketch" } },
+    { "command": "sketch.line", "params": { "points": [[-31, -19.9552], [-31, -26], [-11.8284, -26]], "closed": true } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 44, "direction": "symmetric", "operation": "cut", "name": "Bevel" } },
+    { "command": "sketch.create", "params": { "plane": { "origin": [30, 20, 15], "normal": [1, 1, 1.5] }, "name": "CornerSketch" } },
+    { "command": "sketch.rectangle.center", "params": { "center": [0, 0], "corner": [40, 40] } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 40, "direction": "positive", "operation": "cut", "name": "Corner" } }
+  ]
+}

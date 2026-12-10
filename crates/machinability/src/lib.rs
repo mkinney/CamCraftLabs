@@ -5,11 +5,13 @@
 
 pub mod access;
 pub mod analysis;
+pub mod angles;
 pub mod brep;
 pub mod corners;
 pub mod cyl;
 pub mod geom;
 pub mod holes;
+pub mod material;
 pub mod mcp;
 pub mod page;
 pub mod reader;
@@ -18,8 +20,10 @@ pub mod rules;
 pub mod settings;
 pub mod small;
 pub mod stock;
+pub mod threads;
 pub mod tubes;
 pub mod walls;
+pub mod workhold;
 
 pub use analysis::{Analysis, analyze};
 pub use settings::Settings;

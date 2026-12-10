@@ -1,12 +1,13 @@
 //! `machinability analyze <file> [options]` and `machinability mcp`. Provenance: our own CLI.
 
-use machinability::settings::parse_directions;
+use machinability::settings::{parse_directions, parse_thread};
 use machinability::{Settings, analyze_file, analyze_with_brep, mcp, page, render};
 use std::process::ExitCode;
 
 const USAGE: &str = "usage:
   machinability analyze <part.step|part.solidcraft|part.json> [--format text|json|markdown] [--directions 6|3axis|3+2|+z,-x,..]
                         [--tool-min-radius MM] [--stock X,Y,Z] [--travel X,Y,Z]
+                        [--material aluminum-6061|stainless-304|titanium-6al4v|..] [--thread SPEC:DEPTH[:HOLE_DEPTH]]..
   machinability render <part> [--view iso|iso-back|top|bottom|front|back|left|right] [--page] [analyze options]
                         SVG picture with the findings marked; --page writes the whole HTML page
   machinability mcp          MCP server on stdin and stdout (tools analyze_part, render_findings)";
@@ -43,6 +44,12 @@ fn run(args: &[String]) -> Result<(), String> {
                     }
                     "--stock" => s.stock = Some(triple(&val("--stock")?)?),
                     "--travel" => s.travel = Some(triple(&val("--travel")?)?),
+                    "--material" => {
+                        let m = val("--material")?;
+                        machinability::material::lookup(&m)?;
+                        s.material = m;
+                    }
+                    "--thread" => s.threads.push(parse_thread(&val("--thread")?)?),
                     f if !f.starts_with("--") && file.is_none() => file = Some(f.to_string()),
                     other => return Err(format!("unknown argument {other}\n{USAGE}")),
                 }
@@ -70,11 +77,12 @@ fn run(args: &[String]) -> Result<(), String> {
                 "markdown" => print!("{}", findings::render_markdown(&a.report.findings)),
                 "text" => {
                     println!(
-                        "{file}: score {:.0} ({}), {} setup(s) {}",
+                        "{file}: score {:.0} ({}), {} setup(s) {}, material {}",
                         a.score,
                         a.verdict,
                         a.setups,
-                        a.setup_directions.join(" ")
+                        a.setup_directions.join(" "),
+                        a.material
                     );
                     for f in &a.report.findings {
                         println!("{}", findings::render_text(f));

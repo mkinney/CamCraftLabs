@@ -29,7 +29,9 @@ function triple(id, what) {
 }
 
 function options() {
-  const o = { directions: $("directions").value, tool_min_radius: Number($("radius").value) };
+  const o = { directions: $("directions").value, tool_min_radius: Number($("radius").value), material: $("material").value };
+  const threads = $("threads").value.split("\n").map((x) => x.trim()).filter(Boolean);
+  if (threads.length) o.threads = threads;
   const stock = triple("stock", "Stock size");
   const travel = triple("travel", "Machine travel");
   if (stock) o.stock = stock;

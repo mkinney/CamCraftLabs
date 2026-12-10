@@ -9,6 +9,7 @@ docker build -t camcraftlabs-step-reader tools/step-reader      # once; the STEP
 cargo build --release -p machinability
 target/release/machinability analyze part.step                   # text; --format json|markdown
 target/release/machinability analyze part.step --directions +z,-x --tool-min-radius 3 --stock 80,60,30 --travel 300,200,200
+target/release/machinability analyze part.step --material stainless-304 --thread M6x1:12:16 --thread "1/4-20 UNC:10"
 target/release/machinability analyze part.solidcraft             # a SolidCraft design, through SolidCraft headless
 target/release/machinability render part.step --view iso-back > part.svg   # picture with the findings marked
 target/release/machinability render part.step --page > part.html           # whole page: score, two pictures, findings
@@ -21,11 +22,11 @@ A `.json` file in the reader form (`data/machinability/parts/*.brep.json`) is an
 
 A SolidCraft design (`.solidcraft` or `.sc`) is read through SolidCraft headless: the program runs `solidcraft-cli run <design> --out <temp>.step` as a separate program (nothing of SolidCraft is read, traced or linked) and sends the STEP it writes to the STEP reader; the temp files are removed before the call returns. `MACHINABILITY_SOLIDCRAFT` replaces the command, as `MACHINABILITY_READER` does; a design that cannot be read gives one error naming that variable, and the failure error keeps the temp paths out of it. The command scripts of the test parts (`tools/solidcraft-parts/*.json`) go the same way, and the designs saved from them are in `tools/solidcraft-parts/designs/`. The Discord bot `/machinability` does not run uploaded designs yet: its host keeps the memory-only rule of decision 44, and the follow-up needs the owner's call. Decisions: [decisions/33-solidcraft-input.md](decisions/33-solidcraft-input.md).
 
-MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?)` returns: `score`, `verdict`, `setups`, `setup_directions`, `deductions`, `report` (the findings) and `marks` (the faces and the point of each finding, in the same order, for a picture).
+MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?, material?, threads?)` returns: `score`, `verdict`, `setups`, `setup_directions`, `deductions`, `report` (the findings) and `marks` (the faces and the point of each finding, in the same order, for a picture).
 
 ## In the browser
 
-`crates/machinability-web` is a static page (WebAssembly) on the evaluation site: drop or choose a STEP file and get the score, the setups, the deductions, the findings and a 3D view (drag to turn, wheel to zoom). Click a finding to mark its faces; the part is drawn see-through so a hidden face shows. The file stays on your computer: the page asks only its own site for its files (and for the example part, if you press the example button); nothing is uploaded. The same settings as the CLI are on the page (directions, smallest tool radius, stock, travel).
+`crates/machinability-web` is a static page (WebAssembly) on the evaluation site: drop or choose a STEP file and get the score, the setups, the deductions, the findings and a 3D view (drag to turn, wheel to zoom). Click a finding to mark its faces; the part is drawn see-through so a hidden face shows. The file stays on your computer: the page asks only its own site for its files (and for the example part, if you press the example button); nothing is uploaded. The same settings as the CLI are on the page (directions, smallest tool radius, stock, travel, material, threads).
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -35,7 +36,7 @@ node crates/machinability-web/web/test.mjs target/machinability-web target/relea
 node crates/machinability-web/web/smoke.mjs target/machinability-web   # headless Chrome
 ```
 
-No container is needed: a Rust STEP reader (`monstertruck-io`) and our own face mesher replace the OpenCascade reader, and give the CLI's findings on every test part in `expected.json` (ten; `tests/parts.rs` and `web/test.mjs` take the list from that file). Plane and cylinder faces are exact; cone, sphere, torus and freeform faces are meshed numerically and no test part has them yet. Decision: [decisions/97-step-reader.md](decisions/97-step-reader.md).
+No container is needed: a Rust STEP reader (`monstertruck-io`) and our own face mesher replace the OpenCascade reader, and give the CLI's findings on every test part in `expected.json` (thirteen; `tests/parts.rs` and `web/test.mjs` take the list from that file). Plane and cylinder faces are exact; cone, sphere, torus and freeform faces are meshed numerically and no test part has them yet. Decision: [decisions/97-step-reader.md](decisions/97-step-reader.md).
 
 ## Settings and defaults
 
@@ -50,10 +51,15 @@ No container is needed: a Rust STEP reader (`monstertruck-io`) and our own face 
 | spacing | 1.0 mm | sample grid on the surface |
 | machine_stock_faces | false | the faces of the stock block (planar, on the bounding box) need no tool |
 | stock, travel | none | part must fit, in some orientation |
+| material | `aluminum-6061` | work material, from `data/machinability/materials.json` (`--material`); sets the score factor and may make `min_wall` and `max_hole_ratio` stricter (see below) |
+| min_grip | 3.0 mm | height a vise jaw needs to hold the part (MACH-THIN-PART), and the side of the square two clamp faces must share (MACH-CLAMP) |
+| threads | none | threads the part needs, as `SPEC:DEPTH[:HOLE_DEPTH]` in mm (`--thread`, repeatable): `M6x1:12:16`, `1/4-20 UNC:10`, `#10-32:8`, `1/8-27 NPT:10`, `M8x1 LH:10`. A STEP file carries no thread data, so threads are named here; a hole depth makes it a blind hole |
 
 The limits are rules of thumb. They are settings, and the rules table says so.
 
-## Rules (first set)
+The material is aluminium 6061 when none is given (CamCraftLabs#33 web research pass; [decisions/33-machinability-web.md](decisions/33-machinability-web.md)). The materials are aluminium 6061 and 7075, brass C360, steels 12L14, 1018, 1045 and 4140, stainless 303, 304, 316 and 17-4 PH, titanium 6Al-4V, Inconel 718 and 625, and the plastics acetal, nylon, PEEK, polycarbonate and PTFE. Each has a machinability rating (per cent of B1112 steel, with its source) and its ISO group. Titanium and the plastics make `min_wall` 1.5 times larger; the plastics make `max_hole_ratio` two thirds of the setting (3 becomes 2).
+
+## Rules
 
 | Rule id | Check | Severity |
 |---|---|---|
@@ -71,12 +77,17 @@ The limits are rules of thumb. They are settings, and the rules table says so.
 | MACH-HOLE-FLAT-BOTTOM | blind hole with a flat bottom | note |
 | MACH-HOLE-SLANTED | hole starts on a face that is not square to its axis | costly |
 | MACH-STOCK, MACH-TRAVEL | part larger than stock or machine travel | will fail |
+| MACH-ODD-ANGLE | plane face or hole axis tilted from every axis (more than 0.5 degree); a single tilt of 30, 45 or 60 degrees on a plane is left out (a standard angle cutter cuts it) | note (single tilt), costly (compound angle) |
+| MACH-THIN-PART | smallest size of the part under `min_grip`: too thin to hold in a vise | costly |
+| MACH-CLAMP | no two opposite plane faces facing apart that share a `min_grip` square: no flat pair for vise jaws | costly |
+| MACH-MATERIAL | work material rated under 100 per cent of B1112; carries no points itself, the score factor does | note (50 or more), costly (under 50) |
+| MACH-THREAD | a named thread: tap less often stocked, no standard tap, left-hand, under 2 mm, deeper than 2 (note) or 3 (costly) diameters, too little room below a blind thread, a tough material | note or costly; each finding names the tool that fits, or says no standard tap does |
 
 Texts, fixes with their trade-offs and sources are in `data/machinability/rules.json`. The sources are named by book, edition and topic, with the printed page of each book (CamCraftLabs#164).
 
 ### Checking the sources (CamCraftLabs#97 item 5, CamCraftLabs#164, CamCraftLabs#190)
 
-Thirteen rules cite a book, and all thirteen are checked (the table below); MACH-STOCK and MACH-TRAVEL are our own rules and cite none. A new rule, or a new book on a rule, is checked the same way. The pages must be read from the book itself, not from memory or a search:
+Eighteen rules cite a book, and all eighteen are checked (the table below; the web pages next to the books came with the web research pass of CamCraftLabs#33, and their Pages entry is the section heading and the date read, since a web page has no printed page); MACH-STOCK and MACH-TRAVEL are our own rules and cite none. A new rule, or a new book on a rule, is checked the same way. The pages must be read from the book itself, not from memory or a search:
 
 1. Name the book with its edition, publisher and year in `source`, and the topic. Books are separated by `; `.
 2. Find the topic in that book and write its page in `pages`, in the order of the books in `source`. Write the page as the book prints it, for example `"312"` or `"5.47"`.
@@ -87,25 +98,32 @@ A finding shows the book with its page (`Book, ..., p. 312`, or `pp. 868-875` fo
 
 | Rule id | Books in `source` | Pages | Checked |
 |---|---|---|---|
-| MACH-SHARP-CORNER | Chitale and Gupta; Bralla 2nd ed. | 179-180; 4.65, 4.67 | yes |
-| MACH-SMALL-RADIUS | Chitale and Gupta; Bralla 2nd ed. | 179, 181; 4.65, 4.68-4.69 | yes |
-| MACH-UNDERCUT | Chitale and Gupta; Boothroyd and Knight 2nd ed. | 176, 178; 417, 419 | yes |
-| MACH-SETUPS | Chitale and Gupta; Bralla 2nd ed. | 180-181; 4.5, 4.7 | yes |
-| MACH-DEEP-NARROW | Davim (ed.), ch. 8; Bralla 2nd ed. | 234; 4.6-4.7, 4.69-4.70 | yes |
-| MACH-DEEP-RADIUS | Davim (ed.), ch. 8; Bralla 2nd ed. | 234; 4.6-4.7, 4.68-4.69 | yes |
-| MACH-THIN-WALL | Chitale and Gupta; Bralla 2nd ed. | 176; 4.6-4.7 | yes |
-| MACH-SMALL-FEATURE | Chitale and Gupta; Machinery's Handbook 29th ed.; Bralla 2nd ed. | 179, 181; 816, 1122-1123; 4.65, 4.68-4.69, 8.108 | yes |
-| MACH-THIN-CYL-WALL | Chitale and Gupta; Altintas 2nd ed.; Bralla 2nd ed. | 176; 130; 4.6-4.7 | yes |
-| MACH-HOLE-DEEP | Machinery's Handbook 29th ed.; Bralla 2nd ed. | 1064; 4.47, 4.50, 4.56 | yes |
-| MACH-HOLE-SIZE | Machinery's Handbook 29th ed.; Bralla 2nd ed. | 868-875; 4.49, 4.53 | yes |
-| MACH-HOLE-FLAT-BOTTOM | Machinery's Handbook 29th ed. | 867 | yes |
-| MACH-HOLE-SLANTED | Machinery's Handbook 29th ed.; Bralla 2nd ed. | 1125; 4.49 | yes |
+| MACH-SHARP-CORNER | Chitale and Gupta; Bralla 2nd ed.; Sandvik Coromant (web); Xometry (web) | 179-180; 4.65, 4.67; sections Roughing and Finishing, read 2026-12-10; Tip #6 Add a Radius When Designing Internal Vertical Edges, read 2026-12-10 | yes |
+| MACH-SMALL-RADIUS | Chitale and Gupta; Bralla 2nd ed.; Harvey Tool (web); Hubs (Protolabs Network) (web) | 179, 181; 4.65, 4.68-4.69; list of cutter diameters, read 2026-12-10; section Internal corner radius, read 2026-12-10 | yes |
+| MACH-UNDERCUT | Chitale and Gupta; Boothroyd and Knight 2nd ed.; Harvey Performance (web); Hubs (Protolabs Network) (web) | 176, 178; 417, 419; section Undercutting, read 2026-12-10; section Undercuts, read 2026-12-10 | yes |
+| MACH-SETUPS | Chitale and Gupta; Bralla 2nd ed.; Hubs (Protolabs Network) (web); CNCCookbook (web); Protolabs (web) | 180-181; 4.5, 4.7; section on the number of setups and multi-axis machining, read 2026-12-10; section Setups, read 2026-12-10; feature locations on one side against the general tolerance, read 2026-12-10 | yes |
+| MACH-DEEP-NARROW | Davim (ed.), ch. 8; Bralla 2nd ed.; Sandvik Coromant (web); Hubs (Protolabs Network) (web) | 234; 4.6-4.7, 4.69-4.70; overhang over 4 times the tool diameter, read 2026-12-10; section Cavities, read 2026-12-10 | yes |
+| MACH-DEEP-RADIUS | Davim (ed.), ch. 8; Bralla 2nd ed.; Mitsubishi Materials (web); Sandvik Coromant (web); Harvey Tool (web) | 234; 4.6-4.7, 4.68-4.69; deflection and overhang, read 2026-12-10; overhang over 4 times the tool diameter, read 2026-12-10; reach and reduced neck, read 2026-12-10 | yes |
+| MACH-THIN-WALL | Chitale and Gupta; Bralla 2nd ed.; Sandvik Coromant (web); Zawada-Michalowska et al. (web); Xometry (web) | 176; 4.6-4.7; section Shoulder milling of thin deflecting walls, read 2026-12-10; section 1 Introduction, read 2026-12-10; sections Minimum Wall Thickness and H:T Ratio, read 2026-12-10 | yes |
+| MACH-SMALL-FEATURE | Chitale and Gupta; Machinery's Handbook 29th ed.; Bralla 2nd ed.; Harvey Tool (web); Protolabs (web) | 179, 181; 816, 1122-1123; 4.65, 4.68-4.69, 8.108; list of cutter diameters, read 2026-12-10; section on engraved and embossed text, read 2026-12-10 | yes |
+| MACH-THIN-CYL-WALL | Chitale and Gupta; Altintas 2nd ed.; Bralla 2nd ed.; Sandvik Coromant (web) | 176; 130; 4.6-4.7; section Shoulder milling of thin deflecting walls, read 2026-12-10 | yes |
+| MACH-HOLE-DEEP | Machinery's Handbook 29th ed.; Bralla 2nd ed.; Sandvik Coromant (web); Cutting Tool Engineering (web) | 1064; 4.47, 4.50, 4.56; drilling deeper than 3 times the diameter, read 2026-12-10; what counts as a deep hole, read 2026-12-10 | yes |
+| MACH-HOLE-SIZE | Machinery's Handbook 29th ed.; Bralla 2nd ed.; AmesWeb (web) | 868-875; 4.49, 4.53; size series of ANSI B94.11M, read 2026-12-10 | yes |
+| MACH-HOLE-FLAT-BOTTOM | Machinery's Handbook 29th ed.; Machinery's Handbook 31st ed. online (web); Harvey Performance (web) | 867; point angles (printed p. 1063), read 2026-12-10; article 10 Reasons to Use Flat Bottom Tools, read 2026-12-10 | yes |
+| MACH-HOLE-SLANTED | Machinery's Handbook 29th ed.; Bralla 2nd ed.; Sandvik Coromant (web) | 1125; 4.49; entry angles for solid carbide, exchangeable-tip and indexable drills, read 2026-12-10 | yes |
+| MACH-ODD-ANGLE | Boothroyd and Knight 2nd ed.; Machinery's Handbook 29th ed.; Modus Advanced (web); CNCCookbook (web) | 426; 679, 814; section How Feature Alignment Determines CNC Manufacturing Approach, read 2026-12-10; sine bar, sine plate and sine vise, read 2026-12-10 | yes |
+| MACH-CLAMP | Boothroyd and Knight 2nd ed.; Fitzpatrick 3rd ed.; Purdue University Bechtel Innovation Design Center (web); Haas Tooling (web) | 426; 659-661; sections Surface Types for Clamping and Soft Jaws, read 2026-12-10; items 3 and 5, read 2026-12-10 | yes |
+| MACH-THIN-PART | Fitzpatrick 3rd ed.; MIT LEAP Group (web); LANG Technik (web); Tormach (web); DATRON (web) | 662; section Parallels and Vises, read 2026-12-10; clamping depth of Makro-Grip, read 2026-12-10; thin tags on tape, read 2026-12-10; vacuum table for thin parts, read 2026-12-10 | yes |
+| MACH-MATERIAL | Bralla 2nd ed.; Rolled Alloys (web); Engineering ToolBox (web); Sandvik Coromant (web); Ensinger (Curbell Plastics) (web); RapidDirect (web); Hubs (Protolabs Network) (web) | 1.47-1.48; table Speed as a % of B1112, read 2026-12-10; machinability table, read 2026-12-10; ISO workpiece groups, read 2026-12-10; pp. 5, 9-10 and 22-23 of the PDF, read 2026-12-10; minimum wall thickness by material, read 2026-12-10; section Thin walls, read 2026-12-10 | yes |
+| MACH-THREAD | Machinery's Handbook 29th ed.; OSG (web); University of Pennsylvania MEAM (web); Cutting Tool Engineering (web); Nord-Lock (web); Hubs (Protolabs Network) (web) | 1072, 1816, 1919, 2015, 2031; deep hole tapping and percent of thread, read 2026-12-10; tap types and chamfer lengths, read 2026-12-10; tapping above 38 HRC and blind holes in hard material, read 2026-12-10; engagement in steel and aluminium, read 2026-12-10; section on threads, read 2026-12-10 | yes |
 
 CamCraftLabs#164 replaced Bralla (*Design for Manufacturability Handbook*) and Boothroyd and Knight (*Fundamentals of Machining and Machine Tools*), which were not in the library then, with books that state the same guideline (`docs/decisions/164-rule-pages.md`). CamCraftLabs#190 adds the two books back, read from the library copies, next to those substitutes: Bralla 2nd ed. (McGraw-Hill, 1999; pages are printed as chapter.page, for example `4.50`) and Boothroyd and Knight 2nd ed. (Marcel Dekker, 1989). The numbers each book gives, and the one threshold that changed (`max_hole_ratio` from 5 to 3), are in `docs/decisions/190-library-pages.md`.
 
 ## Score
 
 100 minus the weight of each rule that fires (will fail 25, costly 8, note 2); a repeat of one rule adds a quarter of its weight, and one rule costs at most twice its weight. A `will fail` finding caps the score at 39 and the verdict is "impossible on 3-axis as designed". Above 89 is "easy", above 69 "moderate", else "hard". The weights are in `rules.json`.
+
+The material then multiplies the score by a factor: 1 for a rating of 100 per cent of B1112 or more, falling in a straight line to `material_floor` (0.6, in the weights of `rules.json`) at a rating of 0. Titanium 6Al-4V (21) gives 0.684, stainless 304 (50) gives 0.8; aluminium, brass and 12L14 give 1, and so do the plastics, which have no rating on that scale. The points lost show as a MACH-MATERIAL deduction. The factor is our own weighting, not a number from a source.
 
 ## Test parts
 
@@ -123,12 +141,17 @@ CamCraftLabs#164 replaced Bralla (*Design for Manufacturability Handbook*) and B
 | three_setups | MACH-SETUPS: 3 setups (+Z, -Y, +X) |
 | small_features | 3 x MACH-SMALL-FEATURE (engraving 0.6 mm wide, 0.4 mm deep: two lines across the top, one closed slot) |
 | thin_tube | MACH-THIN-CYL-WALL (tube R8 with a 0.5 mm wall, 20 mm high, on a plate; the bore goes through) |
+| thin_plate | MACH-THIN-PART, MACH-THIN-WALL (plate 80 x 50 x 2) |
+| no_clamp | MACH-CLAMP (block 60 x 40 x 30 leaning on a 30 degree ramp and turned, so no two faces are opposite) |
+| compound_angle | 2 x MACH-ODD-ANGLE (block 60 x 40 x 25 with a corner cut at a compound angle, normal (1, 1, 1.5), and a 17.5 degree bevel) |
 
-`small_features` and `thin_tube` are written by `tools/step-reader/make_parts_plain.py` (Python standard library only: STEP and the reader JSON from one face list). Run `python3 -I tools/step-reader/make_parts_plain.py data/machinability/parts` to write them again. They stand in for SolidCraft headless, which was not on the machine.
+`odd_hole` also gives a MACH-ODD-ANGLE note now (its 20 degree ramp). The material and threads are settings, not geometry, so their checks are tested with settings on the `clean` part (`crates/machinability/tests/material_threads.rs`).
+
+`small_features` and `thin_tube` are written by `tools/step-reader/make_parts_plain.py` (Python standard library only: STEP and the reader JSON from one face list). Run `python3 -I tools/step-reader/make_parts_plain.py data/machinability/parts` to write them again. They stand in for SolidCraft headless, which was not on the machine. `thin_plate`, `no_clamp` and `compound_angle` are written by `tools/step-reader/make_parts_plain2.py` the same way (`python3 -I tools/step-reader/make_parts_plain2.py data/machinability/parts`); it builds a convex solid from planes, which `make_parts_plain.py` (now able to write tilted planes) turns into faces.
 
 The first eight parts are made again in SolidCraft: `tools/solidcraft-parts/*.json` are command scripts for `solidcraft-cli run` (the same part as `make_parts.py`, with the same note), and `tools/solidcraft-parts/make.sh` stores their STEP and reader output as `data/machinability/solidcraft/<name>.{step,brep.json}` (SolidCraft on PATH or `SOLIDCRAFT=<command>`; the reader as above). The same parts are saved as designs too (`make.sh` writes `tools/solidcraft-parts/designs/<name>.sc` with `run <script>.json --save`; the design zip stores SolidCraft's model cache, whose measured times and build ids change from run to run, so the STEP is the gate). `cargo test -p machinability` checks that stored output against the same `expected.json` findings in every CI; the scripts and the designs were checked to write byte-identical STEP under SolidCraft 0.57.0.
 
-`small_features` and `thin_tube` have command scripts too (`tools/solidcraft-parts/{small_features,thin_tube}.json`, the same parts as `make_parts_plain.py`), and their stored SolidCraft output is made: `sh tools/solidcraft-parts/make.sh small_features thin_tube` wrote `data/machinability/solidcraft/{small_features,thin_tube}.{step,brep.json}` and the two designs (with no names, `make.sh` makes every part), under SolidCraft 0.58.0, and the two names have left `AWAITING_OUTPUT` in `crates/machinability/tests/solidcraft.rs`, which is now empty. `every_test_part_has_its_solidcraft_files` fails when a part in `expected.json` has no command script, or no stored STEP, reader output or design while it is not on that list, or has them while it still is.
+`small_features` and `thin_tube` have command scripts too (`tools/solidcraft-parts/{small_features,thin_tube}.json`, the same parts as `make_parts_plain.py`), and their stored SolidCraft output is made: `sh tools/solidcraft-parts/make.sh small_features thin_tube` wrote `data/machinability/solidcraft/{small_features,thin_tube}.{step,brep.json}` and the two designs (with no names, `make.sh` makes every part), under SolidCraft 0.58.0, and the two names have left `AWAITING_OUTPUT` in `crates/machinability/tests/solidcraft.rs`. `thin_plate`, `no_clamp` and `compound_angle` (CamCraftLabs#33 web research pass) have command scripts but no stored SolidCraft output yet, so they are on that list; the tilted sketch plane of `compound_angle.json` is not yet checked against SolidCraft. `every_test_part_has_its_solidcraft_files` fails when a part in `expected.json` has no command script, or no stored STEP, reader output or design while it is not on that list, or has them while it still is.
 
 A feature that is narrower than the smallest tool has walls that the tool cannot get beside, so it is reported once as MACH-SMALL-FEATURE and not also as MACH-UNDERCUT. The smallest tool is the setting `tool_min_radius`; to engrave with a smaller tool, lower it (`--tool-min-radius 0.2`).
 

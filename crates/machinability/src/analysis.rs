@@ -5,7 +5,7 @@ use crate::brep::Brep;
 use crate::geom::{Mesh, V};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label};
-use crate::{corners, holes, small, stock, tubes, walls};
+use crate::{angles, corners, holes, material, small, stock, threads, tubes, walls, workhold};
 use findings::{Finding, Report, Severity};
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -35,6 +35,9 @@ pub struct Analysis {
     pub setup_directions: Vec<String>,
     pub bbox_size: V,
     pub volume: f64,
+    /// The work material (an id of materials.json) and the factor the score was multiplied by.
+    pub material: String,
+    pub material_factor: f64,
     pub deductions: Vec<Deduction>,
     pub report: Report,
     pub marks: Vec<Mark>,
@@ -46,6 +49,14 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     if mesh.tris.is_empty() {
         return Err(format!("{file}: the part has no surface mesh"));
     }
+    let (mat_id, mat) = material::lookup(&s.material)?;
+    let s = &material::apply(s, &mat);
+    let (lo, hi) = brep.bbox();
+    let middle = [
+        (lo[0] + hi[0]) / 2.0,
+        (lo[1] + hi[1]) / 2.0,
+        (lo[2] + hi[2]) / 2.0,
+    ];
     let acc: Access = access::compute(&mesh, s);
     let set = acc.setups(brep, s);
     let mut hits: Vec<Hit> = Vec::new();
@@ -66,15 +77,37 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     hits.extend(small_hits);
     hits.extend(holes::check(&rules, brep, s));
     hits.extend(stock::check(&rules, brep, s));
+    hits.extend(angles::check(&rules, brep));
+    hits.extend(workhold::thin(&rules, brep, s));
+    hits.extend(workhold::clamp(&rules, brep, s));
+    for t in &s.threads {
+        hits.extend(threads::check(&rules, t, &mat, middle)?);
+    }
+    let factor = material::factor(&mat, rules.weights.material_floor);
+    hits.extend(material::check(&rules, &mat_id, &mat, factor, middle));
     for h in &mut hits {
         h.finding.location.file = Some(file.to_string());
     }
     hits.sort_by_key(|h| h.finding.severity);
-    let (score, deductions) = score(&rules, hits.iter().map(|h| &h.finding));
+    // The material finding explains the factor and takes no points of its own.
+    let (score, mut deductions) = score(
+        &rules,
+        hits.iter()
+            .map(|h| &h.finding)
+            .filter(|f| f.rule_id != MATERIAL),
+    );
+    let lost = score * (1.0 - factor);
+    if lost > 0.0 {
+        deductions.push(Deduction {
+            rule_id: MATERIAL.into(),
+            count: 1,
+            points: lost,
+        });
+    }
+    let score = score - lost;
     let impossible = hits
         .iter()
         .any(|h| h.finding.severity == Severity::WillFail);
-    let (lo, hi) = brep.bbox();
     let marks = hits
         .iter()
         .map(|h| Mark {
@@ -95,11 +128,15 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         setup_directions: set.iter().map(|&k| label(s.directions[k])).collect(),
         bbox_size: [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]],
         volume: brep.volume,
+        material: mat_id,
+        material_factor: factor,
         deductions,
         report: Report::new(hits.into_iter().map(|h| h.finding).collect()),
         marks,
     })
 }
+
+const MATERIAL: &str = "MACH-MATERIAL";
 
 fn verdict(impossible: bool, score: f64) -> String {
     if impossible {
