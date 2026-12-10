@@ -5,6 +5,8 @@
 //! digest that GitHub lists and that equals the zip that was tested; and, for
 //! the update check, the repository's latest release. Input is the reply of
 //! `gh release view <tag> --json tagName,isDraft,isPrerelease,assets`.
+//! The release workflow checks twice: the draft before it is published (so a
+//! release SolidCraft cannot use never goes public), then the published one.
 //! Original code.
 
 use crate::version::Version;
@@ -19,6 +21,9 @@ pub struct Expect<'a> {
     pub sha256: &'a str,
     /// The tag GitHub reports as the repository's latest release, if asked.
     pub latest_tag: Option<&'a str>,
+    /// Check the draft that is about to be published: it must still be a
+    /// draft, and "latest" is not checked yet (a draft is never the latest).
+    pub draft: bool,
 }
 
 /// Checks the release; on success returns the asset name.
@@ -31,7 +36,15 @@ pub fn check(release_json: &str, want: &Expect) -> Result<String, Error> {
         .ok_or_else(|| Error("the release reply has no tagName".into()))?;
     let mut problems = Vec::new();
 
-    if v.get("isDraft").and_then(Value::as_bool) != Some(false) {
+    let is_draft = v.get("isDraft").and_then(Value::as_bool);
+    if want.draft {
+        if want.latest_tag.is_some() {
+            return fail("a draft is never the latest release: check `latest` after publishing");
+        }
+        if is_draft != Some(true) {
+            problems.push("the release is not a draft (or the reply does not say); it must stay a draft until it is checked".to_string());
+        }
+    } else if is_draft != Some(false) {
         problems.push("the release is a draft (or the reply does not say); SolidCraft installs only published releases".to_string());
     }
     if v.get("isPrerelease").and_then(Value::as_bool) != Some(false) {
@@ -130,7 +143,34 @@ mod tests {
             version: Version::parse("1.2.3").unwrap(),
             sha256: SHA,
             latest_tag: latest,
+            draft: false,
         }
+    }
+
+    #[test]
+    fn a_draft_is_checked_before_it_is_published() {
+        let assets = serde_json::json!([zip("machinability-1.2.3.zip", Some("sha256:ab12"))]);
+        let draft = Expect {
+            draft: true,
+            ..want(None)
+        };
+        assert!(check(&reply("v1.2.3", true, false, assets.clone()), &draft).is_ok());
+        // Already public, or the reply does not say: refused.
+        let e = check(&reply("v1.2.3", false, false, assets.clone()), &draft).unwrap_err();
+        assert!(e.0.contains("not a draft"), "{e}");
+        let silent = serde_json::json!({"tagName": "v1.2.3", "isPrerelease": false, "assets": assets.clone()});
+        assert!(check(&silent.to_string(), &draft).is_err());
+        // Every other rule still holds for the draft.
+        let wrong = serde_json::json!([zip("machinability-1.2.3.zip", Some("sha256:ffff"))]);
+        let e = check(&reply("v1.2.3", true, false, wrong), &draft).unwrap_err();
+        assert!(e.0.contains("tested zip"), "{e}");
+        assert!(check(&reply("v1.2.3", true, true, assets.clone()), &draft).is_err());
+        // "latest" cannot be asked of a draft.
+        let both = Expect {
+            draft: true,
+            ..want(Some("v1.2.3"))
+        };
+        assert!(check(&reply("v1.2.3", true, false, assets), &both).is_err());
     }
 
     #[test]

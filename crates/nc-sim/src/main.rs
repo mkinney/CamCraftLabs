@@ -1,6 +1,7 @@
 //! nc-sim command line: `nc-sim <program> --machine tormach-770mx` simulates one program;
 //! `nc-sim lane` runs the lane over a CamCraft checkout; `nc-sim rules` lists what the
-//! facts give. Provenance: our own CLI.
+//! facts give; `nc-sim runs` compares the owner's timed air cuts with the cycle time.
+//! Provenance: our own CLI.
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -9,7 +10,7 @@ use nc_lint::canon;
 use nc_sim::compare::{Verdict, compare};
 use nc_sim::lane::{self, LaneConfig};
 use nc_sim::rules::Support;
-use nc_sim::{Outcome, lane_report, load, report, simulate};
+use nc_sim::{Outcome, cycle_runs, lane_report, load, report, simulate};
 
 const USAGE: &str = "usage:
   nc-sim <program.nc> --machine <name|file.toml> [--facts <dir>] [--canon <file.canon>]
@@ -20,11 +21,17 @@ const USAGE: &str = "usage:
          [--emit-faulty <dir>] [--faulty-canon <dir>]
   nc-sim lane <camcraft-checkout> --list [--lane <lane.toml>]     (the programs it selects)
   nc-sim rules --machine <name|file.toml> [--facts <dir>]
+  nc-sim runs --machine <name|file.toml> [--facts <dir>] [--records <dir>]
+         [--expected <expected.toml>] [--report <report.md>]
 
 A machine name is looked up as machines/<name>.toml; facts default to data/ncfacts.
 A single program exits 1 when the control would refuse it; lane exits 1 when a
 program is refused, a program has a collision finding, a difference with rs274 is not
-explained, or a seeded fault is missed.";
+explained, or a seeded fault is missed. runs compares each real timed air cut in
+--records (default data/machine-runs/<name>) with the cycle time in the band of
+docs/decisions/121-nc-sim-cycle-runs.md, and exits 1 when one is outside it without a
+cycle_time_difference, or has no estimate. A motion value whose source names a run
+record that is missing, a sample or untimed is an error. Run it from the repository root.";
 
 struct Opts {
     positional: Vec<String>,
@@ -39,6 +46,8 @@ struct Opts {
     emit_faulty: Option<String>,
     faulty_canon: Option<String>,
     list: bool,
+    records: Option<String>,
+    expected: Option<String>,
 }
 
 fn parse(args: &[String]) -> Result<Opts, String> {
@@ -55,6 +64,8 @@ fn parse(args: &[String]) -> Result<Opts, String> {
         emit_faulty: None,
         faulty_canon: None,
         list: false,
+        records: None,
+        expected: None,
     };
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -71,6 +82,8 @@ fn parse(args: &[String]) -> Result<Opts, String> {
             "--list" => o.list = true,
             "--emit-faulty" => o.emit_faulty = Some(val("--emit-faulty")?),
             "--faulty-canon" => o.faulty_canon = Some(val("--faulty-canon")?),
+            "--records" => o.records = Some(val("--records")?),
+            "--expected" => o.expected = Some(val("--expected")?),
             s if s.starts_with("--") => return Err(format!("unknown option {s}")),
             _ => o.positional.push(a.clone()),
         }
@@ -212,6 +225,44 @@ fn emit_faulty(dir: &Path, lane: &lane::Lane) -> Result<(), String> {
     std::fs::write(dir.join("list.txt"), list).map_err(|e| format!("list.txt: {e}"))
 }
 
+/// Compares each real timed air cut with the cycle time (CamCraftLabs#121, #178).
+fn run_runs(o: &Opts) -> Result<bool, String> {
+    if !o.positional.is_empty() {
+        return Err("runs takes no program".to_string());
+    }
+    let path = machine_path(o)?;
+    let records = match &o.records {
+        Some(r) => PathBuf::from(r),
+        None => {
+            let stem = path
+                .file_stem()
+                .ok_or("the machine file has no name")?
+                .to_string_lossy()
+                .to_string();
+            Path::new("data/machine-runs").join(stem)
+        }
+    };
+    let expected = o
+        .expected
+        .as_deref()
+        .unwrap_or("lane/nc-sim-machine/expected.toml");
+    let air = cycle_runs::air_cut_programs(&read(expected)?)?;
+    let (rules, machine) = load(&path, &o.facts)?;
+    let checks = cycle_runs::check(Path::new("."), &records, &air, &rules, &machine)?;
+    let md = cycle_runs::markdown(&checks, &machine.name);
+    match &o.report {
+        Some(p) => std::fs::write(p, &md).map_err(|e| format!("{p}: {e}"))?,
+        None => print!("{md}"),
+    }
+    eprintln!(
+        "nc-sim runs: {} compared, {} outside the band or not estimated, {} explained",
+        checks.compared(),
+        checks.failed(),
+        checks.explained()
+    );
+    Ok(checks.failed() == 0)
+}
+
 fn run_rules(o: &Opts) -> Result<bool, String> {
     let (rules, machine) = load(&machine_path(o)?, &o.facts)?;
     println!(
@@ -244,6 +295,7 @@ fn main() -> ExitCode {
         }
         Some("lane") => parse(&args[1..]).and_then(|o| run_lane(&o)),
         Some("rules") => parse(&args[1..]).and_then(|o| run_rules(&o)),
+        Some("runs") => parse(&args[1..]).and_then(|o| run_runs(&o)),
         Some(_) => parse(&args).and_then(|o| single(&o)),
     };
     match result {

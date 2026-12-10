@@ -119,8 +119,21 @@ function showResult(r) {
   }
 }
 
+// Each run gets a number; a run that a newer file or click replaced does not show its result.
+let runs = 0;
+
+function clearResult() {
+  $("score").hidden = true;
+  $("view-section").hidden = true;
+  $("findings").replaceChildren();
+  $("fix").hidden = true;
+  $("fix-result").hidden = true;
+}
+
 async function run() {
   if (!reader || !current) return;
+  const mine = ++runs;
+  const file = current;
   const status = $("status");
   let opts;
   try {
@@ -129,22 +142,22 @@ async function run() {
     status.textContent = e.message;
     return;
   }
-  status.textContent = `Reading and checking ${current.name}...`;
+  status.textContent = `Reading and checking ${file.name}...`;
   // Let the page paint the message before the work starts.
   await new Promise((resolve) => setTimeout(resolve, 20));
+  if (mine !== runs) return;
   const t0 = performance.now();
-  const r = await reader.analyze(current.name, current.bytes, opts);
+  const r = await reader.analyze(file.name, file.bytes, opts);
+  if (mine !== runs) return;
   if (!r.ok) {
-    status.textContent = `Cannot check ${current.name}: ${r.error}`;
-    $("score").hidden = true;
-    $("view-section").hidden = true;
-    $("findings").replaceChildren();
+    status.textContent = `Cannot check ${file.name}: ${r.error}`;
+    clearResult();
     return;
   }
   const n = r.analysis.report.findings.length;
-  status.textContent = `${current.name}: ${n} finding${n === 1 ? "" : "s"} (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).`;
-  $("fix-result").hidden = true;
+  status.textContent = `${file.name}: ${n} finding${n === 1 ? "" : "s"} (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).`;
   showResult(r);
+  $("fix-result").hidden = true;
 }
 
 // Rounds the corners that `pick` names ({findings: [n]}, {like: n} or {} for all), checks the
@@ -164,15 +177,20 @@ async function applyFix(pick) {
     status.textContent = e.message;
     return;
   }
-  status.textContent = `Rounding corners of ${current.name} and checking it again...`;
+  // A fix is a run too: a newer file or click replaces it.
+  const mine = ++runs;
+  const file = current;
+  status.textContent = `Rounding corners of ${file.name} and checking it again...`;
   await new Promise((resolve) => setTimeout(resolve, 20));
-  const r = await reader.fix(current.name, current.bytes, request);
+  if (mine !== runs) return;
+  const r = await reader.fix(file.name, file.bytes, request);
+  if (mine !== runs) return;
   if (!r.ok) {
-    status.textContent = `Cannot apply the fix to ${current.name}: ${r.error}. Nothing was changed.`;
+    status.textContent = `Cannot apply the fix to ${file.name}: ${r.error}. Nothing was changed.`;
     return;
   }
   const o = r.outcome;
-  const name = current.name.replace(/(-fixed)?\.(step|stp)$/i, "") + "-fixed.step";
+  const name = file.name.replace(/(-fixed)?\.(step|stp)$/i, "") + "-fixed.step";
   current = { name, bytes: new TextEncoder().encode(r.step) };
   if (download) URL.revokeObjectURL(download);
   download = URL.createObjectURL(new Blob([current.bytes], { type: "application/step" }));
@@ -196,9 +214,28 @@ async function applyFix(pick) {
   $("fix-result").hidden = false;
 }
 
-async function useFile(file) {
-  if (!file) return;
-  current = { name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) };
+// A STEP file by its name, the same extensions as the file input accepts.
+const isStep = (name) => /\.(step|stp)$/i.test(name);
+
+// A new file replaces the last one and is checked at once. A file that is not STEP gets a message.
+let picks = 0;
+async function useFile(file, how) {
+  const mine = ++picks;
+  if (!file) {
+    $("status").textContent = `That was not a file. ${how} a STEP file (.step or .stp).`;
+    return;
+  }
+  if (!isStep(file.name)) {
+    runs += 1; // a run still going for an earlier file must not cover this message
+    current = null;
+    $("again").disabled = true;
+    clearResult();
+    $("status").textContent = `${file.name} is not a STEP file. ${how} a file that ends in .step or .stp.`;
+    return;
+  }
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (mine !== picks) return; // a newer file came while this one was read
+  current = { name: file.name, bytes };
   $("again").disabled = false;
   await run();
 }
@@ -219,21 +256,53 @@ async function start() {
   }
 }
 
-$("file").addEventListener("change", (e) => useFile(e.target.files[0]));
+$("file").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  // Empty the input, so that choosing the same file again fires "change" and checks it again.
+  e.target.value = "";
+  useFile(file, "Choose");
+});
 $("again").addEventListener("click", run);
-const drop = $("drop");
-drop.addEventListener("dragover", (e) => {
+
+// Drag and drop on the whole page (CamCraftLabs#260). The window takes every drag that carries
+// files, so a file dropped anywhere is checked and the browser does not open it. "dragenter" and
+// "dragleave" also fire for each child element under the pointer, so a count says when the drag
+// has left the page.
+const hasFiles = (e) => [...(e.dataTransfer?.types ?? [])].includes("Files");
+let depth = 0;
+function dragging(on) {
+  document.body.classList.toggle("dragging", on);
+  $("drop").classList.toggle("over", on);
+  if (!on) depth = 0;
+}
+window.addEventListener("dragenter", (e) => {
+  if (!hasFiles(e)) return;
   e.preventDefault();
-  drop.classList.add("over");
+  depth += 1;
+  dragging(true);
 });
-drop.addEventListener("dragleave", () => drop.classList.remove("over"));
-drop.addEventListener("drop", (e) => {
+window.addEventListener("dragover", (e) => {
+  if (!hasFiles(e)) return;
   e.preventDefault();
-  drop.classList.remove("over");
-  useFile(e.dataTransfer.files[0]);
+  e.dataTransfer.dropEffect = "copy";
+  dragging(true);
 });
+window.addEventListener("dragleave", (e) => {
+  if (!hasFiles(e)) return;
+  depth -= 1;
+  if (depth <= 0) dragging(false);
+});
+window.addEventListener("drop", (e) => {
+  if (!hasFiles(e)) return;
+  e.preventDefault();
+  dragging(false);
+  useFile(e.dataTransfer.files[0], "Drop");
+});
+
 $("example").addEventListener("click", async () => {
+  const mine = ++picks;
   const bytes = new Uint8Array(await (await fetch("example.step")).arrayBuffer());
+  if (mine !== picks) return;
   current = { name: "example.step", bytes };
   $("again").disabled = false;
   await run();

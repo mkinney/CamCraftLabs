@@ -1,0 +1,203 @@
+//! The mold rule table cites its sources: every rule that cites a book is checked and gives its
+//! printed page, the open questions of section 10 of the research file are in the data as not
+//! checked, and the table holds every rule of section 2 (CamCraftLabs#231).
+
+use mold::rules::{book_rules, check_sources, parse_rules, rules};
+use std::collections::BTreeSet;
+
+const RESEARCH: &str = include_str!("../../../docs/decisions/226-mold-research.md");
+
+/// A minimal rule table with one rule, for the negative tests.
+fn table(rule: &str) -> String {
+    format!(
+        r#"{{"version": 1, "note": "test",
+        "sources": {{"b": {{"kind": "book", "cite": "Author, A Book (Publisher, 2000)"}}}},
+        "rules": {{"T-1": {rule}}},
+        "service_tips": {{}},
+        "open_questions": {{"OPEN-1": {{"section10": 1, "needs": "source", "source_checked": false, "question": "q"}}}}}}"#
+    )
+}
+
+fn rule(source: &str, checked: bool, pages: &str) -> String {
+    format!(
+        r#"{{"severity": "costly", "title": "t", "why": "w", "numbers": "n", "processes": [],
+        "source": "{source}", "source_checked": {checked}, "pages": {pages},
+        "suggestions": [{{"fix": "f", "trade_off": "o"}}]}}"#
+    )
+}
+
+fn problems(json: &str) -> Vec<String> {
+    let r = parse_rules(json).expect("test table parses");
+    check_sources(&r)
+}
+
+#[test]
+fn the_shipped_rule_table_has_no_source_problem() {
+    let r = rules().expect("rules.json parses");
+    assert_eq!(check_sources(&r), Vec::<String>::new());
+}
+
+#[test]
+fn every_rule_that_cites_a_book_is_checked_and_gives_its_pages() {
+    let r = rules().expect("rules.json parses");
+    let books = book_rules(&r);
+    assert!(books.len() >= 40, "only {} book rules", books.len());
+    for id in books {
+        let rule = &r.rules[id];
+        assert!(rule.source_checked, "{id} is not checked");
+        assert_eq!(rule.pages.len(), rule.sources().len(), "{id}");
+        assert!(!rule.document().contains("not yet checked"), "{id}");
+    }
+}
+
+#[test]
+fn a_book_rule_with_no_page_fails() {
+    let p = problems(&table(&rule(
+        "Author, A Book (Publisher, 2000), topic",
+        true,
+        "[]",
+    )));
+    assert!(p.iter().any(|e| e.contains("gives 0 page(s)")), "{p:?}");
+}
+
+#[test]
+fn a_book_rule_that_is_not_checked_fails() {
+    let p = problems(&table(&rule(
+        "Author, A Book (Publisher, 2000), topic",
+        false,
+        r#"["12"]"#,
+    )));
+    assert!(
+        p.iter().any(|e| e.contains("source_checked is false")),
+        "{p:?}"
+    );
+}
+
+#[test]
+fn a_book_rule_with_an_empty_page_fails() {
+    let p = problems(&table(&rule(
+        "Author, A Book (Publisher, 2000), topic",
+        true,
+        r#"[" "]"#,
+    )));
+    assert!(p.iter().any(|e| e.contains("empty page")), "{p:?}");
+}
+
+#[test]
+fn a_book_that_is_not_in_the_registry_fails() {
+    let p = problems(&table(&rule(
+        "Someone, Another Book (2001), topic",
+        true,
+        r#"["3"]"#,
+    )));
+    assert!(p.iter().any(|e| e.contains("not in the registry")), "{p:?}");
+}
+
+#[test]
+fn a_web_page_without_its_read_date_fails() {
+    let p = problems(&table(&rule(
+        "Maker, Guide, https://example.com/guide",
+        true,
+        r#"["Draft"]"#,
+    )));
+    assert!(
+        p.iter().any(|e| e.contains("does not fit its source")),
+        "{p:?}"
+    );
+}
+
+#[test]
+fn a_well_formed_book_rule_passes() {
+    let json = table(&rule(
+        "Author, A Book (Publisher, 2000), topic",
+        true,
+        r#"["12"]"#,
+    ));
+    assert_eq!(problems(&json), Vec::<String>::new());
+    let r = parse_rules(&json).expect("parses");
+    assert_eq!(
+        r.rules["T-1"].document(),
+        "Author, A Book (Publisher, 2000), topic, p. 12"
+    );
+}
+
+#[test]
+fn an_open_question_that_is_checked_fails() {
+    let json = table(&rule(
+        "Author, A Book (Publisher, 2000), topic",
+        true,
+        r#"["12"]"#,
+    ))
+    .replace(
+        r#""source_checked": false, "question""#,
+        r#""source_checked": true, "question""#,
+    );
+    let p = problems(&json);
+    assert!(
+        p.iter()
+            .any(|e| e.contains("open question cannot be checked")),
+        "{p:?}"
+    );
+}
+
+#[test]
+fn the_open_questions_of_section_10_are_in_the_data_as_not_checked() {
+    let r = rules().expect("rules.json parses");
+    let items: BTreeSet<u32> = r.open_questions.values().map(|q| q.section10).collect();
+    // Section 10 of the research file has items 1 to 8; 0 marks the ones the text check found.
+    for n in 1..=8 {
+        assert!(
+            items.contains(&n),
+            "section 10 item {n} has no open question"
+        );
+    }
+    assert!(r.open_questions.values().all(|q| !q.source_checked));
+    let section10 = RESEARCH
+        .split("### 10.")
+        .nth(1)
+        .expect("research file has section 10");
+    let listed = section10
+        .lines()
+        .filter(|l| {
+            l.trim_start()
+                .chars()
+                .next()
+                .is_some_and(|c| c.is_ascii_digit())
+        })
+        .count();
+    assert_eq!(
+        listed, 8,
+        "section 10 of the research file changed; update the open questions"
+    );
+}
+
+#[test]
+fn the_table_holds_every_rule_of_section_2() {
+    let r = rules().expect("rules.json parses");
+    let section2 = RESEARCH
+        .split("### 2. Rule list")
+        .nth(1)
+        .and_then(|s| s.split("### 3.").next())
+        .expect("research file has section 2");
+    let mut ids = BTreeSet::new();
+    for word in section2.split(|c: char| !(c.is_ascii_uppercase() || c == '-')) {
+        let word = word.trim_matches('-');
+        if ["MOLD-", "CAST-", "RESIN-", "EPOXY-"]
+            .iter()
+            .any(|p| word.starts_with(p))
+        {
+            ids.insert(word.to_string());
+        }
+    }
+    assert!(
+        ids.len() >= 40,
+        "found only {} rule ids in section 2",
+        ids.len()
+    );
+    for id in &ids {
+        assert!(
+            r.rules.contains_key(id),
+            "rule {id} of section 2 is not in rules.json"
+        );
+    }
+}
