@@ -285,10 +285,10 @@ fn toolpath(f: &mut Frame, area: Rect, app: &App) {
         .current()
         .map(|e| crate::plots::view(e, app.graphics))
         .unwrap_or_default();
-    let title = if v.images.is_empty() {
-        " Toolpath (block plot, XY) "
-    } else {
+    let title = if v.plot_images {
         " Toolpath (images, XY) "
+    } else {
+        " Toolpath (block plot, XY) "
     };
     let p = Paragraph::new(v.lines.join("\n"))
         .block(Block::default().borders(Borders::ALL).title(title))
