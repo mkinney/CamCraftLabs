@@ -152,6 +152,61 @@ fn a_peck_gap_off_by_more_than_the_resolution_is_open_until_explained() {
 }
 
 #[test]
+fn a_peck_gap_one_step_off_agrees_in_both_directions_and_two_steps_do_not() {
+    // The machine file gives 0.010 in; the DRO reads 0.001 in.
+    for agrees in [0.011, 0.009] {
+        let r = record(
+            "08-g73-peck-gap.nc",
+            "accepted",
+            &gap("G73 peck gap", agrees, "in", 0.001),
+        );
+        assert_eq!(state_of(&r), State::Agrees, "{agrees}");
+    }
+    for off in [0.012, 0.008] {
+        let r = record(
+            "09-g83-peck-gap.nc",
+            "accepted",
+            &gap("G83 re-entry gap", off, "in", 0.001),
+        );
+        assert!(matches!(state_of(&r), State::Open(_)), "{off}");
+    }
+}
+
+#[test]
+fn a_peck_program_with_no_gap_measurement_is_open() {
+    let cases = [
+        ("08-g73-peck-gap.nc", String::new(), "G73 peck gap"),
+        (
+            "09-g83-peck-gap.nc",
+            gap("G83 re-entry gap (in)", 0.010, "in", 0.001),
+            "G83 re-entry gap",
+        ),
+        (
+            "08-g73-peck-gap.nc",
+            "difference = \"document X p. 7\"\n".to_string(),
+            "G73 peck gap",
+        ),
+    ];
+    for (program, extra, name) in cases {
+        match state_of(&record(program, "accepted", &extra)) {
+            State::Open(t) => assert!(t.contains(&format!("no `{name}` measurement")), "{t}"),
+            s => panic!("{program}: {s:?}"),
+        }
+    }
+    let (rules, machine) = common::rules_and_machine();
+    let dir = scratch("settle-no-gap");
+    write_agreeing_records(&dir);
+    std::fs::write(
+        dir.join("2026-12-10-08-g73-peck-gap.nc.toml"),
+        record("08-g73-peck-gap.nc", "accepted", ""),
+    )
+    .expect("write");
+    let s = settle::settle(&root(), &dir, &set(), &rules, &machine).expect("settle");
+    assert_eq!(s.open(), 1);
+    assert!(!s.settled());
+}
+
+#[test]
 fn a_part_measurement_is_not_compared() {
     let part = record(
         "10-part-a-square-pocket.nc",

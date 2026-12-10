@@ -198,7 +198,8 @@ cargo run -p nc-sim -- settle --machine tormach-770mx [--report settle.md]
 - Accepted or refused: the machine's result against nc-sim's.
 - The measured peck gap (`G73 peck gap` of program 08, `G83 re-entry gap` of program 09)
   against `cycles.peck_clearance` of the machine file. A gap off by more than the
-  instrument's `resolution` is a difference. Other measurements (the pockets of 10 and 11)
+  instrument's `resolution` is a difference (one step off, either way, agrees). A record
+  of 08 or 09 without that exact measurement name is open. Other measurements (the pockets of 10 and 11)
   are not compared: nc-sim does not model the cut part.
 - A difference is settled in one of two ways: fix nc-sim or the machine file so it goes
   away, or explain it in the record's `difference`. In a real record, the explanation

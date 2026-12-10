@@ -15,6 +15,21 @@ use crate::simulate;
 /// The measurement names of the run sheet that the machine file's peck gap predicts.
 pub const GAP_MEASUREMENTS: [&str; 2] = ["G73 peck gap", "G83 re-entry gap"];
 
+/// The program of the set whose record must carry each peck-gap measurement.
+pub const GAP_PROGRAMS: [(&str, &str); 2] = [
+    ("08-g73-peck-gap.nc", GAP_MEASUREMENTS[0]),
+    ("09-g83-peck-gap.nc", GAP_MEASUREMENTS[1]),
+];
+
+/// The peck-gap measurement that a record of `program` must carry, if any.
+pub fn required_gap(program: &str) -> Option<&'static str> {
+    let file = Path::new(program).file_name()?.to_str()?;
+    GAP_PROGRAMS
+        .iter()
+        .find(|(p, _)| *p == file)
+        .map(|(_, name)| *name)
+}
+
 /// Where one record stands.
 #[derive(Debug, Clone, PartialEq)]
 pub enum State {
@@ -76,7 +91,9 @@ pub fn gap_difference(m: &Measurement, machine: &Machine) -> Option<String> {
         _ => return Some(format!("{}: unit `{}` is not in or mm", m.name, m.unit)),
     };
     let expected = machine.cycles.peck_clearance * per_machine_unit;
-    ((m.value - expected).abs() > m.resolution).then(|| {
+    // A reading one step off must give the same answer in both directions; the relative
+    // slack absorbs the binary rounding of decimal values such as 0.009 - 0.010.
+    ((m.value - expected).abs() > m.resolution * (1.0 + 1e-9)).then(|| {
         format!(
             "{}: measured {} {u}, the machine file gives {expected:.4} {u} (resolution {} {u})",
             m.name,
@@ -89,6 +106,14 @@ pub fn gap_difference(m: &Measurement, machine: &Machine) -> Option<String> {
 
 /// Where one record stands against nc-sim (`run` is the simulation of its program).
 pub fn check_record(r: &RunRecord, run: &crate::Run, machine: &Machine) -> State {
+    if let Some(name) = required_gap(&r.program)
+        && !r.measurement.iter().any(|m| m.name == name)
+    {
+        return State::Open(format!(
+            "no `{name}` measurement: record it with that exact name \
+             (blank records of lane/nc-sim-machine/RUN-SHEET.md)"
+        ));
+    }
     let comparison = r.compare(run);
     let mut differs: Vec<String> = r
         .measurement
