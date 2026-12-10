@@ -1,6 +1,7 @@
 """Tests of support/report_row.py (CamCraftLabs#170): four numbers sent through the /report
-path become a support row, and the row of the owner's 770MX report in data/support/support.toml
-is exactly what that path makes. Run:
+path become a support row. The row of CamCraftLabs#170 in data/support/support.toml (made by
+#216 through intake_pr.plan, test_real_report.py) is also exactly what report_row.py makes from
+the same numbers, so the two routes agree. Run:
 
     python3 -I -m unittest discover -s support -p 'test_*.py'
 """
@@ -24,12 +25,12 @@ from formlib import IntakeError
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "support"
 REAL = [1.251, 0.757, 0.371, 0.099]  # the owner's 770MX run, CamCraftLabs#107
-# The arguments the committed row of CamCraftLabs#170 was made with.
+# The arguments of the committed row of CamCraftLabs#170 (the notes are those of support/test_real_report.py).
 FIRST = dict(post="Tormach PathPilot", machine="Tormach 770MX", numbers=REAL, issue=170, tester="mkinney",
              nc_software="PathPilot v2.14.4", agree=True,
-             notes="The part of CamCraftLabs#107 (program LABS39-TP1, cut 2026-12-07 as posted, the caliper "
-                   "readings of the first measurer), sent again through the /report path for CamCraftLabs#170 "
-                   "by an agent at the owner's request. Not a second cut.")
+             notes="The part of CamCraftLabs#107 (cut 2026-12-07, calipers, two measurers), sent again through "
+                   "/report for CamCraftLabs#105: the same cut, not a second part. Its full readings and the post "
+                   "observations are in the CamCraftLabs#107 row.")
 
 
 def without_block(text, issue):
@@ -66,16 +67,16 @@ ARGS = ["--post", "Tormach PathPilot", "--machine", "Tormach 770MX", "--issue", 
 
 
 class CommittedRowTests(unittest.TestCase):
-    def test_the_row_of_170_is_what_the_report_path_makes(self):
-        # Done-means of CamCraftLabs#170: the owner's 770MX report went through the /report path.
-        # Made again from the file without it, the text must equal the committed file byte for byte.
+    def test_report_row_makes_the_committed_row_of_170(self):
+        # The row of CamCraftLabs#170 on main came through intake_pr.plan; report_row.py, made from the
+        # file without it, must give the committed file byte for byte (the two routes agree).
         with Tmp() as p:
             new, row, graded, said = report_row.make(**FIRST, support_path=p)
         self.assertEqual(new, (DATA / "support.toml").read_text(encoding="utf-8"))
         self.assertEqual((graded["tier"], [r["id"] for r in graded["out"]]), ("Silver", ["width_y"]))
         self.assertEqual(said, [])
 
-    def test_the_row_of_170_is_current_silver_and_names_the_part_it_repeats(self):
+    def test_there_is_one_row_of_170_current_silver_naming_the_part_it_repeats(self):
         rows = tomllib.loads((DATA / "support.toml").read_text(encoding="utf-8"))["report"]
         mine = [r for r in rows if r["notes"].endswith("report: CamCraftLabs#170")]
         self.assertEqual(len(mine), 1)
@@ -85,10 +86,10 @@ class CommittedRowTests(unittest.TestCase):
         self.assertEqual((r["post"], r["machine"], r["feature"], r["tier"], r["evidence"], r["post_hash"]),
                          ("Tormach PathPilot", "Tormach 770MX", "3-axis-contour", "Silver", "measured-part", sha))
         self.assertNotIn("older_post", r)
-        # The duplicate rule (docs/decisions/170-support-duplicate-row.md): the row says it is the part of
+        # The duplicate rule (docs/decisions/105-support-intake-pr.md): the row says it is the part of
         # #107, so nobody counts it as a second cut.
         self.assertIn("The part of CamCraftLabs#107", r["notes"])
-        self.assertIn("Not a second cut.", r["notes"])
+        self.assertIn("not a second part", r["notes"])
         self.assertIn("width Y 0.757 (nominal 0.750, band +/-0.005): OUT of band by 0.007", r["notes"])
 
     def test_the_two_rows_of_the_same_part_leave_the_tier_silver(self):
