@@ -26,6 +26,13 @@ reason and the band live here so a later change has to state a new reason.
   run-record test already handles the acceptance difference.
 - Treating "no records" as agreement: the test reports that it compared nothing.
 
+**The command.** The same comparison is `nc-sim runs --machine tormach-770mx`
+(`crates/nc-sim/src/cycle_runs.rs`), so the owner can check new records without the test
+suite. It prints one row for each real air-cut record (recorded time, estimate, result)
+and exits 1 when a record is outside the band or has no estimate; with no real record it
+says that it compared nothing. The test and the command share one comparison and one
+constant (`cycle_runs::TOLERANCE`).
+
 **Cost to change.** The owner adds real records and, if needed, `[motion]` values whose
-`source` names the run. The tolerance is one constant in the test and this file; changing
-it requires a new reason here.
+`source` names the run. The tolerance is one constant in `cycle_runs.rs` and this file;
+changing it requires a new reason here.
