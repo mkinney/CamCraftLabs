@@ -25,7 +25,7 @@ echo "ssh $*" >> "$STUB_LOG"
 sh -c "$last"
 "#;
 const CARGO: &str = r#"#!/bin/sh
-echo "cargo $*" >> "$STUB_LOG"
+echo "cargo $* require=${REAL_RUN_REQUIRE_CARDS:-}" >> "$STUB_LOG"
 "#;
 const CONTAINERS: &str = r#"#!/bin/sh
 echo "containers $*" >> "$STUB_LOG"
@@ -35,8 +35,12 @@ exit 0
 const RECORD: &str = r#"#!/bin/sh
 echo "record $* host=$RECORD_CLCHECK_HOST" >> "$STUB_LOG"
 [ -n "${STUB_RECORD_FAIL:-}" ] && exit 1
-mkdir -p "$4/cards/pr-$5"
-echo '{}' > "$4/cards/pr-$5/card.json"
+eval "g=\${STUB_GH_$5:-}"
+head=${STUB_RECORD_HEAD:-${g##* }}
+if [ -z "${STUB_NO_CARD:-}" ]; then
+  mkdir -p "$4/cards/pr-$5/$head"
+  echo '{}' > "$4/cards/pr-$5/$head/card.json"
+fi
 [ -z "${STUB_NO_REPORT:-}" ] && echo "record: PR $5 cl-check report written (log: x)"
 exit 0
 "#;
@@ -148,7 +152,14 @@ fn one_pr_is_recorded_between_up_and_down_and_the_cards_are_tested() {
     assert_eq!(order[2], "containers down -");
     assert!(order[3].starts_with("cargo test"), "{log:?}");
     assert!(order[3].contains("--test real_run"), "{log:?}");
+    // The test must fail on an empty set, not only print its count.
+    assert!(order[3].ends_with(" require=1"), "{log:?}");
     assert_eq!(t.fixture_cards(), 1);
+    assert!(
+        t.root
+            .join(format!("fixtures/pr-6381/{HEAD_A}/card.json"))
+            .is_file()
+    );
     assert!(out.contains("1 card(s) copied"), "{out}");
 }
 
@@ -236,6 +247,50 @@ fn a_card_without_a_cl_check_report_stops_the_run() {
     assert_eq!(code, 1, "{out}");
     assert!(out.contains("cl-check wrote no report"), "{out}");
     assert_eq!(calls(&log, "containers down").len(), 1, "{log:?}");
+    assert_eq!(t.fixture_cards(), 0);
+}
+
+#[test]
+fn a_card_at_another_head_than_the_containers_stops_the_run() {
+    let t = Run::new("moved");
+    let (code, out, log) = t.run("-", &["6381"], &[("STUB_RECORD_HEAD", HEAD_B)]);
+    assert_eq!(code, 1, "{out}");
+    assert!(
+        out.contains(&format!(
+            "no card at {HEAD_A}, the head the containers used"
+        )),
+        "{out}"
+    );
+    assert_eq!(calls(&log, "containers down").len(), 1, "{log:?}");
+    assert!(calls(&log, "cargo ").is_empty(), "{log:?}");
+    assert_eq!(t.fixture_cards(), 0);
+}
+
+/// Puts a card from an earlier run under `<out-dir>/cards`.
+fn stale(t: &Run, rel: &str) {
+    let d = t.root.join("out/cards").join(rel);
+    std::fs::create_dir_all(&d).unwrap();
+    std::fs::write(d.join("card.json"), "{}").unwrap();
+}
+
+#[test]
+fn an_earlier_runs_card_is_neither_copied_nor_taken_for_this_runs() {
+    // Another PR's card in the same out-dir stays out of the fixtures.
+    let t = Run::new("stale");
+    stale(&t, &format!("pr-6184/{HEAD_B}"));
+    let (code, out, _) = t.run("-", &["6381"], &[]);
+    assert_eq!(code, 0, "{out}");
+    assert_eq!(t.fixture_cards(), 1);
+    assert!(t.root.join("fixtures/pr-6381").is_dir());
+    assert!(out.contains("1 card(s) copied"), "{out}");
+    // The same PR's old card at the same head does not stand in for a card
+    // this run did not write.
+    let t = Run::new("stale-same");
+    stale(&t, &format!("pr-6381/{HEAD_A}"));
+    let (code, out, log) = t.run("-", &["6381"], &[("STUB_NO_CARD", "1")]);
+    assert_eq!(code, 1, "{out}");
+    assert!(out.contains("no card at"), "{out}");
+    assert!(calls(&log, "cargo ").is_empty(), "{log:?}");
     assert_eq!(t.fixture_cards(), 0);
 }
 
