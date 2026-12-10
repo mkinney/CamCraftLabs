@@ -1,5 +1,5 @@
-# TEMPORARY (CamCraftLabs#258): makes the loft_boss test part with SolidCraft headless and the
-# OpenCascade reader, because the job that wrote the part could not run either. Removed again
+# TEMPORARY (CamCraftLabs#258): makes the B-spline test parts with SolidCraft headless and the
+# OpenCascade reader, because the job that wrote the parts could not run either. Removed again
 # in the same pull request once its output is committed.
 name: tmp-258-make-part
 on:
@@ -8,6 +8,7 @@ on:
     paths:
       - ".github/workflows/tmp-258-make-part.yml"
       - "tools/solidcraft-parts/loft_*.json"
+      - "tools/solidcraft-parts/spline_*.json"
 permissions:
   contents: read
 jobs:
@@ -19,19 +20,22 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Install SolidCraft headless (pinned, checksum checked)
         run: sh release/solidcraft-machinability/repo/ci/install-solidcraft-cli.sh "$RUNNER_TEMP/solidcraft"
+      - name: Parameters of the sketch commands
+        run: |
+          for c in sketch.spline.fit_point sketch.spline.control_point sketch.text solid.emboss; do
+            solidcraft-cli commands --id "$c" || true
+          done
       - name: Build the STEP reader image
         run: docker build -t camcraftlabs-step-reader tools/step-reader
       - name: Make the parts
         run: |
           solidcraft-cli --version || true
-          sh tools/solidcraft-parts/make.sh loft_boss loft_overhang
+          sh tools/solidcraft-parts/make.sh loft_overhang spline_logo
           # The main test set (data/machinability/parts) takes the same SolidCraft STEP and reader output.
-          for p in loft_boss loft_overhang; do
-            cp data/machinability/solidcraft/$p.step data/machinability/solidcraft/$p.brep.json data/machinability/parts/
-          done
+          cp data/machinability/solidcraft/spline_logo.step data/machinability/solidcraft/spline_logo.brep.json data/machinability/parts/
       - name: Surface kinds in the STEP
         run: |
-          for p in loft_boss loft_overhang; do
+          for p in loft_overhang spline_logo; do
             echo "== $p"
             grep -oE "(PLANE|CYLINDRICAL_SURFACE|CONICAL_SURFACE|SPHERICAL_SURFACE|TOROIDAL_SURFACE|B_SPLINE_SURFACE_WITH_KNOTS|RATIONAL_B_SPLINE_SURFACE|SURFACE_OF_LINEAR_EXTRUSION|SURFACE_OF_REVOLUTION|OFFSET_SURFACE)\(" \
               data/machinability/solidcraft/$p.step | sort | uniq -c
@@ -40,17 +44,20 @@ jobs:
       - name: Findings of the CLI on the reader output
         run: |
           cargo build -q -p machinability --release
-          for p in loft_boss loft_overhang; do
-            ./target/release/machinability analyze data/machinability/solidcraft/$p.brep.json --format json > $p.findings.json
+          for p in loft_overhang spline_logo; do
             ./target/release/machinability analyze data/machinability/solidcraft/$p.brep.json
           done
+      # Only the files the branch does not have yet (loft_boss and the parts/ copy of
+      # loft_overhang came from the runs before).
       - uses: actions/upload-artifact@v4
         with:
-          name: loft_parts
+          name: more_parts
           path: |
-            data/machinability/solidcraft/loft_*.step
-            data/machinability/solidcraft/loft_*.brep.json
-            data/machinability/parts/loft_*.step
-            data/machinability/parts/loft_*.brep.json
-            tools/solidcraft-parts/designs/loft_*.sc
-            loft_*.findings.json
+            data/machinability/solidcraft/loft_overhang.step
+            data/machinability/solidcraft/loft_overhang.brep.json
+            tools/solidcraft-parts/designs/loft_overhang.sc
+            data/machinability/solidcraft/spline_logo.step
+            data/machinability/solidcraft/spline_logo.brep.json
+            data/machinability/parts/spline_logo.step
+            data/machinability/parts/spline_logo.brep.json
+            tools/solidcraft-parts/designs/spline_logo.sc
