@@ -26,6 +26,25 @@ terminals is not something a test can see: the table at the end records it.
 The run builds and runs code from each PR head, and the cl-check containers
 need a docker host: run it in a sandbox.
 
+### In one command
+
+```sh
+bash crates/review-tui/scripts/record-real-run.sh <ssh-host or -> <scratch-clone> <out-dir> <pr>...
+```
+
+It does steps 2 to 4 and 6 below for each PR: it checks that the PR is OPEN,
+brings the containers up at its head, records its card with
+`RECORD_CLCHECK_HOST` set, and takes the containers down again. Then it copies
+the cards here and runs the test. It stops before it starts anything when
+containers named `labs-clcheck-ocl` or `labs-clcheck-cam` are already on the
+docker host (another run), and it always takes down the containers it
+started, also when a step fails. A PR whose log has no
+`cl-check report written` stops the run. Steps 1 and 5 and the commit stay
+with you. A session that runs it needs permission for that one command
+(it calls docker, gh, cargo and record-set.sh).
+
+### Step by step
+
 1. Pick waiting PRs that change catalog programs of the cl-check cases
    (`pilot/clcheck/cases.toml`: `3d/rough-finish`, `3d/rest`,
    `multiaxis/indexed`, `multiaxis/wrapped`). On 2026-12-10,
@@ -51,8 +70,12 @@ need a docker host: run it in a sandbox.
 4. Stop the containers: `pilot/clcheck/containers.sh down <ssh-host or ->`.
 5. Look at the cards in each terminal: `review-tui <out-dir>/cards`, press
    `v` on each card. In kitty, WezTerm and iTerm2 the before and after
-   images show; in a terminal without a protocol (for example
-   `REVIEW_TUI_IMAGES=off`, or inside tmux) the block plot shows.
+   toolpath plots (`plots/*.png`) show as inline images; in a terminal
+   without a protocol (for example `REVIEW_TUI_IMAGES=off`, or inside tmux)
+   the block plot shows. CamCraft's render pairs (`images/*.png`) are not
+   drawn in the view: it lists them by name under the plot ("CamCraft
+   render, stock after each changed operation"), to open with an image
+   viewer.
 6. Copy the cards here and run the test:
 
    ```sh
@@ -61,7 +84,13 @@ need a docker host: run it in a sandbox.
    ```
 
    Commit only `card.json`, its diffs and its `plots/` and `images/` PNGs;
-   nothing of `<out-dir>/work`.
+   nothing of `<out-dir>/work`. The test prints how many cards it accepted:
+   it must be more than zero.
+
+Several runs on one docker host: the container names are fixed in
+`containers.sh` and in the `[harness]` table of `cases.toml`. If another run
+already has containers by those names, wait for it, or use a copy of both
+with other names and point `RECORD_CLCHECK_CASES` at the copied cases file.
 
 ## The look in the terminals
 

@@ -134,12 +134,22 @@ fn renders(tag: Option<u8>, params: &str) -> Renders {
     .into()
 }
 
+/// A temp folder that is removed when the test ends, also when it fails.
+struct Tmp(PathBuf);
+
+impl Drop for Tmp {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
 /// One card as record-set.sh builds it: plot PNGs, then the render pairs
 /// (`real`: real pictures, else the blank stand-in on both sides).
-fn card(tag: &str, report: Option<&str>, real: Option<bool>) -> (PathBuf, Entry) {
+fn card(tag: &str, report: Option<&str>, real: Option<bool>) -> (Tmp, Entry) {
     let dir =
         std::env::temp_dir().join(format!("review-tui-real-run-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
+    let tmp = Tmp(dir.clone());
     let base: Tree = [(P.to_string(), "G1 X1 Y1\n".to_string())].into();
     let head: Tree = [(P.to_string(), "G1 X2 Y2\n".to_string())].into();
     let (hd, bs) = ("ab".repeat(20), "cd".repeat(20));
@@ -172,48 +182,71 @@ fn card(tag: &str, report: Option<&str>, real: Option<bool>) -> (PathBuf, Entry)
     write(&cd, &c, &files).expect("write");
     let mut entries = load(&dir).expect("load").0;
     assert_eq!(entries.len(), 1);
-    (dir, entries.remove(0))
+    (tmp, entries.remove(0))
 }
 
 #[test]
 fn a_card_with_renders_and_a_cl_check_that_ran_is_accepted() {
-    let (dir, e) = card("good", Some(PASS), Some(true));
+    let (_dir, e) = card("good", Some(PASS), Some(true));
     assert_eq!(accept(&e), Ok(()));
     // A cl-check with findings ran too: a fail is a result, not a gap.
     let fail = include_str!("../../review-card/tests/fixtures/clcheck-fail.json");
-    let (dir2, e) = card("fail", Some(fail), Some(true));
+    let (_dir2, e) = card("fail", Some(fail), Some(true));
     assert_eq!(accept(&e), Ok(()));
-    std::fs::remove_dir_all(&dir).unwrap();
-    std::fs::remove_dir_all(&dir2).unwrap();
 }
 
 #[test]
 fn a_card_whose_cl_check_did_not_run_is_refused() {
-    let (dir, e) = card("norun", None, Some(true));
+    let (_dir, e) = card("norun", None, Some(true));
     let err = accept(&e).unwrap_err();
     assert!(err.contains("cl-check not run"), "{err}");
-    let (dir2, e) = card("stopped", Some(STOPPED), Some(true));
+    let (_dir2, e) = card("stopped", Some(STOPPED), Some(true));
     let err = accept(&e).unwrap_err();
     assert!(err.contains("ran no check"), "{err}");
-    std::fs::remove_dir_all(&dir).unwrap();
-    std::fs::remove_dir_all(&dir2).unwrap();
 }
 
 #[test]
 fn a_card_without_real_renders_is_refused() {
-    let (dir, e) = card("norender", Some(PASS), None);
+    let (_dir, e) = card("norender", Some(PASS), None);
     let err = accept(&e).unwrap_err();
     assert!(err.contains("no CamCraft render pair"), "{err}");
-    let (dir2, e) = card("blank", Some(PASS), Some(false));
+    let (_dir2, e) = card("blank", Some(PASS), Some(false));
     let err = accept(&e).unwrap_err();
     assert!(err.contains("blank stand-in"), "{err}");
-    std::fs::remove_dir_all(&dir).unwrap();
-    std::fs::remove_dir_all(&dir2).unwrap();
+}
+
+#[test]
+fn a_listed_file_that_is_not_beside_the_card_is_refused() {
+    let (_dir, e) = card("unlisted", Some(PASS), Some(true));
+    // The text plots are listed too; one that is gone breaks the block plot.
+    let f = e
+        .card
+        .pictures
+        .files
+        .iter()
+        .find(|f| !f.ends_with(".png"))
+        .expect("a text plot")
+        .clone();
+    std::fs::remove_file(e.dir.join(&f)).unwrap();
+    let err = accept(&e).unwrap_err();
+    assert!(
+        err.contains(&format!("{f} is listed but not beside the card")),
+        "{err}"
+    );
+}
+
+#[test]
+fn a_temp_card_folder_is_removed_when_its_guard_drops() {
+    let (dir, _e) = card("guard", Some(PASS), Some(true));
+    let path = dir.0.clone();
+    assert!(path.is_dir());
+    drop(dir);
+    assert!(!path.exists());
 }
 
 #[test]
 fn a_render_file_that_is_gone_or_not_a_png_is_refused() {
-    let (dir, e) = card("gone", Some(PASS), Some(true));
+    let (_dir, e) = card("gone", Some(PASS), Some(true));
     let f = e
         .card
         .pictures
@@ -226,8 +259,10 @@ fn a_render_file_that_is_gone_or_not_a_png_is_refused() {
     let err = accept(&e).unwrap_err();
     assert!(err.contains("not a PNG"), "{err}");
     std::fs::remove_file(e.dir.join(&f)).unwrap();
-    assert!(accept(&e).is_err());
-    std::fs::remove_dir_all(&dir).unwrap();
+    // A gone PNG fails on its read, and the error names the file.
+    let err = accept(&e).unwrap_err();
+    assert!(err.contains(&f), "{err}");
+    assert!(!err.contains("not a PNG"), "{err}");
 }
 
 #[test]
@@ -236,8 +271,9 @@ fn every_committed_real_run_card_is_accepted() {
     let (entries, skipped) = load(&dir).expect("the real-run folder is committed");
     assert!(skipped.is_empty(), "{skipped:?}");
     if entries.is_empty() {
-        // Not recorded yet: the run needs a sandbox with docker and a person
-        // at three terminals (CamCraftLabs#184, README of the set).
+        // Not recorded yet: the run needs a sandbox with docker
+        // (scripts/record-real-run.sh) and a person at three terminals
+        // (CamCraftLabs#184, README of the set).
         eprintln!(
             "no real-run card committed yet: see {}",
             dir.join("README.md").display()
@@ -247,4 +283,5 @@ fn every_committed_real_run_card_is_accepted() {
     for e in &entries {
         assert_eq!(accept(e), Ok(()), "{}", e.dir.display());
     }
+    eprintln!("{} real-run card(s) accepted", entries.len());
 }
