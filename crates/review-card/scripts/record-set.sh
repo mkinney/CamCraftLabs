@@ -42,7 +42,14 @@
 # card keeps cl-check not-run (never a pass); the log is
 # <out-dir>/work/clcheck-*.log.
 #
-# Needs: git, cargo, gh (logged in), bash. <scratch-camcraft-clone> must be a
+# CamCraft's own render (CamCraftLabs#183): collect.sh runs with
+# COLLECT_RENDER=1, so each side gets the PNG of the simulated stock after each
+# operation of every case that posted (`render_stock` of the same
+# camcraft-cli), and the card gets a before/after PNG pair for each changed
+# operation of each changed program (`pictures.status` = image).
+# RECORD_RENDER=0 leaves the render out (the card keeps the text plots).
+#
+# Needs: git, cargo, gh (logged in), bash, base64. <scratch-camcraft-clone> must be a
 # scratch clone: the script fetches <remote> into it, so it writes objects and
 # FETCH_HEAD there, and it archives refs out of it; never point it at a
 # checkout with uncommitted work. CamCraft itself stays read-only: no build
@@ -70,6 +77,9 @@ work=$out/work
 target=${RECORD_TARGET_DIR:-$work/target}
 export CARGO_TARGET_DIR=$target
 repo=NeoTech/Camcraft
+render=${RECORD_RENDER:-1}
+case $render in 0|1) ;; *) echo "record-set: RECORD_RENDER is 0 or 1" >&2; exit 2;; esac
+export COLLECT_RENDER=$render
 
 # The camcraft-cli of one ref: archived out of the scratch clone, built in its
 # own dir, and kept beside it, so a later ref cannot overwrite what this one
@@ -166,15 +176,19 @@ for pr in "$@"; do
   echo "record: PR $pr head $head, base (merge-base with $main_ref) $base"
   cli=$(cli_of "$head" "pr-$pr")
   hdir=$work/head-$pr
-  if [ ! -f "$hdir/.recorded" ] || [ "$(cat "$hdir/.recorded")" != "$head" ]; then
+  # The marker names the render mode too: a side collected without the
+  # render is collected again when the render is asked for.
+  if [ ! -f "$hdir/.recorded" ] || [ "$(cat "$hdir/.recorded")" != "$head render=$render" ]; then
+    rm -rf "$hdir/renders"
     bash "$here/collect.sh" "$clone" "$head" "$cli" "$hdir"
-    echo "$head" >"$hdir/.recorded"
+    echo "$head render=$render" >"$hdir/.recorded"
   fi
   bdir=$work/base-$pr
-  if [ ! -f "$bdir/.recorded" ] || [ "$(cat "$bdir/.recorded")" != "$base" ]; then
+  if [ ! -f "$bdir/.recorded" ] || [ "$(cat "$bdir/.recorded")" != "$base render=$render" ]; then
+    rm -rf "$bdir/renders"
     bcli=$(cli_of "$base" "pr-$pr-base")
     bash "$here/collect.sh" "$clone" "$base" "$bcli" "$bdir"
-    echo "$base" >"$bdir/.recorded"
+    echo "$base render=$render" >"$bdir/.recorded"
   fi
   # The formula findings of this head; when the harness cannot run, the card
   # keeps the check not-run with its reason (never a silent pass). The harness
