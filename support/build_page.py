@@ -15,9 +15,10 @@ script, so the CSP allows only files of the same folder). scripts/site/build.sh 
 
 import argparse
 import json
+import re
 import sys
 import tomllib
-from html import escape
+from html import escape, unescape
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -299,6 +300,15 @@ def missing_names(html, posts):
     return [p["name"] for p in posts if f"<b>{escape(p['name'])}</b>" not in html]
 
 
+POST_ROW_RE = re.compile(r'<tr data-post="([^"]*)" data-features="[^"]*" data-tiers="([^"]*)">')
+
+
+def shown_above_pending(html):
+    """The posts that the Posts table of the page shows with a tier above Pending (CamCraftLabs#98 item 2)."""
+    return sorted((unescape(name) for name, tiers in POST_ROW_RE.findall(html)
+                   if any(t in sl.TIER_ORDER for t in tiers.split())), key=str.lower)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / "site-out" / "support" / "index.html"))
@@ -342,6 +352,12 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html, encoding="utf-8")
     print(f"wrote {out}", file=sys.stderr)
+    above = shown_above_pending(html)
+    print(f"posts above Pending on the page ({len(above)}): {', '.join(above) or 'none'}", file=sys.stderr)
+    unreported = sl.posts_above_pending_without_a_report(rows)
+    if unreported:
+        print(f"  of them, with no row from a report form (CamCraftLabs#98 item 2): {', '.join(unreported)}",
+              file=sys.stderr)
 
 
 if __name__ == "__main__":

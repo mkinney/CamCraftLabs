@@ -83,6 +83,53 @@ test("the example part of the page is a test part", async () => {
   assert.deepEqual(ids, Array(10).fill("MACH-UNDERCUT"));
 });
 
+// CamCraftLabs#269: every finding has a card with a close-up of the part, the sketch of its rule
+// and its sources one by one; a web address of a source is given apart, so the page can link it.
+test("every finding has a card with two pictures and its sources", async () => {
+  let links = 0;
+  for (const p of PARTS) {
+    const r = await reader.analyze(`${p}.step`, await readFile(join(parts, `${p}.step`)));
+    assert.equal(r.ok, true, r.error);
+    assert.equal(r.cards.length, r.analysis.report.findings.length, p);
+    r.analysis.report.findings.forEach((f, i) => {
+      const c = r.cards[i];
+      assert.ok(f.what.startsWith(`${c.title}`), `${p}: ${f.what}`);
+      assert.match(c.closeup, /^<svg [^>]*aria-label="Close-up of finding /, `${p}: close-up ${i}`);
+      assert.match(c.sketch, /^<svg [^>]*viewBox="0 0 240 150"/, `${p}: sketch of ${f.rule_id}`);
+      assert.doesNotMatch(c.closeup + c.sketch, /<script|href|<image|<foreignObject/i, p);
+      assert.ok(c.sources.length >= 1, `${p}: sources of ${f.rule_id}`);
+      for (const s of c.sources) {
+        if (s.url) {
+          assert.match(s.url, /^https?:\/\/[^\s,]+$/, s.url);
+          links += 1;
+        }
+      }
+    });
+  }
+  assert.ok(links > 0, "some source has a web address");
+});
+
+// "Apply fix" (CamCraftLabs#264) through the glue: the corners are rounded, the check after it
+// has no MACH-SHARP-CORNER, the changed STEP reads again with the same findings, and a fix the
+// page cannot do exactly is refused with a message.
+test("Apply fix rounds the sharp corners and the changed STEP checks clean", async () => {
+  for (const [p, corners, left] of [["sharp_corner", 4, []], ["slot_plate", 72, ["MACH-THIN-WALL"]]]) {
+    const bytes = await readFile(join(parts, `${p}.step`));
+    const r = await reader.fix(`${p}.step`, bytes, { rule: "MACH-SHARP-CORNER", stamp: "2026-12-10T00:00:00" });
+    assert.equal(r.ok, true, r.error);
+    assert.equal(r.outcome.corners, corners);
+    assert.equal(r.outcome.gone.length, corners);
+    assert.deepEqual(r.analysis.report.findings.map((f) => f.rule_id), left);
+    const again = await reader.analyze(`${p}-fixed.step`, new TextEncoder().encode(r.step));
+    assert.equal(again.ok, true, again.error);
+    assert.deepEqual(summary(again.analysis), summary(r.analysis));
+  }
+  const bad = await reader.fix("slot_plate.step", await readFile(join(parts, "slot_plate.step")), { rule: "MACH-SHARP-CORNER", radius: 2.5 });
+  assert.equal(bad.ok, false);
+  assert.match(bad.error, /too short/);
+  assert.equal(bad.step, undefined);
+});
+
 test("the page makes no request except to its own files", async () => {
   const html = await readFile(join(dir, "index.html"), "utf8");
   // The real policy is the content of the CSP meta tag (not a comment), and it is exactly this.
@@ -91,21 +138,25 @@ test("the page makes no request except to its own files", async () => {
   assert.equal(metas.length, 1, "one CSP meta tag");
   assert.equal(
     metas[0][1],
-    "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'",
+    "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'",
   );
   // Only anchors may point outside; no script, link, img, iframe, form or style import.
   for (const m of stripped.matchAll(/<(script|link|img|iframe|form|source|embed|object)\b[^>]*>/gi)) {
     assert.doesNotMatch(m[0], /(https?:)?\/\//i, m[0]);
   }
   // The page's scripts: no network call except fetch of a plain relative file, no URL in a
-  // variable, no image or beacon, no dynamic code.
-  for (const name of ["app.js", "glue.js", "view.js"]) {
+  // variable, no image or beacon, no dynamic code. The one image source is svgUrl(), a data: URL
+  // of a picture that the analysis drew (CamCraftLabs#269).
+  for (const name of ["app.js", "glue.js", "view.js", "findings.js", "list.js"]) {
     const js = await readFile(join(dir, name), "utf8");
     assert.doesNotMatch(
       js,
-      /XMLHttpRequest|sendBeacon|WebSocket|EventSource|new Image|importScripts|import\(|innerHTML|insertAdjacentHTML|document\.write|eval\(|new Function|navigator\[|window\.open|\.assign\(|location\.(href\s*=|replace\()|location\s*=[^=]|\.src\s*=|\.href\s*=\s*["'`]?(https?:|\/\/)/,
+      /XMLHttpRequest|sendBeacon|WebSocket|EventSource|new Image|importScripts|import\(|innerHTML|insertAdjacentHTML|document\.write|eval\(|new Function|navigator\[|window\.open|\.assign\(|location\.(href\s*=|replace\()|location\s*=[^=]|\.src\s*=(?!\s*svgUrl\()|setAttribute\(\s*["'`](src|href)|\.href\s*=\s*["'`]?(https?:|\/\/)/,
       name,
     );
+    for (const m of js.matchAll(/const svgUrl = [^\n]*/g)) {
+      assert.match(m[0], /^const svgUrl = \(svg\) => `data:image\/svg\+xml;charset=utf-8,\$\{encodeURIComponent\(svg\)\}`;$/, m[0]);
+    }
     for (const m of js.matchAll(/fetch\(([^)]*)\)/g)) {
       assert.match(m[1], /^\s*"[A-Za-z0-9_.-]+"\s*$/, `${name}: fetch of a relative file only: ${m[0]}`);
     }

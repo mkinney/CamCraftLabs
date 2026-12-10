@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "note": "Small injection machines of the mold tool (CamCraftLabs#226 section 4, data of CamCraftLabs#231). Values as the source gives them, in inch where the maker works in inch. A value that no source gives is left out; nothing is filled in from memory. Manuals with printed page numbers are cited by printed page, others by PDF page. Which machine is the default is the owner's decision (OPEN-DEFAULT-MACHINE).",
+  "default": null,
+  "default_open": "OPEN-DEFAULT-MACHINE",
+  "rows": {
+    "morgan-g100t": {
+      "name": "Morgan-Press G-100T",
+      "kind": "machine",
+      "values": {
+        "shot": { "max": 6, "unit": "in3", "text": "4 oz", "src": "protohaven", "page": "1", "checked": true },
+        "clamp": { "max": 20, "unit": "t", "text": "air toggle, at 160 psi line pressure", "src": "morgan-g", "page": "8", "checked": true },
+        "clamp_nozzle": { "max": 10, "unit": "t", "text": "against the nozzle alone", "src": "protohaven", "page": "6", "checked": true },
+        "air": { "max": 160, "unit": "psi", "text": "line pressure; 100 psi gives 12.5 t", "src": "morgan-g", "page": "6", "checked": true },
+        "air_protohaven": { "max": 200, "unit": "psi", "text": "the Protohaven procedure; the maker's manual limits it to 160 psi", "src": "protohaven", "page": "1", "checked": true },
+        "injection_pressure": { "max": 12000, "unit": "psi", "text": "at the nozzle, with 160 psi air", "src": "morgan-g", "page": "8", "checked": true },
+        "injection_typical": { "min": 3000, "max": 6000, "unit": "psi", "text": "most work", "src": "morgan-g", "page": "12", "checked": true },
+        "injection_typical_mhub": { "min": 3000, "max": 6000, "unit": "psi", "src": "mhub", "page": "PDF p. 5", "checked": true },
+        "heat": { "min": 32, "max": 800, "unit": "F", "text": "barrel and nozzle zones", "src": "morgan-g", "page": "10", "checked": true },
+        "mold_envelope": { "text": "8 x 11 in plan, 7.5 in stack", "src": "mhub", "page": "PDF pp. 1-3", "checked": true },
+        "mold_envelope_small": { "text": "under 6 x 9 in", "src": "mhub", "page": "PDF pp. 1-3", "checked": true },
+        "mold_plan_a": { "max": 8, "unit": "in", "text": "plan across the clamp, from the 8 x 11 in envelope", "src": "mhub", "page": "PDF pp. 1-3", "checked": true },
+        "mold_plan_b": { "max": 11, "unit": "in", "text": "plan across the clamp, from the 8 x 11 in envelope", "src": "mhub", "page": "PDF pp. 1-3", "checked": true },
+        "mold_stack": { "max": 7.5, "unit": "in", "text": "stack height along the clamp, from the envelope", "src": "mhub", "page": "PDF pp. 1-3", "checked": true },
+        "parting_area": { "max": 18, "unit": "in2", "src": "mhub", "page": "PDF pp. 1-3", "checked": true },
+        "mold_height": { "max": 7.5, "unit": "in", "text": "semi-automatic molds", "src": "morgan-g", "page": "30-31", "checked": true },
+        "metal_round_cavity": { "min": 1, "unit": "in", "src": "mhub", "page": "PDF pp. 1-3", "checked": true },
+        "nozzle_radius": { "max": 0.5, "unit": "in", "text": "ball nose, spherical radius", "src": "morgan-g", "page": "24, 31", "checked": true },
+        "orifice": { "min": 0.125, "max": 0.25, "unit": "in", "text": "A 1/8, B 3/16 (standard), C 1/4 in", "src": "morgan-g", "page": "24", "checked": true },
+        "sprue_seat": { "text": "cut with a 1 in ball end mill, 3/32 to 1/8 in deep or until the dimple is 5/8 in across", "src": "morgan-g", "page": "31", "checked": true },
+        "sprue": { "max": 0.21875, "unit": "in", "text": "7/32 in at the nozzle end for the B or anti-drool nozzle, 5/32 in for the A nozzle", "src": "morgan-g", "page": "31", "checked": true },
+        "mounting": { "text": "manual molds sit on the table's 9/16 in centre stud, sprue seat up; semi-automatic molds clamp through 3/8-16 holes on an 8 in circle, the upper half hangs on 3/8 in shoulder bolts", "src": "morgan-g", "page": "3, 27-31", "checked": true }
+      }
+    },
+    "morgan-g55t-g125t": {
+      "name": "Morgan-Press G-55T and G-125T",
+      "kind": "machine",
+      "values": {
+        "injection_pressure_g55t": { "max": 13500, "unit": "psi", "text": "G-55T, at the nozzle, with 160 psi air", "src": "morgan-g", "page": "8", "checked": true },
+        "injection_pressure_g125t": { "max": 9000, "unit": "psi", "text": "G-125T, at the nozzle, with 160 psi air", "src": "morgan-g", "page": "8", "checked": true },
+        "nozzle": { "text": "nozzles whose number ends in -125 are for the G-125T", "src": "morgan-g", "page": "24", "checked": true },
+        "drive": { "text": "air", "src": "morgan-g", "page": "8", "checked": true }
+      }
+    },
+    "pim-150a": {
+      "name": "PIM-Shooter 150A (LNS Technologies)",
+      "kind": "machine",
+      "values": {
+        "shot": { "max": 1.1, "unit": "in3", "text": "0.625 oz polystyrene", "src": "pim", "page": "6", "checked": true },
+        "shot_web": { "max": 1.0, "unit": "in3", "text": "16 g polystyrene", "src": "w-lns-150a", "page": "specifications, read 2026-12-10", "checked": true },
+        "clamp": { "text": "hand vise; C-clamps, a toggle clamp or bolted halves for larger molds", "src": "pim", "page": "12-15", "checked": true },
+        "mold_envelope": { "text": "8.0 W x 5.0 H x 5.0 D in", "src": "pim", "page": "6", "checked": true },
+        "mold_box_a": { "max": 8.0, "unit": "in", "text": "W; the manual does not say which size lies along the pull", "src": "pim", "page": "6", "checked": true },
+        "mold_box_b": { "max": 5.0, "unit": "in", "text": "H", "src": "pim", "page": "6", "checked": true },
+        "mold_box_c": { "max": 5.0, "unit": "in", "text": "D", "src": "pim", "page": "6", "checked": true },
+        "sprue": { "min": 0.25, "unit": "in", "text": "the nozzle tip enters the sprue hole", "src": "pim", "page": "6", "checked": true },
+        "nozzle_gap": { "max": 0.5, "unit": "in", "text": "nozzle to the top of the mold", "src": "pim", "page": "16", "checked": true },
+        "heat": { "max": 500, "unit": "F", "text": "400 W", "src": "pim", "page": "6", "checked": true },
+        "mold_material": { "text": "aluminium molds; epoxy or 3D-printed molds in support frames", "src": "pim", "page": "12", "checked": true },
+        "injection_pressure": { "open": "OPEN-FLOW-HAND", "checked": false }
+      }
+    },
+    "lns-300a": {
+      "name": "LNS Technologies 300A",
+      "kind": "machine",
+      "values": {
+        "shot": { "max": 2.0, "unit": "in3", "text": "32 g polystyrene", "src": "w-lns-300a", "page": "specifications, read 2026-12-10", "checked": true },
+        "mold_envelope": { "text": "8.0 x 5.0 x 5.0 in", "src": "w-lns-300a", "page": "specifications, read 2026-12-10", "checked": true },
+        "mold_box_a": { "max": 8.0, "unit": "in", "src": "w-lns-300a", "page": "specifications, read 2026-12-10", "checked": true },
+        "mold_box_b": { "max": 5.0, "unit": "in", "src": "w-lns-300a", "page": "specifications, read 2026-12-10", "checked": true },
+        "mold_box_c": { "max": 5.0, "unit": "in", "src": "w-lns-300a", "page": "specifications, read 2026-12-10", "checked": true },
+        "heat": { "max": 500, "unit": "F", "text": "400 W", "src": "w-lns-300a", "page": "specifications, read 2026-12-10", "checked": true },
+        "drive": { "text": "air", "src": "w-lns-300a", "page": "specifications, read 2026-12-10", "checked": true }
+      }
+    },
+    "precious-plastic-v2": {
+      "name": "Precious Plastic injection (v2)",
+      "kind": "machine",
+      "values": {
+        "shot": { "max": 150, "unit": "cm3", "text": "barrel", "src": "w-pp", "page": "machine specification, read 2026-12-10", "checked": true },
+        "clamp": { "text": "none: the mold screws onto the barrel thread", "src": "w-pp", "page": "molds, read 2026-12-10", "checked": true },
+        "mold_envelope": { "text": "up to 360 x 330 mm", "src": "w-pp", "page": "machine specification, read 2026-12-10", "checked": true },
+        "mold_plan_a": { "max": 360, "unit": "mm", "text": "the source gives no height", "src": "w-pp", "page": "machine specification, read 2026-12-10", "checked": true },
+        "mold_plan_b": { "max": 330, "unit": "mm", "src": "w-pp", "page": "machine specification, read 2026-12-10", "checked": true },
+        "barrel_thread": { "text": "barrel end BSPT 1 in", "src": "pp-barrel", "page": "sheet 3/10", "checked": true },
+        "mold_thread": { "text": "G 1/2 female", "src": "w-pp-community", "page": "molds, read 2026-12-10", "checked": true },
+        "heat": { "min": 0, "max": 400, "unit": "C", "text": "4 band heaters, 2 PID controllers", "src": "pp-bom", "page": "PDF p. 1", "checked": true },
+        "injection_pressure": { "min": 44, "max": 45, "unit": "bar", "text": "lever plunger", "src": "w-pp", "page": "machine specification, read 2026-12-10", "checked": true }
+      }
+    },
+    "arbor-zmax": {
+      "name": "Arbor injection (ZMAX v1.1)",
+      "kind": "machine",
+      "values": {
+        "shot": { "max": 400, "unit": "g", "src": "w-zmax", "page": "specifications, read 2026-12-10", "checked": true },
+        "nozzle": { "min": 6, "max": 8, "unit": "mm", "src": "w-zmax", "page": "specifications, read 2026-12-10", "checked": true },
+        "heat": { "max": 300, "unit": "C", "text": "6 x 300 W", "src": "w-zmax", "page": "specifications, read 2026-12-10", "checked": true },
+        "drive": { "text": "arbor-press plunger, 30 mm bore", "src": "w-zmax", "page": "specifications, read 2026-12-10", "checked": true }
+      }
+    },
+    "gingery": {
+      "name": "Gingery DIY molder",
+      "kind": "machine",
+      "values": {
+        "shot": { "max": 0.5, "unit": "oz", "src": "gingery", "page": "6", "checked": true },
+        "heat": { "min": 300, "max": 400, "unit": "F", "text": "250 W cartridge heater (pp. 9, 11)", "src": "gingery", "page": "17", "checked": true },
+        "nozzle": { "text": "45 deg conical nozzle into a 45 deg seat", "src": "gingery", "page": "12", "checked": true },
+        "table": { "text": "a 3 x 4 in table lifts the mold to the nozzle", "src": "gingery", "page": "47-48", "checked": true },
+        "sprue": { "max": 0.125, "unit": "in", "text": "1/8 in sprue under a 1/2 in countersink 1/8 in deep", "src": "gingery", "page": "100", "checked": true },
+        "seat_wear": { "text": "aluminium sprue seats wear", "src": "gingery", "page": "80", "checked": true }
+      }
+    },
+    "holipress": {
+      "name": "HoliPress V1.3",
+      "kind": "machine",
+      "values": {
+        "shot": { "max": 16, "unit": "cm3", "src": "holipress", "page": "PDF p. 5", "checked": true },
+        "mold_height": { "min": 0, "max": 190, "unit": "mm", "text": "under the barrel", "src": "holipress", "page": "PDF p. 5", "checked": true },
+        "orifice": { "max": 3, "unit": "mm", "text": "standard", "src": "holipress", "page": "PDF p. 5", "checked": true },
+        "heat": { "max": 300, "unit": "C", "text": "400 W", "src": "holipress", "page": "PDF p. 5", "checked": true },
+        "piston": { "max": 16, "unit": "mm", "text": "hand lever", "src": "holipress", "page": "PDF p. 5", "checked": true },
+        "mold_material": { "text": "machined aluminium or steel molds up to about 5,000 parts; printed molds up to about 100", "src": "holipress", "page": "PDF p. 8", "checked": true },
+        "frame": { "text": "aluminium frames for printed molds, 100 x 60 x 40 mm", "src": "holipress", "page": "PDF p. 10", "checked": true }
+      }
+    },
+    "galomb-b100": {
+      "name": "Galomb B-100",
+      "kind": "machine",
+      "values": {
+        "shot": { "max": 16, "unit": "cm3", "text": "1 in3, about 17 g polystyrene", "src": "galomb", "page": "PDF p. 5", "checked": true },
+        "clamp": { "text": "vise", "src": "galomb", "page": "PDF p. 5", "checked": true },
+        "mold_envelope": { "text": "2.50 W x 2.63 H x 4.00 L in", "src": "galomb", "page": "PDF p. 5", "checked": true },
+        "mold_box_a": { "max": 2.50, "unit": "in", "text": "W", "src": "galomb", "page": "PDF p. 5", "checked": true },
+        "mold_box_b": { "max": 2.63, "unit": "in", "text": "H", "src": "galomb", "page": "PDF p. 5", "checked": true },
+        "mold_box_c": { "max": 4.00, "unit": "in", "text": "L", "src": "galomb", "page": "PDF p. 5", "checked": true },
+        "orifice": { "max": 0.125, "unit": "in", "text": "sprue 1.25 in from the back plate", "src": "galomb", "page": "PDF p. 5", "checked": true },
+        "heat": { "max": 600, "unit": "F", "text": "400 W", "src": "galomb", "page": "PDF p. 5", "checked": true }
+      }
+    },
+    "galomb-s100": {
+      "name": "Galomb S-100 (with M-100)",
+      "kind": "machine",
+      "values": {
+        "shot": { "max": 16, "unit": "cm3", "src": "galomb", "page": "PDF p. 3", "checked": true },
+        "heat": { "max": 600, "unit": "F", "text": "600 W", "src": "galomb", "page": "PDF p. 3", "checked": true },
+        "mold_envelope": { "text": "2.50 D x 2.63 H x 4.00 W in", "src": "galomb", "page": "PDF p. 3", "checked": true },
+        "mold_box_a": { "max": 2.50, "unit": "in", "text": "D", "src": "galomb", "page": "PDF p. 3", "checked": true },
+        "mold_box_b": { "max": 2.63, "unit": "in", "text": "H", "src": "galomb", "page": "PDF p. 3", "checked": true },
+        "mold_box_c": { "max": 4.00, "unit": "in", "text": "W", "src": "galomb", "page": "PDF p. 3", "checked": true },
+        "orifice": { "max": 0.125, "unit": "in", "text": "sprue 1.25 in from the back plate", "src": "galomb", "page": "PDF p. 3", "checked": true }
+      }
+    },
+    "tormach": {
+      "name": "Tormach injection molder (on a PCNC mill)",
+      "kind": "machine",
+      "values": {
+        "shot": { "max": 1, "unit": "oz", "src": "tormach", "page": "5", "checked": true },
+        "heat": { "max": 900, "unit": "F", "src": "tormach", "page": "5", "checked": true },
+        "clamp": { "text": "mold halves held in a machinist's vise", "src": "tormach", "page": "19, 23", "checked": true },
+        "dowels": { "max": 0.25, "unit": "in", "text": "aluminium blanks on 0.250 in dowels", "src": "tormach", "page": "19", "checked": true },
+        "sprue_seat": { "min": 0.300, "max": 0.400, "unit": "in", "text": "90 deg countersink depth", "src": "tormach", "page": "23", "checked": true },
+        "sprue": { "min": 0.100, "max": 0.200, "unit": "in", "src": "tormach", "page": "23", "checked": true }
+      }
+    },
+    "mini-jector-55": {
+      "name": "Mini-Jector Model 55",
+      "kind": "machine",
+      "values": {
+        "shot": { "max": 1, "unit": "oz", "text": "polystyrene; read the machine's plate", "src": "minijector", "page": "8", "checked": true },
+        "clamp": { "max": 11.75, "unit": "t", "text": "hydraulic", "src": "minijector", "page": "8", "checked": true },
+        "projected_area": { "max": 6, "unit": "in2", "src": "minijector", "page": "8, 11", "checked": true },
+        "mold_taper": { "max": 7.5, "unit": "deg", "text": "V self-clamping mold", "src": "minijector", "page": "11", "checked": true },
+        "heat": { "max": 700, "unit": "F", "src": "minijector", "page": "8", "checked": true },
+        "blanks": { "text": "2 5/8 x 6 in and 3 x 7 in", "src": "minijector", "page": "36", "checked": true },
+        "nozzle": { "max": 0.5625, "unit": "in", "text": "flat nozzle face 9/16 in; flat mold top with no recess", "src": "minijector", "page": "36", "checked": true },
+        "alignment": { "text": "no ejection; two diagonal dowels; epoxy cavity in a metal mold", "src": "minijector", "page": "38", "checked": true },
+        "epoxy_life": { "max": 1000, "unit": "parts", "text": "one thousand parts or less", "src": "minijector", "page": "39", "checked": true }
+      }
+    }
+  }
+}

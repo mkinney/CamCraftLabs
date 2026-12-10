@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" width="240" height="150" role="img" aria-label="Sketch: a deep drilled hole; chips do not leave and the drill wanders">
+<title>A deep drilled hole; chips do not leave and the drill wanders</title>
+<rect width="240" height="150" fill="#ffffff"/>
+<path d="M30 30 H110 V132 L118 140 L126 132 V30 H200 V146 H30 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M112 2 H124 V110 L118 118 L112 110 Z" fill="#9cb8de" stroke="#2f4f7f"/>
+<path d="M114 20 L122 30 M114 40 L122 50 M114 60 L122 70 M114 80 L122 90" stroke="#2f4f7f"/>
+<circle cx="118" cy="125" r="2" fill="#d55e00"/>
+<circle cx="116" cy="129" r="1.5" fill="#d55e00"/>
+<circle cx="121" cy="128" r="1.5" fill="#d55e00"/>
+<path d="M210 30 V140 M206 30 H214 M206 140 H214" stroke="#222222"/>
+<text x="34" y="22" font-family="sans-serif" font-size="11" fill="#222222">part (section)</text>
+<text x="40" y="90" font-family="sans-serif" font-size="11" fill="#d55e00">chips stay</text>
+<text x="40" y="103" font-family="sans-serif" font-size="11" fill="#d55e00">at the bottom</text>
+<text x="140" y="80" font-family="sans-serif" font-size="11" fill="#222222">depth many</text>
+<text x="140" y="93" font-family="sans-serif" font-size="11" fill="#222222">diameters</text>
+</svg>

@@ -1,5 +1,5 @@
-//! MCP server on stdio (JSON-RPC 2.0, one message per line, no SDK): tools `analyze_part` and
-//! `render_findings`.
+//! MCP server on stdio (JSON-RPC 2.0, one message per line, no SDK): tools `analyze_part`,
+//! `render_findings`, `apply_fix` (mcp_fix.rs) and `list_machines`.
 //! Provenance: Model Context Protocol, public specification (initialize, tools/list, tools/call).
 
 use crate::page::html;
@@ -42,13 +42,18 @@ pub fn handle(line: &str) -> Option<String> {
             }),
         ),
         "ping" => ok(id, json!({})),
-        "tools/list" => ok(id, json!({ "tools": [tool_def(), render_def()] })),
+        "tools/list" => ok(
+            id,
+            json!({ "tools": [tool_def(), render_def(), crate::mcp_fix::apply_fix_def(tool_def()), machines_def()] }),
+        ),
         "tools/call" => {
             let p = req.get("params").cloned().unwrap_or(Value::Null);
             let args = p.get("arguments").cloned().unwrap_or(Value::Null);
             let result = match p.get("name").and_then(Value::as_str) {
                 Some("analyze_part") => analyze_part(&args),
                 Some("render_findings") => render_findings(&args),
+                Some("apply_fix") => crate::mcp_fix::apply_fix(&args),
+                Some("list_machines") => list_machines(&args),
                 _ => return Some(error(id, -32602, "unknown tool")),
             };
             match result {
@@ -87,6 +92,7 @@ fn tool_def() -> Value {
                 "tool_min_radius": { "type": "number", "description": "Smallest tool radius in mm (default 1.0)" },
                 "stock": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "Stock size X, Y, Z in mm" },
                 "travel": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "Machine travel X, Y, Z in mm" },
+                "machine": { "type": "string", "description": "The machine instead of travel: an id of list_machines (for example tormach-770mx), or words that match one machine; its X, Y, Z travel is used" },
                 "material": { "type": "string", "description": "Work material (default aluminum-6061); for example steel-1018, stainless-304, titanium-6al4v, inconel-718, acetal" },
                 "threads": { "type": "array", "items": { "type": "string" }, "description": "Threads of the part (a STEP file has none), each SPEC:DEPTH or SPEC:DEPTH:HOLE_DEPTH in mm, for example M6x1:12:16 or 1/4-20 UNC:10" }
             },
@@ -104,6 +110,25 @@ fn render_def() -> Value {
     d["inputSchema"]["properties"]["view"] = json!({ "type": "string", "enum": ["iso", "iso-back", "top", "bottom", "front", "back", "left", "right"], "description": "Where the viewer stands (default iso)" });
     d["inputSchema"]["properties"]["format"] = json!({ "type": "string", "enum": ["svg", "html"], "description": "svg (default) or html" });
     d
+}
+
+fn machines_def() -> Value {
+    json!({
+        "name": "list_machines",
+        "description": "The mills and routers that the machine input of analyze_part takes: id, maker, model, kind, X/Y/Z travel in mm, the units and figures the maker publishes, and the source with the date it was read.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "query": { "type": "string", "description": "Words that each must be in the maker, model or id (\"770\" lists the Tormach 770s); empty: all" }
+            }
+        }
+    })
+}
+
+fn list_machines(args: &Value) -> Result<String, String> {
+    let q = args.get("query").and_then(Value::as_str).unwrap_or("");
+    let list = crate::machines::search(q)?;
+    serde_json::to_string_pretty(&list).map_err(|e| format!("machines json: {e}"))
 }
 
 fn render_findings(args: &Value) -> Result<String, String> {
@@ -153,6 +178,15 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
     }
     s.stock = triple(args, "stock")?;
     s.travel = triple(args, "travel")?;
+    if let Some(m) = args.get("machine").filter(|x| !x.is_null()) {
+        let m = m
+            .as_str()
+            .ok_or("machine: give an id such as tormach-770mx")?;
+        if s.travel.is_some() {
+            return Err("give machine or travel, not both".into());
+        }
+        s.travel = Some(crate::machines::lookup(m)?.travel_mm);
+    }
     if let Some(m) = args.get("material").and_then(Value::as_str) {
         crate::material::lookup(m)?;
         s.material = m.to_string();

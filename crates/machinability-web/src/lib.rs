@@ -6,8 +6,11 @@
 
 pub mod abi;
 pub mod chart;
+pub mod fillet;
+pub mod fixweb;
 pub mod mesh;
 pub mod report;
 pub mod step;
 
-pub use report::analyze_json;
+pub use fixweb::fix_json;
+pub use report::{analyze_json, machines_json};

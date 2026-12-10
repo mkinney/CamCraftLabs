@@ -1,0 +1,149 @@
+//! MCP server on stdio (JSON-RPC 2.0, one message per line, no SDK): tool `check_part`.
+//! Provenance: Model Context Protocol, public specification (initialize, tools/list, tools/call);
+//! the same shape as machinability's server.
+
+use crate::settings::{Settings, parse_pull, parse_texture};
+use serde_json::{Value, json};
+use std::io::{BufRead, Write};
+
+const PROTOCOL: &str = "2024-11-05";
+
+pub fn serve(input: impl BufRead, mut out: impl Write) -> Result<(), String> {
+    for line in input.lines() {
+        let line = line.map_err(|e| format!("stdin: {e}"))?;
+        if line.trim().is_empty() {
+            continue;
+        }
+        if let Some(reply) = handle(&line) {
+            writeln!(out, "{reply}").map_err(|e| format!("stdout: {e}"))?;
+            out.flush().map_err(|e| format!("stdout: {e}"))?;
+        }
+    }
+    Ok(())
+}
+
+/// One request line to one reply line (none for a notification).
+pub fn handle(line: &str) -> Option<String> {
+    let req: Value = match serde_json::from_str(line) {
+        Ok(v) => v,
+        Err(e) => return Some(error(Value::Null, -32700, &format!("parse error: {e}"))),
+    };
+    let id = req.get("id").cloned()?;
+    let method = req.get("method").and_then(Value::as_str).unwrap_or("");
+    let reply = match method {
+        "initialize" => ok(
+            id,
+            json!({
+                "protocolVersion": PROTOCOL,
+                "capabilities": { "tools": {} },
+                "serverInfo": { "name": "mold", "version": env!("CARGO_PKG_VERSION") }
+            }),
+        ),
+        "ping" => ok(id, json!({})),
+        "tools/list" => ok(id, json!({ "tools": [tool_def()] })),
+        "tools/call" => {
+            let p = req.get("params").cloned().unwrap_or(Value::Null);
+            let args = p.get("arguments").cloned().unwrap_or(Value::Null);
+            let result = match p.get("name").and_then(Value::as_str) {
+                Some("check_part") => check_part(&args),
+                _ => return Some(error(id, -32602, "unknown tool")),
+            };
+            let (text, is_error) = match result {
+                Ok(t) => (t, false),
+                Err(e) => (e, true),
+            };
+            ok(
+                id,
+                json!({ "content": [{ "type": "text", "text": text }], "isError": is_error }),
+            )
+        }
+        _ => error(id, -32601, "method not found"),
+    };
+    Some(reply)
+}
+
+fn ok(id: Value, result: Value) -> String {
+    json!({ "jsonrpc": "2.0", "id": id, "result": result }).to_string()
+}
+
+fn error(id: Value, code: i64, message: &str) -> String {
+    json!({ "jsonrpc": "2.0", "id": id, "error": { "code": code, "message": message } }).to_string()
+}
+
+fn tool_def() -> Value {
+    json!({
+        "name": "check_part",
+        "description": "Check a part for injection molding along a pull direction with a flat parting plane. Reads a STEP file, a SolidCraft design (.solidcraft, .sc, through SolidCraft headless) or a reader .json, and returns findings in the shared form (rules MOLD-DRAFT, MOLD-DRAFT-TEXTURE, MOLD-UNDERCUT, MOLD-STRIP, MOLD-WALL, MOLD-WALL-UNIFORM, MOLD-THICK, MOLD-CORNER, MOLD-RIB, MOLD-BOSS), the nominal wall, the marked faces, and the offered draft as a SolidCraft solid.draft script.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": { "type": "string", "description": "Path of a .step, .stp, .solidcraft or .sc file (or a reader .json)" },
+                "pull": { "description": "The direction the moving half leaves the part: \"+z\" (default), \"-x\" ..., or [x, y, z]", "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }] },
+                "parting": { "type": "number", "description": "Height of the flat parting plane along the pull, in mm (default: the lowest point of the part)" },
+                "material": { "type": "string", "description": "Plastic: pp (default), hdpe, ldpe, ps or abs" },
+                "texture_depth": { "type": "number", "description": "Texture depth in mm on the textured faces (default: no texture)" },
+                "texture_faces": { "type": "array", "items": { "type": "integer" }, "description": "The textured faces by id (default: every face)" }
+            },
+            "required": ["path"]
+        }
+    })
+}
+
+pub fn settings_from(args: &Value) -> Result<Settings, String> {
+    let mut s = Settings::default();
+    match args.get("pull") {
+        Some(Value::String(t)) => s.pull = parse_pull(t)?,
+        Some(Value::Array(a)) => {
+            let n: Vec<String> = a
+                .iter()
+                .map(|x| {
+                    x.as_f64()
+                        .map(|v| v.to_string())
+                        .ok_or("pull: give three numbers")
+                })
+                .collect::<Result<_, _>>()?;
+            s.pull = parse_pull(&n.join(","))?;
+        }
+        Some(Value::Null) | None => {}
+        Some(_) => return Err("pull: a string such as \"+z\" or three numbers".into()),
+    }
+    if let Some(v) = args.get("parting").filter(|v| !v.is_null()) {
+        let p = v
+            .as_f64()
+            .filter(|p| p.is_finite())
+            .ok_or("parting: a number of mm")?;
+        s.parting = Some(p);
+    }
+    if let Some(m) = args.get("material").and_then(Value::as_str) {
+        crate::material::lookup(m)?;
+        s.material = m.trim().to_ascii_lowercase();
+    }
+    if let Some(v) = args.get("texture_depth").filter(|v| !v.is_null()) {
+        let d = v.as_f64().ok_or("texture_depth: a number of mm")?;
+        let (d, _) = parse_texture(&d.to_string())?;
+        s.texture_depth = Some(d);
+    }
+    if let Some(v) = args.get("texture_faces").filter(|v| !v.is_null()) {
+        s.texture_faces = v
+            .as_array()
+            .ok_or("texture_faces: a list of face ids")?
+            .iter()
+            .map(|x| {
+                x.as_u64()
+                    .map(|n| n as usize)
+                    .ok_or("texture_faces: face ids are whole numbers")
+            })
+            .collect::<Result<_, _>>()?;
+    }
+    Ok(s)
+}
+
+fn check_part(args: &Value) -> Result<String, String> {
+    let path = args
+        .get("path")
+        .and_then(Value::as_str)
+        .ok_or("path is required")?;
+    let s = settings_from(args)?;
+    let c = crate::check_file(path, &s)?;
+    serde_json::to_string_pretty(&c).map_err(|e| format!("result json: {e}"))
+}

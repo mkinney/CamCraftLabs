@@ -1,0 +1,7 @@
+{
+  "note": "CamCraftLabs#232 mold test part 'draft': an open box 60 x 40 x 20, walls and floor 2, with square walls and sharp inside corners. Pull +Z: MOLD-DRAFT on the outside and on the inside faces, MOLD-CORNER. The same part as make_parts_plain.py.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 20, "corner": [-30, -20, 0], "name": "Box" } },
+    { "command": "solid.box", "params": { "length": 56, "width": 36, "height": 19, "corner": [-28, -18, 2], "operation": "cut", "name": "Pocket" } }
+  ]
+}

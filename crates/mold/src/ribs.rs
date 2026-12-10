@@ -1,0 +1,161 @@
+//! Ribs (MOLD-RIB): two opposite plane faces that stand on the same wall (each meets it at an
+//! inside edge, or through an inside fillet), at least three times as long as the gap between
+//! them and at least as high, are a rib. Its thickness and height are compared with the
+//! nominal wall. Provenance: our own geometry; the limits are in data/mold/rules.json.
+
+use crate::hit::{Hit, HitSpec, face_list, hit, p3};
+use crate::rules::Rules;
+use crate::sample::Field;
+use crate::topo::{adjacency, is_concave, is_sharp, middle, pair};
+use machinability::brep::Brep;
+use machinability::geom::{V, cross, dot, unit};
+use std::collections::{BTreeMap, BTreeSet};
+
+/// A rib is at least this many times as long as it is thick (our own definition of a rib).
+const RIB_LENGTH: f64 = 3.0;
+
+#[derive(Debug, Clone)]
+pub struct Rib {
+    pub sides: [usize; 2],
+    pub base: usize,
+    pub thickness: f64,
+    pub height: f64,
+    pub length: f64,
+    pub at: V,
+}
+
+/// For each face, the faces it meets at an inside corner, directly or through an inside fillet.
+fn inside_neighbours(brep: &Brep) -> Vec<BTreeSet<usize>> {
+    let n = brep.faces.len();
+    let mut direct = vec![BTreeSet::new(); n];
+    for e in &brep.edges {
+        if let Some((a, b)) = pair(brep, e)
+            && is_sharp(a, b, e.mid)
+            && is_concave(a, b, e.mid)
+        {
+            direct[a.id].insert(b.id);
+            direct[b.id].insert(a.id);
+        }
+    }
+    let adj = adjacency(brep);
+    let mut out = direct.clone();
+    for f in &brep.faces {
+        if f.kind == "cylinder" && f.concave == Some(true) {
+            for &a in &adj[f.id] {
+                for &b in &adj[f.id] {
+                    if a != b {
+                        out[a].insert(b);
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
+/// The opposite face that the inward rays of a face meet most often, and the median distance.
+fn opposite(field: &Field, face: usize) -> Option<(usize, f64)> {
+    let mut count: BTreeMap<usize, usize> = BTreeMap::new();
+    let mut ts = Vec::new();
+    for i in field.of_face(face) {
+        if let Some((t, f)) = field.ray[i] {
+            *count.entry(f).or_default() += 1;
+            ts.push((f, t));
+        }
+    }
+    let (&b, _) = count.iter().max_by_key(|(_, n)| **n)?;
+    let mut t: Vec<f64> = ts
+        .into_iter()
+        .filter(|(f, _)| *f == b)
+        .map(|(_, t)| t)
+        .collect();
+    t.sort_by(f64::total_cmp);
+    Some((b, t[t.len() / 2]))
+}
+
+pub fn find(brep: &Brep, field: &Field) -> Vec<Rib> {
+    let inside = inside_neighbours(brep);
+    let mut seen = BTreeSet::new();
+    let mut out = Vec::new();
+    for a in brep.faces.iter().filter(|f| f.kind == "plane") {
+        let Some((bid, w)) = opposite(field, a.id) else {
+            continue;
+        };
+        let Some(b) = brep.faces.get(bid).filter(|b| b.kind == "plane") else {
+            continue;
+        };
+        if dot(a.normal, b.normal) > -0.97 || !seen.insert((a.id.min(b.id), a.id.max(b.id))) {
+            continue;
+        }
+        let base = inside[a.id].intersection(&inside[b.id]).copied().find(|p| {
+            brep.faces
+                .get(*p)
+                .is_some_and(|p| p.kind == "plane" && dot(p.normal, a.normal).abs() < 0.2)
+        });
+        let Some(base) = base else { continue };
+        let pn = brep.faces[base].normal;
+        let along = unit(cross(a.normal, pn));
+        let (length, height) = (brep.extent(a, along), brep.extent(a, pn));
+        if length < RIB_LENGTH * w || height < w {
+            continue;
+        }
+        out.push(Rib {
+            sides: [a.id, b.id],
+            base,
+            thickness: w,
+            height,
+            length,
+            at: middle(&[brep.centre(a), brep.centre(b)]),
+        });
+    }
+    out
+}
+
+pub fn check(rules: &Rules, brep: &Brep, field: &Field, nominal: f64) -> Result<Vec<Hit>, String> {
+    let tr = rules.limit("MOLD-RIB", "thickness_ratio")?;
+    let hr = rules.limit("MOLD-RIB", "height_ratio")?;
+    let mut out = Vec::new();
+    for r in find(brep, field) {
+        let faces = vec![r.sides[0], r.sides[1]];
+        let place = format!(
+            "rib faces {} on face F{} near {}",
+            face_list(&faces),
+            r.base,
+            p3(r.at)
+        );
+        let mut add = |what: String, measured: String, limit: String| {
+            out.push(hit(
+                rules,
+                HitSpec {
+                    rule: "MOLD-RIB",
+                    severity: None,
+                    what,
+                    detail: place.clone(),
+                    measure: Some((measured, limit)),
+                    extra: format!(
+                        "The rib is {:.2} mm thick, {:.1} mm high and {:.1} mm long; the nominal wall is {nominal:.2} mm.",
+                        r.thickness, r.height, r.length
+                    ),
+                    first_fix: None,
+                    faces: faces.clone(),
+                    at: r.at,
+                },
+            ));
+        };
+        if r.thickness > tr * nominal + 1e-6 {
+            add(
+                format!("rib {} is {:.2} mm thick", face_list(&faces), r.thickness),
+                format!("thickness {:.2} mm", r.thickness),
+                format!("at most {:.2} mm ({tr} x the wall)", tr * nominal),
+            );
+        }
+        if r.height > hr * nominal + 1e-6 {
+            add(
+                format!("rib {} is {:.1} mm high", face_list(&faces), r.height),
+                format!("height {:.1} mm", r.height),
+                format!("at most {:.1} mm ({hr} x the wall)", hr * nominal),
+            );
+        }
+    }
+    Ok(out)
+}

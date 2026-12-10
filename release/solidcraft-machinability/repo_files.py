@@ -1,0 +1,118 @@
+"""The plugin repository's files for one release (CamCraftLabs#222).
+
+Writes or refreshes the public repository's working copy from the reviewed
+release/solidcraft-machinability/repo/ files, sets source.toml, adds the
+CHANGELOG.md section, and checks the owner's conditions on what goes public:
+only the allowed files, and no secret or local path in them. Each step can run
+again on a copy it already prepared (a release that stopped after its push),
+and then changes nothing. publish.py runs these. Original script.
+"""
+
+import os
+import re
+import shutil
+
+# The owner's first condition: the repository holds only these files.
+ALLOWED = {
+    ".github/workflows/release.yml",
+    "CHANGELOG.md",
+    "LICENSE",
+    "README.md",
+    "ci/install-tools.sh",
+    "source.toml",
+}
+# Kept from the repository on each release: its history. Everything else is
+# replaced by the reviewed copy, so a file the template drops or renames goes.
+KEPT = {"CHANGELOG.md", "source.toml"}
+EXECUTABLE = "ci/install-tools.sh"
+# The owner's second condition, checked on the contents: what a token, a key or
+# a local path looks like. The files come from reviewed sources; this is the
+# last look before they go public.
+SECRETS = [
+    (re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}"), "a GitHub token"),
+    (re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}"), "a GitHub token"),
+    (re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"), "a private key"),
+    (re.compile(r"\bAKIA[0-9A-Z]{16}\b"), "an AWS key"),
+    (re.compile(r"\bxox[abprs]-[A-Za-z0-9-]{10,}"), "a Slack token"),
+    (re.compile(r"(?<![\w$])(/Users/|/home/)[A-Za-z0-9._-]+"), "a local path"),
+]
+
+
+def files_of(repo):
+    found = set()
+    for top, dirs, files in os.walk(repo):
+        dirs[:] = [d for d in dirs if not (top == repo and d == ".git")]
+        for name in files:
+            found.add(os.path.relpath(os.path.join(top, name), repo).replace(os.sep, "/"))
+    return found
+
+
+def refresh(repo, template, license_path):
+    """Replaces everything but KEPT with the reviewed copy and the LICENSE.
+    Returns the files that were there and are not allowed (now removed)."""
+    dropped = sorted(files_of(repo) - ALLOWED)
+    for rel in files_of(repo) - KEPT:
+        os.remove(os.path.join(repo, rel))
+    for top, dirs, files in os.walk(repo, topdown=False):
+        if top != repo and ".git" not in os.path.relpath(top, repo).split(os.sep) and not os.listdir(top):
+            os.rmdir(top)
+    for rel in files_of(template) - KEPT:
+        dest = os.path.join(repo, rel)
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        shutil.copyfile(os.path.join(template, rel), dest)
+    shutil.copyfile(license_path, os.path.join(repo, "LICENSE"))
+    os.chmod(os.path.join(repo, EXECUTABLE), 0o755)
+    return dropped
+
+
+def set_source(repo, commit):
+    path = os.path.join(repo, "source.toml")
+    with open(path) as f:
+        text = f.read()
+    new, n = re.subn(r'(?m)^commit = "[0-9a-f]{40}"$', f'commit = "{commit}"', text, count=1)
+    if n != 1:
+        raise SystemExit('source.toml has no `commit = "<40 hex>"` line')
+    with open(path, "w") as f:
+        f.write(new)
+
+
+def has_section(log, version):
+    return re.search(rf"(?m)^## \[?{re.escape(version)}\]?(\s|$)", log) is not None
+
+
+def section_text(log, version):
+    m = re.search(rf"(?ms)^## \[?{re.escape(version)}\]?[^\n]*\n(.*?)(?=^## |\Z)", log)
+    return m.group(1).strip() if m else None
+
+
+def add_notes(repo, version, notes, today):
+    path = os.path.join(repo, "CHANGELOG.md")
+    with open(path) as f:
+        log = f.read()
+    if has_section(log, version):
+        # Run again after a push: the same notes are already there.
+        if notes is not None and section_text(log, version) != notes.strip():
+            raise SystemExit(f"CHANGELOG.md already has a different section for {version}; drop --notes "
+                             "or give the same text")
+        return
+    if not notes or not notes.strip():
+        raise SystemExit(f"CHANGELOG.md has no section for {version}: give --notes <file> with what changed")
+    marker = "## [Unreleased]\n"
+    if marker not in log:
+        raise SystemExit("CHANGELOG.md has no `## [Unreleased]` heading")
+    section = f"\n## [{version}] - {today}\n\n{notes.strip()}\n"
+    with open(path, "w") as f:
+        f.write(log.replace(marker, marker + section, 1))
+
+
+def only_allowed(repo):
+    found = files_of(repo)
+    extra, missing = sorted(found - ALLOWED), sorted(ALLOWED - found)
+    if extra or missing:
+        raise SystemExit(f"the plugin repository must hold exactly the allowed files: extra {extra}, missing {missing}")
+    for rel in sorted(found):
+        with open(os.path.join(repo, rel), encoding="utf-8", errors="replace") as f:
+            for n, line in enumerate(f, 1):
+                for pattern, what in SECRETS:
+                    if pattern.search(line):
+                        raise SystemExit(f"{rel}:{n} looks like {what}; nothing goes public until it is removed")

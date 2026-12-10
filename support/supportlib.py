@@ -30,6 +30,9 @@ CHECK_STATES = ["pass", "findings"]  # anything not listed in the checks file is
 NATIVE_NOTE = "maintainers cut a measured part"
 HASH_RE = re.compile(r"[0-9a-f]{64}")
 EMAIL_RE = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
+# CamCraftLabs#98: `tester` is a handle only: one word of letters, digits, '.', '_' or '-'
+# (a GitHub or Discord handle fits). No space, so no full name and no street address.
+HANDLE_RE = re.compile(r"[A-Za-z0-9._-]{1,39}")
 
 
 class Problem(NamedTuple):
@@ -114,6 +117,10 @@ def check_rows(rows, posts):
             out.append(Problem("native-note", w, f"Native needs a note that the {NATIVE_NOTE}"))
         if EMAIL_RE.search(row["tester"]) or EMAIL_RE.search(row["notes"]):
             out.append(Problem("private-data", w, "tester and notes must not hold an e-mail address"))
+        tester = row["tester"]
+        if tester.strip() and not EMAIL_RE.search(tester) and not HANDLE_RE.fullmatch(tester):
+            out.append(Problem("handle", w, "tester must be a handle only: one word of letters, digits, '.', '_' "
+                                            "or '-', at most 39 characters (no name, no address)"))
         # The staleness rule: a current row must match the post file as it is now.
         # The test never writes the new hash; a person sets older_post = true.
         now = hashes.get(row["post"])
@@ -158,6 +165,44 @@ def tiers_by_material(rows, post, feature):
             if m not in out or TIER_ORDER.index(r["tier"]) < TIER_ORDER.index(out[m]):
                 out[m] = r["tier"]
     return out
+
+
+def posts_above_pending(rows):
+    """CamCraftLabs#98 item 2: the posts with a tier above Pending, sorted by name.
+
+    A post is above Pending when one of its features has a current tier (see
+    `tier_for`): Pending rows and older-post rows do not count.
+    """
+    return sorted({r["post"] for r in rows if tier_for(rows, r["post"], r["feature"])[0] != "Pending"},
+                  key=str.lower)
+
+
+# intake.py ends the notes of each row it writes with this line (the accepted report form).
+REPORT_LINE_RE = re.compile(r"^report: CamCraftLabs#(\d+)$", re.M)
+
+
+def report_issue(row):
+    """The issue number in a row's `report: CamCraftLabs#N` line, or None when the row has no such line."""
+    m = REPORT_LINE_RE.search(row.get("notes", ""))
+    return int(m.group(1)) if m else None
+
+
+def posts_above_pending_without_a_report(rows):
+    """CamCraftLabs#98 item 2 is "a second report": the posts above Pending with no report line of their own.
+
+    A post counts as reported when one of its current rows with a tier (not Pending,
+    not older_post) has a `report_issue` that no row of another post also has: one
+    report form names one post, and `intake.py` refuses a report number it has seen.
+    This checks the intake convention; it cannot prove that a row was not typed by hand.
+    """
+    posts_of = {}
+    for r in rows:
+        n = report_issue(r)
+        if n is not None:
+            posts_of.setdefault(n, set()).add(r["post"])
+    return [post for post in posts_above_pending(rows)
+            if not any(r["post"] == post and not r.get("older_post", False) and r["tier"] in TIER_ORDER
+                       and posts_of.get(report_issue(r)) == {post} for r in rows)]
 
 
 def check_checks(checks, posts):

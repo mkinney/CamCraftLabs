@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "note": "Processes of the mold tool (CamCraftLabs#226 section 3, data of CamCraftLabs#231). The process is an input of the tool, like the material. Each row names its rules (rules.json), the materials it takes and refuses, its mold materials (materials.json), and the limits it uses, each with its source id and page. The material values (temperatures, shrink, walls) are in materials.json and the machine values in machines.json; only what belongs to the process is here.",
+  "rows": {
+    "injection": {
+      "name": "Injection on a small upright machine (PP, PE, PS, ABS)",
+      "kind": "process",
+      "rules": ["MOLD-DRAFT", "MOLD-DRAFT-TEXTURE", "MOLD-DRAFT-SHUTOFF", "MOLD-UNDERCUT", "MOLD-STRIP", "MOLD-WALL", "MOLD-WALL-UNIFORM", "MOLD-THICK", "MOLD-CORNER", "MOLD-RIB", "MOLD-BOSS", "MOLD-CORE-PIN", "MOLD-TEXT", "MOLD-SHOT", "MOLD-CLAMP", "MOLD-FLOW", "MOLD-SIZE", "MOLD-SHRINK", "MOLD-PARTING", "MOLD-SPRUE", "MOLD-RUNNER", "MOLD-COLD-SLUG", "MOLD-GATE", "MOLD-VENT", "MOLD-EJECT", "MOLD-ALIGN", "MOLD-BLOCK"],
+      "materials": ["pp", "hdpe", "ldpe", "ps", "abs"],
+      "values": {
+        "mold": { "text": "aluminium or steel halves, separated by hand; the lower half on the table stud or bolted to the platen, the upper half on shoulder bolts", "src": "morgan-g", "page": "27-31", "checked": true },
+        "feed": { "text": "sprue fitted to the machine's nozzle, runner, gate, vents, cold-slug well; ejector holes where the machine has knock-outs", "src": "bryce3", "page": "97, 107, 117", "checked": true },
+        "shot_fraction": { "min": 20, "max": 80, "unit": "% of barrel", "text": "about 50 % ideal", "src": "bryce1", "page": "61", "checked": true }
+      }
+    },
+    "epoxy-tooling": {
+      "name": "Epoxy tooling for injection",
+      "kind": "process",
+      "rules": ["MOLD-DRAFT", "MOLD-DRAFT-SHUTOFF", "MOLD-UNDERCUT", "MOLD-SHOT", "MOLD-CLAMP", "MOLD-SIZE", "MOLD-SHRINK", "MOLD-PARTING", "MOLD-SPRUE", "MOLD-RUNNER", "MOLD-COLD-SLUG", "MOLD-GATE", "MOLD-VENT", "MOLD-ALIGN", "MOLD-BLOCK", "EPOXY-LIMITS"],
+      "materials": ["pp", "hdpe", "ldpe", "ps", "abs"],
+      "mold_materials": ["sika-ec415", "sika-ec433", "sika-ec439", "epoxacast655"],
+      "values": {
+        "mold": { "text": "aluminium-filled epoxy cast for injection molds", "src": "sika-ec415", "page": "PDF p. 1", "checked": true },
+        "life_maker": { "max": 1000, "unit": "parts", "text": "epoxy cavities, one thousand parts or less", "src": "minijector", "page": "39", "checked": true },
+        "life_printed": { "max": 100, "unit": "parts", "text": "3D-printed molds", "src": "holipress", "page": "PDF p. 8", "checked": true },
+        "draft_printed": { "min": 3, "max": 5, "unit": "deg", "text": "printed resin inserts", "src": "w-formlabs", "page": "design guidelines, read 2026-12-10", "checked": true },
+        "vent_printed": { "max": 0.05, "unit": "mm", "text": "printed resin inserts", "src": "w-formlabs", "page": "design guidelines, read 2026-12-10", "checked": true },
+        "pressure_limit": { "open": "OPEN-EPOXY-LIFE", "checked": false },
+        "shot_life": { "open": "OPEN-EPOXY-LIFE", "checked": false }
+      }
+    },
+    "gravity-permanent": {
+      "name": "Gravity, permanent metal mold (aluminium, copper alloys)",
+      "kind": "process",
+      "rules": ["MOLD-UNDERCUT", "MOLD-WALL", "MOLD-WALL-UNIFORM", "MOLD-THICK", "MOLD-CORNER", "MOLD-CORE-PIN", "MOLD-SHOT", "MOLD-SIZE", "MOLD-SHRINK", "MOLD-EJECT", "MOLD-ALIGN", "CAST-DRAFT", "CAST-CORED-HOLE", "CAST-SHRINK", "CAST-WALL", "CAST-FILLET", "CAST-SPRUE", "CAST-WELL", "CAST-BASIN", "CAST-GATING", "CAST-RUNNER-END", "CAST-RISER", "CAST-VENT", "CAST-COAT", "CAST-MACHINING", "CAST-MELT", "CAST-DRY"],
+      "materials": ["aluminium-a356", "bronze"],
+      "values": {
+        "mold": { "text": "gray iron or steel, coated", "src": "asm15", "page": "PDF pp. 596-597", "checked": true },
+        "feed": { "text": "basin, tapered sprue with choke, well, runner 1:2:5, ingates, risers, vents at the parting", "src": "doe", "page": "13", "checked": true },
+        "mold_life": { "min": 100, "max": 250000, "unit": "pours", "text": "over 250,000 at best", "src": "asm15", "page": "PDF p. 599", "checked": true },
+        "insert_life": { "min": 5000, "max": 20000, "unit": "pours", "src": "asm15", "page": "PDF p. 598", "checked": true },
+        "preheat": { "text": "to working temperature before the first pour (315 C in the trials of Schwam et al. p. 35)", "src": "asm15", "page": "PDF p. 604", "checked": true },
+        "tolerance": { "text": "0.015 in for the first inch plus 0.003 in per further inch", "src": "batesville", "page": "7", "checked": true }
+      }
+    },
+    "gravity-sand": {
+      "name": "Gravity, sand (reference)",
+      "kind": "process",
+      "rules": ["MOLD-UNDERCUT", "MOLD-WALL", "MOLD-WALL-UNIFORM", "MOLD-THICK", "MOLD-CORNER", "MOLD-SHRINK", "CAST-DRAFT-SAND", "CAST-SHRINK", "CAST-WALL", "CAST-SPRUE", "CAST-WELL", "CAST-BASIN", "CAST-GATING", "CAST-RUNNER-END", "CAST-RISER", "CAST-MACHINING", "CAST-MELT", "CAST-DRY"],
+      "materials": ["aluminium-a356", "bronze"],
+      "values": {
+        "wall": { "min": 0.125, "unit": "in", "text": "aluminium", "src": "asmcdp", "page": "121", "checked": true },
+        "draft": { "min": 0.125, "unit": "in/ft", "src": "navy", "page": "PDF p. 28", "checked": true },
+        "tolerance": { "min": 0.030, "unit": "in", "text": "sand casting, first inch", "src": "batesville", "page": "7", "checked": true },
+        "gating": { "text": "unpressurized 1:2:2 to 1:4:4", "src": "asmcdp", "page": "76", "checked": true }
+      }
+    },
+    "gravity-plaster": {
+      "name": "Gravity, plaster (reference)",
+      "kind": "process",
+      "rules": ["MOLD-UNDERCUT", "MOLD-WALL", "MOLD-WALL-UNIFORM", "MOLD-THICK", "MOLD-CORNER", "MOLD-SHRINK", "CAST-SHRINK", "CAST-WALL", "CAST-SPRUE", "CAST-VENT", "CAST-MACHINING", "CAST-MELT", "CAST-DRY"],
+      "materials": ["aluminium-a356"],
+      "values": {
+        "breakdown": { "max": 1195, "unit": "C", "text": "the plaster breaks down, so non-ferrous metals only", "src": "asm15", "page": "PDF p. 525", "checked": true },
+        "refused": { "text": "not for magnesium, or copper alloys with more than about 5 % lead", "src": "asm15", "page": "PDF p. 526", "checked": true },
+        "drying": { "min": 120, "max": 260, "unit": "C", "src": "asm15", "page": "PDF p. 525", "checked": true },
+        "dry_depth": { "min": 13, "unit": "mm", "src": "asm15", "page": "PDF p. 527", "checked": true },
+        "thin_wall": { "min": 0.64, "max": 1.02, "unit": "mm", "text": "in selected areas", "src": "asm15", "page": "PDF p. 523", "checked": true },
+        "freezing": { "text": "more than four times slower than green sand", "src": "asm15", "page": "PDF p. 524", "checked": true }
+      }
+    },
+    "zamak-gravity": {
+      "name": "Zamak and ZA by gravity from a kiln or small furnace, into a steel or iron mold",
+      "kind": "process",
+      "rules": ["MOLD-UNDERCUT", "MOLD-WALL", "MOLD-WALL-UNIFORM", "MOLD-THICK", "MOLD-CORNER", "MOLD-CORE-PIN", "MOLD-SHOT", "MOLD-SIZE", "MOLD-SHRINK", "MOLD-ALIGN", "CAST-DRAFT", "CAST-CORED-HOLE", "CAST-SHRINK", "CAST-WALL", "CAST-FILLET", "CAST-SPRUE", "CAST-WELL", "CAST-BASIN", "CAST-GATING", "CAST-RUNNER-END", "CAST-RISER", "CAST-VENT", "CAST-COAT", "CAST-MACHINING", "CAST-MELT", "CAST-DRY"],
+      "materials": ["zamak-2", "zamak-3", "zamak-5", "za-8", "za-12"],
+      "values": {
+        "mold": { "text": "gray iron or 1020 steel; H11 for a polished face", "src": "asm15", "page": "PDF pp. 596-597", "checked": true },
+        "mold_graphite": { "text": "cast iron, steel or graphite permanent molds", "src": "asm15", "page": "PDF p. 1753", "checked": true },
+        "pour": { "open": "OPEN-ZAMAK-GRAVITY", "checked": false },
+        "preheat": { "open": "OPEN-ZAMAK-GRAVITY", "checked": false }
+      }
+    },
+    "pewter-silicone": {
+      "name": "Pewter by gravity into high-temperature silicone (Zamak refused)",
+      "kind": "process",
+      "rules": ["CAST-SHRINK", "CAST-VENT", "CAST-MELT", "CAST-DRY", "RESIN-BOX", "RESIN-DEGAS"],
+      "materials": ["pewter-low-melt"],
+      "refused": ["pewter", "zamak-2", "zamak-3", "zamak-5", "za-8", "za-12"],
+      "mold_materials": ["mold-max-60"],
+      "values": {
+        "margin": { "open": "OPEN-PEWTER-MARGIN", "checked": false },
+        "vents": { "text": "fine vent lines scratched in the mold", "src": "mccreight", "page": "95", "checked": true },
+        "silicone_rating_mccreight": { "max": 600, "unit": "F", "text": "about, for silicone pewter molds", "src": "mccreight", "page": "101", "checked": true }
+      }
+    },
+    "resin-silicone": {
+      "name": "Resin casting into silicone (urethane, epoxy)",
+      "kind": "process",
+      "rules": ["MOLD-WALL", "MOLD-CORNER", "MOLD-TEXT", "MOLD-SHRINK", "MOLD-ALIGN", "RESIN-BOX", "RESIN-DEGAS", "RESIN-INHIBIT"],
+      "materials": ["smooth-cast-300"],
+      "mold_materials": ["mold-star", "mold-max-10-40", "smooth-sil"],
+      "values": {
+        "mold_wall": { "min": 0.5, "unit": "in", "text": "silicone over the highest point of the model", "src": "moldstar", "page": "PDF p. 2", "checked": true },
+        "degas": { "max": 29, "unit": "inHg", "src": "moldmax", "page": "PDF p. 2", "checked": true },
+        "pressure_cure": { "max": 60, "unit": "psi", "src": "smoothcast300", "page": "PDF p. 2", "checked": true },
+        "release": { "text": "a release agent prolongs the life of the mold; silicone molds usually need none for urethane", "src": "smoothcast300", "page": "PDF p. 1", "checked": true }
+      }
+    },
+    "resin-epoxy": {
+      "name": "Resin casting into an epoxy mold",
+      "kind": "process",
+      "rules": ["MOLD-DRAFT", "MOLD-UNDERCUT", "MOLD-WALL", "MOLD-CORNER", "MOLD-TEXT", "MOLD-SHRINK", "MOLD-PARTING", "MOLD-ALIGN", "RESIN-DEGAS"],
+      "materials": ["smooth-cast-300"],
+      "mold_materials": ["epoxacast655"],
+      "values": {
+        "mold": { "text": "rigid epoxy, released; it does not flex, so the undercut and draft rules of injection apply", "src": "epoxacast655", "page": "PDF p. 1", "checked": true }
+      }
+    }
+  }
+}
