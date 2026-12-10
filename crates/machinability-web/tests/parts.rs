@@ -91,6 +91,35 @@ fn every_part_gives_the_same_findings_as_the_cli() {
     assert!(fails.is_empty(), "{}", fails.join("\n"));
 }
 
+/// CamCraftLabs#269: the answer of the page carries one card per finding, with the two pictures
+/// and the sources split, so that the page can show them as images and links.
+#[test]
+fn the_answer_has_a_card_for_every_finding() {
+    let step = read("parts/undercut.step");
+    let r: serde_json::Value =
+        serde_json::from_str(&machinability_web::analyze_json("undercut.step", &step, ""))
+            .expect("json");
+    assert_eq!(r["ok"], true, "{}", r["error"]);
+    let findings = r["analysis"]["report"]["findings"]
+        .as_array()
+        .expect("findings");
+    let cards = r["cards"].as_array().expect("cards");
+    assert_eq!(cards.len(), findings.len());
+    for (f, c) in findings.iter().zip(cards) {
+        let title = c["title"].as_str().expect("title");
+        assert!(f["what"].as_str().expect("what").starts_with(title));
+        assert!(c["closeup"].as_str().expect("closeup").starts_with("<svg"));
+        assert!(c["sketch"].as_str().expect("sketch").starts_with("<svg"));
+        let urls: Vec<&str> = c["sources"]
+            .as_array()
+            .expect("sources")
+            .iter()
+            .filter_map(|s| s["url"].as_str())
+            .collect();
+        assert!(!urls.is_empty() && urls.iter().all(|u| u.starts_with("https://")));
+    }
+}
+
 #[test]
 fn the_reader_gives_the_same_faces_as_the_opencascade_reader() {
     for p in parts() {

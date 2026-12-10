@@ -102,15 +102,27 @@ class SourceHostTests(unittest.TestCase):
         self.assertIn("www.sandvik.coromant.com", cs.SOURCE_HOSTS)
         self.assertNotIn("example.org", cs.SOURCE_HOSTS)
 
-    def test_a_source_host_is_allowed_in_text_but_not_as_a_link(self):
+    def test_a_source_host_is_allowed_in_text_and_as_a_noopener_anchor_only(self):
         host = sorted(cs.SOURCE_HOSTS)[0]
         with tempfile.TemporaryDirectory() as t:
             out = Path(t)
             write_site(out)
             (out / "r1" / "index.html").write_text(sl.page("r1", f"<p>Source: https://{host}/a</p>", "abc1234"))
             self.assertEqual(cs.check(out), [])
-            (out / "r1" / "index.html").write_text(sl.page("r1", f'<a href="https://{host}/a">s</a>', "abc1234"))
-            self.assertTrue(any("external link" in e for e in cs.check(out)))
+            # CamCraftLabs#269: a source link of a finding card, new tab and rel="noopener".
+            card = f'<a href="https://{host}/a" target="_blank" rel="noopener">https://{host}/a</a>'
+            (out / "r1" / "index.html").write_text(sl.page("r1", card, "abc1234"))
+            self.assertEqual(cs.check(out), [])
+            # Anything else to that host is still refused: no noopener, plain http, src, a stylesheet.
+            for bad in (
+                f'<a href="https://{host}/a">s</a>',
+                f'<a href="http://{host}/a" rel="noopener">s</a>',
+                f'<img src="https://{host}/a.png" alt="">',
+                f'<link rel="stylesheet noopener" href="https://{host}/a.css">',
+            ):
+                with self.subTest(bad=bad):
+                    (out / "r1" / "index.html").write_text(sl.page("r1", bad, "abc1234"))
+                    self.assertTrue(any("external link" in e for e in cs.check(out)), cs.check(out))
             (out / "r1" / "index.html").write_text(sl.page("r1", "<p>see https://other.example.net/a</p>", "abc1234"))
             self.assertTrue(any("other.example.net" in e for e in cs.check(out)))
 
@@ -191,7 +203,8 @@ class BuiltPagesTests(unittest.TestCase):
                 lo, hi = exp["score"]
                 self.assertTrue(lo <= row["score"] <= hi, row["score"])
                 self.assertIn(f"<h2>Findings ({row['findings']})</h2>", page)
-                self.assertEqual(page.count("<svg"), 2)
+                # Two pictures of the part, and a close-up and a sketch on each finding card (CamCraftLabs#269).
+                self.assertEqual(page.count("<svg"), 2 + 2 * row["findings"])
                 self.assertNotIn(mx.source(n, False), score_part(page))  # the pictures are labelled with the part name
                 # The setups line of CamCraftLabs#261 ("1 setup: top", "3 setups: top, front, right"),
                 # with the six sides allowed as expected.json (three_setups needs three).
@@ -199,9 +212,9 @@ class BuiltPagesTests(unittest.TestCase):
                 self.assertIn(f"{n_setups} setup{'' if n_setups == 1 else 's'}: ", page)
                 self.assertIn("<code>--directions 6</code>", page)
                 for rule in exp["rules"]:
-                    self.assertIn(f"({rule})", page)
+                    self.assertIn(f", {rule})", page)
                 if exp["rules"]:
-                    self.assertIn("Source:", page)
+                    self.assertIn("<strong>Sources</strong>", page)
                     self.assertIn('<ul class="fix">', page)
 
     def test_index_lists_each_part_with_score_findings_and_link(self):

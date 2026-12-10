@@ -138,9 +138,12 @@ pub(crate) fn answer(
     for f in &brep.faces {
         *kinds.entry(f.kind.as_str()).or_default() += 1;
     }
+    // The finding cards (CamCraftLabs#269): title, sources with their links, and the two pictures.
+    let cards = machinability::card::cards(brep, &a);
     json!({
         "ok": true,
         "analysis": a,
+        "cards": cards,
         "faces": faces,
         "reader": { "faces": brep.faces.len(), "edges": brep.edges.len(), "triangles": tris, "kinds": kinds,
                     "mm_per_unit": step::unit_scale(step_text).unwrap_or(1.0) },

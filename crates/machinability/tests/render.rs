@@ -35,10 +35,19 @@ fn every_part_has_a_dot_for_each_finding_and_a_page_that_lists_them() {
             assert!(p.contains(&esc(&f.rule_id)), "{name}: {}", f.rule_id);
         }
         assert!(p.contains("Content-Security-Policy") && !p.contains("<script"));
-        // The only address in the page is the SVG namespace name, which is not a request.
+        // Outside the source links (anchors, which a reader follows by choice), the only address
+        // in the page is the SVG namespace name, which is not a request.
+        let mut rest = p.as_str();
+        let mut outside = String::new();
+        while let Some(i) = rest.find("<a href=") {
+            outside.push_str(&rest[..i]);
+            rest = rest[i..].split_once("</a>").map_or("", |(_, r)| r);
+        }
+        outside.push_str(rest);
         assert_eq!(
-            p.matches("http://").count(),
-            p.matches("http://www.w3.org/2000/svg").count()
+            outside.matches("://").count(),
+            outside.matches("http://www.w3.org/2000/svg").count(),
+            "{name}: an address outside a link"
         );
     }
 }

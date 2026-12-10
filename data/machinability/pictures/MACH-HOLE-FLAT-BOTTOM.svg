@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" width="240" height="150" role="img" aria-label="Sketch: a drill leaves a cone at the bottom of a blind hole; a flat bottom needs an end mill pass">
+<title>A drill leaves a cone at the bottom of a blind hole; a flat bottom needs an end mill pass</title>
+<rect width="240" height="150" fill="#ffffff"/>
+<path d="M10 30 H50 V100 L62 112 L74 100 V30 H110 V140 H10 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M130 30 H170 V108 H194 V30 H230 V140 H130 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M170 100 L182 108 L194 100 V108 H170 Z" fill="#d55e00"/>
+<text x="14" y="18" font-family="sans-serif" font-size="11" fill="#222222">drilled: cone</text>
+<text x="134" y="18" font-family="sans-serif" font-size="11" fill="#d55e00">drawn: flat bottom</text>
+<text x="134" y="130" font-family="sans-serif" font-size="10" fill="#d55e00">end mill removes this</text>
+</svg>

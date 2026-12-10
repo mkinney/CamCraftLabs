@@ -1,8 +1,9 @@
 // Headless-browser smoke test of the built page (CamCraftLabs#97). Serves the build folder, opens
 // the page in Google Chrome or Chromium (headless, WebGL in software), loads the example part and
 // checks in a real browser: the score, the findings, the 3D view drew the whole mesh without a
-// WebGL error, choosing a finding marks its faces, and the console stays clean (no errors, no CSP
-// violations). Original design on the DevTools protocol (Google's public debugging interface),
+// WebGL error, the finding card (bold labels, pictures, fixes, then the sources with links),
+// choosing a finding or its close-up marks its faces, and the console stays clean (no errors, no
+// CSP violations). Original design on the DevTools protocol (Google's public debugging interface),
 // like crates/nclint-web/web/smoke.mjs, whose static server it uses. No npm packages: Node 22+.
 // Usage: node crates/machinability-web/web/smoke.mjs <build-dir> [--chrome <path>] [--shot <file.png>]
 
@@ -217,8 +218,64 @@ async function main() {
     assert.ok(page.viewShown && page.triangles > 100, `the 3D view drew the part: ${JSON.stringify(page)}`);
     assert.equal(page.glError, 0, "no WebGL error");
 
+    // The finding card (CamCraftLabs#269): bold title and labels with normal text after them, a
+    // close-up and a sketch as images, fixes with their trade-offs, then the sources, closed,
+    // whose web addresses are links that open in a new tab.
+    await sleep(300);
+    const card = await evaluate(`(() => {
+      const li = document.querySelector("#findings > li");
+      const fixes = li.querySelector(".fix-list");
+      const sources = li.querySelector("details.sources");
+      const weight = (e) => Number(getComputedStyle(e).fontWeight);
+      return {
+        title: li.querySelector(".title strong")?.textContent ?? "",
+        titleWeight: weight(li.querySelector(".title strong")),
+        labels: [...li.querySelectorAll("p > strong, summary > strong")].map((s) => s.textContent),
+        labelWeights: [...li.querySelectorAll("p > strong, summary > strong")].map(weight),
+        textWeights: [...li.querySelectorAll("p.where, p.why, p.measure")].map(weight),
+        trades: [...fixes.querySelectorAll("ul.fix > li > span.trade")].length,
+        fixItems: fixes.querySelectorAll("ul.fix > li").length,
+        sourcesAfterFixes: Boolean(fixes.compareDocumentPosition(sources) & Node.DOCUMENT_POSITION_FOLLOWING),
+        lastIsSources: [...li.children].filter((c) => c.tagName !== "P" || !c.textContent.startsWith("This finding is about")).pop() === sources,
+        open: sources.open,
+        summary: sources.querySelector("summary").textContent,
+        lines: sources.querySelectorAll("ol > li").length,
+        links: [...sources.querySelectorAll("a[href]")].map((a) => ({ href: a.getAttribute("href"), target: a.target, rel: a.rel })),
+        images: [...li.querySelectorAll(".pics img")].map((i) => ({ cls: i.className, data: i.getAttribute("src").startsWith("data:image/svg+xml"), width: i.naturalWidth })),
+      };
+    })()`);
+    assert.equal(card.title, "Face that the tool cannot reach");
+    assert.ok(card.titleWeight >= 600, `bold title: ${JSON.stringify(card)}`);
+    for (const l of ["Where:", "Why it matters:", "Fix:", "Sources"]) assert.ok(card.labels.includes(l), `label ${l}: ${card.labels}`);
+    assert.ok(card.labelWeights.every((w) => w >= 600), `bold labels: ${card.labelWeights}`);
+    assert.ok(card.textWeights.length > 0 && card.textWeights.every((w) => w < 600), `normal text: ${card.textWeights}`);
+    assert.ok(card.fixItems > 0 && card.trades === card.fixItems, "each fix has its trade-off under it");
+    assert.ok(card.sourcesAfterFixes && card.lastIsSources, "the sources come after the fixes, last");
+    assert.equal(card.open, false, "the sources are closed by default");
+    assert.equal(card.summary, `Sources (${card.lines})`);
+    assert.ok(card.links.length > 0, "a source link");
+    for (const a of card.links) {
+      assert.match(a.href, /^https:\/\/[^\s,]+$/);
+      assert.equal(a.target, "_blank");
+      assert.match(a.rel, /\bnoopener\b/);
+    }
+    assert.deepEqual(card.images.map((i) => i.cls), ["closeup", "sketch"]);
+    assert.ok(card.images.every((i) => i.data && i.width > 0), `the pictures load inline: ${JSON.stringify(card.images)}`);
+
+    // Clicking the close-up selects its finding in the 3D view.
+    const viaPicture = await evaluate(`(() => {
+      const lis = document.querySelectorAll("#findings > li");
+      lis[1].click();
+      const before = lis[0].classList.contains("chosen");
+      lis[0].querySelector("img.closeup").click();
+      const out = { before, after: lis[0].classList.contains("chosen"), selected: Number(document.getElementById("view").dataset.selected) };
+      document.getElementById("clear").click();
+      return out;
+    })()`);
+    assert.ok(!viaPicture.before && viaPicture.after && viaPicture.selected > 0, `the close-up selects: ${JSON.stringify(viaPicture)}`);
+
     // Choosing the finding marks its faces in the view.
-    const selected = await evaluate(`(() => { document.querySelector("#findings li").click(); return Number(document.getElementById("view").dataset.selected); })()`);
+    const selected = await evaluate(`(() => { document.querySelector("#findings > li").click(); return Number(document.getElementById("view").dataset.selected); })()`);
     assert.ok(selected > 0, "the finding marks faces in the view");
     await checkList(evaluate);
     const heights = await checkLayout(api, evaluate);
