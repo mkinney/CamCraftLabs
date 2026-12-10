@@ -58,6 +58,8 @@ pub struct App {
     pub now: u64,
     /// The cards whose PR does not wait for the maintainer: PR and why.
     pub left: Vec<(u64, String)>,
+    /// The image protocol of the terminal (CamCraftLabs#182); none: block plot.
+    pub graphics: Option<crate::graphics::Protocol>,
 }
 
 /// Loads the newest card of each PR under `dir/pr-<N>/<head>/card.json`,
@@ -155,6 +157,7 @@ impl App {
             date,
             now,
             left,
+            graphics: None,
         }
     }
 

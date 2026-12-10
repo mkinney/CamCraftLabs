@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "repo": "example/repo",
+  "fetched_at": 1796688000,
+  "since": 1796083200,
+  "pulls": [
+    {
+      "number": 1,
+      "author_role": "CONTRIBUTOR",
+      "created_at": 1796083200,
+      "closed_at": 1796126400,
+      "merged_at": 1796126400,
+      "is_draft": false,
+      "events": [
+        { "at": 1796086800, "kind": "ready" },
+        { "at": 1796090400, "kind": "review", "state": "COMMENTED", "role": "COLLABORATOR" },
+        { "at": 1796094000, "kind": "labeled", "label": "merge-ready" }
+      ]
+    },
+    {
+      "number": 2,
+      "author_role": "MEMBER",
+      "created_at": 1796169600,
+      "closed_at": null,
+      "merged_at": null,
+      "is_draft": false,
+      "events": [
+        { "at": 1796173200, "kind": "labeled", "label": "merge-ready" }
+      ]
+    },
+    {
+      "number": 3,
+      "author_role": "CONTRIBUTOR",
+      "created_at": 1796515200,
+      "closed_at": 1796522400,
+      "merged_at": 1796522400,
+      "is_draft": false,
+      "events": [
+        { "at": 1796518800, "kind": "review", "state": "APPROVED", "role": "OWNER" },
+        { "at": 1796519000, "kind": "review", "state": "COMMENTED", "role": "OWNER" }
+      ]
+    }
+  ],
+  "runs": [
+    { "workflow_id": 9, "workflow": ".github/workflows/gate.yml", "created_at": 1796097000, "conclusion": "failure", "completed_at": 1796097600 },
+    { "workflow_id": 9, "workflow": ".github/workflows/gate.yml", "created_at": 1796100000, "conclusion": "success", "completed_at": 1796101200 },
+    { "workflow_id": 4, "workflow": ".github/workflows/nightly.yml", "created_at": 1796520000, "conclusion": "failure", "completed_at": 1796523600 }
+  ]
+}

@@ -14,6 +14,7 @@ pub mod checks;
 pub mod clcheck;
 pub mod collaborators;
 pub mod diff;
+pub mod image;
 pub mod plot;
 pub mod render;
 pub mod reviews;

@@ -208,6 +208,9 @@ fn collect_renders_each_operation_and_the_card_pairs_the_changed_ones() {
         vec![
             "plots/examples__catalog__2d__slots__slots.nc.before.txt",
             "plots/examples__catalog__2d__slots__slots.nc.after.txt",
+            // The plot PNGs of the program (CamCraftLabs#182), then the render.
+            "plots/examples__catalog__2d__slots__slots.nc.before.png",
+            "plots/examples__catalog__2d__slots__slots.nc.after.png",
             &format!("{stem}01-Pocket1.before.png"),
             &format!("{stem}01-Pocket1.after.png"),
             &format!("{stem}02-Contour1.before.png"),
@@ -219,12 +222,12 @@ fn collect_renders_each_operation_and_the_card_pairs_the_changed_ones() {
     );
     let dir = out.join("pr-9/0123456789abcdef0123456789abcdef01234567");
     let bytes = |n: &str| std::fs::read(dir.join(n)).unwrap();
-    assert_eq!(bytes(files[2]), png(2));
-    assert_eq!(bytes(files[3]), png(4));
-    assert_eq!(bytes(files[4]), BLANK_PNG.to_vec());
-    assert_eq!(bytes(files[5]), BLANK_PNG.to_vec());
-    assert_eq!(bytes(files[6]), png(3));
+    assert_eq!(bytes(files[4]), png(2));
+    assert_eq!(bytes(files[5]), png(4));
+    assert_eq!(bytes(files[6]), BLANK_PNG.to_vec());
     assert_eq!(bytes(files[7]), BLANK_PNG.to_vec());
+    assert_eq!(bytes(files[8]), png(3));
+    assert_eq!(bytes(files[9]), BLANK_PNG.to_vec());
     let notes: Vec<&str> = pics["notes"]
         .as_array()
         .unwrap()
@@ -253,7 +256,7 @@ fn a_params_change_with_the_same_picture_is_a_pair_and_a_stop_is_noted() {
             .unwrap()
             .iter()
             .filter_map(|v| v.as_str())
-            .filter(|s| s.ends_with(".png"))
+            .filter(|s| s.starts_with("images/"))
             .map(str::to_string)
             .collect()
     };
@@ -315,7 +318,7 @@ fn a_params_change_with_the_same_picture_is_a_pair_and_a_stop_is_noted() {
 }
 
 #[test]
-fn without_the_render_the_card_keeps_its_text_plots() {
+fn without_the_render_the_card_keeps_its_plots_only() {
     let f = fixture("off");
     let (b, h) = (f.root.join("base-out"), f.root.join("head-out"));
     let script = concat!(env!("CARGO_MANIFEST_DIR"), "/scripts/collect.sh");
@@ -340,8 +343,16 @@ fn without_the_render_the_card_keeps_its_text_plots() {
         assert!(!out.join("renders").exists());
     }
     let card = card_build(&b, &h, &f.root.join("cards"));
-    assert_eq!(card["pictures"]["status"], "text");
-    assert_eq!(card["pictures"]["files"].as_array().unwrap().len(), 2);
+    // The plot pairs only (text, then the PNGs of CamCraftLabs#182): no render.
+    assert_eq!(card["pictures"]["status"], "image");
+    let files = card["pictures"]["files"].as_array().unwrap();
+    assert_eq!(files.len(), 4, "{files:?}");
+    assert!(
+        files
+            .iter()
+            .all(|f| f.as_str().is_some_and(|f| f.starts_with("plots/"))),
+        "{files:?}"
+    );
     assert!(
         card["pictures"].get("notes").is_none(),
         "no notes key in a card without notes"

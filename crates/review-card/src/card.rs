@@ -71,8 +71,12 @@ pub struct Counts {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Pictures {
     /// `none`: no pictures. `text`: block-character plots, in pairs
-    /// (`plots/<path>.before.txt`, `.after.txt`). `image`: the same plots,
-    /// then CamCraft's own render of each changed operation, in pairs
+    /// (`plots/<path>.before.txt`, `.after.txt`). `image` (CamCraftLabs#182):
+    /// the text pairs, then PNG pairs of the same programs in the same order
+    /// (`plots/<path>.before.png`, `.after.png`). A reader picks the plot
+    /// pairs by the `plots/` prefix and file extension and falls back to the
+    /// text pairs. Then, when the sides carry renders, CamCraft's own render
+    /// of each changed operation, in pairs
     /// (`images/<case>__<n>-<operation>.before.png`, `.after.png`;
     /// CamCraftLabs#183).
     pub status: String,

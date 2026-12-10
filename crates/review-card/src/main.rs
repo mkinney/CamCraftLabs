@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use nc_lint::lane::{Families, load_rule_sets};
-use review_card::{Inputs, build, card, card_dir, is_full_sha, read, render, stored, write};
+use review_card::{Inputs, build, card, card_dir, image, is_full_sha, read, render, stored, write};
 
 const USAGE: &str = "usage: review-card build --pr N --head SHA --base SHA --base-dir D --head-dir D --out DIR [--pr-json FILE] [--families FILE --rules DIR] [--formula-findings FILE] [--formula-findings-base FILE] [--collaborators FILE] [--pr-diff FILE] [--issues FILE] [--clcheck-report FILE] [--force]\n       review-card show CARD-DIR";
 
@@ -158,8 +158,13 @@ fn build_cmd(a: &Args) -> Result<String, String> {
         clcheck_report: clcheck_report.as_deref(),
     })?;
     diffs.extend(kept);
-    let images = render::attach(&mut c, &base_renders, &head_renders);
-    render::write(&dir, &images)?;
+    // PNG pairs of the changed programs (CamCraftLabs#182), for a terminal
+    // with an image protocol; the text pairs stay for every other terminal.
+    let images = image::add(&mut c, &base_tree, &head_tree)?;
+    // Then CamCraft's own render of each changed operation (CamCraftLabs#183).
+    let renders = render::attach(&mut c, &base_renders, &head_renders);
+    image::write(&dir, &images)?;
+    render::write(&dir, &renders)?;
     write(&dir, &c, &diffs)?;
     Ok(format!("{}\n{}", dir.display(), summary(&c)))
 }
