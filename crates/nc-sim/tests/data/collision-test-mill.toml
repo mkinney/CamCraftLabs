@@ -1,0 +1,113 @@
+# Test machine for nc-sim's collision tests (CamCraftLabs#176). NOT a real machine:
+# the boxes and tool envelope are test fixtures, so no manual fact is claimed.
+name = "collision test mill"
+control = "tormach-pathpilot"
+kind = "mill"
+units = "inch"
+source = "test fixture for nc-sim's collision tests; not a real machine"
+
+[travel]
+x = 100.0
+y = 100.0
+z = 100.0
+
+[spindle]
+min_rpm = 100.0
+max_rpm = 10000.0
+
+[feed]
+max_per_min = 600.0
+
+[changer]
+pockets = 10
+
+[cycles]
+peck_clearance = 0.01
+
+[motion.rapid.x]
+value = 600.0
+basis = "calibration"
+source = "test value"
+
+[motion.rapid.y]
+value = 600.0
+basis = "calibration"
+source = "test value"
+
+[motion.rapid.z]
+value = 300.0
+basis = "calibration"
+source = "test value"
+
+[motion.accel.x]
+value = 10.0
+basis = "calibration"
+source = "test value"
+
+[motion.accel.y]
+value = 10.0
+basis = "calibration"
+source = "test value"
+
+[motion.accel.z]
+value = 10.0
+basis = "calibration"
+source = "test value"
+
+[motion.tool_change_s]
+value = 5.0
+basis = "calibration"
+source = "test value"
+
+[motion.spindle_start_s]
+value = 2.0
+basis = "calibration"
+source = "test value"
+
+[geometry.table]
+source = "test fixture: table top at Z0, 2 in thick"
+basis = "calibration"
+x_min = -10.0
+x_max = 10.0
+y_min = -10.0
+y_max = 10.0
+z_min = -2.0
+z_max = 0.0
+
+[geometry.column]
+source = "test fixture: column behind the +X side of the table"
+basis = "calibration"
+x_min = 6.0
+x_max = 8.0
+y_min = -10.0
+y_max = 10.0
+z_min = 1.0
+z_max = 5.0
+
+[geometry.head]
+source = "test fixture: spindle head above the table"
+basis = "calibration"
+x_min = -3.0
+x_max = 3.0
+y_min = -3.0
+y_max = 3.0
+z_min = 8.0
+z_max = 10.0
+
+[geometry.enclosure]
+source = "test fixture: one enclosure wall beyond the +X travel"
+basis = "calibration"
+x_min = 11.0
+x_max = 12.0
+y_min = -10.0
+y_max = 10.0
+z_min = -2.0
+z_max = 10.0
+
+[collision]
+source = "test fixture: 0.25 in tool, 1.75 in reach, 0.75 in holder"
+basis = "calibration"
+diameter = 0.25
+length = 1.0
+holder_diameter = 0.75
+holder_length = 1.0
