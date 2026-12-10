@@ -5,14 +5,20 @@
 
 use crate::analysis::Analysis;
 use crate::brep::Brep;
+use crate::card::{self, Card};
 use crate::render::{View, colour, esc, hex, svg};
+use findings::Finding;
 use std::fmt::Write;
 
 const CSS: &str = "body{font-family:sans-serif;max-width:1000px;margin:1.5em auto;padding:0 1em;color:#222}\
 h1{font-size:1.4em}.score{font-size:2.2em;font-weight:bold}.pics{display:flex;flex-wrap:wrap;gap:8px}\
-.pics svg{max-width:100%;height:auto;border:1px solid #ccc}li.f{margin:0 0 1.2em 0;list-style:none;padding-left:.6em;border-left:6px solid #888}\
-.n{display:inline-block;min-width:1.6em;text-align:center;color:#fff;border-radius:1em;font-weight:bold;margin-right:.4em}\
-.sev{font-weight:bold}ul.fix{margin:.2em 0}.dim{color:#555;font-size:.9em}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:2px 8px;text-align:left}";
+.pics svg{max-width:100%;height:auto;border:1px solid #ccc}li.f{margin:0 0 1.6em 0;list-style:none;padding-left:.6em;border-left:6px solid #888}\
+li.f p{margin:.3em 0}.n{display:inline-block;min-width:1.6em;text-align:center;color:#fff;border-radius:1em;font-weight:bold;margin-right:.4em}\
+.cp{display:flex;flex-wrap:wrap;gap:6px;margin:.4em 0}.cp svg{border:1px solid #ccc;max-width:100%;height:auto}\
+.fix{margin:.2em 0}.fix li{margin-bottom:.3em}.to{display:block;color:#666;font-size:.9em}\
+.src{margin-top:.5em;font-size:.88em;color:#444;border:1px solid #ddd;background:#f8f8f8;padding:.2em .6em}\
+.src ol{margin:.3em 0;padding-left:1.4em}.src a{word-break:break-all}\
+.dim{color:#555;font-size:.9em}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:2px 8px;text-align:left}";
 
 pub fn html(brep: &Brep, a: &Analysis) -> String {
     let mut s = String::new();
@@ -58,41 +64,81 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
         s.push_str("<p>No findings.</p>\n");
     }
     s.push_str("<ol style=\"padding:0\">\n");
-    for (i, f) in a.report.findings.iter().enumerate() {
-        let c = hex(colour(f.severity));
-        let _ = write!(
-            s,
-            "<li class=\"f\" style=\"border-color:{c}\"><span class=\"n\" style=\"background:{c}\">{}</span><span class=\"sev\">{}</span> {} <span class=\"dim\">({})</span><br>",
-            i + 1,
-            f.severity.label(),
-            esc(&f.what),
-            esc(&f.rule_id)
-        );
-        if let Some(d) = &f.location.detail {
-            let _ = write!(s, "<span class=\"dim\">Where: {}</span><br>", esc(d));
-        }
-        let _ = write!(s, "Why it matters: {}", esc(&f.why.text));
-        if let (Some(m), Some(l)) = (&f.why.measured, &f.why.limit) {
-            let _ = write!(s, " (measured {}, limit {})", esc(m), esc(l));
-        }
-        let src = f.why.source.show();
-        if !src.is_empty() {
-            let _ = write!(s, " <span class=\"dim\">Source: {}</span>", esc(&src));
-        }
-        if !f.suggestions.is_empty() {
-            s.push_str("<ul class=\"fix\">");
-            for g in &f.suggestions {
-                let _ = write!(
-                    s,
-                    "<li>{} <span class=\"dim\">Trade-off: {}</span></li>",
-                    esc(&g.fix),
-                    esc(&g.trade_off)
-                );
-            }
-            s.push_str("</ul>");
-        }
-        s.push_str("</li>\n");
+    let cards = card::cards(brep, a);
+    for (i, (f, k)) in a.report.findings.iter().zip(&cards).enumerate() {
+        finding(&mut s, i, f, k);
     }
     s.push_str("</ol>\n<p class=\"dim\">Screen by point probes on a mesh, not a proof. Limits are rules of thumb that are settings.</p></body></html>\n");
     s
+}
+
+/// One finding card: the title, the two pictures, Where, Measured, Why it matters, the fixes,
+/// and the sources last in a section that is closed until opened.
+fn finding(s: &mut String, i: usize, f: &Finding, k: &Card) {
+    let c = hex(colour(f.severity));
+    let rest = if k.rest.is_empty() {
+        String::new()
+    } else {
+        format!(": {}", esc(&k.rest))
+    };
+    let _ = write!(
+        s,
+        "<li class=\"f\" style=\"border-color:{c}\"><p class=\"t\"><span class=\"n\" style=\"background:{c}\">{}</span><strong>{}</strong>{rest} <span class=\"dim\">({}, {})</span></p>",
+        i + 1,
+        esc(&k.title),
+        f.severity.label(),
+        esc(&f.rule_id)
+    );
+    let _ = write!(s, "<div class=\"cp\">{}{}</div>", k.closeup, k.sketch);
+    if let Some(d) = &f.location.detail {
+        let _ = write!(s, "<p><strong>Where:</strong> {}</p>", esc(d));
+    }
+    if let (Some(m), Some(l)) = (&f.why.measured, &f.why.limit) {
+        let _ = write!(
+            s,
+            "<p><strong>Measured:</strong> {}; limit {}</p>",
+            esc(m),
+            esc(l)
+        );
+    }
+    let _ = write!(
+        s,
+        "<p><strong>Why it matters:</strong> {}</p>",
+        esc(&f.why.text)
+    );
+    if f.suggestions.is_empty() {
+        if let Some(r) = &f.no_safe_suggestion {
+            let _ = write!(s, "<p><strong>Fix:</strong> no safe fix: {}</p>", esc(r));
+        }
+    } else {
+        s.push_str("<p class=\"lbl\"><strong>Fix:</strong></p><ul class=\"fix\">");
+        for g in &f.suggestions {
+            let _ = write!(
+                s,
+                "<li>{}<span class=\"to\">Trade-off: {}</span></li>",
+                esc(&g.fix),
+                esc(&g.trade_off)
+            );
+        }
+        s.push_str("</ul>");
+    }
+    let _ = write!(
+        s,
+        "<details class=\"src\"><summary><strong>Sources</strong> ({})</summary><ol>",
+        k.sources.len()
+    );
+    for x in &k.sources {
+        s.push_str("<li>");
+        s.push_str(&esc(&x.before));
+        if let Some(u) = &x.url {
+            let u = esc(u);
+            let _ = write!(
+                s,
+                "<a href=\"{u}\" target=\"_blank\" rel=\"noopener\">{u}</a>"
+            );
+        }
+        s.push_str(&esc(&x.after));
+        s.push_str("</li>");
+    }
+    s.push_str("</ol></details></li>\n");
 }

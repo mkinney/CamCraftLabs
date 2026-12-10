@@ -1,0 +1,6 @@
+{
+  "entry": "show",
+  "description": "An event with no row selects nothing and says what to do.",
+  "params": {"panel": "machinability", "event": "select", "path": "/findings", "row": null, "value": null},
+  "expect": {"error": "invalid_input", "message": "click a finding in the panel first"}
+}

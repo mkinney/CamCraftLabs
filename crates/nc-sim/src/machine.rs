@@ -1,6 +1,8 @@
 //! Machine file: travels, limits and tool changer of one machine, each with its
 //! source. Provenance: our own TOML format; the values come from the file itself.
 
+use std::collections::BTreeMap;
+
 use serde::Deserialize;
 
 pub use crate::geometry::{Carrier, CollisionTool, Geometry, Solid};
@@ -34,6 +36,10 @@ pub struct Machine {
     /// The tool and holder envelope checked against the machine solids.
     #[serde(default)]
     pub collision: Option<CollisionTool>,
+    /// Where each machine value comes from (key: `travel.x`, `feed.z`, ...; see
+    /// `SOURCED_VALUES`). A value with no entry has only the file's `source`.
+    #[serde(default)]
+    pub sources: BTreeMap<String, String>,
 }
 
 /// Where a motion value comes from.
@@ -171,8 +177,87 @@ pub struct Spindle {
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Feed {
-    /// Highest cutting feed, in `units` per minute.
+    /// Highest cutting feed along the path, in `units` per minute.
     pub max_per_min: f64,
+    /// Highest feed of one axis, in `units` per minute (a manual may give X, Y and Z
+    /// apart). A missing axis has only the path limit.
+    pub x: Option<f64>,
+    pub y: Option<f64>,
+    pub z: Option<f64>,
+}
+
+impl Feed {
+    /// The limit of axis 0 (X), 1 (Y) or 2 (Z), if the file gives one.
+    pub fn axis(&self, axis: usize) -> Option<f64> {
+        match axis {
+            0 => self.x,
+            1 => self.y,
+            2 => self.z,
+            _ => None,
+        }
+    }
+
+    fn check(&self) -> Result<(), String> {
+        let named = [
+            ("max_per_min", Some(self.max_per_min)),
+            ("x", self.x),
+            ("y", self.y),
+            ("z", self.z),
+        ];
+        for (name, v) in named {
+            if let Some(v) = v
+                && (!v.is_finite() || v <= 0.0)
+            {
+                return Err(format!(
+                    "machine file: feed.{name}: the value must be a number above zero"
+                ));
+            }
+        }
+        Ok(())
+    }
+}
+
+/// The machine values that a `[sources]` entry may name.
+pub const SOURCED_VALUES: [&str; 11] = [
+    "travel.x",
+    "travel.y",
+    "travel.z",
+    "spindle.min_rpm",
+    "spindle.max_rpm",
+    "feed.max_per_min",
+    "feed.x",
+    "feed.y",
+    "feed.z",
+    "changer.pockets",
+    "cycles.peck_clearance",
+];
+
+fn check_sources(m: &Machine) -> Result<(), String> {
+    for (key, text) in &m.sources {
+        if !SOURCED_VALUES.contains(&key.as_str()) {
+            return Err(format!(
+                "machine file: sources: `{key}` is not a machine value (one of {})",
+                SOURCED_VALUES.join(", ")
+            ));
+        }
+        if text.trim().is_empty() {
+            return Err(format!("machine file: sources.{key}: the source is empty"));
+        }
+        let axis = key.strip_prefix("feed.").and_then(|a| match a {
+            "x" => Some(0),
+            "y" => Some(1),
+            "z" => Some(2),
+            _ => None,
+        });
+        if let Some(i) = axis
+            && m.feed.axis(i).is_none()
+        {
+            return Err(format!(
+                "machine file: sources.{key}: the file gives no such value"
+            ));
+        }
+    }
+    Ok(())
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -194,6 +279,8 @@ impl Machine {
         if m.source.trim().is_empty() {
             return Err("machine file: `source` is empty".to_string());
         }
+        m.feed.check()?;
+        check_sources(&m)?;
         m.motion.check()?;
         if let Some(tool) = &m.collision {
             tool.check()?;

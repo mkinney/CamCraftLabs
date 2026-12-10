@@ -44,6 +44,10 @@ jobs:
         run: cargo build -p machinability --release --locked
       - name: Test the built page (same findings as the CLI on the eight parts)
         run: node crates/machinability-web/web/test.mjs target/machinability-web target/release/machinability
+      - name: Test the findings list (cards, groups, filter, up/down)
+        run: node --test crates/machinability-web/web/list.test.mjs
+      - name: Test the machine picker and the view boxes (CamCraftLabs#276)
+        run: node --test crates/machinability-web/web/machines.test.mjs
       - name: Smoke test the page in headless Chrome
         run: node crates/machinability-web/web/smoke.mjs target/machinability-web
       - uses: actions/upload-artifact@v4

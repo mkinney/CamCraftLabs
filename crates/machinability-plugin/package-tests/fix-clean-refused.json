@@ -1,0 +1,7 @@
+{
+  "entry": "fix",
+  "description": "A part without sharp inside corners: nothing to fix, refused with a message.",
+  "design": "clean.sc",
+  "params": {},
+  "expect": {"error": "unsupported", "message": "no MACH-SHARP-CORNER finding"}
+}

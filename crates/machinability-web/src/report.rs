@@ -69,8 +69,28 @@ pub fn settings(options: &str) -> Result<Settings, String> {
     Ok(s)
 }
 
-fn error(e: &str) -> String {
+/// The machines of the page's picker (CamCraftLabs#276): `{ok, machines}` from machines.json.
+pub fn machines_json() -> String {
+    match machinability::machines::all() {
+        Ok(list) => json!({ "ok": true, "machines": list }).to_string(),
+        Err(e) => error(&e),
+    }
+}
+
+pub(crate) fn error(e: &str) -> String {
     json!({ "ok": false, "error": e }).to_string()
+}
+
+/// Refuses a part too large for the browser.
+pub(crate) fn check_size(brep: &machinability::brep::Brep) -> Result<(), String> {
+    let tris = step::triangle_count(brep);
+    if tris > step::MAX_TRIANGLES {
+        return Err(format!(
+            "the part has {tris} mesh triangles; the browser analysis takes at most {}. Use the command-line tool",
+            step::MAX_TRIANGLES
+        ));
+    }
+    Ok(())
 }
 
 /// Rounds to 1 micrometre, which keeps the JSON short and is far below the mesh deflection.
@@ -80,25 +100,26 @@ fn r3(x: f64) -> f64 {
 
 /// Reads and analyzes a STEP file. `name` is only shown back. Never panics on bad input.
 pub fn analyze_json(name: &str, step_text: &str, options: &str) -> String {
-    let s = match settings(options) {
-        Ok(s) => s,
-        Err(e) => return error(&e),
+    let run = || -> Result<Value, String> {
+        let s = settings(options)?;
+        let brep = step::read(step_text)?;
+        check_size(&brep)?;
+        let a = machinability::analyze(name, &brep, &s)?;
+        Ok(answer(&brep, step_text, a))
     };
-    let brep = match step::read(step_text) {
-        Ok(b) => b,
-        Err(e) => return error(&e),
-    };
-    let tris = step::triangle_count(&brep);
-    if tris > step::MAX_TRIANGLES {
-        return error(&format!(
-            "the part has {tris} mesh triangles; the browser analysis takes at most {}. Use the command-line tool",
-            step::MAX_TRIANGLES
-        ));
+    match run() {
+        Ok(v) => v.to_string(),
+        Err(e) => error(&e),
     }
-    let a = match machinability::analyze(name, &brep, &s) {
-        Ok(a) => a,
-        Err(e) => return error(&e),
-    };
+}
+
+/// The answer for an analyzed part: the analysis, the mesh of each face and what the reader saw.
+pub(crate) fn answer(
+    brep: &machinability::brep::Brep,
+    step_text: &str,
+    a: machinability::Analysis,
+) -> Value {
+    let tris = step::triangle_count(brep);
     let faces: Vec<Value> = brep
         .faces
         .iter()
@@ -116,12 +137,14 @@ pub fn analyze_json(name: &str, step_text: &str, options: &str) -> String {
     for f in &brep.faces {
         *kinds.entry(f.kind.as_str()).or_default() += 1;
     }
+    // The finding cards (CamCraftLabs#269): title, sources with their links, and the two pictures.
+    let cards = machinability::card::cards(brep, &a);
     json!({
         "ok": true,
         "analysis": a,
+        "cards": cards,
         "faces": faces,
         "reader": { "faces": brep.faces.len(), "edges": brep.edges.len(), "triangles": tris, "kinds": kinds,
                     "mm_per_unit": step::unit_scale(step_text).unwrap_or(1.0) },
     })
-    .to_string()
 }

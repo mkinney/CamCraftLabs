@@ -1,0 +1,15 @@
+{
+  "note": "Expected findings of each mold test part (CamCraftLabs#232). Each part is made by the SolidCraft command script tools/mold-parts/<name>.json (stored output: data/mold/solidcraft/, by make.sh) and by the stand-in tools/mold-parts/make_parts_plain.py (data/mold/parts/). part: another part's files, checked with other settings. settings: the check settings (default: pull +z, parting plane at the bottom, pp). rules: rule id to exact count; every other rule must be absent. nominal_wall: [low, high] in mm.",
+  "parts": {
+    "clean": { "rules": {}, "nominal_wall": [2.9, 3.1] },
+    "textured": { "part": "clean", "settings": { "texture_depth": 0.05 }, "rules": { "MOLD-DRAFT-TEXTURE": 1 }, "nominal_wall": [2.9, 3.1] },
+    "draft": { "rules": { "MOLD-DRAFT": 2, "MOLD-CORNER": 1 }, "nominal_wall": [1.9, 2.1] },
+    "undercut": { "rules": { "MOLD-UNDERCUT": 1, "MOLD-DRAFT": 2, "MOLD-CORNER": 2 }, "nominal_wall": [1.9, 2.1] },
+    "strip": { "rules": { "MOLD-STRIP": 1, "MOLD-DRAFT": 2, "MOLD-CORNER": 3 }, "nominal_wall": [1.4, 1.6] },
+    "wall": { "rules": { "MOLD-WALL": 1, "MOLD-DRAFT": 2, "MOLD-CORNER": 1 }, "nominal_wall": [0.45, 0.55] },
+    "wall_uniform": { "rules": { "MOLD-WALL-UNIFORM": 1, "MOLD-DRAFT": 1, "MOLD-CORNER": 1 }, "nominal_wall": [1.9, 2.1] },
+    "thick": { "rules": { "MOLD-THICK": 1, "MOLD-DRAFT": 1, "MOLD-CORNER": 1 }, "nominal_wall": [1.9, 2.1] },
+    "rib": { "rules": { "MOLD-RIB": 2, "MOLD-DRAFT": 1, "MOLD-CORNER": 1 }, "nominal_wall": [1.9, 2.1] },
+    "boss": { "rules": { "MOLD-BOSS": 1, "MOLD-DRAFT": 2, "MOLD-CORNER": 1 }, "nominal_wall": [1.9, 2.1] }
+  }
+}

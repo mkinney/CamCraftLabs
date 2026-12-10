@@ -12,7 +12,10 @@
 #   "updates": {"github": "mkinney/solidcraft-machinability"},
 #   "min_host_version": "0.49.0" or later,
 # and a tests/ case for every entry (the workflow runs
-# `solidcraft-cli plugin test --require-cases`).
+# `solidcraft-cli plugin test --require-cases` on the zip's files plus tests/).
+# package.sh may use cargo with the target wasm32-unknown-unknown, python3, and
+# the programs that the plugin repository's ci/install-tools.sh puts on PATH:
+# solidcraft-cli and wasm-tools.
 set -eu
 
 root=$(cd "$(dirname "$0")/../.." && pwd)

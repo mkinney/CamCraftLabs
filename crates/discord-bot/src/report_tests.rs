@@ -325,7 +325,8 @@ fn the_machine_is_found_by_the_form_spelling_and_is_ephemeral_unless_asked() {
     );
     assert!(t.contains("tier=Gold"), "{t}");
     let body = json!({ "type": 2, "guild_id": "g1",
-                       "member": { "user": { "id": "u1", "global_name": "Machinist" } },
+                       "member": { "user": { "id": "u1", "username": "machinist_1",
+                                             "global_name": "Jane D" } },
                        "data": { "name": "report", "options": options(&[
                            ("post", json!("Tormach PathPilot")), ("machine", json!("Tormach 770MX")),
                            ("x", json!(1.250)), ("y", json!(0.750)), ("bore", json!(0.375)),
@@ -334,7 +335,7 @@ fn the_machine_is_found_by_the_form_spelling_and_is_ephemeral_unless_asked() {
     assert_eq!(r.status, 200);
     let v: Value = serde_json::from_str(&r.body).expect("json");
     assert!(v.get("data").and_then(|d| d.get("flags")).is_none(), "{v}");
-    assert!(r.body.contains("tester=Machinist"), "{:?}", r.body);
+    assert!(r.body.contains("tester=machinist_1"), "{:?}", r.body);
 }
 
 #[test]
