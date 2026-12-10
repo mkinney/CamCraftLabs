@@ -21,6 +21,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`pin-check`](#pin-check) | Asks whether a fix PR's new tests fail on the PR's base commit: a test that passes before the fix does not pin it | In review ([PR #145](https://github.com/mkinney/CamCraftLabs/pull/145); CamCraftLabs#115), with a replay on 10 merged fix PRs |
 | [`hygiene`](#hygiene) | Links, spelling, licences, advisories and semver checks over a CamCraft ref | Merged, with a [baseline report](docs/hygiene-baseline.md) (CamCraftLabs#56) |
 | [`pr-lint`](#pr-lint) | Mechanical pre-review checks of a pull request: body, decision file, file sizes, forbidden Rust APIs | New (CamCraftLabs#114) |
+| [`flow-telemetry`](#flow-telemetry) | Read-only flow numbers of a repository's pull requests for a date range, as Markdown: time in each state, the merge-ready queue, reviews per PR, red-main minutes; two ranges side by side; roles, never names | New (CamCraftLabs#118), with a [sample week of NeoTech/Camcraft](docs/velocity/flow-telemetry/2026-11-30-week.md) |
 | [`refs`, `formulas`](#refs-and-formulas) | Open-access references and published formulas as data, with a crate and a harness against CamCraft's functions | Done for references (BibTeX, RIS, PDF and CSL-JSON import; BibTeX and CSL-JSON export; merge; audit in CI) and the bring-your-own-library guide (CamCraftLabs#20, CamCraftLabs#94) |
 | [`formulas-web`](docs/evaluation-site.md#pages) | The published formulas as a calculator in the browser (WebAssembly): cusp height, engagement angle, mean chip thickness, chord error, spindle speed and table feed, each with its relation, valid range, source and page; it suggests no cutting value, and nothing is uploaded | Live: [craftydevs.org/camcraft/labs/formulas-web/](https://craftydevs.org/camcraft/labs/formulas-web/) (evaluation build, millimetre or inch entry; CamCraftLabs#20, CamCraftLabs#88) |
 | [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill; in the browser, drop a STEP file and see the score, the findings and the marked faces in 3D; nothing is uploaded | First check set, picture, local page and SolidCraft input. Live: [craftydevs.org/camcraft/labs/machinability/](https://craftydevs.org/camcraft/labs/machinability/) (evaluation build; CamCraftLabs#33, CamCraftLabs#97) |
@@ -264,6 +265,14 @@ Five mechanical checks of one pull request, before a review starts: the body nam
 
 ```sh
 target/release/pr-lint pr <N> --repo mkinney/CamCraftLabs   # or: pr-lint diff <patch> --root .
+```
+
+### flow-telemetry
+
+The flow of a repository's pull requests for a date range, from public GitHub data: PRs opened and merged, hours in each state (draft, ready, merge-ready), the merge-ready queue weighted by time, reviews per merged PR by reviewer role, and red-main minutes; `compare` puts two ranges side by side. It only reads, and it never asks GitHub for a login, so no person is named. New (CamCraftLabs#118, velocity council idea 10). See [docs/flow-telemetry.md](docs/flow-telemetry.md) and the [sample week](docs/velocity/flow-telemetry/2026-11-30-week.md).
+
+```sh
+target/release/flow-telemetry report --repo NeoTech/Camcraft --from 2026-11-30 --to 2026-12-07 --workflow post-merge.yml
 ```
 
 ### refs and formulas
