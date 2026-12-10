@@ -9,14 +9,16 @@ const RANK = { note: 1, costly: 2, will_fail: 3, unsafe: 4 };
 export const worse = (a, b) => ((RANK[b] ?? 0) > (RANK[a] ?? 0) ? b : a);
 
 // One card for each finding, or one card for each group of findings (#263: findings of one problem
-// share a `group` id). A card: {kind, first (the finding shown), places: [{index, faces}], faces}.
+// share a group id). The group id is read from the mark (`marks[i].group`, the index into
+// `Analysis::groups` in #279), else from the finding (`findings[i].group`).
+// A card: {kind, first (the finding shown), places: [{index, faces}], faces}.
 // `faces` is every face of the card; a place is one finding with its own faces.
 export function buildCards(findings, marks) {
   const cards = [];
   const byGroup = new Map();
   findings.forEach((f, index) => {
     const faces = marks[index]?.faces ?? [];
-    const key = f.group ?? null;
+    const key = marks[index]?.group ?? f.group ?? null;
     let card = key === null ? undefined : byGroup.get(key);
     if (!card) {
       card = { kind: f.severity, first: f, places: [], faces: [] };

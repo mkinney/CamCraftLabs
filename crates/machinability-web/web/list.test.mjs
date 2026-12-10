@@ -37,6 +37,20 @@ test("a group takes the worst kind of its findings; group id 0 is a group", () =
   assert.equal(cards[0].kind, "will_fail");
 });
 
+test("the group on the mark (#279's shape) makes one card; singletons keep their own group", () => {
+  // As #279 emits: no `group` on the findings; each mark has `group`, the index into
+  // `Analysis::groups`, and a finding alone in its problem has a group index of its own.
+  const list = [f("costly"), f("costly"), f("will_fail"), f("costly"), f("costly")];
+  const g = (group, ...faces) => ({ faces, group });
+  const cards = buildCards(list, [g(0, 1), g(0, 2), g(1, 9), g(0, 3), g(0, 4)]);
+  assert.equal(cards.length, 2);
+  assert.deepEqual(cards[0].places.map((p) => p.index), [0, 1, 3, 4]);
+  assert.deepEqual(cards[0].faces, [1, 2, 3, 4]);
+  assert.equal(cards[1].kind, "will_fail");
+  assert.deepEqual(cards[1].places.map((p) => p.index), [2]);
+  assert.deepEqual(counts(cards), { unsafe: 0, will_fail: 1, costly: 1, note: 0 });
+});
+
 test("missing marks give a card with no face", () => {
   const cards = buildCards([f("unsafe")], []);
   assert.deepEqual(cards[0].faces, []);
