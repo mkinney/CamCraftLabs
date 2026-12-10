@@ -68,6 +68,33 @@ class AbovePending(unittest.TestCase):
         self.assertEqual([], build_page.shown_above_pending(html.replace("Gold", "Pending")))
 
 
+class FromAReportForm(unittest.TestCase):
+    """Item 2 asks for "a second report": a row added by hand does not meet it."""
+
+    def test_report_issue_reads_the_intake_line(self):
+        self.assertEqual(107, sl.report_issue(row(notes="cut as posted\nreport: CamCraftLabs#107")))
+        self.assertIsNone(sl.report_issue(row()))
+        self.assertIsNone(sl.report_issue(row(notes="see report: CamCraftLabs#107 too")))
+        self.assertIsNone(sl.report_issue(row(notes="report: CamCraftLabs#")))
+
+    def test_a_second_post_from_a_report_form_counts(self):
+        rows = [row(notes="report: CamCraftLabs#1"), row(HAAS, notes="x\nreport: CamCraftLabs#2")]
+        self.assertEqual([HAAS, TORMACH], sl.posts_above_pending(rows))
+        self.assertEqual([], sl.posts_above_pending_without_a_report(rows))
+
+    def test_a_second_post_added_by_hand_is_named(self):
+        rows = [row(notes="report: CamCraftLabs#1"), row(HAAS, evidence="simulator")]
+        self.assertEqual([HAAS, TORMACH], sl.posts_above_pending(rows))
+        self.assertEqual([HAAS], sl.posts_above_pending_without_a_report(rows))
+
+    def test_a_reported_pending_or_older_row_does_not_cover_a_hand_row(self):
+        for reported in (row(HAAS, tier="Pending", materials=[], notes="report: CamCraftLabs#3"),
+                         row(HAAS, post_hash="0" * 64, older_post=True, notes="report: CamCraftLabs#3")):
+            rows = [row(notes="report: CamCraftLabs#1"), row(HAAS), reported]
+            self.assertEqual([], sl.check_rows(rows, POSTS))
+            self.assertEqual([HAAS], sl.posts_above_pending_without_a_report(rows))
+
+
 class CommittedData(unittest.TestCase):
     def setUp(self):
         self.rows = sl.load_rows(DATA / "support.toml")
@@ -75,6 +102,10 @@ class CommittedData(unittest.TestCase):
     def test_page_and_rows_agree(self):
         self.assertEqual(sl.posts_above_pending(self.rows), shown(self.rows))
         self.assertTrue(shown(self.rows), "no post above Pending (CamCraftLabs#98 item 1)")
+
+    def test_every_post_above_pending_came_from_a_report_form(self):
+        # CamCraftLabs#98 items 1 and 2 are reports through the form, accepted and added by intake.py.
+        self.assertEqual([], sl.posts_above_pending_without_a_report(self.rows))
 
     def test_98_item_2_more_than_one_post_above_pending(self):
         # CamCraftLabs#98 item 2 and #171: it needs a real report for a second post, cut on a machine.
@@ -86,6 +117,7 @@ class CommittedData(unittest.TestCase):
             current = [r for r in self.rows if r["post"] == post and not r.get("older_post")]
             self.assertTrue(current, post)
             self.assertTrue(all(r["post_hash"] == HASH[post] for r in current), post)
+        self.assertEqual([], sl.posts_above_pending_without_a_report(self.rows), "a row added by hand is not a report")
 
 
 if __name__ == "__main__":

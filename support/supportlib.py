@@ -177,6 +177,27 @@ def posts_above_pending(rows):
                   key=str.lower)
 
 
+# intake.py ends the notes of each row it writes with this line (the accepted report form).
+REPORT_LINE_RE = re.compile(r"^report: CamCraftLabs#(\d+)$", re.M)
+
+
+def report_issue(row):
+    """The issue number of the report form a row came from, or None for a row added by hand."""
+    m = REPORT_LINE_RE.search(row.get("notes", ""))
+    return int(m.group(1)) if m else None
+
+
+def posts_above_pending_without_a_report(rows):
+    """CamCraftLabs#98 item 2 is "a second report": the posts above Pending that no report form put there.
+
+    A post counts as reported when one of its current rows with a tier (not Pending,
+    not older_post) came through `intake.py` from a report form (`report_issue`).
+    """
+    return [post for post in posts_above_pending(rows)
+            if not any(r["post"] == post and not r.get("older_post", False) and r["tier"] in TIER_ORDER
+                       and report_issue(r) is not None for r in rows)]
+
+
 def check_checks(checks, posts):
     """The software-check file may name only shipped posts, only known states, and no tier."""
     names = {p["name"] for p in posts}
