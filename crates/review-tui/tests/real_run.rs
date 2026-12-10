@@ -271,8 +271,9 @@ fn every_committed_real_run_card_is_accepted() {
     let (entries, skipped) = load(&dir).expect("the real-run folder is committed");
     assert!(skipped.is_empty(), "{skipped:?}");
     if entries.is_empty() {
-        // Not recorded yet: the run needs a sandbox with docker and a person
-        // at three terminals (CamCraftLabs#184, README of the set).
+        // Not recorded yet: the run needs a sandbox with docker
+        // (scripts/record-real-run.sh) and a person at three terminals
+        // (CamCraftLabs#184, README of the set).
         eprintln!(
             "no real-run card committed yet: see {}",
             dir.join("README.md").display()
