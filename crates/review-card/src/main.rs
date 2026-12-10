@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use nc_lint::lane::{Families, load_rule_sets};
-use review_card::{Inputs, build, card, card_dir, is_full_sha, read, stored, write};
+use review_card::{Inputs, build, card, card_dir, image, is_full_sha, read, stored, write};
 
 const USAGE: &str = "usage: review-card build --pr N --head SHA --base SHA --base-dir D --head-dir D --out DIR [--pr-json FILE] [--families FILE --rules DIR] [--formula-findings FILE] [--formula-findings-base FILE] [--collaborators FILE] [--pr-diff FILE] [--issues FILE] [--force]\n       review-card show CARD-DIR";
 
@@ -133,7 +133,7 @@ fn build_cmd(a: &Args) -> Result<String, String> {
         collaborators: collaborators_text.as_deref(),
         issues: issues.as_deref(),
     })?;
-    let (c, mut diffs) = build(&Inputs {
+    let (mut c, mut diffs) = build(&Inputs {
         pr,
         head,
         base: a.need("base")?,
@@ -146,7 +146,11 @@ fn build_cmd(a: &Args) -> Result<String, String> {
         collaborators: collaborators.as_deref(),
     })?;
     diffs.extend(kept);
+    // PNG pairs of the changed programs (CamCraftLabs#182), for a terminal
+    // with an image protocol; the text pairs stay for every other terminal.
+    let images = image::add(&mut c, &base_tree, &head_tree)?;
     write(&dir, &c, &diffs)?;
+    image::write(&dir, &images)?;
     Ok(format!("{}\n{}", dir.display(), summary(&c)))
 }
 

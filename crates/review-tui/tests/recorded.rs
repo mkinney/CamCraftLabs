@@ -11,11 +11,13 @@ use std::path::{Path, PathBuf};
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::crossterm::event::KeyCode;
+use ratatui::layout::Rect;
 use review_card::Risk;
 use review_card::is_full_sha;
 use review_tui::app::{App, Mode, load};
+use review_tui::graphics::Protocol;
 use review_tui::post::{parse_iso, sign_line};
-use review_tui::ui::draw;
+use review_tui::ui::{draw, images};
 
 /// The recorded set of real waiting PRs (CamCraftLabs#31), committed by
 /// crates/review-card/scripts/record-set.sh; see the README beside it.
@@ -108,6 +110,33 @@ fn the_recorded_real_pr_set_loads_and_signs_by_exact_head() {
     assert!(s.contains("FORMULA-SCALLOP-STEPOVER"), "{s}");
     assert!(s.contains("FORMULA-SCALLOP-CUSP"), "{s}");
     assert!(s.contains("[also on main]"), "{s}");
+}
+
+#[test]
+fn the_recorded_set_keeps_its_block_plot_view_with_an_image_protocol() {
+    // CamCraftLabs#182: inline images change nothing for the recorded cards.
+    // They have status `none` (no posted program changed), so with any
+    // protocol, or none, `v` is the same block-plot view and places no image.
+    let dir = recorded_dir();
+    let n = app(&dir).visible().len();
+    for i in 0..n {
+        let mut shown = Vec::new();
+        for g in [None, Some(Protocol::Kitty), Some(Protocol::Iterm2)] {
+            let mut a = app(&dir);
+            a.graphics = g;
+            a.sel = i;
+            a.key(KeyCode::Char('v'));
+            assert_eq!(a.mode, Mode::Toolpath);
+            let c = &a.current().expect("card").card;
+            assert!(["none", "text"].contains(&c.pictures.status.as_str()));
+            assert!(images(&a, Rect::new(0, 0, 140, 24)).is_empty());
+            let s = screen(&a);
+            assert!(s.contains("Toolpath (block plot, XY)"), "{s}");
+            assert!(s.contains("no posted program changed"), "{s}");
+            shown.push(s);
+        }
+        assert!(shown.iter().all(|s| *s == shown[0]), "card {i}");
+    }
 }
 
 #[test]

@@ -13,6 +13,7 @@ pub mod card;
 pub mod checks;
 pub mod collaborators;
 pub mod diff;
+pub mod image;
 pub mod plot;
 pub mod reviews;
 pub mod stored;
