@@ -46,6 +46,13 @@ impl Sim<'_> {
             }
         }
         let q = num(b, 'Q');
+        if matches!(m.1, 730 | 830) && q.is_none() {
+            // Facts that do not make Q a required word give no peck depth either.
+            return self.not_sim(
+                b,
+                format!("{name} without Q (no peck depth; sticky values are not modelled)"),
+            );
+        }
         if matches!(m.1, 730 | 830)
             && let Some(q) = q
             && q <= 0.0
@@ -123,7 +130,9 @@ impl Sim<'_> {
                 }
             }
             730 | 830 => {
-                let q = q.unwrap_or(0.0);
+                let Some(q) = q else {
+                    return self.not_sim(b, format!("{name} without Q"));
+                };
                 let mut cur = r;
                 loop {
                     let next = (cur - q).max(z);
