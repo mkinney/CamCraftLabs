@@ -35,6 +35,8 @@ jobs:
           toolchain: stable
       - name: Dry-run script tests (stub solidcraft-cli)
         run: python3 -I release/solidcraft-machinability/test_dry_run.py -v
+      - name: Release script tests (fake shell; nothing is pushed)
+        run: python3 -I -W error::ResourceWarning release/solidcraft-machinability/test_publish.py -v
       - name: The public repository's files
         run: sh release/solidcraft-machinability/make-repo.sh "$RUNNER_TEMP/plugin-repo"
       - name: build-package.sh says what is missing until the plugin crate exists
