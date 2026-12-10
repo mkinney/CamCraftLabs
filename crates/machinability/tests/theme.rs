@@ -77,6 +77,43 @@ fn the_page_text_keeps_4_5_to_1_in_the_light_and_the_dark_set() {
     }
 }
 
+/// The finding cards (CamCraftLabs#269) after the merge with the theme: the sources box text and
+/// links keep 4.5:1 on its own background in both sets, and outside the two variable sets and the
+/// severity rules the style has no fixed colour.
+#[test]
+fn the_finding_cards_follow_the_theme() {
+    let css = page::css();
+    for (set, from) in [
+        ("light", ":root{"),
+        ("dark", "(prefers-color-scheme:dark){:root{"),
+    ] {
+        let panel = rgb(&var(&css, from, "panel"));
+        for name in ["muted", "link"] {
+            let r = ratio(rgb(&var(&css, from, name)), panel);
+            assert!(r >= 4.5, "{set}: --{name} on --panel is {r:.2}");
+        }
+    }
+    let end = css.find("li.f.s-").expect("severity rules");
+    let mut rest = css[..end].to_string();
+    for from in [":root{", "@media (prefers-color-scheme:dark){:root{"] {
+        let at = rest.find(from).expect(from);
+        let close = at + rest[at..].find('}').expect("set end") + 1;
+        let close = if from.starts_with("@media") {
+            close + 1
+        } else {
+            close
+        };
+        rest.replace_range(at..close, "");
+    }
+    assert!(!rest.contains('#') && !rest.contains("rgb"), "{rest}");
+    for rule in [
+        ".to{display:block;color:var(--muted)",
+        "background:var(--panel)",
+    ] {
+        assert!(rest.contains(rule), "{rule}");
+    }
+}
+
 #[test]
 fn the_page_follows_the_system_setting_only() {
     let (b, a) = analyze_with_brep(&data("parts/undercut.brep.json"), &Settings::default())

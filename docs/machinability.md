@@ -16,11 +16,15 @@ target/release/machinability render part.step --page > part.html           # who
 target/release/machinability mcp                                 # MCP server on stdio, tools analyze_part and render_findings
 ```
 
-The page is one static file with no script and no outside request: open it in a browser, the part stays on your computer. Views: `iso`, `iso-back`, `top`, `bottom`, `front`, `back`, `left`, `right`. Marked faces are coloured by severity (unsafe reddish purple, will fail vermillion, costly orange, note blue); each finding has a numbered dot, in the order of the list. MCP tool `render_findings(path, view?, format?, ...)` takes the inputs of `analyze_part` and returns the SVG (`format` `svg`, default) or the page (`html`). Decisions: [decisions/33-machinability-picture.md](decisions/33-machinability-picture.md).
+The page is one static file with no script and no outside request (its source links are plain links that a reader follows by choice): open it in a browser, the part stays on your computer. Views: `iso`, `iso-back`, `top`, `bottom`, `front`, `back`, `left`, `right`. Marked faces are coloured by severity (unsafe reddish purple, will fail vermillion, costly orange, note blue); each finding has a numbered dot, in the order of the list. MCP tool `render_findings(path, view?, format?, ...)` takes the inputs of `analyze_part` and returns the SVG (`format` `svg`, default) or the page (`html`). Decisions: [decisions/33-machinability-picture.md](decisions/33-machinability-picture.md).
 
 A `.json` file in the reader form (`data/machinability/parts/*.brep.json`) is analyzed without the container. `MACHINABILITY_READER` replaces the `docker run` command (for a host that has the `OCP` Python package; it gets `- 0.1` as arguments and the STEP text on stdin).
 
 A SolidCraft design (`.solidcraft` or `.sc`) is read through SolidCraft headless: the program runs `solidcraft-cli run <design> --out <temp>.step` as a separate program (nothing of SolidCraft is read, traced or linked) and sends the STEP it writes to the STEP reader; the temp files are removed before the call returns. `MACHINABILITY_SOLIDCRAFT` replaces the command, as `MACHINABILITY_READER` does; a design that cannot be read gives one error naming that variable, and the failure error keeps the temp paths out of it. The command scripts of the test parts (`tools/solidcraft-parts/*.json`) go the same way, and the designs saved from them are in `tools/solidcraft-parts/designs/`. The Discord bot `/machinability` does not run uploaded designs yet: its host keeps the memory-only rule of decision 44, and the follow-up needs the owner's call. Decisions: [decisions/33-solidcraft-input.md](decisions/33-solidcraft-input.md).
+
+### The finding card (CamCraftLabs#269)
+
+Each finding is shown the same way in `--format markdown`, the `render --page` file and the browser page: the rule's title in bold, then the bold labels **Where**, **Measured** and **Why it matters** with plain text after them, then **Fix** as a list with each trade-off in a lighter line under its fix, and the **Sources (n)** last, one per line, each web address a link (a new tab, `rel="noopener"`); a book stays plain text with its edition and pages. On the pages the sources sit in their own small box, closed until opened. Each card has two pictures: a close-up of this part (the renderer above, turned to the side that shows most of the finding's faces, zoomed to them, the faces drawn in the severity colour on top of the grey part; a finding that marks no face shows the whole part), and the sketch of its rule, `data/machinability/pictures/<rule id>.svg`. The sketches are our own drawings, made from scratch; none is copied from a book, web page or vendor. A test keeps one sketch for every rule id and checks that each is a small SVG with nothing that runs or loads. In the browser page, clicking the close-up selects the finding in the 3D view; the pictures are `data:` images, so the page still asks nothing of any other site. Decision: [decisions/269-finding-cards.md](decisions/269-finding-cards.md).
 
 MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?, machine?, material?, threads?)` returns: `score`, `verdict`, `setups`, `setup_directions`, `deductions`, `report` (the findings) and `marks` (the faces and the point of each finding, in the same order, for a picture).
 
@@ -58,6 +62,8 @@ The CLI and the MCP tool give the fix to SolidCraft headless as one `solid.fille
 MCP tool `apply_fix(path, rule, out, radius?, findings?, like?, save?, ...)` does the same (and takes the settings of `analyze_part`); it returns `out`, `save`, `outcome` (score before and after, volume, findings gone, kept and new) and `script` (the SolidCraft steps).
 
 The page has "Apply fix" too, for STEP files, without SolidCraft: its own exact fillet (see below).
+
+The SolidCraft plugin applies the fix to the design open in SolidCraft: **Round this corner**, **Round all like this** and **Round all sharp corners** in its panel, or **Round sharp inside corners** with a dialog. The fillet is a step of the design, one Undo takes it back, and a fix that fails the check is rolled back ([machinability-plugin.md](machinability-plugin.md), Apply fix).
 
 ## In the browser
 
@@ -103,6 +109,10 @@ A STEP file is the dead shape of a part; a SolidCraft design (`.sc` or `.solidcr
 3. **Thread and hole data from the design (coming).** Today threads are named by hand (`--thread`, or the threads box of the page), because a STEP file carries none. Not working yet: the design is read only as its STEP shape.
 
 When an item starts to work, its "coming" goes from the note on the page (`crates/machinability-web/web/index.html`) and from this list; `scripts/site/test_machinability_examples.py` checks that the note and this list say the same.
+
+## In SolidCraft
+
+A SolidCraft plugin rates the open design with the same reader and settings and shows the findings in a docked panel; a click on a finding selects its faces. Install, use and limits: [machinability-plugin.md](machinability-plugin.md) (CamCraftLabs#220).
 
 ## Settings and defaults
 

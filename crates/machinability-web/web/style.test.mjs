@@ -52,6 +52,17 @@ test("outside the variable sets, style.css has no fixed colour and no dark block
   assert.deepEqual(fixed, [], "every colour is a var()");
 });
 
+test("the sources box of a finding card keeps 4.5:1 for its text and links in both themes", () => {
+  for (const [name, v] of Object.entries(sets())) {
+    if (name === "rest") continue;
+    for (const k of ["--muted", "--link"]) {
+      const r = ratio(rgb(v[k]), rgb(v["--panel"]));
+      assert.ok(r >= 4.5, `${name}: ${k} on --panel ${r.toFixed(2)}`);
+    }
+  }
+  assert.match(sets().rest, /\.finding details\.sources \{[^}]*background: var\(--panel\)/);
+});
+
 test("the Envelope and Stock boxes and their labels keep contrast on the view in both themes", () => {
   for (const [name, v] of Object.entries(sets())) {
     if (name === "rest") continue;

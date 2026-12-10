@@ -41,6 +41,9 @@
   --sev-chosen: #f0e442;
   --pic-bg: #ffffff;
   --pic-line: #555555;
+  /* The sources box of a finding card (CamCraftLabs#269); its pictures stay on white paper. */
+  --panel: #f4f4f4;
+  --img-paper: #ffffff;
   /* The Envelope and Stock boxes on the view (CamCraftLabs#276): the view is dark in both sets,
      so the box lines and their labels keep one light-on-dark set. */
   --box-envelope: #d0d0d0;
@@ -77,6 +80,7 @@
     --view-border: #444444;
     --pic-bg: #1f1f1f;
     --pic-line: #aaaaaa;
+    --panel: #262626;
   }
 }
 :root[data-theme="dark"] {
@@ -106,6 +110,7 @@
   --view-border: #444444;
   --pic-bg: #1f1f1f;
   --pic-line: #aaaaaa;
+  --panel: #262626;
 }
 
 body { font: 16px/1.5 system-ui, sans-serif; margin: 0; color: var(--text); background: var(--bg); }
@@ -196,7 +201,7 @@ main > :not(.workspace), footer { max-width: 56rem; }
 .head .sev { font-weight: 700; }
 .head .rule { font-family: ui-monospace, monospace; font-size: 0.9rem; }
 .finding p { margin: 0.35rem 0; }
-.finding .why, .finding .fix, .finding .cite, .finding .measure, .finding .where { font-size: 0.92rem; }
+.finding .why, .finding .measure, .finding .where, .finding .fix-list { font-size: 0.92rem; }
 .finding .fixes { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 /* Pictures in a finding card (CamCraftLabs#269) follow the theme: drawings use currentColor or
    the classes pic-paper, pic-ink and pic-line; a drawing on white paper with near-black ink
@@ -210,6 +215,19 @@ main > :not(.workspace), footer { max-width: 56rem; }
 .finding svg .mv-ring, svg.pic .mv-ring { stroke: var(--pic-bg); }
 #fix label { display: block; margin-top: 0.5rem; }
 #fix-lines .gone { color: var(--gone); }
+/* The finding card (CamCraftLabs#269). Its pictures are <img> drawings on their own white paper
+   (the page style cannot reach inside an image), so they keep --img-paper in both sets. */
+.finding .title { font-size: 1rem; }
+.finding .pics { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
+.finding .pics img { width: 240px; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 3px; background: var(--img-paper); }
+.finding .pics img.closeup { cursor: zoom-in; }
+.finding ul.fix { margin: 0.2rem 0 0.4rem; padding-left: 1.3rem; }
+.finding ul.fix li { margin-bottom: 0.3rem; }
+.finding .trade { display: block; color: var(--muted); font-size: 0.85rem; }
+.finding details.sources { margin-top: 0.5rem; font-size: 0.82rem; color: var(--muted); background: var(--panel); border: 1px solid var(--border); border-radius: 3px; padding: 0.2rem 0.6rem; }
+.finding details.sources summary { cursor: pointer; }
+.finding details.sources ol { margin: 0.3rem 0; padding-left: 1.4rem; }
+.finding details.sources a { word-break: break-all; }
 footer { border-top: 1px solid var(--border); margin-top: 2rem; font-size: 0.9rem; color: var(--muted); }
 /* The machine picker and the Envelope and Stock boxes of the 3D view (CamCraftLabs#276). */
 .machine-picker { display: flex; flex-wrap: wrap; gap: 0.4rem; }

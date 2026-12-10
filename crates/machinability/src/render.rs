@@ -51,7 +51,7 @@ impl View {
     }
 
     /// Direction from the part to the viewer, and the direction that points up on the screen.
-    fn axes(self) -> (V, V) {
+    pub(crate) fn axes(self) -> (V, V) {
         let z = [0.0, 0.0, 1.0];
         match self {
             View::Iso => ([1.0, -1.0, 1.0], z),
@@ -90,17 +90,17 @@ pub fn hex(c: (u8, u8, u8)) -> String {
     format!("#{:02x}{:02x}{:02x}", c.0, c.1, c.2)
 }
 
-struct Camera {
-    w: V,
-    r: V,
-    u: V,
+pub(crate) struct Camera {
+    pub(crate) w: V,
+    pub(crate) r: V,
+    pub(crate) u: V,
     min: [f64; 2],
     k: f64,
     off: [f64; 2],
 }
 
 impl Camera {
-    fn new(view: View, mesh: &Mesh) -> Camera {
+    pub(crate) fn new(view: View, mesh: &Mesh) -> Camera {
         let (w, up) = view.axes();
         let w = unit(w);
         let r = unit(cross(up, w));
@@ -127,7 +127,7 @@ impl Camera {
         }
     }
 
-    fn project(&self, p: V) -> (f64, f64) {
+    pub(crate) fn project(&self, p: V) -> (f64, f64) {
         (
             (dot(p, self.r) - self.min[0]) * self.k + self.off[0],
             (-dot(p, self.u) - self.min[1]) * self.k + self.off[1],
