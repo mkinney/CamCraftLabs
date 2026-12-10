@@ -18,7 +18,7 @@ The plugin calls only four SolidCraft commands: `inspect.measure` (the body name
 
 ## Use
 
-- **Machinability** in the ribbon's **Inspect** group (also in the Plugins menu as **Rate machinability**) opens the settings dialog, then rates the open design. The **Machinability** panel docks on the right and shows:
+- **Rate machinability** in the **Machinability** group of the ribbon's **Inspect** tab (also in the Plugins menu) opens the settings dialog, then rates the open design. The **Machinability** panel docks on the right and shows:
   - **Summary:** score out of 100, setups, material, part (bodies, size and face count), and status.
   - **Deductions from 100:** each rule with its count and the points it takes off.
   - **Findings:** severity, rule, what was found, and the faces.

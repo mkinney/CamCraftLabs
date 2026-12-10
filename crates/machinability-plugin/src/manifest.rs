@@ -44,7 +44,10 @@ pub fn manifest(version: &str) -> Result<Value, String> {
             "entries": [
                 {"name": "rate", "label": "Rate machinability", "effect": "edit", "job": true,
                  "input_schema": options::rate_schema()?,
-                 "slots": [{"kind": "ribbon", "name": "Inspect", "label": "Machinability"}]},
+                 // No slot `label`: SolidCraft 0.60.2's `plugin check` allows one only on an
+                 // import or export slot. The Inspect tab shows a group named for the plugin
+                 // with the entry's label on its button.
+                 "slots": [{"kind": "ribbon", "name": "Inspect"}]},
                 {"name": "show", "effect": "edit", "input_schema": event_schema()},
                 {"name": "settings", "effect": "read", "input_schema": event_schema()},
                 {"name": "changed", "label": "Is the machinability rating current?", "effect": "read",

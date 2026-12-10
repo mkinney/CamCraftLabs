@@ -75,6 +75,31 @@ fn the_plugin_asks_for_little() {
     }
 }
 
+/// SolidCraft 0.60.2's `plugin check` refuses a slot `label` or `extensions` outside an import
+/// or export slot (`runtime.entries.<entry>.extensions`), so `rate` sits in the Inspect tab
+/// with no slot label.
+#[test]
+fn the_ribbon_slot_has_only_kind_and_name() {
+    let m = m();
+    let rate = &m["runtime"]["entries"][0];
+    assert_eq!(rate["name"], "rate");
+    assert_eq!(
+        rate["slots"],
+        json!([{"kind": "ribbon", "name": "Inspect"}])
+    );
+    for e in m["runtime"]["entries"].as_array().expect("entries") {
+        for s in e["slots"].as_array().into_iter().flatten() {
+            let kind = s["kind"].as_str().unwrap_or_default();
+            if kind != "import" && kind != "export" {
+                assert!(
+                    s.get("label").is_none() && s.get("extensions").is_none(),
+                    "{s}"
+                );
+            }
+        }
+    }
+}
+
 #[test]
 fn every_entry_has_a_test_case() {
     let dir = format!("{}/package-tests", env!("CARGO_MANIFEST_DIR"));
