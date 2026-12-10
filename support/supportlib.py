@@ -30,6 +30,9 @@ CHECK_STATES = ["pass", "findings"]  # anything not listed in the checks file is
 NATIVE_NOTE = "maintainers cut a measured part"
 HASH_RE = re.compile(r"[0-9a-f]{64}")
 EMAIL_RE = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
+# CamCraftLabs#98: `tester` is a handle only: one word of letters, digits, '.', '_' or '-'
+# (a GitHub or Discord handle fits). No space, so no full name and no street address.
+HANDLE_RE = re.compile(r"[A-Za-z0-9._-]{1,39}")
 
 
 class Problem(NamedTuple):
@@ -114,6 +117,10 @@ def check_rows(rows, posts):
             out.append(Problem("native-note", w, f"Native needs a note that the {NATIVE_NOTE}"))
         if EMAIL_RE.search(row["tester"]) or EMAIL_RE.search(row["notes"]):
             out.append(Problem("private-data", w, "tester and notes must not hold an e-mail address"))
+        tester = row["tester"]
+        if tester.strip() and not EMAIL_RE.search(tester) and not HANDLE_RE.fullmatch(tester):
+            out.append(Problem("handle", w, "tester must be a handle only: one word of letters, digits, '.', '_' "
+                                            "or '-', at most 39 characters (no name, no address)"))
         # The staleness rule: a current row must match the post file as it is now.
         # The test never writes the new hash; a person sets older_post = true.
         now = hashes.get(row["post"])
@@ -158,6 +165,16 @@ def tiers_by_material(rows, post, feature):
             if m not in out or TIER_ORDER.index(r["tier"]) < TIER_ORDER.index(out[m]):
                 out[m] = r["tier"]
     return out
+
+
+def posts_above_pending(rows):
+    """CamCraftLabs#98 item 2: the posts with a tier above Pending, sorted by name.
+
+    A post is above Pending when one of its features has a current tier (see
+    `tier_for`): Pending rows and older-post rows do not count.
+    """
+    return sorted({r["post"] for r in rows if tier_for(rows, r["post"], r["feature"])[0] != "Pending"},
+                  key=str.lower)
 
 
 def check_checks(checks, posts):

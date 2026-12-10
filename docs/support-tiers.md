@@ -40,6 +40,7 @@ From #5162, each with a test that breaks it:
 - The tier is computed from report rows only. Software checks are another file and another column, and a software check with a `tier` key is refused.
 - Added here: in the Machines section a tier counts only for the machine the report names, not for every machine on the same post; a machine with no report of its own stays Pending (owner decision 2026-12-07).
 - Added here: no e-mail address in `tester` or `notes`.
+- Added here (CamCraftLabs#98): `tester` is a handle only: one word of letters, digits, `.`, `_` or `-`, at most 39 characters. A full name or a street address breaks the `handle` rule, so `intake.py` writes no row.
 
 ## Update the list of posts
 
@@ -59,7 +60,7 @@ With `CAMCRAFT_CHECKOUT=<dir>` set, the tests also check that `posts.toml` equal
    Before the first accepted report, a person with admin access runs `python3 -I support/intake_ready.py`: it reads (and changes nothing) whether the workflow is enabled, the label exists and Actions may open pull requests, and prints the exact change for each one that is missing.
 4. A second person reviews the row pull request (close and reopen it once to start CI: a pull request the workflow opens does not start the other workflows by itself). The page changes only when the PR merges.
 
-A reporter may use a handle. No e-mail address or street address is stored.
+A reporter gives a handle only. No e-mail address or street address is stored (rules `private-data` and `handle`).
 
 ## Build the page
 
@@ -78,3 +79,10 @@ Done. The owner of a Tormach 770MX filed two measured-part reports with the form
 The same 770MX part was then sent again through the four-number path of CamCraftLabs#105 (CamCraftLabs#170): `/report` with 1.251, 0.757, 0.371, 0.099 gives the form body (`support/reportlib.py`), and `intake_pr.plan` (`support/intake.py` inside) gives the row `report: CamCraftLabs#170`, Silver (width Y +0.007). It is the same cut, so its notes say so and point to the CamCraftLabs#107 row; both rows stay ([decision](decisions/105-support-intake-pr.md#camcraftlabs105---the-real-770mx-report-through-the-report-path)). `support/test_real_report.py` fails if that row is not exactly what the path makes from the four numbers.
 
 More reports (a second post, other features) are CamCraftLabs#98.
+
+## Item 2 of CamCraftLabs#98: a second post above Pending
+
+Open: it needs a real report for a post that is not Tormach PathPilot, cut on a machine (CamCraftLabs#171). The check is code, not a look at the page:
+
+- `python3 -I support/build_page.py` ends with the line `posts above Pending on the page (N): ...`, read from the Posts table it wrote.
+- `support/test_page_posts.py`: `test_98_item_2_more_than_one_post_above_pending` is skipped while only one post is above Pending, and the skip names the posts. When the row of the second post merges, it runs: each post above Pending must have current rows with the current `post_hash`. `test_page_and_rows_agree` checks that the page shows exactly the posts that the rows put above Pending (`supportlib.posts_above_pending`).

@@ -34,7 +34,7 @@ expect = "finding"
 file = "crates/app/tests/golden/nc/tormach/face_square_40x40.nc"
 find = "\nG0 X-0.1969 Y0.1969\n"
 replace = "\nG0 X-0.1969 Y0.1969\nG0 X500 Y0.1969\n"
-what = "an X move of 500 inch on a machine with 28 inch of X travel"
+what = "an X move of 500 inch on a machine with 14 inch of X travel"
 reader = "accept"
 reader_note = "rs274 has no machine travels"
 
