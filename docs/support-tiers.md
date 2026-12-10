@@ -10,7 +10,7 @@ Status, help asks, machines, capabilities and materials (CamCraftLabs#40) are in
 
 | File | What it is |
 |---|---|
-| `data/support/support.toml` | The record: accepted report rows, with the fields of #5162. Two report rows so far (CamCraftLabs#107, CamCraftLabs#109, both Tormach PathPilot, Silver); every other shipped post is Pending. |
+| `data/support/support.toml` | The record: accepted report rows, with the fields of #5162. Three report rows so far (CamCraftLabs#107, CamCraftLabs#109, CamCraftLabs#170, all Tormach PathPilot, Silver; the row of CamCraftLabs#170 is the part of CamCraftLabs#107 sent again through the `/report` path); every other shipped post is Pending. |
 | `data/support/posts.toml` | Generated: the posts of `BUILTINS` in CamCraft (`crates/app/src/posting_files.rs`), each with its file, the SHA-256 of the `.cps`, and its golden count, plus the CamCraft commit it came from. |
 | `data/support/software-checks.toml` | The results that Labs already has (nc-lint lane, rs274 read-back), by post. A post or a column that is not listed is "not checked". |
 | `support/supportlib.py` | The rules and the tier computation. |
@@ -25,8 +25,9 @@ Status, help asks, machines, capabilities and materials (CamCraftLabs#40) are in
 | `data/support/testpart.toml` | The four measurements and their tolerance bands: a report gives its tier from the bands without extra judgment (calibrated on CamCraftLabs#107). |
 | `support/reportlib.py` | The four-number grade, the report form body and the pre-filled link; the Discord bot carries the same in `crates/discord-bot/src/cmd_report.rs` (a drift test keeps them equal), and the evaluation page the same form builds a link (CamCraftLabs#105). |
 | `support/intake_pr.py` | Opens the row pull request of an accepted report (workflow `support-intake`, CamCraftLabs#105). |
+| `support/report_row.py` | The `/report` path without a report issue: four numbers, the NC software version and the tick box in; `reportlib` writes the form body the link fills and `intake.accept` makes the row (CamCraftLabs#170). Prints the row, writes with `--write`. |
 | `support/intake_ready.py` | Says whether the repository is ready for that workflow (enabled, label `support-accepted`, Actions may open pull requests) and what to change if not; reads only. |
-| `support/test_rules.py`, `support/test_intake.py`, `support/test_intake_pr.py`, `support/test_intake_ready.py`, `support/test_testpart.py`, `support/test_testpart_compare.py`, `support/test_report.py` | The tests. CI runs them (job `support`). |
+| `support/test_rules.py`, `support/test_intake.py`, `support/test_intake_pr.py`, `support/test_intake_ready.py`, `support/test_testpart.py`, `support/test_testpart_compare.py`, `support/test_report.py`, `support/test_report_row.py` | The tests. CI runs them (job `support`). |
 
 ## The rules (tests)
 
@@ -54,7 +55,7 @@ With `CAMCRAFT_CHECKOUT=<dir>` set, the tests also check that `posts.toml` equal
 0. The reporter cuts the standard test part (LABS-TP1, CamCraftLabs#105): one command makes the project and the posted program for their machine's post (`support/testpart/make.py`, sheet in `support/testpart/reference/SETUP.md`), they cut it and measure four numbers. `python3 -I support/testpart/compare.py <the program they cut> --post <post>` shows whether the program they cut is the reference program (or exactly where it differs); the answer goes in the report's notes.
 1. A reporter opens an issue with the form "Support report" — or runs `/report <post> <machine> <x> <y> <bore> <depth> [notes]` in Discord, or uses the four-field form on the evaluation page — and the form is filled in: post file hash, CamCraft release, evidence `measured-part`, the tier the tolerance bands give, and the measurements in the notes. One report is for one feature. The form cannot ask for Native or Pending.
 2. A person reads the report and accepts it, or asks for more.
-3. The person accepts it by giving the issue the label `support-accepted` (or runs the `support-intake` workflow by hand with the issue number: `gh workflow run support-intake -f issue=<N>`). The workflow runs `support/intake_pr.py`: it makes the row with `support/intake.py` (every rule checked before it writes), pushes it on the branch `support-report/<N>`, opens the pull request (`Closes #<N>`) and links it on the issue. A report that breaks a rule gets the reasons on the issue and no branch. A report for an older post file needs the workflow's `older_post` input: the person decides that. By hand, the same row: `gh issue view <N> --json body -q .body | python3 -I support/intake.py --issue <N>` (prints the row), then again with `--write`.
+3. The person accepts it by giving the issue the label `support-accepted` (or runs the `support-intake` workflow by hand with the issue number: `gh workflow run support-intake -f issue=<N>`). The workflow runs `support/intake_pr.py`: it makes the row with `support/intake.py` (every rule checked before it writes), pushes it on the branch `support-report/<N>`, opens the pull request (`Closes #<N>`) and links it on the issue. A report that breaks a rule gets the reasons on the issue and no branch. A report for an older post file needs the workflow's `older_post` input: the person decides that. By hand, the same row: `gh issue view <N> --json body -q .body | python3 -I support/intake.py --issue <N>` (prints the row), then again with `--write`. A report sent with the four numbers but no report issue (the first one is recorded on CamCraftLabs#170) goes through the same code with `python3 -I support/report_row.py --post <post> --machine <machine> --issue <N> --nc-software <version> --tester <handle> --agree <x> <y> <bore> <depth>`, then `--write`; its row goes in a pull request like any other.
    Before the first accepted report, a person with admin access runs `python3 -I support/intake_ready.py`: it reads (and changes nothing) whether the workflow is enabled, the label exists and Actions may open pull requests, and prints the exact change for each one that is missing.
 4. A second person reviews the row pull request (close and reopen it once to start CI: a pull request the workflow opens does not start the other workflows by itself). The page changes only when the PR merges.
 
@@ -73,5 +74,9 @@ For the evaluation site (CamCraftLabs#88), `scripts/site/build.sh` runs `python3
 ## Item 6 of CamCraftLabs#39: the first real reports
 
 Done. The owner of a Tormach 770MX filed two measured-part reports with the form (CamCraftLabs#107, 3-axis-contour; CamCraftLabs#109, probe). A person accepted them, and `support/intake.py --write` added both rows (CamCraftLabs#110, [decision](decisions/107-first-support-reports.md)). The page shows Tormach PathPilot as Silver; every other shipped post is Pending. The test `test_a_real_measured_part_report_is_a_row` fails if no current measured-part row from an accepted form is left.
+
+## CamCraftLabs#170: the first report through the `/report` path
+
+The owner's 770MX numbers of CamCraftLabs#107 (1.251, 0.757, 0.371, 0.099 in) went through the `/report` path with `support/report_row.py`: the bands propose Silver, only width Y is out of its band (+0.007). The row records `report: CamCraftLabs#170` and says it is the part of CamCraftLabs#107, not a second cut ([decision](decisions/170-support-duplicate-row.md)). The test `test_the_row_of_170_is_what_the_report_path_makes` makes the row again from the file without it and demands the same bytes.
 
 More reports (a second post, other features) are CamCraftLabs#98.

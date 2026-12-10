@@ -1,0 +1,181 @@
+"""Tests of support/report_row.py (CamCraftLabs#170): four numbers sent through the /report
+path become a support row, and the row of the owner's 770MX report in data/support/support.toml
+is exactly what that path makes. Run:
+
+    python3 -I -m unittest discover -s support -p 'test_*.py'
+"""
+
+import contextlib
+import io
+import re
+import shutil
+import sys
+import tempfile
+import tomllib
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import intake
+import report_row
+import reportlib
+from formlib import IntakeError
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data" / "support"
+REAL = [1.251, 0.757, 0.371, 0.099]  # the owner's 770MX run, CamCraftLabs#107
+# The arguments the committed row of CamCraftLabs#170 was made with.
+FIRST = dict(post="Tormach PathPilot", machine="Tormach 770MX", numbers=REAL, issue=170, tester="mkinney",
+             nc_software="PathPilot v2.14.4", agree=True,
+             notes="The part of CamCraftLabs#107 (program LABS39-TP1, cut 2026-12-07 as posted, the caliper "
+                   "readings of the first measurer), sent again through the /report path for CamCraftLabs#170 "
+                   "by an agent at the owner's request. Not a second cut.")
+
+
+def without_block(text, issue):
+    """support.toml text with the [[report]] block of one issue taken out."""
+    blocks = re.split(r"\n(?=\[\[report\]\]\n)", text.rstrip("\n"))
+    keep = [b for b in blocks if f"report: CamCraftLabs#{issue}\"" not in b]
+    if len(keep) != len(blocks) - 1:
+        raise AssertionError(f"expected one block of CamCraftLabs#{issue}")
+    return "\n".join(keep) + "\n"
+
+
+class Tmp:
+    """A copy of support.toml without the row of CamCraftLabs#170."""
+
+    def __enter__(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.path = Path(self.dir.name) / "support.toml"
+        self.path.write_text(without_block((DATA / "support.toml").read_text(encoding="utf-8"), 170), encoding="utf-8")
+        return self.path
+
+    def __exit__(self, *exc):
+        self.dir.cleanup()
+
+
+def run_main(argv, support_path):
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        rc = report_row.main(argv, DATA, support_path)
+    return rc, out.getvalue(), err.getvalue()
+
+
+ARGS = ["--post", "Tormach PathPilot", "--machine", "Tormach 770MX", "--issue", "901", "--tester", "labs-test",
+        "--nc-software", "PathPilot v2.14.4", "--agree", *map(str, REAL)]
+
+
+class CommittedRowTests(unittest.TestCase):
+    def test_the_row_of_170_is_what_the_report_path_makes(self):
+        # Done-means of CamCraftLabs#170: the owner's 770MX report went through the /report path.
+        # Made again from the file without it, the text must equal the committed file byte for byte.
+        with Tmp() as p:
+            new, row, graded, said = report_row.make(**FIRST, support_path=p)
+        self.assertEqual(new, (DATA / "support.toml").read_text(encoding="utf-8"))
+        self.assertEqual((graded["tier"], [r["id"] for r in graded["out"]]), ("Silver", ["width_y"]))
+        self.assertEqual(said, [])
+
+    def test_the_row_of_170_is_current_silver_and_names_the_part_it_repeats(self):
+        rows = tomllib.loads((DATA / "support.toml").read_text(encoding="utf-8"))["report"]
+        mine = [r for r in rows if r["notes"].endswith("report: CamCraftLabs#170")]
+        self.assertEqual(len(mine), 1)
+        r = mine[0]
+        with open(DATA / "posts.toml", "rb") as f:
+            sha = next(p["sha256"] for p in tomllib.load(f)["post"] if p["name"] == "Tormach PathPilot")
+        self.assertEqual((r["post"], r["machine"], r["feature"], r["tier"], r["evidence"], r["post_hash"]),
+                         ("Tormach PathPilot", "Tormach 770MX", "3-axis-contour", "Silver", "measured-part", sha))
+        self.assertNotIn("older_post", r)
+        # The duplicate rule (docs/decisions/170-support-duplicate-row.md): the row says it is the part of
+        # #107, so nobody counts it as a second cut.
+        self.assertIn("The part of CamCraftLabs#107", r["notes"])
+        self.assertIn("Not a second cut.", r["notes"])
+        self.assertIn("width Y 0.757 (nominal 0.750, band +/-0.005): OUT of band by 0.007", r["notes"])
+
+    def test_the_two_rows_of_the_same_part_leave_the_tier_silver(self):
+        import supportlib as sl
+        rows = tomllib.loads((DATA / "support.toml").read_text(encoding="utf-8"))["report"]
+        tier, current, _older, disagree = sl.tier_for(rows, "Tormach PathPilot", "3-axis-contour")
+        self.assertEqual((tier, len(current), disagree), ("Silver", 2, False))
+
+
+class PathTests(unittest.TestCase):
+    def test_prints_the_row_and_writes_nothing_by_default(self):
+        with Tmp() as p:
+            before = p.read_text(encoding="utf-8")
+            rc, out, err = run_main(ARGS, p)
+            self.assertEqual(rc, 0)
+            self.assertEqual(p.read_text(encoding="utf-8"), before)
+        self.assertTrue(out.startswith("[[report]]\n"))
+        row = tomllib.loads(out)["report"][0]
+        self.assertEqual((row["tier"], row["tester"]), ("Silver", "labs-test"))
+        self.assertTrue(row["notes"].endswith("report: CamCraftLabs#901"))
+        self.assertIn("the bands propose Silver (inch; out of band: width Y)", err)
+
+    def test_write_adds_one_row_and_keeps_every_other(self):
+        with Tmp() as p:
+            n = len(tomllib.loads(p.read_text(encoding="utf-8"))["report"])
+            rc, _out, _err = run_main([*ARGS, "--write"], p)
+            self.assertEqual(rc, 0)
+            rows = tomllib.loads(p.read_text(encoding="utf-8"))["report"]
+        self.assertEqual(len(rows), n + 1)
+        self.assertTrue(rows[-1]["notes"].endswith("report: CamCraftLabs#901"))
+
+    def test_the_body_is_the_one_the_report_link_fills_with_the_two_person_fields(self):
+        loaded = reportlib.load(DATA)
+        body, _g = report_row.body_for(loaded, "Tormach PathPilot", "Tormach 770MX", REAL, "labs-test",
+                                       "PathPilot v2.14.4", agree=True)
+        m = reportlib.find_machine(loaded, "Tormach 770MX")
+        g = reportlib.grade_all(loaded, REAL)
+        text = reportlib.notes_text(loaded, "Tormach PathPilot", m["model"], g)
+        self.assertEqual(body, reportlib.form_body(loaded, "Tormach PathPilot", m, "labs-test", g, text,
+                                                   nc_software="PathPilot v2.14.4", checked=True))
+        self.assertIn(f"- [x] {reportlib.AGREE}", body)
+
+    def test_nominal_numbers_propose_gold_and_metric_works(self):
+        with Tmp() as p:
+            _new, row, _g, _s = report_row.make("Tormach PathPilot", "Tormach 770MX", [1.25, 0.75, 0.375, 0.1],
+                                                902, "labs-test", "PathPilot v2.14.4", agree=True, support_path=p)
+            self.assertEqual(row["tier"], "Gold")
+            _new, row, g, _s = report_row.make("Tormach PathPilot", "Tormach 770MX", [31.75, 19.05, 9.525, 2.54],
+                                               903, "labs-test", "PathPilot v2.14.4", agree=True, support_path=p)
+            self.assertEqual((row["tier"], g["units"]), ("Gold", "mm"))
+
+    def test_refused_without_the_tick_box_or_the_nc_software_or_a_tester(self):
+        with Tmp() as p:
+            before = p.read_text(encoding="utf-8")
+            for argv in ([a for a in ARGS if a != "--agree"],
+                         [*ARGS[:9], "  ", *ARGS[10:]],
+                         [*ARGS[:7], " ", *ARGS[8:]]):
+                rc, out, err = run_main([*argv, "--write"], p)
+                self.assertEqual((rc, out), (1, ""), argv)
+                self.assertIn("not accepted", err)
+            self.assertEqual(p.read_text(encoding="utf-8"), before)
+
+    def test_refused_for_a_machine_or_post_not_on_the_list_or_mixed_units(self):
+        with Tmp() as p:
+            for kw in (dict(machine="Tormach 9999"), dict(post="No Such Post"),
+                       dict(numbers=[1.251, 19.2, 0.371, 0.099])):
+                args = {**FIRST, "issue": 904, **kw}
+                with self.assertRaises((IntakeError, reportlib.ReportError)):
+                    report_row.make(**args, support_path=p)
+
+    def test_the_same_issue_is_not_taken_twice(self):
+        # The committed file already holds #170: sending it again is refused.
+        with self.assertRaises(IntakeError):
+            report_row.make(**FIRST, support_path=DATA / "support.toml")
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / "support.toml"
+            shutil.copyfile(DATA / "support.toml", p)
+            rc, _out, err = run_main([*ARGS[:5], "170", *ARGS[6:], "--write"], p)
+            self.assertEqual(rc, 1)
+            self.assertIn("already in support.toml", err)
+
+    def test_the_row_goes_through_every_intake_rule(self):
+        # report_row adds no rule of its own and skips none: it calls intake.accept.
+        with Tmp() as p:
+            new, row, _g, _s = report_row.make(**{**FIRST, "issue": 905}, support_path=p)
+        self.assertEqual(new.rstrip("\n").rsplit("\n\n", 1)[1] + "\n", intake.toml_block(row))
+
+
+if __name__ == "__main__":
+    unittest.main()
