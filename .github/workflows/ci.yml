@@ -41,6 +41,10 @@ jobs:
         run: cargo test -p machinability --test step_reader
         env:
           MACHINABILITY_DOCKER_TESTS: "1"
+      - name: Mold test parts from STEP (CamCraftLabs#232)
+        run: cargo test -p mold --test step_reader
+        env:
+          MOLD_DOCKER_TESTS: "1"
   ncfacts-extract:
     runs-on: ubuntu-latest
     steps:

@@ -354,6 +354,10 @@ def main():
     print(f"wrote {out}", file=sys.stderr)
     above = shown_above_pending(html)
     print(f"posts above Pending on the page ({len(above)}): {', '.join(above) or 'none'}", file=sys.stderr)
+    unreported = sl.posts_above_pending_without_a_report(rows)
+    if unreported:
+        print(f"  of them, with no row from a report form (CamCraftLabs#98 item 2): {', '.join(unreported)}",
+              file=sys.stderr)
 
 
 if __name__ == "__main__":

@@ -59,6 +59,31 @@ No container is needed: a Rust STEP reader (`monstertruck-io`) and our own face 
 
 "Apply fix" on the page (CamCraftLabs#264): a MACH-SHARP-CORNER finding has the buttons "Apply fix: round this corner" and "Round all N corners like this" (its group), and "Round all sharp inside corners" takes them all; the corner radius field defaults to 1.3 times the smallest tool radius. The page rounds each corner with an exact cylinder face and two circle arcs in the part's own B-rep (`src/fillet.rs`), writes the changed STEP, reads it again with its own reader, checks it (one round face of the radius per corner, the volume grown by the fillets within the mesh tolerance, no chosen corner still flagged) and only then shows the new result, the findings gone, kept and new, and "Download changed STEP". It does only the case it can do exactly: a straight corner edge between two flat walls, each end on a flat face at right angles to the edge with three edges meeting there, room on each wall for the fillet, one solid, millimetre or metre units. Anything else (an inch file, a corner that is not a straight edge between planes, two chosen corners at one point, a wall too short for the radius, an outside corner) is refused with a message and nothing changes; use the CLI with SolidCraft then. The fillet is the same part SolidCraft makes: on both test parts the page's changed part and SolidCraft's read to the same volume (`tests/fix.rs`). A SolidCraft design cannot be dropped on the page yet (CamCraftLabs#256), so the page offers no `.sc` download yet.
 
+### Example reports
+
+The report pages of the SolidCraft test parts (the table below) are at <https://craftydevs.org/camcraft/labs/machinability/examples/> (CamCraftLabs#256): an index with each part's score, verdict, finding count and what it is meant to show, and one page per part made with `machinability render <part> --page` (score, the two pictures, setups, findings with their fixes and sources). The machinability page links them.
+
+`scripts/site/machinability_examples.py` writes them, and `scripts/site/build.sh` runs it on every site build with the CLI of that commit, so the pages follow the rules; they are deployed with the machinability folder (`labs-site.yml`). The site build reads each part from the stored output of its design (`data/machinability/solidcraft/<name>.brep.json`), so CI needs no SolidCraft; `--from-designs` reads the designs (`tools/solidcraft-parts/designs/<name>.sc`) through SolidCraft headless instead:
+
+```sh
+cargo build --release -p machinability
+python3 -I scripts/site/machinability_examples.py --out target/examples --cli target/release/machinability
+python3 -I scripts/site/machinability_examples.py --out target/examples --cli target/release/machinability --from-designs
+MACHINABILITY_SOLIDCRAFT_TESTS=1 python3 -I -m unittest discover -s scripts/site -p 'test_machinability_examples.py'
+```
+
+The tests (`scripts/site/test_machinability_examples.py`) build the pages with the real CLI and check them against `expected.json` and the output check; with `MACHINABILITY_SOLIDCRAFT_TESTS=1` they also build them from the designs and check that both ways give the same pages.
+
+### Why a SolidCraft design rather than a STEP file
+
+A STEP file is the dead shape of a part; a SolidCraft design (`.sc` or `.solidcraft`) is the part as it was built. The page says this next to its file input, in short:
+
+1. **Fixes as real features (works now).** A fix such as rounding sharp inside corners (CamCraftLabs#264) is made as a real SolidCraft feature, and you get back a changed design that you can still edit and undo. From a STEP file only the dead shape can be changed, and a fix that cannot be made exactly on it may be refused. The command-line tool (`machinability fix part.sc`) and the MCP tool `apply_fix` do this now (see [Apply fix](#apply-fix)); the browser page reads STEP only.
+2. **Parameters (works now).** The design keeps its parameters, so you can change a size and check again. The command-line tool and the MCP server read designs now, through SolidCraft headless (above); the browser page reads STEP only.
+3. **Thread and hole data from the design (coming).** Today threads are named by hand (`--thread`, or the threads box of the page), because a STEP file carries none. Not working yet: the design is read only as its STEP shape.
+
+When an item starts to work, its "coming" goes from the note on the page (`crates/machinability-web/web/index.html`) and from this list; `scripts/site/test_machinability_examples.py` checks that the note and this list say the same.
+
 ## In SolidCraft
 
 A SolidCraft plugin rates the open design with the same reader and settings and shows the findings in a docked panel; a click on a finding selects its faces. Install, use and limits: [machinability-plugin.md](machinability-plugin.md) (CamCraftLabs#220).
