@@ -160,6 +160,8 @@ In the browser: `sh crates/machinability-web/build.sh` builds a static page (Web
 
 Rules, settings, score and test parts: [`docs/machinability.md`](docs/machinability.md).
 
+The SolidCraft plugin (CamCraftLabs#220) is released from its own repository, `mkinney/solidcraft-machinability`, so that SolidCraft offers its updates on the plugin card (CamCraftLabs#222). `crates/plugin-release` makes the release zip and checks the published release the way SolidCraft reads it; `release/solidcraft-machinability/` holds that repository's files and the dry run. Steps: [docs/machinability-plugin-release.md](docs/machinability-plugin-release.md).
+
 Rules can also be generated from verified `ncfacts` claims (CamCraftLabs#8, #125): `nc-lint gen rules/generated/spec/<control>.toml > rules/generated/<control>.toml` writes them, each rule keeps the claims it comes from, and `nc-lint drift --rules rules/generated/<control>.toml` fails when a claim is gone or changed. The generated sets now cover all 140 rules of the 11 controls; the former hand-written files remain as empty pointers. See `docs/decisions/8-rules-from-ncfacts*.md` and `docs/decisions/125-generated-sets-beyond-pilot.md`.
 
 ### ncfacts

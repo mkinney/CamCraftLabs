@@ -1,0 +1,14 @@
+{
+  "id": "sample",
+  "name": "Sample",
+  "version": "0.1.0",
+  "description": "A stand-in package for the plugin-release CI job (CamCraftLabs#222); its component is not a real component.",
+  "min_host_version": "0.60.0",
+  "updates": {"github": "owner/sample-plugin"},
+  "capabilities": ["commands@0.2"],
+  "runtime": {
+    "module": "sample.wasm",
+    "commands": [],
+    "entries": [{"name": "hello", "label": "Hello"}]
+  }
+}
