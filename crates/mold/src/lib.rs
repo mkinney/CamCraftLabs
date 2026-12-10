@@ -3,6 +3,9 @@
 //! Provenance: our own code and rule texts; the numbers and their sources are named in data/mold/.
 
 pub mod data;
+pub mod fit;
+mod fit_checks;
+pub mod mesh;
 pub mod rules;
 
 /// The shipped rule table, `data/mold/rules.json`.

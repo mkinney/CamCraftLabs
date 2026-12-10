@@ -290,9 +290,9 @@ fn run_runs(o: &Opts) -> Result<bool, String> {
         .expected
         .as_deref()
         .unwrap_or("lane/nc-sim-machine/expected.toml");
-    let air = cycle_runs::air_cut_programs(&read(expected)?)?;
+    let lane = cycle_runs::lane_programs(&read(expected)?)?;
     let (rules, machine) = load(&path, &o.facts)?;
-    let checks = cycle_runs::check(Path::new("."), &records, &air, &rules, &machine)?;
+    let checks = cycle_runs::check(Path::new("."), &records, &lane, &rules, &machine)?;
     emit(o, &cycle_runs::markdown(&checks, &machine.name))?;
     eprintln!(
         "nc-sim runs: {} compared, {} outside the band or not estimated, {} explained",
