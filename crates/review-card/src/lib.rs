@@ -15,6 +15,7 @@ pub mod collaborators;
 pub mod diff;
 pub mod plot;
 pub mod reviews;
+pub mod stored;
 
 pub use card::{Card, Risk, Status};
 

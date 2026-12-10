@@ -1,0 +1,52 @@
+{
+ "number": 204,
+ "title": "fix: case 204",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-07T12:00:00Z",
+ "labels": [
+  {
+   "name": "P1"
+  }
+ ],
+ "headRefOid": "58ad7ddbd42942980e1abafa20db6d19bcbe6302",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w204 · dev-a",
+ "files": [
+  {
+   "path": ".github/workflows/ci.yml"
+  }
+ ],
+ "statusCheckRollup": [
+  {
+   "status": "COMPLETED",
+   "conclusion": "SUCCESS"
+  },
+  {
+   "status": "IN_PROGRESS",
+   "conclusion": ""
+  }
+ ],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: 58ad7ddbd42942980e1abafa20db6d19bcbe6302 -->\nAgent: h1 · rev-x\nFindings: 0 BLOCKER, 0 SHOULD-FIX, 0 NIT\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  },
+  {
+   "author": {
+    "login": "rev-y"
+   },
+   "body": "<!-- pr-reviewer: 58ad7ddbd42942980e1abafa20db6d19bcbe6302 -->\nAgent: h1 · rev-y\nFindings: 0 BLOCKER, 0 SHOULD-FIX, 0 NIT\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T11:00:00Z"
+  }
+ ],
+ "comments": []
+}

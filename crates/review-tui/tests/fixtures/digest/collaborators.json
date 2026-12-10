@@ -1,0 +1,38 @@
+[
+ {
+  "login": "dev-a",
+  "permissions": {
+   "push": true
+  }
+ },
+ {
+  "login": "dev-b",
+  "permissions": {
+   "push": true
+  }
+ },
+ {
+  "login": "rev-x",
+  "permissions": {
+   "push": true
+  }
+ },
+ {
+  "login": "rev-y",
+  "permissions": {
+   "push": true
+  }
+ },
+ {
+  "login": "NeoTech",
+  "permissions": {
+   "push": true
+  }
+ },
+ {
+  "login": "reader",
+  "permissions": {
+   "push": false
+  }
+ }
+]

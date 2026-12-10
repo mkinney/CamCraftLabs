@@ -205,6 +205,83 @@ fn an_unknown_flag_is_an_error_not_a_silently_dropped_value() {
     std::fs::remove_dir_all(&root).unwrap();
 }
 
+#[test]
+fn the_cli_keeps_the_digest_inputs_beside_the_card() {
+    // CamCraftLabs#180: the PR JSON, the diff, the collaborators and the
+    // issues' labels go beside card.json as given, for the review queue.
+    let root = scratch("digest");
+    let base = tree(&root, "base", "G0 X1\n");
+    let head_dir = tree(&root, "head", "G0 X1\n");
+    let pr_json = format!(r#"{{"number":5,"headRefOid":"{HEAD}","title":"t","body":"x"}}"#);
+    let inputs = [
+        ("pr.json", pr_json.as_str()),
+        ("pr.diff", "+gouge\n"),
+        (
+            "collaborators.json",
+            "[{\"login\":\"a\",\"permissions\":{\"push\":true}}]\n[]",
+        ),
+        (
+            "issues.json",
+            "[{\"number\":9,\"labels\":[{\"name\":\"P2\"}]}]",
+        ),
+    ];
+    for (name, text) in inputs {
+        std::fs::write(root.join(format!("in-{name}")), text).expect("write");
+    }
+    let path = |name: &str| {
+        root.join(format!("in-{name}"))
+            .to_str()
+            .unwrap()
+            .to_string()
+    };
+    let out = root.join("cards");
+    let common = [
+        "build".to_string(),
+        "--pr".into(),
+        "5".into(),
+        "--head".into(),
+        HEAD.into(),
+        "--base".into(),
+        "b".into(),
+        "--base-dir".into(),
+        base.to_str().unwrap().into(),
+        "--head-dir".into(),
+        head_dir.to_str().unwrap().into(),
+        "--out".into(),
+        out.to_str().unwrap().into(),
+    ];
+    let mut args: Vec<String> = common.to_vec();
+    for (flag, name) in [
+        ("--pr-json", "pr.json"),
+        ("--pr-diff", "pr.diff"),
+        ("--collaborators", "collaborators.json"),
+        ("--issues", "issues.json"),
+    ] {
+        args.push(flag.into());
+        args.push(path(name));
+    }
+    let argv: Vec<&str> = args.iter().map(String::as_str).collect();
+    let (ok, _, stderr) = build(&argv);
+    assert!(ok, "{stderr}");
+    let card = out.join("pr-5").join(HEAD);
+    for (name, text) in inputs {
+        assert_eq!(
+            std::fs::read_to_string(card.join(name)).unwrap(),
+            text,
+            "{name}"
+        );
+    }
+    // A diff without the PR JSON says nothing: refused, no card.
+    let mut lone: Vec<String> = common.to_vec();
+    lone[2] = "6".into();
+    lone.extend(["--pr-diff".to_string(), path("pr.diff")]);
+    let argv: Vec<&str> = lone.iter().map(String::as_str).collect();
+    let (ok, _, stderr) = build(&argv);
+    assert!(!ok && stderr.contains("need --pr-json"), "{stderr}");
+    assert!(!out.join("pr-6").exists());
+    std::fs::remove_dir_all(&root).unwrap();
+}
+
 /// A PR json with two marker reviews of `HEAD`: one by `collab`, one by
 /// `outsider` (CamCraftLabs#179).
 fn pr_json(root: &Path) -> PathBuf {

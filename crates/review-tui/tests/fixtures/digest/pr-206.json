@@ -1,0 +1,38 @@
+{
+ "number": 206,
+ "title": "fix: case 206",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-09T14:00:00Z",
+ "labels": [
+  {
+   "name": "needs-maintainer"
+  },
+  {
+   "name": "needs-rework"
+  }
+ ],
+ "headRefOid": "e186b952ad51573b549f87e633790ff46985fecf",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w206 · dev-a\n\n- Loosened rules: the cut list",
+ "files": [
+  {
+   "path": "docs/c.md"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: e186b952ad51573b549f87e633790ff46985fecf -->\nAgent: h1 · rev-x\nFindings: 0 BLOCKER, 0 SHOULD-FIX, 0 NIT\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}

@@ -1,0 +1,31 @@
+{
+ "number": 306,
+ "title": "fix: case 306",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-01T18:00:00Z",
+ "labels": [],
+ "headRefOid": "8601c83fbe7ee98293939c5398dcbf20560cad2f",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w306 · dev-a",
+ "files": [
+  {
+   "path": ".github/workflows/x.yml"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: 8601c83fbe7ee98293939c5398dcbf20560cad2f -->\nAgent: h1 · rev-x\nCounted review of `ebc3952f0d48d4b2f3da071e32a0e4908a4d6387`: **clean**. 0 BLOCKER, 0 SHOULD-FIX, 1 NIT.\n### Findings\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}
