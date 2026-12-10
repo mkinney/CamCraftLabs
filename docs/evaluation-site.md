@@ -31,7 +31,7 @@ With the restricted CI key the target is only `<user>@<host>:` and the flag `--r
 |---|---|---|
 | index | computed tables of the web tools (three groups) with status, issues, merged PRs and open "Done means" items | README, `gh`, `scripts/site/tools.toml` |
 | `nclint-web/` | live: nc-lint as WebAssembly | `crates/nclint-web` |
-| `formulas-web/` | live: the published formulas as a calculator (WebAssembly), each with relation, valid range, source and page; no input has a default value | `crates/formulas-web`, `data/formulas/`, `data/refs/` |
+| `formulas-web/` | live: the published formulas as a calculator (WebAssembly), each with relation, valid range, source and page; millimetre or inch entry; no input has a default value | `crates/formulas-web`, `data/formulas/`, `data/refs/` |
 | `machinability/` | live: STEP reader and machinability as WebAssembly, 3D view | `crates/machinability-web` |
 | `support/` | static: support tiers, status and help asks of each CamCraft post, with filters (`filter.js`) | `support/build_page.py --site`, `data/support/` ([decision](decisions/88-support-page.md)) |
 
