@@ -103,6 +103,8 @@ estimate with the runs.
   which units it is in; not checked against `rs274`).
 - The machine file values come from CamCraft's own `tormach-770mx.mch` and are **not yet
   confirmed** against the operator manual or the machine (step 2: the owner's runs).
+  The operator-manual values, with pages, are in
+  [nc-sim-770mx-manual-values.md](nc-sim-770mx-manual-values.md) (CamCraftLabs#173).
 - The G73/G83 clearance between pecks (0.010 inch) is what `rs274` 2.9.4 does; the
   PathPilot facts give no number.
 

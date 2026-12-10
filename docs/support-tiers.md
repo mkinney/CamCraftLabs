@@ -26,7 +26,7 @@ Status, help asks, machines, capabilities and materials (CamCraftLabs#40) are in
 | `support/reportlib.py` | The four-number grade, the report form body and the pre-filled link; the Discord bot carries the same in `crates/discord-bot/src/cmd_report.rs` (a drift test keeps them equal), and the evaluation page the same form builds a link (CamCraftLabs#105). |
 | `support/intake_pr.py` | Opens the row pull request of an accepted report (workflow `support-intake`, CamCraftLabs#105). |
 | `support/intake_ready.py` | Says whether the repository is ready for that workflow (enabled, label `support-accepted`, Actions may open pull requests) and what to change if not; reads only. |
-| `support/test_rules.py`, `support/test_intake.py`, `support/test_intake_pr.py`, `support/test_intake_ready.py`, `support/test_testpart.py`, `support/test_testpart_compare.py`, `support/test_report.py` | The tests. CI runs them (job `support`). |
+| `support/test_rules.py`, `support/test_intake.py`, `support/test_intake_pr.py`, `support/test_intake_ready.py`, `support/test_testpart.py`, `support/test_testpart_compare.py`, `support/test_report.py`, `support/test_real_report.py` | The tests. CI runs them (job `support`). |
 
 ## The rules (tests)
 
@@ -73,5 +73,7 @@ For the evaluation site (CamCraftLabs#88), `scripts/site/build.sh` runs `python3
 ## Item 6 of CamCraftLabs#39: the first real reports
 
 Done. The owner of a Tormach 770MX filed two measured-part reports with the form (CamCraftLabs#107, 3-axis-contour; CamCraftLabs#109, probe). A person accepted them, and `support/intake.py --write` added both rows (CamCraftLabs#110, [decision](decisions/107-first-support-reports.md)). The page shows Tormach PathPilot as Silver; every other shipped post is Pending. The test `test_a_real_measured_part_report_is_a_row` fails if no current measured-part row from an accepted form is left.
+
+The same 770MX part was then sent again through the four-number path of CamCraftLabs#105 (CamCraftLabs#170): `/report` with 1.251, 0.757, 0.371, 0.099 gives the form body (`support/reportlib.py`), and `intake_pr.plan` (`support/intake.py` inside) gives the row `report: CamCraftLabs#170`, Silver (width Y +0.007). It is the same cut, so its notes say so and point to the CamCraftLabs#107 row; both rows stay ([decision](decisions/105-support-intake-pr.md#camcraftlabs105---the-real-770mx-report-through-the-report-path)). `support/test_real_report.py` fails if that row is not exactly what the path makes from the four numbers.
 
 More reports (a second post, other features) are CamCraftLabs#98.

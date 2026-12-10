@@ -5,7 +5,7 @@
 and the PDF page it comes from. A second model then checks each record against its page (`verify`), and
 `audit` checks what is left before it goes to `data/formulas`. The document and its text stay on your
 computer. Tracking issues: CamCraftLabs#134 (design), CamCraftLabs#185 (design and draft step) and
-CamCraftLabs#186 (verify, audit and hand-off). The decisions are in
+CamCraftLabs#186 (verify, audit and hand-off) and CamCraftLabs#187 (a recorded run). The decisions are in
 [docs/decisions/134-formula-extract.md](../../docs/decisions/134-formula-extract.md) and
 [docs/decisions/186-formula-verify-audit.md](../../docs/decisions/186-formula-verify-audit.md).
 
@@ -95,6 +95,28 @@ finding, in the form `crates/formulas/tests/candidates.rs` accepts.
    to `formulas::IMPLEMENTED` in the same PR. Otherwise add the line to `data/formulas/candidates.jsonl`;
    `crates/formulas/tests/candidates.rs` checks it (and refuses a `draft` block).
 
+## A recorded run
+
+`record` runs intake, extract, verify and `audit --strict` in one go, with two backends that must be
+different models, and writes the two files a recorded run commits (CamCraftLabs#187):
+
+```sh
+formulas-extract record paper.pdf --name qu2001stlbased --ocr never --pages 4 --ref qu2001stlbased \
+    --doc "STL-based Finish Machining of Rapid Manufactured Parts and Tools" \
+    --extract-backend local --verify-backend api --out-dir tests/golden/runs
+# -> tests/golden/runs/qu2001stlbased.candidates.jsonl  the records that passed every check
+# -> tests/golden/runs/qu2001stlbased.run.json          commands, model names, counts of each step
+```
+
+- The draft, the checked file and the page text stay in the work folder (`--work`, default
+  `formulas-extract-work/<name>`). The run record holds the model names (`model@backend`) and counts,
+  never a URL, key, page text or local path: its commands show `<pdf>` and `<work>`.
+- Exit 0: at least one record passed and the written candidates audit clean again. Exit 1: none
+  passed. Exit 2: same model on both sides, every page failed, or the verifier was down (nothing written).
+- In CI, `tests/test_record.py` (`TestCommittedRuns`) re-checks every run under `tests/golden/runs/`
+  without the document, and `cargo test -p formulas --test candidates` loads its records. A recorded
+  run is evidence, so a record whose id is already in `formulas.jsonl` is allowed there (and only there).
+
 ## Tests
 
 ```sh
@@ -112,3 +134,8 @@ each audit check and shows that each fails. `TestPipeline` shows that extract, v
 `tests/golden/demo-book.candidates.jsonl` byte for byte; `cargo test -p formulas --test candidates` loads
 that file through the candidates data test. In CI, `tests/e2e_to_candidates.py` runs the three commands on
 the PDF and the same Rust test reads its output (`FORMULAS_EXTRACT_E2E_FILE`).
+
+`tests/test_record.py` runs `record` against the fake server: it writes the golden candidates byte for
+byte and a run record with no path, URL, key or page text; it refuses the same model, writes nothing when
+the verifier is down, and exits 1 when nothing passes. `check_run` is shown to refuse a run record with a
+private path or URL, the same model twice, wrong counts, an audit without page text, or a draft record.

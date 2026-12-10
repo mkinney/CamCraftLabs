@@ -1,6 +1,7 @@
-"""formulas-extract command line: intake, extract (a local draft), verify (a second backend) and audit.
+"""formulas-extract command line: intake, extract (a local draft), verify (a second backend), audit, and
+record (all four as one recorded run).
 
-Provenance: our own CLI (CamCraftLabs#134, #185, #186), beside ncfacts-extract, whose intake, pdftext,
+Provenance: our own CLI (CamCraftLabs#134, #185, #186, #187), beside ncfacts-extract, whose intake, pdftext,
 backend and audit modules it calls. Exit codes: 0 ok, 1 audit findings, 2 usage or run error (including
 extract when every chosen page failed, and verify when nothing passed and some records went unchecked).
 """
@@ -13,7 +14,7 @@ import os
 import re
 import sys
 
-from formulas_extract import __version__, audit, extract, verify
+from formulas_extract import __version__, audit, extract, record, verify
 from ncfacts_extract import intake
 from ncfacts_extract.backend import BackendError, from_env
 from ncfacts_extract.pdftext import ToolError
@@ -110,6 +111,16 @@ def cmd_audit(a) -> int:
     return 1 if findings or (a.strict and not stats["wording_checked"]) else 0
 
 
+def cmd_record(a) -> int:
+    if os.path.isdir(a.source):
+        a.name = a.name or intake.load(a.source)["control"]
+    elif not a.name:
+        raise ValueError("--name is required when the source is a PDF")
+    refs_path = a.refs or _default_refs()
+    refs = audit.ref_ids(refs_path) if a.refs or os.path.exists(refs_path) else None
+    return record.run(a, from_env(a.extract_backend), from_env(a.verify_backend), refs, log=_err)
+
+
 def parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="formulas-extract", description="Draft formula records with page citations "
                                  "from a document you own, locally. Records only: never share pages or page text.")
@@ -156,6 +167,21 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--refs", help="refs.jsonl for open-access sources (default: data/refs/refs.jsonl of the checkout)")
     p.add_argument("--pass-out", help="also write the records that passed every check (ready for candidates.jsonl)")
     p.set_defaults(f=cmd_audit)
+
+    p = sp.add_parser("record", help="one recorded run: intake, extract, verify with another model, audit --strict; "
+                      "writes <name>.candidates.jsonl and <name>.run.json (CamCraftLabs#187)")
+    p.add_argument("source", help="a PDF (intake runs first) or an intake folder")
+    pdf_opts(p, False)
+    p.add_argument("--pages", required=True, help="PDF page ranges that state the formulas")
+    cite = p.add_mutually_exclusive_group(required=True)
+    cite.add_argument("--ref", help="id of an open-access record in data/refs/refs.jsonl")
+    cite.add_argument("--citation", help="full citation of a closed source")
+    p.add_argument("--isbn", help="ISBN of a closed source")
+    p.add_argument("--extract-backend", required=True, help="backend name of the extracting model")
+    p.add_argument("--verify-backend", required=True, help="backend name of the checking model (another model)")
+    p.add_argument("--refs", help="refs.jsonl for open-access sources (default: data/refs/refs.jsonl of the checkout)")
+    p.add_argument("--out-dir", required=True, help="where the candidates and the run record go")
+    p.set_defaults(f=cmd_record)
     return ap
 
 

@@ -29,8 +29,14 @@ fn s<'a>(v: &'a Value, k: &str) -> &'a str {
 }
 
 /// What is wrong with one candidate record; empty when it is fine. `taken` holds the ids of
-/// formulas.jsonl, `refs` the ids of refs.jsonl.
-fn problems(c: &Value, taken: &HashSet<String>, refs: &HashSet<String>) -> Vec<String> {
+/// formulas.jsonl, `refs` the ids of refs.jsonl. With `new_id` false (a recorded run, kept as
+/// evidence, CamCraftLabs#187), an id that is implemented or published is no problem.
+fn problems(
+    c: &Value,
+    taken: &HashSet<String>,
+    refs: &HashSet<String>,
+    new_id: bool,
+) -> Vec<String> {
     let mut out = Vec::new();
     let id = s(c, "id");
     let slug = !id.is_empty()
@@ -40,7 +46,7 @@ fn problems(c: &Value, taken: &HashSet<String>, refs: &HashSet<String>) -> Vec<S
     if !slug {
         out.push(format!("id {id:?}: lower-case letters, digits and '-'"));
     }
-    if formulas::IMPLEMENTED.contains(&id) || taken.contains(id) {
+    if new_id && (formulas::IMPLEMENTED.contains(&id) || taken.contains(id)) {
         out.push(format!(
             "{id}: implemented or published; the record belongs in formulas.jsonl"
         ));
@@ -107,6 +113,10 @@ fn problems(c: &Value, taken: &HashSet<String>, refs: &HashSet<String>) -> Vec<S
 
 /// Every record of a candidates-form JSONL text passes `problems`; returns how many there were.
 fn check_candidates(name: &str, text: &str) -> usize {
+    check_records(name, text, true)
+}
+
+fn check_records(name: &str, text: &str, new_id: bool) -> usize {
     let taken = ids_of("data/formulas/formulas.jsonl");
     let refs = ids_of("data/refs/refs.jsonl");
     let mut seen = HashSet::new();
@@ -122,7 +132,7 @@ fn check_candidates(name: &str, text: &str) -> usize {
             "{name}: duplicate id {}",
             s(&c, "id")
         );
-        let p = problems(&c, &taken, &refs);
+        let p = problems(&c, &taken, &refs, new_id);
         assert!(p.is_empty(), "{name}:{}: {p:?}", i + 1);
     }
     seen.len()
@@ -174,15 +184,18 @@ fn good() -> Value {
 fn problems_accepts_a_checked_record_and_refuses_each_fault() {
     let taken: HashSet<String> = ["published-one".to_string()].into();
     let refs: HashSet<String> = ["demo2026".to_string()].into();
-    assert_eq!(problems(&good(), &taken, &refs), Vec::<String>::new());
+    assert_eq!(problems(&good(), &taken, &refs, true), Vec::<String>::new());
 
     let mut open = good();
     open["source"] = json!({"ref": "demo2026", "pdf_page": "3", "open_access": true});
-    assert_eq!(problems(&open, &taken, &refs), Vec::<String>::new());
+    assert_eq!(problems(&open, &taken, &refs, true), Vec::<String>::new());
 
     let mut checked = good();
     checked["checked"] = json!({"extractor": "a@one", "verifier": "b@two", "verified": "fixed"});
-    assert_eq!(problems(&checked, &taken, &refs), Vec::<String>::new());
+    assert_eq!(
+        problems(&checked, &taken, &refs, true),
+        Vec::<String>::new()
+    );
 
     let faults: [(&str, Value, &str); 11] = [
         ("id", json!("scallop-ball-flat"), "implemented or published"),
@@ -220,7 +233,47 @@ fn problems_accepts_a_checked_record_and_refuses_each_fault() {
     for (field, value, why) in faults {
         let mut c = good();
         c[field] = value;
-        let p = problems(&c, &taken, &refs);
+        let p = problems(&c, &taken, &refs, true);
         assert!(p.iter().any(|m| m.contains(why)), "{field}: {p:?}");
+    }
+}
+
+#[test]
+fn a_recorded_run_may_hold_a_published_id_but_no_other_fault() {
+    let taken: HashSet<String> = ["published-one".to_string()].into();
+    let refs: HashSet<String> = HashSet::new();
+    for id in ["scallop-ball-flat", "published-one"] {
+        let mut c = good();
+        c["id"] = json!(id);
+        assert_eq!(problems(&c, &taken, &refs, false), Vec::<String>::new());
+        assert!(!problems(&c, &taken, &refs, true).is_empty());
+    }
+    let mut draft = good();
+    draft["draft"] = json!({"verified": "no"});
+    assert!(!problems(&draft, &taken, &refs, false).is_empty());
+}
+
+/// CamCraftLabs#187: the records of each recorded run on a real document
+/// (tools/formulas-extract/tests/golden/runs/<name>.candidates.jsonl, written by
+/// `formulas-extract record`) load here too. They are evidence of the run, so their ids may be
+/// published already.
+#[test]
+fn recorded_runs_are_candidate_records() {
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .join("tools/formulas-extract/tests/golden/runs");
+    let Ok(entries) = std::fs::read_dir(&dir) else {
+        return;
+    };
+    for entry in entries {
+        let path = entry
+            .unwrap_or_else(|e| panic!("{}: {e}", dir.display()))
+            .path();
+        let name = path.display().to_string();
+        if !name.ends_with(".candidates.jsonl") {
+            continue;
+        }
+        let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{name}: {e}"));
+        assert!(check_records(&name, &text, false) > 0, "{name}: no records");
     }
 }
