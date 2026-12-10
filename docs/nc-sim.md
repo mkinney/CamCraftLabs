@@ -10,9 +10,10 @@ machine from a small machine file. First machine: Tormach 770MX with PathPilot
 record format and the owner's real-machine runs) is tracked in CamCraftLabs#99. Step 3,
 the motion model and cycle time (CamCraftLabs#175), is done; see "Motion and cycle time"
 below. Step 5, a second control from data only (CamCraftLabs#177), is done; see "A second
-control" below. The collision check (CamCraftLabs#176) is in the engine, but the 770MX
-machine file has no sourced geometry or tool envelope yet, so on that machine it is "not
-simulated". The harness that compares the cycle time with the timed air cuts
+control" below. The collision check (CamCraftLabs#176) is in the engine. It can place solids
+that move with the spindle, as on the 770MX, whose table carries X and Y. The 770MX
+machine file has no sourced geometry or tool envelope yet, so on that machine the check is
+"not simulated". The harness that compares the cycle time with the timed air cuts
 (CamCraftLabs#178) is ready and waits for the real records of CamCraftLabs#173.
 
 ## Use
@@ -125,10 +126,30 @@ long for the sample cap makes the check "not simulated" with the reason.
 
 The seeded tool-into-table and holder-into-column cases, the clear path and the clear arc
 are in `crates/nc-sim/tests/collision.rs`, on the test machine
-`crates/nc-sim/tests/data/collision-test-mill.toml`. The real 770MX file has no sourced
-geometry or tool envelope, so its collision check is "not simulated"; the missing values
-are listed on CamCraftLabs#121 for the owner. The decision is
+`crates/nc-sim/tests/data/collision-test-mill.toml`. The decision is
 [decisions/121-nc-sim-collision.md](decisions/121-nc-sim-collision.md).
+
+**What a solid moves with.** Each solid may set `moves_with`:
+
+- `table` (the default): fixed in the program frame.
+- `spindle`: fixed to the spindle in X, Y and Z, measured from the spindle axis and the
+  spindle nose. The nose is the top of the `[collision]` envelope.
+- `spindle_xy`: fixed to the spindle in X and Y, measured from the spindle axis. Z is in
+  the program frame.
+
+On a bed mill whose table carries X and Y, such as the 770MX (manual p. 106), the head is
+`spindle`, and the column and enclosure are `spindle_xy`. The check places them at each
+sample and reports when they meet a `table` solid, for example "the head meets the
+table". The loader refuses a spindle-carried solid that would always overlap the tool
+envelope. The seeded head, column and enclosure hits and a clear path are in
+`crates/nc-sim/tests/collision_carriers.rs`, on
+`crates/nc-sim/tests/data/carrier-test-mill.toml`. The decision is
+[decisions/121-nc-sim-collision-carriers.md](decisions/121-nc-sim-collision-carriers.md).
+
+The real 770MX file has no sourced geometry or tool envelope, so its collision check is
+"not simulated". The sizes the manuals give, and what the owner must measure to place
+them, are in [nc-sim-770mx-manual-values.md](nc-sim-770mx-manual-values.md), "Geometry
+for the collision check".
 
 ## Cycle time against the owner's runs (CamCraftLabs#178)
 
@@ -205,6 +226,7 @@ and `RUN-SHEET.md` with the order and a blank record for each). A run is recorde
 `data/machine-runs/tormach-770mx/*.toml`; `crates/nc-sim/src/run_record.rs` reads it and
 compares it with the simulator (`cargo test -p nc-sim --test run_records`).
 CamCraftLabs#121: the owner must give sourced machine geometry and a tool/holder envelope
-for the 770MX, and the motion calibration values and real air-cut records that
+for the 770MX (the checklist is in
+[nc-sim-770mx-manual-values.md](nc-sim-770mx-manual-values.md)), and the motion calibration values and real air-cut records that
 CamCraftLabs#173 owns. The collision engine and the cycle-time comparison harness are
 ready; neither can confirm the real machine until those values and records exist.
