@@ -79,7 +79,7 @@
     "MOLD-THICK": {
       "severity": "costly",
       "title": "Thick section",
-      "why": "A section much thicker than the wall around it keeps shrinking after the gate has frozen: the melt loses about a quarter of its volume as it becomes solid and packing makes up only part of it, so the face sinks or a void forms inside. The section counts as thick when the nominal wall is less than 60 % of it (the neighbouring-wall ratio of the research file).",
+      "why": "A section much thicker than the wall around it keeps shrinking after the gate has frozen: the melt loses about a quarter of its volume as it becomes solid and packing makes up only part of it, so the face sinks or a void forms inside. The section counts as thick when the nominal wall is less than 60 % of it. The 60 % is our own choice, not a number of the books cited here: it is the upper end of the Protolabs service guide's neighbouring walls 40-60 % of each other (docs/decisions/226-mold-research.md, section 2.1, MOLD-WALL-UNIFORM row).",
       "source": "Rosato and Rosato, Injection Molding Handbook (2000): thick sections; Malloy, Plastic Part Design for Injection Molding: An Introduction (2nd ed., Hanser, 2010): uniform walls",
       "source_checked": false,
       "pages": ["727", "66"],

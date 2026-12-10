@@ -40,7 +40,7 @@ The rules, their texts, sources and limits are in `data/mold/rules.json`, in the
 | `MOLD-STRIP` | As MOLD-UNDERCUT, with a per cent undercut under the material's strip limit, so the part can be pushed off | `strip_pct` of the material |
 | `MOLD-WALL` | The nominal wall is outside the material's wall range, or faces are thinner than its minimum | `wall_mm` of the material |
 | `MOLD-WALL-UNIFORM` | The wall steps from one thickness to another faster than the taper limit: the change happens within less than 3 x the change | taper 3 : 1 |
-| `MOLD-THICK` | A section is much thicker than the nominal wall (a sink and void risk) | wall above nominal / 0.6 |
+| `MOLD-THICK` | A section is much thicker than the nominal wall (a sink and void risk) | wall above nominal / 0.6 (our own choice: the upper end of the Protolabs guide's neighbouring walls 40-60 %, research file section 2.1; not from the cited books) |
 | `MOLD-CORNER` | A sharp inside corner, or an inside radius below the limit | 0.5 x nominal wall, at least 0.8 mm |
 | `MOLD-RIB` | A rib (two opposite flat faces on a common face) is too thick or too tall for the nominal wall | thickness 0.6 x T, height 5 x T |
 | `MOLD-BOSS` | A boss (a round convex cylinder standing on a face) has a wall, from its outside to its core hole, thicker than the limit | 0.6 x T |

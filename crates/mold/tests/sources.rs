@@ -56,6 +56,22 @@ fn every_limit_of_the_table_is_read_by_the_code() {
 }
 
 #[test]
+fn the_thick_section_ratio_is_marked_as_our_own_choice_with_its_origin() {
+    // 0.6 is not in the books MOLD-THICK cites (Rosato p. 727, Malloy p. 66); it is the
+    // upper end of the Protolabs 40-60 % neighbouring-wall ratio, so #231 checks it there.
+    let r = rules::rules().expect("rules");
+    let m = &r.rules["MOLD-THICK"];
+    assert_eq!(m.limits.get("wall_ratio"), Some(&0.6));
+    let why = &m.rule.why;
+    assert!(why.contains("our own choice"), "{why}");
+    assert!(
+        why.contains("Protolabs") && why.contains("40-60 %"),
+        "{why}"
+    );
+    assert!(why.contains("MOLD-WALL-UNIFORM row"), "{why}");
+}
+
+#[test]
 fn a_rule_without_a_source_or_with_a_bad_limit_is_reported() {
     let bad = r#"{ "rules": { "MOLD-X": { "title": "t", "severity": "costly", "why": "w",
         "source": "", "source_checked": false, "suggestions": [] },
