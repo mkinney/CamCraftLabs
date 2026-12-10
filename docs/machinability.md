@@ -22,11 +22,15 @@ A `.json` file in the reader form (`data/machinability/parts/*.brep.json`) is an
 
 A SolidCraft design (`.solidcraft` or `.sc`) is read through SolidCraft headless: the program runs `solidcraft-cli run <design> --out <temp>.step` as a separate program (nothing of SolidCraft is read, traced or linked) and sends the STEP it writes to the STEP reader; the temp files are removed before the call returns. `MACHINABILITY_SOLIDCRAFT` replaces the command, as `MACHINABILITY_READER` does; a design that cannot be read gives one error naming that variable, and the failure error keeps the temp paths out of it. The command scripts of the test parts (`tools/solidcraft-parts/*.json`) go the same way, and the designs saved from them are in `tools/solidcraft-parts/designs/`. The Discord bot `/machinability` does not run uploaded designs yet: its host keeps the memory-only rule of decision 44, and the follow-up needs the owner's call. Decisions: [decisions/33-solidcraft-input.md](decisions/33-solidcraft-input.md).
 
-MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?, material?, threads?)` returns: `score`, `verdict`, `setups`, `setup_directions`, `deductions`, `report` (the findings) and `marks` (the faces and the point of each finding, in the same order, for a picture).
+MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?, material?, threads?)` returns: `score`, `verdict`, `setups`, `setup_directions`, `deductions`, `summary`, `report` (the findings), `marks` (the faces, the point and the `group` of each finding, in the same order, for a picture) and `groups`.
+
+### Repeated findings (CamCraftLabs#263)
+
+Findings of one rule with the same severity, measured value, limit and reason are one problem in several places, a **group**: the 72 sharp corners of a plate with 18 slots are "1 problem in 72 places". The text and Markdown output, the HTML page and the web page show each group once, with its count, the measured value and limit, the reason, the sources and the fixes, and then the list of its places (collapsed on the pages, `<details>` in Markdown). A finding that differs (another value, another rule) is its own group. The JSON keeps every finding; `groups` lists each group with its `id`, `rule_id`, `severity`, `title`, `measured`, `limit`, `why`, `count` and `findings` (indexes in `report.findings`), and each mark names its `group`. The picture numbers each dot with its group, the number of its card. Decision: [decisions/263-grouped-findings.md](decisions/263-grouped-findings.md).
 
 ## In the browser
 
-`crates/machinability-web` is a static page (WebAssembly) on the evaluation site: drop or choose a STEP file and get the score, the setups, the deductions, the findings and a 3D view (drag to turn, wheel to zoom). Click a finding to mark its faces; the part is drawn see-through so a hidden face shows. The file stays on your computer: the page asks only its own site for its files (and for the example part, if you press the example button); nothing is uploaded. The same settings as the CLI are on the page (directions, smallest tool radius, stock, travel, material, threads).
+`crates/machinability-web` is a static page (WebAssembly) on the evaluation site: drop or choose a STEP file and get the score, the setups, the deductions, the findings and a 3D view (drag to turn, wheel to zoom). Click a finding to mark its faces; the part is drawn see-through so a hidden face shows. A repeated problem is one card: click it to mark the faces of all its places, or open its list of places and click one to mark only that one. The file stays on your computer: the page asks only its own site for its files (and for the example part, if you press the example button); nothing is uploaded. The same settings as the CLI are on the page (directions, smallest tool radius, stock, travel, material, threads).
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -36,7 +40,7 @@ node crates/machinability-web/web/test.mjs target/machinability-web target/relea
 node crates/machinability-web/web/smoke.mjs target/machinability-web   # headless Chrome
 ```
 
-No container is needed: a Rust STEP reader (`monstertruck-io`) and our own face mesher replace the OpenCascade reader, and give the CLI's findings on every test part in `expected.json` (thirteen; `tests/parts.rs` and `web/test.mjs` take the list from that file). Plane and cylinder faces are exact; cone, sphere, torus and freeform faces are meshed numerically and no test part has them yet. Decision: [decisions/97-step-reader.md](decisions/97-step-reader.md).
+No container is needed: a Rust STEP reader (`monstertruck-io`) and our own face mesher replace the OpenCascade reader, and give the CLI's findings on every test part in `expected.json` (fourteen; `tests/parts.rs` and `web/test.mjs` take the list from that file). Plane and cylinder faces are exact; cone, sphere, torus and freeform faces are meshed numerically and no test part has them yet. Decision: [decisions/97-step-reader.md](decisions/97-step-reader.md).
 
 ## Settings and defaults
 
@@ -121,7 +125,7 @@ CamCraftLabs#164 replaced Bralla (*Design for Manufacturability Handbook*) and B
 
 ## Score
 
-100 minus the weight of each rule that fires (will fail 25, costly 8, note 2); a repeat of one rule adds a quarter of its weight, and one rule costs at most twice its weight. A `will fail` finding caps the score at 39 and the verdict is "impossible on 3-axis as designed". Above 89 is "easy", above 69 "moderate", else "hard". The weights are in `rules.json`.
+100 minus the weight of each rule that fires (will fail 25, costly 8, note 2); a further problem of one rule (another value) adds a quarter of its weight, a further place of one problem (a repeated finding, see above) adds 5 per cent of its weight up to a quarter for that problem, and one rule costs at most twice its weight. So 72 equal sharp corners cost 31.25 points, and two different ones 31.25 too. A `will fail` finding caps the score at 39 and the verdict is "impossible on 3-axis as designed". Above 89 is "easy", above 69 "moderate", else "hard". The weights are in `rules.json`.
 
 The material then multiplies the score by a factor: 1 for a rating of 100 per cent of B1112 or more, falling in a straight line to `material_floor` (0.6, in the weights of `rules.json`) at a rating of 0. Titanium 6Al-4V (21) gives 0.684, stainless 304 (50) gives 0.8; aluminium, brass and 12L14 give 1, and so do the plastics, which have no rating on that scale. The points lost show as a MACH-MATERIAL deduction. The factor is our own weighting, not a number from a source.
 
@@ -144,6 +148,11 @@ The material then multiplies the score by a factor: 1 for a rating of 100 per ce
 | thin_plate | MACH-THIN-PART, MACH-THIN-WALL (plate 80 x 50 x 2) |
 | no_clamp | MACH-CLAMP (block 60 x 40 x 30 leaning on a 30 degree ramp and turned, so no two faces are opposite) |
 | compound_angle | 2 x MACH-ODD-ANGLE (block 60 x 40 x 25 with a corner cut at a compound angle, normal (1, 1, 1.5), and a 17.5 degree bevel) |
+| slot_plate | 72 x MACH-SHARP-CORNER in one group, MACH-THIN-WALL (vent plate 120 x 80 x 4 with 18 through-slots 5 x 16 with sharp corners; CamCraftLabs#263) |
+
+`expected.json` gives the place count of each group of a part where it matters (`groups`: rule id to the counts of its groups, in order).
+
+`slot_plate` is written by `tools/step-reader/make_slot_plate.py` (`python3 -I tools/step-reader/make_slot_plate.py data/machinability/parts`), on the face list writer of `make_parts_plain.py`; its command script is `tools/solidcraft-parts/slot_plate.json`, and it is on `AWAITING_OUTPUT` until `make.sh slot_plate` stores its SolidCraft output.
 
 `odd_hole` also gives a MACH-ODD-ANGLE note now (its 20 degree ramp). The material and threads are settings, not geometry, so their checks are tested with settings on the `clean` part (`crates/machinability/tests/material_threads.rs`).
 

@@ -3,10 +3,11 @@
 use crate::access::{self, Access};
 use crate::brep::Brep;
 use crate::geom::{Mesh, V};
+use crate::groups::{self, Group};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label};
 use crate::{angles, corners, holes, material, small, stock, threads, tubes, walls, workhold};
-use findings::{Finding, Report, Severity};
+use findings::{Report, Severity};
 use serde::Serialize;
 use std::collections::BTreeMap;
 
@@ -16,12 +17,17 @@ pub struct Mark {
     pub rule_id: String,
     pub faces: Vec<usize>,
     pub at: V,
+    /// The group of the finding: its index in `Analysis::groups`.
+    pub group: usize,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Deduction {
     pub rule_id: String,
+    /// The number of places (findings) of the rule.
     pub count: usize,
+    /// The number of problems (groups) of the rule.
+    pub problems: usize,
     pub points: f64,
 }
 
@@ -39,8 +45,12 @@ pub struct Analysis {
     pub material: String,
     pub material_factor: f64,
     pub deductions: Vec<Deduction>,
+    /// The problems and the number of their places, for example "1 problem in 72 places".
+    pub summary: String,
     pub report: Report,
     pub marks: Vec<Mark>,
+    /// Findings of one rule with the same measured value, limit and reason, as one problem.
+    pub groups: Vec<Group>,
 }
 
 pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String> {
@@ -89,18 +99,16 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         h.finding.location.file = Some(file.to_string());
     }
     hits.sort_by_key(|h| h.finding.severity);
+    let found: Vec<findings::Finding> = hits.iter().map(|h| h.finding.clone()).collect();
+    let (groups, group_of) = groups::group(&found);
     // The material finding explains the factor and takes no points of its own.
-    let (score, mut deductions) = score(
-        &rules,
-        hits.iter()
-            .map(|h| &h.finding)
-            .filter(|f| f.rule_id != MATERIAL),
-    );
+    let (score, mut deductions) = score(&rules, groups.iter().filter(|g| g.rule_id != MATERIAL));
     let lost = score * (1.0 - factor);
     if lost > 0.0 {
         deductions.push(Deduction {
             rule_id: MATERIAL.into(),
             count: 1,
+            problems: 1,
             points: lost,
         });
     }
@@ -110,10 +118,12 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         .any(|h| h.finding.severity == Severity::WillFail);
     let marks = hits
         .iter()
-        .map(|h| Mark {
+        .zip(&group_of)
+        .map(|(h, &group)| Mark {
             rule_id: h.finding.rule_id.clone(),
             faces: h.faces.clone(),
             at: h.at,
+            group,
         })
         .collect();
     Ok(Analysis {
@@ -131,8 +141,10 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         material: mat_id,
         material_factor: factor,
         deductions,
-        report: Report::new(hits.into_iter().map(|h| h.finding).collect()),
+        summary: groups::summary(&groups),
+        report: Report::new(found),
         marks,
+        groups,
     })
 }
 
@@ -150,30 +162,30 @@ fn verdict(impossible: bool, score: f64) -> String {
     }
 }
 
-/// 100 minus the weight of each finding by severity; a repeat of the same rule counts a
-/// quarter, and the total of one rule is at most twice its weight.
-fn score<'a>(r: &Rules, findings: impl Iterator<Item = &'a Finding>) -> (f64, Vec<Deduction>) {
+/// 100 minus the points of each rule (`groups::rule_points`): the first problem of a rule
+/// costs its weight by severity, a further problem of the rule a quarter, a further place of
+/// one problem a small share up to a cap; one rule costs at most twice its weight.
+fn score<'a>(r: &Rules, groups: impl Iterator<Item = &'a Group>) -> (f64, Vec<Deduction>) {
     let w = &r.weights;
-    let mut by_rule: BTreeMap<&str, (usize, f64)> = BTreeMap::new();
-    for f in findings {
-        let weight = match f.severity {
-            Severity::Unsafe | Severity::WillFail => w.will_fail,
-            Severity::Costly => w.costly,
-            Severity::Note => w.note,
-        };
-        let e = by_rule.entry(f.rule_id.as_str()).or_insert((0, weight));
-        e.0 += 1;
+    // rule -> (places of each problem, the largest weight)
+    let mut by_rule: BTreeMap<&str, (Vec<usize>, f64)> = BTreeMap::new();
+    for g in groups {
+        let weight = groups::weight(g.severity, w);
+        let e = by_rule
+            .entry(g.rule_id.as_str())
+            .or_insert((Vec::new(), weight));
+        e.0.push(g.count);
         e.1 = e.1.max(weight);
     }
     let mut total = 0.0;
     let mut list = Vec::new();
-    for (id, (n, weight)) in by_rule {
-        let points =
-            (weight * (1.0 + w.repeat_factor * (n as f64 - 1.0))).min(weight * w.repeat_cap);
+    for (id, (places, weight)) in by_rule {
+        let points = groups::rule_points(weight, &places, w);
         total += points;
         list.push(Deduction {
             rule_id: id.into(),
-            count: n,
+            count: places.iter().sum(),
+            problems: places.len(),
             points,
         });
     }

@@ -39,28 +39,63 @@ function options() {
   return o;
 }
 
-function renderFinding(f, mark, index) {
-  const li = el("li", `finding ${f.severity}`);
+// Marks one card or one place as chosen and shows its faces in the 3D view.
+function choose(item, faces) {
+  for (const other of document.querySelectorAll("#findings .chosen")) other.classList.remove("chosen");
+  item.classList.add("chosen");
+  view?.highlight(faces.length ? faces : null);
+}
+
+// The place of one finding of a group: where it is, and what differs from the other places.
+function placeText(f) {
+  const i = f.what.indexOf(": ");
+  const what = i < 0 ? "" : f.what.slice(i + 2);
+  const where = f.location?.detail ?? "";
+  return where && what ? `${where}: ${what}` : where || what;
+}
+
+// One card for each problem (CamCraftLabs#263): findings of one rule with the same measured
+// value, limit and reason are one group; its places are a list, collapsed by default.
+function renderGroup(g, a) {
+  const f = a.report.findings[g.findings[0]];
+  const li = el("li", `finding ${g.severity}`);
   li.tabIndex = 0;
   const head = el("div", "head");
-  head.append(el("span", "sev", SEVERITY[f.severity] ?? f.severity), el("span", "rule", f.rule_id));
-  li.append(head, el("p", "what", f.what));
-  if (f.location?.detail) li.append(el("p", "where", `Where: ${f.location.detail}`));
+  head.append(el("span", "sev", SEVERITY[g.severity] ?? g.severity), el("span", "rule", g.rule_id));
+  if (g.count > 1) head.append(el("span", "count", `${g.count} places`));
+  li.append(head, el("p", "what", g.count > 1 ? `${g.title}: ${g.count} places` : f.what));
+  if (g.count === 1 && f.location?.detail) li.append(el("p", "where", `Where: ${f.location.detail}`));
   li.append(el("p", "why", `Why it matters: ${f.why.text}`));
   if (f.why.measured) li.append(el("p", "measure", `Measured ${f.why.measured}; limit ${f.why.limit ?? "-"}.`));
   if (f.why.source?.document) li.append(el("p", "cite", `Source: ${f.why.source.document}.`));
   for (const s of f.suggestions ?? []) li.append(el("p", "fix", `Fix: ${s.fix} (${s.trade_off})`));
   if (f.no_safe_suggestion) li.append(el("p", "fix", `No safe fix: ${f.no_safe_suggestion}`));
-  const faces = mark?.faces ?? [];
+  const facesOf = (i) => a.marks[i]?.faces ?? [];
+  const faces = [...new Set(g.findings.flatMap(facesOf))];
   if (faces.length === 0) li.append(el("p", "where", "This finding is about the whole part; it marks no face."));
-  const show = () => {
-    for (const other of document.querySelectorAll("#findings li.chosen")) other.classList.remove("chosen");
-    li.classList.add("chosen");
-    view?.highlight(faces.length ? faces : null);
-  };
+  if (g.count > 1) {
+    const details = el("details", "places");
+    details.append(el("summary", "", `${g.count} places (choose one to see only its faces)`));
+    const list = el("ol");
+    for (const i of g.findings) {
+      const p = el("li", "place", placeText(a.report.findings[i]));
+      p.tabIndex = 0;
+      const one = (e) => {
+        e.stopPropagation();
+        choose(p, facesOf(i));
+      };
+      p.addEventListener("click", one);
+      p.addEventListener("focus", one);
+      list.append(p);
+    }
+    details.append(list);
+    li.append(details);
+  }
+  const show = () => choose(li, faces);
   li.addEventListener("click", show);
   li.addEventListener("focus", show);
-  li.dataset.index = String(index);
+  li.dataset.group = String(g.id);
+  li.dataset.places = String(g.count);
   return li;
 }
 
@@ -79,12 +114,12 @@ function showResult(r) {
   body.replaceChildren();
   for (const d of a.deductions) {
     const tr = el("tr");
-    tr.append(el("td", "", d.rule_id), el("td", "", String(d.count)), el("td", "", d.points.toFixed(1)));
+    tr.append(el("td", "", d.rule_id), el("td", "", String(d.problems)), el("td", "", String(d.count)), el("td", "", d.points.toFixed(1)));
     body.append(tr);
   }
   $("deductions").hidden = a.deductions.length === 0;
   const list = $("findings");
-  list.replaceChildren(...a.report.findings.map((f, i) => renderFinding(f, a.marks[i], i)));
+  list.replaceChildren(...a.groups.map((g) => renderGroup(g, a)));
   if (a.report.findings.length === 0) list.append(el("li", "none", "No findings. That is not a guarantee: see the notes below."));
   if (view) {
     $("view-section").hidden = false;
@@ -114,8 +149,7 @@ async function run() {
     $("findings").replaceChildren();
     return;
   }
-  const n = r.analysis.report.findings.length;
-  status.textContent = `${current.name}: ${n} finding${n === 1 ? "" : "s"} (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).`;
+  status.textContent = `${current.name}: ${r.analysis.summary} (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).`;
   showResult(r);
 }
 

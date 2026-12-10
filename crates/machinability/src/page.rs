@@ -5,6 +5,7 @@
 
 use crate::analysis::Analysis;
 use crate::brep::Brep;
+use crate::groups;
 use crate::render::{View, colour, esc, hex, svg};
 use std::fmt::Write;
 
@@ -36,12 +37,13 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
         a.bbox_size[2]
     );
     if !a.deductions.is_empty() {
-        s.push_str("<table><tr><th>Rule</th><th>Findings</th><th>Points taken off</th></tr>");
+        s.push_str("<table><tr><th>Rule</th><th>Problems</th><th>Places</th><th>Points taken off</th></tr>");
         for d in &a.deductions {
             let _ = write!(
                 s,
-                "<tr><td>{}</td><td>{}</td><td>{:.1}</td></tr>",
+                "<tr><td>{}</td><td>{}</td><td>{}</td><td>{:.1}</td></tr>",
                 esc(&d.rule_id),
+                d.problems,
                 d.count,
                 d.points
             );
@@ -52,23 +54,34 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
     for v in [View::Iso, View::IsoBack] {
         s.push_str(&svg(brep, a, v));
     }
-    s.push_str("</div>\n<p class=\"dim\">The numbered dot is the finding below; the marked faces are coloured by severity. The second picture is the other corner, for faces the first one hides.</p>\n");
-    let _ = writeln!(s, "<h2>Findings ({})</h2>", a.report.findings.len());
+    s.push_str("</div>\n<p class=\"dim\">A numbered dot is a place of the problem below with that number; the marked faces are coloured by severity. The second picture is the other corner, for faces the first one hides.</p>\n");
     if a.report.findings.is_empty() {
-        s.push_str("<p>No findings.</p>\n");
+        s.push_str("<h2>Findings</h2>\n<p>No findings.</p>\n");
+    } else {
+        let _ = writeln!(s, "<h2>Findings: {}</h2>", esc(&a.summary));
     }
     s.push_str("<ol style=\"padding:0\">\n");
-    for (i, f) in a.report.findings.iter().enumerate() {
+    for g in &a.groups {
+        let Some(f) = g.findings.first().and_then(|&i| a.report.findings.get(i)) else {
+            continue;
+        };
         let c = hex(colour(f.severity));
+        let what = if g.count == 1 {
+            f.what.clone()
+        } else {
+            format!("{}: {} places", g.title, g.count)
+        };
         let _ = write!(
             s,
             "<li class=\"f\" style=\"border-color:{c}\"><span class=\"n\" style=\"background:{c}\">{}</span><span class=\"sev\">{}</span> {} <span class=\"dim\">({})</span><br>",
-            i + 1,
+            g.id + 1,
             f.severity.label(),
-            esc(&f.what),
+            esc(&what),
             esc(&f.rule_id)
         );
-        if let Some(d) = &f.location.detail {
+        if g.count == 1
+            && let Some(d) = &f.location.detail
+        {
             let _ = write!(s, "<span class=\"dim\">Where: {}</span><br>", esc(d));
         }
         let _ = write!(s, "Why it matters: {}", esc(&f.why.text));
@@ -90,6 +103,17 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
                 );
             }
             s.push_str("</ul>");
+        }
+        if g.count > 1 {
+            let _ = write!(
+                s,
+                "<details><summary>{} places</summary><ol class=\"places\">",
+                g.count
+            );
+            for p in g.findings.iter().filter_map(|&i| a.report.findings.get(i)) {
+                let _ = write!(s, "<li class=\"p\">{}</li>", esc(&groups::place(p)));
+            }
+            s.push_str("</ol></details>");
         }
         s.push_str("</li>\n");
     }

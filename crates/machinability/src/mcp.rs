@@ -78,7 +78,7 @@ fn error(id: Value, code: i64, message: &str) -> String {
 fn tool_def() -> Value {
     json!({
         "name": "analyze_part",
-        "description": "Rate how easy a part is to mill on a 3-axis mill. Reads a STEP file, a SolidCraft design (.solidcraft, .sc, through SolidCraft headless) or a reader .json, and returns a score, a verdict, the setups and findings (what, where, why, severity, suggestions, rule id).",
+        "description": "Rate how easy a part is to mill on a 3-axis mill. Reads a STEP file, a SolidCraft design (.solidcraft, .sc, through SolidCraft headless) or a reader .json, and returns a score, a verdict, the setups and findings (what, where, why, severity, suggestions, rule id). Every finding is listed; groups names the findings of one rule with the same measured value, limit and reason (one problem in several places), each mark gives the group of its finding, and summary counts problems and places.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -99,7 +99,7 @@ fn render_def() -> Value {
     let mut d = tool_def();
     d["name"] = json!("render_findings");
     d["description"] = json!(
-        "Picture of a part with its findings marked: an SVG (faces coloured by severity, a numbered dot for each finding, in the order of analyze_part's findings), or with format html a whole page. Same inputs as analyze_part, and view."
+        "Picture of a part with its findings marked: an SVG (faces coloured by severity, a dot at each finding, numbered by its group in analyze_part's groups, plus one), or with format html a whole page. Same inputs as analyze_part, and view."
     );
     d["inputSchema"]["properties"]["view"] = json!({ "type": "string", "enum": ["iso", "iso-back", "top", "bottom", "front", "back", "left", "right"], "description": "Where the viewer stands (default iso)" });
     d["inputSchema"]["properties"]["format"] = json!({ "type": "string", "enum": ["svg", "html"], "description": "svg (default) or html" });

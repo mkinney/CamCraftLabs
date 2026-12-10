@@ -10,6 +10,7 @@ pub mod brep;
 pub mod corners;
 pub mod cyl;
 pub mod geom;
+pub mod groups;
 pub mod holes;
 pub mod material;
 pub mod mcp;

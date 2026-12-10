@@ -10,10 +10,13 @@ import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { startServer } from "../../nclint-web/web/smoke-server.mjs";
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+// The slot plate test part (CamCraftLabs#263), given to the page's file input.
+const SLOT_PLATE = join(dirname(fileURLToPath(import.meta.url)), "../../../data/machinability/parts/slot_plate.step");
 
 function args(argv) {
   const out = { dir: null, chrome: process.env.CHROME_PATH ?? null, shot: null };
@@ -138,26 +141,51 @@ async function main() {
 
     await evaluate(`document.getElementById("example").click()`);
     const done = await until((s) => /^example\.step: /.test(s) || s.startsWith("Cannot check"), "the example part");
-    assert.match(done, /^example\.step: 10 findings /);
+    // The 10 undercut findings; equal ones are one card (CamCraftLabs#263).
+    const shown = done.match(/^example\.step: (\d+) problems? in 10 places /);
+    assert.ok(shown, done);
     const page = await evaluate(`(() => {
       const c = document.getElementById("view");
       return {
         score: document.getElementById("score-value").textContent,
         setups: document.getElementById("setups").textContent,
-        findings: [...document.querySelectorAll("#findings li")].map((li) => li.querySelector(".rule")?.textContent),
+        findings: [...document.querySelectorAll("#findings > li")].map((li) => li.querySelector(".rule")?.textContent),
+        places: [...document.querySelectorAll("#findings > li")].reduce((n, li) => n + Number(li.dataset.places), 0),
         viewShown: !document.getElementById("view-section").hidden,
         triangles: Number(c.dataset.triangles), glError: Number(c.dataset.glError),
       };
     })()`);
     assert.match(page.score, /^Score \d+ of 100$/);
     assert.match(page.setups, /^1 setup \(from \+Z\)/);
-    assert.deepEqual(page.findings, Array(10).fill("MACH-UNDERCUT"));
+    assert.deepEqual(page.findings, Array(Number(shown[1])).fill("MACH-UNDERCUT"));
+    assert.equal(page.places, 10);
     assert.ok(page.viewShown && page.triangles > 100, `the 3D view drew the part: ${JSON.stringify(page)}`);
     assert.equal(page.glError, 0, "no WebGL error");
 
     // Choosing the finding marks its faces in the view.
-    const selected = await evaluate(`(() => { document.querySelector("#findings li").click(); return Number(document.getElementById("view").dataset.selected); })()`);
+    const selected = await evaluate(`(() => { document.querySelector("#findings > li").click(); return Number(document.getElementById("view").dataset.selected); })()`);
     assert.ok(selected > 0, "the finding marks faces in the view");
+
+    // The slot plate (CamCraftLabs#263), chosen in the file input as a person would: its 72 sharp
+    // corners are one card with a collapsed list of places; the card marks all their faces, one
+    // place marks its two.
+    const doc = await api.send("DOM.getDocument", {});
+    const input = await api.send("DOM.querySelector", { nodeId: doc.root.nodeId, selector: "#file" });
+    await api.send("DOM.setFileInputFiles", { nodeId: input.nodeId, files: [SLOT_PLATE] });
+    const plate = await until((s) => /^slot_plate\.step: /.test(s) || s.startsWith("Cannot check"), "the slot plate");
+    assert.match(plate, /^slot_plate\.step: 2 problems in 73 places /);
+    const cards = await evaluate(`[...document.querySelectorAll("#findings > li")].map((li) => ({
+      rule: li.querySelector(".rule")?.textContent, places: Number(li.dataset.places),
+      open: li.querySelector("details")?.open ?? null, items: li.querySelectorAll("li.place").length,
+    }))`);
+    assert.deepEqual(cards, [
+      { rule: "MACH-SHARP-CORNER", places: 72, open: false, items: 72 },
+      { rule: "MACH-THIN-WALL", places: 1, open: null, items: 0 },
+    ]);
+    const groupFaces = await evaluate(`(() => { document.querySelector("#findings > li").click(); return Number(document.getElementById("view").dataset.selected); })()`);
+    assert.equal(groupFaces, 72, "the card of the corners marks the walls of all 18 slots");
+    const placeFaces = await evaluate(`(() => { document.querySelector("#findings li.place").click(); return Number(document.getElementById("view").dataset.selected); })()`);
+    assert.equal(placeFaces, 2, "one place marks the two faces of its corner");
 
     if (a.shot) {
       await evaluate(`document.getElementById("view").scrollIntoView()`);
@@ -167,6 +195,7 @@ async function main() {
     }
     assert.equal(errors.length, 0, `the console must stay clean:\n  ${errors.join("\n  ")}`);
     console.log(`browser: headless; ${done}; ${page.score}; ${page.setups.split(".")[0]}; view: ${page.triangles} triangles, ${selected} face(s) marked by the first finding`);
+    console.log(`browser: headless; ${plate}; the corner card marks ${groupFaces} faces, one place ${placeFaces}`);
     console.log("smoke test passed");
   } finally {
     clearTimeout(watchdog);

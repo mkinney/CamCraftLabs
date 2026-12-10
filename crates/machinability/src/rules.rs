@@ -13,8 +13,17 @@ pub struct Weights {
     pub will_fail: f64,
     pub costly: f64,
     pub note: f64,
+    /// Share of the weight that each further problem of one rule (another value) costs.
     pub repeat_factor: f64,
+    /// Total of one rule, in weights.
     pub repeat_cap: f64,
+    /// Share of the weight that each further place of one problem costs (CamCraftLabs#263);
+    /// a table without it gives the places of one problem no weight.
+    #[serde(default)]
+    pub place_factor: f64,
+    /// Most that the further places of one problem cost together, in weights.
+    #[serde(default)]
+    pub place_cap: f64,
     pub impossible_score_cap: f64,
     /// The score factor of a material rated 0 % of B1112 (material.rs); 1 at 100 % and more.
     /// A table without it gives the material no weight (factor 1).
