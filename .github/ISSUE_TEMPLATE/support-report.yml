@@ -464,7 +464,7 @@ body:
     id: tester
     attributes:
       label: "Tester"
-      description: "A handle is enough."
+      description: "A handle only: one word of letters, digits, '.', '_' or '-'. No name, no e-mail, no address."
     validations:
       required: true
   - type: textarea
