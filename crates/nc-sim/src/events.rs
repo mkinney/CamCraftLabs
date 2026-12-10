@@ -68,7 +68,12 @@ impl Sim<'_> {
             return; // no dwell, whatever the unit
         }
         let name = crate::interp::code_name(code);
+        // G4 with a negative P is refused before this; a canned cycle's P is not, and no
+        // fact says what its control does with it, so its time is not simulated.
         let kind = match self.rules.motion.dwell_seconds.get(&code) {
+            _ if p < 0.0 => Err(format!(
+                "{name} P{p}: a negative dwell, and no fact says how the control runs it"
+            )),
             Some(c) => Ok((p, c.clone())),
             None => Err(format!("{name} P{p}: no fact gives the unit of the dwell")),
         };

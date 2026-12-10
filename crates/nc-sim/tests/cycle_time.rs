@@ -135,6 +135,31 @@ fn dwell_adds_its_seconds_and_cites_the_unit() {
 }
 
 #[test]
+fn a_canned_cycle_with_a_negative_dwell_is_not_simulated_and_never_negative() {
+    // CamCraftLabs#213 review: G82 P-5 was accepted and timed at -2.33 s.
+    let ct = time("G61\nG1 X1 F60\nG82 X2 Z-0.1 R0.1 P-5 F30");
+    assert!(ct.seconds.is_none(), "{ct:?}");
+    assert!(
+        ct.not_simulated
+            .iter()
+            .any(|r| r.contains("G82") && r.contains("negative")),
+        "{:?}",
+        ct.not_simulated
+    );
+    assert!(ct.dwell_s >= 0.0, "{ct:?}");
+    // G1 X1 at F60 alone takes at least 1 s.
+    let lower = ct.lower_bound_s.unwrap_or(0.0);
+    assert!(lower >= 1.0, "{lower} s, {ct:?}");
+}
+
+#[test]
+fn a_canned_cycle_bottom_dwell_adds_its_seconds() {
+    let without = seconds(&time("G61\nG1 X1 F60\nG82 X2 Z-0.1 R0.1 P0 F30"));
+    let with = seconds(&time("G61\nG1 X1 F60\nG82 X2 Z-0.1 R0.1 P2 F30"));
+    assert!(close(with - without, 2.0), "{with} against {without}");
+}
+
+#[test]
 fn inverse_time_runs_the_move_in_its_given_time() {
     // G93 F6: the move takes 1/6 min = 10 s at 1 in/s; ramps of 0.1 s over 0.05 in each.
     let ct = time("G61\nG93 G1 X10 F6");

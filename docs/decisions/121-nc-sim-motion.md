@@ -50,8 +50,10 @@ guess.
   times. Every such event stops the motion. M0/M1 are counted, not timed: the operator's
   time is not part of the cycle time.
 - **Not simulated:** probing (the time until contact is not known), moves of a rotary axis
-  (no rotary rates), G84 (spindle reversal time), a dwell with no unit fact, G64 P0, and a
-  corner without a path mode. Each gives its reason, and the estimate is `null`.
+  (no rotary rates), G84 (spindle reversal time), a dwell with no unit fact, a negative P
+  on G82/G86/G89 (G4 with a negative P is refused by its alarm fact; no fact covers the
+  cycles, so they are not refused, only not timed), G64 P0, and a corner without a path
+  mode. Each gives its reason, and the estimate is `null`.
 
 ### Values: a basis and a source for each one
 
