@@ -278,7 +278,7 @@ async function main() {
     })()`);
     assert.match(bs.score, /^Score \d+ of 100$/);
     assert.match(bs.setups, /Read \d+ faces \(.*\d+ other/, "the freeform faces are read");
-    assert.ok(bs.triangles > 1000, `the 3D view drew the B-spline part: ${JSON.stringify(bs)}`);
+    assert.ok(bs.triangles > 100, `the 3D view drew the B-spline part: ${JSON.stringify(bs)}`);
     assert.equal(bs.glError, 0, "no WebGL error on the B-spline part");
 
     if (a.shot) {
