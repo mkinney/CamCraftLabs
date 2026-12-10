@@ -1,0 +1,31 @@
+{
+ "number": 218,
+ "title": "fix: case 218",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-03T02:00:00Z",
+ "labels": [],
+ "headRefOid": "1d77f96a2dc0da0b4c9a85b46aea57bc4d24b59f",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w3 · dev-a",
+ "files": [
+  {
+   "path": "crates/sim/c.rs"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: 1d77f96a2dc0da0b4c9a85b46aea57bc4d24b59f -->\nAgent: w3 · rev-x\nFindings: 0 BLOCKER, 0 SHOULD-FIX, 0 NIT\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}

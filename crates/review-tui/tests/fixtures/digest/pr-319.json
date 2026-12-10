@@ -1,0 +1,31 @@
+{
+ "number": 319,
+ "title": "fix: case 319",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-05T07:00:00Z",
+ "labels": [],
+ "headRefOid": "7c61b025d7d91a5e437a7f42f66f566dff0cb900",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w319 · dev-a",
+ "files": [
+  {
+   "path": ".github/workflows/x.yml"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: 7c61b025d7d91a5e437a7f42f66f566dff0cb900 -->\nAgent: h1 · rev-x\n**Verdict: clean (no blocker).** Level: **normal**.\n### Findings\n1. **SHOULD-FIX (same class, not in the named scope of #5619).** `OpParams::RotaryOffset` (`types/params.rs:1157`) and `OpParams::MultiAxisRough` (`:1201`) also carry `strategy: PocketStrategy`.\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}

@@ -1,0 +1,26 @@
+{
+ "number": 215,
+ "title": "fix: case 215",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-09T23:00:00Z",
+ "labels": [
+  {
+   "name": "P1"
+  }
+ ],
+ "headRefOid": "d4fa699276f08a0feaca6e3738c916e43be066d5",
+ "isDraft": true,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w215 · dev-a",
+ "files": [
+  {
+   "path": "crates/post/x.rs"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [],
+ "comments": []
+}

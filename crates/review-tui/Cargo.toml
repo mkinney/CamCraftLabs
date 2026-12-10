@@ -13,10 +13,12 @@ review-card = { path = "../review-card" }
 # The terminal front end; its default features bring the crossterm backend
 # (re-exported as `ratatui::crossterm`, so there is no second dependency).
 ratatui = "0.30"
-
-[dev-dependencies]
-# The test that checks the committed demo cast reads its JSON lines.
-serde_json = "1"
+# The digest queue (CamCraftLabs#180): the rules file is TOML, the stored PR
+# data is JSON. All three are already in the workspace (nc-lint, cl-check,
+# review-card use the same versions), so the lock file gains no crate.
+serde = { workspace = true }
+serde_json = { workspace = true }
+toml = "0.8"
 
 [[bin]]
 name = "review-tui"

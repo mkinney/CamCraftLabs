@@ -1,0 +1,47 @@
+{
+ "number": 212,
+ "title": "fix: case 212",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-06T20:00:00Z",
+ "labels": [],
+ "headRefOid": "009df48d2b9bb014692a7763c77a954efd7eed6b",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w212 · dev-a",
+ "files": [
+  {
+   "path": "crates/cl/a.rs"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: 009df48d2b9bb014692a7763c77a954efd7eed6b -->\nAgent: h1 · rev-x\nFindings: 1 BLOCKER, 0 SHOULD-FIX, 0 NIT\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+   "author": {
+    "login": "rev-y"
+   },
+   "body": "please change",
+   "state": "CHANGES_REQUESTED",
+   "submittedAt": "2026-12-08T12:00:00Z"
+  },
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "",
+   "state": "APPROVED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}

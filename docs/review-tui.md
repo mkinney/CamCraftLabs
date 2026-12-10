@@ -16,12 +16,18 @@ Each output tree has the paths of CamCraft: `examples/catalog/<family>/<case>/<c
 ## 2. Build the card
 
 ```sh
-gh pr view <N> --repo NeoTech/Camcraft --json title,author,createdAt,labels,headRefOid,reviews,comments,statusCheckRollup > pr-N.json
+gh pr view <N> --repo NeoTech/Camcraft --json number,title,author,createdAt,labels,headRefOid,isDraft,mergeable,body,files,statusCheckRollup,closingIssuesReferences,reviews,comments > pr-N.json
+gh pr diff <N> --repo NeoTech/Camcraft > pr-N.diff
+gh api --paginate repos/NeoTech/Camcraft/collaborators > collaborators.json
+gh issue view <linked issue> --repo NeoTech/Camcraft --json number,labels --jq '[.]' >> issues-N.json   # once per linked issue
 cargo run --release -p review-card -- build --pr <N> --head <full head sha> --base <merge-base sha> \
   --base-dir out/base --head-dir out/head --pr-json pr-N.json \
+  [--pr-diff pr-N.diff --collaborators collaborators.json --issues issues-N.json] \
   --families lane/families.toml --rules rules/generated \
   [--formula-findings findings.json] [--formula-findings-base base-findings.json] --out cards
 ```
+
+`--pr-json`, `--pr-diff`, `--collaborators` and `--issues` are kept beside the card as given (`pr.json`, `pr.diff`, `collaborators.json`, `issues.json`): they are the inputs of the review queue (section 3). The `gh pr view` fields are `review_card::stored::GH_FIELDS`; `record-set.sh` asks for the same list. `closingIssuesReferences` needs a recent gh (the same as `coor digest`). The collaborators list needs push access to the repository.
 
 `build` refuses a `--pr-json` whose `headRefOid` is not `--head`: fetch it again if the PR moved. The TUI shows the newest card of each PR by file time; it does not ask GitHub whether that head is still the PR's head, so build a new card after a push.
 
@@ -35,13 +41,23 @@ The formula findings report is written by the camcraft-oracle harness (`harness/
 
 ```sh
 cargo run --release -p review-tui -- cards
+cargo run --release -p review-tui -- --rules my-digest.toml cards   # other wait rules
 ```
+
+**The queue holds the PRs that wait for the maintainer's word** (CamCraftLabs#180), by the rules of `coor digest` (NeoTech/agent-swarm#351, [docs/digest.md](https://github.com/NeoTech/agent-swarm/blob/main/docs/digest.md)), ported in `crates/review-tui/src/digest/`. The rules are the upstream file `schema/digest-camcraft.toml`, copied to `crates/review-tui/data/digest-camcraft.toml`; `--rules` reads another file of the same format. The input is the PR data kept beside each card (section 2); the TUI makes no network call.
+
+- **Waits.** The queue line shows the mark (`REVIEWED` or `wait`), the priority, the counted reviews at the head (`rev 1/2`) and the wait reasons (`P1`, `safety-path`, `safety-word`, `safety (diff not read)`, `maintainer-path`, `outside`, `process`, `needs-maintainer`, `held-for-merge`). The card (`Enter`) starts with the three lines `coor digest` prints for the PR: the mark line, the head line with what holds the mark (`not reviewed: ...`), and the prefilled `Maintainer:` line for the exact head with today's date. `REVIEWED` is not a merge check: it does not read the author's quick gate, the label events or the review level rows (docs/digest.md, "Limits").
+- **Leaves.** A PR with no wait reason, a draft, or a PR with the maintainer's merge decision for its head is not in the queue. The queue title counts them.
+- **Unread.** A card without `pr.json` or `collaborators.json`, with a `pr.json` of another PR or head, or with a `pr.json` that lacks a field the digest needs, stays in the queue with the mark `unread`; the card says why. The cards of the #31 recorded set are of this kind.
+- **In doubt.** As in `coor digest`: a missing `pr.diff` makes the PR `safety (diff not read)`, and a linked issue without labels in `issues.json` counts as `P1`. For a PR with 100 files or more the file names come from the `diff --git` lines of `pr.diff` (coor reads `gh pr diff --name-only`).
+
+The order: class A first (as in CamCraftLabs#31), then the digest order: `REVIEWED` first, then the priority (none last), then the oldest. An unread card sorts as a waiting PR without a priority. `crates/review-tui/tests/digest_conformance.rs` checks the port against the output of the real `coor digest` over the same recorded PR data (see `crates/review-tui/tests/fixtures/digest/README.md`).
 
 | Key | Does |
 |---|---|
-| `j` `k` | Move in the queue (class A first, then oldest) |
+| `j` `k` | Move in the queue (class A first, then the digest order) |
 | `/` | Filter by number, title, author or output path |
-| `Enter` | The card: risk, outputs, checks, reviews |
+| `Enter` | The card: the digest lines, risk, outputs, checks, reviews |
 | `d` | The NC diff of the changed outputs (`j` `k` scroll) |
 | `v` | Toolpath: before/after block-character plot of each changed program, side by side (101 columns); `j`/`k` scroll |
 | `s` | Write your words, then confirm: shows the `Maintainer:` line for the exact head |
@@ -63,7 +79,7 @@ bash crates/review-card/scripts/record-set.sh <scratch-clone> <remote> <main-ref
 bash crates/review-card/scripts/record-set.sh <scratch-clone> origin origin/main /tmp/rec 6071 5896
 ```
 
-`<scratch-clone>` must be a scratch clone of CamCraft in a temp directory: the script fetches `<remote>` into it (it writes objects and `FETCH_HEAD` there) and archives refs out of it; never point it at a checkout with uncommitted work. It checks every PR is still `OPEN`, builds `camcraft-cli` at each head and at its merge-base with `<main-ref>` (from `git archive` of the scratch clone; CamCraft itself is only read), posts the catalog and goldens with `collect.sh`, runs the camcraft-oracle harness at each head and at each head's merge-base for the formula findings (the merge-base report is the baseline the card marks findings against; every run logs to `<out-dir>/work/harness-*.log`), reads the PR data with `gh pr view`, and builds the cards into `<out-dir>/cards`. The script builds and runs code from every recorded head, so run it only in a sandbox. The recorded set is committed as fixtures under `crates/review-tui/tests/fixtures/cards/`; the TUI tests load it, and the demo runs over it.
+`<scratch-clone>` must be a scratch clone of CamCraft in a temp directory: the script fetches `<remote>` into it (it writes objects and `FETCH_HEAD` there) and archives refs out of it; never point it at a checkout with uncommitted work. It checks every PR is still `OPEN`, builds `camcraft-cli` at each head and at its merge-base with `<main-ref>` (from `git archive` of the scratch clone; CamCraft itself is only read), posts the catalog and goldens with `collect.sh`, runs the camcraft-oracle harness at each head and at each head's merge-base for the formula findings (the merge-base report is the baseline the card marks findings against; every run logs to `<out-dir>/work/harness-*.log`), reads the PR data with `gh pr view` and the digest inputs (the diff, the collaborators once for the set, the labels of each linked issue), and builds the cards into `<out-dir>/cards`. The script builds and runs code from every recorded head, so run it only in a sandbox. The recorded set is committed as fixtures under `crates/review-tui/tests/fixtures/cards/`; the TUI tests load it, and the demo runs over it.
 
 The demo recording is an asciinema v2 cast of queue → card → `v` (toolpath) → `d` (diff) → `s` (the exact `Maintainer:` line, dry run). Re-record it with:
 
@@ -78,4 +94,4 @@ The recorder (`record-demo.py`) needs Python 3 only: it runs the TUI in a pseudo
 
 ## Not done yet
 
-CamCraftLabs#135 picks up what is left after this: real before/after images (CamCraft's own render) and their inline display in kitty, WezTerm and iTerm2, cl-check inside the card, the queue from the digest data (NeoTech/agent-swarm#351), and the collaborator check. For the proposal, the block plot is the accepted image.
+CamCraftLabs#135 picks up what is left after this: real before/after images (CamCraft's own render) and their inline display in kitty, WezTerm and iTerm2, cl-check inside the card, and the collaborator check of the card's own review summary (CamCraftLabs#179; the queue already counts reviews by the collaborators of `collaborators.json`, CamCraftLabs#180). For the proposal, the block plot is the accepted image.

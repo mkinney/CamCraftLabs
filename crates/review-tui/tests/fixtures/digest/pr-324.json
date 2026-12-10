@@ -1,0 +1,31 @@
+{
+ "number": 324,
+ "title": "fix: case 324",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-01T12:00:00Z",
+ "labels": [],
+ "headRefOid": "c2caa4a4f2409690c8546eaf19eecaa1410ef0d0",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w324 · dev-a",
+ "files": [
+  {
+   "path": ".github/workflows/x.yml"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: c2caa4a4f2409690c8546eaf19eecaa1410ef0d0 -->\nAgent: h1 · rev-x\nFindings: 1 existing BLOCKER, 0 SHOULD-FIX, 0 NIT; 0 inline comments.\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  }
+ ],
+ "comments": []
+}

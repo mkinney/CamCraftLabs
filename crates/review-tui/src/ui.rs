@@ -11,6 +11,7 @@ use review_card::card::{Card, Status};
 use review_card::checks::CheckStatus;
 
 use crate::app::{App, Entry, InputKind, Mode};
+use crate::digest::{Queue, render};
 use crate::post::{Action, dry_run, parse_iso};
 
 fn age(now: u64, e: &Entry) -> String {
@@ -35,6 +36,9 @@ fn ci(e: &Entry) -> String {
             format!("ci FAIL {}", c.failed)
         } else if c.pending > 0 {
             "ci wait".to_string()
+        } else if c.passed == 0 {
+            // No check is not a pass (coor digest: "CI unknown").
+            "ci none".to_string()
         } else {
             "ci ok".to_string()
         }
@@ -73,22 +77,23 @@ fn queue(f: &mut Frame, area: Rect, app: &App) {
             };
             let m = c.meta.as_ref();
             let line = format!(
-                "{mark} {:?} #{:<5} {:>4} {:<8} rev {} {:<40}",
+                "{mark} {:?} #{:<5} {:>4} {:<8} {} {:<40}",
                 c.risk,
                 c.pr,
                 age(app.now, e),
                 ci(e),
-                c.reviews.as_ref().map_or(0, |r| r.counted),
+                digest_cell(e),
                 m.map_or("", |m| m.title.as_str()),
             );
             ListItem::new(Line::styled(line, risk_style(c.risk)))
         })
         .collect();
     let title = format!(
-        " Queue: {} of {} PRs, filter `{}` ",
+        " Queue: {} of {} PRs, filter `{}`; {} left: they do not wait for the maintainer ",
         vis.len(),
         app.entries.len(),
-        app.filter
+        app.filter,
+        app.left.len()
     );
     let list = List::new(items)
         .block(Block::default().borders(Borders::ALL).title(title))
@@ -98,6 +103,50 @@ fn queue(f: &mut Frame, area: Rect, app: &App) {
         area,
         &mut ListState::default().with_selected(Some(app.sel)),
     );
+}
+
+/// The digest mark, the reviews and the wait reasons of a queue line.
+fn digest_cell(e: &Entry) -> String {
+    match &e.queue {
+        Queue::Waits { entry, .. } => format!(
+            "{:<8} {} rev {}/{} waits: {} |",
+            render::mark(entry),
+            render::priority(entry),
+            entry.counted.len(),
+            entry.needed,
+            render::reasons(entry)
+        ),
+        _ => format!(
+            "{:<8} rev {} |",
+            "unread",
+            e.card.reviews.as_ref().map_or(0, |r| r.counted)
+        ),
+    }
+}
+
+/// The digest block of a card: the three lines of `coor digest` and its
+/// notes, or why the digest could not read the card.
+fn digest_lines(e: &Entry, date: &str) -> Vec<Line<'static>> {
+    match &e.queue {
+        Queue::Waits { entry, notes } => {
+            let style = Style::default().fg(if entry.reviewed() {
+                Color::Green
+            } else {
+                Color::Yellow
+            });
+            let mut v: Vec<Line> = render::entry_block(entry, date)
+                .lines()
+                .map(|l| Line::styled(l.to_string(), style))
+                .collect();
+            v.extend(notes.iter().map(|n| Line::from(format!("note: {n}"))));
+            v
+        }
+        Queue::Unread(why) => vec![Line::styled(
+            format!("digest: not read ({why}); the card stays in the queue"),
+            Style::default().fg(Color::DarkGray),
+        )],
+        Queue::Leaves(why) => vec![Line::from(format!("digest: does not wait ({why})"))],
+    }
 }
 
 fn card_lines(c: &Card) -> Vec<Line<'static>> {
@@ -184,7 +233,11 @@ fn card_lines(c: &Card) -> Vec<Line<'static>> {
 fn detail(f: &mut Frame, area: Rect, app: &App) {
     let lines = app
         .current()
-        .map(|e| card_lines(&e.card))
+        .map(|e| {
+            let mut v = digest_lines(e, &app.date);
+            v.extend(card_lines(&e.card));
+            v
+        })
         .unwrap_or_default();
     let p = Paragraph::new(lines)
         .block(Block::default().borders(Borders::ALL).title(" Card "))

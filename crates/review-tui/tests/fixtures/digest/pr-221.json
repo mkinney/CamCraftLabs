@@ -1,0 +1,39 @@
+{
+ "number": 221,
+ "title": "fix: case 221",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-06T05:00:00Z",
+ "labels": [],
+ "headRefOid": "21e8b0a2c0668cd695468bdf873903d88a10dd4a",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w221 · dev-a",
+ "files": [
+  {
+   "path": "crates/post/c.rs"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [],
+ "comments": [
+  {
+   "author": {
+    "login": "NeoTech"
+   },
+   "body": "<!-- coor-digest -->\n```text\nMaintainer: #221 · 21e8b0a2c0668cd695468bdf873903d88a10dd4a · merge · \"x\" · 2026-12-09\n```\n",
+   "createdAt": "2026-12-09T10:00:00Z",
+   "url": "https://github.com/NeoTech/Camcraft/pull/221#issuecomment-221001"
+  },
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "see\n<!-- pr-reviewer: 21e8b0a2c0668cd695468bdf873903d88a10dd4a -->\nAgent: h1 · rev-x\nFindings: 0 BLOCKER, 0 SHOULD-FIX, 0 NIT",
+   "createdAt": "2026-12-09T11:00:00Z",
+   "url": "https://github.com/NeoTech/Camcraft/pull/221#issuecomment-221002"
+  }
+ ]
+}

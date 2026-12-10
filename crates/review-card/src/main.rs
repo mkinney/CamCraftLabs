@@ -2,15 +2,16 @@
 //!   review-card build --pr N --head SHA --base SHA --base-dir D --head-dir D
 //!       --out DIR [--pr-json FILE] [--families FILE --rules DIR] [--force]
 //!       [--formula-findings FILE] [--formula-findings-base FILE]
+//!       [--pr-diff FILE] [--collaborators FILE] [--issues FILE]
 //!   review-card show CARD-DIR
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use nc_lint::lane::{Families, load_rule_sets};
-use review_card::{Inputs, build, card, card_dir, is_full_sha, read, write};
+use review_card::{Inputs, build, card, card_dir, is_full_sha, read, stored, write};
 
-const USAGE: &str = "usage: review-card build --pr N --head SHA --base SHA --base-dir D --head-dir D --out DIR [--pr-json FILE] [--families FILE --rules DIR] [--formula-findings FILE] [--formula-findings-base FILE] [--force]\n       review-card show CARD-DIR";
+const USAGE: &str = "usage: review-card build --pr N --head SHA --base SHA --base-dir D --head-dir D --out DIR [--pr-json FILE] [--families FILE --rules DIR] [--formula-findings FILE] [--formula-findings-base FILE] [--pr-diff FILE] [--collaborators FILE] [--issues FILE] [--force]\n       review-card show CARD-DIR";
 
 #[derive(Default)]
 struct Args {
@@ -61,7 +62,7 @@ fn run(args: &[String]) -> Result<String, String> {
 /// The options `build` takes (`--force` is consumed by the parser). An
 /// unknown option is an error, so a renamed or mistyped flag cannot pass a
 /// value silently to nothing.
-const BUILD_KEYS: [&str; 11] = [
+const BUILD_KEYS: [&str; 14] = [
     "pr",
     "head",
     "base",
@@ -73,6 +74,9 @@ const BUILD_KEYS: [&str; 11] = [
     "rules",
     "formula-findings",
     "formula-findings-base",
+    "pr-diff",
+    "collaborators",
+    "issues",
 ];
 
 fn build_cmd(a: &Args) -> Result<String, String> {
@@ -113,7 +117,19 @@ fn build_cmd(a: &Args) -> Result<String, String> {
     };
     let formula_findings = read_report("formula-findings")?;
     let formula_findings_base = read_report("formula-findings-base")?;
-    let (c, diffs) = build(&Inputs {
+    // The digest inputs of the review queue (CamCraftLabs#180), kept as given.
+    let (pr_diff, collaborators, issues) = (
+        read_report("pr-diff")?,
+        read_report("collaborators")?,
+        read_report("issues")?,
+    );
+    let kept = stored::files(&stored::Stored {
+        pr_json: pr_json.as_deref(),
+        diff: pr_diff.as_deref(),
+        collaborators: collaborators.as_deref(),
+        issues: issues.as_deref(),
+    })?;
+    let (c, mut diffs) = build(&Inputs {
         pr,
         head,
         base: a.need("base")?,
@@ -124,6 +140,7 @@ fn build_cmd(a: &Args) -> Result<String, String> {
         formula_findings: formula_findings.as_deref(),
         formula_findings_base: formula_findings_base.as_deref(),
     })?;
+    diffs.extend(kept);
     write(&dir, &c, &diffs)?;
     Ok(format!("{}\n{}", dir.display(), summary(&c)))
 }

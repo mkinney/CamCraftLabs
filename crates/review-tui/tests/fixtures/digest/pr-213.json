@@ -1,0 +1,47 @@
+{
+ "number": 213,
+ "title": "fix: case 213",
+ "author": {
+  "login": "dev-a"
+ },
+ "createdAt": "2026-12-07T21:00:00Z",
+ "labels": [],
+ "headRefOid": "3908caa9b4c142ae07ee225fff965ff0f885afd6",
+ "isDraft": false,
+ "mergeable": "MERGEABLE",
+ "body": "Agent: w213 · dev-a",
+ "files": [
+  {
+   "path": "assets/posts/a.post"
+  }
+ ],
+ "statusCheckRollup": [],
+ "closingIssuesReferences": [],
+ "reviews": [
+  {
+   "author": {
+    "login": "rev-y"
+   },
+   "body": "please change",
+   "state": "CHANGES_REQUESTED",
+   "submittedAt": "2026-12-08T10:00:00Z"
+  },
+  {
+   "author": {
+    "login": "rev-y"
+   },
+   "body": "",
+   "state": "APPROVED",
+   "submittedAt": "2026-12-09T10:00:00Z"
+  },
+  {
+   "author": {
+    "login": "rev-x"
+   },
+   "body": "<!-- pr-reviewer: 3908caa9b4c142ae07ee225fff965ff0f885afd6 -->\nAgent: h1 · rev-x\nFindings: 0 BLOCKER, 0 SHOULD-FIX, 0 NIT\n",
+   "state": "COMMENTED",
+   "submittedAt": "2026-12-09T12:00:00Z"
+  }
+ ],
+ "comments": []
+}
