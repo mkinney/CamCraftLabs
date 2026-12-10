@@ -1,7 +1,8 @@
 //! discord-bot command line: `serve` runs the local test endpoint, `commands` prints the
 //! command definitions that Discord's registration takes (after checking them against
 //! Discord's limits), `preflight` checks a running endpoint before its URL is given to
-//! Discord. It never calls Discord's API for registration, holds no bot token, and deploys
+//! Discord, `rehearse` runs every command over HTTP on 127.0.0.1 against fake Discord
+//! servers and prints the record of the guide's step 7. It never calls Discord's API for registration, holds no bot token, and deploys
 //! nothing. It downloads attachments from Discord's hosts and sends the follow-up of heavy
 //! commands; with the preflight requests to the URL the caller names, those are the only
 //! network calls.
@@ -13,12 +14,13 @@ use std::sync::Arc;
 
 use discord_bot::https::{HttpsFetch, HttpsFollowup};
 use discord_bot::jobs::{Jobs, Queue};
-use discord_bot::{App, PublicKey, commands, preflight, server};
+use discord_bot::{App, PublicKey, commands, preflight, rehearse, server};
 
 const USAGE: &str = "usage:
   discord-bot commands
   discord-bot serve [--root <repo checkout>] [--addr <host:port>]   (env DISCORD_PUBLIC_KEY: 64 hex characters)
   discord-bot preflight <https://<host>/interactions>
+  discord-bot rehearse [--root <repo checkout>]   (all commands on 127.0.0.1, no Discord)
 The server listens on 127.0.0.1:8787 by default. POST /interactions.";
 
 /// Prints the command list only when it fits Discord's registration limits.
@@ -32,6 +34,19 @@ fn print_commands() -> Result<(), String> {
         ));
     }
     println!("{list}");
+    Ok(())
+}
+
+/// The local rehearsal of the test-server run: prints its record, or the step that failed.
+fn run_rehearse(args: &[String]) -> Result<(), String> {
+    let root = match args {
+        [] => PathBuf::from("."),
+        [flag, dir] if flag == "--root" => PathBuf::from(dir),
+        _ => return Err("rehearse takes only --root <repo checkout>".into()),
+    };
+    for line in rehearse::run(&root)? {
+        println!("{line}");
+    }
     Ok(())
 }
 
@@ -85,6 +100,7 @@ fn main() -> ExitCode {
         Some("commands") => print_commands(),
         Some("serve") => serve(&args[1..]),
         Some("preflight") => run_preflight(&args[1..]),
+        Some("rehearse") => run_rehearse(&args[1..]),
         _ => Err(USAGE.to_string()),
     };
     match result {

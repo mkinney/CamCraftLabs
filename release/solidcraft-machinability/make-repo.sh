@@ -1,0 +1,23 @@
+#!/bin/sh
+# Writes the contents of the public plugin repository (CamCraftLabs#222) into
+# an empty folder: the files under repo/ (release workflow, CI script,
+# source.toml, README.md, CHANGELOG.md) and this repository's LICENSE
+# (Apache-2.0). Nothing else: no plugin code, no test parts, no secrets.
+# Original script.
+#
+#   sh release/solidcraft-machinability/make-repo.sh <empty folder>
+set -eu
+
+here=$(cd "$(dirname "$0")" && pwd)
+root=$(cd "$here/../.." && pwd)
+out=${1:?usage: make-repo.sh <empty folder>}
+
+if [ -e "$out" ] && [ -n "$(ls -A "$out")" ]; then
+  echo "$out is not empty" >&2
+  exit 1
+fi
+mkdir -p "$out"
+cp -R "$here/repo/." "$out/"
+cp "$root/LICENSE" "$out/LICENSE"
+chmod +x "$out/ci/install-solidcraft-cli.sh"
+(cd "$out" && find . -type f | LC_ALL=C sort)
