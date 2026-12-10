@@ -1,0 +1,6 @@
+{
+  "entry": "rate",
+  "description": "An empty design has nothing to rate, and the plugin says so.",
+  "params": {},
+  "expect": {"error": "unsupported", "message": "the design has no body to rate"}
+}

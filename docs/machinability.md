@@ -57,6 +57,10 @@ No container is needed: a Rust STEP reader (`monstertruck-io`) and our own face 
 
 "Apply fix" on the page (CamCraftLabs#264): a MACH-SHARP-CORNER finding has the buttons "Apply fix: round this corner" and "Round all N corners like this" (its group), and "Round all sharp inside corners" takes them all; the corner radius field defaults to 1.3 times the smallest tool radius. The page rounds each corner with an exact cylinder face and two circle arcs in the part's own B-rep (`src/fillet.rs`), writes the changed STEP, reads it again with its own reader, checks it (one round face of the radius per corner, the volume grown by the fillets within the mesh tolerance, no chosen corner still flagged) and only then shows the new result, the findings gone, kept and new, and "Download changed STEP". It does only the case it can do exactly: a straight corner edge between two flat walls, each end on a flat face at right angles to the edge with three edges meeting there, room on each wall for the fillet, one solid, millimetre or metre units. Anything else (an inch file, a corner that is not a straight edge between planes, two chosen corners at one point, a wall too short for the radius, an outside corner) is refused with a message and nothing changes; use the CLI with SolidCraft then. The fillet is the same part SolidCraft makes: on both test parts the page's changed part and SolidCraft's read to the same volume (`tests/fix.rs`). A SolidCraft design cannot be dropped on the page yet (CamCraftLabs#256), so the page offers no `.sc` download yet.
 
+## In SolidCraft
+
+A SolidCraft plugin rates the open design with the same reader and settings and shows the findings in a docked panel; a click on a finding selects its faces. Install, use and limits: [machinability-plugin.md](machinability-plugin.md) (CamCraftLabs#220).
+
 ## Settings and defaults
 
 | Setting | Default | Meaning |
