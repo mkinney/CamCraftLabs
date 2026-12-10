@@ -86,8 +86,8 @@ fn mill(path: &Path) -> (Rules, Machine) {
 }
 
 fn check(repo: &Path, rules: &Rules, machine: &Machine) -> Result<cycle_runs::RunChecks, String> {
-    let air = cycle_runs::air_cut_programs(EXPECTED).expect("air");
-    cycle_runs::check(repo, &repo.join(RUNS), &air, rules, machine)
+    let lane = cycle_runs::lane_programs(EXPECTED).expect("lane");
+    cycle_runs::check(repo, &repo.join(RUNS), &lane, rules, machine)
 }
 
 #[test]

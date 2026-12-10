@@ -19,6 +19,9 @@
         "heat": { "min": 32, "max": 800, "unit": "F", "text": "barrel and nozzle zones", "src": "morgan-g", "page": "10", "checked": true },
         "mold_envelope": { "text": "8 x 11 in plan, 7.5 in stack", "src": "mhub", "page": "PDF pp. 1-3", "checked": true },
         "mold_envelope_small": { "text": "under 6 x 9 in", "src": "mhub", "page": "PDF pp. 1-3", "checked": true },
+        "mold_plan_a": { "max": 8, "unit": "in", "text": "plan across the clamp, from the 8 x 11 in envelope", "src": "mhub", "page": "PDF pp. 1-3", "checked": true },
+        "mold_plan_b": { "max": 11, "unit": "in", "text": "plan across the clamp, from the 8 x 11 in envelope", "src": "mhub", "page": "PDF pp. 1-3", "checked": true },
+        "mold_stack": { "max": 7.5, "unit": "in", "text": "stack height along the clamp, from the envelope", "src": "mhub", "page": "PDF pp. 1-3", "checked": true },
         "parting_area": { "max": 18, "unit": "in2", "src": "mhub", "page": "PDF pp. 1-3", "checked": true },
         "mold_height": { "max": 7.5, "unit": "in", "text": "semi-automatic molds", "src": "morgan-g", "page": "30-31", "checked": true },
         "metal_round_cavity": { "min": 1, "unit": "in", "src": "mhub", "page": "PDF pp. 1-3", "checked": true },
@@ -47,6 +50,9 @@
         "shot_web": { "max": 1.0, "unit": "in3", "text": "16 g polystyrene", "src": "w-lns-150a", "page": "specifications, read 2026-12-10", "checked": true },
         "clamp": { "text": "hand vise; C-clamps, a toggle clamp or bolted halves for larger molds", "src": "pim", "page": "12-15", "checked": true },
         "mold_envelope": { "text": "8.0 W x 5.0 H x 5.0 D in", "src": "pim", "page": "6", "checked": true },
+        "mold_box_a": { "max": 8.0, "unit": "in", "text": "W; the manual does not say which size lies along the pull", "src": "pim", "page": "6", "checked": true },
+        "mold_box_b": { "max": 5.0, "unit": "in", "text": "H", "src": "pim", "page": "6", "checked": true },
+        "mold_box_c": { "max": 5.0, "unit": "in", "text": "D", "src": "pim", "page": "6", "checked": true },
         "sprue": { "min": 0.25, "unit": "in", "text": "the nozzle tip enters the sprue hole", "src": "pim", "page": "6", "checked": true },
         "nozzle_gap": { "max": 0.5, "unit": "in", "text": "nozzle to the top of the mold", "src": "pim", "page": "16", "checked": true },
         "heat": { "max": 500, "unit": "F", "text": "400 W", "src": "pim", "page": "6", "checked": true },
@@ -60,6 +66,9 @@
       "values": {
         "shot": { "max": 2.0, "unit": "in3", "text": "32 g polystyrene", "src": "w-lns-300a", "page": "specifications, read 2026-12-10", "checked": true },
         "mold_envelope": { "text": "8.0 x 5.0 x 5.0 in", "src": "w-lns-300a", "page": "specifications, read 2026-12-10", "checked": true },
+        "mold_box_a": { "max": 8.0, "unit": "in", "src": "w-lns-300a", "page": "specifications, read 2026-12-10", "checked": true },
+        "mold_box_b": { "max": 5.0, "unit": "in", "src": "w-lns-300a", "page": "specifications, read 2026-12-10", "checked": true },
+        "mold_box_c": { "max": 5.0, "unit": "in", "src": "w-lns-300a", "page": "specifications, read 2026-12-10", "checked": true },
         "heat": { "max": 500, "unit": "F", "text": "400 W", "src": "w-lns-300a", "page": "specifications, read 2026-12-10", "checked": true },
         "drive": { "text": "air", "src": "w-lns-300a", "page": "specifications, read 2026-12-10", "checked": true }
       }
@@ -71,6 +80,8 @@
         "shot": { "max": 150, "unit": "cm3", "text": "barrel", "src": "w-pp", "page": "machine specification, read 2026-12-10", "checked": true },
         "clamp": { "text": "none: the mold screws onto the barrel thread", "src": "w-pp", "page": "molds, read 2026-12-10", "checked": true },
         "mold_envelope": { "text": "up to 360 x 330 mm", "src": "w-pp", "page": "machine specification, read 2026-12-10", "checked": true },
+        "mold_plan_a": { "max": 360, "unit": "mm", "text": "the source gives no height", "src": "w-pp", "page": "machine specification, read 2026-12-10", "checked": true },
+        "mold_plan_b": { "max": 330, "unit": "mm", "src": "w-pp", "page": "machine specification, read 2026-12-10", "checked": true },
         "barrel_thread": { "text": "barrel end BSPT 1 in", "src": "pp-barrel", "page": "sheet 3/10", "checked": true },
         "mold_thread": { "text": "G 1/2 female", "src": "w-pp-community", "page": "molds, read 2026-12-10", "checked": true },
         "heat": { "min": 0, "max": 400, "unit": "C", "text": "4 band heaters, 2 PID controllers", "src": "pp-bom", "page": "PDF p. 1", "checked": true },
@@ -119,6 +130,9 @@
         "shot": { "max": 16, "unit": "cm3", "text": "1 in3, about 17 g polystyrene", "src": "galomb", "page": "PDF p. 5", "checked": true },
         "clamp": { "text": "vise", "src": "galomb", "page": "PDF p. 5", "checked": true },
         "mold_envelope": { "text": "2.50 W x 2.63 H x 4.00 L in", "src": "galomb", "page": "PDF p. 5", "checked": true },
+        "mold_box_a": { "max": 2.50, "unit": "in", "text": "W", "src": "galomb", "page": "PDF p. 5", "checked": true },
+        "mold_box_b": { "max": 2.63, "unit": "in", "text": "H", "src": "galomb", "page": "PDF p. 5", "checked": true },
+        "mold_box_c": { "max": 4.00, "unit": "in", "text": "L", "src": "galomb", "page": "PDF p. 5", "checked": true },
         "orifice": { "max": 0.125, "unit": "in", "text": "sprue 1.25 in from the back plate", "src": "galomb", "page": "PDF p. 5", "checked": true },
         "heat": { "max": 600, "unit": "F", "text": "400 W", "src": "galomb", "page": "PDF p. 5", "checked": true }
       }
@@ -130,6 +144,9 @@
         "shot": { "max": 16, "unit": "cm3", "src": "galomb", "page": "PDF p. 3", "checked": true },
         "heat": { "max": 600, "unit": "F", "text": "600 W", "src": "galomb", "page": "PDF p. 3", "checked": true },
         "mold_envelope": { "text": "2.50 D x 2.63 H x 4.00 W in", "src": "galomb", "page": "PDF p. 3", "checked": true },
+        "mold_box_a": { "max": 2.50, "unit": "in", "text": "D", "src": "galomb", "page": "PDF p. 3", "checked": true },
+        "mold_box_b": { "max": 2.63, "unit": "in", "text": "H", "src": "galomb", "page": "PDF p. 3", "checked": true },
+        "mold_box_c": { "max": 4.00, "unit": "in", "text": "W", "src": "galomb", "page": "PDF p. 3", "checked": true },
         "orifice": { "max": 0.125, "unit": "in", "text": "sprue 1.25 in from the back plate", "src": "galomb", "page": "PDF p. 3", "checked": true }
       }
     },

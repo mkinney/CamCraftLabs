@@ -50,6 +50,14 @@ one of two ways, and the test and the command check both:
   test and the command stop with an error that names the value and the record. The
   report lists each value and the run it came from.
 
+**Which records are air cuts (CamCraftLabs#178 done-means 1, "each air-cut record").**
+A program is an air cut or a part only because `expected.toml` lists it with `air = true`
+or `air = false`. A real record of a program that `expected.toml` does not list is an
+error that names the record and the program, in the test and in the command. Before
+this, such a record was counted with the part programs and never compared, so a typo in
+`program` could keep an air cut out of the comparison. A `sample = true` record is still
+skipped first, whatever its program.
+
 The record field `cycle_time_difference` is optional, so every record written to the
 earlier format still reads. It is separate from `difference`, which explains an
 accepted/refused difference: a timing note must not excuse an acceptance difference or
