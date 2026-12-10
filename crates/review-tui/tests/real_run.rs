@@ -265,23 +265,56 @@ fn a_render_file_that_is_gone_or_not_a_png_is_refused() {
     assert!(!err.contains("not a PNG"), "{err}");
 }
 
+/// Holds every card under `dir` to `accept`; the number accepted. With
+/// `require`, a folder with no card is an error, so the run that copies the
+/// cards in cannot pass on an empty folder (`REAL_RUN_REQUIRE_CARDS=1`).
+fn accept_all(dir: &Path, require: bool) -> Result<usize, String> {
+    let (entries, skipped) = load(dir)?;
+    if !skipped.is_empty() {
+        return Err(format!("cards that do not load: {skipped:?}"));
+    }
+    if entries.is_empty() && require {
+        return Err(format!("no real-run card under {}", dir.display()));
+    }
+    for e in &entries {
+        accept(e).map_err(|err| format!("{}: {err}", e.dir.display()))?;
+    }
+    Ok(entries.len())
+}
+
+#[test]
+fn an_empty_set_fails_only_when_cards_are_required() {
+    let dir =
+        Tmp(std::env::temp_dir().join(format!("review-tui-real-run-empty-{}", std::process::id())));
+    std::fs::create_dir_all(&dir.0).unwrap();
+    assert_eq!(accept_all(&dir.0, false), Ok(0));
+    let err = accept_all(&dir.0, true).unwrap_err();
+    assert!(err.contains("no real-run card"), "{err}");
+}
+
+#[test]
+fn accept_all_counts_good_cards_and_names_a_bad_one() {
+    let (good, _) = card("all-good", Some(PASS), Some(true));
+    assert_eq!(accept_all(&good.0, true), Ok(1));
+    let (bad, _) = card("all-bad", None, Some(true));
+    let err = accept_all(&bad.0, true).unwrap_err();
+    assert!(err.contains("cl-check not run"), "{err}");
+    assert!(err.contains(&bad.0.display().to_string()), "{err}");
+}
+
 #[test]
 fn every_committed_real_run_card_is_accepted() {
     let dir = real_run_dir();
-    let (entries, skipped) = load(&dir).expect("the real-run folder is committed");
-    assert!(skipped.is_empty(), "{skipped:?}");
-    if entries.is_empty() {
+    let require = std::env::var("REAL_RUN_REQUIRE_CARDS").is_ok_and(|v| v == "1");
+    match accept_all(&dir, require) {
         // Not recorded yet: the run needs a sandbox with docker
-        // (scripts/record-real-run.sh) and a person at three terminals
+        // (scripts/record-real-run.sh) and the look in three terminals
         // (CamCraftLabs#184, README of the set).
-        eprintln!(
+        Ok(0) => eprintln!(
             "no real-run card committed yet: see {}",
             dir.join("README.md").display()
-        );
-        return;
+        ),
+        Ok(n) => eprintln!("{n} real-run card(s) accepted"),
+        Err(e) => panic!("{e}"),
     }
-    for e in &entries {
-        assert_eq!(accept(e), Ok(()), "{}", e.dir.display());
-    }
-    eprintln!("{} real-run card(s) accepted", entries.len());
 }
