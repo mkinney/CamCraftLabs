@@ -4,8 +4,9 @@ The values that `machines/tormach-770mx.toml` needs, read from Tormach's own man
 Each value is written in our own words with the document, its version and the printed page.
 "Not in manual" means that the pages named below do not give a number; the owner's runs or
 another source must give it. "Not checked" means that nobody has looked for the value in that
-manual yet: it is open, not absent. This file does not change the machine file: CamCraftLabs#174
-does that after the first runs.
+manual yet: it is open, not absent. The machine file takes these values (CamCraftLabs#99,
+[decisions/99-770mx-machine-values.md](decisions/99-770mx-machine-values.md)); where the
+two manuals differ it has the stricter value.
 
 ## Which manual
 
@@ -25,12 +26,12 @@ Page numbers are the printed page numbers in the page footer.
 
 | Machine file key | MF manual (UM10587, 0626A) | ML manual (UM10864, 1225B) | Machine file now |
 |---|---|---|---|
-| `travel.x` (length of travel) | 14 in, p. 33 (also p. 106) | 14 in, p. 30 (also p. 98) | 28.0 (wrong: twice the travel) |
-| `travel.y` | 7.5 in, p. 33 (also p. 106) | 7.5 in, p. 30 (also p. 98) | 15.0 (wrong: twice the travel) |
-| `travel.z` | 13.25 in, p. 33 (also p. 106) | 13.25 in, p. 30 (also p. 98) | 26.5 (wrong: twice the travel) |
-| `spindle.min_rpm` | 175 rpm (lowest speed of the low belt range), p. 32 and p. 106 | 250 rpm, p. 98 | 175.0 |
+| `travel.x` (length of travel) | 14 in, p. 33 (also p. 106) | 14 in, p. 30 (also p. 98) | 14.0 (was 28.0, twice the travel) |
+| `travel.y` | 7.5 in, p. 33 (also p. 106) | 7.5 in, p. 30 (also p. 98) | 7.5 (was 15.0) |
+| `travel.z` | 13.25 in, p. 33 (also p. 106) | 13.25 in, p. 30 (also p. 98) | 13.25 (was 26.5) |
+| `spindle.min_rpm` | 175 rpm (lowest speed of the low belt range), p. 32 and p. 106 | 250 rpm, p. 98 | 250.0 (stricter of two; was 175.0) |
 | `spindle.max_rpm` | 10,000 rpm, p. 33 (high belt range up to 10,000, p. 32) | 10,000 rpm, p. 30 and p. 98 | 10000.0 |
-| `feed.max_per_min` | X and Y 300 in/min, Z 250 in/min, p. 32 and p. 33 | X and Y 450 in/min, Z 420 in/min, p. 30 | 300.0 (one number for all axes) |
+| `feed.max_per_min`, `feed.x`, `feed.y`, `feed.z` | X and Y 300 in/min, Z 250 in/min, p. 32 and p. 33 | X and Y 450 in/min, Z 420 in/min, p. 30 | path 300.0; X 300.0, Y 300.0, Z 250.0 (stricter of two; was one number, 300.0) |
 | `changer.pockets` | not in manual (the ATC section, pp. 60 to 67, gives no count) | not checked | 10 |
 | `cycles.peck_clearance`, G73 | rise of 0.010 in after each peck, p. 223 | not checked | 0.01 |
 | `cycles.peck_clearance`, G83 | not in manual (p. 225 says only that the rapid down stops a little above the last depth) | not checked | 0.01 |
@@ -103,15 +104,14 @@ What the owner must measure or decide before `machines/tormach-770mx.toml` gets 
 6. **Which manual**: the serial prefix (MF or ML), as asked on CamCraftLabs#173. The ML
    minimum clearance (0.5 in) is a check on the table Z.
 
-## What this means for the machine file (for CamCraftLabs#174)
+## What this meant for the machine file (done in CamCraftLabs#99)
 
-- The travel values in the machine file are twice the manual travel in both manuals, as the
-  file's WARNING note suspected. The manual values are 14 x 7.5 x 13.25 in.
-- The machine file has one feed limit for all axes. Both manuals give a lower Z limit than
-  X and Y. A single number that is safe for every axis is the Z limit; a per-axis limit
-  needs a change to the machine file format. That choice belongs to CamCraftLabs#174.
-- The spindle minimum (175) and the feed limit (300) in the file match the MF manual, not
-  the ML manual.
+- The old travel values were twice the manual travel in both manuals, as the file's
+  WARNING note suspected. The file now has 14 x 7.5 x 13.25 in.
+- Both manuals give a lower Z feed limit than X and Y. The machine file format now takes a
+  limit per axis (`[feed] x`, `y`, `z`), and the file has the stricter column (MF).
+- The spindle minimum in the file is the stricter column (ML, 250 rpm). When the owner
+  names the serial prefix, the file can relax to that manual's column.
 - The G83 gap, a rapid rate and an acceleration were not found on the pages read (the ML
   manual's rapid rate and G83 gap are not checked yet). These stay for the owner's runs (run
   sheet programs 08 and 09 measure the peck gaps).

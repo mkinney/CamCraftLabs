@@ -41,7 +41,7 @@ is claimed). Exit code: 1 when refused, 2 on a usage error.
 | Modal state | units G20/G21, plane G17/G18/G19, distance G90/G91, arc distance G90.1/G91.1, feed mode G93/G94, compensation G40/G41/G42, tool length G43/G49, work offset G54 to G59.3 and G54.1, path mode, retract G98/G99, tool, spindle, coolant. Printed at the end of each run. |
 | Rules from facts | modal group conflicts, required words (`G4 P`, `G73 Q R`, `G53` axis), alarm texts (no F word, empty G0, negative dwell, zero Q, `G41` D, `G43` H, G86 with the spindle stopped, arc plane words), block limits (256 characters, 4 M words), tool numbers 0 to 1000, `G54.1` P 1 to 500, program length. Each refusal cites the fact. |
 | Motion | G0, G1, G2/G3 (centre and radius format, any plane), G28/G30 as two traverses, G53, G38.x (checks only), canned cycles G73, G81 to G86 and G89 (XY plane, absolute). The path is a list of lines and arcs in program units. |
-| Machine limits | travel (by the span of the program, because the work offsets are not known), spindle minimum and maximum, feed maximum, tool changer pockets, a feed move with no tool loaded (an own rule, marked as such). They are findings, not refusals. |
+| Machine limits | travel (by the span of the program, because the work offsets are not known), spindle minimum and maximum, feed maximum along the path and, where the machine file gives `[feed] x`, `y`, `z`, of each axis (a straight move splits F by direction; on an arc the axes of the plane count as the whole F, the normal axis of a helix by its arc length), tool changer pockets, a feed move with no tool loaded (an own rule, marked as such). They are findings, not refusals. |
 
 Every issue converts to the shared finding form (`findings` crate): what, why with source,
 measured value and limit, suggestion or the reason for none.
@@ -168,8 +168,8 @@ are CamCraftLabs#173. The tolerance and its reason are in
   machine the operator's values decide.
 - Travel limits are checked as a span (the extent of the program in an axis against the
   length of travel), not as positions.
-- The travel values are probably **twice** the real 770MX travel (CamCraft's min/max read as
-  lengths). Until they are confirmed, `NS-TRAVEL` does not catch a real overtravel.
+- The 770MX travel is the operator-manual travel (14 x 7.5 x 13.25 in, the same in the MF
+  and ML manuals).
 - `--format` takes `brief` or `json`; the JSON has `outcome`, `not_simulated` (line and
   reason), `moves` (count), `path`, `cycle_time`, `collision`, `final_modal` and `findings`. A caller must
   read `outcome` and `not_simulated`: the findings of an accepted program always hold the
@@ -178,12 +178,19 @@ are CamCraftLabs#173. The tolerance and its reason are in
   (the facts do not say what the control does).
 - An F word in a block that changes units (`G20`/`G21`) is "not simulated" (no fact says
   which units it is in; not checked against `rs274`).
-- The machine file values come from CamCraft's own `tormach-770mx.mch` and are **not yet
-  confirmed** against the operator manual or the machine (step 2: the owner's runs).
-  The operator-manual values, with pages, are in
-  [nc-sim-770mx-manual-values.md](nc-sim-770mx-manual-values.md) (CamCraftLabs#173).
-- The G73/G83 clearance between pecks (0.010 inch) is what `rs274` 2.9.4 does; the
-  PathPilot facts give no number.
+- The 770MX machine values come from the operator manuals, each with its page in the
+  file's `[sources]` ([nc-sim-770mx-manual-values.md](nc-sim-770mx-manual-values.md),
+  CamCraftLabs#173). Where the MF and ML manuals differ, the file has the **stricter** value
+  (spindle minimum 250 rpm, feed X/Y 300 and Z 250 in/min) until the owner names the serial
+  prefix; a finding on those can be stricter than the shop's machine needs
+  ([decisions/99-770mx-machine-values.md](decisions/99-770mx-machine-values.md)).
+- The pocket count (10) is from the ATC owner's guide TD10627, not the operator manual.
+- The G73 rise between pecks (0.010 inch) is in the MF manual (p. 223); the G83 gap is
+  not in the manual, and 0.010 inch is what `rs274` 2.9.4 does. Run sheet program 09
+  measures it.
+- The rapid rates are CamCraft's own numbers (`basis = "calibration"`); no manual gives
+  them.
+- The cycle time caps the path feed only, not the feed of each axis.
 
 ## The lane (CI)
 
@@ -230,8 +237,9 @@ for the owner to settle on the machine:
 
 ## Remaining (issue steps)
 
-Step 2: the owner's real-machine runs (accept/refuse, cycle time), to replace the "not yet
-confirmed" values and settle the differences above. The programs are in
+Step 2: the owner's real-machine runs (accept/refuse, cycle time), to settle the
+differences above, and the serial prefix (MF or ML) that may relax the stricter-of-two
+values in the machine file. The programs are in
 `lane/nc-sim-machine/` (eleven programs, `expected.toml` with the simulator result of each,
 and `RUN-SHEET.md` with the order and a blank record for each). A run is recorded in
 `data/machine-runs/tormach-770mx/*.toml`; `crates/nc-sim/src/run_record.rs` reads it and
