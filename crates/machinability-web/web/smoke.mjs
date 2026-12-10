@@ -310,8 +310,11 @@ async function main() {
     const offered = await evaluate(`(() => ({
       fixShown: !document.getElementById("fix").hidden,
       buttons: document.querySelectorAll("#findings .fixes button").length,
+      cards: [...document.querySelectorAll("#findings > li")].map((li) => Number(li.dataset.places)),
     }))()`);
-    assert.ok(offered.fixShown && offered.buttons >= 4, `Apply fix is offered: ${JSON.stringify(offered)}`);
+    // The 4 equal corners are one card (CamCraftLabs#263) whose button fixes all of them.
+    assert.ok(offered.fixShown && offered.buttons >= 1, `Apply fix is offered: ${JSON.stringify(offered)}`);
+    assert.deepEqual(offered.cards, [4], `the 4 corners are one card: ${JSON.stringify(offered)}`);
     await evaluate(`document.getElementById("fix-all").click()`);
     const fixed = await until((s) => /^sharp_corner-fixed\.step: /.test(s) || s.startsWith("Cannot apply"), "Apply fix");
     assert.match(fixed, /^sharp_corner-fixed\.step: 4 corners rounded with R1\.3; 4 findings gone, 0 left\.$/);
