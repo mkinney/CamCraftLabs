@@ -28,8 +28,10 @@ A machine name is looked up as machines/<name>.toml; facts default to data/ncfac
 A single program exits 1 when the control would refuse it; lane exits 1 when a
 program is refused, a program has a collision finding, a difference with rs274 is not
 explained, or a seeded fault is missed. runs compares each real timed air cut in
---records (default data/machine-runs/<name>) with the cycle time in a ±10% band, and
-exits 1 when one is outside it or has no estimate. Run it from the repository root.";
+--records (default data/machine-runs/<name>) with the cycle time in the band of
+docs/decisions/121-nc-sim-cycle-runs.md, and exits 1 when one is outside it without a
+cycle_time_difference, or has no estimate. A motion value whose source names a run
+record that is missing, a sample or untimed is an error. Run it from the repository root.";
 
 struct Opts {
     positional: Vec<String>,
@@ -253,9 +255,10 @@ fn run_runs(o: &Opts) -> Result<bool, String> {
         None => print!("{md}"),
     }
     eprintln!(
-        "nc-sim runs: {} compared, {} outside the band or not estimated",
+        "nc-sim runs: {} compared, {} outside the band or not estimated, {} explained",
         checks.compared(),
-        checks.failed()
+        checks.failed(),
+        checks.explained()
     );
     Ok(checks.failed() == 0)
 }
