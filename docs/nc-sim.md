@@ -158,7 +158,19 @@ for the collision check".
 missing estimate or a run outside the band fails; a run the simulator does not accept is
 left to the run-record comparison. The folder holds only the two `sample = true` format
 examples, so the harness currently compares nothing and says so. The owner's real runs
-are CamCraftLabs#173. The tolerance and its reason are in
+are CamCraftLabs#173.
+
+To see the result for each record, run from the repository root:
+
+```sh
+cargo run -p nc-sim -- runs --machine tormach-770mx [--report runs.md]
+```
+
+It prints a table (record, program, recorded time, estimate, within or fails, with the
+reason and the missing values) and exits 1 when a record is outside the band or has no
+estimate. On the 770MX today every real record would fail with "no cycle time": the
+accelerations, tool change and spindle start times are still missing, and the same runs
+are their calibration source. The tolerance and its reason are in
 [decisions/121-nc-sim-cycle-runs.md](decisions/121-nc-sim-cycle-runs.md).
 
 ## Assumptions (printed with every run)
