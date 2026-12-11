@@ -13,6 +13,7 @@ import { directionsValue } from "./directions.js";
 import { createFindings } from "./findings.js";
 import { fixPicks, fixTexts } from "./list.js";
 import { createPicker } from "./machines.js";
+import { createMaterialFind } from "./materials.js";
 import { showTable } from "./scoretable.js";
 import { createView } from "./view.js";
 import { createViewBar } from "./viewbar.js";
@@ -301,6 +302,8 @@ const showRotary = () => {
 };
 $("directions").addEventListener("change", showRotary);
 showRotary();
+// Type-to-search in the grouped material list (CamCraftLabs#289).
+createMaterialFind({ find: $("material-find"), select: $("material"), info: $("material-info") });
 
 // Drag and drop on the whole page (CamCraftLabs#260). The window takes every drag that carries
 // files, so a file dropped anywhere is checked and the browser does not open it. "dragenter" and
