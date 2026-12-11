@@ -50,9 +50,9 @@ GitHub lists for it. (The Mac App Store build of SolidCraft installs plugins fro
 ## Use it
 
 1. Open a design.
-2. On the ribbon's **Inspect** tab, the **Machinability** group has **Rate** and **Fix corners**.
-   The Plugins menu has the same as **Rate this design** and **Fix sharp corners**, and also
-   **Fix a hole or a small radius**.
+2. On the ribbon's **Inspect** tab, the **Machinability** group has **Rate**, **Fix corners** and
+   **Fix finding**. The Plugins menu has the same as **Rate this design**, **Fix sharp corners**
+   and **Fix a hole or a small radius**.
 3. Click **Rate**. A settings dialog opens (material, coolant, tool directions, smallest tool
    radius, stock and machine); the defaults are fine for a first try. Then the **Machinability**
    panel opens on the right with the score, the verdict, the setups and the findings. If the list

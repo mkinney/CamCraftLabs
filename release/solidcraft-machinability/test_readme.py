@@ -95,6 +95,16 @@ class ReadmeText(unittest.TestCase):
         buttons = re.search(r"pub const HOLE_BUTTONS: [^=]*= \[(.*?)\];", code, re.S).group(1)
         for label in re.findall(r'\("fix-[a-z-]+", "([^"]+)"\)', buttons):
             self.assertIn(f"**{label}**", use)
+        # The ribbon step names every ribbon button of the manifest, in its tab (#384 added
+        # "Fix finding" next to Rate and Fix corners).
+        tab = re.search(r'pub const RIBBON_TAB: &str = "([^"]+)";', code).group(1)
+        ribbon = re.search(r"pub const RIBBON_LABELS: [^=]*= \[(.*?)\];", code, re.S).group(1)
+        labels = re.findall(r',\s*"([^"]+)"\)', ribbon)
+        self.assertEqual(len(labels), len(re.findall(r"\(", ribbon)), ribbon)
+        step = re.search(r"ribbon's \*\*(.+?)\*\* tab, the \*\*Machinability\*\* group has (.+?)\.", use)
+        self.assertIsNotNone(step, "the Use it ribbon step is missing")
+        self.assertEqual(step.group(1), tab)
+        self.assertEqual(re.findall(r"\*\*(.+?)\*\*", step.group(2)), labels)
 
     def test_the_owner_links_and_the_independence_line(self):
         text = readme()
