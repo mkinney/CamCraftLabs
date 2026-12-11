@@ -27,9 +27,11 @@ function differ(a, b) {
 // the classes below look at opaque pixels (alpha > 200), where that changes little. Pixel classes:
 // light (the edges on the dark view, --view-edge #e4e7eb), dark (the edges on Solid faces,
 // --view-edge-solid #2a2d33), red (an edge colour the test sets), yellow (the chosen finding, also
-// behind a see-through face), finding colours (orange and red of will_fail and costly, blue of
-// note), drawn (any alpha) and opaque. No face is light or dark: grey faces are at most #bdc2cc and
-// shade down to 0.45 of it.
+// behind a see-through face), finding colours (any other saturated pixel: the theme's
+// --sev-unsafe, --sev-will-fail, --sev-costly and --sev-note, shaded to no less than 0.8 of
+// them, all differ by more than 50 between their highest and lowest channel; grey and the edges
+// by under 20), drawn (any alpha) and opaque. No face is light or dark: grey faces are at most
+// #bdc2cc and shade down to 0.45 of it.
 const SNAP = (action = "") => `(() => {
   ${action};
   const c = document.getElementById("view");
@@ -49,7 +51,7 @@ const SNAP = (action = "") => `(() => {
     if (a > 200 && r > 240 && g < 16 && b < 16) n.red += 1;
     const yellow = r > 120 && g > 110 && r - b > 60 && Math.abs(r - g) < 45;
     if (yellow) n.yellow += 1;
-    else if (a > 200 && ((r > 100 && b < 60 && r - g > 45) || b > r + 60)) n.kind += 1;
+    else if (a > 200 && Math.max(r, g, b) - Math.min(r, g, b) > 50) n.kind += 1;
   }
   const area = (o.width * o.height) / ${GRID * GRID};
   n.sig = n.sig.map((x) => x / area);
