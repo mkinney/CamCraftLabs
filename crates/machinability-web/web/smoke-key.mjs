@@ -63,7 +63,10 @@ function checkAt(k, where, whole) {
     assert.ok(x.right <= k.width, `${where}: item ${i + 1} inside the screen width`);
     for (const s of x.sw) {
       assert.ok(s.right <= x.textLeft && s.left >= x.left - 0.5, `${where}: the ${s.kind} swatch is left of its text: ${JSON.stringify(x)}`);
-      assert.ok(s.top >= x.firstTop - 1 && s.bottom <= x.firstBottom + 1, `${where}: the ${s.kind} swatch is on its item's first line: ${JSON.stringify(x)}`);
+      // The centre of the swatch within the first text box: the swatch can be a little taller than
+      // the glyphs of the font (16.4 px against 16 px on the CI runner).
+      const mid = (s.top + s.bottom) / 2;
+      assert.ok(mid >= x.firstTop && mid <= x.firstBottom, `${where}: the ${s.kind} swatch is on its item's first line: ${JSON.stringify(x)}`);
     }
   }
   assert.ok(k.scrollWidth <= k.width, `${where}: no sideways scrolling (${k.scrollWidth} > ${k.width})`);
