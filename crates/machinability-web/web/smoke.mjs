@@ -18,7 +18,7 @@ import { checkBoxes } from "./smoke-boxes.mjs";
 import { checkCard } from "./smoke-card.mjs";
 import { checkIntro } from "./smoke-intro.mjs";
 import { checkKey, expectFileName } from "./smoke-key.mjs";
-import { checkLayout, checkList } from "./smoke-list.mjs";
+import { checkLayout, checkList, checkScoreTable } from "./smoke-list.mjs";
 import { checkNoWebGL, checkView } from "./smoke-view.mjs";
 
 // Test parts of the repository for the drop and choose tests (CamCraftLabs#260).
@@ -268,8 +268,7 @@ async function main() {
     // corners are one card with a collapsed list of places; the card marks all their faces, one
     // place marks its two. The six sides, as in expected.json: from the top only (the default since
     // CamCraftLabs#261) the thin wall is not found.
-    const pickDirections = (v) =>
-      evaluate(`(() => { const d = document.getElementById("directions"); d.value = ${JSON.stringify(v)}; d.dispatchEvent(new Event("change")); return d.value; })()`);
+    const pickDirections = (v) => evaluate(`(() => { const d = document.getElementById("directions"); d.value = ${JSON.stringify(v)}; d.dispatchEvent(new Event("change")); return d.value; })()`);
     assert.equal(await pickDirections("6"), "6");
     await api.send("DOM.setFileInputFiles", { nodeId, files: [join(DATA, "parts", "slot_plate.step")] });
     const plate = await until((s) => /^slot_plate\.step: /.test(s) || s.startsWith("Cannot check"), "the slot plate");
@@ -307,6 +306,7 @@ async function main() {
     assert.ok(bs.triangles > 100, `the 3D view drew the B-spline part: ${JSON.stringify(bs)}`);
     assert.equal(bs.glError, 0, "no WebGL error on the B-spline part");
     assert.equal(await pickDirections("top"), "top");
+    await checkScoreTable(api, evaluate, until, { nodeId, file: join(DATA, "parts", "odd_hole.step") });
 
     if (a.shot) {
       await evaluate(`document.getElementById("view").scrollIntoView()`);

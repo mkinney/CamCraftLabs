@@ -178,6 +178,16 @@ button:disabled { cursor: default; opacity: 0.6; }
 .score p { margin: 0.25rem 0; }
 table { border-collapse: collapse; margin-top: 0.5rem; }
 th, td { border: 1px solid var(--border); padding: 0.2rem 0.6rem; text-align: left; }
+/* The score table (CamCraftLabs#282): numbers right-aligned in figures of one width, the rule id
+   small and muted after its title, a severity dot in the legend colours, a Total row. */
+#deductions .num { text-align: right; font-variant-numeric: tabular-nums; }
+#deductions .rid { color: var(--muted); font-size: 0.8rem; font-family: ui-monospace, monospace; }
+#deductions tfoot th, #deductions tfoot td { font-weight: 700; border-top: 2px solid var(--field-border); }
+.dot { display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 50%; margin-right: 0.4rem; vertical-align: -0.05rem; }
+.dot.unsafe { background: var(--sev-unsafe); }
+.dot.will_fail { background: var(--sev-will-fail); }
+.dot.costly { background: var(--sev-costly); }
+.dot.note { background: var(--sev-note); }
 canvas#view { width: 100%; height: 26rem; display: block; background: var(--view-bg); border: 1px solid var(--view-border); border-radius: 4px; touch-action: none; cursor: grab; }
 .legend { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.5rem 0; font-size: 0.9rem; }
 .legend button { padding: 0.2rem 0.6rem; border: 1px solid var(--field-border); border-radius: 4px; background: var(--card); color: inherit; }
