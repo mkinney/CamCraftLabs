@@ -108,6 +108,54 @@ fn other_radii_or_faces_apart_stay_apart_in_their_order() {
 }
 
 #[test]
+fn a_rounded_corner_reports_its_top_edge_rounds_in_either_order() {
+    // A block with every edge rounded R3.175: a vertical profile round V (face 1, axis Z), top-edge
+    // rounds H1 (face 2, axis X) and H2 (face 3, axis Y), and a corner sphere S (face 4, read 1 %
+    // large from the mesh) that touches all three. With +Z the setup, V is a plain profile. Before,
+    // S joined V, H1 and H2 into one chain led by V, and the whole chain gave no finding.
+    let brep = touching(&[(1, 4), (2, 4), (3, 4)]);
+    let axis = |face, a| Round {
+        axis: Some(a),
+        ..round(face, 3.175, true)
+    };
+    let v = axis(1, [0.0, 0.0, 1.0]);
+    let h1 = axis(2, [1.0, 0.0, 0.0]);
+    let h2 = axis(3, [0.0, 1.0, 0.0]);
+    let sphere = round(4, 3.175 * 1.01, false);
+    let s = Settings::default();
+    let set = [0];
+    let sample = |face| crate::geom::Sample {
+        p: [0.0; 3],
+        n: [0.0, 0.0, 1.0],
+        face,
+        w: 1.0,
+    };
+    let acc = Access {
+        samples: (1..=4).map(sample).collect(),
+        mask: vec![1; 4],
+    };
+    let rules = crate::rules::rules().unwrap();
+    for rounds in [
+        vec![v.clone(), h1.clone(), h2.clone(), sphere.clone()],
+        vec![sphere.clone(), v.clone(), h1.clone(), h2.clone()],
+    ] {
+        let hits = round_hits(&rules, &brep, &acc, &set, &s, rounds);
+        let got: Vec<(Vec<usize>, &str)> = hits
+            .iter()
+            .map(|h| (h.faces.clone(), h.finding.what.as_str()))
+            .collect();
+        // The profile round is not counted in the length: 10 mm each for H1 and H2.
+        assert_eq!(
+            got,
+            vec![(
+                vec![2, 3, 4],
+                "Outside edge round or chamfer: R3.17 mm (1/8 in) round on an edge, 20.0 mm long, from the top"
+            )]
+        );
+    }
+}
+
+#[test]
 fn exact_radii_still_need_to_agree_within_a_hundredth() {
     let brep = touching(&[(1, 2)]);
     let rounds = vec![round(1, 3.175, true), round(2, 3.2, true)];

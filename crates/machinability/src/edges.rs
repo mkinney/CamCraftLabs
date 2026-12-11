@@ -98,10 +98,7 @@ pub fn check(
     set: &[usize],
     s: &Settings,
 ) -> (Vec<Hit>, Vec<usize>) {
-    let mut out = Vec::new();
-    for chain in chains(brep, edgegeo::rounds(brep)) {
-        out.extend(round_hit(rules, brep, acc, set, s, &chain));
-    }
+    let mut out = round_hits(rules, brep, acc, set, s, edgegeo::rounds(brep));
     let mut faces = Vec::new();
     for c in edgegeo::chamfers(brep, &s.directions) {
         if let Some(h) = chamfer_hit(rules, brep, acc, set, s, &c) {
@@ -110,6 +107,30 @@ pub fn check(
         }
     }
     (out, faces)
+}
+
+/// The findings of the rounds. A round along a setup direction is a plain profile (the side of
+/// an end mill cuts it) and is left out before the chains are made: a corner sphere would else
+/// join it to the top-edge rounds, and the chain, led by the profile round, would hide them.
+fn round_hits(
+    rules: &Rules,
+    brep: &Brep,
+    acc: &Access,
+    set: &[usize],
+    s: &Settings,
+    mut rounds: Vec<Round>,
+) -> Vec<Hit> {
+    rounds.retain(|r| !profile(r, set, s));
+    chains(brep, rounds)
+        .iter()
+        .filter_map(|c| round_hit(rules, brep, acc, set, s, c))
+        .collect()
+}
+
+/// A round whose axis is a setup direction: a plain profile.
+fn profile(r: &Round, set: &[usize], s: &Settings) -> bool {
+    r.axis
+        .is_some_and(|a| set.iter().any(|&k| dot(a, s.directions[k]).abs() > 0.9999))
 }
 
 /// A MACH-ODD-ANGLE hit on `faces` is left out when all of them are chamfers reported here; a
@@ -190,12 +211,6 @@ fn round_hit(
     let first = chain.first()?;
     let mut faces: Vec<usize> = chain.iter().map(|r| r.face).collect();
     faces.sort_unstable();
-    // A round along a setup direction is a plain profile: the side of an end mill cuts it.
-    if let Some(a) = first.axis
-        && set.iter().any(|&k| dot(a, s.directions[k]).abs() > 0.9999)
-    {
-        return None;
-    }
     let k = *reaching(acc, first.face, set, s).first()?;
     let (from, flipped) = side(s, set, k);
     let length: f64 = chain.iter().map(|r| r.length).sum();
