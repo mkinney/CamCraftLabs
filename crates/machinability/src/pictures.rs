@@ -27,6 +27,7 @@ pub const SKETCHES: &[(&str, &str)] = &[
     sketch_file!("MACH-HOLE-SIZE"),
     sketch_file!("MACH-HOLE-SLANTED"),
     sketch_file!("MACH-MATERIAL"),
+    sketch_file!("MACH-NEAR-TRAVEL"),
     sketch_file!("MACH-ODD-ANGLE"),
     sketch_file!("MACH-SETUPS"),
     sketch_file!("MACH-SHARP-CORNER"),
