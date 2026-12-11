@@ -120,6 +120,26 @@ The script uses only the commands of section 6.1 of [decisions/226-mold-research
 
 The last command splits the block at the parting plane into the two halves.
 
+## The page: mold render
+
+`mold render` (CamCraftLabs#237) draws the part with its findings marked, as `machinability render` does, and with `--page` writes one HTML page like machinability's:
+
+    mold render part.brep.json [--view iso|iso-back|top|bottom|front|back|left|right] [--pull ..] [--parting ..] [--material ..] [--texture ..]
+    mold render part.brep.json --page [--machine morgan-g100t|tormach|pim-150a] [--shrink PCT] [--pull ..] [--parting ..] [--material ..] [--texture ..] > part.html
+
+The page has, in order:
+
+- the check: pull, parting plane, material, nominal wall and the count of problems;
+- **the part**, from two corners, each finding a numbered dot (the number of its card) and its faces coloured by severity;
+- **the mold pieces**, with `--machine`: the plan of `mold make` for that machine, drawn open (the moving half, above the parting plane, lifted off the fixed half) and from the top, the block halves as edges so that the cuts inside show: the cavity (the part scaled by its shrinkage) in grey, the feed (sprue, nozzle seat, runner, cold-slug well, gate) orange, vents sky blue, ejector pin holes reddish purple and dowel holes bluish green; then a legend, a table of each piece with its rule and size, and the notes of `mold make`. Without `--machine` the page says that no mold is drawn and names the machines (there is no default machine);
+- **the findings**: one card per problem as on machinability's page (title, Where, Measured, Why it matters, the fixes with their trade-offs, the sources); with `--machine` the shot, clamp, flow and size findings of the mold are cards too.
+
+The page has no script and makes no outside request: its content security policy is `default-src 'none'; style-src 'unsafe-inline'`, the only addresses in it are the source links that a reader follows by choice. Light or dark follows the reader's system setting. It names the part's file, not its folder.
+
+The page reuses machinability's `page.rs` (its style, the finding card, the grouping of places) and `render.rs` (the picture: `render::picture` draws any mesh with coloured faces, lines and numbered dots; machinability's own picture is drawn with it). The mold solids are cut into triangles (32 segments round, 12 rows on a sphere), clipped to the block and split at the parting plane (`crates/mold/src/picture.rs`).
+
+`cargo test -p mold` runs `render` (every test part's page is static and marks each finding; each stored mold case draws every kind of piece, lists every cut, note and finding; the options and their errors) and `picture` (each solid is closed with its faces out and holds its volume; the open mold stays in the block and lifts the moving half).
+
 ## Stored output and lane
 
 `data/mold/make/` holds, for three cases (`clean` on the Morgan-Press, `draft` with added draft on the Tormach, `boss` on the PIM-Shooter), the two scripts, the STEP of the halves and of the scaled part as SolidCraft 0.58.0 made them, and their reader output. The `mold make lane` workflow (`.github/workflows/mold-make-lane.yml`, on a pull request that touches the mold crate or data, or by hand) installs SolidCraft 0.58.0 by its pinned digest, runs `tools/mold-make/make.sh` and uploads the output; the stored files are that output.
