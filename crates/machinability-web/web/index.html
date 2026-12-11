@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
-<title>machinability: how easy is a part to mill? Check a STEP file or a SolidCraft design in your browser</title>
+<title>machinability: how easy is a part to mill? Check a STEP file in your browser</title>
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
@@ -20,17 +20,21 @@
 <button type="button" value="dark" aria-pressed="false">Dark</button>
 </div>
 </header>
-<p class="lead">Drop a STEP file or a SolidCraft design of a part. The page rates how easy the part is to make on a 3-axis mill, lists each problem with the reason, its source and possible fixes, and marks the faces in a 3D view.</p>
-<p class="examples">See it first on the <a href="examples/">example reports of the SolidCraft test parts</a>: score, pictures, setups and each finding with its fixes and sources.</p>
-<p class="privacy"><strong>Your file stays on your computer.</strong> The STEP reader, the SolidCraft design reader and the checks run in this page as WebAssembly. Nothing is uploaded, and the page has no tracking and no cookies.</p>
+<p class="lead">Drop a STEP file of a part to see how easy it is to make on a mill: a score, each problem with its reason and fixes, and the problem faces marked in 3D.</p>
+<p class="examples">Not sure? See the <a href="examples/">example reports of the SolidCraft test parts</a>.</p>
+<p class="privacy"><strong>Your file stays on your computer.</strong> Everything runs in this page. Nothing is uploaded; no tracking, no cookies.</p>
 
 <section>
 <div id="drop" class="drop">
-<label for="file">Drop a STEP file or a SolidCraft design anywhere on this page, or choose one</label>
-<input id="file" type="file" accept=".step,.stp,.STEP,.STP,.sc,.SC,.solidcraft,.SOLIDCRAFT">
-<p id="sc-note" class="sc-note">Have a SolidCraft design (.sc or .solidcraft)? Drop it as it is: SolidCraft's own engine makes it into the part here, in this page, and you get the same findings as the command-line tool. It keeps its parameters, so you can change a size and check again, and the command-line tool makes fixes such as rounding sharp corners as real SolidCraft features, giving back a design you can still edit and undo (a STEP file is a dead shape: a fix that cannot be made exactly on it may be refused). The design reader is a large file, fetched once, the first time you drop a design.
+<label for="file">Drop a file anywhere on this page, or choose one</label>
+<input id="file" type="file" accept=".step,.stp">
+<p id="file-name" class="file-name" aria-live="polite" hidden></p>
+<p id="drop-hint" class="sc-note">STEP files only. For a SolidCraft design (.sc), use the <a href="https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability-plugin.md" rel="noopener noreferrer">SolidCraft plugin</a>: it keeps the parameters and can apply fixes as real features.</p>
+<details id="sc-more" class="sc-more"><summary>More</summary>
+<p id="sc-note" class="sc-note">A SolidCraft design is the part as it was built: it keeps its parameters, so you can change a size and check again, and the plugin makes fixes such as rounding sharp corners as real SolidCraft features, giving back a design you can still edit and undo. The file this page reads is a dead shape: a fix that cannot be made exactly on it may be refused.
 Coming: thread and hole data taken from the design instead of typed in.
-<a href="https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#why-a-solidcraft-design-rather-than-a-step-file" rel="noopener noreferrer">More</a></p>
+<a href="https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#why-a-solidcraft-design-rather-than-a-step-file" rel="noopener noreferrer">Why a design rather than a shape file</a></p>
+</details>
 </div>
 <div class="settings">
 <label for="directions">Tool directions</label>
@@ -155,6 +159,7 @@ Coming: thread and hole data taken from the design instead of typed in.
 
 <div id="workspace" class="workspace" hidden>
 <section id="pane" class="pane">
+<div id="pane-top" class="pane-top">
 <h2>3D view</h2>
 <div id="legend" class="legend" role="toolbar" aria-label="Show the findings of a kind">
 <button id="all" type="button">All</button>
@@ -184,7 +189,15 @@ Coming: thread and hole data taken from the design instead of typed in.
 <button type="button" data-fit title="The whole part in the view">Fit all</button>
 </div>
 </div>
-<p id="view-hint" class="hint"><span class="sw selected"></span> faces of the chosen finding; choosing a finding turns the view to it and zooms in, Fit all goes back. A kind that is off hides its findings and its colours. Drag to turn, wheel to zoom, double-click to reset. Envelope: the machine travel around the part, Stock: the stock size (when you give them); an axis the part is longer on, as it lies in the file, is in <span class="sw will_fail"></span> the colour of "cannot be made as designed", and an envelope axis the part uses more than 70 % of (MACH-NEAR-TRAVEL) is in <span class="sw costly"></span> the costly colour, with its share.</p>
+</div>
+<ul id="view-key" class="hint view-key" aria-label="Key to the 3D view">
+<li><span class="sw selected"></span>Faces of the chosen finding. Choosing a finding turns the view to it and zooms in; Fit all goes back.</li>
+<li>A kind that is switched off hides its findings and their colours. Faces without a colour are see-through (Solid and Hidden change that).</li>
+<li>Drag to turn, wheel to zoom, double-click to reset.</li>
+<li>Envelope: the machine travel around the part. Stock: the stock size. Each is drawn when you give it.</li>
+<li><span class="sw will_fail"></span>An axis the part is longer on than the travel or the stock, as it lies in the file: the colour of "cannot be made as designed".</li>
+<li><span class="sw costly"></span>An envelope axis the part uses more than 70 % of (MACH-NEAR-TRAVEL): the costly colour, with its share.</li>
+</ul>
 </section>
 
 <section id="list" class="list">
@@ -203,7 +216,7 @@ Coming: thread and hole data taken from the design instead of typed in.
 <footer>
 <p><strong>Findings are advice, not a guarantee.</strong> A part with no findings can still be hard to make, and a finding can be wrong for your shop. The limits are rules of thumb; each one names its source.</p>
 <p>Not affiliated with any CAD, CAM or design-for-manufacturing vendor.</p>
-<p><strong>Provenance.</strong> The rules are our own words from public machining handbooks, each with its source. Nothing comes from the code, rules or output of other CAD, CAM or design-for-manufacturing software. The machine travel of the picker comes from the makers' published specifications, each with its source and the date it was read (<a href="https://github.com/mkinney/CamCraftLabs/blob/main/data/machinability/machines.json" rel="noopener noreferrer">machines.json</a>); check it against your own machine. The STEP reader is the open-source monstertruck-io crate (Apache License 2.0) and the triangulation is the spade crate (MIT or Apache License 2.0). SolidCraft designs are read by <a href="https://github.com/tangency-labs/solidcraft" rel="noopener noreferrer">SolidCraft</a>'s own engine (MIT or Apache License 2.0), built for the browser. The page is part of <a href="https://github.com/mkinney/CamCraftLabs" rel="noopener noreferrer">CamCraftLabs</a>, utilities for <a href="https://github.com/NeoTech/Camcraft" rel="noopener noreferrer">CamCraft</a>, under the Apache License 2.0.</p>
+<p><strong>Provenance.</strong> The rules are our own words from public machining handbooks, each with its source. Nothing comes from the code, rules or output of other CAD, CAM or design-for-manufacturing software. The machine travel of the picker comes from the makers' published specifications, each with its source and the date it was read (<a href="https://github.com/mkinney/CamCraftLabs/blob/main/data/machinability/machines.json" rel="noopener noreferrer">machines.json</a>); check it against your own machine. The STEP reader is the open-source monstertruck-io crate (Apache License 2.0) and the triangulation is the spade crate (MIT or Apache License 2.0). The page is part of <a href="https://github.com/mkinney/CamCraftLabs" rel="noopener noreferrer">CamCraftLabs</a>, utilities for <a href="https://github.com/NeoTech/Camcraft" rel="noopener noreferrer">CamCraft</a>, under the Apache License 2.0.</p>
 </footer>
 </main>
 <script type="module" src="app.js"></script>

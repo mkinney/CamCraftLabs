@@ -259,7 +259,7 @@ export async function checkView(api, evaluate) {
 }
 
 // A browser without WebGL: the page loads again with getContext giving null for "webgl". The
-// list still works, and the view, its buttons and the hint on how to use them are hidden. Loads
+// list still works, and the view, its buttons and the key on how to use them are hidden. Loads
 // the page anew, so smoke.mjs runs it last. until(test, what): waits for the status line.
 export async function checkNoWebGL(api, evaluate, url, until) {
   // The script runs in each new document only with the Page domain on.
@@ -274,21 +274,21 @@ export async function checkNoWebGL(api, evaluate, url, until) {
     await api.send("Page.navigate", { url });
     for (let i = 0; i < 200 && (await evaluate(`window.oldPage === true`)) !== false; i++) await sleep(100);
     const ready = await until((s) => s.startsWith("Ready") || s.startsWith("The reader did not load"), "loading without WebGL");
-    assert.equal(ready, "Ready. Drop a STEP file or a SolidCraft design, or choose one. This browser has no WebGL, so the 3D view is off.");
+    assert.equal(ready, "Ready. Drop a STEP file, or choose one. This browser has no WebGL, so the 3D view is off.");
     await evaluate(`document.getElementById("example").click()`);
     const done = await until((s) => /^example\.step: /.test(s) || s.startsWith("Cannot check"), "the example part without WebGL");
     assert.match(done, /^example\.step: \d+ problems? in 10 places /);
     const page = await evaluate(`(() => {
-      // The hint is found by its place (the paragraph after the view), not by its id.
+      // The key is found by its place (the list after the view block, CamCraftLabs#333), not by its id.
       const shown = (sel) => { const e = document.querySelector(sel); assert(e, sel); return !e.hidden && e.getClientRects().length > 0; };
       const assert = (x, sel) => { if (!x) throw new Error("no " + sel); };
-      return { stage: shown("#stage"), viewbar: shown("#viewbar"), hint: shown("#stage + p.hint"), list: shown("#findings"),
+      return { stage: shown("#stage"), viewbar: shown("#viewbar"), hint: shown("#pane-top + ul.hint"), list: shown("#findings"),
         cards: document.querySelectorAll("#findings > li").length };
     })()`);
     const { cards, ...shown } = page;
     assert.deepEqual(shown, { stage: false, viewbar: false, hint: false, list: true }, `without WebGL: ${JSON.stringify(page)}`);
     assert.ok(cards > 0, "the findings are listed without WebGL");
-    return `without WebGL: ${done.split(".")[0]}; ${page.cards} cards; view, buttons and view hint hidden`;
+    return `without WebGL: ${done.split(".")[0]}; ${page.cards} cards; view, buttons and view key hidden`;
   } finally {
     await api.send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
   }

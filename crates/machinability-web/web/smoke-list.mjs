@@ -126,7 +126,7 @@ export async function checkLayout(api, evaluate) {
     const l = cards[cards.length - 1].getBoundingClientRect();
     return { view: [v.top, v.bottom, v.left, v.right], before: [before.top, before.bottom], last: [l.top, l.bottom, l.left],
       listScrolled: list.scrollTop, pageScrolled: scrollY, listScrolls: getComputedStyle(list).overflowY,
-      selected: Number(view.dataset.selected), paneBottom: document.getElementById("pane").getBoundingClientRect().bottom,
+      selected: Number(view.dataset.selected), paneBottom: document.getElementById("pane-top").getBoundingClientRect().bottom,
       height: innerHeight, width: innerWidth };
   })()`;
   const inView = (r) => r.view[0] >= 0 && r.view[1] <= r.height && r.view[1] - r.view[0] > 100;

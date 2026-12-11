@@ -6,6 +6,7 @@ No network. rsync copies between folders of a temporary directory.
 """
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -17,6 +18,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import sitelib as sl  # noqa: E402
+import versions  # noqa: E402
 from test_site import write_site  # noqa: E402
 
 DEPLOY = HERE / "deploy.sh"
@@ -124,6 +126,27 @@ class DeployTests(unittest.TestCase):
         self.assertTrue((labs / "r1" / "index.html").is_file())
 
     @unittest.skipUnless(shutil.which("rsync"), "rsync not installed")
+    def test_assets_go_before_the_pages_that_name_them(self):
+        # CamCraftLabs#329: the assets pass copies every file but the pages, the pages pass the rest.
+        (self.site / "r1" / "sub").mkdir()
+        (self.site / "r1" / "sub" / "a.html").write_text(sl.page("a", "<p>a</p>", "abc1234", depth=2))
+        (self.site / "r1" / "app.js").write_text("let a = 1;")
+        versions.Versions(self.site).apply()
+        labs = self.tmp / "www" / "camcraft" / "labs"
+        labs.mkdir(parents=True)
+        r = deploy(str(labs), "r1", str(self.site), env={"SITE_DEPLOY_PART": "assets"})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual((labs / "r1" / "app.js").read_text(), "let a = 1;")
+        self.assertEqual(sorted(p.name for p in (labs / "r1").rglob("*.html")), [])
+        r = deploy(str(labs), "index", str(self.site), env={"SITE_DEPLOY_PART": "assets"})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(sorted(p.name for p in labs.iterdir()), [".htaccess", "r1", "site.css"])
+        r = deploy(str(labs), "r1", str(self.site), env={"SITE_DEPLOY_PART": "pages"})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(sorted(p.name for p in (labs / "r1").rglob("*.html")), ["a.html", "index.html"])
+        self.assertEqual((labs / "r1" / "index.html").read_text(), (self.site / "r1" / "index.html").read_text())
+
+    @unittest.skipUnless(shutil.which("rsync"), "rsync not installed")
     def test_dry_run_writes_nothing(self):
         labs = self.tmp / "www" / "camcraft" / "labs"
         labs.mkdir(parents=True)
@@ -157,15 +180,22 @@ class RrsyncModeTests(unittest.TestCase):
         self.bin.mkdir()
         self.log = self.tmp / "rsync.log"
         stub = self.bin / "rsync"
-        stub.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "$RSYNC_LOG"\n')
+        # Each call: its arguments, one a line, then "--END--" (so the order of the calls shows).
+        stub.write_text('#!/bin/sh\nprintf "%s\\n" "$@" --END-- >> "$RSYNC_LOG"\n')
         stub.chmod(0o755)
         self.env = {"PATH": f"{self.bin}{os.pathsep}{os.environ['PATH']}", "RSYNC_LOG": str(self.log)}
 
     def run_deploy(self, *args, env=None):
+        self.log.unlink(missing_ok=True)
         return deploy("--rrsync", *args, env={**self.env, **(env or {})})
 
+    def calls_of_rsync(self):
+        calls = self.log.read_text().split("--END--\n")[:-1]
+        return [c.split("\n")[:-1] for c in calls]
+
     def args_of_rsync(self):
-        return self.log.read_text().split("\n")[:-1]
+        """The arguments of the last rsync call."""
+        return self.calls_of_rsync()[-1]
 
     def refused(self, *args):
         self.log.unlink(missing_ok=True)
@@ -175,12 +205,15 @@ class RrsyncModeTests(unittest.TestCase):
         self.assertFalse(self.log.exists(), "rsync must not run")
 
     def test_index_goes_to_the_remote_root(self):
+        # CamCraftLabs#329: the style sheet and the cache rules first, then the page.
         r = self.run_deploy("deploy@host:", "index", str(self.site))
         self.assertEqual(r.returncode, 0, r.stderr)
-        got = self.args_of_rsync()
-        self.assertEqual(got[0], "-t")
-        self.assertEqual(got[-1], "deploy@host:./")
-        self.assertEqual(got[-3:-1], [str(self.site / "index.html"), str(self.site / "site.css")])
+        first, last = self.calls_of_rsync()
+        for got in (first, last):
+            self.assertEqual(got[0], "-t")
+            self.assertEqual(got[-1], "deploy@host:./")
+        self.assertEqual(first[-3:-1], [str(self.site / "site.css"), str(self.site / ".htaccess")])
+        self.assertEqual(last[-2], str(self.site / "index.html"))
 
     def test_tool_goes_to_its_relative_folder(self):
         r = self.run_deploy("deploy@host:", "nclint-web", str(self.site))
@@ -188,6 +221,51 @@ class RrsyncModeTests(unittest.TestCase):
         got = self.args_of_rsync()
         self.assertEqual(got[0], "-rt")
         self.assertEqual(got[-2:], [f"{self.site / 'nclint-web'}/", "deploy@host:nclint-web/"])
+
+    def test_the_parts_go_alone_and_the_assets_first(self):
+        # CamCraftLabs#329: "assets" sends a copy of the folder without pages; "pages" the folder.
+        r = self.run_deploy("h:", "nclint-web", str(self.site), env={"SITE_DEPLOY_PART": "assets"})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        (only,) = self.calls_of_rsync()
+        self.assertEqual(only[-1], "h:nclint-web/")
+        self.assertNotEqual(only[-2], f"{self.site / 'nclint-web'}/", "the assets come from a copy")
+        r = self.run_deploy("h:", "nclint-web", str(self.site), env={"SITE_DEPLOY_PART": "pages"})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        (only,) = self.calls_of_rsync()
+        self.assertEqual(only[-2:], [f"{self.site / 'nclint-web'}/", "h:nclint-web/"])
+        r = self.run_deploy("h:", "index", str(self.site), env={"SITE_DEPLOY_PART": "pages"})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        (only,) = self.calls_of_rsync()
+        self.assertEqual(only[-2:], [str(self.site / "index.html"), "h:./"])
+        r = self.run_deploy("h:", "index", str(self.site), env={"SITE_DEPLOY_PART": "assets"})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        (only,) = self.calls_of_rsync()
+        self.assertNotIn(str(self.site / "index.html"), only)
+
+    def test_a_bad_part_is_refused(self):
+        for part in ("both", "html", "", "assets "):
+            with self.subTest(part=part):
+                self.log.unlink(missing_ok=True)
+                r = deploy("--rrsync", "h:", "index", str(self.site), env={**self.env, "SITE_DEPLOY_PART": part or "x"})
+                self.assertEqual(r.returncode, 2, r.stderr)
+                self.assertIn("refused", r.stderr)
+                self.assertFalse(self.log.exists())
+
+    def test_an_unversioned_link_is_not_deployed(self):
+        # CamCraftLabs#329: a page that names style.css without its hash would keep the old file.
+        page = self.site / "r1" / "index.html"
+        page.write_text(re.sub(r"\?v=[0-9a-f]+", "", page.read_text()))
+        r = self.run_deploy("h:", "r1", str(self.site))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("no version", r.stderr)
+        self.assertFalse(self.log.exists())
+
+    def test_the_index_needs_its_cache_rules(self):
+        (self.site / ".htaccess").unlink()
+        r = self.run_deploy("h:", "index", str(self.site))
+        self.assertEqual(r.returncode, 2)
+        self.assertIn(".htaccess", r.stderr)
+        self.assertFalse(self.log.exists())
 
     def test_alias_and_environment_target(self):
         r = self.run_deploy("-", "r1", str(self.site), env={"SITE_DEPLOY_TARGET": "labs-alias:"})
