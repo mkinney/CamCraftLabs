@@ -1,13 +1,14 @@
 //! The panel's rows after the review of PR #352 (CamCraftLabs#309): a group fix takes exactly
 //! the group's places, a click on the clean part's sentence is not an error, a saved panel that
 //! does not read says so (on a click and on a fix), and a run that cannot be logged still stands
-//! (and the review of PR #354).
+//! (and the review of PR #354). The summary table's rows put the score first (CamCraftLabs#384).
 
 use machinability::Settings;
 use machinability::fix::Pick;
 use machinability_plugin::list::{self, Saved, View};
+use machinability_plugin::report::{Cell, screen};
 use machinability_plugin::saved::{self, Button, Read};
-use machinability_plugin::{fix, rate, runlog};
+use machinability_plugin::{fix, panel, rate, runlog};
 
 fn read(rel: &str) -> String {
     let p = format!(
@@ -227,4 +228,86 @@ fn the_fix_area_of_an_old_list_says_it_may_take_more() {
         list::chosen(&old, Some("g1|F1")),
         ["Fix chosen rounds all 2 corners like this with R3.9. Undo goes back."]
     );
+}
+
+/// The summary table's rows in the order SolidCraft draws them: by row number
+/// (`craft-plugin` `ui.rs` `rows`), from the `/summary/<row>/text` cells.
+fn summary(cells: &[(String, Cell)]) -> Vec<String> {
+    let mut rows: Vec<(usize, String)> = cells
+        .iter()
+        .filter_map(|(p, c)| {
+            let row = p.strip_prefix("/summary/")?.strip_suffix("/text")?;
+            match c {
+                Cell::Text(t) => Some((row.parse().ok()?, t.clone())),
+                _ => None,
+            }
+        })
+        .collect();
+    rows.sort();
+    rows.into_iter().map(|(_, t)| t).collect()
+}
+
+/// CamCraftLabs#384: SolidCraft shows about three rows of the summary table and scrolls the
+/// rest, so the score is its first row, then the status; a status from the listener alone
+/// leaves the score where it is.
+#[test]
+fn the_score_is_the_first_row_of_the_summary() {
+    let s = Settings {
+        tool_min_radius: 1.0,
+        directions: machinability::settings::six_axes(),
+        ..Settings::default()
+    };
+    let m = rate(
+        &read("solidcraft/slot_plate.step"),
+        &s,
+        &["Body1".into()],
+        &[],
+    )
+    .expect("rate")
+    .model;
+    let saved = Saved {
+        model: m.clone(),
+        view: View::default(),
+        chosen: None,
+        status: "The design has changed since this rating: press Rate again.".into(),
+    };
+    let rows = summary(&screen(&saved));
+    assert!(rows[0].starts_with("Score "), "{rows:?}");
+    let k = panel::rows_of(&m.rating[0], panel::SCORE_ROWS).len();
+    assert_eq!(rows[..k].join(" "), m.rating[0]);
+    assert_eq!(
+        rows[k..k + 2].join(" "),
+        "The design has changed since this rating: press Rate again."
+    );
+    assert!(rows.iter().any(|r| r.contains("faces")), "{rows:?}");
+    // The listener writes the status rows only, under the score.
+    assert_eq!(summary(&panel::status("ok"))[0], "ok");
+    for (p, _) in panel::status("ok") {
+        let row: usize = p
+            .split('/')
+            .nth(2)
+            .and_then(|r| r.parse().ok())
+            .expect("row");
+        assert!((panel::STATUS_ROW..panel::RATING_ROW).contains(&row), "{p}");
+    }
+    // The longest verdict takes two rows, both above the status, and every row fits.
+    let long = vec![
+        "Score 12 of 100: impossible on 3-axis as designed.".to_string(),
+        "3 setups.".to_string(),
+    ];
+    let mut cells = panel::summary_rows(&long);
+    cells.extend(panel::status("Rated the design as it is now."));
+    let rows = summary(&cells);
+    assert!(rows.iter().all(|r| r.chars().count() <= panel::WIDTH));
+    assert_eq!(
+        rows[..2].join(" "),
+        "Score 12 of 100: impossible on 3-axis as designed."
+    );
+    assert_eq!(rows[2], "Rated the design as it is now.");
+    assert_eq!(rows.last().map(String::as_str), Some("3 setups."));
+    assert!(panel::summary_rows(&[]).is_empty());
+    // `rating_rows` (the Moldability panel's summary) keeps every line under the status.
+    let mut under = panel::status("Checked.");
+    under.extend(panel::rating_rows(&long));
+    assert_eq!(summary(&under)[0], "Checked.");
 }

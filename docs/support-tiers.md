@@ -1,6 +1,6 @@
 # Support tiers (prototype)
 
-The prototype for CamCraftLabs#39 of the support rating that NeoTech/Camcraft#5157 researches and #5162 specifies. If the CamCraft maintainer adopts the idea, the data file and the rules move into CamCraft's site (#5162) and app (#5163). The page is live at https://craftydevs.org/camcraft/labs/support/ (evaluation build; [decision](decisions/88-publishing-ok.md)).
+The prototype for CamCraftLabs#39 of the support rating that NeoTech/Camcraft#5157 researches and #5162 specifies. If the CamCraft maintainer adopts the idea, the data file and the rules move into CamCraft's site (#5162) and app (#5163). The page is live at https://labs.craftydevs.org/support/ (evaluation build; [decision](decisions/88-publishing-ok.md)).
 
 Status, help asks, machines, capabilities and materials (CamCraftLabs#40) are in [support-status.md](support-status.md). A report row now also names the machine type, its capabilities and the materials, and a row with a tier needs at least one material (a tier on one material does not prove another).
 

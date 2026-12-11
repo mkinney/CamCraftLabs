@@ -1,7 +1,7 @@
 {
   "version": 1,
   "note": "Own rule texts for CamCraftLabs#33. The sources are named by book, edition and topic, and by web page (title, publisher, URL); pages holds, in the same order, the printed page of each book, read from the book (CamCraftLabs#164, CamCraftLabs#190), or for a web page the section heading and the date it was read (CamCraftLabs#33 web research pass, docs/decisions/33-machinability-web.md). To change a source: write its printed page into pages, set source_checked to true only after reading the page, and run cargo test -p machinability (docs/machinability.md, Checking the sources). The limits are rules of thumb that a user can change in the settings.",
-  "weights": { "will_fail": 25, "costly": 8, "note": 2, "repeat_factor": 0.25, "repeat_cap": 2.0, "place_factor": 0.05, "place_cap": 0.25, "impossible_score_cap": 39, "material_floor": 0.6 },
+  "weights": { "will_fail": 25, "costly": 8, "note": 2, "repeat_factor": 0.25, "repeat_cap": 2.0, "place_factor": 0.05, "place_cap": 0.25, "impossible_score_cap": 39, "sheet_score_cap": 10, "material_floor": 0.6 },
   "rules": {
     "MACH-SHARP-CORNER": {
       "severity": "will_fail",
@@ -309,6 +309,39 @@
         { "fix": "Cut slower (lower speed and a lighter cut), so that less heat is made at the edge.", "trade_off": "Longer cycle and a higher cost for each part." },
         { "fix": "Use coated carbide tools made for dry cutting of this material.", "trade_off": "Dearer tools; the coating does not carry the chips out of a deep hole." },
         { "fix": "Choose a material that cuts well with the coolant the machine has (for example aluminium or free-cutting brass instead of stainless steel on a dry machine).", "trade_off": "Strength, corrosion or weight of the part change." }
+      ]
+    },
+    "MACH-SHEET-PART": {
+      "severity": "costly",
+      "title": "Bent sheet-metal part",
+      "why": "The part is one thin thickness everywhere, with bends: a sheet-metal part. Milled from a block, nearly all of the block is cut away, the thin flanges chatter, and the bends are slow 3D work. Cut from flat sheet (laser, punch or shear) and bent on a press brake, it takes a few minutes. The score of a sheet part is capped (weights, sheet_score_cap): it is better made another way.",
+      "source": "Own rule: a part of one thin thickness with bends is sheet metal (CamCraftLabs#314)",
+      "source_checked": true,
+      "suggestions": [
+        { "fix": "Make it from flat stock of this thickness: cut the flat pattern (laser, waterjet, punch or shear) and bend it on a press brake.", "trade_off": "A sheet-metal shop or a brake; the flat pattern needs the bend allowance of the material and the bend radius." },
+        { "fix": "If it must be milled (one part, no brake), mill it from a block close to its size, or from a bent or extruded section (angle or channel) and machine only the features.", "trade_off": "Most of the block becomes chips, and the thin walls need light passes and support." }
+      ]
+    },
+    "MACH-CLOSED-FOLD": {
+      "severity": "will_fail",
+      "title": "Closed fold or hem that no tool can enter",
+      "why": "The inside of a fold that comes back on itself (a hem) is a gap closed on one side by the fold. It is narrower than the smallest tool, and a tool as narrow as the gap could not reach its depth either. No end mill can cut it: the fold is made by bending, not by milling.",
+      "source": "Own rule: a gap closed by a fold and narrower than the smallest tool cannot be milled (CamCraftLabs#314)",
+      "source_checked": true,
+      "suggestions": [
+        { "fix": "Make the part from sheet and fold the hem on a press brake.", "trade_off": "A sheet-metal process instead of milling." },
+        { "fix": "For a milled part, fill the gap (a solid lip of the full thickness) or open it to at least the smallest tool's diameter.", "trade_off": "The shape changes: a solid lip is heavier, an open gap is wider." }
+      ]
+    },
+    "MACH-WASTE": {
+      "severity": "costly",
+      "title": "Most of the block becomes chips",
+      "why": "A milled part is cut from a block at least as large as its bounding box. When the part keeps only a small share of that block, nearly all the material is bought and then cut away: a long roughing time, tool wear and chips to clear. The finding compares the part's volume with its bounding box and is raised below 15 %.",
+      "source": "Own rule: the part's share of its stock block (CamCraftLabs#314)",
+      "source_checked": true,
+      "suggestions": [
+        { "fix": "Start from stock nearer the shape: a bar, a tube, an extruded or bent section, or a casting or forging.", "trade_off": "A special stock form or a supplier for it." },
+        { "fix": "Make the part another way: bent from sheet, welded from plates, or split into simpler parts that are joined.", "trade_off": "Another process, and joints or bends that the design must allow." }
       ]
     },
     "MACH-THREAD": {

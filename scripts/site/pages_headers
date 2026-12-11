@@ -1,0 +1,30 @@
+# Cache rules of the Labs site on Cloudflare Pages (CamCraftLabs#338). scripts/site/pages.py copies
+# this file to <stage>/_headers; Pages reads it and does not serve it. The same rules as the
+# DreamHost .htaccess of CamCraftLabs#329 (scripts/site/htaccess). Provenance: our own file, in the
+# _headers form of the Cloudflare Pages documentation (pages/configuration/headers: rules apply in
+# file order, a header set twice is joined with a comma, "! Name" removes what an earlier rule set).
+#
+# Every answer: the browser asks again on each visit (an unchanged file answers 304), so a deploy is
+# seen at once. Pages are covered by this rule, at /tool/ as well as at /tool/page.html.
+/*
+  Cache-Control: no-cache
+
+# CSS, JavaScript and WebAssembly: every link to them carries the file's content hash
+# (`style.css?v=1a2b3c4d5e6f`, scripts/site/versions.py; `versions.py --check` in the build), so a
+# changed file has a new address. They keep a year's cache and are never asked for again.
+/*.css
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.js
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.mjs
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.wasm
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+  Content-Type: application/wasm

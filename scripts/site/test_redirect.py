@@ -1,0 +1,184 @@
+"""Tests of the move from craftydevs.org/camcraft/labs/ to labs.craftydevs.org (CamCraftLabs#338): the
+redirect .htaccess, the redirect check, and the switch in labs-site.yml.
+
+    python3 -I -m unittest discover -s scripts/site -p 'test_*.py'
+
+No outside network: the checks talk to a server on 127.0.0.1. The redirect in a real Apache runs in
+CI (scripts/site/redirect_apache.py, the `site` job), as it needs docker.
+"""
+
+import http.server
+import re
+import sys
+import tempfile
+import threading
+import tomllib
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+sys.path.insert(0, str(HERE))
+
+import redirect_apache  # noqa: E402
+import redirect_check as rc  # noqa: E402
+from test_site import write_site  # noqa: E402
+
+WORKFLOW = ROOT / ".github" / "workflows" / "labs-site.yml"
+NEW = "https://labs.craftydevs.org/"
+
+
+def rule() -> tuple[re.Pattern, str]:
+    """The RedirectMatch of htaccess-redirect: its pattern (Python reads this PCRE as it is) and target."""
+    text = (HERE / "htaccess-redirect").read_text(encoding="utf-8")
+    m = re.search(r'(?m)^RedirectMatch 301 "([^"]+)" "([^"]+)"$', text)
+    if not m:
+        raise AssertionError("htaccess-redirect has no RedirectMatch 301")
+    return re.compile(m.group(1)), m.group(2)
+
+
+def apply(path: str) -> str | None:
+    pattern, target = rule()
+    m = pattern.match(path)
+    return None if m is None else target.replace("$1", m.group(1) or "")
+
+
+class HtaccessTests(unittest.TestCase):
+    def test_every_old_address_goes_to_the_same_path_on_the_new_name(self):
+        for old, new in (
+            ("/camcraft/labs/", NEW),
+            ("/camcraft/labs", NEW),
+            ("/camcraft/labs/machinability/", NEW + "machinability/"),
+            ("/camcraft/labs/machinability/examples/", NEW + "machinability/examples/"),
+            ("/camcraft/labs/machinability/examples/sharp_corner.html", NEW + "machinability/examples/sharp_corner.html"),
+            ("/camcraft/labs/support/", NEW + "support/"),
+            ("/camcraft/labs/nclint-web/app.js", NEW + "nclint-web/app.js"),
+        ):
+            with self.subTest(old=old):
+                self.assertEqual(apply(old), new)
+
+    def test_nothing_outside_the_labs_folder_moves(self):
+        for path in ("/camcraft/status/", "/camcraft/labsx/", "/camcraft/", "/", "/x/camcraft/labs/"):
+            with self.subTest(path=path):
+                self.assertIsNone(apply(path))
+
+    def test_it_is_a_permanent_redirect_only(self):
+        text = (HERE / "htaccess-redirect").read_text(encoding="utf-8")
+        code = [line for line in text.splitlines() if line and not line.startswith("#")]
+        self.assertEqual(code[1:-1], [f'RedirectMatch 301 "{rule()[0].pattern}" "{NEW}$1"'])
+        self.assertNotIn("RewriteRule", text)
+
+    def test_the_apache_test_allows_fileinfo_for_htdocs_only(self):
+        conf = (
+            '<Directory />\n    AllowOverride None\n</Directory>\n'
+            '<Directory "/usr/local/apache2/htdocs">\n    Options Indexes\n    AllowOverride None\n</Directory>\n'
+        )
+        got = redirect_apache.allow_fileinfo(conf)
+        self.assertIn("<Directory />\n    AllowOverride None", got)
+        self.assertIn('htdocs">\n    Options Indexes\n    AllowOverride FileInfo', got)
+        with self.assertRaises(RuntimeError):
+            redirect_apache.allow_fileinfo("<Directory />\n    AllowOverride None\n</Directory>\n")
+
+
+class _Old(http.server.BaseHTTPRequestHandler):
+    """The old host: every /labs/... answers as htaccess-redirect says, unless `broken`."""
+
+    broken = ""
+
+    def do_GET(self):
+        path = self.path
+        if path.startswith("/new/"):
+            self.send_response(404 if self.broken == "new-missing" else 200)
+            self.end_headers()
+            return
+        target = apply(path.replace("/labs", "/camcraft/labs", 1))
+        if target is None:
+            self.send_response(404)
+            self.end_headers()
+            return
+        if self.broken == "302":
+            self.send_response(302)
+        elif self.broken == "root":
+            self.send_response(301)
+            target = NEW
+        else:
+            self.send_response(301)
+        self.send_header("Location", target)
+        self.end_headers()
+
+    def log_message(self, *args):
+        pass
+
+
+class RedirectCheckTests(unittest.TestCase):
+    def setUp(self):
+        _Old.broken = ""
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Old)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+        self.host = f"http://127.0.0.1:{self.server.server_address[1]}"
+        self.paths = [".", "machinability/", "machinability/examples/"]
+
+    def test_moved_passes_and_each_wrong_answer_fails(self):
+        self.assertEqual(rc.moved(self.host + "/labs/", NEW, self.paths), [])
+        for broken in ("302", "root"):
+            with self.subTest(broken=broken):
+                _Old.broken = broken
+                bad = rc.moved(self.host + "/labs/", NEW, self.paths)
+                self.assertEqual(len(bad), 3 if broken == "302" else 2, bad)
+        self.server.shutdown()
+        self.assertEqual(len(rc.moved(self.host + "/labs/", NEW, ["."])), 1)
+
+    def test_live_needs_a_200_for_each_page(self):
+        self.assertEqual(rc.live(self.host + "/new/", self.paths), [])
+        _Old.broken = "new-missing"
+        self.assertEqual(len(rc.live(self.host + "/new/", self.paths)), 3)
+
+    def test_paths_of_a_built_site_and_arguments(self):
+        with tempfile.TemporaryDirectory() as t:
+            site = Path(t)
+            write_site(site)
+            (site / "nclint-web" / "examples").mkdir()
+            (site / "nclint-web" / "examples" / "index.html").write_text("x")
+            self.assertEqual(rc.paths(site), [".", "nclint-web/", "nclint-web/examples/", "r1/"])
+            self.assertEqual(rc.main(["paths", t]), 0)
+        self.assertEqual(rc.main(["moved", "x"]), 2)
+        self.assertEqual(rc.main([]), 2)
+
+
+class SwitchTests(unittest.TestCase):
+    """labs-site.yml: DreamHost gets the site until the owner turns the redirect on, then only the
+    redirect, and only after the new name serves every page."""
+
+    def setUp(self):
+        text = WORKFLOW.read_text(encoding="utf-8")
+        self.code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+        self.deploy = self.code[self.code.index("\n  deploy:"):self.code.index("\n  redirect:")]
+        self.redirect = self.code[self.code.index("\n  redirect:"):]
+
+    def test_the_two_jobs_exclude_each_other_on_one_variable(self):
+        self.assertIn("if: github.ref == 'refs/heads/main' && vars.LABS_PAGES_REDIRECT != 'on'", self.deploy)
+        self.assertIn("if: github.ref == 'refs/heads/main' && vars.LABS_PAGES_REDIRECT == 'on'", self.redirect)
+        self.assertEqual(set(re.findall(r"vars\.([A-Z_]+)", self.code)), {"LABS_PAGES_REDIRECT"})
+
+    def test_the_redirect_goes_up_only_after_the_new_name_answers_and_is_checked_after(self):
+        order = ["redirect_check.py live", 'deploy.sh --rrsync "$DEPLOY_HOST:" redirect', "redirect_check.py moved"]
+        at = [self.redirect.index(s) for s in order]
+        self.assertEqual(at, sorted(at))
+        self.assertIn("environment: labs-site", self.redirect)
+        self.assertNotIn("build.sh", self.redirect)
+
+    def test_the_paths_cover_every_web_tool_and_the_examples(self):
+        m = re.search(r'PATHS: "([^"]+)"', self.redirect)
+        self.assertTrue(m)
+        paths = m.group(1).split()
+        reg = tomllib.loads((HERE / "tools.toml").read_text(encoding="utf-8"))
+        want = {".", "machinability/examples/"} | {t["id"] + "/" for t in reg["tool"] if t.get("web")}
+        self.assertEqual(set(paths), want)
+        self.assertIn("SITE_URL: https://craftydevs.org/camcraft/labs/", self.redirect)
+        self.assertIn(f"LABS_URL: {NEW}", self.redirect)
+
+
+if __name__ == "__main__":
+    unittest.main()

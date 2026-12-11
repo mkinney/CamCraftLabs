@@ -2,9 +2,11 @@
 
 Provenance: our own script over the public curl tool.
 
-    python3 -I scripts/site/smoke.py BASE_URL SITE_DIR ITEM...
+    python3 -I scripts/site/smoke.py [--follow] BASE_URL SITE_DIR ITEM...
 
-BASE_URL is the public address of the labs folder. For each ITEM ("index" or a tool folder) the
+BASE_URL is the public address of the labs folder. --follow (Cloudflare Pages, CamCraftLabs#338):
+follow redirects and judge the last answer, as Pages sends `x.html` on to `x` and `x/index.html` to
+`x/` (Pages documentation, pages/configuration/serving-pages, "Route matching"). For each ITEM ("index" or a tool folder) the
 script asks `curl` for each file that the item deploys and for the folder page. Each answer must be
 HTTP 200 with the content type of the file: `application/wasm` for `.wasm`, and so on. A `.wasm`
 must also be byte for byte the built file (CamCraftLabs#328: a page must never run an older checker
@@ -90,12 +92,14 @@ def seconds_for(size: int) -> int:
     return 60 + size // 1_000_000
 
 
-def fetch(url: str, out: str = "/dev/null", seconds: int = 60, head: str = "/dev/null") -> tuple[str, str]:
+def fetch(url: str, out: str = "/dev/null", seconds: int = 60, head: str = "/dev/null", follow: bool = False) -> tuple[str, str]:
     """(status, content type) from curl, the body written to OUT and the headers to HEAD; ("000", "")
-    when curl fails. The request asks every cache on the way for a fresh answer."""
+    when curl fails. The request asks every cache on the way for a fresh answer. FOLLOW: follow
+    redirects (at most 5); status and type are then those of the last answer."""
     r = subprocess.run(
         [
             "curl", "-sS", "--max-time", str(seconds), "--retry", "2", "--retry-delay", "3",
+            *(["-L", "--max-redirs", "5"] if follow else []),
             "-H", "Cache-Control: no-cache", "-o", out, "-D", head, "-w", "%{http_code} %{content_type}",
             "--url", url,
         ],
@@ -110,7 +114,7 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def check(base: str, site: Path, items: list[str]) -> list[str]:
+def check(base: str, site: Path, items: list[str], follow: bool = False) -> list[str]:
     bad = []
     base = base.rstrip("/") + "/"
     with tempfile.TemporaryDirectory() as tmp:
@@ -125,7 +129,7 @@ def check(base: str, site: Path, items: list[str]) -> list[str]:
                 head.unlink(missing_ok=True)
                 local = built_file(site, path)
                 seconds = seconds_for(local.stat().st_size if local.is_file() else 0)
-                status, ctype = fetch(url, str(body) if compare else "/dev/null", seconds, str(head))
+                status, ctype = fetch(url, str(body) if compare else "/dev/null", seconds, str(head), follow)
                 want = expected(path)
                 ok = status == "200"
                 if ok and want:
@@ -148,16 +152,20 @@ def check(base: str, site: Path, items: list[str]) -> list[str]:
 
 
 def main() -> int:
-    if len(sys.argv) < 4:
+    args = sys.argv[1:]
+    follow = args[:1] == ["--follow"]
+    if follow:
+        args = args[1:]
+    if len(args) < 3:
         print(__doc__, file=sys.stderr)
         return 2
-    site = Path(sys.argv[2])
-    items = sys.argv[3:]
+    site = Path(args[1])
+    items = args[2:]
     for item in items:
         if item != "index" and not (site / item).is_dir():
             print(f"smoke: {site} has no folder '{item}'", file=sys.stderr)
             return 2
-    bad = check(sys.argv[1], site, items)
+    bad = check(args[0], site, items, follow)
     for b in bad:
         print(f"smoke: {b}", file=sys.stderr)
     return 1 if bad else 0
