@@ -85,14 +85,21 @@ fn shade(c: (u8, u8, u8), f: f64) -> String {
 /// The close-up SVG of finding `i` of `a` (an empty string when there is no such finding).
 /// `mesh` is `Mesh::from_brep` of the analyzed part.
 pub fn svg(mesh: &Mesh, a: &Analysis, i: usize) -> String {
-    let Some(f) = a.report.findings.get(i) else {
+    of_places(mesh, a, &[i], i + 1)
+}
+
+/// The close-up SVG of one problem found in several places (CamCraftLabs#263): the faces of all
+/// the findings `places` (indexes in `a.report.findings`), labelled as card `number`. The first
+/// place gives the rule and the colour; an empty string when it is not a finding of `a`.
+pub fn of_places(mesh: &Mesh, a: &Analysis, places: &[usize], number: usize) -> String {
+    let Some(f) = places.first().and_then(|&i| a.report.findings.get(i)) else {
         return String::new();
     };
-    let faces: BTreeSet<usize> = a
-        .marks
-        .get(i)
-        .map(|m| m.faces.iter().copied().collect())
-        .unwrap_or_default();
+    let faces: BTreeSet<usize> = places
+        .iter()
+        .filter_map(|&i| a.marks.get(i))
+        .flat_map(|m| m.faces.iter().copied())
+        .collect();
     let view = if faces.is_empty() {
         View::Iso
     } else {
@@ -125,7 +132,7 @@ pub fn svg(mesh: &Mesh, a: &Analysis, i: usize) -> String {
 
     let label = esc(&format!(
         "Close-up of finding {}: {} ({} face(s) marked, {:?} view)",
-        i + 1,
+        number,
         f.rule_id,
         faces.len(),
         view

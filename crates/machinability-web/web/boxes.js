@@ -5,12 +5,17 @@
 // designed". The stock size is drawn the same way. Each box has a toggle button, on when the box
 // is first set. The part is measured as it lies in the file; the MACH-TRAVEL and MACH-STOCK checks
 // also try the part turned, so an axis can be marked while the part fits when turned.
+// MACH-NEAR-TRAVEL (CamCraftLabs#278): an envelope axis that the part uses past the rule's threshold
+// is drawn in the costly colour, and its label gives the share. When the rule turned the part a
+// quarter turn on the table, the envelope box is drawn turned the same way (nearAxes, boxSize).
 
 export const AXES = ["X", "Y", "Z"];
 export const NAMES = { envelope: "Envelope", stock: "Stock" };
 // Colours of the box lines: "cannot be made as designed" and the chosen finding (view.js COLOURS).
 const OVER = [0.835, 0.369, 0.0];
 const CHOSEN = [0.941, 0.894, 0.259];
+// The costly colour (view.js COLOURS, envelope.js COSTLY): an axis MACH-NEAR-TRAVEL marks as tight.
+export const TIGHT = [0.902, 0.624, 0.0];
 
 // 13.25, 7.5, 14: at most 2 decimals, no trailing zeros.
 export const short = (x) => String(Number(x.toFixed(2)));
@@ -41,11 +46,44 @@ export function boxEdges(centre, size) {
   return out;
 }
 
-// The label text of one axis of a box.
-export function labelText(name, axis, size, part) {
-  const head = name === "stock" ? `Stock ${AXES[axis]}` : AXES[axis];
-  const over = part[axis] > size[axis] + 1e-6 ? `, part ${short(part[axis])}` : "";
-  return `${head} ${short(size[axis])} mm${over}`;
+// The label text of one axis (`axis`, an axis of the file) of a box. `near`: nearAxes() for the
+// envelope, or null. With it the head names the machine axis that lies along the file axis, and a
+// tight axis gives what the rule measured on it: the part on X and Y; on Z the part, the
+// workholding and the tool together, since the share counts all three.
+export function labelText(name, axis, size, part, near = null) {
+  const m = near ? near.axis[axis] : axis;
+  const head = name === "stock" ? `Stock ${AXES[axis]}` : AXES[m];
+  const pct = () => `${Math.round(near.share[axis] * 100)}%`;
+  let tail = "";
+  if (part[axis] > size[axis] + 1e-6) tail = `, part ${short(part[axis])}`;
+  else if (near?.tight[axis] && m === 2) tail = `, part ${short(part[axis])} + workholding + tool = ${short(near.used[axis])} (${pct()})`;
+  else if (near?.tight[axis]) tail = `, part ${short(near.used[axis])} (${pct()})`;
+  return `${head} ${short(size[axis])} mm${tail}`;
+}
+
+// The analysis's MACH-NEAR-TRAVEL envelope (src/near.rs) on the axes of the file, or null without
+// one: per file axis, the machine axis along it (`axis`), the travel (`size`), whether it is tight,
+// its share and what the share measured (`used`: the part, or on Z part + workholding + tool).
+// When the rule turned the part a quarter turn, machine X lies along the file's Y: the envelope
+// box is then drawn turned around the part, so that every share sits next to its own travel.
+export function nearAxes(envelope) {
+  if (!envelope) return null;
+  const axis = envelope.turned ? [1, 0, 2] : [0, 1, 2];
+  return {
+    turned: Boolean(envelope.turned),
+    axis,
+    size: axis.map((m) => envelope.travel[m]),
+    tight: axis.map((m) => Boolean(envelope.tight[m])),
+    share: axis.map((m) => envelope.share[m]),
+    used: axis.map((m) => (m === 2 ? envelope.z_used : envelope.part[m])),
+  };
+}
+
+// The box size of `name` on the file's axes: the envelope turned with the part when the rule
+// turned it (nearAxes), any other box as given.
+export function boxSize(name, size, near) {
+  if (!size) return null;
+  return name === "envelope" && near?.turned ? [size[1], size[0], size[2]] : size;
 }
 
 const VS = `
@@ -89,6 +127,7 @@ export function createBoxes(gl, canvas, ui, onChange) {
   const boxes = { envelope: null, stock: null }; // {size, shown} or null
   let part = { centre: [0, 0, 0], size: [0, 0, 0] };
   let chosen = null; // the box of the chosen finding
+  let near = null; // {tight, share} of the envelope (nearAxes) or null
 
   for (const name of Object.keys(NAMES)) {
     ui[name]?.addEventListener("click", () => {
@@ -115,9 +154,10 @@ export function createBoxes(gl, canvas, ui, onChange) {
   // The part's bounding box, and the box sizes in mm ([x, y, z] or null). A box keeps its toggle
   // while it stays set; a box that is newly set is shown.
   function set(lo, hi, sizes) {
+    near = sizes.near ?? null;
     part = { centre: lo.map((x, k) => (x + hi[k]) / 2), size: lo.map((x, k) => hi[k] - x) };
     for (const name of Object.keys(boxes)) {
-      const size = sizes[name] ?? null;
+      const size = boxSize(name, sizes[name] ?? null, near);
       boxes[name] = size ? { size, shown: boxes[name]?.shown ?? true } : null;
     }
     if (chosen && !boxes[chosen]) chosen = null;
@@ -127,7 +167,7 @@ export function createBoxes(gl, canvas, ui, onChange) {
   // The box of a finding's rule (MACH-TRAVEL: the envelope, MACH-STOCK: the stock) is shown and
   // marked; any other rule (or none) drops the mark.
   function choose(rule) {
-    chosen = { "MACH-TRAVEL": "envelope", "MACH-STOCK": "stock" }[rule] ?? null;
+    chosen = { "MACH-TRAVEL": "envelope", "MACH-NEAR-TRAVEL": "envelope", "MACH-STOCK": "stock" }[rule] ?? null;
     if (chosen && boxes[chosen]) boxes[chosen].shown = true;
     update();
   }
@@ -156,11 +196,14 @@ export function createBoxes(gl, canvas, ui, onChange) {
     const col = [];
     const labels = [];
     const over = [];
+    const tightAxes = [];
     for (const [name, box] of shownBoxes()) {
       const o = overAxes(part.size, box.size);
       o.forEach((x, k) => x && over.push(`${name}:${AXES[k]}`));
+      const tight = [0, 1, 2].map((k) => name === "envelope" && Boolean(near?.tight[k]) && !o[k]);
+      tight.forEach((x, k) => x && tightAxes.push(AXES[near.axis[k]]));
       for (const e of boxEdges(part.centre, box.size)) {
-        const c = o[e.axis] ? OVER : chosen === name ? CHOSEN : base[name];
+        const c = o[e.axis] ? OVER : tight[e.axis] ? TIGHT : chosen === name ? CHOSEN : base[name];
         pos.push(...e.a, ...e.b);
         col.push(...c, ...c);
       }
@@ -171,7 +214,9 @@ export function createBoxes(gl, canvas, ui, onChange) {
         [hi[0], part.centre[1], lo[2]],
         [lo[0], lo[1], part.centre[2]],
       ];
-      mids.forEach((p, k) => labels.push({ at: project(mvp, p, w, h), text: labelText(name, k, box.size, part.size), over: o[k], name }));
+      mids.forEach((p, k) =>
+        labels.push({ at: project(mvp, p, w, h), text: labelText(name, k, box.size, part.size, name === "envelope" ? near : null), over: o[k], tight: tight[k], name }),
+      );
     }
     const count = pos.length / 3;
     if (count) {
@@ -195,7 +240,7 @@ export function createBoxes(gl, canvas, ui, onChange) {
           .filter((l) => l.at)
           .map((l) => {
             const s = document.createElement("span");
-            s.className = `box-label ${l.name}${l.over ? " over" : ""}`;
+            s.className = `box-label ${l.name}${l.over ? " over" : l.tight ? " tight" : ""}`;
             s.textContent = l.text;
             s.style.left = `${l.at[0].toFixed(1)}px`;
             s.style.top = `${l.at[1].toFixed(1)}px`;
@@ -207,6 +252,7 @@ export function createBoxes(gl, canvas, ui, onChange) {
     canvas.dataset.boxes = shownBoxes().map(([n]) => n).join(" ");
     canvas.dataset.boxLines = String(count);
     canvas.dataset.boxOver = over.join(" ");
+    canvas.dataset.boxTight = tightAxes.join(" ");
     canvas.dataset.boxChosen = chosen && boxes[chosen]?.shown ? chosen : "";
   }
 

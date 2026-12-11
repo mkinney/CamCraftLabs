@@ -4,7 +4,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { KINDS, buildCards, counts, faceKinds, fixPicks, step } from "./list.js";
+import { KINDS, buildCards, cardWhat, counts, faceKinds, fixPicks, placeText, step } from "./list.js";
 
 const f = (severity, extra = {}) => ({ rule_id: "MACH-X", severity, what: "w", why: { text: "y" }, ...extra });
 const m = (...faces) => ({ faces });
@@ -15,6 +15,19 @@ test("one card for each finding without a group", () => {
   assert.deepEqual(cards.map((c) => c.kind), ["costly", "note", "costly"]);
   assert.deepEqual(cards.map((c) => c.faces), [[1], [2], [3, 4]]);
   assert.deepEqual(counts(cards), { unsafe: 0, will_fail: 0, costly: 2, note: 1 });
+});
+
+test("a group card says its title and count; each place says where it is (#263)", () => {
+  const corner = (n) =>
+    f("will_fail", { rule_id: "MACH-SHARP-CORNER", what: `Sharp inside corner: edge ${n}`, location: { detail: `faces ${n} and ${n + 1}` } });
+  const cards = buildCards([corner(1), corner(3), corner(5)], [{ faces: [1, 2], group: 0 }, { faces: [3, 4], group: 0 }, { faces: [5, 6], group: 0 }]);
+  assert.equal(cards.length, 1);
+  assert.equal(cardWhat(cards[0]), "Sharp inside corner: 3 places");
+  assert.equal(placeText(cards[0].first), "faces 1 and 2: edge 1");
+  const one = buildCards([corner(7)], [m(7, 8)]);
+  assert.equal(cardWhat(one[0]), "Sharp inside corner: edge 7");
+  assert.equal(placeText(f("note", { what: "no title" })), "");
+  assert.equal(placeText(f("note", { what: "T: only what" })), "only what");
 });
 
 test("findings with one group id make one card with every place and every face", () => {

@@ -4,6 +4,7 @@
 //! machine list and file names are CamCraft's assets/machines (Apache-2.0), see
 //! docs/decisions/276-machine-travel.md.
 
+use crate::coolant::Coolant;
 use serde::{Deserialize, Serialize};
 
 const MACHINES_JSON: &str = include_str!("../../../data/machinability/machines.json");
@@ -39,6 +40,19 @@ pub struct Machine {
     pub camcraft_check: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
+    /// The coolant the machine comes with, only where the maker's data says it (CamCraftLabs#290);
+    /// a pick of the machine fills the coolant setting with it. None: the setting is left as chosen.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub coolant: Option<Coolant>,
+    /// Where `coolant` comes from.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub coolant_source: Option<String>,
+}
+
+/// The coolant of the settings: the one the user gave, else the picked machine's when its data
+/// names one, else the default (flood).
+pub fn coolant_for(machine: Option<Coolant>, given: Option<Coolant>) -> Coolant {
+    given.or(machine).unwrap_or_default()
 }
 
 /// A CamCraft machine file that is not in the list, and why.
@@ -140,6 +154,38 @@ pub fn line(m: &Machine) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_given_coolant_wins_then_the_machine_then_flood() {
+        assert_eq!(coolant_for(None, None), Coolant::Flood);
+        assert_eq!(coolant_for(Some(Coolant::Mist), None), Coolant::Mist);
+        assert_eq!(
+            coolant_for(Some(Coolant::Mist), Some(Coolant::Dry)),
+            Coolant::Dry
+        );
+        assert_eq!(coolant_for(None, Some(Coolant::Air)), Coolant::Air);
+    }
+
+    #[test]
+    fn a_machine_reads_its_coolant_when_the_data_gives_one() {
+        let j = r#"{"id":"x","maker":"M","model":"X","kind":"mill","travel_mm":[1,2,3],"units":"mm","published":"1 x 2 x 3 mm","source":"s","read":"2026-12-11","coolant":"mist","coolant_source":"the maker's page"}"#;
+        let m: Machine = serde_json::from_str(j).expect("machine");
+        assert_eq!(m.coolant, Some(Coolant::Mist));
+        let out = serde_json::to_value(&m).expect("json");
+        assert_eq!(out["coolant"], "mist");
+        let plain: Machine = serde_json::from_str(&j.replace(
+            r#","coolant":"mist","coolant_source":"the maker's page""#,
+            "",
+        ))
+        .expect("machine");
+        assert_eq!(plain.coolant, None);
+        assert!(
+            serde_json::to_value(&plain)
+                .expect("json")
+                .get("coolant")
+                .is_none()
+        );
+    }
 
     #[test]
     fn short_lengths() {

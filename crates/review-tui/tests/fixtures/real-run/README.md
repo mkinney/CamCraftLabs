@@ -44,7 +44,22 @@ started, also when a step fails. A PR whose log has no
 at the head the containers came up at (pushed during the run). It copies only
 this run's cards (`pr-N/<head>`), never an earlier run's card left in
 `<out-dir>`, and runs the test with `REAL_RUN_REQUIRE_CARDS=1`, so an empty
-set fails. Steps 1 and 5 and the commit stay with you; for step 5, look at the
+set fails. A card already here at the same head is replaced, not merged into,
+and `<out-dir>/cards/pr-N` is removed before PR N is recorded.
+
+When another run's `labs-clcheck-*` set is on the docker host, give this run
+a set of its own instead of waiting:
+
+```sh
+REAL_RUN_SUFFIX=-r184 bash crates/review-tui/scripts/record-real-run.sh - <scratch-clone> <out-dir> 6381
+```
+
+The containers and the volume then end in `-r184`, the run writes a copy of
+the cases file that names them (`<out-dir>/work/cases-r184.toml`) and points
+`RECORD_CLCHECK_CASES` at it, and `down` removes only that set. The suffix
+may have only a to z, 0 to 9 and `-`.
+
+Steps 1 and 5 and the commit stay with you; for step 5, look at the
 copied cards: `review-tui crates/review-tui/tests/fixtures/real-run`. A session
 that runs it needs permission for that one command (it calls docker, gh, cargo
 and record-set.sh).
@@ -86,11 +101,15 @@ and record-set.sh).
 6. Copy the cards here and run the test:
 
    ```sh
+   mkdir -p crates/review-tui/tests/fixtures/real-run/pr-<N>
    cp -R <out-dir>/cards/pr-<N>/<head> crates/review-tui/tests/fixtures/real-run/pr-<N>/
    REAL_RUN_REQUIRE_CARDS=1 cargo test -p review-tui --test real_run -- --nocapture
    ```
 
-   Copy only the cards of this run (a fresh `<out-dir>` is simplest).
+   The `mkdir` matters: without `pr-<N>` there, `cp` makes `pr-<N>` the
+   copy itself, the card lands at `pr-<N>/card.json`, and `review-tui` skips
+   it (it reads `pr-*/<head>/card.json`). Copy only the cards of this run (a
+   fresh `<out-dir>` is simplest).
    Commit only `card.json`, its diffs and its `plots/` and `images/` PNGs;
    nothing of `<out-dir>/work`. With `REAL_RUN_REQUIRE_CARDS=1` the test fails
    when the folder has no card; `--nocapture` shows how many it accepted.
@@ -98,9 +117,10 @@ and record-set.sh).
 Several runs on one docker host: the container names are fixed in
 `containers.sh` and in the `[harness]` table of `cases.toml`. To see whether
 another run is up: `docker ps -a --filter name=labs-clcheck`. If it is, wait
-for it, or use a copy of both with other names (the two containers and the
-volume `labs-clcheck-w`) and point `RECORD_CLCHECK_CASES` at the copied cases
-file.
+for it, or give this run its own set: `REAL_RUN_SUFFIX` above, or by hand
+`CLCHECK_SUFFIX=<s> pilot/clcheck/containers.sh up|down ...` (containers and
+volume end in `<s>`) with a copy of `cases.toml` whose `[harness]` names
+`labs-clcheck-ocl<s>` and `labs-clcheck-cam<s>` in `RECORD_CLCHECK_CASES`.
 
 ## The look in the terminals
 

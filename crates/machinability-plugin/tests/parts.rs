@@ -36,13 +36,28 @@ fn parts() -> Vec<String> {
     names
 }
 
+/// The default settings, but the six sides for loft_overhang: from the top only, the coarse
+/// stored OpenCascade mesh of its face 7 makes the CLI call part of that face unreachable (see
+/// loft_overhang_from_the_top_differs_only_by_the_coarse_stored_mesh_of_face_7 in
+/// crates/machinability-web/tests/parts.rs).
+fn settings(name: &str) -> Settings {
+    if name == "loft_overhang" {
+        Settings {
+            directions: machinability::settings::six_axes(),
+            ..Settings::default()
+        }
+    } else {
+        Settings::default()
+    }
+}
+
 /// What the plugin's reply and the CLI must agree on.
 fn key(rules: &Value, setups: &Value, dirs: &Value, score: f64, verdict: &Value) -> String {
     format!("{rules} setups {setups} {dirs} score {score:.6} {verdict}")
 }
 
 fn plugin_key(step: &str, name: &str) -> String {
-    let r = match machinability_plugin::rate(step, &Settings::default(), &[name.into()], &[]) {
+    let r = match machinability_plugin::rate(step, &settings(name), &[name.into()], &[]) {
         Ok(r) => r,
         Err(e) => return format!("error: {e}"),
     };
@@ -58,7 +73,7 @@ fn plugin_key(step: &str, name: &str) -> String {
 
 fn cli_key(brep_json: &str, name: &str) -> String {
     let b = Brep::from_json(brep_json).expect("brep json");
-    let a = analyze(name, &b, &Settings::default()).expect("analysis");
+    let a = analyze(name, &b, &settings(name)).expect("analysis");
     let mut rules: BTreeMap<String, u64> = BTreeMap::new();
     for f in &a.report.findings {
         *rules.entry(f.rule_id.clone()).or_default() += 1;
@@ -106,10 +121,16 @@ fn every_part_gives_the_cli_findings() {
 #[test]
 fn the_reply_counts_match_expected_json() {
     let exp = expected();
+    // expected.json is made with the six sides allowed (its note; the default is the top only,
+    // CamCraftLabs#261).
+    let six = Settings {
+        directions: machinability::settings::six_axes(),
+        ..Settings::default()
+    };
     for p in parts() {
         let r = machinability_plugin::rate(
             &read(&format!("parts/{p}.step")),
-            &Settings::default(),
+            &six,
             std::slice::from_ref(&p),
             &[],
         )

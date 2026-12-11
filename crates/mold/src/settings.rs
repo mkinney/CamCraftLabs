@@ -19,6 +19,14 @@ pub struct Settings {
     pub texture_faces: Vec<usize>,
     /// Spacing of the surface sample points in mm; the check widens it on large parts.
     pub spacing: f64,
+    /// A process id of data/mold/processes.json: `injection` (default) or a gravity casting
+    /// process (CamCraftLabs#235), whose material is a metal.
+    #[serde(default = "injection")]
+    pub process: String,
+}
+
+fn injection() -> String {
+    "injection".into()
 }
 
 impl Default for Settings {
@@ -30,8 +38,29 @@ impl Default for Settings {
             texture_depth: None,
             texture_faces: Vec::new(),
             spacing: 1.0,
+            process: injection(),
         }
     }
+}
+
+/// Reads `--process` and `--material` together: the process id, and the material checked
+/// against it (a plastic for injection, a metal the casting process takes).
+pub fn process_and_material(
+    process: Option<&str>,
+    material: Option<&str>,
+) -> Result<(String, String), String> {
+    let p = process.unwrap_or("injection").trim().to_ascii_lowercase();
+    if p == "injection" {
+        let m = material.unwrap_or(crate::material::DEFAULT);
+        let (id, _) = crate::material::lookup(m)?;
+        return Ok((p, id));
+    }
+    let m = material.ok_or(format!(
+        "process {p}: give the metal with --material (one of {})",
+        crate::cast::metals(&p)?.join(", ")
+    ))?;
+    let (id, _) = crate::cast::metal(&p, m)?;
+    Ok((p, id))
 }
 
 impl Settings {
@@ -105,9 +134,16 @@ pub fn parse_texture(text: &str) -> Result<(f64, Vec<usize>), String> {
     Ok((depth, faces))
 }
 
-/// `+Z`, `-X` ... or the three components for another direction.
+/// `+Z`, `-X` ... or the three components for another direction. Kept here: machinability's
+/// `label` names the sides in plain words (`top`, `front`) since CamCraftLabs#261, and a pull
+/// direction is an axis.
 pub fn label(d: V) -> String {
-    machinability::settings::label(d)
+    for (k, name) in ["X", "Y", "Z"].iter().enumerate() {
+        if d[k].abs() > 0.9999 {
+            return format!("{}{name}", if d[k] > 0.0 { '+' } else { '-' });
+        }
+    }
+    format!("({:.2}, {:.2}, {:.2})", d[0], d[1], d[2])
 }
 
 /// Height of a point along the pull.

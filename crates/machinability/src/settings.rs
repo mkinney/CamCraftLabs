@@ -30,12 +30,48 @@ pub struct Settings {
     /// Work material, an id of data/machinability/materials.json (default aluminum-6061).
     #[serde(default = "default_material")]
     pub material: String,
+    /// The coolant that the machine delivers (default flood); MACH-COOLANT compares it with the
+    /// material's need (CamCraftLabs#290).
+    #[serde(default)]
+    pub coolant: crate::coolant::Coolant,
     /// Least depth of part that a vise must grip, in mm (MACH-THIN-PART, MACH-CLAMP).
     #[serde(default = "default_grip")]
     pub min_grip: f64,
     /// Threads of the part. A STEP file has no thread data, so the user names them.
     #[serde(default)]
     pub threads: Vec<ThreadSpec>,
+    /// Height of the vise or fixture under the part, in mm (MACH-NEAR-TRAVEL, Z room). None:
+    /// the default for the machine's Z travel (`z_default`).
+    #[serde(default)]
+    pub workholding_height: Option<f64>,
+    /// Length of the longest tool with its holder below the spindle, in mm (MACH-NEAR-TRAVEL).
+    /// None: the default for the machine's Z travel (`z_default`).
+    #[serde(default)]
+    pub tool_length: Option<f64>,
+}
+
+/// Round planning values, not the size of any vise or tool: no book in the library prints a
+/// typical one (docs/decisions/278-near-travel.md). The user sets their own.
+pub const DEFAULT_WORKHOLDING: f64 = 100.0;
+pub const DEFAULT_TOOL_LENGTH: f64 = 100.0;
+/// On a short Z travel the default vise and the default tool each take at most this share of
+/// it, so that the two defaults alone never use more than half of Z (a router with 150 mm of Z
+/// has no room for a 100 mm vise and a 100 mm tool; decision 278).
+pub const DEFAULT_Z_SHARE: f64 = 0.25;
+
+/// The default vise height or tool length on a machine with `z_travel` mm of Z: `full`, but at
+/// most `DEFAULT_Z_SHARE` of the travel.
+pub fn z_default(full: f64, z_travel: f64) -> f64 {
+    full.min(DEFAULT_Z_SHARE * z_travel)
+}
+
+/// A length setting in mm: a finite number from 0 up to 10 m.
+pub fn length(what: &str, x: f64) -> Result<f64, String> {
+    if x.is_finite() && (0.0..=10_000.0).contains(&x) {
+        Ok(x)
+    } else {
+        Err(format!("{what}: give a number from 0 to 10000 mm"))
+    }
 }
 
 /// One tapped thread: its designation (`M6x1`, `1/4-20 UNC`, `1/8-27 NPT`, `M8x1 LH`), the
@@ -84,11 +120,17 @@ fn default_grip() -> f64 {
     3.0
 }
 
+/// The default smallest tool radius in mm: a 6 mm end mill. Molds and dies use smaller tools;
+/// lower the setting for them.
+pub const DEFAULT_TOOL_MIN_RADIUS: f64 = 3.0;
+
 impl Default for Settings {
     fn default() -> Self {
         Settings {
-            directions: six_axes(),
-            tool_min_radius: 1.0,
+            // A 3-axis mill and one setup (CamCraftLabs#261): the tool comes from the top only.
+            directions: top_only(),
+            // A 6 mm (about 1/4") end mill (CamCraftLabs#261, owner comment 7600927259); was 1.0.
+            tool_min_radius: DEFAULT_TOOL_MIN_RADIUS,
             max_depth_ratio: 4.0,
             min_wall: 1.0,
             max_wall_ratio: 12.0,
@@ -99,12 +141,21 @@ impl Default for Settings {
             stock: None,
             travel: None,
             material: default_material(),
+            coolant: crate::coolant::Coolant::default(),
             min_grip: default_grip(),
             threads: Vec::new(),
+            workholding_height: None,
+            tool_length: None,
         }
     }
 }
 
+/// 3-axis, one setup: the tool comes from the top (+Z) only. The default.
+pub fn top_only() -> Vec<V> {
+    vec![[0.0, 0.0, 1.0]]
+}
+
+/// 3-axis with the part flipped in the vise: any of the 6 sides, one setup each.
 pub fn six_axes() -> Vec<V> {
     vec![
         [0.0, 0.0, 1.0],
@@ -116,13 +167,62 @@ pub fn six_axes() -> Vec<V> {
     ]
 }
 
-/// Reads `6` (the six axis directions), `3axis` (+Z only), `3+2` (the six axes and the
-/// twelve 45 degree directions between them) or a list such as `+z,-x,+y`.
+/// The rotary axis of a 4-axis indexer: A turns the part around X, B around Y.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Rotary {
+    A,
+    B,
+}
+
+/// 4-axis indexing: the directions square to the rotary axis at 45 degree steps, starting from
+/// the top (+Z). With `reclamp` the two ends of the rotary axis are added (the part is
+/// clamped again to reach them, one more setup each).
+pub fn four_axis(axis: Rotary, reclamp: bool) -> Vec<V> {
+    let h = std::f64::consts::FRAC_1_SQRT_2;
+    // (sin, cos) of 0, 45, ... 315 degrees, exact at the axes.
+    let steps = [
+        (0.0, 1.0),
+        (h, h),
+        (1.0, 0.0),
+        (h, -h),
+        (0.0, -1.0),
+        (-h, -h),
+        (-1.0, 0.0),
+        (-h, h),
+    ];
+    // A around X turns +Z towards -Y (front); B around Y turns +Z towards +X (right).
+    let mut v: Vec<V> = steps
+        .iter()
+        .map(|&(s, c)| match axis {
+            Rotary::A => [0.0, -s, c],
+            Rotary::B => [s, 0.0, c],
+        })
+        .collect();
+    if reclamp {
+        let k = if axis == Rotary::A { 0 } else { 1 };
+        for sign in [1.0, -1.0] {
+            let mut d = [0.0; 3];
+            d[k] = sign;
+            v.push(d);
+        }
+    }
+    v
+}
+
+/// Reads a choice of tool directions:
+/// `top` (also `3axis`, the default: +Z only), `6` (also `flip`: the six sides, several setups),
+/// `4axis` (also `4axis-a`; `4axis-b` for a B axis around Y; a `-reclamp` suffix adds the ends of
+/// the rotary axis), `3+2` (the six sides and the twelve 45 degree directions between them),
+/// or a list such as `+z,-x,+y`.
 pub fn parse_directions(text: &str) -> Result<Vec<V>, String> {
     let t = text.trim().to_ascii_lowercase();
     match t.as_str() {
-        "" | "6" | "default" => return Ok(six_axes()),
-        "3axis" | "3-axis" => return Ok(vec![[0.0, 0.0, 1.0]]),
+        "" | "default" | "top" | "3axis" | "3-axis" => return Ok(top_only()),
+        "6" | "flip" | "6sides" => return Ok(six_axes()),
+        "4axis" | "4axis-a" => return Ok(four_axis(Rotary::A, false)),
+        "4axis-b" => return Ok(four_axis(Rotary::B, false)),
+        "4axis-reclamp" | "4axis-a-reclamp" => return Ok(four_axis(Rotary::A, true)),
+        "4axis-b-reclamp" => return Ok(four_axis(Rotary::B, true)),
         "3+2" => {
             let mut v = six_axes();
             for (a, b) in [(0, 1), (0, 2), (1, 2)] {
@@ -169,12 +269,40 @@ pub fn parse_directions(text: &str) -> Result<Vec<V>, String> {
     Ok(out)
 }
 
-/// `+Z`, `-X` ... or the three components for a tilted direction.
+/// The side a direction comes from, in plain words: `top` (+Z), `bottom` (-Z), `front` (-Y),
+/// `back` (+Y), `right` (+X), `left` (-X), as the views of the picture. A direction at 45 degrees
+/// between two sides joins them (`top-front`); any other gives its three components.
 pub fn label(d: V) -> String {
-    for (k, name) in ["X", "Y", "Z"].iter().enumerate() {
-        if d[k].abs() > 0.9999 {
-            return format!("{}{name}", if d[k] > 0.0 { '+' } else { '-' });
+    // Checked in the order Z, Y, X, so that `top-front` reads as people say it.
+    let sides = [
+        (2, "top", "bottom"),
+        (1, "back", "front"),
+        (0, "right", "left"),
+    ];
+    let mut words = Vec::new();
+    let mut size = None;
+    for (k, plus, minus) in sides {
+        if d[k].abs() < 1e-6 {
+            continue;
         }
+        if size.is_some_and(|m: f64| (m - d[k].abs()).abs() > 1e-6) {
+            words.clear();
+            break;
+        }
+        size = Some(d[k].abs());
+        words.push(if d[k] > 0.0 { plus } else { minus });
+    }
+    if (1..=2).contains(&words.len()) {
+        return words.join("-");
     }
     format!("({:.2}, {:.2}, {:.2})", d[0], d[1], d[2])
+}
+
+/// The score line's setups text: `1 setup: top`, `2 setups: top, bottom`.
+pub fn setups_text(names: &[String]) -> String {
+    match names.len() {
+        0 => "0 setups: no tool direction reaches the part".into(),
+        1 => format!("1 setup: {}", names[0]),
+        n => format!("{n} setups: {}", names.join(", ")),
+    }
 }

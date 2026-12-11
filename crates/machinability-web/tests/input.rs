@@ -59,18 +59,24 @@ fn bad_options_are_refused_cleanly() {
 #[test]
 fn options_reach_the_analysis() {
     let text = part("three_setups");
-    let six = answer(&text, "");
+    let six = answer(&text, "{\"directions\":\"6\"}");
     assert_eq!(six["analysis"]["setups"], 3);
-    // From +Z alone the side pockets are out of reach.
-    let top = answer(&text, "{\"directions\":\"3axis\"}");
-    assert_eq!(top["ok"], true);
-    let rules: Vec<&str> = top["analysis"]["report"]["findings"]
-        .as_array()
-        .expect("findings")
-        .iter()
-        .filter_map(|f| f["rule_id"].as_str())
-        .collect();
-    assert!(rules.contains(&"MACH-UNDERCUT"), "{rules:?}");
+    // The default is the top only (CamCraftLabs#261), as "top": the side pockets are out of reach.
+    for options in ["", "{}", "{\"directions\":\"top\"}"] {
+        let top = answer(&text, options);
+        assert_eq!(top["ok"], true);
+        assert_eq!(top["analysis"]["setups_text"], "1 setup: top", "{options}");
+        let rules: Vec<&str> = top["analysis"]["report"]["findings"]
+            .as_array()
+            .expect("findings")
+            .iter()
+            .filter_map(|f| f["rule_id"].as_str())
+            .collect();
+        assert!(rules.contains(&"MACH-UNDERCUT"), "{rules:?}");
+    }
+    // The page's 4-axis choice: the rotary reaches the front pocket.
+    let four = answer(&text, "{\"directions\":\"4axis-a\"}");
+    assert_eq!(four["analysis"]["setups_text"], "2 setups: top, front");
     // A stock block smaller than the part (60 x 40 x 30 mm).
     let small = answer(&text, "{\"stock\":[50,50,50],\"travel\":[500,400,300]}");
     let rules: Vec<&str> = small["analysis"]["report"]["findings"]
@@ -83,6 +89,34 @@ fn options_reach_the_analysis() {
         rules.contains(&"MACH-STOCK") && !rules.contains(&"MACH-TRAVEL"),
         "{rules:?}"
     );
+}
+
+#[test]
+fn the_z_room_settings_reach_the_envelope_and_mach_near_travel() {
+    // three_setups is 60 x 40 x 30 mm; Z: 30 + 20 + 40 = 90 of 100 mm (90 %)
+    let text = part("three_setups");
+    let a = answer(
+        &text,
+        "{\"travel\":[600,400,100],\"workholding_height\":20,\"tool_length\":40}",
+    );
+    assert_eq!(a["ok"], true, "{a}");
+    let e = &a["analysis"]["envelope"];
+    assert_eq!(e["workholding"], 20.0);
+    assert_eq!(e["tool"], 40.0);
+    assert_eq!(e["tight"], serde_json::json!([false, false, true]));
+    let near: Vec<&str> = a["analysis"]["report"]["findings"]
+        .as_array()
+        .expect("findings")
+        .iter()
+        .filter(|f| f["rule_id"] == "MACH-NEAR-TRAVEL")
+        .filter_map(|f| f["what"].as_str())
+        .collect();
+    assert_eq!(near.len(), 1, "{near:?}");
+    assert!(near[0].contains("Z: 90 of 100 mm, 90%"), "{near:?}");
+    // without a travel there is no envelope
+    assert!(answer(&text, "")["analysis"]["envelope"].is_null());
+    assert!(error_of(&text, "{\"tool_length\":-5}").contains("tool length"));
+    assert!(error_of(&text, "{\"workholding_height\":1e9}").contains("vise or fixture height"));
 }
 
 #[test]

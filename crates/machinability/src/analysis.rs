@@ -3,10 +3,15 @@
 use crate::access::{self, Access};
 use crate::brep::Brep;
 use crate::geom::{Mesh, V};
+use crate::groups::{self, Group};
+use crate::near::{self, Envelope};
 use crate::rules::{Hit, Rules, rules};
-use crate::settings::{Settings, label};
-use crate::{angles, corners, holes, material, small, stock, threads, tubes, walls, workhold};
-use findings::{Finding, Report, Severity};
+use crate::settings::{Settings, label, setups_text};
+use crate::{
+    angles, coolant, corners, edges, holes, material, small, stock, summary, threads, tubes, walls,
+    workhold,
+};
+use findings::{Report, Severity};
 use serde::Serialize;
 use std::collections::BTreeMap;
 
@@ -16,12 +21,17 @@ pub struct Mark {
     pub rule_id: String,
     pub faces: Vec<usize>,
     pub at: V,
+    /// The group of the finding: its index in `Analysis::groups`.
+    pub group: usize,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Deduction {
     pub rule_id: String,
+    /// The number of places (findings) of the rule.
     pub count: usize,
+    /// The number of problems (groups) of the rule.
+    pub problems: usize,
     pub points: f64,
 }
 
@@ -32,15 +42,34 @@ pub struct Analysis {
     pub score: f64,
     pub verdict: String,
     pub setups: usize,
+    /// The sides the setups come from, in plain words (`top`, `bottom`, `top-front` ...).
     pub setup_directions: Vec<String>,
+    /// The setups for the score line, for example `2 setups: top, bottom`.
+    pub setups_text: String,
+    /// The titles of the rules that ran (CamCraftLabs#261).
+    pub checks: Vec<String>,
+    /// The plain summary; shown when there are no findings, for example `No problems found: all
+    /// faces reachable in 1 setup (top). Checked: ... Not checked: see the notes below.` With
+    /// findings it starts with `problems`: `2 problems in 73 places. Checked: ...`.
+    pub summary: String,
     pub bbox_size: V,
     pub volume: f64,
     /// The work material (an id of materials.json) and the factor the score was multiplied by.
     pub material: String,
     pub material_factor: f64,
+    /// The machine's coolant of the settings (CamCraftLabs#290).
+    pub coolant: coolant::Coolant,
     pub deductions: Vec<Deduction>,
+    /// The problems and the number of their places, for example "1 problem in 72 places", or
+    /// "no findings" (CamCraftLabs#263).
+    pub problems: String,
     pub report: Report,
     pub marks: Vec<Mark>,
+    /// Findings of one rule with the same measured value, limit and reason, as one problem.
+    pub groups: Vec<Group>,
+    /// The part in the machine travel, when a travel is given (MACH-NEAR-TRAVEL, the envelope
+    /// drawing of the page).
+    pub envelope: Option<Envelope>,
 }
 
 pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String> {
@@ -52,6 +81,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let (mat_id, mat) = material::lookup(&s.material)?;
     let s = &material::apply(s, &mat);
     let (lo, hi) = brep.bbox();
+    let size = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]];
     let middle = [
         (lo[0] + hi[0]) / 2.0,
         (lo[1] + hi[1]) / 2.0,
@@ -76,8 +106,19 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     });
     hits.extend(small_hits);
     hits.extend(holes::check(&rules, brep, s));
-    hits.extend(stock::check(&rules, brep, s));
-    hits.extend(angles::check(&rules, brep));
+    let size_hits = stock::check(&rules, brep, s);
+    let travel_failed = size_hits.iter().any(|h| h.finding.rule_id == "MACH-TRAVEL");
+    hits.extend(size_hits);
+    hits.extend(near::check(&rules, brep, s, travel_failed));
+    let (edge_hits, chamfer_faces) = edges::check(&rules, brep, &acc, &set, s);
+    hits.extend(edge_hits);
+    // A chamfer at an odd angle is MACH-EDGE-ROUND's (a chamfer tool or 3D passes), not also
+    // MACH-ODD-ANGLE's (a tilted face).
+    hits.extend(
+        angles::check(&rules, brep)
+            .into_iter()
+            .filter(|h| !h.faces.iter().all(|f| chamfer_faces.contains(f))),
+    );
     hits.extend(workhold::thin(&rules, brep, s));
     hits.extend(workhold::clamp(&rules, brep, s));
     for t in &s.threads {
@@ -85,22 +126,39 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     }
     let factor = material::factor(&mat, rules.weights.material_floor);
     hits.extend(material::check(&rules, &mat_id, &mat, factor, middle));
+    if s.coolant < mat.coolant.need {
+        let deep = coolant::deep_features(brep, &mesh, &acc, s);
+        hits.extend(coolant::check(
+            &rules, &mat_id, &mat, s.coolant, &deep, middle,
+        ));
+    }
     for h in &mut hits {
         h.finding.location.file = Some(file.to_string());
     }
     hits.sort_by_key(|h| h.finding.severity);
+    let found: Vec<findings::Finding> = hits.iter().map(|h| h.finding.clone()).collect();
+    let (groups, group_of) = groups::group(&found);
     // The material finding explains the factor and takes no points of its own.
+    // The graded points of a group: the sum of its findings' own points (MACH-NEAR-TRAVEL).
+    let graded = |g: &Group| {
+        g.findings
+            .iter()
+            .filter_map(|&i| hits.get(i).and_then(|h| h.points))
+            .fold(None, |a: Option<f64>, p| Some(a.unwrap_or(0.0) + p))
+    };
     let (score, mut deductions) = score(
         &rules,
-        hits.iter()
-            .map(|h| &h.finding)
-            .filter(|f| f.rule_id != MATERIAL),
+        groups
+            .iter()
+            .filter(|g| g.rule_id != MATERIAL)
+            .map(|g| (g, graded(g))),
     );
     let lost = score * (1.0 - factor);
     if lost > 0.0 {
         deductions.push(Deduction {
             rule_id: MATERIAL.into(),
             count: 1,
+            problems: 1,
             points: lost,
         });
     }
@@ -108,15 +166,22 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let impossible = hits
         .iter()
         .any(|h| h.finding.severity == Severity::WillFail);
+    let setup_directions: Vec<String> = set.iter().map(|&k| label(s.directions[k])).collect();
     let marks = hits
         .iter()
-        .map(|h| Mark {
+        .zip(&group_of)
+        .map(|(h, &group)| Mark {
             rule_id: h.finding.rule_id.clone(),
             faces: h.faces.clone(),
             at: h.at,
+            group,
         })
         .collect();
+    let checks = summary::checks(&rules, s);
+    let problems = groups::summary(&groups);
     Ok(Analysis {
+        summary: summary::summary(hits.len(), &problems, &setup_directions, &checks),
+        checks,
         file: file.into(),
         score: if impossible {
             score.min(rules.weights.impossible_score_cap)
@@ -125,14 +190,19 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         },
         verdict: verdict(impossible, score),
         setups: set.len(),
-        setup_directions: set.iter().map(|&k| label(s.directions[k])).collect(),
-        bbox_size: [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]],
+        setups_text: setups_text(&setup_directions),
+        setup_directions,
+        bbox_size: size,
         volume: brep.volume,
         material: mat_id,
         material_factor: factor,
+        coolant: s.coolant,
         deductions,
-        report: Report::new(hits.into_iter().map(|h| h.finding).collect()),
+        problems,
+        report: Report::new(found),
         marks,
+        groups,
+        envelope: near::drawn(size, s, travel_failed),
     })
 }
 
@@ -150,30 +220,40 @@ fn verdict(impossible: bool, score: f64) -> String {
     }
 }
 
-/// 100 minus the weight of each finding by severity; a repeat of the same rule counts a
-/// quarter, and the total of one rule is at most twice its weight.
-fn score<'a>(r: &Rules, findings: impl Iterator<Item = &'a Finding>) -> (f64, Vec<Deduction>) {
+/// 100 minus the points of each rule (`groups::rule_points`): the first problem of a rule
+/// costs its weight by severity, a further problem of the rule a quarter, a further place of
+/// one problem a small share up to a cap; one rule costs at most twice its weight. A group with
+/// its own points (a graded rule, MACH-NEAR-TRAVEL) adds those instead, under the same cap.
+fn score<'a>(
+    r: &Rules,
+    groups: impl Iterator<Item = (&'a Group, Option<f64>)>,
+) -> (f64, Vec<Deduction>) {
     let w = &r.weights;
-    let mut by_rule: BTreeMap<&str, (usize, f64)> = BTreeMap::new();
-    for f in findings {
-        let weight = match f.severity {
-            Severity::Unsafe | Severity::WillFail => w.will_fail,
-            Severity::Costly => w.costly,
-            Severity::Note => w.note,
-        };
-        let e = by_rule.entry(f.rule_id.as_str()).or_insert((0, weight));
-        e.0 += 1;
+    // rule -> (places of each problem, the largest weight, sum of graded points)
+    let mut by_rule: BTreeMap<&str, (Vec<usize>, f64, Option<f64>)> = BTreeMap::new();
+    for (g, own) in groups {
+        let weight = groups::weight(g.severity, w);
+        let e = by_rule
+            .entry(g.rule_id.as_str())
+            .or_insert((Vec::new(), weight, None));
+        e.0.push(g.count);
         e.1 = e.1.max(weight);
+        if let Some(p) = own {
+            e.2 = Some(e.2.unwrap_or(0.0) + p);
+        }
     }
     let mut total = 0.0;
     let mut list = Vec::new();
-    for (id, (n, weight)) in by_rule {
-        let points =
-            (weight * (1.0 + w.repeat_factor * (n as f64 - 1.0))).min(weight * w.repeat_cap);
+    for (id, (places, weight, graded)) in by_rule {
+        let points = match graded {
+            Some(sum) => sum.min(weight * w.repeat_cap),
+            None => groups::rule_points(weight, &places, w),
+        };
         total += points;
         list.push(Deduction {
             rule_id: id.into(),
-            count: n,
+            count: places.iter().sum(),
+            problems: places.len(),
             points,
         });
     }

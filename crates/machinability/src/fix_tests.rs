@@ -9,7 +9,13 @@ fn part(name: &str) -> (Brep, Analysis) {
         env!("CARGO_MANIFEST_DIR")
     );
     let b = reader::load(&path).unwrap_or_else(|e| panic!("{e}"));
-    let a = analyze(name, &b, &Settings::default()).unwrap_or_else(|e| panic!("{e}"));
+    // The six sides, as data/machinability/expected.json: the default is the top only
+    // (CamCraftLabs#261), and slot_plate's thin wall is found only with the sides allowed.
+    let s = Settings {
+        directions: crate::settings::six_axes(),
+        ..Settings::default()
+    };
+    let a = analyze(name, &b, &s).unwrap_or_else(|e| panic!("{e}"));
     (b, a)
 }
 

@@ -331,6 +331,7 @@
       "source": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), the sprue and the sprue gate; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), sprue bushing and nozzle contact",
       "source_checked": true,
       "pages": ["146, 149, 205", "640"],
+      "limits": { "entry_over_orifice_mm": 1.5, "seat_over_nozzle_mm": 1.0, "taper_included_deg": 2.4, "foot_over_wall_mm": 1.0 },
       "suggestions": [
         { "fix": "Cut the seat to the machine's nozzle radius + 1 mm and open the sprue 1-4 deg toward the part.", "trade_off": "A longer sprue to trim." }
       ]
@@ -344,6 +345,7 @@
       "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), Table V-1 runner diameters",
       "source_checked": true,
       "pages": ["97"],
+      "limits": { "pp_pe_3in": 0.062, "pp_pe_6in": 0.093, "pp_pe_10in": 0.125, "ps_3in": 0.093, "ps_6in": 0.109, "ps_10in": 0.125, "abs_3in": 0.093, "abs_6in": 0.109, "abs_10in": 0.156, "turn_growth": 0.2 },
       "suggestions": [
         { "fix": "Size the runner from the table for its length and material.", "trade_off": "A larger runner adds cooling time and scrap." }
       ]
@@ -357,6 +359,7 @@
       "source": "Jones, The Mould Design Guide (Smithers Rapra, 2008), runner and gate design, cold slug wells",
       "source_checked": true,
       "pages": ["349"],
+      "limits": { "length_runner_diameters": 1.0 },
       "suggestions": [
         { "fix": "Extend each runner end by one runner diameter as a well.", "trade_off": "A little more scrap." }
       ]
@@ -365,11 +368,12 @@
       "severity": "costly",
       "title": "Gate in the wrong place or of the wrong size",
       "why": "The gate freezes last and sets the packing; gating into a thin section leaves the thick one unpacked.",
-      "numbers": "Gate into the thickest section (Bryce, Menges); gate depth 40-90 % of that wall, thin end for easy-flowing resins, thick end for stiff ones (Bryce).",
+      "numbers": "Gate into the thickest section (Bryce, Menges); gate depth 40-90 % of that wall, thin end for easy-flowing resins, thick end for stiff ones (Bryce); gate width at least 2 x and up to 10 x the depth; edge-gate land 0.02-0.06 in (0.5-1.5 mm) (Bryce p. 108).",
       "processes": ["injection", "epoxy-tooling"],
-      "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), gate location and gate depth; Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), the sprue gate at the thickest section",
+      "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), gate location, gate depth, width and land; Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), the sprue gate at the thickest section",
       "source_checked": true,
-      "pages": ["28, 107", "205"],
+      "pages": ["28, 107, 108", "205"],
+      "limits": { "depth_easy_ratio": 0.4, "depth_stiff_ratio": 0.9, "width_min_depths": 2.0, "width_max_depths": 10.0, "land_mm": 1.0 },
       "suggestions": [
         { "fix": "Move the gate to the thickest section and size its depth at 40-90 % of that wall.", "trade_off": "The gate mark moves." }
       ]
@@ -383,6 +387,7 @@
       "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), Table V-2 vent depths and the vent land; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), cavity venting, Table 10-10",
       "source_checked": true,
       "pages": ["117", "676-678"],
+      "limits": { "land_mm": 1.016, "width_mm": 3.175, "relief_mm": 0.5588 },
       "suggestions": [
         { "fix": "Cut vents at the last place to fill and at the runner ends, with a relief behind the land.", "trade_off": "Too deep a vent flashes." }
       ]
@@ -391,11 +396,12 @@
       "severity": "costly",
       "title": "Ejection that marks or sticks",
       "why": "Small or badly placed pins pierce the part or leave it stuck.",
-      "numbers": "Pins as large as possible (one 8 mm pin is better than four 4 mm pins), near corners, under bosses, at rib crossings, on the moving half.",
+      "numbers": "Pins as large as possible (one 8 mm pin is better than four 4 mm pins), near corners, under bosses, at rib crossings, on the moving half (Bryce, Dangel); straight pins come from 1.5 to 25 mm (Menges).",
       "processes": ["injection", "gravity-permanent"],
-      "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), ejector pin location and size; Dangel, Injection Molds for Beginners (2nd ed., Hanser, 2020), ejectors",
+      "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), ejector pin location and size; Dangel, Injection Molds for Beginners (2nd ed., Hanser, 2020), ejectors; Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), design and dimensions of ejector pins",
       "source_checked": true,
-      "pages": ["30, 83", "167"],
+      "pages": ["30, 83", "167", "426"],
+      "limits": { "pin_min_mm": 1.5, "pin_max_mm": 25.0 },
       "suggestions": [
         { "fix": "Use fewer, larger pins on strong areas of the part.", "trade_off": "Larger witness marks." }
       ]
@@ -404,11 +410,12 @@
       "severity": "note",
       "title": "Halves not aligned",
       "why": "The halves must register each time the mold closes.",
-      "numbers": "Leader pins and bushings, usually four sets, one offset (Menges); small hand molds use two dowels (Tormach 0.250 in pins; Mini-Jector two diagonal dowels, see machines.json).",
+      "numbers": "Leader pins and bushings, usually four sets, one offset (Menges); placed as close to the mold edge as possible, one offset so the halves go together one way only (Bryce); small hand molds use two dowels (Tormach 0.250 in pins; Mini-Jector two diagonal dowels, see machines.json).",
       "processes": ["injection", "epoxy-tooling", "gravity-permanent", "zamak-gravity", "resin-silicone", "resin-epoxy"],
-      "source": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), alignment of the mold halves",
+      "source": "Menges, Michaeli and Mohren, How to Make Injection Molds (3rd ed., Hanser, 2001), alignment of the mold halves; Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), leader pins and bushings",
       "source_checked": true,
-      "pages": ["476"],
+      "pages": ["476", "138"],
+      "limits": { "dowel_in": 0.25 },
       "suggestions": [
         { "fix": "Add dowels or leader pins, one offset so the mold closes one way only.", "trade_off": "A little more machining." }
       ]
@@ -417,11 +424,12 @@
       "severity": "costly",
       "title": "Too little steel around the cavity",
       "why": "A thin side wall or plate bends under the injection pressure and the mold flashes.",
-      "numbers": "Side walls and floor at least 1.5 x the part depth; waterlines with steel of at least 2 diameters round them (Bryce); support behind the B plate (Bryce); cooling channel 1 diameter from the cavity in tool steel, 1.5 in beryllium copper, channels 3-4 diameters apart (Campo); about 1 in of metal round the cavity on the Morgan press (mHUB).",
+      "numbers": "Side walls and floor at least 1.5 x the part depth; waterlines with steel of at least 2 diameters round them (Bryce); support behind the B plate (Bryce); cooling channel 1 diameter from the cavity in tool steel, 1.5 in beryllium copper, channels 3-4 diameters apart (Campo); about 1 in of metal round the cavity on the Morgan press (mHUB); about 10 mm at least between the cavity and the sprue (Jones).",
       "processes": ["injection", "epoxy-tooling"],
-      "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), cavity side walls and support plates; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), cooling channel location and spacing; mHUB Metals Lab, Morgan Injection Molder G-100T user guide (V1.0, 2017), no printed pages, mold design",
+      "source": "Bryce, Plastic Injection Molding, vol. III Mold Design and Construction Fundamentals (SME, 1998), cavity side walls and support plates; Campo, The Complete Part Design Handbook for Injection Molding of Thermoplastics (Hanser, 2006), cooling channel location and spacing; mHUB Metals Lab, Morgan Injection Molder G-100T user guide (V1.0, 2017), no printed pages, mold design; Jones, The Mould Design Guide (Smithers Rapra, 2008), impression centres",
       "source_checked": true,
-      "pages": ["51, 54", "620", "PDF p. 3"],
+      "pages": ["51, 54", "620", "PDF p. 3", "80"],
+      "limits": { "wall_depth_ratio": 1.5, "sprue_steel_mm": 10.0 },
       "suggestions": [
         { "fix": "Grow the block to 1.5 x the part depth on each side and under the cavity.", "trade_off": "A larger mold that must still fit the machine (MOLD-SIZE)." }
       ]
@@ -435,6 +443,7 @@
       "source": "ASM Handbook vol. 15, Casting (ASM International, 1988), permanent mold casting: draft, ejection; Batesville Products, Design Guide for Aluminum Permanent Mold Casting (2024), draft",
       "source_checked": true,
       "pages": ["PDF pp. 600, 606", "4"],
+      "limits": { "workable_deg": 3.0, "draw_0_125in_deg": 10.0, "draw_0_5in_deg": 7.0, "draw_1in_deg": 5.0, "draw_5in_deg": 3.0, "draw_12in_deg": 2.0 },
       "suggestions": [
         { "fix": "Add the draft of the table for each wall's length of draw.", "trade_off": "Thicker sections at the base of the walls." }
       ]
@@ -448,6 +457,7 @@
       "source": "ASM Handbook vol. 15, Casting (ASM International, 1988), cored holes in permanent mold castings; Batesville Products, Design Guide for Aluminum Permanent Mold Casting (2024), cored holes",
       "source_checked": true,
       "pages": ["PDF pp. 595, 607", "5"],
+      "limits": { "min_dia_in": 0.25, "dia_0_25in_deg": 10.0, "dia_0_5in_deg": 7.0, "dia_1in_deg": 5.0, "dia_2in_deg": 3.0 },
       "suggestions": [
         { "fix": "Make the hole at least 6.4 mm and give it the draft of the table, then machine it to size.", "trade_off": "A machining step." }
       ]
@@ -461,6 +471,7 @@
       "source": "US Navy, Foundry Manual (1958), copy without printed page numbers, draft",
       "source_checked": true,
       "pages": ["PDF p. 28"],
+      "limits": { "in_per_ft": 0.125 },
       "suggestions": [
         { "fix": "Give pattern faces at least 1/8 in per foot of draft.", "trade_off": "The casting tapers." }
       ]
@@ -500,6 +511,7 @@
       "source": "Batesville Products, Design Guide for Aluminum Permanent Mold Casting (2024), fillets and radii; ASM Handbook vol. 15, Casting (ASM International, 1988), mold life and fillets",
       "source_checked": true,
       "pages": ["3", "PDF p. 600"],
+      "limits": { "radius_min_in": 0.03 },
       "suggestions": [
         { "fix": "Round every corner to at least 0.8 mm; machine a sharp corner after casting if it is needed.", "trade_off": "A machining step for sharp corners." }
       ]
@@ -508,12 +520,12 @@
       "severity": "costly",
       "title": "Sprue not tapered or not sized",
       "why": "A straight or oversized sprue draws air in and lets the metal splash; the choke sets the fill time.",
-      "numbers": "Taper narrow at the bottom, at least 0.008 cm per cm (DOE); choke area A = W / (d t c sqrt(2 g H)) with c = 0.88 for a round tapered sprue (Chastain). The 13-19 mm sprue size of the research was not found in the text (OPEN-SPRUE-SIZE).",
+      "numbers": "Taper narrow at the bottom, at least 0.008 cm per cm of sprue length (DOE); most small-foundry castings work with sprues of 1/2-3/4 in (Chastain p. 88); choke area A = W / (d t c sqrt(2 g H)) with c = 0.88 for a round tapered sprue, g = 386 in/s2 and t = W / pour rate (Chastain pp. 88-89); aluminium pour rate in lb/s by the thinnest section: under 0.25 in 1.48 sqrt(W), 0.25-0.4375 in 1.25 sqrt(W), over 0.4375 in 0.698 sqrt(W) (Chastain p. 91; the middle factor is printed .125 there, and Graph 2 on p. 94 reads about 12-13 lb/s at 100 lb, which is 1.25 sqrt(W)). No pour rate for zinc alloys was found.",
       "processes": ["gravity-permanent", "gravity-sand", "gravity-plaster", "zamak-gravity"],
       "source": "Schwam et al., Gating of Permanent Molds for Aluminum Castings (US Department of Energy and Case Western Reserve University, 2004), the sprue; Chastain, Metal Casting: A Sand Casting Manual for the Small Foundry (2004), sprues and choke area",
       "source_checked": true,
-      "pages": ["5", "80, 88-89"],
-      "open": ["OPEN-SPRUE-SIZE"],
+      "pages": ["5", "80, 88-89, 91, 94"],
+      "limits": { "taper_per_length": 0.008, "discharge_round_tapered": 0.88, "gravity_in_s2": 386.0, "small_min_in": 0.5, "small_max_in": 0.75, "al_rate_thin": 1.48, "al_rate_mid": 1.25, "al_rate_thick": 0.698, "al_thin_below_in": 0.25, "al_thick_above_in": 0.4375 },
       "suggestions": [
         { "fix": "Taper the sprue to the choke area computed for the casting weight and pour time.", "trade_off": "A longer pour time with a small choke." }
       ]
@@ -526,7 +538,8 @@
       "processes": ["gravity-permanent", "gravity-sand", "zamak-gravity"],
       "source": "Chastain, Metal Casting: A Sand Casting Manual for the Small Foundry (2004), the sprue well; Schwam et al., Gating of Permanent Molds for Aluminum Castings (US Department of Energy and Case Western Reserve University, 2004), sprue-well",
       "source_checked": true,
-      "pages": ["81", "6"],
+      "pages": ["81, 92", "6"],
+      "limits": { "area_choke_ratio": 5.0, "depth_runner_ratio": 2.0 },
       "suggestions": [
         { "fix": "Add a well under the sprue, 5 choke areas wide and twice the runner deep.", "trade_off": "A little more metal." }
       ]
@@ -540,6 +553,7 @@
       "source": "Chastain, Metal Casting: A Sand Casting Manual for the Small Foundry (2004), pouring basin",
       "source_checked": true,
       "pages": ["79"],
+      "limits": { "pour_over_in3": 90.0, "depth_in": 2.5 },
       "suggestions": [
         { "fix": "Add a flat-bottomed basin at least 64 mm deep over the sprue.", "trade_off": "A taller mold or a separate basin." }
       ]
@@ -548,11 +562,12 @@
       "severity": "costly",
       "title": "Gating ratio",
       "why": "An unpressurized system slows the metal so it folds in less oxide.",
-      "numbers": "Sprue : runner : gate area, unpressurized 1:2:2, 1:2:4, 1:4:4, pressurized 4:8:3 (ASM CDP, Chastain 1:4:4); aluminium permanent mold 1:2:5 with the runner at least 2 x the choke (DOE); Campbell natural 1:1.2:1.4, with a foam filter in the gate 1:1:4.",
+      "numbers": "Sprue : runner : gate area, unpressurized 1:2:2, 1:2:4, 1:4:4, pressurized 4:8:3 (ASM CDP, Chastain 1:4:4); aluminium permanent mold 1:2:5 with the runner at least 2 x the choke (DOE); Campbell natural 1:1.2:1.4, with a foam filter in the gate 1:1:4; the runner 2/3 in the cope and 1/3 in the drag, the gates at the parting and as short as possible (Chastain p. 84).",
       "processes": ["gravity-permanent", "gravity-sand", "zamak-gravity"],
       "source": "ASM International, Casting Design and Performance (2008), pressurized and unpressurized gating; Schwam et al., Gating of Permanent Molds for Aluminum Castings (US Department of Energy and Case Western Reserve University, 2004), ratios; Campbell, Castings Practice: The 10 Rules of Castings (Elsevier Butterworth-Heinemann, 2004), Table 2.1 area ratios; Chastain, Metal Casting: A Sand Casting Manual for the Small Foundry (2004), gating ratios",
       "source_checked": true,
-      "pages": ["76", "13", "24", "78"],
+      "pages": ["76", "13", "24", "78, 84"],
+      "limits": { "permanent_runner_ratio": 2.0, "permanent_gate_ratio": 5.0, "runner_cope_thirds": 2.0 },
       "suggestions": [
         { "fix": "Size runner and gates from the choke by an unpressurized ratio (1:2:5 for aluminium permanent mold).", "trade_off": "Larger runners lower the yield." }
       ]
@@ -561,11 +576,12 @@
       "severity": "note",
       "title": "No runner extension",
       "why": "A short extension past the last ingate traps the first, dirty metal.",
-      "numbers": "A small, squared extension past the last ingate.",
+      "numbers": "A small, squared extension past the last ingate (DOE); a few inches is usually enough, and the end of the runner is vented (Chastain). The tool cuts 2 in, the low end of a few inches.",
       "processes": ["gravity-permanent", "gravity-sand", "zamak-gravity"],
       "source": "Schwam et al., Gating of Permanent Molds for Aluminum Castings (US Department of Energy and Case Western Reserve University, 2004), conclusions on the runner extension; Chastain, Metal Casting: A Sand Casting Manual for the Small Foundry (2004), runner extensions",
       "source_checked": true,
       "pages": ["76", "82"],
+      "limits": { "length_in": 2.0 },
       "suggestions": [
         { "fix": "Extend the runner past the last ingate with a small square end.", "trade_off": "A little more metal." }
       ]
@@ -579,6 +595,7 @@
       "source": "Campbell, Complete Casting Handbook (Butterworth-Heinemann, 2011), feeding rules, modulus; Campbell, Castings Practice: The 10 Rules of Castings (Elsevier Butterworth-Heinemann, 2004), feeder on junctions; Chastain, Metal Casting: A Sand Casting Manual for the Small Foundry (2004), feeding distance",
       "source_checked": true,
       "pages": ["663-664", "132-133", "105"],
+      "limits": { "modulus_ratio": 1.2 },
       "suggestions": [
         { "fix": "Add a feeder of 1.2 x the modulus to each thick section the gate does not feed.", "trade_off": "Lower yield and a feeder to cut off." }
       ]
@@ -618,6 +635,7 @@
       "source": "ASM Handbook vol. 15, Casting (ASM International, 1988), permanent mold design: machining stock; Batesville Products, Design Guide for Aluminum Permanent Mold Casting (2024), machine stock allowance",
       "source_checked": true,
       "pages": ["PDF p. 607", "9"],
+      "limits": { "stock_to_6in": 0.045, "stock_to_12in": 0.06, "stock_to_18in": 0.075, "stock_to_24in": 0.09 },
       "suggestions": [
         { "fix": "Add the machining stock of the table to each face that will be machined.", "trade_off": "More metal to remove." }
       ]
@@ -631,6 +649,7 @@
       "source": "Ammen, The Complete Book of Sand Casting (Tab Books, 1979), nonferrous melting equipment; Thomas, Bronze Casting: A Manual of Techniques (Crowood Press, 1996), smelting bronze",
       "source_checked": true,
       "pages": ["173", "100"],
+      "limits": { "lift_two_people_lb": 100.0 },
       "suggestions": [
         { "fix": "Reduce the feed system, or use a larger crucible within what the crew can lift.", "trade_off": "A smaller feed system may leave shrinkage." }
       ]
@@ -657,6 +676,7 @@
       "source": "Smooth-On, Mold Star 15 SLOW, 16 FAST, 30 technical bulletin, pouring; Smooth-On, Mold Max series technical bulletin, pouring",
       "source_checked": true,
       "pages": ["PDF p. 2", "PDF p. 2"],
+      "limits": { "wall_in": 0.5 },
       "suggestions": [
         { "fix": "Make the mold box 1/2 in larger than the model on every side and above it.", "trade_off": "More silicone." }
       ]
@@ -740,7 +760,6 @@
     "OPEN-PEWTER-MARGIN": { "section10": 7, "needs": "owner", "source_checked": false, "question": "No source gives a safe margin between the pour temperature and the silicone's rating, a pour temperature for the higher-melting pewter alloys, or a life in pours for the silicone. The tool passes only a pour below the rating with no margin, and says that the margin is not known; the owner may set a margin or ask for a test pour." },
     "OPEN-HOBBY-SHRINK": { "section10": 0, "needs": "source", "source_checked": false, "question": "The research gives 1.2 % aluminium shrinkage from The Hobbyist's Guide to Casting Metal p. 127. That page is a ruler drawing whose figures neither the text layer nor OCR reads, so the value is not used; the ASM Handbook and US Navy values (1.3 %, 5/32 in per foot) stand." },
     "OPEN-SOURCES-NOT-USED": { "section10": 8, "needs": "source", "source_checked": false, "question": "Unger (Gastrow, 4th ed.), Olmsted and Davis, Dubois and Pribble, and Beaumont's Runner and Gating Design Handbook (found in the library during the text check, although the research file says it is not there) were not read. They can add pages to the same rules." },
-    "OPEN-SPRUE-SIZE": { "section10": 0, "needs": "source", "source_checked": false, "question": "The research gives 13-19 mm sprues for small castings (CAST-SPRUE, Schwam et al. p. 5 and Chastain p. 80). Neither page holds that number in its text, so it is not used until a page is found." },
     "OPEN-ZA12-RISERS": { "section10": 0, "needs": "source", "source_checked": false, "question": "The research says ZA-12 needs gates and risers like aluminium. The Nathan Trotter sheet and ASM Handbook vol. 15 do not say so; it rests on a web page (RotoMetals) until a book page is found." }
   }
 }

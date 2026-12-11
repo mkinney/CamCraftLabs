@@ -1,5 +1,6 @@
 //! The picture and the page for every test part: one numbered dot for each finding, marked faces
-//! coloured by severity, every view works, and the page lists every finding with its citation.
+//! coloured by severity, every view works, and the page lists every problem with its citation
+//! and every place of a repeated problem (CamCraftLabs#263).
 
 mod common;
 
@@ -26,10 +27,22 @@ fn every_part_has_a_dot_for_each_finding_and_a_page_that_lists_them() {
             assert!(s.contains("<polygon"), "{name} {v}: surface drawn");
         }
         let p = page::html(&b, &a);
+        // One card for each problem (group), with a place line for each finding of a larger group.
         assert_eq!(
-            p.matches(r#"<li class="f""#).count(),
-            n,
-            "{name}: findings in the page"
+            p.matches(r#"<li class="f "#).count(),
+            a.groups.len(),
+            "{name}: problems in the page"
+        );
+        let listed: usize = a
+            .groups
+            .iter()
+            .filter(|g| g.count > 1)
+            .map(|g| g.count)
+            .sum();
+        assert_eq!(
+            p.matches(r#"<li class="p">"#).count(),
+            listed,
+            "{name}: places"
         );
         for f in &a.report.findings {
             assert!(p.contains(&esc(&f.rule_id)), "{name}: {}", f.rule_id);
@@ -186,6 +199,77 @@ fn render_rejects_format_and_view_with_page() {
             .expect("run");
         assert!(!out.status.success(), "{extra:?} was accepted");
     }
+}
+
+/// `picture` draws any scene (CamCraftLabs#237): faces in their colour, the lines inside the
+/// frame (the camera fits them too), and the dots with the numbers they are given.
+#[test]
+fn a_scene_draws_its_colours_lines_and_dots() {
+    use findings::Severity;
+    use machinability::render::{Dot, Scene, picture};
+    let b = machinability::reader::load(&data("parts/undercut.brep.json")).expect("part");
+    let mesh = machinability::geom::Mesh::from_brep(&b);
+    let far = [mesh.hi[0] + 100.0, mesh.hi[1], mesh.hi[2]];
+    // A face seen from the top.
+    let face = mesh
+        .tris
+        .iter()
+        .find(|t| t.n[2] > 0.9)
+        .expect("an upward face")
+        .face;
+    let s = picture(
+        &Scene {
+            mesh: &mesh,
+            colours: [(face, (0, 158, 115))].into_iter().collect(),
+            dots: vec![Dot {
+                at: mesh.lo,
+                number: 7,
+                severity: Severity::Note,
+                title: "seven <x>".into(),
+            }],
+            lines: vec![(mesh.lo, far)],
+            label: "a & b".into(),
+        },
+        View::Top,
+    );
+    assert!(s.contains(r#"aria-label="a &amp; b""#));
+    assert!(s.contains("<title>seven &lt;x&gt;</title>") && s.contains(">7</text>"));
+    assert_eq!(s.matches("<line class=\"mv-line\"").count(), 1);
+    let l = s.split("<line").nth(1).expect("line");
+    for k in [r#"x1=""#, r#"y1=""#, r#"x2=""#, r#"y2=""#] {
+        let v = attr(l, k);
+        assert!((0.0..=640.0).contains(&v), "{k}{v}");
+    }
+    // The far end of the line sets the right edge of the frame (margin 28 of 640).
+    assert!((attr(l, r#"x2=""#) - 612.0).abs() < 0.2, "{l}");
+    assert!(
+        polygon_fills(&s)
+            .iter()
+            .any(|&(r, g, b)| r == 0.0 && g > 90.0 && b > 70.0),
+        "the coloured face"
+    );
+}
+
+#[test]
+fn a_card_without_pictures_has_no_picture_row() {
+    let (b, a) = analyze_with_brep(&data("parts/undercut.brep.json"), &Settings::default())
+        .expect("analysis");
+    let f = &a.report.findings[0];
+    let g = &a.groups[0];
+    let (title, rest) = machinability::card::title(f);
+    let k = machinability::card::Card {
+        title: title.into(),
+        rest: rest.into(),
+        sources: machinability::card::sources(f),
+        closeup: String::new(),
+        sketch: String::new(),
+    };
+    let mut s = String::new();
+    page::finding(&mut s, g, f, &k, &a.report.findings);
+    assert!(!s.contains("class=\"cp\"") && s.contains(&esc(&f.rule_id)));
+    assert!(s.contains(page::class(f.severity)));
+    // The page itself keeps its close-ups.
+    assert!(page::html(&b, &a).contains("<div class=\"cp\"><svg"));
 }
 
 #[test]

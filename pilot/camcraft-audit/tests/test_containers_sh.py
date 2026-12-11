@@ -31,9 +31,12 @@ class ContainersShTest(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def run_sh(self, *args):
+    def run_sh(self, *args, suffix=None):
         env = dict(os.environ)
         env["PATH"] = self.bin + os.pathsep + env["PATH"]
+        env.pop("CLCHECK_SUFFIX", None)
+        if suffix is not None:
+            env["CLCHECK_SUFFIX"] = suffix
         return subprocess.run(["sh", CONTAINERS, *args],
                               capture_output=True, text=True, env=env)
 
@@ -82,6 +85,32 @@ class ContainersShTest(unittest.TestCase):
             "rm -f labs-clcheck-ocl labs-clcheck-cam",
             "volume rm labs-clcheck-w",
         ])
+
+    def test_a_suffix_names_a_set_of_its_own(self):
+        proc = self.run_sh("up", "-", "a6270d8ad", suffix="-r184")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        calls = self.calls()
+        self.assertIn("volume create labs-clcheck-w-r184", calls)
+        self.assertTrue(any("--name labs-clcheck-ocl-r184 -v labs-clcheck-w-r184:/w" in c
+                            for c in calls), calls)
+        self.assertTrue(any("--name labs-clcheck-cam-r184 -v labs-clcheck-w-r184:/w" in c
+                            for c in calls), calls)
+        self.assertFalse(any("--name labs-clcheck-ocl " in c for c in calls), calls)
+        os.remove(self.log)
+        proc = self.run_sh("down", "-", suffix="-r184")
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        # Down with a suffix never names the unsuffixed set of another run.
+        self.assertEqual(self.calls(), [
+            "rm -f labs-clcheck-ocl-r184 labs-clcheck-cam-r184",
+            "volume rm labs-clcheck-w-r184",
+        ])
+
+    def test_a_suffix_outside_the_safe_letters_is_refused(self):
+        for bad in ("; rm -rf /", "A", "x y", "$(id)"):
+            proc = self.run_sh("down", "-", suffix=bad)
+            self.assertEqual(proc.returncode, 2, bad)
+            self.assertIn("CLCHECK_SUFFIX", proc.stderr)
+        self.assertEqual(self.calls(), [])
 
 
 if __name__ == "__main__":

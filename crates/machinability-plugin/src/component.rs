@@ -1,19 +1,19 @@
 //! The glue to SolidCraft's plugin contract (wit/plugin.wit, world `machinability`): the
-//! entries `rate`, `show`, `settings`, `changed` and the Apply fix entries `fix`, `fix-row`,
-//! `fix-like` and `fix-all` (CamCraftLabs#264), and the panel's declarations. Only the
-//! WebAssembly build has it; everything it calls is tested natively in the other modules.
+//! entries `rate`, `show`, `show-all`, `settings`, `changed`, `log-save` and the Apply fix
+//! entries `fix`, `fix-row`, `fix-like` and `fix-all` (CamCraftLabs#264, #309), and the panel's
+//! declarations. Only the WebAssembly build has it; everything it calls is tested natively in
+//! the other modules. The panel's declarations are in `component/panel.rs`, the Apply fix
+//! entries in `component/apply.rs`, the clicks in the list and the log in `component/clicks.rs`.
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 wit_bindgen::generate!({ path: "wit", world: "machinability", generate_all });
 
+use crate::failure::{self, Failure};
+use crate::list::Saved;
 use crate::options::{self, PANEL};
-use crate::report::{self, Cell};
+use crate::report::Cell;
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
-use craft::plugin::ui::{
-    ButtonSpec, Column, Declarations, DockZone, Layout, Node, PanelSpec, SelectionMode, TableSpec,
-    UiEvent, Widget,
-};
-use craft::plugin::{commands, control, design_state, files, forms, log, ui, user_storage};
+use craft::plugin::{clock, commands, control, design_state, files, forms, log, ui, user_storage};
 use serde_json::{Value, json};
 
 struct Plugin;
@@ -37,6 +37,60 @@ fn stored(key: &str) -> Result<Option<Value>, PluginError> {
 fn bodies() -> Result<Vec<String>, PluginError> {
     let reply = run("inspect.measure", &json!({"names_only": true}))?;
     Ok(crate::body_names(&reply))
+}
+
+/// The design's token now (`null` without a design).
+fn token() -> Result<Value, PluginError> {
+    Ok(serde_json::from_str(&design_state::get_token()?).unwrap_or(Value::Null))
+}
+
+/// The design's shape now (rated.rs), from the read-only `inspect.measure`; `None` when
+/// SolidCraft cannot measure it, which never counts as the rated shape.
+fn shape() -> Option<Value> {
+    run("inspect.measure", &json!({}))
+        .ok()
+        .and_then(|m| crate::rated::shape(&m))
+}
+
+/// Stores the rating the panel now shows as the rating of the design `token` names, with its
+/// shape (rated.rs; one rating per open design, CamCraftLabs#309).
+fn remember(token: &Value, status: &str) -> Result<(), PluginError> {
+    let record = crate::rated::record(token, shape(), status);
+    let all = crate::rated::with_rating(stored("ratings")?.as_ref(), token, record);
+    user_storage::set("ratings", &all.to_string())
+}
+
+/// The panel of the design `token` names, as the work folder keeps it (list.rs).
+fn load(token: &Value) -> Option<Saved> {
+    let id = crate::rated::design_id(token)?;
+    let bytes = files::read_file(crate::WORK_GRANT, &crate::list::model_file(&id)).ok()?;
+    serde_json::from_slice(&bytes).ok()
+}
+
+/// Keeps the panel of the design `token` names in the work folder, for the next click.
+fn keep(token: &Value, saved: &Saved) -> Result<(), PluginError> {
+    let Some(id) = crate::rated::design_id(token) else {
+        return Ok(());
+    };
+    let text = serde_json::to_vec(saved).map_err(|e| invalid("panel", e))?;
+    files::write_file(crate::WORK_GRANT, &crate::list::model_file(&id), &text)
+}
+
+/// Clears the panel and draws `saved` and the log again (`set-data` cannot take a row away).
+fn draw(saved: &Saved) -> Result<(), PluginError> {
+    ui::clear_data(PANEL)?;
+    let mut cells = crate::report::screen(saved);
+    cells.extend(crate::runlog::rows(&log_lines()?));
+    ui::set_data(PANEL, &to_wit(cells))?;
+    ui::show_panel(PANEL, true)
+}
+
+fn status(text: &str) -> Result<(), PluginError> {
+    ui::set_data(PANEL, &to_wit(crate::panel::status(text)))
+}
+
+fn log_lines() -> Result<Vec<String>, PluginError> {
+    Ok(crate::runlog::lines(stored("log")?.as_ref()))
 }
 
 fn to_wit(cells: Vec<(String, Cell)>) -> Vec<Datum> {
@@ -66,6 +120,64 @@ fn step_text(bytes: Vec<u8>) -> String {
 fn usage() -> Value {
     let pages = core::arch::wasm32::memory_size(0) as u64;
     json!({"memory_bytes": pages * 65536, "memory_limit_bytes": crate::manifest::MEMORY_MIB << 20})
+}
+
+/// The memory this run may still take: the manifest's limit less what it has grown to.
+fn memory() -> crate::Memory {
+    let used = core::arch::wasm32::memory_size(0) * 65536;
+    let limit = (crate::manifest::MEMORY_MIB as usize) << 20;
+    crate::Memory {
+        free: limit.saturating_sub(used),
+        limit,
+    }
+}
+
+fn to_failure(e: &PluginError) -> Failure {
+    match e {
+        PluginError::PermissionDenied(r) => Failure::PermissionDenied(r.clone()),
+        PluginError::CommandFailed(c) => Failure::CommandFailed {
+            command: c.command.clone(),
+            reason: c.reason.clone(),
+        },
+        PluginError::LimitExceeded(r) => Failure::LimitExceeded(r.clone()),
+        PluginError::InvalidManifest(f) | PluginError::InvalidInput(f) => Failure::InvalidInput {
+            field: f.field.clone(),
+            reason: f.reason.clone(),
+        },
+        PluginError::Trap(r) => Failure::Trap(r.clone()),
+        PluginError::Cancelled => Failure::Cancelled,
+        PluginError::Unsupported(r) => Failure::Unsupported(r.clone()),
+    }
+}
+
+/// A run started in the panel that failed with the design unchanged (CamCraftLabs#315): the
+/// panel says what went wrong and what to do, and the call ends without error, because
+/// SolidCraft drops the panel updates of a call that fails. A failed rating leaves no rows of
+/// the old one; a failed fix leaves the rating, which still holds, with the reason as status.
+fn tell_panel(entry: &str, e: &PluginError) -> Result<Value, PluginError> {
+    let plain = failure::plain(&to_failure(e));
+    say(
+        log::Level::Warn,
+        &format!(
+            "machinability: {entry} failed: {} {}",
+            plain.problem, plain.todo
+        ),
+    );
+    let key = if entry == "rate" {
+        ui::clear_data(PANEL)?;
+        ui::set_data(PANEL, &to_wit(failure::rate_cells(&plain)))?;
+        // The listener must not mark the empty panel as an out-of-date rating.
+        let now = token()?;
+        let all = crate::rated::with_rating(stored("ratings")?.as_ref(), &now, Value::Null);
+        user_storage::set("ratings", &all.to_string())?;
+        shown(&now)?;
+        "rated"
+    } else {
+        status(&failure::fix_status(&plain))?;
+        "applied"
+    };
+    ui::show_panel(PANEL, true)?;
+    Ok(json!({key: false, "error": plain.problem, "what_to_do": plain.todo}))
 }
 
 fn rate(params: &Value) -> Result<Value, PluginError> {
@@ -98,127 +210,44 @@ fn rate(params: &Value) -> Result<Value, PluginError> {
         .map(|b| {
             run("model.faces", &json!({ "body": b })).unwrap_or_else(|e| {
                 let why = format!("machinability: model.faces of {b} failed ({e:?}); its faces are numbered, not named");
-                log::log(log::Level::Warn, &why);
+                say(log::Level::Warn, &why);
                 Value::Null
             })
         })
         .collect();
     control::progress(0.3, "checking the part");
-    let rated = crate::rate(&text, &s, &bodies, &model_faces).map_err(PluginError::Unsupported)?;
-    ui::clear_data(PANEL)?;
-    ui::set_data(PANEL, &to_wit(rated.cells))?;
-    ui::show_panel(PANEL, true)?;
-    let token = design_state::get_token()?;
-    user_storage::set("rated", &token)?;
+    let rated = crate::rate_within(&text, &s, &bodies, &model_faces, Some(memory()))
+        .map_err(PluginError::Unsupported)?;
+    drop(text);
+    let now = token()?;
+    let saved = Saved {
+        model: rated.model,
+        view: Default::default(),
+        chosen: None,
+        status: crate::rated::RATED.into(),
+    };
+    keep(&now, &saved)?;
+    draw(&saved)?;
+    shown(&now)?;
+    remember(&now, crate::rated::RATED)?;
+    user_storage::remove("row")?;
     let mut reply = rated.reply;
     let used = usage();
-    log::log(
-        log::Level::Info,
-        &format!("machinability: {} faces, usage {used}", reply["faces"]),
-    );
+    // The memory line is for a bug report only: SolidCraft's Messages show it with the Log
+    // setting on (CamCraftLabs#309); the panel's Log tab has it on every run.
+    if options::verbose(&values) {
+        log::log(
+            log::Level::Info,
+            &format!("machinability: {} faces, usage {used}", reply["faces"]),
+        );
+    }
     reply["usage"] = used;
     Ok(reply)
 }
 
-fn show(params: &Value) -> Result<Value, PluginError> {
-    let row = params
-        .get("row")
-        .and_then(Value::as_str)
-        .ok_or_else(|| invalid("row", "click a finding in the panel first"))?;
-    let args = crate::select_params(row, &bodies()?).map_err(|e| invalid("row", e))?;
-    // The fix buttons act on the finding clicked last (CamCraftLabs#264).
-    user_storage::set("row", &Value::String(row.into()).to_string())?;
-    let reply = run("select.set", &args)?;
-    Ok(json!({"selected": reply.get("selected").cloned().unwrap_or(Value::Null)}))
-}
-
-/// Which findings a fix entry takes.
-enum FixFrom {
-    /// The `fix` dialog or a tool call: `finding`, `like` or all.
-    Params,
-    /// A panel button on the finding clicked last: that one, or its group.
-    Row { like: bool },
-    /// The panel button for every sharp inside corner.
-    All,
-}
-
-/// The finding number of the row clicked last, while the design is still the rated one.
-fn clicked() -> Result<usize, PluginError> {
-    let row = stored("row")?
-        .and_then(|v| v.as_str().map(String::from))
-        .ok_or_else(|| invalid("row", "click a sharp corner in the panel's findings first"))?;
-    let rated = stored("rated")?;
-    let now: Value = serde_json::from_str(&design_state::get_token()?).unwrap_or(Value::Null);
-    if rated.as_ref() != Some(&now) {
-        return Err(invalid(
-            "row",
-            "the design has changed since it was rated; press Rate again and click the corner",
-        ));
-    }
-    crate::fix::row_number(&row).map_err(|e| invalid("row", e))
-}
-
-fn export(file: &str) -> Result<String, PluginError> {
-    let path = format!("grant:{}/{file}", crate::WORK_GRANT);
-    run("file.export_step", &json!({ "path": path }))?;
-    Ok(step_text(files::read_file(crate::WORK_GRANT, file)?))
-}
-
-/// Apply fix (CamCraftLabs#264): rounds the chosen sharp inside corners with SolidCraft's own
-/// `solid.fillet`, checks the changed design again and shows the new rating. Any error fails
-/// the call, and SolidCraft then rolls the whole call back: the design stays as it was. A fix
-/// that passes is one undo step.
-fn fix(params: &Value, from: FixFrom) -> Result<Value, PluginError> {
-    let saved = stored("settings")?.unwrap_or_else(|| json!({}));
-    let s =
-        options::settings(&options::merged(&saved, params)).map_err(|e| invalid("params", e))?;
-    let pick = match from {
-        FixFrom::Params => crate::fix::pick(params).map_err(|e| invalid("finding", e))?,
-        FixFrom::Row { like: false } => machinability::fix::Pick::Numbers(vec![clicked()?]),
-        FixFrom::Row { like: true } => machinability::fix::Pick::Like(clicked()?),
-        FixFrom::All => machinability::fix::Pick::All,
-    };
-    let radius = match from {
-        FixFrom::Params => crate::fix::radius(params, &s).map_err(|e| invalid("radius", e))?,
-        _ => machinability::fix::default_radius(&s),
-    };
-    let bodies = bodies()?;
-    if bodies.len() != 1 {
-        return Err(PluginError::Unsupported(format!(
-            "the fix takes a design with one body; this one has {}",
-            bodies.len()
-        )));
-    }
-    let token: Value = serde_json::from_str(&design_state::get_token()?).unwrap_or(Value::Null);
-    control::progress(0.1, "exporting the design to STEP");
-    let before = export(crate::STEP_FILE)?;
-    control::progress(0.25, "finding the corners");
-    let plan = crate::fix::plan(&before, &s, &pick, radius).map_err(PluginError::Unsupported)?;
-    control::progress(0.4, "rounding the corners");
-    run("solid.fillet", &plan.fillet)?;
-    control::progress(0.55, "checking the changed design");
-    let after = export(crate::fix::FIXED_FILE)?;
-    let outcome = crate::fix::check(&plan, &after, &s).map_err(PluginError::Unsupported)?;
-    control::progress(0.75, "rating the changed design");
-    let model_faces: Vec<Value> = bodies
-        .iter()
-        .map(|b| run("model.faces", &json!({ "body": b })).unwrap_or(Value::Null))
-        .collect();
-    let rated = crate::rate(&after, &s, &bodies, &model_faces).map_err(PluginError::Unsupported)?;
-    let status = crate::fix::status(&outcome);
-    ui::clear_data(PANEL)?;
-    ui::set_data(PANEL, &to_wit(rated.cells))?;
-    ui::set_data(PANEL, &to_wit(report::status(&status)))?;
-    ui::show_panel(PANEL, true)?;
-    user_storage::remove("row")?;
-    // The design gets its new token only when SolidCraft commits this call, so the rating is
-    // stored against the token before the fix (see `changed`).
-    let marker = json!({"after_fix": token, "status": status});
-    user_storage::set("rated", &marker.to_string())?;
-    let mut reply = crate::fix::reply(&outcome);
-    reply["rating"] = rated.reply;
-    log::log(log::Level::Info, &format!("machinability: {status}"));
-    Ok(reply)
+/// A line in SolidCraft's plugin log, cut to the length SolidCraft takes.
+fn say(level: log::Level, text: &str) {
+    log::log(level, &crate::fix::clip(text, crate::fix::LOG_BYTES));
 }
 
 fn settings() -> Result<Value, PluginError> {
@@ -227,149 +256,83 @@ fn settings() -> Result<Value, PluginError> {
     Ok(json!({"opened": "rate"}))
 }
 
-/// The `design.changed` listener (and the same check from the Plugins menu): when the design is
-/// not the one that was rated, the panel says so. A listener may not export or analyze (it is
-/// read-only, with a small budget), so it does not rate again by itself.
+/// The `design.changed` listener (and the same check from the Plugins menu): when the design's
+/// shape is not the rated one, the panel says so; a new token with the same shape (a row click,
+/// a rating, an undo and redo) does not (rated.rs). Another open design shows its own rating,
+/// or says it has none (CamCraftLabs#309). A listener may not export or analyze (it is
+/// read-only, with a small budget), so it does not rate again by itself; `inspect.measure` is a
+/// read-only command.
 fn changed(params: &Value) -> Result<Value, PluginError> {
-    let Some(rated) = stored("rated")? else {
-        return Ok(json!({"rated": false}));
-    };
     let now = match options::event_design(params) {
         Some(d) => d,
-        None => serde_json::from_str(&design_state::get_token()?).unwrap_or(Value::Null),
+        None => token()?,
     };
-    let (reply, text) = crate::fix::freshness(&rated, &now);
+    let shown = stored("shown")?;
+    let shown = shown.as_ref().and_then(Value::as_str);
+    let (reply, text) = crate::rated::freshness_of(stored("ratings")?.as_ref(), shown, &now, shape);
     if let Some(text) = text {
-        ui::set_data(PANEL, &to_wit(report::status(&text)))?;
+        status(&text)?;
     }
     Ok(reply)
+}
+
+/// Notes which design the panel now shows, for the listener (rated.rs `freshness_of`).
+fn shown(token: &Value) -> Result<(), PluginError> {
+    match crate::rated::design_id(token) {
+        Some(id) => user_storage::set("shown", &json!(id).to_string()),
+        None => user_storage::remove("shown").map(|_| ()),
+    }
+}
+
+/// The entries the run log records: the ones that rate or change the design.
+fn logged(entry: &str) -> bool {
+    entry == "rate" || entry.starts_with("fix")
 }
 
 impl exports::craft::plugin::entry::Guest for Plugin {
     fn execute(entry: String, params: String) -> Result<String, PluginError> {
         let p: Value = serde_json::from_str(&params).map_err(|e| invalid("params", e))?;
-        let reply = match entry.as_str() {
-            "rate" => rate(&p)?,
-            "show" => show(&p)?,
-            "settings" => settings()?,
-            "changed" => changed(&p)?,
-            "fix" => fix(&p, FixFrom::Params)?,
-            "fix-row" => fix(&p, FixFrom::Row { like: false })?,
-            "fix-like" => fix(&p, FixFrom::Row { like: true })?,
-            "fix-all" => fix(&p, FixFrom::All)?,
+        let started = clock::now();
+        let result = match entry.as_str() {
+            "rate" => rate(&p).map_err(FixFailed::from),
+            "show" => clicks::show(&p).map_err(FixFailed::from),
+            "show-all" => clicks::show_all().map_err(FixFailed::from),
+            "log-save" => clicks::log_save().map_err(FixFailed::from),
+            "settings" => settings().map_err(FixFailed::from),
+            "changed" => changed(&p).map_err(FixFailed::from),
+            "fix" => fix(&p, FixFrom::Params),
+            "fix-row" => fix(&p, FixFrom::Row { like: false }),
+            "fix-like" => fix(&p, FixFrom::Row { like: true }),
+            "fix-all" => fix(&p, FixFrom::All),
             _ => return Err(invalid("entry", format!("no entry `{entry}`"))),
         };
+        // A rating changes no shape, and a fix only from its fillet on. A run from the panel
+        // that fails before any change, and is not cancelled, ends with its reason in the
+        // panel (CamCraftLabs#315); every other failure fails the call as before.
+        let shown = options::is_panel_event(&p)
+            && logged(&entry)
+            && !matches!(
+                &result,
+                Err(FixFailed {
+                    err: PluginError::Cancelled,
+                    ..
+                })
+            );
+        let reply = match result {
+            Ok(reply) => reply,
+            Err(f) if shown && (entry == "rate" || !f.changed) => tell_panel(&entry, &f.err)?,
+            Err(f) => return Err(f.err),
+        };
+        if logged(&entry) {
+            clicks::log_run(&entry, started, &reply)?;
+        }
         Ok(reply.to_string())
     }
 }
 
-fn s(v: &Value, key: &str) -> String {
-    v.get(key)
-        .and_then(Value::as_str)
-        .unwrap_or_default()
-        .into()
-}
-
-fn opt(v: &Value, key: &str) -> Option<String> {
-    v.get(key).and_then(Value::as_str).map(String::from)
-}
-
-fn widget(w: &Value) -> Widget {
-    if let Some(children) = w.get("group").and_then(Value::as_array) {
-        return Widget::Group(
-            children
-                .iter()
-                .filter_map(|c| c.as_u64())
-                .map(|c| c as u32)
-                .collect(),
-        );
-    }
-    if let Some(buttons) = w.get("toolbar").and_then(Value::as_array) {
-        return Widget::Toolbar(
-            buttons
-                .iter()
-                .map(|b| ButtonSpec {
-                    label: s(b, "label"),
-                    icon: opt(b, "icon"),
-                    entry: s(b, "entry"),
-                })
-                .collect(),
-        );
-    }
-    if let Some(t) = w.get("table") {
-        let columns = t
-            .get("columns")
-            .and_then(Value::as_array)
-            .cloned()
-            .unwrap_or_default();
-        return Widget::Table(TableSpec {
-            bind: s(t, "bind"),
-            row_id: s(t, "row_id"),
-            columns: columns
-                .iter()
-                .map(|c| Column {
-                    key: s(c, "key"),
-                    label: s(c, "label"),
-                    unit: opt(c, "unit"),
-                })
-                .collect(),
-            select: match t.get("select").and_then(Value::as_str) {
-                Some("single") => SelectionMode::Single,
-                Some("multi") => SelectionMode::Multi,
-                _ => SelectionMode::None,
-            },
-            on_select: opt(t, "on_select"),
-            on_edit: opt(t, "on_edit"),
-        });
-    }
-    Widget::Text(s(w, "text"))
-}
-
-impl exports::craft::plugin::ui_provider::Guest for Plugin {
-    /// The same panel as `runtime.ui` in plugin.json, from the one definition in report.rs.
-    fn describe() -> Declarations {
-        let d = report::panel_declarations();
-        let panels = d["panels"]
-            .as_array()
-            .cloned()
-            .unwrap_or_default()
-            .iter()
-            .map(|p| PanelSpec {
-                id: s(p, "id"),
-                title: s(p, "title"),
-                zones: vec![DockZone::Right, DockZone::Bottom],
-                layout: Layout {
-                    root: 0,
-                    nodes: p["layout"]["nodes"]
-                        .as_array()
-                        .cloned()
-                        .unwrap_or_default()
-                        .iter()
-                        .map(|n| Node {
-                            widget: widget(&n["widget"]),
-                        })
-                        .collect(),
-                },
-            })
-            .collect();
-        Declarations {
-            ui_version: 1,
-            panels,
-            workspaces: Vec::new(),
-        }
-    }
-
-    fn on_event(_event: UiEvent) -> Result<(), PluginError> {
-        Ok(())
-    }
-
-    fn on_enter(_workspace: String) -> Result<(), PluginError> {
-        Ok(())
-    }
-
-    fn on_exit(_workspace: String) -> Result<(), PluginError> {
-        Ok(())
-    }
-}
+mod apply;
+mod clicks;
+mod panel;
+use apply::{FixFailed, FixFrom, fix};
 
 export!(Plugin);

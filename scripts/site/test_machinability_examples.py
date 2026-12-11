@@ -50,10 +50,12 @@ def score_part(page: str) -> str:
 
 class PartListTests(unittest.TestCase):
     def test_the_parts_are_the_designs(self):
-        # Ten when #256 was written; slot_plate (CamCraftLabs#264) made it eleven.
+        # Ten when #256 was written; slot_plate (CamCraftLabs#264) made it eleven, and the three
+        # B-spline parts (CamCraftLabs#258) fourteen.
         self.assertEqual(sorted(NAMES), mx.design_names())
-        self.assertEqual(len(NAMES), 11)
-        self.assertIn("slot_plate", NAMES)
+        self.assertEqual(len(NAMES), 14)
+        for n in ("slot_plate", "loft_boss", "loft_overhang", "spline_logo"):
+            self.assertIn(n, NAMES)
 
     def test_the_page_and_docs_give_no_fixed_part_count(self):
         # A fixed count went stale when a design was added; the index counts its rows.
@@ -202,11 +204,25 @@ class BuiltPagesTests(unittest.TestCase):
                 self.assertEqual(row["findings"], sum(exp["rules"].values()))
                 lo, hi = exp["score"]
                 self.assertTrue(lo <= row["score"] <= hi, row["score"])
-                self.assertIn(f"<h2>Findings ({row['findings']})</h2>", page)
-                # Two pictures of the part, and a close-up and a sketch on each finding card (CamCraftLabs#269).
-                self.assertEqual(page.count("<svg"), 2 + 2 * row["findings"])
+                # Repeated findings are grouped (CamCraftLabs#263): the heading counts problems and places.
+                if row["findings"]:
+                    self.assertIn(f"<h2>Findings: {row['summary']}</h2>", page)
+                    m = re.fullmatch(r"(\d+) problems? in (\d+) places?", row["summary"])
+                    problems, places = int(m.group(1)), int(m.group(2))
+                    self.assertEqual(places, row["findings"])
+                else:
+                    self.assertEqual(row["summary"], "no findings")
+                    self.assertIn("<h2>Findings</h2>\n<p>No problems found: ", page)
+                    problems = 0
+                # Two pictures of the part, and a close-up and a sketch on each card (CamCraftLabs#269):
+                # one card per problem, not per place.
+                self.assertEqual(page.count("<svg"), 2 + 2 * problems)
                 self.assertNotIn(mx.source(n, False), score_part(page))  # the pictures are labelled with the part name
-                self.assertIn(f'{exp["setups"]} setup(s)', page)
+                # The setups line of CamCraftLabs#261 ("1 setup: top", "3 setups: top, front, right"),
+                # with the six sides allowed as expected.json (three_setups needs three).
+                n_setups = exp["setups"]
+                self.assertIn(f"{n_setups} setup{'' if n_setups == 1 else 's'}: ", page)
+                self.assertIn("<code>--directions 6</code>", page)
                 for rule in exp["rules"]:
                     self.assertIn(f", {rule})", page)
                 if exp["rules"]:
@@ -219,7 +235,16 @@ class BuiltPagesTests(unittest.TestCase):
             self.assertIn(f'<a href="{row["name"]}.html">{row["name"]}</a>', index)
             self.assertIn(f"<td>{row['score']:.0f}</td>", index)
             self.assertIn(row["shows"], index)
+            self.assertIn(f"<td>{row['summary']}</td></tr>", index)
         self.assertIn("../../site.css", index)
+
+    def test_the_slot_plate_corners_are_one_problem(self):
+        # CamCraftLabs#263: the 72 equal slot corners are one problem, not 72 cards.
+        row = next(r for r in self.rows if r["name"] == "slot_plate")
+        self.assertEqual(row["summary"], "2 problems in 73 places")
+        page = (self.out / "slot_plate.html").read_text(encoding="utf-8")
+        self.assertIn("<h2>Findings: 2 problems in 73 places</h2>", page)
+        self.assertIn(": 72 places", page)
 
     @unittest.skipUnless(os.environ.get("MACHINABILITY_SOLIDCRAFT_TESTS") == "1", "needs SolidCraft headless")
     def test_the_designs_give_the_same_pages(self):

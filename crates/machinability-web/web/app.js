@@ -1,8 +1,13 @@
 // The page of machinability web (CamCraftLabs#97). Everything runs here: the STEP file is read in
-// the browser and given to the WebAssembly module; nothing is sent anywhere. Text from the file and
-// the rules is put in the page with textContent only, never as HTML.
+// the browser and given to the WebAssembly module; nothing is sent anywhere. A SolidCraft design is
+// made into STEP here first, by SolidCraft's engine as WebAssembly (CamCraftLabs#255, design.js).
+// Text from the file and the rules is put in the page with textContent only, never as HTML.
 
+import { nearAxes } from "./boxes.js";
+import { isDesign, loadDesignReader } from "./design.js";
+import { drawEnvelope } from "./envelope.js";
 import { load } from "./glue.js";
+import { directionsValue } from "./directions.js";
 import { createFindings } from "./findings.js";
 import { fixPicks } from "./list.js";
 import { createPicker } from "./machines.js";
@@ -13,7 +18,8 @@ const $ = (id) => document.getElementById(id);
 let reader = null;
 let view = null;
 let list = null; // the findings list and its legend (findings.js)
-let current = null; // {name, bytes} of the last file
+let current = null; // {name, bytes} of the last file (for a design: the STEP made from it)
+let designs = null; // the design reader (design.js), loaded with the first design
 let download = null; // the object URL of the last changed STEP
 
 // "Apply fix" (CamCraftLabs#264): the one rule with a fix so far, and the rule's own default
@@ -39,14 +45,24 @@ function triple(id, what) {
   return n;
 }
 
+// The --directions value of the CLI: 4-axis adds the rotary axis and the re-clamp of its ends.
+const directions = () => directionsValue($("directions").value, $("rotary").value, $("reclamp").checked);
+
 function options() {
-  const o = { directions: $("directions").value, tool_min_radius: Number($("radius").value), material: $("material").value };
+  const o = { directions: directions(), tool_min_radius: Number($("radius").value), material: $("material").value, coolant: $("coolant").value };
   const threads = $("threads").value.split("\n").map((x) => x.trim()).filter(Boolean);
   if (threads.length) o.threads = threads;
   const stock = triple("stock", "Stock size");
   const travel = triple("travel", "Machine travel");
   if (stock) o.stock = stock;
   if (travel) o.travel = travel;
+  for (const [id, key, what] of [["workholding", "workholding_height", "Vise or fixture height"], ["tool-length", "tool_length", "Tool length"]]) {
+    const t = $(id).value.trim();
+    if (!t) continue;
+    const x = Number(t);
+    if (!Number.isFinite(x)) throw new Error(`${what}: give a number in mm`);
+    o[key] = x;
+  }
   return o;
 }
 
@@ -67,15 +83,29 @@ function fixButtons(card, findings) {
   return fixes;
 }
 
+// The analysis summary for a part with no findings (CamCraftLabs#261), the same text as the CLI;
+// its "see the notes below" links to the notes on what is not checked.
+const NOTES = "see the notes below.";
+function noFindings(summary) {
+  const li = el("li", "none");
+  if (!summary.endsWith(NOTES)) {
+    li.textContent = summary;
+    return li;
+  }
+  const link = el("a", "", NOTES.slice(0, -1));
+  link.href = "#notes";
+  li.append(summary.slice(0, -NOTES.length), link, ".");
+  return li;
+}
+
 // opts: the options of the run; its travel and stock are drawn as boxes in the 3D view.
 function showResult(r, opts) {
   const a = r.analysis;
   $("score").hidden = false;
   $("score-value").textContent = `Score ${Math.round(a.score)} of 100`;
   $("verdict").textContent = `(${a.verdict})`;
-  const dirs = a.setup_directions.join(", ");
   $("setups").textContent =
-    `${a.setups} setup${a.setups === 1 ? "" : "s"}${dirs ? ` (from ${dirs})` : ""}. ` +
+    `${a.setups_text}. ` +
     `Part size ${a.bbox_size.map((x) => x.toFixed(1)).join(" x ")} mm. ` +
     `Read ${r.reader.faces} faces (${Object.entries(r.reader.kinds).map(([k, n]) => `${n} ${k}`).join(", ")}).` +
     (r.reader.mm_per_unit !== 1 ? ` The file is in ${r.reader.mm_per_unit === 25.4 ? "inches" : "metres"}; shown in mm.` : "");
@@ -83,14 +113,15 @@ function showResult(r, opts) {
   body.replaceChildren();
   for (const d of a.deductions) {
     const tr = el("tr");
-    tr.append(el("td", "", d.rule_id), el("td", "", String(d.count)), el("td", "", d.points.toFixed(1)));
+    tr.append(el("td", "", d.rule_id), el("td", "", String(d.problems)), el("td", "", String(d.count)), el("td", "", d.points.toFixed(1)));
     body.append(tr);
   }
   $("deductions").hidden = a.deductions.length === 0;
+  drawEnvelope($("envelope"), a.envelope ?? null);
   $("workspace").hidden = false;
   view?.setPart(r.faces);
-  view?.setBoxes({ envelope: opts.travel ?? null, stock: opts.stock ?? null });
-  list.show(a.report.findings, a.marks, r.cards ?? []);
+  view?.setBoxes({ envelope: opts.travel ?? null, stock: opts.stock ?? null, near: nearAxes(a.envelope) });
+  list.show(a.report.findings, a.marks, r.cards ?? [], noFindings(a.summary));
   $("fix").hidden = !a.report.findings.some((f) => f.rule_id === FIX_RULE);
   $("fix-radius").placeholder = `${(RADIUS_FACTOR * Number($("radius").value)).toFixed(2)} (default)`;
 }
@@ -100,6 +131,7 @@ let runs = 0;
 
 function clearResult() {
   $("score").hidden = true;
+  drawEnvelope($("envelope"), null);
   $("workspace").hidden = true;
   list.show([], []);
   $("fix").hidden = true;
@@ -130,8 +162,7 @@ async function run() {
     clearResult();
     return;
   }
-  const n = r.analysis.report.findings.length;
-  status.textContent = `${file.name}: ${n} finding${n === 1 ? "" : "s"} (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).`;
+  status.textContent = `${file.name}: ${r.analysis.problems} (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).`;
   showResult(r, opts);
   $("fix-result").hidden = true;
 }
@@ -166,7 +197,8 @@ async function applyFix(pick) {
     return;
   }
   const o = r.outcome;
-  const name = file.name.replace(/(-fixed)?\.(step|stp)$/i, "") + "-fixed.step";
+  // A design's fix is a STEP file too: the page changes the shape, not the design.
+  const name = file.name.replace(/(-fixed)?\.(step|stp|sc|solidcraft)$/i, "") + "-fixed.step";
   current = { name, bytes: new TextEncoder().encode(r.step) };
   if (download) URL.revokeObjectURL(download);
   download = URL.createObjectURL(new Blob([current.bytes], { type: "application/step" }));
@@ -176,7 +208,7 @@ async function applyFix(pick) {
   link.textContent = `Download changed STEP (${name})`;
   const grown = o.volume_after - o.volume_before;
   status.textContent =
-    `${name}: ${o.corners} corner${o.corners === 1 ? "" : "s"} rounded with R${o.radius}; ` +
+    `${name}: ${o.corners} corner${o.corners === 1 ? "" : "s"} rounded with R${Number(o.radius.toFixed(2))}; ` +
     `${o.gone.length} finding${o.gone.length === 1 ? "" : "s"} gone, ${r.analysis.report.findings.length} left.`;
   $("fix-summary").textContent =
     `Checked again: score ${Math.round(o.score_before)} -> ${Math.round(o.score_after)} (${o.verdict_after}). ` +
@@ -193,24 +225,61 @@ async function applyFix(pick) {
 // A STEP file by its name, the same extensions as the file input accepts.
 const isStep = (name) => /\.(step|stp)$/i.test(name);
 
-// A new file replaces the last one and is checked at once. A file that is not STEP gets a message.
+// Stops showing the last result: a file that cannot be checked must not leave it on the page.
+function drop(message) {
+  runs += 1; // a run still going for an earlier file must not cover this message
+  current = null;
+  $("again").disabled = true;
+  clearResult();
+  $("status").textContent = message;
+}
+
+// A SolidCraft design to STEP bytes, with the design reader (fetched the first time). Gives
+// {ok, step} or {ok: false, error}.
+async function designToStep(name, bytes) {
+  if (!designs) {
+    $("status").textContent = `Loading the SolidCraft design reader for ${name} (a large file, fetched once)...`;
+    // "no-cache" as for the page's own module (CamCraftLabs#328): a kept copy is used only when the
+    // server says it is unchanged.
+    designs = fetch("machinability_sc_bg.wasm", { cache: "no-cache" }).then(loadDesignReader);
+  }
+  let reader;
+  try {
+    reader = await designs;
+  } catch (e) {
+    designs = null; // try again with the next design
+    return { ok: false, error: `the design reader did not load (${e.message})` };
+  }
+  $("status").textContent = `Making ${name} into STEP with SolidCraft...`;
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  return reader.toStep(bytes);
+}
+
+// A new file replaces the last one and is checked at once. A file that is neither STEP nor a
+// SolidCraft design gets a message.
 let picks = 0;
 async function useFile(file, how) {
   const mine = ++picks;
   if (!file) {
-    $("status").textContent = `That was not a file. ${how} a STEP file (.step or .stp).`;
+    $("status").textContent = `That was not a file. ${how} a STEP file (.step or .stp) or a SolidCraft design (.sc or .solidcraft).`;
     return;
   }
-  if (!isStep(file.name)) {
-    runs += 1; // a run still going for an earlier file must not cover this message
-    current = null;
-    $("again").disabled = true;
-    clearResult();
-    $("status").textContent = `${file.name} is not a STEP file. ${how} a file that ends in .step or .stp.`;
+  if (!isStep(file.name) && !isDesign(file.name)) {
+    drop(`${file.name} is not a STEP file or a SolidCraft design. ${how} a file that ends in .step, .stp, .sc or .solidcraft.`);
     return;
   }
-  const bytes = new Uint8Array(await file.arrayBuffer());
+  let bytes = new Uint8Array(await file.arrayBuffer());
   if (mine !== picks) return; // a newer file came while this one was read
+  if (isDesign(file.name)) {
+    runs += 1; // an earlier run must not show its result over this design
+    const r = await designToStep(file.name, bytes);
+    if (mine !== picks) return;
+    if (!r.ok) {
+      drop(`Cannot read the design ${file.name}: ${r.error}`);
+      return;
+    }
+    bytes = r.step;
+  }
   current = { name: file.name, bytes };
   $("again").disabled = false;
   await run();
@@ -231,16 +300,19 @@ async function start() {
   if (!view) $("view").hidden = true;
   list = createFindings({ list: $("findings"), legend: $("legend"), all: $("all"), clear: $("clear"), pane: $("pane") }, view, fixButtons);
   try {
-    reader = await load(await fetch("machinability_web.wasm"));
+    // "no-cache": the browser asks the server each time (an unchanged module answers 304), so a
+    // module from an older build is never run under a newer page (CamCraftLabs#328: an old cached
+    // checker refused the page's "top").
+    reader = await load(await fetch("machinability_web.wasm", { cache: "no-cache" }));
     const m = reader.machines();
     if (m.ok) {
-      createPicker({ find: $("machine-find"), maker: $("maker"), machine: $("machine"), info: $("machine-info"), travel: $("travel") }, m.machines);
+      createPicker({ find: $("machine-find"), maker: $("maker"), machine: $("machine"), info: $("machine-info"), travel: $("travel"), coolant: $("coolant") }, m.machines);
     } else {
       $("machine-info").textContent = `The machine list did not load: ${m.error}`;
     }
     $("status").textContent = view
-      ? "Ready. Drop a STEP file or choose one."
-      : "Ready. Drop a STEP file or choose one. This browser has no WebGL, so the 3D view is off.";
+      ? "Ready. Drop a STEP file or a SolidCraft design, or choose one."
+      : "Ready. Drop a STEP file or a SolidCraft design, or choose one. This browser has no WebGL, so the 3D view is off.";
   } catch (e) {
     $("status").textContent = `The reader did not load: ${e.message}`;
   }
@@ -253,6 +325,12 @@ $("file").addEventListener("change", (e) => {
   useFile(file, "Choose");
 });
 $("again").addEventListener("click", run);
+// The rotary axis and re-clamp settings apply to the 4-axis choice only (CamCraftLabs#261).
+const showRotary = () => {
+  $("rotary-settings").hidden = $("directions").value !== "4axis";
+};
+$("directions").addEventListener("change", showRotary);
+showRotary();
 
 // Drag and drop on the whole page (CamCraftLabs#260). The window takes every drag that carries
 // files, so a file dropped anywhere is checked and the browser does not open it. "dragenter" and
@@ -291,7 +369,7 @@ window.addEventListener("drop", (e) => {
 
 $("example").addEventListener("click", async () => {
   const mine = ++picks;
-  const bytes = new Uint8Array(await (await fetch("example.step")).arrayBuffer());
+  const bytes = new Uint8Array(await (await fetch("example.step", { cache: "no-cache" })).arrayBuffer());
   if (mine !== picks) return;
   current = { name: "example.step", bytes };
   $("again").disabled = false;

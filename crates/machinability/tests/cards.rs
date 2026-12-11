@@ -135,16 +135,12 @@ fn the_title_is_the_rule_title() {
 #[test]
 fn markdown_cards_have_bold_labels_links_and_sources_after_fixes() {
     let (_, a) = undercut();
-    let md = card::markdown(&a.report.findings);
+    let md = card::markdown(&a.report.findings, &a.groups);
     let first = at(&md, "- **Face that the tool cannot reach**: ", 0);
     let fix = at(
         &md,
         "  - **Fix:**\n",
-        at(
-            &md,
-            "  - **Why it matters:** ",
-            at(&md, "  - **Where:** ", first),
-        ),
+        at(&md, "  - **Why it matters:** ", first),
     );
     at(&md, "      _Trade-off: ", fix);
     let src = at(&md, "  - **Sources (4):**\n", fix);
@@ -156,11 +152,15 @@ fn markdown_cards_have_bold_labels_links_and_sources_after_fixes() {
             .expect("line")
             .contains("[https://www.harveyperformance.com/")
     );
+    // One card per problem (CamCraftLabs#263); a card of one place keeps its Where.
     assert_eq!(
         md.matches("- **Face that the tool cannot reach**").count(),
-        a.report.findings.len()
+        a.groups.len()
     );
-    assert_eq!(card::markdown(&[]), "No findings.\n");
+    let single = a.groups.iter().filter(|g| g.count == 1).count();
+    assert_eq!(md.matches("  - **Where:** ").count(), single);
+    assert_eq!(md.matches("  - **Sources (4):**").count(), a.groups.len());
+    assert_eq!(card::markdown(&[], &[]), "No findings.\n");
 }
 
 #[test]
@@ -178,7 +178,7 @@ fn the_cli_markdown_is_the_card() {
     let (_, a) = undercut();
     assert_eq!(
         String::from_utf8_lossy(&out.stdout),
-        card::markdown(&a.report.findings)
+        card::markdown(&a.report.findings, &a.groups)
     );
 }
 
@@ -248,7 +248,8 @@ fn the_static_page_has_the_card_layout_on_every_part() {
         )
         .expect("analysis");
         let p = page::html(&b, &a);
-        let n = a.report.findings.len();
+        // One card per problem (CamCraftLabs#263).
+        let n = a.groups.len();
         assert_eq!(
             p.matches("Close-up of finding").count(),
             n,
@@ -264,13 +265,25 @@ fn the_static_page_has_the_card_layout_on_every_part() {
             "{name}: sources closed by default"
         );
         assert!(!p.contains(" src="), "{name}: nothing is loaded");
-        for (i, f) in a.report.findings.iter().enumerate() {
-            let start = at(&p, &format!(">{}</span><strong>", i + 1), 0);
+        for g in &a.groups {
+            let f = &a.report.findings[g.findings[0]];
+            let start = at(&p, &format!(">{}</span><strong>", g.id + 1), 0);
             let end = at(&p, "</li>\n", start);
             let li = &p[start..end];
             let why = at(li, "<strong>Why it matters:</strong> ", 0);
             let fix = at(li, "<strong>Fix:</strong>", why);
-            at(li, "<strong>Sources</strong> (", fix);
+            let src = at(li, "<strong>Sources</strong> (", fix);
+            if g.count > 1 {
+                // The places of a group: after the fixes, before the sources; no single Where.
+                let places = at(li, &format!("<summary>{} places</summary>", g.count), fix);
+                assert!(places < src, "{name}: places before sources");
+                assert_eq!(li.matches("<li class=\"p\">").count(), g.count, "{name}");
+                assert!(!li.contains("<strong>Where:</strong>"), "{name}");
+                assert!(
+                    li.contains(&format!("</strong>: {} places ", g.count)),
+                    "{name}"
+                );
+            }
             assert!(
                 li.contains(pictures::sketch(&f.rule_id).expect("sketch")),
                 "{name}: sketch"
@@ -289,4 +302,45 @@ fn the_static_page_has_the_card_layout_on_every_part() {
             p.matches(r#"target="_blank" rel="noopener">"#).count()
         );
     }
+}
+
+#[test]
+fn a_group_close_up_marks_the_faces_of_all_its_places() {
+    // CamCraftLabs#263: one card per problem, so its close-up shows every place of it.
+    let (b, a) = undercut();
+    let mesh = Mesh::from_brep(&b);
+    let g = a
+        .groups
+        .iter()
+        .find(|g| g.count > 1)
+        .expect("a grouped undercut");
+    let faces: BTreeSet<usize> = g
+        .findings
+        .iter()
+        .flat_map(|&i| a.marks[i].faces.iter().copied())
+        .collect();
+    let one: BTreeSet<usize> = a.marks[g.findings[0]].faces.iter().copied().collect();
+    assert!(
+        faces.len() > one.len(),
+        "the places have more faces than the first"
+    );
+    let s = closeup::of_places(&mesh, &a, &g.findings, g.id + 1);
+    assert!(
+        s.contains(&format!(
+            "Close-up of finding {}: MACH-UNDERCUT ({} face(s) marked",
+            g.id + 1,
+            faces.len()
+        )),
+        "{}",
+        s.lines().next().unwrap_or("")
+    );
+    let cards = card::cards(&b, &a);
+    assert_eq!(cards[g.findings[0]].closeup, s);
+    for &i in &g.findings[1..] {
+        assert_eq!(
+            cards[i].closeup, "",
+            "only the card's first finding has the close-up"
+        );
+    }
+    assert_eq!(closeup::of_places(&mesh, &a, &[], 1), "");
 }

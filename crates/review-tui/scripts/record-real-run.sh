@@ -18,7 +18,11 @@
 # - The container names are fixed (containers.sh, the [harness] table of
 #   pilot/clcheck/cases.toml). When another run has containers by those names,
 #   this stops before it starts anything, so it never takes another run's
-#   containers down.
+#   containers down. With REAL_RUN_SUFFIX=<s> the names are
+#   labs-clcheck-ocl<s> and labs-clcheck-cam<s> (volume labs-clcheck-w<s>),
+#   and the cases file is a copy under <out-dir>/work that names them.
+# - <out-dir>/cards/pr-N is removed before PR N is recorded, and a card
+#   already in the fixture folder at the same head is replaced.
 # - The containers it brought up go down when it ends, also on an error.
 # - A PR whose cl-check did not write a report stops the run: its card would
 #   keep cl-check `not-run`, which the test refuses.
@@ -51,7 +55,15 @@ containers=${REAL_RUN_CONTAINERS:-$repo_root/pilot/clcheck/containers.sh}
 record=${REAL_RUN_RECORD:-$repo_root/crates/review-card/scripts/record-set.sh}
 fixtures=${REAL_RUN_FIXTURES:-$here/../tests/fixtures/real-run}
 repo=NeoTech/Camcraft
-names="labs-clcheck-ocl labs-clcheck-cam"
+# REAL_RUN_SUFFIX (a-z, 0-9, -) gives this run containers of its own
+# (containers.sh CLCHECK_SUFFIX) and a cases file that names them, so it can
+# run beside another run's set on the same docker host.
+sfx=${REAL_RUN_SUFFIX:-}
+case $sfx in
+  # Listed letters: a range like a-z matches capitals in some locales.
+  *[!abcdefghijklmnopqrstuvwxyz0123456789-]*) echo "real-run: REAL_RUN_SUFFIX may only have a-z, 0-9 and -" >&2; exit 2;;
+esac
+names="labs-clcheck-ocl$sfx labs-clcheck-cam$sfx"
 
 if [ "$dhost" = "-" ]; then
   clhost=local
@@ -72,6 +84,22 @@ for n in $names; do
   fi
 done
 
+mkdir -p "$out/work"
+if [ -n "$sfx" ]; then
+  export CLCHECK_SUFFIX=$sfx
+  cases_in=${RECORD_CLCHECK_CASES:-$repo_root/pilot/clcheck/cases.toml}
+  cases=$out/work/cases$sfx.toml
+  sed -e "s/^ocl_container = \"labs-clcheck-ocl\"\$/ocl_container = \"labs-clcheck-ocl$sfx\"/" \
+      -e "s/^cam_container = \"labs-clcheck-cam\"\$/cam_container = \"labs-clcheck-cam$sfx\"/" \
+      "$cases_in" >"$cases"
+  if ! grep -qx "ocl_container = \"labs-clcheck-ocl$sfx\"" "$cases" \
+    || ! grep -qx "cam_container = \"labs-clcheck-cam$sfx\"" "$cases"; then
+    echo "real-run: $cases_in does not name the containers labs-clcheck-ocl and labs-clcheck-cam in [harness]; cannot point it at $names" >&2
+    exit 1
+  fi
+  export RECORD_CLCHECK_CASES=$cases
+fi
+
 up=0
 down() {
   if [ "$up" = 1 ]; then
@@ -81,7 +109,6 @@ down() {
 }
 trap down EXIT
 
-mkdir -p "$out/work"
 recorded=
 for pr in "$@"; do
   gate=$(gh pr view "$pr" --repo "$repo" --json state,headRefOid --jq '"\(.state) \(.headRefOid)"')
@@ -116,10 +143,18 @@ down
 
 # Only this run's cards go in: never a stale card from an earlier run into
 # the same <out-dir>.
+# A card copied before at the same head is replaced, not merged into: a file
+# the earlier copy had and this run did not write must not be committed.
+copied=0 done_list=" "
 for c in $recorded; do
+  # The same PR named twice is one card.
+  case $done_list in *" $c "*) continue;; esac
+  done_list="$done_list$c "
+  rm -rf "${fixtures:?}/$c"
   mkdir -p "$fixtures/${c%/*}"
   cp -R "$out/cards/$c" "$fixtures/${c%/*}/"
+  copied=$((copied + 1))
 done
-echo "real-run: $# card(s) copied to $fixtures"
+echo "real-run: $copied card(s) copied to $fixtures"
 (cd "$repo_root" && REAL_RUN_REQUIRE_CARDS=1 cargo test -q -p review-tui --test real_run -- --nocapture every_committed_real_run_card_is_accepted)
 echo "real-run: done. Look at the cards in $fixtures in kitty, WezTerm and iTerm2 (README there), then commit them."
