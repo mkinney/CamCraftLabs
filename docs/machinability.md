@@ -2,6 +2,8 @@
 
 Rates how easy a part is to mill on a 3-axis mill, and says why, with the place of each problem (CamCraftLabs#33). Findings are in the shared form of CamCraftLabs#34. Decisions: [decisions/33-machinability.md](decisions/33-machinability.md).
 
+**Where each piece lives (CamCraftLabs#224).** The code, the web page, the Discord bot `/machinability` command, the MCP server and `data/machinability/` all stay in this repository: the plugin is released from `mkinney/solidcraft-machinability`, which holds only the release workflow (CamCraftLabs#222), and the CamCraft evaluation (CamCraftLabs#223) recommends that CamCraft run the MCP server as an outside program; CamCraft does not do so yet, because the proposal NeoTech/Camcraft#6513 waits for the maintainer. If the maintainer chooses the fold-in, the code moves into CamCraft then, by the fold-in pattern, and this note is revisited then. Decision: [decisions/224-machinability-home.md](decisions/224-machinability-home.md).
+
 ## Use
 
 ```sh
@@ -11,6 +13,7 @@ target/release/machinability analyze part.step                   # text; --forma
 target/release/machinability analyze part.step --directions 4axis --tool-min-radius 3 --stock 80,60,30 --travel 300,200,200
 target/release/machinability analyze part.step --travel 300,200,250 --workholding-height 60 --tool-length 90   # Z room for MACH-NEAR-TRAVEL
 target/release/machinability analyze part.step --material stainless-304 --thread M6x1:12:16 --thread "1/4-20 UNC:10"
+target/release/machinability analyze part.step --material titanium-6al4v --coolant mist   # the machine's coolant: flood (default), mist, air, none
 target/release/machinability analyze part.solidcraft             # a SolidCraft design, through SolidCraft headless
 target/release/machinability render part.step --view iso-back > part.svg   # picture with the findings marked
 target/release/machinability render part.step --page > part.html           # whole page: score, two pictures, findings
@@ -69,7 +72,7 @@ target/release/machinability analyze part.step --machine tormach-770mx   # the m
 
 The ids are CamCraft's machine file names (`assets/machines/*.mch`). Each file's travel (max minus min, `data/support/machines.toml`) was checked against the maker's stroke: `camcraft_check` is `same`, `half` (the file models the axis around home, so its span is twice the stroke; most files) or `differs` (the spec sheet is used). CamCraft files that are not mills (lathes, EDM, laser, the 1300PL plasma table), generic templates, and machines with no published travel are in `left_out`, each with the reason. Check the travel against your own machine: a machine can be an older version or have options.
 
-On the page, "Machine" has a search field, the maker and the model; picking one fills "Machine travel" (which stays editable) and shows the travel in mm and inches with its source. "None" empties the travel again unless you changed it.
+On the page, "Machine" has a search field, the maker and the model; picking one fills "Machine travel" (which stays editable) and shows the travel in mm and inches with its source. "None" empties the travel again unless you changed it. A machine entry may also name its coolant (`coolant`: `flood`, `mist`, `air` or `none`, with `coolant_source`); picking it, or `--machine` / MCP `machine`, then fills the coolant setting, unless `--coolant` (MCP `coolant`) is given. No entry names one yet: the travel research did not record the coolant, so the setting stays as chosen until an entry is added from the maker's data.
 
 **Envelope and Stock in the 3D view.** When the travel is set (a picked machine or typed values), the view has an **Envelope** toggle, on when the travel is first set: the travel as a box outline around the part, with its X, Y and Z sizes labelled. The part sits in the middle of it (the page knows no setup position). An axis on which the part is longer than the travel is drawn in the colour of "cannot be made as designed", and its label gives the part's length. Choosing the MACH-TRAVEL finding marks the box in yellow and turns it on. With a stock size, a **Stock** toggle draws the stock box the same way (MACH-STOCK marks it). The axes are those of the part as it lies in the file; MACH-TRAVEL and MACH-STOCK also try the part turned, so an axis can be marked while the part fits when turned (no finding then). The colours follow the light or dark system theme.
 
@@ -161,12 +164,15 @@ A SolidCraft plugin rates the open design with the same reader and settings and 
 | workholding_height | 100 mm, at most a quarter of the Z travel | height of the vise or fixture under the part (`--workholding-height`): the Z room of MACH-NEAR-TRAVEL. A round planning value, not a measured vise: set your own. On a short Z (a router with 152 mm) the default is a quarter of the travel (38 mm) |
 | tool_length | 100 mm, at most a quarter of the Z travel | longest tool with its holder below the spindle (`--tool-length`): the Z room of MACH-NEAR-TRAVEL. A round planning value: set your own. A given value is used as given |
 | material | `aluminum-6061` | work material, from `data/machinability/materials.json` (`--material`); sets the score factor and may make `min_wall` and `max_hole_ratio` stricter (see below) |
+| coolant | `flood` | the coolant the machine has: `flood`, `mist`, `air` (air blast only) or `none` (dry) (`--coolant`, MCP `coolant`, the page's Coolant list); a picked machine whose data names its coolant fills it (else it stays as chosen). MACH-COOLANT is raised when the material wants more (see below) |
 | min_grip | 3.0 mm | height a vise jaw needs to hold the part (MACH-THIN-PART), and the side of the square two clamp faces must share (MACH-CLAMP) |
 | threads | none | threads the part needs, as `SPEC:DEPTH[:HOLE_DEPTH]` in mm (`--thread`, repeatable): `M6x1:12:16`, `1/4-20 UNC:10`, `#10-32:8`, `1/8-27 NPT:10`, `M8x1 LH:10`. A STEP file carries no thread data, so threads are named here; a hole depth makes it a blind hole |
 
 The limits are rules of thumb. They are settings, and the rules table says so.
 
 The material is aluminium 6061 when none is given (CamCraftLabs#33 web research pass; [decisions/33-machinability-web.md](decisions/33-machinability-web.md)). The materials are aluminium 6061 and 7075, brass C360, steels 12L14, 1018, 1045 and 4140, stainless 303, 304, 316 and 17-4 PH, titanium 6Al-4V, Inconel 718 and 625, and the plastics acetal, nylon, PEEK, polycarbonate and PTFE. Each has a machinability rating (per cent of B1112 steel, with its source) and its ISO group. Titanium and the plastics make `min_wall` 1.5 times larger; the plastics make `max_hole_ratio` two thirds of the setting (3 becomes 2).
+
+**Coolant (CamCraftLabs#290).** Each material also names the least coolant it wants, with its source and printed page (`coolant` in `materials.json`): flood for the stainless steels, titanium and the nickel alloys; mist for aluminium (built-up edge, heat in drilling and deep cuts), brass and the steels; an air blast for the plastics (they soften and gum when the heat stays at the cut). The sources are *Machinery's Handbook* 28th ed. (pp. 598, 600 on plastics; pp. 1115-1117 on cutting fluids by material, with the table *Cutting Fluids Recommended for Machining Operations*) and Sandvik Coromant, *Modern Metal Cutting* (1994; pp. II-33 to II-36 on heat-resistant alloys, titanium and aluminium, pp. X-140 to X-142 on cutting fluid in milling). When the machine's coolant is less than the material's need, MACH-COOLANT names what suffers first, the deep holes and pockets where the chips must be carried out, and lists them: the holes deeper than 3 x D and the pockets deeper than 2 x the tool diameter (`2 x tool_min_radius`), the limits of CamCraftLabs#290; their faces are marked. It is costly, or a note where the source says that less coolant mainly costs tool life: brass (copper alloys are often cut dry, *Machinery's Handbook* 28th ed. p. 1126) and the steels (coated carbide mills them dry, *Modern Metal Cutting* p. X-140). Cast iron and wood, which the issue names as dry or air, come with the material list of CamCraftLabs#289 and get their need there.
 
 ## Rules
 
@@ -192,12 +198,13 @@ The material is aluminium 6061 when none is given (CamCraftLabs#33 web research 
 | MACH-CLAMP | no two opposite plane faces facing apart that share a `min_grip` square: no flat pair for vise jaws | costly |
 | MACH-MATERIAL | work material rated under 100 per cent of B1112; carries no points itself, the score factor does | note (50 or more), costly (under 50) |
 | MACH-THREAD | a named thread: tap less often stocked, no standard tap, left-hand, under 2 mm, deeper than 2 (note) or 3 (costly) diameters, too little room below a blind thread, a tough material | note or costly; each finding names the tool that fits, or says no standard tap does |
+| MACH-COOLANT | the material wants more coolant than the machine has (`coolant`); lists the holes deeper than 3 x D and the pockets deeper than 2 x the tool diameter | costly, or note where the material's source says less coolant mainly costs tool life |
 
 Texts, fixes with their trade-offs and sources are in `data/machinability/rules.json`. The sources are named by book, edition and topic, with the printed page of each book (CamCraftLabs#164).
 
 ### Checking the sources (CamCraftLabs#97 item 5, CamCraftLabs#164, CamCraftLabs#190)
 
-Nineteen rules cite a book, and all nineteen are checked (the table below; the web pages next to the books came with the web research pass of CamCraftLabs#33, and their Pages entry is the section heading and the date read, since a web page has no printed page); MACH-STOCK and MACH-TRAVEL are our own rules and cite none. A new rule, or a new book on a rule, is checked the same way. The pages must be read from the book itself, not from memory or a search:
+Twenty rules cite a book, and all twenty are checked (the table below; the web pages next to the books came with the web research pass of CamCraftLabs#33, and their Pages entry is the section heading and the date read, since a web page has no printed page); MACH-STOCK and MACH-TRAVEL are our own rules and cite none. A new rule, or a new book on a rule, is checked the same way. The pages must be read from the book itself, not from memory or a search:
 
 1. Name the book with its edition, publisher and year in `source`, and the topic. Books are separated by `; `.
 2. Find the topic in that book and write its page in `pages`, in the order of the books in `source`. Write the page as the book prints it, for example `"312"` or `"5.47"`.
@@ -227,6 +234,7 @@ A finding shows the book with its page (`Book, ..., p. 312`, or `pp. 868-875` fo
 | MACH-MATERIAL | Bralla 2nd ed.; Rolled Alloys (web); Engineering ToolBox (web); Sandvik Coromant (web); Ensinger (Curbell Plastics) (web); RapidDirect (web); Hubs (Protolabs Network) (web) | 1.47-1.48; table Speed as a % of B1112, read 2026-12-10; machinability table, read 2026-12-10; ISO workpiece groups, read 2026-12-10; pp. 5, 9-10 and 22-23 of the PDF, read 2026-12-10; minimum wall thickness by material, read 2026-12-10; section Thin walls, read 2026-12-10 | yes |
 | MACH-NEAR-TRAVEL | Fitzpatrick 3rd ed.; Smith Vol. II | 658, 661; 125 | yes |
 | MACH-THREAD | Machinery's Handbook 29th ed.; OSG (web); University of Pennsylvania MEAM (web); Cutting Tool Engineering (web); Nord-Lock (web); Hubs (Protolabs Network) (web) | 1072, 1816, 1919, 2015, 2031; deep hole tapping and percent of thread, read 2026-12-10; tap types and chamfer lengths, read 2026-12-10; tapping above 38 HRC and blind holes in hard material, read 2026-12-10; engagement in steel and aluminium, read 2026-12-10; section on threads, read 2026-12-10 | yes |
+| MACH-COOLANT | Machinery's Handbook 28th ed.; Sandvik Coromant, Modern Metal Cutting (1994) | 598, 600, 1115-1117; II-33, II-34, II-35, II-36, X-140, X-141, X-142 | yes |
 
 CamCraftLabs#164 replaced Bralla (*Design for Manufacturability Handbook*) and Boothroyd and Knight (*Fundamentals of Machining and Machine Tools*), which were not in the library then, with books that state the same guideline (`docs/decisions/164-rule-pages.md`). CamCraftLabs#190 adds the two books back, read from the library copies, next to those substitutes: Bralla 2nd ed. (McGraw-Hill, 1999; pages are printed as chapter.page, for example `4.50`) and Boothroyd and Knight 2nd ed. (Marcel Dekker, 1989). The numbers each book gives, and the one threshold that changed (`max_hole_ratio` from 5 to 3), are in `docs/decisions/190-library-pages.md`.
 
@@ -261,7 +269,7 @@ The material then multiplies the score by a factor: 1 for a rating of 100 per ce
 
 `slot_plate` (CamCraftLabs#264, the many-findings part of CamCraftLabs#263) is made only in SolidCraft (`tools/solidcraft-parts/slot_plate.json`); `data/machinability/parts/slot_plate.*` are copies of its stored SolidCraft output. `tools/solidcraft-parts/make_fixed.sh` runs `machinability fix` on the `sharp_corner` and `slot_plate` designs and stores the changed parts as `data/machinability/fixed/<name>.{step,brep.json}`, which `crates/machinability/tests/fix.rs` and `crates/machinability-web/tests/fix.rs` check in every CI.
 
-`odd_hole` also gives a MACH-ODD-ANGLE note now (its 20 degree ramp). The material and threads are settings, not geometry, so their checks are tested with settings on the `clean` part (`crates/machinability/tests/material_threads.rs`).
+`odd_hole` also gives a MACH-ODD-ANGLE note now (its 20 degree ramp). The material and threads are settings, not geometry, so their checks are tested with settings on the `clean` part (`crates/machinability/tests/material_threads.rs`). The coolant is a setting too: MACH-COOLANT is tested on `deep_hole`, `deep_slot` and `clean` (`crates/machinability/tests/coolant.rs`).
 
 `small_features` and `thin_tube` are written by `tools/step-reader/make_parts_plain.py` (Python standard library only: STEP and the reader JSON from one face list). Run `python3 -I tools/step-reader/make_parts_plain.py data/machinability/parts` to write them again. They stand in for SolidCraft headless, which was not on the machine. `thin_plate`, `no_clamp` and `compound_angle` are written by `tools/step-reader/make_parts_plain2.py` the same way (`python3 -I tools/step-reader/make_parts_plain2.py data/machinability/parts`); it builds a convex solid from planes, which `make_parts_plain.py` (now able to write tilted planes) turns into faces.
 

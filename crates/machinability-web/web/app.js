@@ -50,7 +50,7 @@ function triple(id, what) {
 const directions = () => directionsValue($("directions").value, $("rotary").value, $("reclamp").checked);
 
 function options() {
-  const o = { directions: directions(), tool_min_radius: Number($("radius").value), material: $("material").value };
+  const o = { directions: directions(), tool_min_radius: Number($("radius").value), material: $("material").value, coolant: $("coolant").value };
   const threads = $("threads").value.split("\n").map((x) => x.trim()).filter(Boolean);
   if (threads.length) o.threads = threads;
   const stock = triple("stock", "Stock size");
@@ -300,7 +300,7 @@ async function start() {
     reader = await load(await fetch("machinability_web.wasm", { cache: "no-cache" }));
     const m = reader.machines();
     if (m.ok) {
-      createPicker({ find: $("machine-find"), maker: $("maker"), machine: $("machine"), info: $("machine-info"), travel: $("travel") }, m.machines);
+      createPicker({ find: $("machine-find"), maker: $("maker"), machine: $("machine"), info: $("machine-info"), travel: $("travel"), coolant: $("coolant") }, m.machines);
     } else {
       $("machine-info").textContent = `The machine list did not load: ${m.error}`;
     }
