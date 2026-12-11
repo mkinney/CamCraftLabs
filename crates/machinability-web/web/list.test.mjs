@@ -10,14 +10,14 @@ import { KINDS, buildCards, cardWhat, counts, faceKinds, fixPicks, fixTexts, pla
 // what each would do or why not.
 test("a card lists the hole fixes of its first finding as text", () => {
   const offers = [
-    { finding: 2, title: "Drill-point bottom (118 deg)", ok: true, text: "D3.00 hole: flat bottom made a 118 deg drill point (0.90 mm deep)" },
     { finding: 2, title: "Make it a through hole", ok: false, text: "finding 2: the floor is 15.00 mm from the other side" },
-    { finding: 3, title: "Shorten the hole", ok: true, text: "x" },
+    { finding: 2, title: "Shorten the hole", ok: true, text: "D3.00 hole shortened from 15.00 to 8.99 mm (3 x D)" },
+    { finding: 3, title: "Smaller common drill", ok: true, text: "x" },
   ];
   const card = { places: [{ index: 1, faces: [] }] };
   assert.deepEqual(fixTexts(card, offers), [
-    "Drill-point bottom (118 deg): D3.00 hole: flat bottom made a 118 deg drill point (0.90 mm deep).",
     "Make it a through hole: not here (finding 2: the floor is 15.00 mm from the other side).",
+    "Shorten the hole: D3.00 hole shortened from 15.00 to 8.99 mm (3 x D).",
   ]);
   assert.deepEqual(fixTexts({ places: [{ index: 0, faces: [] }] }, offers), []);
   assert.deepEqual(fixTexts(card, undefined), []);

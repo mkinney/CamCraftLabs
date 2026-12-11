@@ -1,5 +1,4 @@
-//! The hole and radius fixes in the plugin (CamCraftLabs#312): drill-point bottom, through hole,
-//! shorter hole, nearest common drill and a small radius grown to the tool. Each is one ordinary
+//! The hole and radius fixes in the plugin (CamCraftLabs#312): through hole, shorter hole, nearest common drill and a small radius grown to the tool. Each is one ordinary
 //! SolidCraft command in one plugin call, so one Undo takes it back (SolidCraft 0.60.2
 //! `docs/plugins.md`, first section: one successful plugin call is one undo step, a failed one
 //! is rolled back). The design is checked again after the command, and the call fails (and so

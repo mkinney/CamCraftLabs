@@ -131,7 +131,6 @@ fn the_panel_only_entries_say_so() {
             "fix-all",
             "show-all",
             "log-save",
-            "fix-drill-point",
             "fix-through",
             "fix-shorten",
             "fix-smaller-drill",
@@ -159,6 +158,9 @@ fn the_panel_buttons_read_as_their_entries() {
         assert_eq!(fixmore::action_of_entry(entry), Some(a));
     }
     assert_eq!(fixmore::action_of_entry("fix-row"), None);
+    // No drill-point button: its cone cut does not read back (CamCraftLabs#355 review).
+    assert_eq!(fixmore::action_of_entry("fix-drill-point"), None);
+    assert_eq!(entry_text("fix-drill-point"), None);
     assert_eq!(entry_text("nothing"), None);
 }
 

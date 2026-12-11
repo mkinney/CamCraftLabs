@@ -364,8 +364,9 @@ test("the answer lists the hole fixes of each hole finding as text", async () =>
   assert.equal(r.ok, true, r.error);
   const rules = r.analysis.report.findings.map((f) => f.rule_id);
   const of = (rule, action) => r.fixes.find((o) => rules[o.finding - 1] === rule && o.action === action);
-  assert.equal(of("MACH-HOLE-FLAT-BOTTOM", "drill-point")?.ok, true, JSON.stringify(r.fixes));
-  assert.match(of("MACH-HOLE-FLAT-BOTTOM", "drill-point").text, /D4\.00 hole: flat bottom made a 118 deg drill point/);
+  // No drill-point bottom: SolidCraft's cone cut does not read back (CamCraftLabs#355 review).
+  assert.equal(r.fixes.some((o) => o.action === "drill-point"), false, JSON.stringify(r.fixes));
+  assert.equal(of("MACH-HOLE-FLAT-BOTTOM", "through")?.ok, false);
   assert.equal(of("MACH-HOLE-DEEP", "through")?.ok, false);
   assert.match(of("MACH-HOLE-DEEP", "through").text, /from the other side/);
   assert.equal(of("MACH-HOLE-DEEP", "shorten")?.ok, true);

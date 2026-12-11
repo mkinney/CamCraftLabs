@@ -1,12 +1,13 @@
 //! More "Apply fix" kinds (CamCraftLabs#312), each offered only on rows of its own rule and made
-//! of one ordinary SolidCraft command: a hole's drill-point bottom (a cone cut at its floor), a
-//! through hole (a cut through the floor), a shorter hole (a join that fills its bottom), the
-//! nearest common drill size (the hole's wall offset) and a small inside radius grown to the
-//! tool radius (the Fillet feature's radius; the plugin finds the feature, see `Round`).
-//! The check after a fix is in `holefix_check.rs`.
-//! Provenance: our own geometry. The 118 degree point is the issue's (CamCraftLabs#312) and the
-//! point-angle page that rules.json names for MACH-HOLE-FLAT-BOTTOM; the drill sizes are those
-//! of MACH-HOLE-SIZE (holes.rs); the fillet area is fix.rs.
+//! of one ordinary SolidCraft command: a through hole (a cut through the floor), a shorter hole
+//! (a join that fills its bottom), the nearest common drill size (the hole's wall offset) and a
+//! small inside radius grown to the tool radius (the Fillet feature's radius; the plugin finds
+//! the feature, see `Round`). The check after a fix is in `holefix_check.rs`.
+//! The issue's drill-point bottom is not offered: a `solid.cone` cut at the floor gives a cone
+//! face with no seam edge, which the plugin's STEP reader cannot read back, so the fix could
+//! not be checked (CamCraftLabs#355 review).
+//! Provenance: our own geometry. The drill sizes are those of MACH-HOLE-SIZE (holes.rs); the
+//! fillet area is fix.rs.
 
 use crate::analysis::Analysis;
 use crate::brep::Brep;
@@ -20,9 +21,6 @@ pub const FLAT_BOTTOM: &str = "MACH-HOLE-FLAT-BOTTOM";
 pub const DEEP: &str = "MACH-HOLE-DEEP";
 pub const SIZE: &str = "MACH-HOLE-SIZE";
 pub const SMALL_RADIUS: &str = "MACH-SMALL-RADIUS";
-/// The included angle of the drill point, degrees (CamCraftLabs#312's table; Machinery's
-/// Handbook 31st ed. online, point angles, printed p. 1063, as rules.json cites).
-pub const POINT_ANGLE: f64 = 118.0;
 /// "Make it a through hole" is offered when the floor is at most this far from the other side
 /// (CamCraftLabs#312: "when the floor is within a few mm of the other side"), mm.
 pub const THROUGH_NEAR: f64 = 3.0;
@@ -36,7 +34,6 @@ pub const FILL: f64 = 0.01;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Action {
-    DrillPoint,
     Through,
     Shorten,
     Smaller,
@@ -45,8 +42,7 @@ pub enum Action {
 }
 
 impl Action {
-    pub const ALL: [Action; 6] = [
-        Action::DrillPoint,
+    pub const ALL: [Action; 5] = [
         Action::Through,
         Action::Shorten,
         Action::Smaller,
@@ -57,7 +53,6 @@ impl Action {
     /// The name of the action in requests (`action`) and the plugin's entries (`fix-<id>`).
     pub fn id(self) -> &'static str {
         match self {
-            Action::DrillPoint => "drill-point",
             Action::Through => "through",
             Action::Shorten => "shorten",
             Action::Smaller => "smaller-drill",
@@ -73,7 +68,6 @@ impl Action {
     /// The button text.
     pub fn title(self) -> &'static str {
         match self {
-            Action::DrillPoint => "Drill-point bottom (118 deg)",
             Action::Through => "Make it a through hole",
             Action::Shorten => "Shorten the hole",
             Action::Smaller => "Smaller common drill",
@@ -85,7 +79,6 @@ impl Action {
     /// The rules whose findings the action fixes; it refuses every other row.
     pub fn rules(self) -> &'static [&'static str] {
         match self {
-            Action::DrillPoint => &[FLAT_BOTTOM],
             Action::Through => &[FLAT_BOTTOM, DEEP],
             Action::Shorten => &[DEEP],
             Action::Smaller | Action::Larger => &[SIZE],

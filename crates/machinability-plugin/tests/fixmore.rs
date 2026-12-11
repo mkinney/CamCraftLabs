@@ -74,33 +74,34 @@ fn near_picks_the_finding_of_the_rule_on_the_hole_axis() {
 #[test]
 fn a_hole_fix_is_planned_and_the_unchanged_design_fails_its_check() {
     let (b, a) = before("deep_hole");
-    let n = fixmore::number(&a, &b, &Which::Near([0.0, 0.0, 20.0]), &[FLAT_BOTTOM]).expect("n");
-    let Ok(Planned::Edit(e)) = fixmore::plan(&b, &a, n, Action::DrillPoint, &six()) else {
+    let n = fixmore::number(&a, &b, &Which::Near([0.0, 0.0, 20.0]), &[DEEP]).expect("n");
+    let Ok(Planned::Edit(e)) = fixmore::plan(&b, &a, n, Action::Shorten, &six()) else {
         panic!("no edit");
     };
     assert_eq!(e.commands.len(), 1);
-    assert_eq!(e.commands[0]["command"], "solid.cone");
+    assert_eq!(e.commands[0]["command"], "solid.cylinder");
     // SolidCraft did nothing: the finding is still there, so the call must fail (and roll back).
     let why = fixmore::check(&e, &b, &a, &step("deep_hole"), &six())
         .err()
         .unwrap_or_default();
-    assert!(why.contains("still finds MACH-HOLE-FLAT-BOTTOM"), "{why}");
-    let reply = fixmore::refusal(Action::DrillPoint, Some(n), "a reason").0;
+    assert!(why.contains("MACH-HOLE-DEEP"), "{why}");
+    let reply = fixmore::refusal(Action::Shorten, Some(n), "a reason").0;
     assert_eq!(reply["applied"], false);
     assert_eq!(reply["why"], "a reason");
     let status = reply["status"].as_str().unwrap_or_default();
     assert!(
-        status.starts_with("Drill-point bottom (118 deg) not applied: a reason."),
+        status.starts_with("Shorten the hole not applied: a reason."),
         "{status}"
     );
     assert!(status.ends_with("The design is as it was."));
     // Another rule's row is refused with both rules named.
-    let deep = fixmore::number(&a, &b, &Which::Near([0.0, 0.0, 20.0]), &[DEEP]).expect("deep");
-    let why = fixmore::plan(&b, &a, deep, Action::DrillPoint, &six())
+    let flat =
+        fixmore::number(&a, &b, &Which::Near([0.0, 0.0, 20.0]), &[FLAT_BOTTOM]).expect("flat");
+    let why = fixmore::plan(&b, &a, flat, Action::Shorten, &six())
         .err()
         .unwrap_or_default();
     assert!(
-        why.contains("is MACH-HOLE-DEEP; this fix is for MACH-HOLE-FLAT-BOTTOM only"),
+        why.contains("is MACH-HOLE-FLAT-BOTTOM; this fix is for MACH-HOLE-DEEP only"),
         "{why}"
     );
 }
@@ -145,7 +146,12 @@ fn the_rating_lists_the_fixes_and_a_hint_for_each_row() {
     assert!(
         fixes
             .iter()
-            .any(|f| f["action"] == "drill-point" && f["ok"] == true),
+            .any(|f| f["action"] == "shorten" && f["ok"] == true),
+        "{fixes:?}"
+    );
+    // No drill-point bottom: SolidCraft's cone cut does not read back (CamCraftLabs#355 review).
+    assert!(
+        fixes.iter().all(|f| f["action"] != "drill-point"),
         "{fixes:?}"
     );
     // The fix area of a clicked row says what each of its fixes would do (list::chosen).
@@ -158,10 +164,8 @@ fn the_rating_lists_the_fixes_and_a_hint_for_each_row() {
                     area.starts_with(&format!("Finding {}: press a hole", i + 1)),
                     "{area}"
                 );
-                assert!(
-                    area.contains("- Drill-point bottom (118 deg): D4.00 hole"),
-                    "{area}"
-                );
+                assert!(area.contains("Make it a through hole: not here"), "{area}");
+                assert!(!area.contains("Drill-point"), "{area}");
             }
             DEEP => assert!(area.contains("Make it a through hole: not here"), "{area}"),
             _ => assert!(!area.is_empty()),

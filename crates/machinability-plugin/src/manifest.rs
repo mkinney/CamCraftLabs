@@ -12,21 +12,20 @@ pub const UPDATES_REPO: &str = "mkinney/solidcraft-machinability";
 /// The SolidCraft release the plugin is built and tested against (wit/plugin.wit, CI).
 pub const MIN_HOST_VERSION: &str = "0.60.2";
 /// The SolidCraft commands the plugin calls; nothing else is allowed to it. The ones that change
-/// the design are the "Apply fix" entries': `solid.fillet` (CamCraftLabs#264), and `solid.cone`,
+/// the design are the "Apply fix" entries': `solid.fillet` (CamCraftLabs#264), and
 /// `solid.cylinder`, `solid.offset_face` and `timeline.edit` for the holes and radii
 /// (CamCraftLabs#312), which read the feature of a radius with `inspect.face_kernel_info` and
 /// `timeline.inspect`. None of these is in a command group (SolidCraft 0.60.2 `plugin.rs`
 /// `command_group`), so `file` stays the only group asked for. `view.fit` frames the faces a
 /// click in the panel selects (CamCraftLabs#309): SolidCraft applies a run's last `view.fit`
 /// after the run (its `docs/plugins.md`, "View commands").
-pub const COMMANDS: [&str; 12] = [
+pub const COMMANDS: [&str; 11] = [
     "inspect.measure",
     "file.export_step",
     "model.faces",
     "select.set",
     "solid.fillet",
     "view.fit",
-    "solid.cone",
     "solid.cylinder",
     "solid.offset_face",
     "inspect.face_kernel_info",
@@ -46,7 +45,7 @@ pub const RIBBON_TAB: &str = "Inspect";
 /// command entry); the text is the schema `description`, which agents read in `plugin.tools`.
 /// "Panel only" entries are the ones only the docked panel calls: SolidCraft leaves them out of
 /// the Plugins menu and the Model tab's Plugins group.
-pub const ENTRIES: [(&str, &str, &str); 17] = [
+pub const ENTRIES: [(&str, &str, &str); 16] = [
     (
         "rate",
         "Rate this design",
@@ -103,11 +102,6 @@ pub const ENTRIES: [(&str, &str, &str); 17] = [
         "Fixes one hole or small-radius finding as one undoable edit: give the action and the finding's number or a point near it.",
     ),
     (
-        "fix-drill-point",
-        "Drill-point bottom (118 deg)",
-        "Panel only: gives the flat-bottom hole of the chosen row a 118 degree drill-point bottom.",
-    ),
-    (
         "fix-through",
         "Make it a through hole",
         "Panel only: cuts the floor of the chosen row's hole away when it is within 3 mm of the other side.",
@@ -142,8 +136,7 @@ pub const TOP_BUTTONS: [(&str, &str); 3] = [
 /// The panel's buttons of the hole and radius fixes (CamCraftLabs#312), one per
 /// `machinability::holefix::Action`, each acting on the row clicked last and only on rows of
 /// its own rule: `fix-<action id>`, named as the action's title.
-pub const HOLE_BUTTONS: [(&str, &str); 6] = [
-    ("fix-drill-point", "Drill-point bottom (118 deg)"),
+pub const HOLE_BUTTONS: [(&str, &str); 5] = [
     ("fix-through", "Make it a through hole"),
     ("fix-shorten", "Shorten the hole"),
     ("fix-smaller-drill", "Smaller common drill"),

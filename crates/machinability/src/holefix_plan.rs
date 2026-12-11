@@ -1,10 +1,10 @@
 //! The SolidCraft edit of each hole and radius fix (CamCraftLabs#312), with the change of
 //! volume it must make. Split from holefix.rs to keep each file short.
-//! Provenance: our own geometry; a cone's volume is a third of its cylinder's.
+//! Provenance: our own geometry.
 
 use super::{
-    Action, End, FILL, FLAT_BOTTOM, Hole, OVERSHOOT, POINT_ANGLE, Round, SMALL_RADIUS,
-    THROUGH_NEAR, finding, hole,
+    Action, End, FILL, FLAT_BOTTOM, Hole, OVERSHOOT, Round, SMALL_RADIUS, THROUGH_NEAR, finding,
+    hole,
 };
 use crate::analysis::Analysis;
 use crate::brep::Brep;
@@ -77,7 +77,7 @@ pub fn plan(
         match h.end {
             End::Flat => Ok(()),
             End::Cone => Err(format!(
-                "finding {number}: the hole already has a drill-point bottom"
+                "finding {number}: the hole has a drill-point bottom, not a flat one"
             )),
             End::Open => Err(format!(
                 "finding {number}: the hole goes through; it has no bottom"
@@ -86,24 +86,6 @@ pub fn plan(
     };
     let mut e = hole_edit(&h, action, &rule);
     match action {
-        Action::DrillPoint => {
-            flat()?;
-            let tip = r / (POINT_ANGLE.to_radians() / 2.0).tan();
-            if h.below.is_none_or(|b| b <= tip + FILL) {
-                return Err(format!(
-                    "finding {number}: a {POINT_ANGLE:.0} deg point {} mm deep would break through the other side; make it a through hole instead",
-                    f2(tip)
-                ));
-            }
-            e.commands = vec![json!({"command": "solid.cone", "params": {
-                "radius": r, "height": tip, "base": h.bottom, "axis": h.axis, "operation": "cut"}})];
-            e.volume_change = -PI * r * r * tip / 3.0;
-            e.text = format!(
-                "D{} hole: flat bottom made a {POINT_ANGLE:.0} deg drill point ({} mm deep)",
-                f2(h.d),
-                f2(tip)
-            );
-        }
         Action::Through => {
             flat()?;
             let below = h

@@ -37,10 +37,9 @@ fn actions_have_ids_titles_and_rules() {
         assert_eq!(Action::parse(a.id()), Some(a));
         assert!(!a.title().is_empty() && !a.rules().is_empty());
     }
-    assert_eq!(
-        actions_for(FLAT_BOTTOM),
-        vec![Action::DrillPoint, Action::Through]
-    );
+    // No drill-point bottom: SolidCraft's cone cut does not read back (CamCraftLabs#355 review).
+    assert_eq!(actions_for(FLAT_BOTTOM), vec![Action::Through]);
+    assert_eq!(Action::parse("drill-point"), None);
     assert_eq!(actions_for(DEEP), vec![Action::Through, Action::Shorten]);
     assert_eq!(actions_for(SIZE), vec![Action::Smaller, Action::Larger]);
     assert_eq!(actions_for(SMALL_RADIUS), vec![Action::GrowRadius]);
@@ -86,22 +85,6 @@ fn the_deep_hole_is_found_with_its_floor_and_the_material_below() {
             "{p:?}"
         );
     }
-}
-
-#[test]
-fn drill_point_cuts_a_118_degree_cone_at_the_floor() {
-    let (b, a, s) = part("deep_hole");
-    let n = number_of(&a, FLAT_BOTTOM);
-    let e = plan(&b, &a, &Mesh::from_brep(&b), n, Action::DrillPoint, &s)
-        .unwrap_or_else(|e| panic!("{e}"));
-    let tip = 2.0 / 59f64.to_radians().tan();
-    let p = &e.commands[0];
-    assert_eq!(p["command"], "solid.cone");
-    assert_eq!(p["params"]["operation"], "cut");
-    assert!((p["params"]["height"].as_f64().unwrap_or(0.0) - tip).abs() < 1e-9);
-    assert!((p["params"]["base"][2].as_f64().unwrap_or(0.0) - 6.0).abs() < 1e-3);
-    assert!((e.volume_change + PI * 4.0 * tip / 3.0).abs() < 1e-9);
-    assert_eq!(e.gone_rule, FLAT_BOTTOM);
 }
 
 #[test]
@@ -172,7 +155,7 @@ fn a_through_hole_of_an_odd_size_gets_the_nearest_common_drills() {
         "{}",
         big.text
     );
-    let why = plan(&b, &a, &mesh, n, Action::DrillPoint, &s)
+    let why = plan(&b, &a, &mesh, n, Action::Through, &s)
         .err()
         .unwrap_or_default();
     assert!(why.contains("is MACH-HOLE-SIZE"), "{why}");
@@ -203,16 +186,16 @@ fn a_small_radius_grows_to_the_tool_radius() {
 #[test]
 fn accept_wants_the_finding_gone_and_the_volume_of_the_fix() {
     let (b, a, s) = part("deep_hole");
-    let n = number_of(&a, FLAT_BOTTOM);
-    let e = plan(&b, &a, &Mesh::from_brep(&b), n, Action::DrillPoint, &s)
+    let n = number_of(&a, DEEP);
+    let e = plan(&b, &a, &Mesh::from_brep(&b), n, Action::Shorten, &s)
         .unwrap_or_else(|e| panic!("{e}"));
     let why = accept(&e, &a, &a, e.volume_change, 0.01)
         .err()
         .unwrap_or_default();
-    assert!(why.contains("still finds MACH-HOLE-FLAT-BOTTOM"), "{why}");
+    assert!(why.contains("still finds MACH-HOLE-DEEP"), "{why}");
     let (_, clean, _) = part("clean");
     let o = accept(&e, &a, &clean, e.volume_change + 0.005, 0.01).unwrap_or_else(|e| panic!("{e}"));
-    assert_eq!(o.rule, FLAT_BOTTOM);
+    assert_eq!(o.rule, DEEP);
     let why = accept(&e, &a, &clean, e.volume_change + 1.0, 0.01)
         .err()
         .unwrap_or_default();
@@ -228,8 +211,12 @@ fn offers_say_what_each_fix_does_or_why_not() {
             .find(|x| x.rule == rule && x.action == act)
             .unwrap_or_else(|| panic!("no offer {rule} {act:?}: {o:?}"))
     };
-    assert!(get(FLAT_BOTTOM, Action::DrillPoint).ok);
     assert!(!get(FLAT_BOTTOM, Action::Through).ok);
+    assert!(
+        o.iter()
+            .all(|x| serde_json::to_value(x.action).ok() != Some(json!("drill-point"))),
+        "{o:?}"
+    );
     assert!(get(DEEP, Action::Shorten).ok);
     assert!(get(DEEP, Action::Shorten).text.contains("shortened"));
 }

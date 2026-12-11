@@ -17,7 +17,7 @@ You need SolidCraft 0.60.2 or newer (desktop).
    - **Memory 512 MiB.** This is more than SolidCraft's default of 128 MiB, so the screen says how much the plugin asks for and what the default is. A rating needs more memory as the part gets more faces; CI measures the largest test parts at under half of this (see **Limits**). **Install** approves it for this exact package; an update asks again. Fuel stays at SolidCraft's default ceiling, 100,000,000,000.
 4. Choose **Install**.
 
-The plugin calls only these twelve SolidCraft commands. Only the Apply fix entries change the design, each with one of the five commands marked "Fix", as one undo step. None of the twelve is in a command group except `file.export_step`, so `file` stays the only group the plugin asks for:
+The plugin calls only these eleven SolidCraft commands. Only the Apply fix entries change the design, each with one of the four commands marked "Fix", as one undo step. None of the eleven is in a command group except `file.export_step`, so `file` stays the only group the plugin asks for:
 
 | Command | Why |
 |---|---|
@@ -27,7 +27,6 @@ The plugin calls only these twelve SolidCraft commands. Only the Apply fix entri
 | `select.set` | Selects the faces of the finding you click |
 | `solid.fillet` | Fix: rounds sharp inside corners |
 | `view.fit` | Frames the selected faces after a click on a row, keeping the view direction |
-| `solid.cone` | Fix: cuts a 118 degree drill point at the floor of a flat-bottom hole |
 | `solid.cylinder` | Fix: cuts a hole's floor away (through hole) or fills its bottom (shorter hole) |
 | `solid.offset_face` | Fix: moves a hole's wall to the nearest common drill size |
 | `inspect.face_kernel_info` | Reads which feature made a small radius, to grow it there |
@@ -48,7 +47,6 @@ The entries, by id, with the name SolidCraft shows on their menu rows and dialog
 | `fix-like` | Fix all like chosen | Panel only: rounds every corner like the chosen row |
 | `fix-all` | Fix all sharp corners | Panel only: rounds every sharp inside corner |
 | `fix-finding` | Fix a hole or a small radius | Fixes one hole or small-radius finding: an action and the finding's number or a point near it (Plugins menu, a tool for agents) |
-| `fix-drill-point` | Drill-point bottom (118 deg) | Panel only: gives the chosen flat-bottom hole a 118 degree drill point |
 | `fix-through` | Make it a through hole | Panel only: cuts the chosen hole's floor away when it is within 3 mm of the other side |
 | `fix-shorten` | Shorten the hole | Panel only: makes the chosen deep hole as deep as the rule's limit |
 | `fix-smaller-drill` | Smaller common drill | Panel only: makes the chosen hole the next smaller common drill size |
@@ -91,18 +89,18 @@ More findings have an automatic fix (CamCraftLabs#312). Each is one ordinary Sol
 
 | Rule | Button | What it does |
 |---|---|---|
-| MACH-HOLE-FLAT-BOTTOM | Drill-point bottom (118 deg) | Cuts a cone of the hole's diameter and a 118 degree point at the floor (`solid.cone`), so a drill makes the hole in one pass. Refused when the point would break through. |
 | MACH-HOLE-FLAT-BOTTOM, MACH-HOLE-DEEP | Make it a through hole | Cuts the floor away (`solid.cylinder`, the hole's diameter) when it is at most 3 mm from the other side ("a few mm" in the issue); else refused with the distance. A deep hole made through is still deep: drill it from both sides. |
 | MACH-HOLE-DEEP | Shorten the hole | Fills the bottom of a flat-bottom hole (`solid.cylinder`, join) so that it is as deep as the rule's limit, 3 x D by default (0.01 mm less, so the check after does not find it again). |
 | MACH-HOLE-SIZE | Smaller common drill, Larger common drill | Moves the hole's wall (`solid.offset_face`) to the nearest common drill size below or above, of the same series as the rule (0.1 mm steps to 3 mm, 0.5 mm steps to 32 mm, 1/64 inch steps). A hole with a drill-point bottom is refused: change it in the feature that made it. |
 | MACH-SMALL-RADIUS | Grow the radius to the tool | Sets the radius of the Fillet feature that made it to the smallest tool radius of the settings (`timeline.edit`). Every edge of that Fillet feature grows with it. Refused, with the feature named, when the radius was made by another feature (a sketch arc, a cut) or SolidCraft does not say which feature made it (a body imported from STEP); then change the radius where it was made. |
 
-- **Where.** The six buttons are in the **Findings** tab, under **Fix chosen**. They act on the row you clicked last; a group or rule row means its first finding.
+- **No drill-point bottom.** The issue's "Make it a drill-point bottom (118°)" is not offered. A `solid.cone` cut at the floor gives a cone face with no seam edge, which the plugin's STEP reader cannot read back ("a closed band without a seam edge"), so the check after the fix cannot run and SolidCraft rolls it back. It can come back once the reader reads such faces.
+- **Where.** The five buttons are in the **Findings** tab, under **Fix chosen**. They act on the row you clicked last; a group or rule row means its first finding.
 - **Which fix applies.** A click on a row of these rules puts in the fix area what each fix would do on that finding (with the sizes), or why it cannot. For a rule with no automatic fix (MACH-THIN-WALL, MACH-UNDERCUT, MACH-TRAVEL and the others) the fix area gives the rule's suggested changes as text.
 - **Refused.** A button pressed on a row of another rule, or a fix that cannot be done there, changes nothing; the status line says why ("… not applied: … The design is as it was."), and the reply has `applied: false` and `why`.
 - **Checked before it stays.** After the command the plugin exports the design, rates it again and keeps the change only when the finding is gone and the volume changed by the fix's own amount (a grown radius: at least its own arcs' and at most every arc of that radius). Else the call fails and SolidCraft takes it back.
 - **Undo.** One **Undo** takes a fix back. The panel then shows the new rating, as after a corner fix.
-- **Agents and scripts** use `fix-finding` with `action` (`drill-point`, `through`, `shorten`, `smaller-drill`, `larger-drill`, `grow-radius`) and `finding` (its number in the rating) or `near` ([x, y, z] in mm: the finding of the action's rules nearest that point, within 10 mm; for a hole, its axis). The reply of `rate` lists in `fixes` what each fix would do on each finding.
+- **Agents and scripts** use `fix-finding` with `action` (`through`, `shorten`, `smaller-drill`, `larger-drill`, `grow-radius`) and `finding` (its number in the rating) or `near` ([x, y, z] in mm: the finding of the action's rules nearest that point, within 10 mm; for a hole, its axis). The reply of `rate` lists in `fixes` what each fix would do on each finding.
 
 ### Settings
 
