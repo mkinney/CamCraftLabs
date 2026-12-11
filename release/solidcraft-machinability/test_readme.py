@@ -19,6 +19,7 @@ sys.path.insert(0, HERE)
 import repo_files  # noqa: E402
 
 README = os.path.join(HERE, "repo", "README.md")
+MANIFEST = os.path.join(HERE, "..", "..", "crates", "machinability-plugin", "src", "manifest.rs")
 WEB = "https://craftydevs.org/camcraft/labs/machinability/"
 
 
@@ -74,6 +75,26 @@ class ReadmeText(unittest.TestCase):
                      "**Show advanced fuel and memory limits**", "**Max plugin memory (MiB)**", "**Apply**",
                      "128 MiB", "256 host calls", "30000 ms", "100,000,000,000 fuel"):
             self.assertIn(word, trouble)
+
+    def test_the_install_screen_and_the_menu_match_the_manifest(self):
+        # The README tells the user what to read on the permission screen, so its count of
+        # SolidCraft commands follows the plugin's manifest.rs (it went from 6 to 11 with #312).
+        with open(MANIFEST, encoding="utf-8") as f:
+            code = f.read()
+        size, body = re.search(r"pub const COMMANDS: \[&str; (\d+)\] = \[(.*?)\];", code, re.S).groups()
+        commands = re.findall(r'"([a-z_]+\.[a-z_]+)"', body)
+        self.assertEqual(len(commands), int(size))
+        words = {6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten", 11: "eleven", 12: "twelve"}
+        steps = section(readme(), "Install in SolidCraft")
+        self.assertIn(f"{words[len(commands)]} SolidCraft commands", steps)
+        # Every Plugins-menu entry and hole/radius button of the manifest is named in Use it.
+        use = " ".join(section(readme(), "Use it").split())
+        titles = dict(re.findall(r'\(\s*"([a-z-]+)",\s*"([^"]+)",\s*"(?!Panel only)', code))
+        for name in ("rate", "fix", "fix-finding"):
+            self.assertIn(f"**{titles[name]}**", use)
+        buttons = re.search(r"pub const HOLE_BUTTONS: [^=]*= \[(.*?)\];", code, re.S).group(1)
+        for label in re.findall(r'\("fix-[a-z-]+", "([^"]+)"\)', buttons):
+            self.assertIn(f"**{label}**", use)
 
     def test_the_owner_links_and_the_independence_line(self):
         text = readme()

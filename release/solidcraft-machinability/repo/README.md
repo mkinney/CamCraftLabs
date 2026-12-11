@@ -35,7 +35,7 @@ were walked through on SolidCraft 0.60.2 on macOS.
    - the `file` command group, to export the open design to STEP;
    - a folder, `work-folder-for-step-export`, to read and write: click **Browse…** and pick the
      empty folder of step 2 (**Install** stays off until a folder is chosen);
-   - six SolidCraft commands, the clock (for its run log) and 512 MiB of memory. That is more than
+   - eleven SolidCraft commands, the clock (for its run log) and 512 MiB of memory. That is more than
      SolidCraft's default ceiling, so the screen names both numbers; **Install** allows it for this
      package only.
 8. Click **Install**.
@@ -51,13 +51,17 @@ GitHub lists for it. (The Mac App Store build of SolidCraft installs plugins fro
 
 1. Open a design.
 2. On the ribbon's **Inspect** tab, the **Machinability** group has **Rate** and **Fix corners**.
-   The Plugins menu has the same as **Rate this design** and **Fix sharp corners**.
+   The Plugins menu has the same as **Rate this design** and **Fix sharp corners**, and also
+   **Fix a hole or a small radius**.
 3. Click **Rate**. A settings dialog opens (material, coolant, tool directions, smallest tool
    radius, stock and machine); the defaults are fine for a first try. Then the **Machinability**
    panel opens on the right with the score, the verdict, the setups and the findings. If the list
    is cut off, make the panel taller.
 4. Click a finding to select its faces in the model. For a sharp inside corner, **Fix chosen**
-   rounds it with SolidCraft's own fillet, as one step that **Undo** takes back.
+   rounds it with SolidCraft's own fillet, as one step that **Undo** takes back. For a hole or a
+   small inside radius, the panel's buttons **Make it a through hole**, **Shorten the hole**,
+   **Smaller common drill**, **Larger common drill** and **Grow the radius to the tool** fix the
+   chosen row, each also as one step that **Undo** takes back.
 
 After you change the design, the panel says the rating is out of date: click **Rate again**. The
 full guide, with every button and setting, is
