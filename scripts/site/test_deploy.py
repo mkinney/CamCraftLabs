@@ -141,9 +141,12 @@ class DeployTests(unittest.TestCase):
         r = deploy(str(labs), "index", str(self.site), env={"SITE_DEPLOY_PART": "assets"})
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(sorted(p.name for p in labs.iterdir()), [".htaccess", "r1", "site.css"])
+        # A file that the assets pass did not send is not sent by the pages pass either.
+        (self.site / "r1" / "late.txt").write_text("late")
         r = deploy(str(labs), "r1", str(self.site), env={"SITE_DEPLOY_PART": "pages"})
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(sorted(p.name for p in (labs / "r1").rglob("*.html")), ["a.html", "index.html"])
+        self.assertFalse((labs / "r1" / "late.txt").exists(), "the pages pass sends only pages")
         self.assertEqual((labs / "r1" / "index.html").read_text(), (self.site / "r1" / "index.html").read_text())
 
     @unittest.skipUnless(shutil.which("rsync"), "rsync not installed")
@@ -180,8 +183,13 @@ class RrsyncModeTests(unittest.TestCase):
         self.bin.mkdir()
         self.log = self.tmp / "rsync.log"
         stub = self.bin / "rsync"
-        # Each call: its arguments, one a line, then "--END--" (so the order of the calls shows).
-        stub.write_text('#!/bin/sh\nprintf "%s\\n" "$@" --END-- >> "$RSYNC_LOG"\n')
+        # Each call: its arguments, one a line, then the files of each folder argument ("FILE <path>",
+        # the staged copies are gone after the run), then "--END--" (so the order of the calls shows).
+        stub.write_text(
+            '#!/bin/sh\nprintf "%s\\n" "$@" >> "$RSYNC_LOG"\n'
+            'for a in "$@"; do if [ -d "$a" ]; then (cd "$a" && find . -type f | sort | sed "s/^/FILE /") >> "$RSYNC_LOG"; fi; done\n'
+            'echo --END-- >> "$RSYNC_LOG"\n'
+        )
         stub.chmod(0o755)
         self.env = {"PATH": f"{self.bin}{os.pathsep}{os.environ['PATH']}", "RSYNC_LOG": str(self.log)}
 
@@ -191,7 +199,12 @@ class RrsyncModeTests(unittest.TestCase):
 
     def calls_of_rsync(self):
         calls = self.log.read_text().split("--END--\n")[:-1]
-        return [c.split("\n")[:-1] for c in calls]
+        return [[a for a in c.split("\n")[:-1] if not a.startswith("FILE ")] for c in calls]
+
+    def files_of_rsync(self):
+        """For each call, the files that its folder arguments held."""
+        calls = self.log.read_text().split("--END--\n")[:-1]
+        return [sorted(a[len("FILE ./"):] for a in c.split("\n") if a.startswith("FILE ")) for c in calls]
 
     def args_of_rsync(self):
         """The arguments of the last rsync call."""
@@ -218,21 +231,33 @@ class RrsyncModeTests(unittest.TestCase):
     def test_tool_goes_to_its_relative_folder(self):
         r = self.run_deploy("deploy@host:", "nclint-web", str(self.site))
         self.assertEqual(r.returncode, 0, r.stderr)
-        got = self.args_of_rsync()
-        self.assertEqual(got[0], "-rt")
-        self.assertEqual(got[-2:], [f"{self.site / 'nclint-web'}/", "deploy@host:nclint-web/"])
+        for got in self.calls_of_rsync():
+            self.assertEqual(got[0], "-rt")
+            self.assertEqual(got[-1], "deploy@host:nclint-web/")
+        built = sorted(p.relative_to(self.site / "nclint-web").as_posix() for p in (self.site / "nclint-web").rglob("*") if p.is_file())
+        self.assertEqual(sorted(sum(self.files_of_rsync(), [])), built, "the two passes send every file once")
 
     def test_the_parts_go_alone_and_the_assets_first(self):
-        # CamCraftLabs#329: "assets" sends a copy of the folder without pages; "pages" the folder.
+        # CamCraftLabs#329: "assets" sends a copy of the folder without pages; "pages" a copy with
+        # only the pages, so no asset goes up in the same pass as the pages that name it.
+        (self.site / "nclint-web" / "sub").mkdir(exist_ok=True)
+        (self.site / "nclint-web" / "sub" / "x.wasm").write_bytes(b"\0asm")
         r = self.run_deploy("h:", "nclint-web", str(self.site), env={"SITE_DEPLOY_PART": "assets"})
         self.assertEqual(r.returncode, 0, r.stderr)
         (only,) = self.calls_of_rsync()
         self.assertEqual(only[-1], "h:nclint-web/")
         self.assertNotEqual(only[-2], f"{self.site / 'nclint-web'}/", "the assets come from a copy")
+        (files,) = self.files_of_rsync()
+        self.assertIn("sub/x.wasm", files)
+        self.assertFalse([f for f in files if f.endswith(".html")], files)
         r = self.run_deploy("h:", "nclint-web", str(self.site), env={"SITE_DEPLOY_PART": "pages"})
         self.assertEqual(r.returncode, 0, r.stderr)
         (only,) = self.calls_of_rsync()
-        self.assertEqual(only[-2:], [f"{self.site / 'nclint-web'}/", "h:nclint-web/"])
+        self.assertEqual(only[-1], "h:nclint-web/")
+        self.assertNotEqual(only[-2], f"{self.site / 'nclint-web'}/", "the pages come from a copy")
+        (files,) = self.files_of_rsync()
+        self.assertIn("index.html", files)
+        self.assertEqual([f for f in files if not f.endswith(".html")], [], "the pages pass sends only pages")
         r = self.run_deploy("h:", "index", str(self.site), env={"SITE_DEPLOY_PART": "pages"})
         self.assertEqual(r.returncode, 0, r.stderr)
         (only,) = self.calls_of_rsync()

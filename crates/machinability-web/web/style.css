@@ -319,11 +319,12 @@ main > :not(.workspace), footer { max-width: 56rem; }
 .finding details.sources ol { margin: 0.3rem 0; padding-left: 1.4rem; }
 .finding details.sources a { word-break: break-all; }
 footer { border-top: 1px solid var(--border); margin-top: 2rem; font-size: 0.9rem; color: var(--muted); }
-/* The machine picker and the Envelope and Stock boxes of the 3D view (CamCraftLabs#276). */
-.machine-picker { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.machine-picker input { flex: 1 1 12rem; }
-.machine-picker select { max-width: 100%; }
-#machine-info { margin: 0.25rem 0 0; }
+/* The machine picker and the Envelope and Stock boxes of the 3D view (CamCraftLabs#276); the
+   material search (CamCraftLabs#289) is laid out the same way. */
+.machine-picker, .material-picker { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.machine-picker input, .material-picker input { flex: 1 1 12rem; }
+.machine-picker select, .material-picker select { max-width: 100%; }
+#machine-info, #material-info { margin: 0.25rem 0 0; }
 .view-buttons { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 0.5rem; font-size: 0.9rem; }
 .view-buttons[hidden], .view-buttons button[hidden] { display: none; }
 .view-buttons button { padding: 0.2rem 0.6rem; border: 1px solid var(--field-border); border-radius: 4px; background: var(--card); color: inherit; }
