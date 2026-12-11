@@ -160,8 +160,7 @@ class VersionTests(unittest.TestCase):
                 self.assertIn("app.js", refs)
         app = (root / "crates/machinability-web/web/app.js").read_text(encoding="utf-8")
         found = {m.group(3) for m in vs.JS_REF.finditer(app)}
-        for name in ("./view.js", "./design.js", "./glue.js", "machinability_web.wasm", "machinability_sc_bg.wasm",
-                     "example.step"):
+        for name in ("./view.js", "./files.js", "./glue.js", "machinability_web.wasm", "example.step"):
             self.assertIn(name, found)
 
 
