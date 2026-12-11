@@ -3,9 +3,11 @@
 Runs the guard step of every release workflow (nc-lint's in this repository and
 the release workflow of each public plugin repository under release/*/repo/)
 against real git repositories: a tag on main passes, a tag on a side branch is
-refused. Runs the plugin workflows' source.toml step too: another source
-repository is refused. Checks that the guard comes first and that every job
-that can write publishes from the `release` environment. Original tests.
+refused, and so is a tag on an unrelated history. Runs the plugin workflows'
+source.toml step too: another source repository is refused. Checks that the
+guard comes first and that every job that can write publishes from the
+`release` environment, and shows that this check fails on edited copies that
+break each rule. Original tests.
 """
 
 import glob
@@ -21,6 +23,8 @@ GUARD = "The tagged commit is on this repository's main"
 SOURCE = "Source commit"
 SOURCE_REPO = "mkinney/CamCraftLabs"
 NCLINT = os.path.join(ROOT, ".github", "workflows", "nclint-release.yml")
+MACHINABILITY = os.path.join(ROOT, "release", "solidcraft-machinability", "repo", ".github", "workflows",
+                             "release.yml")
 
 
 def plugin_workflows():
@@ -73,6 +77,76 @@ def named(job, name):
     return found[0] if found else None
 
 
+def needs_of(job):
+    """The jobs that a job `needs:`, in the one-line or the block-list form."""
+    m = re.search(r"(?m)^    needs:[ \t]*(.*)$", job)
+    if not m:
+        return set()
+    inline = m.group(1).strip()
+    if inline:
+        return {n.strip() for n in inline.strip("[]").split(",") if n.strip()}
+    names = set()
+    for line in job[m.end():].split("\n")[1:]:
+        item = re.match(r"^      - ([A-Za-z0-9_-]+)\s*$", line)
+        if not item:
+            break
+        names.add(item.group(1))
+    return names
+
+
+def checkout_repositories(text):
+    """The `repository:` keys of the workflow's steps (comments are not keys)."""
+    return re.findall(r"(?m)^\s+repository:\s*(\S.*?)\s*$", text)
+
+
+def can_write(job):
+    return re.search(r"(?m)^\s+(contents:\s*write|permissions:\s*write-all)\s*$", job) is not None
+
+
+def problems(text, plugin):
+    """Every way a release workflow breaks the #376 rules; empty when it keeps them all."""
+    found = []
+    all_jobs = jobs(text)
+    guarded = {n for n, j in all_jobs.items() if named(j, GUARD)}
+    if not guarded:
+        found.append("no guard step")
+    for name in guarded:
+        order = steps(all_jobs[name])
+        # Only the full checkout comes before the guard.
+        if order.index(named(all_jobs[name], GUARD)) != 1:
+            found.append(f"{name}: the guard is not the second step")
+        checkout = order[0]
+        if "uses: actions/checkout@" not in checkout or "fetch-depth: 0" not in checkout:
+            found.append(f"{name}: the guard does not follow a fetch-depth 0 checkout")
+        if "repository:" in checkout:
+            found.append(f"{name}: the guard checks out another repository")
+    writers = [n for n, j in all_jobs.items() if can_write(j)]
+    if not writers:
+        found.append("no job can write")
+    for name in writers:
+        job = all_jobs[name]
+        if "\n    environment: release\n" not in job:
+            found.append(f"{name}: writes outside the release environment")
+        if name not in guarded and not needs_of(job) & guarded:
+            found.append(f"{name}: writes with no guard before it")
+    for name, job in all_jobs.items():
+        if name not in writers and re.search(r"gh release (create|edit|upload|delete)", job):
+            found.append(f"{name}: publishes without write access")
+    if plugin:
+        build = all_jobs.get("build", "")
+        source = named(build, SOURCE) if build else None
+        guard = named(build, GUARD) if build else None
+        if source is None:
+            found.append("build: no source.toml step")
+        elif guard is None or steps(build).index(guard) > steps(build).index(source):
+            found.append("build: source.toml is read before the guard")
+        if "steps.source.outputs.repository" in text:
+            found.append("the source repository comes from source.toml")
+        if checkout_repositories(text) != [SOURCE_REPO]:
+            found.append(f"checkouts of other repositories: {checkout_repositories(text)}")
+    return found
+
+
 def git_env():
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1", GIT_AUTHOR_NAME="t",
@@ -103,6 +177,11 @@ class Guard(unittest.TestCase):
         git(origin, "commit", "-q", "--allow-empty", "-m", "edited workflow")
         cls.side = git(origin, "rev-parse", "HEAD")
         git(origin, "tag", "v9.9.9")
+        # A history that shares no commit with main.
+        git(origin, "switch", "-q", "--orphan", "other")
+        git(origin, "commit", "-q", "--allow-empty", "-m", "unrelated")
+        cls.orphan = git(origin, "rev-parse", "HEAD")
+        git(origin, "tag", "v8.8.8")
         git(origin, "switch", "-q", "main")
         # What actions/checkout with fetch-depth 0 leaves: every branch under
         # refs/remotes/origin/, the tag checked out detached.
@@ -152,6 +231,13 @@ class Guard(unittest.TestCase):
             self.assertIn(f"refused: commit {self.side} is not on this repository's main", r.stdout)
             self.assertNotIn("on main:", r.stdout)
 
+    def test_a_tag_on_an_unrelated_history_is_refused(self):
+        for path, (script,) in self.scripts.items():
+            r = self.run_guard(script, self.work, self.orphan)
+            self.assertNotEqual(r.returncode, 0, path)
+            self.assertIn(f"refused: commit {self.orphan} is not on this repository's main", r.stdout)
+            self.assertNotIn("on main:", r.stdout)
+
     def test_no_main_branch_is_refused(self):
         for path, (script,) in self.scripts.items():
             r = self.run_guard(script, self.nomain, self.trunk)
@@ -160,50 +246,95 @@ class Guard(unittest.TestCase):
 
 
 class Layout(unittest.TestCase):
-    """Where the guard sits, and the `release` environment."""
+    """Every release workflow here keeps the rules: the guard first, the source
+    repository fixed, every writing job in the `release` environment."""
 
-    def test_the_guard_runs_before_anything_else(self):
-        for path in all_workflows():
-            for name, job in jobs(read(path)).items():
-                guard = named(job, GUARD)
-                if not guard:
-                    continue
-                order = steps(job)
-                at = order.index(guard)
-                # Only the full checkout comes before it.
-                self.assertEqual(at, 1, f"{path} {name}: the guard must be the second step")
-                checkout = order[0]
-                self.assertIn("uses: actions/checkout@", checkout)
-                self.assertIn("fetch-depth: 0", checkout)
-                self.assertNotIn("repository:", checkout)
-
-    def test_every_job_that_can_write_runs_in_the_release_environment_after_the_guard(self):
-        for path in all_workflows():
-            all_jobs = jobs(read(path))
-            guarded = {n for n, j in all_jobs.items() if named(j, GUARD)}
-            writers = [n for n, j in all_jobs.items() if "contents: write" in j]
-            self.assertTrue(writers, path)
-            for name in writers:
-                job = all_jobs[name]
-                self.assertIn("\n    environment: release\n", job, f"{path} {name}")
-                needs = re.search(r"(?m)^    needs: \[?([A-Za-z0-9_, -]+)\]?$", job)
-                before = {n.strip() for n in needs.group(1).split(",")} if needs else set()
-                self.assertTrue(name in guarded or before & guarded, f"{path} {name}: no guard before it")
-            for name, job in all_jobs.items():
-                if name not in writers:
-                    self.assertNotIn("gh release create", job, f"{path} {name}")
-
-    def test_the_plugin_source_is_always_this_repository(self):
+    def test_every_release_workflow_keeps_the_rules(self):
         for path in plugin_workflows():
-            text = read(path)
-            build = jobs(text)["build"]
-            order = steps(build)
-            source = named(build, SOURCE)
-            self.assertIsNotNone(source, path)
-            self.assertLess(order.index(named(build, GUARD)), order.index(source), path)
-            self.assertNotIn("steps.source.outputs.repository", text)
-            self.assertIn(f"          repository: {SOURCE_REPO}\n", text)
-            self.assertEqual(text.count("repository:"), 1, f"{path}: one checkout of another repository")
+            self.assertEqual(problems(read(path), plugin=True), [], path)
+        self.assertEqual(problems(read(NCLINT), plugin=False), [], NCLINT)
+
+    def test_the_plugin_source_checkout_names_this_repository(self):
+        for path in plugin_workflows():
+            self.assertIn(f"          repository: {SOURCE_REPO}\n", read(path))
+
+
+class Checker(unittest.TestCase):
+    """`problems` finds each broken rule in an edited copy of the machinability
+    workflow, and passes the harmless edits."""
+
+    def setUp(self):
+        self.good = read(MACHINABILITY)
+        self.guard = named(jobs(self.good)["build"], GUARD)
+
+    def edit(self, old, new):
+        self.assertIn(old, self.good)
+        return self.good.replace(old, new, 1)
+
+    def test_the_real_workflow_passes(self):
+        self.assertEqual(problems(self.good, plugin=True), [])
+
+    def test_a_workflow_without_the_guard_fails(self):
+        self.assertIn("no guard step", problems(self.edit(self.guard, ""), plugin=True))
+
+    def test_the_pre_376_plugin_workflow_fails(self):
+        # The form of the release workflow before CamCraftLabs#376 (and of the
+        # moldability copy on PR #375 when this was written): no guard, a
+        # shallow checkout, the source repository read from source.toml.
+        old = self.edit(self.guard, "")
+        old = old.replace("          fetch-depth: 0\n          persist-credentials: false\n      - name: Tag",
+                          "          persist-credentials: false\n      - name: Tag", 1)
+        old = old.replace(f"          repository: {SOURCE_REPO}\n",
+                          "          repository: ${{ steps.source.outputs.repository }}\n", 1)
+        found = problems(old, plugin=True)
+        self.assertIn("no guard step", found)
+        self.assertIn("the source repository comes from source.toml", found)
+        self.assertIn("build: source.toml is read before the guard", found)
+
+    def test_the_guard_after_source_toml_fails(self):
+        moved = self.edit(self.guard, "")
+        at = moved.index("      - uses: dtolnay/rust-toolchain@")
+        moved = moved[:at] + self.guard + moved[at:]
+        found = problems(moved, plugin=True)
+        self.assertIn("build: the guard is not the second step", found)
+        self.assertIn("build: source.toml is read before the guard", found)
+
+    def test_a_shallow_checkout_before_the_guard_fails(self):
+        found = problems(self.edit("          fetch-depth: 0\n          persist-credentials: false\n      - name: The",
+                                   "          persist-credentials: false\n      - name: The"), plugin=True)
+        self.assertIn("build: the guard does not follow a fetch-depth 0 checkout", found)
+
+    def test_a_writer_outside_the_release_environment_fails(self):
+        found = problems(self.edit("    environment: release\n", ""), plugin=True)
+        self.assertIn("release: writes outside the release environment", found)
+
+    def test_a_writer_with_no_guard_before_it_fails(self):
+        found = problems(self.edit("    needs: build\n", ""), plugin=True)
+        self.assertIn("release: writes with no guard before it", found)
+
+    def test_publishing_from_a_job_without_write_access_fails(self):
+        found = problems(self.edit("      contents: write\n", "      contents: read\n"), plugin=True)
+        self.assertIn("release: publishes without write access", found)
+
+    def test_another_source_repository_fails(self):
+        found = problems(self.edit(f"          repository: {SOURCE_REPO}\n",
+                                   "          repository: someone/CamCraftLabs\n"), plugin=True)
+        self.assertIn("checkouts of other repositories: ['someone/CamCraftLabs']", found)
+
+    def test_a_block_list_needs_passes(self):
+        text = self.edit("    needs: build\n", "    needs:\n      - build\n")
+        self.assertEqual(problems(text, plugin=True), [])
+        self.assertEqual(needs_of(jobs(text)["release"]), {"build"})
+
+    def test_needs_forms(self):
+        self.assertEqual(needs_of("  a:\n    needs: [x, y]\n    steps:\n"), {"x", "y"})
+        self.assertEqual(needs_of("  a:\n    needs: x\n"), {"x"})
+        self.assertEqual(needs_of("  a:\n    needs:\n      - x\n      - y\n    steps:\n"), {"x", "y"})
+        self.assertEqual(needs_of("  a:\n    steps:\n"), set())
+
+    def test_a_comment_that_mentions_repository_passes(self):
+        text = self.edit("name: release\n", "# The source repository: always CamCraftLabs.\nname: release\n")
+        self.assertEqual(problems(text, plugin=True), [])
 
 
 class SourceStep(unittest.TestCase):

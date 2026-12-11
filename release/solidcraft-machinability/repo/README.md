@@ -60,7 +60,8 @@ findings table, and the install review screen.
    publishes it as the latest release.
 
 A manual run of the workflow (Actions > release > Run workflow, with a tag) builds and tests the
-same way and publishes nothing.
+same way and publishes nothing. Pick `main` as the branch to run it on: the workflow refuses a run
+on a commit that is not on `main`, the same as a tag.
 
 ## License
 

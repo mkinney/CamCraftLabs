@@ -16,7 +16,12 @@ commit pass; a tag on a side branch is refused; no `main` is refused) and the `s
 the second step after a `fetch-depth: 0` checkout, and that every job with write access is in the
 `release` environment behind a guarded job. It finds every `release/*/repo/` workflow by itself,
 so a new plugin release folder (the moldability one of CamCraftLabs#375) fails CI until it has
-the same guard.
+the same guard. The checker itself is tested on edited copies of the machinability workflow
+(no guard, the guard after `source.toml`, a shallow checkout, a writer outside `release`, another
+source repository, and the pre-#376 form, which the moldability copy on #375 still had): each one
+fails. A tag on a history that shares no commit with `main` is refused as well. In the plugin
+workflow the guard is in the `build` job, so a manual run (`workflow_dispatch`) on a branch other
+than `main` is refused too; the repository README says to run it on `main`.
 
 **Why.** GitHub runs the workflow file of the tagged commit. A tag on a commit that is not on
 `main` can carry an edited workflow that skips the checks and publishes any zip with the job's
