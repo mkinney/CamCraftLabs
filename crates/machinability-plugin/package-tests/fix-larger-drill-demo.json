@@ -1,0 +1,11 @@
+{
+  "entry": "fix-finding",
+  "description": "CamCraftLabs#312 on the demo part of #267: the D5.13 x 5 hole is made D5.159 (13/64 in), the nearest common drill above (1.187 mm^3 removed); its MACH-HOLE-SIZE finding is gone.",
+  "design": "part-machinability_demo.sc",
+  "params": {"action": "larger-drill", "near": [-50, 0, 27], "directions": "6", "tool_min_radius": 1},
+  "expect": {
+    "reply": {"result": {"applied": true, "action": "larger-drill", "rule": "MACH-HOLE-SIZE", "volume_expected": -1.186934508415174}},
+    "model": {"body_count": 1},
+    "tolerance": 0.0001
+  }
+}
