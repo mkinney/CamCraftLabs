@@ -15,6 +15,7 @@
 //! `crates/craft-plugin/wit/plugin.wit` (Apache-2.0), v0.60.2.
 
 pub mod faces;
+pub mod failure;
 pub mod fix;
 pub mod manifest;
 pub mod options;
@@ -67,6 +68,25 @@ pub fn rate(
     bodies: &[String],
     model_faces: &[Value],
 ) -> Result<Rated, String> {
+    rate_within(step_text, s, bodies, model_faces, None)
+}
+
+/// The memory a rating may still take: the bytes left and the plugin's whole limit.
+#[derive(Debug, Clone, Copy)]
+pub struct Memory {
+    pub free: usize,
+    pub limit: usize,
+}
+
+/// [`rate`], refused before the analysis when it would need more than `memory` has left
+/// (CamCraftLabs#315): running out of memory stops the plugin with no word in its panel.
+pub fn rate_within(
+    step_text: &str,
+    s: &machinability::Settings,
+    bodies: &[String],
+    model_faces: &[Value],
+    memory: Option<Memory>,
+) -> Result<Rated, String> {
     let brep: Brep = machinability_web::step::read(step_text)?;
     let tris = machinability_web::step::triangle_count(&brep);
     if tris > machinability_web::step::MAX_TRIANGLES {
@@ -74,6 +94,9 @@ pub fn rate(
             "the design has {tris} mesh triangles; the plugin takes at most {}. Export it to STEP and use the command-line tool",
             machinability_web::step::MAX_TRIANGLES
         ));
+    }
+    if let Some(m) = memory {
+        failure::check_memory(failure::memory_need(&brep, s), m.free, m.limit)?;
     }
     let name = match bodies {
         [one] => one.clone(),

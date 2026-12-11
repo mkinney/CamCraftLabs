@@ -10,19 +10,30 @@
       (`analyze --format json`, which reads it through SolidCraft and the STEP reader container),
       the CLI's result is checked against expected.json, and a `plugin test` case is written
       whose expected reply is the CLI's result (tests/part-<name>.json).
+  memory --scripts DIR --solidcraft PROGRAM --tests DIR --steps DIR
+      For every memory part (CamCraftLabs#315: the demo part of #267 and a part of about 500
+      faces): SolidCraft headless makes the design from tools/solidcraft-parts/<name>.json and
+      its STEP (in --steps), and a `plugin test` case `memory-<name>.json` rates it with the six
+      sides.
+  usage --out DIR --package DIR
+      Reads the memory each rating of `plugin test --out DIR` logged, prints it per case, and
+      fails when a memory part has no rating or any rating peaks above half of the manifest's
+      `runtime.limits.memory_mib`: the request keeps twice the measured peak.
   install --zip FILE --design FILE --case FILE --solidcraft PROGRAM --scratch DIR
       Installs the release zip into a scratch plugins folder the way Install does (review, then
-      install with the reviewed hashes and approvals), checks that it is listed, rates the design
-      with the installed plugin and compares the reply with the case's expected reply.
+      install with the reviewed hashes and approvals, the memory request included), checks that
+      it is listed and that the review shows the memory request, rates the design with the
+      installed plugin and compares the reply with the case's expected reply.
   sequences --zip FILE --sequences DIR --designs DIR --solidcraft PROGRAM --scratch DIR
       Installs the release zip the same way, then runs each sequence of DIR (CamCraftLabs#310):
       several plugin entries and commands on one open design, in one SolidCraft session, each
-      step checked against its expected result (see `sequence`).
+      step checked against its expected result (plugin_sequences.py).
 
 Commands run as argument lists, never through a shell.
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import zipfile
@@ -119,6 +130,79 @@ def make_cases(scripts, expected, cli, solidcraft, tests):
     return fails
 
 
+# The parts whose ratings measure the plugin's memory (CamCraftLabs#315).
+MEMORY_PARTS = ["machinability_demo", "many_faces"]
+
+
+def memory_case(name):
+    return {
+        "entry": "rate",
+        "description": f"Memory part {name} (CamCraftLabs#315): it rates within the plugin's memory limit",
+        "design": f"part-{name}.sc",
+        "params": {"directions": DIRECTIONS},
+        "expect": {"reply": {"result": {"material": "aluminum-6061"}}},
+    }
+
+
+def make_memory_cases(scripts, solidcraft, tests, steps):
+    os.makedirs(steps, exist_ok=True)
+    for name in MEMORY_PARTS:
+        design = os.path.join(tests, f"part-{name}.sc")
+        script = os.path.join(scripts, f"{name}.json")
+        run([solidcraft, "run", script, "--save", design])
+        # The STEP SolidCraft exports, kept in the CI artifact to measure the analysis natively.
+        run([solidcraft, "run", script, "--out", os.path.join(steps, f"{name}.step")])
+        with open(os.path.join(tests, f"memory-{name}.json"), "w", encoding="utf-8") as f:
+            json.dump(memory_case(name), f, indent=2)
+        print(f"{name}: design and case written")
+    return []
+
+
+USAGE = re.compile(r"machinability: (\d+) faces, usage (\{[^}]*\})")
+
+
+def usages(out_dir):
+    """(case, faces, memory bytes) of each rating that `plugin test --out` logged."""
+    found = []
+    for root, _, files in os.walk(out_dir):
+        for name in sorted(files):
+            if not name.endswith(".log"):
+                continue
+            with open(os.path.join(root, name), encoding="utf-8", errors="replace") as f:
+                for m in USAGE.finditer(f.read()):
+                    found.append((name[:-4], int(m.group(1)), json.loads(m.group(2))["memory_bytes"]))
+    return found
+
+
+def check_usage(found, limit_mib):
+    """Fails a memory part with no rating, and any rating above half of the limit."""
+    fails = []
+    half = (limit_mib << 20) // 2
+    for case, faces, used in sorted(found, key=lambda u: -u[2]):
+        print(f"{case}: {faces} faces, {used / (1 << 20):.1f} MiB of {limit_mib} MiB")
+        if used > half:
+            fails.append(f"{case}: {used / (1 << 20):.1f} MiB is over half of the {limit_mib} MiB limit")
+    cases = {c for c, _, _ in found}
+    for name in MEMORY_PARTS:
+        if f"memory-{name}" not in cases:
+            fails.append(f"memory-{name}: no rating logged its memory")
+    return fails
+
+
+def manifest_memory(package):
+    with open(os.path.join(package, "plugin.json"), encoding="utf-8") as f:
+        return json.load(f)["runtime"]["limits"]["memory_mib"]
+
+
+def find_key(value, key):
+    """Every value of `key` anywhere in a JSON value."""
+    if isinstance(value, dict):
+        return ([value[key]] if key in value else []) + [x for v in value.values() for x in find_key(v, key)]
+    if isinstance(value, list):
+        return [x for v in value for x in find_key(v, key)]
+    return []
+
+
 def contains(got, want, path="reply"):
     """`plugin test`'s rule: every key of an expected object, every item of an expected list."""
     if isinstance(want, dict):
@@ -180,11 +264,19 @@ def install_zip(zip_path, solidcraft, scratch):
     print("install review (what the install dialog shows):")
     print(json.dumps(dialog_fields(review), indent=1))
     approval, archive = review["approval"], review["archive"]
-    approve = {"command_groups": ["file"], "folders": approve_folders(review, work)}
+    # The memory request above the default ceiling (CamCraftLabs#315): the review the Install
+    # screen shows names it, and Install approves exactly the manifest's number.
+    with zipfile.ZipFile(zip_path) as z:
+        memory_mib = json.loads(z.read("plugin.json"))["runtime"]["limits"]["memory_mib"]
+    print("review limits:", json.dumps(review.get("limits")), "host limits:", json.dumps(review.get("host_limits")))
+    fails = memory_review(review, memory_mib)
+    approve = {"command_groups": ["file"], "folders": approve_folders(review, work),
+               "memory_mib": memory_mib}
     done = first_json(run(sc + ["exec", "plugin.install", json.dumps(
         {"path": zip_path, "approval": approval, "archive": archive, "approve": approve})]))
     print("plugin.install:", json.dumps(done)[:1000])
-    fails = [] if done.get("installed") is True else [f"plugin.install: {done}"]
+    if done.get("installed") is not True:
+        fails.append(f"plugin.install: {done}")
     listed = first_json(run(sc + ["exec", "plugin.list"]))
     ids = [p.get("manifest", {}).get("id") for p in listed.get("plugins", [])]
     print("plugin.list:", ids)
@@ -211,150 +303,15 @@ def install(zip_path, design, case_file, solidcraft, scratch):
     return fails
 
 
-# Sequences (CamCraftLabs#310): `plugin test` runs one entry per case, on a fresh design. A
-# sequence runs several entries and commands one after the other on the same open design, with
-# its undo history and the plugin's stored rating, the way a person clicks through the panel:
-# one `solidcraft-cli run` script of `plugin.run` steps and plain commands (`edit.undo`,
-# `inspect.measure`). A step's params may name a finding row of an earlier step's rating,
-# {"$row": {"step": k, "rule": "MACH-SHARP-CORNER"}}: the first finding of that rule in the
-# reply of step k (from 1), as the panel's row id; with "near": [x, y, z], the finding of that
-# rule whose point `at` is nearest; with "in": "rating", from the rating a fix replied with.
-# A step's "fillets": n counts the fillet rows of its `document.inspect` timeline.
-
-
-def step_result(raw):
-    """What a step's expectations are matched with: an entry's own reply, a command's result."""
-    if isinstance(raw, dict) and "result" in raw:
-        return raw["result"]
-    return raw
-
-
-def row_of(ref, results):
-    """The row id that a {"$row": ...} reference names, or None while step k has not run."""
-    k, rule, near = ref["step"], ref.get("rule"), ref.get("near")
-    if len(results) < k:
-        return None
-    reply = step_result(results[k - 1])
-    findings = [f for f in (reply.get(ref["in"], {}) if "in" in ref else reply).get("findings", [])
-                if rule is None or f.get("rule_id") == rule]
-    if near is not None:
-        findings.sort(key=lambda f: sum((a - b) ** 2 for a, b in zip(f.get("at", []), near)))
-        if findings and sum((a - b) ** 2 for a, b in zip(findings[0].get("at", []), near)) > 1e-6:
-            findings = []
-    if findings:
-        return findings[0]["row"]
-    raise ValueError(f"step {k} has no finding of {rule} at {near}")
-
-
-def fillets(result):
-    """The fillet features in the timeline of a `document.inspect` result."""
-    rows = result.get("timeline", []) if isinstance(result, dict) else []
-    return sum(1 for r in rows if "fillet" in str(r.get("type", "")).lower())
-
-
-def resolve(value, results):
-    """`value` with each row reference replaced; None when one needs a step not yet run."""
-    if isinstance(value, dict):
-        if set(value) == {"$row"}:
-            return row_of(value["$row"], results)
-        out = {}
-        for k, v in value.items():
-            r = resolve(v, results)
-            if r is None and v is not None:
-                return None
-            out[k] = r
-        return out
-    if isinstance(value, list):
-        out = [resolve(v, results) for v in value]
-        return None if any(r is None and v is not None for r, v in zip(out, value)) else out
-    return value
-
-
-def script(steps, installed, approval):
-    """The `solidcraft-cli run` script of resolved steps."""
-    commands = []
-    for s in steps:
-        if "entry" in s:
-            commands.append({"command": "plugin.run", "params": {
-                "path": installed, "approval": approval, "entry": s["entry"], "params": s.get("params", {})}})
-        else:
-            commands.append({"command": s["command"], "params": s.get("params", {})})
-    return {"commands": commands}
-
-
-def run_steps(sc, steps, design, scratch, n):
-    """Runs the steps on a fresh copy of the design with fresh user settings (the plugin's
-    stored rating starts empty). Returns (results, error)."""
-    d = os.path.join(scratch, f"run-{n}")
-    os.makedirs(os.path.join(d, "settings"), exist_ok=True)
-    path = os.path.join(d, "script.json")
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(steps, f)
-    env = dict(os.environ, SOLIDCRAFT_SETTINGS_DIR=os.path.join(d, "settings"))
-    p = subprocess.run(sc + ["run", path, "--in", design, "--results"],
-                       capture_output=True, text=True, check=False, env=env)
-    try:
-        out = first_json(p.stdout)
-    except ValueError:
-        out = {}
-    if p.returncode == 0 and isinstance(out, list):
-        return out, None
-    results = out.get("results", []) if isinstance(out, dict) else []
-    error = (out.get("error") if isinstance(out, dict) else None) or p.stderr[-2000:] or f"exit {p.returncode}"
-    return results, json.dumps(error) if not isinstance(error, str) else error
-
-
-def check_steps(steps, results, error):
-    """Each step's expectations against its result; the last step may expect an error."""
-    fails = []
-    for i, s in enumerate(steps):
-        label = f"step {i + 1} ({s.get('entry') or s.get('command')})"
-        if "expect_error" in s:
-            if i != len(steps) - 1:
-                fails.append(f"{label}: only the last step may expect an error")
-            elif error is None or s["expect_error"] not in error:
-                fails.append(f"{label}: expected an error with {s['expect_error']!r}, got {error!r}")
-            continue
-        if i >= len(results):
-            fails.append(f"{label}: did not run: {error}")
-            break
-        got = step_result(results[i])
-        fails += [f"{label}: {e}" for e in contains(got, s.get("expect", {}), "result")]
-        if "fillets" in s and fillets(got) != s["fillets"]:
-            fails.append(f"{label}: {fillets(got)} fillet(s) in the timeline, expected {s['fillets']}")
-    if error is not None and not (steps and "expect_error" in steps[-1]):
-        fails.append(f"the run failed: {error}")
-    return fails
-
-
-def sequence(seq, sc, installed, approval, designs, scratch):
-    design = os.path.abspath(os.path.join(designs, seq["design"]))
-    steps, results, n = seq["steps"], [], 0
-    while True:
-        resolved = [resolve(s, results) for s in steps]
-        todo = next((i for i, s in enumerate(resolved) if s is None), None)
-        n += 1
-        if todo is None:
-            results, error = run_steps(sc, script(resolved, installed, approval), design, scratch, n)
-            return check_steps(steps, results, error)
-        # Run the steps before the first one that needs a row, to read that row.
-        results, error = run_steps(sc, script(resolved[:todo], installed, approval), design, scratch, n)
-        if error is not None:
-            return check_steps(steps[:todo], results, error)
-
-
-def sequences(zip_path, folder, designs, solidcraft, scratch):
-    sc, installed, approval, fails = install_zip(zip_path, solidcraft, scratch)
-    names = sorted(f for f in os.listdir(folder) if f.endswith(".json"))
-    if not names:
-        fails.append(f"no sequence in {folder}")
-    for name in names:
-        with open(os.path.join(folder, name), encoding="utf-8") as f:
-            seq = json.load(f)
-        got = sequence(seq, sc, installed, approval, designs, os.path.join(scratch, name[:-5]))
-        print(f"{name}: {'ok' if not got else 'FAILED'} ({len(seq['steps'])} steps) {seq.get('description', '')}")
-        fails += [f"{name}: {e}" for e in got]
-    return fails
+def memory_review(review, memory_mib):
+    """The install review asks for `memory_mib`, above the host's default ceiling."""
+    asked = find_key(review.get("limits", {}), "memory_mib")
+    if asked != [memory_mib]:
+        return [f"install review: limits ask for memory {asked}, not [{memory_mib}]"]
+    ceiling = find_key(review.get("host_limits", {}), "memory_mib") + find_key(review.get("host_limits", {}), "max_memory_mib")
+    if ceiling and not all(memory_mib > c for c in ceiling):
+        return [f"install review: memory {memory_mib} MiB is not above the host ceiling {ceiling}"]
+    return []
 
 
 def flags(argv, names):
@@ -376,12 +333,20 @@ def main(argv):
     if len(argv) > 1 and argv[1] == "cases":
         f = flags(argv[2:], ["--scripts", "--expected", "--cli", "--solidcraft", "--tests"])
         fails = make_cases(f["--scripts"], f["--expected"], f["--cli"], f["--solidcraft"], f["--tests"])
+    elif len(argv) > 1 and argv[1] == "memory":
+        f = flags(argv[2:], ["--scripts", "--solidcraft", "--tests", "--steps"])
+        fails = make_memory_cases(f["--scripts"], f["--solidcraft"], f["--tests"], f["--steps"])
+    elif len(argv) > 1 and argv[1] == "usage":
+        f = flags(argv[2:], ["--out", "--package"])
+        fails = check_usage(usages(f["--out"]), manifest_memory(f["--package"]))
     elif len(argv) > 1 and argv[1] == "install":
         f = flags(argv[2:], ["--zip", "--design", "--case", "--solidcraft", "--scratch"])
         fails = install(f["--zip"], f["--design"], f["--case"], f["--solidcraft"], f["--scratch"])
     elif len(argv) > 1 and argv[1] == "sequences":
         f = flags(argv[2:], ["--zip", "--sequences", "--designs", "--solidcraft", "--scratch"])
-        fails = sequences(f["--zip"], f["--sequences"], f["--designs"], f["--solidcraft"], f["--scratch"])
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import plugin_sequences
+        fails = plugin_sequences.sequences(f["--zip"], f["--sequences"], f["--designs"], f["--solidcraft"], f["--scratch"])
     else:
         print(__doc__, file=sys.stderr)
         return 2

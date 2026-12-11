@@ -58,9 +58,13 @@ fn the_plugin_asks_for_little() {
         "work-folder-for-step-export"
     );
     assert!(rt["permissions"].get("net").is_none());
-    // At SolidCraft's default ceilings, so Install asks for nothing more.
+    // Fuel at SolidCraft's default ceiling, so Install asks for no more fuel.
     assert_eq!(rt["limits"]["fuel"], 100_000_000_000u64);
-    assert_eq!(rt["limits"]["memory_mib"], 128);
+    // Memory above the default 128 MiB that the demo part crossed (CamCraftLabs#315); Install
+    // asks the user to approve it. SolidCraft takes 1 to 4096 MiB.
+    let mib = rt["limits"]["memory_mib"].as_u64().expect("memory_mib");
+    assert_eq!(mib, machinability_plugin::manifest::MEMORY_MIB);
+    assert!(mib > 128 && mib <= 4096, "{mib}");
     let caps: Vec<&str> = m["capabilities"]
         .as_array()
         .expect("caps")
@@ -145,6 +149,16 @@ fn every_entry_has_a_test_case() {
         let case: Value =
             serde_json::from_str(&std::fs::read_to_string(&path).expect("read")).expect("json");
         let entry = case["entry"].as_str().expect("entry").to_string();
+        // A case that gives its own grants grants the memory request as Install does
+        // (CamCraftLabs#315); without it SolidCraft stops the run at its 128 MiB ceiling.
+        if let Some(g) = case.get("grants") {
+            assert_eq!(
+                g["memory_mib"],
+                machinability_plugin::manifest::MEMORY_MIB,
+                "{}",
+                path.display()
+            );
+        }
         assert!(entries().contains(&entry), "{}: {entry}", path.display());
         if let Some(d) = case.get("design").and_then(Value::as_str) {
             assert!(

@@ -2,19 +2,18 @@
 //! entries `rate`, `show`, `settings`, `changed` and the Apply fix entries `fix`, `fix-row`,
 //! `fix-like` and `fix-all` (CamCraftLabs#264), and the panel's declarations. Only the
 //! WebAssembly build has it; everything it calls is tested natively in the other modules.
+//! The panel's declarations are in `component/panel.rs`, the Apply fix entries in
+//! `component/apply.rs`.
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 wit_bindgen::generate!({ path: "wit", world: "machinability", generate_all });
 
+use crate::failure::{self, Failure};
 use crate::options::{self, PANEL};
 use crate::report::{self, Cell};
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
-use craft::plugin::ui::{Declarations, DockZone, Layout, Node, PanelSpec, UiEvent};
 use craft::plugin::{commands, control, design_state, files, forms, log, ui, user_storage};
 use serde_json::{Value, json};
-
-mod widgets;
-use widgets::{s, widget};
 
 struct Plugin;
 
@@ -87,6 +86,61 @@ fn usage() -> Value {
     json!({"memory_bytes": pages * 65536, "memory_limit_bytes": crate::manifest::MEMORY_MIB << 20})
 }
 
+/// The memory this run may still take: the manifest's limit less what it has grown to.
+fn memory() -> crate::Memory {
+    let used = core::arch::wasm32::memory_size(0) * 65536;
+    let limit = (crate::manifest::MEMORY_MIB as usize) << 20;
+    crate::Memory {
+        free: limit.saturating_sub(used),
+        limit,
+    }
+}
+
+fn to_failure(e: &PluginError) -> Failure {
+    match e {
+        PluginError::PermissionDenied(r) => Failure::PermissionDenied(r.clone()),
+        PluginError::CommandFailed(c) => Failure::CommandFailed {
+            command: c.command.clone(),
+            reason: c.reason.clone(),
+        },
+        PluginError::LimitExceeded(r) => Failure::LimitExceeded(r.clone()),
+        PluginError::InvalidManifest(f) | PluginError::InvalidInput(f) => Failure::InvalidInput {
+            field: f.field.clone(),
+            reason: f.reason.clone(),
+        },
+        PluginError::Trap(r) => Failure::Trap(r.clone()),
+        PluginError::Cancelled => Failure::Cancelled,
+        PluginError::Unsupported(r) => Failure::Unsupported(r.clone()),
+    }
+}
+
+/// A run started in the panel that failed with the design unchanged (CamCraftLabs#315): the
+/// panel says what went wrong and what to do, and the call ends without error, because
+/// SolidCraft drops the panel updates of a call that fails. A failed rating leaves no rows of
+/// the old one; a failed fix leaves the rating, which still holds, with the reason as status.
+fn tell_panel(entry: &str, e: &PluginError) -> Result<Value, PluginError> {
+    let plain = failure::plain(&to_failure(e));
+    log::log(
+        log::Level::Warn,
+        &format!(
+            "machinability: {entry} failed: {} {}",
+            plain.problem, plain.todo
+        ),
+    );
+    let key = if entry == "rate" {
+        ui::clear_data(PANEL)?;
+        ui::set_data(PANEL, &to_wit(failure::rate_cells(&plain)))?;
+        // The listener must not mark the empty panel as an out-of-date rating.
+        user_storage::remove("rated")?;
+        "rated"
+    } else {
+        ui::set_data(PANEL, &to_wit(report::status(&failure::fix_status(&plain))))?;
+        "applied"
+    };
+    ui::show_panel(PANEL, true)?;
+    Ok(json!({key: false, "error": plain.problem, "what_to_do": plain.todo}))
+}
+
 fn rate(params: &Value) -> Result<Value, PluginError> {
     let values = if options::is_panel_event(params) {
         stored("settings")?.unwrap_or_else(|| json!({}))
@@ -123,7 +177,9 @@ fn rate(params: &Value) -> Result<Value, PluginError> {
         })
         .collect();
     control::progress(0.3, "checking the part");
-    let rated = crate::rate(&text, &s, &bodies, &model_faces).map_err(PluginError::Unsupported)?;
+    let rated = crate::rate_within(&text, &s, &bodies, &model_faces, Some(memory()))
+        .map_err(PluginError::Unsupported)?;
+    drop(text);
     ui::clear_data(PANEL)?;
     ui::set_data(PANEL, &to_wit(rated.cells))?;
     ui::show_panel(PANEL, true)?;
@@ -150,126 +206,9 @@ fn show(params: &Value) -> Result<Value, PluginError> {
     Ok(json!({"selected": reply.get("selected").cloned().unwrap_or(Value::Null)}))
 }
 
-/// Which findings a fix entry takes.
-enum FixFrom {
-    /// The `fix` dialog or a tool call: `finding`, `like` or all.
-    Params,
-    /// A panel button on the finding clicked last: that one, or its group.
-    Row { like: bool },
-    /// The panel button for every sharp inside corner.
-    All,
-}
-
-/// The finding number of the row the button's event names (else the row clicked last), while
-/// the design still has the shape it was rated with (CamCraftLabs#310: a row click or a new
-/// token alone never makes the rating stale). `None` when the shape is no longer the rated one.
-fn clicked(params: &Value) -> Result<Option<usize>, PluginError> {
-    let last = stored("row")?.and_then(|v| v.as_str().map(String::from));
-    let row = crate::rated::row(params, last)
-        .ok_or_else(|| invalid("row", "click a sharp corner in the panel's findings first"))?;
-    let rated = stored("rated")?.unwrap_or(Value::Null);
-    if !crate::rated::is_current(&rated, shape().as_ref()) {
-        return Ok(None);
-    }
-    crate::fix::row_number(&row)
-        .map(Some)
-        .map_err(|e| invalid("row", e))
-}
-
-/// A fix that applies nothing: the panel says which corner stopped it and why, and the call
-/// succeeds so that SolidCraft keeps the panel's status (a failed call drops its panel updates).
-fn refuse(reply: Value, status: &str) -> Result<Value, PluginError> {
-    ui::set_data(PANEL, &to_wit(report::status(status)))?;
-    ui::show_panel(PANEL, true)?;
-    say(log::Level::Warn, &format!("machinability: {status}"));
-    Ok(reply)
-}
-
 /// A line in SolidCraft's plugin log, cut to the length SolidCraft takes.
 fn say(level: log::Level, text: &str) {
     log::log(level, &crate::fix::clip(text, crate::fix::LOG_BYTES));
-}
-
-fn export(file: &str) -> Result<String, PluginError> {
-    let path = format!("grant:{}/{file}", crate::WORK_GRANT);
-    run("file.export_step", &json!({ "path": path }))?;
-    Ok(step_text(files::read_file(crate::WORK_GRANT, file)?))
-}
-
-/// Apply fix (CamCraftLabs#264): rounds the chosen sharp inside corners with SolidCraft's own
-/// `solid.fillet`, checks the changed design again and shows the new rating. Any error fails
-/// the call, and SolidCraft then rolls the whole call back: the design stays as it was. A fix
-/// that passes is one undo step.
-fn fix(params: &Value, from: FixFrom) -> Result<Value, PluginError> {
-    let saved = stored("settings")?.unwrap_or_else(|| json!({}));
-    let s =
-        options::settings(&options::merged(&saved, params)).map_err(|e| invalid("params", e))?;
-    let pick = match from {
-        FixFrom::Params => crate::fix::pick(params).map_err(|e| invalid("finding", e))?,
-        FixFrom::Row { like } => match clicked(params)? {
-            // The rating is of another shape: nothing is changed, and the panel says so.
-            None => return refuse(crate::rated::stale_refusal(), crate::rated::STALE_ROW),
-            Some(n) if like => machinability::fix::Pick::Like(n),
-            Some(n) => machinability::fix::Pick::Numbers(vec![n]),
-        },
-        FixFrom::All => machinability::fix::Pick::All,
-    };
-    let radius = match from {
-        FixFrom::Params => crate::fix::radius(params, &s).map_err(|e| invalid("radius", e))?,
-        _ => machinability::fix::default_radius(&s),
-    };
-    let bodies = bodies()?;
-    if bodies.len() != 1 {
-        return Err(PluginError::Unsupported(format!(
-            "the fix takes a design with one body; this one has {}",
-            bodies.len()
-        )));
-    }
-    control::progress(0.1, "exporting the design to STEP");
-    let before = export(crate::STEP_FILE)?;
-    control::progress(0.25, "finding the corners");
-    let plan = crate::fix::plan(&before, &s, &pick, radius).map_err(PluginError::Unsupported)?;
-    // All or none (CamCraftLabs#310): a corner whose walls are too narrow stops the whole fix
-    // before anything is changed, and the panel names it.
-    let blocked = crate::fix::room(&plan.brep, &plan.targets, plan.radius);
-    if !blocked.is_empty() {
-        let (reply, status) = crate::fix::refusal(&plan, &blocked, None);
-        return refuse(reply, &status);
-    }
-    control::progress(0.4, "rounding the corners");
-    // One `solid.fillet` for all the corners: when SolidCraft refuses it, it changes nothing.
-    match run("solid.fillet", &plan.fillet) {
-        Ok(_) => {}
-        Err(PluginError::CommandFailed(f)) => {
-            let (reply, status) = crate::fix::refusal(&plan, &[], Some(&f.reason));
-            return refuse(reply, &status);
-        }
-        Err(e) => return Err(e),
-    }
-    control::progress(0.55, "checking the changed design");
-    let after = export(crate::fix::FIXED_FILE)?;
-    let outcome = crate::fix::check(&plan, &after, &s).map_err(PluginError::Unsupported)?;
-    control::progress(0.75, "rating the changed design");
-    let model_faces: Vec<Value> = bodies
-        .iter()
-        .map(|b| run("model.faces", &json!({ "body": b })).unwrap_or(Value::Null))
-        .collect();
-    let rated = crate::rate(&after, &s, &bodies, &model_faces).map_err(PluginError::Unsupported)?;
-    let status = crate::fix::status(&outcome);
-    ui::clear_data(PANEL)?;
-    ui::set_data(PANEL, &to_wit(rated.cells))?;
-    ui::set_data(PANEL, &to_wit(report::status(&status)))?;
-    ui::show_panel(PANEL, true)?;
-    user_storage::remove("row")?;
-    // The panel now shows the rating of the fixed design, so it is stored with the fixed
-    // design's shape; the token SolidCraft gives the design when it commits this call is not
-    // known yet, so none is stored and `changed` compares the shape (rated.rs).
-    remember(&Value::Null, &status)?;
-    let mut reply = crate::fix::reply(&outcome);
-    reply["sharp_corners_left"] = crate::fix::sharp_left(&rated.reply).into();
-    reply["rating"] = rated.reply;
-    say(log::Level::Info, &format!("machinability: {status}"));
-    Ok(reply)
 }
 
 fn settings() -> Result<Value, PluginError> {
@@ -301,66 +240,40 @@ fn changed(params: &Value) -> Result<Value, PluginError> {
 impl exports::craft::plugin::entry::Guest for Plugin {
     fn execute(entry: String, params: String) -> Result<String, PluginError> {
         let p: Value = serde_json::from_str(&params).map_err(|e| invalid("params", e))?;
-        let reply = match entry.as_str() {
-            "rate" => rate(&p)?,
-            "show" => show(&p)?,
-            "settings" => settings()?,
-            "changed" => changed(&p)?,
-            "fix" => fix(&p, FixFrom::Params)?,
-            "fix-row" => fix(&p, FixFrom::Row { like: false })?,
-            "fix-like" => fix(&p, FixFrom::Row { like: true })?,
-            "fix-all" => fix(&p, FixFrom::All)?,
+        let result = match entry.as_str() {
+            "rate" => rate(&p).map_err(FixFailed::from),
+            "show" => show(&p).map_err(FixFailed::from),
+            "settings" => settings().map_err(FixFailed::from),
+            "changed" => changed(&p).map_err(FixFailed::from),
+            "fix" => fix(&p, FixFrom::Params),
+            "fix-row" => fix(&p, FixFrom::Row { like: false }),
+            "fix-like" => fix(&p, FixFrom::Row { like: true }),
+            "fix-all" => fix(&p, FixFrom::All),
             _ => return Err(invalid("entry", format!("no entry `{entry}`"))),
+        };
+        // A rating changes no shape, and a fix only from its fillet on. A run from the panel
+        // that fails before any change, and is not cancelled, ends with its reason in the
+        // panel (CamCraftLabs#315); every other failure fails the call as before.
+        let shown = options::is_panel_event(&p)
+            && (entry == "rate" || entry.starts_with("fix"))
+            && !matches!(
+                &result,
+                Err(FixFailed {
+                    err: PluginError::Cancelled,
+                    ..
+                })
+            );
+        let reply = match result {
+            Ok(reply) => reply,
+            Err(f) if shown && (entry == "rate" || !f.changed) => tell_panel(&entry, &f.err)?,
+            Err(f) => return Err(f.err),
         };
         Ok(reply.to_string())
     }
 }
 
-impl exports::craft::plugin::ui_provider::Guest for Plugin {
-    /// The same panel as `runtime.ui` in plugin.json, from the one definition in report.rs.
-    fn describe() -> Declarations {
-        let d = report::panel_declarations();
-        let panels = d["panels"]
-            .as_array()
-            .cloned()
-            .unwrap_or_default()
-            .iter()
-            .map(|p| PanelSpec {
-                id: s(p, "id"),
-                title: s(p, "title"),
-                zones: vec![DockZone::Right, DockZone::Bottom],
-                layout: Layout {
-                    root: 0,
-                    nodes: p["layout"]["nodes"]
-                        .as_array()
-                        .cloned()
-                        .unwrap_or_default()
-                        .iter()
-                        .map(|n| Node {
-                            widget: widget(&n["widget"]),
-                        })
-                        .collect(),
-                },
-            })
-            .collect();
-        Declarations {
-            ui_version: 1,
-            panels,
-            workspaces: Vec::new(),
-        }
-    }
-
-    fn on_event(_event: UiEvent) -> Result<(), PluginError> {
-        Ok(())
-    }
-
-    fn on_enter(_workspace: String) -> Result<(), PluginError> {
-        Ok(())
-    }
-
-    fn on_exit(_workspace: String) -> Result<(), PluginError> {
-        Ok(())
-    }
-}
+mod apply;
+mod panel;
+use apply::{FixFailed, FixFrom, fix};
 
 export!(Plugin);

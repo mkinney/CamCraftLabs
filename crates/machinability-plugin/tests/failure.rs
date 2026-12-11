@@ -1,0 +1,171 @@
+//! A failed run in plain words with what to do, as the panel shows it, and the memory check
+//! before a rating (CamCraftLabs#315).
+
+use machinability::Settings;
+use machinability_plugin::failure::{
+    BYTES_PER_SAMPLE, FIXED_BYTES, Failure, Plain, USE_THE_CLI, check_memory, fix_status,
+    memory_need, plain, rate_cells,
+};
+use machinability_plugin::report::Cell;
+use machinability_plugin::{Memory, rate_within};
+
+fn step(rel: &str) -> String {
+    let path = format!(
+        "{}/../../data/machinability/{rel}",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    std::fs::read_to_string(path).expect("STEP file")
+}
+
+fn text(cells: &[(String, Cell)], path: &str) -> String {
+    match cells.iter().find(|(p, _)| p == path) {
+        Some((_, Cell::Text(t))) => t.clone(),
+        other => panic!("{path}: {other:?}"),
+    }
+}
+
+#[test]
+fn every_failure_says_what_to_do() {
+    let all = [
+        Failure::PermissionDenied("file group".into()),
+        Failure::CommandFailed {
+            command: "file.export_step".into(),
+            reason: "no such folder".into(),
+        },
+        Failure::CommandFailed {
+            command: "model.faces".into(),
+            reason: "busy".into(),
+        },
+        Failure::LimitExceeded("read over 1 MiB".into()),
+        Failure::InvalidInput {
+            field: "params".into(),
+            reason: "stock: give X, Y and Z".into(),
+        },
+        Failure::InvalidInput {
+            field: "row".into(),
+            reason: "click a sharp corner in the panel's findings first".into(),
+        },
+        Failure::Trap("unreachable".into()),
+        Failure::Cancelled,
+        Failure::Unsupported("the design has no body to rate".into()),
+        Failure::Unsupported("the part has no MACH-SHARP-CORNER finding to fix".into()),
+    ];
+    for f in &all {
+        let p = plain(f);
+        assert!(!p.problem.is_empty() && !p.todo.is_empty(), "{f:?}: {p:?}");
+        // One sentence, capitalised, ending with a full stop.
+        assert!(p.problem.ends_with('.'), "{p:?}");
+        assert!(
+            p.problem.chars().next().is_some_and(char::is_uppercase),
+            "{p:?}"
+        );
+        assert!(p.todo.ends_with('.'), "{p:?}");
+    }
+    let p = plain(&all[1]);
+    assert!(
+        p.problem
+            .contains("export the design to STEP: no such folder"),
+        "{p:?}"
+    );
+    assert!(p.todo.contains("work folder"), "{p:?}");
+    assert!(plain(&all[0]).todo.contains("Install the plugin again"));
+    assert!(plain(&all[4]).todo.contains("Settings"));
+    assert!(plain(&all[5]).todo.contains("click the finding"));
+    assert!(plain(&all[8]).todo.contains("solid body"));
+    assert_eq!(plain(&all[3]).todo, USE_THE_CLI);
+}
+
+#[test]
+fn a_failed_rating_fills_the_summary_not_an_empty_panel() {
+    let p = Plain {
+        problem: "SolidCraft could not export the design to STEP: no such folder.".into(),
+        todo: "Check the work folder.".into(),
+    };
+    let cells = rate_cells(&p);
+    assert_eq!(text(&cells, "/summary/0/item"), "Score");
+    assert!(text(&cells, "/summary/0/value").starts_with("Not rated"));
+    assert_eq!(text(&cells, "/summary/1/value"), p.problem);
+    assert_eq!(text(&cells, "/summary/2/item"), "What to do");
+    assert_eq!(text(&cells, "/summary/2/value"), p.todo);
+    // Each row has the table's row id, and nothing of the old rating's tables.
+    for row in 0..3 {
+        assert!(!text(&cells, &format!("/summary/{row}/id")).is_empty());
+    }
+    assert!(cells.iter().all(|(path, _)| path.starts_with("/summary/")));
+    let status = fix_status(&p);
+    assert!(
+        status.starts_with("Not fixed, the design is as it was."),
+        "{status}"
+    );
+    assert!(
+        status.contains(&p.problem) && status.contains(&p.todo),
+        "{status}"
+    );
+}
+
+#[test]
+fn a_design_too_large_for_the_memory_is_refused_in_plain_words() {
+    assert_eq!(check_memory(10 << 20, 20 << 20, 512 << 20), Ok(()));
+    let e = check_memory(700 << 20, 400 << 20, 512 << 20).expect_err("refused");
+    assert!(e.contains("about 700 MiB"), "{e}");
+    assert!(e.contains("400 MiB left of the 512 MiB"), "{e}");
+    let p = plain(&Failure::Unsupported(e));
+    assert_eq!(p.todo, USE_THE_CLI);
+    assert!(p.problem.starts_with("This design is too large"), "{p:?}");
+}
+
+#[test]
+fn the_estimate_covers_the_measured_peak_and_refuses_before_the_analysis() {
+    let text = step("solidcraft/slot_plate.step");
+    let brep = machinability_web::step::read(&text).expect("read");
+    let need = memory_need(&brep, &Settings::default());
+    // tests/memory.rs measures the slot plate's rating at about 17 MB: the estimate is above
+    // it, so a design that fits is not refused, and within a few times of it.
+    assert!(need > 20_000_000 && need < 80_000_000, "{need}");
+    assert!(need > FIXED_BYTES + BYTES_PER_SAMPLE * 100_000, "{need}");
+    let s = Settings::default();
+    let tight = Memory {
+        free: need - 1,
+        limit: 512 << 20,
+    };
+    let e = rate_within(&text, &s, &["Plate".into()], &[], Some(tight))
+        .err()
+        .expect("refused");
+    assert!(e.contains("too large for the plugin's memory"), "{e}");
+    let room = Memory {
+        free: need,
+        limit: 512 << 20,
+    };
+    assert!(rate_within(&text, &s, &["Plate".into()], &[], Some(room)).is_ok());
+}
+
+/// The guide names the failures the panel cannot show, and the decision index says what the
+/// decision file says about the request (#318 review).
+#[test]
+fn the_docs_name_what_the_panel_cannot_show_and_the_request_as_decided() {
+    let guide = include_str!("../../../docs/machinability-plugin.md");
+    let para = guide
+        .lines()
+        .find(|l| l.starts_with("- **When a run from the panel fails**"))
+        .expect("guide paragraph");
+    assert!(para.contains("a fix that fails after its fillet"), "{para}");
+    assert!(para.contains("runs out of memory or fuel"), "{para}");
+
+    let index = include_str!("../../../docs/decisions/README.md");
+    let row = index
+        .lines()
+        .find(|l| l.starts_with("| CamCraftLabs#315 |"))
+        .expect("index row");
+    let mib = machinability_plugin::manifest::MEMORY_MIB;
+    assert!(row.contains(&format!("{mib} MiB")), "{row}");
+    assert!(!row.contains("about twice"), "{row}");
+    assert!(
+        row.contains("ten times") && row.contains("48.5 MiB"),
+        "{row}"
+    );
+    assert!(row.contains("open for the owner"), "{row}");
+
+    let file = include_str!("../../../docs/decisions/315-plugin-memory.md");
+    assert!(file.contains("**Open for the owner:** item 1"), "{file}");
+    assert!(file.contains("peaks at 45.5 MiB") && file.contains("48.5 MiB"));
+}
