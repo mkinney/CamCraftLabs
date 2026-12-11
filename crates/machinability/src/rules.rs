@@ -221,6 +221,9 @@ pub struct Hit {
     pub finding: Finding,
     pub faces: Vec<usize>,
     pub at: V,
+    /// Points off of this finding when the rule grades them (MACH-NEAR-TRAVEL); None: the
+    /// weight of its severity.
+    pub points: Option<f64>,
 }
 
 pub struct HitSpec<'a> {
@@ -300,6 +303,7 @@ pub fn hit_with(rules: &Rules, s: HitSpec, met: &[&str]) -> Hit {
         finding,
         faces: s.faces,
         at: s.at,
+        points: None,
     }
 }
 

@@ -29,7 +29,7 @@ mkdir -p "$out"
 cp target/wasm32-unknown-unknown/release/machinability_web.wasm "$out/machinability_web.wasm"
 "$bindgen" --target web --no-typescript --out-dir "$out" --out-name machinability_sc \
     "$sc_target/wasm32-unknown-unknown/release/machinability_sc.wasm"
-cp "$here"/web/index.html "$here"/web/app.js "$here"/web/directions.js "$here"/web/view.js "$here"/web/findings.js "$here"/web/list.js "$here"/web/boxes.js "$here"/web/machines.js "$here"/web/glue.js "$here"/web/design.js "$here"/web/style.css "$here"/web/theme.js "$out/"
+cp "$here"/web/index.html "$here"/web/app.js "$here"/web/directions.js "$here"/web/view.js "$here"/web/findings.js "$here"/web/list.js "$here"/web/boxes.js "$here"/web/machines.js "$here"/web/envelope.js "$here"/web/glue.js "$here"/web/design.js "$here"/web/style.css "$here"/web/theme.js "$out/"
 # The example part: a test part of the analysis (tools/step-reader/make_parts.py).
 cp data/machinability/parts/undercut.step "$out/example.step"
 echo "built $out"

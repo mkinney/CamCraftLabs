@@ -7,7 +7,7 @@
    - **Silicone block (RESIN-BOX).** 1/2 in (12.7 mm) of silicone round the scaled part on every side, above and below. The source is the Mold Star and Mold Max bulletins, PDF p. 2, now a `limits.wall_in` of RESIN-BOX in rules.json.
    - **Split.** At the parting plane. The default plane is the part's lowest point, as `mold check` puts it; `--parting` moves it.
    - **Pour spout and gate.** "Pour spout at the low point of the fill" (RESIN-BOX). A vertical spout in the middle of the -X wall runs from the top of the block down to the parting plane. A gate on the parting plane runs from the spout into the cavity at the part's -X edge, so with the default plane the fill starts at the cavity's lowest level. With `--parting` above the bottom the gate is at that height, and the RESIN-BOX note says how far above the cavity's lowest point it is.
-   - **Vents.** "Vents at the high points" (RESIN-BOX). One vent rises to the top from each flat face that faces up and has nothing of the part above it. These are the same faces the injection mold puts its ejector pins on (CamCraftLabs#234). When there is no such face, one vent rises from the part's highest point.
+   - **Vents.** "Vents at the high points" (RESIN-BOX). One vent rises to the top from each flat face that faces up and has nothing of the part above it. These are the same faces the injection mold puts its ejector pins on (CamCraftLabs#234). Every other high point above the parting plane also gets one vent at its top (`silicone_vents.rs`). A high point is a part of the surface mesh that no neighbouring point rises above, for example the crown of a dome, the tip of a peak, or a pad too small for a pin. A high point that has part above it gets no vent; a note names it, because air can be trapped there. When the whole part lies at or below the plane, one vent rises from its highest point.
    - **Keys.** "Keys on the parting face" (RESIN-BOX). Three half spheres sit in the middle of the wall at three corners of the block, so the halves close one way only (MOLD-ALIGN, Bryce vol. III p. 138). Each is joined to the lower half and cut from the upper half after the split.
      - SolidCraft 0.58.0 keeps the body's name for the piece on the side the plane's normal points to, and calls the other piece `<name> (1)`. So the upper half is `Mold` and the lower half is `Mold (1)`.
      - A test reads this from the stored injection halves (`solidcraft_names_the_lower_piece_of_a_split_with_the_suffix`).
@@ -31,7 +31,8 @@
 - the pour spout 6 mm, the gate 3 mm, the vents 2 mm;
 - the key radius, a quarter of the wall, so that a quarter of the wall is left on each side of the key;
 - three keys at three corners;
-- the gate reaching 0.5 mm into the cavity, as the gate of CamCraftLabs#234.
+- the gate reaching 0.5 mm into the cavity, as the gate of CamCraftLabs#234;
+- a vent at a peak, a dome or a small pad starting 0.5 mm below its high point, so that it meets the cavity in more than one point (a vent on a flat face opens onto the face).
 
 **Stored output and the lane.** Two new cases are made by [tools/mold-make/make.sh](../../tools/mold-make/make.sh) under SolidCraft 0.58.0 in the mold make lane, and stored in `data/mold/make/`:
 - `epoxy-clean`: the clean plate in PP on the Morgan G-100T, in EC-415;

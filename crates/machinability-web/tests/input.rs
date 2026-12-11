@@ -92,6 +92,34 @@ fn options_reach_the_analysis() {
 }
 
 #[test]
+fn the_z_room_settings_reach_the_envelope_and_mach_near_travel() {
+    // three_setups is 60 x 40 x 30 mm; Z: 30 + 20 + 40 = 90 of 100 mm (90 %)
+    let text = part("three_setups");
+    let a = answer(
+        &text,
+        "{\"travel\":[600,400,100],\"workholding_height\":20,\"tool_length\":40}",
+    );
+    assert_eq!(a["ok"], true, "{a}");
+    let e = &a["analysis"]["envelope"];
+    assert_eq!(e["workholding"], 20.0);
+    assert_eq!(e["tool"], 40.0);
+    assert_eq!(e["tight"], serde_json::json!([false, false, true]));
+    let near: Vec<&str> = a["analysis"]["report"]["findings"]
+        .as_array()
+        .expect("findings")
+        .iter()
+        .filter(|f| f["rule_id"] == "MACH-NEAR-TRAVEL")
+        .filter_map(|f| f["what"].as_str())
+        .collect();
+    assert_eq!(near.len(), 1, "{near:?}");
+    assert!(near[0].contains("Z: 90 of 100 mm, 90%"), "{near:?}");
+    // without a travel there is no envelope
+    assert!(answer(&text, "")["analysis"]["envelope"].is_null());
+    assert!(error_of(&text, "{\"tool_length\":-5}").contains("tool length"));
+    assert!(error_of(&text, "{\"workholding_height\":1e9}").contains("vise or fixture height"));
+}
+
+#[test]
 fn an_inch_file_is_scaled_to_millimetres() {
     let mm = part("deep_hole");
     let inch = mm.replace(
