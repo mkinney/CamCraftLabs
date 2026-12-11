@@ -244,6 +244,36 @@ fn the_z_settings_come_from_the_mcp_arguments_and_are_checked() {
     );
 }
 
+/// Review of PR #303 (NIT): a travel of 0 reached `near::envelope`, which divided by it. The CLI,
+/// MCP and the page now refuse a travel or stock that is not above 0.
+#[test]
+fn a_travel_or_stock_not_above_zero_is_refused() {
+    let mcp = |v: &serde_json::Value| machinability::mcp::settings_from(v);
+    for bad in [
+        serde_json::json!({ "travel": [500, 500, 0] }),
+        serde_json::json!({ "travel": [-1, 500, 500] }),
+        serde_json::json!({ "stock": [0, 10, 10] }),
+    ] {
+        let err = mcp(&bad).expect_err("refused");
+        assert!(err.contains("above 0"), "{bad}: {err}");
+    }
+    assert!(mcp(&serde_json::json!({ "travel": [500, 500, 300] })).is_ok());
+    let part = data("parts/clean.brep.json");
+    for flag in ["--travel", "--stock"] {
+        let o = std::process::Command::new(env!("CARGO_BIN_EXE_machinability"))
+            .arg("analyze")
+            .arg(&part)
+            .args([flag, "500,500,0"])
+            .output()
+            .expect("run machinability");
+        let err = String::from_utf8_lossy(&o.stderr);
+        assert!(
+            !o.status.success() && err.contains(flag) && err.contains("above 0"),
+            "{err}"
+        );
+    }
+}
+
 /// Review of PR #303: on the default vise and tool, a 2 mm plate on a listed router with a short
 /// Z (152 mm) lost the full 8 points for Z. The defaults now fit the machine's Z travel.
 #[test]
