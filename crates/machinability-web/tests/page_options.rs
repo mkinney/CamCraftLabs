@@ -66,6 +66,40 @@ fn every_tool_directions_choice_of_the_page_is_accepted() {
     }
 }
 
+/// CamCraftLabs#290: the page's Coolant list sits next to Material, defaults to flood, and every
+/// value it can send is accepted; stainless steel on a dry machine gets MACH-COOLANT.
+#[test]
+fn every_coolant_choice_of_the_page_is_accepted() {
+    let html = include_str!("../web/index.html");
+    let (choices, default) = page_select("coolant");
+    assert_eq!(choices, ["flood", "mist", "air", "none"]);
+    assert_eq!(default, ["flood"]);
+    let material_at = html.find("<select id=\"material\"").expect("material");
+    let coolant_at = html.find("<select id=\"coolant\"").expect("coolant");
+    let radius_at = html.find("<input id=\"radius\"").expect("radius");
+    assert!(
+        material_at < coolant_at && coolant_at < radius_at,
+        "next to Material"
+    );
+    let text = part("deep_hole");
+    for c in &choices {
+        let a = answer(
+            &text,
+            &format!("{{\"material\":\"stainless-304\",\"coolant\":\"{c}\"}}"),
+        );
+        assert_eq!(a["ok"], true, "coolant \"{c}\" refused: {a}");
+        assert_eq!(a["analysis"]["coolant"], c.as_str());
+        let raised = a["analysis"]["report"]["findings"]
+            .as_array()
+            .expect("findings")
+            .iter()
+            .any(|f| f["rule_id"] == "MACH-COOLANT");
+        assert_eq!(raised, c != "flood", "{c}");
+    }
+    let bad = answer(&text, "{\"coolant\":\"oil\"}");
+    assert_eq!(bad["ok"], false);
+}
+
 /// CamCraftLabs#328: the example part of the page (build.sh copies undercut.step to example.step)
 /// loads with the page's default settings and gives a score.
 #[test]

@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { boxEdges, labelText, overAxes } from "./boxes.js";
-import { about, choices, makers, matches, travelField, travelText } from "./machines.js";
+import { about, choices, coolantAfterPick, makers, matches, travelField, travelText } from "./machines.js";
 
 const { machines } = JSON.parse(readFileSync(new URL("../../../data/machinability/machines.json", import.meta.url), "utf8"));
 const byId = (id) => machines.find((m) => m.id === id);
@@ -34,6 +34,17 @@ test("the 770MX fills 14 x 7.5 x 13.25 in, shown in mm and inches", () => {
   assert.equal(travelText(m), "355.6 x 190.5 x 336.55 mm (14 x 7.5 x 13.25 in)");
   assert.match(about(m), /^Tormach 770MX \(mill\): .* The maker gives 14 x 7\.5 x 13\.25 in\. Source: .*, read 2026-12-10\.$/);
   assert.match(about(byId("fehlmann-picomax55")), /Note: low confidence/);
+});
+
+test("a pick fills the coolant only when the machine data names one (CamCraftLabs#290)", () => {
+  const m = byId("tormach-770mx");
+  assert.equal(coolantAfterPick(m, "mist"), m.coolant ?? "mist");
+  assert.equal(coolantAfterPick({ ...m, coolant: "air", coolant_source: "the maker's page" }, "flood"), "air");
+  assert.equal(coolantAfterPick({ ...m, coolant: undefined }, "none"), "none");
+  assert.equal(coolantAfterPick(undefined, "flood"), "flood");
+  assert.match(about({ ...m, coolant: "none", coolant_source: "the maker's page" }), /Coolant: none \(dry\) \(the maker's page\)\.$/);
+  assert.doesNotMatch(about({ ...m, coolant: undefined }), /Coolant/);
+  for (const x of machines) if (x.coolant) assert.ok(["flood", "mist", "air", "none"].includes(x.coolant) && x.coolant_source, x.id);
 });
 
 test("a box has 12 edges, 4 along each axis, of the box's length", () => {
