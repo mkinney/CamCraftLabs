@@ -237,14 +237,33 @@ main > :not(.workspace), footer { max-width: 56rem; }
 .viewbar > button, .viewbar .group button:last-child { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
 .viewbar .group button + button { border-left: none; }
 .viewbar button[aria-pressed="true"] { background: var(--pressed-bg); border-color: var(--pressed-bg); color: var(--pressed-text); }
-.pane { position: sticky; top: 0; z-index: 1; background: var(--bg); padding-bottom: 0.25rem; }
+/* Narrow screen: the heading, filters and view (.pane-top) stick to the top; the key under them
+   scrolls away before the list, so the sticky block leaves room for the list (CamCraftLabs#333).
+   With .pane as "contents", the sticky block stays up for the whole workspace. */
+.pane { display: contents; }
+.pane-top { position: sticky; top: 0; z-index: 1; background: var(--bg); padding-bottom: 0.25rem; }
 .pane h2 { margin: 0.5rem 0 0; }
 .pane .hint { margin: 0.25rem 0 0; }
+/* The key under the 3D view (CamCraftLabs#333): one line per item; a swatch sits at the left of its
+   own line, and every text starts at the same place, with or without a swatch. */
+.view-key { list-style: none; padding: 0; margin-bottom: 0.5rem; }
+.view-key li { position: relative; padding-left: 1.4rem; margin: 0.25rem 0; }
+.view-key .sw { position: absolute; left: 0; top: 0.2rem; margin: 0; }
+/* The name of the file being checked, under the chooser (CamCraftLabs#333). The chooser is emptied
+   after each pick, so its own "No file chosen" text is hidden: this line names the file instead. */
+#file { color: transparent; background: transparent; border: none; padding: 0; max-width: 100%; }
+#file::file-selector-button { font: inherit; padding: 0.4rem 0.9rem; cursor: pointer; background: var(--button-bg); color: var(--button-text); border: 1px solid var(--field-border); border-radius: 4px; }
+.file-name { margin: 0.35rem 0 0; font-weight: 600; overflow-wrap: anywhere; }
 .workspace canvas#view { height: 38vh; min-height: 11rem; }
 @media (min-width: 60rem) {
   .workspace { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
   .pane, .list { position: sticky; top: 0; }
-  .workspace canvas#view { height: calc(100vh - 12rem); min-height: 16rem; }
+  /* The pane is one screen high: the 3D view takes what the heading, buttons and key leave, so the
+     whole key stays on the screen (CamCraftLabs#333). */
+  .pane { z-index: 1; background: var(--bg); padding-bottom: 0.25rem; height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; }
+  .pane-top { position: static; padding-bottom: 0; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+  .pane .stage { flex: 1 1 0; min-height: 16rem; }
+  .workspace canvas#view { height: 100%; min-height: 0; }
   /* The list column is one screen high; the list takes what the heading and hint leave. */
   .list { height: 100vh; display: flex; flex-direction: column; }
   .list h2 { margin: 0.5rem 0 0; }
