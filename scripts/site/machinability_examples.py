@@ -68,6 +68,12 @@ PARTS = (
         "spline_logo",
         "A raised logo whose outline is a fit-point spline: freeform (B-spline) walls, with nothing to flag.",
     ),
+    (
+        "edge_round",
+        "A stepped block with outside rounds and a chamfer on its top edges: the 1/8 in round is a note "
+        "(a stock corner-rounding end mill, one pass per edge), the R7 round is costly (3D finishing "
+        "with many passes) and the 45 degree chamfer is a note (a chamfer mill).",
+    ),
 )
 
 # The parts are made to show one problem each with the six sides allowed (three_setups needs three
