@@ -43,8 +43,18 @@ wasm-tools validate "$out/machinability.wasm"
 cargo run -q -p machinability-plugin --bin machinability-plugin-manifest --locked > "$out/plugin.json"
 cp "$here"/package-tests/*.json "$out/tests/"
 # The designs the cases open, saved by SolidCraft (tools/solidcraft-parts): the clean test part,
-# and the two parts with sharp inside corners for the Apply fix cases (CamCraftLabs#264).
-for part in clean sharp_corner slot_plate; do
+# the two parts with sharp inside corners for the Apply fix cases (CamCraftLabs#264), and the
+# deep hole and the slot with sketched radii for the hole and radius fixes (CamCraftLabs#312).
+for part in clean sharp_corner slot_plate deep_hole deep_slot; do
   cp "$root/tools/solidcraft-parts/designs/$part.sc" "$out/tests/$part.sc"
 done
+# The demo part of CamCraftLabs#267, which the fix-*-demo cases open, is made here from its
+# script by SolidCraft headless, so that the release workflow (build-package.sh, then
+# `plugin test --require-cases`) has it too; its contract puts solidcraft-cli on PATH.
+demo=machinability_demo
+if command -v solidcraft-cli >/dev/null 2>&1; then
+  solidcraft-cli run "$root/tools/solidcraft-parts/$demo.json" --save "$out/tests/part-$demo.sc" >/dev/null
+else
+  echo "solidcraft-cli not on PATH: tests/part-$demo.sc not made, so the fix-*-demo cases cannot run" >&2
+fi
 echo "built $out"
