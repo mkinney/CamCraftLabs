@@ -138,6 +138,56 @@ test("the tool directions default to the top only, and the 4-axis choice matches
   assert.equal(four.analysis.setups_text, "2 setups: top, front");
 });
 
+// CamCraftLabs#328: the page and the checker agree on every value of the "Tool directions" list.
+// Each <option> of the built index.html (and, for 4-axis, each rotary axis with and without the
+// re-clamp) goes through the page's own directionsValue() into the module with the page's default
+// settings; a refusal fails the test. The example part, with the defaults, gives a score.
+const selectOptions = (html, id) => {
+  const select = html.match(new RegExp(`<select id="${id}"[^>]*>([\\s\\S]*?)</select>`));
+  assert.ok(select, `index.html has <select id="${id}">`);
+  return [...select[1].matchAll(/<option value="([^"]*)"( selected)?/g)];
+};
+const selectValues = (html, id) => selectOptions(html, id).map((m) => m[1]);
+async function pageDefaults() {
+  const html = await readFile(join(dir, "index.html"), "utf8");
+  const radius = html.match(/<input id="radius"[^>]* value="([^"]+)"/)[1];
+  return { html, options: { tool_min_radius: Number(radius), material: selectValues(html, "material")[0] } };
+}
+
+test("every tool directions choice of the page is accepted by the checker", async () => {
+  const { directionsValue } = await import(pathToFileURL(join(dir, "directions.js")).href);
+  const { html, options } = await pageDefaults();
+  const choices = selectValues(html, "directions");
+  const rotaries = selectValues(html, "rotary");
+  assert.ok(choices.length >= 4 && rotaries.length >= 2, `${choices} / ${rotaries}`);
+  const sent = new Set();
+  for (const c of choices) for (const a of rotaries) for (const re of [false, true]) sent.add(directionsValue(c, a, re));
+  assert.ok(sent.has("top") && sent.has("4axis-b-reclamp"), [...sent].join(" "));
+  const step = await readFile(join(dir, "example.step"));
+  for (const directions of sent) {
+    const r = await reader.analyze("example.step", step, { ...options, directions });
+    assert.equal(r.ok, true, `directions "${directions}": ${r.error}`);
+    assert.ok(Number.isFinite(r.analysis.score), directions);
+  }
+});
+
+test("the example part loads with the page's default settings and gives a score", async () => {
+  const { html, options } = await pageDefaults();
+  const selected = selectOptions(html, "directions").filter((m) => m[2]).map((m) => m[1]);
+  assert.deepEqual(selected, ["top"], "the page's default choice");
+  const step = await readFile(join(dir, "example.step"));
+  const r = await reader.analyze("example.step", step, { ...options, directions: selected[0] });
+  assert.equal(r.ok, true, r.error);
+  assert.ok(r.analysis.score >= 0 && r.analysis.score < 100, String(r.analysis.score));
+  assert.deepEqual(r.analysis.report.findings.map((f) => f.rule_id), Array(10).fill("MACH-UNDERCUT"));
+  // The page's defaults are the module's defaults: the same answer as with no options.
+  assert.deepEqual(summary(r.analysis), summary((await reader.analyze("example.step", step)).analysis));
+  // The page asks the server for the module and the example each time (no stale cached checker).
+  const app = await readFile(join(dir, "app.js"), "utf8");
+  assert.match(app, /fetch\("machinability_web\.wasm", \{ cache: "no-cache" \}\)/);
+  assert.match(app, /fetch\("example\.step", \{ cache: "no-cache" \}\)/);
+});
+
 // CamCraftLabs#261, the two items added by the owner: a 3 mm default radius with a list of common
 // tools, and a plain summary (the CLI's text) for a part with no findings.
 test("the smallest tool radius defaults to 3 mm and lists common tools", async () => {
@@ -253,7 +303,7 @@ test("the page makes no request except to its own files", async () => {
   // The page's scripts: no network call except fetch of a plain relative file, no URL in a
   // variable, no image or beacon, no dynamic code. The one image source is svgUrl(), a data: URL
   // of a picture that the analysis drew (CamCraftLabs#269).
-  for (const name of ["app.js", "glue.js", "view.js", "findings.js", "list.js", "theme.js"]) {
+  for (const name of ["app.js", "directions.js", "glue.js", "view.js", "findings.js", "list.js", "theme.js"]) {
     const js = await readFile(join(dir, name), "utf8");
     assert.doesNotMatch(
       js,
@@ -264,7 +314,8 @@ test("the page makes no request except to its own files", async () => {
       assert.match(m[0], /^const svgUrl = \(svg\) => `data:image\/svg\+xml;charset=utf-8,\$\{encodeURIComponent\(svg\)\}`;$/, m[0]);
     }
     for (const m of js.matchAll(/fetch\(([^)]*)\)/g)) {
-      assert.match(m[1], /^\s*"[A-Za-z0-9_.-]+"\s*$/, `${name}: fetch of a relative file only: ${m[0]}`);
+      // A plain relative file, with at most the cache mode (CamCraftLabs#328).
+      assert.match(m[1], /^\s*"[A-Za-z0-9_.-]+"\s*(,\s*\{\s*cache:\s*"no-cache"\s*\}\s*)?$/, `${name}: fetch of a relative file only: ${m[0]}`);
     }
     assert.doesNotMatch(js, /https?:\/\//, `${name}: no external URL`);
   }

@@ -6,11 +6,15 @@ Provenance: our own script over the public curl tool.
 
 BASE_URL is the public address of the labs folder. For each ITEM ("index" or a tool folder) the
 script asks `curl` for each file that the item deploys and for the folder page. Each answer must be
-HTTP 200 with the content type of the file: `application/wasm` for `.wasm`, and so on. One bad answer
-fails the run (exit 1), and every bad answer is listed. Exit 2: bad arguments.
+HTTP 200 with the content type of the file: `application/wasm` for `.wasm`, and so on. A `.wasm`
+must also be byte for byte the built file (CamCraftLabs#328: a page must never run an older checker
+than its own). One bad answer fails the run (exit 1), and every bad answer is listed. Exit 2: bad
+arguments.
 """
 
+import hashlib
 import subprocess
+import tempfile
 import sys
 from pathlib import Path
 from urllib.parse import quote
@@ -41,12 +45,14 @@ def expected(path: str):
     return TYPES.get(Path(path).suffix)
 
 
-def fetch(url: str) -> tuple[str, str]:
-    """(status, content type) from curl; ("000", "") when curl fails."""
+def fetch(url: str, out: str = "/dev/null") -> tuple[str, str]:
+    """(status, content type) from curl, the body written to OUT; ("000", "") when curl fails.
+    The request asks every cache on the way for a fresh answer."""
     r = subprocess.run(
         [
-            "curl", "-sS", "--max-time", "30", "--retry", "2", "--retry-delay", "3",
-            "-o", "/dev/null", "-w", "%{http_code} %{content_type}", "--url", url,
+            "curl", "-sS", "--max-time", "60", "--retry", "2", "--retry-delay", "3",
+            "-H", "Cache-Control: no-cache", "-o", out, "-w", "%{http_code} %{content_type}",
+            "--url", url,
         ],
         capture_output=True,
         text=True,
@@ -55,21 +61,32 @@ def fetch(url: str) -> tuple[str, str]:
     return (parts[0] or "000", parts[1].strip() if len(parts) > 1 else "")
 
 
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def check(base: str, site: Path, items: list[str]) -> list[str]:
     bad = []
     base = base.rstrip("/") + "/"
-    for item in items:
-        for path in files_of(site, item):
-            url = base + quote(path)
-            status, ctype = fetch(url)
-            want = expected(path)
-            ok = status == "200"
-            if ok and want:
-                wants = (want,) if isinstance(want, str) else want
-                ok = ctype.split(";")[0].strip().lower() in wants
-            print(f"{'ok  ' if ok else 'FAIL'} {status} {ctype or '-'} {url}")
-            if not ok:
-                bad.append(f"{url}: HTTP {status}, content type '{ctype}', want 200 and {want or 'any'}")
+    with tempfile.TemporaryDirectory() as tmp:
+        body = Path(tmp) / "body"
+        for item in items:
+            for path in files_of(site, item):
+                url = base + quote(path)
+                wasm = path.endswith(".wasm")
+                body.unlink(missing_ok=True)
+                status, ctype = fetch(url, str(body) if wasm else "/dev/null")
+                want = expected(path)
+                ok = status == "200"
+                if ok and want:
+                    wants = (want,) if isinstance(want, str) else want
+                    ok = ctype.split(";")[0].strip().lower() in wants
+                if not ok:
+                    bad.append(f"{url}: HTTP {status}, content type '{ctype}', want 200 and {want or 'any'}")
+                elif wasm and not (body.is_file() and sha256(body) == sha256(site / path)):
+                    ok = False
+                    bad.append(f"{url}: the server's file is not the built file (an older build?)")
+                print(f"{'ok  ' if ok else 'FAIL'} {status} {ctype or '-'} {url}")
     return bad
 
 
