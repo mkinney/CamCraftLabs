@@ -117,7 +117,8 @@ jobs:
       - name: Build the support page (a build check; CI does not deploy it)
         run: python3 -I support/build_page.py --out "$RUNNER_TEMP/support/index.html"
   site:
-    # CamCraftLabs#88: the evaluation site. CI builds and checks it; nothing is deployed from here.
+    # CamCraftLabs#88: the evaluation site. CI builds and checks it. The `pages` job below deploys
+    # this build to Cloudflare Pages (CamCraftLabs#338); this job holds no secret.
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -136,8 +137,23 @@ jobs:
           python-version: "3.12"
       - name: Site tests (status rules, README parsing, output check)
         run: python3 -I -m unittest discover -s scripts/site -p 'test_*.py'
+      # CamCraftLabs#338: this build is published (Pages), so the runner's paths are remapped away as
+      # in labs-site.yml, and the output is searched for them.
       - name: Build the site (index of the web tools, nclint-web, formulas-web, machinability and support pages) and check it
-        run: sh scripts/site/build.sh target/site
+        run: |
+          RUSTFLAGS="--remap-path-prefix=$GITHUB_WORKSPACE=. --remap-path-prefix=$HOME/.cargo=/cargo --remap-path-prefix=$HOME/.rustup=/rustup"
+          export RUSTFLAGS
+          sh scripts/site/build.sh target/site
+      - name: No runner path in any output file (text or binary)
+        run: |
+          if grep -rla -e "$GITHUB_WORKSPACE" -e "$HOME" target/site; then
+            echo "a path of the runner is in the output (files above)" >&2
+            exit 1
+          fi
+      - name: The DreamHost redirect to labs.craftydevs.org in a real Apache 2.4 (CamCraftLabs#338)
+        run: python3 -I scripts/site/redirect_apache.py
+      - name: Stage the site for Cloudflare Pages (_headers, 404.html, no .htaccess; CamCraftLabs#338)
+        run: python3 -I scripts/site/pages.py stage target/site target/pages
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -159,3 +175,158 @@ jobs:
           path: target/site
           # The cache rules (.htaccess) are part of what gets deployed (CamCraftLabs#329).
           include-hidden-files: true
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: labs-pages
+          path: target/pages
+          if-no-files-found: error
+  pages:
+    # CamCraftLabs#338: the Labs site on Cloudflare Pages. A push to main publishes the build of the
+    # `site` job as the production site (https://labs.craftydevs.org/ once the owner has added the
+    # custom domain, docs/site-deploy.md); a pull request from a branch of this repository gets its
+    # own preview at https://pr-<N>.<project>.pages.dev/. Pull requests from forks and Dependabot
+    # have no secrets and get no preview. The token (Pages: Edit only) is a repository secret
+    # that reaches only the two wrangler steps, through env; nothing prints it.
+    needs: site
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    # One deploy at a time for each branch address; a running deploy is never cancelled.
+    concurrency:
+      group: labs-pages-${{ github.event.pull_request.number || 'main' }}
+      cancel-in-progress: false
+    environment:
+      name: ${{ github.event_name == 'push' && 'labs-pages' || 'labs-pages-preview' }}
+      url: ${{ steps.deploy.outputs.page }}
+    env:
+      PROJECT: camcraftlabs
+      # Wrangler, Cloudflare's CLI, at a fixed version (npm). Node 22.19 or newer.
+      WRANGLER: wrangler@4.173.1
+      BRANCH: ${{ github.event_name == 'push' && 'main' || format('pr-{0}', github.event.pull_request.number) }}
+      # The public name of the site (not a secret). README links it.
+      LABS_URL: https://labs.craftydevs.org/
+    steps:
+      # actions/checkout v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      # actions/setup-node v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      # actions/setup-python v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      # actions/download-artifact v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: labs-pages
+          path: target/pages
+      - name: The Pages project (made on the first run) and the address of this deploy
+        id: project
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          list="$RUNNER_TEMP/projects.json"
+          npx --yes "$WRANGLER" pages project list --json > "$list"
+          domain=$(python3 -I scripts/site/pages.py domain "$list" "$PROJECT")
+          if [ -z "$domain" ]; then
+            echo "making the Pages project $PROJECT (production branch main)"
+            npx --yes "$WRANGLER" pages project create "$PROJECT" --production-branch main
+            npx --yes "$WRANGLER" pages project list --json > "$list"
+            domain=$(python3 -I scripts/site/pages.py domain "$list" "$PROJECT")
+          fi
+          if [ "$BRANCH" = main ]; then
+            base="https://$domain/"
+          else
+            base=$(python3 -I scripts/site/pages.py alias "$domain" "$BRANCH")
+          fi
+          custom=$(python3 -I scripts/site/pages.py has-domain "$list" "$PROJECT" labs.craftydevs.org)
+          echo "project $PROJECT: $domain; this deploy: $base; custom domain labs.craftydevs.org added: $custom"
+          {
+            echo "domain=$domain"
+            echo "base=$base"
+            echo "custom=$custom"
+          } >> "$GITHUB_OUTPUT"
+      # A browser opens the address before the deploy and keeps its cache, like a visitor (the
+      # check of CamCraftLabs#329). Never fails: the first deploy of a branch has no old page.
+      - name: Live page before the deploy (headless Chrome, a snapshot of the old build)
+        env:
+          BASE: ${{ steps.project.outputs.base }}
+        run: node crates/machinability-web/web/live-test.mjs before "${BASE}machinability/" --profile "$RUNNER_TEMP/live-profile" || true
+      - name: Deploy (wrangler pages deploy)
+        id: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BASE: ${{ steps.project.outputs.base }}
+        run: |
+          out="$RUNNER_TEMP/wrangler-output.jsonl"
+          WRANGLER_OUTPUT_FILE_PATH="$out" npx --yes "$WRANGLER" pages deploy target/pages --project-name "$PROJECT" \
+            --branch "$BRANCH" --commit-hash "$GITHUB_SHA" --commit-message "CamCraftLabs CI $GITHUB_SHA"
+          if [ "$BRANCH" = main ]; then
+            python3 -I scripts/site/pages.py deployed "$out" > "$RUNNER_TEMP/deployed"
+          else
+            python3 -I scripts/site/pages.py deployed "$out" "$BASE" > "$RUNNER_TEMP/deployed"
+          fi
+          cat "$RUNNER_TEMP/deployed"
+          cat "$RUNNER_TEMP/deployed" >> "$GITHUB_OUTPUT"
+          echo "page=${BASE}machinability/" >> "$GITHUB_OUTPUT"
+      - name: Wait until the address serves this build (at most 5 minutes)
+        env:
+          BASE: ${{ steps.project.outputs.base }}
+        run: |
+          for _ in $(seq 60); do
+            if curl -fsS -H 'Cache-Control: no-cache' "$BASE" | grep -q "$GITHUB_SHA"; then
+              echo "$BASE serves $GITHUB_SHA"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "$BASE does not serve $GITHUB_SHA after 5 minutes" >&2
+          exit 1
+      - name: Smoke test (HTTP 200, content type, the built pages and modules, cache headers)
+        env:
+          BASE: ${{ steps.project.outputs.base }}
+        run: python3 -I scripts/site/smoke.py --follow "$BASE" target/pages $(python3 -I scripts/site/items.py target/pages)
+      - name: Cache headers of Pages (_headers; pages no-cache, versioned files a year, wasm type)
+        env:
+          BASE: ${{ steps.project.outputs.base }}
+        run: python3 -I scripts/site/pages_check.py "$BASE" target/pages
+      # CamCraftLabs#338 item 6: the page loads its WebAssembly, checks a part, applies a fix and
+      # switches theme; a normal load in the browser that held the old build shows this build.
+      - name: Live page after the deploy (same browser profile, a normal load, check, fix, theme)
+        env:
+          BASE: ${{ steps.project.outputs.base }}
+        run: node crates/machinability-web/web/live-test.mjs after "${BASE}machinability/" --profile "$RUNNER_TEMP/live-profile" --commit "$GITHUB_SHA"
+      - name: The custom domain labs.craftydevs.org (production; once the owner has added it)
+        if: github.event_name == 'push'
+        env:
+          CUSTOM: ${{ steps.project.outputs.custom }}
+        run: |
+          if [ "$CUSTOM" != yes ]; then
+            echo "::notice::labs.craftydevs.org is not a domain of the Pages project yet: the owner adds it (docs/site-deploy.md)"
+          elif ! python3 -I scripts/site/redirect_check.py live "$LABS_URL" . machinability/; then
+            echo "::warning::labs.craftydevs.org is added to the project but does not answer yet (DNS record or certificate pending; docs/site-deploy.md)"
+          else
+            python3 -I scripts/site/smoke.py --follow "$LABS_URL" target/pages $(python3 -I scripts/site/items.py target/pages)
+            python3 -I scripts/site/pages_check.py "$LABS_URL" target/pages
+            node crates/machinability-web/web/live-test.mjs after "${LABS_URL}machinability/" --profile "$RUNNER_TEMP/live-profile" --commit "$GITHUB_SHA"
+          fi
+      - name: Summary
+        env:
+          PAGE: ${{ steps.deploy.outputs.page }}
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          {
+            echo "### Labs site on Cloudflare Pages ($BRANCH)"
+            echo ""
+            echo "- Machinability page: $PAGE"
+            echo "- This deployment: $URL"
+          } >> "$GITHUB_STEP_SUMMARY"

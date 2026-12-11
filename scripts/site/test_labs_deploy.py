@@ -63,7 +63,8 @@ class WorkflowTests(unittest.TestCase):
         names = set(re.findall(r"secrets\.([A-Z_]+)", self.code))
         self.assertEqual(names, {"DEPLOY_KEY", "KNOWN_HOSTS", "DEPLOY_HOST"})
         self.assertNotIn("DEPLOY_PATH", self.text)
-        self.assertNotIn("vars.", self.code)
+        # The one variable is the owner's switch to the redirect (CamCraftLabs#338, test_redirect.py).
+        self.assertEqual(set(re.findall(r"vars\.([A-Z_]+)", self.code)), {"LABS_PAGES_REDIRECT"})
 
     def test_secrets_and_inputs_reach_the_shell_only_through_env(self):
         for block in re.findall(r"(?ms)^\s+run: (?:\|\n(.*?)(?=^\s+- |\Z)|(.*?)$)", self.code):
