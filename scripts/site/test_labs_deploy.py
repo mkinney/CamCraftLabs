@@ -133,6 +133,8 @@ class ItemsTests(unittest.TestCase):
 
 class _Handler(http.server.BaseHTTPRequestHandler):
     types = {}  # path -> content type; a path that is missing answers 404
+    bodies = {}  # path -> body; any other path answers b"x"
+    no_cache = []  # the paths asked for with "Cache-Control: no-cache"
 
     def do_GET(self):
         ctype = self.types.get(self.path)
@@ -140,11 +142,14 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             self.send_response(404)
             self.end_headers()
             return
+        if self.headers.get("Cache-Control") == "no-cache":
+            self.no_cache.append(self.path)
+        body = self.bodies.get(self.path, b"x")
         self.send_response(200)
         self.send_header("Content-Type", ctype)
-        self.send_header("Content-Length", "1")
+        self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(b"x")
+        self.wfile.write(body)
 
     def log_message(self, *args):
         pass
@@ -168,6 +173,8 @@ class SmokeTests(unittest.TestCase):
             "/labs/nclint-web/app.js": "text/javascript",
         }
         _Handler.types = self.types
+        _Handler.bodies = {"/labs/nclint-web/nclint_web.wasm": b"\0asm"}
+        _Handler.no_cache = []
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.server_close)
@@ -182,6 +189,19 @@ class SmokeTests(unittest.TestCase):
         bad = smoke.check(self.base, self.site, ["nclint-web"])
         self.assertEqual(len(bad), 1)
         self.assertIn("nclint_web.wasm", bad[0])
+
+    def test_wasm_of_another_build_fails(self):
+        # CamCraftLabs#328: the server (or a cache) gives an older module than the built one.
+        _Handler.bodies["/labs/nclint-web/nclint_web.wasm"] = b"\0asm old"
+        bad = smoke.check(self.base, self.site, ["nclint-web"])
+        self.assertEqual(len(bad), 1)
+        self.assertIn("nclint_web.wasm", bad[0])
+        self.assertIn("not the built file", bad[0])
+
+    def test_every_request_asks_for_a_fresh_answer(self):
+        self.assertEqual(smoke.check(self.base, self.site, ["nclint-web"]), [])
+        self.assertIn("/labs/nclint-web/nclint_web.wasm", _Handler.no_cache)
+        self.assertIn("/labs/nclint-web/app.js", _Handler.no_cache)
 
     def test_missing_file_fails(self):
         del self.types["/labs/site.css"]
@@ -200,6 +220,12 @@ class SmokeTests(unittest.TestCase):
         self.assertEqual(files[0], "nclint-web/")
         self.assertIn("nclint-web/nclint_web.wasm", files)
         self.assertEqual(smoke.expected("a/b.wasm"), "application/wasm")
+
+    def test_a_large_file_gets_time_to_download(self):
+        # CamCraftLabs#255: the design reader of the machinability page is over 100 MB.
+        self.assertEqual(smoke.seconds_for(0), 60)
+        self.assertEqual(smoke.seconds_for(999_999), 60)
+        self.assertEqual(smoke.seconds_for(140_000_000), 200)
 
 
 if __name__ == "__main__":
