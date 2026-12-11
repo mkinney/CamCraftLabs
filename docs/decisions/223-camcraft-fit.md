@@ -5,14 +5,24 @@ about CamCraft were read on its `main` at `e53f0e647` (2026-12-10), through
 `git show upstream/main:<path>`; its rules are its own `AGENTS.md` and `docs/process/code.md`.
 
 **Decided.** Recommended: go ahead through option (c), the outside program. CamCraft already
-runs opt-in external stdio MCP servers (`externalMcpServers` in its prefs, CamCraft #3812),
-and machinability ships a tested MCP server (`machinability mcp`: `analyze_part`,
-`render_findings`, `apply_fix`, `list_machines`). Starting that way needs no CamCraft code
-change. The checks are design advice, so they belong where the designer is - a check when a
-model is imported or a setup is made, or an MCP tool an agent calls - and never as a gate
-before toolpaths. If the maintainer later wants the checks native, option (b), folding the
-code into a CamCraft crate on the existing fold-in pattern, is the way; option (a), a crate
-dependency, is dropped. The proposal issue [NeoTech/Camcraft#6513](https://github.com/NeoTech/Camcraft/issues/6513)
+runs opt-in external stdio MCP servers (`externalMcpServers` in its prefs; the client is on
+its main, merged through [NeoTech/Camcraft#5164](https://github.com/NeoTech/Camcraft/pull/5164),
+for the open issue NeoTech/Camcraft#3812), and machinability ships a tested MCP server
+(`machinability mcp`: `analyze_part`, `render_findings`, `apply_fix`, `list_machines`).
+Starting that way needs no CamCraft code change - one settings entry - but it first needs a
+Labs change, which this decision carries: CamCraft's external client asks protocol revision
+2025-06-18 and closes a server that answers any other (`crates/app/src/mcp/external_client.rs`
+at `e53f0e647`), while the machinability server answered the constant 2024-11-05. The server
+now answers the revision the client asks for when it speaks it, and 2025-06-18 otherwise; a
+test pins that handshake (`crates/machinability/tests/mcp.rs`). The checks are design advice,
+so they belong where the designer is - a check when a model is imported or a setup is made,
+or an MCP tool an agent calls - and never as a gate before toolpaths. Option (c) delivers the
+tool half of that now, and only in CamCraft's AI chat, and only when the person enables and
+trusts the entry (`enabled` is off until set; CamCraft stores a `trusted_hash`): the import
+or setup time check would need CamCraft code and is a later step (question 4), not part of
+(c). If the maintainer later wants the checks native, option (b), folding the code into a
+CamCraft crate on the existing fold-in pattern, is the way; option (a), a crate dependency,
+is dropped. The proposal issue [NeoTech/Camcraft#6513](https://github.com/NeoTech/Camcraft/issues/6513)
 carries this recommendation.
 
 **Why.**
@@ -37,7 +47,7 @@ carries this recommendation.
 
   | | (a) crate dependency | (b) code moves into a CamCraft crate | (c) outside program (CLI or MCP) |
   |---|---|---|---|
-  | Work | High: the crate is not published; `include_str!` reaches outside the crate root, so `cargo package` refuses it; the path dependency on `findings` (also unpublished) does not resolve from a git dependency. Data must move inside the crate and `findings` be published or inlined first | Medium: the fold-in pattern exists (`camcraft-ncfacts`, `camcraft-nclint`, `camcraft-clcheck`, `docs/fold-in.md`, a nightly job against CamCraft `main`). Needs the crate copy, a `findings` decision, the data moved into the crate, input adapted to CamCraft's own model data, and a dependency decision entry | None in CamCraft: register the server under `externalMcpServers` (CamCraft #3812), or run the CLI as an outside program |
+  | Work | High: the crate is not published; `include_str!` reaches outside the crate root, so `cargo package` refuses it; the path dependency on `findings` (also unpublished) does not resolve from a git dependency. Data must move inside the crate and `findings` be published or inlined first | Medium: the fold-in pattern exists (`camcraft-ncfacts`, `camcraft-nclint`, `camcraft-clcheck`, `docs/fold-in.md`, a nightly job against CamCraft `main`). Needs the crate copy, a `findings` decision, the data moved into the crate, input adapted to CamCraft's own model data, and a dependency decision entry | None in CamCraft: register the server under `externalMcpServers` (NeoTech/Camcraft#3812), or run the CLI as an outside program. Labs: the server must answer the protocol revision CamCraft's client accepts, 2025-06-18 - fixed with this decision and pinned by a test |
   | Risk | CamCraft's build couples to Labs' release pace; two sources of truth for the rules while the transition runs | Rules and data could diverge after the move; CamCraftLabs#224 retires machinability from Labs after this decision, which bounds the divergence | Users must install a Labs build; STEP input needs the OpenCascade container, as it does in Labs today |
   | Licence | Apache-2.0 on both sides: fine | Apache-2.0: fine; the LGPL reader stays an outside container either way | No mixing at all |
   | Build time | Negligible (serde only) | Negligible (serde only) | None |
@@ -57,7 +67,7 @@ carries this recommendation.
   needs a decision entry in CamCraft's rules, which applies only to (b). Edition 2024 and
   MSRV 1.95 already match.
 - *Overlap with what CamCraft has (question 4).* Hole detection: CamCraft's
-  `operation::detect_holes` (the Detect holes rule, over MCP since #312) lists holes to build
+  `operation::detect_holes` (the Detect holes rule, over MCP since NeoTech/Camcraft#312) lists holes to build
   Drill, Bore and Thread operations; it does not judge them, while machinability judges them
   (depth/diameter, flat bottoms, holes starting on a slanted face) - complementary, they
   cannot disagree. Stock and travel: CamCraft checks stock fit and the machine's stated
@@ -70,9 +80,14 @@ carries this recommendation.
   an ISO group letter and cutting data (kc11, mc). Machinability's `materials.json` is open
   data: an id, the ISO group (P, M, N, S, plastic), a machinability rating in percent of
   B1112 steel, and wall and hole factors. The mapping is a CamCraft variant to a material
-  id; both already carry the ISO group. Keeping the check outside means its material data
-  stays its own and CamCraft's tools crate is untouched; a fold-in would have to settle who
-  owns that vocabulary (a maintainer decision below).
+  id, and the ISO groups do not line up row for row: CamCraft's table carries K
+  (`GreyCastIron`) and O (`Plastics`, Acrylic, Hdpe and the four wood rows), while
+  machinability's 19 materials carry only P, M, N, S and `plastic` - so K has no counterpart
+  (the data has no cast iron), CamCraft has no S row (machinability's S materials are
+  titanium and nickel alloys), and CamCraft's O rows map to `plastic` at best, its wood
+  rows to nothing. Keeping the check outside means its material data stays its own and
+  CamCraft's tools crate is untouched; a fold-in would have to settle who owns that
+  vocabulary (a maintainer decision below).
 
 **Dropped.**
 
@@ -81,8 +96,8 @@ carries this recommendation.
   dependency would pull the Labs workspace layout into CamCraft's build for no gain over (b).
 - A native UI panel or an import-time check as the first step: that needs CamCraft code and
   the material and machine mapping settled before a single finding is proven; the MCP route
-  gives the same findings with no CamCraft change, and CamCraft's own rule is that commands
-  ship with MCP tools.
+  gives the same findings with no CamCraft change beyond that one settings entry, and
+  CamCraft's own rule is that commands ship with MCP tools.
 - A gate before toolpaths: machinability scores design easiness, not output safety; gating
   toolpaths on it would mix the two and overstep the Prime Directive's scope (correct
   output, or a visible refusal).
@@ -99,8 +114,9 @@ carries this recommendation.
 4. Whether a CamCraft command and panel that show the findings (advisory, undoable, never a
    silent change) should follow - a later step, not a precondition.
 
-**Cost to change.** The recommendation is reversible at no cost: the external server needs no
-CamCraft change, so stepping away from it is removing one settings entry. Choosing (b) later
-uses the existing fold-in pattern and its CI job; the cost is the crate copy plus the
-`findings` decision. Choosing (a) later would first need the data inside the crate and
-`findings` published or inlined.
+**Cost to change.** The recommendation is reversible at no cost on the CamCraft side: the
+external server needs no CamCraft change, so stepping away from it is removing one settings
+entry; the handshake fix stays with the Labs server and serves any MCP client, CamCraft or
+not. Choosing (b) later uses the existing fold-in pattern and its CI job; the cost is the
+crate copy plus the `findings` decision. Choosing (a) later would first need the data
+inside the crate and `findings` published or inlined.

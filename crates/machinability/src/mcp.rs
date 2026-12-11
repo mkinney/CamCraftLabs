@@ -1,6 +1,9 @@
 //! MCP server on stdio (JSON-RPC 2.0, one message per line, no SDK): tools `analyze_part`,
 //! `render_findings`, `apply_fix` (mcp_fix.rs) and `list_machines`.
-//! Provenance: Model Context Protocol, public specification (initialize, tools/list, tools/call).
+//! Provenance: Model Context Protocol, public specification (initialize, tools/list, tools/call),
+//! revisions 2024-11-05 and 2025-06-18. The handshake answers the revision the client asks for
+//! when the server speaks it, because CamCraft's external MCP client accepts 2025-06-18 only
+//! (read at e53f0e647: crates/app/src/mcp/external_client.rs).
 
 use crate::page::html;
 use crate::render::{View, svg};
@@ -8,7 +11,10 @@ use crate::settings::{Settings, parse_directions};
 use serde_json::{Value, json};
 use std::io::{BufRead, Write};
 
-const PROTOCOL: &str = "2024-11-05";
+/// The revision this server answers with when the client asks for one it does not speak.
+const DEFAULT_PROTOCOL: &str = "2025-06-18";
+/// The protocol revisions this server speaks; a client asking for one of them gets it back.
+const SPEAKS: [&str; 2] = [DEFAULT_PROTOCOL, "2024-11-05"];
 
 pub fn serve(input: impl BufRead, mut out: impl Write) -> Result<(), String> {
     for line in input.lines() {
@@ -33,14 +39,25 @@ pub fn handle(line: &str) -> Option<String> {
     let id = req.get("id").cloned()?; // a message without an id is a notification
     let method = req.get("method").and_then(Value::as_str).unwrap_or("");
     let reply = match method {
-        "initialize" => ok(
-            id,
-            json!({
-                "protocolVersion": PROTOCOL,
-                "capabilities": { "tools": {} },
-                "serverInfo": { "name": "machinability", "version": env!("CARGO_PKG_VERSION") }
-            }),
-        ),
+        "initialize" => {
+            let asked = req
+                .pointer("/params/protocolVersion")
+                .and_then(Value::as_str)
+                .unwrap_or(DEFAULT_PROTOCOL);
+            let version = if SPEAKS.contains(&asked) {
+                asked
+            } else {
+                DEFAULT_PROTOCOL
+            };
+            ok(
+                id,
+                json!({
+                    "protocolVersion": version,
+                    "capabilities": { "tools": {} },
+                    "serverInfo": { "name": "machinability", "version": env!("CARGO_PKG_VERSION") }
+                }),
+            )
+        }
         "ping" => ok(id, json!({})),
         "tools/list" => ok(
             id,
