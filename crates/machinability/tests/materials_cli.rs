@@ -88,3 +88,29 @@ fn mcp_lists_the_same_materials_and_takes_a_new_one() {
     let s = machinability::mcp::settings_from(&json!({"material": "carbon-fibre"})).expect("s");
     assert_eq!(s.material, "carbon-fibre");
 }
+
+#[test]
+fn the_mcp_material_examples_are_ids_of_the_list() {
+    // steel-a36 waits for a source (PR #344), so the description must not offer it
+    let r = mcp(json!({"jsonrpc":"2.0","id":1,"method":"tools/list"}));
+    let tools = r["result"]["tools"].as_array().expect("tools");
+    let ids: Vec<String> = list().expect("list").into_iter().map(|e| e.id).collect();
+    for t in tools {
+        let Some(d) = t["inputSchema"]["properties"]["material"]["description"].as_str() else {
+            continue;
+        };
+        let (_, examples) = d.split_once("for example").expect("examples");
+        let named: Vec<&str> = examples
+            .split(',')
+            .filter_map(|e| e.split_whitespace().next())
+            .collect();
+        assert!(named.len() >= 4, "{d}");
+        for id in named {
+            assert!(
+                ids.iter().any(|i| i == id),
+                "{}: {id} is not a material",
+                t["name"]
+            );
+        }
+    }
+}

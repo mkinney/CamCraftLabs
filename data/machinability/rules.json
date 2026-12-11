@@ -187,6 +187,34 @@
         { "fix": "Split the part, or cut it in two clampings.", "trade_off": "More setups and a position error between them." }
       ]
     },
+    "MACH-NEAR-TRAVEL": {
+      "severity": "costly",
+      "title": "Part nears the machine travel",
+      "why": "The part fits, but uses most of an axis. There is little room to load and clamp it, to touch off, and to reach its ends with the vise or clamps in the way; on Z, the vise or fixture, the part and the tool with its holder must all fit under the spindle. Points come off past 70 % of an axis and reach the full weight at 100 %.",
+      "source": "Fitzpatrick, Machining and CNC Technology (3rd ed., McGraw-Hill, 2014), ch. 21 program planning: the work turned to suit the workholding or the work envelope, and bolted to the table when it will not fit a vise or needs more Z room; Smith, CNC Machining Technology, Vol. II: Cutting, Fluids and Workholding Technologies (Springer-Verlag, 1993), ch. 3 workholding: clamp positions planned in the program to avoid tool crashes",
+      "source_checked": true,
+      "pages": ["658, 661", "125"],
+      "suggestions": [
+        { "fix": "Use a machine with a larger travel.", "trade_off": "A different, larger machine." },
+        { "fix": "Machine the part in two setups: re-clamp it along the long axis and cut the other end.", "trade_off": "One more setup and a position error between the two halves." },
+        { "fix": "Use lower workholding: clamp the part to the table (or a subplate) instead of a vise.", "trade_off": "Slower to load, and the clamps must be kept out of the tool path." },
+        { "fix": "Use shorter tools or shorter holders for the Z room.", "trade_off": "Less reach into deep features." }
+      ]
+    },
+    "MACH-EDGE-ROUND": {
+      "severity": "costly",
+      "title": "Outside edge round or chamfer",
+      "why": "An outside edge that is rounded or chamfered is cut in one pass along the edge when a stock tool has its shape: a corner-rounding end mill of that radius, or a chamfer tool of that angle. Any other radius or angle has no such tool, so the edge is finished in 3D, a ball or bull-nose end mill stepping across it in many small passes, or the part is tilted to the angle; that takes far longer.",
+      "source": "Machinery's Handbook (29th ed., Industrial Press, 2012): American National Standard form relieved corner rounding cutters with Weldon shanks (ANSI/ASME B94.19), and single- and double-angle milling cutters by included angle; Little Machine Shop, Catalog 33 (Early 2021): corner rounding end mills 1/16, 1/8 and 1/4 in, 90 degree drill-mills for chamfering edges, 60 degree centre drills, and 82 degree countersinks for deburring; Smith, CNC Machining Technology, Vol. III: Part Programming (Springer-Verlag, 1993), ch. 5: 3-dimensional surfaces line-milled with ball-ended cutters, the tool path judged by its scallop width and height; Xometry, Design Guide: CNC Machining, part complexity: contoured surfaces cut in minimal cuts with small tools take longer and cost more",
+      "source_checked": true,
+      "pages": ["812, 814", "18, 20", "313", "11"],
+      "suggestions": [
+        { "fix": "Change the radius to a stock corner-rounding size (1/16, 3/32, 1/8, 5/32, 3/16, 1/4, 5/16, 3/8, 7/16 or 1/2 in), or the chamfer to a stock chamfer-tool angle (60, 82 or 90 degrees included; 45 degrees on the part is a 90 degree tool).", "trade_off": "The edge changes a little; check the drawing and the mating parts." },
+        { "fix": "Change the round to a chamfer, cut by a chamfer mill in one pass.", "trade_off": "Two small edges instead of a smooth blend; a different look and feel." },
+        { "fix": "If the round is only cosmetic, drop it from the model and break the edge by hand (deburr), or mark the drawing 'break sharp edges'.", "trade_off": "Hand work on each part; the edge is not a controlled shape." },
+        { "fix": "Accept 3D finishing with a ball or bull-nose end mill, with the passes the finding names.", "trade_off": "A longer cycle and a scalloped surface; a finer scallop needs more passes." }
+      ]
+    },
     "MACH-ODD-ANGLE": {
       "severity": "costly",
       "title": "Face or hole at an odd angle",
@@ -236,6 +264,21 @@
       "suggestions": [
         { "fix": "Use a free-cutting grade of the same family where the design allows (303 instead of 304, 12L14 instead of 1018, or aluminium instead of steel).", "trade_off": "Strength, corrosion or welding properties change." },
         { "fix": "Keep the material and plan for it: rigid setups, short tools, coolant, and the slower speeds of its group.", "trade_off": "Longer cycle and more tool wear." }
+      ]
+    },
+    "MACH-COOLANT": {
+      "severity": "costly",
+      "title": "Material wants more coolant than the machine has",
+      "why": "Coolant carries the heat and the chips out of the cut. Some materials need it: stainless steel, titanium and nickel alloys keep the heat at the cutting edge and work-harden, and aluminium can weld to the tool (built-up edge). Deep holes and deep pockets suffer first, because the chips must travel out of them; chips that stay are cut again and wear the tool. The finding compares the coolant of the work material (materials.json, each with its source) with the machine's coolant setting, and lists the holes deeper than 3 x D and the pockets deeper than 2 x the tool diameter.",
+      "source": "Machinery's Handbook (28th ed., Industrial Press, 2008): machining wood, machining plastics, cutting fluids for different materials and operations, with the table Cutting Fluids Recommended for Machining Operations, cutting fluids with carbides, and machining copper alloys, Formica and Micarta; Sandvik Coromant, Modern Metal Cutting: A Practical Handbook (Sandviken, 1994): heat-resistant alloys, titanium and aluminium, and cutting fluid in milling",
+      "source_checked": true,
+      "pages": ["387-388, 598, 600, 1115-1118, 1126-1127", "II-33, II-34, II-35, II-36, X-140, X-141, X-142"],
+      "suggestions": [
+        { "fix": "Add mist or flood coolant to the machine (a mist kit or a flood kit with a pump and a tank), and give it here as the machine's coolant.", "trade_off": "Cost of the kit; a flood machine needs an enclosure, and the coolant must be kept clean." },
+        { "fix": "Peck drill the deep holes and clear the chips from the deep pockets (air blast or retracts), so that no chip is cut twice.", "trade_off": "Longer cycle; an air blast throws chips around the machine." },
+        { "fix": "Cut slower (lower speed and a lighter cut), so that less heat is made at the edge.", "trade_off": "Longer cycle and a higher cost for each part." },
+        { "fix": "Use coated carbide tools made for dry cutting of this material.", "trade_off": "Dearer tools; the coating does not carry the chips out of a deep hole." },
+        { "fix": "Choose a material that cuts well with the coolant the machine has (for example aluminium or free-cutting brass instead of stainless steel on a dry machine).", "trade_off": "Strength, corrosion or weight of the part change." }
       ]
     },
     "MACH-THREAD": {

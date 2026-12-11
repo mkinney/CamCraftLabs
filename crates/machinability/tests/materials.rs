@@ -289,7 +289,7 @@ fn table(aluminium: &str, materials: &str, swap: bool) -> String {
 
 fn row(rating: &str, source: &str) -> String {
     format!(
-        r#"{{ "name": "n", "group": "N", "rating": {rating}, "rating_source": "{source}", "wall_factor": 1.0, "hole_ratio_factor": 1.0 }}"#
+        r#"{{ "name": "n", "group": "N", "rating": {rating}, "rating_source": "{source}", "wall_factor": 1.0, "hole_ratio_factor": 1.0, "coolant": {{ "need": "mist", "why": "w", "source": "MH 28e p. 1115" }} }}"#
     )
 }
 

@@ -28,6 +28,8 @@ pub struct Material {
     pub rating_source: String,
     pub wall_factor: f64,
     pub hole_ratio_factor: f64,
+    /// The coolant that the material wants, with its source (CamCraftLabs#290, MACH-COOLANT).
+    pub coolant: crate::coolant::Need,
     /// Other names that a search finds (trade and shop names).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub also: Vec<String>,
