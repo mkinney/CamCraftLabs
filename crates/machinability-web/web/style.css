@@ -1,14 +1,161 @@
-/* Plain styles for machinability web (CamCraftLabs#97). No external fonts, images or scripts. */
-body { font: 16px/1.5 system-ui, sans-serif; margin: 0; color: #1b1b1b; background: #fafafa; }
+/* Plain styles for machinability web (CamCraftLabs#97). No external fonts, images or scripts.
+   Light and dark theme (CamCraftLabs#270): every colour is a variable below. The light set is the
+   default; the dark set applies when the system asks for dark (prefers-color-scheme) and the
+   header toggle has not chosen Light, or when the toggle chose Dark (data-theme, see theme.js).
+   Text pairs meet WCAG AA (4.5:1, as CamCraftLabs#270 asks); the severity colours of the 3D view keep 3:1 against the
+   view background in both sets, also at the darkest shading (theme.mjs checks both). */
+:root {
+  color-scheme: light;
+  --bg: #fafafa;
+  --text: #1b1b1b;
+  --muted: #555555;
+  --card: #ffffff;
+  --border: #bbbbbb;
+  --link: #1a4fc4;
+  --accent: #2a5bd7;
+  --privacy-bg: #e8f3e8;
+  --privacy-border: #2f7d32;
+  --drop-border: #767676;
+  --drop-over-bg: #eef3ff;
+  --overlay-bg: rgba(238, 243, 255, 0.85);
+  --field-bg: #ffffff;
+  --field-text: #1b1b1b;
+  --field-border: #767676;
+  --button-bg: #eceef1;
+  --button-text: #1b1b1b;
+  --pressed-bg: #1a4fc4;
+  --pressed-text: #ffffff;
+  --gone: #1b6e20;
+  --chosen-ring: #9a8700;
+  /* The 3D view and the pictures. The view is dark in both themes: the chosen-finding yellow
+     cannot keep 3:1 against a light background. Severity colours: the Okabe-Ito hues (orange,
+     yellow and sky blue as published; reddish purple and vermillion one step lighter). */
+  --view-bg: #2b3038;
+  --view-border: #bbbbbb;
+  --view-face: #bdc2cc;
+  --view-dim: #80858c;
+  --sev-unsafe: #e08fbf;
+  --sev-will-fail: #ef7b45;
+  --sev-costly: #e69f00;
+  --sev-note: #56b4e9;
+  --sev-chosen: #f0e442;
+  --pic-bg: #ffffff;
+  --pic-line: #555555;
+  /* The close-up and the sketch of a finding card (CamCraftLabs#269): the light set is the
+     colours as drawn (the label vermillion one step darker, for 4.5:1 on white); pictures.rs
+     PICTURE_COLOURS holds both sets. */
+  --pic-ink: #222222;
+  --pic-material: #c8ccd2;
+  --pic-fixture: #8a8f96;
+  --pic-pale: #e5e7ea;
+  --pic-tool: #9cb8de;
+  --pic-tool-line: #2f4f7f;
+  --pic-mark: #b34e00;
+  /* The sources box of a finding card (CamCraftLabs#269). */
+  --panel: #f4f4f4;
+  /* The Envelope and Stock boxes on the view (CamCraftLabs#276): the view is dark in both sets,
+     so the box lines and their labels keep one light-on-dark set. */
+  --box-envelope: #d0d0d0;
+  --box-stock: #8ab4ff;
+  --box-over: #ff9a4d;
+  --box-label-bg: rgba(22, 22, 22, 0.8);
+}
+/* The dark set, twice: for Auto under a dark system setting, and for the Dark choice. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #161616;
+    --text: #e6e6e6;
+    --muted: #aaaaaa;
+    --card: #1f1f1f;
+    --border: #555555;
+    --link: #8ab4ff;
+    --accent: #8ab4ff;
+    --privacy-bg: #1c2e1d;
+    --privacy-border: #4caf50;
+    --drop-border: #888888;
+    --drop-over-bg: #1c2438;
+    --overlay-bg: rgba(28, 36, 56, 0.85);
+    --field-bg: #222222;
+    --field-text: #e6e6e6;
+    --field-border: #888888;
+    --button-bg: #2c2f33;
+    --button-text: #e6e6e6;
+    --pressed-bg: #8ab4ff;
+    --pressed-text: #111111;
+    --gone: #7fd08a;
+    --chosen-ring: #f0e442;
+    --view-bg: #15171a;
+    --view-border: #444444;
+    --pic-bg: #1f1f1f;
+    --pic-line: #aaaaaa;
+    --pic-ink: #e6e6e6;
+    --pic-material: #4a4f57;
+    --pic-fixture: #6b7078;
+    --pic-pale: #3a3e44;
+    --pic-tool: #2f4f7f;
+    --pic-tool-line: #9cb8de;
+    --pic-mark: #ff9a4d;
+    --panel: #262626;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #161616;
+  --text: #e6e6e6;
+  --muted: #aaaaaa;
+  --card: #1f1f1f;
+  --border: #555555;
+  --link: #8ab4ff;
+  --accent: #8ab4ff;
+  --privacy-bg: #1c2e1d;
+  --privacy-border: #4caf50;
+  --drop-border: #888888;
+  --drop-over-bg: #1c2438;
+  --overlay-bg: rgba(28, 36, 56, 0.85);
+  --field-bg: #222222;
+  --field-text: #e6e6e6;
+  --field-border: #888888;
+  --button-bg: #2c2f33;
+  --button-text: #e6e6e6;
+  --pressed-bg: #8ab4ff;
+  --pressed-text: #111111;
+  --gone: #7fd08a;
+  --chosen-ring: #f0e442;
+  --view-bg: #15171a;
+  --view-border: #444444;
+  --pic-bg: #1f1f1f;
+  --pic-line: #aaaaaa;
+  --pic-ink: #e6e6e6;
+  --pic-material: #4a4f57;
+  --pic-fixture: #6b7078;
+  --pic-pale: #3a3e44;
+  --pic-tool: #2f4f7f;
+  --pic-tool-line: #9cb8de;
+  --pic-mark: #ff9a4d;
+  --panel: #262626;
+}
+
+body { font: 16px/1.5 system-ui, sans-serif; margin: 0; color: var(--text); background: var(--bg); }
 main { max-width: 56rem; margin: 0 auto; padding: 1rem; }
+a { color: var(--link); }
+header.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem; }
 h1 { margin-bottom: 0.25rem; }
+#theme { display: flex; gap: 0; font-size: 0.85rem; }
+#theme button { padding: 0.15rem 0.6rem; border-radius: 0; }
+#theme button:first-child { border-radius: 4px 0 0 4px; }
+#theme button:last-child { border-radius: 0 4px 4px 0; }
+#theme button + button { border-left-width: 0; }
+#theme button[aria-pressed="true"] { background: var(--pressed-bg); color: var(--pressed-text); border-color: var(--pressed-bg); }
 .lead { margin-top: 0; }
-.privacy { background: #e8f3e8; border-left: 4px solid #2f7d32; padding: 0.5rem 0.75rem; }
+.privacy { background: var(--privacy-bg); border-left: 4px solid var(--privacy-border); padding: 0.5rem 0.75rem; }
 label { display: block; font-weight: 600; margin: 0.75rem 0 0.25rem; }
-select, input, button { font: inherit; }
+select, input, button, textarea { font: inherit; }
+select, input, textarea { background: var(--field-bg); color: var(--field-text); border: 1px solid var(--field-border); border-radius: 3px; }
+::placeholder { color: var(--muted); opacity: 1; }
 select, input[type="text"] { max-width: 100%; }
-.drop { border: 2px dashed #888; border-radius: 6px; padding: 0.75rem; margin-top: 0.75rem; }
-.drop.over { background: #eef3ff; border-color: #2a5bd7; }
+.drop { border: 2px dashed var(--drop-border); border-radius: 6px; padding: 0.75rem; margin-top: 0.75rem; }
+.drop.over { background: var(--drop-over-bg); border-color: var(--accent); }
 .drop label { margin-top: 0; }
 /* While a file is dragged over the page, the whole page is the drop area (CamCraftLabs#260). The
    frame lets every event through to the page below it. */
@@ -16,41 +163,43 @@ body.dragging::after {
   content: "Drop the STEP file anywhere to check it";
   position: fixed; inset: 0; z-index: 10; pointer-events: none;
   display: flex; align-items: center; justify-content: center;
-  font-size: 1.5rem; font-weight: 700; color: #2a5bd7;
-  background: rgba(238, 243, 255, 0.85); border: 4px dashed #2a5bd7;
+  font-size: 1.5rem; font-weight: 700; color: var(--accent);
+  background: var(--overlay-bg); border: 4px dashed var(--accent);
 }
 .buttons { margin-top: 0.75rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
-button { padding: 0.4rem 0.9rem; cursor: pointer; }
+button { padding: 0.4rem 0.9rem; cursor: pointer; background: var(--button-bg); color: var(--button-text); border: 1px solid var(--field-border); border-radius: 4px; }
+button:disabled { cursor: default; opacity: 0.6; }
 .score .value { font-size: 1.6rem; font-weight: 700; }
 .score p { margin: 0.25rem 0; }
 table { border-collapse: collapse; margin-top: 0.5rem; }
-th, td { border: 1px solid #ccc; padding: 0.2rem 0.6rem; text-align: left; }
-canvas#view { width: 100%; height: 26rem; display: block; background: #eef0f3; border: 1px solid #ccc; border-radius: 4px; touch-action: none; cursor: grab; }
+th, td { border: 1px solid var(--border); padding: 0.2rem 0.6rem; text-align: left; }
+canvas#view { width: 100%; height: 26rem; display: block; background: var(--view-bg); border: 1px solid var(--view-border); border-radius: 4px; touch-action: none; cursor: grab; }
 .legend { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.5rem 0; font-size: 0.9rem; }
-.legend button { padding: 0.2rem 0.6rem; border: 1px solid #888; border-radius: 4px; background: #fff; color: inherit; }
-.legend button.kind[aria-pressed="false"] { opacity: 0.55; text-decoration: line-through; background: transparent; }
-.legend button.kind[aria-pressed="false"] .sw { background: transparent; outline: 1px solid #888; }
+.legend button { padding: 0.2rem 0.6rem; border: 1px solid var(--field-border); border-radius: 4px; background: var(--card); color: inherit; }
+/* A kind that is off: struck through in the muted text colour (not opacity, so the text keeps 4.5:1). */
+.legend button.kind[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; background: transparent; }
+.legend button.kind[aria-pressed="false"] .sw { background: transparent; outline: 1px solid var(--muted); }
 .legend button:disabled { opacity: 0.4; cursor: default; }
 .legend .sw { margin-left: 0; }
-.sw { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 2px; vertical-align: -0.1rem; margin: 0 0.25rem 0 0.6rem; }
-.sw.unsafe { background: #cc79a7; }
-.sw.will_fail { background: #d55e00; }
-.sw.costly { background: #e69f00; }
-.sw.note { background: #0072b2; }
-.sw.selected { background: #f0e442; }
-.hint { font-size: 0.9rem; color: #555; }
-.sc-note { font-size: 0.9rem; color: #444; margin: 0.5rem 0 0; }
+.sw { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 2px; vertical-align: -0.1rem; margin: 0 0.25rem 0 0.6rem; border: 1px solid var(--view-bg); }
+.sw.unsafe { background: var(--sev-unsafe); }
+.sw.will_fail { background: var(--sev-will-fail); }
+.sw.costly { background: var(--sev-costly); }
+.sw.note { background: var(--sev-note); }
+.sw.selected { background: var(--sev-chosen); }
+.hint { font-size: 0.9rem; color: var(--muted); }
+.sc-note { font-size: 0.9rem; color: var(--muted); margin: 0.5rem 0 0; }
 #findings { padding-left: 0; list-style: none; }
-.finding { background: #fff; border: 1px solid #ccc; border-left-width: 6px; border-radius: 4px; padding: 0.5rem 0.75rem; margin: 0.75rem 0; cursor: pointer; }
-.finding.unsafe { border-left-color: #cc79a7; }
-.finding.will_fail { border-left-color: #d55e00; }
-.finding.costly { border-left-color: #e69f00; }
-.finding.note { border-left-color: #0072b2; }
-.finding.chosen { outline: 3px solid #f0e442; }
+.finding { background: var(--card); border: 1px solid var(--border); border-left-width: 6px; border-radius: 4px; padding: 0.5rem 0.75rem; margin: 0.75rem 0; cursor: pointer; }
+.finding.unsafe { border-left-color: var(--sev-unsafe); }
+.finding.will_fail { border-left-color: var(--sev-will-fail); }
+.finding.costly { border-left-color: var(--sev-costly); }
+.finding.note { border-left-color: var(--sev-note); }
+.finding.chosen { outline: 3px solid var(--chosen-ring); }
 .head .count { font-weight: 600; }
 .places ol { margin: 0.25rem 0; padding-left: 1.5rem; }
 .place { font-size: 0.9rem; padding: 0.1rem 0.4rem; margin: 0.1rem 0; text-align: left; }
-.place.chosen { outline: 2px solid #f0e442; }
+.place.chosen { outline: 2px solid var(--chosen-ring); }
 
 /* The 3D view and the findings list (CamCraftLabs#268). Narrow screen (phone): the view sticks to
    the top with a smaller height, and the list scrolls under it. Wide screen: the view stays on the
@@ -58,7 +207,7 @@ canvas#view { width: 100%; height: 26rem; display: block; background: #eef0f3; b
 main { max-width: 84rem; }
 main > :not(.workspace), footer { max-width: 56rem; }
 .workspace[hidden], canvas#view[hidden] { display: none; }
-.pane { position: sticky; top: 0; z-index: 1; background: #fafafa; padding-bottom: 0.25rem; }
+.pane { position: sticky; top: 0; z-index: 1; background: var(--bg); padding-bottom: 0.25rem; }
 .pane h2 { margin: 0.5rem 0 0; }
 .pane .hint { margin: 0.25rem 0 0; }
 .workspace canvas#view { height: 38vh; min-height: 11rem; }
@@ -77,20 +226,42 @@ main > :not(.workspace), footer { max-width: 56rem; }
 .finding p { margin: 0.35rem 0; }
 .finding .why, .finding .measure, .finding .where, .finding .fix-list { font-size: 0.92rem; }
 .finding .fixes { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+/* The close-up and the sketch of a finding card (CamCraftLabs#269) are inline SVG (findings.js)
+   and follow the theme (CamCraftLabs#270): each colour they draw with maps to a --pic-* variable,
+   the table PICTURE_COLOURS of crates/machinability/src/pictures.rs (tests/style.rs checks that
+   this file matches it). CSS wins over SVG presentation attributes. */
+.finding .pics svg [fill="#ffffff"] { fill: var(--pic-bg); }
+.finding .pics svg [stroke="#ffffff"] { stroke: var(--pic-bg); }
+.finding .pics svg [fill="#222222"] { fill: var(--pic-ink); }
+.finding .pics svg [stroke="#222222"] { stroke: var(--pic-ink); }
+.finding .pics svg [fill="#555555"] { fill: var(--pic-line); }
+.finding .pics svg [stroke="#555555"] { stroke: var(--pic-line); }
+.finding .pics svg [fill="#c8ccd2"] { fill: var(--pic-material); }
+.finding .pics svg [stroke="#c8ccd2"] { stroke: var(--pic-material); }
+.finding .pics svg [fill="#8a8f96"] { fill: var(--pic-fixture); }
+.finding .pics svg [stroke="#8a8f96"] { stroke: var(--pic-fixture); }
+.finding .pics svg [fill="#e5e7ea"] { fill: var(--pic-pale); }
+.finding .pics svg [stroke="#e5e7ea"] { stroke: var(--pic-pale); }
+.finding .pics svg [fill="#9cb8de"] { fill: var(--pic-tool); }
+.finding .pics svg [stroke="#9cb8de"] { stroke: var(--pic-tool); }
+.finding .pics svg [fill="#2f4f7f"] { fill: var(--pic-tool-line); }
+.finding .pics svg [stroke="#2f4f7f"] { stroke: var(--pic-tool-line); }
+.finding .pics svg [fill="#d55e00"] { fill: var(--pic-mark); }
+.finding .pics svg [stroke="#d55e00"] { stroke: var(--pic-mark); }
 #fix label { display: block; margin-top: 0.5rem; }
-#fix-lines .gone { color: #1b6e20; }
+#fix-lines .gone { color: var(--gone); }
 .finding .title { font-size: 1rem; }
 .finding .pics { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
-.finding .pics img { width: 240px; max-width: 100%; height: auto; border: 1px solid #ccc; border-radius: 3px; background: #fff; }
-.finding .pics img.closeup { cursor: zoom-in; }
+.finding .pics svg { width: 240px; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 3px; }
+.finding .pics svg.closeup { cursor: zoom-in; }
 .finding ul.fix { margin: 0.2rem 0 0.4rem; padding-left: 1.3rem; }
 .finding ul.fix li { margin-bottom: 0.3rem; }
-.finding .trade { display: block; color: #666; font-size: 0.85rem; }
-.finding details.sources { margin-top: 0.5rem; font-size: 0.82rem; color: #444; background: #f4f4f4; border: 1px solid #ddd; border-radius: 3px; padding: 0.2rem 0.6rem; }
+.finding .trade { display: block; color: var(--muted); font-size: 0.85rem; }
+.finding details.sources { margin-top: 0.5rem; font-size: 0.82rem; color: var(--muted); background: var(--panel); border: 1px solid var(--border); border-radius: 3px; padding: 0.2rem 0.6rem; }
 .finding details.sources summary { cursor: pointer; }
 .finding details.sources ol { margin: 0.3rem 0; padding-left: 1.4rem; }
 .finding details.sources a { word-break: break-all; }
-footer { border-top: 1px solid #ccc; margin-top: 2rem; font-size: 0.9rem; color: #444; }
+footer { border-top: 1px solid var(--border); margin-top: 2rem; font-size: 0.9rem; color: var(--muted); }
 /* The machine picker and the Envelope and Stock boxes of the 3D view (CamCraftLabs#276). */
 .machine-picker { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .machine-picker input { flex: 1 1 12rem; }
@@ -98,35 +269,11 @@ footer { border-top: 1px solid #ccc; margin-top: 2rem; font-size: 0.9rem; color:
 #machine-info { margin: 0.25rem 0 0; }
 .view-buttons { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 0.5rem; font-size: 0.9rem; }
 .view-buttons[hidden], .view-buttons button[hidden] { display: none; }
-.view-buttons button { padding: 0.2rem 0.6rem; border: 1px solid #888; border-radius: 4px; background: #fff; color: inherit; }
-.view-buttons button[aria-pressed="false"] { opacity: 0.55; text-decoration: line-through; background: transparent; }
+.view-buttons button { padding: 0.2rem 0.6rem; border: 1px solid var(--field-border); border-radius: 4px; background: var(--card); color: inherit; }
+/* A box that is off: struck through in the muted colour, like the legend (no opacity, keeps 4.5:1). */
+.view-buttons button[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; background: transparent; }
 .stage { position: relative; }
-canvas#view { --box-envelope: #3c3c3c; --box-stock: #2a5bd7; }
 .box-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.box-label { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: 0.75rem; padding: 0 0.25rem; border-radius: 3px; background: rgba(250, 250, 250, 0.8); color: #3c3c3c; }
-.box-label.stock { color: #2a5bd7; }
-.box-label.over { color: #b34c00; font-weight: 700; }
-@media (prefers-color-scheme: dark) {
-  canvas#view { --box-envelope: #d0d0d0; --box-stock: #8ab4ff; }
-  .box-label { background: rgba(22, 22, 22, 0.8); color: #d0d0d0; }
-  .box-label.stock { color: #8ab4ff; }
-  .box-label.over { color: #ff9a4d; }
-  .view-buttons button { background: #1f1f1f; border-color: #666; }
-}
-@media (prefers-color-scheme: dark) {
-  body { background: #161616; color: #e6e6e6; }
-  .finding { background: #1f1f1f; border-color: #444; }
-  .finding .trade { color: #aaa; }
-  .finding details.sources { background: #262626; border-color: #444; color: #ccc; }
-  canvas#view { background: #24272b; border-color: #444; }
-  .pane { background: #161616; }
-  .legend button { background: #1f1f1f; border-color: #666; }
-  th, td { border-color: #444; }
-  .privacy { background: #1c2e1d; }
-  .hint, .sc-note { color: #aaa; }
-  #fix-lines .gone { color: #7fd08a; }
-  footer { color: #bbb; border-color: #444; }
-  .drop.over { background: #1c2438; }
-  body.dragging::after { background: rgba(28, 36, 56, 0.85); color: #8ab4ff; border-color: #8ab4ff; }
-  a { color: #8ab4ff; }
-}
+.box-label { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: 0.75rem; padding: 0 0.25rem; border-radius: 3px; background: var(--box-label-bg); color: var(--box-envelope); }
+.box-label.stock { color: var(--box-stock); }
+.box-label.over { color: var(--box-over); font-weight: 700; }

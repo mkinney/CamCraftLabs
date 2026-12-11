@@ -138,3 +138,34 @@ fn the_estimate_covers_the_measured_peak_and_refuses_before_the_analysis() {
     };
     assert!(rate_within(&text, &s, &["Plate".into()], &[], Some(room)).is_ok());
 }
+
+/// The guide names the failures the panel cannot show, and the decision index says what the
+/// decision file says about the request (#318 review).
+#[test]
+fn the_docs_name_what_the_panel_cannot_show_and_the_request_as_decided() {
+    let guide = include_str!("../../../docs/machinability-plugin.md");
+    let para = guide
+        .lines()
+        .find(|l| l.starts_with("- **When a run from the panel fails**"))
+        .expect("guide paragraph");
+    assert!(para.contains("a fix that fails after its fillet"), "{para}");
+    assert!(para.contains("runs out of memory or fuel"), "{para}");
+
+    let index = include_str!("../../../docs/decisions/README.md");
+    let row = index
+        .lines()
+        .find(|l| l.starts_with("| CamCraftLabs#315 |"))
+        .expect("index row");
+    let mib = machinability_plugin::manifest::MEMORY_MIB;
+    assert!(row.contains(&format!("{mib} MiB")), "{row}");
+    assert!(!row.contains("about twice"), "{row}");
+    assert!(
+        row.contains("ten times") && row.contains("48.5 MiB"),
+        "{row}"
+    );
+    assert!(row.contains("open for the owner"), "{row}");
+
+    let file = include_str!("../../../docs/decisions/315-plugin-memory.md");
+    assert!(file.contains("**Open for the owner:** item 1"), "{file}");
+    assert!(file.contains("peaks at 45.5 MiB") && file.contains("48.5 MiB"));
+}

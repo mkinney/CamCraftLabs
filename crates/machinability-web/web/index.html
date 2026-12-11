@@ -6,11 +6,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <title>machinability: how easy is a part to mill? Check a STEP file in your browser</title>
+<meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
 </head>
 <body>
 <main>
+<header class="top">
 <h1>machinability</h1>
+<div id="theme" role="group" aria-label="Colour theme">
+<button type="button" value="auto" aria-pressed="true" title="Follow the system setting">Auto</button>
+<button type="button" value="light" aria-pressed="false">Light</button>
+<button type="button" value="dark" aria-pressed="false">Dark</button>
+</div>
+</header>
 <p class="lead">Drop a STEP file of a part. The page rates how easy the part is to make on a 3-axis mill, lists each problem with the reason, its source and possible fixes, and marks the faces in a 3D view.</p>
 <p class="examples">See it first on the <a href="examples/">example reports of the SolidCraft test parts</a>: score, pictures, setups and each finding with its fixes and sources.</p>
 <p class="privacy"><strong>Your file stays on your computer.</strong> The STEP reader and the checks run in this page as WebAssembly. Nothing is uploaded, and the page has no tracking and no cookies.</p>
@@ -147,7 +156,7 @@ Coming: thread and hole data taken from the design instead of typed in.
 <section id="notes">
 <h2>What runs in the browser</h2>
 <p>All checks of the command-line tool run here, with the same rules and the same score: sharp inside corners, inside radii, undercuts, setups, deep and narrow pockets, thin walls, holes, faces at an odd angle, workholding (a part too thin to grip, or with no parallel faces to clamp), the work material, the threads you name, and the part size against the stock and the machine travel (when you give them). The checks are the same code as the command-line tool; for every test part the page gives the same findings.</p>
-<p>The STEP reader is exact for plane and cylinder faces. Cone, sphere, torus and freeform faces are meshed from the surface by a numeric search; they are not yet checked against test parts. A cylinder face that closes on itself without a seam edge is not read yet: the page then names the face. Units: millimetre, inch and metre files are read; a file in any other length unit is refused. Solids only: a file with an open shell (a surface) is refused.</p>
+<p>The STEP reader is exact for plane and cylinder faces. Freeform faces (B-spline surfaces, rational ones too, as lofts, sweeps, logos and text have) are meshed from the surface within 0.1 mm and checked against a test part made in SolidCraft. Cone, sphere, torus and swept faces are meshed the same way; they are not yet checked against test parts. A face on a surface kind the reader does not take (for example an offset surface) is refused, and the page names the face and its kind. A cylinder face that closes on itself without a seam edge is not read yet: the page then names the face. Units: millimetre, inch and metre files are read; a file in any other length unit is refused. Solids only: a file with an open shell (a surface) is refused.</p>
 </section>
 
 <footer>

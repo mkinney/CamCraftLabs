@@ -3,7 +3,7 @@
 
 use machinability_plugin::WORK_GRANT;
 use machinability_plugin::manifest::{
-    DESCRIPTION, ENTRIES, FIX_BUTTONS, RIBBON_TAB, entry_text, manifest,
+    COMMANDS, DESCRIPTION, ENTRIES, FIX_BUTTONS, RIBBON_TAB, entry_text, manifest,
 };
 use serde_json::Value;
 
@@ -162,4 +162,99 @@ fn the_ribbon_buttons_are_in_a_tab_solidcraft_knows() {
         }
     }
     assert_eq!(with_slots, ["rate", "fix"]);
+}
+
+/// The guide's Install section: it explains what the dialog cannot (CamCraftLabs#307).
+const GUIDE: &str = include_str!("../../../docs/machinability-plugin.md");
+
+/// The rows of the guide table whose header line is `header`, each as its cells; the first cell
+/// is a code span, given without its backticks. Only that one table is read, so an entry and a
+/// command of the same name cannot be mixed up.
+fn guide_table(header: &str) -> Vec<Vec<&'static str>> {
+    let mut lines = GUIDE.lines().skip_while(|l| *l != header).skip(2);
+    let mut rows = Vec::new();
+    while let Some(l) = lines.next().filter(|l| l.starts_with('|')) {
+        let cells: Vec<&str> = l.trim_matches('|').split(" | ").map(str::trim).collect();
+        rows.push(cells);
+    }
+    assert!(!rows.is_empty(), "no guide table `{header}`");
+    for r in &mut rows {
+        r[0] = r[0].trim_matches('`');
+    }
+    rows
+}
+
+fn guide_entries() -> Vec<Vec<&'static str>> {
+    guide_table("| Entry | Name | What it does |")
+}
+
+fn guide_commands() -> Vec<Vec<&'static str>> {
+    guide_table("| Command | Why |")
+}
+
+/// The cells of the row of `id`, which must be the only one.
+fn row<'a>(rows: &'a [Vec<&'static str>], id: &str) -> &'a [&'static str] {
+    let found: Vec<&Vec<&str>> = rows.iter().filter(|r| r[0] == id).collect();
+    assert_eq!(found.len(), 1, "guide row of `{id}`");
+    found[0]
+}
+
+#[test]
+fn the_guide_names_each_entry_as_the_manifest_does() {
+    let rows = guide_entries();
+    assert_eq!(rows.len(), ENTRIES.len());
+    for (name, title, _) in ENTRIES {
+        assert_eq!(row(&rows, name)[1], title, "guide entries row of `{name}`");
+    }
+}
+
+/// SolidCraft 0.60.2 (`docs/plugins.md`, "Menu and ribbon entries") lists every entry in the
+/// Plugins menu except one that a docked panel names and that has no slot; `model_group: false`
+/// keeps only the Model tab's button away. So the guide says "Plugins menu" for every entry that
+/// is not panel-only (the `changed` listener too) and never "no menu row" (#317 review).
+#[test]
+fn the_guide_says_which_entries_are_in_the_plugins_menu() {
+    let rows = guide_entries();
+    for e in entries() {
+        let name = e["name"].as_str().expect("name");
+        let text = row(&rows, name)[2];
+        let panel_only = e["input_schema"]["description"]
+            .as_str()
+            .expect("text")
+            .starts_with("Panel only: ");
+        assert_eq!(
+            text.starts_with("Panel only: "),
+            panel_only,
+            "{name}: {text}"
+        );
+        assert_eq!(text.contains("Plugins menu"), !panel_only, "{name}: {text}");
+        assert!(!text.contains("no menu row"), "{name}: {text}");
+    }
+    let changed = entries()
+        .into_iter()
+        .find(|e| e["name"] == "changed")
+        .expect("changed");
+    assert_eq!(changed["model_group"], false);
+    assert!(changed.get("slots").is_none());
+}
+
+#[test]
+fn the_guide_gives_a_reason_for_each_requested_command() {
+    let rows = guide_commands();
+    assert_eq!(rows.len(), COMMANDS.len());
+    let m = m();
+    let listed: Vec<&str> = m["runtime"]["commands"]
+        .as_array()
+        .expect("commands")
+        .iter()
+        .map(|c| c.as_str().expect("command"))
+        .collect();
+    assert_eq!(listed, COMMANDS);
+    for command in COMMANDS {
+        let why = row(&rows, command)[1];
+        // A reason is a phrase of its own, not the command's name again.
+        assert!(why.split_whitespace().count() >= 4, "`{command}`: {why}");
+        assert!(!why.contains(command), "`{command}`: {why}");
+    }
+    assert!(GUIDE.contains(&format!("A folder `{WORK_GRANT}`, read and write.")));
 }
