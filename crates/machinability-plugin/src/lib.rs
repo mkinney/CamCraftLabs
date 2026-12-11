@@ -31,7 +31,7 @@ use serde_json::Value;
 pub const STEP_FILE: &str = "machinability-plugin.step";
 /// The name of the approved folder in the manifest. SolidCraft 0.60.2's install dialog shows only
 /// this name and the access beside the folder box (a grant has no description field), so the
-/// name says what the folder is for (CamCraftLabs#307). It was `work` up to 0.1.0.
+/// name says what the folder is for (CamCraftLabs#307). Builds before #307 named it `work`.
 pub const WORK_GRANT: &str = "work-folder-for-step-export";
 /// The most bodies whose faces are named (one `model.faces` call each).
 pub const MAX_NAMED_BODIES: usize = 64;
