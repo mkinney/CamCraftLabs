@@ -58,6 +58,10 @@ const LIB = `
 const AUDIT = `(() => {${LIB}
   const hidden = [...document.querySelectorAll("[hidden]")];
   hidden.forEach((e) => (e.hidden = false));
+  // The text behind "More" in the drop box (CamCraftLabs#330) is measured open.
+  const more = document.getElementById("sc-more");
+  const moreWasOpen = more?.open;
+  if (more) more.open = true;
   const fixLines = document.getElementById("fix-lines");
   // One legend kind turned off, so the struck-through style is measured too.
   const off = document.querySelector('.legend button.kind[aria-pressed="true"]');
@@ -96,6 +100,10 @@ const AUDIT = `(() => {${LIB}
     check("drag overlay", parse(a.color), over(parse(a.backgroundColor), backdrop(document.body)));
     document.body.classList.remove("dragging");
   }
+  // The words of the top of the page (CamCraftLabs#330): the same in every theme.
+  out.intro = ["p.lead", "p.examples", "p.privacy", "#drop label", "#drop-hint", "#sc-note"]
+    .map((s) => document.querySelector(s)?.innerText ?? null);
+  if (more) more.open = moreWasOpen;
   gone?.remove();
   hidden.forEach((e) => (e.hidden = true));
   off?.click();
@@ -181,6 +189,7 @@ async function main() {
   let ws = null;
   const errors = [];
   const report = [];
+  let intro = null; // the top-of-page text in the first theme audited
   const watchdog = setTimeout(() => {
     console.error("theme test timed out");
     process.exit(1);
@@ -250,6 +259,9 @@ async function main() {
       const t = await evaluate(AUDIT);
       assert.ok(t.checked > 40, `${where}: only ${t.checked} texts measured`);
       assert.deepEqual(t.fails, [], `${where}: text below 4.5:1`);
+      assert.ok(t.intro.every((x) => x && x.trim().length > 0), `${where}: the top of the page: ${JSON.stringify(t.intro)}`);
+      intro ??= t.intro;
+      assert.deepEqual(t.intro, intro, `${where}: the same text at the top of the page in every theme`);
       const v = await evaluate(VIEW);
       for (const [k, r] of Object.entries(v.contrast)) assert.ok(r >= 3, `${where}: ${k} on the view background ${r.toFixed(2)} < 3`);
       for (const [k, same] of Object.entries(v.legend)) assert.ok(same, `${where}: the legend colour of ${k} is not the view's`);
