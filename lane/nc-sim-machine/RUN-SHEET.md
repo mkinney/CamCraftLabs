@@ -45,8 +45,11 @@ the 10 pockets of the changer, so you load it by hand. That is expected.
    spindle minimum and feed limits of `machines/tormach-770mx.toml` to be that manual's
    column (`docs/nc-sim-770mx-manual-values.md`), so commit the records and that file edit
    together.
-5. Parts 10 and 11: measure with calipers and a depth gauge. Pocket X and Y (10), diameter
-   (11), depth (both). Write the value, the unit, the instrument and its resolution (the
+5. What the program headers name. Programs 02 to 04: the DRO reading at the far end (02,
+   03) or at the top (04). Parts 10 and 11, with calipers and a depth gauge: pocket X and
+   Y, the wall from the stock edge to the pocket wall (10), diameter and centre X and Y
+   (11), depth (both); the centre is the gap from the G54 edge to the pocket edge plus
+   half the diameter. Write the value, the unit, the instrument and its resolution (the
    smallest step it reads).
 6. Programs 08 and 09: the peck gap off the DRO, with the DRO's last digit as its
    resolution. Keep `checks = "cycles.peck_clearance"` from the blank record: the test and
@@ -85,7 +88,7 @@ result = ""               # accepted or refused
 alarm_text = ""           # exact text when refused
 # cycle_time_s = 0.0
 # cycle_time_source = "control"   # control or stopwatch
-notes = ""
+notes = ""               # the tool change prompt text, word for word (header 01 names it)
 ```
 
 ```toml
@@ -99,6 +102,13 @@ alarm_text = ""
 # cycle_time_s = 0.0
 # cycle_time_source = "control"
 notes = ""
+
+[[measurement]]
+name = "X DRO at the far end (nominal 3.0000)"
+value = 0.0
+unit = "in"
+instrument = ""           # control DRO
+resolution = 0.0          # the smallest step the DRO reads
 ```
 
 ```toml
@@ -112,6 +122,13 @@ alarm_text = ""
 # cycle_time_s = 0.0
 # cycle_time_source = "control"
 notes = ""
+
+[[measurement]]
+name = "Y DRO at the far end (nominal 2.5000)"
+value = 0.0
+unit = "in"
+instrument = ""           # control DRO
+resolution = 0.0          # the smallest step the DRO reads
 ```
 
 ```toml
@@ -125,6 +142,13 @@ alarm_text = ""
 # cycle_time_s = 0.0
 # cycle_time_source = "control"
 notes = ""
+
+[[measurement]]
+name = "Z DRO at the top (nominal 3.0000)"
+value = 0.0
+unit = "in"
+instrument = ""           # control DRO
+resolution = 0.0          # the smallest step the DRO reads
 ```
 
 ```toml
@@ -243,6 +267,13 @@ value = 0.0
 unit = "in"
 instrument = ""
 resolution = 0.0
+
+[[measurement]]
+name = "wall, stock edge to pocket wall (nominal 0.300 per side)"
+value = 0.0
+unit = "in"
+instrument = ""           # for example calipers
+resolution = 0.0
 ```
 
 ```toml
@@ -269,5 +300,19 @@ name = "pocket depth (nominal 0.100)"
 value = 0.0
 unit = "in"
 instrument = ""
+resolution = 0.0
+
+[[measurement]]
+name = "pocket centre X from the G54 edge (nominal 0.750)"
+value = 0.0
+unit = "in"
+instrument = ""           # for example calipers
+resolution = 0.0
+
+[[measurement]]
+name = "pocket centre Y from the G54 edge (nominal 0.750)"
+value = 0.0
+unit = "in"
+instrument = ""           # for example calipers
 resolution = 0.0
 ```
