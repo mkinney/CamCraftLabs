@@ -4,7 +4,9 @@
 //! 16 MiB of memory and 100 ms (SolidCraft `docs/plugins.md`, "Design revisions and
 //! notifications"; the failure banner in SolidCraft 0.61.0 names the same 1,000,000). A fresh instance of this
 //! plugin spends about 280,000 of that fuel before any of its code runs (wasmtime charges the
-//! instantiation by the module's data, about 270 KB). In 0.2.0 the listener then read every
+//! instantiation by the module's data, about 270 KB), and SolidCraft then calls the panel's
+//! `describe` before the entry, which must stay cheap (component/panel.rs copies constants; built
+//! as JSON it alone took about 700,000, tests/describe.rs). In 0.2.0 the listener then read every
 //! stored rating and the whole `inspect.measure` reply as JSON trees, and ran out of fuel after
 //! Rate and after Fix chosen. Now it reads one small record, kept next to the ratings by every
 //! call that stores one, and from `inspect.measure` only the fields of the shape's fingerprint
