@@ -5,8 +5,11 @@ Provenance: our own script.
     python3 -I scripts/site/items.py SITE_DIR [TOOL]
 
 No TOOL: each web tool folder of tools.toml that the build made (in the order of tools.toml), then
-"index" last, so a page is on the server before the index links it. With TOOL: only that folder
-(a manual run for one tool). TOOL must be a tool with `web = true` and a folder in SITE_DIR.
+"index" last, so a page is on the server before the index links it. With TOOL: that folder, then
+"index" (a manual run for one tool). The index item carries the shared site.css and the cache rules,
+and a tool's pages name site.css by its content hash (CamCraftLabs#329: `examples/index.html` links
+`../../site.css?v=...`), so it must go up with the tool, or a browser would keep the old site.css
+under the new address. TOOL must be a tool with `web = true` and a folder in SITE_DIR.
 Exit 2 with a message for anything else.
 """
 
@@ -29,7 +32,7 @@ def items(site: Path, tool: str = "") -> list[str]:
             raise ValueError(f"'{tool}' is not a web tool of tools.toml (web tools: {', '.join(web)})")
         if not (site / tool / "index.html").is_file():
             raise ValueError(f"{site} has no page for '{tool}'")
-        return [tool]
+        return [tool, "index"]
     built = [t for t in web if (site / t / "index.html").is_file()]
     missing = [t for t in web if t not in built]
     if missing:

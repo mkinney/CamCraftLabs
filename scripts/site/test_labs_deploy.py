@@ -100,6 +100,24 @@ class WorkflowTests(unittest.TestCase):
         at = [self.code.index(s) for s in order]
         self.assertEqual(at, sorted(at))
 
+    def test_the_live_page_is_checked_in_one_browser_profile_around_the_deploy(self):
+        # CamCraftLabs#329: a snapshot of the old page before the deploy (never fails), then after the
+        # smoke test a normal load in the same profile must show this build and a working toggle.
+        before = self.code.index("live-test.mjs before")
+        after = self.code.index("live-test.mjs after")
+        self.assertLess(self.code.index("scripts/site/items.py"), before)
+        self.assertLess(before, self.code.index("scripts/site/deploy.sh"))
+        self.assertLess(self.code.index("scripts/site/smoke.py"), after)
+        profile = '--profile "$RUNNER_TEMP/live-profile"'
+        line_before = self.code[before:self.code.index("\n", before)]
+        line_after = self.code[after:self.code.index("\n", after)]
+        self.assertIn(profile, line_before)
+        self.assertTrue(line_before.rstrip(" ;").endswith("|| true"), line_before)
+        self.assertIn(profile, line_after)
+        self.assertIn('--commit "$GITHUB_SHA"', line_after)
+        self.assertNotIn("|| true", line_after)
+        self.assertIn('"${SITE_URL}machinability/"', line_after)
+
     def test_no_server_host_user_or_path_in_the_repo_files_of_this_change(self):
         text = self.text + (ROOT / "docs" / "site-deploy.md").read_text(encoding="utf-8")
         self.assertNotRegex(text, r"[\w.-]+@[\w-]+\.[\w.-]+")  # user@host.tld
@@ -123,7 +141,8 @@ class ItemsTests(unittest.TestCase):
         self.assertLess(got.index("support"), got.index("index"))
 
     def test_one_tool(self):
-        self.assertEqual(it.items(self.site, "nclint-web"), ["nclint-web"])
+        # CamCraftLabs#329: the index item (site.css, .htaccess) goes with it; its pages name site.css.
+        self.assertEqual(it.items(self.site, "nclint-web"), ["nclint-web", "index"])
 
     def test_bad_tools_are_refused(self):
         for tool in ("nc-lint", "../x", "index", "nclint-web/", "nope", "NCLINT-WEB"):
