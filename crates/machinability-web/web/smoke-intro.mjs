@@ -35,6 +35,19 @@ function checkFit(l, where) {
   }
 }
 
+// The page's second example button (CamCraftLabs#267): the bundled demo STEP gives the rule of
+// each place in `want` (expected.json, the six sides, which the caller has chosen). `until(test,
+// what)` waits for a status line. Returns one line for the smoke test's report.
+export async function checkDemo({ evaluate, until, shown, want }) {
+  await evaluate(`document.getElementById("example-demo").click()`);
+  const s = await until((x) => x.startsWith("machinability_demo.step: ") || x.startsWith("Cannot check"), "the demo example button");
+  assert.match(s, new RegExp(`^machinability_demo\\.step: \\d+ problems? in ${want.length} places `), "the demo example button");
+  const r = await shown();
+  assert.ok(r.scoreShown && r.again, `machinability_demo.step: score shown, "check again" on`);
+  assert.deepEqual(r.rules, want, "machinability_demo.step: the findings of expected.json");
+  return `the demo example button: ${s.split(" (")[0].slice("machinability_demo.step: ".length)}`;
+}
+
 // Returns one line for the smoke test's report.
 export async function checkIntro({ api, evaluate, dropInPage, shown }) {
   const drop = (selector, name, text) =>
