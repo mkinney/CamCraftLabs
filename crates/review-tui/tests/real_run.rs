@@ -5,9 +5,10 @@
 //!
 //! `accept` is what such a card must hold for the #135 items "real images"
 //! and "cl-check runs in the card": CamCraft's own render PNGs beside the
-//! card, inline images for the kitty (also WezTerm) and iTerm2 protocols with
-//! the block plot where there is none, and a cl-check entry that ran at least
-//! one check. The synthetic cards below test `accept` itself; the committed
+//! card, inline images for the kitty (also WezTerm) and iTerm2 protocols -
+//! the render pairs placed inline, not only listed - with the block plot
+//! where there is none, and a cl-check entry that ran at least one check.
+//! The synthetic cards below test `accept` itself; the committed
 //! set is held to it card by card. What no test can do is the look in the
 //! three terminals: the README of the set records that.
 
@@ -93,6 +94,17 @@ fn accept(e: &Entry) -> Result<(), String> {
         }
         for i in &v.images {
             is_png(&i.file)?;
+        }
+        // CamCraft's own render pairs are placed inline, not only listed
+        // (CamCraftLabs#135).
+        if !v
+            .images
+            .iter()
+            .any(|i| i.file.to_string_lossy().contains("images/"))
+        {
+            return Err(format!(
+                "#{pr}: the CamCraft render pair is not placed inline for {proto:?}"
+            ));
         }
     }
     let plain = view(e, None);
@@ -242,6 +254,22 @@ fn a_temp_card_folder_is_removed_when_its_guard_drops() {
     assert!(path.is_dir());
     drop(dir);
     assert!(!path.exists());
+}
+
+#[test]
+fn a_render_pair_that_is_only_listed_not_inline_is_refused() {
+    // Only the before side is listed: the view cannot place the pair, it
+    // names the file as unpaired. The plot PNGs alone do not pass.
+    let (_dir, mut e) = card("listed", Some(PASS), Some(true));
+    e.card
+        .pictures
+        .files
+        .retain(|f| !(f.starts_with("images/") && f.ends_with(".after.png")));
+    let err = accept(&e).unwrap_err();
+    assert!(
+        err.contains("render pair is not placed inline for Kitty"),
+        "{err}"
+    );
 }
 
 #[test]
