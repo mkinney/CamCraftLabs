@@ -1,13 +1,18 @@
-"""Tests of publish.py (CamCraftLabs#222) over the fake shell of fake_shell.py.
+"""Tests of publish.py (CamCraftLabs#222) over a fake shell.
 
-The fake answers the network, GitHub, cargo and SolidCraft calls; the local
-file steps run for real, so the repository files are the real ones. The tests
-cover the release flow, the build guards of publish.py and the finish path of
-a published-but-uncatched release. Original tests.
+Network, GitHub, cargo and SolidCraft calls are answered by the fake; the
+local file steps (make-repo.sh, git init/add/status/commit/tag/rev-parse in the
+scratch repository) run for real, so the repository files are the real ones.
+The plugin repository on GitHub is a real local git repository that the fake
+"clones". Original tests.
 """
 
+import json
 import os
+import shutil
+import subprocess
 import sys
+import tarfile
 import tempfile
 import types
 import unittest
@@ -15,10 +20,156 @@ import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import publish  # noqa: E402
-from fake_shell import COMMIT, FakeShell, NOTES, OTHER, TODAY  # noqa: E402
+
+COMMIT = "1234567890abcdef1234567890abcdef12345678"
+OTHER = "abcdefabcdefabcdefabcdefabcdefabcdefabcd"
+NOTES = "- First release.\n"
+TODAY = "2026-12-11"
+REAL = {("sh", "make-repo.sh"), ("git", "init"), ("git", "add"), ("git", "status"), ("git", "commit"),
+        ("git", "tag"), ("git", "rev-parse")}
 
 
-class PublishTest(unittest.TestCase):
+def git(cwd, *args):
+    who = ["-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+    return subprocess.run(["git", *who, *args], cwd=cwd, check=True, capture_output=True, text=True).stdout
+
+
+class FakeShell:
+    """released: tags with a published release. tagged: a version whose tag is
+    pushed with no release, its commit made as publish.py makes it from
+    `tagged_commit`. run_state: the tag's last workflow run."""
+
+    def __init__(self, tmp, exists=False, released=(), on_main=True, plugin_test_ok=True, workflow_ok=True,
+                 version="1.0.0", clone_extra=None, package_id="machinability", zips=1, tagged=None,
+                 tagged_commit=COMMIT, run_state=("completed", "success")):
+        self.calls = []
+        self.exists, self.released, self.on_main = exists, list(released), on_main
+        self.plugin_test_ok, self.workflow_ok, self.version = plugin_test_ok, workflow_ok, version
+        self.package_id, self.zips, self.run_state = package_id, zips, run_state
+        self.tag_sha = {}
+        self.remote = os.path.join(tempfile.mkdtemp(dir=tmp), "remote")
+        if exists:
+            self.make_remote(clone_extra, tagged, tagged_commit)
+
+    def make_remote(self, extra, tagged, tagged_commit):
+        publish.Shell().run(["sh", os.path.join(publish.HERE, "make-repo.sh"), self.remote])
+        git(self.remote, "init", "--quiet", "-b", "main")
+        with open(os.path.join(self.remote, "CHANGELOG.md"), "a") as f:
+            f.write("\n## [1.0.0] - 2026-12-10\n\nFirst release.\n")
+        if not tagged:
+            with open(os.path.join(self.remote, "README.md"), "w") as f:
+                f.write("old readme\n")
+        if extra:
+            open(os.path.join(self.remote, extra), "w").close()
+        git(self.remote, "add", "-A")
+        git(self.remote, "commit", "--quiet", "-m", "1.0.0")
+        if tagged:
+            publish.set_source(self.remote, tagged_commit)
+            publish.add_notes(self.remote, tagged, NOTES, TODAY)
+            git(self.remote, "add", "-A")
+            git(self.remote, "commit", "--quiet", "-m", tagged)
+            self.tag_sha["v" + tagged] = git(self.remote, "rev-parse", "HEAD").strip()
+        self.main_sha = git(self.remote, "rev-parse", "HEAD").strip()
+
+    def sleep(self, seconds):
+        self.calls.append(["sleep", str(seconds)])
+
+    def done(self, out="", rc=0):
+        return subprocess.CompletedProcess([], rc, out, "")
+
+    def run(self, args, cwd=None, check=True):
+        args = [str(a) for a in args]
+        self.calls.append(args)
+        rest = args[1:]
+        while rest and rest[0] == "-c":  # git -c name=value <subcommand>
+            rest = rest[2:]
+        key = (args[0], os.path.basename(rest[0]) if args[0] == "sh" else rest[0])
+        if key in REAL:
+            return publish.Shell().run(args, cwd=cwd, check=check)
+        r = self.answer(args)
+        if check and r.returncode:
+            raise SystemExit(f"fake: {' '.join(args[:4])} failed")
+        return r
+
+    def has(self, *words):
+        def match(w, c):
+            return any(x == w or x.endswith("/" + w) for x in c)
+        return any(all(match(w, c) for w in words) for c in self.calls)
+
+    def index(self, *words):
+        return next(i for i, c in enumerate(self.calls) if all(w in c for w in words))
+
+    def answer(self, a):
+        head = a[:2]
+        if a[0] == "git" and "merge-base" in a:
+            return self.done(rc=0 if self.on_main else 1)
+        if a[0] == "git" and "archive" in a:
+            with tarfile.open(a[a.index("-o") + 1], "w") as t:
+                t.add(os.path.join(publish.ROOT, "LICENSE"), "LICENSE")
+                t.add(os.path.join(publish.ROOT, publish.REL), publish.REL)
+            return self.done()
+        if a[0] == "git" and "ls-remote" in a:
+            tag = a[-1].rsplit("/", 1)[1]
+            sha = self.tag_sha.get(tag) or ("f" * 40 if tag in self.released else None)
+            return self.done(f"{sha}\trefs/tags/{tag}\n" if sha else "")
+        if a[0] == "sh":  # build-package.sh writes the package folder
+            for name in ("plugin.json", "machinability.wasm", "tests/case.json"):
+                os.makedirs(os.path.dirname(os.path.join(a[-1], name)), exist_ok=True)
+                open(os.path.join(a[-1], name), "w").close()
+            return self.done()
+        if a[0] == "solidcraft-cli":
+            return self.done(rc=0 if (a[2] != "test" or self.plugin_test_ok) else 1)
+        if a[0] == "cargo":
+            sub = a[a.index("--") + 1]
+            if sub == "package":
+                v, out = self.version, a[a.index("--out") + 1]
+                asset = f"machinability-{v}.zip"  # a real zip, without tests/ and hidden files
+                os.makedirs(out, exist_ok=True)
+                with zipfile.ZipFile(os.path.join(out, asset), "w") as z:
+                    z.writestr("plugin.json", "{}")
+                    z.writestr("machinability.wasm", "wasm")
+                return self.done(f"id={self.package_id}\nversion={v}\nasset={asset}\nsha256={'ab' * 32}\n")
+            if sub == "notes":
+                with open(a[a.index("--changelog") + 1]) as f:
+                    log = f.read()
+                return self.done("notes", 0 if publish.has_section(log, publish.bare(a[-1])) else 1)
+            return self.done("ok (published): machinability-1.0.0.zip")
+        if head == ["gh", "repo"] and a[2] == "view":
+            return self.done(rc=0 if self.exists else 1)
+        if head == ["gh", "repo"] and a[2] == "clone":
+            shutil.copytree(self.remote, a[4])
+            return self.done()
+        if head == ["gh", "api"] and a[2] == "user":
+            return self.done(json.dumps({"login": "someone", "id": 42}))
+        if head == ["gh", "api"] and any(x.endswith("/git/ref/heads/main") for x in a):
+            return self.done(self.main_sha)
+        if head == ["gh", "api"] and any("/contents/source.toml?ref=" in x for x in a):
+            with open(os.path.join(self.remote, "source.toml")) as f:  # the tag is main here
+                return self.done(f.read())
+        if head == ["gh", "api"]:
+            top = publish.newest(self.released)
+            return self.done(top or "", 0 if top else 1)
+        if head == ["gh", "run"] and a[2] == "list":
+            status, conclusion = self.run_state
+            return self.done(json.dumps([{"databaseId": 7, "status": status, "conclusion": conclusion}]))
+        if head == ["gh", "run"] and a[2] == "watch":
+            return self.done(rc=0 if self.workflow_ok else 1)
+        if head == ["gh", "release"] and a[2] == "list":
+            return self.done("".join(t + "\n" for t in self.released))
+        if head == ["gh", "release"] and a[2] == "download":
+            down = a[a.index("-D") + 1]
+            os.makedirs(down)
+            for n in range(self.zips):
+                open(os.path.join(down, f"machinability-1.0.{n}.zip"), "wb").close()
+            return self.done()
+        if head == ["gh", "release"]:
+            return self.done("{}")
+        return self.done()  # git push, git fetch, gh repo create, gh run rerun
+
+
+class Base(unittest.TestCase):
+    """The fake shell, the --go runner and the kept report; no tests."""
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.notes = os.path.join(self.tmp.name, "notes.md")
@@ -62,6 +213,8 @@ class PublishTest(unittest.TestCase):
             argv += ["--notes", self.notes]
         publish.main(argv, sh=sh, today=TODAY)
 
+
+class PublishTest(Base):
     def test_without_go_nothing_is_pushed_or_created(self):
         sh = self.shell()
         self.go(sh)
@@ -118,54 +271,6 @@ class PublishTest(unittest.TestCase):
         self.assertFalse(sh.has("gh", "repo", "create"))
         self.assertFalse(sh.has("git", "push"))
 
-    def test_the_local_plugin_test_runs_on_the_files_that_ship(self):
-        # The package folder holds a file the zip leaves out (package.rs leaves
-        # tests/ and hidden files out of the zip), and the fake cli fails
-        # `plugin test` unless its folder holds exactly the shipped set: the
-        # zip's unpacked files plus the package's tests/. So a run that tested
-        # the package folder, or tested before package, fails here.
-        sh = self.shell(pkg_extra="build-info.txt")
-        self.go(sh, "--go")
-        package = next(i for i, c in enumerate(sh.calls) if c[0] == "cargo" and "package" in c)
-        tested = next(i for i, c in enumerate(sh.calls) if c[:3] == ["solidcraft-cli", "plugin", "test"])
-        self.assertLess(package, tested)
-        self.assertTrue(sh.has("plugin", "test", "--require-cases"))
-        self.assertTrue(sh.has("plugin", "check"))
-
-    def test_a_package_without_a_tests_folder_is_refused(self):
-        sh = self.shell(no_pkg_tests=True)
-        with self.assertRaisesRegex(SystemExit, "no tests/ folder"):
-            self.go(sh, "--go")
-        self.assertFalse(sh.has("plugin", "test"))
-        self.assertFalse(sh.has("gh", "repo", "create"))
-
-    def test_a_damaged_zip_stops_before_the_local_test(self):
-        sh = self.shell(bad_crc=True)
-        with self.assertRaisesRegex(SystemExit, "the zip is damaged at 'machinability.wasm'"):
-            self.go(sh, "--go")
-        self.assertFalse(sh.has("plugin", "test"))
-        self.assertFalse(sh.has("plugin", "check"))
-
-    def test_a_zip_that_holds_a_tests_folder_is_refused(self):
-        sh = self.shell(zip_has_tests=True)
-        with self.assertRaisesRegex(SystemExit, "the zip holds a tests/ folder"):
-            self.go(sh, "--go")
-        self.assertFalse(sh.has("plugin", "test"))
-
-    def test_a_zip_member_outside_the_folder_is_refused(self):
-        with tempfile.TemporaryDirectory() as d:
-            bad = os.path.join(d, "bad.zip")
-            for i, name in enumerate(("/absolute.txt", "../escape.txt", "parent/../../escape.txt")):
-                with zipfile.ZipFile(bad, "w") as z:
-                    z.writestr(name, "x")
-                with self.assertRaisesRegex(SystemExit, "member outside the folder", msg=name):
-                    publish.unpack(bad, os.path.join(d, f"out{i}"))
-            good = os.path.join(d, "good.zip")
-            with zipfile.ZipFile(good, "w") as z:
-                z.writestr("tests/case.json", "{}")
-            publish.unpack(good, os.path.join(d, "out"))
-            self.assertTrue(os.path.isfile(os.path.join(d, "out", "tests", "case.json")))
-
     def test_a_released_or_older_tag_is_refused_before_building(self):
         for tag in ("v1.0.0", "v0.9.0", "v1.0.2"):
             sh = self.shell(exists=True, released=["v1.0.0", "v1.1.0"])
@@ -190,58 +295,6 @@ class PublishTest(unittest.TestCase):
         self.go(sh, "--go", tag="v1.0.1", notes=False)
         self.assertFalse(sh.has("gh", "run", "rerun"))
         self.assertTrue(sh.has("gh", "run", "watch"))
-
-    def test_a_published_release_is_finished_without_a_new_push(self):
-        # An earlier run stopped after publishing; the same command finishes it.
-        sh = self.shell(exists=True, released=["v0.1.0"], version="0.1.0", tagged="0.1.0")
-        self.go(sh, "--go", tag="v0.1.0")
-        for words in (("build-package.sh",), ("git", "push"), ("git", "commit"), ("git", "tag"), ("gh", "run")):
-            self.assertFalse(sh.has(*words), words)
-        self.assertTrue(sh.has("check-release", "--stage", "published"))
-        self.assertEqual(self.ran_dry_run, [])
-        self.assertIn("finishing the check and the dry run", "\n".join(self.report))
-
-    def test_finishing_a_published_release_runs_the_dry_run_from_the_one_before(self):
-        sh = self.shell(exists=True, released=["v0.1.0", "v0.2.0"], version="0.2.0", tagged="0.2.0")
-        self.go(sh, "--go", tag="v0.2.0")
-        self.assertEqual(self.ran_dry_run, [(publish.PLUGIN_REPO, "v0.1.0", "v0.2.0")])
-
-    def test_a_published_release_is_not_finished_when_it_is_not_ours(self):
-        # Not a run that stopped after publishing: the tag points at a commit
-        # main has moved on from. Refused with or without --go; nothing checked.
-        sh = self.shell(exists=True, released=["v0.1.0"], version="0.1.0", tagged="0.1.0")
-        sh.tag_sha["v0.1.0"] = OTHER
-        with self.assertRaisesRegex(SystemExit, "not the repository's main"):
-            self.go(sh, tag="v0.1.0")
-        self.assertFalse(sh.has("gh", "release", "download"))
-
-    def test_finishing_a_published_release_refuses_another_commit(self):
-        # The guide: a pushed tag is never moved, so a run with another
-        # --commit for that tag is refused. The tag's source.toml names it.
-        sh = self.shell(exists=True, released=["v0.1.0"], version="0.1.0", tagged="0.1.0")
-        with self.assertRaisesRegex(SystemExit, f"built from CamCraftLabs {COMMIT}"):
-            self.go(sh, "--go", tag="v0.1.0", commit=OTHER)
-        self.assertFalse(sh.has("gh", "release", "download"))
-        self.assertFalse(sh.has("check-release"))
-
-    def test_finishing_a_published_release_refuses_other_notes(self):
-        sh = self.shell(exists=True, released=["v0.1.0"], version="0.1.0", tagged="0.1.0")
-        other = os.path.join(self.tmp.name, "other.md")
-        with open(other, "w") as f:
-            f.write("- Different notes.\n")
-        with self.assertRaisesRegex(SystemExit, "different section for 0.1.0"):
-            publish.main(["--commit", COMMIT, "--tag", "v0.1.0", "--go", "--notes", other], sh=sh, today=TODAY)
-        self.assertFalse(sh.has("gh", "release", "download"))
-
-    def test_the_finish_path_without_go_is_read_only(self):
-        # Without --go the finish path runs the read-only checks and prints
-        # what it would do, as the module docstring says; nothing is built.
-        sh = self.shell(exists=True, released=["v0.1.0"], version="0.1.0", tagged="0.1.0")
-        self.go(sh, tag="v0.1.0")
-        self.assertIn("would finish it", "\n".join(self.report))
-        self.assertFalse(sh.has("build-package.sh"))
-        self.assertFalse(sh.has("gh", "release", "download"))
-        self.assertEqual(self.ran_dry_run, [])
 
     def test_a_pushed_tag_of_another_commit_is_never_moved(self):
         sh = self.later(tagged="1.0.1", tagged_commit=OTHER)

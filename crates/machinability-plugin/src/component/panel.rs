@@ -5,8 +5,8 @@
 use super::Plugin;
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::ui::{
-    ButtonSpec, Column, Declarations, DockZone, Layout, Node, PanelSpec, SelectionMode, TableSpec,
-    UiEvent, Widget,
+    ButtonSpec, Column, Declarations, DockZone, Layout, Node, PanelSpec, SelectionMode, Tab,
+    TableSpec, UiEvent, Widget,
 };
 use crate::report;
 use serde_json::Value;
@@ -29,6 +29,16 @@ fn widget(w: &Value) -> Widget {
                 .iter()
                 .filter_map(|c| c.as_u64())
                 .map(|c| c as u32)
+                .collect(),
+        );
+    }
+    if let Some(tabs) = w.get("tabs").and_then(Value::as_array) {
+        return Widget::Tabs(
+            tabs.iter()
+                .map(|t| Tab {
+                    label: s(t, "label"),
+                    child: t.get("child").and_then(Value::as_u64).unwrap_or(0) as u32,
+                })
                 .collect(),
         );
     }

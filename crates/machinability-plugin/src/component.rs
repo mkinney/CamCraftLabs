@@ -1,18 +1,19 @@
 //! The glue to SolidCraft's plugin contract (wit/plugin.wit, world `machinability`): the
-//! entries `rate`, `show`, `settings`, `changed` and the Apply fix entries `fix`, `fix-row`,
-//! `fix-like` and `fix-all` (CamCraftLabs#264), and the panel's declarations. Only the
-//! WebAssembly build has it; everything it calls is tested natively in the other modules.
-//! The panel's declarations are in `component/panel.rs`, the Apply fix entries in
-//! `component/apply.rs`.
+//! entries `rate`, `show`, `show-all`, `settings`, `changed`, `log-save` and the Apply fix
+//! entries `fix`, `fix-row`, `fix-like` and `fix-all` (CamCraftLabs#264, #309), and the panel's
+//! declarations. Only the WebAssembly build has it; everything it calls is tested natively in
+//! the other modules. The panel's declarations are in `component/panel.rs`, the Apply fix
+//! entries in `component/apply.rs`, the clicks in the list and the log in `component/clicks.rs`.
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 wit_bindgen::generate!({ path: "wit", world: "machinability", generate_all });
 
 use crate::failure::{self, Failure};
+use crate::list::Saved;
 use crate::options::{self, PANEL};
-use crate::report::{self, Cell};
+use crate::report::Cell;
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
-use craft::plugin::{commands, control, design_state, files, forms, log, ui, user_storage};
+use craft::plugin::{clock, commands, control, design_state, files, forms, log, ui, user_storage};
 use serde_json::{Value, json};
 
 struct Plugin;
@@ -51,10 +52,45 @@ fn shape() -> Option<Value> {
         .and_then(|m| crate::rated::shape(&m))
 }
 
-/// Stores the rating the panel now shows, with the design's token and shape (rated.rs).
+/// Stores the rating the panel now shows as the rating of the design `token` names, with its
+/// shape (rated.rs; one rating per open design, CamCraftLabs#309).
 fn remember(token: &Value, status: &str) -> Result<(), PluginError> {
     let record = crate::rated::record(token, shape(), status);
-    user_storage::set("rated", &record.to_string())
+    let all = crate::rated::with_rating(stored("ratings")?.as_ref(), token, record);
+    user_storage::set("ratings", &all.to_string())
+}
+
+/// The panel of the design `token` names, as the work folder keeps it (list.rs).
+fn load(token: &Value) -> Option<Saved> {
+    let id = crate::rated::design_id(token)?;
+    let bytes = files::read_file(crate::WORK_GRANT, &crate::list::model_file(&id)).ok()?;
+    serde_json::from_slice(&bytes).ok()
+}
+
+/// Keeps the panel of the design `token` names in the work folder, for the next click.
+fn keep(token: &Value, saved: &Saved) -> Result<(), PluginError> {
+    let Some(id) = crate::rated::design_id(token) else {
+        return Ok(());
+    };
+    let text = serde_json::to_vec(saved).map_err(|e| invalid("panel", e))?;
+    files::write_file(crate::WORK_GRANT, &crate::list::model_file(&id), &text)
+}
+
+/// Clears the panel and draws `saved` and the log again (`set-data` cannot take a row away).
+fn draw(saved: &Saved) -> Result<(), PluginError> {
+    ui::clear_data(PANEL)?;
+    let mut cells = crate::report::screen(saved);
+    cells.extend(crate::runlog::rows(&log_lines()?));
+    ui::set_data(PANEL, &to_wit(cells))?;
+    ui::show_panel(PANEL, true)
+}
+
+fn status(text: &str) -> Result<(), PluginError> {
+    ui::set_data(PANEL, &to_wit(crate::panel::status(text)))
+}
+
+fn log_lines() -> Result<Vec<String>, PluginError> {
+    Ok(crate::runlog::lines(stored("log")?.as_ref()))
 }
 
 fn to_wit(cells: Vec<(String, Cell)>) -> Vec<Datum> {
@@ -120,7 +156,7 @@ fn to_failure(e: &PluginError) -> Failure {
 /// the old one; a failed fix leaves the rating, which still holds, with the reason as status.
 fn tell_panel(entry: &str, e: &PluginError) -> Result<Value, PluginError> {
     let plain = failure::plain(&to_failure(e));
-    log::log(
+    say(
         log::Level::Warn,
         &format!(
             "machinability: {entry} failed: {} {}",
@@ -131,10 +167,13 @@ fn tell_panel(entry: &str, e: &PluginError) -> Result<Value, PluginError> {
         ui::clear_data(PANEL)?;
         ui::set_data(PANEL, &to_wit(failure::rate_cells(&plain)))?;
         // The listener must not mark the empty panel as an out-of-date rating.
-        user_storage::remove("rated")?;
+        let now = token()?;
+        let all = crate::rated::with_rating(stored("ratings")?.as_ref(), &now, Value::Null);
+        user_storage::set("ratings", &all.to_string())?;
+        shown(&now)?;
         "rated"
     } else {
-        ui::set_data(PANEL, &to_wit(report::status(&failure::fix_status(&plain))))?;
+        status(&failure::fix_status(&plain))?;
         "applied"
     };
     ui::show_panel(PANEL, true)?;
@@ -180,30 +219,30 @@ fn rate(params: &Value) -> Result<Value, PluginError> {
     let rated = crate::rate_within(&text, &s, &bodies, &model_faces, Some(memory()))
         .map_err(PluginError::Unsupported)?;
     drop(text);
-    ui::clear_data(PANEL)?;
-    ui::set_data(PANEL, &to_wit(rated.cells))?;
-    ui::show_panel(PANEL, true)?;
-    remember(&token()?, crate::rated::RATED)?;
+    let now = token()?;
+    let saved = Saved {
+        model: rated.model,
+        view: Default::default(),
+        chosen: None,
+        status: crate::rated::RATED.into(),
+    };
+    keep(&now, &saved)?;
+    draw(&saved)?;
+    shown(&now)?;
+    remember(&now, crate::rated::RATED)?;
+    user_storage::remove("row")?;
     let mut reply = rated.reply;
     let used = usage();
-    log::log(
-        log::Level::Info,
-        &format!("machinability: {} faces, usage {used}", reply["faces"]),
-    );
+    // The memory line is for a bug report only: SolidCraft's Messages show it with the Log
+    // setting on (CamCraftLabs#309); the panel's Log tab has it on every run.
+    if options::verbose(&values) {
+        log::log(
+            log::Level::Info,
+            &format!("machinability: {} faces, usage {used}", reply["faces"]),
+        );
+    }
     reply["usage"] = used;
     Ok(reply)
-}
-
-fn show(params: &Value) -> Result<Value, PluginError> {
-    let row = params
-        .get("row")
-        .and_then(Value::as_str)
-        .ok_or_else(|| invalid("row", "click a finding in the panel first"))?;
-    let args = crate::select_params(row, &bodies()?).map_err(|e| invalid("row", e))?;
-    // The fix buttons act on the finding clicked last (CamCraftLabs#264).
-    user_storage::set("row", &Value::String(row.into()).to_string())?;
-    let reply = run("select.set", &args)?;
-    Ok(json!({"selected": reply.get("selected").cloned().unwrap_or(Value::Null)}))
 }
 
 /// A line in SolidCraft's plugin log, cut to the length SolidCraft takes.
@@ -219,30 +258,46 @@ fn settings() -> Result<Value, PluginError> {
 
 /// The `design.changed` listener (and the same check from the Plugins menu): when the design's
 /// shape is not the rated one, the panel says so; a new token with the same shape (a row click,
-/// a rating, an undo and redo) does not (rated.rs). A listener may not export or analyze (it is
+/// a rating, an undo and redo) does not (rated.rs). Another open design shows its own rating,
+/// or says it has none (CamCraftLabs#309). A listener may not export or analyze (it is
 /// read-only, with a small budget), so it does not rate again by itself; `inspect.measure` is a
 /// read-only command.
 fn changed(params: &Value) -> Result<Value, PluginError> {
-    let Some(rated) = stored("rated")? else {
-        return Ok(json!({"rated": false}));
-    };
     let now = match options::event_design(params) {
         Some(d) => d,
         None => token()?,
     };
-    let (reply, text) = crate::rated::freshness(&rated, &now, shape);
+    let shown = stored("shown")?;
+    let shown = shown.as_ref().and_then(Value::as_str);
+    let (reply, text) = crate::rated::freshness_of(stored("ratings")?.as_ref(), shown, &now, shape);
     if let Some(text) = text {
-        ui::set_data(PANEL, &to_wit(report::status(&text)))?;
+        status(&text)?;
     }
     Ok(reply)
+}
+
+/// Notes which design the panel now shows, for the listener (rated.rs `freshness_of`).
+fn shown(token: &Value) -> Result<(), PluginError> {
+    match crate::rated::design_id(token) {
+        Some(id) => user_storage::set("shown", &json!(id).to_string()),
+        None => user_storage::remove("shown").map(|_| ()),
+    }
+}
+
+/// The entries the run log records: the ones that rate or change the design.
+fn logged(entry: &str) -> bool {
+    entry == "rate" || entry.starts_with("fix")
 }
 
 impl exports::craft::plugin::entry::Guest for Plugin {
     fn execute(entry: String, params: String) -> Result<String, PluginError> {
         let p: Value = serde_json::from_str(&params).map_err(|e| invalid("params", e))?;
+        let started = clock::now();
         let result = match entry.as_str() {
             "rate" => rate(&p).map_err(FixFailed::from),
-            "show" => show(&p).map_err(FixFailed::from),
+            "show" => clicks::show(&p).map_err(FixFailed::from),
+            "show-all" => clicks::show_all().map_err(FixFailed::from),
+            "log-save" => clicks::log_save().map_err(FixFailed::from),
             "settings" => settings().map_err(FixFailed::from),
             "changed" => changed(&p).map_err(FixFailed::from),
             "fix" => fix(&p, FixFrom::Params),
@@ -255,7 +310,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         // that fails before any change, and is not cancelled, ends with its reason in the
         // panel (CamCraftLabs#315); every other failure fails the call as before.
         let shown = options::is_panel_event(&p)
-            && (entry == "rate" || entry.starts_with("fix"))
+            && logged(&entry)
             && !matches!(
                 &result,
                 Err(FixFailed {
@@ -268,11 +323,15 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             Err(f) if shown && (entry == "rate" || !f.changed) => tell_panel(&entry, &f.err)?,
             Err(f) => return Err(f.err),
         };
+        if logged(&entry) {
+            clicks::log_run(&entry, started, &reply)?;
+        }
         Ok(reply.to_string())
     }
 }
 
 mod apply;
+mod clicks;
 mod panel;
 use apply::{FixFailed, FixFrom, fix};
 
