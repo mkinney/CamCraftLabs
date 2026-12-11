@@ -28,7 +28,10 @@ fn the_plugin_section_links_the_readme_install_steps() {
     );
     assert!(section.contains("SolidCraft 0.60.2 or later"), "{section}");
     assert!(
-        section.contains("<a href=\"https://solidcraft.io/\" rel=\"noopener noreferrer\">"),
+        // The site check (scripts/site/check_site.py) allows github.com, not solidcraft.io.
+        section.contains(
+            "<a href=\"https://github.com/tangency-labs/solidcraft\" rel=\"noopener noreferrer\">"
+        ),
         "{section}"
     );
 }
