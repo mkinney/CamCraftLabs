@@ -4,7 +4,7 @@
 
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -21,8 +21,14 @@ export function findChrome(given) {
   return found;
 }
 
-export async function launch(chrome) {
-  const profile = await mkdtemp(join(tmpdir(), "machinability-web-smoke-"));
+// `keep`: a profile folder to use and keep (its disk cache too), for a test that spans two browser
+// runs (live-test.mjs, CamCraftLabs#329). Default: a fresh folder that close() removes.
+export async function launch(chrome, keep = null) {
+  const profile = keep ?? (await mkdtemp(join(tmpdir(), "machinability-web-smoke-")));
+  if (keep) {
+    await mkdir(keep, { recursive: true });
+    await rm(join(keep, "DevToolsActivePort"), { force: true }); // the port of the last run is stale
+  }
   const child = spawn(
     chrome,
     [
@@ -42,7 +48,7 @@ export async function launch(chrome) {
   for (const deadline = Date.now() + 20_000; Date.now() < deadline; await sleep(100)) {
     const text = await readFile(join(profile, "DevToolsActivePort"), "utf8").catch(() => "");
     const port = Number.parseInt(text.split("\n")[0], 10);
-    if (port > 0) return { child, port, profile };
+    if (port > 0) return { child, port, profile, keep: Boolean(keep) };
     if (child.exitCode !== null) break;
   }
   child.kill("SIGKILL");
@@ -86,10 +92,25 @@ export async function connect(browser) {
   return { ws, api: client(ws) };
 }
 
-// Stops the browser and removes its profile.
+// Stops the browser and removes its profile. A kept profile is closed the normal way (Browser.close),
+// so that Chrome writes its disk cache out, and is not removed.
 export async function close(browser) {
   const exited = new Promise((done) => browser.child.once("exit", done));
-  browser.child.kill("SIGKILL");
+  if (browser.keep) {
+    try {
+      const version = await (await fetch(`http://127.0.0.1:${browser.port}/json/version`)).json();
+      const ws = new WebSocket(version.webSocketDebuggerUrl);
+      await new Promise((ok, fail) => {
+        ws.addEventListener("open", ok, { once: true });
+        ws.addEventListener("error", () => fail(new Error("DevTools socket")), { once: true });
+      });
+      ws.send(JSON.stringify({ id: 1, method: "Browser.close" }));
+      await Promise.race([exited, sleep(10_000)]);
+    } catch {
+      // fall through to the kill below
+    }
+  }
+  if (browser.child.exitCode === null && browser.child.signalCode === null) browser.child.kill("SIGKILL");
   await exited;
-  await rm(browser.profile, { recursive: true, force: true, maxRetries: 5 }).catch(() => {});
+  if (!browser.keep) await rm(browser.profile, { recursive: true, force: true, maxRetries: 5 }).catch(() => {});
 }
