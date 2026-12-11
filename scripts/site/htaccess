@@ -1,0 +1,18 @@
+# Cache rules of the Labs evaluation site (CamCraftLabs#329). build_site.py copies this file to
+# <site>/.htaccess and deploy.sh uploads it with the index, into the labs folder; Apache applies it to
+# every tool folder below. Provenance: our own file, Apache 2.4 mod_headers and mod_mime directives.
+#
+# Pages: the browser asks the server again on each visit (an unchanged page answers 304), so a
+# deploy is seen at once. CSS, JS and WebAssembly keep the server's long cache: every page names
+# them with a content hash (`style.css?v=1a2b3c4d5e6f`, scripts/site/versions.py), so a changed file
+# has a new address and is fetched fresh.
+<IfModule mod_headers.c>
+<FilesMatch "\.html$">
+Header set Cache-Control "no-cache"
+Header unset Expires
+</FilesMatch>
+</IfModule>
+# The smoke test wants application/wasm for the modules.
+<IfModule mod_mime.c>
+AddType application/wasm .wasm
+</IfModule>

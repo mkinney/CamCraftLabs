@@ -82,8 +82,9 @@ test("the page makes no request except to its own files", async () => {
       /XMLHttpRequest|sendBeacon|WebSocket|EventSource|new Image|importScripts|import\(|innerHTML|insertAdjacentHTML|document\.write|eval\(|new Function|navigator\[|window\.open|\.assign\(|location\.(href\s*=|replace\()|location\s*=[^=]|\.src\s*=|\.href\s*=/,
       name,
     );
+    // In the site build the file name carries its content hash (CamCraftLabs#329, scripts/site/versions.py).
     for (const f of js.matchAll(/fetch\(([^)]*)\)/g)) {
-      assert.match(f[1], /^\s*"[A-Za-z0-9_.-]+"\s*$/, `${name}: fetch of a relative file only: ${f[0]}`);
+      assert.match(f[1], /^\s*"[A-Za-z0-9_.-]+(\?v=[0-9a-f]{12})?"\s*$/, `${name}: fetch of a relative file only: ${f[0]}`);
     }
     assert.doesNotMatch(js, /https?:\/\//, `${name}: no external URL`);
   }

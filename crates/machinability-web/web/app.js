@@ -5,6 +5,7 @@
 
 import { nearAxes } from "./boxes.js";
 import { drawEnvelope } from "./envelope.js";
+import { showFileName } from "./file-name.js";
 import { notChecked } from "./files.js";
 import { load } from "./glue.js";
 import { directionsValue } from "./directions.js";
@@ -27,6 +28,7 @@ let fixes = []; // the hole and radius fixes of the shown result (CamCraftLabs#3
 // radius, 1.3 times the smallest tool radius (src/fixweb.rs, machinability::fix).
 const FIX_RULE = "MACH-SHARP-CORNER";
 const RADIUS_FACTOR = 1.3;
+const setFile = (file) => showFileName($("file-name"), (current = file)?.name); // {name, bytes} or null, named under the chooser (CamCraftLabs#333)
 // Findings of one rule with the same measured value and limit are one problem in many places.
 const groupKey = (f) => `${f.rule_id}|${f.why.measured ?? ""}|${f.why.limit ?? ""}`;
 
@@ -212,7 +214,7 @@ async function applyFix(pick) {
   }
   const o = r.outcome;
   const name = file.name.replace(/(-fixed)?\.(step|stp)$/i, "") + "-fixed.step";
-  current = { name, bytes: new TextEncoder().encode(r.step) };
+  setFile({ name, bytes: new TextEncoder().encode(r.step) });
   if (download) URL.revokeObjectURL(download);
   download = URL.createObjectURL(new Blob([current.bytes], { type: "application/step" }));
   const link = $("fix-download");
@@ -238,7 +240,7 @@ async function applyFix(pick) {
 // Stops showing the last result: a file that cannot be checked must not leave it on the page.
 function drop(message) {
   runs += 1; // a run still going for an earlier file must not cover this message
-  current = null;
+  setFile(null);
   $("again").disabled = true;
   clearResult();
   $("status").textContent = message;
@@ -258,7 +260,7 @@ async function useFile(file, how) {
   }
   const bytes = new Uint8Array(await file.arrayBuffer());
   if (mine !== picks) return; // a newer file came while this one was read
-  current = { name: file.name, bytes };
+  setFile({ name: file.name, bytes });
   $("again").disabled = false;
   await run();
 }
@@ -277,7 +279,7 @@ async function start() {
   // Without WebGL the list and its filters still work; only the view and its buttons are gone.
   if (view) createViewBar($("viewbar"), view);
   else $("stage").hidden = true;
-  list = createFindings({ list: $("findings"), legend: $("legend"), all: $("all"), clear: $("clear"), pane: $("pane") }, view, fixButtons);
+  list = createFindings({ list: $("findings"), legend: $("legend"), all: $("all"), clear: $("clear"), pane: $("pane-top") }, view, fixButtons);
   try {
     // "no-cache": the browser asks the server each time (an unchanged module answers 304), so a
     // module from an older build is never run under a newer page (CamCraftLabs#328: an old cached
@@ -350,7 +352,7 @@ $("example").addEventListener("click", async () => {
   const mine = ++picks;
   const bytes = new Uint8Array(await (await fetch("example.step", { cache: "no-cache" })).arrayBuffer());
   if (mine !== picks) return;
-  current = { name: "example.step", bytes };
+  setFile({ name: "example.step", bytes });
   $("again").disabled = false;
   await run();
 });
