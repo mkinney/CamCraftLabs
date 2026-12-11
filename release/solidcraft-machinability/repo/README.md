@@ -43,7 +43,7 @@ were walked through on SolidCraft 0.60.2 on macOS.
    Click **OK**.
 
 No restart is needed. To install straight from GitHub instead of a downloaded zip, click
-**Install from URL…** on the same page (step 6), enter `mkinney/solidcraft-machinability`, click
+**Install from URL…** on the same page (step 6), paste `mkinney/solidcraft-machinability`, click
 **Review package** and go on from step 7. SolidCraft then checks the zip against the SHA-256 that
 GitHub lists for it. (The Mac App Store build of SolidCraft installs plugins from a file only.)
 
