@@ -161,6 +161,7 @@ A SolidCraft plugin rates the open design with the same reader and settings and 
 | min_wall | 1.0 mm | thinner walls and floors are flagged |
 | max_wall_ratio | 12 | wall height to thickness |
 | max_hole_ratio | 3 | hole depth to diameter (Bralla 2nd ed. pp. 4.47, 4.50; Machinery's Handbook 29th ed. p. 1064; CamCraftLabs#190) |
+| max_through_floor_ratio | 3 | MACH-HOLE-FLAT-BOTTOM offers "make it a through hole" only when the material under the floor is thinner than this many diameters (the example limit of CamCraftLabs#274); a `Settings` field with no flag, like `max_hole_ratio`, and the material does not change it |
 | spacing | 1.0 mm | sample grid on the surface |
 | machine_stock_faces | false | the faces of the stock block (planar, on the bounding box) need no tool |
 | stock, travel | none | part must fit, in some orientation; `--machine` sets the travel of a listed machine (see Machines); a part that fits but uses more than 70 % of an axis of the travel loses points (MACH-NEAR-TRAVEL) |
@@ -227,7 +228,7 @@ The material is aluminium 6061 when none is given (CamCraftLabs#33 web research 
 | MACH-THIN-CYL-WALL | wall of a tube or boss (bore to the round outside around it) under `min_wall`, or free height to wall over `max_wall_ratio` | costly |
 | MACH-HOLE-DEEP | depth to diameter over `max_hole_ratio` | costly |
 | MACH-HOLE-SIZE | diameter is not a common drill size | note |
-| MACH-HOLE-FLAT-BOTTOM | blind hole with a flat bottom | note |
+| MACH-HOLE-FLAT-BOTTOM | blind hole with a flat bottom; fixes: a cone bottom, an end-mill pass, a flat-bottom drill, and a through hole when it fits (below) | note |
 | MACH-HOLE-SLANTED | hole starts on a face that is not square to its axis | costly |
 | MACH-STOCK, MACH-TRAVEL | part larger than stock or machine travel | will fail |
 | MACH-NEAR-TRAVEL | part fits the travel but uses more than 70 % of X or Y, or Z with the workholding and the tool and holder (`share = (part height + workholding_height + tool_length) / Z travel`); the finding names the axis and the share, and on Z the room left above the part for the tool | costly, graded: points grow from 0 at 70 % to 8 at 100 % per axis, at most 16 |
@@ -241,6 +242,8 @@ The material is aluminium 6061 when none is given (CamCraftLabs#33 web research 
 | MACH-FINISH | required finish (`finish_ra`) finer than the standard Ra 3.2 µm: finishing pass and wipers (to 1.6), slower feeds and more passes (to 0.8), a second process for each kind of face, chosen for the material (finer than 0.8) | note (to 1.6), costly (finer) |
 
 Texts, fixes with their trade-offs and sources are in `data/machinability/rules.json`. The sources are named by book, edition and topic, with the printed page of each book (CamCraftLabs#164).
+
+A fix may name the sources that support it (`cites`: the start of one entry of the rule's `source` each, for example `"Bralla"`), and may wait for a condition that the check finds (`when`). The source check fails on a `cites` entry that names no source or two, and on an unknown condition. The one condition so far is `through_hole` (CamCraftLabs#274): MACH-HOLE-FLAT-BOTTOM offers "make it a through hole" only when rays from the floor (on the axis and round its rim) all leave the part through one plane face that is square to the axis and on the part's bounding box (not on another feature, not slanted), and the material under the floor is thinner than `max_through_floor_ratio` diameters. The finding then says the floor thickness and the exit face. The fix "use a flat-bottom drill" is always offered.
 
 ### Checking the sources (CamCraftLabs#97 item 5, CamCraftLabs#164, CamCraftLabs#190)
 
@@ -266,7 +269,7 @@ A finding shows the book with its page (`Book, ..., p. 312`, or `pp. 868-875` fo
 | MACH-THIN-CYL-WALL | Chitale and Gupta; Altintas 2nd ed.; Bralla 2nd ed.; Sandvik Coromant (web) | 176; 130; 4.6-4.7; section Shoulder milling of thin deflecting walls, read 2026-12-10 | yes |
 | MACH-HOLE-DEEP | Machinery's Handbook 29th ed.; Bralla 2nd ed.; Sandvik Coromant (web); Cutting Tool Engineering (web) | 1064; 4.47, 4.50, 4.56; drilling deeper than 3 times the diameter, read 2026-12-10; what counts as a deep hole, read 2026-12-10 | yes |
 | MACH-HOLE-SIZE | Machinery's Handbook 29th ed.; Bralla 2nd ed.; AmesWeb (web) | 868-875; 4.49, 4.53; size series of ANSI B94.11M, read 2026-12-10 | yes |
-| MACH-HOLE-FLAT-BOTTOM | Machinery's Handbook 29th ed.; Machinery's Handbook 31st ed. online (web); Harvey Performance (web) | 867; point angles (printed p. 1063), read 2026-12-10; article 10 Reasons to Use Flat Bottom Tools, read 2026-12-10 | yes |
+| MACH-HOLE-FLAT-BOTTOM | Machinery's Handbook 29th ed.; Machinery's Handbook 31st ed. online (web); Harvey Performance (web); Bralla 2nd ed.; Fitzpatrick 3rd ed. | 867; point angles (printed p. 1063), read 2026-12-10; article 10 Reasons to Use Flat Bottom Tools, read 2026-12-10; 4.49-4.50; 279 | yes |
 | MACH-HOLE-SLANTED | Machinery's Handbook 29th ed.; Bralla 2nd ed.; Sandvik Coromant (web) | 1125; 4.49; entry angles for solid carbide, exchangeable-tip and indexable drills, read 2026-12-10 | yes |
 | MACH-ODD-ANGLE | Boothroyd and Knight 2nd ed.; Machinery's Handbook 29th ed.; Modus Advanced (web); CNCCookbook (web) | 426; 679, 814; section How Feature Alignment Determines CNC Manufacturing Approach, read 2026-12-10; sine bar, sine plate and sine vise, read 2026-12-10 | yes |
 | MACH-CLAMP | Boothroyd and Knight 2nd ed.; Fitzpatrick 3rd ed.; Purdue University Bechtel Innovation Design Center (web); Haas Tooling (web) | 426; 659-661; sections Surface Types for Clamping and Soft Jaws, read 2026-12-10; items 3 and 5, read 2026-12-10 | yes |
@@ -297,7 +300,7 @@ The material then multiplies the score by a factor: 1 for a rating of 100 per ce
 | undercut | 10 x MACH-UNDERCUT (a closed T-slot; the face with normal -Z is among them) |
 | deep_slot | MACH-DEEP-NARROW, 2 x MACH-DEEP-RADIUS (3 mm wide, 20 mm deep) |
 | thin_wall | MACH-THIN-WALL (1 mm rib, 15 mm high) |
-| deep_hole | MACH-HOLE-DEEP, MACH-HOLE-FLAT-BOTTOM (D4, 24 mm) |
+| deep_hole | MACH-HOLE-DEEP, MACH-HOLE-FLAT-BOTTOM (D4, 24 mm; the 6 mm floor comes out on the bottom face, so the flat-bottom finding has all four fixes, the through hole among them) |
 | odd_hole | MACH-HOLE-SIZE, MACH-HOLE-SLANTED (D6.3 on a 20 degree ramp) |
 | three_setups | MACH-SETUPS: 3 setups (top, right, front); top only: 1 setup and the side pockets unreachable; 4-axis (A): 2 setups (top, front) and the right pocket unreachable |
 | small_features | 3 x MACH-SMALL-FEATURE (engraving 0.6 mm wide, 0.4 mm deep: two lines across the top, one closed slot) |

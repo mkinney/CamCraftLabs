@@ -3,9 +3,10 @@
 
 use crate::brep::Brep;
 use crate::cyl::{self, CylGroup};
-use crate::geom::dot;
-use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::geom::{Mesh, dot};
+use crate::rules::{Hit, HitSpec, Rules, THROUGH_HOLE, hit, hit_with, p3};
 use crate::settings::Settings;
+use crate::through;
 
 /// Common metric drill sizes (mm): 0.1 steps to 3 mm, 0.5 steps to 32 mm, 1/64 inch steps to 1 1/4 inch.
 pub fn is_common_size(d: f64) -> bool {
@@ -38,6 +39,8 @@ pub fn common_sizes(d: f64) -> (Option<f64>, Option<f64>) {
 #[derive(Default)]
 struct Ends {
     flat_bottom: bool,
+    /// The flat floor face, when there is one.
+    bottom: Option<usize>,
     cone_bottom: bool,
     slanted: Option<(usize, f64)>,
 }
@@ -64,6 +67,7 @@ fn ends(brep: &Brep, g: &CylGroup) -> Ends {
             "plane" if along > 0.9999 => {
                 if (f.area - disc).abs() < 0.08 * disc {
                     out.flat_bottom = true;
+                    out.bottom = Some(other);
                 }
             }
             "plane" if along > 0.05 => out.slanted = Some((other, along.acos().to_degrees())),
@@ -83,7 +87,7 @@ fn ends(brep: &Brep, g: &CylGroup) -> Ends {
     out
 }
 
-pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
+pub fn check(rules: &Rules, brep: &Brep, mesh: &Mesh, s: &Settings) -> Vec<Hit> {
     let mut out = Vec::new();
     for g in cyl::groups(brep).iter().filter(|g| g.is_hole()) {
         let d = 2.0 * g.radius;
@@ -126,7 +130,21 @@ pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
             ));
         }
         if e.flat_bottom && !e.cone_bottom {
-            out.push(hit(
+            let through = e
+                .bottom
+                .and_then(|b| through::exit(brep, mesh, g, b))
+                .filter(|x| x.floor < s.max_through_floor_ratio * d);
+            let (extra, met) = match &through {
+                Some(x) => (
+                    format!(
+                        "The material under the floor is {:.1} mm (less than {} x the diameter), and a drill would come out square on an outside face (face {}), so a through hole is one of the fixes.",
+                        x.floor, s.max_through_floor_ratio, x.face
+                    ),
+                    vec![THROUGH_HOLE],
+                ),
+                None => (String::new(), Vec::new()),
+            };
+            out.push(hit_with(
                 rules,
                 HitSpec {
                     rule: "MACH-HOLE-FLAT-BOTTOM",
@@ -134,10 +152,11 @@ pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
                     what: format!("D{d:.2} hole, {:.1} mm deep", g.depth),
                     detail: place.clone(),
                     measure: None,
-                    extra: String::new(),
+                    extra,
                     faces: ids.clone(),
                     at,
                 },
+                &met,
             ));
         }
         if let Some((face, angle)) = e.slanted {
