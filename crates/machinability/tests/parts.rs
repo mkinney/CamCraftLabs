@@ -71,15 +71,39 @@ fn the_slot_plate_has_one_group_of_72_corners() {
     );
 }
 
+/// The undercut of `loft_overhang` in expected.json comes from the 3 mm default tool radius
+/// (CamCraftLabs#261), not from its B-spline faces (CamCraftLabs#258): the old 1 mm tool reaches
+/// every face.
+#[test]
+fn the_loft_overhang_undercut_is_the_3_mm_tool() {
+    let rules = |r: f64| -> Vec<String> {
+        let s = Settings {
+            tool_min_radius: r,
+            ..common::six_sides()
+        };
+        let a = analyze_file(&data("parts/loft_overhang.brep.json"), &s).expect("analyze");
+        a.report
+            .findings
+            .iter()
+            .map(|f| f.rule_id.clone())
+            .collect()
+    };
+    assert_eq!(rules(3.0), ["MACH-UNDERCUT", "MACH-SETUPS"]);
+    assert_eq!(rules(1.0), ["MACH-SETUPS"]);
+}
+
 #[test]
 fn every_rule_of_the_table_is_seeded_by_a_part_or_a_setting() {
-    // rules not seeded by a part are seeded by a setting in tests/settings.rs and tests/material_threads.rs
+    // rules not seeded by a part are seeded by a setting in tests/settings.rs,
+    // tests/material_threads.rs and tests/near_travel.rs
     let by_setting = [
         "MACH-SMALL-RADIUS",
         "MACH-STOCK",
         "MACH-TRAVEL",
+        "MACH-NEAR-TRAVEL",
         "MACH-MATERIAL",
         "MACH-THREAD",
+        "MACH-COOLANT",
     ];
     let exp = expected();
     let used: Vec<&str> = exp["parts"]

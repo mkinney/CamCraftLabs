@@ -5,6 +5,7 @@ mod common;
 use std::path::PathBuf;
 
 use nc_sim::run_record::{Comparison, RunRecord, serial_prefix_of};
+use nc_sim::settle::{self, State};
 use nc_sim::simulate;
 
 fn root() -> PathBuf {
@@ -108,22 +109,11 @@ fn each_record_on_file_matches_the_simulator_or_explains_the_difference() {
         let name = path.display().to_string();
         let text = std::fs::read_to_string(&path).expect("record");
         let r = RunRecord::from_toml(&text).unwrap_or_else(|e| panic!("{name}: {e}"));
-        let mut differs: Vec<String> = r.measurement_differences(&machine);
-        match r.compare(&sim_of(&r.program)) {
-            Comparison::Differs(t) => differs.push(t),
-            Comparison::Same | Comparison::NotSimulated => {}
-        }
-        if differs.is_empty() {
-            assert!(
-                r.difference.is_empty(),
-                "{name}: a difference is stated but there is none"
-            );
-        } else {
-            assert!(
-                !r.difference.trim().is_empty(),
-                "{name}: {}; `difference` must explain it",
-                differs.join("; ")
-            );
+        // The accept/refuse result and the measurements that check the machine file
+        // (`RunRecord::measurement_differences`), through `settle` (CamCraftLabs#174).
+        let state = settle::check_record(&r, &sim_of(&r.program), &machine);
+        if let State::Open(why) = state {
+            panic!("{name}: {why}");
         }
         seen.push((r.sample, r.difference.is_empty()));
     }
