@@ -2,8 +2,7 @@
 // a design dropped as it is gets fetched through the design reader, made into STEP with SolidCraft's
 // engine and checked; `.solidcraft` reads as `.sc`; a file named `.sc` that is not a design gets
 // SolidCraft's error. Original code on the DevTools protocol.
-// `evaluate(expression)` runs in the page; `drop(selector, name, bytes)` drops a file there;
-// `until(test, what, ms)` waits for a status line; `shown()` reads the result; `rulesOf(part)` gives
+// `evaluate(expression)` runs in the page; `until(test, what, ms)` waits for a status line; `shown()` reads the result; `rulesOf(part)` gives
 // the rule of each place in expected.json (the six sides).
 
 import assert from "node:assert/strict";
@@ -16,8 +15,11 @@ const DESIGNS = resolve(dirname(fileURLToPath(import.meta.url)), "../../../tools
 const setDirections = (evaluate, value) =>
   evaluate(`(() => { const d = document.getElementById("directions"); d.value = ${JSON.stringify(value)}; d.dispatchEvent(new Event("change")); return d.value; })()`);
 
-// Returns one line for the smoke test's report.
-export async function checkDesigns({ evaluate, drop, until, shown, rulesOf }) {
+// Returns one line for the smoke test's report. `dropInPage` is smoke.mjs's page function that drops
+// a file (selector, name, base64) and reports what the page took.
+export async function checkDesigns({ evaluate, dropInPage, until, shown, rulesOf }) {
+  const drop = (selector, name, bytes) =>
+    evaluate(`(${dropInPage})(${JSON.stringify(selector)}, ${JSON.stringify(name)}, ${JSON.stringify(Buffer.from(bytes).toString("base64"))})`);
   const out = [];
   for (const part of ["sharp_corner", "three_setups"]) {
     const name = `${part}.sc`;

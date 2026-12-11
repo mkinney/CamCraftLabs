@@ -89,12 +89,8 @@ async function main() {
   let browser = null;
   let ws = null;
   const errors = [];
-  // The SolidCraft design reader (CamCraftLabs#255) is a large module that the browser fetches and
-  // compiles at the first design, so the whole run may take minutes.
-  const watchdog = setTimeout(() => {
-    console.error("smoke test timed out");
-    process.exit(1);
-  }, 420_000);
+  // Minutes: the first design fetches and compiles the large design reader (CamCraftLabs#255).
+  const watchdog = setTimeout(() => (console.error("smoke test timed out"), process.exit(1)), 420_000);
   try {
     browser = await launch(chrome);
     const conn = await connect(browser);
@@ -271,9 +267,7 @@ async function main() {
     assert.deepEqual(leave, { overChild: true, afterLeave: false }, "the page highlight while a file is dragged");
 
     // SolidCraft designs dropped as they are (CamCraftLabs#255): smoke-designs.mjs.
-    const drop = async (selector, name, bytes) =>
-      evaluate(`(${DROP_IN_PAGE})(${JSON.stringify(selector)}, ${JSON.stringify(name)}, ${JSON.stringify(Buffer.from(bytes).toString("base64"))})`);
-    const scDrops = await checkDesigns({ evaluate, drop, until, shown, rulesOf: (part) => expectedRules(expected, part) });
+    const scDrops = await checkDesigns({ evaluate, dropInPage: DROP_IN_PAGE, until, shown, rulesOf: (part) => expectedRules(expected, part) });
 
     // A dropped file that is not STEP gets a clear message and clears the old result.
     const txt = await evaluate(`(${DROP_IN_PAGE})("body", "notes.txt", ${JSON.stringify(Buffer.from("not a part").toString("base64"))})`);
