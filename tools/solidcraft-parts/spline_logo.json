@@ -1,0 +1,10 @@
+{
+  "note": "CamCraftLabs#258 test part 'spline_logo': a 60x40x6 plate with a raised logo 4 high on it, the outline a closed fit-point spline through eight points, so its walls are freeform (B_SPLINE_SURFACE_WITH_KNOTS) faces, as in logo and text parts. Made with SolidCraft headless.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 6, "corner": [-30, -20, 0], "name": "Plate" } },
+    { "command": "sketch.create", "params": { "plane": "XY", "offset": "6", "name": "LogoSketch" } },
+    { "command": "sketch.spline.fit_point", "params": { "points": [[-20, -8], [-8, -12], [4, -6], [18, -10], [22, 4], [8, 12], [-6, 6], [-18, 10]], "periodic": true } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 4, "operation": "join", "name": "Logo" } }
+  ]
+}

@@ -3,7 +3,8 @@
 //! dot at its point. Provenance: our own code; orthographic projection and the painter's algorithm
 //! are textbook methods; colours are the Okabe-Ito set (Okabe and Ito 2008, colour-blind safe).
 //! The background and the dot rings carry the classes `mv-bg` and `mv-ring`, so a page can give
-//! them its theme colour (CamCraftLabs#270); alone, the picture is on white.
+//! them its theme colour (CamCraftLabs#270); alone, the picture is on white. `picture` draws any
+//! scene (a mesh, its colours, lines and dots), so the mold page (CamCraftLabs#237) draws with it.
 
 use crate::analysis::Analysis;
 use crate::brep::Brep;
@@ -101,17 +102,20 @@ pub(crate) struct Camera {
 
 impl Camera {
     pub(crate) fn new(view: View, mesh: &Mesh) -> Camera {
+        Camera::fit(view, mesh.tris.iter().flat_map(|t| [t.a, t.b, t.c]))
+    }
+
+    /// The camera that fits `points` into the picture.
+    pub(crate) fn fit(view: View, points: impl Iterator<Item = V>) -> Camera {
         let (w, up) = view.axes();
         let w = unit(w);
         let r = unit(cross(up, w));
         let u = cross(w, r);
         let (mut lo, mut hi) = ([f64::MAX; 2], [f64::MIN; 2]);
-        for t in &mesh.tris {
-            for p in [t.a, t.b, t.c] {
-                for (i, d) in [dot(p, r), -dot(p, u)].into_iter().enumerate() {
-                    lo[i] = lo[i].min(d);
-                    hi[i] = hi[i].max(d);
-                }
+        for p in points {
+            for (i, d) in [dot(p, r), -dot(p, u)].into_iter().enumerate() {
+                lo[i] = lo[i].min(d);
+                hi[i] = hi[i].max(d);
             }
         }
         let (sx, sy) = ((hi[0] - lo[0]).max(1e-9), (hi[1] - lo[1]).max(1e-9));
@@ -138,7 +142,6 @@ impl Camera {
 /// The SVG picture of `a` on `brep` as seen from `view`.
 pub fn svg(brep: &Brep, a: &Analysis, view: View) -> String {
     let mesh = Mesh::from_brep(brep);
-    let cam = Camera::new(view, &mesh);
     // The most serious severity of each marked face.
     let mut face_sev: BTreeMap<usize, Severity> = BTreeMap::new();
     for (m, f) in a.marks.iter().zip(&a.report.findings) {
@@ -147,6 +150,66 @@ pub fn svg(brep: &Brep, a: &Analysis, view: View) -> String {
             *e = (*e).min(f.severity);
         }
     }
+    let colours = face_sev.into_iter().map(|(k, s)| (k, colour(s))).collect();
+    let dots: Vec<Dot> = a
+        .marks
+        .iter()
+        .zip(&a.report.findings)
+        .map(|(m, f)| Dot {
+            at: m.at,
+            number: m.group + 1,
+            severity: f.severity,
+            title: format!("{} {}: {}", m.group + 1, f.rule_id, f.what),
+        })
+        .collect();
+    let label = format!(
+        "{} seen from the {:?} view, {} finding(s) marked",
+        a.file,
+        view,
+        a.report.findings.len()
+    );
+    picture(
+        &Scene {
+            mesh: &mesh,
+            colours,
+            dots,
+            lines: Vec::new(),
+            label,
+        },
+        view,
+    )
+}
+
+/// One numbered dot of a picture: its point, its number, its severity (the dot's colour) and the
+/// text shown when the pointer rests on it.
+#[derive(Debug, Clone)]
+pub struct Dot {
+    pub at: V,
+    pub number: usize,
+    pub severity: Severity,
+    pub title: String,
+}
+
+/// What a picture draws, for any tool (machinability, mold): a mesh whose triangles take the
+/// colour of their `face` in `colours` (grey when it has none), straight lines over it (class
+/// `mv-line`, for edges of see-through solids) and numbered dots on top. `label` is read aloud.
+#[derive(Debug, Clone)]
+pub struct Scene<'a> {
+    pub mesh: &'a Mesh,
+    pub colours: BTreeMap<usize, (u8, u8, u8)>,
+    pub dots: Vec<Dot>,
+    pub lines: Vec<(V, V)>,
+    pub label: String,
+}
+
+/// The SVG picture of a scene as seen from `view`: flat shading, painter's algorithm.
+pub fn picture(scene: &Scene, view: View) -> String {
+    let mesh = scene.mesh;
+    let ends = scene.lines.iter().flat_map(|&(p, q)| [p, q]);
+    let cam = Camera::fit(
+        view,
+        mesh.tris.iter().flat_map(|t| [t.a, t.b, t.c]).chain(ends),
+    );
     let light = unit(add(cam.w, add(scale(cam.u, 0.7), scale(cam.r, -0.5))));
     // Far triangles first.
     let mut tris: Vec<_> = mesh
@@ -156,12 +219,7 @@ pub fn svg(brep: &Brep, a: &Analysis, view: View) -> String {
         .map(|t| (dot(scale(add(add(t.a, t.b), t.c), 1.0 / 3.0), cam.w), t))
         .collect();
     tris.sort_by(|x, y| x.0.total_cmp(&y.0));
-    let label = esc(&format!(
-        "{} seen from the {:?} view, {} finding(s) marked",
-        a.file,
-        view,
-        a.report.findings.len()
-    ));
+    let label = esc(&scene.label);
     let mut s = String::new();
     let _ = writeln!(
         s,
@@ -173,9 +231,8 @@ pub fn svg(brep: &Brep, a: &Analysis, view: View) -> String {
     );
     for (_, t) in tris {
         let lam = dot(t.n, light).max(0.0);
-        let (r, g, b) = match face_sev.get(&t.face) {
-            Some(&sev) => {
-                let c = colour(sev);
+        let (r, g, b) = match scene.colours.get(&t.face) {
+            Some(&c) => {
                 let f = 0.65 + 0.35 * lam;
                 (
                     (f64::from(c.0) * f) as u8,
@@ -196,13 +253,20 @@ pub fn svg(brep: &Brep, a: &Analysis, view: View) -> String {
             p[0].0, p[0].1, p[1].0, p[1].1, p[2].0, p[2].1
         );
     }
+    for &(p, q) in &scene.lines {
+        let ((x1, y1), (x2, y2)) = (cam.project(p), cam.project(q));
+        let _ = writeln!(
+            s,
+            r##"<line class="mv-line" x1="{x1:.1}" y1="{y1:.1}" x2="{x2:.1}" y2="{y2:.1}" stroke="#333333" stroke-width="1.2"/>"##
+        );
+    }
     // Each dot carries the number of its problem (group), the number of its card.
-    for (m, f) in a.marks.iter().zip(&a.report.findings) {
-        let (x, y) = cam.project(m.at);
-        let n = m.group + 1;
-        let title = esc(&format!("{n} {}: {}", f.rule_id, f.what));
-        let fill = hex(colour(f.severity));
-        let ink = hex(number_colour(f.severity));
+    for d in &scene.dots {
+        let (x, y) = cam.project(d.at);
+        let n = d.number;
+        let title = esc(&d.title);
+        let fill = hex(colour(d.severity));
+        let ink = hex(number_colour(d.severity));
         let ty = y + 4.0;
         let _ = writeln!(
             s,

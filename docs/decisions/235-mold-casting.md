@@ -33,7 +33,8 @@ The part frame is the injection mold's: pull +Z, the parting plane at the part's
 4. **Well (CAST-WELL).** Under the sprue: 5 x the choke in area and 2 x the runner depth (Chastain pp. 81, 92).
 5. **Runner and ingates (CAST-GATING).** The ratio is 1 : 2 : 5 for an aluminium permanent mold (DOE p. 13):
    - The runner is square, with 2 x the choke in area. Two thirds of it is above the parting plane, one third below (Chastain p. 84). It runs from the well to a cross runner one runner depth off the part's -X side.
-   - The ingates leave the top of the runner at the parting plane and enter the part's -X side, together 5 x the choke. There are two at the quarter points of the part's width when each fits in a third of it. Otherwise there is one in the middle, up to 0.9 of the width and as thick as the part.
+   - The ingates leave the top of the runner at the parting plane and enter the part's -X side, together 5 x the choke. There are two at the quarter points of the part's width when each fits in a third of it. Otherwise there is one in the middle, up to 0.9 of the width.
+   - Each ingate is no thicker than the part's -X side under all its width (the height of the part straight up from the side's foot), and ends 0.5 mm into that side. So it enters the side and is not cut over the part's top. A side lower than 0.5 mm stops `mold make` with an error.
    - A side too small for 5 x the choke gives a CAST-GATING finding on the mold itself.
 6. **Runner extensions (CAST-RUNNER-END).** 2 in past the outer ingates at both ends of the cross runner ("a few inches", Chastain p. 82), each vented.
 7. **Risers (CAST-RISER).** An open cylinder from each thick-section feeder point up through the top of the block, with 1.2 x the modulus of the section it feeds (Campbell pp. 663-664). The modulus of an open riser of diameter D and height h is D h / (4 h + D), so D = 4 m h / (h - m). The section's modulus is the larger of the casting's (volume over surface area) and half the section, the modulus of a plate of that thickness.
@@ -42,7 +43,7 @@ The part frame is the injection mold's: pull +Z, the parting plane at the part's
 
 ### 3. The melt (CAST-MELT)
 
-The pour is the scaled casting plus sprue, well, runners, extensions, ingates and risers. The basin is not counted: it empties into the mold.
+The pour is the scaled casting plus sprue, well, runners, extensions, ingates, risers and the full basin. The basin is counted: the open risers stand up to the block's top and are joined to the basin through the sprue and the casting, so the metal stands at one level in all of them, and a full riser means a full basin.
 
 - **Lift.** Over 100 lb, the most two people can safely lift (Thomas p. 100), the pour fails.
 - **Crucible.** With `--crucible ID`, the pour is checked against a row of the new [crucibles.json](../../data/mold/crucibles.json). Its one row is the No. 20 crucible: one pour of 60 lb of bronze or 20 lb of aluminium (Ammen p. 173). With `--crucible-cm3 N`, it is checked against the crucible's own volume.

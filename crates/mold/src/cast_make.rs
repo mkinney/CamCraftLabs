@@ -80,21 +80,18 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<M
     let wd = rules.limit("CAST-WELL", "depth_runner_ratio")? * h;
     let ext = rules.limit("CAST-RUNNER-END", "length_in")? * MM_PER_IN;
     let r_bot = z_choke - h;
-    let gates = cast_layout::gates(&rules, a, h, clo, chi)?;
-    let (gates_y, gw, gt) = (&gates.ys, gates.width, gates.thick);
+    let tris = crate::make_checks::tris(brep);
+    // The part's -X side at a scaled Y: its foot's scaled X and its scaled height.
+    let side = |y: f64| {
+        let uy = origin[1] + (y - origin[1]) / k;
+        cast_layout::side_at(&tris, lo, hi, uy, p).map(|(x, t)| (sc([x, uy, p])[0], t * k))
+    };
+    let gates = cast_layout::gates(&rules, a, h, clo, chi, &side)?;
+    let (gates_y, gw, gt, gate_ends) = (&gates.ys, gates.width, gates.thick, &gates.ends);
     let cy = (clo[1] + chi[1]) / 2.0;
     // The cross runner stands one runner depth off the part's -X side, so each ingate is as
     // long as the runner is deep (our own choice; Chastain p. 84: "as short as possible").
     let x_r = clo[0] - 1.5 * h;
-    let tris = crate::make_checks::tris(brep);
-    let unscale = |q: V| add(origin, scale(sub(q, origin), 1.0 / k));
-    let mut gate_ends = Vec::new();
-    for y in gates_y {
-        let u = unscale([0.0, *y, p + gt / 2.0]);
-        let x = cast_layout::part_edge_x(&tris, lo[0], hi[0], u[1], u[2].min(hi[2]))
-            .ok_or(format!("mold make: no part at the ingate at Y {y:.2}"))?;
-        gate_ends.push(sc([x, u[1], u[2]])[0] + 0.5);
-    }
     let (risers, casting_modulus) = cast_layout::risers(&rules, &facts, k, &sc, z_t)?;
     let riser_hi = risers.iter().fold([f64::MIN; 2], |m, (at, d, _)| {
         [m[0].max(at[0] + d / 2.0), m[1].max(at[1] + d / 2.0)]
@@ -203,7 +200,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<M
             None,
         );
     }
-    for (y, xe) in gates_y.iter().zip(&gate_ends) {
+    for (y, xe) in gates_y.iter().zip(gate_ends) {
         cut(
             "Ingate",
             "CAST-GATING",
@@ -307,7 +304,9 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<M
         .filter(|c| feed_rules.contains(&c.rule.as_str()))
         .map(|c| c.shape.volume() + c.start.as_ref().map_or(0.0, Shape::volume))
         .sum();
-    let melt_mm3 = part_mm3 + feed_volume_mm3;
+    // The basin is full when the pour ends: it, the sprue, the casting and the open risers are
+    // joined, and the risers stand up to the block's top, so the metal stands at one level in all.
+    let melt_mm3 = part_mm3 + feed_volume_mm3 + basin_b * basin_b * basin_d;
     let feed = FeedCheck {
         choke_mm2: a,
         sprue_taper: taper.to_radians().tan(),

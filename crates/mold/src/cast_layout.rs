@@ -92,37 +92,104 @@ pub fn part_edge_x(tris: &[crate::mesh::Tri], lo: f64, hi: f64, y: f64, z: f64) 
         .find(|x| crate::make_checks::inside(tris, [*x, y, z]))
 }
 
-/// The ingates: their Y positions, width and thickness, mm.
+/// Where the part's -X side stands at Y = y (unscaled frame): the X of its foot, met going +X
+/// just above the parting plane `p`, and how high the part stands above `p` there (straight up,
+/// 0.5 mm inside the foot). An ingate no thicker than that enters the side and lies over no other
+/// face of the part.
+pub fn side_at(tris: &[crate::mesh::Tri], lo: V, hi: V, y: f64, p: f64) -> Option<(f64, f64)> {
+    const STEP: f64 = 0.05;
+    let z0 = p + STEP;
+    let x = part_edge_x(tris, lo[0], hi[0], y, z0)?;
+    let xi = (x + 0.5).min((x + hi[0]) / 2.0);
+    let n = ((hi[2] - z0) / STEP).ceil() as usize;
+    let top = (0..=n)
+        .map(|i| z0 + i as f64 * STEP)
+        .take_while(|z| crate::make_checks::inside(tris, [xi, y, *z]))
+        .last()?;
+    Some((x, top - p))
+}
+
+/// The ingates: their Y positions, width and thickness, and the X where each ends (0.5 mm into
+/// the part's -X side), mm.
 pub struct Gates {
     pub ys: Vec<f64>,
     pub width: f64,
     pub thick: f64,
+    pub ends: Vec<f64>,
 }
+
+/// The least ingate thickness, mm: below it the part's -X side is too low for an ingate.
+pub const GATE_MIN_MM: f64 = 0.5;
 
 /// Ingates off the top of the runner, from the parting plane up, together 5 x the choke
 /// (CAST-GATING): two at the quarter points of the part's width when they fit in a third of it
-/// each, else one in the middle up to 0.9 of the width and as thick as the part allows (our own
-/// layout choices). A side too small for 5 x the choke gives the CAST-GATING finding.
-pub fn gates(rules: &Rules, a: f64, h: f64, clo: V, chi: V) -> Result<Gates, String> {
+/// each, else one in the middle up to 0.9 of the width (our own layout choices). `side(y)` gives
+/// the -X side at Y = y (scaled): its foot's X and its height. Each ingate is no thicker than the
+/// side under all its width, so it enters the side and is not cut over the part's top. A side too
+/// small for 5 x the choke gives the CAST-GATING finding.
+pub fn gates(
+    rules: &Rules,
+    a: f64,
+    h: f64,
+    clo: V,
+    chi: V,
+    side: &dyn Fn(f64) -> Option<(f64, f64)>,
+) -> Result<Gates, String> {
     let need = rules.limit("CAST-GATING", "permanent_gate_ratio")? * a;
     let width = chi[1] - clo[1];
-    let tall = chi[2] - clo[2];
-    let gt = (2.0 * h / 3.0).min(tall);
     let cy = (clo[1] + chi[1]) / 2.0;
-    Ok(if need / (2.0 * gt) <= width / 3.0 {
-        Gates {
-            ys: vec![cy - width / 4.0, cy + width / 4.0],
-            width: need / (2.0 * gt),
-            thick: gt,
-        }
-    } else {
-        let gw = (need / gt).min(0.9 * width);
-        Gates {
-            ys: vec![cy],
+    let g0 = 2.0 * h / 3.0;
+    // The side under a gate of width `w` at `y`: its furthest foot and its least height, over
+    // nine points across the gate.
+    let under = |y: f64, w: f64| -> Option<(f64, f64)> {
+        (0..9)
+            .map(|i| side(y - w / 2.0 + w * i as f64 / 8.0))
+            .try_fold((f64::MIN, f64::MAX), |(x, t), s| {
+                s.map(|(sx, st)| (x.max(sx), t.min(st)))
+            })
+    };
+    let two = [cy - width / 4.0, cy + width / 4.0];
+    let pair = two
+        .iter()
+        .map(|y| side(*y).map(|s| s.1))
+        .try_fold(f64::MAX, |m, t| t.map(|t| m.min(t)));
+    let fit = pair.and_then(|t| {
+        let gt = g0.min(t);
+        let gw = need / (2.0 * gt);
+        (gw <= width / 3.0).then_some(())?;
+        let u: Vec<(f64, f64)> = two.iter().map(|y| under(*y, gw)).collect::<Option<_>>()?;
+        let thick = u.iter().fold(gt, |m, s| m.min(s.1));
+        Some(Gates {
+            ys: two.to_vec(),
             width: gw,
-            thick: (need / gw).min(tall).max(gt),
+            thick,
+            ends: u.iter().map(|s| s.0 + 0.5).collect(),
+        })
+    });
+    let g = match fit {
+        Some(g) => g,
+        None => {
+            let no_side =
+                || format!("mold make: no -X side of the part at Y {cy:.2} for the ingate");
+            let tall = side(cy).ok_or_else(no_side)?.1;
+            let gt = g0.min(tall);
+            let gw = (need / gt.max(GATE_MIN_MM)).min(0.9 * width);
+            let (x, t) = under(cy, gw).ok_or_else(no_side)?;
+            Gates {
+                ys: vec![cy],
+                width: gw,
+                thick: (need / gw).min(tall).max(gt).min(t),
+                ends: vec![x + 0.5],
+            }
         }
-    })
+    };
+    if g.thick < GATE_MIN_MM {
+        return Err(format!(
+            "mold make: the part's -X side stands only {:.2} mm above the parting plane where the ingate enters; an ingate needs {GATE_MIN_MM} mm",
+            g.thick
+        ));
+    }
+    Ok(g)
 }
 
 /// An open riser: where it stands on the part (scaled), its diameter and height, mm.

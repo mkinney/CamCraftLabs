@@ -10,15 +10,30 @@
       (`analyze --format json`, which reads it through SolidCraft and the STEP reader container),
       the CLI's result is checked against expected.json, and a `plugin test` case is written
       whose expected reply is the CLI's result (tests/part-<name>.json).
+  memory --scripts DIR --solidcraft PROGRAM --tests DIR --steps DIR
+      For every memory part (CamCraftLabs#315: the demo part of #267 and a part of about 500
+      faces): SolidCraft headless makes the design from tools/solidcraft-parts/<name>.json and
+      its STEP (in --steps), and a `plugin test` case `memory-<name>.json` rates it with the six
+      sides.
+  usage --out DIR --package DIR
+      Reads the memory each rating of `plugin test --out DIR` logged, prints it per case, and
+      fails when a memory part has no rating or any rating peaks above half of the manifest's
+      `runtime.limits.memory_mib`: the request keeps twice the measured peak.
   install --zip FILE --design FILE --case FILE --solidcraft PROGRAM --scratch DIR
       Installs the release zip into a scratch plugins folder the way Install does (review, then
-      install with the reviewed hashes and approvals), checks that it is listed, rates the design
-      with the installed plugin and compares the reply with the case's expected reply.
+      install with the reviewed hashes and approvals, the memory request included), checks that
+      it is listed and that the review shows the memory request, rates the design with the
+      installed plugin and compares the reply with the case's expected reply.
+  sequences --zip FILE --sequences DIR --designs DIR --solidcraft PROGRAM --scratch DIR
+      Installs the release zip the same way, then runs each sequence of DIR (CamCraftLabs#310):
+      several plugin entries and commands on one open design, in one SolidCraft session, each
+      step checked against its expected result (plugin_sequences.py).
 
 Commands run as argument lists, never through a shell.
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import zipfile
@@ -115,6 +130,79 @@ def make_cases(scripts, expected, cli, solidcraft, tests):
     return fails
 
 
+# The parts whose ratings measure the plugin's memory (CamCraftLabs#315).
+MEMORY_PARTS = ["machinability_demo", "many_faces"]
+
+
+def memory_case(name):
+    return {
+        "entry": "rate",
+        "description": f"Memory part {name} (CamCraftLabs#315): it rates within the plugin's memory limit",
+        "design": f"part-{name}.sc",
+        "params": {"directions": DIRECTIONS},
+        "expect": {"reply": {"result": {"material": "aluminum-6061"}}},
+    }
+
+
+def make_memory_cases(scripts, solidcraft, tests, steps):
+    os.makedirs(steps, exist_ok=True)
+    for name in MEMORY_PARTS:
+        design = os.path.join(tests, f"part-{name}.sc")
+        script = os.path.join(scripts, f"{name}.json")
+        run([solidcraft, "run", script, "--save", design])
+        # The STEP SolidCraft exports, kept in the CI artifact to measure the analysis natively.
+        run([solidcraft, "run", script, "--out", os.path.join(steps, f"{name}.step")])
+        with open(os.path.join(tests, f"memory-{name}.json"), "w", encoding="utf-8") as f:
+            json.dump(memory_case(name), f, indent=2)
+        print(f"{name}: design and case written")
+    return []
+
+
+USAGE = re.compile(r"machinability: (\d+) faces, usage (\{[^}]*\})")
+
+
+def usages(out_dir):
+    """(case, faces, memory bytes) of each rating that `plugin test --out` logged."""
+    found = []
+    for root, _, files in os.walk(out_dir):
+        for name in sorted(files):
+            if not name.endswith(".log"):
+                continue
+            with open(os.path.join(root, name), encoding="utf-8", errors="replace") as f:
+                for m in USAGE.finditer(f.read()):
+                    found.append((name[:-4], int(m.group(1)), json.loads(m.group(2))["memory_bytes"]))
+    return found
+
+
+def check_usage(found, limit_mib):
+    """Fails a memory part with no rating, and any rating above half of the limit."""
+    fails = []
+    half = (limit_mib << 20) // 2
+    for case, faces, used in sorted(found, key=lambda u: -u[2]):
+        print(f"{case}: {faces} faces, {used / (1 << 20):.1f} MiB of {limit_mib} MiB")
+        if used > half:
+            fails.append(f"{case}: {used / (1 << 20):.1f} MiB is over half of the {limit_mib} MiB limit")
+    cases = {c for c, _, _ in found}
+    for name in MEMORY_PARTS:
+        if f"memory-{name}" not in cases:
+            fails.append(f"memory-{name}: no rating logged its memory")
+    return fails
+
+
+def manifest_memory(package):
+    with open(os.path.join(package, "plugin.json"), encoding="utf-8") as f:
+        return json.load(f)["runtime"]["limits"]["memory_mib"]
+
+
+def find_key(value, key):
+    """Every value of `key` anywhere in a JSON value."""
+    if isinstance(value, dict):
+        return ([value[key]] if key in value else []) + [x for v in value.values() for x in find_key(v, key)]
+    if isinstance(value, list):
+        return [x for v in value for x in find_key(v, key)]
+    return []
+
+
 def contains(got, want, path="reply"):
     """`plugin test`'s rule: every key of an expected object, every item of an expected list."""
     if isinstance(want, dict):
@@ -164,28 +252,44 @@ def dialog_fields(review):
     }
 
 
-def install(zip_path, design, case_file, solidcraft, scratch):
+def install_zip(zip_path, solidcraft, scratch):
+    """Installs the release zip into `scratch` the way Install does. Returns the SolidCraft
+    command prefix, the installed folder, the approval and the problems found."""
     plugins, work = os.path.join(scratch, "plugins"), os.path.join(scratch, "work")
     os.makedirs(plugins, exist_ok=True)
     os.makedirs(work, exist_ok=True)
-    zip_path, design = os.path.abspath(zip_path), os.path.abspath(design)
+    zip_path = os.path.abspath(zip_path)
     sc = [solidcraft, "--plugins-dir", plugins, "--keep-plugin-approvals"]
     review = first_json(run(sc + ["exec", "plugin.install", json.dumps({"path": zip_path, "dry_run": True})]))
     print("install review (what the install dialog shows):")
     print(json.dumps(dialog_fields(review), indent=1))
     approval, archive = review["approval"], review["archive"]
-    approve = {"command_groups": ["file"], "folders": approve_folders(review, work)}
+    # The memory request above the default ceiling (CamCraftLabs#315): the review the Install
+    # screen shows names it, and Install approves exactly the manifest's number.
+    with zipfile.ZipFile(zip_path) as z:
+        memory_mib = json.loads(z.read("plugin.json"))["runtime"]["limits"]["memory_mib"]
+    print("review limits:", json.dumps(review.get("limits")), "host limits:", json.dumps(review.get("host_limits")))
+    fails = memory_review(review, memory_mib)
+    approve = {"command_groups": ["file"], "folders": approve_folders(review, work),
+               "memory_mib": memory_mib}
     done = first_json(run(sc + ["exec", "plugin.install", json.dumps(
         {"path": zip_path, "approval": approval, "archive": archive, "approve": approve})]))
     print("plugin.install:", json.dumps(done)[:1000])
-    fails = [] if done.get("installed") is True else [f"plugin.install: {done}"]
+    if done.get("installed") is not True:
+        fails.append(f"plugin.install: {done}")
     listed = first_json(run(sc + ["exec", "plugin.list"]))
     ids = [p.get("manifest", {}).get("id") for p in listed.get("plugins", [])]
     print("plugin.list:", ids)
     if "machinability" not in ids:
         fails.append(f"plugin.list: {ids}")
+    return sc, os.path.join(plugins, "machinability"), approval, fails
+
+
+def install(zip_path, design, case_file, solidcraft, scratch):
+    work = os.path.join(scratch, "work")
+    design = os.path.abspath(design)
+    sc, installed, approval, fails = install_zip(zip_path, solidcraft, scratch)
     # The installed copy, run the way the app runs a plugin entry (`plugin.run`).
-    installed = os.path.join(plugins, "machinability")
     with open(case_file, encoding="utf-8") as f:
         test_case = json.load(f)
     want = test_case["expect"]["reply"]["result"]
@@ -197,6 +301,17 @@ def install(zip_path, design, case_file, solidcraft, scratch):
     if not os.path.isfile(os.path.join(work, "machinability-plugin.step")):
         fails.append("no STEP file in the approved folder")
     return fails
+
+
+def memory_review(review, memory_mib):
+    """The install review asks for `memory_mib`, above the host's default ceiling."""
+    asked = find_key(review.get("limits", {}), "memory_mib")
+    if asked != [memory_mib]:
+        return [f"install review: limits ask for memory {asked}, not [{memory_mib}]"]
+    ceiling = find_key(review.get("host_limits", {}), "memory_mib") + find_key(review.get("host_limits", {}), "max_memory_mib")
+    if ceiling and not all(memory_mib > c for c in ceiling):
+        return [f"install review: memory {memory_mib} MiB is not above the host ceiling {ceiling}"]
+    return []
 
 
 def flags(argv, names):
@@ -218,9 +333,20 @@ def main(argv):
     if len(argv) > 1 and argv[1] == "cases":
         f = flags(argv[2:], ["--scripts", "--expected", "--cli", "--solidcraft", "--tests"])
         fails = make_cases(f["--scripts"], f["--expected"], f["--cli"], f["--solidcraft"], f["--tests"])
+    elif len(argv) > 1 and argv[1] == "memory":
+        f = flags(argv[2:], ["--scripts", "--solidcraft", "--tests", "--steps"])
+        fails = make_memory_cases(f["--scripts"], f["--solidcraft"], f["--tests"], f["--steps"])
+    elif len(argv) > 1 and argv[1] == "usage":
+        f = flags(argv[2:], ["--out", "--package"])
+        fails = check_usage(usages(f["--out"]), manifest_memory(f["--package"]))
     elif len(argv) > 1 and argv[1] == "install":
         f = flags(argv[2:], ["--zip", "--design", "--case", "--solidcraft", "--scratch"])
         fails = install(f["--zip"], f["--design"], f["--case"], f["--solidcraft"], f["--scratch"])
+    elif len(argv) > 1 and argv[1] == "sequences":
+        f = flags(argv[2:], ["--zip", "--sequences", "--designs", "--solidcraft", "--scratch"])
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import plugin_sequences
+        fails = plugin_sequences.sequences(f["--zip"], f["--sequences"], f["--designs"], f["--solidcraft"], f["--scratch"])
     else:
         print(__doc__, file=sys.stderr)
         return 2

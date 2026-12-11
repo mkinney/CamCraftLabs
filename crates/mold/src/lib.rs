@@ -9,7 +9,8 @@
 //! (CamCraftLabs#233) is in `fit`; the two-plate mold as a SolidCraft command script
 //! (CamCraftLabs#234) in `make` and `make_script`; gravity casting (CamCraftLabs#235) in
 //! `cast` (the CAST-* part checks), `cast_feed` (the feed system's sizes), `cast_make` (the
-//! mold) and `cast_findings` (the feed and melt checks of the mold).
+//! mold) and `cast_findings` (the feed and melt checks of the mold); the page and its pictures
+//! (CamCraftLabs#237) in `page`, `picture` and `render_cli`.
 
 pub mod bosses;
 pub mod cast;
@@ -35,6 +36,9 @@ pub mod make_script;
 pub mod material;
 pub mod mcp;
 pub mod mesh;
+pub mod page;
+pub mod picture;
+pub mod render_cli;
 pub mod ribs;
 pub mod rules;
 pub mod sample;

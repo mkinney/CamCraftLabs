@@ -225,7 +225,7 @@ pub fn melt(
     let (cap_mm3, how) = match crucible {
         None => {
             out.push(finding(rules, "CAST-MELT", Some(Severity::Note), format!(
-                "the pour is {pour} (casting, sprue, well, runners, ingates and risers; the basin is not counted); no crucible was given, so check that yours holds it"
+                "the pour is {pour} (casting, sprue, well, runners, ingates, risers and the full basin); no crucible was given, so check that yours holds it"
             ), None, at));
             return Ok(out);
         }

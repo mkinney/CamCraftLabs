@@ -50,10 +50,12 @@ def score_part(page: str) -> str:
 
 class PartListTests(unittest.TestCase):
     def test_the_parts_are_the_designs(self):
-        # Ten when #256 was written; slot_plate (CamCraftLabs#264) made it eleven.
+        # Ten when #256 was written; slot_plate (CamCraftLabs#264) made it eleven, and the three
+        # B-spline parts (CamCraftLabs#258) fourteen.
         self.assertEqual(sorted(NAMES), mx.design_names())
-        self.assertEqual(len(NAMES), 11)
-        self.assertIn("slot_plate", NAMES)
+        self.assertEqual(len(NAMES), 14)
+        for n in ("slot_plate", "loft_boss", "loft_overhang", "spline_logo"):
+            self.assertIn(n, NAMES)
 
     def test_the_page_and_docs_give_no_fixed_part_count(self):
         # A fixed count went stale when a design was added; the index counts its rows.

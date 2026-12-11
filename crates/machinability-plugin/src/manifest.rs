@@ -98,11 +98,17 @@ fn named(name: &str, mut schema: Value) -> Result<Value, String> {
     schema["description"] = json!(text);
     Ok(schema)
 }
-/// Budgets of one run. Fuel and memory are at SolidCraft's default ceilings (100,000,000,000
-/// fuel, 128 MiB), so installing asks for no more than a plugin gets anyway; `rate` is a job,
-/// so it may run up to SolidCraft's fixed ten minutes.
+
+/// Budgets of one run. Fuel is at SolidCraft's default ceiling (100,000,000,000), so installing
+/// asks for no more fuel than a plugin gets anyway; `rate` is a job, so it may run up to
+/// SolidCraft's fixed ten minutes.
 pub const FUEL: u64 = 100_000_000_000;
-pub const MEMORY_MIB: u64 = 128;
+/// Memory, above SolidCraft's default ceiling of 128 MiB, which the demo part of
+/// CamCraftLabs#267 crossed (CamCraftLabs#315). CI measures the demo part and a part of
+/// about 500 faces (`plugin_ci.py usage` fails when a peak passes half of this); the reason
+/// for this value is in docs/decisions/315-plugin-memory.md. Install shows the request and
+/// the user approves it.
+pub const MEMORY_MIB: u64 = 512;
 
 fn event_schema() -> Value {
     json!({"type": "object", "additionalProperties": true, "properties": {}})
