@@ -1,21 +1,55 @@
-//! The public plugin repository's files (release/solidcraft-machinability):
+//! The public plugin repositories' files (release/solidcraft-machinability,
+//! CamCraftLabs#222, and release/solidcraft-moldability, CamCraftLabs#371):
 //! one repository name and plugin id everywhere, the release workflow keeps
 //! its gates (plugin test before publishing, version from the tag, the
 //! published release checked), and the repository holds only what the owner
-//! allowed (CamCraftLabs#222). Original tests.
+//! allowed. Each test runs on both. Original tests.
 
+use std::cell::Cell;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-const PLUGIN_REPO: &str = "mkinney/solidcraft-machinability";
-const PLUGIN_ID: &str = "machinability";
+/// Each plugin: its release folder, its repository and its id.
+const PLUGINS: [(&str, &str, &str); 2] = [
+    (
+        "solidcraft-machinability",
+        "mkinney/solidcraft-machinability",
+        "machinability",
+    ),
+    (
+        "solidcraft-moldability",
+        "mkinney/solidcraft-moldability",
+        "moldability",
+    ),
+];
+
+thread_local! {
+    /// The plugin the helpers below read, set by [`each`].
+    static AT: Cell<usize> = const { Cell::new(0) };
+}
+
+/// Runs `test` once for each plugin, with its repository and id.
+fn each(test: impl Fn(&str, &str)) {
+    for (k, (_, repo, id)) in PLUGINS.iter().enumerate() {
+        AT.with(|a| a.set(k));
+        test(repo, id);
+    }
+}
 
 fn release_dir() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../release/solidcraft-machinability")
+    let dir = PLUGINS[AT.with(Cell::get)].0;
+    Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../../release/{dir}"))
 }
 
 fn read(rel: &str) -> String {
     let path = release_dir().join(rel);
+    fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+}
+
+fn read_root(rel: &str) -> String {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../..")
+        .join(rel);
     fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
 }
 
@@ -37,50 +71,88 @@ fn files(dir: &Path, rel: &str, out: &mut Vec<String>) {
 
 #[test]
 fn the_repository_holds_only_the_release_files() {
-    let mut list = Vec::new();
-    files(&release_dir().join("repo"), "", &mut list);
-    list.sort();
-    // LICENSE is added from this repository's own by make-repo.sh.
-    assert_eq!(
-        list,
-        [
-            ".github/workflows/release.yml",
-            "CHANGELOG.md",
-            "README.md",
-            "ci/install-tools.sh",
-            "source.toml",
-        ]
-    );
-    let make = read("make-repo.sh");
-    assert!(make.contains(r#"cp "$root/LICENSE" "$out/LICENSE""#));
-    let license = fs::read_to_string(release_dir().join("../../LICENSE")).unwrap();
-    assert!(license.contains("Apache License") && license.contains("Version 2.0"));
+    each(|_, _| {
+        let mut list = Vec::new();
+        files(&release_dir().join("repo"), "", &mut list);
+        list.sort();
+        // LICENSE is added from this repository's own by make-repo.sh.
+        assert_eq!(
+            list,
+            [
+                ".github/workflows/release.yml",
+                "CHANGELOG.md",
+                "README.md",
+                "ci/install-tools.sh",
+                "source.toml",
+            ]
+        );
+        let make = read("make-repo.sh");
+        assert!(make.contains(r#"cp "$root/LICENSE" "$out/LICENSE""#));
+        let license = fs::read_to_string(release_dir().join("../../LICENSE")).unwrap();
+        assert!(license.contains("Apache License") && license.contains("Version 2.0"));
+    });
 }
 
 #[test]
 fn one_name_and_id_everywhere() {
-    let readme = read("repo/README.md");
-    assert!(readme.contains(&format!("paste `{PLUGIN_REPO}`")));
-    assert!(readme.contains(&format!("`{PLUGIN_ID}-<version>.zip`")));
-    let build = read("build-package.sh");
-    assert!(build.contains(&format!(r#""id": "{PLUGIN_ID}""#)));
-    assert!(build.contains(&format!(r#""updates": {{"github": "{PLUGIN_REPO}"}}"#)));
-    let dry = read("dry_run.py");
-    assert!(dry.contains(&format!(r#"PLUGIN_ID = "{PLUGIN_ID}""#)));
-    let publish = read("publish.py");
-    assert!(publish.contains(&format!(r#"PLUGIN_REPO = "{PLUGIN_REPO}""#)));
-    assert!(publish.contains("PLUGIN_ID = dry_run.PLUGIN_ID"));
-    // The source repository is this one.
-    let source = read("repo/source.toml");
-    let this = env!("CARGO_PKG_REPOSITORY").trim_start_matches("https://github.com/");
-    assert!(
-        source.contains(&format!(r#"repository = "{this}""#)),
-        "{source}"
-    );
+    each(|repo, id| {
+        let readme = read("repo/README.md");
+        assert!(readme.contains(&format!("paste `{repo}`")), "{repo}");
+        assert!(readme.contains(&format!("`{id}-<version>.zip`")), "{repo}");
+        let build = read("build-package.sh");
+        assert!(build.contains(&format!(r#""id": "{id}""#)), "{repo}");
+        assert!(
+            build.contains(&format!(r#""updates": {{"github": "{repo}"}}"#)),
+            "{repo}"
+        );
+        assert!(build.contains(&format!("crates/{id}-plugin")), "{repo}");
+        // The plugin crate's manifest names the same id and repository.
+        let manifest = read_root(&format!("crates/{id}-plugin/src/manifest.rs"));
+        assert!(
+            manifest.contains(&format!(r#"ID: &str = "{id}";"#)),
+            "{repo}"
+        );
+        assert!(
+            manifest.contains(&format!(r#"UPDATES_REPO: &str = "{repo}";"#)),
+            "{repo}"
+        );
+        // The release workflow builds this plugin.
+        let wf = read("repo/.github/workflows/release.yml");
+        let dir = release_dir();
+        let name = dir.file_name().unwrap().to_str().unwrap();
+        assert!(
+            wf.contains(&format!("sh src/release/{name}/build-package.sh")),
+            "{repo}"
+        );
+        // publish.py (kept in the machinability folder) releases each plugin by name, from
+        // the table of plugins.py; its default is the dry run's id, machinability.
+        let table = read_root("release/solidcraft-machinability/plugins.py");
+        assert!(
+            table.contains(&format!(r#""{id}": ("release/{name}", "{repo}", "{id}","#)),
+            "{repo}"
+        );
+        let publish = read_root("release/solidcraft-machinability/publish.py");
+        assert!(publish.contains(
+            "REL, PLUGIN_REPO, PLUGIN_ID, DESCRIPTION = plugins.PLUGINS[dry_run.PLUGIN_ID]"
+        ));
+        let dry = read_root("release/solidcraft-machinability/dry_run.py");
+        assert!(dry.contains(r#"PLUGIN_ID = "machinability""#));
+        // The source repository is this one.
+        let source = read("repo/source.toml");
+        let this = env!("CARGO_PKG_REPOSITORY").trim_start_matches("https://github.com/");
+        assert!(
+            source.contains(&format!(r#"repository = "{this}""#)),
+            "{source}"
+        );
+    });
 }
 
 #[test]
 fn the_workflow_tests_before_it_publishes() {
+    each(|_, _| workflow_tests_before_it_publishes());
+}
+
+fn workflow_tests_before_it_publishes() {
     let whole = read("repo/.github/workflows/release.yml");
     // The steps, not the header comment that describes them.
     let wf = &whole[whole.find("\njobs:\n").expect("jobs:")..];
@@ -156,6 +228,22 @@ fn the_workflow_tests_before_it_publishes() {
 
 #[test]
 fn the_tools_are_pinned_with_their_digests() {
+    each(|_, _| tools_are_pinned_with_their_digests());
+    // Both releases are tested with the same SolidCraft and wasm-tools.
+    let pins = |dir: &str| -> Vec<String> {
+        read_root(&format!("release/{dir}/repo/ci/install-tools.sh"))
+            .lines()
+            .filter(|l| l.contains("_VERSION=") || l.contains("_SHA256="))
+            .map(String::from)
+            .collect()
+    };
+    assert_eq!(
+        pins("solidcraft-machinability"),
+        pins("solidcraft-moldability")
+    );
+}
+
+fn tools_are_pinned_with_their_digests() {
     let script = read("repo/ci/install-tools.sh");
     let value = |key: &str| {
         script
@@ -184,9 +272,70 @@ fn the_tools_are_pinned_with_their_digests() {
 
 #[test]
 fn the_changelog_rules_are_the_tools_rules() {
-    let log = read("repo/CHANGELOG.md");
-    assert!(log.contains("## [Unreleased]"));
-    // No release section yet: a tag now would be refused for want of notes.
-    let v = plugin_release::version::Version::parse("1.0.0").unwrap();
-    assert!(plugin_release::changelog::notes(&log, v).is_err());
+    each(|_, _| {
+        let log = read("repo/CHANGELOG.md");
+        assert!(log.contains("## [Unreleased]"));
+        // No release section yet: a tag now would be refused for want of notes.
+        for v in ["0.1.0", "1.0.0"] {
+            let v = plugin_release::version::Version::parse(v).unwrap();
+            assert!(plugin_release::changelog::notes(&log, v).is_err());
+        }
+    });
+}
+
+#[test]
+fn the_moldability_readme_has_what_the_issue_asks() {
+    // CamCraftLabs#371: install steps, what each check means, limits, and an About section.
+    AT.with(|a| a.set(1));
+    let readme = read("repo/README.md");
+    for heading in [
+        "## Install",
+        "## Use it",
+        "## What each check means",
+        "## Limits",
+        "## About",
+    ] {
+        assert!(readme.contains(&format!("\n{heading}\n")), "{heading}");
+    }
+    assert!(readme.contains("**Preferences > Plugins**"));
+    assert!(readme.contains("**Install from GitHub**"));
+    // Every rule the injection check fires, and every CAST-* part rule, is explained.
+    for rule in mold_part_rules() {
+        assert!(readme.contains(&format!("`{rule}`")), "{rule}");
+    }
+    for name in [
+        "github.com/NeoTech/Camcraft",
+        "NeoTech",
+        "solidcraft.io",
+        "Tangency",
+        "independent",
+        "no web version",
+    ] {
+        assert!(readme.contains(name), "{name}");
+    }
+    // Checks only: the mold maker is another author's plugin.
+    assert!(readme.contains("It only checks the part. It does not make a mold"));
+}
+
+/// The rules the part checks can fire, from the mold crate's sources: the ten MOLD-* rules of
+/// docs/mold.md's table and the CAST-* part rules of `cast::PART_RULES`.
+fn mold_part_rules() -> Vec<String> {
+    let guide = read_root("docs/mold.md");
+    let mut rules: Vec<String> = guide
+        .lines()
+        .filter_map(|l| l.strip_prefix("| `MOLD-"))
+        .filter_map(|l| l.split('`').next())
+        .map(|r| format!("MOLD-{r}"))
+        .collect();
+    let cast = read_root("crates/mold/src/cast.rs");
+    let at = cast.find("pub const PART_RULES").expect("PART_RULES");
+    let end = at + cast[at..].find("];").expect("end");
+    rules.extend(
+        cast[at..end]
+            .split('"')
+            .filter(|s| s.starts_with("CAST-"))
+            .map(String::from),
+    );
+    assert!(rules.len() >= 20, "{rules:?}");
+    rules
 }

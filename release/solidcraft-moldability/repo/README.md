@@ -1,0 +1,139 @@
+# Moldability for SolidCraft
+
+A SolidCraft plugin that checks whether the open design can be molded, and where not: draft,
+undercuts, wall thickness, corners, ribs and bosses for injection molding, and the part checks of
+gravity casting. Each finding is a row in the docked **Moldability** panel; click it and SolidCraft
+selects its faces. It runs inside SolidCraft's plugin sandbox, needs no account and sends nothing
+over the network.
+
+It only checks the part. It does not make a mold (parting surface, core and cavity, sprue, runners):
+that is for a mold-maker plugin.
+
+This repository holds only the release: the workflow that builds the plugin from
+[CamCraftLabs](https://github.com/mkinney/CamCraftLabs) at the commit named in `source.toml`, tests
+it with SolidCraft headless and publishes it, plus this README, the changelog and the license. The
+code (`crates/moldability-plugin`, with the checks in `crates/mold`), its issues and its guide are in
+CamCraftLabs.
+
+## Install
+
+You need SolidCraft 0.49 or later (the release names its own minimum in `plugin.json`; it is built
+and tested with SolidCraft 0.60.2).
+
+1. In SolidCraft open **Preferences > Plugins**.
+2. Choose **Install from GitHub** and paste `mkinney/solidcraft-moldability`.
+   To pin a version, paste `mkinney/solidcraft-moldability@v0.1.0`.
+3. Review the package. SolidCraft downloads the release's one `.zip`, checks it against the
+   SHA-256 that GitHub lists for it, and shows what the plugin asks for: the `file` command group
+   (to export the design to STEP), one folder, `work-folder-for-step-export`, with read and write
+   access, and its fuel and memory. For the folder, choose an empty folder of your own, for example
+   `Documents/SolidCraft/moldability-work`.
+4. Choose **Install**. The **Moldability** button appears on the **Inspect** tab of the ribbon; no
+   restart.
+
+Or download `moldability-<version>.zip` from the
+[latest release](https://github.com/mkinney/solidcraft-moldability/releases/latest) (do not unzip
+it) and use **Install plugin…** on the same page.
+
+## Use it
+
+1. Open a design with a solid body.
+2. Click **Moldability** on the **Inspect** tab. The dialog asks for the process (injection molding,
+   or a gravity casting process), the material, the pull direction (the way the moving half leaves
+   the part), the height of the parting plane (-1: the lowest point of the part along the pull) and
+   an optional texture depth. The defaults are the command-line tool's: injection, PP, pull +Z.
+3. The **Moldability** panel opens: the process, material, pull and parting plane, the nominal wall,
+   the count of findings, then each finding, most serious first: what is wrong, where (the faces),
+   and the first fix.
+4. Click a finding: SolidCraft selects and frames its faces.
+5. **Check again** checks with the same settings; **Settings** opens the dialog again.
+
+When a check cannot run (an empty design, a refused folder, a design too large), the panel says
+what went wrong and what to do.
+
+## What each check means
+
+Injection molding (the limits and their sources are in CamCraftLabs' `data/mold/rules.json` and
+`materials.json`):
+
+| Rule | Finding | When it fires |
+|---|---|---|
+| `MOLD-DRAFT` | Face without enough draft | A face along the pull has less draft than the limit (outside faces 0.5 degree, inside faces 1.0 degree): it drags on the steel as the part comes out. The fix offers a `solid.draft` step |
+| `MOLD-DRAFT-TEXTURE` | Textured face without extra draft | As MOLD-DRAFT, on textured faces, with 1.5 degree more per 0.025 mm of texture depth |
+| `MOLD-UNDERCUT` | Face that the pull cannot release | Part of the part is held: the mold would have to pass through it on the way out. It needs a side action, or a change to the part |
+| `MOLD-STRIP` | Undercut that must be stripped off | A small undercut, below the material's strip limit, that can be pushed off the core |
+| `MOLD-WALL` | Wall outside the material's range | The nominal wall is outside the material's wall range, or faces are thinner than its minimum |
+| `MOLD-WALL-UNIFORM` | Abrupt change of wall thickness | The wall steps from one thickness to another faster than 3 : 1 |
+| `MOLD-THICK` | Thick section | A section much thicker than the nominal wall: a sink and void risk |
+| `MOLD-CORNER` | Sharp inside corner | A sharp inside corner, or an inside radius below 0.5 x the nominal wall (at least 0.8 mm) |
+| `MOLD-RIB` | Rib out of proportion | A rib thicker than 0.6 x the wall, or taller than 5 x the wall |
+| `MOLD-BOSS` | Boss that will sink or crack | A boss whose wall, from its outside to its core hole, is thicker than 0.6 x the wall |
+
+Gravity casting (process `gravity-permanent`, `zamak-gravity`, `gravity-sand` or `gravity-plaster`,
+with a metal the process takes): `CAST-DRAFT` (permanent-mold face without enough draft),
+`CAST-DRAFT-SAND` (sand pattern without draft), `CAST-CORED-HOLE` (cored hole too small or without
+draft), `CAST-WALL` (cast wall too thin), `CAST-FILLET` (sharp corner in a casting mold),
+`CAST-RISER` (thick section without a feeder), `CAST-SHRINK` (pattern and mold scaled by the metal's
+shrinkage), `CAST-MACHINING` (no machining stock), `CAST-COAT` (mold coating) and `CAST-DRY` (wet
+mold or tool), plus `MOLD-UNDERCUT`.
+
+## Limits
+
+- One flat parting plane, square to the pull. Side actions and stepped parting lines are not
+  modelled.
+- The pull is one of the six axes in the dialog; another direction is a `mold check --pull x,y,z`
+  with the command-line tool.
+- Thickness and draft come from points sampled on the surface: a face smaller than the spacing can
+  be missed.
+- Rib spacing is not checked. A boss merged with a wall or rib is not found as a boss; it can show
+  as `MOLD-THICK`.
+- The panel does not notice a change to the design: press **Check again** after an edit.
+- The design is read through a STEP export to the approved folder (`moldability-plugin.step`); a
+  very large design is refused with a message and can be checked with the command-line tool.
+- The fix of each finding is advice. The plugin changes nothing in the design.
+
+## Updates
+
+The plugin names this repository in `updates.github`. SolidCraft checks it at start and once a day
+(unless you turned update checks off) and shows **Update to x.y.z** on the plugin's card in
+**Preferences > Plugins** when a newer stable release is out. The update shows the same review
+screen as an install. **Remove** on the same card removes the plugin.
+
+## About
+
+Moldability is part of the CamCraft Labs work around [CamCraft](https://github.com/NeoTech/Camcraft),
+the open-source CAM program. Thanks to Andreas Pettersson ([NeoTech](https://github.com/NeoTech)),
+CamCraft's creator and maintainer.
+
+The plugin runs in [SolidCraft](https://solidcraft.io/)
+([GitHub: tangency-labs/solidcraft](https://github.com/tangency-labs/solidcraft)), the CAD program.
+This plugin is independent: it is not made, reviewed or endorsed by SolidCraft's makers, Tangency
+Labs.
+
+There is no web version of the mold checks yet; outside SolidCraft they run as the `mold check`
+command-line tool and MCP server of CamCraftLabs (`crates/mold`, guide in `docs/mold.md`).
+
+## Releasing (maintainers)
+
+Each change to this repository's files is made in CamCraftLabs (`release/solidcraft-moldability/`)
+and reviewed there like any CamCraftLabs pull request; nothing is pushed to `main` here by hand.
+
+1. In CamCraftLabs, merge the change that sets the new `version` in the plugin's `plugin.json`.
+2. From that merge commit, run CamCraftLabs'
+   `python3 -I release/solidcraft-machinability/publish.py --plugin moldability --commit <merge commit> --tag vx.y.z --notes notes.md`
+   (checks and prepares, pushes nothing), then the same with `--go`. It sets `commit` in
+   `source.toml`, adds the `## [x.y.z]` section to `CHANGELOG.md`, pushes the reviewed files and
+   the tag `vx.y.z` on a commit of this repository's `main`.
+3. The release workflow refuses a tag on any other commit, a `source.toml` that names a repository
+   other than CamCraftLabs, a tag that is not newer than every published release, a tag that
+   is not the manifest's version, a commit that is not on CamCraftLabs main, a changelog without
+   the section, and any failing plugin test case; it publishes nothing then. It uploads the tested
+   zip, `moldability-<version>.zip`, to a draft release, checks the draft as SolidCraft reads it,
+   and only then publishes it as the latest release.
+
+A manual run of the workflow (Actions > release > Run workflow, with a tag) builds and tests the
+same way and publishes nothing.
+
+## License
+
+Apache-2.0, the same as CamCraftLabs. See `LICENSE`.

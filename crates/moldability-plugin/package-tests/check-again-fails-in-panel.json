@@ -1,0 +1,8 @@
+{
+  "entry": "check",
+  "description": "Check again in the panel on an empty design: the check fails, the call ends without error so that SolidCraft keeps the panel's text, and the reply has the problem and what to do that the panel shows (as the machinability plugin, CamCraftLabs#315).",
+  "params": {"panel": "moldability", "event": "press", "path": "check", "row": null, "value": null},
+  "expect": {
+    "reply": {"result": {"checked": false, "error": "The design has no body to check.", "what_to_do": "Open a design with a solid body, then press Check again."}}
+  }
+}

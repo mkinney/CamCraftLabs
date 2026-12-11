@@ -1,0 +1,9 @@
+{
+  "entry": "check",
+  "description": "The open box with a window in one side (data/mold/expected.json `undercut`): the undercut, most serious first, then draft and corners.",
+  "design": "undercut.sc",
+  "params": {},
+  "expect": {
+    "reply": {"result": {"finding_count": 5, "rules": {"MOLD-UNDERCUT": 1, "MOLD-DRAFT": 2, "MOLD-CORNER": 2}}}
+  }
+}

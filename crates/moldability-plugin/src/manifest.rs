@@ -1,0 +1,120 @@
+//! The plugin's manifest, `plugin.json`, made from the same definitions as the code (the dialog
+//! in options.rs, the panel in report.rs), so the two cannot drift. Provenance: the fields are
+//! SolidCraft's manifest as its `docs/plugins.md` and plugin guide describe it (v0.60.2), laid
+//! out as the machinability plugin's (CamCraftLabs#220).
+
+use crate::{STEP_FILE, WORK_GRANT, options, report};
+use serde_json::{Value, json};
+
+/// The plugin's id: its folder name and the prefix of its commands (`moldability.check`).
+pub const ID: &str = "moldability";
+/// The plugin's name (CamCraftLabs#371: "Moldability", so it does not collide with another
+/// author's mold-maker plugin).
+pub const NAME: &str = "Moldability";
+/// The repository its releases come from (CamCraftLabs#371).
+pub const UPDATES_REPO: &str = "mkinney/solidcraft-moldability";
+/// The SolidCraft release the plugin is built and tested against (wit/plugin.wit, CI).
+pub const MIN_HOST_VERSION: &str = "0.60.2";
+/// The SolidCraft commands the plugin calls; nothing else is allowed to it. None changes the
+/// design: `select.set` and `view.fit` only select and frame the faces of a clicked finding
+/// (SolidCraft applies a run's last `view.fit` after the run, its `docs/plugins.md`, "View
+/// commands"). `file.export_step` is in the `file` command group, the only group asked for.
+pub const COMMANDS: [&str; 5] = [
+    "inspect.measure",
+    "file.export_step",
+    "model.faces",
+    "select.set",
+    "view.fit",
+];
+/// The summary of the install dialog and the plugin's card. SolidCraft 0.60.2 takes at most 240
+/// printable characters on one line (`craft-plugin` `validate`).
+pub const DESCRIPTION: &str = "Checks whether the open design can be molded: draft, undercuts, wall thickness, corners, ribs and bosses, each finding on its faces. Checks only; it makes no mold. Runs on your computer; no network access.";
+/// The ribbon tab of the Check button: a Design tab that SolidCraft 0.60.2's `docs/plugins.md`
+/// lists ("Menu and ribbon entries"), the machinability plugin's.
+pub const RIBBON_TAB: &str = "Inspect";
+/// The ribbon button's short label.
+pub const RIBBON_LABEL: &str = "Moldability";
+/// Each entry's human name and what it does, in manifest order. The name is the schema `title`
+/// (the Plugins-menu row and the dialog title); the text is the schema `description`, which
+/// agents read in `plugin.tools`. "Panel only" entries are the ones only the panel calls.
+pub const ENTRIES: [(&str, &str, &str); 3] = [
+    (
+        "check",
+        "Check moldability",
+        "Checks whether the open design can be molded (draft, undercuts, walls, corners, ribs, bosses) and shows the findings in the Moldability panel.",
+    ),
+    (
+        "show",
+        "Show a finding",
+        "Panel only: selects and frames the faces of the clicked finding.",
+    ),
+    (
+        "settings",
+        "Settings",
+        "Panel only: opens the check settings (process, material, pull, parting plane, texture).",
+    ),
+];
+/// Budgets of one run, the machinability plugin's: fuel at SolidCraft's default ceiling, and
+/// memory above SolidCraft's default 128 MiB for the STEP reader on larger designs
+/// (docs/decisions/315-plugin-memory.md). `check` is a job, so it may run up to SolidCraft's
+/// fixed ten minutes.
+pub const FUEL: u64 = 100_000_000_000;
+pub const MEMORY_MIB: u64 = 512;
+
+/// The name and text of entry `name` in [`ENTRIES`].
+pub fn entry_text(name: &str) -> Option<(&'static str, &'static str)> {
+    ENTRIES
+        .iter()
+        .find(|(n, _, _)| *n == name)
+        .map(|(_, title, text)| (*title, *text))
+}
+
+fn named(name: &str, mut schema: Value) -> Result<Value, String> {
+    let (title, text) = entry_text(name).ok_or_else(|| format!("entry `{name}` has no name"))?;
+    schema["title"] = json!(title);
+    schema["description"] = json!(text);
+    Ok(schema)
+}
+
+fn event_schema() -> Value {
+    json!({"type": "object", "additionalProperties": true, "properties": {}})
+}
+
+/// The whole manifest of version `version`.
+pub fn manifest(version: &str) -> Result<Value, String> {
+    let entries = vec![
+        // No entry `label`: SolidCraft 0.60.2's `plugin check` allows one only on an import or
+        // export entry; the ribbon slot's label names the button.
+        json!({"name": "check", "effect": "edit", "job": true,
+         "input_schema": named("check", options::check_schema()?)?,
+         "slots": [{"kind": "ribbon", "name": RIBBON_TAB, "label": RIBBON_LABEL}]}),
+        json!({"name": "show", "effect": "edit", "input_schema": named("show", event_schema())?}),
+        json!({"name": "settings", "effect": "read",
+         "input_schema": named("settings", event_schema())?}),
+    ];
+    Ok(json!({
+        "id": ID,
+        "name": NAME,
+        "version": version,
+        "description": DESCRIPTION,
+        "min_host_version": MIN_HOST_VERSION,
+        "updates": {"github": UPDATES_REPO},
+        "capabilities": ["commands@0.2", "ui@0.1", "user-storage@0.1", "design@0.1", "forms@0.1"],
+        "runtime": {
+            "module": format!("{ID}.wasm"),
+            "commands": COMMANDS,
+            "entries": entries,
+            "permissions": {
+                "command_groups": ["file"],
+                "files": [{"name": WORK_GRANT, "read": true, "write": true}]
+            },
+            "ui": report::panel_declarations(),
+            "limits": {"fuel": FUEL, "memory_mib": MEMORY_MIB, "deadline_ms": 30000, "stack_kib": 1024}
+        }
+    }))
+}
+
+/// The file the design is exported to, for the guide and the tests.
+pub fn step_file() -> String {
+    format!("{WORK_GRANT}/{STEP_FILE}")
+}
