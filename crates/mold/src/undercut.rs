@@ -37,17 +37,15 @@ const ALONG: f64 = 1e-3;
 /// The most hits on a sample's own face that a ray steps past before it gives up and counts the
 /// sample as held.
 const OWN_HITS: usize = 16;
-/// A hit closer than this (mm) to the start of a ray from a face that runs along the pull is the
-/// edge that face shares with the next one (a sample on the rim of a hole meets the cap's
-/// triangles where the two meshes do not quite meet), not material above it. A real overhang
-/// still holds the samples farther from that edge.
-const EDGE: f64 = 0.01;
 
 /// True when face `f` is a plane or a cylinder that runs along `out` (a plane with `out` in it,
 /// a cylinder whose axis is `out`): a line along `out` through any of its points stays on it,
-/// so the true face can never hold its own points. A ray from one of its samples can still meet
-/// the face's own triangles where a coarse mesh twists between its edges (a small hole that a
-/// reader cuts into few, skewed triangles), and that hit is the mesh, not the part.
+/// so the true face can never hold its own points, and its normal is square to `out`. A ray
+/// from one of its samples can still meet the face's own triangles where a coarse mesh twists
+/// between its edges (a small hole that a reader cuts into few, skewed triangles), and that hit
+/// is the mesh, not the part. A triangle of such a face can also lie flat across its rim (three
+/// points of the same boundary circle), so its normal faces against the way out; that too is
+/// the mesh, not the part.
 fn runs_along(f: &machinability::brep::Face, out: V) -> bool {
     match f.kind.as_str() {
         "plane" => dot(f.normal, out).abs() < ALONG,
@@ -60,8 +58,7 @@ fn runs_along(f: &machinability::brep::Face, out: V) -> bool {
 }
 
 /// True when the ray from `o` along `out` meets the part, not counting the triangles of face
-/// `own` (when there is one) or any hit within [`EDGE`] of `o`: the ray steps past those and
-/// looks on.
+/// `own` (when there is one): the ray steps past those and looks on.
 fn blocked_by_other(mesh: &Mesh, o: V, out: V, own: Option<usize>) -> bool {
     let Some(own) = own else {
         return mesh.blocked(o, out);
@@ -70,10 +67,7 @@ fn blocked_by_other(mesh: &Mesh, o: V, out: V, own: Option<usize>) -> bool {
     for _ in 0..OWN_HITS {
         match mesh.hit(from, out) {
             None => return false,
-            Some((t, i))
-                if mesh.tris.get(i).is_some_and(|tri| tri.face == own)
-                    || len(sub(add(from, scale(out, t)), o)) < EDGE =>
-            {
+            Some((t, i)) if mesh.tris.get(i).is_some_and(|tri| tri.face == own) => {
                 from = add(from, scale(out, t + 1e-6));
             }
             Some(_) => return true,
@@ -82,8 +76,15 @@ fn blocked_by_other(mesh: &Mesh, o: V, out: V, own: Option<usize>) -> bool {
     true
 }
 
-/// For each sample: true when the mold cannot leave it along its way out. A sample of a plane or
-/// cylinder that runs along its way out is held only by other faces ([`runs_along`]).
+/// True when the mold cannot leave the sample at `p` (mesh normal `n`) along `out`. `own` is the
+/// sample's face when that face runs along `out` ([`runs_along`]): then only other faces hold
+/// it, and its mesh normal does not (the true normal is square to `out`).
+fn held_at(mesh: &Mesh, p: V, n: V, out: V, own: Option<usize>) -> bool {
+    (own.is_none() && dot(n, out) < -FACING)
+        || blocked_by_other(mesh, add(p, scale(n, 1e-3)), out, own)
+}
+
+/// For each sample: true when the mold cannot leave it along its way out ([`held_at`]).
 pub fn held(brep: &Brep, mesh: &Mesh, field: &Field, pull: V, parting: f64) -> Vec<bool> {
     field
         .samples
@@ -95,8 +96,7 @@ pub fn held(brep: &Brep, mesh: &Mesh, field: &Field, pull: V, parting: f64) -> V
                 .get(sm.face)
                 .filter(|f| runs_along(f, out))
                 .map(|_| sm.face);
-            dot(sm.n, out) < -FACING
-                || blocked_by_other(mesh, add(sm.p, scale(sm.n, 1e-3)), out, own)
+            held_at(mesh, sm.p, sm.n, out, own)
         })
         .collect()
 }
@@ -266,21 +266,24 @@ mod tests {
 
     const UP: V = [0.0, 0.0, 1.0];
 
+    const DOWN: V = [0.0, 0.0, -1.0];
+
     #[test]
-    fn a_hit_on_the_shared_edge_does_not_hold_a_wall_along_the_pull() {
-        // The rim of a hole: the cap's triangles start 0.5 µm above the wall's sample.
-        let m = mesh(vec![cap(0.0005, 2)]);
-        assert!(!blocked_by_other(&m, [0.0; 3], UP, Some(1)));
-        // Any other face (not along the pull) keeps every hit.
-        assert!(blocked_by_other(&m, [0.0; 3], UP, None));
+    fn a_flat_rim_triangle_does_not_hold_a_wall_along_the_pull() {
+        // A triangle of the hole's own face laid flat across its rim: its normal faces down,
+        // against the way out, and the ray from below meets only that same triangle.
+        let m = mesh(vec![cap(0.0, 1)]);
+        assert!(!held_at(&m, [0.0; 3], DOWN, UP, Some(1)));
+        // A face that does not run along the pull keeps the normal test.
+        assert!(held_at(&m, [0.0; 3], DOWN, UP, None));
     }
 
     #[test]
     fn a_real_overhang_still_holds_a_wall_along_the_pull() {
-        let m = mesh(vec![cap(0.0005, 2), cap(1.0, 3)]);
-        assert!(blocked_by_other(&m, [0.0; 3], UP, Some(1)));
-        let far = mesh(vec![cap(0.5, 2)]);
-        assert!(blocked_by_other(&far, [0.0; 3], UP, Some(1)));
+        let m = mesh(vec![cap(0.0, 1), cap(1.0, 3)]);
+        assert!(held_at(&m, [0.0; 3], DOWN, UP, Some(1)));
+        let near = mesh(vec![cap(0.0005, 2)]);
+        assert!(blocked_by_other(&near, [0.0; 3], UP, Some(1)));
     }
 
     #[test]

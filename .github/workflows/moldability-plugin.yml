@@ -69,6 +69,15 @@ jobs:
         run: |
           ruby -ryaml -e 'w = YAML.load_file(ARGV[0]); j = w.fetch("jobs"); raise "jobs: #{j.keys}" unless j.keys == %w[build release]; puts "release.yml: #{j.map { |k, v| "#{k} #{v.fetch("steps").size} steps" }.join(", ")}"' \
             "$RUNNER_TEMP/plugin-repo/.github/workflows/release.yml"
+      - name: Every mold test part as this SolidCraft exports it, through the plugin's check path
+        run: |
+          steps=target/moldability-plugin/out/step
+          mkdir -p "$steps"
+          for f in tools/mold-parts/*.json; do
+            solidcraft-cli run "$f" --out "$steps/$(basename "$f" .json).step" --quiet
+          done
+          MOLD_PARTS_STEP_DIR="$PWD/$steps" cargo test -p moldability-plugin --test parts \
+            every_part_as_solidcraft_exports_it_gives_its_expected_findings
       - name: Build the plugin package as the release workflow does (build-package.sh)
         run: sh release/solidcraft-moldability/build-package.sh "$PKG"
       - name: SolidCraft checks the package

@@ -1,8 +1,11 @@
 //! The plugin's check path (STEP text read by the web page's reader, then the mold checks) gives
-//! the findings of data/mold/expected.json on every mold test part as SolidCraft exports it
-//! (data/mold/solidcraft/<part>.step), and the same findings as the CLI's path (the
-//! OpenCascade reader's `<part>.brep.json`). The same check through SolidCraft headless runs in
-//! CI (.github/workflows/moldability-plugin.yml) with the package's test cases.
+//! the findings of data/mold/expected.json on every mold test part in its committed SolidCraft
+//! export (data/mold/solidcraft/<part>.step, made by tools/mold-parts/make.sh), and the same
+//! findings as the CLI's path (the OpenCascade reader's `<part>.brep.json`). A committed export
+//! can be older than the SolidCraft that CI installs, so CI also exports every part with that
+//! SolidCraft and runs the first test on those files (MOLD_PARTS_STEP_DIR), and runs the same
+//! check through SolidCraft headless with the package's test cases
+//! (.github/workflows/moldability-plugin.yml).
 
 use machinability::brep::Brep;
 use serde_json::{Value, json};
@@ -57,12 +60,24 @@ fn want(name: &str) -> BTreeMap<String, u64> {
         .collect()
 }
 
+/// The STEP export of `part`: from MOLD_PARTS_STEP_DIR when it is set (CI's fresh exports),
+/// else the committed one.
+fn export(part: &str) -> String {
+    match std::env::var("MOLD_PARTS_STEP_DIR") {
+        Ok(dir) => {
+            let path = format!("{dir}/{part}.step");
+            std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"))
+        }
+        Err(_) => read(&format!("solidcraft/{part}.step")),
+    }
+}
+
 #[test]
 fn every_part_as_solidcraft_exports_it_gives_its_expected_findings() {
     let mut wrong = Vec::new();
     for (name, part, values) in cases() {
         let s = moldability_plugin::options::settings(&values).expect("settings");
-        let step = read(&format!("solidcraft/{part}.step"));
+        let step = export(&part);
         match moldability_plugin::check(&step, &s, std::slice::from_ref(&part), &[]) {
             Ok(c) => {
                 let got = counts(&c.reply);
