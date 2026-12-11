@@ -7,7 +7,8 @@ use crate::groups::{self, Group};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
 use crate::{
-    angles, corners, holes, material, small, stock, summary, threads, tubes, walls, workhold,
+    angles, coolant, corners, holes, material, small, stock, summary, threads, tubes, walls,
+    workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;
@@ -55,6 +56,8 @@ pub struct Analysis {
     /// The work material (an id of materials.json) and the factor the score was multiplied by.
     pub material: String,
     pub material_factor: f64,
+    /// The machine's coolant of the settings (CamCraftLabs#290).
+    pub coolant: coolant::Coolant,
     pub deductions: Vec<Deduction>,
     /// The problems and the number of their places, for example "1 problem in 72 places", or
     /// "no findings" (CamCraftLabs#263).
@@ -107,6 +110,12 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     }
     let factor = material::factor(&mat, rules.weights.material_floor);
     hits.extend(material::check(&rules, &mat_id, &mat, factor, middle));
+    if s.coolant < mat.coolant.need {
+        let deep = coolant::deep_features(brep, &mesh, &acc, s);
+        hits.extend(coolant::check(
+            &rules, &mat_id, &mat, s.coolant, &deep, middle,
+        ));
+    }
     for h in &mut hits {
         h.finding.location.file = Some(file.to_string());
     }
@@ -158,6 +167,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         volume: brep.volume,
         material: mat_id,
         material_factor: factor,
+        coolant: s.coolant,
         deductions,
         problems,
         report: Report::new(found),

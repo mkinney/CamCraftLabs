@@ -101,6 +101,7 @@ fn every_rule_of_the_table_is_seeded_by_a_part_or_a_setting() {
         "MACH-TRAVEL",
         "MACH-MATERIAL",
         "MACH-THREAD",
+        "MACH-COOLANT",
     ];
     let exp = expected();
     let used: Vec<&str> = exp["parts"]

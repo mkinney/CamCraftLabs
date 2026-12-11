@@ -1,6 +1,7 @@
 //! `machinability analyze <file> [options]`, `machinability render`, `machinability fix` and
 //! `machinability mcp`. Provenance: our own CLI.
 
+use machinability::coolant::Coolant;
 use machinability::fix::{Pick, SHARP_CORNER};
 use machinability::settings::{parse_directions, parse_thread};
 use machinability::{
@@ -14,6 +15,7 @@ const USAGE: &str = "usage:
                         [--directions top|6|4axis|4axis-b|4axis-reclamp|3+2|+z,-x,..]
                         [--tool-min-radius MM] [--stock X,Y,Z] [--travel X,Y,Z | --machine ID]
                         [--material aluminum-6061|stainless-304|titanium-6al4v|..] [--thread SPEC:DEPTH[:HOLE_DEPTH]]..
+                        [--coolant flood|mist|air|none]  the machine's coolant (default flood)
   machinability render <part> [--view iso|iso-back|top|bottom|front|back|left|right] [--page] [analyze options]
                         SVG picture with the findings marked; --page writes the whole HTML page
   machinability fix <part.step|part.sc|part.solidcraft> --rule MACH-SHARP-CORNER --out fixed.step [--save fixed.sc]
@@ -68,11 +70,27 @@ fn triple(t: &str) -> Result<[f64; 3], String> {
     }
 }
 
+/// The coolant given with `--coolant` and the one of the `--machine`, kept apart until all
+/// arguments are read: the machine fills the coolant only when `--coolant` is not given
+/// (CamCraftLabs#290).
+#[derive(Default)]
+struct Coolants {
+    given: Option<Coolant>,
+    machine: Option<Coolant>,
+}
+
+impl Coolants {
+    fn apply(&self, s: &mut Settings) {
+        s.coolant = machines::coolant_for(self.machine, self.given);
+    }
+}
+
 /// Sets one analyze option; false when `a` is not one.
 fn setting(
     a: &str,
     value: &mut dyn FnMut(&str) -> Result<String, String>,
     s: &mut Settings,
+    c: &mut Coolants,
 ) -> Result<bool, String> {
     match a {
         "--directions" => s.directions = parse_directions(&value(a)?)?,
@@ -86,12 +104,17 @@ fn setting(
             return Err("give --machine or --travel once, not both".into());
         }
         "--travel" => s.travel = Some(triple(&value(a)?)?),
-        "--machine" => s.travel = Some(machines::lookup(&value(a)?)?.travel_mm),
+        "--machine" => {
+            let m = machines::lookup(&value(a)?)?;
+            s.travel = Some(m.travel_mm);
+            c.machine = m.coolant;
+        }
         "--material" => {
             let m = value(a)?;
             machinability::material::lookup(&m)?;
             s.material = m;
         }
+        "--coolant" => c.given = Some(machinability::coolant::parse(&value(a)?)?),
         "--thread" => s.threads.push(parse_thread(&value(a)?)?),
         _ => return Ok(false),
     }
@@ -113,10 +136,11 @@ fn run_fix(args: &[String]) -> Result<(), String> {
     let (mut file, mut rule, mut out, mut save, mut radius, mut format) =
         (None, None, None, None, None, None);
     let mut pick = Pick::All;
+    let mut coolants = Coolants::default();
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = |name: &str| it.next().cloned().ok_or(format!("{name} needs a value"));
-        if setting(a, &mut val, &mut s)? {
+        if setting(a, &mut val, &mut s, &mut coolants)? {
             continue;
         }
         match a.as_str() {
@@ -154,6 +178,7 @@ fn run_fix(args: &[String]) -> Result<(), String> {
             other => return Err(format!("unknown argument {other}\n{USAGE}")),
         }
     }
+    coolants.apply(&mut s);
     let file = file.ok_or(USAGE)?;
     let rule = rule.ok_or(format!("--rule is needed ({SHARP_CORNER})"))?;
     let out = out.ok_or("--out is needed: the file for the changed STEP")?;
@@ -201,11 +226,12 @@ fn run(args: &[String]) -> Result<(), String> {
             let (mut view, mut as_page) = (None, false);
             let mut s = Settings::default();
             let (mut file, mut format) = (None, None);
+            let mut coolants = Coolants::default();
             let mut it = args[1..].iter();
             while let Some(a) = it.next() {
                 let mut val =
                     |name: &str| it.next().cloned().ok_or(format!("{name} needs a value"));
-                if setting(a, &mut val, &mut s)? {
+                if setting(a, &mut val, &mut s, &mut coolants)? {
                     continue;
                 }
                 match a.as_str() {
@@ -216,6 +242,7 @@ fn run(args: &[String]) -> Result<(), String> {
                     other => return Err(format!("unknown argument {other}\n{USAGE}")),
                 }
             }
+            coolants.apply(&mut s);
             let file = file.ok_or(USAGE)?;
             if render_cmd {
                 if as_page && view.is_some() {
