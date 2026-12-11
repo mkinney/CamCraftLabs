@@ -25,6 +25,12 @@ ALLOWED = {
 # replaced by the reviewed copy, so a file the template drops or renames goes.
 KEPT = {"CHANGELOG.md", "source.toml"}
 EXECUTABLE = "ci/install-tools.sh"
+# The README's install screenshots (CamCraftLabs#319: "images in the repo under docs/install/,
+# small PNGs"): optional, each linked from README.md, a real PNG and at most IMAGE_MAX_BYTES.
+IMAGE = re.compile(r"docs/install/[a-z0-9][a-z0-9-]*\.png")
+IMAGE_MAX_BYTES = 300 * 1024
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+README_IMAGE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)")
 # The owner's second condition, checked on the contents: what a token, a key or
 # a local path looks like. The files come from reviewed sources; this is the
 # last look before they go public.
@@ -50,7 +56,7 @@ def files_of(repo):
 def refresh(repo, template, license_path):
     """Replaces everything but KEPT with the reviewed copy and the LICENSE.
     Returns the files that were there and are not allowed (now removed)."""
-    dropped = sorted(files_of(repo) - ALLOWED)
+    dropped = sorted(rel for rel in files_of(repo) - ALLOWED if not IMAGE.fullmatch(rel))
     for rel in files_of(repo) - KEPT:
         os.remove(os.path.join(repo, rel))
     for top, dirs, files in os.walk(repo, topdown=False):
@@ -105,14 +111,51 @@ def add_notes(repo, version, notes, today):
         f.write(log.replace(marker, marker + section, 1))
 
 
+def images_of(repo):
+    """The install screenshots in a repository or template folder."""
+    return {rel for rel in files_of(repo) if IMAGE.fullmatch(rel)}
+
+
+def check_image(repo, rel):
+    """A screenshot is a real PNG, small, and carries no secret or local path in its bytes (a
+    text chunk). What the picture shows is the maintainer's check (CamCraftLabs#319)."""
+    with open(os.path.join(repo, rel), "rb") as f:
+        data = f.read()
+    if not data.startswith(PNG_SIGNATURE):
+        raise SystemExit(f"{rel} is not a PNG file")
+    if len(data) > IMAGE_MAX_BYTES:
+        raise SystemExit(f"{rel} is {len(data)} bytes; a screenshot must be at most {IMAGE_MAX_BYTES} "
+                         "(crop it or save it with fewer colours)")
+    text = data.decode("latin-1")
+    for pattern, what in SECRETS:
+        if pattern.search(text):
+            raise SystemExit(f"{rel} looks like it holds {what}; nothing goes public until it is removed")
+
+
+def check_readme_images(repo, images):
+    """Each picture the README shows is a screenshot of the repository, and each screenshot is shown."""
+    with open(os.path.join(repo, "README.md"), encoding="utf-8") as f:
+        linked = set(README_IMAGE.findall(f.read()))
+    broken = sorted(link for link in linked if link not in images)
+    if broken:
+        raise SystemExit(f"README.md shows pictures that are not docs/install/ screenshots of the repository: {broken}")
+    unused = sorted(images - linked)
+    if unused:
+        raise SystemExit(f"screenshots that README.md does not show: {unused}")
+
+
 def only_allowed(repo):
     found = files_of(repo)
-    extra, missing = sorted(found - ALLOWED), sorted(ALLOWED - found)
+    images = {rel for rel in found if IMAGE.fullmatch(rel)}
+    extra, missing = sorted(found - ALLOWED - images), sorted(ALLOWED - found)
     if extra or missing:
         raise SystemExit(f"the plugin repository must hold exactly the allowed files: extra {extra}, missing {missing}")
-    for rel in sorted(found):
+    for rel in sorted(images):
+        check_image(repo, rel)
+    for rel in sorted(found - images):
         with open(os.path.join(repo, rel), encoding="utf-8", errors="replace") as f:
             for n, line in enumerate(f, 1):
                 for pattern, what in SECRETS:
                     if pattern.search(line):
                         raise SystemExit(f"{rel}:{n} looks like {what}; nothing goes public until it is removed")
+    check_readme_images(repo, images)

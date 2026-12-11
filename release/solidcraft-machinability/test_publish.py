@@ -236,7 +236,9 @@ class PublishTest(unittest.TestCase):
         # A renamed or dropped template file does not stay behind in the repository.
         sh = self.later(clone_extra="ci/install-solidcraft-cli.sh")
         self.go(sh, tag="v1.0.1")
-        self.assertEqual(self.repo_files, publish.ALLOWED)
+        import repo_files  # the install screenshots (CamCraftLabs#319) go public too
+
+        self.assertEqual(self.repo_files, publish.ALLOWED | repo_files.images_of(os.path.join(publish.HERE, "repo")))
         self.assertIn("not allowed there: ci/install-solidcraft-cli.sh", "\n".join(self.report))
         self.assertTrue(sh.has("git", "commit"))
 
@@ -355,7 +357,10 @@ class PublishTest(unittest.TestCase):
         for top, _, files in os.walk(os.path.join(publish.HERE, "repo")):
             for n in files:
                 template.add(os.path.relpath(os.path.join(top, n), os.path.join(publish.HERE, "repo")))
-        self.assertEqual(template | {"LICENSE"}, publish.ALLOWED)
+        import repo_files  # the install screenshots (CamCraftLabs#319) go public too
+
+        images = repo_files.images_of(os.path.join(publish.HERE, "repo"))
+        self.assertEqual(template | {"LICENSE"}, publish.ALLOWED | images)
 
 
 if __name__ == "__main__":

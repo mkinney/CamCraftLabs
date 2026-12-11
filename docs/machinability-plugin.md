@@ -4,7 +4,7 @@ A SolidCraft plugin that rates the open design the way the [machinability tool](
 
 ## Install
 
-You need SolidCraft 0.60.2 or newer (desktop).
+You need SolidCraft 0.60.2 or newer (desktop). The plugin's own README has the same steps for users, one action per step through SolidCraft's screens, with short **Use it**, **Update / remove** and **Troubleshooting** sections ([release/solidcraft-machinability/repo/README.md](../release/solidcraft-machinability/repo/README.md), published as the README of `mkinney/solidcraft-machinability`; CamCraftLabs#319). The web page links it.
 
 1. Get the release zip `machinability-<version>.zip`. Releases come from `mkinney/solidcraft-machinability` ([machinability-plugin-release.md](machinability-plugin-release.md), CamCraftLabs#222). Until the first release is published, the zip is the `machinability-plugin` artifact of the `machinability-plugin` CI workflow. You can also build it yourself (see **Build** below).
 2. In SolidCraft, open **Preferences > Plugins**, choose **Install plugin…** and pick the zip.

@@ -199,6 +199,11 @@ Coming: thread and hole data taken from the design instead of typed in.
 <p>The STEP reader is exact for plane and cylinder faces. Freeform faces (B-spline surfaces, rational ones too, as lofts, sweeps, logos and text have) are meshed from the surface within 0.1 mm and checked against a test part made in SolidCraft. Cone, sphere, torus and swept faces are meshed the same way; they are not yet checked against test parts. A face on a surface kind the reader does not take (for example an offset surface) is refused, and the page names the face and its kind. A cylinder face that closes on itself without a seam edge is not read yet: the page then names the face. Units: millimetre, inch and metre files are read; a file in any other length unit is refused. Solids only: a file with an open shell (a surface) is refused.</p>
 </section>
 
+<section id="plugin">
+<h2>In SolidCraft: the plugin</h2>
+<p>The same rating runs inside <a href="https://solidcraft.io/" rel="noopener noreferrer">SolidCraft</a> as a plugin: rate the open design, click a finding to select its faces, and round sharp inside corners with SolidCraft's own fillet. It needs SolidCraft 0.60.2 or later on the desktop. <a href="https://github.com/mkinney/solidcraft-machinability#install-in-solidcraft" rel="noopener noreferrer">How to install it, step by step</a>, how to use, update and remove it, and what to do when the panel stays empty are in the plugin's README.</p>
+</section>
+
 <footer>
 <p><strong>Findings are advice, not a guarantee.</strong> A part with no findings can still be hard to make, and a finding can be wrong for your shop. The limits are rules of thumb; each one names its source.</p>
 <p>Not affiliated with any CAD, CAM or design-for-manufacturing vendor.</p>

@@ -1,0 +1,168 @@
+"""Tests of the plugin repository's README and its install screenshots (CamCraftLabs#319).
+
+The README has the sections the issue asks for, in order, with the owner's links; the web page's
+address is in one place; and the release tools take small PNG screenshots under docs/install/
+that the README shows, and nothing else. Original tests.
+"""
+
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import repo_files  # noqa: E402
+
+README = os.path.join(HERE, "repo", "README.md")
+WEB = "https://craftydevs.org/camcraft/labs/machinability/"
+
+
+def readme():
+    with open(README, encoding="utf-8") as f:
+        return f.read()
+
+
+def section(text, title):
+    m = re.search(rf"(?ms)^## {re.escape(title)}\n(.*?)(?=^## |\Z)", text)
+    return m.group(1) if m else None
+
+
+def png(size=64, extra=b""):
+    return repo_files.PNG_SIGNATURE + extra + b"\0" * size
+
+
+class ReadmeText(unittest.TestCase):
+    def test_the_sections_come_in_order(self):
+        heads = re.findall(r"(?m)^## (.+)$", readme())
+        want = ["Install in SolidCraft", "Use it", "Update / remove", "Troubleshooting", "About / credits"]
+        self.assertEqual([h for h in heads if h in want], want)
+
+    def test_install_walks_the_solidcraft_screens_one_action_a_step(self):
+        steps = section(readme(), "Install in SolidCraft")
+        order = ["machinability-<version>.zip", "machinability-work", "**Home**", "**Preferences**",
+                 "Cmd+,", "Ctrl+,", "**Extend**", "**Plugins**", "**Install plugin…**", "**Browse…**",
+                 "**Install**", "**Installed**", "**OK**", "**Install from URL…**", "**Review package**"]
+        at = [steps.find(word) for word in order]
+        self.assertNotIn(-1, at, dict(zip(order, at)))
+        self.assertEqual(at, sorted(at), "the steps are out of the screens' order")
+        numbered = re.findall(r"(?m)^(\d+)\. ", steps)
+        self.assertEqual(numbered, [str(n) for n in range(1, len(numbered) + 1)])
+        self.assertIn("Do not\n   unzip it", steps)
+        self.assertIn("0.60.2", steps)
+
+    def test_use_update_and_troubleshooting_are_there(self):
+        text = readme()
+        use = section(text, "Use it")
+        for word in ("**Inspect**", "**Machinability**", "**Rate**", "**Fix corners**", "**Rate again**"):
+            self.assertIn(word, use)
+        update = section(text, "Update / remove")
+        for word in ("**Update to x.y.z**", "**Install plugin…**", "**Update**", "**Remove**"):
+            self.assertIn(word, update)
+        trouble = section(text, "Troubleshooting")
+        for word in ("**Messages**", "Application Support/SolidCraft/logs/solidcraft.log",
+                     "%LOCALAPPDATA%\\SolidCraft\\logs\\solidcraft.log", ".local/share/solidcraft/logs/solidcraft.log",
+                     "**Show advanced fuel and memory limits**", "**Max plugin memory (MiB)**", "**Apply**",
+                     "128 MiB", "256 host calls", "30000 ms", "100,000,000,000 fuel"):
+            self.assertIn(word, trouble)
+
+    def test_the_owner_links_and_the_independence_line(self):
+        text = readme()
+        about = section(text, "About / credits")
+        for link in ("https://github.com/NeoTech/Camcraft", "https://github.com/NeoTech)", "https://solidcraft.io/",
+                     "https://github.com/tangency-labs/solidcraft"):
+            self.assertIn(link, about)
+        self.assertIn("Andreas Pettersson", about)
+        self.assertIn("not made, reviewed or endorsed by SolidCraft's makers, Tangency\nLabs", about)
+        self.assertIn("https://solidcraft.io/", text.split("## ")[0], "SolidCraft is linked at the top too")
+
+    def test_the_web_page_address_is_in_one_place(self):
+        text = readme()
+        self.assertEqual(text.count(WEB), 1, "the address may change: keep it in the one [web] link")
+        self.assertIn(f"[web]: {WEB}\n", text)
+        self.assertIn("Try it without installing: [drop a STEP file in your browser][web]", text)
+
+    def test_the_readme_passes_the_public_files_check(self):
+        with tempfile.TemporaryDirectory() as repo:
+            subprocess.run(["sh", os.path.join(HERE, "make-repo.sh"), repo], check=True, capture_output=True)
+            repo_files.only_allowed(repo)
+
+
+class Screenshots(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.repo = os.path.join(self.tmp, "repo")
+        subprocess.run(["sh", os.path.join(HERE, "make-repo.sh"), self.repo], check=True, capture_output=True)
+        os.makedirs(os.path.join(self.repo, "docs", "install"))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def add(self, rel, data, link=True):
+        with open(os.path.join(self.repo, rel), "wb") as f:
+            f.write(data)
+        if link:
+            with open(os.path.join(self.repo, "README.md"), "a", encoding="utf-8") as f:
+                f.write(f"\n![a step]({rel})\n")
+
+    def test_a_small_linked_png_goes_public(self):
+        self.add("docs/install/01-home.png", png())
+        self.add("docs/install/02-preferences.png", png())
+        repo_files.only_allowed(self.repo)
+        self.assertEqual(repo_files.images_of(self.repo), {"docs/install/01-home.png", "docs/install/02-preferences.png"})
+
+    def test_a_large_png_is_refused(self):
+        self.add("docs/install/01-home.png", png(repo_files.IMAGE_MAX_BYTES))
+        with self.assertRaisesRegex(SystemExit, "at most 307200"):
+            repo_files.only_allowed(self.repo)
+
+    def test_a_file_that_is_not_a_png_is_refused(self):
+        self.add("docs/install/01-home.png", b"GIF89a" + b"\0" * 10)
+        with self.assertRaisesRegex(SystemExit, "is not a PNG"):
+            repo_files.only_allowed(self.repo)
+
+    def test_a_local_path_in_a_png_text_chunk_is_refused(self):
+        self.add("docs/install/01-home.png", png(extra=b"tEXtSource\0/Users/example/Desktop/shot.png"))
+        with self.assertRaisesRegex(SystemExit, "a local path"):
+            repo_files.only_allowed(self.repo)
+
+    def test_other_names_and_places_are_refused(self):
+        self.add("docs/install/Home Shot.png", png(), link=False)
+        with self.assertRaisesRegex(SystemExit, "extra \\['docs/install/Home Shot.png'\\]"):
+            repo_files.only_allowed(self.repo)
+        os.remove(os.path.join(self.repo, "docs/install/Home Shot.png"))
+        self.add("docs/home.png", png(), link=False)
+        with self.assertRaisesRegex(SystemExit, "extra \\['docs/home.png'\\]"):
+            repo_files.only_allowed(self.repo)
+
+    def test_a_screenshot_the_readme_does_not_show_is_refused(self):
+        self.add("docs/install/01-home.png", png(), link=False)
+        with self.assertRaisesRegex(SystemExit, "does not show: \\['docs/install/01-home.png'\\]"):
+            repo_files.only_allowed(self.repo)
+
+    def test_a_readme_picture_with_no_file_is_refused(self):
+        with open(os.path.join(self.repo, "README.md"), "a", encoding="utf-8") as f:
+            f.write("\n![Home](docs/install/01-home.png)\n")
+        with self.assertRaisesRegex(SystemExit, "not docs/install/ screenshots"):
+            repo_files.only_allowed(self.repo)
+
+    def test_refresh_copies_the_screenshots_and_does_not_call_them_dropped(self):
+        template = os.path.join(self.tmp, "template")
+        shutil.copytree(os.path.join(HERE, "repo"), template)
+        os.makedirs(os.path.join(template, "docs", "install"))
+        with open(os.path.join(template, "docs/install/01-home.png"), "wb") as f:
+            f.write(png())
+        with open(os.path.join(template, "README.md"), "a", encoding="utf-8") as f:
+            f.write("\n![Home](docs/install/01-home.png)\n")
+        self.add("docs/install/09-old.png", png())  # a screenshot the new template no longer has
+        dropped = repo_files.refresh(self.repo, template, os.path.join(HERE, "..", "..", "LICENSE"))
+        self.assertEqual(dropped, [])
+        self.assertEqual(repo_files.images_of(self.repo), {"docs/install/01-home.png"})
+        repo_files.only_allowed(self.repo)
+
+
+if __name__ == "__main__":
+    unittest.main()

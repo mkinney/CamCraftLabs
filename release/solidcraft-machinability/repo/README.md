@@ -1,50 +1,114 @@
 # Machinability for SolidCraft
 
-A SolidCraft plugin that rates how well the open design can be machined: a score, a verdict, the
-setups it needs, and a table of findings (thin walls, deep holes, sharp inside corners, faces a
-tool cannot reach, and the other checks of the CamCraftLabs machinability tool). It runs inside
-SolidCraft's plugin sandbox, needs no account and sends nothing over the network.
+A [SolidCraft](https://solidcraft.io/) plugin that rates how easy the open design is to machine:
+a score, a verdict, the setups it needs, and a list of findings (thin walls, deep holes, sharp
+inside corners, faces a tool cannot reach, and the other checks of the CamCraftLabs machinability
+tool). It runs inside SolidCraft's plugin sandbox, needs no account and sends nothing over the
+network.
+
+Try it without installing: [drop a STEP file in your browser][web].
+
+[web]: https://craftydevs.org/camcraft/labs/machinability/
 
 This repository holds only the release: the workflow that builds the plugin from
 [CamCraftLabs](https://github.com/mkinney/CamCraftLabs) at the commit named in `source.toml`, tests
 it with SolidCraft headless and publishes it, plus this README, the changelog and the license. The
-code, its issues and its guide are in CamCraftLabs.
+code, its issues and its full guide are in CamCraftLabs.
 
-## Install
+## Install in SolidCraft
 
-You need SolidCraft 0.49 or later (the release names its own minimum in `plugin.json`).
+You need SolidCraft 0.60.2 or later on the desktop (macOS, Windows or Linux). The steps below
+were walked through on SolidCraft 0.60.2 on macOS.
 
-1. In SolidCraft open **Preferences > Plugins** (or **File > Plugins…**).
-2. Choose **Install from URL…** and paste `mkinney/solidcraft-machinability`.
-   To pin a version, paste `mkinney/solidcraft-machinability@v1.0.0`.
-3. Choose **Review package**. SolidCraft downloads the release's one `.zip`, checks it against the
-   SHA-256 that GitHub lists for it, and shows the name, version, the command groups, folders,
-   fuel and memory the plugin asks for.
-4. Choose **Install**. The plugin's button and panel appear at once; no restart.
+1. Download `machinability-<version>.zip` from the
+   [latest release](https://github.com/mkinney/solidcraft-machinability/releases/latest). Do not
+   unzip it: SolidCraft installs the zip itself.
+2. Make an empty folder for the plugin's work files, for example
+   `Documents/SolidCraft/machinability-work` in your home folder. The plugin writes the STEP file it
+   rates and its saved panels there, and nothing anywhere else.
+3. In SolidCraft, click **Home**: the house icon at the top left, next to the SolidCraft name.
+4. On the Start page, click **Preferences** in the left column. The shortcut is Cmd+, (comma) on
+   macOS and Ctrl+, on Windows and Linux.
+5. In Preferences, under **Extend**, click **Plugins**.
+6. Click **Install plugin…** and pick the zip you downloaded.
+7. The install screen shows what the plugin is and what it asks for. Read it. It asks for:
+   - the `file` command group, to export the open design to STEP;
+   - a folder, `work-folder-for-step-export`, to read and write: click **Browse…** and pick the
+     empty folder of step 2 (**Install** stays off until a folder is chosen);
+   - six SolidCraft commands, the clock (for its run log) and 512 MiB of memory. That is more than
+     SolidCraft's default ceiling, so the screen names both numbers; **Install** allows it for this
+     package only.
+8. Click **Install**.
+9. Back on the Plugins page, **Machinability** is listed under **Installed** with its switch on.
+   Click **OK**.
 
-Or download `machinability-<version>.zip` from the
-[latest release](https://github.com/mkinney/solidcraft-machinability/releases/latest) and use
-**Install plugin…** on the same page.
+No restart is needed. To install straight from GitHub instead of a downloaded zip, click
+**Install from URL…** on the same page (step 6), enter `mkinney/solidcraft-machinability`, click
+**Review package** and go on from step 7. SolidCraft then checks the zip against the SHA-256 that
+GitHub lists for it. (The Mac App Store build of SolidCraft installs plugins from a file only.)
 
-Headless (scripts, CI), with SolidCraft's command line:
+## Use it
 
-```sh
-solidcraft-cli exec plugin.install '{"url":"https://github.com/mkinney/solidcraft-machinability","dry_run":true}'
-# read the reply, then install with its two hashes:
-solidcraft-cli --keep-plugin-approvals exec plugin.install '{"url":"https://github.com/mkinney/solidcraft-machinability","approval":"…","archive":"…","approve":{"command_groups":[…]}}'
-```
+1. Open a design.
+2. On the ribbon's **Inspect** tab, the **Machinability** group has **Rate** and **Fix corners**.
+   The Plugins menu has the same as **Rate this design** and **Fix sharp corners**.
+3. Click **Rate**. A settings dialog opens (material, coolant, tool directions, smallest tool
+   radius, stock and machine); the defaults are fine for a first try. Then the **Machinability**
+   panel opens on the right with the score, the verdict, the setups and the findings. If the list
+   is cut off, make the panel taller.
+4. Click a finding to select its faces in the model. For a sharp inside corner, **Fix chosen**
+   rounds it with SolidCraft's own fillet, as one step that **Undo** takes back.
 
-## Updates
+After you change the design, the panel says the rating is out of date: click **Rate again**. The
+full guide, with every button and setting, is
+[docs/machinability-plugin.md](https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability-plugin.md)
+in CamCraftLabs.
 
-The plugin names this repository in `updates.github`. SolidCraft checks it at start and once a day
-(unless you turned update checks off) and shows **Update to x.y.z** on the plugin's card in
-**Preferences > Plugins** when a newer stable release is out. The update shows the same review
-screen as an install.
+## Update / remove
 
-## Screenshots
+- **Update.** SolidCraft checks this repository at start and once a day (unless you turned update
+  checks off) and shows **Update to x.y.z** on the plugin's card in **Preferences > Plugins** when
+  a newer release is out. Or install the newer zip with **Install plugin…** over the old one: the
+  install screen shows the installed and the new version, and its button reads **Update**. Both
+  show the same review as a first install; approve the memory again.
+- **Remove.** In **Preferences > Plugins**, click **Remove** on the plugin's card. Tick **Remove this
+  plugin’s saved user settings too** to drop its saved settings as well. The work folder and its
+  files stay; delete them yourself if you like.
 
-Added with the first release: the ribbon button, the docked panel with score, verdict and the
-findings table, and the install review screen.
+## Troubleshooting
+
+- **The panel stays empty, or a message flashes at the bottom of the window.** Click the message
+  box at the bottom to open **Messages**: it lists every message of this session. SolidCraft's log
+  has more, in `logs/solidcraft.log` in its data folder:
+  - macOS: `~/Library/Application Support/SolidCraft/logs/solidcraft.log`
+  - Windows: `%LOCALAPPDATA%\SolidCraft\logs\solidcraft.log`
+  - Linux: `~/.local/share/solidcraft/logs/solidcraft.log`
+    (Flatpak: `~/.var/app/io.tangencylabs.solidcraft/data/solidcraft/logs/solidcraft.log`)
+- **"needed more than the … MiB of memory allowed".** The plugin was installed without allowing its
+  memory, or your ceiling is lower than what it asks for. Install the zip again and allow the
+  memory, or raise the ceiling (next item).
+- **Show advanced fuel and memory limits** on the Plugins page shows your ceilings: the most any
+  plugin may use. The defaults are 128 MiB of memory, 256 host calls, 30000 ms of time and
+  100,000,000,000 fuel. A ceiling does not give the plugin more than it asks for. If the plugin
+  asks for more memory than your ceiling, raise **Max plugin memory (MiB)** there, click **Apply**,
+  then install the plugin again and approve it.
+- **"this design is too large for the plugin's memory".** The plugin checks this before it rates.
+  Export the design to STEP and rate it on the [web page][web] or with the command-line tool.
+- **"permission denied" for the work folder.** Install again and pick a folder with **Browse…**.
+
+More messages and what to do about each are in the full guide's
+[Troubleshooting](https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability-plugin.md#troubleshooting).
+
+## About / credits
+
+The rating is part of the CamCraft Labs work around [CamCraft](https://github.com/NeoTech/Camcraft),
+the open-source CAM program. Thanks to Andreas Pettersson ([NeoTech](https://github.com/NeoTech)),
+CamCraft's creator and maintainer, for his contributions.
+
+The plugin runs in [SolidCraft](https://solidcraft.io/)
+([GitHub: tangency-labs/solidcraft](https://github.com/tangency-labs/solidcraft)), the CAD program.
+This plugin is independent: it is not made, reviewed or endorsed by SolidCraft's makers, Tangency
+Labs.
 
 ## Releasing (maintainers)
 
@@ -59,6 +123,14 @@ findings table, and the install review screen.
 
 A manual run of the workflow (Actions > release > Run workflow, with a tag) builds and tests the
 same way and publishes nothing.
+
+Headless install (scripts, CI), with SolidCraft's command line:
+
+```sh
+solidcraft-cli exec plugin.install '{"url":"https://github.com/mkinney/solidcraft-machinability","dry_run":true}'
+# read the reply, then install with its two hashes:
+solidcraft-cli --keep-plugin-approvals exec plugin.install '{"url":"https://github.com/mkinney/solidcraft-machinability","approval":"…","archive":"…","approve":{"command_groups":[…]}}'
+```
 
 ## License
 
