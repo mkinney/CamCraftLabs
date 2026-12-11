@@ -117,7 +117,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     hits.extend(
         angles::check(&rules, brep)
             .into_iter()
-            .filter(|h| !h.faces.iter().all(|f| chamfer_faces.contains(f))),
+            .filter(|h| !edges::only_chamfers(&h.faces, &chamfer_faces)),
     );
     hits.extend(workhold::thin(&rules, brep, s));
     hits.extend(workhold::clamp(&rules, brep, s));
