@@ -230,6 +230,82 @@ fn the_fix_refuses_what_it_cannot_do_exactly() {
     }
 }
 
+/// CamCraftLabs#334: a radius too large for the walls is refused with the radius tried and the
+/// largest one that fits. The slot plate's slot ends are 4 mm wide and take two fillets each, so
+/// a radius fits below 2 mm (less the 1 micrometre the shortened wall must keep): R1.95 is the
+/// largest step of the Corner radius field under it, and the retry with it fixes all 72 corners.
+#[test]
+fn a_too_large_radius_names_the_radius_tried_and_the_one_that_fits() {
+    let v = fix(
+        "slot_plate.step",
+        json!({ "rule": "MACH-SHARP-CORNER", "like": 1, "radius": 2.5 }),
+    );
+    assert_eq!(v["ok"], false, "{v}");
+    let e = v["error"].as_str().unwrap_or("");
+    assert!(e.contains("too short"), "{e}");
+    assert!(e.contains("R2.5 was tried"), "{e}");
+    assert!(
+        e.contains("the largest radius that fits these corners is R1.95"),
+        "{e}"
+    );
+    assert_eq!(v["radius_tried"], 2.5);
+    assert_eq!(v["radius_fits"], 1.95);
+    assert!(v.get("step").is_none());
+    let again = fix(
+        "slot_plate.step",
+        json!({ "rule": "MACH-SHARP-CORNER", "like": 1, "radius": 1.95 }),
+    );
+    assert_eq!(again["ok"], true, "{again}");
+    assert_eq!(again["outcome"]["corners"], 72);
+    assert_eq!(again["outcome"]["gone"].as_array().map(Vec::len), Some(72));
+}
+
+/// The limit is exact: just under it the fillets of the slot plate's slot ends fit, at it they
+/// do not, and one corner alone has the whole 4 mm wall to itself.
+#[test]
+fn the_largest_radius_is_the_limit_of_the_walls() {
+    let text = part("slot_plate.step");
+    let b = step::read(&text).expect("read");
+    let far = fix(
+        "slot_plate.step",
+        json!({ "rule": "MACH-SHARP-CORNER", "like": 1, "radius": 9.0 }),
+    );
+    assert_eq!(far["radius_fits"], 1.95, "{far}");
+    let a = machinability::analyze(
+        "slot_plate.step",
+        &b,
+        &machinability::settings::Settings::default(),
+    )
+    .expect("analyze");
+    let corners: Vec<_> = a
+        .report
+        .findings
+        .iter()
+        .zip(&a.marks)
+        .filter(|(f, _)| f.rule_id == "MACH-SHARP-CORNER")
+        .map(|(_, m)| m.at)
+        .collect();
+    assert_eq!(corners.len(), 72);
+    let all = fillet::largest_radius(&text, &b, &corners).expect("limit");
+    assert!((all - 1.9995).abs() < 1e-6, "{all}");
+    let one = fillet::largest_radius(&text, &b, &corners[..1]).expect("limit");
+    assert!((one - 3.999).abs() < 1e-6, "{one}");
+    assert!(fillet::fillet(&text, &b, &corners, all - 1e-3, "x").is_ok());
+    let e = fillet::fillet(&text, &b, &corners, all + 1e-3, "x").expect_err("too large");
+    assert!(e.contains("too short"), "{e}");
+}
+
+/// A refusal that is not about the size of the radius gives no radius to try.
+#[test]
+fn other_refusals_offer_no_radius() {
+    let v = fix("clean.step", json!({ "rule": "MACH-SHARP-CORNER" }));
+    assert_eq!(v["ok"], false);
+    assert!(
+        v.get("radius_fits").is_none() && v.get("radius_tried").is_none(),
+        "{v}"
+    );
+}
+
 #[test]
 fn an_outside_corner_and_an_inch_file_are_refused() {
     let text = part("clean.step");

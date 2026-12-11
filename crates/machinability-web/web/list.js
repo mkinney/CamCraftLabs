@@ -53,7 +53,9 @@ export function placeText(f) {
 // The "Apply fix" buttons of a card (CamCraftLabs#264): [{text, pick}], where `pick` is the fix
 // request part of src/fixweb.rs (finding numbers from 1, or `like`: every finding like that one).
 // `same(a, b)`: the two findings are one problem (the same rule, measured value and limit).
-export function fixPicks(card, findings, same) {
+// `rule`: the rule the page can fix; a card of any other rule gets no button (CamCraftLabs#334).
+export function fixPicks(card, findings, same, rule = "MACH-SHARP-CORNER") {
+  if (card.first?.rule_id !== rule) return [];
   const numbers = card.places.map((p) => p.index + 1);
   const one = numbers.length === 1;
   const out = [{ text: one ? "Apply fix: round this corner" : `Apply fix: round these ${numbers.length} corners`, pick: { findings: numbers } }];

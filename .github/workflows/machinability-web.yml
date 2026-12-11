@@ -77,6 +77,8 @@ jobs:
         run: node crates/machinability-web/web/test.mjs target/machinability-web target/release/machinability
       - name: Test the findings list (cards, groups, filter, up/down)
         run: node --test crates/machinability-web/web/list.test.mjs
+      - name: Test the Apply fix outcome text and when a fix is offered (CamCraftLabs#334)
+        run: node --test crates/machinability-web/web/fixtext.test.mjs
       - name: Test the 3D view maths (edges, standard views, zoom to a finding)
         run: node --test crates/machinability-web/web/view.test.mjs
       - name: Test the envelope drawing (rows, costly colour, bar geometry)
