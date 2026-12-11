@@ -3,13 +3,14 @@
 use crate::access::{self, Access};
 use crate::brep::Brep;
 use crate::geom::{Mesh, V};
+use crate::groups::{self, Group};
 use crate::near::{self, Envelope};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
 use crate::{
     angles, corners, holes, material, small, stock, summary, threads, tubes, walls, workhold,
 };
-use findings::{Finding, Report, Severity};
+use findings::{Report, Severity};
 use serde::Serialize;
 use std::collections::BTreeMap;
 
@@ -19,12 +20,17 @@ pub struct Mark {
     pub rule_id: String,
     pub faces: Vec<usize>,
     pub at: V,
+    /// The group of the finding: its index in `Analysis::groups`.
+    pub group: usize,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct Deduction {
     pub rule_id: String,
+    /// The number of places (findings) of the rule.
     pub count: usize,
+    /// The number of problems (groups) of the rule.
+    pub problems: usize,
     pub points: f64,
 }
 
@@ -42,7 +48,8 @@ pub struct Analysis {
     /// The titles of the rules that ran (CamCraftLabs#261).
     pub checks: Vec<String>,
     /// The plain summary; shown when there are no findings, for example `No problems found: all
-    /// faces reachable in 1 setup (top). Checked: ... Not checked: see the notes below.`
+    /// faces reachable in 1 setup (top). Checked: ... Not checked: see the notes below.` With
+    /// findings it starts with `problems`: `2 problems in 73 places. Checked: ...`.
     pub summary: String,
     pub bbox_size: V,
     pub volume: f64,
@@ -50,8 +57,13 @@ pub struct Analysis {
     pub material: String,
     pub material_factor: f64,
     pub deductions: Vec<Deduction>,
+    /// The problems and the number of their places, for example "1 problem in 72 places", or
+    /// "no findings" (CamCraftLabs#263).
+    pub problems: String,
     pub report: Report,
     pub marks: Vec<Mark>,
+    /// Findings of one rule with the same measured value, limit and reason, as one problem.
+    pub groups: Vec<Group>,
     /// The part in the machine travel, when a travel is given (MACH-NEAR-TRAVEL, the envelope
     /// drawing of the page).
     pub envelope: Option<Envelope>,
@@ -107,18 +119,29 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         h.finding.location.file = Some(file.to_string());
     }
     hits.sort_by_key(|h| h.finding.severity);
+    let found: Vec<findings::Finding> = hits.iter().map(|h| h.finding.clone()).collect();
+    let (groups, group_of) = groups::group(&found);
     // The material finding explains the factor and takes no points of its own.
+    // The graded points of a group: the sum of its findings' own points (MACH-NEAR-TRAVEL).
+    let graded = |g: &Group| {
+        g.findings
+            .iter()
+            .filter_map(|&i| hits.get(i).and_then(|h| h.points))
+            .fold(None, |a: Option<f64>, p| Some(a.unwrap_or(0.0) + p))
+    };
     let (score, mut deductions) = score(
         &rules,
-        hits.iter()
-            .filter(|h| h.finding.rule_id != MATERIAL)
-            .map(|h| (&h.finding, h.points)),
+        groups
+            .iter()
+            .filter(|g| g.rule_id != MATERIAL)
+            .map(|g| (g, graded(g))),
     );
     let lost = score * (1.0 - factor);
     if lost > 0.0 {
         deductions.push(Deduction {
             rule_id: MATERIAL.into(),
             count: 1,
+            problems: 1,
             points: lost,
         });
     }
@@ -129,15 +152,18 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let setup_directions: Vec<String> = set.iter().map(|&k| label(s.directions[k])).collect();
     let marks = hits
         .iter()
-        .map(|h| Mark {
+        .zip(&group_of)
+        .map(|(h, &group)| Mark {
             rule_id: h.finding.rule_id.clone(),
             faces: h.faces.clone(),
             at: h.at,
+            group,
         })
         .collect();
     let checks = summary::checks(&rules, s);
+    let problems = groups::summary(&groups);
     Ok(Analysis {
-        summary: summary::summary(hits.len(), &setup_directions, &checks),
+        summary: summary::summary(hits.len(), &problems, &setup_directions, &checks),
         checks,
         file: file.into(),
         score: if impossible {
@@ -154,8 +180,10 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         material: mat_id,
         material_factor: factor,
         deductions,
-        report: Report::new(hits.into_iter().map(|h| h.finding).collect()),
+        problems,
+        report: Report::new(found),
         marks,
+        groups,
         envelope: near::envelope(size, s),
     })
 }
@@ -174,26 +202,23 @@ fn verdict(impossible: bool, score: f64) -> String {
     }
 }
 
-/// 100 minus the weight of each finding by severity; a repeat of the same rule counts a
-/// quarter, and the total of one rule is at most twice its weight. A finding with its own
-/// points (a graded rule, MACH-NEAR-TRAVEL) adds those instead, under the same cap.
-pub fn score<'a>(
+/// 100 minus the points of each rule (`groups::rule_points`): the first problem of a rule
+/// costs its weight by severity, a further problem of the rule a quarter, a further place of
+/// one problem a small share up to a cap; one rule costs at most twice its weight. A group with
+/// its own points (a graded rule, MACH-NEAR-TRAVEL) adds those instead, under the same cap.
+fn score<'a>(
     r: &Rules,
-    findings: impl Iterator<Item = (&'a Finding, Option<f64>)>,
+    groups: impl Iterator<Item = (&'a Group, Option<f64>)>,
 ) -> (f64, Vec<Deduction>) {
     let w = &r.weights;
-    // count, weight, sum of graded points (None: the rule is not graded)
-    let mut by_rule: BTreeMap<&str, (usize, f64, Option<f64>)> = BTreeMap::new();
-    for (f, own) in findings {
-        let weight = match f.severity {
-            Severity::Unsafe | Severity::WillFail => w.will_fail,
-            Severity::Costly => w.costly,
-            Severity::Note => w.note,
-        };
+    // rule -> (places of each problem, the largest weight, sum of graded points)
+    let mut by_rule: BTreeMap<&str, (Vec<usize>, f64, Option<f64>)> = BTreeMap::new();
+    for (g, own) in groups {
+        let weight = groups::weight(g.severity, w);
         let e = by_rule
-            .entry(f.rule_id.as_str())
-            .or_insert((0, weight, None));
-        e.0 += 1;
+            .entry(g.rule_id.as_str())
+            .or_insert((Vec::new(), weight, None));
+        e.0.push(g.count);
         e.1 = e.1.max(weight);
         if let Some(p) = own {
             e.2 = Some(e.2.unwrap_or(0.0) + p);
@@ -201,16 +226,16 @@ pub fn score<'a>(
     }
     let mut total = 0.0;
     let mut list = Vec::new();
-    for (id, (n, weight, graded)) in by_rule {
+    for (id, (places, weight, graded)) in by_rule {
         let points = match graded {
-            Some(sum) => sum,
-            None => weight * (1.0 + w.repeat_factor * (n as f64 - 1.0)),
-        }
-        .min(weight * w.repeat_cap);
+            Some(sum) => sum.min(weight * w.repeat_cap),
+            None => groups::rule_points(weight, &places, w),
+        };
         total += points;
         list.push(Deduction {
             rule_id: id.into(),
-            count: n,
+            count: places.iter().sum(),
+            problems: places.len(),
             points,
         });
     }

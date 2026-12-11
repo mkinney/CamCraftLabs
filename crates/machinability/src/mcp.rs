@@ -83,7 +83,7 @@ fn error(id: Value, code: i64, message: &str) -> String {
 fn tool_def() -> Value {
     json!({
         "name": "analyze_part",
-        "description": "Rate how easy a part is to mill on a 3-axis mill. Reads a STEP file, a SolidCraft design (.solidcraft, .sc, through SolidCraft headless) or a reader .json, and returns a score, a verdict, the setups and findings (what, where, why, severity, suggestions, rule id).",
+        "description": "Rate how easy a part is to mill on a 3-axis mill. Reads a STEP file, a SolidCraft design (.solidcraft, .sc, through SolidCraft headless) or a reader .json, and returns a score, a verdict, the setups and findings (what, where, why, severity, suggestions, rule id). Every finding is listed; groups names the findings of one rule with the same measured value, limit and reason (one problem in several places), each mark gives the group of its finding, and problems counts problems and places (it also leads summary when there are findings).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -92,8 +92,8 @@ fn tool_def() -> Value {
                 "tool_min_radius": { "type": "number", "description": "Smallest tool radius in mm (default 3.0: a 6 mm end mill; 1/4 inch is 3.18). Molds and dies often use smaller tools: give a smaller radius for them." },
                 "stock": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "Stock size X, Y, Z in mm" },
                 "travel": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "Machine travel X, Y, Z in mm" },
-                "workholding_height": { "type": "number", "description": "Height of the vise or fixture under the part in mm, for the Z room of MACH-NEAR-TRAVEL (default 100)" },
-                "tool_length": { "type": "number", "description": "Longest tool with its holder below the spindle in mm, for the Z room of MACH-NEAR-TRAVEL (default 100)" },
+                "workholding_height": { "type": "number", "description": "Height of the vise or fixture under the part in mm, for the Z room of MACH-NEAR-TRAVEL (default 100, at most a quarter of the Z travel)" },
+                "tool_length": { "type": "number", "description": "Longest tool with its holder below the spindle in mm, for the Z room of MACH-NEAR-TRAVEL (default 100, at most a quarter of the Z travel)" },
                 "machine": { "type": "string", "description": "The machine instead of travel: an id of list_machines (for example tormach-770mx), or words that match one machine; its X, Y, Z travel is used" },
                 "material": { "type": "string", "description": "Work material (default aluminum-6061); for example steel-1018, stainless-304, titanium-6al4v, inconel-718, acetal" },
                 "threads": { "type": "array", "items": { "type": "string" }, "description": "Threads of the part (a STEP file has none), each SPEC:DEPTH or SPEC:DEPTH:HOLE_DEPTH in mm, for example M6x1:12:16 or 1/4-20 UNC:10" }
@@ -107,7 +107,7 @@ fn render_def() -> Value {
     let mut d = tool_def();
     d["name"] = json!("render_findings");
     d["description"] = json!(
-        "Picture of a part with its findings marked: an SVG (faces coloured by severity, a numbered dot for each finding, in the order of analyze_part's findings), or with format html a whole page. Same inputs as analyze_part, and view."
+        "Picture of a part with its findings marked: an SVG (faces coloured by severity, a dot at each finding, numbered by its group in analyze_part's groups, plus one), or with format html a whole page. Same inputs as analyze_part, and view."
     );
     d["inputSchema"]["properties"]["view"] = json!({ "type": "string", "enum": ["iso", "iso-back", "top", "bottom", "front", "back", "left", "right"], "description": "Where the viewer stands (default iso)" });
     d["inputSchema"]["properties"]["format"] = json!({ "type": "string", "enum": ["svg", "html"], "description": "svg (default) or html" });
@@ -187,9 +187,9 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
         let x = v.as_f64().ok_or(format!("{name}: a number in mm"))?;
         let x = crate::settings::length(name, x)?;
         if name == "tool_length" {
-            s.tool_length = x;
+            s.tool_length = Some(x);
         } else {
-            s.workholding_height = x;
+            s.workholding_height = Some(x);
         }
     }
     if let Some(m) = args.get("machine").filter(|x| !x.is_null()) {

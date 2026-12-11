@@ -4,7 +4,8 @@
 use machinability::fix::{Pick, SHARP_CORNER};
 use machinability::settings::{length, parse_directions, parse_thread};
 use machinability::{
-    Settings, analyze_file, analyze_with_brep, apply, card, fix, machines, mcp, page, render,
+    Settings, analyze_file, analyze_with_brep, apply, card, fix, groups, machines, mcp, page,
+    render,
 };
 use std::process::ExitCode;
 
@@ -92,9 +93,9 @@ fn setting(
                 .map_err(|_| format!("{a}: a number in mm"))?;
             let x = length(a, x)?;
             if a == "--tool-length" {
-                s.tool_length = x;
+                s.tool_length = Some(x);
             } else {
-                s.workholding_height = x;
+                s.workholding_height = Some(x);
             }
         }
         "--machine" => s.travel = Some(machines::lookup(&value(a)?)?.travel_mm),
@@ -250,18 +251,16 @@ fn run(args: &[String]) -> Result<(), String> {
                 "markdown" if a.report.findings.is_empty() => {
                     print!("{}\n\n{NOTES}\n", a.summary)
                 }
-                "markdown" => print!("{}", card::markdown(&a.report.findings)),
+                "markdown" => print!("{}", card::markdown(&a.report.findings, &a.groups)),
                 "text" => {
                     println!(
-                        "{file}: score {:.0} ({}), {}, material {}",
-                        a.score, a.verdict, a.setups_text, a.material
+                        "{file}: score {:.0} ({}), {}, material {}; {}",
+                        a.score, a.verdict, a.setups_text, a.material, a.problems
                     );
                     if a.report.findings.is_empty() {
                         println!("{}\n{NOTES}", a.summary);
                     }
-                    for f in &a.report.findings {
-                        println!("{}", findings::render_text(f));
-                    }
+                    print!("{}", groups::render_text(&a.report.findings, &a.groups));
                 }
                 other => return Err(format!("unknown format {other}")),
             }

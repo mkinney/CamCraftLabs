@@ -5,21 +5,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
-<title>machinability: how easy is a part to mill? Check a STEP file in your browser</title>
+<title>machinability: how easy is a part to mill? Check a STEP file or a SolidCraft design in your browser</title>
+<meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
 </head>
 <body>
 <main>
+<header class="top">
 <h1>machinability</h1>
-<p class="lead">Drop a STEP file of a part. The page rates how easy the part is to make on a 3-axis mill, lists each problem with the reason, its source and possible fixes, and marks the faces in a 3D view.</p>
+<div id="theme" role="group" aria-label="Colour theme">
+<button type="button" value="auto" aria-pressed="true" title="Follow the system setting">Auto</button>
+<button type="button" value="light" aria-pressed="false">Light</button>
+<button type="button" value="dark" aria-pressed="false">Dark</button>
+</div>
+</header>
+<p class="lead">Drop a STEP file or a SolidCraft design of a part. The page rates how easy the part is to make on a 3-axis mill, lists each problem with the reason, its source and possible fixes, and marks the faces in a 3D view.</p>
 <p class="examples">See it first on the <a href="examples/">example reports of the SolidCraft test parts</a>: score, pictures, setups and each finding with its fixes and sources.</p>
-<p class="privacy"><strong>Your file stays on your computer.</strong> The STEP reader and the checks run in this page as WebAssembly. Nothing is uploaded, and the page has no tracking and no cookies.</p>
+<p class="privacy"><strong>Your file stays on your computer.</strong> The STEP reader, the SolidCraft design reader and the checks run in this page as WebAssembly. Nothing is uploaded, and the page has no tracking and no cookies.</p>
 
 <section>
 <div id="drop" class="drop">
-<label for="file">Drop a STEP file anywhere on this page, or choose one</label>
-<input id="file" type="file" accept=".step,.stp,.STEP,.STP">
-<p id="sc-note" class="sc-note">Have a SolidCraft design (.sc or .solidcraft)? It keeps its parameters, so you can change a size and check again, and the command-line tool makes fixes such as rounding sharp corners as real SolidCraft features, giving back a design you can still edit and undo (a STEP file is a dead shape: a fix that cannot be made exactly on it may be refused). This page reads STEP only.
+<label for="file">Drop a STEP file or a SolidCraft design anywhere on this page, or choose one</label>
+<input id="file" type="file" accept=".step,.stp,.STEP,.STP,.sc,.SC,.solidcraft,.SOLIDCRAFT">
+<p id="sc-note" class="sc-note">Have a SolidCraft design (.sc or .solidcraft)? Drop it as it is: SolidCraft's own engine makes it into the part here, in this page, and you get the same findings as the command-line tool. It keeps its parameters, so you can change a size and check again, and the command-line tool makes fixes such as rounding sharp corners as real SolidCraft features, giving back a design you can still edit and undo (a STEP file is a dead shape: a fix that cannot be made exactly on it may be refused). The design reader is a large file, fetched once, the first time you drop a design.
 Coming: thread and hole data taken from the design instead of typed in.
 <a href="https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#why-a-solidcraft-design-rather-than-a-step-file" rel="noopener noreferrer">More</a></p>
 </div>
@@ -86,10 +95,10 @@ Coming: thread and hole data taken from the design instead of typed in.
 <p id="machine-info" class="hint" aria-live="polite"></p>
 <label for="travel">Machine travel X, Y, Z in mm (optional; a picked machine fills it, and you can change it)</label>
 <input id="travel" type="text" inputmode="decimal" placeholder="for example 300, 200, 150">
-<label for="workholding">Vise or fixture height under the part (mm; for the Z room with a machine travel)</label>
-<input id="workholding" type="number" min="0" max="10000" step="1" value="100">
-<label for="tool-length">Longest tool with its holder, below the spindle (mm; for the Z room)</label>
-<input id="tool-length" type="number" min="0" max="10000" step="1" value="100">
+<label for="workholding">Vise or fixture height under the part (mm; for the Z room with a machine travel; empty: 100, at most a quarter of the Z travel)</label>
+<input id="workholding" type="number" min="0" max="10000" step="1" placeholder="100, at most Z travel / 4">
+<label for="tool-length">Longest tool with its holder, below the spindle (mm; for the Z room; empty: 100, at most a quarter of the Z travel)</label>
+<input id="tool-length" type="number" min="0" max="10000" step="1" placeholder="100, at most Z travel / 4">
 <p class="hint">The 100 mm defaults are round planning values, not a measured vise or tool: set yours.</p>
 <label for="threads">Threads (optional; a STEP file has none): SPEC:DEPTH or SPEC:DEPTH:HOLE_DEPTH in mm, one per line</label>
 <textarea id="threads" rows="2" placeholder="for example M6x1:12:16"></textarea>
@@ -106,7 +115,7 @@ Coming: thread and hole data taken from the design instead of typed in.
 <div id="score" class="score" hidden>
 <p><span id="score-value" class="value"></span> <span id="verdict"></span></p>
 <p id="setups"></p>
-<table id="deductions"><thead><tr><th>Rule</th><th>Findings</th><th>Points off</th></tr></thead><tbody></tbody></table>
+<table id="deductions"><thead><tr><th>Rule</th><th>Problems</th><th>Places</th><th>Points off</th></tr></thead><tbody></tbody></table>
 <div id="envelope" class="envelope-box" hidden><svg class="envelope" role="img" aria-label="The part in the machine travel"></svg></div>
 </div>
 </section>
@@ -145,7 +154,7 @@ Coming: thread and hole data taken from the design instead of typed in.
 
 <section id="list" class="list">
 <h2>Findings</h2>
-<p class="hint">Choose a finding to see its faces in yellow; choose it again, or Clear, to drop the mark. The up and down keys move between findings. Each finding has a close-up of this part (choose it to mark the faces too) and a sketch of the problem; its sources are under "Sources".</p>
+<p class="hint">Choose a finding to see its faces in yellow; choose it again, or Clear, to drop the mark. The up and down keys move between findings. A problem found in several places (for example the same sharp corner in every slot) is one card: choose it to see all its places, or open its list of places and choose one. Each card has a close-up of this part (choose it to mark the faces too) and a sketch of the problem; its sources are under "Sources".</p>
 <ol id="findings" aria-label="Findings"></ol>
 </section>
 </div>
@@ -153,13 +162,13 @@ Coming: thread and hole data taken from the design instead of typed in.
 <section id="notes">
 <h2>What runs in the browser</h2>
 <p>All checks of the command-line tool run here, with the same rules and the same score: sharp inside corners, inside radii, undercuts, setups, deep and narrow pockets, thin walls, holes, faces at an odd angle, workholding (a part too thin to grip, or with no parallel faces to clamp), the work material, the threads you name, and the part size against the stock and the machine travel (when you give them). With a machine travel, the envelope drawing under the score shows the part in the travel, axis by axis, with the vise and the tool on Z; an axis past 70 % is drawn in the costly colour and loses points (MACH-NEAR-TRAVEL). The checks are the same code as the command-line tool; for every test part the page gives the same findings.</p>
-<p>The STEP reader is exact for plane and cylinder faces. Cone, sphere, torus and freeform faces are meshed from the surface by a numeric search; they are not yet checked against test parts. A cylinder face that closes on itself without a seam edge is not read yet: the page then names the face. Units: millimetre, inch and metre files are read; a file in any other length unit is refused. Solids only: a file with an open shell (a surface) is refused.</p>
+<p>The STEP reader is exact for plane and cylinder faces. Freeform faces (B-spline surfaces, rational ones too, as lofts, sweeps, logos and text have) are meshed from the surface within 0.1 mm and checked against a test part made in SolidCraft. Cone, sphere, torus and swept faces are meshed the same way; they are not yet checked against test parts. A face on a surface kind the reader does not take (for example an offset surface) is refused, and the page names the face and its kind. A cylinder face that closes on itself without a seam edge is not read yet: the page then names the face. Units: millimetre, inch and metre files are read; a file in any other length unit is refused. Solids only: a file with an open shell (a surface) is refused.</p>
 </section>
 
 <footer>
 <p><strong>Findings are advice, not a guarantee.</strong> A part with no findings can still be hard to make, and a finding can be wrong for your shop. The limits are rules of thumb; each one names its source.</p>
 <p>Not affiliated with any CAD, CAM or design-for-manufacturing vendor.</p>
-<p><strong>Provenance.</strong> The rules are our own words from public machining handbooks, each with its source. Nothing comes from the code, rules or output of other CAD, CAM or design-for-manufacturing software. The machine travel of the picker comes from the makers' published specifications, each with its source and the date it was read (<a href="https://github.com/mkinney/CamCraftLabs/blob/main/data/machinability/machines.json" rel="noopener noreferrer">machines.json</a>); check it against your own machine. The STEP reader is the open-source monstertruck-io crate (Apache License 2.0) and the triangulation is the spade crate (MIT or Apache License 2.0). The page is part of <a href="https://github.com/mkinney/CamCraftLabs" rel="noopener noreferrer">CamCraftLabs</a>, utilities for <a href="https://github.com/NeoTech/Camcraft" rel="noopener noreferrer">CamCraft</a>, under the Apache License 2.0.</p>
+<p><strong>Provenance.</strong> The rules are our own words from public machining handbooks, each with its source. Nothing comes from the code, rules or output of other CAD, CAM or design-for-manufacturing software. The machine travel of the picker comes from the makers' published specifications, each with its source and the date it was read (<a href="https://github.com/mkinney/CamCraftLabs/blob/main/data/machinability/machines.json" rel="noopener noreferrer">machines.json</a>); check it against your own machine. The STEP reader is the open-source monstertruck-io crate (Apache License 2.0) and the triangulation is the spade crate (MIT or Apache License 2.0). SolidCraft designs are read by <a href="https://github.com/tangency-labs/solidcraft" rel="noopener noreferrer">SolidCraft</a>'s own engine (MIT or Apache License 2.0), built for the browser. The page is part of <a href="https://github.com/mkinney/CamCraftLabs" rel="noopener noreferrer">CamCraftLabs</a>, utilities for <a href="https://github.com/NeoTech/Camcraft" rel="noopener noreferrer">CamCraft</a>, under the Apache License 2.0.</p>
 </footer>
 </main>
 <script type="module" src="app.js"></script>

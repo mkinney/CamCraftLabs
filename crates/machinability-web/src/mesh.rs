@@ -3,6 +3,7 @@
 //! polylines, so the faces meet without gaps. Provenance: our own code on the textbook method
 //! (parameter-space constrained Delaunay triangulation); the `spade` crate triangulates.
 
+use crate::uvloop::{clearance, densify, inside, open_poles};
 use machinability::geom::{V, add, cross, dot, len, scale, sub};
 use spade::{ConstrainedDelaunayTriangulation, Point2, Triangulation};
 
@@ -28,6 +29,10 @@ pub trait Chart {
     /// boundary in (u, v) is the face area.
     fn isometric(&self) -> bool {
         false
+    }
+    /// |dS/du x dS/dv| at (u, v): the surface area per unit of (u, v) area, when known.
+    fn area_element(&self, _u: f64, _v: f64) -> Option<f64> {
+        None
     }
 }
 
@@ -181,7 +186,17 @@ pub fn steps_for(pts: &[V], tol: f64) -> usize {
 pub struct FaceMesh {
     pub vertices: Vec<V>,
     pub triangles: Vec<[usize; 3]>,
+    /// The surface area inside the boundary, integrated in (u, v), when the chart gives its
+    /// area element (a freeform face: the mesh area would count the chords' small folds).
+    pub area: Option<f64>,
+    /// The outward surface normal at the middle of the face's (u, v) box: the normal the
+    /// OpenCascade reader gives a face (tools/step-reader/step_to_json.py, at the middle of
+    /// the UV bounds).
+    pub mid_normal: V,
 }
+
+/// The (u, v) of one boundary loop's points.
+type UvLoop = Vec<(f64, f64)>;
 
 /// Triangulates a face from its boundary loops (3D points, in loop order, not closed).
 pub fn mesh_face(
@@ -228,7 +243,25 @@ pub fn mesh_face(
         lo = (lo.0.min(q.0), lo.1.min(q.1));
         hi = (hi.0.max(q.0), hi.1.max(q.1));
     }
+    let (kept, uv_loops): (Vec<Vec<V>>, Vec<UvLoop>) = kept
+        .iter()
+        .zip(&uv_loops)
+        .map(|(lp, uvs)| open_poles(chart, lp, uvs, lo, hi, 1e-6))
+        .unzip();
     let lay = chart.layout(lo, hi, tol);
+    // With an interior grid, a long boundary segment (a straight edge has only its two ends)
+    // would leave long triangles between it and the grid that cut through a curved face: the
+    // segment gets points at the grid step, on its straight chord (so the neighbour face, which
+    // has the same chord, meets it without a gap).
+    let (kept, uv_loops): (Vec<Vec<V>>, Vec<UvLoop>) = if lay.ustep.is_some() || lay.vstep.is_some()
+    {
+        kept.iter()
+            .zip(&uv_loops)
+            .map(|(lp, uvs)| densify(lp, uvs, lay.ustep, lay.vstep))
+            .unzip()
+    } else {
+        (kept, uv_loops)
+    };
     let at = |q: (f64, f64)| (q.0 * lay.su, q.1 * lay.sv);
     let scaled: Vec<Vec<(f64, f64)>> = uv_loops
         .iter()
@@ -280,6 +313,7 @@ pub fn mesh_face(
         }
     }
     let mut triangles = Vec::new();
+    let mut area = Some(0.0);
     for f in cdt.inner_faces() {
         let [a, b, c] = f.vertices().map(|h| h.fix().index());
         let (Some(pa), Some(pb), Some(pc)) = (points.get(a), points.get(b), points.get(c)) else {
@@ -292,6 +326,7 @@ pub fn mesh_face(
         if !inside(&scaled, at(centre)) {
             continue;
         }
+        area = area.and_then(|sum| Some(sum + surface_area(chart, pa.1, pb.1, pc.1)?));
         let n = cross(sub(pb.0, pa.0), sub(pc.0, pa.0));
         if len(n) < 1e-12 {
             continue;
@@ -306,7 +341,21 @@ pub fn mesh_face(
     Ok(FaceMesh {
         vertices: points.into_iter().map(|(p, _)| p).collect(),
         triangles,
+        area,
+        mid_normal: scale(chart.normal((lo.0 + hi.0) / 2.0, (lo.1 + hi.1) / 2.0), sign),
     })
+}
+
+/// The surface area over one (u, v) triangle: its (u, v) area times the area element, by the
+/// three-point rule at the edge midpoints (exact for an element quadratic in u and v).
+fn surface_area(chart: &dyn Chart, a: (f64, f64), b: (f64, f64), c: (f64, f64)) -> Option<f64> {
+    let uv_area = ((b.0 - a.0) * (c.1 - a.1) - (c.0 - a.0) * (b.1 - a.1)).abs() / 2.0;
+    let mid = |p: (f64, f64), q: (f64, f64)| ((p.0 + q.0) / 2.0, (p.1 + q.1) / 2.0);
+    let mut sum = 0.0;
+    for m in [mid(a, b), mid(b, c), mid(c, a)] {
+        sum += chart.area_element(m.0, m.1)?;
+    }
+    Some(uv_area * sum / 3.0)
 }
 
 /// A (u, v) value for the triangulation: rounding noise near 0 (a SolidCraft STEP file can put a
@@ -335,38 +384,4 @@ fn grid(lo: f64, hi: f64, step: Option<f64>, ends: bool) -> Vec<f64> {
         .map(|i| lo + (hi - lo) * i as f64 / n as f64)
         .filter(|x| ends || (*x > lo && *x < hi))
         .collect()
-}
-
-/// Even-odd point-in-polygon test over all loops.
-fn inside(loops: &[Vec<(f64, f64)>], p: (f64, f64)) -> bool {
-    let mut odd = false;
-    for lp in loops {
-        for i in 0..lp.len() {
-            let (a, b) = (lp[i], lp[(i + 1) % lp.len()]);
-            if (a.1 > p.1) != (b.1 > p.1) && p.0 < a.0 + (p.1 - a.1) / (b.1 - a.1) * (b.0 - a.0) {
-                odd = !odd;
-            }
-        }
-    }
-    odd
-}
-
-/// Distance from a point to the nearest boundary segment.
-fn clearance(loops: &[Vec<(f64, f64)>], p: (f64, f64)) -> f64 {
-    let mut best = f64::MAX;
-    for lp in loops {
-        for i in 0..lp.len() {
-            let (a, b) = (lp[i], lp[(i + 1) % lp.len()]);
-            let (dx, dy) = (b.0 - a.0, b.1 - a.1);
-            let l2 = dx * dx + dy * dy;
-            let t = if l2 > 0.0 {
-                (((p.0 - a.0) * dx + (p.1 - a.1) * dy) / l2).clamp(0.0, 1.0)
-            } else {
-                0.0
-            };
-            let (qx, qy) = (a.0 + t * dx - p.0, a.1 + t * dy - p.1);
-            best = best.min((qx * qx + qy * qy).sqrt());
-        }
-    }
-    best
 }

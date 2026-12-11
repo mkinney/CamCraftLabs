@@ -5,7 +5,7 @@
 use crate::brep::Brep;
 use crate::geom::{V, add, scale};
 use crate::rules::{Hit, HitSpec, Rules, hit};
-use crate::settings::Settings;
+use crate::settings::{DEFAULT_TOOL_LENGTH, DEFAULT_WORKHOLDING, Settings, z_default};
 use serde::Serialize;
 
 pub const RULE: &str = "MACH-NEAR-TRAVEL";
@@ -59,16 +59,22 @@ pub fn envelope(size: V, s: &Settings) -> Option<Envelope> {
     } else {
         size
     };
-    let z_used = part[2] + s.workholding_height + s.tool_length;
+    let workholding = s
+        .workholding_height
+        .unwrap_or_else(|| z_default(DEFAULT_WORKHOLDING, travel[2]));
+    let tool = s
+        .tool_length
+        .unwrap_or_else(|| z_default(DEFAULT_TOOL_LENGTH, travel[2]));
+    let z_used = part[2] + workholding + tool;
     let share = [part[0] / travel[0], part[1] / travel[1], z_used / travel[2]];
     Some(Envelope {
         travel,
         part,
         turned,
-        workholding: s.workholding_height,
-        tool: s.tool_length,
+        workholding,
+        tool,
         z_used,
-        z_room: travel[2] - part[2] - s.workholding_height,
+        z_room: travel[2] - part[2] - workholding,
         share,
         threshold: THRESHOLD,
         tight: share.map(|x| x > THRESHOLD),
@@ -186,10 +192,41 @@ mod tests {
     fn with(travel: V, workholding: f64, tool: f64) -> Settings {
         Settings {
             travel: Some(travel),
-            workholding_height: workholding,
-            tool_length: tool,
+            workholding_height: Some(workholding),
+            tool_length: Some(tool),
             ..Settings::default()
         }
+    }
+
+    #[test]
+    fn the_z_defaults_take_at_most_a_quarter_of_a_short_z_each() {
+        // a router with 152 mm of Z: 38 mm vise and 38 mm tool, not 100 + 100 (more than Z)
+        let short = Settings {
+            travel: Some([800.0, 800.0, 152.0]),
+            ..Settings::default()
+        };
+        let Some(e) = envelope([300.0, 300.0, 2.0], &short) else {
+            panic!("envelope")
+        };
+        assert_eq!((e.workholding, e.tool), (38.0, 38.0));
+        assert_eq!(e.tight, [false, false, false], "a 2 mm plate: {e:?}");
+        // a mill with 500 mm of Z keeps the 100 mm defaults
+        let tall = Settings {
+            travel: Some([800.0, 800.0, 500.0]),
+            ..Settings::default()
+        };
+        let Some(e) = envelope([10.0, 10.0, 10.0], &tall) else {
+            panic!("envelope")
+        };
+        assert_eq!((e.workholding, e.tool), (100.0, 100.0));
+        // given values are used as given, also on a short Z
+        let Some(e) = envelope(
+            [10.0, 10.0, 10.0],
+            &with([800.0, 800.0, 152.0], 100.0, 100.0),
+        ) else {
+            panic!("envelope")
+        };
+        assert_eq!((e.workholding, e.tool), (100.0, 100.0));
     }
 
     #[test]

@@ -63,10 +63,10 @@ pub fn settings(options: &str) -> Result<Settings, String> {
     s.stock = size("stock", o.stock)?;
     s.travel = size("machine travel", o.travel)?;
     if let Some(x) = o.workholding_height {
-        s.workholding_height = length("vise or fixture height", x)?;
+        s.workholding_height = Some(length("vise or fixture height", x)?);
     }
     if let Some(x) = o.tool_length {
-        s.tool_length = length("tool length", x)?;
+        s.tool_length = Some(length("tool length", x)?);
     }
     if let Some(m) = o.material.filter(|m| !m.trim().is_empty()) {
         machinability::material::lookup(&m)?;

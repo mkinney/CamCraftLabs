@@ -90,8 +90,8 @@ fn a_tall_part_leaves_too_little_z_room_for_the_tool() {
     // room above the part: Z travel - part - workholding = 80 mm, for a 100 mm tool
     let st = Settings {
         travel: Some([1000.0, 1000.0, s[2] + 50.0 + 80.0]),
-        workholding_height: 50.0,
-        tool_length: 100.0,
+        workholding_height: Some(50.0),
+        tool_length: Some(100.0),
         ..Settings::default()
     };
     let a = run(&st);
@@ -117,7 +117,7 @@ fn a_tall_part_leaves_too_little_z_room_for_the_tool() {
     assert!((points(&a) - 8.0).abs() < 1e-9, "{}", points(&a));
     // a shorter tool fits: Z is still tight (part + 90 of part + 130 mm), with room to spare
     let short = Settings {
-        tool_length: 40.0,
+        tool_length: Some(40.0),
         ..st
     };
     let a = run(&short);
@@ -137,8 +137,8 @@ fn the_points_of_the_rule_are_capped_at_twice_its_weight() {
     // every axis at the full travel: 3 x 8 points, capped at 16
     let st = Settings {
         travel: Some([s[0], s[1], s[2] + 1.0]),
-        workholding_height: 0.0,
-        tool_length: 1.0,
+        workholding_height: Some(0.0),
+        tool_length: Some(1.0),
         ..Settings::default()
     };
     let a = run(&st);
@@ -169,13 +169,56 @@ fn the_z_settings_come_from_the_mcp_arguments_and_are_checked() {
         "workholding_height": 40, "tool_length": 75.5
     }))
     .expect("settings");
-    assert_eq!((s.workholding_height, s.tool_length), (40.0, 75.5));
+    assert_eq!(
+        (s.workholding_height, s.tool_length),
+        (Some(40.0), Some(75.5))
+    );
     let d = Settings::default();
-    assert_eq!((d.workholding_height, d.tool_length), (100.0, 100.0));
+    assert_eq!(
+        (d.workholding_height, d.tool_length),
+        (None, None),
+        "not given: the default for the machine's Z travel"
+    );
     assert!(machinability::mcp::settings_from(&serde_json::json!({ "tool_length": -1 })).is_err());
     assert!(
         machinability::mcp::settings_from(&serde_json::json!({ "workholding_height": "tall" }))
             .is_err()
+    );
+}
+
+/// Review of PR #303: on the default vise and tool, a 2 mm plate on a listed router with a short
+/// Z (152 mm) lost the full 8 points for Z. The defaults now fit the machine's Z travel.
+#[test]
+fn a_thin_plate_on_a_short_z_router_gets_no_z_finding_on_the_defaults() {
+    let machine = "carbide3d-shapeoko-5-pro-2x2";
+    let travel = machinability::machines::lookup(machine)
+        .expect("listed machine")
+        .travel_mm;
+    assert!(travel[2] < 200.0, "a short Z: {travel:?}");
+    let st = Settings {
+        travel: Some(travel),
+        ..Settings::default()
+    };
+    let a = analyze_file(&data("parts/thin_plate.brep.json"), &st).expect("analyze");
+    let z: Vec<_> = near(&a)
+        .into_iter()
+        .filter(|f| f.what.contains("Z: "))
+        .collect();
+    assert!(z.is_empty(), "{z:?}");
+    let e = a.envelope.as_ref().expect("envelope");
+    assert!(!e.tight[2], "{e:?}");
+    assert!(e.workholding + e.tool <= travel[2] / 2.0 + 1e-9, "{e:?}");
+    // the same plate with the user's own 100 mm vise and 100 mm tool does not fit: Z finding
+    let own = Settings {
+        workholding_height: Some(100.0),
+        tool_length: Some(100.0),
+        ..st
+    };
+    let a = analyze_file(&data("parts/thin_plate.brep.json"), &own).expect("analyze");
+    assert!(
+        near(&a).iter().any(|f| f.what.contains("Z: ")),
+        "{:?}",
+        near(&a)
     );
 }
 

@@ -36,25 +36,29 @@ pub struct Settings {
     /// Threads of the part. A STEP file has no thread data, so the user names them.
     #[serde(default)]
     pub threads: Vec<ThreadSpec>,
-    /// Height of the vise or fixture under the part, in mm (MACH-NEAR-TRAVEL, Z room).
-    #[serde(default = "default_workholding")]
-    pub workholding_height: f64,
+    /// Height of the vise or fixture under the part, in mm (MACH-NEAR-TRAVEL, Z room). None:
+    /// the default for the machine's Z travel (`z_default`).
+    #[serde(default)]
+    pub workholding_height: Option<f64>,
     /// Length of the longest tool with its holder below the spindle, in mm (MACH-NEAR-TRAVEL).
-    #[serde(default = "default_tool_length")]
-    pub tool_length: f64,
+    /// None: the default for the machine's Z travel (`z_default`).
+    #[serde(default)]
+    pub tool_length: Option<f64>,
 }
 
 /// Round planning values, not the size of any vise or tool: no book in the library prints a
 /// typical one (docs/decisions/278-near-travel.md). The user sets their own.
 pub const DEFAULT_WORKHOLDING: f64 = 100.0;
 pub const DEFAULT_TOOL_LENGTH: f64 = 100.0;
+/// On a short Z travel the default vise and the default tool each take at most this share of
+/// it, so that the two defaults alone never use more than half of Z (a router with 150 mm of Z
+/// has no room for a 100 mm vise and a 100 mm tool; decision 278).
+pub const DEFAULT_Z_SHARE: f64 = 0.25;
 
-fn default_workholding() -> f64 {
-    DEFAULT_WORKHOLDING
-}
-
-fn default_tool_length() -> f64 {
-    DEFAULT_TOOL_LENGTH
+/// The default vise height or tool length on a machine with `z_travel` mm of Z: `full`, but at
+/// most `DEFAULT_Z_SHARE` of the travel.
+pub fn z_default(full: f64, z_travel: f64) -> f64 {
+    full.min(DEFAULT_Z_SHARE * z_travel)
 }
 
 /// A length setting in mm: a finite number from 0 up to 10 m.
@@ -135,8 +139,8 @@ impl Default for Settings {
             material: default_material(),
             min_grip: default_grip(),
             threads: Vec::new(),
-            workholding_height: DEFAULT_WORKHOLDING,
-            tool_length: DEFAULT_TOOL_LENGTH,
+            workholding_height: None,
+            tool_length: None,
         }
     }
 }
