@@ -147,6 +147,60 @@ fn a_gap_that_a_tool_fits_or_a_narrow_tool_reaches_is_no_closed_fold() {
     assert_eq!(sheet::folds(&b, &Settings::default()).len(), 1);
 }
 
+/// The index of the bracket's fold face (the R0.25 concave cylinder).
+fn fold_face(b: &Brep) -> usize {
+    b.faces
+        .iter()
+        .position(|f| f.radius == Some(0.25))
+        .expect("fold")
+}
+
+/// A CAD kernel may give the fold as two faces, each next to one wall: it is still one closed
+/// fold, and both pieces are marked.
+#[test]
+fn a_fold_split_in_two_faces_is_one_closed_fold() {
+    let mut b = load("sheet_bracket");
+    let c = fold_face(&b);
+    let mut half = b.faces[c].clone();
+    let n = half.triangles.len() / 2;
+    half.triangles = half.triangles.split_off(n);
+    b.faces[c].triangles.truncate(n);
+    half.area /= 2.0;
+    b.faces[c].area /= 2.0;
+    half.id = b.faces.len();
+    // the edge to the -X facing wall (x = 18.5) now belongs to the new piece
+    let wall = b
+        .faces
+        .iter()
+        .position(|f| {
+            f.kind == "plane" && f.normal[0] < -0.999 && f.origin.is_some_and(|o| o[0] > 18.4)
+        })
+        .expect("wall");
+    for e in b.edges.iter_mut() {
+        if e.faces.contains(&c) && e.faces.contains(&wall) {
+            e.faces = vec![half.id, wall];
+        }
+    }
+    let id = half.id;
+    b.faces.push(half);
+    let folds = sheet::folds(&b, &Settings::default());
+    assert_eq!(folds.len(), 1, "{folds:?}");
+    assert!(folds[0].faces.contains(&c) && folds[0].faces.contains(&id));
+    assert!((folds[0].gap - 0.5).abs() < 1e-9);
+}
+
+/// With no edge between the fold and its walls (a sliver face between them), the walls are found
+/// as the planes tangent to the fold where they touch it.
+#[test]
+fn a_fold_with_no_edge_to_its_walls_is_still_found() {
+    let mut b = load("sheet_bracket");
+    let c = fold_face(&b);
+    b.edges.retain(|e| !e.faces.contains(&c));
+    let folds = sheet::folds(&b, &Settings::default());
+    assert_eq!(folds.len(), 1, "{folds:?}");
+    assert!((folds[0].depth - 8.0).abs() < 1e-6, "{}", folds[0].depth);
+}
+
 #[test]
 fn the_flanges_are_thin_tall_walls() {
     let b = load("sheet_bracket");

@@ -183,37 +183,113 @@ pub struct Fold {
     pub depth: f64,
     /// Along the fold, in mm.
     pub length: f64,
+    /// Every face of the gap: the pieces of the two walls, then the pieces of the fold.
+    pub faces: Vec<usize>,
 }
 
-/// The planes next to a face across its straight edges.
-fn line_neighbours(brep: &Brep, face: usize) -> Vec<&Face> {
+/// The faces next to any of `faces` across an edge, not in `faces`.
+fn neighbours(brep: &Brep, faces: &[usize]) -> Vec<usize> {
     let mut ids: Vec<usize> = brep
         .edges
         .iter()
-        .filter(|e| e.line && e.faces.contains(&face))
+        .filter(|e| e.faces.iter().any(|f| faces.contains(f)))
         .flat_map(|e| e.faces.iter().copied())
-        .filter(|&f| f != face)
+        .filter(|f| !faces.contains(f))
         .collect();
     ids.sort_unstable();
     ids.dedup();
-    ids.iter()
-        .filter_map(|&i| brep.faces.get(i))
-        .filter(|f| f.kind == "plane" && f.origin.is_some())
+    ids
+}
+
+/// The concave cylinder faces of one fold: every concave piece on the same axis line with the
+/// same radius as `c` (a CAD kernel may split a fold into several faces).
+fn fold_pieces(brep: &Brep, c: &Face) -> Vec<usize> {
+    let Some((o, a, r, true)) = cylinder(c) else {
+        return Vec::new();
+    };
+    brep.faces
+        .iter()
+        .filter(|f| {
+            cylinder(f).is_some_and(|(o2, a2, r2, concave)| {
+                concave
+                    && dot(a, a2).abs() > 0.999
+                    && (r2 - r).abs() < 1e-6
+                    && off_axis(o2, o, a) < 1e-6
+            })
+        })
+        .map(|f| f.id)
         .collect()
 }
 
-/// Gaps closed on one side by a concave fold: a concave cylinder face whose two neighbours along
-/// its straight edges are planes that face each other across a gap narrower than the smallest
+/// A plane face and the faces of the same plane joined to it across edges (a kernel may split
+/// one wall into several faces).
+fn wall_pieces(brep: &Brep, w: &Face) -> Vec<usize> {
+    let (Some(o), n) = (w.origin, unit(w.normal)) else {
+        return vec![w.id];
+    };
+    let same = |f: &Face| {
+        f.kind == "plane"
+            && dot(unit(f.normal), n) > 0.9999
+            && f.origin.is_some_and(|p| dot(sub(p, o), n).abs() < 1e-6)
+    };
+    let mut out = vec![w.id];
+    loop {
+        let more: Vec<usize> = neighbours(brep, &out)
+            .into_iter()
+            .filter(|&i| brep.faces.get(i).is_some_and(same))
+            .collect();
+        if more.is_empty() {
+            return out;
+        }
+        out.extend(more);
+    }
+}
+
+/// Extent of several faces together along a direction.
+fn extent_of(brep: &Brep, faces: &[usize], d: V) -> f64 {
+    let (mut lo, mut hi) = (f64::MAX, f64::MIN);
+    for v in faces
+        .iter()
+        .filter_map(|&i| brep.faces.get(i))
+        .flat_map(|f| f.vertices.iter())
+    {
+        lo = lo.min(dot(*v, d));
+        hi = hi.max(dot(*v, d));
+    }
+    if lo > hi { 0.0 } else { hi - lo }
+}
+
+/// Gaps closed on one side by a concave fold: a concave cylinder (its pieces together) whose
+/// neighbours include two planes that face each other across a gap narrower than the smallest
 /// tool, deeper and longer than `max_depth_ratio` times the gap (so a tool as narrow as the gap
 /// cannot reach either): the inside of a hem.
 pub fn folds(brep: &Brep, s: &Settings) -> Vec<Fold> {
     let tool = 2.0 * s.tool_min_radius;
-    let mut out = Vec::new();
+    let mut out: Vec<Fold> = Vec::new();
     for c in &brep.faces {
-        let Some((_, a, _, true)) = cylinder(c) else {
+        let Some((ax, a, r, true)) = cylinder(c) else {
             continue;
         };
-        let walls = line_neighbours(brep, c.id);
+        let pieces = fold_pieces(brep, c);
+        // each fold once, from its first piece
+        if pieces.first() != Some(&c.id) {
+            continue;
+        }
+        let next = neighbours(brep, &pieces);
+        // a wall is next to the fold, or tangent to it where it touches it (a kernel may leave a
+        // sliver face between them)
+        let tangent = |f: &Face| {
+            f.origin.is_some_and(|o| {
+                (dot(sub(ax, o), unit(f.normal)) - r).abs() < 1e-4
+                    && f.vertices.iter().any(|v| off_axis(*v, ax, a) < r + 1e-3)
+            })
+        };
+        let walls: Vec<&Face> = brep
+            .faces
+            .iter()
+            .filter(|f| f.kind == "plane" && f.origin.is_some())
+            .filter(|f| next.contains(&f.id) || tangent(f))
+            .collect();
         for (i, w1) in walls.iter().enumerate() {
             for w2 in &walls[i + 1..] {
                 let (Some(o1), Some(o2)) = (w1.origin, w2.origin) else {
@@ -228,18 +304,26 @@ pub fn folds(brep: &Brep, s: &Settings) -> Vec<Fold> {
                 if gap <= 1e-6 || gap >= tool - 1e-6 || dot(sub(o1, o2), n2) <= 1e-6 {
                     continue;
                 }
+                let (p1, p2) = (wall_pieces(brep, w1), wall_pieces(brep, w2));
                 let across = unit(cross(a, n1));
-                let depth = brep.extent(w1, across).min(brep.extent(w2, across));
-                let length = brep.extent(c, a);
+                let depth = extent_of(brep, &p1, across).min(extent_of(brep, &p2, across));
+                let length = extent_of(brep, &pieces, a);
                 if depth.min(length) > s.max_depth_ratio * gap {
                     let mut pair = [w1.id, w2.id];
                     pair.sort_unstable();
+                    let mut faces = p1;
+                    faces.extend(p2);
+                    faces.extend(pieces.iter().copied());
+                    if out.iter().any(|f| f.walls == pair) {
+                        continue;
+                    }
                     out.push(Fold {
                         fold: c.id,
                         walls: pair,
                         gap,
                         depth,
                         length,
+                        faces,
                     });
                 }
             }
@@ -279,7 +363,7 @@ pub fn fold_hits(rules: &Rules, brep: &Brep, folds: &[Fold], s: &Settings) -> Ve
                         f.depth.min(f.length),
                         s.max_depth_ratio
                     ),
-                    faces: vec![f.walls[0], f.walls[1], f.fold],
+                    faces: f.faces.clone(),
                     at,
                 },
             )

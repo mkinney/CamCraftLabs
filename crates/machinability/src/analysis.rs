@@ -108,10 +108,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     // The walls and the fold of a closed fold (the inside of a hem) are MACH-CLOSED-FOLD's: no
     // tool enters the gap, so they are not also reported as an undercut (CamCraftLabs#314).
     let folds = sheet::folds(brep, s);
-    let fold_faces: Vec<usize> = folds
-        .iter()
-        .flat_map(|f| [f.fold, f.walls[0], f.walls[1]])
-        .collect();
+    let fold_faces: Vec<usize> = folds.iter().flat_map(|f| f.faces.clone()).collect();
     hits.retain(|h| {
         h.finding.rule_id != "MACH-UNDERCUT" || !h.faces.iter().all(|f| fold_faces.contains(f))
     });
