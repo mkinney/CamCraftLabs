@@ -1,10 +1,12 @@
 //! The panel's rows after the review of PR #352 (CamCraftLabs#309): a group fix takes exactly
 //! the group's places, a click on the clean part's sentence is not an error, a saved panel that
-//! does not read says so, and a run that cannot be logged still stands.
+//! does not read says so (on a click and on a fix), and a run that cannot be logged still stands
+//! (and the review of PR #354).
 
 use machinability::Settings;
 use machinability::fix::Pick;
 use machinability_plugin::list::{self, Saved, View};
+use machinability_plugin::saved::{self, Button, Read};
 use machinability_plugin::{fix, rate, runlog};
 
 fn read(rel: &str) -> String {
@@ -127,7 +129,8 @@ fn a_saved_panel_that_does_not_read_says_so() {
     assert_eq!(list::parse_saved(&bytes), Ok(Some(saved)));
 }
 
-/// A run whose log line cannot be stored still stands; SolidCraft's log says so.
+/// A run whose log line cannot be stored still stands; SolidCraft's log says so. The line goes
+/// to SolidCraft's plugin log, whose limit is `fix::LOG_BYTES` (component.rs `say`).
 #[test]
 fn a_run_that_cannot_be_logged_says_so() {
     let why = runlog::not_logged("fix-all", "LimitExceeded(\"storage\")");
@@ -136,4 +139,92 @@ fn a_run_that_cannot_be_logged_says_so() {
         "{why}"
     );
     assert!(why.len() <= fix::LOG_BYTES);
+}
+
+/// Storing the run's line is best effort (review of PR #354): a failure becomes only a line for
+/// SolidCraft's log, never an error of the run; a stored line gives none.
+#[test]
+fn a_failed_log_line_is_only_a_warning() {
+    let failed: Result<(), &str> = Err("LimitExceeded(\"storage\")");
+    assert_eq!(
+        runlog::best_effort("fix-row", failed),
+        Some(runlog::not_logged(
+            "fix-row",
+            "\"LimitExceeded(\\\"storage\\\")\""
+        ))
+    );
+    assert_eq!(runlog::best_effort::<&str>("rate", Ok(())), None);
+}
+
+/// A saved panel that is not there is none; one that cannot be read, or does not read, says to
+/// rate again (review of PR #354: `load` read every read error as no panel).
+#[test]
+fn a_saved_panel_read_error_is_not_no_panel() {
+    assert!(saved::is_missing("path", "no such file"));
+    assert!(!saved::is_missing(
+        "path",
+        "only regular files are supported"
+    ));
+    assert!(!saved::is_missing("grant", "no such file"));
+    assert_eq!(saved::panel(Read::Missing), Ok(None));
+    assert_eq!(saved::panel(Read::Bytes(Vec::new())), Ok(None));
+    let e = saved::panel(Read::Failed(
+        "SolidCraft did not allow the plugin to do this: files.read.".into(),
+    ))
+    .expect_err("read error");
+    assert_eq!(
+        e,
+        "The panel's saved list cannot be read (SolidCraft did not allow the plugin to do this: files.read): press Rate again."
+    );
+    let e = saved::panel(Read::Bytes(b"{not json".to_vec())).expect_err("corrupt");
+    assert!(e.ends_with("press Rate again."), "{e}");
+}
+
+/// A fix button on a saved panel that does not read changes nothing and says to rate again; it
+/// never falls back to `Pick::Like`, which can take a sibling group's places (review of PR #354).
+#[test]
+fn a_fix_on_an_unreadable_panel_refuses() {
+    let m = two_groups();
+    let text = list::parse_saved(b"{not json").expect_err("corrupt");
+    for (row, like) in [
+        ("g2|F2", false),
+        ("3|F3", true),
+        ("3|F3", false),
+        ("r1|F1", false),
+    ] {
+        assert_eq!(
+            saved::button(row, like, Err(&text)),
+            Ok(Button::Refuse(text.clone())),
+            "{row}"
+        );
+    }
+    assert_eq!(
+        saved::button("g2|F2", false, Ok(Some(&m))),
+        Ok(Button::Take(Pick::Numbers(vec![2, 4, 5])))
+    );
+    // No saved panel at all keeps the row id's pick, as before.
+    assert_eq!(
+        saved::button("g2|F2", false, Ok(None)),
+        Ok(Button::Take(Pick::Like(2)))
+    );
+    assert!(saved::button("x", false, Ok(Some(&m))).is_err());
+}
+
+/// The fix area of a group in a list saved before the numbers were kept says that the fix may
+/// take more than the row counts (review of PR #354).
+#[test]
+fn the_fix_area_of_an_old_list_says_it_may_take_more() {
+    let mut old = two_groups();
+    old.rules[0].problems[1].findings.clear();
+    let text = list::chosen(&old, Some("g2|F2")).join(" ");
+    assert!(
+        text.starts_with("Fix chosen rounds every corner like this (3 here;"),
+        "{text}"
+    );
+    assert!(text.contains("press Rate again"), "{text}");
+    // The group that still has its numbers keeps the exact count.
+    assert_eq!(
+        list::chosen(&old, Some("g1|F1")),
+        ["Fix chosen rounds all 2 corners like this with R3.9. Undo goes back."]
+    );
 }

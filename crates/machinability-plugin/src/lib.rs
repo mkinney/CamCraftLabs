@@ -25,6 +25,7 @@ pub mod panel;
 pub mod rated;
 pub mod report;
 pub mod runlog;
+pub mod saved;
 
 #[cfg(target_arch = "wasm32")]
 mod component;

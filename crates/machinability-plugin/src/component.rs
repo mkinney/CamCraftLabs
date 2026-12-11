@@ -61,15 +61,20 @@ fn remember(token: &Value, status: &str) -> Result<(), PluginError> {
 
 /// The panel of the design `token` names, as the work folder keeps it (list.rs): `Ok(None)` when
 /// the design has none (no file, or an emptied one), `Err` with a sentence for the status line
-/// when the file is there but does not read.
+/// when the file is there but cannot be read or does not read (saved.rs).
 fn load(token: &Value) -> Result<Option<Saved>, String> {
+    use crate::saved::{self, Read};
     let Some(id) = crate::rated::design_id(token) else {
         return Ok(None);
     };
-    match files::read_file(crate::WORK_GRANT, &crate::list::model_file(&id)) {
-        Ok(bytes) => crate::list::parse_saved(&bytes),
-        Err(_) => Ok(None),
-    }
+    let read = match files::read_file(crate::WORK_GRANT, &crate::list::model_file(&id)) {
+        Ok(bytes) => Read::Bytes(bytes),
+        Err(PluginError::InvalidInput(f)) if saved::is_missing(&f.field, &f.reason) => {
+            Read::Missing
+        }
+        Err(e) => Read::Failed(failure::plain(&to_failure(&e)).problem),
+    };
+    saved::panel(read)
 }
 
 /// Empties the work-folder panels of the designs whose ratings `before` kept and `after` drops
@@ -358,12 +363,10 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         // The run log is best effort: by now a fix has changed the design, and a failed call
         // would drop the panel and may take the fix back (review of PR #352).
         if logged(&entry)
-            && let Err(e) = clicks::log_run(&entry, started, &reply)
+            && let Some(why) =
+                crate::runlog::best_effort(&entry, clicks::log_run(&entry, started, &reply))
         {
-            say(
-                log::Level::Warn,
-                &crate::runlog::not_logged(&entry, &format!("{e:?}")),
-            );
+            say(log::Level::Warn, &why);
         }
         Ok(reply.to_string())
     }
