@@ -48,6 +48,15 @@ pub struct Settings {
     /// None: the default for the machine's Z travel (`z_default`).
     #[serde(default)]
     pub tool_length: Option<f64>,
+    /// Required surface finish of the part, Ra in micrometres (MACH-FINISH, CamCraftLabs#292). A
+    /// STEP file carries no finish callouts, so one value is for the whole part; the default is
+    /// the standard machined finish, Ra 3.2 (`finish::STANDARD_UM`).
+    #[serde(default = "default_finish")]
+    pub finish_ra: f64,
+}
+
+fn default_finish() -> f64 {
+    crate::finish::STANDARD_UM
 }
 
 /// Round planning values, not the size of any vise or tool: no book in the library prints a
@@ -146,6 +155,7 @@ impl Default for Settings {
             threads: Vec::new(),
             workholding_height: None,
             tool_length: None,
+            finish_ra: default_finish(),
         }
     }
 }
