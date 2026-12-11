@@ -8,6 +8,7 @@ pub mod analysis;
 pub mod angles;
 pub mod apply;
 pub mod brep;
+pub mod bvh;
 pub mod card;
 pub mod closeup;
 pub mod corners;

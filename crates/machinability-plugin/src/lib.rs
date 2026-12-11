@@ -15,9 +15,11 @@
 //! `crates/craft-plugin/wit/plugin.wit` (Apache-2.0), v0.60.2.
 
 pub mod faces;
+pub mod failure;
 pub mod fix;
 pub mod manifest;
 pub mod options;
+pub mod rated;
 pub mod report;
 
 #[cfg(target_arch = "wasm32")]
@@ -66,6 +68,25 @@ pub fn rate(
     bodies: &[String],
     model_faces: &[Value],
 ) -> Result<Rated, String> {
+    rate_within(step_text, s, bodies, model_faces, None)
+}
+
+/// The memory a rating may still take: the bytes left and the plugin's whole limit.
+#[derive(Debug, Clone, Copy)]
+pub struct Memory {
+    pub free: usize,
+    pub limit: usize,
+}
+
+/// [`rate`], refused before the analysis when it would need more than `memory` has left
+/// (CamCraftLabs#315): running out of memory stops the plugin with no word in its panel.
+pub fn rate_within(
+    step_text: &str,
+    s: &machinability::Settings,
+    bodies: &[String],
+    model_faces: &[Value],
+    memory: Option<Memory>,
+) -> Result<Rated, String> {
     let brep: Brep = machinability_web::step::read(step_text)?;
     let tris = machinability_web::step::triangle_count(&brep);
     if tris > machinability_web::step::MAX_TRIANGLES {
@@ -73,6 +94,9 @@ pub fn rate(
             "the design has {tris} mesh triangles; the plugin takes at most {}. Export it to STEP and use the command-line tool",
             machinability_web::step::MAX_TRIANGLES
         ));
+    }
+    if let Some(m) = memory {
+        failure::check_memory(failure::memory_need(&brep, s), m.free, m.limit)?;
     }
     let name = match bodies {
         [one] => one.clone(),
@@ -87,6 +111,16 @@ pub fn rate(
     let matched = faces::match_faces(&brep, &sc);
     let (names, ids) = report::rows(&analysis, &sc, &matched, bodies);
     let mut reply = report::reply(&analysis, &names, bodies);
+    // Each finding's panel row id, so a caller can click it (`show`, the fix buttons) as the
+    // panel does, and its point in mm, so a caller can tell which corner a row is (CamCraftLabs#310).
+    if let Some(list) = reply.get_mut("findings").and_then(Value::as_array_mut) {
+        for (i, (f, id)) in list.iter_mut().zip(&ids).enumerate() {
+            f["row"] = Value::String(id.clone());
+            if let Some(m) = analysis.marks.get(i) {
+                f["at"] = serde_json::json!(m.at);
+            }
+        }
+    }
     reply["faces_named"] = matched.iter().filter(|m| m.is_some()).count().into();
     reply["faces"] = brep.faces.len().into();
     let cells = report::cells(&analysis, &brep, bodies, &names, &ids);
