@@ -32,6 +32,12 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
         );
     }
     let check = crate::check(file, brep, &s.check)?;
+    if check.cast.is_some() {
+        return crate::cast_make::make(file, brep, s, check);
+    }
+    if s.crucible.is_some() || s.crucible_cm3.is_some() {
+        return Err("mold make: a crucible is for a gravity mold (--process)".into());
+    }
     let rules = rules()?;
     let (mats, machs, procs) = (materials()?, machines()?, processes()?);
     // An epoxy tool (CamCraftLabs#236): the epoxy and its cure shrinkage.
@@ -331,6 +337,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
         cuts,
         feed_volume_mm3,
         notes,
+        cast: None,
     };
     let job = Job {
         process: s.process.clone(),

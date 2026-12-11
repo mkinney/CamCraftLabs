@@ -87,9 +87,27 @@ fn settings_are_read_and_checked() {
         json!({ "material": "wood" }),
         json!({ "texture_depth": -1 }),
         json!({ "texture_faces": [1.5] }),
+        json!({ "process": "die-casting" }),
+        json!({ "process": "gravity-permanent" }),
+        json!({ "process": "zamak-gravity", "material": "aluminium-a356" }),
     ] {
         assert!(settings_from(&bad).is_err(), "{bad}");
     }
+    // A gravity casting process with its metal (CamCraftLabs#235).
+    let s = settings_from(&json!({ "process": "Zamak-Gravity", "material": "ZA-8" }))
+        .expect("casting settings");
+    assert_eq!(
+        (s.process.as_str(), s.material.as_str()),
+        ("zamak-gravity", "za-8")
+    );
+    let r = tool(json!({ "path": data("parts/thick.brep.json"),
+        "process": "gravity-permanent", "material": "aluminium-a356" }));
+    assert_eq!(r["result"]["isError"], false, "{r}");
+    let text = r["result"]["content"][0]["text"].as_str().expect("text");
+    assert!(
+        text.contains("CAST-RISER") && text.contains("CAST-DRY"),
+        "{text}"
+    );
 }
 
 #[test]
