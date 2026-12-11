@@ -13,6 +13,8 @@ pub mod card;
 pub mod closeup;
 pub mod corners;
 pub mod cyl;
+pub mod edgegeo;
+pub mod edges;
 pub mod fix;
 pub mod geom;
 pub mod groups;

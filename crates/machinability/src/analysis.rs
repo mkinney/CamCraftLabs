@@ -8,7 +8,7 @@ use crate::near::{self, Envelope};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
 use crate::{
-    angles, corners, holes, material, small, stock, summary, threads, tubes, walls, workhold,
+    angles, corners, edges, holes, material, small, stock, summary, threads, tubes, walls, workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;
@@ -107,7 +107,15 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let travel_failed = size_hits.iter().any(|h| h.finding.rule_id == "MACH-TRAVEL");
     hits.extend(size_hits);
     hits.extend(near::check(&rules, brep, s, travel_failed));
-    hits.extend(angles::check(&rules, brep));
+    let (edge_hits, chamfer_faces) = edges::check(&rules, brep, &acc, &set, s);
+    hits.extend(edge_hits);
+    // A chamfer at an odd angle is MACH-EDGE-ROUND's (a chamfer tool or 3D passes), not also
+    // MACH-ODD-ANGLE's (a tilted face).
+    hits.extend(
+        angles::check(&rules, brep)
+            .into_iter()
+            .filter(|h| !h.faces.iter().all(|f| chamfer_faces.contains(f))),
+    );
     hits.extend(workhold::thin(&rules, brep, s));
     hits.extend(workhold::clamp(&rules, brep, s));
     for t in &s.threads {

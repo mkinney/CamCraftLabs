@@ -26,11 +26,11 @@ fn the_shipped_table_passes_the_source_check() {
 }
 
 #[test]
-fn the_table_cites_books_for_nineteen_rules() {
-    // the thirteen first rules, the five of the web research pass (CamCraftLabs#33) and
-    // MACH-NEAR-TRAVEL (CamCraftLabs#278)
+fn the_table_cites_books_for_twenty_rules() {
+    // the thirteen first rules, the five of the web research pass (CamCraftLabs#33),
+    // MACH-NEAR-TRAVEL (CamCraftLabs#278) and MACH-EDGE-ROUND (CamCraftLabs#291)
     let r = rules().unwrap_or_else(|e| panic!("{e}"));
-    assert_eq!(book_rules(&r).len(), 19, "{:?}", book_rules(&r));
+    assert_eq!(book_rules(&r).len(), 20, "{:?}", book_rules(&r));
 }
 
 /// The rules whose first source was Bralla or Boothroyd and Knight (before CamCraftLabs#164)
