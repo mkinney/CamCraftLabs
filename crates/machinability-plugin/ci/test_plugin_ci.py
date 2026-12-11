@@ -71,6 +71,47 @@ class Cases(unittest.TestCase):
         self.assertEqual(len(fails), 3, fails)
 
 
+class Memory(unittest.TestCase):
+    """CamCraftLabs#315: the memory parts are rated, and each rating keeps half the limit free."""
+
+    def test_a_memory_case_rates_its_design_with_the_six_sides(self):
+        c = ci.memory_case("many_faces")
+        self.assertEqual((c["entry"], c["design"]), ("rate", "part-many_faces.sc"))
+        self.assertEqual(c["params"], {"directions": "6"})
+        self.assertEqual(ci.MEMORY_PARTS, ["machinability_demo", "many_faces"])
+        here = os.path.join(HERE, "..", "..", "..", "tools", "solidcraft-parts")
+        for name in ci.MEMORY_PARTS:
+            with open(os.path.join(here, f"{name}.json"), encoding="utf-8") as f:
+                self.assertTrue(json.load(f)["commands"], name)
+
+    def test_the_usage_lines_of_plugin_test_are_read_per_case(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "memory-many_faces.log"), "w") as f:
+                f.write('x\nmachinability: 512 faces, usage {"memory_bytes":104857600,"memory_limit_bytes":536870912}\n')
+            with open(os.path.join(d, "rate-clean.log"), "w") as f:
+                f.write('machinability: 16 faces, usage {"memory_bytes":18808832,"memory_limit_bytes":536870912}\n')
+            with open(os.path.join(d, "notes.txt"), "w") as f:
+                f.write('machinability: 1 faces, usage {"memory_bytes":1}\n')
+            found = sorted(ci.usages(d))
+        self.assertEqual(found, [("memory-many_faces", 512, 104857600), ("rate-clean", 16, 18808832)])
+
+    def test_a_peak_over_half_the_limit_or_a_missing_part_fails(self):
+        ok = [("memory-machinability_demo", 40, 60 << 20), ("memory-many_faces", 520, 200 << 20)]
+        self.assertEqual(ci.check_usage(ok, 512), [])
+        fails = ci.check_usage(ok, 256)
+        self.assertEqual(len(fails), 1, fails)
+        self.assertIn("memory-many_faces", fails[0])
+        fails = ci.check_usage(ok[:1], 512)
+        self.assertEqual(fails, ["memory-many_faces: no rating logged its memory"])
+
+    def test_the_install_review_must_ask_for_the_memory(self):
+        review = {"limits": {"fuel": 1, "memory_mib": 512}, "host_limits": {"memory_mib": 128}}
+        self.assertEqual(ci.memory_review(review, 512), [])
+        self.assertTrue(ci.memory_review({"limits": {"memory_mib": 128}}, 512))
+        self.assertTrue(ci.memory_review({"limits": {"memory_mib": 512}, "host_limits": {"memory_mib": 1024}}, 512))
+        self.assertTrue(ci.memory_review({}, 512))
+
+
 class Approve(unittest.TestCase):
     def test_the_install_approves_each_requested_folder_by_its_manifest_name(self):
         # The shape of a `plugin.install` dry run's `permissions` (SolidCraft 0.60.2).
