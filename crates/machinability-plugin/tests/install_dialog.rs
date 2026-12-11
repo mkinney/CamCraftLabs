@@ -3,7 +3,7 @@
 
 use machinability_plugin::WORK_GRANT;
 use machinability_plugin::manifest::{
-    DESCRIPTION, ENTRIES, FIX_BUTTONS, RIBBON_TAB, entry_text, manifest,
+    COMMANDS, DESCRIPTION, ENTRIES, FIX_BUTTONS, RIBBON_TAB, entry_text, manifest,
 };
 use serde_json::Value;
 
@@ -162,4 +162,54 @@ fn the_ribbon_buttons_are_in_a_tab_solidcraft_knows() {
         }
     }
     assert_eq!(with_slots, ["rate", "fix"]);
+}
+
+/// The guide's Install section: it explains what the dialog cannot (CamCraftLabs#307).
+const GUIDE: &str = include_str!("../../../docs/machinability-plugin.md");
+
+/// The first two cells of each guide table row whose first cell is a code span.
+fn guide_rows() -> Vec<(&'static str, &'static str)> {
+    GUIDE
+        .lines()
+        .filter_map(|l| {
+            let (id, rest) = l.strip_prefix("| `")?.split_once("` | ")?;
+            Some((id, rest.split(" | ").next()?))
+        })
+        .collect()
+}
+
+#[test]
+fn the_guide_names_each_entry_as_the_manifest_does() {
+    let rows = guide_rows();
+    for (name, title, _) in ENTRIES {
+        let found: Vec<&str> = rows
+            .iter()
+            .filter(|(id, _)| *id == name)
+            .map(|(_, n)| *n)
+            .collect();
+        assert_eq!(found, [title], "guide entries row of `{name}`");
+    }
+}
+
+#[test]
+fn the_guide_gives_a_reason_for_each_requested_command() {
+    let rows = guide_rows();
+    let m = m();
+    let listed: Vec<&str> = m["runtime"]["commands"]
+        .as_array()
+        .expect("commands")
+        .iter()
+        .map(|c| c.as_str().expect("command"))
+        .collect();
+    assert_eq!(listed, COMMANDS);
+    for command in COMMANDS {
+        let why: Vec<&str> = rows
+            .iter()
+            .filter(|(id, _)| *id == command)
+            .map(|(_, w)| *w)
+            .collect();
+        assert_eq!(why.len(), 1, "guide commands row of `{command}`");
+        assert!(why[0].len() > 10, "`{command}`: {}", why[0]);
+    }
+    assert!(GUIDE.contains(&format!("A folder `{WORK_GRANT}`, read and write.")));
 }
