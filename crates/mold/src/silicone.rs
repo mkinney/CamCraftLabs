@@ -3,7 +3,7 @@
 //! material plus the silicone's, and set in a block of silicone with the RESIN-BOX wall (1/2 in,
 //! Smooth-On Mold Star and Mold Max bulletins PDF p. 2) on every side, above and below. The block
 //! gets a pour spout that runs down to a gate at the parting plane, so the fill starts at the low
-//! point of the cavity, a vent from each high point of the cavity to the top, and is split at
+//! point of the cavity, a vent from each high point of the cavity to the top (`silicone_vents`), and is split at
 //! the parting plane; half-sphere keys stand on the lower half's parting face and sit in seats in
 //! the upper half. A metal goes into silicone only below the silicone's rating
 //! (`data::silicone_for_metal`): Zamak is refused until a silicone rated above its melting range
@@ -29,6 +29,9 @@ pub const SPOUT_MM: f64 = 6.0;
 pub const GATE_MM: f64 = 3.0;
 /// Vent diameter, mm. Our own choice: no source here gives one.
 pub const VENT_MM: f64 = 2.0;
+/// How far a vent at a peak or dome starts below the high point, mm, so that it meets the
+/// cavity in more than one point. Our own choice, as the gate's 0.5 mm into the cavity.
+pub const VENT_SINK_MM: f64 = 0.5;
 /// Key radius as a share of the silicone wall. Our own choice: a key in the middle of the wall
 /// keeps a quarter of the wall of silicone on each side of it.
 pub const KEY_WALL_SHARE: f64 = 0.25;
@@ -230,23 +233,15 @@ pub fn make_with(
         start: None,
     });
 
-    // Vents at the high points: each flat face that faces up with nothing of the part above it
-    // (the faces the injection mold puts its ejectors on); else the part's highest point.
-    let mut highs: Vec<V> = crate::make_feed::ejectors(&t.rules, brep, p)?
-        .iter()
-        .map(|pin| pin.at)
-        .collect();
-    if highs.is_empty() {
-        let top = brep
-            .faces
-            .iter()
-            .flat_map(|f| f.vertices.iter().copied())
-            .max_by(|a, b| a[2].total_cmp(&b[2]))
-            .ok_or("mold make: the part has no vertices")?;
-        highs.push(top);
-    }
-    for (i, h) in highs.iter().enumerate() {
-        let at = r4v(sc(*h));
+    // Vents at the high points (RESIN-BOX): flat tops, domes, peaks, small pads.
+    let highs = crate::silicone_vents::high_points(&t.rules, brep, p)?;
+    for (i, h) in highs.vents.iter().enumerate() {
+        // A vent on a flat face opens onto the face; one at a peak or dome would touch the
+        // cavity in one point only, so it starts below the top, inside the cavity.
+        let mut at = r4v(sc(h.at));
+        if !h.on_face {
+            at[2] = r4(at[2] - VENT_SINK_MM);
+        }
         cuts.push(Cut {
             piece: format!("Vent {}", i + 1),
             rule: "RESIN-BOX".into(),
@@ -302,6 +297,13 @@ pub fn make_with(
         crate::silicone_findings::findings(file, &plan, t, process, mat, sil, given)?;
     let mut plan = plan;
     plan.notes = notes;
+    for c in &highs.covered {
+        let at = sc(*c);
+        plan.notes.push(format!(
+            "A high point of the cavity at ({:.1}, {:.1}, {:.1}) has part above it, so no vent rises from it: air can be trapped there. Vent it by hand, or turn the part",
+            at[0], at[1], at[2]
+        ));
+    }
     Ok(SiliconeMade { plan, report })
 }
 
