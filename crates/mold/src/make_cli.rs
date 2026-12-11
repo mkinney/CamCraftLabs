@@ -1,10 +1,12 @@
 //! `mold make <part> --machine ID --out mold.json [options]` (CamCraftLabs#234), with
 //! `--process epoxy-tooling` (the same mold cast in epoxy) and `--process resin-silicone|
-//! pewter-silicone` (a silicone mold) of CamCraftLabs#236. Provenance: our own CLI.
+//! pewter-silicone` (a silicone mold) of CamCraftLabs#236, and `mold make <part> --process
+//! gravity-permanent|zamak-gravity --material METAL ...` (CamCraftLabs#235).
+//! Provenance: our own CLI.
 
 use crate::make::MakeSettings;
 use crate::make_script::{part_script, script};
-use crate::settings::{Settings, parse_pull};
+use crate::settings::{Settings, parse_pull, process_and_material};
 
 pub const USAGE: &str = "  mold make <part.step|part.solidcraft|part.sc|part.json> --machine morgan-g100t|tormach|pim-150a
              --out MOLD.json [--part-out PART.json] [--material pp|hdpe|ldpe|ps|abs]
@@ -22,7 +24,12 @@ pub const USAGE: &str = "  mold make <part.step|part.solidcraft|part.sc|part.jso
              [--part-out PART.json] [--parting MM] [--shrink PCT] [--part-body NAME] [--format ...]
       Writes a silicone mold: a block with a 1/2 in wall (RESIN-BOX), split at the parting
       plane, keys, a pour spout down to a gate on the parting plane, and vents at the high points.
-      A metal goes into silicone only below the silicone's rating: Zamak is refused.";
+      A metal goes into silicone only below the silicone's rating: Zamak is refused.
+  mold make <part> --process gravity-permanent|zamak-gravity --material METAL --out MOLD.json
+             [--crucible no-20 | --crucible-cm3 N] [the injection options but --machine]
+      Writes a permanent mold for gravity pouring: basin, tapered sprue, well, runner, ingates,
+      runner extensions, risers and vents sized by the CAST-* rules and the metal's shrinkage,
+      and checks the melt against the crucible (CAST-MELT).";
 
 fn write_json(path: &str, v: &serde_json::Value) -> Result<(), String> {
     let body = serde_json::to_string_pretty(v).map_err(|e| e.to_string())?;
@@ -42,6 +49,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         (None, None, None, None, None, None);
     let (mut shrink, mut add_draft) = (None, false);
     let (mut process, mut material, mut mold_material) = (None, None, None);
+    let (mut crucible, mut crucible_cm3) = (None, None);
     let mut it = args.iter();
     while let Some(a) = it.next() {
         let mut val = |name: &str| it.next().cloned().ok_or(format!("{name} needs a value"));
@@ -55,6 +63,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
             "--material" => material = Some(val("--material")?),
             "--process" => process = Some(val("--process")?.trim().to_ascii_lowercase()),
             "--mold-material" => mold_material = Some(val("--mold-material")?),
+            "--crucible" => crucible = Some(val("--crucible")?),
+            "--crucible-cm3" => crucible_cm3 = Some(number(a, &val(a)?)?),
             "--parting" => s.parting = Some(number(a, &val(a)?)?),
             "--shrink" => shrink = Some(number(a, &val(a)?)?),
             "--add-draft" => add_draft = true,
@@ -68,23 +78,38 @@ pub fn run(args: &[String]) -> Result<(), String> {
     }
     let process = process.unwrap_or_else(|| "injection".into());
     let silicone = crate::silicone::is_silicone(&process);
-    if !silicone && process != "injection" && process != crate::epoxy::PROCESS {
+    // A gravity casting process (CamCraftLabs#235): the part check runs its CAST-* rules.
+    let gravity = crate::cast::is_casting(&process);
+    if !silicone && !gravity && process != "injection" && process != crate::epoxy::PROCESS {
         return Err(format!(
-            "--process {process}: use injection, epoxy-tooling, {}",
-            crate::silicone::PROCESSES.join(" or ")
+            "--process {process}: use injection, epoxy-tooling, {}, {}",
+            crate::silicone::PROCESSES.join(", "),
+            crate::cast::MAKE.join(" or ")
         ));
+    }
+    if !gravity && (crucible.is_some() || crucible_cm3.is_some()) {
+        return Err("--crucible and --crucible-cm3 are for a gravity mold (--process)".into());
+    }
+    if gravity && mold_material.is_some() {
+        return Err("--mold-material is for an epoxy or silicone mold, not a gravity mold".into());
     }
     s.material = match (silicone, material) {
         // A silicone mold takes a casting resin or a metal; empty: the process's first.
         (true, m) => m.unwrap_or_default().trim().to_ascii_lowercase(),
         (false, m) => {
-            let (id, _) =
-                crate::material::lookup(m.as_deref().unwrap_or(crate::material::DEFAULT))?;
+            // An epoxy tool's part is checked as for injection; a gravity process takes a metal.
+            let checked = if gravity {
+                process.as_str()
+            } else {
+                "injection"
+            };
+            let (p, id) = process_and_material(Some(checked), m.as_deref())?;
+            s.process = p;
             id
         }
     };
     let file = file.ok_or(USAGE)?;
-    let machine = match (silicone, machine) {
+    let machine = match (silicone || gravity, machine) {
         (false, Some(m)) => m,
         (false, None) => {
             return Err(format!(
@@ -92,7 +117,10 @@ pub fn run(args: &[String]) -> Result<(), String> {
             ));
         }
         (true, Some(_)) => {
-            return Err("--machine is for an injection mold, not a silicone mold".into());
+            let kind = if gravity { "gravity" } else { "silicone" };
+            return Err(format!(
+                "--machine is for an injection mold, not a {kind} mold"
+            ));
         }
         (true, None) => String::new(),
     };
@@ -113,6 +141,8 @@ pub fn run(args: &[String]) -> Result<(), String> {
         process,
         mold_material,
         machine,
+        crucible,
+        crucible_cm3,
         add_draft,
         shrink_pct: shrink,
         part_body,
@@ -138,13 +168,17 @@ pub fn run(args: &[String]) -> Result<(), String> {
         _ => {
             let p = &made.plan;
             let size = |k: usize| p.block_max[k] - p.block_min[k];
+            let what = if p.machine.is_empty() {
+                format!("{} casting", p.process)
+            } else {
+                format!("the {}", p.machine)
+            };
             let cast = p
                 .mold_material
                 .as_ref()
                 .map_or(String::new(), |e| format!(", cast in {e}"));
             println!(
-                "{file}: mold for the {} in {}{cast}, shrinkage {:.2} %, block {:.1} x {:.1} x {:.1} mm, parting plane at Z {:.3}, {} cuts, {} finding(s)",
-                p.machine,
+                "{file}: mold for {what} in {}{cast}, shrinkage {:.2} %, block {:.1} x {:.1} x {:.1} mm, parting plane at Z {:.3}, {} cuts, {} finding(s)",
                 p.material,
                 p.shrink_pct,
                 size(0),

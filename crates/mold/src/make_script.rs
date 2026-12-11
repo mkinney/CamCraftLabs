@@ -137,20 +137,25 @@ pub fn script(plan: &Plan, draft: Option<&Value>) -> Value {
         "plane": { "origin": [0.0, 0.0, plan.parting], "normal": [0.0, 0.0, 1.0] },
         "name": "Parting plane"
     }}));
-    let what = match &plan.mold_material {
-        Some(epoxy) => format!(
-            "CamCraftLabs#236 two-plate injection mold cast in {epoxy} (epoxy tooling) for {}",
-            plan.part
+    let (p, m) = (&plan.part, &plan.material);
+    let what = match (&plan.cast, &plan.mold_material) {
+        (Some(_), _) => format!(
+            "CamCraftLabs#235 permanent mold for gravity pouring for {p} ({m} by {}",
+            plan.process
         ),
-        None => format!(
-            "CamCraftLabs#234 two-plate injection mold for {}",
-            plan.part
+        (None, Some(epoxy)) => format!(
+            "CamCraftLabs#236 two-plate injection mold cast in {epoxy} (epoxy tooling) for {p} ({m} on the {}",
+            plan.machine
+        ),
+        (None, None) => format!(
+            "CamCraftLabs#234 two-plate injection mold for {p} ({m} on the {}",
+            plan.machine
         ),
     };
     json!({
         "note": format!(
-            "{what} ({} on the {}, shrinkage {} %, parting plane at Z {}). Written by mold make; run it on the part: solidcraft-cli run <this file> --in <part.step> --out <halves.step>. The part's body must be named '{}' in SolidCraft.",
-            plan.material, plan.machine, r4(plan.shrink_pct), r4(plan.parting), plan.part_body
+            "{what}, shrinkage {} %, parting plane at Z {}). Written by mold make; run it on the part: solidcraft-cli run <this file> --in <part.step> --out <halves.step>. The part's body must be named '{}' in SolidCraft.",
+            r4(plan.shrink_pct), r4(plan.parting), plan.part_body
         ),
         "commands": cmds
     })
@@ -160,7 +165,8 @@ pub fn script(plan: &Plan, draft: Option<&Value>) -> Value {
 pub fn part_script(plan: &Plan, draft: Option<&Value>) -> Value {
     json!({
         "note": format!(
-            "CamCraftLabs#234: the part {} drafted and scaled as the cavity of mold make takes it (the void check compares the halves with it).",
+            "CamCraftLabs#{}: the part {} drafted and scaled as the cavity of mold make takes it (the void check compares the halves with it).",
+            if plan.cast.is_some() { 235 } else { 234 },
             plan.part
         ),
         "commands": part_steps(plan, draft)

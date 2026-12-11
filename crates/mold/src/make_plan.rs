@@ -15,14 +15,19 @@ use serde::Serialize;
 pub struct MakeSettings {
     pub check: Settings,
     /// A process id of data/mold/processes.json: `injection`, `epoxy-tooling` (the same mold
-    /// cast in epoxy, CamCraftLabs#236), or a silicone process (`resin-silicone`,
-    /// `pewter-silicone`), whose mold is made by `silicone::make`.
+    /// cast in epoxy, CamCraftLabs#236), a silicone process (`resin-silicone`,
+    /// `pewter-silicone`), whose mold is made by `silicone::make`, or a gravity process of
+    /// `cast::MAKE` (CamCraftLabs#235), which `check.process` names too.
     pub process: String,
     /// The mold material (an epoxy or a silicone of materials.json); None: the first of the
     /// process row's `mold_materials` that the material can go into.
     pub mold_material: Option<String>,
-    /// An injection machine of data/mold/machines.json (not used by a silicone mold).
+    /// An injection machine of data/mold/machines.json (not used by a silicone or gravity mold).
     pub machine: String,
+    /// The crucible to check a gravity pour against: a row of data/mold/crucibles.json, or
+    /// its volume in cm3 (CAST-MELT). At most one.
+    pub crucible: Option<String>,
+    pub crucible_cm3: Option<f64>,
     /// Put the part check's offered draft (`solid.draft` steps) in front of the mold.
     pub add_draft: bool,
     /// Shrinkage in per cent; None: the middle of the material's range.
@@ -47,11 +52,13 @@ pub struct Cut {
 pub struct Plan {
     pub part: String,
     pub part_body: String,
-    /// injection or epoxy-tooling.
+    /// injection, epoxy-tooling, or a casting process of `cast::MAKE`.
     pub process: String,
     /// The epoxy of an epoxy tool.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub mold_material: Option<String>,
+    /// The injection machine; empty for a gravity mold.
+    #[serde(skip_serializing_if = "String::is_empty")]
     pub machine: String,
     pub material: String,
     /// The whole shrinkage the cavity is scaled by: the plastic's, plus the epoxy's cure
@@ -73,6 +80,9 @@ pub struct Plan {
     /// Sprue, runner, well and gate: the feed system of one shot.
     pub feed_volume_mm3: f64,
     pub notes: Vec<String>,
+    /// The gravity feed system (CamCraftLabs#235); None for an injection mold.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cast: Option<crate::cast_layout::CastPlan>,
 }
 
 /// The plan, its findings (the part check, then shot, clamp, flow and size) and the part check.

@@ -8,7 +8,7 @@ mod make_common;
 use common::{data, expected, file_of, names, settings};
 use machinability::render::{View, colour, esc, hex};
 use mold::page::{html, numbers};
-use mold::picture::{KINDS, part_svg};
+use mold::picture::{KINDS, kind, part_svg};
 use std::process::Command;
 
 fn mold(args: &[&str]) -> (i32, String, String) {
@@ -126,10 +126,12 @@ fn the_page_draws_the_mold_pieces_of_each_stored_case() {
             groups.len(),
             "{case}"
         );
-        // Each kind of piece is drawn in its own colour (shaded, so look for the hue's ratio).
-        for k in KINDS.iter().skip(1) {
+        // Each kind of piece is drawn in its own colour (shaded, so look for the hue's ratio). A
+        // gravity mold has no ejector pins (CamCraftLabs#235), so none are drawn.
+        for (i, k) in KINDS.iter().enumerate().skip(1) {
             let c = k.colour.expect("colour");
-            assert!(has_shade(&p, c), "{case}: no {} drawn", k.key);
+            let want = !(i == kind("MOLD-EJECT") && m.plan.pins.is_empty());
+            assert_eq!(has_shade(&p, c), want, "{case}: {} drawn: {want}", k.key);
         }
         assert!(!p.contains("No machine was given"));
     }
