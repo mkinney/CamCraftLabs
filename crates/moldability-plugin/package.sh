@@ -1,0 +1,56 @@
+#!/bin/sh
+# Builds the Moldability SolidCraft plugin's package folder (CamCraftLabs#371):
+#   <out>/plugin.json        the manifest (made by the crate's moldability-plugin-manifest)
+#   <out>/moldability.wasm   the WebAssembly component
+#   <out>/tests/*.json       the plugin's own test cases (left out of the release zip)
+#   <out>/tests/*.sc         the designs the cases open, made from the mold test-part scripts
+# The folder is what `solidcraft-cli plugin check|test` take; `plugin-release package` makes the
+# release zip. Needs the Rust target wasm32-unknown-unknown, python3 and solidcraft-cli (the
+# release workflow's ci/install-tools.sh puts it on PATH); wasm-tools is used from PATH, or built
+# at 1.243.0 when missing. The machinability plugin's package.sh does the same for its plugin.
+# Usage: crates/moldability-plugin/package.sh <out folder>   (run from anywhere)
+# Original script.
+set -eu
+
+here=$(cd "$(dirname "$0")" && pwd)
+root=$(cd "$here/../.." && pwd)
+out=${1:?usage: package.sh <out folder>}
+
+# The cases open designs that SolidCraft makes here from the mold test-part scripts, so a
+# package without them would fail its own test.
+if ! command -v solidcraft-cli >/dev/null 2>&1; then
+  echo "solidcraft-cli is not on PATH: it makes the test designs (tools/mold-parts/*.json)" >&2
+  exit 1
+fi
+cd "$root"
+if ! command -v wasm-tools >/dev/null 2>&1; then
+  cargo install --locked --quiet wasm-tools@1.243.0 --root "$root/target/wasm-tools"
+  PATH="$root/target/wasm-tools/bin:$PATH"
+fi
+cargo build -p moldability-plugin --lib --release --target wasm32-unknown-unknown --locked
+core="$root/target/wasm32-unknown-unknown/release/moldability_plugin.wasm"
+
+rm -rf "$out"
+mkdir -p "$out/tests"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+# The STEP reader's wasm-bindgen imports become adapters that only trap; the machinability
+# plugin's stub_adapters.py says why. Every other import must be SolidCraft's.
+python3 -I "$root/crates/machinability-plugin/stub_adapters.py" "$core" "$work" > "$work/adapters.txt"
+set --
+while IFS='=' read -r name wat; do
+  wasm-tools parse "$wat" -o "$work/$name.wasm"
+  set -- "$@" --adapt "$name=$work/$name.wasm"
+done < "$work/adapters.txt"
+wasm-tools component new "$core" "$@" -o "$out/moldability.wasm"
+wasm-tools validate "$out/moldability.wasm"
+
+cargo run -q -p moldability-plugin --bin moldability-plugin-manifest --locked > "$out/plugin.json"
+cp "$here"/package-tests/*.json "$out/tests/"
+# The designs the cases open: the mold test parts of data/mold/expected.json, made by SolidCraft
+# headless from their command scripts (the same scripts as data/mold/solidcraft/).
+for part in clean draft undercut boss; do
+  solidcraft-cli run "$root/tools/mold-parts/$part.json" --save "$out/tests/$part.sc" --quiet
+done
+echo "built $out"

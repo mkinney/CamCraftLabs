@@ -1521,6 +1521,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "moldability-plugin"
+version = "0.1.0"
+dependencies = [
+ "findings",
+ "machinability",
+ "machinability-plugin",
+ "machinability-web",
+ "mold",
+ "serde_json",
+ "wit-bindgen 0.64.0",
+]
+
+[[package]]
 name = "monstertruck-assembly"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"

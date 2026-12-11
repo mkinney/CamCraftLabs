@@ -1,0 +1,188 @@
+# Release of the Moldability SolidCraft plugin (CamCraftLabs#371), the same
+# workflow as the machinability plugin's (CamCraftLabs#222).
+# A tag v1.2.3, newer than every published release, builds the plugin from the
+# CamCraftLabs commit in source.toml and packages it. It runs the plugin's test
+# cases through SolidCraft headless (`solidcraft-cli plugin test --require-cases`)
+# on the files the zip holds and checks the zip with `solidcraft-cli plugin check`.
+# Only then does it upload the tested zip to a draft release, check the draft as
+# SolidCraft's install and update read it, publish it as the latest stable
+# release and check it again.
+# A manual run builds and tests the same way and publishes nothing.
+name: release
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version tag to build and test as (v1.2.3); nothing is published"
+        required: true
+permissions:
+  contents: read
+env:
+  CARGO_TERM_COLOR: never
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      id: ${{ steps.package.outputs.id }}
+      asset: ${{ steps.package.outputs.asset }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Tag
+        id: tag
+        env:
+          PUSHED: ${{ github.ref_name }}
+          GIVEN: ${{ inputs.tag }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = push ]; then tag="$PUSHED"; else tag="$GIVEN"; fi
+          printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
+      - name: Source commit
+        id: source
+        run: |
+          python3 -I - <<'EOF' >> "$GITHUB_OUTPUT"
+          import re, tomllib
+          with open("source.toml", "rb") as f:
+              s = tomllib.load(f)
+          repo, commit = s["repository"], s["commit"]
+          if not re.fullmatch(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+", repo):
+              raise SystemExit(f"source.toml: bad repository {repo!r}")
+          if not re.fullmatch(r"[0-9a-f]{40}", commit) or set(commit) == {"0"}:
+              raise SystemExit("source.toml: set commit to the full CamCraftLabs commit to release")
+          print(f"repository={repo}")
+          print(f"commit={commit}")
+          EOF
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: ${{ steps.source.outputs.repository }}
+          ref: ${{ steps.source.outputs.commit }}
+          path: src
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The source commit is on main (merged and reviewed)
+        env:
+          COMMIT: ${{ steps.source.outputs.commit }}
+        run: git -C src merge-base --is-ancestor "$COMMIT" origin/main
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+          targets: wasm32-unknown-unknown
+      - name: Release tool
+        run: |
+          cargo build --release --locked --manifest-path src/Cargo.toml -p plugin-release
+          mkdir -p dist
+          cp src/target/release/plugin-release dist/
+      - name: The tag is newer than every published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          REPO: ${{ github.repository }}
+        run: |
+          released=$(gh release list --repo "$REPO" --exclude-drafts --exclude-pre-releases \
+            --limit 1000 --json tagName --jq '.[].tagName')
+          dist/plugin-release newer --tag "$TAG" --released "$released"
+      - name: Install SolidCraft and wasm-tools (pinned, digests checked)
+        run: sh ci/install-tools.sh "$RUNNER_TEMP/tools"
+      - name: Build the plugin package folder
+        run: sh src/release/solidcraft-moldability/build-package.sh "$RUNNER_TEMP/package"
+      - name: Package (version from the tag; plugin.json must match it)
+        id: package
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          REPO: ${{ github.repository }}
+        run: |
+          dist/plugin-release package --dir "$RUNNER_TEMP/package" --tag "$TAG" --repo "$REPO" --out dist/zip | tee -a "$GITHUB_OUTPUT"
+          dist/plugin-release notes --changelog CHANGELOG.md --tag "$TAG" > dist/notes.md
+      - name: Plugin test through SolidCraft headless, on the files the zip holds
+        env:
+          ASSET: ${{ steps.package.outputs.asset }}
+        run: |
+          # The zip leaves out tests/ and hidden files, so the test runs on its
+          # unpacked files plus the package's tests/: a file the plugin needs and
+          # the zip lacks fails here. Every entry needs a case.
+          # (The cp below nests correctly only because plugin-release's package
+          # leaves out the top-level tests/ - crates/plugin-release/src/package.rs;
+          # if that rule changes, this would copy tests into tests/tests.)
+          shipped="$RUNNER_TEMP/shipped"
+          mkdir "$shipped"
+          unzip -q "dist/zip/$ASSET" -d "$shipped"
+          cp -R "$RUNNER_TEMP/package/tests" "$shipped/tests"
+          solidcraft-cli plugin test "$shipped" --require-cases
+      - name: Check the zip as SolidCraft's installer reads it
+        env:
+          ASSET: ${{ steps.package.outputs.asset }}
+        run: |
+          unzip -t "dist/zip/$ASSET"
+          solidcraft-cli plugin check "dist/zip/$ASSET"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release
+          path: dist
+          if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release
+          path: dist
+      - name: The tag is still newer than every published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+          REPO: ${{ github.repository }}
+        run: |
+          chmod +x dist/plugin-release
+          released=$(gh release list --repo "$REPO" --exclude-drafts --exclude-pre-releases \
+            --limit 1000 --json tagName --jq '.[].tagName')
+          dist/plugin-release newer --tag "$TAG" --released "$released"
+      - name: Upload the tested zip to a draft release (not public yet)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+          ASSET: ${{ needs.build.outputs.asset }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh release create "$TAG" --repo "$REPO" --verify-tag --draft \
+            --title "Moldability $TAG" --notes-file dist/notes.md "dist/zip/$ASSET"
+      - name: Check the draft as SolidCraft's install and update read it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+          ID: ${{ needs.build.outputs.id }}
+          ASSET: ${{ needs.build.outputs.asset }}
+          REPO: ${{ github.repository }}
+        run: |
+          # On a failure the draft stays a draft: nobody can install it, and the
+          # run's log says why.
+          gh release view "$TAG" --repo "$REPO" --json tagName,isDraft,isPrerelease,assets > draft.json
+          dist/plugin-release check-release --release draft.json --zip "dist/zip/$ASSET" \
+            --id "$ID" --tag "$TAG" --stage draft
+      - name: Publish the checked release as the latest stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+          REPO: ${{ github.repository }}
+        run: gh release edit "$TAG" --repo "$REPO" --draft=false --latest
+      - name: Check the published release as SolidCraft reads it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+          ID: ${{ needs.build.outputs.id }}
+          ASSET: ${{ needs.build.outputs.asset }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh release view "$TAG" --repo "$REPO" --json tagName,isDraft,isPrerelease,assets > release.json
+          latest=$(gh api "repos/$REPO/releases/latest" --jq .tag_name)
+          dist/plugin-release check-release --release release.json --zip "dist/zip/$ASSET" \
+            --id "$ID" --tag "$TAG" --stage published --latest-tag "$latest"

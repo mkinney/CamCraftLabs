@@ -1,0 +1,7 @@
+{
+  "entry": "check",
+  "description": "A material that materials.json does not have is refused (SolidCraft checks the dialog's list before the plugin runs).",
+  "design": "clean.sc",
+  "params": {"material": "unobtainium"},
+  "expect": {"error": "invalid_input", "message": "must be one of"}
+}

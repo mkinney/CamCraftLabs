@@ -1,0 +1,109 @@
+# Moldability SolidCraft plugin (CamCraftLabs#371): builds the plugin package, runs its test
+# cases through SolidCraft headless (every entry has one; the check cases expect the findings of
+# data/mold/expected.json on designs made from the mold test-part scripts), builds the
+# public release repository's files and its package the way its release workflow does
+# (release/solidcraft-moldability), makes the release zip with `plugin-release package` for
+# mkinney/solidcraft-moldability, tests the zip's own files, checks the zip, and installs and runs
+# it the way Install does. The zip is an artifact only; nothing is published.
+name: moldability-plugin
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/moldability-plugin.yml"
+      - "Cargo.*"
+      - "crates/moldability-plugin/**"
+      - "crates/mold/**"
+      - "crates/findings/**"
+      - "crates/machinability/**"
+      - "crates/machinability-plugin/**"
+      - "crates/machinability-web/**"
+      - "crates/plugin-release/**"
+      - "data/mold/**"
+      - "release/solidcraft-moldability/**"
+      - "release/solidcraft-machinability/**"
+      - "tools/mold-parts/**"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/moldability-plugin.yml"
+      - "Cargo.*"
+      - "crates/moldability-plugin/**"
+      - "crates/mold/**"
+      - "crates/machinability-plugin/**"
+      - "crates/machinability-web/**"
+      - "data/mold/**"
+      - "release/solidcraft-moldability/**"
+      - "tools/mold-parts/**"
+permissions:
+  contents: read
+jobs:
+  plugin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PKG: target/moldability-plugin/moldability
+      REPO: mkinney/solidcraft-moldability
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy, rustfmt
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: cargo fmt -p moldability-plugin -p mold --check
+      - run: cargo clippy -p moldability-plugin --all-targets -- -D warnings
+      - name: Clippy on the component glue (built for wasm32 only)
+        run: cargo clippy -p moldability-plugin --no-deps --lib --target wasm32-unknown-unknown -- -D warnings
+      - run: cargo test -p moldability-plugin -p mold
+      - name: CI helper tests
+        run: python3 -I -m unittest discover -s crates/moldability-plugin/ci -p 'test_*.py' -v
+      - name: Release script tests for both plugins (fake shell; nothing is pushed)
+        run: python3 -I -W error::ResourceWarning release/solidcraft-machinability/test_publish_plugins.py -v
+      - name: Install wasm-tools and SolidCraft headless (checked by digest)
+        run: sh release/solidcraft-moldability/repo/ci/install-tools.sh "$RUNNER_TEMP/tools"
+      - name: The public repository's files
+        run: sh release/solidcraft-moldability/make-repo.sh "$RUNNER_TEMP/plugin-repo"
+      - name: Its release workflow is valid YAML with the two jobs
+        run: |
+          ruby -ryaml -e 'w = YAML.load_file(ARGV[0]); j = w.fetch("jobs"); raise "jobs: #{j.keys}" unless j.keys == %w[build release]; puts "release.yml: #{j.map { |k, v| "#{k} #{v.fetch("steps").size} steps" }.join(", ")}"' \
+            "$RUNNER_TEMP/plugin-repo/.github/workflows/release.yml"
+      - name: Build the plugin package as the release workflow does (build-package.sh)
+        run: sh release/solidcraft-moldability/build-package.sh "$PKG"
+      - name: SolidCraft checks the package
+        run: solidcraft-cli plugin check "$PKG"
+      - name: The plugin's test cases through SolidCraft headless (every entry has a case)
+        run: solidcraft-cli plugin test "$PKG" --require-cases --out target/moldability-plugin/out
+      - name: The release zip for the release repository (version from plugin.json as the tag)
+        run: |
+          cargo build --locked -p plugin-release
+          version=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["version"])' "$PKG/plugin.json")
+          target/debug/plugin-release package --dir "$PKG" --tag "v$version" --repo "$REPO" \
+            --out target/moldability-plugin/dist | tee target/moldability-plugin/package.txt
+          grep -qx "asset=moldability-$version.zip" target/moldability-plugin/package.txt
+          grep -qx "id=moldability" target/moldability-plugin/package.txt
+          echo "ZIP=target/moldability-plugin/dist/moldability-$version.zip" >> "$GITHUB_ENV"
+      - name: The test cases on the zip's own files (as the release workflow runs them)
+        run: |
+          shipped="$RUNNER_TEMP/shipped"
+          mkdir "$shipped"
+          unzip -q "$ZIP" -d "$shipped"
+          cp -R "$PKG/tests" "$shipped/tests"
+          solidcraft-cli plugin test "$shipped" --require-cases
+      - name: The release zip, checked by SolidCraft
+        run: |
+          unzip -t "$ZIP"
+          solidcraft-cli plugin check "$ZIP"
+      - name: Install the zip, check a design with it and click its first finding
+        run: >-
+          python3 -I crates/moldability-plugin/ci/install_check.py
+          --zip "$ZIP" --design "$PKG/tests/draft.sc" --case "$PKG/tests/check-draft.json"
+          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/install"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: moldability-plugin
+          path: |
+            target/moldability-plugin/dist
+            target/moldability-plugin/out

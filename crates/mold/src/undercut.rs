@@ -31,14 +31,63 @@ pub fn way_out(p: V, pull: V, parting: f64) -> V {
     }
 }
 
-/// For each sample: true when the mold cannot leave it along its way out.
-pub fn held(mesh: &Mesh, field: &Field, pull: V, parting: f64) -> Vec<bool> {
+/// How far from parallel to the way out a plane or a cylinder axis may be and still count as
+/// running along it (about 0.06 degree).
+const ALONG: f64 = 1e-3;
+/// The most hits on a sample's own face that a ray steps past before it gives up and counts the
+/// sample as held.
+const OWN_HITS: usize = 16;
+
+/// True when face `f` is a plane or a cylinder that runs along `out` (a plane with `out` in it,
+/// a cylinder whose axis is `out`): a line along `out` through any of its points stays on it,
+/// so the true face can never hold its own points. A ray from one of its samples can still meet
+/// the face's own triangles where a coarse mesh twists between its edges (a small hole that a
+/// reader cuts into few, skewed triangles), and that hit is the mesh, not the part.
+fn runs_along(f: &machinability::brep::Face, out: V) -> bool {
+    match f.kind.as_str() {
+        "plane" => dot(f.normal, out).abs() < ALONG,
+        "cylinder" => f
+            .axis
+            .filter(|a| len(*a) > 1e-9)
+            .is_some_and(|a| dot(unit(a), out).abs() > 1.0 - ALONG),
+        _ => false,
+    }
+}
+
+/// True when the ray from `o` along `out` meets the part, not counting the triangles of face
+/// `own` (when there is one): the ray steps past those and looks on.
+fn blocked_by_other(mesh: &Mesh, o: V, out: V, own: Option<usize>) -> bool {
+    let Some(own) = own else {
+        return mesh.blocked(o, out);
+    };
+    let mut from = o;
+    for _ in 0..OWN_HITS {
+        match mesh.hit(from, out) {
+            None => return false,
+            Some((t, i)) if mesh.tris.get(i).is_some_and(|tri| tri.face == own) => {
+                from = add(from, scale(out, t + 1e-6));
+            }
+            Some(_) => return true,
+        }
+    }
+    true
+}
+
+/// For each sample: true when the mold cannot leave it along its way out. A sample of a plane or
+/// cylinder that runs along its way out is held only by other faces ([`runs_along`]).
+pub fn held(brep: &Brep, mesh: &Mesh, field: &Field, pull: V, parting: f64) -> Vec<bool> {
     field
         .samples
         .iter()
         .map(|sm| {
             let out = way_out(sm.p, pull, parting);
-            dot(sm.n, out) < -FACING || mesh.blocked(add(sm.p, scale(sm.n, 1e-3)), out)
+            let own = brep
+                .faces
+                .get(sm.face)
+                .filter(|f| runs_along(f, out))
+                .map(|_| sm.face);
+            dot(sm.n, out) < -FACING
+                || blocked_by_other(mesh, add(sm.p, scale(sm.n, 1e-3)), out, own)
         })
         .collect()
 }

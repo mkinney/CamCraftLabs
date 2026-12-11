@@ -1,0 +1,28 @@
+[package]
+name = "moldability-plugin"
+description = "Moldability: the mold part checks (draft, undercuts, walls, corners, ribs, bosses) as a SolidCraft plugin, findings in a docked panel (CamCraftLabs#371)"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+# `cdylib` is the core module that package.sh wraps as a WebAssembly component; `rlib` lets the
+# tests call the same code natively.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# No new outside dependency: the checks are the mold crate's, the STEP reader the web page's
+# (machinability-web), the face matching and panel text the machinability plugin's (without its
+# WIT glue), and wit-bindgen is the one the machinability plugin already uses
+# (docs/decisions/220-machinability-plugin.md).
+[dependencies]
+findings = { path = "../findings" }
+machinability = { path = "../machinability" }
+machinability-plugin = { path = "../machinability-plugin", default-features = false }
+machinability-web = { path = "../machinability-web" }
+mold = { path = "../mold" }
+serde_json = { workspace = true }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wit-bindgen = "0.64"
