@@ -56,7 +56,14 @@ fn the_cli_lists_the_groups_in_order_and_filters_by_shop_name() {
         "plywood",
     ]);
     assert!(ok, "{err}");
-    assert!(out.contains("material plywood"), "{out}");
+    // the text report's setup line names the material id (main's textout layout)
+    assert!(
+        out.lines()
+            .nth(1)
+            .is_some_and(|l| l.contains("| plywood |")),
+        "{out}"
+    );
+    assert!(out.contains("Plywood (Baltic birch) (plywood)"), "{out}");
 }
 
 fn mcp(req: Value) -> Value {
