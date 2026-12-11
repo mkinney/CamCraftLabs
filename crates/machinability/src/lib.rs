@@ -24,6 +24,7 @@ pub mod holefix;
 pub mod holes;
 pub mod machines;
 pub mod material;
+pub mod material_list;
 pub mod mcp;
 pub mod mcp_fix;
 pub mod near;

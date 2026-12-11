@@ -149,6 +149,51 @@ class VersionTests(unittest.TestCase):
             self.assertEqual(vs.main([str(self.out / "nope")]), 2)
         self.assertIn("no version", err.getvalue())
 
+    def test_an_inline_module_script_gets_versions_and_is_checked(self):
+        page = PAGE.replace(
+            "</main>",
+            '<script type="module">import { a } from "./a.js"; const d = fetch("example.step");</script>\n'
+            '<script type="application/json">{"from": "./a.js"}</script>\n</main>',
+        )
+        (self.t / "index.html").write_text(page)
+        bad = vs.Versions(self.out).problems()
+        self.assertTrue(any("tool/index.html: ./a.js: no version" in b for b in bad), bad)
+        self.assertTrue(any("tool/index.html: example.step: no version" in b for b in bad), bad)
+        self.apply()
+        got = (self.t / "index.html").read_text()
+        self.assertIn(f'import {{ a }} from "./a.js?v={h((self.t / "a.js").read_bytes())}"', got)
+        self.assertIn(f'fetch("example.step?v={h(b"ISO-10303-21;")}")', got)
+        self.assertIn('{"from": "./a.js"}', got)  # data, not code: left alone
+        self.assertEqual(vs.Versions(self.out).problems(), [])
+        # A page whose inline import names an old version fails the check.
+        (self.t / "a.js").write_text("export const a = 3;\n")
+        (self.t / "index.html").write_text(got)
+        self.assertTrue(any("./a.js: ?v=" in b for b in vs.Versions(self.out).problems()))
+
+    def test_a_fetch_in_a_script_run_by_a_page_of_another_folder_is_refused(self):
+        # A browser resolves fetch("x") from the page, not from the script: lib/load.js run by
+        # tool/index.html would fetch tool/data.json, and the hash of lib/data.json would be wrong.
+        lib = self.out / "lib"
+        lib.mkdir()
+        (lib / "data.json").write_text("{}")
+        (lib / "load.js").write_text('export const d = fetch("data.json");\nexport const u = new URL("data.json", import.meta.url);\n')
+        (self.t / "b.js").write_text('import { d } from "../lib/load.js";\nexport const b = 1;\n')
+        bad = vs.Versions(self.out).problems()
+        self.assertTrue(any('lib/load.js: fetch("data.json") resolves from the page in tool/' in b for b in bad), bad)
+        with self.assertRaises(vs.VersionError) as e:
+            self.apply()
+        self.assertIn('write new URL("data.json", import.meta.url)', str(e.exception))
+        # With only new URL(..., import.meta.url), which resolves from the script, it is fine.
+        (lib / "load.js").write_text('export const u = new URL("data.json", import.meta.url);\n')
+        self.apply()
+        self.assertEqual(vs.Versions(self.out).problems(), [])
+        self.assertIn(f'new URL("data.json?v={h(b"{}")}", import.meta.url)', (lib / "load.js").read_text())
+
+    def test_loaders_follow_imports_from_each_page(self):
+        lo = vs.Versions(self.out).loaders()
+        for name in ("app.js", "a.js", "b.js", "glue.js", "theme.js"):
+            self.assertEqual(lo[(self.t / name).resolve()], {self.t.resolve()}, name)
+
     def test_the_real_pages_of_the_site_are_covered(self):
         # Each Labs tool page links its style sheet and scripts in the forms the patterns know.
         root = HERE.parent.parent

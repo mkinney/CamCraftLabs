@@ -70,8 +70,8 @@ pub fn parse(text: &str) -> Result<Coolant, String> {
     }
 }
 
-/// What a work material wants (materials.json, `coolant`).
-#[derive(Debug, Clone, Deserialize)]
+/// What a work material wants (materials.json, `coolant`); also in the material list's JSON.
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct Need {
     /// The least coolant that the material wants.
     pub need: Coolant,

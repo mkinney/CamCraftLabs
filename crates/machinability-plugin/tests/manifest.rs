@@ -210,6 +210,30 @@ fn every_entry_has_a_test_case() {
     }
 }
 
+/// SolidCraft refuses an unknown material with `must be one of "<id>", "<id>", ...` in the
+/// dialog's list order, which is `material::ids()` (the grouped list). The CI case
+/// rate-bad-material must expect the head of that order, or `plugin test` goes red.
+#[test]
+fn the_bad_material_case_expects_the_dialog_order() {
+    let path = format!(
+        "{}/package-tests/rate-bad-material.json",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let case: Value =
+        serde_json::from_str(&std::fs::read_to_string(&path).expect("read")).expect("json");
+    let ids = machinability::material::ids().expect("ids");
+    let head = format!("must be one of \"{}\", \"{}\"", ids[0], ids[1]);
+    assert_eq!(case["expect"]["message"], head.as_str());
+    let schema = options::rate_schema().expect("rate schema");
+    let dialog: Vec<&str> = schema["properties"]["material"]["oneOf"]
+        .as_array()
+        .expect("material oneOf")
+        .iter()
+        .map(|m| m["const"].as_str().expect("const"))
+        .collect();
+    assert_eq!(dialog, ids, "the dialog lists the materials in ids() order");
+}
+
 #[test]
 fn the_panel_and_listener_name_real_entries() {
     let m = m();
