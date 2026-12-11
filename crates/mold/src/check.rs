@@ -37,9 +37,22 @@ pub struct Check {
     /// The offered draft as a SolidCraft command script (`solid.draft` steps), when a draft
     /// finding offers one. Run it on the part's design, or add its steps to the part's script.
     pub draft_script: Option<Value>,
+    /// What the casting check measured (CamCraftLabs#235); None for injection.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cast: Option<crate::cast::CastFacts>,
 }
 
 pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
+    if crate::cast::is_casting(&s.process) {
+        return crate::cast::check(file, brep, s);
+    }
+    if s.process != "injection" {
+        return Err(format!(
+            "process '{}': mold check runs injection and {}",
+            s.process,
+            crate::cast::CASTING.join(", ")
+        ));
+    }
     let rules = rules()?;
     let (mat_id, mat) = material::lookup(&s.material)?;
     if len(s.pull) < 1e-9 || s.pull.iter().any(|x| !x.is_finite()) {
@@ -127,5 +140,6 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
         report: Report::new(hits.into_iter().map(|h| h.finding).collect()),
         marks,
         draft_script,
+        cast: None,
     })
 }
