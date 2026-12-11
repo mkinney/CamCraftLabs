@@ -118,24 +118,43 @@ pub fn only_chamfers(faces: &[usize], chamfers: &[usize]) -> bool {
     !faces.is_empty() && faces.iter().all(|f| chamfers.contains(f))
 }
 
+/// Two rounds have the same radius: within 0.01 mm when both radii are exact, else within 2 %
+/// of the larger (the looser tolerance of the two, so that the order does not matter).
+fn same_radius(a: &Round, b: &Round) -> bool {
+    let tol = if a.exact && b.exact {
+        0.01
+    } else {
+        0.02 * a.radius.max(b.radius)
+    };
+    (a.radius - b.radius).abs() <= tol
+}
+
 /// Round faces that touch and share a radius are one rounded edge (a chain round a profile).
-fn chains(brep: &Brep, rounds: Vec<Round>) -> Vec<Vec<Round>> {
+/// A round that joins two chains makes them one, so the result does not depend on the order of
+/// the faces.
+pub(crate) fn chains(brep: &Brep, rounds: Vec<Round>) -> Vec<Vec<Round>> {
     let mut chains: Vec<Vec<Round>> = Vec::new();
     for r in rounds {
-        let tol = if r.exact { 0.01 } else { 0.02 * r.radius };
         let joins = |c: &Vec<Round>| {
             c.iter().any(|o| {
-                (o.radius - r.radius).abs() <= tol
+                same_radius(o, &r)
                     && brep
                         .edges
                         .iter()
                         .any(|e| e.faces.contains(&o.face) && e.faces.contains(&r.face))
             })
         };
-        match chains.iter().position(joins) {
-            Some(i) => chains[i].push(r),
-            None => chains.push(vec![r]),
+        let hits: Vec<usize> = (0..chains.len()).filter(|&i| joins(&chains[i])).collect();
+        let Some(&first) = hits.first() else {
+            chains.push(vec![r]);
+            continue;
+        };
+        // The later chains it touches move into the first one, which keeps its place.
+        for &i in hits.iter().skip(1).rev() {
+            let c = chains.remove(i);
+            chains[first].extend(c);
         }
+        chains[first].push(r);
     }
     chains
 }
@@ -341,3 +360,7 @@ fn face_tilt_cos(brep: &Brep, face: usize, d: V) -> Option<f64> {
     }
     (w > 0.0).then(|| sum / w)
 }
+
+#[cfg(test)]
+#[path = "edges_tests.rs"]
+mod tests;
