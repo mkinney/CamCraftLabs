@@ -168,6 +168,9 @@ def compressed_texts(rel, data):
         if inflate.unconsumed_tail:
             raise SystemExit(f"{rel} has a compressed text chunk over {IMAGE_TEXT_MAX_BYTES} bytes; save the "
                              "screenshot without metadata")
+        if not inflate.eof or inflate.unused_data:  # a cut-off stream, or bytes after its end
+            raise SystemExit(f"{rel} has a compressed text chunk that does not inflate; save the screenshot "
+                             "without metadata")
         out.append(text)
     return out
 

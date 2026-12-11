@@ -152,6 +152,15 @@ class Screenshots(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "does not inflate"):
             repo_files.only_allowed(self.repo)
 
+    def test_bytes_after_the_zlib_stream_or_a_cut_off_stream_are_refused(self):
+        # Only the first zlib stream is inflated, so a second one after it would hide a path.
+        hidden = zlib.compress(b"ok") + zlib.compress(b"/Users/example/Desktop/shot.png")
+        for name, packed in (("trailing stream", hidden), ("cut off", zlib.compress(b"SolidCraft")[:-3])):
+            with self.subTest(case=name):
+                self.add("docs/install/01-home.png", png(extra=chunk(b"zTXt", b"Source\0\0" + packed)))
+                with self.assertRaisesRegex(SystemExit, "does not inflate"):
+                    repo_files.only_allowed(self.repo)
+
     def test_other_names_and_places_are_refused(self):
         self.add("docs/install/Home Shot.png", png(), link=False)
         with self.assertRaisesRegex(SystemExit, "extra \\['docs/install/Home Shot.png'\\]"):
