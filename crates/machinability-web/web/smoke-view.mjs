@@ -13,11 +13,16 @@ const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 // grid, and "the same" and "changed" by the mean difference of the signatures (0 to 255), so a
 // pixel or two of a line drawn differently does not count. One limit: under SAME is the same
 // picture, over it a changed one. Two draws of one state differ by 0 (software WebGL, locally and
-// in CI); the smallest change checked is Iso and its back side of the nearly symmetric example
-// (0.17 in CI with the theme colours of #270). The camera angles of each view are checked apart.
-const GRID = 32;
+// in CI). The cells of the 64 x 64 grid split those of a 32 x 32 one in four, so no difference
+// can be smaller on it than on the coarser grid, and a local change keeps more of its size; the
+// smallest change checked by it is a toggle of the edges or the finding colours (about 1.5).
+const GRID = 64;
 const SAME = 0.1;
 const CHANGED = SAME;
+// The standard views turn the whole picture, so they are checked by the share of pixels that
+// differ from the view before: over 1 % (the smallest, Top to Bottom, is about 6 %; two draws of
+// one state: 0). The camera angles of each view are checked apart.
+const MOVED = 0.01;
 function differ(a, b) {
   let s = 0;
   for (let i = 0; i < a.sig.length; i++) s += Math.abs(a.sig[i] - b.sig[i]);
@@ -27,13 +32,13 @@ function differ(a, b) {
 // Runs `action` in the page, then redraws the view and reads its pixels with gl.readPixels at once
 // (view.js canvas.readPixels), from the buffer just drawn. The colours are premultiplied by alpha:
 // the classes below look at opaque pixels (alpha > 200), where that changes little. Pixel classes:
-// light (the edges on the dark view, --view-edge #e4e7eb), dark (the edges on Solid faces,
-// --view-edge-solid #2a2d33), red (an edge colour the test sets), yellow (the chosen finding, also
-// behind a see-through face), finding colours (any other saturated pixel: the theme's
-// --sev-unsafe, --sev-will-fail, --sev-costly and --sev-note, shaded to no less than 0.8 of
-// them, all differ by more than 50 between their highest and lowest channel; grey and the edges
+// light (the edges on the dark view, --view-edge #e4e7eb), dark (the edges on Solid faces and on
+// coloured faces, --view-edge-solid #2a2d33), red (an edge colour the test sets), yellow (the
+// chosen finding, also behind a see-through face), finding colours (any other saturated pixel: the
+// theme's --sev-unsafe, --sev-will-fail, --sev-costly and --sev-note, shaded to no less than 0.8
+// of them, all differ by more than 50 between their highest and lowest channel; grey and the edges
 // by under 20), drawn (any alpha) and opaque. No face is light or dark: grey faces are at most
-// #bdc2cc and shade down to 0.45 of it.
+// #bdc2cc and shade down to 0.65 of it (palette.js FLOOR_BASE).
 const SNAP = (action = "") => `(() => {
   ${action};
   const c = document.getElementById("view");
@@ -57,9 +62,18 @@ const SNAP = (action = "") => `(() => {
   }
   const area = (o.width * o.height) / ${GRID * GRID};
   n.sig = n.sig.map((x) => x / area);
+  // The share of pixels that differ (by more than 24 in a channel) from the snap before.
+  const prev = window.viewSnap;
+  window.viewSnap = d;
+  if (prev && prev.length === d.length) {
+    let moved = 0;
+    for (let i = 0; i < d.length; i += 4)
+      if (Math.abs(d[i] - prev[i]) > 24 || Math.abs(d[i + 1] - prev[i + 1]) > 24 || Math.abs(d[i + 2] - prev[i + 2]) > 24 || Math.abs(d[i + 3] - prev[i + 3]) > 24) moved += 1;
+    n.moved = moved / (d.length / 4);
+  }
   const bar = document.getElementById("viewbar");
   const pressed = [...bar.querySelectorAll("button")].filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.textContent);
-  return { ...n, camera: JSON.parse(c.dataset.camera), edges: Number(c.dataset.edges), others: c.dataset.others,
+  return { ...n, camera: JSON.parse(c.dataset.camera), edges: Number(c.dataset.edges), markedEdges: Number(c.dataset.markedEdges), others: c.dataset.others,
     selected: Number(c.dataset.selected), pressed, glError: Number(c.dataset.glError) };
 })()`;
 const click = (selector, shift = false) =>
@@ -87,6 +101,9 @@ export async function checkView(api, evaluate) {
   // The noise: the same picture drawn twice more.
   const again = [await snap(), await snap()];
   const diffs = { noise: Math.max(...again.map((s) => differ(s, s0))) };
+  // The pixels that differ between two draws of one state.
+  const moved = { noise: Math.max(...again.map((s) => s.moved)) };
+  assert.ok(moved.noise < MOVED / 10, `drawn again: ${moved.noise} of the pixels differ`);
   const same = (a, b, what) => {
     const d = differ(a, b);
     assert.ok(d < SAME, `${what}: the same picture (difference ${d.toFixed(3)})`);
@@ -107,6 +124,9 @@ export async function checkView(api, evaluate) {
   const noEdges = await snap(click('#viewbar [data-toggle="edges"]'));
   assert.equal(noEdges.edges, 0);
   assert.ok(noEdges.light < s0.light / 2, `edges off: ${noEdges.light} light pixels, ${s0.light} with edges`);
+  // The edges of the coloured finding faces are dark on their colour, in See-through mode too.
+  assert.ok(s0.markedEdges > 0 && s0.dark > 20, `dark edges on the coloured faces: ${s0.markedEdges} edges, ${s0.dark} dark pixels`);
+  assert.ok(noEdges.dark < s0.dark / 10, `edges off: ${noEdges.dark} dark pixels, ${s0.dark} with edges`);
   assert.ok(noEdges.drawn > s0.drawn * 0.98, `edges off keeps the see-through faces: ${noEdges.drawn} of ${s0.drawn} pixels`);
   changed(noEdges, s0, "edges off");
   const edgesBack = await snap(click('#viewbar [data-toggle="edges"]'));
@@ -153,26 +173,36 @@ export async function checkView(api, evaluate) {
   const plain = await snap(click('#viewbar [data-toggle="colours"]'));
   assert.ok(plain.kind < reset.kind / 20 + 5, `colours off: ${plain.kind} finding-colour pixels, ${reset.kind} with colours`);
   assert.ok(plain.yellow > 0, "the chosen finding stays yellow");
+  assert.ok(plain.markedEdges > 0 && plain.markedEdges < reset.markedEdges, `colours off: dark edges on the chosen finding only, ${plain.markedEdges} of ${reset.markedEdges}`);
+  assert.ok(plain.dark > 0, `the edges of the chosen yellow faces are dark: ${plain.dark} dark pixels`);
   changed(plain, reset, "colours off");
   same(await snap(click('#viewbar [data-toggle="colours"]')), reset, "colours on again");
 
   // Standard views; a second click or Shift gives the back side; choosing a finding drops the mark.
   const views = [];
   let before = reset;
-  for (const [sel, shift, label, azim, elev] of [
-    ['[data-view="top"]', false, "Top", 0, Math.PI / 2],
-    ['[data-view="top"]', false, "Bottom", 0, -Math.PI / 2],
-    ['[data-view="front"]', true, "Back", Math.PI, 0],
-    ['[data-view="right"]', false, "Right", Math.PI / 2, 0],
-    ['[data-view="iso"]', false, "Iso", Math.PI / 4, Math.atan(1 / Math.SQRT2)],
-    ['[data-view="iso"]', false, "Iso back", (-3 * Math.PI) / 4, Math.atan(1 / Math.SQRT2)],
+  // The last column: whether the picture must change. The example (undercut.step) and its
+  // findings are symmetric under the half turn about Z from Iso to Iso back: there every pixel
+  // stays within 4 of 255 (only the light differs), so no picture can tell those two apart, and
+  // that step is checked by its camera angles alone.
+  for (const [sel, shift, label, azim, elev, differs] of [
+    ['[data-view="top"]', false, "Top", 0, Math.PI / 2, true],
+    ['[data-view="top"]', false, "Bottom", 0, -Math.PI / 2, true],
+    ['[data-view="front"]', true, "Back", Math.PI, 0, true],
+    ['[data-view="right"]', false, "Right", Math.PI / 2, 0, true],
+    ['[data-view="iso"]', false, "Iso", Math.PI / 4, Math.atan(1 / Math.SQRT2), true],
+    ['[data-view="iso"]', false, "Iso back", (-3 * Math.PI) / 4, Math.atan(1 / Math.SQRT2), false],
   ]) {
     const s = await snap(click(`#viewbar ${sel}`, shift));
     near(s.camera.azim, azim, `${label} azim`);
     near(s.camera.elev, elev, `${label} elev`);
     assert.equal(s.camera.radius, s0.camera.radius, `${label} shows the whole part`);
     assert.ok(s.pressed.includes(label), `${label} is pressed: ${s.pressed}`);
-    changed(s, before, label);
+    // The picture changes: checked by the share of pixels that differ from the view before (the
+    // signature difference is logged too).
+    diffs[label] = Math.round(differ(s, before) * 100) / 100;
+    moved[label] = Math.round(s.moved * 1000) / 1000;
+    if (differs) assert.ok(s.moved > MOVED, `${label}: the picture changes (${s.moved} of the pixels; so far ${JSON.stringify(moved)})`);
     before = s;
     views.push(label);
   }
@@ -223,6 +253,43 @@ export async function checkView(api, evaluate) {
   return (
     `view buttons: ${out.edges} edges drawn; pixels drawn see-through ${out.pixels.seeThrough}, solid opaque ${out.pixels.solidOpaque}, hidden ${out.pixels.hidden}; ` +
     `zoom to the first finding radius ${out.zoom.first} of ${out.zoom.part}; views ${views.join(", ")}; theme ${JSON.stringify(out.theme)}\n` +
-    `view picture differences (mean of a 32x32 signature, 0-255): ${JSON.stringify(diffs)}`
+    `view picture differences (mean of a ${GRID}x${GRID} signature, 0-255): ${JSON.stringify(diffs)}\n` +
+    `view pixels that differ from the picture before (share): ${JSON.stringify(moved)}`
   );
+}
+
+// A browser without WebGL: the page loads again with getContext giving null for "webgl". The
+// list still works, and the view, its buttons and the hint on how to use them are hidden. Loads
+// the page anew, so smoke.mjs runs it last. until(test, what): waits for the status line.
+export async function checkNoWebGL(api, evaluate, url, until) {
+  // The script runs in each new document only with the Page domain on.
+  await api.send("Page.enable");
+  const { identifier } = await api.send("Page.addScriptToEvaluateOnNewDocument", {
+    source: `{ const get = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return /webgl/.test(kind) ? null : get.call(this, kind, ...rest); }; }`,
+  });
+  try {
+    // A mark on the old page, so the status read below is the new page's.
+    await evaluate(`window.oldPage = true`);
+    await api.send("Page.navigate", { url });
+    for (let i = 0; i < 200 && (await evaluate(`window.oldPage === true`)) !== false; i++) await sleep(100);
+    const ready = await until((s) => s.startsWith("Ready") || s.startsWith("The reader did not load"), "loading without WebGL");
+    assert.equal(ready, "Ready. Drop a STEP file or a SolidCraft design, or choose one. This browser has no WebGL, so the 3D view is off.");
+    await evaluate(`document.getElementById("example").click()`);
+    const done = await until((s) => /^example\.step: /.test(s) || s.startsWith("Cannot check"), "the example part without WebGL");
+    assert.match(done, /^example\.step: \d+ problems? in 10 places /);
+    const page = await evaluate(`(() => {
+      // The hint is found by its place (the paragraph after the view), not by its id.
+      const shown = (sel) => { const e = document.querySelector(sel); assert(e, sel); return !e.hidden && e.getClientRects().length > 0; };
+      const assert = (x, sel) => { if (!x) throw new Error("no " + sel); };
+      return { stage: shown("#stage"), viewbar: shown("#viewbar"), hint: shown("#stage + p.hint"), list: shown("#findings"),
+        cards: document.querySelectorAll("#findings > li").length };
+    })()`);
+    const { cards, ...shown } = page;
+    assert.deepEqual(shown, { stage: false, viewbar: false, hint: false, list: true }, `without WebGL: ${JSON.stringify(page)}`);
+    assert.ok(cards > 0, "the findings are listed without WebGL");
+    return `without WebGL: ${done.split(".")[0]}; ${page.cards} cards; view, buttons and view hint hidden`;
+  } finally {
+    await api.send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+  }
 }

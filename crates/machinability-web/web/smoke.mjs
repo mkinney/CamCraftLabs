@@ -18,7 +18,7 @@ import { checkBoxes } from "./smoke-boxes.mjs";
 import { checkCard } from "./smoke-card.mjs";
 import { checkDesigns } from "./smoke-designs.mjs";
 import { checkLayout, checkList } from "./smoke-list.mjs";
-import { checkView } from "./smoke-view.mjs";
+import { checkNoWebGL, checkView } from "./smoke-view.mjs";
 
 // Test parts of the repository for the drop and choose tests (CamCraftLabs#260).
 const DATA = resolve(dirname(fileURLToPath(import.meta.url)), "../../../data/machinability");
@@ -340,6 +340,8 @@ async function main() {
 
     // The machine picker and the Envelope and Stock boxes (CamCraftLabs#276).
     const boxes = await checkBoxes(evaluate, until, "sharp_corner-fixed.step");
+    // Last, as it loads the page anew: a browser without WebGL (smoke-view.mjs).
+    const noGl = await checkNoWebGL(api, evaluate, url, until);
 
     assert.equal(errors.length, 0, `the console must stay clean:\n  ${errors.join("\n  ")}`);
     console.log(`browser: headless; ${done}; ${page.score}; ${page.setups.split(".")[0]}; view: ${page.triangles} triangles, ${selected} face(s) marked by the first finding`);
@@ -352,6 +354,7 @@ async function main() {
     console.log(`Apply fix: ${fixed} ${after.score}; download ${after.download}`);
     console.log(`envelope: 3 bars, tight axis ${env.tight.join(", ")} in the costly colour, MACH-NEAR-TRAVEL card shown; 3D Envelope box: ${env.tightLabel[0]}`);
     console.log(boxes);
+    console.log(noGl);
     console.log("smoke test passed");
   } finally {
     clearTimeout(watchdog);

@@ -23,7 +23,7 @@ const PARTS = Object.keys(JSON.parse(await readFile(join(parts, "../expected.jso
 assert.ok(PARTS.length >= 10, `expected.json names ${PARTS.length} parts`);
 
 const { load } = await import(pathToFileURL(join(dir, "glue.js")).href);
-const { featureEdges } = await import(pathToFileURL(join(dir, "edges.js")).href);
+const { featureEdges, looseEnds } = await import(pathToFileURL(join(dir, "edges.js")).href);
 const reader = await load(await readFile(join(dir, "machinability_web.wasm")));
 // The SolidCraft design reader (CamCraftLabs#255): the page loads it only when a design is dropped.
 const { isDesign, loadDesignReader } = await import(pathToFileURL(join(dir, "design.js")).href);
@@ -55,6 +55,11 @@ function summary(a) {
 // face 7 makes the CLI call part of that face unreachable (see the test
 // loft_overhang_from_the_top_differs_only_by_the_coarse_stored_mesh_of_face_7 in tests/parts.rs).
 const SIX_SIDES = new Set(["loft_overhang"]);
+// The edge segments with one face that a part has today: the mesh of spline_logo's top face has
+// triangles with a repeated corner (two points of one place, for example at 20.32, -8.29, 10 on
+// the logo curve), so three triangle sides of that face are used by one triangle only. The mesher
+// (src/mesh.rs) makes these; the count is exact, so a change there shows here.
+const MESH_TIP = { spline_logo: 3 };
 
 for (const p of PARTS) {
   test(`${p}: the page gives the same findings as the command-line tool`, async () => {
@@ -72,11 +77,20 @@ for (const p of PARTS) {
     const ids = new Set(r.faces.map((f) => f.id));
     for (const m of r.analysis.marks) for (const id of m.faces) assert.ok(ids.has(id), `${p}: face ${id}`);
     // The edges the view draws (CamCraftLabs#272) are the reader's B-rep edges between two faces:
-    // one segment each on a part of planes only (straight edges), at least one each otherwise.
-    const segs = featureEdges(r.faces).length / 6;
+    // one segment each on a part of planes only (straight edges), at least one each otherwise. The
+    // part is closed, so every segment lies between two faces (two faces that cut a curved edge
+    // differently would each draw a line of their own, with one face each) and the edges are
+    // closed loops (no loose end: no boundary drawn in pieces).
+    const owners = [];
+    const edges = featureEdges(r.faces, owners);
+    const segs = edges.length / 6;
     const planes = Object.keys(r.reader.kinds).every((k) => k === "plane");
     if (planes) assert.equal(segs, r.reader.edges, `${p}: one line for each B-rep edge`);
     else assert.ok(segs >= r.reader.edges, `${p}: ${segs} segments for ${r.reader.edges} B-rep edges`);
+    const single = owners.filter((ids) => ids.length !== 2).length;
+    assert.equal(single, MESH_TIP[p] ?? 0, `${p}: ${single} of ${segs} edge segments not between two faces`);
+    const loose = looseEnds(edges);
+    assert.deepEqual(loose.slice(0, 5), [], `${p}: ${loose.length} loose edge ends`);
   });
 }
 
