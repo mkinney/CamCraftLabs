@@ -285,8 +285,8 @@ mod tests {
     }
 
     #[test]
-    fn another_face_just_above_the_sample_still_holds_it() {
-        // No edge tolerance: a cap of another face 0.5 µm above the sample holds it.
+    fn another_face_just_above_the_sample_blocks_its_ray() {
+        // No edge tolerance: a cap of another face 0.5 µm above the sample blocks its ray.
         let near = mesh(vec![cap(0.0005, 2)]);
         assert!(blocked_by_other(&near, [0.0; 3], UP, Some(1)));
     }

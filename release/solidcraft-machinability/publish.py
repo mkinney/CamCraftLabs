@@ -26,9 +26,10 @@ From the CamCraftLabs main commit that has the plugin at the new version:
    there with no release (an earlier run stopped after its push, or its
    workflow failed) and the prepared repository is exactly the tagged commit,
    it pushes nothing and runs the tag's failed workflow again.
-5. when the tag is the latest published release (an earlier run stopped after publishing, before
-   the check and the dry run), its tag is the repository's main commit and its source.toml names
-   --commit, it builds and pushes nothing and with `--go` only finishes the check and the dry run.
+5. when the tag is the latest published release (an earlier run stopped
+   after publishing, before the check and the dry run), its tag is the
+   repository's main commit and its source.toml names --commit, it builds and
+   pushes nothing and with `--go` only finishes the check and the dry run.
 
 Without `--go` nothing is pushed or created; it prints what it would do (on
 the finish path of 5, it runs the read-only checks and stops).

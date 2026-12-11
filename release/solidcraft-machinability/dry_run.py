@@ -10,10 +10,14 @@ Headless use, read 2026-12-10):
    installed version must become NEW.
 
 The "Update to x.y.z" offer itself is drawn by the desktop app; checking it is
-a manual step (docs/machinability-plugin-release.md). Nothing is written
-outside the scratch folders; the user's plugins and settings are not touched.
+a manual step (docs/machinability-plugin-release.md for machinability,
+docs/moldability-plugin.md for moldability). Nothing is written outside the
+scratch folders; the user's plugins and settings are not touched.
 
-    python3 -I dry_run.py owner/repo v1.0.0 v1.0.1 [--cli solidcraft-cli]
+    python3 -I dry_run.py owner/repo v1.0.0 v1.0.1 [--plugin moldability] [--cli solidcraft-cli]
+
+`--plugin` names the plugin whose manifest id is checked (default machinability;
+CamCraftLabs#371), as publish.py's option of the same name does.
 
 Original script.
 """
@@ -26,7 +30,18 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import plugins  # noqa: E402
+
 PLUGIN_ID = "machinability"
+
+
+def use(name):
+    """Looks for plugin `name`'s manifest id after each install (one of plugins.PLUGINS)."""
+    global PLUGIN_ID
+    if name not in plugins.PLUGINS:
+        raise SystemExit(f"--plugin must be one of {', '.join(sorted(plugins.PLUGINS))}, not {name!r}")
+    PLUGIN_ID = plugins.PLUGINS[name][2]
 
 
 def find(value, key):
@@ -137,7 +152,10 @@ def main(argv):
     p.add_argument("old")
     p.add_argument("new")
     p.add_argument("--cli", default="solidcraft-cli")
+    p.add_argument("--plugin", default="machinability", choices=sorted(plugins.PLUGINS),
+                   help="which plugin: its manifest id is looked for after each install")
     a = p.parse_args(argv)
+    use(a.plugin)
     with tempfile.TemporaryDirectory(prefix="plugin-dry-run-") as work:
         for line in dry_run(a.cli, a.repo, a.old, a.new, work):
             print(line)

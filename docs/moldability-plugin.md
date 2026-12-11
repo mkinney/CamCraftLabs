@@ -55,9 +55,9 @@ The same tool and steps as the machinability plugin ([machinability-plugin-relea
 with `--plugin moldability`. Publishing is the owner's step: it pushes to a public repository with
 the owner's account.
 
-Before the first tag, the repository settings of
-[decisions/376-release-from-main.md](decisions/376-release-from-main.md) ("What the workflow cannot
-do"). As read through the GitHub API on 2026-12-11, `mkinney/solidcraft-moldability` already has the
+Before the first tag, check the repository settings that
+[decisions/376-release-from-main.md](decisions/376-release-from-main.md) asks for ("What the
+workflow cannot do"). As read through the GitHub API on 2026-12-11, `mkinney/solidcraft-moldability` already has the
 tag ruleset (`release_tags`: `v*`, creation, update and deletion restricted, repository admin may
 bypass) and a `main` ruleset (no deletion, no force push), and it has **no** `release` environment.
 The release job names that environment, and a first tag run would create it with no protection, so
@@ -89,4 +89,7 @@ halfway"). When the script refuses with "check the release by hand", it points h
 
 After `v0.1.0` is out, check it the way a user gets it: **Preferences > Plugins > Install from
 GitHub**, `mkinney/solidcraft-moldability`, then **Moldability** on the Inspect tab on a part. The
-update path (one release to the next, `dry_run.py`) runs with the second release.
+update path (one release to the next) runs with the second release: `publish.py --plugin
+moldability` runs it itself, and on its own it is
+`python3 -I release/solidcraft-machinability/dry_run.py mkinney/solidcraft-moldability v0.1.0 <new tag> --plugin moldability`
+(without `--plugin moldability` it looks for the machinability plugin and fails).
