@@ -55,16 +55,44 @@ fn shape() -> Option<Value> {
 /// Stores the rating the panel now shows as the rating of the design `token` names, with its
 /// shape (rated.rs; one rating per open design, CamCraftLabs#309).
 fn remember(token: &Value, status: &str) -> Result<(), PluginError> {
-    let record = crate::rated::record(token, shape(), status);
-    let all = crate::rated::with_rating(stored("ratings")?.as_ref(), token, record);
-    user_storage::set("ratings", &all.to_string())
+    store_rating(token, crate::rated::record(token, shape(), status))
 }
 
-/// The panel of the design `token` names, as the work folder keeps it (list.rs).
-fn load(token: &Value) -> Option<Saved> {
-    let id = crate::rated::design_id(token)?;
-    let bytes = files::read_file(crate::WORK_GRANT, &crate::list::model_file(&id)).ok()?;
-    serde_json::from_slice(&bytes).ok()
+/// The panel of the design `token` names, as the work folder keeps it (list.rs): `Ok(None)` when
+/// the design has none (no file, or an emptied one), `Err` with a sentence for the status line
+/// when the file is there but does not read.
+fn load(token: &Value) -> Result<Option<Saved>, String> {
+    let Some(id) = crate::rated::design_id(token) else {
+        return Ok(None);
+    };
+    match files::read_file(crate::WORK_GRANT, &crate::list::model_file(&id)) {
+        Ok(bytes) => crate::list::parse_saved(&bytes),
+        Err(_) => Ok(None),
+    }
+}
+
+/// Empties the work-folder panels of the designs whose ratings `before` kept and `after` drops
+/// (rated.rs `dropped`; SolidCraft 0.60.2 gives a plugin no file delete). Best effort: a file
+/// that cannot be written stays, and the log says so.
+fn forget_panels(before: Option<&Value>, after: &Value) {
+    for id in crate::rated::dropped(before, after) {
+        if let Err(e) = files::write_file(crate::WORK_GRANT, &crate::list::model_file(&id), b"") {
+            say(
+                log::Level::Warn,
+                &format!("machinability: could not empty an old panel file ({e:?})"),
+            );
+        }
+    }
+}
+
+/// Stores the ratings with `record` for the design `token` names, and empties the panels of the
+/// designs it no longer keeps.
+fn store_rating(token: &Value, record: Value) -> Result<(), PluginError> {
+    let before = stored("ratings")?;
+    let all = crate::rated::with_rating(before.as_ref(), token, record);
+    user_storage::set("ratings", &all.to_string())?;
+    forget_panels(before.as_ref(), &all);
+    Ok(())
 }
 
 /// Keeps the panel of the design `token` names in the work folder, for the next click.
@@ -168,8 +196,7 @@ fn tell_panel(entry: &str, e: &PluginError) -> Result<Value, PluginError> {
         ui::set_data(PANEL, &to_wit(failure::rate_cells(&plain)))?;
         // The listener must not mark the empty panel as an out-of-date rating.
         let now = token()?;
-        let all = crate::rated::with_rating(stored("ratings")?.as_ref(), &now, Value::Null);
-        user_storage::set("ratings", &all.to_string())?;
+        store_rating(&now, Value::Null)?;
         shown(&now)?;
         "rated"
     } else {
@@ -323,8 +350,15 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             Err(f) if shown && (entry == "rate" || !f.changed) => tell_panel(&entry, &f.err)?,
             Err(f) => return Err(f.err),
         };
-        if logged(&entry) {
-            clicks::log_run(&entry, started, &reply)?;
+        // The run log is best effort: by now a fix has changed the design, and a failed call
+        // would drop the panel and may take the fix back (review of PR #352).
+        if logged(&entry)
+            && let Err(e) = clicks::log_run(&entry, started, &reply)
+        {
+            say(
+                log::Level::Warn,
+                &crate::runlog::not_logged(&entry, &format!("{e:?}")),
+            );
         }
         Ok(reply.to_string())
     }
