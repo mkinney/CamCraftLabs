@@ -40,6 +40,7 @@ pub mod summary;
 pub mod table;
 pub mod textout;
 pub mod threads;
+pub mod through;
 pub mod tubes;
 pub mod walls;
 pub mod workhold;
