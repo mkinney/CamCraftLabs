@@ -93,3 +93,35 @@ Two lanes are opt-in:
 
 - `MOLD_DOCKER_TESTS=1 cargo test -p mold --test step_reader` reads each STEP file through the reader container and checks the findings, and that the stored `.brep.json` matches a fresh read. CI runs it in the `machinability-step` job.
 - `MOLD_SOLIDCRAFT_TESTS=1 cargo test -p mold --test solidcraft` runs SolidCraft headless on every script and design.
+
+# mold make
+
+`mold make` writes a SolidCraft command script that `solidcraft-cli run` builds into the two halves of an injection mold for one part and one machine (CamCraftLabs#234; the decision is in [decisions/234-mold-make.md](decisions/234-mold-make.md)).
+
+    mold make part.brep.json --machine morgan-g100t --out part.mold.json [--part-out part.part.json]
+              [--part-body NAME] [--material pp] [--pull +z] [--parting Z] [--shrink PCT] [--add-draft] [--format text|json]
+    solidcraft-cli run part.mold.json --in part.step --out part.halves.step
+
+`--machine` is required: there is no default machine until the owner chooses one. The part body name is read from the STEP file next to the `.brep.json` (`MANIFOLD_SOLID_BREP`), or given with `--part-body`. `--part-out` writes a second script that only scales the part, so the scaled part can be compared with the void of the halves. The command first runs `mold check` and prints its findings plus the `MOLD-SHOT`, `MOLD-CLAMP`, `MOLD-FLOW` and `MOLD-SIZE` findings of the feed and block it made.
+
+The script uses only the commands of section 6.1 of [decisions/226-mold-research.md](decisions/226-mold-research.md): `solid.draft` (with `--add-draft`), `solid.scale`, `solid.box`, `solid.cylinder`, `solid.sphere`, `solid.extrude`, `solid.combine` and `solid.split_body`. It makes:
+
+| Piece | How it is sized | Rule |
+|---|---|---|
+| Cavity | the part scaled by the middle of the material's shrinkage (`--shrink` overrides), about the parting plane | MOLD-SHRINK |
+| Sprue and nozzle seat | the machine's sprue entry (or its nozzle orifice + 1.5 mm), 2.4 deg included taper; a ball seat, a countersink or none, as `machines.json` gives it | MOLD-SPRUE |
+| Runner | full round, diameter from Bryce's table by material and length | MOLD-RUNNER |
+| Cold-slug well | one runner diameter long, beyond the sprue | MOLD-COLD-SLUG |
+| Gate | edge gate, depth 40 % (easy flow) or 90 % (stiff) of the wall, width 2-10 depths, land 1 mm | MOLD-GATE |
+| Vents | at the far end of the cavity and of the runner, the material's vent depth, 1/8 in wide, land 0.040 in, then a deeper relief to the outside | MOLD-VENT |
+| Ejector pins | one under each flat face of the part, as large as the face allows (1.5-25 mm), plus one under the cold-slug well | MOLD-EJECT |
+| Dowels | two 1/4 in pins near the block corners, offset so the halves go together one way | MOLD-ALIGN |
+| Block | 1.5 x the part depth (at least the machine's own figure) round the cavity, 10 mm of steel round the sprue | MOLD-BLOCK |
+
+The last command splits the block at the parting plane into the two halves.
+
+## Stored output and lane
+
+`data/mold/make/` holds, for three cases (`clean` on the Morgan-Press, `draft` with added draft on the Tormach, `boss` on the PIM-Shooter), the two scripts, the STEP of the halves and of the scaled part as SolidCraft 0.58.0 made them, and their reader output. The `mold make lane` workflow (`.github/workflows/mold-make-lane.yml`, on a pull request that touches the mold crate or data, or by hand) installs SolidCraft 0.58.0 by its pinned digest, runs `tools/mold-make/make.sh` and uploads the output; the stored files are that output.
+
+`cargo test -p mold` runs `make` (the plan: commands, shrink, draft, seat per machine, feed sizes, pins, block, findings) and `make_void`: the stored scripts are what `mold make` writes now, and the stored halves together leave exactly the scaled part plus the feed (sprue, runner, well, gate, vents, pin and dowel holes) as void, point by point on a grid, while each half holds only its own side of the parting plane. With `MOLD_MAKE_FRESH=<folder>` (set by the lane) it also checks that a fresh SolidCraft run gives the stored output.

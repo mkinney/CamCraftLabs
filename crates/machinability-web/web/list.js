@@ -32,6 +32,24 @@ export function buildCards(findings, marks) {
   return cards;
 }
 
+// The `what` line of a card: a group (CamCraftLabs#263) gives its title (the text of `what` before
+// ": ") and its count, not the place of its first finding.
+export function cardWhat(card) {
+  const f = card.first;
+  if (card.places.length < 2) return f.what;
+  const i = f.what.indexOf(": ");
+  return `${i < 0 ? f.what : f.what.slice(0, i)}: ${card.places.length} places`;
+}
+
+// The place of one finding of a group: where it is, and what differs from the other places (the
+// text of `what` after its title).
+export function placeText(f) {
+  const i = f.what.indexOf(": ");
+  const what = i < 0 ? "" : f.what.slice(i + 2);
+  const where = f.location?.detail ?? "";
+  return where && what ? `${where}: ${what}` : where || what;
+}
+
 // The "Apply fix" buttons of a card (CamCraftLabs#264): [{text, pick}], where `pick` is the fix
 // request part of src/fixweb.rs (finding numbers from 1, or `like`: every finding like that one).
 // `same(a, b)`: the two findings are one problem (the same rule, measured value and limit).

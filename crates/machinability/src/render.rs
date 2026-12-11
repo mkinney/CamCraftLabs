@@ -181,12 +181,13 @@ pub fn svg(brep: &Brep, a: &Analysis, view: View) -> String {
             p[0].0, p[0].1, p[1].0, p[1].1, p[2].0, p[2].1
         );
     }
-    for (i, (m, f)) in a.marks.iter().zip(&a.report.findings).enumerate() {
+    // Each dot carries the number of its problem (group), the number of its card.
+    for (m, f) in a.marks.iter().zip(&a.report.findings) {
         let (x, y) = cam.project(m.at);
-        let title = esc(&format!("{} {}: {}", i + 1, f.rule_id, f.what));
+        let n = m.group + 1;
+        let title = esc(&format!("{n} {}: {}", f.rule_id, f.what));
         let fill = hex(colour(f.severity));
         let ty = y + 4.0;
-        let n = i + 1;
         let _ = writeln!(
             s,
             r##"<g><title>{title}</title><circle cx="{x:.1}" cy="{y:.1}" r="10" fill="{fill}" stroke="#ffffff" stroke-width="2"/><text x="{x:.1}" y="{ty:.1}" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#ffffff">{n}</text></g>"##

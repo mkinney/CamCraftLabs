@@ -27,10 +27,12 @@ use machinability::Analysis;
 use machinability::brep::Brep;
 use serde_json::Value;
 
-/// The file the design is exported to, in the approved folder (`work`).
+/// The file the design is exported to, in the approved folder ([`WORK_GRANT`]).
 pub const STEP_FILE: &str = "machinability-plugin.step";
-/// The name of the approved folder in the manifest.
-pub const WORK_GRANT: &str = "work";
+/// The name of the approved folder in the manifest. SolidCraft 0.60.2's install dialog shows only
+/// this name and the access beside the folder box (a grant has no description field), so the
+/// name says what the folder is for (CamCraftLabs#307). It was `work` up to 0.1.0.
+pub const WORK_GRANT: &str = "work-folder-for-step-export";
 /// The most bodies whose faces are named (one `model.faces` call each).
 pub const MAX_NAMED_BODIES: usize = 64;
 
