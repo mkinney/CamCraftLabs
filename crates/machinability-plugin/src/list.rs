@@ -353,6 +353,11 @@ pub fn chosen(m: &Model, row: Option<&str>) -> Vec<String> {
     if rule.rule_id == FIXABLE {
         let what = match (kind(row), problem) {
             (Some((Kind::Finding, _)), _) => "this corner".to_string(),
+            // A list saved before the numbers were kept takes the wider `Pick::Like` (fix.rs).
+            (Some((Kind::Problem, _)), Some(p)) if p.findings.is_empty() => format!(
+                "every corner like this ({} here; this list is older, so maybe more: press Rate again for an exact count)",
+                p.count
+            ),
             (Some((Kind::Problem, _)), Some(p)) => format!("all {} corners like this", p.count),
             _ => format!("all {} sharp inside corners", rule.count),
         };

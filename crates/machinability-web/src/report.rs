@@ -35,18 +35,8 @@ pub struct Options {
 }
 
 fn size(what: &str, v: Option<[f64; 3]>) -> Result<Option<[f64; 3]>, String> {
-    match v {
-        Some(v)
-            if !v
-                .iter()
-                .all(|x| x.is_finite() && *x > 0.0 && *x <= 100_000.0) =>
-        {
-            Err(format!(
-                "{what}: give X, Y and Z above 0 and at most 100000 mm"
-            ))
-        }
-        v => Ok(v),
-    }
+    v.map(|v| machinability::settings::size(what, v))
+        .transpose()
 }
 
 pub fn settings(options: &str) -> Result<Settings, String> {
