@@ -37,6 +37,11 @@ const ALONG: f64 = 1e-3;
 /// The most hits on a sample's own face that a ray steps past before it gives up and counts the
 /// sample as held.
 const OWN_HITS: usize = 16;
+/// A hit closer than this (mm) to the start of a ray from a face that runs along the pull is the
+/// edge that face shares with the next one (a sample on the rim of a hole meets the cap's
+/// triangles where the two meshes do not quite meet), not material above it. A real overhang
+/// still holds the samples farther from that edge.
+const EDGE: f64 = 0.01;
 
 /// True when face `f` is a plane or a cylinder that runs along `out` (a plane with `out` in it,
 /// a cylinder whose axis is `out`): a line along `out` through any of its points stays on it,
@@ -55,7 +60,8 @@ fn runs_along(f: &machinability::brep::Face, out: V) -> bool {
 }
 
 /// True when the ray from `o` along `out` meets the part, not counting the triangles of face
-/// `own` (when there is one): the ray steps past those and looks on.
+/// `own` (when there is one) or any hit within [`EDGE`] of `o`: the ray steps past those and
+/// looks on.
 fn blocked_by_other(mesh: &Mesh, o: V, out: V, own: Option<usize>) -> bool {
     let Some(own) = own else {
         return mesh.blocked(o, out);
@@ -64,7 +70,10 @@ fn blocked_by_other(mesh: &Mesh, o: V, out: V, own: Option<usize>) -> bool {
     for _ in 0..OWN_HITS {
         match mesh.hit(from, out) {
             None => return false,
-            Some((t, i)) if mesh.tris.get(i).is_some_and(|tri| tri.face == own) => {
+            Some((t, i))
+                if mesh.tris.get(i).is_some_and(|tri| tri.face == own)
+                    || len(sub(add(from, scale(out, t)), o)) < EDGE =>
+            {
                 from = add(from, scale(out, t + 1e-6));
             }
             Some(_) => return true,
@@ -227,4 +236,57 @@ pub fn check(
         out.push(hit(rules, spec));
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use machinability::geom::Tri;
+
+    /// A level triangle of face `face` at height `z` over the origin.
+    fn cap(z: f64, face: usize) -> Tri {
+        Tri {
+            a: [-1.0, -1.0, z],
+            b: [1.0, -1.0, z],
+            c: [0.0, 1.0, z],
+            n: [0.0, 0.0, 1.0],
+            face,
+            area: 2.0,
+        }
+    }
+
+    fn mesh(tris: Vec<Tri>) -> Mesh {
+        Mesh {
+            tris,
+            lo: [-1.0, -1.0, 0.0],
+            hi: [1.0, 1.0, 2.0],
+            index: Default::default(),
+        }
+    }
+
+    const UP: V = [0.0, 0.0, 1.0];
+
+    #[test]
+    fn a_hit_on_the_shared_edge_does_not_hold_a_wall_along_the_pull() {
+        // The rim of a hole: the cap's triangles start 0.5 µm above the wall's sample.
+        let m = mesh(vec![cap(0.0005, 2)]);
+        assert!(!blocked_by_other(&m, [0.0; 3], UP, Some(1)));
+        // Any other face (not along the pull) keeps every hit.
+        assert!(blocked_by_other(&m, [0.0; 3], UP, None));
+    }
+
+    #[test]
+    fn a_real_overhang_still_holds_a_wall_along_the_pull() {
+        let m = mesh(vec![cap(0.0005, 2), cap(1.0, 3)]);
+        assert!(blocked_by_other(&m, [0.0; 3], UP, Some(1)));
+        let far = mesh(vec![cap(0.5, 2)]);
+        assert!(blocked_by_other(&far, [0.0; 3], UP, Some(1)));
+    }
+
+    #[test]
+    fn the_wall_s_own_triangles_do_not_hold_it() {
+        let m = mesh(vec![cap(0.5, 1), cap(1.5, 1)]);
+        assert!(!blocked_by_other(&m, [0.0; 3], UP, Some(1)));
+        assert!(blocked_by_other(&m, [0.0; 3], UP, None));
+    }
 }
