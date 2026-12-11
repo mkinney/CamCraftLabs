@@ -1,0 +1,9 @@
+{
+  "entry": "check",
+  "description": "The clean mold test part (a plate with 2 degrees of draft all round): no finding with the CLI's defaults (injection, PP, pull +Z).",
+  "design": "clean.sc",
+  "params": {},
+  "expect": {
+    "reply": {"result": {"finding_count": 0, "process": "injection", "material": "pp", "pull": "+Z"}}
+  }
+}

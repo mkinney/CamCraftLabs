@@ -1,0 +1,6 @@
+{
+  "entry": "settings",
+  "description": "Settings opens the Check form filled with the saved values; a program gets SolidCraft's refusal instead of a window.",
+  "params": {"panel": "moldability", "event": "press", "path": "settings", "row": null, "value": null},
+  "expect": {"error": "any"}
+}

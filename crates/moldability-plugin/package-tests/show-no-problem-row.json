@@ -1,0 +1,7 @@
+{
+  "entry": "show",
+  "description": "A click on the \"No problems found\" row changes nothing and is not an error.",
+  "design": "clean.sc",
+  "params": {"panel": "moldability", "event": "select", "path": "/findings", "row": "none|", "value": null},
+  "expect": {"reply": {"result": {"selected": null, "info_row": "none|"}}}
+}

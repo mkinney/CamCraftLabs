@@ -1,0 +1,9 @@
+{
+  "entry": "check",
+  "description": "Gravity casting into a permanent mold, A356 aluminium, on the clean plate (data/mold/expected.json `cast-clean`): the CAST-* checks run.",
+  "design": "clean.sc",
+  "params": {"process": "gravity-permanent", "material": "aluminium-a356"},
+  "expect": {
+    "reply": {"result": {"process": "gravity-permanent", "material": "aluminium-a356", "finding_count": 6}}
+  }
+}
