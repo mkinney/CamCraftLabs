@@ -9,6 +9,7 @@ use super::{
     stored, token,
 };
 use crate::options::{self, PANEL};
+use crate::saved::Button;
 use machinability::fix::Pick;
 use serde_json::{Value, json};
 
@@ -25,8 +26,8 @@ pub(super) enum FixFrom {
 /// The findings the row of the button's event takes (else the row clicked last: a finding, a
 /// group or a rule, fix::row_pick), while the design still has the shape it was rated with
 /// (CamCraftLabs#310: a row click or a new token alone never makes the rating stale). `None`
-/// when the shape is no longer the rated one.
-fn clicked(params: &Value, like: bool) -> Result<Option<Pick>, PluginError> {
+/// when the shape is no longer the rated one; `Button::Refuse` when the saved panel does not read.
+fn clicked(params: &Value, like: bool) -> Result<Option<Button>, PluginError> {
     let last = stored("row")?.and_then(|v| v.as_str().map(String::from));
     let row = crate::rated::row(params, last)
         .ok_or_else(|| invalid("row", "click a sharp corner in the panel's findings first"))?;
@@ -35,8 +36,14 @@ fn clicked(params: &Value, like: bool) -> Result<Option<Pick>, PluginError> {
     if !crate::rated::is_current(&rated, shape().as_ref()) {
         return Ok(None);
     }
+    // A panel file that does not read refuses the fix with "press Rate again" (saved.rs): the row
+    // id alone could take a wider group (review of PR #354).
     let saved = load(&now);
-    crate::fix::row_pick(&row, like, saved.as_ref().map(|s| &s.model))
+    let saved = match &saved {
+        Ok(s) => Ok(s.as_ref().map(|s| &s.model)),
+        Err(text) => Err(text.as_str()),
+    };
+    crate::saved::button(&row, like, saved)
         .map(Some)
         .map_err(|e| invalid("row", e))
 }
@@ -95,7 +102,11 @@ fn prepare(params: &Value, from: &FixFrom) -> Result<Ready, PluginError> {
                 let reply = refuse(crate::rated::stale_refusal(), crate::rated::STALE_ROW)?;
                 return Ok(Ready::Refused(reply));
             }
-            Some(pick) => pick,
+            Some(Button::Refuse(text)) => {
+                let reply = json!({"applied": false, "corners": 0, "status": text});
+                return Ok(Ready::Refused(refuse(reply, &text)?));
+            }
+            Some(Button::Take(pick)) => pick,
         },
         FixFrom::All => Pick::All,
     };

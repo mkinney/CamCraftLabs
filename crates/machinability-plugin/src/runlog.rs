@@ -108,6 +108,19 @@ pub fn rows(log: &[String]) -> Vec<(String, crate::report::Cell)> {
     crate::panel::text_rows("log", &newest)
 }
 
+/// SolidCraft's log line when a run could not be added to the run log. The run itself stands:
+/// logging is best effort, so a fix that changed the design is never taken back for its log.
+pub fn not_logged(entry: &str, why: &str) -> String {
+    format!("machinability: the {entry} run worked but is not in the panel's Log tab: {why}")
+}
+
+/// The run log is best effort (review of PR #354): the result of storing a run's line becomes
+/// at most a line for SolidCraft's log ([`not_logged`]), never an error of the run, so a fix
+/// that changed the design is never taken back because its line could not be stored.
+pub fn best_effort<E: std::fmt::Debug>(entry: &str, stored: Result<(), E>) -> Option<String> {
+    stored.err().map(|e| not_logged(entry, &format!("{e:?}")))
+}
+
 /// The text of the log file: every line, oldest first, for a bug report.
 pub fn file_text(log: &[String], version: &str) -> String {
     let mut t = format!(
