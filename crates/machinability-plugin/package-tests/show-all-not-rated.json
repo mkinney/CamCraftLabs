@@ -1,0 +1,7 @@
+{
+  "entry": "show-all",
+  "description": "Show all on a design that was never rated: nothing to list, and the panel says to rate it.",
+  "design": "clean.sc",
+  "params": {"panel": "machinability", "event": "press", "path": "show-all", "row": null, "value": null},
+  "expect": {"reply": {"result": {"shown": false}}}
+}

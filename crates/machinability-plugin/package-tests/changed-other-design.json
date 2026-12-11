@@ -1,0 +1,6 @@
+{
+  "entry": "changed",
+  "description": "The design-changed listener on a design with no rating of its own (CamCraftLabs#309: switching designs): the panel says so in a whole sentence.",
+  "params": {"design": {"document_id": "another-design", "revision": "0123456789abcdef0123456789abcdef:1"}},
+  "expect": {"reply": {"result": {"rated": false, "state": "not_rated"}}}
+}

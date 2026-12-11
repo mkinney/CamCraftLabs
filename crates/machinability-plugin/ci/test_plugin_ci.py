@@ -20,6 +20,7 @@ def load(name, path):
 
 ci = load("plugin_ci", os.path.join(HERE, "plugin_ci.py"))
 seq = load("plugin_sequences", os.path.join(HERE, "plugin_sequences.py"))
+par = load("plugin_parity", os.path.join(HERE, "plugin_parity.py"))
 stubs = load("stub_adapters", os.path.join(HERE, "..", "stub_adapters.py"))
 
 ANALYSIS = {
@@ -72,13 +73,45 @@ class Cases(unittest.TestCase):
         self.assertEqual(len(fails), 3, fails)
 
 
+class Parity(unittest.TestCase):
+    """CamCraftLabs#309: the plugin with no settings gives the CLI's result with no flags."""
+
+    def test_a_parity_case_expects_the_whole_cli_result_with_no_settings(self):
+        analysis = dict(ANALYSIS, report={"findings": [
+            {"rule_id": "MACH-HOLE-DEEP", "severity": "costly", "what": "x"},
+            {"rule_id": "MACH-ODD-ANGLE", "severity": "will_fail", "what": "y"}]},
+            deductions=[{"rule_id": "MACH-ODD-ANGLE", "count": 1, "problems": 1, "points": 12.5}])
+        want = par.parity_expect(analysis)
+        self.assertEqual(want["findings"], [{"rule_id": "MACH-HOLE-DEEP", "severity": "costly"},
+                                            {"rule_id": "MACH-ODD-ANGLE", "severity": "will_fail"}])
+        self.assertEqual(want["deductions"], [{"rule_id": "MACH-ODD-ANGLE", "count": 1, "points": 12.5}])
+        self.assertEqual((want["score"], want["verdict"], want["setups"]), (82.5, "moderate", 1))
+        no_deductions = {k: v for k, v in analysis.items() if k != "deductions"}
+        self.assertNotIn("deductions", par.parity_expect(no_deductions))
+        c = par.parity_case("slot_plate", want)
+        self.assertEqual((c["entry"], c["design"], c["params"]), ("rate", "parity-slot_plate.sc", {}))
+        self.assertEqual(c["expect"]["reply"]["result"], want)
+        # A reply in another order, or with another severity, is not the CLI's.
+        reply = dict(want, findings=list(reversed(want["findings"])))
+        self.assertTrue(ci.contains(reply, want))
+        self.assertEqual(ci.contains(dict(want, extra=1), want), [])
+
+    def test_the_parity_parts_have_scripts(self):
+        self.assertEqual(par.PARITY_PARTS, ["machinability_demo", "slot_plate"])
+        here = os.path.join(HERE, "..", "..", "..", "tools", "solidcraft-parts")
+        for name in par.PARITY_PARTS:
+            with open(os.path.join(here, f"{name}.json"), encoding="utf-8") as f:
+                self.assertTrue(json.load(f)["commands"], name)
+
+
 class Memory(unittest.TestCase):
     """CamCraftLabs#315: the memory parts are rated, and each rating keeps half the limit free."""
 
     def test_a_memory_case_rates_its_design_with_the_six_sides(self):
         c = ci.memory_case("many_faces")
         self.assertEqual((c["entry"], c["design"]), ("rate", "part-many_faces.sc"))
-        self.assertEqual(c["params"], {"directions": "6"})
+        # The memory line is logged only with the Debug setting (CamCraftLabs#309).
+        self.assertEqual(c["params"], {"directions": "6", "verbose": True})
         self.assertEqual(ci.MEMORY_PARTS, ["machinability_demo", "many_faces"])
         here = os.path.join(HERE, "..", "..", "..", "tools", "solidcraft-parts")
         for name in ci.MEMORY_PARTS:
@@ -183,6 +216,16 @@ class Sequences(unittest.TestCase):
         self.assertEqual(seq.resolve({"a": None, "b": [1, None]}, []), {"a": None, "b": [1, None]})
         with self.assertRaises(ValueError):
             seq.row_of({"step": 1, "rule": "MACH-HOLE-DEEP"}, [RATE])
+
+    def test_a_row_reference_may_name_a_group_or_a_rule_row(self):
+        rate = {"result": {"groups": [
+            {"rule_id": "MACH-SHARP-CORNER", "row": "g1|0.1", "rule_row": "r1|0.1"},
+            {"rule_id": "MACH-THIN-WALL", "row": "g73|0.4", "rule_row": "r73|0.4"}]}}
+        ref = {"step": 1, "rule": "MACH-THIN-WALL", "kind": "group"}
+        self.assertEqual(seq.row_of(ref, [rate]), "g73|0.4")
+        self.assertEqual(seq.row_of(dict(ref, kind="rule"), [rate]), "r73|0.4")
+        with self.assertRaises(ValueError):
+            seq.row_of(dict(ref, rule="MACH-HOLE-DEEP"), [rate])
 
     def test_a_row_reference_near_a_point_names_that_corner_also_in_a_fix_reply(self):
         corners = {"findings": [
