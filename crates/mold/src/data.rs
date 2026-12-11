@@ -1,6 +1,7 @@
 //! The value tables of the mold tool: processes, materials and machines (data/mold/*.json), every
 //! value with its source id (data/mold/rules.json `sources`) and page, and the pour check of a
-//! metal into a silicone mold (CamCraftLabs#226 sub-issue 1).
+//! metal into a silicone mold (CamCraftLabs#226 sub-issue 1), with the choice of the silicone
+//! for a metal and the refusal of a metal no cited silicone is rated above (CamCraftLabs#236).
 //! Provenance: our own schema and checks; the values and their sources are in the data.
 
 use crate::rules::{Rules, is_web};
@@ -186,12 +187,8 @@ pub fn check_table(name: &str, t: &Table, rules: &Rules) -> Vec<String> {
 /// No source gives a safety margin (OPEN-PEWTER-MARGIN), so none is added. Returns the gap in
 /// degrees Celsius between the rating and the pour.
 pub fn pour_check(metal: &Row, mold: &Row) -> Result<f64, String> {
-    let rating = mold
-        .values
-        .get("service")
-        .filter(|v| v.is_known() && v.checked)
-        .and_then(Value::max_celsius)
-        .ok_or_else(|| format!("{}: no rated temperature from a source", mold.name))?;
+    let rating =
+        rating(mold).ok_or_else(|| format!("{}: no rated temperature from a source", mold.name))?;
     let pour = metal
         .values
         .get("pour")
@@ -217,4 +214,69 @@ pub fn pour_check(metal: &Row, mold: &Row) -> Result<f64, String> {
         ));
     }
     Ok(rating - pour)
+}
+
+/// The rated temperature of a silicone row in C, when a checked source gives it.
+fn rating(row: &Row) -> Option<f64> {
+    row.values
+        .get("service")
+        .filter(|v| v.is_known() && v.checked)
+        .and_then(Value::max_celsius)
+}
+
+/// The silicone of a silicone process for a metal (CamCraftLabs#236): the first mold material
+/// of the process that passes `pour_check`, with the gap of its rating over the pour. A metal
+/// that melts at or above the rating of every silicone of the material table is refused until a
+/// silicone rated above its melting range is cited (Zamak 3 melts up to 387 C, Nyrstar; Mold
+/// Max 60 is rated 560 F, about 293 C; research file section 3 and OPEN-ZAMAK-GRAVITY).
+pub fn silicone_for_metal(
+    process: &Row,
+    metal_id: &str,
+    metal: &Row,
+    materials: &Table,
+) -> Result<(String, f64), String> {
+    let melt = metal
+        .values
+        .get("melting")
+        .filter(|v| v.is_known())
+        .and_then(Value::max_celsius);
+    let best = materials
+        .rows
+        .values()
+        .filter(|r| r.kind == "silicone")
+        .filter_map(|r| Some((r, rating(r)?)))
+        .max_by(|a, b| a.1.total_cmp(&b.1));
+    if let Some(melt) = melt
+        && best.is_none_or(|(_, r)| r <= melt)
+    {
+        let zinc = metal_id.starts_with("zamak") || metal_id.starts_with("za-");
+        return Err(format!(
+            "{} into silicone is refused: it melts up to {melt:.0} C and no silicone in materials.json is rated above that ({}); a silicone rated above {melt:.0} C must be cited first{}",
+            metal.name,
+            best.map_or("none has a rating from a source".into(), |(r, t)| format!(
+                "the highest is {} at {t:.0} C",
+                r.name
+            )),
+            if zinc { " (OPEN-ZAMAK-GRAVITY)" } else { "" }
+        ));
+    }
+    let mut why = Vec::new();
+    for id in &process.mold_materials {
+        let Some(mold) = materials.rows.get(id).filter(|r| r.kind == "silicone") else {
+            continue;
+        };
+        match pour_check(metal, mold) {
+            Ok(gap) => return Ok((id.clone(), gap)),
+            Err(e) => why.push(e),
+        }
+    }
+    Err(format!(
+        "{} into silicone is refused: {}",
+        metal.name,
+        if why.is_empty() {
+            format!("{} has no silicone mold material", process.name)
+        } else {
+            why.join("; ")
+        }
+    ))
 }
