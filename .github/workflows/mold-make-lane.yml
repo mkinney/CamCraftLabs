@@ -1,0 +1,44 @@
+# mold make lane (CamCraftLabs#234): the mold scripts of the stored cases run under SolidCraft
+# 0.58.0 (installed by its digest), the halves are read through the STEP reader container, and
+# the fresh output is checked against the stored output in data/mold/make and by the void test.
+# Opt-in: it runs by hand and on pull requests that touch the mold tool; `cargo test` in CI checks
+# the stored output without SolidCraft. The fresh output is kept as an artifact, so a change to
+# the mold can store it (tools/mold-make/make.sh makes the same files).
+name: mold make lane
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/mold-make-lane.yml"
+      - "crates/mold/**"
+      - "crates/machinability/src/reader.rs"
+      - "data/mold/**"
+      - "tools/mold-make/**"
+      - "tools/step-reader/**"
+permissions:
+  contents: read
+jobs:
+  lane:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build the STEP reader image
+        run: docker build -t camcraftlabs-step-reader tools/step-reader
+      - name: Install SolidCraft 0.58.0 (digest checked)
+        run: sh tools/mold-make/install-solidcraft.sh "$RUNNER_TEMP/solidcraft"
+      - run: cargo build --release -p mold
+      - name: Make the molds of the stored cases under SolidCraft
+        run: sh tools/mold-make/make.sh "$RUNNER_TEMP/mold-make"
+      - name: The fresh output against the stored output, and the void test on both
+        run: cargo test -p mold --test make_void
+        env:
+          MOLD_MAKE_FRESH: ${{ runner.temp }}/mold-make
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mold-make-lane
+          path: ${{ runner.temp }}/mold-make
+          if-no-files-found: ignore
