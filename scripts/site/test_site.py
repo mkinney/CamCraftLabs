@@ -6,6 +6,7 @@ No network and no built binary: the issue data is inline and the output folders 
 """
 
 import re
+import shutil
 import sys
 import tempfile
 import unittest
@@ -18,6 +19,7 @@ import build_site as bs  # noqa: E402
 import check_site as cs  # noqa: E402
 import sitelib as sl  # noqa: E402
 import status as st  # noqa: E402
+import versions  # noqa: E402
 
 ROOT = HERE.parent.parent
 
@@ -171,14 +173,17 @@ class ReadmeTests(unittest.TestCase):
 
 
 def write_site(out: Path, commit="abc1234", extra_index=""):
-    """A small valid site: the index, the nclint-web page and one more page (r1)."""
+    """A small valid site: the index, the nclint-web page and one more page (r1), with the cache rules
+    and versioned links as build.sh makes them (CamCraftLabs#329)."""
     (out / "site.css").write_text(sl.SITE_CSS)
+    shutil.copyfile(HERE / "htaccess", out / ".htaccess")
     ids = ["nclint-web", "r1"]
     links = "".join(f'<a href="{i}/">{i}</a>' for i in ids)
     (out / "index.html").write_text(sl.page("Index", links + extra_index, commit, depth=0))
     for i in ids:
         (out / i).mkdir()
         (out / i / "index.html").write_text(sl.page(i, "<p>ok</p>", commit))
+    versions.Versions(out).apply()
 
 
 class OutputCheckTests(unittest.TestCase):

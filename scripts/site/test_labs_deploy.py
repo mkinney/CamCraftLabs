@@ -70,6 +70,13 @@ class WorkflowTests(unittest.TestCase):
             run = block[0] or block[1]
             self.assertNotIn("${{", run)
 
+    def test_deploy_sends_every_asset_before_any_page(self):
+        # CamCraftLabs#329: the outer loop is the part, assets first; the inner loop the items.
+        m = re.search(r"for part in (\w+) (\w+); do\n\s+for item in \$ITEMS; do\n(.*?)\n\s+done\n\s+done", self.code, re.S)
+        self.assertTrue(m, "the deploy loops over the parts, then the items")
+        self.assertEqual(m.group(1, 2), ("assets", "pages"))
+        self.assertIn('SITE_DEPLOY_PART=$part sh scripts/site/deploy.sh --rrsync "$DEPLOY_HOST:" "$item"', m.group(3))
+
     def test_deploy_uses_rrsync_mode_and_never_delete(self):
         self.assertIn('deploy.sh --rrsync "$DEPLOY_HOST:"', self.code)
         for word in ("--delete", "--del ", "--remove-source", "set -x"):
@@ -133,7 +140,9 @@ class ItemsTests(unittest.TestCase):
 
 class _Handler(http.server.BaseHTTPRequestHandler):
     types = {}  # path -> content type; a path that is missing answers 404
-    bodies = {}  # path -> body; any other path answers b"x"
+    bodies = {}  # path -> body; any other path answers its file of `site` (a folder: its index.html)
+    site = Path()
+    cache = {}  # path -> Cache-Control; a page (a folder or .html) gets "no-cache" unless named here
     no_cache = []  # the paths asked for with "Cache-Control: no-cache"
 
     def do_GET(self):
@@ -144,10 +153,17 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             return
         if self.headers.get("Cache-Control") == "no-cache":
             self.no_cache.append(self.path)
-        body = self.bodies.get(self.path, b"x")
+        body = self.bodies.get(self.path)
+        if body is None:
+            rel = self.path.removeprefix("/labs/")
+            body = smoke.built_file(self.site, rel).read_bytes()
+        page = self.path.endswith("/") or self.path.endswith(".html")
+        cache = self.cache.get(self.path, "no-cache" if page else "max-age=2592000")
         self.send_response(200)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
+        if cache:
+            self.send_header("Cache-Control", cache)
         self.end_headers()
         self.wfile.write(body)
 
@@ -173,7 +189,9 @@ class SmokeTests(unittest.TestCase):
             "/labs/nclint-web/app.js": "text/javascript",
         }
         _Handler.types = self.types
-        _Handler.bodies = {"/labs/nclint-web/nclint_web.wasm": b"\0asm"}
+        _Handler.bodies = {}
+        _Handler.site = self.site
+        _Handler.cache = {}
         _Handler.no_cache = []
         self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
@@ -197,6 +215,45 @@ class SmokeTests(unittest.TestCase):
         self.assertEqual(len(bad), 1)
         self.assertIn("nclint_web.wasm", bad[0])
         self.assertIn("not the built file", bad[0])
+
+    def test_a_page_of_another_build_fails(self):
+        # CamCraftLabs#329: the server gives an older page, which names older CSS and JS.
+        _Handler.bodies["/labs/nclint-web/"] = b"<html>old</html>"
+        bad = smoke.check(self.base, self.site, ["nclint-web"])
+        self.assertEqual(len(bad), 1, bad)
+        self.assertIn("/labs/nclint-web/", bad[0])
+        self.assertIn("not the built file", bad[0])
+
+    def test_a_page_with_a_long_cache_fails(self):
+        # CamCraftLabs#329: the 30-day cache that hid a deploy, or no header at all (the server's
+        # heuristic cache), fails; no-cache, no-store and a few minutes pass.
+        for cc in ("max-age=2592000", "public, max-age=301", ""):
+            with self.subTest(cc=cc):
+                _Handler.cache = {"/labs/index.html": cc}
+                bad = smoke.check(self.base, self.site, ["index"])
+                self.assertEqual(len(bad), 1, bad)
+                self.assertIn("/labs/index.html", bad[0])
+                self.assertIn("Cache-Control", bad[0])
+        for cc in ("no-cache", "no-store, max-age=0", "max-age=300", "private, max-age=60, must-revalidate"):
+            with self.subTest(cc=cc):
+                _Handler.cache = {"/labs/": cc, "/labs/index.html": cc}
+                self.assertEqual(smoke.check(self.base, self.site, ["index"]), [])
+
+    def test_an_asset_keeps_its_long_cache(self):
+        # The versioned CSS, JS and wasm are not asked to change their cache.
+        _Handler.cache = {"/labs/site.css": "max-age=2592000"}
+        self.assertEqual(smoke.check(self.base, self.site, ["index"]), [])
+
+    def test_header_of_the_last_response(self):
+        with tempfile.TemporaryDirectory() as t:
+            head = Path(t) / "h"
+            head.write_text(
+                "HTTP/1.1 301 Moved\r\nCache-Control: max-age=9\r\n\r\nHTTP/1.1 200 OK\r\ncache-control:  no-cache \r\n\r\n"
+            )
+            self.assertEqual(smoke.header(head, "cache-control"), "no-cache")
+            head.write_text("HTTP/1.1 301 Moved\r\nCache-Control: max-age=9\r\n\r\nHTTP/1.1 200 OK\r\n\r\n")
+            self.assertEqual(smoke.header(head, "cache-control"), "")
+            self.assertEqual(smoke.header(Path(t) / "none", "cache-control"), "")
 
     def test_every_request_asks_for_a_fresh_answer(self):
         self.assertEqual(smoke.check(self.base, self.site, ["nclint-web"]), [])
