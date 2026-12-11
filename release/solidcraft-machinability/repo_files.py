@@ -11,6 +11,7 @@ and then changes nothing. publish.py runs these. Original script.
 import os
 import re
 import shutil
+import zlib
 
 # The owner's first condition: the repository holds only these files.
 ALLOWED = {
@@ -30,6 +31,8 @@ EXECUTABLE = "ci/install-tools.sh"
 IMAGE = re.compile(r"docs/install/[a-z0-9][a-z0-9-]*\.png")
 IMAGE_MAX_BYTES = 300 * 1024
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+# A compressed text chunk (zTXt, iTXt) is inflated before the secrets check; past this it is refused.
+IMAGE_TEXT_MAX_BYTES = 1024 * 1024
 README_IMAGE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)")
 # The owner's second condition, checked on the contents: what a token, a key or
 # a local path looks like. The files come from reviewed sources; this is the
@@ -118,7 +121,8 @@ def images_of(repo):
 
 def check_image(repo, rel):
     """A screenshot is a real PNG, small, and carries no secret or local path in its bytes (a
-    text chunk). What the picture shows is the maintainer's check (CamCraftLabs#319)."""
+    tEXt or iTXt chunk) or in its compressed text chunks once inflated (zTXt, compressed iTXt).
+    What the picture shows is the maintainer's check (CamCraftLabs#319)."""
     with open(os.path.join(repo, rel), "rb") as f:
         data = f.read()
     if not data.startswith(PNG_SIGNATURE):
@@ -126,10 +130,46 @@ def check_image(repo, rel):
     if len(data) > IMAGE_MAX_BYTES:
         raise SystemExit(f"{rel} is {len(data)} bytes; a screenshot must be at most {IMAGE_MAX_BYTES} "
                          "(crop it or save it with fewer colours)")
-    text = data.decode("latin-1")
+    texts = [data.decode("latin-1")] + [t.decode("latin-1") for t in compressed_texts(rel, data)]
     for pattern, what in SECRETS:
-        if pattern.search(text):
+        if any(pattern.search(text) for text in texts):
             raise SystemExit(f"{rel} looks like it holds {what}; nothing goes public until it is removed")
+
+
+def compressed_texts(rel, data):
+    """The inflated text of the PNG's zTXt chunks and compressed iTXt chunks: zlib hides a path or
+    a token in them from a look at the raw bytes. A chunk that does not inflate, or inflates past
+    IMAGE_TEXT_MAX_BYTES, cannot be checked, so it is refused."""
+    out, at = [], len(PNG_SIGNATURE)
+    while at + 8 <= len(data):
+        length, kind = int.from_bytes(data[at:at + 4], "big"), data[at + 4:at + 8]
+        body = data[at + 8:at + 8 + length]
+        at += 12 + length
+        if len(body) < length:
+            break
+        packed = None
+        if kind == b"zTXt" and b"\0" in body:
+            packed = body[body.index(b"\0") + 2:]
+        elif kind == b"iTXt" and b"\0" in body:
+            rest = body[body.index(b"\0") + 1:]
+            if len(rest) >= 2 and rest[0] == 1:
+                rest = rest[2:]
+                for _ in range(2):  # the language tag and the translated keyword
+                    rest = rest[rest.index(b"\0") + 1:] if b"\0" in rest else b""
+                packed = rest
+        if packed is None:
+            continue
+        try:
+            inflate = zlib.decompressobj()
+            text = inflate.decompress(packed, IMAGE_TEXT_MAX_BYTES)
+        except zlib.error:
+            raise SystemExit(f"{rel} has a compressed text chunk that does not inflate; save the screenshot "
+                             "without metadata") from None
+        if inflate.unconsumed_tail:
+            raise SystemExit(f"{rel} has a compressed text chunk over {IMAGE_TEXT_MAX_BYTES} bytes; save the "
+                             "screenshot without metadata")
+        out.append(text)
+    return out
 
 
 def check_readme_images(repo, images):

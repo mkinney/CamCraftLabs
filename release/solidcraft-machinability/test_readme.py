@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -33,6 +34,11 @@ def section(text, title):
 
 def png(size=64, extra=b""):
     return repo_files.PNG_SIGNATURE + extra + b"\0" * size
+
+
+def chunk(kind, body):
+    """One real PNG chunk: length, type, data, CRC."""
+    return len(body).to_bytes(4, "big") + kind + body + zlib.crc32(kind + body).to_bytes(4, "big")
 
 
 class ReadmeText(unittest.TestCase):
@@ -127,6 +133,23 @@ class Screenshots(unittest.TestCase):
     def test_a_local_path_in_a_png_text_chunk_is_refused(self):
         self.add("docs/install/01-home.png", png(extra=b"tEXtSource\0/Users/example/Desktop/shot.png"))
         with self.assertRaisesRegex(SystemExit, "a local path"):
+            repo_files.only_allowed(self.repo)
+
+    def test_a_local_path_in_a_compressed_png_text_chunk_is_refused(self):
+        # zlib hides the path from a look at the raw bytes: the check inflates zTXt and compressed iTXt.
+        path = b"/Users/example/Desktop/shot.png"
+        for name, body in (("zTXt", b"Source\0\0" + zlib.compress(path)),
+                           ("iTXt", b"Source\0\x01\0en\0\0" + zlib.compress(path))):
+            with self.subTest(chunk=name):
+                self.add("docs/install/01-home.png", png(extra=chunk(name.encode(), body)))
+                with self.assertRaisesRegex(SystemExit, "a local path"):
+                    repo_files.only_allowed(self.repo)
+
+    def test_clean_compressed_text_goes_public_and_a_broken_one_is_refused(self):
+        self.add("docs/install/01-home.png", png(extra=chunk(b"zTXt", b"Software\0\0" + zlib.compress(b"SolidCraft"))))
+        repo_files.only_allowed(self.repo)
+        self.add("docs/install/01-home.png", png(extra=chunk(b"zTXt", b"Source\0\0not zlib")), link=False)
+        with self.assertRaisesRegex(SystemExit, "does not inflate"):
             repo_files.only_allowed(self.repo)
 
     def test_other_names_and_places_are_refused(self):
