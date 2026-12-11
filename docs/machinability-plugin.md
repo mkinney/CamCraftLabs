@@ -14,7 +14,7 @@ You need SolidCraft 0.60.2 or newer (desktop).
    - **Fuel 100,000,000,000 and memory 128 MiB.** These are SolidCraft's default ceilings, so this asks for no more than any plugin gets.
 4. Choose **Install**.
 
-The plugin calls only five SolidCraft commands: `inspect.measure` (the body names), `file.export_step`, `model.faces` (the face names), `select.set` (selects the faces of a finding) and `solid.fillet` (Apply fix, the only one that changes the design).
+The plugin calls only five SolidCraft commands: `inspect.measure` (the body names, and the shape a rating is of), `file.export_step`, `model.faces` (the face names), `select.set` (selects the faces of a finding) and `solid.fillet` (Apply fix, the only one that changes the design).
 
 ## Use
 
@@ -24,7 +24,7 @@ The plugin calls only five SolidCraft commands: `inspect.measure` (the body name
   - **Findings:** severity, rule, what was found, and the faces.
 - **Click a finding** to select its faces in the model. The row also names the faces: by SolidCraft's face name when the face has one (with the body name first when the design has more than one body), else `<body> face <index>` with SolidCraft's face index. `face <n>` (no body) is a face SolidCraft's list did not match, numbered as in the exported STEP.
 - **Rate again** (in the panel) rates the design again with the saved settings. **Settings** opens the dialog.
-- **After an edit**, the panel says "The design has changed since this rating: press Rate again." The plugin cannot rate on its own when the design changes (see **Limits**).
+- **After an edit**, the panel says "The design has changed since this rating: press Rate again." The plugin cannot rate on its own when the design changes (see **Limits**). It compares the shape of the bodies (each body's volume, area and size, from SolidCraft's `inspect.measure`) with the shape it rated, so a click on a finding, a rating or an undo and redo back to the same shape never marks the rating as old; a real change of geometry always does (CamCraftLabs#310).
 
 ### Apply fix: round sharp inside corners
 
@@ -33,8 +33,9 @@ A MACH-SHARP-CORNER finding is an inside vertical corner sharper than your small
 - In the panel, **click a sharp corner** in the findings, then choose **Round this corner**, or **Round all like this** (every finding with the same rule, measured value and limit). **Round all sharp corners** needs no click.
 - **Round sharp inside corners** (Inspect tab, also in the Plugins menu and as a tool for agents) opens a dialog: **Only finding number** (0 = every one), **Every finding like number** (0 = off) and **Radius** (0 = the default).
 - **The radius** is 1.3 times the smallest tool radius of the settings (1.3 mm with the 1 mm default), the rule's own advice; the dialog takes any radius above 0 and at most 100 mm. Why 1.3 times: [decisions/264-apply-fix.md](decisions/264-apply-fix.md), item 1.
-- **Checked before it stays.** The plugin runs one `solid.fillet` on the corner edges, exports the changed design, rates it again, and keeps the change only when every chosen corner is gone and the volume grew by the fillets. Otherwise the fix fails with a message and SolidCraft takes the whole call back, so the design is as it was.
-- **The result.** The panel shows the new rating, and its status says how many corners were rounded and how many findings are gone, still there and new. The reply has the same, with the lists. After a fix, click a finding only after **Rate again**: the finding numbers change.
+- **All or none.** Before it changes anything, the plugin checks that each chosen corner's walls are wide enough for the radius: a fillet of radius R takes R of each wall, so a flat wall with a chosen corner at each end must be at least 2 R wide. When a corner does not fit, or when SolidCraft's fillet refuses the corners, the fix rounds none of them. The panel's status line then names each corner that stopped it (finding number and position) and why, and the reply has the same with `applied: false`. When SolidCraft's message does not name the corner, the status line says so; round the corners one at a time with **Round this corner** to find it.
+- **Checked before it stays.** The plugin runs one `solid.fillet` on the corner edges, exports the changed design, rates it again, and keeps the change only when every chosen corner is gone and the volume grew by the fillets. Otherwise the fix fails with a message and SolidCraft takes the whole call back, so the design is as it was. (This message is in SolidCraft's message box and the Messages log, not in the panel: SolidCraft drops the panel changes of a call that fails.)
+- **The result.** The panel shows the new rating, and its status says how many corners were rounded and how many findings are gone, still there and new. The reply has the same, with the lists and `sharp_corners_left`. The panel's rating is now the fixed design, so you can click another finding and fix again without **Rate again**.
 - **Undo.** A fix is one step: one **Undo** takes it back. Save the design to keep it, and use SolidCraft's STEP export for the changed STEP.
 - **One body.** The fix takes a design with one body; rate and fix a design with several bodies one body at a time, or use the CLI (`machinability fix`).
 
@@ -56,7 +57,8 @@ The plugin keeps the settings for the next rating.
 
 - **The STEP file must be 1 MiB or smaller.** SolidCraft lets a plugin read at most 1 MiB of a file. A larger design gives SolidCraft's read error. To rate it, export it to STEP and use the CLI or the web page.
 - **Time and memory.** A rating is a SolidCraft job, so it may run up to ten minutes. Each rating writes the memory it used to the plugin log (`machinability: N faces, usage {...}`) and to the reply's `usage`. The CI workflow prints that and the time of each test part. The largest test part, slot_plate (78 faces), used 36.6 MB and about 1 s in CI, far below the 128 MiB and 30 s limits. SolidCraft 0.60.2 does not let this plugin read its fuel.
-- **No re-rating on change.** SolidCraft runs a `design.changed` listener as read-only, with a small fuel and time budget. A listener cannot export STEP, so it cannot rate. It only marks the panel as out of date.
+- **No re-rating on change.** SolidCraft runs a `design.changed` listener as read-only, with a small fuel and time budget. A listener cannot export STEP, so it cannot rate. It only marks the panel as out of date, after one read-only `inspect.measure` when the design's token is not the rated one.
+- **The shape, not the token.** SolidCraft gives the design a new token on every committed edit call, and the plugin's own **Rate** and row click are edit calls, so the token cannot tell a click from a change. Two designs with the same bodies, volumes, areas and sizes to 0.0001 count as the same shape.
 - **Faces are matched, not passed through.** The plugin reads the STEP file, so it matches its faces to SolidCraft's by kind, area, normal, radius and position. A face with no match is still listed in the row by its STEP face number, but a click cannot select it.
 - **Surfaces.** Planes and cylinders are exact. Other surfaces are meshed numerically, as on the web page.
 - **One rating at a time.** The STEP file in `work` is replaced on each rating.
@@ -71,7 +73,9 @@ The plugin keeps the settings for the next rating.
 | stock: give X, Y and Z above 0 and at most 100000 mm, or all three 0 for none | Give all three sizes, or set all to 0 (machine travel likewise). |
 | the design has changed since it was rated; rate it again | A body was removed after the rating; press **Rate again**. |
 | click a sharp corner in the panel's findings first | **Round this corner** and **Round all like this** act on the finding you clicked last. |
-| the design has changed since it was rated; press Rate again and click the corner | The design changed (or was fixed) after the click; finding numbers may have changed. |
+| the design has changed since it was rated; press Rate again and click the corner | The geometry changed after the rating (an edit, or an undo of a fix); finding numbers may have changed. |
+| Rounded none of the N corner(s) with R…: finding n at (x, y, z): its wall is … mm wide and … need … mm | The radius does not fit that corner; use a smaller radius, or fix the other corners one at a time. The design is as it was. |
+| Rounded none of the N corner(s) with R…: … SolidCraft's fillet said: … | SolidCraft's fillet refused the corners together; the design is as it was. |
 | the part has no MACH-SHARP-CORNER finding to fix | Nothing to round. |
 | after the fix the check still finds sharp corners … nothing was changed | SolidCraft's fillet did not remove the corner (for example, a radius too small for the tool); the design is as it was. |
 | the changed part's volume grew by … nothing was changed | The fillet did not add the material it should; the design is as it was. |
@@ -89,4 +93,4 @@ solidcraft-cli plugin test target/machinability-plugin/machinability --require-c
 python3 crates/machinability-plugin/ci/plugin_ci.py zip target/machinability-plugin/machinability target/machinability-plugin/dist
 ```
 
-`package.sh` builds the component, `plugin.json` and the plugin's own test cases. The CI workflow `.github/workflows/machinability-plugin.yml` also adds one case per test part of `data/machinability/expected.json`, whose expected reply is the CLI's result on the same SolidCraft design. It runs every case through SolidCraft headless, then installs the release zip into a scratch plugins folder and rates a design with it.
+`package.sh` builds the component, `plugin.json` and the plugin's own test cases. The CI workflow `.github/workflows/machinability-plugin.yml` also adds one case per test part of `data/machinability/expected.json`, whose expected reply is the CLI's result on the same SolidCraft design. It runs every case through SolidCraft headless, then installs the release zip into a scratch plugins folder and rates a design with it. Last, `plugin_ci.py sequences` clicks through the panel with the installed zip: each file of `crates/machinability-plugin/sequence-tests/` is several entries and commands (rate, a row click, a fix, Undo, `inspect.measure`) on one open design in one SolidCraft session, because a `plugin test` case is one call on a fresh design.

@@ -81,6 +81,12 @@ jobs:
           python3 -I crates/machinability-plugin/ci/plugin_ci.py install
           --zip "$ZIP" --design "$PKG/tests/part-deep_hole.sc" --case "$PKG/tests/part-deep_hole.json"
           --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/install"
+      - name: Click through the panel with the installed zip (rate, fix, rate again, fix all; CamCraftLabs#310)
+        run: >-
+          python3 -I crates/machinability-plugin/ci/plugin_ci.py sequences
+          --zip "$ZIP" --sequences crates/machinability-plugin/sequence-tests
+          --designs tools/solidcraft-parts/designs
+          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/sequences"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

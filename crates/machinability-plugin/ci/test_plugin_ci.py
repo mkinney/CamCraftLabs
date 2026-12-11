@@ -93,6 +93,47 @@ class Contains(unittest.TestCase):
             ci.flags(["--c", "1"], ["--a"])
 
 
+RATE = {"result": {"findings": [{"rule_id": "MACH-THIN-WALL", "row": "1|0.4"},
+                                 {"rule_id": "MACH-SHARP-CORNER", "row": "2|0.10,0.11"}]}}
+
+
+class Sequences(unittest.TestCase):
+    def test_a_row_reference_names_the_first_finding_of_the_rule(self):
+        ref = {"$row": {"step": 1, "rule": "MACH-SHARP-CORNER"}}
+        params = {"panel": "machinability", "event": "press", "row": ref}
+        self.assertEqual(ci.resolve(params, [RATE])["row"], "2|0.10,0.11")
+        self.assertEqual(ci.resolve({"row": {"$row": {"step": 1}}}, [RATE])["row"], "1|0.4")
+        # Not run yet: the step cannot be written.
+        self.assertIsNone(ci.resolve(params, []))
+        self.assertIsNone(ci.resolve([params], []))
+        # Plain values, a JSON null among them, stay as they are.
+        self.assertEqual(ci.resolve({"a": None, "b": [1, None]}, []), {"a": None, "b": [1, None]})
+        with self.assertRaises(ValueError):
+            ci.row_of({"step": 1, "rule": "MACH-HOLE-DEEP"}, [RATE])
+
+    def test_the_script_runs_entries_through_plugin_run_and_commands_as_they_are(self):
+        s = ci.script([{"entry": "rate", "params": {"directions": "6"}},
+                       {"command": "edit.undo"}], "/p/machinability", "HASH")
+        self.assertEqual(s["commands"][0], {"command": "plugin.run", "params": {
+            "path": "/p/machinability", "approval": "HASH", "entry": "rate",
+            "params": {"directions": "6"}}})
+        self.assertEqual(s["commands"][1], {"command": "edit.undo", "params": {}})
+
+    def test_each_step_is_checked_and_only_the_last_may_fail(self):
+        steps = [{"entry": "fix-like", "expect": {"corners": 71}},
+                 {"command": "inspect.measure", "expect": {"total": {"volume_mm3": 35048.451}}}]
+        good = [{"result": {"corners": 71}}, {"total": {"volume_mm3": 35048.451}}]
+        self.assertEqual(ci.check_steps(steps, good, None), [])
+        bad = [{"result": {"corners": 1}}, {"total": {"volume_mm3": 34944}}]
+        self.assertEqual(len(ci.check_steps(steps, bad, None)), 2)
+        self.assertTrue(ci.check_steps(steps, good[:1], "stopped"))
+        refused = steps[:1] + [{"entry": "fix-like", "expect_error": "has changed"}]
+        self.assertEqual(ci.check_steps(refused, good[:1], "invalid_input: the design has changed"), [])
+        self.assertTrue(ci.check_steps(refused, good, None))
+        early = [{"entry": "fix-like", "expect_error": "x"}, steps[1]]
+        self.assertTrue(ci.check_steps(early, [], "x"))
+
+
 def leb(n):
     out = bytearray()
     while True:

@@ -180,26 +180,90 @@ fn a_change_that_leaves_the_corners_is_refused_so_solidcraft_rolls_it_back() {
     assert!(e.contains("nothing was changed"), "{e}");
 }
 
+/// CamCraftLabs#310: the slot plate's slots are 4 mm wide. R1.3 fits every corner; R2.5 fits
+/// one corner alone, but not the two corners at the ends of a slot's 4 mm end wall, so a
+/// group fix with R2.5 names each corner and applies none.
 #[test]
-fn after_a_fix_the_panel_keeps_its_result_and_says_when_to_rate_again() {
-    let (a, b) = (json!({"revision": "a:1"}), json!({"revision": "a:2"}));
-    assert_eq!(
-        fix::freshness(&a, &a),
-        (json!({"rated": true, "stale": false}), None)
-    );
-    let (reply, text) = fix::freshness(&a, &b);
-    assert_eq!(reply["stale"], true);
-    assert!(text.unwrap().contains("press Rate again"));
-    let marker =
-        json!({"after_fix": a, "status": "4 corner(s) rounded with R1.3: 4 finding(s) gone."});
-    let (reply, text) = fix::freshness(&marker, &b);
-    assert_eq!(reply["after_fix"], true);
-    assert!(reply["stale"].is_null());
-    let text = text.unwrap();
-    assert!(text.starts_with("4 corner(s) rounded"), "{text}");
+fn a_fillet_wider_than_its_wall_stops_the_whole_fix() {
+    let s = made_with();
+    let step = read("solidcraft/slot_plate.step");
+    let all = fix::plan(&step, &s, &Pick::Like(1), r()).unwrap();
+    assert_eq!(all.targets.len(), 72);
+    assert_eq!(fix::room(&all.brep, &all.targets, all.radius), vec![]);
+    let wide = fix::plan(&step, &s, &Pick::Like(1), 2.5).unwrap();
+    let blocked = fix::room(&wide.brep, &wide.targets, wide.radius);
+    assert_eq!(blocked.len(), 72);
     assert!(
-        text.ends_with("Press Rate again after any other change."),
-        "{text}"
+        blocked[0]
+            .why
+            .contains("wall is 4.00 mm wide and the 2 fillets of R2.5 at its ends need 5.00 mm"),
+        "{:?}",
+        blocked[0]
+    );
+    let (reply, status) = fix::refusal(&wide, &blocked, None);
+    assert_eq!(reply["applied"], false);
+    assert_eq!(reply["corners"], 0);
+    assert_eq!(reply["chosen"], 72);
+    assert_eq!(reply["refused"].as_array().map(Vec::len), Some(72));
+    assert_eq!(reply["refused"][0]["finding"], blocked[0].number);
+    assert!(
+        status.starts_with("Rounded none of the 72 corner(s) with R2.5: finding "),
+        "{status}"
+    );
+    assert!(status.ends_with("The design is as it was."), "{status}");
+    // One corner alone has the whole 4 mm wall; R4.5 does not fit even alone.
+    let one = fix::plan(&step, &s, &Pick::Numbers(vec![1]), 2.5).unwrap();
+    assert_eq!(fix::room(&one.brep, &one.targets, one.radius), vec![]);
+    let big = fix::plan(&step, &s, &Pick::Numbers(vec![1]), 4.5).unwrap();
+    let b = fix::room(&big.brep, &big.targets, big.radius);
+    assert_eq!(b.len(), 1);
+    assert!(b[0].why.contains("a fillet of R4.5 needs 4.50 mm"), "{b:?}");
+}
+
+/// CamCraftLabs#310: when SolidCraft's fillet refuses the corners together, nothing changed;
+/// the panel names the corner SolidCraft named by its point, or says it named none.
+#[test]
+fn a_solidcraft_refusal_names_the_corner_and_its_reason() {
+    let s = made_with();
+    let p = fix::plan(&read("solidcraft/sharp_corner.step"), &s, &Pick::All, r()).unwrap();
+    let t = &p.targets[2];
+    let said = format!(
+        "solid.fillet: the blend at [{}, {}, {}] runs off its face",
+        t.at[0], t.at[1], t.at[2]
+    );
+    assert_eq!(fix::named(&said, &p.targets), vec![t.number]);
+    let (reply, status) = fix::refusal(&p, &[], Some(&said));
+    assert_eq!(reply["applied"], false);
+    assert_eq!(reply["refused"][0]["finding"], t.number);
+    assert_eq!(reply["solidcraft"], json!(said));
+    assert!(
+        status.contains(&format!(
+            "finding(s) {}: SolidCraft's fillet said: ",
+            t.number
+        )),
+        "{status}"
+    );
+    let (reply, status) = fix::refusal(&p, &[], Some("kernel error 7"));
+    assert_eq!(reply["refused"], json!([]));
+    assert!(
+        status.contains("SolidCraft did not name the corner"),
+        "{status}"
+    );
+    assert!(
+        status.contains("refused finding(s) 1, 2, 3, 4 together"),
+        "{status}"
+    );
+    assert!(status.contains("kernel error 7"), "{status}");
+}
+
+#[test]
+fn a_fix_says_it_applied_and_how_many_sharp_corners_are_left() {
+    let v = fixed("sharp_corner");
+    assert_eq!(v["applied"], true);
+    assert_eq!(fix::sharp_left(&json!({"rules": {"MACH-THIN-WALL": 1}})), 0);
+    assert_eq!(
+        fix::sharp_left(&json!({"rules": {"MACH-SHARP-CORNER": 71}})),
+        71
     );
 }
 

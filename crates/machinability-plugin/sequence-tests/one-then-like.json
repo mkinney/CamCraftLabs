@@ -1,0 +1,23 @@
+{
+  "description": "CamCraftLabs#310, the owner's steps on the slot plate: Rate, click a sharp corner, Round this corner, Rate again, click a sharp corner, Round all like this. Both fixes apply, each is one Undo, and no sharp corner is left.",
+  "design": "slot_plate.sc",
+  "steps": [
+    {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1},
+     "expect": {"rules": {"MACH-SHARP-CORNER": 72, "MACH-THIN-WALL": 1}}},
+    {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": {"$row": {"step": 1, "rule": "MACH-SHARP-CORNER"}}}},
+    {"entry": "fix-row", "params": {"panel": "machinability", "event": "press", "row": {"$row": {"step": 1, "rule": "MACH-SHARP-CORNER"}}},
+     "expect": {"applied": true, "corners": 1, "gone_count": 1, "kept_count": 72, "new_count": 0, "sharp_corners_left": 71}},
+    {"command": "inspect.measure", "expect": {"body_count": 1, "total": {"volume_mm3": 34945.45070841543}}},
+    {"entry": "rate", "params": {"panel": "machinability", "event": "press"},
+     "expect": {"rules": {"MACH-SHARP-CORNER": 71, "MACH-THIN-WALL": 1}}},
+    {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": {"$row": {"step": 5, "rule": "MACH-SHARP-CORNER"}}}},
+    {"entry": "changed", "params": {"design": null}, "expect": {"rated": true, "stale": false}},
+    {"entry": "fix-like", "params": {"panel": "machinability", "event": "press"},
+     "expect": {"applied": true, "corners": 71, "gone_count": 71, "kept_count": 1, "new_count": 0, "sharp_corners_left": 0}},
+    {"command": "inspect.measure", "expect": {"body_count": 1, "total": {"volume_mm3": 35048.451005911214}}},
+    {"command": "edit.undo"},
+    {"command": "inspect.measure", "expect": {"body_count": 1, "total": {"volume_mm3": 34945.45070841543}}},
+    {"command": "edit.undo"},
+    {"command": "inspect.measure", "expect": {"body_count": 1, "total": {"volume_mm3": 34944}}}
+  ]
+}

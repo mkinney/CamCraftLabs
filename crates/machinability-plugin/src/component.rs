@@ -9,12 +9,12 @@ wit_bindgen::generate!({ path: "wit", world: "machinability", generate_all });
 use crate::options::{self, PANEL};
 use crate::report::{self, Cell};
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
-use craft::plugin::ui::{
-    ButtonSpec, Column, Declarations, DockZone, Layout, Node, PanelSpec, SelectionMode, TableSpec,
-    UiEvent, Widget,
-};
+use craft::plugin::ui::{Declarations, DockZone, Layout, Node, PanelSpec, UiEvent};
 use craft::plugin::{commands, control, design_state, files, forms, log, ui, user_storage};
 use serde_json::{Value, json};
+
+mod widgets;
+use widgets::{s, widget};
 
 struct Plugin;
 
@@ -37,6 +37,25 @@ fn stored(key: &str) -> Result<Option<Value>, PluginError> {
 fn bodies() -> Result<Vec<String>, PluginError> {
     let reply = run("inspect.measure", &json!({"names_only": true}))?;
     Ok(crate::body_names(&reply))
+}
+
+/// The design's token now (`null` without a design).
+fn token() -> Result<Value, PluginError> {
+    Ok(serde_json::from_str(&design_state::get_token()?).unwrap_or(Value::Null))
+}
+
+/// The design's shape now (rated.rs), from the read-only `inspect.measure`; `None` when
+/// SolidCraft cannot measure it, which never counts as the rated shape.
+fn shape() -> Option<Value> {
+    run("inspect.measure", &json!({}))
+        .ok()
+        .and_then(|m| crate::rated::shape(&m))
+}
+
+/// Stores the rating the panel now shows, with the design's token and shape (rated.rs).
+fn remember(token: &Value, status: &str) -> Result<(), PluginError> {
+    let record = crate::rated::record(token, shape(), status);
+    user_storage::set("rated", &record.to_string())
 }
 
 fn to_wit(cells: Vec<(String, Cell)>) -> Vec<Datum> {
@@ -108,8 +127,7 @@ fn rate(params: &Value) -> Result<Value, PluginError> {
     ui::clear_data(PANEL)?;
     ui::set_data(PANEL, &to_wit(rated.cells))?;
     ui::show_panel(PANEL, true)?;
-    let token = design_state::get_token()?;
-    user_storage::set("rated", &token)?;
+    remember(&token()?, crate::rated::RATED)?;
     let mut reply = rated.reply;
     let used = usage();
     log::log(
@@ -142,20 +160,27 @@ enum FixFrom {
     All,
 }
 
-/// The finding number of the row clicked last, while the design is still the rated one.
-fn clicked() -> Result<usize, PluginError> {
-    let row = stored("row")?
-        .and_then(|v| v.as_str().map(String::from))
+/// The finding number of the row the button's event names (else the row clicked last), while
+/// the design still has the shape it was rated with (CamCraftLabs#310: a row click or a new
+/// token alone never makes the rating stale).
+fn clicked(params: &Value) -> Result<usize, PluginError> {
+    let last = stored("row")?.and_then(|v| v.as_str().map(String::from));
+    let row = crate::rated::row(params, last)
         .ok_or_else(|| invalid("row", "click a sharp corner in the panel's findings first"))?;
-    let rated = stored("rated")?;
-    let now: Value = serde_json::from_str(&design_state::get_token()?).unwrap_or(Value::Null);
-    if rated.as_ref() != Some(&now) {
-        return Err(invalid(
-            "row",
-            "the design has changed since it was rated; press Rate again and click the corner",
-        ));
+    let rated = stored("rated")?.unwrap_or(Value::Null);
+    if !crate::rated::is_current(&rated, shape().as_ref()) {
+        return Err(invalid("row", crate::rated::STALE_ROW));
     }
     crate::fix::row_number(&row).map_err(|e| invalid("row", e))
+}
+
+/// A fix that applies nothing: the panel says which corner stopped it and why, and the call
+/// succeeds so that SolidCraft keeps the panel's status (a failed call drops its panel updates).
+fn refuse(reply: Value, status: &str) -> Result<Value, PluginError> {
+    ui::set_data(PANEL, &to_wit(report::status(status)))?;
+    ui::show_panel(PANEL, true)?;
+    log::log(log::Level::Warn, &format!("machinability: {status}"));
+    Ok(reply)
 }
 
 fn export(file: &str) -> Result<String, PluginError> {
@@ -174,8 +199,8 @@ fn fix(params: &Value, from: FixFrom) -> Result<Value, PluginError> {
         options::settings(&options::merged(&saved, params)).map_err(|e| invalid("params", e))?;
     let pick = match from {
         FixFrom::Params => crate::fix::pick(params).map_err(|e| invalid("finding", e))?,
-        FixFrom::Row { like: false } => machinability::fix::Pick::Numbers(vec![clicked()?]),
-        FixFrom::Row { like: true } => machinability::fix::Pick::Like(clicked()?),
+        FixFrom::Row { like: false } => machinability::fix::Pick::Numbers(vec![clicked(params)?]),
+        FixFrom::Row { like: true } => machinability::fix::Pick::Like(clicked(params)?),
         FixFrom::All => machinability::fix::Pick::All,
     };
     let radius = match from {
@@ -189,13 +214,27 @@ fn fix(params: &Value, from: FixFrom) -> Result<Value, PluginError> {
             bodies.len()
         )));
     }
-    let token: Value = serde_json::from_str(&design_state::get_token()?).unwrap_or(Value::Null);
     control::progress(0.1, "exporting the design to STEP");
     let before = export(crate::STEP_FILE)?;
     control::progress(0.25, "finding the corners");
     let plan = crate::fix::plan(&before, &s, &pick, radius).map_err(PluginError::Unsupported)?;
+    // All or none (CamCraftLabs#310): a corner whose walls are too narrow stops the whole fix
+    // before anything is changed, and the panel names it.
+    let blocked = crate::fix::room(&plan.brep, &plan.targets, plan.radius);
+    if !blocked.is_empty() {
+        let (reply, status) = crate::fix::refusal(&plan, &blocked, None);
+        return refuse(reply, &status);
+    }
     control::progress(0.4, "rounding the corners");
-    run("solid.fillet", &plan.fillet)?;
+    // One `solid.fillet` for all the corners: when SolidCraft refuses it, it changes nothing.
+    match run("solid.fillet", &plan.fillet) {
+        Ok(_) => {}
+        Err(PluginError::CommandFailed(f)) => {
+            let (reply, status) = crate::fix::refusal(&plan, &[], Some(&f.reason));
+            return refuse(reply, &status);
+        }
+        Err(e) => return Err(e),
+    }
     control::progress(0.55, "checking the changed design");
     let after = export(crate::fix::FIXED_FILE)?;
     let outcome = crate::fix::check(&plan, &after, &s).map_err(PluginError::Unsupported)?;
@@ -211,11 +250,12 @@ fn fix(params: &Value, from: FixFrom) -> Result<Value, PluginError> {
     ui::set_data(PANEL, &to_wit(report::status(&status)))?;
     ui::show_panel(PANEL, true)?;
     user_storage::remove("row")?;
-    // The design gets its new token only when SolidCraft commits this call, so the rating is
-    // stored against the token before the fix (see `changed`).
-    let marker = json!({"after_fix": token, "status": status});
-    user_storage::set("rated", &marker.to_string())?;
+    // The panel now shows the rating of the fixed design, so it is stored with the fixed
+    // design's shape; the token SolidCraft gives the design when it commits this call is not
+    // known yet, so none is stored and `changed` compares the shape (rated.rs).
+    remember(&Value::Null, &status)?;
     let mut reply = crate::fix::reply(&outcome);
+    reply["sharp_corners_left"] = crate::fix::sharp_left(&rated.reply).into();
     reply["rating"] = rated.reply;
     log::log(log::Level::Info, &format!("machinability: {status}"));
     Ok(reply)
@@ -227,18 +267,20 @@ fn settings() -> Result<Value, PluginError> {
     Ok(json!({"opened": "rate"}))
 }
 
-/// The `design.changed` listener (and the same check from the Plugins menu): when the design is
-/// not the one that was rated, the panel says so. A listener may not export or analyze (it is
-/// read-only, with a small budget), so it does not rate again by itself.
+/// The `design.changed` listener (and the same check from the Plugins menu): when the design's
+/// shape is not the rated one, the panel says so; a new token with the same shape (a row click,
+/// a rating, an undo and redo) does not (rated.rs). A listener may not export or analyze (it is
+/// read-only, with a small budget), so it does not rate again by itself; `inspect.measure` is a
+/// read-only command.
 fn changed(params: &Value) -> Result<Value, PluginError> {
     let Some(rated) = stored("rated")? else {
         return Ok(json!({"rated": false}));
     };
     let now = match options::event_design(params) {
         Some(d) => d,
-        None => serde_json::from_str(&design_state::get_token()?).unwrap_or(Value::Null),
+        None => token()?,
     };
-    let (reply, text) = crate::fix::freshness(&rated, &now);
+    let (reply, text) = crate::rated::freshness(&rated, &now, shape);
     if let Some(text) = text {
         ui::set_data(PANEL, &to_wit(report::status(&text)))?;
     }
@@ -261,68 +303,6 @@ impl exports::craft::plugin::entry::Guest for Plugin {
         };
         Ok(reply.to_string())
     }
-}
-
-fn s(v: &Value, key: &str) -> String {
-    v.get(key)
-        .and_then(Value::as_str)
-        .unwrap_or_default()
-        .into()
-}
-
-fn opt(v: &Value, key: &str) -> Option<String> {
-    v.get(key).and_then(Value::as_str).map(String::from)
-}
-
-fn widget(w: &Value) -> Widget {
-    if let Some(children) = w.get("group").and_then(Value::as_array) {
-        return Widget::Group(
-            children
-                .iter()
-                .filter_map(|c| c.as_u64())
-                .map(|c| c as u32)
-                .collect(),
-        );
-    }
-    if let Some(buttons) = w.get("toolbar").and_then(Value::as_array) {
-        return Widget::Toolbar(
-            buttons
-                .iter()
-                .map(|b| ButtonSpec {
-                    label: s(b, "label"),
-                    icon: opt(b, "icon"),
-                    entry: s(b, "entry"),
-                })
-                .collect(),
-        );
-    }
-    if let Some(t) = w.get("table") {
-        let columns = t
-            .get("columns")
-            .and_then(Value::as_array)
-            .cloned()
-            .unwrap_or_default();
-        return Widget::Table(TableSpec {
-            bind: s(t, "bind"),
-            row_id: s(t, "row_id"),
-            columns: columns
-                .iter()
-                .map(|c| Column {
-                    key: s(c, "key"),
-                    label: s(c, "label"),
-                    unit: opt(c, "unit"),
-                })
-                .collect(),
-            select: match t.get("select").and_then(Value::as_str) {
-                Some("single") => SelectionMode::Single,
-                Some("multi") => SelectionMode::Multi,
-                _ => SelectionMode::None,
-            },
-            on_select: opt(t, "on_select"),
-            on_edit: opt(t, "on_edit"),
-        });
-    }
-    Widget::Text(s(w, "text"))
 }
 
 impl exports::craft::plugin::ui_provider::Guest for Plugin {

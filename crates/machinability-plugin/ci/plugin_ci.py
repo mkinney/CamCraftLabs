@@ -14,6 +14,10 @@
       Installs the release zip into a scratch plugins folder the way Install does (review, then
       install with the reviewed hashes and approvals), checks that it is listed, rates the design
       with the installed plugin and compares the reply with the case's expected reply.
+  sequences --zip FILE --sequences DIR --designs DIR --solidcraft PROGRAM --scratch DIR
+      Installs the release zip the same way, then runs each sequence of DIR (CamCraftLabs#310):
+      several plugin entries and commands on one open design, in one SolidCraft session, each
+      step checked against its expected result (see `sequence`).
 
 Commands run as argument lists, never through a shell.
 """
@@ -134,11 +138,13 @@ def contains(got, want, path="reply"):
     return [] if got == want else [f"{path}: {got!r} is not {want!r}"]
 
 
-def install(zip_path, design, case_file, solidcraft, scratch):
+def install_zip(zip_path, solidcraft, scratch):
+    """Installs the release zip into `scratch` the way Install does. Returns the SolidCraft
+    command prefix, the installed folder, the approval and the problems found."""
     plugins, work = os.path.join(scratch, "plugins"), os.path.join(scratch, "work")
     os.makedirs(plugins, exist_ok=True)
     os.makedirs(work, exist_ok=True)
-    zip_path, design = os.path.abspath(zip_path), os.path.abspath(design)
+    zip_path = os.path.abspath(zip_path)
     sc = [solidcraft, "--plugins-dir", plugins, "--keep-plugin-approvals"]
     review = first_json(run(sc + ["exec", "plugin.install", json.dumps({"path": zip_path, "dry_run": True})]))
     approval, archive = review["approval"], review["archive"]
@@ -153,8 +159,14 @@ def install(zip_path, design, case_file, solidcraft, scratch):
     print("plugin.list:", ids)
     if "machinability" not in ids:
         fails.append(f"plugin.list: {ids}")
+    return sc, os.path.join(plugins, "machinability"), approval, fails
+
+
+def install(zip_path, design, case_file, solidcraft, scratch):
+    work = os.path.join(scratch, "work")
+    design = os.path.abspath(design)
+    sc, installed, approval, fails = install_zip(zip_path, solidcraft, scratch)
     # The installed copy, run the way the app runs a plugin entry (`plugin.run`).
-    installed = os.path.join(plugins, "machinability")
     with open(case_file, encoding="utf-8") as f:
         test_case = json.load(f)
     want = test_case["expect"]["reply"]["result"]
@@ -165,6 +177,136 @@ def install(zip_path, design, case_file, solidcraft, scratch):
     fails += contains(result, want)
     if not os.path.isfile(os.path.join(work, "machinability-plugin.step")):
         fails.append("no STEP file in the approved folder")
+    return fails
+
+
+# Sequences (CamCraftLabs#310): `plugin test` runs one entry per case, on a fresh design. A
+# sequence runs several entries and commands one after the other on the same open design, with
+# its undo history and the plugin's stored rating, the way a person clicks through the panel:
+# one `solidcraft-cli run` script of `plugin.run` steps and plain commands (`edit.undo`,
+# `inspect.measure`). A step's params may name a finding row of an earlier step's rating,
+# {"$row": {"step": k, "rule": "MACH-SHARP-CORNER"}}: the first finding of that rule in the
+# reply of step k (from 1), as the panel's row id.
+
+
+def step_result(raw):
+    """What a step's expectations are matched with: an entry's own reply, a command's result."""
+    if isinstance(raw, dict) and "result" in raw:
+        return raw["result"]
+    return raw
+
+
+def row_of(ref, results):
+    """The row id that a {"$row": ...} reference names, or None while step k has not run."""
+    k, rule = ref["step"], ref.get("rule")
+    if len(results) < k:
+        return None
+    findings = step_result(results[k - 1]).get("findings", [])
+    for f in findings:
+        if rule is None or f.get("rule_id") == rule:
+            return f["row"]
+    raise ValueError(f"step {k} has no finding of {rule}")
+
+
+def resolve(value, results):
+    """`value` with each row reference replaced; None when one needs a step not yet run."""
+    if isinstance(value, dict):
+        if set(value) == {"$row"}:
+            return row_of(value["$row"], results)
+        out = {}
+        for k, v in value.items():
+            r = resolve(v, results)
+            if r is None and v is not None:
+                return None
+            out[k] = r
+        return out
+    if isinstance(value, list):
+        out = [resolve(v, results) for v in value]
+        return None if any(r is None and v is not None for r, v in zip(out, value)) else out
+    return value
+
+
+def script(steps, installed, approval):
+    """The `solidcraft-cli run` script of resolved steps."""
+    commands = []
+    for s in steps:
+        if "entry" in s:
+            commands.append({"command": "plugin.run", "params": {
+                "path": installed, "approval": approval, "entry": s["entry"], "params": s.get("params", {})}})
+        else:
+            commands.append({"command": s["command"], "params": s.get("params", {})})
+    return {"commands": commands}
+
+
+def run_steps(sc, steps, design, scratch, n):
+    """Runs the steps on a fresh copy of the design with fresh user settings (the plugin's
+    stored rating starts empty). Returns (results, error)."""
+    d = os.path.join(scratch, f"run-{n}")
+    os.makedirs(os.path.join(d, "settings"), exist_ok=True)
+    path = os.path.join(d, "script.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(steps, f)
+    env = dict(os.environ, SOLIDCRAFT_SETTINGS_DIR=os.path.join(d, "settings"))
+    p = subprocess.run(sc + ["run", path, "--in", design, "--results"],
+                       capture_output=True, text=True, check=False, env=env)
+    try:
+        out = first_json(p.stdout)
+    except ValueError:
+        out = {}
+    if p.returncode == 0 and isinstance(out, list):
+        return out, None
+    results = out.get("results", []) if isinstance(out, dict) else []
+    error = (out.get("error") if isinstance(out, dict) else None) or p.stderr[-2000:] or f"exit {p.returncode}"
+    return results, json.dumps(error) if not isinstance(error, str) else error
+
+
+def check_steps(steps, results, error):
+    """Each step's expectations against its result; the last step may expect an error."""
+    fails = []
+    for i, s in enumerate(steps):
+        label = f"step {i + 1} ({s.get('entry') or s.get('command')})"
+        if "expect_error" in s:
+            if i != len(steps) - 1:
+                fails.append(f"{label}: only the last step may expect an error")
+            elif error is None or s["expect_error"] not in error:
+                fails.append(f"{label}: expected an error with {s['expect_error']!r}, got {error!r}")
+            continue
+        if i >= len(results):
+            fails.append(f"{label}: did not run: {error}")
+            break
+        fails += [f"{label}: {e}" for e in contains(step_result(results[i]), s.get("expect", {}), "result")]
+    if error is not None and not (steps and "expect_error" in steps[-1]):
+        fails.append(f"the run failed: {error}")
+    return fails
+
+
+def sequence(seq, sc, installed, approval, designs, scratch):
+    design = os.path.abspath(os.path.join(designs, seq["design"]))
+    steps, results, n = seq["steps"], [], 0
+    while True:
+        resolved = [resolve(s, results) for s in steps]
+        todo = next((i for i, s in enumerate(resolved) if s is None), None)
+        n += 1
+        if todo is None:
+            results, error = run_steps(sc, script(resolved, installed, approval), design, scratch, n)
+            return check_steps(steps, results, error)
+        # Run the steps before the first one that needs a row, to read that row.
+        results, error = run_steps(sc, script(resolved[:todo], installed, approval), design, scratch, n)
+        if error is not None:
+            return check_steps(steps[:todo], results, error)
+
+
+def sequences(zip_path, folder, designs, solidcraft, scratch):
+    sc, installed, approval, fails = install_zip(zip_path, solidcraft, scratch)
+    names = sorted(f for f in os.listdir(folder) if f.endswith(".json"))
+    if not names:
+        fails.append(f"no sequence in {folder}")
+    for name in names:
+        with open(os.path.join(folder, name), encoding="utf-8") as f:
+            seq = json.load(f)
+        got = sequence(seq, sc, installed, approval, designs, os.path.join(scratch, name[:-5]))
+        print(f"{name}: {'ok' if not got else 'FAILED'} ({len(seq['steps'])} steps) {seq.get('description', '')}")
+        fails += [f"{name}: {e}" for e in got]
     return fails
 
 
@@ -190,6 +332,9 @@ def main(argv):
     elif len(argv) > 1 and argv[1] == "install":
         f = flags(argv[2:], ["--zip", "--design", "--case", "--solidcraft", "--scratch"])
         fails = install(f["--zip"], f["--design"], f["--case"], f["--solidcraft"], f["--scratch"])
+    elif len(argv) > 1 and argv[1] == "sequences":
+        f = flags(argv[2:], ["--zip", "--sequences", "--designs", "--solidcraft", "--scratch"])
+        fails = sequences(f["--zip"], f["--sequences"], f["--designs"], f["--solidcraft"], f["--scratch"])
     else:
         print(__doc__, file=sys.stderr)
         return 2

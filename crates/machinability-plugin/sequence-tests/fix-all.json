@@ -1,0 +1,17 @@
+{
+  "description": "CamCraftLabs#310: Rate, then Round all sharp corners on the slot plate. All 72 corners are rounded, the new rating has no sharp corner, and one Undo takes the fix back.",
+  "design": "slot_plate.sc",
+  "steps": [
+    {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1},
+     "expect": {"rules": {"MACH-SHARP-CORNER": 72}}},
+    {"entry": "fix-all", "params": {"panel": "machinability", "event": "press"},
+     "expect": {"applied": true, "corners": 72, "gone_count": 72, "new_count": 0, "sharp_corners_left": 0,
+                "rating": {"finding_count": 1, "rules": {"MACH-THIN-WALL": 1}}}},
+    {"entry": "changed", "params": {"design": null}, "expect": {"rated": true, "stale": false}},
+    {"entry": "rate", "params": {"panel": "machinability", "event": "press"},
+     "expect": {"finding_count": 1, "rules": {"MACH-THIN-WALL": 1}}},
+    {"command": "inspect.measure", "expect": {"body_count": 1, "total": {"volume_mm3": 35048.451005911214}}},
+    {"command": "edit.undo"},
+    {"command": "inspect.measure", "expect": {"body_count": 1, "total": {"volume_mm3": 34944}}}
+  ]
+}

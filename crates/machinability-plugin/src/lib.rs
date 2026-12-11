@@ -18,6 +18,7 @@ pub mod faces;
 pub mod fix;
 pub mod manifest;
 pub mod options;
+pub mod rated;
 pub mod report;
 
 #[cfg(target_arch = "wasm32")]
@@ -85,6 +86,13 @@ pub fn rate(
     let matched = faces::match_faces(&brep, &sc);
     let (names, ids) = report::rows(&analysis, &sc, &matched, bodies);
     let mut reply = report::reply(&analysis, &names, bodies);
+    // Each finding's panel row id, so a caller can click it (`show`, the fix buttons) as the
+    // panel does (CamCraftLabs#310).
+    if let Some(list) = reply.get_mut("findings").and_then(Value::as_array_mut) {
+        for (f, id) in list.iter_mut().zip(&ids) {
+            f["row"] = Value::String(id.clone());
+        }
+    }
     reply["faces_named"] = matched.iter().filter(|m| m.is_some()).count().into();
     reply["faces"] = brep.faces.len().into();
     let cells = report::cells(&analysis, &brep, bodies, &names, &ids);
