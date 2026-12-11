@@ -35,7 +35,8 @@ fn clicked(params: &Value, like: bool) -> Result<Option<Pick>, PluginError> {
     if !crate::rated::is_current(&rated, shape().as_ref()) {
         return Ok(None);
     }
-    let saved = load(&now);
+    // A panel file that does not read leaves the pick to the row id alone (`Pick::Like`).
+    let saved = load(&now).ok().flatten();
     crate::fix::row_pick(&row, like, saved.as_ref().map(|s| &s.model))
         .map(Some)
         .map_err(|e| invalid("row", e))

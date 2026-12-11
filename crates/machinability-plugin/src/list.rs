@@ -14,7 +14,8 @@ use serde::{Deserialize, Serialize};
 
 /// The rule the panel's fix buttons can round (CamCraftLabs#264).
 pub const FIXABLE: &str = machinability::fix::SHARP_CORNER;
-/// The list's one row when the rating found nothing (the owner's wording, CamCraftLabs#309).
+/// The list's one row when the rating found nothing (the wording of the CamCraftLabs#309
+/// comment <https://github.com/mkinney/CamCraftLabs/issues/309#issuecomment-7604506292>).
 pub const NONE_FOUND: &str = "No problems found: this part is easy to make on a 3-axis mill.";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -30,6 +31,10 @@ pub struct Problem {
     pub count: usize,
     pub measured: Option<String>,
     pub places: Vec<Place>,
+    /// The finding numbers (from 1) of the problem: exactly the group of CamCraftLabs#263, so
+    /// that a fix of the problem rounds the places its row counts and no others.
+    #[serde(default)]
+    pub findings: Vec<usize>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -132,6 +137,7 @@ pub fn model(a: &Analysis, ids: &[String], radius: f64) -> Model {
             count: g.count,
             measured: g.measured.clone(),
             places,
+            findings: g.findings.iter().map(|n| n + 1).collect(),
         };
         match rules.iter_mut().find(|r| r.rule_id == g.rule_id) {
             Some(r) => {
@@ -199,8 +205,8 @@ fn clip(t: &str) -> String {
     rows_of(t, 1).pop().unwrap_or_default()
 }
 
-/// The cells of the list as `view` shows it. A rating with no findings has one row, the owner's
-/// sentence, in place of an empty table.
+/// The cells of the list as `view` shows it. A rating with no findings has one sentence,
+/// [`NONE_FOUND`], in place of an empty table.
 pub fn rows(m: &Model, view: &View) -> Vec<(String, Cell)> {
     let mut out = Vec::new();
     let mut add = |id: &str, text: &str, indent: i64| {
@@ -211,7 +217,7 @@ pub fn rows(m: &Model, view: &View) -> Vec<(String, Cell)> {
     };
     if m.rules.is_empty() {
         for (i, t) in panel::wrap(NONE_FOUND, WIDTH).iter().enumerate() {
-            add(&format!("none{i}"), t, 0);
+            add(&format!("{INFO_ROW}{i}"), t, 0);
         }
         return out;
     }
@@ -231,6 +237,39 @@ pub fn rows(m: &Model, view: &View) -> Vec<(String, Cell)> {
         }
     }
     out
+}
+
+/// The id prefix of the rows of a sentence in the list (the clean part's "No problems found"),
+/// which name no finding.
+pub const INFO_ROW: &str = "none";
+
+/// Whether `row` is a row of a sentence in the list ([`INFO_ROW`] and its line number): a click
+/// on it selects nothing and changes nothing (CamCraftLabs#309 review of PR #352).
+pub fn is_info_row(row: &str) -> bool {
+    row.strip_prefix(INFO_ROW)
+        .is_some_and(|k| !k.is_empty() && k.bytes().all(|b| b.is_ascii_digit()))
+}
+
+/// A saved panel as the work folder keeps it (`model_file`). An empty file is no panel (the
+/// plugin empties the file of a design whose rating it no longer keeps); a file that does not
+/// read says so, so that a click tells the user to rate again instead of doing nothing.
+pub fn parse_saved(bytes: &[u8]) -> Result<Option<Saved>, String> {
+    if bytes.iter().all(u8::is_ascii_whitespace) {
+        return Ok(None);
+    }
+    serde_json::from_slice(bytes)
+        .map(Some)
+        .map_err(|e| format!("The panel's saved list does not read ({e}): press Rate again."))
+}
+
+/// The finding numbers of the problem that `row` (a problem row or one of its places) is in,
+/// as its row counts them; `None` for a rule row, an unknown row or a list saved before the
+/// numbers were kept.
+pub fn problem_numbers(m: &Model, row: &str) -> Option<Vec<usize>> {
+    match find(m, row)? {
+        (_, Some(p)) if !p.findings.is_empty() => Some(p.findings.clone()),
+        _ => None,
+    }
 }
 
 /// What a row id names: a rule (`r`), a problem (`g`) or one finding, and the finding number.
