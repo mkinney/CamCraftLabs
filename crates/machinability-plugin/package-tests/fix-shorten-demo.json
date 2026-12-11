@@ -1,0 +1,11 @@
+{
+  "entry": "fix-finding",
+  "description": "CamCraftLabs#312 on the demo part of #267: the deep D3 x 15 hole is shortened to 3 x D (8.99 mm) by a join that fills its bottom 6.01 mm (42.482 mm^3); its MACH-HOLE-DEEP finding is gone.",
+  "design": "part-machinability_demo.sc",
+  "params": {"action": "shorten", "near": [-30, 25, 20], "directions": "6", "tool_min_radius": 1},
+  "expect": {
+    "reply": {"result": {"applied": true, "action": "shorten", "rule": "MACH-HOLE-DEEP", "volume_expected": 42.482186658167976}},
+    "model": {"body_count": 1},
+    "tolerance": 0.0001
+  }
+}
