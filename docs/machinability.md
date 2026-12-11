@@ -79,7 +79,7 @@ MCP tool `apply_fix(path, rule, out, radius?, findings?, like?, save?, ...)` doe
 
 The page has "Apply fix" too, for STEP files, without SolidCraft: its own exact fillet (see below).
 
-The SolidCraft plugin applies the fix to the design open in SolidCraft: **Round this corner**, **Round all like this** and **Round all sharp corners** in its panel, or **Round sharp inside corners** with a dialog. The fillet is a step of the design, one Undo takes it back, and a fix that fails the check is rolled back ([machinability-plugin.md](machinability-plugin.md), Apply fix).
+The SolidCraft plugin applies the fix to the design open in SolidCraft: **Fix this corner**, **Fix all like this** and **Fix all sharp corners** in its panel, or **Fix sharp corners** with a dialog. The fillet is a step of the design, one Undo takes it back, and a fix that fails the check is rolled back ([machinability-plugin.md](machinability-plugin.md), Apply fix).
 
 ## In the browser
 

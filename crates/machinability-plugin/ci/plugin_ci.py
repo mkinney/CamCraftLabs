@@ -134,6 +134,36 @@ def contains(got, want, path="reply"):
     return [] if got == want else [f"{path}: {got!r} is not {want!r}"]
 
 
+def approve_folders(review, folder):
+    """The folder approvals for a dry-run review: each folder the manifest asks for, by its own
+    name and access, at `folder`. The name is the manifest's (CamCraftLabs#307 renamed it)."""
+    files = review.get("permissions", {}).get("files", [])
+    return [{"name": f["name"], "path": os.path.abspath(folder),
+             "read": bool(f.get("read")), "write": bool(f.get("write"))} for f in files]
+
+
+def access(folder):
+    """A folder request's access, in the install dialog's words."""
+    if folder.get("read") and folder.get("write"):
+        return "read and write"
+    return "write" if folder.get("write") else "read"
+
+
+def dialog_fields(review):
+    """The parts of a dry-run review that SolidCraft 0.60.2's install dialog draws: the summary,
+    the command groups, the folders, the number of commands and each entry with its slots."""
+    perms = review.get("permissions", {})
+    return {
+        "name": review.get("name"), "version": review.get("version"),
+        "summary": review.get("description"),
+        "command_groups": perms.get("command_groups", []),
+        "folders": [f"{f.get('name')} ({access(f)})" for f in perms.get("files", [])],
+        "commands": len(review.get("commands", [])),
+        "entries": [{"name": e.get("name"), "title": e.get("input_schema", {}).get("title"),
+                     "slots": e.get("slots", [])} for e in review.get("entry_points", [])],
+    }
+
+
 def install(zip_path, design, case_file, solidcraft, scratch):
     plugins, work = os.path.join(scratch, "plugins"), os.path.join(scratch, "work")
     os.makedirs(plugins, exist_ok=True)
@@ -141,9 +171,10 @@ def install(zip_path, design, case_file, solidcraft, scratch):
     zip_path, design = os.path.abspath(zip_path), os.path.abspath(design)
     sc = [solidcraft, "--plugins-dir", plugins, "--keep-plugin-approvals"]
     review = first_json(run(sc + ["exec", "plugin.install", json.dumps({"path": zip_path, "dry_run": True})]))
+    print("install review (what the install dialog shows):")
+    print(json.dumps(dialog_fields(review), indent=1))
     approval, archive = review["approval"], review["archive"]
-    approve = {"command_groups": ["file"],
-               "folders": [{"name": "work", "path": os.path.abspath(work), "read": True, "write": True}]}
+    approve = {"command_groups": ["file"], "folders": approve_folders(review, work)}
     done = first_json(run(sc + ["exec", "plugin.install", json.dumps(
         {"path": zip_path, "approval": approval, "archive": archive, "approve": approve})]))
     print("plugin.install:", json.dumps(done)[:1000])
