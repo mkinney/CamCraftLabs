@@ -13,7 +13,15 @@ The workflow `.github/workflows/labs-site.yml` builds the evaluation site ([eval
 
 Steps of the job: site tests, build (`scripts/site/build.sh`, with `--remap-path-prefix` so that no runner path is in a page or a `.wasm` file), the output check (`scripts/site/check_site.py`), a search of the output for runner paths, the choice of items (`scripts/site/items.py`), the deploy (`scripts/site/deploy.sh --rrsync`, rsync over ssh, never `--delete`) and the smoke test (`scripts/site/smoke.py`).
 
-The smoke test runs `curl` for each deployed page and file at `https://craftydevs.org/camcraft/labs/...`. It expects HTTP 200 and the right content type (`application/wasm` for `.wasm`, `text/html` for pages, `text/css`, JavaScript). One wrong answer fails the run. The public address is `SITE_URL` in the workflow. It is public, so it is not a secret.
+The smoke test runs `curl` for each deployed page and file at `https://craftydevs.org/camcraft/labs/...`. It expects HTTP 200 and the right content type (`application/wasm` for `.wasm`, `text/html` for pages, `text/css`, JavaScript). Each page and each `.wasm` must be byte for byte the built file, and each page must come with `Cache-Control: no-cache` (or `no-store`, or a `max-age` of at most 300 s). One wrong answer fails the run. The public address is `SITE_URL` in the workflow. It is public, so it is not a secret.
+
+## Caching (CamCraftLabs#329)
+
+The server keeps CSS, JS and WebAssembly for 30 days under a fixed name. So after a deploy a browser could show the new page with the old style sheet (the theme buttons of the machinability page "did nothing" until a hard reload). Three parts stop that:
+
+- **Versioned links.** `build.sh` runs `scripts/site/versions.py` last. Each link of a page to a `.css`, `.js`, `.mjs` or `.wasm` file gets the file's content hash, `style.css?v=1a2b3c4d5e6f`. So do the relative imports of each script and the files of its `fetch(...)` and `new URL(...)`. A script's hash covers the versions of its imports, so a change deep in the imports changes the page's own `app.js?v=...`. A changed file has a new address. An unchanged file keeps its address and its long cache. `versions.py --check` (in `build.sh` and in `deploy.sh`) fails on a link with no version or a stale one.
+- **Pages with no-cache.** `scripts/site/htaccess` goes to the labs folder as `.htaccess` with the `index` item. It sends `Cache-Control: no-cache` for `.html` (the browser asks again on each visit; an unchanged page answers 304) and leaves the server's long cache for everything else. It also sets the `application/wasm` type.
+- **Files before pages.** The workflow deploys in two passes: first every item without its pages (`SITE_DEPLOY_PART=assets`), then the pages (`SITE_DEPLOY_PART=pages`). So no page is on the server before the files it names. A hand deploy of one item does both passes in turn.
 
 The workflow has `permissions: contents: read`. The job adds `issues: read` and `pull-requests: read` for the read-only `gh` calls of the build (the job token, no other token). Every action is pinned by commit SHA.
 
@@ -53,7 +61,7 @@ Do these steps on your own machine and on the server. Use your real names there.
 
 ## Why there is no path
 
-With the `rrsync` key the remote side sees the labs folder as its root. So the rsync destination is `<user>@<host>:` with a relative path: `./` for `index.html` and `site.css`, and `<tool>/` for a tool folder. It is not an absolute server path. `deploy.sh --rrsync` accepts only that form.
+With the `rrsync` key the remote side sees the labs folder as its root. So the rsync destination is `<user>@<host>:` with a relative path: `./` for `index.html`, `site.css` and `.htaccess`, and `<tool>/` for a tool folder. It is not an absolute server path. `deploy.sh --rrsync` accepts only that form.
 
 `deploy.sh` has two modes:
 
@@ -81,4 +89,5 @@ The workflow tests read the text of `labs-site.yml`. They fail if a `pull_reques
 - **`Permission denied`.** The key or the `authorized_keys` line is wrong, or `DEPLOY_HOST` has the wrong user.
 - **rsync error about the destination.** `rrsync` refused a path. Look at its log on the server. The workflow sends only `./` and `<tool>/`.
 - **Smoke test fails with HTTP 404 or a wrong content type.** The upload went to a folder that the web server does not serve at `SITE_URL`, or the server does not know `application/wasm`. Add the type on the server (for example `AddType application/wasm .wasm`).
+- **Smoke test fails on `Cache-Control` of a page.** The server ignored the labs folder's `.htaccess` (`AllowOverride` without `FileInfo`, or no `mod_headers`). Allow it for the labs folder, or set `Cache-Control: no-cache` for `.html` there another way, then run the workflow again.
 - **The job does not start.** The branch is not `main`, or the environment `labs-site` does not allow it.
