@@ -1,7 +1,10 @@
 # Running the Discord bot on a test server
 
-Status: **written, not run** (tracked in CamCraftLabs#167, `needs-owner`). It needs a Discord
-application and a server whose owner agrees (CamCraftLabs#44, "Approval"). Use a test server of your own, never the CamCraft or
+Status: **written; rehearsed on the host, not run on Discord** (tracked in CamCraftLabs#167,
+`needs-owner`). The host rehearsal of 2026-12-10 passed; its record is on CamCraftLabs#167, and
+the Discord run waits for the owner's application, token and invite (the owner's split of
+2026-12-10 on that issue). It needs a Discord application and a server whose owner agrees
+(CamCraftLabs#44, "Approval"). Use a test server of your own, never the CamCraft or
 SolidCraft community server, until that server's owner says yes. Do not put the keys below in
 this repository, in an issue, in a log or in a message.
 
