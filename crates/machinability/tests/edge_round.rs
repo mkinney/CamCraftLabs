@@ -376,9 +376,22 @@ fn the_cli_reports_the_rule() {
         .expect("run machinability");
     let out = String::from_utf8_lossy(&o.stdout);
     assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
-    assert_eq!(out.matches("[MACH-EDGE-ROUND]").count(), 3, "{out}");
+    // The score table's row (title, short id, 3 findings) and one card per finding (#282 layout).
     assert!(
-        out.contains("Use a 1/8 in corner-rounding end mill"),
+        out.lines()
+            .any(|l| l.contains("Outside edge round or chamfer EDGE-ROUND")
+                && l.split_whitespace().rev().nth(1) == Some("3")),
+        "{out}"
+    );
+    assert_eq!(
+        out.matches("  Outside edge round or chamfer  ").count(),
+        3,
+        "{out}"
+    );
+    // The card wraps its text, so compare with the line breaks taken out.
+    let flat = out.split_whitespace().collect::<Vec<_>>().join(" ");
+    assert!(
+        flat.contains("Use a 1/8 in corner-rounding end mill"),
         "{out}"
     );
 }

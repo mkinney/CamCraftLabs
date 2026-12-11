@@ -28,6 +28,10 @@ pub struct Mark {
 #[derive(Debug, Clone, Serialize)]
 pub struct Deduction {
     pub rule_id: String,
+    /// The rule's title from rules.json (CamCraftLabs#282: the score table shows it).
+    pub title: String,
+    /// The worst severity of the rule's findings (the colour dot of the score table).
+    pub severity: Severity,
     /// The number of places (findings) of the rule.
     pub count: usize,
     /// The number of problems (groups) of the rule.
@@ -54,6 +58,9 @@ pub struct Analysis {
     pub summary: String,
     pub bbox_size: V,
     pub volume: f64,
+    /// The number of B-rep faces read, and the smallest tool radius the checks used (mm).
+    pub faces: usize,
+    pub tool_min_radius: f64,
     /// The work material (an id of materials.json) and the factor the score was multiplied by.
     pub material: String,
     pub material_factor: f64,
@@ -164,11 +171,20 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     if lost > 0.0 {
         deductions.push(Deduction {
             rule_id: MATERIAL.into(),
+            title: title(&rules, MATERIAL),
+            // The worst, as score() takes for the other rules.
+            severity: hits
+                .iter()
+                .filter(|h| h.finding.rule_id == MATERIAL)
+                .map(|h| h.finding.severity)
+                .min()
+                .unwrap_or(Severity::Costly),
             count: 1,
             problems: 1,
             points: lost,
         });
     }
+    sort_deductions(&mut deductions);
     let score = score - lost;
     let impossible = hits
         .iter()
@@ -201,6 +217,8 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         setup_directions,
         bbox_size: size,
         volume: brep.volume,
+        faces: brep.faces.len(),
+        tool_min_radius: s.tool_min_radius,
         material: mat_id,
         material_factor: factor,
         coolant: s.coolant,
@@ -214,6 +232,24 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
 }
 
 const MATERIAL: &str = "MACH-MATERIAL";
+
+/// The title of a rule in rules.json; the id when the table has no such rule.
+fn title(r: &Rules, id: &str) -> String {
+    r.rules
+        .get(id)
+        .map_or_else(|| id.to_string(), |rule| rule.title.clone())
+}
+
+/// The order of the score table (CamCraftLabs#282): most points off first, then the worst
+/// severity, then the rule id, so that equal rows always come in the same order.
+pub fn sort_deductions(d: &mut [Deduction]) {
+    d.sort_by(|a, b| {
+        b.points
+            .total_cmp(&a.points)
+            .then(a.severity.cmp(&b.severity))
+            .then(a.rule_id.cmp(&b.rule_id))
+    });
+}
 
 fn verdict(impossible: bool, score: f64) -> String {
     if impossible {
@@ -236,22 +272,24 @@ fn score<'a>(
     groups: impl Iterator<Item = (&'a Group, Option<f64>)>,
 ) -> (f64, Vec<Deduction>) {
     let w = &r.weights;
-    // rule -> (places of each problem, the largest weight, sum of graded points)
-    let mut by_rule: BTreeMap<&str, (Vec<usize>, f64, Option<f64>)> = BTreeMap::new();
+    // rule -> (places of each problem, the largest weight, the worst severity, sum of graded points)
+    type Rule = (Vec<usize>, f64, Severity, Option<f64>);
+    let mut by_rule: BTreeMap<&str, Rule> = BTreeMap::new();
     for (g, own) in groups {
         let weight = groups::weight(g.severity, w);
         let e = by_rule
             .entry(g.rule_id.as_str())
-            .or_insert((Vec::new(), weight, None));
+            .or_insert((Vec::new(), weight, g.severity, None));
         e.0.push(g.count);
         e.1 = e.1.max(weight);
+        e.2 = e.2.min(g.severity);
         if let Some(p) = own {
-            e.2 = Some(e.2.unwrap_or(0.0) + p);
+            e.3 = Some(e.3.unwrap_or(0.0) + p);
         }
     }
     let mut total = 0.0;
     let mut list = Vec::new();
-    for (id, (places, weight, graded)) in by_rule {
+    for (id, (places, weight, severity, graded)) in by_rule {
         let points = match graded {
             Some(sum) => sum.min(weight * w.repeat_cap),
             None => groups::rule_points(weight, &places, w),
@@ -259,6 +297,8 @@ fn score<'a>(
         total += points;
         list.push(Deduction {
             rule_id: id.into(),
+            title: title(r, id),
+            severity,
             count: places.iter().sum(),
             problems: places.len(),
             points,
