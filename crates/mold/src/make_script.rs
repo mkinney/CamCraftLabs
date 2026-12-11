@@ -54,7 +54,7 @@ fn part_steps(plan: &Plan, draft: Option<&Value>) -> Vec<Value> {
 
 /// The commands of one cut. A tapered solid is a 1 mm cylinder (its `start`) whose end face is
 /// extruded with a taper and joined to it, then cut from the block.
-fn cut_steps(i: usize, c: &Cut) -> Vec<Value> {
+pub(crate) fn cut_steps(i: usize, c: &Cut) -> Vec<Value> {
     let cut = |command: &str, mut params: Value| {
         params["operation"] = json!("cut");
         params["targets"] = json!([MOLD_BODY]);
@@ -137,16 +137,20 @@ pub fn script(plan: &Plan, draft: Option<&Value>) -> Value {
         "plane": { "origin": [0.0, 0.0, plan.parting], "normal": [0.0, 0.0, 1.0] },
         "name": "Parting plane"
     }}));
-    let what = if plan.cast.is_some() {
-        format!(
-            "CamCraftLabs#235 permanent mold for gravity pouring for {} ({} by {}",
-            plan.part, plan.material, plan.process
-        )
-    } else {
-        format!(
-            "CamCraftLabs#234 two-plate injection mold for {} ({} on the {}",
-            plan.part, plan.material, plan.machine
-        )
+    let (p, m) = (&plan.part, &plan.material);
+    let what = match (&plan.cast, &plan.mold_material) {
+        (Some(_), _) => format!(
+            "CamCraftLabs#235 permanent mold for gravity pouring for {p} ({m} by {}",
+            plan.process
+        ),
+        (None, Some(epoxy)) => format!(
+            "CamCraftLabs#236 two-plate injection mold cast in {epoxy} (epoxy tooling) for {p} ({m} on the {}",
+            plan.machine
+        ),
+        (None, None) => format!(
+            "CamCraftLabs#234 two-plate injection mold for {p} ({m} on the {}",
+            plan.machine
+        ),
     };
     json!({
         "note": format!(

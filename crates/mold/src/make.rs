@@ -7,8 +7,10 @@
 //! edge gate, vents at the far side of the cavity and at the runner end, ejector pin holes
 //! through the moving half and two dowel holes, and is split at the parting plane into the two
 //! halves. Shot, clamp, flow and size of the result are checked by `fit` (CamCraftLabs#233).
+//! With the process `epoxy-tooling` (CamCraftLabs#236) the same mold is cast in an epoxy: the
+//! epoxy's cure shrinkage is added and its limits are findings (`epoxy`).
 //! Provenance: our own code; the numbers and their sources are in data/mold/ and
-//! docs/decisions/234-mold-make.md.
+//! docs/decisions/234-mold-make.md and 236-mold-silicone-epoxy.md.
 
 use crate::data::{machines, materials, processes};
 use crate::fit::{self, Feed, Flow, Job, Tables, known};
@@ -37,7 +39,9 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
         return Err("mold make: a crucible is for a gravity mold (--process)".into());
     }
     let rules = rules()?;
-    let (mats, machs) = (materials()?, machines()?);
+    let (mats, machs, procs) = (materials()?, machines()?, processes()?);
+    // An epoxy tool (CamCraftLabs#236): the epoxy and its cure shrinkage.
+    let epoxy = crate::epoxy::select(s, &check.material, &procs, &mats)?;
     let mat = mats
         .rows
         .get(&check.material)
@@ -51,6 +55,15 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
             s.machine,
             machs.rows.keys().cloned().collect::<Vec<_>>().join(", ")
         ))?;
+    let plastic_pct = known(mat, "shrink")
+        .filter(|v| v.unit.as_deref() == Some("%"))
+        .map(|v| {
+            let (lo, hi) = (
+                v.min.or(v.max).unwrap_or(0.0),
+                v.max.or(v.min).unwrap_or(0.0),
+            );
+            (lo + hi) / 2.0
+        });
     let shrink_pct = match s.shrink_pct {
         Some(x) if x.is_finite() && (0.0..10.0).contains(&x) => x,
         Some(x) => {
@@ -58,15 +71,10 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
                 "mold make: shrinkage {x} % is not between 0 and 10"
             ));
         }
+        // An epoxy tool adds the epoxy's own cure shrinkage (MOLD-SHRINK, Bryce vol. II p. 27).
         None => {
-            let v = known(mat, "shrink")
-                .filter(|v| v.unit.as_deref() == Some("%"))
-                .ok_or(format!("mold make: no shrinkage for {}", check.material))?;
-            let (lo, hi) = (
-                v.min.or(v.max).unwrap_or(0.0),
-                v.max.or(v.min).unwrap_or(0.0),
-            );
-            (lo + hi) / 2.0
+            plastic_pct.ok_or(format!("mold make: no shrinkage for {}", check.material))?
+                + epoxy.as_ref().map_or(0.0, |e| e.1)
         }
     };
     let wall = check.nominal_wall.ok_or(
@@ -311,7 +319,8 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
     let plan = Plan {
         part,
         part_body: s.part_body.clone(),
-        process: "injection".into(),
+        process: s.process.clone(),
+        mold_material: epoxy.as_ref().map(|e| e.0.clone()),
         machine: s.machine.clone(),
         material: check.material.clone(),
         shrink_pct,
@@ -331,7 +340,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
         cast: None,
     };
     let job = Job {
-        process: "injection".into(),
+        process: s.process.clone(),
         material: check.material.clone(),
         machine: s.machine.clone(),
         pull,
@@ -348,7 +357,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
     };
     let tables = Tables {
         rules,
-        processes: processes()?,
+        processes: procs,
         materials: mats,
         machines: machs,
     };
@@ -357,6 +366,13 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
     all.extend(fitted.findings);
     let mut plan = plan;
     plan.notes.extend(fitted.notes);
+    // The epoxy's limits (CamCraftLabs#236), read against the same rows as the fit.
+    if let Some((id, _)) = &epoxy {
+        let shrink = (plastic_pct, shrink_pct, s.shrink_pct.is_some());
+        let (found, notes) = crate::epoxy::limits(&tables, &job, id, shrink)?;
+        all.extend(found);
+        plan.notes.extend(notes);
+    }
     Ok(Made {
         plan,
         report: Report::new(all),

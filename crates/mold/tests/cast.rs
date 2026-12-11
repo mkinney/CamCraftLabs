@@ -180,6 +180,8 @@ fn cast_made(part: &str, process: &str, metal: &str, crucible: Option<&str>) -> 
             material: metal.into(),
             ..Settings::default()
         },
+        process: process.into(),
+        mold_material: None,
         machine: String::new(),
         crucible: crucible.map(str::to_string),
         crucible_cm3: None,
@@ -313,6 +315,8 @@ fn reference_processes_and_crossed_settings_are_refused() {
             },
             ..Settings::default()
         },
+        process: process.into(),
+        mold_material: None,
         machine: machine.into(),
         crucible: crucible.map(str::to_string),
         crucible_cm3: None,

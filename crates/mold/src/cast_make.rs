@@ -355,6 +355,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings, check: Check) -> Result<M
         part,
         part_body: s.part_body.clone(),
         process: facts.process.clone(),
+        mold_material: None,
         machine: String::new(),
         material: check.material.clone(),
         shrink_pct,

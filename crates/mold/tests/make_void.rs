@@ -16,8 +16,11 @@ mod make_common;
 
 use machinability::brep::Brep;
 use machinability::reader;
-use make_common::{CASES, data, made, part, scripts};
-use mold::make::Plan;
+use make_common::{
+    CASES, EPOXY_CASES, Mold, SILICONE_CASES, data, made, made_epoxy, made_silicone, part, scripts,
+};
+use mold::silicone::SiliconePlan;
+use mold::silicone_script::LOWER_BODY;
 
 type V = [f64; 3];
 
@@ -118,8 +121,10 @@ fn steady(f: &dyn Fn(V) -> bool, p: V) -> bool {
     })
 }
 
-/// The void test of one case; returns the problems.
-fn void_test(name: &str, plan: &Plan, halves: &Brep, cavity: &Brep) -> Vec<String> {
+/// The void test of one case; returns the problems. The keys of a silicone mold are not in the
+/// cuts: a key joined to one half fills its seat in the other, so the halves together leave no
+/// void there.
+fn void_test(name: &str, plan: &Mold, halves: &Brep, cavity: &Brep) -> Vec<String> {
     let (h, c) = (Solid::new(halves), Solid::new(cavity));
     let void = |p: V| {
         c.contains(p)
@@ -128,7 +133,7 @@ fn void_test(name: &str, plan: &Plan, halves: &Brep, cavity: &Brep) -> Vec<Strin
                 .iter()
                 .any(|k| k.shape.contains(p) || k.start.as_ref().is_some_and(|s| s.contains(p)))
     };
-    let (lo, hi) = (plan.block_min, plan.block_max);
+    let (lo, hi) = (plan.lo, plan.hi);
     let step = 1.2;
     // Odd offsets keep the grid off the faces and edges of the block, which lie on round numbers.
     let off = [0.371, 0.613, 0.287];
@@ -173,7 +178,7 @@ fn void_test(name: &str, plan: &Plan, halves: &Brep, cavity: &Brep) -> Vec<Strin
 
 /// The halves are split at the parting plane: no face crosses it, and there is steel on both
 /// sides.
-fn split_test(name: &str, plan: &Plan, halves: &Brep) -> Vec<String> {
+fn split_test(name: &str, plan: &Mold, halves: &Brep) -> Vec<String> {
     let p = plan.parting;
     let mut out = Vec::new();
     let (mut below, mut above) = (false, false);
@@ -192,37 +197,149 @@ fn split_test(name: &str, plan: &Plan, halves: &Brep) -> Vec<String> {
     out
 }
 
+/// The keys of a silicone mold stand on the lower half: in the stored STEP the lower half
+/// (`LOWER_BODY`) reaches the key radius above the parting plane, the upper half not below it.
+fn keys_test(dir: &str, name: &str, plan: &SiliconePlan) -> Vec<String> {
+    let path = format!("{dir}/{name}.halves.step");
+    let Ok(text) = std::fs::read_to_string(&path) else {
+        return vec![format!("{path}: not found")];
+    };
+    let bodies = make_common::step_bodies(&text);
+    let z = |n: &str| bodies.iter().find(|b| b.0 == n).map(|b| (b.1, b.2));
+    let r = match plan.keys.first() {
+        Some(mold::shape::Shape::Sphere { radius, .. }) => *radius,
+        _ => return vec![format!("{name}: no keys")],
+    };
+    let p = plan.parting;
+    match (z(LOWER_BODY), z("Mold")) {
+        (Some((_, lower_top)), Some((upper_low, _)))
+            if (lower_top - (p + r)).abs() < 1e-3 && (upper_low - p).abs() < 1e-3 =>
+        {
+            Vec::new()
+        }
+        other => vec![format!(
+            "{name}: the keys are not on the lower half: {other:?} for parting {p}, key radius {r} ({bodies:?})"
+        )],
+    }
+}
+
+#[test]
+fn solidcraft_names_the_lower_piece_of_a_split_with_the_suffix() {
+    // The stored injection halves (split at Z 0 with normal +Z): 'Mold' is the upper half and
+    // 'Mold (1)' the lower one. The silicone script joins its keys to LOWER_BODY on this.
+    let text = std::fs::read_to_string(data("make/clean-morgan.halves.step")).expect("step");
+    let b = make_common::step_bodies(&text);
+    assert_eq!(b.len(), 2, "{b:?}");
+    assert_eq!((b[0].0.as_str(), b[1].0.as_str()), ("Mold", LOWER_BODY));
+    let p = made("clean", "morgan-g100t", "pp", false).plan.parting;
+    assert!(
+        (b[0].1 - p).abs() < 1e-6 && (b[1].2 - p).abs() < 1e-6,
+        "{b:?}"
+    );
+}
+
 fn load(dir: &str, file: &str) -> Brep {
     let path = format!("{dir}/{file}");
     reader::load(&path).unwrap_or_else(|e| panic!("{path}: {e}"))
+}
+
+/// The split, void and scale tests of one stored case.
+fn check_case(
+    dir: &str,
+    name: &str,
+    p: &str,
+    plan: &Mold,
+    factor: f64,
+    draft: bool,
+) -> Vec<String> {
+    let mut fails = Vec::new();
+    let halves = load(dir, &format!("{name}.halves.brep.json"));
+    let cavity = load(dir, &format!("{name}.part.brep.json"));
+    fails.extend(split_test(name, plan, &halves));
+    fails.extend(void_test(name, plan, &halves, &cavity));
+    if !draft {
+        // SolidCraft scaled the part by the shrinkage: its volume grows by the factor cubed.
+        let want = part(p).volume * factor.powi(3);
+        if (cavity.volume - want).abs() > 2e-3 * want {
+            fails.push(format!(
+                "{name}: scaled part {} mm3, want {want}",
+                cavity.volume
+            ));
+        }
+    }
+    fails
+}
+
+/// Every stored case: the injection molds, the epoxy tools and the silicone molds.
+fn names() -> Vec<&'static str> {
+    CASES
+        .iter()
+        .map(|c| c.0)
+        .chain(EPOXY_CASES.iter().map(|c| c.0))
+        .chain(SILICONE_CASES.iter().map(|c| c.0))
+        .collect()
 }
 
 fn check_dir(dir: &str) -> Vec<String> {
     let mut fails = Vec::new();
     for (name, p, machine, material, draft) in CASES {
         let m = made(p, machine, material, draft);
-        let halves = load(dir, &format!("{name}.halves.brep.json"));
-        let cavity = load(dir, &format!("{name}.part.brep.json"));
-        fails.extend(split_test(name, &m.plan, &halves));
-        fails.extend(void_test(name, &m.plan, &halves, &cavity));
-        if !draft {
-            // SolidCraft scaled the part by the shrinkage: its volume grows by the factor cubed.
-            let want = part(p).volume * m.plan.factor.powi(3);
-            if (cavity.volume - want).abs() > 2e-3 * want {
-                fails.push(format!(
-                    "{name}: scaled part {} mm3, want {want}",
-                    cavity.volume
-                ));
-            }
-        }
+        fails.extend(check_case(
+            dir,
+            name,
+            p,
+            &(&m.plan).into(),
+            m.plan.factor,
+            draft,
+        ));
+    }
+    for (name, p, machine, plastic, epoxy) in EPOXY_CASES {
+        let m = made_epoxy(p, machine, plastic, epoxy);
+        fails.extend(check_case(
+            dir,
+            name,
+            p,
+            &(&m.plan).into(),
+            m.plan.factor,
+            false,
+        ));
+    }
+    for (name, p, process, material, sil) in SILICONE_CASES {
+        let m = made_silicone(p, process, material, sil);
+        fails.extend(check_case(
+            dir,
+            name,
+            p,
+            &(&m.plan).into(),
+            m.plan.factor,
+            false,
+        ));
+        fails.extend(keys_test(dir, name, &m.plan));
     }
     fails
 }
 
 #[test]
 fn the_stored_scripts_are_what_mold_make_writes_now() {
+    let mut all = Vec::new();
     for (name, p, machine, material, draft) in CASES {
-        let (mold, part_s) = scripts(&made(p, machine, material, draft), draft);
+        all.push((name, scripts(&made(p, machine, material, draft), draft)));
+    }
+    for (name, p, machine, plastic, epoxy) in EPOXY_CASES {
+        all.push((
+            name,
+            scripts(&made_epoxy(p, machine, plastic, epoxy), false),
+        ));
+    }
+    for (name, p, process, material, sil) in SILICONE_CASES {
+        let m = made_silicone(p, process, material, sil);
+        let pair = (
+            mold::silicone_script::script(&m.plan),
+            mold::silicone_script::part_script(&m.plan),
+        );
+        all.push((name, pair));
+    }
+    for (name, (mold, part_s)) in all {
         for (file, fresh) in [("mold", mold), ("part", part_s)] {
             let path = data(&format!("make/{name}.{file}.json"));
             let text = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
@@ -248,7 +365,7 @@ fn the_fresh_lane_output_matches_the_stored_output() {
         return;
     };
     let mut fails = check_dir(&dir);
-    for (name, ..) in CASES {
+    for name in names() {
         for part_name in ["halves", "part"] {
             let file = format!("{name}.{part_name}.brep.json");
             let (fresh, stored) = (load(&dir, &file), load(&data("make"), &file));

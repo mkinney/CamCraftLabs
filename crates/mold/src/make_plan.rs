@@ -14,7 +14,15 @@ use serde::Serialize;
 #[derive(Debug, Clone)]
 pub struct MakeSettings {
     pub check: Settings,
-    /// An injection machine of data/mold/machines.json (not used by a gravity mold).
+    /// A process id of data/mold/processes.json: `injection`, `epoxy-tooling` (the same mold
+    /// cast in epoxy, CamCraftLabs#236), a silicone process (`resin-silicone`,
+    /// `pewter-silicone`), whose mold is made by `silicone::make`, or a gravity process of
+    /// `cast::MAKE` (CamCraftLabs#235), which `check.process` names too.
+    pub process: String,
+    /// The mold material (an epoxy or a silicone of materials.json); None: the first of the
+    /// process row's `mold_materials` that the material can go into.
+    pub mold_material: Option<String>,
+    /// An injection machine of data/mold/machines.json (not used by a silicone or gravity mold).
     pub machine: String,
     /// The crucible to check a gravity pour against: a row of data/mold/crucibles.json, or
     /// its volume in cm3 (CAST-MELT). At most one.
@@ -44,12 +52,17 @@ pub struct Cut {
 pub struct Plan {
     pub part: String,
     pub part_body: String,
-    /// injection, or a casting process of `cast::MAKE`.
+    /// injection, epoxy-tooling, or a casting process of `cast::MAKE`.
     pub process: String,
+    /// The epoxy of an epoxy tool.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mold_material: Option<String>,
     /// The injection machine; empty for a gravity mold.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub machine: String,
     pub material: String,
+    /// The whole shrinkage the cavity is scaled by: the plastic's, plus the epoxy's cure
+    /// shrinkage for an epoxy tool (MOLD-SHRINK).
     pub shrink_pct: f64,
     /// The scale factor 1 + shrinkage, about `origin`.
     pub factor: f64,

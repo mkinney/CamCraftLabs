@@ -22,6 +22,8 @@ fn made(process: &str, metal: &str, crucible_cm3: Option<f64>) -> Made {
             material: metal.into(),
             ..Settings::default()
         },
+        process: process.into(),
+        mold_material: None,
         machine: String::new(),
         crucible: None,
         crucible_cm3,
