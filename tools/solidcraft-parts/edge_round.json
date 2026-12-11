@@ -1,0 +1,12 @@
+{
+  "note": "CamCraftLabs#291 test part 'edge_round': a 60x40x20 block stepped down to 12 mm on its +X half, with its top edges along Y rounded and chamfered: the -X top edge R3.175 (1/8 in, a stock corner-rounding radius), the +X top edge of the step R7 (no stock cutter), and the top of the step riser a 45 degree chamfer, 3 mm each way. The same part as tools/step-reader/make_parts_plain3.py. Not yet run in SolidCraft: on AWAITING_OUTPUT. The step and the chamfer are one XZ sketch cut through the block, as odd_hole.json cuts its ramp (on the XZ plane the sketch's second coordinate is -Z); each round is a solid.fillet on a point of its edge, as machinability_demo.json does.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 20, "corner": [-30, -20, 0], "name": "Block" } },
+    { "command": "sketch.create", "params": { "plane": "XZ", "name": "StepSketch" } },
+    { "command": "sketch.line", "params": { "points": [[-4, -21], [0, -17], [0, -12], [31, -12], [31, -21]], "closed": true } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 44, "direction": "symmetric", "operation": "cut", "name": "Step and chamfer" } },
+    { "command": "solid.fillet", "params": { "edges": [[-30, 0, 20]], "radius": 3.175 } },
+    { "command": "solid.fillet", "params": { "edges": [[30, 0, 12]], "radius": 7 } }
+  ]
+}

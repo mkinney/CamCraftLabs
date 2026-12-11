@@ -74,6 +74,106 @@ pub fn is_current(rated: &Value, now: Option<&Value>) -> bool {
     matches!((stored_shape(rated), now), (Some(a), Some(b)) if a == b)
 }
 
+/// The panel's status line on a design that has no rating of its own (CamCraftLabs#309: another
+/// open design, or one never rated). The listener may not rate it itself: SolidCraft runs it
+/// read-only, within 100 ms (`docs/plugins.md`, "Design revisions and notifications").
+pub const NOT_RATED_YET: &str =
+    "This design is not rated yet: press Rate again at the top of this panel.";
+/// The ratings the plugin keeps, one per open design, the latest last.
+pub const KEEP_DESIGNS: usize = 8;
+
+/// The id of the design a token names (`document_id`), when it names one.
+pub fn design_id(token: &Value) -> Option<String> {
+    token
+        .get("document_id")
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty())
+        .map(String::from)
+}
+
+/// `token` with no revision: the design only. A fix stores its rating so, because the token
+/// SolidCraft gives the design when it commits the fix is not known yet (the shape decides).
+pub fn design_only(token: &Value) -> Value {
+    json!({"document_id": design_id(token), "revision": null})
+}
+
+/// The rating of the design `token` names, from the stored ratings (user storage `ratings`:
+/// `{"order": [ids], "designs": {id: record}}`). A rating that failed is stored as `null`: the
+/// design then has none.
+pub fn of_design(ratings: Option<&Value>, token: &Value) -> Option<Value> {
+    let id = design_id(token)?;
+    ratings?
+        .get("designs")?
+        .get(&id)
+        .filter(|r| !r.is_null())
+        .cloned()
+}
+
+/// The stored ratings with `record` as the rating of the design `token` names; the oldest
+/// designs are dropped beyond [`KEEP_DESIGNS`]. A token without a design id changes nothing.
+pub fn with_rating(ratings: Option<&Value>, token: &Value, record: Value) -> Value {
+    let mut order: Vec<String> = ratings
+        .and_then(|r| r.get("order"))
+        .and_then(Value::as_array)
+        .map(|a| {
+            a.iter()
+                .filter_map(Value::as_str)
+                .map(String::from)
+                .collect()
+        })
+        .unwrap_or_default();
+    let mut designs = ratings
+        .and_then(|r| r.get("designs"))
+        .and_then(Value::as_object)
+        .cloned()
+        .unwrap_or_default();
+    if let Some(id) = design_id(token) {
+        order.retain(|o| *o != id);
+        order.push(id.clone());
+        designs.insert(id, record);
+        while order.len() > KEEP_DESIGNS {
+            let old = order.remove(0);
+            designs.remove(&old);
+        }
+    }
+    json!({"order": order, "designs": designs})
+}
+
+/// The panel's status line when another open design is active than the one the panel shows.
+pub const OTHER_DESIGN: &str =
+    "The panel shows the rating of another open design: press Rate again to rate this one.";
+
+/// The `changed` listener's reply and the panel's new status line, from the stored ratings of
+/// every design and the design the panel shows (`shown`, its id): another design, or a design
+/// with no rating, says so in a whole sentence (CamCraftLabs#309). The listener cannot draw the
+/// other design's rating itself: SolidCraft gives it 1,000,000 fuel and 100 ms and merges only
+/// its `set-data` (`docs/plugins.md`, "invalidation listeners").
+pub fn freshness_of(
+    ratings: Option<&Value>,
+    shown: Option<&str>,
+    token: &Value,
+    measure: impl FnOnce() -> Option<Value>,
+) -> (Value, Option<String>) {
+    let id = design_id(token);
+    if let (Some(id), Some(shown)) = (id.as_deref(), shown)
+        && id != shown
+    {
+        let rated = of_design(ratings, token).is_some();
+        return (
+            json!({"rated": rated, "state": "other_design"}),
+            Some(OTHER_DESIGN.into()),
+        );
+    }
+    match of_design(ratings, token) {
+        Some(rated) => freshness(&rated, token, measure),
+        None if design_id(token).is_some() => (
+            json!({"rated": false, "state": "not_rated"}),
+            Some(NOT_RATED_YET.into()),
+        ),
+        None => (json!({"rated": false}), None),
+    }
+}
+
 /// The `changed` listener's reply and the panel's new status line (none: leave the panel as it
 /// is). `token` is the design's token now; `measure` gives its shape and is called only when
 /// the token is not the stored one.
@@ -82,7 +182,7 @@ pub fn freshness(
     token: &Value,
     measure: impl FnOnce() -> Option<Value>,
 ) -> (Value, Option<String>) {
-    if !token.is_null() && rated.get("token") == Some(token) {
+    if token.get("revision").is_some_and(|r| !r.is_null()) && rated.get("token") == Some(token) {
         return (json!({"rated": true, "stale": false}), None);
     }
     if is_current(rated, measure().as_ref()) {
