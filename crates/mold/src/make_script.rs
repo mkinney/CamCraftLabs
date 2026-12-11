@@ -54,7 +54,7 @@ fn part_steps(plan: &Plan, draft: Option<&Value>) -> Vec<Value> {
 
 /// The commands of one cut. A tapered solid is a 1 mm cylinder (its `start`) whose end face is
 /// extruded with a taper and joined to it, then cut from the block.
-fn cut_steps(i: usize, c: &Cut) -> Vec<Value> {
+pub(crate) fn cut_steps(i: usize, c: &Cut) -> Vec<Value> {
     let cut = |command: &str, mut params: Value| {
         params["operation"] = json!("cut");
         params["targets"] = json!([MOLD_BODY]);
@@ -137,10 +137,20 @@ pub fn script(plan: &Plan, draft: Option<&Value>) -> Value {
         "plane": { "origin": [0.0, 0.0, plan.parting], "normal": [0.0, 0.0, 1.0] },
         "name": "Parting plane"
     }}));
+    let what = match &plan.mold_material {
+        Some(epoxy) => format!(
+            "CamCraftLabs#236 two-plate injection mold cast in {epoxy} (epoxy tooling) for {}",
+            plan.part
+        ),
+        None => format!(
+            "CamCraftLabs#234 two-plate injection mold for {}",
+            plan.part
+        ),
+    };
     json!({
         "note": format!(
-            "CamCraftLabs#234 two-plate injection mold for {} ({} on the {}, shrinkage {} %, parting plane at Z {}). Written by mold make; run it on the part: solidcraft-cli run <this file> --in <part.step> --out <halves.step>. The part's body must be named '{}' in SolidCraft.",
-            plan.part, plan.material, plan.machine, r4(plan.shrink_pct), r4(plan.parting), plan.part_body
+            "{what} ({} on the {}, shrinkage {} %, parting plane at Z {}). Written by mold make; run it on the part: solidcraft-cli run <this file> --in <part.step> --out <halves.step>. The part's body must be named '{}' in SolidCraft.",
+            plan.material, plan.machine, r4(plan.shrink_pct), r4(plan.parting), plan.part_body
         ),
         "commands": cmds
     })

@@ -665,6 +665,7 @@
       "source": "Smooth-On, Mold Star 15 SLOW, 16 FAST, 30 technical bulletin, pouring; Smooth-On, Mold Max series technical bulletin, pouring",
       "source_checked": true,
       "pages": ["PDF p. 2", "PDF p. 2"],
+      "limits": { "wall_in": 0.5 },
       "suggestions": [
         { "fix": "Make the mold box 1/2 in larger than the model on every side and above it.", "trade_off": "More silicone." }
       ]
