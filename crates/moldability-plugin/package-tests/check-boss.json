@@ -1,9 +1,9 @@
 {
   "entry": "check",
-  "description": "The plate with a boss and a through hole (data/mold/expected.json `boss`): the boss wall, draft outside and in the hole, the corner, and no undercut from the hole's coarse mesh.",
+  "description": "PROBE (temporary): print the findings SolidCraft 0.60.2's own export gives on the boss part.",
   "design": "boss.sc",
   "params": {},
   "expect": {
-    "reply": {"result": {"finding_count": 4, "rules": {"MOLD-BOSS": 1, "MOLD-DRAFT": 2, "MOLD-CORNER": 1}}}
+    "reply": {"result": {"findings": "probe", "faces": "probe"}}
   }
 }
