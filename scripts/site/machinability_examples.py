@@ -134,7 +134,7 @@ def index_page(rows: list[dict], commit: str, from_designs: bool) -> str:
     for r in rows:
         body.append(
             f'<tr><td><a href="{escape(r["name"])}.html">{escape(r["name"])}</a></td><td>{escape(r["shows"])}</td>'
-            f'<td>{r["score"]:.0f}</td><td>{escape(r["verdict"])}</td><td>{r["findings"]}</td></tr>'
+            f'<td>{r["score"]:.0f}</td><td>{escape(r["verdict"])}</td><td>{escape(r["summary"])}</td></tr>'
         )
     body.append("</table>")
     made = "the designs through SolidCraft headless" if from_designs else "the stored output of the designs"
@@ -161,6 +161,8 @@ def build(out: Path, cli: str, commit: str, from_designs: bool = False) -> list[
                 "score": a["score"],
                 "verdict": a["verdict"],
                 "findings": len(a["report"]["findings"]),
+                # Repeated findings are one problem (CamCraftLabs#263): "2 problems in 73 places".
+                "summary": a["problems"],
             }
         )
     (out / "index.html").write_text(index_page(rows, commit, from_designs), encoding="utf-8")

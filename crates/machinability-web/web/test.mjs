@@ -38,7 +38,9 @@ function summary(a) {
     directions: a.setup_directions,
     score: Math.round(a.score * 10) / 10,
     verdict: a.verdict,
-    marks: a.marks.map((m) => [m.rule_id, m.faces]),
+    marks: a.marks.map((m) => [m.rule_id, m.faces, m.group]),
+    groups: a.groups.map((g) => [g.rule_id, g.severity, g.count, g.findings]),
+    summary: a.summary,
   };
 }
 
@@ -57,6 +59,25 @@ for (const p of PARTS) {
     for (const m of r.analysis.marks) for (const id of m.faces) assert.ok(ids.has(id), `${p}: face ${id}`);
   });
 }
+
+// CamCraftLabs#263: the 72 sharp corners of the slot plate are one problem in 72 places; every
+// place is kept, and each mark names its group.
+test("the slot plate gives one group of 72 sharp corners", async () => {
+  // The six sides of expected.json; from the top only (the default) the thin wall is not found.
+  const r = await reader.analyze("slot_plate.step", await readFile(join(parts, "slot_plate.step")), { directions: "6" });
+  assert.equal(r.ok, true, r.error);
+  const a = r.analysis;
+  assert.equal(a.problems, "2 problems in 73 places");
+  assert.match(a.summary, /^2 problems in 73 places\. Checked: /);
+  assert.deepEqual(
+    a.groups.map((g) => [g.rule_id, g.count]),
+    [["MACH-SHARP-CORNER", 72], ["MACH-THIN-WALL", 1]],
+  );
+  assert.equal(a.report.findings.length, 73);
+  a.marks.forEach((m, i) => assert.ok(a.groups[m.group].findings.includes(i), `finding ${i}`));
+  const corners = a.deductions.find((d) => d.rule_id === "MACH-SHARP-CORNER");
+  assert.deepEqual([corners.problems, corners.count, corners.points], [1, 72, 31.25]);
+});
 
 test("bad input gives an error answer, and the module keeps working after it", async () => {
   for (const bad of ["", "not a step file", "ISO-10303-21;\nDATA;\n#1=(((;\n", "\u0000ÿ".repeat(1000)]) {
@@ -161,10 +182,15 @@ test("every finding has a card with two pictures and its sources", async () => {
     const r = await reader.analyze(`${p}.step`, await readFile(join(parts, `${p}.step`)));
     assert.equal(r.ok, true, r.error);
     assert.equal(r.cards.length, r.analysis.report.findings.length, p);
+    // A problem in several places is one card (CamCraftLabs#263): its first finding has the
+    // close-up, numbered as the group; the other places have none.
+    const firsts = new Map(r.analysis.groups.map((g) => [g.findings[0], g.id]));
     r.analysis.report.findings.forEach((f, i) => {
       const c = r.cards[i];
       assert.ok(f.what.startsWith(`${c.title}`), `${p}: ${f.what}`);
-      assert.match(c.closeup, /^<svg [^>]*aria-label="Close-up of finding /, `${p}: close-up ${i}`);
+      if (firsts.has(i))
+        assert.match(c.closeup, new RegExp(`^<svg [^>]*aria-label="Close-up of finding ${firsts.get(i) + 1}: `), `${p}: close-up ${i}`);
+      else assert.equal(c.closeup, "", `${p}: no close-up for place ${i}`);
       assert.match(c.sketch, /^<svg [^>]*viewBox="0 0 240 150"/, `${p}: sketch of ${f.rule_id}`);
       assert.doesNotMatch(c.closeup + c.sketch, /<script|href|<image|<foreignObject/i, p);
       assert.ok(c.sources.length >= 1, `${p}: sources of ${f.rule_id}`);
@@ -220,7 +246,7 @@ test("the page makes no request except to its own files", async () => {
   // The page's scripts: no network call except fetch of a plain relative file, no URL in a
   // variable, no image or beacon, no dynamic code. The one image source is svgUrl(), a data: URL
   // of a picture that the analysis drew (CamCraftLabs#269).
-  for (const name of ["app.js", "glue.js", "view.js", "findings.js", "list.js"]) {
+  for (const name of ["app.js", "glue.js", "view.js", "findings.js", "list.js", "theme.js"]) {
     const js = await readFile(join(dir, name), "utf8");
     assert.doesNotMatch(
       js,
