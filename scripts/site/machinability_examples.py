@@ -54,6 +54,20 @@ PARTS = (
         "A 4 mm plate with 18 through-slots and square corners: 72 sharp inside corners for Apply fix, "
         "and the plate is a thin wall on its side.",
     ),
+    (
+        "loft_boss",
+        "A lofted boss from a rounded rectangle up to a circle: freeform (B-spline) walls that the top "
+        "reaches, with nothing to flag.",
+    ),
+    (
+        "loft_overhang",
+        "A lofted boss that widens upwards: its freeform (B-spline) walls lean out over the block, so the "
+        "part needs three setups, and the 6 mm tool cannot reach part of the block top under them.",
+    ),
+    (
+        "spline_logo",
+        "A raised logo whose outline is a fit-point spline: freeform (B-spline) walls, with nothing to flag.",
+    ),
 )
 
 # The parts are made to show one problem each with the six sides allowed (three_setups needs three

@@ -48,21 +48,27 @@ the 10 pockets of the changer, so you load it by hand. That is expected.
 5. Parts 10 and 11: measure with calipers and a depth gauge. Pocket X and Y (10), diameter
    (11), depth (both). Write the value, the unit, the instrument and its resolution (the
    smallest step it reads).
-6. Programs 08 and 09: the peck gap off the DRO. The test compares it with the machine
-   file's `cycles.peck_clearance`. More than one resolution step apart is a difference.
+6. Programs 08 and 09: the peck gap off the DRO, with the DRO's last digit as its
+   resolution. Keep `checks = "cycles.peck_clearance"` from the blank record: the test and
+   `nc-sim settle` compare the gap with the machine file, and a record of 08 or 09 without
+   it is open. More than one resolution step apart is a difference.
 7. Anything odd, in `notes`.
 
 Save each filled record as `data/machine-runs/tormach-770mx/<date>-<nn>-<name>.toml`.
 A run that differs from `nc-sim` (accepted or refused, or a peck gap) is still a good
-record: fill `difference` only when you
-know the cited fact. Until then, do not commit the record (the test below needs a
-`difference` for each run that differs): post it on the issue, with the open question in
-`notes`, and commit it once `difference` is known. Check the records with
-`cargo test -p nc-sim --test run_records`. Compare the air-cut cycle times with nc-sim
-(±10%) with `cargo run -p nc-sim -- runs --machine tormach-770mx`. An air cut whose time
-is outside the band needs either `cycle_time_difference = "<why, with the cited cause>"`
-in its record, or a `[motion]` calibration value in `machines/tormach-770mx.toml` whose
-`source` names the record path (`docs/nc-sim.md`, "Cycle time against the owner's runs").
+record: fill `difference` only when you know the cited fact, with its document and
+printed page (`p. N`); the reader refuses a real record whose `difference` names no page.
+Until then, do not commit the record (the test below needs a `difference` for each run
+that differs): post it on the issue, with the open question in `notes`, and commit it
+once `difference` is known. Check the records with
+`cargo test -p nc-sim --test run_records`. See what is still open, program by program,
+with `cargo run -p nc-sim -- settle --machine tormach-770mx`; it exits 0 only when every
+program has a real record that agrees or is explained (CamCraftLabs#174). Compare the
+air-cut cycle times with nc-sim (±10%) with
+`cargo run -p nc-sim -- runs --machine tormach-770mx`. An air cut whose time is outside
+the band needs either `cycle_time_difference = "<why, with the cited cause>"` in its
+record, or a `[motion]` calibration value in `machines/tormach-770mx.toml` whose `source`
+names the record path (`docs/nc-sim.md`, "Cycle time against the owner's runs").
 
 ## Blank records
 

@@ -59,12 +59,25 @@ fn summary(a: &Analysis) -> String {
     )
 }
 
+/// The six sides, as in expected.json (the default is top only since CamCraftLabs#261).
+fn six_sides() -> Settings {
+    Settings {
+        directions: machinability::settings::six_axes(),
+        ..Settings::default()
+    }
+}
+
 #[test]
 fn every_part_gives_the_same_findings_as_the_cli() {
-    let s = Settings::default();
     let mut fails = Vec::new();
     for p in parts() {
         let p = p.as_str();
+        // loft_overhang from the top only differs on face 7: see the test below.
+        let s = if p == "loft_overhang" {
+            six_sides()
+        } else {
+            Settings::default()
+        };
         let cli = Brep::from_json(&read(&format!("parts/{p}.brep.json"))).expect("brep json");
         let cli = analyze(p, &cli, &s).expect("cli analysis");
         let web = machinability_web::step::read(&read(&format!("parts/{p}.step")))
@@ -89,6 +102,37 @@ fn every_part_gives_the_same_findings_as_the_cli() {
         }
     }
     assert!(fails.is_empty(), "{}", fails.join("\n"));
+}
+
+/// loft_overhang from the top only (CamCraftLabs#258, #261): face 7, the boss wall over the
+/// straight side x = -10 of its foot, runs up to the D26 circle, whose leftmost point is at
+/// x = -10 too, so the wall is upright or leans in and the top reaches all of it. The page's own
+/// mesh says so. The stored OpenCascade mesh (`loft_overhang.brep.json`) is coarser: some of its
+/// triangles on that face tilt down, and the CLI calls 14% of it unreachable. Every other finding
+/// is the same. When the stored mesh is made again finer, this test fails and the part goes
+/// back into the test above with the default settings.
+#[test]
+fn loft_overhang_from_the_top_differs_only_by_the_coarse_stored_mesh_of_face_7() {
+    use machinability::{access, geom::Mesh};
+    let s = Settings::default();
+    let cli = Brep::from_json(&read("parts/loft_overhang.brep.json")).expect("brep json");
+    let web = machinability_web::step::read(&read("parts/loft_overhang.step")).expect("read");
+    let top_reach = |b: &Brep| access::compute(&Mesh::from_brep(b), &s).face_reach(7, 0);
+    assert_eq!(top_reach(&web), 1.0);
+    assert!(top_reach(&cli) < 0.9, "{}", top_reach(&cli));
+    let marks = |b: &Brep| {
+        let a = analyze("loft_overhang", b, &s).expect("analysis");
+        a.marks
+            .iter()
+            .map(|m| (m.rule_id.clone(), m.faces.clone()))
+            .collect::<Vec<_>>()
+    };
+    let mut cli_marks = marks(&cli);
+    let face7 = ("MACH-UNDERCUT".to_string(), vec![7]);
+    let n = cli_marks.len();
+    cli_marks.retain(|m| *m != face7);
+    assert_eq!(cli_marks.len(), n - 1, "the CLI marks face 7");
+    assert_eq!(marks(&web), cli_marks);
 }
 
 /// CamCraftLabs#269: the answer of the page carries one card per finding, with the two pictures

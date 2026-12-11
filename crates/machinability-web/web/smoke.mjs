@@ -310,6 +310,26 @@ async function main() {
     assert.equal(groupFaces, 72, "the card of the corners marks the walls of all 18 slots");
     const placeFaces = await evaluate(`(() => { document.querySelector("#findings .place").click(); return Number(document.getElementById("view").dataset.selected); })()`);
     assert.equal(placeFaces, 2, "one place marks the two faces of its corner");
+
+    // A part with B-spline faces (CamCraftLabs#258), through the page's own file input: it is
+    // read, scored and drawn, not refused.
+    await api.send("DOM.setFileInputFiles", { nodeId, files: [join(DATA, "parts", "loft_boss.step")] });
+    const bsDone = await until((s) => /^loft_boss\.step: /.test(s) || s.startsWith("Cannot check"), "the B-spline part");
+    // expected.json is for the six sides (CamCraftLabs#261), still chosen from the slot plate above.
+    const bsWant = expectedRules(expected, "loft_boss").length;
+    assert.match(bsDone, bsWant === 0 ? /^loft_boss\.step: no findings / : new RegExp(`^loft_boss\\.step: \\d+ problems? in ${bsWant} places? `));
+    const bs = await evaluate(`(() => {
+      const c = document.getElementById("view");
+      return {
+        score: document.getElementById("score-value").textContent,
+        setups: document.getElementById("setups").textContent,
+        triangles: Number(c.dataset.triangles), glError: Number(c.dataset.glError),
+      };
+    })()`);
+    assert.match(bs.score, /^Score \d+ of 100$/);
+    assert.match(bs.setups, /Read \d+ faces \(.*\d+ other/, "the freeform faces are read");
+    assert.ok(bs.triangles > 100, `the 3D view drew the B-spline part: ${JSON.stringify(bs)}`);
+    assert.equal(bs.glError, 0, "no WebGL error on the B-spline part");
     assert.equal(await pickDirections("top"), "top");
 
     if (a.shot) {
@@ -356,6 +376,7 @@ async function main() {
     console.log(`browser: headless; ${done}; ${page.score}; ${page.setups.split(".")[0]}; view: ${page.triangles} triangles, ${selected} face(s) marked by the first finding`);
     console.log(`list: filters, Clear and up/down pass; view height ${heights.wide} px beside the list (1280x800), ${heights.narrow} px on top (390x800)`);
     console.log(`drops (target part: findings): ${drops.join("; ")}; not-STEP drop: message; same file chosen twice: checked twice`);
+    console.log(`browser: headless; ${bsDone}; ${bs.score}; view: ${bs.triangles} triangles`);
     console.log(`browser: headless; ${plate}; the corner card marks ${groupFaces} faces, one place ${placeFaces}`);
     console.log(`Apply fix: ${fixed} ${after.score}; download ${after.download}`);
     console.log(boxes);
