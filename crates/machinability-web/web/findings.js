@@ -19,16 +19,16 @@ function el(tag, className, text) {
 // so that the page style can theme its colours (CamCraftLabs#270). It is parsed as XML, not as
 // HTML, and only drawing elements and attributes are kept: no script, no event handler, no link,
 // no style and no outside resource.
-const SVG_NS = "http://www.w3.org/2000/svg";
+// An element in the SVG namespace is an SVGElement, also in a parsed XML document.
 const SVG_TAGS = new Set(["svg", "title", "desc", "g", "rect", "path", "polygon", "polyline", "line", "circle", "ellipse", "text", "tspan"]);
 const SVG_ATTRS = /^(xmlns|viewBox|width|height|role|aria-label|class|x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|d|points|transform|fill|stroke|stroke-width|stroke-dasharray|stroke-linecap|stroke-linejoin|opacity|fill-opacity|stroke-opacity|font-family|font-size|font-weight|font-style|text-anchor|dominant-baseline)$/;
 
 export function inlineSvg(source, doc = document) {
   const parsed = new DOMParser().parseFromString(source, "image/svg+xml");
   const root = parsed.documentElement;
-  if (root.namespaceURI !== SVG_NS || root.localName !== "svg") return null;
+  if (!(root instanceof SVGElement) || root.localName !== "svg") return null;
   for (const e of [root, ...root.querySelectorAll("*")]) {
-    if (e.namespaceURI !== SVG_NS || !SVG_TAGS.has(e.localName)) {
+    if (!(e instanceof SVGElement) || !SVG_TAGS.has(e.localName)) {
       e.remove();
       continue;
     }
@@ -94,7 +94,7 @@ function cardBody(li, card, look, select) {
     const alt = card.faces.length ? "Close-up of the part with the faces of this finding highlighted" : "The whole part (this finding marks no face)";
     const pic = picture("closeup", look.closeup, alt);
     if (pic) {
-      const tip = document.createElementNS(SVG_NS, "title");
+      const tip = document.createElementNS(pic.namespaceURI, "title");
       tip.textContent = "Show this finding in the 3D view";
       pic.prepend(tip);
       pic.addEventListener("click", (e) => {
