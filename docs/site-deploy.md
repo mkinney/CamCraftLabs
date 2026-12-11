@@ -1,6 +1,53 @@
-# Deploy the evaluation site from GitHub Actions (CamCraftLabs#89)
+# Deploy the evaluation site from GitHub Actions (CamCraftLabs#89, CamCraftLabs#338)
 
-The workflow `.github/workflows/labs-site.yml` builds the evaluation site ([evaluation-site.md](evaluation-site.md)) and copies it to `https://craftydevs.org/camcraft/labs/`. The repository owner does the setup below by hand. The workflow adds no secret, and this repository holds no host name, user name or server path. Reasons: [decision](decisions/89-labs-site-deploy.md).
+The Labs site ([evaluation-site.md](evaluation-site.md)) lives on **Cloudflare Pages** at **https://labs.craftydevs.org/** (CamCraftLabs#338, [decision](decisions/338-labs-pages.md)). The `pages` job of `.github/workflows/ci.yml` deploys it: a push to `main` publishes the site, and each pull request gets its own preview. The old host, the DreamHost folder `craftydevs.org/camcraft/labs/` (`labs-site.yml`, below), keeps the site until the owner turns the redirect on. Then each old address answers 301 with the same path on the new name.
+
+## Cloudflare Pages (CamCraftLabs#338)
+
+| When | What |
+|---|---|
+| Push to `main` | The build of the CI `site` job goes to the Pages project `camcraftlabs` as its production deployment: `https://<project domain>/`, and `https://labs.craftydevs.org/` once the custom domain is added |
+| Pull request from a branch of this repository | The same build as a preview at `https://pr-<N>.<project domain>/` (the branch alias `pr-<N>`; each push to the pull request updates it). The PR shows it as a deployment of the environment `labs-pages-preview` ("View deployment"), and the job summary lists it |
+| Pull request from a fork, or from Dependabot | No preview: GitHub gives such a run no secrets |
+
+The `site` job builds the site with the runner's paths remapped away and searches the output for them (as `labs-site.yml` does), then `scripts/site/pages.py stage` copies it to `target/pages`. The copy leaves out the DreamHost `.htaccess` and adds `_headers` (`scripts/site/pages_headers`) and a plain `404.html`, because without a `404.html` Pages answers a missing file with the index page. It refuses a link without its content version, a file over 25 MiB and more than 20,000 files (the limits of Pages). The `pages` job holds the secrets and builds nothing. It downloads that folder and makes the Pages project if it does not exist yet (`wrangler pages project create camcraftlabs --production-branch main`, as the owner asked on the issue). Then it deploys with `wrangler pages deploy` (Wrangler, Cloudflare's CLI, at a fixed version from npm) and checks the result:
+
+1. **Live page before the deploy**: a headless Chrome profile opens the address and keeps its cache, like a visitor (never fails).
+2. **Wait** until the address serves this build's commit (at most 5 minutes).
+3. **Smoke test** (`scripts/site/smoke.py --follow`): every page and file, HTTP 200, the content type, the built bytes of each page and `.wasm`, pages with `no-cache`. `--follow` because Pages sends `x.html` on to `x`.
+4. **Cache headers** (`scripts/site/pages_check.py`): each page `no-cache`; each CSS, JS and wasm file, asked for with its `?v=` version, `max-age=31536000, immutable`, and wasm as `application/wasm`; `_headers` itself is not served; a missing file answers 404.
+5. **Live page after the deploy** (`live-test.mjs after`, the same profile, a normal load): the banner shows this build, the WebAssembly checker loads, a test part is checked and "Apply fix" rounds its corners (`live-use.mjs`), and Light and Dark switch the colours. On the second push to a pull request, the profile held the first preview, so this also shows that a deploy is picked up without a hard reload.
+6. **The custom domain** (production only): when `labs.craftydevs.org` is a domain of the project and answers, steps 3 to 5 run there too; until then the job leaves a notice.
+
+Caching on Pages: `_headers` sends `Cache-Control: no-cache` for every answer, then removes it again (`! Cache-Control`) for `.css`, `.js`, `.mjs` and `.wasm`, which get a year with `immutable`. Every link to them carries the file's content hash (`versions.py`, CamCraftLabs#329), so a changed file has a new address. Rules apply in file order, and a header set twice would be joined with a comma (Cloudflare Pages documentation, "Headers"), so the broad rule comes first.
+
+Secrets: `CLOUDFLARE_API_TOKEN` (an account API token, Pages: Edit only; renewal in CamCraftLabs#339) and `CLOUDFLARE_ACCOUNT_ID` are repository secrets (owner's comment on CamCraftLabs#338). Only the two wrangler steps get them, through `env`. No step prints them, and the run steps never write `${{ }}` (a test checks this). The job has `contents: read` only, and every action in it is pinned by commit SHA.
+
+### Setup by the repository owner
+
+The project is not made by hand: the first run of the `pages` job makes it, and the run of the pull request that added the job was that first run. Then:
+
+1. **Read the project domain** in the log of a `pages` run, step "The Pages project ...": `project camcraftlabs: <project domain>; ...`. It is `camcraftlabs.pages.dev` unless that name was taken, in which case Cloudflare adds a suffix.
+2. **Add the custom domain in Cloudflare first** (Cloudflare Pages documentation, "Custom domains"): Cloudflare dashboard, **Workers & Pages**, the project **camcraftlabs**, **Custom domains**, **Set up a custom domain**, enter `labs.craftydevs.org`, **Continue**. Do this before the DNS record: a CNAME to Pages without the domain added in the dashboard gives error 522.
+3. **Add the CNAME record at DreamHost** (the DNS of `craftydevs.org`): type `CNAME`, name `labs` (the host `labs.craftydevs.org`), value `<project domain>` from step 1 (for example `camcraftlabs.pages.dev`). Keep any CAA record of `craftydevs.org` such that it lets Cloudflare's certificate authorities issue a certificate (the same page, "CAA records").
+4. **Wait until the dashboard shows the domain as active**, then re-run the CI workflow of the latest `main` commit. Its step "The custom domain labs.craftydevs.org" must run the smoke test, the header check and the live page check on the new name and pass.
+5. **Turn the redirect on** (below).
+
+### The redirect from the old address
+
+`scripts/site/htaccess-redirect` holds one Apache 2.4 rule (`RedirectMatch 301`, mod_alias, allowed in `.htaccess` with `AllowOverride FileInfo`). Every address under `/camcraft/labs`, with or without the slash, answers 301 with the same path under `https://labs.craftydevs.org/`. Addresses outside the labs folder do not move. CI runs it in a real Apache (`scripts/site/redirect_apache.py`, Docker image `httpd:2.4`, in the `site` job) on every pull request.
+
+To turn it on, the owner sets the repository variable **`LABS_PAGES_REDIRECT`** to `on` (Settings, Secrets and variables, Actions, Variables, New repository variable). Then the owner runs `labs-site` by hand (Actions, `labs-site`, "Run workflow", branch `main`). From then on, `labs-site.yml` runs the `redirect` job and never the `deploy` job:
+
+1. `redirect_check.py live`: the new name answers 200 for the index, every web tool and the machinability examples. If not, the job stops and nothing is uploaded, so no old address ever points to a name that does not answer.
+2. `deploy.sh --rrsync <host>: redirect`: only the labs folder's `.htaccess`, replaced by the redirect (the same key and environment `labs-site` as before; nothing is deleted on the server).
+3. `redirect_check.py moved`: each old address answers 301 to its new one.
+
+To go back, delete the variable (or set it to anything but `on`) and run `labs-site` again. The `deploy` job then uploads the site and the cache rules again, and `.htaccess` stops redirecting. Browsers may keep a 301 they have already seen.
+
+## DreamHost (CamCraftLabs#89; until the redirect is on)
+
+The workflow `.github/workflows/labs-site.yml` builds the evaluation site and copies it to `craftydevs.org/camcraft/labs/`. The repository owner does the setup below by hand. The workflow adds no secret, and this repository holds no host name, user name or server path. Reasons: [decision](decisions/89-labs-site-deploy.md).
 
 ## What runs
 
@@ -13,7 +60,7 @@ The workflow `.github/workflows/labs-site.yml` builds the evaluation site ([eval
 
 Steps of the job: site tests, build (`scripts/site/build.sh`, with `--remap-path-prefix` so that no runner path is in a page or a `.wasm` file), the output check (`scripts/site/check_site.py`), a search of the output for runner paths, the choice of items (`scripts/site/items.py`), a browser snapshot of the live page before the deploy, the deploy (`scripts/site/deploy.sh --rrsync`, rsync over ssh, never `--delete`), the smoke test (`scripts/site/smoke.py`) and the live page check after the deploy (below).
 
-The smoke test runs `curl` for each deployed page and file at `https://craftydevs.org/camcraft/labs/...`. It expects HTTP 200 and the right content type (`application/wasm` for `.wasm`, `text/html` for pages, `text/css`, JavaScript). Each page and each `.wasm` must be byte for byte the built file, and each page must come with `Cache-Control: no-cache` (or `no-store`, or a `max-age` of at most 300 s). One wrong answer fails the run. The public address is `SITE_URL` in the workflow. It is public, so it is not a secret.
+The smoke test runs `curl` for each deployed page and file at `craftydevs.org/camcraft/labs/...`. It expects HTTP 200 and the right content type (`application/wasm` for `.wasm`, `text/html` for pages, `text/css`, JavaScript). Each page and each `.wasm` must be byte for byte the built file, and each page must come with `Cache-Control: no-cache` (or `no-store`, or a `max-age` of at most 300 s). One wrong answer fails the run. The public address is `SITE_URL` in the workflow. It is public, so it is not a secret.
 
 ## Caching (CamCraftLabs#329)
 
@@ -48,7 +95,7 @@ Do these steps on your own machine and on the server. Use your real names there.
    command="rrsync <labs dir>",no-pty,no-port-forwarding,no-agent-forwarding,no-X11-forwarding ssh-ed25519 AAAA... labs-site deploy
    ```
 
-   `<labs dir>` is the server folder that is served as `https://craftydevs.org/camcraft/labs/`. `rrsync` is the restricted rsync script that comes with rsync (some hosts install it as `rrsync` or `rsync-rrsync`; use the name of your host). The key can write only below that folder. It cannot open a shell and cannot write the site root, `camcraft/status/`, `solidcraft/` or anything else.
+   `<labs dir>` is the server folder that is served as `craftydevs.org/camcraft/labs/`. `rrsync` is the restricted rsync script that comes with rsync (some hosts install it as `rrsync` or `rsync-rrsync`; use the name of your host). The key can write only below that folder. It cannot open a shell and cannot write the site root, `camcraft/status/`, `solidcraft/` or anything else.
 
 3. **Make the GitHub environment** `labs-site` (Settings, Environments). Under "Deployment branches and tags", select "Selected branches and tags" and add the branch `main` only.
 
@@ -84,8 +131,11 @@ A `DEPLOY_PATH` variable is not needed in `--rrsync` mode, and the workflow does
 ```sh
 python3 -I -m unittest discover -s scripts/site -p 'test_deploy.py'        # both deploy.sh modes, a stub rsync
 python3 -I -m unittest discover -s scripts/site -p 'test_labs_deploy.py'   # workflow rules, items, smoke test
+python3 -I -m unittest discover -s scripts/site -p 'test_pages.py'         # Pages: stage, _headers, wrangler output, header check, the pages job
+python3 -I -m unittest discover -s scripts/site -p 'test_redirect.py'      # the redirect rule, its check, the LABS_PAGES_REDIRECT switch
+python3 -I scripts/site/redirect_apache.py                                 # the redirect in a real Apache (needs docker)
 node scripts/site/cache-test.mjs                                           # cache rules in headless Chrome
-node --test crates/machinability-web/web/live-test.test.mjs                # verdict of the live page check
+node --test crates/machinability-web/web/live-test.test.mjs                # verdict of the live page check (theme, check and fix)
 ```
 
 The workflow tests read the text of `labs-site.yml`. They fail if a `pull_request` trigger, a write permission, an action without a commit SHA, a delete option or an extra secret appears.

@@ -1,0 +1,107 @@
+"""Checks of the move of the Labs site to its own name (CamCraftLabs#338).
+
+Provenance: our own script, Python's urllib.
+
+    python3 -I scripts/site/redirect_check.py moved OLD_BASE NEW_BASE PATH...
+        Each OLD_BASE + PATH answers 301 with Location NEW_BASE + PATH (the redirect is not followed).
+    python3 -I scripts/site/redirect_check.py live NEW_BASE PATH...
+        Each NEW_BASE + PATH answers 200 (redirects followed): the new site serves the page. The
+        DreamHost redirect is uploaded only after this passes, so no old address ever points to a
+        name that does not answer yet.
+    python3 -I scripts/site/redirect_check.py paths SITE_DIR
+        The paths to check for a built site: the index, each tool folder and each examples folder.
+
+PATH is relative to the base ("." is the base itself, "machinability/" a tool). Every bad answer is
+listed; exit 1 if there is one, exit 2 on bad arguments.
+"""
+
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+TIMEOUT = 30
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def answer(url: str, follow: bool) -> tuple[int, str]:
+    """(HTTP status, Location) of URL; status 0 and the error text when nothing answers."""
+    handlers = [] if follow else [_NoRedirect()]
+    req = urllib.request.Request(url, headers={"Cache-Control": "no-cache", "User-Agent": "labs-redirect-check"})
+    try:
+        r = urllib.request.build_opener(*handlers).open(req, timeout=TIMEOUT)
+        r.close()
+        return r.status, r.headers.get("Location", "")
+    except urllib.error.HTTPError as e:
+        location = e.headers.get("Location", "") if e.headers else ""
+        e.close()
+        return e.code, location
+    except (urllib.error.URLError, OSError) as e:
+        return 0, str(getattr(e, "reason", e))
+
+
+def _base(url: str) -> str:
+    return url.rstrip("/") + "/"
+
+
+def _rel(path: str) -> str:
+    """A PATH argument: "." is the base itself (an empty argument is lost in a shell list)."""
+    return "" if path == "." else path
+
+
+def moved(old: str, new: str, paths: list[str]) -> list[str]:
+    bad = []
+    for p in map(_rel, paths):
+        url, want = _base(old) + p, _base(new) + p
+        status, location = answer(url, follow=False)
+        ok = status == 301 and location == want
+        if not ok:
+            bad.append(f"{url}: HTTP {status} to '{location}', want 301 to {want}")
+        print(f"{'ok  ' if ok else 'FAIL'} {status} {url} -> {location or '-'}")
+    return bad
+
+
+def live(new: str, paths: list[str]) -> list[str]:
+    bad = []
+    for p in map(_rel, paths):
+        url = _base(new) + p
+        status, _ = answer(url, follow=True)
+        if status != 200:
+            bad.append(f"{url}: HTTP {status}, want 200")
+        print(f"{'ok  ' if status == 200 else 'FAIL'} {status} {url}")
+    return bad
+
+
+def paths(site: Path) -> list[str]:
+    """The index ("."), every folder with an index.html (tools, examples), sorted."""
+    out = {"."}
+    for page in site.rglob("index.html"):
+        rel = page.parent.relative_to(site).as_posix()
+        if rel != ".":
+            out.add(rel + "/")
+    return sorted(out)
+
+
+def main(argv: list[str]) -> int:
+    cmd = argv[0] if argv else ""
+    if cmd == "paths" and len(argv) == 2:
+        print("\n".join(paths(Path(argv[1]))))
+        return 0
+    if cmd == "moved" and len(argv) >= 4:
+        bad = moved(argv[1], argv[2], argv[3:])
+    elif cmd == "live" and len(argv) >= 3:
+        bad = live(argv[1], argv[2:])
+    else:
+        print(__doc__, file=sys.stderr)
+        return 2
+    for b in bad:
+        print(f"redirect: {b}", file=sys.stderr)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

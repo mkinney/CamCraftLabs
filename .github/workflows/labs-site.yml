@@ -40,7 +40,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/main'
+    # CamCraftLabs#338: the site moves to Cloudflare Pages (ci.yml, job `pages`). This job copies it
+    # to DreamHost only until the owner turns the redirect on (the `redirect` job below).
+    if: github.ref == 'refs/heads/main' && vars.LABS_PAGES_REDIRECT != 'on'
     runs-on: ubuntu-latest
     environment: labs-site
     timeout-minutes: 75
@@ -145,3 +147,49 @@ jobs:
               node crates/machinability-web/web/live-test.mjs after "${SITE_URL}machinability/" --profile "$RUNNER_TEMP/live-profile" --commit "$GITHUB_SHA" ;;
             *) echo "machinability is not in this deploy: no live page check" ;;
           esac
+  redirect:
+    # CamCraftLabs#338: the site lives on Cloudflare Pages at https://labs.craftydevs.org/. Once the
+    # owner sets the repository variable LABS_PAGES_REDIRECT to "on" (after the new name serves the
+    # site; docs/site-deploy.md), each run sends only the redirect .htaccess to the labs folder, so
+    # every old address answers 301 with the same path on the new name. Nothing else is sent.
+    if: github.ref == 'refs/heads/main' && vars.LABS_PAGES_REDIRECT == 'on'
+    runs-on: ubuntu-latest
+    environment: labs-site
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      SITE_URL: https://craftydevs.org/camcraft/labs/
+      LABS_URL: https://labs.craftydevs.org/
+      # The index, every web tool of scripts/site/tools.toml and the machinability examples.
+      PATHS: ". nclint-web/ formulas-web/ machinability/ machinability/examples/ support/"
+    steps:
+      # actions/checkout v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      # actions/setup-python v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Site tests (deploy script, the redirect)
+        run: python3 -I -m unittest discover -s scripts/site -p 'test_*.py'
+      - name: The new name serves every page (never a redirect to a name that does not answer)
+        run: python3 -I scripts/site/redirect_check.py live "$LABS_URL" $PATHS
+      - name: Deploy the redirect (the labs folder's .htaccess only, rsync over ssh, rrsync key)
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          umask 077
+          key="$RUNNER_TEMP/deploy_key"
+          known="$RUNNER_TEMP/known_hosts"
+          trap 'rm -f "$key" "$known"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$known"
+          RSYNC_RSH="ssh -i $key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$known"
+          export RSYNC_RSH
+          sh scripts/site/deploy.sh --rrsync "$DEPLOY_HOST:" redirect
+      - name: Every old address answers 301 to the same path on labs.craftydevs.org
+        run: python3 -I scripts/site/redirect_check.py moved "$SITE_URL" "$LABS_URL" $PATHS
