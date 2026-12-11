@@ -91,9 +91,30 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/nc-lint-v')
     needs: build
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: write
     steps:
+      # GitHub runs the workflow file of the tagged commit; a tag off main is
+      # refused before anything is published (CamCraftLabs#376).
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: The tagged commit is on this repository's main
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          # CamCraftLabs#376. The full checkout above fetched every branch.
+          if ! git rev-parse -q --verify refs/remotes/origin/main > /dev/null; then
+            echo "::error::refused: this repository has no main branch to check $SHA against"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$SHA" refs/remotes/origin/main; then
+            echo "::error::refused: commit $SHA is not on this repository's main; tag a commit of main"
+            exit 1
+          fi
+          echo "on main: $SHA"
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           pattern: nc-lint-*
