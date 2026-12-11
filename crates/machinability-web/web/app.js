@@ -375,14 +375,21 @@ window.addEventListener("drop", (e) => {
   useFile(e.dataTransfer.files[0], "Drop");
 });
 
-$("example").addEventListener("click", async () => {
+// The example buttons: the T-slot test part, and the demo part of CamCraftLabs#267 (every kind of
+// finding in one part). Both are STEP files of the build (the page reads STEP only, #330); each
+// fetch names its file, so the page scan of test.mjs sees every request.
+async function loadExample(name, response) {
   const mine = ++picks;
-  const bytes = new Uint8Array(await (await fetch("example.step", { cache: "no-cache" })).arrayBuffer());
+  const bytes = new Uint8Array(await (await response).arrayBuffer());
   if (mine !== picks) return;
-  setFile({ name: "example.step", bytes });
+  setFile({ name, bytes });
   $("again").disabled = false;
   await run();
-});
+}
+$("example").addEventListener("click", () => loadExample("example.step", fetch("example.step", { cache: "no-cache" })));
+$("example-demo").addEventListener("click", () =>
+  loadExample("machinability_demo.step", fetch("machinability_demo.step", { cache: "no-cache" })),
+);
 
 $("fix-all").addEventListener("click", () => applyFix({}));
 

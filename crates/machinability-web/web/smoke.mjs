@@ -17,7 +17,7 @@ import { close, connect, findChrome, launch, sleep } from "./chrome.mjs";
 import { checkBoxes } from "./smoke-boxes.mjs";
 import { checkCard } from "./smoke-card.mjs";
 import { checkCardFix, checkNoFixOffered } from "./smoke-fix.mjs";
-import { checkIntro } from "./smoke-intro.mjs";
+import { checkDemo, checkIntro } from "./smoke-intro.mjs";
 import { checkKey, expectFileName } from "./smoke-key.mjs";
 import { checkLayout, checkList, checkScoreTable } from "./smoke-list.mjs";
 import { checkNoWebGL, checkView } from "./smoke-view.mjs";
@@ -307,6 +307,8 @@ async function main() {
     assert.match(bs.setups, /Read \d+ faces \(.*\d+ other/, "the freeform faces are read");
     assert.ok(bs.triangles > 100, `the 3D view drew the B-spline part: ${JSON.stringify(bs)}`);
     assert.equal(bs.glError, 0, "no WebGL error on the B-spline part");
+    // The demo part button (CamCraftLabs#267), still on the six sides of expected.json.
+    const demo = await checkDemo({ evaluate, until, shown, want: expectedRules(expected, "machinability_demo") });
     assert.equal(await pickDirections("top"), "top");
     await checkScoreTable(api, evaluate, until, { nodeId, file: join(DATA, "parts", "odd_hole.step") });
 
@@ -329,8 +331,7 @@ async function main() {
     // The 4 equal corners are one card (CamCraftLabs#263) whose button fixes all of them.
     assert.ok(offered.fixShown && offered.buttons >= 1, `Apply fix is offered: ${JSON.stringify(offered)}`);
     assert.deepEqual(offered.cards, [4], `the 4 corners are one card: ${JSON.stringify(offered)}`);
-    // The card's own button, refused and tried again in the card (CamCraftLabs#334); then the part again.
-    const inCard = await checkCardFix(evaluate, until);
+    const inCard = await checkCardFix(evaluate, until); // the card's own button, refused, then retried (#334)
     await api.send("DOM.setFileInputFiles", { nodeId, files: [join(DATA, "parts", "sharp_corner.step")] });
     await until((s) => /^sharp_corner\.step: /.test(s) || s.startsWith("Cannot check"), "the sharp-corner part again");
     await evaluate(`document.getElementById("fix-all").click()`);
@@ -376,7 +377,7 @@ async function main() {
     console.log(`${keyed}; file name under the chooser after a drop, a choice, the example and a fix`);
     console.log(`drops (target part: findings): ${drops.join("; ")}; not-STEP drop: message; same file chosen twice: checked twice`);
     console.log(intro);
-    console.log(`browser: headless; ${bsDone}; ${bs.score}; view: ${bs.triangles} triangles`);
+    console.log(`browser: headless; ${bsDone}; ${bs.score}; view: ${bs.triangles} triangles; ${demo}`);
     console.log(`browser: headless; ${plate}; the corner card marks ${groupFaces} faces, one place ${placeFaces}`);
     console.log(`Apply fix: ${fixed} ${after.score}; download ${after.download}\n${inCard}`);
     console.log(`envelope: 3 bars, tight axis ${env.tight.join(", ")} in the costly colour, MACH-NEAR-TRAVEL card shown; 3D Envelope box: ${env.tightLabel[0]}`);
