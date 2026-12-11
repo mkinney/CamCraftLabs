@@ -80,6 +80,49 @@ fn every_material_has_a_coolant_need_with_a_source() {
 }
 
 #[test]
+fn the_materials_of_289_get_the_need_of_their_source() {
+    // CamCraftLabs#289 materials, from MH 28e pp. 387-388, 598, 600, 1115-1118, 1126-1127
+    let need = |id: &str| material::lookup(id).expect(id).1.coolant.clone();
+    for id in ["aluminum-6063", "aluminum-2024", "aluminum-cast-a356"] {
+        let n = need(id);
+        assert_eq!((n.need, n.tool_life_only), (Coolant::Mist, false), "{id}");
+    }
+    for id in [
+        "bronze-c932",
+        "copper-c110",
+        "tool-steel-o1",
+        "tool-steel-a2",
+    ] {
+        let n = need(id);
+        assert_eq!((n.need, n.tool_life_only), (Coolant::Mist, true), "{id}");
+    }
+    // cast iron is ordinarily machined dry; the wood pages name no cutting fluid
+    for id in ["cast-iron-gray", "softwood", "plywood", "mdf", "hardwood"] {
+        assert_eq!(need(id).need, Coolant::Dry, "{id}");
+        let s = with(id, Coolant::Dry);
+        assert!(
+            coolant_findings("parts/deep_hole.brep.json", &s).is_empty(),
+            "{id}"
+        );
+    }
+    for id in [
+        "hdpe-uhmw",
+        "acrylic",
+        "abs",
+        "pvc",
+        "g10-fr4",
+        "phenolic",
+        "carbon-fibre",
+    ] {
+        assert_eq!(need(id).need, Coolant::Air, "{id}");
+    }
+    // a dry machine on G10 gets the costly finding with its page
+    let f = coolant_findings("parts/deep_hole.brep.json", &with("g10-fr4", Coolant::Dry));
+    assert_eq!(f.len(), 1);
+    assert_eq!(f[0].severity, Severity::Costly);
+}
+
+#[test]
 fn stainless_on_a_mist_machine_is_costly_and_lists_the_deep_hole() {
     let f = coolant_findings(
         "parts/deep_hole.brep.json",

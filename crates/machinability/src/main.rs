@@ -6,8 +6,8 @@ use machinability::fix::{Pick, SHARP_CORNER};
 use machinability::settings::{length, parse_directions, parse_thread, size};
 use machinability::table::Paint;
 use machinability::{
-    Settings, analyze_file, analyze_with_brep, apply, finish, fix, machines, mcp, page, render,
-    textout,
+    Settings, analyze_file, analyze_with_brep, apply, finish, fix, machines, material_list, mcp,
+    page, render, textout,
 };
 use std::io::IsTerminal;
 use std::process::ExitCode;
@@ -17,7 +17,7 @@ const USAGE: &str = "usage:
                         [--directions top|6|4axis|4axis-b|4axis-reclamp|3+2|+z,-x,..]
                         [--tool-min-radius MM] [--stock X,Y,Z] [--travel X,Y,Z | --machine ID]
                         [--workholding-height MM] [--tool-length MM] (Z room; default each 100 or a quarter of Z travel, the less)
-                        [--material aluminum-6061|stainless-304|titanium-6al4v|..] [--thread SPEC:DEPTH[:HOLE_DEPTH]]..
+                        [--material ID (machinability materials)] [--thread SPEC:DEPTH[:HOLE_DEPTH]]..
                         [--coolant flood|mist|air|none]  the machine's coolant (default flood)
                         [--finish standard|6.3|3.2|1.6|0.8|0.4|0.2|RAum|RAuin] (required finish Ra, default
                         standard = 3.2 um / 125 uin; `machinability finishes` says what each means)
@@ -38,7 +38,37 @@ const USAGE: &str = "usage:
   machinability machines [WORDS..] [--format text|json]
                         the machines that --machine takes, with their X, Y, Z travel; WORDS filter them
                         (\"770\" lists the Tormach 770s); --machine takes an id or words that match one machine
-  machinability mcp          MCP server on stdin and stdout (tools analyze_part, render_findings, apply_fix, list_machines)";
+  machinability materials [WORDS..] [--format text|json]
+                        the materials that --material takes, by group, each group from the easiest to
+                        the hardest to cut; WORDS filter them (\"crs\" finds cold-rolled 1018, \"delrin\" acetal)
+  machinability mcp          MCP server on stdin and stdout (tools analyze_part, render_findings, apply_fix,
+                        list_machines, list_materials)";
+
+/// `machinability materials [WORDS..] [--format text|json]` (CamCraftLabs#289).
+fn run_materials(args: &[String]) -> Result<(), String> {
+    let (mut query, mut format) = (Vec::new(), "text".to_string());
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "--format" => format = it.next().cloned().ok_or("--format needs a value")?,
+            f if f.starts_with("--") => return Err(format!("unknown argument {f}\n{USAGE}")),
+            w => query.push(w.to_string()),
+        }
+    }
+    let list = material_list::search(&query.join(" "))?;
+    match format.as_str() {
+        "json" => println!(
+            "{}",
+            serde_json::to_string_pretty(&list).map_err(|e| e.to_string())?
+        ),
+        "text" if list.is_empty() => {
+            return Err(format!("no material matches '{}'", query.join(" ")));
+        }
+        "text" => print!("{}", material_list::text(&list)),
+        other => return Err(format!("unknown format {other}")),
+    }
+    Ok(())
+}
 
 /// `machinability machines [WORDS..] [--format text|json]`.
 fn run_machines(args: &[String]) -> Result<(), String> {
@@ -259,6 +289,7 @@ fn run(args: &[String]) -> Result<(), String> {
         Some("mcp") => mcp::serve(std::io::stdin().lock(), std::io::stdout().lock()),
         Some("fix") => run_fix(&args[1..]),
         Some("machines") => run_machines(&args[1..]),
+        Some("materials") => run_materials(&args[1..]),
         Some("finishes") => run_finishes(&args[1..]),
         Some("--help" | "-h" | "help") => {
             println!("{USAGE}\n\n{}", finish::help()?);
