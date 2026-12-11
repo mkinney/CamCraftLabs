@@ -65,8 +65,8 @@ and record-set.sh).
 
 ### Step by step
 
-1. Pick a waiting PR - OPEN, and not sent back (a `needs-rework` PR waits
-   for its writer, not the maintainer) - whose posted program of
+1. Pick a waiting PR - OPEN, not a draft, and not sent back (a draft or a
+   `needs-rework` PR waits for its writer, not the maintainer) - whose posted program of
    `3d/rough-finish` or `3d/rest` changes at the head. Both card items must
    work on one card, and `tests/real_run.rs` `accept` holds every committed
    card to both: the cl-check entry ran (a cl-check case whose posted
@@ -155,10 +155,17 @@ The pick rule above came out of it:
   catalog changes reach `3d/rest`, `3d/rough-finish` and
   `multiaxis/indexed` and that was neither recorded nor probed - is
   `needs-rework` with an evidence-backed blocker, and the merger's answer
-  of 2026-12-11 keeps it there: it waits for its writer, not the maintainer,
-  so it is not part of this set. (The second pass below found two older PRs
-  that also commit regenerated programs for those families; both were
-  probed.)
+  of 2026-12-11
+  (<https://github.com/NeoTech/Camcraft/pull/6510#issuecomment-7607160102>)
+  kept it there: at the time of this record it waited for its writer, not
+  the maintainer, so it was not part of this set. **Since then:** later on
+  2026-12-11 its writer's fix `d0d55be` got a clean review, and the label
+  went from `needs-rework` to `clean-head`
+  (<https://github.com/NeoTech/Camcraft/pull/6510#issuecomment-7612569925>).
+  So #6510 is now a waiting PR under the pick rule. It has been neither
+  recorded nor probed, and it is the first candidate for the next run.
+  (The second pass below found two older PRs that also commit regenerated
+  programs for those families; both were probed.)
 
 A PR can also change a posted program through code alone, without touching
 a catalog file; the collected outputs show that too, so a file list alone
