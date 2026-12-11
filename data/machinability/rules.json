@@ -201,6 +201,20 @@
         { "fix": "Use shorter tools or shorter holders for the Z room.", "trade_off": "Less reach into deep features." }
       ]
     },
+    "MACH-EDGE-ROUND": {
+      "severity": "costly",
+      "title": "Outside edge round or chamfer",
+      "why": "An outside edge that is rounded or chamfered is cut in one pass along the edge when a stock tool has its shape: a corner-rounding end mill of that radius, or a chamfer tool of that angle. Any other radius or angle has no such tool, so the edge is finished in 3D, a ball or bull-nose end mill stepping across it in many small passes, or the part is tilted to the angle; that takes far longer.",
+      "source": "Machinery's Handbook (29th ed., Industrial Press, 2012): American National Standard form relieved corner rounding cutters with Weldon shanks (ANSI/ASME B94.19), and single- and double-angle milling cutters by included angle; Little Machine Shop, Catalog 33 (Early 2021): corner rounding end mills 1/16, 1/8 and 1/4 in, 90 degree drill-mills for chamfering edges, 60 degree centre drills, and 82 degree countersinks for deburring; Smith, CNC Machining Technology, Vol. III: Part Programming (Springer-Verlag, 1993), ch. 5: 3-dimensional surfaces line-milled with ball-ended cutters, the tool path judged by its scallop width and height; Xometry, Design Guide: CNC Machining, part complexity: contoured surfaces cut in minimal cuts with small tools take longer and cost more",
+      "source_checked": true,
+      "pages": ["812, 814", "18, 20", "313", "11"],
+      "suggestions": [
+        { "fix": "Change the radius to a stock corner-rounding size (1/16, 3/32, 1/8, 5/32, 3/16, 1/4, 5/16, 3/8, 7/16 or 1/2 in), or the chamfer to a stock chamfer-tool angle (60, 82 or 90 degrees included; 45 degrees on the part is a 90 degree tool).", "trade_off": "The edge changes a little; check the drawing and the mating parts." },
+        { "fix": "Change the round to a chamfer, cut by a chamfer mill in one pass.", "trade_off": "Two small edges instead of a smooth blend; a different look and feel." },
+        { "fix": "If the round is only cosmetic, drop it from the model and break the edge by hand (deburr), or mark the drawing 'break sharp edges'.", "trade_off": "Hand work on each part; the edge is not a controlled shape." },
+        { "fix": "Accept 3D finishing with a ball or bull-nose end mill, with the passes the finding names.", "trade_off": "A longer cycle and a scalloped surface; a finer scallop needs more passes." }
+      ]
+    },
     "MACH-ODD-ANGLE": {
       "severity": "costly",
       "title": "Face or hole at an odd angle",

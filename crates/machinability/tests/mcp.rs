@@ -84,6 +84,8 @@ fn analyze_part_shows_the_small_feature_and_thin_tube_findings() {
     for (part, rule, n) in [
         ("small_features", "MACH-SMALL-FEATURE", 3),
         ("thin_tube", "MACH-THIN-CYL-WALL", 1),
+        // CamCraftLabs#291: the 1/8 in round, the 7 mm round and the 45 degree chamfer
+        ("edge_round", "MACH-EDGE-ROUND", 3),
     ] {
         let path = data(&format!("parts/{part}.brep.json"));
         let r = call(json!({"jsonrpc":"2.0","id":8,"method":"tools/call",

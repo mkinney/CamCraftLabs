@@ -17,7 +17,8 @@ from plugin_ci import contains, first_json, install_zip  # noqa: E402
 # `inspect.measure`). A step's params may name a finding row of an earlier step's rating,
 # {"$row": {"step": k, "rule": "MACH-SHARP-CORNER"}}: the first finding of that rule in the
 # reply of step k (from 1), as the panel's row id; with "near": [x, y, z], the finding of that
-# rule whose point `at` is nearest; with "in": "rating", from the rating a fix replied with.
+# rule whose point `at` is nearest; with "in": "rating", from the rating a fix replied with;
+# with "kind": "group" or "rule", the list's group or rule row of that rule (CamCraftLabs#309).
 # A step's "fillets": n counts the fillet rows of its `document.inspect` timeline.
 
 
@@ -34,6 +35,13 @@ def row_of(ref, results):
     if len(results) < k:
         return None
     reply = step_result(results[k - 1])
+    kind = ref.get("kind")
+    if kind in ("group", "rule"):
+        # The list's group or rule row (CamCraftLabs#309), from the reply's `groups`.
+        for g in reply.get("groups", []):
+            if rule is None or g.get("rule_id") == rule:
+                return g["row" if kind == "group" else "rule_row"]
+        raise ValueError(f"step {k} has no {kind} row of {rule}")
     findings = [f for f in (reply.get(ref["in"], {}) if "in" in ref else reply).get("findings", [])
                 if rule is None or f.get("rule_id") == rule]
     if near is not None:

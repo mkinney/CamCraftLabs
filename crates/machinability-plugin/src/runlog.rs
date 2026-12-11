@@ -1,0 +1,122 @@
+//! The plugin's own run log (CamCraftLabs#309): one line per run, the last [`KEEP`], shown in the
+//! panel's Log tab and saved to a file in the work folder for a bug report. Each line has the
+//! time, the entry, the design, the faces, the memory used against the limit, the time taken and
+//! the result or the error in plain words. The memory lines leave SolidCraft's Messages: they are
+//! written there only with the **Debug** setting.
+//! SolidCraft 0.60.2 publishes a run's settings and files only when the run ends well, and throws
+//! them away when it stops the run (`docs/plugin-runtime.md`, `docs/plugins.md` "Per-user
+//! settings"), so a run that SolidCraft stops leaves no line and no start marker: the log can
+//! hold only the runs that ended.
+//! Provenance: our own format and our own day-count to calendar-date arithmetic (Gregorian).
+
+use serde_json::Value;
+
+/// The lines the log keeps.
+pub const KEEP: usize = 50;
+/// The longest line, in bytes.
+pub const LINE_BYTES: usize = 300;
+/// The work-folder file **Save log** writes.
+pub const LOG_FILE: &str = "machinability-log.txt";
+
+/// One finished run.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Run {
+    /// Seconds since 1970 (UTC) when the run started; 0 when SolidCraft gave no clock.
+    pub started: u64,
+    pub seconds: u64,
+    pub entry: String,
+    pub design: String,
+    pub faces: Option<u64>,
+    pub memory_bytes: u64,
+    pub memory_limit_bytes: u64,
+    pub result: String,
+}
+
+/// `YYYY-MM-DD HH:MM:SS UTC` of seconds since 1970.
+pub fn utc(secs: u64) -> String {
+    let days = (secs / 86_400) as i64;
+    let rest = secs % 86_400;
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = yoe + era * 400 + i64::from(m <= 2);
+    format!(
+        "{y:04}-{m:02}-{d:02} {:02}:{:02}:{:02} UTC",
+        rest / 3600,
+        rest % 3600 / 60,
+        rest % 60
+    )
+}
+
+/// The log line of a run.
+pub fn line(r: &Run) -> String {
+    let when = if r.started == 0 {
+        "(no clock)".to_string()
+    } else {
+        utc(r.started)
+    };
+    let faces = r.faces.map(|f| format!(", {f} faces")).unwrap_or_default();
+    let mib = |b: u64| b.div_ceil(1 << 20);
+    let text = format!(
+        "{when} {} on {}{faces}, {} of {} MiB, {} s: {}",
+        r.entry,
+        if r.design.is_empty() {
+            "the design"
+        } else {
+            &r.design
+        },
+        mib(r.memory_bytes),
+        mib(r.memory_limit_bytes),
+        r.seconds,
+        r.result
+    );
+    crate::fix::clip(&text, LINE_BYTES)
+}
+
+/// The stored log (user storage `log`: a list of lines, oldest first).
+pub fn lines(stored: Option<&Value>) -> Vec<String> {
+    stored
+        .and_then(Value::as_array)
+        .map(|a| {
+            a.iter()
+                .filter_map(Value::as_str)
+                .map(String::from)
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// The log with `line` added, the oldest lines dropped beyond [`KEEP`].
+pub fn push(mut log: Vec<String>, line: String) -> Vec<String> {
+    log.push(line);
+    let extra = log.len().saturating_sub(KEEP);
+    log.drain(..extra);
+    log
+}
+
+/// The panel rows of the Log tab, newest first.
+pub fn rows(log: &[String]) -> Vec<(String, crate::report::Cell)> {
+    let newest: Vec<String> = log.iter().rev().cloned().collect();
+    if newest.is_empty() {
+        return crate::panel::text_rows("log", &["No runs yet.".to_string()]);
+    }
+    crate::panel::text_rows("log", &newest)
+}
+
+/// The text of the log file: every line, oldest first, for a bug report.
+pub fn file_text(log: &[String], version: &str) -> String {
+    let mut t = format!(
+        "machinability plugin {version}: the last {} runs\n",
+        log.len()
+    );
+    for l in log {
+        t.push_str(l);
+        t.push('\n');
+    }
+    t
+}
