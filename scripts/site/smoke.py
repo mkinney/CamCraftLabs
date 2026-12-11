@@ -8,11 +8,15 @@ BASE_URL is the public address of the labs folder. For each ITEM ("index" or a t
 script asks `curl` for each file that the item deploys and for the folder page. Each answer must be
 HTTP 200 with the content type of the file: `application/wasm` for `.wasm`, and so on. A `.wasm`
 must also be byte for byte the built file (CamCraftLabs#328: a page must never run an older checker
-than its own). One bad answer fails the run (exit 1), and every bad answer is listed. Exit 2: bad
-arguments.
+than its own). A page (a folder or an `.html` file) must be byte for byte the built page, so it names
+the CSS, JS and WebAssembly of this build by their content hash, and its `Cache-Control` must make a
+browser ask again soon: `no-cache`, `no-store` or `max-age` of at most MAX_PAGE_AGE seconds
+(CamCraftLabs#329: then the next visit after a deploy gets the new page without a hard reload). One
+bad answer fails the run (exit 1), and every bad answer is listed. Exit 2: bad arguments.
 """
 
 import hashlib
+import re
 import subprocess
 import tempfile
 import sys
@@ -39,6 +43,41 @@ def files_of(site: Path, item: str) -> list[str]:
     return [f"{item}/", *paths]
 
 
+MAX_PAGE_AGE = 300  # "a few minutes" (CamCraftLabs#329)
+MAX_AGE = re.compile(r"\bmax-age\s*=\s*(\d+)")
+
+
+def is_page(path: str) -> bool:
+    return path == "" or path.endswith("/") or path.endswith(".html")
+
+
+def built_file(site: Path, path: str) -> Path:
+    """The built file of a site path; a folder page is its index.html."""
+    return site / path / "index.html" if path == "" or path.endswith("/") else site / path
+
+
+def short_cache(cache_control: str) -> bool:
+    """True when a page with this Cache-Control header is asked for again within MAX_PAGE_AGE."""
+    cc = cache_control.lower()
+    if "no-cache" in cc or "no-store" in cc:
+        return True
+    m = MAX_AGE.search(cc)
+    return bool(m) and int(m.group(1)) <= MAX_PAGE_AGE
+
+
+def header(head: Path, name: str) -> str:
+    """The value of a response header in curl's header dump (the last response, after redirects)."""
+    value = ""
+    if head.is_file():
+        for line in head.read_text(encoding="latin-1").splitlines():
+            if line.startswith("HTTP/"):
+                value = ""
+            key, sep, val = line.partition(":")
+            if sep and key.strip().lower() == name:
+                value = val.strip()
+    return value
+
+
 def expected(path: str):
     if path == "" or path.endswith("/"):
         return HTML
@@ -51,13 +90,13 @@ def seconds_for(size: int) -> int:
     return 60 + size // 1_000_000
 
 
-def fetch(url: str, out: str = "/dev/null", seconds: int = 60) -> tuple[str, str]:
-    """(status, content type) from curl, the body written to OUT; ("000", "") when curl fails.
-    The request asks every cache on the way for a fresh answer."""
+def fetch(url: str, out: str = "/dev/null", seconds: int = 60, head: str = "/dev/null") -> tuple[str, str]:
+    """(status, content type) from curl, the body written to OUT and the headers to HEAD; ("000", "")
+    when curl fails. The request asks every cache on the way for a fresh answer."""
     r = subprocess.run(
         [
             "curl", "-sS", "--max-time", str(seconds), "--retry", "2", "--retry-delay", "3",
-            "-H", "Cache-Control: no-cache", "-o", out, "-w", "%{http_code} %{content_type}",
+            "-H", "Cache-Control: no-cache", "-o", out, "-D", head, "-w", "%{http_code} %{content_type}",
             "--url", url,
         ],
         capture_output=True,
@@ -76,14 +115,17 @@ def check(base: str, site: Path, items: list[str]) -> list[str]:
     base = base.rstrip("/") + "/"
     with tempfile.TemporaryDirectory() as tmp:
         body = Path(tmp) / "body"
+        head = Path(tmp) / "head"
         for item in items:
             for path in files_of(site, item):
                 url = base + quote(path)
-                wasm = path.endswith(".wasm")
+                page = is_page(path)
+                compare = page or path.endswith(".wasm")
                 body.unlink(missing_ok=True)
-                local = site / path
+                head.unlink(missing_ok=True)
+                local = built_file(site, path)
                 seconds = seconds_for(local.stat().st_size if local.is_file() else 0)
-                status, ctype = fetch(url, str(body) if wasm else "/dev/null", seconds)
+                status, ctype = fetch(url, str(body) if compare else "/dev/null", seconds, str(head))
                 want = expected(path)
                 ok = status == "200"
                 if ok and want:
@@ -91,9 +133,16 @@ def check(base: str, site: Path, items: list[str]) -> list[str]:
                     ok = ctype.split(";")[0].strip().lower() in wants
                 if not ok:
                     bad.append(f"{url}: HTTP {status}, content type '{ctype}', want 200 and {want or 'any'}")
-                elif wasm and not (body.is_file() and sha256(body) == sha256(site / path)):
+                elif compare and not (body.is_file() and sha256(body) == sha256(local)):
                     ok = False
                     bad.append(f"{url}: the server's file is not the built file (an older build?)")
+                elif page and not short_cache(header(head, "cache-control")):
+                    ok = False
+                    cc = header(head, "cache-control") or "none"
+                    bad.append(
+                        f"{url}: Cache-Control '{cc}': a page must be sent with no-cache or a max-age of at "
+                        f"most {MAX_PAGE_AGE} s (the .htaccess of the index item; CamCraftLabs#329)"
+                    )
                 print(f"{'ok  ' if ok else 'FAIL'} {status} {ctype or '-'} {url}")
     return bad
 

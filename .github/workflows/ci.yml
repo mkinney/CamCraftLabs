@@ -137,6 +137,10 @@ jobs:
           node-version: "22"
       - name: Test the built formulas-web page (the module through the page's glue; no upload, no suggested value)
         run: node crates/formulas-web/web/test.mjs target/site/formulas-web
+      # CamCraftLabs#329: the deployed form of the page, every CSS, JS and wasm link with its content
+      # hash, still loads, and its Auto / Light / Dark toggle switches the colours.
+      - name: The site's machinability page with versioned links, light and dark theme in headless Chrome
+        run: node crates/machinability-web/web/theme-test.mjs target/site/machinability
       - uses: actions/upload-artifact@v4
         with:
           name: labs-site
