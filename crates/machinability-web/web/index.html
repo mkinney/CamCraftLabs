@@ -153,11 +153,27 @@ Coming: thread and hole data taken from the design instead of typed in.
 <button id="show-envelope" type="button" aria-pressed="true" hidden>Envelope</button>
 <button id="show-stock" type="button" aria-pressed="true" hidden>Stock</button>
 </div>
-<div class="stage">
-<canvas id="view" aria-label="3D view of the part; marked faces are coloured by the worst shown finding on them"></canvas>
+<div id="stage" class="stage">
+<canvas id="view" aria-label="3D view of the part with its edges; marked faces are coloured by the worst shown finding on them"></canvas>
 <div id="box-labels" class="box-labels" aria-hidden="true"></div>
+<div id="viewbar" class="viewbar" role="toolbar" aria-label="3D view">
+<button type="button" data-toggle="edges" title="The edges of the part's faces">Edges</button>
+<span class="group" role="group" aria-label="Faces without a finding">
+<button type="button" data-others="solid" title="Other faces shaded grey">Solid</button>
+<button type="button" data-others="see-through" title="Other faces see-through">See-through</button>
+<button type="button" data-others="hidden" title="Other faces not drawn: the edges only (wireframe)">Hidden</button>
+</span>
+<button type="button" data-toggle="colours" title="The colours of the shown findings; the chosen finding stays yellow">Finding colours</button>
+<span class="group" role="group" aria-label="Standard views; click again or Shift-click for the back side">
+<button type="button" data-view="iso" title="Iso; again or Shift: from the back">Iso</button>
+<button type="button" data-view="top" title="Top; again or Shift: Bottom">Top</button>
+<button type="button" data-view="front" title="Front; again or Shift: Back">Front</button>
+<button type="button" data-view="right" title="Right; again or Shift: Left">Right</button>
+</span>
+<button type="button" data-fit title="The whole part in the view">Fit all</button>
 </div>
-<p class="hint"><span class="sw selected"></span> faces of the chosen finding. A kind that is off hides its findings and its colours. Faces without a colour are see-through. Drag to turn, wheel to zoom, double-click to reset. Envelope: the machine travel around the part, Stock: the stock size (when you give them); an axis the part is longer on, as it lies in the file, is in <span class="sw will_fail"></span> the colour of "cannot be made as designed", and an envelope axis the part uses more than 70 % of (MACH-NEAR-TRAVEL) is in <span class="sw costly"></span> the costly colour, with its share.</p>
+</div>
+<p class="hint"><span class="sw selected"></span> faces of the chosen finding; choosing a finding turns the view to it and zooms in, Fit all goes back. A kind that is off hides its findings and its colours. Drag to turn, wheel to zoom, double-click to reset. Envelope: the machine travel around the part, Stock: the stock size (when you give them); an axis the part is longer on, as it lies in the file, is in <span class="sw will_fail"></span> the colour of "cannot be made as designed", and an envelope axis the part uses more than 70 % of (MACH-NEAR-TRAVEL) is in <span class="sw costly"></span> the costly colour, with its share.</p>
 </section>
 
 <section id="list" class="list">
