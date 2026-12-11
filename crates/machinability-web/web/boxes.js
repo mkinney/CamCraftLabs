@@ -11,10 +11,10 @@
 
 export const AXES = ["X", "Y", "Z"];
 export const NAMES = { envelope: "Envelope", stock: "Stock" };
-// Colours of the box lines: "cannot be made as designed" and the chosen finding (view.js COLOURS).
+// Colours of the box lines: "cannot be made as designed" and the chosen finding (palette.js COLOURS).
 const OVER = [0.835, 0.369, 0.0];
 const CHOSEN = [0.941, 0.894, 0.259];
-// The costly colour (view.js COLOURS, envelope.js COSTLY): an axis MACH-NEAR-TRAVEL marks as tight.
+// The costly colour (palette.js COLOURS, envelope.js COSTLY): an axis MACH-NEAR-TRAVEL marks as tight.
 export const TIGHT = [0.902, 0.624, 0.0];
 
 // 13.25, 7.5, 14: at most 2 decimals, no trailing zeros.

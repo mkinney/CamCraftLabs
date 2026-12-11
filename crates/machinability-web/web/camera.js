@@ -87,17 +87,18 @@ export const VIEWS = {
   ],
 };
 
-// The box of the vertices of the given faces (all faces when `ids` is null): {centre, size}, size
-// being the box diagonal; null when no vertex.
+// The box of the triangle corners of the given faces (all faces when `ids` is null): {centre,
+// size}, size being the box diagonal; null when no triangle. Like outward() and the view, it reads
+// only the points that a triangle uses.
 export function bounds(faces, ids = null) {
   const lo = [Infinity, Infinity, Infinity];
   const hi = [-Infinity, -Infinity, -Infinity];
   for (const f of faces) {
     if (ids && !ids.has(f.id)) continue;
-    for (let i = 0; i + 2 < f.p.length; i += 3)
+    for (const v of f.t)
       for (let k = 0; k < 3; k++) {
-        lo[k] = Math.min(lo[k], f.p[i + k]);
-        hi[k] = Math.max(hi[k], f.p[i + k]);
+        lo[k] = Math.min(lo[k], f.p[v * 3 + k]);
+        hi[k] = Math.max(hi[k], f.p[v * 3 + k]);
       }
   }
   if (!(lo[0] <= hi[0])) return null;

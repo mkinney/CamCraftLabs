@@ -7,6 +7,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { FLOOR_BASE, FLOOR_MARKED } from "./palette.js";
 
 const css = readFileSync(new URL("./style.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 
@@ -93,4 +94,31 @@ test("the part's edges keep 3:1 on the view and on Solid faces in both themes (C
     const onFace = ratio(rgb(v["--view-edge-solid"]), rgb(v["--view-face"]));
     assert.ok(onFace >= 3, `${name}: --view-edge-solid on --view-face ${onFace.toFixed(2)}`);
   }
+});
+
+// A colour shaded by the view (view.js: the colour times the light, floor to 1).
+const shade = (c, f) => c.map((x) => Math.round(x * f));
+
+test("the dark edges keep 3:1 on the shaded faces: grey Solid faces and the coloured finding faces", () => {
+  for (const [name, v] of Object.entries(sets())) {
+    if (name === "rest") continue;
+    const edge = rgb(v["--view-edge-solid"]);
+    // Solid grey faces turned away from the light are shaded to FLOOR_BASE.
+    for (const f of [FLOOR_BASE, 1]) {
+      const r = ratio(edge, shade(rgb(v["--view-face"]), f));
+      assert.ok(r >= 3, `${name}: --view-edge-solid on --view-face shaded ${f}: ${r.toFixed(2)}`);
+    }
+    // The edges of a coloured face are dark in every mode (view.js edgeMarks), on the colour of
+    // each kind and on the chosen yellow, shaded down to FLOOR_MARKED.
+    for (const k of ["--sev-unsafe", "--sev-will-fail", "--sev-costly", "--sev-note", "--sev-chosen"]) {
+      assert.match(v[k] ?? "", /^#[0-9a-f]{6}$/i, `${name}: ${k} is #rrggbb`);
+      for (const f of [FLOOR_MARKED, 1]) {
+        const r = ratio(edge, shade(rgb(v[k]), f));
+        assert.ok(r >= 3, `${name}: --view-edge-solid on ${k} shaded ${f}: ${r.toFixed(2)}`);
+      }
+    }
+  }
+  // The light edges would not do on the chosen yellow: the reason the edges of coloured faces are dark.
+  const { light } = sets();
+  assert.ok(ratio(rgb(light["--view-edge"]), shade(rgb(light["--sev-chosen"]), FLOOR_MARKED)) < 3);
 });
