@@ -92,7 +92,13 @@ fn the_workflow_tests_before_it_publishes() {
     // tools (wasm-tools for the plugin's package.sh), package from the tag,
     // plugin test on the zip's own files with every entry covered, then
     // SolidCraft's own check of the zip.
-    let merged = at("merge-base --is-ancestor");
+    // First of all: the tagged commit is on this repository's main, and the
+    // source is always CamCraftLabs, whatever source.toml says
+    // (CamCraftLabs#376; release/test_release_guard.py runs these steps).
+    let on_main = at("git merge-base --is-ancestor \"$SHA\" refs/remotes/origin/main");
+    let source = at("source.toml");
+    let source_repo = at("repository: mkinney/CamCraftLabs\n");
+    let merged = at("git -C src merge-base --is-ancestor");
     let newer = at("plugin-release newer --tag");
     let tools = at("sh ci/install-tools.sh");
     let build = at("build-package.sh");
@@ -100,7 +106,19 @@ fn the_workflow_tests_before_it_publishes() {
     let unzip = at("unzip -q \"dist/zip/$ASSET\" -d \"$shipped\"");
     let test = at("solidcraft-cli plugin test \"$shipped\" --require-cases");
     let check = at("solidcraft-cli plugin check");
-    let order = [merged, newer, tools, build, pack, unzip, test, check];
+    let order = [
+        on_main,
+        source,
+        source_repo,
+        merged,
+        newer,
+        tools,
+        build,
+        pack,
+        unzip,
+        test,
+        check,
+    ];
     assert!(order.windows(2).all(|w| w[0] < w[1]), "{order:?}");
     assert!(!wf.contains("plugin test \"$RUNNER_TEMP/package\""));
     // Release job: only on a pushed tag, after the build job. The tested zip
@@ -111,6 +129,7 @@ fn the_workflow_tests_before_it_publishes() {
     let rel = &wf[job..];
     assert!(rel.contains("if: github.event_name == 'push'"));
     assert!(rel.contains("needs: build"));
+    assert!(rel.contains("\n    environment: release\n"));
     let at_rel = |needle: &str| {
         rel.find(needle)
             .unwrap_or_else(|| panic!("release job lost `{needle}`"))
