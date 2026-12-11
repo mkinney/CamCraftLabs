@@ -266,6 +266,21 @@
         { "fix": "Keep the material and plan for it: rigid setups, short tools, coolant, and the slower speeds of its group.", "trade_off": "Longer cycle and more tool wear." }
       ]
     },
+    "MACH-COOLANT": {
+      "severity": "costly",
+      "title": "Material wants more coolant than the machine has",
+      "why": "Coolant carries the heat and the chips out of the cut. Some materials need it: stainless steel, titanium and nickel alloys keep the heat at the cutting edge and work-harden, and aluminium can weld to the tool (built-up edge). Deep holes and deep pockets suffer first, because the chips must travel out of them; chips that stay are cut again and wear the tool. The finding compares the coolant of the work material (materials.json, each with its source) with the machine's coolant setting, and lists the holes deeper than 3 x D and the pockets deeper than 2 x the tool diameter.",
+      "source": "Machinery's Handbook (28th ed., Industrial Press, 2008): machining plastics, and cutting fluids for different materials and operations, with the table Cutting Fluids Recommended for Machining Operations; Sandvik Coromant, Modern Metal Cutting: A Practical Handbook (Sandviken, 1994): heat-resistant alloys, titanium and aluminium, and cutting fluid in milling",
+      "source_checked": true,
+      "pages": ["598, 600, 1115-1117", "II-33, II-34, II-35, II-36, X-140, X-141, X-142"],
+      "suggestions": [
+        { "fix": "Add mist or flood coolant to the machine (a mist kit or a flood kit with a pump and a tank), and give it here as the machine's coolant.", "trade_off": "Cost of the kit; a flood machine needs an enclosure, and the coolant must be kept clean." },
+        { "fix": "Peck drill the deep holes and clear the chips from the deep pockets (air blast or retracts), so that no chip is cut twice.", "trade_off": "Longer cycle; an air blast throws chips around the machine." },
+        { "fix": "Cut slower (lower speed and a lighter cut), so that less heat is made at the edge.", "trade_off": "Longer cycle and a higher cost for each part." },
+        { "fix": "Use coated carbide tools made for dry cutting of this material.", "trade_off": "Dearer tools; the coating does not carry the chips out of a deep hole." },
+        { "fix": "Choose a material that cuts well with the coolant the machine has (for example aluminium or free-cutting brass instead of stainless steel on a dry machine).", "trade_off": "Strength, corrosion or weight of the part change." }
+      ]
+    },
     "MACH-THREAD": {
       "severity": "costly",
       "title": "Thread that is hard to make",

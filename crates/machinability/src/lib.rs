@@ -11,6 +11,7 @@ pub mod brep;
 pub mod bvh;
 pub mod card;
 pub mod closeup;
+pub mod coolant;
 pub mod corners;
 pub mod cyl;
 pub mod edgegeo;
