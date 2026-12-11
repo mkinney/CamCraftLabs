@@ -4,7 +4,7 @@ A static site, built from this repository, so that the maintainers can try each 
 
 ## Build
 
-You need Rust with the target `wasm32-unknown-unknown`, the `wasm-bindgen` program of the version that `crates/machinability-sc/Cargo.toml` pins (for the machinability page's SolidCraft design reader, CamCraftLabs#255: `cargo install wasm-bindgen-cli --version 0.2.130 --locked`), Python 3.11 or newer, and the GitHub CLI `gh` logged in (it reads the issues and merged pull requests of this repository).
+You need Rust with the target `wasm32-unknown-unknown`, Python 3.11 or newer, and the GitHub CLI `gh` logged in (it reads the issues and merged pull requests of this repository).
 
 ```sh
 scripts/site/build.sh target/site       # builds, then checks the output

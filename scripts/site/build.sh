@@ -35,4 +35,8 @@ python3 -I support/build_page.py --site "$out/support" --commit "$commit"
 cargo build -p machinability --release --locked
 python3 -I "$here/machinability_examples.py" --out "$out/machinability/examples" \
   --cli "$root/target/release/machinability" --commit "$commit"
+# Every CSS, JS and WebAssembly link gets the file's content hash (CamCraftLabs#329), last, when no
+# file changes any more; then the check that none was missed.
+python3 -I "$here/versions.py" "$out"
+python3 -I "$here/versions.py" --check "$out"
 python3 -I "$here/check_site.py" "$out"

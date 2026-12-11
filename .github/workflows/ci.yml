@@ -122,12 +122,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      # The machinability page's SolidCraft design reader needs the wasm-bindgen program of the
-      # version crates/machinability-sc pins (CamCraftLabs#255); cargo builds it from crates.io.
-      - name: Install wasm-bindgen
-        run: |
-          v=$(sed -n 's/^wasm-bindgen = "=\([0-9.]*\)"$/\1/p' crates/machinability-sc/Cargo.toml)
-          cargo install wasm-bindgen-cli --version "$v" --locked
       - name: Site tests (status rules, README parsing, output check)
         run: python3 -I -m unittest discover -s scripts/site -p 'test_*.py'
       - name: Build the site (index of the web tools, nclint-web, formulas-web, machinability and support pages) and check it
@@ -137,6 +131,10 @@ jobs:
           node-version: "22"
       - name: Test the built formulas-web page (the module through the page's glue; no upload, no suggested value)
         run: node crates/formulas-web/web/test.mjs target/site/formulas-web
+      # CamCraftLabs#329: the deployed form of the page, every CSS, JS and wasm link with its content
+      # hash, still loads, and its Auto / Light / Dark toggle switches the colours.
+      - name: The site's machinability page with versioned links, light and dark theme in headless Chrome
+        run: node crates/machinability-web/web/theme-test.mjs target/site/machinability
       - uses: actions/upload-artifact@v4
         with:
           name: labs-site
