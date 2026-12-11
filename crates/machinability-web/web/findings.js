@@ -3,7 +3,7 @@
 // face colours. Choosing a card marks its faces in yellow; choosing it again, or Clear, drops the
 // mark. Up and down move between the shown cards. Text is put in the page with textContent only.
 
-import { KINDS, buildCards, counts, faceKinds, firstCard, step } from "./list.js";
+import { KINDS, buildCards, cardWhat, counts, faceKinds, firstCard, placeText, step } from "./list.js";
 
 export const SEVERITY = { unsafe: "Unsafe", will_fail: "Cannot be made as designed", costly: "Costly", note: "Note" };
 const LEGEND = { unsafe: "unsafe", will_fail: "cannot be made as designed", costly: "costly", note: "note" };
@@ -15,26 +15,139 @@ function el(tag, className, text) {
   return e;
 }
 
-// The text of a card: from its first finding (a group shares its rule, reason, source and fixes).
-function cardBody(li, card) {
+// A picture that the analysis drew (our own SVG, CamCraftLabs#269), put in the page as inline SVG
+// so that the page style can theme its colours (CamCraftLabs#270). It is parsed as XML, not as
+// HTML, and only drawing elements and attributes are kept: no script, no event handler, no link,
+// no style and no outside resource.
+// An element in the SVG namespace is an SVGElement, also in a parsed XML document.
+const SVG_TAGS = new Set(["svg", "title", "desc", "g", "rect", "path", "polygon", "polyline", "line", "circle", "ellipse", "text", "tspan"]);
+const SVG_ATTRS = /^(xmlns|viewBox|width|height|role|aria-label|class|x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|d|points|transform|fill|stroke|stroke-width|stroke-dasharray|stroke-linecap|stroke-linejoin|opacity|fill-opacity|stroke-opacity|font-family|font-size|font-weight|font-style|text-anchor|dominant-baseline)$/;
+
+export function inlineSvg(source, doc = document) {
+  const parsed = new DOMParser().parseFromString(source, "image/svg+xml");
+  const root = parsed.documentElement;
+  if (!(root instanceof SVGElement) || root.localName !== "svg") return null;
+  for (const e of [root, ...root.querySelectorAll("*")]) {
+    if (!(e instanceof SVGElement) || !SVG_TAGS.has(e.localName)) {
+      e.remove();
+      continue;
+    }
+    for (const a of [...e.attributes]) if (a.namespaceURI || !SVG_ATTRS.test(a.name)) e.removeAttribute(a.name);
+  }
+  return doc.importNode(root, true);
+}
+
+// "<strong>Label:</strong> text": the labels are bold, the text after them is not.
+function labelled(className, label, text) {
+  const p = el("p", className);
+  p.append(el("strong", "", `${label}:`), ` ${text}`);
+  return p;
+}
+
+// One source per line. Its web address is a link that opens in a new tab; a book stays text.
+function sourceLine(s) {
+  const li = el("li", "", s.before);
+  if (s.url) {
+    let web = false;
+    try {
+      web = ["https:", "http:"].includes(new URL(s.url).protocol);
+    } catch {
+      web = false;
+    }
+    if (web) {
+      const a = el("a", "", s.url);
+      a.href = s.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      li.append(a);
+    } else li.append(s.url);
+  }
+  li.append(s.after);
+  return li;
+}
+
+function picture(className, svg, alt) {
+  const pic = inlineSvg(svg);
+  if (!pic) return null;
+  pic.setAttribute("class", className);
+  pic.setAttribute("role", "img");
+  pic.setAttribute("aria-label", alt);
+  return pic;
+}
+
+// The text of a card, from its first finding (a group shares its rule, reason, source and fixes;
+// it says its title and its count, not the place of its first finding),
+// in the order of CamCraftLabs#269: the title in bold, the close-up of the part and the sketch of
+// the rule, Where, Measured, Why it matters, the fixes with their trade-offs, the sources last.
+// look: the analysis's card of the first finding ({title, rest, sources, closeup, sketch}) or
+// undefined; select(): chooses this card in the 3D view.
+function cardBody(li, card, look, select) {
   const f = card.first;
+  const n = card.places.length;
   const head = el("div", "head");
   head.append(el("span", "sev", SEVERITY[card.kind] ?? card.kind), el("span", "rule", f.rule_id));
-  if (card.places.length > 1) head.append(el("span", "count", `${card.places.length} places`));
-  li.append(head, el("p", "what", f.what));
-  if (card.places.length === 1 && f.location?.detail) li.append(el("p", "where", `Where: ${f.location.detail}`));
-  li.append(el("p", "why", `Why it matters: ${f.why.text}`));
-  if (f.why.measured) li.append(el("p", "measure", `Measured ${f.why.measured}; limit ${f.why.limit ?? "-"}.`));
-  if (f.why.source?.document) li.append(el("p", "cite", `Source: ${f.why.source.document}.`));
-  for (const s of f.suggestions ?? []) li.append(el("p", "fix", `Fix: ${s.fix} (${s.trade_off})`));
-  if (f.no_safe_suggestion) li.append(el("p", "fix", `No safe fix: ${f.no_safe_suggestion}`));
-  if (card.faces.length === 0) li.append(el("p", "where", "This finding is about the whole part; it marks no face."));
+  if (n > 1) head.append(el("span", "count", `${n} places`));
+  const what = el("p", "what title");
+  // A group (CamCraftLabs#263): "<title>: <n> places", as cardWhat says it.
+  const rest = n > 1 ? `${n} places` : look?.rest;
+  what.append(el("strong", "", look?.title ?? (n > 1 ? cardWhat(card) : f.what)));
+  if (look && rest) what.append(`: ${rest}`);
+  li.append(head, what);
+  const pics = el("div", "pics");
+  if (look?.closeup) {
+    const alt = card.faces.length ? "Close-up of the part with the faces of this finding highlighted" : "The whole part (this finding marks no face)";
+    const pic = picture("closeup", look.closeup, alt);
+    if (pic) {
+      const tip = document.createElementNS(pic.namespaceURI, "title");
+      tip.textContent = "Show this finding in the 3D view";
+      pic.prepend(tip);
+      pic.addEventListener("click", (e) => {
+        e.stopPropagation();
+        select();
+      });
+      pics.append(pic);
+    }
+  }
+  const sketch = look?.sketch ? picture("sketch", look.sketch, `Sketch of the problem (${look.title})`) : null;
+  if (sketch) pics.append(sketch);
+  if (pics.childElementCount) li.append(pics);
+  if (n === 1 && f.location?.detail) li.append(labelled("where", "Where", f.location.detail));
+  if (f.why.measured) li.append(labelled("measure", "Measured", `${f.why.measured}; limit ${f.why.limit ?? "-"}`));
+  li.append(labelled("why", "Why it matters", f.why.text));
+  const fixes = el("div", "fix-list");
+  if ((f.suggestions ?? []).length) {
+    const label = el("p");
+    label.append(el("strong", "", "Fix:"));
+    const list = el("ul", "fix");
+    for (const s of f.suggestions) {
+      const item = el("li", "", s.fix);
+      item.append(el("span", "trade", `Trade-off: ${s.trade_off}`));
+      list.append(item);
+    }
+    fixes.append(label, list);
+  } else if (f.no_safe_suggestion) fixes.append(labelled("", "Fix", `no safe fix: ${f.no_safe_suggestion}`));
+  li.append(fixes);
+  const sources = look?.sources ?? [];
+  if (sources.length) {
+    const box = el("details", "sources");
+    const summary = el("summary");
+    summary.append(el("strong", "", "Sources"), ` (${sources.length})`);
+    const list = el("ol");
+    list.append(...sources.map(sourceLine));
+    box.append(summary, list);
+    box.addEventListener("click", (e) => e.stopPropagation());
+    li.append(box);
+  }
+  const box = { "MACH-TRAVEL": "the Envelope box", "MACH-STOCK": "the Stock box" }[f.rule_id];
+  if (card.faces.length === 0)
+    li.append(el("p", "where", `This finding is about the whole part; it marks ${box ? `${box} in the 3D view` : "no face"}.`));
 }
 
 // ui: {list, legend, all, clear, pane} elements (pane: the sticky 3D view block); view: the 3D view or null (no WebGL).
 // extra(card, findings): an element to add at the end of a card (the "Apply fix" buttons), or null.
 export function createFindings(ui, view, extra = () => null) {
   let findings = [];
+  let looks = []; // the analysis's card of each finding (pictures, title, sources)
   let cards = [];
   let items = []; // the <li> of each card
   let chosen = -1; // the chosen card
@@ -61,8 +174,9 @@ export function createFindings(ui, view, extra = () => null) {
     if (next >= 0) choose(next, { focus: true });
   });
 
-  function mark(faces) {
-    view?.highlight(faces);
+  // rule: the rule of the chosen card; the view marks the Envelope box for MACH-TRAVEL (boxes.js).
+  function mark(faces, rule = null) {
+    view?.highlight(faces, rule);
     ui.list.dataset.marked = String(faces?.length ?? 0);
   }
 
@@ -82,7 +196,7 @@ export function createFindings(ui, view, extra = () => null) {
       li.focus({ preventScroll: true });
       reveal(li);
     }
-    mark(cards[i].faces);
+    mark(cards[i].faces, cards[i].first.rule_id);
   }
 
   // Scrolls a card chosen by key so that its top shows: at the top of the list when the list scrolls
@@ -100,23 +214,25 @@ export function createFindings(ui, view, extra = () => null) {
   function choosePlace(i, place, button) {
     choose(i, { keep: true });
     button.classList.add("chosen");
-    mark(place.faces);
+    mark(place.faces, cards[i].first.rule_id);
   }
 
   function render(card, i) {
     const li = el("li", `finding ${card.kind}`);
     li.tabIndex = 0;
     li.dataset.kind = card.kind;
+    li.dataset.places = String(card.places.length);
     // The first card of a rule is the target of its link in the score table (CamCraftLabs#282).
     if (firstCard(cards, card.first.rule_id) === i) li.id = ruleAnchor(card.first.rule_id);
-    cardBody(li, card);
+    cardBody(li, card, looks[card.places[0]?.index], () => choose(i, { keep: true }));
     if (card.places.length > 1) {
       // The places of a group, collapsed: each one marks its own faces.
       const det = el("details", "places");
       det.append(el("summary", "", `The ${card.places.length} places`));
       const ol = el("ol");
       for (const place of card.places) {
-        const b = el("button", "place", findings[place.index]?.location?.detail || `Place ${place.index + 1}`);
+        const f = findings[place.index];
+        const b = el("button", "place", (f && placeText(f)) || `Place ${place.index + 1}`);
         b.type = "button";
         b.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -132,6 +248,9 @@ export function createFindings(ui, view, extra = () => null) {
     }
     const more = extra(card, findings);
     if (more) li.append(more);
+    // The sources stay the last part of the card (CamCraftLabs#269).
+    const sources = li.querySelector(":scope > details.sources");
+    if (sources) li.append(sources);
     li.addEventListener("click", () => choose(i));
     li.addEventListener("keydown", (e) => {
       if (e.target !== li || (e.key !== "Enter" && e.key !== " ")) return;
@@ -163,14 +282,17 @@ export function createFindings(ui, view, extra = () => null) {
     if (chosen >= 0 && !shown.has(cards[chosen].kind)) choose(-1);
   }
 
-  // Shows the findings of a new analysis (marks: the faces of each finding, same order).
-  function show(list, marks) {
+  // Shows the findings of a new analysis (marks: the faces of each finding, same order; cards: the
+  // analysis's card of each finding, same order, with its pictures and sources). empty: the item
+  // shown when there are no findings (app.js: the analysis summary, CamCraftLabs#261).
+  function show(list, marks, cardsOfFindings = [], empty = null) {
     findings = list;
+    looks = cardsOfFindings;
     cards = buildCards(list, marks);
     items = cards.map(render);
     chosen = -1;
     ui.list.replaceChildren(...items);
-    if (cards.length === 0) ui.list.append(el("li", "none", "No findings. That is not a guarantee: see the notes below."));
+    if (cards.length === 0 && empty) ui.list.append(empty);
     choose(-1);
     refresh();
   }

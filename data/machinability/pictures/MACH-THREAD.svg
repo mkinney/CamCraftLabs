@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" width="240" height="150" role="img" aria-label="Sketch: a blind tapped hole with no room below the thread for the tapered start of the tap">
+<title>A blind tapped hole with no room below the thread for the tapered start of the tap</title>
+<rect width="240" height="150" fill="#ffffff"/>
+<path d="M20 30 H100 V120 H140 V30 H220 V145 H20 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M100 36 l-5 5 l5 5 l-5 5 l5 5 l-5 5 l5 5 l-5 5 l5 5 l-5 5 l5 5 l-5 5 l5 5 l-5 5 l5 5 l-5 5 l5 5 M140 36 l5 5 l-5 5 l5 5 l-5 5 l5 5 l-5 5 l5 5 l-5 5 l5 5 l-5 5 l5 5 l-5 5 l5 5 l-5 5 l5 5 l-5 5" stroke="#555555" fill="none"/>
+<path d="M104 2 H136 V100 L128 118 H112 L104 100 Z" fill="#9cb8de" stroke="#2f4f7f"/>
+<rect x="100" y="100" width="40" height="20" fill="#d55e00" fill-opacity="0.6"/>
+<text x="146" y="20" font-family="sans-serif" font-size="11" fill="#2f4f7f">tap</text>
+<text x="150" y="104" font-family="sans-serif" font-size="11" fill="#d55e00">no room for the</text>
+<text x="150" y="117" font-family="sans-serif" font-size="11" fill="#d55e00">tapered start</text>
+<text x="24" y="22" font-family="sans-serif" font-size="11" fill="#222222">blind hole (section)</text>
+</svg>

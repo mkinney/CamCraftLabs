@@ -89,55 +89,63 @@ export async function checkList(evaluate) {
   assert.deepEqual([(await state()).selected, (await state()).chosen], [0, -1], "a hidden card loses its mark");
   await evaluate(click("#all"));
 
-  // Up and down move between the findings and update the view.
+  // Up and down move between the findings and update the view. Repeated findings are one card
+  // (CamCraftLabs#263), so the number of cards depends on the part: the steps use `total`, and
+  // down stops at the last card.
   await evaluate(key("ArrowDown"));
   const k1 = await state();
   assert.equal(k1.chosen, 0, "down from nothing chooses the first finding");
   assert.ok(k1.selected > 0);
-  await evaluate(key("ArrowDown"));
-  await evaluate(key("ArrowDown"));
-  assert.equal((await state()).chosen, 2, "down moves on");
+  for (let i = 0; i < total; i++) await evaluate(key("ArrowDown"));
+  assert.equal((await state()).chosen, total - 1, "down moves on and stops at the last card");
   await evaluate(key("ArrowUp"));
+  const back1 = Math.max(0, total - 2);
   const k2 = await state();
-  assert.equal(k2.chosen, 1, "up moves back");
-  assert.equal(await evaluate(`document.activeElement === document.querySelectorAll("#findings > li")[1]`), true, "focus follows");
+  assert.equal(k2.chosen, back1, "up moves back");
+  assert.equal(await evaluate(`document.activeElement === document.querySelectorAll("#findings > li")[${back1}]`), true, "focus follows");
   await evaluate(click("#clear"));
+  return total;
 }
 
-// The score table (CamCraftLabs#282), on a part already loaded: rule titles with a severity dot and
-// the grey rule id, rows sorted by points off, numbers right-aligned in tabular figures, a Total
-// row; clicking a title scrolls to the rule's first card and chooses it (its faces are marked in
-// the 3D view), on a wide and a narrow screen, also when a filter had hidden its kind.
-export async function checkScoreTable(api, evaluate) {
+// The score table (CamCraftLabs#282) on the odd-hole part (`file`, chosen in the file input
+// `nodeId`): rule titles with a severity dot and the grey rule id, rows sorted by points off, the
+// problems, places and points right-aligned in tabular figures, a Total row; clicking a title
+// scrolls to the rule's first card and chooses it (its faces are marked in the 3D view), on a wide
+// and a narrow screen, also when a filter had hidden its kind. Prints its line of the smoke log.
+export async function checkScoreTable(api, evaluate, until, { nodeId, file }) {
+  await api.send("DOM.setFileInputFiles", { nodeId, files: [file] });
+  await until((s) => s.startsWith("odd_hole.step: ") || s.startsWith("Cannot check"), "the odd-hole part");
   const TABLE = `(() => {
     const t = document.getElementById("deductions");
     const rows = [...t.tBodies[0].rows].map((r) => ({
       rule: r.querySelector("a.rule-link")?.dataset.rule, title: r.querySelector("a.rule-link")?.textContent,
       rid: r.querySelector(".rid")?.textContent, dot: r.querySelector(".dot")?.className,
-      count: r.cells[1].textContent, points: r.cells[2].textContent,
-      align: [1, 2].map((i) => getComputedStyle(r.cells[i]).textAlign),
-      figures: getComputedStyle(r.cells[2]).fontVariantNumeric,
+      problems: r.cells[1].textContent, count: r.cells[2].textContent, points: r.cells[3].textContent,
+      align: [1, 2, 3].map((i) => getComputedStyle(r.cells[i]).textAlign),
+      figures: getComputedStyle(r.cells[3]).fontVariantNumeric,
     }));
     const foot = t.tFoot.rows[0];
     return { shown: !t.hidden, rows, foot: foot ? [...foot.cells].map((c) => c.textContent) : [],
-      headAlign: [1, 2].map((i) => getComputedStyle(t.tHead.rows[0].cells[i]).textAlign) };
+      headAlign: [1, 2, 3].map((i) => getComputedStyle(t.tHead.rows[0].cells[i]).textAlign) };
   })()`;
   const t = await evaluate(TABLE);
   assert.ok(t.shown && t.rows.length >= 2, `the score table has rows: ${JSON.stringify(t)}`);
   for (const r of t.rows) {
     assert.ok(r.title && r.title !== r.rule && r.rid === r.rule, `a title, not the id, then the id: ${JSON.stringify(r)}`);
     assert.match(r.dot, /^dot (unsafe|will_fail|costly|note)$/);
-    assert.deepEqual(r.align, ["right", "right"], `${r.rule}: numbers right-aligned`);
+    assert.deepEqual(r.align, ["right", "right", "right"], `${r.rule}: numbers right-aligned`);
     assert.match(r.figures, /tabular-nums/);
     assert.match(r.points, /^\d+(\.\d)?$/);
     assert.ok(!/\.0$/.test(r.points), `${r.rule}: whole points without a decimal: ${r.points}`);
   }
-  assert.deepEqual(t.headAlign, ["right", "right"]);
+  assert.deepEqual(t.headAlign, ["right", "right", "right"]);
   const pts = t.rows.map((r) => Number(r.points));
   assert.deepEqual(pts, [...pts].sort((a, b) => b - a), "rows sorted by points off");
-  const sum = t.rows.reduce((n, r) => n + Number(r.count), 0);
+  // The columns: problems and places (CamCraftLabs#263), then the points off.
+  const sum = (k) => t.rows.reduce((n, r) => n + Number(r[k]), 0);
   assert.equal(t.foot[0], "Total");
-  assert.equal(Number(t.foot[1]), sum, "the Total row counts every finding");
+  assert.equal(Number(t.foot[1]), sum("problems"), "the Total row counts every problem");
+  assert.equal(Number(t.foot[2]), sum("count"), "the Total row counts every place");
 
   // Click a title from the top of the page: its first card is chosen, shows on screen and marks faces.
   const CLICK = (rule, hideKind) => `(() => {
@@ -177,7 +185,8 @@ export async function checkScoreTable(api, evaluate) {
   assert.equal(back.hidden, false, `the hidden kind ${kind} shows again: ${JSON.stringify(back)}`);
   await api.send("Emulation.clearDeviceMetricsOverride");
   await evaluate(`document.getElementById("all").click(); document.getElementById("clear").click()`);
-  return { rows: t.rows.map((r) => `${r.title} ${r.points}`), total: t.foot.slice(1).join(" / "), clicks };
+  const rows = t.rows.map((r) => `${r.title} ${r.points}`);
+  console.log(`score table (odd_hole): ${rows.join("; ")}; Total ${t.foot.slice(1).join(" / ")}; title clicks: ${clicks.join("; ")}`);
 }
 
 // The 3D view stays in the viewport while the findings list scrolls: on a wide screen beside the

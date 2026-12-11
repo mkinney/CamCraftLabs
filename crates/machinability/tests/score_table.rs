@@ -35,6 +35,7 @@ fn d(rule: &str, severity: Severity, count: usize, points: f64) -> Deduction {
         title: rule.into(),
         severity,
         count,
+        problems: 1,
         points,
     }
 }
@@ -126,7 +127,15 @@ fn every_part_has_sorted_rows_with_rule_titles() {
 #[test]
 fn cli_text_is_the_mockup_layout() {
     let part = data("parts/slot_plate.brep.json");
-    let s = cli(&["analyze", &part, "--material", "titanium-6al4v"]);
+    // The six sides, as in expected.json: from the top only the thin wall is not found.
+    let s = cli(&[
+        "analyze",
+        &part,
+        "--directions",
+        "6",
+        "--material",
+        "titanium-6al4v",
+    ]);
     let lines: Vec<&str> = s.lines().collect();
     assert!(
         lines[0].starts_with("slot_plate.brep.json  -  score "),
@@ -134,12 +143,12 @@ fn cli_text_is_the_mockup_layout() {
         lines[0]
     );
     assert!(
-        lines[1].starts_with("1 setup (from +Z) | 120.0 x 80.0 x 4.0 mm | "),
+        lines[1].starts_with("1 setup (from top) | 120.0 x 80.0 x 4.0 mm | "),
         "{}",
         lines[1]
     );
     assert!(
-        lines[1].ends_with("| titanium-6al4v | tool radius 1 mm"),
+        lines[1].ends_with("| titanium-6al4v | tool radius 3 mm"),
         "{}",
         lines[1]
     );
@@ -153,9 +162,9 @@ fn cli_text_is_the_mockup_layout() {
     assert!(
         table[1].contains("\u{25cf} Sharp inside corner") && table[1].contains(" SHARP-CORNER ")
     );
-    assert!(table[2].contains("Work material is slow to cut") && table[2].ends_with("13.3"));
+    assert!(table[2].contains("Work material is slow to cut") && table[2].ends_with("19.2"));
     assert!(table[3].contains("Thin wall or floor") && table[3].ends_with(" 8"));
-    assert!(table[5].trim_start().starts_with("Total") && table[5].ends_with("71.3"));
+    assert!(table[5].trim_start().starts_with("Total") && table[5].ends_with("58.4"));
     assert!(
         !table.iter().any(|l| l.contains("MACH-")),
         "short ids in the table"
@@ -193,6 +202,64 @@ fn all_lists_every_place_and_sources_prints_them() {
     assert!(tail.starts_with("  [1] "), "{tail}");
     let n = tail.lines().count();
     assert!(s.contains(&format!("[{n}]")) && !s.contains(&format!("[{}]", n + 1)));
+}
+
+#[test]
+fn markdown_all_lists_every_place_and_sources_prints_them() {
+    let part = data("parts/slot_plate.brep.json");
+    let short = cli(&["analyze", &part, "--format", "markdown"]);
+    assert!(short.contains("; ... (--all to list)"), "{short}");
+    assert!(!short.contains("### Sources"), "{short}");
+    let s = cli(&[
+        "analyze",
+        &part,
+        "--format",
+        "markdown",
+        "--all",
+        "--sources",
+    ]);
+    assert!(!s.contains("--all to list"), "{s}");
+    // The 72 corners as a numbered list under Where.
+    assert!(s.contains("- **Where:**\n  1. edge between face "), "{s}");
+    assert!(s.contains("\n  72. edge between face "), "{s}");
+    assert!(!s.contains("\n  73. "), "{s}");
+    let tail = s
+        .split("\n### Sources\n\n")
+        .nth(1)
+        .expect("a Sources section");
+    assert!(tail.starts_with("1. "), "{tail}");
+    let n = tail.lines().count();
+    assert!(s.contains(&format!("[{n}]")) && !s.contains(&format!("[{}]", n + 1)));
+}
+
+/// A title longer than the title column wraps: the rest goes on the next line, four spaces in,
+/// as "    reach" in the mockup; the numbers stay on the first line.
+#[test]
+fn a_long_title_wraps_onto_the_next_line() {
+    let a = analyze_file(&data("parts/odd_hole.brep.json"), &Settings::default()).expect("a");
+    let long = a
+        .deductions
+        .iter()
+        .find(|x| x.rule_id == "MACH-HOLE-SIZE")
+        .expect("the hole size row");
+    assert!(long.title.chars().count() > 29, "{}", long.title);
+    let s = table::text(&a.deductions, Paint(false));
+    let lines: Vec<&str> = s.lines().collect();
+    let id = format!(" {} ", short_id(&long.rule_id));
+    let i = lines.iter().position(|l| l.contains(&id)).expect("row");
+    let first = lines[i]
+        .split(&id)
+        .next()
+        .and_then(|t| t.trim().strip_prefix("\u{25cf} "))
+        .expect("dot and title");
+    let next = lines[i + 1];
+    assert!(
+        next.starts_with("    ") && !next.starts_with("     "),
+        "{next:?}"
+    );
+    assert_eq!(format!("{} {}", first.trim(), next.trim()), long.title);
+    assert!(lines[i].ends_with(&format!(" {}", points(long.points))));
+    assert_eq!(lines[i].chars().count(), lines[0].chars().count());
 }
 
 #[test]
@@ -250,19 +317,26 @@ fn the_page_table_links_each_title_to_its_first_finding() {
             assert!(!p.contains("class=\"deductions\""), "{name}");
             continue;
         }
-        assert!(p.contains("<th class=\"num\">Points off</th>"), "{name}");
+        assert!(
+            p.contains("<th class=\"num\">Problems</th><th class=\"num\">Places</th><th class=\"num\">Points off</th>"),
+            "{name}"
+        );
         assert!(p.contains("<tfoot><tr><th>Total</th>"), "{name}");
         for x in &a.deductions {
-            let i = a
-                .report
-                .findings
+            // The card of the rule's first problem (CamCraftLabs#263), numbered as on the page.
+            let g = a
+                .groups
                 .iter()
-                .position(|f| f.rule_id == x.rule_id)
-                .expect("finding");
-            let link = format!("<a href=\"#f{}\">{}</a>", i + 1, x.title);
+                .find(|g| g.rule_id == x.rule_id)
+                .expect("problem");
+            let link = format!("<a href=\"#f{}\">{}</a>", g.id + 1, x.title);
             assert!(p.contains(&link), "{name}: {link}");
             assert!(
-                p.contains(&format!("<li class=\"f\" id=\"f{}\"", i + 1)),
+                p.contains(&format!(
+                    "<li class=\"f {}\" id=\"f{}\">",
+                    page::class(g.severity),
+                    g.id + 1
+                )),
                 "{name}: target"
             );
             assert!(p.contains(&format!("<td class=\"num\">{}</td>", points(x.points))));

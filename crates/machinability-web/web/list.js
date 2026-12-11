@@ -32,6 +32,24 @@ export function buildCards(findings, marks) {
   return cards;
 }
 
+// The `what` line of a card: a group (CamCraftLabs#263) gives its title (the text of `what` before
+// ": ") and its count, not the place of its first finding.
+export function cardWhat(card) {
+  const f = card.first;
+  if (card.places.length < 2) return f.what;
+  const i = f.what.indexOf(": ");
+  return `${i < 0 ? f.what : f.what.slice(0, i)}: ${card.places.length} places`;
+}
+
+// The place of one finding of a group: where it is, and what differs from the other places (the
+// text of `what` after its title).
+export function placeText(f) {
+  const i = f.what.indexOf(": ");
+  const what = i < 0 ? "" : f.what.slice(i + 2);
+  const where = f.location?.detail ?? "";
+  return where && what ? `${where}: ${what}` : where || what;
+}
+
 // The "Apply fix" buttons of a card (CamCraftLabs#264): [{text, pick}], where `pick` is the fix
 // request part of src/fixweb.rs (finding numbers from 1, or `like`: every finding like that one).
 // `same(a, b)`: the two findings are one problem (the same rule, measured value and limit).
@@ -53,13 +71,14 @@ export function points(p) {
   return s === "-0.0" ? "0" : s.slice(0, -2);
 }
 
-// The Total row of the score table: {findings, points, text}; past 100 points the score stops at
-// 0, and the text says "(capped at 100)".
+// The Total row of the score table: {problems, findings, points, text}; past 100 points the score
+// stops at 0, and the text says "(capped at 100)".
 export const CAP = 100;
 export function total(deductions) {
+  const problems = deductions.reduce((n, d) => n + (d.problems ?? 0), 0);
   const findings = deductions.reduce((n, d) => n + d.count, 0);
   const sum = deductions.reduce((n, d) => n + d.points, 0);
-  return { findings, points: sum, text: sum > CAP ? `${points(sum)} (capped at ${CAP})` : points(sum) };
+  return { problems, findings, points: sum, text: sum > CAP ? `${points(sum)} (capped at ${CAP})` : points(sum) };
 }
 
 // The index of the first card of a rule (the score table links to it), or -1.

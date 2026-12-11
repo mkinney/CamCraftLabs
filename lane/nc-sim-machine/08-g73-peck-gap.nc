@@ -5,7 +5,7 @@
 (WATCH - Z DRO after each peck. The rise after peck 1 is the gap that rs274 sets to 0.010)
 (WATCH - the PathPilot facts give no number. Read the Z at the top of each rise)
 (RECORD - accepted or alarm text, the Z after each rise, the peck gap in inch, cycle time)
-(SOURCE - 0.010 gap: machines/tormach-770mx.toml, from LinuxCNC rs274 2.9.4, not confirmed)
+(SOURCE - 0.010 rise: machines/tormach-770mx.toml, 770MX manual UM10587 0626A p. 223)
 (SOURCE - 9500 rpm, F34: support/testpart/part.toml, first real run CamCraftLabs#107)
 G20 G17 G90 G94 G40 G49 G80 G54
 G53 G0 Z0

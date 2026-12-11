@@ -25,7 +25,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`refs`, `formulas`](#refs-and-formulas) | Open-access references and published formulas as data, with a crate and a harness against CamCraft's functions | Done for references (BibTeX, RIS, PDF and CSL-JSON import; BibTeX and CSL-JSON export; merge; audit in CI) and the bring-your-own-library guide (CamCraftLabs#20, CamCraftLabs#94) |
 | [`formulas-web`](docs/evaluation-site.md#pages) | The published formulas as a calculator in the browser (WebAssembly): cusp height, engagement angle, mean chip thickness, chord error, spindle speed and table feed, each with its relation, valid range, source and page; it suggests no cutting value, and nothing is uploaded | Live: [craftydevs.org/camcraft/labs/formulas-web/](https://craftydevs.org/camcraft/labs/formulas-web/) (evaluation build, millimetre or inch entry; CamCraftLabs#20, CamCraftLabs#88) |
 | [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill; in the browser, drop a STEP file and see the score, the findings and the marked faces in 3D; nothing is uploaded | First check set, picture, local page and SolidCraft input. Live: [craftydevs.org/camcraft/labs/machinability/](https://craftydevs.org/camcraft/labs/machinability/) (evaluation build; CamCraftLabs#33, CamCraftLabs#97) |
-| [`mold`](#mold) | Checks a part for injection molding along a pull direction: draft, texture draft, undercuts and strippable undercuts, wall, uniform wall, thick sections, inside corners, ribs and bosses; offers added draft as a SolidCraft `solid.draft` step | First check set, CLI and MCP tool `check_part`; SolidCraft output of the test parts not yet stored (CamCraftLabs#232) |
+| [`mold`](#mold) | Checks a part for injection molding along a pull direction: draft, texture draft, undercuts and strippable undercuts, wall, uniform wall, thick sections, inside corners, ribs and bosses; offers added draft as a SolidCraft `solid.draft` step | First check set, CLI and MCP tool `check_part`; static page with the findings marked and the mold pieces, `mold render --page` (CamCraftLabs#237); SolidCraft output of the test parts not yet stored (CamCraftLabs#232) |
 | [`review-card`, `review-tui`](#review-card-and-review-tui) | Evidence card of a CamCraft PR and a terminal UI for merge decisions | Part 1 and a dry-run TUI merged (CamCraftLabs#31) |
 | [`patch-id-check`](#patch-id-check) | Does a review still apply after the head moved? The PR's own diff between its two heads, by git patch-id and range-diff only: unchanged, changed or cannot-tell, as a label suggestion in a file | In review ([PR #150](https://github.com/mkinney/CamCraftLabs/pull/150); CamCraftLabs#117); shadow mode, nothing posted on CamCraft PRs; replay over 220 re-review transitions of merged CamCraft PRs: 1 unchanged, 114 changed, 105 cannot-tell (101 of them a merge of main with a hand-resolved conflict) |
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked), the standard test part and the four-number report | Live: [craftydevs.org/camcraft/labs/support/](https://craftydevs.org/camcraft/labs/support/) (evaluation build; CamCraftLabs#39, CamCraftLabs#88, CamCraftLabs#105) |
@@ -145,16 +145,41 @@ target/release/machinability analyze data/machinability/parts/deep_hole.step
 target/release/machinability mcp      # MCP server on stdio, tool analyze_part
 ```
 
-Example (the part with a D4 hole, 24 mm deep):
+Example (the part with a D4 hole, 24 mm deep; the score table, then one card per problem; `--all` lists every place and `--sources` prints the sources):
 
 ```
-deep_hole.step: score 90 (easy), 1 setup(s) +Z
-deep_hole.step, hole D4.00 at (0.0, 0.0, 18.0): costly [MACH-HOLE-DEEP] Deep hole: D4.00 hole, 24.0 mm deep
-    why: A twist drill gets harder to use as the depth grows: chips do not leave, coolant does not arrive and the drill wanders. Beyond about 3 diameters the drill must be pecked, and beyond about 8 a gun drill or another deep-hole method is used.
-    measured: depth 6.0 x diameter; limit: 3 x
-    source: Machinery's Handbook (29th ed., Industrial Press, 2012): drilling difficulties, peck feed for deep holes, p. 1064; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.5 machined round holes: usual and practical drilling depth, deep holes over 3 diameters, gun drilling, pp. 4.47, 4.50, 4.56
-    suggestion 1: Make the hole shorter or larger in diameter.
-        trade-off: The shape changes.
+deep_hole.step  -  score 90 of 100 (easy)
+1 setup (from top) | 40.0 x 40.0 x 30.0 mm | 8 faces | aluminum-6061 | tool radius 3 mm
+
+  Rule                                              Findings  Points off
+  ● Deep hole                     HOLE-DEEP                1           8
+  ● Blind hole with a flat bottom HOLE-FLAT-BOTTOM         1           2
+                                                    ────────  ──────────
+  Total                                                    2          10
+
+COSTLY  Deep hole  D4.00 hole, 24.0 mm deep                           [1]
+  Measured: depth 6.0 x diameter   Limit: 3 x
+  Where:    hole D4.00 at (0.0, 0.0, 18.0)
+  Why:      A twist drill gets harder to use as the depth grows: chips do not leave, coolant
+            does not arrive and the drill wanders. Beyond about 3 diameters the drill must be
+            pecked, and beyond about 8 a gun drill or another deep-hole method is used.
+  Fix:      1. Make the hole shorter or larger in diameter.
+               - The shape changes.
+            2. Drill from both sides if the hole goes through.
+               - Two setups and a small step where the holes meet.
+            3. Use a gun drill or a deep-hole drill.
+               - A special machine or a sub-contractor.
+  Sources:  [1] [2] [3] [4]   (--sources to print them)
+
+NOTE  Blind hole with a flat bottom  D4.00 hole, 24.0 mm deep         [2]
+  Where:    hole D4.00 at (0.0, 0.0, 18.0)
+  Why:      A drill leaves a cone at the bottom of a blind hole. A flat bottom needs a second
+            operation with an end mill.
+  Fix:      1. Allow a drill-point (cone) bottom on the drawing.
+               - The hole must be a little deeper for the same usable depth.
+            2. Keep the flat bottom and add an end-mill pass.
+               - An extra tool and an extra operation.
+  Sources:  [5] [6] [7]   (--sources to print them)
 ```
 
 In the browser: `sh crates/machinability-web/build.sh` builds a static page (WebAssembly, no container) where you drop a STEP file and get the same findings with a 3D view; the file stays on your computer ([docs/machinability.md](docs/machinability.md#in-the-browser), CamCraftLabs#97).
@@ -172,6 +197,8 @@ cargo build --release -p mold
 target/release/mold check data/mold/parts/strip.step --material pp
 target/release/mold check data/mold/parts/draft.step --draft-script draft.json   # the offered draft as SolidCraft steps
 target/release/mold mcp      # MCP server on stdio, tool check_part
+target/release/mold render data/mold/parts/boss.brep.json --page --machine pim-150a --material ps > boss.html
+                             # one static page: findings marked on the part, the mold pieces (CamCraftLabs#237)
 ```
 
 Example (a square tube with a bead round it, 1.5 % undercut; first finding):
@@ -182,7 +209,7 @@ data/mold/parts/strip.step, faces F1, F2, F3, F4, F5 near (0.0, -0.0, 7.8): cost
     measured: 1.49 % undercut; limit: under 2 % for pp to strip off
 ```
 
-Rules, options, the thickness measure, test parts and lanes: [`docs/mold.md`](docs/mold.md).
+Rules, options, the thickness measure, test parts and lanes: [`docs/mold.md`](docs/mold.md). The SolidCraft features the tool needs, and where each is filed: [`docs/mold-solidcraft-features.md`](docs/mold-solidcraft-features.md).
 
 Rules can also be generated from verified `ncfacts` claims (CamCraftLabs#8, #125): `nc-lint gen rules/generated/spec/<control>.toml > rules/generated/<control>.toml` writes them, each rule keeps the claims it comes from, and `nc-lint drift --rules rules/generated/<control>.toml` fails when a claim is gone or changed. The generated sets now cover all 140 rules of the 11 controls; the former hand-written files remain as empty pointers. See `docs/decisions/8-rules-from-ncfacts*.md` and `docs/decisions/125-generated-sets-beyond-pilot.md`.
 

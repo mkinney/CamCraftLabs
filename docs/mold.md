@@ -61,6 +61,8 @@ A wall measure counts where the hit face faces back (the two normals oppose by 0
 - A boss merged with a wall or rib is not found as a boss; it can show as MOLD-THICK.
 - Thickness and draft come from samples: a face smaller than the spacing can be missed.
 
+The SolidCraft features that would lift some of these limits (a stepped or curved parting surface, parting-line and split draft, draft and projected area as numbers, shrinkage as a parameter) and where each is filed: [mold-solidcraft-features.md](mold-solidcraft-features.md) (CamCraftLabs#238).
+
 ## Test parts
 
 `data/mold/parts/` holds nine test parts as STEP and reader output (`.brep.json`). `data/mold/expected.json` gives the findings each part must give (a count per rule, and the nominal wall range). Together they make every rule fire; `clean` gives none.
@@ -93,3 +95,55 @@ Two lanes are opt-in:
 
 - `MOLD_DOCKER_TESTS=1 cargo test -p mold --test step_reader` reads each STEP file through the reader container and checks the findings, and that the stored `.brep.json` matches a fresh read. CI runs it in the `machinability-step` job.
 - `MOLD_SOLIDCRAFT_TESTS=1 cargo test -p mold --test solidcraft` runs SolidCraft headless on every script and design.
+
+# mold make
+
+`mold make` writes a SolidCraft command script that `solidcraft-cli run` builds into the two halves of an injection mold for one part and one machine (CamCraftLabs#234; the decision is in [decisions/234-mold-make.md](decisions/234-mold-make.md)).
+
+    mold make part.brep.json --machine morgan-g100t --out part.mold.json [--part-out part.part.json]
+              [--part-body NAME] [--material pp] [--pull +z] [--parting Z] [--shrink PCT] [--add-draft] [--format text|json]
+    solidcraft-cli run part.mold.json --in part.step --out part.halves.step
+
+`--machine` is required: there is no default machine until the owner chooses one. The part body name is read from the STEP file next to the `.brep.json` (`MANIFOLD_SOLID_BREP`), or given with `--part-body`. `--part-out` writes a second script that only scales the part, so the scaled part can be compared with the void of the halves. The command first runs `mold check` and prints its findings plus the `MOLD-SHOT`, `MOLD-CLAMP`, `MOLD-FLOW` and `MOLD-SIZE` findings of the feed and block it made.
+
+The script uses only the commands of section 6.1 of [decisions/226-mold-research.md](decisions/226-mold-research.md): `solid.draft` (with `--add-draft`), `solid.scale`, `solid.box`, `solid.cylinder`, `solid.sphere`, `solid.extrude`, `solid.combine` and `solid.split_body`. It makes:
+
+| Piece | How it is sized | Rule |
+|---|---|---|
+| Cavity | the part scaled by the middle of the material's shrinkage (`--shrink` overrides), about the parting plane | MOLD-SHRINK |
+| Sprue and nozzle seat | the machine's sprue entry (or its nozzle orifice + 1.5 mm), 2.4 deg included taper; a ball seat, a countersink or none, as `machines.json` gives it | MOLD-SPRUE |
+| Runner | full round, diameter from Bryce's table by material and length | MOLD-RUNNER |
+| Cold-slug well | one runner diameter long, beyond the sprue | MOLD-COLD-SLUG |
+| Gate | edge gate, depth 40 % (easy flow) or 90 % (stiff) of the wall, width 2-10 depths, land 1 mm | MOLD-GATE |
+| Vents | at the far end of the cavity and of the runner, the material's vent depth, 1/8 in wide, land 0.040 in, then a deeper relief to the outside | MOLD-VENT |
+| Ejector pins | one under each flat face of the part, as large as the face allows (1.5-25 mm), plus one under the cold-slug well | MOLD-EJECT |
+| Dowels | two 1/4 in pins near the block corners, offset so the halves go together one way | MOLD-ALIGN |
+| Block | 1.5 x the part depth (at least the machine's own figure) round the cavity, 10 mm of steel round the sprue | MOLD-BLOCK |
+
+The last command splits the block at the parting plane into the two halves.
+
+## The page: mold render
+
+`mold render` (CamCraftLabs#237) draws the part with its findings marked, as `machinability render` does, and with `--page` writes one HTML page like machinability's:
+
+    mold render part.brep.json [--view iso|iso-back|top|bottom|front|back|left|right] [--pull ..] [--parting ..] [--material ..] [--texture ..]
+    mold render part.brep.json --page [--machine morgan-g100t|tormach|pim-150a] [--shrink PCT] [--pull ..] [--parting ..] [--material ..] [--texture ..] > part.html
+
+The page has, in order:
+
+- the check: pull, parting plane, material, nominal wall and the count of problems;
+- **the part**, from two corners, each finding a numbered dot (the number of its card) and its faces coloured by severity;
+- **the mold pieces**, with `--machine`: the plan of `mold make` for that machine, drawn open (the moving half, above the parting plane, lifted off the fixed half) and from the top, the block halves as edges so that the cuts inside show: the cavity (the part scaled by its shrinkage) in grey, the feed (sprue, nozzle seat, runner, cold-slug well, gate) orange, vents sky blue, ejector pin holes reddish purple and dowel holes bluish green; then a legend, a table of each piece with its rule and size, and the notes of `mold make`. Without `--machine` the page says that no mold is drawn and names the machines (there is no default machine);
+- **the findings**: one card per problem as on machinability's page (title, Where, Measured, Why it matters, the fixes with their trade-offs, the sources); with `--machine` the shot, clamp, flow and size findings of the mold are cards too.
+
+The page has no script and makes no outside request: its content security policy is `default-src 'none'; style-src 'unsafe-inline'`, the only addresses in it are the source links that a reader follows by choice. Light or dark follows the reader's system setting. It names the part's file, not its folder.
+
+The page reuses machinability's `page.rs` (its style, the finding card, the grouping of places) and `render.rs` (the picture: `render::picture` draws any mesh with coloured faces, lines and numbered dots; machinability's own picture is drawn with it). The mold solids are cut into triangles (32 segments round, 12 rows on a sphere), clipped to the block and split at the parting plane (`crates/mold/src/picture.rs`).
+
+`cargo test -p mold` runs `render` (every test part's page is static and marks each finding; each stored mold case draws every kind of piece, lists every cut, note and finding; the options and their errors) and `picture` (each solid is closed with its faces out and holds its volume; the open mold stays in the block and lifts the moving half).
+
+## Stored output and lane
+
+`data/mold/make/` holds, for three cases (`clean` on the Morgan-Press, `draft` with added draft on the Tormach, `boss` on the PIM-Shooter), the two scripts, the STEP of the halves and of the scaled part as SolidCraft 0.58.0 made them, and their reader output. The `mold make lane` workflow (`.github/workflows/mold-make-lane.yml`, on a pull request that touches the mold crate or data, or by hand) installs SolidCraft 0.58.0 by its pinned digest, runs `tools/mold-make/make.sh` and uploads the output; the stored files are that output.
+
+`cargo test -p mold` runs `make` (the plan: commands, shrink, draft, seat per machine, feed sizes, pins, block, findings) and `make_void`: the stored scripts are what `mold make` writes now, and the stored halves together leave exactly the scaled part plus the feed (sprue, runner, well, gate, vents, pin and dowel holes) as void, point by point on a grid, while each half holds only its own side of the parting plane. With `MOLD_MAKE_FRESH=<folder>` (set by the lane) it also checks that a fresh SolidCraft run gives the stored output.

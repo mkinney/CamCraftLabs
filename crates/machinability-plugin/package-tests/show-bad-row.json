@@ -1,0 +1,7 @@
+{
+  "entry": "show",
+  "description": "A row id the panel did not write is refused.",
+  "design": "clean.sc",
+  "params": {"panel": "machinability", "event": "select", "path": "/findings", "row": "x", "value": null},
+  "expect": {"error": "invalid_input", "message": "is not a finding of this panel"}
+}

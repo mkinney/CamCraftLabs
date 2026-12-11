@@ -1,10 +1,11 @@
 //! The score table of an analysis (CamCraftLabs#282): a severity dot, the rule title, the short
 //! rule id, the findings and the points off right-aligned, and a Total row with the cap. Shared by
-//! the CLI text and Markdown output and the HTML page (`render --page`).
+//! the CLI text and Markdown output and the HTML page (`render --page`); the HTML page also keeps
+//! the problems of each rule (CamCraftLabs#263) and calls the findings its places.
 //! Provenance: our own layout, after the owner's mockup in CamCraftLabs#282.
 
 use crate::analysis::Deduction;
-use crate::render::{colour, esc, hex};
+use crate::render::esc;
 use findings::Severity;
 use std::ffi::OsStr;
 use std::fmt::Write;
@@ -32,9 +33,10 @@ pub fn short_id(id: &str) -> &str {
     id.strip_prefix("MACH-").unwrap_or(id)
 }
 
-/// The Total row: all findings and all points off.
+/// The Total row: all problems, all findings (places) and all points off.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Total {
+    pub problems: usize,
     pub findings: usize,
     pub points: f64,
 }
@@ -42,6 +44,7 @@ pub struct Total {
 impl Total {
     pub fn of(d: &[Deduction]) -> Total {
         Total {
+            problems: d.iter().map(|x| x.problems).sum(),
             findings: d.iter().map(|x| x.count).sum(),
             points: d.iter().map(|x| x.points).sum(),
         }
@@ -224,7 +227,7 @@ pub fn html(d: &[Deduction], link: impl Fn(&str) -> Option<String>) -> String {
         return String::new();
     }
     let mut s = String::from(
-        "<table class=\"deductions\"><thead><tr><th>Rule</th><th class=\"num\">Findings</th><th class=\"num\">Points off</th></tr></thead><tbody>",
+        "<table class=\"deductions\"><thead><tr><th>Rule</th><th class=\"num\">Problems</th><th class=\"num\">Places</th><th class=\"num\">Points off</th></tr></thead><tbody>",
     );
     for x in d {
         let title = esc(&x.title);
@@ -234,10 +237,11 @@ pub fn html(d: &[Deduction], link: impl Fn(&str) -> Option<String>) -> String {
         };
         let _ = write!(
             s,
-            "<tr><td><span class=\"dot\" style=\"background:{}\" title=\"{}\"></span>{title} <span class=\"rid\">{}</span></td><td class=\"num\">{}</td><td class=\"num\">{}</td></tr>",
-            hex(colour(x.severity)),
+            "<tr><td><span class=\"dot {}\" title=\"{}\"></span>{title} <span class=\"rid\">{}</span></td><td class=\"num\">{}</td><td class=\"num\">{}</td><td class=\"num\">{}</td></tr>",
+            crate::page::class(x.severity),
             x.severity.label(),
             esc(&x.rule_id),
+            x.problems,
             x.count,
             points(x.points)
         );
@@ -245,7 +249,8 @@ pub fn html(d: &[Deduction], link: impl Fn(&str) -> Option<String>) -> String {
     let t = Total::of(d);
     let _ = writeln!(
         s,
-        "</tbody><tfoot><tr><th>Total</th><td class=\"num\">{}</td><td class=\"num\">{}</td></tr></tfoot></table>",
+        "</tbody><tfoot><tr><th>Total</th><td class=\"num\">{}</td><td class=\"num\">{}</td><td class=\"num\">{}</td></tr></tfoot></table>",
+        t.problems,
         t.findings,
         esc(&t.points_text())
     );

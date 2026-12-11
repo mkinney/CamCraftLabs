@@ -1,14 +1,18 @@
 //! The text and Markdown report of `machinability analyze` (CamCraftLabs#282): a head line, the
-//! score table, then one card for each problem (findings of one rule with the same severity,
-//! measured value and limit, the key of the web page's cards), with numbered fixes and their
-//! trade-offs, and sources as [n]. `--all` lists every place; `--sources` prints the sources in
-//! full. JSON stays the complete analysis. Provenance: our own layout, after the owner's mockup
-//! in CamCraftLabs#282.
+//! score table, then one card for each problem (a group of CamCraftLabs#263, `Analysis::groups`),
+//! with numbered fixes and their trade-offs, and sources as [n]. `--all` lists every place;
+//! `--sources` prints the sources in full. A part with no findings gets the plain summary of
+//! CamCraftLabs#261 and the notes it points to. JSON stays the complete analysis.
+//! Provenance: our own layout, after the owner's mockup in CamCraftLabs#282.
 
 use crate::analysis::Analysis;
+use crate::groups;
 use crate::table::{self, Paint, points, wrap};
 use findings::{Finding, Severity};
 use std::fmt::Write;
+
+/// The notes that the summary's "Not checked: see the notes below" points to, for the CLI.
+pub const NOTES: &str = "Notes: the checks are a screen by point probes on a mesh, not a proof, and the limits are rules of thumb that are settings. What is not checked: docs/machinability.md, section Limits.";
 
 /// The width of a card heading before its number, and of a wrapped text line.
 const HEAD_WIDTH: usize = 70;
@@ -27,32 +31,28 @@ pub struct Options {
     pub paint: Paint,
 }
 
-/// One problem: the findings of one rule with the same severity, measured value and limit.
+/// One problem: the first finding of a group and all its places.
 pub struct Problem<'a> {
     pub first: &'a Finding,
     pub places: Vec<&'a Finding>,
 }
 
-/// The problems in the order of their first finding.
-pub fn problems(findings: &[Finding]) -> Vec<Problem<'_>> {
-    let mut out: Vec<Problem> = Vec::new();
-    for f in findings {
-        let same = |p: &&mut Problem| {
-            let g = p.first;
-            g.rule_id == f.rule_id
-                && g.severity == f.severity
-                && g.why.measured == f.why.measured
-                && g.why.limit == f.why.limit
-        };
-        match out.iter_mut().find(|p| same(p)) {
-            Some(p) => p.places.push(f),
-            None => out.push(Problem {
-                first: f,
-                places: vec![f],
-            }),
-        }
-    }
-    out
+/// The problems of the analysis: its groups (CamCraftLabs#263), in their order.
+pub fn problems(a: &Analysis) -> Vec<Problem<'_>> {
+    a.groups
+        .iter()
+        .filter_map(|g| {
+            let places: Vec<&Finding> = g
+                .findings
+                .iter()
+                .filter_map(|&i| a.report.findings.get(i))
+                .collect();
+            Some(Problem {
+                first: places.first().copied()?,
+                places,
+            })
+        })
+        .collect()
 }
 
 /// The heading word of a severity, as in the mockup.
@@ -156,11 +156,14 @@ fn item(s: &mut String, label: &str, n: usize, text: &str) {
     }
 }
 
+/// A place of a problem: where it is and what differs (`groups::place`), or its number.
 fn place(f: &Finding, i: usize) -> String {
-    f.location
-        .detail
-        .clone()
-        .unwrap_or_else(|| format!("place {}", i + 1))
+    let p = groups::place(f);
+    if p.is_empty() {
+        format!("place {}", i + 1)
+    } else {
+        p
+    }
 }
 
 /// The text report of `machinability analyze --format text`.
@@ -179,9 +182,9 @@ pub fn text(a: &Analysis, o: Options) -> String {
     if !t.is_empty() {
         let _ = writeln!(s, "{t}");
     }
-    let list = problems(&a.report.findings);
+    let list = problems(a);
     if list.is_empty() {
-        s.push_str("No findings.\n");
+        let _ = writeln!(s, "{}\n{NOTES}", a.summary);
     }
     let mut src = Sources::default();
     for (n, pr) in list.iter().enumerate() {
@@ -288,9 +291,9 @@ pub fn markdown(a: &Analysis, o: Options) -> String {
     if !t.is_empty() {
         let _ = writeln!(s, "{t}");
     }
-    let list = problems(&a.report.findings);
+    let list = problems(a);
     if list.is_empty() {
-        s.push_str("No findings.\n");
+        let _ = writeln!(s, "{}\n\n{}", md(&a.summary), md(NOTES));
     }
     let mut src = Sources::default();
     for (n, pr) in list.iter().enumerate() {
