@@ -14,7 +14,8 @@ as it is and the new cards go here.
 - CamCraft's own render pairs (`images/*.png`) are beside the card, they are
   PNG files, and at least one is a picture, not the blank stand-in;
 - `v` places inline images for the kitty protocol (kitty, WezTerm) and for
-  the iTerm2 protocol, and shows the block plot when the terminal has none;
+  the iTerm2 protocol - the plot PNGs and CamCraft's own render pairs - and
+  shows the block plot when the terminal has none;
 - the `cl-check` entry ran (pass or fail) and at least one case ran a check:
   not `not-run`, and not a report in which every case stopped with an error.
 
@@ -65,12 +66,18 @@ and record-set.sh).
 
 ### Step by step
 
-1. Pick waiting PRs that change catalog programs of the cl-check cases
-   (`pilot/clcheck/cases.toml`: `3d/rough-finish`, `3d/rest`,
-   `multiaxis/indexed`, `multiaxis/wrapped`). On 2026-12-10,
-   NeoTech/Camcraft#6381 was open and changed the projects of `3d/rest`,
-   `3d/rough-finish` and `multiaxis/wrapped`; check that a PR is still OPEN
-   before you record it.
+1. Pick a waiting PR - OPEN, not a draft, and not sent back (a draft or a
+   `needs-rework` PR waits for its writer, not the maintainer) - whose posted program of
+   `3d/rough-finish` or `3d/rest` changes at the head. Both card items must
+   work on one card, and `tests/real_run.rs` `accept` holds every committed
+   card to both: the cl-check entry ran (a cl-check case whose posted
+   program changed), and at least one render pair is a picture, not the
+   blank stand-in. `multiaxis/wrapped` and `multiaxis/indexed` are cl-check
+   cases, but their programs are rotary or posed: `render_stock` refuses
+   them by name, so a PR that changes only those keeps every pair blank and
+   the test refuses the card. See "What the 2026-12-10 worker run found"
+   below. Check that a PR is still OPEN before you record it; the head must
+   not move during the run (`record-real-run.sh` stops when it does).
 2. Start the containers at the head commit of the PR (the cases read their
    part meshes from the containers' own CamCraft clone):
 
@@ -91,12 +98,12 @@ and record-set.sh).
 4. Stop the containers: `pilot/clcheck/containers.sh down <ssh-host or ->`.
 5. Look at the cards in each terminal: `review-tui <out-dir>/cards`, press
    `v` on each card. In kitty, WezTerm and iTerm2 the before and after
-   toolpath plots (`plots/*.png`) show as inline images; in a terminal
-   without a protocol (for example `REVIEW_TUI_IMAGES=off`, or inside tmux)
-   the block plot shows. CamCraft's render pairs (`images/*.png`) are not
-   drawn in the view: it lists them by name under the plot ("CamCraft
-   render, stock after each changed operation"), to open with an image
-   viewer.
+   toolpath plots (`plots/*.png`) and CamCraft's render pairs
+   (`images/*.png`) show as inline images under them; in a terminal without
+   a protocol (for example `REVIEW_TUI_IMAGES=off`, or inside tmux) the
+   block plot shows, with the render pairs listed by name under it
+   ("CamCraft render, stock after each changed operation"), to open with an
+   image viewer.
 6. Copy the cards here and run the test:
 
    ```sh
@@ -121,9 +128,125 @@ for it, or give this run its own set: `REAL_RUN_SUFFIX` above, or by hand
 volume end in `<s>`) with a copy of `cases.toml` whose `[harness]` names
 `labs-clcheck-ocl<s>` and `labs-clcheck-cam<s>` in `RECORD_CLCHECK_CASES`.
 
+### What the 2026-12-10 worker run found
+
+The worker run of CamCraftLabs#184 (labs-q184-qwen4, on a docker sandbox)
+recorded the open CamCraft PRs that could carry the set, with this
+repository's own scripts; the full record is the issue comment of that run.
+The pick rule above came out of it:
+
+- **NeoTech/Camcraft#6381**, the PR this README then named, recorded end to
+  end: its head changed only `multiaxis/wrapped` among the cl-check cases
+  (the `3d/rest` and `3d/rough-finish` camproj stamps changed, their posted
+  programs did not). Every render of `wrapped` is `render_stock`'s own
+  refusal (a rotary program turns the part under a posed tool), so every
+  pair is the blank stand-in and the acceptance test refuses the card; the
+  cl-check selection would have run the case.
+- **NeoTech/Camcraft#6490** recorded end to end: it commits a new
+  `3d/rest/rest.nc`, but its own head re-posts the program main posts. The
+  collected outputs are identical and the card keeps cl-check not-run: a
+  committed catalog file is not proof of a changed program; only the
+  collected outputs decide.
+- **NeoTech/Camcraft#6156** recorded end to end (the sibling of #6381, the
+  same 3D changes on a sibling base): no posted program changes.
+- **NeoTech/Camcraft#6451** and **#6444** probed with the collect step only
+  (the cli at head and base, the catalog posted without renders): no posted
+  program changes at either head.
+- **NeoTech/Camcraft#6510** - of that scan, the open PR whose committed
+  catalog changes reach `3d/rest`, `3d/rough-finish` and
+  `multiaxis/indexed` and that was neither recorded nor probed - is
+  `needs-rework` with an evidence-backed blocker, and the merger's answer
+  of 2026-12-11
+  (<https://github.com/NeoTech/Camcraft/pull/6510#issuecomment-7607160102>)
+  kept it there: at the time of this record it waited for its writer, not
+  the maintainer, so it was not part of this set. **Since then:** later on
+  2026-12-11 its writer's fix `d0d55be` got a clean review, and the label
+  went from `needs-rework` to `clean-head`
+  (<https://github.com/NeoTech/Camcraft/pull/6510#issuecomment-7612569925>).
+  So #6510 is now a waiting PR under the pick rule. It has been neither
+  recorded nor probed, and it is the first candidate for the next run.
+  (The second pass below found two older PRs that also commit regenerated
+  programs for those families; both were probed.)
+
+A PR can also change a posted program through code alone, without touching
+a catalog file; the collected outputs show that too, so a file list alone
+rules neither a PR in nor out. The G-code compensation PRs cannot reach
+these programs (the cases post no G41/G42), and the new-control and AGIE
+posts do not write the VMC 3-AXIS programs the cases post.
+
+### What the 2026-12-11 second pass found
+
+The first pass scanned the 100 most recently created open CamCraft PRs and
+missed 57 older open ones; the correction is in the issue comment. The
+second pass (2026-12-11, CamCraft main `b684513`) scanned all 156 open PRs
+by changed files and probed every candidate that commits a regenerated
+catalog program or changes the cases' finishing or posting path:
+
+- **NeoTech/Camcraft#5947** probed (head `b26d5aaaf05c`, base
+  `d1ba0ecb7b99`): it commits a `3d/rest/rest.nc` that differs from its
+  base (1143 lines), but its own head re-posts the program main posts - the
+  head-collected rest.nc is byte-identical to main's committed one - and
+  the rest.nc it commits is not the one its own head posts through the
+  catalog's build.camscript. No output difference head vs base; a card
+  would keep cl-check not-run. **NeoTech/Camcraft#6046** has the same
+  profile for `3d/rough-finish` (head `54615eb59429`, base `103e8ecb`, 377
+  committed .nc lines). A committed catalog program is not proof of a
+  changed posted program - only the collected outputs decide, in either
+  direction.
+- **NeoTech/Camcraft#5460** (Waterline for flat end mills and bull-noses)
+  and **#5728** (a waterline rides the wall and the chamfered mouth)
+  probed: no output differences. The case's Waterline tool is BN-0600, a
+  ball nose, which #5460 leaves untouched ("its arm is untouched");
+  #5728's new opening law gives the case's model no ring to ride in this
+  case.
+- **NeoTech/Camcraft#6431** (setup-free work offset, post-mismatch
+  warnings) probed: no output difference.
+- **NeoTech/Camcraft#6184** - marked ready since the first pass - changes
+  only `2d/adaptive-pocket`'s program (no cl-check case); its `3d/rest` and
+  `3d/rough-finish` changes are camproj stamps. **NeoTech/Camcraft#5913**
+  changes only the camproj stamps of `multiaxis/five-axis` and
+  `multiaxis/wrapped`; a changed `wrapped` program could not carry a card
+  anyway (render_stock refuses rotary programs by name).
+- **NeoTech/Camcraft#5629** and **#5646**: their `haas.cps` changes sit
+  behind options that default off (`probeArmedMoves`, `probeLinkSections`,
+  `coldStart`, `toolChangeXY`); no file under `examples/catalog` enables
+  any of them. **NeoTech/Camcraft#6409**: its `haas.cps` change adds
+  tool-tip comment parameters that fire only for tools carrying them; the
+  catalog's solid end mills carry none.
+- **NeoTech/Camcraft#6425**, **#6430**, **#6429**, **#6435**: new lathe or
+  mill posts; the shared changes are registration wiring - the cases post
+  through `haas.cps`, untouched. **NeoTech/Camcraft#6283**: trunnion
+  joint-mode code; the VMC 3-AXIS cases have no trunnion.
+- **NeoTech/Camcraft#6415**, **#6313**, **#6072**: additive tool families;
+  the catalog's tools are untouched. **NeoTech/Camcraft#6328**: the same
+  fold computed lazily, plus comments. **NeoTech/Camcraft#6355**: tests
+  only. **NeoTech/Camcraft#5514**: an opt-in per-operation override whose
+  fallback is the old `posted_rpm`; no committed camproj states one.
+  **NeoTech/Camcraft#6011**: the save/reopen path; the collection path
+  regenerates the operations live. **NeoTech/Camcraft#5118**: a floor
+  allowance for the 2D Pocket, Contour and Face kinds; the cases' 3D Pocket
+  is another kind. **NeoTech/Camcraft#6434** and **#6309**: G41/G42
+  compensation - no committed case posts G41 or G42 (checked).
+- The reporting tier (#6165, #6258, #6426, #6358, #6295, #5812, #5830)
+  changes what is shown about a post - status words, warning grouping, the
+  post store, MCP - not the program; the cases post clean, so none of those
+  paths changes their bytes. The rest of the open PRs are 2D, turning, EDM,
+  waterjet, plasma, sheet, UI, i18n, docs or process work, or multiaxis
+  rotary/Deburr changes that can only move the rotary or posed programs
+  whose renders render_stock refuses - no card such a PR could carry passes
+  `accept`.
+- The full inventory - all 156 open PRs, every one accounted for - is in
+  the issue comment of that pass.
+
 ## The look in the terminals
 
 Filled in by the person who looked, in the PR that commits the cards.
+As of the 2026-12-10 worker run no card is committed, so the table is open.
+That run could not do the look for an agent either: kitty and WezTerm are
+not installed on its machine, and screen capture is denied, so no rendered
+window could be seen. What an agent run establishes before that is the
+recording itself and the escape bytes the review-tui tests pin
+(CamCraftLabs#182); what the look adds is that a terminal accepts them.
 
 | Terminal | Version | Images show on `v` | Notes |
 |---|---|---|---|
