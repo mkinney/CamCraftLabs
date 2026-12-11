@@ -82,7 +82,7 @@ function fixButtons(card, findings) {
     return box;
   }
   if (card.first.rule_id !== FIX_RULE) return null;
-  const fixes = el("p", "fixes");
+  const buttons = el("p", "fixes");
   for (const { text, pick } of fixPicks(card, findings, (a, b) => groupKey(a) === groupKey(b))) {
     const b = el("button", "", text);
     b.type = "button";
@@ -90,9 +90,9 @@ function fixButtons(card, findings) {
       e.stopPropagation();
       applyFix(pick);
     });
-    fixes.append(b);
+    buttons.append(b);
   }
-  return fixes;
+  return buttons;
 }
 
 // The analysis summary for a part with no findings (CamCraftLabs#261), the same text as the CLI;
