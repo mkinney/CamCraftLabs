@@ -71,6 +71,23 @@ class PluginChoiceTest(Base):
             self.go(sh, "--go", "--plugin", "moldability", tag="v0.1.0")
         self.assertFalse(sh.has("git", "push"))
 
+    def refused_by_hand(self, *plugin):
+        # v0.1.0 is published, but the repository's main moved on: not a stopped run.
+        sh = FakeShell(self.tmp.name, exists=True, released=["v0.1.0"], version="0.1.0", tagged="0.1.0")
+        sh.main_sha = "e" * 40
+        with self.assertRaisesRegex(SystemExit, "check the release by hand") as said:
+            self.go(sh, "--go", *plugin, tag="v0.1.0")
+        self.assertFalse(sh.has("git", "push"))
+        return str(said.exception)
+
+    def test_a_release_checked_by_hand_points_to_its_own_plugin_s_guide(self):
+        self.assertIn("(docs/moldability-plugin.md)", self.refused_by_hand("--plugin", "moldability"))
+        self.assertIn("(docs/machinability-plugin-release.md)", self.refused_by_hand())
+        for name, guide in plugins.GUIDES.items():
+            self.assertIn(name, plugins.PLUGINS)
+            self.assertTrue(os.path.isfile(os.path.join(publish.ROOT, guide)), guide)
+        self.assertEqual(set(plugins.GUIDES), set(plugins.PLUGINS))
+
 
 class RefreshEmptyTest(unittest.TestCase):
     def test_an_empty_clone_gets_the_kept_files_from_the_reviewed_copy(self):

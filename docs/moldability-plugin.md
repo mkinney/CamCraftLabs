@@ -35,10 +35,14 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
 ## Tests
 
 - `cargo test -p moldability-plugin`: every case of `data/mold/expected.json` on the part as SolidCraft
-  exports it (`data/mold/solidcraft/*.step`), through the plugin's reader, gives the expected
-  findings and the same as the CLI's reader; face naming and selection; the dialog; the panel rows
-  and the failed check; the manifest (id, repository, entries, commands, a package case per entry).
-- `.github/workflows/moldability-plugin.yml`: the above, clippy on the wasm32 glue, the release
+  exported it when `tools/mold-parts/make.sh` last ran (`data/mold/solidcraft/*.step`), through the
+  plugin's reader, gives the expected findings and the same as the CLI's reader; face naming and
+  selection; the dialog; the panel rows and the failed check; the manifest (id, repository, entries,
+  commands, a package case per entry).
+- `.github/workflows/moldability-plugin.yml`: the above; the same parts test again on fresh exports
+  of every `tools/mold-parts/*.json` from the pinned SolidCraft (`MOLD_PARTS_STEP_DIR`, kept in the
+  `moldability-plugin` artifact under `out/step`), so an older committed export cannot hide a wrong
+  count; clippy on the wasm32 glue, the release
   repository's files, the package built by `release/solidcraft-moldability/build-package.sh`,
   `solidcraft-cli plugin check` and `plugin test --require-cases` (SolidCraft 0.60.2), the release
   zip made with `plugin-release package --repo mkinney/solidcraft-moldability` and tested on its own
@@ -48,10 +52,23 @@ The decisions: [decisions/371-moldability-plugin.md](decisions/371-moldability-p
 ## Releasing
 
 The same tool and steps as the machinability plugin ([machinability-plugin-release.md](machinability-plugin-release.md)),
-with `--plugin moldability`. With `gh` signed in to the owner's account, SolidCraft's command line and
-`wasm-tools` on `PATH`, Python 3.12 or later, and a notes file for the version:
+with `--plugin moldability`. Publishing is the owner's step: it pushes to a public repository with
+the owner's account.
+
+Before the first tag, the repository settings of
+[decisions/376-release-from-main.md](decisions/376-release-from-main.md) ("What the workflow cannot
+do"). As read through the GitHub API on 2026-12-11, `mkinney/solidcraft-moldability` already has the
+tag ruleset (`release_tags`: `v*`, creation, update and deletion restricted, repository admin may
+bypass) and a `main` ruleset (no deletion, no force push), and it has **no** `release` environment.
+The release job names that environment, and a first tag run would create it with no protection, so
+create it first: Settings > Environments > New environment `release`, Required reviewers: the owner
+("Prevent self-review" off), Deployment branches and tags: Selected > Ref type Tag, pattern `v*`.
+
+Then, with `gh` signed in to the owner's account, SolidCraft's command line and `wasm-tools` on
+`PATH`, Python 3.12 or later, and a notes file for the version:
 
 ```sh
+printf -- '- First release: the mold checks (draft, undercuts, walls, corners, ribs, bosses; gravity casting) in a SolidCraft panel.\n' > notes.md
 # Check and prepare, push nothing:
 python3 -I release/solidcraft-machinability/publish.py --plugin moldability --commit <main commit> --tag v0.1.0 --notes notes.md
 # Then publish:
@@ -64,3 +81,12 @@ fills it with the reviewed files of `release/solidcraft-moldability/repo/` and t
 secret or local path, pushes `main` and the tag, waits for the release workflow and checks the
 published release: exactly one asset, `moldability-0.1.0.zip`, with GitHub's digest. The
 repository's `main` only ever gets files from a merged CamCraftLabs commit through this script.
+The tag run waits for the owner's approval of the `release` job (the environment's reviewer).
+
+A run that stops halfway is started again with the same command; the cases are in
+[machinability-plugin-release.md](machinability-plugin-release.md) ("When a release stops
+halfway"). When the script refuses with "check the release by hand", it points here.
+
+After `v0.1.0` is out, check it the way a user gets it: **Preferences > Plugins > Install from
+GitHub**, `mkinney/solidcraft-moldability`, then **Moldability** on the Inspect tab on a part. The
+update path (one release to the next, `dry_run.py`) runs with the second release.
