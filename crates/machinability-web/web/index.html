@@ -71,6 +71,14 @@ Coming: thread and hole data taken from the design instead of typed in.
 <option value="polycarbonate">Polycarbonate</option>
 <option value="ptfe">PTFE</option>
 </select>
+<label for="coolant">Coolant (does your machine have it?)</label>
+<select id="coolant" aria-describedby="coolant-help">
+<option value="flood" selected>Flood (default)</option>
+<option value="mist">Mist</option>
+<option value="air">Air blast only</option>
+<option value="none">None (dry)</option>
+</select>
+<p id="coolant-help" class="hint">Stainless steel, titanium and nickel alloys want flood coolant; aluminium wants at least mist; plastics want an air blast. With less, the part gets a finding that lists its deep holes and pockets, where the chips must be carried out. A picked machine fills this when its data names its coolant.</p>
 <label for="finish">Required surface finish, Ra (for the whole part: a STEP file carries no finish callouts)</label>
 <select id="finish" aria-describedby="finish-help">
 <option value="6.3">Ra 6.3 µm (250 µin): rough cut: tool marks easy to see and to feel</option>

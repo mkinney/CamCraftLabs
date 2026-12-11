@@ -113,6 +113,7 @@ fn tool_def() -> Value {
                 "tool_length": { "type": "number", "description": "Longest tool with its holder below the spindle in mm, for the Z room of MACH-NEAR-TRAVEL (default 100, at most a quarter of the Z travel)" },
                 "machine": { "type": "string", "description": "The machine instead of travel: an id of list_machines (for example tormach-770mx), or words that match one machine; its X, Y, Z travel is used" },
                 "material": { "type": "string", "description": "Work material (default aluminum-6061); for example steel-1018, stainless-304, titanium-6al4v, inconel-718, acetal" },
+                "coolant": { "type": "string", "enum": ["flood", "mist", "air", "none"], "description": "The machine's coolant (default flood; a machine whose data names its coolant fills it): flood, mist, air (air blast only) or none (dry). MACH-COOLANT is raised when the material wants more." },
                 "threads": { "type": "array", "items": { "type": "string" }, "description": "Threads of the part (a STEP file has none), each SPEC:DEPTH or SPEC:DEPTH:HOLE_DEPTH in mm, for example M6x1:12:16 or 1/4-20 UNC:10" },
                 "finish": { "description": crate::finish::mcp_description(), "oneOf": [{ "type": "string" }, { "type": "number" }] }
             },
@@ -210,6 +211,7 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
             s.workholding_height = Some(x);
         }
     }
+    let mut machine_coolant = None;
     if let Some(m) = args.get("machine").filter(|x| !x.is_null()) {
         let m = m
             .as_str()
@@ -217,8 +219,17 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
         if s.travel.is_some() {
             return Err("give machine or travel, not both".into());
         }
-        s.travel = Some(crate::machines::lookup(m)?.travel_mm);
+        let m = crate::machines::lookup(m)?;
+        s.travel = Some(m.travel_mm);
+        machine_coolant = m.coolant;
     }
+    let given = match args.get("coolant").filter(|x| !x.is_null()) {
+        Some(c) => Some(crate::coolant::parse(
+            c.as_str().ok_or("coolant: give flood, mist, air or none")?,
+        )?),
+        None => None,
+    };
+    s.coolant = crate::machines::coolant_for(machine_coolant, given);
     if let Some(m) = args.get("material").and_then(Value::as_str) {
         crate::material::lookup(m)?;
         s.material = m.to_string();
