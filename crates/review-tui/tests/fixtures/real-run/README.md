@@ -19,8 +19,10 @@ as it is and the new cards go here.
 - the `cl-check` entry ran (pass or fail) and at least one case ran a check:
   not `not-run`, and not a report in which every case stopped with an error.
 
-Until cards are committed here the test only says so. The look in the three
-terminals is not something a test can see: the table at the end records it.
+The set holds its first card (NeoTech/Camcraft#6490, recorded in the 2026-12-11
+third pass), and `tests/real_run.rs` holds every card here to what the two
+items need. The look in the three terminals is not something a test can see:
+the table at the end records it.
 
 ## Recording
 
