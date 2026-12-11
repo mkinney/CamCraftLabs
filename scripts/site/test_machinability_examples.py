@@ -51,11 +51,11 @@ def score_part(page: str) -> str:
 class PartListTests(unittest.TestCase):
     def test_the_parts_are_the_designs(self):
         # Ten when #256 was written; slot_plate (CamCraftLabs#264) made it eleven, the three
-        # B-spline parts (CamCraftLabs#258) fourteen, and machinability_demo (CamCraftLabs#267)
-        # fifteen.
+        # B-spline parts (CamCraftLabs#258) fourteen, machinability_demo (CamCraftLabs#267)
+        # fifteen and edge_round (CamCraftLabs#291) sixteen.
         self.assertEqual(sorted(NAMES), mx.design_names())
-        self.assertEqual(len(NAMES), 15)
-        for n in ("slot_plate", "loft_boss", "loft_overhang", "spline_logo", "machinability_demo"):
+        self.assertEqual(len(NAMES), 16)
+        for n in ("slot_plate", "loft_boss", "loft_overhang", "spline_logo", "machinability_demo", "edge_round"):
             self.assertIn(n, NAMES)
 
     def test_the_page_and_docs_give_no_fixed_part_count(self):
