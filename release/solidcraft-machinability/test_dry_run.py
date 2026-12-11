@@ -5,6 +5,8 @@ SolidCraft docs describe them, keeping its state in the scratch plugins folder.
 The real dry run needs the published releases. Original tests.
 """
 
+import contextlib
+import io
 import json
 import os
 import stat
@@ -25,6 +27,7 @@ os.makedirs(plugins, exist_ok=True)
 state_path = os.path.join(plugins, "state.json")
 state = json.load(open(state_path)) if os.path.exists(state_path) else {}
 latest = os.environ.get("STUB_LATEST", "1.0.1")
+plugin_id = os.environ.get("STUB_ID", "machinability")
 def version_of(url):
     if "/releases/tag/" not in url:
         return latest
@@ -33,7 +36,7 @@ def version_of(url):
 if cmd == "plugin.install":
     v = version_of(params["url"])
     if params.get("dry_run"):
-        print(json.dumps({"result": {"id": "machinability", "version": v, "approval": "a" + v, "archive": "z" + v, "installed": False}}))
+        print(json.dumps({"result": {"id": plugin_id, "version": v, "approval": "a" + v, "archive": "z" + v, "installed": False}}))
         sys.exit(0)
     if params.get("approval") != "a" + v or params.get("archive") != "z" + v:
         sys.exit("hash changed")
@@ -44,11 +47,13 @@ if cmd == "plugin.install":
     json.dump(state, open(state_path, "w"))
     print(json.dumps({"result": {"installed": True}}))
 elif cmd == "plugin.list":
-    plugins_list = [{"manifest": {"id": "machinability", "version": state["version"]}}] if "version" in state else []
+    plugins_list = [{"manifest": {"id": plugin_id, "version": state["version"]}}] if "version" in state else []
     print(json.dumps({"plugins": plugins_list}))
 else:
     sys.exit("unknown command " + cmd)
 '''
+
+STUB_KEYS = ("STUB_LATEST", "STUB_BROKEN_UPDATE", "STUB_ID")
 
 
 class DryRunTest(unittest.TestCase):
@@ -63,13 +68,14 @@ class DryRunTest(unittest.TestCase):
         os.chmod(self.cli, os.stat(self.cli).st_mode | stat.S_IEXEC)
         self.work = os.path.join(self.tmp.name, "work")
         os.makedirs(self.work)
-        for key in ("STUB_LATEST", "STUB_BROKEN_UPDATE"):
+        for key in STUB_KEYS:
             os.environ.pop(key, None)
 
     def tearDown(self):
         self.tmp.cleanup()
-        for key in ("STUB_LATEST", "STUB_BROKEN_UPDATE"):
+        for key in STUB_KEYS:
             os.environ.pop(key, None)
+        dry_run.PLUGIN_ID = "machinability"
 
     def run_it(self, old="v1.0.0", new="v1.0.1"):
         return dry_run.dry_run(self.cli, "owner/solidcraft-machinability", old, new, self.work)
@@ -100,6 +106,27 @@ class DryRunTest(unittest.TestCase):
             self.run_it(old="v1.0")
         with self.assertRaisesRegex(SystemExit, "repository"):
             dry_run.dry_run(self.cli, "not a repo", "v1.0.0", "v1.0.1", self.work)
+
+    def test_the_command_line_checks_the_moldability_plugin_with_its_option(self):
+        # CamCraftLabs#371: the update check of the moldability release runs on its own.
+        os.environ["STUB_ID"], os.environ["STUB_LATEST"] = "moldability", "0.1.1"
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            dry_run.main(["owner/solidcraft-moldability", "v0.1.0", "v0.1.1", "--plugin", "moldability",
+                          "--cli", self.cli])
+        self.assertIn("updated v0.1.0 -> v0.1.1 from its URL: 0.1.1", out.getvalue())
+        self.assertIn("dry run passed", out.getvalue())
+
+    def test_without_the_option_the_moldability_plugin_is_not_found(self):
+        os.environ["STUB_ID"], os.environ["STUB_LATEST"] = "moldability", "0.1.1"
+        with contextlib.redirect_stdout(io.StringIO()), self.assertRaisesRegex(SystemExit, "installed version is None"):
+            dry_run.main(["owner/solidcraft-moldability", "v0.1.0", "v0.1.1", "--cli", self.cli])
+
+    def test_an_unknown_plugin_is_refused(self):
+        with self.assertRaisesRegex(SystemExit, "must be one of machinability, moldability"):
+            dry_run.use("mold-maker")
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            dry_run.main(["owner/x", "v0.1.0", "v0.1.1", "--plugin", "mold-maker", "--cli", self.cli])
 
     def test_the_reviewed_version_is_the_top_level_one(self):
         # SolidCraft docs/plugins.md, Installing: the reply holds the version

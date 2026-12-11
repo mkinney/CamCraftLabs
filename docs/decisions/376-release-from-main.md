@@ -16,12 +16,16 @@ commit pass; a tag on a side branch is refused; no `main` is refused) and the `s
 the second step after a `fetch-depth: 0` checkout, and that every job with write access is in the
 `release` environment behind a guarded job. It finds every `release/*/repo/` workflow by itself,
 so a new plugin release folder (the moldability one of CamCraftLabs#375) fails CI until it has
-the same guard. The checker itself is tested on edited copies of the machinability workflow
+the same guard. The rules are one checker, `problems()` in `release/release_rules.py`; it reads the
+workflow without its YAML comments and counts any `<scope>: write` or `write-all` as a writer. The
+checker itself is tested on edited copies of the machinability workflow
 (no guard, the guard after `source.toml`, a shallow checkout, a writer outside `release`, another
 source repository, and the pre-#376 form, which the moldability copy on #375 still had): each one
 fails. A tag on a history that shares no commit with `main` is refused as well. In the plugin
-workflow the guard is in the `build` job, so a manual run (`workflow_dispatch`) on a branch other
-than `main` is refused too; the repository README says to run it on `main`.
+workflow the guard is in the `build` job, so a manual run (`workflow_dispatch`) on a commit that is
+not on `main` is refused too; the repository README says to run it on `main`. (A branch whose head
+is already on `main` passes, and a branch that edits the workflow can drop the guard; a manual run
+publishes nothing either way, because the `release` job runs only on a tag push.)
 
 **Why.** GitHub runs the workflow file of the tagged commit. A tag on a commit that is not on
 `main` can carry an edited workflow that skips the checks and publishes any zip with the job's
@@ -59,6 +63,10 @@ These are the owner's to apply (the issue: "Fix (owner, repo settings, not agent
 3. **The public plugin repositories get the new workflow with their next release**: `publish.py`
    replaces every file with the reviewed copy. Until then `mkinney/solidcraft-machinability` still
    runs the old workflow, so apply step 1 there first.
+
+Status (2026-12-11): the tag rulesets of step 1 are applied
+(https://github.com/mkinney/CamCraftLabs/issues/376#issuecomment-7632101524). Step 2 is not: the
+GitHub API lists no `release` environment in any of the three repositories yet.
 
 **Cost to change.** The guard and the source check are a few shell and Python lines in each
 workflow; a different branch name is one string in each, kept identical by the test. Removing the
