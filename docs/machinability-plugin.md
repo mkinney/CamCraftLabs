@@ -13,7 +13,7 @@ You need SolidCraft 0.60.2 or newer (desktop).
    - **A folder `work-folder-for-step-export`, read and write.** This is the plugin's work folder: it exports the open design to a STEP file here and rates it. Use **Browse…** to pick any empty folder of your own, for example `Documents/SolidCraft/machinability-work` in your home folder (SolidCraft cannot suggest one: **Install** stays off until a folder is chosen). Each rating writes `machinability-plugin.step` there, replacing the last one; a fix also writes `machinability-fixed.step` (the design after the fix, for the check). The plugin writes and reads no other file. Up to version 0.1.0 the folder was called `work`; updating asks for the folder again.
    - **Use of 5 SolidCraft commands** (the list is below).
    - **Entries and placement:** the entries by their ids. `rate` and `fix` read **Ribbon: Inspect**; the others read **Available by command**. The words "(unrecognized tabs appear under Plugins)" after the ribbon line are SolidCraft's, shown for every ribbon line: Inspect is a tab SolidCraft knows.
-   - **Fuel 100,000,000,000 and memory 128 MiB.** These are SolidCraft's default ceilings, so the screen asks for no more than any plugin gets.
+   - **Memory 512 MiB.** This is more than SolidCraft's default of 128 MiB, so the screen says how much the plugin asks for and what the default is. A rating needs more memory as the part gets more faces; CI measures the largest test parts at under half of this (see **Limits**). **Install** approves it for this exact package; an update asks again. Fuel stays at SolidCraft's default ceiling, 100,000,000,000.
 4. Choose **Install**.
 
 The plugin calls only five SolidCraft commands:
@@ -50,6 +50,7 @@ SolidCraft keeps the panel-only entries out of the Plugins menu; they stay comma
 - **Click a finding** to select its faces in the model. The row also names the faces: by SolidCraft's face name when the face has one (with the body name first when the design has more than one body), else `<body> face <index>` with SolidCraft's face index. `face <n>` (no body) is a face SolidCraft's list did not match, numbered as in the exported STEP.
 - **Rate again** (in the panel) rates the design again with the saved settings. **Settings** opens the dialog.
 - **After an edit**, the panel says "The design has changed since this rating: press Rate again." The plugin cannot rate on its own when the design changes (see **Limits**).
+- **When a run from the panel fails** (**Rate again**, **Fix this corner**, **Fix all like this**, **Fix all sharp corners**), the panel says so in plain words, with what to do (CamCraftLabs#315). After a failed rating the summary reads **Score: Not rated**, **Problem** and **What to do**, and the old rows are gone. After a failed fix, the rating stays and its status starts "Not fixed, the design is as it was." From the ribbon, the menu or a script, SolidCraft shows the error in its message box instead: SolidCraft keeps no panel change of a call that fails.
 
 ### Apply fix: round sharp inside corners
 
@@ -102,6 +103,8 @@ The plugin keeps the settings for the next rating.
 | the changed part's volume grew by … nothing was changed | The fillet did not add the material it should; the design is as it was. |
 | the fix takes a design with one body | See **Apply fix**. |
 | SolidCraft found none of this finding's faces; its row names them instead | No face of that finding was matched, so read the faces in the row. |
+| this design is too large for the plugin's memory: rating it needs about N MiB … | The plugin estimates the memory before it rates, and the design does not fit. Export it to a STEP file and rate it with the command-line tool or the web page. |
+| Machinability … needed more than the N MiB of memory allowed (SolidCraft's message) | The plugin was installed without approving its memory request, or SolidCraft's ceiling is lower. Install the plugin again and approve the memory, or raise **Max plugin memory (MiB)** in **Preferences > Plugins**. |
 
 ## Build
 
@@ -114,4 +117,4 @@ solidcraft-cli plugin test target/machinability-plugin/machinability --require-c
 python3 crates/machinability-plugin/ci/plugin_ci.py zip target/machinability-plugin/machinability target/machinability-plugin/dist
 ```
 
-`package.sh` builds the component, `plugin.json` and the plugin's own test cases. The CI workflow `.github/workflows/machinability-plugin.yml` also adds one case per test part of `data/machinability/expected.json`, whose expected reply is the CLI's result on the same SolidCraft design. It runs every case through SolidCraft headless, then installs the release zip into a scratch plugins folder and rates a design with it.
+`package.sh` builds the component, `plugin.json` and the plugin's own test cases. The CI workflow `.github/workflows/machinability-plugin.yml` also adds one case per test part of `data/machinability/expected.json`, whose expected reply is the CLI's result on the same SolidCraft design, and one case per memory part (`tools/solidcraft-parts/machinability_demo.json`, the demo part of CamCraftLabs#267, and `many_faces.json`, about 500 faces). It runs every case through SolidCraft headless and fails when a rating's memory passes half of the manifest's request (`plugin_ci.py usage`). It then installs the release zip into a scratch plugins folder, approving the memory request as **Install** does, and rates a design with it.

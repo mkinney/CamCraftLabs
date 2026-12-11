@@ -32,7 +32,7 @@ pub struct Plain {
 
 /// What to do when the design is too large for the plugin: the tools that read STEP outside
 /// SolidCraft have no plugin limits.
-pub const USE_THE_CLI: &str = "Export the design to STEP (File > Export) and rate it with the machinability command-line tool or web page, which have no plugin limits.";
+pub const USE_THE_CLI: &str = "Export the design to a STEP file and rate it with the machinability command-line tool or web page, which have no plugin limits.";
 
 fn sentence(s: &str) -> String {
     let s = s.trim().trim_end_matches('.');

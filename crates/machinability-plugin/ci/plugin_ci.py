@@ -10,10 +10,11 @@
       (`analyze --format json`, which reads it through SolidCraft and the STEP reader container),
       the CLI's result is checked against expected.json, and a `plugin test` case is written
       whose expected reply is the CLI's result (tests/part-<name>.json).
-  memory --scripts DIR --solidcraft PROGRAM --tests DIR
+  memory --scripts DIR --solidcraft PROGRAM --tests DIR --steps DIR
       For every memory part (CamCraftLabs#315: the demo part of #267 and a part of about 500
-      faces): SolidCraft headless makes the design from tools/solidcraft-parts/<name>.json, and a
-      `plugin test` case `memory-<name>.json` rates it with the six sides.
+      faces): SolidCraft headless makes the design from tools/solidcraft-parts/<name>.json and
+      its STEP (in --steps), and a `plugin test` case `memory-<name>.json` rates it with the six
+      sides.
   usage --out DIR --package DIR
       Reads the memory each rating of `plugin test --out DIR` logged, prints it per case, and
       fails when a memory part has no rating or any rating peaks above half of the manifest's
@@ -139,10 +140,14 @@ def memory_case(name):
     }
 
 
-def make_memory_cases(scripts, solidcraft, tests):
+def make_memory_cases(scripts, solidcraft, tests, steps):
+    os.makedirs(steps, exist_ok=True)
     for name in MEMORY_PARTS:
         design = os.path.join(tests, f"part-{name}.sc")
-        run([solidcraft, "run", os.path.join(scripts, f"{name}.json"), "--save", design])
+        script = os.path.join(scripts, f"{name}.json")
+        run([solidcraft, "run", script, "--save", design])
+        # The STEP SolidCraft exports, kept in the CI artifact to measure the analysis natively.
+        run([solidcraft, "run", script, "--out", os.path.join(steps, f"{name}.step")])
         with open(os.path.join(tests, f"memory-{name}.json"), "w", encoding="utf-8") as f:
             json.dump(memory_case(name), f, indent=2)
         print(f"{name}: design and case written")
@@ -317,8 +322,8 @@ def main(argv):
         f = flags(argv[2:], ["--scripts", "--expected", "--cli", "--solidcraft", "--tests"])
         fails = make_cases(f["--scripts"], f["--expected"], f["--cli"], f["--solidcraft"], f["--tests"])
     elif len(argv) > 1 and argv[1] == "memory":
-        f = flags(argv[2:], ["--scripts", "--solidcraft", "--tests"])
-        fails = make_memory_cases(f["--scripts"], f["--solidcraft"], f["--tests"])
+        f = flags(argv[2:], ["--scripts", "--solidcraft", "--tests", "--steps"])
+        fails = make_memory_cases(f["--scripts"], f["--solidcraft"], f["--tests"], f["--steps"])
     elif len(argv) > 1 and argv[1] == "usage":
         f = flags(argv[2:], ["--out", "--package"])
         fails = check_usage(usages(f["--out"]), manifest_memory(f["--package"]))
