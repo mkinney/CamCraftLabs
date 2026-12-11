@@ -57,12 +57,10 @@ sys.path.insert(0, HERE)
 import dry_run  # noqa: E402
 from repo_files import ALLOWED, add_notes, has_section, only_allowed, refresh, set_source  # noqa: E402,F401
 from repo_files import files_of as repo_files_of  # noqa: E402,F401
+import plugins  # noqa: E402  (--plugin: machinability by default, or moldability, CamCraftLabs#371)
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
-REL = "release/solidcraft-machinability"
-PLUGIN_REPO = "mkinney/solidcraft-machinability"
-PLUGIN_ID = dry_run.PLUGIN_ID
-DESCRIPTION = "Machinability rating for SolidCraft (plugin releases)"
+REL, PLUGIN_REPO, PLUGIN_ID, DESCRIPTION = plugins.PLUGINS[dry_run.PLUGIN_ID]
 
 
 class Shell:
@@ -388,7 +386,9 @@ def main(argv, sh=None, today=None):
     p.add_argument("--notes", help="file with the CHANGELOG.md text for this version")
     p.add_argument("--cli", default="solidcraft-cli", help="SolidCraft's command line")
     p.add_argument("--go", action="store_true", help="push, create the repository if needed, and publish")
+    p.add_argument("--plugin", default="machinability", choices=sorted(plugins.PLUGINS), help="the plugin")
     a = p.parse_args(argv)
+    plugins.use(sys.modules[__name__], a.plugin)
     today = today or datetime.date.today().isoformat()
     with tempfile.TemporaryDirectory(prefix="plugin-publish-") as work:
         for line in release(sh or Shell(), a, work, today):

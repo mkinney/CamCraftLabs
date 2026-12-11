@@ -119,14 +119,17 @@ Labs.
 1. In CamCraftLabs, merge the change that sets the new `version` in the plugin's `plugin.json`.
 2. Here, set `commit` in `source.toml` to that merge commit, and add a `## [x.y.z]` section to
    `CHANGELOG.md`.
-3. Push the tag `vx.y.z`. The release workflow refuses a tag that is not newer than every published
+3. Push the tag `vx.y.z` on a commit of this repository's `main`. The release workflow refuses a tag
+   on any other commit, a `source.toml` that names a repository other than CamCraftLabs, a tag
+   that is not newer than every published
    release, a tag that is not the manifest's version, a commit that is not on CamCraftLabs main, a
    changelog without the section, and any failing plugin test case; it publishes nothing then. It
    uploads the tested zip to a draft release, checks the draft as SolidCraft reads it, and only then
    publishes it as the latest release.
 
 A manual run of the workflow (Actions > release > Run workflow, with a tag) builds and tests the
-same way and publishes nothing.
+same way and publishes nothing. Pick `main` as the branch to run it on: the workflow refuses a run
+on a commit that is not on `main`, the same as a tag.
 
 Headless install (scripts, CI), with SolidCraft's command line:
 

@@ -60,7 +60,7 @@ part.nc:2: will fail [FANUC-0IF-MC-03] G01 without a F word in this or an earlie
         trade-off: The feed must suit the tool and the material; take it from your cutting data.
 ```
 
-The workflow [`nclint-release.yml`](.github/workflows/nclint-release.yml) builds these on a tag `nc-lint-v*`; a manual run is a dry run that uploads nothing to a release (CamCraftLabs#27).
+The workflow [`nclint-release.yml`](.github/workflows/nclint-release.yml) builds these on a tag `nc-lint-v*`; a manual run is a dry run that uploads nothing to a release (CamCraftLabs#27). It publishes only a tag on a commit of `main`, from the `release` environment (CamCraftLabs#376).
 
 **Build from source.** Build it, then lint one or more programs with a rule set. Generated rule sets are TOML files, one for each of 11 controls, in [`rules/generated/`](rules/generated). The files in [`rules/`](rules) remain as empty pointers that keep the family table stable.
 
@@ -210,6 +210,8 @@ data/mold/parts/strip.step, faces F1, F2, F3, F4, F5 near (0.0, -0.0, 7.8): cost
 ```
 
 Rules, options, the thickness measure, test parts and lanes: [`docs/mold.md`](docs/mold.md). The SolidCraft features the tool needs, and where each is filed: [`docs/mold-solidcraft-features.md`](docs/mold-solidcraft-features.md).
+
+The same checks run inside SolidCraft as the **Moldability** plugin (`crates/moldability-plugin`, CamCraftLabs#371): it checks the open design and lists the findings in a docked panel, where a click selects a finding's faces. It is released from its own repository, `mkinney/solidcraft-moldability`, whose files are kept and reviewed in `release/solidcraft-moldability/`. Guide and release steps: [`docs/moldability-plugin.md`](docs/moldability-plugin.md).
 
 Rules can also be generated from verified `ncfacts` claims (CamCraftLabs#8, #125): `nc-lint gen rules/generated/spec/<control>.toml > rules/generated/<control>.toml` writes them, each rule keeps the claims it comes from, and `nc-lint drift --rules rules/generated/<control>.toml` fails when a claim is gone or changed. The generated sets now cover all 140 rules of the 11 controls; the former hand-written files remain as empty pointers. See `docs/decisions/8-rules-from-ncfacts*.md` and `docs/decisions/125-generated-sets-beyond-pilot.md`.
 

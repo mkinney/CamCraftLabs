@@ -58,9 +58,15 @@ def files_of(repo):
 
 def refresh(repo, template, license_path):
     """Replaces everything but KEPT with the reviewed copy and the LICENSE.
-    Returns the files that were there and are not allowed (now removed)."""
-    dropped = sorted(rel for rel in files_of(repo) - ALLOWED if not IMAGE.fullmatch(rel))
-    for rel in files_of(repo) - KEPT:
+    A KEPT file the repository does not have yet (a repository created empty,
+    as the owner made mkinney/solidcraft-moldability for CamCraftLabs#371) is
+    taken from the reviewed copy. Returns the files that were there and are not
+    allowed (now removed)."""
+    have = files_of(repo)
+    dropped = sorted(rel for rel in have - ALLOWED if not IMAGE.fullmatch(rel))
+    for rel in KEPT - have:
+        shutil.copyfile(os.path.join(template, rel), os.path.join(repo, rel))
+    for rel in have - KEPT:
         os.remove(os.path.join(repo, rel))
     for top, dirs, files in os.walk(repo, topdown=False):
         if top != repo and ".git" not in os.path.relpath(top, repo).split(os.sep) and not os.listdir(top):

@@ -1,0 +1,164 @@
+//! The dialog's values read into the check settings: the CLI's defaults, each field, and the
+//! refusals that name their field.
+
+use moldability_plugin::options::{
+    self, PANEL, PARTING_LOWEST, check_schema, dialog_values, is_panel_event, settings,
+    settings_to_save,
+};
+use serde_json::json;
+
+#[test]
+fn no_value_is_the_clis_defaults() {
+    let s = settings(&json!({})).expect("settings");
+    let d = mold::Settings::default();
+    assert_eq!(s.pull, d.pull);
+    assert_eq!(s.parting, d.parting);
+    assert_eq!(s.material, d.material);
+    assert_eq!(s.process, d.process);
+    assert_eq!(s.texture_depth, None);
+    assert_eq!(s.spacing, d.spacing);
+}
+
+#[test]
+fn the_dialogs_defaults_are_the_clis_defaults_too() {
+    let schema = check_schema().expect("schema");
+    let mut values = json!({});
+    for (k, f) in schema["properties"].as_object().expect("properties") {
+        values[k] = f["default"].clone();
+    }
+    let s = settings(&values).expect("settings");
+    let d = mold::Settings::default();
+    assert_eq!(
+        (
+            s.pull,
+            s.parting,
+            s.material.as_str(),
+            s.process.as_str(),
+            s.texture_depth
+        ),
+        (
+            d.pull,
+            d.parting,
+            d.material.as_str(),
+            d.process.as_str(),
+            None
+        )
+    );
+    assert_eq!(values["parting"], json!(PARTING_LOWEST));
+}
+
+#[test]
+fn each_field_is_read() {
+    let s = settings(&json!({"material": "abs", "pull": "-y", "parting": 12.5,
+                             "texture_depth": 0.05, "texture_faces": "F3,F7"}))
+    .expect("settings");
+    assert_eq!(s.material, "abs");
+    assert_eq!(s.pull, [0.0, -1.0, 0.0]);
+    assert_eq!(s.parting, Some(12.5));
+    assert_eq!(s.texture_depth, Some(0.05));
+    assert_eq!(s.texture_faces, vec![3, 7]);
+    let every = settings(&json!({"texture_depth": 0.1})).expect("settings");
+    assert!(every.texture_faces.is_empty() && every.texture_depth == Some(0.1));
+    let none = settings(&json!({"texture_depth": 0, "texture_faces": "F3"})).expect("settings");
+    assert_eq!(none.texture_depth, None);
+}
+
+#[test]
+fn a_negative_parting_height_is_the_lowest_point() {
+    assert_eq!(settings(&json!({"parting": -1})).expect("s").parting, None);
+    assert_eq!(
+        settings(&json!({"parting": 0})).expect("s").parting,
+        Some(0.0)
+    );
+}
+
+#[test]
+fn a_casting_process_takes_its_metal() {
+    let s = settings(&json!({"process": "gravity-permanent", "material": "aluminium-a356"}))
+        .expect("settings");
+    assert_eq!(
+        (s.process.as_str(), s.material.as_str()),
+        ("gravity-permanent", "aluminium-a356")
+    );
+}
+
+#[test]
+fn wrong_values_are_refused_with_their_field() {
+    let cases = [
+        (json!({"material": "unobtainium"}), "material"),
+        (
+            json!({"process": "gravity-permanent", "material": "pp"}),
+            "material",
+        ),
+        (json!({"process": "gravity-permanent"}), "material"),
+        (json!({"process": "blow-molding"}), "process"),
+        (json!({"pull": "sideways"}), "pull"),
+        (json!({"parting": "high"}), "parting"),
+        (
+            json!({"texture_depth": 0.05, "texture_faces": "top"}),
+            "texture",
+        ),
+    ];
+    for (values, word) in cases {
+        let e = settings(&values)
+            .err()
+            .unwrap_or_else(|| panic!("{values} passed"));
+        assert!(e.contains(word), "{values}: {e}");
+    }
+}
+
+#[test]
+fn every_choice_of_the_dialog_is_taken() {
+    let schema = check_schema().expect("schema");
+    let p = &schema["properties"];
+    for process in p["process"]["oneOf"].as_array().expect("processes") {
+        let id = process["const"].as_str().expect("id");
+        // Each process with a material it takes: PP for injection, the process's first metal.
+        let material = if id == "injection" {
+            "pp".to_string()
+        } else {
+            mold::cast::metals(id).expect("metals")[0].clone()
+        };
+        settings(&json!({"process": id, "material": material})).expect(id);
+    }
+    for m in p["material"]["oneOf"].as_array().expect("materials") {
+        let id = m["const"].as_str().expect("id");
+        let process = if mold::material::lookup(id).is_ok() {
+            "injection".to_string()
+        } else {
+            mold::cast::CASTING
+                .iter()
+                .find(|c| {
+                    mold::cast::metals(c)
+                        .expect("metals")
+                        .iter()
+                        .any(|x| x == id)
+                })
+                .expect("a process for the metal")
+                .to_string()
+        };
+        settings(&json!({"process": process, "material": id})).expect(id);
+    }
+    for pull in p["pull"]["oneOf"].as_array().expect("pulls") {
+        settings(&json!({"pull": pull["const"]})).expect("pull");
+    }
+}
+
+#[test]
+fn a_panel_click_saves_no_settings_and_a_call_with_none_keeps_them() {
+    let click =
+        json!({"panel": PANEL, "event": "press", "path": "check", "row": null, "value": null});
+    assert!(is_panel_event(&click));
+    assert_eq!(settings_to_save(&click), None);
+    assert_eq!(settings_to_save(&json!({})), None);
+    let given = json!({"material": "abs", "extra": 1, "pull": null});
+    assert_eq!(settings_to_save(&given), Some(json!({"material": "abs"})));
+    assert_eq!(dialog_values(&given), json!({"material": "abs"}));
+    assert_eq!(
+        options::FIELDS.len(),
+        check_schema().unwrap()["properties"]
+            .as_object()
+            .unwrap()
+            .len()
+    );
+}

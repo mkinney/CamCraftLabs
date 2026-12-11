@@ -1,0 +1,7 @@
+{
+  "entry": "check",
+  "description": "A material the process does not have is refused by the plugin with the list it does have (SolidCraft passes the field through to the plugin).",
+  "design": "clean.sc",
+  "params": {"material": "unobtainium"},
+  "expect": {"error": "invalid_input", "message": "use one of abs, hdpe, ldpe, pp, ps"}
+}
