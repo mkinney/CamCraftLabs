@@ -101,6 +101,7 @@ cargo test --manifest-path crates/machinability-sc/Cargo.toml      # every test 
 cargo build --release -p machinability                             # the CLI, the reference
 node crates/machinability-web/web/test.mjs target/machinability-web target/release/machinability
 node crates/machinability-web/web/smoke.mjs target/machinability-web   # headless Chrome
+node crates/machinability-web/web/svg-labels.mjs data/machinability/pictures   # every sketch label inside its picture, none overlapping
 target/release/machinability render data/machinability/parts/undercut.brep.json --page > target/theme-static.html
 node crates/machinability-web/web/theme-test.mjs target/machinability-web --static target/theme-static.html   # light and dark
 ```
