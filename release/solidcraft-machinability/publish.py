@@ -26,10 +26,10 @@ From the CamCraftLabs main commit that has the plugin at the new version:
    there with no release (an earlier run stopped after its push, or its
    workflow failed) and the prepared repository is exactly the tagged commit,
    it pushes nothing and runs the tag's failed workflow again.
-5. when the tag is the latest published release (an earlier run stopped after
-   publishing, before the check and the dry run), its tag is the repository's
-   main commit and its source.toml names --commit, it builds and pushes nothing
-   and with `--go` only finishes the check and the dry run.
+5. when the tag is the latest published release (an earlier run stopped
+   after publishing, before the check and the dry run), its tag is the
+   repository's main commit and its source.toml names --commit, it builds and
+   pushes nothing and with `--go` only finishes the check and the dry run.
 
 Without `--go` nothing is pushed or created; it prints what it would do (on
 the finish path of 5, it runs the read-only checks and stops).
@@ -61,6 +61,7 @@ import plugins  # noqa: E402  (--plugin: machinability by default, or moldabilit
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
 REL, PLUGIN_REPO, PLUGIN_ID, DESCRIPTION = plugins.PLUGINS[dry_run.PLUGIN_ID]
+GUIDE = plugins.GUIDES[dry_run.PLUGIN_ID]
 
 
 class Shell:
@@ -301,7 +302,7 @@ def finish_published(sh, a, work, released):
     if tagged != main_head:
         raise SystemExit(f"{a.tag} is published at {tagged}, which is not the repository's main "
                          f"{main_head}: this is not a run that stopped after publishing; check the "
-                         "release by hand (docs/machinability-plugin-release.md)")
+                         f"release by hand ({GUIDE})")
     built_from = source_commit(sh, a.tag)
     if built_from != a.commit:
         raise SystemExit(f"{a.tag} is published from CamCraftLabs {built_from}, not --commit {a.commit}: "

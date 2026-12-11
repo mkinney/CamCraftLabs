@@ -212,7 +212,7 @@ const selectValues = (html, id) => selectOptions(html, id).map((m) => m[1]);
 async function pageDefaults() {
   const html = await readFile(join(dir, "index.html"), "utf8");
   const radius = html.match(/<input id="radius"[^>]* value="([^"]+)"/)[1];
-  return { html, options: { tool_min_radius: Number(radius), material: selectValues(html, "material")[0] } };
+  return { html, options: { tool_min_radius: Number(radius), material: selectOptions(html, "material").find((m) => m[2])[1] } };
 }
 
 test("every tool directions choice of the page is accepted by the checker", async () => {
