@@ -1,0 +1,20 @@
+{
+  "commands": [
+    {
+      "command": "solid.scale",
+      "params": {
+        "bodies": [
+          "boss"
+        ],
+        "factor": 1.0093,
+        "name": "Shrinkage 0.925 %",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  ],
+  "note": "CamCraftLabs#236: the part boss.brep.json scaled as the cavity of the silicone mold takes it (the master; the void check compares the halves with it)."
+}

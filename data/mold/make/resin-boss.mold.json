@@ -1,0 +1,249 @@
+{
+  "commands": [
+    {
+      "command": "solid.scale",
+      "params": {
+        "bodies": [
+          "boss"
+        ],
+        "factor": 1.0093,
+        "name": "Shrinkage 0.925 %",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "body_name": "Mold",
+        "corner": [
+          -42.9775,
+          -32.885,
+          -12.7
+        ],
+        "height": 37.511,
+        "length": 85.955,
+        "name": "Silicone block",
+        "width": 65.77
+      }
+    },
+    {
+      "command": "solid.combine",
+      "params": {
+        "name": "Cavity",
+        "operation": "cut",
+        "target": "Mold",
+        "tools": [
+          "boss"
+        ]
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "base": [
+          -36.6275,
+          0.0,
+          -1.5
+        ],
+        "height": 27.311,
+        "name": "Pour spout",
+        "operation": "cut",
+        "radius": 3.0,
+        "targets": [
+          "Mold"
+        ]
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "axis": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "base": [
+          -36.6275,
+          0.0,
+          0.0
+        ],
+        "height": 6.85,
+        "name": "Gate",
+        "operation": "cut",
+        "radius": 1.5,
+        "targets": [
+          "Mold"
+        ]
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "base": [
+          -18.1665,
+          0.0,
+          2.0185
+        ],
+        "height": 23.7925,
+        "name": "Vent 1",
+        "operation": "cut",
+        "radius": 1.0,
+        "targets": [
+          "Mold"
+        ]
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "base": [
+          -3.3305,
+          -1.8167,
+          12.111
+        ],
+        "height": 13.7,
+        "name": "Vent 2",
+        "operation": "cut",
+        "radius": 1.0,
+        "targets": [
+          "Mold"
+        ]
+      }
+    },
+    {
+      "command": "solid.split_body",
+      "params": {
+        "body": "Mold",
+        "name": "Parting plane",
+        "plane": {
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    {
+      "command": "solid.sphere",
+      "params": {
+        "center": [
+          -36.6275,
+          -26.535,
+          0.0
+        ],
+        "name": "Key 1",
+        "operation": "join",
+        "radius": 3.175,
+        "targets": [
+          "Mold (1)"
+        ]
+      }
+    },
+    {
+      "command": "solid.sphere",
+      "params": {
+        "center": [
+          -36.6275,
+          -26.535,
+          0.0
+        ],
+        "name": "Key 1 seat",
+        "operation": "cut",
+        "radius": 3.175,
+        "targets": [
+          "Mold"
+        ]
+      }
+    },
+    {
+      "command": "solid.sphere",
+      "params": {
+        "center": [
+          36.6275,
+          -26.535,
+          0.0
+        ],
+        "name": "Key 2",
+        "operation": "join",
+        "radius": 3.175,
+        "targets": [
+          "Mold (1)"
+        ]
+      }
+    },
+    {
+      "command": "solid.sphere",
+      "params": {
+        "center": [
+          36.6275,
+          -26.535,
+          0.0
+        ],
+        "name": "Key 2 seat",
+        "operation": "cut",
+        "radius": 3.175,
+        "targets": [
+          "Mold"
+        ]
+      }
+    },
+    {
+      "command": "solid.sphere",
+      "params": {
+        "center": [
+          -36.6275,
+          26.535,
+          0.0
+        ],
+        "name": "Key 3",
+        "operation": "join",
+        "radius": 3.175,
+        "targets": [
+          "Mold (1)"
+        ]
+      }
+    },
+    {
+      "command": "solid.sphere",
+      "params": {
+        "center": [
+          -36.6275,
+          26.535,
+          0.0
+        ],
+        "name": "Key 3 seat",
+        "operation": "cut",
+        "radius": 3.175,
+        "targets": [
+          "Mold"
+        ]
+      }
+    }
+  ],
+  "note": "CamCraftLabs#236 silicone mold for boss.brep.json (smooth-cast-300 in mold-star, resin-silicone, shrinkage 0.925 %, silicone wall 12.7 mm, parting plane at Z 0). Written by mold make; run it on the part: solidcraft-cli run <this file> --in <part.step> --out <halves.step>. The part's body must be named 'boss' in SolidCraft. The upper half is 'Mold', the lower half with the keys 'Mold (1)'."
+}

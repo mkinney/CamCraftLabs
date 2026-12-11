@@ -7,7 +7,9 @@
 //! Provenance: our own code and rule texts; the numbers and their sources are named in
 //! data/mold/, from docs/decisions/226-mold-research.md. The shot, clamp and machine fit
 //! (CamCraftLabs#233) is in `fit`; the two-plate mold as a SolidCraft command script
-//! (CamCraftLabs#234) in `make` and `make_script`; the page and its pictures (CamCraftLabs#237)
+//! (CamCraftLabs#234) in `make` and `make_script`; the same mold cast in epoxy (`epoxy`) and
+//! the silicone molds of resin and pewter casting (`silicone`, `silicone_findings`,
+//! `silicone_script`) are CamCraftLabs#236; the page and its pictures (CamCraftLabs#237)
 //! in `page`, `picture` and `render_cli`.
 
 pub mod bosses;
@@ -15,6 +17,7 @@ pub mod check;
 pub mod corners;
 pub mod data;
 pub mod draft;
+pub mod epoxy;
 pub mod fit;
 mod fit_checks;
 pub mod hit;
@@ -35,6 +38,9 @@ pub mod rules;
 pub mod sample;
 pub mod settings;
 pub mod shape;
+pub mod silicone;
+mod silicone_findings;
+pub mod silicone_script;
 pub mod topo;
 pub mod undercut;
 pub mod walls;
@@ -61,6 +67,15 @@ pub fn check_file(path: &str, s: &Settings) -> Result<Check, String> {
 pub fn make_file(path: &str, s: &make::MakeSettings) -> Result<make::Made, String> {
     let b = machinability::reader::load(path)?;
     make::make(path, &b, s)
+}
+
+/// Reads a part and makes its silicone mold (CamCraftLabs#236).
+pub fn make_silicone_file(
+    path: &str,
+    s: &make::MakeSettings,
+) -> Result<silicone::SiliconeMade, String> {
+    let b = machinability::reader::load(path)?;
+    silicone::make(path, &b, s)
 }
 
 /// The name of the first solid in a STEP file (`MANIFOLD_SOLID_BREP('name', ...)`), which
