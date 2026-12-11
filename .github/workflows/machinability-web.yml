@@ -1,6 +1,8 @@
 # machinability web (CamCraftLabs#97): builds the static page (STEP reader and machinability as
-# WebAssembly), compares its findings with the CLI on every test part of data/machinability/expected.json in Node, and smoke-tests
-# it in headless Chrome. The build is an artifact only; nothing is deployed.
+# WebAssembly, and the SolidCraft design reader of CamCraftLabs#255), compares its findings with the
+# CLI on every test part of data/machinability/expected.json and every SolidCraft test design in Node,
+# and smoke-tests it in headless Chrome. The build is an artifact only; nothing is deployed here
+# (labs-site.yml deploys from main).
 name: machinability-web
 on:
   pull_request:
@@ -8,46 +10,88 @@ on:
       - ".github/workflows/machinability-web.yml"
       - "Cargo.*"
       - "crates/machinability-web/**"
+      - "crates/machinability-sc/**"
       - "crates/machinability/**"
       - "crates/nclint-web/web/smoke-server.mjs"
       - "data/machinability/**"
+      - "tools/solidcraft-parts/designs/**"
   push:
     branches: [main]
     paths:
       - ".github/workflows/machinability-web.yml"
       - "Cargo.*"
       - "crates/machinability-web/**"
+      - "crates/machinability-sc/**"
       - "crates/machinability/**"
       - "crates/nclint-web/web/smoke-server.mjs"
       - "data/machinability/**"
+      - "tools/solidcraft-parts/designs/**"
 permissions:
   contents: read
 jobs:
+  # The design reader natively (its own workspace, CamCraftLabs#255): fmt, clippy and the tests that
+  # run every test design through it and the page's reader against the CLI's stored output.
+  design-reader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: crates/machinability-sc
+      - run: cargo fmt --manifest-path crates/machinability-sc/Cargo.toml --check
+      - run: cargo clippy --manifest-path crates/machinability-sc/Cargo.toml --all-targets --locked -- -D warnings
+      # The wasm-bindgen export (src/abi.rs) is built for wasm32 only.
+      - run: cargo clippy --manifest-path crates/machinability-sc/Cargo.toml --target wasm32-unknown-unknown --lib --locked -- -D warnings
+      - run: cargo test --manifest-path crates/machinability-sc/Cargo.toml --locked
   page:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
           components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            . -> target
+            crates/machinability-sc -> ../../target/machinability-sc
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
       - run: cargo fmt -p machinability-web --check
       - run: cargo clippy -p machinability-web --all-targets -- -D warnings
       - run: cargo test -p machinability-web
+      - name: Install wasm-bindgen (the version machinability-sc pins)
+        run: |
+          v=$(sed -n 's/^wasm-bindgen = "=\([0-9.]*\)"$/\1/p' crates/machinability-sc/Cargo.toml)
+          cargo install wasm-bindgen-cli --version "$v" --locked
       - name: Build the page
         run: sh crates/machinability-web/build.sh target/machinability-web
+      - name: Size of the modules
+        run: ls -l target/machinability-web/*.wasm
       - name: Build the CLI (the reference for the findings)
         run: cargo build -p machinability --release --locked
-      - name: Test the built page (same findings as the CLI on the eight parts)
+      - name: Test the built page (same findings as the CLI on every test part and design)
         run: node crates/machinability-web/web/test.mjs target/machinability-web target/release/machinability
       - name: Test the findings list (cards, groups, filter, up/down)
         run: node --test crates/machinability-web/web/list.test.mjs
+      - name: Test the machine picker and the view boxes (CamCraftLabs#276)
+        run: node --test crates/machinability-web/web/machines.test.mjs
+      - name: Test the theme variables of style.css (CamCraftLabs#270 with #276)
+        run: node --test crates/machinability-web/web/style.test.mjs
       - name: Smoke test the page in headless Chrome
         run: node crates/machinability-web/web/smoke.mjs target/machinability-web
+      - name: Light and dark theme in headless Chrome (the page and the static render --page)
+        run: |
+          target/release/machinability render data/machinability/parts/undercut.brep.json --page > target/theme-static.html
+          node crates/machinability-web/web/theme-test.mjs target/machinability-web --static target/theme-static.html
       - uses: actions/upload-artifact@v4
         with:
           name: machinability-web

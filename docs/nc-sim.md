@@ -184,6 +184,35 @@ A run outside the band passes in one of two ways (`tests/cycle_explained.rs`):
   Each record path in a motion source must exist, be a real run (not a sample) and have
   a cycle time; the report lists each value and its run.
 
+## Settling the runs against the simulator (CamCraftLabs#174)
+
+`nc-sim settle` compares every record in `data/machine-runs/<machine>/` with nc-sim and
+says, record by record, whether it **agrees**, is **explained** in the record, or is
+**open**; then it lists the programs of `lane/nc-sim-machine/` that have no real
+(`sample = false`) record yet:
+
+```sh
+cargo run -p nc-sim -- settle --machine tormach-770mx [--report settle.md]
+```
+
+- Accepted or refused: the machine's result against nc-sim's.
+- Each measurement with `checks = "cycles.peck_clearance"` (the G73 peck gap of program
+  08, the G83 re-entry gap of program 09) against that value of the machine file, by
+  `RunRecord::measurement_differences`. A gap off by more than the instrument's
+  `resolution` is a difference (one step off, either way, agrees). A record of 08 or 09
+  with no measurement that checks `cycles.peck_clearance` is open. Measurements with no
+  `checks` (the pockets of 10 and 11) are not compared: nc-sim does not model the cut part.
+- A difference is settled in one of two ways: fix nc-sim or the machine file so it goes
+  away, or explain it in the record's `difference`. In a real record, the explanation
+  must name the document and its printed page (`p. N`); the record reader refuses one that
+  does not. Each measurement needs the instrument's `resolution` (CamCraftLabs#173 step 7).
+
+It exits 0 only when every program has a real record and every real record agrees or is
+explained. `cargo test -p nc-sim --test run_records` fails on any open record on file.
+Today the folder holds only the two sample records, so `settle` lists all eleven programs
+and exits 1. The tests are in `crates/nc-sim/tests/settle.rs`; the decision is
+[decisions/174-settle-runs.md](decisions/174-settle-runs.md).
+
 ## Assumptions (printed with every run)
 
 - The work offsets are zero and the stored G28/G30 positions are zero. This is also what
@@ -271,6 +300,7 @@ refused, and each peck gap measurement (`checks = "cycles.peck_clearance"`) agai
 machine file within the instrument's resolution. A record's `serial_prefix` (MF or ML)
 makes the tests require that manual's spindle minimum and feed limits in the machine file
 ([decisions/99-run-record-prefix-and-gap.md](decisions/99-run-record-prefix-and-gap.md)).
+`nc-sim settle` shows what is still open (CamCraftLabs#174).
 CamCraftLabs#121: the owner must give sourced machine geometry and a tool/holder envelope
 for the 770MX (the checklist is in
 [nc-sim-770mx-manual-values.md](nc-sim-770mx-manual-values.md)), and the motion calibration values and real air-cut records that

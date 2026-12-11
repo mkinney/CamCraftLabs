@@ -1,0 +1,8 @@
+{
+  "entry": "rate",
+  "description": "Rate again in the panel on an empty design: the rating fails, the call ends without error so that SolidCraft keeps the panel's text, and the reply has the problem and what to do that the panel shows (CamCraftLabs#315).",
+  "params": {"panel": "machinability", "event": "click"},
+  "expect": {
+    "reply": {"result": {"rated": false, "error": "The design has no body to rate.", "what_to_do": "Open a design with a solid body, then press Rate again."}}
+  }
+}

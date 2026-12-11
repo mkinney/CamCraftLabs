@@ -1,0 +1,8 @@
+{
+  "entry": "rate",
+  "description": "Without the file permission and the work folder the design cannot be exported, and nothing is rated. The memory request (CamCraftLabs#315) is granted, as Install grants it.",
+  "design": "clean.sc",
+  "params": {},
+  "grants": {"memory_mib": 512},
+  "expect": {"error": "permission_denied"}
+}

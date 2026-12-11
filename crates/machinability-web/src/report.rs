@@ -11,7 +11,8 @@ use serde_json::{Value, json};
 #[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Options {
-    /// `6`, `3axis`, `3+2` or a list such as `+z,-x` (the CLI's `--directions`).
+    /// `top` (default), `6`, `4axis[-b][-reclamp]`, `3+2` or a list such as `+z,-x` (the CLI's
+    /// `--directions`).
     pub directions: Option<String>,
     /// The CLI's `--tool-min-radius`, in mm.
     pub tool_min_radius: Option<f64>,
@@ -67,6 +68,14 @@ pub fn settings(options: &str) -> Result<Settings, String> {
         }
     }
     Ok(s)
+}
+
+/// The machines of the page's picker (CamCraftLabs#276): `{ok, machines}` from machines.json.
+pub fn machines_json() -> String {
+    match machinability::machines::all() {
+        Ok(list) => json!({ "ok": true, "machines": list }).to_string(),
+        Err(e) => error(&e),
+    }
 }
 
 pub(crate) fn error(e: &str) -> String {
@@ -129,9 +138,12 @@ pub(crate) fn answer(
     for f in &brep.faces {
         *kinds.entry(f.kind.as_str()).or_default() += 1;
     }
+    // The finding cards (CamCraftLabs#269): title, sources with their links, and the two pictures.
+    let cards = machinability::card::cards(brep, &a);
     json!({
         "ok": true,
         "analysis": a,
+        "cards": cards,
         "faces": faces,
         "reader": { "faces": brep.faces.len(), "edges": brep.edges.len(), "triangles": tris, "kinds": kinds,
                     "mm_per_unit": step::unit_scale(step_text).unwrap_or(1.0) },

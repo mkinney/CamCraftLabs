@@ -80,9 +80,18 @@ pub fn check_one(name: &str, path: &str, want: &Value) -> Vec<String> {
     check_brep(name, &b, want)
 }
 
+/// The settings that `expected.json` was written for: the six sides (`--directions 6`), so that
+/// the side features of the parts are checked too. The default is top only (CamCraftLabs#261).
+pub fn six_sides() -> Settings {
+    Settings {
+        directions: machinability::settings::six_axes(),
+        ..Settings::default()
+    }
+}
+
 /// Compares the analysis of an in-memory B-rep with its entry in `expected.json`.
 pub fn check_brep(name: &str, b: &machinability::brep::Brep, want: &Value) -> Vec<String> {
-    let a = machinability::analyze(name, b, &Settings::default()).expect("analyze");
+    let a = machinability::analyze(name, b, &six_sides()).expect("analyze");
     let got = counts(&a);
     let rules = want["rules"].as_object().expect("rules");
     let mut ok = got.keys().all(|k| rules.contains_key(k));
@@ -114,6 +123,24 @@ pub fn check_brep(name: &str, b: &machinability::brep::Brep, want: &Value) -> Ve
     );
     if !(lo..=hi).contains(&a.score) {
         fails.push(format!("{name}: score {} not in {lo}..{hi}", a.score));
+    }
+    if let Some(groups) = want.get("groups").and_then(Value::as_object) {
+        let mut got: BTreeMap<String, Vec<u64>> = BTreeMap::new();
+        for g in &a.groups {
+            got.entry(g.rule_id.clone())
+                .or_default()
+                .push(g.count as u64);
+        }
+        let want: BTreeMap<String, Vec<u64>> = groups
+            .iter()
+            .map(|(k, v)| {
+                let n = v.as_array().expect("group counts");
+                (k.clone(), n.iter().filter_map(Value::as_u64).collect())
+            })
+            .collect();
+        if got != want {
+            fails.push(format!("{name}: groups {got:?}, expected {want:?}"));
+        }
     }
     for f in &a.report.findings {
         if let Err(e) = f.validate() {

@@ -1,0 +1,53 @@
+# The SolidCraft design reader of the machinability web page (CamCraftLabs#255): a design (.sc,
+# .solidcraft) to STEP, in the browser, with SolidCraft's own engine. Its own workspace: it builds
+# SolidCraft's engine and kernel, which the main workspace and its CI must not compile on every
+# change; the machinability-web workflow builds and tests it.
+[workspace]
+resolver = "3"
+
+[package]
+name = "machinability-sc"
+description = "A SolidCraft design to STEP in memory, with SolidCraft's engine, as a WebAssembly module for the machinability web page (CamCraftLabs#255)"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "Apache-2.0"
+repository = "https://github.com/mkinney/CamCraftLabs"
+publish = false
+
+# `cdylib` is the .wasm file; `rlib` lets the tests call the same code natively.
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# Two new dependencies, decided in docs/decisions/255-machinability-web-designs.md: SolidCraft's
+# engine and its command families (MIT OR Apache-2.0, public source), pinned to one commit. The
+# `solidcore` feature is SolidCraft's kernel (vendored in the same repository, same licence).
+[dependencies]
+solidcraft-engine = { git = "https://github.com/tangency-labs/solidcraft", rev = "5811eb4e7f4bd1d1c9418e663f7f46686002f748", default-features = false, features = ["solidcore"] }
+solidcraft-engine-app = { git = "https://github.com/tangency-labs/solidcraft", rev = "5811eb4e7f4bd1d1c9418e663f7f46686002f748", default-features = false, features = ["solidcore"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+
+# The JavaScript binding of the wasm build (already in SolidCraft's tree; MIT OR Apache-2.0). Pinned
+# exactly: the wasm-bindgen program that build.sh runs must be the same version.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.130"
+
+# The tests read the STEP with the page's own reader and check its findings.
+[dev-dependencies]
+machinability = { path = "../machinability" }
+machinability-web = { path = "../machinability-web" }
+
+# The wasm is downloaded when a design is dropped on the page, so it is built for size and without
+# its symbol names (113 MB of the module). Measured on the 14 test designs (decision
+# 255-machinability-web-designs): every design still converts in under a second. Thin LTO keeps the
+# build within the CI and deploy runners' time and memory.
+[profile.release]
+opt-level = "z"
+lto = "thin"
+codegen-units = 16
+debug = false
+strip = true
+
+# Dependencies optimized in test builds: the kernel evaluates each design far faster.
+[profile.dev.package."*"]
+opt-level = 2

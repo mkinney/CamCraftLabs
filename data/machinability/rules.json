@@ -1,7 +1,7 @@
 {
   "version": 1,
   "note": "Own rule texts for CamCraftLabs#33. The sources are named by book, edition and topic, and by web page (title, publisher, URL); pages holds, in the same order, the printed page of each book, read from the book (CamCraftLabs#164, CamCraftLabs#190), or for a web page the section heading and the date it was read (CamCraftLabs#33 web research pass, docs/decisions/33-machinability-web.md). To change a source: write its printed page into pages, set source_checked to true only after reading the page, and run cargo test -p machinability (docs/machinability.md, Checking the sources). The limits are rules of thumb that a user can change in the settings.",
-  "weights": { "will_fail": 25, "costly": 8, "note": 2, "repeat_factor": 0.25, "repeat_cap": 2.0, "impossible_score_cap": 39, "material_floor": 0.6 },
+  "weights": { "will_fail": 25, "costly": 8, "note": 2, "repeat_factor": 0.25, "repeat_cap": 2.0, "place_factor": 0.05, "place_cap": 0.25, "impossible_score_cap": 39, "material_floor": 0.6 },
   "rules": {
     "MACH-SHARP-CORNER": {
       "severity": "will_fail",

@@ -25,7 +25,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`refs`, `formulas`](#refs-and-formulas) | Open-access references and published formulas as data, with a crate and a harness against CamCraft's functions | Done for references (BibTeX, RIS, PDF and CSL-JSON import; BibTeX and CSL-JSON export; merge; audit in CI) and the bring-your-own-library guide (CamCraftLabs#20, CamCraftLabs#94) |
 | [`formulas-web`](docs/evaluation-site.md#pages) | The published formulas as a calculator in the browser (WebAssembly): cusp height, engagement angle, mean chip thickness, chord error, spindle speed and table feed, each with its relation, valid range, source and page; it suggests no cutting value, and nothing is uploaded | Live: [craftydevs.org/camcraft/labs/formulas-web/](https://craftydevs.org/camcraft/labs/formulas-web/) (evaluation build, millimetre or inch entry; CamCraftLabs#20, CamCraftLabs#88) |
 | [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill; in the browser, drop a STEP file and see the score, the findings and the marked faces in 3D; nothing is uploaded | First check set, picture, local page and SolidCraft input. Live: [craftydevs.org/camcraft/labs/machinability/](https://craftydevs.org/camcraft/labs/machinability/) (evaluation build; CamCraftLabs#33, CamCraftLabs#97) |
-| [`mold`](#mold) | Checks a part for injection molding along a pull direction: draft, texture draft, undercuts and strippable undercuts, wall, uniform wall, thick sections, inside corners, ribs and bosses; offers added draft as a SolidCraft `solid.draft` step | First check set, CLI and MCP tool `check_part`; SolidCraft output of the test parts not yet stored (CamCraftLabs#232) |
+| [`mold`](#mold) | Checks a part for injection molding along a pull direction: draft, texture draft, undercuts and strippable undercuts, wall, uniform wall, thick sections, inside corners, ribs and bosses; offers added draft as a SolidCraft `solid.draft` step | First check set, CLI and MCP tool `check_part`; static page with the findings marked and the mold pieces, `mold render --page` (CamCraftLabs#237); SolidCraft output of the test parts not yet stored (CamCraftLabs#232) |
 | [`review-card`, `review-tui`](#review-card-and-review-tui) | Evidence card of a CamCraft PR and a terminal UI for merge decisions | Part 1 and a dry-run TUI merged (CamCraftLabs#31) |
 | [`patch-id-check`](#patch-id-check) | Does a review still apply after the head moved? The PR's own diff between its two heads, by git patch-id and range-diff only: unchanged, changed or cannot-tell, as a label suggestion in a file | In review ([PR #150](https://github.com/mkinney/CamCraftLabs/pull/150); CamCraftLabs#117); shadow mode, nothing posted on CamCraft PRs; replay over 220 re-review transitions of merged CamCraft PRs: 1 unchanged, 114 changed, 105 cannot-tell (101 of them a merge of main with a hand-resolved conflict) |
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked), the standard test part and the four-number report | Live: [craftydevs.org/camcraft/labs/support/](https://craftydevs.org/camcraft/labs/support/) (evaluation build; CamCraftLabs#39, CamCraftLabs#88, CamCraftLabs#105) |
@@ -148,7 +148,7 @@ target/release/machinability mcp      # MCP server on stdio, tool analyze_part
 Example (the part with a D4 hole, 24 mm deep):
 
 ```
-deep_hole.step: score 90 (easy), 1 setup(s) +Z
+deep_hole.step: score 90 (easy), 1 setup: top, material aluminum-6061
 deep_hole.step, hole D4.00 at (0.0, 0.0, 18.0): costly [MACH-HOLE-DEEP] Deep hole: D4.00 hole, 24.0 mm deep
     why: A twist drill gets harder to use as the depth grows: chips do not leave, coolant does not arrive and the drill wanders. Beyond about 3 diameters the drill must be pecked, and beyond about 8 a gun drill or another deep-hole method is used.
     measured: depth 6.0 x diameter; limit: 3 x
@@ -172,6 +172,8 @@ cargo build --release -p mold
 target/release/mold check data/mold/parts/strip.step --material pp
 target/release/mold check data/mold/parts/draft.step --draft-script draft.json   # the offered draft as SolidCraft steps
 target/release/mold mcp      # MCP server on stdio, tool check_part
+target/release/mold render data/mold/parts/boss.brep.json --page --machine pim-150a --material ps > boss.html
+                             # one static page: findings marked on the part, the mold pieces (CamCraftLabs#237)
 ```
 
 Example (a square tube with a bead round it, 1.5 % undercut; first finding):
