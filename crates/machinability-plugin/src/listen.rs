@@ -1,0 +1,133 @@
+//! The `design.changed` listener's own small record and its check (CamCraftLabs#384).
+//!
+//! SolidCraft runs a listener on a fixed budget that no setting raises: at most 1,000,000 fuel,
+//! 16 MiB of memory and 100 ms (SolidCraft `docs/plugins.md`, "Design revisions and
+//! notifications"; the failure banner in SolidCraft 0.61.0 names the same 1,000,000). A fresh instance of this
+//! plugin spends about 280,000 of that fuel before any of its code runs (wasmtime charges the
+//! instantiation by the module's data, about 270 KB). In 0.2.0 the listener then read every
+//! stored rating and the whole `inspect.measure` reply as JSON trees, and ran out of fuel after
+//! Rate and after Fix chosen. Now it reads one small record, kept next to the ratings by every
+//! call that stores one, and from `inspect.measure` only the fields of the shape's fingerprint
+//! (rated.rs), and only when the design's token is not the rated one.
+//! Provenance: our own code against SolidCraft's plugin API (Apache-2.0), v0.60.2.
+
+use crate::rated::{self, NOT_RATED_YET, OTHER_DESIGN, RATED, STALE};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+
+/// The user storage key of the record.
+pub const KEY: &str = "listener";
+
+/// What the listener needs, and nothing else: the design the panel shows, the designs that have
+/// a rating, and the rating of the shown design.
+#[derive(Debug, Default, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Listen {
+    #[serde(default)]
+    pub shown: Option<String>,
+    #[serde(default)]
+    pub rated: Vec<String>,
+    #[serde(default)]
+    pub current: Option<Current>,
+}
+
+/// The rating of the shown design: its token's revision (none after a fix, whose commit token
+/// is not known yet), its shape's fingerprint and its status line.
+#[derive(Debug, Default, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Current {
+    #[serde(default)]
+    pub revision: Option<String>,
+    #[serde(default)]
+    pub fingerprint: Option<String>,
+    #[serde(default)]
+    pub status: String,
+}
+
+/// A token's revision as text; `None` for none or `null`.
+pub fn revision(token: &Value) -> Option<String> {
+    match token.get("revision")? {
+        Value::Null => None,
+        Value::String(s) => Some(s.clone()),
+        other => Some(other.to_string()),
+    }
+}
+
+/// The record for the stored ratings (user storage `ratings`, rated.rs `with_rating`) and the
+/// id of the design the panel shows.
+pub fn record(ratings: Option<&Value>, shown: Option<&str>) -> Listen {
+    let designs = ratings.and_then(|r| r.get("designs"));
+    let rating = |id: &str| designs.and_then(|d| d.get(id)).filter(|r| !r.is_null());
+    let rated = ratings
+        .and_then(|r| r.get("order"))
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .filter(|id| rating(id).is_some())
+        .map(String::from)
+        .collect();
+    let current = shown.and_then(rating).map(|r| Current {
+        revision: r.get("token").and_then(revision),
+        fingerprint: rated::stored_fingerprint(r).map(String::from),
+        status: r
+            .get("status")
+            .and_then(Value::as_str)
+            .unwrap_or(RATED)
+            .to_string(),
+    });
+    Listen {
+        shown: shown.map(String::from),
+        rated,
+        current,
+    }
+}
+
+/// The listener's reply and the panel's new status line (none: leave the panel as it is), for
+/// the design `token` names. Another design than the panel shows, or a design with no rating,
+/// says so in a whole sentence (CamCraftLabs#309). `fingerprint` gives the design's shape now
+/// and is called only when the token is not the rated one: a row click, a rating or a fix is an
+/// edit call with a new token, and only a new shape makes the rating stale (CamCraftLabs#310).
+pub fn check(
+    state: &Listen,
+    token: &Value,
+    fingerprint: impl FnOnce() -> Option<String>,
+) -> (Value, Option<String>) {
+    let id = rated::design_id(token);
+    if let (Some(id), Some(shown)) = (id.as_deref(), state.shown.as_deref())
+        && id != shown
+    {
+        let rated = state.rated.iter().any(|r| r == id);
+        return (
+            json!({"rated": rated, "state": "other_design"}),
+            Some(OTHER_DESIGN.into()),
+        );
+    }
+    let current = state.current.as_ref().filter(|_| id.is_some());
+    match current {
+        Some(c) => fresh(c, token, fingerprint),
+        None if id.is_some() => (
+            json!({"rated": false, "state": "not_rated"}),
+            Some(NOT_RATED_YET.into()),
+        ),
+        None => (json!({"rated": false}), None),
+    }
+}
+
+fn fresh(
+    c: &Current,
+    token: &Value,
+    fingerprint: impl FnOnce() -> Option<String>,
+) -> (Value, Option<String>) {
+    let now = revision(token);
+    if now.is_some() && now == c.revision {
+        return (json!({"rated": true, "stale": false}), None);
+    }
+    match (c.fingerprint.as_deref(), fingerprint()) {
+        // The same shape under a new token (a row click, a rating, a fix, an undo and redo):
+        // the panel shows its own status again, in case an edit in between marked it stale.
+        (Some(a), Some(b)) if a == b => (
+            json!({"rated": true, "stale": false}),
+            Some(c.status.clone()),
+        ),
+        _ => (json!({"rated": true, "stale": true}), Some(STALE.into())),
+    }
+}

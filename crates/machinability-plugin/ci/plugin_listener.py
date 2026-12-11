@@ -1,0 +1,138 @@
+"""The design-changed listener within half its fixed fuel (CamCraftLabs#384), run by
+`plugin_ci.py listener`. Split from plugin_ci.py to keep each file short. Original code.
+
+SolidCraft runs a `design.changed` listener on a fixed budget that no setting raises: at most
+1,000,000 fuel and 16 MiB of memory (its docs/plugins.md, "Design revisions and notifications").
+`plugin test` and `plugin.run` run an entry with the manifest's limits instead. So for each memory
+part (the largest test parts, CamCraftLabs#315) this
+  1. rates the design with the release zip, installed as Install installs it, with a user
+     settings folder of its own (SOLIDCRAFT_SETTINGS_DIR), where SolidCraft keeps the plugin's
+     rating and the listener's record (`plugin-user-data/machinability.json`);
+  2. installs a copy of the zip whose manifest asks for half the listener's fuel and the
+     listener's memory into another plugins folder, and runs its `changed` entry on the same
+     design with the same settings and the event of a new revision of the rated design: the
+     path that measures the design (src/listen.rs).
+A run out of fuel or memory fails the call. The reply must say the rating is current, so a run
+that took a shorter path (no rating found, another design) fails too.
+"""
+import json
+import os
+import subprocess
+import sys
+import zipfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from plugin_ci import (DIRECTIONS, FIXED_DATE, MEMORY_PARTS, approve_folders,  # noqa: E402
+                       contains, first_json, install_zip)
+
+LISTENER_FUEL = 1_000_000
+LISTENER_MEMORY_MIB = 16
+# A revision the rating was not made at, so the listener measures the design.
+REVISION = "listener-test:1"
+EXPECT = {"rated": True, "stale": False}
+
+
+def capped_zip(zip_path, out_dir, fuel, memory_mib):
+    """A copy of the release zip whose manifest asks for `fuel` and `memory_mib`."""
+    with zipfile.ZipFile(zip_path) as z:
+        names = z.namelist()
+        data = {n: z.read(n) for n in names}
+    manifest = json.loads(data["plugin.json"])
+    manifest["runtime"]["limits"]["fuel"] = fuel
+    manifest["runtime"]["limits"]["memory_mib"] = memory_mib
+    data["plugin.json"] = json.dumps(manifest).encode()
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, f"{manifest['id']}-{manifest['version']}-listener.zip")
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_STORED) as z:
+        for n in names:
+            info = zipfile.ZipInfo(n, FIXED_DATE)
+            info.external_attr = 0o644 << 16
+            z.writestr(info, data[n])
+    return path
+
+
+def user_data(settings):
+    """The plugin's user settings that SolidCraft keeps under `settings`, as {key: value}."""
+    path = os.path.join(settings, "plugin-user-data", "machinability.json")
+    if not os.path.isfile(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def event(data):
+    """The listener's parameters for a new revision of the design the rating is of, or a
+    sentence saying why there is none."""
+    if not isinstance(data, dict):
+        return None, "the rating stored no user settings"
+    record = data.get("listener")
+    if not isinstance(record, dict) or not record.get("shown"):
+        return None, f"the rating stored no listener record: {json.dumps(data)[:300]}"
+    current = record.get("current") or {}
+    if not current.get("fingerprint"):
+        return None, f"the listener record has no fingerprint of the rated shape: {record}"
+    return {"design": {"document_id": record["shown"], "revision": REVISION}}, None
+
+
+def sc_run(argv, settings):
+    """Runs SolidCraft headless with `settings` as its user settings folder."""
+    env = dict(os.environ, SOLIDCRAFT_SETTINGS_DIR=os.path.abspath(settings))
+    p = subprocess.run(argv, capture_output=True, text=True, check=False, env=env)
+    if p.returncode != 0:
+        return None, f"exit {p.returncode}: {(p.stdout + p.stderr)[-2000:]}"
+    try:
+        return first_json(p.stdout), None
+    except ValueError as e:
+        return None, str(e)
+
+
+def install_capped(zip_path, solidcraft, scratch):
+    """Installs `zip_path` into `scratch` with the review's hashes and folder approvals, and no
+    fuel or memory approval: its manifest's own smaller limits apply."""
+    plugins, work = os.path.join(scratch, "plugins"), os.path.join(scratch, "work")
+    os.makedirs(plugins, exist_ok=True)
+    os.makedirs(work, exist_ok=True)
+    zip_path = os.path.abspath(zip_path)
+    sc = [solidcraft, "--plugins-dir", plugins, "--keep-plugin-approvals"]
+    review, err = sc_run(sc + ["exec", "plugin.install", json.dumps({"path": zip_path, "dry_run": True})], scratch)
+    if err:
+        return None, None, None, [f"listener install review: {err}"]
+    print("listener copy limits:", json.dumps(review.get("limits")))
+    approve = {"command_groups": ["file"], "folders": approve_folders(review, work)}
+    done, err = sc_run(sc + ["exec", "plugin.install", json.dumps(
+        {"path": zip_path, "approval": review["approval"], "archive": review["archive"], "approve": approve})], scratch)
+    if err or done.get("installed") is not True:
+        return None, None, None, [f"listener install: {err or done}"]
+    return sc, os.path.join(plugins, "machinability"), review["approval"], []
+
+
+def listener(zip_path, designs, solidcraft, scratch):
+    sc, installed, approval, fails = install_zip(zip_path, solidcraft, os.path.join(scratch, "full"))
+    half = LISTENER_FUEL // 2
+    capped = capped_zip(zip_path, os.path.join(scratch, "dist"), half, LISTENER_MEMORY_MIB)
+    sc2, installed2, approval2, more = install_capped(capped, solidcraft, os.path.join(scratch, "capped"))
+    fails += more
+    if fails:
+        return fails
+    for name in MEMORY_PARTS:
+        design = os.path.abspath(os.path.join(designs, f"part-{name}.sc"))
+        settings = os.path.join(scratch, f"settings-{name}")
+        os.makedirs(settings, exist_ok=True)
+        _, err = sc_run(sc + ["exec", "--in", design, "plugin.run", json.dumps(
+            {"path": installed, "approval": approval, "entry": "rate", "params": {"directions": DIRECTIONS}})], settings)
+        if err:
+            fails.append(f"{name}: rate: {err}")
+            continue
+        params, why = event(user_data(settings))
+        if why:
+            fails.append(f"{name}: {why}")
+            continue
+        reply, err = sc_run(sc2 + ["exec", "--in", design, "plugin.run", json.dumps(
+            {"path": installed2, "approval": approval2, "entry": "changed", "params": params})], settings)
+        if err:
+            fails.append(f"{name}: the listener with {half} fuel and {LISTENER_MEMORY_MIB} MiB: {err}")
+            continue
+        result = reply.get("result", reply) if isinstance(reply, dict) else reply
+        print(f"{name}: listener with {half} fuel and {LISTENER_MEMORY_MIB} MiB: {json.dumps(result)}")
+        fails += [f"{name}: listener: {e}" for e in contains(result, EXPECT)]
+    return fails

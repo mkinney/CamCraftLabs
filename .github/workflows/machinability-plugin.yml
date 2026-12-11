@@ -98,6 +98,11 @@ jobs:
           --zip "$ZIP" --sequences crates/machinability-plugin/sequence-tests
           --designs tools/solidcraft-parts/designs
           --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/sequences"
+      - name: The design-changed listener within half its fixed 1,000,000 fuel, on the memory parts (CamCraftLabs#384)
+        run: >-
+          python3 -I crates/machinability-plugin/ci/plugin_ci.py listener
+          --zip "$ZIP" --designs "$PKG/tests"
+          --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/listener"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
