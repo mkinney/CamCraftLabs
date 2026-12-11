@@ -3,7 +3,7 @@
 
 use machinability::coolant::Coolant;
 use machinability::fix::{Pick, SHARP_CORNER};
-use machinability::settings::{length, parse_directions, parse_thread};
+use machinability::settings::{length, parse_directions, parse_thread, size};
 use machinability::{
     Settings, analyze_file, analyze_with_brep, apply, card, finish, fix, groups, machines, mcp,
     page, render,
@@ -122,11 +122,11 @@ fn setting(
                 .parse()
                 .map_err(|_| "--tool-min-radius: a number")?
         }
-        "--stock" => s.stock = Some(triple(&value(a)?)?),
+        "--stock" => s.stock = Some(size("--stock", triple(&value(a)?)?)?),
         "--travel" | "--machine" if s.travel.is_some() => {
             return Err("give --machine or --travel once, not both".into());
         }
-        "--travel" => s.travel = Some(triple(&value(a)?)?),
+        "--travel" => s.travel = Some(size("--travel", triple(&value(a)?)?)?),
         "--workholding-height" | "--tool-length" => {
             let x = value(a)?
                 .parse::<f64>()
