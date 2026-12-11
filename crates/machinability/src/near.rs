@@ -46,9 +46,12 @@ pub fn points(share: f64, weight: f64) -> f64 {
     ((share - THRESHOLD) / (1.0 - THRESHOLD)).clamp(0.0, 1.0) * weight
 }
 
-/// The part in the machine, or None when no travel is given.
+/// The part in the machine, or None when no travel is given, or when a travel is not a length
+/// above 0 (the shares would divide by it; the CLI, MCP and page refuse such a travel).
 pub fn envelope(size: V, s: &Settings) -> Option<Envelope> {
-    let travel = s.travel?;
+    let travel = s
+        .travel
+        .filter(|t| t.iter().all(|x| x.is_finite() && *x > 0.0))?;
     let share_of = |p: V| [p[0] / travel[0], p[1] / travel[1]];
     let straight = share_of(size);
     let quarter = share_of([size[1], size[0], size[2]]);
@@ -260,6 +263,15 @@ mod tests {
     #[test]
     fn no_travel_no_envelope() {
         assert_eq!(envelope([10.0, 10.0, 10.0], &Settings::default()), None);
+    }
+
+    #[test]
+    fn a_travel_of_zero_gives_no_envelope_and_no_endless_share() {
+        for bad in [0.0, -5.0, f64::NAN, f64::INFINITY] {
+            let s = with([500.0, 500.0, bad], 10.0, 10.0);
+            assert_eq!(envelope([10.0, 10.0, 10.0], &s), None, "Z travel {bad}");
+            assert_eq!(drawn([10.0, 10.0, 10.0], &s, true), None, "Z travel {bad}");
+        }
     }
 
     #[test]

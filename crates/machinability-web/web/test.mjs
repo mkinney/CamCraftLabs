@@ -167,10 +167,7 @@ test("the slot plate gives one group of 72 sharp corners", async () => {
   const a = r.analysis;
   assert.equal(a.problems, "2 problems in 73 places");
   assert.match(a.summary, /^2 problems in 73 places\. Checked: /);
-  assert.deepEqual(
-    a.groups.map((g) => [g.rule_id, g.count]),
-    [["MACH-SHARP-CORNER", 72], ["MACH-THIN-WALL", 1]],
-  );
+  assert.deepEqual(a.groups.map((g) => [g.rule_id, g.count]), [["MACH-SHARP-CORNER", 72], ["MACH-THIN-WALL", 1]]);
   assert.equal(a.report.findings.length, 73);
   a.marks.forEach((m, i) => assert.ok(a.groups[m.group].findings.includes(i), `finding ${i}`));
   const corners = a.deductions.find((d) => d.rule_id === "MACH-SHARP-CORNER");
@@ -375,6 +372,25 @@ test("Apply fix rounds the sharp corners and the changed STEP checks clean", asy
   assert.equal(bad.ok, false);
   assert.match(bad.error, /too short/);
   assert.equal(bad.step, undefined);
+});
+
+// The hole and radius fixes (CamCraftLabs#312): the page does not change them, but its answer says
+// what each fix of the SolidCraft plugin would do on each finding, or why it cannot, and the
+// card shows that text (list.js fixTexts).
+test("the answer lists the hole fixes of each hole finding as text", async () => {
+  const options = { tool_min_radius: 1, directions: "6" };
+  const r = await reader.analyze("deep_hole.step", await readFile(join(parts, "deep_hole.step")), options);
+  assert.equal(r.ok, true, r.error);
+  const rules = r.analysis.report.findings.map((f) => f.rule_id);
+  const of = (rule, action) => r.fixes.find((o) => rules[o.finding - 1] === rule && o.action === action);
+  // No drill-point bottom: SolidCraft's cone cut does not read back (CamCraftLabs#355 review).
+  assert.equal(r.fixes.some((o) => o.action === "drill-point"), false, JSON.stringify(r.fixes));
+  assert.equal(of("MACH-HOLE-FLAT-BOTTOM", "through")?.ok, false);
+  assert.equal(of("MACH-HOLE-DEEP", "through")?.ok, false);
+  assert.match(of("MACH-HOLE-DEEP", "through").text, /from the other side/);
+  assert.equal(of("MACH-HOLE-DEEP", "shorten")?.ok, true);
+  const clean = await reader.analyze("clean.step", await readFile(join(parts, "clean.step")), options);
+  assert.deepEqual(clean.fixes, []);
 });
 
 // The page's promises and notices (page-scan.mjs).

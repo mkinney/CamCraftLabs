@@ -340,6 +340,18 @@ async function main() {
 
     // The machine picker and the Envelope and Stock boxes (CamCraftLabs#276).
     const boxes = await checkBoxes(evaluate, until, "sharp_corner-fixed.step");
+
+    // The hole fixes as text on the hole cards (CamCraftLabs#312): drawing them must not stop the
+    // cards (a shadowed `fixes` in app.js once threw and left the list empty).
+    await api.send("DOM.setFileInputFiles", { nodeId, files: [join(DATA, "parts", "deep_hole.step")] });
+    await until((s) => /^deep_hole\.step: /.test(s) || s.startsWith("Cannot check"), "the deep-hole part");
+    const holes = await evaluate(`(() => ({
+      cards: document.querySelectorAll("#findings > li").length,
+      texts: [...document.querySelectorAll("#findings .fix-text li")].map((li) => li.textContent),
+    }))()`);
+    assert.ok(holes.cards > 0, `the hole part draws its cards: ${JSON.stringify(holes)}`);
+    assert.ok(holes.texts.some((t) => /: not here \(.*from the other side/.test(t)), `a refused through-hole fix with its reason: ${JSON.stringify(holes)}`);
+    assert.ok(holes.texts.some((t) => !t.includes("not here")), `an offered hole fix: ${JSON.stringify(holes)}`);
     // Last, as it loads the page anew: a browser without WebGL (smoke-view.mjs).
     const noGl = await checkNoWebGL(api, evaluate, url, until);
 
@@ -354,6 +366,7 @@ async function main() {
     console.log(`Apply fix: ${fixed} ${after.score}; download ${after.download}`);
     console.log(`envelope: 3 bars, tight axis ${env.tight.join(", ")} in the costly colour, MACH-NEAR-TRAVEL card shown; 3D Envelope box: ${env.tightLabel[0]}`);
     console.log(boxes);
+    console.log(`hole fixes as text: ${holes.cards} cards, ${holes.texts.length} fix lines`);
     console.log(noGl);
     console.log("smoke test passed");
   } finally {

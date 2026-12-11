@@ -242,7 +242,7 @@ main > :not(.workspace), footer { max-width: 56rem; }
 .head .sev { font-weight: 700; }
 .head .rule { font-family: ui-monospace, monospace; font-size: 0.9rem; }
 .finding p { margin: 0.35rem 0; }
-.finding .why, .finding .measure, .finding .where, .finding .fix-list { font-size: 0.92rem; }
+.finding .why, .finding .measure, .finding .where, .finding .fix-list, .finding .fix-text { font-size: 0.92rem; }
 .finding .fixes { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 /* The close-up and the sketch of a finding card (CamCraftLabs#269) are inline SVG (findings.js)
    and follow the theme (CamCraftLabs#270): each colour they draw with maps to a --pic-* variable,

@@ -17,6 +17,7 @@
 pub mod faces;
 pub mod failure;
 pub mod fix;
+pub mod fixmore;
 pub mod list;
 pub mod manifest;
 pub mod options;
@@ -24,6 +25,7 @@ pub mod panel;
 pub mod rated;
 pub mod report;
 pub mod runlog;
+pub mod saved;
 
 #[cfg(target_arch = "wasm32")]
 mod component;
@@ -128,8 +130,13 @@ pub fn rate_within(
     }
     reply["faces_named"] = matched.iter().filter(|m| m.is_some()).count().into();
     reply["faces"] = brep.faces.len().into();
+    // The hole and radius fixes of each finding (CamCraftLabs#312), so a caller sees what
+    // each would do before it asks for one, and the panel's fix area says it on a row click.
+    let offers = machinability::holefix::offers(&brep, &analysis, s);
+    reply["fixes"] = serde_json::json!(offers);
     let radius = machinability::fix::default_radius(s);
-    let (cells, model) = report::cells(&analysis, &brep, bodies, &ids, radius);
+    let (cells, mut model) = report::cells(&analysis, &brep, bodies, &ids, radius);
+    model.fixes = fixmore::fix_lines(&offers);
     reply["groups"] = report::groups(&model);
     // What the panel's list shows first, for a caller and the CI cases (CamCraftLabs#309).
     reply["list"] = serde_json::json!({

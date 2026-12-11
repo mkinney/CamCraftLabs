@@ -93,7 +93,15 @@ test("a turned part: the envelope box is turned with it, and each share sits by 
   const filePart = [50, 90, 10];
   // the part fits the turned box on every axis, so nothing is drawn OVER where the rule says costly
   assert.deepEqual(overAxes(filePart, size), [false, false, false]);
-  assert.equal(labelText("envelope", 0, size, filePart, n), "Y 60 mm, part 50 (83%)");
-  assert.equal(labelText("envelope", 1, size, filePart, n), "X 100 mm, part 90 (90%)");
-  assert.equal(labelText("envelope", 2, size, filePart, n), "Z 500 mm");
+  assert.equal(labelText("envelope", 0, size, filePart, n), "Y (turned) 60 mm, part 50 (83%)");
+  assert.equal(labelText("envelope", 1, size, filePart, n), "X (turned) 100 mm, part 90 (90%)");
+  assert.equal(labelText("envelope", 2, size, filePart, n), "Z (turned) 500 mm");
+  // the Stock box keeps the file's letters and has no "(turned)" note
+  assert.equal(labelText("stock", 0, [80, 50, 40], filePart), "Stock X 80 mm");
+});
+
+// Review of PR #303 (NIT): a part the rule did not turn has no "(turned)" note on the envelope.
+test("an envelope that is not turned has no turned note", () => {
+  const n = nearAxes({ ...e, tight: [false, false, false] });
+  assert.equal(labelText("envelope", 0, [356, 300, 300], [100, 100, 120], n), "X 356 mm");
 });

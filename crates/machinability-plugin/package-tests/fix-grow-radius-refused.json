@@ -1,0 +1,10 @@
+{
+  "entry": "fix-finding",
+  "description": "CamCraftLabs#312: the R1.45 ends of the deep slot are made by its sketch and Extrude, not by a Fillet feature, so Grow the radius to the tool applies nothing and names the feature.",
+  "design": "deep_slot.sc",
+  "params": {"action": "grow-radius", "near": [10.55, 0, 30], "directions": "6", "tool_min_radius": 3},
+  "expect": {
+    "reply": {"result": {"applied": false, "action": "grow-radius"}},
+    "model": {"body_count": 1}
+  }
+}
