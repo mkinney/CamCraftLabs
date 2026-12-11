@@ -15,6 +15,9 @@ use std::collections::HashMap;
 const MAX_ROUND_ANGLE: f64 = 3.0;
 /// The angle across a torus or sphere round, whose angle the mesh does not give: a square edge.
 const ASSUMED_ANGLE: f64 = std::f64::consts::FRAC_PI_2;
+/// A sphere face is a corner round when its area is at most this times pi r^2: a quarter of the
+/// sphere, twice the eighth at a square corner (our own screen).
+const MAX_CORNER_SPHERE: f64 = 1.0;
 /// A chamfer is at most this share of its length wide, so a bevel or a ramp is not one.
 const MAX_CHAMFER_SHARE: f64 = 0.25;
 /// Widest chamfer a stock chamfer tool cuts in one pass: the largest tool of the sources
@@ -62,7 +65,7 @@ pub fn rounds(brep: &Brep) -> Vec<Round> {
                     });
                 }
             }
-            "torus" | "sphere" => {
+            "torus" => {
                 if let Some(r) = mesh_radius(f).filter(|r| *r > 0.0) {
                     out.push(Round {
                         face: f.id,
@@ -70,6 +73,23 @@ pub fn rounds(brep: &Brep) -> Vec<Round> {
                         exact: false,
                         angle: ASSUMED_ANGLE,
                         length: f.area / (r * ASSUMED_ANGLE),
+                        axis: None,
+                    });
+                }
+            }
+            "sphere" => {
+                // A sphere round is the corner where rounded edges meet (an eighth of a sphere at
+                // a square corner): no length of its own. A larger piece of a sphere (a dome, a
+                // ball end) is not an edge round.
+                if let Some(r) = mesh_radius(f).filter(|r| *r > 0.0)
+                    && f.area <= MAX_CORNER_SPHERE * std::f64::consts::PI * r * r
+                {
+                    out.push(Round {
+                        face: f.id,
+                        radius: r,
+                        exact: false,
+                        angle: ASSUMED_ANGLE,
+                        length: 0.0,
                         axis: None,
                     });
                 }
@@ -111,7 +131,7 @@ pub fn mesh_radius(f: &Face) -> Option<f64> {
             boundary[j] = true;
         }
     }
-    let mut k: Vec<f64> = uses
+    let k: Vec<f64> = uses
         .keys()
         .filter(|(i, j)| !boundary[*i] && !boundary[*j])
         .filter_map(|&(i, j)| {
@@ -122,13 +142,25 @@ pub fn mesh_radius(f: &Face) -> Option<f64> {
         })
         .filter(|x| x.is_finite())
         .collect();
+    curvature(k).map(|c| 1.0 / c)
+}
+
+/// The curvature across a round from the curvatures along its mesh edges: the size is the 90th
+/// per cent of their sizes; the sign is that of most of the edges at least half that size, so
+/// one edge of the other sign (a saddle, a badly shaped triangle) does not turn it.
+fn curvature(mut k: Vec<f64>) -> Option<f64> {
     if k.len() < 3 {
         return None;
     }
     k.sort_by(|a, b| a.abs().total_cmp(&b.abs()));
     let at = ((k.len() - 1) as f64 * 0.9).round() as usize;
-    let c = k[at.min(k.len() - 1)];
-    (c.abs() > 1e-9).then(|| 1.0 / c)
+    let size = k[at.min(k.len() - 1)].abs();
+    if size <= 1e-9 {
+        return None;
+    }
+    let big: Vec<f64> = k.into_iter().filter(|x| x.abs() >= 0.5 * size).collect();
+    let convex = big.iter().filter(|x| **x > 0.0).count();
+    Some(if 2 * convex >= big.len() { size } else { -size })
 }
 
 /// A chamfer face: its tilt is judged against a tool direction by the caller.
