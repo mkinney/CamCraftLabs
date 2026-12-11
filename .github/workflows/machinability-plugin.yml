@@ -65,12 +65,17 @@ jobs:
           python3 -I crates/machinability-plugin/ci/plugin_ci.py cases
           --scripts tools/solidcraft-parts --expected data/machinability/expected.json
           --cli target/release/machinability --solidcraft solidcraft-cli --tests "$PKG/tests"
+      - name: The memory parts (CamCraftLabs#315), the demo part and a part of about 500 faces
+        run: >-
+          python3 -I crates/machinability-plugin/ci/plugin_ci.py memory
+          --scripts tools/solidcraft-parts --solidcraft solidcraft-cli --tests "$PKG/tests"
       - name: The plugin's test cases through SolidCraft headless
         run: solidcraft-cli plugin test "$PKG" --require-cases --out target/machinability-plugin/out
-      - name: Memory of each rating (the times are in the step above)
+      - name: Memory of each rating within half the manifest's limit (the times are in the step above)
         if: always()
-        run: |
-          grep -rHo "machinability: [0-9]* faces, usage {[^}]*}" target/machinability-plugin/out || true
+        run: >-
+          python3 -I crates/machinability-plugin/ci/plugin_ci.py usage
+          --out target/machinability-plugin/out --package "$PKG"
       - name: The release zip, checked by SolidCraft
         run: |
           zip=$(python3 -I crates/machinability-plugin/ci/plugin_ci.py zip "$PKG" target/machinability-plugin/dist)

@@ -146,14 +146,28 @@ pub struct Sample {
     pub w: f64,
 }
 
-/// Points on a regular grid over every triangle, about `spacing` mm apart.
+/// Grid steps along the longest side of `t` for points about `spacing` mm apart.
+fn steps(t: &Tri, spacing: f64) -> usize {
+    let longest = len(sub(t.b, t.a))
+        .max(len(sub(t.c, t.b)))
+        .max(len(sub(t.a, t.c)));
+    ((longest / spacing).ceil() as usize).clamp(1, 60)
+}
+
+/// How many points [`sample_surface`] makes on `mesh`, without making them: the size of the
+/// largest lists of an analysis, for a caller that must know the memory first.
+pub fn sample_count(mesh: &Mesh, spacing: f64) -> usize {
+    mesh.tris.iter().map(|t| steps(t, spacing).pow(2)).sum()
+}
+
+/// Points on a regular grid over every triangle, about `spacing` mm apart: `k * k` points on a
+/// triangle of `k` steps. The list is allocated once at its final size: grown by doubling, it
+/// held up to three times the points at its peak, the largest memory of a rating
+/// (CamCraftLabs#315).
 pub fn sample_surface(mesh: &Mesh, spacing: f64) -> Vec<Sample> {
-    let mut out = Vec::new();
+    let mut out = Vec::with_capacity(sample_count(mesh, spacing));
     for t in &mesh.tris {
-        let longest = len(sub(t.b, t.a))
-            .max(len(sub(t.c, t.b)))
-            .max(len(sub(t.a, t.c)));
-        let k = ((longest / spacing).ceil() as usize).clamp(1, 60);
+        let k = steps(t, spacing);
         let w = t.area / (k * k) as f64;
         let (e1, e2) = (sub(t.b, t.a), sub(t.c, t.a));
         let kf = k as f64;

@@ -54,9 +54,13 @@ fn the_plugin_asks_for_little() {
         json!([{"name": "work", "read": true, "write": true}])
     );
     assert!(rt["permissions"].get("net").is_none());
-    // At SolidCraft's default ceilings, so Install asks for nothing more.
+    // Fuel at SolidCraft's default ceiling, so Install asks for no more fuel.
     assert_eq!(rt["limits"]["fuel"], 100_000_000_000u64);
-    assert_eq!(rt["limits"]["memory_mib"], 128);
+    // Memory above the default 128 MiB that the demo part crossed (CamCraftLabs#315); Install
+    // asks the user to approve it. SolidCraft takes 1 to 4096 MiB.
+    let mib = rt["limits"]["memory_mib"].as_u64().expect("memory_mib");
+    assert_eq!(mib, machinability_plugin::manifest::MEMORY_MIB);
+    assert!(mib > 128 && mib <= 4096, "{mib}");
     let caps: Vec<&str> = m["capabilities"]
         .as_array()
         .expect("caps")
