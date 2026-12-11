@@ -84,6 +84,8 @@ jobs:
         run: node --test crates/machinability-web/web/list.test.mjs
       - name: Test the 3D view maths (edges, standard views, zoom to a finding)
         run: node --test crates/machinability-web/web/view.test.mjs
+      - name: Test the envelope drawing (rows, costly colour, bar geometry)
+        run: node --test crates/machinability-web/web/envelope.test.mjs
       - name: Test the machine picker and the view boxes (CamCraftLabs#276)
         run: node --test crates/machinability-web/web/machines.test.mjs
       - name: Test the theme variables of style.css (CamCraftLabs#270 with #276)

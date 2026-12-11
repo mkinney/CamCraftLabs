@@ -193,6 +193,9 @@ canvas#view { width: 100%; height: 26rem; display: block; background: var(--view
 .sw.selected { background: var(--sev-chosen); }
 .hint { font-size: 0.9rem; color: var(--muted); }
 .sc-note { font-size: 0.9rem; color: var(--muted); margin: 0.5rem 0 0; }
+/* The envelope drawing under the score (CamCraftLabs#278). */
+.envelope-box { margin: 0.75rem 0; max-width: 40rem; }
+.envelope { width: 100%; height: auto; }
 #findings { padding-left: 0; list-style: none; }
 .finding { background: var(--card); border: 1px solid var(--border); border-left-width: 6px; border-radius: 4px; padding: 0.5rem 0.75rem; margin: 0.75rem 0; cursor: pointer; }
 .finding.unsafe { border-left-color: var(--sev-unsafe); }
@@ -291,3 +294,5 @@ footer { border-top: 1px solid var(--border); margin-top: 2rem; font-size: 0.9re
 .box-label { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: 0.75rem; padding: 0 0.25rem; border-radius: 3px; background: var(--box-label-bg); color: var(--box-envelope); }
 .box-label.stock { color: var(--box-stock); }
 .box-label.over { color: var(--box-over); font-weight: 700; }
+/* An envelope axis past the MACH-NEAR-TRAVEL threshold (CamCraftLabs#278): the costly colour. */
+.box-label.tight { color: var(--sev-costly); font-weight: 700; }

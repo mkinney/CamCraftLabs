@@ -229,6 +229,34 @@ async function main() {
       assert.equal(await evaluate(`document.getElementById("file").value`), "", `choose ${round}: the input is emptied`);
     }
 
+    // The envelope drawing (CamCraftLabs#278): a travel at which the part's longer side uses 90 %
+    // of X and Y gives one tight bar in the costly colour and a MACH-NEAR-TRAVEL card.
+    const sizes = (await evaluate(`document.getElementById("setups").textContent`)).match(/Part size ([\d.]+) x ([\d.]+) x ([\d.]+) mm/);
+    assert.ok(sizes, "the part size is shown");
+    const xy = Math.max(Number(sizes[1]), Number(sizes[2])) / 0.9;
+    await evaluate(`document.getElementById("travel").value = "${xy}, ${xy}, 5000"; document.getElementById("status").textContent = "waiting for the envelope"`);
+    await evaluate(`document.getElementById("again").click()`);
+    await until((x) => x.startsWith("thin_wall.step: ") || x.startsWith("Cannot check"), "check again with a travel");
+    const env = await evaluate(`(() => {
+      const box = document.getElementById("envelope");
+      return {
+        shown: !box.hidden,
+        rows: box.querySelectorAll("g.env-row").length,
+        tight: [...box.querySelectorAll("g.env-row.tight")].map((g) => g.dataset.axis),
+        costly: [...box.querySelectorAll("g.env-row.tight rect")].some((r) => r.getAttribute("fill") === "#e69f00"),
+        card: [...document.querySelectorAll("#findings li .rule")].some((x) => x.textContent === "MACH-NEAR-TRAVEL"),
+        boxTight: document.getElementById("view").dataset.boxTight,
+        tightLabel: [...document.querySelectorAll(".box-label.tight")].map((x) => x.textContent),
+      };
+    })()`);
+    assert.equal(env.shown && env.rows, 3, `the envelope has a bar per axis: ${JSON.stringify(env)}`);
+    assert.equal(env.tight.length, 1, `one tight axis: ${JSON.stringify(env)}`);
+    assert.ok(env.costly && env.card, `the tight axis is costly and has its finding: ${JSON.stringify(env)}`);
+    // the Envelope box of the 3D view (CamCraftLabs#276) marks the same axis, its label with the share
+    assert.equal(env.boxTight, env.tight.join(" "), `the 3D envelope box marks the tight axis: ${JSON.stringify(env)}`);
+    assert.ok(env.tightLabel.length === 1 && / \(90%\)$/.test(env.tightLabel[0]), `tight label: ${JSON.stringify(env)}`);
+    await evaluate(`document.getElementById("travel").value = ""`);
+
     // The slot plate (CamCraftLabs#263), chosen in the file input as a person would: its 72 sharp
     // corners are one card with a collapsed list of places; the card marks all their faces, one
     // place marks its two. The six sides, as in expected.json: from the top only (the default since
@@ -322,6 +350,7 @@ async function main() {
     console.log(`browser: headless; ${bsDone}; ${bs.score}; view: ${bs.triangles} triangles`);
     console.log(`browser: headless; ${plate}; the corner card marks ${groupFaces} faces, one place ${placeFaces}`);
     console.log(`Apply fix: ${fixed} ${after.score}; download ${after.download}`);
+    console.log(`envelope: 3 bars, tight axis ${env.tight.join(", ")} in the costly colour, MACH-NEAR-TRAVEL card shown; 3D Envelope box: ${env.tightLabel[0]}`);
     console.log(boxes);
     console.log("smoke test passed");
   } finally {

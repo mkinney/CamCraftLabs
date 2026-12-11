@@ -1,0 +1,20 @@
+{
+  "commands": [
+    {
+      "command": "solid.scale",
+      "params": {
+        "bodies": [
+          "clean"
+        ],
+        "factor": 1.025,
+        "name": "Shrinkage 2.5 %",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  ],
+  "note": "CamCraftLabs#234: the part clean.brep.json drafted and scaled as the cavity of mold make takes it (the void check compares the halves with it)."
+}
