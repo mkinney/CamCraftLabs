@@ -31,7 +31,13 @@ fn same_as_solidcraft(v: &Value, name: &str) {
     );
 }
 
-fn fix(name: &str, request: Value) -> Value {
+/// The fix with the settings the stored fixed parts were made with (before CamCraftLabs#261
+/// changed the defaults to a 3 mm tool and the top only): a 1 mm tool, so R1.3 by default, and
+/// the six sides, where slot_plate's thin wall is found.
+fn fix(name: &str, mut request: Value) -> Value {
+    if request.get("options").is_none() {
+        request["options"] = json!({ "tool_min_radius": 1.0, "directions": "6" });
+    }
     serde_json::from_str(&fix_json(name, &part(name), &request.to_string())).expect("JSON answer")
 }
 
