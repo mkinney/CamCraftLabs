@@ -71,6 +71,16 @@ Coming: thread and hole data taken from the design instead of typed in.
 <option value="polycarbonate">Polycarbonate</option>
 <option value="ptfe">PTFE</option>
 </select>
+<label for="finish">Required surface finish, Ra (for the whole part: a STEP file carries no finish callouts)</label>
+<select id="finish" aria-describedby="finish-help">
+<option value="6.3">Ra 6.3 µm (250 µin): rough cut: tool marks easy to see and to feel</option>
+<option value="standard" selected>Ra 3.2 µm (125 µin), standard (default): standard machined finish (drilled, turned, milled): marks visible, fairly rough to the touch, a fingernail drawn across it leaves a trail</option>
+<option value="1.6">Ra 1.6 µm (63 µin): better machined finish: faint marks, made like the standard one with one extra cut</option>
+<option value="0.8">Ra 0.8 µm (32 µin): quality finish: marks barely visible, the smoothest finish a fingernail still catches on</option>
+<option value="0.4">Ra 0.4 µm (16 µin): precision finish: smooth to a fingernail, made with abrasive work after machining</option>
+<option value="0.2">Ra 0.2 µm (8 µin): high-precision finish: very smooth, needs a second abrasive process; it may look shiny, but shine is not a measure of Ra</option>
+</select>
+<p id="finish-help" class="hint">Ra is the average height of the surface's peaks and valleys above and below its centre line, in micrometres (µm) or microinches (µin; 1 µin = 0.0254 µm); smaller is smoother. A finish callout is a maximum: any smoother surface is accepted. Typical use: 6.3: clearance faces that touch nothing, chased threads. 3.2: the usual drawing default; most machined faces: brackets, pads, bases, housing fits, faces for soft gaskets. 1.6: gasket faces, datum faces for tolerances under 0.025 mm, keys and keyways, cams. 0.8: slideways, general journal bearings, push fits, sliding faces of mating parts. 0.4: pistons, bores for O-rings, precision journal bearings, hydraulic cylinder walls, plastic mould faces. 0.2: crankpins, valve seats, seats of rolling bearings, rolled threads. Finer than 3.2 costs more (MACH-FINISH): a finishing pass and wipers at 1.6, slower feeds and more passes at 0.8, and a second process (honing, roller burnishing, grinding, lapping or polishing, as fits the material and the face) at 0.4 and 0.2. Sources: Fitzpatrick, Machining and CNC Technology (3rd ed.), p. 210; Bralla, Design for Manufacturability Handbook (2nd ed.), Table 1.4.2, p. 1.28; Machinery's Handbook (29th ed.), pp. 737, 743, 746.</p>
 <label for="coolant">Coolant (does your machine have it?)</label>
 <select id="coolant" aria-describedby="coolant-help">
 <option value="flood" selected>Flood (default)</option>
@@ -154,11 +164,27 @@ Coming: thread and hole data taken from the design instead of typed in.
 <button id="show-envelope" type="button" aria-pressed="true" hidden>Envelope</button>
 <button id="show-stock" type="button" aria-pressed="true" hidden>Stock</button>
 </div>
-<div class="stage">
-<canvas id="view" aria-label="3D view of the part; marked faces are coloured by the worst shown finding on them"></canvas>
+<div id="stage" class="stage">
+<canvas id="view" aria-label="3D view of the part with its edges; marked faces are coloured by the worst shown finding on them"></canvas>
 <div id="box-labels" class="box-labels" aria-hidden="true"></div>
+<div id="viewbar" class="viewbar" role="toolbar" aria-label="3D view">
+<button type="button" data-toggle="edges" title="The edges of the part's faces">Edges</button>
+<span class="group" role="group" aria-label="Faces without a finding">
+<button type="button" data-others="solid" title="Other faces shaded grey">Solid</button>
+<button type="button" data-others="see-through" title="Other faces see-through">See-through</button>
+<button type="button" data-others="hidden" title="Other faces not drawn: the edges only (wireframe)">Hidden</button>
+</span>
+<button type="button" data-toggle="colours" title="The colours of the shown findings; the chosen finding stays yellow">Finding colours</button>
+<span class="group" role="group" aria-label="Standard views; click again or Shift-click for the back side">
+<button type="button" data-view="iso" title="Iso; again or Shift: from the back">Iso</button>
+<button type="button" data-view="top" title="Top; again or Shift: Bottom">Top</button>
+<button type="button" data-view="front" title="Front; again or Shift: Back">Front</button>
+<button type="button" data-view="right" title="Right; again or Shift: Left">Right</button>
+</span>
+<button type="button" data-fit title="The whole part in the view">Fit all</button>
 </div>
-<p class="hint"><span class="sw selected"></span> faces of the chosen finding. A kind that is off hides its findings and its colours. Faces without a colour are see-through. Drag to turn, wheel to zoom, double-click to reset. Envelope: the machine travel around the part, Stock: the stock size (when you give them); an axis the part is longer on, as it lies in the file, is in <span class="sw will_fail"></span> the colour of "cannot be made as designed", and an envelope axis the part uses more than 70 % of (MACH-NEAR-TRAVEL) is in <span class="sw costly"></span> the costly colour, with its share.</p>
+</div>
+<p class="hint"><span class="sw selected"></span> faces of the chosen finding; choosing a finding turns the view to it and zooms in, Fit all goes back. A kind that is off hides its findings and its colours. Drag to turn, wheel to zoom, double-click to reset. Envelope: the machine travel around the part, Stock: the stock size (when you give them); an axis the part is longer on, as it lies in the file, is in <span class="sw will_fail"></span> the colour of "cannot be made as designed", and an envelope axis the part uses more than 70 % of (MACH-NEAR-TRAVEL) is in <span class="sw costly"></span> the costly colour, with its share.</p>
 </section>
 
 <section id="list" class="list">
@@ -170,7 +196,7 @@ Coming: thread and hole data taken from the design instead of typed in.
 
 <section id="notes">
 <h2>What runs in the browser</h2>
-<p>All checks of the command-line tool run here, with the same rules and the same score: sharp inside corners, inside radii, undercuts, setups, deep and narrow pockets, thin walls, holes, faces at an odd angle, workholding (a part too thin to grip, or with no parallel faces to clamp), the work material, the threads you name, and the part size against the stock and the machine travel (when you give them). With a machine travel, the envelope drawing under the score shows the part in the travel, axis by axis, with the vise and the tool on Z; an axis past 70 % is drawn in the costly colour and loses points (MACH-NEAR-TRAVEL). The checks are the same code as the command-line tool; for every test part the page gives the same findings.</p>
+<p>All checks of the command-line tool run here, with the same rules and the same score: sharp inside corners, inside radii, undercuts, setups, deep and narrow pockets, thin walls, holes, faces at an odd angle, workholding (a part too thin to grip, or with no parallel faces to clamp), the work material, the threads you name, the required surface finish, and the part size against the stock and the machine travel (when you give them). With a machine travel, the envelope drawing under the score shows the part in the travel, axis by axis, with the vise and the tool on Z; an axis past 70 % is drawn in the costly colour and loses points (MACH-NEAR-TRAVEL). The checks are the same code as the command-line tool; for every test part the page gives the same findings.</p>
 <p>The STEP reader is exact for plane and cylinder faces. Freeform faces (B-spline surfaces, rational ones too, as lofts, sweeps, logos and text have) are meshed from the surface within 0.1 mm and checked against a test part made in SolidCraft. Cone, sphere, torus and swept faces are meshed the same way; they are not yet checked against test parts. A face on a surface kind the reader does not take (for example an offset surface) is refused, and the page names the face and its kind. A cylinder face that closes on itself without a seam edge is not read yet: the page then names the face. Units: millimetre, inch and metre files are read; a file in any other length unit is refused. Solids only: a file with an open shell (a surface) is refused.</p>
 </section>
 

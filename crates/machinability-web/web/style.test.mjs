@@ -81,3 +81,16 @@ test("the Envelope and Stock boxes and their labels keep contrast on the view in
     }
   }
 });
+
+test("the part's edges keep 3:1 on the view and on Solid faces in both themes (CamCraftLabs#272)", () => {
+  for (const [name, v] of Object.entries(sets())) {
+    if (name === "rest") continue;
+    // view.js reads them as #rrggbb; --view-edge on the dark view (faces see-through or hidden),
+    // --view-edge-solid on Solid grey faces lit full on (non-text, WCAG 1.4.11).
+    for (const k of ["--view-edge", "--view-edge-solid", "--view-face"]) assert.match(v[k] ?? "", /^#[0-9a-f]{6}$/i, `${name}: ${k} is #rrggbb`);
+    const onView = ratio(rgb(v["--view-edge"]), rgb(v["--view-bg"]));
+    assert.ok(onView >= 3, `${name}: --view-edge on the view ${onView.toFixed(2)}`);
+    const onFace = ratio(rgb(v["--view-edge-solid"]), rgb(v["--view-face"]));
+    assert.ok(onFace >= 3, `${name}: --view-edge-solid on --view-face ${onFace.toFixed(2)}`);
+  }
+});
