@@ -107,6 +107,88 @@ export async function checkList(evaluate) {
   return total;
 }
 
+// The score table (CamCraftLabs#282) on the odd-hole part (`file`, chosen in the file input
+// `nodeId`): rule titles with a severity dot and the grey rule id, rows sorted by points off, the
+// problems, places and points right-aligned in tabular figures, a Total row; clicking a title
+// scrolls to the rule's first card and chooses it (its faces are marked in the 3D view), on a wide
+// and a narrow screen, also when a filter had hidden its kind. Prints its line of the smoke log.
+export async function checkScoreTable(api, evaluate, until, { nodeId, file }) {
+  await api.send("DOM.setFileInputFiles", { nodeId, files: [file] });
+  await until((s) => s.startsWith("odd_hole.step: ") || s.startsWith("Cannot check"), "the odd-hole part");
+  const TABLE = `(() => {
+    const t = document.getElementById("deductions");
+    const rows = [...t.tBodies[0].rows].map((r) => ({
+      rule: r.querySelector("a.rule-link")?.dataset.rule, title: r.querySelector("a.rule-link")?.textContent,
+      rid: r.querySelector(".rid")?.textContent, dot: r.querySelector(".dot")?.className,
+      problems: r.cells[1].textContent, count: r.cells[2].textContent, points: r.cells[3].textContent,
+      align: [1, 2, 3].map((i) => getComputedStyle(r.cells[i]).textAlign),
+      figures: getComputedStyle(r.cells[3]).fontVariantNumeric,
+    }));
+    const foot = t.tFoot.rows[0];
+    return { shown: !t.hidden, rows, foot: foot ? [...foot.cells].map((c) => c.textContent) : [],
+      headAlign: [1, 2, 3].map((i) => getComputedStyle(t.tHead.rows[0].cells[i]).textAlign) };
+  })()`;
+  const t = await evaluate(TABLE);
+  assert.ok(t.shown && t.rows.length >= 2, `the score table has rows: ${JSON.stringify(t)}`);
+  for (const r of t.rows) {
+    assert.ok(r.title && r.title !== r.rule && r.rid === r.rule, `a title, not the id, then the id: ${JSON.stringify(r)}`);
+    assert.match(r.dot, /^dot (unsafe|will_fail|costly|note)$/);
+    assert.deepEqual(r.align, ["right", "right", "right"], `${r.rule}: numbers right-aligned`);
+    assert.match(r.figures, /tabular-nums/);
+    assert.match(r.points, /^\d+(\.\d)?$/);
+    assert.ok(!/\.0$/.test(r.points), `${r.rule}: whole points without a decimal: ${r.points}`);
+  }
+  assert.deepEqual(t.headAlign, ["right", "right", "right"]);
+  const pts = t.rows.map((r) => Number(r.points));
+  assert.deepEqual(pts, [...pts].sort((a, b) => b - a), "rows sorted by points off");
+  // The columns: problems and places (CamCraftLabs#263), then the points off.
+  const sum = (k) => t.rows.reduce((n, r) => n + Number(r[k]), 0);
+  assert.equal(t.foot[0], "Total");
+  assert.equal(Number(t.foot[1]), sum("problems"), "the Total row counts every problem");
+  assert.equal(Number(t.foot[2]), sum("count"), "the Total row counts every place");
+
+  // Click a title from the top of the page: its first card is chosen, shows on screen and marks faces.
+  const CLICK = (rule, hideKind) => `(() => {
+    document.getElementById("clear").click();
+    const list = document.getElementById("findings");
+    if (${JSON.stringify(hideKind)}) document.querySelector('#legend button[data-kind="' + ${JSON.stringify(hideKind)} + '"]').click();
+    list.scrollTop = 0;
+    window.scrollTo(0, 0);
+    const hash = location.hash;
+    document.querySelector('#deductions a[data-rule="${rule}"]').click();
+    const card = document.querySelector("#findings > li.chosen");
+    const r = card?.getBoundingClientRect();
+    return { id: card?.id ?? null, hidden: card?.hidden ?? null, top: r?.top ?? -1, height: innerHeight, scrolled: scrollY,
+      marked: Number(list.dataset.marked), selected: Number(document.getElementById("view").dataset.selected),
+      hashKept: location.hash === hash };
+  })()`;
+  const clicks = [];
+  for (const [width, height] of [[1280, 800], [390, 800]]) {
+    await api.send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: false });
+    await sleep(300);
+    for (const r of [...t.rows].reverse()) {
+      const c = await evaluate(CLICK(r.rule, null));
+      const where = `${width}px, ${r.rule}: ${JSON.stringify(c)}`;
+      assert.equal(c.id, `rule-${r.rule}`, `the click chose the rule's first card (${where})`);
+      assert.ok(c.top >= 0 && c.top < c.height - 50, `the card shows on screen (${where})`);
+      assert.ok(c.scrolled > 0, `the page scrolled down to the findings (${where})`);
+      assert.equal(c.selected, c.marked, `the 3D view marks the card's faces (${where})`);
+      assert.ok(c.hashKept, `the click is handled by the page (${where})`);
+      clicks.push(`${width}px ${r.rule}: ${c.selected} face(s)`);
+    }
+  }
+  // A kind hidden by the legend comes back when its rule's title is clicked.
+  const last = t.rows[t.rows.length - 1];
+  const kind = last.dot.split(" ")[1];
+  const back = await evaluate(CLICK(last.rule, kind));
+  assert.equal(back.id, `rule-${last.rule}`);
+  assert.equal(back.hidden, false, `the hidden kind ${kind} shows again: ${JSON.stringify(back)}`);
+  await api.send("Emulation.clearDeviceMetricsOverride");
+  await evaluate(`document.getElementById("all").click(); document.getElementById("clear").click()`);
+  const rows = t.rows.map((r) => `${r.title} ${r.points}`);
+  console.log(`score table (odd_hole): ${rows.join("; ")}; Total ${t.foot.slice(1).join(" / ")}; title clicks: ${clicks.join("; ")}`);
+}
+
 // The 3D view stays in the viewport while the findings list scrolls: on a wide screen beside the
 // list, which scrolls on its own; on a phone at the top, smaller, with the list under it.
 export async function checkLayout(api, evaluate) {
