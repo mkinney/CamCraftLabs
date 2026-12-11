@@ -172,6 +172,8 @@ def main(argv: list[str]) -> int:
         shutil.rmtree(a.out)
     a.out.mkdir(parents=True)
     (a.out / "site.css").write_text(sl.SITE_CSS, encoding="utf-8")
+    # The cache rules of the server (CamCraftLabs#329), deployed with the index.
+    shutil.copyfile(HERE / "htaccess", a.out / ".htaccess")
     for page_id, folder in a.live:
         add_live_page(folder, a.out / page_id, commit)
     entries = compute_entries(readme, registry, data)

@@ -85,6 +85,8 @@ jobs:
         run: node --test crates/machinability-web/web/machines.test.mjs
       - name: Test the material search (CamCraftLabs#289)
         run: node --test crates/machinability-web/web/materials.test.mjs
+      - name: Test the file name under the chooser (CamCraftLabs#333)
+        run: node --test crates/machinability-web/web/file-name.test.mjs
       - name: Test the theme variables of style.css (CamCraftLabs#270 with #276)
         run: node --test crates/machinability-web/web/style.test.mjs
       - name: Every sketch label inside its picture, none overlapping (CamCraftLabs#297)
