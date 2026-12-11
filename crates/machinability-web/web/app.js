@@ -50,7 +50,7 @@ function triple(id, what) {
 const directions = () => directionsValue($("directions").value, $("rotary").value, $("reclamp").checked);
 
 function options() {
-  const o = { directions: directions(), tool_min_radius: Number($("radius").value), material: $("material").value, coolant: $("coolant").value };
+  const o = { directions: directions(), tool_min_radius: Number($("radius").value), material: $("material").value, coolant: $("coolant").value, finish: $("finish").value };
   const threads = $("threads").value.split("\n").map((x) => x.trim()).filter(Boolean);
   if (threads.length) o.threads = threads;
   const stock = triple("stock", "Stock size");
