@@ -81,6 +81,16 @@ pub fn envelope(size: V, s: &Settings) -> Option<Envelope> {
     })
 }
 
+/// The envelope as the page draws it: when MACH-TRAVEL fired, MACH-NEAR-TRAVEL takes no points,
+/// so no axis is marked tight (the drawing's costly colour means "points come off here").
+pub fn drawn(size: V, s: &Settings, travel_failed: bool) -> Option<Envelope> {
+    let mut e = envelope(size, s)?;
+    if travel_failed {
+        e.tight = [false; 3];
+    }
+    Some(e)
+}
+
 fn pct(x: f64) -> String {
     format!("{:.0}%", x * 100.0)
 }
@@ -118,13 +128,22 @@ pub fn check(rules: &Rules, brep: &Brep, s: &Settings, travel_failed: bool) -> V
     }
     if e.tight[2] {
         let left = e.z_room - e.tool;
-        let what = if left >= 0.0 {
+        let what = if e.z_room < 0.0 {
+            format!(
+                "Z: {:.0} of {:.0} mm, {}; the part on its workholding is already {:.0} mm past the Z travel, with no room for the {:.0} mm tool and holder",
+                e.z_used,
+                e.travel[2],
+                pct(e.share[2]),
+                -e.z_room,
+                e.tool
+            )
+        } else if left >= 0.0 {
             format!(
                 "Z: {:.0} of {:.0} mm, {}; {:.0} mm left above the part for the tool, {:.0} mm more than the {:.0} mm tool and holder",
                 e.z_used,
                 e.travel[2],
                 pct(e.share[2]),
-                e.z_room.max(0.0),
+                e.z_room,
                 left,
                 e.tool
             )
@@ -134,7 +153,7 @@ pub fn check(rules: &Rules, brep: &Brep, s: &Settings, travel_failed: bool) -> V
                 e.z_used,
                 e.travel[2],
                 pct(e.share[2]),
-                e.z_room.max(0.0),
+                e.z_room,
                 -left,
                 e.tool
             )

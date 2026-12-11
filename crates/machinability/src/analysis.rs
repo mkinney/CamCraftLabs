@@ -184,7 +184,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         report: Report::new(found),
         marks,
         groups,
-        envelope: near::envelope(size, s),
+        envelope: near::drawn(size, s, travel_failed),
     })
 }
 

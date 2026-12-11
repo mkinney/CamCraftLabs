@@ -4,7 +4,7 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { TIGHT, labelText, nearAxes } from "./boxes.js";
+import { TIGHT, boxSize, labelText, nearAxes, overAxes } from "./boxes.js";
 import { COSTLY, envelopeRows, layout } from "./envelope.js";
 
 // The `envelope` of the analysis (src/near.rs) for a 330 x 100 x 120 mm part on a 356 x 300 x 300
@@ -51,14 +51,49 @@ test("Z stacks workholding, part and tool; a row past its travel still fits the 
 });
 
 test("the 3D envelope box gets the tight axes on the file's axes, with the share in the label", () => {
-  assert.deepEqual(nearAxes(e), { tight: [true, false, true], share: e.share });
-  // a part turned a quarter turn: machine X is the file's Y
-  const turned = nearAxes({ ...e, turned: true });
-  assert.deepEqual(turned.tight, [false, true, true]);
-  assert.deepEqual(turned.share, [e.share[1], e.share[0], e.share[2]]);
+  const n = nearAxes(e);
+  assert.deepEqual(n, {
+    turned: false,
+    axis: [0, 1, 2],
+    size: [356, 300, 300],
+    tight: [true, false, true],
+    share: e.share,
+    used: [330, 100, 280],
+  });
   assert.equal(nearAxes(null), null);
-  assert.equal(labelText("envelope", 0, [356, 300, 300], [330, 100, 120], 330 / 356), "X 356 mm, part 330 (93%)");
-  assert.equal(labelText("envelope", 1, [356, 300, 300], [330, 100, 120]), "Y 300 mm");
+  assert.deepEqual(boxSize("envelope", [356, 300, 300], n), [356, 300, 300]);
+  assert.equal(labelText("envelope", 0, [356, 300, 300], [330, 100, 120], n), "X 356 mm, part 330 (93%)");
+  assert.equal(labelText("envelope", 1, [356, 300, 300], [330, 100, 120], n), "Y 300 mm");
+  // Review of PR #303: the Z share counts the workholding and the tool, and the label says so
+  assert.equal(labelText("envelope", 2, [356, 300, 300], [330, 100, 120], n), "Z 300 mm, part 120 + workholding + tool = 280 (93%)");
   // the costly colour of the 3D lines is the drawing's #e69f00
   assert.deepEqual(TIGHT.map((x) => Math.round(x * 255)), [0xe6, 0x9f, 0x00]);
+});
+
+// Review of PR #303: the case of the near.rs test, a 50 x 90 part on a 100 x 60 travel. The rule
+// turns it: machine X holds the part's 90 (90 %), machine Y its 50 (83 %).
+test("a turned part: the envelope box is turned with it, and each share sits by its own travel", () => {
+  const t = {
+    travel: [100, 60, 500],
+    part: [90, 50, 10],
+    turned: true,
+    workholding: 0,
+    tool: 0,
+    z_used: 10,
+    z_room: 490,
+    share: [0.9, 50 / 60, 0.02],
+    threshold: 0.7,
+    tight: [true, true, false],
+  };
+  const n = nearAxes(t);
+  assert.deepEqual(n.axis, [1, 0, 2], "machine Y lies along the file's X");
+  const size = boxSize("envelope", t.travel, n);
+  assert.deepEqual(size, [60, 100, 500], "the box is turned with the part");
+  assert.deepEqual(boxSize("stock", [80, 50, 40], n), [80, 50, 40], "the stock box is not turned");
+  const filePart = [50, 90, 10];
+  // the part fits the turned box on every axis, so nothing is drawn OVER where the rule says costly
+  assert.deepEqual(overAxes(filePart, size), [false, false, false]);
+  assert.equal(labelText("envelope", 0, size, filePart, n), "Y 60 mm, part 50 (83%)");
+  assert.equal(labelText("envelope", 1, size, filePart, n), "X 100 mm, part 90 (90%)");
+  assert.equal(labelText("envelope", 2, size, filePart, n), "Z 500 mm");
 });

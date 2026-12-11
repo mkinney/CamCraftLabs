@@ -161,6 +161,64 @@ fn a_part_larger_than_the_travel_is_only_mach_travel() {
         .collect();
     assert!(rules.contains(&"MACH-TRAVEL"), "{rules:?}");
     assert!(!rules.contains(&RULE), "{rules:?}");
+    // Review of PR #303: no points came off, so the drawing marks no axis in the costly colour.
+    let e = a.envelope.as_ref().expect("envelope with a travel");
+    assert_eq!(e.tight, [false, false, false], "{e:?}");
+    assert!(e.share.iter().any(|&x| x > 1.0), "{e:?}");
+}
+
+/// Review of PR #303: when the part on its workholding is already past the Z travel, the finding
+/// says so, not "0 mm left ... N mm short".
+#[test]
+fn a_part_on_its_workholding_past_the_z_travel_says_so() {
+    let s = size();
+    let st = Settings {
+        travel: Some([1000.0, 1000.0, s[2] + 30.0]),
+        workholding_height: Some(50.0),
+        tool_length: Some(100.0),
+        ..Settings::default()
+    };
+    let a = run(&st);
+    let found = near(&a);
+    assert_eq!(found.len(), 1, "{found:?}");
+    let what = &found[0].what;
+    assert!(
+        what.contains(
+            "the part on its workholding is already 20 mm past the Z travel, with no room for the 100 mm tool and holder"
+        ),
+        "{what}"
+    );
+    assert!(!what.contains("left above the part"), "{what}");
+}
+
+/// Review of PR #303: the CLI flags reach the rule, and a bad value is refused.
+#[test]
+fn the_cli_takes_the_workholding_height_and_the_tool_length() {
+    let s = size();
+    let travel = format!("1000,1000,{}", s[2] + 130.0);
+    let part = data("parts/clean.brep.json");
+    let run = |extra: &[&str]| {
+        let o = std::process::Command::new(env!("CARGO_BIN_EXE_machinability"))
+            .arg("analyze")
+            .arg(&part)
+            .args(["--travel", &travel])
+            .args(extra)
+            .output()
+            .expect("run machinability");
+        (
+            o.status.success(),
+            String::from_utf8_lossy(&o.stdout).into_owned(),
+            String::from_utf8_lossy(&o.stderr).into_owned(),
+        )
+    };
+    let (ok, out, err) = run(&["--workholding-height", "50", "--tool-length", "100"]);
+    assert!(ok, "{err}");
+    assert!(
+        out.contains("80 mm left above the part for the tool, 20 mm short of the 100 mm tool"),
+        "{out}"
+    );
+    let (ok, _, err) = run(&["--tool-length", "long"]);
+    assert!(!ok && err.contains("--tool-length"), "{err}");
 }
 
 #[test]
