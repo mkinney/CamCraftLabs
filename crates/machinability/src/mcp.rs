@@ -1,5 +1,5 @@
 //! MCP server on stdio (JSON-RPC 2.0, one message per line, no SDK): tools `analyze_part`,
-//! `render_findings`, `apply_fix` (mcp_fix.rs) and `list_machines`.
+//! `render_findings`, `apply_fix` (mcp_fix.rs), `list_machines` and `list_materials`.
 //! Provenance: Model Context Protocol, public specification (initialize, tools/list, tools/call).
 
 use crate::page::html;
@@ -44,7 +44,7 @@ pub fn handle(line: &str) -> Option<String> {
         "ping" => ok(id, json!({})),
         "tools/list" => ok(
             id,
-            json!({ "tools": [tool_def(), render_def(), crate::mcp_fix::apply_fix_def(tool_def()), machines_def()] }),
+            json!({ "tools": [tool_def(), render_def(), crate::mcp_fix::apply_fix_def(tool_def()), machines_def(), materials_def()] }),
         ),
         "tools/call" => {
             let p = req.get("params").cloned().unwrap_or(Value::Null);
@@ -54,6 +54,7 @@ pub fn handle(line: &str) -> Option<String> {
                 Some("render_findings") => render_findings(&args),
                 Some("apply_fix") => crate::mcp_fix::apply_fix(&args),
                 Some("list_machines") => list_machines(&args),
+                Some("list_materials") => list_materials(&args),
                 _ => return Some(error(id, -32602, "unknown tool")),
             };
             match result {
@@ -93,7 +94,7 @@ fn tool_def() -> Value {
                 "stock": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "Stock size X, Y, Z in mm" },
                 "travel": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "Machine travel X, Y, Z in mm" },
                 "machine": { "type": "string", "description": "The machine instead of travel: an id of list_machines (for example tormach-770mx), or words that match one machine; its X, Y, Z travel is used" },
-                "material": { "type": "string", "description": "Work material (default aluminum-6061); for example steel-1018, stainless-304, titanium-6al4v, inconel-718, acetal" },
+                "material": { "type": "string", "description": "Work material, an id of list_materials (default aluminum-6061); for example steel-1018 (cold-rolled), steel-a36, stainless-304, titanium-6al4v, acetal (Delrin), hardwood" },
                 "threads": { "type": "array", "items": { "type": "string" }, "description": "Threads of the part (a STEP file has none), each SPEC:DEPTH or SPEC:DEPTH:HOLE_DEPTH in mm, for example M6x1:12:16 or 1/4-20 UNC:10" }
             },
             "required": ["path"]
@@ -129,6 +130,25 @@ fn list_machines(args: &Value) -> Result<String, String> {
     let q = args.get("query").and_then(Value::as_str).unwrap_or("");
     let list = crate::machines::search(q)?;
     serde_json::to_string_pretty(&list).map_err(|e| format!("machines json: {e}"))
+}
+
+fn materials_def() -> Value {
+    json!({
+        "name": "list_materials",
+        "description": "The work materials that the material input of analyze_part takes, in the order of the list: by group (Aluminium, Copper alloys, Steel, Stainless, Cast iron, Titanium and nickel alloys, Plastics, Wood and composites), each group from the easiest to the hardest to cut. Each has its id, name with shop names, group, ISO group, machinability rating in percent of B1112 steel with its source (none for plastics, wood and composites), the wall and hole limit factors, other names, a handling note where it needs one, and default (true for aluminum-6061).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "query": { "type": "string", "description": "Words that each must be in the name, id, group or other names (\"crs\" finds cold-rolled 1018, \"delrin\" finds acetal); empty: all" }
+            }
+        }
+    })
+}
+
+fn list_materials(args: &Value) -> Result<String, String> {
+    let q = args.get("query").and_then(Value::as_str).unwrap_or("");
+    let list = crate::material_list::search(q)?;
+    serde_json::to_string_pretty(&list).map_err(|e| format!("materials json: {e}"))
 }
 
 fn render_findings(args: &Value) -> Result<String, String> {

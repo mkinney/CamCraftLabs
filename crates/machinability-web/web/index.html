@@ -49,28 +49,67 @@ Coming: thread and hole data taken from the design instead of typed in.
 </select>
 <label><input id="reclamp" type="checkbox"> Allow a re-clamp to reach the two ends of the rotary axis</label>
 </div>
-<label for="material">Material</label>
-<select id="material">
-<option value="aluminum-6061">Aluminium 6061-T6 (default)</option>
+<label for="material-find">Material: type to search (for example CRS, A2, Delrin or birch), or choose from the list</label>
+<div class="material-picker">
+<input id="material-find" type="search" placeholder="for example CRS or Delrin" autocomplete="off" aria-describedby="material-info">
+<select id="material" aria-label="Material">
+<optgroup label="Aluminium">
+<option value="aluminum-6061" selected>Aluminium 6061-T6 (default)</option>
+<option value="aluminum-6063" data-also="extrusion, architectural">Aluminium 6063 (extrusions)</option>
+<option value="aluminum-2024" data-also="T351, aircraft">Aluminium 2024-T3</option>
+<option value="aluminum-cast-a356" data-also="casting, 356, A356-T6">Cast aluminium A356</option>
 <option value="aluminum-7075">Aluminium 7075-T6</option>
-<option value="brass-c360">Free-cutting brass C360</option>
-<option value="steel-12l14">Free-machining steel 12L14</option>
-<option value="steel-1018">Mild steel 1018</option>
-<option value="steel-1045">Steel 1045</option>
-<option value="steel-4140">Alloy steel 4140</option>
-<option value="stainless-303">Stainless 303</option>
-<option value="stainless-304">Stainless 304</option>
-<option value="stainless-316">Stainless 316</option>
-<option value="stainless-17-4ph">Stainless 17-4 PH</option>
-<option value="titanium-6al4v">Titanium Ti-6Al-4V</option>
-<option value="inconel-718">Inconel 718</option>
-<option value="inconel-625">Inconel 625</option>
-<option value="acetal">Acetal (POM)</option>
-<option value="nylon">Nylon</option>
+</optgroup>
+<optgroup label="Copper alloys">
+<option value="brass-c360" data-also="C36000, free machining brass">Free-cutting brass C360</option>
+<option value="bronze-c932" data-also="C93200, bushing bronze, leaded tin bronze">Bearing bronze C932 (SAE 660)</option>
+<option value="copper-c110" data-also="C11000, pure copper, electrolytic tough pitch">Copper C110 (ETP)</option>
+</optgroup>
+<optgroup label="Steel">
+<option value="steel-12l14" data-also="free cutting, 12L14">Free-machining steel 12L14 (leaded)</option>
+<option value="steel-1018" data-also="cold rolled, low carbon">Mild steel 1018 (cold-rolled / CRS)</option>
+<option value="steel-4140" data-also="chromoly, chrome moly">Alloy steel 4140</option>
+<option value="steel-1045">Medium-carbon steel 1045</option>
+<option value="tool-steel-o1" data-also="oil hardening, gauge plate, ground flat stock">Tool steel O1 (annealed)</option>
+<option value="tool-steel-a2" data-also="air hardening">Tool steel A2 (annealed)</option>
+</optgroup>
+<optgroup label="Stainless">
+<option value="stainless-303">Stainless steel 303</option>
+<option value="stainless-304">Stainless steel 304</option>
+<option value="stainless-316">Stainless steel 316</option>
+<option value="stainless-17-4ph">Stainless steel 17-4 PH</option>
+</optgroup>
+<optgroup label="Cast iron">
+<option value="cast-iron-gray" data-also="grey iron, gray iron, cast iron">Gray cast iron</option>
+</optgroup>
+<optgroup label="Titanium and nickel alloys">
+<option value="titanium-6al4v" data-also="grade 5">Titanium Ti-6Al-4V</option>
+<option value="inconel-718">Nickel alloy Inconel 718</option>
+<option value="inconel-625">Nickel alloy Inconel 625</option>
+</optgroup>
+<optgroup label="Plastics">
+<option value="acetal" data-also="polyoxymethylene">Delrin / acetal (POM)</option>
 <option value="peek">PEEK</option>
-<option value="polycarbonate">Polycarbonate</option>
-<option value="ptfe">PTFE</option>
+<option value="hdpe-uhmw" data-also="polyethylene, UHMW-PE, HDPE">UHMW / HDPE</option>
+<option value="nylon" data-also="polyamide">Nylon (PA6, PA66)</option>
+<option value="ptfe" data-also="Teflon, polytetrafluoroethylene">PTFE</option>
+<option value="acrylic" data-also="plexiglass, plexiglas, perspex">Acrylic (PMMA)</option>
+<option value="polycarbonate" data-also="PC, Lexan">Polycarbonate</option>
+<option value="abs">ABS</option>
+<option value="pvc" data-also="polyvinyl chloride">PVC (rigid)</option>
+<option value="g10-fr4" data-also="glass epoxy, fiberglass, fibreglass, garolite">G10 / FR4 (glass-epoxy)</option>
+</optgroup>
+<optgroup label="Wood and composites">
+<option value="softwood" data-also="pine, spruce, fir">Softwood (pine)</option>
+<option value="plywood" data-also="baltic birch, birch ply, ply">Plywood (Baltic birch)</option>
+<option value="mdf" data-also="medium density fiberboard, fiberboard, fibreboard">MDF (fibreboard)</option>
+<option value="hardwood" data-also="maple, oak, walnut, cherry">Hardwood (maple, oak)</option>
+<option value="phenolic" data-also="Micarta, Formica, garolite">Phenolic laminate (paper or canvas)</option>
+<option value="carbon-fibre" data-also="carbon fiber, graphite epoxy, CFRP">Carbon fibre plate (CFRP)</option>
+</optgroup>
 </select>
+</div>
+<p id="material-info" class="hint" aria-live="polite"></p>
 <label for="radius">Smallest tool radius (mm)</label>
 <input id="radius" type="number" min="0.05" max="100" step="0.01" value="3" list="radius-tools" aria-describedby="radius-help">
 <datalist id="radius-tools">

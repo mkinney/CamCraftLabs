@@ -1,12 +1,14 @@
 //! The work material: its machinability rating, the score factor that follows from it, and the
-//! limits that it makes stricter (CamCraftLabs#33, web research pass).
-//! Provenance: ratings from Bralla, Design for Manufacturability Handbook, Table 1.4.14, and the
-//! web sources named in data/machinability/materials.json; the factor is our own (rules.json weights).
+//! limits that it makes stricter (CamCraftLabs#33, web research pass), and the handling note of a
+//! material such as wood (CamCraftLabs#289).
+//! Provenance: ratings from TMEH Vol. VI Table 11-1, Bralla, Design for Manufacturability Handbook,
+//! Table 1.4.14, Machinery's Handbook 28th ed. and the other sources named in
+//! data/machinability/materials.json; the factor is our own (rules.json weights).
 
 use crate::rules::{Hit, HitSpec, Rules, hit};
 use crate::settings::Settings;
 use findings::Severity;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
 const MATERIALS_JSON: &str = include_str!("../../../data/machinability/materials.json");
@@ -14,30 +16,59 @@ const MATERIALS_JSON: &str = include_str!("../../../data/machinability/materials
 /// The material when none is named.
 pub const DEFAULT: &str = "aluminum-6061";
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct Material {
+    /// The name in the list, with the names shops buy it by ("Mild steel 1018 (cold-rolled / CRS)").
     pub name: String,
-    /// ISO workpiece group (P, M, N, S) or `plastic`.
+    /// ISO workpiece group (P, M, K, N, S), or `plastic`, `wood` or `composite`.
+    #[serde(rename(serialize = "iso_group"))]
     pub group: String,
-    /// Machinability in percent of AISI B1112 steel; none for plastics.
+    /// Machinability in percent of AISI B1112 steel; none for plastics, wood and composites.
     pub rating: Option<f64>,
     pub rating_source: String,
     pub wall_factor: f64,
     pub hole_ratio_factor: f64,
+    /// Other names that a search finds (trade and shop names).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub also: Vec<String>,
+    /// What to take care of when cutting it (dust, grain, heat), shown as a note; no points.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+    /// The sources of the note, in the form of `rating_source`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note_source: Option<String>,
+}
+
+/// A group of the list and its materials, from the easiest to the hardest to cut.
+#[derive(Debug, Clone, Deserialize)]
+pub struct ListGroup {
+    pub group: String,
+    pub ids: Vec<String>,
 }
 
 #[derive(Debug, Deserialize)]
-struct Table {
-    materials: BTreeMap<String, Material>,
+pub struct Table {
+    pub default: String,
+    pub list: Vec<ListGroup>,
+    pub materials: BTreeMap<String, Material>,
 }
 
-fn table() -> Result<Table, String> {
-    serde_json::from_str(MATERIALS_JSON).map_err(|e| format!("machinability materials.json: {e}"))
+/// The whole table of materials.json.
+pub fn table() -> Result<Table, String> {
+    parse_table(MATERIALS_JSON)
 }
 
-/// The ids of the materials, for a list of choices.
+/// A material table in the form of materials.json.
+pub fn parse_table(json: &str) -> Result<Table, String> {
+    serde_json::from_str(json).map_err(|e| format!("machinability materials.json: {e}"))
+}
+
+/// The ids of the materials, for a list of choices, in the order of the list (CamCraftLabs#289).
 pub fn ids() -> Result<Vec<String>, String> {
-    Ok(table()?.materials.into_keys().collect())
+    Ok(crate::material_list::list()?
+        .into_iter()
+        .map(|e| e.id)
+        .collect())
 }
 
 /// The material with this id (case and spaces ignored).
@@ -47,8 +78,8 @@ pub fn lookup(id: &str) -> Result<(String, Material), String> {
     match t.materials.get(&key) {
         Some(m) => Ok((key, m.clone())),
         None => Err(format!(
-            "material '{id}': use one of {}",
-            t.materials.keys().cloned().collect::<Vec<_>>().join(", ")
+            "material '{id}': use one of {} (`machinability materials` lists them with their names)",
+            ids()?.join(", ")
         )),
     }
 }
@@ -71,33 +102,58 @@ pub fn apply(s: &Settings, m: &Material) -> Settings {
     out
 }
 
-/// The finding that says why the score is lower: only for a material that is harder to cut
-/// than B1112 steel. It carries no points of its own; the factor does (analysis.rs).
+/// The finding that says why the score is lower, for a material that is harder to cut than
+/// B1112 steel, or what to take care of, for a material with a note (wood: dust and grain). It
+/// carries no points of its own; the factor does (analysis.rs), and a note changes no score.
 pub fn check(rules: &Rules, id: &str, m: &Material, f: f64, at: crate::geom::V) -> Option<Hit> {
-    let r = m.rating.filter(|r| *r < 100.0)?;
-    let severity = if r < 50.0 {
-        Severity::Costly
-    } else {
-        Severity::Note
-    };
-    let group = match m.group.as_str() {
-        "P" => "steel (ISO P)",
-        "M" => {
-            "stainless steel (ISO M): it work-hardens, so the tool must keep cutting under the hardened skin"
+    let slow = m.rating.filter(|r| *r < 100.0);
+    if slow.is_none() && m.note.is_none() {
+        return None;
+    }
+    let mut extra = String::new();
+    let (severity, what, measure) = match slow {
+        Some(r) => {
+            extra = format!(
+                "{} is rated about {r:.0} % of free-cutting B1112 steel ({}); it is {}. The score is multiplied by {f:.2}.",
+                m.name,
+                m.rating_source,
+                group_text(&m.group)
+            );
+            (
+                if r < 50.0 {
+                    Severity::Costly
+                } else {
+                    Severity::Note
+                },
+                format!("{} ({id}) is slower to cut than free-cutting steel", m.name),
+                Some((
+                    format!("rating {r:.0} % of B1112"),
+                    "100 % or more for no reduction".into(),
+                )),
+            )
         }
-        "S" => {
-            "titanium or heat-resistant alloy (ISO S): heat stays at the cutting edge, and the cutting speed is low"
-        }
-        _ => "metal",
+        None => (
+            Severity::Note,
+            format!("{} ({id}) needs care when it is cut", m.name),
+            None,
+        ),
     };
-    let mut extra = format!(
-        "{} is rated about {r:.0} % of free-cutting B1112 steel ({}); it is {group}. The score is multiplied by {f:.2}.",
-        m.name, m.rating_source
-    );
+    if let Some(n) = &m.note {
+        if !extra.is_empty() {
+            extra.push(' ');
+        }
+        extra.push_str(n);
+        if let Some(s) = &m.note_source {
+            extra.push_str(&format!(" ({s})"));
+        }
+        if slow.is_none() {
+            extra.push_str(" The score does not change for it.");
+        }
+    }
     if m.wall_factor > 1.0 {
         extra.push_str(&format!(
-            " The thinnest wall for this material is {:.1} times the default.",
-            m.wall_factor
+            " The thinnest wall for this material is {} times the default.",
+            crate::machines::short(m.wall_factor)
         ));
     }
     Some(hit(
@@ -105,15 +161,27 @@ pub fn check(rules: &Rules, id: &str, m: &Material, f: f64, at: crate::geom::V) 
         HitSpec {
             rule: "MACH-MATERIAL",
             severity: Some(severity),
-            what: format!("{} ({id}) is slower to cut than free-cutting steel", m.name),
+            what,
             detail: "whole part (the work material)".into(),
-            measure: Some((
-                format!("rating {r:.0} % of B1112"),
-                "100 % or more for no reduction".into(),
-            )),
+            measure,
             extra,
             faces: Vec::new(),
             at,
         },
     ))
+}
+
+fn group_text(group: &str) -> &'static str {
+    match group {
+        "P" => "steel (ISO P)",
+        "M" => {
+            "stainless steel (ISO M): it work-hardens, so the tool must keep cutting under the hardened skin"
+        }
+        "K" => "cast iron (ISO K): short chips and abrasive dust",
+        "S" => {
+            "titanium or heat-resistant alloy (ISO S): heat stays at the cutting edge, and the cutting speed is low"
+        }
+        "N" => "a non-ferrous metal (ISO N)",
+        _ => "metal",
+    }
 }

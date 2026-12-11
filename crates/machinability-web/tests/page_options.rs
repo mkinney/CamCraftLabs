@@ -36,6 +36,76 @@ fn page_select(id: &str) -> (Vec<String>, Vec<String>) {
     (all, selected)
 }
 
+/// The `<optgroup>`s of the page's material list: (label, [(value, text, data-also)]).
+type PageGroup = (String, Vec<(String, String, String)>);
+
+fn page_material_groups() -> Vec<PageGroup> {
+    let html = include_str!("../web/index.html");
+    let start = html
+        .find("<select id=\"material\"")
+        .expect("index.html has the material list");
+    let body = &html[start..start + html[start..].find("</select>").expect("</select>")];
+    body.split("<optgroup label=\"")
+        .skip(1)
+        .map(|g| {
+            let (label, rest) = g.split_once('"').expect("a closed label");
+            let options = rest
+                .split("<option value=\"")
+                .skip(1)
+                .map(|o| {
+                    let (value, rest) = o.split_once('"').expect("a closed value");
+                    let also = rest
+                        .split_once("data-also=\"")
+                        .and_then(|(_, a)| a.split_once('"'))
+                        .map(|(a, _)| a.to_string())
+                        .unwrap_or_default();
+                    let text = rest
+                        .split_once('>')
+                        .and_then(|(_, t)| t.split_once("</option>"))
+                        .map(|(t, _)| t.to_string())
+                        .expect("an option text");
+                    (value.to_string(), text, also)
+                })
+                .collect();
+            (label.to_string(), options)
+        })
+        .collect()
+}
+
+/// CamCraftLabs#289: the page's material list is the list of materials.json, the same as the
+/// CLI's and MCP's: the groups in order, the ids in order, the names (the default marked) and the
+/// search words. Every id is accepted by the web entry point.
+#[test]
+fn the_page_material_list_is_the_list_of_the_data() {
+    let page = page_material_groups();
+    let list = machinability::material_list::list().expect("list");
+    let mut want: Vec<PageGroup> = Vec::new();
+    for e in &list {
+        if want.last().map(|g| g.0.as_str()) != Some(e.group.as_str()) {
+            want.push((e.group.clone(), Vec::new()));
+        }
+        let text = if e.default {
+            format!("{} (default)", e.material.name)
+        } else {
+            e.material.name.clone()
+        };
+        if let Some(g) = want.last_mut() {
+            g.1.push((e.id.clone(), text, e.material.also.join(", ")));
+        }
+    }
+    assert_eq!(page, want);
+    let labels: Vec<&str> = page.iter().map(|g| g.0.as_str()).collect();
+    assert_eq!(labels, machinability::material_list::GROUPS);
+    for e in &list {
+        machinability::material::lookup(&e.id).unwrap_or_else(|err| panic!("{err}"));
+    }
+    // one new material through the web entry point: a note, and no points for it
+    let a = answer(&part("undercut"), "{\"material\":\"plywood\"}");
+    assert_eq!(a["ok"], true, "{a}");
+    assert_eq!(a["analysis"]["material"], "plywood");
+    assert_eq!(a["analysis"]["material_factor"], 1.0);
+}
+
 /// CamCraftLabs#328: every "Tool directions" value that the page can send (web/directions.js:
 /// the 4-axis choice adds the rotary axis and the re-clamp) is accepted by the web entry point.
 #[test]
@@ -82,7 +152,9 @@ fn the_example_part_gives_a_score_with_the_page_defaults() {
         .and_then(|s| s.split(" value=\"").nth(1))
         .and_then(|s| s.split('"').next())
         .expect("the radius input has a value");
-    let material = page_select("material").0.remove(0);
+    let (_, mut chosen) = page_select("material");
+    assert_eq!(chosen, [machinability::material::DEFAULT]);
+    let material = chosen.remove(0);
     let (_, default) = page_select("directions");
     let options = format!(
         "{{\"directions\":\"{}\",\"tool_min_radius\":{radius},\"material\":\"{material}\"}}",
