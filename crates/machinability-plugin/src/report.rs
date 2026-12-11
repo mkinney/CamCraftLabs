@@ -192,16 +192,19 @@ pub fn panel_declarations() -> Value {
         json!({"widget": {"group": [1, 2, 3]}}),
         toolbar(&crate::manifest::TOP_BUTTONS),
         table("/summary", "Machinability", Value::Null),
-        json!({"widget": {"tabs": [{"label": "Findings", "child": 4}, {"label": "Log", "child": 8}]}}),
-        json!({"widget": {"group": [5, 6, 7]}}),
+        json!({"widget": {"tabs": [{"label": "Findings", "child": 4}, {"label": "Log", "child": 9}]}}),
+        json!({"widget": {"group": [5, 6, 7, 8]}}),
         toolbar(&crate::manifest::FIX_BUTTONS),
+        // The hole and radius fixes (CamCraftLabs#312): each button fixes only rows of its own
+        // rule; the fix area under them says which apply to the chosen row and what they do.
+        toolbar(&crate::manifest::HOLE_BUTTONS),
         table("/fix", "Fix", Value::Null),
         table(
             "/findings",
             "Findings, most points first: click one",
             json!("show"),
         ),
-        json!({"widget": {"group": [9, 10]}}),
+        json!({"widget": {"group": [10, 11]}}),
         toolbar(&crate::manifest::LOG_BUTTONS),
         table("/log", "Last runs, newest first", Value::Null),
     ];

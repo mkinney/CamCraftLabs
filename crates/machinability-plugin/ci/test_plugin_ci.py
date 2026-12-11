@@ -326,5 +326,28 @@ class StubAdapters(unittest.TestCase):
             self.assertTrue(os.path.isfile(os.path.join(d, "__wbindgen_placeholder__.wat")))
 
 
+class Package(unittest.TestCase):
+    def test_package_sh_puts_every_design_of_a_case_in_the_package(self):
+        # The release workflow runs `plugin test --require-cases` on package.sh's folder alone,
+        # with no `plugin_ci.py memory` step, so package.sh must copy or make every design a
+        # package case opens (CamCraftLabs#355 review: part-machinability_demo.sc was missing).
+        crate = os.path.join(HERE, "..")
+        with open(os.path.join(crate, "package.sh"), encoding="utf-8") as f:
+            script = f.read()
+        copied = next(line for line in script.splitlines() if line.startswith("for part in "))
+        made = {f"{p}.sc" for p in copied[len("for part in "):].split(";")[0].split()}
+        demo = next(line for line in script.splitlines() if line.startswith("demo="))[len("demo="):]
+        self.assertIn('--save "$out/tests/part-$demo.sc"', script)
+        self.assertTrue(os.path.isfile(os.path.join(crate, "..", "..", "tools", "solidcraft-parts",
+                                                    f"{demo}.json")))
+        made.add(f"part-{demo}.sc")
+        cases = os.path.join(crate, "package-tests")
+        for name in sorted(os.listdir(cases)):
+            with open(os.path.join(cases, name), encoding="utf-8") as f:
+                design = json.load(f).get("design")
+            if design is not None:
+                self.assertIn(design, made, name)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -10,7 +10,8 @@ use ratatui::backend::TestBackend;
 use ratatui::crossterm::event::KeyCode;
 use ratatui::layout::Rect;
 use review_card::card::Tree;
-use review_card::{Inputs, build, card_dir, image, write};
+use review_card::render::{CaseRenders, OpRender, PNG_SIGNATURE, Renders};
+use review_card::{Inputs, build, card_dir, image, render, write};
 use review_tui::app::{App, Mode, load};
 use review_tui::graphics::Protocol;
 use review_tui::plots::view;
@@ -154,5 +155,95 @@ fn a_text_card_shows_the_block_plot_even_with_a_protocol() {
         assert!(braille(&s), "{s}");
         assert!(images(&a, SIZE).is_empty());
     }
+    std::fs::remove_dir_all(&dir).expect("rm");
+}
+
+#[test]
+fn the_render_pairs_join_the_plot_pairs_on_a_tall_screen() {
+    // A card with the plot PNGs (CamCraftLabs#182) and CamCraft's own render
+    // pairs (CamCraftLabs#183): with a protocol, the `v` view places both
+    // under each other (CamCraftLabs#135).
+    let dir = std::env::temp_dir().join(format!("review-tui-img-tall-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let base: Tree = [(P.to_string(), "G0 X1\nG1 Y2\n".to_string())].into();
+    let h: Tree = [(P.to_string(), "G0 X1\nG1 Y3\nG1 X4\n".to_string())].into();
+    let hd = "13".repeat(20);
+    let (mut c, diffs) = build(&Inputs {
+        pr: 13,
+        head: &hd,
+        base: "b",
+        base_tree: &base,
+        head_tree: &h,
+        pr_json: None,
+        lint: None,
+        formula_findings: None,
+        formula_findings_base: None,
+        collaborators: None,
+        clcheck_report: None,
+    })
+    .expect("build");
+    let d = card_dir(&dir, 13, &hd);
+    let plots = image::add(&mut c, &base, &h).expect("plot pngs");
+    image::write(&d, &plots).expect("write plot pngs");
+    let png = || {
+        let mut p = PNG_SIGNATURE.to_vec();
+        p.push(7);
+        p
+    };
+    let case = "examples/catalog/2d/slots";
+    let ops = |tag: u8| {
+        vec![OpRender {
+            key: "Slot1".to_string(),
+            params: "{}".to_string(),
+            png: Some({
+                let mut p = png();
+                p.push(tag);
+                p
+            }),
+            refused: None,
+        }]
+    };
+    let b: Renders = [(
+        case.to_string(),
+        CaseRenders {
+            ops: ops(1),
+            error: None,
+        },
+    )]
+    .into();
+    let h2: Renders = [(
+        case.to_string(),
+        CaseRenders {
+            ops: ops(2),
+            error: None,
+        },
+    )]
+    .into();
+    let pairs = render::attach(&mut c, &b, &h2);
+    render::write(&d, &pairs).expect("write render pairs");
+    write(&d, &c, &diffs).expect("write");
+
+    let a = app(&dir, Some(Protocol::Kitty));
+    let size = Rect::new(0, 0, 140, 64);
+    let mut t = Terminal::new(TestBackend::new(140, 64)).expect("term");
+    t.draw(|f| draw(f, &a)).expect("draw");
+    let im = images(&a, size);
+    assert_eq!(im.len(), 4, "{im:?}");
+    assert!(im[0].4.to_string_lossy().contains("/plots/"), "{im:?}");
+    assert!(im[1].4.to_string_lossy().contains("/plots/"), "{im:?}");
+    assert!(im[2].4.to_string_lossy().contains("/images/"), "{im:?}");
+    assert!(im[3].4.to_string_lossy().contains("/images/"), "{im:?}");
+    let buf = t.backend().buffer().clone();
+    let text: String = buf
+        .content()
+        .chunks(140)
+        .map(|r| r.iter().map(|c| c.symbol()).collect::<String>() + "\n")
+        .collect();
+    assert!(text.contains("Toolpath (images, XY)"), "{text}");
+    assert!(
+        text.contains("examples/catalog/2d/slots: 01-Slot1"),
+        "{text}"
+    );
+    assert!(!braille(&text), "{text}");
     std::fs::remove_dir_all(&dir).expect("rm");
 }

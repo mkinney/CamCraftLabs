@@ -1,0 +1,10 @@
+{
+  "entry": "fix-finding",
+  "description": "CamCraftLabs#312 on the demo part of #267: Make it a through hole on the D3 x 15 hole, whose floor is 15 mm from the other side, applies nothing and says why (offered within 3 mm).",
+  "design": "part-machinability_demo.sc",
+  "params": {"action": "through", "near": [-30, 25, 20], "directions": "6", "tool_min_radius": 1},
+  "expect": {
+    "reply": {"result": {"applied": false, "action": "through"}},
+    "model": {"body_count": 1}
+  }
+}
