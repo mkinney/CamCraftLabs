@@ -10,6 +10,8 @@ This repository holds only the release: the workflow that builds the plugin from
 it with SolidCraft headless and publishes it, plus this README, the changelog and the license. The
 code, its issues and its guide are in CamCraftLabs.
 
+You can also try the checks in a browser, with no install: https://labs.craftydevs.org/machinability/
+
 ## Install
 
 You need SolidCraft 0.49 or later (the release names its own minimum in `plugin.json`).

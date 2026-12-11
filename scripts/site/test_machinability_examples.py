@@ -142,7 +142,7 @@ class WebPageNoteTests(unittest.TestCase):
 
     def test_links_to_the_examples(self):
         self.assertIn('href="examples/"', self.html)
-        self.assertIn("https://craftydevs.org/camcraft/labs/machinability/examples/", self.docs)
+        self.assertIn("https://labs.craftydevs.org/machinability/examples/", self.docs)
 
     def test_note_is_next_to_the_file_input_and_short(self):
         self.assertLess(self.html.index('id="file"'), self.html.index('id="sc-note"'))
