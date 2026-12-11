@@ -2,8 +2,9 @@
 //! corner-rounding radius, or a chamfer of a stock chamfer-tool angle, is one pass per edge (a
 //! note); any other radius or angle is 3D finishing in many ball-end passes, or a tilted setup
 //! (costly). Provenance: our own rule; the stock radii and angles are those of Machinery's
-//! Handbook 29th ed. p. 812 (ANSI corner rounding cutters) and Little Machine Shop catalog 33
-//! pp. 18, 20, named in data/machinability/rules.json; the geometry is in edgegeo.rs.
+//! Handbook 29th ed. p. 812 (ANSI corner rounding cutters), the Shars 2022 Tool Catalog pp. 44,
+//! 100 and Little Machine Shop catalog 33 pp. 18, 20, named in data/machinability/rules.json;
+//! the geometry is in edgegeo.rs.
 
 use crate::access::Access;
 use crate::brep::Brep;
@@ -15,24 +16,33 @@ use findings::Severity;
 
 pub const RULE: &str = "MACH-EDGE-ROUND";
 
-/// The radii of the ANSI form relieved corner rounding cutters, in inches (Machinery's Handbook
-/// 29th ed., p. 812); Little Machine Shop catalog 33 p. 20 sells 1/16, 1/8 and 1/4 of them.
-pub const STOCK_RADII_IN: [(u32, u32); 10] = [
+/// Stock corner-rounding end mill radii, in inches, smallest first: the Shars 2022 Tool Catalog
+/// p. 44 sells 1/32 to 3/4 in. The ANSI form relieved cutters of Machinery's Handbook 29th ed.
+/// p. 812 (1/16 to 1/2 in) and Little Machine Shop catalog 33 p. 20 (1/16, 1/8, 1/4) are among
+/// them. No catalogue read lists a metric radius (0.5, 1, 2, 3 or 5 mm), so none is here.
+pub const STOCK_RADII_IN: [(u32, u32); 15] = [
+    (1, 32),
     (1, 16),
     (3, 32),
     (1, 8),
     (5, 32),
     (3, 16),
     (1, 4),
+    (9, 32),
     (5, 16),
     (3, 8),
     (7, 16),
     (1, 2),
+    (9, 16),
+    (5, 8),
+    (3, 4),
 ];
-/// Included angles of stock chamfer tools, in degrees: 60 (centre drills, Little Machine Shop
-/// catalog 33 p. 20; double-angle cutters, Machinery's Handbook 29th ed. p. 814), 82
-/// (countersinks for deburring, catalog p. 18) and 90 (drill-mills for chamfering edges, p. 20).
-pub const STOCK_ANGLES: [f64; 3] = [60.0, 82.0, 90.0];
+/// Included angles of stock chamfer tools for a vertical spindle, in degrees: carbide chamfer
+/// mills of 60, 82, 90, 100 and 120 (Shars 2022 Tool Catalog p. 100); also 60 degree centre
+/// drills and 90 degree drill-mills (Little Machine Shop catalog 33 p. 20) and 82 degree
+/// countersinks (p. 18). The 45 degree double-angle cutters of Machinery's Handbook p. 814 are
+/// arbor cutters for a horizontal mill, not shank tools, so 45 is not here.
+pub const STOCK_ANGLES: [f64; 5] = [60.0, 82.0, 90.0, 100.0, 120.0];
 /// Scallop (cusp) height for the pass estimate of 3D finishing, mm (the issue's example).
 pub const SCALLOP: f64 = 0.01;
 /// A tilt closer than this to a stock angle counts as that angle, degrees.
@@ -102,6 +112,12 @@ pub fn check(
     (out, faces)
 }
 
+/// A MACH-ODD-ANGLE hit on `faces` is left out when all of them are chamfers reported here; a
+/// hit with no faces is kept.
+pub fn only_chamfers(faces: &[usize], chamfers: &[usize]) -> bool {
+    !faces.is_empty() && faces.iter().all(|f| chamfers.contains(f))
+}
+
 /// Round faces that touch and share a radius are one rounded edge (a chain round a profile).
 fn chains(brep: &Brep, rounds: Vec<Round>) -> Vec<Vec<Round>> {
     let mut chains: Vec<Vec<Round>> = Vec::new();
@@ -125,14 +141,17 @@ fn chains(brep: &Brep, rounds: Vec<Round>) -> Vec<Vec<Round>> {
 }
 
 /// The side a direction faces, and the note for a side other than the top: the part is turned
-/// for it, and that side is one of the setups.
-fn side(s: &Settings, k: usize) -> (String, &'static str) {
+/// for it, and that side is one of the setups (MACH-SETUPS), or, when the setups chosen for the
+/// rest of the part do not include it, one setup more.
+fn side(s: &Settings, set: &[usize], k: usize) -> (String, &'static str) {
     let d: V = s.directions[k];
     let name = label(d);
     let flipped = if dot(d, [0.0, 0.0, 1.0]) > 0.9999 {
         ""
-    } else {
+    } else if set.contains(&k) {
         " The part is turned for this side; the side is counted in the setups."
+    } else {
+        " The part is turned for this side; it is one setup more than the setups of the rest of the part."
     };
     (name, flipped)
 }
@@ -154,11 +173,17 @@ fn round_hit(
         return None;
     }
     let k = *reaching(acc, first.face, set, s).first()?;
-    let (from, flipped) = side(s, k);
+    let (from, flipped) = side(s, set, k);
     let length: f64 = chain.iter().map(|r| r.length).sum();
     let angle = chain.iter().map(|r| r.angle).fold(0.0, f64::max);
     let r = first.radius;
     let about = if first.exact { "" } else { "about " };
+    // A sphere corner alone has no length along an edge.
+    let place = if length > 0.05 {
+        format!("on an edge, {length:.1} mm long")
+    } else {
+        "at a corner".to_string()
+    };
     let at = edgegeo::middle(brep, &faces);
     let ids: Vec<String> = faces.iter().map(usize::to_string).collect();
     let detail = format!("faces {} near {}", ids.join(", "), p3(at));
@@ -167,9 +192,7 @@ fn round_hit(
         Some((n, d)) => HitSpec {
             rule: RULE,
             severity: Some(Severity::Note),
-            what: format!(
-                "{about}R{r:.2} mm ({n}/{d} in) round on an edge, {length:.1} mm long, from the {from}"
-            ),
+            what: format!("{about}R{r:.2} mm ({n}/{d} in) round {place}, from the {from}"),
             detail,
             measure: Some((
                 format!("{about}R{r:.2} mm round: {n}/{d} in, a stock corner-rounding radius"),
@@ -183,11 +206,11 @@ fn round_hit(
         },
         None => {
             let ball = s.tool_min_radius;
-            let large = r > radius_mm((1, 2)) + 0.01;
-            let size = if large {
-                " It is larger than the largest stock cutter (1/2 in)."
-            } else {
-                ""
+            let size = match STOCK_RADII_IN.last() {
+                Some(&(n, d)) if r > radius_mm((n, d)) + 0.01 => {
+                    format!(" It is larger than the largest stock cutter ({n}/{d} in).")
+                }
+                _ => String::new(),
             };
             let est = match edgegeo::passes(r, angle, ball, SCALLOP) {
                 Some((step, n)) => format!(
@@ -195,13 +218,16 @@ fn round_hit(
                     step * r,
                     angle.to_degrees()
                 ),
+                None if ball <= SCALLOP => format!(
+                    " No pass count is given: the smallest tool radius (R{ball} mm) must be larger than the {SCALLOP} mm scallop."
+                ),
                 None => String::new(),
             };
             HitSpec {
                 rule: RULE,
                 severity: Some(Severity::Costly),
                 what: format!(
-                    "{about}R{r:.2} mm round on an edge, {length:.1} mm long, from the {from}: no stock corner-rounding cutter"
+                    "{about}R{r:.2} mm round {place}, from the {from}: no stock corner-rounding cutter"
                 ),
                 detail,
                 measure: Some((
@@ -252,7 +278,7 @@ fn chamfer_hit(
         .copied()
         .find(|(_, t)| stock_angle(*t).is_some())
         .or_else(|| tilts.first().copied())?;
-    let (from, flipped) = side(s, k);
+    let (from, flipped) = side(s, set, k);
     let included = 2.0 * (90.0 - deg);
     let at = brep.centre(face);
     let detail = format!("face {} near {}", c.face, p3(at));
