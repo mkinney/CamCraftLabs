@@ -282,6 +282,11 @@ mod tests {
     fn a_real_overhang_still_holds_a_wall_along_the_pull() {
         let m = mesh(vec![cap(0.0, 1), cap(1.0, 3)]);
         assert!(held_at(&m, [0.0; 3], DOWN, UP, Some(1)));
+    }
+
+    #[test]
+    fn another_face_just_above_the_sample_still_holds_it() {
+        // No edge tolerance: a cap of another face 0.5 µm above the sample holds it.
         let near = mesh(vec![cap(0.0005, 2)]);
         assert!(blocked_by_other(&near, [0.0; 3], UP, Some(1)));
     }
