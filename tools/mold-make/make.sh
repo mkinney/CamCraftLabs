@@ -1,5 +1,5 @@
 #!/bin/sh
-# Makes the molds of the stored cases of `mold make` (CamCraftLabs#234) and runs them under
+# Makes the molds of the stored cases of `mold make` (CamCraftLabs#234, #235) and runs them under
 # SolidCraft headless: for each case the mold script and the part script (mold make), the two
 # halves and the drafted and scaled part as STEP (solidcraft-cli run ... --in the part's STEP),
 # and their STEP reader output (.brep.json). Our own script. The cases are the CASES of
@@ -57,3 +57,6 @@ make_case() {
 make_case clean-morgan clean --machine morgan-g100t --material pp
 make_case draft-tormach draft --machine tormach --material abs --add-draft
 make_case boss-pim boss --machine pim-150a --material ps
+# Gravity casting molds (CamCraftLabs#235).
+make_case thick-permanent thick --process gravity-permanent --material aluminium-a356
+make_case thick-zamak thick --process zamak-gravity --material zamak-3

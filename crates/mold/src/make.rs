@@ -30,6 +30,12 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
         );
     }
     let check = crate::check(file, brep, &s.check)?;
+    if check.cast.is_some() {
+        return crate::cast_make::make(file, brep, s, check);
+    }
+    if s.crucible.is_some() || s.crucible_cm3.is_some() {
+        return Err("mold make: a crucible is for a gravity mold (--process)".into());
+    }
     let rules = rules()?;
     let (mats, machs) = (materials()?, machines()?);
     let mat = mats
@@ -305,6 +311,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
     let plan = Plan {
         part,
         part_body: s.part_body.clone(),
+        process: "injection".into(),
         machine: s.machine.clone(),
         material: check.material.clone(),
         shrink_pct,
@@ -321,6 +328,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
         cuts,
         feed_volume_mm3,
         notes,
+        cast: None,
     };
     let job = Job {
         process: "injection".into(),

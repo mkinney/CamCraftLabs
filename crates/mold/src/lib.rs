@@ -7,9 +7,18 @@
 //! Provenance: our own code and rule texts; the numbers and their sources are named in
 //! data/mold/, from docs/decisions/226-mold-research.md. The shot, clamp and machine fit
 //! (CamCraftLabs#233) is in `fit`; the two-plate mold as a SolidCraft command script
-//! (CamCraftLabs#234) in `make` and `make_script`.
+//! (CamCraftLabs#234) in `make` and `make_script`; gravity casting (CamCraftLabs#235) in
+//! `cast` (the CAST-* part checks), `cast_feed` (the feed system's sizes), `cast_make` (the
+//! mold) and `cast_findings` (the feed and melt checks of the mold).
 
 pub mod bosses;
+pub mod cast;
+pub mod cast_feed;
+pub mod cast_findings;
+pub mod cast_layout;
+pub mod cast_make;
+pub mod cast_notes;
+pub mod cast_part;
 pub mod check;
 pub mod corners;
 pub mod data;
@@ -46,6 +55,8 @@ pub const PROCESSES_JSON: &str = include_str!("../../../data/mold/processes.json
 pub const MATERIALS_JSON: &str = include_str!("../../../data/mold/materials.json");
 /// The shipped machine table, `data/mold/machines.json`.
 pub const MACHINES_JSON: &str = include_str!("../../../data/mold/machines.json");
+/// The shipped crucible table, `data/mold/crucibles.json` (CAST-MELT).
+pub const CRUCIBLES_JSON: &str = include_str!("../../../data/mold/crucibles.json");
 
 /// Reads a part (STEP, SolidCraft design or reader JSON) and checks it.
 pub fn check_file(path: &str, s: &Settings) -> Result<Check, String> {

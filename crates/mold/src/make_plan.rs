@@ -14,8 +14,12 @@ use serde::Serialize;
 #[derive(Debug, Clone)]
 pub struct MakeSettings {
     pub check: Settings,
-    /// An injection machine of data/mold/machines.json.
+    /// An injection machine of data/mold/machines.json (not used by a gravity mold).
     pub machine: String,
+    /// The crucible to check a gravity pour against: a row of data/mold/crucibles.json, or
+    /// its volume in cm3 (CAST-MELT). At most one.
+    pub crucible: Option<String>,
+    pub crucible_cm3: Option<f64>,
     /// Put the part check's offered draft (`solid.draft` steps) in front of the mold.
     pub add_draft: bool,
     /// Shrinkage in per cent; None: the middle of the material's range.
@@ -40,6 +44,10 @@ pub struct Cut {
 pub struct Plan {
     pub part: String,
     pub part_body: String,
+    /// injection, or a casting process of `cast::MAKE`.
+    pub process: String,
+    /// The injection machine; empty for a gravity mold.
+    #[serde(skip_serializing_if = "String::is_empty")]
     pub machine: String,
     pub material: String,
     pub shrink_pct: f64,
@@ -59,6 +67,9 @@ pub struct Plan {
     /// Sprue, runner, well and gate: the feed system of one shot.
     pub feed_volume_mm3: f64,
     pub notes: Vec<String>,
+    /// The gravity feed system (CamCraftLabs#235); None for an injection mold.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cast: Option<crate::cast_layout::CastPlan>,
 }
 
 /// The plan, its findings (the part check, then shot, clamp, flow and size) and the part check.

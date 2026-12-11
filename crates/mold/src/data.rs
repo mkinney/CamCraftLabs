@@ -85,8 +85,8 @@ pub struct Table {
     pub rows: BTreeMap<String, Row>,
 }
 
-pub const KINDS: [&str; 7] = [
-    "process", "plastic", "metal", "epoxy", "silicone", "resin", "machine",
+pub const KINDS: [&str; 8] = [
+    "process", "plastic", "metal", "epoxy", "silicone", "resin", "machine", "crucible",
 ];
 
 pub fn parse_table(name: &str, json: &str) -> Result<Table, String> {
@@ -103,6 +103,10 @@ pub fn materials() -> Result<Table, String> {
 
 pub fn machines() -> Result<Table, String> {
     parse_table("machines.json", crate::MACHINES_JSON)
+}
+
+pub fn crucibles() -> Result<Table, String> {
+    parse_table("crucibles.json", crate::CRUCIBLES_JSON)
 }
 
 fn check_value(at: &str, v: &Value, rules: &Rules, out: &mut Vec<String>) {

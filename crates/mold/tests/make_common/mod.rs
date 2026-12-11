@@ -7,11 +7,20 @@ use machinability::reader;
 use mold::make::{Made, MakeSettings, make};
 use mold::settings::Settings;
 
-/// name, test part, machine, material, add the offered draft.
-pub const CASES: [(&str, &str, &str, &str, bool); 3] = [
+/// name, test part, machine (or the gravity casting process, CamCraftLabs#235), material, add
+/// the offered draft.
+pub const CASES: [(&str, &str, &str, &str, bool); 5] = [
     ("clean-morgan", "clean", "morgan-g100t", "pp", false),
     ("draft-tormach", "draft", "tormach", "abs", true),
     ("boss-pim", "boss", "pim-150a", "ps", false),
+    (
+        "thick-permanent",
+        "thick",
+        "gravity-permanent",
+        "aluminium-a356",
+        false,
+    ),
+    ("thick-zamak", "thick", "zamak-gravity", "zamak-3", false),
 ];
 
 pub fn data(name: &str) -> String {
@@ -23,12 +32,16 @@ pub fn part(name: &str) -> Brep {
 }
 
 pub fn settings(part: &str, machine: &str, material: &str, add_draft: bool) -> MakeSettings {
+    let casting = mold::cast::MAKE.contains(&machine);
     MakeSettings {
         check: Settings {
             material: material.into(),
+            process: if casting { machine } else { "injection" }.into(),
             ..Settings::default()
         },
-        machine: machine.into(),
+        machine: if casting { "" } else { machine }.into(),
+        crucible: None,
+        crucible_cm3: None,
         add_draft,
         shrink_pct: None,
         part_body: part.into(),

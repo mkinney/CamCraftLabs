@@ -123,7 +123,8 @@
         "wall_plaster": { "min": 0.080, "unit": "in", "src": "asmcdp", "page": "121", "checked": true },
         "preheat": { "max": 315, "unit": "C", "text": "permanent mold in the trials", "src": "doe", "page": "35", "checked": true },
         "coat_spray": { "max": 205, "unit": "C", "text": "mold temperature when the coating is sprayed", "src": "asm15", "page": "PDF p. 602", "checked": true },
-        "density": { "max": 2.41, "unit": "g/cm3", "src": "asmcdp", "page": "78", "checked": true }
+        "density": { "max": 2.41, "unit": "g/cm3", "src": "asmcdp", "page": "78", "checked": true },
+        "density_liquid": { "max": 0.079, "unit": "lb/in3", "src": "chastain", "page": "89", "checked": true }
       }
     },
     "zamak-2": {
