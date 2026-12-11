@@ -20,7 +20,10 @@ pub fn checks(rules: &Rules, s: &Settings) -> Vec<String> {
             "MACH-TRAVEL" | "MACH-NEAR-TRAVEL" => s.travel.is_some(),
             "MACH-THREAD" => !s.threads.is_empty(),
             // the standard finish (and a rougher one) needs no extra work, so nothing to check
-            "MACH-FINISH" => s.finish_ra < crate::finish::STANDARD_UM * 0.97,
+            // (the same bands as the rule, so the list cannot drift from it)
+            "MACH-FINISH" => {
+                crate::finish::table().is_ok_and(|t| crate::finish::band(&t, s.finish_ra).is_some())
+            }
             _ => true,
         })
         .map(|(_, r)| lower_first(&r.title))
