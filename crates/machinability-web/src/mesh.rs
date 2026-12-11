@@ -328,7 +328,11 @@ pub fn mesh_face(
         }
         area = area.and_then(|sum| Some(sum + surface_area(chart, pa.1, pb.1, pc.1)?));
         let n = cross(sub(pb.0, pa.0), sub(pc.0, pa.0));
-        if len(n) < 1e-12 {
+        // On a plane or cylinder the (u, v) area is the surface area: a triangle flat in (u, v)
+        // but not in space joins points of one edge that rounding noise (v of 3e-15 mm along a
+        // SolidCraft cylinder's end) keeps off a line, and lies across the face (CamCraftLabs#314).
+        let flat = chart.isometric() && uv_area(pa.1, pb.1, pc.1) < 1e-3 * len(n) / 2.0;
+        if len(n) < 1e-12 || flat {
             continue;
         }
         let want = scale(chart.normal(centre.0, centre.1), sign);
@@ -349,13 +353,17 @@ pub fn mesh_face(
 /// The surface area over one (u, v) triangle: its (u, v) area times the area element, by the
 /// three-point rule at the edge midpoints (exact for an element quadratic in u and v).
 fn surface_area(chart: &dyn Chart, a: (f64, f64), b: (f64, f64), c: (f64, f64)) -> Option<f64> {
-    let uv_area = ((b.0 - a.0) * (c.1 - a.1) - (c.0 - a.0) * (b.1 - a.1)).abs() / 2.0;
+    let uv_area = uv_area(a, b, c);
     let mid = |p: (f64, f64), q: (f64, f64)| ((p.0 + q.0) / 2.0, (p.1 + q.1) / 2.0);
     let mut sum = 0.0;
     for m in [mid(a, b), mid(b, c), mid(c, a)] {
         sum += chart.area_element(m.0, m.1)?;
     }
     Some(uv_area * sum / 3.0)
+}
+
+fn uv_area(a: (f64, f64), b: (f64, f64), c: (f64, f64)) -> f64 {
+    ((b.0 - a.0) * (c.1 - a.1) - (c.0 - a.0) * (b.1 - a.1)).abs() / 2.0
 }
 
 /// A (u, v) value for the triangulation: rounding noise near 0 (a SolidCraft STEP file can put a

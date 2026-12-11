@@ -196,16 +196,51 @@ fn the_ribbon_buttons_are_in_a_tab_solidcraft_knows() {
             ));
         }
     }
-    // Short ribbon labels (CamCraftLabs#309); the menu and dialog keep the full names.
+    // Short ribbon labels (CamCraftLabs#309, #384); the menu and dialog keep the full names.
     assert_eq!(
         with_slots,
         [
             ("rate".to_string(), "Rate".to_string()),
-            ("fix".to_string(), "Fix corners".to_string())
+            ("fix".to_string(), "Fix corners".to_string()),
+            ("fix-finding".to_string(), "Fix finding".to_string())
         ]
     );
     assert_eq!(entry_text("rate").map(|(t, _)| t), Some("Rate this design"));
     assert_eq!(entry_text("fix").map(|(t, _)| t), Some("Fix sharp corners"));
+}
+
+/// SolidCraft gives every entry a button in the Model tab's Plugins group, except the entries
+/// only the panel names and those with `model_group: false`; with no ribbon slot label the button
+/// shows the entry's id (`docs/plugins.md`, "Button and menu labels"). CamCraftLabs#384: the
+/// `fix-finding` button read "fix-finding".
+#[test]
+fn no_button_shows_an_entry_id() {
+    let m = m();
+    let rt = &m["runtime"];
+    let panel = serde_json::to_string(&rt["ui"]).expect("ui");
+    let mut buttons = Vec::new();
+    for e in entries() {
+        let name = e["name"].as_str().expect("name");
+        let slots = e["slots"].as_array().cloned().unwrap_or_default();
+        let only_panel = panel.contains(&format!("\"{name}\"")) && slots.is_empty();
+        if only_panel || e["model_group"] == false {
+            continue;
+        }
+        let label = slots
+            .iter()
+            .find(|s| s["kind"] == "ribbon")
+            .and_then(|s| s["label"].as_str())
+            .unwrap_or(name);
+        assert_ne!(label, name, "the button of `{name}` shows its id");
+        assert!(!label.contains('-') && label.len() <= 80, "{label}");
+        buttons.push(label.to_string());
+    }
+    assert_eq!(buttons, ["Rate", "Fix corners", "Fix finding"]);
+    // The Plugins menu row and the dialog keep the entry's full name.
+    assert_eq!(
+        entry_text("fix-finding").map(|(t, _)| t),
+        Some("Fix a hole or a small radius")
+    );
 }
 
 /// The guide's Install section: it explains what the dialog cannot (CamCraftLabs#307).

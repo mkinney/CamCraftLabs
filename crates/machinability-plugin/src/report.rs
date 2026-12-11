@@ -152,7 +152,7 @@ pub fn cells(
 pub fn screen(saved: &crate::list::Saved) -> Vec<(String, Cell)> {
     let m = &saved.model;
     let mut out = crate::panel::status(&saved.status);
-    out.extend(crate::panel::rating_rows(&m.rating));
+    out.extend(crate::panel::summary_rows(&m.rating));
     out.extend(crate::panel::text_rows(
         "fix",
         &crate::list::chosen(m, saved.chosen.as_deref()),
@@ -166,6 +166,60 @@ pub fn screen(saved: &crate::list::Saved) -> Vec<(String, Cell)> {
 /// at most 1200). The user's own resizing wins afterwards.
 pub const PANEL_HEIGHT: f64 = 720.0;
 
+/// The panel's title.
+pub const PANEL_TITLE: &str = "Machinability";
+
+/// One node of the panel's layout, as plain constants: `panel_declarations` writes them as
+/// JSON for plugin.json, and the component's `describe` copies them into the WIT records
+/// without any JSON. SolidCraft calls `describe` before every entry of a panel plugin, the
+/// `design.changed` listener's too, and the JSON way cost about 700,000 of the listener's fixed
+/// 1,000,000 fuel (CamCraftLabs#384).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Widget {
+    /// The children's node numbers.
+    Group(&'static [u32]),
+    /// (label, child node) per tab.
+    Tabs(&'static [(&'static str, u32)]),
+    /// (entry, label) per button.
+    Toolbar(&'static [(&'static str, &'static str)]),
+    /// A one-column table of text rows with the id `id`; a click calls `on_select`.
+    Table {
+        bind: &'static str,
+        label: &'static str,
+        on_select: Option<&'static str>,
+    },
+}
+
+const fn table(bind: &'static str, label: &'static str) -> Widget {
+    Widget::Table {
+        bind,
+        label,
+        on_select: None,
+    }
+}
+
+/// The panel's layout; node 0 is the root.
+pub const LAYOUT: [Widget; 12] = [
+    Widget::Group(&[1, 2, 3]),
+    Widget::Toolbar(&crate::manifest::TOP_BUTTONS),
+    table("/summary", "Machinability"),
+    Widget::Tabs(&[("Findings", 4), ("Log", 9)]),
+    Widget::Group(&[5, 6, 7, 8]),
+    Widget::Toolbar(&crate::manifest::FIX_BUTTONS),
+    // The hole and radius fixes (CamCraftLabs#312): each button fixes only rows of its own
+    // rule; the fix area under them says which apply to the chosen row and what they do.
+    Widget::Toolbar(&crate::manifest::HOLE_BUTTONS),
+    table("/fix", "Fix"),
+    Widget::Table {
+        bind: "/findings",
+        label: "Findings, most points first: click one",
+        on_select: Some("show"),
+    },
+    Widget::Group(&[10, 11]),
+    Widget::Toolbar(&crate::manifest::LOG_BUTTONS),
+    table("/log", "Last runs, newest first"),
+];
+
 /// The panel's declarations, as `runtime.ui` in plugin.json holds them. The component's
 /// `ui-provider.describe` returns the same (the host checks that the two agree; the opening
 /// height is a manifest hint the WIT records do not carry).
@@ -176,41 +230,31 @@ pub const PANEL_HEIGHT: f64 = 720.0;
 /// the chosen row above them, and the run log. A table SolidCraft draws above another one scrolls
 /// in what the later one leaves, so each tab holds one long table, last.
 pub fn panel_declarations() -> Value {
-    let table = |bind: &str, label: &str, on_select: Value| {
-        json!({"widget": {"table": {"bind": bind, "row_id": "id",
-            "columns": [{"key": "text", "label": label, "unit": null}],
-            "select": if on_select.is_null() { "none" } else { "single" },
-            "on_select": on_select, "on_edit": null}}})
-    };
-    let toolbar = |buttons: &[(&str, &str)]| {
-        json!({"widget": {"toolbar": buttons
-            .iter()
-            .map(|(entry, label)| json!({"label": label, "icon": null, "entry": entry}))
-            .collect::<Vec<_>>()}})
-    };
-    let nodes = vec![
-        json!({"widget": {"group": [1, 2, 3]}}),
-        toolbar(&crate::manifest::TOP_BUTTONS),
-        table("/summary", "Machinability", Value::Null),
-        json!({"widget": {"tabs": [{"label": "Findings", "child": 4}, {"label": "Log", "child": 9}]}}),
-        json!({"widget": {"group": [5, 6, 7, 8]}}),
-        toolbar(&crate::manifest::FIX_BUTTONS),
-        // The hole and radius fixes (CamCraftLabs#312): each button fixes only rows of its own
-        // rule; the fix area under them says which apply to the chosen row and what they do.
-        toolbar(&crate::manifest::HOLE_BUTTONS),
-        table("/fix", "Fix", Value::Null),
-        table(
-            "/findings",
-            "Findings, most points first: click one",
-            json!("show"),
-        ),
-        json!({"widget": {"group": [10, 11]}}),
-        toolbar(&crate::manifest::LOG_BUTTONS),
-        table("/log", "Last runs, newest first", Value::Null),
-    ];
+    let nodes: Vec<Value> = LAYOUT
+        .iter()
+        .map(|w| match w {
+            Widget::Group(children) => json!({"widget": {"group": children}}),
+            Widget::Tabs(tabs) => json!({"widget": {"tabs": tabs
+                .iter()
+                .map(|(label, child)| json!({"label": label, "child": child}))
+                .collect::<Vec<_>>()}}),
+            Widget::Toolbar(buttons) => json!({"widget": {"toolbar": buttons
+                .iter()
+                .map(|(entry, label)| json!({"label": label, "icon": null, "entry": entry}))
+                .collect::<Vec<_>>()}}),
+            Widget::Table {
+                bind,
+                label,
+                on_select,
+            } => json!({"widget": {"table": {"bind": bind, "row_id": "id",
+                "columns": [{"key": "text", "label": label, "unit": null}],
+                "select": if on_select.is_none() { "none" } else { "single" },
+                "on_select": on_select, "on_edit": null}}}),
+        })
+        .collect();
     let mut panel = Map::new();
     panel.insert("id".into(), json!(crate::options::PANEL));
-    panel.insert("title".into(), json!("Machinability"));
+    panel.insert("title".into(), json!(PANEL_TITLE));
     panel.insert("zones".into(), json!(["right", "bottom"]));
     panel.insert("default_height".into(), json!(PANEL_HEIGHT));
     panel.insert("layout".into(), json!({"root": 0, "nodes": nodes}));
