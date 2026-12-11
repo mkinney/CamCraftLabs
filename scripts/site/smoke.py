@@ -45,12 +45,18 @@ def expected(path: str):
     return TYPES.get(Path(path).suffix)
 
 
-def fetch(url: str, out: str = "/dev/null") -> tuple[str, str]:
+def seconds_for(size: int) -> int:
+    """curl's time limit for a file of SIZE bytes: 60 s, plus 1 s a megabyte, so that a large file
+    (the SolidCraft design reader of the machinability page, CamCraftLabs#255) can download."""
+    return 60 + size // 1_000_000
+
+
+def fetch(url: str, out: str = "/dev/null", seconds: int = 60) -> tuple[str, str]:
     """(status, content type) from curl, the body written to OUT; ("000", "") when curl fails.
     The request asks every cache on the way for a fresh answer."""
     r = subprocess.run(
         [
-            "curl", "-sS", "--max-time", "60", "--retry", "2", "--retry-delay", "3",
+            "curl", "-sS", "--max-time", str(seconds), "--retry", "2", "--retry-delay", "3",
             "-H", "Cache-Control: no-cache", "-o", out, "-w", "%{http_code} %{content_type}",
             "--url", url,
         ],
@@ -75,7 +81,9 @@ def check(base: str, site: Path, items: list[str]) -> list[str]:
                 url = base + quote(path)
                 wasm = path.endswith(".wasm")
                 body.unlink(missing_ok=True)
-                status, ctype = fetch(url, str(body) if wasm else "/dev/null")
+                local = site / path
+                seconds = seconds_for(local.stat().st_size if local.is_file() else 0)
+                status, ctype = fetch(url, str(body) if wasm else "/dev/null", seconds)
                 want = expected(path)
                 ok = status == "200"
                 if ok and want:

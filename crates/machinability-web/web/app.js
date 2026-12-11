@@ -1,7 +1,9 @@
 // The page of machinability web (CamCraftLabs#97). Everything runs here: the STEP file is read in
-// the browser and given to the WebAssembly module; nothing is sent anywhere. Text from the file and
-// the rules is put in the page with textContent only, never as HTML.
+// the browser and given to the WebAssembly module; nothing is sent anywhere. A SolidCraft design is
+// made into STEP here first, by SolidCraft's engine as WebAssembly (CamCraftLabs#255, design.js).
+// Text from the file and the rules is put in the page with textContent only, never as HTML.
 
+import { isDesign, loadDesignReader } from "./design.js";
 import { load } from "./glue.js";
 import { directionsValue } from "./directions.js";
 import { createFindings } from "./findings.js";
@@ -14,7 +16,8 @@ const $ = (id) => document.getElementById(id);
 let reader = null;
 let view = null;
 let list = null; // the findings list and its legend (findings.js)
-let current = null; // {name, bytes} of the last file
+let current = null; // {name, bytes} of the last file (for a design: the STEP made from it)
+let designs = null; // the design reader (design.js), loaded with the first design
 let download = null; // the object URL of the last changed STEP
 
 // "Apply fix" (CamCraftLabs#264): the one rule with a fix so far, and the rule's own default
@@ -183,7 +186,8 @@ async function applyFix(pick) {
     return;
   }
   const o = r.outcome;
-  const name = file.name.replace(/(-fixed)?\.(step|stp)$/i, "") + "-fixed.step";
+  // A design's fix is a STEP file too: the page changes the shape, not the design.
+  const name = file.name.replace(/(-fixed)?\.(step|stp|sc|solidcraft)$/i, "") + "-fixed.step";
   current = { name, bytes: new TextEncoder().encode(r.step) };
   if (download) URL.revokeObjectURL(download);
   download = URL.createObjectURL(new Blob([current.bytes], { type: "application/step" }));
@@ -210,24 +214,61 @@ async function applyFix(pick) {
 // A STEP file by its name, the same extensions as the file input accepts.
 const isStep = (name) => /\.(step|stp)$/i.test(name);
 
-// A new file replaces the last one and is checked at once. A file that is not STEP gets a message.
+// Stops showing the last result: a file that cannot be checked must not leave it on the page.
+function drop(message) {
+  runs += 1; // a run still going for an earlier file must not cover this message
+  current = null;
+  $("again").disabled = true;
+  clearResult();
+  $("status").textContent = message;
+}
+
+// A SolidCraft design to STEP bytes, with the design reader (fetched the first time). Gives
+// {ok, step} or {ok: false, error}.
+async function designToStep(name, bytes) {
+  if (!designs) {
+    $("status").textContent = `Loading the SolidCraft design reader for ${name} (a large file, fetched once)...`;
+    // "no-cache" as for the page's own module (CamCraftLabs#328): a kept copy is used only when the
+    // server says it is unchanged.
+    designs = fetch("machinability_sc_bg.wasm", { cache: "no-cache" }).then(loadDesignReader);
+  }
+  let reader;
+  try {
+    reader = await designs;
+  } catch (e) {
+    designs = null; // try again with the next design
+    return { ok: false, error: `the design reader did not load (${e.message})` };
+  }
+  $("status").textContent = `Making ${name} into STEP with SolidCraft...`;
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  return reader.toStep(bytes);
+}
+
+// A new file replaces the last one and is checked at once. A file that is neither STEP nor a
+// SolidCraft design gets a message.
 let picks = 0;
 async function useFile(file, how) {
   const mine = ++picks;
   if (!file) {
-    $("status").textContent = `That was not a file. ${how} a STEP file (.step or .stp).`;
+    $("status").textContent = `That was not a file. ${how} a STEP file (.step or .stp) or a SolidCraft design (.sc or .solidcraft).`;
     return;
   }
-  if (!isStep(file.name)) {
-    runs += 1; // a run still going for an earlier file must not cover this message
-    current = null;
-    $("again").disabled = true;
-    clearResult();
-    $("status").textContent = `${file.name} is not a STEP file. ${how} a file that ends in .step or .stp.`;
+  if (!isStep(file.name) && !isDesign(file.name)) {
+    drop(`${file.name} is not a STEP file or a SolidCraft design. ${how} a file that ends in .step, .stp, .sc or .solidcraft.`);
     return;
   }
-  const bytes = new Uint8Array(await file.arrayBuffer());
+  let bytes = new Uint8Array(await file.arrayBuffer());
   if (mine !== picks) return; // a newer file came while this one was read
+  if (isDesign(file.name)) {
+    runs += 1; // an earlier run must not show its result over this design
+    const r = await designToStep(file.name, bytes);
+    if (mine !== picks) return;
+    if (!r.ok) {
+      drop(`Cannot read the design ${file.name}: ${r.error}`);
+      return;
+    }
+    bytes = r.step;
+  }
   current = { name: file.name, bytes };
   $("again").disabled = false;
   await run();
@@ -259,8 +300,8 @@ async function start() {
       $("machine-info").textContent = `The machine list did not load: ${m.error}`;
     }
     $("status").textContent = view
-      ? "Ready. Drop a STEP file or choose one."
-      : "Ready. Drop a STEP file or choose one. This browser has no WebGL, so the 3D view is off.";
+      ? "Ready. Drop a STEP file or a SolidCraft design, or choose one."
+      : "Ready. Drop a STEP file or a SolidCraft design, or choose one. This browser has no WebGL, so the 3D view is off.";
   } catch (e) {
     $("status").textContent = `The reader did not load: ${e.message}`;
   }

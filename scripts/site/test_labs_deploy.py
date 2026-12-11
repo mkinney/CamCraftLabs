@@ -221,6 +221,12 @@ class SmokeTests(unittest.TestCase):
         self.assertIn("nclint-web/nclint_web.wasm", files)
         self.assertEqual(smoke.expected("a/b.wasm"), "application/wasm")
 
+    def test_a_large_file_gets_time_to_download(self):
+        # CamCraftLabs#255: the design reader of the machinability page is over 100 MB.
+        self.assertEqual(smoke.seconds_for(0), 60)
+        self.assertEqual(smoke.seconds_for(999_999), 60)
+        self.assertEqual(smoke.seconds_for(140_000_000), 200)
+
 
 if __name__ == "__main__":
     unittest.main()
