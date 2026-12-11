@@ -36,6 +36,15 @@ fn time_words(t: &Table, (id, m): (&str, &Material), ball: f64, path: f64) -> St
     )
 }
 
+/// Costly when the 3D finish takes at least one facing pass of cutting; a small blend is a note.
+pub fn severity(ratio: f64) -> Severity {
+    if ratio >= 1.0 {
+        Severity::Costly
+    } else {
+        Severity::Note
+    }
+}
+
 /// The MACH-FREEFORM-FINISH finding of a part: none when it has no face finished in 3D.
 pub fn check(
     rules: &Rules,
@@ -68,11 +77,7 @@ pub fn check(
         .map_or([0.0, 0.0, 1.0], |x| x.1);
     let facing = plan_area(brep, main) / (2.0 * ball);
     let ratio = if facing > 0.0 { e.path / facing } else { 0.0 };
-    let severity = if ratio >= 1.0 {
-        Severity::Costly
-    } else {
-        Severity::Note
-    };
+    let severity = severity(ratio);
     let mut ids: Vec<usize> = found.iter().map(|x| x.0).collect();
     ids.sort_unstable();
     let at = edgegeo::middle(brep, &ids);

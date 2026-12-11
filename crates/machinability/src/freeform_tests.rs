@@ -152,6 +152,15 @@ fn the_points_grow_with_the_time_and_are_whole() {
 }
 
 #[test]
+fn less_than_a_facing_pass_is_a_note_and_one_or_more_is_costly() {
+    use findings::Severity;
+    assert_eq!(text::severity(0.0), Severity::Note);
+    assert_eq!(text::severity(0.99), Severity::Note);
+    assert_eq!(text::severity(1.0), Severity::Costly);
+    assert_eq!(text::severity(3.5), Severity::Costly);
+}
+
+#[test]
 fn planes_and_axial_cylinders_are_not_freeform_faces() {
     let s = Settings::default();
     let mut cyl = quad(
