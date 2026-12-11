@@ -18,6 +18,10 @@ pub struct Settings {
     pub max_wall_ratio: f64,
     /// Largest hole depth to diameter ratio for a plain twist drill without pecking.
     pub max_hole_ratio: f64,
+    /// A flat-bottomed blind hole is offered the fix "make it a through hole" only when the
+    /// material under its floor is thinner than this many hole diameters (CamCraftLabs#274).
+    #[serde(default = "default_through_floor_ratio")]
+    pub max_through_floor_ratio: f64,
     /// Spacing of the surface sample points in mm (finer is slower).
     pub spacing: f64,
     /// When false (default) the faces of the stock block (planar, on the part's bounding box)
@@ -143,6 +147,11 @@ fn default_grip() -> f64 {
     3.0
 }
 
+fn default_through_floor_ratio() -> f64 {
+    // The example limit of CamCraftLabs#274: a floor of less than 3 x the diameter.
+    3.0
+}
+
 /// The default smallest tool radius in mm: a 6 mm end mill. Molds and dies use smaller tools;
 /// lower the setting for them.
 pub const DEFAULT_TOOL_MIN_RADIUS: f64 = 3.0;
@@ -159,6 +168,7 @@ impl Default for Settings {
             max_wall_ratio: 12.0,
             // Bralla 2nd ed. pp. 4.47, 4.50 and Machinery's Handbook 29th ed. p. 1064 (CamCraftLabs#190).
             max_hole_ratio: 3.0,
+            max_through_floor_ratio: default_through_floor_ratio(),
             spacing: 1.0,
             machine_stock_faces: false,
             stock: None,
