@@ -49,17 +49,19 @@ python3 -I release/solidcraft-machinability/publish.py --commit <main commit> --
 
 Before it builds anything, it refuses a commit that is not on CamCraftLabs main and a tag that is not
 newer than every published release (a fix for an older line would become the latest release and be
-offered to every new install). It builds the package from a snapshot of the commit (no checkout is
-touched), runs `solidcraft-cli plugin test --require-cases`, packages it (manifest version = tag,
-`updates.github` = the plugin repository) and runs `plugin check`. It writes the repository (first
-release) or clones it and replaces its files with the reviewed ones (later releases; a file the
-template no longer has is removed, and the report names it), sets `source.toml`, adds the
-`## [x.y.z]` changelog section and checks that only the allowed files are there, with no secret or
-local path in them. The commit is made under the account's GitHub no-reply address. With `--go` it
-then creates the public repository (first release) or pushes to it, pushes the tag, waits for the
-release workflow, downloads the published zip and checks it against the digest GitHub lists. From
-the second release on, it also runs the dry run below from the previous release to the new one. Any
-failed step stops it, and the workflow publishes nothing unless its own tests pass.
+offered to every new install). A tag that is the latest published release is finished, not refused:
+the run checks it again and runs the dry run (below). It builds the package from a snapshot of the
+commit (no checkout is touched), packages it (manifest version = tag, `updates.github` = the plugin
+repository), runs `solidcraft-cli plugin test --require-cases` on the zip's unpacked files plus the
+package's `tests/` - the same files the workflow tests - and runs `plugin check`. It writes the
+repository (first release) or clones it and replaces its files with the reviewed ones (later
+releases; a file the template no longer has is removed, and the report names it), sets `source.toml`,
+adds the `## [x.y.z]` changelog section and checks that only the allowed files are there, with no
+secret or local path in them. The commit is made under the account's GitHub no-reply address. With
+`--go` it then creates the public repository (first release) or pushes to it, pushes the tag, waits
+for the release workflow, downloads the published zip and checks it against the digest GitHub lists.
+From the second release on, it also runs the dry run below from the previous release to the new one.
+Any failed step stops it, and the workflow publishes nothing unless its own tests pass.
 
 ### When a release stops halfway
 
@@ -73,6 +75,14 @@ section is already there).
   exactly the tagged commit, pushes nothing, runs the failed jobs of the tag's workflow again (or
   only watches a run that is still going) and goes on from there. This is for a failure that a new
   run can fix: a network error, a runner problem.
+- **The release is published but the run stopped before its check or the dry run** (the workflow
+  published the release, then the published check, the wait or the dry run failed): the same command
+  sees that the tag is the latest published release, its tag is the repository's main commit and its
+  `source.toml` names the same `--commit`, and with `--go` finishes the check and the dry run - it
+  builds and pushes nothing; without `--go` it makes these read-only checks and stops. A tag pointing
+  at another commit is refused: that is not a run that stopped after publishing, so check the release
+  by hand. A `--commit` other than the one in the tag's `source.toml` is refused too (the tag is never
+  moved), and `--notes` is not used: the published section stays.
 - **A real fault in the release** (a failing plugin test, a wrong file): fix it in CamCraftLabs and
   release the next version. A pushed tag is never moved, so a run with another `--commit` or other
   notes for that tag is refused. The version stays unused, and its changelog section stays in the
@@ -134,5 +144,9 @@ By hand in the desktop app (SolidCraft 0.49 or later), for the update offer on t
 
 - The release is tested with SolidCraft 0.60.2 (Linux, headless) and built with `wasm-tools` 1.243.0.
   A newer one is a change of its `*_VERSION` and `*_SHA256` in `repo/ci/install-tools.sh`.
+- The draft check reads the sha256 digest GitHub lists for the draft's asset. Checked on
+  2026-12-11 (UTC) with a throwaway draft in `mkinney/solidcraft-machinability` (deleted again):
+  GitHub lists the digest and it equals the uploaded file, so the draft is checked with the digest
+  before anything goes public (CamCraftLabs#222).
 - SolidCraft's plugin API is still being built (bherbruck/solidcraft#1221); a plugin built for one
   capability version may need a new release when SolidCraft moves on.
