@@ -158,6 +158,7 @@ pub fn pieces(brep: &Brep, plan: &Plan, lift: f64) -> (Mesh, Vec<(V, V)>) {
         tris,
         lo,
         hi: add(hi, [0.0, 0.0, lift]),
+        index: Default::default(),
     };
     (mesh, lines)
 }
