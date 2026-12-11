@@ -261,18 +261,17 @@ async function useFile(file, how) {
 
 async function start() {
   try {
-    view = createView($("view"), {
-      labels: $("box-labels"),
-      toolbar: $("view-buttons"),
-      envelope: $("show-envelope"),
-      stock: $("show-stock"),
-    });
+    view = createView($("view"), { labels: $("box-labels"), toolbar: $("view-buttons"), envelope: $("show-envelope"), stock: $("show-stock") });
   } catch {
     view = null;
   }
-  // Without WebGL the list and its filters still work; only the view and its buttons are gone.
+  // Without WebGL the list and its filters still work; only the view, its buttons and the key
+  // that tells how to use them are gone.
   if (view) createViewBar($("viewbar"), view);
-  else $("stage").hidden = true;
+  else {
+    $("stage").hidden = true;
+    $("view-key").hidden = true;
+  }
   list = createFindings({ list: $("findings"), legend: $("legend"), all: $("all"), clear: $("clear"), pane: $("pane-top") }, view, fixButtons);
   try {
     // "no-cache": the browser asks the server each time (an unchanged module answers 304), so a
