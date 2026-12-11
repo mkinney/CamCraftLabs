@@ -4,6 +4,7 @@ use crate::access::{self, Access};
 use crate::brep::Brep;
 use crate::geom::{Mesh, V};
 use crate::groups::{self, Group};
+use crate::near::{self, Envelope};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
 use crate::{
@@ -70,6 +71,9 @@ pub struct Analysis {
     pub marks: Vec<Mark>,
     /// Findings of one rule with the same measured value, limit and reason, as one problem.
     pub groups: Vec<Group>,
+    /// The part in the machine travel, when a travel is given (MACH-NEAR-TRAVEL, the envelope
+    /// drawing of the page).
+    pub envelope: Option<Envelope>,
 }
 
 pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String> {
@@ -81,6 +85,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let (mat_id, mat) = material::lookup(&s.material)?;
     let s = &material::apply(s, &mat);
     let (lo, hi) = brep.bbox();
+    let size = [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]];
     let middle = [
         (lo[0] + hi[0]) / 2.0,
         (lo[1] + hi[1]) / 2.0,
@@ -105,7 +110,10 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     });
     hits.extend(small_hits);
     hits.extend(holes::check(&rules, brep, s));
-    hits.extend(stock::check(&rules, brep, s));
+    let size_hits = stock::check(&rules, brep, s);
+    let travel_failed = size_hits.iter().any(|h| h.finding.rule_id == "MACH-TRAVEL");
+    hits.extend(size_hits);
+    hits.extend(near::check(&rules, brep, s, travel_failed));
     hits.extend(angles::check(&rules, brep));
     hits.extend(workhold::thin(&rules, brep, s));
     hits.extend(workhold::clamp(&rules, brep, s));
@@ -121,7 +129,20 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let found: Vec<findings::Finding> = hits.iter().map(|h| h.finding.clone()).collect();
     let (groups, group_of) = groups::group(&found);
     // The material finding explains the factor and takes no points of its own.
-    let (score, mut deductions) = score(&rules, groups.iter().filter(|g| g.rule_id != MATERIAL));
+    // The graded points of a group: the sum of its findings' own points (MACH-NEAR-TRAVEL).
+    let graded = |g: &Group| {
+        g.findings
+            .iter()
+            .filter_map(|&i| hits.get(i).and_then(|h| h.points))
+            .fold(None, |a: Option<f64>, p| Some(a.unwrap_or(0.0) + p))
+    };
+    let (score, mut deductions) = score(
+        &rules,
+        groups
+            .iter()
+            .filter(|g| g.rule_id != MATERIAL)
+            .map(|g| (g, graded(g))),
+    );
     let lost = score * (1.0 - factor);
     if lost > 0.0 {
         deductions.push(Deduction {
@@ -170,7 +191,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         setups: set.len(),
         setups_text: setups_text(&setup_directions),
         setup_directions,
-        bbox_size: [hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]],
+        bbox_size: size,
         volume: brep.volume,
         faces: brep.faces.len(),
         tool_min_radius: s.tool_min_radius,
@@ -181,6 +202,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         report: Report::new(found),
         marks,
         groups,
+        envelope: near::drawn(size, s, travel_failed),
     })
 }
 
@@ -218,24 +240,35 @@ fn verdict(impossible: bool, score: f64) -> String {
 
 /// 100 minus the points of each rule (`groups::rule_points`): the first problem of a rule
 /// costs its weight by severity, a further problem of the rule a quarter, a further place of
-/// one problem a small share up to a cap; one rule costs at most twice its weight.
-fn score<'a>(r: &Rules, groups: impl Iterator<Item = &'a Group>) -> (f64, Vec<Deduction>) {
+/// one problem a small share up to a cap; one rule costs at most twice its weight. A group with
+/// its own points (a graded rule, MACH-NEAR-TRAVEL) adds those instead, under the same cap.
+fn score<'a>(
+    r: &Rules,
+    groups: impl Iterator<Item = (&'a Group, Option<f64>)>,
+) -> (f64, Vec<Deduction>) {
     let w = &r.weights;
-    // rule -> (places of each problem, the largest weight, the worst severity)
-    let mut by_rule: BTreeMap<&str, (Vec<usize>, f64, Severity)> = BTreeMap::new();
-    for g in groups {
+    // rule -> (places of each problem, the largest weight, the worst severity, sum of graded points)
+    type Rule = (Vec<usize>, f64, Severity, Option<f64>);
+    let mut by_rule: BTreeMap<&str, Rule> = BTreeMap::new();
+    for (g, own) in groups {
         let weight = groups::weight(g.severity, w);
         let e = by_rule
             .entry(g.rule_id.as_str())
-            .or_insert((Vec::new(), weight, g.severity));
+            .or_insert((Vec::new(), weight, g.severity, None));
         e.0.push(g.count);
         e.1 = e.1.max(weight);
         e.2 = e.2.min(g.severity);
+        if let Some(p) = own {
+            e.3 = Some(e.3.unwrap_or(0.0) + p);
+        }
     }
     let mut total = 0.0;
     let mut list = Vec::new();
-    for (id, (places, weight, severity)) in by_rule {
-        let points = groups::rule_points(weight, &places, w);
+    for (id, (places, weight, severity, graded)) in by_rule {
+        let points = match graded {
+            Some(sum) => sum.min(weight * w.repeat_cap),
+            None => groups::rule_points(weight, &places, w),
+        };
         total += points;
         list.push(Deduction {
             rule_id: id.into(),

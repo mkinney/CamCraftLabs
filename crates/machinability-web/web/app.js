@@ -3,12 +3,15 @@
 // made into STEP here first, by SolidCraft's engine as WebAssembly (CamCraftLabs#255, design.js).
 // Text from the file and the rules is put in the page with textContent only, never as HTML.
 
+import { nearAxes } from "./boxes.js";
 import { isDesign, loadDesignReader } from "./design.js";
+import { drawEnvelope } from "./envelope.js";
 import { load } from "./glue.js";
 import { directionsValue } from "./directions.js";
-import { SEVERITY, createFindings, ruleAnchor } from "./findings.js";
-import { fixPicks, points, total } from "./list.js";
+import { createFindings } from "./findings.js";
+import { fixPicks } from "./list.js";
 import { createPicker } from "./machines.js";
+import { showTable } from "./scoretable.js";
 import { createView } from "./view.js";
 
 const $ = (id) => document.getElementById(id);
@@ -54,6 +57,13 @@ function options() {
   const travel = triple("travel", "Machine travel");
   if (stock) o.stock = stock;
   if (travel) o.travel = travel;
+  for (const [id, key, what] of [["workholding", "workholding_height", "Vise or fixture height"], ["tool-length", "tool_length", "Tool length"]]) {
+    const t = $(id).value.trim();
+    if (!t) continue;
+    const x = Number(t);
+    if (!Number.isFinite(x)) throw new Error(`${what}: give a number in mm`);
+    o[key] = x;
+  }
   return o;
 }
 
@@ -72,35 +82,6 @@ function fixButtons(card, findings) {
     fixes.append(b);
   }
   return fixes;
-}
-
-// The score table (CamCraftLabs#282): a severity dot, the rule title as a link to its first card
-// (choosing it marks the faces in the 3D view), the rule id small and grey, the numbers
-// right-aligned (the problems and places of CamCraftLabs#263, the points off), and a Total row. The rows come sorted from the analysis: points off, severity.
-function showTable(deductions) {
-  const body = $("deductions").tBodies[0];
-  body.replaceChildren();
-  for (const d of deductions) {
-    const rule = el("td", "rule-cell");
-    const link = el("a", "rule-link", d.title ?? d.rule_id);
-    link.href = `#${ruleAnchor(d.rule_id)}`;
-    link.dataset.rule = d.rule_id;
-    link.addEventListener("click", (e) => {
-      if (list.chooseRule(d.rule_id)) e.preventDefault();
-    });
-    const dot = el("span", `dot ${d.severity}`);
-    dot.title = SEVERITY[d.severity] ?? d.severity;
-    rule.append(dot, link, " ", el("span", "rid", d.rule_id));
-    const tr = el("tr");
-    tr.append(rule, el("td", "num", String(d.problems)), el("td", "num", String(d.count)), el("td", "num", points(d.points)));
-    body.append(tr);
-  }
-  const t = total(deductions);
-  const foot = $("deductions").tFoot;
-  const tr = el("tr");
-  tr.append(el("th", "", "Total"), el("td", "num", String(t.problems)), el("td", "num", String(t.findings)), el("td", "num", t.text));
-  foot.replaceChildren(tr);
-  $("deductions").hidden = deductions.length === 0;
 }
 
 // The analysis summary for a part with no findings (CamCraftLabs#261), the same text as the CLI;
@@ -129,11 +110,12 @@ function showResult(r, opts) {
     `Part size ${a.bbox_size.map((x) => x.toFixed(1)).join(" x ")} mm. ` +
     `Read ${r.reader.faces} faces (${Object.entries(r.reader.kinds).map(([k, n]) => `${n} ${k}`).join(", ")}).` +
     (r.reader.mm_per_unit !== 1 ? ` The file is in ${r.reader.mm_per_unit === 25.4 ? "inches" : "metres"}; shown in mm.` : "");
+  drawEnvelope($("envelope"), a.envelope ?? null);
   $("workspace").hidden = false;
   view?.setPart(r.faces);
-  view?.setBoxes({ envelope: opts.travel ?? null, stock: opts.stock ?? null });
+  view?.setBoxes({ envelope: opts.travel ?? null, stock: opts.stock ?? null, near: nearAxes(a.envelope) });
   list.show(a.report.findings, a.marks, r.cards ?? [], noFindings(a.summary));
-  showTable(a.deductions);
+  showTable($("deductions"), a.deductions, (rule) => list.chooseRule(rule));
   $("fix").hidden = !a.report.findings.some((f) => f.rule_id === FIX_RULE);
   $("fix-radius").placeholder = `${(RADIUS_FACTOR * Number($("radius").value)).toFixed(2)} (default)`;
 }
@@ -143,6 +125,7 @@ let runs = 0;
 
 function clearResult() {
   $("score").hidden = true;
+  drawEnvelope($("envelope"), null);
   $("workspace").hidden = true;
   list.show([], []);
   $("fix").hidden = true;

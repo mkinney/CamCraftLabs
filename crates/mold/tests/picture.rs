@@ -125,8 +125,11 @@ fn the_open_mold_lifts_the_moving_half_and_stays_in_the_block() {
                 }
             }
         }
-        // Every kind of piece is drawn: cavity, feed, vents, ejector pins and dowels.
-        assert_eq!(seen, [true; 5], "{case}");
+        // Every kind of piece is drawn: cavity, feed, vents, ejector pins and dowels. A gravity
+        // mold has no ejector pins (CamCraftLabs#235: the casting is taken out by hand).
+        let pins = !p.pins.is_empty();
+        assert_eq!(seen, [true, true, true, pins, true], "{case}");
+        assert_eq!(pins, p.cast.is_none(), "{case}");
         // The two halves' edges: 12 each, the lower ending at the plane, the upper lifted.
         assert_eq!(lines.len(), 24);
         assert!(lines[..12].iter().all(|(a, b)| a[2].max(b[2]) <= z + e));

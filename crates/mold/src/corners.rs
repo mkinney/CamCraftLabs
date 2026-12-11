@@ -28,6 +28,12 @@ fn touches(a: &Edge, b: &Edge) -> bool {
 
 pub fn check(rules: &Rules, brep: &Brep, nominal: Option<f64>) -> Result<Vec<Hit>, String> {
     let limit = radius_limit(rules, nominal)?;
+    Ok(check_limit(rules, brep, "MOLD-CORNER", limit))
+}
+
+/// Sharp inside edges and inside radii under `limit` mm, as findings of `rule` (MOLD-CORNER,
+/// or CAST-FILLET for a casting mold).
+pub fn check_limit(rules: &Rules, brep: &Brep, rule: &'static str, limit: f64) -> Vec<Hit> {
     let need = format!("inside radius at least {limit:.2} mm");
     let sharp: Vec<&Edge> = brep
         .edges
@@ -44,7 +50,7 @@ pub fn check(rules: &Rules, brep: &Brep, nominal: Option<f64>) -> Result<Vec<Hit
         out.push(hit(
             rules,
             HitSpec {
-                rule: "MOLD-CORNER",
+                rule,
                 severity: None,
                 what: format!(
                     "{} sharp inside edge(s) between faces {}",
@@ -67,7 +73,7 @@ pub fn check(rules: &Rules, brep: &Brep, nominal: Option<f64>) -> Result<Vec<Hit
         out.push(hit(
             rules,
             HitSpec {
-                rule: "MOLD-CORNER",
+                rule,
                 severity: None,
                 what: format!(
                     "inside radius R{:.2} at faces {}",
@@ -83,5 +89,5 @@ pub fn check(rules: &Rules, brep: &Brep, nominal: Option<f64>) -> Result<Vec<Hit
             },
         ));
     }
-    Ok(out)
+    out
 }

@@ -372,7 +372,7 @@ test("the page makes no request except to its own files", async () => {
   // The page's scripts: no network call except fetch of a plain relative file, no URL in a
   // variable, no image or beacon, no dynamic code. The one image source is svgUrl(), a data: URL
   // of a picture that the analysis drew (CamCraftLabs#269).
-  for (const name of ["app.js", "directions.js", "glue.js", "view.js", "findings.js", "list.js", "theme.js", "design.js"]) {
+  for (const name of ["app.js", "directions.js", "glue.js", "view.js", "findings.js", "list.js", "scoretable.js", "theme.js", "design.js"]) {
     const js = await readFile(join(dir, name), "utf8");
     assert.doesNotMatch(
       js,
