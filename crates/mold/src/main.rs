@@ -1,0 +1,99 @@
+//! `mold check <part> [options]`, `mold make`, `mold render` and `mold mcp`.
+//! Provenance: our own CLI.
+
+use mold::render_cli::check_option;
+use mold::{Settings, check_file, mcp};
+use std::process::ExitCode;
+
+const USAGE: &str = "usage:
+  mold check <part.step|part.solidcraft|part.sc|part.json> [--pull +z|-x|..|X,Y,Z] [--parting MM]
+             [--material pp|hdpe|ldpe|ps|abs] [--texture DEPTH_MM[:F1,F2,..]]
+             [--format text|json|markdown] [--draft-script FILE]
+      Checks the part for injection molding along the pull (default +z) with a flat parting
+      plane (default: at the lowest point of the part). --draft-script writes the offered draft
+      as a SolidCraft command script of solid.draft steps.
+  mold mcp      MCP server on stdin and stdout (tool check_part)
+  mold make     see below
+  mold render   see below
+";
+
+fn run(args: &[String]) -> Result<(), String> {
+    match args.first().map(String::as_str) {
+        Some("mcp") => mcp::serve(std::io::stdin().lock(), std::io::stdout().lock()),
+        Some("make") => mold::make_cli::run(&args[1..]),
+        Some("render") => {
+            print!("{}", mold::render_cli::run(&args[1..])?);
+            Ok(())
+        }
+        Some("check") => {
+            let mut s = Settings::default();
+            let (mut file, mut format, mut script) = (None, None, None);
+            let mut it = args[1..].iter();
+            while let Some(a) = it.next() {
+                if check_option(a, &mut it, &mut s)? {
+                    continue;
+                }
+                let mut val =
+                    |name: &str| it.next().cloned().ok_or(format!("{name} needs a value"));
+                match a.as_str() {
+                    "--format" => format = Some(val("--format")?),
+                    "--draft-script" => script = Some(val("--draft-script")?),
+                    f if !f.starts_with("--") && file.is_none() => file = Some(f.to_string()),
+                    other => return Err(format!("unknown argument {other}\n{USAGE}")),
+                }
+            }
+            let file = file.ok_or(USAGE)?;
+            let c = check_file(&file, &s)?;
+            if let Some(path) = script {
+                let body = match &c.draft_script {
+                    Some(v) => serde_json::to_string_pretty(v).map_err(|e| e.to_string())?,
+                    None => {
+                        return Err("no draft finding, so there is no draft script to write".into());
+                    }
+                };
+                std::fs::write(&path, body + "\n").map_err(|e| format!("{path}: {e}"))?;
+            }
+            match format.as_deref().unwrap_or("text") {
+                "json" => println!(
+                    "{}",
+                    serde_json::to_string_pretty(&c).map_err(|e| e.to_string())?
+                ),
+                "markdown" => print!("{}", findings::render_markdown(&c.report.findings)),
+                "text" => {
+                    let wall = c
+                        .nominal_wall
+                        .map(|t| format!("{t:.2} mm"))
+                        .unwrap_or_else(|| "not measured".into());
+                    println!(
+                        "{file}: pull {}, parting plane at {:.2} mm, material {}, nominal wall {wall}, {} finding(s)",
+                        c.pull_label,
+                        c.parting,
+                        c.material,
+                        c.report.findings.len()
+                    );
+                    for f in &c.report.findings {
+                        println!("{}", findings::render_text(f));
+                    }
+                }
+                other => return Err(format!("unknown format {other}")),
+            }
+            Ok(())
+        }
+        _ => Err(format!(
+            "{USAGE}{}\n{}",
+            mold::make_cli::USAGE,
+            mold::render_cli::USAGE
+        )),
+    }
+}
+
+fn main() -> ExitCode {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    match run(&args) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("mold: {e}");
+            ExitCode::from(2)
+        }
+    }
+}

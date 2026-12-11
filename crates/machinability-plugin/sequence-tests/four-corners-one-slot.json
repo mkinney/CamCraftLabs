@@ -1,0 +1,40 @@
+{
+  "description": "CamCraftLabs#310, the owner's comment 7604483049: the 4 corners of one slot of the slot plate (x -52..-48, y -31..-19), each clicked and rounded with Fix this corner one by one, both ends of the slot. Corners 1 and 2 use the rows of the panel after the fix (no Rate again), corners 3 and 4 come after Rate again. Each fix rounds 1 corner and adds 1 fillet to the timeline: SHARP-CORNER 72 -> 68, 4 fillets. One Undo takes the last one back.",
+  "design": "slot_plate.sc",
+  "steps": [
+    {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1},
+     "expect": {"rules": {"MACH-SHARP-CORNER": 72, "MACH-THIN-WALL": 1}}},
+    {"command": "document.inspect", "fillets": 0},
+
+    {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": {"$row": {"step": 1, "rule": "MACH-SHARP-CORNER", "near": [-52, -19, 2]}}}},
+    {"entry": "fix-row", "params": {"panel": "machinability", "event": "press", "row": {"$row": {"step": 1, "rule": "MACH-SHARP-CORNER", "near": [-52, -19, 2]}}},
+     "expect": {"applied": true, "corners": 1, "sharp_corners_left": 71}},
+    {"command": "inspect.measure", "expect": {"body_count": 1, "total": {"volume_mm3": 34945.45070841543}}},
+    {"command": "document.inspect", "fillets": 1},
+
+    {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": {"$row": {"step": 4, "in": "rating", "rule": "MACH-SHARP-CORNER", "near": [-48, -31, 2]}}}},
+    {"entry": "fix-row", "params": {"panel": "machinability", "event": "press", "row": {"$row": {"step": 4, "in": "rating", "rule": "MACH-SHARP-CORNER", "near": [-48, -31, 2]}}},
+     "expect": {"applied": true, "corners": 1, "sharp_corners_left": 70}},
+    {"command": "inspect.measure", "expect": {"body_count": 1, "total": {"volume_mm3": 34946.90141683086}}},
+    {"command": "document.inspect", "fillets": 2},
+
+    {"entry": "rate", "params": {"panel": "machinability", "event": "press"},
+     "expect": {"rules": {"MACH-SHARP-CORNER": 70, "MACH-THIN-WALL": 1}}},
+    {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": {"$row": {"step": 11, "rule": "MACH-SHARP-CORNER", "near": [-48, -19, 2]}}}},
+    {"entry": "fix-row", "params": {"panel": "machinability", "event": "press", "row": {"$row": {"step": 11, "rule": "MACH-SHARP-CORNER", "near": [-48, -19, 2]}}},
+     "expect": {"applied": true, "corners": 1, "sharp_corners_left": 69}},
+    {"command": "inspect.measure", "expect": {"body_count": 1, "total": {"volume_mm3": 34948.35212524629}}},
+    {"command": "document.inspect", "fillets": 3},
+
+    {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": {"$row": {"step": 13, "in": "rating", "rule": "MACH-SHARP-CORNER", "near": [-52, -31, 2]}}}},
+    {"entry": "fix-row", "params": {"panel": "machinability", "event": "press", "row": {"$row": {"step": 13, "in": "rating", "rule": "MACH-SHARP-CORNER", "near": [-52, -31, 2]}}},
+     "expect": {"applied": true, "corners": 1, "sharp_corners_left": 68,
+                "rating": {"rules": {"MACH-SHARP-CORNER": 68, "MACH-THIN-WALL": 1}}}},
+    {"command": "inspect.measure", "expect": {"body_count": 1, "total": {"volume_mm3": 34949.80283366172}}},
+    {"command": "document.inspect", "fillets": 4},
+
+    {"command": "edit.undo"},
+    {"command": "inspect.measure", "expect": {"body_count": 1, "total": {"volume_mm3": 34948.35212524629}}},
+    {"command": "document.inspect", "fillets": 3}
+  ]
+}

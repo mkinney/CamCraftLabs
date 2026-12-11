@@ -53,12 +53,8 @@ pub fn run(fetcher: &dyn Fetch, at: &Located) -> Reply {
     found.sort_by_key(|f| f.severity);
     let total = found.len();
     let mut out = format!(
-        "`{}`: score {:.0} ({}), {} setup(s) {}. {total} finding(s), most serious first.\n",
-        at.name,
-        a.score,
-        a.verdict,
-        a.setups,
-        a.setup_directions.join(" ")
+        "`{}`: score {:.0} ({}), {}. {total} finding(s), most serious first.\n",
+        at.name, a.score, a.verdict, a.setups_text
     );
     found.truncate(MAX_SHOWN);
     out.push_str(&findings::render_markdown(&found));

@@ -24,16 +24,18 @@ function differ(a, b) {
 
 // Runs `action` in the page, then redraws the view and reads its pixels with gl.readPixels at once
 // (view.js canvas.readPixels), from the buffer just drawn. The colours are premultiplied by alpha:
-// the classes below look at opaque pixels (alpha > 200), where that changes little. Pixel classes of the
-// light theme: dark (the edges, #2a2d33), yellow (the chosen finding, also behind a see-through
-// face), finding colours (orange and red of will_fail and costly, blue of note), drawn (any alpha)
-// and opaque.
+// the classes below look at opaque pixels (alpha > 200), where that changes little. Pixel classes:
+// light (the edges on the dark view, --view-edge #e4e7eb), dark (the edges on Solid faces,
+// --view-edge-solid #2a2d33), red (an edge colour the test sets), yellow (the chosen finding, also
+// behind a see-through face), finding colours (orange and red of will_fail and costly, blue of
+// note), drawn (any alpha) and opaque. No face is light or dark: grey faces are at most #bdc2cc and
+// shade down to 0.45 of it.
 const SNAP = (action = "") => `(() => {
   ${action};
   const c = document.getElementById("view");
   const o = c.readPixels();
   const d = o.data;
-  const n = { drawn: 0, opaque: 0, dark: 0, light: 0, yellow: 0, kind: 0, sig: new Array(${GRID * GRID * 4}).fill(0) };
+  const n = { drawn: 0, opaque: 0, dark: 0, light: 0, red: 0, yellow: 0, kind: 0, sig: new Array(${GRID * GRID * 4}).fill(0) };
   for (let i = 0; i < d.length; i += 4) {
     const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3];
     const px = (i / 4) % o.width, py = Math.floor(i / 4 / o.width);
@@ -44,6 +46,7 @@ const SNAP = (action = "") => `(() => {
     if (a === 255) n.opaque += 1;
     if (a > 200 && Math.max(r, g, b) < 56) n.dark += 1;
     if (a > 200 && Math.min(r, g, b) > 200) n.light += 1;
+    if (a > 200 && r > 240 && g < 16 && b < 16) n.red += 1;
     const yellow = r > 120 && g > 110 && r - b > 60 && Math.abs(r - g) < 45;
     if (yellow) n.yellow += 1;
     else if (a > 200 && ((r > 100 && b < 60 && r - g > 45) || b > r + 60)) n.kind += 1;
@@ -92,14 +95,14 @@ export async function checkView(api, evaluate) {
   same(again[0], s0, "drawn again");
   same(again[1], s0, "drawn again");
   assert.deepEqual(s0.pressed, ["Edges", "See-through", "Finding colours"], "the default buttons");
-  assert.ok(s0.edges > 12 && s0.dark > 200, `the edges are drawn: ${s0.edges} edges, ${s0.dark} dark pixels`);
+  assert.ok(s0.edges > 12 && s0.light > 200, `the edges are drawn light on the dark view: ${s0.edges} edges, ${s0.light} light pixels`);
   assert.equal(s0.glError, 0);
   out.edges = s0.edges;
 
   // Edges off and on again.
   const noEdges = await snap(click('#viewbar [data-toggle="edges"]'));
   assert.equal(noEdges.edges, 0);
-  assert.ok(noEdges.dark < s0.dark / 2, `edges off: ${noEdges.dark} dark pixels, ${s0.dark} with edges`);
+  assert.ok(noEdges.light < s0.light / 2, `edges off: ${noEdges.light} light pixels, ${s0.light} with edges`);
   assert.ok(noEdges.drawn > s0.drawn * 0.98, `edges off keeps the see-through faces: ${noEdges.drawn} of ${s0.drawn} pixels`);
   changed(noEdges, s0, "edges off");
   const edgesBack = await snap(click('#viewbar [data-toggle="edges"]'));
@@ -109,9 +112,11 @@ export async function checkView(api, evaluate) {
   const solid = await snap(click('#viewbar [data-others="solid"]'));
   assert.equal(solid.others, "solid");
   assert.ok(solid.opaque > s0.opaque, `solid: ${solid.opaque} opaque pixels, see-through ${s0.opaque}`);
+  // On Solid grey faces the edges turn dark, so they still show (light edges would not).
+  assert.ok(solid.dark > 200 && solid.light < s0.light / 2, `solid: dark edges, ${solid.dark} dark and ${solid.light} light pixels`);
   changed(solid, s0, "solid");
   const hidden = await snap(click('#viewbar [data-others="hidden"]'));
-  assert.ok(hidden.drawn < s0.drawn && hidden.dark > 0, `hidden: ${hidden.drawn} pixels drawn, see-through ${s0.drawn}`);
+  assert.ok(hidden.drawn < s0.drawn && hidden.light > 200, `hidden: ${hidden.drawn} pixels drawn, see-through ${s0.drawn}`);
   changed(hidden, s0, "hidden");
   const see = await snap(click('#viewbar [data-others="see-through"]'));
   same(see, s0, "see-through again");
@@ -185,19 +190,22 @@ export async function checkView(api, evaluate) {
   const all = await snap(click("#all"));
   assert.ok(all.kind > 0 && all.pressed.join() === "Edges,See-through,Finding colours", `All: ${JSON.stringify(all.pressed)}`);
 
-  // The dark theme of the system: light edges on darker grey faces, no dark edge left.
+  // The theme (CamCraftLabs#270): the view is dark in both themes, so the edges stay light under
+  // the Dark choice and under a dark system setting. The view takes its edge colour from the theme
+  // variable whenever theme.js tells of a change: a test colour on the canvas shows at once.
   const light = await snap(DBL);
+  const dark = await snap(click('#theme button[value="dark"]'));
+  assert.ok(dark.light > 100, `Dark theme: the edges stay light, ${dark.light} light pixels`);
   await api.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] });
   await sleep(300);
-  const dark = await snap(DBL);
-  assert.ok(dark.light > 100 && dark.dark < light.dark / 4, `dark theme: ${dark.light} light, ${dark.dark} dark edge pixels`);
-  changed(dark, light, "dark theme");
-  const darkNoEdges = await snap(click('#viewbar [data-toggle="edges"]'));
-  assert.ok(darkNoEdges.light < dark.light / 2, `dark theme, edges off: ${darkNoEdges.light} light pixels`);
+  const system = await snap(click('#theme button[value="auto"]'));
+  assert.ok(system.light > 100, `dark system theme: the edges stay light, ${system.light} light pixels`);
   await api.send("Emulation.setEmulatedMedia", { features: [] });
   await sleep(300);
-  same(await snap(click('#viewbar [data-toggle="edges"]')), light, "light theme again");
-  out.theme = { lightEdgePixels: dark.light, darkEdgePixels: light.dark };
+  const red = await snap(`document.getElementById("view").style.setProperty("--view-edge", "#ff0000"); window.dispatchEvent(new CustomEvent("themechange"))`);
+  assert.ok(red.red > 100 && red.light < light.light / 4, `the edges follow --view-edge: ${red.red} red, ${red.light} light pixels`);
+  same(await snap(`document.getElementById("view").style.removeProperty("--view-edge"); window.dispatchEvent(new CustomEvent("themechange"))`), light, "theme colour again");
+  out.theme = { darkEdgePixels: dark.light, testColourPixels: red.red };
 
   // The buttons sit over the view on a wide and on a narrow screen.
   for (const [w, h] of [[1280, 800], [390, 800]]) {
@@ -208,5 +216,9 @@ export async function checkView(api, evaluate) {
   }
   await api.send("Emulation.clearDeviceMetricsOverride");
   await sleep(200);
-  return { ...out, views, diffs };
+  return (
+    `view buttons: ${out.edges} edges drawn; pixels drawn see-through ${out.pixels.seeThrough}, solid opaque ${out.pixels.solidOpaque}, hidden ${out.pixels.hidden}; ` +
+    `zoom to the first finding radius ${out.zoom.first} of ${out.zoom.part}; views ${views.join(", ")}; theme ${JSON.stringify(out.theme)}\n` +
+    `view picture differences (mean of a 32x32 signature, 0-255): ${JSON.stringify(diffs)}`
+  );
 }

@@ -1,5 +1,5 @@
 //! MCP server on stdio (JSON-RPC 2.0, one message per line, no SDK): tools `analyze_part`,
-//! `render_findings` and `apply_fix` (mcp_fix.rs).
+//! `render_findings`, `apply_fix` (mcp_fix.rs) and `list_machines`.
 //! Provenance: Model Context Protocol, public specification (initialize, tools/list, tools/call).
 
 use crate::page::html;
@@ -44,7 +44,7 @@ pub fn handle(line: &str) -> Option<String> {
         "ping" => ok(id, json!({})),
         "tools/list" => ok(
             id,
-            json!({ "tools": [tool_def(), render_def(), crate::mcp_fix::apply_fix_def(tool_def())] }),
+            json!({ "tools": [tool_def(), render_def(), crate::mcp_fix::apply_fix_def(tool_def()), machines_def()] }),
         ),
         "tools/call" => {
             let p = req.get("params").cloned().unwrap_or(Value::Null);
@@ -53,6 +53,7 @@ pub fn handle(line: &str) -> Option<String> {
                 Some("analyze_part") => analyze_part(&args),
                 Some("render_findings") => render_findings(&args),
                 Some("apply_fix") => crate::mcp_fix::apply_fix(&args),
+                Some("list_machines") => list_machines(&args),
                 _ => return Some(error(id, -32602, "unknown tool")),
             };
             match result {
@@ -82,15 +83,16 @@ fn error(id: Value, code: i64, message: &str) -> String {
 fn tool_def() -> Value {
     json!({
         "name": "analyze_part",
-        "description": "Rate how easy a part is to mill on a 3-axis mill. Reads a STEP file, a SolidCraft design (.solidcraft, .sc, through SolidCraft headless) or a reader .json, and returns a score, a verdict, the setups and findings (what, where, why, severity, suggestions, rule id).",
+        "description": "Rate how easy a part is to mill on a 3-axis mill. Reads a STEP file, a SolidCraft design (.solidcraft, .sc, through SolidCraft headless) or a reader .json, and returns a score, a verdict, the setups and findings (what, where, why, severity, suggestions, rule id). Every finding is listed; groups names the findings of one rule with the same measured value, limit and reason (one problem in several places), each mark gives the group of its finding, and problems counts problems and places (it also leads summary when there are findings).",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "path": { "type": "string", "description": "Path of a .step, .stp, .solidcraft or .sc file (or a reader .json)" },
-                "directions": { "description": "Tool directions: \"6\" (default), \"3axis\", \"3+2\", or a list such as [\"+z\", \"-x\"]", "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
-                "tool_min_radius": { "type": "number", "description": "Smallest tool radius in mm (default 1.0)" },
+                "directions": { "description": "Tool directions: \"top\" (default: 3-axis, one setup, from the top only), \"6\" (3-axis, the part flipped: any of the 6 sides, several setups), \"4axis\" (4-axis indexing, rotary A around X: top, front, bottom, back and 45 degrees between; \"4axis-b\" for B around Y; a \"-reclamp\" suffix adds the two ends of the rotary axis), \"3+2\" (5-axis indexed: the 6 sides and 12 directions at 45 degrees), or a list such as [\"+z\", \"-x\"]. Simultaneous 5-axis is not rated.", "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] },
+                "tool_min_radius": { "type": "number", "description": "Smallest tool radius in mm (default 3.0: a 6 mm end mill; 1/4 inch is 3.18). Molds and dies often use smaller tools: give a smaller radius for them." },
                 "stock": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "Stock size X, Y, Z in mm" },
                 "travel": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "Machine travel X, Y, Z in mm" },
+                "machine": { "type": "string", "description": "The machine instead of travel: an id of list_machines (for example tormach-770mx), or words that match one machine; its X, Y, Z travel is used" },
                 "material": { "type": "string", "description": "Work material (default aluminum-6061); for example steel-1018, stainless-304, titanium-6al4v, inconel-718, acetal" },
                 "threads": { "type": "array", "items": { "type": "string" }, "description": "Threads of the part (a STEP file has none), each SPEC:DEPTH or SPEC:DEPTH:HOLE_DEPTH in mm, for example M6x1:12:16 or 1/4-20 UNC:10" }
             },
@@ -103,11 +105,30 @@ fn render_def() -> Value {
     let mut d = tool_def();
     d["name"] = json!("render_findings");
     d["description"] = json!(
-        "Picture of a part with its findings marked: an SVG (faces coloured by severity, a numbered dot for each finding, in the order of analyze_part's findings), or with format html a whole page. Same inputs as analyze_part, and view."
+        "Picture of a part with its findings marked: an SVG (faces coloured by severity, a dot at each finding, numbered by its group in analyze_part's groups, plus one), or with format html a whole page. Same inputs as analyze_part, and view."
     );
     d["inputSchema"]["properties"]["view"] = json!({ "type": "string", "enum": ["iso", "iso-back", "top", "bottom", "front", "back", "left", "right"], "description": "Where the viewer stands (default iso)" });
     d["inputSchema"]["properties"]["format"] = json!({ "type": "string", "enum": ["svg", "html"], "description": "svg (default) or html" });
     d
+}
+
+fn machines_def() -> Value {
+    json!({
+        "name": "list_machines",
+        "description": "The mills and routers that the machine input of analyze_part takes: id, maker, model, kind, X/Y/Z travel in mm, the units and figures the maker publishes, and the source with the date it was read.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "query": { "type": "string", "description": "Words that each must be in the maker, model or id (\"770\" lists the Tormach 770s); empty: all" }
+            }
+        }
+    })
+}
+
+fn list_machines(args: &Value) -> Result<String, String> {
+    let q = args.get("query").and_then(Value::as_str).unwrap_or("");
+    let list = crate::machines::search(q)?;
+    serde_json::to_string_pretty(&list).map_err(|e| format!("machines json: {e}"))
 }
 
 fn render_findings(args: &Value) -> Result<String, String> {
@@ -157,6 +178,15 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
     }
     s.stock = triple(args, "stock")?;
     s.travel = triple(args, "travel")?;
+    if let Some(m) = args.get("machine").filter(|x| !x.is_null()) {
+        let m = m
+            .as_str()
+            .ok_or("machine: give an id such as tormach-770mx")?;
+        if s.travel.is_some() {
+            return Err("give machine or travel, not both".into());
+        }
+        s.travel = Some(crate::machines::lookup(m)?.travel_mm);
+    }
     if let Some(m) = args.get("material").and_then(Value::as_str) {
         crate::material::lookup(m)?;
         s.material = m.to_string();

@@ -22,13 +22,11 @@ pub struct Access {
 pub fn compute(mesh: &Mesh, s: &Settings) -> Access {
     let samples = crate::geom::sample_surface(mesh, s.spacing);
     let mut mask = vec![0u32; samples.len()];
-    let grids: Vec<RayGrid> = s
-        .directions
-        .iter()
-        .map(|d| RayGrid::new(mesh, *d))
-        .collect();
-    for (i, sm) in samples.iter().enumerate() {
-        for (k, (d, grid)) in s.directions.iter().zip(&grids).enumerate() {
+    // One direction's grid at a time: each bit of the mask needs only its own direction, and
+    // holding the grids of all 6 (or 13) directions at once cost memory (CamCraftLabs#315).
+    for (k, d) in s.directions.iter().enumerate() {
+        let grid = RayGrid::new(mesh, *d);
+        for (sm, m) in samples.iter().zip(mask.iter_mut()) {
             let nd = dot(sm.n, *d);
             if nd < -FACING {
                 continue;
@@ -36,7 +34,7 @@ pub fn compute(mesh: &Mesh, s: &Settings) -> Access {
             // A wall (the direction runs along it) needs room for the smallest tool beside it.
             let off = if nd > FACING { 1e-3 } else { s.tool_min_radius };
             if !grid.blocked(add(sm.p, scale(sm.n, off))) {
-                mask[i] |= 1 << k;
+                *m |= 1 << k;
             }
         }
     }
@@ -185,11 +183,7 @@ pub fn setups_hit(rules: &Rules, brep: &Brep, set: &[usize], s: &Settings) -> Op
         HitSpec {
             rule: "MACH-SETUPS",
             severity: Some(sev),
-            what: format!(
-                "the part needs {} setups, from {}",
-                set.len(),
-                names.join(", ")
-            ),
+            what: format!("the part needs {}", crate::settings::setups_text(&names)),
             detail: format!("whole part, centre {}", p3(at)),
             measure: Some((format!("{} setups", set.len()), "1 setup".into())),
             extra: String::new(),

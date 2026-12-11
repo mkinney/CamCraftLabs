@@ -1,0 +1,11 @@
+{
+  "entry": "fix",
+  "description": "CamCraftLabs#310: Apply fix on the group of finding 1 with R2.5. The slot plate's slot ends are 4 mm wide and two R2.5 fillets need 5 mm, so the fix applies none, names each corner and why (the reply's status is the panel's status line), and the design keeps its volume.",
+  "design": "slot_plate.sc",
+  "params": {"like": 1, "radius": 2.5, "directions": "6", "tool_min_radius": 1},
+  "expect": {
+    "reply": {"result": {"applied": false, "corners": 0, "chosen": 72, "radius": 2.5}},
+    "model": {"body_count": 1, "total": {"volume_mm3": 34944}},
+    "tolerance": 0.00001
+  }
+}

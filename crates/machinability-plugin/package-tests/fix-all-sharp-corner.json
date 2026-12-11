@@ -1,0 +1,11 @@
+{
+  "entry": "fix",
+  "description": "Apply fix with the dialog's defaults (six sides, 1 mm tool radius; given here, as a headless call has no saved settings and the library default is the top only and 3 mm since CamCraftLabs#261) on sharp_corner: its 4 sharp inside corners are rounded with R1.3 (1.3 x the 1 mm tool radius), all 4 findings are gone, and the design grew by the fillets to the volume of the stored fixed part (data/machinability/fixed/sharp_corner).",
+  "design": "sharp_corner.sc",
+  "params": {"directions": "6", "tool_min_radius": 1},
+  "expect": {
+    "reply": {"result": {"rule": "MACH-SHARP-CORNER", "radius": 1.3, "corners": 4, "gone_count": 4, "kept_count": 0, "new_count": 0}},
+    "model": {"body_count": 1, "total": {"volume_mm3": 44811.605667323456}},
+    "tolerance": 0.0001
+  }
+}

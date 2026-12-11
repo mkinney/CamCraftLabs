@@ -1,0 +1,152 @@
+//! machinability as a SolidCraft plugin (CamCraftLabs#220): rates the design that is open in
+//! SolidCraft with the checks of the CLI, MCP server and web page (CamCraftLabs#33), and shows
+//! the score, setups, deductions and findings in a docked panel. No AI, no network.
+//!
+//! How it reads the design (docs/decisions/220-machinability-plugin.md): the `rate` entry has
+//! SolidCraft export the open design to STEP in the folder the user approved at install
+//! (`file.export_step`), reads the file back (`files.read-file`) and gives it to the web page's
+//! STEP reader (machinability-web, monstertruck-io), so the analysis is the same code as the
+//! page's. The faces are then matched to SolidCraft's `model.faces`, so a finding names its faces
+//! and a click on it selects them (`select.set`).
+//!
+//! Everything but the host calls is plain Rust here and tested natively; `component` (built for
+//! wasm32 only) is the glue to SolidCraft's WIT contract (wit/).
+//! Provenance: our own code; the SolidCraft plugin API is SolidCraft's `docs/plugins.md` and
+//! `crates/craft-plugin/wit/plugin.wit` (Apache-2.0), v0.60.2.
+
+pub mod faces;
+pub mod failure;
+pub mod fix;
+pub mod manifest;
+pub mod options;
+pub mod rated;
+pub mod report;
+
+#[cfg(target_arch = "wasm32")]
+mod component;
+
+use machinability::Analysis;
+use machinability::brep::Brep;
+use serde_json::Value;
+
+/// The file the design is exported to, in the approved folder ([`WORK_GRANT`]).
+pub const STEP_FILE: &str = "machinability-plugin.step";
+/// The name of the approved folder in the manifest. SolidCraft 0.60.2's install dialog shows only
+/// this name and the access beside the folder box (a grant has no description field), so the
+/// name says what the folder is for (CamCraftLabs#307). Builds before #307 named it `work`.
+pub const WORK_GRANT: &str = "work-folder-for-step-export";
+/// The most bodies whose faces are named (one `model.faces` call each).
+pub const MAX_NAMED_BODIES: usize = 64;
+
+/// One rating: the analysis, the reply of `rate` and the panel's cells.
+pub struct Rated {
+    pub analysis: Analysis,
+    pub reply: Value,
+    pub cells: Vec<(String, report::Cell)>,
+}
+
+/// The body names in the reply of `inspect.measure {"names_only": true}`.
+pub fn body_names(reply: &Value) -> Vec<String> {
+    reply
+        .get("bodies")
+        .and_then(Value::as_array)
+        .map(|bodies| {
+            bodies
+                .iter()
+                .filter_map(|b| b.get("name").and_then(Value::as_str).map(String::from))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// Reads the STEP text SolidCraft exported, analyzes it, and names the faces from the
+/// `model.faces` replies (one per body, in the order of `bodies`; fewer when not every body
+/// was asked).
+pub fn rate(
+    step_text: &str,
+    s: &machinability::Settings,
+    bodies: &[String],
+    model_faces: &[Value],
+) -> Result<Rated, String> {
+    rate_within(step_text, s, bodies, model_faces, None)
+}
+
+/// The memory a rating may still take: the bytes left and the plugin's whole limit.
+#[derive(Debug, Clone, Copy)]
+pub struct Memory {
+    pub free: usize,
+    pub limit: usize,
+}
+
+/// [`rate`], refused before the analysis when it would need more than `memory` has left
+/// (CamCraftLabs#315): running out of memory stops the plugin with no word in its panel.
+pub fn rate_within(
+    step_text: &str,
+    s: &machinability::Settings,
+    bodies: &[String],
+    model_faces: &[Value],
+    memory: Option<Memory>,
+) -> Result<Rated, String> {
+    let brep: Brep = machinability_web::step::read(step_text)?;
+    let tris = machinability_web::step::triangle_count(&brep);
+    if tris > machinability_web::step::MAX_TRIANGLES {
+        return Err(format!(
+            "the design has {tris} mesh triangles; the plugin takes at most {}. Export it to STEP and use the command-line tool",
+            machinability_web::step::MAX_TRIANGLES
+        ));
+    }
+    if let Some(m) = memory {
+        failure::check_memory(failure::memory_need(&brep, s), m.free, m.limit)?;
+    }
+    let name = match bodies {
+        [one] => one.clone(),
+        _ => "design".to_string(),
+    };
+    let analysis = machinability::analyze(&name, &brep, s)?;
+    let sc: Vec<faces::ScFace> = model_faces
+        .iter()
+        .enumerate()
+        .flat_map(|(b, reply)| faces::parse_model_faces(b, reply))
+        .collect();
+    let matched = faces::match_faces(&brep, &sc);
+    let (names, ids) = report::rows(&analysis, &sc, &matched, bodies);
+    let mut reply = report::reply(&analysis, &names, bodies);
+    // Each finding's panel row id, so a caller can click it (`show`, the fix buttons) as the
+    // panel does, and its point in mm, so a caller can tell which corner a row is (CamCraftLabs#310).
+    if let Some(list) = reply.get_mut("findings").and_then(Value::as_array_mut) {
+        for (i, (f, id)) in list.iter_mut().zip(&ids).enumerate() {
+            f["row"] = Value::String(id.clone());
+            if let Some(m) = analysis.marks.get(i) {
+                f["at"] = serde_json::json!(m.at);
+            }
+        }
+    }
+    reply["faces_named"] = matched.iter().filter(|m| m.is_some()).count().into();
+    reply["faces"] = brep.faces.len().into();
+    let cells = report::cells(&analysis, &brep, bodies, &names, &ids);
+    Ok(Rated {
+        analysis,
+        reply,
+        cells,
+    })
+}
+
+/// The `select.set` parameters for a finding's row, with the body names of the design.
+pub fn select_params(row: &str, bodies: &[String]) -> Result<Value, String> {
+    let picks = report::parse_row(row)?;
+    if picks.is_empty() {
+        return Err(
+            "SolidCraft found none of this finding's faces; its row names them instead".into(),
+        );
+    }
+    let items: Result<Vec<Value>, String> = picks
+        .iter()
+        .map(|(b, i)| {
+            let body = bodies
+                .get(*b)
+                .ok_or("the design has changed since it was rated; rate it again")?;
+            Ok(serde_json::json!({"type": "face", "body": body, "index": i}))
+        })
+        .collect();
+    Ok(serde_json::json!({"items": items?}))
+}
