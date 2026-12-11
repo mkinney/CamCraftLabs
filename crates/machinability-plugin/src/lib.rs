@@ -20,6 +20,7 @@ pub mod failure;
 pub mod fix;
 pub mod fixmore;
 pub mod list;
+pub mod listen;
 pub mod manifest;
 pub mod options;
 pub mod panel;

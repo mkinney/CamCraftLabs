@@ -1,6 +1,6 @@
 # Support status and help asks (prototype)
 
-CamCraftLabs#40, next to the support tiers of CamCraftLabs#39 ([support-tiers.md](support-tiers.md)). Where each post and machine stands, what is missing, and what a user with that machine, control or material can do to help. It is part of the live support page, https://craftydevs.org/camcraft/labs/support/.
+CamCraftLabs#40, next to the support tiers of CamCraftLabs#39 ([support-tiers.md](support-tiers.md)). Where each post and machine stands, what is missing, and what a user with that machine, control or material can do to help. It is part of the live support page, https://labs.craftydevs.org/support/.
 
 **The public data names posts, machines, controls and asks only.** The list of known people and their machines stays outside this repository. A report row names only the handle that the tester chose. An "I can help" offer stays in its own issue.
 

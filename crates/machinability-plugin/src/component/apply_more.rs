@@ -8,7 +8,9 @@
 use super::apply::{FixFailed, export, refuse};
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, log, user_storage};
-use super::{bodies, draw, invalid, keep, memory, remember, run, say, shape, shown, stored, token};
+use super::{
+    bodies, draw, fingerprint, invalid, keep, memory, remember, run, say, shown, stored, token,
+};
 use crate::fixmore::{self, Planned, Which};
 use crate::options;
 use machinability::brep::Brep;
@@ -31,7 +33,7 @@ fn clicked(params: &Value) -> Result<Option<usize>, PluginError> {
         .ok_or_else(|| invalid("row", "click a finding in the panel's findings first"))?;
     let now = token()?;
     let rated = crate::rated::of_design(stored("ratings")?.as_ref(), &now).unwrap_or(Value::Null);
-    if !crate::rated::is_current(&rated, shape().as_ref()) {
+    if !crate::rated::is_current(&rated, fingerprint().as_deref()) {
         return Ok(None);
     }
     crate::fix::row_number(&row)

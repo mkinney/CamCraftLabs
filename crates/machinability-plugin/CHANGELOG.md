@@ -4,6 +4,15 @@ What changed for users of the machinability SolidCraft plugin. Each release's se
 section of `CHANGELOG.md` in `mkinney/solidcraft-machinability`, which the release workflow
 publishes as the release notes.
 
+## [0.2.1] - 2026-12-11
+
+Fixes found while taking the 0.2.0 screenshots in SolidCraft 0.61.0.
+
+- Fixed: after Rate and after Fix chosen, the panel showed SolidCraft's "The plugin could not refresh after the design changed" banner (its listener used all 1,000,000 fuel). The check that marks the rating out of date now does a small part of that work.
+- Fixed: the hole and radius fix had a ribbon button labelled "fix-finding". It now reads "Fix finding", next to Rate and Fix corners in the Inspect tab.
+- The score is now the first row of the panel's summary, above the status, so it shows without scrolling.
+- A rating made with 0.2.0 counts as out of date once: press Rate again after the update.
+
 ## [0.2.0] - 2026-12-11
 
 More checks, more automatic fixes, and a panel that is easier to read.

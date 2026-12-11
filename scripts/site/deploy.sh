@@ -11,7 +11,8 @@
 #               "[user@]host:" with no path, and the script writes "./" (index) or "<tool>/" (a tool).
 #               It refuses a path, "..", an absolute path and a name that is not a tool folder name.
 #   <item>      "index" (index.html, site.css and the cache rules .htaccess) or one tool folder of the
-#               site, for example nclint-web.
+#               site, for example nclint-web. "redirect" (CamCraftLabs#338): only the labs folder's
+#               .htaccess, as scripts/site/htaccess-redirect (301 to labs.craftydevs.org).
 #               With a target of the form .../camcraft/labs/<tool>, the item must be that tool.
 #   [site-dir]  the folder that build.sh wrote (default: target/site)
 # Set SITE_DRY_RUN=1 to list what would change. SITE_DEPLOY_PART=assets or pages sends only the files
@@ -84,6 +85,24 @@ else
   refuse "the target does not end in /camcraft/labs or /camcraft/labs/<tool>: $target"
 fi
 
+dry=
+[ "${SITE_DRY_RUN:-}" = 1 ] && dry=--dry-run
+
+# CamCraftLabs#338: the site moved to labs.craftydevs.org. The item "redirect" replaces the labs
+# folder's .htaccess with scripts/site/htaccess-redirect (a 301 for every old address); nothing else
+# is sent and no built site is needed.
+if [ "$item" = redirect ]; then
+  [ -z "$tool" ] || [ "$mode" = rrsync ] || refuse "the item 'redirect' goes to .../camcraft/labs, not to a tool folder"
+  dest=$labs/
+  [ "$mode" != rrsync ] || dest=$labs./
+  stage=$(mktemp -d)
+  trap 'rm -rf "$stage"' EXIT
+  cp "$here/htaccess-redirect" "$stage/.htaccess"
+  # shellcheck disable=SC2086
+  rsync -t $dry -- "$stage/.htaccess" "$dest"
+  exit 0
+fi
+
 if [ ! -f "$site/index.html" ]; then
   echo "deploy.sh: $site has no index.html. Run scripts/site/build.sh first." >&2
   exit 2
@@ -99,8 +118,6 @@ fi
 python3 -I "$here/check_site.py" "$site"
 python3 -I "$here/versions.py" --check "$site"
 
-dry=
-[ "${SITE_DRY_RUN:-}" = 1 ] && dry=--dry-run
 if [ "$item" = index ]; then
   [ -z "$tool" ] || refuse "the item 'index' goes to .../camcraft/labs, not to a tool folder"
   # In --rrsync mode "$labs" is "host:" and the remote root is the labs folder: "./" is the labs folder.

@@ -19,6 +19,7 @@ macro_rules! sketch_file {
 /// The sketch of each rule id of data/machinability/rules.json.
 pub const SKETCHES: &[(&str, &str)] = &[
     sketch_file!("MACH-CLAMP"),
+    sketch_file!("MACH-CLOSED-FOLD"),
     sketch_file!("MACH-COOLANT"),
     sketch_file!("MACH-DEEP-NARROW"),
     sketch_file!("MACH-DEEP-RADIUS"),
@@ -33,6 +34,7 @@ pub const SKETCHES: &[(&str, &str)] = &[
     sketch_file!("MACH-ODD-ANGLE"),
     sketch_file!("MACH-SETUPS"),
     sketch_file!("MACH-SHARP-CORNER"),
+    sketch_file!("MACH-SHEET-PART"),
     sketch_file!("MACH-SMALL-FEATURE"),
     sketch_file!("MACH-SMALL-RADIUS"),
     sketch_file!("MACH-STOCK"),
@@ -42,6 +44,7 @@ pub const SKETCHES: &[(&str, &str)] = &[
     sketch_file!("MACH-THREAD"),
     sketch_file!("MACH-TRAVEL"),
     sketch_file!("MACH-UNDERCUT"),
+    sketch_file!("MACH-WASTE"),
 ];
 
 /// The SVG sketch of a rule, if it has one.

@@ -33,7 +33,7 @@ The plugin calls only these eleven SolidCraft commands. Only the Apply fix entri
 | `timeline.inspect` | Reads that feature's type and fields: only a Fillet feature is changed |
 | `timeline.edit` | Fix: sets the Fillet feature's radius to the tool radius |
 
-The entries, by id, with the name SolidCraft shows on their menu rows and dialogs (the ribbon buttons have the short labels **Rate** and **Fix corners**):
+The entries, by id, with the name SolidCraft shows on their menu rows and dialogs (the ribbon buttons have the short labels **Rate**, **Fix corners** and **Fix finding**):
 
 | Entry | Name | What it does |
 |---|---|---|
@@ -46,7 +46,7 @@ The entries, by id, with the name SolidCraft shows on their menu rows and dialog
 | `fix-row` | Fix chosen | Panel only: rounds the corners of the chosen row: one place, a group, or the whole rule |
 | `fix-like` | Fix all like chosen | Panel only: rounds every corner like the chosen row |
 | `fix-all` | Fix all sharp corners | Panel only: rounds every sharp inside corner |
-| `fix-finding` | Fix a hole or a small radius | Fixes one hole or small-radius finding: an action and the finding's number or a point near it (Plugins menu, a tool for agents) |
+| `fix-finding` | Fix a hole or a small radius | Fixes one hole or small-radius finding: an action and the finding's number or a point near it (Inspect tab as **Fix finding**, Plugins menu, a tool for agents) |
 | `fix-through` | Make it a through hole | Panel only: cuts the chosen hole's floor away when it is within 3 mm of the other side |
 | `fix-shorten` | Shorten the hole | Panel only: makes the chosen deep hole as deep as the rule's limit |
 | `fix-smaller-drill` | Smaller common drill | Panel only: makes the chosen hole the next smaller common drill size |
@@ -60,8 +60,9 @@ SolidCraft keeps the panel-only entries out of the Plugins menu; they stay comma
 
 - **Rate** in the **Machinability** group of the ribbon's **Inspect** tab (**Rate this design** in the Plugins menu) opens the settings dialog, then rates the open design. The **Machinability** panel docks on the right, tall enough for the list (CamCraftLabs#309), and shows, from the top:
   - **Rate again**, **Fix all sharp corners** and **Settings**, for the whole design.
+  - **The score** out of 100 and the verdict, in the first row, so it shows without scrolling: SolidCraft shows only about three rows of this table (CamCraftLabs#384).
   - **The status:** what the last action did or why it did nothing, in up to three short rows (for example "Rounded 72 corners with R4. Score 39 → 91. Undo to go back.", the issue's example). Errors are shown here too, not only in SolidCraft's message box.
-  - **The rating:** score out of 100 and verdict, setups and material, and the part (bodies, size, face count).
+  - **The rest of the rating:** setups and material, and the part (bodies, size, face count); scroll the table to see them.
   - **The Findings tab:** **Fix chosen**, **Fix all like chosen** and **Show all**, the hole and radius buttons (see **Apply fix: holes and small radii**), then the fix area for the chosen row, then the list. The list has one row per rule with its title, places and the points it takes off ("Sharp inside corner: 72 places, -<points> points"), most points first; under it one row per group of like findings with the page's severity words ("Cannot be made as designed: 72 places (…)"); under a group one row per place ("12. faces 10 and 13 at (18, 26, 2)"). A group of one place shows the place at once. A part with no finding shows just "No problems found." (CamCraftLabs#337), then a closed "What was checked (17 checks)" row that a click opens to one row per check (a second click closes it), then "Not checked: see docs/machinability.md, section Limits."
   - **The Log tab:** the last 50 runs, newest first (see **Log**).
 - **Click a row** to select its faces in the model and frame them. Faces behind others are hard to see: the status then says to set SolidCraft's **Visual Style** to **Wireframe** (a plugin cannot change the view style after its run; SolidCraft applies only a fit or home view). A click on a group opens its places (a second click closes it); a click on a rule shows only that rule's findings, until **Show all**. The fix area then says what **Fix chosen** does to that row, or, for a rule with no automatic fix, its suggested changes (the same as the web page's).
@@ -126,7 +127,7 @@ The panel's **Log** tab lists the last 50 runs of **Rate**, the fixes and their 
 
 - **The STEP file must be 1 MiB or smaller.** SolidCraft lets a plugin read at most 1 MiB of a file. A larger design gives SolidCraft's read error. To rate it, export it to STEP and use the CLI or the web page.
 - **Time and memory.** A rating is a SolidCraft job, so it may run up to ten minutes. Each rating writes the memory it used to the reply's `usage` and the panel's Log tab, and, with the **Debug** setting, to the plugin log (`machinability: N faces, usage {...}`). The CI workflow prints that and the time of each test part. In CI the 500-face test part (`many_faces`) peaked at 48.5 MiB and took about 9 s, the demo part (56 faces) 45.5 MiB and about 1 s, and slot_plate (78 faces) 18.1 MiB, all below half the 512 MiB request and inside the 30 s limit. CI fails when a rating passes half the request. SolidCraft 0.60.2 does not let this plugin read its fuel.
-- **No re-rating on change.** SolidCraft runs a `design.changed` listener as read-only, with a small fuel and time budget. A listener cannot export STEP, so it cannot rate. It only marks the panel as out of date, after one read-only `inspect.measure` when the design's token is not the rated one.
+- **No re-rating on change.** SolidCraft runs a `design.changed` listener as read-only, with a fixed budget that no setting raises: 1,000,000 fuel, 16 MiB of memory and 100 ms (SolidCraft `docs/plugins.md`, "Design revisions and notifications"). A listener cannot export STEP, so it cannot rate. It only marks the panel as out of date, after one read-only `inspect.measure` when the design's token is not the rated one. Starting the plugin takes about 280,000 of that fuel before any of its code runs, so the listener reads only a small record of its own and the few fields of `inspect.measure` it compares (CamCraftLabs#384: in 0.2.0 it ran out of fuel after **Rate** and **Fix chosen**). CI runs it on the test parts with half that fuel (`plugin_ci.py listener`).
 - **The shape, not the token.** SolidCraft gives the design a new token on every committed edit call, and the plugin's own **Rate** and row click are edit calls, so the token cannot tell a click from a change. Two designs with the same bodies, volumes, areas and sizes to 0.0001 count as the same shape.
 - **Faces are matched, not passed through.** The plugin reads the STEP file, so it matches its faces to SolidCraft's by kind, area, normal, radius and position. A face with no match is still listed in the row by its STEP face number, but a click cannot select it.
 - **Surfaces.** Planes and cylinders are exact. Other surfaces are meshed numerically, as on the web page.

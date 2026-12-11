@@ -6,7 +6,9 @@
 //           checks that the page is the new build (the build commit in the banner is --commit), that
 //           every relative CSS and JS link of the page carries its content version (?v=<12 hex>), and
 //           that the Light and Dark buttons switch the colours of the page (the bug of #329: new
-//           buttons over an old cached style sheet that had no theme colours).
+//           buttons over an old cached style sheet that had no theme colours). It also uses the page
+//           (CamCraftLabs#338, live-use.mjs): the WebAssembly checker loads, a test part is checked
+//           and "Apply fix" rounds its corners.
 // "before" never fails: a page that does not load before the deploy must not block the deploy.
 // Usage: node live-test.mjs before|after <page-url> --profile <dir> [--commit <sha>] [--chrome <path>]
 
@@ -15,6 +17,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { close, connect, findChrome, launch, sleep } from "./chrome.mjs";
+import { checkUse, useProblems } from "./live-use.mjs";
 
 export const VERSIONED = /\?v=[0-9a-f]{12}$/;
 
@@ -114,6 +117,10 @@ async function run(a) {
     const before = JSON.parse(await readFile(note, "utf8").catch(() => "{}"));
     console.log(`before the deploy this browser had build ${before.commit ?? "(none)"}; now ${facts.commit}, with a normal load (${cacheNote(before.commit, a.commit)})`);
     const bad = problems(facts, a.commit);
+    // CamCraftLabs#338: the page works, not only loads: the checker, a check and "Apply fix".
+    const use = await checkUse(api, evaluate);
+    console.log(`use: ${use.ready}; ${use.checked ?? "-"}; ${use.fixed ?? "-"}`);
+    bad.push(...useProblems(use));
     // The toggle against the system setting, so each button must change the colours itself.
     const system = (scheme) => api.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
     for (const [scheme, value] of [["dark", "light"], ["light", "dark"]]) {
@@ -154,7 +161,7 @@ async function main() {
   if (bad.length) {
     process.exitCode = 1;
     console.error("live test failed");
-  } else if (a.phase === "after") console.log("live test passed: a normal load shows the new build, and Light and Dark switch the colours");
+  } else if (a.phase === "after") console.log("live test passed: a normal load shows the new build, the checker checks and fixes a part, and Light and Dark switch the colours");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -162,7 +169,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const watchdog = setTimeout(() => {
     console.error(`live test (${process.argv[2]}) timed out`);
     process.exit(process.argv[2] === "before" ? 0 : 1);
-  }, 180_000);
+  }, 360_000);
   main().finally(() => clearTimeout(watchdog)).catch((e) => {
     console.error(`live test failed: ${e?.stack ?? e}`);
     process.exitCode = 1;

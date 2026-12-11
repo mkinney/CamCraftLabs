@@ -1,7 +1,7 @@
 //! The panel: summary and finding rows within its width, every row of a finding selects that
 //! finding's faces, the "no problems" row and a failed check, and the declarations.
 
-use machinability_plugin::panel::{STATUS_ROWS, WIDTH};
+use machinability_plugin::panel::{STATUS_ROW, STATUS_ROWS, WIDTH};
 use machinability_plugin::report::Cell;
 use moldability_plugin::report::{
     self, CHECKED, NONE_ROW, failed_cells, is_info_row, panel_declarations, parse_row,
@@ -41,7 +41,7 @@ fn the_panel_shows_each_finding_in_rows_that_fit_and_select_its_faces() {
     let bodies = ["Box".to_string()];
     let c = check(&part("undercut"), &mold::Settings::default(), &bodies, &[]).expect("check");
     let summary = table(&c.cells, "summary");
-    assert_eq!(summary[&0].1, CHECKED);
+    assert_eq!(summary[&STATUS_ROW].1, CHECKED);
     assert!(summary.values().any(|(_, t)| t.contains("injection, pp")));
     assert!(summary.values().any(|(_, t)| t.contains("Pull +Z")));
     let rows = table(&c.cells, "findings");
@@ -135,7 +135,7 @@ fn a_failed_check_leaves_no_old_rows_and_says_what_to_do() {
     );
     let status = table(&cells, "summary");
     assert_eq!(status.len(), STATUS_ROWS);
-    assert!(status[&0].1.starts_with("Not checked"));
+    assert!(status[&STATUS_ROW].1.starts_with("Not checked"));
     let rows = table(&cells, "findings");
     let text: Vec<&str> = rows.values().map(|(_, t)| t.as_str()).collect();
     assert!(text.join(" ").contains("no body to check"));

@@ -1,0 +1,14 @@
+{
+  "note": "CamCraftLabs#314 test part 'sheet_bracket': a bent sheet-metal bracket of 1.5 mm sheet, 30 mm long along Z. The profile in X and Y: a base flange 40 mm wide (y 0 to 1.5) with an edge flange 30 mm high at each side, bent up with an inside radius of 1.5 mm (outside 3 mm), and a hem on top of the +X flange that folds 180 degrees inwards and runs back down to y 20.25 (the leg from x 16.5 to 18), so the inside of the hem is a gap 0.5 mm wide (x 18 to 18.5), open at the bottom and closed by the fold: a half round of R0.25 centred at x 18.25, y 28.25. The outside of the fold is the square top of the hem (x 16.5 to 20, y 30) with both corners rounded R1.5. The same part as tools/step-reader/make_parts_plain4.py. Not yet run in SolidCraft: on AWAITING_OUTPUT. Built from a block: one XY sketch of the inside of the channel, the hem gap with a flat end and the room under the hem leg, cut through; a 0.5 mm cylinder rounds the gap end, and fillets make the four bend edges and the two corners of the fold.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 40, "width": 30, "height": 30, "corner": [-20, 0, 0], "name": "Block" } },
+    { "command": "sketch.create", "params": { "plane": "XY", "offset": "15", "name": "ChannelSketch" } },
+    { "command": "sketch.line", "params": { "points": [[-18.5, 1.5], [18.5, 1.5], [18.5, 28.25], [18, 28.25], [18, 20.25], [16.5, 20.25], [16.5, 31], [-18.5, 31]], "closed": true } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 34, "direction": "symmetric", "operation": "cut", "name": "Channel and hem gap" } },
+    { "command": "solid.cylinder", "params": { "diameter": 0.5, "height": 32, "base": [18.25, 28.25, -1], "operation": "cut", "name": "Hem gap end" } },
+    { "command": "solid.fillet", "params": { "edges": [[20, 30, 15], [16.5, 30, 15]], "radius": 1.5 } },
+    { "command": "solid.fillet", "params": { "edges": [[-18.5, 1.5, 15], [18.5, 1.5, 15]], "radius": 1.5 } },
+    { "command": "solid.fillet", "params": { "edges": [[-20, 0, 15], [20, 0, 15]], "radius": 3 } }
+  ]
+}
