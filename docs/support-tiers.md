@@ -10,7 +10,7 @@ Status, help asks, machines, capabilities and materials (CamCraftLabs#40) are in
 
 | File | What it is |
 |---|---|
-| `data/support/support.toml` | The record: accepted report rows, with the fields of #5162. Two report rows so far (CamCraftLabs#107, CamCraftLabs#109, both Tormach PathPilot, Silver); every other shipped post is Pending. |
+| `data/support/support.toml` | The record: accepted report rows, with the fields of #5162. Three report rows so far (CamCraftLabs#107, CamCraftLabs#109, CamCraftLabs#170, all Tormach PathPilot, Silver); every other shipped post is Pending. |
 | `data/support/posts.toml` | Generated: the posts of `BUILTINS` in CamCraft (`crates/app/src/posting_files.rs`), each with its file, the SHA-256 of the `.cps`, and its golden count, plus the CamCraft commit it came from. |
 | `data/support/software-checks.toml` | The results that Labs already has (nc-lint lane, rs274 read-back), by post. A post or a column that is not listed is "not checked". |
 | `support/supportlib.py` | The rules and the tier computation. |
@@ -78,7 +78,7 @@ Done. The owner of a Tormach 770MX filed two measured-part reports with the form
 
 The same 770MX part was then sent again through the four-number path of CamCraftLabs#105 (CamCraftLabs#170): `/report` with 1.251, 0.757, 0.371, 0.099 gives the form body (`support/reportlib.py`), and `intake_pr.plan` (`support/intake.py` inside) gives the row `report: CamCraftLabs#170`, Silver (width Y +0.007). It is the same cut, so its notes say so and point to the CamCraftLabs#107 row; both rows stay ([decision](decisions/105-support-intake-pr.md#camcraftlabs105---the-real-770mx-report-through-the-report-path)). `support/test_real_report.py` fails if that row is not exactly what the path makes from the four numbers.
 
-More reports (a second post, other features) are CamCraftLabs#98.
+More reports (a second post, other features) are CamCraftLabs#98; the second post is CamCraftLabs#171, and its step-1 shortlist, the intake readiness and the owner's remaining steps are in [the decision](decisions/171-second-post-choice.md).
 
 ## Item 2 of CamCraftLabs#98: a second post above Pending
 
@@ -87,3 +87,5 @@ Open: it needs a real report for a post that is not Tormach PathPilot, cut on a 
 - `python3 -I support/build_page.py` ends with the line `posts above Pending on the page (N): ...`, read from the Posts table it wrote.
 - `support/test_page_posts.py`: `test_98_item_2_more_than_one_post_above_pending` is skipped while only one post is above Pending, and the skip names the posts. When the row of the second post merges, it runs: each post above Pending must have current rows with the current `post_hash`. `test_page_and_rows_agree` checks that the page shows exactly the posts that the rows put above Pending (`supportlib.posts_above_pending`).
 - Item 2 asks for a second *report*, so a row added by hand does not meet it. `supportlib.posts_above_pending_without_a_report` names each post above Pending that has no current tier row with a `report: CamCraftLabs#N` line of its own (the line that `intake.py` writes). A report number that rows of two posts share counts for neither, because one form names one post. This checks the intake convention; it cannot prove that a row was not typed by hand. `test_every_post_above_pending_came_from_a_report_form` keeps that list empty, and `build_page.py` prints the names when it is not empty.
+
+The intake path is ready (`support/intake_ready.py`: workflow enabled, label `support-accepted` exists, Actions may open pull requests). The cut, the measurement and the acceptance wait for a machine and a person: [decision](decisions/171-second-post-choice.md), CamCraftLabs#171.

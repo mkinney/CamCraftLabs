@@ -116,3 +116,110 @@ fn a_fix_button_takes_the_row_of_its_event_else_the_row_clicked_last() {
     assert_eq!(rated::row(&json!({"row": ""}), None), None);
     assert_eq!(rated::row(&bare, None), None);
 }
+
+fn of(doc: &str, n: u32) -> Value {
+    json!({"document_id": doc, "revision": format!("r:{n}")})
+}
+
+/// Each open design keeps its own rating (CamCraftLabs#309): rating B does not make A's stale,
+/// and the oldest designs are dropped beyond the limit.
+#[test]
+fn each_design_keeps_its_own_rating() {
+    let a_shape = rated::shape(&measure(34944.0));
+    let b_shape = rated::shape(&measure(1000.0));
+    let all = rated::with_rating(
+        None,
+        &of("a", 1),
+        rated::record(&of("a", 1), a_shape, RATED),
+    );
+    let all = rated::with_rating(
+        Some(&all),
+        &of("b", 1),
+        rated::record(&of("b", 1), b_shape, RATED),
+    );
+    assert!(rated::of_design(Some(&all), &of("a", 7)).is_some());
+    assert!(rated::of_design(Some(&all), &of("b", 7)).is_some());
+    assert!(rated::of_design(Some(&all), &of("c", 1)).is_none());
+    let mut many = all.clone();
+    for i in 0..rated::KEEP_DESIGNS {
+        let t = of(&format!("d{i}"), 1);
+        many = rated::with_rating(Some(&many), &t, rated::record(&t, None, RATED));
+    }
+    assert!(
+        rated::of_design(Some(&many), &of("a", 1)).is_none(),
+        "oldest dropped"
+    );
+    assert_eq!(
+        many["order"].as_array().map(Vec::len),
+        Some(rated::KEEP_DESIGNS)
+    );
+    // A failed rating is stored as null: the design then has none.
+    let failed = rated::with_rating(Some(&all), &of("a", 2), Value::Null);
+    assert!(rated::of_design(Some(&failed), &of("a", 2)).is_none());
+}
+
+/// The designs a new rating pushes out are named, so that their panel files are emptied; a
+/// rating of a kept design drops none.
+#[test]
+fn the_dropped_designs_are_named_for_their_panel_files() {
+    let mut all = Value::Null;
+    for i in 0..rated::KEEP_DESIGNS {
+        let t = of(&format!("d{i}"), 1);
+        let next = rated::with_rating(Some(&all), &t, rated::record(&t, None, RATED));
+        assert!(rated::dropped(Some(&all), &next).is_empty());
+        all = next;
+    }
+    let again = of("d3", 2);
+    let next = rated::with_rating(Some(&all), &again, rated::record(&again, None, RATED));
+    assert!(rated::dropped(Some(&all), &next).is_empty(), "d3 kept");
+    let t = of("new", 1);
+    let after = rated::with_rating(Some(&next), &t, rated::record(&t, None, RATED));
+    assert_eq!(rated::dropped(Some(&next), &after), ["d0"]);
+    assert!(rated::dropped(None, &after).is_empty());
+}
+
+/// Switching to a design with no rating, or to another design than the panel shows, says so in
+/// a whole sentence; the panel's own design is checked as before.
+#[test]
+fn another_design_says_so_in_a_sentence() {
+    let shape = rated::shape(&measure(34944.0));
+    let all = rated::with_rating(
+        None,
+        &of("a", 1),
+        rated::record(&of("a", 1), shape.clone(), RATED),
+    );
+    let (reply, text) = rated::freshness_of(Some(&all), None, &of("new", 1), || None);
+    assert_eq!(reply, json!({"rated": false, "state": "not_rated"}));
+    assert_eq!(text.as_deref(), Some(rated::NOT_RATED_YET));
+    let (reply, text) = rated::freshness_of(Some(&all), Some("a"), &of("b", 1), || None);
+    assert_eq!(reply, json!({"rated": false, "state": "other_design"}));
+    assert_eq!(text.as_deref(), Some(rated::OTHER_DESIGN));
+    let (reply, text) = rated::freshness_of(Some(&all), Some("a"), &of("a", 1), || None);
+    assert_eq!(reply, json!({"rated": true, "stale": false}));
+    assert_eq!(text, None);
+    let (reply, _) = rated::freshness_of(Some(&all), Some("a"), &of("a", 2), || shape.clone());
+    assert_eq!(reply["stale"], false);
+    // No design at all: nothing to say.
+    let (reply, text) = rated::freshness_of(Some(&all), Some("a"), &Value::Null, || None);
+    assert_eq!(reply, json!({"rated": false}));
+    assert_eq!(text, None);
+    for t in [rated::NOT_RATED_YET, rated::OTHER_DESIGN] {
+        assert!(t.ends_with('.') && t.contains("press Rate again"), "{t}");
+    }
+}
+
+/// A fix stores its rating under the design only (no revision): the commit's token is new, so
+/// the shape decides.
+#[test]
+fn a_fix_rating_is_stored_by_design_only() {
+    let t = rated::design_only(&of("a", 3));
+    assert_eq!(t, json!({"document_id": "a", "revision": null}));
+    let fixed = rated::shape(&measure(34945.45));
+    let all = rated::with_rating(None, &t, rated::record(&t, fixed.clone(), "Rounded."));
+    let (reply, text) = rated::freshness_of(Some(&all), Some("a"), &of("a", 4), || fixed.clone());
+    assert_eq!(reply["stale"], false);
+    assert_eq!(text.as_deref(), Some("Rounded."));
+    // A null revision never counts as the same token.
+    let (_, text) = rated::freshness_of(Some(&all), Some("a"), &t, || None);
+    assert_eq!(text.as_deref(), Some(STALE));
+}

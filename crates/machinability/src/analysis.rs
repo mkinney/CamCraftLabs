@@ -8,8 +8,8 @@ use crate::near::{self, Envelope};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
 use crate::{
-    angles, coolant, corners, holes, material, small, stock, summary, threads, tubes, walls,
-    workhold,
+    angles, coolant, corners, edges, finish, holes, material, small, stock, summary, threads,
+    tubes, walls, workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;
@@ -117,12 +117,27 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let travel_failed = size_hits.iter().any(|h| h.finding.rule_id == "MACH-TRAVEL");
     hits.extend(size_hits);
     hits.extend(near::check(&rules, brep, s, travel_failed));
-    hits.extend(angles::check(&rules, brep));
+    let (edge_hits, chamfer_faces) = edges::check(&rules, brep, &acc, &set, s);
+    hits.extend(edge_hits);
+    // A chamfer at an odd angle is MACH-EDGE-ROUND's (a chamfer tool or 3D passes), not also
+    // MACH-ODD-ANGLE's (a tilted face).
+    hits.extend(
+        angles::check(&rules, brep)
+            .into_iter()
+            .filter(|h| !edges::only_chamfers(&h.faces, &chamfer_faces)),
+    );
     hits.extend(workhold::thin(&rules, brep, s));
     hits.extend(workhold::clamp(&rules, brep, s));
     for t in &s.threads {
         hits.extend(threads::check(&rules, t, &mat, middle)?);
     }
+    hits.extend(finish::check(
+        &rules,
+        brep,
+        s.finish_ra,
+        (&mat_id, &mat),
+        middle,
+    )?);
     let factor = material::factor(&mat, rules.weights.material_floor);
     hits.extend(material::check(&rules, &mat_id, &mat, factor, middle));
     if s.coolant < mat.coolant.need {

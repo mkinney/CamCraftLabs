@@ -5,9 +5,11 @@
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, files, log, ui, user_storage};
 use super::{
-    bodies, invalid, memory, remember, report, run, say, shape, step_text, stored, to_wit,
+    bodies, draw, invalid, keep, load, memory, remember, run, say, shape, status, step_text,
+    stored, token,
 };
 use crate::options::{self, PANEL};
+use machinability::fix::Pick;
 use serde_json::{Value, json};
 
 /// Which findings a fix entry takes.
@@ -20,28 +22,32 @@ pub(super) enum FixFrom {
     All,
 }
 
-/// The finding number of the row the button's event names (else the row clicked last), while
-/// the design still has the shape it was rated with (CamCraftLabs#310: a row click or a new
-/// token alone never makes the rating stale). `None` when the shape is no longer the rated one.
-fn clicked(params: &Value) -> Result<Option<usize>, PluginError> {
+/// The findings the row of the button's event takes (else the row clicked last: a finding, a
+/// group or a rule, fix::row_pick), while the design still has the shape it was rated with
+/// (CamCraftLabs#310: a row click or a new token alone never makes the rating stale). `None`
+/// when the shape is no longer the rated one.
+fn clicked(params: &Value, like: bool) -> Result<Option<Pick>, PluginError> {
     let last = stored("row")?.and_then(|v| v.as_str().map(String::from));
     let row = crate::rated::row(params, last)
         .ok_or_else(|| invalid("row", "click a sharp corner in the panel's findings first"))?;
-    let rated = stored("rated")?.unwrap_or(Value::Null);
+    let now = token()?;
+    let rated = crate::rated::of_design(stored("ratings")?.as_ref(), &now).unwrap_or(Value::Null);
     if !crate::rated::is_current(&rated, shape().as_ref()) {
         return Ok(None);
     }
-    crate::fix::row_number(&row)
+    // A panel file that does not read leaves the pick to the row id alone (`Pick::Like`).
+    let saved = load(&now).ok().flatten();
+    crate::fix::row_pick(&row, like, saved.as_ref().map(|s| &s.model))
         .map(Some)
         .map_err(|e| invalid("row", e))
 }
 
 /// A fix that applies nothing: the panel says which corner stopped it and why, and the call
 /// succeeds so that SolidCraft keeps the panel's status (a failed call drops its panel updates).
-fn refuse(reply: Value, status: &str) -> Result<Value, PluginError> {
-    ui::set_data(PANEL, &to_wit(report::status(status)))?;
+fn refuse(reply: Value, text: &str) -> Result<Value, PluginError> {
+    status(text)?;
     ui::show_panel(PANEL, true)?;
-    say(log::Level::Warn, &format!("machinability: {status}"));
+    say(log::Level::Warn, &format!("machinability: {text}"));
     Ok(reply)
 }
 
@@ -84,16 +90,15 @@ fn prepare(params: &Value, from: &FixFrom) -> Result<Ready, PluginError> {
         options::settings(&options::merged(&saved, params)).map_err(|e| invalid("params", e))?;
     let pick = match from {
         FixFrom::Params => crate::fix::pick(params).map_err(|e| invalid("finding", e))?,
-        FixFrom::Row { like } => match clicked(params)? {
+        FixFrom::Row { like } => match clicked(params, *like)? {
             // The rating is of another shape: nothing is changed, and the panel says so.
             None => {
                 let reply = refuse(crate::rated::stale_refusal(), crate::rated::STALE_ROW)?;
                 return Ok(Ready::Refused(reply));
             }
-            Some(n) if *like => machinability::fix::Pick::Like(n),
-            Some(n) => machinability::fix::Pick::Numbers(vec![n]),
+            Some(pick) => pick,
         },
-        FixFrom::All => machinability::fix::Pick::All,
+        FixFrom::All => Pick::All,
     };
     let radius = match from {
         FixFrom::Params => crate::fix::radius(params, &s).map_err(|e| invalid("radius", e))?,
@@ -109,7 +114,20 @@ fn prepare(params: &Value, from: &FixFrom) -> Result<Ready, PluginError> {
     control::progress(0.1, "exporting the design to STEP");
     let before = export(crate::STEP_FILE)?;
     control::progress(0.25, "finding the corners");
-    let plan = crate::fix::plan(&before, &s, &pick, radius).map_err(PluginError::Unsupported)?;
+    let plan = match crate::fix::plan(&before, &s, &pick, radius) {
+        Ok(plan) => plan,
+        // The chosen row has no automatic fix: the fix area shows its suggested changes. (A
+        // dialog or tool call that names such a finding still fails with the reason.)
+        Err(e) => {
+            match crate::fix::no_fix_status(&e).filter(|_| matches!(from, FixFrom::Row { .. })) {
+                Some(text) => {
+                    let reply = json!({"applied": false, "corners": 0, "status": text});
+                    return Ok(Ready::Refused(refuse(reply, &text)?));
+                }
+                None => return Err(PluginError::Unsupported(e)),
+            }
+        }
+    };
     // All or none (CamCraftLabs#310): a corner whose walls are too narrow stops the whole fix
     // before anything is changed, and the panel names it.
     let blocked = crate::fix::room(&plan.brep, &plan.targets, plan.radius);
@@ -153,16 +171,23 @@ pub(super) fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
         .collect();
     let rated = crate::rate_within(&after, &s, &bodies, &model_faces, Some(memory()))
         .map_err(PluginError::Unsupported)?;
-    let status = crate::fix::status(&outcome);
-    ui::clear_data(PANEL)?;
-    ui::set_data(PANEL, &to_wit(rated.cells))?;
-    ui::set_data(PANEL, &to_wit(report::status(&status)))?;
-    ui::show_panel(PANEL, true)?;
+    let text = crate::fix::status(&outcome);
+    let now = token()?;
+    let saved = crate::list::Saved {
+        model: rated.model,
+        view: Default::default(),
+        chosen: None,
+        status: text.clone(),
+    };
+    keep(&now, &saved)?;
+    draw(&saved)?;
+    super::shown(&now)?;
     user_storage::remove("row")?;
     // The panel now shows the rating of the fixed design, so it is stored with the fixed
     // design's shape; the token SolidCraft gives the design when it commits this call is not
-    // known yet, so none is stored and `changed` compares the shape (rated.rs).
-    remember(&Value::Null, &status)?;
+    // known yet, so only the design is stored and `changed` compares the shape (rated.rs).
+    remember(&crate::rated::design_only(&now), &text)?;
+    let status = text;
     let mut reply = crate::fix::reply(&outcome);
     reply["sharp_corners_left"] = crate::fix::sharp_left(&rated.reply).into();
     reply["rating"] = rated.reply;
