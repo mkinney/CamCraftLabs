@@ -4,147 +4,23 @@ Runs the guard step of every release workflow (nc-lint's in this repository and
 the release workflow of each public plugin repository under release/*/repo/)
 against real git repositories: a tag on main passes, a tag on a side branch is
 refused, and so is a tag on an unrelated history. Runs the plugin workflows'
-source.toml step too: another source repository is refused. Checks that the
-guard comes first and that every job that can write publishes from the
-`release` environment, and shows that this check fails on edited copies that
-break each rule. Original tests.
+source.toml step too: another source repository is refused. Checks, with
+release_rules.problems, that the guard comes first and that every job that can
+write publishes from the `release` environment, and shows that this check fails
+on edited copies that break each rule. Original tests.
 """
 
-import glob
 import os
-import re
 import subprocess
+import sys
 import tempfile
-import textwrap
 import unittest
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GUARD = "The tagged commit is on this repository's main"
-SOURCE = "Source commit"
-SOURCE_REPO = "mkinney/CamCraftLabs"
-NCLINT = os.path.join(ROOT, ".github", "workflows", "nclint-release.yml")
-MACHINABILITY = os.path.join(ROOT, "release", "solidcraft-machinability", "repo", ".github", "workflows",
-                             "release.yml")
-
-
-def plugin_workflows():
-    return sorted(glob.glob(os.path.join(ROOT, "release", "*", "repo", ".github", "workflows", "release.yml")))
-
-
-def all_workflows():
-    return plugin_workflows() + [NCLINT]
-
-
-def read(path):
-    with open(path, encoding="utf-8") as f:
-        return f.read()
-
-
-def jobs(text):
-    """{job name: its text}, for the jobs of a workflow file."""
-    body = text[text.index("\njobs:\n") + 1:]
-    starts = [(m.group(1), m.start()) for m in re.finditer(r"(?m)^  ([A-Za-z0-9_-]+):\n", body)]
-    ends = [s for _, s in starts[1:]] + [len(body)]
-    return {name: body[start:end] for (name, start), end in zip(starts, ends)}
-
-
-def steps(job):
-    """The job's steps, each as its own text, in order."""
-    at = job.index("    steps:\n")
-    body = job[at:]
-    starts = [m.start() for m in re.finditer(r"(?m)^      - ", body)]
-    return [body[s:e] for s, e in zip(starts, starts[1:] + [len(body)])]
-
-
-def run_block(step):
-    """The shell script of a step's `run: |`."""
-    lines = step.split("\n")
-    for i, line in enumerate(lines):
-        m = re.match(r"^(\s*)run: \|$", line)
-        if m:
-            indent = len(m.group(1))
-            block = []
-            for rest in lines[i + 1:]:
-                if rest.strip() and len(rest) - len(rest.lstrip()) <= indent:
-                    break
-                block.append(rest)
-            return textwrap.dedent("\n".join(block)).strip() + "\n"
-    raise AssertionError(f"no `run: |` in step:\n{step}")
-
-
-def named(job, name):
-    found = [s for s in steps(job) if re.search(rf"(?m)^      - name: {re.escape(name)}$", s)]
-    return found[0] if found else None
-
-
-def needs_of(job):
-    """The jobs that a job `needs:`, in the one-line or the block-list form."""
-    m = re.search(r"(?m)^    needs:[ \t]*(.*)$", job)
-    if not m:
-        return set()
-    inline = m.group(1).strip()
-    if inline:
-        return {n.strip() for n in inline.strip("[]").split(",") if n.strip()}
-    names = set()
-    for line in job[m.end():].split("\n")[1:]:
-        item = re.match(r"^      - ([A-Za-z0-9_-]+)\s*$", line)
-        if not item:
-            break
-        names.add(item.group(1))
-    return names
-
-
-def checkout_repositories(text):
-    """The `repository:` keys of the workflow's steps (comments are not keys)."""
-    return re.findall(r"(?m)^\s+repository:\s*(\S.*?)\s*$", text)
-
-
-def can_write(job):
-    return re.search(r"(?m)^\s+(contents:\s*write|permissions:\s*write-all)\s*$", job) is not None
-
-
-def problems(text, plugin):
-    """Every way a release workflow breaks the #376 rules; empty when it keeps them all."""
-    found = []
-    all_jobs = jobs(text)
-    guarded = {n for n, j in all_jobs.items() if named(j, GUARD)}
-    if not guarded:
-        found.append("no guard step")
-    for name in guarded:
-        order = steps(all_jobs[name])
-        # Only the full checkout comes before the guard.
-        if order.index(named(all_jobs[name], GUARD)) != 1:
-            found.append(f"{name}: the guard is not the second step")
-        checkout = order[0]
-        if "uses: actions/checkout@" not in checkout or "fetch-depth: 0" not in checkout:
-            found.append(f"{name}: the guard does not follow a fetch-depth 0 checkout")
-        if "repository:" in checkout:
-            found.append(f"{name}: the guard checks out another repository")
-    writers = [n for n, j in all_jobs.items() if can_write(j)]
-    if not writers:
-        found.append("no job can write")
-    for name in writers:
-        job = all_jobs[name]
-        if "\n    environment: release\n" not in job:
-            found.append(f"{name}: writes outside the release environment")
-        if name not in guarded and not needs_of(job) & guarded:
-            found.append(f"{name}: writes with no guard before it")
-    for name, job in all_jobs.items():
-        if name not in writers and re.search(r"gh release (create|edit|upload|delete)", job):
-            found.append(f"{name}: publishes without write access")
-    if plugin:
-        build = all_jobs.get("build", "")
-        source = named(build, SOURCE) if build else None
-        guard = named(build, GUARD) if build else None
-        if source is None:
-            found.append("build: no source.toml step")
-        elif guard is None or steps(build).index(guard) > steps(build).index(source):
-            found.append("build: source.toml is read before the guard")
-        if "steps.source.outputs.repository" in text:
-            found.append("the source repository comes from source.toml")
-        if checkout_repositories(text) != [SOURCE_REPO]:
-            found.append(f"checkouts of other repositories: {checkout_repositories(text)}")
-    return found
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from release_rules import (  # noqa: E402
+    GUARD, MACHINABILITY, NCLINT, SOURCE, SOURCE_REPO, all_workflows, can_write, checkout_repositories, code, jobs,
+    named, needs_of, plugin_workflows, problems, read, run_block,
+)
 
 
 def git_env():
@@ -316,6 +192,11 @@ class Checker(unittest.TestCase):
         found = problems(self.edit("      contents: write\n", "      contents: read\n"), plugin=True)
         self.assertIn("release: publishes without write access", found)
 
+    def test_no_writer_at_all_fails(self):
+        # The release job cut off: nothing can write, nothing publishes.
+        text = self.good[:self.good.index("\n  release:\n") + 1]
+        self.assertEqual(problems(text, plugin=True), ["no job can write"])
+
     def test_another_source_repository_fails(self):
         found = problems(self.edit(f"          repository: {SOURCE_REPO}\n",
                                    "          repository: someone/CamCraftLabs\n"), plugin=True)
@@ -332,9 +213,50 @@ class Checker(unittest.TestCase):
         self.assertEqual(needs_of("  a:\n    needs:\n      - x\n      - y\n    steps:\n"), {"x", "y"})
         self.assertEqual(needs_of("  a:\n    steps:\n"), set())
 
+    def test_a_comment_or_blank_line_in_a_block_list_needs_passes(self):
+        text = self.edit("    needs: build\n", "    needs:\n      # the guarded job\n\n      - build # guard\n")
+        self.assertEqual(needs_of(jobs(text)["release"]), {"build"})
+        self.assertEqual(problems(text, plugin=True), [])
+        self.assertEqual(needs_of("  a:\n    needs:\n      - x\n      # y\n      - z\n    steps:\n"), {"x", "z"})
+
     def test_a_comment_that_mentions_repository_passes(self):
         text = self.edit("name: release\n", "# The source repository: always CamCraftLabs.\nname: release\n")
         self.assertEqual(problems(text, plugin=True), [])
+
+    def test_an_indented_comment_that_names_the_source_output_passes(self):
+        text = self.edit(f"          repository: {SOURCE_REPO}\n",
+                         f"          # not repository: ${{{{ steps.source.outputs.repository }}}}\n"
+                         f"          repository: {SOURCE_REPO} # fixed (CamCraftLabs#376)\n")
+        self.assertEqual(checkout_repositories(text), [SOURCE_REPO])
+        self.assertEqual(problems(text, plugin=True), [])
+
+    def test_a_second_checkout_of_this_repository_passes(self):
+        text = self.edit(f"          repository: {SOURCE_REPO}\n",
+                         f"          repository: {SOURCE_REPO}\n          # again\n          repository: {SOURCE_REPO}\n")
+        self.assertEqual(checkout_repositories(text), [SOURCE_REPO, SOURCE_REPO])
+        self.assertEqual(problems(text, plugin=True), [])
+
+    def test_no_source_checkout_fails(self):
+        found = problems(self.edit(f"          repository: {SOURCE_REPO}\n", ""), plugin=True)
+        self.assertIn("checkouts of other repositories: []", found)
+
+    def test_any_write_scope_counts_as_a_writer(self):
+        for scope in ("contents: write # publish", "pull-requests: write", "packages: write", "id-token: write"):
+            job = f"  x:\n    permissions:\n      {scope}\n    steps:\n"
+            self.assertTrue(can_write(job), scope)
+        self.assertTrue(can_write("  x:\n    permissions: write-all\n"))
+        self.assertFalse(can_write("  x:\n    permissions:\n      contents: read\n      # contents: write\n"))
+
+    def test_a_writer_with_a_comment_and_no_environment_fails(self):
+        # Only the comment kept the writer visible to the old check's
+        # substring search: a `git push` writer with no `gh release` and no
+        # environment must still be caught.
+        text = self.edit("      contents: write\n", "      contents: write # git push below\n")
+        text = text.replace("    environment: release\n", "", 1)
+        self.assertIn("release: writes outside the release environment", problems(text, plugin=True))
+
+    def test_code_drops_comments(self):
+        self.assertEqual(code("a: 1 # x\n  # y\nb: 2"), "a: 1\n\nb: 2")
 
 
 class SourceStep(unittest.TestCase):
