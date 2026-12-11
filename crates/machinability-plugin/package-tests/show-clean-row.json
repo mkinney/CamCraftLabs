@@ -1,0 +1,7 @@
+{
+  "entry": "show",
+  "description": "A click on the clean part's sentence (\"No problems found...\") selects nothing and is not an error (CamCraftLabs#309).",
+  "design": "clean.sc",
+  "params": {"panel": "machinability", "event": "select", "path": "/findings", "row": "none0", "value": null},
+  "expect": {"reply": {"result": {"info_row": "none0"}}}
+}
