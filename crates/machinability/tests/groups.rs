@@ -29,37 +29,40 @@ fn cli(format: &str) -> String {
     String::from_utf8(out.stdout).expect("utf8")
 }
 
+/// The text report of CamCraftLabs#282 (the owner's mockup) shows each group once.
 #[test]
 fn cli_text_shows_one_problem_with_its_72_places() {
     let t = cli("text");
-    let head = t.lines().next().expect("head line");
-    assert!(head.ends_with("; 2 problems in 73 places"), "{head}");
     assert_eq!(
-        t.matches("[MACH-SHARP-CORNER]").count(),
+        t.matches("Sharp inside corner  (72 places)").count(),
         1,
         "one card for the corners"
     );
-    assert!(t.contains("[MACH-SHARP-CORNER] Sharp inside corner: 72 places\n"));
     assert_eq!(
-        t.matches("    why: ").count(),
+        t.matches("\n  Why:      ").count(),
         2,
         "the reason once for each problem"
     );
-    assert_eq!(t.matches("    suggestion 1: ").count(), 2);
-    assert!(t.contains("    places (72):\n      1. edge between face "));
-    assert!(t.contains("\n      72. edge between face "));
-    assert_eq!(t.matches("[MACH-THIN-WALL]").count(), 1);
+    assert_eq!(t.matches("\n  Fix:      1. ").count(), 2);
+    assert!(t.contains("  Where:    edge between face "), "{t}");
+    assert!(t.contains("... (--all to list)"), "{t}");
+    assert_eq!(t.matches("COSTLY  Thin wall or floor  ").count(), 1);
 }
 
 #[test]
 fn cli_markdown_shows_one_problem_with_collapsed_places() {
+    // The Markdown of CamCraftLabs#282: the table row, then one card for the 72 corners.
     let m = cli("markdown");
-    assert!(m.starts_with("2 problems in 73 places.\n\n"), "{m}");
-    assert_eq!(m.matches("`MACH-SHARP-CORNER`").count(), 1);
-    assert!(m.contains("<details><summary>72 places</summary>"));
-    // The places are a list inside the corner card (CamCraftLabs#269), and only there.
-    assert_eq!(m.matches("\n    - edge between face ").count(), 72);
-    assert!(m.contains("- **Sharp inside corner**: 72 places _("), "{m}");
+    assert!(m.starts_with("## slot_plate.brep.json  -  score "), "{m}");
+    assert_eq!(m.matches("`SHARP-CORNER`").count(), 1);
+    assert!(m.contains("| \u{25cf} Sharp inside corner | `SHARP-CORNER` | 72 | "));
+    assert_eq!(
+        m.matches("### CANNOT BE MADE Sharp inside corner  (72 places)")
+            .count(),
+        1,
+        "{m}"
+    );
+    assert!(m.contains("- **Where:** edge between face "), "{m}");
 }
 
 #[test]
@@ -112,7 +115,7 @@ fn page_and_picture_number_each_problem_once() {
     );
     assert!(html.contains("<details><summary>72 places</summary>"));
     assert_eq!(html.matches("<li class=\"p\">").count(), 72);
-    assert!(html.contains("<th>Problems</th><th>Places</th>"));
+    assert!(html.contains("<th class=\"num\">Problems</th><th class=\"num\">Places</th>"));
     let svg = render::svg(&b, &a, render::View::Top);
     // every corner dot carries the number of its card
     assert_eq!(svg.matches("<title>1 MACH-SHARP-CORNER").count(), 72);
