@@ -2,6 +2,8 @@
 
 Rates how easy a part is to mill on a 3-axis mill, and says why, with the place of each problem (CamCraftLabs#33). Findings are in the shared form of CamCraftLabs#34. Decisions: [decisions/33-machinability.md](decisions/33-machinability.md).
 
+**Where each piece lives (CamCraftLabs#224).** The code, the web page, the Discord bot `/machinability` command, the MCP server and `data/machinability/` all stay in this repository: the plugin is released from `mkinney/solidcraft-machinability`, which holds only the release workflow (CamCraftLabs#222), and the CamCraft evaluation (CamCraftLabs#223) recommends that CamCraft run the MCP server as an outside program; CamCraft does not do so yet, because the proposal NeoTech/Camcraft#6513 waits for the maintainer. If the maintainer chooses the fold-in, the code moves into CamCraft then, by the fold-in pattern, and this note is revisited then. Decision: [decisions/224-machinability-home.md](decisions/224-machinability-home.md).
+
 ## Use
 
 ```sh
