@@ -1,0 +1,52 @@
+// The static checks of the built page for test.mjs (CamCraftLabs#97): its promises (no upload, no
+// tracking) and its notices, read from the files of the build folder. Moved out of test.mjs
+// unchanged, so that file stays under 400 lines. Node 20 or later, no packages.
+
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+
+// The page makes no request except to its own files. dir: the build folder.
+export async function checkNoRequests(dir) {
+  const html = await readFile(join(dir, "index.html"), "utf8");
+  // The real policy is the content of the CSP meta tag (not a comment), and it is exactly this.
+  const stripped = html.replace(/<!--[\s\S]*?-->/g, "");
+  const metas = [...stripped.matchAll(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]*)"\s*>/gi)];
+  assert.equal(metas.length, 1, "one CSP meta tag");
+  assert.equal(
+    metas[0][1],
+    "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'",
+  );
+  // Only anchors may point outside; no script, link, img, iframe, form or style import.
+  for (const m of stripped.matchAll(/<(script|link|img|iframe|form|source|embed|object)\b[^>]*>/gi)) {
+    assert.doesNotMatch(m[0], /(https?:)?\/\//i, m[0]);
+  }
+  // The page's scripts: no network call except fetch of a plain relative file, no URL in a
+  // variable, no image or beacon, no dynamic code. The one image source is svgUrl(), a data: URL
+  // of a picture that the analysis drew (CamCraftLabs#269).
+  for (const name of ["app.js", "directions.js", "glue.js", "view.js", "viewbar.js", "camera.js", "edges.js", "findings.js", "list.js", "theme.js", "design.js"]) {
+    const js = await readFile(join(dir, name), "utf8");
+    assert.doesNotMatch(
+      js,
+      /XMLHttpRequest|sendBeacon|WebSocket|EventSource|new Image|importScripts|import\(|innerHTML|insertAdjacentHTML|document\.write|eval\(|new Function|navigator\[|window\.open|\.assign\(|location\.(href\s*=|replace\()|location\s*=[^=]|\.src\s*=(?!\s*svgUrl\()|setAttribute\(\s*["'`](src|href)|\.href\s*=\s*["'`]?(https?:|\/\/)/,
+      name,
+    );
+    for (const m of js.matchAll(/const svgUrl = [^\n]*/g)) {
+      assert.match(m[0], /^const svgUrl = \(svg\) => `data:image\/svg\+xml;charset=utf-8,\$\{encodeURIComponent\(svg\)\}`;$/, m[0]);
+    }
+    for (const m of js.matchAll(/fetch\(([^)]*)\)/g)) {
+      // A plain relative file, with at most the cache mode (CamCraftLabs#328).
+      assert.match(m[1], /^\s*"[A-Za-z0-9_.-]+"\s*(,\s*\{\s*cache:\s*"no-cache"\s*\}\s*)?$/, `${name}: fetch of a relative file only: ${m[0]}`);
+    }
+    assert.doesNotMatch(js, /https?:\/\//, `${name}: no external URL`);
+  }
+}
+
+// The page text has the clean-room, no-affiliation, advice and privacy notices.
+export async function checkNotices(dir) {
+  const html = await readFile(join(dir, "index.html"), "utf8");
+  assert.match(html, /Your file stays on your computer/);
+  assert.match(html, /Findings are advice, not a guarantee/);
+  assert.match(html, /Not affiliated with any CAD, CAM or design-for-manufacturing vendor/);
+  assert.match(html, /Nothing comes from the code, rules or output of other CAD, CAM or design-for-manufacturing software/);
+}

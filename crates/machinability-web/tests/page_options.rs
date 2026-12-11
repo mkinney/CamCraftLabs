@@ -136,6 +136,104 @@ fn every_tool_directions_choice_of_the_page_is_accepted() {
     }
 }
 
+/// The text of each `<option>` of `<select id="{id}">`, by its value.
+fn option_texts(id: &str) -> Vec<(String, String)> {
+    let html = include_str!("../web/index.html");
+    let start = html
+        .find(&format!("<select id=\"{id}\""))
+        .expect("the select");
+    let body = &html[start..start + html[start..].find("</select>").expect("</select>")];
+    body.split("<option value=\"")
+        .skip(1)
+        .map(|opt| {
+            let (value, rest) = opt.split_once('"').expect("a closed value");
+            let text = rest.split_once('>').expect(">").1;
+            let text = text.split("</option>").next().expect("text");
+            (value.to_string(), text.to_string())
+        })
+        .collect()
+}
+
+/// CamCraftLabs#292: the page's "Required surface finish" list has each Ra choice of finish.json
+/// with its µin value and what it means, the standard one is the default, its help gives Ra in
+/// one line and each typical use, and every choice is taken by the checker with the same findings
+/// as the CLI and MCP setting of that value.
+#[test]
+fn every_finish_choice_of_the_page_says_what_it_means_and_is_accepted() {
+    let grades = machinability::finish::grades().expect("finish.json");
+    let options = option_texts("finish");
+    assert_eq!(options.len(), grades.len(), "{options:?}");
+    assert_eq!(page_select("finish").1, ["standard"], "the default choice");
+    let html = include_str!("../web/index.html");
+    let help = html
+        .split("<p id=\"finish-help\" class=\"hint\">")
+        .nth(1)
+        .and_then(|h| h.split("</p>").next())
+        .expect("the finish help");
+    let table = machinability::finish::table().expect("finish.json");
+    assert!(help.starts_with(&table.ra), "{help}");
+    let text = part("deep_hole");
+    for ((value, shown), g) in options.iter().zip(&grades) {
+        assert!(
+            shown.starts_with(&format!("Ra {} µm ({} µin)", g.ra_um, g.ra_uin)),
+            "{shown}"
+        );
+        assert!(
+            shown.ends_with(&g.like),
+            "{shown} does not end with: {}",
+            g.like
+        );
+        assert!(
+            help.contains(&format!("{}: {}.", g.ra_um, g.use_)),
+            "use of {}",
+            g.ra_um
+        );
+        let ra = machinability::finish::parse(value).expect("the value reads");
+        assert!((ra - g.ra_um).abs() < 1e-9, "{value}");
+        let a = answer(
+            &text,
+            &format!("{{\"finish\":\"{value}\",\"material\":\"steel-1018\"}}"),
+        );
+        assert_eq!(a["ok"], true, "finish \"{value}\" refused: {a}");
+        let page: Vec<String> = a["analysis"]["report"]["findings"]
+            .as_array()
+            .expect("findings")
+            .iter()
+            .filter(|f| f["rule_id"] == "MACH-FINISH")
+            .map(|f| f["what"].as_str().unwrap_or("").to_string())
+            .collect();
+        let s = machinability::mcp::settings_from(
+            &serde_json::json!({ "finish": value, "material": "steel-1018" }),
+        )
+        .expect("MCP settings");
+        let brep = machinability_web::step::read(&text).expect("the part reads");
+        let cli: Vec<String> = machinability::analyze("example.step", &brep, &s)
+            .expect("analysis")
+            .report
+            .findings
+            .iter()
+            .filter(|f| f.rule_id == "MACH-FINISH")
+            .map(|f| f.what.clone())
+            .collect();
+        assert_eq!(page, cli, "finish {value}");
+        let want = match value.as_str() {
+            "6.3" | "standard" => 0,
+            "1.6" | "0.8" => 1,
+            _ => 2, // the bore and the flat faces of deep_hole
+        };
+        assert_eq!(page.len(), want, "finish {value}: {page:?}");
+    }
+    let bad = answer(&text, "{\"finish\":\"shiny\"}");
+    assert_eq!(bad["ok"], false);
+    assert!(
+        bad["error"]
+            .as_str()
+            .unwrap_or("")
+            .contains("finish 'shiny'"),
+        "{bad}"
+    );
+}
+
 /// CamCraftLabs#290: the page's Coolant list sits next to Material, defaults to flood, and every
 /// value it can send is accepted; stainless steel on a dry machine gets MACH-COOLANT.
 #[test]

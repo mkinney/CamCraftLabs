@@ -6,7 +6,7 @@
 - Findings use the shared form (CamCraftLabs#34) with `tool: "mold"` and the ten rule ids of the issue. The JSON form of a check adds `nominal_wall`, `parting`, `marks` (faces and point per finding, same order as the findings) and `draft_script`.
 - The rules come from the one rule table of CamCraftLabs#231, `data/mold/rules.json` (machinability's form plus numbers, processes, a source registry and open questions; pages re-checked there). The ten rules of this check add a `limits` map that the checks read by name; each limit lies within the numbers of its rule, except MOLD-THICK's 0.6, which its `why` marks as our own choice. The wall range and strip limit of a plastic are the `wall` and `strip_undercut` values of its row in `data/mold/materials.json`. (Before CamCraftLabs#231 merged, this PR had its own smaller tables; the merge of main folded them into the #231 tables, so there is one table of each.)
 - One flat parting plane, square to the pull, at the lowest point unless it is given. Each sample's way out is +pull above the plane and -pull below it.
-- Wall thickness at a sample is the smaller of the inward ray and the largest empty ball. The ray counts only where it meets a face that faces back. The nominal wall is the median.
+- Wall thickness at a sample is the inward ray, and it counts only where the surface the ray meets faces back at the sample (within about 45 degrees) and the largest empty ball is at least half of the ray. The smaller of the ray and the ball is the *section*, which MOLD-THICK uses. The nominal wall is the median of the wall measures.
 - The offered draft is a SolidCraft `solid.draft` step. Its parameters are `faces` (a point on each face), `angle` (the limit), `neutral` (the parting plane as origin and normal) and `pull`. The step is the first suggestion of each MOLD-DRAFT and MOLD-DRAFT-TEXTURE finding, and `--draft-script` writes all of them as one command script.
 - Nine test parts, each made by a SolidCraft command script in `tools/mold-parts/` and listed with its expected findings in `data/mold/expected.json`, as machinability does.
   - The SolidCraft output (`make.sh`) could not be made in this job. The STEP and reader files in `data/mold/parts/` therefore come from a Python stand-in with the same shapes, and the parts stay in `AWAITING_OUTPUT` until the output is stored (the same path the machinability parts took, CamCraftLabs#33).
@@ -14,7 +14,7 @@
 
 **Why.** The issue asks for findings in the shared form, reuse of the machinability code, test parts from SolidCraft scripts with expected findings in a file, and draft offered as a `solid.draft` step. Other tools (the mold maker of CamCraftLabs#233 to #238, and the web page) will read the rule ids, the `limits` keys and the JSON form, so these are a data form that others depend on.
 
-- Near a drafted edge the inward ray meets a slanted face and reads a wedge, not a wall. Without the faces-back test, the 2 deg drafted plate gave a false MOLD-WALL-UNIFORM. The ball also bounds the ray where a ray runs along a wall.
+- Near a drafted edge the inward ray meets a slanted face and reads a wedge, not a wall. Without the faces-back test, the 2 deg drafted plate gave a false MOLD-WALL-UNIFORM. The ball also keeps a ray that runs along a wall or an edge from counting as a wall.
 - The rule table keeps machinability's form, so its source check and page rendering apply unchanged.
 
 **Dropped.**

@@ -2,7 +2,7 @@
 
 CamCraftLabs#238 (parent CamCraftLabs#226). Section 6.3 of [decisions/226-mold-research.md](decisions/226-mold-research.md) lists six SolidCraft features that the `mold` tool ([mold.md](mold.md)) would use. They are filed in SolidCraft ([tangency-labs/solidcraft](https://github.com/tangency-labs/solidcraft)), not built here. Until they exist, the tool uses the fallback named in the table, and none of them blocks the flat-parting-plane mold that `mold make` writes today.
 
-Checked on 2026-12-10 against SolidCraft 0.60.2 (latest release) and its `main` branch at `343e8e5`: the issues below are open, `inspect.silhouette` returns a pixel mask and no area (`crates/engine/src/schema/silhouette.rs`), `inspect.draft` only turns on a view colour and returns no face list (`crates/engine/src/cmd/surface_analysis.rs`), and no command keeps a shrinkage as a parameter.
+Checked on 2026-12-11 against SolidCraft v0.61.0 (tag at `4779e45`; first checked on 2026-12-10 at 0.60.2, `main` at `343e8e5`, with the same result): the issues below are open, `inspect.silhouette` returns a pixel mask and no area ([`crates/engine/src/schema/silhouette.rs`](https://github.com/tangency-labs/solidcraft/blob/4779e45a4dc7e81bded1b43a708281fc55cd3988/crates/engine/src/schema/silhouette.rs)), `inspect.draft` only turns on a view colour and returns no face list ([`crates/engine/src/cmd/surface_analysis.rs`](https://github.com/tangency-labs/solidcraft/blob/4779e45a4dc7e81bded1b43a708281fc55cd3988/crates/engine/src/cmd/surface_analysis.rs)), and no command keeps a shrinkage as a parameter.
 
 ## The six features and where each is filed
 
@@ -80,6 +80,8 @@ Example: a part with a 2 % shrinkage about the middle of its base gives a 60 mm 
 
 The mold piece that needs this: the part scaled by the shrinkage before it is cut from the mold block (the cavity). Until it exists, an outside mold tool writes `solid.scale` with the factor worked out from its own material table.
 
+Related: #21070 (manufacturing intent in the design); [a comment there](https://github.com/tangency-labs/solidcraft/issues/21070#issuecomment-7090768792) lists a shrinkage allowance as intent for injection moulding. That issue does not ask for this feature.
+
 ## What the owner does
 
-Filing an issue in SolidCraft is the owner's step: it is another project's tracker, and the CamCraftLabs#238 job was told to open no issues. For each of A, B and C: open a feature request in [tangency-labs/solidcraft](https://github.com/tangency-labs/solidcraft/issues/new/choose) with the draft's title and text, then add the number to the table above and on CamCraftLabs#238. Optionally, add a comment to #20734, #30366, #12626 and #20452 that names the mold piece each one serves (the table's third column), so that SolidCraft sees a user for each.
+Filing an issue in SolidCraft is the owner's step: it is another project's tracker. For each of A, B and C: open a feature request in [tangency-labs/solidcraft](https://github.com/tangency-labs/solidcraft/issues/new/choose) with the draft's title and text, then add the number to the table above and on CamCraftLabs#238. Optionally, add a comment to #20734, #30366, #12626, #26525 and #20452 that names the mold piece each one serves (the table's third column), so that SolidCraft sees a user for each.

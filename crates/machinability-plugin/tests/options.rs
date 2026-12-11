@@ -1,10 +1,11 @@
 //! The dialog's values become the CLI's settings, with the CLI's defaults and checks.
 
 use machinability::Settings;
+use machinability::settings::DEFAULT_TOOL_MIN_RADIUS;
 use machinability_plugin::options::{
-    dialog_values, event_design, is_panel_event, settings, settings_to_save,
+    AS_MACHINE, CUSTOM, FIELDS, NO_LIMIT, dialog_values, event_design, is_panel_event, rate_schema,
+    settings, settings_to_save, verbose,
 };
-use machinability_plugin::report::{Cell, status};
 use serde_json::json;
 
 #[test]
@@ -90,10 +91,108 @@ fn a_null_design_is_no_token() {
     assert_eq!(event_design(&json!({ "design": t.clone() })), Some(t));
 }
 
+/// The dialog's defaults are the CLI's (CamCraftLabs#309): the top only and the shared smallest
+/// tool radius, no stock and no travel limit, coolant as the machine says.
 #[test]
-fn the_status_cell_is_the_summary_status_row() {
+fn the_dialog_defaults_are_the_cli_defaults() {
+    let schema = rate_schema().expect("schema");
+    let mut values = serde_json::Map::new();
+    for (k, f) in schema["properties"].as_object().expect("properties") {
+        values.insert(k.clone(), f["default"].clone());
+    }
+    let s = settings(&serde_json::Value::Object(values)).expect("settings");
+    let d = Settings::default();
+    assert_eq!(s.directions, d.directions);
+    assert_eq!(s.tool_min_radius, d.tool_min_radius);
+    assert_eq!(s.tool_min_radius, DEFAULT_TOOL_MIN_RADIUS);
+    assert_eq!(s.material, d.material);
+    assert_eq!(s.coolant, d.coolant);
+    assert_eq!((s.stock, s.travel), (None, None));
     assert_eq!(
-        status("old"),
-        vec![("/summary/4/value".to_string(), Cell::Text("old".into()))]
+        schema["properties"]["directions"]["oneOf"][0]["const"],
+        "3axis"
     );
+}
+
+/// "No limit" leaves the stock and the travel out, whatever the size fields hold.
+#[test]
+fn no_limit_ignores_the_size_fields() {
+    let s = settings(&json!({"stock": NO_LIMIT, "stock_x": 5, "travel": NO_LIMIT, "travel_x": 5}))
+        .expect("settings");
+    assert_eq!((s.stock, s.travel), (None, None));
+}
+
+/// A machine of the shared list gives its travel; "Enter the travel" takes the fields.
+#[test]
+fn the_machine_picker_gives_the_travel() {
+    let s = settings(&json!({"travel": "tormach-pcnc440"})).expect("settings");
+    assert_eq!(s.travel, Some([254.0, 158.75, 254.0]));
+    let s = settings(&json!({"travel": CUSTOM, "travel_x": 300, "travel_y": 200, "travel_z": 250}))
+        .expect("settings");
+    assert_eq!(s.travel, Some([300.0, 200.0, 250.0]));
+    assert!(settings(&json!({"travel": "no-such-mill"})).is_err());
+    let titles = rate_schema().expect("schema")["properties"]["travel"]["oneOf"].clone();
+    assert!(titles.as_array().expect("machines").len() > 2);
+}
+
+/// The coolant field takes the shared ids; "as the machine" is the default.
+#[test]
+fn the_coolant_is_read() {
+    let flood = settings(&json!({})).expect("settings").coolant;
+    assert_eq!(
+        settings(&json!({"coolant": AS_MACHINE}))
+            .expect("settings")
+            .coolant,
+        flood
+    );
+    for c in machinability::coolant::ALL {
+        let s = settings(&json!({"coolant": c.id()})).expect("settings");
+        assert_eq!(
+            s.coolant,
+            machinability::machines::coolant_for(None, Some(c))
+        );
+    }
+    assert!(settings(&json!({"coolant": "lemonade"})).is_err());
+}
+
+/// The material list is the shared one, by name.
+#[test]
+fn the_materials_are_the_shared_list() {
+    let schema = rate_schema().expect("schema");
+    let list = schema["properties"]["material"]["oneOf"]
+        .as_array()
+        .expect("list")
+        .clone();
+    assert_eq!(
+        list.len(),
+        machinability::material::ids().expect("ids").len()
+    );
+    assert!(
+        list.iter()
+            .all(|m| m["title"].as_str().is_some_and(|t| !t.is_empty()))
+    );
+}
+
+/// The memory line in SolidCraft's log is a debug setting, off by default (CamCraftLabs#309).
+#[test]
+fn the_memory_log_line_is_a_debug_setting() {
+    assert!(!verbose(&json!({})));
+    assert!(verbose(&json!({"verbose": true})));
+    assert!(!verbose(&json!({"verbose": false})));
+}
+
+/// Every field of the dialog is in [`FIELDS`] (the values a dialog saves).
+#[test]
+fn the_fields_are_the_dialog() {
+    let schema = rate_schema().expect("schema");
+    let mut keys: Vec<&str> = schema["properties"]
+        .as_object()
+        .expect("properties")
+        .keys()
+        .map(String::as_str)
+        .collect();
+    let mut fields = FIELDS.to_vec();
+    keys.sort_unstable();
+    fields.sort_unstable();
+    assert_eq!(keys, fields);
 }

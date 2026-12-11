@@ -49,10 +49,12 @@ export function boxEdges(centre, size) {
 // The label text of one axis (`axis`, an axis of the file) of a box. `near`: nearAxes() for the
 // envelope, or null. With it the head names the machine axis that lies along the file axis, and a
 // tight axis gives what the rule measured on it: the part on X and Y; on Z the part, the
-// workholding and the tool together, since the share counts all three.
+// workholding and the tool together, since the share counts all three. When the rule turned the
+// part, the envelope head says "(turned)": its letter is the machine axis, while the Stock box
+// keeps the file's letters, so the two boxes can name the same edge with different letters.
 export function labelText(name, axis, size, part, near = null) {
   const m = near ? near.axis[axis] : axis;
-  const head = name === "stock" ? `Stock ${AXES[axis]}` : AXES[m];
+  const head = name === "stock" ? `Stock ${AXES[axis]}` : near?.turned ? `${AXES[m]} (turned)` : AXES[m];
   const pct = () => `${Math.round(near.share[axis] * 100)}%`;
   let tail = "";
   if (part[axis] > size[axis] + 1e-6) tail = `, part ${short(part[axis])}`;

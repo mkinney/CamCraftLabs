@@ -92,22 +92,17 @@ pub fn plain(f: &Failure) -> Plain {
     }
 }
 
-/// The panel after a failed rating: no rows of an old rating, and the summary says it is not
-/// rated, what went wrong and what to do.
+/// The status line of a rating that did not finish.
+pub const NOT_RATED: &str = "Not rated: the rating did not finish.";
+
+/// The panel after a failed rating: no rows of an old rating; the status says it is not rated,
+/// and the list says what went wrong and what to do, in whole rows (CamCraftLabs#309).
 pub fn rate_cells(p: &Plain) -> Vec<(String, Cell)> {
-    let mut out = Vec::new();
-    for (row, (id, item, value)) in [
-        ("score", "Score", "Not rated: the rating did not finish."),
-        ("problem", "Problem", p.problem.as_str()),
-        ("todo", "What to do", p.todo.as_str()),
-    ]
-    .into_iter()
-    .enumerate()
-    {
-        out.push((format!("/summary/{row}/id"), Cell::Text(id.into())));
-        out.push((format!("/summary/{row}/item"), Cell::Text(item.into())));
-        out.push((format!("/summary/{row}/value"), Cell::Text(value.into())));
-    }
+    let mut out = crate::panel::status(NOT_RATED);
+    out.extend(crate::panel::text_rows(
+        "findings",
+        &[p.problem.clone(), p.todo.clone()],
+    ));
     out
 }
 
