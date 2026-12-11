@@ -259,12 +259,30 @@ fn a_fix_button_picks_by_the_kind_of_row() {
         fix::row_pick(place, false, Some(&m)),
         Ok(Pick::Numbers(vec![n]))
     );
-    assert_eq!(fix::row_pick(place, true, Some(&m)), Ok(Pick::Like(n)));
-    let group = &sharp.problems[0].id;
-    assert!(matches!(
-        fix::row_pick(group, false, Some(&m)),
-        Ok(Pick::Like(_))
-    ));
+    // A group (and Fix all like chosen on one of its places) takes exactly the places the
+    // group's row counts.
+    let problem = &sharp.problems[0];
+    let numbers: Vec<usize> = problem
+        .places
+        .iter()
+        .map(|p| fix::row_number(&p.id).expect("number"))
+        .collect();
+    assert_eq!(problem.findings, numbers);
+    assert_eq!(problem.findings.len(), problem.count);
+    assert_eq!(
+        fix::row_pick(place, true, Some(&m)),
+        Ok(Pick::Numbers(numbers.clone()))
+    );
+    assert_eq!(
+        fix::row_pick(&problem.id, false, Some(&m)),
+        Ok(Pick::Numbers(numbers.clone()))
+    );
+    assert_eq!(
+        fix::row_pick(&problem.id, true, Some(&m)),
+        Ok(Pick::Numbers(numbers))
+    );
+    // With no saved list (or one saved before the numbers were kept), the row id alone.
+    assert_eq!(fix::row_pick(place, true, None), Ok(Pick::Like(n)));
     assert_eq!(fix::row_pick(&sharp.id, false, Some(&m)), Ok(Pick::All));
     let wall = m
         .rules

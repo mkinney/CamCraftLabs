@@ -158,6 +158,26 @@ fn each_design_keeps_its_own_rating() {
     assert!(rated::of_design(Some(&failed), &of("a", 2)).is_none());
 }
 
+/// The designs a new rating pushes out are named, so that their panel files are emptied; a
+/// rating of a kept design drops none.
+#[test]
+fn the_dropped_designs_are_named_for_their_panel_files() {
+    let mut all = Value::Null;
+    for i in 0..rated::KEEP_DESIGNS {
+        let t = of(&format!("d{i}"), 1);
+        let next = rated::with_rating(Some(&all), &t, rated::record(&t, None, RATED));
+        assert!(rated::dropped(Some(&all), &next).is_empty());
+        all = next;
+    }
+    let again = of("d3", 2);
+    let next = rated::with_rating(Some(&all), &again, rated::record(&again, None, RATED));
+    assert!(rated::dropped(Some(&all), &next).is_empty(), "d3 kept");
+    let t = of("new", 1);
+    let after = rated::with_rating(Some(&next), &t, rated::record(&t, None, RATED));
+    assert_eq!(rated::dropped(Some(&next), &after), ["d0"]);
+    assert!(rated::dropped(None, &after).is_empty());
+}
+
 /// Switching to a design with no rating, or to another design than the panel shows, says so in
 /// a whole sentence; the panel's own design is checked as before.
 #[test]

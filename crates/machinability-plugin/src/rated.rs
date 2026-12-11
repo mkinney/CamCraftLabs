@@ -139,6 +139,28 @@ pub fn with_rating(ratings: Option<&Value>, token: &Value, record: Value) -> Val
     json!({"order": order, "designs": designs})
 }
 
+/// The designs whose ratings `before` kept and `after` no longer keeps (beyond
+/// [`KEEP_DESIGNS`]): the plugin empties their panel files in the work folder, so that the folder
+/// holds at most one panel per kept rating.
+pub fn dropped(before: Option<&Value>, after: &Value) -> Vec<String> {
+    let ids = |r: Option<&Value>| -> Vec<String> {
+        r.and_then(|r| r.get("order"))
+            .and_then(Value::as_array)
+            .map(|a| {
+                a.iter()
+                    .filter_map(Value::as_str)
+                    .map(String::from)
+                    .collect()
+            })
+            .unwrap_or_default()
+    };
+    let kept = ids(Some(after));
+    ids(before)
+        .into_iter()
+        .filter(|id| !kept.contains(id))
+        .collect()
+}
+
 /// The panel's status line when another open design is active than the one the panel shows.
 pub const OTHER_DESIGN: &str =
     "The panel shows the rating of another open design: press Rate again to rate this one.";
