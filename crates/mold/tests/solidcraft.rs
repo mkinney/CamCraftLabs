@@ -11,21 +11,11 @@ use common::data;
 use machinability::reader;
 use std::collections::BTreeSet;
 
-/// Parts whose SolidCraft output (`make.sh <name>`) is not made yet. The job that wrote these
-/// scripts could not run SolidCraft, so the parts were made with make_parts_plain.py (the same
-/// shapes, data/mold/parts/). A part leaves this list in the change that adds its output (the
-/// check below fails as soon as the output exists).
-const AWAITING_OUTPUT: [&str; 9] = [
-    "boss",
-    "clean",
-    "draft",
-    "rib",
-    "strip",
-    "thick",
-    "undercut",
-    "wall",
-    "wall_uniform",
-];
+/// Parts whose SolidCraft output (`make.sh <name>`) is not made yet. All nine parts of
+/// CamCraftLabs#232 are made under SolidCraft 0.58.0 and stored (data/mold/solidcraft/), so
+/// the list is empty; it stays for a part whose script lands before its output, and the check
+/// below fails as soon as the output exists (the same mechanism as CamCraftLabs#33).
+const AWAITING_OUTPUT: [&str; 0] = [];
 
 /// The commands the scripts may use: the SolidCraft commands of the research file, section 6.1,
 /// and the sketch commands that the machinability scripts use.
@@ -236,4 +226,58 @@ fn solidcraft_designs_give_the_expected_findings() {
         fails.extend(common::check_brep(&name, &fresh, want));
     }
     assert!(fails.is_empty(), "{}", fails.join("\n"));
+}
+
+/// The offered `solid.draft` steps run through SolidCraft on the `draft` part: the check offers
+/// them for the stored part, the steps go after the part's own commands, and the fresh part
+/// then has no MOLD-DRAFT or MOLD-DRAFT-TEXTURE finding left (CamCraftLabs#232: a finding can
+/// offer added draft as a `solid.draft` step). Needs SolidCraft headless, like the lanes above.
+#[test]
+fn the_offered_draft_steps_draft_the_part_past_their_limit() {
+    if !enabled() {
+        eprintln!("skipped: MOLD_SOLIDCRAFT_TESTS is not 1");
+        return;
+    }
+    let stored = data("solidcraft/draft.step");
+    let offered = mold::check_file(&stored, &mold::Settings::default())
+        .expect("check the stored draft part")
+        .draft_script
+        .expect("the draft part offers a draft step");
+    let steps = offered["commands"].as_array().expect("commands");
+    assert!(!steps.is_empty());
+    assert!(steps.iter().all(|s| s["command"] == "solid.draft"));
+    let script = std::fs::read(format!("{}/draft.json", scripts_dir())).expect("script");
+    let mut v: serde_json::Value =
+        serde_json::from_slice(&script).unwrap_or_else(|e| panic!("script: {e}"));
+    v["commands"]
+        .as_array_mut()
+        .expect("commands")
+        .extend(steps.iter().cloned());
+    v["note"] = serde_json::json!(
+        "CamCraftLabs#232: the draft part with the solid.draft steps mold check offers, appended."
+    );
+    let drafted = reader::solidcraft_to_step(
+        "draft-drafted.json",
+        &serde_json::to_vec(&v).expect("script json"),
+    )
+    .expect("SolidCraft on the drafted script");
+    let tmp = std::env::temp_dir().join(format!(
+        "mold-test-{}-draft-drafted.step",
+        std::process::id()
+    ));
+    std::fs::write(&tmp, &drafted).expect("write the fresh STEP");
+    let c = mold::check_file(tmp.to_str().expect("utf8"), &mold::Settings::default())
+        .expect("check the drafted part");
+    std::fs::remove_file(&tmp).ok();
+    let left: Vec<&str> = c
+        .report
+        .findings
+        .iter()
+        .map(|f| f.rule_id.as_str())
+        .filter(|r| r.starts_with("MOLD-DRAFT"))
+        .collect();
+    assert!(
+        left.is_empty(),
+        "the drafted part still has draft findings: {left:?}"
+    );
 }
