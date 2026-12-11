@@ -44,10 +44,17 @@ function summary(a) {
   };
 }
 
+// loft_overhang is compared with the six sides: from the top only, the coarse stored mesh of its
+// face 7 makes the CLI call part of that face unreachable (see the test
+// loft_overhang_from_the_top_differs_only_by_the_coarse_stored_mesh_of_face_7 in tests/parts.rs).
+const SIX_SIDES = new Set(["loft_overhang"]);
+
 for (const p of PARTS) {
   test(`${p}: the page gives the same findings as the command-line tool`, async () => {
-    const out = execFileSync(cli, ["analyze", join(parts, `${p}.brep.json`), "--format", "json"], { encoding: "utf8" });
-    const r = await reader.analyze(`${p}.step`, await readFile(join(parts, `${p}.step`)));
+    const six = SIX_SIDES.has(p);
+    const flags = six ? ["--directions", "6"] : [];
+    const out = execFileSync(cli, ["analyze", join(parts, `${p}.brep.json`), "--format", "json", ...flags], { encoding: "utf8" });
+    const r = await reader.analyze(`${p}.step`, await readFile(join(parts, `${p}.step`)), six ? { directions: "6" } : undefined);
     assert.equal(r.ok, true, r.error);
     assert.deepEqual(summary(r.analysis), summary(JSON.parse(out)));
     // Every finding has the reason, its source and a suggestion, as in the CLI.
@@ -246,7 +253,7 @@ test("the page makes no request except to its own files", async () => {
   // The page's scripts: no network call except fetch of a plain relative file, no URL in a
   // variable, no image or beacon, no dynamic code. The one image source is svgUrl(), a data: URL
   // of a picture that the analysis drew (CamCraftLabs#269).
-  for (const name of ["app.js", "glue.js", "view.js", "findings.js", "list.js"]) {
+  for (const name of ["app.js", "glue.js", "view.js", "findings.js", "list.js", "theme.js"]) {
     const js = await readFile(join(dir, name), "utf8");
     assert.doesNotMatch(
       js,
