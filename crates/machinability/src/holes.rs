@@ -8,11 +8,31 @@ use crate::rules::{Hit, HitSpec, Rules, hit, p3};
 use crate::settings::Settings;
 
 /// Common metric drill sizes (mm): 0.1 steps to 3 mm, 0.5 steps to 32 mm, 1/64 inch steps to 1 1/4 inch.
-fn is_common_size(d: f64) -> bool {
+pub fn is_common_size(d: f64) -> bool {
     let near = |x: f64| (d - x).abs() < 0.02;
     let metric = (d <= 3.0 && near((d * 10.0).round() / 10.0)) || near((d * 2.0).round() / 2.0);
     let inch = near((d / 25.4 * 64.0).round() / 64.0 * 25.4);
     metric || inch
+}
+
+/// The nearest common drill sizes below and above `d` (mm), of the same series as
+/// [`is_common_size`] (CamCraftLabs#312: "change to the nearest standard drill").
+pub fn common_sizes(d: f64) -> (Option<f64>, Option<f64>) {
+    let tenths = (1..=30).map(|i| f64::from(i) / 10.0);
+    let halves = (1..=64).map(|i| f64::from(i) * 0.5);
+    let inch = (1..=80).map(|i| f64::from(i) * 25.4 / 64.0);
+    let all: Vec<f64> = tenths.chain(halves).chain(inch).collect();
+    let below = all
+        .iter()
+        .copied()
+        .filter(|x| *x < d - 0.02)
+        .fold(None, |m: Option<f64>, x| Some(m.map_or(x, |m| m.max(x))));
+    let above = all
+        .iter()
+        .copied()
+        .filter(|x| *x > d + 0.02)
+        .fold(None, |m: Option<f64>, x| Some(m.map_or(x, |m| m.min(x))));
+    (below, above)
 }
 
 #[derive(Default)]

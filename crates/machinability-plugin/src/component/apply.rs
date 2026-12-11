@@ -50,14 +50,14 @@ fn clicked(params: &Value, like: bool) -> Result<Option<Button>, PluginError> {
 
 /// A fix that applies nothing: the panel says which corner stopped it and why, and the call
 /// succeeds so that SolidCraft keeps the panel's status (a failed call drops its panel updates).
-fn refuse(reply: Value, text: &str) -> Result<Value, PluginError> {
+pub(super) fn refuse(reply: Value, text: &str) -> Result<Value, PluginError> {
     status(text)?;
     ui::show_panel(PANEL, true)?;
     say(log::Level::Warn, &format!("machinability: {text}"));
     Ok(reply)
 }
 
-fn export(file: &str) -> Result<String, PluginError> {
+pub(super) fn export(file: &str) -> Result<String, PluginError> {
     let path = format!("grant:{}/{file}", crate::WORK_GRANT);
     run("file.export_step", &json!({ "path": path }))?;
     Ok(step_text(files::read_file(crate::WORK_GRANT, file)?))
