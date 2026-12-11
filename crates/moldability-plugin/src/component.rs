@@ -1,0 +1,208 @@
+//! The glue to SolidCraft's plugin contract: the entries `check`, `show` and `settings`, and
+//! the panel's declarations. Only the WebAssembly build has it; everything it calls is tested
+//! natively in the other modules. The WIT file is the machinability plugin's copy of
+//! SolidCraft's (crates/machinability-plugin/wit), world `panel-plugin`.
+//! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
+
+wit_bindgen::generate!({ path: "../machinability-plugin/wit", world: "panel-plugin", generate_all });
+
+use crate::failure::{self, Failure};
+use crate::options::{self, PANEL};
+use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
+use craft::plugin::{commands, control, files, forms, log, ui, user_storage};
+use machinability_plugin::report::Cell;
+use serde_json::{Value, json};
+
+struct Plugin;
+
+fn invalid(field: &str, reason: impl ToString) -> PluginError {
+    PluginError::InvalidInput(FieldFailure {
+        field: field.into(),
+        reason: reason.to_string(),
+    })
+}
+
+fn run(command: &str, args: &Value) -> Result<Value, PluginError> {
+    let reply = commands::run(command, &args.to_string())?;
+    serde_json::from_str(&reply).map_err(|e| invalid(command, format!("reply: {e}")))
+}
+
+fn stored(key: &str) -> Result<Option<Value>, PluginError> {
+    Ok(user_storage::get(key)?.and_then(|t| serde_json::from_str(&t).ok()))
+}
+
+fn bodies() -> Result<Vec<String>, PluginError> {
+    let reply = run("inspect.measure", &json!({"names_only": true}))?;
+    Ok(machinability_plugin::body_names(&reply))
+}
+
+fn to_wit(cells: Vec<(String, Cell)>) -> Vec<Datum> {
+    cells
+        .into_iter()
+        .map(|(path, c)| Datum {
+            path,
+            value: match c {
+                Cell::Text(t) => WitValue::Text(t),
+                Cell::Number(x) => WitValue::Number(x),
+                Cell::Integer(n) => WitValue::Integer(n),
+            },
+        })
+        .collect()
+}
+
+/// Clears the panel and draws `cells` (`set-data` cannot take a row away).
+fn draw(cells: Vec<(String, Cell)>) -> Result<(), PluginError> {
+    ui::clear_data(PANEL)?;
+    ui::set_data(PANEL, &to_wit(cells))?;
+    ui::show_panel(PANEL, true)
+}
+
+fn status(text: &str) -> Result<(), PluginError> {
+    ui::set_data(PANEL, &to_wit(machinability_plugin::panel::status(text)))
+}
+
+/// A line in SolidCraft's plugin log, cut to the length SolidCraft takes.
+fn say(level: log::Level, text: &str) {
+    log::log(
+        level,
+        &machinability_plugin::fix::clip(text, machinability_plugin::fix::LOG_BYTES),
+    );
+}
+
+/// STEP text is ASCII by the standard; a file that is not UTF-8 is read as ISO-8859-1.
+fn step_text(bytes: Vec<u8>) -> String {
+    match String::from_utf8(bytes) {
+        Ok(s) => s,
+        Err(e) => e.into_bytes().iter().map(|&c| c as char).collect(),
+    }
+}
+
+fn to_failure(e: &PluginError) -> Failure {
+    match e {
+        PluginError::PermissionDenied(r) => Failure::PermissionDenied(r.clone()),
+        PluginError::CommandFailed(c) => Failure::CommandFailed {
+            command: c.command.clone(),
+            reason: c.reason.clone(),
+        },
+        PluginError::LimitExceeded(r) => Failure::LimitExceeded(r.clone()),
+        PluginError::InvalidManifest(f) | PluginError::InvalidInput(f) => Failure::InvalidInput {
+            field: f.field.clone(),
+            reason: f.reason.clone(),
+        },
+        PluginError::Trap(r) => Failure::Trap(r.clone()),
+        PluginError::Cancelled => Failure::Cancelled,
+        PluginError::Unsupported(r) => Failure::Unsupported(r.clone()),
+    }
+}
+
+/// A check started in the panel that failed: the panel says what went wrong and what to do,
+/// and the call ends without error, because SolidCraft drops the panel updates of a call that
+/// fails (the machinability plugin's rule, CamCraftLabs#315). No rows of an old check stay.
+fn tell_panel(e: &PluginError) -> Result<Value, PluginError> {
+    let plain = failure::plain(&to_failure(e));
+    say(
+        log::Level::Warn,
+        &format!(
+            "moldability: check failed: {} {}",
+            plain.problem, plain.todo
+        ),
+    );
+    draw(crate::report::failed_cells(&plain.problem, &plain.todo))?;
+    Ok(json!({"checked": false, "error": plain.problem, "what_to_do": plain.todo}))
+}
+
+fn check(params: &Value) -> Result<Value, PluginError> {
+    let values = if options::is_panel_event(params) {
+        stored("settings")?.unwrap_or_else(|| json!({}))
+    } else {
+        options::dialog_values(params)
+    };
+    let s = options::settings(&values).map_err(|e| invalid("params", e))?;
+    if let Some(save) = options::settings_to_save(params) {
+        user_storage::set("settings", &save.to_string())?;
+    }
+    control::progress(0.05, "reading the bodies");
+    let bodies = bodies()?;
+    if bodies.is_empty() {
+        return Err(PluginError::Unsupported(
+            "the design has no body to check".into(),
+        ));
+    }
+    control::progress(0.1, "exporting the design to STEP");
+    let path = format!("grant:{}", crate::manifest::step_file());
+    run("file.export_step", &json!({ "path": path }))?;
+    let text = step_text(files::read_file(crate::WORK_GRANT, crate::STEP_FILE)?);
+    control::progress(0.2, "naming the faces");
+    // Naming is best effort: a body SolidCraft cannot list leaves its faces as `face <n>` and
+    // the check stands; the log says why.
+    let model_faces: Vec<Value> = bodies
+        .iter()
+        .take(crate::MAX_NAMED_BODIES)
+        .map(|b| {
+            run("model.faces", &json!({ "body": b })).unwrap_or_else(|e| {
+                say(
+                    log::Level::Warn,
+                    &format!("moldability: model.faces of {b} failed ({e:?}); its faces are numbered, not named"),
+                );
+                Value::Null
+            })
+        })
+        .collect();
+    control::progress(0.3, "checking the part");
+    let checked =
+        crate::check(&text, &s, &bodies, &model_faces).map_err(PluginError::Unsupported)?;
+    drop(text);
+    draw(checked.cells)?;
+    Ok(checked.reply)
+}
+
+fn show(params: &Value) -> Result<Value, PluginError> {
+    let row = params
+        .get("row")
+        .and_then(Value::as_str)
+        .ok_or_else(|| invalid("row", "click a finding in the panel first"))?;
+    // The "no problems" sentence names no faces: the click changes nothing.
+    if crate::report::is_info_row(row) {
+        return Ok(json!({ "selected": null, "info_row": row }));
+    }
+    let args = crate::select_params(row, &bodies()?).map_err(|e| invalid("row", e))?;
+    let reply = run("select.set", &args)?;
+    run("view.fit", &json!({}))?;
+    status("Selected the faces of the finding. Click another one, or press Check again.")?;
+    Ok(json!({ "selected": reply.get("selected").cloned().unwrap_or(Value::Null) }))
+}
+
+fn settings() -> Result<Value, PluginError> {
+    let values = stored("settings")?.unwrap_or_else(|| json!({}));
+    forms::open("check", &values.to_string())?;
+    Ok(json!({"opened": "check"}))
+}
+
+impl exports::craft::plugin::entry::Guest for Plugin {
+    fn execute(entry: String, params: String) -> Result<String, PluginError> {
+        let p: Value = serde_json::from_str(&params).map_err(|e| invalid("params", e))?;
+        let result = match entry.as_str() {
+            "check" => check(&p),
+            "show" => show(&p),
+            "settings" => settings(),
+            _ => return Err(invalid("entry", format!("no entry `{entry}`"))),
+        };
+        let reply = match result {
+            Ok(reply) => reply,
+            // A check from the panel ends with its reason in the panel; a cancel stays a cancel.
+            Err(e)
+                if entry == "check"
+                    && options::is_panel_event(&p)
+                    && !matches!(e, PluginError::Cancelled) =>
+            {
+                tell_panel(&e)?
+            }
+            Err(e) => return Err(e),
+        };
+        Ok(reply.to_string())
+    }
+}
+
+mod panel;
+
+export!(Plugin);

@@ -29,7 +29,10 @@ test("app.js names the file for a drop, a choice, the example and a fixed part",
   const app = readFileSync(new URL("./app.js", import.meta.url), "utf8");
   const calls = [...app.matchAll(/^\s*setFile\((.*)\);$/gm)].map((m) => m[1].trim());
   assert.ok(calls.includes("{ name: file.name, bytes }"), `a drop or choice: ${calls}`);
-  assert.ok(calls.includes('{ name: "example.step", bytes }'), `the example part: ${calls}`);
+  // The two example buttons share loadExample(name, response) (CamCraftLabs#267).
+  assert.ok(calls.includes("{ name, bytes }"), `the example parts: ${calls}`);
+  assert.match(app, /loadExample\("example\.step", fetch\("example\.step"/, "the T-slot example");
+  assert.match(app, /loadExample\("machinability_demo\.step", fetch\("machinability_demo\.step"/, "the demo part");
   assert.ok(calls.includes("{ name, bytes: new TextEncoder().encode(r.step) }"), `a fixed part: ${calls}`);
   assert.ok(calls.includes("null"), `cleared when a file cannot be checked: ${calls}`);
   assert.doesNotMatch(app, /^\s*current = /m, "current is set only through setFile");

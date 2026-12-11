@@ -70,6 +70,12 @@ PARTS = (
         "spline_logo",
         "A raised logo whose outline is a fit-point spline: freeform (B-spline) walls, with nothing to flag.",
     ),
+    (
+        "machinability_demo",
+        "The demo part of CamCraftLabs#267: one 120 x 80 x 40 block with every kind of finding - a sharp pocket, "
+        "a closed T-slot, a deep narrow slot, deep and odd-size holes, a 0.6 mm wall, a 1.2 mm slot and a 0.5 mm "
+        "tube wall - beside features that are fine; the page loads this design from its second example button.",
+    ),
 )
 
 # The parts are made to show one problem each with the six sides allowed (three_setups needs three

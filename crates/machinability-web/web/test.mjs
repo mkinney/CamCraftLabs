@@ -106,7 +106,11 @@ test("the built page has no SolidCraft design reader", async () => {
   assert.deepEqual(files.filter((f) => /machinability_sc|design\.js/.test(f)), []);
   assert.ok(files.includes("files.js"), files.join(" "));
   const app = await readFile(join(dir, "app.js"), "utf8");
-  assert.deepEqual([...app.matchAll(/fetch\("([^"]+)"/g)].map((m) => m[1]).sort(), ["example.step", "machinability_web.wasm"]);
+  // What the page asks its own site for: the module and the two example parts (CamCraftLabs#267),
+  // each a STEP file in the build.
+  const asked = [...app.matchAll(/fetch\("([^"]+)"/g)].map((m) => m[1]).sort();
+  assert.deepEqual(asked, ["example.step", "machinability_demo.step", "machinability_web.wasm"]);
+  for (const f of asked) assert.ok(files.includes(f), `${f} is in the build`);
 });
 
 // CamCraftLabs#263: the 72 sharp corners of the slot plate are one problem in 72 places; every
@@ -148,6 +152,24 @@ test("the example part of the page is a test part", async () => {
   assert.deepEqual(summary(r.analysis), summary(JSON.parse(out)));
   const ids = r.analysis.report.findings.map((f) => f.rule_id);
   assert.deepEqual(ids, Array(10).fill("MACH-UNDERCUT"));
+});
+
+// The demo part of CamCraftLabs#267 is the page's second example button: the bundled STEP is the
+// test part of expected.json, with the findings of the CLI and of expected.json (the six sides).
+test("the demo part of the page is the #267 test part", async () => {
+  const bundled = await readFile(join(dir, "machinability_demo.step"));
+  assert.ok(bundled.equals(await readFile(join(parts, "machinability_demo.step"))), "the bundled STEP is the test part");
+  const r = await reader.analyze("machinability_demo.step", bundled, { directions: "6" });
+  assert.equal(r.ok, true, r.error);
+  const out = execFileSync(cli, ["analyze", join(parts, "machinability_demo.brep.json"), "--format", "json", "--directions", "6"], { encoding: "utf8" });
+  assert.deepEqual(summary(r.analysis), summary(JSON.parse(out)));
+  const got = {};
+  for (const f of r.analysis.report.findings) got[f.rule_id] = (got[f.rule_id] ?? 0) + 1;
+  const expected = JSON.parse(await readFile(join(parts, "../expected.json"), "utf8")).parts.machinability_demo.rules;
+  assert.deepEqual(got, expected, "machinability_demo: the findings of expected.json");
+  // Every kind of finding the issue lists is in it.
+  for (const rule of ["MACH-SHARP-CORNER", "MACH-UNDERCUT", "MACH-DEEP-NARROW", "MACH-THIN-WALL", "MACH-THIN-CYL-WALL", "MACH-SMALL-FEATURE", "MACH-HOLE-DEEP", "MACH-HOLE-FLAT-BOTTOM", "MACH-HOLE-SIZE"])
+    assert.ok(got[rule] > 0, rule);
 });
 
 // CamCraftLabs#261: the tool direction list, its order and default, the help line, and the
