@@ -9,7 +9,7 @@ mod common;
 use common::data;
 use findings::Severity;
 use machinability::render::{View, colour, number_colour, svg};
-use machinability::{Settings, analyze_with_brep, page};
+use machinability::{Settings, analyze_with_brep, page, pictures};
 
 /// Contrast ratio of two sRGB colours: (L1 + 0.05) / (L2 + 0.05) of the relative luminances.
 fn ratio(a: (u8, u8, u8), b: (u8, u8, u8)) -> f64 {
@@ -132,6 +132,110 @@ fn the_page_follows_the_system_setting_only() {
     ] {
         assert!(p.contains(rule), "{rule}");
     }
+}
+
+/// The colours `fill="#rrggbb"` and `stroke="#rrggbb"` of an SVG, with the tag of each.
+fn drawn_colours(svg: &str) -> Vec<(String, &'static str, String)> {
+    let mut out = Vec::new();
+    for tag in svg.split('<').skip(1) {
+        let name: String = tag
+            .chars()
+            .take_while(|c| c.is_ascii_alphanumeric())
+            .collect();
+        for attr in ["fill", "stroke"] {
+            let key = format!(" {attr}=\"#");
+            if let Some(at) = tag.find(&key) {
+                let hex = &tag[at + key.len() - 1..at + key.len() + 6];
+                out.push((name.clone(), attr, hex.to_string()));
+            }
+        }
+    }
+    out
+}
+
+fn mapped(drawn: &str, dark: bool) -> Option<&'static str> {
+    pictures::PICTURE_COLOURS
+        .iter()
+        .find(|c| c.drawn == drawn)
+        .map(|c| if dark { c.dark } else { c.light })
+}
+
+/// CamCraftLabs#270 item 4 for the pictures of CamCraftLabs#269: every colour that a sketch or the
+/// close-up paper draws with has a variable, so no part of them stays light in the dark theme.
+#[test]
+fn every_colour_of_the_sketches_and_the_close_up_paper_follows_the_theme() {
+    for (id, svg) in pictures::SKETCHES {
+        for (tag, attr, hex) in drawn_colours(svg) {
+            assert!(
+                mapped(&hex, true).is_some(),
+                "{id}: <{tag} {attr}={hex}> has no theme variable"
+            );
+        }
+    }
+    let (b, a) = analyze_with_brep(&data("parts/undercut.brep.json"), &Settings::default())
+        .expect("analysis");
+    let mesh = machinability::geom::Mesh::from_brep(&b);
+    let c = machinability::closeup::svg(&mesh, &a, 0);
+    let paper = drawn_colours(&c);
+    assert_eq!(
+        paper[0],
+        ("rect".to_string(), "fill", "#ffffff".to_string())
+    );
+    assert_eq!(mapped("#ffffff", true), Some("#1f1f1f"));
+}
+
+/// Each label of a sketch keeps 4.5:1 on the paper in both themes (WCAG AA, as #270 asks).
+#[test]
+fn the_sketch_labels_keep_4_5_to_1_on_the_paper_in_both_themes() {
+    let mut texts = 0;
+    for dark in [false, true] {
+        let paper = rgb(mapped("#ffffff", dark).expect("paper"));
+        assert_eq!(dark, paper.0 < 0x80, "the paper is dark in the dark theme");
+        for (id, svg) in pictures::SKETCHES {
+            for (tag, attr, hex) in drawn_colours(svg) {
+                if tag != "text" || attr != "fill" {
+                    continue;
+                }
+                texts += 1;
+                let ink = rgb(mapped(&hex, dark).expect("mapped"));
+                let r = ratio(ink, paper);
+                assert!(
+                    r >= 4.5,
+                    "{id} (dark {dark}): label {hex} on the paper is {r:.2}"
+                );
+            }
+        }
+    }
+    assert!(texts > 100, "{texts} labels");
+}
+
+/// The static page maps the close-up and sketch colours in its `.cp` box, light and dark.
+#[test]
+fn the_static_page_themes_the_close_up_and_the_sketch() {
+    let css = page::css();
+    for c in pictures::PICTURE_COLOURS {
+        for attr in ["fill", "stroke"] {
+            let rule = format!(
+                ".cp svg [{attr}=\"{}\"]{{{attr}:var(--{})}}",
+                c.drawn, c.var
+            );
+            assert!(css.contains(&rule), "{rule}");
+        }
+        let light = format!("--{}:{};", c.var, c.light);
+        let dark = format!(
+            "@media (prefers-color-scheme:dark){{:root{{{}",
+            pictures::picture_vars(true)
+        );
+        assert!(css.contains(&light), "{light}");
+        assert!(css.contains(&dark) && dark.contains(&format!("--{}:{};", c.var, c.dark)));
+    }
+    let (b, a) = analyze_with_brep(&data("parts/undercut.brep.json"), &Settings::default())
+        .expect("analysis");
+    let p = page::html(&b, &a);
+    assert!(
+        p.contains("<div class=\"cp\"><svg"),
+        "the close-up is in the .cp box"
+    );
 }
 
 #[test]

@@ -148,7 +148,7 @@ async function main() {
     assert.equal(page.glError, 0, "no WebGL error");
 
     // The finding card (CamCraftLabs#269): bold title and labels with normal text after them, a
-    // close-up and a sketch as images, fixes with their trade-offs, then the sources, closed,
+    // close-up and a sketch as inline SVG, fixes with their trade-offs, then the sources, closed,
     // whose web addresses are links that open in a new tab.
     await sleep(300);
     const card = await evaluate(`(() => {
@@ -170,7 +170,7 @@ async function main() {
         summary: sources.querySelector("summary").textContent,
         lines: sources.querySelectorAll("ol > li").length,
         links: [...sources.querySelectorAll("a[href]")].map((a) => ({ href: a.getAttribute("href"), target: a.target, rel: a.rel })),
-        images: [...li.querySelectorAll(".pics img")].map((i) => ({ cls: i.className, data: i.getAttribute("src").startsWith("data:image/svg+xml"), width: i.naturalWidth })),
+        images: [...li.querySelectorAll(".pics > *")].map((i) => ({ cls: i.getAttribute("class"), svg: i.namespaceURI === "http://www.w3.org/2000/svg", width: i.getBoundingClientRect().width, shapes: i.querySelectorAll("rect, path, polygon, circle, text").length, unsafe: i.querySelectorAll("script, foreignObject, image, a, [href], [style]").length })),
       };
     })()`);
     assert.equal(card.title, "Face that the tool cannot reach");
@@ -189,14 +189,14 @@ async function main() {
       assert.match(a.rel, /\bnoopener\b/);
     }
     assert.deepEqual(card.images.map((i) => i.cls), ["closeup", "sketch"]);
-    assert.ok(card.images.every((i) => i.data && i.width > 0), `the pictures load inline: ${JSON.stringify(card.images)}`);
+    assert.ok(card.images.every((i) => i.svg && i.width > 0 && i.shapes > 1 && i.unsafe === 0), `the pictures are inline SVG: ${JSON.stringify(card.images)}`);
 
     // Clicking the close-up selects its finding in the 3D view.
     const viaPicture = await evaluate(`(() => {
       const lis = document.querySelectorAll("#findings > li");
       lis[1].click();
       const before = lis[0].classList.contains("chosen");
-      lis[0].querySelector("img.closeup").click();
+      lis[0].querySelector("svg.closeup").dispatchEvent(new MouseEvent("click", { bubbles: true }));
       const out = { before, after: lis[0].classList.contains("chosen"), selected: Number(document.getElementById("view").dataset.selected) };
       document.getElementById("clear").click();
       return out;

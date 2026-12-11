@@ -1,13 +1,15 @@
 //! One self-contained HTML page for an analysis: score, verdict, setups, two pictures with the
 //! findings marked, and the findings list. No script and no outside request (the page says so in
 //! its content security policy), so the part never leaves the computer. Light or dark follows the
-//! reader's system setting (`prefers-color-scheme`, CamCraftLabs#270): every colour of the page and
-//! of the picture backgrounds is a CSS variable; there is no toggle, since the page has no script.
+//! reader's system setting (`prefers-color-scheme`, CamCraftLabs#270): every colour of the page, of
+//! the picture backgrounds and of the close-ups and sketches is a CSS variable; there is no toggle,
+//! since the page has no script.
 //! Provenance: our own markup.
 
 use crate::analysis::Analysis;
 use crate::brep::Brep;
 use crate::card::{self, Card};
+use crate::pictures;
 use crate::render::{View, colour, esc, hex, number_colour, svg};
 use findings::{Finding, Severity};
 use std::fmt::Write;
@@ -54,6 +56,14 @@ pub fn css() -> String {
             "li.f.{k}{{border-left-color:{c}}}.n.{k}{{background:{c};color:{ink}}}"
         );
     }
+    // The close-up and the sketch of each finding follow the theme too (CamCraftLabs#270).
+    let _ = write!(
+        s,
+        ":root{{{}}}@media (prefers-color-scheme:dark){{:root{{{}}}}}{}",
+        pictures::picture_vars(false),
+        pictures::picture_vars(true),
+        pictures::picture_rules(".cp svg")
+    );
     s
 }
 

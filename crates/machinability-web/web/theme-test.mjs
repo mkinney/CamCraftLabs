@@ -6,7 +6,7 @@
 // - the 3D view takes its colours from the theme, the legend shows the same colours, and each
 //   severity colour and the chosen-finding yellow keep 3:1 against the view background, also at
 //   the darkest shading of a marked face;
-// - a picture in a finding card (white paper, near-black ink, CamCraftLabs#269) follows the theme.
+// - the close-up and the sketch of a finding card (CamCraftLabs#269, inline SVG) follow the theme.
 // With --static <page.html> (from `machinability render <part> --page`) it checks that page too:
 // no script and no toggle, it follows prefers-color-scheme, its text meets 4.5:1 and its pictures
 // follow the theme. Contrast is the WCAG contrast ratio of the sRGB relative luminances, with the
@@ -120,32 +120,40 @@ const VIEW = `(() => {${LIB}
   return out;
 })()`;
 
-// A drawing like the pictures of CamCraftLabs#269 (white paper, near-black ink) and a dot like the
-// part pictures, put in the first finding card: their colours must follow the theme.
-const PICTURE = `(() => {
+// The real close-up and sketch of the first finding card (CamCraftLabs#269, inline SVG): the paper
+// of each, every colour that the sketch draws with, and every label on the paper must follow the
+// theme. dark: the theme in force. In the dark theme no drawn colour may show as drawn (each has
+// its own dark value, pictures.rs PICTURE_COLOURS); in both, every label keeps 4.5:1 on the paper.
+const PICTURE = (dark) => `(() => {${LIB}
   const card = document.querySelector("#findings li.finding");
-  const box = document.createElement("div");
-  const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  const add = (tag, attrs) => {
-    const e = svg.appendChild(document.createElementNS(ns, tag));
-    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
-  };
-  add("rect", { width: "10", height: "10", fill: "#ffffff" });
-  add("text", { fill: "#222222" });
-  add("path", { stroke: "#555555" });
-  add("rect", { class: "mv-bg", fill: "#ffffff" });
-  add("text", { class: "mv-num", fill: "#ffffff" });
-  box.appendChild(svg);
-  card.appendChild(box);
-  const [paper, ink, line, bg, num] = [...svg.children].map((e) => getComputedStyle(e));
+  const pics = [...card.querySelectorAll(".pics > svg")];
   const root = getComputedStyle(document.documentElement);
-  const out = { paper: paper.fill, ink: ink.fill, line: line.stroke, bg: bg.fill, num: num.fill, want: { pic: root.getPropertyValue("--pic-bg").trim(), text: root.getPropertyValue("--text").trim(), line: root.getPropertyValue("--pic-line").trim() } };
-  box.remove();
+  const bgHex = root.getPropertyValue("--pic-bg").trim();
+  const paperWant = [1, 3, 5].map((i) => parseInt(bgHex.slice(i, i + 2), 16));
+  const out = { kinds: pics.map((p) => p.getAttribute("class")), papers: [], fails: [], labels: 0, colours: 0 };
+  const hex = (c) => "#" + c.slice(0, 3).map((v) => v.toString(16).padStart(2, "0")).join("");
+  for (const svg of pics) {
+    const paper = parse(getComputedStyle(svg.querySelector("rect")).fill);
+    out.papers.push(paper.slice(0, 3).join(",") === paperWant.slice(0, 3).join(","));
+    const drawn = svg.getAttribute("class") === "sketch" ? [...svg.querySelectorAll("[fill^='#'], [stroke^='#']")] : [];
+    for (const e of drawn) {
+      for (const attr of ["fill", "stroke"]) {
+        const want = e.getAttribute(attr);
+        if (!want?.startsWith("#")) continue;
+        out.colours += 1;
+        const got = hex(parse(getComputedStyle(e)[attr]));
+        if (${dark} && got === want.toLowerCase()) out.fails.push(e.tagName + " " + attr + " " + want + " shows " + got);
+      }
+    }
+    for (const t of svg.querySelectorAll("text")) {
+      out.labels += 1;
+      const r = ratio(parse(getComputedStyle(t).fill), paper);
+      if (r < 4.5) out.fails.push("label " + JSON.stringify(t.textContent) + " " + r.toFixed(2));
+    }
+  }
   return out;
 })()`;
 
-const toRgb = (hex) => `rgb(${[1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)).join(", ")})`;
 
 function args(argv) {
   const out = { dir: null, page: null, chrome: process.env.CHROME_PATH ?? null };
@@ -238,14 +246,14 @@ async function main() {
       const v = await evaluate(VIEW);
       for (const [k, r] of Object.entries(v.contrast)) assert.ok(r >= 3, `${where}: ${k} on the view background ${r.toFixed(2)} < 3`);
       for (const [k, same] of Object.entries(v.legend)) assert.ok(same, `${where}: the legend colour of ${k} is not the view's`);
-      const p = await evaluate(PICTURE);
-      assert.equal(p.paper, toRgb(p.want.pic), `${where}: picture paper`);
-      assert.equal(p.bg, toRgb(p.want.pic), `${where}: part picture background`);
-      assert.equal(p.ink, toRgb(p.want.text), `${where}: picture ink`);
-      assert.equal(p.line, toRgb(p.want.line), `${where}: picture lines`);
-      assert.equal(p.num, "rgb(255, 255, 255)", `${where}: a dot number keeps its own colour`);
+      const dark = (await state()).effective === "dark";
+      const p = await evaluate(PICTURE(dark));
+      assert.deepEqual(p.kinds, ["closeup", "sketch"], `${where}: the card pictures are inline SVG`);
+      assert.deepEqual(p.papers, [true, true], `${where}: the picture paper is --pic-bg`);
+      assert.ok(p.colours > 3 && p.labels > 0, `${where}: ${p.colours} sketch colours, ${p.labels} labels checked`);
+      assert.deepEqual(p.fails, [], `${where}: picture colours follow the theme`);
       const worstView = Math.min(...Object.values(v.contrast));
-      report.push(`${where}: ${t.checked} texts, lowest ${t.worst.toFixed(2)}:1; view colours lowest ${worstView.toFixed(2)}:1 at shading ${v.floor}`);
+      report.push(`${where}: ${t.checked} texts, lowest ${t.worst.toFixed(2)}:1; view colours lowest ${worstView.toFixed(2)}:1 at shading ${v.floor}; card pictures: ${p.colours} colours, ${p.labels} labels`);
       return v;
     };
 
@@ -296,15 +304,23 @@ async function main() {
         for (let i = 0; i < 100 && (await evaluate("document.readyState")) !== "complete"; i += 1) await sleep(100);
         const s = await evaluate(`(() => {${LIB}
           const bg = getComputedStyle(document.querySelector("svg .mv-bg")).fill;
+          // The close-up and the sketch of each finding (.cp): paper and labels follow the theme.
+          const cps = [...document.querySelectorAll(".cp svg")];
+          const papers = cps.map((s) => parse(getComputedStyle(s.querySelector("rect")).fill));
+          const labels = cps.flatMap((s, i) => [...s.querySelectorAll("text")].map((t) => ratio(parse(getComputedStyle(t).fill), papers[i])));
           return { scripts: document.scripts.length, toggle: !!document.getElementById("theme"),
             dark: lum(parse(getComputedStyle(document.body).backgroundColor)) < 0.2, pic: lum(parse(bg)) < 0.2,
-            dots: document.querySelectorAll("svg text.mv-num").length };
+            dots: document.querySelectorAll("svg text.mv-num").length,
+            cps: cps.length, cpDark: papers.filter((p) => lum(p) < 0.2).length, labels: labels.length, worstLabel: Math.min(...labels) };
         })()`);
         const where = `static page, system ${scheme}`;
         assert.deepEqual([s.scripts, s.toggle], [0, false], `${where}: no script and no toggle`);
         assert.equal(s.dark, scheme === "dark", `${where}: the page background`);
         assert.equal(s.pic, scheme === "dark", `${where}: the picture background`);
         assert.ok(s.dots > 0, `${where}: the pictures have numbered dots`);
+        assert.ok(s.cps > 0 && s.labels > 0, `${where}: close-ups and sketches: ${JSON.stringify(s)}`);
+        assert.equal(s.cpDark, scheme === "dark" ? s.cps : 0, `${where}: the close-up and sketch paper`);
+        assert.ok(s.worstLabel >= 4.5, `${where}: a sketch label at ${s.worstLabel.toFixed(2)}:1`);
         const t = await evaluate(AUDIT);
         assert.deepEqual(t.fails, [], `${where}: text below 4.5:1`);
         assert.ok(t.checked > 10, `${where}: only ${t.checked} texts measured`);

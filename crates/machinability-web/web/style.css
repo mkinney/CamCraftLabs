@@ -41,9 +41,18 @@
   --sev-chosen: #f0e442;
   --pic-bg: #ffffff;
   --pic-line: #555555;
-  /* The sources box of a finding card (CamCraftLabs#269); its pictures stay on white paper. */
+  /* The close-up and the sketch of a finding card (CamCraftLabs#269): the light set is the
+     colours as drawn (the label vermillion one step darker, for 4.5:1 on white); pictures.rs
+     PICTURE_COLOURS holds both sets. */
+  --pic-ink: #222222;
+  --pic-material: #c8ccd2;
+  --pic-fixture: #8a8f96;
+  --pic-pale: #e5e7ea;
+  --pic-tool: #9cb8de;
+  --pic-tool-line: #2f4f7f;
+  --pic-mark: #b34e00;
+  /* The sources box of a finding card (CamCraftLabs#269). */
   --panel: #f4f4f4;
-  --img-paper: #ffffff;
   /* The Envelope and Stock boxes on the view (CamCraftLabs#276): the view is dark in both sets,
      so the box lines and their labels keep one light-on-dark set. */
   --box-envelope: #d0d0d0;
@@ -80,6 +89,13 @@
     --view-border: #444444;
     --pic-bg: #1f1f1f;
     --pic-line: #aaaaaa;
+    --pic-ink: #e6e6e6;
+    --pic-material: #4a4f57;
+    --pic-fixture: #6b7078;
+    --pic-pale: #3a3e44;
+    --pic-tool: #2f4f7f;
+    --pic-tool-line: #9cb8de;
+    --pic-mark: #ff9a4d;
     --panel: #262626;
   }
 }
@@ -110,6 +126,13 @@
   --view-border: #444444;
   --pic-bg: #1f1f1f;
   --pic-line: #aaaaaa;
+  --pic-ink: #e6e6e6;
+  --pic-material: #4a4f57;
+  --pic-fixture: #6b7078;
+  --pic-pale: #3a3e44;
+  --pic-tool: #2f4f7f;
+  --pic-tool-line: #9cb8de;
+  --pic-mark: #ff9a4d;
   --panel: #262626;
 }
 
@@ -203,24 +226,34 @@ main > :not(.workspace), footer { max-width: 56rem; }
 .finding p { margin: 0.35rem 0; }
 .finding .why, .finding .measure, .finding .where, .finding .fix-list { font-size: 0.92rem; }
 .finding .fixes { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-/* Pictures in a finding card (CamCraftLabs#269) follow the theme: drawings use currentColor or
-   the classes pic-paper, pic-ink and pic-line; a drawing on white paper with near-black ink
-   (#ffffff, #222222, #555555) is mapped too. CSS wins over SVG presentation attributes. */
-.finding svg, svg.pic { color: var(--text); }
-.finding svg .pic-paper, .finding svg [fill="#ffffff"]:not(.mv-num), svg.pic .pic-paper, svg.pic [fill="#ffffff"]:not(.mv-num) { fill: var(--pic-bg); }
-.finding svg .pic-ink, .finding svg [fill="#222222"], svg.pic .pic-ink, svg.pic [fill="#222222"] { fill: var(--text); }
-.finding svg [stroke="#222222"], svg.pic [stroke="#222222"] { stroke: var(--text); }
-.finding svg .pic-line, .finding svg [stroke="#555555"], svg.pic .pic-line, svg.pic [stroke="#555555"] { stroke: var(--pic-line); }
-.finding svg .mv-bg, svg.pic .mv-bg { fill: var(--pic-bg); }
-.finding svg .mv-ring, svg.pic .mv-ring { stroke: var(--pic-bg); }
+/* The close-up and the sketch of a finding card (CamCraftLabs#269) are inline SVG (findings.js)
+   and follow the theme (CamCraftLabs#270): each colour they draw with maps to a --pic-* variable,
+   the table PICTURE_COLOURS of crates/machinability/src/pictures.rs (tests/style.rs checks that
+   this file matches it). CSS wins over SVG presentation attributes. */
+.finding .pics svg [fill="#ffffff"] { fill: var(--pic-bg); }
+.finding .pics svg [stroke="#ffffff"] { stroke: var(--pic-bg); }
+.finding .pics svg [fill="#222222"] { fill: var(--pic-ink); }
+.finding .pics svg [stroke="#222222"] { stroke: var(--pic-ink); }
+.finding .pics svg [fill="#555555"] { fill: var(--pic-line); }
+.finding .pics svg [stroke="#555555"] { stroke: var(--pic-line); }
+.finding .pics svg [fill="#c8ccd2"] { fill: var(--pic-material); }
+.finding .pics svg [stroke="#c8ccd2"] { stroke: var(--pic-material); }
+.finding .pics svg [fill="#8a8f96"] { fill: var(--pic-fixture); }
+.finding .pics svg [stroke="#8a8f96"] { stroke: var(--pic-fixture); }
+.finding .pics svg [fill="#e5e7ea"] { fill: var(--pic-pale); }
+.finding .pics svg [stroke="#e5e7ea"] { stroke: var(--pic-pale); }
+.finding .pics svg [fill="#9cb8de"] { fill: var(--pic-tool); }
+.finding .pics svg [stroke="#9cb8de"] { stroke: var(--pic-tool); }
+.finding .pics svg [fill="#2f4f7f"] { fill: var(--pic-tool-line); }
+.finding .pics svg [stroke="#2f4f7f"] { stroke: var(--pic-tool-line); }
+.finding .pics svg [fill="#d55e00"] { fill: var(--pic-mark); }
+.finding .pics svg [stroke="#d55e00"] { stroke: var(--pic-mark); }
 #fix label { display: block; margin-top: 0.5rem; }
 #fix-lines .gone { color: var(--gone); }
-/* The finding card (CamCraftLabs#269). Its pictures are <img> drawings on their own white paper
-   (the page style cannot reach inside an image), so they keep --img-paper in both sets. */
 .finding .title { font-size: 1rem; }
 .finding .pics { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
-.finding .pics img { width: 240px; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 3px; background: var(--img-paper); }
-.finding .pics img.closeup { cursor: zoom-in; }
+.finding .pics svg { width: 240px; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 3px; }
+.finding .pics svg.closeup { cursor: zoom-in; }
 .finding ul.fix { margin: 0.2rem 0 0.4rem; padding-left: 1.3rem; }
 .finding ul.fix li { margin-bottom: 0.3rem; }
 .finding .trade { display: block; color: var(--muted); font-size: 0.85rem; }
