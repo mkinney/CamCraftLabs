@@ -51,7 +51,11 @@ fn the_plugin_asks_for_little() {
     assert_eq!(rt["permissions"]["command_groups"], json!(["file"]));
     assert_eq!(
         rt["permissions"]["files"],
-        json!([{"name": "work", "read": true, "write": true}])
+        json!([{"name": "work-folder-for-step-export", "read": true, "write": true}])
+    );
+    assert_eq!(
+        machinability_plugin::WORK_GRANT,
+        "work-folder-for-step-export"
     );
     assert!(rt["permissions"].get("net").is_none());
     // Fuel at SolidCraft's default ceiling, so Install asks for no more fuel.
@@ -127,9 +131,9 @@ fn command_entries_carry_only_command_fields() {
     assert_eq!(rate["name"], "rate");
     assert_eq!(
         rate["slots"],
-        json!([{"kind": "ribbon", "name": "Inspect", "label": "Rate machinability"}])
+        json!([{"kind": "ribbon", "name": "Inspect", "label": "Rate this design"}])
     );
-    assert_eq!(rate["input_schema"]["title"], "Rate machinability");
+    assert_eq!(rate["input_schema"]["title"], "Rate this design");
     assert_eq!(
         m["runtime"]["entries"][3]["input_schema"]["title"],
         "Is the machinability rating current?"
@@ -228,8 +232,9 @@ fn the_fix_dialog_defaults_to_every_corner_with_the_rule_radius() {
     assert_eq!(fix["job"], true);
     assert_eq!(
         fix["slots"],
-        json!([{"kind": "ribbon", "name": "Inspect", "label": "Round sharp inside corners"}])
+        json!([{"kind": "ribbon", "name": "Inspect", "label": "Fix sharp corners"}])
     );
+    assert_eq!(fix["input_schema"]["title"], "Fix sharp corners");
     let p = &fix["input_schema"]["properties"];
     for k in ["finding", "like", "radius"] {
         assert_eq!(p[k]["default"], 0, "{k}");
