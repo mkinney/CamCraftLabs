@@ -88,6 +88,10 @@ jobs:
         run: node --test crates/machinability-web/web/machines.test.mjs
       - name: Test the theme variables of style.css (CamCraftLabs#270 with #276)
         run: node --test crates/machinability-web/web/style.test.mjs
+      - name: Every sketch label inside its picture, none overlapping (CamCraftLabs#297)
+        run: |
+          node --test crates/machinability-web/web/svg-labels.test.mjs
+          node crates/machinability-web/web/svg-labels.mjs data/machinability/pictures
       - name: Smoke test the page in headless Chrome
         run: node crates/machinability-web/web/smoke.mjs target/machinability-web
       - name: Light and dark theme in headless Chrome (the page and the static render --page)

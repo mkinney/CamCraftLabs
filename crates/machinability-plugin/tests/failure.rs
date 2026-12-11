@@ -82,16 +82,34 @@ fn a_failed_rating_fills_the_summary_not_an_empty_panel() {
         todo: "Check the work folder.".into(),
     };
     let cells = rate_cells(&p);
-    assert_eq!(text(&cells, "/summary/0/item"), "Score");
-    assert!(text(&cells, "/summary/0/value").starts_with("Not rated"));
-    assert_eq!(text(&cells, "/summary/1/value"), p.problem);
-    assert_eq!(text(&cells, "/summary/2/item"), "What to do");
-    assert_eq!(text(&cells, "/summary/2/value"), p.todo);
+    assert!(text(&cells, "/summary/0/text").starts_with("Not rated"));
+    // The problem and what to do fill the list in whole rows (CamCraftLabs#309), each row at
+    // most one panel row wide.
+    let list: Vec<String> = (0..)
+        .map_while(|i| {
+            cells
+                .iter()
+                .find(|(path, _)| *path == format!("/findings/{i}/text"))
+                .map(|(_, c)| match c {
+                    Cell::Text(t) => t.clone(),
+                    other => panic!("{other:?}"),
+                })
+        })
+        .collect();
+    assert_eq!(list.join(" "), format!("{} {}", p.problem, p.todo));
+    assert!(
+        list.iter()
+            .all(|r| r.chars().count() <= machinability_plugin::panel::WIDTH)
+    );
     // Each row has the table's row id, and nothing of the old rating's tables.
     for row in 0..3 {
         assert!(!text(&cells, &format!("/summary/{row}/id")).is_empty());
     }
-    assert!(cells.iter().all(|(path, _)| path.starts_with("/summary/")));
+    assert!(
+        cells
+            .iter()
+            .all(|(path, _)| path.starts_with("/summary/") || path.starts_with("/findings/"))
+    );
     let status = fix_status(&p);
     assert!(
         status.starts_with("Not fixed, the design is as it was."),
