@@ -95,7 +95,11 @@ sh crates/machinability-web/build.sh target/machinability-web     # page and exa
 cargo build --release -p machinability                             # the CLI, the reference
 node crates/machinability-web/web/test.mjs target/machinability-web target/release/machinability
 node crates/machinability-web/web/smoke.mjs target/machinability-web   # headless Chrome
+target/release/machinability render data/machinability/parts/undercut.brep.json --page > target/theme-static.html
+node crates/machinability-web/web/theme-test.mjs target/machinability-web --static target/theme-static.html   # light and dark
 ```
+
+Light and dark (CamCraftLabs#270): the page follows the system setting (`prefers-color-scheme`) by default; the Auto / Light / Dark buttons in the header override it, and the choice is kept in the browser's `localStorage` (`web/theme.js`). Every colour is a CSS variable in `web/style.css`, with one light and one dark set. The 3D view reads its colours from the same variables as its legend. The view background is dark in both themes: the chosen-finding yellow cannot keep 3:1 against a light background. Marked faces are never shaded below 80%, so each severity colour and the yellow keep at least 3:1 against the view background. Text keeps at least 4.5:1 (WCAG AA) in both themes. The static `render --page` follows `prefers-color-scheme` only (it has no script). Its picture background and dot rings use the classes `mv-bg` and `mv-ring`, and pictures in a finding card follow the theme through `currentColor`, the classes `pic-paper`, `pic-ink` and `pic-line`, or white paper with near-black ink (`#ffffff`, `#222222`, `#555555`). `web/theme-test.mjs` checks all of this in headless Chrome.
 
 No container is needed: a Rust STEP reader (`monstertruck-io`) and our own face mesher replace the OpenCascade reader, and give the CLI's findings on every test part in `expected.json` (fourteen; `tests/parts.rs` and `web/test.mjs` take the list from that file). Plane and cylinder faces are exact; cone, sphere, torus and freeform faces are meshed numerically and no test part has them yet. Decision: [decisions/97-step-reader.md](decisions/97-step-reader.md).
 
