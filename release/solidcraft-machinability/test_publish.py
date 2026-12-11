@@ -16,6 +16,7 @@ import tarfile
 import tempfile
 import types
 import unittest
+import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import publish  # noqa: E402
@@ -68,6 +69,7 @@ class FakeShell:
             git(self.remote, "add", "-A")
             git(self.remote, "commit", "--quiet", "-m", tagged)
             self.tag_sha["v" + tagged] = git(self.remote, "rev-parse", "HEAD").strip()
+        self.main_sha = git(self.remote, "rev-parse", "HEAD").strip()
 
     def sleep(self, seconds):
         self.calls.append(["sleep", str(seconds)])
@@ -110,16 +112,23 @@ class FakeShell:
             tag = a[-1].rsplit("/", 1)[1]
             sha = self.tag_sha.get(tag) or ("f" * 40 if tag in self.released else None)
             return self.done(f"{sha}\trefs/tags/{tag}\n" if sha else "")
-        if a[0] == "sh":  # build-package.sh
+        if a[0] == "sh":  # build-package.sh writes the package folder
+            for name in ("plugin.json", "machinability.wasm", "tests/case.json"):
+                os.makedirs(os.path.dirname(os.path.join(a[-1], name)), exist_ok=True)
+                open(os.path.join(a[-1], name), "w").close()
             return self.done()
         if a[0] == "solidcraft-cli":
             return self.done(rc=0 if (a[2] != "test" or self.plugin_test_ok) else 1)
         if a[0] == "cargo":
             sub = a[a.index("--") + 1]
             if sub == "package":
-                v = self.version
-                return self.done(f"id={self.package_id}\nversion={v}\nasset=machinability-{v}.zip\n"
-                                 f"sha256={'ab' * 32}\n")
+                v, out = self.version, a[a.index("--out") + 1]
+                asset = f"machinability-{v}.zip"  # a real zip, without tests/ and hidden files
+                os.makedirs(out, exist_ok=True)
+                with zipfile.ZipFile(os.path.join(out, asset), "w") as z:
+                    z.writestr("plugin.json", "{}")
+                    z.writestr("machinability.wasm", "wasm")
+                return self.done(f"id={self.package_id}\nversion={v}\nasset={asset}\nsha256={'ab' * 32}\n")
             if sub == "notes":
                 with open(a[a.index("--changelog") + 1]) as f:
                     log = f.read()
@@ -132,6 +141,11 @@ class FakeShell:
             return self.done()
         if head == ["gh", "api"] and a[2] == "user":
             return self.done(json.dumps({"login": "someone", "id": 42}))
+        if head == ["gh", "api"] and any(x.endswith("/git/ref/heads/main") for x in a):
+            return self.done(self.main_sha)
+        if head == ["gh", "api"] and any("/contents/source.toml?ref=" in x for x in a):
+            with open(os.path.join(self.remote, "source.toml")) as f:  # the tag is main here
+                return self.done(f.read())
         if head == ["gh", "api"]:
             top = publish.newest(self.released)
             return self.done(top or "", 0 if top else 1)
@@ -153,7 +167,9 @@ class FakeShell:
         return self.done()  # git push, git fetch, gh repo create, gh run rerun
 
 
-class PublishTest(unittest.TestCase):
+class Base(unittest.TestCase):
+    """The fake shell, the --go runner and the kept report; no tests."""
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.notes = os.path.join(self.tmp.name, "notes.md")
@@ -197,6 +213,8 @@ class PublishTest(unittest.TestCase):
             argv += ["--notes", self.notes]
         publish.main(argv, sh=sh, today=TODAY)
 
+
+class PublishTest(Base):
     def test_without_go_nothing_is_pushed_or_created(self):
         sh = self.shell()
         self.go(sh)
