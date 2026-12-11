@@ -11,6 +11,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import test from "node:test";
+import { checkNoRequests, checkNotices } from "./page-scan.mjs";
 
 const [buildArg, cliArg] = process.argv.slice(2);
 assert.ok(buildArg && cliArg, "usage: node test.mjs <build-dir> <machinability-cli>");
@@ -22,6 +23,7 @@ const PARTS = Object.keys(JSON.parse(await readFile(join(parts, "../expected.jso
 assert.ok(PARTS.length >= 10, `expected.json names ${PARTS.length} parts`);
 
 const { load } = await import(pathToFileURL(join(dir, "glue.js")).href);
+const { featureEdges } = await import(pathToFileURL(join(dir, "edges.js")).href);
 const reader = await load(await readFile(join(dir, "machinability_web.wasm")));
 // The SolidCraft design reader (CamCraftLabs#255): the page loads it only when a design is dropped.
 const { isDesign, loadDesignReader } = await import(pathToFileURL(join(dir, "design.js")).href);
@@ -69,6 +71,12 @@ for (const p of PARTS) {
     // The 3D view gets a mesh for every face, and every marked face is in it.
     const ids = new Set(r.faces.map((f) => f.id));
     for (const m of r.analysis.marks) for (const id of m.faces) assert.ok(ids.has(id), `${p}: face ${id}`);
+    // The edges the view draws (CamCraftLabs#272) are the reader's B-rep edges between two faces:
+    // one segment each on a part of planes only (straight edges), at least one each otherwise.
+    const segs = featureEdges(r.faces).length / 6;
+    const planes = Object.keys(r.reader.kinds).every((k) => k === "plane");
+    if (planes) assert.equal(segs, r.reader.edges, `${p}: one line for each B-rep edge`);
+    else assert.ok(segs >= r.reader.edges, `${p}: ${segs} segments for ${r.reader.edges} B-rep edges`);
   });
 }
 
@@ -374,45 +382,6 @@ test("the answer lists the hole fixes of each hole finding as text", async () =>
   assert.deepEqual(clean.fixes, []);
 });
 
-test("the page makes no request except to its own files", async () => {
-  const html = await readFile(join(dir, "index.html"), "utf8");
-  // The real policy is the content of the CSP meta tag (not a comment), and it is exactly this.
-  const stripped = html.replace(/<!--[\s\S]*?-->/g, "");
-  const metas = [...stripped.matchAll(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]*)"\s*>/gi)];
-  assert.equal(metas.length, 1, "one CSP meta tag");
-  assert.equal(
-    metas[0][1],
-    "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'",
-  );
-  // Only anchors may point outside; no script, link, img, iframe, form or style import.
-  for (const m of stripped.matchAll(/<(script|link|img|iframe|form|source|embed|object)\b[^>]*>/gi)) {
-    assert.doesNotMatch(m[0], /(https?:)?\/\//i, m[0]);
-  }
-  // The page's scripts: no network call except fetch of a plain relative file, no URL in a
-  // variable, no image or beacon, no dynamic code. The one image source is svgUrl(), a data: URL
-  // of a picture that the analysis drew (CamCraftLabs#269).
-  for (const name of ["app.js", "directions.js", "glue.js", "view.js", "findings.js", "list.js", "theme.js", "design.js"]) {
-    const js = await readFile(join(dir, name), "utf8");
-    assert.doesNotMatch(
-      js,
-      /XMLHttpRequest|sendBeacon|WebSocket|EventSource|new Image|importScripts|import\(|innerHTML|insertAdjacentHTML|document\.write|eval\(|new Function|navigator\[|window\.open|\.assign\(|location\.(href\s*=|replace\()|location\s*=[^=]|\.src\s*=(?!\s*svgUrl\()|setAttribute\(\s*["'`](src|href)|\.href\s*=\s*["'`]?(https?:|\/\/)/,
-      name,
-    );
-    for (const m of js.matchAll(/const svgUrl = [^\n]*/g)) {
-      assert.match(m[0], /^const svgUrl = \(svg\) => `data:image\/svg\+xml;charset=utf-8,\$\{encodeURIComponent\(svg\)\}`;$/, m[0]);
-    }
-    for (const m of js.matchAll(/fetch\(([^)]*)\)/g)) {
-      // A plain relative file, with at most the cache mode (CamCraftLabs#328).
-      assert.match(m[1], /^\s*"[A-Za-z0-9_.-]+"\s*(,\s*\{\s*cache:\s*"no-cache"\s*\}\s*)?$/, `${name}: fetch of a relative file only: ${m[0]}`);
-    }
-    assert.doesNotMatch(js, /https?:\/\//, `${name}: no external URL`);
-  }
-});
-
-test("the page text has the clean-room, no-affiliation, advice and privacy notices", async () => {
-  const html = await readFile(join(dir, "index.html"), "utf8");
-  assert.match(html, /Your file stays on your computer/);
-  assert.match(html, /Findings are advice, not a guarantee/);
-  assert.match(html, /Not affiliated with any CAD, CAM or design-for-manufacturing vendor/);
-  assert.match(html, /Nothing comes from the code, rules or output of other CAD, CAM or design-for-manufacturing software/);
-});
+// The page's promises and notices (page-scan.mjs).
+test("the page makes no request except to its own files", () => checkNoRequests(dir));
+test("the page text has the clean-room, no-affiliation, advice and privacy notices", () => checkNotices(dir));
