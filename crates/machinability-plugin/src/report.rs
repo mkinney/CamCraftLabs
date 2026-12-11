@@ -152,7 +152,7 @@ pub fn cells(
 pub fn screen(saved: &crate::list::Saved) -> Vec<(String, Cell)> {
     let m = &saved.model;
     let mut out = crate::panel::status(&saved.status);
-    out.extend(crate::panel::rating_rows(&m.rating));
+    out.extend(crate::panel::summary_rows(&m.rating));
     out.extend(crate::panel::text_rows(
         "fix",
         &crate::list::chosen(m, saved.chosen.as_deref()),

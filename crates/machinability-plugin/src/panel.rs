@@ -128,10 +128,10 @@ pub fn mm(x: f64) -> String {
     t.strip_suffix(".0").map(String::from).unwrap_or(t)
 }
 
-/// The rating rows under the status (CamCraftLabs#309: the score summary in a few short rows
-/// above the findings): the score and verdict, the setups and material, the part.
+/// The rating rows (CamCraftLabs#309: the score summary in a few short rows above the
+/// findings): the score and verdict above the status, then the setups and material, the part.
 pub fn rating(a: &Analysis, bodies: &[String], faces: usize) -> Vec<(String, Cell)> {
-    rating_rows(&rating_lines(a, bodies, faces))
+    summary_rows(&rating_lines(a, bodies, faces))
 }
 
 /// The lines of [`rating`], kept with the list so that a click draws them again: the score
@@ -160,19 +160,26 @@ pub fn rating_lines(a: &Analysis, bodies: &[String], faces: usize) -> Vec<String
 
 /// The cells of the rating `lines` ([`rating_lines`]): the score sentence in the first rows, so
 /// it shows without scrolling (CamCraftLabs#384), and the rest under the status rows.
-pub fn rating_rows(lines: &[String]) -> Vec<(String, Cell)> {
+pub fn summary_rows(lines: &[String]) -> Vec<(String, Cell)> {
     let Some((score, rest)) = lines.split_first() else {
         return Vec::new();
     };
-    let score = rows_of(score, SCORE_ROWS)
+    let mut out: Vec<(String, Cell)> = rows_of(score, SCORE_ROWS)
         .into_iter()
         .enumerate()
-        .flat_map(|(i, t)| row("summary", &i.to_string(), &t));
-    let rest = rest
+        .flat_map(|(i, t)| row("summary", &i.to_string(), &t))
+        .collect();
+    out.extend(rating_rows(rest));
+    out
+}
+
+/// The cells of the summary rows `lines`, one each, under the status rows.
+pub fn rating_rows(lines: &[String]) -> Vec<(String, Cell)> {
+    lines
         .iter()
         .enumerate()
-        .flat_map(|(i, t)| row("summary", &(RATING_ROW + i).to_string(), t));
-    score.chain(rest).collect()
+        .flat_map(|(i, t)| row("summary", &(RATING_ROW + i).to_string(), t))
+        .collect()
 }
 
 /// The rows of a table of one text column, each sentence of `texts` broken into rows.

@@ -295,7 +295,7 @@ fn the_score_is_the_first_row_of_the_summary() {
         "Score 12 of 100: impossible on 3-axis as designed.".to_string(),
         "3 setups.".to_string(),
     ];
-    let mut cells = panel::rating_rows(&long);
+    let mut cells = panel::summary_rows(&long);
     cells.extend(panel::status("Rated the design as it is now."));
     let rows = summary(&cells);
     assert!(rows.iter().all(|r| r.chars().count() <= panel::WIDTH));
@@ -305,5 +305,9 @@ fn the_score_is_the_first_row_of_the_summary() {
     );
     assert_eq!(rows[2], "Rated the design as it is now.");
     assert_eq!(rows.last().map(String::as_str), Some("3 setups."));
-    assert!(panel::rating_rows(&[]).is_empty());
+    assert!(panel::summary_rows(&[]).is_empty());
+    // `rating_rows` (the Moldability panel's summary) keeps every line under the status.
+    let mut under = panel::status("Checked.");
+    under.extend(panel::rating_rows(&long));
+    assert_eq!(summary(&under)[0], "Checked.");
 }
