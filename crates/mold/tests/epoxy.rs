@@ -170,3 +170,26 @@ fn bad_epoxy_settings_are_refused() {
     assert!(close(m.plan.factor, 1.02));
     assert!(found(&m, "MOLD-SHRINK")[0].what.contains("given"));
 }
+
+#[test]
+fn a_plastic_with_no_shrinkage_in_percent_is_not_reported_as_zero() {
+    // The shrinkage is given and the plastic has none in %: the note says so, no "0.000 %".
+    let t = mold::fit::Tables::shipped().expect("tables");
+    let job = mold::fit::Job {
+        process: "epoxy-tooling".into(),
+        material: "pp".into(),
+        machine: "morgan-g100t".into(),
+        pull: [0.0, 0.0, 1.0],
+        cavities: 1,
+        feed: mold::fit::Feed::default(),
+        block_mm: None,
+        flow: None,
+    };
+    let (f, _) = mold::epoxy::limits(&t, &job, "sika-ec415", (None, 2.0, true)).expect("given");
+    let s: Vec<_> = f.iter().filter(|x| x.rule_id == "MOLD-SHRINK").collect();
+    assert!(s[0].what.contains("no shrinkage in % for"), "{}", s[0].what);
+    assert!(!s[0].what.contains("0.000 %"), "{}", s[0].what);
+    // Not given and none in %: an error, not a scale by 0 %.
+    let e = mold::epoxy::limits(&t, &job, "sika-ec415", (None, 2.0, false)).expect_err("none");
+    assert!(e.contains("no shrinkage in %"), "{e}");
+}

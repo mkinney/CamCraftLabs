@@ -36,10 +36,18 @@ pub(crate) fn findings(
         .filter(|c| c.piece.starts_with("Vent"))
         .count();
     let wall = known(process, "mold_wall");
+    // The gate is on the parting plane; that is the cavity's low point only when the plane is
+    // at the part's lowest point (the default).
+    let above = plan.parting - (plan.block_min[2] + plan.wall_mm);
+    let gate = if above > 1e-3 {
+        format!("the gate is {above:.1} mm above the lowest point of the cavity")
+    } else {
+        "the fill starts at the low point of the cavity".to_string()
+    };
     add(
         "RESIN-BOX",
         format!(
-            "Silicone {:.1} mm round the part on every side, above and below; split at the parting plane (Z {:.3}). The pour spout in the -X wall runs down to a gate at the parting plane, so the fill starts at the low point of the cavity; {vents} vent(s) rise from the high points of the cavity to the top; {} keys on the lower half's parting face, at three corners, so the halves close one way only",
+            "Silicone {:.1} mm round the part on every side, above and below; split at the parting plane (Z {:.3}). The pour spout in the -X wall runs down to a gate at the parting plane, so {gate}; {vents} vent(s) rise from the high points of the cavity to the top; {} keys on the lower half's parting face, at three corners, so the halves close one way only",
             plan.wall_mm,
             plan.parting,
             plan.keys.len()
@@ -107,11 +115,13 @@ pub(crate) fn findings(
             mat.name, sil.name
         ));
     }
-    if let Some(v) = known(sil, "service") {
+    // A rating that is not in C or F gives no note, rather than a made-up 0 C.
+    if let Some(v) = known(sil, "service")
+        && let Some(c) = v.max_celsius()
+    {
         notes.push(format!(
-            "{} is rated to {:.0} C ({})",
+            "{} is rated to {c:.0} C ({})",
             sil.name,
-            v.max_celsius().unwrap_or(0.0),
             cite(rules, v)
         ));
     }

@@ -21,7 +21,7 @@ pub const USAGE: &str = "  mold make <part.step|part.solidcraft|part.sc|part.jso
              [--material smooth-cast-300|pewter-low-melt|METAL] [--mold-material SILICONE]
              [--part-out PART.json] [--parting MM] [--shrink PCT] [--part-body NAME] [--format ...]
       Writes a silicone mold: a block with a 1/2 in wall (RESIN-BOX), split at the parting
-      plane, keys, a pour spout down to a gate at the low point, and vents at the high points.
+      plane, keys, a pour spout down to a gate on the parting plane, and vents at the high points.
       A metal goes into silicone only below the silicone's rating: Zamak is refused.";
 
 fn write_json(path: &str, v: &serde_json::Value) -> Result<(), String> {

@@ -83,7 +83,7 @@ pub fn limits(
     t: &crate::fit::Tables,
     job: &crate::fit::Job,
     epoxy: &str,
-    shrink: (f64, f64, bool),
+    shrink: (Option<f64>, f64, bool),
 ) -> Result<(Vec<Finding>, Vec<String>), String> {
     fn row<'a>(table: &'a Table, id: &str) -> Result<&'a Row, String> {
         table.rows.get(id).ok_or(format!("mold make: no row {id}"))
@@ -150,12 +150,12 @@ pub fn choose<'a>(
 }
 
 /// The findings and notes of the epoxy's limits for one plastic (the material row of `c`).
-/// `plastic_pct` is the plastic's shrinkage, `total_pct` what the cavity is scaled by, `given`
+/// `plastic_pct` is the plastic's shrinkage in % (None: no source gives it in %), `total_pct` what the cavity is scaled by, `given`
 /// true when the user gave the shrinkage, and `block` the epoxy block in mm.
 pub(crate) fn findings(
     c: &Ctx,
     e: &Epoxy,
-    plastic_pct: f64,
+    plastic_pct: Option<f64>,
     total_pct: f64,
     given: bool,
     block: [f64; 3],
@@ -236,11 +236,18 @@ pub(crate) fn findings(
             "mold make: materials.json gives {plastic} no shrinkage"
         ))?;
         let what = if given {
+            // No made-up 0 % when the plastic's shrinkage is not in % (or not given at all).
+            let src = plastic_pct.map_or(format!("no shrinkage in % for {plastic}"), |p| {
+                format!("{plastic} {p:.3} %")
+            });
             format!(
-                "The cavity is scaled by the {total_pct:.3} % given; the sources give {plastic} {plastic_pct:.3} % plus the cure shrinkage of {epoxy}, {:.3} %",
+                "The cavity is scaled by the {total_pct:.3} % given; the sources give {src} plus the cure shrinkage of {epoxy}, {:.3} %",
                 e.shrink_pct
             )
         } else {
+            let plastic_pct = plastic_pct.ok_or(format!(
+                "mold make: materials.json gives {plastic} no shrinkage in %"
+            ))?;
             format!(
                 "The cavity is scaled by {total_pct:.3} %: {plastic} {plastic_pct:.3} % (the middle of its range) plus the cure shrinkage of {epoxy}, {:.3} %. The master that the epoxy is cast on is the part scaled by this (--part-out)",
                 e.shrink_pct
@@ -280,7 +287,7 @@ pub(crate) fn findings(
     // The life: none from a data sheet; the makers' figure is a note.
     let life = known(c.process, "life_maker");
     let what = format!(
-        "No data sheet gives an injection pressure limit or a life in shots for cast epoxy (OPEN-EPOXY-LIFE, the owner's choice).{}",
+        "No data sheet gives an injection pressure limit or a life in shots for cast epoxy (OPEN-EPOXY-LIFE, open for the owner).{}",
         life.and_then(|v| v.max).map_or(String::new(), |n| format!(
             " The machine makers give epoxy cavities {n:.0} parts or less"
         ))
@@ -363,7 +370,7 @@ mod tests {
             machine: &t.machines.rows["morgan-g100t"],
         };
         let e = choose(c.process, &t.materials, Some("epoxacast655")).expect("epoxy");
-        findings(&c, &e, 1.75, 1.81, false, [1.0; 3])
+        findings(&c, &e, Some(1.75), 1.81, false, [1.0; 3])
             .expect("findings")
             .0
     }

@@ -361,11 +361,7 @@ pub fn make(file: &str, brep: &Brep, s: &MakeSettings) -> Result<Made, String> {
     plan.notes.extend(fitted.notes);
     // The epoxy's limits (CamCraftLabs#236), read against the same rows as the fit.
     if let Some((id, _)) = &epoxy {
-        let shrink = (
-            plastic_pct.unwrap_or(0.0),
-            shrink_pct,
-            s.shrink_pct.is_some(),
-        );
+        let shrink = (plastic_pct, shrink_pct, s.shrink_pct.is_some());
         let (found, notes) = crate::epoxy::limits(&tables, &job, id, shrink)?;
         all.extend(found);
         plan.notes.extend(notes);

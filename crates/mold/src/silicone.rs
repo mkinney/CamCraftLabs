@@ -196,8 +196,8 @@ pub fn make_with(
     let zc = [0.0, 0.0, 1.0];
     let mut cuts = Vec::new();
 
-    // Pour spout in the middle of the -X wall, down to a gate on the parting plane: the fill
-    // starts at the low point of the cavity (RESIN-BOX).
+    // Pour spout in the middle of the -X wall, down to a gate on the parting plane, the low
+    // point of the cavity when the plane is at the part's lowest point (RESIN-BOX).
     let tris = crate::make_checks::tris(brep);
     let band = p + (hi[2] - p).min(GATE_MM);
     let g = crate::make_checks::edge_point(brep, &tris, p, band, -1.0)

@@ -101,6 +101,9 @@ pub fn run(args: &[String]) -> Result<String, String> {
                 add_draft: false,
                 shrink_pct: shrink,
                 part_body: page::file_name(&file),
+                // The page draws the injection mold of CamCraftLabs#234.
+                process: "injection".into(),
+                mold_material: None,
             };
             let made = make(&file, &brep, &ms)?;
             Ok(page::html(&brep, &made.check, Some(&made)))
