@@ -4,6 +4,7 @@
 // Text from the file and the rules is put in the page with textContent only, never as HTML.
 
 import { nearAxes } from "./boxes.js";
+import { cleanItem } from "./clean.js";
 import { drawEnvelope } from "./envelope.js";
 import { showFileName } from "./file-name.js";
 import { notChecked } from "./files.js";
@@ -98,19 +99,13 @@ function fixButtons(card, findings) {
   return buttons;
 }
 
-// The analysis summary for a part with no findings (CamCraftLabs#261), the same text as the CLI;
-// its "see the notes below" links to the notes on what is not checked.
-const NOTES = "see the notes below.";
-function noFindings(summary) {
-  const li = el("li", "none");
-  if (!summary.endsWith(NOTES)) {
-    li.textContent = summary;
-    return li;
-  }
-  const link = el("a", "", NOTES.slice(0, -1));
-  link.href = "#notes";
-  li.append(summary.slice(0, -NOTES.length), link, ".");
-  return li;
+// A part with no findings (CamCraftLabs#337): just "No problems found.", the checks that ran in a
+// closed list, and "Not checked" linked to the notes (clean.js). The finding filters, the list's
+// help and the key's lines about findings have nothing to act on, so they are hidden.
+function showClean(clean) {
+  $("legend").hidden = clean;
+  $("list-hint").hidden = clean;
+  for (const li of document.querySelectorAll("#view-key li[data-findings]")) li.hidden = clean;
 }
 
 // opts: the options of the run; its travel and stock are drawn as boxes in the 3D view.
@@ -129,7 +124,8 @@ function showResult(r, opts) {
   view?.setPart(r.faces);
   view?.setBoxes({ envelope: opts.travel ?? null, stock: opts.stock ?? null, near: nearAxes(a.envelope) });
   fixes = r.fixes ?? [];
-  list.show(a.report.findings, a.marks, r.cards ?? [], noFindings(a.summary));
+  list.show(a.report.findings, a.marks, r.cards ?? [], cleanItem(document, a.checks ?? []));
+  showClean(a.report.findings.length === 0);
   showTable($("deductions"), a.deductions, (rule) => list.chooseRule(rule));
   $("fix").hidden = !a.report.findings.some((f) => f.rule_id === FIX_RULE);
   $("fix-radius").placeholder = `${(RADIUS_FACTOR * Number($("radius").value)).toFixed(2)} (default)`;

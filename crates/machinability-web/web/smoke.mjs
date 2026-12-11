@@ -16,6 +16,7 @@ import { startServer } from "../../nclint-web/web/smoke-server.mjs";
 import { close, connect, findChrome, launch, sleep } from "./chrome.mjs";
 import { checkBoxes } from "./smoke-boxes.mjs";
 import { checkCard } from "./smoke-card.mjs";
+import { checkClean } from "./smoke-clean.mjs";
 import { checkDemo, checkIntro } from "./smoke-intro.mjs";
 import { checkKey, expectFileName } from "./smoke-key.mjs";
 import { checkLayout, checkList, checkScoreTable } from "./smoke-list.mjs";
@@ -204,6 +205,8 @@ async function main() {
       drops.push(`${selector} ${part}: ${want.length}`);
     }
 
+    const clean = await checkClean({ evaluate, until, dropInPage: DROP_IN_PAGE, partB64 }); // CamCraftLabs#337
+
     // The highlight stays on over a child of the drop box and goes off when the drag leaves.
     const leave = await evaluate(LEAVE_IN_PAGE);
     assert.deepEqual(leave, { overChild: true, afterLeave: false }, "the page highlight while a file is dragged");
@@ -371,6 +374,7 @@ async function main() {
     console.log(viewed);
     console.log(`${keyed}; file name under the chooser after a drop, a choice, the example and a fix`);
     console.log(`drops (target part: findings): ${drops.join("; ")}; not-STEP drop: message; same file chosen twice: checked twice`);
+    console.log(clean);
     console.log(intro);
     console.log(`browser: headless; ${bsDone}; ${bs.score}; view: ${bs.triangles} triangles; ${demo}`);
     console.log(`browser: headless; ${plate}; the corner card marks ${groupFaces} faces, one place ${placeFaces}`);
