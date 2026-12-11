@@ -32,9 +32,11 @@ permissions:
 jobs:
   # The design reader natively (its own workspace, CamCraftLabs#255): fmt, clippy and the tests that
   # run every test design through it and the page's reader against the CLI's stored output.
+  # Without its build cache (evicted, or never saved because the last run timed out) the job builds
+  # the SolidCraft engine three times (two clippy runs, the tests): about 70 minutes.
   design-reader:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
