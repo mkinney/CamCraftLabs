@@ -116,19 +116,24 @@ impl Ctx<'_> {
 
     /// A value's source as a finding shows it: cite, then page.
     pub fn cite(&self, v: &Value) -> String {
-        let cite = v
-            .src
-            .as_ref()
-            .and_then(|s| self.t.rules.sources.get(s))
-            .map_or("no source", |s| s.cite.as_str());
-        let page = v.page.as_deref().unwrap_or("").trim();
-        if is_web(cite) || page.starts_with("PDF") {
-            format!("{cite}, {page}")
-        } else if page.contains(['-', ',']) {
-            format!("{cite}, pp. {page}")
-        } else {
-            format!("{cite}, p. {page}")
-        }
+        cite(&self.t.rules, v)
+    }
+}
+
+/// A value's source as a finding shows it: cite, then page.
+pub(crate) fn cite(rules: &Rules, v: &Value) -> String {
+    let cite = v
+        .src
+        .as_ref()
+        .and_then(|s| rules.sources.get(s))
+        .map_or("no source", |s| s.cite.as_str());
+    let page = v.page.as_deref().unwrap_or("").trim();
+    if is_web(cite) || page.starts_with("PDF") {
+        format!("{cite}, {page}")
+    } else if page.contains(['-', ',']) {
+        format!("{cite}, pp. {page}")
+    } else {
+        format!("{cite}, p. {page}")
     }
 }
 
@@ -170,10 +175,28 @@ pub(crate) fn finding(
     values: &[&Value],
     sure: bool,
 ) -> Finding {
+    let mut f = sourced(&c.t.rules, id, rule, severity, what, values, sure);
+    f.location = c.where_();
+    f.why.measured = measured;
+    f.why.limit = limit;
+    f
+}
+
+/// One finding of a rule of the table with the rule's source and the data values it used, and
+/// no location, measure or limit yet.
+pub(crate) fn sourced(
+    rules: &Rules,
+    id: &str,
+    rule: &Rule,
+    severity: Severity,
+    what: String,
+    values: &[&Value],
+    sure: bool,
+) -> Finding {
     let mut document = rule.document();
     for v in values {
         document.push_str("; ");
-        document.push_str(&c.cite(v));
+        document.push_str(&cite(rules, v));
     }
     let confidence = if sure {
         Confidence::Sure
@@ -185,11 +208,11 @@ pub(crate) fn finding(
         rule_id: id.into(),
         severity,
         what,
-        location: c.where_(),
+        location: Location::default(),
         why: Why {
             text: rule.why.clone(),
-            measured,
-            limit,
+            measured: None,
+            limit: None,
             source: Source {
                 document: Some(document),
                 page: None,

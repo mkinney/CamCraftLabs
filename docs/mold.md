@@ -120,8 +120,38 @@ The script uses only the commands of section 6.1 of [decisions/226-mold-research
 
 The last command splits the block at the parting plane into the two halves.
 
+## Epoxy tooling and silicone molds
+
+CamCraftLabs#236; the decision is in [decisions/236-mold-silicone-epoxy.md](decisions/236-mold-silicone-epoxy.md).
+
+    mold make part.brep.json --machine morgan-g100t --process epoxy-tooling [--mold-material sika-ec415] --out part.mold.json
+    mold make part.brep.json --process resin-silicone [--material smooth-cast-300] [--mold-material mold-star] --out part.mold.json
+    mold make part.brep.json --process pewter-silicone --material pewter-low-melt --shrink PCT --out part.mold.json
+
+**Epoxy tooling** writes the same two-plate mold, cast in an epoxy of the process row (`sika-ec415`, the default, `sika-ec433`, `sika-ec439` or `epoxacast655`). The cavity is scaled by the plastic's shrinkage plus the epoxy's cure shrinkage, so the master (`--part-out`) is the part as the epoxy is cast on it. The epoxy's limits are findings:
+
+| Finding | When | Rule |
+|---|---|---|
+| service temperature against the mold temperature | the epoxy's rating is in or below the plastic's mold temperature range (will fail when it is at or below the low end) | EPOXY-LIMITS |
+| service temperature against the melt | the melt is above the rating (no data sheet says how far it may be) | EPOXY-LIMITS |
+| combined shrinkage | always: the plastic's and the epoxy's parts, with their sources | MOLD-SHRINK |
+| metal frame | always, with the size of the epoxy block (no source sizes the frame) | EPOXY-LIMITS |
+| shot life | always: none from a data sheet (OPEN-EPOXY-LIFE); the makers' figure | EPOXY-LIMITS |
+
+**Silicone molds** need no machine. The part is scaled by the material's shrinkage plus the silicone's, and set in a silicone block:
+
+| Piece | How it is sized | Rule |
+|---|---|---|
+| Block | 1/2 in (12.7 mm) of silicone round the part on every side, above and below | RESIN-BOX |
+| Split | at the parting plane (default: the part's lowest point) | RESIN-BOX |
+| Pour spout and gate | a 6 mm spout in the middle of the -X wall, down to a 3 mm gate on the parting plane into the cavity, so the fill starts at the low point (sizes our own) | RESIN-BOX |
+| Vents | 2 mm, from each flat face that faces up with nothing above it (else the highest point) to the top (size our own) | RESIN-BOX |
+| Keys | three half spheres, a quarter of the wall in radius, at three corners: joined to the lower half (`Mold (1)` after the split), cut from the upper (`Mold`) | RESIN-BOX, MOLD-ALIGN |
+
+A metal goes into silicone only when its pour and the top of its melting range are below the silicone's rating. Zamak (melting up to 387 C) is refused: no silicone in `materials.json` is rated above it (OPEN-ZAMAK-GRAVITY). Once one is cited there, the refusal lifts.
+
 ## Stored output and lane
 
-`data/mold/make/` holds, for three cases (`clean` on the Morgan-Press, `draft` with added draft on the Tormach, `boss` on the PIM-Shooter), the two scripts, the STEP of the halves and of the scaled part as SolidCraft 0.58.0 made them, and their reader output. The `mold make lane` workflow (`.github/workflows/mold-make-lane.yml`, on a pull request that touches the mold crate or data, or by hand) installs SolidCraft 0.58.0 by its pinned digest, runs `tools/mold-make/make.sh` and uploads the output; the stored files are that output.
+`data/mold/make/` holds, for five cases (`clean` on the Morgan-Press, `draft` with added draft on the Tormach, `boss` on the PIM-Shooter, `epoxy-clean` in EC-415 on the Morgan-Press, `resin-boss` in Mold Star), the two scripts, the STEP of the halves and of the scaled part as SolidCraft 0.58.0 made them, and their reader output. The `mold make lane` workflow (`.github/workflows/mold-make-lane.yml`, on a pull request that touches the mold crate or data, or by hand) installs SolidCraft 0.58.0 by its pinned digest, runs `tools/mold-make/make.sh` and uploads the output; the stored files are that output.
 
 `cargo test -p mold` runs `make` (the plan: commands, shrink, draft, seat per machine, feed sizes, pins, block, findings) and `make_void`: the stored scripts are what `mold make` writes now, and the stored halves together leave exactly the scaled part plus the feed (sprue, runner, well, gate, vents, pin and dowel holes) as void, point by point on a grid, while each half holds only its own side of the parting plane. With `MOLD_MAKE_FRESH=<folder>` (set by the lane) it also checks that a fresh SolidCraft run gives the stored output.

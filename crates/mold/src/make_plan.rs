@@ -14,7 +14,14 @@ use serde::Serialize;
 #[derive(Debug, Clone)]
 pub struct MakeSettings {
     pub check: Settings,
-    /// An injection machine of data/mold/machines.json.
+    /// A process id of data/mold/processes.json: `injection`, `epoxy-tooling` (the same mold
+    /// cast in epoxy, CamCraftLabs#236), or a silicone process (`resin-silicone`,
+    /// `pewter-silicone`), whose mold is made by `silicone::make`.
+    pub process: String,
+    /// The mold material (an epoxy or a silicone of materials.json); None: the first of the
+    /// process row's `mold_materials` that the material can go into.
+    pub mold_material: Option<String>,
+    /// An injection machine of data/mold/machines.json (not used by a silicone mold).
     pub machine: String,
     /// Put the part check's offered draft (`solid.draft` steps) in front of the mold.
     pub add_draft: bool,
@@ -40,8 +47,15 @@ pub struct Cut {
 pub struct Plan {
     pub part: String,
     pub part_body: String,
+    /// injection or epoxy-tooling.
+    pub process: String,
+    /// The epoxy of an epoxy tool.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub mold_material: Option<String>,
     pub machine: String,
     pub material: String,
+    /// The whole shrinkage the cavity is scaled by: the plastic's, plus the epoxy's cure
+    /// shrinkage for an epoxy tool (MOLD-SHRINK).
     pub shrink_pct: f64,
     /// The scale factor 1 + shrinkage, about `origin`.
     pub factor: f64,
