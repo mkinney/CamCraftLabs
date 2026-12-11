@@ -104,9 +104,10 @@ fn named(name: &str, mut schema: Value) -> Result<Value, String> {
 /// SolidCraft's fixed ten minutes.
 pub const FUEL: u64 = 100_000_000_000;
 /// Memory, above SolidCraft's default ceiling of 128 MiB, which the demo part of
-/// CamCraftLabs#267 crossed (CamCraftLabs#315): about twice the larger peak that CI measures
-/// on the demo part and on a part of about 500 faces (`plugin_ci.py usage` fails when a peak
-/// passes half of it). Install shows the request and the user approves it.
+/// CamCraftLabs#267 crossed (CamCraftLabs#315). CI measures the demo part and a part of
+/// about 500 faces (`plugin_ci.py usage` fails when a peak passes half of this); the reason
+/// for this value is in docs/decisions/315-plugin-memory.md. Install shows the request and
+/// the user approves it.
 pub const MEMORY_MIB: u64 = 512;
 
 fn event_schema() -> Value {
