@@ -1,0 +1,10 @@
+{
+  "entry": "fix-grow-radius",
+  "description": "CamCraftLabs#312: the panel's Grow the radius to the tool button before any finding was clicked: nothing changes, and the panel says to click a finding first.",
+  "design": "deep_slot.sc",
+  "params": {"panel": "machinability", "event": "press"},
+  "expect": {
+    "reply": {"result": {"applied": false, "error": "Click a finding in the panel's findings first."}},
+    "model": {"body_count": 1}
+  }
+}

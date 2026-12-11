@@ -11,22 +11,31 @@ pub const ID: &str = "machinability";
 pub const UPDATES_REPO: &str = "mkinney/solidcraft-machinability";
 /// The SolidCraft release the plugin is built and tested against (wit/plugin.wit, CI).
 pub const MIN_HOST_VERSION: &str = "0.60.2";
-/// The SolidCraft commands the plugin calls; nothing else is allowed to it. `solid.fillet` is
-/// the one that changes the design: the "Apply fix" entries (CamCraftLabs#264). `view.fit`
-/// frames the faces a click in the panel selects (CamCraftLabs#309): SolidCraft applies a run's
-/// last `view.fit` after the run (its `docs/plugins.md`, "View commands").
-pub const COMMANDS: [&str; 6] = [
+/// The SolidCraft commands the plugin calls; nothing else is allowed to it. The ones that change
+/// the design are the "Apply fix" entries': `solid.fillet` (CamCraftLabs#264), and
+/// `solid.cylinder`, `solid.offset_face` and `timeline.edit` for the holes and radii
+/// (CamCraftLabs#312), which read the feature of a radius with `inspect.face_kernel_info` and
+/// `timeline.inspect`. None of these is in a command group (SolidCraft 0.60.2 `plugin.rs`
+/// `command_group`), so `file` stays the only group asked for. `view.fit` frames the faces a
+/// click in the panel selects (CamCraftLabs#309): SolidCraft applies a run's last `view.fit`
+/// after the run (its `docs/plugins.md`, "View commands").
+pub const COMMANDS: [&str; 11] = [
     "inspect.measure",
     "file.export_step",
     "model.faces",
     "select.set",
     "solid.fillet",
     "view.fit",
+    "solid.cylinder",
+    "solid.offset_face",
+    "inspect.face_kernel_info",
+    "timeline.inspect",
+    "timeline.edit",
 ];
 /// The summary of the install dialog and the plugin's card: what it does, what Fix does, and the
 /// privacy line on its own (CamCraftLabs#307). SolidCraft 0.60.2 takes at most 240 printable
 /// characters on one line (`craft-plugin` `validate`), so the sentences follow each other.
-pub const DESCRIPTION: &str = "Rates how easy the open design is to mill on a 3-axis mill: a score, the setups and each finding on its faces. Fix rounds sharp inside corners to your tool radius, as normal undoable fillets. Runs on your computer; no network access.";
+pub const DESCRIPTION: &str = "Rates how easy the open design is to mill on a 3-axis mill: a score, the setups and each finding on its faces. Fix rounds sharp corners and fixes holes and small radii, as normal undoable edits. Runs on your computer; no network access.";
 /// The ribbon tab of the Rate and Fix buttons: one of the Design tab names that SolidCraft 0.60.2's
 /// `docs/plugins.md` lists ("Menu and ribbon entries"), so the buttons are in a Machinability
 /// group of that tab and not in the Plugins tab.
@@ -36,7 +45,7 @@ pub const RIBBON_TAB: &str = "Inspect";
 /// command entry); the text is the schema `description`, which agents read in `plugin.tools`.
 /// "Panel only" entries are the ones only the docked panel calls: SolidCraft leaves them out of
 /// the Plugins menu and the Model tab's Plugins group.
-pub const ENTRIES: [(&str, &str, &str); 10] = [
+pub const ENTRIES: [(&str, &str, &str); 16] = [
     (
         "rate",
         "Rate this design",
@@ -87,12 +96,52 @@ pub const ENTRIES: [(&str, &str, &str); 10] = [
         "Save the log to a file",
         "Panel only: writes the panel's last runs to machinability-log.txt in the work folder.",
     ),
+    (
+        "fix-finding",
+        "Fix a hole or a small radius",
+        "Fixes one hole or small-radius finding as one undoable edit: give the action and the finding's number or a point near it.",
+    ),
+    (
+        "fix-through",
+        "Make it a through hole",
+        "Panel only: cuts the floor of the chosen row's hole away when it is within 3 mm of the other side.",
+    ),
+    (
+        "fix-shorten",
+        "Shorten the hole",
+        "Panel only: makes the deep hole of the chosen row as deep as the rule's limit.",
+    ),
+    (
+        "fix-smaller-drill",
+        "Smaller common drill",
+        "Panel only: makes the hole of the chosen row the next smaller common drill size.",
+    ),
+    (
+        "fix-larger-drill",
+        "Larger common drill",
+        "Panel only: makes the hole of the chosen row the next larger common drill size.",
+    ),
+    (
+        "fix-grow-radius",
+        "Grow the radius to the tool",
+        "Panel only: grows the small inside radius of the chosen row to the tool radius in its Fillet feature.",
+    ),
 ];
 /// The buttons at the top of the panel: always there, above the rating (CamCraftLabs#309).
 pub const TOP_BUTTONS: [(&str, &str); 3] = [
     ("rate", "Rate again"),
     ("fix-all", "Fix all sharp corners"),
     ("settings", "Settings"),
+];
+/// The panel's buttons of the hole and radius fixes (CamCraftLabs#312), one per
+/// `machinability::holefix::Action`, each acting on the row clicked last and only on rows of
+/// its own rule: `fix-<action id>`, named as the action's title.
+pub const HOLE_BUTTONS: [(&str, &str); 5] = [
+    ("fix-through", "Make it a through hole"),
+    ("fix-shorten", "Shorten the hole"),
+    ("fix-smaller-drill", "Smaller common drill"),
+    ("fix-larger-drill", "Larger common drill"),
+    ("fix-grow-radius", "Grow the radius to the tool"),
 ];
 /// The buttons above the findings: they act on the row clicked last, its group, or show every
 /// rule again.
@@ -174,6 +223,15 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         // are quick.
         let job = name.starts_with("fix-");
         entries.push(json!({"name": name, "effect": "edit", "job": job,
+         "input_schema": named(name, event_schema())?}));
+    }
+    // The hole and radius fixes (CamCraftLabs#312): one tool entry, and a panel button each.
+    entries.push(
+        json!({"name": crate::fixmore::TOOL_ENTRY, "effect": "edit", "job": true,
+     "input_schema": named(crate::fixmore::TOOL_ENTRY, crate::fixmore::schema())?}),
+    );
+    for (name, _) in HOLE_BUTTONS {
+        entries.push(json!({"name": name, "effect": "edit", "job": true,
          "input_schema": named(name, event_schema())?}));
     }
     Ok(json!({
