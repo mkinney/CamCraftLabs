@@ -23,6 +23,33 @@ fn initialize_and_list() {
     );
 }
 
+/// CamCraft's external MCP client (read at e53f0e647,
+/// crates/app/src/mcp/external_client.rs) asks protocol revision 2025-06-18 and
+/// closes the server when the answer differs, so the handshake is pinned here.
+#[test]
+fn initialize_answers_the_version_camcraft_asks() {
+    let r = call(json!({"jsonrpc":"2.0","id":1,"method":"initialize",
+        "params":{"protocolVersion":"2025-06-18"}}));
+    assert_eq!(r["result"]["protocolVersion"], "2025-06-18");
+    assert!(r["result"]["capabilities"]["tools"].is_object());
+}
+
+/// A client asking a revision the server speaks gets that revision back.
+#[test]
+fn initialize_answers_a_supported_revision_it_is_asked_for() {
+    let r = call(json!({"jsonrpc":"2.0","id":1,"method":"initialize",
+        "params":{"protocolVersion":"2024-11-05"}}));
+    assert_eq!(r["result"]["protocolVersion"], "2024-11-05");
+}
+
+/// Any other request gets the server's own revision, the one CamCraft accepts.
+#[test]
+fn initialize_answers_its_own_revision_for_any_other_request() {
+    let r = call(json!({"jsonrpc":"2.0","id":1,"method":"initialize",
+        "params":{"protocolVersion":"2022-11-01"}}));
+    assert_eq!(r["result"]["protocolVersion"], "2025-06-18");
+}
+
 #[test]
 fn analyze_part_returns_findings_json() {
     let path = data("parts/sharp_corner.brep.json");
