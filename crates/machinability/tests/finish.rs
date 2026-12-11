@@ -206,7 +206,8 @@ fn each_material_gets_only_the_processes_that_fit_it() {
             .map(|f| format!("{} | {}", f.what, f.why.text))
             .collect()
     };
-    // aluminium: no grinding (the wheel clogs) and no lapping (soft); burnishing and honing fit
+    // aluminium: no grinding (the wheel clogs) and no lapping (soft: less satisfactory, Bralla
+    // p. 4.194, not impossible); burnishing and honing fit
     let al = whats("deep_hole", 0.4, "aluminum-6061");
     let flat = al
         .iter()
@@ -218,7 +219,9 @@ fn each_material_gets_only_the_processes_that_fit_it() {
         "{flat}"
     );
     assert!(
-        flat.contains("lapping: soft materials lap less well"),
+        flat.contains(
+            "lapping: soft materials such as aluminium and plastics can be lapped but are less satisfactory"
+        ),
         "{flat}"
     );
     // brass is ground, though it is in the same group as aluminium
@@ -229,16 +232,56 @@ fn each_material_gets_only_the_processes_that_fit_it() {
             .any(|w| w.contains("on flat faces: needs roller burnishing or surface grinding")),
         "{brass:?}"
     );
-    // titanium: no process of the table; the finding says so and why
+    // titanium and nickel alloys (ISO S): any machinable material hones (Bralla p. 4.189), to
+    // 0.25 µm easily (p. 4.190); almost any solid laps (p. 4.194); heat-resistant nickel alloys
+    // grind (p. 4.177, Table 4.15.2); no source gives grinding data for titanium
     let ti = whats("deep_hole", 0.4, "titanium-6al4v");
     assert_eq!(ti.len(), 2);
-    for w in &ti {
+    assert!(
+        ti.iter()
+            .any(|w| w.contains("on bores: needs honing after milling")),
+        "{ti:?}"
+    );
+    let flat = ti
+        .iter()
+        .find(|w| w.contains("on flat faces"))
+        .expect("flat");
+    assert!(
+        flat.contains("on flat faces: needs lapping after milling"),
+        "{flat}"
+    );
+    assert!(
+        flat.contains("surface grinding: very soft metals")
+            && flat.contains("for titanium and wood the sources give no grinding data"),
+        "{flat}"
+    );
+    for m in ["inconel-718", "inconel-625"] {
+        let ni = whats("deep_hole", 0.4, m);
         assert!(
-            w.contains("no listed second process fits this material"),
-            "{w}"
+            ni.iter()
+                .any(|w| w
+                    .contains("on flat faces: needs surface grinding or lapping after milling")),
+            "{m}: {ni:?}"
         );
-        assert!(w.contains("no titanium"), "{w}");
+        assert!(
+            ni.iter()
+                .any(|w| w.contains("on bores: needs honing after milling")),
+            "{m}: {ni:?}"
+        );
     }
+    // at 0.2 a titanium bore is finer than honing's 0.25 µm, and the finding says why
+    let ti2 = whats("deep_hole", 0.2, "titanium-6al4v");
+    let bore = ti2.iter().find(|w| w.contains("on bores")).expect("bore");
+    assert!(
+        bore.contains("no listed second process fits this material")
+            && bore.contains("honing reaches only about Ra 0.25 µm"),
+        "{bore}"
+    );
+    assert!(
+        ti2.iter()
+            .any(|w| w.contains("on flat faces: needs lapping after milling")),
+        "{ti2:?}"
+    );
     // a plastic: honing for the bore, grinding for the flats, never burnishing
     let pom = whats("deep_hole", 0.4, "acetal");
     assert!(

@@ -45,25 +45,25 @@
     {
       "name": "honing",
       "kinds": ["bore"],
-      "reaches": { "P": 0.1, "M": 0.1, "K": 0.1, "N": 0.1, "plastic": 0.1 },
-      "does": "abrasive stones stroked and turned in the bore; 0.25 to 0.4 µm (10 to 15 µin) is easy to hold, finer in hardened steel; its usual range is 0.8 to 0.1 µm",
-      "not_for": "its list of honed materials (steel, cast iron, aluminium, bronze, stainless steel, plastics) has no titanium, nickel alloy or wood",
+      "reaches": { "P": 0.1, "M": 0.1, "K": 0.1, "N": 0.1, "plastic": 0.1, "S": 0.25 },
+      "does": "abrasive stones stroked and turned in the bore; any material that cutting tools machine can be honed; 0.25 to 0.4 µm (10 to 15 µin) is easy to hold, finer in hardened steel, while in other materials the grain of the material limits how fine it gets; its usual range is 0.8 to 0.1 µm",
+      "not_for": "any material that cutting tools machine can be honed (Bralla p. 4.189), but neither source gives a finish that honing reaches in this material",
       "source": "Bralla 2nd ed. pp. 4.187, 4.189-4.190; Machinery's Handbook 29th ed. p. 739"
     },
     {
       "name": "surface grinding",
       "kinds": ["flat"],
-      "reaches": { "P": 0.2, "M": 0.2, "K": 0.2, "brass-c360": 0.2, "plastic": 0.2 },
-      "does": "a horizontal-spindle grinder gives 0.5 µm (20 µin) and finer in production and 0.2 µm (8 µin) on short runs; its usual range is 1.6 to 0.1 µm",
-      "not_for": "very soft metals such as aluminium and copper clog the wheel and give a poorer finish, and titanium, nickel alloys and wood are not among the ground materials named (mostly ferrous metals, also brass and plastics)",
+      "reaches": { "P": 0.2, "M": 0.2, "K": 0.2, "brass-c360": 0.2, "plastic": 0.2, "inconel-718": 0.2, "inconel-625": 0.2 },
+      "does": "a horizontal-spindle grinder gives 0.5 µm (20 µin) and finer in production and 0.2 µm (8 µin) on short runs; its usual range is 1.6 to 0.1 µm; heat-resistant nickel alloys are ground too, but they are among the materials that are relatively costly to grind",
+      "not_for": "very soft metals such as aluminium and copper clog the wheel and give a poorer finish (Bralla p. 4.177); for titanium and wood the sources give no grinding data (the ground materials they name are ferrous metals, heat-resistant alloys, brass and plastics)",
       "source": "Bralla 2nd ed. pp. 4.174, 4.177, 4.182; Machinery's Handbook 29th ed. p. 739"
     },
     {
       "name": "lapping",
       "kinds": ["flat"],
-      "reaches": { "P": 0.1, "M": 0.1, "K": 0.1 },
-      "does": "a loose abrasive between the face and a flat lap; 0.1 to 0.4 µm (4 to 16 µin) normally and down to 0.025 µm with care, for flat faces of a few to about 80 square centimetres",
-      "not_for": "soft materials lap less well, because the abrasive embeds in them",
+      "reaches": { "P": 0.1, "M": 0.1, "K": 0.1, "S": 0.1 },
+      "does": "a loose abrasive between the face and a flat lap; almost any solid material can be lapped; 0.1 to 0.4 µm (4 to 16 µin) normally and down to 0.025 µm with care, for flat faces of a few to about 80 square centimetres",
+      "not_for": "soft materials such as aluminium and plastics can be lapped but are less satisfactory than hard ones, because abrasive trapped in them later wears the mating part (Bralla p. 4.194); ask a lapping shop",
       "source": "Bralla 2nd ed. pp. 4.193-4.195"
     },
     {

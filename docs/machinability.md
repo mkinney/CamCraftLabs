@@ -195,12 +195,12 @@ MACH-FINISH (the bands and processes are in `finish.json`, each with its printed
 | Process | Faces | Materials (finest Ra in normal practice) | Source |
 |---|---|---|---|
 | roller burnishing | bores, flat faces (a burnishing head) | ductile metals: steel, stainless, aluminium, copper alloys 0.2 µm (8 µin); cast iron (low ductility) only 0.46 µm (18 µin); not titanium, nickel alloys, plastics or wood | Bralla pp. 4.199-4.200, 4.203, 4.205 |
-| honing | bores | steel, stainless, cast iron, aluminium and copper alloys, plastics 0.1 µm | Bralla pp. 4.187, 4.189-4.190; Machinery's Handbook p. 739 |
-| surface grinding | flat faces | steel, stainless, cast iron, brass, plastics 0.2 µm; not aluminium or copper (they clog the wheel) | Bralla pp. 4.174, 4.177, 4.182; Machinery's Handbook p. 739 |
-| lapping | flat faces | steel, stainless, cast iron 0.1 µm; not soft materials (the abrasive embeds) | Bralla pp. 4.193-4.195 |
+| honing | bores | steel, stainless, cast iron, aluminium and copper alloys, plastics 0.1 µm; titanium and nickel alloys 0.25 µm (10 µin) | Bralla pp. 4.187, 4.189-4.190; Machinery's Handbook p. 739 |
+| surface grinding | flat faces | steel, stainless, cast iron, brass, plastics, Inconel 718 and 625 (costly to grind) 0.2 µm; not aluminium or copper (they clog the wheel); no data for titanium | Bralla pp. 4.174, 4.177, 4.182; Machinery's Handbook p. 739 |
+| lapping | flat faces | steel, stainless, cast iron, titanium, nickel alloys 0.1 µm; soft materials such as aluminium and plastics lap less satisfactorily (trapped abrasive wears the mating part) | Bralla pp. 4.193-4.195 |
 | polishing (final abrasive work) | 3D faces | steel and stainless (mould surfaces) 0.1 µm | Fitzpatrick p. 210; Machinery's Handbook p. 739; Sandvik p. X-59 |
 
-The issue text said roller burnishing does not suit cast iron; Bralla p. 4.203 lists grey, malleable and nodular cast iron among the burnished materials, with a coarser finish (p. 4.205), so cast iron gets it only for a finish of about 0.46 µm and coarser. A face kind with no fitting process says so (titanium, nickel alloys and wood have none in these sources). Decision: [decisions/292-surface-finish.md](decisions/292-surface-finish.md).
+The issue text said roller burnishing does not suit cast iron; Bralla p. 4.203 lists grey, malleable and nodular cast iron among the burnished materials, with a coarser finish (p. 4.205), so cast iron gets it only for a finish of about 0.46 µm and coarser. A face kind with no fitting process says so (for example a titanium or nickel-alloy bore at 0.2 µm, or any wood face). Decision: [decisions/292-surface-finish.md](decisions/292-surface-finish.md).
 
 The material is aluminium 6061 when none is given (CamCraftLabs#33 web research pass; [decisions/33-machinability-web.md](decisions/33-machinability-web.md)). The materials are aluminium 6061 and 7075, brass C360, steels 12L14, 1018, 1045 and 4140, stainless 303, 304, 316 and 17-4 PH, titanium 6Al-4V, Inconel 718 and 625, and the plastics acetal, nylon, PEEK, polycarbonate and PTFE. Each has a machinability rating (per cent of B1112 steel, with its source) and its ISO group. Titanium and the plastics make `min_wall` 1.5 times larger; the plastics make `max_hole_ratio` two thirds of the setting (3 becomes 2).
 
