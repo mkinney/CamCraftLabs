@@ -65,12 +65,18 @@ and record-set.sh).
 
 ### Step by step
 
-1. Pick waiting PRs that change catalog programs of the cl-check cases
-   (`pilot/clcheck/cases.toml`: `3d/rough-finish`, `3d/rest`,
-   `multiaxis/indexed`, `multiaxis/wrapped`). On 2026-12-10,
-   NeoTech/Camcraft#6381 was open and changed the projects of `3d/rest`,
-   `3d/rough-finish` and `multiaxis/wrapped`; check that a PR is still OPEN
-   before you record it.
+1. Pick a waiting PR - OPEN, and not sent back (a `needs-rework` PR waits
+   for its writer, not the maintainer) - whose posted program of
+   `3d/rough-finish` or `3d/rest` changes at the head. Both card items must
+   work on one card, and `tests/real_run.rs` `accept` holds every committed
+   card to both: the cl-check entry ran (a cl-check case whose posted
+   program changed), and at least one render pair is a picture, not the
+   blank stand-in. `multiaxis/wrapped` and `multiaxis/indexed` are cl-check
+   cases, but their programs are rotary or posed: `render_stock` refuses
+   them by name, so a PR that changes only those keeps every pair blank and
+   the test refuses the card. See "What the 2026-12-10 worker run found"
+   below. Check that a PR is still OPEN before you record it; the head must
+   not move during the run (`record-real-run.sh` stops when it does).
 2. Start the containers at the head commit of the PR (the cases read their
    part meshes from the containers' own CamCraft clone):
 
@@ -121,9 +127,51 @@ for it, or give this run its own set: `REAL_RUN_SUFFIX` above, or by hand
 volume end in `<s>`) with a copy of `cases.toml` whose `[harness]` names
 `labs-clcheck-ocl<s>` and `labs-clcheck-cam<s>` in `RECORD_CLCHECK_CASES`.
 
+### What the 2026-12-10 worker run found
+
+The worker run of CamCraftLabs#184 (labs-q184-qwen4, on a docker sandbox)
+recorded the open CamCraft PRs that could carry the set, with this
+repository's own scripts; the full record is the issue comment of that run.
+The pick rule above came out of it:
+
+- **NeoTech/Camcraft#6381**, the PR this README then named, recorded end to
+  end: its head changed only `multiaxis/wrapped` among the cl-check cases
+  (the `3d/rest` and `3d/rough-finish` camproj stamps changed, their posted
+  programs did not). Every render of `wrapped` is `render_stock`'s own
+  refusal (a rotary program turns the part under a posed tool), so every
+  pair is the blank stand-in and the acceptance test refuses the card; the
+  cl-check selection would have run the case.
+- **NeoTech/Camcraft#6490** recorded end to end: it commits a new
+  `3d/rest/rest.nc`, but its own head re-posts the program main posts. The
+  collected outputs are identical and the card keeps cl-check not-run: a
+  committed catalog file is not proof of a changed program; only the
+  collected outputs decide.
+- **NeoTech/Camcraft#6156** recorded end to end (the sibling of #6381, the
+  same 3D changes on a sibling base): no posted program changes.
+- **NeoTech/Camcraft#6451** and **#6444** probed with the collect step only
+  (the cli at head and base, the catalog posted without renders): no posted
+  program changes at either head.
+- **NeoTech/Camcraft#6510** - the one open PR whose committed catalog
+  changes reach `3d/rest`, `3d/rough-finish` and `multiaxis/indexed` - is
+  `needs-rework` with an evidence-backed blocker, and the merger's answer of
+  2026-12-11 keeps it there: it waits for its writer, not the maintainer, so
+  it is not part of this set.
+
+A PR can also change a posted program through code alone, without touching
+a catalog file; the collected outputs show that too, so a file list alone
+rules neither a PR in nor out. The G-code compensation PRs cannot reach
+these programs (the cases post no G41/G42), and the new-control and AGIE
+posts do not write the VMC 3-AXIS programs the cases post.
+
 ## The look in the terminals
 
 Filled in by the person who looked, in the PR that commits the cards.
+As of the 2026-12-10 worker run no card is committed, so the table is open.
+That run could not do the look for an agent either: kitty and WezTerm are
+not installed on its machine, and screen capture is denied, so no rendered
+window could be seen. What an agent run establishes before that is the
+recording itself and the escape bytes the review-tui tests pin
+(CamCraftLabs#182); what the look adds is that a terminal accepts them.
 
 | Terminal | Version | Images show on `v` | Notes |
 |---|---|---|---|
