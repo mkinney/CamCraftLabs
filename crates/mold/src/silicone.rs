@@ -3,7 +3,7 @@
 //! material plus the silicone's, and set in a block of silicone with the RESIN-BOX wall (1/2 in,
 //! Smooth-On Mold Star and Mold Max bulletins PDF p. 2) on every side, above and below. The block
 //! gets a pour spout that runs down to a gate at the parting plane, so the fill starts at the low
-//! point of the cavity, a vent from each high point of the cavity to the top, and is split at
+//! point of the cavity, a vent from each high point of the cavity to the top (`silicone_vents`), and is split at
 //! the parting plane; half-sphere keys stand on the lower half's parting face and sit in seats in
 //! the upper half. A metal goes into silicone only below the silicone's rating
 //! (`data::silicone_for_metal`): Zamak is refused until a silicone rated above its melting range
@@ -230,22 +230,9 @@ pub fn make_with(
         start: None,
     });
 
-    // Vents at the high points: each flat face that faces up with nothing of the part above it
-    // (the faces the injection mold puts its ejectors on); else the part's highest point.
-    let mut highs: Vec<V> = crate::make_feed::ejectors(&t.rules, brep, p)?
-        .iter()
-        .map(|pin| pin.at)
-        .collect();
-    if highs.is_empty() {
-        let top = brep
-            .faces
-            .iter()
-            .flat_map(|f| f.vertices.iter().copied())
-            .max_by(|a, b| a[2].total_cmp(&b[2]))
-            .ok_or("mold make: the part has no vertices")?;
-        highs.push(top);
-    }
-    for (i, h) in highs.iter().enumerate() {
+    // Vents at the high points (RESIN-BOX): flat tops, domes, peaks, small pads.
+    let highs = crate::silicone_vents::high_points(&t.rules, brep, p)?;
+    for (i, h) in highs.vents.iter().enumerate() {
         let at = r4v(sc(*h));
         cuts.push(Cut {
             piece: format!("Vent {}", i + 1),
@@ -302,6 +289,13 @@ pub fn make_with(
         crate::silicone_findings::findings(file, &plan, t, process, mat, sil, given)?;
     let mut plan = plan;
     plan.notes = notes;
+    for c in &highs.covered {
+        let at = sc(*c);
+        plan.notes.push(format!(
+            "A high point of the cavity at ({:.1}, {:.1}, {:.1}) has part above it, so no vent rises from it: air can be trapped there. Vent it by hand, or turn the part",
+            at[0], at[1], at[2]
+        ));
+    }
     Ok(SiliconeMade { plan, report })
 }
 

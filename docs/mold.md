@@ -147,7 +147,7 @@ CamCraftLabs#236; the decision is in [decisions/236-mold-silicone-epoxy.md](deci
 | Block | 1/2 in (12.7 mm) of silicone round the part on every side, above and below | RESIN-BOX |
 | Split | at the parting plane (default: the part's lowest point) | RESIN-BOX |
 | Pour spout and gate | a 6 mm spout in the middle of the -X wall, down to a 3 mm gate on the parting plane into the cavity, so the fill starts at the parting plane: the low point of the cavity when the plane is at the part's lowest point, the default (sizes our own) | RESIN-BOX |
-| Vents | 2 mm, from each flat face that faces up with nothing above it (else the highest point) to the top (size our own) | RESIN-BOX |
+| Vents | 2 mm, to the top from each high point of the cavity: each flat face that faces up with nothing above it, and each other high point such as a dome's crown or a small pad. A high point with part above it is named in a note, not vented (size our own) | RESIN-BOX |
 | Keys | three half spheres, a quarter of the wall in radius, at three corners: joined to the lower half (`Mold (1)` after the split), cut from the upper (`Mold`) | RESIN-BOX, MOLD-ALIGN |
 
 A metal goes into silicone only when its pour and the top of its melting range are below the silicone's rating. Zamak (melting up to 387 C) is refused: no silicone in `materials.json` is rated above it (OPEN-ZAMAK-GRAVITY). Once one is cited there, the refusal lifts.

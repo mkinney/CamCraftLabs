@@ -9,7 +9,7 @@
 //! (CamCraftLabs#233) is in `fit`; the two-plate mold as a SolidCraft command script
 //! (CamCraftLabs#234) in `make` and `make_script`; the same mold cast in epoxy (`epoxy`) and
 //! the silicone molds of resin and pewter casting (`silicone`, `silicone_findings`,
-//! `silicone_script`) are CamCraftLabs#236; the page and its pictures (CamCraftLabs#237)
+//! `silicone_script`, `silicone_vents`) are CamCraftLabs#236; the page and its pictures (CamCraftLabs#237)
 //! in `page`, `picture` and `render_cli`.
 
 pub mod bosses;
@@ -41,6 +41,7 @@ pub mod shape;
 pub mod silicone;
 mod silicone_findings;
 pub mod silicone_script;
+pub mod silicone_vents;
 pub mod topo;
 pub mod undercut;
 pub mod walls;
