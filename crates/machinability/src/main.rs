@@ -3,10 +3,10 @@
 
 use machinability::coolant::Coolant;
 use machinability::fix::{Pick, SHARP_CORNER};
-use machinability::settings::{length, parse_directions, parse_thread};
+use machinability::settings::{length, parse_directions, parse_thread, size};
 use machinability::{
-    Settings, analyze_file, analyze_with_brep, apply, card, fix, groups, machines, mcp, page,
-    render,
+    Settings, analyze_file, analyze_with_brep, apply, card, finish, fix, groups, machines, mcp,
+    page, render,
 };
 use std::process::ExitCode;
 
@@ -17,6 +17,10 @@ const USAGE: &str = "usage:
                         [--workholding-height MM] [--tool-length MM] (Z room; default each 100 or a quarter of Z travel, the less)
                         [--material aluminum-6061|stainless-304|titanium-6al4v|..] [--thread SPEC:DEPTH[:HOLE_DEPTH]]..
                         [--coolant flood|mist|air|none]  the machine's coolant (default flood)
+                        [--finish standard|6.3|3.2|1.6|0.8|0.4|0.2|RAum|RAuin] (required finish Ra, default
+                        standard = 3.2 um / 125 uin; `machinability finishes` says what each means)
+  machinability finishes [--format text|json]
+                        the Ra choices of --finish in plain words, with their uin values and sources
   machinability render <part> [--view iso|iso-back|top|bottom|front|back|left|right] [--page] [analyze options]
                         SVG picture with the findings marked; --page writes the whole HTML page
   machinability fix <part.step|part.sc|part.solidcraft> --rule MACH-SHARP-CORNER --out fixed.step [--save fixed.sc]
@@ -55,6 +59,24 @@ fn run_machines(args: &[String]) -> Result<(), String> {
                 println!("{}", machines::line(m));
             }
         }
+        other => return Err(format!("unknown format {other}")),
+    }
+    Ok(())
+}
+
+/// `machinability finishes [--format text|json]`: the Ra choices of `--finish` (CamCraftLabs#292).
+fn run_finishes(args: &[String]) -> Result<(), String> {
+    let format = match args {
+        [] => "text",
+        [f, v] if f == "--format" => v.as_str(),
+        _ => return Err(format!("finishes takes only --format text|json\n{USAGE}")),
+    };
+    match format {
+        "json" => println!(
+            "{}",
+            serde_json::to_string_pretty(&finish::grades()?).map_err(|e| e.to_string())?
+        ),
+        "text" => println!("{}", finish::help()?),
         other => return Err(format!("unknown format {other}")),
     }
     Ok(())
@@ -100,11 +122,11 @@ fn setting(
                 .parse()
                 .map_err(|_| "--tool-min-radius: a number")?
         }
-        "--stock" => s.stock = Some(triple(&value(a)?)?),
+        "--stock" => s.stock = Some(size("--stock", triple(&value(a)?)?)?),
         "--travel" | "--machine" if s.travel.is_some() => {
             return Err("give --machine or --travel once, not both".into());
         }
-        "--travel" => s.travel = Some(triple(&value(a)?)?),
+        "--travel" => s.travel = Some(size("--travel", triple(&value(a)?)?)?),
         "--workholding-height" | "--tool-length" => {
             let x = value(a)?
                 .parse::<f64>()
@@ -128,6 +150,7 @@ fn setting(
         }
         "--coolant" => c.given = Some(machinability::coolant::parse(&value(a)?)?),
         "--thread" => s.threads.push(parse_thread(&value(a)?)?),
+        "--finish" => s.finish_ra = finish::parse(&value(a)?)?,
         _ => return Ok(false),
     }
     Ok(true)
@@ -233,6 +256,11 @@ fn run(args: &[String]) -> Result<(), String> {
         Some("mcp") => mcp::serve(std::io::stdin().lock(), std::io::stdout().lock()),
         Some("fix") => run_fix(&args[1..]),
         Some("machines") => run_machines(&args[1..]),
+        Some("finishes") => run_finishes(&args[1..]),
+        Some("--help" | "-h" | "help") => {
+            println!("{USAGE}\n\n{}", finish::help()?);
+            Ok(())
+        }
         Some("analyze" | "render") => {
             let render_cmd = args[0] == "render";
             let (mut view, mut as_page) = (None, false);

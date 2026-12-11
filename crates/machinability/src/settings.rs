@@ -52,6 +52,15 @@ pub struct Settings {
     /// None: the default for the machine's Z travel (`z_default`).
     #[serde(default)]
     pub tool_length: Option<f64>,
+    /// Required surface finish of the part, Ra in micrometres (MACH-FINISH, CamCraftLabs#292). A
+    /// STEP file carries no finish callouts, so one value is for the whole part; the default is
+    /// the standard machined finish, Ra 3.2 (`finish::STANDARD_UM`).
+    #[serde(default = "default_finish")]
+    pub finish_ra: f64,
+}
+
+fn default_finish() -> f64 {
+    crate::finish::STANDARD_UM
 }
 
 /// Round planning values, not the size of any vise or tool: no book in the library prints a
@@ -75,6 +84,20 @@ pub fn length(what: &str, x: f64) -> Result<f64, String> {
         Ok(x)
     } else {
         Err(format!("{what}: give a number from 0 to 10000 mm"))
+    }
+}
+
+/// A box size X, Y, Z in mm (the stock or the machine travel): each a finite number above 0 and
+/// at most 100 m. A zero or negative travel would make MACH-NEAR-TRAVEL divide by it (#278).
+pub fn size(what: &str, v: V) -> Result<V, String> {
+    if v.iter()
+        .all(|x| x.is_finite() && *x > 0.0 && *x <= 100_000.0)
+    {
+        Ok(v)
+    } else {
+        Err(format!(
+            "{what}: give X, Y and Z above 0 and at most 100000 mm"
+        ))
     }
 }
 
@@ -156,6 +179,7 @@ impl Default for Settings {
             threads: Vec::new(),
             workholding_height: None,
             tool_length: None,
+            finish_ra: default_finish(),
         }
     }
 }

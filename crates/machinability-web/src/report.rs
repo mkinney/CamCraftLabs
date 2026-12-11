@@ -30,21 +30,13 @@ pub struct Options {
     pub workholding_height: Option<f64>,
     /// The CLI's `--tool-length`, in mm (Z room of MACH-NEAR-TRAVEL).
     pub tool_length: Option<f64>,
+    /// The CLI's `--finish`: `standard`, an Ra in micrometres (`1.6`) or `63uin` (MACH-FINISH).
+    pub finish: Option<String>,
 }
 
 fn size(what: &str, v: Option<[f64; 3]>) -> Result<Option<[f64; 3]>, String> {
-    match v {
-        Some(v)
-            if !v
-                .iter()
-                .all(|x| x.is_finite() && *x > 0.0 && *x <= 100_000.0) =>
-        {
-            Err(format!(
-                "{what}: give X, Y and Z above 0 and at most 100000 mm"
-            ))
-        }
-        v => Ok(v),
-    }
+    v.map(|v| machinability::settings::size(what, v))
+        .transpose()
 }
 
 pub fn settings(options: &str) -> Result<Settings, String> {
@@ -76,6 +68,9 @@ pub fn settings(options: &str) -> Result<Settings, String> {
     }
     if let Some(c) = o.coolant.filter(|c| !c.trim().is_empty()) {
         s.coolant = machinability::coolant::parse(&c)?;
+    }
+    if let Some(f) = o.finish {
+        s.finish_ra = machinability::finish::parse(&f)?;
     }
     for t in o.threads.unwrap_or_default() {
         if !t.trim().is_empty() {

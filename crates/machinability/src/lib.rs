@@ -16,6 +16,7 @@ pub mod corners;
 pub mod cyl;
 pub mod edgegeo;
 pub mod edges;
+pub mod finish;
 pub mod fix;
 pub mod geom;
 pub mod groups;

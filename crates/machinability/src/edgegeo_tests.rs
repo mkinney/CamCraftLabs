@@ -117,6 +117,60 @@ fn a_torus_round_is_a_round_with_the_radius_of_its_mesh() {
     assert_eq!(crate::edges::stock_radius(r[0].radius, false), Some((1, 8)));
 }
 
+/// The part of a sphere of radius `r` from the pole down to `down` radians, over `round` radians
+/// of longitude: an eighth (a square corner) is FRAC_PI_2 by FRAC_PI_2.
+fn sphere(r: f64, down: f64, round: f64) -> Face {
+    let at = move |u: f64, v: f64| {
+        let (t, p) = (u * round, v * down);
+        [p.sin() * t.cos(), p.sin() * t.sin(), p.cos()]
+    };
+    let mut f = grid(12, move |u, v| scale(at(u, v), r), at, "sphere");
+    f.area = round * r * r * (1.0 - down.cos());
+    f
+}
+
+#[test]
+fn a_sphere_corner_is_a_round_with_no_length() {
+    let b = brep_of(sphere(3.175, FRAC_PI_2, FRAC_PI_2));
+    let r = rounds(&b);
+    assert_eq!(r.len(), 1);
+    assert!(
+        (r[0].radius - 3.175).abs() < 0.02 * 3.175,
+        "{}",
+        r[0].radius
+    );
+    assert!(!r[0].exact && r[0].axis.is_none());
+    assert_eq!(r[0].length, 0.0, "a corner has no length along an edge");
+}
+
+#[test]
+fn a_dome_is_not_an_edge_round() {
+    // Half a sphere (2 pi r^2), a dome or a ball end: more than the quarter a corner can be.
+    let b = brep_of(sphere(5.0, FRAC_PI_2, 2.0 * PI));
+    assert!(rounds(&b).is_empty());
+}
+
+#[test]
+fn one_edge_of_the_other_sign_does_not_turn_the_curvature() {
+    // 17 convex edges, then the 90th per cent is a lone concave one: still convex.
+    let mut k = vec![0.3; 17];
+    k.extend([-0.305, 0.31, 0.32]);
+    assert_eq!(curvature(k), Some(0.305));
+    // Most of the large edges concave: concave.
+    let mut k = vec![-0.3; 17];
+    k.extend([0.305, -0.31, -0.32]);
+    assert_eq!(curvature(k), Some(-0.305));
+    assert_eq!(curvature(vec![0.3, 0.3]), None, "too few edges");
+    assert_eq!(curvature(vec![0.0; 5]), None, "a flat face");
+}
+
+#[test]
+fn an_odd_angle_with_no_faces_is_kept() {
+    assert!(!crate::edges::only_chamfers(&[], &[1, 2]));
+    assert!(crate::edges::only_chamfers(&[1, 2], &[1, 2, 3]));
+    assert!(!crate::edges::only_chamfers(&[1, 4], &[1, 2, 3]));
+}
+
 #[test]
 fn a_countersink_cone_is_a_chamfer_round_its_axis() {
     // A 45 degree cone from R3 at z 10 to R5 at z 12, round +Z, its normals up and to the axis.
