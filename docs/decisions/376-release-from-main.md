@@ -1,0 +1,60 @@
+## CamCraftLabs#376 - release workflows publish only from main
+
+**Decided.** Every release workflow refuses, as its first step after a full checkout, a commit that
+is not on its own repository's `main` (`git merge-base --is-ancestor "$SHA" refs/remotes/origin/main`;
+no `main` at all is refused too). This covers the plugin release workflow
+(`release/solidcraft-machinability/repo/.github/workflows/release.yml`, the copy that
+`publish.py` pushes to `mkinney/solidcraft-machinability`) and the `release` job of
+`.github/workflows/nclint-release.yml`. In the plugin workflow the source repository is
+hard-coded: `source.toml` must say `repository = "mkinney/CamCraftLabs"`, anything else is refused,
+and the source checkout names `mkinney/CamCraftLabs` itself instead of reading it from
+`source.toml`. Each job that has `contents: write` runs in the GitHub environment `release`.
+`release/test_release_guard.py`, run in the CI job `release-guard` on every pull request, runs the
+guard step of each workflow against real git repositories (a tag on main and on an older main
+commit pass; a tag on a side branch is refused; no `main` is refused) and the `source.toml` step
+(another repository is refused). It checks that all guard steps are identical, that the guard is
+the second step after a `fetch-depth: 0` checkout, and that every job with write access is in the
+`release` environment behind a guarded job. It finds every `release/*/repo/` workflow by itself,
+so a new plugin release folder (the moldability one of CamCraftLabs#375) fails CI until it has
+the same guard.
+
+**Why.** GitHub runs the workflow file of the tagged commit. A tag on a commit that is not on
+`main` can carry an edited workflow that skips the checks and publishes any zip with the job's
+write token (audit S1 in the issue). `source.toml` could name another repository (audit S2).
+
+**Dropped.** A guard in the nc-lint `build` jobs: they build with a read-only token and publish
+nothing, and would need a full-history checkout on every pull request. A separate guard script file
+in the plugin repository: the owner's allowed file list for that repository
+(`repo_files.ALLOWED`, CamCraftLabs#222) has no room for it without a new approval, so the step is
+inline and the test extracts and runs it. A deployment rule of "main only" for the environment: a
+tag run deploys from the tag's ref, not from `main`, so the rule below names the tag pattern.
+
+**What the workflow cannot do.** The guard lives in the workflow file it protects; a tag on a
+commit whose workflow drops the guard is not stopped by it. Only the repository settings stop that.
+These are the owner's to apply (the issue: "Fix (owner, repo settings, not agents)"):
+
+1. **Tag ruleset**, on `mkinney/solidcraft-machinability`, `mkinney/solidcraft-moldability` and
+   `mkinney/CamCraftLabs`: Settings > Rules > Rulesets > New ruleset > New tag ruleset.
+   - Ruleset name: `release tags`. Enforcement status: Active.
+   - Bypass list: Repository admin (the owner), "Always allow". `publish.py` pushes the tag with the
+     owner's login, so it still works; the workflows only read an existing tag
+     (`gh release create --verify-tag`).
+   - Target tags: Include by pattern `v*` (the two plugin repositories) or `nc-lint-v*`
+     (CamCraftLabs).
+   - Rules: Restrict creations, Restrict updates, Restrict deletions.
+2. **Environment `release`**, in the same three repositories: Settings > Environments > New
+   environment, name `release` (a first tag run creates it with no protection, so create it before
+   the next tag).
+   - Required reviewers: the owner. Leave "Prevent self-review" off: the owner is the only
+     reviewer and also pushes the tag.
+   - Deployment branches and tags: Selected branches and tags > Add deployment branch or tag rule >
+     Ref type Tag, pattern `v*` (plugin repositories) or `nc-lint-v*` (CamCraftLabs). Not
+     "Protected branches only" and not a `main` branch rule: the release job runs on the tag's ref,
+     so either would refuse every release.
+3. **The public plugin repositories get the new workflow with their next release**: `publish.py`
+   replaces every file with the reviewed copy. Until then `mkinney/solidcraft-machinability` still
+   runs the old workflow, so apply step 1 there first.
+
+**Cost to change.** The guard and the source check are a few shell and Python lines in each
+workflow; a different branch name is one string in each, kept identical by the test. Removing the
+`release` environment from a job fails `release-guard`.
