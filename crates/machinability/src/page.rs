@@ -6,6 +6,7 @@
 use crate::analysis::Analysis;
 use crate::brep::Brep;
 use crate::card::{self, Card};
+use crate::groups::{self, Group};
 use crate::render::{View, colour, esc, hex, svg};
 use findings::Finding;
 use std::fmt::Write;
@@ -41,12 +42,13 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
         a.bbox_size[2]
     );
     if !a.deductions.is_empty() {
-        s.push_str("<table><tr><th>Rule</th><th>Findings</th><th>Points taken off</th></tr>");
+        s.push_str("<table><tr><th>Rule</th><th>Problems</th><th>Places</th><th>Points taken off</th></tr>");
         for d in &a.deductions {
             let _ = write!(
                 s,
-                "<tr><td>{}</td><td>{}</td><td>{:.1}</td></tr>",
+                "<tr><td>{}</td><td>{}</td><td>{}</td><td>{:.1}</td></tr>",
                 esc(&d.rule_id),
+                d.problems,
                 d.count,
                 d.points
             );
@@ -57,26 +59,38 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
     for v in [View::Iso, View::IsoBack] {
         s.push_str(&svg(brep, a, v));
     }
-    s.push_str("</div>\n<p class=\"dim\">The numbered dot is the finding below; the marked faces are coloured by severity. The second picture is the other corner, for faces the first one hides.</p>\n");
-    let _ = writeln!(s, "<h2>Findings ({})</h2>", a.report.findings.len());
+    s.push_str("</div>\n<p class=\"dim\">A numbered dot is a place of the problem below with that number; the marked faces are coloured by severity. The second picture is the other corner, for faces the first one hides.</p>\n");
     if a.report.findings.is_empty() {
         // The summary ends "see the notes below": the note at the end of this page.
-        let _ = writeln!(s, "<p>{}</p>", esc(&a.summary));
+        let _ = writeln!(s, "<h2>Findings</h2>\n<p>{}</p>", esc(&a.summary));
+    } else {
+        // The problems and their places (CamCraftLabs#263).
+        let _ = writeln!(s, "<h2>Findings: {}</h2>", esc(&a.problems));
     }
     s.push_str("<ol style=\"padding:0\">\n");
     let cards = card::cards(brep, a);
-    for (i, (f, k)) in a.report.findings.iter().zip(&cards).enumerate() {
-        finding(&mut s, i, f, k);
+    for g in &a.groups {
+        let first = g.findings.first().copied();
+        if let (Some(f), Some(k)) = (
+            first.and_then(|i| a.report.findings.get(i)),
+            first.and_then(|i| cards.get(i)),
+        ) {
+            finding(&mut s, g, f, k, &a.report.findings);
+        }
     }
     s.push_str("</ol>\n<p class=\"dim\" id=\"notes\">Notes: screen by point probes on a mesh, not a proof. Limits are rules of thumb that are settings. What is not checked: docs/machinability.md, section Limits.</p></body></html>\n");
     s
 }
 
 /// One finding card: the title, the two pictures, Where, Measured, Why it matters, the fixes,
-/// and the sources last in a section that is closed until opened.
-fn finding(s: &mut String, i: usize, f: &Finding, k: &Card) {
+/// and the sources last in a section that is closed until opened. A problem in several places
+/// (CamCraftLabs#263) is one card `g`, from its first finding `f`: its count after the title, no
+/// single Where, and its places listed, collapsed, before the sources.
+fn finding(s: &mut String, g: &Group, f: &Finding, k: &Card, all: &[Finding]) {
     let c = hex(colour(f.severity));
-    let rest = if k.rest.is_empty() {
+    let rest = if g.count > 1 {
+        format!(": {} places", g.count)
+    } else if k.rest.is_empty() {
         String::new()
     } else {
         format!(": {}", esc(&k.rest))
@@ -84,13 +98,15 @@ fn finding(s: &mut String, i: usize, f: &Finding, k: &Card) {
     let _ = write!(
         s,
         "<li class=\"f\" style=\"border-color:{c}\"><p class=\"t\"><span class=\"n\" style=\"background:{c}\">{}</span><strong>{}</strong>{rest} <span class=\"dim\">({}, {})</span></p>",
-        i + 1,
+        g.id + 1,
         esc(&k.title),
         f.severity.label(),
         esc(&f.rule_id)
     );
     let _ = write!(s, "<div class=\"cp\">{}{}</div>", k.closeup, k.sketch);
-    if let Some(d) = &f.location.detail {
+    if g.count == 1
+        && let Some(d) = &f.location.detail
+    {
         let _ = write!(s, "<p><strong>Where:</strong> {}</p>", esc(d));
     }
     if let (Some(m), Some(l)) = (&f.why.measured, &f.why.limit) {
@@ -121,6 +137,17 @@ fn finding(s: &mut String, i: usize, f: &Finding, k: &Card) {
             );
         }
         s.push_str("</ul>");
+    }
+    if g.count > 1 {
+        let _ = write!(
+            s,
+            "<details><summary>{} places</summary><ol class=\"places\">",
+            g.count
+        );
+        for p in g.findings.iter().filter_map(|&i| all.get(i)) {
+            let _ = write!(s, "<li class=\"p\">{}</li>", esc(&groups::place(p)));
+        }
+        s.push_str("</ol></details>");
     }
     let _ = write!(
         s,

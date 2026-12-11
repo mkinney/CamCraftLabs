@@ -21,6 +21,56 @@ fn clean_part_scores_full_and_is_easy() {
     assert!(a.report.findings.is_empty());
 }
 
+/// CamCraftLabs#263: the 72 sharp corners of the slot plate are one problem in 72 places (with
+/// the six sides of expected.json; the default is top only since CamCraftLabs#261).
+#[test]
+fn the_slot_plate_has_one_group_of_72_corners() {
+    let a =
+        analyze_file(&data("parts/slot_plate.brep.json"), &common::six_sides()).expect("analyze");
+    assert_eq!(a.report.findings.len(), 73);
+    assert_eq!(a.problems, "2 problems in 73 places");
+    let g = &a.groups[0];
+    assert_eq!(
+        (g.rule_id.as_str(), g.count, g.id),
+        ("MACH-SHARP-CORNER", 72, 0)
+    );
+    assert_eq!(g.measured.as_deref(), Some("inside radius 0 mm"));
+    assert_eq!(
+        (a.groups[1].rule_id.as_str(), a.groups[1].count),
+        ("MACH-THIN-WALL", 1)
+    );
+    // JSON keeps every place: each finding is in its group, and its mark names the group.
+    for (i, (m, f)) in a.marks.iter().zip(&a.report.findings).enumerate() {
+        let group = &a.groups[m.group];
+        assert!(group.findings.contains(&i), "finding {i}");
+        assert_eq!(group.rule_id, f.rule_id);
+    }
+    // The 4 walls of each of the 18 slots; each wall is in two corners.
+    let mut faces: Vec<usize> = g
+        .findings
+        .iter()
+        .flat_map(|&i| a.marks[i].faces.clone())
+        .collect();
+    faces.sort_unstable();
+    faces.dedup();
+    assert_eq!(faces.len(), 72);
+    // One problem: 25 points and a quarter more for its places, not the cap of 50.
+    let d = a
+        .deductions
+        .iter()
+        .find(|d| d.rule_id == "MACH-SHARP-CORNER")
+        .expect("deduction");
+    assert_eq!((d.count, d.problems), (72, 1));
+    assert!((d.points - 31.25).abs() < 1e-9, "{}", d.points);
+    let json = serde_json::to_value(&a).expect("json");
+    assert_eq!(json["groups"][0]["count"], 72);
+    assert_eq!(json["marks"][71]["group"], 0);
+    assert_eq!(
+        json["report"]["findings"].as_array().map(Vec::len),
+        Some(73)
+    );
+}
+
 #[test]
 fn every_rule_of_the_table_is_seeded_by_a_part_or_a_setting() {
     // rules not seeded by a part are seeded by a setting in tests/settings.rs and tests/material_threads.rs

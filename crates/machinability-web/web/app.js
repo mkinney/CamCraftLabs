@@ -104,7 +104,7 @@ function showResult(r, opts) {
   body.replaceChildren();
   for (const d of a.deductions) {
     const tr = el("tr");
-    tr.append(el("td", "", d.rule_id), el("td", "", String(d.count)), el("td", "", d.points.toFixed(1)));
+    tr.append(el("td", "", d.rule_id), el("td", "", String(d.problems)), el("td", "", String(d.count)), el("td", "", d.points.toFixed(1)));
     body.append(tr);
   }
   $("deductions").hidden = a.deductions.length === 0;
@@ -151,8 +151,7 @@ async function run() {
     clearResult();
     return;
   }
-  const n = r.analysis.report.findings.length;
-  status.textContent = `${file.name}: ${n} finding${n === 1 ? "" : "s"} (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).`;
+  status.textContent = `${file.name}: ${r.analysis.problems} (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).`;
   showResult(r, opts);
   $("fix-result").hidden = true;
 }
