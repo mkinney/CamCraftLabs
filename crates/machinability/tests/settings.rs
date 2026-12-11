@@ -72,7 +72,7 @@ fn count(r: &[String], id: &str) -> usize {
 
 #[test]
 fn the_smallest_tool_decides_what_a_small_feature_is() {
-    // 0.6 mm engraving: a 0.2 mm radius tool (0.4 mm diameter) fits, the default 1 mm radius does not
+    // 0.6 mm engraving: a 0.2 mm radius tool (0.4 mm diameter) fits, the default 3 mm radius does not
     let fine = Settings {
         tool_min_radius: 0.2,
         ..Settings::default()
@@ -86,9 +86,16 @@ fn the_smallest_tool_decides_what_a_small_feature_is() {
     };
     let r = rules("parts/deep_slot.brep.json", &big);
     assert_eq!(count(&r, "MACH-SMALL-FEATURE"), 1, "{r:?}");
-    // the default tool leaves it alone
-    let r = rules("parts/deep_slot.brep.json", &Settings::default());
+    // a 1 mm radius tool (the default before CamCraftLabs#261) leaves it alone; the default
+    // 3 mm radius (a 6 mm tool) does not fit
+    let old = Settings {
+        tool_min_radius: 1.0,
+        ..Settings::default()
+    };
+    let r = rules("parts/deep_slot.brep.json", &old);
     assert_eq!(count(&r, "MACH-SMALL-FEATURE"), 0, "{r:?}");
+    let r = rules("parts/deep_slot.brep.json", &Settings::default());
+    assert_eq!(count(&r, "MACH-SMALL-FEATURE"), 1, "{r:?}");
 }
 
 #[test]
@@ -169,5 +176,7 @@ fn direction_lists_parse() {
     assert_eq!(parse_directions("+z,-x").expect("list").len(), 2);
     assert_eq!(parse_directions("3+2").expect("3+2").len(), 18);
     assert!(parse_directions("+q").is_err());
-    assert!(parse_directions("").map(|d| d.len()).is_ok_and(|n| n == 6));
+    // Top only by default (CamCraftLabs#261); the six sides are `6`.
+    assert!(parse_directions("").map(|d| d.len()).is_ok_and(|n| n == 1));
+    assert!(parse_directions("6").map(|d| d.len()).is_ok_and(|n| n == 6));
 }

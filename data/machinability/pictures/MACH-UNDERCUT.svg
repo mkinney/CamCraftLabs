@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" width="240" height="150" role="img" aria-label="Sketch: a straight end mill cannot reach under the overhang of a T-slot">
+<title>A straight end mill cannot reach under the overhang of a T-slot</title>
+<rect width="240" height="150" fill="#ffffff"/>
+<path d="M20 40 H105 V90 H70 V120 H170 V90 H135 V40 H220 V140 H20 Z" fill="#c8ccd2" stroke="#555555"/>
+<rect x="70" y="90" width="35" height="30" fill="#d55e00" fill-opacity="0.8"/>
+<rect x="135" y="90" width="35" height="30" fill="#d55e00" fill-opacity="0.8"/>
+<rect x="110" y="2" width="20" height="100" fill="#9cb8de" stroke="#2f4f7f"/>
+<text x="136" y="16" font-family="sans-serif" font-size="11" fill="#2f4f7f">end mill</text>
+<text x="24" y="34" font-family="sans-serif" font-size="11" fill="#222222">part (section)</text>
+<text x="40" y="136" font-family="sans-serif" font-size="11" fill="#d55e00">no straight path reaches these</text>
+</svg>

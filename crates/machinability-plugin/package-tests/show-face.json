@@ -1,0 +1,7 @@
+{
+  "entry": "show",
+  "description": "A click on a finding's row selects its faces: here face 0 of the first body.",
+  "design": "clean.sc",
+  "params": {"panel": "machinability", "event": "select", "path": "/findings", "row": "1|0.0", "value": null},
+  "expect": {"reply": {"result": {"selected": 1}}}
+}

@@ -1,0 +1,9 @@
+{
+  "note": "CamCraftLabs#232 mold test part 'clean': a plate 60 x 40 x 3 whose four sides lean in 2 degrees towards the top (a tapered extrude). Pull +Z, parting plane at the bottom: no finding. With a texture 0.05 deep it is the part 'textured' (expected.json). The same part as make_parts_plain.py.",
+  "commands": [
+    { "command": "sketch.create", "params": { "plane": "XY", "offset": "0", "name": "PlateSketch" } },
+    { "command": "sketch.rectangle.center", "params": { "center": [0, 0], "corner": [30, 20] } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 3, "direction": "positive", "taper": "-2 deg", "name": "Plate" } }
+  ]
+}

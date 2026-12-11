@@ -1,0 +1,91 @@
+// The state of the findings list of machinability web (CamCraftLabs#268), without the page: cards,
+// the kind filter, the face colours of the shown kinds and the up/down step. Original code; no DOM
+// here, so Node tests it directly (list.test.mjs).
+
+// The kinds of finding, worst first, as in the legend.
+export const KINDS = ["unsafe", "will_fail", "costly", "note"];
+const RANK = { note: 1, costly: 2, will_fail: 3, unsafe: 4 };
+
+export const worse = (a, b) => ((RANK[b] ?? 0) > (RANK[a] ?? 0) ? b : a);
+
+// One card for each finding, or one card for each group of findings (#263: findings of one problem
+// share a group id). The group id is read from the mark (`marks[i].group`, the index into
+// `Analysis::groups` in #279), else from the finding (`findings[i].group`).
+// A card: {kind, first (the finding shown), places: [{index, faces}], faces}.
+// `faces` is every face of the card; a place is one finding with its own faces.
+export function buildCards(findings, marks) {
+  const cards = [];
+  const byGroup = new Map();
+  findings.forEach((f, index) => {
+    const faces = marks[index]?.faces ?? [];
+    const key = marks[index]?.group ?? f.group ?? null;
+    let card = key === null ? undefined : byGroup.get(key);
+    if (!card) {
+      card = { kind: f.severity, first: f, places: [], faces: [] };
+      cards.push(card);
+      if (key !== null) byGroup.set(key, card);
+    }
+    card.kind = worse(card.kind, f.severity);
+    card.places.push({ index, faces });
+    for (const id of faces) if (!card.faces.includes(id)) card.faces.push(id);
+  });
+  return cards;
+}
+
+// The `what` line of a card: a group (CamCraftLabs#263) gives its title (the text of `what` before
+// ": ") and its count, not the place of its first finding.
+export function cardWhat(card) {
+  const f = card.first;
+  if (card.places.length < 2) return f.what;
+  const i = f.what.indexOf(": ");
+  return `${i < 0 ? f.what : f.what.slice(0, i)}: ${card.places.length} places`;
+}
+
+// The place of one finding of a group: where it is, and what differs from the other places (the
+// text of `what` after its title).
+export function placeText(f) {
+  const i = f.what.indexOf(": ");
+  const what = i < 0 ? "" : f.what.slice(i + 2);
+  const where = f.location?.detail ?? "";
+  return where && what ? `${where}: ${what}` : where || what;
+}
+
+// The "Apply fix" buttons of a card (CamCraftLabs#264): [{text, pick}], where `pick` is the fix
+// request part of src/fixweb.rs (finding numbers from 1, or `like`: every finding like that one).
+// `same(a, b)`: the two findings are one problem (the same rule, measured value and limit).
+export function fixPicks(card, findings, same) {
+  const numbers = card.places.map((p) => p.index + 1);
+  const one = numbers.length === 1;
+  const out = [{ text: one ? "Apply fix: round this corner" : `Apply fix: round these ${numbers.length} corners`, pick: { findings: numbers } }];
+  const like = findings.filter((f) => same(f, card.first)).length;
+  if (like > numbers.length) out.push({ text: `Round all ${like} corners like this`, pick: { like: numbers[0] } });
+  return out;
+}
+
+// The number of cards of each kind, for the legend: {unsafe: n, will_fail: n, costly: n, note: n}.
+export function counts(cards) {
+  const n = Object.fromEntries(KINDS.map((k) => [k, 0]));
+  for (const c of cards) n[c.kind] = (n[c.kind] ?? 0) + 1;
+  return n;
+}
+
+// Face id -> kind, for the cards of the shown kinds; a face takes its worst shown kind.
+export function faceKinds(cards, shown) {
+  const out = new Map();
+  for (const c of cards) {
+    if (!shown.has(c.kind)) continue;
+    for (const id of c.faces) out.set(id, worse(out.get(id), c.kind));
+  }
+  return out;
+}
+
+// The index of the card that up (delta -1) or down (+1) goes to from `from`, among the shown cards.
+// From nothing (-1), down goes to the first shown card and up to the last. Stays at the end.
+export function step(cards, shown, from, delta) {
+  const visible = [];
+  cards.forEach((c, i) => shown.has(c.kind) && visible.push(i));
+  if (visible.length === 0) return -1;
+  const at = visible.indexOf(from);
+  if (at < 0) return delta > 0 ? visible[0] : visible[visible.length - 1];
+  return visible[Math.max(0, Math.min(visible.length - 1, at + delta))];
+}

@@ -1,5 +1,6 @@
 //! The picture and the page for every test part: one numbered dot for each finding, marked faces
-//! coloured by severity, every view works, and the page lists every finding with its citation.
+//! coloured by severity, every view works, and the page lists every problem with its citation
+//! and every place of a repeated problem (CamCraftLabs#263).
 
 mod common;
 
@@ -26,19 +27,40 @@ fn every_part_has_a_dot_for_each_finding_and_a_page_that_lists_them() {
             assert!(s.contains("<polygon"), "{name} {v}: surface drawn");
         }
         let p = page::html(&b, &a);
+        // One card for each problem (group), with a place line for each finding of a larger group.
         assert_eq!(
-            p.matches(r#"<li class="f""#).count(),
-            n,
-            "{name}: findings in the page"
+            p.matches(r#"<li class="f "#).count(),
+            a.groups.len(),
+            "{name}: problems in the page"
+        );
+        let listed: usize = a
+            .groups
+            .iter()
+            .filter(|g| g.count > 1)
+            .map(|g| g.count)
+            .sum();
+        assert_eq!(
+            p.matches(r#"<li class="p">"#).count(),
+            listed,
+            "{name}: places"
         );
         for f in &a.report.findings {
             assert!(p.contains(&esc(&f.rule_id)), "{name}: {}", f.rule_id);
         }
         assert!(p.contains("Content-Security-Policy") && !p.contains("<script"));
-        // The only address in the page is the SVG namespace name, which is not a request.
+        // Outside the source links (anchors, which a reader follows by choice), the only address
+        // in the page is the SVG namespace name, which is not a request.
+        let mut rest = p.as_str();
+        let mut outside = String::new();
+        while let Some(i) = rest.find("<a href=") {
+            outside.push_str(&rest[..i]);
+            rest = rest[i..].split_once("</a>").map_or("", |(_, r)| r);
+        }
+        outside.push_str(rest);
         assert_eq!(
-            p.matches("http://").count(),
-            p.matches("http://www.w3.org/2000/svg").count()
+            outside.matches("://").count(),
+            outside.matches("http://www.w3.org/2000/svg").count(),
+            "{name}: an address outside a link"
         );
     }
 }

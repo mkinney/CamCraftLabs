@@ -25,6 +25,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 | [`refs`, `formulas`](#refs-and-formulas) | Open-access references and published formulas as data, with a crate and a harness against CamCraft's functions | Done for references (BibTeX, RIS, PDF and CSL-JSON import; BibTeX and CSL-JSON export; merge; audit in CI) and the bring-your-own-library guide (CamCraftLabs#20, CamCraftLabs#94) |
 | [`formulas-web`](docs/evaluation-site.md#pages) | The published formulas as a calculator in the browser (WebAssembly): cusp height, engagement angle, mean chip thickness, chord error, spindle speed and table feed, each with its relation, valid range, source and page; it suggests no cutting value, and nothing is uploaded | Live: [craftydevs.org/camcraft/labs/formulas-web/](https://craftydevs.org/camcraft/labs/formulas-web/) (evaluation build, millimetre or inch entry; CamCraftLabs#20, CamCraftLabs#88) |
 | [`machinability`](#machinability) | Rates how easy a part is to mill on a 3-axis mill; in the browser, drop a STEP file and see the score, the findings and the marked faces in 3D; nothing is uploaded | First check set, picture, local page and SolidCraft input. Live: [craftydevs.org/camcraft/labs/machinability/](https://craftydevs.org/camcraft/labs/machinability/) (evaluation build; CamCraftLabs#33, CamCraftLabs#97) |
+| [`mold`](#mold) | Checks a part for injection molding along a pull direction: draft, texture draft, undercuts and strippable undercuts, wall, uniform wall, thick sections, inside corners, ribs and bosses; offers added draft as a SolidCraft `solid.draft` step | First check set, CLI and MCP tool `check_part`; SolidCraft output of the test parts not yet stored (CamCraftLabs#232) |
 | [`review-card`, `review-tui`](#review-card-and-review-tui) | Evidence card of a CamCraft PR and a terminal UI for merge decisions | Part 1 and a dry-run TUI merged (CamCraftLabs#31) |
 | [`patch-id-check`](#patch-id-check) | Does a review still apply after the head moved? The PR's own diff between its two heads, by git patch-id and range-diff only: unchanged, changed or cannot-tell, as a label suggestion in a file | In review ([PR #150](https://github.com/mkinney/CamCraftLabs/pull/150); CamCraftLabs#117); shadow mode, nothing posted on CamCraft PRs; replay over 220 re-review transitions of merged CamCraft PRs: 1 unchanged, 114 changed, 105 cannot-tell (101 of them a merge of main with a hand-resolved conflict) |
 | [`support-tiers`](#support-tiers) | Support rating for each CamCraft post and feature (Native to Borked), the standard test part and the four-number report | Live: [craftydevs.org/camcraft/labs/support/](https://craftydevs.org/camcraft/labs/support/) (evaluation build; CamCraftLabs#39, CamCraftLabs#88, CamCraftLabs#105) |
@@ -147,7 +148,7 @@ target/release/machinability mcp      # MCP server on stdio, tool analyze_part
 Example (the part with a D4 hole, 24 mm deep):
 
 ```
-deep_hole.step: score 90 (easy), 1 setup(s) +Z
+deep_hole.step: score 90 (easy), 1 setup: top, material aluminum-6061
 deep_hole.step, hole D4.00 at (0.0, 0.0, 18.0): costly [MACH-HOLE-DEEP] Deep hole: D4.00 hole, 24.0 mm deep
     why: A twist drill gets harder to use as the depth grows: chips do not leave, coolant does not arrive and the drill wanders. Beyond about 3 diameters the drill must be pecked, and beyond about 8 a gun drill or another deep-hole method is used.
     measured: depth 6.0 x diameter; limit: 3 x
@@ -161,6 +162,27 @@ In the browser: `sh crates/machinability-web/build.sh` builds a static page (Web
 Rules, settings, score and test parts: [`docs/machinability.md`](docs/machinability.md).
 
 The SolidCraft plugin (CamCraftLabs#220) is released from its own repository, `mkinney/solidcraft-machinability`, so that SolidCraft offers its updates on the plugin card (CamCraftLabs#222). `crates/plugin-release` makes the release zip and checks the published release the way SolidCraft reads it; `release/solidcraft-machinability/` holds that repository's files and the dry run. Steps: [docs/machinability-plugin-release.md](docs/machinability-plugin-release.md).
+
+### mold
+
+Checks a part (STEP, SolidCraft design or reader `.json`, read as machinability reads it) for injection molding along a pull direction with a flat parting plane, and reports findings in the shared form (CamCraftLabs#232). The rules and materials come from the mold data tables of CamCraftLabs#231 (`data/mold/`):
+
+```sh
+cargo build --release -p mold
+target/release/mold check data/mold/parts/strip.step --material pp
+target/release/mold check data/mold/parts/draft.step --draft-script draft.json   # the offered draft as SolidCraft steps
+target/release/mold mcp      # MCP server on stdio, tool check_part
+```
+
+Example (a square tube with a bead round it, 1.5 % undercut; first finding):
+
+```
+data/mold/parts/strip.step: pull +Z, parting plane at 0.00 mm, material pp, nominal wall 1.50 mm, 6 finding(s)
+data/mold/parts/strip.step, faces F1, F2, F3, F4, F5 near (0.0, -0.0, 7.8): costly [MOLD-STRIP] Undercut that must be stripped off: faces F1, F2, F3, F4, F5 hold the part by 1.49 % undercut
+    measured: 1.49 % undercut; limit: under 2 % for pp to strip off
+```
+
+Rules, options, the thickness measure, test parts and lanes: [`docs/mold.md`](docs/mold.md).
 
 Rules can also be generated from verified `ncfacts` claims (CamCraftLabs#8, #125): `nc-lint gen rules/generated/spec/<control>.toml > rules/generated/<control>.toml` writes them, each rule keeps the claims it comes from, and `nc-lint drift --rules rules/generated/<control>.toml` fails when a claim is gone or changed. The generated sets now cover all 140 rules of the 11 controls; the former hand-written files remain as empty pointers. See `docs/decisions/8-rules-from-ncfacts*.md` and `docs/decisions/125-generated-sets-beyond-pilot.md`.
 
@@ -360,6 +382,7 @@ Next to the tiers: `data/support/status.toml` holds, for each shipped post, its 
 | `data/ncfacts/` | Control facts, one `.jsonl` file for each control ([ncfacts](#ncfacts)) |
 | `data/refs/`, `data/formulas/` | References and formulas ([refs and formulas](#refs-and-formulas)) |
 | `data/machinability/` | Test parts (STEP and boundary form), expected scores and the rule list ([machinability](#machinability)) |
+| `data/mold/` | Mold check rules and materials, test parts (STEP and boundary form) and their expected findings ([mold](#mold)) |
 | `data/support/` | Posts, machines, capabilities, materials, tiers, status and software checks ([support-tiers](#support-tiers)) |
 | `schema/ncfacts-v1.schema.json` | JSON Schema of one fact (v0 lines still load; the v0 schema is kept for old files) |
 

@@ -2,6 +2,8 @@
 //! flat shading). Faces named by a finding are coloured by severity; each finding has a numbered
 //! dot at its point. Provenance: our own code; orthographic projection and the painter's algorithm
 //! are textbook methods; colours are the Okabe-Ito set (Okabe and Ito 2008, colour-blind safe).
+//! The background and the dot rings carry the classes `mv-bg` and `mv-ring`, so a page can give
+//! them its theme colour (CamCraftLabs#270); alone, the picture is on white.
 
 use crate::analysis::Analysis;
 use crate::brep::Brep;
@@ -49,7 +51,7 @@ impl View {
     }
 
     /// Direction from the part to the viewer, and the direction that points up on the screen.
-    fn axes(self) -> (V, V) {
+    pub(crate) fn axes(self) -> (V, V) {
         let z = [0.0, 0.0, 1.0];
         match self {
             View::Iso => ([1.0, -1.0, 1.0], z),
@@ -74,21 +76,31 @@ pub fn colour(s: Severity) -> (u8, u8, u8) {
     }
 }
 
+/// The colour of the number on a dot of `s`: black, or white on the dark blue of a note, so the
+/// number keeps at least 4.5:1 against the dot (WCAG AA, CamCraftLabs#270; tests/render.rs
+/// measures it).
+pub fn number_colour(s: Severity) -> (u8, u8, u8) {
+    match s {
+        Severity::Note => (255, 255, 255),
+        _ => (0, 0, 0),
+    }
+}
+
 pub fn hex(c: (u8, u8, u8)) -> String {
     format!("#{:02x}{:02x}{:02x}", c.0, c.1, c.2)
 }
 
-struct Camera {
-    w: V,
-    r: V,
-    u: V,
+pub(crate) struct Camera {
+    pub(crate) w: V,
+    pub(crate) r: V,
+    pub(crate) u: V,
     min: [f64; 2],
     k: f64,
     off: [f64; 2],
 }
 
 impl Camera {
-    fn new(view: View, mesh: &Mesh) -> Camera {
+    pub(crate) fn new(view: View, mesh: &Mesh) -> Camera {
         let (w, up) = view.axes();
         let w = unit(w);
         let r = unit(cross(up, w));
@@ -115,7 +127,7 @@ impl Camera {
         }
     }
 
-    fn project(&self, p: V) -> (f64, f64) {
+    pub(crate) fn project(&self, p: V) -> (f64, f64) {
         (
             (dot(p, self.r) - self.min[0]) * self.k + self.off[0],
             (-dot(p, self.u) - self.min[1]) * self.k + self.off[1],
@@ -155,7 +167,10 @@ pub fn svg(brep: &Brep, a: &Analysis, view: View) -> String {
         s,
         r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{label}">"##
     );
-    let _ = writeln!(s, r##"<rect width="{W}" height="{H}" fill="#ffffff"/>"##);
+    let _ = writeln!(
+        s,
+        r##"<rect class="mv-bg" width="{W}" height="{H}" fill="#ffffff"/>"##
+    );
     for (_, t) in tris {
         let lam = dot(t.n, light).max(0.0);
         let (r, g, b) = match face_sev.get(&t.face) {
@@ -181,15 +196,17 @@ pub fn svg(brep: &Brep, a: &Analysis, view: View) -> String {
             p[0].0, p[0].1, p[1].0, p[1].1, p[2].0, p[2].1
         );
     }
-    for (i, (m, f)) in a.marks.iter().zip(&a.report.findings).enumerate() {
+    // Each dot carries the number of its problem (group), the number of its card.
+    for (m, f) in a.marks.iter().zip(&a.report.findings) {
         let (x, y) = cam.project(m.at);
-        let title = esc(&format!("{} {}: {}", i + 1, f.rule_id, f.what));
+        let n = m.group + 1;
+        let title = esc(&format!("{n} {}: {}", f.rule_id, f.what));
         let fill = hex(colour(f.severity));
+        let ink = hex(number_colour(f.severity));
         let ty = y + 4.0;
-        let n = i + 1;
         let _ = writeln!(
             s,
-            r##"<g><title>{title}</title><circle cx="{x:.1}" cy="{y:.1}" r="10" fill="{fill}" stroke="#ffffff" stroke-width="2"/><text x="{x:.1}" y="{ty:.1}" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="#ffffff">{n}</text></g>"##
+            r##"<g><title>{title}</title><circle cx="{x:.1}" cy="{y:.1}" r="10" fill="{fill}" stroke="#ffffff" stroke-width="2" class="mv-ring"/><text class="mv-num" x="{x:.1}" y="{ty:.1}" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="middle" fill="{ink}">{n}</text></g>"##
         );
     }
     s.push_str("</svg>\n");
