@@ -5,7 +5,7 @@
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, files, log, ui, user_storage};
 use super::{
-    bodies, draw, invalid, keep, load, memory, remember, run, say, shape, status, step_text,
+    bodies, draw, fingerprint, invalid, keep, load, memory, remember, run, say, status, step_text,
     stored, token,
 };
 use crate::options::{self, PANEL};
@@ -33,7 +33,7 @@ fn clicked(params: &Value, like: bool) -> Result<Option<Button>, PluginError> {
         .ok_or_else(|| invalid("row", "click a sharp corner in the panel's findings first"))?;
     let now = token()?;
     let rated = crate::rated::of_design(stored("ratings")?.as_ref(), &now).unwrap_or(Value::Null);
-    if !crate::rated::is_current(&rated, shape().as_ref()) {
+    if !crate::rated::is_current(&rated, fingerprint().as_deref()) {
         return Ok(None);
     }
     // A panel file that does not read refuses the fix with "press Rate again" (saved.rs): the row

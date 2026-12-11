@@ -86,6 +86,9 @@ fn analyze_part_shows_the_small_feature_and_thin_tube_findings() {
         ("thin_tube", "MACH-THIN-CYL-WALL", 1),
         // CamCraftLabs#291: the 1/8 in round, the 7 mm round and the 45 degree chamfer
         ("edge_round", "MACH-EDGE-ROUND", 3),
+        // CamCraftLabs#314: the bent sheet bracket and its hem
+        ("sheet_bracket", "MACH-SHEET-PART", 1),
+        ("sheet_bracket", "MACH-CLOSED-FOLD", 1),
     ] {
         let path = data(&format!("parts/{part}.brep.json"));
         let r = call(json!({"jsonrpc":"2.0","id":8,"method":"tools/call",
@@ -115,6 +118,31 @@ fn analyze_part_shows_the_small_feature_and_thin_tube_findings() {
             .all(|m| m["faces"].as_array().is_some_and(|f| !f.is_empty()));
         assert!(marked, "{part}");
     }
+}
+
+/// CamCraftLabs#314: through MCP, the sheet bracket's verdict says it is better made another way,
+/// and the waste finding is there too.
+#[test]
+fn analyze_part_says_the_sheet_bracket_is_better_made_another_way() {
+    let path = data("parts/sheet_bracket.brep.json");
+    let r = call(json!({"jsonrpc":"2.0","id":9,"method":"tools/call",
+        "params":{"name":"analyze_part","arguments":{"path": path}}}));
+    assert_eq!(r["result"]["isError"], false, "{r}");
+    let text = r["result"]["content"][0]["text"].as_str().expect("text");
+    let a: Value = serde_json::from_str(text).expect("analysis json");
+    let verdict = a["verdict"].as_str().expect("verdict");
+    assert!(
+        verdict.ends_with("better made another way: cut and bent from sheet"),
+        "{verdict}"
+    );
+    assert!(a["score"].as_f64().expect("score") <= 10.0);
+    let rules: Vec<&str> = a["report"]["findings"]
+        .as_array()
+        .expect("findings")
+        .iter()
+        .filter_map(|f| f["rule_id"].as_str())
+        .collect();
+    assert!(rules.contains(&"MACH-WASTE"), "{rules:?}");
 }
 
 #[test]

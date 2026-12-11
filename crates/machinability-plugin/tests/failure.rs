@@ -82,7 +82,22 @@ fn a_failed_rating_fills_the_summary_not_an_empty_panel() {
         todo: "Check the work folder.".into(),
     };
     let cells = rate_cells(&p);
-    assert!(text(&cells, "/summary/0/text").starts_with("Not rated"));
+    // No score rows: the status is the table's first row.
+    let first = machinability_plugin::panel::STATUS_ROW;
+    assert!(text(&cells, &format!("/summary/{first}/text")).starts_with("Not rated"));
+    assert!(
+        cells
+            .iter()
+            .filter(|(path, _)| path.starts_with("/summary/"))
+            .all(|(path, _)| {
+                let row: usize = path
+                    .split('/')
+                    .nth(2)
+                    .and_then(|r| r.parse().ok())
+                    .expect("row");
+                row >= first
+            })
+    );
     // The problem and what to do fill the list in whole rows (CamCraftLabs#309), each row at
     // most one panel row wide.
     let list: Vec<String> = (0..)
@@ -102,7 +117,7 @@ fn a_failed_rating_fills_the_summary_not_an_empty_panel() {
             .all(|r| r.chars().count() <= machinability_plugin::panel::WIDTH)
     );
     // Each row has the table's row id, and nothing of the old rating's tables.
-    for row in 0..3 {
+    for row in first..first + 3 {
         assert!(!text(&cells, &format!("/summary/{row}/id")).is_empty());
     }
     assert!(

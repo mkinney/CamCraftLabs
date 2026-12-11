@@ -1,0 +1,10 @@
+# The Labs site moved to https://labs.craftydevs.org/ (CamCraftLabs#338). Once the owner turns the
+# move on (repository variable LABS_PAGES_REDIRECT=on, docs/site-deploy.md), labs-site.yml uploads
+# this file as the labs folder's .htaccess in place of the cache rules (scripts/site/htaccess).
+# Every old address, /camcraft/labs/<tool>/... and the labs folder itself, answers 301 with the same
+# path under the new name: machinability/, machinability/examples/<part>.html, support/, and so on.
+# Provenance: our own file, Apache 2.4 mod_alias (RedirectMatch, allowed in .htaccess with
+# AllowOverride FileInfo). scripts/site/redirect_apache.py runs it in a real Apache in CI.
+<IfModule mod_alias.c>
+RedirectMatch 301 "^/camcraft/labs(?:/(.*))?$" "https://labs.craftydevs.org/$1"
+</IfModule>
