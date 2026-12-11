@@ -106,11 +106,15 @@ jobs:
           RSYNC_RSH="ssh -i $key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$known"
           export RSYNC_RSH
           # DEPLOY_HOST is user@host. The server key is limited with rrsync to the labs folder: no path here.
-          for item in $ITEMS; do
-            echo "deploy: $item"
-            sh scripts/site/deploy.sh --rrsync "$DEPLOY_HOST:" "$item" target/site
+          # CamCraftLabs#329: the CSS, JS and WebAssembly of every item first, then the pages that name
+          # them by content hash, so no page is served before the files it names.
+          for part in assets pages; do
+            for item in $ITEMS; do
+              echo "deploy: $item ($part)"
+              SITE_DEPLOY_PART=$part sh scripts/site/deploy.sh --rrsync "$DEPLOY_HOST:" "$item" target/site
+            done
           done
-      - name: Smoke test (HTTP 200 and the right content type for each deployed file)
+      - name: Smoke test (HTTP 200, content type, the built pages and modules, pages sent with no-cache)
         env:
           ITEMS: ${{ steps.items.outputs.list }}
         run: python3 -I scripts/site/smoke.py "$SITE_URL" target/site $ITEMS

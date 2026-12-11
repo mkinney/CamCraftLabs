@@ -10,10 +10,12 @@
 #               rrsync, so the remote side sees the labs folder as its root. The target is then only
 #               "[user@]host:" with no path, and the script writes "./" (index) or "<tool>/" (a tool).
 #               It refuses a path, "..", an absolute path and a name that is not a tool folder name.
-#   <item>      "index" (index.html and site.css) or one tool folder of the site, for example nclint-web.
+#   <item>      "index" (index.html, site.css and the cache rules .htaccess) or one tool folder of the
+#               site, for example nclint-web.
 #               With a target of the form .../camcraft/labs/<tool>, the item must be that tool.
 #   [site-dir]  the folder that build.sh wrote (default: target/site)
-# Set SITE_DRY_RUN=1 to list what would change.
+# Set SITE_DRY_RUN=1 to list what would change. SITE_DEPLOY_PART=assets or pages sends only the files
+# other than pages, or only the rest (default all: assets, then pages; see below).
 #
 # Safety: nothing outside camcraft/labs is written. The script never deletes on the target (no rsync
 # delete option): a file that the build no longer makes stays on the server until the owner removes it.
@@ -51,6 +53,15 @@ esac
 case "$item" in
   *[!a-z0-9-]* | -*) refuse "bad item name: $item" ;;
 esac
+# The pages name each CSS, JS and WebAssembly file with its content hash (CamCraftLabs#329). A page
+# must never be on the server before the files it names: a browser would keep the old file under the
+# new name. So the files other than pages go first ("assets"), then the pages ("pages"). The workflow
+# sends the assets of every item before the first page; a hand deploy of one item does both in turn.
+part=${SITE_DEPLOY_PART:-all}
+case "$part" in
+  all | assets | pages) ;;
+  *) refuse "SITE_DEPLOY_PART is all, assets or pages, not: $part" ;;
+esac
 if [ "$mode" = rrsync ]; then
   # Only "host:" or "user@host:". No path: the server key fixes the folder. No "/" so no absolute path.
   case "$target" in
@@ -81,7 +92,12 @@ if [ "$item" != index ] && [ ! -d "$site/$item" ]; then
   echo "deploy.sh: $site has no folder '$item'." >&2
   exit 2
 fi
+if [ "$item" = index ] && [ ! -f "$site/.htaccess" ]; then
+  echo "deploy.sh: $site has no .htaccess (the cache rules). Run scripts/site/build.sh again." >&2
+  exit 2
+fi
 python3 -I "$here/check_site.py" "$site"
+python3 -I "$here/versions.py" --check "$site"
 
 dry=
 [ "${SITE_DRY_RUN:-}" = 1 ] && dry=--dry-run
@@ -90,11 +106,28 @@ if [ "$item" = index ]; then
   # In --rrsync mode "$labs" is "host:" and the remote root is the labs folder: "./" is the labs folder.
   dest=$labs/
   [ "$mode" != rrsync ] || dest=$labs./
-  # shellcheck disable=SC2086
-  rsync -t $dry -- "$site/index.html" "$site/site.css" "$dest"
+  if [ "$part" != pages ]; then
+    # shellcheck disable=SC2086
+    rsync -t $dry -- "$site/site.css" "$site/.htaccess" "$dest"
+  fi
+  if [ "$part" != assets ]; then
+    # shellcheck disable=SC2086
+    rsync -t $dry -- "$site/index.html" "$dest"
+  fi
 else
   dest=$labs/$item/
   [ "$mode" != rrsync ] || dest=$labs$item/
-  # shellcheck disable=SC2086
-  rsync -rt $dry -- "$site/$item/" "$dest"
+  if [ "$part" != pages ]; then
+    # A copy of the folder without its pages (times kept, so the second pass skips these files).
+    stage=$(mktemp -d)
+    trap 'rm -rf "$stage"' EXIT
+    cp -Rp "$site/$item/." "$stage/"
+    find "$stage" -type f -name '*.html' -exec rm -f {} +
+    # shellcheck disable=SC2086
+    rsync -rt $dry -- "$stage/" "$dest"
+  fi
+  if [ "$part" != assets ]; then
+    # shellcheck disable=SC2086
+    rsync -rt $dry -- "$site/$item/" "$dest"
+  fi
 fi
