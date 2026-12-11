@@ -2,7 +2,8 @@
 //! entries `rate`, `show`, `settings`, `changed` and the Apply fix entries `fix`, `fix-row`,
 //! `fix-like` and `fix-all` (CamCraftLabs#264), and the panel's declarations. Only the
 //! WebAssembly build has it; everything it calls is tested natively in the other modules.
-//! The panel's declarations are in `component/panel.rs`.
+//! The panel's declarations are in `component/panel.rs`, the Apply fix entries in
+//! `component/apply.rs`.
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 wit_bindgen::generate!({ path: "wit", world: "machinability", generate_all });
@@ -35,6 +36,25 @@ fn stored(key: &str) -> Result<Option<Value>, PluginError> {
 fn bodies() -> Result<Vec<String>, PluginError> {
     let reply = run("inspect.measure", &json!({"names_only": true}))?;
     Ok(crate::body_names(&reply))
+}
+
+/// The design's token now (`null` without a design).
+fn token() -> Result<Value, PluginError> {
+    Ok(serde_json::from_str(&design_state::get_token()?).unwrap_or(Value::Null))
+}
+
+/// The design's shape now (rated.rs), from the read-only `inspect.measure`; `None` when
+/// SolidCraft cannot measure it, which never counts as the rated shape.
+fn shape() -> Option<Value> {
+    run("inspect.measure", &json!({}))
+        .ok()
+        .and_then(|m| crate::rated::shape(&m))
+}
+
+/// Stores the rating the panel now shows, with the design's token and shape (rated.rs).
+fn remember(token: &Value, status: &str) -> Result<(), PluginError> {
+    let record = crate::rated::record(token, shape(), status);
+    user_storage::set("rated", &record.to_string())
 }
 
 fn to_wit(cells: Vec<(String, Cell)>) -> Vec<Datum> {
@@ -151,7 +171,7 @@ fn rate(params: &Value) -> Result<Value, PluginError> {
         .map(|b| {
             run("model.faces", &json!({ "body": b })).unwrap_or_else(|e| {
                 let why = format!("machinability: model.faces of {b} failed ({e:?}); its faces are numbered, not named");
-                log::log(log::Level::Warn, &why);
+                say(log::Level::Warn, &why);
                 Value::Null
             })
         })
@@ -163,8 +183,7 @@ fn rate(params: &Value) -> Result<Value, PluginError> {
     ui::clear_data(PANEL)?;
     ui::set_data(PANEL, &to_wit(rated.cells))?;
     ui::show_panel(PANEL, true)?;
-    let token = design_state::get_token()?;
-    user_storage::set("rated", &token)?;
+    remember(&token()?, crate::rated::RATED)?;
     let mut reply = rated.reply;
     let used = usage();
     log::log(
@@ -187,133 +206,9 @@ fn show(params: &Value) -> Result<Value, PluginError> {
     Ok(json!({"selected": reply.get("selected").cloned().unwrap_or(Value::Null)}))
 }
 
-/// Which findings a fix entry takes.
-enum FixFrom {
-    /// The `fix` dialog or a tool call: `finding`, `like` or all.
-    Params,
-    /// A panel button on the finding clicked last: that one, or its group.
-    Row { like: bool },
-    /// The panel button for every sharp inside corner.
-    All,
-}
-
-/// The finding number of the row clicked last, while the design is still the rated one.
-fn clicked() -> Result<usize, PluginError> {
-    let row = stored("row")?
-        .and_then(|v| v.as_str().map(String::from))
-        .ok_or_else(|| invalid("row", "click a sharp corner in the panel's findings first"))?;
-    let rated = stored("rated")?;
-    let now: Value = serde_json::from_str(&design_state::get_token()?).unwrap_or(Value::Null);
-    if rated.as_ref() != Some(&now) {
-        return Err(invalid(
-            "row",
-            "the design has changed since it was rated; press Rate again and click the corner",
-        ));
-    }
-    crate::fix::row_number(&row).map_err(|e| invalid("row", e))
-}
-
-fn export(file: &str) -> Result<String, PluginError> {
-    let path = format!("grant:{}/{file}", crate::WORK_GRANT);
-    run("file.export_step", &json!({ "path": path }))?;
-    Ok(step_text(files::read_file(crate::WORK_GRANT, file)?))
-}
-
-/// A fix that failed, and whether the fillet may already have changed the design: then the
-/// call must fail, so that SolidCraft takes the whole call back (CamCraftLabs#315).
-struct FixFailed {
-    err: PluginError,
-    changed: bool,
-}
-
-impl From<PluginError> for FixFailed {
-    fn from(err: PluginError) -> Self {
-        FixFailed { err, changed: true }
-    }
-}
-
-/// Everything a fix decides before it changes the design.
-struct Prepared {
-    s: machinability::Settings,
-    bodies: Vec<String>,
-    token: Value,
-    plan: crate::fix::Plan,
-}
-
-fn prepare(params: &Value, from: &FixFrom) -> Result<Prepared, PluginError> {
-    let saved = stored("settings")?.unwrap_or_else(|| json!({}));
-    let s =
-        options::settings(&options::merged(&saved, params)).map_err(|e| invalid("params", e))?;
-    let pick = match from {
-        FixFrom::Params => crate::fix::pick(params).map_err(|e| invalid("finding", e))?,
-        FixFrom::Row { like: false } => machinability::fix::Pick::Numbers(vec![clicked()?]),
-        FixFrom::Row { like: true } => machinability::fix::Pick::Like(clicked()?),
-        FixFrom::All => machinability::fix::Pick::All,
-    };
-    let radius = match from {
-        FixFrom::Params => crate::fix::radius(params, &s).map_err(|e| invalid("radius", e))?,
-        _ => machinability::fix::default_radius(&s),
-    };
-    let bodies = bodies()?;
-    if bodies.len() != 1 {
-        return Err(PluginError::Unsupported(format!(
-            "the fix takes a design with one body; this one has {}",
-            bodies.len()
-        )));
-    }
-    let token: Value = serde_json::from_str(&design_state::get_token()?).unwrap_or(Value::Null);
-    control::progress(0.1, "exporting the design to STEP");
-    let before = export(crate::STEP_FILE)?;
-    control::progress(0.25, "finding the corners");
-    let plan = crate::fix::plan(&before, &s, &pick, radius).map_err(PluginError::Unsupported)?;
-    Ok(Prepared {
-        s,
-        bodies,
-        token,
-        plan,
-    })
-}
-
-/// Apply fix (CamCraftLabs#264): rounds the chosen sharp inside corners with SolidCraft's own
-/// `solid.fillet`, checks the changed design again and shows the new rating. Any error once the
-/// fillet ran fails the call, and SolidCraft then rolls the whole call back: the design stays
-/// as it was. A fix that passes is one undo step.
-fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
-    let Prepared {
-        s,
-        bodies,
-        token,
-        plan,
-    } = prepare(params, &from).map_err(|err| FixFailed {
-        err,
-        changed: false,
-    })?;
-    control::progress(0.4, "rounding the corners");
-    run("solid.fillet", &plan.fillet)?;
-    control::progress(0.55, "checking the changed design");
-    let after = export(crate::fix::FIXED_FILE)?;
-    let outcome = crate::fix::check(&plan, &after, &s).map_err(PluginError::Unsupported)?;
-    control::progress(0.75, "rating the changed design");
-    let model_faces: Vec<Value> = bodies
-        .iter()
-        .map(|b| run("model.faces", &json!({ "body": b })).unwrap_or(Value::Null))
-        .collect();
-    let rated = crate::rate_within(&after, &s, &bodies, &model_faces, Some(memory()))
-        .map_err(PluginError::Unsupported)?;
-    let status = crate::fix::status(&outcome);
-    ui::clear_data(PANEL)?;
-    ui::set_data(PANEL, &to_wit(rated.cells))?;
-    ui::set_data(PANEL, &to_wit(report::status(&status)))?;
-    ui::show_panel(PANEL, true)?;
-    user_storage::remove("row")?;
-    // The design gets its new token only when SolidCraft commits this call, so the rating is
-    // stored against the token before the fix (see `changed`).
-    let marker = json!({"after_fix": token, "status": status});
-    user_storage::set("rated", &marker.to_string())?;
-    let mut reply = crate::fix::reply(&outcome);
-    reply["rating"] = rated.reply;
-    log::log(log::Level::Info, &format!("machinability: {status}"));
-    Ok(reply)
+/// A line in SolidCraft's plugin log, cut to the length SolidCraft takes.
+fn say(level: log::Level, text: &str) {
+    log::log(level, &crate::fix::clip(text, crate::fix::LOG_BYTES));
 }
 
 fn settings() -> Result<Value, PluginError> {
@@ -322,18 +217,20 @@ fn settings() -> Result<Value, PluginError> {
     Ok(json!({"opened": "rate"}))
 }
 
-/// The `design.changed` listener (and the same check from the Plugins menu): when the design is
-/// not the one that was rated, the panel says so. A listener may not export or analyze (it is
-/// read-only, with a small budget), so it does not rate again by itself.
+/// The `design.changed` listener (and the same check from the Plugins menu): when the design's
+/// shape is not the rated one, the panel says so; a new token with the same shape (a row click,
+/// a rating, an undo and redo) does not (rated.rs). A listener may not export or analyze (it is
+/// read-only, with a small budget), so it does not rate again by itself; `inspect.measure` is a
+/// read-only command.
 fn changed(params: &Value) -> Result<Value, PluginError> {
     let Some(rated) = stored("rated")? else {
         return Ok(json!({"rated": false}));
     };
     let now = match options::event_design(params) {
         Some(d) => d,
-        None => serde_json::from_str(&design_state::get_token()?).unwrap_or(Value::Null),
+        None => token()?,
     };
-    let (reply, text) = crate::fix::freshness(&rated, &now);
+    let (reply, text) = crate::rated::freshness(&rated, &now, shape);
     if let Some(text) = text {
         ui::set_data(PANEL, &to_wit(report::status(&text)))?;
     }
@@ -375,6 +272,8 @@ impl exports::craft::plugin::entry::Guest for Plugin {
     }
 }
 
+mod apply;
 mod panel;
+use apply::{FixFailed, FixFrom, fix};
 
 export!(Plugin);

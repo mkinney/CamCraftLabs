@@ -24,6 +24,10 @@
       install with the reviewed hashes and approvals, the memory request included), checks that
       it is listed and that the review shows the memory request, rates the design with the
       installed plugin and compares the reply with the case's expected reply.
+  sequences --zip FILE --sequences DIR --designs DIR --solidcraft PROGRAM --scratch DIR
+      Installs the release zip the same way, then runs each sequence of DIR (CamCraftLabs#310):
+      several plugin entries and commands on one open design, in one SolidCraft session, each
+      step checked against its expected result (plugin_sequences.py).
 
 Commands run as argument lists, never through a shell.
 """
@@ -248,11 +252,13 @@ def dialog_fields(review):
     }
 
 
-def install(zip_path, design, case_file, solidcraft, scratch):
+def install_zip(zip_path, solidcraft, scratch):
+    """Installs the release zip into `scratch` the way Install does. Returns the SolidCraft
+    command prefix, the installed folder, the approval and the problems found."""
     plugins, work = os.path.join(scratch, "plugins"), os.path.join(scratch, "work")
     os.makedirs(plugins, exist_ok=True)
     os.makedirs(work, exist_ok=True)
-    zip_path, design = os.path.abspath(zip_path), os.path.abspath(design)
+    zip_path = os.path.abspath(zip_path)
     sc = [solidcraft, "--plugins-dir", plugins, "--keep-plugin-approvals"]
     review = first_json(run(sc + ["exec", "plugin.install", json.dumps({"path": zip_path, "dry_run": True})]))
     print("install review (what the install dialog shows):")
@@ -276,8 +282,14 @@ def install(zip_path, design, case_file, solidcraft, scratch):
     print("plugin.list:", ids)
     if "machinability" not in ids:
         fails.append(f"plugin.list: {ids}")
+    return sc, os.path.join(plugins, "machinability"), approval, fails
+
+
+def install(zip_path, design, case_file, solidcraft, scratch):
+    work = os.path.join(scratch, "work")
+    design = os.path.abspath(design)
+    sc, installed, approval, fails = install_zip(zip_path, solidcraft, scratch)
     # The installed copy, run the way the app runs a plugin entry (`plugin.run`).
-    installed = os.path.join(plugins, "machinability")
     with open(case_file, encoding="utf-8") as f:
         test_case = json.load(f)
     want = test_case["expect"]["reply"]["result"]
@@ -330,6 +342,11 @@ def main(argv):
     elif len(argv) > 1 and argv[1] == "install":
         f = flags(argv[2:], ["--zip", "--design", "--case", "--solidcraft", "--scratch"])
         fails = install(f["--zip"], f["--design"], f["--case"], f["--solidcraft"], f["--scratch"])
+    elif len(argv) > 1 and argv[1] == "sequences":
+        f = flags(argv[2:], ["--zip", "--sequences", "--designs", "--solidcraft", "--scratch"])
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import plugin_sequences
+        fails = plugin_sequences.sequences(f["--zip"], f["--sequences"], f["--designs"], f["--solidcraft"], f["--scratch"])
     else:
         print(__doc__, file=sys.stderr)
         return 2

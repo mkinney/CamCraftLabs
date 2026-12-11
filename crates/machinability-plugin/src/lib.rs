@@ -19,6 +19,7 @@ pub mod failure;
 pub mod fix;
 pub mod manifest;
 pub mod options;
+pub mod rated;
 pub mod report;
 
 #[cfg(target_arch = "wasm32")]
@@ -110,6 +111,16 @@ pub fn rate_within(
     let matched = faces::match_faces(&brep, &sc);
     let (names, ids) = report::rows(&analysis, &sc, &matched, bodies);
     let mut reply = report::reply(&analysis, &names, bodies);
+    // Each finding's panel row id, so a caller can click it (`show`, the fix buttons) as the
+    // panel does, and its point in mm, so a caller can tell which corner a row is (CamCraftLabs#310).
+    if let Some(list) = reply.get_mut("findings").and_then(Value::as_array_mut) {
+        for (i, (f, id)) in list.iter_mut().zip(&ids).enumerate() {
+            f["row"] = Value::String(id.clone());
+            if let Some(m) = analysis.marks.get(i) {
+                f["at"] = serde_json::json!(m.at);
+            }
+        }
+    }
     reply["faces_named"] = matched.iter().filter(|m| m.is_some()).count().into();
     reply["faces"] = brep.faces.len().into();
     let cells = report::cells(&analysis, &brep, bodies, &names, &ids);
