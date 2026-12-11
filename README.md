@@ -145,16 +145,41 @@ target/release/machinability analyze data/machinability/parts/deep_hole.step
 target/release/machinability mcp      # MCP server on stdio, tool analyze_part
 ```
 
-Example (the part with a D4 hole, 24 mm deep):
+Example (the part with a D4 hole, 24 mm deep; the score table, then one card per problem; `--all` lists every place and `--sources` prints the sources):
 
 ```
-deep_hole.step: score 90 (easy), 1 setup: top, material aluminum-6061
-deep_hole.step, hole D4.00 at (0.0, 0.0, 18.0): costly [MACH-HOLE-DEEP] Deep hole: D4.00 hole, 24.0 mm deep
-    why: A twist drill gets harder to use as the depth grows: chips do not leave, coolant does not arrive and the drill wanders. Beyond about 3 diameters the drill must be pecked, and beyond about 8 a gun drill or another deep-hole method is used.
-    measured: depth 6.0 x diameter; limit: 3 x
-    source: Machinery's Handbook (29th ed., Industrial Press, 2012): drilling difficulties, peck feed for deep holes, p. 1064; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.5 machined round holes: usual and practical drilling depth, deep holes over 3 diameters, gun drilling, pp. 4.47, 4.50, 4.56
-    suggestion 1: Make the hole shorter or larger in diameter.
-        trade-off: The shape changes.
+deep_hole.step  -  score 90 of 100 (easy)
+1 setup (from top) | 40.0 x 40.0 x 30.0 mm | 8 faces | aluminum-6061 | tool radius 3 mm
+
+  Rule                                              Findings  Points off
+  ● Deep hole                     HOLE-DEEP                1           8
+  ● Blind hole with a flat bottom HOLE-FLAT-BOTTOM         1           2
+                                                    ────────  ──────────
+  Total                                                    2          10
+
+COSTLY  Deep hole  D4.00 hole, 24.0 mm deep                           [1]
+  Measured: depth 6.0 x diameter   Limit: 3 x
+  Where:    hole D4.00 at (0.0, 0.0, 18.0)
+  Why:      A twist drill gets harder to use as the depth grows: chips do not leave, coolant
+            does not arrive and the drill wanders. Beyond about 3 diameters the drill must be
+            pecked, and beyond about 8 a gun drill or another deep-hole method is used.
+  Fix:      1. Make the hole shorter or larger in diameter.
+               - The shape changes.
+            2. Drill from both sides if the hole goes through.
+               - Two setups and a small step where the holes meet.
+            3. Use a gun drill or a deep-hole drill.
+               - A special machine or a sub-contractor.
+  Sources:  [1] [2] [3] [4]   (--sources to print them)
+
+NOTE  Blind hole with a flat bottom  D4.00 hole, 24.0 mm deep         [2]
+  Where:    hole D4.00 at (0.0, 0.0, 18.0)
+  Why:      A drill leaves a cone at the bottom of a blind hole. A flat bottom needs a second
+            operation with an end mill.
+  Fix:      1. Allow a drill-point (cone) bottom on the drawing.
+               - The hole must be a little deeper for the same usable depth.
+            2. Keep the flat bottom and add an end-mill pass.
+               - An extra tool and an extra operation.
+  Sources:  [5] [6] [7]   (--sources to print them)
 ```
 
 In the browser: `sh crates/machinability-web/build.sh` builds a static page (WebAssembly, no container) where you drop a STEP file and get the same findings with a 3D view; the file stays on your computer ([docs/machinability.md](docs/machinability.md#in-the-browser), CamCraftLabs#97).

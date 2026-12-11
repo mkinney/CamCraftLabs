@@ -4,10 +4,12 @@
 use machinability::coolant::Coolant;
 use machinability::fix::{Pick, SHARP_CORNER};
 use machinability::settings::{length, parse_directions, parse_thread, size};
+use machinability::table::Paint;
 use machinability::{
-    Settings, analyze_file, analyze_with_brep, apply, card, finish, fix, groups, machines, mcp,
-    page, render,
+    Settings, analyze_file, analyze_with_brep, apply, finish, fix, machines, mcp, page, render,
+    textout,
 };
+use std::io::IsTerminal;
 use std::process::ExitCode;
 
 const USAGE: &str = "usage:
@@ -19,6 +21,10 @@ const USAGE: &str = "usage:
                         [--coolant flood|mist|air|none]  the machine's coolant (default flood)
                         [--finish standard|6.3|3.2|1.6|0.8|0.4|0.2|RAum|RAuin] (required finish Ra, default
                         standard = 3.2 um / 125 uin; `machinability finishes` says what each means)
+                        [--all] [--sources]
+                        text and markdown: the score table, then one card per problem; --all lists
+                        every place of a problem, --sources prints the sources [n] in full; colour
+                        on a terminal only (not when piped or with NO_COLOR); json: everything
   machinability finishes [--format text|json]
                         the Ra choices of --finish in plain words, with their uin values and sources
   machinability render <part> [--view iso|iso-back|top|bottom|front|back|left|right] [--page] [analyze options]
@@ -81,9 +87,6 @@ fn run_finishes(args: &[String]) -> Result<(), String> {
     }
     Ok(())
 }
-
-/// The notes that the summary's "Not checked: see the notes below" points to, for the CLI.
-const NOTES: &str = "Notes: the checks are a screen by point probes on a mesh, not a proof, and the limits are rules of thumb that are settings. What is not checked: docs/machinability.md, section Limits.";
 
 fn triple(t: &str) -> Result<[f64; 3], String> {
     let n: Vec<f64> = t.split(',').filter_map(|x| x.trim().parse().ok()).collect();
@@ -266,6 +269,7 @@ fn run(args: &[String]) -> Result<(), String> {
             let (mut view, mut as_page) = (None, false);
             let mut s = Settings::default();
             let (mut file, mut format) = (None, None);
+            let mut out = textout::Options::default();
             let mut coolants = Coolants::default();
             let mut it = args[1..].iter();
             while let Some(a) = it.next() {
@@ -278,6 +282,8 @@ fn run(args: &[String]) -> Result<(), String> {
                     "--view" if render_cmd => view = Some(val("--view")?),
                     "--page" if render_cmd => as_page = true,
                     "--format" if !render_cmd => format = Some(val("--format")?),
+                    "--all" if !render_cmd => out.all = true,
+                    "--sources" if !render_cmd => out.sources = true,
                     f if !f.starts_with("--") && file.is_none() => file = Some(f.to_string()),
                     other => return Err(format!("unknown argument {other}\n{USAGE}")),
                 }
@@ -303,19 +309,14 @@ fn run(args: &[String]) -> Result<(), String> {
                     "{}",
                     serde_json::to_string_pretty(&a).map_err(|e| e.to_string())?
                 ),
-                "markdown" if a.report.findings.is_empty() => {
-                    print!("{}\n\n{NOTES}\n", a.summary)
-                }
-                "markdown" => print!("{}", card::markdown(&a.report.findings, &a.groups)),
+                "markdown" => print!("{}", textout::markdown(&a, out)),
                 "text" => {
-                    println!(
-                        "{file}: score {:.0} ({}), {}, material {}; {}",
-                        a.score, a.verdict, a.setups_text, a.material, a.problems
-                    );
-                    if a.report.findings.is_empty() {
-                        println!("{}\n{NOTES}", a.summary);
-                    }
-                    print!("{}", groups::render_text(&a.report.findings, &a.groups));
+                    // Colour on a terminal only: never when piped or with NO_COLOR (CamCraftLabs#282).
+                    out.paint = Paint(Paint::wanted(
+                        std::io::stdout().is_terminal(),
+                        std::env::var_os("NO_COLOR").as_deref(),
+                    ));
+                    print!("{}", textout::text(&a, out));
                 }
                 other => return Err(format!("unknown format {other}")),
             }

@@ -12,6 +12,7 @@ use crate::card::{self, Card};
 use crate::groups::{self, Group};
 use crate::pictures;
 use crate::render::{View, colour, esc, hex, number_colour, svg};
+use crate::table;
 use findings::{Finding, Severity};
 use std::fmt::Write;
 
@@ -27,7 +28,9 @@ li.f p{margin:.3em 0}.n{display:inline-block;min-width:1.6em;text-align:center;b
 .fix{margin:.2em 0}.fix li{margin-bottom:.3em}.to{display:block;color:var(--muted);font-size:.9em}\
 .src{margin-top:.5em;font-size:.88em;color:var(--muted);border:1px solid var(--border);background:var(--panel);padding:.2em .6em}\
 .src ol{margin:.3em 0;padding-left:1.4em}.src a{word-break:break-all}\
-.dim{color:var(--muted);font-size:.9em}table{border-collapse:collapse}td,th{border:1px solid var(--border);padding:2px 8px;text-align:left}";
+.dim{color:var(--muted);font-size:.9em}table{border-collapse:collapse}td,th{border:1px solid var(--border);padding:2px 8px;text-align:left}\
+.num{text-align:right;font-variant-numeric:tabular-nums}.rid{color:var(--muted);font-size:.8em}\
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.4em}";
 
 const SEVERITIES: [Severity; 4] = [
     Severity::Unsafe,
@@ -54,9 +57,11 @@ pub fn css() -> String {
         let (k, c, ink) = (class(sev), hex(colour(sev)), hex(number_colour(sev)));
         let _ = write!(
             s,
-            "li.f.{k}{{border-left-color:{c}}}.n.{k}{{background:{c};color:{ink}}}"
+            "li.f.{k}{{border-left-color:{c}}}.n.{k}{{background:{c};color:{ink}}}.dot.{k}{{background:{c}}}"
         );
     }
+    // The card that a title of the score table links to (CamCraftLabs#282), in the chosen yellow.
+    s.push_str("li.f:target{outline:3px solid #f0e442}");
     // The close-up and the sketch of each finding follow the theme too (CamCraftLabs#270).
     let _ = write!(
         s,
@@ -90,20 +95,14 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
         a.bbox_size[1],
         a.bbox_size[2]
     );
-    if !a.deductions.is_empty() {
-        s.push_str("<table><tr><th>Rule</th><th>Problems</th><th>Places</th><th>Points taken off</th></tr>");
-        for d in &a.deductions {
-            let _ = write!(
-                s,
-                "<tr><td>{}</td><td>{}</td><td>{}</td><td>{:.1}</td></tr>",
-                esc(&d.rule_id),
-                d.problems,
-                d.count,
-                d.points
-            );
-        }
-        s.push_str("</table>\n");
-    }
+    // The score table (CamCraftLabs#282): each title links to the card of the rule's first
+    // problem below (its id is `f` and the card number).
+    s.push_str(&table::html(&a.deductions, |rule| {
+        a.groups
+            .iter()
+            .find(|g| g.rule_id == rule)
+            .map(|g| format!("f{}", g.id + 1))
+    }));
     s.push_str("<h2>Pictures</h2><div class=\"pics\">\n");
     for v in [View::Iso, View::IsoBack] {
         s.push_str(&svg(brep, a, v));
@@ -147,7 +146,8 @@ pub fn finding(s: &mut String, g: &Group, f: &Finding, k: &Card, all: &[Finding]
     };
     let _ = write!(
         s,
-        "<li class=\"f {c}\"><p class=\"t\"><span class=\"n {c}\">{}</span><strong>{}</strong>{rest} <span class=\"dim\">({}, {})</span></p>",
+        "<li class=\"f {c}\" id=\"f{}\"><p class=\"t\"><span class=\"n {c}\">{}</span><strong>{}</strong>{rest} <span class=\"dim\">({}, {})</span></p>",
+        g.id + 1,
         g.id + 1,
         esc(&k.title),
         f.severity.label(),

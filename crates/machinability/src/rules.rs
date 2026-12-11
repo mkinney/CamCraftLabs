@@ -39,7 +39,21 @@ fn no_material_weight() -> f64 {
 pub struct RuleSuggestion {
     pub fix: String,
     pub trade_off: String,
+    /// The sources of the rule that support this fix: each is the start of one entry of the
+    /// rule's `source` (CamCraftLabs#274). Empty: the rule's sources as a whole.
+    #[serde(default)]
+    pub cites: Vec<String>,
+    /// A condition the check must find for this finding (one of [`CONDITIONS`]); without it
+    /// the fix is left out of the finding. None: the fix is always offered.
+    #[serde(default)]
+    pub when: Option<String>,
 }
+
+/// The conditions a fix may wait for, and the check that sets each.
+/// `through_hole`: holes.rs, a flat-bottomed blind hole whose floor is thin and comes out
+/// square on an outside face (CamCraftLabs#274).
+pub const CONDITIONS: &[&str] = &[THROUGH_HOLE];
+pub const THROUGH_HOLE: &str = "through_hole";
 
 #[derive(Debug, Deserialize)]
 pub struct Rule {
@@ -131,6 +145,8 @@ pub fn parse_rules(json: &str) -> Result<Rules, String> {
 pub fn check_sources(rules: &Rules) -> Vec<String> {
     let mut out = Vec::new();
     for (id, r) in &rules.rules {
+        // First, so an own rule's fixes are checked too: a typo in `when` would hide the fix.
+        out.extend(check_fixes(id, r));
         if r.source.trim().is_empty() {
             out.push(format!("{id}: no source"));
             continue;
@@ -154,6 +170,35 @@ pub fn check_sources(rules: &Rules) -> Vec<String> {
             out.push(format!(
                 "{id}: {} page(s) for {books} book(s)",
                 r.pages.len()
+            ));
+        }
+    }
+    out
+}
+
+/// The fixes of a rule: each `cites` entry names exactly one of the rule's sources, and each
+/// `when` is a known condition (CamCraftLabs#274).
+fn check_fixes(id: &str, r: &Rule) -> Vec<String> {
+    let mut out = Vec::new();
+    let books = r.books();
+    for (i, g) in r.suggestions.iter().enumerate() {
+        let n = i + 1;
+        for c in &g.cites {
+            let matches = books
+                .iter()
+                .filter(|b| !c.trim().is_empty() && b.starts_with(c.as_str()))
+                .count();
+            if matches != 1 {
+                out.push(format!(
+                    "{id}: fix {n} cites '{c}', which names {matches} of the rule's sources (it must name one)"
+                ));
+            }
+        }
+        if let Some(w) = &g.when
+            && !CONDITIONS.contains(&w.as_str())
+        {
+            out.push(format!(
+                "{id}: fix {n} waits for an unknown condition '{w}'"
             ));
         }
     }
@@ -195,6 +240,12 @@ pub struct HitSpec<'a> {
 }
 
 pub fn hit(rules: &Rules, s: HitSpec) -> Hit {
+    hit_with(rules, s, &[])
+}
+
+/// A finding whose check found the conditions in `met`: a fix with a `when` is offered only
+/// when its condition is among them.
+pub fn hit_with(rules: &Rules, s: HitSpec, met: &[&str]) -> Hit {
     let rule = rules.rules.get(s.rule);
     let (title, why, document, page, sev, sugg) = match rule {
         Some(r) => (
@@ -205,6 +256,7 @@ pub fn hit(rules: &Rules, s: HitSpec) -> Hit {
             r.severity,
             r.suggestions
                 .iter()
+                .filter(|g| g.when.as_deref().is_none_or(|w| met.contains(&w)))
                 .map(|g| Suggestion {
                     fix: g.fix.clone(),
                     trade_off: g.trade_off.clone(),
