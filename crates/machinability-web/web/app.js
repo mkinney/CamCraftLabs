@@ -3,6 +3,7 @@
 // the rules is put in the page with textContent only, never as HTML.
 
 import { load } from "./glue.js";
+import { directionsValue } from "./directions.js";
 import { createFindings } from "./findings.js";
 import { fixPicks } from "./list.js";
 import { createPicker } from "./machines.js";
@@ -40,11 +41,7 @@ function triple(id, what) {
 }
 
 // The --directions value of the CLI: 4-axis adds the rotary axis and the re-clamp of its ends.
-function directions() {
-  const d = $("directions").value;
-  if (d !== "4axis") return d;
-  return `4axis-${$("rotary").value}${$("reclamp").checked ? "-reclamp" : ""}`;
-}
+const directions = () => directionsValue($("directions").value, $("rotary").value, $("reclamp").checked);
 
 function options() {
   const o = { directions: directions(), tool_min_radius: Number($("radius").value), material: $("material").value };
@@ -251,7 +248,10 @@ async function start() {
   if (!view) $("view").hidden = true;
   list = createFindings({ list: $("findings"), legend: $("legend"), all: $("all"), clear: $("clear"), pane: $("pane") }, view, fixButtons);
   try {
-    reader = await load(await fetch("machinability_web.wasm"));
+    // "no-cache": the browser asks the server each time (an unchanged module answers 304), so a
+    // module from an older build is never run under a newer page (CamCraftLabs#328: an old cached
+    // checker refused the page's "top").
+    reader = await load(await fetch("machinability_web.wasm", { cache: "no-cache" }));
     const m = reader.machines();
     if (m.ok) {
       createPicker({ find: $("machine-find"), maker: $("maker"), machine: $("machine"), info: $("machine-info"), travel: $("travel") }, m.machines);
@@ -317,7 +317,7 @@ window.addEventListener("drop", (e) => {
 
 $("example").addEventListener("click", async () => {
   const mine = ++picks;
-  const bytes = new Uint8Array(await (await fetch("example.step")).arrayBuffer());
+  const bytes = new Uint8Array(await (await fetch("example.step", { cache: "no-cache" })).arrayBuffer());
   if (mine !== picks) return;
   current = { name: "example.step", bytes };
   $("again").disabled = false;
