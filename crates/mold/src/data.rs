@@ -1,6 +1,7 @@
 //! The value tables of the mold tool: processes, materials and machines (data/mold/*.json), every
 //! value with its source id (data/mold/rules.json `sources`) and page, and the pour check of a
-//! metal into a silicone mold (CamCraftLabs#226 sub-issue 1).
+//! metal into a silicone mold (CamCraftLabs#226 sub-issue 1), with the choice of the silicone
+//! for a metal and the refusal of a metal no cited silicone is rated above (CamCraftLabs#236).
 //! Provenance: our own schema and checks; the values and their sources are in the data.
 
 use crate::rules::{Rules, is_web};

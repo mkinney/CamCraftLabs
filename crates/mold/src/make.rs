@@ -7,8 +7,10 @@
 //! edge gate, vents at the far side of the cavity and at the runner end, ejector pin holes
 //! through the moving half and two dowel holes, and is split at the parting plane into the two
 //! halves. Shot, clamp, flow and size of the result are checked by `fit` (CamCraftLabs#233).
+//! With the process `epoxy-tooling` (CamCraftLabs#236) the same mold is cast in an epoxy: the
+//! epoxy's cure shrinkage is added and its limits are findings (`epoxy`).
 //! Provenance: our own code; the numbers and their sources are in data/mold/ and
-//! docs/decisions/234-mold-make.md.
+//! docs/decisions/234-mold-make.md and 236-mold-silicone-epoxy.md.
 
 use crate::data::{machines, materials, processes};
 use crate::fit::{self, Feed, Flow, Job, Tables, known};
