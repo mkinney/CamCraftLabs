@@ -25,6 +25,10 @@ pub struct Weights {
     #[serde(default)]
     pub place_cap: f64,
     pub impossible_score_cap: f64,
+    /// The highest score of a bent sheet part (MACH-SHEET-PART, CamCraftLabs#314): it is better
+    /// made another way. A table without it caps nothing.
+    #[serde(default = "no_cap")]
+    pub sheet_score_cap: f64,
     /// The score factor of a material rated 0 % of B1112 (material.rs); 1 at 100 % and more.
     /// A table without it gives the material no weight (factor 1).
     #[serde(default = "no_material_weight")]
@@ -33,6 +37,10 @@ pub struct Weights {
 
 fn no_material_weight() -> f64 {
     1.0
+}
+
+fn no_cap() -> f64 {
+    100.0
 }
 
 #[derive(Debug, Deserialize)]

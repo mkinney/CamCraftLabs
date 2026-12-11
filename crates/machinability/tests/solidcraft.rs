@@ -21,8 +21,15 @@ static ENV: Mutex<()> = Mutex::new(());
 /// `make.sh <name>` writes its files, and leaves it in the same change that adds them (the check
 /// below fails as soon as the output exists). The three parts of the web research pass
 /// (CamCraftLabs#33) were made with make_parts_plain2.py by a job that could not run SolidCraft,
-/// and `edge_round` (CamCraftLabs#291) with make_parts_plain3.py the same way.
-const AWAITING_OUTPUT: [&str; 4] = ["compound_angle", "edge_round", "no_clamp", "thin_plate"];
+/// `edge_round` (CamCraftLabs#291) with make_parts_plain3.py and `sheet_bracket`
+/// (CamCraftLabs#314) with make_parts_plain4.py the same way.
+const AWAITING_OUTPUT: [&str; 5] = [
+    "compound_angle",
+    "edge_round",
+    "no_clamp",
+    "sheet_bracket",
+    "thin_plate",
+];
 
 fn enabled() -> bool {
     std::env::var("MACHINABILITY_SOLIDCRAFT_TESTS").is_ok_and(|v| v == "1")
