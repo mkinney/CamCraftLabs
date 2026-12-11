@@ -85,7 +85,7 @@ fn enclosed(mesh: &Mesh, mid: V, n1: V, n2: V, axis: V) -> bool {
 }
 
 /// True when face `b` bends towards the front of face `a` at the edge midpoint.
-fn is_concave(a: &Face, b: &Face, mid: V) -> bool {
+pub(crate) fn is_concave(a: &Face, b: &Face, mid: V) -> bool {
     let near = |f: &Face| {
         f.triangles
             .iter()

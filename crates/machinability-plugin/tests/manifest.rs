@@ -58,6 +58,8 @@ fn the_plugin_asks_for_little() {
         "work-folder-for-step-export"
     );
     assert!(rt["permissions"].get("net").is_none());
+    // The run log's times (CamCraftLabs#309); without it SolidCraft's clock reads a fixed time.
+    assert_eq!(rt["permissions"]["clock"], true);
     // Fuel at SolidCraft's default ceiling, so Install asks for no more fuel.
     assert_eq!(rt["limits"]["fuel"], 100_000_000_000u64);
     // Memory above the default 128 MiB that the demo part crossed (CamCraftLabs#315); Install
@@ -131,11 +133,18 @@ fn command_entries_carry_only_command_fields() {
     assert_eq!(rate["name"], "rate");
     assert_eq!(
         rate["slots"],
-        json!([{"kind": "ribbon", "name": "Inspect", "label": "Rate this design"}])
+        json!([{"kind": "ribbon", "name": "Inspect", "label": "Rate"}])
     );
     assert_eq!(rate["input_schema"]["title"], "Rate this design");
+    let changed = m["runtime"]["entries"]
+        .as_array()
+        .expect("entries")
+        .iter()
+        .find(|e| e["name"] == "changed")
+        .expect("changed")
+        .clone();
     assert_eq!(
-        m["runtime"]["entries"][3]["input_schema"]["title"],
+        changed["input_schema"]["title"],
         "Is the machinability rating current?"
     );
 }
@@ -209,11 +218,37 @@ fn the_panel_and_listener_name_real_entries() {
         for c in w["group"].as_array().into_iter().flatten() {
             assert!(c.as_u64().is_some_and(|c| (c as usize) < nodes.len()));
         }
+        for t in w["tabs"].as_array().into_iter().flatten() {
+            assert!(
+                t["child"]
+                    .as_u64()
+                    .is_some_and(|c| (c as usize) < nodes.len())
+            );
+        }
     }
+    // The design-wide buttons at the top, then the row buttons, the list and the log
+    // (CamCraftLabs#309).
     assert_eq!(
         named,
-        ["rate", "settings", "show", "fix-row", "fix-like", "fix-all"]
+        [
+            "rate", "fix-all", "settings", "fix-row", "fix-like", "show-all", "show", "log-save"
+        ]
     );
+    // Tall enough for the list when it is first docked (SolidCraft takes at most 1200).
+    let h = panel["default_height"].as_f64().expect("default_height");
+    assert!(h > 320.0 && h <= 1200.0, "{h}");
+    // Every table is one text column: SolidCraft gives columns equal widths and cuts text.
+    for n in nodes {
+        if let Some(cols) = n["widget"]["table"]["columns"].as_array() {
+            assert_eq!(cols.len(), 1, "{n}");
+        }
+    }
+    let tabs: Vec<&str> = nodes
+        .iter()
+        .flat_map(|n| n["widget"]["tabs"].as_array().into_iter().flatten())
+        .filter_map(|t| t["label"].as_str())
+        .collect();
+    assert_eq!(tabs, ["Findings", "Log"]);
     assert!(named.iter().all(|n| names.contains(n)));
     // Apply fix (CamCraftLabs#264) changes the design, so its entries are edits (one undo step).
     for e in ["fix", "fix-row", "fix-like", "fix-all"] {
@@ -242,7 +277,7 @@ fn the_fix_dialog_defaults_to_every_corner_with_the_rule_radius() {
     assert_eq!(fix["job"], true);
     assert_eq!(
         fix["slots"],
-        json!([{"kind": "ribbon", "name": "Inspect", "label": "Fix sharp corners"}])
+        json!([{"kind": "ribbon", "name": "Inspect", "label": "Fix corners"}])
     );
     assert_eq!(fix["input_schema"]["title"], "Fix sharp corners");
     let p = &fix["input_schema"]["properties"];
@@ -280,7 +315,13 @@ fn a_fix_uses_the_saved_settings_with_the_given_fields_on_top() {
 fn the_dialog_offers_every_material_and_the_page_settings() {
     let schema = options::rate_schema().expect("schema");
     let ids = machinability::material::ids().expect("ids");
-    assert_eq!(schema["properties"]["material"]["enum"], json!(ids));
+    let offered: Vec<Value> = schema["properties"]["material"]["oneOf"]
+        .as_array()
+        .expect("oneOf")
+        .iter()
+        .map(|o| o["const"].clone())
+        .collect();
+    assert_eq!(json!(offered), json!(ids));
     let keys: BTreeSet<&str> = schema["properties"]
         .as_object()
         .expect("props")
@@ -291,14 +332,30 @@ fn the_dialog_offers_every_material_and_the_page_settings() {
     // The headings follow the order the dialog draws the fields in: the order of the keys.
     let order: Vec<&str> = keys.into_iter().collect();
     let at = |k: &str| order.iter().position(|x| *x == k).expect("field");
-    assert!(at("stock_x") < at("stock_z") && at("stock_z") < at("tool_min_radius"));
-    assert!(at("tool_min_radius") < at("travel_x"));
+    assert!(at("stock") < at("stock_x") && at("stock_z") < at("tool_min_radius"));
+    assert!(at("tool_min_radius") < at("travel") && at("travel") < at("travel_x"));
+    assert!(at("travel_z") < at("verbose"));
     for (k, heading) in [
-        ("stock_x", "Stock (0 = no limit)"),
+        ("stock", "Stock"),
         ("tool_min_radius", "Tool"),
+        ("travel", "Machine travel"),
+        ("verbose", "Log"),
     ] {
         assert_eq!(schema["properties"][k]["x-solidcraft-section"], heading);
     }
+    // The size fields show only when their choice asks for them (CamCraftLabs#309: "No limit"
+    // in words, not a 0 in a box).
+    for (k, field, eq) in [
+        ("stock_x", "stock", "given"),
+        ("travel_x", "travel", options::CUSTOM),
+    ] {
+        assert_eq!(
+            schema["properties"][k]["x-solidcraft-visible-when"],
+            json!({"field": field, "eq": eq})
+        );
+    }
+    assert_eq!(schema["properties"]["stock"]["default"], options::NO_LIMIT);
+    assert_eq!(schema["properties"]["travel"]["default"], options::NO_LIMIT);
     assert_eq!(schema["additionalProperties"], true);
     let dirs: Vec<&str> = schema["properties"]["directions"]["oneOf"]
         .as_array()
