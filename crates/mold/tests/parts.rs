@@ -1,6 +1,7 @@
 //! The test parts (data/mold/parts, from tools/mold-parts/make_parts_plain.py) give the expected
 //! findings of data/mold/expected.json: each of the ten rules fires on its part, and the clean
-//! part gives none.
+//! part gives none; checked for gravity casting (the cast-* entries, CamCraftLabs#235), the
+//! parts fire each of the ten CAST-* part rules.
 
 mod common;
 
@@ -21,8 +22,10 @@ fn the_parts_fire_every_rule_of_the_table() {
         .values()
         .flat_map(|p| p["rules"].as_object().expect("rules").keys().cloned())
         .collect();
+    // The plastic part check (CamCraftLabs#232) and the casting part check (CamCraftLabs#235).
     let table: BTreeSet<String> = mold::hit::PART_RULES
         .iter()
+        .chain(mold::cast::PART_RULES.iter())
         .map(|s| s.to_string())
         .collect();
     assert_eq!(

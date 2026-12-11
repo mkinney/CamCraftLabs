@@ -1,7 +1,10 @@
 {
   "entry": "fix-like",
-  "description": "Round all like this before any finding was clicked: refused with a message.",
+  "description": "Fix all like this before any finding was clicked: nothing changes, and the panel says why and what to do (the call ends without error so that SolidCraft keeps the panel's text, CamCraftLabs#315).",
   "design": "sharp_corner.sc",
   "params": {"panel": "machinability", "event": "click"},
-  "expect": {"error": "invalid_input", "message": "click a sharp corner"}
+  "expect": {
+    "reply": {"result": {"applied": false, "error": "Click a sharp corner in the panel's findings first.", "what_to_do": "Press Rate again, then click the finding."}},
+    "model": {"body_count": 1}
+  }
 }

@@ -1,0 +1,110 @@
+{
+  "commands": [
+    {
+      "command": "solid.draft",
+      "params": {
+        "angle": "0.5 deg",
+        "faces": [
+          [
+            30.0,
+            -6.667,
+            6.667
+          ],
+          [
+            -30.0,
+            -6.667,
+            13.333
+          ],
+          [
+            -10.0,
+            -20.0,
+            6.667
+          ],
+          [
+            -10.0,
+            20.0,
+            13.333
+          ]
+        ],
+        "neutral": {
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "pull": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "command": "solid.draft",
+      "params": {
+        "angle": "1 deg",
+        "faces": [
+          [
+            28.0,
+            -6.0,
+            14.0
+          ],
+          [
+            -28.0,
+            -6.0,
+            8.0
+          ],
+          [
+            -9.333,
+            -18.0,
+            14.0
+          ],
+          [
+            -9.333,
+            18.0,
+            8.0
+          ]
+        ],
+        "neutral": {
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "origin": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "pull": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "command": "solid.scale",
+      "params": {
+        "bodies": [
+          "draft"
+        ],
+        "factor": 1.0065,
+        "name": "Shrinkage 0.65 %",
+        "origin": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  ],
+  "note": "CamCraftLabs#234: the part draft.brep.json drafted and scaled as the cavity of mold make takes it (the void check compares the halves with it)."
+}

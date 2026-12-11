@@ -20,14 +20,25 @@
 #   upstream CAMotics 1.2.0 release .deb (no distro ships CAMotics) and the one
 #   library the .deb does not declare (libqt5websockets5).
 # - The scripts in pilot/clcheck/py are copied to /w/py.
+#
+# CLCHECK_SUFFIX (optional, [a-z0-9-] only) is appended to the two container
+# names and the volume, so a second run on the same docker host gets its own
+# set (labs-clcheck-ocl<suffix>, ...); its cases file must name the same
+# containers in [harness]. `down` with the same suffix removes only that set.
 set -eu
 
 cmd=$1
 host=$2
 here=$(cd "$(dirname "$0")" && pwd)
-ocl=labs-clcheck-ocl
-cam=labs-clcheck-cam
-vol=labs-clcheck-w
+sfx=${CLCHECK_SUFFIX:-}
+case $sfx in
+  # The letters are listed: a range like a-z also matches capitals in some
+  # locales.
+  *[!abcdefghijklmnopqrstuvwxyz0123456789-]*) echo "containers.sh: CLCHECK_SUFFIX may only have a-z, 0-9 and -" >&2; exit 2 ;;
+esac
+ocl=labs-clcheck-ocl$sfx
+cam=labs-clcheck-cam$sfx
+vol=labs-clcheck-w$sfx
 deb=https://github.com/CauldronDevelopmentLLC/CAMotics/releases/download/1.2.0-release/camotics_1.2.0_amd64.deb
 debsum=5dc5ba0c53a8eb8ce6b3bd2c3bd903465fde860742a7764f2511b188a507c2c0
 

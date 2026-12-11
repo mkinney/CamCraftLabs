@@ -5,7 +5,7 @@
 (WATCH - Z DRO where the rapid down stops before each next peck. rs274 stops 0.010 above)
 (WATCH - the last depth. The PathPilot facts give no number for the gap)
 (RECORD - accepted or alarm text, the Z where each rapid stops, the gap in inch, cycle time)
-(SOURCE - 0.010 gap: machines/tormach-770mx.toml, from LinuxCNC rs274 2.9.4, not confirmed)
+(SOURCE - 0.010 gap: machines/tormach-770mx.toml, LinuxCNC rs274 2.9.4, not in the manual)
 (SOURCE - 9500 rpm, F34: support/testpart/part.toml, first real run CamCraftLabs#107)
 G20 G17 G90 G94 G40 G49 G80 G54
 G53 G0 Z0

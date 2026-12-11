@@ -7,6 +7,7 @@
 
 use machinability::brep::Brep;
 use machinability::fix::{self, Outcome, Pick, Target};
+use machinability::geom::{V, cross, len, sub, unit};
 use machinability::{Analysis, Settings};
 use serde_json::{Value, json};
 
@@ -64,12 +65,41 @@ pub fn radius(params: &Value, s: &Settings) -> Result<f64, String> {
     Ok(r)
 }
 
-/// The finding number of a panel row id (`<n>|<faces>`, report::rows).
+/// The finding number of a panel row id (`<n>|<faces>`, report::rows; `g<n>|...` and
+/// `r<n>|...` for a problem and a rule of the list, list.rs: their first finding).
 pub fn row_number(row: &str) -> Result<usize, String> {
-    row.split_once('|')
-        .and_then(|(n, _)| n.parse::<usize>().ok())
-        .filter(|n| *n > 0)
+    crate::list::kind(row)
+        .map(|(_, n)| n)
         .ok_or_else(|| format!("row `{row}` is not a finding of this panel; rate the design again"))
+}
+
+/// What a panel fix button takes for the chosen row (CamCraftLabs#309): a finding alone (or its
+/// problem with **Fix all like chosen**), every finding of a problem, or, for the sharp-corner
+/// rule's own row in `list` (the panel's list), every sharp corner.
+pub fn row_pick(row: &str, like: bool, list: Option<&crate::list::Model>) -> Result<Pick, String> {
+    use crate::list::Kind;
+    let n = row_number(row)?;
+    Ok(match crate::list::kind(row) {
+        Some((Kind::Finding, _)) if !like => Pick::Numbers(vec![n]),
+        Some((Kind::Rule, _))
+            if list.and_then(|m| crate::list::rule_of(m, row)) == Some(fix::SHARP_CORNER) =>
+        {
+            Pick::All
+        }
+        _ => Pick::Like(n),
+    })
+}
+
+/// The status when the chosen row is a finding with no automatic fix: the fix area above the
+/// list shows the rule's suggested changes instead (CamCraftLabs#309).
+pub fn no_fix_status(plan_error: &str) -> Option<String> {
+    plan_error
+        .contains(&format!(", not {}", fix::SHARP_CORNER))
+        .then(|| {
+            format!(
+                "No automatic fix for the chosen finding ({plan_error}); its suggested changes are above the findings list."
+            )
+        })
 }
 
 /// Reads the exported design, rates it and finds the corners the pick takes.
@@ -114,41 +144,197 @@ pub fn check(p: &Plan, after_text: &str, s: &Settings) -> Result<Outcome, String
     Ok(o)
 }
 
-/// The panel's status line after a fix.
+/// The panel's status line after a fix, as the issue's example (CamCraftLabs#309): "Rounded 72
+/// corners with R4. Score 39 → 91. Undo to go back."
 pub fn status(o: &Outcome) -> String {
+    let new = if o.new.is_empty() {
+        String::new()
+    } else {
+        format!(" {} new finding(s).", o.new.len())
+    };
     format!(
-        "{} corner(s) rounded with R{}: {} finding(s) gone, {} left, {} new. Undo takes it back.",
+        "Rounded {} corner{} with R{}. Score {:.0} → {:.0}.{new} Undo to go back.",
         o.corners,
-        o.radius,
-        o.gone.len(),
-        o.kept.len(),
-        o.new.len()
+        if o.corners == 1 { "" } else { "s" },
+        crate::panel::mm(o.radius),
+        o.score_before,
+        o.score_after,
     )
 }
 
-/// The `changed` listener's reply and the panel's new status line (none: leave it), from the
-/// stored rating and the design's token now. A rating is stored as the design's token; after a
-/// fix, as `{"after_fix": <token before the fix>, "status": ...}`, because SolidCraft gives the
-/// design its new token only when it commits the fix, and a listener may not store anything
-/// (SolidCraft 0.60.2 `docs/plugins.md`, "Per-user settings": `set` is refused from read entries).
-/// So after a fix the panel keeps the fix's result and says to rate again after other changes.
-pub fn freshness(rated: &Value, now: &Value) -> (Value, Option<String>) {
-    if let Some(before) = rated.get("after_fix") {
-        if now == before {
-            return (json!({"rated": true, "stale": false}), None);
+/// A corner the fix cannot round, and why.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Blocked {
+    pub number: usize,
+    pub at: V,
+    pub why: String,
+}
+
+fn at_text(at: V) -> String {
+    format!("({:.1}, {:.1}, {:.1})", at[0], at[1], at[2])
+}
+
+/// The corners whose walls are too narrow for the radius (CamCraftLabs#310). A fillet of radius
+/// `r` in a corner takes `r` of each of the corner's two walls, measured across the wall from
+/// the corner edge, so a flat wall with `k` of the chosen corners on it (at most 2, one at each
+/// end) must be at least `k * r` wide. Plane geometry; a curved wall is left to SolidCraft.
+pub fn room(brep: &Brep, targets: &[Target], r: f64) -> Vec<Blocked> {
+    let mut out = Vec::new();
+    for t in targets {
+        let Some(edge) = brep.edges.iter().find(|e| {
+            e.faces.len() == 2
+                && t.faces.iter().all(|f| e.faces.contains(f))
+                && len(sub(e.mid, t.at)) < 1e-3
+        }) else {
+            continue;
+        };
+        let along = unit(sub(edge.b, edge.a));
+        for &f in &t.faces {
+            let Some(face) = brep.faces.get(f).filter(|x| x.kind == "plane") else {
+                continue;
+            };
+            let across = unit(cross(face.normal, along));
+            if !across.iter().all(|c| c.is_finite()) {
+                continue;
+            }
+            let width = brep.extent(face, across);
+            let k = targets
+                .iter()
+                .filter(|o| o.faces.contains(&f))
+                .count()
+                .min(2);
+            let need = r * k as f64;
+            if width < need - 1e-6 {
+                let fillets = if k == 1 {
+                    format!("a fillet of R{r} needs {need:.2} mm")
+                } else {
+                    format!("the {k} fillets of R{r} at its ends need {need:.2} mm")
+                };
+                out.push(Blocked {
+                    number: t.number,
+                    at: t.at,
+                    why: format!("its wall is {width:.2} mm wide and {fillets}"),
+                });
+                break;
+            }
         }
-        let status = rated["status"].as_str().unwrap_or_default();
-        let text = format!("{status} Press Rate again after any other change.");
-        return (
-            json!({"rated": true, "stale": Value::Null, "after_fix": true}),
-            Some(text),
-        );
     }
-    if now == rated {
-        return (json!({"rated": true, "stale": false}), None);
+    out
+}
+
+/// The chosen corners that SolidCraft's refusal names by a point on the edge (`[x, y, z]`, the
+/// form the fix passes to `solid.fillet`), within 1e-3 mm.
+pub fn named(text: &str, targets: &[Target]) -> Vec<usize> {
+    let mut points: Vec<V> = Vec::new();
+    for part in text.split('[').skip(1) {
+        let Some((inner, _)) = part.split_once(']') else {
+            continue;
+        };
+        let xs: Vec<f64> = inner
+            .split(',')
+            .filter_map(|x| x.trim().parse::<f64>().ok())
+            .collect();
+        if let [x, y, z] = xs[..] {
+            points.push([x, y, z]);
+        }
     }
-    let text = "The design has changed since this rating: press Rate again.";
-    (json!({"rated": true, "stale": true}), Some(text.into()))
+    targets
+        .iter()
+        .filter(|t| points.iter().any(|p| len(sub(*p, t.at)) < 1e-3))
+        .map(|t| t.number)
+        .collect()
+}
+
+/// Corners the status line names in full; the rest by finding number.
+const SHOWN: usize = 3;
+/// Finding numbers the status line lists; the rest are counted.
+const LISTED: usize = 20;
+/// Bytes of SolidCraft's refusal the status line quotes; the reply has all of it.
+const REASON_BYTES: usize = 300;
+/// The longest plugin log message SolidCraft 0.60.2 takes, in bytes (its refusal in CI:
+/// "plugin limit exceeded: log message length (1024 bytes)").
+pub const LOG_BYTES: usize = 1024;
+
+/// `text` cut to at most `max` bytes at a character boundary, with "..." when cut.
+pub fn clip(text: &str, max: usize) -> String {
+    if text.len() <= max {
+        return text.to_string();
+    }
+    let mut end = max.saturating_sub(3);
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    format!("{}...", &text[..end])
+}
+
+/// Finding numbers as a short list: the first [`LISTED`], then how many more.
+fn numbers(list: &[usize]) -> String {
+    let shown: Vec<String> = list.iter().take(LISTED).map(|n| n.to_string()).collect();
+    match list.len().checked_sub(LISTED) {
+        Some(more) if more > 0 => format!("{} and {more} more", shown.join(", ")),
+        _ => shown.join(", "),
+    }
+}
+
+/// A fix that applies nothing (CamCraftLabs#310): the reply and the panel's status line, naming
+/// each corner that stopped it and why. `blocked` are the corners found by [`room`]; `refused`
+/// is SolidCraft's reason when its `solid.fillet` refused the corners together.
+pub fn refusal(p: &Plan, blocked: &[Blocked], refused: Option<&str>) -> (Value, String) {
+    let n = p.targets.len();
+    let mut corners: Vec<Value> = blocked
+        .iter()
+        .map(|b| json!({"finding": b.number, "at": b.at, "why": b.why}))
+        .collect();
+    // The status line names the first corners in full and the rest by number; the reply's
+    // `refused` lists every one.
+    let mut parts: Vec<String> = blocked
+        .iter()
+        .take(SHOWN)
+        .map(|b| format!("finding {} at {}: {}", b.number, at_text(b.at), b.why))
+        .collect();
+    if blocked.len() > SHOWN {
+        let rest: Vec<usize> = blocked[SHOWN..].iter().map(|b| b.number).collect();
+        parts.push(format!(
+            "{} more do not fit (findings {})",
+            rest.len(),
+            numbers(&rest)
+        ));
+    }
+    if let Some(reason) = refused {
+        let named = named(reason, &p.targets);
+        let which = if named.is_empty() {
+            let all: Vec<usize> = p.targets.iter().map(|t| t.number).collect();
+            format!(
+                "SolidCraft did not name the corner; it refused finding(s) {} together. Fix them one at a time with Fix chosen to find it",
+                numbers(&all)
+            )
+        } else {
+            format!("finding(s) {}", numbers(&named))
+        };
+        for t in p.targets.iter().filter(|t| named.contains(&t.number)) {
+            corners.push(json!({"finding": t.number, "at": t.at, "why": reason}));
+        }
+        parts.push(format!(
+            "{which}: SolidCraft's fillet said: {}",
+            clip(reason, REASON_BYTES)
+        ));
+    }
+    let status = format!(
+        "Rounded none of the {n} corner(s) with R{}: {}. The design is as it was.",
+        p.radius,
+        parts.join("; ")
+    );
+    let reply = json!({
+        "applied": false,
+        "rule": machinability::fix::SHARP_CORNER,
+        "radius": p.radius,
+        "corners": 0,
+        "chosen": n,
+        "refused": corners,
+        "solidcraft": refused,
+        "status": status,
+    });
+    (reply, status)
 }
 
 /// The reply of a fix: what changed and the findings that are gone, still there and new.
@@ -159,6 +345,7 @@ pub fn reply(o: &Outcome) -> Value {
             .collect()
     };
     json!({
+        "applied": true,
         "rule": o.rule,
         "radius": o.radius,
         "corners": o.corners,
@@ -175,4 +362,13 @@ pub fn reply(o: &Outcome) -> Value {
         "new": list(&o.new),
         "status": status(o),
     })
+}
+
+/// The sharp inside corners the rating `rate` replied with still finds.
+pub fn sharp_left(rating: &Value) -> u64 {
+    rating
+        .get("rules")
+        .and_then(|r| r.get(machinability::fix::SHARP_CORNER))
+        .and_then(Value::as_u64)
+        .unwrap_or(0)
 }

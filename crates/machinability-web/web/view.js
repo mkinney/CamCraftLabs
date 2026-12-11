@@ -7,14 +7,16 @@ import { createBoxes } from "./boxes.js";
 
 // Two passes: the opaque faces (alpha 1) with depth writes, then the see-through ones blended on
 // top, so marked faces inside the part (an undercut) show through the faces in front of them.
+// The shading of each vertex runs from its floor `f` (a face seen edge-on) to 1 (a face seen
+// square on).
 const VS = `
-attribute vec3 p; attribute vec3 n; attribute vec4 c;
+attribute vec3 p; attribute vec3 n; attribute vec4 c; attribute float f;
 uniform mat4 mvp; uniform mat4 mv;
 varying vec4 vc; varying float lit;
 void main() {
   gl_Position = mvp * vec4(p, 1.0);
   vec3 vn = normalize((mv * vec4(n, 0.0)).xyz);
-  lit = 0.3 + 0.7 * abs(vn.z);
+  lit = f + (1.0 - f) * abs(vn.z);
   vc = c;
 }`;
 const FS = `
@@ -27,16 +29,44 @@ void main() {
 }`;
 const SEE_THROUGH = 0.25;
 
-// The severity colours of the SVG picture (docs/machinability.md): unsafe reddish purple, will
-// fail vermillion, costly orange, note blue; the chosen finding is yellow.
+// The colours come from the CSS variables of the theme (style.css, CamCraftLabs#270), the same
+// variables as the legend: unsafe reddish purple, will fail vermillion, costly orange, note sky
+// blue; the chosen finding is yellow. These are the light-theme values, used when a variable is
+// missing.
 export const COLOURS = {
-  base: [0.74, 0.76, 0.8],
-  unsafe: [0.8, 0.475, 0.655],
-  will_fail: [0.835, 0.369, 0.0],
-  costly: [0.902, 0.624, 0.0],
-  note: [0.0, 0.447, 0.698],
-  selected: [0.941, 0.894, 0.259],
+  base: "#bdc2cc",
+  unsafe: "#e08fbf",
+  will_fail: "#ef7b45",
+  costly: "#e69f00",
+  note: "#56b4e9",
+  selected: "#f0e442",
 };
+const VARS = {
+  base: "--view-face",
+  unsafe: "--sev-unsafe",
+  will_fail: "--sev-will-fail",
+  costly: "--sev-costly",
+  note: "--sev-note",
+  selected: "--sev-chosen",
+};
+// Coloured faces are never shaded darker than this, so their colour keeps 3:1 against the view
+// background (theme-test.mjs checks it); the other faces shade from FLOOR_BASE.
+export const FLOOR_MARKED = 0.8;
+const FLOOR_BASE = 0.45;
+
+// "#rrggbb" -> [r, g, b] in 0..1; null for anything else.
+function rgb(hex) {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex.trim());
+  return m ? [1, 2, 3].map((i) => Number.parseInt(m[i], 16) / 255) : null;
+}
+
+// The colours of the theme now in force, as [r, g, b] in 0..1.
+function palette(element) {
+  const style = getComputedStyle(element);
+  const out = {};
+  for (const [k, v] of Object.entries(VARS)) out[k] = rgb(style.getPropertyValue(v)) ?? rgb(COLOURS[k]);
+  return out;
+}
 
 function mul(a, b) {
   const o = new Float32Array(16);
@@ -93,16 +123,22 @@ export function createView(canvas, boxUi = {}) {
   gl.attachShader(prog, shader(gl, gl.FRAGMENT_SHADER, FS));
   gl.linkProgram(prog);
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) ?? "link");
-  const loc = { p: gl.getAttribLocation(prog, "p"), n: gl.getAttribLocation(prog, "n"), c: gl.getAttribLocation(prog, "c") };
+  const SIZE = { p: 3, n: 3, c: 4, f: 1 };
+  const loc = {};
+  const buf = {};
+  for (const k of Object.keys(SIZE)) {
+    loc[k] = gl.getAttribLocation(prog, k);
+    buf[k] = gl.createBuffer();
+  }
   const mvpLoc = gl.getUniformLocation(prog, "mvp");
   const mvLoc = gl.getUniformLocation(prog, "mv");
   const seeLoc = gl.getUniformLocation(prog, "seeThrough");
-  const buf = { p: gl.createBuffer(), n: gl.createBuffer(), c: gl.createBuffer() };
 
   let count = 0;
   let faceOf = new Int32Array(0); // the face id of each vertex
-  let base = new Map(); // face id -> colour of its kind (shown kinds only)
+  let base = new Map(); // face id -> its kind of finding (shown kinds only)
   let chosen = null; // face ids of the chosen finding, or null
+  let colours = palette(canvas);
   let centre = [0, 0, 0];
   let size = 1;
   let bounds = [
@@ -142,10 +178,10 @@ export function createView(canvas, boxUi = {}) {
     gl.enable(gl.DEPTH_TEST);
     gl.uniformMatrix4fv(mvpLoc, false, mvp);
     gl.uniformMatrix4fv(mvLoc, false, mv);
-    for (const k of ["p", "n", "c"]) {
+    for (const [k, n] of Object.entries(SIZE)) {
       gl.bindBuffer(gl.ARRAY_BUFFER, buf[k]);
       gl.enableVertexAttribArray(loc[k]);
-      gl.vertexAttribPointer(loc[k], k === "c" ? 4 : 3, gl.FLOAT, false, 0, 0);
+      gl.vertexAttribPointer(loc[k], n, gl.FLOAT, false, 0, 0);
     }
     gl.disable(gl.BLEND);
     gl.depthMask(true);
@@ -163,15 +199,22 @@ export function createView(canvas, boxUi = {}) {
     canvas.dataset.glError = String(gl.getError());
   }
 
-  // colourOf(face id) -> [r, g, b] or [r, g, b, alpha].
+  // colourOf(face id) -> {c: [r, g, b], a: alpha, f: shading floor}.
   function paint(colourOf) {
     const col = new Float32Array(count * 4);
+    const floor = new Float32Array(count);
     for (let i = 0; i < count; i++) {
-      const c = colourOf(faceOf[i]);
-      col.set([c[0], c[1], c[2], c[3] ?? 1], i * 4);
+      const { c, a, f } = colourOf(faceOf[i]);
+      col.set([c[0], c[1], c[2], a], i * 4);
+      floor[i] = f;
     }
     gl.bindBuffer(gl.ARRAY_BUFFER, buf.c);
     gl.bufferData(gl.ARRAY_BUFFER, col, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf.f);
+    gl.bufferData(gl.ARRAY_BUFFER, floor, gl.STATIC_DRAW);
+    // For the theme test: the colours and the floor of the marked faces now drawn.
+    canvas.dataset.palette = JSON.stringify(colours);
+    canvas.dataset.floor = String(FLOOR_MARKED);
     draw();
   }
 
@@ -217,7 +260,7 @@ export function createView(canvas, boxUi = {}) {
   // kinds: face id -> kind of finding (the shown kinds only, list.js faceKinds). Each such face
   // takes the colour of its kind; a face of no shown kind has no colour.
   function setKinds(kinds) {
-    base = new Map([...kinds].map(([id, kind]) => [id, COLOURS[kind] ?? COLOURS.note]));
+    base = new Map([...kinds].map(([id, kind]) => [id, kind in VARS ? kind : "note"]));
     // For the smoke test: the kinds that colour a face.
     canvas.dataset.kinds = [...new Set(kinds.values())].sort().join(" ");
     repaint();
@@ -241,8 +284,15 @@ export function createView(canvas, boxUi = {}) {
     const set = chosen ?? new Set();
     canvas.dataset.selected = String(set.size);
     canvas.dataset.coloured = String([...base.keys()].filter((id) => !set.has(id)).length);
-    const other = set.size + base.size > 0 ? [...COLOURS.base, SEE_THROUGH] : COLOURS.base;
-    paint((id) => (set.has(id) ? COLOURS.selected : (base.get(id) ?? other)));
+    const other = { c: colours.base, a: set.size + base.size > 0 ? SEE_THROUGH : 1, f: FLOOR_BASE };
+    const marked = (c) => ({ c, a: 1, f: FLOOR_MARKED });
+    paint((id) => (set.has(id) ? marked(colours.selected) : base.has(id) ? marked(colours[base.get(id)]) : other));
+  }
+
+  // The theme changed: take its colours and draw again, with the same finding chosen.
+  function refresh() {
+    colours = palette(canvas);
+    if (count) repaint();
   }
 
   let drag = null;
@@ -273,9 +323,10 @@ export function createView(canvas, boxUi = {}) {
     draw();
   });
   window.addEventListener("resize", draw);
+  window.addEventListener("themechange", refresh);
 
   // A resize of the canvas by the page layout (narrow and wide screens) redraws it.
   if (typeof ResizeObserver === "function") new ResizeObserver(() => draw()).observe(canvas);
 
-  return { setPart, setKinds, highlight, setBoxes, draw };
+  return { setPart, setKinds, highlight, setBoxes, draw, refresh };
 }

@@ -1421,13 +1421,14 @@ name = "machinability"
 version = "0.1.0"
 dependencies = [
  "findings",
+ "formulas",
  "serde",
  "serde_json",
 ]
 
 [[package]]
 name = "machinability-plugin"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "machinability",
  "machinability-web",

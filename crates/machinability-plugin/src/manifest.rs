@@ -12,34 +12,142 @@ pub const UPDATES_REPO: &str = "mkinney/solidcraft-machinability";
 /// The SolidCraft release the plugin is built and tested against (wit/plugin.wit, CI).
 pub const MIN_HOST_VERSION: &str = "0.60.2";
 /// The SolidCraft commands the plugin calls; nothing else is allowed to it. `solid.fillet` is
-/// the one that changes the design: the "Apply fix" entries (CamCraftLabs#264).
-pub const COMMANDS: [&str; 5] = [
+/// the one that changes the design: the "Apply fix" entries (CamCraftLabs#264). `view.fit`
+/// frames the faces a click in the panel selects (CamCraftLabs#309): SolidCraft applies a run's
+/// last `view.fit` after the run (its `docs/plugins.md`, "View commands").
+pub const COMMANDS: [&str; 6] = [
     "inspect.measure",
     "file.export_step",
     "model.faces",
     "select.set",
     "solid.fillet",
+    "view.fit",
 ];
-/// The panel's fix buttons, each an entry: the finding clicked last, its group, or all.
+/// The summary of the install dialog and the plugin's card: what it does, what Fix does, and the
+/// privacy line on its own (CamCraftLabs#307). SolidCraft 0.60.2 takes at most 240 printable
+/// characters on one line (`craft-plugin` `validate`), so the sentences follow each other.
+pub const DESCRIPTION: &str = "Rates how easy the open design is to mill on a 3-axis mill: a score, the setups and each finding on its faces. Fix rounds sharp inside corners to your tool radius, as normal undoable fillets. Runs on your computer; no network access.";
+/// The ribbon tab of the Rate and Fix buttons: one of the Design tab names that SolidCraft 0.60.2's
+/// `docs/plugins.md` lists ("Menu and ribbon entries"), so the buttons are in a Machinability
+/// group of that tab and not in the Plugins tab.
+pub const RIBBON_TAB: &str = "Inspect";
+/// Each entry's human name and what it does, in manifest order. The name is the schema `title`:
+/// the Plugins-menu row and the dialog title (SolidCraft 0.60.2 refuses an entry `label` on a
+/// command entry); the text is the schema `description`, which agents read in `plugin.tools`.
+/// "Panel only" entries are the ones only the docked panel calls: SolidCraft leaves them out of
+/// the Plugins menu and the Model tab's Plugins group.
+pub const ENTRIES: [(&str, &str, &str); 10] = [
+    (
+        "rate",
+        "Rate this design",
+        "Rates how easy the open design is to mill on a 3-axis mill and shows the score, the setups and the findings in the Machinability panel.",
+    ),
+    (
+        "show",
+        "Show a finding",
+        "Panel only: selects and frames the faces of the clicked row; a rule shows only its findings, a group opens its places.",
+    ),
+    (
+        "settings",
+        "Settings",
+        "Panel only: opens the rating settings (material, tool directions, tool, stock and machine travel).",
+    ),
+    (
+        "changed",
+        "Is the machinability rating current?",
+        "Runs by itself after each design change and marks the panel's rating as out of date; it changes nothing.",
+    ),
+    (
+        "fix",
+        "Fix sharp corners",
+        "Rounds sharp inside corners to your tool radius, as normal undoable fillets: every one, one finding, or all like one.",
+    ),
+    (
+        "fix-row",
+        "Fix chosen",
+        "Panel only: rounds the sharp corners of the chosen row: one place, a group or the rule.",
+    ),
+    (
+        "fix-like",
+        "Fix all like chosen",
+        "Panel only: rounds every sharp corner like the chosen row.",
+    ),
+    (
+        "fix-all",
+        "Fix all sharp corners",
+        "Panel only: rounds every sharp inside corner of the design.",
+    ),
+    (
+        "show-all",
+        "Show all",
+        "Panel only: lists the findings of every rule again after a rule row was clicked.",
+    ),
+    (
+        "log-save",
+        "Save the log to a file",
+        "Panel only: writes the panel's last runs to machinability-log.txt in the work folder.",
+    ),
+];
+/// The buttons at the top of the panel: always there, above the rating (CamCraftLabs#309).
+pub const TOP_BUTTONS: [(&str, &str); 3] = [
+    ("rate", "Rate again"),
+    ("fix-all", "Fix all sharp corners"),
+    ("settings", "Settings"),
+];
+/// The buttons above the findings: they act on the row clicked last, its group, or show every
+/// rule again.
 pub const FIX_BUTTONS: [(&str, &str); 3] = [
-    ("fix-row", "Round this corner"),
-    ("fix-like", "Round all like this"),
-    ("fix-all", "Round all sharp corners"),
+    ("fix-row", "Fix chosen"),
+    ("fix-like", "Fix all like chosen"),
+    ("show-all", "Show all"),
 ];
-/// Budgets of one run. Fuel and memory are at SolidCraft's default ceilings (100,000,000,000
-/// fuel, 128 MiB), so installing asks for no more than a plugin gets anyway; `rate` is a job,
-/// so it may run up to SolidCraft's fixed ten minutes.
+/// The button of the Log tab.
+pub const LOG_BUTTONS: [(&str, &str); 1] = [("log-save", "Save the log to a file")];
+/// The short labels of the ribbon buttons (CamCraftLabs#309: "Rate", "Fix corners"); the
+/// Plugins menu and the dialogs keep the entries' full names.
+pub const RIBBON_LABELS: [(&str, &str); 2] = [("rate", "Rate"), ("fix", "Fix corners")];
+/// The entries only the panel's buttons call, besides `show` (the click on a row).
+pub const PANEL_ENTRIES: [&str; 5] = ["fix-row", "fix-like", "fix-all", "show-all", "log-save"];
+
+/// The name and text of entry `name` in [`ENTRIES`].
+pub fn entry_text(name: &str) -> Option<(&'static str, &'static str)> {
+    ENTRIES
+        .iter()
+        .find(|(n, _, _)| *n == name)
+        .map(|(_, title, text)| (*title, *text))
+}
+
+/// `schema` with the title and description of entry `name`.
+fn named(name: &str, mut schema: Value) -> Result<Value, String> {
+    let (title, text) = entry_text(name).ok_or_else(|| format!("entry `{name}` has no name"))?;
+    schema["title"] = json!(title);
+    schema["description"] = json!(text);
+    Ok(schema)
+}
+
+/// Budgets of one run. Fuel is at SolidCraft's default ceiling (100,000,000,000), so installing
+/// asks for no more fuel than a plugin gets anyway; `rate` is a job, so it may run up to
+/// SolidCraft's fixed ten minutes.
 pub const FUEL: u64 = 100_000_000_000;
-pub const MEMORY_MIB: u64 = 128;
+/// Memory, above SolidCraft's default ceiling of 128 MiB, which the demo part of
+/// CamCraftLabs#267 crossed (CamCraftLabs#315). CI measures the demo part and a part of
+/// about 500 faces (`plugin_ci.py usage` fails when a peak passes half of this); the reason
+/// for this value is in docs/decisions/315-plugin-memory.md. Install shows the request and
+/// the user approves it.
+pub const MEMORY_MIB: u64 = 512;
 
 fn event_schema() -> Value {
     json!({"type": "object", "additionalProperties": true, "properties": {}})
 }
 
-fn changed_schema() -> Value {
-    let mut s = event_schema();
-    s["title"] = json!("Is the machinability rating current?");
-    s
+/// The ribbon slot of entry `name`: a button in [`RIBBON_TAB`] with its short label.
+fn ribbon(name: &str) -> Result<Value, String> {
+    let label = RIBBON_LABELS
+        .iter()
+        .find(|(n, _)| *n == name)
+        .map(|(_, l)| *l)
+        .ok_or_else(|| format!("entry `{name}` has no ribbon label"))?;
+    Ok(json!([{"kind": "ribbon", "name": RIBBON_TAB, "label": label}]))
 }
 
 /// The whole manifest of version `version`.
@@ -49,27 +157,30 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         // import or export entry. The ribbon slot's label names the button; the
         // schema's `title` names the Plugins menu row and the dialog.
         json!({"name": "rate", "effect": "edit", "job": true,
-         "input_schema": options::rate_schema()?,
-         "slots": [{"kind": "ribbon", "name": "Inspect", "label": "Rate machinability"}]}),
-        json!({"name": "show", "effect": "edit", "input_schema": event_schema()}),
-        json!({"name": "settings", "effect": "read", "input_schema": event_schema()}),
+         "input_schema": named("rate", options::rate_schema()?)?,
+         "slots": ribbon("rate")?}),
+        json!({"name": "show", "effect": "edit", "input_schema": named("show", event_schema())?}),
+        json!({"name": "settings", "effect": "read",
+         "input_schema": named("settings", event_schema())?}),
         json!({"name": "changed", "effect": "read", "model_group": false,
-         "input_schema": changed_schema()}),
+         "input_schema": named("changed", event_schema())?}),
         // Apply fix (CamCraftLabs#264): edits the design, as one undo step.
         json!({"name": "fix", "effect": "edit", "job": true,
-         "input_schema": options::fix_schema(),
-         "slots": [{"kind": "ribbon", "name": "Inspect", "label": "Round sharp inside corners"}]}),
+         "input_schema": named("fix", options::fix_schema())?,
+         "slots": ribbon("fix")?}),
     ];
-    for (name, title) in FIX_BUTTONS {
-        let mut schema = event_schema();
-        schema["title"] = json!(title);
-        entries.push(json!({"name": name, "effect": "edit", "job": true, "input_schema": schema}));
+    for name in PANEL_ENTRIES {
+        // The fixes are jobs (a fillet and a new rating may take long); the list and the log
+        // are quick.
+        let job = name.starts_with("fix-");
+        entries.push(json!({"name": name, "effect": "edit", "job": job,
+         "input_schema": named(name, event_schema())?}));
     }
     Ok(json!({
         "id": ID,
         "name": "Machinability",
         "version": version,
-        "description": "Rates how easy the open design is to mill on a 3-axis mill: a score, the setups and each finding with its faces; rounds sharp inside corners to the tool. CamCraftLabs machinability checks; no network.",
+        "description": DESCRIPTION,
         "min_host_version": MIN_HOST_VERSION,
         "updates": {"github": UPDATES_REPO},
         "capabilities": ["commands@0.2", "ui@0.1", "user-storage@0.1", "design@0.1", "forms@0.1"],
@@ -80,7 +191,9 @@ pub fn manifest(version: &str) -> Result<Value, String> {
             "listeners": [{"entry": "changed", "on": ["design.changed"]}],
             "permissions": {
                 "command_groups": ["file"],
-                "files": [{"name": WORK_GRANT, "read": true, "write": true}]
+                "files": [{"name": WORK_GRANT, "read": true, "write": true}],
+                // The run log's start times (CamCraftLabs#309).
+                "clock": true
             },
             "ui": report::panel_declarations(),
             "limits": {"fuel": FUEL, "memory_mib": MEMORY_MIB, "deadline_ms": 30000, "stack_kib": 1024}

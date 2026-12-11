@@ -1,24 +1,72 @@
 //! One self-contained HTML page for an analysis: score, verdict, setups, two pictures with the
 //! findings marked, and the findings list. No script and no outside request (the page says so in
-//! its content security policy), so the part never leaves the computer.
+//! its content security policy), so the part never leaves the computer. Light or dark follows the
+//! reader's system setting (`prefers-color-scheme`, CamCraftLabs#270): every colour of the page, of
+//! the picture backgrounds and of the close-ups and sketches is a CSS variable; there is no toggle,
+//! since the page has no script.
 //! Provenance: our own markup.
 
 use crate::analysis::Analysis;
 use crate::brep::Brep;
 use crate::card::{self, Card};
-use crate::render::{View, colour, esc, hex, svg};
-use findings::Finding;
+use crate::groups::{self, Group};
+use crate::pictures;
+use crate::render::{View, colour, esc, hex, number_colour, svg};
+use findings::{Finding, Severity};
 use std::fmt::Write;
 
-const CSS: &str = "body{font-family:sans-serif;max-width:1000px;margin:1.5em auto;padding:0 1em;color:#222}\
+/// The page colours. Text pairs keep at least 4.5:1 (WCAG AA, CamCraftLabs#270), in both sets.
+const CSS: &str = ":root{color-scheme:light dark;--bg:#ffffff;--text:#222222;--muted:#555555;--link:#1a4fc4;--border:#cccccc;--pic-bg:#ffffff;--panel:#f8f8f8}\
+@media (prefers-color-scheme:dark){:root{--bg:#161616;--text:#e6e6e6;--muted:#aaaaaa;--link:#8ab4ff;--border:#555555;--pic-bg:#1f1f1f;--panel:#262626}}\
+body{font-family:sans-serif;max-width:1000px;margin:1.5em auto;padding:0 1em;color:var(--text);background:var(--bg)}a{color:var(--link)}\
 h1{font-size:1.4em}.score{font-size:2.2em;font-weight:bold}.pics{display:flex;flex-wrap:wrap;gap:8px}\
-.pics svg{max-width:100%;height:auto;border:1px solid #ccc}li.f{margin:0 0 1.6em 0;list-style:none;padding-left:.6em;border-left:6px solid #888}\
-li.f p{margin:.3em 0}.n{display:inline-block;min-width:1.6em;text-align:center;color:#fff;border-radius:1em;font-weight:bold;margin-right:.4em}\
-.cp{display:flex;flex-wrap:wrap;gap:6px;margin:.4em 0}.cp svg{border:1px solid #ccc;max-width:100%;height:auto}\
-.fix{margin:.2em 0}.fix li{margin-bottom:.3em}.to{display:block;color:#666;font-size:.9em}\
-.src{margin-top:.5em;font-size:.88em;color:#444;border:1px solid #ddd;background:#f8f8f8;padding:.2em .6em}\
+.pics svg{max-width:100%;height:auto;border:1px solid var(--border)}.pics svg .mv-bg{fill:var(--pic-bg)}.pics svg .mv-ring{stroke:var(--pic-bg)}\
+.flist{padding:0}li.f{margin:0 0 1.6em 0;list-style:none;padding-left:.6em;border-left:6px solid var(--border)}\
+li.f p{margin:.3em 0}.n{display:inline-block;min-width:1.6em;text-align:center;border-radius:1em;font-weight:bold;margin-right:.4em}\
+.cp{display:flex;flex-wrap:wrap;gap:6px;margin:.4em 0}.cp svg{border:1px solid var(--border);max-width:100%;height:auto}\
+.fix{margin:.2em 0}.fix li{margin-bottom:.3em}.to{display:block;color:var(--muted);font-size:.9em}\
+.src{margin-top:.5em;font-size:.88em;color:var(--muted);border:1px solid var(--border);background:var(--panel);padding:.2em .6em}\
 .src ol{margin:.3em 0;padding-left:1.4em}.src a{word-break:break-all}\
-.dim{color:#555;font-size:.9em}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:2px 8px;text-align:left}";
+.dim{color:var(--muted);font-size:.9em}table{border-collapse:collapse}td,th{border:1px solid var(--border);padding:2px 8px;text-align:left}";
+
+const SEVERITIES: [Severity; 4] = [
+    Severity::Unsafe,
+    Severity::WillFail,
+    Severity::Costly,
+    Severity::Note,
+];
+
+/// The class of a severity in the page.
+pub fn class(s: Severity) -> &'static str {
+    match s {
+        Severity::Unsafe => "s-unsafe",
+        Severity::WillFail => "s-will-fail",
+        Severity::Costly => "s-costly",
+        Severity::Note => "s-note",
+    }
+}
+
+/// The page style: the theme colours, then the severity colours of the picture (the same in both
+/// themes, as the picture's faces), with the number on a badge in the colour that keeps 4.5:1.
+pub fn css() -> String {
+    let mut s = String::from(CSS);
+    for sev in SEVERITIES {
+        let (k, c, ink) = (class(sev), hex(colour(sev)), hex(number_colour(sev)));
+        let _ = write!(
+            s,
+            "li.f.{k}{{border-left-color:{c}}}.n.{k}{{background:{c};color:{ink}}}"
+        );
+    }
+    // The close-up and the sketch of each finding follow the theme too (CamCraftLabs#270).
+    let _ = write!(
+        s,
+        ":root{{{}}}@media (prefers-color-scheme:dark){{:root{{{}}}}}{}",
+        pictures::picture_vars(false),
+        pictures::picture_vars(true),
+        pictures::picture_rules(".cp svg")
+    );
+    s
+}
 
 pub fn html(brep: &Brep, a: &Analysis) -> String {
     let mut s = String::new();
@@ -27,7 +75,9 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
         s,
         "<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">\
 <meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">\
-<title>machinability: {title}</title><style>{CSS}</style></head><body>\n"
+<meta name=\"color-scheme\" content=\"light dark\">\
+<title>machinability: {title}</title><style>{}</style></head><body>\n",
+        css()
     );
     let _ = writeln!(s, "<h1>Machinability of {title}</h1>");
     let _ = writeln!(
@@ -41,12 +91,13 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
         a.bbox_size[2]
     );
     if !a.deductions.is_empty() {
-        s.push_str("<table><tr><th>Rule</th><th>Findings</th><th>Points taken off</th></tr>");
+        s.push_str("<table><tr><th>Rule</th><th>Problems</th><th>Places</th><th>Points taken off</th></tr>");
         for d in &a.deductions {
             let _ = write!(
                 s,
-                "<tr><td>{}</td><td>{}</td><td>{:.1}</td></tr>",
+                "<tr><td>{}</td><td>{}</td><td>{}</td><td>{:.1}</td></tr>",
                 esc(&d.rule_id),
+                d.problems,
                 d.count,
                 d.points
             );
@@ -57,40 +108,57 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
     for v in [View::Iso, View::IsoBack] {
         s.push_str(&svg(brep, a, v));
     }
-    s.push_str("</div>\n<p class=\"dim\">The numbered dot is the finding below; the marked faces are coloured by severity. The second picture is the other corner, for faces the first one hides.</p>\n");
-    let _ = writeln!(s, "<h2>Findings ({})</h2>", a.report.findings.len());
+    s.push_str("</div>\n<p class=\"dim\">A numbered dot is a place of the problem below with that number; the marked faces are coloured by severity. The second picture is the other corner, for faces the first one hides.</p>\n");
     if a.report.findings.is_empty() {
         // The summary ends "see the notes below": the note at the end of this page.
-        let _ = writeln!(s, "<p>{}</p>", esc(&a.summary));
+        let _ = writeln!(s, "<h2>Findings</h2>\n<p>{}</p>", esc(&a.summary));
+    } else {
+        // The problems and their places (CamCraftLabs#263).
+        let _ = writeln!(s, "<h2>Findings: {}</h2>", esc(&a.problems));
     }
-    s.push_str("<ol style=\"padding:0\">\n");
+    s.push_str("<ol class=\"flist\">\n");
     let cards = card::cards(brep, a);
-    for (i, (f, k)) in a.report.findings.iter().zip(&cards).enumerate() {
-        finding(&mut s, i, f, k);
+    for g in &a.groups {
+        let first = g.findings.first().copied();
+        if let (Some(f), Some(k)) = (
+            first.and_then(|i| a.report.findings.get(i)),
+            first.and_then(|i| cards.get(i)),
+        ) {
+            finding(&mut s, g, f, k, &a.report.findings);
+        }
     }
     s.push_str("</ol>\n<p class=\"dim\" id=\"notes\">Notes: screen by point probes on a mesh, not a proof. Limits are rules of thumb that are settings. What is not checked: docs/machinability.md, section Limits.</p></body></html>\n");
     s
 }
 
 /// One finding card: the title, the two pictures, Where, Measured, Why it matters, the fixes,
-/// and the sources last in a section that is closed until opened.
-fn finding(s: &mut String, i: usize, f: &Finding, k: &Card) {
-    let c = hex(colour(f.severity));
-    let rest = if k.rest.is_empty() {
+/// and the sources last in a section that is closed until opened. A problem in several places
+/// (CamCraftLabs#263) is one card `g`, from its first finding `f`: its count after the title, no
+/// single Where, and its places listed, collapsed, before the sources. A card with neither a
+/// close-up nor a sketch (the mold page, CamCraftLabs#237) has no picture row.
+pub fn finding(s: &mut String, g: &Group, f: &Finding, k: &Card, all: &[Finding]) {
+    let c = class(f.severity);
+    let rest = if g.count > 1 {
+        format!(": {} places", g.count)
+    } else if k.rest.is_empty() {
         String::new()
     } else {
         format!(": {}", esc(&k.rest))
     };
     let _ = write!(
         s,
-        "<li class=\"f\" style=\"border-color:{c}\"><p class=\"t\"><span class=\"n\" style=\"background:{c}\">{}</span><strong>{}</strong>{rest} <span class=\"dim\">({}, {})</span></p>",
-        i + 1,
+        "<li class=\"f {c}\"><p class=\"t\"><span class=\"n {c}\">{}</span><strong>{}</strong>{rest} <span class=\"dim\">({}, {})</span></p>",
+        g.id + 1,
         esc(&k.title),
         f.severity.label(),
         esc(&f.rule_id)
     );
-    let _ = write!(s, "<div class=\"cp\">{}{}</div>", k.closeup, k.sketch);
-    if let Some(d) = &f.location.detail {
+    if !(k.closeup.is_empty() && k.sketch.is_empty()) {
+        let _ = write!(s, "<div class=\"cp\">{}{}</div>", k.closeup, k.sketch);
+    }
+    if g.count == 1
+        && let Some(d) = &f.location.detail
+    {
         let _ = write!(s, "<p><strong>Where:</strong> {}</p>", esc(d));
     }
     if let (Some(m), Some(l)) = (&f.why.measured, &f.why.limit) {
@@ -121,6 +189,17 @@ fn finding(s: &mut String, i: usize, f: &Finding, k: &Card) {
             );
         }
         s.push_str("</ul>");
+    }
+    if g.count > 1 {
+        let _ = write!(
+            s,
+            "<details><summary>{} places</summary><ol class=\"places\">",
+            g.count
+        );
+        for p in g.findings.iter().filter_map(|&i| all.get(i)) {
+            let _ = write!(s, "<li class=\"p\">{}</li>", esc(&groups::place(p)));
+        }
+        s.push_str("</ol></details>");
     }
     let _ = write!(
         s,

@@ -6,23 +6,51 @@
 //! container, a SolidCraft design through SolidCraft headless).
 //! Provenance: our own code and rule texts; the numbers and their sources are named in
 //! data/mold/, from docs/decisions/226-mold-research.md. The shot, clamp and machine fit
-//! (CamCraftLabs#233) is in `fit`.
+//! (CamCraftLabs#233) is in `fit`; the two-plate mold as a SolidCraft command script
+//! (CamCraftLabs#234) in `make` and `make_script`; gravity casting (CamCraftLabs#235) in
+//! `cast` (the CAST-* part checks), `cast_feed` (the feed system's sizes), `cast_make` (the
+//! mold) and `cast_findings` (the feed and melt checks of the mold); the same mold cast in
+//! epoxy (`epoxy`) and the silicone molds of resin and pewter casting (`silicone`,
+//! `silicone_findings`, `silicone_script`, `silicone_vents`) are CamCraftLabs#236; the page and
+//! its pictures (CamCraftLabs#237) in `page`, `picture` and `render_cli`.
 
 pub mod bosses;
+pub mod cast;
+pub mod cast_feed;
+pub mod cast_findings;
+pub mod cast_layout;
+pub mod cast_make;
+pub mod cast_notes;
+pub mod cast_part;
 pub mod check;
 pub mod corners;
 pub mod data;
 pub mod draft;
+pub mod epoxy;
 pub mod fit;
 mod fit_checks;
 pub mod hit;
+pub mod make;
+pub mod make_checks;
+pub mod make_cli;
+pub mod make_feed;
+pub mod make_plan;
+pub mod make_script;
 pub mod material;
 pub mod mcp;
 pub mod mesh;
+pub mod page;
+pub mod picture;
+pub mod render_cli;
 pub mod ribs;
 pub mod rules;
 pub mod sample;
 pub mod settings;
+pub mod shape;
+pub mod silicone;
+mod silicone_findings;
+pub mod silicone_script;
+pub mod silicone_vents;
 pub mod topo;
 pub mod undercut;
 pub mod walls;
@@ -38,9 +66,37 @@ pub const PROCESSES_JSON: &str = include_str!("../../../data/mold/processes.json
 pub const MATERIALS_JSON: &str = include_str!("../../../data/mold/materials.json");
 /// The shipped machine table, `data/mold/machines.json`.
 pub const MACHINES_JSON: &str = include_str!("../../../data/mold/machines.json");
+/// The shipped crucible table, `data/mold/crucibles.json` (CAST-MELT).
+pub const CRUCIBLES_JSON: &str = include_str!("../../../data/mold/crucibles.json");
 
 /// Reads a part (STEP, SolidCraft design or reader JSON) and checks it.
 pub fn check_file(path: &str, s: &Settings) -> Result<Check, String> {
     let b = machinability::reader::load(path)?;
     check(path, &b, s)
+}
+
+/// Reads a part and makes its mold (CamCraftLabs#234).
+pub fn make_file(path: &str, s: &make::MakeSettings) -> Result<make::Made, String> {
+    let b = machinability::reader::load(path)?;
+    make::make(path, &b, s)
+}
+
+/// Reads a part and makes its silicone mold (CamCraftLabs#236).
+pub fn make_silicone_file(
+    path: &str,
+    s: &make::MakeSettings,
+) -> Result<silicone::SiliconeMade, String> {
+    let b = machinability::reader::load(path)?;
+    silicone::make(path, &b, s)
+}
+
+/// The name of the first solid in a STEP file (`MANIFOLD_SOLID_BREP('name', ...)`), which
+/// SolidCraft gives the body when it opens the file.
+pub fn step_body_name(step: &str) -> Option<String> {
+    let at = step.find("MANIFOLD_SOLID_BREP(")?;
+    let rest = &step[at + "MANIFOLD_SOLID_BREP(".len()..];
+    let rest = rest.trim_start().strip_prefix('\'')?;
+    let end = rest.find('\'')?;
+    let name = &rest[..end];
+    (!name.is_empty()).then(|| name.to_string())
 }

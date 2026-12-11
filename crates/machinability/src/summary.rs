@@ -9,14 +9,14 @@ use crate::settings::Settings;
 pub const NOT_CHECKED: &str = "Not checked: see the notes below.";
 
 /// The titles of the rules that ran, in rule-id order (the rules are a `BTreeMap`), in lower case. The stock,
-/// travel and thread rules run only when the stock, the travel or a thread is given.
+/// travel (and near-travel) and thread rules run only when the stock, the travel or a thread is given.
 pub fn checks(rules: &Rules, s: &Settings) -> Vec<String> {
     rules
         .rules
         .iter()
         .filter(|(id, _)| match id.as_str() {
             "MACH-STOCK" => s.stock.is_some(),
-            "MACH-TRAVEL" => s.travel.is_some(),
+            "MACH-TRAVEL" | "MACH-NEAR-TRAVEL" => s.travel.is_some(),
             "MACH-THREAD" => !s.threads.is_empty(),
             _ => true,
         })
@@ -41,16 +41,16 @@ fn setups_words(sides: &[String]) -> String {
 }
 
 /// The summary line: for no findings `No problems found: all faces reachable in 1 setup (top).
-/// Checked: ... Not checked: see the notes below.`; else the number of findings in its place.
-pub fn summary(findings: usize, sides: &[String], checks: &[String]) -> String {
+/// Checked: ... Not checked: see the notes below.`; else `problems` in its place, the problems and
+/// their places (CamCraftLabs#263): `2 problems in 73 places. Checked: ...`.
+pub fn summary(findings: usize, problems: &str, sides: &[String], checks: &[String]) -> String {
     let head = match (findings, sides.is_empty()) {
         (0, false) => format!(
             "No problems found: all faces reachable in {}.",
             setups_words(sides)
         ),
         (0, true) => "No problems found: no face needs a tool.".to_string(),
-        (1, _) => "1 finding.".to_string(),
-        (n, _) => format!("{n} findings."),
+        _ => format!("{}.", crate::groups::capital(problems)),
     };
     format!("{head} Checked: {}. {NOT_CHECKED}", checks.join(", "))
 }
@@ -62,19 +62,29 @@ mod tests {
 
     #[test]
     fn no_findings_names_the_setups_and_the_checks() {
-        let s = summary(0, &["top".into()], &["a".into(), "b c".into()]);
+        let s = summary(
+            0,
+            "no findings",
+            &["top".into()],
+            &["a".into(), "b c".into()],
+        );
         assert_eq!(
             s,
             "No problems found: all faces reachable in 1 setup (top). Checked: a, b c. Not checked: see the notes below."
         );
-        let two = summary(0, &["top".into(), "bottom".into()], &["a".into()]);
+        let two = summary(0, "", &["top".into(), "bottom".into()], &["a".into()]);
         assert!(
             two.starts_with("No problems found: all faces reachable in 2 setups (top, bottom).")
         );
         assert!(
-            summary(0, &[], &["a".into()]).starts_with("No problems found: no face needs a tool.")
+            summary(0, "", &[], &["a".into()])
+                .starts_with("No problems found: no face needs a tool.")
         );
-        assert!(summary(3, &["top".into()], &["a".into()]).starts_with("3 findings. Checked: a."));
+        // With findings, the problems and their places lead (CamCraftLabs#263).
+        assert!(
+            summary(3, "1 problem in 3 places", &["top".into()], &["a".into()])
+                .starts_with("1 problem in 3 places. Checked: a.")
+        );
     }
 
     #[test]
@@ -82,8 +92,8 @@ mod tests {
         let r = rules().expect("rules");
         let s = Settings::default();
         let c = checks(&r, &s);
-        // every rule but stock, travel and thread, which need a setting
-        assert_eq!(c.len(), r.rules.len() - 3);
+        // every rule but stock, travel, near travel and thread, which need a setting
+        assert_eq!(c.len(), r.rules.len() - 4);
         assert!(c.contains(&"sharp inside corner".to_string()));
         assert!(!c.contains(&"part is larger than the stock".to_string()));
         let with_stock = Settings {
