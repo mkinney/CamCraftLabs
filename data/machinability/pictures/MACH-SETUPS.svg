@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" width="240" height="150" role="img" aria-label="Sketch: features on the top and the bottom need two setups, with a re-clamp between them">
+<title>Features on the top and the bottom need two setups, with a re-clamp between them</title>
+<rect width="240" height="150" fill="#ffffff"/>
+<path d="M70 50 H105 V62 H135 V50 H170 V105 H140 V95 H100 V105 H70 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M120 8 V40" stroke="#2f4f7f" stroke-width="2"/>
+<path d="M114 34 L120 44 L126 34 Z" fill="#2f4f7f"/>
+<text x="132" y="24" font-family="sans-serif" font-size="11" fill="#2f4f7f">setup 1: from the top</text>
+<path d="M120 142 V112" stroke="#d55e00" stroke-width="2"/>
+<path d="M114 118 L120 108 L126 118 Z" fill="#d55e00"/>
+<text x="132" y="126" font-family="sans-serif" font-size="11" fill="#d55e00">setup 2: the part</text>
+<text x="132" y="139" font-family="sans-serif" font-size="11" fill="#d55e00">turned over</text>
+<text x="4" y="80" font-family="sans-serif" font-size="11" fill="#222222">part</text>
+</svg>

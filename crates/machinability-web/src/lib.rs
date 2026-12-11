@@ -15,4 +15,4 @@ pub mod surfaces;
 pub mod uvloop;
 
 pub use fixweb::fix_json;
-pub use report::analyze_json;
+pub use report::{analyze_json, machines_json};

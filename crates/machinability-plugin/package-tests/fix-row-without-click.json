@@ -1,0 +1,7 @@
+{
+  "entry": "fix-row",
+  "description": "Fix this corner before any finding was clicked: refused with a message.",
+  "design": "sharp_corner.sc",
+  "params": {"panel": "machinability", "event": "click"},
+  "expect": {"error": "invalid_input", "message": "click a sharp corner"}
+}

@@ -221,6 +221,57 @@ fn a_cited_run_that_is_missing_a_sample_or_not_a_record_is_an_error() {
 }
 
 #[test]
+fn a_calibration_value_cannot_cite_another_machines_run() {
+    let sim = estimate();
+    let other = "data/machine-runs/other-mill";
+    let (repo, path) = fake_repo(
+        "other",
+        &[("a.toml", record(sim, "", false))],
+        &format!("fitted to {other}/b.toml"),
+    );
+    std::fs::create_dir_all(repo.join(other)).expect("other dir");
+    std::fs::write(repo.join(other).join("b.toml"), record(sim, "", false)).expect("b");
+    let (rules, machine) = mill(&path);
+    let e = check(&repo, &rules, &machine).expect_err("another machine's run");
+    assert!(
+        e.starts_with("motion.accel.x: source names `data/machine-runs/other-mill/b.toml`")
+            && e.contains("not a run of this machine"),
+        "{e}"
+    );
+    // The command stops on it too; the machine's own run, given by a relative
+    // --records folder, still passes.
+    let cli = |source: &str| {
+        let text = std::fs::read_to_string(&path).expect("machine").replacen(
+            &format!("fitted to {other}/b.toml"),
+            source,
+            1,
+        );
+        let m = repo.join("cli-mill.toml");
+        std::fs::write(&m, text).expect("cli machine");
+        Command::new(env!("CARGO_BIN_EXE_nc-sim"))
+            .current_dir(&repo)
+            .args(["runs", "--machine"])
+            .arg(&m)
+            .args(["--records", RUNS, "--facts"])
+            .arg(facts())
+            .output()
+            .expect("run nc-sim runs")
+    };
+    let out = cli(&format!("fitted to {other}/b.toml"));
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert_ne!(out.status.code(), Some(0), "{err}");
+    assert!(err.contains("not a run of this machine"), "{err}");
+    let out = cli(&format!("fitted to {RUNS}/a.toml"));
+    let text = String::from_utf8_lossy(&out.stdout);
+    assert_eq!(out.status.code(), Some(0), "{text}");
+    assert!(
+        text.contains(&format!("`motion.accel.x` from `{RUNS}/a.toml`")),
+        "{text}"
+    );
+    let _ = std::fs::remove_dir_all(&repo);
+}
+
+#[test]
 fn a_manual_value_cannot_cite_a_run() {
     let sim = estimate();
     let (repo, path) = fake_repo("manual", &[("a.toml", record(sim, "", false))], "x");
@@ -239,7 +290,8 @@ fn a_manual_value_cannot_cite_a_run() {
 #[test]
 fn every_run_the_770mx_machine_file_cites_is_a_real_timed_record() {
     let (_, machine) = common::rules_and_machine();
-    let cited = cycle_runs::cited_runs(&root(), &machine).unwrap_or_else(|e| panic!("{e}"));
+    let runs = root().join("data/machine-runs/tormach-770mx");
+    let cited = cycle_runs::cited_runs(&root(), &runs, &machine).unwrap_or_else(|e| panic!("{e}"));
     for c in &cited {
         assert!(
             c.record.starts_with("data/machine-runs/tormach-770mx/"),

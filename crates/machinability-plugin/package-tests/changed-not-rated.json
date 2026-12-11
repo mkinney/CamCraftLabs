@@ -1,0 +1,6 @@
+{
+  "entry": "changed",
+  "description": "The design-changed listener before any rating: nothing to mark as out of date.",
+  "params": {"design": null},
+  "expect": {"reply": {"result": {"rated": false}}}
+}

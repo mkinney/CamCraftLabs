@@ -59,18 +59,24 @@ fn bad_options_are_refused_cleanly() {
 #[test]
 fn options_reach_the_analysis() {
     let text = part("three_setups");
-    let six = answer(&text, "");
+    let six = answer(&text, "{\"directions\":\"6\"}");
     assert_eq!(six["analysis"]["setups"], 3);
-    // From +Z alone the side pockets are out of reach.
-    let top = answer(&text, "{\"directions\":\"3axis\"}");
-    assert_eq!(top["ok"], true);
-    let rules: Vec<&str> = top["analysis"]["report"]["findings"]
-        .as_array()
-        .expect("findings")
-        .iter()
-        .filter_map(|f| f["rule_id"].as_str())
-        .collect();
-    assert!(rules.contains(&"MACH-UNDERCUT"), "{rules:?}");
+    // The default is the top only (CamCraftLabs#261), as "top": the side pockets are out of reach.
+    for options in ["", "{}", "{\"directions\":\"top\"}"] {
+        let top = answer(&text, options);
+        assert_eq!(top["ok"], true);
+        assert_eq!(top["analysis"]["setups_text"], "1 setup: top", "{options}");
+        let rules: Vec<&str> = top["analysis"]["report"]["findings"]
+            .as_array()
+            .expect("findings")
+            .iter()
+            .filter_map(|f| f["rule_id"].as_str())
+            .collect();
+        assert!(rules.contains(&"MACH-UNDERCUT"), "{rules:?}");
+    }
+    // The page's 4-axis choice: the rotary reaches the front pocket.
+    let four = answer(&text, "{\"directions\":\"4axis-a\"}");
+    assert_eq!(four["analysis"]["setups_text"], "2 setups: top, front");
     // A stock block smaller than the part (60 x 40 x 30 mm).
     let small = answer(&text, "{\"stock\":[50,50,50],\"travel\":[500,400,300]}");
     let rules: Vec<&str> = small["analysis"]["report"]["findings"]
@@ -297,4 +303,24 @@ fn the_answer_carries_the_mesh_and_the_marks() {
             .iter()
             .all(|m| !m["faces"].as_array().expect("faces").is_empty())
     );
+}
+
+#[test]
+fn the_page_gets_the_machine_list() {
+    let v: Value =
+        serde_json::from_str(&machinability_web::machines_json()).expect("the list is JSON");
+    assert_eq!(v["ok"], true, "{v}");
+    let list = v["machines"].as_array().expect("machines");
+    let m = list
+        .iter()
+        .find(|m| m["id"] == "tormach-770mx")
+        .expect("the 770MX");
+    assert_eq!(m["travel_mm"], serde_json::json!([355.6, 190.5, 336.55]));
+    assert_eq!(m["maker"], "Tormach");
+    // The same list through the WebAssembly interface.
+    let n = abi::machines();
+    // SAFETY: output_ptr and n are the answer that machines has just set.
+    let out = unsafe { std::slice::from_raw_parts(abi::output_ptr(), n) };
+    let w: Value = serde_json::from_slice(out).expect("JSON");
+    assert_eq!(w, v);
 }

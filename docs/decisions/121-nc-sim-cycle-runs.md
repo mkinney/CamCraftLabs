@@ -48,6 +48,9 @@ one of two ways, and the test and the command check both:
   source must name an existing record that parses, is not `sample = true` and has a
   recorded cycle time, and the value must be `basis = "calibration"`; otherwise the
   test and the command stop with an error that names the value and the record. The
+  cited record must also sit in the runs folder being checked (for the 770MX,
+  `data/machine-runs/tormach-770mx/`): a value fitted to another machine's run is not
+  "the cited run" of this machine, so it is an error too (CamCraftLabs#178). The
   report lists each value and the run it came from.
 
 **Which records are air cuts (CamCraftLabs#178 done-means 1, "each air-cut record").**

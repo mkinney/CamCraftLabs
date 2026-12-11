@@ -3,13 +3,16 @@
 // the rules is put in the page with textContent only, never as HTML.
 
 import { load } from "./glue.js";
+import { createFindings } from "./findings.js";
+import { fixPicks } from "./list.js";
+import { createPicker } from "./machines.js";
 import { createView } from "./view.js";
 
 const $ = (id) => document.getElementById(id);
-const SEVERITY = { unsafe: "Unsafe", will_fail: "Cannot be made as designed", costly: "Costly", note: "Note" };
 
 let reader = null;
 let view = null;
+let list = null; // the findings list and its legend (findings.js)
 let current = null; // {name, bytes} of the last file
 let download = null; // the object URL of the last changed STEP
 
@@ -36,8 +39,15 @@ function triple(id, what) {
   return n;
 }
 
+// The --directions value of the CLI: 4-axis adds the rotary axis and the re-clamp of its ends.
+function directions() {
+  const d = $("directions").value;
+  if (d !== "4axis") return d;
+  return `4axis-${$("rotary").value}${$("reclamp").checked ? "-reclamp" : ""}`;
+}
+
 function options() {
-  const o = { directions: $("directions").value, tool_min_radius: Number($("radius").value), material: $("material").value };
+  const o = { directions: directions(), tool_min_radius: Number($("radius").value), material: $("material").value };
   const threads = $("threads").value.split("\n").map((x) => x.trim()).filter(Boolean);
   if (threads.length) o.threads = threads;
   const stock = triple("stock", "Stock size");
@@ -47,54 +57,46 @@ function options() {
   return o;
 }
 
-function renderFinding(f, mark, index, groupSize) {
-  const li = el("li", `finding ${f.severity}`);
-  li.tabIndex = 0;
-  const head = el("div", "head");
-  head.append(el("span", "sev", SEVERITY[f.severity] ?? f.severity), el("span", "rule", f.rule_id));
-  li.append(head, el("p", "what", f.what));
-  if (f.location?.detail) li.append(el("p", "where", `Where: ${f.location.detail}`));
-  li.append(el("p", "why", `Why it matters: ${f.why.text}`));
-  if (f.why.measured) li.append(el("p", "measure", `Measured ${f.why.measured}; limit ${f.why.limit ?? "-"}.`));
-  if (f.why.source?.document) li.append(el("p", "cite", `Source: ${f.why.source.document}.`));
-  for (const s of f.suggestions ?? []) li.append(el("p", "fix", `Fix: ${s.fix} (${s.trade_off})`));
-  if (f.no_safe_suggestion) li.append(el("p", "fix", `No safe fix: ${f.no_safe_suggestion}`));
-  const faces = mark?.faces ?? [];
-  if (faces.length === 0) li.append(el("p", "where", "This finding is about the whole part; it marks no face."));
-  if (f.rule_id === FIX_RULE) {
-    const fixes = el("p", "fixes");
-    const button = (text, pick) => {
-      const b = el("button", "", text);
-      b.type = "button";
-      b.addEventListener("click", (e) => {
-        e.stopPropagation();
-        applyFix(pick);
-      });
-      fixes.append(b);
-    };
-    button("Apply fix: round this corner", { findings: [index + 1] });
-    if (groupSize > 1) button(`Round all ${groupSize} corners like this`, { like: index + 1 });
-    li.append(fixes);
+// The "Apply fix" buttons of a card (CamCraftLabs#264), for the one rule that has a fix. `card` is
+// a card of list.js (one finding, or the places of a group); findings: all findings of the part.
+function fixButtons(card, findings) {
+  if (card.first.rule_id !== FIX_RULE) return null;
+  const fixes = el("p", "fixes");
+  for (const { text, pick } of fixPicks(card, findings, (a, b) => groupKey(a) === groupKey(b))) {
+    const b = el("button", "", text);
+    b.type = "button";
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      applyFix(pick);
+    });
+    fixes.append(b);
   }
-  const show = () => {
-    for (const other of document.querySelectorAll("#findings li.chosen")) other.classList.remove("chosen");
-    li.classList.add("chosen");
-    view?.highlight(faces.length ? faces : null);
-  };
-  li.addEventListener("click", show);
-  li.addEventListener("focus", show);
-  li.dataset.index = String(index);
+  return fixes;
+}
+
+// The analysis summary for a part with no findings (CamCraftLabs#261), the same text as the CLI;
+// its "see the notes below" links to the notes on what is not checked.
+const NOTES = "see the notes below.";
+function noFindings(summary) {
+  const li = el("li", "none");
+  if (!summary.endsWith(NOTES)) {
+    li.textContent = summary;
+    return li;
+  }
+  const link = el("a", "", NOTES.slice(0, -1));
+  link.href = "#notes";
+  li.append(summary.slice(0, -NOTES.length), link, ".");
   return li;
 }
 
-function showResult(r) {
+// opts: the options of the run; its travel and stock are drawn as boxes in the 3D view.
+function showResult(r, opts) {
   const a = r.analysis;
   $("score").hidden = false;
   $("score-value").textContent = `Score ${Math.round(a.score)} of 100`;
   $("verdict").textContent = `(${a.verdict})`;
-  const dirs = a.setup_directions.join(", ");
   $("setups").textContent =
-    `${a.setups} setup${a.setups === 1 ? "" : "s"}${dirs ? ` (from ${dirs})` : ""}. ` +
+    `${a.setups_text}. ` +
     `Part size ${a.bbox_size.map((x) => x.toFixed(1)).join(" x ")} mm. ` +
     `Read ${r.reader.faces} faces (${Object.entries(r.reader.kinds).map(([k, n]) => `${n} ${k}`).join(", ")}).` +
     (r.reader.mm_per_unit !== 1 ? ` The file is in ${r.reader.mm_per_unit === 25.4 ? "inches" : "metres"}; shown in mm.` : "");
@@ -102,21 +104,16 @@ function showResult(r) {
   body.replaceChildren();
   for (const d of a.deductions) {
     const tr = el("tr");
-    tr.append(el("td", "", d.rule_id), el("td", "", String(d.count)), el("td", "", d.points.toFixed(1)));
+    tr.append(el("td", "", d.rule_id), el("td", "", String(d.problems)), el("td", "", String(d.count)), el("td", "", d.points.toFixed(1)));
     body.append(tr);
   }
   $("deductions").hidden = a.deductions.length === 0;
-  const list = $("findings");
-  const groups = {};
-  for (const f of a.report.findings) groups[groupKey(f)] = (groups[groupKey(f)] ?? 0) + 1;
-  list.replaceChildren(...a.report.findings.map((f, i) => renderFinding(f, a.marks[i], i, groups[groupKey(f)])));
+  $("workspace").hidden = false;
+  view?.setPart(r.faces);
+  view?.setBoxes({ envelope: opts.travel ?? null, stock: opts.stock ?? null });
+  list.show(a.report.findings, a.marks, r.cards ?? [], noFindings(a.summary));
   $("fix").hidden = !a.report.findings.some((f) => f.rule_id === FIX_RULE);
   $("fix-radius").placeholder = `${(RADIUS_FACTOR * Number($("radius").value)).toFixed(2)} (default)`;
-  if (a.report.findings.length === 0) list.append(el("li", "none", "No findings. That is not a guarantee: see the notes below."));
-  if (view) {
-    $("view-section").hidden = false;
-    view.setPart(r.faces, a.report.findings, a.marks);
-  }
 }
 
 // Each run gets a number; a run that a newer file or click replaced does not show its result.
@@ -124,8 +121,8 @@ let runs = 0;
 
 function clearResult() {
   $("score").hidden = true;
-  $("view-section").hidden = true;
-  $("findings").replaceChildren();
+  $("workspace").hidden = true;
+  list.show([], []);
   $("fix").hidden = true;
   $("fix-result").hidden = true;
 }
@@ -154,9 +151,8 @@ async function run() {
     clearResult();
     return;
   }
-  const n = r.analysis.report.findings.length;
-  status.textContent = `${file.name}: ${n} finding${n === 1 ? "" : "s"} (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).`;
-  showResult(r);
+  status.textContent = `${file.name}: ${r.analysis.problems} (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).`;
+  showResult(r, opts);
   $("fix-result").hidden = true;
 }
 
@@ -200,7 +196,7 @@ async function applyFix(pick) {
   link.textContent = `Download changed STEP (${name})`;
   const grown = o.volume_after - o.volume_before;
   status.textContent =
-    `${name}: ${o.corners} corner${o.corners === 1 ? "" : "s"} rounded with R${o.radius}; ` +
+    `${name}: ${o.corners} corner${o.corners === 1 ? "" : "s"} rounded with R${Number(o.radius.toFixed(2))}; ` +
     `${o.gone.length} finding${o.gone.length === 1 ? "" : "s"} gone, ${r.analysis.report.findings.length} left.`;
   $("fix-summary").textContent =
     `Checked again: score ${Math.round(o.score_before)} -> ${Math.round(o.score_after)} (${o.verdict_after}). ` +
@@ -210,7 +206,7 @@ async function applyFix(pick) {
     for (const l of list) lines.push(el("li", head === "Gone" ? "gone" : "", `${head}: ${l.rule_id} ${l.what}`));
   }
   $("fix-lines").replaceChildren(...lines);
-  showResult(r);
+  showResult(r, request.options);
   $("fix-result").hidden = false;
 }
 
@@ -242,12 +238,26 @@ async function useFile(file, how) {
 
 async function start() {
   try {
-    view = createView($("view"));
+    view = createView($("view"), {
+      labels: $("box-labels"),
+      toolbar: $("view-buttons"),
+      envelope: $("show-envelope"),
+      stock: $("show-stock"),
+    });
   } catch {
     view = null;
   }
+  // Without WebGL the list and its filters still work; only the canvas is gone.
+  if (!view) $("view").hidden = true;
+  list = createFindings({ list: $("findings"), legend: $("legend"), all: $("all"), clear: $("clear"), pane: $("pane") }, view, fixButtons);
   try {
     reader = await load(await fetch("machinability_web.wasm"));
+    const m = reader.machines();
+    if (m.ok) {
+      createPicker({ find: $("machine-find"), maker: $("maker"), machine: $("machine"), info: $("machine-info"), travel: $("travel") }, m.machines);
+    } else {
+      $("machine-info").textContent = `The machine list did not load: ${m.error}`;
+    }
     $("status").textContent = view
       ? "Ready. Drop a STEP file or choose one."
       : "Ready. Drop a STEP file or choose one. This browser has no WebGL, so the 3D view is off.";
@@ -263,6 +273,12 @@ $("file").addEventListener("change", (e) => {
   useFile(file, "Choose");
 });
 $("again").addEventListener("click", run);
+// The rotary axis and re-clamp settings apply to the 4-axis choice only (CamCraftLabs#261).
+const showRotary = () => {
+  $("rotary-settings").hidden = $("directions").value !== "4axis";
+};
+$("directions").addEventListener("change", showRotary);
+showRotary();
 
 // Drag and drop on the whole page (CamCraftLabs#260). The window takes every drag that carries
 // files, so a file dropped anywhere is checked and the browser does not open it. "dragenter" and

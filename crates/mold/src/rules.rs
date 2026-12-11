@@ -35,6 +35,10 @@ pub struct Rule {
     #[serde(default)]
     pub open: Vec<String>,
     pub suggestions: Vec<RuleSuggestion>,
+    /// The numbers that the part check (CamCraftLabs#232) reads, by key. Only the rules that
+    /// the part check runs have them.
+    #[serde(default)]
+    pub limits: BTreeMap<String, f64>,
 }
 
 /// A source that the value tables point to by id.
@@ -142,6 +146,26 @@ impl Rule {
             .collect::<Vec<_>>()
             .join("; ")
     }
+
+    /// The printed page as a number, when the rule cites one checked source with one page
+    /// (as `machinability::rules::Rule::page`); otherwise the pages are in `document()`.
+    pub fn page(&self) -> Option<u32> {
+        match (self.source_checked, self.pages.as_slice()) {
+            (true, [one]) if self.sources().len() == 1 => one.trim().parse().ok(),
+            _ => None,
+        }
+    }
+}
+
+impl Rules {
+    /// A number of a rule's `limits`; an error names the rule and the key.
+    pub fn limit(&self, rule: &str, key: &str) -> Result<f64, String> {
+        self.rules
+            .get(rule)
+            .and_then(|r| r.limits.get(key))
+            .copied()
+            .ok_or(format!("mold rules.json: {rule} has no limit '{key}'"))
+    }
 }
 
 pub fn parse_rules(json: &str) -> Result<Rules, String> {
@@ -214,6 +238,12 @@ pub fn check_sources(rules: &Rules) -> Vec<String> {
             if !rules.open_questions.contains_key(q) {
                 out.push(format!("{id}: unknown open question {q}"));
             }
+        }
+        if r.limits.values().any(|v| !v.is_finite() || *v <= 0.0) {
+            out.push(format!("{id}: a limit that is not a number above 0"));
+        }
+        if !r.limits.is_empty() && r.suggestions.is_empty() {
+            out.push(format!("{id}: a rule of the part check has no suggestion"));
         }
         if r.source.trim().is_empty() {
             out.push(format!("{id}: no source"));

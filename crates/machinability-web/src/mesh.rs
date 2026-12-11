@@ -276,7 +276,7 @@ pub fn mesh_face(
                       p: V,
                       q: (f64, f64)| {
         let h = cdt
-            .insert(Point2::new(s.0, s.1))
+            .insert(Point2::new(snap(s.0), snap(s.1)))
             .map_err(|e| format!("triangulation: {e:?}"))?;
         if h.index() == points.len() {
             points.push((p, q));
@@ -356,6 +356,14 @@ fn surface_area(chart: &dyn Chart, a: (f64, f64), b: (f64, f64), c: (f64, f64)) 
         sum += chart.area_element(m.0, m.1)?;
     }
     Some(uv_area * sum / 3.0)
+}
+
+/// A (u, v) value for the triangulation: rounding noise near 0 (a SolidCraft STEP file can put a
+/// cylinder's edge at v = 1e-41 mm, pressed to 1e-44 by the layout) is 0, because spade refuses a
+/// coordinate that is not 0 but smaller than its `MIN_ALLOWED_VALUE` (about 1.8e-43) with
+/// `TooSmall`. 1e-20 mm is far below any length that matters.
+pub fn snap(x: f64) -> f64 {
+    if x.abs() < 1e-20 { 0.0 } else { x }
 }
 
 fn unwrap(x: f64, near: f64, period: Option<f64>) -> f64 {
