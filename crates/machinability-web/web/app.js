@@ -376,6 +376,15 @@ $("example").addEventListener("click", async () => {
   await run();
 });
 
+// The demo part of CamCraftLabs#267: one design with every kind of finding, loaded as the
+// SolidCraft design it is (the page makes it into STEP with the design reader, as a drop does).
+$("example-demo").addEventListener("click", async () => {
+  const mine = ++picks;
+  const bytes = new Uint8Array(await (await fetch("machinability_demo.sc", { cache: "no-cache" })).arrayBuffer());
+  if (mine !== picks) return;
+  await useFile(new File([bytes], "machinability_demo.sc"), "Load");
+});
+
 $("fix-all").addEventListener("click", () => applyFix({}));
 
 start();

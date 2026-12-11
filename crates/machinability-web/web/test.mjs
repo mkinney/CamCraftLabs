@@ -180,6 +180,21 @@ test("the example part of the page is a test part", async () => {
   assert.deepEqual(ids, Array(10).fill("MACH-UNDERCUT"));
 });
 
+// The demo part of CamCraftLabs#267 is the page's second example button: the bundled design is the
+// test part of expected.json, the design reader makes it into STEP, and it gives the findings of
+// the CLI on the stored output and of expected.json (the six sides, as in the design tests above).
+test("the demo part of the page is the #267 test part", async () => {
+  const step = await designs.toStep(await readFile(join(dir, "machinability_demo.sc")));
+  assert.equal(step.ok, true, step.error);
+  const r = await reader.analyze("machinability_demo.sc", step.step, { directions: "6" });
+  assert.equal(r.ok, true, r.error);
+  const out = execFileSync(cli, ["analyze", join(STORED, "machinability_demo.brep.json"), "--format", "json", "--directions", "6"], { encoding: "utf8" });
+  assert.deepEqual(summary(r.analysis), summary(JSON.parse(out)));
+  const got = {};
+  for (const f of r.analysis.report.findings) got[f.rule_id] = (got[f.rule_id] ?? 0) + 1;
+  assert.deepEqual(got, EXPECTED["machinability_demo"].rules, "machinability_demo: the findings of expected.json");
+});
+
 // CamCraftLabs#261: the tool direction list, its order and default, the help line, and the
 // 4-axis choice giving the CLI's answer.
 test("the tool directions default to the top only, and the 4-axis choice matches the CLI", async () => {

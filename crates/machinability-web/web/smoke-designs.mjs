@@ -43,6 +43,15 @@ export async function checkDesigns({ evaluate, dropInPage, until, shown, rulesOf
   const r = await shown();
   assert.deepEqual(r.rules, rulesOf("three_setups"), `${six}: the findings of expected.json`);
   out.push(`${six} with the six sides: ${r.rules.length} findings as expected.json`);
+  // The demo part of CamCraftLabs#267: the page's second example button loads the bundled design
+  // and gives the findings of expected.json (the six sides are still on).
+  await evaluate(`document.getElementById("example-demo").click()`);
+  const demo = await until((x) => x.startsWith("machinability_demo.sc: ") || x.startsWith("Cannot "), "the demo example button", 240_000);
+  assert.match(demo, /^machinability_demo\.sc: (no findings|\d+ problems? in \d+ places?) /, "the demo example button");
+  const rd = await shown();
+  assert.ok(rd.scoreShown && rd.again, "machinability_demo.sc: score shown, \"check again\" on");
+  assert.deepEqual(rd.rules, rulesOf("machinability_demo"), "machinability_demo.sc: the findings of expected.json");
+  out.push(`the demo example button: ${demo.split(" (")[0].slice("machinability_demo.sc: ".length)}`);
   assert.equal(await setDirections(evaluate, "top"), "top");
   // A file named .sc that is not a design gets SolidCraft's error and clears the result.
   await drop("body", "broken.sc", Buffer.from("not a design"));
