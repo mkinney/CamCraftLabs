@@ -1,5 +1,6 @@
 //! The picture and the page for every test part: one numbered dot for each finding, marked faces
-//! coloured by severity, every view works, and the page lists every finding with its citation.
+//! coloured by severity, every view works, and the page lists every problem with its citation
+//! and every place of a repeated problem (CamCraftLabs#263).
 
 mod common;
 
@@ -26,10 +27,22 @@ fn every_part_has_a_dot_for_each_finding_and_a_page_that_lists_them() {
             assert!(s.contains("<polygon"), "{name} {v}: surface drawn");
         }
         let p = page::html(&b, &a);
+        // One card for each problem (group), with a place line for each finding of a larger group.
         assert_eq!(
             p.matches(r#"<li class="f "#).count(),
-            n,
-            "{name}: findings in the page"
+            a.groups.len(),
+            "{name}: problems in the page"
+        );
+        let listed: usize = a
+            .groups
+            .iter()
+            .filter(|g| g.count > 1)
+            .map(|g| g.count)
+            .sum();
+        assert_eq!(
+            p.matches(r#"<li class="p">"#).count(),
+            listed,
+            "{name}: places"
         );
         for f in &a.report.findings {
             assert!(p.contains(&esc(&f.rule_id)), "{name}: {}", f.rule_id);

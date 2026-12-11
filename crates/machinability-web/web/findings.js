@@ -3,7 +3,7 @@
 // face colours. Choosing a card marks its faces in yellow; choosing it again, or Clear, drops the
 // mark. Up and down move between the shown cards. Text is put in the page with textContent only.
 
-import { KINDS, buildCards, counts, faceKinds, step } from "./list.js";
+import { KINDS, buildCards, cardWhat, counts, faceKinds, placeText, step } from "./list.js";
 
 export const SEVERITY = { unsafe: "Unsafe", will_fail: "Cannot be made as designed", costly: "Costly", note: "Note" };
 const LEGEND = { unsafe: "unsafe", will_fail: "cannot be made as designed", costly: "costly", note: "note" };
@@ -75,19 +75,23 @@ function picture(className, svg, alt) {
   return pic;
 }
 
-// The text of a card, from its first finding (a group shares its rule, reason, source and fixes),
+// The text of a card, from its first finding (a group shares its rule, reason, source and fixes;
+// it says its title and its count, not the place of its first finding),
 // in the order of CamCraftLabs#269: the title in bold, the close-up of the part and the sketch of
 // the rule, Where, Measured, Why it matters, the fixes with their trade-offs, the sources last.
 // look: the analysis's card of the first finding ({title, rest, sources, closeup, sketch}) or
 // undefined; select(): chooses this card in the 3D view.
 function cardBody(li, card, look, select) {
   const f = card.first;
+  const n = card.places.length;
   const head = el("div", "head");
   head.append(el("span", "sev", SEVERITY[card.kind] ?? card.kind), el("span", "rule", f.rule_id));
-  if (card.places.length > 1) head.append(el("span", "count", `${card.places.length} places`));
+  if (n > 1) head.append(el("span", "count", `${n} places`));
   const what = el("p", "what title");
-  what.append(el("strong", "", look?.title ?? f.what));
-  if (look?.rest) what.append(`: ${look.rest}`);
+  // A group (CamCraftLabs#263): "<title>: <n> places", as cardWhat says it.
+  const rest = n > 1 ? `${n} places` : look?.rest;
+  what.append(el("strong", "", look?.title ?? (n > 1 ? cardWhat(card) : f.what)));
+  if (look && rest) what.append(`: ${rest}`);
   li.append(head, what);
   const pics = el("div", "pics");
   if (look?.closeup) {
@@ -107,7 +111,7 @@ function cardBody(li, card, look, select) {
   const sketch = look?.sketch ? picture("sketch", look.sketch, `Sketch of the problem (${look.title})`) : null;
   if (sketch) pics.append(sketch);
   if (pics.childElementCount) li.append(pics);
-  if (card.places.length === 1 && f.location?.detail) li.append(labelled("where", "Where", f.location.detail));
+  if (n === 1 && f.location?.detail) li.append(labelled("where", "Where", f.location.detail));
   if (f.why.measured) li.append(labelled("measure", "Measured", `${f.why.measured}; limit ${f.why.limit ?? "-"}`));
   li.append(labelled("why", "Why it matters", f.why.text));
   const fixes = el("div", "fix-list");
@@ -217,6 +221,7 @@ export function createFindings(ui, view, extra = () => null) {
     const li = el("li", `finding ${card.kind}`);
     li.tabIndex = 0;
     li.dataset.kind = card.kind;
+    li.dataset.places = String(card.places.length);
     cardBody(li, card, looks[card.places[0]?.index], () => choose(i, { keep: true }));
     if (card.places.length > 1) {
       // The places of a group, collapsed: each one marks its own faces.
@@ -224,7 +229,8 @@ export function createFindings(ui, view, extra = () => null) {
       det.append(el("summary", "", `The ${card.places.length} places`));
       const ol = el("ol");
       for (const place of card.places) {
-        const b = el("button", "place", findings[place.index]?.location?.detail || `Place ${place.index + 1}`);
+        const f = findings[place.index];
+        const b = el("button", "place", (f && placeText(f)) || `Place ${place.index + 1}`);
         b.type = "button";
         b.addEventListener("click", (e) => {
           e.stopPropagation();

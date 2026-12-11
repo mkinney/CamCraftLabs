@@ -64,6 +64,12 @@ function expectedRules(expected, part) {
     .sort();
 }
 
+// The rule of each place shown, sorted: a card of a repeated problem (CamCraftLabs#263) counts once
+// for each of its places. Run in the page.
+const PLACES_IN_PAGE = `[...document.querySelectorAll("#findings > li")]
+  .flatMap((li) => Array(Number(li.dataset.places) || 0).fill(li.querySelector(".rule")?.textContent))
+  .sort()`;
+
 function args(argv) {
   const out = { dir: null, chrome: process.env.CHROME_PATH ?? null, shot: null };
   for (let i = 0; i < argv.length; i += 1) {
@@ -118,13 +124,16 @@ async function main() {
 
     await evaluate(`document.getElementById("example").click()`);
     const done = await until((s) => /^example\.step: /.test(s) || s.startsWith("Cannot check"), "the example part");
-    assert.match(done, /^example\.step: 10 findings /);
+    // The 10 undercut findings; equal ones are one card (CamCraftLabs#263).
+    const example = done.match(/^example\.step: (\d+) problems? in 10 places /);
+    assert.ok(example, done);
     const page = await evaluate(`(() => {
       const c = document.getElementById("view");
       return {
         score: document.getElementById("score-value").textContent,
         setups: document.getElementById("setups").textContent,
         findings: [...document.querySelectorAll("#findings > li")].map((li) => li.querySelector(".rule")?.textContent),
+        places: [...document.querySelectorAll("#findings > li")].reduce((n, li) => n + Number(li.dataset.places), 0),
         viewShown: !document.getElementById("workspace").hidden && !c.hidden,
         triangles: Number(c.dataset.triangles), glError: Number(c.dataset.glError),
       };
@@ -143,7 +152,8 @@ async function main() {
       return { ...before, rotaryShownFor4axis: after };
     })()`);
     assert.deepEqual(choice, { value: "top", rotaryHidden: true, rotaryShownFor4axis: true });
-    assert.deepEqual(page.findings, Array(10).fill("MACH-UNDERCUT"));
+    assert.deepEqual(page.findings, Array(Number(example[1])).fill("MACH-UNDERCUT"));
+    assert.equal(page.places, 10);
     assert.ok(page.viewShown && page.triangles > 100, `the 3D view drew the part: ${JSON.stringify(page)}`);
     assert.equal(page.glError, 0, "no WebGL error");
 
@@ -157,6 +167,9 @@ async function main() {
       const sources = li.querySelector("details.sources");
       const weight = (e) => Number(getComputedStyle(e).fontWeight);
       return {
+        places: Number(li.dataset.places),
+        placesBeforeSources: Boolean(li.querySelector(":scope > details.places")?.compareDocumentPosition(sources) & Node.DOCUMENT_POSITION_FOLLOWING),
+        what: li.querySelector(".title")?.textContent ?? "",
         title: li.querySelector(".title strong")?.textContent ?? "",
         titleWeight: weight(li.querySelector(".title strong")),
         labels: [...li.querySelectorAll("p > strong, summary > strong")].map((s) => s.textContent),
@@ -175,7 +188,15 @@ async function main() {
     })()`);
     assert.equal(card.title, "Face that the tool cannot reach");
     assert.ok(card.titleWeight >= 600, `bold title: ${JSON.stringify(card)}`);
-    for (const l of ["Where:", "Why it matters:", "Fix:", "Sources"]) assert.ok(card.labels.includes(l), `label ${l}: ${card.labels}`);
+    for (const l of ["Why it matters:", "Fix:", "Sources"]) assert.ok(card.labels.includes(l), `label ${l}: ${card.labels}`);
+    // A card of one place has its Where; a problem in several places (CamCraftLabs#263) has no
+    // single Where: its title says the count, and its places come before the sources.
+    if (card.places === 1) assert.ok(card.labels.includes("Where:"), `label Where:: ${card.labels}`);
+    else {
+      assert.ok(!card.labels.includes("Where:"), `no single Where on a group: ${card.labels}`);
+      assert.equal(card.what, `${card.title}: ${card.places} places`);
+      assert.ok(card.placesBeforeSources, "the places come before the sources");
+    }
     assert.ok(card.labelWeights.every((w) => w >= 600), `bold labels: ${card.labelWeights}`);
     assert.ok(card.textWeights.length > 0 && card.textWeights.every((w) => w < 600), `normal text: ${card.textWeights}`);
     assert.ok(card.fixItems > 0 && card.trades === card.fixItems, "each fix has its trade-off under it");
@@ -194,7 +215,8 @@ async function main() {
     // Clicking the close-up selects its finding in the 3D view.
     const viaPicture = await evaluate(`(() => {
       const lis = document.querySelectorAll("#findings > li");
-      lis[1].click();
+      // Choose another card first; with one card (equal places are one card), drop the mark.
+      (lis[1] ?? document.getElementById("clear")).click();
       const before = lis[0].classList.contains("chosen");
       lis[0].querySelector("svg.closeup").dispatchEvent(new MouseEvent("click", { bubbles: true }));
       const out = { before, after: lis[0].classList.contains("chosen"), selected: Number(document.getElementById("view").dataset.selected) };
@@ -206,7 +228,8 @@ async function main() {
     // Choosing the finding marks its faces in the view.
     const selected = await evaluate(`(() => { document.querySelector("#findings > li").click(); return Number(document.getElementById("view").dataset.selected); })()`);
     assert.ok(selected > 0, "the finding marks faces in the view");
-    await checkList(evaluate);
+    // The list checks walk however many cards the grouping leaves (CamCraftLabs#263).
+    assert.equal(await checkList(evaluate), Number(example[1]), "the list checks walked every card");
     const heights = await checkLayout(api, evaluate);
 
     // Drag and drop anywhere on the page (CamCraftLabs#260): two different parts, each dropped on
@@ -216,7 +239,7 @@ async function main() {
     const shown = () =>
       evaluate(`({
         status: document.getElementById("status").textContent,
-        rules: [...document.querySelectorAll("#findings li .rule")].map((x) => x.textContent).sort(),
+        rules: ${PLACES_IN_PAGE},
         scoreShown: !document.getElementById("score").hidden,
         again: !document.getElementById("again").disabled,
       })`);
@@ -233,7 +256,7 @@ async function main() {
       assert.deepEqual(step, { enter: true, over: true, litWhileOver: true, dropTaken: true, litAfterDrop: false }, `${where}: the page takes the drag and the drop`);
       const want = expectedRules(expected, part);
       const s = await until((x) => x.startsWith(`${name}: `) || x.startsWith("Cannot check"), where);
-      assert.match(s, new RegExp(`^${name.replace(".", "\\.")}: ${want.length} findings? `), where);
+      assert.match(s, new RegExp(`^${name.replace(".", "\\.")}: \\d+ problems? in ${want.length} places? `), where);
       const r = await shown();
       assert.deepEqual(r.rules, want, `${where}: the findings of ${part}`);
       assert.ok(r.scoreShown && r.again, `${where}: score shown, "check again" on`);
@@ -265,6 +288,30 @@ async function main() {
       assert.equal(await evaluate(`document.getElementById("file").value`), "", `choose ${round}: the input is emptied`);
     }
 
+    // The slot plate (CamCraftLabs#263), chosen in the file input as a person would: its 72 sharp
+    // corners are one card with a collapsed list of places; the card marks all their faces, one
+    // place marks its two. The six sides, as in expected.json: from the top only (the default since
+    // CamCraftLabs#261) the thin wall is not found.
+    const pickDirections = (v) =>
+      evaluate(`(() => { const d = document.getElementById("directions"); d.value = ${JSON.stringify(v)}; d.dispatchEvent(new Event("change")); return d.value; })()`);
+    assert.equal(await pickDirections("6"), "6");
+    await api.send("DOM.setFileInputFiles", { nodeId, files: [join(DATA, "parts", "slot_plate.step")] });
+    const plate = await until((s) => /^slot_plate\.step: /.test(s) || s.startsWith("Cannot check"), "the slot plate");
+    assert.match(plate, /^slot_plate\.step: 2 problems in 73 places /);
+    const cards = await evaluate(`[...document.querySelectorAll("#findings > li")].map((li) => ({
+      rule: li.querySelector(".rule")?.textContent, places: Number(li.dataset.places),
+      open: li.querySelector("details.places")?.open ?? null, items: li.querySelectorAll(".place").length,
+    }))`);
+    assert.deepEqual(cards, [
+      { rule: "MACH-SHARP-CORNER", places: 72, open: false, items: 72 },
+      { rule: "MACH-THIN-WALL", places: 1, open: null, items: 0 },
+    ]);
+    const groupFaces = await evaluate(`(() => { document.querySelector("#findings > li").click(); return Number(document.getElementById("view").dataset.selected); })()`);
+    assert.equal(groupFaces, 72, "the card of the corners marks the walls of all 18 slots");
+    const placeFaces = await evaluate(`(() => { document.querySelector("#findings .place").click(); return Number(document.getElementById("view").dataset.selected); })()`);
+    assert.equal(placeFaces, 2, "one place marks the two faces of its corner");
+    assert.equal(await pickDirections("top"), "top");
+
     if (a.shot) {
       await evaluate(`document.getElementById("view").scrollIntoView()`);
       await sleep(300);
@@ -279,8 +326,11 @@ async function main() {
     const offered = await evaluate(`(() => ({
       fixShown: !document.getElementById("fix").hidden,
       buttons: document.querySelectorAll("#findings .fixes button").length,
+      cards: [...document.querySelectorAll("#findings > li")].map((li) => Number(li.dataset.places)),
     }))()`);
-    assert.ok(offered.fixShown && offered.buttons >= 4, `Apply fix is offered: ${JSON.stringify(offered)}`);
+    // The 4 equal corners are one card (CamCraftLabs#263) whose button fixes all of them.
+    assert.ok(offered.fixShown && offered.buttons >= 1, `Apply fix is offered: ${JSON.stringify(offered)}`);
+    assert.deepEqual(offered.cards, [4], `the 4 corners are one card: ${JSON.stringify(offered)}`);
     await evaluate(`document.getElementById("fix-all").click()`);
     const fixed = await until((s) => /^sharp_corner-fixed\.step: /.test(s) || s.startsWith("Cannot apply"), "Apply fix");
     // The default radius is 1.3 x the 3 mm default tool radius (CamCraftLabs#261), shown as R3.9
@@ -306,6 +356,7 @@ async function main() {
     console.log(`browser: headless; ${done}; ${page.score}; ${page.setups.split(".")[0]}; view: ${page.triangles} triangles, ${selected} face(s) marked by the first finding`);
     console.log(`list: filters, Clear and up/down pass; view height ${heights.wide} px beside the list (1280x800), ${heights.narrow} px on top (390x800)`);
     console.log(`drops (target part: findings): ${drops.join("; ")}; not-STEP drop: message; same file chosen twice: checked twice`);
+    console.log(`browser: headless; ${plate}; the corner card marks ${groupFaces} faces, one place ${placeFaces}`);
     console.log(`Apply fix: ${fixed} ${after.score}; download ${after.download}`);
     console.log(boxes);
     console.log("smoke test passed");
