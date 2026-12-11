@@ -89,16 +89,6 @@ Coming: thread and hole data taken from the design instead of typed in.
 <option value="none">None (dry)</option>
 </select>
 <p id="coolant-help" class="hint">Stainless steel, titanium and nickel alloys want flood coolant; aluminium wants at least mist; plastics want an air blast. With less, the part gets a finding that lists its deep holes and pockets, where the chips must be carried out. A picked machine fills this when its data names its coolant.</p>
-<label for="finish">Required surface finish, Ra (for the whole part: a STEP file carries no finish callouts)</label>
-<select id="finish" aria-describedby="finish-help">
-<option value="6.3">Ra 6.3 µm (250 µin): rough cut: tool marks easy to see and to feel</option>
-<option value="standard" selected>Ra 3.2 µm (125 µin), standard (default): standard machined finish (drilled, turned, milled): marks visible, fairly rough to the touch, a fingernail drawn across it leaves a trail</option>
-<option value="1.6">Ra 1.6 µm (63 µin): better machined finish: faint marks, made like the standard one with one extra cut</option>
-<option value="0.8">Ra 0.8 µm (32 µin): quality finish: marks barely visible, the smoothest finish a fingernail still catches on</option>
-<option value="0.4">Ra 0.4 µm (16 µin): precision finish: smooth to a fingernail, made with abrasive work after machining</option>
-<option value="0.2">Ra 0.2 µm (8 µin): high-precision finish: very smooth, needs a second abrasive process; it may look shiny, but shine is not a measure of Ra</option>
-</select>
-<p id="finish-help" class="hint">Ra is the average height of the surface's peaks and valleys above and below its centre line, in micrometres (µm) or microinches (µin; 1 µin = 0.0254 µm); smaller is smoother. A finish callout is a maximum: any smoother surface is accepted. Typical use: 6.3: clearance faces that touch nothing, chased threads. 3.2: the usual drawing default; most machined faces: brackets, pads, bases, housing fits, faces for soft gaskets. 1.6: gasket faces, datum faces for tolerances under 0.025 mm, keys and keyways, cams. 0.8: slideways, general journal bearings, push fits, sliding faces of mating parts. 0.4: pistons, bores for O-rings, precision journal bearings, hydraulic cylinder walls, plastic mould faces. 0.2: crankpins, valve seats, seats of rolling bearings, rolled threads. Finer than 3.2 costs more (MACH-FINISH): a finishing pass and wipers at 1.6, slower feeds and more passes at 0.8, and a second process (honing, roller burnishing, grinding, lapping or polishing, as fits the material and the face) at 0.4 and 0.2. Sources: Fitzpatrick, Machining and CNC Technology (3rd ed.), p. 210; Bralla, Design for Manufacturability Handbook (2nd ed.), Table 1.4.2, p. 1.28; Machinery's Handbook (29th ed.), pp. 737, 743, 746.</p>
 <label for="radius">Smallest tool radius (mm)</label>
 <input id="radius" type="number" min="0.05" max="100" step="0.01" value="3" list="radius-tools" aria-describedby="radius-help">
 <datalist id="radius-tools">
