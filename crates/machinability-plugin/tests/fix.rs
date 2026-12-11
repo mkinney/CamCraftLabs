@@ -152,7 +152,13 @@ fn after_the_fix_no_sharp_corner_is_left_on_sharp_corner() {
     assert_eq!(v["kept_count"], 0);
     assert_eq!(v["new_count"], 0);
     assert!(v["score_after"].as_f64() > v["score_before"].as_f64());
-    assert!(v["status"].as_str().unwrap().contains("Undo takes it back"));
+    let status = v["status"].as_str().unwrap();
+    assert!(status.starts_with("Rounded 4 corners with R"), "{status}");
+    assert!(
+        status.contains(" Score ") && status.contains(" → "),
+        "{status}"
+    );
+    assert!(status.ends_with("Undo to go back."), "{status}");
 }
 
 #[test]

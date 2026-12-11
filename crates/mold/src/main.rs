@@ -12,7 +12,9 @@ const USAGE: &str = "usage:
       Checks the part for injection molding along the pull (default +z) with a flat parting
       plane (default: at the lowest point of the part). --draft-script writes the offered draft
       as a SolidCraft command script of solid.draft steps.
-  mold mcp      MCP server on stdin and stdout (tool check_part)
+             [--process gravity-permanent|zamak-gravity|gravity-sand|gravity-plaster --material METAL]
+      With --process the part is checked for gravity casting in that metal (the CAST-* rules).
+  mold mcp     MCP server on stdin and stdout (tool check_part)
   mold make     see below
   mold render   see below
 ";
@@ -28,8 +30,24 @@ fn run(args: &[String]) -> Result<(), String> {
         Some("check") => {
             let mut s = Settings::default();
             let (mut file, mut format, mut script) = (None, None, None);
+            let (mut process, mut material) = (None, None);
             let mut it = args[1..].iter();
             while let Some(a) = it.next() {
+                let mut val =
+                    |name: &str| it.next().cloned().ok_or(format!("{name} needs a value"));
+                // --material and --process are read here, not in `check_option`: a metal is
+                // checked against the process row by `process_and_material` below.
+                match a.as_str() {
+                    "--material" => {
+                        material = Some(val("--material")?);
+                        continue;
+                    }
+                    "--process" => {
+                        process = Some(val("--process")?);
+                        continue;
+                    }
+                    _ => {}
+                }
                 if check_option(a, &mut it, &mut s)? {
                     continue;
                 }
@@ -42,6 +60,10 @@ fn run(args: &[String]) -> Result<(), String> {
                     other => return Err(format!("unknown argument {other}\n{USAGE}")),
                 }
             }
+            let (p, m) =
+                mold::settings::process_and_material(process.as_deref(), material.as_deref())?;
+            s.process = p;
+            s.material = m;
             let file = file.ok_or(USAGE)?;
             let c = check_file(&file, &s)?;
             if let Some(path) = script {

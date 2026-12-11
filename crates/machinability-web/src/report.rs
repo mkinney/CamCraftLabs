@@ -3,7 +3,7 @@
 
 use crate::step;
 use machinability::Settings;
-use machinability::settings::parse_directions;
+use machinability::settings::{length, parse_directions};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -22,8 +22,14 @@ pub struct Options {
     pub travel: Option<[f64; 3]>,
     /// The CLI's `--material`, an id of materials.json.
     pub material: Option<String>,
+    /// The CLI's `--coolant`: `flood` (default), `mist`, `air` or `none` (CamCraftLabs#290).
+    pub coolant: Option<String>,
     /// The CLI's `--thread`, one `SPEC:DEPTH[:HOLE_DEPTH]` each.
     pub threads: Option<Vec<String>>,
+    /// The CLI's `--workholding-height`, in mm (Z room of MACH-NEAR-TRAVEL).
+    pub workholding_height: Option<f64>,
+    /// The CLI's `--tool-length`, in mm (Z room of MACH-NEAR-TRAVEL).
+    pub tool_length: Option<f64>,
 }
 
 fn size(what: &str, v: Option<[f64; 3]>) -> Result<Option<[f64; 3]>, String> {
@@ -58,9 +64,18 @@ pub fn settings(options: &str) -> Result<Settings, String> {
     }
     s.stock = size("stock", o.stock)?;
     s.travel = size("machine travel", o.travel)?;
+    if let Some(x) = o.workholding_height {
+        s.workholding_height = Some(length("vise or fixture height", x)?);
+    }
+    if let Some(x) = o.tool_length {
+        s.tool_length = Some(length("tool length", x)?);
+    }
     if let Some(m) = o.material.filter(|m| !m.trim().is_empty()) {
         machinability::material::lookup(&m)?;
         s.material = m;
+    }
+    if let Some(c) = o.coolant.filter(|c| !c.trim().is_empty()) {
+        s.coolant = machinability::coolant::parse(&c)?;
     }
     for t in o.threads.unwrap_or_default() {
         if !t.trim().is_empty() {

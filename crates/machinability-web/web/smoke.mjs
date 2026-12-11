@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { startServer } from "../../nclint-web/web/smoke-server.mjs";
 import { close, connect, findChrome, launch, sleep } from "./chrome.mjs";
 import { checkBoxes } from "./smoke-boxes.mjs";
+import { checkDesigns } from "./smoke-designs.mjs";
 import { checkLayout, checkList } from "./smoke-list.mjs";
 // Test parts of the repository for the drop and choose tests (CamCraftLabs#260).
 const DATA = resolve(dirname(fileURLToPath(import.meta.url)), "../../../data/machinability");
@@ -88,10 +89,8 @@ async function main() {
   let browser = null;
   let ws = null;
   const errors = [];
-  const watchdog = setTimeout(() => {
-    console.error("smoke test timed out");
-    process.exit(1);
-  }, 150_000);
+  // Minutes: the first design fetches and compiles the large design reader (CamCraftLabs#255).
+  const watchdog = setTimeout(() => (console.error("smoke test timed out"), process.exit(1)), 420_000);
   try {
     browser = await launch(chrome);
     const conn = await connect(browser);
@@ -110,17 +109,17 @@ async function main() {
       return r?.result?.value ?? null;
     };
     const status = () => evaluate(`document.getElementById("status")?.textContent ?? ""`);
-    const until = async (test, what) => {
-      for (const deadline = Date.now() + 60_000; Date.now() < deadline; await sleep(100)) {
+    const until = async (test, what, ms = 60_000) => {
+      for (const deadline = Date.now() + ms; Date.now() < deadline; await sleep(100)) {
         const s = await status();
         if (s && test(s)) return s;
       }
-      throw new Error(`${what}: no result in 60 s (status: ${await status()})`);
+      throw new Error(`${what}: no result in ${ms / 1000} s (status: ${await status()})`);
     };
 
     await api.send("Page.navigate", { url });
     const ready = await until((s) => s.startsWith("Ready") || s.startsWith("The reader did not load"), "loading");
-    assert.match(ready, /^Ready\. Drop a STEP file or choose one\.$/, "the reader loads and WebGL is on");
+    assert.match(ready, /^Ready\. Drop a STEP file or a SolidCraft design, or choose one\.$/, "the reader loads and WebGL is on");
 
     await evaluate(`document.getElementById("example").click()`);
     const done = await until((s) => /^example\.step: /.test(s) || s.startsWith("Cannot check"), "the example part");
@@ -267,11 +266,14 @@ async function main() {
     const leave = await evaluate(LEAVE_IN_PAGE);
     assert.deepEqual(leave, { overChild: true, afterLeave: false }, "the page highlight while a file is dragged");
 
+    // SolidCraft designs dropped as they are (CamCraftLabs#255): smoke-designs.mjs.
+    const scDrops = await checkDesigns({ evaluate, dropInPage: DROP_IN_PAGE, until, shown, rulesOf: (part) => expectedRules(expected, part) });
+
     // A dropped file that is not STEP gets a clear message and clears the old result.
     const txt = await evaluate(`(${DROP_IN_PAGE})("body", "notes.txt", ${JSON.stringify(Buffer.from("not a part").toString("base64"))})`);
     assert.equal(txt.dropTaken, true, "a non-STEP drop is taken, not opened by the browser");
     const notStep = await shown();
-    assert.equal(notStep.status, "notes.txt is not a STEP file. Drop a file that ends in .step or .stp.");
+    assert.equal(notStep.status, "notes.txt is not a STEP file or a SolidCraft design. Drop a file that ends in .step, .stp, .sc or .solidcraft.");
     assert.deepEqual([notStep.rules, notStep.scoreShown, notStep.again], [[], false, false], "the old result is cleared");
 
     // "Choose File" with the same file twice checks it twice (the input is emptied after use).
@@ -287,6 +289,34 @@ async function main() {
       assert.deepEqual(r.rules, wantWall, `choose ${round}: the findings of thin_wall`);
       assert.equal(await evaluate(`document.getElementById("file").value`), "", `choose ${round}: the input is emptied`);
     }
+
+    // The envelope drawing (CamCraftLabs#278): a travel at which the part's longer side uses 90 %
+    // of X and Y gives one tight bar in the costly colour and a MACH-NEAR-TRAVEL card.
+    const sizes = (await evaluate(`document.getElementById("setups").textContent`)).match(/Part size ([\d.]+) x ([\d.]+) x ([\d.]+) mm/);
+    assert.ok(sizes, "the part size is shown");
+    const xy = Math.max(Number(sizes[1]), Number(sizes[2])) / 0.9;
+    await evaluate(`document.getElementById("travel").value = "${xy}, ${xy}, 5000"; document.getElementById("status").textContent = "waiting for the envelope"`);
+    await evaluate(`document.getElementById("again").click()`);
+    await until((x) => x.startsWith("thin_wall.step: ") || x.startsWith("Cannot check"), "check again with a travel");
+    const env = await evaluate(`(() => {
+      const box = document.getElementById("envelope");
+      return {
+        shown: !box.hidden,
+        rows: box.querySelectorAll("g.env-row").length,
+        tight: [...box.querySelectorAll("g.env-row.tight")].map((g) => g.dataset.axis),
+        costly: [...box.querySelectorAll("g.env-row.tight rect")].some((r) => r.getAttribute("fill") === "#e69f00"),
+        card: [...document.querySelectorAll("#findings li .rule")].some((x) => x.textContent === "MACH-NEAR-TRAVEL"),
+        boxTight: document.getElementById("view").dataset.boxTight,
+        tightLabel: [...document.querySelectorAll(".box-label.tight")].map((x) => x.textContent),
+      };
+    })()`);
+    assert.equal(env.shown && env.rows, 3, `the envelope has a bar per axis: ${JSON.stringify(env)}`);
+    assert.equal(env.tight.length, 1, `one tight axis: ${JSON.stringify(env)}`);
+    assert.ok(env.costly && env.card, `the tight axis is costly and has its finding: ${JSON.stringify(env)}`);
+    // the Envelope box of the 3D view (CamCraftLabs#276) marks the same axis, its label with the share
+    assert.equal(env.boxTight, env.tight.join(" "), `the 3D envelope box marks the tight axis: ${JSON.stringify(env)}`);
+    assert.ok(env.tightLabel.length === 1 && / \(90%\)$/.test(env.tightLabel[0]), `tight label: ${JSON.stringify(env)}`);
+    await evaluate(`document.getElementById("travel").value = ""`);
 
     // The slot plate (CamCraftLabs#263), chosen in the file input as a person would: its 72 sharp
     // corners are one card with a collapsed list of places; the card marks all their faces, one
@@ -376,9 +406,11 @@ async function main() {
     console.log(`browser: headless; ${done}; ${page.score}; ${page.setups.split(".")[0]}; view: ${page.triangles} triangles, ${selected} face(s) marked by the first finding`);
     console.log(`list: filters, Clear and up/down pass; view height ${heights.wide} px beside the list (1280x800), ${heights.narrow} px on top (390x800)`);
     console.log(`drops (target part: findings): ${drops.join("; ")}; not-STEP drop: message; same file chosen twice: checked twice`);
+    console.log(`SolidCraft designs dropped: ${scDrops}`);
     console.log(`browser: headless; ${bsDone}; ${bs.score}; view: ${bs.triangles} triangles`);
     console.log(`browser: headless; ${plate}; the corner card marks ${groupFaces} faces, one place ${placeFaces}`);
     console.log(`Apply fix: ${fixed} ${after.score}; download ${after.download}`);
+    console.log(`envelope: 3 bars, tight axis ${env.tight.join(", ")} in the costly colour, MACH-NEAR-TRAVEL card shown; 3D Envelope box: ${env.tightLabel[0]}`);
     console.log(boxes);
     console.log("smoke test passed");
   } finally {

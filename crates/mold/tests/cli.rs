@@ -132,6 +132,81 @@ fn make_refuses_missing_or_unknown_settings() {
 }
 
 #[test]
+fn check_and_make_take_a_gravity_casting_process() {
+    let thick = part("thick");
+    let (code, out, err) = mold(&[
+        "check",
+        &thick,
+        "--process",
+        "zamak-gravity",
+        "--material",
+        "Zamak-3",
+        "--format",
+        "json",
+    ]);
+    assert_eq!(code, 0, "{err}");
+    let v: Value = serde_json::from_str(&out).expect("json");
+    assert_eq!(v["material"], "zamak-3");
+    assert_eq!(v["cast"]["process"], "zamak-gravity");
+    let dir = std::env::temp_dir().join(format!("mold-cast-cli-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).expect("dir");
+    let m = dir.join("m.json");
+    let ms = m.to_str().expect("path");
+    let base = [
+        "make",
+        thick.as_str(),
+        "--part-body",
+        "thick",
+        "--out",
+        ms,
+        "--process",
+        "gravity-permanent",
+    ];
+    let with = |more: &[&str]| {
+        let mut a = base.to_vec();
+        a.extend_from_slice(more);
+        mold(&a)
+    };
+    let (code, out, err) = with(&["--material", "aluminium-a356", "--crucible", "no-20"]);
+    assert_eq!(code, 0, "{err}");
+    assert!(
+        out.contains("gravity-permanent casting") && out.contains("CAST-MELT"),
+        "{out}"
+    );
+    let script: Value =
+        serde_json::from_str(&std::fs::read_to_string(&m).expect("script")).expect("json");
+    let names: Vec<&str> = script["commands"]
+        .as_array()
+        .expect("commands")
+        .iter()
+        .filter_map(|c| c["params"]["name"].as_str())
+        .collect();
+    for piece in [
+        "Pouring basin",
+        "Sprue",
+        "Sprue well",
+        "Runner",
+        "Ingate",
+        "Riser",
+    ] {
+        assert!(names.contains(&piece), "{piece}: {names:?}");
+    }
+    let (code, _, err) = with(&["--material", "pp"]);
+    assert_eq!(
+        (code, err.contains("takes aluminium-a356")),
+        (2, true),
+        "{err}"
+    );
+    let (code, _, err) = with(&[]);
+    assert_eq!((code, err.contains("give the metal")), (2, true), "{err}");
+    let (code, _, err) = with(&["--material", "bronze", "--machine", "tormach"]);
+    assert_eq!((code, err.contains("--machine is for")), (2, true), "{err}");
+    let (code, _, err) = with(&["--material", "bronze", "--crucible-cm3", "lots"]);
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!((code, err.contains("a number")), (2, true), "{err}");
+}
+
+#[test]
 fn bad_arguments_exit_2() {
     for args in [
         vec!["check"],

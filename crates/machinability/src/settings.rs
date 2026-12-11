@@ -30,12 +30,48 @@ pub struct Settings {
     /// Work material, an id of data/machinability/materials.json (default aluminum-6061).
     #[serde(default = "default_material")]
     pub material: String,
+    /// The coolant that the machine delivers (default flood); MACH-COOLANT compares it with the
+    /// material's need (CamCraftLabs#290).
+    #[serde(default)]
+    pub coolant: crate::coolant::Coolant,
     /// Least depth of part that a vise must grip, in mm (MACH-THIN-PART, MACH-CLAMP).
     #[serde(default = "default_grip")]
     pub min_grip: f64,
     /// Threads of the part. A STEP file has no thread data, so the user names them.
     #[serde(default)]
     pub threads: Vec<ThreadSpec>,
+    /// Height of the vise or fixture under the part, in mm (MACH-NEAR-TRAVEL, Z room). None:
+    /// the default for the machine's Z travel (`z_default`).
+    #[serde(default)]
+    pub workholding_height: Option<f64>,
+    /// Length of the longest tool with its holder below the spindle, in mm (MACH-NEAR-TRAVEL).
+    /// None: the default for the machine's Z travel (`z_default`).
+    #[serde(default)]
+    pub tool_length: Option<f64>,
+}
+
+/// Round planning values, not the size of any vise or tool: no book in the library prints a
+/// typical one (docs/decisions/278-near-travel.md). The user sets their own.
+pub const DEFAULT_WORKHOLDING: f64 = 100.0;
+pub const DEFAULT_TOOL_LENGTH: f64 = 100.0;
+/// On a short Z travel the default vise and the default tool each take at most this share of
+/// it, so that the two defaults alone never use more than half of Z (a router with 150 mm of Z
+/// has no room for a 100 mm vise and a 100 mm tool; decision 278).
+pub const DEFAULT_Z_SHARE: f64 = 0.25;
+
+/// The default vise height or tool length on a machine with `z_travel` mm of Z: `full`, but at
+/// most `DEFAULT_Z_SHARE` of the travel.
+pub fn z_default(full: f64, z_travel: f64) -> f64 {
+    full.min(DEFAULT_Z_SHARE * z_travel)
+}
+
+/// A length setting in mm: a finite number from 0 up to 10 m.
+pub fn length(what: &str, x: f64) -> Result<f64, String> {
+    if x.is_finite() && (0.0..=10_000.0).contains(&x) {
+        Ok(x)
+    } else {
+        Err(format!("{what}: give a number from 0 to 10000 mm"))
+    }
 }
 
 /// One tapped thread: its designation (`M6x1`, `1/4-20 UNC`, `1/8-27 NPT`, `M8x1 LH`), the
@@ -105,8 +141,11 @@ impl Default for Settings {
             stock: None,
             travel: None,
             material: default_material(),
+            coolant: crate::coolant::Coolant::default(),
             min_grip: default_grip(),
             threads: Vec::new(),
+            workholding_height: None,
+            tool_length: None,
         }
     }
 }
