@@ -11,11 +11,13 @@ const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
 // The picture is compared by a signature: the mean colour and alpha of each cell of a GRID x GRID
 // grid, and "the same" and "changed" by the mean difference of the signatures (0 to 255), so a
-// pixel or two of a line drawn differently does not count. The smallest change checked is a
-// standard view and its back side of the nearly symmetric example (about 0.35).
+// pixel or two of a line drawn differently does not count. One limit: under SAME is the same
+// picture, over it a changed one. Two draws of one state differ by 0 (software WebGL, locally and
+// in CI); the smallest change checked is Iso and its back side of the nearly symmetric example
+// (0.17 in CI with the theme colours of #270). The camera angles of each view are checked apart.
 const GRID = 32;
 const SAME = 0.1;
-const CHANGED = 0.2;
+const CHANGED = SAME;
 function differ(a, b) {
   let s = 0;
   for (let i = 0; i < a.sig.length; i++) s += Math.abs(a.sig[i] - b.sig[i]);
