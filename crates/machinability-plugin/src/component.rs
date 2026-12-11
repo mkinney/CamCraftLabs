@@ -162,16 +162,18 @@ enum FixFrom {
 
 /// The finding number of the row the button's event names (else the row clicked last), while
 /// the design still has the shape it was rated with (CamCraftLabs#310: a row click or a new
-/// token alone never makes the rating stale).
-fn clicked(params: &Value) -> Result<usize, PluginError> {
+/// token alone never makes the rating stale). `None` when the shape is no longer the rated one.
+fn clicked(params: &Value) -> Result<Option<usize>, PluginError> {
     let last = stored("row")?.and_then(|v| v.as_str().map(String::from));
     let row = crate::rated::row(params, last)
         .ok_or_else(|| invalid("row", "click a sharp corner in the panel's findings first"))?;
     let rated = stored("rated")?.unwrap_or(Value::Null);
     if !crate::rated::is_current(&rated, shape().as_ref()) {
-        return Err(invalid("row", crate::rated::STALE_ROW));
+        return Ok(None);
     }
-    crate::fix::row_number(&row).map_err(|e| invalid("row", e))
+    crate::fix::row_number(&row)
+        .map(Some)
+        .map_err(|e| invalid("row", e))
 }
 
 /// A fix that applies nothing: the panel says which corner stopped it and why, and the call
@@ -204,8 +206,12 @@ fn fix(params: &Value, from: FixFrom) -> Result<Value, PluginError> {
         options::settings(&options::merged(&saved, params)).map_err(|e| invalid("params", e))?;
     let pick = match from {
         FixFrom::Params => crate::fix::pick(params).map_err(|e| invalid("finding", e))?,
-        FixFrom::Row { like: false } => machinability::fix::Pick::Numbers(vec![clicked(params)?]),
-        FixFrom::Row { like: true } => machinability::fix::Pick::Like(clicked(params)?),
+        FixFrom::Row { like } => match clicked(params)? {
+            // The rating is of another shape: nothing is changed, and the panel says so.
+            None => return refuse(crate::rated::stale_refusal(), crate::rated::STALE_ROW),
+            Some(n) if like => machinability::fix::Pick::Like(n),
+            Some(n) => machinability::fix::Pick::Numbers(vec![n]),
+        },
         FixFrom::All => machinability::fix::Pick::All,
     };
     let radius = match from {

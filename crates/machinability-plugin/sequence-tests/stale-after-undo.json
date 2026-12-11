@@ -1,5 +1,5 @@
 {
-  "description": "CamCraftLabs#310: a row click never makes the rating stale, a real change of geometry does. Rate, click a row (still current), Fix this corner, Undo (the shape is no longer the rated one): the panel's check says stale and Fix all like this is refused.",
+  "description": "CamCraftLabs#310: a row click never makes the rating stale, a real change of geometry does. Rate, click a row (still current), Fix this corner (stored row), Undo (the shape is no longer the rated one): the panel's check says stale, and Fix all like this (row of its event) applies nothing and replies with the reason, which goes to the panel (the call succeeds; never a silent no-op). The design and its timeline stay as they were.",
   "design": "slot_plate.sc",
   "steps": [
     {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1},
@@ -11,6 +11,9 @@
     {"command": "edit.undo"},
     {"entry": "changed", "params": {"design": null}, "expect": {"rated": true, "stale": true}},
     {"entry": "fix-like", "params": {"panel": "machinability", "event": "press", "row": {"$row": {"step": 1, "rule": "MACH-SHARP-CORNER"}}},
-     "expect_error": "the design has changed since it was rated"}
+     "expect": {"applied": false, "corners": 0, "stale": true,
+                "status": "the design has changed since it was rated; press Rate again and click the corner"}},
+    {"command": "inspect.measure", "expect": {"body_count": 1, "total": {"volume_mm3": 34944}}},
+    {"command": "document.inspect", "fillets": 0}
   ]
 }

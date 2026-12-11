@@ -217,7 +217,9 @@ def install(zip_path, design, case_file, solidcraft, scratch):
 # one `solidcraft-cli run` script of `plugin.run` steps and plain commands (`edit.undo`,
 # `inspect.measure`). A step's params may name a finding row of an earlier step's rating,
 # {"$row": {"step": k, "rule": "MACH-SHARP-CORNER"}}: the first finding of that rule in the
-# reply of step k (from 1), as the panel's row id.
+# reply of step k (from 1), as the panel's row id; with "near": [x, y, z], the finding of that
+# rule whose point `at` is nearest; with "in": "rating", from the rating a fix replied with.
+# A step's "fillets": n counts the fillet rows of its `document.inspect` timeline.
 
 
 def step_result(raw):
@@ -229,14 +231,25 @@ def step_result(raw):
 
 def row_of(ref, results):
     """The row id that a {"$row": ...} reference names, or None while step k has not run."""
-    k, rule = ref["step"], ref.get("rule")
+    k, rule, near = ref["step"], ref.get("rule"), ref.get("near")
     if len(results) < k:
         return None
-    findings = step_result(results[k - 1]).get("findings", [])
-    for f in findings:
-        if rule is None or f.get("rule_id") == rule:
-            return f["row"]
-    raise ValueError(f"step {k} has no finding of {rule}")
+    reply = step_result(results[k - 1])
+    findings = [f for f in (reply.get(ref["in"], {}) if "in" in ref else reply).get("findings", [])
+                if rule is None or f.get("rule_id") == rule]
+    if near is not None:
+        findings.sort(key=lambda f: sum((a - b) ** 2 for a, b in zip(f.get("at", []), near)))
+        if findings and sum((a - b) ** 2 for a, b in zip(findings[0].get("at", []), near)) > 1e-6:
+            findings = []
+    if findings:
+        return findings[0]["row"]
+    raise ValueError(f"step {k} has no finding of {rule} at {near}")
+
+
+def fillets(result):
+    """The fillet features in the timeline of a `document.inspect` result."""
+    rows = result.get("timeline", []) if isinstance(result, dict) else []
+    return sum(1 for r in rows if "fillet" in str(r.get("type", "")).lower())
 
 
 def resolve(value, results):
@@ -305,7 +318,10 @@ def check_steps(steps, results, error):
         if i >= len(results):
             fails.append(f"{label}: did not run: {error}")
             break
-        fails += [f"{label}: {e}" for e in contains(step_result(results[i]), s.get("expect", {}), "result")]
+        got = step_result(results[i])
+        fails += [f"{label}: {e}" for e in contains(got, s.get("expect", {}), "result")]
+        if "fillets" in s and fillets(got) != s["fillets"]:
+            fails.append(f"{label}: {fillets(got)} fillet(s) in the timeline, expected {s['fillets']}")
     if error is not None and not (steps and "expect_error" in steps[-1]):
         fails.append(f"the run failed: {error}")
     return fails

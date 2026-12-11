@@ -5,8 +5,9 @@
 //! the plugin's own `rate` and row-click (`show`) entries are edit calls, so the token stored at
 //! rating time can be out of date without any change of shape (SolidCraft 0.60.2
 //! `docs/plugins.md`, "Design revisions and notifications"). The shape decides: a row click or
-//! any other call that leaves the bodies as they were never makes a rating stale; a real change
-//! of geometry always does.
+//! any other call that leaves the bodies as they were never makes a rating stale; a change of
+//! geometry that changes a body's volume, area or bounding box does (moving a slot inside a body
+//! may change none of them).
 //! Provenance: our own code against SolidCraft's plugin API (Apache-2.0), v0.60.2.
 
 use serde_json::{Value, json};
@@ -94,6 +95,13 @@ pub fn freshness(
         );
     }
     (json!({"rated": true, "stale": true}), Some(STALE.into()))
+}
+
+/// The reply of a row fix refused because the shape changed after the rating: nothing is
+/// applied, and the status goes to the panel (CamCraftLabs#310: never a silent no-op), so the
+/// call succeeds instead of failing (SolidCraft drops the panel updates of a failed call).
+pub fn stale_refusal() -> Value {
+    json!({"applied": false, "corners": 0, "stale": true, "status": STALE_ROW})
 }
 
 /// The row a panel fix button acts on: the row of the button's own event (SolidCraft puts the

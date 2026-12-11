@@ -142,6 +142,27 @@ class Sequences(unittest.TestCase):
         with self.assertRaises(ValueError):
             ci.row_of({"step": 1, "rule": "MACH-HOLE-DEEP"}, [RATE])
 
+    def test_a_row_reference_near_a_point_names_that_corner_also_in_a_fix_reply(self):
+        corners = {"findings": [
+            {"rule_id": "MACH-SHARP-CORNER", "row": "1|0.1", "at": [-52, -19, 2]},
+            {"rule_id": "MACH-SHARP-CORNER", "row": "2|0.2", "at": [-48, -31, 2]},
+            {"rule_id": "MACH-THIN-WALL", "row": "3|0.3", "at": [-48, -31, 2]}]}
+        ref = {"step": 1, "rule": "MACH-SHARP-CORNER", "near": [-48, -31, 2]}
+        self.assertEqual(ci.row_of(ref, [{"result": corners}]), "2|0.2")
+        fixed = {"result": {"applied": True, "rating": corners}}
+        self.assertEqual(ci.row_of(dict(ref, **{"in": "rating"}), [fixed]), "2|0.2")
+        # No corner at that point (one already rounded): an error, not another corner.
+        with self.assertRaises(ValueError):
+            ci.row_of(dict(ref, near=[0, 0, 2]), [{"result": corners}])
+
+    def test_a_step_counts_the_fillets_of_the_timeline(self):
+        tl = {"timeline": [{"type": "sketch"}, {"type": "extrude"}, {"type": "fillet"}, {"type": "Fillet"}]}
+        self.assertEqual(ci.fillets(tl), 2)
+        self.assertEqual(ci.fillets({}), 0)
+        steps = [{"command": "document.inspect", "fillets": 2}]
+        self.assertEqual(ci.check_steps(steps, [tl], None), [])
+        self.assertEqual(len(ci.check_steps([{"command": "document.inspect", "fillets": 1}], [tl], None)), 1)
+
     def test_the_script_runs_entries_through_plugin_run_and_commands_as_they_are(self):
         s = ci.script([{"entry": "rate", "params": {"directions": "6"}},
                        {"command": "edit.undo"}], "/p/machinability", "HASH")

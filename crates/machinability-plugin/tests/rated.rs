@@ -1,5 +1,5 @@
 //! Is the panel's rating current? (CamCraftLabs#310): a row click or a new design token never
-//! makes a rating stale; a change of the bodies' shape always does. The same entries run
+//! makes a rating stale; a change of a body's volume, area or bounding box does. The same entries run
 //! through SolidCraft headless in CI (sequence-tests/*.json).
 
 use machinability_plugin::rated::{self, RATED, STALE};
@@ -87,6 +87,18 @@ fn after_a_fix_the_rating_is_the_fixed_design() {
     // A null token never matches a null stored token.
     let (_, text) = rated::freshness(&record, &Value::Null, || fixed.clone());
     assert_eq!(text.as_deref(), Some(status));
+}
+
+/// A row fix on a stale rating applies nothing and says why in its reply, which the panel shows
+/// (the call succeeds, so SolidCraft keeps the panel's status; CamCraftLabs#310).
+#[test]
+fn a_stale_row_fix_is_a_refusal_with_its_reason() {
+    let r = rated::stale_refusal();
+    assert_eq!(r["applied"], false);
+    assert_eq!(r["corners"], 0);
+    assert_eq!(r["stale"], true);
+    assert_eq!(r["status"], rated::STALE_ROW);
+    assert!(rated::STALE_ROW.contains("press Rate again"));
 }
 
 #[test]

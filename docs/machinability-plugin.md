@@ -49,7 +49,7 @@ SolidCraft keeps the panel-only entries out of the Plugins menu; they stay comma
   - **Findings:** severity, rule, what was found, and the faces.
 - **Click a finding** to select its faces in the model. The row also names the faces: by SolidCraft's face name when the face has one (with the body name first when the design has more than one body), else `<body> face <index>` with SolidCraft's face index. `face <n>` (no body) is a face SolidCraft's list did not match, numbered as in the exported STEP.
 - **Rate again** (in the panel) rates the design again with the saved settings. **Settings** opens the dialog.
-- **After an edit**, the panel says "The design has changed since this rating: press Rate again." The plugin cannot rate on its own when the design changes (see **Limits**). It compares the shape of the bodies (each body's volume, area and size, from SolidCraft's `inspect.measure`) with the shape it rated, so a click on a finding, a rating or an undo and redo back to the same shape never marks the rating as old; a real change of geometry always does (CamCraftLabs#310).
+- **After an edit**, the panel says "The design has changed since this rating: press Rate again." The plugin cannot rate on its own when the design changes (see **Limits**). It compares the shape of the bodies (each body's volume, area and size, from SolidCraft's `inspect.measure`) with the shape it rated, so a click on a finding, a rating or an undo and redo back to the same shape never marks the rating as old; a change that alters a body's volume, area or size does (CamCraftLabs#310). A move that changes none of them, such as moving one slot inside the plate, is not seen (see **Limits**).
 
 ### Apply fix: round sharp inside corners
 
@@ -98,7 +98,7 @@ The plugin keeps the settings for the next rating.
 | stock: give X, Y and Z above 0 and at most 100000 mm, or all three 0 for none | Give all three sizes, or set all to 0 (machine travel likewise). |
 | the design has changed since it was rated; rate it again | A body was removed after the rating; press **Rate again**. |
 | click a sharp corner in the panel's findings first | **Fix this corner** and **Fix all like this** act on the finding you clicked last. |
-| the design has changed since it was rated; press Rate again and click the corner | The geometry changed after the rating (an edit, or an undo of a fix); finding numbers may have changed. |
+| the design has changed since it was rated; press Rate again and click the corner | The geometry changed after the rating (an edit, or an undo of a fix); finding numbers may have changed. The fix button changed nothing; this line is in the panel's status, and the reply has `applied: false`. |
 | Rounded none of the N corner(s) with R…: finding n at (x, y, z): its wall is … mm wide and … need … mm | The radius does not fit that corner; use a smaller radius, or fix the other corners one at a time. The design is as it was. |
 | Rounded none of the N corner(s) with R…: … SolidCraft's fillet said: … | SolidCraft's fillet refused the corners together; the design is as it was. |
 | the part has no MACH-SHARP-CORNER finding to fix | Nothing to round. |

@@ -89,10 +89,13 @@ pub fn rate(
     let (names, ids) = report::rows(&analysis, &sc, &matched, bodies);
     let mut reply = report::reply(&analysis, &names, bodies);
     // Each finding's panel row id, so a caller can click it (`show`, the fix buttons) as the
-    // panel does (CamCraftLabs#310).
+    // panel does, and its point in mm, so a caller can tell which corner a row is (CamCraftLabs#310).
     if let Some(list) = reply.get_mut("findings").and_then(Value::as_array_mut) {
-        for (f, id) in list.iter_mut().zip(&ids) {
+        for (i, (f, id)) in list.iter_mut().zip(&ids).enumerate() {
             f["row"] = Value::String(id.clone());
+            if let Some(m) = analysis.marks.get(i) {
+                f["at"] = serde_json::json!(m.at);
+            }
         }
     }
     reply["faces_named"] = matched.iter().filter(|m| m.is_some()).count().into();
