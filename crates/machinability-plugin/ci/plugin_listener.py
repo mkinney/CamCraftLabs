@@ -14,6 +14,11 @@ part (the largest test parts, CamCraftLabs#315) this
      path that measures the design (src/listen.rs).
 A run out of fuel or memory fails the call. The reply must say the rating is current, so a run
 that took a shorter path (no rating found, another design) fails too.
+
+Besides the memory parts, the same runs on a design of eight separate bodies (listener-parts/,
+made here with `solidcraft-cli run`), with the listener's record holding the most rated designs
+the plugin keeps (rated.rs KEEP_DESIGNS): the listener's largest record and the most bodies it
+fingerprints (review of CamCraftLabs#389: a mock reply of 8 bodies measured over half).
 """
 import json
 import os
@@ -23,13 +28,42 @@ import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from plugin_ci import (DIRECTIONS, FIXED_DATE, MEMORY_PARTS, approve_folders,  # noqa: E402
-                       contains, first_json, install_zip)
+                       contains, first_json, install_zip, run)
 
 LISTENER_FUEL = 1_000_000
 LISTENER_MEMORY_MIB = 16
 # A revision the rating was not made at, so the listener measures the design.
 REVISION = "listener-test:1"
 EXPECT = {"rated": True, "stale": False}
+# The parts made from listener-parts/<name>.json, and the most designs the plugin keeps a rating
+# of (src/rated.rs KEEP_DESIGNS): their record lists that many.
+LISTENER_PARTS = ["eight_bodies"]
+PARTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "listener-parts")
+KEEP_DESIGNS = 8
+
+
+def plugin_id(zip_path):
+    """The plugin id the zip's manifest names: Install puts the plugin in a folder of that name,
+    and SolidCraft keeps its user settings in `<id>.json`."""
+    with zipfile.ZipFile(zip_path) as z:
+        return json.loads(z.read("plugin.json"))["id"]
+
+
+def most_designs(data):
+    """`data` with the listener's record listing [`KEEP_DESIGNS`] rated designs: the shown one
+    and made-up others, as after rating that many open designs."""
+    record = data["listener"]
+    others = [f"listener-test-design-{i}" for i in range(KEEP_DESIGNS - 1)]
+    record["rated"] = others + [record["shown"]]
+    return data
+
+
+def make_parts(solidcraft, out_dir):
+    """Saves each listener part as `part-<name>.sc` in `out_dir`."""
+    os.makedirs(out_dir, exist_ok=True)
+    for name in LISTENER_PARTS:
+        run([solidcraft, "run", os.path.join(PARTS_DIR, f"{name}.json"),
+             "--save", os.path.join(out_dir, f"part-{name}.sc")])
 
 
 def capped_zip(zip_path, out_dir, fuel, memory_mib):
@@ -51,9 +85,14 @@ def capped_zip(zip_path, out_dir, fuel, memory_mib):
     return path
 
 
-def user_data(settings):
-    """The plugin's user settings that SolidCraft keeps under `settings`, as {key: value}."""
-    path = os.path.join(settings, "plugin-user-data", "machinability.json")
+def user_data_path(settings, pid):
+    return os.path.join(settings, "plugin-user-data", f"{pid}.json")
+
+
+def user_data(settings, pid):
+    """The user settings that SolidCraft keeps under `settings` for plugin `pid`, as
+    {key: value}."""
+    path = user_data_path(settings, pid)
     if not os.path.isfile(path):
         return None
     with open(path, encoding="utf-8") as f:
@@ -103,7 +142,7 @@ def install_capped(zip_path, solidcraft, scratch):
         {"path": zip_path, "approval": review["approval"], "archive": review["archive"], "approve": approve})], scratch)
     if err or done.get("installed") is not True:
         return None, None, None, [f"listener install: {err or done}"]
-    return sc, os.path.join(plugins, "machinability"), review["approval"], []
+    return sc, os.path.join(plugins, plugin_id(zip_path)), review["approval"], []
 
 
 def listener(zip_path, designs, solidcraft, scratch):
@@ -114,8 +153,12 @@ def listener(zip_path, designs, solidcraft, scratch):
     fails += more
     if fails:
         return fails
-    for name in MEMORY_PARTS:
-        design = os.path.abspath(os.path.join(designs, f"part-{name}.sc"))
+    pid = plugin_id(zip_path)
+    own = os.path.join(scratch, "parts")
+    make_parts(solidcraft, own)
+    parts = [(n, designs) for n in MEMORY_PARTS] + [(n, own) for n in LISTENER_PARTS]
+    for name, folder in parts:
+        design = os.path.abspath(os.path.join(folder, f"part-{name}.sc"))
         settings = os.path.join(scratch, f"settings-{name}")
         os.makedirs(settings, exist_ok=True)
         _, err = sc_run(sc + ["exec", "--in", design, "plugin.run", json.dumps(
@@ -123,10 +166,14 @@ def listener(zip_path, designs, solidcraft, scratch):
         if err:
             fails.append(f"{name}: rate: {err}")
             continue
-        params, why = event(user_data(settings))
+        data = user_data(settings, pid)
+        params, why = event(data)
         if why:
             fails.append(f"{name}: {why}")
             continue
+        if name in LISTENER_PARTS:
+            with open(user_data_path(settings, pid), "w", encoding="utf-8") as f:
+                json.dump(most_designs(data), f)
         reply, err = sc_run(sc2 + ["exec", "--in", design, "plugin.run", json.dumps(
             {"path": installed2, "approval": approval2, "entry": "changed", "params": params})], settings)
         if err:

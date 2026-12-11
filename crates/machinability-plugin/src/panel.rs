@@ -164,7 +164,17 @@ pub fn summary_rows(lines: &[String]) -> Vec<(String, Cell)> {
     let Some((score, rest)) = lines.split_first() else {
         return Vec::new();
     };
-    let mut out: Vec<(String, Cell)> = rows_of(score, SCORE_ROWS)
+    // A panel that 0.2.0 kept stored the score sentence already broken into rows (at most two,
+    // the last ending "..."), so its first line does not end the sentence. Join it again, or a
+    // click after the upgrade shows the second half under the status (review of
+    // CamCraftLabs#389). The whole sentence always ends with "." (`rating_lines`).
+    let (score, rest) = match rest.split_first() {
+        Some((second, after)) if score.starts_with("Score ") && !score.ends_with('.') => {
+            (format!("{score} {second}"), after)
+        }
+        _ => (score.clone(), rest),
+    };
+    let mut out: Vec<(String, Cell)> = rows_of(&score, SCORE_ROWS)
         .into_iter()
         .enumerate()
         .flat_map(|(i, t)| row("summary", &i.to_string(), &t))

@@ -12,6 +12,8 @@ Fixes found while taking the 0.2.0 screenshots in SolidCraft 0.61.0.
 - Fixed: the hole and radius fix had a ribbon button labelled "fix-finding". It now reads "Fix finding", next to Rate and Fix corners in the Inspect tab.
 - The score is now the first row of the panel's summary, above the status, so it shows without scrolling.
 - A rating made with 0.2.0 counts as out of date once: press Rate again after the update.
+- A panel kept by 0.2.0 shows its whole score in the first rows after the update, not half of it under the status.
+- When the plugin cannot read its own record of the rated design, SolidCraft's plugin log now says why, and the panel asks you to press Rate again.
 
 ## [0.2.0] - 2026-12-11
 
