@@ -1,5 +1,5 @@
 {
-  "description": "CamCraftLabs#310, the owner's steps on the slot plate: Rate, click a sharp corner, Round this corner, Rate again, click a sharp corner, Round all like this. Both fixes apply, each is one Undo, and no sharp corner is left.",
+  "description": "CamCraftLabs#310, the owner's steps on the slot plate: Rate, click a sharp corner, Fix this corner, Rate again, click a sharp corner, Fix all like this. Both fixes apply, each is one Undo, and no sharp corner is left.",
   "design": "slot_plate.sc",
   "steps": [
     {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1},

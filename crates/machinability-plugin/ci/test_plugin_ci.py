@@ -71,6 +71,37 @@ class Cases(unittest.TestCase):
         self.assertEqual(len(fails), 3, fails)
 
 
+class Approve(unittest.TestCase):
+    def test_the_install_approves_each_requested_folder_by_its_manifest_name(self):
+        # The shape of a `plugin.install` dry run's `permissions` (SolidCraft 0.60.2).
+        review = {"permissions": {"command_groups": ["file"], "files": [
+            {"name": "work-folder-for-step-export", "read": True, "write": True}]}}
+        got = ci.approve_folders(review, "scratch/work")
+        self.assertEqual(got, [{"name": "work-folder-for-step-export",
+                                "path": os.path.abspath("scratch/work"),
+                                "read": True, "write": True}])
+        self.assertEqual(ci.approve_folders({}, "x"), [])
+
+    def test_the_dialog_fields_name_the_folder_and_each_entry(self):
+        review = {"name": "Machinability", "version": "1.0.0", "description": "Rates.",
+                  "commands": ["a", "b"],
+                  "permissions": {"command_groups": ["file"], "files": [
+                      {"name": "work-folder-for-step-export", "read": True, "write": True},
+                      {"name": "out", "write": True}]},
+                  "entry_points": [{"name": "rate", "input_schema": {"title": "Rate this design"},
+                                    "slots": [{"kind": "ribbon", "name": "Inspect"}]},
+                                   {"name": "show", "input_schema": {}}]}
+        got = ci.dialog_fields(review)
+        self.assertEqual(got["summary"], "Rates.")
+        self.assertEqual(got["folders"], ["work-folder-for-step-export (read and write)",
+                                          "out (write)"])
+        self.assertEqual(got["commands"], 2)
+        self.assertEqual(got["entries"][0], {"name": "rate", "title": "Rate this design",
+                                             "slots": [{"kind": "ribbon", "name": "Inspect"}]})
+        self.assertEqual(got["entries"][1], {"name": "show", "title": None, "slots": []})
+        self.assertEqual(ci.dialog_fields({})["entries"], [])
+
+
 class Contains(unittest.TestCase):
     def test_objects_match_on_their_keys_and_lists_item_by_item(self):
         got = {"rules": {"A": 1}, "dirs": ["+Z", "-X"], "score": 92.0000001, "extra": 1}

@@ -1,5 +1,5 @@
 {
-  "description": "CamCraftLabs#310: Rate, then Round all sharp corners on the slot plate. All 72 corners are rounded, the new rating has no sharp corner, and one Undo takes the fix back.",
+  "description": "CamCraftLabs#310: Rate, then Fix all sharp corners on the slot plate. All 72 corners are rounded, the new rating has no sharp corner, and one Undo takes the fix back.",
   "design": "slot_plate.sc",
   "steps": [
     {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1},

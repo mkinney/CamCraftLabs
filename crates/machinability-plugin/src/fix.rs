@@ -270,7 +270,7 @@ pub fn refusal(p: &Plan, blocked: &[Blocked], refused: Option<&str>) -> (Value, 
         let which = if named.is_empty() {
             let all: Vec<usize> = p.targets.iter().map(|t| t.number).collect();
             format!(
-                "SolidCraft did not name the corner; it refused finding(s) {} together. Round them one at a time with Round this corner to find it",
+                "SolidCraft did not name the corner; it refused finding(s) {} together. Fix them one at a time with Fix this corner to find it",
                 numbers(&all)
             )
         } else {
