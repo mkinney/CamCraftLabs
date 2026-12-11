@@ -22,6 +22,8 @@ pub struct Options {
     pub travel: Option<[f64; 3]>,
     /// The CLI's `--material`, an id of materials.json.
     pub material: Option<String>,
+    /// The CLI's `--coolant`: `flood` (default), `mist`, `air` or `none` (CamCraftLabs#290).
+    pub coolant: Option<String>,
     /// The CLI's `--thread`, one `SPEC:DEPTH[:HOLE_DEPTH]` each.
     pub threads: Option<Vec<String>>,
     /// The CLI's `--workholding-height`, in mm (Z room of MACH-NEAR-TRAVEL).
@@ -73,6 +75,9 @@ pub fn settings(options: &str) -> Result<Settings, String> {
     if let Some(m) = o.material.filter(|m| !m.trim().is_empty()) {
         machinability::material::lookup(&m)?;
         s.material = m;
+    }
+    if let Some(c) = o.coolant.filter(|c| !c.trim().is_empty()) {
+        s.coolant = machinability::coolant::parse(&c)?;
     }
     if let Some(f) = o.finish {
         s.finish_ra = machinability::finish::parse(&f)?;

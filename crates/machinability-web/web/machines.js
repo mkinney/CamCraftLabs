@@ -33,10 +33,19 @@ export function travelText(m) {
 // The value for the travel field: "355.6, 190.5, 336.55".
 export const travelField = (m) => m.travel_mm.map(short).join(", ");
 
-// What the page says about a picked machine: its travel, the maker's figures and the source.
+// The names of the coolant choices (CamCraftLabs#290), as the page's Coolant list.
+export const COOLANT_NAMES = { flood: "flood", mist: "mist", air: "air blast only", none: "none (dry)" };
+
+// The coolant setting after a pick: the machine's when its data names one, else the current
+// choice (CamCraftLabs#290: "filled from the machine picker when the machine data says").
+export const coolantAfterPick = (m, current) => (m && m.coolant ? m.coolant : current);
+
+// What the page says about a picked machine: its travel, the maker's figures and the source, and
+// its coolant when the data names one.
 export function about(m) {
   const note = m.note ? ` Note: ${m.note}.` : "";
-  return `${m.maker} ${m.model} (${m.kind}): ${travelText(m)}. The maker gives ${m.published}. Source: ${m.source}, read ${m.read}.${note}`;
+  const coolant = m.coolant ? ` Coolant: ${COOLANT_NAMES[m.coolant] ?? m.coolant} (${m.coolant_source ?? "machine data"}).` : "";
+  return `${m.maker} ${m.model} (${m.kind}): ${travelText(m)}. The maker gives ${m.published}. Source: ${m.source}, read ${m.read}.${note}${coolant}`;
 }
 
 function option(value, text) {
@@ -46,7 +55,7 @@ function option(value, text) {
   return o;
 }
 
-// ui: {find, maker, machine, info, travel} elements; list: the machines.
+// ui: {find, maker, machine, info, travel, coolant?} elements; list: the machines.
 export function createPicker(ui, list) {
   const byId = new Map(list.map((m) => [m.id, m]));
   let filled = null; // the travel text that the last pick put in the field
@@ -69,6 +78,7 @@ export function createPicker(ui, list) {
     if (m) {
       filled = travelField(m);
       ui.travel.value = filled;
+      if (ui.coolant) ui.coolant.value = coolantAfterPick(m, ui.coolant.value);
       ui.info.textContent = about(m);
     } else {
       if (filled !== null && ui.travel.value === filled) ui.travel.value = "";
