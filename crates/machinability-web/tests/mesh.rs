@@ -81,3 +81,72 @@ fn a_coordinate_of_rounding_noise_is_read_as_zero() {
     assert_eq!(machinability_web::mesh::snap(-3e-30), 0.0);
     assert_eq!(machinability_web::mesh::snap(1e-6), 1e-6);
 }
+
+/// The closing piece of sheet_bracket's hem as SolidCraft exports it (CamCraftLabs#314): an
+/// R0.25 concave cylinder whose axis is off by 1e-14, so the points of its bottom edge are not
+/// on one line in (u, v). No triangle may join only bottom-edge points: such a triangle lies flat
+/// in the bottom plane, faces down, and made the plugin ask for a bottom setup.
+#[test]
+fn no_triangle_lies_flat_across_a_cylinder_end() {
+    let axis = [-1.1622606069152842e-14, -8.177005558141167e-15, 1.0];
+    let x = [1.0, 0.0, 1.1622606069152842e-14];
+    let chart = CylinderChart {
+        o: [18.25, 28.25, -1.0],
+        axis,
+        x,
+        y: cross(axis, x),
+        r: 0.24999999999999942,
+        sense: -1.0,
+    };
+    let top: [[f64; 2]; 10] = [
+        [17.99999999999964, 28.25],
+        [18.009801441626088, 28.31931560109551],
+        [18.038437220441644, 28.383196059647524],
+        [18.083661961130414, 28.436632410971526],
+        [18.141929522444965, 28.47543462884169],
+        [18.20867105557781, 28.496560171870584],
+        [18.278653254600503, 28.498352553843628],
+        [18.346388708004184, 28.480671231342573],
+        [18.406566175048276, 28.444902623970385],
+        [18.454467048289494, 28.393851403065042],
+    ];
+    let bottom_z = [
+        3.5527136788005005e-15,
+        3.413426815848411e-15,
+        3.006487923444517e-15,
+        2.3638057039840422e-15,
+        1.5357738555338439e-15,
+        5.873196247128974e-16,
+        -4.071872382492765e-16,
+        -1.3697659256377798e-15,
+        -2.2249391669306787e-15,
+        0.0,
+    ];
+    let mut lp: Vec<V> = top.iter().map(|p| [p[0], p[1], 30.0]).collect();
+    for (i, z) in bottom_z.iter().enumerate() {
+        let p = top[9 - i];
+        lp.push([p[0], p[1], *z]);
+    }
+    let m = mesh_face(&chart, &[lp], 1.0, 0.01).expect("mesh");
+    assert!(!m.triangles.is_empty());
+    let mut area = 0.0;
+    for t in &m.triangles {
+        let [a, b, c] = t.map(|i| m.vertices[i]);
+        let n = cross(sub(b, a), sub(c, a));
+        assert!(
+            n[2].abs() < 1e-6 * len(n),
+            "a flat triangle {t:?}: {a:?} {b:?} {c:?}"
+        );
+        area += len(n) / 2.0;
+    }
+    // The strip of chords: 30 mm high, the chord lengths of the boundary's 9 steps.
+    let chords: f64 = top
+        .windows(2)
+        .map(|w| len(sub([w[1][0], w[1][1], 0.0], [w[0][0], w[0][1], 0.0])))
+        .sum();
+    assert!(
+        (area - 30.0 * chords).abs() < 1e-6,
+        "area {area}, strip {}",
+        30.0 * chords
+    );
+}

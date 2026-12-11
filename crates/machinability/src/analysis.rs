@@ -8,8 +8,8 @@ use crate::near::{self, Envelope};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
 use crate::{
-    angles, coolant, corners, edges, finish, hold, holes, material, plan, small, stock, summary,
-    threads, tubes, walls, workhold,
+    angles, coolant, corners, edges, finish, hold, holes, material, plan, sheet, small, stock,
+    summary, threads, tubes, walls, waste, workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;
@@ -120,6 +120,17 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         h.finding.rule_id != "MACH-UNDERCUT" || !h.faces.iter().all(|f| small_faces.contains(f))
     });
     hits.extend(small_hits);
+    // The walls and the fold of a closed fold (the inside of a hem) are MACH-CLOSED-FOLD's: no
+    // tool enters the gap, so they are not also reported as an undercut (CamCraftLabs#314).
+    let folds = sheet::folds(brep, s);
+    let fold_faces: Vec<usize> = folds.iter().flat_map(|f| f.faces.clone()).collect();
+    hits.retain(|h| {
+        h.finding.rule_id != "MACH-UNDERCUT" || !h.faces.iter().all(|f| fold_faces.contains(f))
+    });
+    hits.extend(sheet::fold_hits(&rules, brep, &folds, s));
+    let sheet = sheet::detect(brep, &mesh, &acc);
+    hits.extend(sheet.as_ref().map(|sh| sheet::sheet_hit(&rules, brep, sh)));
+    hits.extend(waste::check(&rules, brep));
     hits.extend(holes::check(&rules, brep, &mesh, s));
     let size_hits = stock::check(&rules, brep, s);
     let travel_failed = size_hits.iter().any(|h| h.finding.rule_id == "MACH-TRAVEL");
@@ -197,6 +208,15 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let impossible = hits
         .iter()
         .any(|h| h.finding.severity == Severity::WillFail);
+    let mut score = if impossible {
+        score.min(rules.weights.impossible_score_cap)
+    } else {
+        score
+    };
+    // A bent sheet part is better made another way: its milling score is capped (CamCraftLabs#314).
+    if sheet.is_some() {
+        score = score.min(rules.weights.sheet_score_cap);
+    }
     let setup_directions: Vec<String> = set.iter().map(|&k| label(s.directions[k])).collect();
     let marks = hits
         .iter()
@@ -214,12 +234,8 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         summary: summary::summary(hits.len(), &problems, &setup_directions, &checks),
         checks,
         file: file.into(),
-        score: if impossible {
-            score.min(rules.weights.impossible_score_cap)
-        } else {
-            score
-        },
-        verdict: verdict(impossible, score),
+        score,
+        verdict: verdict(impossible, sheet.is_some(), score),
         setups: set.len(),
         setups_text: setups_text(&setup_directions),
         setup_plan_text: plan::text(&setup_plan),
@@ -243,6 +259,17 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
 
 const MATERIAL: &str = "MACH-MATERIAL";
 
+/// The verdict of the score; a bent sheet part adds that it is better made another way
+/// (CamCraftLabs#314).
+fn verdict(impossible: bool, sheet: bool, score: f64) -> String {
+    let v = plain_verdict(impossible, score);
+    if sheet {
+        format!("{v}; better made another way: cut and bent from sheet")
+    } else {
+        v
+    }
+}
+
 /// The title of a rule in rules.json; the id when the table has no such rule.
 fn title(r: &Rules, id: &str) -> String {
     r.rules
@@ -261,7 +288,7 @@ pub fn sort_deductions(d: &mut [Deduction]) {
     });
 }
 
-fn verdict(impossible: bool, score: f64) -> String {
+fn plain_verdict(impossible: bool, score: f64) -> String {
     if impossible {
         "impossible on 3-axis as designed".into()
     } else if score >= 90.0 {

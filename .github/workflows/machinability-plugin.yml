@@ -65,6 +65,7 @@ jobs:
           python3 -I crates/machinability-plugin/ci/plugin_ci.py cases
           --scripts tools/solidcraft-parts --expected data/machinability/expected.json
           --cli target/release/machinability --solidcraft solidcraft-cli --tests "$PKG/tests"
+          --steps target/machinability-plugin/steps
       - name: The memory parts (CamCraftLabs#315), the demo part and a part of about 500 faces
         run: >-
           python3 -I crates/machinability-plugin/ci/plugin_ci.py memory

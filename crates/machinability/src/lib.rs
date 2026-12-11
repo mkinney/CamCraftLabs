@@ -38,6 +38,7 @@ pub mod reader;
 pub mod render;
 pub mod rules;
 pub mod settings;
+pub mod sheet;
 pub mod small;
 pub mod stock;
 pub mod summary;
@@ -47,6 +48,7 @@ pub mod threads;
 pub mod through;
 pub mod tubes;
 pub mod walls;
+pub mod waste;
 pub mod workhold;
 
 pub use analysis::{Analysis, analyze};

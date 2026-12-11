@@ -20,9 +20,10 @@ static ENV: Mutex<()> = Mutex::new(());
 /// SolidCraft output (`make.sh <name>`) is not made yet. A part stays on this list until
 /// `make.sh <name>` writes its files, and leaves it in the same change that adds them (the check
 /// below fails as soon as the output exists). The three parts of the web research pass
-/// (CamCraftLabs#33) were made with make_parts_plain2.py by a job that could not run SolidCraft.
+/// (CamCraftLabs#33) were made with make_parts_plain2.py by a job that could not run SolidCraft,
+/// and `sheet_bracket` (CamCraftLabs#314) with make_parts_plain4.py the same way.
 /// `edge_round` (CamCraftLabs#291) left this list when make.sh made its output from the script.
-const AWAITING_OUTPUT: [&str; 3] = ["compound_angle", "no_clamp", "thin_plate"];
+const AWAITING_OUTPUT: [&str; 4] = ["compound_angle", "no_clamp", "sheet_bracket", "thin_plate"];
 
 fn enabled() -> bool {
     std::env::var("MACHINABILITY_SOLIDCRAFT_TESTS").is_ok_and(|v| v == "1")

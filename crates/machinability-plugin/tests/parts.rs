@@ -176,6 +176,29 @@ fn the_reply_counts_match_expected_json() {
     }
 }
 
+/// CamCraftLabs#314: the plugin rates the bent sheet bracket with the same new rules: a sheet
+/// part, a closed fold and the waste, and a verdict that says it is better made another way.
+#[test]
+fn the_plugin_rates_the_sheet_bracket_as_a_sheet_part() {
+    let r = machinability_plugin::rate(
+        &read("parts/sheet_bracket.step"),
+        &Settings::default(),
+        &["sheet_bracket".into()],
+        &[],
+    )
+    .expect("rate");
+    let v = &r.reply;
+    for rule in ["MACH-SHEET-PART", "MACH-CLOSED-FOLD", "MACH-WASTE"] {
+        assert_eq!(v["rules"][rule], 1, "{rule}: {}", v["rules"]);
+    }
+    let verdict = v["verdict"].as_str().expect("verdict");
+    assert!(
+        verdict.ends_with("better made another way: cut and bent from sheet"),
+        "{verdict}"
+    );
+    assert!(v["score"].as_f64().expect("score") <= 10.0);
+}
+
 #[test]
 fn a_file_that_is_not_step_is_refused() {
     let e = machinability_plugin::rate("not a step file", &Settings::default(), &[], &[])
