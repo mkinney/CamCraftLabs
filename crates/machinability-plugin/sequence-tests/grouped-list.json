@@ -1,0 +1,27 @@
+{
+  "description": "CamCraftLabs#309: the panel's grouped list on the slot plate. Rate (two rules, five rows), click the corners' group (the fix area says what Fix chosen rounds), click the thin-wall rule (only that rule; its suggested changes, no fix), Fix chosen on it (nothing changed, the reason in the panel), Show all, click the sharp-corner rule and Fix chosen (all 72 corners, one fillet step), the rating stays current, and the log has the three runs.",
+  "design": "slot_plate.sc",
+  "steps": [
+    {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1},
+     "expect": {"list": {"rule_rows": 2, "first_rule": "MACH-SHARP-CORNER", "rows": 5}}},
+    {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": {"$row": {"step": 1, "rule": "MACH-SHARP-CORNER", "kind": "group"}}},
+     "expect": {"only": null, "fix_area": ["Fix chosen rounds all 72 corners like this with R1.3. Undo goes back."]}},
+    {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": {"$row": {"step": 1, "rule": "MACH-THIN-WALL", "kind": "rule"}}},
+     "expect": {"only": "MACH-THIN-WALL", "open": null, "fix_area": [
+       "Thin wall or floor has no automatic fix. Suggested changes:",
+       "- Make the wall thicker, or lower, or add a rib that supports it.",
+       "- Cut the wall last, in light finishing passes, with support (a fixture or wax)."]}},
+    {"entry": "fix-row", "params": {"panel": "machinability", "event": "press"},
+     "expect": {"applied": false, "corners": 0}},
+    {"entry": "show-all", "params": {"panel": "machinability", "event": "press"},
+     "expect": {"shown": "all", "rules": 2}},
+    {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": {"$row": {"step": 1, "rule": "MACH-SHARP-CORNER", "kind": "rule"}}},
+     "expect": {"fix_area": ["Fix chosen rounds all 72 sharp inside corners with R1.3. Undo goes back."]}},
+    {"entry": "fix-row", "params": {"panel": "machinability", "event": "press"},
+     "expect": {"applied": true, "corners": 72, "sharp_corners_left": 0}},
+    {"entry": "changed", "params": {"design": null}, "expect": {"rated": true, "stale": false}},
+    {"entry": "log-save", "params": {"panel": "machinability", "event": "press"},
+     "expect": {"saved": "machinability-log.txt", "lines": 3}},
+    {"command": "document.inspect", "fillets": 1}
+  ]
+}

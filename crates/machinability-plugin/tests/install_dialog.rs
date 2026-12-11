@@ -3,7 +3,8 @@
 
 use machinability_plugin::WORK_GRANT;
 use machinability_plugin::manifest::{
-    COMMANDS, DESCRIPTION, ENTRIES, FIX_BUTTONS, RIBBON_TAB, entry_text, manifest,
+    COMMANDS, DESCRIPTION, ENTRIES, FIX_BUTTONS, LOG_BUTTONS, RIBBON_TAB, TOP_BUTTONS, entry_text,
+    manifest,
 };
 use serde_json::Value;
 
@@ -77,9 +78,11 @@ fn every_entry_has_a_human_name_and_a_one_line_text() {
         "Rate this design",
         "Show a finding",
         "Settings",
-        "Fix this corner",
-        "Fix all like this",
+        "Fix chosen",
+        "Fix all like chosen",
         "Fix all sharp corners",
+        "Show all",
+        "Save the log to a file",
     ] {
         assert!(titles.contains(&want), "{want}");
     }
@@ -119,15 +122,22 @@ fn the_panel_only_entries_say_so() {
     }
     assert_eq!(
         panel_only,
-        ["show", "settings", "fix-row", "fix-like", "fix-all"]
+        [
+            "show", "settings", "fix-row", "fix-like", "fix-all", "show-all", "log-save"
+        ]
     );
 }
 
+/// The buttons above the findings and in the Log tab read as their entries; the top row's
+/// **Rate again** is the `rate` entry's button in the panel (CamCraftLabs#309).
 #[test]
 fn the_panel_buttons_read_as_their_entries() {
-    for (entry, label) in FIX_BUTTONS {
-        assert_eq!(entry_text(entry).map(|(t, _)| t), Some(label), "{entry}");
+    for (entry, label) in FIX_BUTTONS.iter().chain(&LOG_BUTTONS) {
+        assert_eq!(entry_text(entry).map(|(t, _)| t), Some(*label), "{entry}");
     }
+    let top: Vec<&str> = TOP_BUTTONS.iter().map(|(e, _)| *e).collect();
+    assert_eq!(top, ["rate", "fix-all", "settings"]);
+    assert_eq!(TOP_BUTTONS[0].1, "Rate again");
     assert_eq!(entry_text("nothing"), None);
 }
 
@@ -157,11 +167,22 @@ fn the_ribbon_buttons_are_in_a_tab_solidcraft_knows() {
         for s in e["slots"].as_array().into_iter().flatten() {
             assert_eq!(s["kind"], "ribbon");
             assert_eq!(s["name"], RIBBON_TAB);
-            assert_eq!(s["label"], e["input_schema"]["title"]);
-            with_slots.push(e["name"].as_str().expect("name").to_string());
+            with_slots.push((
+                e["name"].as_str().expect("name").to_string(),
+                s["label"].as_str().expect("label").to_string(),
+            ));
         }
     }
-    assert_eq!(with_slots, ["rate", "fix"]);
+    // Short ribbon labels (CamCraftLabs#309); the menu and dialog keep the full names.
+    assert_eq!(
+        with_slots,
+        [
+            ("rate".to_string(), "Rate".to_string()),
+            ("fix".to_string(), "Fix corners".to_string())
+        ]
+    );
+    assert_eq!(entry_text("rate").map(|(t, _)| t), Some("Rate this design"));
+    assert_eq!(entry_text("fix").map(|(t, _)| t), Some("Fix sharp corners"));
 }
 
 /// The guide's Install section: it explains what the dialog cannot (CamCraftLabs#307).

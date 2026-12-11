@@ -1,0 +1,135 @@
+//! The panel's clicks and its log (CamCraftLabs#309): `show` (a row of the findings list),
+//! `show-all`, `log-save` and the run log's line after each rating or fix. Split from
+//! component.rs to keep each file short.
+//! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
+
+use super::craft::plugin::types::PluginError;
+use super::craft::plugin::{clock, files, ui, user_storage};
+use super::{
+    bodies, draw, invalid, keep, load, log_lines, run, shown, status, to_wit, token, usage,
+};
+use crate::list::{self, Kind};
+use crate::options::PANEL;
+use crate::runlog;
+use serde_json::{Value, json};
+
+/// A click on a row of the findings list: selects the row's faces and frames them (`view.fit`,
+/// which SolidCraft applies after the run), and opens the row in the list: a rule shows only its
+/// own findings, a group its places; the fix area then says what **Fix chosen** does to it.
+pub(super) fn show(params: &Value) -> Result<Value, PluginError> {
+    let row = params
+        .get("row")
+        .and_then(Value::as_str)
+        .ok_or_else(|| invalid("row", "click a finding in the panel first"))?;
+    let selected = match crate::select_params(row, &bodies()?) {
+        Ok(args) => {
+            let reply = run("select.set", &args)?;
+            run("view.fit", &json!({}))?;
+            reply.get("selected").cloned().unwrap_or(Value::Null)
+        }
+        // A rule or group row whose faces SolidCraft could not name still opens in the list.
+        Err(e) if matches!(list::kind(row), Some((Kind::Finding, _)) | None) => {
+            return Err(invalid("row", e));
+        }
+        Err(_) => Value::Null,
+    };
+    // The fix buttons act on the row clicked last (CamCraftLabs#264).
+    user_storage::set("row", &Value::String(row.into()).to_string())?;
+    let now = token()?;
+    let mut reply = json!({ "selected": selected });
+    if let Some(mut saved) = load(&now) {
+        saved.view = list::clicked(&saved.model, &saved.view, row);
+        saved.chosen = Some(row.to_string());
+        keep(&now, &saved)?;
+        draw(&saved)?;
+        shown(&now)?;
+        reply["only"] = json!(saved.view.only);
+        reply["open"] = json!(saved.view.open);
+        reply["fix_area"] = json!(list::chosen(&saved.model, Some(row)));
+    }
+    Ok(reply)
+}
+
+/// **Show all**: every rule's findings again, after a rule row was clicked.
+pub(super) fn show_all() -> Result<Value, PluginError> {
+    let now = token()?;
+    let Some(mut saved) = load(&now) else {
+        status(crate::rated::NOT_RATED_YET)?;
+        ui::show_panel(PANEL, true)?;
+        return Ok(json!({"shown": false}));
+    };
+    saved.view = list::View::default();
+    keep(&now, &saved)?;
+    draw(&saved)?;
+    shown(&now)?;
+    Ok(json!({"shown": "all", "rules": saved.model.rules.len()}))
+}
+
+/// **Save the log to a file**: the panel's last runs, oldest first, in the work folder, to
+/// attach to a bug report (SolidCraft 0.60.2 gives a plugin no clipboard).
+pub(super) fn log_save() -> Result<Value, PluginError> {
+    let lines = log_lines()?;
+    let text = runlog::file_text(&lines, env!("CARGO_PKG_VERSION"));
+    files::write_file(crate::WORK_GRANT, runlog::LOG_FILE, text.as_bytes())?;
+    status(&format!(
+        "Saved the last {} runs to {} in the plugin's work folder.",
+        lines.len(),
+        runlog::LOG_FILE
+    ))?;
+    ui::show_panel(PANEL, true)?;
+    Ok(json!({"saved": runlog::LOG_FILE, "lines": lines.len()}))
+}
+
+/// What a run's reply says, for its log line: the error, the fix's status or the score.
+fn result(reply: &Value) -> String {
+    if let Some(e) = reply.get("error").and_then(Value::as_str) {
+        return format!("failed: {e}");
+    }
+    if let Some(s) = reply.get("status").and_then(Value::as_str) {
+        return s.to_string();
+    }
+    match reply.get("score").and_then(Value::as_f64) {
+        Some(score) => format!(
+            "score {score:.0}, {} findings",
+            reply
+                .get("finding_count")
+                .and_then(Value::as_u64)
+                .unwrap_or(0)
+        ),
+        None => "done".to_string(),
+    }
+}
+
+/// Adds the line of the run `entry` that started at `started` (seconds since 1970) to the log
+/// and to the panel's Log tab.
+pub(super) fn log_run(entry: &str, started: u64, reply: &Value) -> Result<(), PluginError> {
+    let rating = reply.get("rating").unwrap_or(reply);
+    let design = rating
+        .get("bodies")
+        .and_then(Value::as_array)
+        .map(|b| {
+            b.iter()
+                .filter_map(Value::as_str)
+                .collect::<Vec<_>>()
+                .join(", ")
+        })
+        .unwrap_or_default();
+    let used = usage();
+    let run = runlog::Run {
+        started,
+        seconds: if started == 0 {
+            0
+        } else {
+            clock::now().saturating_sub(started)
+        },
+        entry: entry.to_string(),
+        design,
+        faces: rating.get("faces").and_then(Value::as_u64),
+        memory_bytes: used["memory_bytes"].as_u64().unwrap_or(0),
+        memory_limit_bytes: used["memory_limit_bytes"].as_u64().unwrap_or(0),
+        result: result(reply),
+    };
+    let lines = runlog::push(log_lines()?, runlog::line(&run));
+    user_storage::set("log", &json!(lines).to_string())?;
+    ui::set_data(PANEL, &to_wit(runlog::rows(&lines)))
+}
