@@ -54,6 +54,10 @@ fn the_shipped_tables_have_no_source_problem() {
     let mut problems = check_table("processes.json", &p, &r);
     problems.extend(check_table("materials.json", &m, &r));
     problems.extend(check_table("machines.json", &x, &r));
+    // The crucibles of the melt check (CamCraftLabs#235).
+    let c = mold::data::crucibles().expect("crucibles.json parses");
+    assert!(c.rows.values().all(|row| row.kind == "crucible"));
+    problems.extend(check_table("crucibles.json", &c, &r));
     assert_eq!(problems, Vec::<String>::new());
 }
 
