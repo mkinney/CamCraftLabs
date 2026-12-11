@@ -41,11 +41,17 @@ def expected(path: str):
     return TYPES.get(Path(path).suffix)
 
 
-def fetch(url: str) -> tuple[str, str]:
+def seconds_for(size: int) -> int:
+    """curl's time limit for a file of SIZE bytes: 30 s, plus 1 s a megabyte, so that a large file
+    (the SolidCraft design reader of the machinability page, CamCraftLabs#255) can download."""
+    return 30 + size // 1_000_000
+
+
+def fetch(url: str, seconds: int = 30) -> tuple[str, str]:
     """(status, content type) from curl; ("000", "") when curl fails."""
     r = subprocess.run(
         [
-            "curl", "-sS", "--max-time", "30", "--retry", "2", "--retry-delay", "3",
+            "curl", "-sS", "--max-time", str(seconds), "--retry", "2", "--retry-delay", "3",
             "-o", "/dev/null", "-w", "%{http_code} %{content_type}", "--url", url,
         ],
         capture_output=True,
@@ -61,7 +67,8 @@ def check(base: str, site: Path, items: list[str]) -> list[str]:
     for item in items:
         for path in files_of(site, item):
             url = base + quote(path)
-            status, ctype = fetch(url)
+            local = site / path
+            status, ctype = fetch(url, seconds_for(local.stat().st_size if local.is_file() else 0))
             want = expected(path)
             ok = status == "200"
             if ok and want:
