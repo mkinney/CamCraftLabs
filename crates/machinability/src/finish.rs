@@ -50,7 +50,8 @@ pub struct Band {
 /// A second process after milling: the face kinds (`bore`, `flat`, `3d`) it fits, and the
 /// finest Ra in µm that it reaches in normal practice in each material it fits, keyed by a
 /// material id of materials.json or, for the rest, by the material's group (`P`, `M`, `K`, `N`,
-/// `S`, `plastic` ...). A material in neither has `not_for` as the reason.
+/// `S`, `plastic` ...). A material in neither is left out, with the reason `not_for_by` gives for
+/// its id or group, else `not_for`.
 #[derive(Debug, Clone, Deserialize)]
 pub struct Process {
     pub name: String,
@@ -58,6 +59,9 @@ pub struct Process {
     pub reaches: BTreeMap<String, f64>,
     pub does: String,
     pub not_for: String,
+    /// A reason that holds only for some materials, by material id or group.
+    #[serde(default)]
+    pub not_for_by: BTreeMap<String, String>,
     pub source: String,
 }
 
@@ -68,6 +72,14 @@ impl Process {
             .get(id)
             .or_else(|| self.reaches.get(group))
             .copied()
+    }
+
+    /// Why this process is left out for a material that it does not fit.
+    pub fn why_not(&self, id: &str, group: &str) -> &str {
+        self.not_for_by
+            .get(id)
+            .or_else(|| self.not_for_by.get(group))
+            .unwrap_or(&self.not_for)
     }
 }
 
@@ -278,7 +290,7 @@ pub fn processes_for<'a>(
                 best / UM_PER_UIN,
                 p.source
             )),
-            None => out.push(format!("{}: {}", p.name, p.not_for)),
+            None => out.push(format!("{}: {}", p.name, p.why_not(id, group))),
         }
     }
     (fit, out)

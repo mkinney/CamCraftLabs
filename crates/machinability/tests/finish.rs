@@ -218,7 +218,7 @@ fn each_material_gets_only_the_processes_that_fit_it() {
         "{flat}"
     );
     assert!(
-        flat.contains("lapping: soft materials lap less well"),
+        flat.contains("lapping: soft materials such as aluminium and plastics can be lapped but are less satisfactory"),
         "{flat}"
     );
     // brass is ground, though it is in the same group as aluminium
@@ -229,15 +229,44 @@ fn each_material_gets_only_the_processes_that_fit_it() {
             .any(|w| w.contains("on flat faces: needs roller burnishing or surface grinding")),
         "{brass:?}"
     );
-    // titanium: no process of the table; the finding says so and why
-    let ti = whats("deep_hole", 0.4, "titanium-6al4v");
-    assert_eq!(ti.len(), 2);
-    for w in &ti {
-        assert!(
-            w.contains("no listed second process fits this material"),
-            "{w}"
-        );
-        assert!(w.contains("no titanium"), "{w}");
+    // titanium and nickel alloys (group S): honed and lapped (Bralla pp. 4.189, 4.194), the
+    // nickel alloys ground too (pp. 4.177-4.178); never "no process" at 0.4 or 0.2
+    for ra in [0.4, 0.2] {
+        for m in ["titanium-6al4v", "inconel-718", "inconel-625"] {
+            let s = whats("deep_hole", ra, m);
+            assert_eq!(s.len(), 2, "{m} Ra {ra}: {s:?}");
+            assert!(
+                s.iter().all(|w| !w.contains("no listed second process")),
+                "{m} Ra {ra}: {s:?}"
+            );
+            assert!(
+                s.iter().any(|w| w.contains("on bores: needs honing after")),
+                "{m} Ra {ra}: {s:?}"
+            );
+            let flat = s
+                .iter()
+                .find(|w| w.contains("on flat faces"))
+                .expect("flat");
+            let ground = m.starts_with("inconel");
+            let needs = if ground {
+                "on flat faces: needs surface grinding or lapping after"
+            } else {
+                "on flat faces: needs lapping after"
+            };
+            assert!(flat.contains(needs), "{m} Ra {ra}: {flat}");
+            // the reason each process is left out holds for this material
+            assert!(!flat.contains("soft"), "{m} Ra {ra}: {flat}");
+            assert!(
+                !flat.contains("such as aluminium and copper"),
+                "{m}: {flat}"
+            );
+            if !ground {
+                assert!(
+                    flat.contains("give no ground finish for titanium"),
+                    "{m}: {flat}"
+                );
+            }
+        }
     }
     // a plastic: honing for the bore, grinding for the flats, never burnishing
     let pom = whats("deep_hole", 0.4, "acetal");

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Required surface finish of the machinability tool (CamCraftLabs#292; docs/decisions/292-surface-finish.md). ra: Ra in one line. grades: the Ra choices of the setting (page, --finish, MCP finish), each in micrometres and microinches with what the surface is like and where it is used, in our own words from the sources in grades_source. bands: the extra work for a finish finer than below_um (the finest band that applies is used; Ra 3.2 and rougher has none). processes: the second processes after milling for the finest band, with the face kinds they fit (bore, flat, 3d) and the finest Ra in µm each reaches in normal practice, by material id or by material group of materials.json; a material in neither is left out with not_for as the reason. Books: Machinery's Handbook (29th ed., Industrial Press, 2012); Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999); Fitzpatrick, Machining and CNC Technology (3rd ed., McGraw-Hill, 2014); Sandvik Coromant, Modern Metal Cutting: A Practical Handbook (1994). Pages are the printed pages.",
+  "note": "Required surface finish of the machinability tool (CamCraftLabs#292; docs/decisions/292-surface-finish.md). ra: Ra in one line. grades: the Ra choices of the setting (page, --finish, MCP finish), each in micrometres and microinches with what the surface is like and where it is used, in our own words from the sources in grades_source. bands: the extra work for a finish finer than below_um (the finest band that applies is used; Ra 3.2 and rougher has none). processes: the second processes after milling for the finest band, with the face kinds they fit (bore, flat, 3d) and the finest Ra in µm each reaches in normal practice, by material id or by material group of materials.json; a material in neither is left out, with the reason not_for_by gives for its id or group, else not_for. Books: Machinery's Handbook (29th ed., Industrial Press, 2012); Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999); Fitzpatrick, Machining and CNC Technology (3rd ed., McGraw-Hill, 2014); Sandvik Coromant, Modern Metal Cutting: A Practical Handbook (1994). Pages are the printed pages.",
   "ra": "Ra is the average height of the surface's peaks and valleys above and below its centre line, in micrometres (µm) or microinches (µin; 1 µin = 0.0254 µm); smaller is smoother. A finish callout is a maximum: any smoother surface is accepted.",
   "ra_source": "Machinery's Handbook 29th ed. pp. 737, 746; Fitzpatrick 3rd ed. pp. 206, 210",
   "grades": [
@@ -38,32 +38,36 @@
       "name": "roller burnishing",
       "kinds": ["bore", "flat"],
       "reaches": { "P": 0.2, "M": 0.2, "N": 0.2, "K": 0.46 },
-      "does": "hardened rolls press the peaks into the valleys and work-harden the face without removing metal, in one pass; it does bores, outside diameters and flat seats with a burnishing head, not complicated shapes. A ductile metal (over 18 % elongation, under Rc 32) reaches about 8 µin; a low-ductility one such as grey cast iron 18 to 24 µin",
-      "not_for": "it needs a ductile or malleable metal, and its list of materials (wrought steel to Rc 45, cast iron, stainless steel, aluminium, copper, brass, magnesium) has no titanium, nickel alloy, plastic or wood",
+      "does": "hardened rolls press the peaks into the valleys and work-harden the face without removing metal, in one pass; it does bores, outside diameters and flat seats with a burnishing head, not complicated shapes. A ductile metal (over 18 % elongation, under Rc 32) reaches about 8 µin; a low-ductility one such as grey cast iron or heat-treated steel only 18 to 24 µin",
+      "not_for": "it needs a ductile or malleable material, and the source gives no burnished finish for this one: its list (wrought steel to Rc 45, cast iron, stainless steel, aluminium, copper, brass, magnesium) is not exclusive, so ask a burnishing-tool maker",
       "source": "Bralla 2nd ed. pp. 4.199-4.200, 4.203, 4.205"
     },
     {
       "name": "honing",
       "kinds": ["bore"],
-      "reaches": { "P": 0.1, "M": 0.1, "K": 0.1, "N": 0.1, "plastic": 0.1 },
-      "does": "abrasive stones stroked and turned in the bore; 0.25 to 0.4 µm (10 to 15 µin) is easy to hold, finer in hardened steel; its usual range is 0.8 to 0.1 µm",
-      "not_for": "its list of honed materials (steel, cast iron, aluminium, bronze, stainless steel, plastics) has no titanium, nickel alloy or wood",
+      "reaches": { "P": 0.1, "M": 0.1, "K": 0.1, "N": 0.1, "S": 0.1, "plastic": 0.1 },
+      "does": "abrasive stones stroked and turned in the bore; any material that can be cut with conventional tools can be honed; 0.25 to 0.4 µm (10 to 15 µin) is easy to hold, finer in hardened steel; its usual range is 0.8 to 0.1 µm",
+      "not_for": "the source names metals and plastics as honed (steel, cast iron, aluminium, bronze, stainless steel, plastics) and gives no honed finish for this material",
       "source": "Bralla 2nd ed. pp. 4.187, 4.189-4.190; Machinery's Handbook 29th ed. p. 739"
     },
     {
       "name": "surface grinding",
       "kinds": ["flat"],
-      "reaches": { "P": 0.2, "M": 0.2, "K": 0.2, "brass-c360": 0.2, "plastic": 0.2 },
-      "does": "a horizontal-spindle grinder gives 0.5 µm (20 µin) and finer in production and 0.2 µm (8 µin) on short runs; its usual range is 1.6 to 0.1 µm",
-      "not_for": "very soft metals such as aluminium and copper clog the wheel and give a poorer finish, and titanium, nickel alloys and wood are not among the ground materials named (mostly ferrous metals, also brass and plastics)",
-      "source": "Bralla 2nd ed. pp. 4.174, 4.177, 4.182; Machinery's Handbook 29th ed. p. 739"
+      "reaches": { "P": 0.2, "M": 0.2, "K": 0.2, "brass-c360": 0.2, "plastic": 0.2, "inconel-718": 0.2, "inconel-625": 0.2 },
+      "does": "a horizontal-spindle grinder gives 0.5 µm (20 µin) and finer in production and 0.2 µm (8 µin) on short runs; its usual range is 1.6 to 0.1 µm; heat-resistant nickel alloys grind too, but wear the wheel far faster and cost more to grind",
+      "not_for": "very soft metals such as aluminium and copper clog the wheel and give a poorer finish than harder alloys",
+      "not_for_by": {
+        "S": "the source's grindability tables (stainless steels, heat-resistant and nickel alloys, tool steels, refractory metals) give no ground finish for titanium",
+        "wood": "the source names no ground finish for wood"
+      },
+      "source": "Bralla 2nd ed. pp. 4.174, 4.176-4.178, 4.182; Machinery's Handbook 29th ed. p. 739"
     },
     {
       "name": "lapping",
       "kinds": ["flat"],
-      "reaches": { "P": 0.1, "M": 0.1, "K": 0.1 },
-      "does": "a loose abrasive between the face and a flat lap; 0.1 to 0.4 µm (4 to 16 µin) normally and down to 0.025 µm with care, for flat faces of a few to about 80 square centimetres",
-      "not_for": "soft materials lap less well, because the abrasive embeds in them",
+      "reaches": { "P": 0.1, "M": 0.1, "K": 0.1, "S": 0.1 },
+      "does": "a loose abrasive between the face and a flat lap; almost any solid material can be lapped; 0.1 to 0.4 µm (4 to 16 µin) normally and down to 0.025 µm with care, for flat faces of a few to about 80 square centimetres",
+      "not_for": "soft materials such as aluminium and plastics can be lapped but are less satisfactory than hard ones: abrasive trapped in them can later wear the part that mates with the lapped face (a self-destroying abrasive helps)",
       "source": "Bralla 2nd ed. pp. 4.193-4.195"
     },
     {

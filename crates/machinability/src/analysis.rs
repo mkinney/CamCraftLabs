@@ -8,8 +8,8 @@ use crate::near::{self, Envelope};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
 use crate::{
-    angles, coolant, corners, edges, finish, holes, material, small, stock, summary,
-    threads, tubes, walls, workhold,
+    angles, coolant, corners, edges, finish, holes, material, small, stock, summary, threads,
+    tubes, walls, workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;
