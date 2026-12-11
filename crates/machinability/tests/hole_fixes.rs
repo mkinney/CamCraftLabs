@@ -315,6 +315,21 @@ fn a_fix_waits_for_a_known_condition_and_shows_only_when_it_is_met() {
 }
 
 #[test]
+fn an_own_rule_fix_with_an_unknown_condition_is_refused() {
+    // The fix check runs before the own-rule branch, so a typo in `when` cannot hide a fix.
+    let json = r#"{ "weights": { "will_fail": 25, "costly": 8, "note": 2, "repeat_factor": 0.25, "repeat_cap": 2.0, "impossible_score_cap": 39 },
+        "rules": { "R": { "severity": "note", "title": "t", "why": "w",
+        "source": "Own rule: the part must fit", "source_checked": true,
+        "suggestions": [{ "fix": "a", "trade_off": "b", "when": "someday" }] } } }"#;
+    let r = parse_rules(json).unwrap_or_else(|e| panic!("{e}"));
+    let p = check_sources(&r);
+    assert!(
+        p.len() == 1 && p[0].contains("unknown condition 'someday'"),
+        "{p:?}"
+    );
+}
+
+#[test]
 fn old_settings_without_the_new_field_still_read() {
     let mut v = serde_json::to_value(Settings::default()).unwrap_or_else(|e| panic!("{e}"));
     if let Some(o) = v.as_object_mut() {

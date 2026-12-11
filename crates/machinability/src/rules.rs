@@ -145,6 +145,8 @@ pub fn parse_rules(json: &str) -> Result<Rules, String> {
 pub fn check_sources(rules: &Rules) -> Vec<String> {
     let mut out = Vec::new();
     for (id, r) in &rules.rules {
+        // First, so an own rule's fixes are checked too: a typo in `when` would hide the fix.
+        out.extend(check_fixes(id, r));
         if r.source.trim().is_empty() {
             out.push(format!("{id}: no source"));
             continue;
@@ -155,7 +157,6 @@ pub fn check_sources(rules: &Rules) -> Vec<String> {
             }
             continue;
         }
-        out.extend(check_fixes(id, r));
         let books = r.books().len();
         if r.pages.iter().any(|p| p.trim().is_empty()) {
             out.push(format!("{id}: empty page"));
