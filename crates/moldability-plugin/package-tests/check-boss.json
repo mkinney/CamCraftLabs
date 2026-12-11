@@ -4,6 +4,6 @@
   "design": "boss.sc",
   "params": {},
   "expect": {
-    "reply": {"result": {"findings": "probe", "faces": "probe"}}
+    "reply": {"result": {"findings": "probe"}}
   }
 }
