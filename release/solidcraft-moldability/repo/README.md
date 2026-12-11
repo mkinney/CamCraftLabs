@@ -123,8 +123,9 @@ and reviewed there like any CamCraftLabs pull request; nothing is pushed to `mai
    `python3 -I release/solidcraft-machinability/publish.py --plugin moldability --commit <merge commit> --tag vx.y.z --notes notes.md`
    (checks and prepares, pushes nothing), then the same with `--go`. It sets `commit` in
    `source.toml`, adds the `## [x.y.z]` section to `CHANGELOG.md`, pushes the reviewed files and
-   the tag `vx.y.z`.
-3. The release workflow refuses a tag that is not newer than every published release, a tag that
+   the tag `vx.y.z` on a commit of this repository's `main`.
+3. The release workflow refuses a tag on any other commit, a `source.toml` that names a repository
+   other than CamCraftLabs, a tag that is not newer than every published release, a tag that
    is not the manifest's version, a commit that is not on CamCraftLabs main, a changelog without
    the section, and any failing plugin test case; it publishes nothing then. It uploads the tested
    zip, `moldability-<version>.zip`, to a draft release, checks the draft as SolidCraft reads it,

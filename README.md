@@ -60,7 +60,7 @@ part.nc:2: will fail [FANUC-0IF-MC-03] G01 without a F word in this or an earlie
         trade-off: The feed must suit the tool and the material; take it from your cutting data.
 ```
 
-The workflow [`nclint-release.yml`](.github/workflows/nclint-release.yml) builds these on a tag `nc-lint-v*`; a manual run is a dry run that uploads nothing to a release (CamCraftLabs#27).
+The workflow [`nclint-release.yml`](.github/workflows/nclint-release.yml) builds these on a tag `nc-lint-v*`; a manual run is a dry run that uploads nothing to a release (CamCraftLabs#27). It publishes only a tag on a commit of `main`, from the `release` environment (CamCraftLabs#376).
 
 **Build from source.** Build it, then lint one or more programs with a rule set. Generated rule sets are TOML files, one for each of 11 controls, in [`rules/generated/`](rules/generated). The files in [`rules/`](rules) remain as empty pointers that keep the family table stable.
 
