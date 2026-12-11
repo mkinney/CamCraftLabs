@@ -19,8 +19,8 @@ import { checkCard } from "./smoke-card.mjs";
 import { checkCardFix, checkNoFixOffered } from "./smoke-fix.mjs";
 import { checkIntro } from "./smoke-intro.mjs";
 import { checkKey, expectFileName } from "./smoke-key.mjs";
-import { checkLayout, checkList } from "./smoke-list.mjs";
-import { checkView } from "./smoke-view.mjs";
+import { checkLayout, checkList, checkScoreTable } from "./smoke-list.mjs";
+import { checkNoWebGL, checkView } from "./smoke-view.mjs";
 
 // Test parts of the repository for the drop and choose tests (CamCraftLabs#260).
 const DATA = resolve(dirname(fileURLToPath(import.meta.url)), "../../../data/machinability");
@@ -162,8 +162,7 @@ async function main() {
 
     // The finding card (CamCraftLabs#269) and its close-up (smoke-card.mjs).
     await checkCard(evaluate);
-    // Only undercuts: no Apply fix offered (CamCraftLabs#334, smoke-fix.mjs).
-    await checkNoFixOffered(evaluate);
+    await checkNoFixOffered(evaluate); // only undercuts: no Apply fix offered (CamCraftLabs#334)
 
     // Choosing the finding marks its faces in the view.
     const selected = await evaluate(`(() => { document.querySelector("#findings > li").click(); return Number(document.getElementById("view").dataset.selected); })()`);
@@ -271,8 +270,7 @@ async function main() {
     // corners are one card with a collapsed list of places; the card marks all their faces, one
     // place marks its two. The six sides, as in expected.json: from the top only (the default since
     // CamCraftLabs#261) the thin wall is not found.
-    const pickDirections = (v) =>
-      evaluate(`(() => { const d = document.getElementById("directions"); d.value = ${JSON.stringify(v)}; d.dispatchEvent(new Event("change")); return d.value; })()`);
+    const pickDirections = (v) => evaluate(`(() => { const d = document.getElementById("directions"); d.value = ${JSON.stringify(v)}; d.dispatchEvent(new Event("change")); return d.value; })()`);
     assert.equal(await pickDirections("6"), "6");
     await api.send("DOM.setFileInputFiles", { nodeId, files: [join(DATA, "parts", "slot_plate.step")] });
     const plate = await until((s) => /^slot_plate\.step: /.test(s) || s.startsWith("Cannot check"), "the slot plate");
@@ -310,6 +308,7 @@ async function main() {
     assert.ok(bs.triangles > 100, `the 3D view drew the B-spline part: ${JSON.stringify(bs)}`);
     assert.equal(bs.glError, 0, "no WebGL error on the B-spline part");
     assert.equal(await pickDirections("top"), "top");
+    await checkScoreTable(api, evaluate, until, { nodeId, file: join(DATA, "parts", "odd_hole.step") });
 
     if (a.shot) {
       await evaluate(`document.getElementById("view").scrollIntoView()`);
@@ -367,6 +366,8 @@ async function main() {
     assert.ok(holes.cards > 0, `the hole part draws its cards: ${JSON.stringify(holes)}`);
     assert.ok(holes.texts.some((t) => /: not here \(.*from the other side/.test(t)), `a refused through-hole fix with its reason: ${JSON.stringify(holes)}`);
     assert.ok(holes.texts.some((t) => !t.includes("not here")), `an offered hole fix: ${JSON.stringify(holes)}`);
+    // Last, as it loads the page anew: a browser without WebGL (smoke-view.mjs).
+    const noGl = await checkNoWebGL(api, evaluate, url, until);
 
     assert.equal(errors.length, 0, `the console must stay clean:\n  ${errors.join("\n  ")}`);
     console.log(`browser: headless; ${done}; ${page.score}; ${page.setups.split(".")[0]}; view: ${page.triangles} triangles, ${selected} face(s) marked by the first finding`);
@@ -377,11 +378,11 @@ async function main() {
     console.log(intro);
     console.log(`browser: headless; ${bsDone}; ${bs.score}; view: ${bs.triangles} triangles`);
     console.log(`browser: headless; ${plate}; the corner card marks ${groupFaces} faces, one place ${placeFaces}`);
-    console.log(`Apply fix: ${fixed} ${after.score}; download ${after.download}`);
-    console.log(inCard);
+    console.log(`Apply fix: ${fixed} ${after.score}; download ${after.download}\n${inCard}`);
     console.log(`envelope: 3 bars, tight axis ${env.tight.join(", ")} in the costly colour, MACH-NEAR-TRAVEL card shown; 3D Envelope box: ${env.tightLabel[0]}`);
     console.log(boxes);
     console.log(`hole fixes as text: ${holes.cards} cards, ${holes.texts.length} fix lines`);
+    console.log(noGl);
     console.log("smoke test passed");
   } finally {
     clearTimeout(watchdog);

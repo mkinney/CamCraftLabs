@@ -13,7 +13,7 @@ cargo build -p machinability-web --release --target wasm32-unknown-unknown --loc
 rm -rf "$out"
 mkdir -p "$out"
 cp target/wasm32-unknown-unknown/release/machinability_web.wasm "$out/machinability_web.wasm"
-cp "$here"/web/index.html "$here"/web/app.js "$here"/web/directions.js "$here"/web/view.js "$here"/web/viewbar.js "$here"/web/camera.js "$here"/web/edges.js "$here"/web/findings.js "$here"/web/fixcard.js "$here"/web/fixtext.js "$here"/web/list.js "$here"/web/boxes.js "$here"/web/machines.js "$here"/web/envelope.js "$here"/web/file-name.js "$here"/web/glue.js "$here"/web/files.js "$here"/web/style.css "$here"/web/theme.js "$out/"
+cp "$here"/web/index.html "$here"/web/app.js "$here"/web/directions.js "$here"/web/view.js "$here"/web/viewbar.js "$here"/web/camera.js "$here"/web/edges.js "$here"/web/palette.js "$here"/web/findings.js "$here"/web/fixcard.js "$here"/web/fixtext.js "$here"/web/list.js "$here"/web/scoretable.js "$here"/web/boxes.js "$here"/web/machines.js "$here"/web/envelope.js "$here"/web/file-name.js "$here"/web/glue.js "$here"/web/files.js "$here"/web/style.css "$here"/web/theme.js "$out/"
 # The example part: a test part of the analysis (tools/step-reader/make_parts.py).
 cp data/machinability/parts/undercut.step "$out/example.step"
 echo "built $out"
