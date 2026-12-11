@@ -56,7 +56,9 @@ fn run(name: &str, text: &str, request: &str) -> Result<Value, String> {
     let after = machinability::analyze(name, &done.brep, &s)?;
     let outcome = fix::compare(&before, &after, &targets, radius);
     fix::accept(&outcome, &targets, done.slack)?;
+    let fixes = machinability::holefix::offers(&done.brep, &after, &s);
     let mut out = answer(&done.brep, &done.step, after);
+    out["fixes"] = json!(fixes);
     out["step"] = Value::String(done.step);
     out["outcome"] = json!(outcome);
     Ok(out)

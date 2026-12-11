@@ -1,0 +1,10 @@
+{
+  "entry": "fix-finding",
+  "description": "CamCraftLabs#312 on the demo part of #267 with a 5 mm smallest tool: the R4 corners of the rounded pocket are a MACH-SMALL-RADIUS finding; their Fillet feature's radius is set to R5 (timeline.edit) and the finding is gone.",
+  "design": "part-machinability_demo.sc",
+  "params": {"action": "grow-radius", "near": [-41, 6, 27], "directions": "6", "tool_min_radius": 5},
+  "expect": {
+    "reply": {"result": {"applied": true, "action": "grow-radius", "rule": "MACH-SMALL-RADIUS"}},
+    "model": {"body_count": 1}
+  }
+}

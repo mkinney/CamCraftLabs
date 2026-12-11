@@ -4,7 +4,24 @@
 
 import assert from "node:assert/strict";
 import test from "node:test";
-import { KINDS, buildCards, cardWhat, counts, faceKinds, firstCard, fixPicks, placeText, points, step, total } from "./list.js";
+import { KINDS, buildCards, cardWhat, counts, faceKinds, firstCard, fixPicks, fixTexts, placeText, points, step, total } from "./list.js";
+
+// The hole and radius fixes as text on a card (CamCraftLabs#312): only the card's first finding's,
+// what each would do or why not.
+test("a card lists the hole fixes of its first finding as text", () => {
+  const offers = [
+    { finding: 2, title: "Make it a through hole", ok: false, text: "finding 2: the floor is 15.00 mm from the other side" },
+    { finding: 2, title: "Shorten the hole", ok: true, text: "D3.00 hole shortened from 15.00 to 8.99 mm (3 x D)" },
+    { finding: 3, title: "Smaller common drill", ok: true, text: "x" },
+  ];
+  const card = { places: [{ index: 1, faces: [] }] };
+  assert.deepEqual(fixTexts(card, offers), [
+    "Make it a through hole: not here (finding 2: the floor is 15.00 mm from the other side).",
+    "Shorten the hole: D3.00 hole shortened from 15.00 to 8.99 mm (3 x D).",
+  ]);
+  assert.deepEqual(fixTexts({ places: [{ index: 0, faces: [] }] }, offers), []);
+  assert.deepEqual(fixTexts(card, undefined), []);
+});
 
 const f = (severity, extra = {}) => ({ rule_id: "MACH-X", severity, what: "w", why: { text: "y" }, ...extra });
 const m = (...faces) => ({ faces });

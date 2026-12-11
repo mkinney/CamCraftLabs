@@ -1,0 +1,10 @@
+{
+  "entry": "fix-shorten",
+  "description": "CamCraftLabs#312: the panel's Shorten the hole button before any finding was clicked: nothing changes, and the panel says to click a finding first.",
+  "design": "deep_hole.sc",
+  "params": {"panel": "machinability", "event": "press"},
+  "expect": {
+    "reply": {"result": {"applied": false, "error": "Click a finding in the panel's findings first."}},
+    "model": {"body_count": 1}
+  }
+}

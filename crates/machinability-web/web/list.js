@@ -84,6 +84,15 @@ export function total(deductions) {
 // The index of the first card of a rule (the score table links to it), or -1.
 export const firstCard = (cards, rule) => cards.findIndex((c) => c.first.rule_id === rule);
 
+// The hole and radius fixes of a card (CamCraftLabs#312), as text lines: the page does not change
+// holes or radii in a STEP file, so it says what each fix of the SolidCraft plugin would do on the
+// card's first finding, or why it cannot. `offers` is the answer's `fixes` ({finding (from 1),
+// title, ok, text}). An empty list when the card's rule has none.
+export function fixTexts(card, offers) {
+  const n = (card.places[0]?.index ?? -1) + 1;
+  return (offers ?? []).filter((o) => o.finding === n).map((o) => (o.ok ? `${o.title}: ${o.text}.` : `${o.title}: not here (${o.text}).`));
+}
+
 // The number of cards of each kind, for the legend: {unsafe: n, will_fail: n, costly: n, note: n}.
 export function counts(cards) {
   const n = Object.fromEntries(KINDS.map((k) => [k, 0]));
