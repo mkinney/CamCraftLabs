@@ -158,7 +158,29 @@ fn cli_text_is_the_mockup_layout() {
         .iter()
         .position(|l| l.trim_start().starts_with("Rule"))
         .expect("head");
-    let table: Vec<&str> = lines[head..head + 6].to_vec();
+    let end = head
+        + lines[head..]
+            .iter()
+            .position(|l| l.trim_start().starts_with("Total"))
+            .expect("total");
+    // A long title wraps onto a line of its own ("or needs care", CamCraftLabs#289); the rows
+    // are the lines that start with a heading, a dot, the rule line or Total.
+    assert!(
+        lines[head..end].iter().any(|l| l.trim() == "or needs care"),
+        "the wrapped title"
+    );
+    let table: Vec<&str> = lines[head..=end]
+        .iter()
+        .copied()
+        .filter(|l| {
+            let t = l.trim_start();
+            t.starts_with("Rule")
+                || t.starts_with('\u{25cf}')
+                || t.starts_with('\u{2500}')
+                || t.starts_with("Total")
+        })
+        .collect();
+    assert_eq!(table.len(), 6, "{table:?}");
     assert!(
         table[1].contains("\u{25cf} Sharp inside corner") && table[1].contains(" SHARP-CORNER ")
     );
