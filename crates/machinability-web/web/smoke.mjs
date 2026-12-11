@@ -19,7 +19,7 @@ import { checkCard } from "./smoke-card.mjs";
 import { checkIntro } from "./smoke-intro.mjs";
 import { checkKey, expectFileName } from "./smoke-key.mjs";
 import { checkLayout, checkList, checkScoreTable } from "./smoke-list.mjs";
-import { checkView } from "./smoke-view.mjs";
+import { checkNoWebGL, checkView } from "./smoke-view.mjs";
 
 // Test parts of the repository for the drop and choose tests (CamCraftLabs#260).
 const DATA = resolve(dirname(fileURLToPath(import.meta.url)), "../../../data/machinability");
@@ -360,6 +360,8 @@ async function main() {
     assert.ok(holes.cards > 0, `the hole part draws its cards: ${JSON.stringify(holes)}`);
     assert.ok(holes.texts.some((t) => /: not here \(.*from the other side/.test(t)), `a refused through-hole fix with its reason: ${JSON.stringify(holes)}`);
     assert.ok(holes.texts.some((t) => !t.includes("not here")), `an offered hole fix: ${JSON.stringify(holes)}`);
+    // Last, as it loads the page anew: a browser without WebGL (smoke-view.mjs).
+    const noGl = await checkNoWebGL(api, evaluate, url, until);
 
     assert.equal(errors.length, 0, `the console must stay clean:\n  ${errors.join("\n  ")}`);
     console.log(`browser: headless; ${done}; ${page.score}; ${page.setups.split(".")[0]}; view: ${page.triangles} triangles, ${selected} face(s) marked by the first finding`);
@@ -374,6 +376,7 @@ async function main() {
     console.log(`envelope: 3 bars, tight axis ${env.tight.join(", ")} in the costly colour, MACH-NEAR-TRAVEL card shown; 3D Envelope box: ${env.tightLabel[0]}`);
     console.log(boxes);
     console.log(`hole fixes as text: ${holes.cards} cards, ${holes.texts.length} fix lines`);
+    console.log(noGl);
     console.log("smoke test passed");
   } finally {
     clearTimeout(watchdog);
