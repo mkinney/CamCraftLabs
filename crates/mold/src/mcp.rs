@@ -73,14 +73,15 @@ fn error(id: Value, code: i64, message: &str) -> String {
 fn tool_def() -> Value {
     json!({
         "name": "check_part",
-        "description": "Check a part for injection molding along a pull direction with a flat parting plane. Reads a STEP file, a SolidCraft design (.solidcraft, .sc, through SolidCraft headless) or a reader .json, and returns findings in the shared form (rules MOLD-DRAFT, MOLD-DRAFT-TEXTURE, MOLD-UNDERCUT, MOLD-STRIP, MOLD-WALL, MOLD-WALL-UNIFORM, MOLD-THICK, MOLD-CORNER, MOLD-RIB, MOLD-BOSS), the nominal wall, the marked faces, and the offered draft as a SolidCraft solid.draft script.",
+        "description": "Check a part for injection molding along a pull direction with a flat parting plane. Reads a STEP file, a SolidCraft design (.solidcraft, .sc, through SolidCraft headless) or a reader .json, and returns findings in the shared form (rules MOLD-DRAFT, MOLD-DRAFT-TEXTURE, MOLD-UNDERCUT, MOLD-STRIP, MOLD-WALL, MOLD-WALL-UNIFORM, MOLD-THICK, MOLD-CORNER, MOLD-RIB, MOLD-BOSS), or for gravity casting with a process and a metal (the CAST-* part rules), the nominal wall, the marked faces, and the offered draft as a SolidCraft solid.draft script.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "path": { "type": "string", "description": "Path of a .step, .stp, .solidcraft or .sc file (or a reader .json)" },
                 "pull": { "description": "The direction the moving half leaves the part: \"+z\" (default), \"-x\" ..., or [x, y, z]", "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }] },
                 "parting": { "type": "number", "description": "Height of the flat parting plane along the pull, in mm (default: the lowest point of the part)" },
-                "material": { "type": "string", "description": "Plastic: pp (default), hdpe, ldpe, ps or abs" },
+                "process": { "type": "string", "description": "injection (default), or a gravity casting process: gravity-permanent, zamak-gravity, gravity-sand or gravity-plaster (rules CAST-*)" },
+                "material": { "type": "string", "description": "Plastic for injection: pp (default), hdpe, ldpe, ps or abs; the metal for a casting process (e.g. aluminium-a356, zamak-3)" },
                 "texture_depth": { "type": "number", "description": "Texture depth in mm on the textured faces (default: no texture)" },
                 "texture_faces": { "type": "array", "items": { "type": "integer" }, "description": "The textured faces by id (default: every face)" }
             },
@@ -114,10 +115,11 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
             .ok_or("parting: a number of mm")?;
         s.parting = Some(p);
     }
-    if let Some(m) = args.get("material").and_then(Value::as_str) {
-        crate::material::lookup(m)?;
-        s.material = m.trim().to_ascii_lowercase();
-    }
+    let process = args.get("process").and_then(Value::as_str);
+    let material = args.get("material").and_then(Value::as_str);
+    let (p, m) = crate::settings::process_and_material(process, material)?;
+    s.process = p;
+    s.material = m;
     if let Some(v) = args.get("texture_depth").filter(|v| !v.is_null()) {
         let d = v.as_f64().ok_or("texture_depth: a number of mm")?;
         let (d, _) = parse_texture(&d.to_string())?;

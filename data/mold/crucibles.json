@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "note": "Crucibles for the melt check of gravity casting (CAST-MELT, CamCraftLabs#235): what one crucible pours, as its source gives it. The same value form as materials.json; the source ids are those of rules.json. A crucible that a source gives for one metal only is checked for another metal by volume, through the liquid densities of materials.json (our arithmetic, said in the finding).",
+  "rows": {
+    "no-20": {
+      "name": "No. 20 crucible",
+      "kind": "crucible",
+      "values": {
+        "pour_bronze": { "max": 60, "unit": "lb", "text": "single pour", "src": "ammen", "page": "173", "checked": true },
+        "pour_aluminium": { "max": 20, "unit": "lb", "text": "single pour", "src": "ammen", "page": "173", "checked": true }
+      }
+    }
+  }
+}
