@@ -25,11 +25,6 @@ assert.ok(PARTS.length >= 10, `expected.json names ${PARTS.length} parts`);
 const { load } = await import(pathToFileURL(join(dir, "glue.js")).href);
 const { featureEdges } = await import(pathToFileURL(join(dir, "edges.js")).href);
 const reader = await load(await readFile(join(dir, "machinability_web.wasm")));
-// The SolidCraft design reader (CamCraftLabs#255): the page loads it only when a design is dropped.
-const { isDesign, loadDesignReader } = await import(pathToFileURL(join(dir, "design.js")).href);
-const designs = await loadDesignReader(await readFile(join(dir, "machinability_sc_bg.wasm")));
-const DESIGNS = join(dirname(fileURLToPath(import.meta.url)), "../../../tools/solidcraft-parts/designs");
-const STORED = join(parts, "../solidcraft");
 
 // What must be the same: each rule with its severity and count, the setups, the score, the verdict
 // and the faces that each finding marks.
@@ -80,68 +75,14 @@ for (const p of PARTS) {
   });
 }
 
-// CamCraftLabs#255: every SolidCraft test design, dropped on the page as it is, gives the same score,
-// setups and findings as `machinability analyze <design>.sc`. The CLI reads a design through
-// SolidCraft headless and the OpenCascade reader; CI has no SolidCraft, so the reference is that
-// output stored for each design (data/machinability/solidcraft/<name>.brep.json, decision
-// 33-solidcraft-input items 3 and 4, checked against the designs by the SolidCraft lane). The settings are
-// those of expected.json (six sides), whose findings each design must also give.
-const EXPECTED = JSON.parse(await readFile(join(parts, "../expected.json"), "utf8")).parts;
-const DESIGN_NAMES = (await readdir(DESIGNS)).filter((f) => f.endsWith(".sc")).map((f) => f.slice(0, -3)).sort();
-test("the issue's ten test designs and more are in the folder", () => {
-  assert.ok(DESIGN_NAMES.length >= 10, DESIGN_NAMES.join(" "));
-});
-for (const name of DESIGN_NAMES) {
-  test(`${name}.sc: the page gives the same findings as the command-line tool`, async () => {
-    const step = await designs.toStep(await readFile(join(DESIGNS, `${name}.sc`)));
-    assert.equal(step.ok, true, step.error);
-    const r = await reader.analyze(`${name}.sc`, step.step, { directions: "6" });
-    assert.equal(r.ok, true, r.error);
-    const out = execFileSync(cli, ["analyze", join(STORED, `${name}.brep.json`), "--format", "json", "--directions", "6"], { encoding: "utf8" });
-    assert.deepEqual(summary(r.analysis), summary(JSON.parse(out)));
-    const got = {};
-    for (const f of r.analysis.report.findings) got[f.rule_id] = (got[f.rule_id] ?? 0) + 1;
-    assert.deepEqual(got, EXPECTED[name].rules, `${name}: the findings of expected.json`);
-    const [lo, hi] = EXPECTED[name].score;
-    assert.ok(r.analysis.score >= lo && r.analysis.score <= hi, `${name}: score ${r.analysis.score}`);
-  });
-}
-// The page sends a file to the design reader by its name: the two extensions of the CLI, in any case.
-test("a design is a file named .sc or .solidcraft", () => {
-  for (const name of ["a.sc", "A.SC", "part.solidcraft", "Part.SolidCraft", "x.step.sc"]) assert.equal(isDesign(name), true, name);
-  for (const name of ["a.step", "a.stp", "a.scx", "sc", "a.sc.step", "solidcraft", "a.solidcraft.zip"]) assert.equal(isDesign(name), false, name);
-});
-// The design stays on this computer: the module imports only the clock, random numbers, JavaScript's
-// global object and wasm-bindgen's own helpers (names without their hash), and its glue has no address.
-test("the design reader imports nothing that could send the design anywhere", async () => {
-  const mod = await WebAssembly.compile(await readFile(join(dir, "machinability_sc_bg.wasm")));
-  const imports = WebAssembly.Module.imports(mod).map((i) => `${i.module} ${i.kind} ${i.name.replace(/_[0-9a-f]{16}$/, "")}`);
-  assert.deepEqual([...new Set(imports)].sort(), [
-    "./machinability_sc_bg.js function __wbg___wbindgen_is_undefined",
-    "./machinability_sc_bg.js function __wbg___wbindgen_throw",
-    "./machinability_sc_bg.js function __wbg_getRandomValues",
-    "./machinability_sc_bg.js function __wbg_now",
-    "./machinability_sc_bg.js function __wbg_performance",
-    "./machinability_sc_bg.js function __wbg_static_accessor_GLOBAL",
-    "./machinability_sc_bg.js function __wbg_static_accessor_GLOBAL_THIS",
-    "./machinability_sc_bg.js function __wbg_static_accessor_SELF",
-    "./machinability_sc_bg.js function __wbg_static_accessor_WINDOW",
-    "./machinability_sc_bg.js function __wbindgen_generic",
-    "./machinability_sc_bg.js function __wbindgen_init_externref_table",
-  ]);
-  const glue = await readFile(join(dir, "machinability_sc.js"), "utf8");
-  assert.doesNotMatch(glue, /https?:\/\/|XMLHttpRequest|sendBeacon|WebSocket|EventSource|eval\(|new Function/);
-  // Its one fetch is of the module itself, and only when no module is given; the page gives one.
-  assert.equal([...glue.matchAll(/fetch\(/g)].length, 1);
-});
-test("what is not a design gets a clear error, and the reader keeps working after it", async () => {
-  for (const bad of ["", "ISO-10303-21;", "PK\u0003\u0004garbage"]) {
-    const r = await designs.toStep(new TextEncoder().encode(bad));
-    assert.equal(r.ok, false, bad);
-    assert.ok(r.error.length > 0);
-  }
-  const ok = await designs.toStep(await readFile(join(DESIGNS, "clean.sc")));
-  assert.equal(ok.ok, true, ok.error);
+// CamCraftLabs#330: the page reads STEP files only. A SolidCraft design is rated by the SolidCraft
+// plugin, so the build has no design reader and the page fetches none (files.js gives the pointer).
+test("the built page has no SolidCraft design reader", async () => {
+  const files = await readdir(dir);
+  assert.deepEqual(files.filter((f) => /machinability_sc|design\.js/.test(f)), []);
+  assert.ok(files.includes("files.js"), files.join(" "));
+  const app = await readFile(join(dir, "app.js"), "utf8");
+  assert.deepEqual([...app.matchAll(/fetch\("([^"]+)"/g)].map((m) => m[1]).sort(), ["example.step", "machinability_web.wasm"]);
 });
 
 // CamCraftLabs#263: the 72 sharp corners of the slot plate are one problem in 72 places; every
