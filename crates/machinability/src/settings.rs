@@ -34,6 +34,10 @@ pub struct Settings {
     /// Work material, an id of data/machinability/materials.json (default aluminum-6061).
     #[serde(default = "default_material")]
     pub material: String,
+    /// The coolant that the machine delivers (default flood); MACH-COOLANT compares it with the
+    /// material's need (CamCraftLabs#290).
+    #[serde(default)]
+    pub coolant: crate::coolant::Coolant,
     /// Least depth of part that a vise must grip, in mm (MACH-THIN-PART, MACH-CLAMP).
     #[serde(default = "default_grip")]
     pub min_grip: f64,
@@ -147,6 +151,7 @@ impl Default for Settings {
             stock: None,
             travel: None,
             material: default_material(),
+            coolant: crate::coolant::Coolant::default(),
             min_grip: default_grip(),
             threads: Vec::new(),
             workholding_height: None,
