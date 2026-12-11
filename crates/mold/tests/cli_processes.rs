@@ -150,6 +150,44 @@ fn the_process_options_are_refused_where_they_do_not_belong() {
             ],
             "material",
         ),
+        // Gravity casting (CamCraftLabs#235) next to the processes of CamCraftLabs#236.
+        (
+            vec![
+                "--process",
+                "gravity-permanent",
+                "--material",
+                "aluminium-a356",
+                "--machine",
+                "tormach",
+            ],
+            "not a gravity mold",
+        ),
+        (
+            vec![
+                "--process",
+                "gravity-permanent",
+                "--material",
+                "aluminium-a356",
+                "--mold-material",
+                "sika-ec415",
+            ],
+            "--mold-material",
+        ),
+        (
+            vec![
+                "--process",
+                "epoxy-tooling",
+                "--machine",
+                "tormach",
+                "--crucible",
+                "no-20",
+            ],
+            "gravity mold",
+        ),
+        (
+            vec!["--process", "resin-silicone", "--crucible-cm3", "500"],
+            "gravity mold",
+        ),
     ] {
         let (code, _, err) = run(&more);
         assert_eq!((code, err.contains(want)), (2, true), "{more:?}: {err}");

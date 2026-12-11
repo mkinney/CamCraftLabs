@@ -60,7 +60,7 @@ pub const CAVITY_GREY: (u8, u8, u8) = (192, 192, 192);
 /// The kind (index in `KINDS`) of a cut, by the rule that sizes it.
 pub fn kind(rule: &str) -> usize {
     match rule {
-        "MOLD-VENT" => 2,
+        "MOLD-VENT" | "CAST-VENT" => 2,
         "MOLD-EJECT" | "MOLD-COLD-SLUG" => 3,
         "MOLD-ALIGN" => 4,
         _ => 1,
