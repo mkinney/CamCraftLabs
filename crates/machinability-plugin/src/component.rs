@@ -45,18 +45,20 @@ fn token() -> Result<Value, PluginError> {
     Ok(serde_json::from_str(&design_state::get_token()?).unwrap_or(Value::Null))
 }
 
-/// The design's shape now (rated.rs), from the read-only `inspect.measure`; `None` when
-/// SolidCraft cannot measure it, which never counts as the rated shape.
-fn shape() -> Option<Value> {
-    run("inspect.measure", &json!({}))
+/// The fingerprint of the design's shape now (rated.rs), from the read-only `inspect.measure`;
+/// `None` when SolidCraft cannot measure it, which never counts as the rated shape. The reply
+/// is read as text, not as a JSON tree: the listener calls this on its small fuel budget
+/// (listen.rs).
+fn fingerprint() -> Option<String> {
+    commands::run("inspect.measure", "{}")
         .ok()
-        .and_then(|m| crate::rated::shape(&m))
+        .and_then(|m| crate::rated::fingerprint(&m))
 }
 
 /// Stores the rating the panel now shows as the rating of the design `token` names, with its
-/// shape (rated.rs; one rating per open design, CamCraftLabs#309).
+/// shape's fingerprint (rated.rs; one rating per open design, CamCraftLabs#309).
 fn remember(token: &Value, status: &str) -> Result<(), PluginError> {
-    store_rating(token, crate::rated::record(token, shape(), status))
+    store_rating(token, crate::rated::record(token, fingerprint(), status))
 }
 
 /// The panel of the design `token` names, as the work folder keeps it (list.rs): `Ok(None)` when
@@ -97,8 +99,18 @@ fn store_rating(token: &Value, record: Value) -> Result<(), PluginError> {
     let before = stored("ratings")?;
     let all = crate::rated::with_rating(before.as_ref(), token, record);
     user_storage::set("ratings", &all.to_string())?;
+    let shown = stored("shown")?;
+    keep_listener(Some(&all), shown.as_ref().and_then(Value::as_str))?;
     forget_panels(before.as_ref(), &all);
     Ok(())
+}
+
+/// Stores the listener's small record next to the ratings and the shown design it is made of
+/// (listen.rs, CamCraftLabs#384); every call that stores either one calls this.
+fn keep_listener(ratings: Option<&Value>, shown: Option<&str>) -> Result<(), PluginError> {
+    let record = crate::listen::record(ratings, shown);
+    let text = serde_json::to_string(&record).map_err(|e| invalid("listener", e))?;
+    user_storage::set(crate::listen::KEY, &text)
 }
 
 /// Keeps the panel of the design `token` names in the work folder, for the next click.
@@ -294,27 +306,33 @@ fn settings() -> Result<Value, PluginError> {
 /// a rating, an undo and redo) does not (rated.rs). Another open design shows its own rating,
 /// or says it has none (CamCraftLabs#309). A listener may not export or analyze (it is
 /// read-only, with a small budget), so it does not rate again by itself; `inspect.measure` is a
-/// read-only command.
+/// read-only command. It reads only its own small record (listen.rs, CamCraftLabs#384): the
+/// whole `ratings` would cost too much of its fixed fuel.
 fn changed(params: &Value) -> Result<Value, PluginError> {
     let now = match options::event_design(params) {
         Some(d) => d,
         None => token()?,
     };
-    let shown = stored("shown")?;
-    let shown = shown.as_ref().and_then(Value::as_str);
-    let (reply, text) = crate::rated::freshness_of(stored("ratings")?.as_ref(), shown, &now, shape);
+    let state: crate::listen::Listen = user_storage::get(crate::listen::KEY)?
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or_default();
+    let (reply, text) = crate::listen::check(&state, &now, fingerprint);
     if let Some(text) = text {
         status(&text)?;
     }
     Ok(reply)
 }
 
-/// Notes which design the panel now shows, for the listener (rated.rs `freshness_of`).
+/// Notes which design the panel now shows, for the listener (listen.rs).
 fn shown(token: &Value) -> Result<(), PluginError> {
-    match crate::rated::design_id(token) {
-        Some(id) => user_storage::set("shown", &json!(id).to_string()),
-        None => user_storage::remove("shown").map(|_| ()),
+    let id = crate::rated::design_id(token);
+    match &id {
+        Some(id) => user_storage::set("shown", &json!(id).to_string())?,
+        None => {
+            user_storage::remove("shown")?;
+        }
     }
+    keep_listener(stored("ratings")?.as_ref(), id.as_deref())
 }
 
 /// The entries the run log records: the ones that rate or change the design.

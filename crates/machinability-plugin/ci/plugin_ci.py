@@ -33,6 +33,11 @@
       Installs the release zip the same way, then runs each sequence of DIR (CamCraftLabs#310):
       several plugin entries and commands on one open design, in one SolidCraft session, each
       step checked against its expected result (plugin_sequences.py).
+  listener --zip FILE --designs DIR --solidcraft PROGRAM --scratch DIR
+      For each memory part (part-<name>.sc in DIR, made by `memory`): rates it with the installed
+      zip, then runs the `changed` listener from a copy of the zip that asks for half of
+      SolidCraft's fixed listener fuel, on a new revision of the rated design (CamCraftLabs#384,
+      plugin_listener.py).
 
 Commands run as argument lists, never through a shell.
 """
@@ -366,6 +371,11 @@ def main(argv):
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import plugin_sequences
         fails = plugin_sequences.sequences(f["--zip"], f["--sequences"], f["--designs"], f["--solidcraft"], f["--scratch"])
+    elif len(argv) > 1 and argv[1] == "listener":
+        f = flags(argv[2:], ["--zip", "--designs", "--solidcraft", "--scratch"])
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import plugin_listener
+        fails = plugin_listener.listener(f["--zip"], f["--designs"], f["--solidcraft"], f["--scratch"])
     else:
         print(__doc__, file=sys.stderr)
         return 2
