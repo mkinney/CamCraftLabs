@@ -8,17 +8,42 @@ You need SolidCraft 0.60.2 or newer (desktop).
 
 1. Get the release zip `machinability-<version>.zip`. Releases come from `mkinney/solidcraft-machinability` ([machinability-plugin-release.md](machinability-plugin-release.md), CamCraftLabs#222). Until the first release is published, the zip is the `machinability-plugin` artifact of the `machinability-plugin` CI workflow. You can also build it yourself (see **Build** below).
 2. In SolidCraft, open **Preferences > Plugins**, choose **Install plugin…** and pick the zip.
-3. The confirmation screen lists what the plugin asks for:
-   - **Files: the `file` command group.** The plugin uses it for one command: it exports the open design to STEP.
-   - **A folder `work`, read and write.** Use **Browse…** to choose an empty folder of your own. Each rating writes `machinability-plugin.step` there, replacing the last one; a fix also writes `machinability-fixed.step` (the design after the fix, for the check). The plugin writes and reads no other file.
-   - **Fuel 100,000,000,000 and memory 128 MiB.** These are SolidCraft's default ceilings, so this asks for no more than any plugin gets.
+3. The confirmation screen shows the summary ("Rates how easy the open design is to mill on a 3-axis mill: … Runs on your computer; no network access.") and lists what the plugin asks for:
+   - **Files: the `file` command group** ("Read or write files within the approved folders"). The plugin uses it for one command: it exports the open design to STEP.
+   - **A folder `work-folder-for-step-export`, read and write.** This is the plugin's work folder: it exports the open design to a STEP file here and rates it. Use **Browse…** to pick any empty folder of your own, for example `Documents/SolidCraft/machinability-work` in your home folder (SolidCraft cannot suggest one: **Install** stays off until a folder is chosen). Each rating writes `machinability-plugin.step` there, replacing the last one; a fix also writes `machinability-fixed.step` (the design after the fix, for the check). The plugin writes and reads no other file. Builds made before CamCraftLabs#307 called the folder `work`. SolidCraft keeps an approved folder only under the same name, so installing a newer build over one of those asks for the folder again.
+   - **Use of 5 SolidCraft commands** (the list is below).
+   - **Entries and placement:** the entries by their ids. `rate` and `fix` read **Ribbon: Inspect**; the others read **Available by command**. The words "(unrecognized tabs appear under Plugins)" after the ribbon line are SolidCraft's, shown for every ribbon line: Inspect is a tab SolidCraft knows.
+   - **Fuel 100,000,000,000 and memory 128 MiB.** These are SolidCraft's default ceilings, so the screen asks for no more than any plugin gets.
 4. Choose **Install**.
 
-The plugin calls only five SolidCraft commands: `inspect.measure` (the body names), `file.export_step`, `model.faces` (the face names), `select.set` (selects the faces of a finding) and `solid.fillet` (Apply fix, the only one that changes the design).
+The plugin calls only five SolidCraft commands:
+
+| Command | Why |
+|---|---|
+| `file.export_step` | Exports the open design to the work folder as STEP, the file it rates |
+| `inspect.measure` | Reads the body names, to name the faces of a finding |
+| `model.faces` | Reads SolidCraft's face names, to match them to the STEP faces |
+| `select.set` | Selects the faces of the finding you click |
+| `solid.fillet` | Fix: rounds sharp inside corners; the only command that changes the design |
+
+The entries, by id, with the name SolidCraft shows on their buttons, menu rows and dialogs:
+
+| Entry | Name | What it does |
+|---|---|---|
+| `rate` | Rate this design | Rates the open design and shows the panel (Inspect tab, Plugins menu) |
+| `fix` | Fix sharp corners | Rounds sharp inside corners: every one, one finding, or all like one (Inspect tab, Plugins menu) |
+| `show` | Show a finding | Panel only: selects the faces of the clicked finding |
+| `settings` | Settings | Panel only: opens the rating settings |
+| `fix-row` | Fix this corner | Panel only: rounds the corner of the chosen row |
+| `fix-like` | Fix all like this | Panel only: rounds every corner like the chosen row |
+| `fix-all` | Fix all sharp corners | Panel only: rounds every sharp inside corner |
+| `changed` | Is the machinability rating current? | Runs by itself after a design change and marks the rating out of date (a listener: no ribbon button; its Plugins menu row runs the same check) |
+
+SolidCraft keeps the panel-only entries out of the Plugins menu; they stay commands for the panel, scripts and agents. Every other entry has a Plugins menu row, `changed` too: `"model_group": false` only keeps its button out of the Model tab's Plugins group (SolidCraft 0.60.2 `docs/plugins.md`, "Menu and ribbon entries").
 
 ## Use
 
-- **Rate machinability** in the **Machinability** group of the ribbon's **Inspect** tab (also in the Plugins menu) opens the settings dialog, then rates the open design. The **Machinability** panel docks on the right and shows:
+- **Rate this design** in the **Machinability** group of the ribbon's **Inspect** tab (also in the Plugins menu) opens the settings dialog, then rates the open design. The **Machinability** panel docks on the right and shows:
   - **Summary:** score out of 100, setups, material, part (bodies, size and face count), and status.
   - **Deductions from 100:** each rule with its count and the points it takes off.
   - **Findings:** severity, rule, what was found, and the faces.
@@ -30,8 +55,8 @@ The plugin calls only five SolidCraft commands: `inspect.measure` (the body name
 
 A MACH-SHARP-CORNER finding is an inside vertical corner sharper than your smallest tool (CamCraftLabs#264). The plugin can round it in the open design with SolidCraft's own fillet, as a fillet step of the design:
 
-- In the panel, **click a sharp corner** in the findings, then choose **Round this corner**, or **Round all like this** (every finding with the same rule, measured value and limit). **Round all sharp corners** needs no click.
-- **Round sharp inside corners** (Inspect tab, also in the Plugins menu and as a tool for agents) opens a dialog: **Only finding number** (0 = every one), **Every finding like number** (0 = off) and **Radius** (0 = the default).
+- In the panel, **click a sharp corner** in the findings, then choose **Fix this corner**, or **Fix all like this** (every finding with the same rule, measured value and limit). **Fix all sharp corners** needs no click.
+- **Fix sharp corners** (Inspect tab, also in the Plugins menu and as a tool for agents) opens a dialog: **Only finding number** (0 = every one), **Every finding like number** (0 = off) and **Radius** (0 = the default).
 - **The radius** is 1.3 times the smallest tool radius of the settings (1.3 mm with the 1 mm default), the rule's own advice; the dialog takes any radius above 0 and at most 100 mm. Why 1.3 times: [decisions/264-apply-fix.md](decisions/264-apply-fix.md), item 1.
 - **Checked before it stays.** The plugin runs one `solid.fillet` on the corner edges, exports the changed design, rates it again, and keeps the change only when every chosen corner is gone and the volume grew by the fillets. Otherwise the fix fails with a message and SolidCraft takes the whole call back, so the design is as it was.
 - **The result.** The panel shows the new rating, and its status says how many corners were rounded and how many findings are gone, still there and new. The reply has the same, with the lists. After a fix, click a finding only after **Rate again**: the finding numbers change.
@@ -59,18 +84,18 @@ The plugin keeps the settings for the next rating.
 - **No re-rating on change.** SolidCraft runs a `design.changed` listener as read-only, with a small fuel and time budget. A listener cannot export STEP, so it cannot rate. It only marks the panel as out of date.
 - **Faces are matched, not passed through.** The plugin reads the STEP file, so it matches its faces to SolidCraft's by kind, area, normal, radius and position. A face with no match is still listed in the row by its STEP face number, but a click cannot select it.
 - **Surfaces.** Planes and cylinders are exact. Other surfaces are meshed numerically, as on the web page.
-- **One rating at a time.** The STEP file in `work` is replaced on each rating.
+- **One rating at a time.** The STEP file in the work folder is replaced on each rating.
 
 ## Troubleshooting
 
 | Message | What to do |
 |---|---|
-| permission denied (`file` group or `work` folder) | Install again and approve the `file` group and a `work` folder. |
+| permission denied (`file` group or `work-folder-for-step-export` folder) | Install again and approve the `file` group and a folder for `work-folder-for-step-export`. |
 | the design has no body to rate | The design is empty or holds only sketches. |
 | material 'x': use one of … | Pick a material from the list. |
 | stock: give X, Y and Z above 0 and at most 100000 mm, or all three 0 for none | Give all three sizes, or set all to 0 (machine travel likewise). |
 | the design has changed since it was rated; rate it again | A body was removed after the rating; press **Rate again**. |
-| click a sharp corner in the panel's findings first | **Round this corner** and **Round all like this** act on the finding you clicked last. |
+| click a sharp corner in the panel's findings first | **Fix this corner** and **Fix all like this** act on the finding you clicked last. |
 | the design has changed since it was rated; press Rate again and click the corner | The design changed (or was fixed) after the click; finding numbers may have changed. |
 | the part has no MACH-SHARP-CORNER finding to fix | Nothing to round. |
 | after the fix the check still finds sharp corners … nothing was changed | SolidCraft's fillet did not remove the corner (for example, a radius too small for the tool); the design is as it was. |

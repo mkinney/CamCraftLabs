@@ -1,0 +1,82 @@
+//! The types of `mold make` (CamCraftLabs#234): its settings, the cuts and the plan of the mold.
+//! Provenance: our own code.
+
+use crate::check::Check;
+use crate::make_feed::{Pin, Sprue};
+use crate::settings::Settings;
+use crate::shape::Shape;
+use findings::Report;
+use machinability::geom::V;
+use serde::Serialize;
+
+/// The settings of `mold make`: the part check's settings (pull, parting plane, material) and
+/// the machine, the shrinkage and the body name of the part in SolidCraft.
+#[derive(Debug, Clone)]
+pub struct MakeSettings {
+    pub check: Settings,
+    /// An injection machine of data/mold/machines.json.
+    pub machine: String,
+    /// Put the part check's offered draft (`solid.draft` steps) in front of the mold.
+    pub add_draft: bool,
+    /// Shrinkage in per cent; None: the middle of the material's range.
+    pub shrink_pct: Option<f64>,
+    /// The name SolidCraft gives the part's body when the part is opened with `--in`.
+    pub part_body: String,
+}
+
+/// One solid cut from the block: what it is, the rule that sizes it, and the solid. `start` is
+/// the 1 mm disc that a tapered solid is extruded from (it is cut too).
+#[derive(Debug, Clone, Serialize)]
+pub struct Cut {
+    pub piece: String,
+    pub rule: String,
+    pub shape: Shape,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub start: Option<Shape>,
+}
+
+/// The mold, in the part's frame (mm): the block, the scaling of the part and every cut.
+#[derive(Debug, Clone, Serialize)]
+pub struct Plan {
+    pub part: String,
+    pub part_body: String,
+    pub machine: String,
+    pub material: String,
+    pub shrink_pct: f64,
+    /// The scale factor 1 + shrinkage, about `origin`.
+    pub factor: f64,
+    pub origin: V,
+    pub parting: f64,
+    pub block_min: V,
+    pub block_max: V,
+    pub sprue: Sprue,
+    pub runner_mm: f64,
+    /// Gate depth, width and land, mm.
+    pub gate: [f64; 3],
+    pub pins: Vec<Pin>,
+    pub dowel_mm: f64,
+    pub cuts: Vec<Cut>,
+    /// Sprue, runner, well and gate: the feed system of one shot.
+    pub feed_volume_mm3: f64,
+    pub notes: Vec<String>,
+}
+
+/// The plan, its findings (the part check, then shot, clamp, flow and size) and the part check.
+#[derive(Debug, Clone, Serialize)]
+pub struct Made {
+    pub plan: Plan,
+    pub report: Report,
+    #[serde(skip)]
+    pub check: Check,
+}
+
+/// A length rounded to 0.1 micrometre.
+pub fn r4(x: f64) -> f64 {
+    let r = (x * 1e4).round() / 1e4;
+    if r == 0.0 { 0.0 } else { r }
+}
+
+/// A point rounded to 0.1 micrometre, so that the plan and the script give the same numbers.
+pub fn r4v(p: V) -> V {
+    p.map(r4)
+}

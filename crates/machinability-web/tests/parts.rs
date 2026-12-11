@@ -105,10 +105,27 @@ fn the_answer_has_a_card_for_every_finding() {
         .expect("findings");
     let cards = r["cards"].as_array().expect("cards");
     assert_eq!(cards.len(), findings.len());
-    for (f, c) in findings.iter().zip(cards) {
+    // A problem in several places is one card (CamCraftLabs#263): only its first finding has the
+    // close-up, which shows the faces of all its places.
+    let firsts: Vec<u64> = r["analysis"]["groups"]
+        .as_array()
+        .expect("groups")
+        .iter()
+        .filter_map(|g| g["findings"][0].as_u64())
+        .collect();
+    assert!(
+        firsts.len() < findings.len(),
+        "the undercut faces are grouped"
+    );
+    for (i, (f, c)) in findings.iter().zip(cards).enumerate() {
         let title = c["title"].as_str().expect("title");
         assert!(f["what"].as_str().expect("what").starts_with(title));
-        assert!(c["closeup"].as_str().expect("closeup").starts_with("<svg"));
+        let closeup = c["closeup"].as_str().expect("closeup");
+        if firsts.contains(&(i as u64)) {
+            assert!(closeup.starts_with("<svg"), "{i}");
+        } else {
+            assert_eq!(closeup, "", "{i}");
+        }
         assert!(c["sketch"].as_str().expect("sketch").starts_with("<svg"));
         let urls: Vec<&str> = c["sources"]
             .as_array()

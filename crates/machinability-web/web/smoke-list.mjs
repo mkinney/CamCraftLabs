@@ -89,19 +89,22 @@ export async function checkList(evaluate) {
   assert.deepEqual([(await state()).selected, (await state()).chosen], [0, -1], "a hidden card loses its mark");
   await evaluate(click("#all"));
 
-  // Up and down move between the findings and update the view.
+  // Up and down move between the findings and update the view. Repeated findings are one card
+  // (CamCraftLabs#263), so the number of cards depends on the part: the steps use `total`, and
+  // down stops at the last card.
   await evaluate(key("ArrowDown"));
   const k1 = await state();
   assert.equal(k1.chosen, 0, "down from nothing chooses the first finding");
   assert.ok(k1.selected > 0);
-  await evaluate(key("ArrowDown"));
-  await evaluate(key("ArrowDown"));
-  assert.equal((await state()).chosen, 2, "down moves on");
+  for (let i = 0; i < total; i++) await evaluate(key("ArrowDown"));
+  assert.equal((await state()).chosen, total - 1, "down moves on and stops at the last card");
   await evaluate(key("ArrowUp"));
+  const back1 = Math.max(0, total - 2);
   const k2 = await state();
-  assert.equal(k2.chosen, 1, "up moves back");
-  assert.equal(await evaluate(`document.activeElement === document.querySelectorAll("#findings > li")[1]`), true, "focus follows");
+  assert.equal(k2.chosen, back1, "up moves back");
+  assert.equal(await evaluate(`document.activeElement === document.querySelectorAll("#findings > li")[${back1}]`), true, "focus follows");
   await evaluate(click("#clear"));
+  return total;
 }
 
 // The 3D view stays in the viewport while the findings list scrolls: on a wide screen beside the

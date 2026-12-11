@@ -129,7 +129,8 @@ pub fn merged(saved: &Value, params: &Value) -> Value {
 /// sharp inside corner with 1.3 x the smallest tool radius. Rating fields (as in `rate`) may
 /// be given too (`additionalProperties`); the rest come from the last rating's settings.
 pub fn fix_schema() -> Value {
-    json!({"type": "object", "title": "Round sharp inside corners", "additionalProperties": true,
+    // The title and description are the entry's (manifest::ENTRIES).
+    json!({"type": "object", "additionalProperties": true,
     "properties": {
         "finding": {"type": "integer", "title": "Only finding number (0 = every one)",
                     "default": 0, "minimum": 0},
@@ -177,7 +178,7 @@ pub fn rate_schema() -> Result<Value, String> {
         }
     }
     Ok(
-        json!({"type": "object", "title": "Rate machinability", "additionalProperties": true,
-              "properties": props}),
+        // The title and description are the entry's (manifest::ENTRIES).
+        json!({"type": "object", "additionalProperties": true, "properties": props}),
     )
 }

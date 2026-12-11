@@ -71,8 +71,13 @@ fn a_part_with_no_findings_gets_a_plain_summary() {
 fn a_part_with_findings_keeps_its_findings_list() {
     let a = analyze_file(&data(SLOT), &Settings::default()).expect("analyze");
     let n = a.report.findings.len();
+    // The problems and their places lead the summary (CamCraftLabs#263).
+    assert!(n > 0);
     assert!(
-        a.summary.starts_with(&format!("{n} findings.")),
+        a.summary.starts_with(&format!(
+            "{}. Checked: ",
+            machinability::groups::capital(&a.problems)
+        )),
         "{}",
         a.summary
     );

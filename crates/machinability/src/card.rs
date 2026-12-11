@@ -7,6 +7,7 @@
 use crate::analysis::Analysis;
 use crate::brep::Brep;
 use crate::geom::Mesh;
+use crate::groups::{self, Group};
 use crate::{closeup, pictures};
 use findings::Finding;
 use serde::Serialize;
@@ -86,7 +87,9 @@ pub struct Card {
     pub sketch: String,
 }
 
-/// The cards of all findings of `a`, in the order of the findings.
+/// The cards of all findings of `a`, in the order of the findings. A problem found in several
+/// places (CamCraftLabs#263) is one card: the close-up of its first finding shows the faces of all
+/// its places, numbered as the group; the other findings of the group get no close-up.
 pub fn cards(brep: &Brep, a: &Analysis) -> Vec<Card> {
     let mesh = Mesh::from_brep(brep);
     a.report
@@ -95,28 +98,42 @@ pub fn cards(brep: &Brep, a: &Analysis) -> Vec<Card> {
         .enumerate()
         .map(|(i, f)| {
             let (t, rest) = title(f);
+            let closeup = match a.groups.iter().find(|g| g.findings.contains(&i)) {
+                Some(g) if g.findings.first() == Some(&i) => {
+                    closeup::of_places(&mesh, a, &g.findings, g.id + 1)
+                }
+                Some(_) => String::new(),
+                None => closeup::svg(&mesh, a, i),
+            };
             Card {
                 title: t.to_string(),
                 rest: rest.to_string(),
                 sources: sources(f),
-                closeup: closeup::svg(&mesh, a, i),
+                closeup,
                 sketch: pictures::sketch(&f.rule_id).unwrap_or("").to_string(),
             }
         })
         .collect()
 }
 
-/// The findings as Markdown cards, most serious first.
-pub fn markdown(findings: &[Finding]) -> String {
-    let mut sorted: Vec<&Finding> = findings.iter().collect();
-    sorted.sort_by_key(|f| f.severity);
+/// The findings as Markdown cards: the summary line, then one card per problem, most serious
+/// first. A problem in several places (CamCraftLabs#263) says its count after the title and lists
+/// its places, collapsed, before the sources.
+pub fn markdown(findings: &[Finding], groups: &[Group]) -> String {
+    let mut sorted: Vec<&Group> = groups.iter().collect();
+    sorted.sort_by_key(|g| g.severity);
     if sorted.is_empty() {
         return "No findings.\n".to_string();
     }
-    let mut s = String::new();
-    for f in sorted {
+    let mut s = format!("{}.\n\n", groups::capital(&groups::summary(groups)));
+    for g in sorted {
+        let Some(f) = g.findings.first().and_then(|&i| findings.get(i)) else {
+            continue;
+        };
         let (t, rest) = title(f);
-        let rest = if rest.is_empty() {
+        let rest = if g.count > 1 {
+            format!(": {} places", g.count)
+        } else if rest.is_empty() {
             String::new()
         } else {
             format!(": {rest}")
@@ -126,7 +143,9 @@ pub fn markdown(findings: &[Finding]) -> String {
             f.severity.label(),
             f.rule_id
         ));
-        if let Some(d) = &f.location.detail {
+        if g.count == 1
+            && let Some(d) = &f.location.detail
+        {
             s.push_str(&format!("  - **Where:** {d}\n"));
         }
         if let (Some(m), Some(l)) = (&f.why.measured, &f.why.limit) {
@@ -145,6 +164,16 @@ pub fn markdown(findings: &[Finding]) -> String {
                     g.fix, g.trade_off
                 ));
             }
+        }
+        if g.count > 1 {
+            s.push_str(&format!(
+                "  - <details><summary>{} places</summary>\n\n",
+                g.count
+            ));
+            for p in g.findings.iter().filter_map(|&i| findings.get(i)) {
+                s.push_str(&format!("    - {}\n", groups::place(p)));
+            }
+            s.push_str("\n    </details>\n");
         }
         let src = sources(f);
         s.push_str(&format!("  - **Sources ({}):**\n", src.len()));
