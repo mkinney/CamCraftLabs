@@ -58,6 +58,22 @@ The check asks which faces a tool reaches along a fixed direction, and how few d
 
 The sides are named as the views of the picture: top +Z, bottom -Z, front -Y, back +Y, right +X, left -X; a 45 degree direction joins two (`top-front`). Without a re-clamp, the 4-axis choice does not reach a face that only the end of the rotary axis sees (the `+X` side for A).
 
+**Reach, not touch (CamCraftLabs#336).** A face counts as reached from a direction only where the tool can cut it properly from there, not where it only touches it edge-on (`src/approach.rs`):
+
+- A plane face normal to +Z (or -Z) that the top (or the bottom) reaches over at least half its area is a floor, and is cut from the top (or the bottom). A side direction, which would only run along it, does not count for it. Only Z: the part's Z is its orientation in the vise as modelled, so a wall square to X or Y is still cut by the flank from the top and needs no side setup.
+- A face that turns away from a direction somewhere (a rounded or freeform wall seen from the side) counts for that direction only where it faces the tool by about 10 degrees or more (`MIN_APPROACH` = 0.17, the sine). Along its outline the tool only grazes it. The angle is our own choice, not a number from a source.
+- The wall-height checks (MACH-THIN-WALL) still use the plain contact, because the flank of a tool along a wall measures the wall.
+
+Before this, `loft_overhang` with `--directions 6` had 3 setups (right, back, front) and no top: its block top was "reached" edge-on from the sides. Now its plan is top, right, left, back and front. 12 % of the block top under the boss that leans out is out of reach (MACH-UNDERCUT).
+
+**The setup plan.** Each setup names the faces it cuts and how the part is held in it, in the CLI text (a `setup` line per setup under the facts line), Markdown, `render --page`, the web page (after the setups), the MACH-SETUPS finding, and JSON (`setup_plan`: `side`, `direction`, `faces`, `hold`; `setup_plan_text`). Each face that needs a tool goes to the setup that reaches most of it (the first on a tie). Stock faces (on the bounding box, see `machine_stock_faces`) need no tool and are not listed, so the top of a boss that is the top of the part is not listed either. The hold of a setup, with the part turned that side up (`src/plan.rs`):
+
+1. **Vise:** two opposite plane faces parallel to the tool direction, facing apart, neither cut in this setup, sharing at least `min_grip` of height and `min_grip` of length; below the top of that shared band, nothing of the part sticks out past the two faces (the part does not overhang the jaws).
+2. **Seat**, when there is no vise pair: a plane face at the bottom (normal against the tool), not cut in this setup, at least `min_grip` by `min_grip`, with the whole part over it (the part does not overhang it). The plan names a fixture plate with screws through the part's own holes, double-sided tape or glue, or a vacuum table (a thin plate gets this).
+3. **None:** MACH-HOLD.
+
+When a side setup cuts faces that lean out over the part (an overhang: a normal pointing down by `MIN_APPROACH` or more), the MACH-SETUPS finding names them and says to try a lollipop (undercut) end mill from the top, or a 4th axis or 3+2, before more side setups.
+
 **Simultaneous 5-axis is not rated.** The check is reach along fixed tool directions; a part that needs continuous 5-axis motion gets findings for the faces that no fixed direction reaches.
 
 ## Machines
@@ -235,6 +251,7 @@ The material is aluminium 6061 when none is given (CamCraftLabs#33 web research 
 | MACH-ODD-ANGLE | plane face or hole axis tilted from every axis (more than 0.5 degree); a single tilt of 30, 45 or 60 degrees on a plane is left out (a standard angle cutter cuts it) | note (single tilt), costly (compound angle) |
 | MACH-THIN-PART | smallest size of the part under `min_grip`: too thin to hold in a vise | costly |
 | MACH-CLAMP | no two opposite plane faces facing apart that share a `min_grip` square: no flat pair for vise jaws | costly |
+| MACH-HOLD | a setup of the plan with no way to hold the part: no vise pair that the setup does not cut (and that the part does not overhang) and no flat face under the whole part (see [The setup plan](#tool-directions)); fixes: a plinth or tab cut off last, soft jaws, a fixture plate on the part's own holes, tape, glue or wax, a 4th axis or 3+2 (CamCraftLabs#336) | costly; will fail when no setup of the plan can be held |
 | MACH-MATERIAL | work material rated under 100 per cent of B1112; carries no points itself, the score factor does | note (50 or more), costly (under 50) |
 | MACH-EDGE-ROUND | convex round (cylinder, torus or sphere) or chamfer on an outside edge, with its radius or angle, length and side; a round whose axis is along a tool direction is a plain profile and is left out (CamCraftLabs#291) | note (stock corner-rounding radius, 1/32 to 3/4 in; chamfer for a 60, 82, 90, 100 or 120 degree tool), costly (any other radius, with the ball-end passes for a 0.01 mm scallop; any other chamfer angle) |
 | MACH-THREAD | a named thread: tap less often stocked, no standard tap, left-hand, under 2 mm, deeper than 2 (note) or 3 (costly) diameters, too little room below a blind thread, a tough material | note or costly; each finding names the tool that fits, or says no standard tap does |
@@ -247,7 +264,7 @@ A fix may name the sources that support it (`cites`: the start of one entry of t
 
 ### Checking the sources (CamCraftLabs#97 item 5, CamCraftLabs#164, CamCraftLabs#190)
 
-Twenty-two rules cite a book, and all twenty-two are checked (the table below; the web pages next to the books came with the web research pass of CamCraftLabs#33, and their Pages entry is the section heading and the date read, since a web page has no printed page); MACH-STOCK and MACH-TRAVEL are our own rules and cite none. A new rule, or a new book on a rule, is checked the same way. The pages must be read from the book itself, not from memory or a search:
+Twenty-three rules cite a book, and all twenty-three are checked (the table below; the web pages next to the books came with the web research pass of CamCraftLabs#33, and their Pages entry is the section heading and the date read, since a web page has no printed page); MACH-STOCK and MACH-TRAVEL are our own rules and cite none. A new rule, or a new book on a rule, is checked the same way. The pages must be read from the book itself, not from memory or a search:
 
 1. Name the book with its edition, publisher and year in `source`, and the topic. Books are separated by `; `.
 2. Find the topic in that book and write its page in `pages`, in the order of the books in `source`. Write the page as the book prints it, for example `"312"` or `"5.47"`.
@@ -273,6 +290,7 @@ A finding shows the book with its page (`Book, ..., p. 312`, or `pp. 868-875` fo
 | MACH-HOLE-SLANTED | Machinery's Handbook 29th ed.; Bralla 2nd ed.; Sandvik Coromant (web) | 1125; 4.49; entry angles for solid carbide, exchangeable-tip and indexable drills, read 2026-12-10 | yes |
 | MACH-ODD-ANGLE | Boothroyd and Knight 2nd ed.; Machinery's Handbook 29th ed.; Modus Advanced (web); CNCCookbook (web) | 426; 679, 814; section How Feature Alignment Determines CNC Manufacturing Approach, read 2026-12-10; sine bar, sine plate and sine vise, read 2026-12-10 | yes |
 | MACH-CLAMP | Boothroyd and Knight 2nd ed.; Fitzpatrick 3rd ed.; Purdue University Bechtel Innovation Design Center (web); Haas Tooling (web) | 426; 659-661; sections Surface Types for Clamping and Soft Jaws, read 2026-12-10; items 3 and 5, read 2026-12-10 | yes |
+| MACH-HOLD | Fitzpatrick 3rd ed. | 659-662 | yes |
 | MACH-THIN-PART | Fitzpatrick 3rd ed.; MIT LEAP Group (web); LANG Technik (web); Tormach (web); DATRON (web) | 662; section Parallels and Vises, read 2026-12-10; clamping depth of Makro-Grip, read 2026-12-10; thin tags on tape, read 2026-12-10; vacuum table for thin parts, read 2026-12-10 | yes |
 | MACH-MATERIAL | Bralla 2nd ed.; Rolled Alloys (web); Engineering ToolBox (web); Sandvik Coromant (web); Ensinger (Curbell Plastics) (web); RapidDirect (web); Hubs (Protolabs Network) (web) | 1.47-1.48; table Speed as a % of B1112, read 2026-12-10; machinability table, read 2026-12-10; ISO workpiece groups, read 2026-12-10; pp. 5, 9-10 and 22-23 of the PDF, read 2026-12-10; minimum wall thickness by material, read 2026-12-10; section Thin walls, read 2026-12-10 | yes |
 | MACH-NEAR-TRAVEL | Fitzpatrick 3rd ed.; Smith Vol. II | 658, 661; 125 | yes |

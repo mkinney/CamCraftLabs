@@ -71,32 +71,54 @@ fn the_slot_plate_has_one_group_of_72_corners() {
     );
 }
 
-/// The undercut of `loft_overhang` in expected.json comes from the 3 mm default tool radius
-/// (CamCraftLabs#261), not from its B-spline faces (CamCraftLabs#258): the old 1 mm tool reaches
-/// every face.
+/// The undercut of `loft_overhang` in expected.json is the block top under the boss that leans
+/// out over it (CamCraftLabs#336): only the top cuts that floor, and the boss hides part of it
+/// from the top with any tool. Before #336 the sides reached it edge-on, and only the 3 mm tool
+/// radius (CamCraftLabs#261) left a part of it; a smaller tool leaves more of it now, not less.
 #[test]
-fn the_loft_overhang_undercut_is_the_3_mm_tool() {
-    let rules = |r: f64| -> Vec<String> {
+fn the_loft_overhang_undercut_is_the_block_top_under_the_overhang() {
+    let share = |r: f64| -> (Vec<String>, String) {
         let s = Settings {
             tool_min_radius: r,
             ..common::six_sides()
         };
         let a = analyze_file(&data("parts/loft_overhang.brep.json"), &s).expect("analyze");
-        a.report
+        let ids = a
+            .report
             .findings
             .iter()
             .map(|f| f.rule_id.clone())
-            .collect()
+            .collect();
+        let what = a.report.findings[0].what.clone();
+        (ids, what)
     };
-    assert_eq!(rules(3.0), ["MACH-UNDERCUT", "MACH-SETUPS"]);
-    assert_eq!(rules(1.0), ["MACH-SETUPS"]);
+    for r in [3.0, 1.0] {
+        let (ids, what) = share(r);
+        assert_eq!(ids, ["MACH-UNDERCUT", "MACH-SETUPS"], "tool radius {r}");
+        assert!(what.contains("plane face 0 "), "{what}");
+    }
+}
+
+#[test]
+fn loft_overhang_from_the_top_only_still_finds_the_overhang() {
+    let a = analyze_file(&data("parts/loft_overhang.brep.json"), &Settings::default())
+        .expect("analyze");
+    assert_eq!(a.setup_directions, ["top"]);
+    assert!(
+        a.report
+            .findings
+            .iter()
+            .any(|f| f.rule_id == "MACH-UNDERCUT")
+    );
 }
 
 #[test]
 fn every_rule_of_the_table_is_seeded_by_a_part_or_a_setting() {
     // rules not seeded by a part are seeded by a setting in tests/settings.rs,
-    // tests/material_threads.rs, tests/near_travel.rs and tests/finish.rs
+    // tests/material_threads.rs, tests/near_travel.rs and tests/finish.rs; MACH-HOLD by a test
+    // part turned over in tests/hold.rs
     let by_setting = [
+        "MACH-HOLD",
         "MACH-FINISH",
         "MACH-SMALL-RADIUS",
         "MACH-STOCK",

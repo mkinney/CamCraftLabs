@@ -108,7 +108,7 @@ fn wall_height(brep: &Brep, acc: &Access, face: usize, idx: &[usize], s: &Settin
         if dot(f.normal, *d).abs() > 0.05 || idx.is_empty() {
             continue;
         }
-        let hit = idx.iter().filter(|&&i| acc.mask[i] >> k & 1 == 1).count();
+        let hit = idx.iter().filter(|&&i| acc.touch[i] >> k & 1 == 1).count();
         let e = brep.extent(f, *d);
         if hit * 2 >= idx.len() && e > 1e-6 {
             best = best.min(e);

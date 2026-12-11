@@ -8,8 +8,8 @@ use crate::near::{self, Envelope};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
 use crate::{
-    angles, coolant, corners, edges, finish, holes, material, small, stock, summary, threads,
-    tubes, walls, workhold,
+    angles, coolant, corners, edges, finish, hold, holes, material, plan, small, stock, summary,
+    threads, tubes, walls, workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;
@@ -50,6 +50,10 @@ pub struct Analysis {
     pub setup_directions: Vec<String>,
     /// The setups for the score line, for example `2 setups: top, bottom`.
     pub setups_text: String,
+    /// Each setup with the faces it cuts and how the part is held in it (CamCraftLabs#336).
+    pub setup_plan: Vec<plan::Setup>,
+    /// The plan in words: `top: cuts faces 0 and 3; held in a vise on faces 1 and 2 | right: ...`.
+    pub setup_plan_text: String,
     /// The titles of the rules that ran (CamCraftLabs#261).
     pub checks: Vec<String>,
     /// The plain summary; shown when there are no findings, for example `No problems found: all
@@ -100,7 +104,11 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     hits.extend(corners::sharp(&rules, brep, &mesh, &acc, s));
     hits.extend(corners::radii(&rules, brep, s));
     hits.extend(access::undercuts(&rules, brep, &acc, s));
-    hits.extend(access::setups_hit(&rules, brep, &set, s));
+    // The plan: the faces and the hold of each setup (CamCraftLabs#336).
+    let setup_plan = plan::plan(brep, &acc, &set, s);
+    let extra = hold::setups_extra(&setup_plan, &hold::overhangs(&acc, &setup_plan));
+    hits.extend(access::setups_hit(&rules, brep, &set, s, extra));
+    hits.extend(hold::check(&rules, brep, &setup_plan, s));
     hits.extend(walls::deep(&rules, brep, &mesh, &acc, s));
     hits.extend(walls::thin(&rules, brep, &mesh, &acc, s));
     hits.extend(tubes::thin(&rules, brep, &mesh, &acc, s));
@@ -214,6 +222,8 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         verdict: verdict(impossible, score),
         setups: set.len(),
         setups_text: setups_text(&setup_directions),
+        setup_plan_text: plan::text(&setup_plan),
+        setup_plan,
         setup_directions,
         bbox_size: size,
         volume: brep.volume,

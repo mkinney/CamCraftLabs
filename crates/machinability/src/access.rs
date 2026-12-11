@@ -15,8 +15,12 @@ const FACING: f64 = 0.02;
 
 pub struct Access {
     pub samples: Vec<Sample>,
-    /// One bit for each direction: this sample can be reached from it.
+    /// One bit for each direction: this sample can be cut from it (not only touched edge-on,
+    /// CamCraftLabs#336). The setups and the undercuts use it.
     pub mask: Vec<u32>,
+    /// One bit for each direction: a tool from it touches this sample, edge-on included. Wall
+    /// heights use it: the tool's flank along a wall measures the wall.
+    pub touch: Vec<u32>,
 }
 
 pub fn compute(mesh: &Mesh, s: &Settings) -> Access {
@@ -38,7 +42,15 @@ pub fn compute(mesh: &Mesh, s: &Settings) -> Access {
             }
         }
     }
-    Access { samples, mask }
+    // Not edge-on: floors from their own side, rounded faces not where the tool grazes them
+    // (CamCraftLabs#336).
+    let touch = mask.clone();
+    crate::approach::apply(&samples, &mut mask, &s.directions);
+    Access {
+        samples,
+        mask,
+        touch,
+    }
 }
 
 impl Access {
@@ -165,8 +177,15 @@ pub fn undercuts(rules: &Rules, brep: &Brep, acc: &Access, s: &Settings) -> Vec<
     out
 }
 
-/// The setups finding (none for a single setup) and the directions used.
-pub fn setups_hit(rules: &Rules, brep: &Brep, set: &[usize], s: &Settings) -> Option<Hit> {
+/// The setups finding (none for a single setup) and the directions used; `extra` is the plan
+/// (the faces and the hold of each setup) and any overhang advice (CamCraftLabs#336).
+pub fn setups_hit(
+    rules: &Rules,
+    brep: &Brep,
+    set: &[usize],
+    s: &Settings,
+    extra: String,
+) -> Option<Hit> {
     if set.len() < 2 {
         return None;
     }
@@ -186,7 +205,7 @@ pub fn setups_hit(rules: &Rules, brep: &Brep, set: &[usize], s: &Settings) -> Op
             what: format!("the part needs {}", crate::settings::setups_text(&names)),
             detail: format!("whole part, centre {}", p3(at)),
             measure: Some((format!("{} setups", set.len()), "1 setup".into())),
-            extra: String::new(),
+            extra,
             faces: Vec::new(),
             at,
         },
