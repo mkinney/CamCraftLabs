@@ -125,6 +125,13 @@ const VIEW = `(() => {${LIB}
     const sw = parse(getComputedStyle(document.querySelector("#pane .sw." + k)).backgroundColor);
     out.legend[k] = sw.slice(0, 3).every((v, i) => v === full[i]);
   }
+  // The swatches of the key under the view (CamCraftLabs#333) are the view's colours too.
+  out.key = [...document.querySelectorAll("#view-key .sw")].map((s) => {
+    const want = pal[s.classList[1]].map((x) => Math.round(x * 255));
+    return parse(getComputedStyle(s).backgroundColor).slice(0, 3).every((v, i) => v === want[i]);
+  });
+  // The name of the checked file under the chooser is a text of its own, measured by AUDIT.
+  out.fileName = document.getElementById("file-name").textContent;
   return out;
 })()`;
 
@@ -258,6 +265,8 @@ async function main() {
       const v = await evaluate(VIEW);
       for (const [k, r] of Object.entries(v.contrast)) assert.ok(r >= 3, `${where}: ${k} on the view background ${r.toFixed(2)} < 3`);
       for (const [k, same] of Object.entries(v.legend)) assert.ok(same, `${where}: the legend colour of ${k} is not the view's`);
+      assert.deepEqual(v.key, [true, true, true], `${where}: the three swatches of the view key are the view's colours`);
+      assert.equal(v.fileName, "Checking: example.step", `${where}: the file name under the chooser`);
       const dark = (await state()).effective === "dark";
       const p = await evaluate(PICTURE(dark));
       assert.deepEqual(p.kinds, ["closeup", "sketch"], `${where}: the card pictures are inline SVG`);

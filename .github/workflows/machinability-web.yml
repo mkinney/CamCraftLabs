@@ -83,6 +83,8 @@ jobs:
         run: node --test crates/machinability-web/web/envelope.test.mjs
       - name: Test the machine picker and the view boxes (CamCraftLabs#276)
         run: node --test crates/machinability-web/web/machines.test.mjs
+      - name: Test the file name under the chooser (CamCraftLabs#333)
+        run: node --test crates/machinability-web/web/file-name.test.mjs
       - name: Test the theme variables of style.css (CamCraftLabs#270 with #276)
         run: node --test crates/machinability-web/web/style.test.mjs
       - name: Every sketch label inside its picture, none overlapping (CamCraftLabs#297)

@@ -28,6 +28,7 @@
 <div id="drop" class="drop">
 <label for="file">Drop a file anywhere on this page, or choose one</label>
 <input id="file" type="file" accept=".step,.stp">
+<p id="file-name" class="file-name" aria-live="polite" hidden></p>
 <p id="drop-hint" class="sc-note">STEP files only. For a SolidCraft design (.sc), use the <a href="https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability-plugin.md" rel="noopener noreferrer">SolidCraft plugin</a>: it keeps the parameters and can apply fixes as real features.</p>
 <details id="sc-more" class="sc-more"><summary>More</summary>
 <p id="sc-note" class="sc-note">A SolidCraft design is the part as it was built: it keeps its parameters, so you can change a size and check again, and the plugin makes fixes such as rounding sharp corners as real SolidCraft features, giving back a design you can still edit and undo. The file this page reads is a dead shape: a fix that cannot be made exactly on it may be refused.
@@ -158,6 +159,7 @@ Coming: thread and hole data taken from the design instead of typed in.
 
 <div id="workspace" class="workspace" hidden>
 <section id="pane" class="pane">
+<div id="pane-top" class="pane-top">
 <h2>3D view</h2>
 <div id="legend" class="legend" role="toolbar" aria-label="Show the findings of a kind">
 <button id="all" type="button">All</button>
@@ -187,7 +189,15 @@ Coming: thread and hole data taken from the design instead of typed in.
 <button type="button" data-fit title="The whole part in the view">Fit all</button>
 </div>
 </div>
-<p class="hint"><span class="sw selected"></span> faces of the chosen finding; choosing a finding turns the view to it and zooms in, Fit all goes back. A kind that is off hides its findings and its colours. Drag to turn, wheel to zoom, double-click to reset. Envelope: the machine travel around the part, Stock: the stock size (when you give them); an axis the part is longer on, as it lies in the file, is in <span class="sw will_fail"></span> the colour of "cannot be made as designed", and an envelope axis the part uses more than 70 % of (MACH-NEAR-TRAVEL) is in <span class="sw costly"></span> the costly colour, with its share.</p>
+</div>
+<ul id="view-key" class="hint view-key" aria-label="Key to the 3D view">
+<li><span class="sw selected"></span>Faces of the chosen finding. Choosing a finding turns the view to it and zooms in; Fit all goes back.</li>
+<li>A kind that is switched off hides its findings and their colours. Faces without a colour are see-through (Solid and Hidden change that).</li>
+<li>Drag to turn, wheel to zoom, double-click to reset.</li>
+<li>Envelope: the machine travel around the part. Stock: the stock size. Each is drawn when you give it.</li>
+<li><span class="sw will_fail"></span>An axis the part is longer on than the travel or the stock, as it lies in the file: the colour of "cannot be made as designed".</li>
+<li><span class="sw costly"></span>An envelope axis the part uses more than 70 % of (MACH-NEAR-TRAVEL): the costly colour, with its share.</li>
+</ul>
 </section>
 
 <section id="list" class="list">
