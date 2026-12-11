@@ -55,6 +55,17 @@ pub struct Model {
     pub radius: f64,
     #[serde(default)]
     pub rating: Vec<String>,
+    /// What the hole and radius buttons do on each finding that has them (CamCraftLabs#312).
+    #[serde(default)]
+    pub fixes: Vec<FixLines>,
+}
+
+/// The hole and radius fixes of one finding (number from 1), one line each: what the button
+/// does, or why it cannot here (fixmore::fix_lines).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FixLines {
+    pub finding: usize,
+    pub lines: Vec<String>,
 }
 
 /// What the work folder keeps of a design's panel (`model_file`): the list, what is open in it,
@@ -162,6 +173,7 @@ pub fn model(a: &Analysis, ids: &[String], radius: f64) -> Model {
         rules,
         radius,
         rating: Vec::new(),
+        fixes: Vec::new(),
     }
 }
 
@@ -364,6 +376,16 @@ pub fn chosen(m: &Model, row: Option<&str>) -> Vec<String> {
         return vec![format!(
             "Fix chosen rounds {what} with R{r}. Undo goes back."
         )];
+    }
+    // A hole or small radius: the hole and radius buttons act on the row's first finding.
+    if let Some((_, n)) = kind(row)
+        && let Some(f) = m.fixes.iter().find(|f| f.finding == n)
+    {
+        let mut out = vec![format!(
+            "Finding {n}: press a hole or radius button. Undo goes back."
+        )];
+        out.extend(f.lines.iter().map(|l| format!("- {l}")));
+        return out;
     }
     let mut out = vec![format!(
         "{} has no automatic fix. Suggested changes:",

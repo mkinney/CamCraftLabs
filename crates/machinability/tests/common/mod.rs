@@ -147,6 +147,17 @@ pub fn check_brep(name: &str, b: &machinability::brep::Brep, want: &Value) -> Ve
             fails.push(format!("{name}: {e}"));
         }
     }
+    if let Some(fixes) = want.get("fixes").and_then(Value::as_object) {
+        for (rule, n) in fixes {
+            let n = n.as_u64().expect("fix count") as usize;
+            for f in a.report.findings.iter().filter(|f| &f.rule_id == rule) {
+                if f.suggestions.len() != n {
+                    let got: Vec<&str> = f.suggestions.iter().map(|g| g.fix.as_str()).collect();
+                    fails.push(format!("{name}: {rule} offers {got:?}, expected {n} fixes"));
+                }
+            }
+        }
+    }
     if let Some(face) = want.get("undercut_face_normal") {
         let n: Vec<f64> = (0..3).map(|k| face[k].as_f64().unwrap_or(9.0)).collect();
         let found = a

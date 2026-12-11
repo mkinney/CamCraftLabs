@@ -16,8 +16,9 @@ import { startServer } from "../../nclint-web/web/smoke-server.mjs";
 import { close, connect, findChrome, launch, sleep } from "./chrome.mjs";
 import { checkBoxes } from "./smoke-boxes.mjs";
 import { checkCard } from "./smoke-card.mjs";
-import { checkDesigns } from "./smoke-designs.mjs";
-import { checkLayout, checkList } from "./smoke-list.mjs";
+import { checkIntro } from "./smoke-intro.mjs";
+import { checkKey, expectFileName } from "./smoke-key.mjs";
+import { checkLayout, checkList, checkScoreTable } from "./smoke-list.mjs";
 import { checkView } from "./smoke-view.mjs";
 
 // Test parts of the repository for the drop and choose tests (CamCraftLabs#260).
@@ -92,7 +93,6 @@ async function main() {
   let browser = null;
   let ws = null;
   const errors = [];
-  // Minutes: the first design fetches and compiles the large design reader (CamCraftLabs#255).
   const watchdog = setTimeout(() => (console.error("smoke test timed out"), process.exit(1)), 420_000);
   try {
     browser = await launch(chrome);
@@ -122,7 +122,7 @@ async function main() {
 
     await api.send("Page.navigate", { url });
     const ready = await until((s) => s.startsWith("Ready") || s.startsWith("The reader did not load"), "loading");
-    assert.match(ready, /^Ready\. Drop a STEP file or a SolidCraft design, or choose one\.$/, "the reader loads and WebGL is on");
+    assert.match(ready, /^Ready\. Drop a STEP file, or choose one\.$/, "the reader loads and WebGL is on");
 
     await evaluate(`document.getElementById("example").click()`);
     const done = await until((s) => /^example\.step: /.test(s) || s.startsWith("Cannot check"), "the example part");
@@ -169,6 +169,8 @@ async function main() {
     assert.equal(await checkList(evaluate), Number(example[1]), "the list checks walked every card");
     const heights = await checkLayout(api, evaluate);
     const viewed = await checkView(api, evaluate);
+    // The key under the view as a list, and the file name under the chooser (CamCraftLabs#333).
+    const keyed = await checkKey(api, evaluate, "example.step");
 
     // Drag and drop anywhere on the page (CamCraftLabs#260): two different parts, each dropped on
     // the page body and on the drop box; each drop replaces the result of the one before.
@@ -198,6 +200,7 @@ async function main() {
       const r = await shown();
       assert.deepEqual(r.rules, want, `${where}: the findings of ${part}`);
       assert.ok(r.scoreShown && r.again, `${where}: score shown, "check again" on`);
+      await expectFileName(evaluate, name, where);
       drops.push(`${selector} ${part}: ${want.length}`);
     }
 
@@ -205,15 +208,18 @@ async function main() {
     const leave = await evaluate(LEAVE_IN_PAGE);
     assert.deepEqual(leave, { overChild: true, afterLeave: false }, "the page highlight while a file is dragged");
 
-    // SolidCraft designs dropped as they are (CamCraftLabs#255): smoke-designs.mjs.
-    const scDrops = await checkDesigns({ evaluate, dropInPage: DROP_IN_PAGE, until, shown, rulesOf: (part) => expectedRules(expected, part) });
+    // A dropped SolidCraft design gets the pointer to the plugin, and the top of the page fits at
+    // 1366 x 768 and on a phone (CamCraftLabs#330): smoke-intro.mjs. The last drop left a result,
+    // so the design drop must clear it.
+    const intro = await checkIntro({ api, evaluate, dropInPage: DROP_IN_PAGE, shown });
 
     // A dropped file that is not STEP gets a clear message and clears the old result.
     const txt = await evaluate(`(${DROP_IN_PAGE})("body", "notes.txt", ${JSON.stringify(Buffer.from("not a part").toString("base64"))})`);
     assert.equal(txt.dropTaken, true, "a non-STEP drop is taken, not opened by the browser");
     const notStep = await shown();
-    assert.equal(notStep.status, "notes.txt is not a STEP file or a SolidCraft design. Drop a file that ends in .step, .stp, .sc or .solidcraft.");
+    assert.equal(notStep.status, "notes.txt is not a STEP file. Drop a file that ends in .step or .stp.");
     assert.deepEqual([notStep.rules, notStep.scoreShown, notStep.again], [[], false, false], "the old result is cleared");
+    await expectFileName(evaluate, null, "a non-STEP drop");
 
     // "Choose File" with the same file twice checks it twice (the input is emptied after use).
     const { root } = await api.send("DOM.getDocument");
@@ -227,6 +233,7 @@ async function main() {
       const r = await shown();
       assert.deepEqual(r.rules, wantWall, `choose ${round}: the findings of thin_wall`);
       assert.equal(await evaluate(`document.getElementById("file").value`), "", `choose ${round}: the input is emptied`);
+      await expectFileName(evaluate, "thin_wall.step", `choose ${round}`);
     }
 
     // The envelope drawing (CamCraftLabs#278): a travel at which the part's longer side uses 90 %
@@ -261,8 +268,7 @@ async function main() {
     // corners are one card with a collapsed list of places; the card marks all their faces, one
     // place marks its two. The six sides, as in expected.json: from the top only (the default since
     // CamCraftLabs#261) the thin wall is not found.
-    const pickDirections = (v) =>
-      evaluate(`(() => { const d = document.getElementById("directions"); d.value = ${JSON.stringify(v)}; d.dispatchEvent(new Event("change")); return d.value; })()`);
+    const pickDirections = (v) => evaluate(`(() => { const d = document.getElementById("directions"); d.value = ${JSON.stringify(v)}; d.dispatchEvent(new Event("change")); return d.value; })()`);
     assert.equal(await pickDirections("6"), "6");
     await api.send("DOM.setFileInputFiles", { nodeId, files: [join(DATA, "parts", "slot_plate.step")] });
     const plate = await until((s) => /^slot_plate\.step: /.test(s) || s.startsWith("Cannot check"), "the slot plate");
@@ -300,6 +306,7 @@ async function main() {
     assert.ok(bs.triangles > 100, `the 3D view drew the B-spline part: ${JSON.stringify(bs)}`);
     assert.equal(bs.glError, 0, "no WebGL error on the B-spline part");
     assert.equal(await pickDirections("top"), "top");
+    await checkScoreTable(api, evaluate, until, { nodeId, file: join(DATA, "parts", "odd_hole.step") });
 
     if (a.shot) {
       await evaluate(`document.getElementById("view").scrollIntoView()`);
@@ -337,21 +344,36 @@ async function main() {
     assert.equal(after.score, "Score 100 of 100");
     assert.ok(after.shown && after.href.startsWith("blob:") && after.download === "sharp_corner-fixed.step", JSON.stringify(after));
     assert.equal(after.gone, 4);
+    await expectFileName(evaluate, "sharp_corner-fixed.step", "a fixed part");
 
     // The machine picker and the Envelope and Stock boxes (CamCraftLabs#276).
     const boxes = await checkBoxes(evaluate, until, "sharp_corner-fixed.step");
+
+    // The hole fixes as text on the hole cards (CamCraftLabs#312): drawing them must not stop the
+    // cards (a shadowed `fixes` in app.js once threw and left the list empty).
+    await api.send("DOM.setFileInputFiles", { nodeId, files: [join(DATA, "parts", "deep_hole.step")] });
+    await until((s) => /^deep_hole\.step: /.test(s) || s.startsWith("Cannot check"), "the deep-hole part");
+    const holes = await evaluate(`(() => ({
+      cards: document.querySelectorAll("#findings > li").length,
+      texts: [...document.querySelectorAll("#findings .fix-text li")].map((li) => li.textContent),
+    }))()`);
+    assert.ok(holes.cards > 0, `the hole part draws its cards: ${JSON.stringify(holes)}`);
+    assert.ok(holes.texts.some((t) => /: not here \(.*from the other side/.test(t)), `a refused through-hole fix with its reason: ${JSON.stringify(holes)}`);
+    assert.ok(holes.texts.some((t) => !t.includes("not here")), `an offered hole fix: ${JSON.stringify(holes)}`);
 
     assert.equal(errors.length, 0, `the console must stay clean:\n  ${errors.join("\n  ")}`);
     console.log(`browser: headless; ${done}; ${page.score}; ${page.setups.split(".")[0]}; view: ${page.triangles} triangles, ${selected} face(s) marked by the first finding`);
     console.log(`list: filters, Clear and up/down pass; view height ${heights.wide} px beside the list (1280x800), ${heights.narrow} px on top (390x800)`);
     console.log(viewed);
+    console.log(`${keyed}; file name under the chooser after a drop, a choice, the example and a fix`);
     console.log(`drops (target part: findings): ${drops.join("; ")}; not-STEP drop: message; same file chosen twice: checked twice`);
-    console.log(`SolidCraft designs dropped: ${scDrops}`);
+    console.log(intro);
     console.log(`browser: headless; ${bsDone}; ${bs.score}; view: ${bs.triangles} triangles`);
     console.log(`browser: headless; ${plate}; the corner card marks ${groupFaces} faces, one place ${placeFaces}`);
     console.log(`Apply fix: ${fixed} ${after.score}; download ${after.download}`);
     console.log(`envelope: 3 bars, tight axis ${env.tight.join(", ")} in the costly colour, MACH-NEAR-TRAVEL card shown; 3D Envelope box: ${env.tightLabel[0]}`);
     console.log(boxes);
+    console.log(`hole fixes as text: ${holes.cards} cards, ${holes.texts.length} fix lines`);
     console.log("smoke test passed");
   } finally {
     clearTimeout(watchdog);

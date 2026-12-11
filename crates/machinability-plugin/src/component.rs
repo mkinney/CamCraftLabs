@@ -1,9 +1,10 @@
 //! The glue to SolidCraft's plugin contract (wit/plugin.wit, world `machinability`): the
 //! entries `rate`, `show`, `show-all`, `settings`, `changed`, `log-save` and the Apply fix
-//! entries `fix`, `fix-row`, `fix-like` and `fix-all` (CamCraftLabs#264, #309), and the panel's
+//! entries `fix`, `fix-row`, `fix-like` and `fix-all` (CamCraftLabs#264, #309), the hole and
+//! radius fixes `fix-finding` and `fix-<action>` (CamCraftLabs#312), and the panel's
 //! declarations. Only the WebAssembly build has it; everything it calls is tested natively in
 //! the other modules. The panel's declarations are in `component/panel.rs`, the Apply fix
-//! entries in `component/apply.rs`, the clicks in the list and the log in `component/clicks.rs`.
+//! entries in `component/apply.rs` and `component/apply_more.rs`, the clicks in the list and the log in `component/clicks.rs`.
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 wit_bindgen::generate!({ path: "wit", world: "machinability", generate_all });
@@ -336,7 +337,11 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "fix-row" => fix(&p, FixFrom::Row { like: false }),
             "fix-like" => fix(&p, FixFrom::Row { like: true }),
             "fix-all" => fix(&p, FixFrom::All),
-            _ => return Err(invalid("entry", format!("no entry `{entry}`"))),
+            crate::fixmore::TOOL_ENTRY => apply_more::fix_more(&p, None),
+            other => match crate::fixmore::action_of_entry(other) {
+                Some(action) => apply_more::fix_more(&p, Some(action)),
+                None => return Err(invalid("entry", format!("no entry `{entry}`"))),
+            },
         };
         // A rating changes no shape, and a fix only from its fillet on. A run from the panel
         // that fails before any change, and is not cancelled, ends with its reason in the
@@ -368,6 +373,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
 }
 
 mod apply;
+mod apply_more;
 mod clicks;
 mod panel;
 use apply::{FixFailed, FixFrom, fix};

@@ -312,13 +312,17 @@ fn the_cli_and_the_page_show_the_sheet_findings() {
         .output()
         .expect("run");
     assert!(o.status.success());
-    let text = String::from_utf8_lossy(&o.stdout);
+    // The text report wraps its lines: compare with the runs of white space made one space.
+    let text = String::from_utf8_lossy(&o.stdout)
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
     for want in [
         "better made another way: cut and bent from sheet",
-        "[MACH-SHEET-PART] Bent sheet-metal part",
+        "COSTLY Bent sheet-metal part the part is a 1.50 mm sheet with 2 bends",
         ADVICE,
-        "[MACH-CLOSED-FOLD]",
-        "[MACH-WASTE] Most of the block becomes chips",
+        "CANNOT BE MADE Closed fold or hem that no tool can enter",
+        "COSTLY Most of the block becomes chips the part keeps",
     ] {
         assert!(text.contains(want), "{want} not in:\n{text}");
     }

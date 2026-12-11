@@ -1,16 +1,18 @@
 // The page of machinability web (CamCraftLabs#97). Everything runs here: the STEP file is read in
-// the browser and given to the WebAssembly module; nothing is sent anywhere. A SolidCraft design is
-// made into STEP here first, by SolidCraft's engine as WebAssembly (CamCraftLabs#255, design.js).
+// the browser and given to the WebAssembly module; nothing is sent anywhere. The page reads STEP
+// files only; a SolidCraft design gets a pointer to the SolidCraft plugin (CamCraftLabs#330, files.js).
 // Text from the file and the rules is put in the page with textContent only, never as HTML.
 
 import { nearAxes } from "./boxes.js";
-import { isDesign, loadDesignReader } from "./design.js";
 import { drawEnvelope } from "./envelope.js";
+import { showFileName } from "./file-name.js";
+import { notChecked } from "./files.js";
 import { load } from "./glue.js";
 import { directionsValue } from "./directions.js";
 import { createFindings } from "./findings.js";
-import { fixPicks } from "./list.js";
+import { fixPicks, fixTexts } from "./list.js";
 import { createPicker } from "./machines.js";
+import { showTable } from "./scoretable.js";
 import { createView } from "./view.js";
 import { createViewBar } from "./viewbar.js";
 
@@ -19,14 +21,15 @@ const $ = (id) => document.getElementById(id);
 let reader = null;
 let view = null;
 let list = null; // the findings list and its legend (findings.js)
-let current = null; // {name, bytes} of the last file (for a design: the STEP made from it)
-let designs = null; // the design reader (design.js), loaded with the first design
+let current = null; // {name, bytes} of the last file
 let download = null; // the object URL of the last changed STEP
+let fixes = []; // the hole and radius fixes of the shown result (CamCraftLabs#312)
 
 // "Apply fix" (CamCraftLabs#264): the one rule with a fix so far, and the rule's own default
 // radius, 1.3 times the smallest tool radius (src/fixweb.rs, machinability::fix).
 const FIX_RULE = "MACH-SHARP-CORNER";
 const RADIUS_FACTOR = 1.3;
+const setFile = (file) => showFileName($("file-name"), (current = file)?.name); // {name, bytes} or null, named under the chooser (CamCraftLabs#333)
 // Findings of one rule with the same measured value and limit are one problem in many places.
 const groupKey = (f) => `${f.rule_id}|${f.why.measured ?? ""}|${f.why.limit ?? ""}`;
 
@@ -70,8 +73,19 @@ function options() {
 // The "Apply fix" buttons of a card (CamCraftLabs#264), for the one rule that has a fix. `card` is
 // a card of list.js (one finding, or the places of a group); findings: all findings of the part.
 function fixButtons(card, findings) {
+  const texts = fixTexts(card, fixes);
+  if (texts.length) {
+    // The hole and radius fixes (CamCraftLabs#312): text, since the page does not change holes
+    // or radii in a STEP file; the SolidCraft plugin makes them as undoable edits.
+    const box = el("div", "fix-text");
+    box.append(el("p", "", "Apply fix in SolidCraft (the Machinability plugin's buttons for this finding):"));
+    const ul = el("ul", "fix");
+    for (const t of texts) ul.append(el("li", "", t));
+    box.append(ul, el("p", "", "The page changes only sharp inside corners itself; change this one in SolidCraft or your CAD."));
+    return box;
+  }
   if (card.first.rule_id !== FIX_RULE) return null;
-  const fixes = el("p", "fixes");
+  const buttons = el("p", "fixes");
   for (const { text, pick } of fixPicks(card, findings, (a, b) => groupKey(a) === groupKey(b))) {
     const b = el("button", "", text);
     b.type = "button";
@@ -79,9 +93,9 @@ function fixButtons(card, findings) {
       e.stopPropagation();
       applyFix(pick);
     });
-    fixes.append(b);
+    buttons.append(b);
   }
-  return fixes;
+  return buttons;
 }
 
 // The analysis summary for a part with no findings (CamCraftLabs#261), the same text as the CLI;
@@ -110,19 +124,13 @@ function showResult(r, opts) {
     `Part size ${a.bbox_size.map((x) => x.toFixed(1)).join(" x ")} mm. ` +
     `Read ${r.reader.faces} faces (${Object.entries(r.reader.kinds).map(([k, n]) => `${n} ${k}`).join(", ")}).` +
     (r.reader.mm_per_unit !== 1 ? ` The file is in ${r.reader.mm_per_unit === 25.4 ? "inches" : "metres"}; shown in mm.` : "");
-  const body = $("deductions").tBodies[0];
-  body.replaceChildren();
-  for (const d of a.deductions) {
-    const tr = el("tr");
-    tr.append(el("td", "", d.rule_id), el("td", "", String(d.problems)), el("td", "", String(d.count)), el("td", "", d.points.toFixed(1)));
-    body.append(tr);
-  }
-  $("deductions").hidden = a.deductions.length === 0;
   drawEnvelope($("envelope"), a.envelope ?? null);
   $("workspace").hidden = false;
   view?.setPart(r.faces);
   view?.setBoxes({ envelope: opts.travel ?? null, stock: opts.stock ?? null, near: nearAxes(a.envelope) });
+  fixes = r.fixes ?? [];
   list.show(a.report.findings, a.marks, r.cards ?? [], noFindings(a.summary));
+  showTable($("deductions"), a.deductions, (rule) => list.chooseRule(rule));
   $("fix").hidden = !a.report.findings.some((f) => f.rule_id === FIX_RULE);
   $("fix-radius").placeholder = `${(RADIUS_FACTOR * Number($("radius").value)).toFixed(2)} (default)`;
 }
@@ -131,6 +139,7 @@ function showResult(r, opts) {
 let runs = 0;
 
 function clearResult() {
+  fixes = [];
   $("score").hidden = true;
   drawEnvelope($("envelope"), null);
   $("workspace").hidden = true;
@@ -198,9 +207,8 @@ async function applyFix(pick) {
     return;
   }
   const o = r.outcome;
-  // A design's fix is a STEP file too: the page changes the shape, not the design.
-  const name = file.name.replace(/(-fixed)?\.(step|stp|sc|solidcraft)$/i, "") + "-fixed.step";
-  current = { name, bytes: new TextEncoder().encode(r.step) };
+  const name = file.name.replace(/(-fixed)?\.(step|stp)$/i, "") + "-fixed.step";
+  setFile({ name, bytes: new TextEncoder().encode(r.step) });
   if (download) URL.revokeObjectURL(download);
   download = URL.createObjectURL(new Blob([current.bytes], { type: "application/step" }));
   const link = $("fix-download");
@@ -223,65 +231,30 @@ async function applyFix(pick) {
   $("fix-result").hidden = false;
 }
 
-// A STEP file by its name, the same extensions as the file input accepts.
-const isStep = (name) => /\.(step|stp)$/i.test(name);
-
 // Stops showing the last result: a file that cannot be checked must not leave it on the page.
 function drop(message) {
   runs += 1; // a run still going for an earlier file must not cover this message
-  current = null;
+  setFile(null);
   $("again").disabled = true;
   clearResult();
   $("status").textContent = message;
 }
 
-// A SolidCraft design to STEP bytes, with the design reader (fetched the first time). Gives
-// {ok, step} or {ok: false, error}.
-async function designToStep(name, bytes) {
-  if (!designs) {
-    $("status").textContent = `Loading the SolidCraft design reader for ${name} (a large file, fetched once)...`;
-    // "no-cache" as for the page's own module (CamCraftLabs#328): a kept copy is used only when the
-    // server says it is unchanged.
-    designs = fetch("machinability_sc_bg.wasm", { cache: "no-cache" }).then(loadDesignReader);
-  }
-  let reader;
-  try {
-    reader = await designs;
-  } catch (e) {
-    designs = null; // try again with the next design
-    return { ok: false, error: `the design reader did not load (${e.message})` };
-  }
-  $("status").textContent = `Making ${name} into STEP with SolidCraft...`;
-  await new Promise((resolve) => setTimeout(resolve, 20));
-  return reader.toStep(bytes);
-}
-
-// A new file replaces the last one and is checked at once. A file that is neither STEP nor a
-// SolidCraft design gets a message.
+// A new file replaces the last one and is checked at once. Any other file gets a message
+// (files.js): a SolidCraft design the pointer to the plugin, anything else which files to use.
 let picks = 0;
 async function useFile(file, how) {
   const mine = ++picks;
-  if (!file) {
-    $("status").textContent = `That was not a file. ${how} a STEP file (.step or .stp) or a SolidCraft design (.sc or .solidcraft).`;
+  const message = notChecked(file, how);
+  if (message) {
+    // A file that is not checked clears the last result; "not a file" leaves it.
+    if (file) drop(message.text);
+    else $("status").textContent = message.text;
     return;
   }
-  if (!isStep(file.name) && !isDesign(file.name)) {
-    drop(`${file.name} is not a STEP file or a SolidCraft design. ${how} a file that ends in .step, .stp, .sc or .solidcraft.`);
-    return;
-  }
-  let bytes = new Uint8Array(await file.arrayBuffer());
+  const bytes = new Uint8Array(await file.arrayBuffer());
   if (mine !== picks) return; // a newer file came while this one was read
-  if (isDesign(file.name)) {
-    runs += 1; // an earlier run must not show its result over this design
-    const r = await designToStep(file.name, bytes);
-    if (mine !== picks) return;
-    if (!r.ok) {
-      drop(`Cannot read the design ${file.name}: ${r.error}`);
-      return;
-    }
-    bytes = r.step;
-  }
-  current = { name: file.name, bytes };
+  setFile({ name: file.name, bytes });
   $("again").disabled = false;
   await run();
 }
@@ -300,7 +273,7 @@ async function start() {
   // Without WebGL the list and its filters still work; only the view and its buttons are gone.
   if (view) createViewBar($("viewbar"), view);
   else $("stage").hidden = true;
-  list = createFindings({ list: $("findings"), legend: $("legend"), all: $("all"), clear: $("clear"), pane: $("pane") }, view, fixButtons);
+  list = createFindings({ list: $("findings"), legend: $("legend"), all: $("all"), clear: $("clear"), pane: $("pane-top") }, view, fixButtons);
   try {
     // "no-cache": the browser asks the server each time (an unchanged module answers 304), so a
     // module from an older build is never run under a newer page (CamCraftLabs#328: an old cached
@@ -313,8 +286,8 @@ async function start() {
       $("machine-info").textContent = `The machine list did not load: ${m.error}`;
     }
     $("status").textContent = view
-      ? "Ready. Drop a STEP file or a SolidCraft design, or choose one."
-      : "Ready. Drop a STEP file or a SolidCraft design, or choose one. This browser has no WebGL, so the 3D view is off.";
+      ? "Ready. Drop a STEP file, or choose one."
+      : "Ready. Drop a STEP file, or choose one. This browser has no WebGL, so the 3D view is off.";
   } catch (e) {
     $("status").textContent = `The reader did not load: ${e.message}`;
   }
@@ -373,7 +346,7 @@ $("example").addEventListener("click", async () => {
   const mine = ++picks;
   const bytes = new Uint8Array(await (await fetch("example.step", { cache: "no-cache" })).arrayBuffer());
   if (mine !== picks) return;
-  current = { name: "example.step", bytes };
+  setFile({ name: "example.step", bytes });
   $("again").disabled = false;
   await run();
 });

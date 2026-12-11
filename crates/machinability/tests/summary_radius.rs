@@ -47,7 +47,10 @@ fn a_part_with_no_findings_gets_a_plain_summary() {
     assert!(text.contains("section Limits"), "{text}");
     assert!(!text.contains("No findings"), "{text}");
     let md = cli(&["analyze", &data(CLEAN), "--format", "markdown"]);
-    assert!(md.starts_with(&a.summary), "{md}");
+    // After the head line of CamCraftLabs#282, as in the text.
+    assert!(md.starts_with("## clean.brep.json  -  score "), "{md}");
+    assert!(md.contains(&format!("\n{}\n", a.summary)), "{md}");
+    assert!(md.contains("section Limits"), "{md}");
     assert!(!md.contains("No findings"), "{md}");
     let page = cli(&["render", &data(CLEAN), "--page"]);
     assert!(page.contains("<p>No problems found: all faces reachable in 1 setup (top)."));
@@ -94,11 +97,12 @@ fn the_default_smallest_tool_radius_is_3_mm() {
     assert_eq!(Settings::default().tool_min_radius, 3.0);
     // The 3 mm slot fits a 2 mm tool (the old 1 mm radius) but not the default 6 mm tool.
     let default = rules_of(&[]);
-    assert!(default.contains("MACH-SMALL-FEATURE"), "{default}");
-    assert!(default.contains("limit: 6 mm or more"), "{default}");
+    // The text report names a rule by its short id (CamCraftLabs#282).
+    assert!(default.contains(" SMALL-FEATURE "), "{default}");
+    assert!(default.contains("Limit: 6 mm or more"), "{default}");
     let old = rules_of(&["--tool-min-radius", "1"]);
-    assert!(!old.contains("MACH-SMALL-FEATURE"), "{old}");
-    assert!(!old.contains("MACH-SMALL-RADIUS"), "{old}");
+    assert!(!old.contains(" SMALL-FEATURE "), "{old}");
+    assert!(!old.contains(" SMALL-RADIUS "), "{old}");
 
     let call = |arguments: Value| -> Value {
         let r: Value = serde_json::from_str(

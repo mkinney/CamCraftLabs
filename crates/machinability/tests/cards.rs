@@ -163,8 +163,11 @@ fn markdown_cards_have_bold_labels_links_and_sources_after_fixes() {
     assert_eq!(card::markdown(&[], &[]), "No findings.\n");
 }
 
+/// Since CamCraftLabs#282 the CLI Markdown follows the owner's mockup (the score table, then one
+/// card per problem with the bold labels and the sources as [n]); `card::markdown` stays the card
+/// of the library.
 #[test]
-fn the_cli_markdown_is_the_card() {
+fn the_cli_markdown_has_the_table_and_one_card_per_problem() {
     let out = std::process::Command::new(env!("CARGO_BIN_EXE_machinability"))
         .args([
             "analyze",
@@ -175,11 +178,16 @@ fn the_cli_markdown_is_the_card() {
         .output()
         .expect("run");
     assert!(out.status.success());
+    let md = String::from_utf8_lossy(&out.stdout);
     let (_, a) = undercut();
-    assert_eq!(
-        String::from_utf8_lossy(&out.stdout),
-        card::markdown(&a.report.findings, &a.groups)
+    let table = at(&md, "| Rule | Id | Findings | Points off |", 0);
+    let first = at(
+        &md,
+        "### CANNOT BE MADE Face that the tool cannot reach",
+        table,
     );
+    at(&md, "- **Why:** ", first);
+    assert_eq!(md.matches("\n### ").count(), a.groups.len(), "{md}");
 }
 
 #[test]
@@ -297,8 +305,9 @@ fn the_static_page_has_the_card_layout_on_every_part() {
                 "{name}: an address outside a link at {k}"
             );
         }
+        // The links of the score table (CamCraftLabs#282) stay in the page: `#f<card>`.
         assert_eq!(
-            p.matches("<a href=").count(),
+            p.matches("<a href=").count() - p.matches("<a href=\"#f").count(),
             p.matches(r#"target="_blank" rel="noopener">"#).count()
         );
     }

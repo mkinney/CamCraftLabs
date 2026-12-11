@@ -104,6 +104,9 @@ jobs:
           # The zip leaves out tests/ and hidden files, so the test runs on its
           # unpacked files plus the package's tests/: a file the plugin needs and
           # the zip lacks fails here. Every entry needs a case.
+          # (The cp below nests correctly only because plugin-release's package
+          # leaves out the top-level tests/ - crates/plugin-release/src/package.rs;
+          # if that rule changes, this would copy tests into tests/tests.)
           shipped="$RUNNER_TEMP/shipped"
           mkdir "$shipped"
           unzip -q "dist/zip/$ASSET" -d "$shipped"
