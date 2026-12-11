@@ -98,8 +98,15 @@ pub fn check_brep(name: &str, b: &Brep, want: &Value) -> Vec<String> {
             fails.push(format!("{name}: tool {}", f.tool));
         }
     }
-    let drafts = got.get("MOLD-DRAFT").copied().unwrap_or(0)
-        + got.get("MOLD-DRAFT-TEXTURE").copied().unwrap_or(0);
+    let drafts = [
+        "MOLD-DRAFT",
+        "MOLD-DRAFT-TEXTURE",
+        "CAST-DRAFT",
+        "CAST-DRAFT-SAND",
+    ]
+    .iter()
+    .map(|r| got.get(*r).copied().unwrap_or(0))
+    .sum::<u64>();
     let steps = c
         .draft_script
         .as_ref()

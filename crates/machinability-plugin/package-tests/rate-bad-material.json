@@ -1,6 +1,6 @@
 {
   "entry": "rate",
-  "description": "A material that materials.json does not have is refused, naming the ones it has.",
+  "description": "A material that materials.json does not have is refused, naming the ones it has (SolidCraft checks the dialog's list of materials before the plugin runs).",
   "params": {"material": "unobtainium"},
-  "expect": {"error": "invalid_input", "message": "material 'unobtainium': use one of"}
+  "expect": {"error": "invalid_input", "message": "must be one of \"acetal\", \"aluminum-6061\""}
 }

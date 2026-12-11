@@ -1,0 +1,164 @@
+"""Click-through sequences of the machinability SolidCraft plugin (CamCraftLabs#310), run by
+`plugin_ci.py sequences`. Split from plugin_ci.py to keep each file short. Original code.
+"""
+import json
+import os
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from plugin_ci import contains, first_json, install_zip  # noqa: E402
+
+
+# Sequences (CamCraftLabs#310): `plugin test` runs one entry per case, on a fresh design. A
+# sequence runs several entries and commands one after the other on the same open design, with
+# its undo history and the plugin's stored rating, the way a person clicks through the panel:
+# one `solidcraft-cli run` script of `plugin.run` steps and plain commands (`edit.undo`,
+# `inspect.measure`). A step's params may name a finding row of an earlier step's rating,
+# {"$row": {"step": k, "rule": "MACH-SHARP-CORNER"}}: the first finding of that rule in the
+# reply of step k (from 1), as the panel's row id; with "near": [x, y, z], the finding of that
+# rule whose point `at` is nearest; with "in": "rating", from the rating a fix replied with;
+# with "kind": "group" or "rule", the list's group or rule row of that rule (CamCraftLabs#309).
+# A step's "fillets": n counts the fillet rows of its `document.inspect` timeline.
+
+
+def step_result(raw):
+    """What a step's expectations are matched with: an entry's own reply, a command's result."""
+    if isinstance(raw, dict) and "result" in raw:
+        return raw["result"]
+    return raw
+
+
+def row_of(ref, results):
+    """The row id that a {"$row": ...} reference names, or None while step k has not run."""
+    k, rule, near = ref["step"], ref.get("rule"), ref.get("near")
+    if len(results) < k:
+        return None
+    reply = step_result(results[k - 1])
+    kind = ref.get("kind")
+    if kind in ("group", "rule"):
+        # The list's group or rule row (CamCraftLabs#309), from the reply's `groups`.
+        for g in reply.get("groups", []):
+            if rule is None or g.get("rule_id") == rule:
+                return g["row" if kind == "group" else "rule_row"]
+        raise ValueError(f"step {k} has no {kind} row of {rule}")
+    findings = [f for f in (reply.get(ref["in"], {}) if "in" in ref else reply).get("findings", [])
+                if rule is None or f.get("rule_id") == rule]
+    if near is not None:
+        findings.sort(key=lambda f: sum((a - b) ** 2 for a, b in zip(f.get("at", []), near)))
+        if findings and sum((a - b) ** 2 for a, b in zip(findings[0].get("at", []), near)) > 1e-6:
+            findings = []
+    if findings:
+        return findings[0]["row"]
+    raise ValueError(f"step {k} has no finding of {rule} at {near}")
+
+
+def fillets(result):
+    """The fillet features in the timeline of a `document.inspect` result."""
+    rows = result.get("timeline", []) if isinstance(result, dict) else []
+    return sum(1 for r in rows if "fillet" in str(r.get("type", "")).lower())
+
+
+def resolve(value, results):
+    """`value` with each row reference replaced; None when one needs a step not yet run."""
+    if isinstance(value, dict):
+        if set(value) == {"$row"}:
+            return row_of(value["$row"], results)
+        out = {}
+        for k, v in value.items():
+            r = resolve(v, results)
+            if r is None and v is not None:
+                return None
+            out[k] = r
+        return out
+    if isinstance(value, list):
+        out = [resolve(v, results) for v in value]
+        return None if any(r is None and v is not None for r, v in zip(out, value)) else out
+    return value
+
+
+def script(steps, installed, approval):
+    """The `solidcraft-cli run` script of resolved steps."""
+    commands = []
+    for s in steps:
+        if "entry" in s:
+            commands.append({"command": "plugin.run", "params": {
+                "path": installed, "approval": approval, "entry": s["entry"], "params": s.get("params", {})}})
+        else:
+            commands.append({"command": s["command"], "params": s.get("params", {})})
+    return {"commands": commands}
+
+
+def run_steps(sc, steps, design, scratch, n):
+    """Runs the steps on a fresh copy of the design with fresh user settings (the plugin's
+    stored rating starts empty). Returns (results, error)."""
+    d = os.path.join(scratch, f"run-{n}")
+    os.makedirs(os.path.join(d, "settings"), exist_ok=True)
+    path = os.path.join(d, "script.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(steps, f)
+    env = dict(os.environ, SOLIDCRAFT_SETTINGS_DIR=os.path.join(d, "settings"))
+    p = subprocess.run(sc + ["run", path, "--in", design, "--results"],
+                       capture_output=True, text=True, check=False, env=env)
+    try:
+        out = first_json(p.stdout)
+    except ValueError:
+        out = {}
+    if p.returncode == 0 and isinstance(out, list):
+        return out, None
+    results = out.get("results", []) if isinstance(out, dict) else []
+    error = (out.get("error") if isinstance(out, dict) else None) or p.stderr[-2000:] or f"exit {p.returncode}"
+    return results, json.dumps(error) if not isinstance(error, str) else error
+
+
+def check_steps(steps, results, error):
+    """Each step's expectations against its result; the last step may expect an error."""
+    fails = []
+    for i, s in enumerate(steps):
+        label = f"step {i + 1} ({s.get('entry') or s.get('command')})"
+        if "expect_error" in s:
+            if i != len(steps) - 1:
+                fails.append(f"{label}: only the last step may expect an error")
+            elif error is None or s["expect_error"] not in error:
+                fails.append(f"{label}: expected an error with {s['expect_error']!r}, got {error!r}")
+            continue
+        if i >= len(results):
+            fails.append(f"{label}: did not run: {error}")
+            break
+        got = step_result(results[i])
+        fails += [f"{label}: {e}" for e in contains(got, s.get("expect", {}), "result")]
+        if "fillets" in s and fillets(got) != s["fillets"]:
+            fails.append(f"{label}: {fillets(got)} fillet(s) in the timeline, expected {s['fillets']}")
+    if error is not None and not (steps and "expect_error" in steps[-1]):
+        fails.append(f"the run failed: {error}")
+    return fails
+
+
+def sequence(seq, sc, installed, approval, designs, scratch):
+    design = os.path.abspath(os.path.join(designs, seq["design"]))
+    steps, results, n = seq["steps"], [], 0
+    while True:
+        resolved = [resolve(s, results) for s in steps]
+        todo = next((i for i, s in enumerate(resolved) if s is None), None)
+        n += 1
+        if todo is None:
+            results, error = run_steps(sc, script(resolved, installed, approval), design, scratch, n)
+            return check_steps(steps, results, error)
+        # Run the steps before the first one that needs a row, to read that row.
+        results, error = run_steps(sc, script(resolved[:todo], installed, approval), design, scratch, n)
+        if error is not None:
+            return check_steps(steps[:todo], results, error)
+
+
+def sequences(zip_path, folder, designs, solidcraft, scratch):
+    sc, installed, approval, fails = install_zip(zip_path, solidcraft, scratch)
+    names = sorted(f for f in os.listdir(folder) if f.endswith(".json"))
+    if not names:
+        fails.append(f"no sequence in {folder}")
+    for name in names:
+        with open(os.path.join(folder, name), encoding="utf-8") as f:
+            seq = json.load(f)
+        got = sequence(seq, sc, installed, approval, designs, os.path.join(scratch, name[:-5]))
+        print(f"{name}: {'ok' if not got else 'FAILED'} ({len(seq['steps'])} steps) {seq.get('description', '')}")
+        fails += [f"{name}: {e}" for e in got]
+    return fails

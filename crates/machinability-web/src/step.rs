@@ -4,7 +4,9 @@
 //! crate (Apache-2.0); the faces are meshed by our own mesher (mesh.rs).
 
 use crate::chart::{GenericChart, cylinder_chart, plane_chart};
+// B-spline, rational B-spline and swept faces go through the generic chart (CamCraftLabs#258).
 use crate::mesh::{self, Chart};
+use crate::surfaces::{surface_kind, surface_name, unread_surface};
 use machinability::brep::{Brep, Edge, Face};
 use machinability::geom::{V, add, cross, dot, len, scale, sub, unit};
 use monstertruck_io::step::load::Table;
@@ -99,6 +101,11 @@ pub fn read(text: &str) -> Result<Brep, String> {
                 .into(),
         );
     }
+    // A face on a surface kind that the reader does not take is named with its kind, before
+    // the conversion fails on it with a bare lookup error.
+    if let Some(e) = unread_surface(text) {
+        return Err(e);
+    }
     let table = Table::from_step(text).map_err(|e| format!("the STEP file cannot be read: {e}"))?;
     let mut ids: Vec<u64> = table.shell.keys().copied().collect();
     ids.sort_unstable();
@@ -145,26 +152,16 @@ fn add_shell(b: &mut Brep, cs: &Shell, k: f64) -> Result<(), String> {
         let id = base + i;
         let loops = face_loops(&f.boundaries, &polylines);
         let sign = if f.orientation { 1.0 } else { -1.0 };
-        let (kind, chart): (&str, Box<dyn Chart + '_>) = match &f.surface {
-            Surface::ElementarySurface(ElementarySurface::Plane(pl)) => {
-                ("plane", Box::new(plane_chart(pl)))
-            }
+        let kind = surface_kind(&f.surface);
+        let chart: Box<dyn Chart + '_> = match &f.surface {
+            Surface::ElementarySurface(ElementarySurface::Plane(pl)) => Box::new(plane_chart(pl)),
             Surface::ElementarySurface(ElementarySurface::CylindricalSurface(c)) => {
-                ("cylinder", Box::new(cylinder_chart(c, &f.surface)?))
+                Box::new(cylinder_chart(c, &f.surface)?)
             }
-            Surface::ElementarySurface(ElementarySurface::ConicalSurface(_)) => {
-                ("cone", Box::new(GenericChart::new(&f.surface)))
-            }
-            Surface::ElementarySurface(ElementarySurface::Sphere(_)) => {
-                ("sphere", Box::new(GenericChart::new(&f.surface)))
-            }
-            Surface::ElementarySurface(ElementarySurface::ToroidalSurface(_)) => {
-                ("torus", Box::new(GenericChart::new(&f.surface)))
-            }
-            _ => ("other", Box::new(GenericChart::new(&f.surface))),
+            _ => Box::new(GenericChart::new(&f.surface, tol)),
         };
         let m = mesh::mesh_face(chart.as_ref(), &loops, sign, tol)
-            .map_err(|e| format!("face {id} ({kind}): {e}"))?;
+            .map_err(|e| format!("face {id} ({}): {e}", surface_name(&f.surface)))?;
         let vertices: Vec<V> = m.vertices.iter().map(|v| scale(*v, k)).collect();
         let mut face = Face {
             id,
@@ -179,10 +176,22 @@ fn add_shell(b: &mut Brep, cs: &Shell, k: f64) -> Result<(), String> {
             triangles: m.triangles,
         };
         let (area, nsum, big) = face_sums(&face);
+        // Planes and cylinders: exact from the fine boundary; freeform faces: integrated over
+        // the surface in (u, v) (CamCraftLabs#258); else the mesh area.
         face.area = mesh::boundary_area(chart.as_ref(), &face_loops(&f.boundaries, &fine))
+            .or(m.area)
             .map(|a| a * k * k)
             .unwrap_or(area);
-        face.normal = if kind == "plane" { unit(nsum) } else { big.1 };
+        // A freeform face takes the surface normal at the middle of its (u, v) box, as the
+        // OpenCascade reader does: the largest triangle of a curved wall leans by its chord
+        // error, and a wall that leans down reads as an overhang (CamCraftLabs#258).
+        let mid = m.mid_normal;
+        face.normal = match kind {
+            "plane" => unit(nsum),
+            "cylinder" => big.1,
+            _ if len(mid) > 1e-12 && mid.iter().all(|x| x.is_finite()) => unit(mid),
+            _ => big.1,
+        };
         if let Surface::ElementarySurface(ElementarySurface::Plane(pl)) = &f.surface {
             face.origin = Some(scale(p(pl.origin()), k));
         }

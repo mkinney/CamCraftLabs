@@ -9,14 +9,14 @@ use crate::settings::Settings;
 pub const NOT_CHECKED: &str = "Not checked: see the notes below.";
 
 /// The titles of the rules that ran, in rule-id order (the rules are a `BTreeMap`), in lower case. The stock,
-/// travel and thread rules run only when the stock, the travel or a thread is given.
+/// travel (and near-travel) and thread rules run only when the stock, the travel or a thread is given.
 pub fn checks(rules: &Rules, s: &Settings) -> Vec<String> {
     rules
         .rules
         .iter()
         .filter(|(id, _)| match id.as_str() {
             "MACH-STOCK" => s.stock.is_some(),
-            "MACH-TRAVEL" => s.travel.is_some(),
+            "MACH-TRAVEL" | "MACH-NEAR-TRAVEL" => s.travel.is_some(),
             "MACH-THREAD" => !s.threads.is_empty(),
             _ => true,
         })
@@ -92,8 +92,8 @@ mod tests {
         let r = rules().expect("rules");
         let s = Settings::default();
         let c = checks(&r, &s);
-        // every rule but stock, travel and thread, which need a setting
-        assert_eq!(c.len(), r.rules.len() - 3);
+        // every rule but stock, travel, near travel and thread, which need a setting
+        assert_eq!(c.len(), r.rules.len() - 4);
         assert!(c.contains(&"sharp inside corner".to_string()));
         assert!(!c.contains(&"part is larger than the stock".to_string()));
         let with_stock = Settings {

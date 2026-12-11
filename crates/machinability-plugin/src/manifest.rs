@@ -12,13 +12,16 @@ pub const UPDATES_REPO: &str = "mkinney/solidcraft-machinability";
 /// The SolidCraft release the plugin is built and tested against (wit/plugin.wit, CI).
 pub const MIN_HOST_VERSION: &str = "0.60.2";
 /// The SolidCraft commands the plugin calls; nothing else is allowed to it. `solid.fillet` is
-/// the one that changes the design: the "Apply fix" entries (CamCraftLabs#264).
-pub const COMMANDS: [&str; 5] = [
+/// the one that changes the design: the "Apply fix" entries (CamCraftLabs#264). `view.fit`
+/// frames the faces a click in the panel selects (CamCraftLabs#309): SolidCraft applies a run's
+/// last `view.fit` after the run (its `docs/plugins.md`, "View commands").
+pub const COMMANDS: [&str; 6] = [
     "inspect.measure",
     "file.export_step",
     "model.faces",
     "select.set",
     "solid.fillet",
+    "view.fit",
 ];
 /// The summary of the install dialog and the plugin's card: what it does, what Fix does, and the
 /// privacy line on its own (CamCraftLabs#307). SolidCraft 0.60.2 takes at most 240 printable
@@ -33,7 +36,7 @@ pub const RIBBON_TAB: &str = "Inspect";
 /// command entry); the text is the schema `description`, which agents read in `plugin.tools`.
 /// "Panel only" entries are the ones only the docked panel calls: SolidCraft leaves them out of
 /// the Plugins menu and the Model tab's Plugins group.
-pub const ENTRIES: [(&str, &str, &str); 8] = [
+pub const ENTRIES: [(&str, &str, &str); 10] = [
     (
         "rate",
         "Rate this design",
@@ -42,7 +45,7 @@ pub const ENTRIES: [(&str, &str, &str); 8] = [
     (
         "show",
         "Show a finding",
-        "Panel only: selects the faces of the finding clicked in the Machinability panel.",
+        "Panel only: selects and frames the faces of the clicked row; a rule shows only its findings, a group opens its places.",
     ),
     (
         "settings",
@@ -61,12 +64,12 @@ pub const ENTRIES: [(&str, &str, &str); 8] = [
     ),
     (
         "fix-row",
-        "Fix this corner",
-        "Panel only: rounds the sharp corner of the chosen row.",
+        "Fix chosen",
+        "Panel only: rounds the sharp corners of the chosen row: one place, a group or the rule.",
     ),
     (
         "fix-like",
-        "Fix all like this",
+        "Fix all like chosen",
         "Panel only: rounds every sharp corner like the chosen row.",
     ),
     (
@@ -74,14 +77,37 @@ pub const ENTRIES: [(&str, &str, &str); 8] = [
         "Fix all sharp corners",
         "Panel only: rounds every sharp inside corner of the design.",
     ),
+    (
+        "show-all",
+        "Show all",
+        "Panel only: lists the findings of every rule again after a rule row was clicked.",
+    ),
+    (
+        "log-save",
+        "Save the log to a file",
+        "Panel only: writes the panel's last runs to machinability-log.txt in the work folder.",
+    ),
 ];
-/// The panel's fix buttons, each an entry: the finding clicked last, its group, or all. The
-/// button text is the entry's name in [`ENTRIES`].
-pub const FIX_BUTTONS: [(&str, &str); 3] = [
-    ("fix-row", "Fix this corner"),
-    ("fix-like", "Fix all like this"),
+/// The buttons at the top of the panel: always there, above the rating (CamCraftLabs#309).
+pub const TOP_BUTTONS: [(&str, &str); 3] = [
+    ("rate", "Rate again"),
     ("fix-all", "Fix all sharp corners"),
+    ("settings", "Settings"),
 ];
+/// The buttons above the findings: they act on the row clicked last, its group, or show every
+/// rule again.
+pub const FIX_BUTTONS: [(&str, &str); 3] = [
+    ("fix-row", "Fix chosen"),
+    ("fix-like", "Fix all like chosen"),
+    ("show-all", "Show all"),
+];
+/// The button of the Log tab.
+pub const LOG_BUTTONS: [(&str, &str); 1] = [("log-save", "Save the log to a file")];
+/// The short labels of the ribbon buttons (CamCraftLabs#309: "Rate", "Fix corners"); the
+/// Plugins menu and the dialogs keep the entries' full names.
+pub const RIBBON_LABELS: [(&str, &str); 2] = [("rate", "Rate"), ("fix", "Fix corners")];
+/// The entries only the panel's buttons call, besides `show` (the click on a row).
+pub const PANEL_ENTRIES: [&str; 5] = ["fix-row", "fix-like", "fix-all", "show-all", "log-save"];
 
 /// The name and text of entry `name` in [`ENTRIES`].
 pub fn entry_text(name: &str) -> Option<(&'static str, &'static str)> {
@@ -98,20 +124,30 @@ fn named(name: &str, mut schema: Value) -> Result<Value, String> {
     schema["description"] = json!(text);
     Ok(schema)
 }
-/// Budgets of one run. Fuel and memory are at SolidCraft's default ceilings (100,000,000,000
-/// fuel, 128 MiB), so installing asks for no more than a plugin gets anyway; `rate` is a job,
-/// so it may run up to SolidCraft's fixed ten minutes.
+
+/// Budgets of one run. Fuel is at SolidCraft's default ceiling (100,000,000,000), so installing
+/// asks for no more fuel than a plugin gets anyway; `rate` is a job, so it may run up to
+/// SolidCraft's fixed ten minutes.
 pub const FUEL: u64 = 100_000_000_000;
-pub const MEMORY_MIB: u64 = 128;
+/// Memory, above SolidCraft's default ceiling of 128 MiB, which the demo part of
+/// CamCraftLabs#267 crossed (CamCraftLabs#315). CI measures the demo part and a part of
+/// about 500 faces (`plugin_ci.py usage` fails when a peak passes half of this); the reason
+/// for this value is in docs/decisions/315-plugin-memory.md. Install shows the request and
+/// the user approves it.
+pub const MEMORY_MIB: u64 = 512;
 
 fn event_schema() -> Value {
     json!({"type": "object", "additionalProperties": true, "properties": {}})
 }
 
-/// The ribbon slot of entry `name`: a button in [`RIBBON_TAB`] that reads the entry's name.
+/// The ribbon slot of entry `name`: a button in [`RIBBON_TAB`] with its short label.
 fn ribbon(name: &str) -> Result<Value, String> {
-    let (title, _) = entry_text(name).ok_or_else(|| format!("entry `{name}` has no name"))?;
-    Ok(json!([{"kind": "ribbon", "name": RIBBON_TAB, "label": title}]))
+    let label = RIBBON_LABELS
+        .iter()
+        .find(|(n, _)| *n == name)
+        .map(|(_, l)| *l)
+        .ok_or_else(|| format!("entry `{name}` has no ribbon label"))?;
+    Ok(json!([{"kind": "ribbon", "name": RIBBON_TAB, "label": label}]))
 }
 
 /// The whole manifest of version `version`.
@@ -133,8 +169,11 @@ pub fn manifest(version: &str) -> Result<Value, String> {
          "input_schema": named("fix", options::fix_schema())?,
          "slots": ribbon("fix")?}),
     ];
-    for (name, _) in FIX_BUTTONS {
-        entries.push(json!({"name": name, "effect": "edit", "job": true,
+    for name in PANEL_ENTRIES {
+        // The fixes are jobs (a fillet and a new rating may take long); the list and the log
+        // are quick.
+        let job = name.starts_with("fix-");
+        entries.push(json!({"name": name, "effect": "edit", "job": job,
          "input_schema": named(name, event_schema())?}));
     }
     Ok(json!({
@@ -152,7 +191,9 @@ pub fn manifest(version: &str) -> Result<Value, String> {
             "listeners": [{"entry": "changed", "on": ["design.changed"]}],
             "permissions": {
                 "command_groups": ["file"],
-                "files": [{"name": WORK_GRANT, "read": true, "write": true}]
+                "files": [{"name": WORK_GRANT, "read": true, "write": true}],
+                // The run log's start times (CamCraftLabs#309).
+                "clock": true
             },
             "ui": report::panel_declarations(),
             "limits": {"fuel": FUEL, "memory_mib": MEMORY_MIB, "deadline_ms": 30000, "stack_kib": 1024}

@@ -1,6 +1,7 @@
-//! `mold check <part> [options]` and `mold mcp`. Provenance: our own CLI.
+//! `mold check <part> [options]`, `mold make`, `mold render` and `mold mcp`.
+//! Provenance: our own CLI.
 
-use mold::settings::{parse_pull, parse_texture};
+use mold::render_cli::check_option;
 use mold::{Settings, check_file, mcp};
 use std::process::ExitCode;
 
@@ -11,48 +12,58 @@ const USAGE: &str = "usage:
       Checks the part for injection molding along the pull (default +z) with a flat parting
       plane (default: at the lowest point of the part). --draft-script writes the offered draft
       as a SolidCraft command script of solid.draft steps.
-  mold mcp      MCP server on stdin and stdout (tool check_part)
+             [--process gravity-permanent|zamak-gravity|gravity-sand|gravity-plaster --material METAL]
+      With --process the part is checked for gravity casting in that metal (the CAST-* rules).
+  mold mcp     MCP server on stdin and stdout (tool check_part)
   mold make     see below
+  mold render   see below
 ";
 
 fn run(args: &[String]) -> Result<(), String> {
     match args.first().map(String::as_str) {
         Some("mcp") => mcp::serve(std::io::stdin().lock(), std::io::stdout().lock()),
         Some("make") => mold::make_cli::run(&args[1..]),
+        Some("render") => {
+            print!("{}", mold::render_cli::run(&args[1..])?);
+            Ok(())
+        }
         Some("check") => {
             let mut s = Settings::default();
             let (mut file, mut format, mut script) = (None, None, None);
+            let (mut process, mut material) = (None, None);
             let mut it = args[1..].iter();
             while let Some(a) = it.next() {
                 let mut val =
                     |name: &str| it.next().cloned().ok_or(format!("{name} needs a value"));
+                // --material and --process are read here, not in `check_option`: a metal is
+                // checked against the process row by `process_and_material` below.
                 match a.as_str() {
-                    "--pull" => s.pull = parse_pull(&val("--pull")?)?,
-                    "--parting" => {
-                        let p: f64 = val("--parting")?
-                            .parse()
-                            .map_err(|_| "--parting: a number of mm")?;
-                        if !p.is_finite() {
-                            return Err("--parting: a number of mm".into());
-                        }
-                        s.parting = Some(p);
-                    }
                     "--material" => {
-                        let m = val("--material")?;
-                        mold::material::lookup(&m)?;
-                        s.material = m.trim().to_ascii_lowercase();
+                        material = Some(val("--material")?);
+                        continue;
                     }
-                    "--texture" => {
-                        let (d, faces) = parse_texture(&val("--texture")?)?;
-                        s.texture_depth = Some(d);
-                        s.texture_faces = faces;
+                    "--process" => {
+                        process = Some(val("--process")?);
+                        continue;
                     }
+                    _ => {}
+                }
+                if check_option(a, &mut it, &mut s)? {
+                    continue;
+                }
+                let mut val =
+                    |name: &str| it.next().cloned().ok_or(format!("{name} needs a value"));
+                match a.as_str() {
                     "--format" => format = Some(val("--format")?),
                     "--draft-script" => script = Some(val("--draft-script")?),
                     f if !f.starts_with("--") && file.is_none() => file = Some(f.to_string()),
                     other => return Err(format!("unknown argument {other}\n{USAGE}")),
                 }
             }
+            let (p, m) =
+                mold::settings::process_and_material(process.as_deref(), material.as_deref())?;
+            s.process = p;
+            s.material = m;
             let file = file.ok_or(USAGE)?;
             let c = check_file(&file, &s)?;
             if let Some(path) = script {
@@ -90,7 +101,11 @@ fn run(args: &[String]) -> Result<(), String> {
             }
             Ok(())
         }
-        _ => Err(format!("{USAGE}{}", mold::make_cli::USAGE)),
+        _ => Err(format!(
+            "{USAGE}{}\n{}",
+            mold::make_cli::USAGE,
+            mold::render_cli::USAGE
+        )),
     }
 }
 

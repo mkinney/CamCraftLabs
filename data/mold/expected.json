@@ -1,5 +1,5 @@
 {
-  "note": "Expected findings of each mold test part (CamCraftLabs#232). Each part is made by the SolidCraft command script tools/mold-parts/<name>.json (stored output: data/mold/solidcraft/, by make.sh) and by the stand-in tools/mold-parts/make_parts_plain.py (data/mold/parts/). part: another part's files, checked with other settings. settings: the check settings (default: pull +z, parting plane at the bottom, pp). rules: rule id to exact count; every other rule must be absent. nominal_wall: [low, high] in mm.",
+  "note": "Expected findings of each mold test part (CamCraftLabs#232). Each part is made by the SolidCraft command script tools/mold-parts/<name>.json (stored output: data/mold/solidcraft/, by make.sh) and by the stand-in tools/mold-parts/make_parts_plain.py (data/mold/parts/). part: another part's files, checked with other settings. settings: the check settings (default: pull +z, parting plane at the bottom, pp; a process and a metal for the gravity casting check of CamCraftLabs#235). rules: rule id to exact count; every other rule must be absent. nominal_wall: [low, high] in mm.",
   "parts": {
     "clean": { "rules": {}, "nominal_wall": [2.9, 3.1] },
     "textured": { "part": "clean", "settings": { "texture_depth": 0.05 }, "rules": { "MOLD-DRAFT-TEXTURE": 1 }, "nominal_wall": [2.9, 3.1] },
@@ -10,6 +10,12 @@
     "wall_uniform": { "rules": { "MOLD-WALL-UNIFORM": 1, "MOLD-DRAFT": 1, "MOLD-CORNER": 1 }, "nominal_wall": [1.9, 2.1] },
     "thick": { "rules": { "MOLD-THICK": 1, "MOLD-DRAFT": 1, "MOLD-CORNER": 1 }, "nominal_wall": [1.9, 2.1] },
     "rib": { "rules": { "MOLD-RIB": 2, "MOLD-DRAFT": 1, "MOLD-CORNER": 1 }, "nominal_wall": [1.9, 2.1] },
-    "boss": { "rules": { "MOLD-BOSS": 1, "MOLD-DRAFT": 2, "MOLD-CORNER": 1 }, "nominal_wall": [1.9, 2.1] }
+    "boss": { "rules": { "MOLD-BOSS": 1, "MOLD-DRAFT": 2, "MOLD-CORNER": 1 }, "nominal_wall": [1.9, 2.1] },
+    "cast-clean": { "part": "clean", "settings": { "process": "gravity-permanent", "material": "aluminium-a356" }, "rules": { "CAST-DRAFT": 1, "CAST-WALL": 1, "CAST-SHRINK": 1, "CAST-MACHINING": 1, "CAST-COAT": 1, "CAST-DRY": 1 }, "nominal_wall": [2.9, 3.1] },
+    "cast-boss": { "part": "boss", "settings": { "process": "gravity-permanent", "material": "aluminium-a356" }, "rules": { "CAST-CORED-HOLE": 1, "CAST-DRAFT": 2, "CAST-FILLET": 1, "CAST-RISER": 2, "CAST-WALL": 1, "CAST-SHRINK": 1, "CAST-MACHINING": 1, "CAST-COAT": 1, "CAST-DRY": 1 }, "nominal_wall": [1.9, 2.1] },
+    "cast-undercut": { "part": "undercut", "settings": { "process": "gravity-permanent", "material": "bronze" }, "rules": { "MOLD-UNDERCUT": 1, "CAST-DRAFT": 2, "CAST-FILLET": 2, "CAST-WALL": 1, "CAST-SHRINK": 1, "CAST-MACHINING": 1, "CAST-COAT": 1, "CAST-DRY": 1 }, "nominal_wall": [1.9, 2.1] },
+    "cast-thick-zamak": { "part": "thick", "settings": { "process": "zamak-gravity", "material": "zamak-3" }, "rules": { "CAST-DRAFT": 2, "CAST-FILLET": 1, "CAST-RISER": 1, "CAST-WALL": 1, "CAST-SHRINK": 1, "CAST-MACHINING": 1, "CAST-COAT": 1, "CAST-DRY": 1 }, "nominal_wall": [1.9, 2.1] },
+    "cast-draft-sand": { "part": "draft", "settings": { "process": "gravity-sand", "material": "aluminium-a356" }, "rules": { "CAST-DRAFT-SAND": 2, "MOLD-CORNER": 1, "CAST-WALL": 1, "CAST-SHRINK": 1, "CAST-MACHINING": 1, "CAST-DRY": 1 }, "nominal_wall": [1.9, 2.1] },
+    "cast-wall-plaster": { "part": "wall", "settings": { "process": "gravity-plaster", "material": "aluminium-a356" }, "rules": { "MOLD-CORNER": 1, "CAST-WALL": 1, "CAST-SHRINK": 1, "CAST-MACHINING": 1, "CAST-DRY": 1 }, "nominal_wall": [0.45, 0.55] }
   }
 }

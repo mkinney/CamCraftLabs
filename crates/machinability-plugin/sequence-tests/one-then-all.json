@@ -1,0 +1,21 @@
+{
+  "description": "CamCraftLabs#310, the owner's second bulk button: Rate, Fix this corner, Rate again, click a sharp corner, Fix all sharp corners. The other 71 corners are rounded in one step.",
+  "design": "slot_plate.sc",
+  "steps": [
+    {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1},
+     "expect": {"rules": {"MACH-SHARP-CORNER": 72}}},
+    {"entry": "fix-row", "params": {"panel": "machinability", "event": "press", "row": {"$row": {"step": 1, "rule": "MACH-SHARP-CORNER"}}},
+     "expect": {"applied": true, "corners": 1, "sharp_corners_left": 71}},
+    {"entry": "rate", "params": {"panel": "machinability", "event": "press"},
+     "expect": {"rules": {"MACH-SHARP-CORNER": 71}}},
+    {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": {"$row": {"step": 3, "rule": "MACH-SHARP-CORNER"}}}},
+    {"entry": "fix-all", "params": {"panel": "machinability", "event": "press", "row": {"$row": {"step": 3, "rule": "MACH-SHARP-CORNER"}}},
+     "expect": {"applied": true, "corners": 71, "sharp_corners_left": 0,
+                "rating": {"finding_count": 1, "rules": {"MACH-THIN-WALL": 1}}}},
+    {"command": "inspect.measure", "expect": {"body_count": 1, "total": {"volume_mm3": 35048.451005911214}}},
+    {"command": "document.inspect", "fillets": 2},
+    {"command": "edit.undo"},
+    {"command": "inspect.measure", "expect": {"body_count": 1, "total": {"volume_mm3": 34945.45070841543}}},
+    {"command": "document.inspect", "fillets": 1}
+  ]
+}
