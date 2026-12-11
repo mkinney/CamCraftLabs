@@ -4,20 +4,18 @@
 // WebGL error, the finding card (bold labels, pictures, fixes, then the sources with links),
 // choosing a finding or its close-up marks its faces, and the console stays clean (no errors, no
 // CSP violations). Original design on the DevTools protocol (Google's public debugging interface),
-// like crates/nclint-web/web/smoke.mjs, whose static server it uses. No npm packages: Node 22+.
+// like crates/nclint-web/web/smoke.mjs, whose static server it uses; the browser part is in
+// chrome.mjs. No npm packages: Node 22+.
 // Usage: node crates/machinability-web/web/smoke.mjs <build-dir> [--chrome <path>] [--shot <file.png>]
 
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { startServer } from "../../nclint-web/web/smoke-server.mjs";
+import { close, connect, findChrome, launch, sleep } from "./chrome.mjs";
 import { checkBoxes } from "./smoke-boxes.mjs";
 import { checkLayout, checkList } from "./smoke-list.mjs";
-
-const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 // Test parts of the repository for the drop and choose tests (CamCraftLabs#260).
 const DATA = resolve(dirname(fileURLToPath(import.meta.url)), "../../../data/machinability");
 
@@ -83,69 +81,6 @@ function args(argv) {
   return out;
 }
 
-function findChrome(given) {
-  const candidates = given
-    ? [given]
-    : process.platform === "darwin"
-      ? ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/Applications/Chromium.app/Contents/MacOS/Chromium"]
-      : ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser"];
-  const found = candidates.find((c) => spawnSync(c, ["--version"], { stdio: "ignore", timeout: 10_000 }).status === 0);
-  assert.ok(found, `no Chrome or Chromium found (tried: ${candidates.join(", ")}); pass --chrome <path>`);
-  return found;
-}
-
-async function launch(chrome) {
-  const profile = await mkdtemp(join(tmpdir(), "machinability-web-smoke-"));
-  const child = spawn(
-    chrome,
-    [
-      "--headless",
-      "--remote-debugging-port=0",
-      `--user-data-dir=${profile}`,
-      "--no-first-run",
-      "--no-default-browser-check",
-      "--disable-dev-shm-usage",
-      "--use-angle=swiftshader",
-      "--enable-unsafe-swiftshader",
-      "--window-size=1200,2400",
-      "about:blank",
-    ],
-    { stdio: "ignore" },
-  );
-  for (const deadline = Date.now() + 20_000; Date.now() < deadline; await sleep(100)) {
-    const text = await readFile(join(profile, "DevToolsActivePort"), "utf8").catch(() => "");
-    const port = Number.parseInt(text.split("\n")[0], 10);
-    if (port > 0) return { child, port, profile };
-    if (child.exitCode !== null) break;
-  }
-  child.kill("SIGKILL");
-  throw new Error("Chrome did not open its DevTools port");
-}
-
-function client(ws) {
-  let id = 0;
-  const pending = new Map();
-  const handlers = [];
-  ws.addEventListener("message", (e) => {
-    const m = JSON.parse(e.data);
-    if (m.id !== undefined && pending.has(m.id)) {
-      const { ok, fail } = pending.get(m.id);
-      pending.delete(m.id);
-      if (m.error) fail(new Error(m.error.message));
-      else ok(m.result);
-    } else handlers.forEach((h) => h(m));
-  });
-  return {
-    send: (method, params = {}) =>
-      new Promise((ok, fail) => {
-        id += 1;
-        pending.set(id, { ok, fail });
-        ws.send(JSON.stringify({ id, method, params }));
-      }),
-    on: (h) => handlers.push(h),
-  };
-}
-
 async function main() {
   const a = args(process.argv.slice(2));
   const chrome = findChrome(a.chrome);
@@ -159,15 +94,9 @@ async function main() {
   }, 150_000);
   try {
     browser = await launch(chrome);
-    const targets = await (await fetch(`http://127.0.0.1:${browser.port}/json/list`)).json();
-    const target = targets.find((t) => t.type === "page");
-    assert.ok(target, "no page target");
-    ws = new WebSocket(target.webSocketDebuggerUrl);
-    await new Promise((ok, fail) => {
-      ws.addEventListener("open", ok, { once: true });
-      ws.addEventListener("error", () => fail(new Error("DevTools socket")), { once: true });
-    });
-    const api = client(ws);
+    const conn = await connect(browser);
+    ws = conn.ws;
+    const api = conn.api;
     api.on((m) => {
       if (m.method === "Runtime.exceptionThrown") errors.push(`uncaught: ${m.params.exceptionDetails.exception?.description}`);
       if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error")
@@ -229,7 +158,7 @@ async function main() {
     assert.equal(page.glError, 0, "no WebGL error");
 
     // The finding card (CamCraftLabs#269): bold title and labels with normal text after them, a
-    // close-up and a sketch as images, fixes with their trade-offs, then the sources, closed,
+    // close-up and a sketch as inline SVG, fixes with their trade-offs, then the sources, closed,
     // whose web addresses are links that open in a new tab.
     await sleep(300);
     const card = await evaluate(`(() => {
@@ -254,7 +183,7 @@ async function main() {
         summary: sources.querySelector("summary").textContent,
         lines: sources.querySelectorAll("ol > li").length,
         links: [...sources.querySelectorAll("a[href]")].map((a) => ({ href: a.getAttribute("href"), target: a.target, rel: a.rel })),
-        images: [...li.querySelectorAll(".pics img")].map((i) => ({ cls: i.className, data: i.getAttribute("src").startsWith("data:image/svg+xml"), width: i.naturalWidth })),
+        images: [...li.querySelectorAll(".pics > *")].map((i) => ({ cls: i.getAttribute("class"), svg: i.namespaceURI === "http://www.w3.org/2000/svg", width: i.getBoundingClientRect().width, shapes: i.querySelectorAll("rect, path, polygon, circle, text").length, unsafe: i.querySelectorAll("script, foreignObject, image, a, [href], [style]").length })),
       };
     })()`);
     assert.equal(card.title, "Face that the tool cannot reach");
@@ -281,7 +210,7 @@ async function main() {
       assert.match(a.rel, /\bnoopener\b/);
     }
     assert.deepEqual(card.images.map((i) => i.cls), ["closeup", "sketch"]);
-    assert.ok(card.images.every((i) => i.data && i.width > 0), `the pictures load inline: ${JSON.stringify(card.images)}`);
+    assert.ok(card.images.every((i) => i.svg && i.width > 0 && i.shapes > 1 && i.unsafe === 0), `the pictures are inline SVG: ${JSON.stringify(card.images)}`);
 
     // Clicking the close-up selects its finding in the 3D view.
     const viaPicture = await evaluate(`(() => {
@@ -289,7 +218,7 @@ async function main() {
       // Choose another card first; with one card (equal places are one card), drop the mark.
       (lis[1] ?? document.getElementById("clear")).click();
       const before = lis[0].classList.contains("chosen");
-      lis[0].querySelector("img.closeup").click();
+      lis[0].querySelector("svg.closeup").dispatchEvent(new MouseEvent("click", { bubbles: true }));
       const out = { before, after: lis[0].classList.contains("chosen"), selected: Number(document.getElementById("view").dataset.selected) };
       document.getElementById("clear").click();
       return out;
@@ -434,12 +363,7 @@ async function main() {
   } finally {
     clearTimeout(watchdog);
     ws?.close();
-    if (browser) {
-      const exited = new Promise((done) => browser.child.once("exit", done));
-      browser.child.kill("SIGKILL");
-      await exited;
-      await rm(browser.profile, { recursive: true, force: true, maxRetries: 5 }).catch(() => {});
-    }
+    if (browser) await close(browser);
     server.close();
     server.closeAllConnections();
   }

@@ -10,7 +10,7 @@ You need SolidCraft 0.60.2 or newer (desktop).
 2. In SolidCraft, open **Preferences > Plugins**, choose **Install plugin…** and pick the zip.
 3. The confirmation screen shows the summary ("Rates how easy the open design is to mill on a 3-axis mill: … Runs on your computer; no network access.") and lists what the plugin asks for:
    - **Files: the `file` command group** ("Read or write files within the approved folders"). The plugin uses it for one command: it exports the open design to STEP.
-   - **A folder `work-folder-for-step-export`, read and write.** This is the plugin's work folder: it exports the open design to a STEP file here and rates it. Use **Browse…** to pick any empty folder of your own, for example `Documents/SolidCraft/machinability-work` in your home folder (SolidCraft cannot suggest one: **Install** stays off until a folder is chosen). Each rating writes `machinability-plugin.step` there, replacing the last one; a fix also writes `machinability-fixed.step` (the design after the fix, for the check). The plugin writes and reads no other file. Up to version 0.1.0 the folder was called `work`; updating asks for the folder again.
+   - **A folder `work-folder-for-step-export`, read and write.** This is the plugin's work folder: it exports the open design to a STEP file here and rates it. Use **Browse…** to pick any empty folder of your own, for example `Documents/SolidCraft/machinability-work` in your home folder (SolidCraft cannot suggest one: **Install** stays off until a folder is chosen). Each rating writes `machinability-plugin.step` there, replacing the last one; a fix also writes `machinability-fixed.step` (the design after the fix, for the check). The plugin writes and reads no other file. Builds made before CamCraftLabs#307 called the folder `work`. SolidCraft keeps an approved folder only under the same name, so installing a newer build over one of those asks for the folder again.
    - **Use of 5 SolidCraft commands** (the list is below).
    - **Entries and placement:** the entries by their ids. `rate` and `fix` read **Ribbon: Inspect**; the others read **Available by command**. The words "(unrecognized tabs appear under Plugins)" after the ribbon line are SolidCraft's, shown for every ribbon line: Inspect is a tab SolidCraft knows.
    - **Fuel 100,000,000,000 and memory 128 MiB.** These are SolidCraft's default ceilings, so the screen asks for no more than any plugin gets.
@@ -37,7 +37,7 @@ The entries, by id, with the name SolidCraft shows on their buttons, menu rows a
 | `fix-row` | Fix this corner | Panel only: rounds the corner of the chosen row |
 | `fix-like` | Fix all like this | Panel only: rounds every corner like the chosen row |
 | `fix-all` | Fix all sharp corners | Panel only: rounds every sharp inside corner |
-| `changed` | (none) | Runs by itself after a design change and marks the rating out of date |
+| `changed` | Is the machinability rating current? | Runs by itself after a design change and marks the rating out of date (a listener: no button, no menu row) |
 
 SolidCraft keeps the panel-only entries out of the Plugins menu; they stay commands for the panel, scripts and agents.
 

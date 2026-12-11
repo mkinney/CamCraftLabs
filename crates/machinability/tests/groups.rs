@@ -106,7 +106,7 @@ fn page_and_picture_number_each_problem_once() {
         "summary line"
     );
     assert_eq!(
-        html.matches("<li class=\"f\"").count(),
+        html.matches("<li class=\"f ").count(),
         2,
         "one card for each problem"
     );

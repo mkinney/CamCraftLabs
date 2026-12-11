@@ -29,7 +29,7 @@ fn every_part_has_a_dot_for_each_finding_and_a_page_that_lists_them() {
         let p = page::html(&b, &a);
         // One card for each problem (group), with a place line for each finding of a larger group.
         assert_eq!(
-            p.matches(r#"<li class="f""#).count(),
+            p.matches(r#"<li class="f "#).count(),
             a.groups.len(),
             "{name}: problems in the page"
         );
