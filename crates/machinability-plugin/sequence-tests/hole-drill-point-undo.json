@@ -1,0 +1,18 @@
+{
+  "description": "CamCraftLabs#312 on the deep hole (D4 x 24, flat bottom): Rate; click the MACH-HOLE-DEEP row and press Drill-point bottom: another rule's row, so nothing is applied; click the MACH-HOLE-FLAT-BOTTOM row and press it: one solid.cone cut, the flat-bottom finding is gone; one Undo gives back the design as it was (40 x 40 x 30 less the D4 x 24 hole), and the panel's check then says the rating is out of date.",
+  "design": "deep_hole.sc",
+  "steps": [
+    {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1},
+     "expect": {"rules": {"MACH-HOLE-FLAT-BOTTOM": 1, "MACH-HOLE-DEEP": 1}}},
+    {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": {"$row": {"step": 1, "rule": "MACH-HOLE-DEEP"}}}},
+    {"entry": "fix-drill-point", "params": {"panel": "machinability", "event": "press"},
+     "expect": {"applied": false, "action": "drill-point"}},
+    {"command": "inspect.measure", "expect": {"body_count": 1, "total": {"volume_mm3": 47698.40710525538}}},
+    {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": {"$row": {"step": 1, "rule": "MACH-HOLE-FLAT-BOTTOM"}}}},
+    {"entry": "fix-drill-point", "params": {"panel": "machinability", "event": "press"},
+     "expect": {"applied": true, "action": "drill-point", "rule": "MACH-HOLE-FLAT-BOTTOM", "volume_expected": -5.033758150849064}},
+    {"command": "edit.undo"},
+    {"command": "inspect.measure", "expect": {"body_count": 1, "total": {"volume_mm3": 47698.40710525538}}},
+    {"entry": "changed", "params": {"design": null}, "expect": {"rated": true, "stale": true}}
+  ]
+}

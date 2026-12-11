@@ -57,6 +57,12 @@ fn remember(token: &Value, status: &str) -> Result<(), PluginError> {
     user_storage::set("rated", &record.to_string())
 }
 
+/// Stores what the fix buttons do on each row of the rating the panel now shows
+/// (CamCraftLabs#312), for the status line of a row click.
+fn remember_hints(h: &crate::fixmore::Hints) -> Result<(), PluginError> {
+    user_storage::set("hints", &json!(h).to_string())
+}
+
 fn to_wit(cells: Vec<(String, Cell)>) -> Vec<Datum> {
     cells
         .into_iter()
@@ -184,6 +190,7 @@ fn rate(params: &Value) -> Result<Value, PluginError> {
     ui::set_data(PANEL, &to_wit(rated.cells))?;
     ui::show_panel(PANEL, true)?;
     remember(&token()?, crate::rated::RATED)?;
+    remember_hints(&rated.hints)?;
     let mut reply = rated.reply;
     let used = usage();
     log::log(
@@ -203,7 +210,24 @@ fn show(params: &Value) -> Result<Value, PluginError> {
     // The fix buttons act on the finding clicked last (CamCraftLabs#264).
     user_storage::set("row", &Value::String(row.into()).to_string())?;
     let reply = run("select.set", &args)?;
-    Ok(json!({"selected": reply.get("selected").cloned().unwrap_or(Value::Null)}))
+    // The status line says which Apply fix applies to this row and what it would do, or the
+    // rule's suggested changes when no fix is automatic (CamCraftLabs#312), while the panel
+    // still shows the rating of this shape.
+    let hint = match crate::fix::row_number(row) {
+        Ok(n)
+            if crate::rated::is_current(
+                &stored("rated")?.unwrap_or(Value::Null),
+                shape().as_ref(),
+            ) =>
+        {
+            stored("hints")?.and_then(|h| crate::fixmore::Hints::get(&h, n))
+        }
+        _ => None,
+    };
+    if let Some(text) = &hint {
+        ui::set_data(PANEL, &to_wit(report::status(text)))?;
+    }
+    Ok(json!({"selected": reply.get("selected").cloned().unwrap_or(Value::Null), "hint": hint}))
 }
 
 /// A line in SolidCraft's plugin log, cut to the length SolidCraft takes.
@@ -249,7 +273,11 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "fix-row" => fix(&p, FixFrom::Row { like: false }),
             "fix-like" => fix(&p, FixFrom::Row { like: true }),
             "fix-all" => fix(&p, FixFrom::All),
-            _ => return Err(invalid("entry", format!("no entry `{entry}`"))),
+            crate::fixmore::TOOL_ENTRY => apply_more::fix_more(&p, None),
+            other => match crate::fixmore::action_of_entry(other) {
+                Some(action) => apply_more::fix_more(&p, Some(action)),
+                None => return Err(invalid("entry", format!("no entry `{entry}`"))),
+            },
         };
         // A rating changes no shape, and a fix only from its fillet on. A run from the panel
         // that fails before any change, and is not cancelled, ends with its reason in the
@@ -273,6 +301,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
 }
 
 mod apply;
+mod apply_more;
 mod panel;
 use apply::{FixFailed, FixFrom, fix};
 

@@ -10,6 +10,15 @@ fn m() -> Value {
     manifest("1.2.3").expect("manifest")
 }
 
+/// The designs package.sh copies into the package's tests/ folder.
+const PACKAGED: [&str; 5] = [
+    "clean.sc",
+    "sharp_corner.sc",
+    "slot_plate.sc",
+    "deep_hole.sc",
+    "deep_slot.sc",
+];
+
 fn entries() -> Vec<String> {
     m()["runtime"]["entries"]
         .as_array()
@@ -161,15 +170,28 @@ fn every_entry_has_a_test_case() {
         }
         assert!(entries().contains(&entry), "{}: {entry}", path.display());
         if let Some(d) = case.get("design").and_then(Value::as_str) {
-            assert!(
-                ["clean.sc", "sharp_corner.sc", "slot_plate.sc"].contains(&d),
-                "{}: package.sh copies only clean, sharp_corner and slot_plate",
-                path.display()
-            );
-            let design = format!(
-                "{}/../../tools/solidcraft-parts/designs/{d}",
-                env!("CARGO_MANIFEST_DIR")
-            );
+            // `part-<name>.sc` is made in CI from tools/solidcraft-parts/<name>.json before
+            // `plugin test` runs (`plugin_ci.py memory`: the demo part of CamCraftLabs#267).
+            let design = match d.strip_prefix("part-").and_then(|x| x.strip_suffix(".sc")) {
+                Some(name) => {
+                    assert_eq!(name, "machinability_demo", "{}", path.display());
+                    format!(
+                        "{}/../../tools/solidcraft-parts/{name}.json",
+                        env!("CARGO_MANIFEST_DIR")
+                    )
+                }
+                None => {
+                    assert!(
+                        PACKAGED.contains(&d),
+                        "{}: package.sh copies only {PACKAGED:?}",
+                        path.display()
+                    );
+                    format!(
+                        "{}/../../tools/solidcraft-parts/designs/{d}",
+                        env!("CARGO_MANIFEST_DIR")
+                    )
+                }
+            };
             assert!(std::path::Path::new(&design).is_file(), "{design}");
         }
         tested.insert(entry);
@@ -212,11 +234,37 @@ fn the_panel_and_listener_name_real_entries() {
     }
     assert_eq!(
         named,
-        ["rate", "settings", "show", "fix-row", "fix-like", "fix-all"]
+        [
+            "rate",
+            "settings",
+            "show",
+            "fix-row",
+            "fix-like",
+            "fix-all",
+            "fix-drill-point",
+            "fix-through",
+            "fix-shorten",
+            "fix-smaller-drill",
+            "fix-larger-drill",
+            "fix-grow-radius"
+        ]
     );
     assert!(named.iter().all(|n| names.contains(n)));
-    // Apply fix (CamCraftLabs#264) changes the design, so its entries are edits (one undo step).
-    for e in ["fix", "fix-row", "fix-like", "fix-all"] {
+    // Apply fix (CamCraftLabs#264, #312) changes the design, so its entries are edits (one
+    // undo step each).
+    for e in [
+        "fix",
+        "fix-row",
+        "fix-like",
+        "fix-all",
+        "fix-finding",
+        "fix-drill-point",
+        "fix-through",
+        "fix-shorten",
+        "fix-smaller-drill",
+        "fix-larger-drill",
+        "fix-grow-radius",
+    ] {
         assert_eq!(effect(e), Some(json!("edit")), "{e}");
     }
     let listener = &rt["listeners"][0];

@@ -19,6 +19,7 @@ pub mod edges;
 pub mod fix;
 pub mod geom;
 pub mod groups;
+pub mod holefix;
 pub mod holes;
 pub mod machines;
 pub mod material;

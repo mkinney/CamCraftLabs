@@ -9,7 +9,7 @@ import { drawEnvelope } from "./envelope.js";
 import { load } from "./glue.js";
 import { directionsValue } from "./directions.js";
 import { createFindings } from "./findings.js";
-import { fixPicks } from "./list.js";
+import { fixPicks, fixTexts } from "./list.js";
 import { createPicker } from "./machines.js";
 import { createView } from "./view.js";
 
@@ -21,6 +21,7 @@ let list = null; // the findings list and its legend (findings.js)
 let current = null; // {name, bytes} of the last file (for a design: the STEP made from it)
 let designs = null; // the design reader (design.js), loaded with the first design
 let download = null; // the object URL of the last changed STEP
+let fixes = []; // the hole and radius fixes of the shown result (CamCraftLabs#312)
 
 // "Apply fix" (CamCraftLabs#264): the one rule with a fix so far, and the rule's own default
 // radius, 1.3 times the smallest tool radius (src/fixweb.rs, machinability::fix).
@@ -69,6 +70,17 @@ function options() {
 // The "Apply fix" buttons of a card (CamCraftLabs#264), for the one rule that has a fix. `card` is
 // a card of list.js (one finding, or the places of a group); findings: all findings of the part.
 function fixButtons(card, findings) {
+  const texts = fixTexts(card, fixes);
+  if (texts.length) {
+    // The hole and radius fixes (CamCraftLabs#312): text, since the page does not change holes
+    // or radii in a STEP file; the SolidCraft plugin makes them as undoable edits.
+    const box = el("div", "fix-text");
+    box.append(el("p", "", "Apply fix in SolidCraft (the Machinability plugin's buttons for this finding):"));
+    const ul = el("ul", "fix");
+    for (const t of texts) ul.append(el("li", "", t));
+    box.append(ul, el("p", "", "The page changes only sharp inside corners itself; change this one in SolidCraft or your CAD."));
+    return box;
+  }
   if (card.first.rule_id !== FIX_RULE) return null;
   const fixes = el("p", "fixes");
   for (const { text, pick } of fixPicks(card, findings, (a, b) => groupKey(a) === groupKey(b))) {
@@ -121,6 +133,7 @@ function showResult(r, opts) {
   $("workspace").hidden = false;
   view?.setPart(r.faces);
   view?.setBoxes({ envelope: opts.travel ?? null, stock: opts.stock ?? null, near: nearAxes(a.envelope) });
+  fixes = r.fixes ?? [];
   list.show(a.report.findings, a.marks, r.cards ?? [], noFindings(a.summary));
   $("fix").hidden = !a.report.findings.some((f) => f.rule_id === FIX_RULE);
   $("fix-radius").placeholder = `${(RADIUS_FACTOR * Number($("radius").value)).toFixed(2)} (default)`;
@@ -130,6 +143,7 @@ function showResult(r, opts) {
 let runs = 0;
 
 function clearResult() {
+  fixes = [];
   $("score").hidden = true;
   drawEnvelope($("envelope"), null);
   $("workspace").hidden = true;

@@ -355,6 +355,24 @@ test("Apply fix rounds the sharp corners and the changed STEP checks clean", asy
   assert.equal(bad.step, undefined);
 });
 
+// The hole and radius fixes (CamCraftLabs#312): the page does not change them, but its answer says
+// what each fix of the SolidCraft plugin would do on each finding, or why it cannot, and the
+// card shows that text (list.js fixTexts).
+test("the answer lists the hole fixes of each hole finding as text", async () => {
+  const options = { tool_min_radius: 1, directions: "6" };
+  const r = await reader.analyze("deep_hole.step", await readFile(join(parts, "deep_hole.step")), options);
+  assert.equal(r.ok, true, r.error);
+  const rules = r.analysis.report.findings.map((f) => f.rule_id);
+  const of = (rule, action) => r.fixes.find((o) => rules[o.finding - 1] === rule && o.action === action);
+  assert.equal(of("MACH-HOLE-FLAT-BOTTOM", "drill-point")?.ok, true, JSON.stringify(r.fixes));
+  assert.match(of("MACH-HOLE-FLAT-BOTTOM", "drill-point").text, /D4\.00 hole: flat bottom made a 118 deg drill point/);
+  assert.equal(of("MACH-HOLE-DEEP", "through")?.ok, false);
+  assert.match(of("MACH-HOLE-DEEP", "through").text, /from the other side/);
+  assert.equal(of("MACH-HOLE-DEEP", "shorten")?.ok, true);
+  const clean = await reader.analyze("clean.step", await readFile(join(parts, "clean.step")), options);
+  assert.deepEqual(clean.fixes, []);
+});
+
 test("the page makes no request except to its own files", async () => {
   const html = await readFile(join(dir, "index.html"), "utf8");
   // The real policy is the content of the CSP meta tag (not a comment), and it is exactly this.

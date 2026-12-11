@@ -1,10 +1,11 @@
 //! What SolidCraft's install dialog and menus show of the manifest (CamCraftLabs#307): the
 //! summary, the folder request, the entries' names and texts and the ribbon tab.
 
-use machinability_plugin::WORK_GRANT;
+use machinability::holefix::Action;
 use machinability_plugin::manifest::{
-    COMMANDS, DESCRIPTION, ENTRIES, FIX_BUTTONS, RIBBON_TAB, entry_text, manifest,
+    COMMANDS, DESCRIPTION, ENTRIES, FIX_BUTTONS, HOLE_BUTTONS, RIBBON_TAB, entry_text, manifest,
 };
+use machinability_plugin::{WORK_GRANT, fixmore};
 use serde_json::Value;
 
 fn m() -> Value {
@@ -26,7 +27,7 @@ fn the_summary_says_what_it_does_what_fix_does_and_the_privacy_line_last() {
         sentences,
         [
             "Rates how easy the open design is to mill on a 3-axis mill: a score, the setups and each finding on its faces.",
-            "Fix rounds sharp inside corners to your tool radius, as normal undoable fillets.",
+            "Fix rounds sharp corners and fixes holes and small radii, as normal undoable edits.",
             "Runs on your computer; no network access.",
         ]
     );
@@ -119,15 +120,35 @@ fn the_panel_only_entries_say_so() {
     }
     assert_eq!(
         panel_only,
-        ["show", "settings", "fix-row", "fix-like", "fix-all"]
+        [
+            "show",
+            "settings",
+            "fix-row",
+            "fix-like",
+            "fix-all",
+            "fix-drill-point",
+            "fix-through",
+            "fix-shorten",
+            "fix-smaller-drill",
+            "fix-larger-drill",
+            "fix-grow-radius"
+        ]
     );
 }
 
 #[test]
 fn the_panel_buttons_read_as_their_entries() {
-    for (entry, label) in FIX_BUTTONS {
+    for (entry, label) in FIX_BUTTONS.into_iter().chain(HOLE_BUTTONS) {
         assert_eq!(entry_text(entry).map(|(t, _)| t), Some(label), "{entry}");
     }
+    // CamCraftLabs#312: one button per hole or radius action, `fix-<id>`, named as the action.
+    assert_eq!(HOLE_BUTTONS.len(), Action::ALL.len());
+    for ((entry, label), a) in HOLE_BUTTONS.into_iter().zip(Action::ALL) {
+        assert_eq!(entry, fixmore::entry(a));
+        assert_eq!(label, a.title());
+        assert_eq!(fixmore::action_of_entry(entry), Some(a));
+    }
+    assert_eq!(fixmore::action_of_entry("fix-row"), None);
     assert_eq!(entry_text("nothing"), None);
 }
 

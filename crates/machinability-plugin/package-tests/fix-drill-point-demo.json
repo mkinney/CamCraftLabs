@@ -1,0 +1,11 @@
+{
+  "entry": "fix-finding",
+  "description": "CamCraftLabs#312 on the demo part of #267: the flat-bottom D3 x 15 hole gets a 118 degree drill point (one solid.cone cut of r 1.5, 0.9013 mm deep: 2.1236 mm^3 removed), checked again after; its flat-bottom finding is gone.",
+  "design": "part-machinability_demo.sc",
+  "params": {"action": "drill-point", "near": [-30, 25, 20], "directions": "6", "tool_min_radius": 1},
+  "expect": {
+    "reply": {"result": {"applied": true, "action": "drill-point", "rule": "MACH-HOLE-FLAT-BOTTOM", "volume_expected": -2.1236167198894487}},
+    "model": {"body_count": 1},
+    "tolerance": 0.00001
+  }
+}

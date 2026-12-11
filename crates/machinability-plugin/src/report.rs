@@ -206,7 +206,7 @@ pub fn panel_declarations() -> Value {
             "on_select": on_select, "on_edit": null}}})
     };
     let nodes = vec![
-        json!({"widget": {"group": [1, 2, 3, 4, 5, 6, 7, 8]}}),
+        json!({"widget": {"group": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}}),
         json!({"widget": {"toolbar": [
             {"label": "Rate again", "icon": null, "entry": "rate"},
             {"label": "Settings", "icon": null, "entry": "settings"}
@@ -239,6 +239,13 @@ pub fn panel_declarations() -> Value {
         ),
         json!({"widget": {"text": "Apply fix (MACH-SHARP-CORNER): click a sharp corner above, then round it, all like it, or all. One Undo takes a fix back."}}),
         json!({"widget": {"toolbar": crate::manifest::FIX_BUTTONS
+            .iter()
+            .map(|(entry, label)| json!({"label": label, "icon": null, "entry": entry}))
+            .collect::<Vec<_>>()}}),
+        // The hole and radius fixes (CamCraftLabs#312): each button fixes only rows of its own
+        // rule; a click on a row says in the status line which of them apply and what they do.
+        json!({"widget": {"text": "Apply fix (holes, small radii): click a row above (the Status line says which fix applies), then press it."}}),
+        json!({"widget": {"toolbar": crate::manifest::HOLE_BUTTONS
             .iter()
             .map(|(entry, label)| json!({"label": label, "icon": null, "entry": entry}))
             .collect::<Vec<_>>()}}),

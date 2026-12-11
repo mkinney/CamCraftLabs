@@ -17,6 +17,7 @@
 pub mod faces;
 pub mod failure;
 pub mod fix;
+pub mod fixmore;
 pub mod manifest;
 pub mod options;
 pub mod rated;
@@ -43,6 +44,8 @@ pub struct Rated {
     pub analysis: Analysis,
     pub reply: Value,
     pub cells: Vec<(String, report::Cell)>,
+    /// What the Apply fix buttons do on each finding (CamCraftLabs#312), for a row click.
+    pub hints: fixmore::Hints,
 }
 
 /// The body names in the reply of `inspect.measure {"names_only": true}`.
@@ -123,11 +126,17 @@ pub fn rate_within(
     }
     reply["faces_named"] = matched.iter().filter(|m| m.is_some()).count().into();
     reply["faces"] = brep.faces.len().into();
+    // The hole and radius fixes of each finding (CamCraftLabs#312), so a caller sees what
+    // each would do before it asks for one.
+    let offers = machinability::holefix::offers(&brep, &analysis, s);
+    let hints = fixmore::hints(&analysis, s, &offers);
+    reply["fixes"] = serde_json::json!(offers);
     let cells = report::cells(&analysis, &brep, bodies, &names, &ids);
     Ok(Rated {
         analysis,
         reply,
         cells,
+        hints,
     })
 }
 

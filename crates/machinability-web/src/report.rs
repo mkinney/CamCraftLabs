@@ -121,7 +121,12 @@ pub fn analyze_json(name: &str, step_text: &str, options: &str) -> String {
         let brep = step::read(step_text)?;
         check_size(&brep)?;
         let a = machinability::analyze(name, &brep, &s)?;
-        Ok(answer(&brep, step_text, a))
+        let fixes = machinability::holefix::offers(&brep, &a, &s);
+        let mut out = answer(&brep, step_text, a);
+        // What the hole and radius fixes would do on each finding (CamCraftLabs#312): the page
+        // shows them as text, since it changes only sharp corners of a STEP file itself.
+        out["fixes"] = json!(fixes);
+        Ok(out)
     };
     match run() {
         Ok(v) => v.to_string(),

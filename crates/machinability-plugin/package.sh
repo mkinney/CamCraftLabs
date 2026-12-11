@@ -43,8 +43,11 @@ wasm-tools validate "$out/machinability.wasm"
 cargo run -q -p machinability-plugin --bin machinability-plugin-manifest --locked > "$out/plugin.json"
 cp "$here"/package-tests/*.json "$out/tests/"
 # The designs the cases open, saved by SolidCraft (tools/solidcraft-parts): the clean test part,
-# and the two parts with sharp inside corners for the Apply fix cases (CamCraftLabs#264).
-for part in clean sharp_corner slot_plate; do
+# the two parts with sharp inside corners for the Apply fix cases (CamCraftLabs#264), and the
+# deep hole and the slot with sketched radii for the hole and radius fixes (CamCraftLabs#312).
+# The demo part of CamCraftLabs#267 (`part-machinability_demo.sc`) is made in CI from its script
+# (`plugin_ci.py memory`) before `plugin test` runs.
+for part in clean sharp_corner slot_plate deep_hole deep_slot; do
   cp "$root/tools/solidcraft-parts/designs/$part.sc" "$out/tests/$part.sc"
 done
 echo "built $out"
