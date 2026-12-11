@@ -21,7 +21,7 @@ const STEP_TOL_MM: f64 = 0.1;
 const STEP_JOIN_MM: f64 = 5.0;
 
 /// The median wall measure of each face (None when the face measures no wall).
-fn face_wall(field: &Field, face: usize) -> Option<f64> {
+pub fn face_wall(field: &Field, face: usize) -> Option<f64> {
     let mut w: Vec<f64> = field
         .of_face(face)
         .into_iter()
