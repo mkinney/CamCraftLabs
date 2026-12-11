@@ -16,7 +16,7 @@ import { startServer } from "../../nclint-web/web/smoke-server.mjs";
 import { close, connect, findChrome, launch, sleep } from "./chrome.mjs";
 import { checkBoxes } from "./smoke-boxes.mjs";
 import { checkCard } from "./smoke-card.mjs";
-import { checkDesigns } from "./smoke-designs.mjs";
+import { checkIntro } from "./smoke-intro.mjs";
 import { checkLayout, checkList } from "./smoke-list.mjs";
 import { checkView } from "./smoke-view.mjs";
 
@@ -92,7 +92,6 @@ async function main() {
   let browser = null;
   let ws = null;
   const errors = [];
-  // Minutes: the first design fetches and compiles the large design reader (CamCraftLabs#255).
   const watchdog = setTimeout(() => (console.error("smoke test timed out"), process.exit(1)), 420_000);
   try {
     browser = await launch(chrome);
@@ -122,7 +121,7 @@ async function main() {
 
     await api.send("Page.navigate", { url });
     const ready = await until((s) => s.startsWith("Ready") || s.startsWith("The reader did not load"), "loading");
-    assert.match(ready, /^Ready\. Drop a STEP file or a SolidCraft design, or choose one\.$/, "the reader loads and WebGL is on");
+    assert.match(ready, /^Ready\. Drop a STEP file, or choose one\.$/, "the reader loads and WebGL is on");
 
     await evaluate(`document.getElementById("example").click()`);
     const done = await until((s) => /^example\.step: /.test(s) || s.startsWith("Cannot check"), "the example part");
@@ -205,14 +204,16 @@ async function main() {
     const leave = await evaluate(LEAVE_IN_PAGE);
     assert.deepEqual(leave, { overChild: true, afterLeave: false }, "the page highlight while a file is dragged");
 
-    // SolidCraft designs dropped as they are (CamCraftLabs#255): smoke-designs.mjs.
-    const scDrops = await checkDesigns({ evaluate, dropInPage: DROP_IN_PAGE, until, shown, rulesOf: (part) => expectedRules(expected, part) });
+    // A dropped SolidCraft design gets the pointer to the plugin, and the top of the page fits at
+    // 1366 x 768 and on a phone (CamCraftLabs#330): smoke-intro.mjs. The last drop left a result,
+    // so the design drop must clear it.
+    const intro = await checkIntro({ api, evaluate, dropInPage: DROP_IN_PAGE, shown });
 
     // A dropped file that is not STEP gets a clear message and clears the old result.
     const txt = await evaluate(`(${DROP_IN_PAGE})("body", "notes.txt", ${JSON.stringify(Buffer.from("not a part").toString("base64"))})`);
     assert.equal(txt.dropTaken, true, "a non-STEP drop is taken, not opened by the browser");
     const notStep = await shown();
-    assert.equal(notStep.status, "notes.txt is not a STEP file or a SolidCraft design. Drop a file that ends in .step, .stp, .sc or .solidcraft.");
+    assert.equal(notStep.status, "notes.txt is not a STEP file. Drop a file that ends in .step or .stp.");
     assert.deepEqual([notStep.rules, notStep.scoreShown, notStep.again], [[], false, false], "the old result is cleared");
 
     // "Choose File" with the same file twice checks it twice (the input is emptied after use).
@@ -358,7 +359,7 @@ async function main() {
     console.log(`list: filters, Clear and up/down pass; view height ${heights.wide} px beside the list (1280x800), ${heights.narrow} px on top (390x800)`);
     console.log(viewed);
     console.log(`drops (target part: findings): ${drops.join("; ")}; not-STEP drop: message; same file chosen twice: checked twice`);
-    console.log(`SolidCraft designs dropped: ${scDrops}`);
+    console.log(intro);
     console.log(`browser: headless; ${bsDone}; ${bs.score}; view: ${bs.triangles} triangles`);
     console.log(`browser: headless; ${plate}; the corner card marks ${groupFaces} faces, one place ${placeFaces}`);
     console.log(`Apply fix: ${fixed} ${after.score}; download ${after.download}`);
