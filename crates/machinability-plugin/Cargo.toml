@@ -12,6 +12,13 @@ repository.workspace = true
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+# `component`: the WIT glue and its exports (wasm32 only). The Moldability plugin
+# (CamCraftLabs#371) uses this crate's face matching and panel text without it, so its own
+# component has only its own exports.
+[features]
+default = ["component"]
+component = []
+
 [dependencies]
 machinability = { path = "../machinability" }
 # The STEP reader and face mesher of the web page (monstertruck-io and spade, decided in

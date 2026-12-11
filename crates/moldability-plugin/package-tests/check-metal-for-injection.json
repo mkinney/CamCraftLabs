@@ -1,0 +1,7 @@
+{
+  "entry": "check",
+  "description": "A metal with injection molding is refused by the plugin, naming the field and the plastics it takes.",
+  "design": "clean.sc",
+  "params": {"process": "injection", "material": "aluminium-a356"},
+  "expect": {"error": "invalid_input", "message": "material: material 'aluminium-a356': use one of"}
+}

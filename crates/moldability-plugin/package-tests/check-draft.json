@@ -1,0 +1,9 @@
+{
+  "entry": "check",
+  "description": "The open box with square walls (data/mold/expected.json `draft`): draft missing outside and inside, and the sharp inside corner.",
+  "design": "draft.sc",
+  "params": {},
+  "expect": {
+    "reply": {"result": {"finding_count": 3, "rules": {"MOLD-DRAFT": 2, "MOLD-CORNER": 1}}}
+  }
+}

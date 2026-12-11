@@ -1,0 +1,9 @@
+{
+  "entry": "check",
+  "description": "The clean plate with a 0.05 mm texture on every face (data/mold/expected.json `textured`): its 2 degrees of draft are too little for the texture.",
+  "design": "clean.sc",
+  "params": {"texture_depth": 0.05},
+  "expect": {
+    "reply": {"result": {"finding_count": 1, "rules": {"MOLD-DRAFT-TEXTURE": 1}}}
+  }
+}
