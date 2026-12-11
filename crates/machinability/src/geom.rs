@@ -52,6 +52,9 @@ pub struct Mesh {
     pub tris: Vec<Tri>,
     pub lo: V,
     pub hi: V,
+    /// The ray index of `tris`, built at the first ray (CamCraftLabs#315); `tris` must not
+    /// change after that.
+    pub index: std::sync::OnceLock<crate::bvh::Bvh>,
 }
 
 impl Mesh {
@@ -91,11 +94,31 @@ impl Mesh {
             lo = [0.0; 3];
             hi = [0.0; 3];
         }
-        Mesh { tris, lo, hi }
+        Mesh {
+            tris,
+            lo,
+            hi,
+            index: Default::default(),
+        }
     }
 
-    /// Nearest hit in front of `o` along unit `d` (both sides of a triangle count).
+    fn index(&self) -> &crate::bvh::Bvh {
+        self.index.get_or_init(|| crate::bvh::Bvh::new(&self.tris))
+    }
+
+    /// Nearest hit in front of `o` along unit `d` (both sides of a triangle count); of equal
+    /// hits, the triangle listed first.
     pub fn hit(&self, o: V, d: V) -> Option<(f64, usize)> {
+        self.index().hit(&self.tris, o, d)
+    }
+
+    /// True when anything lies in front of `o` along `d`.
+    pub fn blocked(&self, o: V, d: V) -> bool {
+        self.index().blocked(&self.tris, o, d)
+    }
+
+    /// [`Mesh::hit`] testing every triangle: the reference the ray index must equal.
+    pub fn hit_every(&self, o: V, d: V) -> Option<(f64, usize)> {
         let mut best: Option<(f64, usize)> = None;
         for (i, t) in self.tris.iter().enumerate() {
             if let Some(s) = ray_tri(o, d, t)
@@ -105,11 +128,6 @@ impl Mesh {
             }
         }
         best
-    }
-
-    /// True when anything lies in front of `o` along `d`.
-    pub fn blocked(&self, o: V, d: V) -> bool {
-        self.tris.iter().any(|t| ray_tri(o, d, t).is_some())
     }
 }
 

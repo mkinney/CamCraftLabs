@@ -19,6 +19,7 @@ fn square() -> Mesh {
         ],
         lo: [0.0; 3],
         hi: [10.0, 10.0, 0.0],
+        ..Default::default()
     }
 }
 
