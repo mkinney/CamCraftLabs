@@ -1,0 +1,158 @@
+//! The SolidCraft command script of `mold make` (CamCraftLabs#234). It runs on the part's
+//! design or STEP (`solidcraft-cli run mold.json --in part.step --out halves.step`) and uses only
+//! the commands of section 6.1 of docs/decisions/226-mold-research.md: `solid.draft` (the
+//! optional draft of the part check), `solid.scale`, `solid.box`, `solid.combine`,
+//! `solid.cylinder`, `solid.sphere`, `solid.extrude` (a tapered extrude from the face of a
+//! cylinder, for the sprue and a countersunk seat) and `solid.split_body`.
+//! Provenance: our own code; the parameters as SolidCraft 0.58.0 documents them.
+
+use crate::make::{Cut, Plan};
+use crate::shape::Shape;
+use serde_json::{Value, json};
+
+/// The commands that a mold script may use (research file section 6.1).
+pub const COMMANDS: [&str; 8] = [
+    "solid.draft",
+    "solid.scale",
+    "solid.box",
+    "solid.combine",
+    "solid.cylinder",
+    "solid.sphere",
+    "solid.extrude",
+    "solid.split_body",
+];
+
+/// The name of the block (and of the halves' parent body) in SolidCraft.
+pub const MOLD_BODY: &str = "Mold";
+
+fn r4(x: f64) -> f64 {
+    let r = (x * 1e4).round() / 1e4;
+    if r == 0.0 { 0.0 } else { r }
+}
+
+fn deg(x: f64) -> String {
+    format!("{} deg", r4(x))
+}
+
+/// The draft and scale steps: the part as the cavity takes it.
+fn part_steps(plan: &Plan, draft: Option<&Value>) -> Vec<Value> {
+    let mut out: Vec<Value> = draft
+        .and_then(|d| d["commands"].as_array())
+        .cloned()
+        .unwrap_or_default();
+    out.push(json!({
+        "command": "solid.scale",
+        "params": {
+            "bodies": [plan.part_body],
+            "factor": r4(plan.factor),
+            "origin": plan.origin,
+            "name": format!("Shrinkage {} %", r4(plan.shrink_pct))
+        }
+    }));
+    out
+}
+
+/// The commands of one cut. A tapered solid is a 1 mm cylinder (its `start`) whose end face is
+/// extruded with a taper and joined to it, then cut from the block.
+fn cut_steps(i: usize, c: &Cut) -> Vec<Value> {
+    let cut = |command: &str, mut params: Value| {
+        params["operation"] = json!("cut");
+        params["targets"] = json!([MOLD_BODY]);
+        params["name"] = json!(c.piece);
+        json!({ "command": command, "params": params })
+    };
+    match &c.shape {
+        Shape::Box { min, max } => vec![cut(
+            "solid.box",
+            json!({
+                "length": r4(max[0] - min[0]),
+                "width": r4(max[1] - min[1]),
+                "height": r4(max[2] - min[2]),
+                "corner": min,
+            }),
+        )],
+        Shape::Cylinder {
+            base,
+            axis,
+            radius,
+            height,
+        } => vec![cut(
+            "solid.cylinder",
+            json!({ "radius": radius, "height": height, "base": base, "axis": axis }),
+        )],
+        Shape::Sphere { center, radius } => vec![cut(
+            "solid.sphere",
+            json!({ "radius": radius, "center": center }),
+        )],
+        Shape::Frustum {
+            base,
+            axis,
+            radius,
+            taper_deg,
+            length,
+        } => {
+            let tool = format!("Tool {i}");
+            let (start_base, start_axis) = match &c.start {
+                Some(Shape::Cylinder { base, axis, .. }) => (*base, *axis),
+                _ => (
+                    [base[0] - axis[0], base[1] - axis[1], base[2] - axis[2]],
+                    *axis,
+                ),
+            };
+            vec![
+                json!({ "command": "solid.cylinder", "params": {
+                    "radius": radius, "height": 1.0, "base": start_base, "axis": start_axis,
+                    "body_name": tool, "name": format!("{} start", c.piece)
+                }}),
+                json!({ "command": "solid.extrude", "params": {
+                    "face": base, "face_body": tool, "distance": length,
+                    "taper": deg(*taper_deg), "direction": "positive",
+                    "operation": "join", "targets": [tool], "name": c.piece
+                }}),
+                json!({ "command": "solid.combine", "params": {
+                    "target": MOLD_BODY, "tools": [tool], "operation": "cut",
+                    "name": format!("{} cut", c.piece)
+                }}),
+            ]
+        }
+    }
+}
+
+/// The whole mold script: `{"note", "commands"}`.
+pub fn script(plan: &Plan, draft: Option<&Value>) -> Value {
+    let (lo, hi) = (plan.block_min, plan.block_max);
+    let mut cmds = part_steps(plan, draft);
+    cmds.push(json!({ "command": "solid.box", "params": {
+        "length": r4(hi[0] - lo[0]), "width": r4(hi[1] - lo[1]), "height": r4(hi[2] - lo[2]),
+        "corner": lo, "body_name": MOLD_BODY, "name": "Mold block"
+    }}));
+    cmds.push(json!({ "command": "solid.combine", "params": {
+        "target": MOLD_BODY, "tools": [plan.part_body], "operation": "cut", "name": "Cavity"
+    }}));
+    for (i, c) in plan.cuts.iter().enumerate() {
+        cmds.extend(cut_steps(i, c));
+    }
+    cmds.push(json!({ "command": "solid.split_body", "params": {
+        "body": MOLD_BODY,
+        "plane": { "origin": [0.0, 0.0, plan.parting], "normal": [0.0, 0.0, 1.0] },
+        "name": "Parting plane"
+    }}));
+    json!({
+        "note": format!(
+            "CamCraftLabs#234 two-plate injection mold for {} ({} on the {}, shrinkage {} %, parting plane at Z {}). Written by mold make; run it on the part: solidcraft-cli run <this file> --in <part.step> --out <halves.step>. The part's body must be named '{}' in SolidCraft.",
+            plan.part, plan.material, plan.machine, r4(plan.shrink_pct), r4(plan.parting), plan.part_body
+        ),
+        "commands": cmds
+    })
+}
+
+/// The part as the cavity takes it (draft and shrinkage only), for the void check.
+pub fn part_script(plan: &Plan, draft: Option<&Value>) -> Value {
+    json!({
+        "note": format!(
+            "CamCraftLabs#234: the part {} drafted and scaled as the cavity of mold make takes it (the void check compares the halves with it).",
+            plan.part
+        ),
+        "commands": part_steps(plan, draft)
+    })
+}
