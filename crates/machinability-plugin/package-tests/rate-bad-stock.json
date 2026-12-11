@@ -1,6 +1,6 @@
 {
   "entry": "rate",
-  "description": "A stock size needs X, Y and Z (or all three 0 for no stock limit).",
-  "params": {"stock_x": 100},
+  "description": "A stock size, when one is entered, needs X, Y and Z.",
+  "params": {"stock": "given", "stock_x": 100},
   "expect": {"error": "invalid_input", "message": "stock: give X, Y and Z"}
 }

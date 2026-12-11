@@ -65,12 +65,41 @@ pub fn radius(params: &Value, s: &Settings) -> Result<f64, String> {
     Ok(r)
 }
 
-/// The finding number of a panel row id (`<n>|<faces>`, report::rows).
+/// The finding number of a panel row id (`<n>|<faces>`, report::rows; `g<n>|...` and
+/// `r<n>|...` for a problem and a rule of the list, list.rs: their first finding).
 pub fn row_number(row: &str) -> Result<usize, String> {
-    row.split_once('|')
-        .and_then(|(n, _)| n.parse::<usize>().ok())
-        .filter(|n| *n > 0)
+    crate::list::kind(row)
+        .map(|(_, n)| n)
         .ok_or_else(|| format!("row `{row}` is not a finding of this panel; rate the design again"))
+}
+
+/// What a panel fix button takes for the chosen row (CamCraftLabs#309): a finding alone (or its
+/// problem with **Fix all like chosen**), every finding of a problem, or, for the sharp-corner
+/// rule's own row in `list` (the panel's list), every sharp corner.
+pub fn row_pick(row: &str, like: bool, list: Option<&crate::list::Model>) -> Result<Pick, String> {
+    use crate::list::Kind;
+    let n = row_number(row)?;
+    Ok(match crate::list::kind(row) {
+        Some((Kind::Finding, _)) if !like => Pick::Numbers(vec![n]),
+        Some((Kind::Rule, _))
+            if list.and_then(|m| crate::list::rule_of(m, row)) == Some(fix::SHARP_CORNER) =>
+        {
+            Pick::All
+        }
+        _ => Pick::Like(n),
+    })
+}
+
+/// The status when the chosen row is a finding with no automatic fix: the fix area above the
+/// list shows the rule's suggested changes instead (CamCraftLabs#309).
+pub fn no_fix_status(plan_error: &str) -> Option<String> {
+    plan_error
+        .contains(&format!(", not {}", fix::SHARP_CORNER))
+        .then(|| {
+            format!(
+                "No automatic fix for the chosen finding ({plan_error}); its suggested changes are above the findings list."
+            )
+        })
 }
 
 /// Reads the exported design, rates it and finds the corners the pick takes.
@@ -115,15 +144,21 @@ pub fn check(p: &Plan, after_text: &str, s: &Settings) -> Result<Outcome, String
     Ok(o)
 }
 
-/// The panel's status line after a fix.
+/// The panel's status line after a fix, as the issue's example (CamCraftLabs#309): "Rounded 72
+/// corners with R4. Score 39 → 91. Undo to go back."
 pub fn status(o: &Outcome) -> String {
+    let new = if o.new.is_empty() {
+        String::new()
+    } else {
+        format!(" {} new finding(s).", o.new.len())
+    };
     format!(
-        "{} corner(s) rounded with R{}: {} finding(s) gone, {} left, {} new. Undo takes it back.",
+        "Rounded {} corner{} with R{}. Score {:.0} → {:.0}.{new} Undo to go back.",
         o.corners,
-        o.radius,
-        o.gone.len(),
-        o.kept.len(),
-        o.new.len()
+        if o.corners == 1 { "" } else { "s" },
+        crate::panel::mm(o.radius),
+        o.score_before,
+        o.score_after,
     )
 }
 
@@ -270,7 +305,7 @@ pub fn refusal(p: &Plan, blocked: &[Blocked], refused: Option<&str>) -> (Value, 
         let which = if named.is_empty() {
             let all: Vec<usize> = p.targets.iter().map(|t| t.number).collect();
             format!(
-                "SolidCraft did not name the corner; it refused finding(s) {} together. Fix them one at a time with Fix this corner to find it",
+                "SolidCraft did not name the corner; it refused finding(s) {} together. Fix them one at a time with Fix chosen to find it",
                 numbers(&all)
             )
         } else {

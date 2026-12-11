@@ -17,10 +17,13 @@
 pub mod faces;
 pub mod failure;
 pub mod fix;
+pub mod list;
 pub mod manifest;
 pub mod options;
+pub mod panel;
 pub mod rated;
 pub mod report;
+pub mod runlog;
 
 #[cfg(target_arch = "wasm32")]
 mod component;
@@ -38,11 +41,13 @@ pub const WORK_GRANT: &str = "work-folder-for-step-export";
 /// The most bodies whose faces are named (one `model.faces` call each).
 pub const MAX_NAMED_BODIES: usize = 64;
 
-/// One rating: the analysis, the reply of `rate` and the panel's cells.
+/// One rating: the analysis, the reply of `rate`, the panel's cells and the findings list's
+/// model (list.rs), which the panel's clicks draw again.
 pub struct Rated {
     pub analysis: Analysis,
     pub reply: Value,
     pub cells: Vec<(String, report::Cell)>,
+    pub model: list::Model,
 }
 
 /// The body names in the reply of `inspect.measure {"names_only": true}`.
@@ -123,11 +128,20 @@ pub fn rate_within(
     }
     reply["faces_named"] = matched.iter().filter(|m| m.is_some()).count().into();
     reply["faces"] = brep.faces.len().into();
-    let cells = report::cells(&analysis, &brep, bodies, &names, &ids);
+    let radius = machinability::fix::default_radius(s);
+    let (cells, model) = report::cells(&analysis, &brep, bodies, &ids, radius);
+    reply["groups"] = report::groups(&model);
+    // What the panel's list shows first, for a caller and the CI cases (CamCraftLabs#309).
+    reply["list"] = serde_json::json!({
+        "rule_rows": model.rules.len(),
+        "first_rule": model.rules.first().map(|r| r.rule_id.clone()),
+        "rows": list::rows(&model, &list::View::default()).len() / 3,
+    });
     Ok(Rated {
         analysis,
         reply,
         cells,
+        model,
     })
 }
 

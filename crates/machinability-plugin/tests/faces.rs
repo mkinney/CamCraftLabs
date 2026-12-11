@@ -114,7 +114,18 @@ fn a_finding_row_selects_its_faces() {
     )
     .expect("rate");
     assert_eq!(r.reply["faces_named"], r.reply["faces"]);
-    let ids: Vec<String> = r
+    let ids: Vec<String> = r.reply["findings"]
+        .as_array()
+        .expect("findings")
+        .iter()
+        .filter_map(|f| f["row"].as_str().map(String::from))
+        .collect();
+    assert_eq!(ids.len(), 2);
+    for (n, id) in ids.iter().enumerate() {
+        assert!(id.starts_with(&format!("{}|", n + 1)), "{id}");
+    }
+    // Every row of the panel's list (rules, groups and places) selects faces.
+    let rows: Vec<String> = r
         .cells
         .iter()
         .filter(|(p, _)| p.starts_with("/findings/") && p.ends_with("/id"))
@@ -123,9 +134,7 @@ fn a_finding_row_selects_its_faces() {
             other => panic!("{other:?}"),
         })
         .collect();
-    assert_eq!(ids.len(), 2);
-    for (n, id) in ids.iter().enumerate() {
-        assert!(id.starts_with(&format!("{}|", n + 1)), "{id}");
+    for id in ids.iter().chain(&rows) {
         let picks = parse_row(id).expect("row");
         assert!(!picks.is_empty() && picks.len() <= MAX_ROW_FACES, "{id}");
         let sel = select_params(id, &["Part".into()]).expect("select");
@@ -133,6 +142,7 @@ fn a_finding_row_selects_its_faces() {
         assert_eq!(sel["items"][0]["body"], "Part");
         assert_eq!(sel["items"].as_array().map(Vec::len), Some(picks.len()));
     }
+    assert!(rows.iter().any(|id| id.starts_with('r')), "{rows:?}");
     // Each finding names its faces by SolidCraft's names.
     for f in r.reply["findings"].as_array().expect("findings") {
         let faces = f["faces"].as_array().expect("faces");
