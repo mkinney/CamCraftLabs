@@ -109,6 +109,8 @@ fn tool_def() -> Value {
                 "tool_min_radius": { "type": "number", "description": "Smallest tool radius in mm (default 3.0: a 6 mm end mill; 1/4 inch is 3.18). Molds and dies often use smaller tools: give a smaller radius for them." },
                 "stock": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "Stock size X, Y, Z in mm" },
                 "travel": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "Machine travel X, Y, Z in mm" },
+                "workholding_height": { "type": "number", "description": "Height of the vise or fixture under the part in mm, for the Z room of MACH-NEAR-TRAVEL (default 100, at most a quarter of the Z travel)" },
+                "tool_length": { "type": "number", "description": "Longest tool with its holder below the spindle in mm, for the Z room of MACH-NEAR-TRAVEL (default 100, at most a quarter of the Z travel)" },
                 "machine": { "type": "string", "description": "The machine instead of travel: an id of list_machines (for example tormach-770mx), or words that match one machine; its X, Y, Z travel is used" },
                 "material": { "type": "string", "description": "Work material (default aluminum-6061); for example steel-1018, stainless-304, titanium-6al4v, inconel-718, acetal" },
                 "threads": { "type": "array", "items": { "type": "string" }, "description": "Threads of the part (a STEP file has none), each SPEC:DEPTH or SPEC:DEPTH:HOLE_DEPTH in mm, for example M6x1:12:16 or 1/4-20 UNC:10" }
@@ -195,6 +197,18 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
     }
     s.stock = triple(args, "stock")?;
     s.travel = triple(args, "travel")?;
+    for name in ["workholding_height", "tool_length"] {
+        let Some(v) = args.get(name).filter(|x| !x.is_null()) else {
+            continue;
+        };
+        let x = v.as_f64().ok_or(format!("{name}: a number in mm"))?;
+        let x = crate::settings::length(name, x)?;
+        if name == "tool_length" {
+            s.tool_length = Some(x);
+        } else {
+            s.workholding_height = Some(x);
+        }
+    }
     if let Some(m) = args.get("machine").filter(|x| !x.is_null()) {
         let m = m
             .as_str()

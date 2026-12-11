@@ -5,7 +5,9 @@
 
 use crate::data::Row;
 use crate::fit::{Tables, cite, known};
-use crate::silicone::{GATE_MM, KEY_WALL_SHARE, SPOUT_MM, SiliconePlan, VENT_MM, note};
+use crate::silicone::{
+    GATE_MM, KEY_WALL_SHARE, SPOUT_MM, SiliconePlan, VENT_MM, VENT_SINK_MM, note,
+};
 use findings::Report;
 
 pub(crate) fn findings(
@@ -126,7 +128,7 @@ pub(crate) fn findings(
         ));
     }
     notes.push(format!(
-        "Our own sizes, which no source gives: pour spout {SPOUT_MM} mm, gate {GATE_MM} mm, vents {VENT_MM} mm, keys of {:.0} % of the wall in radius. Change them by hand if the casting needs it",
+        "Our own sizes, which no source gives: pour spout {SPOUT_MM} mm, gate {GATE_MM} mm, vents {VENT_MM} mm (a vent at a peak or dome starts {VENT_SINK_MM} mm below its top, so that it meets the cavity), keys of {:.0} % of the wall in radius. Change them by hand if the casting needs it",
         KEY_WALL_SHARE * 100.0
     ));
     Ok((Report::new(out), notes))
