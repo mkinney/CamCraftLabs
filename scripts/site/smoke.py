@@ -86,7 +86,7 @@ def expected(path: str):
 
 def seconds_for(size: int) -> int:
     """curl's time limit for a file of SIZE bytes: 60 s, plus 1 s a megabyte, so that a large file
-    (the SolidCraft design reader of the machinability page, CamCraftLabs#255) can download."""
+    can download."""
     return 60 + size // 1_000_000
 
 
