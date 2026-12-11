@@ -77,9 +77,12 @@ section is already there).
   run can fix: a network error, a runner problem.
 - **The release is published but the run stopped before its check or the dry run** (the workflow
   published the release, then the published check, the wait or the dry run failed): the same command
-  sees that the tag is the latest published release and its tag is the repository's main commit, and
-  finishes the check and the dry run - it builds and pushes nothing. A tag pointing at another
-  commit is refused: that is not a run that stopped after publishing, so check the release by hand.
+  sees that the tag is the latest published release, its tag is the repository's main commit and its
+  `source.toml` names the same `--commit`, and with `--go` finishes the check and the dry run - it
+  builds and pushes nothing; without `--go` it makes these read-only checks and stops. A tag pointing
+  at another commit is refused: that is not a run that stopped after publishing, so check the release
+  by hand. A `--commit` other than the one in the tag's `source.toml` is refused too (the tag is never
+  moved), and `--notes` is not used: the published section stays.
 - **A real fault in the release** (a failing plugin test, a wrong file): fix it in CamCraftLabs and
   release the next version. A pushed tag is never moved, so a run with another `--commit` or other
   notes for that tag is refused. The version stays unused, and its changelog section stays in the

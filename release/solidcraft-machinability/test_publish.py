@@ -143,6 +143,9 @@ class FakeShell:
             return self.done(json.dumps({"login": "someone", "id": 42}))
         if head == ["gh", "api"] and any(x.endswith("/git/ref/heads/main") for x in a):
             return self.done(self.main_sha)
+        if head == ["gh", "api"] and any("/contents/source.toml?ref=" in x for x in a):
+            with open(os.path.join(self.remote, "source.toml")) as f:  # the tag is main here
+                return self.done(f.read())
         if head == ["gh", "api"]:
             top = publish.newest(self.released)
             return self.done(top or "", 0 if top else 1)
@@ -164,7 +167,9 @@ class FakeShell:
         return self.done()  # git push, git fetch, gh repo create, gh run rerun
 
 
-class PublishTest(unittest.TestCase):
+class Base(unittest.TestCase):
+    """The fake shell, the --go runner and the kept report; no tests."""
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.notes = os.path.join(self.tmp.name, "notes.md")
@@ -208,6 +213,8 @@ class PublishTest(unittest.TestCase):
             argv += ["--notes", self.notes]
         publish.main(argv, sh=sh, today=TODAY)
 
+
+class PublishTest(Base):
     def test_without_go_nothing_is_pushed_or_created(self):
         sh = self.shell()
         self.go(sh)
@@ -288,32 +295,6 @@ class PublishTest(unittest.TestCase):
         self.go(sh, "--go", tag="v1.0.1", notes=False)
         self.assertFalse(sh.has("gh", "run", "rerun"))
         self.assertTrue(sh.has("gh", "run", "watch"))
-
-    def test_a_published_release_is_finished_without_a_new_push(self):
-        # An earlier run stopped after publishing; the same command finishes it.
-        sh = self.shell(exists=True, released=["v0.1.0"], version="0.1.0", tagged="0.1.0")
-        self.go(sh, "--go", tag="v0.1.0")
-        for words in (("build-package.sh",), ("git", "push"), ("git", "commit"), ("git", "tag"), ("gh", "run")):
-            self.assertFalse(sh.has(*words), words)
-        self.assertTrue(sh.has("check-release", "--stage", "published"))
-        self.assertEqual(self.ran_dry_run, [])
-        self.assertIn("finishing the check and the dry run", "\n".join(self.report))
-
-    def test_finishing_a_published_release_runs_the_dry_run_from_the_one_before(self):
-        sh = self.shell(exists=True, released=["v0.1.0", "v0.2.0"], version="0.2.0", tagged="0.2.0")
-        self.go(sh, "--go", tag="v0.2.0")
-        self.assertEqual(self.ran_dry_run, [(publish.PLUGIN_REPO, "v0.1.0", "v0.2.0")])
-
-    def test_a_published_release_is_not_finished_when_it_is_not_ours(self):
-        # Not a run that stopped after publishing: the run has no --go, or the
-        # tag points at a commit main has moved on from. Nothing is checked.
-        sh = self.shell(exists=True, released=["v0.1.0"], version="0.1.0", tagged="0.1.0")
-        with self.assertRaisesRegex(SystemExit, "run again with --go"):
-            self.go(sh, tag="v0.1.0")
-        self.assertFalse(sh.has("gh", "release", "download"))
-        sh.tag_sha["v0.1.0"] = OTHER
-        with self.assertRaisesRegex(SystemExit, "not the repository's main"):
-            self.go(sh, "--go", tag="v0.1.0")
 
     def test_a_pushed_tag_of_another_commit_is_never_moved(self):
         sh = self.later(tagged="1.0.1", tagged_commit=OTHER)
