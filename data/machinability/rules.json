@@ -266,6 +266,20 @@
         { "fix": "Keep the material and plan for it: rigid setups, short tools, coolant, and the slower speeds of its group.", "trade_off": "Longer cycle and more tool wear." }
       ]
     },
+    "MACH-FINISH": {
+      "severity": "costly",
+      "title": "Finer surface finish than the standard milled one",
+      "why": "A STEP file carries no finish callouts, so the checker takes one required finish for the whole part, the setting (default Ra 3.2 µm, 125 µin, the usual drawing default). Normal milling passes give that finish. A finer one needs a finishing pass, then slower feeds and more passes, and finer than Ra 0.8 µm a second process after milling; each step costs more.",
+      "source": "Machinery's Handbook (29th ed., Industrial Press, 2012): surface texture, Ra and its callout as a maximum, the default note, and the roughness each production method gives; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999): the cost of finishes, the roughness of common machined parts, grinding, honing, lapping and roller burnishing; Fitzpatrick, Machining and CNC Technology (3rd ed., McGraw-Hill, 2014): finish callouts, the standard finishes and how each is made; Sandvik Coromant, Modern Metal Cutting: A Practical Handbook (1994): wiper inserts and surface texture in face milling",
+      "source_checked": true,
+      "pages": ["737, 739, 743, 746", "1.18, 1.28, 4.174, 4.177, 4.182, 4.187, 4.189-4.190, 4.193-4.195, 4.199-4.200, 4.203, 4.205", "206, 208, 210", "X-51, X-54, X-58, X-59"],
+      "suggestions": [
+        { "fix": "Relax the finish to Ra 3.2 µm (125 µin), the standard milled finish, where the face does not seal, slide or carry a bearing.", "trade_off": "A rougher face: check what it does in the assembly." },
+        { "fix": "Call out the fine finish only on the faces that need it (a finish note on each such face, the standard finish for the rest).", "trade_off": "More notes on the drawing; this checker still takes one value for the whole part." },
+        { "fix": "Plan a finishing pass: a light last cut with a sharp tool, a higher speed and a slower feed, and a wiper insert on face-milled flats.", "trade_off": "A longer cycle; a wiper needs a face mill that takes one and is not always successful in steel." },
+        { "fix": "Plan a second process where milling does not reach the finish: honing or roller burnishing for bores, grinding or lapping for flat faces, chosen for the material.", "trade_off": "Another machine or a finishing shop, more handling and a higher cost; roller burnishing needs a ductile metal." }
+      ]
+    },
     "MACH-COOLANT": {
       "severity": "costly",
       "title": "Material wants more coolant than the machine has",
