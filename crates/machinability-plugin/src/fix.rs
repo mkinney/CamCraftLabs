@@ -210,6 +210,37 @@ pub fn named(text: &str, targets: &[Target]) -> Vec<usize> {
         .collect()
 }
 
+/// Corners the status line names in full; the rest by finding number.
+const SHOWN: usize = 3;
+/// Finding numbers the status line lists; the rest are counted.
+const LISTED: usize = 20;
+/// Bytes of SolidCraft's refusal the status line quotes; the reply has all of it.
+const REASON_BYTES: usize = 300;
+/// The longest plugin log message SolidCraft 0.60.2 takes, in bytes (its refusal in CI:
+/// "plugin limit exceeded: log message length (1024 bytes)").
+pub const LOG_BYTES: usize = 1024;
+
+/// `text` cut to at most `max` bytes at a character boundary, with "..." when cut.
+pub fn clip(text: &str, max: usize) -> String {
+    if text.len() <= max {
+        return text.to_string();
+    }
+    let mut end = max.saturating_sub(3);
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    format!("{}...", &text[..end])
+}
+
+/// Finding numbers as a short list: the first [`LISTED`], then how many more.
+fn numbers(list: &[usize]) -> String {
+    let shown: Vec<String> = list.iter().take(LISTED).map(|n| n.to_string()).collect();
+    match list.len().checked_sub(LISTED) {
+        Some(more) if more > 0 => format!("{} and {more} more", shown.join(", ")),
+        _ => shown.join(", "),
+    }
+}
+
 /// A fix that applies nothing (CamCraftLabs#310): the reply and the panel's status line, naming
 /// each corner that stopped it and why. `blocked` are the corners found by [`room`]; `refused`
 /// is SolidCraft's reason when its `solid.fillet` refused the corners together.
@@ -219,26 +250,39 @@ pub fn refusal(p: &Plan, blocked: &[Blocked], refused: Option<&str>) -> (Value, 
         .iter()
         .map(|b| json!({"finding": b.number, "at": b.at, "why": b.why}))
         .collect();
+    // The status line names the first corners in full and the rest by number; the reply's
+    // `refused` lists every one.
     let mut parts: Vec<String> = blocked
         .iter()
+        .take(SHOWN)
         .map(|b| format!("finding {} at {}: {}", b.number, at_text(b.at), b.why))
         .collect();
+    if blocked.len() > SHOWN {
+        let rest: Vec<usize> = blocked[SHOWN..].iter().map(|b| b.number).collect();
+        parts.push(format!(
+            "{} more do not fit (findings {})",
+            rest.len(),
+            numbers(&rest)
+        ));
+    }
     if let Some(reason) = refused {
         let named = named(reason, &p.targets);
         let which = if named.is_empty() {
-            let all: Vec<String> = p.targets.iter().map(|t| t.number.to_string()).collect();
+            let all: Vec<usize> = p.targets.iter().map(|t| t.number).collect();
             format!(
                 "SolidCraft did not name the corner; it refused finding(s) {} together. Round them one at a time with Round this corner to find it",
-                all.join(", ")
+                numbers(&all)
             )
         } else {
-            let list: Vec<String> = named.iter().map(|x| x.to_string()).collect();
-            format!("finding(s) {}", list.join(", "))
+            format!("finding(s) {}", numbers(&named))
         };
         for t in p.targets.iter().filter(|t| named.contains(&t.number)) {
             corners.push(json!({"finding": t.number, "at": t.at, "why": reason}));
         }
-        parts.push(format!("{which}: SolidCraft's fillet said: {reason}"));
+        parts.push(format!(
+            "{which}: SolidCraft's fillet said: {}",
+            clip(reason, REASON_BYTES)
+        ));
     }
     let status = format!(
         "Rounded none of the {n} corner(s) with R{}: {}. The design is as it was.",

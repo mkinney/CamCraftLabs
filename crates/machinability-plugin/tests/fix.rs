@@ -211,6 +211,15 @@ fn a_fillet_wider_than_its_wall_stops_the_whole_fix() {
         "{status}"
     );
     assert!(status.ends_with("The design is as it was."), "{status}");
+    // 72 corners: three in full, the rest by number, short enough for the panel and for
+    // SolidCraft's 1024-byte log line; the reply lists all 72.
+    assert!(status.contains("69 more do not fit (findings "), "{status}");
+    assert!(status.contains(" and 49 more)"), "{status}");
+    assert!(
+        status.len() < fix::LOG_BYTES,
+        "{} bytes: {status}",
+        status.len()
+    );
     // One corner alone has the whole 4 mm wall; R4.5 does not fit even alone.
     let one = fix::plan(&step, &s, &Pick::Numbers(vec![1]), 2.5).unwrap();
     assert_eq!(fix::room(&one.brep, &one.targets, one.radius), vec![]);
@@ -254,6 +263,24 @@ fn a_solidcraft_refusal_names_the_corner_and_its_reason() {
         "{status}"
     );
     assert!(status.contains("kernel error 7"), "{status}");
+    // A long SolidCraft message is quoted in part in the status line, in full in the reply.
+    let long = "é".repeat(1000);
+    let (reply, status) = fix::refusal(&p, &[], Some(&long));
+    assert_eq!(reply["solidcraft"], json!(long));
+    assert!(status.len() < fix::LOG_BYTES, "{} bytes", status.len());
+    assert!(status.contains("é..."), "{status}");
+}
+
+#[test]
+fn a_log_line_is_cut_at_a_character_boundary() {
+    assert_eq!(fix::clip("short", 10), "short");
+    assert_eq!(fix::clip("abcdefghijk", 8), "abcde...");
+    let cut = fix::clip(&"é".repeat(600), fix::LOG_BYTES);
+    assert!(
+        cut.len() <= fix::LOG_BYTES && cut.ends_with("é..."),
+        "{}",
+        cut.len()
+    );
 }
 
 #[test]

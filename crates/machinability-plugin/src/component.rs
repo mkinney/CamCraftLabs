@@ -117,7 +117,7 @@ fn rate(params: &Value) -> Result<Value, PluginError> {
         .map(|b| {
             run("model.faces", &json!({ "body": b })).unwrap_or_else(|e| {
                 let why = format!("machinability: model.faces of {b} failed ({e:?}); its faces are numbered, not named");
-                log::log(log::Level::Warn, &why);
+                say(log::Level::Warn, &why);
                 Value::Null
             })
         })
@@ -179,8 +179,13 @@ fn clicked(params: &Value) -> Result<usize, PluginError> {
 fn refuse(reply: Value, status: &str) -> Result<Value, PluginError> {
     ui::set_data(PANEL, &to_wit(report::status(status)))?;
     ui::show_panel(PANEL, true)?;
-    log::log(log::Level::Warn, &format!("machinability: {status}"));
+    say(log::Level::Warn, &format!("machinability: {status}"));
     Ok(reply)
+}
+
+/// A line in SolidCraft's plugin log, cut to the length SolidCraft takes.
+fn say(level: log::Level, text: &str) {
+    log::log(level, &crate::fix::clip(text, crate::fix::LOG_BYTES));
 }
 
 fn export(file: &str) -> Result<String, PluginError> {
@@ -257,7 +262,7 @@ fn fix(params: &Value, from: FixFrom) -> Result<Value, PluginError> {
     let mut reply = crate::fix::reply(&outcome);
     reply["sharp_corners_left"] = crate::fix::sharp_left(&rated.reply).into();
     reply["rating"] = rated.reply;
-    log::log(log::Level::Info, &format!("machinability: {status}"));
+    say(log::Level::Info, &format!("machinability: {status}"));
     Ok(reply)
 }
 
