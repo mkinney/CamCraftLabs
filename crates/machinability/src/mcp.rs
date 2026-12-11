@@ -113,7 +113,8 @@ fn tool_def() -> Value {
                 "tool_length": { "type": "number", "description": "Longest tool with its holder below the spindle in mm, for the Z room of MACH-NEAR-TRAVEL (default 100, at most a quarter of the Z travel)" },
                 "machine": { "type": "string", "description": "The machine instead of travel: an id of list_machines (for example tormach-770mx), or words that match one machine; its X, Y, Z travel is used" },
                 "material": { "type": "string", "description": "Work material (default aluminum-6061); for example steel-1018, stainless-304, titanium-6al4v, inconel-718, acetal" },
-                "threads": { "type": "array", "items": { "type": "string" }, "description": "Threads of the part (a STEP file has none), each SPEC:DEPTH or SPEC:DEPTH:HOLE_DEPTH in mm, for example M6x1:12:16 or 1/4-20 UNC:10" }
+                "threads": { "type": "array", "items": { "type": "string" }, "description": "Threads of the part (a STEP file has none), each SPEC:DEPTH or SPEC:DEPTH:HOLE_DEPTH in mm, for example M6x1:12:16 or 1/4-20 UNC:10" },
+                "finish": { "description": crate::finish::mcp_description(), "oneOf": [{ "type": "string" }, { "type": "number" }] }
             },
             "required": ["path"]
         }
@@ -227,6 +228,16 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
         for t in list {
             let t = t.as_str().ok_or("threads: each thread is a string")?;
             s.threads.push(crate::settings::parse_thread(t)?);
+        }
+    }
+    match args.get("finish") {
+        None | Some(Value::Null) => {}
+        Some(Value::String(t)) => s.finish_ra = crate::finish::parse(t)?,
+        Some(Value::Number(n)) => {
+            s.finish_ra = crate::finish::parse(&n.to_string())?;
+        }
+        Some(_) => {
+            return Err("finish: give \"standard\", an Ra in um such as 1.6, or \"63uin\"".into());
         }
     }
     Ok(s)
