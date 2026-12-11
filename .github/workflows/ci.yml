@@ -135,7 +135,15 @@ jobs:
       # hash, still loads, and its Auto / Light / Dark toggle switches the colours.
       - name: The site's machinability page with versioned links, light and dark theme in headless Chrome
         run: node crates/machinability-web/web/theme-test.mjs target/site/machinability
+      # CamCraftLabs#329: after a deploy, a visit and a normal reload show the new build under the
+      # cache rules of scripts/site/htaccess (and, as controls, the old build with fixed names).
+      - name: Cache rules in headless Chrome (a deploy is picked up without a hard reload)
+        run: node scripts/site/cache-test.mjs
+      - name: Verdict of the live page check that runs after each deploy
+        run: node --test crates/machinability-web/web/live-test.test.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: labs-site
           path: target/site
+          # The cache rules (.htaccess) are part of what gets deployed (CamCraftLabs#329).
+          include-hidden-files: true

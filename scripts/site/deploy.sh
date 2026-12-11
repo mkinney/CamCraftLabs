@@ -15,7 +15,7 @@
 #               With a target of the form .../camcraft/labs/<tool>, the item must be that tool.
 #   [site-dir]  the folder that build.sh wrote (default: target/site)
 # Set SITE_DRY_RUN=1 to list what would change. SITE_DEPLOY_PART=assets or pages sends only the files
-# other than pages, or only the rest (default all: assets, then pages; see below).
+# other than pages, or only the pages (.html) (default all: assets, then pages; see below).
 #
 # Safety: nothing outside camcraft/labs is written. The script never deletes on the target (no rsync
 # delete option): a file that the build no longer makes stays on the server until the owner removes it.
@@ -117,17 +117,22 @@ if [ "$item" = index ]; then
 else
   dest=$labs/$item/
   [ "$mode" != rrsync ] || dest=$labs$item/
+  # Each pass sends a copy of the folder (times kept) with only its own files: the assets pass every
+  # file but the pages, the pages pass only the pages. So no asset ever goes up next to its pages.
+  stage=$(mktemp -d)
+  trap 'rm -rf "$stage"' EXIT
   if [ "$part" != pages ]; then
-    # A copy of the folder without its pages (times kept, so the second pass skips these files).
-    stage=$(mktemp -d)
-    trap 'rm -rf "$stage"' EXIT
-    cp -Rp "$site/$item/." "$stage/"
-    find "$stage" -type f -name '*.html' -exec rm -f {} +
+    mkdir "$stage/assets"
+    cp -Rp "$site/$item/." "$stage/assets/"
+    find "$stage/assets" -type f -name '*.html' -exec rm -f {} +
     # shellcheck disable=SC2086
-    rsync -rt $dry -- "$stage/" "$dest"
+    rsync -rt $dry -- "$stage/assets/" "$dest"
   fi
   if [ "$part" != assets ]; then
+    mkdir "$stage/pages"
+    cp -Rp "$site/$item/." "$stage/pages/"
+    find "$stage/pages" -type f ! -name '*.html' -exec rm -f {} +
     # shellcheck disable=SC2086
-    rsync -rt $dry -- "$site/$item/" "$dest"
+    rsync -rt $dry -- "$stage/pages/" "$dest"
   fi
 fi
