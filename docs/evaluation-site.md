@@ -15,7 +15,7 @@ Without `gh`, run `python3 -I scripts/site/fetch_gh.py issues.json` where you ha
 
 ## Deploy
 
-The workflow `labs-site.yml` deploys from `main` ([site-deploy.md](site-deploy.md), CamCraftLabs#89). The repository owner can also deploy by hand, one part at a time:
+The site lives on Cloudflare Pages at https://labs.craftydevs.org/ (CamCraftLabs#338). The `pages` job of `ci.yml` publishes each push to `main` and gives each pull request a preview at `https://pr-<N>.<project domain>/` ([site-deploy.md](site-deploy.md)). Until the owner turns on the redirect from the old address, the workflow `labs-site.yml` also copies the site from `main` to the DreamHost folder `craftydevs.org/camcraft/labs/` (CamCraftLabs#89). The repository owner can also deploy there by hand, one part at a time:
 
 ```sh
 scripts/site/deploy.sh <host>:<path>/camcraft/labs index        # index.html and site.css
@@ -23,7 +23,7 @@ scripts/site/deploy.sh <host>:<path>/camcraft/labs nclint-web   # one tool folde
 scripts/site/deploy.sh <host>:<path>/camcraft/labs/nclint-web nclint-web   # same, target names the tool
 ```
 
-With the restricted CI key the target is only `<user>@<host>:` and the flag `--rrsync` goes first (see [site-deploy.md](site-deploy.md)). `SITE_DRY_RUN=1` lists only. The script refuses any target that does not end in `/camcraft/labs` or `/camcraft/labs/<tool>` (and any target with `..`). It never deletes on the server. Nothing outside `camcraft/labs` is written. Tests: `scripts/site/test_deploy.py`.
+The item `redirect` sends only the labs folder's `.htaccess`, as the 301 to labs.craftydevs.org (`scripts/site/htaccess-redirect`). With the restricted CI key the target is only `<user>@<host>:` and the flag `--rrsync` goes first (see [site-deploy.md](site-deploy.md)). `SITE_DRY_RUN=1` lists only. The script refuses any target that does not end in `/camcraft/labs` or `/camcraft/labs/<tool>` (and any target with `..`). It never deletes on the server. Nothing outside `camcraft/labs` is written. Tests: `scripts/site/test_deploy.py`.
 
 ## Pages
 
@@ -35,7 +35,7 @@ With the restricted CI key the target is only `<user>@<host>:` and the flag `--r
 | `machinability/` | live: STEP reader and machinability as WebAssembly, 3D view | `crates/machinability-web` |
 | `support/` | static: support tiers, status and help asks of each CamCraft post, with filters (`filter.js`) | `support/build_page.py --site`, `data/support/` ([decision](decisions/88-support-page.md)) |
 
-Publishing is OK'd for every Labs evaluation page under `camcraft/labs/` ([decision](decisions/88-publishing-ok.md)). Deploy the `support` folder before an index that links it.
+Publishing is OK'd for every Labs evaluation page under `camcraft/labs/` ([decision](decisions/88-publishing-ok.md)), now served at labs.craftydevs.org ([decision](decisions/338-labs-pages.md)). Deploy the `support` folder before an index that links it.
 
 A further tool joins the site when it has a browser build: its page folder, one `--live` line in `build.sh` and a `tools.toml` entry with `web = true` (a test checks that `build.sh` builds a page for every web tool). Both candidates that CamCraftLabs#88 named (`formulas`, `machinability`) have their page now.
 

@@ -2,9 +2,10 @@
 
     python3 -I -m unittest discover -s scripts/site -p 'test_*.py'
 
-Provenance: our own test. A tool with `web = true` in tools.toml is deployed by labs-site.yml on
-every push to main that touches the site (CamCraftLabs#89), so its README row must link the live page
-at the workflow's public address, and must not still say that the page waits for a deploy. No network.
+Provenance: our own test. A tool with `web = true` in tools.toml is deployed on every push to main:
+to Cloudflare Pages at labs.craftydevs.org by ci.yml's `pages` job (CamCraftLabs#338). So its README
+row must link the live page at that job's public address, must not still say that the page waits for
+a deploy, and must not link the old address (now a redirect). No network.
 """
 
 import re
@@ -20,12 +21,15 @@ sys.path.insert(0, str(HERE))
 import build_site as bs  # noqa: E402
 
 
+OLD_URL = "https://craftydevs.org/camcraft/labs/"
+
+
 def site_url() -> str:
-    """The public address of the labs folder, as the deploy workflow states it."""
-    text = (ROOT / ".github" / "workflows" / "labs-site.yml").read_text(encoding="utf-8")
-    m = re.search(r"(?m)^\s+SITE_URL: (https://\S+/)$", text)
+    """The public address of the Labs site, as the Pages deploy job states it."""
+    text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    m = re.search(r"(?m)^\s+LABS_URL: (https://\S+/)$", text)
     if not m:
-        raise ValueError("labs-site.yml has no SITE_URL")
+        raise ValueError("ci.yml has no LABS_URL")
     return m.group(1)
 
 
@@ -55,8 +59,18 @@ class ReadmeLiveTests(unittest.TestCase):
         self.web = [(t["row"], t["id"]) for t in reg["tool"] if t.get("web")]
         self.other = [t["row"] for t in reg["tool"] if not t.get("web")]
 
-    def test_the_workflow_address_is_the_labs_folder(self):
-        self.assertTrue(self.url.endswith("/camcraft/labs/"), self.url)
+    def test_the_workflow_address_is_the_labs_name(self):
+        self.assertEqual(self.url, "https://labs.craftydevs.org/")
+
+    def test_no_document_links_the_old_address(self):
+        # CamCraftLabs#338 item 5: every link moves; the decision records of earlier PRs keep theirs.
+        docs = [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]
+        old = OLD_URL.removeprefix("https://")
+        for doc in docs:
+            with self.subTest(doc=doc.name):
+                text = doc.read_text(encoding="utf-8")
+                links = re.findall(r"https?://" + re.escape(old) + r"\S*", text)
+                self.assertEqual(links, [], f"{doc.name} links the old address")
 
     def test_every_web_tool_row_links_its_live_page(self):
         self.assertTrue(self.web)
@@ -79,8 +93,8 @@ class ReadmeLiveTests(unittest.TestCase):
         text = "## Utilities\n\n| Utility | What | State |\n|---|---|---|\n| [`a`](#a) | does a | Live: x |\n"
         self.assertEqual(readme_states(text), {"a": "Live: x"})
         self.assertEqual(
-            live_link("https://h.example/camcraft/labs/", "t"),
-            "Live: [h.example/camcraft/labs/t/](https://h.example/camcraft/labs/t/)",
+            live_link("https://labs.example/", "t"),
+            "Live: [labs.example/t/](https://labs.example/t/)",
         )
 
 

@@ -34,7 +34,7 @@ No wasm-bindgen: `input_buffer(n)`, `controls()`, `lint(control_len, program_len
 
 ## Deployment
 
-Live at https://craftydevs.org/camcraft/labs/nclint-web/ (evaluation build). Publishing is OK'd ([decision](decisions/88-publishing-ok.md)). Build and deploy with `scripts/site/build.sh` and `scripts/site/deploy.sh` ([evaluation-site.md](evaluation-site.md)). After a deploy, open the page, press "Load a program with seeded faults", and check that the Fanuc 0i-F set reports findings on lines 5 and 6. The CI smoke test runs this flow on every build (CamCraftLabs#96).
+Live at https://labs.craftydevs.org/nclint-web/ (evaluation build, on Cloudflare Pages since CamCraftLabs#338). Publishing is OK'd ([decision](decisions/88-publishing-ok.md)). Build with `scripts/site/build.sh`; CI deploys it ([evaluation-site.md](evaluation-site.md), [site-deploy.md](site-deploy.md)). After a deploy, open the page, press "Load a program with seeded faults", and check that the Fanuc 0i-F set reports findings on lines 5 and 6. The CI smoke test runs this flow on every build (CamCraftLabs#96).
 
 Two facts a deploy depends on:
 - The server must serve `.wasm` as `application/wasm`; with a wrong type the page falls back.

@@ -49,5 +49,7 @@ fn the_link_target_is_a_readme_heading() {
 
 #[test]
 fn the_readme_points_back_to_this_page_with_its_address() {
-    assert!(README.contains("[web]: https://craftydevs.org/camcraft/labs/machinability/\n"));
+    assert!(README.contains("[web]: https://labs.craftydevs.org/machinability/\n"));
+    // The page moved to its own host (CamCraftLabs#338); the old address only redirects.
+    assert!(!README.contains("craftydevs.org/camcraft/labs/"));
 }

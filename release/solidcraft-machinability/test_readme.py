@@ -20,7 +20,7 @@ import repo_files  # noqa: E402
 
 README = os.path.join(HERE, "repo", "README.md")
 MANIFEST = os.path.join(HERE, "..", "..", "crates", "machinability-plugin", "src", "manifest.rs")
-WEB = "https://craftydevs.org/camcraft/labs/machinability/"
+WEB = "https://labs.craftydevs.org/machinability/"
 
 
 def readme():
@@ -110,6 +110,7 @@ class ReadmeText(unittest.TestCase):
         text = readme()
         self.assertEqual(text.count(WEB), 1, "the address may change: keep it in the one [web] link")
         self.assertIn(f"[web]: {WEB}\n", text)
+        self.assertNotIn("craftydevs.org/camcraft/labs/", text, "the page moved to labs.craftydevs.org (#338)")
         self.assertIn("Try it without installing: [drop a STEP file in your browser][web]", text)
 
     def test_the_readme_passes_the_public_files_check(self):

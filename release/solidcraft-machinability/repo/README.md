@@ -8,7 +8,7 @@ network.
 
 Try it without installing: [drop a STEP file in your browser][web].
 
-[web]: https://craftydevs.org/camcraft/labs/machinability/
+[web]: https://labs.craftydevs.org/machinability/
 
 This repository holds only the release: the workflow that builds the plugin from
 [CamCraftLabs](https://github.com/mkinney/CamCraftLabs) at the commit named in `source.toml`, tests
