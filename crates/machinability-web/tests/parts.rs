@@ -181,6 +181,53 @@ fn the_answer_has_a_card_for_every_finding() {
     }
 }
 
+/// CamCraftLabs#314: the page's answer for the bent sheet bracket carries the sheet-part, closed
+/// fold and waste findings, each with its card and sketch, and the verdict says it is better
+/// made another way.
+#[test]
+fn the_page_shows_the_sheet_bracket_findings() {
+    let step = read("parts/sheet_bracket.step");
+    let r: serde_json::Value = serde_json::from_str(&machinability_web::analyze_json(
+        "sheet_bracket.step",
+        &step,
+        "",
+    ))
+    .expect("json");
+    assert_eq!(r["ok"], true, "{}", r["error"]);
+    let a = &r["analysis"];
+    let verdict = a["verdict"].as_str().expect("verdict");
+    assert!(
+        verdict.ends_with("better made another way: cut and bent from sheet"),
+        "{verdict}"
+    );
+    assert!(a["score"].as_f64().expect("score") <= 10.0);
+    let findings = a["report"]["findings"].as_array().expect("findings");
+    let cards = r["cards"].as_array().expect("cards");
+    for rule in ["MACH-SHEET-PART", "MACH-CLOSED-FOLD", "MACH-WASTE"] {
+        let i = findings
+            .iter()
+            .position(|f| f["rule_id"] == rule)
+            .unwrap_or_else(|| panic!("{rule} missing"));
+        assert!(
+            cards[i]["sketch"]
+                .as_str()
+                .expect("sketch")
+                .starts_with("<svg"),
+            "{rule}"
+        );
+    }
+    let sheet = findings
+        .iter()
+        .find(|f| f["rule_id"] == "MACH-SHEET-PART")
+        .expect("sheet finding");
+    assert!(
+        sheet["why"]["text"]
+            .as_str()
+            .expect("why")
+            .contains("Make it from flat stock by cutting and bending, not by milling.")
+    );
+}
+
 #[test]
 fn the_reader_gives_the_same_faces_as_the_opencascade_reader() {
     for p in parts() {
