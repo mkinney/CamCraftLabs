@@ -57,6 +57,27 @@ fn a_mesh_read_corner_sphere_joins_an_exact_round_in_either_order() {
 }
 
 #[test]
+fn an_exact_round_leads_its_chain_in_either_order() {
+    // An exact R3.25 cylinder (not a stock radius) and a corner sphere read as R3.20 from the
+    // mesh join (0.05 <= 2 % of 3.25). The finding takes its radius from the chain's head. Before,
+    // the sphere led when it came first, and R3.20 within 2 % read as the stock 1/8 in: a note
+    // with the wrong cutter where the cylinder is costly.
+    let brep = touching(&[(1, 2)]);
+    let cyl = round(1, 3.25, true);
+    let sphere = round(2, 3.2, false);
+    for rounds in [
+        vec![cyl.clone(), sphere.clone()],
+        vec![sphere.clone(), cyl.clone()],
+    ] {
+        let c = chains(&brep, rounds);
+        assert_eq!(c.len(), 1);
+        let head = &c[0][0];
+        assert_eq!((head.face, head.radius, head.exact), (1, 3.25, true));
+        assert_eq!(stock_radius(head.radius, head.exact), None);
+    }
+}
+
+#[test]
 fn a_round_that_touches_two_chains_makes_them_one() {
     // Faces 1 and 3 touch only face 2. Before, face 2 joined the first chain only, and the edge
     // was reported twice.

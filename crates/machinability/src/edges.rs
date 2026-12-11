@@ -131,8 +131,9 @@ fn same_radius(a: &Round, b: &Round) -> bool {
 
 /// Round faces that touch and share a radius are one rounded edge (a chain round a profile).
 /// A round that joins two chains makes them one, so the result does not depend on the order of
-/// the faces.
-pub(crate) fn chains(brep: &Brep, rounds: Vec<Round>) -> Vec<Vec<Round>> {
+/// the faces. In each chain the exact rounds come first, then by face id: the head (whose radius,
+/// axis and face the finding uses) is an exact radius when the chain has one, whatever the order.
+fn chains(brep: &Brep, rounds: Vec<Round>) -> Vec<Vec<Round>> {
     let mut chains: Vec<Vec<Round>> = Vec::new();
     for r in rounds {
         let joins = |c: &Vec<Round>| {
@@ -155,6 +156,9 @@ pub(crate) fn chains(brep: &Brep, rounds: Vec<Round>) -> Vec<Vec<Round>> {
             chains[first].extend(c);
         }
         chains[first].push(r);
+    }
+    for c in &mut chains {
+        c.sort_by_key(|r| (!r.exact, r.face));
     }
     chains
 }
@@ -184,7 +188,8 @@ fn round_hit(
     chain: &[Round],
 ) -> Option<Hit> {
     let first = chain.first()?;
-    let faces: Vec<usize> = chain.iter().map(|r| r.face).collect();
+    let mut faces: Vec<usize> = chain.iter().map(|r| r.face).collect();
+    faces.sort_unstable();
     // A round along a setup direction is a plain profile: the side of an end mill cuts it.
     if let Some(a) = first.axis
         && set.iter().any(|&k| dot(a, s.directions[k]).abs() > 0.9999)
