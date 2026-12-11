@@ -27,9 +27,9 @@ From the CamCraftLabs main commit that has the plugin at the new version:
    workflow failed) and the prepared repository is exactly the tagged commit,
    it pushes nothing and runs the tag's failed workflow again.
 5. when the tag is the latest published release (an earlier run stopped after
-   publishing, before the check and the dry run) and its tag is the repository's
-   main commit, it builds and pushes nothing and only finishes the check and
-   the dry run.
+   publishing, before the check and the dry run), its tag is the repository's
+   main commit and its source.toml and notes match this run's, it builds and
+   pushes nothing and only finishes the check and the dry run.
 
 Without `--go` nothing is pushed or created; it prints what it would do.
 
@@ -54,7 +54,7 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import dry_run  # noqa: E402
-from repo_files import ALLOWED, add_notes, has_section, only_allowed, refresh, set_source  # noqa: E402,F401
+from repo_files import ALLOWED, add_notes, has_section, only_allowed, refresh, section_text, set_source  # noqa: E402,F401
 from repo_files import files_of as repo_files_of  # noqa: E402,F401
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -148,6 +148,11 @@ def build(sh, src, work, tag, cli):
     if info["id"] != PLUGIN_ID:
         raise SystemExit(f"the package id is {info['id']!r}, not {PLUGIN_ID!r}")
     zip_path = os.path.join(dist, info["asset"])
+    # Whole before unpacked: with a bad CRC extractall raises BadZipFile first.
+    with zipfile.ZipFile(zip_path) as z:
+        bad = z.testzip()
+    if bad:
+        raise SystemExit(f"the zip is damaged at {bad!r}")
     # The workflow's test, on the workflow's files: the zip's unpacked files
     # plus the package's tests/ (the zip leaves out tests/ and hidden files),
     # so a file the plugin needs and the zip lacks fails here too.
@@ -156,12 +161,11 @@ def build(sh, src, work, tag, cli):
     cases = os.path.join(pkg, "tests")
     if not os.path.isdir(cases):
         raise SystemExit(f"the package has no tests/ folder to test with: {cases}")
+    if os.path.isdir(os.path.join(shipped, "tests")):
+        raise SystemExit("the zip holds a tests/ folder: package leaves tests/ out of the zip "
+                         "(package.rs), and the tested tests/ is the package's")
     shutil.copytree(cases, os.path.join(shipped, "tests"))
     sh.run([cli, "plugin", "test", shipped, "--require-cases"])
-    with zipfile.ZipFile(zip_path) as z:
-        bad = z.testzip()
-    if bad:
-        raise SystemExit(f"the zip is damaged at {bad!r}")
     sh.run([cli, "plugin", "check", zip_path])
     info["zip"] = zip_path
     return info
@@ -176,6 +180,11 @@ def unpack(zip_path, dest):
             if name.startswith("/") or ".." in name.split("/"):
                 raise SystemExit(f"the zip has a member outside the folder: {name!r}")
         z.extractall(dest)
+
+
+def file_at_tag(sh, path, tag):
+    return sh.run(["gh", "api", "-H", "Accept: application/vnd.github.raw+json",
+                   f"repos/{PLUGIN_REPO}/contents/{path}?ref={tag}"]).stdout
 
 
 def repo_exists(sh):
@@ -272,17 +281,14 @@ def check_published(sh, src, work, tag):
                           "--stage", "published", "--latest-tag", latest).strip()
 
 
-def finish_published(sh, a, work, released):
+def finish_published(sh, a, work, released, notes):
     """The tag is the repository's latest published release: an earlier run
     stopped after the release job published it, before this script checked the
     release and ran the dry run. The release is out and a pushed tag is never
     moved, so this finishes those steps only - nothing is built, pushed or
-    created. The tag must point at the repository's main commit, the commit a
-    stopped run prepared; any other answer means this is not a run that stopped
-    after publishing, and the release is checked by hand instead."""
-    if not a.go:
-        raise SystemExit(f"{a.tag} is already published: run again with --go to finish its check "
-                         "and the dry run")
+    created. The tag must point at the repository's main commit, its
+    source.toml name this run's --commit and its notes be the text the tag
+    holds; any other answer means the release is checked by hand instead."""
     main_head = sh.run(["gh", "api", f"repos/{PLUGIN_REPO}/git/ref/heads/main",
                         "--jq", ".object.sha"]).stdout.strip()
     tagged = remote_tag(sh, a.tag)
@@ -290,6 +296,16 @@ def finish_published(sh, a, work, released):
         raise SystemExit(f"{a.tag} is published at {tagged}, which is not the repository's main "
                          f"{main_head}: this is not a run that stopped after publishing; check the "
                          "release by hand (docs/machinability-plugin-release.md)")
+    found = re.search(r'(?m)^commit = "([0-9a-f]{40})"$', file_at_tag(sh, "source.toml", a.tag))
+    if not found or found.group(1) != a.commit:
+        raise SystemExit(f"{a.tag} was built from CamCraftLabs {found.group(1) if found else 'no commit'}, "
+                         f"not from {a.commit}: a run with another --commit for a pushed tag is refused")
+    if notes is not None and section_text(file_at_tag(sh, "CHANGELOG.md", a.tag), bare(a.tag)) != notes.strip():
+        raise SystemExit(f"CHANGELOG.md at {a.tag} holds a different section for {bare(a.tag)}: a "
+                         "run with other notes for a pushed tag is refused; give the same text or none")
+    if not a.go:
+        return [f"{a.tag} is the latest published release and this run would finish it: the tag is "
+                "the repository's main and its files match --commit and --notes; run again with --go"]
     src = os.path.join(work, "src")
     snapshot(sh, a.commit, src)
     report = [f"{a.tag} is the latest published release and its tag is the repository's main: "
@@ -321,7 +337,7 @@ def release(sh, a, work, today):
         # Already published: a run stopped after publishing, before the check
         # and the dry run. Finish it instead of refusing with "raise the
         # version", which would hide a public release whose dry run never ran.
-        return finish_published(sh, a, work, released)
+        return finish_published(sh, a, work, released, notes)
     must_be_newer(a.tag, released)
     previous = newest(released)
     tagged = remote_tag(sh, a.tag) if exists else None
