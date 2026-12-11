@@ -151,17 +151,84 @@ The pick rule above came out of it:
 - **NeoTech/Camcraft#6451** and **#6444** probed with the collect step only
   (the cli at head and base, the catalog posted without renders): no posted
   program changes at either head.
-- **NeoTech/Camcraft#6510** - the one open PR whose committed catalog
-  changes reach `3d/rest`, `3d/rough-finish` and `multiaxis/indexed` - is
-  `needs-rework` with an evidence-backed blocker, and the merger's answer of
-  2026-12-11 keeps it there: it waits for its writer, not the maintainer, so
-  it is not part of this set.
+- **NeoTech/Camcraft#6510** - of that scan, the open PR whose committed
+  catalog changes reach `3d/rest`, `3d/rough-finish` and
+  `multiaxis/indexed` and that was neither recorded nor probed - is
+  `needs-rework` with an evidence-backed blocker, and the merger's answer
+  of 2026-12-11 keeps it there: it waits for its writer, not the maintainer,
+  so it is not part of this set. (The second pass below found two older PRs
+  that also commit regenerated programs for those families; both were
+  probed.)
 
 A PR can also change a posted program through code alone, without touching
 a catalog file; the collected outputs show that too, so a file list alone
 rules neither a PR in nor out. The G-code compensation PRs cannot reach
 these programs (the cases post no G41/G42), and the new-control and AGIE
 posts do not write the VMC 3-AXIS programs the cases post.
+
+### What the 2026-12-11 second pass found
+
+The first pass scanned the 100 most recently created open CamCraft PRs and
+missed 57 older open ones; the correction is in the issue comment. The
+second pass (2026-12-11, CamCraft main `b684513`) scanned all 156 open PRs
+by changed files and probed every candidate that commits a regenerated
+catalog program or changes the cases' finishing or posting path:
+
+- **NeoTech/Camcraft#5947** probed (head `b26d5aaaf05c`, base
+  `d1ba0ecb7b99`): it commits a `3d/rest/rest.nc` that differs from its
+  base (1143 lines), but its own head re-posts the program main posts - the
+  head-collected rest.nc is byte-identical to main's committed one - and
+  the rest.nc it commits is not the one its own head posts through the
+  catalog's build.camscript. No output difference head vs base; a card
+  would keep cl-check not-run. **NeoTech/Camcraft#6046** has the same
+  profile for `3d/rough-finish` (head `54615eb59429`, base `103e8ecb`, 377
+  committed .nc lines). A committed catalog program is not proof of a
+  changed posted program - only the collected outputs decide, in either
+  direction.
+- **NeoTech/Camcraft#5460** (Waterline for flat end mills and bull-noses)
+  and **#5728** (a waterline rides the wall and the chamfered mouth)
+  probed: no output differences. The case's Waterline tool is BN-0600, a
+  ball nose, which #5460 leaves untouched ("its arm is untouched");
+  #5728's new opening law gives the case's model no ring to ride in this
+  case.
+- **NeoTech/Camcraft#6431** (setup-free work offset, post-mismatch
+  warnings) probed: no output difference.
+- **NeoTech/Camcraft#6184** - marked ready since the first pass - changes
+  only `2d/adaptive-pocket`'s program (no cl-check case); its `3d/rest` and
+  `3d/rough-finish` changes are camproj stamps. **NeoTech/Camcraft#5913**
+  changes only the camproj stamps of `multiaxis/five-axis` and
+  `multiaxis/wrapped`; a changed `wrapped` program could not carry a card
+  anyway (render_stock refuses rotary programs by name).
+- **NeoTech/Camcraft#5629** and **#5646**: their `haas.cps` changes sit
+  behind options that default off (`probeArmedMoves`, `probeLinkSections`,
+  `coldStart`, `toolChangeXY`); no file under `examples/catalog` enables
+  any of them. **NeoTech/Camcraft#6409**: its `haas.cps` change adds
+  tool-tip comment parameters that fire only for tools carrying them; the
+  catalog's solid end mills carry none.
+- **NeoTech/Camcraft#6425**, **#6430**, **#6429**, **#6435**: new lathe or
+  mill posts; the shared changes are registration wiring - the cases post
+  through `haas.cps`, untouched. **NeoTech/Camcraft#6283**: trunnion
+  joint-mode code; the VMC 3-AXIS cases have no trunnion.
+- **NeoTech/Camcraft#6415**, **#6313**, **#6072**: additive tool families;
+  the catalog's tools are untouched. **NeoTech/Camcraft#6328**: the same
+  fold computed lazily, plus comments. **NeoTech/Camcraft#6355**: tests
+  only. **NeoTech/Camcraft#5514**: an opt-in per-operation override whose
+  fallback is the old `posted_rpm`; no committed camproj states one.
+  **NeoTech/Camcraft#6011**: the save/reopen path; the collection path
+  regenerates the operations live. **NeoTech/Camcraft#5118**: a floor
+  allowance for the 2D Pocket, Contour and Face kinds; the cases' 3D Pocket
+  is another kind. **NeoTech/Camcraft#6434** and **#6309**: G41/G42
+  compensation - no committed case posts G41 or G42 (checked).
+- The reporting tier (#6165, #6258, #6426, #6358, #6295, #5812, #5830)
+  changes what is shown about a post - status words, warning grouping, the
+  post store, MCP - not the program; the cases post clean, so none of those
+  paths changes their bytes. The rest of the open PRs are 2D, turning, EDM,
+  waterjet, plasma, sheet, UI, i18n, docs or process work, or multiaxis
+  rotary/Deburr changes that can only move the rotary or posed programs
+  whose renders render_stock refuses - no card such a PR could carry passes
+  `accept`.
+- The full inventory - all 156 open PRs, every one accounted for - is in
+  the issue comment of that pass.
 
 ## The look in the terminals
 
