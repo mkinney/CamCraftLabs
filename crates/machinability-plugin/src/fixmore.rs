@@ -287,4 +287,4 @@ pub fn reply(e: &Edit, o: &Outcome) -> Value {
 
 #[path = "fixmore_hints.rs"]
 mod hints;
-pub use hints::{Hints, hints};
+pub use hints::{LINE_BYTES, fix_lines};

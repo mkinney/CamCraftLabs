@@ -1,0 +1,7 @@
+{
+  "entry": "log-save",
+  "description": "Save the log to a file (CamCraftLabs#309): writes machinability-log.txt to the work folder; a fresh install has no runs yet.",
+  "design": "clean.sc",
+  "params": {"panel": "machinability", "event": "press", "path": "log-save", "row": null, "value": null},
+  "expect": {"reply": {"result": {"saved": "machinability-log.txt", "lines": 0}}}
+}

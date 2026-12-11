@@ -70,6 +70,11 @@ jobs:
           python3 -I crates/machinability-plugin/ci/plugin_ci.py memory
           --scripts tools/solidcraft-parts --solidcraft solidcraft-cli --tests "$PKG/tests"
           --steps target/machinability-plugin/steps
+      - name: Parity with the CLI on its defaults (CamCraftLabs#309), the demo part and the slot plate
+        run: >-
+          python3 -I crates/machinability-plugin/ci/plugin_ci.py parity
+          --scripts tools/solidcraft-parts --cli target/release/machinability
+          --solidcraft solidcraft-cli --tests "$PKG/tests"
       - name: The plugin's test cases through SolidCraft headless
         run: solidcraft-cli plugin test "$PKG" --require-cases --out target/machinability-plugin/out
       - name: Memory of each rating within half the manifest's limit (the times are in the step above)

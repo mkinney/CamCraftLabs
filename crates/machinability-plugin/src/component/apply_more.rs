@@ -5,12 +5,12 @@
 //! the panel. Split from component.rs to keep each file short.
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
-use super::apply::{FixFailed, clicked, export, refuse};
+use super::apply::{FixFailed, export, refuse};
 use super::craft::plugin::types::PluginError;
-use super::craft::plugin::{control, log, ui, user_storage};
-use super::{bodies, invalid, memory, remember, remember_hints, report, run, say, stored, to_wit};
+use super::craft::plugin::{control, log, user_storage};
+use super::{bodies, draw, invalid, keep, memory, remember, run, say, shape, shown, stored, token};
 use crate::fixmore::{self, Planned, Which};
-use crate::options::{self, PANEL};
+use crate::options;
 use machinability::brep::Brep;
 use machinability::holefix::{self, Action, Edit, Round};
 use serde_json::{Value, json};
@@ -20,6 +20,23 @@ fn unchanged(err: PluginError) -> FixFailed {
         err,
         changed: false,
     }
+}
+
+/// The first finding of the row the button's event names (else the row clicked last: a finding,
+/// a group or a rule), while the design still has the shape it was rated with; `None` when the
+/// shape is no longer the rated one (as apply.rs `clicked`).
+fn clicked(params: &Value) -> Result<Option<usize>, PluginError> {
+    let last = stored("row")?.and_then(|v| v.as_str().map(String::from));
+    let row = crate::rated::row(params, last)
+        .ok_or_else(|| invalid("row", "click a finding in the panel's findings first"))?;
+    let now = token()?;
+    let rated = crate::rated::of_design(stored("ratings")?.as_ref(), &now).unwrap_or(Value::Null);
+    if !crate::rated::is_current(&rated, shape().as_ref()) {
+        return Ok(None);
+    }
+    crate::fix::row_number(&row)
+        .map(Some)
+        .map_err(|e| invalid("row", e))
 }
 
 /// Applies nothing: the panel says why, and the call succeeds so that it keeps that status.
@@ -58,7 +75,7 @@ fn fillet_edit(r: &Round, brep: &Brep, body: &str) -> Result<Result<Edit, String
 /// `None` for the tool entry (`action` with `finding` or `near`).
 pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, FixFailed> {
     let (act, which) = match from {
-        Some(a) => match clicked(params, "a finding").map_err(unchanged)? {
+        Some(a) => match clicked(params).map_err(unchanged)? {
             None => {
                 let reply = refuse(crate::rated::stale_refusal(), crate::rated::STALE_ROW)
                     .map_err(unchanged)?;
@@ -133,14 +150,19 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
     let rated = crate::rate_within(&after, &s, &bodies, &model_faces, Some(memory()))
         .map_err(PluginError::Unsupported)?;
     let status = fixmore::status(&edit, &outcome);
-    ui::clear_data(PANEL)?;
-    ui::set_data(PANEL, &to_wit(rated.cells))?;
-    ui::set_data(PANEL, &to_wit(report::status(&status)))?;
-    ui::show_panel(PANEL, true)?;
+    let now = token()?;
+    let saved = crate::list::Saved {
+        model: rated.model,
+        view: Default::default(),
+        chosen: None,
+        status: status.clone(),
+    };
+    keep(&now, &saved)?;
+    draw(&saved)?;
+    shown(&now)?;
     user_storage::remove("row")?;
-    // As the corner fix (apply.rs): the rating of the fixed shape, with no token yet.
-    remember(&Value::Null, &status)?;
-    remember_hints(&rated.hints)?;
+    // As the corner fix (apply.rs): the rating of the fixed shape, with the design only.
+    remember(&crate::rated::design_only(&now), &status)?;
     let mut reply = fixmore::reply(&edit, &outcome);
     reply["rating"] = rated.reply;
     say(log::Level::Info, &format!("machinability: {status}"));

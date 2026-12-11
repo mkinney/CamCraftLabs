@@ -18,10 +18,13 @@ pub mod faces;
 pub mod failure;
 pub mod fix;
 pub mod fixmore;
+pub mod list;
 pub mod manifest;
 pub mod options;
+pub mod panel;
 pub mod rated;
 pub mod report;
+pub mod runlog;
 
 #[cfg(target_arch = "wasm32")]
 mod component;
@@ -39,13 +42,13 @@ pub const WORK_GRANT: &str = "work-folder-for-step-export";
 /// The most bodies whose faces are named (one `model.faces` call each).
 pub const MAX_NAMED_BODIES: usize = 64;
 
-/// One rating: the analysis, the reply of `rate` and the panel's cells.
+/// One rating: the analysis, the reply of `rate`, the panel's cells and the findings list's
+/// model (list.rs), which the panel's clicks draw again.
 pub struct Rated {
     pub analysis: Analysis,
     pub reply: Value,
     pub cells: Vec<(String, report::Cell)>,
-    /// What the Apply fix buttons do on each finding (CamCraftLabs#312), for a row click.
-    pub hints: fixmore::Hints,
+    pub model: list::Model,
 }
 
 /// The body names in the reply of `inspect.measure {"names_only": true}`.
@@ -127,16 +130,24 @@ pub fn rate_within(
     reply["faces_named"] = matched.iter().filter(|m| m.is_some()).count().into();
     reply["faces"] = brep.faces.len().into();
     // The hole and radius fixes of each finding (CamCraftLabs#312), so a caller sees what
-    // each would do before it asks for one.
+    // each would do before it asks for one, and the panel's fix area says it on a row click.
     let offers = machinability::holefix::offers(&brep, &analysis, s);
-    let hints = fixmore::hints(&analysis, s, &offers);
     reply["fixes"] = serde_json::json!(offers);
-    let cells = report::cells(&analysis, &brep, bodies, &names, &ids);
+    let radius = machinability::fix::default_radius(s);
+    let (cells, mut model) = report::cells(&analysis, &brep, bodies, &ids, radius);
+    model.fixes = fixmore::fix_lines(&offers);
+    reply["groups"] = report::groups(&model);
+    // What the panel's list shows first, for a caller and the CI cases (CamCraftLabs#309).
+    reply["list"] = serde_json::json!({
+        "rule_rows": model.rules.len(),
+        "first_rule": model.rules.first().map(|r| r.rule_id.clone()),
+        "rows": list::rows(&model, &list::View::default()).len() / 3,
+    });
     Ok(Rated {
         analysis,
         reply,
         cells,
-        hints,
+        model,
     })
 }
 

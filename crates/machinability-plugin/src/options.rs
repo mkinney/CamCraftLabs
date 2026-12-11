@@ -1,5 +1,8 @@
 //! The settings of a rating: the fields of the `rate` dialog, the same as the web page's
-//! (material, directions, smallest tool radius, stock, travel), read into the analysis settings.
+//! (material, coolant, directions, smallest tool radius, stock, machine and its travel), read
+//! into the analysis settings. The defaults are the shared library's (CamCraftLabs#261: the top
+//! only and a 3 mm tool), the materials, coolants and machines its lists (CamCraftLabs#289, #290,
+//! #276), so the plugin rates as the CLI and the page do (CamCraftLabs#309).
 //! Provenance: our own form; the defaults and checks are the CLI's (machinability::settings).
 
 use machinability::Settings;
@@ -9,19 +12,41 @@ use serde_json::{Map, Value, json};
 /// The panel's id; a `params` object whose `panel` is this is a click in the panel.
 pub const PANEL: &str = "machinability";
 
-/// The dialog fields. SolidCraft draws them in the schema's key order, which is alphabetical
-/// (see `rate_schema`).
-pub const FIELDS: [&str; 9] = [
+/// The dialog fields. SolidCraft draws optional fields in the order of their keys, and this
+/// crate's JSON keeps keys sorted, so the keys are chosen to read in that order: coolant,
+/// directions, material, stock (the choice, then its sizes), tool_min_radius, travel (the
+/// machine picker, then the sizes of a machine entered by hand), verbose.
+pub const FIELDS: [&str; 13] = [
     "material",
+    "coolant",
     "directions",
     "tool_min_radius",
+    "stock",
     "stock_x",
     "stock_y",
     "stock_z",
+    "travel",
     "travel_x",
     "travel_y",
     "travel_z",
+    "verbose",
 ];
+/// `stock` and `travel` say "no limit" in words: SolidCraft 0.60.2 dialogs have no placeholder
+/// text for an empty number field (its `docs/plugins.md` lists the field annotations).
+pub const NO_LIMIT: &str = "none";
+/// The `travel` (machine) choice that shows the three travel fields.
+pub const CUSTOM: &str = "custom";
+/// The `coolant` choice that takes the picked machine's coolant, else flood.
+pub const AS_MACHINE: &str = "machine";
+
+/// True when the **Debug** setting (`verbose`) asks for each run's memory line in SolidCraft's
+/// log (CamCraftLabs#309: not in the user's Messages otherwise).
+pub fn verbose(values: &Value) -> bool {
+    values
+        .get("verbose")
+        .and_then(Value::as_bool)
+        .unwrap_or(false)
+}
 
 /// True when `params` is the event of a click in the plugin's panel (a button or a table row),
 /// not the values of the dialog.
@@ -103,8 +128,28 @@ pub fn settings(params: &Value) -> Result<Settings, String> {
         }
         s.tool_min_radius = r;
     }
-    s.stock = size(params, "stock", "stock")?;
-    s.travel = size(params, "travel", "machine travel")?;
+    let text = |k: &str| params.get(k).and_then(Value::as_str).map(str::trim);
+    s.stock = match text("stock") {
+        Some(NO_LIMIT) => None,
+        _ => size(params, "stock", "stock")?,
+    };
+    // The machine picker (CamCraftLabs#276): a machine of the shared list gives its travel and,
+    // where its maker says, its coolant; `custom` (or no machine field, a tool call) the fields.
+    let mut machine_coolant = None;
+    s.travel = match text("travel").or_else(|| text("machine")) {
+        Some(NO_LIMIT) => None,
+        None | Some("") | Some(CUSTOM) => size(params, "travel", "machine travel")?,
+        Some(id) => {
+            let m = machinability::machines::lookup(id).map_err(|e| format!("machine: {e}"))?;
+            machine_coolant = m.coolant;
+            Some(m.travel_mm)
+        }
+    };
+    let given = match text("coolant") {
+        None | Some("") | Some(AS_MACHINE) => None,
+        Some(c) => Some(machinability::coolant::parse(c).map_err(|e| format!("coolant: {e}"))?),
+    };
+    s.coolant = machinability::machines::coolant_for(machine_coolant, given);
     if let Some(m) = params.get("material").and_then(Value::as_str)
         && !m.trim().is_empty()
     {
@@ -144,39 +189,82 @@ pub fn fix_schema() -> Value {
 /// The `rate` entry's input schema: the dialog. `additionalProperties` lets the panel's
 /// **Rate again** button send its click event to the same entry.
 pub fn rate_schema() -> Result<Value, String> {
-    let materials = machinability::material::ids()?;
     let length = |title: &str, default: f64, minimum: f64| json!({"type": "number", "title": title, "default": default, "minimum": minimum, "unit": "mm"});
-    // The dialog draws the fields in the order of their keys (directions, material, stock_*,
-    // tool_min_radius, travel_*); the headings are placed for that order.
+    let materials: Vec<Value> = machinability::material::ids()?
+        .into_iter()
+        .map(|id| {
+            let name = machinability::material::lookup(&id).map_or(id.clone(), |(_, m)| m.name);
+            json!({"const": id, "title": name})
+        })
+        .collect();
+    let mut coolants =
+        vec![json!({"const": AS_MACHINE, "title": "As the machine (flood when it does not say)"})];
+    coolants.extend(
+        machinability::coolant::ALL
+            .iter()
+            .map(|c| json!({"const": c.id(), "title": c.label()})),
+    );
+    let mut machines = vec![
+        json!({"const": NO_LIMIT, "title": "No limit"}),
+        json!({"const": CUSTOM, "title": "Enter the travel"}),
+    ];
+    machines.extend(machinability::machines::all()?.iter().map(|m| {
+        json!({"const": m.id, "title": format!("{} {} ({})", m.maker, m.model,
+            machinability::machines::travel_text(m))})
+    }));
     let mut props = Map::new();
     props.insert(
         "material".into(),
         json!({"type": "string", "title": "Material", "default": machinability::material::DEFAULT,
-               "enum": materials}),
+               "oneOf": materials}),
     );
     props.insert(
+        "coolant".into(),
+        json!({"type": "string", "title": "Coolant", "default": AS_MACHINE, "oneOf": coolants}),
+    );
+    // The shared default first: the top only (CamCraftLabs#261).
+    props.insert(
         "directions".into(),
-        json!({"type": "string", "title": "Tool directions", "default": "6", "oneOf": [
-            {"const": "6", "title": "Six sides (+X -X +Y -Y +Z -Z)"},
+        json!({"type": "string", "title": "Tool directions", "default": "3axis", "oneOf": [
             {"const": "3axis", "title": "Top only (+Z)"},
+            {"const": "6", "title": "Six sides (+X -X +Y -Y +Z -Z)"},
             {"const": "3+2", "title": "Six sides and the 45 degree directions (3+2)"}
         ]}),
     );
-    let mut radius = length("Smallest tool radius", 1.0, 0.01);
+    let mut radius = length(
+        "Smallest tool radius",
+        machinability::settings::DEFAULT_TOOL_MIN_RADIUS,
+        0.01,
+    );
     radius["x-solidcraft-section"] = json!("Tool");
     props.insert("tool_min_radius".into(), radius);
-    for (what, title, section) in [
-        ("stock", "Stock", "Stock (0 = no limit)"),
-        ("travel", "Travel", "Machine travel (0 = no limit)"),
+    props.insert(
+        "stock".into(),
+        json!({"type": "string", "title": "Stock size", "default": NO_LIMIT, "oneOf": [
+            {"const": NO_LIMIT, "title": "No limit"},
+            {"const": "given", "title": "Enter the stock size"}
+        ], "x-solidcraft-section": "Stock"}),
+    );
+    props.insert(
+        "travel".into(),
+        json!({"type": "string", "title": "Machine", "default": NO_LIMIT,
+               "oneOf": machines, "x-solidcraft-section": "Machine travel"}),
+    );
+    for (what, title, when) in [
+        ("stock", "Stock", json!({"field": "stock", "eq": "given"})),
+        ("travel", "Travel", json!({"field": "travel", "eq": CUSTOM})),
     ] {
-        for (k, axis) in ["x", "y", "z"].iter().enumerate() {
+        for axis in ["x", "y", "z"] {
             let mut f = length(&format!("{title} {}", axis.to_uppercase()), 0.0, 0.0);
-            if k == 0 {
-                f["x-solidcraft-section"] = json!(section);
-            }
+            f["x-solidcraft-visible-when"] = when.clone();
             props.insert(format!("{what}_{axis}"), f);
         }
     }
+    props.insert(
+        "verbose".into(),
+        json!({"type": "boolean", "title": "Debug: write each run's memory use to SolidCraft's log",
+               "default": false, "x-solidcraft-section": "Log"}),
+    );
     Ok(
         // The title and description are the entry's (manifest::ENTRIES).
         json!({"type": "object", "additionalProperties": true, "properties": props}),

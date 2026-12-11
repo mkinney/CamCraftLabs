@@ -1,11 +1,12 @@
 //! The hole and radius fixes in the plugin (CamCraftLabs#312), natively: which finding a call
 //! names, the plan on the design SolidCraft exports, the Fillet feature check, the refusals and
-//! the row hints. The same entries run through SolidCraft headless in CI (package-tests/
+//! the fix area of a clicked row. The same entries run through SolidCraft headless in CI (package-tests/
 //! fix-*-demo.json, fix-*-without-click.json, sequence-tests/hole-*.json).
 
 use machinability::Settings;
 use machinability::holefix::{Action, DEEP, FLAT_BOTTOM, SIZE};
-use machinability_plugin::fixmore::{self, Hints, Planned, Which};
+use machinability_plugin::fixmore::{self, Planned, Which};
+use machinability_plugin::list;
 use serde_json::{Value, json};
 
 fn step(name: &str) -> String {
@@ -147,29 +148,41 @@ fn the_rating_lists_the_fixes_and_a_hint_for_each_row() {
             .any(|f| f["action"] == "drill-point" && f["ok"] == true),
         "{fixes:?}"
     );
-    let stored = json!(rated.hints);
-    let n = rated.analysis.report.findings.len();
-    assert_eq!(rated.hints.rows.len(), n);
+    // The fix area of a clicked row says what each of its fixes would do (list::chosen).
     for (i, f) in rated.analysis.report.findings.iter().enumerate() {
-        let hint = Hints::get(&stored, i + 1).expect("hint");
+        let row = rated.reply["findings"][i]["row"].as_str().expect("row");
+        let area = list::chosen(&rated.model, Some(row)).join("\n");
         match f.rule_id.as_str() {
-            FLAT_BOTTOM => assert!(
-                hint.contains("Drill-point bottom (118 deg): D4.00 hole"),
-                "{hint}"
-            ),
-            DEEP => assert!(hint.contains("Make it a through hole: not here"), "{hint}"),
-            _ => assert!(!hint.is_empty()),
+            FLAT_BOTTOM => {
+                assert!(
+                    area.starts_with(&format!("Finding {}: press a hole", i + 1)),
+                    "{area}"
+                );
+                assert!(
+                    area.contains("- Drill-point bottom (118 deg): D4.00 hole"),
+                    "{area}"
+                );
+            }
+            DEEP => assert!(area.contains("Make it a through hole: not here"), "{area}"),
+            _ => assert!(!area.is_empty()),
         }
     }
-    assert_eq!(Hints::get(&stored, 0), None);
-    assert_eq!(Hints::get(&stored, n + 1), None);
+    assert!(
+        rated
+            .model
+            .fixes
+            .iter()
+            .all(|f| !f.lines.is_empty() && f.lines.iter().all(|l| l.len() <= fixmore::LINE_BYTES))
+    );
+    // The panel keeps the fixes with the list (the work folder's JSON).
+    let again: list::Model = serde_json::from_value(json!(rated.model)).expect("model round trip");
+    assert_eq!(again.fixes, rated.model.fixes);
 }
 
 #[test]
-fn a_rule_without_a_fix_gets_its_suggestions_as_the_hint() {
+fn a_rule_without_a_fix_shows_its_suggestions_in_the_fix_area() {
     let text = step("thin_wall");
     let rated = machinability_plugin::rate(&text, &six(), &["Block".into()], &[]).expect("rate");
-    let stored = json!(rated.hints);
     let i = rated
         .analysis
         .report
@@ -177,9 +190,12 @@ fn a_rule_without_a_fix_gets_its_suggestions_as_the_hint() {
         .iter()
         .position(|f| f.rule_id == "MACH-THIN-WALL")
         .expect("thin wall");
-    let hint = Hints::get(&stored, i + 1).expect("hint");
+    assert!(rated.model.fixes.iter().all(|f| f.finding != i + 1));
+    let row = rated.reply["findings"][i]["row"].as_str().expect("row");
+    let area = list::chosen(&rated.model, Some(row));
     assert!(
-        hint.starts_with("No Apply fix for MACH-THIN-WALL. What to change: "),
-        "{hint}"
+        area[0].ends_with("has no automatic fix. Suggested changes:"),
+        "{area:?}"
     );
+    assert!(area.len() > 1, "{area:?}");
 }

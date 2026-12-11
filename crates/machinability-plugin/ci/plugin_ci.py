@@ -15,6 +15,11 @@
       faces): SolidCraft headless makes the design from tools/solidcraft-parts/<name>.json and
       its STEP (in --steps), and a `plugin test` case `memory-<name>.json` rates it with the six
       sides.
+  parity --scripts DIR --cli PROGRAM --solidcraft PROGRAM --tests DIR
+      For the demo part and the slot plate (CamCraftLabs#309): SolidCraft headless makes the
+      design, the CLI rates it with no flags, and a `plugin test` case `parity-<name>.json` rates
+      it with no settings and expects the CLI's whole result (rules, findings in order with their
+      severities, deductions, setups, score, verdict, material; plugin_parity.py).
   usage --out DIR --package DIR
       Reads the memory each rating of `plugin test --out DIR` logged, prints it per case, and
       fails when a memory part has no rating or any rating peaks above half of the manifest's
@@ -135,11 +140,13 @@ MEMORY_PARTS = ["machinability_demo", "many_faces"]
 
 
 def memory_case(name):
+    # `verbose`: the memory line goes to SolidCraft's log only with the Debug setting
+    # (CamCraftLabs#309), and `usage` reads it from there.
     return {
         "entry": "rate",
         "description": f"Memory part {name} (CamCraftLabs#315): it rates within the plugin's memory limit",
         "design": f"part-{name}.sc",
-        "params": {"directions": DIRECTIONS},
+        "params": {"directions": DIRECTIONS, "verbose": True},
         "expect": {"reply": {"result": {"material": "aluminum-6061"}}},
     }
 
@@ -336,6 +343,11 @@ def main(argv):
     elif len(argv) > 1 and argv[1] == "memory":
         f = flags(argv[2:], ["--scripts", "--solidcraft", "--tests", "--steps"])
         fails = make_memory_cases(f["--scripts"], f["--solidcraft"], f["--tests"], f["--steps"])
+    elif len(argv) > 1 and argv[1] == "parity":
+        f = flags(argv[2:], ["--scripts", "--cli", "--solidcraft", "--tests"])
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import plugin_parity
+        fails = plugin_parity.make_parity_cases(f["--scripts"], f["--cli"], f["--solidcraft"], f["--tests"])
     elif len(argv) > 1 and argv[1] == "usage":
         f = flags(argv[2:], ["--out", "--package"])
         fails = check_usage(usages(f["--out"]), manifest_memory(f["--package"]))
