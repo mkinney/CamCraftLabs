@@ -15,10 +15,17 @@ PLUGINS = {
                     "Moldability checks for SolidCraft (plugin releases)"),
 }
 
+# The guide that a stopped or refused run points to, per plugin.
+GUIDES = {
+    "machinability": "docs/machinability-plugin-release.md",
+    "moldability": "docs/moldability-plugin.md",
+}
+
 
 def use(publish, name):
     """Points the publish module (`publish`) and its dry run at plugin `name`."""
     if name not in PLUGINS:
         raise SystemExit(f"--plugin must be one of {', '.join(sorted(PLUGINS))}, not {name!r}")
     publish.REL, publish.PLUGIN_REPO, publish.PLUGIN_ID, publish.DESCRIPTION = PLUGINS[name]
+    publish.GUIDE = GUIDES[name]
     publish.dry_run.PLUGIN_ID = publish.PLUGIN_ID
