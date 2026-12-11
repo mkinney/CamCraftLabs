@@ -88,8 +88,12 @@ fn the_loft_overhang_undercut_is_the_3_mm_tool() {
             .map(|f| f.rule_id.clone())
             .collect()
     };
-    assert_eq!(rules(3.0), ["MACH-UNDERCUT", "MACH-SETUPS"]);
-    assert_eq!(rules(1.0), ["MACH-SETUPS"]);
+    // Its lofted walls are finished in 3D with either tool (CamCraftLabs#335).
+    assert_eq!(
+        rules(3.0),
+        ["MACH-UNDERCUT", "MACH-SETUPS", "MACH-FREEFORM-FINISH"]
+    );
+    assert_eq!(rules(1.0), ["MACH-SETUPS", "MACH-FREEFORM-FINISH"]);
 }
 
 #[test]

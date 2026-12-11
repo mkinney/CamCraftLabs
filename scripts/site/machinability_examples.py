@@ -56,17 +56,19 @@ PARTS = (
     ),
     (
         "loft_boss",
-        "A lofted boss from a rounded rectangle up to a circle: freeform (B-spline) walls that the top "
-        "reaches, with nothing to flag.",
+        "A lofted boss from a rounded rectangle up to a circle: the top reaches its freeform (B-spline) "
+        "walls, but they are finished in 3D with a ball end mill in many small passes, a costly cycle.",
     ),
     (
         "loft_overhang",
         "A lofted boss that widens upwards: its freeform (B-spline) walls lean out over the block, so the "
-        "part needs three setups, and the 6 mm tool cannot reach part of the block top under them.",
+        "part needs three setups, the 6 mm tool cannot reach part of the block top under them, and the "
+        "walls are finished in 3D in many small passes.",
     ),
     (
         "spline_logo",
-        "A raised logo whose outline is a fit-point spline: freeform (B-spline) walls, with nothing to flag.",
+        "A raised logo whose outline is a fit-point spline: freeform (B-spline) walls straight along the "
+        "tool, cut by the side of an end mill, with nothing to flag.",
     ),
 )
 
