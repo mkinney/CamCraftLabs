@@ -7,7 +7,8 @@
 //! Provenance: our own code and rule texts; the numbers and their sources are named in
 //! data/mold/, from docs/decisions/226-mold-research.md. The shot, clamp and machine fit
 //! (CamCraftLabs#233) is in `fit`; the two-plate mold as a SolidCraft command script
-//! (CamCraftLabs#234) in `make` and `make_script`.
+//! (CamCraftLabs#234) in `make` and `make_script`; the page and its pictures (CamCraftLabs#237)
+//! in `page`, `picture` and `render_cli`.
 
 pub mod bosses;
 pub mod check;
@@ -26,6 +27,9 @@ pub mod make_script;
 pub mod material;
 pub mod mcp;
 pub mod mesh;
+pub mod page;
+pub mod picture;
+pub mod render_cli;
 pub mod ribs;
 pub mod rules;
 pub mod sample;

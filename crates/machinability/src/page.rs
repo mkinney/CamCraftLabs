@@ -37,7 +37,7 @@ const SEVERITIES: [Severity; 4] = [
 ];
 
 /// The class of a severity in the page.
-fn class(s: Severity) -> &'static str {
+pub fn class(s: Severity) -> &'static str {
     match s {
         Severity::Unsafe => "s-unsafe",
         Severity::WillFail => "s-will-fail",
@@ -134,8 +134,9 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
 /// One finding card: the title, the two pictures, Where, Measured, Why it matters, the fixes,
 /// and the sources last in a section that is closed until opened. A problem in several places
 /// (CamCraftLabs#263) is one card `g`, from its first finding `f`: its count after the title, no
-/// single Where, and its places listed, collapsed, before the sources.
-fn finding(s: &mut String, g: &Group, f: &Finding, k: &Card, all: &[Finding]) {
+/// single Where, and its places listed, collapsed, before the sources. A card with neither a
+/// close-up nor a sketch (the mold page, CamCraftLabs#237) has no picture row.
+pub fn finding(s: &mut String, g: &Group, f: &Finding, k: &Card, all: &[Finding]) {
     let c = class(f.severity);
     let rest = if g.count > 1 {
         format!(": {} places", g.count)
@@ -152,7 +153,9 @@ fn finding(s: &mut String, g: &Group, f: &Finding, k: &Card, all: &[Finding]) {
         f.severity.label(),
         esc(&f.rule_id)
     );
-    let _ = write!(s, "<div class=\"cp\">{}{}</div>", k.closeup, k.sketch);
+    if !(k.closeup.is_empty() && k.sketch.is_empty()) {
+        let _ = write!(s, "<div class=\"cp\">{}{}</div>", k.closeup, k.sketch);
+    }
     if g.count == 1
         && let Some(d) = &f.location.detail
     {
