@@ -1,0 +1,104 @@
+//! Moldability as a SolidCraft plugin (CamCraftLabs#371): runs the mold part checks of the
+//! `mold` crate (draft, undercuts, wall thickness, corners, ribs and bosses for injection
+//! molding; the CAST-* checks for gravity casting) on the design that is open in SolidCraft and
+//! shows the findings in a docked panel. Checks only: it does not make a mold (parting, core and
+//! cavity, sprue). No AI, no network.
+//!
+//! How it reads the design: as the machinability plugin does (docs/decisions/220-machinability-plugin.md),
+//! the `check` entry has SolidCraft export the open design to STEP in the folder the user
+//! approved at install (`file.export_step`), reads the file back (`files.read-file`) and gives it
+//! to the web page's STEP reader (machinability-web). The faces are matched to SolidCraft's
+//! `model.faces` with the machinability plugin's matcher, so a finding names its faces and a
+//! click on it selects them (`select.set`).
+//!
+//! Everything but the host calls is plain Rust here and tested natively; `component` (built for
+//! wasm32 only) is the glue to SolidCraft's WIT contract (wit/).
+//! Provenance: our own code; the SolidCraft plugin API is SolidCraft's `docs/plugins.md` and
+//! `crates/craft-plugin/wit/plugin.wit` (Apache-2.0), v0.60.2.
+
+pub mod failure;
+pub mod manifest;
+pub mod options;
+pub mod report;
+
+#[cfg(target_arch = "wasm32")]
+mod component;
+
+use machinability_plugin::faces;
+use machinability_plugin::report::Cell;
+use serde_json::Value;
+
+/// The file the design is exported to, in the approved folder ([`WORK_GRANT`]).
+pub const STEP_FILE: &str = "moldability-plugin.step";
+/// The name of the approved folder in the manifest. SolidCraft 0.60.2's install dialog shows only
+/// this name beside the folder box, so the name says what the folder is for (as CamCraftLabs#307
+/// chose for the machinability plugin).
+pub const WORK_GRANT: &str = "work-folder-for-step-export";
+/// The most bodies whose faces are named (one `model.faces` call each).
+pub const MAX_NAMED_BODIES: usize = 64;
+
+/// One check: the mold check, the reply of `check` and the panel's cells.
+pub struct Checked {
+    pub check: mold::Check,
+    pub reply: Value,
+    pub cells: Vec<(String, Cell)>,
+}
+
+/// Reads the STEP text SolidCraft exported, checks it with `s`, and names the faces from the
+/// `model.faces` replies (one per body, in the order of `bodies`; fewer when not every body was
+/// asked).
+pub fn check(
+    step_text: &str,
+    s: &mold::Settings,
+    bodies: &[String],
+    model_faces: &[Value],
+) -> Result<Checked, String> {
+    let brep = machinability_web::step::read(step_text)?;
+    let tris = machinability_web::step::triangle_count(&brep);
+    if tris > machinability_web::step::MAX_TRIANGLES {
+        return Err(format!(
+            "the design has {tris} mesh triangles; the plugin takes at most {}. Export it to STEP and use the mold command-line tool",
+            machinability_web::step::MAX_TRIANGLES
+        ));
+    }
+    let name = match bodies {
+        [one] => one.clone(),
+        _ => "design".to_string(),
+    };
+    let check = mold::check(&name, &brep, s)?;
+    let sc: Vec<faces::ScFace> = model_faces
+        .iter()
+        .enumerate()
+        .flat_map(|(b, reply)| faces::parse_model_faces(b, reply))
+        .collect();
+    let matched = faces::match_faces(&brep, &sc);
+    let rows = report::rows(&check, &sc, &matched, bodies);
+    let named = matched.iter().filter(|m| m.is_some()).count();
+    let reply = report::reply(&check, &rows, brep.faces.len(), named);
+    let cells = report::cells(&check, &rows, bodies, brep.faces.len());
+    Ok(Checked {
+        check,
+        reply,
+        cells,
+    })
+}
+
+/// The `select.set` parameters for a finding's row, with the body names of the design.
+pub fn select_params(row: &str, bodies: &[String]) -> Result<Value, String> {
+    let picks = report::parse_row(row)?;
+    if picks.is_empty() {
+        return Err(
+            "SolidCraft found none of this finding's faces; its row names them instead".into(),
+        );
+    }
+    let items: Result<Vec<Value>, String> = picks
+        .iter()
+        .map(|(b, i)| {
+            let body = bodies
+                .get(*b)
+                .ok_or("the design has changed since it was checked; check it again")?;
+            Ok(serde_json::json!({"type": "face", "body": body, "index": i}))
+        })
+        .collect();
+    Ok(serde_json::json!({"items": items?}))
+}

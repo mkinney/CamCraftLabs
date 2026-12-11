@@ -31,14 +31,72 @@ pub fn way_out(p: V, pull: V, parting: f64) -> V {
     }
 }
 
-/// For each sample: true when the mold cannot leave it along its way out.
-pub fn held(mesh: &Mesh, field: &Field, pull: V, parting: f64) -> Vec<bool> {
+/// How far from parallel to the way out a plane or a cylinder axis may be and still count as
+/// running along it (about 0.06 degree).
+const ALONG: f64 = 1e-3;
+/// The most hits on a sample's own face that a ray steps past before it gives up and counts the
+/// sample as held.
+const OWN_HITS: usize = 16;
+
+/// True when face `f` is a plane or a cylinder that runs along `out` (a plane with `out` in it,
+/// a cylinder whose axis is `out`): a line along `out` through any of its points stays on it,
+/// so the true face can never hold its own points, and its normal is square to `out`. A ray
+/// from one of its samples can still meet the face's own triangles where a coarse mesh twists
+/// between its edges (a small hole that a reader cuts into few, skewed triangles), and that hit
+/// is the mesh, not the part. A triangle of such a face can also lie flat across its rim (three
+/// points of the same boundary circle), so its normal faces against the way out; that too is
+/// the mesh, not the part.
+fn runs_along(f: &machinability::brep::Face, out: V) -> bool {
+    match f.kind.as_str() {
+        "plane" => dot(f.normal, out).abs() < ALONG,
+        "cylinder" => f
+            .axis
+            .filter(|a| len(*a) > 1e-9)
+            .is_some_and(|a| dot(unit(a), out).abs() > 1.0 - ALONG),
+        _ => false,
+    }
+}
+
+/// True when the ray from `o` along `out` meets the part, not counting the triangles of face
+/// `own` (when there is one): the ray steps past those and looks on.
+fn blocked_by_other(mesh: &Mesh, o: V, out: V, own: Option<usize>) -> bool {
+    let Some(own) = own else {
+        return mesh.blocked(o, out);
+    };
+    let mut from = o;
+    for _ in 0..OWN_HITS {
+        match mesh.hit(from, out) {
+            None => return false,
+            Some((t, i)) if mesh.tris.get(i).is_some_and(|tri| tri.face == own) => {
+                from = add(from, scale(out, t + 1e-6));
+            }
+            Some(_) => return true,
+        }
+    }
+    true
+}
+
+/// True when the mold cannot leave the sample at `p` (mesh normal `n`) along `out`. `own` is the
+/// sample's face when that face runs along `out` ([`runs_along`]): then only other faces hold
+/// it, and its mesh normal does not (the true normal is square to `out`).
+fn held_at(mesh: &Mesh, p: V, n: V, out: V, own: Option<usize>) -> bool {
+    (own.is_none() && dot(n, out) < -FACING)
+        || blocked_by_other(mesh, add(p, scale(n, 1e-3)), out, own)
+}
+
+/// For each sample: true when the mold cannot leave it along its way out ([`held_at`]).
+pub fn held(brep: &Brep, mesh: &Mesh, field: &Field, pull: V, parting: f64) -> Vec<bool> {
     field
         .samples
         .iter()
         .map(|sm| {
             let out = way_out(sm.p, pull, parting);
-            dot(sm.n, out) < -FACING || mesh.blocked(add(sm.p, scale(sm.n, 1e-3)), out)
+            let own = brep
+                .faces
+                .get(sm.face)
+                .filter(|f| runs_along(f, out))
+                .map(|_| sm.face);
+            held_at(mesh, sm.p, sm.n, out, own)
         })
         .collect()
 }
@@ -178,4 +236,65 @@ pub fn check(
         out.push(hit(rules, spec));
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use machinability::geom::Tri;
+
+    /// A level triangle of face `face` at height `z` over the origin.
+    fn cap(z: f64, face: usize) -> Tri {
+        Tri {
+            a: [-1.0, -1.0, z],
+            b: [1.0, -1.0, z],
+            c: [0.0, 1.0, z],
+            n: [0.0, 0.0, 1.0],
+            face,
+            area: 2.0,
+        }
+    }
+
+    fn mesh(tris: Vec<Tri>) -> Mesh {
+        Mesh {
+            tris,
+            lo: [-1.0, -1.0, 0.0],
+            hi: [1.0, 1.0, 2.0],
+            index: Default::default(),
+        }
+    }
+
+    const UP: V = [0.0, 0.0, 1.0];
+
+    const DOWN: V = [0.0, 0.0, -1.0];
+
+    #[test]
+    fn a_flat_rim_triangle_does_not_hold_a_wall_along_the_pull() {
+        // A triangle of the hole's own face laid flat across its rim: its normal faces down,
+        // against the way out, and the ray from below meets only that same triangle.
+        let m = mesh(vec![cap(0.0, 1)]);
+        assert!(!held_at(&m, [0.0; 3], DOWN, UP, Some(1)));
+        // A face that does not run along the pull keeps the normal test.
+        assert!(held_at(&m, [0.0; 3], DOWN, UP, None));
+    }
+
+    #[test]
+    fn a_real_overhang_still_holds_a_wall_along_the_pull() {
+        let m = mesh(vec![cap(0.0, 1), cap(1.0, 3)]);
+        assert!(held_at(&m, [0.0; 3], DOWN, UP, Some(1)));
+    }
+
+    #[test]
+    fn another_face_just_above_the_sample_blocks_its_ray() {
+        // No edge tolerance: a cap of another face 0.5 µm above the sample blocks its ray.
+        let near = mesh(vec![cap(0.0005, 2)]);
+        assert!(blocked_by_other(&near, [0.0; 3], UP, Some(1)));
+    }
+
+    #[test]
+    fn the_wall_s_own_triangles_do_not_hold_it() {
+        let m = mesh(vec![cap(0.5, 1), cap(1.5, 1)]);
+        assert!(!blocked_by_other(&m, [0.0; 3], UP, Some(1)));
+        assert!(blocked_by_other(&m, [0.0; 3], UP, None));
+    }
 }

@@ -6,7 +6,8 @@
 
 import { createBoxes } from "./boxes.js";
 import { VIEWS, focusOn, modelView, mul, perspective } from "./camera.js";
-import { featureEdges } from "./edges.js";
+import { edgeMarks, featureEdges } from "./edges.js";
+import { FLOOR_BASE, FLOOR_MARKED, KINDS, palette } from "./palette.js";
 
 // Faces in two passes: the opaque ones (alpha 1) with depth writes, then the see-through ones
 // blended on top, so marked faces inside the part (an undercut) show through the faces in front.
@@ -30,59 +31,16 @@ void main() {
   if (vc.a < 0.01 || (vc.a < 0.99) != (seeThrough > 0.5)) discard;
   gl_FragColor = vec4(vc.rgb * lit, vc.a);
 }`;
-// The edges: one colour, no light.
+// The edges: no light; `colour`, or `onMarked` for an edge of a coloured face (m = 1), so the
+// light edges do not fade into the yellow of the chosen finding.
 const LINE_VS = `
-attribute vec3 p; uniform mat4 mvp;
-void main() { gl_Position = mvp * vec4(p, 1.0); }`;
+attribute vec3 p; attribute float m; uniform mat4 mvp; varying float vm;
+void main() { gl_Position = mvp * vec4(p, 1.0); vm = m; }`;
 const LINE_FS = `
 precision mediump float;
-uniform vec4 colour;
-void main() { gl_FragColor = colour; }`;
+uniform vec4 colour; uniform vec4 onMarked; varying float vm;
+void main() { gl_FragColor = vm > 0.5 ? onMarked : colour; }`;
 const SEE_THROUGH = 0.25;
-
-// The colours come from the CSS variables of the theme (style.css, CamCraftLabs#270), the same
-// variables as the legend: unsafe reddish purple, will fail vermillion, costly orange, note sky
-// blue; the chosen finding is yellow. The edges are light on the dark view, and dark on Solid
-// grey faces (CamCraftLabs#272). These are the light-theme values, used when a variable is missing.
-export const COLOURS = {
-  base: "#bdc2cc",
-  unsafe: "#e08fbf",
-  will_fail: "#ef7b45",
-  costly: "#e69f00",
-  note: "#56b4e9",
-  selected: "#f0e442",
-  edge: "#e4e7eb",
-  edgeSolid: "#2a2d33",
-};
-const VARS = {
-  base: "--view-face",
-  unsafe: "--sev-unsafe",
-  will_fail: "--sev-will-fail",
-  costly: "--sev-costly",
-  note: "--sev-note",
-  selected: "--sev-chosen",
-  edge: "--view-edge",
-  edgeSolid: "--view-edge-solid",
-};
-const KINDS = ["unsafe", "will_fail", "costly", "note"];
-// Coloured faces are never shaded darker than this, so their colour keeps 3:1 against the view
-// background (theme-test.mjs checks it); the other faces shade from FLOOR_BASE.
-export const FLOOR_MARKED = 0.8;
-const FLOOR_BASE = 0.45;
-
-// "#rrggbb" -> [r, g, b] in 0..1; null for anything else.
-function rgb(hex) {
-  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex.trim());
-  return m ? [1, 2, 3].map((i) => Number.parseInt(m[i], 16) / 255) : null;
-}
-
-// The colours of the theme now in force, as [r, g, b] in 0..1.
-function palette(element) {
-  const style = getComputedStyle(element);
-  const out = {};
-  for (const [k, v] of Object.entries(VARS)) out[k] = rgb(style.getPropertyValue(v)) ?? rgb(COLOURS[k]);
-  return out;
-}
 
 // What the view buttons set (CamCraftLabs#272). others: "solid", "see-through" or "hidden".
 export const DEFAULT_OPTIONS = { edges: true, others: "see-through", colours: true };
@@ -115,7 +73,7 @@ export function createView(canvas, boxUi = {}) {
   const prog = program(gl, VS, FS);
   const SIZE = { p: 3, n: 3, c: 4, f: 1 };
   const loc = {};
-  const buf = { e: gl.createBuffer() };
+  const buf = { e: gl.createBuffer(), em: gl.createBuffer() };
   for (const k of Object.keys(SIZE)) {
     loc[k] = gl.getAttribLocation(prog, k);
     buf[k] = gl.createBuffer();
@@ -127,9 +85,12 @@ export function createView(canvas, boxUi = {}) {
   const lineP = gl.getAttribLocation(lineProg, "p");
   const lineMvp = gl.getUniformLocation(lineProg, "mvp");
   const lineColour = gl.getUniformLocation(lineProg, "colour");
+  const lineOnMarked = gl.getUniformLocation(lineProg, "onMarked");
+  const lineM = gl.getAttribLocation(lineProg, "m");
 
   let count = 0;
   let edgeCount = 0; // vertices of the edge segments
+  let edgeOwners = []; // the face ids of each edge segment (edges.js)
   let faces = []; // the faces as given to setPart, for the zoom to a finding
   let part = { centre: [0, 0, 0], size: 1 }; // the whole part: box centre and diagonal
   let lo = [0, 0, 0]; // the part's bounding box, for the Envelope and Stock boxes
@@ -210,11 +171,16 @@ export function createView(canvas, boxUi = {}) {
       gl.useProgram(lineProg);
       gl.uniformMatrix4fv(lineMvp, false, mvp);
       gl.uniform4fv(lineColour, [...(opts.others === "solid" ? colours.edgeSolid : colours.edge), 1]);
+      gl.uniform4fv(lineOnMarked, [...colours.edgeSolid, 1]);
       gl.bindBuffer(gl.ARRAY_BUFFER, buf.e);
       gl.enableVertexAttribArray(lineP);
       gl.vertexAttribPointer(lineP, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf.em);
+      gl.enableVertexAttribArray(lineM);
+      gl.vertexAttribPointer(lineM, 1, gl.FLOAT, false, 0, 0);
       gl.drawArrays(gl.LINES, 0, edges);
       gl.disableVertexAttribArray(lineP);
+      gl.disableVertexAttribArray(lineM);
     }
     boxes.draw(mvp, canvas.clientWidth, canvas.clientHeight);
     // For the smoke test: what was drawn, and whether WebGL reported an error.
@@ -272,7 +238,8 @@ export function createView(canvas, boxUi = {}) {
     }
     if (!count) [lo, hi] = [[0, 0, 0], [0, 0, 0]];
     part = { centre: lo.map((x, k) => (x + hi[k]) / 2), size: Math.max(1e-6, Math.hypot(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2])) };
-    const edges = featureEdges(faces);
+    edgeOwners = [];
+    const edges = featureEdges(faces, edgeOwners);
     edgeCount = edges.length / 3;
     gl.bindBuffer(gl.ARRAY_BUFFER, buf.p);
     gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
@@ -323,6 +290,11 @@ export function createView(canvas, boxUi = {}) {
     const alpha = { solid: 1, "see-through": SEE_THROUGH, hidden: 0 }[opts.others] ?? SEE_THROUGH;
     const other = { c: colours.base, a: alpha, f: FLOOR_BASE };
     const marked = (c) => ({ c, a: 1, f: FLOOR_MARKED });
+    // The edges of the coloured faces are dark, on the colour (style.test.mjs: 3:1).
+    const coloured = new Set([...set, ...kinds.keys()]);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf.em);
+    gl.bufferData(gl.ARRAY_BUFFER, edgeMarks(edgeOwners, coloured), gl.STATIC_DRAW);
+    canvas.dataset.markedEdges = String(edgeOwners.filter((ids) => ids.some((id) => coloured.has(id))).length);
     paint((id) => (set.has(id) ? marked(colours.selected) : kinds.has(id) ? marked(colours[kinds.get(id)]) : other));
   }
 

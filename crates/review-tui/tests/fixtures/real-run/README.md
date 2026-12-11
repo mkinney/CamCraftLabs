@@ -75,9 +75,15 @@ and record-set.sh).
    blank stand-in. `multiaxis/wrapped` and `multiaxis/indexed` are cl-check
    cases, but their programs are rotary or posed: `render_stock` refuses
    them by name, so a PR that changes only those keeps every pair blank and
-   the test refuses the card. See "What the 2026-12-10 worker run found"
-   below. Check that a PR is still OPEN before you record it; the head must
-   not move during the run (`record-real-run.sh` stops when it does).
+   the test refuses the card. The change must move the simulated stock, not
+   only the posted text: the renders are simulated from the case's CL
+   stream, so a post-only change (a `.cps` word the CL stream does not
+   carry) leaves every render byte-identical at head and base, the card
+   carries no `images/` pair, and `accept` refuses it - NeoTech/Camcraft#6510
+   showed this shape in the third pass below. See "What the 2026-12-10
+   worker run found" and "What the 2026-12-11 third pass found" below.
+   Check that a PR is still OPEN before you record it; the head must not
+   move during the run (`record-real-run.sh` stops when it does).
 2. Start the containers at the head commit of the PR (the cases read their
    part meshes from the containers' own CamCraft clone):
 
@@ -238,15 +244,61 @@ catalog program or changes the cases' finishing or posting path:
 - The full inventory - all 156 open PRs, every one accounted for - is in
   the issue comment of that pass.
 
+### What the 2026-12-11 third pass found
+
+The third pass (2026-12-11, labs-q184-qwen4) recorded the candidate the
+second pass left and committed the set's first card:
+
+- **NeoTech/Camcraft#6510** recorded end to end (head `d0d55be4b36`, base
+  `103e8ecb568`; the run's own container set, `REAL_RUN_SUFFIX=-q184`,
+  local docker): 42 programs change at the head - the fanuc G43-Z word its
+  `fanuc.cps` fix writes - among them `3d/rest` (+2 -4) and
+  `3d/rough-finish` (+2521 -2524). The cl-check entry ran (3 cases:
+  `3d/rough-finish` and `3d/rest` clean, `multiaxis/indexed` carries the 70
+  known final-pass wall-contact findings; 0 errors); nc-lint and the
+  formula checks pass. But the change is post text only: the renders are
+  simulated from the case's CL stream, which the post word does not move,
+  so every render is byte-identical at head and base, the card carries no
+  `images/` pair, and `accept` refuses it ("no CamCraft render pair
+  (images/)"). The card is not committed. The lesson, now in the pick rule
+  above: a post-only change can never carry a card - the change must move
+  the simulated stock.
+- **NeoTech/Camcraft#6490** recorded end to end (head `d58c37aac0e`, base
+  `4c18aaf3865`): its head moved since the first pass - the writer added
+  the 3D Pocket descent fix and regenerated `3d/rest`, a real geometry
+  change - so the first pass's stale-artifact finding no longer holds at
+  this head. 485 outputs, 484 identical, 1 changed:
+  `examples/catalog/3d/rest/rest.nc` (+34 -28). One render pair is a real
+  picture (`01-3D_Pocket_D12`, before and after), the cl-check entry ran
+  and passed (1 case, NC and CL drop-cutter, 0 findings, 0 errors), and
+  nc-lint and the formula checks pass. `accept` accepts the card; it is
+  committed here as the set's first card, under `pr-6490/`, and
+  `REAL_RUN_REQUIRE_CARDS=1 cargo test -p review-tui --test real_run`
+  reports "1 real-run card(s) accepted". The `rest.nc` the head commits is
+  the one its head posts (re-checked after the run).
+- The re-scan of all 166 open CamCraft PRs of 2026-12-11 found the heads
+  of #6381, #5947 and #6046 moved since the last probes - those probes are
+  stale. #6046 merged during the pass (`8e4e7b6f06b`); #6381 is still
+  rotary-only (out: `render_stock` refuses by name). **#5947** (now head
+  `d9b09462b4d`, `clean-head`) commits a changed `3d/rest` program and is
+  the next candidate: its second-pass finding was made at an older head, so
+  re-probe or record before trusting it. The scan's other candidates are
+  out or low: #6602 and #6581 are post-only stacks on #6510 (the shape
+  above cannot carry a card), #6522 is rotary, #6624 and #6586 change the
+  simulation-verify path, #6173 syncs the 2D pocket kernel (no cl-check
+  case).
+
 ## The look in the terminals
 
 Filled in by the person who looked, in the PR that commits the cards.
-As of the 2026-12-10 worker run no card is committed, so the table is open.
-That run could not do the look for an agent either: kitty and WezTerm are
-not installed on its machine, and screen capture is denied, so no rendered
-window could be seen. What an agent run establishes before that is the
-recording itself and the escape bytes the review-tui tests pin
-(CamCraftLabs#182); what the look adds is that a terminal accepts them.
+The set has its first card (NeoTech/Camcraft#6490, the 2026-12-11 third
+pass), so the look is due - but the table stays open: the third pass could
+not do the look for an agent either. Its machine has iTerm2 but no
+screen-recording permission (`screencapture` refuses: "could not create
+image from display"), and no kitty and no WezTerm. What an agent run
+establishes before that is the recording itself and the escape bytes the
+review-tui tests pin (CamCraftLabs#182); what the look adds is that a
+terminal accepts them.
 
 | Terminal | Version | Images show on `v` | Notes |
 |---|---|---|---|

@@ -26,10 +26,10 @@ From the CamCraftLabs main commit that has the plugin at the new version:
    there with no release (an earlier run stopped after its push, or its
    workflow failed) and the prepared repository is exactly the tagged commit,
    it pushes nothing and runs the tag's failed workflow again.
-5. when the tag is the latest published release (an earlier run stopped after
-   publishing, before the check and the dry run), its tag is the repository's
-   main commit and its source.toml names --commit, it builds and pushes nothing
-   and with `--go` only finishes the check and the dry run.
+5. when the tag is the latest published release (an earlier run stopped
+   after publishing, before the check and the dry run), its tag is the
+   repository's main commit and its source.toml names --commit, it builds and
+   pushes nothing and with `--go` only finishes the check and the dry run.
 
 Without `--go` nothing is pushed or created; it prints what it would do (on
 the finish path of 5, it runs the read-only checks and stops).
@@ -57,12 +57,11 @@ sys.path.insert(0, HERE)
 import dry_run  # noqa: E402
 from repo_files import ALLOWED, add_notes, has_section, only_allowed, refresh, set_source  # noqa: E402,F401
 from repo_files import files_of as repo_files_of  # noqa: E402,F401
+import plugins  # noqa: E402  (--plugin: machinability by default, or moldability, CamCraftLabs#371)
 
 ROOT = os.path.dirname(os.path.dirname(HERE))
-REL = "release/solidcraft-machinability"
-PLUGIN_REPO = "mkinney/solidcraft-machinability"
-PLUGIN_ID = dry_run.PLUGIN_ID
-DESCRIPTION = "Machinability rating for SolidCraft (plugin releases)"
+REL, PLUGIN_REPO, PLUGIN_ID, DESCRIPTION = plugins.PLUGINS[dry_run.PLUGIN_ID]
+GUIDE = plugins.GUIDES[dry_run.PLUGIN_ID]
 
 
 class Shell:
@@ -303,7 +302,7 @@ def finish_published(sh, a, work, released):
     if tagged != main_head:
         raise SystemExit(f"{a.tag} is published at {tagged}, which is not the repository's main "
                          f"{main_head}: this is not a run that stopped after publishing; check the "
-                         "release by hand (docs/machinability-plugin-release.md)")
+                         f"release by hand ({GUIDE})")
     built_from = source_commit(sh, a.tag)
     if built_from != a.commit:
         raise SystemExit(f"{a.tag} is published from CamCraftLabs {built_from}, not --commit {a.commit}: "
@@ -388,7 +387,9 @@ def main(argv, sh=None, today=None):
     p.add_argument("--notes", help="file with the CHANGELOG.md text for this version")
     p.add_argument("--cli", default="solidcraft-cli", help="SolidCraft's command line")
     p.add_argument("--go", action="store_true", help="push, create the repository if needed, and publish")
+    p.add_argument("--plugin", default="machinability", choices=sorted(plugins.PLUGINS), help="the plugin")
     a = p.parse_args(argv)
+    plugins.use(sys.modules[__name__], a.plugin)
     today = today or datetime.date.today().isoformat()
     with tempfile.TemporaryDirectory(prefix="plugin-publish-") as work:
         for line in release(sh or Shell(), a, work, today):

@@ -93,6 +93,18 @@ jobs:
           python-version: "3.12"
       - name: Mutation-check tests (CamCraftLabs#55); cargo-mutants itself is not run in CI
         run: python3 -I -m unittest discover -s mutation -p 'test_*.py'
+  release-guard:
+    # CamCraftLabs#376: every release workflow refuses a tag that is not on main,
+    # takes its source only from this repository and publishes from the
+    # `release` environment. On every PR, so a new release folder is held to it.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Release guard tests (a tag on a side branch is refused)
+        run: python3 -I release/test_release_guard.py -v
   support:
     runs-on: ubuntu-latest
     steps:
@@ -135,7 +147,15 @@ jobs:
       # hash, still loads, and its Auto / Light / Dark toggle switches the colours.
       - name: The site's machinability page with versioned links, light and dark theme in headless Chrome
         run: node crates/machinability-web/web/theme-test.mjs target/site/machinability
+      # CamCraftLabs#329: after a deploy, a visit and a normal reload show the new build under the
+      # cache rules of scripts/site/htaccess (and, as controls, the old build with fixed names).
+      - name: Cache rules in headless Chrome (a deploy is picked up without a hard reload)
+        run: node scripts/site/cache-test.mjs
+      - name: Verdict of the live page check that runs after each deploy
+        run: node --test crates/machinability-web/web/live-test.test.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: labs-site
           path: target/site
+          # The cache rules (.htaccess) are part of what gets deployed (CamCraftLabs#329).
+          include-hidden-files: true

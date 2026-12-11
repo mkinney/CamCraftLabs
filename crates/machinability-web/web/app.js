@@ -12,6 +12,7 @@ import { directionsValue } from "./directions.js";
 import { createFindings } from "./findings.js";
 import { fixPicks, fixTexts } from "./list.js";
 import { createPicker } from "./machines.js";
+import { createMaterialFind } from "./materials.js";
 import { showTable } from "./scoretable.js";
 import { createView } from "./view.js";
 import { createViewBar } from "./viewbar.js";
@@ -261,18 +262,17 @@ async function useFile(file, how) {
 
 async function start() {
   try {
-    view = createView($("view"), {
-      labels: $("box-labels"),
-      toolbar: $("view-buttons"),
-      envelope: $("show-envelope"),
-      stock: $("show-stock"),
-    });
+    view = createView($("view"), { labels: $("box-labels"), toolbar: $("view-buttons"), envelope: $("show-envelope"), stock: $("show-stock") });
   } catch {
     view = null;
   }
-  // Without WebGL the list and its filters still work; only the view and its buttons are gone.
+  // Without WebGL the list and its filters still work; only the view, its buttons and the key
+  // that tells how to use them are gone.
   if (view) createViewBar($("viewbar"), view);
-  else $("stage").hidden = true;
+  else {
+    $("stage").hidden = true;
+    $("view-key").hidden = true;
+  }
   list = createFindings({ list: $("findings"), legend: $("legend"), all: $("all"), clear: $("clear"), pane: $("pane-top") }, view, fixButtons);
   try {
     // "no-cache": the browser asks the server each time (an unchanged module answers 304), so a
@@ -306,6 +306,8 @@ const showRotary = () => {
 };
 $("directions").addEventListener("change", showRotary);
 showRotary();
+// Type-to-search in the grouped material list (CamCraftLabs#289).
+createMaterialFind({ find: $("material-find"), select: $("material"), info: $("material-info") });
 
 // Drag and drop on the whole page (CamCraftLabs#260). The window takes every drag that carries
 // files, so a file dropped anywhere is checked and the browser does not open it. "dragenter" and
@@ -342,14 +344,21 @@ window.addEventListener("drop", (e) => {
   useFile(e.dataTransfer.files[0], "Drop");
 });
 
-$("example").addEventListener("click", async () => {
+// The example buttons: the T-slot test part, and the demo part of CamCraftLabs#267 (every kind of
+// finding in one part). Both are STEP files of the build (the page reads STEP only, #330); each
+// fetch names its file, so the page scan of test.mjs sees every request.
+async function loadExample(name, response) {
   const mine = ++picks;
-  const bytes = new Uint8Array(await (await fetch("example.step", { cache: "no-cache" })).arrayBuffer());
+  const bytes = new Uint8Array(await (await response).arrayBuffer());
   if (mine !== picks) return;
-  setFile({ name: "example.step", bytes });
+  setFile({ name, bytes });
   $("again").disabled = false;
   await run();
-});
+}
+$("example").addEventListener("click", () => loadExample("example.step", fetch("example.step", { cache: "no-cache" })));
+$("example-demo").addEventListener("click", () =>
+  loadExample("machinability_demo.step", fetch("machinability_demo.step", { cache: "no-cache" })),
+);
 
 $("fix-all").addEventListener("click", () => applyFix({}));
 
