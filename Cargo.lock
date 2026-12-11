@@ -1428,7 +1428,7 @@ dependencies = [
 
 [[package]]
 name = "machinability-plugin"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "machinability",
  "machinability-web",
@@ -1518,6 +1518,19 @@ dependencies = [
  "machinability",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "moldability-plugin"
+version = "0.1.0"
+dependencies = [
+ "findings",
+ "machinability",
+ "machinability-plugin",
+ "machinability-web",
+ "mold",
+ "serde_json",
+ "wit-bindgen 0.64.0",
 ]
 
 [[package]]

@@ -16,10 +16,10 @@ import { startServer } from "../../nclint-web/web/smoke-server.mjs";
 import { close, connect, findChrome, launch, sleep } from "./chrome.mjs";
 import { checkBoxes } from "./smoke-boxes.mjs";
 import { checkCard } from "./smoke-card.mjs";
-import { checkIntro } from "./smoke-intro.mjs";
+import { checkDemo, checkIntro } from "./smoke-intro.mjs";
 import { checkKey, expectFileName } from "./smoke-key.mjs";
 import { checkLayout, checkList, checkScoreTable } from "./smoke-list.mjs";
-import { checkView } from "./smoke-view.mjs";
+import { checkNoWebGL, checkView } from "./smoke-view.mjs";
 
 // Test parts of the repository for the drop and choose tests (CamCraftLabs#260).
 const DATA = resolve(dirname(fileURLToPath(import.meta.url)), "../../../data/machinability");
@@ -305,6 +305,8 @@ async function main() {
     assert.match(bs.setups, /Read \d+ faces \(.*\d+ other/, "the freeform faces are read");
     assert.ok(bs.triangles > 100, `the 3D view drew the B-spline part: ${JSON.stringify(bs)}`);
     assert.equal(bs.glError, 0, "no WebGL error on the B-spline part");
+    // The demo part button (CamCraftLabs#267), still on the six sides of expected.json.
+    const demo = await checkDemo({ evaluate, until, shown, want: expectedRules(expected, "machinability_demo") });
     assert.equal(await pickDirections("top"), "top");
     await checkScoreTable(api, evaluate, until, { nodeId, file: join(DATA, "parts", "odd_hole.step") });
 
@@ -360,6 +362,8 @@ async function main() {
     assert.ok(holes.cards > 0, `the hole part draws its cards: ${JSON.stringify(holes)}`);
     assert.ok(holes.texts.some((t) => /: not here \(.*from the other side/.test(t)), `a refused through-hole fix with its reason: ${JSON.stringify(holes)}`);
     assert.ok(holes.texts.some((t) => !t.includes("not here")), `an offered hole fix: ${JSON.stringify(holes)}`);
+    // Last, as it loads the page anew: a browser without WebGL (smoke-view.mjs).
+    const noGl = await checkNoWebGL(api, evaluate, url, until);
 
     assert.equal(errors.length, 0, `the console must stay clean:\n  ${errors.join("\n  ")}`);
     console.log(`browser: headless; ${done}; ${page.score}; ${page.setups.split(".")[0]}; view: ${page.triangles} triangles, ${selected} face(s) marked by the first finding`);
@@ -368,12 +372,13 @@ async function main() {
     console.log(`${keyed}; file name under the chooser after a drop, a choice, the example and a fix`);
     console.log(`drops (target part: findings): ${drops.join("; ")}; not-STEP drop: message; same file chosen twice: checked twice`);
     console.log(intro);
-    console.log(`browser: headless; ${bsDone}; ${bs.score}; view: ${bs.triangles} triangles`);
+    console.log(`browser: headless; ${bsDone}; ${bs.score}; view: ${bs.triangles} triangles; ${demo}`);
     console.log(`browser: headless; ${plate}; the corner card marks ${groupFaces} faces, one place ${placeFaces}`);
     console.log(`Apply fix: ${fixed} ${after.score}; download ${after.download}`);
     console.log(`envelope: 3 bars, tight axis ${env.tight.join(", ")} in the costly colour, MACH-NEAR-TRAVEL card shown; 3D Envelope box: ${env.tightLabel[0]}`);
     console.log(boxes);
     console.log(`hole fixes as text: ${holes.cards} cards, ${holes.texts.length} fix lines`);
+    console.log(noGl);
     console.log("smoke test passed");
   } finally {
     clearTimeout(watchdog);

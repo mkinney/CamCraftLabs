@@ -1,0 +1,178 @@
+//! The panel: summary and finding rows within its width, every row of a finding selects that
+//! finding's faces, the "no problems" row and a failed check, and the declarations.
+
+use machinability_plugin::panel::{STATUS_ROWS, WIDTH};
+use machinability_plugin::report::Cell;
+use moldability_plugin::report::{
+    self, CHECKED, NONE_ROW, failed_cells, is_info_row, panel_declarations, parse_row,
+};
+use moldability_plugin::{check, select_params};
+use std::collections::BTreeMap;
+
+fn part(name: &str) -> String {
+    let p = format!(
+        "{}/../../data/mold/solidcraft/{name}.step",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("{p}: {e}"))
+}
+
+/// The panel's rows of one table: row key to (id, text).
+fn table(cells: &[(String, Cell)], bind: &str) -> BTreeMap<usize, (String, String)> {
+    let mut out: BTreeMap<usize, (String, String)> = BTreeMap::new();
+    for (path, c) in cells {
+        let mut it = path.trim_start_matches('/').split('/');
+        if it.next() != Some(bind) {
+            continue;
+        }
+        let k: usize = it.next().expect("key").parse().expect("number");
+        let Cell::Text(t) = c else { panic!("{path}") };
+        match it.next() {
+            Some("id") => out.entry(k).or_default().0 = t.clone(),
+            Some("text") => out.entry(k).or_default().1 = t.clone(),
+            other => panic!("{path}: {other:?}"),
+        }
+    }
+    out
+}
+
+#[test]
+fn the_panel_shows_each_finding_in_rows_that_fit_and_select_its_faces() {
+    let bodies = ["Box".to_string()];
+    let c = check(&part("undercut"), &mold::Settings::default(), &bodies, &[]).expect("check");
+    let summary = table(&c.cells, "summary");
+    assert_eq!(summary[&0].1, CHECKED);
+    assert!(summary.values().any(|(_, t)| t.contains("injection, pp")));
+    assert!(summary.values().any(|(_, t)| t.contains("Pull +Z")));
+    let rows = table(&c.cells, "findings");
+    assert!(
+        rows.values().all(|(_, t)| t.chars().count() <= WIDTH),
+        "{rows:?}"
+    );
+    // The first row of each finding (its id has no `|<k>` after the faces) starts with its
+    // number and severity, most serious first; its later rows say where and the first fix.
+    let n = c.check.report.findings.len();
+    let heads: Vec<&String> = rows
+        .values()
+        .filter(|(id, _)| id.matches('|').count() == 1)
+        .map(|(_, t)| t)
+        .collect();
+    assert_eq!(heads.len(), n, "{heads:?}");
+    assert!(
+        heads[0].starts_with("1. Cannot be made as designed:"),
+        "{}",
+        heads[0]
+    );
+    for (k, h) in heads.iter().enumerate() {
+        assert!(h.starts_with(&format!("{}. ", k + 1)), "{h}");
+    }
+    let text: Vec<&str> = rows.values().map(|(_, t)| t.as_str()).collect();
+    assert_eq!(text.iter().filter(|t| t.starts_with("Where: ")).count(), n);
+    assert!(text.iter().any(|t| t.starts_with("Fix: ")));
+    // Every row of a finding parses and names its finding's number.
+    for (id, _) in rows.values() {
+        assert!(parse_row(id).is_ok(), "{id}");
+        assert!(!is_info_row(id));
+    }
+    // Row ids are unique, so a click names one row.
+    let mut ids: Vec<&String> = rows.values().map(|(id, _)| id).collect();
+    ids.sort();
+    ids.dedup();
+    assert_eq!(ids.len(), rows.len());
+    // The reply holds what the panel shows, whole.
+    assert_eq!(c.reply["finding_count"], n);
+    assert_eq!(c.reply["rules"]["MOLD-UNDERCUT"], 1);
+    assert_eq!(c.reply["findings"][0]["rule_id"], "MOLD-UNDERCUT");
+    assert_eq!(c.reply["findings"][0]["severity"], "will_fail");
+}
+
+#[test]
+fn a_part_with_no_problem_says_so_and_its_row_selects_nothing() {
+    let c = check(
+        &part("clean"),
+        &mold::Settings::default(),
+        &["Plate".into()],
+        &[],
+    )
+    .expect("check");
+    assert_eq!(c.reply["finding_count"], 0);
+    let rows = table(&c.cells, "findings");
+    assert!(rows.values().all(|(id, _)| id == NONE_ROW));
+    assert!(rows[&0].1.starts_with("No problems found"));
+    assert!(
+        table(&c.cells, "summary")
+            .values()
+            .any(|(_, t)| t == "No problems found.")
+    );
+    assert!(select_params(NONE_ROW, &["Plate".into()]).is_err());
+}
+
+#[test]
+fn a_row_id_names_its_finding_and_faces() {
+    assert_eq!(parse_row("3|0.4,1.7").unwrap(), vec![(0, 4), (1, 7)]);
+    assert_eq!(parse_row("3|0.4|2").unwrap(), vec![(0, 4)]);
+    assert_eq!(parse_row("3|").unwrap(), vec![]);
+    for bad in ["x", "3", "a|0.4", "3|0-4", "3|0.4|x", "3|0.4|1|2", NONE_ROW] {
+        assert!(parse_row(bad).is_err(), "{bad}");
+    }
+    let sel = select_params("2|0.4,1.7|1", &["A".into(), "B".into()]).unwrap();
+    assert_eq!(sel["items"][1]["body"], "B");
+    assert_eq!(sel["items"][1]["index"], 7);
+    let gone = select_params("2|3.1", &["A".into()]).unwrap_err();
+    assert!(gone.contains("check it again"), "{gone}");
+    let unnamed = select_params("2|", &["A".into()]).unwrap_err();
+    assert!(
+        unnamed.contains("none of this finding's faces"),
+        "{unnamed}"
+    );
+}
+
+#[test]
+fn a_failed_check_leaves_no_old_rows_and_says_what_to_do() {
+    let cells = failed_cells(
+        "The design has no body to check.",
+        "Open a design with a solid body.",
+    );
+    let status = table(&cells, "summary");
+    assert_eq!(status.len(), STATUS_ROWS);
+    assert!(status[&0].1.starts_with("Not checked"));
+    let rows = table(&cells, "findings");
+    let text: Vec<&str> = rows.values().map(|(_, t)| t.as_str()).collect();
+    assert!(text.join(" ").contains("no body to check"));
+    assert!(
+        rows.values()
+            .all(|(id, t)| id == NONE_ROW && t.chars().count() <= WIDTH)
+    );
+}
+
+#[test]
+fn the_declarations_bind_the_tables_the_cells_fill() {
+    let d = panel_declarations();
+    let p = &d["panels"][0];
+    assert_eq!(p["id"], moldability_plugin::options::PANEL);
+    assert_eq!(p["title"], "Moldability");
+    let nodes = p["layout"]["nodes"].as_array().expect("nodes");
+    let binds: Vec<&str> = nodes
+        .iter()
+        .filter_map(|n| n["widget"]["table"]["bind"].as_str())
+        .collect();
+    assert_eq!(binds, ["/summary", "/findings"]);
+    let findings = nodes
+        .iter()
+        .find(|n| n["widget"]["table"]["bind"] == "/findings")
+        .expect("findings");
+    assert_eq!(findings["widget"]["table"]["on_select"], "show");
+    let buttons: Vec<&str> = nodes
+        .iter()
+        .filter_map(|n| n["widget"]["toolbar"].as_array())
+        .flatten()
+        .filter_map(|b| b["entry"].as_str())
+        .collect();
+    assert_eq!(buttons, report::TOP_BUTTONS.map(|(e, _)| e));
+    // Every group child is a node.
+    for n in nodes {
+        for c in n["widget"]["group"].as_array().into_iter().flatten() {
+            assert!((c.as_u64().unwrap() as usize) < nodes.len());
+        }
+    }
+}

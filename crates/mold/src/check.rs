@@ -76,7 +76,7 @@ pub fn check(file: &str, brep: &Brep, s: &Settings) -> Result<Check, String> {
     let parting = s.parting_at(low);
     let field = Field::compute(&mesh, s.spacing);
     let nominal = field.nominal();
-    let held = undercut::held(&mesh, &field, s.pull, parting);
+    let held = undercut::held(brep, &mesh, &field, s.pull, parting);
     let held_faces = undercut::held_faces(brep, &field, &held);
 
     let mut hits: Vec<Hit> = Vec::new();

@@ -1,0 +1,6 @@
+{
+  "entry": "check",
+  "description": "An empty design has nothing to check, and the plugin says so.",
+  "params": {},
+  "expect": {"error": "unsupported", "message": "the design has no body to check"}
+}

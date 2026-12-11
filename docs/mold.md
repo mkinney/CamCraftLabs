@@ -28,6 +28,8 @@ The MCP tool `check_part` takes `path`, `pull` (a string or `[x, y, z]`), `parti
 
 Exit code 2 means an error (a file that cannot be read, a bad option). Findings do not change the exit code.
 
+Inside SolidCraft the same check runs as the **Moldability** plugin (CamCraftLabs#371): [moldability-plugin.md](moldability-plugin.md).
+
 ## Rules
 
 The rules, their texts, sources and limits are in `data/mold/rules.json`, the rule table of CamCraftLabs#231 (its pages re-checked from the books there). The ten rules below carry a `limits` map that the part check reads by name; the other rules of the table are not checked on a part yet. A test reads every limit key from the code, so no limit in the table is unused. The plastics' wall range and strip limit are the `wall` and `strip_undercut` values of the plastic rows of `data/mold/materials.json`.

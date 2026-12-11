@@ -23,7 +23,7 @@ const PARTS = Object.keys(JSON.parse(await readFile(join(parts, "../expected.jso
 assert.ok(PARTS.length >= 10, `expected.json names ${PARTS.length} parts`);
 
 const { load } = await import(pathToFileURL(join(dir, "glue.js")).href);
-const { featureEdges } = await import(pathToFileURL(join(dir, "edges.js")).href);
+const { featureEdges, looseEnds } = await import(pathToFileURL(join(dir, "edges.js")).href);
 const reader = await load(await readFile(join(dir, "machinability_web.wasm")));
 
 // What must be the same: each rule with its severity and count, the setups, the score, the verdict
@@ -50,6 +50,11 @@ function summary(a) {
 // face 7 makes the CLI call part of that face unreachable (see the test
 // loft_overhang_from_the_top_differs_only_by_the_coarse_stored_mesh_of_face_7 in tests/parts.rs).
 const SIX_SIDES = new Set(["loft_overhang"]);
+// The edge segments with one face that a part has today: the mesh of spline_logo's top face has
+// triangles with a repeated corner (two points of one place, for example at 20.32, -8.29, 10 on
+// the logo curve), so three triangle sides of that face are used by one triangle only. The mesher
+// (src/mesh.rs) makes these; the count is exact, so a change there shows here.
+const MESH_TIP = { spline_logo: 3 };
 
 for (const p of PARTS) {
   test(`${p}: the page gives the same findings as the command-line tool`, async () => {
@@ -67,11 +72,20 @@ for (const p of PARTS) {
     const ids = new Set(r.faces.map((f) => f.id));
     for (const m of r.analysis.marks) for (const id of m.faces) assert.ok(ids.has(id), `${p}: face ${id}`);
     // The edges the view draws (CamCraftLabs#272) are the reader's B-rep edges between two faces:
-    // one segment each on a part of planes only (straight edges), at least one each otherwise.
-    const segs = featureEdges(r.faces).length / 6;
+    // one segment each on a part of planes only (straight edges), at least one each otherwise. The
+    // part is closed, so every segment lies between two faces (two faces that cut a curved edge
+    // differently would each draw a line of their own, with one face each) and the edges are
+    // closed loops (no loose end: no boundary drawn in pieces).
+    const owners = [];
+    const edges = featureEdges(r.faces, owners);
+    const segs = edges.length / 6;
     const planes = Object.keys(r.reader.kinds).every((k) => k === "plane");
     if (planes) assert.equal(segs, r.reader.edges, `${p}: one line for each B-rep edge`);
     else assert.ok(segs >= r.reader.edges, `${p}: ${segs} segments for ${r.reader.edges} B-rep edges`);
+    const single = owners.filter((ids) => ids.length !== 2).length;
+    assert.equal(single, MESH_TIP[p] ?? 0, `${p}: ${single} of ${segs} edge segments not between two faces`);
+    const loose = looseEnds(edges);
+    assert.deepEqual(loose.slice(0, 5), [], `${p}: ${loose.length} loose edge ends`);
   });
 }
 
@@ -82,7 +96,11 @@ test("the built page has no SolidCraft design reader", async () => {
   assert.deepEqual(files.filter((f) => /machinability_sc|design\.js/.test(f)), []);
   assert.ok(files.includes("files.js"), files.join(" "));
   const app = await readFile(join(dir, "app.js"), "utf8");
-  assert.deepEqual([...app.matchAll(/fetch\("([^"]+)"/g)].map((m) => m[1]).sort(), ["example.step", "machinability_web.wasm"]);
+  // What the page asks its own site for: the module and the two example parts (CamCraftLabs#267),
+  // each a STEP file in the build.
+  const asked = [...app.matchAll(/fetch\("([^"]+)"/g)].map((m) => m[1]).sort();
+  assert.deepEqual(asked, ["example.step", "machinability_demo.step", "machinability_web.wasm"]);
+  for (const f of asked) assert.ok(files.includes(f), `${f} is in the build`);
 });
 
 // CamCraftLabs#263: the 72 sharp corners of the slot plate are one problem in 72 places; every
@@ -94,10 +112,7 @@ test("the slot plate gives one group of 72 sharp corners", async () => {
   const a = r.analysis;
   assert.equal(a.problems, "2 problems in 73 places");
   assert.match(a.summary, /^2 problems in 73 places\. Checked: /);
-  assert.deepEqual(
-    a.groups.map((g) => [g.rule_id, g.count]),
-    [["MACH-SHARP-CORNER", 72], ["MACH-THIN-WALL", 1]],
-  );
+  assert.deepEqual(a.groups.map((g) => [g.rule_id, g.count]), [["MACH-SHARP-CORNER", 72], ["MACH-THIN-WALL", 1]]);
   assert.equal(a.report.findings.length, 73);
   a.marks.forEach((m, i) => assert.ok(a.groups[m.group].findings.includes(i), `finding ${i}`));
   const corners = a.deductions.find((d) => d.rule_id === "MACH-SHARP-CORNER");
@@ -127,6 +142,24 @@ test("the example part of the page is a test part", async () => {
   assert.deepEqual(summary(r.analysis), summary(JSON.parse(out)));
   const ids = r.analysis.report.findings.map((f) => f.rule_id);
   assert.deepEqual(ids, Array(10).fill("MACH-UNDERCUT"));
+});
+
+// The demo part of CamCraftLabs#267 is the page's second example button: the bundled STEP is the
+// test part of expected.json, with the findings of the CLI and of expected.json (the six sides).
+test("the demo part of the page is the #267 test part", async () => {
+  const bundled = await readFile(join(dir, "machinability_demo.step"));
+  assert.ok(bundled.equals(await readFile(join(parts, "machinability_demo.step"))), "the bundled STEP is the test part");
+  const r = await reader.analyze("machinability_demo.step", bundled, { directions: "6" });
+  assert.equal(r.ok, true, r.error);
+  const out = execFileSync(cli, ["analyze", join(parts, "machinability_demo.brep.json"), "--format", "json", "--directions", "6"], { encoding: "utf8" });
+  assert.deepEqual(summary(r.analysis), summary(JSON.parse(out)));
+  const got = {};
+  for (const f of r.analysis.report.findings) got[f.rule_id] = (got[f.rule_id] ?? 0) + 1;
+  const expected = JSON.parse(await readFile(join(parts, "../expected.json"), "utf8")).parts.machinability_demo.rules;
+  assert.deepEqual(got, expected, "machinability_demo: the findings of expected.json");
+  // Every kind of finding the issue lists is in it.
+  for (const rule of ["MACH-SHARP-CORNER", "MACH-UNDERCUT", "MACH-DEEP-NARROW", "MACH-THIN-WALL", "MACH-THIN-CYL-WALL", "MACH-SMALL-FEATURE", "MACH-HOLE-DEEP", "MACH-HOLE-FLAT-BOTTOM", "MACH-HOLE-SIZE"])
+    assert.ok(got[rule] > 0, rule);
 });
 
 // CamCraftLabs#261: the tool direction list, its order and default, the help line, and the

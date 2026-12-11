@@ -27,7 +27,7 @@ pub mod report;
 pub mod runlog;
 pub mod saved;
 
-#[cfg(target_arch = "wasm32")]
+#[cfg(all(target_arch = "wasm32", feature = "component"))]
 mod component;
 
 use machinability::Analysis;

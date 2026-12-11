@@ -14,14 +14,25 @@ The decision and its reasons: [decisions/222-plugin-release.md](decisions/222-pl
 | `dry_run.py` | `release/solidcraft-machinability/` here | Install from URL and update from one release to the next, headless, in scratch folders |
 | `publish.py`, `repo_files.py` | `release/solidcraft-machinability/` here | One release end to end: the checks below, then (with `--go`) create or update the repository, push the tag, wait for the workflow, check the release, and run the dry run from the previous release. It can be run again after a stop |
 
-The release workflow, in order: source commit on CamCraftLabs `main` → the tag is newer than every
+The release workflow, in order: the tagged commit is on the plugin repository's own `main` (first
+step, before `source.toml` is read; GitHub runs the workflow file of the tagged commit, so a tag on a
+side branch could bring an edited workflow) → `source.toml` names `mkinney/CamCraftLabs` (any other
+repository is refused, and the checkout names CamCraftLabs itself) → source commit on CamCraftLabs
+`main` → the tag is newer than every
 published release → install SolidCraft's command line and `wasm-tools` (pinned, digests checked) →
 build the package folder → `plugin-release package` → `solidcraft-cli plugin test --require-cases`
 on the zip's own files plus the package's `tests/` (so a file the zip leaves out fails the test) →
-`unzip -t` and `solidcraft-cli plugin check` on the zip → second job, the only one with write access:
+`unzip -t` and `solidcraft-cli plugin check` on the zip → second job, the only one with write access,
+in the `release` environment:
 the tag is still newer → upload the tested zip to a **draft** release → `check-release --stage draft`
 → publish it as the latest release → `check-release --stage published`. A failing step publishes
 nothing; a draft that fails its check stays a draft, which nobody can install.
+
+The workflow's own checks cannot stop a tag whose commit carries an edited workflow; the repository
+settings do (a tag ruleset and the `release` environment's reviewer). The settings to apply are in
+[decisions/376-release-from-main.md](decisions/376-release-from-main.md).
+`release/test_release_guard.py` (CI job `release-guard`) runs the first two steps against real git
+repositories: a tag on a side branch and another source repository are refused.
 
 ## Each release: one command
 
@@ -107,8 +118,9 @@ The steps by hand, if the script cannot be used:
      --description "Machinability rating for SolidCraft (plugin releases)"
    ```
 
-2. Optional, before the tag: Actions > release > Run workflow with tag `v1.0.0` builds and tests
-   everything and publishes nothing.
+2. Optional, before the tag: Actions > release > Run workflow on branch `main` with tag `v1.0.0`
+   builds and tests everything and publishes nothing. A run on any other branch is refused
+   (CamCraftLabs#376).
 3. `git tag v1.0.0 && git push origin v1.0.0`. The workflow publishes the release when every check
    passes.
 4. Screenshots for the README: install the release in the desktop app (below), and add the ribbon
