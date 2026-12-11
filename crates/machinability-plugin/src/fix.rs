@@ -75,10 +75,14 @@ pub fn row_number(row: &str) -> Result<usize, String> {
 
 /// What a panel fix button takes for the chosen row (CamCraftLabs#309): a finding alone (or its
 /// problem with **Fix all like chosen**), every finding of a problem, or, for the sharp-corner
-/// rule's own row in `list` (the panel's list), every sharp corner.
+/// rule's own row in `list` (the panel's list), every sharp corner. A problem is taken by the
+/// finding numbers its row counts (the groups of CamCraftLabs#263, which also match severity and
+/// reason), not by `Pick::Like`, whose key is wider; `Pick::Like` is left only for a list saved
+/// without the numbers.
 pub fn row_pick(row: &str, like: bool, list: Option<&crate::list::Model>) -> Result<Pick, String> {
     use crate::list::Kind;
     let n = row_number(row)?;
+    let problem = || list.and_then(|m| crate::list::problem_numbers(m, row));
     Ok(match crate::list::kind(row) {
         Some((Kind::Finding, _)) if !like => Pick::Numbers(vec![n]),
         Some((Kind::Rule, _))
@@ -86,6 +90,7 @@ pub fn row_pick(row: &str, like: bool, list: Option<&crate::list::Model>) -> Res
         {
             Pick::All
         }
+        Some((Kind::Problem | Kind::Finding, _)) => problem().map_or(Pick::Like(n), Pick::Numbers),
         _ => Pick::Like(n),
     })
 }

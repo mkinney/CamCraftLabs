@@ -21,6 +21,11 @@ pub(super) fn show(params: &Value) -> Result<Value, PluginError> {
         .get("row")
         .and_then(Value::as_str)
         .ok_or_else(|| invalid("row", "click a finding in the panel first"))?;
+    // A row of a sentence (the clean part's "No problems found") names no faces: the click
+    // changes nothing and is not an error (review of PR #352).
+    if list::is_info_row(row) {
+        return Ok(json!({ "selected": null, "info_row": row }));
+    }
     let selected = match crate::select_params(row, &bodies()?) {
         Ok(args) => {
             let reply = run("select.set", &args)?;
@@ -37,7 +42,17 @@ pub(super) fn show(params: &Value) -> Result<Value, PluginError> {
     user_storage::set("row", &Value::String(row.into()).to_string())?;
     let now = token()?;
     let mut reply = json!({ "selected": selected });
-    if let Some(mut saved) = load(&now) {
+    let saved = match load(&now) {
+        Ok(saved) => saved,
+        // A panel file that does not read: the status says to rate again (review of PR #352).
+        Err(text) => {
+            status(&text)?;
+            ui::show_panel(PANEL, true)?;
+            reply["status"] = json!(text);
+            return Ok(reply);
+        }
+    };
+    if let Some(mut saved) = saved {
         saved.view = list::clicked(&saved.model, &saved.view, row);
         saved.chosen = Some(row.to_string());
         saved.status = list::shown_status(!selected.is_null()).to_string();
@@ -55,10 +70,16 @@ pub(super) fn show(params: &Value) -> Result<Value, PluginError> {
 /// **Show all**: every rule's findings again, after a rule row was clicked.
 pub(super) fn show_all() -> Result<Value, PluginError> {
     let now = token()?;
-    let Some(mut saved) = load(&now) else {
-        status(crate::rated::NOT_RATED_YET)?;
-        ui::show_panel(PANEL, true)?;
-        return Ok(json!({"shown": false}));
+    let mut saved = match load(&now) {
+        Ok(Some(saved)) => saved,
+        found => {
+            let text = found
+                .err()
+                .unwrap_or_else(|| crate::rated::NOT_RATED_YET.to_string());
+            status(&text)?;
+            ui::show_panel(PANEL, true)?;
+            return Ok(json!({"shown": false, "status": text}));
+        }
     };
     saved.view = list::View::default();
     keep(&now, &saved)?;
