@@ -254,6 +254,18 @@ fn find<'a>(m: &'a Model, row: &str) -> Option<(&'a Rule, Option<&'a Problem>)> 
     None
 }
 
+/// The status after a click on a row (CamCraftLabs#309: faces on the far side are hard to see).
+/// SolidCraft 0.60.2 applies only `view.fit` and `view.home` after a plugin run (its
+/// `docs/plugins.md`, "View commands"), so the plugin frames the faces and says where the
+/// see-through style is: SolidCraft's own **Visual Style** command (`view.visual_style`).
+pub fn shown_status(selected: bool) -> &'static str {
+    if selected {
+        "Selected and framed the row's faces. Hidden behind others? Set SolidCraft's Visual Style to Wireframe."
+    } else {
+        "SolidCraft found none of this row's faces; its places name them."
+    }
+}
+
 /// The rule id of the row `row` of the list.
 pub fn rule_of<'a>(m: &'a Model, row: &str) -> Option<&'a str> {
     find(m, row).map(|(r, _)| r.rule_id.as_str())

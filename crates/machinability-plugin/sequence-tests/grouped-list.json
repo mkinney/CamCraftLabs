@@ -5,7 +5,8 @@
     {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1},
      "expect": {"list": {"rule_rows": 2, "first_rule": "MACH-SHARP-CORNER", "rows": 5}}},
     {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": {"$row": {"step": 1, "rule": "MACH-SHARP-CORNER", "kind": "group"}}},
-     "expect": {"only": null, "fix_area": ["Fix chosen rounds all 72 corners like this with R1.3. Undo goes back."]}},
+     "expect": {"only": null, "fix_area": ["Fix chosen rounds all 72 corners like this with R1.3. Undo goes back."],
+                "status": "Selected and framed the row's faces. Hidden behind others? Set SolidCraft's Visual Style to Wireframe."}},
     {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": {"$row": {"step": 1, "rule": "MACH-THIN-WALL", "kind": "rule"}}},
      "expect": {"only": "MACH-THIN-WALL", "open": null, "fix_area": [
        "Thin wall or floor has no automatic fix. Suggested changes:",

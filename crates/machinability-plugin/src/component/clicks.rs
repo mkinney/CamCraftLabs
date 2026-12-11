@@ -40,12 +40,14 @@ pub(super) fn show(params: &Value) -> Result<Value, PluginError> {
     if let Some(mut saved) = load(&now) {
         saved.view = list::clicked(&saved.model, &saved.view, row);
         saved.chosen = Some(row.to_string());
+        saved.status = list::shown_status(!selected.is_null()).to_string();
         keep(&now, &saved)?;
         draw(&saved)?;
         shown(&now)?;
         reply["only"] = json!(saved.view.only);
         reply["open"] = json!(saved.view.open);
         reply["fix_area"] = json!(list::chosen(&saved.model, Some(row)));
+        reply["status"] = json!(saved.status);
     }
     Ok(reply)
 }

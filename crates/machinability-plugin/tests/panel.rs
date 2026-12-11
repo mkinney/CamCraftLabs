@@ -198,6 +198,22 @@ fn the_slot_plate_lists_rules_then_groups() {
     assert_eq!(shown[0].0, wall.id);
 }
 
+/// After a click the status says where SolidCraft's see-through style is, in the status rows.
+#[test]
+fn a_click_says_where_the_see_through_style_is() {
+    let hint = list::shown_status(true);
+    assert!(
+        hint.contains("Visual Style") && hint.contains("Wireframe"),
+        "{hint}"
+    );
+    for t in [hint, list::shown_status(false)] {
+        assert!(
+            panel::rows_of(t, STATUS_ROWS + 1).len() <= STATUS_ROWS,
+            "{t}"
+        );
+    }
+}
+
 /// The fix area follows the chosen row (CamCraftLabs#309): what Fix chosen rounds, or a rule's
 /// suggested changes when it has no automatic fix.
 #[test]
