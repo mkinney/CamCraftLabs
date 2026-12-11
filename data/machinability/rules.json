@@ -144,13 +144,15 @@
     "MACH-HOLE-FLAT-BOTTOM": {
       "severity": "note",
       "title": "Blind hole with a flat bottom",
-      "why": "A drill leaves a cone at the bottom of a blind hole. A flat bottom needs a second operation with an end mill.",
-      "source": "Machinery's Handbook (29th ed., Industrial Press, 2012): twist drill terms, teat drill for squaring the bottom of a drilled hole; Machinery's Handbook (31st ed., Industrial Press) online edition, Sharpening Twist Drills, https://online.flippingbook.com/view/954192180/1180; Harvey Performance, In The Loupe: articles on flat bottom drills (2018), https://www.harveyperformance.com/in-the-loupe/tag/flat-bottom-drills/",
+      "why": "A drill leaves a cone at the bottom of a blind hole. A flat bottom needs a second operation with an end mill, or a special drill.",
+      "source": "Machinery's Handbook (29th ed., Industrial Press, 2012): twist drill terms, teat drill for squaring the bottom of a drilled hole or for drilling the whole hole with a square bottom; Machinery's Handbook (31st ed., Industrial Press) online edition, Sharpening Twist Drills, https://online.flippingbook.com/view/954192180/1180; Harvey Performance, In The Loupe: articles on flat bottom drills (2018), https://www.harveyperformance.com/in-the-loupe/tag/flat-bottom-drills/; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), ch. 4.5 machined round holes: through holes preferred to blind holes for tool and chip clearance, the drill's exit surface square to it, standard drill sizes against special drills, blind holes without flat bottoms; Fitzpatrick, Machining and CNC Technology (3rd ed., McGraw-Hill, 2014), ch. 10 drilling: keeping a drill that breaks through off the table, by a clearance hole or by raising the work on parallels or a plywood sheet",
       "source_checked": true,
-      "pages": ["867", "point angles (printed p. 1063), read 2026-12-10", "article 10 Reasons to Use Flat Bottom Tools, read 2026-12-10"],
+      "pages": ["867", "point angles (printed p. 1063), read 2026-12-10", "article 10 Reasons to Use Flat Bottom Tools, read 2026-12-10", "4.49-4.50", "279"],
       "suggestions": [
         { "fix": "Allow a drill-point (cone) bottom on the drawing.", "trade_off": "The hole must be a little deeper for the same usable depth." },
-        { "fix": "Keep the flat bottom and add an end-mill pass.", "trade_off": "An extra tool and an extra operation." }
+        { "fix": "Keep the flat bottom and add an end-mill pass.", "trade_off": "An extra tool and an extra operation." },
+        { "fix": "Use a flat-bottom drill: one tool and one operation give the flat bottom.", "trade_off": "A special drill: it costs more than a twist drill, and it is made in fewer sizes.", "cites": ["Machinery's Handbook (29th", "Harvey Performance", "Bralla"] },
+        { "fix": "Make it a through hole, if nothing below needs the material.", "trade_off": "No bottom to clean up, and the chips clear better. But the part changes: the hole no longer seals, it shows on the back face, and the part is weaker there. The drill breaks through, so the setup needs a backing under the part or a clearance below the hole (parallels, a spoil board or a relief in the fixture).", "cites": ["Bralla", "Fitzpatrick"], "when": "through_hole" }
       ]
     },
     "MACH-HOLE-SLANTED": {

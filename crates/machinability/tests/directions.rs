@@ -181,10 +181,11 @@ fn the_cli_defaults_to_top_only() {
         String::from_utf8_lossy(&o.stdout).into_owned()
     };
     let top = out(&[]);
-    assert!(top.contains(", 1 setup: top, "), "{top}");
-    assert!(top.contains("MACH-UNDERCUT"), "{top}");
+    // The second line of the text report (CamCraftLabs#282) names the setups and their sides.
+    assert!(top.contains("\n1 setup (from top) | "), "{top}");
+    assert!(top.contains(" UNDERCUT "), "{top}");
     let four = out(&["--directions", "4axis"]);
-    assert!(four.contains(", 2 setups: top, front, "), "{four}");
+    assert!(four.contains("\n2 setups (from top, front) | "), "{four}");
 }
 
 fn mcp(arguments: Value) -> Value {

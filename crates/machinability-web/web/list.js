@@ -62,6 +62,28 @@ export function fixPicks(card, findings, same) {
   return out;
 }
 
+// Points off as a whole number when they are whole ("8", "50"), else with one decimal ("31.3"),
+// the same as the CLI (crates/machinability/src/table.rs, CamCraftLabs#282).
+export function points(p) {
+  // Rounded at the tenth first, as the CLI does, so that both show the same number.
+  const s = (Math.round(p * 10) / 10).toFixed(1);
+  if (!s.endsWith(".0")) return s;
+  return s === "-0.0" ? "0" : s.slice(0, -2);
+}
+
+// The Total row of the score table: {problems, findings, points, text}; past 100 points the score
+// stops at 0, and the text says "(capped at 100)".
+export const CAP = 100;
+export function total(deductions) {
+  const problems = deductions.reduce((n, d) => n + (d.problems ?? 0), 0);
+  const findings = deductions.reduce((n, d) => n + d.count, 0);
+  const sum = deductions.reduce((n, d) => n + d.points, 0);
+  return { problems, findings, points: sum, text: sum > CAP ? `${points(sum)} (capped at ${CAP})` : points(sum) };
+}
+
+// The index of the first card of a rule (the score table links to it), or -1.
+export const firstCard = (cards, rule) => cards.findIndex((c) => c.first.rule_id === rule);
+
 // The hole and radius fixes of a card (CamCraftLabs#312), as text lines: the page does not change
 // holes or radii in a STEP file, so it says what each fix of the SolidCraft plugin would do on the
 // card's first finding, or why it cannot. `offers` is the answer's `fixes` ({finding (from 1),

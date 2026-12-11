@@ -12,6 +12,7 @@ import { directionsValue } from "./directions.js";
 import { createFindings } from "./findings.js";
 import { fixPicks, fixTexts } from "./list.js";
 import { createPicker } from "./machines.js";
+import { showTable } from "./scoretable.js";
 import { createView } from "./view.js";
 import { createViewBar } from "./viewbar.js";
 
@@ -123,20 +124,13 @@ function showResult(r, opts) {
     `Part size ${a.bbox_size.map((x) => x.toFixed(1)).join(" x ")} mm. ` +
     `Read ${r.reader.faces} faces (${Object.entries(r.reader.kinds).map(([k, n]) => `${n} ${k}`).join(", ")}).` +
     (r.reader.mm_per_unit !== 1 ? ` The file is in ${r.reader.mm_per_unit === 25.4 ? "inches" : "metres"}; shown in mm.` : "");
-  const body = $("deductions").tBodies[0];
-  body.replaceChildren();
-  for (const d of a.deductions) {
-    const tr = el("tr");
-    tr.append(el("td", "", d.rule_id), el("td", "", String(d.problems)), el("td", "", String(d.count)), el("td", "", d.points.toFixed(1)));
-    body.append(tr);
-  }
-  $("deductions").hidden = a.deductions.length === 0;
   drawEnvelope($("envelope"), a.envelope ?? null);
   $("workspace").hidden = false;
   view?.setPart(r.faces);
   view?.setBoxes({ envelope: opts.travel ?? null, stock: opts.stock ?? null, near: nearAxes(a.envelope) });
   fixes = r.fixes ?? [];
   list.show(a.report.findings, a.marks, r.cards ?? [], noFindings(a.summary));
+  showTable($("deductions"), a.deductions, (rule) => list.chooseRule(rule));
   $("fix").hidden = !a.report.findings.some((f) => f.rule_id === FIX_RULE);
   $("fix-radius").placeholder = `${(RADIUS_FACTOR * Number($("radius").value)).toFixed(2)} (default)`;
 }
@@ -267,18 +261,17 @@ async function useFile(file, how) {
 
 async function start() {
   try {
-    view = createView($("view"), {
-      labels: $("box-labels"),
-      toolbar: $("view-buttons"),
-      envelope: $("show-envelope"),
-      stock: $("show-stock"),
-    });
+    view = createView($("view"), { labels: $("box-labels"), toolbar: $("view-buttons"), envelope: $("show-envelope"), stock: $("show-stock") });
   } catch {
     view = null;
   }
-  // Without WebGL the list and its filters still work; only the view and its buttons are gone.
+  // Without WebGL the list and its filters still work; only the view, its buttons and the key
+  // that tells how to use them are gone.
   if (view) createViewBar($("viewbar"), view);
-  else $("stage").hidden = true;
+  else {
+    $("stage").hidden = true;
+    $("view-key").hidden = true;
+  }
   list = createFindings({ list: $("findings"), legend: $("legend"), all: $("all"), clear: $("clear"), pane: $("pane-top") }, view, fixButtons);
   try {
     // "no-cache": the browser asks the server each time (an unchanged module answers 304), so a
