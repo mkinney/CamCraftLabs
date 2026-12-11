@@ -37,9 +37,9 @@ The entries, by id, with the name SolidCraft shows on their buttons, menu rows a
 | `fix-row` | Fix this corner | Panel only: rounds the corner of the chosen row |
 | `fix-like` | Fix all like this | Panel only: rounds every corner like the chosen row |
 | `fix-all` | Fix all sharp corners | Panel only: rounds every sharp inside corner |
-| `changed` | Is the machinability rating current? | Runs by itself after a design change and marks the rating out of date (a listener: no button, no menu row) |
+| `changed` | Is the machinability rating current? | Runs by itself after a design change and marks the rating out of date (a listener: no ribbon button; its Plugins menu row runs the same check) |
 
-SolidCraft keeps the panel-only entries out of the Plugins menu; they stay commands for the panel, scripts and agents.
+SolidCraft keeps the panel-only entries out of the Plugins menu; they stay commands for the panel, scripts and agents. Every other entry has a Plugins menu row, `changed` too: `"model_group": false` only keeps its button out of the Model tab's Plugins group (SolidCraft 0.60.2 `docs/plugins.md`, "Menu and ribbon entries").
 
 ## Use
 
