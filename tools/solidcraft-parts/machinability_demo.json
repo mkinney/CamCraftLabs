@@ -1,0 +1,22 @@
+{
+  "note": "CamCraftLabs#267 demo part 'machinability_demo' (120x80x40, 17 features, every kind of finding), written as solid.* commands from the timeline in the issue (a centred box there is a box whose corner here is its centre minus half its size). The plugin's memory case of CamCraftLabs#315 rates it. Made with SolidCraft headless.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 120, "width": 80, "height": 30, "corner": [-60, -40, 0], "name": "Demo" } },
+    { "command": "solid.cylinder", "params": { "diameter": 12, "height": 34, "base": [50, 30, -2], "operation": "cut", "name": "Hole 12 through (ok)" } },
+    { "command": "solid.cylinder", "params": { "diameter": 12, "height": 34, "base": [-50, 30, -2], "operation": "cut", "name": "Hole 12 through 2" } },
+    { "command": "solid.cylinder", "params": { "diameter": 12, "height": 34, "base": [50, -30, -2], "operation": "cut", "name": "Hole 12 through 3" } },
+    { "command": "solid.cylinder", "params": { "diameter": 12, "height": 34, "base": [-50, -30, -2], "operation": "cut", "name": "Hole 12 through 4" } },
+    { "command": "solid.box", "params": { "length": 30, "width": 20, "height": 6, "corner": [-45, -10, 24], "operation": "cut", "name": "Pocket rounded (ok)" } },
+    { "command": "solid.box", "params": { "length": 20, "width": 16, "height": 5, "corner": [5, 12, 25], "operation": "cut", "name": "Pocket sharp corners" } },
+    { "command": "solid.box", "params": { "length": 30, "width": 6, "height": 10, "corner": [0, -23, 20], "operation": "cut", "name": "T-slot neck" } },
+    { "command": "solid.box", "params": { "length": 30, "width": 14, "height": 4, "corner": [0, -27, 16], "operation": "cut", "name": "T-slot undercut" } },
+    { "command": "solid.box", "params": { "length": 3, "width": 20, "height": 16, "corner": [40.5, -10, 14], "operation": "cut", "name": "Deep narrow slot" } },
+    { "command": "solid.cylinder", "params": { "diameter": 3, "height": 15, "base": [-30, 25, 15], "operation": "cut", "name": "Deep hole 3x15" } },
+    { "command": "solid.cylinder", "params": { "diameter": 5.13, "height": 5, "base": [-50, 0, 25], "operation": "cut", "name": "Odd size hole 5.13" } },
+    { "command": "solid.box", "params": { "length": 20, "width": 10, "height": 10, "corner": [-40, -39.4, 20], "operation": "cut", "name": "Pocket thin wall 0.6" } },
+    { "command": "solid.box", "params": { "length": 15, "width": 1.2, "height": 2, "corner": [-37.5, -15.6, 28], "operation": "cut", "name": "Slot 1.2 narrower than tool" } },
+    { "command": "solid.cylinder", "params": { "diameter": 12, "height": 10, "base": [-5, 25, 30], "operation": "join", "name": "Tube boss" } },
+    { "command": "solid.cylinder", "params": { "diameter": 11, "height": 10, "base": [-5, 25, 30.5], "operation": "cut", "name": "Tube bore wall 0.5" } },
+    { "command": "solid.fillet", "params": { "edges": [[-45, 10, 27], [-45, -10, 27], [-15, 10, 27], [-15, -10, 27]], "radius": 4 } }
+  ]
+}

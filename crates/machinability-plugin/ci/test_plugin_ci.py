@@ -1,4 +1,4 @@
-"""Tests of plugin_ci.py and stub_adapters.py (CamCraftLabs#220).
+"""Tests of plugin_ci.py, plugin_sequences.py and stub_adapters.py (CamCraftLabs#220).
 Run: python3 -I -m unittest discover -s crates/machinability-plugin/ci -p 'test_*.py'
 """
 import importlib.util
@@ -19,6 +19,7 @@ def load(name, path):
 
 
 ci = load("plugin_ci", os.path.join(HERE, "plugin_ci.py"))
+seq = load("plugin_sequences", os.path.join(HERE, "plugin_sequences.py"))
 stubs = load("stub_adapters", os.path.join(HERE, "..", "stub_adapters.py"))
 
 ANALYSIS = {
@@ -69,6 +70,47 @@ class Cases(unittest.TestCase):
         bad = dict(want, rules={"MACH-HOLE-DEEP": 1}, setups=2, score=[90, 100])
         fails = ci.check_expected("p", s, bad)
         self.assertEqual(len(fails), 3, fails)
+
+
+class Memory(unittest.TestCase):
+    """CamCraftLabs#315: the memory parts are rated, and each rating keeps half the limit free."""
+
+    def test_a_memory_case_rates_its_design_with_the_six_sides(self):
+        c = ci.memory_case("many_faces")
+        self.assertEqual((c["entry"], c["design"]), ("rate", "part-many_faces.sc"))
+        self.assertEqual(c["params"], {"directions": "6"})
+        self.assertEqual(ci.MEMORY_PARTS, ["machinability_demo", "many_faces"])
+        here = os.path.join(HERE, "..", "..", "..", "tools", "solidcraft-parts")
+        for name in ci.MEMORY_PARTS:
+            with open(os.path.join(here, f"{name}.json"), encoding="utf-8") as f:
+                self.assertTrue(json.load(f)["commands"], name)
+
+    def test_the_usage_lines_of_plugin_test_are_read_per_case(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "memory-many_faces.log"), "w") as f:
+                f.write('x\nmachinability: 512 faces, usage {"memory_bytes":104857600,"memory_limit_bytes":536870912}\n')
+            with open(os.path.join(d, "rate-clean.log"), "w") as f:
+                f.write('machinability: 16 faces, usage {"memory_bytes":18808832,"memory_limit_bytes":536870912}\n')
+            with open(os.path.join(d, "notes.txt"), "w") as f:
+                f.write('machinability: 1 faces, usage {"memory_bytes":1}\n')
+            found = sorted(ci.usages(d))
+        self.assertEqual(found, [("memory-many_faces", 512, 104857600), ("rate-clean", 16, 18808832)])
+
+    def test_a_peak_over_half_the_limit_or_a_missing_part_fails(self):
+        ok = [("memory-machinability_demo", 40, 60 << 20), ("memory-many_faces", 520, 200 << 20)]
+        self.assertEqual(ci.check_usage(ok, 512), [])
+        fails = ci.check_usage(ok, 256)
+        self.assertEqual(len(fails), 1, fails)
+        self.assertIn("memory-many_faces", fails[0])
+        fails = ci.check_usage(ok[:1], 512)
+        self.assertEqual(fails, ["memory-many_faces: no rating logged its memory"])
+
+    def test_the_install_review_must_ask_for_the_memory(self):
+        review = {"limits": {"fuel": 1, "memory_mib": 512}, "host_limits": {"memory_mib": 128}}
+        self.assertEqual(ci.memory_review(review, 512), [])
+        self.assertTrue(ci.memory_review({"limits": {"memory_mib": 128}}, 512))
+        self.assertTrue(ci.memory_review({"limits": {"memory_mib": 512}, "host_limits": {"memory_mib": 1024}}, 512))
+        self.assertTrue(ci.memory_review({}, 512))
 
 
 class Approve(unittest.TestCase):
@@ -122,6 +164,68 @@ class Contains(unittest.TestCase):
             ci.flags(["--a", "1"], ["--a", "--b"])
         with self.assertRaises(SystemExit):
             ci.flags(["--c", "1"], ["--a"])
+
+
+RATE = {"result": {"findings": [{"rule_id": "MACH-THIN-WALL", "row": "1|0.4"},
+                                 {"rule_id": "MACH-SHARP-CORNER", "row": "2|0.10,0.11"}]}}
+
+
+class Sequences(unittest.TestCase):
+    def test_a_row_reference_names_the_first_finding_of_the_rule(self):
+        ref = {"$row": {"step": 1, "rule": "MACH-SHARP-CORNER"}}
+        params = {"panel": "machinability", "event": "press", "row": ref}
+        self.assertEqual(seq.resolve(params, [RATE])["row"], "2|0.10,0.11")
+        self.assertEqual(seq.resolve({"row": {"$row": {"step": 1}}}, [RATE])["row"], "1|0.4")
+        # Not run yet: the step cannot be written.
+        self.assertIsNone(seq.resolve(params, []))
+        self.assertIsNone(seq.resolve([params], []))
+        # Plain values, a JSON null among them, stay as they are.
+        self.assertEqual(seq.resolve({"a": None, "b": [1, None]}, []), {"a": None, "b": [1, None]})
+        with self.assertRaises(ValueError):
+            seq.row_of({"step": 1, "rule": "MACH-HOLE-DEEP"}, [RATE])
+
+    def test_a_row_reference_near_a_point_names_that_corner_also_in_a_fix_reply(self):
+        corners = {"findings": [
+            {"rule_id": "MACH-SHARP-CORNER", "row": "1|0.1", "at": [-52, -19, 2]},
+            {"rule_id": "MACH-SHARP-CORNER", "row": "2|0.2", "at": [-48, -31, 2]},
+            {"rule_id": "MACH-THIN-WALL", "row": "3|0.3", "at": [-48, -31, 2]}]}
+        ref = {"step": 1, "rule": "MACH-SHARP-CORNER", "near": [-48, -31, 2]}
+        self.assertEqual(seq.row_of(ref, [{"result": corners}]), "2|0.2")
+        fixed = {"result": {"applied": True, "rating": corners}}
+        self.assertEqual(seq.row_of(dict(ref, **{"in": "rating"}), [fixed]), "2|0.2")
+        # No corner at that point (one already rounded): an error, not another corner.
+        with self.assertRaises(ValueError):
+            seq.row_of(dict(ref, near=[0, 0, 2]), [{"result": corners}])
+
+    def test_a_step_counts_the_fillets_of_the_timeline(self):
+        tl = {"timeline": [{"type": "sketch"}, {"type": "extrude"}, {"type": "fillet"}, {"type": "Fillet"}]}
+        self.assertEqual(seq.fillets(tl), 2)
+        self.assertEqual(seq.fillets({}), 0)
+        steps = [{"command": "document.inspect", "fillets": 2}]
+        self.assertEqual(seq.check_steps(steps, [tl], None), [])
+        self.assertEqual(len(seq.check_steps([{"command": "document.inspect", "fillets": 1}], [tl], None)), 1)
+
+    def test_the_script_runs_entries_through_plugin_run_and_commands_as_they_are(self):
+        s = seq.script([{"entry": "rate", "params": {"directions": "6"}},
+                       {"command": "edit.undo"}], "/p/machinability", "HASH")
+        self.assertEqual(s["commands"][0], {"command": "plugin.run", "params": {
+            "path": "/p/machinability", "approval": "HASH", "entry": "rate",
+            "params": {"directions": "6"}}})
+        self.assertEqual(s["commands"][1], {"command": "edit.undo", "params": {}})
+
+    def test_each_step_is_checked_and_only_the_last_may_fail(self):
+        steps = [{"entry": "fix-like", "expect": {"corners": 71}},
+                 {"command": "inspect.measure", "expect": {"total": {"volume_mm3": 35048.451}}}]
+        good = [{"result": {"corners": 71}}, {"total": {"volume_mm3": 35048.451}}]
+        self.assertEqual(seq.check_steps(steps, good, None), [])
+        bad = [{"result": {"corners": 1}}, {"total": {"volume_mm3": 34944}}]
+        self.assertEqual(len(seq.check_steps(steps, bad, None)), 2)
+        self.assertTrue(seq.check_steps(steps, good[:1], "stopped"))
+        refused = steps[:1] + [{"entry": "fix-like", "expect_error": "has changed"}]
+        self.assertEqual(seq.check_steps(refused, good[:1], "invalid_input: the design has changed"), [])
+        self.assertTrue(seq.check_steps(refused, good, None))
+        early = [{"entry": "fix-like", "expect_error": "x"}, steps[1]]
+        self.assertTrue(seq.check_steps(early, [], "x"))
 
 
 def leb(n):
