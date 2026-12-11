@@ -61,6 +61,15 @@ export function problems(facts, commit) {
   return bad;
 }
 
+// What the "after" run says about the cache path: it is tested only when the browser held an older
+// build before the deploy. Not a failure (a re-run of the same commit is fine), but the log says so.
+// Exported for live-test.test.mjs.
+export function cacheNote(beforeCommit, commit) {
+  if (!beforeCommit) return "no older build cached: cache path not exercised";
+  if (beforeCommit === commit) return "the browser already had this build: cache path not exercised";
+  return "an older build was cached: the cache path is exercised";
+}
+
 async function run(a) {
   const browser = await launch(findChrome(a.chrome), a.profile);
   const { ws, api } = await connect(browser);
@@ -103,7 +112,7 @@ async function run(a) {
       return [];
     }
     const before = JSON.parse(await readFile(note, "utf8").catch(() => "{}"));
-    console.log(`before the deploy this browser had build ${before.commit ?? "(none)"}; now ${facts.commit}, with a normal load`);
+    console.log(`before the deploy this browser had build ${before.commit ?? "(none)"}; now ${facts.commit}, with a normal load (${cacheNote(before.commit, a.commit)})`);
     const bad = problems(facts, a.commit);
     // The toggle against the system setting, so each button must change the colours itself.
     const system = (scheme) => api.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });

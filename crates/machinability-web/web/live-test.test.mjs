@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { problems, VERSIONED } from "./live-test.mjs";
+import { cacheNote, problems, VERSIONED } from "./live-test.mjs";
 
 const SHA = "bc3a6e4f66738bc2a3ae8e10ad9f31da09a1f8e8";
 const good = { commit: SHA, links: ["style.css?v=0123456789ab", "theme.js?v=abcdef012345", "app.js?v=00ff00ff00ff"] };
@@ -34,6 +34,13 @@ test("the version form is the one versions.py writes (12 hex digits)", () => {
   assert.ok(VERSIONED.test("a.js?v=0123456789ab"));
   assert.ok(!VERSIONED.test("a.js?v=0123456789abc"));
   assert.ok(!VERSIONED.test("a.js?v=0123456789AB"));
+});
+
+test("the log says when the cache path was not exercised", () => {
+  assert.match(cacheNote(null, SHA), /no older build cached: cache path not exercised/);
+  assert.match(cacheNote(undefined, SHA), /not exercised/);
+  assert.match(cacheNote(SHA, SHA), /already had this build: cache path not exercised/);
+  assert.match(cacheNote("2ae69cb2aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", SHA), /cache path is exercised/);
 });
 
 test("bad arguments stop the run before a browser starts", () => {
