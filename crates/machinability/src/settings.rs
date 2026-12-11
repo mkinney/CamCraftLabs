@@ -74,6 +74,20 @@ pub fn length(what: &str, x: f64) -> Result<f64, String> {
     }
 }
 
+/// A box size X, Y, Z in mm (the stock or the machine travel): each a finite number above 0 and
+/// at most 100 m. A zero or negative travel would make MACH-NEAR-TRAVEL divide by it (#278).
+pub fn size(what: &str, v: V) -> Result<V, String> {
+    if v.iter()
+        .all(|x| x.is_finite() && *x > 0.0 && *x <= 100_000.0)
+    {
+        Ok(v)
+    } else {
+        Err(format!(
+            "{what}: give X, Y and Z above 0 and at most 100000 mm"
+        ))
+    }
+}
+
 /// One tapped thread: its designation (`M6x1`, `1/4-20 UNC`, `1/8-27 NPT`, `M8x1 LH`), the
 /// thread depth in mm and, for a blind hole, the depth of the drilled hole in mm.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

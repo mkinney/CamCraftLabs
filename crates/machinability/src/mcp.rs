@@ -196,8 +196,13 @@ pub fn settings_from(args: &Value) -> Result<Settings, String> {
         }
         s.tool_min_radius = r;
     }
-    s.stock = triple(args, "stock")?;
-    s.travel = triple(args, "travel")?;
+    let size = |name| {
+        triple(args, name)?
+            .map(|v| crate::settings::size(name, v))
+            .transpose()
+    };
+    s.stock = size("stock")?;
+    s.travel = size("travel")?;
     for name in ["workholding_height", "tool_length"] {
         let Some(v) = args.get(name).filter(|x| !x.is_null()) else {
             continue;
