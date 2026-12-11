@@ -163,6 +163,23 @@ fn an_exit_on_another_feature_or_a_slant_leaves_the_through_hole_out() {
 }
 
 #[test]
+fn an_outside_exit_face_not_square_to_the_axis_leaves_the_through_hole_out() {
+    // Only the squareness check differs: the exit face stays a stock face (normal along X, its
+    // origin on the box's +X side), but it is no longer square to the hole's Z axis.
+    let mut b = deep_hole();
+    let (g, floor) = hole_and_floor(&b);
+    let e = exit(&b, &Mesh::from_brep(&b), &g, floor).unwrap_or_else(|| panic!("no exit"));
+    let hi_x = b.bbox().1[0];
+    let f = &mut b.faces[e.face];
+    f.normal = [1.0, 0.0, 0.0];
+    if let Some(o) = f.origin.as_mut() {
+        o[0] = hi_x;
+    }
+    assert!(b.is_stock_face(&b.faces[e.face]), "still a stock face");
+    assert_eq!(exit(&b, &Mesh::from_brep(&b), &g, floor), None);
+}
+
+#[test]
 fn no_face_below_means_no_exit() {
     let mut b = deep_hole();
     let (g, floor) = hole_and_floor(&b);
