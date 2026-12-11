@@ -69,6 +69,12 @@ PARTS = (
         "A raised logo whose outline is a fit-point spline: freeform (B-spline) walls, with nothing to flag.",
     ),
     (
+        "edge_round",
+        "A stepped block with outside rounds and a chamfer on its top edges: the 1/8 in round is a note "
+        "(a stock corner-rounding end mill, one pass per edge), the R7 round is costly (3D finishing "
+        "with many passes) and the 45 degree chamfer is a note (a chamfer mill).",
+    ),
+    (
         "machinability_demo",
         "The demo part of CamCraftLabs#267: one 120 x 80 x 40 block with every kind of finding - a sharp pocket, "
         "a closed T-slot, a deep narrow slot, deep and odd-size holes, a 0.6 mm wall, a 1.2 mm slot and a 0.5 mm "
