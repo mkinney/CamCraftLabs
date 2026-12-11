@@ -8,7 +8,8 @@ use crate::near::{self, Envelope};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
 use crate::{
-    angles, corners, holes, material, small, stock, summary, threads, tubes, walls, workhold,
+    angles, corners, finish, holes, material, small, stock, summary, threads, tubes, walls,
+    workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;
@@ -113,6 +114,13 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     for t in &s.threads {
         hits.extend(threads::check(&rules, t, &mat, middle)?);
     }
+    hits.extend(finish::check(
+        &rules,
+        brep,
+        s.finish_ra,
+        (&mat_id, &mat),
+        middle,
+    )?);
     let factor = material::factor(&mat, rules.weights.material_floor);
     hits.extend(material::check(&rules, &mat_id, &mat, factor, middle));
     for h in &mut hits {

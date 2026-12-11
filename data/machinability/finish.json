@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "note": "Required surface finish of the machinability tool (CamCraftLabs#292; docs/decisions/292-surface-finish.md). ra: Ra in one line. grades: the Ra choices of the setting (page, --finish, MCP finish), each in micrometres and microinches with what the surface is like and where it is used, in our own words from the sources in grades_source. bands: the extra work for a finish finer than below_um (the finest band that applies is used; Ra 3.2 and rougher has none). processes: the second processes after milling for the finest band, with the face kinds they fit (bore, flat, 3d) and the finest Ra in µm each reaches in normal practice, by material id or by material group of materials.json; a material in neither is left out with not_for as the reason. Books: Machinery's Handbook (29th ed., Industrial Press, 2012); Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999); Fitzpatrick, Machining and CNC Technology (3rd ed., McGraw-Hill, 2014); Sandvik Coromant, Modern Metal Cutting: A Practical Handbook (1994). Pages are the printed pages.",
+  "ra": "Ra is the average height of the surface's peaks and valleys above and below its centre line, in micrometres (µm) or microinches (µin; 1 µin = 0.0254 µm); smaller is smoother. A finish callout is a maximum: any smoother surface is accepted.",
+  "ra_source": "Machinery's Handbook 29th ed. pp. 737, 746; Fitzpatrick 3rd ed. pp. 206, 210",
+  "grades": [
+    { "ra_um": 6.3, "ra_uin": 250, "like": "rough cut: tool marks easy to see and to feel", "use": "clearance faces that touch nothing, chased threads" },
+    { "ra_um": 3.2, "ra_uin": 125, "like": "standard machined finish (drilled, turned, milled): marks visible, fairly rough to the touch, a fingernail drawn across it leaves a trail", "use": "the usual drawing default; most machined faces: brackets, pads, bases, housing fits, faces for soft gaskets" },
+    { "ra_um": 1.6, "ra_uin": 63, "like": "better machined finish: faint marks, made like the standard one with one extra cut", "use": "gasket faces, datum faces for tolerances under 0.025 mm, keys and keyways, cams" },
+    { "ra_um": 0.8, "ra_uin": 32, "like": "quality finish: marks barely visible, the smoothest finish a fingernail still catches on", "use": "slideways, general journal bearings, push fits, sliding faces of mating parts" },
+    { "ra_um": 0.4, "ra_uin": 16, "like": "precision finish: smooth to a fingernail, made with abrasive work after machining", "use": "pistons, bores for O-rings, precision journal bearings, hydraulic cylinder walls, plastic mould faces" },
+    { "ra_um": 0.2, "ra_uin": 8, "like": "high-precision finish: very smooth, needs a second abrasive process; it may look shiny, but shine is not a measure of Ra", "use": "crankpins, valve seats, seats of rolling bearings, rolled threads" }
+  ],
+  "grades_source": "Fitzpatrick, Machining and CNC Technology (3rd ed., McGraw-Hill, 2014), p. 210 (standard finishes and how each is made); Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), Table 1.4.2, p. 1.28 (normal maximum roughness of common machined parts); Machinery's Handbook (29th ed., Industrial Press, 2012), p. 743 (a drawing note that makes 3.2 the default of all surfaces)",
+  "bands": [
+    {
+      "below_um": 3.2,
+      "severity": "note",
+      "work": "Plan a finishing pass after roughing: a light last cut with a sharp tool, a higher speed and a slower feed (63 µin takes one extra cut). On face-milled flats a wiper insert helps: its long flat land, set just below the other inserts, smooths the feed marks; it works best in short-chipping materials and not always in steel. A 63 µin face costs about 440 % of a rough-machined one, against 200 % for 125 µin.",
+      "source": "Fitzpatrick 3rd ed. pp. 208, 210; Sandvik Coromant, Modern Metal Cutting pp. X-51, X-54; Bralla 2nd ed. p. 1.18"
+    },
+    {
+      "below_um": 1.6,
+      "severity": "costly",
+      "work": "Beyond the finishing pass: roughing and then two finishing cuts, slower feeds, sharp tools and a rigid setup (vibration, a long spindle or tool overhang and a worn machine spoil the surface). A 32 µin face costs about 720 % of a rough-machined one.",
+      "source": "Fitzpatrick 3rd ed. p. 210; Sandvik Coromant, Modern Metal Cutting p. X-58; Bralla 2nd ed. p. 1.18"
+    },
+    {
+      "below_um": 0.8,
+      "severity": "costly",
+      "second_process": true,
+      "work": "Milling's usual range ends at Ra 0.8 µm; finer is reached only in less frequent cases. A finer face needs abrasive or rolling work after milling, and costs about 1400 % (16 µin) to 2400 % (8 µin) of a rough-machined one.",
+      "source": "Machinery's Handbook 29th ed. p. 739; Fitzpatrick 3rd ed. p. 210; Bralla 2nd ed. p. 1.18"
+    }
+  ],
+  "processes": [
+    {
+      "name": "roller burnishing",
+      "kinds": ["bore", "flat"],
+      "reaches": { "P": 0.2, "M": 0.2, "N": 0.2, "K": 0.46 },
+      "does": "hardened rolls press the peaks into the valleys and work-harden the face without removing metal, in one pass; it does bores, outside diameters and flat seats with a burnishing head, not complicated shapes. A ductile metal (over 18 % elongation, under Rc 32) reaches about 8 µin; a low-ductility one such as grey cast iron 18 to 24 µin",
+      "not_for": "it needs a ductile or malleable metal, and its list of materials (wrought steel to Rc 45, cast iron, stainless steel, aluminium, copper, brass, magnesium) has no titanium, nickel alloy, plastic or wood",
+      "source": "Bralla 2nd ed. pp. 4.199-4.200, 4.203, 4.205"
+    },
+    {
+      "name": "honing",
+      "kinds": ["bore"],
+      "reaches": { "P": 0.1, "M": 0.1, "K": 0.1, "N": 0.1, "plastic": 0.1 },
+      "does": "abrasive stones stroked and turned in the bore; 0.25 to 0.4 µm (10 to 15 µin) is easy to hold, finer in hardened steel; its usual range is 0.8 to 0.1 µm",
+      "not_for": "its list of honed materials (steel, cast iron, aluminium, bronze, stainless steel, plastics) has no titanium, nickel alloy or wood",
+      "source": "Bralla 2nd ed. pp. 4.187, 4.189-4.190; Machinery's Handbook 29th ed. p. 739"
+    },
+    {
+      "name": "surface grinding",
+      "kinds": ["flat"],
+      "reaches": { "P": 0.2, "M": 0.2, "K": 0.2, "brass-c360": 0.2, "plastic": 0.2 },
+      "does": "a horizontal-spindle grinder gives 0.5 µm (20 µin) and finer in production and 0.2 µm (8 µin) on short runs; its usual range is 1.6 to 0.1 µm",
+      "not_for": "very soft metals such as aluminium and copper clog the wheel and give a poorer finish, and titanium, nickel alloys and wood are not among the ground materials named (mostly ferrous metals, also brass and plastics)",
+      "source": "Bralla 2nd ed. pp. 4.174, 4.177, 4.182; Machinery's Handbook 29th ed. p. 739"
+    },
+    {
+      "name": "lapping",
+      "kinds": ["flat"],
+      "reaches": { "P": 0.1, "M": 0.1, "K": 0.1 },
+      "does": "a loose abrasive between the face and a flat lap; 0.1 to 0.4 µm (4 to 16 µin) normally and down to 0.025 µm with care, for flat faces of a few to about 80 square centimetres",
+      "not_for": "soft materials lap less well, because the abrasive embeds in them",
+      "source": "Bralla 2nd ed. pp. 4.193-4.195"
+    },
+    {
+      "name": "polishing (final abrasive work)",
+      "kinds": ["3d"],
+      "reaches": { "P": 0.1, "M": 0.1 },
+      "does": "after a fine finishing cut with a ball-nose cutter, hand or machine polishing, as a steel plastic-mould surface gets; its usual range is 0.4 to 0.1 µm",
+      "not_for": "the sources name it for steel mould surfaces only",
+      "source": "Fitzpatrick 3rd ed. p. 210; Machinery's Handbook 29th ed. p. 739; Sandvik Coromant, Modern Metal Cutting p. X-59"
+    }
+  ]
+}

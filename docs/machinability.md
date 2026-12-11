@@ -11,6 +11,8 @@ target/release/machinability analyze part.step                   # text; --forma
 target/release/machinability analyze part.step --directions 4axis --tool-min-radius 3 --stock 80,60,30 --travel 300,200,200
 target/release/machinability analyze part.step --travel 300,200,250 --workholding-height 60 --tool-length 90   # Z room for MACH-NEAR-TRAVEL
 target/release/machinability analyze part.step --material stainless-304 --thread M6x1:12:16 --thread "1/4-20 UNC:10"
+target/release/machinability analyze part.step --finish 0.8                   # required finish Ra in µm (or 32uin); default standard, 3.2
+target/release/machinability finishes                            # what each Ra choice means, with µin and sources
 target/release/machinability analyze part.solidcraft             # a SolidCraft design, through SolidCraft headless
 target/release/machinability render part.step --view iso-back > part.svg   # picture with the findings marked
 target/release/machinability render part.step --page > part.html           # whole page: score, two pictures, findings
@@ -27,7 +29,7 @@ A SolidCraft design (`.solidcraft` or `.sc`) is read through SolidCraft headless
 
 Each finding is shown the same way in `--format markdown`, the `render --page` file and the browser page: the rule's title in bold, then the bold labels **Where**, **Measured** and **Why it matters** with plain text after them, then **Fix** as a list with each trade-off in a lighter line under its fix, and the **Sources (n)** last, one per line, each web address a link (a new tab, `rel="noopener"`); a book stays plain text with its edition and pages. On the pages the sources sit in their own small box, closed until opened. Each card has two pictures: a close-up of this part (the renderer above, turned to the side that shows most of the finding's faces, zoomed to them, the faces drawn in the severity colour on top of the grey part; a finding that marks no face shows the whole part), and the sketch of its rule, `data/machinability/pictures/<rule id>.svg`. The sketches are our own drawings, made from scratch; none is copied from a book, web page or vendor. A test keeps one sketch for every rule id and checks that each is a small SVG with nothing that runs or loads. In the browser page, clicking the close-up selects the finding in the 3D view; the pictures are `data:` images, so the page still asks nothing of any other site. Decision: [decisions/269-finding-cards.md](decisions/269-finding-cards.md).
 
-MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?, machine?, workholding_height?, tool_length?, material?, threads?)` returns: `score`, `verdict`, `setups`, `setup_directions` (the sides in plain words: `top`, `front`, `top-front` ...), `setups_text` (the score line's text, for example `2 setups: top, bottom`), `checks` (the titles of the rules that ran), `summary` (the plain summary that the page, the CLI text and markdown show when there are no findings, for example `No problems found: all faces reachable in 1 setup (top). Checked: ... Not checked: see the notes below.`; with findings it starts with the problems: `2 problems in 73 places. Checked: ...`), `problems` (the problems and their places, for example `2 problems in 73 places`, or `no findings`), `deductions`, `report` (the findings), `marks` (the faces, the point and the `group` of each finding, in the same order, for a picture), `groups` and `envelope` (the part in the travel, when a travel or machine is given).
+MCP tool `analyze_part(path, directions?, tool_min_radius?, stock?, travel?, machine?, workholding_height?, tool_length?, material?, threads?, finish?)` returns (`finish`: `"standard"`, an Ra in µm as a number or string, or `"63uin"`; its description lists each Ra choice in plain words): `score`, `verdict`, `setups`, `setup_directions` (the sides in plain words: `top`, `front`, `top-front` ...), `setups_text` (the score line's text, for example `2 setups: top, bottom`), `checks` (the titles of the rules that ran), `summary` (the plain summary that the page, the CLI text and markdown show when there are no findings, for example `No problems found: all faces reachable in 1 setup (top). Checked: ... Not checked: see the notes below.`; with findings it starts with the problems: `2 problems in 73 places. Checked: ...`), `problems` (the problems and their places, for example `2 problems in 73 places`, or `no findings`), `deductions`, `report` (the findings), `marks` (the faces, the point and the `group` of each finding, in the same order, for a picture), `groups` and `envelope` (the part in the travel, when a travel or machine is given).
 
 ### Repeated findings (CamCraftLabs#263)
 
@@ -157,8 +159,43 @@ A SolidCraft plugin rates the open design with the same reader and settings and 
 | material | `aluminum-6061` | work material, from `data/machinability/materials.json` (`--material`); sets the score factor and may make `min_wall` and `max_hole_ratio` stricter (see below) |
 | min_grip | 3.0 mm | height a vise jaw needs to hold the part (MACH-THIN-PART), and the side of the square two clamp faces must share (MACH-CLAMP) |
 | threads | none | threads the part needs, as `SPEC:DEPTH[:HOLE_DEPTH]` in mm (`--thread`, repeatable): `M6x1:12:16`, `1/4-20 UNC:10`, `#10-32:8`, `1/8-27 NPT:10`, `M8x1 LH:10`. A STEP file carries no thread data, so threads are named here; a hole depth makes it a blind hole |
+| finish_ra | `standard`: Ra 3.2 µm (125 µin) | required surface finish of the whole part (`--finish`, MCP `finish`, the page's "Required surface finish"): `standard`, an Ra in µm (`1.6`, `0.8um`) or in µin (`63uin`); MACH-FINISH, see [Required surface finish](#required-surface-finish-camcraftlabs292) |
 
 The limits are rules of thumb. They are settings, and the rules table says so.
+
+### Required surface finish (CamCraftLabs#292)
+
+Ra is the average height of the surface's peaks and valleys above and below its centre line, in micrometres (µm) or microinches (µin; 1 µin = 0.0254 µm); smaller is smoother. A finish callout is a maximum: any smoother surface is accepted. (Machinery's Handbook 29th ed. pp. 737, 746; Fitzpatrick 3rd ed. pp. 206, 210.)
+
+A STEP file carries no finish callouts, so the checker takes one required finish for the whole part; the default is the standard machined finish, Ra 3.2 µm (125 µin), the usual drawing default (Machinery's Handbook 29th ed. p. 743: a drawing note that makes 3.2 the finish of all surfaces; Fitzpatrick 3rd ed. pp. 206, 210: 125 µin is standard when none is given). Per-face values are an open item: they wait until finish notes can be read from the model. The choices (page, `--finish`, MCP `finish`; `machinability finishes` prints this list):
+
+| Ra µm | Ra µin | What it is like | Typical use |
+|---|---|---|---|
+| 6.3 | 250 | rough cut: tool marks easy to see and to feel | clearance faces that touch nothing, chased threads |
+| 3.2 | 125 | standard machined finish (drilled, turned, milled): marks visible, fairly rough to the touch, a fingernail drawn across it leaves a trail | the usual drawing default; most machined faces: brackets, pads, bases, housing fits, faces for soft gaskets |
+| 1.6 | 63 | better machined finish: faint marks, made like the standard one with one extra cut | gasket faces, datum faces for tolerances under 0.025 mm, keys and keyways, cams |
+| 0.8 | 32 | quality finish: marks barely visible, the smoothest finish a fingernail still catches on | slideways, general journal bearings, push fits, sliding faces of mating parts |
+| 0.4 | 16 | precision finish: smooth to a fingernail, made with abrasive work after machining | pistons, bores for O-rings, precision journal bearings, hydraulic cylinder walls, plastic mould faces |
+| 0.2 | 8 | high-precision finish: very smooth, needs a second abrasive process; it may look shiny, but shine is not a measure of Ra | crankpins, valve seats, seats of rolling bearings, rolled threads |
+
+Sources of the descriptions: Fitzpatrick, Machining and CNC Technology (3rd ed., McGraw-Hill, 2014), p. 210; Bralla (ed.), Design for Manufacturability Handbook (2nd ed., McGraw-Hill, 1999), Table 1.4.2, p. 1.28. They are in `data/machinability/finish.json`, which the page, `--help`, `machinability finishes`, the MCP description and the findings all read; a test keeps this table equal to it.
+
+MACH-FINISH (the bands and processes are in `finish.json`, each with its printed page):
+
+- Ra 3.2 and rougher: no finding.
+- Finer than 3.2 down to 1.6 (note): a finishing pass after roughing (a light last cut with a sharp tool, a higher speed and a slower feed; 63 µin takes one extra cut: Fitzpatrick pp. 208, 210) and a wiper insert on face-milled flats (a long flat land that smooths the feed marks; best in short-chipping materials, not always successful in steel: Sandvik Coromant, Modern Metal Cutting pp. X-51, X-54). Cost: about 440 % of a rough-machined face against 200 % for 125 µin (Bralla p. 1.18).
+- Finer than 1.6 down to 0.8 (costly): roughing and two finishing cuts, slower feeds, sharp tools and a rigid setup (Fitzpatrick p. 210; Sandvik p. X-58); about 720 % (Bralla p. 1.18).
+- Finer than 0.8 (0.4 and 0.2; costly): milling's usual range ends at Ra 0.8 µm (Machinery's Handbook 29th ed. p. 739), so a second process follows milling. One finding for each kind of face the part has (bores, flat faces, 3D faces), naming the processes that fit that kind and the material, and why the others are left out:
+
+| Process | Faces | Materials (finest Ra in normal practice) | Source |
+|---|---|---|---|
+| roller burnishing | bores, flat faces (a burnishing head) | ductile metals: steel, stainless, aluminium, copper alloys 0.2 µm (8 µin); cast iron (low ductility) only 0.46 µm (18 µin); not titanium, nickel alloys, plastics or wood | Bralla pp. 4.199-4.200, 4.203, 4.205 |
+| honing | bores | steel, stainless, cast iron, aluminium and copper alloys, plastics 0.1 µm | Bralla pp. 4.187, 4.189-4.190; Machinery's Handbook p. 739 |
+| surface grinding | flat faces | steel, stainless, cast iron, brass, plastics 0.2 µm; not aluminium or copper (they clog the wheel) | Bralla pp. 4.174, 4.177, 4.182; Machinery's Handbook p. 739 |
+| lapping | flat faces | steel, stainless, cast iron 0.1 µm; not soft materials (the abrasive embeds) | Bralla pp. 4.193-4.195 |
+| polishing (final abrasive work) | 3D faces | steel and stainless (mould surfaces) 0.1 µm | Fitzpatrick p. 210; Machinery's Handbook p. 739; Sandvik p. X-59 |
+
+The issue text said roller burnishing does not suit cast iron; Bralla p. 4.203 lists grey, malleable and nodular cast iron among the burnished materials, with a coarser finish (p. 4.205), so cast iron gets it only for a finish of about 0.46 µm and coarser. A face kind with no fitting process says so (titanium, nickel alloys and wood have none in these sources). Decision: [decisions/292-surface-finish.md](decisions/292-surface-finish.md).
 
 The material is aluminium 6061 when none is given (CamCraftLabs#33 web research pass; [decisions/33-machinability-web.md](decisions/33-machinability-web.md)). The materials are aluminium 6061 and 7075, brass C360, steels 12L14, 1018, 1045 and 4140, stainless 303, 304, 316 and 17-4 PH, titanium 6Al-4V, Inconel 718 and 625, and the plastics acetal, nylon, PEEK, polycarbonate and PTFE. Each has a machinability rating (per cent of B1112 steel, with its source) and its ISO group. Titanium and the plastics make `min_wall` 1.5 times larger; the plastics make `max_hole_ratio` two thirds of the setting (3 becomes 2).
 
@@ -186,12 +223,13 @@ The material is aluminium 6061 when none is given (CamCraftLabs#33 web research 
 | MACH-CLAMP | no two opposite plane faces facing apart that share a `min_grip` square: no flat pair for vise jaws | costly |
 | MACH-MATERIAL | work material rated under 100 per cent of B1112; carries no points itself, the score factor does | note (50 or more), costly (under 50) |
 | MACH-THREAD | a named thread: tap less often stocked, no standard tap, left-hand, under 2 mm, deeper than 2 (note) or 3 (costly) diameters, too little room below a blind thread, a tough material | note or costly; each finding names the tool that fits, or says no standard tap does |
+| MACH-FINISH | required finish (`finish_ra`) finer than the standard Ra 3.2 µm: finishing pass and wipers (to 1.6), slower feeds and more passes (to 0.8), a second process for each kind of face, chosen for the material (finer than 0.8) | note (to 1.6), costly (finer) |
 
 Texts, fixes with their trade-offs and sources are in `data/machinability/rules.json`. The sources are named by book, edition and topic, with the printed page of each book (CamCraftLabs#164).
 
 ### Checking the sources (CamCraftLabs#97 item 5, CamCraftLabs#164, CamCraftLabs#190)
 
-Nineteen rules cite a book, and all nineteen are checked (the table below; the web pages next to the books came with the web research pass of CamCraftLabs#33, and their Pages entry is the section heading and the date read, since a web page has no printed page); MACH-STOCK and MACH-TRAVEL are our own rules and cite none. A new rule, or a new book on a rule, is checked the same way. The pages must be read from the book itself, not from memory or a search:
+Twenty rules cite a book, and all twenty are checked (the table below; the web pages next to the books came with the web research pass of CamCraftLabs#33, and their Pages entry is the section heading and the date read, since a web page has no printed page); MACH-STOCK and MACH-TRAVEL are our own rules and cite none. A new rule, or a new book on a rule, is checked the same way. The pages must be read from the book itself, not from memory or a search:
 
 1. Name the book with its edition, publisher and year in `source`, and the topic. Books are separated by `; `.
 2. Find the topic in that book and write its page in `pages`, in the order of the books in `source`. Write the page as the book prints it, for example `"312"` or `"5.47"`.
@@ -220,6 +258,7 @@ A finding shows the book with its page (`Book, ..., p. 312`, or `pp. 868-875` fo
 | MACH-THIN-PART | Fitzpatrick 3rd ed.; MIT LEAP Group (web); LANG Technik (web); Tormach (web); DATRON (web) | 662; section Parallels and Vises, read 2026-12-10; clamping depth of Makro-Grip, read 2026-12-10; thin tags on tape, read 2026-12-10; vacuum table for thin parts, read 2026-12-10 | yes |
 | MACH-MATERIAL | Bralla 2nd ed.; Rolled Alloys (web); Engineering ToolBox (web); Sandvik Coromant (web); Ensinger (Curbell Plastics) (web); RapidDirect (web); Hubs (Protolabs Network) (web) | 1.47-1.48; table Speed as a % of B1112, read 2026-12-10; machinability table, read 2026-12-10; ISO workpiece groups, read 2026-12-10; pp. 5, 9-10 and 22-23 of the PDF, read 2026-12-10; minimum wall thickness by material, read 2026-12-10; section Thin walls, read 2026-12-10 | yes |
 | MACH-NEAR-TRAVEL | Fitzpatrick 3rd ed.; Smith Vol. II | 658, 661; 125 | yes |
+| MACH-FINISH | Machinery's Handbook 29th ed.; Bralla 2nd ed.; Fitzpatrick 3rd ed.; Sandvik Coromant, Modern Metal Cutting (1994) | 737, 739, 743, 746; 1.18, 1.28, 4.174, 4.177, 4.182, 4.187, 4.189-4.190, 4.193-4.195, 4.199-4.200, 4.203, 4.205; 206, 208, 210; X-51, X-54, X-58, X-59 | yes |
 | MACH-THREAD | Machinery's Handbook 29th ed.; OSG (web); University of Pennsylvania MEAM (web); Cutting Tool Engineering (web); Nord-Lock (web); Hubs (Protolabs Network) (web) | 1072, 1816, 1919, 2015, 2031; deep hole tapping and percent of thread, read 2026-12-10; tap types and chamfer lengths, read 2026-12-10; tapping above 38 HRC and blind holes in hard material, read 2026-12-10; engagement in steel and aluminium, read 2026-12-10; section on threads, read 2026-12-10 | yes |
 
 CamCraftLabs#164 replaced Bralla (*Design for Manufacturability Handbook*) and Boothroyd and Knight (*Fundamentals of Machining and Machine Tools*), which were not in the library then, with books that state the same guideline (`docs/decisions/164-rule-pages.md`). CamCraftLabs#190 adds the two books back, read from the library copies, next to those substitutes: Bralla 2nd ed. (McGraw-Hill, 1999; pages are printed as chapter.page, for example `4.50`) and Boothroyd and Knight 2nd ed. (Marcel Dekker, 1989). The numbers each book gives, and the one threshold that changed (`max_hole_ratio` from 5 to 3), are in `docs/decisions/190-library-pages.md`.

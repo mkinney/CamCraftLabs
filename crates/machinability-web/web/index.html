@@ -71,6 +71,16 @@ Coming: thread and hole data taken from the design instead of typed in.
 <option value="polycarbonate">Polycarbonate</option>
 <option value="ptfe">PTFE</option>
 </select>
+<label for="finish">Required surface finish, Ra (for the whole part: a STEP file carries no finish callouts)</label>
+<select id="finish" aria-describedby="finish-help">
+<option value="6.3">Ra 6.3 µm (250 µin): rough cut: tool marks easy to see and to feel</option>
+<option value="standard" selected>Ra 3.2 µm (125 µin), standard (default): standard machined finish (drilled, turned, milled): marks visible, fairly rough to the touch, a fingernail drawn across it leaves a trail</option>
+<option value="1.6">Ra 1.6 µm (63 µin): better machined finish: faint marks, made like the standard one with one extra cut</option>
+<option value="0.8">Ra 0.8 µm (32 µin): quality finish: marks barely visible, the smoothest finish a fingernail still catches on</option>
+<option value="0.4">Ra 0.4 µm (16 µin): precision finish: smooth to a fingernail, made with abrasive work after machining</option>
+<option value="0.2">Ra 0.2 µm (8 µin): high-precision finish: very smooth, needs a second abrasive process; it may look shiny, but shine is not a measure of Ra</option>
+</select>
+<p id="finish-help" class="hint">Ra is the average height of the surface's peaks and valleys above and below its centre line, in micrometres (µm) or microinches (µin; 1 µin = 0.0254 µm); smaller is smoother. A finish callout is a maximum: any smoother surface is accepted. Typical use: 6.3: clearance faces that touch nothing, chased threads. 3.2: the usual drawing default; most machined faces: brackets, pads, bases, housing fits, faces for soft gaskets. 1.6: gasket faces, datum faces for tolerances under 0.025 mm, keys and keyways, cams. 0.8: slideways, general journal bearings, push fits, sliding faces of mating parts. 0.4: pistons, bores for O-rings, precision journal bearings, hydraulic cylinder walls, plastic mould faces. 0.2: crankpins, valve seats, seats of rolling bearings, rolled threads. Finer than 3.2 costs more (MACH-FINISH): a finishing pass and wipers at 1.6, slower feeds and more passes at 0.8, and a second process (honing, roller burnishing, grinding, lapping or polishing, as fits the material and the face) at 0.4 and 0.2. Sources: Fitzpatrick, Machining and CNC Technology (3rd ed.), p. 210; Bralla, Design for Manufacturability Handbook (2nd ed.), Table 1.4.2, p. 1.28; Machinery's Handbook (29th ed.), pp. 737, 743, 746.</p>
 <label for="radius">Smallest tool radius (mm)</label>
 <input id="radius" type="number" min="0.05" max="100" step="0.01" value="3" list="radius-tools" aria-describedby="radius-help">
 <datalist id="radius-tools">
@@ -161,7 +171,7 @@ Coming: thread and hole data taken from the design instead of typed in.
 
 <section id="notes">
 <h2>What runs in the browser</h2>
-<p>All checks of the command-line tool run here, with the same rules and the same score: sharp inside corners, inside radii, undercuts, setups, deep and narrow pockets, thin walls, holes, faces at an odd angle, workholding (a part too thin to grip, or with no parallel faces to clamp), the work material, the threads you name, and the part size against the stock and the machine travel (when you give them). With a machine travel, the envelope drawing under the score shows the part in the travel, axis by axis, with the vise and the tool on Z; an axis past 70 % is drawn in the costly colour and loses points (MACH-NEAR-TRAVEL). The checks are the same code as the command-line tool; for every test part the page gives the same findings.</p>
+<p>All checks of the command-line tool run here, with the same rules and the same score: sharp inside corners, inside radii, undercuts, setups, deep and narrow pockets, thin walls, holes, faces at an odd angle, workholding (a part too thin to grip, or with no parallel faces to clamp), the work material, the threads you name, the required surface finish, and the part size against the stock and the machine travel (when you give them). With a machine travel, the envelope drawing under the score shows the part in the travel, axis by axis, with the vise and the tool on Z; an axis past 70 % is drawn in the costly colour and loses points (MACH-NEAR-TRAVEL). The checks are the same code as the command-line tool; for every test part the page gives the same findings.</p>
 <p>The STEP reader is exact for plane and cylinder faces. Freeform faces (B-spline surfaces, rational ones too, as lofts, sweeps, logos and text have) are meshed from the surface within 0.1 mm and checked against a test part made in SolidCraft. Cone, sphere, torus and swept faces are meshed the same way; they are not yet checked against test parts. A face on a surface kind the reader does not take (for example an offset surface) is refused, and the page names the face and its kind. A cylinder face that closes on itself without a seam edge is not read yet: the page then names the face. Units: millimetre, inch and metre files are read; a file in any other length unit is refused. Solids only: a file with an open shell (a surface) is refused.</p>
 </section>
 
