@@ -16,6 +16,7 @@ import tarfile
 import tempfile
 import types
 import unittest
+import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import publish  # noqa: E402
@@ -68,6 +69,7 @@ class FakeShell:
             git(self.remote, "add", "-A")
             git(self.remote, "commit", "--quiet", "-m", tagged)
             self.tag_sha["v" + tagged] = git(self.remote, "rev-parse", "HEAD").strip()
+        self.main_sha = git(self.remote, "rev-parse", "HEAD").strip()
 
     def sleep(self, seconds):
         self.calls.append(["sleep", str(seconds)])
@@ -110,16 +112,23 @@ class FakeShell:
             tag = a[-1].rsplit("/", 1)[1]
             sha = self.tag_sha.get(tag) or ("f" * 40 if tag in self.released else None)
             return self.done(f"{sha}\trefs/tags/{tag}\n" if sha else "")
-        if a[0] == "sh":  # build-package.sh
+        if a[0] == "sh":  # build-package.sh writes the package folder
+            for name in ("plugin.json", "machinability.wasm", "tests/case.json"):
+                os.makedirs(os.path.dirname(os.path.join(a[-1], name)), exist_ok=True)
+                open(os.path.join(a[-1], name), "w").close()
             return self.done()
         if a[0] == "solidcraft-cli":
             return self.done(rc=0 if (a[2] != "test" or self.plugin_test_ok) else 1)
         if a[0] == "cargo":
             sub = a[a.index("--") + 1]
             if sub == "package":
-                v = self.version
-                return self.done(f"id={self.package_id}\nversion={v}\nasset=machinability-{v}.zip\n"
-                                 f"sha256={'ab' * 32}\n")
+                v, out = self.version, a[a.index("--out") + 1]
+                asset = f"machinability-{v}.zip"  # a real zip, without tests/ and hidden files
+                os.makedirs(out, exist_ok=True)
+                with zipfile.ZipFile(os.path.join(out, asset), "w") as z:
+                    z.writestr("plugin.json", "{}")
+                    z.writestr("machinability.wasm", "wasm")
+                return self.done(f"id={self.package_id}\nversion={v}\nasset={asset}\nsha256={'ab' * 32}\n")
             if sub == "notes":
                 with open(a[a.index("--changelog") + 1]) as f:
                     log = f.read()
@@ -132,6 +141,8 @@ class FakeShell:
             return self.done()
         if head == ["gh", "api"] and a[2] == "user":
             return self.done(json.dumps({"login": "someone", "id": 42}))
+        if head == ["gh", "api"] and any(x.endswith("/git/ref/heads/main") for x in a):
+            return self.done(self.main_sha)
         if head == ["gh", "api"]:
             top = publish.newest(self.released)
             return self.done(top or "", 0 if top else 1)
@@ -277,6 +288,32 @@ class PublishTest(unittest.TestCase):
         self.go(sh, "--go", tag="v1.0.1", notes=False)
         self.assertFalse(sh.has("gh", "run", "rerun"))
         self.assertTrue(sh.has("gh", "run", "watch"))
+
+    def test_a_published_release_is_finished_without_a_new_push(self):
+        # An earlier run stopped after publishing; the same command finishes it.
+        sh = self.shell(exists=True, released=["v0.1.0"], version="0.1.0", tagged="0.1.0")
+        self.go(sh, "--go", tag="v0.1.0")
+        for words in (("build-package.sh",), ("git", "push"), ("git", "commit"), ("git", "tag"), ("gh", "run")):
+            self.assertFalse(sh.has(*words), words)
+        self.assertTrue(sh.has("check-release", "--stage", "published"))
+        self.assertEqual(self.ran_dry_run, [])
+        self.assertIn("finishing the check and the dry run", "\n".join(self.report))
+
+    def test_finishing_a_published_release_runs_the_dry_run_from_the_one_before(self):
+        sh = self.shell(exists=True, released=["v0.1.0", "v0.2.0"], version="0.2.0", tagged="0.2.0")
+        self.go(sh, "--go", tag="v0.2.0")
+        self.assertEqual(self.ran_dry_run, [(publish.PLUGIN_REPO, "v0.1.0", "v0.2.0")])
+
+    def test_a_published_release_is_not_finished_when_it_is_not_ours(self):
+        # Not a run that stopped after publishing: the run has no --go, or the
+        # tag points at a commit main has moved on from. Nothing is checked.
+        sh = self.shell(exists=True, released=["v0.1.0"], version="0.1.0", tagged="0.1.0")
+        with self.assertRaisesRegex(SystemExit, "run again with --go"):
+            self.go(sh, tag="v0.1.0")
+        self.assertFalse(sh.has("gh", "release", "download"))
+        sh.tag_sha["v0.1.0"] = OTHER
+        with self.assertRaisesRegex(SystemExit, "not the repository's main"):
+            self.go(sh, "--go", tag="v0.1.0")
 
     def test_a_pushed_tag_of_another_commit_is_never_moved(self):
         sh = self.later(tagged="1.0.1", tagged_commit=OTHER)
