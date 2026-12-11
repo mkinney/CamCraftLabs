@@ -156,12 +156,37 @@ fn fold_face(b: &Brep) -> usize {
 }
 
 /// A CAD kernel may give the fold as two faces, each next to one wall: it is still one closed
-/// fold, and both pieces are marked.
+/// fold, and both pieces are marked. The pieces' radii may differ by the rounding of a STEP
+/// file's text (5e-6 mm), or by more (2e-4 mm): the same two walls still make it one gap.
 #[test]
 fn a_fold_split_in_two_faces_is_one_closed_fold() {
+    for off in [0.0, 5e-6, 2e-4] {
+        let (b, c, id) = split_fold(off);
+        let folds = sheet::folds(&b, &Settings::default());
+        assert_eq!(folds.len(), 1, "{off}: {folds:?}");
+        assert!(
+            folds[0].faces.contains(&c) && folds[0].faces.contains(&id),
+            "{off}"
+        );
+        assert!((folds[0].gap - 0.5).abs() < 1e-9);
+        // neither piece is left as an undercut
+        let a = analyze("split", &b, &Settings::default()).expect("analyze");
+        assert_eq!(of(&a, "MACH-CLOSED-FOLD").len(), 1, "{off}");
+        assert!(
+            of(&a, "MACH-UNDERCUT").is_empty(),
+            "{off}: {:?}",
+            of(&a, "MACH-UNDERCUT")
+        );
+    }
+}
+
+/// The bracket with its fold split in two faces, the second with its radius larger by `off`:
+/// the part, the first piece and the second.
+fn split_fold(off: f64) -> (Brep, usize, usize) {
     let mut b = load("sheet_bracket");
     let c = fold_face(&b);
     let mut half = b.faces[c].clone();
+    half.radius = half.radius.map(|r| r + off);
     let n = half.triangles.len() / 2;
     half.triangles = half.triangles.split_off(n);
     b.faces[c].triangles.truncate(n);
@@ -183,10 +208,7 @@ fn a_fold_split_in_two_faces_is_one_closed_fold() {
     }
     let id = half.id;
     b.faces.push(half);
-    let folds = sheet::folds(&b, &Settings::default());
-    assert_eq!(folds.len(), 1, "{folds:?}");
-    assert!(folds[0].faces.contains(&c) && folds[0].faces.contains(&id));
-    assert!((folds[0].gap - 0.5).abs() < 1e-9);
+    (b, c, id)
 }
 
 /// With no edge between the fold and its walls (a sliver face between them), the walls are found

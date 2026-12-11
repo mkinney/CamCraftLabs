@@ -211,10 +211,11 @@ fn fold_pieces(brep: &Brep, c: &Face) -> Vec<usize> {
         .iter()
         .filter(|f| {
             cylinder(f).is_some_and(|(o2, a2, r2, concave)| {
+                // within the precision of a STEP file's text, not only of one kernel
                 concave
                     && dot(a, a2).abs() > 0.999
-                    && (r2 - r).abs() < 1e-6
-                    && off_axis(o2, o, a) < 1e-6
+                    && (r2 - r).abs() < 1e-4 * r.max(1.0)
+                    && off_axis(o2, o, a) < 1e-4 * r.max(1.0)
             })
         })
         .map(|f| f.id)
@@ -280,7 +281,7 @@ pub fn folds(brep: &Brep, s: &Settings) -> Vec<Fold> {
         // sliver face between them)
         let tangent = |f: &Face| {
             f.origin.is_some_and(|o| {
-                (dot(sub(ax, o), unit(f.normal)) - r).abs() < 1e-4
+                (dot(sub(ax, o), unit(f.normal)) - r).abs() < 1e-3
                     && f.vertices.iter().any(|v| off_axis(*v, ax, a) < r + 1e-3)
             })
         };
@@ -314,7 +315,13 @@ pub fn folds(brep: &Brep, s: &Settings) -> Vec<Fold> {
                     let mut faces = p1;
                     faces.extend(p2);
                     faces.extend(pieces.iter().copied());
-                    if out.iter().any(|f| f.walls == pair) {
+                    // one gap is one fold, even when its pieces did not group as one
+                    if let Some(f) = out.iter_mut().find(|f| f.walls == pair) {
+                        for i in faces {
+                            if !f.faces.contains(&i) {
+                                f.faces.push(i);
+                            }
+                        }
                         continue;
                     }
                     out.push(Fold {
