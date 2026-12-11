@@ -27,12 +27,17 @@ fn the_cli_takes_the_finish_and_refuses_a_bad_one() {
     let part = data("parts/clean.brep.json");
     let (ok, out, err) = cli(&["analyze", &part, "--finish", "63uin"]);
     assert!(ok, "{err}");
+    // The score table names the rule by its title and short id (CamCraftLabs#282 layout).
+    let row = |out: &str| {
+        out.lines()
+            .any(|l| l.contains("Finer surface finish") && l.contains(" FINISH "))
+    };
+    assert!(row(&out) && out.contains("Ra 1.6 µm (63 µin)"), "{out}");
+    let (ok, out, _) = cli(&["analyze", &part, "--finish", "standard"]);
     assert!(
-        out.contains("[MACH-FINISH]") && out.contains("Ra 1.6 µm (63 µin)"),
+        ok && !row(&out) && !out.contains("Finer surface finish"),
         "{out}"
     );
-    let (ok, out, _) = cli(&["analyze", &part, "--finish", "standard"]);
-    assert!(ok && !out.contains("MACH-FINISH"), "{out}");
     let (ok, _, err) = cli(&["analyze", &part, "--finish", "bogus"]);
     assert!(!ok && err.contains("finish 'bogus'"), "{err}");
 }

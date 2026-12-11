@@ -17,7 +17,8 @@ import { close, connect, findChrome, launch, sleep } from "./chrome.mjs";
 import { checkBoxes } from "./smoke-boxes.mjs";
 import { checkCard } from "./smoke-card.mjs";
 import { checkIntro } from "./smoke-intro.mjs";
-import { checkLayout, checkList } from "./smoke-list.mjs";
+import { checkKey, expectFileName } from "./smoke-key.mjs";
+import { checkLayout, checkList, checkScoreTable } from "./smoke-list.mjs";
 import { checkView } from "./smoke-view.mjs";
 
 // Test parts of the repository for the drop and choose tests (CamCraftLabs#260).
@@ -168,6 +169,8 @@ async function main() {
     assert.equal(await checkList(evaluate), Number(example[1]), "the list checks walked every card");
     const heights = await checkLayout(api, evaluate);
     const viewed = await checkView(api, evaluate);
+    // The key under the view as a list, and the file name under the chooser (CamCraftLabs#333).
+    const keyed = await checkKey(api, evaluate, "example.step");
 
     // Drag and drop anywhere on the page (CamCraftLabs#260): two different parts, each dropped on
     // the page body and on the drop box; each drop replaces the result of the one before.
@@ -197,6 +200,7 @@ async function main() {
       const r = await shown();
       assert.deepEqual(r.rules, want, `${where}: the findings of ${part}`);
       assert.ok(r.scoreShown && r.again, `${where}: score shown, "check again" on`);
+      await expectFileName(evaluate, name, where);
       drops.push(`${selector} ${part}: ${want.length}`);
     }
 
@@ -215,6 +219,7 @@ async function main() {
     const notStep = await shown();
     assert.equal(notStep.status, "notes.txt is not a STEP file. Drop a file that ends in .step or .stp.");
     assert.deepEqual([notStep.rules, notStep.scoreShown, notStep.again], [[], false, false], "the old result is cleared");
+    await expectFileName(evaluate, null, "a non-STEP drop");
 
     // "Choose File" with the same file twice checks it twice (the input is emptied after use).
     const { root } = await api.send("DOM.getDocument");
@@ -228,6 +233,7 @@ async function main() {
       const r = await shown();
       assert.deepEqual(r.rules, wantWall, `choose ${round}: the findings of thin_wall`);
       assert.equal(await evaluate(`document.getElementById("file").value`), "", `choose ${round}: the input is emptied`);
+      await expectFileName(evaluate, "thin_wall.step", `choose ${round}`);
     }
 
     // The envelope drawing (CamCraftLabs#278): a travel at which the part's longer side uses 90 %
@@ -262,8 +268,7 @@ async function main() {
     // corners are one card with a collapsed list of places; the card marks all their faces, one
     // place marks its two. The six sides, as in expected.json: from the top only (the default since
     // CamCraftLabs#261) the thin wall is not found.
-    const pickDirections = (v) =>
-      evaluate(`(() => { const d = document.getElementById("directions"); d.value = ${JSON.stringify(v)}; d.dispatchEvent(new Event("change")); return d.value; })()`);
+    const pickDirections = (v) => evaluate(`(() => { const d = document.getElementById("directions"); d.value = ${JSON.stringify(v)}; d.dispatchEvent(new Event("change")); return d.value; })()`);
     assert.equal(await pickDirections("6"), "6");
     await api.send("DOM.setFileInputFiles", { nodeId, files: [join(DATA, "parts", "slot_plate.step")] });
     const plate = await until((s) => /^slot_plate\.step: /.test(s) || s.startsWith("Cannot check"), "the slot plate");
@@ -301,6 +306,7 @@ async function main() {
     assert.ok(bs.triangles > 100, `the 3D view drew the B-spline part: ${JSON.stringify(bs)}`);
     assert.equal(bs.glError, 0, "no WebGL error on the B-spline part");
     assert.equal(await pickDirections("top"), "top");
+    await checkScoreTable(api, evaluate, until, { nodeId, file: join(DATA, "parts", "odd_hole.step") });
 
     if (a.shot) {
       await evaluate(`document.getElementById("view").scrollIntoView()`);
@@ -338,6 +344,7 @@ async function main() {
     assert.equal(after.score, "Score 100 of 100");
     assert.ok(after.shown && after.href.startsWith("blob:") && after.download === "sharp_corner-fixed.step", JSON.stringify(after));
     assert.equal(after.gone, 4);
+    await expectFileName(evaluate, "sharp_corner-fixed.step", "a fixed part");
 
     // The machine picker and the Envelope and Stock boxes (CamCraftLabs#276).
     const boxes = await checkBoxes(evaluate, until, "sharp_corner-fixed.step");
@@ -358,6 +365,7 @@ async function main() {
     console.log(`browser: headless; ${done}; ${page.score}; ${page.setups.split(".")[0]}; view: ${page.triangles} triangles, ${selected} face(s) marked by the first finding`);
     console.log(`list: filters, Clear and up/down pass; view height ${heights.wide} px beside the list (1280x800), ${heights.narrow} px on top (390x800)`);
     console.log(viewed);
+    console.log(`${keyed}; file name under the chooser after a drop, a choice, the example and a fix`);
     console.log(`drops (target part: findings): ${drops.join("; ")}; not-STEP drop: message; same file chosen twice: checked twice`);
     console.log(intro);
     console.log(`browser: headless; ${bsDone}; ${bs.score}; view: ${bs.triangles} triangles`);
