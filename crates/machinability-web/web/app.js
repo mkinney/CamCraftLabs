@@ -3,7 +3,9 @@
 // made into STEP here first, by SolidCraft's engine as WebAssembly (CamCraftLabs#255, design.js).
 // Text from the file and the rules is put in the page with textContent only, never as HTML.
 
+import { nearAxes } from "./boxes.js";
 import { isDesign, loadDesignReader } from "./design.js";
+import { drawEnvelope } from "./envelope.js";
 import { load } from "./glue.js";
 import { directionsValue } from "./directions.js";
 import { createFindings } from "./findings.js";
@@ -54,6 +56,13 @@ function options() {
   const travel = triple("travel", "Machine travel");
   if (stock) o.stock = stock;
   if (travel) o.travel = travel;
+  for (const [id, key, what] of [["workholding", "workholding_height", "Vise or fixture height"], ["tool-length", "tool_length", "Tool length"]]) {
+    const t = $(id).value.trim();
+    if (!t) continue;
+    const x = Number(t);
+    if (!Number.isFinite(x)) throw new Error(`${what}: give a number in mm`);
+    o[key] = x;
+  }
   return o;
 }
 
@@ -108,9 +117,10 @@ function showResult(r, opts) {
     body.append(tr);
   }
   $("deductions").hidden = a.deductions.length === 0;
+  drawEnvelope($("envelope"), a.envelope ?? null);
   $("workspace").hidden = false;
   view?.setPart(r.faces);
-  view?.setBoxes({ envelope: opts.travel ?? null, stock: opts.stock ?? null });
+  view?.setBoxes({ envelope: opts.travel ?? null, stock: opts.stock ?? null, near: nearAxes(a.envelope) });
   list.show(a.report.findings, a.marks, r.cards ?? [], noFindings(a.summary));
   $("fix").hidden = !a.report.findings.some((f) => f.rule_id === FIX_RULE);
   $("fix-radius").placeholder = `${(RADIUS_FACTOR * Number($("radius").value)).toFixed(2)} (default)`;
@@ -121,6 +131,7 @@ let runs = 0;
 
 function clearResult() {
   $("score").hidden = true;
+  drawEnvelope($("envelope"), null);
   $("workspace").hidden = true;
   list.show([], []);
   $("fix").hidden = true;
