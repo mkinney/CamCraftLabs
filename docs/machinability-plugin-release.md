@@ -118,8 +118,9 @@ The steps by hand, if the script cannot be used:
      --description "Machinability rating for SolidCraft (plugin releases)"
    ```
 
-2. Optional, before the tag: Actions > release > Run workflow with tag `v1.0.0` builds and tests
-   everything and publishes nothing.
+2. Optional, before the tag: Actions > release > Run workflow on branch `main` with tag `v1.0.0`
+   builds and tests everything and publishes nothing. A run on any other branch is refused
+   (CamCraftLabs#376).
 3. `git tag v1.0.0 && git push origin v1.0.0`. The workflow publishes the release when every check
    passes.
 4. Screenshots for the README: install the release in the desktop app (below), and add the ribbon
