@@ -31,7 +31,8 @@
 - the pour spout 6 mm, the gate 3 mm, the vents 2 mm;
 - the key radius, a quarter of the wall, so that a quarter of the wall is left on each side of the key;
 - three keys at three corners;
-- the gate reaching 0.5 mm into the cavity, as the gate of CamCraftLabs#234.
+- the gate reaching 0.5 mm into the cavity, as the gate of CamCraftLabs#234;
+- a vent at a peak, a dome or a small pad starting 0.5 mm below its high point, so that it meets the cavity in more than one point (a vent on a flat face opens onto the face).
 
 **Stored output and the lane.** Two new cases are made by [tools/mold-make/make.sh](../../tools/mold-make/make.sh) under SolidCraft 0.58.0 in the mold make lane, and stored in `data/mold/make/`:
 - `epoxy-clean`: the clean plate in PP on the Morgan G-100T, in EC-415;

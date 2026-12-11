@@ -7,7 +7,7 @@
 use crate::make_feed::ejectors;
 use crate::rules::Rules;
 use machinability::brep::Brep;
-use machinability::geom::{Mesh, V};
+use machinability::geom::{Mesh, V, cross, sub, unit};
 use std::collections::HashMap;
 
 /// Two surface points closer than this in Z are at one height, mm.
@@ -15,11 +15,30 @@ const FLAT_MM: f64 = 1e-5;
 /// Vertices are welded across faces on a grid of this size, mm.
 const WELD_MM: f64 = 1e-4;
 
+/// A triangle faces up when its outward normal has a Z part above this; the side wall of a
+/// pocket (Z part 0) and the roof of a pocket open downward (below 0) do not.
+const UP_NZ: f64 = 1e-6;
+/// Tolerances of the plateau tests, mm: above the parting plane, at a vent's height, inside a
+/// plateau's xy box, and the start of the up-ray clear of the surface.
+const ABOVE_MM: f64 = 1e-6;
+const SAME_Z_MM: f64 = 1e-3;
+const IN_BOX_MM: f64 = 1e-6;
+const RAY_START_MM: f64 = 1e-3;
+
+/// A point a vent rises from. `on_face` is true for the middle of a flat face that can take a
+/// pin: the vent opens onto the face there. Otherwise the point is a peak, a crown or the edge of
+/// a small pad, and the vent must start below it to meet the cavity.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Vent {
+    pub at: V,
+    pub on_face: bool,
+}
+
 /// The points the vents rise from, and the high points that have part above them, so that no
 /// vent can rise straight up from them.
 #[derive(Debug, Clone, Default)]
 pub struct HighPoints {
-    pub vents: Vec<V>,
+    pub vents: Vec<Vent>,
     pub covered: Vec<V>,
 }
 
@@ -31,19 +50,24 @@ pub fn high_points(rules: &Rules, brep: &Brep, parting: f64) -> Result<HighPoint
     let mut out = HighPoints {
         vents: ejectors(rules, brep, parting)?
             .iter()
-            .map(|pin| pin.at)
+            .map(|pin| Vent {
+                at: pin.at,
+                on_face: true,
+            })
             .collect(),
         covered: Vec::new(),
     };
     let mesh = Mesh::from_brep(brep);
     for plateau in plateaus(brep) {
         let z = plateau.iter().map(|v| v[2]).fold(f64::MIN, f64::max);
-        if z <= parting + 1e-6 {
+        if z <= parting + ABOVE_MM {
             continue;
         }
         let (lo, hi) = xy_box(&plateau);
-        let vented = out.vents.iter().any(|a| {
-            (a[2] - z).abs() < 1e-3 && (0..2).all(|k| a[k] >= lo[k] - 1e-6 && a[k] <= hi[k] + 1e-6)
+        let vented = out.vents.iter().any(|v| {
+            let a = v.at;
+            (a[2] - z).abs() < SAME_Z_MM
+                && (0..2).all(|k| a[k] >= lo[k] - IN_BOX_MM && a[k] <= hi[k] + IN_BOX_MM)
         });
         if vented {
             continue;
@@ -57,10 +81,10 @@ pub fn high_points(rules: &Rules, brep: &Brep, parting: f64) -> Result<HighPoint
         else {
             continue;
         };
-        if mesh.blocked([at[0], at[1], at[2] + 1e-3], [0.0, 0.0, 1.0]) {
+        if mesh.blocked([at[0], at[1], at[2] + RAY_START_MM], [0.0, 0.0, 1.0]) {
             out.covered.push(at);
         } else {
-            out.vents.push(at);
+            out.vents.push(Vent { at, on_face: false });
         }
     }
     // A part that lies wholly at or below the plane: one vent from its highest point.
@@ -71,7 +95,11 @@ pub fn high_points(rules: &Rules, brep: &Brep, parting: f64) -> Result<HighPoint
             .flat_map(|f| f.vertices.iter().copied())
             .max_by(|a, b| a[2].total_cmp(&b[2]))
             .ok_or("mold make: the part has no vertices")?;
-        out.vents.push(top);
+        // The highest vertex may be a corner or a tip, so this vent starts below it too.
+        out.vents.push(Vent {
+            at: top,
+            on_face: false,
+        });
     }
     Ok(out)
 }
@@ -93,6 +121,9 @@ pub fn plateaus(brep: &Brep) -> Vec<Vec<V>> {
     let mut ids: HashMap<[i64; 3], usize> = HashMap::new();
     let mut pos: Vec<V> = Vec::new();
     let mut edges: Vec<(usize, usize)> = Vec::new();
+    // The welded vertices that touch a triangle facing up. A plateau none of whose vertices
+    // does (the roof of a pocket or bore open downward) has the part above it, not cavity air.
+    let mut up: Vec<bool> = Vec::new();
     for f in &brep.faces {
         let local: Vec<usize> = f
             .vertices
@@ -105,10 +136,18 @@ pub fn plateaus(brep: &Brep) -> Vec<Vec<V>> {
                 })
             })
             .collect();
+        up.resize(pos.len(), false);
         for t in &f.triangles {
             let w = |i: usize| local.get(t[i]).copied();
             if let (Some(a), Some(b), Some(c)) = (w(0), w(1), w(2)) {
                 edges.extend([(a, b), (b, c), (c, a)]);
+                // The triangles are wound with the outward normal (machinability::geom::Mesh).
+                let n = unit(cross(sub(pos[b], pos[a]), sub(pos[c], pos[a])));
+                if n[2] > UP_NZ {
+                    for i in [a, b, c] {
+                        up[i] = true;
+                    }
+                }
             }
         }
     }
@@ -140,6 +179,16 @@ pub fn plateaus(brep: &Brep) -> Vec<Vec<V>> {
             if pos[up][2] - pos[down][2] > FLAT_MM {
                 low[group[down]] = true;
             }
+        }
+    }
+    // A plateau that faces up nowhere is not a high point of the cavity.
+    let mut faces_up = vec![false; pos.len()];
+    for (i, &g) in group.iter().enumerate() {
+        faces_up[g] |= up[i];
+    }
+    for (g, f) in faces_up.iter().enumerate() {
+        if !f {
+            low[g] = true;
         }
     }
     let mut order: Vec<usize> = Vec::new();

@@ -29,6 +29,9 @@ pub const SPOUT_MM: f64 = 6.0;
 pub const GATE_MM: f64 = 3.0;
 /// Vent diameter, mm. Our own choice: no source here gives one.
 pub const VENT_MM: f64 = 2.0;
+/// How far a vent at a peak or dome starts below the high point, mm, so that it meets the
+/// cavity in more than one point. Our own choice, as the gate's 0.5 mm into the cavity.
+pub const VENT_SINK_MM: f64 = 0.5;
 /// Key radius as a share of the silicone wall. Our own choice: a key in the middle of the wall
 /// keeps a quarter of the wall of silicone on each side of it.
 pub const KEY_WALL_SHARE: f64 = 0.25;
@@ -233,7 +236,12 @@ pub fn make_with(
     // Vents at the high points (RESIN-BOX): flat tops, domes, peaks, small pads.
     let highs = crate::silicone_vents::high_points(&t.rules, brep, p)?;
     for (i, h) in highs.vents.iter().enumerate() {
-        let at = r4v(sc(*h));
+        // A vent on a flat face opens onto the face; one at a peak or dome would touch the
+        // cavity in one point only, so it starts below the top, inside the cavity.
+        let mut at = r4v(sc(h.at));
+        if !h.on_face {
+            at[2] = r4(at[2] - VENT_SINK_MM);
+        }
         cuts.push(Cut {
             piece: format!("Vent {}", i + 1),
             rule: "RESIN-BOX".into(),

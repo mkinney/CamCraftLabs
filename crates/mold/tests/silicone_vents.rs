@@ -7,8 +7,8 @@ mod make_common;
 use machinability::brep::{Brep, Face};
 use make_common::{part, silicone_settings};
 use mold::shape::Shape;
-use mold::silicone::make;
-use mold::silicone_vents::{high_points, plateaus};
+use mold::silicone::{VENT_SINK_MM, make};
+use mold::silicone_vents::{Vent, high_points, plateaus};
 
 type P = [f64; 3];
 
@@ -131,13 +131,32 @@ fn a_peak_above_a_large_flat_top_gets_its_own_vent() {
     // The scaled tip of the peak: about (16, 16, 8) from the origin (10, 10, 0).
     let k = m.plan.factor;
     let tip = [10.0 + 6.0 * k, 10.0 + 6.0 * k, 8.0 * k];
+    // The tip's vent starts VENT_SINK_MM below the tip, inside the peak, so that it overlaps
+    // the cavity: a vent based on the tip itself would touch the cavity in that point only.
+    let at_tip = v
+        .iter()
+        .find(|a| (0..2).all(|i| (a[i] - tip[i]).abs() < 1e-3))
+        .unwrap_or_else(|| panic!("no vent over the tip {tip:?}: {v:?}"));
     assert!(
-        v.iter()
-            .any(|a| (0..3).all(|i| (a[i] - tip[i]).abs() < 1e-3)),
-        "no vent at the tip {tip:?}: {v:?}"
+        (at_tip[2] - (tip[2] - VENT_SINK_MM)).abs() < 1e-3,
+        "{at_tip:?}"
     );
-    // The flat top keeps its vent at its middle, from the ejector-face rule of CamCraftLabs#234.
+    assert!(
+        at_tip[2] < tip[2] && at_tip[2] > 5.0 * k,
+        "the vent does not reach into the peak: {at_tip:?}"
+    );
+    // The flat top keeps its vent at its middle, on the face, from the ejector-face rule of
+    // CamCraftLabs#234.
     assert!(v.iter().any(|a| (a[2] - 5.0 * k).abs() < 1e-3), "{v:?}");
+    // The sizes note names the sink as our own choice.
+    assert!(
+        m.plan
+            .notes
+            .iter()
+            .any(|n| n.contains("Our own sizes") && n.contains("below its top")),
+        "{:?}",
+        m.plan.notes
+    );
     let box_note = m
         .report
         .findings
@@ -187,5 +206,55 @@ fn a_part_wholly_at_the_parting_plane_still_gets_one_vent() {
     let b = block_with_peak();
     let r = mold::fit::Tables::shipped().expect("tables").rules;
     let h = high_points(&r, &b, 8.0).expect("high points");
-    assert_eq!(h.vents, vec![[16.0, 16.0, 8.0]]);
+    assert_eq!(
+        h.vents,
+        vec![Vent {
+            at: [16.0, 16.0, 8.0],
+            on_face: false
+        }]
+    );
+}
+
+/// A 20 x 20 x 5 mm block with a 10 x 10 x 3 mm pocket open at the bottom. The outer bottom
+/// face (a ring) is left out: no plateau test looks at it.
+fn block_with_pocket_below() -> Brep {
+    let mut faces = box_faces([0.0; 3], [20.0, 20.0, 5.0], 0);
+    faces.remove(0);
+    // The pocket's roof and walls face into the pocket, away from the material: the box's faces
+    // turned over, without its bottom (the open side).
+    let mut pocket = box_faces([5.0, 5.0, 0.0], [15.0, 15.0, 3.0], 10);
+    pocket.remove(0);
+    for f in &mut pocket {
+        f.normal = f.normal.map(|c| -c);
+        for t in &mut f.triangles {
+            t.swap(1, 2);
+        }
+    }
+    faces.extend(pocket);
+    Brep {
+        volume: 1700.0,
+        faces,
+        edges: Vec::new(),
+    }
+}
+
+#[test]
+fn the_roof_of_a_pocket_open_below_is_not_a_trapped_high_point() {
+    // The roof faces down: the silicone core fills the pocket and there is no cavity air there.
+    let b = block_with_pocket_below();
+    let tops = plateaus(&b);
+    assert!(
+        tops.iter().all(|p| p.iter().all(|v| v[2] > 4.0)),
+        "the roof is taken for a high point: {tops:?}"
+    );
+    let r = mold::fit::Tables::shipped().expect("tables").rules;
+    let h = high_points(&r, &b, 0.0).expect("high points");
+    assert!(h.covered.is_empty(), "{:?}", h.covered);
+    assert_eq!(h.vents.len(), 1, "{:?}", h.vents);
+    let m = make("pocket.brep.json", &b, &settings()).expect("make");
+    assert!(
+        !m.plan.notes.iter().any(|n| n.contains("has part above it")),
+        "{:?}",
+        m.plan.notes
+    );
 }
