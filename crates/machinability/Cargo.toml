@@ -12,3 +12,8 @@ findings = { path = "../findings" }
 # serde and serde_json are already used by the findings and ncfacts crates; no new dependency.
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+[dev-dependencies]
+# Our own workspace crate (no new outside dependency): the published flat-floor scallop formula
+# that the edge-round passes must match on a very large radius (CamCraftLabs#291).
+formulas = { path = "../formulas" }

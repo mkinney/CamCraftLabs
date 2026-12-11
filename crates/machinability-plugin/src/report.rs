@@ -10,8 +10,6 @@ use std::collections::BTreeMap;
 
 /// The most faces one finding's row selects (and names in its id).
 pub const MAX_ROW_FACES: usize = 32;
-/// The most face names one finding's row shows.
-const MAX_NAMES: usize = 6;
 
 /// A panel cell, as the host's `value` type holds it.
 #[derive(Debug, Clone, PartialEq)]
@@ -93,11 +91,12 @@ pub fn rows(
     (names, ids)
 }
 
-/// Reads a row id written by [`rows`]: the (body, face index) pairs to select.
+/// Reads a row id written by [`rows`] or by the list for a rule or a problem
+/// (`r<n>|...`, `g<n>|...`, list.rs): the (body, face index) pairs to select.
 pub fn parse_row(row: &str) -> Result<Vec<(usize, usize)>, String> {
     let bad = || format!("row `{row}` is not a finding of this panel; rate the design again");
-    let (n, picks) = row.split_once('|').ok_or_else(bad)?;
-    n.parse::<usize>().map_err(|_| bad())?;
+    let (_, picks) = row.split_once('|').ok_or_else(bad)?;
+    crate::list::kind(row).ok_or_else(bad)?;
     if picks.is_empty() {
         return Ok(Vec::new());
     }
@@ -110,143 +109,107 @@ pub fn parse_row(row: &str) -> Result<Vec<(usize, usize)>, String> {
         .collect()
 }
 
-fn shorten(names: &[String]) -> String {
-    let mut s = names
+/// The problems of a rating for the reply (CamCraftLabs#263, #309): each group of findings with
+/// its rule, title, severity, number of places and the row id the panel gives it.
+pub fn groups(m: &crate::list::Model) -> Value {
+    let list: Vec<Value> = m
+        .rules
         .iter()
-        .take(MAX_NAMES)
-        .cloned()
-        .collect::<Vec<_>>()
-        .join(", ");
-    if names.len() > MAX_NAMES {
-        s.push_str(&format!(" and {} more", names.len() - MAX_NAMES));
-    }
-    s
+        .flat_map(|r| {
+            r.problems.iter().map(move |p| {
+                json!({"rule_id": r.rule_id, "title": r.title, "severity": p.severity,
+                       "count": p.count, "points": r.points, "row": p.id, "rule_row": r.id})
+            })
+        })
+        .collect();
+    Value::Array(list)
 }
 
-/// The panel's cells: `/summary` (item and value rows), `/deductions` and `/findings`.
+/// The panel's cells of a rating: the status and the rating at the top (`/summary`), the fix
+/// area (`/fix`) and the findings list (`/findings`), each a table of one text column
+/// (CamCraftLabs#309), and the list's model for later clicks.
 pub fn cells(
     a: &Analysis,
     b: &Brep,
     bodies: &[String],
-    names: &[Vec<String>],
     ids: &[String],
-) -> Vec<(String, Cell)> {
-    let mut out = Vec::new();
-    let mut summary = |item: &str, value: String| {
-        let row = out.len() / 3;
-        out.push((
-            format!("/summary/{row}/id"),
-            Cell::Text(item.to_lowercase()),
-        ));
-        out.push((format!("/summary/{row}/item"), Cell::Text(item.into())));
-        out.push((format!("/summary/{row}/value"), Cell::Text(value)));
+    radius: f64,
+) -> (Vec<(String, Cell)>, crate::list::Model) {
+    let mut model = crate::list::model(a, ids, radius);
+    model.rating = crate::panel::rating_lines(a, bodies, b.faces.len());
+    let saved = crate::list::Saved {
+        model,
+        view: crate::list::View::default(),
+        chosen: None,
+        status: crate::rated::RATED.into(),
     };
-    summary("Score", format!("{:.0} of 100 ({})", a.score, a.verdict));
-    summary(
-        "Setups",
-        format!("{} ({})", a.setups, a.setup_directions.join(" ")),
-    );
-    summary(
-        "Material",
-        format!("{} (score x {:.2})", a.material, a.material_factor),
-    );
-    let s = a.bbox_size;
-    summary(
-        "Part",
-        format!(
-            "{} ({:.1} x {:.1} x {:.1} mm, {} faces)",
-            bodies.join(", "),
-            s[0],
-            s[1],
-            s[2],
-            b.faces.len()
-        ),
-    );
-    summary("Status", "Rated the design as it is now.".into());
-    for (i, d) in a.deductions.iter().enumerate() {
-        out.push((format!("/deductions/{i}/id"), Cell::Text(d.rule_id.clone())));
-        out.push((
-            format!("/deductions/{i}/rule"),
-            Cell::Text(d.rule_id.clone()),
-        ));
-        out.push((
-            format!("/deductions/{i}/count"),
-            Cell::Integer(d.count as i64),
-        ));
-        out.push((format!("/deductions/{i}/points"), Cell::Number(d.points)));
-    }
-    for (i, f) in a.report.findings.iter().enumerate() {
-        let id = ids.get(i).cloned().unwrap_or_default();
-        let faces = names.get(i).map(|n| shorten(n)).unwrap_or_default();
-        out.push((format!("/findings/{i}/id"), Cell::Text(id)));
-        let severity = serde_json::to_value(f.severity)
-            .ok()
-            .and_then(|v| v.as_str().map(String::from))
-            .unwrap_or_default();
-        out.push((format!("/findings/{i}/severity"), Cell::Text(severity)));
-        out.push((format!("/findings/{i}/rule"), Cell::Text(f.rule_id.clone())));
-        out.push((format!("/findings/{i}/what"), Cell::Text(f.what.clone())));
-        out.push((format!("/findings/{i}/faces"), Cell::Text(faces)));
-    }
+    (screen(&saved), saved.model)
+}
+
+/// Every cell of the panel but the log, as `saved` keeps it: the status, the rating, the fix
+/// area for the chosen row and the list as it is open. SolidCraft's `set-data` cannot take a
+/// row away, so a click clears the panel and draws it all again from this.
+pub fn screen(saved: &crate::list::Saved) -> Vec<(String, Cell)> {
+    let m = &saved.model;
+    let mut out = crate::panel::status(&saved.status);
+    out.extend(crate::panel::rating_rows(&m.rating));
+    out.extend(crate::panel::text_rows(
+        "fix",
+        &crate::list::chosen(m, saved.chosen.as_deref()),
+    ));
+    out.extend(crate::list::rows(m, &saved.view));
     out
 }
 
-/// The one summary cell that says the rating is out of date or what went wrong.
-pub fn status(text: &str) -> Vec<(String, Cell)> {
-    vec![("/summary/4/value".into(), Cell::Text(text.into()))]
-}
+/// The panel's height when SolidCraft first docks it, in points (CamCraftLabs#309: tall enough
+/// for the findings list; SolidCraft 0.60.2 opens a panel 320 points tall without it, and takes
+/// at most 1200). The user's own resizing wins afterwards.
+pub const PANEL_HEIGHT: f64 = 720.0;
 
 /// The panel's declarations, as `runtime.ui` in plugin.json holds them. The component's
-/// `ui-provider.describe` returns the same (the host checks that the two agree).
+/// `ui-provider.describe` returns the same (the host checks that the two agree; the opening
+/// height is a manifest hint the WIT records do not carry).
+///
+/// Every table has one text column: SolidCraft 0.60.2 gives each column the same width and cuts
+/// a cell's text at its edge (CamCraftLabs#309). At the top: the buttons for the whole design,
+/// then the status and the rating; under them two tabs, the findings with the fix buttons for
+/// the chosen row above them, and the run log. A table SolidCraft draws above another one scrolls
+/// in what the later one leaves, so each tab holds one long table, last.
 pub fn panel_declarations() -> Value {
-    let col = |key: &str, label: &str| json!({"key": key, "label": label, "unit": null});
-    let table = |bind: &str, columns: Vec<Value>, on_select: Value| {
-        json!({"widget": {"table": {"bind": bind, "row_id": "id", "columns": columns,
+    let table = |bind: &str, label: &str, on_select: Value| {
+        json!({"widget": {"table": {"bind": bind, "row_id": "id",
+            "columns": [{"key": "text", "label": label, "unit": null}],
             "select": if on_select.is_null() { "none" } else { "single" },
             "on_select": on_select, "on_edit": null}}})
     };
-    let nodes = vec![
-        json!({"widget": {"group": [1, 2, 3, 4, 5, 6, 7, 8]}}),
-        json!({"widget": {"toolbar": [
-            {"label": "Rate again", "icon": null, "entry": "rate"},
-            {"label": "Settings", "icon": null, "entry": "settings"}
-        ]}}),
-        table(
-            "/summary",
-            vec![col("item", "Item"), col("value", "Value")],
-            Value::Null,
-        ),
-        json!({"widget": {"text": "Deductions from 100"}}),
-        table(
-            "/deductions",
-            vec![
-                col("rule", "Rule"),
-                col("count", "Findings"),
-                col("points", "Points"),
-            ],
-            Value::Null,
-        ),
-        json!({"widget": {"text": "Findings: click one to select its faces in the model"}}),
-        table(
-            "/findings",
-            vec![
-                col("severity", "Severity"),
-                col("rule", "Rule"),
-                col("what", "What"),
-                col("faces", "Faces"),
-            ],
-            json!("show"),
-        ),
-        json!({"widget": {"text": "Apply fix (MACH-SHARP-CORNER): click a sharp corner above, then round it, all like it, or all. One Undo takes a fix back."}}),
-        json!({"widget": {"toolbar": crate::manifest::FIX_BUTTONS
+    let toolbar = |buttons: &[(&str, &str)]| {
+        json!({"widget": {"toolbar": buttons
             .iter()
             .map(|(entry, label)| json!({"label": label, "icon": null, "entry": entry}))
-            .collect::<Vec<_>>()}}),
+            .collect::<Vec<_>>()}})
+    };
+    let nodes = vec![
+        json!({"widget": {"group": [1, 2, 3]}}),
+        toolbar(&crate::manifest::TOP_BUTTONS),
+        table("/summary", "Machinability", Value::Null),
+        json!({"widget": {"tabs": [{"label": "Findings", "child": 4}, {"label": "Log", "child": 8}]}}),
+        json!({"widget": {"group": [5, 6, 7]}}),
+        toolbar(&crate::manifest::FIX_BUTTONS),
+        table("/fix", "Fix", Value::Null),
+        table(
+            "/findings",
+            "Findings, most points first: click one",
+            json!("show"),
+        ),
+        json!({"widget": {"group": [9, 10]}}),
+        toolbar(&crate::manifest::LOG_BUTTONS),
+        table("/log", "Last runs, newest first", Value::Null),
     ];
     let mut panel = Map::new();
     panel.insert("id".into(), json!(crate::options::PANEL));
     panel.insert("title".into(), json!("Machinability"));
     panel.insert("zones".into(), json!(["right", "bottom"]));
+    panel.insert("default_height".into(), json!(PANEL_HEIGHT));
     panel.insert("layout".into(), json!({"root": 0, "nodes": nodes}));
     json!({"ui_version": 1, "panels": [Value::Object(panel)], "workspaces": []})
 }
