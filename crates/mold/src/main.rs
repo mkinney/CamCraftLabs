@@ -11,11 +11,14 @@ const USAGE: &str = "usage:
       Checks the part for injection molding along the pull (default +z) with a flat parting
       plane (default: at the lowest point of the part). --draft-script writes the offered draft
       as a SolidCraft command script of solid.draft steps.
-  mold mcp      MCP server on stdin and stdout (tool check_part)";
+  mold mcp      MCP server on stdin and stdout (tool check_part)
+  mold make     see below
+";
 
 fn run(args: &[String]) -> Result<(), String> {
     match args.first().map(String::as_str) {
         Some("mcp") => mcp::serve(std::io::stdin().lock(), std::io::stdout().lock()),
+        Some("make") => mold::make_cli::run(&args[1..]),
         Some("check") => {
             let mut s = Settings::default();
             let (mut file, mut format, mut script) = (None, None, None);
@@ -87,7 +90,7 @@ fn run(args: &[String]) -> Result<(), String> {
             }
             Ok(())
         }
-        _ => Err(USAGE.to_string()),
+        _ => Err(format!("{USAGE}{}", mold::make_cli::USAGE)),
     }
 }
 
