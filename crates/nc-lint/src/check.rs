@@ -181,16 +181,14 @@ fn forbidden_now(
     state: State,
     same_block: bool,
 ) -> Option<(Code, bool)> {
+    let has = |n| block.has_code(('G', n));
     let before = match state {
-        State::CannedCycle => modal.motion.is_some_and(is_cycle) && !block.has_code(('G', 800)),
-        State::CutterComp => modal.comp && !block.has_code(('G', 400)),
+        State::CannedCycle => modal.motion.is_some_and(is_cycle) && !has(800),
+        State::CutterComp => modal.comp && !has(400),
         State::ArcMotion => matches!(modal.effective_motion(block), Some(('G', 20 | 30))),
-        State::InverseTime => {
-            modal.inverse_time && !block.has_code(('G', 940)) && !block.has_code(('G', 950))
-        }
-        State::NotXyPlane => {
-            modal.plane != 170 && ![170, 180, 190].iter().any(|&n| block.has_code(('G', n)))
-        }
+        State::InverseTime => modal.inverse_time && !has(940) && !has(950),
+        State::ConstantSurfaceSpeed => modal.css && !has(970),
+        State::NotXyPlane => modal.plane != 170 && !has(170) && !has(180) && !has(190),
     };
     if before {
         return list
@@ -203,8 +201,7 @@ fn forbidden_now(
     if !same_block || !setters.iter().any(|c| block.has_code(*c)) {
         return None;
     }
-    // A setter is not forbidden by its own state in its own block: turning
-    // compensation on twice is its own rule, on the state before the block.
+    // A setter is not forbidden by its own state in its block: "on twice" is a rule of its own.
     list.iter()
         .copied()
         .find(|c| block.has_code(*c) && !setters.contains(c))
@@ -216,6 +213,7 @@ fn state_setters(state: State) -> &'static [Code] {
     match state {
         State::CutterComp => &[('G', 410), ('G', 420), ('G', 411), ('G', 421)],
         State::InverseTime => &[('G', 930)],
+        State::ConstantSurfaceSpeed => &[('G', 960)],
         State::CannedCycle | State::ArcMotion | State::NotXyPlane => &[],
     }
 }
@@ -227,6 +225,7 @@ fn state_after(modal: &Modal, s: State) -> bool {
         State::CutterComp => modal.comp,
         State::ArcMotion => matches!(modal.motion, Some(('G', 20 | 30))),
         State::InverseTime => modal.inverse_time,
+        State::ConstantSurfaceSpeed => modal.css,
         State::NotXyPlane => modal.plane != 170,
     }
 }
