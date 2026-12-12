@@ -1,0 +1,205 @@
+# Spec for the generated rule file rules/generated/brother-tc31a.toml (CamCraftLabs#445).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "brother-tc31a"
+title = "Brother TC-31A machining centre control (generated from ncfacts)"
+
+[docs]
+"Brother TC-31A/TC-22A/TC-S2A NC-Programming Manual" = "Brother TC-31A NC manual"
+
+# The priority table groups that the data names with single codes. The range
+# groups (G00-G03, G40-G42, G73-G89, G177-G189) have no single-code claim, so
+# the generator cannot build them. The claim of p.65 says the last code of a
+# group wins for G43/G44/G49, so that group is a warning; the other groups have
+# no such claim and are errors, as in wave 6.
+[[rule]]
+id = "BROTHER-TC31A-01"
+predicate = "in_modal_group"
+groups = ["G43/G44/G49 group"]
+page = 66
+severity = "warning"
+why = "Two G codes of the tool length offset group in a block contradict each other; the control runs the last one of the group, so the block may not do what it looks like."
+clean = "G43 H1\nG1 Z-5. F100.\nG49\n"
+fault = "G43 H1 G44\n"
+
+[[rule]]
+id = "BROTHER-TC31A-02"
+predicate = "in_modal_group"
+groups = ["G54-G59 group", "G68/G69/G168 group", "G90/G91 group"]
+page = 66
+why = "Two G codes of one modal group in a block contradict each other (for example G90 and G91, or G54 and G55)."
+clean = "G90 G54\nG00 X1.\nG01 X2. F100.\n"
+fault = "G90 G91\nG00 X1.\n"
+
+# The coordinate calculation cycles G36 to G39 take their parameters in the
+# cycle block itself (p.153). Each claim says every word is required and an
+# alarm occurs without it; nc-lint can only check that at least one word is
+# present, so these are warnings that fire when the block holds none of them.
+[[rule]]
+id = "BROTHER-TC31A-03"
+predicate = "requires_word"
+subjects = ["G36"]
+words = ["I", "J", "K"]
+page = 153
+severity = "warning"
+why = "Inferred: the claim says the arc radius, start angle and point count of G36 are each required, and the check fires only when the block has none of the three words."
+clean = "G36 I10. J90. K4.\n"
+fault = "G36 X1. Y1.\n"
+
+[[rule]]
+id = "BROTHER-TC31A-04"
+predicate = "requires_word"
+subjects = ["G37"]
+words = ["I", "J"]
+page = 153
+severity = "warning"
+why = "Inferred: the claim says the point interval and line angle of G37 are each required, and the check fires only when the block has neither word."
+clean = "G37 I10. J45.\n"
+fault = "G37 X1. Y1.\n"
+
+[[rule]]
+id = "BROTHER-TC31A-05"
+predicate = "claims"
+page = 153
+claims = [
+  { qualifier = "TC-31A", subject = "G38", predicate = "same_block", object = "I, J, K must appear with G38", page = 153 },
+]
+check = { kind = "requires_word", triggers = ["G38"], any_of = ["I", "J", "K"] }
+severity = "warning"
+why = "Inferred: the claim says I, J and K appear with G38 in its block, and the check fires only when the block has none of the three words."
+clean = "G38 I10. J0. K2.\n"
+fault = "G38 X1. Y1.\n"
+
+[[rule]]
+id = "BROTHER-TC31A-06"
+predicate = "requires_word"
+subjects = ["G39"]
+words = ["I", "J", "K", "P", "Q"]
+page = 153
+severity = "warning"
+why = "Inferred: the claim says the spacing, counts, angle and P of G39 are each required, and the check fires only when the block has none of the five words."
+clean = "G39 I10. J10. K2. P3. Q45.\n"
+fault = "G39 X1. Y1.\n"
+
+[[rule]]
+id = "BROTHER-TC31A-07"
+predicate = "requires_word"
+subjects = ["G54.1"]
+page = 54
+severity = "warning"
+why = "Inferred: the claim says G54.1 selects the additional working coordinate system with P1 to P48, not that the block fails without P."
+clean = "G54.1 P3\n"
+fault = "G54.1 X1. Y1.\n"
+
+[[rule]]
+id = "BROTHER-TC31A-08"
+predicate = "requires_word"
+subjects = ["G65", "G66"]
+page = 162
+why = "A macro call names the macro program number in a P word; without it there is nothing to call."
+clean = "G65 P1000\nG66 P2000\n"
+fault = "G65\n"
+
+[[rule]]
+id = "BROTHER-TC31A-09"
+predicate = "requires_word"
+subjects = ["M98"]
+page = 240
+why = "A subprogram call M98 names the subprogram number in a P word."
+clean = "M98 P3000\n"
+fault = "M98\n"
+
+[[rule]]
+id = "BROTHER-TC31A-10"
+predicate = "requires_word"
+subjects = ["M206"]
+page = 189
+why = "M206 without its T word raises the alarm Z MESRMENT COMD ER."
+clean = "M206 T2\n"
+fault = "M206\n"
+
+[[rule]]
+id = "BROTHER-TC31A-11"
+predicate = "requires_word"
+subjects = ["G68"]
+page = 55
+why = "Omitting the rotation angle R in G68 triggers an alarm."
+clean = "G68 R45.\n"
+fault = "G68 X0 Y0\n"
+
+[[rule]]
+id = "BROTHER-TC31A-12"
+predicate = "claims"
+page = 118
+claims = [
+  { qualifier = "TC-31A", subject = "G77", predicate = "requires_word", object = "I or J", page = 118 },
+  { qualifier = "TC-31A", subject = "G78", predicate = "requires_word", object = "I or J", page = 119 },
+]
+check = { kind = "requires_word", triggers = ["G77", "G78"], any_of = ["I", "J"] }
+why = "A thread cutting cycle takes the pitch from I or the thread count from J; one of the two must be commanded."
+clean = "G77 I2.\nG78 J4.\n"
+fault = "G77 X1. Z-20.\n"
+
+# The coordinate calculation codes G36 to G39 cannot run in circular
+# interpolation mode (p.40). G37 and G38 are named by their own claims.
+[[rule]]
+id = "BROTHER-TC31A-13"
+predicate = "claims"
+page = 40
+claims = [
+  { qualifier = "TC-31A", subject = "G02", predicate = "conflicts_with", object = "G36-G39 coordinate calculation codes", page = 40 },
+  { qualifier = "TC-31A", subject = "G03", predicate = "conflicts_with", object = "G36-G39 coordinate calculation codes", page = 40 },
+  { qualifier = "TC-31A", subject = "G37", predicate = "requires_word", object = "I", page = 153 },
+  { qualifier = "TC-31A", subject = "G38", predicate = "is_a", object = "linear X,Y coordinate calculation", page = 152 },
+]
+check = { kind = "forbidden_while", codes = ["G36", "G37", "G38", "G39"], state = "arc_motion" }
+why = "G36 to G39 cannot be programmed while circular interpolation G02 or G03 is active."
+clean = "G01 X1. Y1.\nG36 I10. J90. K4.\n"
+fault = "G02 X1. Y1. I1.\nG36 I10. J90. K4.\n"
+
+# Tool diameter compensation alarms with measurement, reference return and
+# subprogram modal calling (p.100).
+[[rule]]
+id = "BROTHER-TC31A-14"
+predicate = "claims"
+page = 100
+claims = [
+  { qualifier = "TC-31A", subject = "G41", predicate = "conflicts_with", object = "G25", page = 100 },
+  { qualifier = "TC-31A", subject = "G41", predicate = "conflicts_with", object = "G28", page = 100 },
+  { qualifier = "TC-31A", subject = "G41", predicate = "conflicts_with", object = "G29", page = 100 },
+  { qualifier = "TC-31A", subject = "G41", predicate = "conflicts_with", object = "G30", page = 100 },
+  { qualifier = "TC-31A", subject = "G41", predicate = "conflicts_with", object = "G131", page = 100 },
+  { qualifier = "TC-31A", subject = "G41", predicate = "conflicts_with", object = "G132", page = 100 },
+  { qualifier = "TC-31A", subject = "G41", predicate = "conflicts_with", object = "G133", page = 100 },
+]
+check = { kind = "forbidden_while", codes = ["G25", "G28", "G29", "G30", "G131", "G132", "G133"], state = "cutter_comp" }
+why = "These codes generate an alarm while tool diameter compensation G41 or G42 is active; cancel it with G40 first."
+clean = "G40\nG28 G91 Z0.\n"
+fault = "G41 D1\nG1 X1.\nG28 G91 Z0.\n"
+
+[[rule]]
+id = "BROTHER-TC31A-15"
+predicate = "claims"
+page = 40
+claims = [
+  { qualifier = "TC-31A", subject = "G02", predicate = "conflicts_with", object = "R commanded simultaneously with I or J", page = 40 },
+  { qualifier = "TC-31A", subject = "G03", predicate = "conflicts_with", object = "R commanded simultaneously with I or J", page = 40 },
+]
+check = { kind = "words_together", triggers = ["G02", "G03"], when = "motion", first = ["R"], second = ["I", "J"] }
+why = "An arc is given either by its radius R or by its centre offsets I and J, not both; with both in one block the control alarms."
+clean = "G02 X10. Y0. R5. F100.\nG03 X0. Y0. I-5. J0.\n"
+fault = "G02 X10. Y0. R5. I5. F100.\n"
+
+[[rule]]
+id = "BROTHER-TC31A-16"
+predicate = "claims"
+page = 83
+claims = [
+  { qualifier = "TC-31A", subject = "G40", predicate = "conflicts_with", object = "G02", page = 83 },
+  { qualifier = "TC-31A", subject = "G40", predicate = "conflicts_with", object = "G03", page = 83 },
+]
+check = { kind = "forbidden_while", codes = ["G40"], state = "arc_motion" }
+why = "Circular interpolation is not permitted in a G40 offset cancel block; cancel compensation with a G00 or G01 move."
+clean = "G41 D1\nG1 X1.\nG40 G01 X0.\n"
+fault = "G41 D1\nG02 X1. Y1. I1.\nG40\n"
