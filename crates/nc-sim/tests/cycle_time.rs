@@ -243,14 +243,18 @@ fn a_770mx_plunge_runs_at_its_z_feed_limit_and_names_the_source() {
     let (_, machine) = common::rules_and_machine();
     let ct = cycle_time(&r, &machine);
     assert!(close(ct.lower_bound_s.unwrap_or(0.0), 0.24), "{ct:?}");
-    let p = ct
-        .params
-        .iter()
-        .find(|p| p.name == "feed.z")
-        .expect("feed.z");
-    assert_eq!(p.value, Some(250.0));
-    assert_eq!(p.basis, "calibration");
-    assert!(p.source.contains("UM10587"), "{}", p.source);
+    // Both limits are printed in the manual, so the report says so and gives the page.
+    for (name, value) in [("feed.z", 250.0), ("feed.max_per_min", 300.0)] {
+        let p = ct.params.iter().find(|p| p.name == name).expect(name);
+        assert_eq!(p.value, Some(value));
+        assert_eq!((p.basis, p.page), ("manual", Some(33)), "{name}");
+        assert!(p.source.contains("UM10587"), "{}", p.source);
+    }
+    // A limit with no entry in `[sources]` is not a manual fact.
+    let bare = time_slow_z("G1 Z-10 F300");
+    let p = bare.params.iter().find(|p| p.name == "feed.z");
+    let p = p.expect("feed.z");
+    assert_eq!((p.basis, p.page), ("calibration", None));
 }
 
 #[test]

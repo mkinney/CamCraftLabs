@@ -14,5 +14,5 @@ for spec in rules/generated/spec/*.toml; do
 done
 UPDATE_FOLDIN_RULES=1 cargo test -q -p nc-lint --test foldin_parity
 cargo test -q -p nc-lint --test generated --test generated_batch9 --test generated_lane \
-  --test generated_samples --test generated_wave8 --test wave4 --test wave6
+  --test generated_samples --test generated_wave8 --test wave2 --test wave4 --test wave6
 git status --short rules/generated crates/camcraft-nclint/rules

@@ -1,5 +1,5 @@
-//! The rule files that ship with the crate. Source: our own rule files, written from the Labs
-//! `rules/generated/*.toml` (the `foldin_parity` test of `nc-lint` keeps the two the same).
+//! The rule files that ship with the crate, embedded as JSON text. Our own design
+//! (CamCraftLabs#10); the rules cite their control manuals.
 
 /// The rule files as `(control id, JSON text)`: one line for each.
 macro_rules! builtin {
@@ -8,11 +8,21 @@ macro_rules! builtin {
     };
 }
 
-/// `(control id, JSON text)` of each built-in rule set.
+/// `(control id, JSON text)`, one entry for each file in `rules/`.
 pub(crate) const BUILTIN: &[(&str, &str)] = builtin!(
     "brother-speedio",
     "centroid-cnc12",
+    "cincinnati-hawk-fanuc",
+    "cnc46208-lathe",
+    "emco-winnc-fanuc0-mc",
+    "emco-winnc-fanuc0-tc",
+    "emco-winnc-fanuc21-mb",
+    "emco-winnc-fanuc21-tb",
     "fadal-cnc88",
+    "fagor-8035t",
+    "fagor-8037m",
+    "fagor-8037t",
+    "fagor-8055m",
     "fanuc-0if-mc",
     "fanuc-16i-18i-mb",
     "fanuc-21i-mb",

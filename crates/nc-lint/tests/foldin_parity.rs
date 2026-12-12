@@ -46,7 +46,7 @@ fn json_rule_files_match_the_toml_rule_files() {
     let names = control_files();
     // A floor, not a count: each new set would change a count. The built-in list below
     // must name every file.
-    assert!(names.len() >= 41, "{names:?}");
+    assert!(names.len() >= 51, "{names:?}");
     for control in &names {
         let path = root().join(format!("crates/camcraft-nclint/rules/{control}.json"));
         let want = json_of(control);

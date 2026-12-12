@@ -17,7 +17,7 @@
 
 Every new rule is a `claims`, `requires_word` or `in_modal_group` rule of the existing generator: it names the verified ncfacts claims it rests on (`from_facts`), the drift test watches them, and each rule has a clean and a faulty program that the tests run. Each new set also has one good and one bad sample program in `tests/generated_samples.rs`, as have `linuxcnc` and `mach4`; those of the three batch 9 sets are in `tests/generated_batch9.rs`, because a file stays under 400 lines. The eight new sets are built into `nc-lint` (`--control`, and the new `nc-lint --list-controls`), into the fold-in crate `camcraft-nclint` (JSON copies), and so into the nc-lint web page's control picker, which lists every built-in set.
 
-`sh scripts/nclint-regen.sh` rewrites every set from its spec and the data, rewrites the fold-in JSON copies, and runs the tests. The README's nc-lint section says how to use it after a new ncfacts batch.
+`sh scripts/nclint-regen.sh` rewrites every set from its spec and the data, rewrites the fold-in JSON copies, and runs the tests. The nc-lint page ([docs/tools/nc-lint.md](../tools/nc-lint.md)) says how to use it after a new ncfacts batch.
 
 **Why.**
 - Fanuc 16i/18i-MB, Fanuc 21i-MB and Fadal CNC88 were skipped at first, because a rule needs an exported, verified claim. Batch 9 (CamCraftLabs#435) then exported their claims, so each has a set. `emco-winnc-fanuc21-mb` is a different product (an EMCO emulation) and is not used for `fanuc-21i-mb`.
