@@ -1,0 +1,126 @@
+# Spec for the generated rule file rules/generated/fanuc-21i-mb.toml (CamCraftLabs#363).
+# Every rule cites verified ncfacts claims of data/ncfacts/fanuc-21i-mb.jsonl (the Series
+# 21i/210i-MB operator's manual). The faulty program is the negative test of the claim: the
+# rule must fire on it. There is no same-modal-group rule: on the sister control 16i/18i-MB
+# the last code of a group wins, and no claim of this control says that it is an error.
+
+control = "fanuc-21i-mb"
+title = "GE Fanuc Series 21i/210i-MB (machining centre) (generated from ncfacts)"
+
+[docs]
+"GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01" = "GFZ-63614EN/01"
+
+# The claims forbid any other M code; the check names the usual ones.
+[[rule]]
+id = "FANUC-21I-MB-01"
+predicate = "claims"
+page = 136
+claims = [
+  { subject = "M00", predicate = "conflicts_with", object = "other M codes in same block", page = 136 },
+  { subject = "M01", predicate = "conflicts_with", object = "other M codes in same block", page = 136 },
+  { subject = "M02", predicate = "conflicts_with", object = "other M codes in same block", page = 136 },
+  { subject = "M30", predicate = "conflicts_with", object = "other M codes in same block", page = 136 },
+  { subject = "M98", predicate = "conflicts_with", object = "other M codes in same block", page = 136 },
+  { subject = "M99", predicate = "conflicts_with", object = "other M codes in same block", page = 136 },
+  { subject = "M198", predicate = "conflicts_with", object = "other M codes in same block", page = 136 },
+]
+check = { kind = "same_group", groups = [["M00", "M01", "M02", "M30", "M98", "M99", "M198"], ["M00", "M03"], ["M00", "M04"], ["M00", "M05"], ["M00", "M06"], ["M00", "M08"], ["M00", "M09"], ["M01", "M03"], ["M01", "M04"], ["M01", "M05"], ["M01", "M06"], ["M01", "M08"], ["M01", "M09"], ["M02", "M03"], ["M02", "M04"], ["M02", "M05"], ["M02", "M06"], ["M02", "M08"], ["M02", "M09"], ["M30", "M03"], ["M30", "M04"], ["M30", "M05"], ["M30", "M06"], ["M30", "M08"], ["M30", "M09"], ["M98", "M03"], ["M98", "M04"], ["M98", "M05"], ["M98", "M06"], ["M98", "M08"], ["M98", "M09"], ["M99", "M03"], ["M99", "M04"], ["M99", "M05"], ["M99", "M06"], ["M99", "M08"], ["M99", "M09"], ["M198", "M03"], ["M198", "M04"], ["M198", "M05"], ["M198", "M06"], ["M198", "M08"], ["M198", "M09"]] }
+why = "M00, M01, M02, M30, M98, M99 and M198 must be the only M code of their block; put the other M code in the block before."
+clean = "M05\nM30\n"
+fault = "M05 M30\n"
+
+[[rule]]
+id = "FANUC-21I-MB-02"
+predicate = "claims"
+page = 135
+claims = [
+  { subject = "M code", predicate = "note", object = "usually one per block; up to three for some machine tools", page = 135 },
+]
+check = { kind = "max_per_block", letter = "M", max = 3 }
+why = "A block holds one M code, or up to three when the machine builder allows it; never more."
+clean = "M03 M08\n"
+fault = "M03 M08 M10 M11\n"
+
+[[rule]]
+id = "FANUC-21I-MB-03"
+predicate = "claims"
+page = 221
+claims = [
+  { subject = "G45", predicate = "conflicts_with", object = "G41 or G42 mode", page = 221 },
+  { subject = "G46", predicate = "conflicts_with", object = "G41 or G42 mode", page = 221 },
+  { subject = "G47", predicate = "conflicts_with", object = "G41 or G42 mode", page = 221 },
+  { subject = "G48", predicate = "conflicts_with", object = "G41 or G42 mode", page = 221 },
+]
+check = { kind = "forbidden_while", codes = ["G45", "G46", "G47", "G48"], state = "cutter_comp", same_block = true }
+why = "The tool offset codes G45 to G48 must not be used while cutter compensation G41/G42 is on; cancel it with G40 first."
+clean = "G41 D1 G01 X1. F100.\nG40 X2.\nG45 G00 X5. D2\n"
+fault = "G41 D1 G01 X1. F100.\nG45 X5. D2\n"
+
+[[rule]]
+id = "FANUC-21I-MB-04"
+predicate = "claims"
+page = 225
+claims = [
+  { subject = "G41", predicate = "note", object = "start-up requires G00 or G01", page = 225 },
+  { subject = "G42", predicate = "note", object = "start-up requires G00 or G01", page = 225 },
+  { subject = "G41", predicate = "conflicts_with", object = "circular command in offset mode", page = 245 },
+  { subject = "G42", predicate = "conflicts_with", object = "circular command in offset mode", page = 245 },
+]
+check = { kind = "forbidden_while", codes = ["G41", "G42"], state = "arc_motion" }
+why = "Cutter compensation must start in a straight move (G00 or G01): starting it in an arc is an alarm, and giving G41 or G42 again in an arc makes a wrong arc."
+clean = "G02 X2. Y2. I1. J0. F100.\nG41 D1 G01 X3.\n"
+fault = "G41 D1 G02 X2. Y2. I1. J0. F100.\n"
+
+# A warning: the claim is about a block that cancels compensation, and the check does not
+# know if compensation was on before the block.
+[[rule]]
+id = "FANUC-21I-MB-05"
+predicate = "claims"
+page = 226
+claims = [
+  { subject = "G02", predicate = "conflicts_with", object = "offset cancel block", page = 226 },
+  { subject = "G03", predicate = "conflicts_with", object = "offset cancel block", page = 226 },
+]
+check = { kind = "same_group", groups = [["G40", "G02"], ["G40", "G03"]] }
+severity = "warning"
+why = "The block that cancels cutter compensation must not be an arc; the control raises an alarm. Cancel with G40 on a G00 or G01 move."
+clean = "G40 G01 X3. F100.\nG02 X5. Y2. I1. J0.\n"
+fault = "G40 G02 X5. Y2. I1. J0. F100.\n"
+
+# A warning: the control accepts the block, but the hole is not drilled.
+[[rule]]
+id = "FANUC-21I-MB-06"
+predicate = "claims"
+page = 198
+claims = [
+  { subject = "G73", predicate = "conflicts_with", object = "group 01 G codes", page = 198 },
+]
+check = { kind = "same_group", groups = [["G73", "G00"], ["G73", "G01"], ["G73", "G02"], ["G73", "G03"]] }
+severity = "warning"
+why = "A G00, G01, G02 or G03 in the block of the peck cycle G73 cancels the cycle, so the hole is not drilled."
+clean = "G00 X1. Y1.\nG73 Z-5. R1. Q2. F100.\n"
+fault = "G00 G73 X1. Y1. Z-5. R1. Q2. F100.\n"
+
+[[rule]]
+id = "FANUC-21I-MB-07"
+predicate = "claims"
+page = 146
+claims = [
+  { subject = "program number", predicate = "limit", object = "1 to 9999", page = 146 },
+]
+check = { kind = "word_range", word = "O", min = 1, max = 9999, integer = true }
+why = "A program number O is a whole number from 1 to 9999."
+clean = "O0001\nG00 X1.\n"
+fault = "O12345\nG00 X1.\n"
+
+[[rule]]
+id = "FANUC-21I-MB-08"
+predicate = "claims"
+page = 144
+claims = [
+  { subject = "sequence number", predicate = "limit", object = "1 to 99999", page = 144 },
+]
+check = { kind = "word_range", word = "N", min = 1, max = 99999, integer = true }
+why = "A sequence number N is a whole number from 1 to 99999; N0 is not allowed."
+clean = "N10 G00 X1.\n"
+fault = "N0 G00 X1.\n"
