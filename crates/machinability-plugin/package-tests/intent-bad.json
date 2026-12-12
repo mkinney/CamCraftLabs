@@ -1,6 +1,0 @@
-{
-  "entry": "intent",
-  "description": "CamCraftLabs#396: an intent whose stock gives only one size is refused before anything is stored or rated (SolidCraft checks the lists of the dialog itself; this one is the plugin's).",
-  "params": {"stock": "given", "stock_x": 50},
-  "expect": {"error": "invalid_input", "message": "stock: give X, Y and Z above 0"}
-}

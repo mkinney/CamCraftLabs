@@ -274,7 +274,8 @@ function drop(message) {
 
 // The machining intent a dropped design keeps (CamCraftLabs#396, intent.js) goes into the settings,
 // and the status says so after the plugin pointer. A design without one leaves the settings as
-// they were and the pointer alone. A material or finish this page does not list stays as it was.
+// they were and the pointer alone. Only the fields the intent sets change. A material or finish
+// this page does not list stays as it was.
 async function takeIntent(file, pointer, mine) {
   const r = await readIntent(new Uint8Array(await file.arrayBuffer()));
   if (mine !== picks) return; // a newer file came while this one was read
@@ -283,14 +284,19 @@ async function takeIntent(file, pointer, mine) {
     return;
   }
   const s = pageSettings(r.intent);
-  $("directions").value = s.directions;
-  showRotary();
-  $("rotary").value = s.rotary;
-  $("reclamp").checked = s.reclamp;
-  $("material-find").value = "";
-  $("material-find").dispatchEvent(new Event("input"));
+  if (s.directions !== undefined) {
+    $("directions").value = s.directions;
+    showRotary();
+  }
+  if (s.rotary !== undefined) $("rotary").value = s.rotary;
+  if (s.reclamp !== undefined) $("reclamp").checked = s.reclamp;
+  if (s.material !== undefined) {
+    $("material-find").value = "";
+    $("material-find").dispatchEvent(new Event("input"));
+  }
   const kept = [];
   for (const [id, value] of [["material", s.material], ["finish", s.finish]]) {
+    if (value === undefined) continue;
     const before = $(id).value;
     $(id).value = value;
     if ($(id).value !== value) {
@@ -298,8 +304,8 @@ async function takeIntent(file, pointer, mine) {
       kept.push(`this page has no ${id} "${value}", so it stays as it was`);
     }
   }
-  $("radius").value = s.radius;
-  $("stock").value = s.stock;
+  if (s.radius !== undefined) $("radius").value = s.radius;
+  if (s.stock !== undefined) $("stock").value = s.stock;
   const name = $("material").value === s.material ? $("material").selectedOptions[0].textContent.replace(/ \(default\)$/, "") : s.material;
   const note = kept.length ? ` (${kept.join("; ")})` : "";
   $("status").textContent = `${pointer} ${intentNote(r.intent, name)}${note}`;

@@ -1,0 +1,13 @@
+{
+  "entry": "rate",
+  "description": "CamCraftLabs#395: the reply an agent reads, headless: reply_format 1, and the settings used with where each came from (no intent in the design: the call's settings).",
+  "design": "sharp_corner.sc",
+  "params": {"material": "aluminum-6061", "directions": "6", "tool_min_radius": 1.5},
+  "expect": {
+    "reply": {"result": {"reply_format": 1, "material": "aluminum-6061",
+      "intent": {"design": null, "material": "aluminum-6061", "machine": "6", "tool_min_diameter": 3.0,
+                 "finish_ra": 3.2, "stock": null,
+                 "from": {"material": "settings", "machine": "settings", "finish_ra": "settings",
+                          "tool_min_diameter": "settings", "stock": "settings"}}}}
+  }
+}

@@ -237,7 +237,8 @@ fn no_button_shows_an_entry_id() {
         assert!(!label.contains('-') && label.len() <= 80, "{label}");
         buttons.push(label.to_string());
     }
-    // `intent` has `model_group: false`: its dialog alone would open empty (CamCraftLabs#396).
+    // `set-intent` and `intent` have `model_group: false` (CamCraftLabs#395); **Intent** is
+    // `intent-edit`, which opens `set-intent` filled with the design's intent (CamCraftLabs#396).
     assert_eq!(buttons, ["Rate", "Fix corners", "Fix finding", "Intent"]);
     // The Plugins menu row and the dialog keep the entry's full name.
     assert_eq!(

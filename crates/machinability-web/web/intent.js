@@ -16,14 +16,15 @@ const END = 0x06054b50;
 
 // The plugin's machines (crates/machinability-plugin/src/intent.rs MACHINES), with its words.
 export const MACHINES = {
-  "3axis": "3-axis",
-  "6": "3-axis, part flipped to six sides",
-  "3+2": "3+2",
-  "4axis-a": "4-axis, rotary A",
-  "4axis-a-reclamp": "4-axis, rotary A, re-clamped",
-  "4axis-b": "4-axis, rotary B",
-  "4axis-b-reclamp": "4-axis, rotary B, re-clamped",
+  "3axis": "3-axis mill, from the top only",
+  "6": "3-axis mill, the part turned to any of its six sides",
+  "3+2": "3+2: the six sides and the 45 degree directions",
+  "4axis": "4-axis indexer around X (A axis)",
+  "4axis-b": "4-axis indexer around Y (B axis)",
 };
+// The intent's fields (intent.rs FIELDS, docs/schemas/machinability-plugin/intent.schema.json),
+// each optional: a field the design leaves out stays the page's setting.
+export const FIELDS = ["material", "machine", "finish_ra", "tool_min_diameter", "stock"];
 // The standard finish, Ra 3.2 µm: the page's "standard" choice.
 const STANDARD_RA = 3.2;
 
@@ -69,18 +70,21 @@ async function inflate(data) {
 
 const positive = (x, max) => typeof x === "number" && Number.isFinite(x) && x > 0 && x <= max;
 
-// The intent's fields checked, as the plugin keeps them: the intent, or a reason it does not read.
+// The intent's fields checked, as the plugin keeps them (only the fields it sets): the intent,
+// or a reason it does not read.
 export function checkIntent(i) {
   if (typeof i !== "object" || i === null || Array.isArray(i)) return { error: "it is not an object" };
-  if (typeof i.material !== "string" || !i.material) return { error: "it names no material" };
-  if (!Object.hasOwn(MACHINES, i.machine)) return { error: `machine "${i.machine}" is not one of ${Object.keys(MACHINES).join(", ")}` };
-  if (!positive(i.finish_ra, 50)) return { error: "its finish is not an Ra in µm" };
-  if (!positive(i.tool_diameter, 200)) return { error: "its smallest tool is not a diameter in mm" };
-  const stock = i.stock ?? null;
-  if (stock !== null && !(Array.isArray(stock) && stock.length === 3 && stock.every((x) => positive(x, 100000)))) {
+  const extra = Object.keys(i).find((k) => !FIELDS.includes(k));
+  if (extra !== undefined) return { error: `"${extra}" is not an intent field` };
+  const has = (k) => i[k] !== undefined && i[k] !== null;
+  if (has("material") && (typeof i.material !== "string" || !i.material.trim())) return { error: "its material is not a name" };
+  if (has("machine") && !Object.hasOwn(MACHINES, i.machine)) return { error: `machine "${i.machine}" is not one of ${Object.keys(MACHINES).join(", ")}` };
+  if (has("finish_ra") && !positive(i.finish_ra, 50)) return { error: "its finish is not an Ra in µm" };
+  if (has("tool_min_diameter") && !positive(i.tool_min_diameter, 200)) return { error: "its smallest tool is not a diameter in mm" };
+  if (has("stock") && !(Array.isArray(i.stock) && i.stock.length === 3 && i.stock.every((x) => positive(x, 100000)))) {
     return { error: "its stock is not three sizes in mm" };
   }
-  return { intent: { material: i.material, machine: i.machine, finish_ra: i.finish_ra, tool_diameter: i.tool_diameter, stock } };
+  return { intent: Object.fromEntries(FIELDS.filter(has).map((k) => [k, i[k]])) };
 }
 
 // The intent a design keeps: {intent} (null when it keeps none, or the file is no design
@@ -106,26 +110,38 @@ export async function readIntent(bytes) {
   }
   if (doc?.intent === undefined || doc?.intent === null) return { intent: null };
   const r = checkIntent(doc.intent);
-  return r.intent ? r : { intent: null, error: r.error };
+  if (!r.intent) return { intent: null, error: r.error };
+  // An empty intent is none, as in the plugin (intent.rs `stored`).
+  return Object.keys(r.intent).length ? r : { intent: null };
 }
 
-// The page's settings for an intent: the values of its controls.
+// The page's settings for an intent: the values of its controls, only for the fields it sets.
+// The plugin's 4-axis machines turn without re-clamping (directions "4axis" and "4axis-b").
 export function pageSettings(i) {
-  const four = /^4axis-([ab])(-reclamp)?$/.exec(i.machine);
-  return {
-    directions: four ? "4axis" : i.machine === "3axis" ? "top" : i.machine,
-    rotary: four ? four[1] : "a",
-    reclamp: Boolean(four?.[2]),
-    material: i.material,
-    finish: Math.abs(i.finish_ra - STANDARD_RA) < 1e-9 ? "standard" : String(i.finish_ra),
-    radius: String(i.tool_diameter / 2),
-    stock: i.stock ? i.stock.join(", ") : "",
-  };
+  const s = {};
+  if (i.machine !== undefined) {
+    const four = i.machine === "4axis" || i.machine === "4axis-b";
+    s.directions = four ? "4axis" : i.machine === "3axis" ? "top" : i.machine;
+    if (four) {
+      s.rotary = i.machine === "4axis-b" ? "b" : "a";
+      s.reclamp = false;
+    }
+  }
+  if (i.material !== undefined) s.material = i.material.trim();
+  if (i.finish_ra !== undefined) s.finish = Math.abs(i.finish_ra - STANDARD_RA) < 1e-9 ? "standard" : String(i.finish_ra);
+  if (i.tool_min_diameter !== undefined) s.radius = String(i.tool_min_diameter / 2);
+  if (i.stock !== undefined) s.stock = i.stock.join(", ");
+  return s;
 }
 
 // The sentence after the plugin pointer: what the settings now are, and what to do next.
 // `materialName` is the material's name on the page (its id when the page does not list it).
 export function intentNote(i, materialName) {
-  const stock = i.stock ? `stock ${i.stock.join(" x ")} mm` : "no stock size";
-  return `Its machining intent is now in the settings below: ${materialName}, ${MACHINES[i.machine]}, Ra ${i.finish_ra} µm, ${i.tool_diameter} mm smallest tool (radius ${i.tool_diameter / 2} mm), ${stock}. Drop its STEP export to check it with them.`;
+  const parts = [];
+  if (i.material !== undefined) parts.push(materialName);
+  if (i.machine !== undefined) parts.push(MACHINES[i.machine]);
+  if (i.finish_ra !== undefined) parts.push(`Ra ${i.finish_ra} µm`);
+  if (i.tool_min_diameter !== undefined) parts.push(`${i.tool_min_diameter} mm smallest tool (radius ${i.tool_min_diameter / 2} mm)`);
+  if (i.stock !== undefined) parts.push(`stock ${i.stock.join(" x ")} mm`);
+  return `Its machining intent is now in the settings below: ${parts.join(", ")}. Drop its STEP export to check it with them.`;
 }

@@ -1,6 +1,6 @@
 {
   "entry": "intent-edit",
-  "description": "CamCraftLabs#396: Edit intent opens the intent form filled with the design's intent; a program gets SolidCraft's refusal instead of a window, as for Settings.",
+  "description": "CamCraftLabs#396: Edit intent opens the set-intent form filled with the design's intent; a program gets SolidCraft's refusal instead of a window, as for Settings.",
   "params": {"panel": "machinability", "event": "press", "path": "intent-edit", "row": null, "value": null},
   "expect": {"error": "any"}
 }

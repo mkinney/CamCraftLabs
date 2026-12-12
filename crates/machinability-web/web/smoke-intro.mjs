@@ -116,7 +116,9 @@ const restore = (s) => `(() => {
 // report.
 async function checkIntent({ evaluate, dropInPage }) {
   const before = await evaluate(SETTINGS);
-  const kept = { material: "titanium-6al4v", machine: "4axis-b-reclamp", finish_ra: 0.8, tool_diameter: 12, stock: [90, 50, 25] };
+  // Re-clamp on first: the plugin's 4-axis machines turn without re-clamping, so the drop clears it.
+  await evaluate(`document.getElementById("reclamp").checked = true`);
+  const kept = { material: "titanium-6al4v", machine: "4axis-b", finish_ra: 0.8, tool_min_diameter: 12, stock: [90, 50, 25] };
   const zip = makeZip([
     { name: "container.json", data: '{"format":"solidcraft-container/1"}', deflate: true },
     { name: DATA_PATH, data: JSON.stringify({ intent: kept }), deflate: true },
@@ -132,10 +134,10 @@ async function checkIntent({ evaluate, dropInPage }) {
   const after = await evaluate(SETTINGS);
   assert.deepEqual(
     after,
-    { directions: "4axis", rotary: "b", reclamp: true, rotaryShown: true, material: "titanium-6al4v", finish: "0.8", radius: "6", stock: "90, 50, 25" },
+    { directions: "4axis", rotary: "b", reclamp: false, rotaryShown: true, material: "titanium-6al4v", finish: "0.8", radius: "6", stock: "90, 50, 25" },
     "the page's settings are the design's intent",
   );
   await evaluate(restore(before));
   assert.deepEqual(await evaluate(SETTINGS), before, "the settings are back for the next checks");
-  return "a design with a machining intent fills the settings (4-axis B re-clamped, titanium, Ra 0.8, R6, stock)";
+  return "a design with a machining intent fills the settings (4-axis B, titanium, Ra 0.8, R6, stock)";
 }

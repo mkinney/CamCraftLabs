@@ -188,22 +188,17 @@ pub fn fix_schema() -> Value {
     }})
 }
 
-/// The material choices of a dialog, in the shared list's order: `{const: <id>, title: <name>}`.
-pub fn material_choices() -> Result<Vec<Value>, String> {
-    Ok(machinability::material::ids()?
+/// The `rate` entry's input schema: the dialog. `additionalProperties` lets the panel's
+/// **Rate again** button send its click event to the same entry.
+pub fn rate_schema() -> Result<Value, String> {
+    let length = |title: &str, default: f64, minimum: f64| json!({"type": "number", "title": title, "default": default, "minimum": minimum, "unit": "mm"});
+    let materials: Vec<Value> = machinability::material::ids()?
         .into_iter()
         .map(|id| {
             let name = machinability::material::lookup(&id).map_or(id.clone(), |(_, m)| m.name);
             json!({"const": id, "title": name})
         })
-        .collect())
-}
-
-/// The `rate` entry's input schema: the dialog. `additionalProperties` lets the panel's
-/// **Rate again** button send its click event to the same entry.
-pub fn rate_schema() -> Result<Value, String> {
-    let length = |title: &str, default: f64, minimum: f64| json!({"type": "number", "title": title, "default": default, "minimum": minimum, "unit": "mm"});
-    let materials = material_choices()?;
+        .collect();
     let mut coolants =
         vec![json!({"const": AS_MACHINE, "title": "As the machine (flood when it does not say)"})];
     coolants.extend(

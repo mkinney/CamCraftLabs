@@ -5,8 +5,8 @@
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, files, log, ui, user_storage};
 use super::{
-    bodies, draw, fingerprint, invalid, keep, load, memory, remember, run, say, status, step_text,
-    stored, token,
+    bodies, draw, fingerprint, invalid, keep, load, memory, remember, run, say, status, stored,
+    token,
 };
 use crate::options::{self, PANEL};
 use crate::saved::Button;
@@ -60,7 +60,10 @@ pub(super) fn refuse(reply: Value, text: &str) -> Result<Value, PluginError> {
 pub(super) fn export(file: &str) -> Result<String, PluginError> {
     let path = format!("grant:{}/{file}", crate::WORK_GRANT);
     run("file.export_step", &json!({ "path": path }))?;
-    Ok(step_text(files::read_file(crate::WORK_GRANT, file)?))
+    Ok(crate::step_from_bytes(files::read_file(
+        crate::WORK_GRANT,
+        file,
+    )?))
 }
 
 /// A fix that failed, and whether the fillet may already have changed the design: then the
@@ -79,8 +82,9 @@ impl From<PluginError> for FixFailed {
 /// Everything a fix decides before it changes the design.
 struct Prepared {
     s: machinability::Settings,
-    /// Where the settings came from: the design's intent or the plugin settings (#396).
-    source: crate::intent::Source,
+    /// The reply's `intent` and the design's intent (CamCraftLabs#395).
+    used: Value,
+    design: Option<crate::intent::Intent>,
     bodies: Vec<String>,
     plan: crate::fix::Plan,
 }
@@ -94,8 +98,7 @@ enum Ready {
 
 fn prepare(params: &Value, from: &FixFrom) -> Result<Ready, PluginError> {
     let saved = stored("settings")?.unwrap_or_else(|| json!({}));
-    // The design's machining intent wins (CamCraftLabs#396): its tool sets the fix's radius.
-    let (s, source) = super::intent::settings(&options::merged(&saved, params))?;
+    let (s, used, design) = super::intent::settings(&options::merged(&saved, params))?;
     let pick = match from {
         FixFrom::Params => crate::fix::pick(params).map_err(|e| invalid("finding", e))?,
         FixFrom::Row { like } => match clicked(params, *like)? {
@@ -149,7 +152,8 @@ fn prepare(params: &Value, from: &FixFrom) -> Result<Ready, PluginError> {
     }
     Ok(Ready::Apply(Box::new(Prepared {
         s,
-        source,
+        used,
+        design,
         bodies,
         plan,
     })))
@@ -166,7 +170,8 @@ pub(super) fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
     };
     let Prepared {
         s,
-        source,
+        used,
+        design,
         bodies,
         plan,
     } = match prepare(params, &from).map_err(unchanged)? {
@@ -197,7 +202,7 @@ pub(super) fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
     // effort: the fix is made, and a failed read must not take it back.
     let requirement = super::requirement::current().unwrap_or_default();
     crate::requirement::add(&mut rated, requirement.as_deref());
-    crate::intent::add(&mut rated, &source);
+    crate::intent::add(&mut rated, used, design.as_ref()); // under the score (#396)
     let text = crate::fix::status(&outcome);
     let now = token()?;
     let saved = crate::list::Saved {
