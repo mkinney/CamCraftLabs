@@ -120,11 +120,12 @@ why = "The handbook says G92 should not be used while tool radius compensation i
 [[rule]]
 id = "BOSCH-CC100M-09"
 kind = "only_g_code"
-codes = ["G22", "G23"]
-fact = "Check of the spec, from verified ncfacts claims (bosch-cc100m p.92): G22 same_block: must be alone in block; G23 same_block: must be alone in block."
+codes = ["G22", "G23", "G24"]
+fact = "Check of the spec, from verified ncfacts claims (bosch-cc100m p.92): G22 same_block: must be alone in block; G23 same_block: must be alone in block; G24 same_block: must be alone in block."
 source = { doc = "Bosch CC 100 M handbook", page = 92 }
 from_facts = [
   { subject = "G22", predicate = "same_block", object = "must be alone in block", page = 92 },
   { subject = "G23", predicate = "same_block", object = "must be alone in block", page = 93 },
+  { subject = "G24", predicate = "same_block", object = "must be alone in block", page = 94 },
 ]
-why = "The subprogram call G22 and the conditional jump G23 must be alone in their block; no other G code may share it. Other instructions of the block are not checked."
+why = "The subprogram call G22, the conditional jump G23 and the unconditional jump G24 must be alone in their block; no other G code may share it. Other instructions of the block are not checked."

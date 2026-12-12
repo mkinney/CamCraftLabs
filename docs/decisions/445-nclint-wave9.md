@@ -1,6 +1,6 @@
 ## CamCraftLabs#445 - nc-lint rule sets, wave 9
 
-**Decided.** Eight controls get a generated rule set, 69 rules in all. Each rule names its verified `ncfacts` claims in `rules/generated/spec/<control>.toml`; the set is in `nc-lint`, the fold-in crate and the web page.
+**Decided.** Eight controls get a generated rule set, 70 rules in all. Each rule names its verified `ncfacts` claims in `rules/generated/spec/<control>.toml`; the set is in `nc-lint`, the fold-in crate and the web page.
 
 | Control | Rules | Errors | Warnings |
 |---|---|---|---|
@@ -8,7 +8,7 @@
 | `brother-tc31a` | 16 | 10 | 6 |
 | `brother-tc32b` | 11 | 8 | 3 |
 | `beckhoff-twincat-cnc` | 8 | 7 | 1 |
-| `anilam-5000m` | 8 | 2 | 6 |
+| `anilam-5000m` | 9 | 3 | 6 |
 | `anilam-6000m` | 5 | 3 | 2 |
 | `anilam-4200t` | 3 | 3 | 0 |
 | `bosch-cc100m` | 9 | 6 | 3 |
@@ -42,9 +42,9 @@ Limits of the sets, on purpose:
 - Allen-Bradley G16.1: R is required "in the initial activation block", which nc-lint cannot tell from a later re-command, and its conflict lists are ranges and conditions (home-return codes, I/J/K arcs in G02 and G03, work-offset changes). G68: its block may hold only some other G codes (the plane and mode codes), so the alone-in-block check would refuse good blocks, and "no circular move immediately following" has no state. G31 and G37 carry the same "immediately following block" claim. G40, G41 and G42 forbid an arc only on the compensation entry and exit move, while an arc during compensation is fine, so the state check would over-fire. G15 refuses axis words in its block, and no check forbids a word letter on one code.
 - Brother TC-31A: the range groups (G00-G03, G40-G42, G73-G89, G177-G189) have no single-code claims, so the generator cannot build them; G22 and G23 have no modal-group claim of their own (their conflicts name ranges in the object). TC-32B has no single-code modal-group claim at all, so it gets no same-group rule.
 - Beckhoff: the "path interpolation" group is left out, because its claims say G331 and G332 are deselected by modal motion blocks, so their coexistence is not a contradiction.
-- ANILAM 5000M G49 (elbow milling): the claim says cutter compensation must not run while the cycle executes; the engines have no state for that cycle (G49 is not one of their drilling-cycle codes), so a check would need an engine change. The B, C and K words are "Required" only as `takes_word` claims.
+- ANILAM 5000M G49 (elbow milling): the B, C and K words are "Required" only as `takes_word` claims, so no rule asks for them. Its conflict with cutter compensation is checked (rule 09, with G5, G6, M700 and M701, as on the 6000M).
 - ANILAM 4200T: M98 "alone on its block" (the alone-in-block check reads G codes only), the compensation-start claim that G41 and G42 must include a G00 or G01 move (no check requires another code's presence), and the arc-in-the-compensation-block claims (an arc during compensation is allowed, so the state check would over-fire).
 
 Also left out: rows in `lane/families.toml`, so the nightly lane does not use these sets yet; the new controls have no CamCraft post family, so there is no posted program to lint by hand. The README carries no control count to update (wave 8 made it point at `rules/generated/`).
 
-**Cost to change.** `sh scripts/nclint-regen.sh` rewrites every set from its spec and the data, rewrites the fold-in JSON copies and runs the tests (CamCraftLabs#363); for one control, `nc-lint gen rules/generated/spec/<control>.toml --out rules/generated/<control>.toml` and `UPDATE_FOLDIN_RULES=1 cargo test -p nc-lint --test foldin_parity` do the same. A new set needs its spec and one entry each in `crates/nc-lint/src/builtin.rs` and `crates/camcraft-nclint/src/builtin.rs`. An engine state for the elbow-milling cycle (or for rotation) would let the dropped claims become rules. Once CamCraftLabs#435's export lands, `agie-agievision` can get its set the same way.
+**Cost to change.** `sh scripts/nclint-regen.sh` rewrites every set from its spec and the data, rewrites the fold-in JSON copies and runs the tests (CamCraftLabs#363); for one control, `nc-lint gen rules/generated/spec/<control>.toml --out rules/generated/<control>.toml` and `UPDATE_FOLDIN_RULES=1 cargo test -p nc-lint --test foldin_parity` do the same. A new set needs its spec and one entry each in `crates/nc-lint/src/builtin.rs` and `crates/camcraft-nclint/src/builtin.rs`. An engine state for rotation would let the dropped rotation claims become rules. Once CamCraftLabs#435's export lands, `agie-agievision` can get its set the same way.

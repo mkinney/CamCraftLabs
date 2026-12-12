@@ -133,6 +133,33 @@ fn bosch_cc100m() {
     good_and_bad("bosch-cc100m", good, "G22", "G22 G90", "BOSCH-CC100M-09");
 }
 
+/// Each cycle or scaling code that the 5000M refuses under compensation is found.
+#[test]
+fn anilam_5000m_refuses_its_cycles_under_compensation() {
+    for code in ["G5", "G6", "G49", "M700", "M701"] {
+        let with = |comp: &str| format!("F200.\n{comp}\nG01 X5.\n{code} X1. Y1.\nG40\nM30\n");
+        assert_eq!(findings("anilam-5000m", &with("G40")), [], "{code}");
+        assert_eq!(
+            findings("anilam-5000m", &with("G41 D1")),
+            [(4, "ANILAM-5000M-09".to_string())],
+            "{code}"
+        );
+    }
+}
+
+/// G24 must be alone in its block, like G22 and G23.
+#[test]
+fn bosch_cc100m_jump_is_alone_in_its_block() {
+    let good = "G17 G90 G94 G54\nG00 X100. Y50.\nG24 P1\nM30\n";
+    good_and_bad(
+        "bosch-cc100m",
+        good,
+        "G24 P1",
+        "G24 P1 G90",
+        "BOSCH-CC100M-09",
+    );
+}
+
 #[test]
 fn the_shared_programs_stay_clean() {
     for control in [

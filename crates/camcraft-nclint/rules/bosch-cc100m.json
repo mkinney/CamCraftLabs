@@ -144,16 +144,17 @@
     {
       "codes": [
         "G22",
-        "G23"
+        "G23",
+        "G24"
       ],
-      "fact": "Check of the spec, from verified ncfacts claims (bosch-cc100m p.92): G22 same_block: must be alone in block; G23 same_block: must be alone in block.",
+      "fact": "Check of the spec, from verified ncfacts claims (bosch-cc100m p.92): G22 same_block: must be alone in block; G23 same_block: must be alone in block; G24 same_block: must be alone in block.",
       "id": "BOSCH-CC100M-09",
       "kind": "only_g_code",
       "source": {
         "doc": "Bosch CC 100 M handbook",
         "page": 92
       },
-      "why": "The subprogram call G22 and the conditional jump G23 must be alone in their block; no other G code may share it. Other instructions of the block are not checked."
+      "why": "The subprogram call G22, the conditional jump G23 and the unconditional jump G24 must be alone in their block; no other G code may share it. Other instructions of the block are not checked."
     }
   ],
   "title": "Bosch CC 100 M control (generated from ncfacts)"

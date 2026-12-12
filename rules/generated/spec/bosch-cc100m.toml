@@ -136,8 +136,9 @@ page = 92
 claims = [
   { subject = "G22", predicate = "same_block", object = "must be alone in block", page = 92 },
   { subject = "G23", predicate = "same_block", object = "must be alone in block", page = 93 },
+  { subject = "G24", predicate = "same_block", object = "must be alone in block", page = 94 },
 ]
-check = { kind = "only_g_code", codes = ["G22", "G23"] }
-why = "The subprogram call G22 and the conditional jump G23 must be alone in their block; no other G code may share it. Other instructions of the block are not checked."
-clean = "G22\nG23 X1.\n"
-fault = "G22 G90\n"
+check = { kind = "only_g_code", codes = ["G22", "G23", "G24"] }
+why = "The subprogram call G22, the conditional jump G23 and the unconditional jump G24 must be alone in their block; no other G code may share it. Other instructions of the block are not checked."
+clean = "G22\nG23 X1.\nG24 P1\n"
+fault = "G24 G90\n"
