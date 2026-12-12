@@ -79,6 +79,7 @@ impl Sim<'_> {
         if let Some(f) = self.need_cycle_feed(b, m) {
             return f;
         }
+        self.st.next_frame = self.cycle_frame();
         let start = self.st.pos;
         let x = num(b, 'X').unwrap_or(start[0]);
         let y = num(b, 'Y').unwrap_or(start[1]);

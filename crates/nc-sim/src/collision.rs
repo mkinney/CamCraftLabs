@@ -6,9 +6,10 @@ use findings::Severity;
 
 use crate::collision_sample::{sample_step, samples};
 use crate::geometry::{Carrier, EPSILON, Geometry};
-use crate::issue::{Issue, Move, Outcome, Run};
-use crate::machine::{CollisionTool, Machine, Solid};
+use crate::issue::{EventKind, Issue, Outcome, Run};
+use crate::machine::{CollisionTool, GeometryFrame, Machine, Solid};
 use crate::rules::Cite;
+use crate::setup::{Place, Placer, Setup};
 
 /// Whether the collision check ran over the whole accepted path.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -45,10 +46,18 @@ pub struct ToolUse {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Collision {
     pub status: Status,
+    /// What was not checked, and why. Hits can be there too: they come from the part
+    /// that was checked.
     pub not_simulated: Vec<String>,
     pub issues: Vec<Issue>,
     pub solids: Vec<SolidUse>,
     pub tool: Option<ToolUse>,
+    /// `program` or `machine`: what the positions of the solids are measured from.
+    pub frame: &'static str,
+    /// The work offset that the caller gave, in the machine file's units.
+    pub work_offset: Option<[f64; 3]>,
+    /// The solids that the path was run against; empty when the check did not run.
+    pub checked_against: Vec<&'static str>,
 }
 
 impl Collision {
@@ -58,11 +67,19 @@ impl Collision {
     }
 }
 
-/// Checks an accepted run against the machine file's geometry. A missing solid or tool
-/// value is a reason for "not simulated", never a guess.
+/// Checks an accepted run against the machine file alone (no values of the job).
 pub fn check(run: &Run, machine: &Machine) -> Collision {
+    check_setup(run, machine, &Setup::default())
+}
+
+/// Checks an accepted run against the machine file's geometry, with the values of the
+/// job. A missing value is a reason for "not simulated", never a guess; the solids that
+/// the file has are checked even when another one is missing.
+pub fn check_setup(run: &Run, machine: &Machine, setup: &Setup) -> Collision {
+    let geometry = &machine.geometry;
     let mut not_simulated = Vec::new();
     let mut issues = Vec::new();
+    let mut checked_against = Vec::new();
     let solids: Vec<SolidUse> = machine
         .geometry
         .named()
@@ -75,7 +92,8 @@ pub fn check(run: &Run, machine: &Machine) -> Collision {
             moves_with: solid.moves_with.word(),
         })
         .collect();
-    let tool = machine.collision.as_ref().map(|tool| ToolUse {
+    let spec = setup.tool.as_ref().or(machine.collision.as_ref());
+    let tool = spec.map(|tool| ToolUse {
         source: tool.source.clone(),
         basis: tool.basis.word(),
         page: tool.page,
@@ -91,7 +109,6 @@ pub fn check(run: &Run, machine: &Machine) -> Collision {
         Outcome::Refused => not_simulated.push("the control refuses the program".to_string()),
         Outcome::NotSimulated => not_simulated.push("the program is not simulated".to_string()),
     }
-    let geometry = &machine.geometry;
     for (name, present) in [
         ("table", geometry.table.is_some()),
         ("column", geometry.column.is_some()),
@@ -102,79 +119,127 @@ pub fn check(run: &Run, machine: &Machine) -> Collision {
             not_simulated.push(format!("no geometry.{name} in the machine file"));
         }
     }
-    if machine.collision.is_none() {
-        not_simulated
-            .push("no tool and holder envelope in the machine file ([collision])".to_string());
+    if spec.is_none() {
+        not_simulated.push(
+            "no tool and holder envelope in the machine file ([collision]) or for the job \
+             (--tool-envelope)"
+                .to_string(),
+        );
     }
-
-    if !not_simulated.is_empty() {
-        return Collision {
-            status: Status::NotSimulated,
-            not_simulated,
-            issues,
-            solids,
-            tool,
-        };
-    }
-
-    let Some(spec) = machine.collision.as_ref() else {
-        return Collision {
-            status: Status::NotSimulated,
-            not_simulated,
-            issues,
-            solids,
-            tool: None,
-        };
+    let offset = match geometry.frame {
+        GeometryFrame::Program => Some([0.0; 3]),
+        GeometryFrame::Machine => setup.work_offset,
     };
-    let step = sample_step(spec, &machine.geometry);
-    for m in &run.moves {
-        if (3..6).any(|i| (m.end[i] - m.start[i]).abs() > EPSILON) {
-            not_simulated.push(format!(
-                "line {}: a move of a rotary axis: the tool pose is not modelled",
-                m.line
-            ));
-            break;
-        }
-        let points = match samples(m, machine, step) {
-            Ok(points) => points,
-            Err(reason) => {
-                not_simulated.push(reason);
-                break;
-            }
-        };
-        for point in points {
-            if let Some(issue) = hit(m, point, spec, &machine.geometry, machine) {
-                issues.push(issue);
-                break;
-            }
-        }
+    if offset.is_none() {
+        not_simulated.push(
+            "the geometry is in machine coordinates and the work offset of the job is not \
+             known (--work-offset)"
+                .to_string(),
+        );
     }
-
-    if not_simulated.is_empty() {
-        Collision {
-            status: Status::Checked,
-            not_simulated,
-            issues,
-            solids,
-            tool,
+    let fits = setup.check(machine);
+    let changes = run
+        .events
+        .iter()
+        .filter(|e| e.kind == EventKind::ToolChange)
+        .count();
+    if setup.tool.is_some() && changes > 1 {
+        not_simulated.push(format!(
+            "{changes} tool changes and one --tool-envelope: the other tools are not known"
+        ));
+    }
+    match (fits, spec, offset) {
+        (Err(e), _, _) => not_simulated.push(e),
+        (Ok(()), Some(spec), Some(offset))
+            if run.outcome == Outcome::Accepted && !solids.is_empty() =>
+        {
+            checked_against = solids.iter().map(|s| s.name).collect();
+            let (hits, left) = walk(run, machine, spec, offset);
+            issues = hits;
+            not_simulated.extend(left);
         }
-    } else {
-        Collision {
-            status: Status::NotSimulated,
-            not_simulated,
-            issues: Vec::new(),
-            solids,
-            tool,
-        }
+        _ => {}
+    }
+    Collision {
+        status: if not_simulated.is_empty() {
+            Status::Checked
+        } else {
+            Status::NotSimulated
+        },
+        not_simulated,
+        issues,
+        solids,
+        tool,
+        frame: geometry.frame.word(),
+        work_offset: setup.work_offset,
+        checked_against,
     }
 }
 
+/// Runs the path against the solids: the hits, and what could not be checked (each
+/// reason once, with its first line and how many moves have it).
+fn walk(
+    run: &Run,
+    machine: &Machine,
+    tool: &CollisionTool,
+    offset: [f64; 3],
+) -> (Vec<Issue>, Vec<String>) {
+    let mut issues = Vec::new();
+    let mut left: Vec<(&'static str, usize, usize)> = Vec::new();
+    let mut leave = |why: &'static str, line: usize| match left.iter_mut().find(|l| l.0 == why) {
+        Some(l) => l.2 += 1,
+        None => left.push((why, line, 1)),
+    };
+    let named = machine.geometry.named();
+    // Above this height nothing can be hit. A solid that moves has no such height.
+    let top = if named.iter().all(|(_, s)| s.moves_with == Carrier::Table) {
+        named.iter().map(|(_, s)| s.z_max).fold(f64::MIN, f64::max)
+    } else {
+        f64::INFINITY
+    };
+    let step = sample_step(tool, &machine.geometry);
+    let mut placer = Placer::new(machine, offset, tool);
+    for m in &run.moves {
+        if (3..6).any(|i| (m.end[i] - m.start[i]).abs() > EPSILON) {
+            leave(
+                "a move of a rotary axis: the tool pose is not modelled, so nothing after it is checked",
+                m.line,
+            );
+            break;
+        }
+        let points = match placer.place(m) {
+            Place::Whole(p) => samples(&p, step).unwrap_or_else(|why| {
+                leave(why, m.line);
+                vec![p.end]
+            }),
+            Place::Part { lowest, .. } if lowest.is_some_and(|z| z >= top) => Vec::new(),
+            Place::Part { why, end, .. } => {
+                leave(why, m.line);
+                end.into_iter().collect()
+            }
+        };
+        issues.extend(
+            points
+                .into_iter()
+                .find_map(|p| hit(m.line, p, tool, &machine.geometry, machine)),
+        );
+    }
+    let left = left
+        .into_iter()
+        .map(|(why, line, count)| match count {
+            1 => format!("line {line}: {why}"),
+            n => format!("line {line} and {} more: {why}", n - 1),
+        })
+        .collect();
+    (issues, left)
+}
+
 /// The first hit at one sample point: the tool or holder against a solid fixed in the
-/// program frame, or a solid that moves with the spindle against one fixed in the
-/// program frame. Solids that move with the spindle keep a fixed place to the tool, so
+/// frame of the geometry, or a solid that moves with the spindle against a fixed one.
+/// Solids that move with the spindle keep a fixed place to the tool, so
 /// that pair is checked once, when the machine file is read.
 fn hit(
-    m: &Move,
+    line: usize,
     point: [f64; 3],
     tool: &CollisionTool,
     geometry: &Geometry,
@@ -207,7 +272,7 @@ fn hit(
                     piece_source: &tool.source,
                     moves: "the tool envelope",
                 };
-                return Some(issue(m, &what, name, solid, overlap, machine));
+                return Some(issue(line, &what, name, solid, overlap, machine));
             }
         }
     }
@@ -226,7 +291,7 @@ fn hit(
                         _ => "it moves with the spindle",
                     },
                 };
-                return Some(issue(m, &what, name, solid, overlap, machine));
+                return Some(issue(line, &what, name, solid, overlap, machine));
             }
         }
     }
@@ -241,7 +306,7 @@ struct Meeting<'a> {
 }
 
 fn issue(
-    m: &Move,
+    line: usize,
     what: &Meeting,
     name: &str,
     solid: &Solid,
@@ -260,10 +325,10 @@ fn issue(
         solid.source, what.moves, what.piece_source
     );
     Issue {
-        line: m.line,
+        line,
         block: String::new(),
         rule_id: "NS-COLLISION".to_string(),
-        what: format!("line {}: the {piece} meets the {name}", m.line),
+        what: format!("line {line}: the {piece} meets the {name}"),
         why: format!(
             "the {piece} at the sampled position overlaps the {name} solid; the geometry \
              source is {} and the {piece} source is {}",

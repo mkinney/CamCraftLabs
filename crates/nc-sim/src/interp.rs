@@ -6,7 +6,7 @@
 use findings::Severity;
 use nc_lint::token::{Block, tokenize};
 
-use crate::issue::{Blend, Event, EventKind, Issue, Move, MoveKind, Outcome, Run};
+use crate::issue::{Blend, Event, EventKind, Frame, Issue, Move, MoveKind, Outcome, Run};
 use crate::machine::Machine;
 use crate::rules::{Cite, Code, Rules};
 
@@ -31,10 +31,15 @@ pub struct State {
     pub comp: bool,
     pub tlo: bool,
     pub work: i64,
+    /// The work offset in force with the P of G54.1 (zero for the others).
+    pub wcs: (i64, i64),
     pub path: i64,
     pub retract_r: bool,
     pub motion: Option<Code>,
     pub pos: [f64; 6],
+    /// What X, Y and Z of `pos` are measured from, and the same for the next end point.
+    pub frame: [Frame; 3],
+    pub next_frame: [Frame; 3],
     pub feed: f64,
     pub speed: f64,
     pub spindle: i64,
@@ -62,10 +67,13 @@ impl Default for State {
             comp: false,
             tlo: false,
             work: 540,
+            wcs: (540, 0),
             path: 640,
             retract_r: false,
             motion: None,
             pos: [0.0; 6],
+            frame: [Frame::Unknown; 3],
+            next_frame: [Frame::Unknown; 3],
             feed: 0.0,
             speed: 0.0,
             spindle: 50,
@@ -75,6 +83,14 @@ impl Default for State {
             cycle_p: 0.0,
             blend: Blend::Unknown(START_BLEND.to_string()),
         }
+    }
+}
+
+impl State {
+    /// Something moved the machine to a place that no fact gives.
+    pub(crate) fn lose_position(&mut self) {
+        self.frame = [Frame::Unknown; 3];
+        self.next_frame = self.frame;
     }
 }
 
@@ -295,8 +311,11 @@ impl Sim<'_> {
             plane: self.st.plane,
             blend: self.st.blend.clone(),
             home: false,
+            start_frame: self.st.frame,
+            end_frame: self.st.next_frame,
         });
         self.st.pos = end;
+        self.st.frame = self.st.next_frame;
     }
 
     /// Records a dwell, tool change, spindle start or stop after the moves so far.

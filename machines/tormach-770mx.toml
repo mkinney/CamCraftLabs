@@ -56,11 +56,7 @@ peck_clearance = 0.01
 # - accel.x/y/z: no source yet (no fact, not in CamCraft's file). From the owner's timed
 #   runs (CamCraftLabs#173, compared in CamCraftLabs#178).
 # - tool_change_s, spindle_start_s: no source yet; the same runs.
-# Collision geometry (CamCraftLabs#121): none yet, so the collision check is "not simulated".
-# The manuals give sizes, not places in the program frame; the values and what the owner
-# must measure are in docs/nc-sim-770mx-manual-values.md. The table carries X and Y (manual
-# p. 106), so the head is `moves_with = "spindle"` and the column and enclosure are
-# `moves_with = "spindle_xy"` (docs/decisions/121-nc-sim-collision-carriers.md).
+# Collision geometry (CamCraftLabs#121) is at the end of this file: the table only.
 
 [motion.rapid.x]
 value = 300.0
@@ -76,3 +72,27 @@ source = "CamCraft assets/machines/tormach-770mx.mch, controller Y max_rapid_spe
 value = 250.0
 basis = "calibration"
 source = "CamCraft assets/machines/tormach-770mx.mch, controller Z max_rapid_speed (CamCraft's own file); not checked against the operator manual or the machine"
+
+# Collision geometry (CamCraftLabs#121, docs/decisions/121-nc-sim-machine-frame.md), in
+# machine coordinates: the X, Y and Z of G53, Z at the spindle nose. A check needs the work
+# offset and the tool of the job (`nc-sim <program> --work-offset --tool-envelope`).
+# The table carries X and Y (manual p. 106), so it stands still in these coordinates.
+# The head (`moves_with = "spindle"`), and the column and enclosure (`"spindle_xy"`), are
+# missing: no document that may be cited gives their extents. While they are missing the
+# check stays "not simulated" as a whole, and hits with the table are still reported. What
+# the owner must measure is in docs/nc-sim-770mx-manual-values.md.
+[geometry]
+frame = "machine"
+
+# 26 x 8 in around the table centre X7 Y-3.75, top 13.75 in below the nose at Z0. The bottom
+# is not the table's thickness: one Z travel (13.25 in) below the top, so everything under
+# the top inside the table's outline counts as table.
+[geometry.table]
+basis = "calibration"
+source = "derived from documents, not measured on the machine: size 26 x 8 in and 13.75 in from spindle to table at most, UM10587 0626A p. 33; X along the table, Z0 at the top of the travel, the same manual pp. 106 and 156; table centre at machine X7 Y-3.75, ATC owner's guide TD10627 1220A p. 3. The 770MX specification sheet of 07/21 p. 1 gives 12.75 in, the one of 03/26 p. 1 gives 13.75 in: the owner measures it"
+x_min = -6.0
+x_max = 20.0
+y_min = -7.75
+y_max = 0.25
+z_min = -27.0
+z_max = -13.75

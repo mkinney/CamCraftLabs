@@ -112,6 +112,24 @@ pub struct Move {
     pub blend: Blend,
     /// A G28/G30 move: it ends at a stored position that the simulator assumes.
     pub home: bool,
+    /// What X, Y and Z of `start` are measured from.
+    pub start_frame: [Frame; 3],
+    /// What X, Y and Z of `end` are measured from.
+    pub end_frame: [Frame; 3],
+}
+
+/// What one coordinate of the path is measured from. The path itself is printed with
+/// every offset zero; the collision check in machine coordinates needs the difference.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Frame {
+    /// The program has not set it: the program start, or a stored G28/G30 position.
+    #[default]
+    Unknown,
+    /// Work coordinates: the work offset in force (code and the P of G54.1), and whether
+    /// tool length compensation was on (Z is then the tool tip, else the spindle nose).
+    Work { wcs: (i64, i64), tlo: bool },
+    /// Machine coordinates (G53): the position of the axis itself, the spindle nose in Z.
+    Machine,
 }
 
 /// How the control joins a move to the next one (G61, G61.1, G64).

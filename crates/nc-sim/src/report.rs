@@ -8,6 +8,7 @@ use serde_json::{Value, json};
 use crate::collision::{self, Collision, Status};
 use crate::issue::{MoveKind, Outcome, Run};
 use crate::machine::Machine;
+use crate::setup::Setup;
 use crate::timing::{CycleTime, cycle_time};
 
 /// Rule id of the cycle-time finding.
@@ -71,18 +72,31 @@ pub fn cycle_line(ct: &CycleTime) -> String {
 
 /// The collision check as one line of text.
 pub fn collision_line(col: &Collision) -> String {
-    match col.status {
-        Status::NotSimulated => format!("not simulated: {}", col.not_simulated.join("; ")),
-        Status::Checked if col.issues.is_empty() => "checked: no collision".to_string(),
-        Status::Checked => format!(
+    let hits = (!col.issues.is_empty()).then(|| {
+        let what: Vec<&str> = col.issues.iter().map(|i| i.what.as_str()).collect();
+        format!(
             "{} collision finding(s): {}",
             col.issues.len(),
-            col.issues
-                .iter()
-                .map(|i| i.what.as_str())
-                .collect::<Vec<_>>()
-                .join("; ")
-        ),
+            what.join("; ")
+        )
+    });
+    match col.status {
+        Status::Checked => hits.unwrap_or("checked: no collision".to_string()),
+        Status::NotSimulated => {
+            let part = hits.or_else(|| {
+                (!col.checked_against.is_empty()).then(|| {
+                    format!(
+                        "no hit found with the {}",
+                        col.checked_against.join(", the ")
+                    )
+                })
+            });
+            let left = col.not_simulated.join("; ");
+            match part {
+                Some(p) => format!("{p}. The whole check is not simulated: {left}"),
+                None => format!("not simulated: {left}"),
+            }
+        }
     }
 }
 
@@ -128,8 +142,18 @@ pub fn cycle_finding(ct: &CycleTime, file: &str, machine: &Machine) -> Finding {
 
 /// The whole JSON report of one program (`nc-sim <program> --format json`).
 pub fn json(run: &Run, file: &str, machine: &Machine) -> Result<Value, String> {
+    json_setup(run, file, machine, &Setup::default())
+}
+
+/// The same report with the values of the job (`--work-offset`, `--tool-envelope`).
+pub fn json_setup(
+    run: &Run,
+    file: &str,
+    machine: &Machine,
+    setup: &Setup,
+) -> Result<Value, String> {
     let ct = cycle_time(run, machine);
-    let col = collision::check(run, machine);
+    let col = collision::check_setup(run, machine, setup);
     let mut f: Vec<Finding> = run.issues.iter().map(|i| i.to_finding(file)).collect();
     f.extend(col.issues.iter().map(|i| i.to_finding(file)));
     if run.outcome == Outcome::Accepted {
@@ -189,6 +213,9 @@ pub fn json(run: &Run, file: &str, machine: &Machine) -> Result<Value, String> {
                 Status::NotSimulated => "not_simulated",
             },
             "not_simulated": col.not_simulated,
+            "frame": col.frame,
+            "work_offset": col.work_offset,
+            "checked_against": col.checked_against,
             "solids": col
                 .solids
                 .iter()

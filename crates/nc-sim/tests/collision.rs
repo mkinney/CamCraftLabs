@@ -74,7 +74,7 @@ fn a_clear_program_and_a_clear_arc_have_no_collision_finding() {
 }
 
 #[test]
-fn the_real_770mx_file_has_no_geometry_or_tool_envelope_and_is_not_simulated() {
+fn the_real_770mx_file_alone_is_not_simulated_and_says_what_is_missing() {
     let (rules, machine) = common::rules_and_machine();
     let run = simulate("G20 G17 G90 G94\nG1 Z-1 F30\nM30\n", &rules, &machine);
     assert_eq!(run.outcome, Outcome::Accepted);
@@ -82,7 +82,9 @@ fn the_real_770mx_file_has_no_geometry_or_tool_envelope_and_is_not_simulated() {
     assert!(!col.checked());
     assert!(col.issues.is_empty());
     let why = col.not_simulated.join("; ");
-    assert!(why.contains("geometry.table"), "{why}");
+    assert!(!why.contains("geometry.table"), "the table is there: {why}");
+    assert!(why.contains("--work-offset"), "{why}");
+    assert!(col.checked_against.is_empty(), "nothing ran: {col:?}");
     assert!(why.contains("geometry.column"), "{why}");
     assert!(why.contains("geometry.head"), "{why}");
     assert!(why.contains("geometry.enclosure"), "{why}");
