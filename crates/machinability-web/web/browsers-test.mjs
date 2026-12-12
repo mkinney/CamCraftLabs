@@ -16,7 +16,10 @@ const PORT = 4457;
 const BROWSERS = {
   firefox: {
     command: ["geckodriver", "--port", String(PORT)],
-    capabilities: { browserName: "firefox", "moz:firefoxOptions": { prefs: { "webgl.force-enabled": true } } },
+    // The window starts at its size: after full screen, Firefox goes back to the size it started with,
+    // not to one that WebDriver set later.
+    capabilities: { browserName: "firefox", "moz:firefoxOptions": { args: ["-width", "1000", "-height", "660"], prefs: { "webgl.force-enabled": true } } },
+    sized: true,
   },
   safari: { command: ["safaridriver", "-p", String(PORT)], capabilities: { browserName: "safari" } },
 };
@@ -85,7 +88,7 @@ async function main() {
     });
     session = s.sessionId;
     // Inside the 1024x768 screen of the CI runner, else the window comes back from full screen smaller.
-    await call("POST", `/session/${session}/window/rect`, { x: 10, y: 40, width: 1000, height: 660 });
+    if (!browser.sized) await call("POST", `/session/${session}/window/rect`, { x: 10, y: 40, width: 1000, height: 660 });
     await call("POST", `/session/${session}/url`, { url });
     const b = driver(session);
     const until = async (test, what) => {
