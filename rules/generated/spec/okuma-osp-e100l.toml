@@ -1,0 +1,319 @@
+# Spec for the generated rule file rules/generated/okuma-osp-e100l.toml (CamCraftLabs#441).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# Blocks with variables (`=`) or multi-letter words (CALL, GOTO, NLAP1) are macro
+# blocks that the tokenizer skips, so no rule here reads them.
+
+control = "okuma-osp-e100l"
+title = "Okuma OSP-E100L lathe control (generated from ncfacts)"
+
+[docs]
+"Okuma CNC Systems OSP-E100L Programming Manual, Pub. No. 4283-E (LE33-011-R2)" = "OKUMA-4283-E"
+
+# Only the two groups that the data lists as modal groups: the offset plane
+# (G17, G18, G119) and nose radius compensation (G40, G41, G42).
+[[rule]]
+id = "OKUMA-OSP-E100L-01"
+predicate = "in_modal_group"
+groups = ["offset-plane", "radius-comp"]
+page = 107
+impact = "will_fail"
+why = "Two codes of one group in a block contradict each other (two offset planes, or compensation on and off). The control alarms or keeps only one, and the nose radius offset may go the wrong way."
+suggest = [
+  { fix = "Keep only the code you mean in this block.", trade_off = "The other mode must be set in another block if you need it." },
+]
+clean = "G18\nG42 G01 X20. Z-5. F0.2\nG40 G00 X50.\n"
+fault = "G41 G42 G01 X20. Z-5. F0.2\n"
+
+[[rule]]
+id = "OKUMA-OSP-E100L-02"
+predicate = "claims"
+page = 39
+claims = [
+  { subject = "G90", predicate = "conflicts_with", object = "G91", page = 39 },
+  { subject = "G91", predicate = "conflicts_with", object = "G90", page = 39 },
+]
+check = { kind = "same_group", groups = [["G90", "G91"]] }
+impact = "will_fail"
+why = "G90 (absolute) and G91 (incremental) contradict each other. With both in one block the end point is not defined, and the tool may go to a place you did not mean."
+suggest = [
+  { fix = "Keep G90 or G91 in the block and remove the other.", trade_off = "None." },
+]
+clean = "G90 G00 X20. Z5.\nG91 G01 Z-5. F0.2\n"
+fault = "G90 G91 G00 X20. Z5.\n"
+
+[[rule]]
+id = "OKUMA-OSP-E100L-03"
+predicate = "requires_word"
+subjects = ["G96"]
+page = 62
+impact = "will_fail"
+why = "Each block with G96 needs the cutting speed S in the same block. Without S the constant surface speed is not set as you meant."
+suggest = [
+  { fix = "Write the cutting speed in the G96 block, for example `G96 S150`.", trade_off = "None." },
+]
+clean = "G96 S150 M03\n"
+fault = "G96 M03\n"
+
+[[rule]]
+id = "OKUMA-OSP-E100L-04"
+predicate = "requires_word"
+subjects = ["G102", "G103"]
+page = 256
+positive = true
+impact = "will_fail"
+why = "The arc commands G102 and G103 need the radius L in each block. Without L the control alarms."
+no_safe_suggestion = "Only the programmer knows the radius of the arc, so no fix can be suggested safely; add the L word."
+clean = "G102 X20. C90. L10. F100.\n"
+fault = "G102 X20. C90. F100.\n"
+
+[[rule]]
+id = "OKUMA-OSP-E100L-05"
+predicate = "requires_word"
+subjects = ["G85", "G86", "G88"]
+words = ["D"]
+page = 189
+positive = true
+impact = "will_fail"
+why = "The LAP cycles G85, G86 and G88 need a positive depth of cut D. Without D, or with D zero or less, the cycle alarms."
+suggest = [
+  { fix = "Give the depth of cut with D, for example `D2.`.", trade_off = "None." },
+]
+clean = "G85 N100 D2. F0.3 U0.4 W0.2\n"
+fault = "G85 N100 F0.3 U0.4 W0.2\n"
+
+[[rule]]
+id = "OKUMA-OSP-E100L-06"
+predicate = "requires_word"
+subjects = ["G88"]
+words = ["H"]
+page = 193
+positive = true
+impact = "will_fail"
+why = "The LAP threading cycle G88 needs a positive thread height H. Without H, or with H zero or less, the cycle alarms."
+no_safe_suggestion = "Only the programmer knows the thread height, so no fix can be suggested safely; add the H word."
+clean = "G88 N100 D0.3 H0.9 F1.5\n"
+fault = "G88 N100 D0.3 F1.5\n"
+
+[[rule]]
+id = "OKUMA-OSP-E100L-07"
+predicate = "claims"
+page = 116
+claims = [
+  { subject = "G32 K", predicate = "conflicts_with", object = "G32 A", page = 116 },
+  { subject = "G72 A", predicate = "conflicts_with", object = "G72 K", page = 127 },
+]
+check = { kind = "words_together", triggers = ["G32", "G72"], first = ["K"], second = ["A"] }
+impact = "will_fail"
+why = "In G32 and G72 a taper is given either by K or by the angle A, not by both. With both, the taper of the thread is not defined."
+suggest = [
+  { fix = "Keep K or A for the taper and remove the other.", trade_off = "None." },
+]
+clean = "G32 X30. Z-20. K1. F1.5\n"
+fault = "G32 X30. Z-20. K1. A5. F1.5\n"
+
+[[rule]]
+id = "OKUMA-OSP-E100L-08"
+predicate = "claims"
+page = 114
+claims = [
+  { subject = "G33 I", predicate = "conflicts_with", object = "G33 A", page = 114 },
+  { subject = "G71 A", predicate = "conflicts_with", object = "G71 I", page = 125 },
+]
+check = { kind = "words_together", triggers = ["G33", "G71"], first = ["I"], second = ["A"] }
+impact = "will_fail"
+why = "In G33 and G71 a taper is given either by I or by the angle A, not by both. With both, the taper of the thread is not defined."
+suggest = [
+  { fix = "Keep I or A for the taper and remove the other.", trade_off = "None." },
+]
+clean = "G33 X30. Z-20. I1. F1.5\n"
+fault = "G33 X30. Z-20. I1. A5. F1.5\n"
+
+[[rule]]
+id = "OKUMA-OSP-E100L-09"
+predicate = "claims"
+page = 106
+claims = [
+  { subject = "tool-nose-radius-comp", predicate = "conflicts_with", object = "G31", page = 106 },
+  { subject = "tool-nose-radius-comp", predicate = "conflicts_with", object = "G32", page = 106 },
+  { subject = "tool-nose-radius-comp", predicate = "conflicts_with", object = "G33", page = 106 },
+]
+check = { kind = "forbidden_while", codes = ["G31", "G32", "G33"], state = "cutter_comp", same_block = true }
+impact = "will_fail"
+why = "The thread cutting codes G31, G32 and G33 cannot be used while nose radius compensation (G41/G42) is on. The control alarms, or the thread is cut on an offset path."
+suggest = [
+  { fix = "Cancel the compensation with G40 before the thread cutting block.", trade_off = "Turn compensation on again after the thread if later cuts need it." },
+]
+clean = "G42 G01 X20. Z-5. F0.2\nG40 G00 X50.\nG33 X30. Z-20. F1.5\n"
+fault = "G42 G01 X20. Z-5. F0.2\nG33 X30. Z-20. F1.5\n"
+
+[[rule]]
+id = "OKUMA-OSP-E100L-10"
+predicate = "claims"
+page = 267
+claims = [
+  { subject = "M100", predicate = "conflicts_with", object = "tool-nose-radius-comp", page = 267 },
+]
+check = { kind = "forbidden_while", codes = ["M100"], state = "cutter_comp", same_block = true }
+impact = "will_fail"
+why = "M100 stops the look-ahead that nose radius compensation needs. With compensation on, the offset path is not computed as you meant."
+suggest = [
+  { fix = "Cancel the compensation with G40 before M100.", trade_off = "Turn compensation on again after the wait if later cuts need it." },
+]
+clean = "G42 G01 X20. Z-5. F0.2\nG40 G00 X50.\nM100\n"
+fault = "G42 G01 X20. Z-5. F0.2\nM100\n"
+
+[[rule]]
+id = "OKUMA-OSP-E100L-11"
+predicate = "claims"
+page = 147
+claims = [
+  { subject = "G180", predicate = "same_block", object = "must be programmed alone without other commands", page = 147 },
+  { subject = "G136", predicate = "same_block", object = "must be alone in block", page = 263 },
+]
+check = { kind = "only_g_code", codes = ["G136", "G180"] }
+impact = "will_fail"
+why = "G180 and G136 must be alone in their block. Another G code there is not run as you meant, or the control alarms. This check sees the other G codes only."
+suggest = [
+  { fix = "Put the other codes in a block of their own.", trade_off = "One more block." },
+]
+clean = "G180\nG00 X100.\n"
+fault = "G180 G00 X100.\n"
+
+[[rule]]
+id = "OKUMA-OSP-E100L-12"
+predicate = "claims"
+page = 67
+claims = [
+  { subject = "M110", predicate = "same_block", object = "must be commanded alone in block", page = 67 },
+  { subject = "M193", predicate = "same_block", object = "must be commanded alone in block", page = 69 },
+  { subject = "M195", predicate = "same_block", object = "must be commanded alone in block", page = 69 },
+  { subject = "M196", predicate = "same_block", object = "must be commanded alone in block", page = 69 },
+]
+check = { kind = "only_g_code", codes = ["M110", "M193", "M195", "M196"] }
+impact = "will_fail"
+why = "M110, M193, M195 and M196 must be alone in their block. A G code there is not run as you meant, or the control alarms. This check sees the G codes only."
+suggest = [
+  { fix = "Put the G code in a block of its own.", trade_off = "One more block." },
+]
+clean = "M110\nG00 X100.\n"
+fault = "M110 G00 X100.\n"
+
+[[rule]]
+id = "OKUMA-OSP-E100L-13"
+predicate = "claims"
+page = 147
+claims = [
+  { subject = "G181", predicate = "conflicts_with", object = "G95", page = 147 },
+  { subject = "G182", predicate = "conflicts_with", object = "G95", page = 147 },
+  { subject = "G183", predicate = "conflicts_with", object = "G95", page = 147 },
+  { subject = "G189", predicate = "conflicts_with", object = "G95", page = 147 },
+  { subject = "G190", predicate = "conflicts_with", object = "G95", page = 147 },
+  { subject = "G185", predicate = "conflicts_with", object = "G94", page = 178 },
+  { subject = "G186", predicate = "conflicts_with", object = "G94", page = 178 },
+  { subject = "G187", predicate = "conflicts_with", object = "G94", page = 178 },
+  { subject = "G188", predicate = "conflicts_with", object = "G94", page = 178 },
+]
+check = { kind = "same_group", groups = [["G181", "G95"], ["G182", "G95"], ["G183", "G95"], ["G189", "G95"], ["G190", "G95"], ["G185", "G94"], ["G186", "G94"], ["G187", "G94"], ["G188", "G94"]] }
+impact = "will_fail"
+why = "The M-tool cycles G181 to G183, G189 and G190 take their feed per minute (G94) only, and the tapping cycles G185 to G188 take their feed per revolution (G95) only. The other feed mode in the cycle block is refused. This check sees the feed mode code in the cycle block only."
+suggest = [
+  { fix = "Use G94 with G181 to G183, G189 and G190, and G95 with G185 to G188.", trade_off = "The F value must be given in the units of that feed mode." },
+]
+clean = "G94 G181 X20. Z-10. F100.\n"
+fault = "G95 G181 X20. Z-10. F0.1\n"
+
+[[rule]]
+id = "OKUMA-OSP-E100L-14"
+predicate = "claims"
+page = 63
+claims = [
+  { subject = "program-format", predicate = "limit", object = "1 S, 1 T, and 8 M codes per block", page = 63 },
+]
+check = { kind = "max_per_block", letter = "S", max = 1 }
+impact = "will_fail"
+why = "A block takes one S word. With two, only one spindle speed is used and it may not be the one you meant."
+suggest = [
+  { fix = "Keep one S word in the block.", trade_off = "None." },
+]
+clean = "G97 S800 M03\n"
+fault = "G97 S800 S900 M03\n"
+
+[[rule]]
+id = "OKUMA-OSP-E100L-15"
+predicate = "claims"
+page = 63
+claims = [
+  { subject = "program-format", predicate = "limit", object = "1 S, 1 T, and 8 M codes per block", page = 63 },
+]
+check = { kind = "max_per_block", letter = "T", max = 1 }
+impact = "will_fail"
+why = "A block takes one T word. With two, the turret indexes to one of them only, and the wrong tool may cut."
+suggest = [
+  { fix = "Keep one T word in the block, and change tools in separate blocks.", trade_off = "None." },
+]
+clean = "T010101\n"
+fault = "T010101 T020202\n"
+
+[[rule]]
+id = "OKUMA-OSP-E100L-16"
+predicate = "claims"
+page = 63
+claims = [
+  { subject = "program-format", predicate = "limit", object = "1 S, 1 T, and 8 M codes per block", page = 63 },
+]
+check = { kind = "max_per_block", letter = "M", max = 8 }
+impact = "will_fail"
+why = "A block takes at most eight M codes. More are not run, so a spindle or coolant command may not happen."
+suggest = [
+  { fix = "Move the extra M codes to another block.", trade_off = "One more block." },
+]
+clean = "M03 M08\n"
+fault = "M03 M08 M40 M41 M42 M43 M44 M26 M27\n"
+
+[[rule]]
+id = "OKUMA-OSP-E100L-17"
+predicate = "claims"
+page = 20
+claims = [
+  { subject = "M", predicate = "limit", object = "0 to 511", page = 20 },
+]
+check = { kind = "word_range", word = "M", min = 0, max = 511, integer = true }
+impact = "will_fail"
+why = "M codes on this control are whole numbers from 0 to 511. A larger number is not an M code the control knows."
+no_safe_suggestion = "Only the programmer knows which M code is meant, so no fix can be suggested safely."
+clean = "M511\n"
+fault = "M512\n"
+
+[[rule]]
+id = "OKUMA-OSP-E100L-18"
+predicate = "claims"
+page = 20
+claims = [
+  { subject = "O", predicate = "limit", object = "0000 to 9999 numeric range", page = 20 },
+]
+check = { kind = "word_range", word = "O", min = 0, max = 9999, integer = true }
+impact = "will_fail"
+why = "A numeric program name on this control has at most four digits (0000 to 9999). A longer number is not accepted."
+suggest = [
+  { fix = "Give the program a number from 0000 to 9999.", trade_off = "Calls of this program must use the new name." },
+]
+clean = "O1234\nG00 X0\n"
+fault = "O12345\nG00 X0\n"
+
+[[rule]]
+id = "OKUMA-OSP-E100L-19"
+predicate = "claims"
+page = 20
+claims = [
+  { subject = "N", predicate = "limit", object = "0000 to 9999 numeric range", page = 20 },
+]
+check = { kind = "word_range", word = "N", min = 0, max = 9999, integer = true }
+impact = "will_fail"
+why = "A numeric sequence name on this control has at most four digits (0000 to 9999). A longer number is not accepted."
+suggest = [
+  { fix = "Renumber the blocks from 0 to 9999, or leave the N words out.", trade_off = "Jumps and LAP calls that name a sequence must be changed too." },
+]
+clean = "N10 G00 X0\n"
+fault = "N10000 G00 X0\n"

@@ -264,7 +264,7 @@ pub enum Check {
 }
 
 /// The rule files that ship with the crate: `(control id, JSON text)`.
-const BUILTIN: [(&str, &str); 11] = [
+const BUILTIN: &[(&str, &str)] = &[
     ("fanuc-0if-mc", include_str!("../rules/fanuc-0if-mc.json")),
     ("grbl", include_str!("../rules/grbl.json")),
     ("grblhal", include_str!("../rules/grblhal.json")),
@@ -275,6 +275,38 @@ const BUILTIN: [(&str, &str); 11] = [
     ),
     ("linuxcnc", include_str!("../rules/linuxcnc.json")),
     ("mach4", include_str!("../rules/mach4.json")),
+    (
+        "mitsubishi-m800",
+        include_str!("../rules/mitsubishi-m800.json"),
+    ),
+    (
+        "mitsubishi-m800-lathe",
+        include_str!("../rules/mitsubishi-m800-lathe.json"),
+    ),
+    (
+        "miyano-fanuc-lathe",
+        include_str!("../rules/miyano-fanuc-lathe.json"),
+    ),
+    (
+        "okuma-osp-7000l",
+        include_str!("../rules/okuma-osp-7000l.json"),
+    ),
+    (
+        "okuma-osp-e100l",
+        include_str!("../rules/okuma-osp-e100l.json"),
+    ),
+    (
+        "okuma-osp-e100m",
+        include_str!("../rules/okuma-osp-e100m.json"),
+    ),
+    (
+        "okuma-osp-p200l",
+        include_str!("../rules/okuma-osp-p200l.json"),
+    ),
+    (
+        "okuma-osp-p200m",
+        include_str!("../rules/okuma-osp-p200m.json"),
+    ),
     (
         "sinumerik-810m",
         include_str!("../rules/sinumerik-810m.json"),
