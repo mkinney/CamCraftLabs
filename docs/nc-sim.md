@@ -81,7 +81,9 @@ in [decisions/121-nc-sim-motion.md](decisions/121-nc-sim-motion.md); in short:
 - Every value of the model is in the machine file's `[motion]` table with a `basis`
   (`manual` with a page, or `calibration`) and a `source`. A value that is missing makes the
   cycle time "not simulated", with the name of the value. `cycle_time.parameters` lists every
-  value and fact that the estimate used.
+  value and fact that the estimate used. The feed limits are there with the basis and page of
+  their `[sources]` entry; an entry that is only a text counts as `calibration`
+  ([decisions/121-nc-sim-value-sources.md](decisions/121-nc-sim-value-sources.md)).
 - `lower_bound_seconds` is the time at the programmed feeds and rapid rates with no
   acceleration, plus the known dwells: no run can be faster. It is given even when the
   estimate is not simulated.
@@ -173,8 +175,9 @@ values of the job:
 G53 moves and moves without G43 are placed by the nose. These are not placed, and are named as
 "not simulated": the way from the program start without `--start-position`, the way from
 G28/G30, a tool change or a probing move to the next point, the motion of M6 itself, a second
-work offset, and a second tool (also one that is used before the only tool change) when there
-is one `--tool-envelope`.
+work offset, a second tool (also one that is used before the only tool change) when there
+is one `--tool-envelope`, and a canned cycle that starts before X, Y and Z are in its work
+coordinates. A program with no move is "not simulated" too.
 
 **When the result can be "checked: no collision".** On a `"machine"` file all of these are
 necessary: the four solids, the three values above, and a program with none of the items in the
