@@ -1,27 +1,31 @@
 //! "Apply fix" in the plugin (CamCraftLabs#264): rounds the chosen MACH-SHARP-CORNER corners of
 //! the open design with SolidCraft's own `solid.fillet`, then checks the changed design again.
 //! SolidCraft makes one plugin call one undo step and rolls the whole call back when it fails
-//! (SolidCraft 0.60.2 `docs/plugins.md`, "Plugins", first section), so `check` failing leaves the
-//! design as it was, and one Undo takes a fix back.
+//! (SolidCraft 0.60.2 `docs/plugins.md`, "Plugins", first section), so one Undo takes a fix back.
+//! Which corners fit is in room.rs, and which of them SolidCraft can round in partial.rs.
 //! Provenance: our own code on the machinability crate's fix module (docs/decisions/264-apply-fix.md).
 
+pub use crate::room::{Blocked, room};
 use machinability::brep::Brep;
 use machinability::fix::{self, Outcome, Pick, Target};
-use machinability::geom::{V, cross, len, sub, unit};
+use machinability::geom::{V, len, sub};
 use machinability::{Analysis, Settings};
 use serde_json::{Value, json};
 
 /// The file the fixed design is exported to, in the approved folder, for the check after.
 pub const FIXED_FILE: &str = "machinability-fixed.step";
 
-/// What the fix will do: the corners, the radius and the `solid.fillet` parameters.
+/// What the fix will do: the corners and the radius.
 pub struct Plan {
     pub targets: Vec<Target>,
     pub radius: f64,
-    /// The parameters of the one `solid.fillet` command.
-    pub fillet: Value,
     pub before: Analysis,
     pub brep: Brep,
+}
+
+/// The parameters of the one `solid.fillet` command that rounds `targets`.
+pub fn fillet(targets: &[Target], radius: f64) -> Value {
+    fix::solidcraft_script(targets, radius)["commands"][0]["params"].clone()
 }
 
 fn positive(params: &Value, key: &str) -> Result<Option<usize>, String> {
@@ -112,12 +116,9 @@ pub fn plan(step_text: &str, s: &Settings, pick: &Pick, radius: f64) -> Result<P
     let brep = machinability_web::step::read(step_text)?;
     let before = machinability::analyze("design", &brep, s)?;
     let targets = fix::targets(&brep, &before, fix::SHARP_CORNER, pick)?;
-    let script = fix::solidcraft_script(&targets, radius);
-    let fillet = script["commands"][0]["params"].clone();
     Ok(Plan {
         targets,
         radius,
-        fillet,
         before,
         brep,
     })
@@ -138,7 +139,7 @@ pub fn slack(before: &Brep, after: &Brep) -> f64 {
 }
 
 /// Checks the design SolidCraft changed: every chosen corner is gone and the volume grew by
-/// the fillets. An error means the plugin call fails, so SolidCraft rolls the change back.
+/// the fillets. On an error the plugin takes the fillet back.
 pub fn check(p: &Plan, after_text: &str, s: &Settings) -> Result<Outcome, String> {
     let after_brep = machinability_web::step::read(after_text)
         .map_err(|e| format!("the changed design does not read back: {e}; nothing was changed"))?;
@@ -167,74 +168,17 @@ pub fn status(o: &Outcome) -> String {
     )
 }
 
-/// A corner the fix cannot round, and why.
-#[derive(Debug, Clone, PartialEq)]
-pub struct Blocked {
-    pub number: usize,
-    pub at: V,
-    pub why: String,
-}
-
 fn at_text(at: V) -> String {
     format!("({:.1}, {:.1}, {:.1})", at[0], at[1], at[2])
 }
 
-/// The corners whose walls are too narrow for the radius (CamCraftLabs#310). A fillet of radius
-/// `r` in a corner takes `r` of each of the corner's two walls, measured across the wall from
-/// the corner edge, so a flat wall with `k` of the chosen corners on it (at most 2, one at each
-/// end) must be at least `k * r` wide. Plane geometry; a curved wall is left to SolidCraft.
-pub fn room(brep: &Brep, targets: &[Target], r: f64) -> Vec<Blocked> {
-    let mut out = Vec::new();
-    for t in targets {
-        let Some(edge) = brep.edges.iter().find(|e| {
-            e.faces.len() == 2
-                && t.faces.iter().all(|f| e.faces.contains(f))
-                && len(sub(e.mid, t.at)) < 1e-3
-        }) else {
-            continue;
-        };
-        let along = unit(sub(edge.b, edge.a));
-        for &f in &t.faces {
-            let Some(face) = brep.faces.get(f).filter(|x| x.kind == "plane") else {
-                continue;
-            };
-            let across = unit(cross(face.normal, along));
-            if !across.iter().all(|c| c.is_finite()) {
-                continue;
-            }
-            let width = brep.extent(face, across);
-            let k = targets
-                .iter()
-                .filter(|o| o.faces.contains(&f))
-                .count()
-                .min(2);
-            let need = r * k as f64;
-            if width < need - 1e-6 {
-                let fillets = if k == 1 {
-                    format!("a fillet of R{r} needs {need:.2} mm")
-                } else {
-                    format!("the {k} fillets of R{r} at its ends need {need:.2} mm")
-                };
-                out.push(Blocked {
-                    number: t.number,
-                    at: t.at,
-                    why: format!("its wall is {width:.2} mm wide and {fillets}"),
-                });
-                break;
-            }
-        }
-    }
-    out
-}
-
-/// The chosen corners that SolidCraft's refusal names by a point on the edge (`[x, y, z]`, the
-/// form the fix passes to `solid.fillet`), within 1e-3 mm.
+/// The chosen corners that SolidCraft's refusal names by a point on the edge, within 1e-3 mm:
+/// 0.60.2 writes "at the edge at (30.000, -17.000, 25.000)"; `[x, y, z]`, the form the fix passes
+/// to `solid.fillet`, is read too.
 pub fn named(text: &str, targets: &[Target]) -> Vec<usize> {
     let mut points: Vec<V> = Vec::new();
-    for part in text.split('[').skip(1) {
-        let Some((inner, _)) = part.split_once(']') else {
-            continue;
-        };
+    for part in text.split(['[', '(']).skip(1) {
+        let inner = part.split([']', ')']).next().unwrap_or_default();
         let xs: Vec<f64> = inner
             .split(',')
             .filter_map(|x| x.trim().parse::<f64>().ok())
@@ -254,8 +198,8 @@ pub fn named(text: &str, targets: &[Target]) -> Vec<usize> {
 const SHOWN: usize = 3;
 /// Finding numbers the status line lists; the rest are counted.
 const LISTED: usize = 20;
-/// Bytes of SolidCraft's refusal the status line quotes; the reply has all of it.
-const REASON_BYTES: usize = 300;
+/// Bytes of a corner's reason the status line quotes; the reply has all of it.
+const REASON_BYTES: usize = 200;
 /// The longest plugin log message SolidCraft 0.60.2 takes, in bytes (its refusal in CI:
 /// "plugin limit exceeded: log message length (1024 bytes)").
 pub const LOG_BYTES: usize = 1024;
@@ -273,7 +217,7 @@ pub fn clip(text: &str, max: usize) -> String {
 }
 
 /// Finding numbers as a short list: the first [`LISTED`], then how many more.
-fn numbers(list: &[usize]) -> String {
+pub(crate) fn numbers(list: &[usize]) -> String {
     let shown: Vec<String> = list.iter().take(LISTED).map(|n| n.to_string()).collect();
     match list.len().checked_sub(LISTED) {
         Some(more) if more > 0 => format!("{} and {more} more", shown.join(", ")),
@@ -282,20 +226,19 @@ fn numbers(list: &[usize]) -> String {
 }
 
 /// A fix that applies nothing (CamCraftLabs#310): the reply and the panel's status line, naming
-/// each corner that stopped it and why. `blocked` are the corners found by [`room`]; `refused`
-/// is SolidCraft's reason when its `solid.fillet` refused the corners together.
-pub fn refusal(p: &Plan, blocked: &[Blocked], refused: Option<&str>) -> (Value, String) {
-    let n = p.targets.len();
-    let mut corners: Vec<Value> = blocked
-        .iter()
-        .map(|b| json!({"finding": b.number, "at": b.at, "why": b.why}))
-        .collect();
+/// the corners and why each cannot be rounded. `blocked` is every chosen corner: the ones found
+/// by [`room`] and the ones SolidCraft refused (partial.rs).
+pub fn refusal(radius: f64, blocked: &[Blocked]) -> (Value, String) {
+    let n = blocked.len();
     // The status line names the first corners in full and the rest by number; the reply's
     // `refused` lists every one.
     let mut parts: Vec<String> = blocked
         .iter()
         .take(SHOWN)
-        .map(|b| format!("finding {} at {}: {}", b.number, at_text(b.at), b.why))
+        .map(|b| {
+            let why = clip(&b.why, REASON_BYTES);
+            format!("finding {} at {}: {why}", b.number, at_text(b.at))
+        })
         .collect();
     if blocked.len() > SHOWN {
         let rest: Vec<usize> = blocked[SHOWN..].iter().map(|b| b.number).collect();
@@ -305,38 +248,27 @@ pub fn refusal(p: &Plan, blocked: &[Blocked], refused: Option<&str>) -> (Value, 
             numbers(&rest)
         ));
     }
-    if let Some(reason) = refused {
-        let named = named(reason, &p.targets);
-        let which = if named.is_empty() {
-            let all: Vec<usize> = p.targets.iter().map(|t| t.number).collect();
-            format!(
-                "SolidCraft did not name the corner; it refused finding(s) {} together. Fix them one at a time with Fix chosen to find it",
-                numbers(&all)
-            )
-        } else {
-            format!("finding(s) {}", numbers(&named))
-        };
-        for t in p.targets.iter().filter(|t| named.contains(&t.number)) {
-            corners.push(json!({"finding": t.number, "at": t.at, "why": reason}));
-        }
-        parts.push(format!(
-            "{which}: SolidCraft's fillet said: {}",
-            clip(reason, REASON_BYTES)
-        ));
-    }
-    let status = format!(
-        "Rounded none of the {n} corner(s) with R{}: {}. The design is as it was.",
-        p.radius,
-        parts.join("; ")
+    let (head, details) = (
+        format!(
+            "Rounded none of the {n} corner(s) with R{}",
+            crate::room::short(radius)
+        ),
+        parts.join("; "),
     );
+    // The panel shows only the first rows: what to do about narrow walls comes first.
+    let status = if blocked.iter().any(|b| b.wall.is_some()) {
+        let what = crate::partial::left_text(blocked);
+        format!("{head}: {what}. The design is as it was. Details: {details}.")
+    } else {
+        format!("{head}: {details}. The design is as it was.")
+    };
     let reply = json!({
         "applied": false,
         "rule": machinability::fix::SHARP_CORNER,
-        "radius": p.radius,
+        "radius": radius,
         "corners": 0,
         "chosen": n,
-        "refused": corners,
-        "solidcraft": refused,
+        "refused": crate::partial::left_json(blocked),
         "status": status,
     });
     (reply, status)

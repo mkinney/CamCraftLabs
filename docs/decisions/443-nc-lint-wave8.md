@@ -42,4 +42,4 @@ Also left out: rows in `lane/families.toml`, so the nightly lane does not use th
 
 The rules have a `why` but no `impact` and no suggested fix, as in every set but Fanuc and Haas: a report labels their findings `note`, and an `error` still makes the command exit 1.
 
-**Cost to change.** Edit the spec, run `nc-lint gen` for that control and `UPDATE_FOLDIN_RULES=1 cargo test -p nc-lint --test foldin_parity`. A new set needs its spec and one entry each in `crates/nc-lint/src/builtin.rs` and `crates/camcraft-nclint/src/rules.rs`. The tests read the spec folder, so no test list or count changes.
+**Cost to change.** Edit the spec, run `nc-lint gen` for that control and `UPDATE_FOLDIN_RULES=1 cargo test -p nc-lint --test foldin_parity`. A new set needs its spec and one entry each in `crates/nc-lint/src/builtin.rs` and `crates/camcraft-nclint/src/builtin.rs`. The tests read the spec folder, so no test list or count changes.
