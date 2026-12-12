@@ -24,15 +24,14 @@ sys.path.insert(0, str(HERE))
 import build_site as bs  # noqa: E402
 
 
-OLD_URL = "https://craftydevs.org/camcraft/labs/"
-
-# A link (with a scheme, or scheme-relative) to the old address, as bytes, so binary files need no decoding.
-OLD_LINK = re.compile(rb"(?:https?:)?//(?:www\.)?craftydevs\.org/camcraft/labs\b")
+# A link (with a scheme, or scheme-relative; any case of the host, with or without a port) to the old
+# address, as bytes, so binary files need no decoding.
+OLD_LINK = re.compile(rb"(?:https?:)?//(?:www\.)?craftydevs\.org(?::\d+)?/camcraft/labs\b", re.IGNORECASE)
 
 # Tracked files that may still name the old address, each with its reason.
 OLD_LINK_KEPT = {
-    ".github/workflows/labs-site.yml": "SITE_URL of the DreamHost deploy, kept until the owner turns the redirect on",
-    "scripts/site/test_readme_live.py": "this test (OLD_URL and the pattern test)",
+    ".github/workflows/labs-site.yml": "SITE_URL: the DreamHost deploy, then the redirect job's 301 check",
+    "scripts/site/test_readme_live.py": "this test (the cases of the pattern test)",
     "scripts/site/test_redirect.py": "the redirect tests check the old address answers 301",
 }
 
@@ -93,19 +92,9 @@ class ReadmeLiveTests(unittest.TestCase):
     def test_the_workflow_address_is_the_labs_name(self):
         self.assertEqual(self.url, "https://labs.craftydevs.org/")
 
-    def test_no_document_links_the_old_address(self):
-        # CamCraftLabs#338 item 5: every link moves; the decision records of earlier PRs keep theirs.
-        docs = [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]
-        old = OLD_URL.removeprefix("https://")
-        for doc in docs:
-            with self.subTest(doc=doc.name):
-                text = doc.read_text(encoding="utf-8")
-                links = re.findall(r"https?://" + re.escape(old) + r"\S*", text)
-                self.assertEqual(links, [], f"{doc.name} links the old address")
-
     def test_no_tracked_file_links_the_old_address(self):
-        # CamCraftLabs#338 item 5 beyond README and docs: the web pages, the plugin repository's
-        # template, the crates and the scripts. Only OLD_LINK_KEPT may still name the old host.
+        # CamCraftLabs#338 item 5: README, docs, the web pages, the plugin repository's template,
+        # the crates and the scripts. Only OLD_LINK_KEPT may still name the old host.
         found = old_links(tracked_files())
         self.assertEqual(sorted(set(found) - set(OLD_LINK_KEPT)), [], "files that link the old address")
 
@@ -120,6 +109,8 @@ class ReadmeLiveTests(unittest.TestCase):
         for text in (
             "https://craftydevs.org/camcraft/labs/machinability/",
             "http://www.craftydevs.org/camcraft/labs",
+            "https://CraftyDevs.org/camcraft/labs/",
+            "https://craftydevs.org:443/camcraft/labs/",
             'href="//craftydevs.org/camcraft/labs/support/"',
         ):
             with self.subTest(text=text):

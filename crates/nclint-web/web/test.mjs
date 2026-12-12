@@ -4,7 +4,7 @@
 
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import test from "node:test";
 
@@ -118,6 +118,16 @@ test("the smoke server serves the build with the right types and answers a malfo
     assert.equal(wasm.status, 200);
     assert.equal(wasm.headers.get("content-type"), "application/wasm", "the wasm type matters");
     assert.equal((await fetch(new URL("/%E0", url))).status, 400, "a malformed path gives 400");
+    // A folder address gives the folder's index.html, as on the live site (CamCraftLabs#427).
+    const parent = await startServer(dirname(resolve(dir)));
+    try {
+      const page = await fetch(new URL(`${basename(resolve(dir))}/`, parent.url));
+      assert.equal(page.status, 200, "a folder address");
+      assert.ok(page.headers.get("content-type")?.startsWith("text/html"), "a folder address gives its page");
+    } finally {
+      parent.server.close();
+      parent.server.closeAllConnections();
+    }
   } finally {
     server.close();
     server.closeAllConnections();
