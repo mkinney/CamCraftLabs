@@ -1,8 +1,8 @@
 // The machining intent of a SolidCraft design, read on the page from a dropped .sc (CamCraftLabs#396).
 // Original code. The SolidCraft plugin keeps the intent in the design (material, machine, finish,
-// smallest tool, stock; docs/machinability-plugin.md, "Machining intent"). The page still checks
-// STEP files only (CamCraftLabs#330): from a design it takes just these fields into its settings,
-// so the design's STEP export is checked as the plugin rates the design.
+// smallest tool, stock; docs/machinability-plugin.md, "Machining intent"). The page takes these fields
+// into its settings before it checks the design (CamCraftLabs#430), so it rates the design as the
+// plugin does.
 // A design file is a zip container (SolidCraft docs/design-container.md: entries stored or Deflate,
 // no ZIP64); a plugin's main document is plugins/<plugin id>/data.json in it (SolidCraft
 // docs/plugins.md, "Design storage"). Only that one entry is read; nothing is fetched or sent.
@@ -134,7 +134,7 @@ export function pageSettings(i) {
   return s;
 }
 
-// The sentence after the plugin pointer: what the settings now are, and what to do next.
+// The sentence after the result of a design: what the settings now are, and that they were used.
 // `materialName` is the material's name on the page (its id when the page does not list it).
 export function intentNote(i, materialName) {
   const parts = [];
@@ -143,21 +143,16 @@ export function intentNote(i, materialName) {
   if (i.finish_ra !== undefined) parts.push(`Ra ${i.finish_ra} µm`);
   if (i.tool_min_diameter !== undefined) parts.push(`${i.tool_min_diameter} mm smallest tool (radius ${i.tool_min_diameter / 2} mm)`);
   if (i.stock !== undefined) parts.push(`stock ${i.stock.join(" x ")} mm`);
-  return `Its machining intent is now in the settings below: ${parts.join(", ")}. Drop its STEP export to check it with them.`;
+  return `It was checked with its machining intent, now in the settings above: ${parts.join(", ")}.`;
 }
 
-// A design's machining intent into the page's settings, after the plugin pointer (CamCraftLabs#396).
-// A design without one leaves the settings as they were and the pointer alone. Only the fields the
-// intent sets change; a material or finish this page does not list stays as it was. `get(id)` gives
-// the page's control of that id; `stale()` says a newer file came while this one was read;
-// `showRotary()` shows or hides the rotary settings; `pointer` is the message that comes first.
-export async function applyIntent(file, pointer, { get, stale, showRotary }) {
-  const r = await readIntent(new Uint8Array(await file.arrayBuffer()));
-  if (stale()) return; // a newer file came while this one was read
-  if (!r.intent) {
-    if (r.error) get("status").textContent = `${pointer} Its machining intent does not read (${r.error}); the settings are as they were.`;
-    return;
-  }
+// Puts the machining intent of a design (the answer of readIntent) into the page's settings and gives
+// the sentence for the status, "" when the design keeps none (CamCraftLabs#396, CamCraftLabs#430).
+// Only the fields that the intent sets change; a material or finish that this page does not list
+// stays as it was. `get(id)` gives the page's control of that id; `showRotary()` shows or hides the
+// rotary settings.
+export function applyIntent(r, get, showRotary) {
+  if (!r.intent) return r.error ? `Its machining intent does not read (${r.error}); the settings are as they were.` : "";
   const s = pageSettings(r.intent);
   if (s.directions !== undefined) {
     get("directions").value = s.directions;
@@ -182,6 +177,5 @@ export async function applyIntent(file, pointer, { get, stale, showRotary }) {
   if (s.radius !== undefined) get("radius").value = s.radius;
   if (s.stock !== undefined) get("stock").value = s.stock;
   const name = get("material").value === s.material ? get("material").selectedOptions[0].textContent.replace(/ \(default\)$/, "") : s.material;
-  const note = kept.length ? ` (${kept.join("; ")})` : "";
-  get("status").textContent = `${pointer} ${intentNote(r.intent, name)}${note}`;
+  return `${intentNote(r.intent, name)}${kept.length ? ` (${kept.join("; ")})` : ""}`;
 }
