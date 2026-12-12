@@ -42,7 +42,7 @@ fn signed_requests_over_http() {
     let sk = SigningKey::from_bytes(&[9u8; 32]);
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let key = PublicKey::from_hex(&hex(sk.verifying_key().as_bytes())).expect("key");
-    let app = Arc::new(App::load(&root, key, Box::new(Never)).expect("load"));
+    let app = Arc::new(App::load(&root, Some(key), Box::new(Never)).expect("load"));
     let srv = Arc::new(tiny_http::Server::http("127.0.0.1:0").expect("bind"));
     let port = srv.server_addr().to_ip().expect("ip").port();
     let t = {

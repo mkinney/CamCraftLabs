@@ -1,14 +1,63 @@
 # Running the Discord bot on a test server
 
-Status: **written; rehearsed on the host, not run on Discord** (tracked in CamCraftLabs#167,
-`needs-owner`). The host rehearsal of 2026-12-10 passed; its record is on CamCraftLabs#167, and
-the Discord run waits for the owner's application, token and invite (the owner's split of
-2026-12-10 on that issue). It needs a Discord application and a server whose owner agrees
-(CamCraftLabs#44, "Approval"). Use a test server of your own, never the CamCraft or
-SolidCraft community server, until that server's owner says yes. Do not put the keys below in
-this repository, in an issue, in a log or in a message.
+Status: **written; rehearsed on the host, not run on Discord** (tracked in CamCraftLabs#167).
+The host rehearsal of the HTTP route below passed; its record is on CamCraftLabs#167. The test
+server now takes the **gateway hand-off route** (owner's option A of 2026-12-11 on that
+issue): the Labs commands run through the existing CamCraft Bot, and this program answers one
+command per call with `discord-bot answer`. The HTTP route below stays documented for a later
+public launch. A server joins the bot only with its owner's OK (CamCraftLabs#44, "Approval").
+Use a test server of your own, never the CamCraft or SolidCraft community server, until that
+server's owner says yes. Do not put the keys below in this repository, in an issue, in a log
+or in a message.
 
-## What you need
+## Two routes to a test server
+
+- **Gateway hand-off (CamCraftLabs#167, the plan now).** The CamCraft Bot
+  (`mkinney/camcraft-discord-bot`) is a gateway bot: it connects out to Discord, so there is
+  no public URL, no tunnel and no second application. It registers the nine Labs commands next
+  to its own, and for each one it downloads the attachment to a temporary folder, runs
+  `discord-bot answer`, posts the reply and deletes the file in every case.
+- **HTTP interactions endpoint (below, for a later public launch).** This program is the whole
+  bot: an Interactions Endpoint URL on a host Discord can reach over HTTPS, a bot token for
+  the command registration, and the application of the first steps below.
+
+## The gateway hand-off route (CamCraftLabs#167)
+
+On the host that runs CamCraft Bot:
+
+1. Build this program from `main` with a checkout of this repository (the data and the rule
+   sets are read from it): `cargo build --release -p discord-bot`, and build the STEP reader
+   image the same way as below for `/machinability`.
+2. Check the binary before the bot uses it: `discord-bot commands` prints the nine registered
+   commands, and one call answers:
+
+   ```sh
+   echo '{"type":2,"data":{"name":"ncfact","options":[{"name":"control","value":"haas-ngc-mill"},{"name":"code","value":"G01"}]}}' \
+     | target/release/discord-bot answer --root <this checkout>
+   ```
+
+   It prints the reply as JSON and exits 0; a bad or oversized input is a plain error on
+   stderr with exit 2.
+3. CamCraft Bot hands each of the nine commands to `discord-bot answer --root <checkout>`:
+   one interaction as JSON on stdin — the command name, the options, and a `path` instead of
+   an attachment on a file option — and the reply (text and flags) as JSON on stdout. The bot
+   posts the reply and deletes the temporary file in every case; a Labs failure gives a short
+   error reply and the bot keeps running.
+
+`answer` runs the same command handlers as the HTTP route, with the same size limits
+(CamCraftLabs#379: the size of a file is checked before it is read) and the same time limit
+for a STEP part (CamCraftLabs#378). It has no signature, no rate limit, no queue, no
+listener and no network: the input comes from the bot's own pipe, and the bot keeps its own
+rate limits. It writes no file. CamCraft Bot registers the commands without the autocomplete
+flag (the `answer` mode answers commands only), so the options are typed; the answers name the
+valid values when one is wrong.
+
+The record of the run on the test server goes to CamCraftLabs#167 in the form of step 7 below,
+with the commit shas of both bots, and no host name, URL, ID or token in it.
+
+## The HTTP route: the interactions endpoint (a later public launch)
+
+### What you need
 
 - A Discord account and a test server that you own.
 - A computer that Discord can reach over HTTPS (a tunnel such as `cloudflared` is enough; any
@@ -19,7 +68,7 @@ this repository, in an issue, in a log or in a message.
   more than 5 minutes from the host's clock (CamCraftLabs#378).
 - For `/machinability`: Docker and the reader image, `docker build -t camcraftlabs-step-reader tools/step-reader`.
 
-## Before you start: rehearse on the host
+### Before you start: rehearse on the host
 
 On the computer that will run the bot, run the whole set of commands once without Discord:
 
@@ -35,7 +84,7 @@ of this host, so start Docker first), the three refusals, and whether `$TMPDIR` 
 before and after. If a line is wrong here, it will be wrong on Discord too: fix the host first.
 The rehearsal does not replace the run below: Discord takes no part in it.
 
-## Steps
+### Steps
 
 1. In the Discord developer portal, create an application. Copy its **Application ID** and its
    **Public Key** (64 hex characters). The bot needs the public key only. It needs no bot
@@ -91,7 +140,7 @@ The rehearsal does not replace the run below: Discord takes no part in it.
    $TMPDIR before and after: same / differs
    ```
 
-## What a good run shows
+## What a good run shows (both routes)
 
 - A signed ping is accepted and an unsigned POST is refused (401).
 - Each command answers only to its caller (ephemeral) unless `post_to_channel` is set.
