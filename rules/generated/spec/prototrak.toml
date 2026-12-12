@@ -1,0 +1,64 @@
+# Spec for the generated rule file rules/generated/prototrak.toml (CamCraftLabs#442).
+# Only for a .GCD file that a ProtoTRAK SMX runs as G-code; most claims of this control are about
+# its event prompts, which are no program text. There is no rule on the list of codes: the data
+# has no G90 and no G91, so the list is not complete. Every rule cites verified ncfacts claims of
+# data/ncfacts/prototrak.jsonl. The word rules rest on `takes_word` claims, so they are warnings.
+
+control = "prototrak"
+title = "ProtoTRAK SMX, G-code files .GCD only (generated from ncfacts)"
+
+[docs]
+"XYZ Turret Mill ProtoTRAK SMX CNC Safety, Programming, Operating, & Care Manual, P/N 25049" = "25049"
+
+[[rule]]
+id = "PROTOTRAK-01"
+predicate = "claims"
+page = 151
+severity = "warning"
+claims = [
+  { subject = "G16", qualifier = "SMX", predicate = "takes_word", object = "D", page = 151 },
+]
+check = { kind = "requires_word", triggers = ["G16"], any_of = ["D"] }
+why = "G16 selects a vertical plane by its angle from the X axis, in a D word. Only a warning: no claim says that the word must be there."
+clean = "N10 G16 D30\n"
+fault = "N10 G16\n"
+
+[[rule]]
+id = "PROTOTRAK-02"
+predicate = "claims"
+page = 151
+severity = "warning"
+claims = [
+  { subject = "M98", qualifier = "SMX", predicate = "takes_word", object = "P", page = 151 },
+]
+check = { kind = "requires_word", triggers = ["M98"], any_of = ["P"] }
+why = "The subroutine call M98 takes its target block from a P word. Only a warning: no claim says that the word must be there."
+clean = "N10 M98 P100 L2\n"
+fault = "N10 M98 L2\n"
+
+[[rule]]
+id = "PROTOTRAK-03"
+predicate = "claims"
+page = 151
+severity = "warning"
+claims = [
+  { subject = "M79", qualifier = "SMX", predicate = "takes_word", object = "P", page = 151 },
+  { subject = "M79", qualifier = "SMX", predicate = "is_a", object = "sends SWI 'O' (ASCII 79) command", page = 151 },
+]
+check = { kind = "requires_word", triggers = ["M79"], any_of = ["P"] }
+why = "M79 sends the value of its P word to the control. Only a warning: no claim says that the word must be there."
+clean = "N10 M79 P1\n"
+fault = "N10 M79\n"
+
+[[rule]]
+id = "PROTOTRAK-04"
+predicate = "claims"
+page = 121
+claims = [
+  { subject = "tool-table", qualifier = "SMX", predicate = "limit", object = "tool numbers 1 to 99", page = 121 },
+  { subject = "T", qualifier = "SMX", predicate = "word_meaning", object = "tool number selection", page = 151 },
+]
+check = { kind = "word_range", word = "T", min = 0, max = 99, integer = true }
+why = "The tool table holds the tools 1 to 99. T0 is not flagged, because no claim is about it."
+clean = "N10 T12 M06\n"
+fault = "N10 T100 M06\n"

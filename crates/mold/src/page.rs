@@ -6,12 +6,13 @@
 //! (`render.rs`); light or dark follows the reader's system setting, as there.
 //! Provenance: our own markup.
 
+use crate::cards;
 use crate::check::Check;
 use crate::make::Made;
 use crate::picture::{self, CAVITY_GREY, KINDS};
 use findings::Finding;
 use machinability::brep::Brep;
-use machinability::card::{self, Card};
+use machinability::geom::Mesh;
 use machinability::groups;
 use machinability::page::{css, finding};
 use machinability::render::{View, esc, hex};
@@ -37,6 +38,17 @@ pub fn file_name(path: &str) -> String {
     std::path::Path::new(path)
         .file_name()
         .map_or_else(|| path.to_string(), |n| n.to_string_lossy().into_owned())
+}
+
+/// The process of the check in words.
+fn process_name(c: &Check) -> String {
+    let Some(cast) = &c.cast else {
+        return "Injection molding".into();
+    };
+    crate::data::processes()
+        .ok()
+        .and_then(|t| t.rows.get(&cast.process).map(|r| r.name.clone()))
+        .unwrap_or_else(|| cast.process.clone())
 }
 
 /// The card number of each finding of the check, from the groups of `all` (the check's findings
@@ -72,7 +84,8 @@ pub fn html(brep: &Brep, c: &Check, made: Option<&Made>) -> String {
         .map_or_else(|| "not measured".into(), |t| format!("{t:.2} mm"));
     let _ = writeln!(
         s,
-        "<p>Injection molding along the pull {}, flat parting plane at {:.2} mm, material {}, nominal wall {}: <strong>{}</strong>.</p>",
+        "<p>{} along the pull {}, flat parting plane at {:.2} mm, material {}, nominal wall {}: <strong>{}</strong>.</p>",
+        esc(&process_name(c)),
         esc(&c.pull_label),
         c.parting,
         esc(&c.material),
@@ -87,6 +100,9 @@ pub fn html(brep: &Brep, c: &Check, made: Option<&Made>) -> String {
     s.push_str("<h2>Mold pieces</h2>\n");
     match made {
         Some(m) => mold_section(&mut s, brep, m),
+        None if c.cast.is_some() => s.push_str(
+            "<p>This page checks the part only. <code>mold make --process</code> plans the mold with its sprue, feeders and vents.</p>\n",
+        ),
         None => {
             let ids = crate::data::machines()
                 .map(|t| {
@@ -110,16 +126,11 @@ pub fn html(brep: &Brep, c: &Check, made: Option<&Made>) -> String {
         let _ = writeln!(s, "<h2>Findings: {}</h2>", esc(&groups::summary(&groups)));
     }
     s.push_str("<ol class=\"flist\">\n");
+    let mesh = Mesh::from_brep(brep);
     for g in &groups {
-        if let Some(f) = g.findings.first().and_then(|&i| all.get(i)) {
-            let (title, rest) = card::title(f);
-            let k = Card {
-                title: title.to_string(),
-                rest: rest.to_string(),
-                sources: card::sources(f),
-                closeup: String::new(),
-                sketch: String::new(),
-            };
+        if let Some(f) = g.findings.first().and_then(|&i| all.get(i))
+            && let Some(k) = cards::of_group(&mesh, c, g, all)
+        {
             finding(&mut s, g, f, &k, all);
         }
     }

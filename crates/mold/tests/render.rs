@@ -23,6 +23,24 @@ fn mold(args: &[&str]) -> (i32, String, String) {
     )
 }
 
+/// The page above its findings: the pictures of the part and of the mold. The cards below have
+/// their own pictures (CamCraftLabs#428).
+fn above_findings(p: &str) -> &str {
+    p.split("<h2>Findings").next().unwrap_or("")
+}
+
+/// The pictures of the cards: a close-up of the part for each problem of the part check, and a
+/// sketch for each rule that has one.
+fn card_pictures(groups: &[machinability::groups::Group], part: usize) -> usize {
+    groups
+        .iter()
+        .map(|g| {
+            usize::from(g.findings[0] < part)
+                + usize::from(mold::cards::sketch(&g.rule_id).is_some())
+        })
+        .sum()
+}
+
 /// No script, and no address outside a source link but the SVG namespace name (not a request).
 fn assert_static(name: &str, p: &str) {
     assert!(
@@ -62,9 +80,13 @@ fn every_test_part_gives_a_static_page_with_its_findings_marked() {
         assert_static(&name, &p);
         let n = c.report.findings.len();
         // Two pictures of the part, a dot for each finding in each.
-        assert_eq!(p.matches("<svg").count(), 2, "{name}: pictures");
-        assert_eq!(p.matches("<circle").count(), 2 * n, "{name}: dots");
+        let top = above_findings(&p);
+        assert_eq!(top.matches("<svg").count(), 2, "{name}: pictures");
+        assert_eq!(top.matches("<circle").count(), 2 * n, "{name}: dots");
         let (groups, _) = machinability::groups::group(&c.report.findings);
+        // Every rule of the part check has its close-up and its sketch.
+        assert_eq!(card_pictures(&groups, n), 2 * groups.len(), "{name}");
+        assert_eq!(p.matches("<svg").count(), 2 + 2 * groups.len(), "{name}");
         assert_eq!(
             p.matches(r#"<li class="f "#).count(),
             groups.len(),
@@ -76,7 +98,12 @@ fn every_test_part_gives_a_static_page_with_its_findings_marked() {
                 assert!(p.contains(&esc(&g.fix)), "{name}: {}", g.fix);
             }
         }
-        assert!(p.contains("No machine was given"), "{name}");
+        assert_eq!(
+            p.contains("No machine was given"),
+            c.cast.is_none(),
+            "{name}"
+        );
+        assert_eq!(p.contains("<p>Injection molding along"), c.cast.is_none());
         // The page names the file, never its folder.
         assert!(
             !p.contains(env!("CARGO_MANIFEST_DIR")),
@@ -93,7 +120,8 @@ fn the_page_draws_the_mold_pieces_of_each_stored_case() {
         let p = html(&b, &m.check, Some(&m));
         assert_static(case, &p);
         // Two pictures of the part, then the open mold and the mold from the top.
-        assert_eq!(p.matches("<svg").count(), 4, "{case}");
+        let top = above_findings(&p);
+        assert_eq!(top.matches("<svg").count(), 4, "{case}");
         assert!(p.contains("the moving half lifted off"), "{case}");
         assert_eq!(
             p.matches("<line class=\"mv-line\"").count(),
@@ -126,12 +154,14 @@ fn the_page_draws_the_mold_pieces_of_each_stored_case() {
             groups.len(),
             "{case}"
         );
+        let own = card_pictures(&groups, m.check.report.findings.len());
+        assert_eq!(p.matches("<svg").count(), 4 + own, "{case}: card pictures");
         // Each kind of piece is drawn in its own colour (shaded, so look for the hue's ratio). A
         // gravity mold has no ejector pins (CamCraftLabs#235), so none are drawn.
         for (i, k) in KINDS.iter().enumerate().skip(1) {
             let c = k.colour.expect("colour");
             let want = !(i == kind("MOLD-EJECT") && m.plan.pins.is_empty());
-            assert_eq!(has_shade(&p, c), want, "{case}: {} drawn: {want}", k.key);
+            assert_eq!(has_shade(top, c), want, "{case}: {} drawn: {want}", k.key);
         }
         assert!(!p.contains("No machine was given"));
     }
@@ -207,12 +237,23 @@ fn render_prints_the_picture_or_the_page() {
     assert_eq!(code, 0, "{err}");
     assert_static("clean", &page);
     assert!(page.contains("1.50 % shrinkage") && page.contains("morgan-g100t"));
+    let (code, page, err) = mold(&[
+        "render",
+        &clean,
+        "--page",
+        "--process",
+        "gravity-permanent",
+        "--material",
+        "bronze",
+    ]);
+    assert_eq!(code, 0, "{err}");
+    assert!(page.contains("<p>Gravity, permanent metal mold") && page.contains("CAST-DRAFT"));
 }
 
 #[test]
 fn render_refuses_bad_options() {
     let part = data("parts/clean.brep.json");
-    let bad: [(&[&str], &str); 7] = [
+    let bad: [(&[&str], &str); 9] = [
         (&["--page", "--view", "top"], "--view does not apply"),
         (&["--machine", "tormach"], "apply with --page"),
         (&["--shrink", "1"], "apply with --page"),
@@ -222,6 +263,19 @@ fn render_refuses_bad_options() {
             "--shrink",
         ),
         (&["--view", "sideways"], "view 'sideways'"),
+        (&["--page", "--process", "gravity-sand"], "give the metal"),
+        (
+            &[
+                "--page",
+                "--process",
+                "gravity-sand",
+                "--material",
+                "bronze",
+                "--machine",
+                "tormach",
+            ],
+            "does not apply with --process",
+        ),
         (
             &["--page", "--machine", "tormach", "--pull", "+x"],
             "+Z only",

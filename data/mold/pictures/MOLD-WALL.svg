@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" width="240" height="150" role="img" aria-label="Sketch: a wall too thin freezes before the plastic fills it">
+<title>A wall too thin freezes before the plastic fills it</title>
+<rect width="240" height="150" fill="#ffffff"/>
+<path d="M20 50 H110 V74 H220 V82 H110 V106 H20 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M20 50 H110 V74 H170 V82 H110 V106 H20 Z" fill="#9cb8de" stroke="#2f4f7f"/>
+<path d="M170 68 V88" fill="none" stroke="#d55e00" stroke-width="2"/>
+<text x="30" y="82" font-family="sans-serif" font-size="11" fill="#2f4f7f">melt</text>
+<text x="148" y="60" font-family="sans-serif" font-size="11" fill="#d55e00">freezes here</text>
+<text x="130" y="104" font-family="sans-serif" font-size="11" fill="#d55e00">thin wall</text>
+<text x="20" y="30" font-family="sans-serif" font-size="11" fill="#222222">the flow comes from the left</text>
+<text x="20" y="130" font-family="sans-serif" font-size="11" fill="#222222">too thick: it sinks, cools slowly</text>
+</svg>

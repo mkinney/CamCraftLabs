@@ -358,7 +358,7 @@ fn the_moldability_readme_has_what_the_issue_asks() {
         "solidcraft.io",
         "Tangency",
         "independent",
-        "no web version",
+        "https://labs.craftydevs.org/moldability/",
     ] {
         assert!(readme.contains(name), "{name}");
     }

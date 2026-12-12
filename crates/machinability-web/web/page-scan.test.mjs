@@ -39,6 +39,31 @@ test("a request to another site in any shipped script fails the scan", async () 
   }
 });
 
+// The moldability page (CamCraftLabs#428) ships this page's shared scripts, but takes no link.
+test("the moldability page passes with the strict policy only, and without link.js", async () => {
+  const mold = join(web, "../../moldability-web");
+  const sh = await readFile(join(mold, "build.sh"), "utf8");
+  const own = [...sh.matchAll(/"\$here"\/web\/(\S+)/g)].map((m) => m[1]);
+  const shared = sh.match(/^for f in ([a-z -]+); do$/m)[1].split(" ").map((f) => `${f}.js`);
+  const dir = await mkdtemp(join(tmpdir(), "page-scan-"));
+  try {
+    for (const f of own) await cp(join(mold, "web", f), join(dir, f));
+    for (const f of shared) await cp(join(web, f), join(dir, f));
+    await checkNoRequests(dir, { links: false });
+    await cp(join(web, "link.js"), join(dir, "link.js"));
+    await assert.rejects(checkNoRequests(dir, { links: false }), /link\.js is not in the build/);
+    await rm(join(dir, "link.js"));
+    const page = join(dir, "index.html");
+    const html = await readFile(page, "utf8");
+    const loose = html.replace("connect-src 'self';", "connect-src 'self' https:;");
+    assert.notEqual(loose, html);
+    await writeFile(page, loose);
+    await assert.rejects(checkNoRequests(dir, { links: false }), { name: "AssertionError" });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test("a script that is new in the build is scanned too", async () => {
   await assert.rejects(scan((dir) => writeFile(join(dir, "new.js"), 'navigator.sendBeacon("/x");\n')), /new\.js/);
 });

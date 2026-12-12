@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" width="240" height="150" role="img" aria-label="Sketch: a sudden step in the wall, and a gentle taper instead">
+<title>A sudden step in the wall, and a gentle taper instead</title>
+<rect width="240" height="150" fill="#ffffff"/>
+<path d="M15 60 H60 V84 H105 V100 H15 Z" fill="#c8ccd2" stroke="#555555"/>
+<circle cx="60" cy="84" r="8" fill="none" stroke="#d55e00" stroke-width="2"/>
+<path d="M135 60 H165 L200 84 H225 V100 H135 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M165 60 L200 84" fill="none" stroke="#2f4f7f" stroke-width="2"/>
+<text x="15" y="30" font-family="sans-serif" font-size="11" fill="#d55e00">sudden step:</text>
+<text x="15" y="44" font-family="sans-serif" font-size="11" fill="#d55e00">stress, flow</text>
+<text x="135" y="30" font-family="sans-serif" font-size="11" fill="#2f4f7f">taper over 3 x</text>
+<text x="135" y="44" font-family="sans-serif" font-size="11" fill="#2f4f7f">the change</text>
+<text x="15" y="125" font-family="sans-serif" font-size="11" fill="#222222">part (section)</text>
+</svg>

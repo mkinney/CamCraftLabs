@@ -176,6 +176,8 @@ pub enum State {
     ArcMotion,
     /// Inverse time feed G93 is active.
     InverseTime,
+    /// Constant surface speed G96 is active (not ended by G97 in this block).
+    ConstantSurfaceSpeed,
     /// An earlier block selected G18 or G19 (and this block selects no plane).
     NotXyPlane,
 }
@@ -235,8 +237,8 @@ pub enum Check {
     /// Two codes of one modal group must not be in one block.
     SameGroup { groups: Vec<Vec<String>> },
     /// These codes must not be commanded in this state. With `same_block`, a code of the block
-    /// that turns the state on (G41/G42/G41.1/G42.1 for `cutter_comp`, G93 for `inverse_time`)
-    /// counts too: the control runs it before the listed codes (its order of execution).
+    /// that turns the state on (G41/G42/G41.1/G42.1 for `cutter_comp`, G93 for `inverse_time`,
+    /// G96 for `constant_surface_speed`) counts too: the control runs it before the listed codes.
     ForbiddenWhile {
         codes: Vec<String>,
         state: State,
@@ -264,8 +266,7 @@ pub enum Check {
     /// The program opens with a `%` header line and closes with the
     /// `N99999999 %` end block (the frame of a Heidenhain ISO program).
     ProgramFrame {},
-    /// The value of a numbered parameter word (`Q201=-8` in a Heidenhain ISO
-    /// cycle block) must lie in a range.
+    /// The value of a parameter word (`Q201=-8`, Heidenhain ISO cycle) must lie in a range.
     ParamRange {
         letter: char,
         param: i64,
@@ -293,7 +294,7 @@ impl RuleSet {
             } = rule.check
             {
                 return Err(format!(
-                    "rule {}: same_block applies only to cutter_comp and inverse_time",
+                    "rule {}: same_block does not apply to canned_cycle, arc_motion and not_xy_plane",
                     rule.id
                 ));
             }
