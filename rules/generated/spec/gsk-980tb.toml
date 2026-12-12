@@ -1,0 +1,233 @@
+# Spec for the generated rule file rules/generated/gsk-980tb.toml (CamCraftLabs#439).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "gsk-980tb"
+title = "GSK 980TB lathe control (generated from ncfacts)"
+
+[docs]
+"GSK980TB Lathe CNC System User Manual (Guangzhou CNC Equipment Co.)" = "GSK980TB-User"
+
+# Group 00 (one-shot codes and the multiple cycles G70 to G76) is left out.
+[[rule]]
+id = "GSK-980TB-01"
+predicate = "in_modal_group"
+groups = ["01", "02", "03", "06", "07"]
+page = 33
+impact = "will_fail"
+why = "Two G codes of one modal group in a block contradict each other: two motion modes or turning cycles (G00 to G03, G32 to G34, G90, G92, G94), two spindle modes, two feed modes, two units or two compensation sides. The control alarms or keeps only one, so the block may run in a mode you did not mean."
+suggest = [
+  { fix = "Keep only the G code you mean in this block.", trade_off = "The other mode must be set in another block if you need it." },
+]
+clean = "G98 G00 X10. Z5.\nG01 Z-10. F100.\n"
+fault = "G00 G01 X10. Z5. F100.\n"
+
+[[rule]]
+id = "GSK-980TB-02"
+predicate = "claims"
+page = 39
+claims = [
+  { subject = "G02", predicate = "conflicts_with", object = "simultaneous R and I/K in same block", page = 39 },
+]
+check = { kind = "words_together", triggers = ["G02"], when = "motion", first = ["R"], second = ["I", "K"] }
+impact = "will_fail"
+why = "An arc is given by its radius R or by its centre I/K, not both. With both in one block the control alarms or picks one, and the arc may be a different one than you meant."
+suggest = [
+  { fix = "Keep I/K and remove R.", trade_off = "I/K are exact for any arc; the numbers are harder to read." },
+  { fix = "Keep R and remove I/K.", trade_off = "Easier to read; the sign of R picks the short or the long arc." },
+]
+clean = "G00 X10. Z0.\nG02 X20. Z-5. R5.\n"
+fault = "G00 X10. Z0.\nG02 X20. Z-5. R5. I5. K0.\n"
+
+[[rule]]
+id = "GSK-980TB-03"
+predicate = "claims"
+page = 42
+claims = [
+  { subject = "G32", predicate = "conflicts_with", object = "simultaneous F and I in same block", page = 42 },
+]
+check = { kind = "words_together", triggers = ["G32"], first = ["F"], second = ["I"] }
+impact = "will_fail"
+why = "A thread G32 takes its lead either as F (metric pitch) or as I (threads per inch), not both. With both the control alarms or cuts a thread of the wrong pitch."
+suggest = [
+  { fix = "Keep F for a metric pitch, or I for threads per inch, and remove the other.", trade_off = "The thread must be the one on the drawing." },
+]
+clean = "G32 Z-20. F1.5\n"
+fault = "G32 Z-20. F1.5 I16.\n"
+
+[[rule]]
+id = "GSK-980TB-04"
+predicate = "claims"
+page = 213
+claims = [
+  { subject = "G40", predicate = "conflicts_with", object = "G02 or G03 in the cancel block", page = 213 },
+]
+check = { kind = "forbidden_while", codes = ["G40"], state = "arc_motion" }
+impact = "will_fail"
+why = "Tool nose compensation is cancelled with a straight move. Cancelling it with G40 in an arc block (G02 or G03) is not allowed; the control alarms or the tool leaves the contour in the wrong place."
+suggest = [
+  { fix = "Cancel with G40 in a G00 or G01 block after the arc.", trade_off = "The lead-out must be a straight line, which may need room next to the part." },
+]
+clean = "G01 X10. Z0. F100.\nG40 G00 X20.\n"
+fault = "G02 X20. Z-5. R5. F100.\nG40 X30. Z-10.\n"
+
+[[rule]]
+id = "GSK-980TB-05"
+predicate = "claims"
+page = 208
+claims = [
+  { subject = "G41", predicate = "same_block", object = "startup uses G00 or G01 with X/Z motion", page = 208 },
+  { subject = "G42", predicate = "same_block", object = "startup uses G00 or G01 with X/Z motion", page = 208 },
+]
+check = { kind = "forbidden_while", codes = ["G41", "G42"], state = "arc_motion" }
+impact = "will_fail"
+why = "Tool nose compensation G41/G42 is started with a straight move (G00 or G01). Starting it in an arc mode is not allowed; the control alarms or offsets the arc wrongly."
+suggest = [
+  { fix = "Make the block with G41 or G42 a G00 or G01 move.", trade_off = "The lead-in must be a straight line, which may need room next to the part." },
+]
+clean = "G01 X10. F100.\nG42 Z0.\n"
+fault = "G02 X20. Z-5. R5. F100.\nG42 Z-10.\n"
+
+[[rule]]
+id = "GSK-980TB-06"
+predicate = "claims"
+page = 46
+claims = [
+  { subject = "G50", qualifier = "coord-set", predicate = "same_block", object = "cannot appear with M, S, or T in same block", page = 46 },
+]
+check = { kind = "words_together", triggers = ["G50"], first = ["X", "Z", "U", "W"], second = ["M", "S", "T"] }
+impact = "will_fail"
+why = "A coordinate setting G50 with axis words must not share its block with an M, S or T word. The control alarms, or the tool or spindle command runs before the new coordinate system is in force."
+suggest = [
+  { fix = "Move the M, S or T word to its own block before or after G50.", trade_off = "One more block." },
+]
+clean = "G50 X100. Z50.\nT0101\n"
+fault = "G50 X100. Z50. T0101\n"
+
+[[rule]]
+id = "GSK-980TB-07"
+predicate = "requires_word"
+subjects = ["M98"]
+page = 184
+impact = "will_fail"
+why = "A subprogram call M98 needs P with the number of the subprogram. Without P the control does not know which program to run."
+no_safe_suggestion = "Only the programmer knows which subprogram is meant, so no fix can be suggested safely; add the P word."
+clean = "M98 P1000\n"
+fault = "M98\n"
+
+[[rule]]
+id = "GSK-980TB-08"
+predicate = "claims"
+page = 17
+claims = [
+  { subject = "S", predicate = "needs_decimal_point", object = "no decimal point allowed", page = 17 },
+  { subject = "S", qualifier = "analog", predicate = "limit", object = "0 to 9999 r/min", page = 16 },
+  { subject = "S", qualifier = "gear-switch", predicate = "limit", object = "00 to 04", page = 16 },
+  { subject = "S", qualifier = "subprogram-call", predicate = "limit", object = "10 to 99", page = 16 },
+]
+check = { kind = "word_range", word = "S", min = 0, max = 9999, integer = true }
+impact = "will_fail"
+why = "An S word on this control is a whole number without a decimal point: a spindle speed up to 9999 r/min, a gear step or a call number. A decimal point or a larger value is not accepted."
+suggest = [
+  { fix = "Write S as a whole number from 0 to 9999 (S1200, not S1200.).", trade_off = "A speed fraction is lost; it is too small to matter." },
+]
+clean = "M03 S1200\n"
+fault = "M03 S1200.\n"
+
+[[rule]]
+id = "GSK-980TB-09"
+predicate = "claims"
+page = 17
+claims = [
+  { subject = "P", predicate = "needs_decimal_point", object = "no decimal point allowed", page = 17 },
+]
+check = { kind = "word_range", word = "P", min = 0, integer = true }
+impact = "will_fail"
+why = "A P word on this control (a dwell in milliseconds, a subprogram number or a block number) is a whole number without a decimal point. P with a decimal point is not accepted."
+suggest = [
+  { fix = "Write P as a whole number (G04 P1500 for 1.5 s).", trade_off = "A dwell in P is in milliseconds; X or U gives it in seconds." },
+]
+clean = "G04 P1500\n"
+fault = "G04 P1.5\n"
+
+[[rule]]
+id = "GSK-980TB-10"
+predicate = "claims"
+page = 13
+claims = [
+  { subject = "X", predicate = "conflicts_with", object = "U in the same block", page = 13 },
+  { subject = "G00", predicate = "in_modal_group", object = "01", page = 33 },
+  { subject = "G01", predicate = "in_modal_group", object = "01", page = 33 },
+  { subject = "G02", predicate = "in_modal_group", object = "01", page = 33 },
+  { subject = "G03", predicate = "in_modal_group", object = "01", page = 33 },
+]
+check = { kind = "words_together", triggers = ["G00", "G01", "G02", "G03"], when = "motion", first = ["X"], second = ["U"] }
+impact = "will_fail"
+why = "X (absolute) and U (incremental) both give the end point on the X axis. With both in one move the control alarms or takes one, and the tool may end at a diameter you did not mean."
+suggest = [
+  { fix = "Keep X for an absolute end point, or U for an incremental one, and remove the other.", trade_off = "The other axis words of the block are not changed." },
+]
+clean = "G00 X10. Z5.\nG01 U2. W-5. F100.\n"
+fault = "G00 X10. Z5.\nG01 X12. U2. F100.\n"
+
+[[rule]]
+id = "GSK-980TB-11"
+predicate = "claims"
+page = 13
+claims = [
+  { subject = "Z", predicate = "conflicts_with", object = "W in the same block", page = 13 },
+  { subject = "G00", predicate = "in_modal_group", object = "01", page = 33 },
+  { subject = "G01", predicate = "in_modal_group", object = "01", page = 33 },
+  { subject = "G02", predicate = "in_modal_group", object = "01", page = 33 },
+  { subject = "G03", predicate = "in_modal_group", object = "01", page = 33 },
+]
+check = { kind = "words_together", triggers = ["G00", "G01", "G02", "G03"], when = "motion", first = ["Z"], second = ["W"] }
+impact = "will_fail"
+why = "Z (absolute) and W (incremental) both give the end point on the Z axis. With both in one move the control alarms or takes one, and the tool may end at a length you did not mean."
+suggest = [
+  { fix = "Keep Z for an absolute end point, or W for an incremental one, and remove the other.", trade_off = "The other axis words of the block are not changed." },
+]
+clean = "G00 X10. Z5.\nG01 X12. W-5. F100.\n"
+fault = "G00 X10. Z5.\nG01 Z-5. W-5. F100.\n"
+
+[[rule]]
+id = "GSK-980TB-12"
+predicate = "claims"
+page = 223
+claims = [
+  { subject = "cutter-comp", predicate = "conflicts_with", object = "G71-G76 and threading G92, G32, G33, G34", page = 223 },
+  { subject = "G71", predicate = "in_modal_group", object = "00", page = 34 },
+  { subject = "G72", predicate = "in_modal_group", object = "00", page = 34 },
+  { subject = "G73", predicate = "in_modal_group", object = "00", page = 34 },
+  { subject = "G74", predicate = "in_modal_group", object = "00", page = 34 },
+  { subject = "G75", predicate = "in_modal_group", object = "00", page = 34 },
+  { subject = "G76", predicate = "in_modal_group", object = "00", page = 34 },
+  { subject = "G92", predicate = "in_modal_group", object = "01", page = 34 },
+  { subject = "G32", predicate = "in_modal_group", object = "01", page = 34 },
+  { subject = "G33", predicate = "in_modal_group", object = "01", page = 34 },
+  { subject = "G34", predicate = "in_modal_group", object = "01", page = 34 },
+]
+check = { kind = "forbidden_while", codes = ["G71", "G72", "G73", "G74", "G75", "G76", "G92", "G32", "G33", "G34"], state = "cutter_comp", same_block = true }
+impact = "will_fail"
+why = "The roughing and grooving cycles G71 to G76 and the threading codes G92, G32, G33 and G34 must not run while tool nose compensation is on. The control alarms, or the cycle cuts with an offset path."
+suggest = [
+  { fix = "Cancel compensation with G40 before the cycle or the thread.", trade_off = "Compensation must be switched on again for the next contour." },
+]
+clean = "G42 G01 X10. Z0. F100.\nG40 G00 X20.\nG92 X9. Z-20. F1.5\n"
+fault = "G42 G01 X10. Z0. F100.\nG92 X9. Z-20. F1.5\n"
+
+[[rule]]
+id = "GSK-980TB-13"
+predicate = "claims"
+page = 15
+claims = [
+  { subject = "N", predicate = "limit", object = "0 to 9999", page = 15 },
+]
+check = { kind = "word_range", word = "N", min = 0, max = 9999, integer = true }
+impact = "will_fail"
+why = "Block numbers on this control are whole numbers from 0 to 9999. A larger or broken number is not accepted."
+suggest = [
+  { fix = "Renumber the blocks from 0 to 9999, or leave the N words out.", trade_off = "Cycles and jumps that name a block number (G70 to G73 P and Q) must be changed too." },
+]
+clean = "N10 G00 X0.\n"
+fault = "N10000 G00 X0.\n"
