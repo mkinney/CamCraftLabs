@@ -69,10 +69,14 @@ ARGS = ["--post", "Tormach PathPilot", "--machine", "Tormach 770MX", "--issue", 
 class CommittedRowTests(unittest.TestCase):
     def test_report_row_makes_the_committed_row_of_170(self):
         # The row of CamCraftLabs#170 on main came through intake_pr.plan; report_row.py, made from the
-        # file without it, must give the committed file byte for byte (the two routes agree).
+        # file without it, must give the committed block byte for byte (the two routes agree). The block
+        # need not be the last one: later reports come after it (CamCraftLabs#98).
         with Tmp() as p:
+            before = p.read_text(encoding="utf-8")
             new, row, graded, said = report_row.make(**FIRST, support_path=p)
-        self.assertEqual(new, (DATA / "support.toml").read_text(encoding="utf-8"))
+        block = "\n\n" + intake.toml_block(row)
+        self.assertEqual(new, before.rstrip("\n") + block)
+        self.assertIn(block, (DATA / "support.toml").read_text(encoding="utf-8"))
         self.assertEqual((graded["tier"], [r["id"] for r in graded["out"]]), ("Silver", ["width_y"]))
         self.assertEqual(said, [])
 
@@ -94,7 +98,8 @@ class CommittedRowTests(unittest.TestCase):
 
     def test_the_two_rows_of_the_same_part_leave_the_tier_silver(self):
         import supportlib as sl
-        rows = tomllib.loads((DATA / "support.toml").read_text(encoding="utf-8"))["report"]
+        # Later reports of the same post may give another tier: only the two rows of this part count here.
+        rows = [r for r in sl.load_rows(DATA / "support.toml") if sl.report_issue(r) in (107, 170)]
         tier, current, _older, disagree = sl.tier_for(rows, "Tormach PathPilot", "3-axis-contour")
         self.assertEqual((tier, len(current), disagree), ("Silver", 2, False))
 
