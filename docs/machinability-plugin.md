@@ -196,6 +196,21 @@ The intent is what the part is to be made with, kept in the design itself beside
 3. Read `score`, `requirement.verdict` and the `findings`. For a finding with `fix_calls`, send one: `machinability.fix {"finding": 3}`. Its reply has `applied` and the new rating under `rating`.
 4. Rate again after the next modelling stage, and so on. **Undo** takes any fix or intent change back, one step each.
 
+## Panel screenshots
+
+The panel on the two parts of CamCraftLabs#309's list, each rated with the shared defaults
+(top only, 3 mm smallest tool radius):
+
+| Part | Panel | Whole window |
+|---|---|---|
+| The slot plate of CamCraftLabs#263 (`tools/solidcraft-parts/designs/slot_plate.sc`) | [309-slot-plate-panel.png](panel/309-slot-plate-panel.png) | [309-slot-plate-window.png](panel/309-slot-plate-window.png) |
+| The demo part of CamCraftLabs#267 (`tools/solidcraft-parts/designs/machinability_demo.sc`) | [309-demo-part-panel.png](panel/309-demo-part-panel.png) | [309-demo-part-window.png](panel/309-demo-part-window.png) |
+
+Taken 2026-12-11 in SolidCraft 0.61.0 headless (Linux, Xvfb, control channel) from this
+branch's build, installed with the Install screen's approvals; the panel is resized to 900 pt
+because a fresh Linux install opens it at about 300 pt and clips it. How and why:
+[decisions/309-panel-screenshot-evidence.md](decisions/309-panel-screenshot-evidence.md).
+
 ## Limits
 
 - **The STEP file must be 1 MiB or smaller.** SolidCraft lets a plugin read at most 1 MiB of a file. A larger design gives SolidCraft's read error. To rate it, export it to STEP and use the CLI or the web page.
