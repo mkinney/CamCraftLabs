@@ -94,6 +94,9 @@ class ReadmeText(unittest.TestCase):
         capabilities = re.search(r'"capabilities": \[(.*?)\]', code).group(1)
         if '"storage@0.1"' in capabilities:
             self.assertIn("data in the design", steps)
+            # So step 2 speaks of the plugin's files only: the design holds data of its own.
+            self.assertNotIn("nothing anywhere else", steps)
+            self.assertIn("All the files that the plugin writes go there", steps)
         # Every Plugins-menu entry and hole/radius button of the manifest is named in Use it:
         # every entry that is not "Panel only", but `changed`, which runs by itself (#395 added
         # the two intent entries to the menu).

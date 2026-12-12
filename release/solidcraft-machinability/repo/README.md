@@ -24,8 +24,8 @@ were walked through on SolidCraft 0.60.2 on macOS.
    [latest release](https://github.com/mkinney/solidcraft-machinability/releases/latest). Do not
    unzip it: SolidCraft installs the zip itself.
 2. Make an empty folder for the plugin's work files, for example
-   `Documents/SolidCraft/machinability-work` in your home folder. The plugin writes the STEP file it
-   rates and its saved panels there, and nothing anywhere else.
+   `Documents/SolidCraft/machinability-work` in your home folder. All the files that the plugin
+   writes go there: the STEP file it rates, its saved panels and, when you save it, its log.
 3. In SolidCraft, click **Home**: the house icon at the top left, next to the SolidCraft name.
 4. On the Start page, click **Preferences** in the left column. The shortcut is Cmd+, (comma) on
    macOS and Ctrl+, on Windows and Linux.
