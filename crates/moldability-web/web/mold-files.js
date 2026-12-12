@@ -18,3 +18,10 @@ export function notChecked(file, how) {
   if (file.size > MAX_FILE_MB * 1024 * 1024) return `${file.name} is larger than ${MAX_FILE_MB} MB, the most this page reads. It was not read.`;
   return null;
 }
+
+// The same rule in the form that link.js takes, {text, design} or null (CamCraftLabs#429). This page
+// does not read designs, so a linked design gets the pointer and is never downloaded (design: false).
+export function linkRule(file, how) {
+  const text = notChecked(file, how);
+  return text === null ? null : { text, design: false };
+}

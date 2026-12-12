@@ -54,6 +54,27 @@ pub fn stock_bounds(st: &Value) -> Option<([f64; 3], [f64; 3])> {
     ))
 }
 
+/// The one stock box of a plain project (see `Frames::block`).
+fn solid_block(entities: &[Value]) -> Option<([f64; 3], [f64; 3])> {
+    let of = |k: &str| -> Vec<&Value> {
+        entities
+            .iter()
+            .filter(|e| e["kind"].as_str() == Some(k))
+            .collect()
+    };
+    let (stocks, setups, offsets) = (of("stock"), of("setup"), of("wcs"));
+    let plain = stocks.len() == 1
+        && setups.len() <= 1
+        && setups
+            .iter()
+            .all(|s| s["setup"]["part_alignment"].is_null())
+        && offsets.len() <= 1
+        && offsets
+            .iter()
+            .all(|w| w["flip"].is_null() && (w["rotation"].is_null() || unrotated(w)));
+    plain.then(|| stock_bounds(stocks[0])).flatten()
+}
+
 /// The stock, model and work-offset frames of a project.
 pub struct Frames {
     /// The bounds of the first stock that can be read (`None` when the
@@ -74,6 +95,11 @@ pub struct Frames {
     /// retract checks stay off for it (`crate::posted`); judging them at
     /// the part frame would compare program Z with the wrong stock top.
     pub multi_wcs: bool,
+    /// The stock block, when the project is plain enough to say where solid
+    /// material is: one box stock, at most one setup (and that one holds the
+    /// part as modelled), and at most one work offset, neither turned nor
+    /// flipped. `None` otherwise: the checks of solid material stay off.
+    pub block: Option<([f64; 3], [f64; 3])>,
 }
 
 impl Frames {
@@ -114,6 +140,7 @@ impl Frames {
             model,
             wcs: if wcs.len() == 1 { Some(wcs[0]) } else { None },
             multi_wcs: wcs.len() > 1,
+            block: solid_block(entities),
         }
     }
 
