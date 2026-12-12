@@ -41,9 +41,10 @@ the 10 pockets of the changer, so you load it by hand. That is expected.
    stopwatch from cycle start to the end (`stopwatch`). Say which.
 3. PathPilot version and the date.
 4. The machine's serial starts with **MF** (owner, 2026-12-11, CamCraftLabs#173), so the
-   blank records already say `serial_prefix = "MF"`; keep it. The machine file declares the
-   same prefix and takes the MF column of
-   `docs/nc-sim-770mx-manual-values.md`; a record that names another prefix fails the test.
+   blank records already say `serial_prefix = "MF"`. Compare it with the serial plate once,
+   before run 01. If the plate says otherwise, stop and tell us: the machine file declares
+   MF and has the MF column of `docs/nc-sim-770mx-manual-values.md` (spindle minimum, feed
+   limits), and a record that names another prefix fails the test.
 5. What the program headers name. Programs 02 to 04: the DRO reading at the far end (02,
    03) or at the top (04). Parts 10 and 11, with calipers and a depth gauge: pocket X and
    Y, the wall from the stock edge to the pocket wall (10), diameter and centre X and Y
