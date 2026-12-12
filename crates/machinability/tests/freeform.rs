@@ -89,8 +89,9 @@ fn a_box_and_parts_of_vertical_walls_and_flat_floors_keep_their_scores() {
 
 #[test]
 fn a_small_edge_fillet_is_not_flagged() {
-    // edge_round: an R3.175 and an R7 round and a chamfer, MACH-EDGE-ROUND's; a round tube wall
-    for part in ["edge_round", "thin_tube", "deep_hole"] {
+    // edge_round: an R3.175 and an R7 round, MACH-EDGE-ROUND's, and a chamfer, MACH-EDGE-CHAMFER's
+    // as edge_chamfer's two (CamCraftLabs#425); a round tube wall
+    for part in ["edge_round", "edge_chamfer", "thin_tube", "deep_hole"] {
         let a = run(part, &common::six_sides());
         assert!(freeform(&a).is_empty(), "{part}: {:?}", freeform(&a));
     }

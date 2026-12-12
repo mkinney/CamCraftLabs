@@ -166,9 +166,9 @@ fn one_edge_of_the_other_sign_does_not_turn_the_curvature() {
 
 #[test]
 fn an_odd_angle_with_no_faces_is_kept() {
-    assert!(!crate::edges::only_chamfers(&[], &[1, 2]));
-    assert!(crate::edges::only_chamfers(&[1, 2], &[1, 2, 3]));
-    assert!(!crate::edges::only_chamfers(&[1, 4], &[1, 2, 3]));
+    assert!(!crate::chamfers::only_chamfers(&[], &[1, 2]));
+    assert!(crate::chamfers::only_chamfers(&[1, 2], &[1, 2, 3]));
+    assert!(!crate::chamfers::only_chamfers(&[1, 4], &[1, 2, 3]));
 }
 
 #[test]
