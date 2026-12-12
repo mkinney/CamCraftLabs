@@ -1,5 +1,5 @@
 //! Apply fix (CamCraftLabs#264, CamCraftLabs#310): the entries `fix`, `fix-row`, `fix-like` and
-//! `fix-all`, all or none. Split from component.rs to keep each file short.
+//! `fix-all`; they round what fits and name the rest (CamCraftLabs#461). Split from component.rs to keep each file short.
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 use super::craft::plugin::types::PluginError;
@@ -10,7 +10,7 @@ use super::{
 };
 use crate::options::{self, PANEL};
 use crate::saved::Button;
-use machinability::fix::Pick;
+use machinability::fix::{Outcome, Pick, Target};
 use serde_json::{Value, json};
 
 /// Which findings a fix entry takes.
@@ -48,8 +48,7 @@ fn clicked(params: &Value, like: bool) -> Result<Option<Button>, PluginError> {
         .map_err(|e| invalid("row", e))
 }
 
-/// A fix that applies nothing: the panel says which corner stopped it and why, and the call
-/// succeeds so that SolidCraft keeps the panel's status (a failed call drops its panel updates).
+/// A fix that applies nothing: the panel says why, and the call succeeds so that SolidCraft keeps the panel's status (a failed call drops its panel updates).
 pub(super) fn refuse(reply: Value, text: &str) -> Result<Value, PluginError> {
     status(text)?;
     ui::show_panel(PANEL, true)?;
@@ -86,7 +85,10 @@ struct Prepared {
     used: Value,
     design: Option<crate::intent::Intent>,
     bodies: Vec<String>,
+    /// The fix of the corners that fit.
     plan: crate::fix::Plan,
+    /// The chosen corners the fix leaves as they are, and why.
+    left: Vec<crate::room::Blocked>,
 }
 
 /// What `prepare` found: a fix to apply, or a refusal already shown in the panel (the reply,
@@ -129,7 +131,7 @@ fn prepare(params: &Value, from: &FixFrom) -> Result<Ready, PluginError> {
     control::progress(0.1, "exporting the design to STEP");
     let before = export(crate::STEP_FILE)?;
     control::progress(0.25, "finding the corners");
-    let plan = match crate::fix::plan(&before, &s, &pick, radius) {
+    let mut plan = match crate::fix::plan(&before, &s, &pick, radius) {
         Ok(plan) => plan,
         // The chosen row has no automatic fix: the fix area shows its suggested changes. (A
         // dialog or tool call that names such a finding still fails with the reason.)
@@ -143,11 +145,13 @@ fn prepare(params: &Value, from: &FixFrom) -> Result<Ready, PluginError> {
             }
         }
     };
-    // All or none (CamCraftLabs#310): a corner whose walls are too narrow stops the whole fix
-    // before anything is changed, and the panel names it.
-    let blocked = crate::fix::room(&plan.brep, &plan.targets, plan.radius);
-    if !blocked.is_empty() {
-        let (reply, status) = crate::fix::refusal(&plan, &blocked, None);
+    // The corners whose walls are too narrow are left as they are (CamCraftLabs#461); when none
+    // fits, nothing is changed and the panel says why.
+    let left = crate::fix::room(&plan.brep, &plan.targets, plan.radius);
+    plan.targets
+        .retain(|t| !left.iter().any(|b| b.number == t.number));
+    if plan.targets.is_empty() {
+        let (reply, status) = crate::fix::refusal(plan.radius, &left);
         return Ok(Ready::Refused(refuse(reply, &status)?));
     }
     Ok(Ready::Apply(Box::new(Prepared {
@@ -156,54 +160,90 @@ fn prepare(params: &Value, from: &FixFrom) -> Result<Ready, PluginError> {
         design,
         bodies,
         plan,
+        left,
     })))
 }
 
+/// Deletes the fillet this run made, named by the reply of the command that made it, so the
+/// design is as it was before it.
+fn take_back(command: &str, reply: &Value) -> Result<(), PluginError> {
+    let id = reply
+        .get("feature")
+        .filter(|id| !id.is_null())
+        .ok_or_else(|| invalid(command, "the reply names no feature"))?;
+    run("timeline.delete", &json!({ "features": [id] })).map(|_| ())
+}
+
+/// Tests one fillet of exactly `set` and takes it back: `None` when SolidCraft builds it, else its
+/// reason (partial.rs).
+fn attempt(set: &[Target], radius: f64) -> Result<Option<String>, PluginError> {
+    let reply = run("timeline.add", &crate::partial::test_feature(set, radius))?;
+    take_back("timeline.add", &reply)?;
+    Ok(crate::partial::failed(&reply))
+}
+
+/// Checks the design SolidCraft changed and rates it; nothing is kept or shown yet.
+fn checked(p: &Prepared) -> Result<(Outcome, crate::Rated), PluginError> {
+    control::progress(0.55, "checking the changed design");
+    let after = export(crate::fix::FIXED_FILE)?;
+    let outcome = crate::fix::check(&p.plan, &after, &p.s).map_err(PluginError::Unsupported)?;
+    control::progress(0.75, "rating the changed design");
+    let model_faces: Vec<Value> = p
+        .bodies
+        .iter()
+        .map(|b| run("model.faces", &json!({ "body": b })).unwrap_or(Value::Null))
+        .collect();
+    let rated = crate::rate_within(&after, &p.s, &p.bodies, &model_faces, Some(memory()))
+        .map_err(PluginError::Unsupported)?;
+    Ok((outcome, rated))
+}
+
 /// Apply fix (CamCraftLabs#264): rounds the chosen sharp inside corners with SolidCraft's own
-/// `solid.fillet`, checks the changed design again and shows the new rating. Any error once the
-/// fillet ran fails the call, and SolidCraft then rolls the whole call back: the design stays
-/// as it was. A fix that passes is one undo step.
+/// `solid.fillet`, checks the changed design again and shows the new rating. The corners that
+/// cannot be rounded are left and named (CamCraftLabs#461). When the check fails, the fillet is
+/// deleted again, so the panel can say why (SolidCraft drops the panel updates of a call that
+/// fails). Any error after that fails the call, and SolidCraft rolls the whole call back. A fix
+/// that passes is one fillet and one undo step.
 pub(super) fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
     let unchanged = |err| FixFailed {
         err,
         changed: false,
     };
-    let Prepared {
-        s,
-        used,
-        design,
-        bodies,
-        plan,
-    } = match prepare(params, &from).map_err(unchanged)? {
+    let mut p = match prepare(params, &from).map_err(unchanged)? {
         Ready::Apply(p) => *p,
         Ready::Refused(reply) => return Ok(reply),
     };
-    control::progress(0.4, "rounding the corners");
-    // One `solid.fillet` for all the corners: when SolidCraft refuses it, it changes nothing.
-    match run("solid.fillet", &plan.fillet) {
-        Ok(_) => {}
-        Err(PluginError::CommandFailed(f)) => {
-            let (reply, status) = crate::fix::refusal(&plan, &[], Some(&f.reason));
-            return refuse(reply, &status).map_err(unchanged);
-        }
-        Err(e) => return Err(e.into()),
+    control::progress(0.35, "testing which corners can be rounded");
+    let radius = p.plan.radius;
+    let (rounded, refused) = crate::partial::most(&p.plan.targets, crate::partial::TRIES, |set| {
+        attempt(set, radius)
+    })?;
+    p.left.extend(refused);
+    p.left.sort_by_key(|b| b.number);
+    if rounded.is_empty() {
+        let (reply, status) = crate::fix::refusal(radius, &p.left);
+        return refuse(reply, &status).map_err(unchanged);
     }
-    control::progress(0.55, "checking the changed design");
-    let after = export(crate::fix::FIXED_FILE)?;
-    let outcome = crate::fix::check(&plan, &after, &s).map_err(PluginError::Unsupported)?;
-    control::progress(0.75, "rating the changed design");
-    let model_faces: Vec<Value> = bodies
-        .iter()
-        .map(|b| run("model.faces", &json!({ "body": b })).unwrap_or(Value::Null))
-        .collect();
-    let mut rated = crate::rate_within(&after, &s, &bodies, &model_faces, Some(memory()))
-        .map_err(PluginError::Unsupported)?;
+    p.plan.targets = rounded;
+    control::progress(0.45, "rounding the corners");
+    let made = run("solid.fillet", &crate::fix::fillet(&p.plan.targets, radius))?;
+    let (outcome, mut rated) = match checked(&p) {
+        Ok(done) => done,
+        Err(e @ PluginError::Cancelled) => return Err(e.into()),
+        Err(e) => {
+            take_back("solid.fillet", &made)?;
+            return Err(unchanged(e));
+        }
+    };
+    let Prepared {
+        used, design, left, ..
+    } = p;
     // The verdict of the design's requirement (CamCraftLabs#398) on the fixed design. Best
     // effort: the fix is made, and a failed read must not take it back.
     let requirement = super::requirement::current().unwrap_or_default();
     crate::requirement::add(&mut rated, requirement.as_deref());
     crate::intent::add(&mut rated, used, design.as_ref()); // under the score (#396)
-    let text = crate::fix::status(&outcome);
+    let text = crate::partial::status(&outcome, &left);
     let now = token()?;
     let saved = crate::list::Saved {
         model: rated.model,
@@ -220,7 +260,7 @@ pub(super) fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
     // known yet, so only the design is stored and `changed` compares the shape (rated.rs).
     remember(&crate::rated::design_only(&now), &text)?;
     let status = text;
-    let mut reply = crate::fix::reply(&outcome);
+    let mut reply = crate::partial::reply(&outcome, &left);
     reply["sharp_corners_left"] = crate::fix::sharp_left(&rated.reply).into();
     reply["rating"] = rated.reply;
     say(log::Level::Info, &format!("machinability: {status}"));
