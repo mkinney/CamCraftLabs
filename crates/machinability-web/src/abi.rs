@@ -3,13 +3,15 @@
 //!
 //! JavaScript calls `input_buffer(n)` to get the address of an `n`-byte area in the module's
 //! memory and writes three UTF-8 texts there one after the other: the file name, the options
-//! JSON and the STEP text. Then it calls `analyze(name_len, options_len, step_len)`, which
+//! JSON and the STEP text (a null address means that `n` is over the limit: write nothing).
+//! Then it calls `analyze(name_len, options_len, step_len)`, which
 //! returns the length of the JSON answer at `output_ptr()`.
 
 use std::cell::RefCell;
 
 use crate::fixweb::fix_json;
 use crate::report::analyze_json;
+use crate::step::MAX_STEP_BYTES;
 
 thread_local! {
     static INPUT: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
@@ -25,13 +27,21 @@ fn set_output(text: String) -> usize {
     len
 }
 
-/// Makes the input area `len` bytes long and returns its address.
+/// Largest input area: the largest STEP file (step.rs) and 1 MiB for the file name and the
+/// options beside it.
+pub const MAX_INPUT_BYTES: usize = MAX_STEP_BYTES + 1024 * 1024;
+
+/// Makes the input area `len` bytes long and returns its address. More than `MAX_INPUT_BYTES` is
+/// refused before any memory is taken: the area stays empty and the address is null (CamCraftLabs#379).
 #[unsafe(no_mangle)]
 pub extern "C" fn input_buffer(len: usize) -> *const u8 {
     INPUT.with(|b| {
         let mut b = b.borrow_mut();
         b.clear();
         b.shrink_to_fit();
+        if len > MAX_INPUT_BYTES {
+            return std::ptr::null();
+        }
         b.resize(len, 0);
         b.as_ptr()
     })

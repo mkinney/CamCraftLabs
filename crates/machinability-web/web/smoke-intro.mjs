@@ -64,6 +64,7 @@ export async function checkIntro({ api, evaluate, dropInPage, shown }) {
     assert.deepEqual([r.rules, r.scoreShown, r.again], [[], false, false], `${name}: the old result is cleared`);
   }
   const intent = await checkIntent({ evaluate, dropInPage });
+  const size = await checkSize({ evaluate, dropInPage, shown });
   const fetched = await evaluate(`performance.getEntriesByType("resource").map((e) => e.name).filter((n) => /machinability_sc|design\\.js/.test(n))`);
   assert.deepEqual(fetched, [], "a design fetches no design reader");
   assert.equal(await evaluate(`document.getElementById("file").getAttribute("accept")`), ".step,.stp");
@@ -92,7 +93,39 @@ export async function checkIntro({ api, evaluate, dropInPage, shown }) {
   }
   await api.send("Emulation.clearDeviceMetricsOverride");
   await sleep(200);
-  return `design drops (.sc on the page, .solidcraft on the box): the plugin pointer, nothing fetched; ${intent}; accept .step,.stp; ${out.join("; ")}`;
+  return `design drops (.sc on the page, .solidcraft on the box): the plugin pointer, nothing fetched; ${intent}; ${size}; accept .step,.stp; ${out.join("; ")}`;
+}
+
+// CamCraftLabs#379: a STEP file and a design over the size limit are refused by their size and never
+// read. The dropped file is a small stand-in whose size says 3 GB and whose reads are counted.
+// Returns one line for the report.
+async function checkSize({ evaluate, dropInPage, shown }) {
+  await evaluate(`(() => {
+    const size = Object.getOwnPropertyDescriptor(Blob.prototype, "size");
+    const read = Blob.prototype.arrayBuffer;
+    const t = (window.sizeTest = { reads: 0 });
+    Object.defineProperty(Blob.prototype, "size", { configurable: true, get() { return 3 * 1024 ** 3; } });
+    Blob.prototype.arrayBuffer = function () { t.reads += 1; return read.call(this); };
+    t.restore = () => {
+      Object.defineProperty(Blob.prototype, "size", size);
+      Blob.prototype.arrayBuffer = read;
+      delete window.sizeTest;
+    };
+  })()`);
+  const b64 = JSON.stringify(Buffer.from("ISO-10303-21;").toString("base64"));
+  for (const [name, text] of [
+    ["big.step", "big.step is larger than 64 MB, the most this page reads. It was not read."],
+    ["big.sc", `${pluginPointer("big.sc")} It is larger than 64 MB, so its machining intent was not read.`],
+  ]) {
+    await evaluate(`(${dropInPage})("body", ${JSON.stringify(name)}, ${b64})`);
+    await sleep(100);
+    const r = await shown();
+    assert.equal(r.status, text);
+    assert.deepEqual([r.rules, r.scoreShown, r.again], [[], false, false], `${name}: no result`);
+    assert.equal(await evaluate(`window.sizeTest.reads`), 0, `${name} was not read`);
+  }
+  await evaluate(`window.sizeTest.restore()`);
+  return "a 3 GB STEP file and design: refused by their size, not read";
 }
 
 // The settings controls of the page, as an intent sets them (intent.js pageSettings).

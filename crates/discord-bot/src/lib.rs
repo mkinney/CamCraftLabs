@@ -18,6 +18,7 @@ mod cmd_support;
 pub mod https;
 pub mod jobs;
 mod limit;
+pub mod part_check;
 pub mod preflight;
 mod registry;
 pub mod rehearse;
@@ -28,6 +29,7 @@ mod verify;
 
 use std::path::Path;
 use std::sync::Arc;
+use std::time::Instant;
 
 use ncfacts::FactSet;
 use serde_json::{Value, json};
@@ -35,7 +37,7 @@ use serde_json::{Value, json};
 pub use attach::Fetch;
 pub use cmd_nclint::MAX_BYTES;
 pub use registry::{NOT_READY, commands};
-pub use verify::PublicKey;
+pub use verify::{MAX_SKEW, PublicKey};
 
 /// Calls per user and per server in one window of `WINDOW` seconds.
 const USER_LIMIT: usize = 10;
@@ -116,8 +118,9 @@ impl App {
         v
     }
 
-    /// Answers one request. `now` is the time in seconds (for the rate limits).
-    /// The signature is checked before the body is read as anything.
+    /// Answers one request. `now` is the Unix time in seconds (for the age of the request and
+    /// the rate limits). The signature, then the signed timestamp, are checked before the body
+    /// is read as anything: a captured request is refused once it is older than `MAX_SKEW`.
     pub fn handle(
         &self,
         signature: Option<&str>,
@@ -130,6 +133,12 @@ impl App {
         };
         if self.key.verify(sig, ts, body).is_err() {
             return refuse(401, "invalid request signature");
+        }
+        if !verify::fresh(ts, now) {
+            return refuse(
+                401,
+                "the request's timestamp is too far from this server's clock",
+            );
         }
         let Ok(v) = serde_json::from_slice::<Value>(body) else {
             return refuse(400, "body is not JSON");
@@ -227,13 +236,20 @@ impl App {
         let public = reply::opt_bool(opts, "post_to_channel");
         let (app_id, token) = (app_id.to_string(), token.to_string());
         let (fetcher, followup) = (self.fetcher.clone(), jobs.followup.clone());
+        let (part_check, max_wait) = (jobs.part_check.clone(), jobs.max_wait);
+        let queued = Instant::now();
         let job: jobs::Job = Box::new(move || {
             // A panic in a tool must still end the "working" state.
             let done = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                if audit {
+                if queued.elapsed() > max_wait {
+                    reply::Reply::new(format!(
+                        "I was busy with other files for too long and did not check `{}`. Try again in a few minutes.",
+                        at.name
+                    ))
+                } else if audit {
                     cmd_audit::run(fetcher.as_ref(), &at)
                 } else {
-                    cmd_machinability::run(fetcher.as_ref(), &at)
+                    cmd_machinability::run(fetcher.as_ref(), &at, &part_check)
                 }
             }));
             let r = done.unwrap_or_else(|_| {
@@ -296,6 +312,9 @@ mod tests;
 
 #[cfg(test)]
 mod drift_tests;
+
+#[cfg(test)]
+mod fresh_tests;
 
 #[cfg(test)]
 mod heavy_tests;

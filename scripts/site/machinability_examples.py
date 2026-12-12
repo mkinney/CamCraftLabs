@@ -82,6 +82,12 @@ PARTS = (
         "a closed T-slot, a deep narrow slot, deep and odd-size holes, a 0.6 mm wall, a 1.2 mm slot and a 0.5 mm "
         "tube wall - beside features that are fine; the page loads this design from its second example button.",
     ),
+    (
+        "drafted_rib",
+        "A floor with two ribs crossing at its centre, every side drafted 3 degrees: the drafted ribs are "
+        "measured along their 20 mm height and are no false thin wall (CamCraftLabs#308); the 3 degree "
+        "faces are odd-angle notes.",
+    ),
 )
 
 # The parts are made to show one problem each with the six sides allowed (three_setups needs three
