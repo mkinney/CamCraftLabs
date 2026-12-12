@@ -145,3 +145,43 @@ export function intentNote(i, materialName) {
   if (i.stock !== undefined) parts.push(`stock ${i.stock.join(" x ")} mm`);
   return `Its machining intent is now in the settings below: ${parts.join(", ")}. Drop its STEP export to check it with them.`;
 }
+
+// A design's machining intent into the page's settings, after the plugin pointer (CamCraftLabs#396).
+// A design without one leaves the settings as they were and the pointer alone. Only the fields the
+// intent sets change; a material or finish this page does not list stays as it was. `get(id)` gives
+// the page's control of that id; `stale()` says a newer file came while this one was read;
+// `showRotary()` shows or hides the rotary settings; `pointer` is the message that comes first.
+export async function applyIntent(file, pointer, { get, stale, showRotary }) {
+  const r = await readIntent(new Uint8Array(await file.arrayBuffer()));
+  if (stale()) return; // a newer file came while this one was read
+  if (!r.intent) {
+    if (r.error) get("status").textContent = `${pointer} Its machining intent does not read (${r.error}); the settings are as they were.`;
+    return;
+  }
+  const s = pageSettings(r.intent);
+  if (s.directions !== undefined) {
+    get("directions").value = s.directions;
+    showRotary();
+  }
+  if (s.rotary !== undefined) get("rotary").value = s.rotary;
+  if (s.reclamp !== undefined) get("reclamp").checked = s.reclamp;
+  if (s.material !== undefined) {
+    get("material-find").value = "";
+    get("material-find").dispatchEvent(new Event("input"));
+  }
+  const kept = [];
+  for (const [id, value] of [["material", s.material], ["finish", s.finish]]) {
+    if (value === undefined) continue;
+    const before = get(id).value;
+    get(id).value = value;
+    if (get(id).value !== value) {
+      get(id).value = before;
+      kept.push(`this page has no ${id} "${value}", so it stays as it was`);
+    }
+  }
+  if (s.radius !== undefined) get("radius").value = s.radius;
+  if (s.stock !== undefined) get("stock").value = s.stock;
+  const name = get("material").value === s.material ? get("material").selectedOptions[0].textContent.replace(/ \(default\)$/, "") : s.material;
+  const note = kept.length ? ` (${kept.join("; ")})` : "";
+  get("status").textContent = `${pointer} ${intentNote(r.intent, name)}${note}`;
+}
