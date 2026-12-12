@@ -11,7 +11,9 @@ import { notChecked } from "./files.js";
 import { load } from "./glue.js";
 import { directionsValue } from "./directions.js";
 import { createFindings } from "./findings.js";
-import { fixPicks, fixTexts } from "./list.js";
+import { doneCard, outcomeBox, reveal, showBusy, showRefusal } from "./fixcard.js";
+import { FIX_RULE, doneText, hasFixFinding, refusal } from "./fixtext.js";
+import { cardWhat, fixPicks, fixTexts } from "./list.js";
 import { createPicker } from "./machines.js";
 import { createMaterialFind } from "./materials.js";
 import { showTable } from "./scoretable.js";
@@ -26,10 +28,13 @@ let list = null; // the findings list and its legend (findings.js)
 let current = null; // {name, bytes} of the last file
 let download = null; // the object URL of the last changed STEP
 let fixes = []; // the hole and radius fixes of the shown result (CamCraftLabs#312)
+// The options and findings of the shown result: a fix runs with the settings of the report it
+// was offered on, not with settings changed since (CamCraftLabs#334: "flip the part" chosen
+// after a top-only check made the fix find no sharp corner).
+let shown = null;
 
-// "Apply fix" (CamCraftLabs#264): the one rule with a fix so far, and the rule's own default
-// radius, 1.3 times the smallest tool radius (src/fixweb.rs, machinability::fix).
-const FIX_RULE = "MACH-SHARP-CORNER";
+// "Apply fix" (CamCraftLabs#264): the rule's own default radius, 1.3 times the smallest tool
+// radius (src/fixweb.rs, machinability::fix).
 const RADIUS_FACTOR = 1.3;
 const setFile = (file) => showFileName($("file-name"), (current = file)?.name); // {name, bytes} or null, named under the chooser (CamCraftLabs#333)
 // Findings of one rule with the same measured value and limit are one problem in many places.
@@ -86,18 +91,25 @@ function fixButtons(card, findings) {
     box.append(ul, el("p", "", "The page changes only sharp inside corners itself; change this one in SolidCraft or your CAD."));
     return box;
   }
-  if (card.first.rule_id !== FIX_RULE) return null;
+  const picks = fixPicks(card, findings, (a, b) => groupKey(a) === groupKey(b), FIX_RULE);
+  if (!picks.length) return null;
+  // The buttons, and under them the outcome of the fix (CamCraftLabs#334).
+  const wrap = el("div", "fix-card");
   const buttons = el("p", "fixes");
-  for (const { text, pick } of fixPicks(card, findings, (a, b) => groupKey(a) === groupKey(b))) {
+  const box = outcomeBox();
+  for (const { text, pick } of picks) {
     const b = el("button", "", text);
     b.type = "button";
     b.addEventListener("click", (e) => {
       e.stopPropagation();
-      applyFix(pick);
+      const li = wrap.closest("li");
+      const at = li ? [...li.parentElement.children].indexOf(li) : 0;
+      applyFix(pick, { box, title: cardWhat(card), at });
     });
     buttons.append(b);
   }
-  return buttons;
+  wrap.append(buttons, box);
+  return wrap;
 }
 
 // A part with no findings (CamCraftLabs#337): just "No problems found.", the checks that ran in a
@@ -125,11 +137,13 @@ function showResult(r, opts) {
   view?.setPart(r.faces);
   view?.setBoxes({ envelope: opts.travel ?? null, stock: opts.stock ?? null, near: nearAxes(a.envelope) });
   fixes = r.fixes ?? [];
+  shown = { options: opts, findings: a.report.findings };
   list.show(a.report.findings, a.marks, r.cards ?? [], cleanItem(document, a.checks ?? []));
   showClean(a.report.findings.length === 0);
   showTable($("deductions"), a.deductions, (rule) => list.chooseRule(rule));
-  $("fix").hidden = !a.report.findings.some((f) => f.rule_id === FIX_RULE);
-  $("fix-radius").placeholder = `${(RADIUS_FACTOR * Number($("radius").value)).toFixed(2)} (default)`;
+  $("fix").hidden = !hasFixFinding(a.report.findings);
+  $("fix-all-outcome").hidden = true;
+  $("fix-radius").placeholder = `${(RADIUS_FACTOR * opts.tool_min_radius).toFixed(2)} (default)`;
 }
 
 // Each run gets a number; a run that a newer file or click replaced does not show its result.
@@ -137,6 +151,7 @@ let runs = 0;
 
 function clearResult() {
   fixes = [];
+  shown = null;
   $("score").hidden = true;
   drawEnvelope($("envelope"), null);
   $("workspace").hidden = true;
@@ -176,12 +191,16 @@ async function run() {
 
 // Rounds the corners that `pick` names ({findings: [n]}, {like: n} or {} for all), checks the
 // changed part again and offers it as a download. The page goes on with the changed part.
-async function applyFix(pick) {
-  if (!reader || !current) return;
+// `from` is where the button is (CamCraftLabs#334): {box, title, at} for a card (its outcome box,
+// its title and its place in the list), or null for "Round all sharp inside corners". The
+// outcome shows there as well as in the Result area.
+async function applyFix(pick, from = null) {
+  if (!reader || !current || !shown || !hasFixFinding(shown.findings)) return;
   const status = $("status");
+  const box = from?.box ?? $("fix-all-outcome");
   let request;
   try {
-    request = { rule: FIX_RULE, options: options(), stamp: new Date().toISOString().slice(0, 19), ...pick };
+    request = { rule: FIX_RULE, options: shown.options, stamp: new Date().toISOString().slice(0, 19), ...pick };
     const radius = $("fix-radius").value.trim();
     if (radius) {
       request.radius = Number(radius);
@@ -189,18 +208,26 @@ async function applyFix(pick) {
     }
   } catch (e) {
     status.textContent = e.message;
+    showRefusal(box, { text: e.message, next: "Correct the Corner radius field and press the button again.", retry: null });
     return;
   }
   // A fix is a run too: a newer file or click replaces it.
   const mine = ++runs;
   const file = current;
   status.textContent = `Rounding corners of ${file.name} and checking it again...`;
+  showBusy(box, status.textContent);
   await new Promise((resolve) => setTimeout(resolve, 20));
   if (mine !== runs) return;
   const r = await reader.fix(file.name, file.bytes, request);
   if (mine !== runs) return;
   if (!r.ok) {
-    status.textContent = `Cannot apply the fix to ${file.name}: ${r.error}. Nothing was changed.`;
+    const info = refusal(file.name, r);
+    status.textContent = info.text;
+    // One click to try again with the radius that fits; it stays in the field for the next fix.
+    showRefusal(box, info, (radius) => {
+      $("fix-radius").value = String(radius);
+      applyFix(pick, from);
+    });
     return;
   }
   const o = r.outcome;
@@ -213,9 +240,7 @@ async function applyFix(pick) {
   link.download = name;
   link.textContent = `Download changed STEP (${name})`;
   const grown = o.volume_after - o.volume_before;
-  status.textContent =
-    `${name}: ${o.corners} corner${o.corners === 1 ? "" : "s"} rounded with R${Number(o.radius.toFixed(2))}; ` +
-    `${o.gone.length} finding${o.gone.length === 1 ? "" : "s"} gone, ${r.analysis.report.findings.length} left.`;
+  status.textContent = doneText(name, o, r.analysis.report.findings.length);
   $("fix-summary").textContent =
     `Checked again: score ${Math.round(o.score_before)} -> ${Math.round(o.score_after)} (${o.verdict_after}). ` +
     `Volume +${grown.toFixed(3)} mm^3 in the mesh (the exact fillets add ${o.volume_expected.toFixed(3)} mm^3).`;
@@ -226,6 +251,15 @@ async function applyFix(pick) {
   $("fix-lines").replaceChildren(...lines);
   showResult(r, request.options);
   $("fix-result").hidden = false;
+  if (!from) {
+    reveal($("fix-result"));
+    return;
+  }
+  // The card's findings are gone, so the card is too: a "Fixed" card takes its place.
+  const done = doneCard(from.title, status.textContent, $("fix-summary").textContent, lines, download, name);
+  const ol = $("findings");
+  ol.insertBefore(done.li, ol.children[from.at] ?? null);
+  reveal(done.box);
 }
 
 // Stops showing the last result: a file that cannot be checked must not leave it on the page.
