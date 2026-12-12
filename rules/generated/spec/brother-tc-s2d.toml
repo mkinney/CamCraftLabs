@@ -1,0 +1,202 @@
+# Spec for the generated rule file rules/generated/brother-tc-s2d.toml (CamCraftLabs#436).
+# Every rule cites verified ncfacts claims of data/ncfacts/brother-tc-s2d.jsonl (the
+# TC-32B/22B/S2C/31B/32BN/S2Cz/S2D/R2B NC programming manual). The faulty program
+# is the negative test of the claim: the rule must fire on it.
+#
+# No same-modal-group rule: the manual (p.73) says that the last G code of a group
+# in a block wins, so two codes of one group are not an error on this control.
+
+control = "brother-tc-s2d"
+title = "Brother TC-S2D / TC-32B series (generated from ncfacts)"
+
+[docs]
+"Brother TC-32B/22B/S2C/31B/32BN/S2Cz/S2D/R2B NC Programming Manual 693205001" = "693205001"
+
+# The claim names G02; the G03 arc has no claim of its own, so the check names G02 only.
+# `when = "arc"`: I/J/K with no endpoint word is a full circle on this control (p.36).
+[[rule]]
+id = "BROTHER-TC-S2D-01"
+predicate = "claims"
+page = 36
+claims = [
+  { subject = "G02", qualifier = "circular", predicate = "same_block", object = "R and I/J/K cannot be commanded together", page = 36 },
+]
+check = { kind = "words_together", triggers = ["G02"], when = "arc", first = ["R"], second = ["I", "J", "K"] }
+why = "An arc is given either by its radius R or by its centre offsets I, J, K; a G02 block with both is refused."
+clean = "G02 X1. Y1. R1.\n"
+fault = "G02 X1. Y1. R1. I0.5\n"
+
+[[rule]]
+id = "BROTHER-TC-S2D-02"
+predicate = "claims"
+page = 46
+claims = [
+  { subject = "G04", predicate = "requires_word", object = "P or X", page = 46 },
+]
+check = { kind = "requires_word", triggers = ["G04"], any_of = ["P", "X"] }
+why = "A dwell G04 needs its time in a P or an X word."
+clean = "G04 P500\n"
+fault = "G04\n"
+
+[[rule]]
+id = "BROTHER-TC-S2D-03"
+predicate = "requires_word"
+subjects = ["G12"]
+words = ["D"]
+page = 46
+why = "Circle cutting G12 needs the offset number of the tool diameter in a D word; without it the control raises an alarm."
+clean = "G12 I5. D1 F100.\n"
+fault = "G12 I5. F100.\n"
+
+# The coordinate calculation patterns G36 (bolt hole circle), G38 and G39 (grid):
+# `requires_word` takes one word of a list, so each needed word is its own rule.
+[[rule]]
+id = "BROTHER-TC-S2D-04"
+predicate = "claims"
+page = 150
+claims = [
+  { subject = "G36", predicate = "requires_word", object = "I, J, K, P", page = 150 },
+  { subject = "G38", predicate = "requires_word", object = "I, J", page = 150 },
+  { subject = "G39", predicate = "requires_word", object = "I, J, K, P, Q", page = 150 },
+]
+check = { kind = "requires_word", triggers = ["G36", "G38", "G39"], any_of = ["I"] }
+why = "The coordinate calculation patterns G36, G38 and G39 need an I word; the control raises an alarm when it is missing."
+clean = "G36 X0 Y0 I10. J0 K4 P1\n"
+fault = "G36 X0 Y0 J0 K4 P1\n"
+
+[[rule]]
+id = "BROTHER-TC-S2D-05"
+predicate = "claims"
+page = 150
+claims = [
+  { subject = "G36", predicate = "requires_word", object = "I, J, K, P", page = 150 },
+  { subject = "G38", predicate = "requires_word", object = "I, J", page = 150 },
+  { subject = "G39", predicate = "requires_word", object = "I, J, K, P, Q", page = 150 },
+]
+check = { kind = "requires_word", triggers = ["G36", "G38", "G39"], any_of = ["J"] }
+why = "The coordinate calculation patterns G36, G38 and G39 need a J word; the control raises an alarm when it is missing."
+clean = "G38 X0 Y0 I10. J5.\n"
+fault = "G38 X0 Y0 I10.\n"
+
+[[rule]]
+id = "BROTHER-TC-S2D-06"
+predicate = "claims"
+page = 150
+claims = [
+  { subject = "G36", predicate = "requires_word", object = "I, J, K, P", page = 150 },
+  { subject = "G39", predicate = "requires_word", object = "I, J, K, P, Q", page = 150 },
+]
+check = { kind = "requires_word", triggers = ["G36", "G39"], any_of = ["K"] }
+why = "The bolt hole circle G36 and the grid G39 need a K word; the control raises an alarm when it is missing."
+clean = "G36 X0 Y0 I10. J0 K4 P1\n"
+fault = "G36 X0 Y0 I10. J0 P1\n"
+
+[[rule]]
+id = "BROTHER-TC-S2D-07"
+predicate = "claims"
+page = 150
+claims = [
+  { subject = "G36", predicate = "requires_word", object = "I, J, K, P", page = 150 },
+  { subject = "G39", predicate = "requires_word", object = "I, J, K, P, Q", page = 150 },
+]
+check = { kind = "requires_word", triggers = ["G36", "G39"], any_of = ["P"] }
+why = "The bolt hole circle G36 and the grid G39 need a P word; the control raises an alarm when it is missing."
+clean = "G39 X0 Y0 I10. J0 K3 P2 Q90.\n"
+fault = "G39 X0 Y0 I10. J0 K3 Q90.\n"
+
+[[rule]]
+id = "BROTHER-TC-S2D-08"
+predicate = "claims"
+page = 150
+claims = [
+  { subject = "G39", predicate = "requires_word", object = "I, J, K, P, Q", page = 150 },
+]
+check = { kind = "requires_word", triggers = ["G39"], any_of = ["Q"] }
+why = "The grid pattern G39 needs a Q word; the control raises an alarm when it is missing."
+clean = "G39 X0 Y0 I10. J0 K3 P2 Q90.\n"
+fault = "G39 X0 Y0 I10. J0 K3 P2\n"
+
+[[rule]]
+id = "BROTHER-TC-S2D-09"
+predicate = "requires_word"
+subjects = ["G54.1"]
+words = ["P"]
+page = 53
+why = "The extended work offsets G54.1 are selected by their P word (P1 to P48)."
+clean = "G54.1 P1\n"
+fault = "G54.1\n"
+
+[[rule]]
+id = "BROTHER-TC-S2D-10"
+predicate = "requires_word"
+subjects = ["G68"]
+words = ["R"]
+page = 61
+why = "Coordinate rotation G68 needs its angle in an R word; the control raises an alarm when it is missing."
+clean = "G68 X0 Y0 R30.\n"
+fault = "G68 X0 Y0\n"
+
+[[rule]]
+id = "BROTHER-TC-S2D-11"
+predicate = "claims"
+page = 117
+claims = [
+  { subject = "G77", predicate = "requires_word", object = "I or J", page = 117 },
+]
+check = { kind = "requires_word", triggers = ["G77"], any_of = ["I", "J"] }
+why = "Synchronized tapping G77 needs the thread pitch (I) or the number of threads (J)."
+clean = "G77 X0 Y0 Z-10. R2. I1.\n"
+fault = "G77 X0 Y0 Z-10. R2.\n"
+
+[[rule]]
+id = "BROTHER-TC-S2D-12"
+predicate = "claims"
+page = 74
+claims = [
+  { subject = "G65", predicate = "same_block", object = "cannot share block with any other G code", page = 74 },
+  { subject = "G66", predicate = "same_block", object = "cannot share block with other G codes", page = 73 },
+]
+check = { kind = "only_g_code", codes = ["G65", "G66"] }
+why = "A macro call G65 or G66 must have no other G code in its block."
+clean = "G65 P9010 A1.\n"
+fault = "G90 G65 P9010 A1.\n"
+
+# The claim forbids other G and M codes; the check covers the G codes.
+[[rule]]
+id = "BROTHER-TC-S2D-13"
+predicate = "claims"
+page = 54
+claims = [
+  { subject = "G51", predicate = "same_block", object = "no other G or M codes allowed", page = 54 },
+]
+check = { kind = "only_g_code", codes = ["G51"] }
+why = "Scaling on G51 must have no other G code in its block; the control raises an alarm otherwise."
+clean = "G51 X0 Y0 P2000\n"
+fault = "G90 G51 X0 Y0 P2000\n"
+
+# The claims forbid other G and M codes; the check covers the G codes.
+[[rule]]
+id = "BROTHER-TC-S2D-14"
+predicate = "claims"
+page = 215
+claims = [
+  { subject = "M02", predicate = "same_block", object = "no other G or M codes allowed; axis moves ignored", page = 231 },
+  { subject = "M98", predicate = "same_block", object = "no other G or M codes allowed; axis moves ignored", page = 215 },
+  { subject = "M99", predicate = "same_block", object = "no other G or M codes allowed; axis moves ignored", page = 214 },
+]
+check = { kind = "only_g_code", codes = ["M02", "M98", "M99"] }
+why = "Program end M02, subprogram call M98 and return M99 must have no G code in their block; the control raises an alarm, and axis words there are ignored."
+clean = "M98 P100\n"
+fault = "G90 M98 P100\n"
+
+[[rule]]
+id = "BROTHER-TC-S2D-15"
+predicate = "claims"
+page = 232
+claims = [
+  { subject = "M06", predicate = "same_block", object = "cannot be commanded with M03-group spindle commands", page = 232 },
+]
+check = { kind = "same_group", groups = [["M06", "M03"], ["M06", "M04"], ["M06", "M05"], ["M06", "M19"], ["M06", "M111"]] }
+why = "The tool change M06 cannot share a block with a spindle command of the M03 group (M03, M04, M05, M19, M111); start the spindle in a block of its own."
+clean = "T1 M06\n"
+fault = "T1 M06 M03\n"

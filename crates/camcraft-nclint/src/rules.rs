@@ -156,6 +156,9 @@ pub enum When {
     /// The code is the active motion mode (written or modal) and the block moves an axis
     /// with it (the axis words of a G92, G28 or G31 block, for example, are not its own).
     Motion,
+    /// As `motion`, and also a block with the arc code written, or with it modal and the
+    /// arc's I, J, K or radius P, but no endpoint word.
+    Arc,
 }
 
 /// Where a required word may be.
