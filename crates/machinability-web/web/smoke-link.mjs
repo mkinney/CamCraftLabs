@@ -1,13 +1,27 @@
-// Headless-browser checks of a part from a link (CamCraftLabs#429), run by smoke.mjs: a test part of
-// this repository by its public address on GitHub (a real request) is checked end to end, from ?url=
-// and from the link box; a site that does not allow the request gives the plain message. Original
-// code on the DevTools protocol. `evaluate`, `until` and `shown` are smoke.mjs's.
+// Headless-browser checks of a part from a link (CamCraftLabs#429), run by smoke.mjs of the machinability
+// and of the moldability page: a test part of this repository by its public address on GitHub (a real
+// request) is checked end to end, from ?url= and from the link box; a site that does not allow the
+// request gives the plain message. Original code on the DevTools protocol. `evaluate`, `until` and
+// `shown` are the calling smoke.mjs's.
 
 import assert from "node:assert/strict";
 
-// A fixed commit, so the part is always the one that expected.json describes.
-const COMMIT = "7c4f4d9d57e567ff109a86c849d14800f035a7e4";
-const PART = `https://raw.githubusercontent.com/mkinney/CamCraftLabs/${COMMIT}/data/machinability/parts/sharp_corner.step`;
+// Each part at a fixed commit of main, so the address never changes. If a part changes after it,
+// expected.json follows the new file and the commit must move with it: `blob` is the git blob id of
+// the file at the commit, and smoke-link.test.mjs checks that the file in the working tree still has it.
+const raw = (commit, path, blob) => ({ path, blob, url: `https://raw.githubusercontent.com/mkinney/CamCraftLabs/${commit}/${path}` });
+// The machinability page's part (the default) and the part of its "example" button.
+export const SHARP = {
+  ...raw("7c4f4d9d57e567ff109a86c849d14800f035a7e4", "data/machinability/parts/sharp_corner.step", "09c54a2bd7814fdd35cdcaa7267639609b1294e0"),
+  name: "sharp_corner.step",
+  example: "example.step",
+};
+// The moldability page's part (CamCraftLabs#428) and the part of its "example" button.
+export const MOLD_PART = {
+  ...raw("7e17cae0056ac2c21de0dbe46074edc49025f2fb", "data/mold/parts/rib.step", "6e1f07de6d6f5b22e8605ee8f8925bd50d6de1be"),
+  name: "rib.step",
+  example: "undercut.step",
+};
 // A site that answers, but with no Access-Control-Allow-Origin header: the browser itself refuses.
 const CLOSED = "https://closed.example/part.step";
 const REFUSED = "closed.example does not let this page read the file, or it did not answer. Download it, then drop it here.";
@@ -17,23 +31,28 @@ const paste = (link) => `(() => {
   document.getElementById("link-open").click();
 })()`;
 
-// `want`: the rules of sharp_corner in expected.json. `errors`: the console errors so far; the ones
-// that Chrome itself writes for the refused request are taken out. Loads the page anew first, so the
-// settings are the defaults; leaves it at its plain address. Returns one line for the report.
-export async function checkLink({ api, evaluate, until, shown, errors, url, want }) {
+const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// `want`: the findings of the part as `shown` gives them (an empty result is []). `errors`: the
+// console errors so far; the ones that Chrome itself writes for the refused request are taken out.
+// `part`: the linked part, its file name and the file name of the page's "example" button. `done`: the
+// status of a checked part. Loads the page anew first, so the settings are the defaults; leaves it at
+// its plain address. Returns one line for the report.
+export async function checkLink({ api, evaluate, until, shown, errors, url, want, part = SHARP, done = null }) {
+  const isDone = done ?? ((s) => new RegExp(`^${escape(part.name)}: \\d+ problems? in ${want.length} places? `).test(s));
   const query = () => evaluate("location.search");
   const checked = async (where) => {
     // "does not let" is also what a lost connection gives: stop waiting at once and say so.
-    const s = await until((x) => x.startsWith("sharp_corner.step: ") || /does not let|did not give|Cannot check/.test(x), where);
-    assert.match(s, new RegExp(`^sharp_corner\\.step: \\d+ problems? in ${want.length} places? `), where);
+    const s = await until((x) => x.startsWith(`${part.name}: `) || /does not let|did not give|Cannot (check|get)/.test(x), where);
+    assert.ok(isDone(s), `${where}: ${s}`);
     const r = await shown();
-    assert.deepEqual(r.rules, want, `${where}: the findings of sharp_corner`);
+    assert.deepEqual(r.rules, want, `${where}: the findings of ${part.name}`);
     assert.ok(r.scoreShown && r.again, `${where}: score shown, "check again" on`);
-    assert.equal(await query(), `?url=${encodeURIComponent(PART)}`, `${where}: the address can be shared`);
+    assert.equal(await query(), `?url=${encodeURIComponent(part.url)}`, `${where}: the address can be shared`);
   };
-  await api.send("Page.navigate", { url: `${url}?url=${encodeURIComponent(PART)}` });
+  await api.send("Page.navigate", { url: `${url}?url=${encodeURIComponent(part.url)}` });
   await checked("?url=");
-  assert.equal(await evaluate(`document.getElementById("link").value`), PART, "the box shows the shared link");
+  assert.equal(await evaluate(`document.getElementById("link").value`), part.url, "the box shows the shared link");
 
   const before = errors.length;
   await api.send("Fetch.enable", { patterns: [{ urlPattern: "https://closed.example/*" }] });
@@ -45,19 +64,20 @@ export async function checkLink({ api, evaluate, until, shown, errors, url, want
     api.send("Fetch.fulfillRequest", { requestId: m.params.requestId, responseCode: 200, body }).catch(() => {});
   });
   await evaluate(paste(CLOSED));
-  const refused = await until((x) => !x.startsWith("sharp_corner") && !x.startsWith("Getting the file"), "a refused link");
+  const refused = await until((x) => !x.startsWith(part.name) && !x.startsWith("Getting the file"), "a refused link");
   assert.equal(refused, REFUSED);
   assert.equal(asked, 1, "the request went out: the policy of the page allows it, the site does not");
   const r = await shown();
   assert.deepEqual([r.rules, r.scoreShown, r.again], [[], false, false], "a refused link clears the old result");
+  assert.equal(await query(), "", "a refused link takes the earlier link out of the address");
   await api.send("Fetch.disable");
   for (const e of errors.splice(before)) assert.match(e, /closed\.example|net::ERR_FAILED/, "only the refused request is in the console");
 
-  await evaluate(paste(PART));
+  await evaluate(paste(part.url));
   await checked("the link box");
   // Another part takes the link out of the address.
   await evaluate(`document.getElementById("example").click()`);
-  await until((x) => x.startsWith("example.step: "), "the example after a link");
+  await until((x) => x.startsWith(`${part.example}: `), "the example after a link");
   assert.equal(await query(), "", "the address has no link after another part");
-  return `link: sharp_corner from raw GitHub checked from ?url= and from the box (${want.length} findings); a refused request gives the plain message`;
+  return `link: ${part.name} from raw GitHub checked from ?url= and from the box (${want.length} findings); a refused request gives the plain message`;
 }

@@ -348,10 +348,12 @@ const showAddress = (link) => history.replaceState(null, "", pageAddress(locatio
 async function useLink(link) {
   const mine = ++picks;
   drop(`Getting the file from ${link}...`);
-  const r = await fetchPart(link, notChecked);
+  const r = await fetchPart(link, notChecked).catch((e) => ({ error: `Cannot get the file: ${e.message}` }));
   if (mine !== picks) return;
-  if (r.error) $("status").textContent = r.error;
-  else await useFile(r.file, "Link to", link);
+  if (r.error) {
+    showAddress(null); // the address must not still open an earlier link
+    $("status").textContent = r.error;
+  } else await useFile(r.file, "Link to", link);
 }
 const linkBox = createLinkBox({ input: $("link"), button: $("link-open") }, useLink);
 
