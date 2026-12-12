@@ -29,6 +29,17 @@ export function keepValue(groups, chosen) {
   return ids[0] ?? "";
 }
 
+// The line under the search box: how many materials match and which one the analysis will use,
+// so a search that changes the chosen material says so. Empty when there is no query.
+export function infoText(shown, query, chosen) {
+  if (!query.trim()) return "";
+  if (!shown.length) return "No material matches; the list shows all of them.";
+  const list = shown.flatMap((g) => g.materials);
+  const name = list.find((m) => m.id === chosen)?.name;
+  const count = `${list.length} ${list.length === 1 ? "material matches" : "materials match"}.`;
+  return name ? `${count} Material: ${name}.` : count;
+}
+
 // The groups of a <select> with <optgroup>s: [{group, materials: [{id, name, also, text}]}].
 export function readSelect(select) {
   return [...select.querySelectorAll("optgroup")].map((og) => ({
@@ -49,13 +60,9 @@ export function createMaterialFind(ui) {
   function refill() {
     const shown = filterGroups(all, ui.find.value);
     const keep = keepValue(shown, ui.select.value);
-    if (!shown.length) {
-      ui.info.textContent = "No material matches; the list shows all of them.";
-    } else {
-      ui.info.textContent = ui.find.value.trim() ? `${shown.reduce((n, g) => n + g.materials.length, 0)} materials match.` : "";
-    }
     const groups = shown.length ? shown : all;
     const chosen = keep || ui.select.value;
+    ui.info.textContent = infoText(shown, ui.find.value, chosen);
     ui.select.replaceChildren(
       ...groups.map((g) => {
         const og = document.createElement("optgroup");
