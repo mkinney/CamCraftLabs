@@ -43,6 +43,8 @@ the 10 pockets of the changer, so you load it by hand. That is expected.
 
 ## Write down, for each program
 
+To write by hand at the machine, print `data/machine-runs/tormach-770mx/SHOP-LOG.md`.
+
 1. **Accepted or alarm.** Copy the alarm text word for word, with the line it names.
 2. **Cycle time.** Read it from the control if it shows one (`control`), else use a
    stopwatch from cycle start to the end (`stopwatch`). Say which. Write where the two

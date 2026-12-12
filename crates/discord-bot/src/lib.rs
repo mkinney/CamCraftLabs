@@ -4,6 +4,7 @@
 //! code, and calls the merged Labs tools: nc-lint, ncfacts, formulas and the support data.
 //! It holds no token and no secret: the public key is the only credential it reads.
 
+pub mod answer;
 mod attach;
 mod cmd_audit;
 mod cmd_formula;
@@ -15,6 +16,7 @@ mod cmd_nclint;
 mod cmd_report;
 mod cmd_report_reply;
 mod cmd_support;
+mod heavy;
 pub mod https;
 pub mod jobs;
 mod limit;
@@ -22,14 +24,13 @@ pub mod part_check;
 pub mod preflight;
 mod registry;
 pub mod rehearse;
-mod rehearse_plan;
+pub mod rehearse_plan;
 mod reply;
 pub mod server;
 mod verify;
 
 use std::path::Path;
 use std::sync::Arc;
-use std::time::Instant;
 
 use ncfacts::FactSet;
 use serde_json::{Value, json};
@@ -38,6 +39,20 @@ pub use attach::Fetch;
 pub use cmd_nclint::MAX_BYTES;
 pub use registry::{NOT_READY, commands};
 pub use verify::{MAX_SKEW, PublicKey};
+
+/// The route a command comes from (CamCraftLabs#167): the HTTP interactions endpoint, or the
+/// `answer` mode that the gateway bot runs for one command. The command handlers are the same
+/// on both; the route says where a file option's bytes come from and how the heavy commands
+/// get their answer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Route {
+    /// The HTTP path: attachments come from Discord's hosts; heavy commands answer "working"
+    /// now and run on the job queue, with the follow-up sending the result.
+    Http,
+    /// The `answer` mode: file options name local files; heavy commands run at once and the
+    /// result is the answer. There is no queue, no follow-up and no listener.
+    Answer,
+}
 
 /// Calls per user and per server in one window of `WINDOW` seconds.
 const USER_LIMIT: usize = 10;
@@ -66,7 +81,9 @@ fn refuse(status: u16, why: &str) -> Response {
 }
 
 pub struct App {
-    key: PublicKey,
+    /// The application's public key. `None` in the `answer` mode, which has no request to
+    /// verify: its input comes from the caller's own pipe, not from Discord.
+    key: Option<PublicKey>,
     facts: FactSet,
     rules: cmd_nclint::Rules,
     sources: cmd_formula::Sources,
@@ -76,13 +93,21 @@ pub struct App {
     help: cmd_help::Help,
     fetcher: Arc<dyn Fetch>,
     jobs: Option<jobs::Jobs>,
+    /// The STEP check of the `answer` mode; the HTTP path takes the check from `jobs` instead.
+    part_check: Option<part_check::PartCheck>,
     per_user: limit::Limiter,
     per_guild: limit::Limiter,
 }
 
 impl App {
-    /// Loads the data of a checkout of this repository (`data/`, `rules/generated/`).
-    pub fn load(root: &Path, key: PublicKey, fetcher: Box<dyn Fetch>) -> Result<Self, String> {
+    /// Loads the data of a checkout of this repository (`data/`, `rules/generated/`). The key
+    /// is the application's public key; `None` gives an app for the `answer` mode only, which
+    /// refuses every HTTP request.
+    pub fn load(
+        root: &Path,
+        key: Option<PublicKey>,
+        fetcher: Box<dyn Fetch>,
+    ) -> Result<Self, String> {
         Ok(Self {
             key,
             facts: FactSet::load_dir(&root.join("data/ncfacts")).map_err(|e| e.to_string())?,
@@ -94,6 +119,7 @@ impl App {
             help: cmd_help::Help::load(root)?,
             fetcher: Arc::from(fetcher),
             jobs: None,
+            part_check: None,
             per_user: limit::Limiter::new(USER_LIMIT, WINDOW),
             per_guild: limit::Limiter::new(GUILD_LIMIT, WINDOW),
         })
@@ -103,6 +129,14 @@ impl App {
     /// `/audit` answer that this server cannot run them.
     pub fn with_jobs(mut self, jobs: jobs::Jobs) -> Self {
         self.jobs = Some(jobs);
+        self
+    }
+
+    /// Gives the app the STEP check that the `answer` mode runs for `/machinability`
+    /// (CamCraftLabs#167). Without it, the `answer` mode answers that it cannot run the
+    /// command. The HTTP path takes the check from [`jobs::Jobs`] instead.
+    pub fn with_part_check(mut self, check: part_check::PartCheck) -> Self {
+        self.part_check = Some(check);
         self
     }
 
@@ -131,7 +165,10 @@ impl App {
         let (Some(sig), Some(ts)) = (signature, timestamp) else {
             return refuse(401, "missing signature headers");
         };
-        if self.key.verify(sig, ts, body).is_err() {
+        let Some(key) = &self.key else {
+            return refuse(401, "this server has no public key");
+        };
+        if key.verify(sig, ts, body).is_err() {
             return refuse(401, "invalid request signature");
         }
         if !verify::fresh(ts, now) {
@@ -151,6 +188,18 @@ impl App {
         }
     }
 
+    /// The `answer` mode (CamCraftLabs#167): one interaction as JSON — type 2, the command
+    /// name in `data.name`, the options in `data.options`, and a `path` instead of an
+    /// attachment on a file option — and the reply of the same command handlers as the HTTP
+    /// path, as JSON. There is no signature here: the input comes from the caller's own pipe,
+    /// not from Discord. An error is a plain string: the process ends with exit code 2 and a
+    /// message on stderr. A refusal of a command (no file, a file that is too large, the wrong
+    /// kind) is a reply, as on the HTTP path.
+    pub fn answer(&self, body: &[u8]) -> Result<Value, String> {
+        let v = answer::parse(body)?;
+        Ok(self.dispatch(&v, Route::Answer))
+    }
+
     fn command(&self, v: &Value, now: u64) -> Value {
         let user = v["member"]["user"]["id"]
             .as_str()
@@ -164,108 +213,47 @@ impl App {
             && self.per_guild.would_allow(&gk, now)
             && self.per_user.allow(&uk, now)
             && self.per_guild.allow(&gk, now));
+        if limited {
+            return reply::Reply::new(
+                "Too many requests from you or this server just now. Try again in a minute.",
+            )
+            .to_json();
+        }
+        self.dispatch(v, Route::Http)
+    }
+
+    /// The command handlers, one dispatch for both routes (CamCraftLabs#167): a command cannot
+    /// answer differently on the HTTP path than it does in the `answer` mode. The route says
+    /// where a file option's bytes come from and how the heavy commands get their answer.
+    fn dispatch(&self, v: &Value, route: Route) -> Value {
         let data = &v["data"];
         let name = data["name"].as_str().unwrap_or("");
         let opts: &[Value] = data["options"].as_array().map_or(&[], |a| &a[..]);
-        let reply = if limited {
-            reply::Reply::new(
-                "Too many requests from you or this server just now. Try again in a minute.",
-            )
-        } else {
-            match name {
-                "ncfact" => cmd_ncfact::run(&self.facts, opts),
-                "formula" => cmd_formula::run(&self.sources, opts),
-                "nclint" => cmd_nclint::run(&self.rules, self.fetcher.as_ref(), data, opts),
-                "support" => cmd_support::run(&self.support, &self.machines, &self.help, opts),
-                "helpwanted" => cmd_help::helpwanted(&self.help, &self.form_controls(), opts),
-                "report" => {
-                    // The username first: it is a handle (lowercase letters, digits, `_`, `.`),
-                    // which the support row rule `handle` accepts; a display name may not be.
-                    let tester = v["member"]["user"]["username"]
-                        .as_str()
-                        .or(v["member"]["user"]["global_name"].as_str())
-                        .unwrap_or("?");
-                    cmd_report_reply::run(&self.report, &self.help.repo, tester, opts)
-                }
-                "ican-help" => cmd_help::ican_help(&self.help, &self.form_controls(), opts),
-                "machinability" | "audit" => return self.heavy(name, v, opts),
-                other => match NOT_READY.iter().find(|(n, _)| *n == other) {
-                    Some((_, waits)) => reply::Reply::new(format!(
-                        "`/{other}` is not ready yet: it waits for {waits}."
-                    )),
-                    None => reply::Reply::new(format!("I do not know the command `/{other}`.")),
-                },
+        let reply = match name {
+            "ncfact" => cmd_ncfact::run(&self.facts, opts),
+            "formula" => cmd_formula::run(&self.sources, opts),
+            "nclint" => cmd_nclint::run(&self.rules, self.fetcher.as_ref(), data, opts, route),
+            "support" => cmd_support::run(&self.support, &self.machines, &self.help, opts),
+            "helpwanted" => cmd_help::helpwanted(&self.help, &self.form_controls(), opts),
+            "report" => {
+                // The username first: it is a handle (lowercase letters, digits, `_`, `.`),
+                // which the support row rule `handle` accepts; a display name may not be.
+                let tester = v["member"]["user"]["username"]
+                    .as_str()
+                    .or(v["member"]["user"]["global_name"].as_str())
+                    .unwrap_or("?");
+                cmd_report_reply::run(&self.report, &self.help.repo, tester, opts)
             }
+            "ican-help" => cmd_help::ican_help(&self.help, &self.form_controls(), opts),
+            "machinability" | "audit" => return self.heavy(name, v, opts, route),
+            other => match NOT_READY.iter().find(|(n, _)| *n == other) {
+                Some((_, waits)) => reply::Reply::new(format!(
+                    "`/{other}` is not ready yet: it waits for {waits}."
+                )),
+                None => reply::Reply::new(format!("I do not know the command `/{other}`.")),
+            },
         };
         reply.to_json()
-    }
-
-    /// `/machinability` and `/audit`: check the request, answer "working", and queue the job.
-    fn heavy(&self, name: &str, v: &Value, opts: &[Value]) -> Value {
-        let audit = name == "audit";
-        let max = if audit {
-            cmd_audit::MAX_BYTES
-        } else {
-            cmd_machinability::MAX_BYTES
-        };
-        let at = match attach::locate(&v["data"], opts, max) {
-            Ok(a) => a,
-            Err(r) => return r.to_json(),
-        };
-        let kind = if audit {
-            cmd_audit::check(&at)
-        } else {
-            cmd_machinability::check(&at)
-        };
-        if let Err(r) = kind {
-            return r.to_json();
-        }
-        let Some(jobs) = &self.jobs else {
-            return reply::Reply::new(format!(
-                "This server cannot run `/{name}`: it has no job queue."
-            ))
-            .to_json();
-        };
-        let (Some(app_id), Some(token)) = (v["application_id"].as_str(), v["token"].as_str())
-        else {
-            return reply::Reply::new("The request has no application id or token.").to_json();
-        };
-        if !jobs::ids_ok(app_id, token) {
-            return reply::Reply::new("The request has a bad application id or token.").to_json();
-        }
-        let public = reply::opt_bool(opts, "post_to_channel");
-        let (app_id, token) = (app_id.to_string(), token.to_string());
-        let (fetcher, followup) = (self.fetcher.clone(), jobs.followup.clone());
-        let (part_check, max_wait) = (jobs.part_check.clone(), jobs.max_wait);
-        let queued = Instant::now();
-        let job: jobs::Job = Box::new(move || {
-            // A panic in a tool must still end the "working" state.
-            let done = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                if queued.elapsed() > max_wait {
-                    reply::Reply::new(format!(
-                        "I was busy with other files for too long and did not check `{}`. Try again in a few minutes.",
-                        at.name
-                    ))
-                } else if audit {
-                    cmd_audit::run(fetcher.as_ref(), &at)
-                } else {
-                    cmd_machinability::run(fetcher.as_ref(), &at, &part_check)
-                }
-            }));
-            let r = done.unwrap_or_else(|_| {
-                reply::Reply::new("The check failed inside the bot. Nothing was kept.")
-            });
-            // The token is a secret: only the reason is logged, never the URL or the token.
-            if let Err(e) = followup.edit_original(&app_id, &token, &r.to_followup()) {
-                eprintln!("discord-bot: follow-up failed: {e}");
-            }
-        });
-        match jobs.exec.submit(job) {
-            Ok(()) => reply::deferred(public),
-            Err(jobs::Busy) => {
-                reply::Reply::new("I am busy with other files. Try again in a minute.").to_json()
-            }
-        }
     }
 
     fn autocomplete(&self, v: &Value) -> Value {
