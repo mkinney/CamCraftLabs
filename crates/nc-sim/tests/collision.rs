@@ -138,6 +138,18 @@ fn geometry_and_tool_values_need_a_source_and_a_manual_page() {
     assert!(machine_with(&format!("{TABLE}{TOOL}")).is_err());
     let no_page = TABLE.replace("basis = \"manual\"", "basis = \"calibration\"");
     assert!(machine_with(&format!("{no_page}{TOOL}")).is_ok());
+    // Printed pages start at 1, for a solid and for the tool.
+    let paged = |t: &str, page: u32| {
+        let basis = format!("basis = \"manual\"\npage = {page}\n");
+        t.replace("basis = \"manual\"\n", &basis)
+            .replace("basis = \"calibration\"\n", &basis)
+    };
+    assert!(machine_with(&format!("{}{}", paged(TABLE, 3), paged(TOOL, 4))).is_ok());
+    for (table, tool) in [(0, 4), (3, 0)] {
+        let e = machine_with(&format!("{}{}", paged(TABLE, table), paged(TOOL, tool)))
+            .expect_err("no page 0");
+        assert!(e.contains("needs its `page`"), "{e}");
+    }
     let no_source = TABLE.replace("source = \"test\"", "source = \" \"");
     assert!(machine_with(&format!("{no_source}{TOOL}")).is_err());
     let flat = TABLE.replace("z_max = 0.0", "z_max = -1.0");
