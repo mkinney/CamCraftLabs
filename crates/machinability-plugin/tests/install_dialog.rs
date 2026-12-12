@@ -343,9 +343,11 @@ fn the_guide_gives_a_reason_for_each_requested_command() {
 }
 
 /// The guide holds the words the dialog cannot: the summary quoted word for word, the work
-/// folder's reason and a suggested folder, and the install path of newer SolidCraft builds
-/// (CamCraftLabs#307: the manifest format has no field for a folder's reason or a default
-/// path, and the summary is at most 240 characters on one line).
+/// folder's reason and a suggested folder, and the Install from URL path with the build that
+/// added it and the sourced Mac App Store exception (CamCraftLabs#307: the manifest format has
+/// no field for a folder's reason or a default path, the summary is at most 240 characters on
+/// one line, and the #407 review asked for the install line's version gate and App Store
+/// clause to carry their sources).
 #[test]
 fn the_guide_quotes_the_summary_and_explains_the_folder() {
     assert!(
@@ -362,6 +364,16 @@ fn the_guide_quotes_the_summary_and_explains_the_folder() {
     );
     assert!(
         GUIDE.contains("Install from URL"),
-        "the guide names the install path of newer SolidCraft builds"
+        "the guide names the Install from URL path"
+    );
+    // The form is older than every build the plugin supports, and the App Store exception has
+    // a source, so the line cannot drift back to an unsourced version gate.
+    assert!(
+        GUIDE.contains("0.52.0"),
+        "the guide names the first build with the form"
+    );
+    assert!(
+        GUIDE.contains("from_addresses()"),
+        "the guide cites the source of the Mac App Store exception"
     );
 }

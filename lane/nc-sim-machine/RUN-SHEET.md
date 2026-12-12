@@ -40,11 +40,11 @@ the 10 pockets of the changer, so you load it by hand. That is expected.
 2. **Cycle time.** Read it from the control if it shows one (`control`), else use a
    stopwatch from cycle start to the end (`stopwatch`). Say which.
 3. PathPilot version and the date.
-4. The first letters of the machine's serial number, `MF` or `ML`, in `serial_prefix`. They
-   say which operator manual applies. Once a record names it, the test requires the
-   spindle minimum and feed limits of `machines/tormach-770mx.toml` to be that manual's
-   column (`docs/nc-sim-770mx-manual-values.md`), so commit the records and that file edit
-   together.
+4. The machine's serial starts with **MF** (owner, 2026-12-11, CamCraftLabs#173), so the
+   blank records already say `serial_prefix = "MF"`. Compare it with the serial plate once,
+   before run 01. If the plate says otherwise, stop and tell us: the machine file declares
+   MF and has the MF column of `docs/nc-sim-770mx-manual-values.md` (spindle minimum, feed
+   limits), and a record that names another prefix fails the test.
 5. What the program headers name. Programs 02 to 04: the DRO reading at the far end (02,
    03) or at the top (04). Parts 10 and 11, with calipers and a depth gauge: pocket X and
    Y, the wall from the stock edge to the pocket wall (10), diameter and centre X and Y
@@ -82,7 +82,7 @@ program ran. A refused program has no cycle time.
 # 01
 date = ""                 # YYYY-MM-DD
 pathpilot_version = ""
-serial_prefix = ""        # MF or ML; delete this line if not read
+serial_prefix = "MF"        # the shop's machine is MF (owner, CamCraftLabs#173, 2026-12-11)
 program = "lane/nc-sim-machine/01-retract-spindle.nc"
 result = ""               # accepted or refused
 alarm_text = ""           # exact text when refused
@@ -95,7 +95,7 @@ notes = ""               # the tool change prompt text, word for word (header 01
 # 02
 date = ""
 pathpilot_version = ""
-serial_prefix = ""        # MF or ML; delete this line if not read
+serial_prefix = "MF"        # the shop's machine is MF (owner, CamCraftLabs#173, 2026-12-11)
 program = "lane/nc-sim-machine/02-x-travel.nc"
 result = ""
 alarm_text = ""
@@ -115,7 +115,7 @@ resolution = 0.0          # the smallest step the DRO reads
 # 03
 date = ""
 pathpilot_version = ""
-serial_prefix = ""        # MF or ML; delete this line if not read
+serial_prefix = "MF"        # the shop's machine is MF (owner, CamCraftLabs#173, 2026-12-11)
 program = "lane/nc-sim-machine/03-y-travel.nc"
 result = ""
 alarm_text = ""
@@ -135,7 +135,7 @@ resolution = 0.0          # the smallest step the DRO reads
 # 04
 date = ""
 pathpilot_version = ""
-serial_prefix = ""        # MF or ML; delete this line if not read
+serial_prefix = "MF"        # the shop's machine is MF (owner, CamCraftLabs#173, 2026-12-11)
 program = "lane/nc-sim-machine/04-z-travel.nc"
 result = ""
 alarm_text = ""
@@ -155,7 +155,7 @@ resolution = 0.0          # the smallest step the DRO reads
 # 05
 date = ""
 pathpilot_version = ""
-serial_prefix = ""        # MF or ML; delete this line if not read
+serial_prefix = "MF"        # the shop's machine is MF (owner, CamCraftLabs#173, 2026-12-11)
 program = "lane/nc-sim-machine/05-g0-no-axis.nc"
 result = ""
 alarm_text = ""
@@ -169,7 +169,7 @@ notes = ""
 # 06
 date = ""
 pathpilot_version = ""
-serial_prefix = ""        # MF or ML; delete this line if not read
+serial_prefix = "MF"        # the shop's machine is MF (owner, CamCraftLabs#173, 2026-12-11)
 program = "lane/nc-sim-machine/06-g41-d0.nc"
 result = ""
 alarm_text = ""
@@ -183,7 +183,7 @@ notes = ""
 # 07
 date = ""
 pathpilot_version = ""
-serial_prefix = ""        # MF or ML; delete this line if not read
+serial_prefix = "MF"        # the shop's machine is MF (owner, CamCraftLabs#173, 2026-12-11)
 program = "lane/nc-sim-machine/07-g54-1-p501.nc"
 result = ""
 alarm_text = ""
@@ -197,7 +197,7 @@ notes = ""
 # 08  (peck gap: write the Z after each rise in notes, and the gap in a measurement)
 date = ""
 pathpilot_version = ""
-serial_prefix = ""        # MF or ML; delete this line if not read
+serial_prefix = "MF"        # the shop's machine is MF (owner, CamCraftLabs#173, 2026-12-11)
 program = "lane/nc-sim-machine/08-g73-peck-gap.nc"
 result = ""
 alarm_text = ""
@@ -218,7 +218,7 @@ checks = "cycles.peck_clearance"
 # 09
 date = ""
 pathpilot_version = ""
-serial_prefix = ""        # MF or ML; delete this line if not read
+serial_prefix = "MF"        # the shop's machine is MF (owner, CamCraftLabs#173, 2026-12-11)
 program = "lane/nc-sim-machine/09-g83-peck-gap.nc"
 result = ""
 alarm_text = ""
@@ -239,7 +239,7 @@ checks = "cycles.peck_clearance"
 # 10
 date = ""
 pathpilot_version = ""
-serial_prefix = ""        # MF or ML; delete this line if not read
+serial_prefix = "MF"        # the shop's machine is MF (owner, CamCraftLabs#173, 2026-12-11)
 program = "lane/nc-sim-machine/10-part-a-square-pocket.nc"
 result = ""
 alarm_text = ""
@@ -280,7 +280,7 @@ resolution = 0.0
 # 11
 date = ""
 pathpilot_version = ""
-serial_prefix = ""        # MF or ML; delete this line if not read
+serial_prefix = "MF"        # the shop's machine is MF (owner, CamCraftLabs#173, 2026-12-11)
 program = "lane/nc-sim-machine/11-part-b-round-pocket.nc"
 result = ""
 alarm_text = ""

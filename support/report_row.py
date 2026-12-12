@@ -83,6 +83,7 @@ def main(argv=None, d=DATA, support_path=None):
     try:
         new, row, graded, said = make(a.post, a.machine, a.numbers, a.issue, a.tester, a.nc_software,
                                       a.notes, a.units, a.agree, d, support_path)
+        status = intake.status_text(new, row["post"], d)
     except (IntakeError, reportlib.ReportError) as e:
         print(f"not accepted:\n{e}", file=sys.stderr)
         return 1
@@ -93,6 +94,10 @@ def main(argv=None, d=DATA, support_path=None):
     if a.write:
         target = Path(support_path) if support_path else Path(d) / "support.toml"
         target.write_text(new, encoding="utf-8")
+        if status is not None:  # beside the support file that was written
+            beside = target.with_name("status.toml")
+            beside.write_text(status, encoding="utf-8")
+            print(f"updated the status row of {row['post']} in {beside}", file=sys.stderr)
         print(f"added a row for {row['post']} / {row['feature']} to {target}", file=sys.stderr)
     else:
         print(intake.toml_block(row), end="")

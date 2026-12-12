@@ -230,9 +230,9 @@ class IntakeHelper:
             d = Path(d)
             for f in DATA.glob("*.toml"):
                 (d / f.name).write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
-            (d / "support.toml").write_text("schema = 1\n", encoding="utf-8")  # these tests start from no reports
-            if cands is not None:
-                (d / "candidates.toml").write_text(cands, encoding="utf-8")
+            # these tests start from no reports and no candidates, whatever rows merge later
+            (d / "support.toml").write_text("schema = 1\n", encoding="utf-8")
+            (d / "candidates.toml").write_text(cands or "schema = 1\n", encoding="utf-8")
             return intake.accept(text, issue, False, d / "support.toml", d)
 
 
