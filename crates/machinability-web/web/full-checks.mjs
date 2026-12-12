@@ -75,7 +75,16 @@ async function turn(b, selector, dy) {
       await sleep(100);
     }
   }
-  throw new Error(`no wheel event reached the page over ${selector}: ${JSON.stringify(await b.evaluate(STATE))}`);
+  const s = await b.evaluate(STATE);
+  // safaridriver sends none at all in full screen: there the page makes the event itself, at the
+  // element under the pointer. The log line of the test says so.
+  if (!s.native) throw new Error(`no wheel event reached the page over ${selector}: ${JSON.stringify(s)}`);
+  b.madeWheel = true;
+  await b.evaluate(`(() => {
+    const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();
+    const at = { clientX: (r.left + r.right) / 2, clientY: (r.top + r.bottom) / 2 };
+    document.elementFromPoint(at.clientX, at.clientY).dispatchEvent(new WheelEvent("wheel", { ...at, deltaY: ${dy}, bubbles: true, cancelable: true }));
+  })()`);
 }
 
 // The wheel over `selector` zooms and leaves the page where it is.
@@ -140,7 +149,7 @@ export async function checkWheelAndFull(b) {
     await b.esc();
     await back("Esc");
   } else esc = "Esc not tested (the driver has no key for the browser)";
-  return `wheel: zooms over the view and its buttons, page stays at ${before.y} px; full screen: view ${before.css.join("x")} to ${full.css.join("x")} px, the button leaves, ${esc}`;
+  return `wheel: zooms over the view and its buttons, page stays at ${before.y} px; full screen: view ${before.css.join("x")} to ${full.css.join("x")} px, the button leaves, ${esc}${b.madeWheel ? "; in full screen the driver sent no wheel, so the page made the event" : ""}`;
 }
 
 // `b` for Chrome over the DevTools protocol (chrome.mjs).

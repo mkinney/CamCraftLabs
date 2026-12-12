@@ -84,7 +84,8 @@ async function main() {
       throw failed ?? e;
     });
     session = s.sessionId;
-    await call("POST", `/session/${session}/window/rect`, { width: 1280, height: 800 });
+    // Inside the 1024x768 screen of the CI runner, else the window comes back from full screen smaller.
+    await call("POST", `/session/${session}/window/rect`, { x: 10, y: 40, width: 1000, height: 660 });
     await call("POST", `/session/${session}/url`, { url });
     const b = driver(session);
     const until = async (test, what) => {
