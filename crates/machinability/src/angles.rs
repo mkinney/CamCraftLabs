@@ -6,8 +6,10 @@
 
 use crate::brep::Brep;
 use crate::cyl;
+use crate::drafts;
 use crate::geom::{V, add, scale};
 use crate::rules::{Hit, HitSpec, Rules, hit, p3};
+use crate::settings::Settings;
 use findings::Severity;
 
 /// A direction closer than this to an axis counts as square to it.
@@ -72,7 +74,10 @@ fn same(a: V, b: V) -> bool {
     (0..3).all(|k| (a[k] - b[k]).abs() < 1e-3)
 }
 
-pub fn check(rules: &Rules, brep: &Brep) -> Vec<Hit> {
+/// The odd angles of `brep`, and its drafted walls (drafts.rs, CamCraftLabs#426): a plane wall
+/// drafted from a tool direction of `s` is one finding per angle and direction, MACH-DRAFT at a
+/// stock taper angle, else MACH-ODD-ANGLE, and is not also reported here per side.
+pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
     let mut groups: Vec<Group> = Vec::new();
     let mut add_to = |dir: V, t: Tilt, face: usize, hole: bool, at: V| match groups
         .iter_mut()
@@ -91,6 +96,9 @@ pub fn check(rules: &Rules, brep: &Brep) -> Vec<Hit> {
         }),
     };
     for f in brep.faces.iter().filter(|f| f.kind == "plane") {
+        if drafts::draft_of(f.normal, &s.directions).is_some() {
+            continue;
+        }
         if let Some(t) = tilt(f.normal).filter(|t| !is_cutter_angle(t)) {
             add_to(f.normal, t, f.id, false, brep.centre(f));
         }
@@ -111,7 +119,9 @@ pub fn check(rules: &Rules, brep: &Brep) -> Vec<Hit> {
             }
         }
     }
-    groups.into_iter().map(|g| finding(rules, g)).collect()
+    let mut hits: Vec<Hit> = groups.into_iter().map(|g| finding(rules, g)).collect();
+    hits.extend(drafts::check(rules, brep, s));
+    hits
 }
 
 fn finding(rules: &Rules, g: Group) -> Hit {

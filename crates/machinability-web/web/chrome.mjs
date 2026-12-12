@@ -23,7 +23,16 @@ export function findChrome(given) {
 
 // `keep`: a profile folder to use and keep (its disk cache too), for a test that spans two browser
 // runs (live-test.mjs, CamCraftLabs#329). Default: a fresh folder that close() removes.
-export async function launch(chrome, keep = null) {
+// A browser that does not open its DevTools port in `wait` ms is stopped and started once more: on a
+// CI runner the first start sometimes hangs. The second failure is an error.
+export async function launch(chrome, keep = null, wait = 20_000) {
+  const browser = (await start(chrome, keep, wait)) ?? (await start(chrome, keep, wait));
+  if (!browser) throw new Error("Chrome did not open its DevTools port (2 starts)");
+  return browser;
+}
+
+// One start of the browser; null when it did not open its DevTools port in `wait` ms.
+async function start(chrome, keep, wait) {
   const profile = keep ?? (await mkdtemp(join(tmpdir(), "machinability-web-smoke-")));
   if (keep) {
     await mkdir(keep, { recursive: true });
@@ -45,14 +54,17 @@ export async function launch(chrome, keep = null) {
     ],
     { stdio: "ignore" },
   );
-  for (const deadline = Date.now() + 20_000; Date.now() < deadline; await sleep(100)) {
+  const exited = new Promise((done) => child.once("exit", done));
+  for (const deadline = Date.now() + wait; Date.now() < deadline; await sleep(100)) {
     const text = await readFile(join(profile, "DevToolsActivePort"), "utf8").catch(() => "");
     const port = Number.parseInt(text.split("\n")[0], 10);
     if (port > 0) return { child, port, profile, keep: Boolean(keep) };
-    if (child.exitCode !== null) break;
+    if (child.exitCode !== null || child.signalCode !== null) break;
   }
   child.kill("SIGKILL");
-  throw new Error("Chrome did not open its DevTools port");
+  await exited;
+  if (!keep) await rm(profile, { recursive: true, force: true, maxRetries: 5 }).catch(() => {});
+  return null;
 }
 
 export function client(ws) {

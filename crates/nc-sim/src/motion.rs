@@ -8,7 +8,7 @@ use nc_lint::token::Block;
 use crate::execute::num;
 use crate::feed_limit::{ArcOf, axis_speeds};
 use crate::interp::{AXES, Flow, Sim, code_name};
-use crate::issue::MoveKind;
+use crate::issue::{Frame, MoveKind};
 use crate::rules::Code;
 
 /// Position of the stored G28 and G30 points: the sim does not know the values that the
@@ -25,20 +25,6 @@ pub(crate) fn plane_axes(plane: i64) -> (usize, usize, usize, char, char) {
 }
 
 impl Sim<'_> {
-    fn target(&self, b: &Block, machine_coords: bool) -> [f64; 6] {
-        let mut t = self.st.pos;
-        for (i, a) in AXES.iter().enumerate() {
-            if let Some(v) = num(b, *a) {
-                t[i] = if self.st.absolute || machine_coords {
-                    v
-                } else {
-                    t[i] + v
-                };
-            }
-        }
-        t
-    }
-
     pub(crate) fn do_motion(&mut self, b: &Block, m: Code, g53: bool) -> Flow {
         match m.1 {
             0 | 10 => self.linear(b, m, g53),
@@ -264,6 +250,11 @@ impl Sim<'_> {
                 }
             }
         }
+        for (i, f) in self.st.next_frame.iter_mut().enumerate() {
+            if !any || b.has(AXES[i]) {
+                *f = Frame::Unknown; // the stored position is not known
+            }
+        }
         self.emit(b, MoveKind::Traverse, end, None, false);
         // The second move ends at the stored position, which the simulator assumes.
         if let Some(m) = self.run.moves.get_mut(n) {
@@ -296,6 +287,7 @@ impl Sim<'_> {
         }
         let end = self.target(b, false);
         self.push_move(b.line, MoveKind::Probe, end, None);
+        self.st.lose_position(); // it stops at the contact, wherever that is
         Flow::Go
     }
 
