@@ -46,6 +46,8 @@ Page numbers are the printed page numbers in the page footer.
 |---|---|---|
 | Spindle speed ranges | two belt ranges: low 175 to 3,250 rpm, high 525 to 10,000 rpm, p. 32 and p. 106 | one range, 250 to 10,000 rpm, p. 98 |
 | Rapid (G0) rate | not in manual (p. 210 says only that G0 moves at the traverse rate, or slower if the machine cannot go that fast) | not checked |
+| Feed rate override | slider, 1 to 200 percent; scales G1, G2 and G3 feeds, has no effect on G0 rapids, p. 158 | not checked |
+| Maxvel override | slider that limits the maximum velocity; affects G0 and G1, p. 160 | not checked |
 | Axis acceleration | not in manual (not on the specification pages 32, 33 or 106) | not in manual (not on pages 30 or 98) |
 | Tool change time | not in manual | not checked |
 | Tool change method | `M6` loads the tool with the ATC, or pauses for a manual change, as set on the Settings tab, p. 140 | not checked |
@@ -80,32 +82,49 @@ the specification pages of both manuals and in the system reference of the MF ma
 | Machine coordinate origin | the reference position, which each axis finds at the end of its travel (p. 156 and p. 174) | not checked |
 | Head size, column width and height, enclosure walls | not in manual (not on the pages above) | not in manual (not on p. 30) |
 
-So the manuals give sizes, not places. nc-sim needs each box at its position in the frame
-of the program points. It assumes that the work offsets are zero. The manuals do not say
-which end of travel is the reference for X and Y. They also do not say where the table
-sits under the spindle at that point. On this machine the head, column and enclosure move
-with the spindle relative to the table (p. 106). The machine file gives them
-`moves_with = "spindle"` (head) or `"spindle_xy"` (column, enclosure); see
+The operator manuals give sizes, not places. One more Tormach document places the table: the
+ATC owner's guide TD10627 (Version 1220A, p. 3) centres the table under the spindle at
+machine position X7 Y-3.75. That is the middle of the travel (14 and 7.5 in), so machine X
+runs from 0 up and machine Y from 0 down.
+
+**The table in the machine file** is derived from these documents, in machine coordinates
+(`[geometry] frame = "machine"`, the coordinates of G53, Z at the spindle nose):
+
+| Bound | Value | From |
+|---|---|---|
+| X | -6 to 20 in | centre X7 (TD10627 p. 3), length 26 in (UM10587 p. 33) |
+| Y | -7.75 to 0.25 in | centre Y-3.75 (TD10627 p. 3), width 8 in (UM10587 p. 33) |
+| Z, top | -13.75 in | largest spindle-to-table clearance (UM10587 p. 33), with Z0 at the top of the travel (pp. 106 and 156) |
+| Z, bottom | -27 in | our own choice: one Z travel under the top. The thickness is not in the documents |
+
+**A conflict in the clearance.** The 770MX specification sheet of 07/21 gives 12.75 in (p. 1);
+the one of 03/26 (p. 1) and both operator manuals give 13.75 in. The larger one also fits the
+ML manual's own numbers: 0.5 in smallest clearance plus 13.25 in of Z travel (p. 30). If this machine has 12.75 in,
+its table is 1 in higher than the file says, and the check would miss a hit in that inch.
+
+On this machine the head, column and enclosure move with the spindle relative to the table
+(p. 106). The machine file would give them `moves_with = "spindle"` (head) or `"spindle_xy"`
+(column, enclosure); see
 [decisions/121-nc-sim-collision-carriers.md](decisions/121-nc-sim-collision-carriers.md).
 
-What the owner must measure or decide before `machines/tormach-770mx.toml` gets geometry
-(each value goes in with `basis = "calibration"` and the measurement as `source`, or
-`basis = "manual"` with the page above):
+What the owner must measure (each value goes into `machines/tormach-770mx.toml` with
+`basis = "calibration"` and the measurement as `source`, in machine coordinates):
 
-1. **Table** (`moves_with = "table"`): the program-frame X and Y of two opposite corners
-   of the table top. For example, jog the spindle axis over each corner and read the
-   machine position. Also the program-frame Z of the table top for the tool point that
-   nc-sim simulates. The size (26 x 8 in) is a check on the two corners.
-2. **Column** (`moves_with = "spindle_xy"`): the side of the spindle it is on (+Y or -Y).
-   Its face is 8.6 in from the spindle axis (manual). Also its width in X and its Z span
-   in the program frame.
+1. **Table, to confirm the derived box** (`moves_with = "table"`): the machine position with
+   the spindle axis over two opposite corners of the table top (expected X-6 Y-7.75 and
+   X20 Y0.25; they are outside the travel, so measure from the ends of travel with a rule),
+   and the distance from the spindle nose to the table top with the head at `G53 Z0`
+   (expected 13.75 in, or 12.75 in).
+2. **Column** (`moves_with = "spindle_xy"`): its face is 8.6 in from the spindle axis
+   (manual), on the +Y side (Figure 5-1, p. 106). Needed: its width in X from the spindle
+   axis, and its Z span in machine coordinates.
 3. **Head** (`moves_with = "spindle"`): its box around the spindle axis, from the spindle
    nose up.
 4. **Enclosure** (`moves_with = "spindle_xy"`): the walls that the table can reach, from
-   the spindle axis. The enclosure document TD10712 is in the owner's library; it was not
-   read for this.
-5. **Tool envelope** (`[collision]`): the tool and holder of the job. Count the 2 mm gap
-   between the flange and the nose (p. 106) in `holder_length`.
+   the spindle axis. The enclosure kit's installation guide TD10712 (Version 1119A,
+   pp. 1 to 12) gives no dimensions.
+5. **Tool envelope**: the tool and holder of the job, given with `--tool-envelope`. Count the
+   2 mm gap between the flange and the nose (p. 106) in the holder length.
 6. **Which manual**: answered — the serial prefix is MF (owner, 2026-12-11,
    CamCraftLabs#173), and the file takes the MF column. The minimum clearance of
    0.5 in is in the ML manual only, so it is not a check on this machine's table Z.
