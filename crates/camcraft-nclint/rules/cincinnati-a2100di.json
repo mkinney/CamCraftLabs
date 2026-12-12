@@ -172,6 +172,7 @@
         "G2",
         "G3"
       ],
+      "when": "arc",
       "why": "Every circular interpolation block needs its end point (X, U, Y, V, Z or W)."
     },
     {

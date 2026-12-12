@@ -74,6 +74,8 @@ pub struct Modal {
     pub plane: i64,
     pub absolute: bool,
     pub comp: bool,
+    /// G43 is on (tool length, or P/Q/R vector compensation on the A2100Di).
+    pub g43: bool,
     pub inverse_time: bool,
     /// Constant surface speed: G96 is active (a lathe; G97 ends it).
     pub css: bool,
@@ -93,6 +95,7 @@ impl Default for Modal {
             plane: 170,
             absolute: true,
             comp: false,
+            g43: false,
             inverse_time: false,
             css: false,
             pos: [None; 6],
@@ -128,21 +131,21 @@ pub fn own_axis_words(block: &Block) -> bool {
         })
 }
 
-/// The block commands an arc by its centre words alone: I, J or K and no axis word (a
-/// full circle). With the arc code only modal, each G code of the block must be one that
-/// takes no I/J/K (plane, distance, feed, offsets, exact stop), so the I/J/K of another
+/// The block commands an arc with no X, Y or Z: its motion code is written, or the arc is
+/// modal and the block has I/J/K, a radius P (a vector word while G43 is on, so not read
+/// then) or a rotary axis. In a modal block each G code must be one that takes none of
+/// these words (plane, units, distance, feed, offsets, exact stop), so the words of another
 /// command (a macro call, G12) are not an arc's.
-fn center_words_only(block: &Block) -> bool {
-    let no_center_words = |n| {
+fn arc_without_xyz(block: &Block, modal: &Modal) -> bool {
+    let no_arc_words = |n| {
         matches!(
             n,
             90 | 170 | 180 | 190 | 400 | 410 | 420 | 430 | 440 | 490 | 540
-                ..=593 | 610 | 640 | 900 | 910 | 930 | 940 | 950
+                ..=593 | 600 | 610 | 640 | 700 | 710 | 900 | 910 | 930 | 940 | 950 | 960 | 970
         )
     };
-    !moves_axis(block)
-        && ['I', 'J', 'K'].iter().any(|&l| block.has(l))
-        && (block_motion(block).is_some() || block.codes(G).all(|(_, n)| no_center_words(n)))
+    let arc_words = || "IJKABC".chars().any(|l| block.has(l)) || (block.has('P') && !modal.g43);
+    block_motion(block).is_some() || (arc_words() && block.codes(G).all(|(_, n)| no_arc_words(n)))
 }
 
 /// The trigger code that applies to this block (`modal` is the state after the block).
@@ -151,9 +154,11 @@ pub fn triggered(block: &Block, modal: &Modal, triggers: &[Code], when: When) ->
         return triggers.iter().copied().find(|c| block.has_code(*c));
     }
     let m = modal.motion?;
-    let moves = (moves_axis(block) && !own_axis_words(block))
-        || (when == When::Arc && center_words_only(block));
-    (triggers.contains(&m) && moves).then_some(m)
+    let applies = match when {
+        When::Arc if !"XYZ".chars().any(|l| block.has(l)) => arc_without_xyz(block, modal),
+        _ => moves_axis(block) && !own_axis_words(block),
+    };
+    (triggers.contains(&m) && applies).then_some(m)
 }
 
 /// The motion or cycle code written in the block, if any (`G80` gives `Some(None)`).
@@ -199,8 +204,10 @@ impl Modal {
                 170 | 180 | 190 => self.plane = n,
                 900 => self.absolute = true,
                 910 => self.absolute = false,
-                400 => self.comp = false,
-                410 | 420 | 411 | 421 => self.comp = true,
+                400 => (self.comp, self.g43) = (false, false),
+                410 | 420 | 411 | 421 => (self.comp, self.g43) = (true, false),
+                430 => self.g43 = true,
+                490 => self.g43 = false,
                 930 => self.inverse_time = true,
                 940 | 950 => self.inverse_time = false,
                 960 => self.css = true,

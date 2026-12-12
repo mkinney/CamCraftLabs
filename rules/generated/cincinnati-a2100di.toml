@@ -124,6 +124,7 @@ id = "CINCINNATI-A2100DI-09"
 kind = "requires_word"
 any_of = ["X", "U", "Y", "V", "Z", "W"]
 triggers = ["G2", "G3"]
+when = "arc"
 fact = "Check of the spec, from verified ncfacts claims (cincinnati-a2100di p.37): G2 requires_word: X, U, Y, V, Z, or W endpoint; G3 requires_word: X, U, Y, V, Z, or W endpoint."
 source = { doc = "91204426A001", page = 37 }
 from_facts = [

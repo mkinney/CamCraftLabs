@@ -108,9 +108,6 @@ fn both_engines_give_the_same_findings() {
 /// another command do not (review of PR #463).
 #[test]
 fn brother_full_circle_with_r_fires_in_both_engines() {
-    let path = root().join("rules/generated/brother-tc-s2d.toml");
-    let old = nc_lint::RuleSet::from_toml(&std::fs::read_to_string(path).unwrap()).unwrap();
-    let new = camcraft_nclint::RuleSet::builtin("brother-tc-s2d").unwrap();
     let cases: [(&str, &[usize]); 15] = [
         ("G02 I5 J0 R5\n", &[1]),
         ("G02 K5 R5\n", &[1]),
@@ -128,8 +125,53 @@ fn brother_full_circle_with_r_fires_in_both_engines() {
         ("G02 X10 Y0 R5\nG01 I5 R5\n", &[]),
         ("G02 X10 Y0 R5\nG80\nI5 R5\n", &[]),
     ];
-    let rule = "BROTHER-TC-S2D-01";
-    for (program, want) in cases {
+    fires_on_lines("brother-tc-s2d", "BROTHER-TC-S2D-01", &cases);
+}
+
+/// CINCINNATI-A2100DI-09 fires in both engines on an arc block with no end point, with G2
+/// or G3 written or modal; the words of another command are not an arc's (review of PR #463).
+#[test]
+fn cincinnati_modal_arc_without_endpoint_fires_in_both_engines() {
+    let cases: [(&str, &[usize]); 26] = [
+        ("G2 X1 Y1 I0.5 J0\nI-0.5 J0\n", &[2]),
+        ("G3 X1 Y1 I0.5 J0\nI-0.5 J0\n", &[2]),
+        ("G2 X1 Y1 I0.5 J0\nG2 I-0.5 J0\n", &[2]),
+        ("G2 X1 Y1 P1\nP2\n", &[2]),
+        ("G2 X1 Y1 P1\nG70 G90 G17 G60 K1 F10 M8\n", &[2]),
+        ("G2 X1 Y1 P1\nA10\n", &[2]),
+        // Written G2 with no arc word at all, as before the change.
+        ("G2 P1\n", &[1]),
+        ("G2 F10\n", &[1]),
+        ("G2 A10\n", &[1]),
+        ("G43 P1 Q0 G1 X1\nG2 P1\n", &[2]),
+        ("G43 P1 Q0 G1 X1\nG40\nG2 X1 Y1 P1\nP1\n", &[4]),
+        // Good programs: an end point, no arc, or no arc word.
+        ("G2 X1 Y1 I0.5 J0\nX0 I-0.5 J0\n", &[]),
+        ("G2 X1 Y1 I0.5 J0\nW1 I-0.5 J0\n", &[]),
+        ("G2 X1 Y1 I0.5 J0\nU1 V0 P1\n", &[]),
+        ("G2 X1 Y1 I0.5 J0\nF10 M8\nM9\nG90\nN5\n", &[]),
+        ("G2 X1 Y1 I0.5 J0\nG1 I0.5\nI0.5\n", &[]),
+        // The words belong to another command.
+        ("G2 X1 Y1 I0.5 J0\nG61.3 I1 J1 K90 P50\n", &[]),
+        ("G2 X1 Y1 I0.5 J0\nG151 I1 J1 P2\n", &[]),
+        ("G2 X1 Y1 I0.5 J0\nG5.1 I2 J5\n", &[]),
+        ("G2 X1 Y1 I0.5 J0\nG26.1 I1 J1 K1 P50\n", &[]),
+        ("G2 X1 Y1 I0.5 J0\nG28 P2\n", &[]),
+        ("G2 X1 Y1 I0.5 J0\nG12 A0\n", &[]),
+        ("G2 X1 Y1 I0.5 J0\nG52 A5\n", &[]),
+        ("G2 X1 Y1 I0.5 J0\nG4 F1\n", &[]),
+        ("G2 X1 Y1 I0.5 J0\n(CLS,\"HOLE\",1,I1 J1 P1)\n", &[]),
+        ("G2 X1 Y1 I0.5 J0\nG43 P1 Q0\nP0.8 Q0.6\n", &[]),
+    ];
+    fires_on_lines("cincinnati-a2100di", "CINCINNATI-A2100DI-09", &cases);
+}
+
+/// Lints each program with both engines; `rule` must fire on exactly these lines.
+fn fires_on_lines(control: &str, rule: &str, cases: &[(&str, &[usize])]) {
+    let path = root().join(format!("rules/generated/{control}.toml"));
+    let old = nc_lint::RuleSet::from_toml(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let new = camcraft_nclint::RuleSet::builtin(control).unwrap();
+    for &(program, want) in cases {
         let a: Vec<usize> = nc_lint::lint(program, &old)
             .iter()
             .filter(|f| f.rule == rule)
