@@ -1,0 +1,193 @@
+# Spec for the generated rule file rules/generated/haas-ngc-lathe.toml (CamCraftLabs#363).
+# Every rule cites verified ncfacts claims of data/ncfacts/haas-ngc-lathe.jsonl (the
+# NGC lathe operator's manual). The faulty program is the negative test of the
+# claim: the rule must fire on it.
+
+control = "haas-ngc-lathe"
+title = "Haas NGC lathe (generated from ncfacts)"
+
+[docs]
+"Haas Lathe Operator's Manual, Next Generation Control, 96-8910" = "96-8910"
+
+[[rule]]
+id = "HAAS-NGC-LATHE-01"
+predicate = "claims"
+page = 465
+claims = [
+  { subject = "M-code", predicate = "same_block", object = "only one M-code per block", page = 465 },
+  { subject = "M-code", predicate = "limit", object = "one M-code per block", page = 215 },
+]
+check = { kind = "max_per_block", letter = "M", max = 1 }
+why = "A block may hold one M code; put each further M code in its own block."
+clean = "M08\nM03 S500\n"
+fault = "M08 M03 S500\n"
+
+# Page 215 also states that a G code conflicts with another of its modal group.
+[[rule]]
+id = "HAAS-NGC-LATHE-02"
+predicate = "in_modal_group"
+groups = ["01", "06", "07", "09", "10", "12", "13", "15"]
+page = 349
+why = "Two G codes of one modal group in a block contradict each other (for example G00 and G01, or G96 and G97)."
+clean = "G97 S500 M03\nG00 X1. Z0.1\nG01 Z-1. F0.01\n"
+fault = "G96 G97 S500 M03\n"
+
+[[rule]]
+id = "HAAS-NGC-LATHE-03"
+predicate = "claims"
+page = 365
+claims = [
+  { subject = "G04", predicate = "requires_word", object = "P", page = 365 },
+]
+check = { kind = "requires_word", triggers = ["G04"], any_of = ["P"] }
+why = "A dwell G04 gives its time in a P word."
+clean = "G04 P0.5\n"
+fault = "G04\n"
+
+[[rule]]
+id = "HAAS-NGC-LATHE-04"
+predicate = "claims"
+page = 366
+claims = [
+  { subject = "G10", predicate = "requires_word", object = "L", page = 366 },
+]
+check = { kind = "requires_word", triggers = ["G10"], any_of = ["L"] }
+why = "G10 needs an L word that selects which offset table it writes."
+clean = "G10 L2 P1 X0. Z0.\n"
+fault = "G10 P1 X0. Z0.\n"
+
+[[rule]]
+id = "HAAS-NGC-LATHE-05"
+predicate = "claims"
+page = 366
+claims = [
+  { subject = "G10", predicate = "requires_word", object = "P", page = 366 },
+]
+check = { kind = "requires_word", triggers = ["G10"], any_of = ["P"] }
+why = "G10 names the offset entry it sets in a P word."
+clean = "G10 L2 P1 X0. Z0.\n"
+fault = "G10 L2 X0. Z0.\n"
+
+[[rule]]
+id = "HAAS-NGC-LATHE-06"
+predicate = "requires_word"
+subjects = ["G70", "G71", "G72", "G73"]
+words = ["P"]
+page = 389
+why = "The finishing and roughing cycles G70 to G73 name the first block of the contour in a P word."
+clean = "G71 P10 Q20 U0.01 W0.005 D0.05 F0.01\n"
+fault = "G71 Q20 U0.01 W0.005 D0.05 F0.01\n"
+
+[[rule]]
+id = "HAAS-NGC-LATHE-07"
+predicate = "requires_word"
+subjects = ["G70", "G71", "G72", "G73"]
+words = ["Q"]
+page = 389
+why = "The finishing and roughing cycles G70 to G73 name the last block of the contour in a Q word."
+clean = "G70 P10 Q20\n"
+fault = "G70 P10\n"
+
+[[rule]]
+id = "HAAS-NGC-LATHE-08"
+predicate = "claims"
+page = 405
+claims = [
+  { subject = "G76", predicate = "requires_word", object = "K", page = 405 },
+]
+check = { kind = "requires_word", triggers = ["G76"], any_of = ["K"] }
+why = "The threading cycle G76 needs the thread height in a K word."
+clean = "G76 X0.4 Z-1. K0.04 D0.01 F0.0625\n"
+fault = "G76 X0.4 Z-1. D0.01 F0.0625\n"
+
+[[rule]]
+id = "HAAS-NGC-LATHE-09"
+predicate = "claims"
+page = 405
+claims = [
+  { subject = "G76", predicate = "requires_word", object = "D", page = 405 },
+]
+check = { kind = "requires_word", triggers = ["G76"], any_of = ["D"] }
+why = "The threading cycle G76 needs the depth of its first pass in a D word."
+clean = "G76 X0.4 Z-1. K0.04 D0.01 F0.0625\n"
+fault = "G76 X0.4 Z-1. K0.04 F0.0625\n"
+
+# The drilling, tapping and boring cycles that have a Z claim; the page is the G81 page.
+[[rule]]
+id = "HAAS-NGC-LATHE-10"
+predicate = "requires_word"
+subjects = ["G81", "G82", "G83", "G84", "G85", "G86", "G89"]
+words = ["Z"]
+page = 409
+why = "A drilling, tapping or boring cycle needs the hole bottom (Z) in the block that starts it."
+clean = "G81 Z-0.5 R0.1 F0.005\n"
+fault = "G81 R0.1 F0.005\n"
+
+# F may come from an earlier block (scope modal), so a post that states the feed
+# once is not flagged; a cycle with no feed at all is.
+[[rule]]
+id = "HAAS-NGC-LATHE-11"
+predicate = "requires_word"
+subjects = ["G81", "G82", "G83", "G84", "G85", "G86", "G89"]
+words = ["F"]
+page = 409
+scope = "modal"
+why = "A drilling, tapping or boring cycle needs a feed rate F."
+clean = "G81 Z-0.5 R0.1 F0.005\n"
+fault = "G81 Z-0.5 R0.1\n"
+
+[[rule]]
+id = "HAAS-NGC-LATHE-12"
+predicate = "claims"
+page = 230
+claims = [
+  { subject = "G74", predicate = "conflicts_with", object = "G41", page = 230 },
+  { subject = "G74", predicate = "conflicts_with", object = "G42", page = 230 },
+  { subject = "G75", predicate = "conflicts_with", object = "G41", page = 230 },
+  { subject = "G75", predicate = "conflicts_with", object = "G42", page = 230 },
+  { subject = "G76", predicate = "conflicts_with", object = "G41", page = 230 },
+  { subject = "G76", predicate = "conflicts_with", object = "G42", page = 230 },
+  { subject = "G92", predicate = "conflicts_with", object = "G41", page = 230 },
+  { subject = "G92", predicate = "conflicts_with", object = "G42", page = 230 },
+]
+check = { kind = "forbidden_while", codes = ["G74", "G75", "G76", "G92"], state = "cutter_comp", same_block = true }
+why = "The grooving and threading cycles G74, G75, G76 and G92 cannot run with tool nose compensation G41/G42 on; cancel it with G40 first."
+clean = "G40\nG76 X0.4 Z-1. K0.04 D0.01 F0.0625\n"
+fault = "G41 G01 X1. F0.01\nG76 X0.4 Z-1. K0.04 D0.01 F0.0625\n"
+
+[[rule]]
+id = "HAAS-NGC-LATHE-13"
+predicate = "claims"
+page = 295
+claims = [
+  { subject = "G103", predicate = "conflicts_with", object = "cutter compensation", page = 295 },
+]
+check = { kind = "forbidden_while", codes = ["G103"], state = "cutter_comp", same_block = true }
+why = "The block look-ahead limit G103 cannot be used while tool nose compensation is on."
+clean = "G103 P1\n"
+fault = "G41 G01 X1. F0.01\nG103 P1\n"
+
+[[rule]]
+id = "HAAS-NGC-LATHE-14"
+predicate = "claims"
+page = 255
+claims = [
+  { subject = "M98", predicate = "requires_word", object = "P", page = 255 },
+  { subject = "M97", predicate = "requires_word", object = "P", page = 477 },
+]
+check = { kind = "requires_word", triggers = ["M97", "M98"], any_of = ["P"] }
+why = "A subprogram call M97 or M98 names the subprogram in a P word."
+clean = "M98 P1000\n"
+fault = "M98\n"
+
+[[rule]]
+id = "HAAS-NGC-LATHE-15"
+predicate = "claims"
+page = 430
+claims = [
+  { subject = "G154", predicate = "requires_word", object = "P", page = 430 },
+]
+check = { kind = "requires_word", triggers = ["G154"], any_of = ["P"] }
+why = "G154 selects one of the extra work offsets by number, so it needs a P word."
+clean = "G154 P1\n"
+fault = "G154\n"

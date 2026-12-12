@@ -1,0 +1,142 @@
+# Spec for the generated rule file rules/generated/yasnac-lx3.toml (CamCraftLabs#363).
+# Every rule cites verified ncfacts claims of data/ncfacts/yasnac-lx3.jsonl (the LX3
+# instruction manual). The faulty program is the negative test of the claim: the rule
+# must fire on it. The set reads the basic G codes, not the optional special G codes.
+
+control = "yasnac-lx3"
+title = "Yasnac LX3 lathe (generated from ncfacts)"
+
+[docs]
+"YASKAWA YASNAC LX3 CNC System for Turning Applications Instruction Manual, TOE-C843-9.20D" = "TOE-C843-9.20D"
+
+# A warning: the claims put the codes in modal groups, but no claim says that two codes
+# of one group in a block are an error. G11 and G12 are left out of group 01, because
+# page 40 puts them in a group A. G90 and G92 are left out, because they are cycles in the
+# basic codes and other codes in the special ones.
+[[rule]]
+id = "YASNAC-LX3-01"
+predicate = "in_modal_group"
+groups = ["01", "02", "04", "06", "10", "13"]
+exclude = ["G11", "G12", "G90", "G92"]
+page = 33
+severity = "warning"
+why = "Two G codes of one modal group in a block contradict each other (for example G00 and G01, or G96 and G97); only one of them can be meant."
+clean = "G97 G99 S500 M03\nG00 X50. Z2.\nG01 Z-10. F0.2\n"
+fault = "G96 G97 S500 M03\n"
+
+# G75 has no claim of its own for this, so it is not in the list.
+[[rule]]
+id = "YASNAC-LX3-02"
+predicate = "claims"
+page = 102
+claims = [
+  { subject = "G74", predicate = "note", object = "tool nose radius compensation causes error", page = 102 },
+  { subject = "G76", predicate = "note", object = "tool nose radius compensation causes error", page = 102 },
+  { subject = "G29", predicate = "note", object = "error in tool radius compensation or canned cycle mode", page = 45 },
+  { subject = "G68", predicate = "note", object = "must be specified with tool nose radius compensation cancelled", page = 101 },
+  { subject = "G69", predicate = "note", object = "must be specified with tool nose radius compensation cancelled", page = 101 },
+]
+check = { kind = "forbidden_while", codes = ["G29", "G68", "G69", "G74", "G76"], state = "cutter_comp", same_block = true }
+why = "G29, G68, G69, G74 and G76 cannot be commanded while tool nose radius compensation G41/G42 is on; cancel it with G40 first."
+clean = "G42 G01 X40. F0.2\nG40 G00 X50.\nG76 X36. Z-20. K1.8 D0.5 F2.\n"
+fault = "G42 G01 X40. F0.2\nG76 X36. Z-20. K1.8 D0.5 F2.\n"
+
+[[rule]]
+id = "YASNAC-LX3-03"
+predicate = "claims"
+page = 72
+claims = [
+  { subject = "G51", predicate = "note", object = "must be specified on a single block", page = 72 },
+]
+check = { kind = "only_g_code", codes = ["G51"] }
+why = "G51 (return to the origin of the position display) must stand alone in its block."
+clean = "G51\n"
+fault = "G00 G51\n"
+
+[[rule]]
+id = "YASNAC-LX3-04"
+predicate = "claims"
+page = 39
+claims = [
+  { subject = "G11", predicate = "conflicts_with", object = "X and Z in same block", page = 39 },
+  { subject = "G12", predicate = "conflicts_with", object = "X and Z in same block", page = 39 },
+  { subject = "G11", predicate = "note", object = "single axis", page = 40 },
+  { subject = "G12", predicate = "note", object = "single axis", page = 40 },
+]
+check = { kind = "words_together", triggers = ["G11", "G12"], first = ["X", "U"], second = ["Z", "W"] }
+why = "Beveling G11 and rounding G12 move one axis only; both axes (X or U with Z or W) in one block are a format error."
+clean = "G11 Z-20. I2. F0.2\n"
+fault = "G11 X40. Z-20. I2. F0.2\n"
+
+[[rule]]
+id = "YASNAC-LX3-05"
+predicate = "claims"
+page = 149
+claims = [
+  { subject = "G111", predicate = "conflicts_with", object = "C and P together", page = 149 },
+]
+check = { kind = "words_together", triggers = ["G111"], first = ["C"], second = ["P"] }
+why = "The first corner of G111 is a bevel (C) or a round (P); both in one block raise an alarm."
+clean = "G111 A170. B135. X60. Z-40. C2. Q3. F0.2\n"
+fault = "G111 A170. B135. X60. Z-40. C2. P3. F0.2\n"
+
+[[rule]]
+id = "YASNAC-LX3-06"
+predicate = "claims"
+page = 149
+claims = [
+  { subject = "G111", predicate = "conflicts_with", object = "D and Q together", page = 149 },
+]
+check = { kind = "words_together", triggers = ["G111"], first = ["D"], second = ["Q"] }
+why = "The second corner of G111 is a bevel (D) or a round (Q); both in one block raise an alarm."
+clean = "G111 A170. B135. X60. Z-40. P2. D3. F0.2\n"
+fault = "G111 A170. B135. X60. Z-40. D2. Q3. F0.2\n"
+
+# The claim (with its note) names both pairs; a words_together check takes one pair.
+[[rule]]
+id = "YASNAC-LX3-07"
+predicate = "claims"
+page = 144
+claims = [
+  { subject = "G111", qualifier = "taper-multiple-cornering", predicate = "note", object = "X and U cannot be used together", page = 144 },
+]
+check = { kind = "words_together", triggers = ["G111"], first = ["X"], second = ["U"] }
+why = "G111 takes its X end point as X or as the increment U, not both."
+clean = "G111 A170. B135. X60. W-40. C2. F0.2\n"
+fault = "G111 A170. B135. X60. U10. Z-40. C2. F0.2\n"
+
+[[rule]]
+id = "YASNAC-LX3-08"
+predicate = "claims"
+page = 144
+claims = [
+  { subject = "G111", qualifier = "taper-multiple-cornering", predicate = "note", object = "X and U cannot be used together", page = 144 },
+]
+check = { kind = "words_together", triggers = ["G111"], first = ["Z"], second = ["W"] }
+why = "G111 takes its Z end point as Z or as the increment W, not both."
+clean = "G111 A170. B135. U10. Z-40. C2. F0.2\n"
+fault = "G111 A170. B135. X60. Z-40. W-10. C2. F0.2\n"
+
+[[rule]]
+id = "YASNAC-LX3-09"
+predicate = "claims"
+page = 113
+claims = [
+  { subject = "G73", predicate = "note", object = "I and K zero or not designated causes alarm", page = 113 },
+]
+check = { kind = "requires_word", triggers = ["G73"], any_of = ["I", "K"], nonzero = true }
+why = "The pattern repeating cycle G73 needs its roughing allowance in I or K; with both missing or zero the control raises an alarm."
+clean = "G73 P10 Q20 I5. K0. U0.5 W0.1 D3 F0.2\n"
+fault = "G73 P10 Q20 I0. K0. U0.5 W0.1 D3 F0.2\n"
+
+[[rule]]
+id = "YASNAC-LX3-10"
+predicate = "claims"
+page = 11
+claims = [
+  { subject = "N", predicate = "limit", object = "1-9999", page = 11 },
+]
+check = { kind = "word_range", word = "N", min = 1, max = 9999, integer = true }
+why = "A sequence number N is a whole number from 1 to 9999."
+clean = "N10 G00 X50.\n"
+fault = "N10000 G00 X50.\n"

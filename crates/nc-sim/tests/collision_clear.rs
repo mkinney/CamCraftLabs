@@ -183,6 +183,16 @@ fn a_cycle_before_the_first_move_is_named_as_that() {
     let first = reasons(&format!("{cycle}G0 X1 Y1 Z1\n"));
     assert!(first.contains("a canned cycle starts where"), "{first}");
     assert!(!first.contains("G28/G30"), "{first}");
+    // The same after G53, and when G43 or a new work offset comes with the cycle.
+    for body in [
+        format!("{CLEAR}G53 G0 Z0\n{cycle}"),
+        format!("G0 X0 Y0 Z1\n{cycle}"),
+        format!("{CLEAR}G55\n{cycle}"),
+    ] {
+        let why = reasons(&body);
+        assert!(why.contains("a canned cycle starts where"), "{body}: {why}");
+        assert!(!why.contains("G28/G30"), "{body}: {why}");
+    }
     // An axis that was lost before the cycle keeps its own reason.
     let lost = reasons(&format!("{CLEAR}G28\n{cycle}"));
     assert!(lost.contains("G28/G30"), "{lost}");

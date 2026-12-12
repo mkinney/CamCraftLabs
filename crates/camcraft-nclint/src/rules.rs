@@ -202,6 +202,9 @@ pub enum Check {
         /// The rule applies only while this state holds (after the block).
         #[serde(default)]
         state: Option<State>,
+        /// A bracketed file name after the trigger (Mach3 `M98 (part.tap)`) is the word.
+        #[serde(default)]
+        or_file: bool,
     },
     /// A trigger code must not have a word of `first` and a word of `second` together.
     WordsTogether {

@@ -1,0 +1,74 @@
+# Spec for the generated rule file rules/generated/centroid-cnc12.toml (CamCraftLabs#363).
+# Mill only: every rule cites verified ncfacts claims of data/ncfacts/centroid-cnc12.jsonl
+# from the CNC12 milling manual. The T-series lathe claims (G70-G76 cycles) give G
+# codes other meanings than on the mill, so they are left for a lathe set. There is
+# no same-modal-group rule: the mill manual (p.240) says the last code of a group
+# in a block wins, so two codes of one group are not an error on this control.
+
+control = "centroid-cnc12"
+title = "Centroid CNC12 (mill, generated from ncfacts)"
+
+[docs]
+"Centroid CNC12 Milling Machine Operators Manual" = "Centroid-CNC12-Mill-Operator-V5.42"
+
+[[rule]]
+id = "CENTROID-CNC12-01"
+predicate = "claims"
+page = 278
+claims = [
+  { subject = "M-function", predicate = "same_block", object = "only one M-function per line permitted", page = 278 },
+]
+check = { kind = "max_per_block", letter = "M", max = 1 }
+why = "A line may hold one M function; put each further M code on its own line."
+clean = "M3\nM8\n"
+fault = "M3 M8\n"
+
+[[rule]]
+id = "CENTROID-CNC12-02"
+predicate = "claims"
+page = 267
+claims = [
+  { subject = "G83", predicate = "requires_word", object = "Z, Q, R", page = 267 },
+]
+check = { kind = "requires_word", triggers = ["G83"], any_of = ["Z"] }
+why = "The peck drilling cycle G83 needs the hole bottom in a Z word."
+clean = "G83 X1. Y1. Z-0.5 R0.1 Q0.1 F5.\n"
+fault = "G83 X1. Y1. R0.1 Q0.1 F5.\n"
+
+[[rule]]
+id = "CENTROID-CNC12-03"
+predicate = "claims"
+page = 267
+claims = [
+  { subject = "G83", predicate = "requires_word", object = "Z, Q, R", page = 267 },
+]
+check = { kind = "requires_word", triggers = ["G83"], any_of = ["Q"] }
+why = "The peck drilling cycle G83 needs its peck depth in a Q word."
+clean = "G83 X1. Y1. Z-0.5 R0.1 Q0.1 F5.\n"
+fault = "G83 X1. Y1. Z-0.5 R0.1 F5.\n"
+
+[[rule]]
+id = "CENTROID-CNC12-04"
+predicate = "claims"
+page = 267
+claims = [
+  { subject = "G83", predicate = "requires_word", object = "Z, Q, R", page = 267 },
+]
+check = { kind = "requires_word", triggers = ["G83"], any_of = ["R"] }
+why = "The peck drilling cycle G83 needs its retract plane in an R word."
+clean = "G83 X1. Y1. Z-0.5 R0.1 Q0.1 F5.\n"
+fault = "G83 X1. Y1. Z-0.5 Q0.1 F5.\n"
+
+[[rule]]
+id = "CENTROID-CNC12-05"
+predicate = "claims"
+page = 275
+claims = [
+  { subject = "G117", predicate = "conflicts_with", object = "G41, G42, G51, Smoothing (P220=1)", page = 275 },
+  { subject = "G118", predicate = "conflicts_with", object = "G41, G42, G51, Smoothing (P220=1)", page = 275 },
+  { subject = "G119", predicate = "conflicts_with", object = "G41, G42, G51, Smoothing (P220=1)", page = 275 },
+]
+check = { kind = "forbidden_while", codes = ["G117", "G118", "G119"], state = "cutter_comp", same_block = true }
+why = "G117, G118 and G119 cannot run while cutter compensation G41/G42 is on; cancel it with G40 first."
+clean = "G40\nG117\n"
+fault = "G41 D1 G1 X1. F10.\nG117\n"

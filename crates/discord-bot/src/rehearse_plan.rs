@@ -10,9 +10,9 @@ use serde_json::{Value, json};
 use crate::{MAX_BYTES, commands};
 
 /// A small program from the nc-lint tests: one Haas NGC finding (a whole X value).
-pub(crate) const PROGRAM: &str = "%\nO0001\nG90 G54\nG01 X10 Y5. F100.\nM30\n%\n";
+pub const PROGRAM: &str = "%\nO0001\nG90 G54\nG01 X10 Y5. F100.\nM30\n%\n";
 /// A small project from the audit tests: one finding (a stepdown longer than the flutes).
-pub(crate) const PROJECT: &str = r#"{"entities":[
+pub const PROJECT: &str = r#"{"entities":[
   {"kind":"tool","name":"T1","tool":{"kind":"flat","diameter":6.0,"flute_len":10.0,"number":1,"rpm":8000.0,"feed":1000.0,"plunge_feed":300.0,"flutes":3}},
   {"kind":"operation","name":"pocket1","operation":{"tool":"T1","params":{"pocket":{"stepdown":20.0}}}}]}"#;
 /// Discord's attachment host; the rehearsal points the downloader at a fake one.
@@ -22,7 +22,7 @@ const APP_ID: &str = "1234567890";
 const TOKEN: &str = "rehearsal-token";
 
 /// One step of the rehearsal: the command line as a user types it, and the interaction.
-pub(crate) struct Step {
+pub struct Step {
     pub shown: String,
     pub body: Value,
 }
@@ -58,7 +58,7 @@ fn cdn(file: &str) -> String {
 
 /// One request for each registered command (both forms of `/support`). `part_len` is the
 /// size of the STEP part that the fake CDN serves.
-pub(crate) fn plan(part_len: usize) -> Vec<Step> {
+pub fn plan(part_len: usize) -> Vec<Step> {
     let haas = || opts(&[("control", json!("haas-ngc-mill"))]);
     let list: Vec<(&str, Value)> = vec![
         (
@@ -143,7 +143,7 @@ pub(crate) fn plan(part_len: usize) -> Vec<Step> {
 }
 
 /// The three refusals of the guide: another host, too big, the wrong kind.
-pub(crate) fn refusals() -> Vec<(&'static str, Value)> {
+pub fn refusals() -> Vec<(&'static str, Value)> {
     let nclint = |n| interaction(n, "nclint", opts(&[("control", json!("haas-ngc-mill"))]));
     vec![
         (
