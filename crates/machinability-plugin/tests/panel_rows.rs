@@ -311,3 +311,27 @@ fn the_score_is_the_first_row_of_the_summary() {
     under.extend(panel::rating_rows(&long));
     assert_eq!(summary(&under)[0], "Checked.");
 }
+
+/// A panel kept by 0.2.0 has the score sentence already broken into two lines; after the upgrade
+/// a click draws it whole in the score rows, not its second half under the status (review of
+/// CamCraftLabs#389).
+#[test]
+fn a_score_kept_in_two_lines_by_0_2_0_is_drawn_whole() {
+    let score = "Score 12 of 100: impossible on 3-axis as designed.";
+    let old: Vec<String> = panel::rows_of(score, 2)
+        .into_iter()
+        .chain(["3 setups.".to_string()])
+        .collect();
+    assert_eq!(old.len(), 3, "the 0.2.0 lines: {old:?}");
+    let mut cells = panel::summary_rows(&old);
+    cells.extend(panel::status("Rated the design as it is now."));
+    let rows = summary(&cells);
+    assert_eq!(rows[..2].join(" "), score);
+    assert_eq!(rows[2], "Rated the design as it is now.");
+    assert_eq!(rows.last().map(String::as_str), Some("3 setups."));
+    assert_eq!(rows.iter().filter(|r| !r.is_empty()).count(), 4, "{rows:?}");
+    // A score that fits one line, and a first line that is not a score, are left as they are.
+    let new = vec!["Score 90 of 100: easy.".to_string(), "1 setup".to_string()];
+    let rows = summary(&panel::summary_rows(&new));
+    assert_eq!(rows, ["Score 90 of 100: easy.", "1 setup"]);
+}

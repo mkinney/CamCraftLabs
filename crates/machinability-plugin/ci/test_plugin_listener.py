@@ -4,9 +4,12 @@ Run: python3 -I -m unittest discover -s crates/machinability-plugin/ci -p 'test_
 import importlib.util
 import json
 import os
+import sys
 import tempfile
+import types
 import unittest
 import zipfile
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -57,11 +60,46 @@ class Listener(unittest.TestCase):
 
     def test_the_user_settings_are_read_where_solidcraft_keeps_them(self):
         with tempfile.TemporaryDirectory() as d:
-            self.assertIsNone(lis.user_data(d))
+            self.assertIsNone(lis.user_data(d, "machinability"))
             os.makedirs(os.path.join(d, "plugin-user-data"))
             with open(os.path.join(d, "plugin-user-data", "machinability.json"), "w") as f:
                 json.dump({"shown": "doc-1"}, f)
-            self.assertEqual(lis.user_data(d), {"shown": "doc-1"})
+            self.assertEqual(lis.user_data(d, "machinability"), {"shown": "doc-1"})
+            self.assertIsNone(lis.user_data(d, "other"))
+
+    def test_the_plugin_folder_and_settings_file_are_named_by_the_manifest_id(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, "p.zip")
+            with zipfile.ZipFile(src, "w") as z:
+                z.writestr("plugin.json", json.dumps({"id": "machinability-next", "version": "9"}))
+            self.assertEqual(lis.plugin_id(src), "machinability-next")
+
+    def test_the_record_lists_the_most_designs_the_plugin_keeps(self):
+        data = {"settings": {}, "listener": {"shown": "doc-1", "rated": ["doc-1"], "current": {"fingerprint": "f"}}}
+        got = lis.most_designs(data)["listener"]
+        self.assertEqual(len(got["rated"]), lis.KEEP_DESIGNS)
+        self.assertEqual(len(set(got["rated"])), lis.KEEP_DESIGNS)
+        self.assertEqual(got["rated"][-1], "doc-1")
+        self.assertEqual(got["shown"], "doc-1")
+        self.assertEqual(got["current"], {"fingerprint": "f"})
+        # The event still names the shown design, so the listener takes the measuring path.
+        params, why = lis.event(data)
+        self.assertIsNone(why)
+        self.assertEqual(params["design"]["document_id"], "doc-1")
+
+    def test_keep_designs_is_the_plugins(self):
+        src = os.path.join(HERE, "..", "src", "rated.rs")
+        with open(src, encoding="utf-8") as f:
+            self.assertIn(f"pub const KEEP_DESIGNS: usize = {lis.KEEP_DESIGNS};", f.read())
+
+    def test_each_listener_part_has_its_script(self):
+        self.assertTrue(lis.LISTENER_PARTS)
+        for name in lis.LISTENER_PARTS:
+            with open(os.path.join(lis.PARTS_DIR, f"{name}.json"), encoding="utf-8") as f:
+                script = json.load(f)
+            boxes = [c for c in script["commands"] if c["params"].get("operation") == "new_body"]
+            self.assertEqual(len(boxes), 8, name)
+            self.assertEqual(len({c["params"]["body_name"] for c in boxes}), 8, name)
 
     def test_the_reply_must_say_the_rating_is_current(self):
         self.assertEqual(ci.contains({"rated": True, "stale": False}, lis.EXPECT), [])
@@ -72,6 +110,22 @@ class Listener(unittest.TestCase):
     def test_the_main_program_takes_the_listener_command(self):
         with self.assertRaises(SystemExit):
             ci.main(["plugin_ci.py", "listener", "--zip", "z"])
+        # With every flag it runs plugin_listener.listener with them (a stand-in here), and
+        # its problems fail the run.
+        calls = []
+        fake = types.ModuleType("plugin_listener")
+        fake.listener = lambda *a: calls.append(a) or ["a problem"]
+        argv = ["plugin_ci.py", "listener", "--zip", "z", "--designs", "d",
+                "--solidcraft", "s", "--scratch", "t"]
+        with mock.patch.dict(sys.modules, {"plugin_listener": fake}):
+            code = ci.main(argv)
+        self.assertEqual(calls, [("z", "d", "s", "t")])
+        self.assertNotEqual(code, 0)
+        calls.clear()
+        fake.listener = lambda *a: calls.append(a) or []
+        with mock.patch.dict(sys.modules, {"plugin_listener": fake}):
+            self.assertEqual(ci.main(argv), 0)
+        self.assertEqual(len(calls), 1)
 
 
 if __name__ == "__main__":

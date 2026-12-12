@@ -312,9 +312,8 @@ fn changed(params: &Value) -> Result<Value, PluginError> {
         Some(d) => d,
         None => token()?,
     };
-    let state: crate::listen::Listen = user_storage::get(crate::listen::KEY)?
-        .and_then(|t| serde_json::from_str(&t).ok())
-        .unwrap_or_default();
+    let text = user_storage::get(crate::listen::KEY)?;
+    let state = crate::listen::read_or_log(text.as_deref(), |why| say(log::Level::Warn, why));
     let (reply, text) = crate::listen::check(&state, &now, fingerprint);
     if let Some(text) = text {
         status(&text)?;
