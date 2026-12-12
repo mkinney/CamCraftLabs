@@ -102,3 +102,45 @@ fn both_engines_give_the_same_findings() {
         "the programs should trigger many rules: {total}"
     );
 }
+
+/// An arc with R and I/J/K fires BROTHER-TC-S2D-01 in both engines also when the block
+/// has no endpoint word (a full circle), with G02 written or modal; the I/J/K of
+/// another command do not (review of PR #463).
+#[test]
+fn brother_full_circle_with_r_fires_in_both_engines() {
+    let path = root().join("rules/generated/brother-tc-s2d.toml");
+    let old = nc_lint::RuleSet::from_toml(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let new = camcraft_nclint::RuleSet::builtin("brother-tc-s2d").unwrap();
+    let cases: [(&str, &[usize]); 15] = [
+        ("G02 I5 J0 R5\n", &[1]),
+        ("G02 K5 R5\n", &[1]),
+        ("G02 X10 Y0 I5 J0 R5\n", &[1]),
+        ("G02 X10 Y0 I5 J0\nI-5 J0 R5\n", &[2]),
+        ("G02 X10 Y0 I5 J0\nG91 G17 I-5 R5 M08\n", &[2]),
+        ("G02 X10 Y0 I5 J0\nG09 I-5 J0 R5\n", &[2]),
+        ("G02 X10 Y0 I5 J0\nG64 G43 H1 I-5 J0 R5\n", &[2]),
+        ("G02 I5 J0\n", &[]),
+        ("G02 X10 Y0 I5 J0\nI-5 J0\n", &[]),
+        ("G02 X10 Y0 R5\nR5\n", &[]),
+        ("G02 X10 Y0 R5\nG65 P9010 I1. R2.\n", &[]),
+        ("G02 X10 Y0 R5\nG66 P9010 I1. R2.\n", &[]),
+        ("G02 X10 Y0 R5\nG12 I5. D1 R2. F100.\n", &[]),
+        ("G02 X10 Y0 R5\nG01 I5 R5\n", &[]),
+        ("G02 X10 Y0 R5\nG80\nI5 R5\n", &[]),
+    ];
+    let rule = "BROTHER-TC-S2D-01";
+    for (program, want) in cases {
+        let a: Vec<usize> = nc_lint::lint(program, &old)
+            .iter()
+            .filter(|f| f.rule == rule)
+            .map(|f| f.line)
+            .collect();
+        let b: Vec<usize> = camcraft_nclint::lint(program, &new)
+            .iter()
+            .filter(|f| f.rule == rule)
+            .map(|f| f.line)
+            .collect();
+        assert_eq!(a, want, "nc-lint: {program}");
+        assert_eq!(b, want, "camcraft-nclint: {program}");
+    }
+}

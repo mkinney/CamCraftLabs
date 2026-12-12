@@ -30,6 +30,7 @@ Every new rule is a `claims` or `requires_word` or `in_modal_group` rule of the 
 - Where a claim forbids other G and M codes in a block (Brother G51, M02, M98, M99) or asks for an independent block (ROBOFIL G22/G23), the `only_g_code` check covers the G codes only; the rule is weaker than the claim and flags no good program.
 - `requires_word` rules name the word (`words`), so a code with claims of other modes (ROBOFIL G10 P/R/B, M98 L/Q) cites only the claim that the rule rests on.
 - `charmilles-wedm` rests on the ROBOFIL manuals; claims of the FI X40 and ROBOFIL 190-510P manuals are kept as extra references only where they say the same.
+- `BROTHER-TC-S2D-01` uses a new trigger value, `when = "arc"`: as `motion`, and also a block with I, J or K and no axis word, because this control cuts a full circle when the endpoint is left out (p.36). With G02 only modal, a block with a G code outside the plane, distance, feed, cutter compensation, tool length, work offset and exact stop codes is not read as an arc (its I/J/K belong to that code). `motion` is unchanged, so the rules of the other sets are too.
 
 **Dropped.**
 - Rules whose codes have no claim of their own (the test of CamCraftLabs#125 needs one for each code a check acts on): Brother G03 with R and I/J/K (the claim names G02), G13 needs D (the claim names G12), M30 alone (the claim names M02); A2100Di G93 against the fixed cycles G81-G89; A2100Di G150/G151 while cutter compensation is on (no claim names the codes that turn it on).

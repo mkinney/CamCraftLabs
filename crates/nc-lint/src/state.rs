@@ -2,6 +2,7 @@
 //! each block commands. Follows the modal groups of RS-274 / ISO 6983 (motion,
 //! plane, distance mode, cutter compensation, canned cycles).
 
+use crate::rules::When;
 use crate::token::{Block, Code};
 
 /// Axis letters, in the order of [`Pos`].
@@ -122,6 +123,34 @@ pub fn own_axis_words(block: &Block) -> bool {
                 || PROBE.contains(&n)
                 || (LOSE_NAMED.contains(&n) && n != 530)
         })
+}
+
+/// The block commands an arc by its centre words alone: I, J or K and no axis word (a
+/// full circle). With the arc code only modal, each G code of the block must be one that
+/// takes no I/J/K (plane, distance, feed, offsets, exact stop), so the I/J/K of another
+/// command (a macro call, G12) are not an arc's.
+fn center_words_only(block: &Block) -> bool {
+    let no_center_words = |n| {
+        matches!(
+            n,
+            90 | 170 | 180 | 190 | 400 | 410 | 420 | 430 | 440 | 490 | 540
+                ..=593 | 610 | 640 | 900 | 910 | 930 | 940 | 950
+        )
+    };
+    !moves_axis(block)
+        && ['I', 'J', 'K'].iter().any(|&l| block.has(l))
+        && (block_motion(block).is_some() || block.codes(G).all(|(_, n)| no_center_words(n)))
+}
+
+/// The trigger code that applies to this block (`modal` is the state after the block).
+pub fn triggered(block: &Block, modal: &Modal, triggers: &[Code], when: When) -> Option<Code> {
+    if when == When::InBlock {
+        return triggers.iter().copied().find(|c| block.has_code(*c));
+    }
+    let m = modal.motion?;
+    let moves = (moves_axis(block) && !own_axis_words(block))
+        || (when == When::Arc && center_words_only(block));
+    (triggers.contains(&m) && moves).then_some(m)
 }
 
 /// The motion or cycle code written in the block, if any (`G80` gives `Some(None)`).

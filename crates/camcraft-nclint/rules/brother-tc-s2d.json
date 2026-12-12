@@ -20,7 +20,7 @@
       "triggers": [
         "G02"
       ],
-      "when": "motion",
+      "when": "arc",
       "why": "An arc is given either by its radius R or by its centre offsets I, J, K; a G02 block with both is refused."
     },
     {

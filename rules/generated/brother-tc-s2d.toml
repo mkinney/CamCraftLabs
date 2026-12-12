@@ -11,7 +11,7 @@ kind = "words_together"
 first = ["R"]
 second = ["I", "J", "K"]
 triggers = ["G02"]
-when = "motion"
+when = "arc"
 fact = "Check of the spec, from verified ncfacts claims (brother-tc-s2d p.36): G02 same_block: R and I/J/K cannot be commanded together."
 source = { doc = "693205001", page = 36 }
 from_facts = [

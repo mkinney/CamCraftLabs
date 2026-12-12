@@ -13,6 +13,7 @@ title = "Brother TC-S2D / TC-32B series (generated from ncfacts)"
 "Brother TC-32B/22B/S2C/31B/32BN/S2Cz/S2D/R2B NC Programming Manual 693205001" = "693205001"
 
 # The claim names G02; the G03 arc has no claim of its own, so the check names G02 only.
+# `when = "arc"`: I/J/K with no endpoint word is a full circle on this control (p.36).
 [[rule]]
 id = "BROTHER-TC-S2D-01"
 predicate = "claims"
@@ -20,7 +21,7 @@ page = 36
 claims = [
   { subject = "G02", qualifier = "circular", predicate = "same_block", object = "R and I/J/K cannot be commanded together", page = 36 },
 ]
-check = { kind = "words_together", triggers = ["G02"], when = "motion", first = ["R"], second = ["I", "J", "K"] }
+check = { kind = "words_together", triggers = ["G02"], when = "arc", first = ["R"], second = ["I", "J", "K"] }
 why = "An arc is given either by its radius R or by its centre offsets I, J, K; a G02 block with both is refused."
 clean = "G02 X1. Y1. R1.\n"
 fault = "G02 X1. Y1. R1. I0.5\n"
