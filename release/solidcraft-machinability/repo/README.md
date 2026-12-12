@@ -35,9 +35,11 @@ were walked through on SolidCraft 0.60.2 on macOS.
    - the `file` command group, to export the open design to STEP;
    - a folder, `work-folder-for-step-export`, to read and write: click **Browse…** and pick the
      empty folder of step 2 (**Install** stays off until a folder is chosen);
-   - eleven SolidCraft commands, the clock (for its run log) and 512 MiB of memory. That is more than
-     SolidCraft's default ceiling, so the screen names both numbers; **Install** allows it for this
-     package only.
+   - data in the design: one small document of its own, the pass/fail requirement and the
+     machining intent, saved in the `.sc` file;
+   - thirteen SolidCraft commands, the clock (for its run log) and 512 MiB of memory. That is more
+     than SolidCraft's default ceiling, so the screen names both numbers; **Install** allows it for
+     this package only.
 8. Click **Install**.
 9. Back on the Plugins page, **Machinability** is listed under **Installed** with its switch on.
    Click **OK**.
@@ -52,7 +54,8 @@ GitHub lists for it. (The Mac App Store build of SolidCraft installs plugins fro
 1. Open a design.
 2. On the ribbon's **Inspect** tab, the **Machinability** group has **Rate**, **Fix corners** and
    **Fix finding**. The Plugins menu has the same as **Rate this design**, **Fix sharp corners**
-   and **Fix a hole or a small radius**.
+   and **Fix a hole or a small radius**, and also **Set the machining intent** and **Show the
+   machining intent** (see **Agents** below).
 3. Click **Rate**. A settings dialog opens (material, coolant, tool directions, smallest tool
    radius, stock and machine); the defaults are fine for a first try. Then the **Machinability**
    panel opens on the right with the score, the verdict, the setups and the findings. If the list

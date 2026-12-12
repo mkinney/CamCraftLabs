@@ -84,14 +84,25 @@ class ReadmeText(unittest.TestCase):
         size, body = re.search(r"pub const COMMANDS: \[&str; (\d+)\] = \[(.*?)\];", code, re.S).groups()
         commands = re.findall(r'"([a-z_]+\.[a-z_]+)"', body)
         self.assertEqual(len(commands), int(size))
-        words = {6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten", 11: "eleven", 12: "twelve"}
-        steps = section(readme(), "Install in SolidCraft")
+        words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+                 "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen",
+                 "eighteen", "nineteen", "twenty"]
+        self.assertLess(len(commands), len(words), "spell out the new command count here")
+        steps = " ".join(section(readme(), "Install in SolidCraft").split())
         self.assertIn(f"{words[len(commands)]} SolidCraft commands", steps)
-        # Every Plugins-menu entry and hole/radius button of the manifest is named in Use it.
+        # Design storage (#398) is a line of its own on the install screen.
+        capabilities = re.search(r'"capabilities": \[(.*?)\]', code).group(1)
+        if '"storage@0.1"' in capabilities:
+            self.assertIn("data in the design", steps)
+        # Every Plugins-menu entry and hole/radius button of the manifest is named in Use it:
+        # every entry that is not "Panel only", but `changed`, which runs by itself (#395 added
+        # the two intent entries to the menu).
         use = " ".join(section(readme(), "Use it").split())
         titles = dict(re.findall(r'\(\s*"([a-z-]+)",\s*"([^"]+)",\s*"(?!Panel only)', code))
-        for name in ("rate", "fix", "fix-finding"):
-            self.assertIn(f"**{titles[name]}**", use)
+        titles.pop("changed")
+        self.assertIn("set-intent", titles)
+        for title in titles.values():
+            self.assertIn(f"**{title}**", use)
         buttons = re.search(r"pub const HOLE_BUTTONS: [^=]*= \[(.*?)\];", code, re.S).group(1)
         for label in re.findall(r'\("fix-[a-z-]+", "([^"]+)"\)', buttons):
             self.assertIn(f"**{label}**", use)
