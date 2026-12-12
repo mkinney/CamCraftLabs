@@ -280,9 +280,16 @@ macro_rules! builtin {
 
 const BUILTIN: &[(&str, &str)] = builtin!(
     "fanuc-0if-mc",
+    "fanuc-macro-b",
+    "g2core",
     "grbl",
     "grblhal",
+    "gsk-218m",
+    "gsk-980tb",
+    "haas-classic-lathe",
+    "haas-classic-mill",
     "haas-ngc-mill",
+    "heidenhain-itnc530",
     "heidenhain-tnc640",
     "linuxcnc",
     "mach4",
