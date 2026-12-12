@@ -1,0 +1,13 @@
+{
+  "note": "CamCraftLabs#384 listener part 'eight_bodies': eight separate 20 mm cubes 30 mm apart, each its own body, made with SolidCraft headless. The design-changed listener fingerprints every body (src/rated.rs), so this checks its fuel on a design of many bodies. Not a machinability test part: it has no expected findings.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 20, "width": 20, "height": 20, "corner": [0, 0, 0], "operation": "new_body", "body_name": "Cube1" } },
+    { "command": "solid.box", "params": { "length": 20, "width": 20, "height": 20, "corner": [30, 0, 0], "operation": "new_body", "body_name": "Cube2" } },
+    { "command": "solid.box", "params": { "length": 20, "width": 20, "height": 20, "corner": [60, 0, 0], "operation": "new_body", "body_name": "Cube3" } },
+    { "command": "solid.box", "params": { "length": 20, "width": 20, "height": 20, "corner": [90, 0, 0], "operation": "new_body", "body_name": "Cube4" } },
+    { "command": "solid.box", "params": { "length": 20, "width": 20, "height": 20, "corner": [0, 30, 0], "operation": "new_body", "body_name": "Cube5" } },
+    { "command": "solid.box", "params": { "length": 20, "width": 20, "height": 20, "corner": [30, 30, 0], "operation": "new_body", "body_name": "Cube6" } },
+    { "command": "solid.box", "params": { "length": 20, "width": 20, "height": 20, "corner": [60, 30, 0], "operation": "new_body", "body_name": "Cube7" } },
+    { "command": "solid.box", "params": { "length": 20, "width": 20, "height": 20, "corner": [90, 30, 0], "operation": "new_body", "body_name": "Cube8" } }
+  ]
+}

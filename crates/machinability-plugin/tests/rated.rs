@@ -293,3 +293,41 @@ fn the_listener_record_is_small_and_reads_back() {
     );
     assert_eq!(listen::record(None, None), Listen::default());
 }
+
+/// The stored record reads back as it was written; none is an empty record, and a record that
+/// does not read says why (the listener logs it) instead of passing as "not rated" in silence
+/// (review of CamCraftLabs#389).
+#[test]
+fn the_listener_record_reads_or_says_why() {
+    let t = of("a", 1);
+    let all = rated::with_rating(None, &t, rated::record(&t, shape(34944.0), RATED));
+    let state = listen::record(Some(&all), Some("a"));
+    let text = serde_json::to_string(&state).expect("json");
+    assert_eq!(listen::read(Some(&text)), Ok(state));
+    assert_eq!(listen::read(None), Ok(Listen::default()));
+    for bad in ["", "not json", r#"{"rated": 3}"#] {
+        let why = listen::read(Some(bad)).expect_err(bad);
+        assert!(!why.is_empty(), "{bad}");
+        let mut logged = Vec::new();
+        let state = listen::read_or_log(Some(bad), |l| logged.push(l.to_string()));
+        assert_eq!(state, Listen::default());
+        assert_eq!(logged.len(), 1, "{bad}");
+        assert!(
+            logged[0].contains("does not read") && logged[0].contains(&why),
+            "{logged:?}"
+        );
+    }
+    // A record that reads, or none, logs nothing.
+    let mut logged = 0;
+    assert_eq!(
+        listen::read_or_log(None, |_| logged += 1),
+        Listen::default()
+    );
+    assert_eq!(
+        listen::read_or_log(Some(&text), |_| logged += 1)
+            .shown
+            .as_deref(),
+        Some("a")
+    );
+    assert_eq!(logged, 0);
+}

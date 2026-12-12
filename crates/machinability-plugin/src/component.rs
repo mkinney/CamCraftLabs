@@ -1,10 +1,9 @@
 //! The glue to SolidCraft's plugin contract (wit/plugin.wit, world `machinability`): the
-//! entries `rate`, `show`, `show-all`, `settings`, `changed`, `log-save` and the Apply fix
-//! entries `fix`, `fix-row`, `fix-like` and `fix-all` (CamCraftLabs#264, #309), the hole and
-//! radius fixes `fix-finding` and `fix-<action>` (CamCraftLabs#312), and the panel's
-//! declarations. Only the WebAssembly build has it; everything it calls is tested natively in
-//! the other modules. The panel's declarations are in `component/panel.rs`, the Apply fix
-//! entries in `component/apply.rs` and `component/apply_more.rs`, the clicks in the list and the log in `component/clicks.rs`.
+//! entries `rate`, `show`, `show-all`, `settings`, `changed`, `log-save`, the Apply fix entries
+//! `fix`, `fix-row`, `fix-like`, `fix-all` (CamCraftLabs#264, #309), `fix-finding` and
+//! `fix-<action>` (CamCraftLabs#312), and the panel's declarations; wasm only, all it calls is
+//! tested natively. In `component/`: the panel (`panel.rs`), the fixes (`apply.rs`,
+//! `apply_more.rs`), list and log clicks (`clicks.rs`), the requirement (`requirement.rs`, #398).
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 wit_bindgen::generate!({ path: "wit", world: "machinability", generate_all });
@@ -232,6 +231,7 @@ fn rate(params: &Value) -> Result<Value, PluginError> {
         options::dialog_values(params)
     };
     let s = options::settings(&values).map_err(|e| invalid("params", e))?;
+    let requirement = requirement::for_rating(params)?; // CamCraftLabs#398, kept in the design
     if let Some(save) = options::settings_to_save(params) {
         user_storage::set("settings", &save.to_string())?;
     }
@@ -247,8 +247,7 @@ fn rate(params: &Value) -> Result<Value, PluginError> {
     run("file.export_step", &json!({ "path": path }))?;
     let text = step_text(files::read_file(crate::WORK_GRANT, crate::STEP_FILE)?);
     control::progress(0.2, "naming the faces");
-    // Naming is best effort: a body SolidCraft cannot list leaves its faces as `face <n>` and
-    // the rating stands; the log says why.
+    // Naming is best effort: a body SolidCraft cannot list keeps `face <n>`; the log says why.
     let model_faces: Vec<Value> = bodies
         .iter()
         .take(crate::MAX_NAMED_BODIES)
@@ -261,8 +260,9 @@ fn rate(params: &Value) -> Result<Value, PluginError> {
         })
         .collect();
     control::progress(0.3, "checking the part");
-    let rated = crate::rate_within(&text, &s, &bodies, &model_faces, Some(memory()))
+    let mut rated = crate::rate_within(&text, &s, &bodies, &model_faces, Some(memory()))
         .map_err(PluginError::Unsupported)?;
+    crate::requirement::add(&mut rated, requirement.as_deref());
     drop(text);
     let now = token()?;
     let saved = Saved {
@@ -278,8 +278,7 @@ fn rate(params: &Value) -> Result<Value, PluginError> {
     user_storage::remove("row")?;
     let mut reply = rated.reply;
     let used = usage();
-    // The memory line is for a bug report only: SolidCraft's Messages show it with the Log
-    // setting on (CamCraftLabs#309); the panel's Log tab has it on every run.
+    // For bug reports (CamCraftLabs#309): in SolidCraft's Messages with Debug; always in Log.
     if options::verbose(&values) {
         log::log(
             log::Level::Info,
@@ -296,7 +295,7 @@ fn say(level: log::Level, text: &str) {
 }
 
 fn settings() -> Result<Value, PluginError> {
-    let values = stored("settings")?.unwrap_or_else(|| json!({}));
+    let values = requirement::dialog(stored("settings")?.unwrap_or_else(|| json!({})))?;
     forms::open("rate", &values.to_string())?;
     Ok(json!({"opened": "rate"}))
 }
@@ -313,9 +312,8 @@ fn changed(params: &Value) -> Result<Value, PluginError> {
         Some(d) => d,
         None => token()?,
     };
-    let state: crate::listen::Listen = user_storage::get(crate::listen::KEY)?
-        .and_then(|t| serde_json::from_str(&t).ok())
-        .unwrap_or_default();
+    let text = user_storage::get(crate::listen::KEY)?;
+    let state = crate::listen::read_or_log(text.as_deref(), |why| say(log::Level::Warn, why));
     let (reply, text) = crate::listen::check(&state, &now, fingerprint);
     if let Some(text) = text {
         status(&text)?;
@@ -394,6 +392,7 @@ mod apply;
 mod apply_more;
 mod clicks;
 mod panel;
+mod requirement;
 use apply::{FixFailed, FixFrom, fix};
 
 export!(Plugin);
