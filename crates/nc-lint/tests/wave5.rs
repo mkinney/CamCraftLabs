@@ -310,6 +310,37 @@ fn every_cycle_of_the_control_blocks_the_codes_forbidden_in_a_cycle() {
     }
 }
 
+/// The Mazak lathe ignores a hole cycle that shares its block with a group 01 code, in either
+/// order, and refuses one during nose radius compensation. The codes come from the claims, so a
+/// cycle or a move code that the rules miss (a decimal code, a thread) fails here.
+#[test]
+fn mazak_lathe_refuses_every_hole_cycle_with_a_move_code_or_compensation() {
+    let control = "mazak-eia-iso-lathe";
+    let group = |n: &str| -> std::collections::BTreeSet<String> {
+        let in_group = |f: &ncfacts::Fact| f.predicate == "in_modal_group" && f.object == n;
+        let all = facts(control).into_iter().filter(in_group);
+        all.map(|f| f.subject).collect()
+    };
+    let moves = group("01");
+    assert_eq!(moves.len(), 8, "{moves:?}");
+    let mut cycles = group("09");
+    cycles.retain(|c| c.starts_with("G8") && c != "G80");
+    assert_eq!(cycles.len(), 8, "{cycles:?}");
+    for c in &cycles {
+        let words = "X0. Z-5. R1. F100.\n";
+        for m in &moves {
+            for program in [format!("{m} {c} {words}"), format!("{c} {m} {words}")] {
+                both_engines_find(control, &program, &[(1, "MAZAK-EIA-ISO-LATHE-07")]);
+            }
+            both_engines_find(control, &format!("{m} X0. Z5. F1.\n{c} {words}"), &[]);
+        }
+        let on = "G42 G01 X20. Z0. F0.2\n";
+        let rule = "MAZAK-EIA-ISO-LATHE-06";
+        both_engines_find(control, &format!("{on}{c} {words}"), &[(2, rule)]);
+        both_engines_find(control, &format!("{on}G40\n{c} {words}"), &[]);
+    }
+}
+
 /// G75 is a boring cycle on the Mazak mill only: another set does not take it for one.
 #[test]
 fn a_cycle_of_one_control_is_no_cycle_on_another() {

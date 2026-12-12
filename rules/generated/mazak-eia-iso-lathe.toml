@@ -147,11 +147,11 @@ no_safe_suggestion = "Only the programmer knows which program is meant, so no fi
 [[rule]]
 id = "MAZAK-EIA-ISO-LATHE-06"
 kind = "forbidden_while"
-codes = ["G17", "G18", "G19", "G30.1", "G31", "G74", "G75", "G76", "G83", "G84", "G85", "G87", "G88", "G89"]
+codes = ["G17", "G18", "G19", "G30.1", "G31", "G74", "G75", "G76", "G83", "G84", "G84.2", "G85", "G87", "G88", "G88.2", "G89"]
 plane_change = true
 start_plane = "G18"
 state = "cutter_comp"
-fact = "Check of the spec, from verified ncfacts claims (mazak-eia-iso-lathe p.143): tool-nose-radius-comp conflicts_with: plane change (G17/G18/G19), G31, G74-G76, G81-G89; G30.1 conflicts_with: active tool offset and tool nose radius compensation; G17 in_modal_group: 02; G18 in_modal_group: 02; G19 in_modal_group: 02; G18 power_on_default: yes; G31 in_modal_group: 00; G74 in_modal_group: 09; G75 in_modal_group: 09; G76 in_modal_group: 09; G83 in_modal_group: 09; G84 in_modal_group: 09; G85 in_modal_group: 09; G87 in_modal_group: 09; G88 in_modal_group: 09; G89 in_modal_group: 09."
+fact = "Check of the spec, from verified ncfacts claims (mazak-eia-iso-lathe p.143): tool-nose-radius-comp conflicts_with: plane change (G17/G18/G19), G31, G74-G76, G81-G89; G30.1 conflicts_with: active tool offset and tool nose radius compensation; G17 in_modal_group: 02; G18 in_modal_group: 02; G19 in_modal_group: 02; G18 power_on_default: yes; G31 in_modal_group: 00; G74 in_modal_group: 09; G75 in_modal_group: 09; G76 in_modal_group: 09; G83 in_modal_group: 09; G84 in_modal_group: 09; G84.2 in_modal_group: 09; G85 in_modal_group: 09; G87 in_modal_group: 09; G88 in_modal_group: 09; G88.2 in_modal_group: 09; G89 in_modal_group: 09."
 source = { doc = "Mazak-C734PBT018E", page = 143 }
 from_facts = [
   { subject = "tool-nose-radius-comp", predicate = "conflicts_with", object = "plane change (G17/G18/G19), G31, G74-G76, G81-G89", page = 143 },
@@ -166,20 +166,22 @@ from_facts = [
   { subject = "G76", qualifier = "system-a", predicate = "in_modal_group", object = "09", page = 33 },
   { subject = "G83", predicate = "in_modal_group", object = "09", page = 33 },
   { subject = "G84", predicate = "in_modal_group", object = "09", page = 33 },
+  { subject = "G84.2", predicate = "in_modal_group", object = "09", page = 33 },
   { subject = "G85", predicate = "in_modal_group", object = "09", page = 33 },
   { subject = "G87", predicate = "in_modal_group", object = "09", page = 33 },
   { subject = "G88", predicate = "in_modal_group", object = "09", page = 33 },
+  { subject = "G88.2", predicate = "in_modal_group", object = "09", page = 33 },
   { subject = "G89", predicate = "in_modal_group", object = "09", page = 33 },
 ]
 impact = "will_fail"
-why = "A plane change, a skip move (G31), a reference point return (G30.1), a grooving or threading cycle (G74 to G76) or a drilling cycle (G83 to G89) is not allowed while tool nose radius compensation G41/G42 is on. The control alarms, or the cycle runs on an offset path."
+why = "A plane change, a skip move (G31), a reference point return (G30.1), a grooving or threading cycle (G74 to G76) or a hole machining cycle (G83 to G89, G84.2, G88.2) is not allowed while tool nose radius compensation G41/G42 is on. The control alarms, or the cycle runs on an offset path."
 suggest = [{ fix = "Cancel compensation with G40 before the block.", trade_off = "A lead-out move is needed before the block." }]
 
 [[rule]]
 id = "MAZAK-EIA-ISO-LATHE-07"
 kind = "same_group"
-groups = [["G83", "G00"], ["G83", "G01"], ["G83", "G02"], ["G83", "G03"], ["G84", "G00"], ["G84", "G01"], ["G84", "G02"], ["G84", "G03"], ["G85", "G00"], ["G85", "G01"], ["G85", "G02"], ["G85", "G03"], ["G87", "G00"], ["G87", "G01"], ["G87", "G02"], ["G87", "G03"], ["G88", "G00"], ["G88", "G01"], ["G88", "G02"], ["G88", "G03"], ["G89", "G00"], ["G89", "G01"], ["G89", "G02"], ["G89", "G03"]]
-fact = "Check of the spec, from verified ncfacts claims (mazak-eia-iso-lathe p.198): hole-machining-cycle conflicts_with: group 01 G-code in same block; G00 in_modal_group: 01; G01 in_modal_group: 01; G02 in_modal_group: 01; G03 in_modal_group: 01; G83 in_modal_group: 09; G84 in_modal_group: 09; G85 in_modal_group: 09; G87 in_modal_group: 09; G88 in_modal_group: 09; G89 in_modal_group: 09."
+groups = [["G83", "G00"], ["G83", "G01"], ["G83", "G01.1"], ["G83", "G02"], ["G83", "G03"], ["G83", "G32"], ["G83", "G33"], ["G83", "G34"], ["G84", "G00"], ["G84", "G01"], ["G84", "G01.1"], ["G84", "G02"], ["G84", "G03"], ["G84", "G32"], ["G84", "G33"], ["G84", "G34"], ["G84.2", "G00"], ["G84.2", "G01"], ["G84.2", "G01.1"], ["G84.2", "G02"], ["G84.2", "G03"], ["G84.2", "G32"], ["G84.2", "G33"], ["G84.2", "G34"], ["G85", "G00"], ["G85", "G01"], ["G85", "G01.1"], ["G85", "G02"], ["G85", "G03"], ["G85", "G32"], ["G85", "G33"], ["G85", "G34"], ["G87", "G00"], ["G87", "G01"], ["G87", "G01.1"], ["G87", "G02"], ["G87", "G03"], ["G87", "G32"], ["G87", "G33"], ["G87", "G34"], ["G88", "G00"], ["G88", "G01"], ["G88", "G01.1"], ["G88", "G02"], ["G88", "G03"], ["G88", "G32"], ["G88", "G33"], ["G88", "G34"], ["G88.2", "G00"], ["G88.2", "G01"], ["G88.2", "G01.1"], ["G88.2", "G02"], ["G88.2", "G03"], ["G88.2", "G32"], ["G88.2", "G33"], ["G88.2", "G34"], ["G89", "G00"], ["G89", "G01"], ["G89", "G01.1"], ["G89", "G02"], ["G89", "G03"], ["G89", "G32"], ["G89", "G33"], ["G89", "G34"]]
+fact = "Check of the spec, from verified ncfacts claims (mazak-eia-iso-lathe p.198): hole-machining-cycle conflicts_with: group 01 G-code in same block; G00 in_modal_group: 01; G01 in_modal_group: 01; G02 in_modal_group: 01; G03 in_modal_group: 01; G01.1 in_modal_group: 01; G32 in_modal_group: 01; G33 in_modal_group: 01; G33 in_modal_group: 01; G34 in_modal_group: 01; G83 in_modal_group: 09; G84 in_modal_group: 09; G84.2 in_modal_group: 09; G85 in_modal_group: 09; G87 in_modal_group: 09; G88 in_modal_group: 09; G88.2 in_modal_group: 09; G89 in_modal_group: 09."
 source = { doc = "Mazak-C734PBT018E", page = 198 }
 from_facts = [
   { subject = "hole-machining-cycle", predicate = "conflicts_with", object = "group 01 G-code in same block", page = 198 },
@@ -187,15 +189,21 @@ from_facts = [
   { subject = "G01", predicate = "in_modal_group", object = "01", page = 32 },
   { subject = "G02", predicate = "in_modal_group", object = "01", page = 32 },
   { subject = "G03", predicate = "in_modal_group", object = "01", page = 32 },
+  { subject = "G01.1", predicate = "in_modal_group", object = "01", page = 32 },
+  { subject = "G32", qualifier = "system-a", predicate = "in_modal_group", object = "01", page = 32 },
+  { subject = "G33", qualifier = "system-b", predicate = "in_modal_group", object = "01", page = 32 },
+  { subject = "G34", predicate = "in_modal_group", object = "01", page = 32 },
   { subject = "G83", predicate = "in_modal_group", object = "09", page = 33 },
   { subject = "G84", predicate = "in_modal_group", object = "09", page = 33 },
+  { subject = "G84.2", predicate = "in_modal_group", object = "09", page = 33 },
   { subject = "G85", predicate = "in_modal_group", object = "09", page = 33 },
   { subject = "G87", predicate = "in_modal_group", object = "09", page = 33 },
   { subject = "G88", predicate = "in_modal_group", object = "09", page = 33 },
+  { subject = "G88.2", predicate = "in_modal_group", object = "09", page = 33 },
   { subject = "G89", predicate = "in_modal_group", object = "09", page = 33 },
 ]
 impact = "will_fail"
-why = "A hole machining cycle (G83 to G89) must not share a block with a move code of group 01 (G00 to G03). The control alarms, or the move code cancels the cycle and no hole is made."
+why = "A hole machining cycle (G83 to G89, with the synchronous tapping cycles G84.2 and G88.2) must not share a block with a move or threading code of group 01 (G00 to G03, G01.1, G32 to G34). The control runs the move and ignores the cycle, whichever comes first, so no hole is made."
 suggest = [{ fix = "Put the positioning move in its own block before the cycle block.", trade_off = "One more block." }]
 
 [[rule]]

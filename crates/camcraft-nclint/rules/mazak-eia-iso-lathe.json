@@ -193,12 +193,14 @@
         "G76",
         "G83",
         "G84",
+        "G84.2",
         "G85",
         "G87",
         "G88",
+        "G88.2",
         "G89"
       ],
-      "fact": "Check of the spec, from verified ncfacts claims (mazak-eia-iso-lathe p.143): tool-nose-radius-comp conflicts_with: plane change (G17/G18/G19), G31, G74-G76, G81-G89; G30.1 conflicts_with: active tool offset and tool nose radius compensation; G17 in_modal_group: 02; G18 in_modal_group: 02; G19 in_modal_group: 02; G18 power_on_default: yes; G31 in_modal_group: 00; G74 in_modal_group: 09; G75 in_modal_group: 09; G76 in_modal_group: 09; G83 in_modal_group: 09; G84 in_modal_group: 09; G85 in_modal_group: 09; G87 in_modal_group: 09; G88 in_modal_group: 09; G89 in_modal_group: 09.",
+      "fact": "Check of the spec, from verified ncfacts claims (mazak-eia-iso-lathe p.143): tool-nose-radius-comp conflicts_with: plane change (G17/G18/G19), G31, G74-G76, G81-G89; G30.1 conflicts_with: active tool offset and tool nose radius compensation; G17 in_modal_group: 02; G18 in_modal_group: 02; G19 in_modal_group: 02; G18 power_on_default: yes; G31 in_modal_group: 00; G74 in_modal_group: 09; G75 in_modal_group: 09; G76 in_modal_group: 09; G83 in_modal_group: 09; G84 in_modal_group: 09; G84.2 in_modal_group: 09; G85 in_modal_group: 09; G87 in_modal_group: 09; G88 in_modal_group: 09; G88.2 in_modal_group: 09; G89 in_modal_group: 09.",
       "id": "MAZAK-EIA-ISO-LATHE-06",
       "impact": "will_fail",
       "kind": "forbidden_while",
@@ -215,10 +217,10 @@
           "trade_off": "A lead-out move is needed before the block."
         }
       ],
-      "why": "A plane change, a skip move (G31), a reference point return (G30.1), a grooving or threading cycle (G74 to G76) or a drilling cycle (G83 to G89) is not allowed while tool nose radius compensation G41/G42 is on. The control alarms, or the cycle runs on an offset path."
+      "why": "A plane change, a skip move (G31), a reference point return (G30.1), a grooving or threading cycle (G74 to G76) or a hole machining cycle (G83 to G89, G84.2, G88.2) is not allowed while tool nose radius compensation G41/G42 is on. The control alarms, or the cycle runs on an offset path."
     },
     {
-      "fact": "Check of the spec, from verified ncfacts claims (mazak-eia-iso-lathe p.198): hole-machining-cycle conflicts_with: group 01 G-code in same block; G00 in_modal_group: 01; G01 in_modal_group: 01; G02 in_modal_group: 01; G03 in_modal_group: 01; G83 in_modal_group: 09; G84 in_modal_group: 09; G85 in_modal_group: 09; G87 in_modal_group: 09; G88 in_modal_group: 09; G89 in_modal_group: 09.",
+      "fact": "Check of the spec, from verified ncfacts claims (mazak-eia-iso-lathe p.198): hole-machining-cycle conflicts_with: group 01 G-code in same block; G00 in_modal_group: 01; G01 in_modal_group: 01; G02 in_modal_group: 01; G03 in_modal_group: 01; G01.1 in_modal_group: 01; G32 in_modal_group: 01; G33 in_modal_group: 01; G33 in_modal_group: 01; G34 in_modal_group: 01; G83 in_modal_group: 09; G84 in_modal_group: 09; G84.2 in_modal_group: 09; G85 in_modal_group: 09; G87 in_modal_group: 09; G88 in_modal_group: 09; G88.2 in_modal_group: 09; G89 in_modal_group: 09.",
       "groups": [
         [
           "G83",
@@ -230,6 +232,10 @@
         ],
         [
           "G83",
+          "G01.1"
+        ],
+        [
+          "G83",
           "G02"
         ],
         [
@@ -237,6 +243,18 @@
           "G03"
         ],
         [
+          "G83",
+          "G32"
+        ],
+        [
+          "G83",
+          "G33"
+        ],
+        [
+          "G83",
+          "G34"
+        ],
+        [
           "G84",
           "G00"
         ],
@@ -246,11 +264,59 @@
         ],
         [
           "G84",
+          "G01.1"
+        ],
+        [
+          "G84",
           "G02"
         ],
         [
           "G84",
           "G03"
+        ],
+        [
+          "G84",
+          "G32"
+        ],
+        [
+          "G84",
+          "G33"
+        ],
+        [
+          "G84",
+          "G34"
+        ],
+        [
+          "G84.2",
+          "G00"
+        ],
+        [
+          "G84.2",
+          "G01"
+        ],
+        [
+          "G84.2",
+          "G01.1"
+        ],
+        [
+          "G84.2",
+          "G02"
+        ],
+        [
+          "G84.2",
+          "G03"
+        ],
+        [
+          "G84.2",
+          "G32"
+        ],
+        [
+          "G84.2",
+          "G33"
+        ],
+        [
+          "G84.2",
+          "G34"
         ],
         [
           "G85",
@@ -262,6 +328,10 @@
         ],
         [
           "G85",
+          "G01.1"
+        ],
+        [
+          "G85",
           "G02"
         ],
         [
@@ -269,12 +339,28 @@
           "G03"
         ],
         [
+          "G85",
+          "G32"
+        ],
+        [
+          "G85",
+          "G33"
+        ],
+        [
+          "G85",
+          "G34"
+        ],
+        [
           "G87",
           "G00"
         ],
         [
           "G87",
           "G01"
+        ],
+        [
+          "G87",
+          "G01.1"
         ],
         [
           "G87",
@@ -285,12 +371,28 @@
           "G03"
         ],
         [
+          "G87",
+          "G32"
+        ],
+        [
+          "G87",
+          "G33"
+        ],
+        [
+          "G87",
+          "G34"
+        ],
+        [
           "G88",
           "G00"
         ],
         [
           "G88",
           "G01"
+        ],
+        [
+          "G88",
+          "G01.1"
         ],
         [
           "G88",
@@ -301,6 +403,50 @@
           "G03"
         ],
         [
+          "G88",
+          "G32"
+        ],
+        [
+          "G88",
+          "G33"
+        ],
+        [
+          "G88",
+          "G34"
+        ],
+        [
+          "G88.2",
+          "G00"
+        ],
+        [
+          "G88.2",
+          "G01"
+        ],
+        [
+          "G88.2",
+          "G01.1"
+        ],
+        [
+          "G88.2",
+          "G02"
+        ],
+        [
+          "G88.2",
+          "G03"
+        ],
+        [
+          "G88.2",
+          "G32"
+        ],
+        [
+          "G88.2",
+          "G33"
+        ],
+        [
+          "G88.2",
+          "G34"
+        ],
+        [
           "G89",
           "G00"
         ],
@@ -310,11 +456,27 @@
         ],
         [
           "G89",
+          "G01.1"
+        ],
+        [
+          "G89",
           "G02"
         ],
         [
           "G89",
           "G03"
+        ],
+        [
+          "G89",
+          "G32"
+        ],
+        [
+          "G89",
+          "G33"
+        ],
+        [
+          "G89",
+          "G34"
         ]
       ],
       "id": "MAZAK-EIA-ISO-LATHE-07",
@@ -330,7 +492,7 @@
           "trade_off": "One more block."
         }
       ],
-      "why": "A hole machining cycle (G83 to G89) must not share a block with a move code of group 01 (G00 to G03). The control alarms, or the move code cancels the cycle and no hole is made."
+      "why": "A hole machining cycle (G83 to G89, with the synchronous tapping cycles G84.2 and G88.2) must not share a block with a move or threading code of group 01 (G00 to G03, G01.1, G32 to G34). The control runs the move and ignores the cycle, whichever comes first, so no hole is made."
     },
     {
       "codes": [
