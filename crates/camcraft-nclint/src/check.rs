@@ -3,9 +3,7 @@
 
 use crate::advice::Advice;
 use crate::rules::{Check, Rule, RuleSet, Scope, Severity, State, When, codes};
-use crate::state::{
-    Modal, MoveKind, block_motion, is_cycle, letter_index, moves_axis, own_axis_words,
-};
+use crate::state::{Modal, MoveKind, letter_index, moves_axis};
 use crate::token::{Block, Code, Dialect, FormatIssue, tokenize_joined};
 
 /// One finding.
@@ -33,6 +31,7 @@ pub struct Finding {
 /// Lints a program's text with a rule set.
 pub fn lint(text: &str, set: &RuleSet) -> Vec<Finding> {
     let mut modal = Modal::default();
+    modal.cycles = codes(&set.cycles);
     let mut out = Vec::new();
     let blocks = match set.dialect {
         Dialect::WordAddress => tokenize_joined(text, &set.keywords, set.continuation),
@@ -114,7 +113,7 @@ fn check_before(rule: &Rule, block: &Block, modal: &Modal) -> Option<String> {
         Check::AxisAfterCancel { exempt } => {
             let exempt = codes(exempt);
             let bad = modal.cancelled
-                && block_motion(block).is_none()
+                && modal.block_motion(block).is_none()
                 && moves_axis(block)
                 && !exempt.iter().any(|&c| block.has_code(c));
             bad.then(|| "axis words after G80 without a new motion code".to_string())
@@ -186,7 +185,7 @@ fn forbidden_now(
 ) -> Option<(Code, bool)> {
     let has = |n| block.has_code(('G', n));
     let before = match state {
-        State::CannedCycle => modal.motion.is_some_and(is_cycle) && !has(800),
+        State::CannedCycle => modal.in_cycle() && !has(800),
         State::CutterComp => modal.comp && !has(400),
         State::ArcMotion => matches!(modal.effective_motion(block), Some(('G', 20 | 30))),
         State::InverseTime => modal.inverse_time && !has(940) && !has(950),
@@ -225,7 +224,7 @@ fn state_setters(state: State) -> &'static [Code] {
 /// The state holds after the block (the block's own modal codes count).
 fn state_after(modal: &Modal, s: State) -> bool {
     match s {
-        State::CannedCycle => modal.motion.is_some_and(is_cycle),
+        State::CannedCycle => modal.in_cycle(),
         State::CutterComp => modal.comp,
         State::ArcMotion => matches!(modal.motion, Some(('G', 20 | 30))),
         State::InverseTime => modal.inverse_time,
@@ -240,7 +239,8 @@ fn triggered(block: &Block, modal: &Modal, triggers: &[Code], when: When) -> Opt
         When::InBlock => triggers.iter().copied().find(|c| block.has_code(*c)),
         When::Motion => {
             let m = modal.motion?;
-            (triggers.contains(&m) && moves_axis(block) && !own_axis_words(block)).then_some(m)
+            (triggers.contains(&m) && moves_axis(block) && !modal.own_axis_words(block))
+                .then_some(m)
         }
     }
 }

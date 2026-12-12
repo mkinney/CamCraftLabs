@@ -1,5 +1,12 @@
 {
   "control": "mazak-eia-iso",
+  "cycles": [
+    "G71.1",
+    "G72.1",
+    "G75",
+    "G78",
+    "G79"
+  ],
   "rule": [
     {
       "fact": "G codes of one modal group (groups 01, 02, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 16, 19) must not share a block (verified ncfacts claims, mazak-eia-iso p.32).",

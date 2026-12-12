@@ -200,6 +200,9 @@ pub fn generate(spec: &Spec, facts: &[Fact]) -> Result<String, String> {
     if let Some(mark) = spec.continuation {
         out.push_str(&format!("continuation = {}\n", q(&mark.to_string())));
     }
+    if !spec.cycles.is_empty() {
+        out.push_str(&format!("cycles = {}\n", list(&spec.cycles)));
+    }
     for r in &spec.rules {
         let (lines, sentence, refs) = shape(r, &spec.control, facts)?;
         let page_fact = refs

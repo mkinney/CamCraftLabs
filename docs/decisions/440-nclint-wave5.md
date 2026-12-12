@@ -2,7 +2,7 @@
 
 **Decided.**
 
-- Generate rule sets for seven of the ten wave 5 controls with the existing generator (`nc-lint gen`, specs in `rules/generated/spec/`), unchanged. The sets hold 76 rules, and every rule names the `ncfacts` claims it rests on.
+- Generate rule sets for seven of the ten wave 5 controls with the existing generator (`nc-lint gen`, specs in `rules/generated/spec/`; its only change is the `cycles` key below). The sets hold 76 rules, and every rule names the `ncfacts` claims it rests on.
 
   | Control | Rules | Source of the claims |
   |---|---|---|
@@ -29,6 +29,7 @@
 - MASSO compensation works in G17 only, so both orders are refused, one rule each, as in the UCCNC set of wave 8: G18 or G19 while compensation is on or in its block (`MASSO-G3-07`), and G41 or G42 while an earlier G18 or G19 is active (`MASSO-G3-10`, state `not_xy_plane`).
 - The KND 10M G87 and G99 conflict holds across blocks, because G99 stays active until G98. `KND-10M-08` uses a new check kind, `cycle_return_r`, in both engines: it finds G87 under an earlier G99, and G99 while G87 is active. The EMCO mill sets of wave 2 make the same claim a same-block check only; they are not changed here.
 - The KND 10M and Mazak lathe claims forbid a *change* of plane while compensation is on, so the code of the plane that is already active is allowed (`plane_change`, as for the EMCO mills). The Mazak lathe starts in G18 (its own claim), not in the G17 of a mill, so its rule names that plane (`start_plane`, a new optional key in both engines).
+- "A canned cycle is active" follows every drilling cycle that the claims of these controls give. G88, G84.2 and G84.3 join the cycles that both engines know on every control. The Mazak mill chamfering and boring cycles (G71.1, G72.1, G75, G78, G79) and the Mazak lathe side tapping cycle (G88.2) are other functions on other controls (G88.2 is a pocket cycle on the Allen-Bradley 9/Series), so their specs name them in `cycles`, a new optional set-level key in both engines. The turning cycles of the lathe (G70 to G72, G75, G77 to G79, G90, G92, G94) are not added: several change their meaning between the G-code systems A, B and C, and the claims give only their modal group, not that they stay active after their block.
 - The MASSO G93 claim (F on every G01, G02 and G03 block) becomes a `requires_word` check on feed moves while inverse time is on, not a check on the G93 block, so a G93 block without F is not flagged.
 - The fold-in crate gets the seven JSON copies and its built-in list one line per control. As in waves 2 and 4, the built-in array of the fold-in crate becomes a slice and the parity test asks for a least number of sets, so the waves add their own lines without a count to change.
 - Each set has a test in `crates/nc-lint/tests/wave5.rs`: the committed file is what the generator writes, each rule fires on its faulty program and not on its clean one, there is no drift, the rule counts are pinned, every code that a `claims` rule checks is named by a claim, and a sample program of each control (one good line, one bad line; the TNC7 sample has the program frame around them) gives exactly the expected finding.

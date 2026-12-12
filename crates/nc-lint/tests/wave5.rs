@@ -268,6 +268,55 @@ fn only_a_real_plane_change_during_compensation_is_refused() {
     }
 }
 
+/// Every drilling cycle that the claims of a control give turns the cycle state on, until G80
+/// or a move code: the control's own codes (Mazak mill G75, lathe G88.2) too.
+#[test]
+fn every_cycle_of_the_control_blocks_the_codes_forbidden_in_a_cycle() {
+    let of_group = |control: &str| -> Vec<String> {
+        let cycle = |f: &ncfacts::Fact| {
+            f.predicate == "in_modal_group" && f.object == "09" && f.subject != "G80"
+        };
+        let all = facts(control).into_iter().filter(cycle);
+        all.map(|f| f.subject).collect()
+    };
+    let hole: Vec<String> = ["G83", "G84", "G84.2", "G85", "G87", "G88", "G88.2", "G89"]
+        .map(String::from)
+        .to_vec();
+    for (control, cycles, count, forbidden, rule) in [
+        (
+            "mazak-eia-iso",
+            of_group("mazak-eia-iso"),
+            20,
+            "G10 L2 P1 X0.",
+            "MAZAK-EIA-ISO-07",
+        ),
+        (
+            "mazak-eia-iso-lathe",
+            hole,
+            8,
+            "G10 P1 X0. Z0.",
+            "MAZAK-EIA-ISO-LATHE-08",
+        ),
+        ("knd-10m", of_group("knd-10m"), 12, "G28 X0.", "KND-10M-07"),
+    ] {
+        assert_eq!(cycles.len(), count, "{control}: {cycles:?}");
+        for c in cycles {
+            let on = format!("{c} X0. Z-5. R1. Q1. F100.\n");
+            both_engines_find(control, &format!("{on}{forbidden}\n"), &[(2, rule)]);
+            for end in ["G80", "G00 X5."] {
+                both_engines_find(control, &format!("{on}{end}\n{forbidden}\n"), &[]);
+            }
+        }
+    }
+}
+
+/// G75 is a boring cycle on the Mazak mill only: another set does not take it for one.
+#[test]
+fn a_cycle_of_one_control_is_no_cycle_on_another() {
+    assert_eq!(generated("knd-10m").cycles, Vec::<String>::new());
+    both_engines_find("knd-10m", "G75 X0. Z-5. R1. F100.\nG28 X0.\n", &[]);
+}
+
 /// A removed claim makes the generator refuse the rule, and a changed claim
 /// is drift that names the rule.
 #[test]

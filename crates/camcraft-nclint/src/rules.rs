@@ -46,6 +46,10 @@ pub struct RuleSet {
     /// The mark at the start of a line that continues the block before it (Okuma OSP `$`).
     #[serde(default)]
     pub continuation: Option<char>,
+    /// The canned cycles of this control that mean something else on others (Mazak mill `G75`);
+    /// the usual ones (G73, G74, G76, G77, G81 to G89, G84.2, G84.3) need no entry.
+    #[serde(default)]
+    pub cycles: Vec<String>,
     #[serde(rename = "rule")]
     pub rules: Vec<Rule>,
 }
@@ -305,6 +309,9 @@ impl RuleSet {
     pub fn from_json(text: &str) -> Result<Self, Error> {
         let set: RuleSet =
             serde_json::from_str(text).map_err(|e| Error::Rule(format!("rule file: {e}")))?;
+        for c in &set.cycles {
+            parse_code(c).map_err(|e| Error::Rule(format!("cycles: {e}")))?;
+        }
         for rule in &set.rules {
             if let Check::ForbiddenWhile {
                 state: State::CannedCycle | State::ArcMotion | State::NotXyPlane,

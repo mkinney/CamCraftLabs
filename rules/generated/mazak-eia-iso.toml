@@ -4,6 +4,7 @@
 
 control = "mazak-eia-iso"
 title = "Mazak MAZATROL MATRIX machining centre, EIA/ISO programs (generated from ncfacts)"
+cycles = ["G71.1", "G72.1", "G75", "G78", "G79"]
 
 [[rule]]
 id = "MAZAK-EIA-ISO-01"

@@ -4,6 +4,7 @@
 
 control = "mazak-eia-iso-lathe"
 title = "Mazak MAZATROL turning control, EIA/ISO programs (generated from ncfacts)"
+cycles = ["G88.2"]
 
 [[rule]]
 id = "MAZAK-EIA-ISO-LATHE-01"

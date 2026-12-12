@@ -4,6 +4,9 @@
 
 control = "mazak-eia-iso"
 title = "Mazak MAZATROL MATRIX machining centre, EIA/ISO programs (generated from ncfacts)"
+# The fixed cycles of modal group 09 that are not a cycle on every control: chamfering
+# (G71.1, G72.1) and boring (G75, G78, G79). MAZAK-EIA-ISO-01 names their claims.
+cycles = ["G71.1", "G72.1", "G75", "G78", "G79"]
 
 [docs]
 "Mazak Programming Manual for MAZATROL MATRIX (for Machining Centers) EIA/ISO Program H740PB0041E" = "Mazak-H740PB0041E"

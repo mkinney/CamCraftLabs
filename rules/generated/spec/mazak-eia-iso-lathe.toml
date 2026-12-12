@@ -4,6 +4,9 @@
 
 control = "mazak-eia-iso-lathe"
 title = "Mazak MAZATROL turning control, EIA/ISO programs (generated from ncfacts)"
+# Side synchronous tapping: the claims say it is modal until another hole cycle, G80 or a
+# group 01 code. The code is another cycle on other controls.
+cycles = ["G88.2"]
 
 [docs]
 "Mazak Programming Manual for All MAZATROL Turning CNC (including T-Plus), MAZATROL FUSION 640T NEXUS, EIA/ISO Programming C734PBT018E" = "Mazak-C734PBT018E"

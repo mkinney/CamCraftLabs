@@ -28,6 +28,10 @@ pub struct RuleSet {
     /// (Okuma OSP `$`); none on most controls.
     #[serde(default)]
     pub continuation: Option<char>,
+    /// The canned cycles of this control that mean something else on others (Mazak mill
+    /// `G75`); the usual ones (G73, G74, G76, G77, G81 to G89, G84.2, G84.3) need no entry.
+    #[serde(default)]
+    pub cycles: Vec<String>,
     #[serde(rename = "rule")]
     pub rules: Vec<Rule>,
 }
@@ -305,6 +309,9 @@ impl RuleSet {
     /// Reads a rule file's text and checks that every code in it parses.
     pub fn from_toml(text: &str) -> Result<Self, String> {
         let set: RuleSet = toml::from_str(text).map_err(|e| format!("rule file: {e}"))?;
+        for c in &set.cycles {
+            parse_code(c).map_err(|e| format!("cycles: {e}"))?;
+        }
         for rule in &set.rules {
             if let Check::ForbiddenWhile {
                 state: State::CannedCycle | State::ArcMotion | State::NotXyPlane,
