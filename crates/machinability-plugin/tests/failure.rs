@@ -181,7 +181,15 @@ fn the_docs_name_what_the_panel_cannot_show_and_the_request_as_decided() {
         .lines()
         .find(|l| l.starts_with("- **When a run from the panel fails**"))
         .expect("guide paragraph");
-    assert!(para.contains("a fix that fails after its fillet"), "{para}");
+    assert!(
+        para.contains("a hole or radius fix that fails after its edit"),
+        "{para}"
+    );
+    // A corner fix takes its fillet back and says so in the panel (CamCraftLabs#461).
+    assert!(
+        para.contains("is taken back first and says so in the panel too"),
+        "{para}"
+    );
     assert!(para.contains("runs out of memory or fuel"), "{para}");
 
     let index = include_str!("../../../docs/decisions/README.md");

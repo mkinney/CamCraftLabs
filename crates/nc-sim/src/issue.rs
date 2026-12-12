@@ -130,6 +130,10 @@ pub enum Frame {
     /// probing move ends.
     #[default]
     Unknown,
+    /// A canned cycle started while this axis was not in the cycle's work coordinates (the
+    /// first move of a program, or after G53, G43 or a new work offset): the levels of the
+    /// cycle cannot be compared with the start point.
+    CycleStart,
     /// The place of the axis when the program starts. The coordinate is the distance from
     /// there (zero until an incremental word moves it).
     Start,
