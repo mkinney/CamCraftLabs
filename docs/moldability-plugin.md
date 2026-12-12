@@ -55,6 +55,13 @@ The same tool and steps as the machinability plugin ([machinability-plugin-relea
 with `--plugin moldability`. Publishing is the owner's step: it pushes to a public repository with
 the owner's account.
 
+**Released:** [Moldability v0.1.0](https://github.com/mkinney/solidcraft-moldability/releases/tag/v0.1.0)
+(2026-12-12), built from CamCraftLabs commit `20a4bdb` (the `source.toml` of the release
+repository). The release has exactly one asset, `moldability-0.1.0.zip`; its `plugin.json` has
+`id` `moldability`, `version` `0.1.0` and `updates.github` `mkinney/solidcraft-moldability`, so
+SolidCraft installs and updates it from that repository. The `release` environment exists. The
+steps below are kept for the next version.
+
 Before the first tag, check the repository settings that
 [decisions/376-release-from-main.md](decisions/376-release-from-main.md) asks for ("What the
 workflow cannot do"). As read through the GitHub API on 2026-12-11, `mkinney/solidcraft-moldability` already has the
@@ -75,8 +82,8 @@ python3 -I release/solidcraft-machinability/publish.py --plugin moldability --co
 python3 -I release/solidcraft-machinability/publish.py --plugin moldability --commit <main commit> --tag v0.1.0 --notes notes.md --go
 ```
 
-The repository `mkinney/solidcraft-moldability` exists and is empty, so the first run clones it,
-fills it with the reviewed files of `release/solidcraft-moldability/repo/` and the LICENSE, sets
+For the first release, the repository `mkinney/solidcraft-moldability` was empty, so the run cloned
+it; each run fills it with the reviewed files of `release/solidcraft-moldability/repo/` and the LICENSE, sets
 `source.toml` and the changelog section, checks that only the allowed files are there with no
 secret or local path, pushes `main` and the tag, waits for the release workflow and checks the
 published release: exactly one asset, `moldability-0.1.0.zip`, with GitHub's digest. The
