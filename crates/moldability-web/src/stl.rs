@@ -131,7 +131,7 @@ fn text(s: &str) -> Result<Vec<[V; 3]>, String> {
 }
 
 /// Joins equal corners and checks that the triangles close: each side is used once in each
-/// direction. Turns an inside-out solid.
+/// direction, and all triangles are one surface. Turns an inside-out solid.
 fn solid(tris: &[[V; 3]]) -> Result<Solid, String> {
     let (mut lo, mut hi) = ([f64::MAX; 3], [f64::MIN; 3]);
     for p in tris.iter().flatten() {
@@ -164,7 +164,7 @@ fn solid(tris: &[[V; 3]]) -> Result<Solid, String> {
             "the STL part is not one closed solid: {open} triangle side(s) have no single neighbour (a hole, a gap, or bodies that touch). Repair the mesh, or use a STEP file"
         ));
     }
-    let across = t
+    let across: Vec<[usize; 3]> = t
         .iter()
         .map(|c| {
             [0, 1, 2].map(|k| {
@@ -175,6 +175,13 @@ fn solid(tris: &[[V; 3]]) -> Result<Solid, String> {
             })
         })
         .collect();
+    // The total volume shows which way one surface faces, not which way each of several does.
+    let surfaces = surfaces(&across);
+    if surfaces > 1 {
+        return Err(format!(
+            "the STL file holds {surfaces} separate closed surfaces; the check takes one part with one closed surface. Export each body to its own file, and remove a closed hollow inside the part"
+        ));
+    }
     let mut s = Solid {
         v,
         t,
@@ -205,6 +212,29 @@ fn solid(tris: &[[V; 3]]) -> Result<Solid, String> {
         s.n.push(unit(x));
     }
     Ok(s)
+}
+
+/// The number of separate surfaces: groups of triangles with no shared side between them.
+fn surfaces(across: &[[usize; 3]]) -> usize {
+    let mut seen = vec![false; across.len()];
+    let mut count = 0;
+    for start in 0..across.len() {
+        if seen[start] {
+            continue;
+        }
+        count += 1;
+        seen[start] = true;
+        let mut todo = vec![start];
+        while let Some(i) = todo.pop() {
+            for j in across[i] {
+                if !seen[j] {
+                    seen[j] = true;
+                    todo.push(j);
+                }
+            }
+        }
+    }
+    count
 }
 
 /// The corners of the triangles with near ones joined, and the triangles on them; a triangle whose

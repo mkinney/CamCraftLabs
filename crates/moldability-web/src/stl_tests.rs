@@ -175,6 +175,31 @@ fn a_file_that_is_no_closed_solid_is_refused_with_the_reason() {
     assert!(read(&huge, 1.0).is_err());
 }
 
+/// One total volume cannot show that one of two bodies is inside out, and its false inside corners
+/// and undercuts would be reported as real ones.
+#[test]
+fn separate_surfaces_are_refused_whichever_way_they_face() {
+    let part = cube(10.0, 10.0, 10.0);
+    // A body beside the part, a hollow inside it, and a body that touches it at one corner.
+    for (size, at) in [(8.0, [20.0, 0.0, 0.0]), (4.0, [3.0; 3]), (8.0, [10.0; 3])] {
+        for turned in [false, true] {
+            let mut two = part.clone();
+            two.extend(cube(size, size, size).iter().map(|t| {
+                let [a, b, c] = t.map(|p| [0, 1, 2].map(|k| p[k] + at[k]));
+                if turned { [a, c, b] } else { [a, b, c] }
+            }));
+            for file in [to_text(&two), to_binary(&two, b"")] {
+                let e = read(&file, 1.0).err();
+                assert!(
+                    e.as_ref()
+                        .is_some_and(|e| e.contains("2 separate closed surfaces")),
+                    "{size} mm at {at:?}, turned: {turned}: {e:?}"
+                );
+            }
+        }
+    }
+}
+
 #[test]
 fn bytes_after_the_last_triangle_do_not_matter() {
     let mut bin = to_binary(&cube(3.0, 2.0, 1.0), b"");
