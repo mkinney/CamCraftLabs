@@ -103,6 +103,8 @@ fn machine_file_refuses_motion_values_without_a_source_or_page() {
         "[motion.accel.x]\nvalue = 10.0\nbasis = \"manual\"\nsource = \"a manual\"\n";
     let e = with_motion(manual_no_page).expect_err("needs a page");
     assert!(e.contains("page"), "{e}");
+    let e = with_motion(&format!("{manual_no_page}page = 0\n")).expect_err("no page 0");
+    assert!(e.contains("needs its `page`"), "{e}");
     let zero = "[motion.rapid.x]\nvalue = 0.0\nbasis = \"calibration\"\nsource = \"x\"\n";
     assert!(with_motion(zero).is_err());
     let unknown_basis = "[motion.rapid.x]\nvalue = 1.0\nbasis = \"guess\"\nsource = \"x\"\n";

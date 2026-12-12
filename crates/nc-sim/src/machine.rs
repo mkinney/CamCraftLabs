@@ -109,6 +109,11 @@ impl Basis {
             Basis::Calibration => "calibration",
         }
     }
+
+    /// A manual value that names no page. Printed pages start at 1, so 0 is no page.
+    pub(crate) fn lacks_page(self, page: Option<u32>) -> bool {
+        self == Basis::Manual && page.is_none_or(|p| p == 0)
+    }
 }
 
 /// One value of the motion model with its source.
@@ -187,7 +192,7 @@ impl Motion {
             if p.source.trim().is_empty() {
                 return bad("`source` is empty");
             }
-            if p.basis == Basis::Manual && p.page.is_none() {
+            if p.basis.lacks_page(p.page) {
                 return bad("a manual value needs its `page`");
             }
             let timed = name.ends_with("_s");
@@ -293,7 +298,7 @@ fn check_sources(m: &Machine) -> Result<(), String> {
         if entry.source.trim().is_empty() {
             return Err(format!("machine file: sources.{key}: the source is empty"));
         }
-        if entry.basis == Basis::Manual && entry.page.is_none() {
+        if entry.basis.lacks_page(entry.page) {
             return Err(format!(
                 "machine file: sources.{key}: a manual value needs its `page`"
             ));
@@ -350,17 +355,22 @@ impl Machine {
         Ok(m)
     }
 
-    /// `value` with the source, basis and page of its `[sources]` entry (`key`). A value
-    /// with no entry has the file's own source, and is not a manual fact.
-    pub fn sourced(&self, key: &str, value: f64) -> Param {
-        let (source, basis, page) = match self.sources.get(key) {
+    /// The source, basis and page of the `[sources]` entry `key`. A value with no entry has
+    /// the file's own source, and is not a manual fact.
+    pub fn source_of(&self, key: &str) -> (&str, Basis, Option<u32>) {
+        match self.sources.get(key) {
             Some(s) => (&s.source, s.basis, s.page),
             None => (&self.source, Basis::Calibration, None),
-        };
+        }
+    }
+
+    /// `value` with its source, basis and page (`source_of`).
+    pub fn sourced(&self, key: &str, value: f64) -> Param {
+        let (source, basis, page) = self.source_of(key);
         Param {
             value,
             basis,
-            source: source.clone(),
+            source: source.to_string(),
             page,
         }
     }

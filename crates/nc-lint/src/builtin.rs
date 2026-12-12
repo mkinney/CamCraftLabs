@@ -17,12 +17,15 @@ macro_rules! sets {
 }
 
 sets!(
+    "brother-speedio",
+    "centroid-cnc12",
     "cincinnati-hawk-fanuc",
     "cnc46208-lathe",
     "emco-winnc-fanuc0-mc",
     "emco-winnc-fanuc0-tc",
     "emco-winnc-fanuc21-mb",
     "emco-winnc-fanuc21-tb",
+    "fadal-cnc88",
     "fagor-8035t",
     "fagor-8037m",
     "fagor-8037t",
@@ -34,6 +37,8 @@ sets!(
     "fanuc-0if-lathe",
     "fanuc-0if-mc",
     "fanuc-15b-mc",
+    "fanuc-16i-18i-mb",
+    "fanuc-21i-mb",
     "fanuc-30i-lathe",
     "fanuc-30i-mc",
     "fanuc-macro-b",
@@ -44,10 +49,12 @@ sets!(
     "gsk-980tb",
     "haas-classic-lathe",
     "haas-classic-mill",
+    "haas-ngc-lathe",
     "haas-ngc-mill",
     "heidenhain-itnc530",
     "heidenhain-tnc640",
     "linuxcnc",
+    "mach3",
     "mach4",
     "mitsubishi-m800",
     "mitsubishi-m800-lathe",
@@ -68,6 +75,7 @@ sets!(
     "tormach-pathpilot",
     "uccnc",
     "winpcnc",
+    "yasnac-lx3",
 );
 
 #[cfg(test)]
