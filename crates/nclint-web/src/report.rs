@@ -14,15 +14,38 @@ fn rules_url() -> String {
     format!("https://github.com/mkinney/CamCraftLabs/blob/{git_ref}/crates/camcraft-nclint/rules")
 }
 
-/// The controls that have a built-in rule set: `[{"id", "title"}]`, in id order.
+/// The controls that have a built-in rule set: `[{"id", "title", "maker"}]`, in the order a
+/// person looks for them (CamCraftLabs#520): by maker, then by title, both case-insensitive,
+/// with the id as the tie-break. The page groups the picker by `maker`.
 pub fn controls_json() -> String {
-    let list: Vec<Value> = RuleSet::builtin_controls()
+    let mut list: Vec<(String, String, &str)> = RuleSet::builtin_controls()
         .map(|id| {
             let title = RuleSet::builtin(id).map(|s| s.title).unwrap_or_default();
-            json!({ "id": id, "title": title })
+            (maker(&title), title, id)
         })
         .collect();
+    list.sort_by_cached_key(|(maker, title, id)| {
+        (maker.to_lowercase(), title.to_lowercase(), id.to_string())
+    });
+    let list: Vec<Value> = list
+        .into_iter()
+        .map(|(maker, title, id)| json!({ "id": id, "title": title, "maker": maker }))
+        .collect();
     Value::Array(list).to_string()
+}
+
+/// The maker a control is listed under: the first word of its title, except that the FANUC
+/// titles ("FANUC", "Fanuc", "GE Fanuc") share one group.
+pub fn maker(title: &str) -> String {
+    let lower = title.to_lowercase();
+    if lower.starts_with("fanuc") || lower.starts_with("ge fanuc") {
+        return "FANUC".to_string();
+    }
+    title
+        .split_whitespace()
+        .next()
+        .unwrap_or("Other")
+        .to_string()
 }
 
 /// Lints `program` with the rule set of `control`. Always valid JSON: `{"ok": true, ...}` with

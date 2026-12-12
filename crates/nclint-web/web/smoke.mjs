@@ -256,15 +256,21 @@ async function main() {
       await sleep(POLL_MS);
     }
 
-    // 1. The picker lists every built-in rule set, in the engine's order, with its title.
+    // 1. The picker lists every built-in rule set, in the engine's order (by maker, then title:
+    // CamCraftLabs#520), with its title, under the <optgroup> of its maker.
     const picker = await evaluate(
-      `[...document.querySelectorAll("#control option")].map((o) => ({ id: o.value, title: o.textContent }))`,
+      `[...document.querySelectorAll("#control option")].map((o) => ({ id: o.value, title: o.textContent, maker: o.parentElement.label }))`,
     );
     assert.deepEqual(
       picker,
       expected,
       "the picker must list every built-in rule set as the engine does",
     );
+    const head = await evaluate(
+      `({ value: document.getElementById("control").value, count: document.getElementById("count").textContent })`,
+    );
+    assert.equal(head.value, "fanuc-0if-mc", "the picker starts on the default control");
+    assert.equal(head.count, `${expected.length} controls`, "the page shows the number of controls");
 
     // 2. "Load a program with seeded faults" with Fanuc 0i-F: the two expected findings, cited.
     await evaluate(`document.getElementById("example").click()`);
