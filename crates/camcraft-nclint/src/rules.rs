@@ -41,6 +41,9 @@ pub struct RuleSet {
     /// RS-274 / ISO 6983 word-address blocks).
     #[serde(default)]
     pub dialect: Dialect,
+    /// The mark at the start of a line that continues the block before it (Okuma OSP `$`).
+    #[serde(default)]
+    pub continuation: Option<char>,
     #[serde(rename = "rule")]
     pub rules: Vec<Rule>,
 }
@@ -166,6 +169,8 @@ pub enum State {
     ArcMotion,
     /// Inverse time feed G93 is active.
     InverseTime,
+    /// Constant surface speed G96 is active (not ended by G97 in this block).
+    ConstantSurfaceSpeed,
 }
 
 fn unbounded() -> f64 {
@@ -219,8 +224,8 @@ pub enum Check {
     /// Two codes of one modal group must not be in one block.
     SameGroup { groups: Vec<Vec<String>> },
     /// These codes must not be commanded in this state. With `same_block`, a code of the block
-    /// that turns the state on (G41/G42/G41.1/G42.1 for `cutter_comp`, G93 for `inverse_time`)
-    /// counts too: the control runs it before the listed codes (its order of execution).
+    /// that turns the state on (G41/G42/G41.1/G42.1 for `cutter_comp`, G93 for `inverse_time`,
+    /// G96 for `constant_surface_speed`) counts too: the control runs it before the listed codes.
     ForbiddenWhile {
         codes: Vec<String>,
         state: State,
@@ -264,7 +269,7 @@ pub enum Check {
 }
 
 /// The rule files that ship with the crate: `(control id, JSON text)`.
-const BUILTIN: [(&str, &str); 11] = [
+const BUILTIN: &[(&str, &str)] = &[
     ("fanuc-0if-mc", include_str!("../rules/fanuc-0if-mc.json")),
     ("grbl", include_str!("../rules/grbl.json")),
     ("grblhal", include_str!("../rules/grblhal.json")),
@@ -275,6 +280,27 @@ const BUILTIN: [(&str, &str); 11] = [
     ),
     ("linuxcnc", include_str!("../rules/linuxcnc.json")),
     ("mach4", include_str!("../rules/mach4.json")),
+    (
+        "okuma-osp-p300",
+        include_str!("../rules/okuma-osp-p300.json"),
+    ),
+    (
+        "okuma-osp-u100l",
+        include_str!("../rules/okuma-osp-u100l.json"),
+    ),
+    (
+        "okuma-osp5000l-g",
+        include_str!("../rules/okuma-osp5000l-g.json"),
+    ),
+    (
+        "okuma-osp5020m",
+        include_str!("../rules/okuma-osp5020m.json"),
+    ),
+    ("prototrak", include_str!("../rules/prototrak.json")),
+    (
+        "sinumerik-801t",
+        include_str!("../rules/sinumerik-801t.json"),
+    ),
     (
         "sinumerik-810m",
         include_str!("../rules/sinumerik-810m.json"),
@@ -303,7 +329,7 @@ impl RuleSet {
             } = rule.check
             {
                 return Err(Error::Rule(format!(
-                    "rule {}: same_block applies only to cutter_comp and inverse_time",
+                    "rule {}: same_block does not apply to canned_cycle and arc_motion",
                     rule.id
                 )));
             }

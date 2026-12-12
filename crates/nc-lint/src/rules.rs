@@ -23,6 +23,10 @@ pub struct RuleSet {
     /// it (default: RS-274 / ISO 6983 word-address blocks).
     #[serde(default)]
     pub dialect: Dialect,
+    /// The mark at the start of a line that continues the block before it
+    /// (Okuma OSP `$`); none on most controls.
+    #[serde(default)]
+    pub continuation: Option<char>,
     #[serde(rename = "rule")]
     pub rules: Vec<Rule>,
 }
@@ -169,6 +173,8 @@ pub enum State {
     ArcMotion,
     /// Inverse time feed G93 is active.
     InverseTime,
+    /// Constant surface speed G96 is active (not ended by G97 in this block).
+    ConstantSurfaceSpeed,
 }
 
 fn unbounded() -> f64 {
@@ -223,8 +229,8 @@ pub enum Check {
     SameGroup { groups: Vec<Vec<String>> },
     /// These codes must not be commanded in this state. With `same_block`,
     /// a code of the block that turns the state on (G41/G42/G41.1/G42.1 for
-    /// `cutter_comp`, G93 for `inverse_time`) counts too: the control runs it
-    /// before the listed codes (its order of execution).
+    /// `cutter_comp`, G93 for `inverse_time`, G96 for `constant_surface_speed`)
+    /// counts too: the control runs it before the listed codes.
     ForbiddenWhile {
         codes: Vec<String>,
         state: State,
@@ -279,7 +285,7 @@ impl RuleSet {
             } = rule.check
             {
                 return Err(format!(
-                    "rule {}: same_block applies only to cutter_comp and inverse_time",
+                    "rule {}: same_block does not apply to canned_cycle and arc_motion",
                     rule.id
                 ));
             }
