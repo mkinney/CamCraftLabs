@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
-pub use crate::geometry::{Carrier, CollisionTool, Geometry, Solid};
+pub use crate::geometry::{Carrier, CollisionTool, Geometry, GeometryFrame, Solid};
 
 /// One machine, as a TOML file (see `machines/tormach-770mx.toml`).
 #[derive(Debug, Clone, Deserialize)]

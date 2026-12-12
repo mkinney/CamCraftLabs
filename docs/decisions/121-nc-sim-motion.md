@@ -93,8 +93,9 @@ program start, and G28/G30 moves to stored positions, which the simulator takes 
 - G64 Q (segment merging) and R (PathPilot 2.11): they change the path, not the corner
   speed, and the model blends single corners.
 - The path shortened by a blend: at most a few times P per corner.
-- Per-axis speed limits on feed moves, beyond the maximum feed: the machine file has
-  none apart from the rapid rates.
+- Per-axis speed limits on feed moves, beyond the maximum feed: the machine file had none
+  then. It has them now, and the model uses them
+  ([121-nc-sim-machine-frame.md](121-nc-sim-machine-frame.md)).
 - A spindle speed change while the spindle turns: no time value. The timed runs show
   whether it matters.
 
