@@ -236,12 +236,12 @@ fn travel(
             else {
                 continue;
             };
-            let ends = paths
+            let spans = paths
                 .iter()
                 .filter(|(o, _)| setups.len() < 2 || o.setup == name)
-                .flat_map(|(_, p)| p.moves.iter().flat_map(|m| [m.from[i], m.to[i]]));
-            let (a, b) = ends.fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), z| {
-                (a.min(z), b.max(z))
+                .flat_map(|(_, p)| p.moves.iter().map(|m| m.span(i)));
+            let (a, b) = spans.fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), (lo, hi)| {
+                (a.min(lo), b.max(hi))
             });
             let stroke = (hi - lo).abs();
             if stroke <= 0.0 || b - a <= stroke + SLACK {

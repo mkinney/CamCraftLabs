@@ -51,6 +51,35 @@ impl Move {
         });
         length(turned(self.from), turned(self.to), arc)
     }
+
+    /// The lowest and the highest place of the move on axis `i` (0 is X):
+    /// its ends, and for an XY arc the sides of the circle that it passes.
+    pub(crate) fn span(&self, i: usize) -> (f64, f64) {
+        let (a, b) = (self.from[i], self.to[i]);
+        let (mut lo, mut hi) = (a.min(b), a.max(b));
+        let Some(arc) = self.arc.filter(|_| self.plane == Plane::Xy && i < 2) else {
+            return (lo, hi);
+        };
+        let (r, start, turn) = sweep(self.from, self.to, arc);
+        let passes = |angle: f64| {
+            let way = if turn > 0.0 {
+                angle - start
+            } else {
+                start - angle
+            };
+            way.rem_euclid(std::f64::consts::TAU) <= turn.abs()
+        };
+        // The circle's high side on X is at angle 0, on Y a quarter turn on;
+        // its low side is half a turn from there.
+        let top = std::f64::consts::FRAC_PI_2 * i as f64;
+        if passes(top) {
+            hi = hi.max(arc.0[i] + r);
+        }
+        if passes(top + std::f64::consts::PI) {
+            lo = lo.min(arc.0[i] - r);
+        }
+        (lo, hi)
+    }
 }
 
 /// The cached path of one operation.
@@ -234,6 +263,25 @@ impl Opened {
 /// True when `p` is inside the block by more than the slack.
 pub(crate) fn inside(p: [f64; 3], (lo, hi): ([f64; 3], [f64; 3])) -> bool {
     (0..3).all(|i| p[i] > lo[i] + OPEN_SLACK && p[i] < hi[i] - OPEN_SLACK)
+}
+
+/// How far above the bottom of the stock a plunge through it is judged, mm:
+/// more than the slack of `inside`.
+const SKIN: f64 = 0.1;
+
+/// The place where a straight way down from `from` to `to` is judged: the
+/// deepest one in the block, kept `SKIN` above its bottom, or the middle of
+/// the way inside the block where that is lower (thin stock). `None` when the
+/// way does not go through the block.
+pub(crate) fn deepest(
+    from: [f64; 3],
+    to: [f64; 3],
+    block: ([f64; 3], [f64; 3]),
+) -> Option<[f64; 3]> {
+    let low = to[2].max(block.0[2] + OPEN_SLACK);
+    let high = from[2].min(block.1[2] - OPEN_SLACK);
+    let z = to[2].max(block.0[2] + SKIN).min((low + high) / 2.0);
+    Some([to[0], to[1], z]).filter(|p| low < high && inside(*p, block))
 }
 
 #[cfg(test)]

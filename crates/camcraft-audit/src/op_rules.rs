@@ -15,17 +15,13 @@ use findings::{Finding, Severity};
 use serde_json::Value;
 
 use crate::audit_project::{Spec, build, number};
-use crate::cached::{Opened, inside, path};
+use crate::cached::{Opened, deepest, path};
 use crate::heights::Frames;
 
 const EPS: f64 = 1e-6;
 
 /// Two holes closer than this are one hole, mm.
 const SAME_XY: f64 = 1e-3;
-
-/// How far above the bottom of the stock a plunge through it is judged, mm:
-/// more than the slack of `inside`.
-const SKIN: f64 = 0.1;
 
 /// One operation that posts, with its tool.
 pub(crate) struct Op<'a> {
@@ -188,14 +184,11 @@ fn centre_plunge(label: &str, ops: &[Op], frames: &Frames) -> Vec<Finding> {
             let straight = (m.to[0] - m.from[0]).hypot(m.to[1] - m.from[1]) < EPS;
             // The deepest stock on the way: a plunge can end at or below the
             // bottom. What is open there is open all the way up.
-            let deep = [m.to[0], m.to[1], m.to[2].max(block.0[2] + SKIN)];
             if blind
                 && hit.is_none()
                 && m.plunge
                 && straight
-                && deep[2] < m.from[2]
-                && inside(deep, block)
-                && !opened.at(deep)
+                && deepest(m.from, m.to, block).is_some_and(|p| !opened.at(p))
             {
                 hit = Some(m.to);
             }
