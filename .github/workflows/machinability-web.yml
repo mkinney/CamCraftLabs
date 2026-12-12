@@ -69,6 +69,8 @@ jobs:
       - run: cargo test -p machinability-web
       - name: Test the page text, its ids, the files it takes, the clean result and the machining intent of a design (CamCraftLabs#330, #349, #337, #396)
         run: node --test crates/machinability-web/web/files.test.mjs crates/machinability-web/web/intro.test.mjs crates/machinability-web/web/page-ids.test.mjs crates/machinability-web/web/clean.test.mjs crates/machinability-web/web/intent.test.mjs
+      - name: Test a part from a link (which links, size and type checks, refusals; CamCraftLabs#429)
+        run: node --test crates/machinability-web/web/link.test.mjs
       - name: Build the page
         run: sh crates/machinability-web/build.sh target/machinability-web
       - name: Size of the modules

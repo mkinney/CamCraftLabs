@@ -6,7 +6,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-// The page makes no request except to its own files. dir: the build folder.
+// The page makes no request except to its own files and, in link.js only, for the link that the person
+// gives (CamCraftLabs#429): the policy allows https for that one request, so this scan holds the rest.
+// dir: the build folder.
 export async function checkNoRequests(dir) {
   const html = await readFile(join(dir, "index.html"), "utf8");
   // The real policy is the content of the CSP meta tag (not a comment), and it is exactly this.
@@ -15,7 +17,7 @@ export async function checkNoRequests(dir) {
   assert.equal(metas.length, 1, "one CSP meta tag");
   assert.equal(
     metas[0][1],
-    "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'",
+    "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src data:; connect-src 'self' https:; form-action 'none'; base-uri 'none'",
   );
   // Only anchors may point outside; no script, link, img, iframe, form or style import.
   for (const m of stripped.matchAll(/<(script|link|img|iframe|form|source|embed|object)\b[^>]*>/gi)) {
@@ -24,7 +26,7 @@ export async function checkNoRequests(dir) {
   // The page's scripts: no network call except fetch of a plain relative file, no URL in a
   // variable, no image or beacon, no dynamic code. The one image source is svgUrl(), a data: URL
   // of a picture that the analysis drew (CamCraftLabs#269).
-  for (const name of ["app.js", "directions.js", "glue.js", "view.js", "viewbar.js", "gestures.js", "fullscreen.js","camera.js", "edges.js", "palette.js", "findings.js", "fixcard.js", "fixtext.js", "list.js", "scoretable.js", "theme.js", "files.js", "file-name.js", "clean.js"]) {
+  for (const name of ["app.js", "directions.js", "glue.js", "view.js", "viewbar.js", "gestures.js", "fullscreen.js","camera.js", "edges.js", "palette.js", "findings.js", "fixcard.js", "fixtext.js", "list.js", "scoretable.js", "theme.js", "files.js", "link.js", "file-name.js", "clean.js"]) {
     const js = await readFile(join(dir, name), "utf8");
     assert.doesNotMatch(
       js,
@@ -33,6 +35,16 @@ export async function checkNoRequests(dir) {
     );
     for (const m of js.matchAll(/const svgUrl = [^\n]*/g)) {
       assert.match(m[0], /^const svgUrl = \(svg\) => `data:image\/svg\+xml;charset=utf-8,\$\{encodeURIComponent\(svg\)\}`;$/, m[0]);
+    }
+    if (name === "link.js") {
+      // One request: a plain GET with no cookies and no referrer, nothing sent. Its only fixed
+      // addresses are GitHub's raw files and the Workshop's public index.
+      assert.deepEqual([...js.matchAll(/\bfetch\(([^)]*)\)/g)].map((m) => m[1]), ["url, PUBLIC"], "link.js: one fetch");
+      assert.match(js, /^const PUBLIC = \{ credentials: "omit", referrerPolicy: "no-referrer" \};$/m);
+      assert.doesNotMatch(js, /\b(method|body|headers)\s*:/, "link.js sends nothing");
+      const hosts = [...js.matchAll(/https?:\/\/([^/`"\s]+)/g)].map((m) => m[1]).sort();
+      assert.deepEqual(hosts, ["raw.githubusercontent.com", "workshop.solidcraft.io"], "link.js: its fixed addresses");
+      continue;
     }
     for (const m of js.matchAll(/fetch\(([^)]*)\)/g)) {
       // A plain relative file, with at most the cache mode (CamCraftLabs#328).
