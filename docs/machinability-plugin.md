@@ -48,8 +48,8 @@ The entries, by id, with the name SolidCraft shows on their menu rows and dialog
 | `show-all` | Show all | Panel only: lists every rule's findings again |
 | `log-save` | Save the log to a file | Panel only: writes the last runs to `machinability-log.txt` in the work folder |
 | `settings` | Settings | Panel only: opens the rating settings |
-| `fix-row` | Fix chosen | Panel only: rounds the corners of the chosen row: one place, a group, or the whole rule |
-| `fix-like` | Fix all like chosen | Panel only: rounds every corner like the chosen row |
+| `fix-row` | Fix the chosen row | Panel only: rounds the corners of the chosen row: one place, a group, or the whole rule (the **Fix chosen** button) |
+| `fix-like` | Fix all like this | Panel only: rounds every corner like the chosen row (the **Fix all like chosen** button) |
 | `fix-all` | Fix all sharp corners | Panel only: rounds every sharp inside corner |
 | `fix-finding` | Fix a hole or a small radius | Fixes one hole or small-radius finding: an action and the finding's number or a point near it (Inspect tab as **Fix finding**, Plugins menu, a tool for agents) |
 | `fix-through` | Make it a through hole | Panel only: cuts the chosen hole's floor away when it is within 3 mm of the other side |
