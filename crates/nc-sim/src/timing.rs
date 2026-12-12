@@ -151,13 +151,7 @@ impl Ctx<'_> {
             }
             best = best.min(limit / 60.0 / s);
             let name = format!("feed.{}", ['x', 'y', 'z'][i]);
-            let source = machine.sources.get(&name).unwrap_or(&machine.source);
-            let p = Param {
-                value: limit,
-                basis: Basis::Calibration,
-                source: source.clone(),
-                page: None,
-            };
+            let p = machine.sourced(&name, limit);
             self.use_param(&name, format!("{}/min", machine.units), &p);
         }
         best
@@ -315,13 +309,9 @@ fn moves(run: &Run, cx: &mut Ctx) -> (Vec<Planned>, Option<f64>) {
         });
     }
     if fed {
-        let p = Param {
-            value: machine.feed.max_per_min,
-            basis: Basis::Calibration,
-            source: machine.source.clone(),
-            page: None,
-        };
-        cx.use_param("feed.max_per_min", format!("{}/min", machine.units), &p);
+        let name = "feed.max_per_min";
+        let p = machine.sourced(name, machine.feed.max_per_min);
+        cx.use_param(name, format!("{}/min", machine.units), &p);
     }
     (segs, bound)
 }

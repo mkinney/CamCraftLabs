@@ -24,7 +24,8 @@ The machine file format gets two optional parts, which old files do not need:
   real Z rate.
 - `[sources]`: one source string per machine value (`travel.x`, `feed.z`, ...). The reader
   refuses an unknown key, an empty source, or a source for an axis limit the file does not
-  give.
+  give. An entry can now also give its basis and page
+  ([121-nc-sim-value-sources.md](121-nc-sim-value-sources.md)).
 
 **Why.** CamCraftLabs#99 item 4 asks for the confirmed travel, rpm, feed and pocket values
 with their source, and for the "not confirmed" and probably-2x notes to go. Travel and
