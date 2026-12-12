@@ -57,6 +57,8 @@ valid values when one is wrong.
 The record of the run on the test server goes to CamCraftLabs#167 in the form of step 7 below,
 with the commit shas of both bots, and no host name, URL, ID or token in it. The `preflight`
 line and the "other host" refusal of that form are of the HTTP route only: leave them out.
+The owner's results template for this run is
+[results/167-test-server-run.md](results/167-test-server-run.md).
 
 ## The HTTP route: the interactions endpoint (a later public launch)
 

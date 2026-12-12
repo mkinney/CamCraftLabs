@@ -7,7 +7,6 @@ use findings::{Finding, Report};
 use serde_json::{Value, json};
 
 use crate::audit_nc::Rules;
-use crate::audit_project;
 use crate::files::Access;
 
 /// The most findings that one answer carries; the rest are only counted.
@@ -46,12 +45,13 @@ impl Server {
             },
             {
                 "name": "audit_project",
-                "description": "Review a saved CamCraft project (.camproj): tools, operations, setup, feeds and speeds, and the posted program when it is given with the project. Save the project first and pass its path; pass the posted program too for the posted-output checks.",
+                "description": "Review a saved CamCraft project (.camproj): tools, operations, setup, feeds and speeds, and the posted program when it is given with the project. Save the project first and pass its path; pass the posted program too for the posted-output checks, and the exported setup sheet to see whether it still matches.",
                 "inputSchema": {
                     "type": "object",
                     "properties": {
                         "path": { "type": "string", "description": "Path of the .camproj file." },
-                        "nc": { "type": "string", "description": "Path of the program the project posted (.nc, .gcode, .ngc, .tap or .txt); the posted-output checks then run against it." }
+                        "nc": { "type": "string", "description": "Path of the program the project posted (.nc, .gcode, .ngc, .tap or .txt); the posted-output checks then run against it." },
+                        "sheet": { "type": "string", "description": "Path of the setup sheet exported from the project (.txt); it is then compared with the project." }
                     },
                     "required": ["path"]
                 },
@@ -120,22 +120,20 @@ impl Server {
             }
             "audit_project" => {
                 let path = text("path")?.ok_or_else(|| BadParams("`path` is required".into()))?;
-                let proj = self.access.read(path, &["camproj"]);
-                match (text("nc")?, proj) {
-                    (_, Err(e)) => Err(e),
-                    (None, Ok(proj)) => audit_project::audit(&proj, path, None),
-                    (Some(nc_path), Ok(proj)) => {
-                        match self
-                            .access
-                            .read(nc_path, &["nc", "gcode", "ngc", "tap", "txt"])
-                        {
-                            Ok(nc_text) => {
-                                audit_project::audit(&proj, path, Some((&nc_text, nc_path)))
-                            }
-                            Err(e) => Err(e),
-                        }
-                    }
-                }
+                let (nc, sheet) = (text("nc")?, text("sheet")?);
+                let read = |p: Option<&str>, kinds: &[&str]| {
+                    p.map(|p| self.access.read(p, kinds)).transpose()
+                };
+                self.access.read(path, &["camproj"]).and_then(|project| {
+                    let nc_text = read(nc, &["nc", "gcode", "ngc", "tap", "txt"])?;
+                    let sheet_text = read(sheet, &["txt"])?;
+                    crate::sheet::audit(
+                        &project,
+                        path,
+                        nc_text.as_deref().zip(nc),
+                        sheet_text.as_deref().zip(sheet),
+                    )
+                })
             }
             other => return Err(BadParams(format!("unknown tool `{other}`"))),
         };

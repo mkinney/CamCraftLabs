@@ -1,7 +1,8 @@
 //! The posted-output checks of `audit_project` (CamCraftLabs#19): every
 //! operation has a section in the posted program, the program's time in
-//! the air against its time cutting, and every retract hop reaches the
-//! operation's clearance height. Provenance: our own efficiency and sanity
+//! the air against its time cutting, every retract hop reaches the
+//! operation's clearance height, and no rapid runs through solid stock
+//! (`crate::rapids`). Provenance: our own efficiency and sanity
 //! checks on the posted program (RS-274 subset, read by `crate::nc`) and
 //! on the project's own height data; the nominal rapid and the air-to-cut
 //! ratio are our own assumptions, stated in the finding.
@@ -9,6 +10,7 @@
 use findings::{Finding, Severity};
 
 use crate::audit_project::{Spec, build};
+use crate::cached::length;
 use crate::heights::Frames;
 use crate::nc::{NcMove, Program, Unit};
 
@@ -56,9 +58,13 @@ pub struct OpHeights {
     pub kind: String,
     /// The resolved `clearance_z`, in part coordinates.
     pub clearance: Option<f64>,
-    /// True when the operation states a `retract_z` (its own lower retract
-    /// height: a retract to it is by design, so the retract check is off).
+    /// True when the operation has its own lower retract height, by design:
+    /// it states a `retract_z`, or it is a 3D finish, whose links stop just
+    /// above the stock that CamCraft has certified under them. The retract
+    /// check is off for it; `crate::rapids` still judges its rapids.
     pub has_retract: bool,
+    /// Half the diameter of its tool, when the project states one.
+    pub radius: Option<f64>,
 }
 
 /// The findings of the posted program `prog` (shown as `nc_label`) against
@@ -102,6 +108,11 @@ pub fn check(
     }
     out.extend(time(label, nc_label, prog, frames));
     out.extend(retracts(label, nc_label, prog, frames, ops));
+    out.extend(
+        crate::rapids::check(label, prog, frames, ops)
+            .into_iter()
+            .map(|f| nc(f, nc_label)),
+    );
     out
 }
 
@@ -124,31 +135,6 @@ fn missing_section(op: &str) -> Spec<'static> {
     }
 }
 
-/// The length of one move, mm: the chord of a straight move, the arc of a
-/// circular one (with its Z rise).
-fn length(m: &NcMove) -> f64 {
-    let dz = m.to[2] - m.from[2];
-    match &m.arc {
-        None => (m.to[0] - m.from[0]).hypot(m.to[1] - m.from[1]).hypot(dz),
-        Some((center, ccw)) => {
-            let r = (m.from[0] - center[0]).hypot(m.from[1] - center[1]);
-            if r < 1e-9 {
-                return dz.abs();
-            }
-            let a0 = (m.from[1] - center[1]).atan2(m.from[0] - center[0]);
-            let a1 = (m.to[1] - center[1]).atan2(m.to[0] - center[0]);
-            let tau = std::f64::consts::PI * 2.0;
-            let sweep = if *ccw {
-                (a1 - a0).rem_euclid(tau)
-            } else {
-                (a0 - a1).rem_euclid(tau)
-            };
-            let sweep = if sweep < 1e-9 { tau } else { sweep };
-            (r * sweep).hypot(dz)
-        }
-    }
-}
-
 /// The time in the air against the time cutting (PRJ-NC-02).
 fn time(label: &str, nc_label: &str, prog: &Program, frames: &Frames) -> Vec<Finding> {
     let Some((_, stock_hi)) = frames.stock else {
@@ -157,7 +143,7 @@ fn time(label: &str, nc_label: &str, prog: &Program, frames: &Frames) -> Vec<Fin
     let mut cut = 0.0f64;
     let mut air = 0.0f64;
     for m in &prog.moves {
-        let l = length(m);
+        let l = length(m.from, m.to, m.arc);
         if m.rapid {
             air += l / NOMINAL_RAPID;
             continue;

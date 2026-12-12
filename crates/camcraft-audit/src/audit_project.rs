@@ -78,7 +78,7 @@ pub fn audit(text: &str, label: &str, nc: Option<(&str, &str)>) -> Result<Vec<Fi
         .filter(|e| kind(e, "tool"))
         .filter_map(|e| Some((e["name"].as_str()?, &e["tool"])))
         .collect();
-    let frames = Frames::new(entities);
+    let mut frames = Frames::new(entities);
     let machine = crate::machine::Machine::from_doc(&doc);
     let mut out = Vec::new();
     let mut used: BTreeMap<&str, usize> = BTreeMap::new();
@@ -88,13 +88,20 @@ pub fn audit(text: &str, label: &str, nc: Option<(&str, &str)>) -> Result<Vec<Fi
         let params = e["operation"]["params"]
             .as_object()
             .and_then(|m| m.iter().next());
-        if let Some((kind, p)) = params {
+        // A suppressed operation is left out of the program on purpose.
+        if let Some((kind, p)) = params.filter(|_| !crate::op_rules::suppressed(e)) {
             op_heights.push(OpHeights {
                 name: e["name"].as_str().unwrap_or("").to_string(),
                 kind: kind.to_string(),
                 clearance: frames.height(&p["clearance_z"]),
-                has_retract: p.get("retract_z").is_some(),
+                has_retract: kind == "finish3d" || p.get("retract_z").is_some(),
+                radius: e["operation"]["tool"]
+                    .as_str()
+                    .and_then(|t| number(tools.get(t)?, "diameter"))
+                    .map(|d| d / 2.0),
             });
+        }
+        if let Some((kind, p)) = params {
             if let Some(tool) = e["operation"]["tool"].as_str().and_then(|t| tools.get(t)) {
                 out.extend(reach(label, op, kind, p, tool, &frames));
             }
@@ -126,8 +133,16 @@ pub fn audit(text: &str, label: &str, nc: Option<(&str, &str)>) -> Result<Vec<Fi
     }
     out.extend(crate::setup_ops::check(label, entities, &doc));
     out.extend(crate::sanity::check(label, entities, &frames));
+    let ordered = crate::op_rules::in_order(entities, &tools);
+    let several = entities.iter().filter(|e| kind(e, "setup")).count() > 1;
+    out.extend(crate::op_rules::check(label, &ordered, &frames, several));
+    out.extend(crate::envelope::check(label, &doc, entities, &ordered));
     if let Some((nc_text, nc_label)) = nc {
         let prog = crate::nc::read(nc_text);
+        // A mirrored program is not in the frame of the block (PRJ-NC-04).
+        if crate::machine::mirrored(&doc, entities) {
+            frames.block = None;
+        }
         out.extend(crate::posted::check(
             label,
             nc_label,
