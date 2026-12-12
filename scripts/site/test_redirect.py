@@ -62,6 +62,20 @@ class HtaccessTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertIsNone(apply(path))
 
+    def test_the_heads_up_text_says_what_the_rule_does(self):
+        # CamCraftLabs#338 asks for a heads-up to the CamCraft maintainer (paths agreed on #88). The
+        # text in site-deploy.md is sent as it is, so its example must be what the rule really does.
+        doc = (ROOT / "docs" / "site-deploy.md").read_text(encoding="utf-8")
+        quote = "\n".join(line for line in doc.splitlines() if line.startswith("> **Heads-up"))
+        self.assertTrue(quote, "site-deploy.md has no heads-up text")
+        self.assertIn(f"moved to {NEW}", quote)
+        self.assertIn("answers 301 with the same path", quote)
+        # Both written without https:// (test_readme_live refuses a link to the old address).
+        m = re.search(r"`craftydevs\.org(/camcraft/labs/[^`]*)` goes to `([^`]+)`", quote)
+        self.assertTrue(m, "the heads-up has no example of an old and a new address")
+        self.assertEqual(apply(m.group(1)), "https://" + m.group(2))
+        self.assertNotRegex(quote, r"\b(he|him|his)\b")
+
     def test_it_is_a_permanent_redirect_only(self):
         text = (HERE / "htaccess-redirect").read_text(encoding="utf-8")
         code = [line for line in text.splitlines() if line and not line.startswith("#")]
@@ -158,7 +172,9 @@ class RedirectCheckTests(unittest.TestCase):
     def test_moved_retry_arguments(self):
         old = self.host + "/labs/"
         self.assertEqual(rc.main(["moved", "--retry", "1", old, NEW, "."]), 0)
-        for bad in ("0", "-5", "601", "x"):
+        self.assertEqual(rc.main(["moved", "--retry", "600", old, NEW, "."]), 0)
+        # The message says "from 1 to 600", so less than one second is refused too (review of #409).
+        for bad in ("0", "0.5", "-5", "601", "600.5", "x", "nan", "inf"):
             with self.subTest(bad=bad):
                 self.assertEqual(rc.main(["moved", "--retry", bad, old, NEW, "."]), 2)
         self.assertEqual(rc.main(["moved", "--retry", "5", old, NEW]), 2)
@@ -220,7 +236,7 @@ class SwitchTests(unittest.TestCase):
         moved = self.redirect.index("redirect_check.py moved")
         # One more pass after 30 s before the way back (review of PR #406).
         self.assertIn('redirect_check.py moved --retry 30 "$SITE_URL" "$LABS_URL" $PATHS', self.redirect)
-        back =self.redirect.index('deploy.sh --rrsync "$DEPLOY_HOST:" cache-rules')
+        back = self.redirect.index('deploy.sh --rrsync "$DEPLOY_HOST:" cache-rules')
         restored = self.redirect.index('redirect_check.py restored "$SITE_URL" $PATHS')
         self.assertLess(moved, back)
         self.assertLess(back, restored)
