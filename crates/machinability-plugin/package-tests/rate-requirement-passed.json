@@ -1,0 +1,12 @@
+{
+  "entry": "rate",
+  "description": "CamCraftLabs#398: the clean test part meets the issue's requirement line: Passed.",
+  "design": "clean.sc",
+  "params": {"material": "aluminum-6061", "directions": "6", "tool_min_radius": 1,
+             "requirement": "score>=70 setups<=2 no \"cannot be made\""},
+  "expect": {
+    "reply": {"result": {"score": 100, "setups": 1,
+      "requirement": {"text": "score>=70 setups<=2 no \"cannot be made\"", "verdict": "passed", "label": "Passed",
+                      "summary": "Passed: score>=70, setups<=2, no \"cannot be made\"."}}}
+  }
+}

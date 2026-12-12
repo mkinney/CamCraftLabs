@@ -4,6 +4,11 @@ What changed for users of the machinability SolidCraft plugin. Each release's se
 section of `CHANGELOG.md` in `mkinney/solidcraft-machinability`, which the release workflow
 publishes as the release notes.
 
+## [Unreleased]
+
+- New: a pass/fail requirement kept in the design, for example `score>=70 setups<=2 no "cannot be made"`. Give it in the rating dialog's **Pass/fail requirement** field (empty keeps it, `none` removes it). Each rating then starts the panel's score row with **Passed**, **Failed** or **Needs review** and says which terms decided it; the reply of `rate` has it in `requirement`.
+- The update asks for your approval again: the plugin now keeps data in the design (`storage@0.1`) and uses two more SolidCraft commands, `storage.get` and `storage.set`.
+
 ## [0.2.1] - 2026-12-11
 
 Fixes found while taking the 0.2.0 screenshots in SolidCraft 0.61.0, checks for bent sheet parts and wasted stock, and 19 more materials.

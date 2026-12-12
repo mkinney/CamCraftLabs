@@ -15,7 +15,9 @@ pub const PANEL: &str = "machinability";
 /// The dialog fields. SolidCraft draws optional fields in the order of their keys, and this
 /// crate's JSON keeps keys sorted, so the keys are chosen to read in that order: coolant,
 /// directions, material, stock (the choice, then its sizes), tool_min_radius, travel (the
-/// machine picker, then the sizes of a machine entered by hand), verbose.
+/// machine picker, then the sizes of a machine entered by hand), verbose. The dialog's
+/// `requirement` field (after material) is not a setting: it is kept in the design
+/// (requirement.rs), so it is not in this list.
 pub const FIELDS: [&str; 13] = [
     "material",
     "coolant",
@@ -230,6 +232,15 @@ pub fn rate_schema() -> Result<Value, String> {
             {"const": "6", "title": "Six sides (+X -X +Y -Y +Z -Z)"},
             {"const": "3+2", "title": "Six sides and the 45 degree directions (3+2)"}
         ]}),
+    );
+    // The design's pass/fail requirement (CamCraftLabs#398): kept in the design, not with the
+    // settings above, so an empty field keeps the design's line and `none` removes it.
+    props.insert(
+        crate::requirement::KEY.into(),
+        json!({"type": "string", "title": "Pass/fail requirement (kept in the design)",
+               "description": format!("For example {}. Empty: keep the design's requirement; {}: remove it.",
+                   crate::requirement::EXAMPLE, crate::requirement::CLEAR),
+               "default": "", "x-solidcraft-section": "Requirement"}),
     );
     let mut radius = length(
         "Smallest tool radius",
