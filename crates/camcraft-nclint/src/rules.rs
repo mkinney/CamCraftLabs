@@ -10,6 +10,7 @@ use thiserror::Error;
 use crate::advice::{Advice, Impact, SuggestSpec};
 use crate::builtin::BUILTIN;
 use crate::source::Source;
+use crate::state::Plane;
 use crate::token::{Code, Dialect, parse_code};
 
 /// A rule file could not be read or does not follow the format.
@@ -175,6 +176,19 @@ pub enum State {
     NotXyPlane,
 }
 
+impl State {
+    /// The state in a finding's message.
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            State::CannedCycle => "a canned cycle is active",
+            State::CutterComp => "cutter compensation is active",
+            State::ArcMotion => "in arc mode (G02/G03)",
+            State::InverseTime => "inverse time feed (G93) is active",
+            State::NotXyPlane => "the active plane is G18 or G19",
+        }
+    }
+}
+
 fn unbounded() -> f64 {
     f64::INFINITY
 }
@@ -240,7 +254,13 @@ pub enum Check {
         /// change of plane is forbidden.
         #[serde(default)]
         plane_change: bool,
+        /// For `plane_change`: the control's plane at program start (a lathe starts in G18).
+        #[serde(default)]
+        start_plane: Plane,
     },
+    /// These canned cycles must not run while G99 (return to the R point) is active, whichever
+    /// of the two comes first: G99 is modal until G98.
+    CycleReturnR { cycles: Vec<String> },
     /// Only these codes may be commanded, of every letter in `letters` (for example the G and
     /// M codes that a control supports).
     AllowedCodes {
@@ -337,7 +357,9 @@ impl Check {
             | Check::AllowedCodes { codes, .. }
             | Check::OnlyGCode { codes }
             | Check::ProgramEnd { codes, .. } => vec![codes],
-            Check::AxisAfterCancel { exempt } => vec![exempt],
+            Check::AxisAfterCancel { exempt: list } | Check::CycleReturnR { cycles: list } => {
+                vec![list]
+            }
             Check::SameGroup { groups } => groups.iter().collect(),
             _ => Vec::new(),
         }

@@ -103,6 +103,7 @@ fn every_code_a_claims_rule_checks_is_named_by_a_claim() {
                 Check::WordsTogether { triggers, .. } => triggers.clone(),
                 Check::ForbiddenWhile { codes, .. } | Check::OnlyGCode { codes } => codes.clone(),
                 Check::SameGroup { groups } => groups.concat(),
+                Check::CycleReturnR { cycles } => [cycles.clone(), vec!["G99".into()]].concat(),
                 _ => continue,
             };
             for code in &codes {
@@ -172,8 +173,6 @@ fn a_sample_program_of_each_control_lints_with_the_expected_findings() {
 /// the compensation code. Both engines must refuse each order.
 #[test]
 fn masso_refuses_compensation_outside_the_xy_plane_in_either_order() {
-    let set = generated("masso-g3");
-    let foldin = camcraft_nclint::RuleSet::builtin("masso-g3").unwrap();
     for (program, want) in [
         ("G18\nG41\nG01 X1. F100.\n", vec![(2, "MASSO-G3-10")]),
         ("G19\nG00 X0.\nG42\n", vec![(3, "MASSO-G3-10")]),
@@ -187,12 +186,85 @@ fn masso_refuses_compensation_outside_the_xy_plane_in_either_order() {
         ("G18\nG17 G41\n", vec![]),
         ("G41\nG40\nG18\n", vec![]),
     ] {
-        let found = lint(program, &set);
-        let found: Vec<_> = found.iter().map(|f| (f.line, f.rule.as_str())).collect();
-        assert_eq!(found, want, "{program}");
-        let copy = camcraft_nclint::lint(program, &foldin);
-        let copy: Vec<_> = copy.iter().map(|f| (f.line, f.rule.as_str())).collect();
-        assert_eq!(copy, want, "fold-in: {program}");
+        both_engines_find("masso-g3", program, &want);
+    }
+}
+
+/// Both engines give exactly these findings (line, rule) for the program.
+fn both_engines_find(control: &str, program: &str, want: &[(usize, &str)]) {
+    let found = lint(program, &generated(control));
+    let found: Vec<_> = found.iter().map(|f| (f.line, f.rule.as_str())).collect();
+    assert_eq!(found, want, "{control}: {program}");
+    let foldin = camcraft_nclint::RuleSet::builtin(control).unwrap();
+    let copy = camcraft_nclint::lint(program, &foldin);
+    let copy: Vec<_> = copy.iter().map(|f| (f.line, f.rule.as_str())).collect();
+    assert_eq!(copy, want, "fold-in {control}: {program}");
+}
+
+/// G99 is modal, so the KND 10M refuses G87 with a G99 of an earlier block too,
+/// and G99 while G87 is active; G98, G80 or a move code ends the conflict.
+#[test]
+fn knd_10m_refuses_back_boring_with_the_r_point_return_across_blocks() {
+    const G87: &str = "G87 X1. Y1. Z5. R-10. Q1. F100.\n";
+    let bad = |line| vec![(line, "KND-10M-08")];
+    for (program, want) in [
+        (format!("G99\n{G87}"), bad(2)),
+        (format!("G99 {G87}"), bad(1)),
+        (format!("{G87}G99 X2.\n"), bad(2)),
+        (format!("G98 {G87}X2.\nG99\nX3.\n"), bad(3)),
+        // G80 ends the cycle, not the return mode.
+        (
+            format!("G99 G81 X1. Y1. Z-1. R1. F100.\nG80\n{G87}"),
+            bad(3),
+        ),
+        // One finding for the cycle, not one for each hole.
+        (format!("G99\n{G87}X2.\nX3.\n"), bad(2)),
+        (G87.to_string(), vec![]),
+        (format!("G99\nG98\n{G87}"), vec![]),
+        (format!("G99\nG98 {G87}"), vec![]),
+        (format!("{G87}G80\nG99\n"), vec![]),
+        (format!("{G87}G00 X2.\nG99\n"), vec![]),
+        ("G99\nG81 X1. Y1. Z-1. R1. F100.\n".to_string(), vec![]),
+    ] {
+        both_engines_find("knd-10m", &program, &want);
+    }
+}
+
+/// The claims forbid a *change* of plane during compensation. The code of the
+/// plane that is already active changes nothing: G17 at the start of the KND
+/// mill, G18 at the start of the Mazak lathe.
+#[test]
+fn only_a_real_plane_change_during_compensation_is_refused() {
+    for (control, rule, start, other, on) in [
+        (
+            "knd-10m",
+            "KND-10M-06",
+            "G17",
+            "G18",
+            "G41 D1 G01 X1. F100.\n",
+        ),
+        (
+            "mazak-eia-iso-lathe",
+            "MAZAK-EIA-ISO-LATHE-06",
+            "G18",
+            "G17",
+            "G42 G01 X20. Z0. F0.2\n",
+        ),
+    ] {
+        for (program, want) in [
+            // unchanged: selected before, or the plane of the program start
+            (format!("{start}\n{on}{start} G01 X21.\n"), vec![]),
+            (format!("{on}{start} G01 X21.\n"), vec![]),
+            (format!("{other}\n{on}{other} G01 X21.\n"), vec![]),
+            (format!("{on}G40\n{other}\n"), vec![]),
+            // changed
+            (format!("{start}\n{on}{other} G01 X21.\n"), vec![(3, rule)]),
+            (format!("{on}{other} G01 X21.\n"), vec![(2, rule)]),
+            (format!("{on}G19\n"), vec![(2, rule)]),
+            (format!("{other}\n{on}{start}\n"), vec![(3, rule)]),
+        ] {
+            both_engines_find(control, &program, &want);
+        }
     }
 }
 

@@ -95,7 +95,7 @@ claims = [
   { subject = "G18", predicate = "in_modal_group", object = "02", page = 16 },
   { subject = "G19", predicate = "in_modal_group", object = "02", page = 16 },
 ]
-check = { kind = "forbidden_while", codes = ["G17", "G18", "G19"], state = "cutter_comp" }
+check = { kind = "forbidden_while", codes = ["G17", "G18", "G19"], state = "cutter_comp", plane_change = true }
 impact = "will_fail"
 why = "The plane of cutter compensation must not change while G41 or G42 is on. The control alarms or offsets the path in the wrong plane."
 suggest = [
@@ -128,12 +128,14 @@ predicate = "claims"
 page = 47
 claims = [
   { subject = "G87", predicate = "conflicts_with", object = "G99", page = 47 },
+  { subject = "G98", predicate = "modal", object = "yes", page = 17 },
+  { subject = "G99", predicate = "modal", object = "yes", page = 17 },
 ]
-check = { kind = "same_group", groups = [["G87", "G99"]] }
+check = { kind = "cycle_return_r", cycles = ["G87"] }
 impact = "will_fail"
-why = "The back boring cycle G87 cannot return to the R point (G99): the R point is below the part, where the tool cannot go back up. Use G98 (return to the initial point)."
+why = "The back boring cycle G87 cannot return to the R point (G99): the R point is below the part, where the tool cannot go back up. Use G98 (return to the initial point). G99 stays active until G98, so one in an earlier block counts too."
 suggest = [
-  { fix = "Write G98 instead of G99 with G87.", trade_off = "The tool returns to the initial level after each hole, which costs a little time." },
+  { fix = "Write G98 in the G87 block.", trade_off = "The tool returns to the initial level after each hole, which costs a little time." },
 ]
 clean = "G98 G87 X1. Y1. Z5. R-10. Q1. F100.\n"
 fault = "G99 G87 X1. Y1. Z5. R-10. Q1. F100.\n"

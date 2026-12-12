@@ -162,6 +162,7 @@
       "id": "KND-10M-06",
       "impact": "will_fail",
       "kind": "forbidden_while",
+      "plane_change": true,
       "source": {
         "doc": "KND-10M-C06B-T00N-0004",
         "page": 62
@@ -198,27 +199,24 @@
       "why": "A reference point return (G28, G29) is not allowed while a drilling cycle is active. The control alarms, or the return runs as a hole of the cycle."
     },
     {
-      "fact": "Check of the spec, from verified ncfacts claims (knd-10m p.47): G87 conflicts_with: G99.",
-      "groups": [
-        [
-          "G87",
-          "G99"
-        ]
+      "cycles": [
+        "G87"
       ],
+      "fact": "Check of the spec, from verified ncfacts claims (knd-10m p.47): G87 conflicts_with: G99; G98 modal: yes; G99 modal: yes.",
       "id": "KND-10M-08",
       "impact": "will_fail",
-      "kind": "same_group",
+      "kind": "cycle_return_r",
       "source": {
         "doc": "KND-10M-C06B-T00N-0004",
         "page": 47
       },
       "suggest": [
         {
-          "fix": "Write G98 instead of G99 with G87.",
+          "fix": "Write G98 in the G87 block.",
           "trade_off": "The tool returns to the initial level after each hole, which costs a little time."
         }
       ],
-      "why": "The back boring cycle G87 cannot return to the R point (G99): the R point is below the part, where the tool cannot go back up. Use G98 (return to the initial point)."
+      "why": "The back boring cycle G87 cannot return to the R point (G99): the R point is below the part, where the tool cannot go back up. Use G98 (return to the initial point). G99 stays active until G98, so one in an earlier block counts too."
     },
     {
       "fact": "Check of the spec, from verified ncfacts claims (knd-10m p.37): N limit: 1 to 9999.",

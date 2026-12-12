@@ -99,6 +99,7 @@ claims = [
   { subject = "G17", predicate = "in_modal_group", object = "02", page = 32 },
   { subject = "G18", predicate = "in_modal_group", object = "02", page = 32 },
   { subject = "G19", predicate = "in_modal_group", object = "02", page = 32 },
+  { subject = "G18", predicate = "power_on_default", object = "yes", page = 56 },
   { subject = "G31", predicate = "in_modal_group", object = "00", page = 32 },
   { subject = "G74", qualifier = "system-a", predicate = "in_modal_group", object = "09", page = 33 },
   { subject = "G75", qualifier = "system-a", predicate = "in_modal_group", object = "09", page = 33 },
@@ -110,7 +111,7 @@ claims = [
   { subject = "G88", predicate = "in_modal_group", object = "09", page = 33 },
   { subject = "G89", predicate = "in_modal_group", object = "09", page = 33 },
 ]
-check = { kind = "forbidden_while", codes = ["G17", "G18", "G19", "G30.1", "G31", "G74", "G75", "G76", "G83", "G84", "G85", "G87", "G88", "G89"], state = "cutter_comp" }
+check = { kind = "forbidden_while", codes = ["G17", "G18", "G19", "G30.1", "G31", "G74", "G75", "G76", "G83", "G84", "G85", "G87", "G88", "G89"], state = "cutter_comp", plane_change = true, start_plane = "G18" }
 impact = "will_fail"
 why = "A plane change, a skip move (G31), a reference point return (G30.1), a grooving or threading cycle (G74 to G76) or a drilling cycle (G83 to G89) is not allowed while tool nose radius compensation G41/G42 is on. The control alarms, or the cycle runs on an offset path."
 suggest = [

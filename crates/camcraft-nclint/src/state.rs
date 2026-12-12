@@ -2,6 +2,8 @@
 //! each block commands. Follows the modal groups of RS-274 / ISO 6983 (motion,
 //! plane, distance mode, cutter compensation, canned cycles).
 
+use serde::Deserialize;
+
 use crate::token::{Block, Code};
 
 /// Axis letters, in the order of [`Pos`].
@@ -66,11 +68,24 @@ impl Step {
     }
 }
 
+/// The plane that a control has active when a program starts.
+#[derive(Debug, Clone, Copy, Default, Deserialize, PartialEq, Eq)]
+pub enum Plane {
+    #[default]
+    G17,
+    G18,
+    G19,
+}
+
 /// The modal state.
 #[derive(Debug, Clone)]
 pub struct Modal {
     pub motion: Option<Code>,
     pub plane: i64,
+    /// A block has selected the plane (until then, `plane` is the G17 of a mill).
+    pub plane_set: bool,
+    /// G99 is active: a canned cycle returns to the R point (until G98).
+    pub r_return: bool,
     pub absolute: bool,
     pub comp: bool,
     pub inverse_time: bool,
@@ -88,6 +103,8 @@ impl Default for Modal {
         Modal {
             motion: None,
             plane: 170,
+            plane_set: false,
+            r_return: false,
             absolute: true,
             comp: false,
             inverse_time: false,
@@ -148,6 +165,23 @@ impl Modal {
         block_motion(block).unwrap_or(self.motion)
     }
 
+    /// The code of the active plane; `start` is the control's plane until a block selects one.
+    pub fn active_plane(&self, start: Plane) -> Code {
+        match (self.plane_set, start) {
+            (true, _) => (G, self.plane),
+            (false, Plane::G17) => (G, 170),
+            (false, Plane::G18) => (G, 180),
+            (false, Plane::G19) => (G, 190),
+        }
+    }
+
+    /// The cycle of `cycles` that is active with G99 after this block, when the block writes
+    /// the cycle or G99 (a later hole of the same cycle is not a new finding).
+    pub fn cycle_with_r_return(&self, block: &Block, cycles: &[Code]) -> Option<Code> {
+        let cycle = self.motion.filter(|m| cycles.contains(m))?;
+        (self.r_return && (block.has_code(cycle) || block.has_code((G, 990)))).then_some(cycle)
+    }
+
     /// The block has a code that stops it from being a normal move.
     fn special(block: &Block) -> Option<i64> {
         block
@@ -164,7 +198,8 @@ impl Modal {
         let motion = self.effective_motion(block);
         for (_, n) in block.codes(G) {
             match n {
-                170 | 180 | 190 => self.plane = n,
+                170 | 180 | 190 => (self.plane, self.plane_set) = (n, true),
+                980 | 990 => self.r_return = n == 990,
                 900 => self.absolute = true,
                 910 => self.absolute = false,
                 400 => self.comp = false,

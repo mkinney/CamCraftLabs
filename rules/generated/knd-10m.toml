@@ -125,6 +125,7 @@ suggest = [{ fix = "Cancel compensation with G40 before the block, and start it 
 id = "KND-10M-06"
 kind = "forbidden_while"
 codes = ["G17", "G18", "G19"]
+plane_change = true
 state = "cutter_comp"
 fact = "Check of the spec, from verified ncfacts claims (knd-10m p.62): cutter-comp conflicts_with: changing G17/G18/G19 plane while compensation is active; G17 in_modal_group: 02; G18 in_modal_group: 02; G19 in_modal_group: 02."
 source = { doc = "KND-10M-C06B-T00N-0004", page = 62 }
@@ -156,16 +157,18 @@ suggest = [{ fix = "Cancel the cycle with G80 before the return.", trade_off = "
 
 [[rule]]
 id = "KND-10M-08"
-kind = "same_group"
-groups = [["G87", "G99"]]
-fact = "Check of the spec, from verified ncfacts claims (knd-10m p.47): G87 conflicts_with: G99."
+kind = "cycle_return_r"
+cycles = ["G87"]
+fact = "Check of the spec, from verified ncfacts claims (knd-10m p.47): G87 conflicts_with: G99; G98 modal: yes; G99 modal: yes."
 source = { doc = "KND-10M-C06B-T00N-0004", page = 47 }
 from_facts = [
   { subject = "G87", predicate = "conflicts_with", object = "G99", page = 47 },
+  { subject = "G98", predicate = "modal", object = "yes", page = 17 },
+  { subject = "G99", predicate = "modal", object = "yes", page = 17 },
 ]
 impact = "will_fail"
-why = "The back boring cycle G87 cannot return to the R point (G99): the R point is below the part, where the tool cannot go back up. Use G98 (return to the initial point)."
-suggest = [{ fix = "Write G98 instead of G99 with G87.", trade_off = "The tool returns to the initial level after each hole, which costs a little time." }]
+why = "The back boring cycle G87 cannot return to the R point (G99): the R point is below the part, where the tool cannot go back up. Use G98 (return to the initial point). G99 stays active until G98, so one in an earlier block counts too."
+suggest = [{ fix = "Write G98 in the G87 block.", trade_off = "The tool returns to the initial level after each hole, which costs a little time." }]
 
 [[rule]]
 id = "KND-10M-09"

@@ -147,8 +147,10 @@ no_safe_suggestion = "Only the programmer knows which program is meant, so no fi
 id = "MAZAK-EIA-ISO-LATHE-06"
 kind = "forbidden_while"
 codes = ["G17", "G18", "G19", "G30.1", "G31", "G74", "G75", "G76", "G83", "G84", "G85", "G87", "G88", "G89"]
+plane_change = true
+start_plane = "G18"
 state = "cutter_comp"
-fact = "Check of the spec, from verified ncfacts claims (mazak-eia-iso-lathe p.143): tool-nose-radius-comp conflicts_with: plane change (G17/G18/G19), G31, G74-G76, G81-G89; G30.1 conflicts_with: active tool offset and tool nose radius compensation; G17 in_modal_group: 02; G18 in_modal_group: 02; G19 in_modal_group: 02; G31 in_modal_group: 00; G74 in_modal_group: 09; G75 in_modal_group: 09; G76 in_modal_group: 09; G83 in_modal_group: 09; G84 in_modal_group: 09; G85 in_modal_group: 09; G87 in_modal_group: 09; G88 in_modal_group: 09; G89 in_modal_group: 09."
+fact = "Check of the spec, from verified ncfacts claims (mazak-eia-iso-lathe p.143): tool-nose-radius-comp conflicts_with: plane change (G17/G18/G19), G31, G74-G76, G81-G89; G30.1 conflicts_with: active tool offset and tool nose radius compensation; G17 in_modal_group: 02; G18 in_modal_group: 02; G19 in_modal_group: 02; G18 power_on_default: yes; G31 in_modal_group: 00; G74 in_modal_group: 09; G75 in_modal_group: 09; G76 in_modal_group: 09; G83 in_modal_group: 09; G84 in_modal_group: 09; G85 in_modal_group: 09; G87 in_modal_group: 09; G88 in_modal_group: 09; G89 in_modal_group: 09."
 source = { doc = "Mazak-C734PBT018E", page = 143 }
 from_facts = [
   { subject = "tool-nose-radius-comp", predicate = "conflicts_with", object = "plane change (G17/G18/G19), G31, G74-G76, G81-G89", page = 143 },
@@ -156,6 +158,7 @@ from_facts = [
   { subject = "G17", predicate = "in_modal_group", object = "02", page = 32 },
   { subject = "G18", predicate = "in_modal_group", object = "02", page = 32 },
   { subject = "G19", predicate = "in_modal_group", object = "02", page = 32 },
+  { subject = "G18", predicate = "power_on_default", object = "yes", page = 56 },
   { subject = "G31", predicate = "in_modal_group", object = "00", page = 32 },
   { subject = "G74", qualifier = "system-a", predicate = "in_modal_group", object = "09", page = 33 },
   { subject = "G75", qualifier = "system-a", predicate = "in_modal_group", object = "09", page = 33 },

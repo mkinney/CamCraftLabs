@@ -5,6 +5,7 @@ use serde::Deserialize;
 
 use crate::advice::{Advice, SuggestSpec};
 use crate::source::Source;
+use crate::state::Plane;
 use crate::token::{Code, Dialect, parse_code};
 
 /// A rule file: the rules of one control.
@@ -178,6 +179,19 @@ pub enum State {
     NotXyPlane,
 }
 
+impl State {
+    /// The state in a finding's message.
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            State::CannedCycle => "a canned cycle is active",
+            State::CutterComp => "cutter compensation is active",
+            State::ArcMotion => "in arc mode (G02/G03)",
+            State::InverseTime => "inverse time feed (G93) is active",
+            State::NotXyPlane => "the active plane is G18 or G19",
+        }
+    }
+}
+
 fn unbounded() -> f64 {
     f64::INFINITY
 }
@@ -244,7 +258,13 @@ pub enum Check {
         /// allowed: only a change of plane is forbidden.
         #[serde(default)]
         plane_change: bool,
+        /// For `plane_change`: the control's plane at program start (a lathe starts in G18).
+        #[serde(default)]
+        start_plane: Plane,
     },
+    /// These canned cycles must not run while G99 (return to the R point) is active, whichever
+    /// of the two comes first: G99 is modal until G98.
+    CycleReturnR { cycles: Vec<String> },
     /// Only these codes may be commanded, of every letter in `letters` (a control's G and M codes).
     AllowedCodes {
         letters: Vec<char>,
@@ -316,7 +336,9 @@ impl Check {
             | Check::AllowedCodes { codes, .. }
             | Check::OnlyGCode { codes }
             | Check::ProgramEnd { codes, .. } => vec![codes],
-            Check::AxisAfterCancel { exempt } => vec![exempt],
+            Check::AxisAfterCancel { exempt: list } | Check::CycleReturnR { cycles: list } => {
+                vec![list]
+            }
             Check::SameGroup { groups } => groups.iter().collect(),
             _ => Vec::new(),
         }
@@ -329,74 +351,5 @@ pub fn codes(list: &[String]) -> Vec<Code> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn reads_a_rule_file() {
-        let text = r#"
-control = "test"
-title = "Test"
-[[rule]]
-id = "T-1"
-kind = "requires_word"
-triggers = ["G01"]
-when = "motion"
-any_of = ["F"]
-scope = "modal"
-fact = "Linear feed moves need a feed rate."
-source = { doc = "DOC-1", page = 9 }
-"#;
-        let set = RuleSet::from_toml(text).unwrap();
-        assert_eq!(set.rules.len(), 1);
-        assert_eq!(set.rules[0].severity, Severity::Error);
-        assert!(matches!(
-            set.rules[0].check,
-            Check::RequiresWord {
-                when: When::Motion,
-                scope: Scope::Modal,
-                ..
-            }
-        ));
-    }
-
-    #[test]
-    fn rejects_a_bad_code() {
-        let text = r#"
-control = "test"
-title = "Test"
-[[rule]]
-id = "T-1"
-kind = "forbidden_while"
-codes = ["Gxx"]
-state = "cutter_comp"
-fact = "x"
-source = { doc = "D", page = 1 }
-"#;
-        let err = RuleSet::from_toml(text).unwrap_err();
-        assert!(err.contains("T-1"), "{err}");
-    }
-
-    const BASE: &str = "control = \"test\"\ntitle = \"Test\"\n[[rule]]\nid = \"T-1\"\n\
-                        fact = \"x\"\nsource = { doc = \"D\", page = 1 }\n";
-
-    #[test]
-    fn rejects_a_misspelt_key() {
-        let good = "kind = \"requires_word\"\ntriggers = [\"G83\"]\nany_of = [\"Q\"]\n";
-        assert!(RuleSet::from_toml(&format!("{BASE}{good}nonzero = true\n")).is_ok());
-        for bad in [
-            // check keys, for a check with fields and for one without
-            format!("{good}non_zero = true\n"),
-            format!("{good}scop = \"modal\"\n"),
-            "kind = \"word_format\"\nwords = [\"X\"]\n".to_string(),
-            // common keys
-            format!("{good}severty = \"warning\"\n"),
-        ] {
-            let err = RuleSet::from_toml(&format!("{BASE}{bad}")).unwrap_err();
-            assert!(
-                err.contains("T-1") && err.contains("unknown field"),
-                "{bad}: {err}"
-            );
-        }
-    }
-}
+#[path = "rules_tests.rs"]
+mod tests;
