@@ -1,0 +1,123 @@
+# Spec for the generated rule file rules/generated/allen-bradley-9series.toml (CamCraftLabs#445).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "allen-bradley-9series"
+title = "Allen-Bradley 9/Series milling control (generated from ncfacts)"
+
+[docs]
+"Allen-Bradley 9/Series CNC Mill Operation and Programming Manual, Publication 8520-UM513A-EN-P" = "AB 8520-UM513A"
+
+# The modal groups of Table 10.E (p.300 to p.303). Group 00 is non-modal and is
+# left out. The claim of p.299 says the G codes of one modal group in a block
+# execute sequentially, left to right, so the block is taken and the rule is a
+# warning, as in wave 6.
+[[rule]]
+id = "ALLEN-BRADLEY-9SERIES-01"
+predicate = "in_modal_group"
+groups = [
+  "group 01", "group 02", "group 03", "group 04", "group 05", "group 06",
+  "group 07", "group 08", "group 09", "group 10", "group 11", "group 12",
+  "group 13", "group 14", "group 15", "group 16", "group 19", "group 20",
+  "group 21", "group 22", "group 23", "group 24",
+]
+page = 300
+severity = "warning"
+why = "Two G codes of one modal group in a block contradict each other (for example G90 and G91, or G41 and G42). The control runs the codes of a group sequentially, left to right: each one acts on the words to its right, and the last one stays active after the block, so the block may not do what it looks like."
+clean = "G17 G90 G21 G54\nG00 X1. Y1.\nG01 X2. F100.\nM30\n"
+fault = "G17 G18\nG00 X1.\n"
+
+[[rule]]
+id = "ALLEN-BRADLEY-9SERIES-02"
+predicate = "requires_word"
+subjects = ["G65", "G66", "G66.1"]
+page = 746
+why = "A macro call names the program to call in a P word; without it there is nothing to call."
+clean = "G65 P1000\nG66.1 P2000\n"
+fault = "G65\n"
+
+[[rule]]
+id = "ALLEN-BRADLEY-9SERIES-03"
+predicate = "requires_word"
+subjects = ["M98"]
+page = 287
+why = "A subprogram call M98 names the subprogram in a P word."
+clean = "M98 P2000\n"
+fault = "M98\n"
+
+[[rule]]
+id = "ALLEN-BRADLEY-9SERIES-04"
+predicate = "requires_word"
+subjects = ["M96"]
+page = 760
+why = "An interrupt program call M96 names the interrupt program in a P word."
+clean = "M96 P12345\n"
+fault = "M96\n"
+
+[[rule]]
+id = "ALLEN-BRADLEY-9SERIES-05"
+predicate = "requires_word"
+subjects = ["G74.1", "G84.1"]
+page = 645
+why = "The thread lead F word is mandatory in a solid-tapping cycle block."
+clean = "G74.1 Z-5. F0.5\n"
+fault = "G74.1 Z-5.\n"
+
+# Offset-table writes must not run while cutter compensation is on.
+[[rule]]
+id = "ALLEN-BRADLEY-9SERIES-06"
+predicate = "claims"
+page = 502
+claims = [
+  { subject = "G10", qualifier = "offset table", predicate = "conflicts_with", object = "cutter compensation", page = 502 },
+  { subject = "G10.1", predicate = "conflicts_with", object = "cutter compensation", page = 498 },
+]
+check = { kind = "forbidden_while", codes = ["G10", "G10.1"], state = "cutter_comp" }
+why = "G10 offset-table and G10.1 random-tool blocks must not run while cutter compensation is active; cancel it with G40 first."
+clean = "G10 L2 P1 X1. Y1.\n"
+fault = "G41 D1\nG1 X1.\nG10 L2 P1 X1.\n"
+
+# A G04 dwell block holds one dwell word only (p.412): two rules cover the three
+# pairs, because the check takes one word of each of two lists.
+[[rule]]
+id = "ALLEN-BRADLEY-9SERIES-07"
+predicate = "claims"
+page = 412
+claims = [
+  { subject = "G04", qualifier = "revolutions", predicate = "conflicts_with", object = "multiple dwell words P, X, U in same block", page = 412 },
+  { subject = "G04", qualifier = "seconds", predicate = "conflicts_with", object = "multiple dwell words P, X, U in same block", page = 412 },
+]
+check = { kind = "words_together", triggers = ["G04"], first = ["P"], second = ["X", "U"] }
+why = "Only one of the dwell words P, X or U may appear in a G04 block."
+clean = "G04 P1.5\n"
+fault = "G04 P1.5 X1.\n"
+
+[[rule]]
+id = "ALLEN-BRADLEY-9SERIES-08"
+predicate = "claims"
+page = 412
+claims = [
+  { subject = "G04", qualifier = "revolutions", predicate = "conflicts_with", object = "multiple dwell words P, X, U in same block", page = 412 },
+  { subject = "G04", qualifier = "seconds", predicate = "conflicts_with", object = "multiple dwell words P, X, U in same block", page = 412 },
+]
+check = { kind = "words_together", triggers = ["G04"], first = ["X"], second = ["U"] }
+why = "Only one of the dwell words P, X or U may appear in a G04 block."
+clean = "G04 P2.\n"
+fault = "G04 X1. U1.\n"
+
+# The zone codes are programmed alone (p.345); G22 with another G code gives
+# 'UNUSABLE WORDS IN ZONE BLOCK' (p.344).
+[[rule]]
+id = "ALLEN-BRADLEY-9SERIES-09"
+predicate = "claims"
+page = 345
+claims = [
+  { subject = "G22.1", predicate = "same_block", object = "must be programmed alone without other commands", page = 345 },
+  { subject = "G23", predicate = "same_block", object = "must be programmed alone without other commands", page = 345 },
+  { subject = "G23.1", predicate = "same_block", object = "must be programmed alone without other commands", page = 345 },
+  { subject = "G22", predicate = "conflicts_with", object = "non-zone G-codes in same block", page = 344 },
+]
+check = { kind = "only_g_code", codes = ["G22", "G22.1", "G23", "G23.1"] }
+why = "A zone block holds one of the zone codes G22, G22.1, G23 or G23.1 and no other G code."
+clean = "G22\nG22.1\n"
+fault = "G22 G90\n"
