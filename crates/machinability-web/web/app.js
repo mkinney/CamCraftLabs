@@ -9,10 +9,11 @@ import { cleanItem } from "./clean.js";
 import { drawEnvelope } from "./envelope.js";
 import { showFileName } from "./file-name.js";
 import { notChecked } from "./files.js";
-import { intentNote, pageSettings, readIntent } from "./intent.js";
+import { applyIntent } from "./intent.js";
 import { load } from "./glue.js";
-import { createLinkBox, fetchPart, pageAddress, sharedLink } from "./link.js";
-import { directionsValue } from "./directions.js";
+import { createLinkFlow } from "./link.js";
+import { readOptions } from "./options.js";
+import { createDropzone } from "./dropzone.js";
 import { createFindings } from "./findings.js";
 import { doneCard, outcomeBox, reveal, showBusy, showRefusal } from "./fixcard.js";
 import { FIX_RULE, doneText, hasFixFinding, refusal } from "./fixtext.js";
@@ -50,36 +51,6 @@ function el(tag, className, text) {
   if (className) e.className = className;
   if (text !== undefined && text !== null) e.textContent = text;
   return e;
-}
-
-// "80, 50, 40" -> [80, 50, 40]; empty -> undefined; anything else -> an error.
-function triple(id, what) {
-  const t = $(id).value.trim();
-  if (!t) return undefined;
-  const n = t.split(/[,\s]+/).filter(Boolean).map(Number);
-  if (n.length !== 3 || n.some((x) => !Number.isFinite(x))) throw new Error(`${what}: give three numbers X, Y, Z in mm`);
-  return n;
-}
-
-// The --directions value of the CLI: 4-axis adds the rotary axis and the re-clamp of its ends.
-const directions = () => directionsValue($("directions").value, $("rotary").value, $("reclamp").checked);
-
-function options() {
-  const o = { directions: directions(), tool_min_radius: Number($("radius").value), material: $("material").value, coolant: $("coolant").value, finish: $("finish").value };
-  const threads = $("threads").value.split("\n").map((x) => x.trim()).filter(Boolean);
-  if (threads.length) o.threads = threads;
-  const stock = triple("stock", "Stock size");
-  const travel = triple("travel", "Machine travel");
-  if (stock) o.stock = stock;
-  if (travel) o.travel = travel;
-  for (const [id, key, what] of [["workholding", "workholding_height", "Vise or fixture height"], ["tool-length", "tool_length", "Tool length"]]) {
-    const t = $(id).value.trim();
-    if (!t) continue;
-    const x = Number(t);
-    if (!Number.isFinite(x)) throw new Error(`${what}: give a number in mm`);
-    o[key] = x;
-  }
-  return o;
 }
 
 // The "Apply fix" buttons of a card (CamCraftLabs#264), for the one rule that has a fix. `card` is
@@ -174,7 +145,7 @@ async function run() {
   const status = $("status");
   let opts;
   try {
-    opts = options();
+    opts = readOptions($);
   } catch (e) {
     status.textContent = e.message;
     return;
@@ -240,6 +211,8 @@ async function applyFix(pick, from = null) {
   const o = r.outcome;
   const name = file.name.replace(/(-fixed)?\.(step|stp)$/i, "") + "-fixed.step";
   setFile({ name, bytes: new TextEncoder().encode(r.step) });
+  // The page goes on with the changed part: the address must not open the part before it.
+  flow.showAddress(null);
   if (download) URL.revokeObjectURL(download);
   download = URL.createObjectURL(new Blob([current.bytes], { type: "application/step" }));
   const link = $("fix-download");
@@ -278,58 +251,19 @@ function drop(message) {
   $("status").textContent = message;
 }
 
-// The machining intent a dropped design keeps (CamCraftLabs#396, intent.js) goes into the settings,
-// and the status says so after the plugin pointer. A design without one leaves the settings as
-// they were and the pointer alone. Only the fields the intent sets change. A material or finish
-// this page does not list stays as it was.
-async function takeIntent(file, pointer, mine) {
-  const r = await readIntent(new Uint8Array(await file.arrayBuffer()));
-  if (mine !== picks) return; // a newer file came while this one was read
-  if (!r.intent) {
-    if (r.error) $("status").textContent = `${pointer} Its machining intent does not read (${r.error}); the settings are as they were.`;
-    return;
-  }
-  const s = pageSettings(r.intent);
-  if (s.directions !== undefined) {
-    $("directions").value = s.directions;
-    showRotary();
-  }
-  if (s.rotary !== undefined) $("rotary").value = s.rotary;
-  if (s.reclamp !== undefined) $("reclamp").checked = s.reclamp;
-  if (s.material !== undefined) {
-    $("material-find").value = "";
-    $("material-find").dispatchEvent(new Event("input"));
-  }
-  const kept = [];
-  for (const [id, value] of [["material", s.material], ["finish", s.finish]]) {
-    if (value === undefined) continue;
-    const before = $(id).value;
-    $(id).value = value;
-    if ($(id).value !== value) {
-      $(id).value = before;
-      kept.push(`this page has no ${id} "${value}", so it stays as it was`);
-    }
-  }
-  if (s.radius !== undefined) $("radius").value = s.radius;
-  if (s.stock !== undefined) $("stock").value = s.stock;
-  const name = $("material").value === s.material ? $("material").selectedOptions[0].textContent.replace(/ \(default\)$/, "") : s.material;
-  const note = kept.length ? ` (${kept.join("; ")})` : "";
-  $("status").textContent = `${pointer} ${intentNote(r.intent, name)}${note}`;
-}
-
 // A new file replaces the last one and is checked at once. Any other file gets a message
 // (files.js) before it is read: a SolidCraft design the pointer to the plugin, a file over the size
 // limit that limit (CamCraftLabs#379), anything else which files to use.
 let picks = 0;
 async function useFile(file, how, link = null) {
   const mine = ++picks;
-  showAddress(link);
+  flow.showAddress(link);
   const message = notChecked(file, how);
   if (message) {
     // A file that is not checked clears the last result; "not a file" leaves it.
     if (file) drop(message.text);
     else $("status").textContent = message.text;
-    if (message.design) await takeIntent(file, message.text, mine);
+    if (message.design) await applyIntent(file, message.text, { get: $, stale: () => mine !== picks, showRotary });
     return;
   }
   const bytes = new Uint8Array(await file.arrayBuffer());
@@ -339,20 +273,18 @@ async function useFile(file, how, link = null) {
   await run();
 }
 
-// The page's address names the linked part being checked (?url=<link>), so that it can be shared; any
-// other file takes the link out of it again.
-const showAddress = (link) => history.replaceState(null, "", pageAddress(location.pathname, link));
-
-// A part from a link (CamCraftLabs#429), then the same as a dropped file. A newer file or link wins.
-async function useLink(link) {
-  const mine = ++picks;
-  drop(`Getting the file from ${link}...`);
-  const r = await fetchPart(link, notChecked);
-  if (mine !== picks) return;
-  if (r.error) $("status").textContent = r.error;
-  else await useFile(r.file, "Link to", link);
-}
-const linkBox = createLinkBox({ input: $("link"), button: $("link-open") }, useLink);
+// The link wiring (CamCraftLabs#429, link.js): the address that names the linked part, the box, and
+// a part from a link checked as if dropped. A newer file or link wins.
+const flow = createLinkFlow({ input: $("link"), button: $("link-open") }, {
+  pick: () => ++picks,
+  fresh: (mine) => mine === picks,
+  useFile,
+  clear: drop,
+  say: (text) => {
+    $("status").textContent = text;
+  },
+  check: notChecked,
+});
 
 async function start() {
   try {
@@ -388,12 +320,8 @@ async function start() {
     $("status").textContent = `The reader did not load: ${e.message}`;
     return;
   }
-  linkBox.ready();
-  const link = sharedLink(location.search);
-  if (link) {
-    $("link").value = link;
-    await useLink(link);
-  }
+  flow.ready();
+  await flow.openShared();
 }
 
 $("file").addEventListener("change", (e) => {
@@ -412,47 +340,16 @@ showRotary();
 // Type-to-search in the grouped material list (CamCraftLabs#289).
 createMaterialFind({ find: $("material-find"), select: $("material"), info: $("material-info") });
 
-// Drag and drop on the whole page (CamCraftLabs#260). The window takes every drag that carries
-// files, so a file dropped anywhere is checked and the browser does not open it. "dragenter" and
-// "dragleave" also fire for each child element under the pointer, so a count says when the drag
-// has left the page.
-const hasFiles = (e) => [...(e.dataTransfer?.types ?? [])].includes("Files");
-let depth = 0;
-function dragging(on) {
-  document.body.classList.toggle("dragging", on);
-  $("drop").classList.toggle("over", on);
-  if (!on) depth = 0;
-}
-window.addEventListener("dragenter", (e) => {
-  if (!hasFiles(e)) return;
-  e.preventDefault();
-  depth += 1;
-  dragging(true);
-});
-window.addEventListener("dragover", (e) => {
-  if (!hasFiles(e)) return;
-  e.preventDefault();
-  e.dataTransfer.dropEffect = "copy";
-  dragging(true);
-});
-window.addEventListener("dragleave", (e) => {
-  if (!hasFiles(e)) return;
-  depth -= 1;
-  if (depth <= 0) dragging(false);
-});
-window.addEventListener("drop", (e) => {
-  if (!hasFiles(e)) return;
-  e.preventDefault();
-  dragging(false);
-  useFile(e.dataTransfer.files[0], "Drop");
-});
+// Drag and drop on the whole page (CamCraftLabs#260, dropzone.js): a file dropped anywhere is
+// checked and the browser does not open it.
+createDropzone($("drop"), (file) => useFile(file, "Drop"));
 
 // The example buttons: the T-slot test part, and the demo part of CamCraftLabs#267 (every kind of
 // finding in one part). Both are STEP files of the build (the page reads STEP only, #330); each
 // fetch names its file, so the page scan of test.mjs sees every request.
 async function loadExample(name, response) {
   const mine = ++picks;
-  showAddress(null);
+  flow.showAddress(null);
   const bytes = new Uint8Array(await (await response).arrayBuffer());
   if (mine !== picks) return;
   setFile({ name, bytes });

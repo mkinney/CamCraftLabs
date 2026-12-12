@@ -177,6 +177,35 @@ fn after_g40_the_tool_is_beside_the_path_until_its_axes_are_given() {
 }
 
 #[test]
+fn a_cycle_before_the_first_move_is_named_as_that() {
+    let reasons = |body: &str| check(body, Some(START)).not_simulated.join("\n");
+    let cycle = "G43 H1 G81 X0 Y0 Z0.4 R0.6\n";
+    let first = reasons(&format!("{cycle}G0 X1 Y1 Z1\n"));
+    assert!(first.contains("a canned cycle starts where"), "{first}");
+    assert!(!first.contains("G28/G30"), "{first}");
+    // An axis that was lost before the cycle keeps its own reason.
+    let lost = reasons(&format!("{CLEAR}G28\n{cycle}"));
+    assert!(lost.contains("G28/G30"), "{lost}");
+    assert!(!lost.contains("a canned cycle starts where"), "{lost}");
+    // From its own work coordinates the cycle is placed and clear.
+    assert_eq!(reasons(&format!("{CLEAR}{cycle}")), "");
+}
+
+#[test]
+fn a_program_with_no_move_is_never_clear() {
+    // The start puts the tool in the table, and nothing in the program would show it.
+    for start in [START, "7,-3.75,-10.5"] {
+        let col = check("", Some(start));
+        assert!(!col.checked());
+        let line = report::collision_line(&col);
+        assert_eq!(
+            line,
+            "not simulated: the program has no move, so nothing was checked"
+        );
+    }
+}
+
+#[test]
 fn nothing_is_claimed_when_no_point_was_checked() {
     // Z has no known place, so neither the way nor the end point can be checked.
     let col = check("G0 X0 Y0\n", None);
