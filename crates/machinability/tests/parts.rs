@@ -119,9 +119,14 @@ fn the_loft_overhang_undercut_is_the_block_top_under_the_overhang() {
         let what = a.report.findings[0].what.clone();
         (ids, what)
     };
+    // Its lofted walls are finished in 3D with either tool (CamCraftLabs#335).
     for r in [3.0, 1.0] {
         let (ids, what) = share(r);
-        assert_eq!(ids, ["MACH-UNDERCUT", "MACH-SETUPS"], "tool radius {r}");
+        assert_eq!(
+            ids,
+            ["MACH-UNDERCUT", "MACH-SETUPS", "MACH-FREEFORM-FINISH"],
+            "tool radius {r}"
+        );
         assert!(what.contains("plane face 0 "), "{what}");
     }
 }

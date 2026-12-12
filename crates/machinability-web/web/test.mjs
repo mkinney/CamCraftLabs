@@ -270,7 +270,9 @@ test("the smallest tool radius defaults to 3 mm and lists common tools", async (
   assert.ok(!old.analysis.report.findings.some((f) => f.rule_id === "MACH-SMALL-FEATURE"));
 });
 
-test("a part with no findings gets the CLI's plain summary, linked to the notes", async () => {
+// The analysis's summary stays the CLI's text; the page shows it as the one-line headline and the
+// closed list of checks of CamCraftLabs#337 (clean.js, clean.test.mjs).
+test("a part with no findings gets the CLI's plain summary and its list of checks", async () => {
   const r = await reader.analyze("clean.step", await readFile(join(parts, "clean.step")));
   assert.equal(r.analysis.report.findings.length, 0);
   // The checks are listed in rule-id order (Rules.rules is a BTreeMap), so only the start of
@@ -288,8 +290,9 @@ test("a part with no findings gets the CLI's plain summary, linked to the notes"
   for (const js of ["app.js", "findings.js"]) {
     assert.doesNotMatch(await readFile(join(dir, js), "utf8"), /No findings\./, `${js} has the old text`);
   }
-  assert.match(app, /link\.href = "#notes"/);
-  assert.match(app, /list\.show\(a\.report\.findings, a\.marks, r\.cards \?\? \[\], noFindings\(a\.summary\)\)/);
+  const clean = await readFile(join(dir, "clean.js"), "utf8");
+  assert.match(clean, /link\.href = "#notes"/);
+  assert.match(app, /list\.show\(a\.report\.findings, a\.marks, r\.cards \?\? \[\], cleanItem\(document, a\.checks \?\? \[\]\)\)/);
 });
 
 // CamCraftLabs#269: every finding has a card with a close-up of the part, the sketch of its rule

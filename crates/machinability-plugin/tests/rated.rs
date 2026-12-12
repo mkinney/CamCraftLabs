@@ -2,70 +2,88 @@
 //! makes a rating stale; a change of a body's volume, area or bounding box does. The same entries run
 //! through SolidCraft headless in CI (sequence-tests/*.json).
 
+use machinability_plugin::listen::{self, Listen};
 use machinability_plugin::rated::{self, RATED, STALE};
 use serde_json::{Value, json};
 
 /// An `inspect.measure` reply of one body, as SolidCraft 0.60.2 gives it.
-fn measure(volume: f64) -> Value {
-    json!({"bodies": [{"name": "Plate", "volume_mm3": volume, "area_mm2": 22140.0,
-        "bbox": {"min": [-60.0, -40.0, 0.0], "max": [60.0, 40.0, 4.0]}}],
+fn measure(volume: f64) -> String {
+    json!({"body_count": 1, "bodies": [{"name": "Plate", "closed": true, "volume_mm3": volume,
+        "area_mm2": 22140.0, "center_of_mass": [0.0, 0.0, 2.0],
+        "bbox": {"min": [-60.0, -40.0, 0.0], "max": [60.0, 40.0, 4.0]},
+        "faces": 6, "face_types": {"plane": 6}, "notes": [], "material": null}],
         "total": {"volume_mm3": volume}})
+    .to_string()
+}
+
+fn shape(volume: f64) -> Option<String> {
+    rated::fingerprint(&measure(volume))
 }
 
 fn token(n: u32) -> Value {
     json!({"document_id": "d", "revision": format!("r:{n}")})
 }
 
+/// The listener's record of design `d` shown with the rating `record`.
+fn shown_d(record: Value) -> Listen {
+    let all = rated::with_rating(None, &token(0), record);
+    listen::record(Some(&all), Some("d"))
+}
+
 #[test]
 fn the_shape_is_each_body_rounded_so_the_same_design_gives_the_same_shape() {
-    let a = rated::shape(&measure(34944.0)).unwrap();
-    assert_eq!(a, rated::shape(&measure(34944.00000001)).unwrap());
-    assert_ne!(a, rated::shape(&measure(34945.450708)).unwrap());
-    assert_eq!(a[0]["name"], "Plate");
-    assert_eq!(a[0]["volume"], "34944.0000");
-    assert_eq!(a[0]["max"], json!(["60.0000", "40.0000", "4.0000"]));
-    assert_eq!(rated::shape(&json!({"error": "no design"})), None);
+    let a = shape(34944.0).unwrap();
+    assert_eq!(Some(&a), shape(34944.00000001).as_ref());
+    assert_ne!(Some(&a), shape(34945.450708).as_ref());
+    assert_eq!(
+        a,
+        "\"Plate\":349440000,221400000,-600000,-400000,0,600000,400000,40000,;"
+    );
+    assert_eq!(rated::fingerprint(r#"{"error": "no design"}"#), None);
+    assert_eq!(rated::fingerprint("not json"), None);
+    // A body without numbers still has a fingerprint, which no measured body has.
+    let bare = rated::fingerprint(r#"{"bodies": [{"name": "Plate", "volume_mm3": null}]}"#);
+    assert_eq!(bare.as_deref(), Some("\"Plate\":-,-,;"));
 }
 
 #[test]
 fn a_rating_is_current_only_for_the_same_shape() {
-    let shape = rated::shape(&measure(34944.0));
-    let record = rated::record(&token(1), shape.clone(), RATED);
-    assert!(rated::is_current(&record, shape.as_ref()));
-    let fixed = rated::shape(&measure(34945.45));
-    assert!(!rated::is_current(&record, fixed.as_ref()));
+    let record = rated::record(&token(1), shape(34944.0), RATED);
+    assert!(rated::is_current(&record, shape(34944.0).as_deref()));
+    assert!(!rated::is_current(&record, shape(34945.45).as_deref()));
     assert!(!rated::is_current(&record, None), "an unmeasured design");
-    // A rating stored by plugin 0.1.0 (the token alone, or the after-fix marker) has no shape:
-    // press Rate again once.
-    assert!(!rated::is_current(&token(1), shape.as_ref()));
+    // A rating stored by plugin 0.1.0 (the token alone, or the after-fix marker) or by 0.2.0
+    // (its shape as a JSON tree) has no fingerprint: press Rate again once.
+    assert!(!rated::is_current(&token(1), shape(34944.0).as_deref()));
     let marker = json!({"after_fix": token(1), "status": "4 corner(s) rounded"});
-    assert!(!rated::is_current(&marker, shape.as_ref()));
+    assert!(!rated::is_current(&marker, shape(34944.0).as_deref()));
+    let old = json!({"token": token(1), "shape": [{"name": "Plate"}], "status": RATED});
+    assert!(!rated::is_current(&old, shape(34944.0).as_deref()));
 }
 
 /// The owner's report: Rate, click a row, the token moves on (the row click and the rating are
 /// edit calls), and the panel must not call the rating stale.
 #[test]
 fn a_new_token_with_the_same_shape_is_not_stale() {
-    let shape = rated::shape(&measure(34944.0));
-    let record = rated::record(&token(1), shape.clone(), RATED);
+    let state = shown_d(rated::record(&token(1), shape(34944.0), RATED));
     // Same token: fresh, and the shape is not even measured.
-    let (reply, text) = rated::freshness(&record, &token(1), || panic!("measured"));
+    let (reply, text) = listen::check(&state, &token(1), || panic!("measured"));
     assert_eq!(reply, json!({"rated": true, "stale": false}));
     assert_eq!(text, None);
     // New token, same shape (row click, rate, undo and redo): fresh, its own status back.
-    let (reply, text) = rated::freshness(&record, &token(2), || shape.clone());
+    let (reply, text) = listen::check(&state, &token(2), || shape(34944.0));
     assert_eq!(reply["stale"], false);
     assert_eq!(text.as_deref(), Some(RATED));
 }
 
 #[test]
 fn a_change_of_geometry_is_stale() {
-    let record = rated::record(&token(1), rated::shape(&measure(34944.0)), RATED);
-    let (reply, text) = rated::freshness(&record, &token(2), || rated::shape(&measure(34945.45)));
+    let state = shown_d(rated::record(&token(1), shape(34944.0), RATED));
+    let (reply, text) = listen::check(&state, &token(2), || shape(34945.45));
     assert_eq!(reply["stale"], true);
     assert_eq!(text.as_deref(), Some(STALE));
     // A design SolidCraft cannot measure is not taken for the rated one.
-    let (reply, _) = rated::freshness(&record, &token(2), || None);
+    let (reply, _) = listen::check(&state, &token(2), || None);
     assert_eq!(reply["stale"], true);
 }
 
@@ -74,18 +92,18 @@ fn a_change_of_geometry_is_stale() {
 /// status stays; an Undo goes back to the shape before, which is stale.
 #[test]
 fn after_a_fix_the_rating_is_the_fixed_design() {
-    let fixed = rated::shape(&measure(34945.45));
     let status =
         "1 corner(s) rounded with R1.3: 1 finding(s) gone, 72 left, 0 new. Undo takes it back.";
-    let record = rated::record(&Value::Null, fixed.clone(), status);
-    let (reply, text) = rated::freshness(&record, &token(3), || fixed.clone());
+    let fixed = rated::design_only(&token(2));
+    let state = shown_d(rated::record(&fixed, shape(34945.45), status));
+    let (reply, text) = listen::check(&state, &token(3), || shape(34945.45));
     assert_eq!(reply["stale"], false);
     assert_eq!(text.as_deref(), Some(status));
-    let (reply, text) = rated::freshness(&record, &token(4), || rated::shape(&measure(34944.0)));
+    let (reply, text) = listen::check(&state, &token(4), || shape(34944.0));
     assert_eq!(reply["stale"], true);
     assert_eq!(text.as_deref(), Some(STALE));
-    // A null token never matches a null stored token.
-    let (_, text) = rated::freshness(&record, &Value::Null, || fixed.clone());
+    // A null revision never matches a null stored revision.
+    let (_, text) = listen::check(&state, &fixed, || shape(34945.45));
     assert_eq!(text.as_deref(), Some(status));
 }
 
@@ -125,8 +143,8 @@ fn of(doc: &str, n: u32) -> Value {
 /// and the oldest designs are dropped beyond the limit.
 #[test]
 fn each_design_keeps_its_own_rating() {
-    let a_shape = rated::shape(&measure(34944.0));
-    let b_shape = rated::shape(&measure(1000.0));
+    let a_shape = shape(34944.0);
+    let b_shape = shape(1000.0);
     let all = rated::with_rating(
         None,
         &of("a", 1),
@@ -182,27 +200,36 @@ fn the_dropped_designs_are_named_for_their_panel_files() {
 /// a whole sentence; the panel's own design is checked as before.
 #[test]
 fn another_design_says_so_in_a_sentence() {
-    let shape = rated::shape(&measure(34944.0));
     let all = rated::with_rating(
         None,
         &of("a", 1),
-        rated::record(&of("a", 1), shape.clone(), RATED),
+        rated::record(&of("a", 1), shape(34944.0), RATED),
     );
-    let (reply, text) = rated::freshness_of(Some(&all), None, &of("new", 1), || None);
+    let none = listen::record(Some(&all), None);
+    let (reply, text) = listen::check(&none, &of("new", 1), || None);
     assert_eq!(reply, json!({"rated": false, "state": "not_rated"}));
     assert_eq!(text.as_deref(), Some(rated::NOT_RATED_YET));
-    let (reply, text) = rated::freshness_of(Some(&all), Some("a"), &of("b", 1), || None);
+    let a = listen::record(Some(&all), Some("a"));
+    let (reply, text) = listen::check(&a, &of("b", 1), || None);
     assert_eq!(reply, json!({"rated": false, "state": "other_design"}));
     assert_eq!(text.as_deref(), Some(rated::OTHER_DESIGN));
-    let (reply, text) = rated::freshness_of(Some(&all), Some("a"), &of("a", 1), || None);
+    // The panel shows b while a has a rating of its own: a says so.
+    let b = listen::record(Some(&all), Some("b"));
+    let (reply, _) = listen::check(&b, &of("a", 1), || None);
+    assert_eq!(reply, json!({"rated": true, "state": "other_design"}));
+    let (reply, text) = listen::check(&a, &of("a", 1), || None);
     assert_eq!(reply, json!({"rated": true, "stale": false}));
     assert_eq!(text, None);
-    let (reply, _) = rated::freshness_of(Some(&all), Some("a"), &of("a", 2), || shape.clone());
+    let (reply, _) = listen::check(&a, &of("a", 2), || shape(34944.0));
     assert_eq!(reply["stale"], false);
     // No design at all: nothing to say.
-    let (reply, text) = rated::freshness_of(Some(&all), Some("a"), &Value::Null, || None);
+    let (reply, text) = listen::check(&a, &Value::Null, || None);
     assert_eq!(reply, json!({"rated": false}));
     assert_eq!(text, None);
+    // Nothing stored yet (a first run, or a rating kept by 0.2.0): not rated.
+    let (reply, text) = listen::check(&Listen::default(), &of("a", 1), || None);
+    assert_eq!(reply, json!({"rated": false, "state": "not_rated"}));
+    assert_eq!(text.as_deref(), Some(rated::NOT_RATED_YET));
     for t in [rated::NOT_RATED_YET, rated::OTHER_DESIGN] {
         assert!(t.ends_with('.') && t.contains("press Rate again"), "{t}");
     }
@@ -214,12 +241,93 @@ fn another_design_says_so_in_a_sentence() {
 fn a_fix_rating_is_stored_by_design_only() {
     let t = rated::design_only(&of("a", 3));
     assert_eq!(t, json!({"document_id": "a", "revision": null}));
-    let fixed = rated::shape(&measure(34945.45));
+    let fixed = shape(34945.45);
     let all = rated::with_rating(None, &t, rated::record(&t, fixed.clone(), "Rounded."));
-    let (reply, text) = rated::freshness_of(Some(&all), Some("a"), &of("a", 4), || fixed.clone());
+    let state = listen::record(Some(&all), Some("a"));
+    let (reply, text) = listen::check(&state, &of("a", 4), || fixed.clone());
     assert_eq!(reply["stale"], false);
     assert_eq!(text.as_deref(), Some("Rounded."));
     // A null revision never counts as the same token.
-    let (_, text) = rated::freshness_of(Some(&all), Some("a"), &t, || None);
+    let (_, text) = listen::check(&state, &t, || None);
     assert_eq!(text.as_deref(), Some(STALE));
+}
+
+/// The listener's record holds only what it needs (CamCraftLabs#384): the shown design, the
+/// designs that have a rating (a failed one, stored as null, is none) and the shown rating's
+/// revision, fingerprint and status; it reads back from its JSON text.
+#[test]
+fn the_listener_record_is_small_and_reads_back() {
+    let mut all = Value::Null;
+    for i in 0..rated::KEEP_DESIGNS {
+        let t = of(&format!("design-{i:02}-0123456789abcdef"), 1);
+        all = rated::with_rating(Some(&all), &t, rated::record(&t, shape(34944.0), RATED));
+    }
+    let failed = of("design-07-0123456789abcdef", 2);
+    let all = rated::with_rating(Some(&all), &failed, Value::Null);
+    let shown = "design-03-0123456789abcdef";
+    let state = listen::record(Some(&all), Some(shown));
+    assert_eq!(state.shown.as_deref(), Some(shown));
+    assert_eq!(state.rated.len(), rated::KEEP_DESIGNS - 1);
+    assert!(
+        !state
+            .rated
+            .iter()
+            .any(|r| r == "design-07-0123456789abcdef")
+    );
+    let c = state.current.as_ref().expect("the shown design's rating");
+    assert_eq!(c.revision.as_deref(), Some("r:1"));
+    assert_eq!(c.fingerprint, shape(34944.0));
+    assert_eq!(c.status, RATED);
+    let text = serde_json::to_string(&state).expect("json");
+    assert_eq!(serde_json::from_str::<Listen>(&text).expect("read"), state);
+    // Small next to the ratings it is made of: the listener parses only this.
+    assert!(
+        text.len() * 2 < all.to_string().len(),
+        "{} bytes",
+        text.len()
+    );
+    // The shown design with a failed rating has none.
+    assert_eq!(
+        listen::record(Some(&all), Some("design-07-0123456789abcdef")).current,
+        None
+    );
+    assert_eq!(listen::record(None, None), Listen::default());
+}
+
+/// The stored record reads back as it was written; none is an empty record, and a record that
+/// does not read says why (the listener logs it) instead of passing as "not rated" in silence
+/// (review of CamCraftLabs#389).
+#[test]
+fn the_listener_record_reads_or_says_why() {
+    let t = of("a", 1);
+    let all = rated::with_rating(None, &t, rated::record(&t, shape(34944.0), RATED));
+    let state = listen::record(Some(&all), Some("a"));
+    let text = serde_json::to_string(&state).expect("json");
+    assert_eq!(listen::read(Some(&text)), Ok(state));
+    assert_eq!(listen::read(None), Ok(Listen::default()));
+    for bad in ["", "not json", r#"{"rated": 3}"#] {
+        let why = listen::read(Some(bad)).expect_err(bad);
+        assert!(!why.is_empty(), "{bad}");
+        let mut logged = Vec::new();
+        let state = listen::read_or_log(Some(bad), |l| logged.push(l.to_string()));
+        assert_eq!(state, Listen::default());
+        assert_eq!(logged.len(), 1, "{bad}");
+        assert!(
+            logged[0].contains("does not read") && logged[0].contains(&why),
+            "{logged:?}"
+        );
+    }
+    // A record that reads, or none, logs nothing.
+    let mut logged = 0;
+    assert_eq!(
+        listen::read_or_log(None, |_| logged += 1),
+        Listen::default()
+    );
+    assert_eq!(
+        listen::read_or_log(Some(&text), |_| logged += 1)
+            .shown
+            .as_deref(),
+        Some("a")
+    );
+    assert_eq!(logged, 0);
 }

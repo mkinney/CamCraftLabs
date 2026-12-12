@@ -12,6 +12,7 @@ use crate::card::{self, Card};
 use crate::groups::{self, Group};
 use crate::pictures;
 use crate::render::{View, colour, esc, hex, number_colour, svg};
+use crate::summary;
 use crate::table;
 use findings::{Finding, Severity};
 use std::fmt::Write;
@@ -111,31 +112,52 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
             .find(|g| g.rule_id == rule)
             .map(|g| format!("f{}", g.id + 1))
     }));
-    s.push_str("<h2>Pictures</h2><div class=\"pics\">\n");
-    for v in [View::Iso, View::IsoBack] {
-        s.push_str(&svg(brep, a, v));
-    }
-    s.push_str("</div>\n<p class=\"dim\">A numbered dot is a place of the problem below with that number; the marked faces are coloured by severity. The second picture is the other corner, for faces the first one hides.</p>\n");
     if a.report.findings.is_empty() {
-        // The summary ends "see the notes below": the note at the end of this page.
-        let _ = writeln!(s, "<h2>Findings</h2>\n<p>{}</p>", esc(&a.summary));
+        clean(&mut s, brep, a);
     } else {
+        s.push_str("<h2>Pictures</h2><div class=\"pics\">\n");
+        for v in [View::Iso, View::IsoBack] {
+            s.push_str(&svg(brep, a, v));
+        }
+        s.push_str("</div>\n<p class=\"dim\">A numbered dot is a place of the problem below with that number; the marked faces are coloured by severity. The second picture is the other corner, for faces the first one hides.</p>\n");
         // The problems and their places (CamCraftLabs#263).
         let _ = writeln!(s, "<h2>Findings: {}</h2>", esc(&a.problems));
-    }
-    s.push_str("<ol class=\"flist\">\n");
-    let cards = card::cards(brep, a);
-    for g in &a.groups {
-        let first = g.findings.first().copied();
-        if let (Some(f), Some(k)) = (
-            first.and_then(|i| a.report.findings.get(i)),
-            first.and_then(|i| cards.get(i)),
-        ) {
-            finding(&mut s, g, f, k, &a.report.findings);
+        s.push_str("<ol class=\"flist\">\n");
+        let cards = card::cards(brep, a);
+        for g in &a.groups {
+            let first = g.findings.first().copied();
+            if let (Some(f), Some(k)) = (
+                first.and_then(|i| a.report.findings.get(i)),
+                first.and_then(|i| cards.get(i)),
+            ) {
+                finding(&mut s, g, f, k, &a.report.findings);
+            }
         }
+        s.push_str("</ol>\n");
     }
-    s.push_str("</ol>\n<p class=\"dim\" id=\"notes\">Notes: screen by point probes on a mesh, not a proof. Limits are rules of thumb that are settings. What is not checked: docs/machinability.md, section Limits.</p></body></html>\n");
+    s.push_str("<p class=\"dim\" id=\"notes\">Notes: screen by point probes on a mesh, not a proof. Limits are rules of thumb that are settings. What is not checked: docs/machinability.md, section Limits.</p></body></html>\n");
     s
+}
+
+/// A report with no findings (CamCraftLabs#337, docs/decisions/337-clean-report.md): one plain
+/// picture of the part labelled "The part" (no dots, so no dot legend and no second corner), the
+/// one-line headline, the checks that ran in a closed list, one per line, and "Not checked" as a
+/// link to the notes at the end of the page.
+fn clean(s: &mut String, brep: &Brep, a: &Analysis) {
+    s.push_str("<h2>The part</h2><div class=\"pics\">\n");
+    s.push_str(&svg(brep, a, View::Iso));
+    let _ = write!(
+        s,
+        "</div>\n<h2>Findings</h2>\n<p class=\"clean\"><strong>{}</strong></p>\n<details class=\"checks\"><summary>{}</summary><ul>",
+        summary::NO_PROBLEMS,
+        esc(&summary::checks_label(a.checks.len()))
+    );
+    for c in &a.checks {
+        let _ = write!(s, "<li>{}</li>", esc(&groups::capital(c)));
+    }
+    s.push_str(
+        "</ul></details>\n<p>Not checked: see the <a href=\"#notes\">notes below</a>.</p>\n",
+    );
 }
 
 /// One finding card: the title, the two pictures, Where, Measured, Why it matters, the fixes,

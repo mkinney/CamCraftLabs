@@ -51,7 +51,10 @@ fn run(name: &str, text: &str, request: &str) -> Result<Value, String> {
     let targets = fix::targets(&before_brep, &before, &r.rule, &pick)?;
     let corners: Vec<_> = targets.iter().map(|t| t.at).collect();
     let stamp = r.stamp.as_deref().unwrap_or("1970-01-01T00:00:00");
-    let done = fillet::fillet(text, &before_brep, &corners, radius, stamp)?;
+    let done = match fillet::fillet(text, &before_brep, &corners, radius, stamp) {
+        Ok(done) => done,
+        Err(e) => return Ok(refused(&e, text, &before_brep, &corners, radius)),
+    };
     check_size(&done.brep)?;
     let after = machinability::analyze(name, &done.brep, &s)?;
     let outcome = fix::compare(&before, &after, &targets, radius);
@@ -62,6 +65,41 @@ fn run(name: &str, text: &str, request: &str) -> Result<Value, String> {
     out["step"] = Value::String(done.step);
     out["outcome"] = json!(outcome);
     Ok(out)
+}
+
+/// The step of the Corner radius field; an offered radius is a multiple of it.
+const RADIUS_STEP: f64 = 0.05;
+
+/// A refused fillet (CamCraftLabs#334). When the radius was too large for the walls, the answer
+/// names the radius tried (`radius_tried`) and the largest one that fits (`radius_fits`: the
+/// largest multiple of `RADIUS_STEP` under the limit, or null when none fits), so that the page
+/// can offer it in one click. Any other refusal is the reason alone.
+fn refused(
+    e: &str,
+    text: &str,
+    brep: &machinability::brep::Brep,
+    corners: &[machinability::geom::V],
+    radius: f64,
+) -> Value {
+    let Ok(limit) = fillet::largest_radius(text, brep, corners) else {
+        return json!({ "ok": false, "error": e });
+    };
+    if radius < limit {
+        return json!({ "ok": false, "error": e });
+    }
+    // Strictly under the limit: at the limit a wall edge would shrink to nothing.
+    let n = ((limit - 1e-6) / RADIUS_STEP).floor();
+    let fits = (n >= 1.0).then(|| (n * RADIUS_STEP * 100.0).round() / 100.0);
+    let next = match fits {
+        Some(r) => format!("the largest radius that fits these corners is R{r}"),
+        None => format!("no radius of {RADIUS_STEP} mm or more fits these corners"),
+    };
+    json!({
+        "ok": false,
+        "error": format!("{e}: R{} was tried; {next}", (radius * 100.0).round() / 100.0),
+        "radius_tried": radius,
+        "radius_fits": fits,
+    })
 }
 
 /// Applies the fix that `request` (JSON, see `Request`) asks for to the STEP text. The answer

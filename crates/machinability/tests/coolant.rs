@@ -90,6 +90,7 @@ fn the_materials_of_289_get_the_need_of_their_source() {
     for id in [
         "bronze-c932",
         "copper-c110",
+        "steel-a36",
         "tool-steel-o1",
         "tool-steel-a2",
     ] {

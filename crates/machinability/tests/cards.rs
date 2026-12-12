@@ -305,9 +305,12 @@ fn the_static_page_has_the_card_layout_on_every_part() {
                 "{name}: an address outside a link at {k}"
             );
         }
-        // The links of the score table (CamCraftLabs#282) stay in the page: `#f<card>`.
+        // The links of the score table (CamCraftLabs#282) stay in the page: `#f<card>`, and so
+        // does a clean page's "Not checked" link to its notes (CamCraftLabs#337).
         assert_eq!(
-            p.matches("<a href=").count() - p.matches("<a href=\"#f").count(),
+            p.matches("<a href=").count()
+                - p.matches("<a href=\"#f").count()
+                - p.matches("<a href=\"#notes\"").count(),
             p.matches(r#"target="_blank" rel="noopener">"#).count()
         );
     }

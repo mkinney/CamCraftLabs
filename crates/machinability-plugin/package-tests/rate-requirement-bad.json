@@ -1,0 +1,6 @@
+{
+  "entry": "rate",
+  "description": "CamCraftLabs#398: a requirement line that does not read is refused before anything is rated or stored.",
+  "params": {"requirement": "faces<9"},
+  "expect": {"error": "invalid_input", "message": "`faces` is not a term"}
+}

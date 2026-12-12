@@ -40,8 +40,9 @@ const USAGE: &str = "usage:
                         (\"770\" lists the Tormach 770s); --machine takes an id or words that match one machine
   machinability materials [WORDS..] [--format text|json]
                         the materials that --material takes, by group, each group from the easiest to
-                        the hardest to cut; WORDS filter them (\"crs\" finds cold-rolled 1018, \"delrin\" acetal)
-  machinability mcp          MCP server on stdin and stdout (tools analyze_part, render_findings, apply_fix,
+                        the hardest to cut; WORDS filter them (\"crs\" finds cold-rolled 1018, \"delrin\" acetal);
+                        no match is an error in text, and [] with exit 0 in json (for scripts)
+  machinability mcp         MCP server on stdin and stdout (tools analyze_part, render_findings, apply_fix,
                         list_machines, list_materials)";
 
 /// `machinability materials [WORDS..] [--format text|json]` (CamCraftLabs#289).

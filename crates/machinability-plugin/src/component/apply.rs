@@ -5,7 +5,7 @@
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, files, log, ui, user_storage};
 use super::{
-    bodies, draw, invalid, keep, load, memory, remember, run, say, shape, status, step_text,
+    bodies, draw, fingerprint, invalid, keep, load, memory, remember, run, say, status, step_text,
     stored, token,
 };
 use crate::options::{self, PANEL};
@@ -33,7 +33,7 @@ fn clicked(params: &Value, like: bool) -> Result<Option<Button>, PluginError> {
         .ok_or_else(|| invalid("row", "click a sharp corner in the panel's findings first"))?;
     let now = token()?;
     let rated = crate::rated::of_design(stored("ratings")?.as_ref(), &now).unwrap_or(Value::Null);
-    if !crate::rated::is_current(&rated, shape().as_ref()) {
+    if !crate::rated::is_current(&rated, fingerprint().as_deref()) {
         return Ok(None);
     }
     // A panel file that does not read refuses the fix with "press Rate again" (saved.rs): the row
@@ -179,8 +179,12 @@ pub(super) fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
         .iter()
         .map(|b| run("model.faces", &json!({ "body": b })).unwrap_or(Value::Null))
         .collect();
-    let rated = crate::rate_within(&after, &s, &bodies, &model_faces, Some(memory()))
+    let mut rated = crate::rate_within(&after, &s, &bodies, &model_faces, Some(memory()))
         .map_err(PluginError::Unsupported)?;
+    // The verdict of the design's requirement (CamCraftLabs#398) on the fixed design. Best
+    // effort: the fix is made, and a failed read must not take it back.
+    let requirement = super::requirement::current().unwrap_or_default();
+    crate::requirement::add(&mut rated, requirement.as_deref());
     let text = crate::fix::status(&outcome);
     let now = token()?;
     let saved = crate::list::Saved {

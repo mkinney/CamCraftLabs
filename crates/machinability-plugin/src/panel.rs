@@ -10,11 +10,18 @@ use machinability::Analysis;
 
 /// The most characters of one panel row: about what the side panel shows at its opening width.
 pub const WIDTH: usize = 44;
-/// The status rows at the top of the panel; a longer status ends with "..." and its whole text
-/// is in the run log.
+/// The rows of the score sentence, the first rows of the summary table (CamCraftLabs#384):
+/// SolidCraft 0.60.2 gives a table with more widgets under it only what they leave, about three
+/// rows, and scrolls the rest (`ui-egui` `panel_runtime/plugin.rs` `above`), so the score that
+/// came after the three status rows was hidden.
+pub const SCORE_ROWS: usize = 2;
+/// The first status row, under the score.
+pub const STATUS_ROW: usize = SCORE_ROWS;
+/// The status rows under the score; a longer status ends with "..." and its whole text is in
+/// the run log.
 pub const STATUS_ROWS: usize = 3;
-/// The first row of the rating under the status rows.
-pub const RATING_ROW: usize = STATUS_ROWS;
+/// The first row of the rest of the rating, under the status rows.
+pub const RATING_ROW: usize = STATUS_ROW + STATUS_ROWS;
 
 /// `text` broken into rows of at most `width` characters, at spaces where it can; a word longer
 /// than a row is cut.
@@ -70,16 +77,17 @@ fn row(bind: &str, id: &str, text: &str) -> Vec<(String, Cell)> {
     ]
 }
 
-/// The status rows at the top of the panel: what the last action did, or why it did nothing
+/// The status rows under the score: what the last action did, or why it did nothing
 /// (CamCraftLabs#309: SolidCraft's message box closes too fast). Always [`STATUS_ROWS`] rows, so
-/// a short status replaces every row of a longer one before it.
+/// a short status replaces every row of a longer one before it. With no rating drawn they are
+/// the first rows of the table.
 pub fn status(text: &str) -> Vec<(String, Cell)> {
     let mut lines = rows_of(text, STATUS_ROWS);
     lines.resize(STATUS_ROWS, String::new());
     lines
         .iter()
         .enumerate()
-        .flat_map(|(i, t)| row("summary", &i.to_string(), t))
+        .flat_map(|(i, t)| row("summary", &(STATUS_ROW + i).to_string(), t))
         .collect()
 }
 
@@ -120,13 +128,14 @@ pub fn mm(x: f64) -> String {
     t.strip_suffix(".0").map(String::from).unwrap_or(t)
 }
 
-/// The rating rows under the status (CamCraftLabs#309: the score summary in a few short rows
-/// above the findings): the score and verdict, the setups and material, the part.
+/// The rating rows (CamCraftLabs#309: the score summary in a few short rows above the
+/// findings): the score and verdict above the status, then the setups and material, the part.
 pub fn rating(a: &Analysis, bodies: &[String], faces: usize) -> Vec<(String, Cell)> {
-    rating_rows(&rating_lines(a, bodies, faces))
+    summary_rows(&rating_lines(a, bodies, faces))
 }
 
-/// The rows of [`rating`] as text, kept with the list so that a click draws them again.
+/// The lines of [`rating`], kept with the list so that a click draws them again: the score
+/// sentence whole, then the rows of the rest.
 pub fn rating_lines(a: &Analysis, bodies: &[String], faces: usize) -> Vec<String> {
     let s = a.bbox_size;
     let sentences = [
@@ -143,10 +152,38 @@ pub fn rating_lines(a: &Analysis, bodies: &[String], faces: usize) -> Vec<String
             mm(s[2])
         ),
     ];
-    sentences.iter().flat_map(|t| rows_of(t, 2)).collect()
+    let [score, rest @ ..] = sentences;
+    std::iter::once(score)
+        .chain(rest.iter().flat_map(|t| rows_of(t, 2)))
+        .collect()
 }
 
-/// The cells of the rating rows `lines`, under the status.
+/// The cells of the rating `lines` ([`rating_lines`]): the score sentence in the first rows, so
+/// it shows without scrolling (CamCraftLabs#384), and the rest under the status rows.
+pub fn summary_rows(lines: &[String]) -> Vec<(String, Cell)> {
+    let Some((score, rest)) = lines.split_first() else {
+        return Vec::new();
+    };
+    // A panel that 0.2.0 kept stored the score sentence already broken into rows (at most two,
+    // the last ending "..."), so its first line does not end the sentence. Join it again, or a
+    // click after the upgrade shows the second half under the status (review of
+    // CamCraftLabs#389). The whole sentence always ends with "." (`rating_lines`).
+    let (score, rest) = match rest.split_first() {
+        Some((second, after)) if score.starts_with("Score ") && !score.ends_with('.') => {
+            (format!("{score} {second}"), after)
+        }
+        _ => (score.clone(), rest),
+    };
+    let mut out: Vec<(String, Cell)> = rows_of(&score, SCORE_ROWS)
+        .into_iter()
+        .enumerate()
+        .flat_map(|(i, t)| row("summary", &i.to_string(), &t))
+        .collect();
+    out.extend(rating_rows(rest));
+    out
+}
+
+/// The cells of the summary rows `lines`, one each, under the status rows.
 pub fn rating_rows(lines: &[String]) -> Vec<(String, Cell)> {
     lines
         .iter()

@@ -53,7 +53,8 @@ fn a_part_with_no_findings_gets_a_plain_summary() {
     assert!(md.contains("section Limits"), "{md}");
     assert!(!md.contains("No findings"), "{md}");
     let page = cli(&["render", &data(CLEAN), "--page"]);
-    assert!(page.contains("<p>No problems found: all faces reachable in 1 setup (top)."));
+    // The page has the one-line headline of CamCraftLabs#337 (tests/clean_page.rs).
+    assert!(page.contains("<strong>No problems found.</strong>"));
     assert!(page.contains("id=\"notes\""));
     assert!(!page.contains("No findings."));
 

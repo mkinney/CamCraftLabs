@@ -19,6 +19,7 @@ pub mod edgegeo;
 pub mod edges;
 pub mod finish;
 pub mod fix;
+pub mod freeform;
 pub mod geom;
 pub mod groups;
 pub mod hold;

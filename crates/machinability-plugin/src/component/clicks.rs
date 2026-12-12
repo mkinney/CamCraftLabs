@@ -26,6 +26,11 @@ pub(super) fn show(params: &Value) -> Result<Value, PluginError> {
     if list::is_info_row(row) {
         return Ok(json!({ "selected": null, "info_row": row }));
     }
+    // The checks row of a clean rating names no faces either: it opens or closes the list of the
+    // checks that ran (CamCraftLabs#337), and leaves the row the fix buttons act on as it was.
+    if row == list::CHECKS_ROW {
+        return checks(row);
+    }
     let selected = match crate::select_params(row, &bodies()?) {
         Ok(args) => {
             let reply = run("select.set", &args)?;
@@ -65,6 +70,32 @@ pub(super) fn show(params: &Value) -> Result<Value, PluginError> {
         reply["status"] = json!(saved.status);
     }
     Ok(reply)
+}
+
+/// A click on the checks row of a clean rating: opens the checks (one row each) or closes them,
+/// and draws the panel again. The reply says whether the list is open.
+fn checks(row: &str) -> Result<Value, PluginError> {
+    let now = token()?;
+    let mut saved = match load(&now) {
+        Ok(Some(saved)) => saved,
+        found => {
+            let text = found
+                .err()
+                .unwrap_or_else(|| crate::rated::NOT_RATED_YET.to_string());
+            status(&text)?;
+            ui::show_panel(PANEL, true)?;
+            return Ok(json!({"selected": null, "status": text}));
+        }
+    };
+    saved.view = list::clicked(&saved.model, &saved.view, row);
+    keep(&now, &saved)?;
+    draw(&saved)?;
+    shown(&now)?;
+    Ok(json!({
+        "selected": null,
+        "open": saved.view.open,
+        "checks": saved.model.checks.len(),
+    }))
 }
 
 /// **Show all**: every rule's findings again, after a rule row was clicked.

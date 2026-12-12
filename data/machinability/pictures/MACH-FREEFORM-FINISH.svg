@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" width="240" height="150" role="img" aria-label="Sketch: a flat floor and a straight wall take one pass each; a freeform slope needs many small ball-end passes">
+<title>A flat floor and a straight wall take one pass each; a freeform slope needs many small ball-end passes</title>
+<rect width="240" height="150" fill="#ffffff"/>
+<path d="M10 140 V70 H50 V100 H100 V140 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M54 52 V98 H74 V52 Z" fill="#9cb8de" stroke="#2f4f7f"/>
+<text x="10" y="22" font-family="sans-serif" font-size="11" fill="#2f4f7f">floor, wall:</text>
+<text x="10" y="35" font-family="sans-serif" font-size="11" fill="#2f4f7f">one pass each</text>
+<path d="M128 140 V112 C150 110 165 96 178 76 C188 62 198 58 222 58 V140 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M128 112 C150 110 165 96 178 76 C188 62 198 58 222 58" fill="none" stroke="#d55e00" stroke-width="2"/>
+<circle cx="142" cy="104" r="5" fill="none" stroke="#2f4f7f"/>
+<circle cx="154" cy="99" r="5" fill="none" stroke="#2f4f7f"/>
+<circle cx="164" cy="91" r="5" fill="none" stroke="#2f4f7f"/>
+<circle cx="171" cy="81" r="5" fill="none" stroke="#2f4f7f"/>
+<circle cx="178" cy="71" r="5" fill="none" stroke="#2f4f7f"/>
+<circle cx="187" cy="62" r="5" fill="none" stroke="#2f4f7f"/>
+<circle cx="199" cy="55" r="5" fill="none" stroke="#2f4f7f"/>
+<circle cx="211" cy="53" r="5" fill="none" stroke="#2f4f7f"/>
+<text x="128" y="22" font-family="sans-serif" font-size="11" fill="#d55e00">freeform slope:</text>
+<text x="128" y="35" font-family="sans-serif" font-size="11" fill="#d55e00">many ball passes</text>
+</svg>

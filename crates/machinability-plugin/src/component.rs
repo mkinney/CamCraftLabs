@@ -1,10 +1,9 @@
 //! The glue to SolidCraft's plugin contract (wit/plugin.wit, world `machinability`): the
-//! entries `rate`, `show`, `show-all`, `settings`, `changed`, `log-save` and the Apply fix
-//! entries `fix`, `fix-row`, `fix-like` and `fix-all` (CamCraftLabs#264, #309), the hole and
-//! radius fixes `fix-finding` and `fix-<action>` (CamCraftLabs#312), and the panel's
-//! declarations. Only the WebAssembly build has it; everything it calls is tested natively in
-//! the other modules. The panel's declarations are in `component/panel.rs`, the Apply fix
-//! entries in `component/apply.rs` and `component/apply_more.rs`, the clicks in the list and the log in `component/clicks.rs`.
+//! entries `rate`, `show`, `show-all`, `settings`, `changed`, `log-save`, the Apply fix entries
+//! `fix`, `fix-row`, `fix-like`, `fix-all` (CamCraftLabs#264, #309), `fix-finding` and
+//! `fix-<action>` (CamCraftLabs#312), and the panel's declarations; wasm only, all it calls is
+//! tested natively. In `component/`: the panel (`panel.rs`), the fixes (`apply.rs`,
+//! `apply_more.rs`), list and log clicks (`clicks.rs`), the requirement (`requirement.rs`, #398).
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 wit_bindgen::generate!({ path: "wit", world: "machinability", generate_all });
@@ -45,23 +44,25 @@ fn token() -> Result<Value, PluginError> {
     Ok(serde_json::from_str(&design_state::get_token()?).unwrap_or(Value::Null))
 }
 
-/// The design's shape now (rated.rs), from the read-only `inspect.measure`; `None` when
-/// SolidCraft cannot measure it, which never counts as the rated shape.
-fn shape() -> Option<Value> {
-    run("inspect.measure", &json!({}))
+/// The fingerprint of the design's shape now (rated.rs), from the read-only `inspect.measure`;
+/// `None` when SolidCraft cannot measure it, which never counts as the rated shape. The reply
+/// is read as text, not as a JSON tree: the listener calls this on its small fuel budget
+/// (listen.rs).
+fn fingerprint() -> Option<String> {
+    commands::run("inspect.measure", "{}")
         .ok()
-        .and_then(|m| crate::rated::shape(&m))
+        .and_then(|m| crate::rated::fingerprint(&m))
 }
 
 /// Stores the rating the panel now shows as the rating of the design `token` names, with its
-/// shape (rated.rs; one rating per open design, CamCraftLabs#309).
+/// shape's fingerprint (rated.rs; one rating per open design, CamCraftLabs#309).
 fn remember(token: &Value, status: &str) -> Result<(), PluginError> {
-    store_rating(token, crate::rated::record(token, shape(), status))
+    store_rating(token, crate::rated::record(token, fingerprint(), status))
 }
 
 /// The panel of the design `token` names, as the work folder keeps it (list.rs): `Ok(None)` when
 /// the design has none (no file, or an emptied one), `Err` with a sentence for the status line
-/// when the file is there but cannot be read or does not read (saved.rs).
+/// when the file is there but does not read (saved.rs; other read errors fail the whole run).
 fn load(token: &Value) -> Result<Option<Saved>, String> {
     use crate::saved::{self, Read};
     let Some(id) = crate::rated::design_id(token) else {
@@ -97,8 +98,18 @@ fn store_rating(token: &Value, record: Value) -> Result<(), PluginError> {
     let before = stored("ratings")?;
     let all = crate::rated::with_rating(before.as_ref(), token, record);
     user_storage::set("ratings", &all.to_string())?;
+    let shown = stored("shown")?;
+    keep_listener(Some(&all), shown.as_ref().and_then(Value::as_str))?;
     forget_panels(before.as_ref(), &all);
     Ok(())
+}
+
+/// Stores the listener's small record next to the ratings and the shown design it is made of
+/// (listen.rs, CamCraftLabs#384); every call that stores either one calls this.
+fn keep_listener(ratings: Option<&Value>, shown: Option<&str>) -> Result<(), PluginError> {
+    let record = crate::listen::record(ratings, shown);
+    let text = serde_json::to_string(&record).map_err(|e| invalid("listener", e))?;
+    user_storage::set(crate::listen::KEY, &text)
 }
 
 /// Keeps the panel of the design `token` names in the work folder, for the next click.
@@ -220,6 +231,7 @@ fn rate(params: &Value) -> Result<Value, PluginError> {
         options::dialog_values(params)
     };
     let s = options::settings(&values).map_err(|e| invalid("params", e))?;
+    let requirement = requirement::for_rating(params)?; // CamCraftLabs#398, kept in the design
     if let Some(save) = options::settings_to_save(params) {
         user_storage::set("settings", &save.to_string())?;
     }
@@ -235,8 +247,7 @@ fn rate(params: &Value) -> Result<Value, PluginError> {
     run("file.export_step", &json!({ "path": path }))?;
     let text = step_text(files::read_file(crate::WORK_GRANT, crate::STEP_FILE)?);
     control::progress(0.2, "naming the faces");
-    // Naming is best effort: a body SolidCraft cannot list leaves its faces as `face <n>` and
-    // the rating stands; the log says why.
+    // Naming is best effort: a body SolidCraft cannot list keeps `face <n>`; the log says why.
     let model_faces: Vec<Value> = bodies
         .iter()
         .take(crate::MAX_NAMED_BODIES)
@@ -249,8 +260,9 @@ fn rate(params: &Value) -> Result<Value, PluginError> {
         })
         .collect();
     control::progress(0.3, "checking the part");
-    let rated = crate::rate_within(&text, &s, &bodies, &model_faces, Some(memory()))
+    let mut rated = crate::rate_within(&text, &s, &bodies, &model_faces, Some(memory()))
         .map_err(PluginError::Unsupported)?;
+    crate::requirement::add(&mut rated, requirement.as_deref());
     drop(text);
     let now = token()?;
     let saved = Saved {
@@ -266,8 +278,7 @@ fn rate(params: &Value) -> Result<Value, PluginError> {
     user_storage::remove("row")?;
     let mut reply = rated.reply;
     let used = usage();
-    // The memory line is for a bug report only: SolidCraft's Messages show it with the Log
-    // setting on (CamCraftLabs#309); the panel's Log tab has it on every run.
+    // For bug reports (CamCraftLabs#309): in SolidCraft's Messages with Debug; always in Log.
     if options::verbose(&values) {
         log::log(
             log::Level::Info,
@@ -284,7 +295,7 @@ fn say(level: log::Level, text: &str) {
 }
 
 fn settings() -> Result<Value, PluginError> {
-    let values = stored("settings")?.unwrap_or_else(|| json!({}));
+    let values = requirement::dialog(stored("settings")?.unwrap_or_else(|| json!({})))?;
     forms::open("rate", &values.to_string())?;
     Ok(json!({"opened": "rate"}))
 }
@@ -294,27 +305,32 @@ fn settings() -> Result<Value, PluginError> {
 /// a rating, an undo and redo) does not (rated.rs). Another open design shows its own rating,
 /// or says it has none (CamCraftLabs#309). A listener may not export or analyze (it is
 /// read-only, with a small budget), so it does not rate again by itself; `inspect.measure` is a
-/// read-only command.
+/// read-only command. It reads only its own small record (listen.rs, CamCraftLabs#384): the
+/// whole `ratings` would cost too much of its fixed fuel.
 fn changed(params: &Value) -> Result<Value, PluginError> {
     let now = match options::event_design(params) {
         Some(d) => d,
         None => token()?,
     };
-    let shown = stored("shown")?;
-    let shown = shown.as_ref().and_then(Value::as_str);
-    let (reply, text) = crate::rated::freshness_of(stored("ratings")?.as_ref(), shown, &now, shape);
+    let text = user_storage::get(crate::listen::KEY)?;
+    let state = crate::listen::read_or_log(text.as_deref(), |why| say(log::Level::Warn, why));
+    let (reply, text) = crate::listen::check(&state, &now, fingerprint);
     if let Some(text) = text {
         status(&text)?;
     }
     Ok(reply)
 }
 
-/// Notes which design the panel now shows, for the listener (rated.rs `freshness_of`).
+/// Notes which design the panel now shows, for the listener (listen.rs).
 fn shown(token: &Value) -> Result<(), PluginError> {
-    match crate::rated::design_id(token) {
-        Some(id) => user_storage::set("shown", &json!(id).to_string()),
-        None => user_storage::remove("shown").map(|_| ()),
+    let id = crate::rated::design_id(token);
+    match &id {
+        Some(id) => user_storage::set("shown", &json!(id).to_string())?,
+        None => {
+            user_storage::remove("shown")?;
+        }
     }
+    keep_listener(stored("ratings")?.as_ref(), id.as_deref())
 }
 
 /// The entries the run log records: the ones that rate or change the design.
@@ -376,6 +392,7 @@ mod apply;
 mod apply_more;
 mod clicks;
 mod panel;
+mod requirement;
 use apply::{FixFailed, FixFrom, fix};
 
 export!(Plugin);

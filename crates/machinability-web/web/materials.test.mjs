@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { filterGroups, keepValue, matches } from "./materials.js";
+import { filterGroups, infoText, keepValue, matches } from "./materials.js";
 
 const table = JSON.parse(readFileSync(new URL("../../../data/machinability/materials.json", import.meta.url), "utf8"));
 // The list as the page holds it: [{group, materials: [{id, name, also}]}].
@@ -17,6 +17,9 @@ test("the shop names find what people buy", () => {
     ["crs", "steel-1018"],
     ["cold rolled", "steel-1018"],
     ["cold-rolled", "steel-1018"],
+    ["a36", "steel-a36"],
+    ["hrs", "steel-a36"],
+    ["hot rolled", "steel-a36"],
     ["c93200", "bronze-c932"],
     ["delrin", "acetal"],
     ["pom", "acetal"],
@@ -47,6 +50,17 @@ test("a group with no match is left out, the others keep their order", () => {
     shown.map((g) => g.group),
     ["Steel", "Stainless"],
   );
+});
+
+test("the info line names the material that a search chose", () => {
+  const oak = filterGroups(groups, "oak");
+  const chosen = keepValue(oak, "aluminum-6061");
+  assert.equal(chosen, "hardwood");
+  assert.equal(infoText(oak, "oak", chosen), "1 material matches. Material: Hardwood (maple, oak).");
+  const steel = filterGroups(groups, "steel");
+  assert.match(infoText(steel, "steel", "steel-a36"), /^\d+ materials match\. Material: Hot-rolled steel A36\.$/);
+  assert.equal(infoText(filterGroups(groups, "unobtainium"), "unobtainium", "aluminum-6061"), "No material matches; the list shows all of them.");
+  assert.equal(infoText(groups, "  ", "aluminum-6061"), "");
 });
 
 test("the chosen material stays when it is shown, else the first match is taken", () => {

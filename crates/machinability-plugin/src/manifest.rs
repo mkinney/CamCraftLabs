@@ -18,8 +18,11 @@ pub const MIN_HOST_VERSION: &str = "0.60.2";
 /// `timeline.inspect`. None of these is in a command group (SolidCraft 0.60.2 `plugin.rs`
 /// `command_group`), so `file` stays the only group asked for. `view.fit` frames the faces a
 /// click in the panel selects (CamCraftLabs#309): SolidCraft applies a run's last `view.fit`
-/// after the run (its `docs/plugins.md`, "View commands").
-pub const COMMANDS: [&str; 11] = [
+/// after the run (its `docs/plugins.md`, "View commands"). `storage.get` and `storage.set` read
+/// and write the plugin's own data in the open design, the pass/fail requirement
+/// (CamCraftLabs#398, `storage@0.1`); they are in no command group either, and reach no other
+/// plugin's data.
+pub const COMMANDS: [&str; 13] = [
     "inspect.measure",
     "file.export_step",
     "model.faces",
@@ -31,7 +34,13 @@ pub const COMMANDS: [&str; 11] = [
     "inspect.face_kernel_info",
     "timeline.inspect",
     "timeline.edit",
+    "storage.get",
+    "storage.set",
 ];
+/// The format number of the plugin's data in a design (`runtime.data_format`, `storage@0.1`):
+/// the document `{"requirement": "<line>"}` (CamCraftLabs#398). A later change of its form
+/// raises it and converts older data on read (SolidCraft `docs/plugins.md`, "Formats").
+pub const DATA_FORMAT: u32 = 1;
 /// The summary of the install dialog and the plugin's card: what it does, what Fix does, and the
 /// privacy line on its own (CamCraftLabs#307). SolidCraft 0.60.2 takes at most 240 printable
 /// characters on one line (`craft-plugin` `validate`), so the sentences follow each other.
@@ -153,8 +162,15 @@ pub const FIX_BUTTONS: [(&str, &str); 3] = [
 /// The button of the Log tab.
 pub const LOG_BUTTONS: [(&str, &str); 1] = [("log-save", "Save the log to a file")];
 /// The short labels of the ribbon buttons (CamCraftLabs#309: "Rate", "Fix corners"); the
-/// Plugins menu and the dialogs keep the entries' full names.
-pub const RIBBON_LABELS: [(&str, &str); 2] = [("rate", "Rate"), ("fix", "Fix corners")];
+/// Plugins menu and the dialogs keep the entries' full names. Every entry SolidCraft gives a
+/// button in the Model tab's Plugins group has one here: without a ribbon slot label the button
+/// shows the entry's id (CamCraftLabs#384: "fix-finding"), and SolidCraft 0.60.2 refuses an
+/// entry `label` on a command entry (`docs/plugins.md`, "Button and menu labels").
+pub const RIBBON_LABELS: [(&str, &str); 3] = [
+    ("rate", "Rate"),
+    ("fix", "Fix corners"),
+    (crate::fixmore::TOOL_ENTRY, "Fix finding"),
+];
 /// The entries only the panel's buttons call, besides `show` (the click on a row).
 pub const PANEL_ENTRIES: [&str; 5] = ["fix-row", "fix-like", "fix-all", "show-all", "log-save"];
 
@@ -225,10 +241,12 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         entries.push(json!({"name": name, "effect": "edit", "job": job,
          "input_schema": named(name, event_schema())?}));
     }
-    // The hole and radius fixes (CamCraftLabs#312): one tool entry, and a panel button each.
+    // The hole and radius fixes (CamCraftLabs#312): one tool entry, with its button next to
+    // Rate and Fix corners (CamCraftLabs#384), and a panel button each.
     entries.push(
         json!({"name": crate::fixmore::TOOL_ENTRY, "effect": "edit", "job": true,
-     "input_schema": named(crate::fixmore::TOOL_ENTRY, crate::fixmore::schema())?}),
+     "input_schema": named(crate::fixmore::TOOL_ENTRY, crate::fixmore::schema())?,
+     "slots": ribbon(crate::fixmore::TOOL_ENTRY)?}),
     );
     for (name, _) in HOLE_BUTTONS {
         entries.push(json!({"name": name, "effect": "edit", "job": true,
@@ -241,9 +259,10 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         "description": DESCRIPTION,
         "min_host_version": MIN_HOST_VERSION,
         "updates": {"github": UPDATES_REPO},
-        "capabilities": ["commands@0.2", "ui@0.1", "user-storage@0.1", "design@0.1", "forms@0.1"],
+        "capabilities": ["commands@0.2", "ui@0.1", "user-storage@0.1", "design@0.1", "forms@0.1", "storage@0.1"],
         "runtime": {
             "module": format!("{ID}.wasm"),
+            "data_format": DATA_FORMAT,
             "commands": COMMANDS,
             "entries": entries,
             "listeners": [{"entry": "changed", "on": ["design.changed"]}],

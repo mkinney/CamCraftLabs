@@ -227,20 +227,46 @@ jobs:
         with:
           name: labs-pages
           path: target/pages
-      - name: The Pages project (made on the first run) and the address of this deploy
-        id: project
+      # The token is in the env of the two wrangler steps only. They run wrangler and no script of
+      # this checkout; the steps after them read wrangler's files with scripts/site/pages.py, with
+      # no token (review of PR #392). They run in the runner's temp folder, not in the checkout, so
+      # npm and wrangler read no .npmrc, node_modules or wrangler.toml of the branch (review of
+      # PR #406).
+      - name: The Pages project (made on the first run; wrangler only)
+        working-directory: ${{ runner.temp }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           list="$RUNNER_TEMP/projects.json"
           npx --yes "$WRANGLER" pages project list --json > "$list"
-          domain=$(python3 -I scripts/site/pages.py domain "$list" "$PROJECT")
-          if [ -z "$domain" ]; then
+          # The list starts at its first line that opens with "[" (as pages.py reads it). Anything
+          # else (an error text, no list, a renamed "Project Name") stops here with its own message,
+          # not later as "already exists" from project create.
+          projects="$RUNNER_TEMP/projects-list.json"
+          sed -n '/^[[:space:]]*\[/,$p' "$list" > "$projects"
+          if ! jq -e 'type == "array"' "$projects" > /dev/null 2>&1; then
+            echo "wrangler pages project list --json gave no JSON list; the start of its output:" >&2
+            head -n 20 "$list" >&2
+            exit 1
+          fi
+          if ! jq -e 'all(.[]; has("Project Name"))' "$projects" > /dev/null; then
+            echo "wrangler's project list has an entry without \"Project Name\" (a new wrangler format?)" >&2
+            exit 1
+          fi
+          if ! jq -e --arg p "$PROJECT" 'any(.[]; ."Project Name" == $p)' "$projects" > /dev/null; then
             echo "making the Pages project $PROJECT (production branch main)"
             npx --yes "$WRANGLER" pages project create "$PROJECT" --production-branch main
             npx --yes "$WRANGLER" pages project list --json > "$list"
-            domain=$(python3 -I scripts/site/pages.py domain "$list" "$PROJECT")
+          fi
+      - name: The address of this deploy
+        id: project
+        run: |
+          list="$RUNNER_TEMP/projects.json"
+          domain=$(python3 -I scripts/site/pages.py domain "$list" "$PROJECT")
+          if [ -z "$domain" ]; then
+            echo "the Pages project $PROJECT is not in wrangler's project list" >&2
+            exit 1
           fi
           if [ "$BRANCH" = main ]; then
             base="https://$domain/"
@@ -260,16 +286,20 @@ jobs:
         env:
           BASE: ${{ steps.project.outputs.base }}
         run: node crates/machinability-web/web/live-test.mjs before "${BASE}machinability/" --profile "$RUNNER_TEMP/live-profile" || true
-      - name: Deploy (wrangler pages deploy)
-        id: deploy
+      - name: Deploy (wrangler pages deploy; wrangler only)
+        working-directory: ${{ runner.temp }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          WRANGLER_OUTPUT_FILE_PATH="$RUNNER_TEMP/wrangler-output.jsonl" npx --yes "$WRANGLER" pages deploy "$GITHUB_WORKSPACE/target/pages" --project-name "$PROJECT" \
+            --branch "$BRANCH" --commit-hash "$GITHUB_SHA" --commit-message "CamCraftLabs CI $GITHUB_SHA"
+      - name: The address that the deploy updated (wrangler's output file)
+        id: deploy
+        env:
           BASE: ${{ steps.project.outputs.base }}
         run: |
           out="$RUNNER_TEMP/wrangler-output.jsonl"
-          WRANGLER_OUTPUT_FILE_PATH="$out" npx --yes "$WRANGLER" pages deploy target/pages --project-name "$PROJECT" \
-            --branch "$BRANCH" --commit-hash "$GITHUB_SHA" --commit-message "CamCraftLabs CI $GITHUB_SHA"
           if [ "$BRANCH" = main ]; then
             python3 -I scripts/site/pages.py deployed "$out" > "$RUNNER_TEMP/deployed"
           else

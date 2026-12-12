@@ -48,6 +48,22 @@ fn the_cli_lists_the_groups_in_order_and_filters_by_shop_name() {
     assert_eq!(rows[0]["iso_group"], "N");
     let (ok, _, err) = cli(&["materials", "unobtainium"]);
     assert!(!ok && err.contains("no material matches"), "{err}");
+    // json gives scripts an empty list instead, and --help says so
+    let (ok, out, err) = cli(&["materials", "unobtainium", "--format", "json"]);
+    assert!(ok, "{err}");
+    assert_eq!(out.trim(), "[]");
+    let (_, out, err) = cli(&["--help"]);
+    assert!(
+        format!("{out}{err}").contains("no match is an error in text, and [] with exit 0 in json"),
+        "{out}{err}"
+    );
+    // the hot-rolled shop names find A36 (CamCraftLabs#289)
+    let (ok, out, err) = cli(&["materials", "hot", "rolled"]);
+    assert!(ok, "{err}");
+    assert!(
+        out.contains("steel-a36") && out.contains("Hot-rolled steel A36"),
+        "{out}"
+    );
     // analyze takes a new id
     let (ok, out, err) = cli(&[
         "analyze",
@@ -98,10 +114,18 @@ fn mcp_lists_the_same_materials_and_takes_a_new_one() {
 
 #[test]
 fn the_mcp_material_examples_are_ids_of_the_list() {
-    // steel-a36 waits for a source (PR #344), so the description must not offer it
+    // every example id must be a material of the list (steel-a36 is offered since it has a source)
     let r = mcp(json!({"jsonrpc":"2.0","id":1,"method":"tools/list"}));
     let tools = r["result"]["tools"].as_array().expect("tools");
     let ids: Vec<String> = list().expect("list").into_iter().map(|e| e.id).collect();
+    let analyze = tools
+        .iter()
+        .find(|t| t["name"] == "analyze_part")
+        .expect("analyze_part");
+    let d = analyze["inputSchema"]["properties"]["material"]["description"]
+        .as_str()
+        .expect("description");
+    assert!(d.contains("steel-a36 (hot-rolled)"), "{d}");
     for t in tools {
         let Some(d) = t["inputSchema"]["properties"]["material"]["description"].as_str() else {
             continue;

@@ -14,16 +14,19 @@
 //! Provenance: our own code; the SolidCraft plugin API is SolidCraft's `docs/plugins.md` and
 //! `crates/craft-plugin/wit/plugin.wit` (Apache-2.0), v0.60.2.
 
+pub mod clean;
 pub mod faces;
 pub mod failure;
 pub mod fix;
 pub mod fixmore;
 pub mod list;
+pub mod listen;
 pub mod manifest;
 pub mod options;
 pub mod panel;
 pub mod rated;
 pub mod report;
+pub mod requirement;
 pub mod runlog;
 pub mod saved;
 
@@ -128,6 +131,9 @@ pub fn rate_within(
             }
         }
     }
+    // The verdict against the design's pass/fail requirement (CamCraftLabs#398): none until
+    // `requirement::add` gives the design's line.
+    reply[requirement::KEY] = Value::Null;
     reply["faces_named"] = matched.iter().filter(|m| m.is_some()).count().into();
     reply["faces"] = brep.faces.len().into();
     // The hole and radius fixes of each finding (CamCraftLabs#312), so a caller sees what
