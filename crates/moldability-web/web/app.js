@@ -1,17 +1,20 @@
 // The page of moldability web (CamCraftLabs#428). Everything runs here: the STEP or STL file is read
 // in the browser and given to the WebAssembly module; nothing is sent anywhere. A part can also come
-// from a link (CamCraftLabs#429, link.js), which the browser asks for as a public file. The 3D view, the
+// from a link (CamCraftLabs#429, link.js), which the browser asks for as a public file. A SolidCraft
+// design is made into STEP in the browser first (CamCraftLabs#430, design-file.js). The 3D view, the
 // finding cards, the theme, the drop and the link code are the machinability page's own files, put
 // beside this one by build.sh. Text from the file and the rules is put in the page with textContent only.
 
 import { cleanItem } from "./clean.js";
+import { PLUGIN_TIP, designToStep } from "./design-file.js";
 import { createDropzone } from "./dropzone.js";
 import { showFileName } from "./file-name.js";
+import { isDesign } from "./files.js";
 import { createFindings } from "./findings.js";
 import { createFullScreen } from "./fullscreen.js";
 import { open } from "./glue.js";
-import { createLinkBox, fetchPart, pageAddress, sharedLink } from "./link.js";
-import { isStl, linkRule, notChecked } from "./mold-files.js";
+import { createLinkFlow } from "./link.js";
+import { isStl, notChecked } from "./mold-files.js";
 import { materialsOf, options, summaryText } from "./mold-settings.js";
 import { createView } from "./view.js";
 import { createViewBar } from "./viewbar.js";
@@ -23,7 +26,7 @@ let choices = null; // the processes and their materials
 let view = null;
 let full = null; // the full screen of the 3D view, null without WebGL
 let list = null; // the findings list and its legend
-let current = null; // {name, bytes} of the last file
+let current = null; // {name, bytes} of the last file (for a design: the STEP made from it)
 let picks = 0; // each chosen file gets a number; a newer one replaces one still being read
 let runs = 0; // each check gets a number; only the newest one shows its result
 
@@ -78,7 +81,8 @@ function clearResult() {
   list.show([], []);
 }
 
-async function run() {
+// `note`: what to add to the status line of the result (for a design).
+async function run(note = "") {
   if (!module || !current) return;
   const mine = ++runs;
   const file = current;
@@ -104,63 +108,76 @@ async function run() {
     return;
   }
   showResult(r, file.name);
-  status.textContent = `${file.name}: ${r.check.problems} (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).`;
+  status.textContent = `${file.name}: ${r.check.problems} (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).${note}`;
 }
 
-async function useBytes(name, read) {
-  const mine = ++picks;
-  let bytes;
-  try {
-    bytes = new Uint8Array(await read());
-  } catch (e) {
-    if (mine === picks) $("status").textContent = `Cannot read ${name}: ${e.message}`;
-    return;
-  }
-  if (mine !== picks) return; // a newer file came while this one was read
-  setFile({ name, bytes });
-  $("again").disabled = false;
-  await run();
-}
+const say = (text) => {
+  $("status").textContent = text;
+};
 
 // Stops showing the last result, with a message: a file that cannot be checked must not leave it.
 function drop(message) {
-  picks += 1;
   runs += 1; // a run still going for an earlier file must not cover this message
   setFile(null);
   $("again").disabled = true;
   clearResult();
-  $("status").textContent = message;
+  say(message);
 }
 
-// The page's address names the linked part being checked (?url=<link>), so that it can be shared; any
-// other file takes the link out of it again.
-const showAddress = (link) => history.replaceState(null, "", pageAddress(location.pathname, link));
+// Reads a file that the page takes and checks it: `read()` gives its bytes. `link`: the link that it
+// came from, for the page's address. A newer file wins.
+async function useBytes(name, read, link = null) {
+  const mine = ++picks;
+  flow.showAddress(link);
+  const design = isDesign(name);
+  // The first design waits for the reader's download: the old result goes first.
+  if (design) drop(`Reading the design ${name}...`);
+  let bytes;
+  try {
+    bytes = new Uint8Array(await read());
+  } catch (e) {
+    if (mine === picks) drop(`Cannot read ${name}: ${e.message}`);
+    return;
+  }
+  if (mine !== picks) return; // a newer file came while this one was read
+  if (design) {
+    const r = await designToStep(name, bytes, (text) => {
+      if (mine === picks) say(text);
+    });
+    if (mine !== picks) return;
+    if (!r.ok) {
+      flow.showAddress(null); // the address must not open a part the page is not showing
+      drop(`Cannot read the design ${name}: ${r.error.replace(/\.$/, "")}.`);
+      return;
+    }
+    bytes = r.step;
+  }
+  setFile({ name, bytes });
+  $("again").disabled = false;
+  await run(design ? ` ${PLUGIN_TIP}` : "");
+}
 
 // A new file replaces the last one and is checked at once. A file the page does not read clears the
-// last result and gets a message (mold-files.js); "not a file" leaves the result. `link`: the link
-// the file came from, for the page's address.
+// last result and gets a message (mold-files.js); "not a file" leaves the result.
 async function useFile(file, how, link = null) {
-  showAddress(link);
   const message = notChecked(file, how);
-  if (!message) return useBytes(file.name, () => file.arrayBuffer());
-  if (file) drop(message);
-  else $("status").textContent = message;
+  if (!message) return useBytes(file.name, () => file.arrayBuffer(), link);
+  if (!file) return say(message.text);
+  picks += 1; // a file or design still being read must not cover this message
+  flow.showAddress(null);
+  drop(message.text);
 }
 
-// A part from a link (CamCraftLabs#429), then the same as a dropped file. A newer file or link wins.
-async function useLink(link) {
-  drop(`Getting the file from ${link}...`);
-  const mine = picks;
-  const r = await fetchPart(link, linkRule).catch((e) => ({ error: `Cannot get the file: ${e.message}` }));
-  if (mine !== picks) return;
-  if (r.error) {
-    showAddress(null); // the address must not still open an earlier link
-    $("status").textContent = r.error;
-  } else {
-    await useFile(r.file, "Link to", link);
-  }
-}
-const linkBox = createLinkBox({ input: $("link"), button: $("link-open") }, useLink);
+// The link wiring (CamCraftLabs#429, link.js): the address that names the linked part, the box, and
+// a part from a link checked as if dropped. A newer file or link wins.
+const flow = createLinkFlow({ input: $("link"), button: $("link-open") }, {
+  pick: () => ++picks,
+  fresh: (mine) => mine === picks,
+  useFile,
+  clear: drop,
+  say,
+  check: notChecked,
+});
 
 async function start() {
   try {
@@ -185,18 +202,17 @@ async function start() {
     $("process").replaceChildren(...choices.processes.map((p) => option(p.id, p.name)));
     showMaterials();
     for (const id of ["process", "material", "example", "example-boss"]) $(id).disabled = false;
-    $("status").textContent = `Ready. Drop a STEP or STL file, or choose one.${view ? "" : " This browser has no WebGL, so the 3D view is off."}`;
-    if (current) await run(); // a file chosen while the module was loading
   } catch (e) {
-    $("status").textContent = `The checker did not load: ${e.message}`;
+    say(`The checker did not load: ${e.message}`);
     return;
   }
-  linkBox.ready();
-  const link = sharedLink(location.search);
-  if (link) {
-    $("link").value = link;
-    await useLink(link);
-  }
+  flow.ready();
+  // A file dropped while the module was loading wins over the link of the address. A design that is
+  // still made into STEP is checked when it is done.
+  if (current) return run(isDesign(current.name) ? ` ${PLUGIN_TIP}` : "");
+  if (picks) return;
+  say(`Ready. Drop a STEP or STL file or a SolidCraft design, or choose one.${view ? "" : " This browser has no WebGL, so the 3D view is off."}`);
+  await flow.openShared();
 }
 
 $("file").addEventListener("change", (e) => {
@@ -205,7 +221,7 @@ $("file").addEventListener("change", (e) => {
   e.target.value = "";
   useFile(file, "Choose");
 });
-$("again").addEventListener("click", run);
+$("again").addEventListener("click", () => run());
 $("process").addEventListener("change", showMaterials);
 createDropzone($("drop"), (file) => useFile(file, "Drop"));
 
@@ -215,11 +231,7 @@ const body = async (response) => {
   if (!response.ok) throw new Error(`the server answered ${response.status}`);
   return response.arrayBuffer();
 };
-const example = (name, read) => {
-  showAddress(null);
-  useBytes(name, read);
-};
-$("example").addEventListener("click", () => example("undercut.step", async () => body(await fetch("undercut.step", { cache: "no-cache" }))));
-$("example-boss").addEventListener("click", () => example("boss.step", async () => body(await fetch("boss.step", { cache: "no-cache" }))));
+$("example").addEventListener("click", () => useBytes("undercut.step", async () => body(await fetch("undercut.step", { cache: "no-cache" }))));
+$("example-boss").addEventListener("click", () => useBytes("boss.step", async () => body(await fetch("boss.step", { cache: "no-cache" }))));
 
 start();
