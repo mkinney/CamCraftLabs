@@ -23,7 +23,14 @@ static ENV: Mutex<()> = Mutex::new(());
 /// (CamCraftLabs#33) were made with make_parts_plain2.py by a job that could not run SolidCraft,
 /// and `sheet_bracket` (CamCraftLabs#314) with make_parts_plain4.py the same way.
 /// `edge_round` (CamCraftLabs#291) left this list when make.sh made its output from the script.
-const AWAITING_OUTPUT: [&str; 4] = ["compound_angle", "no_clamp", "sheet_bracket", "thin_plate"];
+/// `edge_chamfer` (CamCraftLabs#425) was made with make_parts_plain3.py the same way.
+const AWAITING_OUTPUT: [&str; 5] = [
+    "compound_angle",
+    "edge_chamfer",
+    "no_clamp",
+    "sheet_bracket",
+    "thin_plate",
+];
 
 fn enabled() -> bool {
     std::env::var("MACHINABILITY_SOLIDCRAFT_TESTS").is_ok_and(|v| v == "1")
