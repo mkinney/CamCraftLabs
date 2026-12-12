@@ -4,7 +4,8 @@
 
 use serde_json::{Value, json};
 
-use crate::cmd_help::ASK_TYPES;
+use crate::cmd_help::{ASK_TYPES, Ask};
+use crate::cmd_support::{FEATURES, Row};
 use crate::reply::{ADVICE, MAX_CHARS, Reply, list};
 use crate::tests::{app_with, command, content, options, send};
 
@@ -93,31 +94,71 @@ fn a_cut_answer_keeps_its_closing_lines() {
 }
 
 #[test]
-fn support_and_helpwanted_close_with_their_warnings_for_all_the_data() {
-    let (app, _) = app_with(b"");
+fn long_support_and_helpwanted_answers_keep_their_warnings() {
+    // Made-up reports and asks, because no answer from the committed data is long enough to be
+    // cut: each material name and each group of asks is longer than one message.
+    let (mut app, _) = app_with(b"");
+    let row = |post: &str, machine: &str, feature: &str| Row {
+        post: post.into(),
+        machine: machine.into(),
+        feature: feature.into(),
+        tier: "Bronze".into(),
+        materials: vec!["m".repeat(MAX_CHARS)],
+        older: false,
+    };
+    let mut rows = Vec::new();
+    for f in FEATURES {
+        rows.extend(app.support.posts.iter().map(|p| row(p, "", f)));
+        rows.extend(app.machines.list.iter().map(|m| row(&m.post, &m.model, f)));
+    }
+    app.support.rows = rows;
+    app.help.asks.clear();
+    for p in &app.support.posts {
+        for k in ASK_TYPES {
+            app.help.asks.extend((0..5).map(|i| Ask {
+                id: format!("made-up-{i}"),
+                post: p.clone(),
+                kind: k.into(),
+                who: "w".repeat(600),
+                time: "5 minutes".into(),
+                machine: None,
+                control: None,
+                capability: None,
+            }));
+        }
+    }
+    let was_cut = |t: &str| t.contains("(cut: the answer was too long)\n");
     let mut now = 0;
     let mut ask = |name: &str, pairs: &[(&str, Value)]| {
         now += 61; // a minute apart: the rate limit never answers instead
         content(&send(&app, &command(name, options(pairs)), now))
     };
     let tier = format!("for one feature of one post.\n{ADVICE}");
+    let mut machines_cut = 0;
     for m in &app.machines.list {
         let t = ask(
             "support",
             &[("vendor", json!(m.vendor)), ("model", json!(m.model))],
         );
         assert!(t.ends_with(&tier), "{}: {t}", m.model);
+        assert!(t.chars().count() <= MAX_CHARS, "{}", m.model);
+        // A machine without a post or a tested capability has a short answer.
+        machines_cut += usize::from(was_cut(&t));
     }
+    assert!(machines_cut > 0, "no machine answer was long");
     for p in &app.support.posts {
         let t = ask("support", &[("post", json!(p))]);
-        assert!(t.ends_with(&tier), "{p}: {t}");
+        assert!(was_cut(&t) && t.ends_with(&tier), "{p}: {t}");
+        assert!(t.chars().count() <= MAX_CHARS, "{p}");
         for k in ASK_TYPES {
             let t = ask("helpwanted", &[("control", json!(p)), ("type", json!(k))]);
             assert!(
-                t.starts_with("No open help ask matches")
-                    || (t.contains("A first run is always an air cut") && t.ends_with(ADVICE)),
+                was_cut(&t)
+                    && t.contains("A first run is always an air cut")
+                    && t.ends_with(ADVICE),
                 "{p} {k}: {t}"
             );
+            assert!(t.chars().count() <= MAX_CHARS, "{p} {k}");
         }
     }
 }

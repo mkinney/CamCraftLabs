@@ -10,6 +10,7 @@ use serde_json::{Value, json};
 
 use crate::jobs::{Busy, Executor, Followup, Inline, Job, Jobs, MAX_WAIT};
 use crate::part_check::{LIMIT, PartCheck};
+use crate::reply::{ADVICE, MAX_CHARS};
 use crate::tests::{app_with, command, options, send};
 use crate::{App, Response};
 
@@ -112,6 +113,33 @@ fn audit_says_working_then_sends_the_findings() {
     assert!(t.contains("why:") && t.contains("source:"), "{t}");
     assert!(t.contains("not kept"), "{t}");
     assert!(t.ends_with("check your control's manual."), "{t}");
+}
+
+#[test]
+fn a_long_audit_answer_keeps_its_closing_lines_and_counts_the_rest() {
+    // The pocket of `PROJECT` twelve times: more findings than one message holds.
+    let mut project: Value = serde_json::from_str(PROJECT).expect("json");
+    let all = project["entities"].as_array_mut().expect("entities");
+    let pocket = all[1].clone();
+    for i in 2..=12 {
+        let mut p = pocket.clone();
+        p["name"] = json!(format!("pocket{i}"));
+        all.push(p);
+    }
+    let (app, _, sent) = jobs_app(project.to_string().as_bytes(), Arc::new(Inline));
+    send(&app, &request("audit", "job.camproj", 4000, &[]), 0);
+    let t = text(&sent);
+    assert!(t.chars().count() <= MAX_CHARS, "{}", t.chars().count());
+    let end = format!("more.\nThe file was checked in memory and was not kept.\n{ADVICE}");
+    assert!(t.ends_with(&end), "{t}");
+    let number = |before: &str| -> usize {
+        let rest = &t[t.find(before).expect(before) + before.len()..];
+        let digits = rest.split(' ').next().expect("a word");
+        digits.parse().expect("a number")
+    };
+    let shown = t.matches("\n  - where: ").count();
+    assert!(shown >= 1, "{t}");
+    assert_eq!(number("... and ") + shown, number("`: "), "{t}");
 }
 
 #[test]
