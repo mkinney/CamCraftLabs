@@ -257,6 +257,21 @@
         { "fix": "Cut soft jaws or a fixture to the shape of the part.", "trade_off": "Time and material for the jaws; worth it for a batch." }
       ]
     },
+    "MACH-HOLD": {
+      "severity": "costly",
+      "title": "Setup with no way to hold the part",
+      "why": "Each setup clamps the part once more, turned with that setup's side up. A vise needs two opposite flat faces that the setup does not cut, with nothing of the part past the jaws; a plate, tape or a vacuum table needs a flat face under the whole part. A setup with neither needs a holding method made for it before it can run.",
+      "source": "Fitzpatrick, Machining and CNC Technology (3rd ed., McGraw-Hill, 2014), ch. 21 program planning, unit 21-2: vises with hard or soft jaws, bolting down, fixtures for odd shapes, soft jaws machined to fit the part, a quick fixture with a locator pin, double-back tape for very thin work, vacuum chucks, rotary tables",
+      "source_checked": true,
+      "pages": ["659-662"],
+      "suggestions": [
+        { "fix": "Start from oversize stock and leave a plinth or tab to hold by in the late setups; cut it off last.", "trade_off": "More material and one more operation." },
+        { "fix": "Machine soft jaws to the shape of the part, or a fixture that holds it.", "trade_off": "Time and material for the jaws or the fixture; worth it for a batch." },
+        { "fix": "Hold the part on a fixture plate by its own holes: locator pins and screws.", "trade_off": "The part needs holes in the right places; a plate to make." },
+        { "fix": "For a thin part, hold it with double-sided tape, glue or wax, or on a vacuum table, and take light cuts.", "trade_off": "Low holding force; the part may move or lift." },
+        { "fix": "Use a 4th axis or a 3+2 machine (a rotary table), so that the part is clamped once for several sides.", "trade_off": "A machine with a rotary axis." }
+      ]
+    },
     "MACH-THIN-PART": {
       "severity": "costly",
       "title": "Part too thin to grip in a vise",

@@ -64,6 +64,16 @@ class Cases(unittest.TestCase):
         # The six sides, as expected.json (the default is the top only since CamCraftLabs#261).
         self.assertEqual(c["params"], {"directions": "6"})
 
+    def test_a_part_whose_plan_depends_on_the_mesh_is_checked_without_its_setups(self):
+        # CamCraftLabs#336: loft_overhang's left setup comes from the CLI reader's coarse face 7.
+        s = ci.summary(ANALYSIS)
+        got = ci.case("loft_overhang", s)["expect"]["reply"]["result"]
+        self.assertNotIn("setups", got)
+        self.assertNotIn("setup_directions", got)
+        for k in ("rules", "finding_count", "score", "verdict", "material"):
+            self.assertEqual(got[k], s[k], k)
+        self.assertEqual(s["setups"], 1, "the summary itself is not changed")
+
     def test_a_cli_result_off_expected_json_fails(self):
         s = ci.summary(ANALYSIS)
         want = {"rules": {"MACH-HOLE-DEEP": 1, "MACH-ODD-ANGLE": 2}, "setups": 1, "score": [60, 95]}
