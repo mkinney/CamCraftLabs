@@ -59,6 +59,22 @@ Links that this repository cannot change (each still works through the 301):
 - **The published plugin repository:** its README is copied from `release/solidcraft-machinability/repo/README.md`, which links the new address; the next plugin publish carries it over (`release/solidcraft-machinability/make-repo.sh` copies `repo/`).
 - **The craftydevs status pages** (`camcraft/status/` on DreamHost) and any other page outside `camcraft/labs/`: the deploy scope of CamCraftLabs#88 lets no job here write there, so the owner edits them by hand.
 
+### Owner's results (CamCraftLabs#338)
+
+The owner fills this in after the steps above; an agent leaves it blank. Each row: the date, and `pass`, `fail` or `not done` with a short note (a run link, what was seen).
+
+| # | Check | Date | Result |
+|---|---|---|---|
+| 1 | Custom domain `labs.craftydevs.org` active in the Cloudflare dashboard | | |
+| 2 | DreamHost CNAME `labs` to `camcraftlabs.pages.dev` added | | |
+| 3 | CI re-run on the latest `main`: step "The custom domain labs.craftydevs.org" green | | |
+| 4 | `LABS_PAGES_REDIRECT=on`, `labs-site` run by hand: `redirect` job green | | |
+| 5 | By hand on `https://labs.craftydevs.org/machinability/` and on a PR preview: the wasm loads, a check runs, "Apply fix" works, the theme switches | | |
+| 6 | After a second merge, the page shows the new build without a hard reload | | |
+| 7 | An old address under `/camcraft/labs/` opens the same page on the new name | | |
+| 8 | Heads-up sent to the CamCraft maintainer | | |
+| 9 | Status pages and the published plugin repository link the new address | | |
+
 ## DreamHost (CamCraftLabs#89; until the redirect is on)
 
 The workflow `.github/workflows/labs-site.yml` builds the evaluation site and copies it to `craftydevs.org/camcraft/labs/`. The repository owner does the setup below by hand. The workflow adds no secret, and this repository holds no host name, user name or server path. Reasons: [decision](decisions/89-labs-site-deploy.md).
