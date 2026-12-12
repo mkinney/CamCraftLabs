@@ -22,8 +22,10 @@ table{border-collapse:collapse;width:100%}th,td{border:1px solid #bbb;padding:.3
 th{background:#eee}pre{background:#f4f4f4;border:1px solid #ccc;padding:.6rem;overflow:auto;font-size:13px}
 code{font-family:ui-monospace,monospace}.muted{color:#555}
 .st{font-weight:700;padding:0 .4rem;border-radius:.2rem;border:1px solid #666}
-.st-works{background:#d4f0d4}.st-partial{background:#fff0b3}.st-planned{background:#e6e6e6}.st-unknown{background:#f6c8c8}
+.st-works{background:#d4f0d4}.st-pilot{background:#fff0b3}.st-planned{background:#e6e6e6}.st-unknown{background:#f6c8c8}
 ul.rem{margin:.2rem 0;padding-left:1.1rem}h2{margin-top:1.6rem}
+p.remains{margin:.3rem 0 0}details.ev{margin-top:.3rem;font-size:13px}details.ev summary{cursor:pointer;color:#555}
+details.ev p{margin:.3rem 0}footer{margin-top:2rem;border-top:1px solid #ccc;padding-top:.6rem;font-size:13px}
 """
     + BANNER_CSS
 )

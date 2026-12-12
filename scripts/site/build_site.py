@@ -18,6 +18,7 @@ import sys
 import tomllib
 from html import escape
 from pathlib import Path
+from urllib.parse import quote_plus
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # `python3 -I` drops the script folder from the path
@@ -35,17 +36,23 @@ def plain(cell: str) -> str:
     return cell.replace("`", "").strip()
 
 
-def readme_rows(text: str) -> list[tuple[str, str]]:
-    """(name, description) of each row of the table that follows the heading "Utilities"."""
-    rows, inside = [], False
+def readme_table(text: str) -> list[list[str]]:
+    """The cells of each body row of the table that follows the heading "Utilities" (no header row)."""
+    rows, inside, header = [], False, False
     for line in text.splitlines():
         if line.startswith("#"):
-            inside = line.lstrip("#").strip() == "Utilities"
-        elif inside and line.startswith("|") and not re.match(r"^\|\s*-", line) and "Utility" not in line[:12]:
-            cells = [c.strip() for c in line.strip().strip("|").split(" | ")]
-            if len(cells) >= 3:
-                rows.append((plain(cells[0]), plain(cells[1])))
+            inside, header = line.lstrip("#").strip() == "Utilities", True
+        elif inside and line.startswith("|"):
+            if re.match(r"^\|\s*-", line):
+                header = False
+            elif not header:
+                rows.append([c.strip() for c in line.strip().removeprefix("|").removesuffix("|").split(" | ")])
     return rows
+
+
+def readme_rows(text: str) -> list[tuple[str, str]]:
+    """(name, description) of each row of the table that follows the heading "Utilities"."""
+    return [(plain(c[0]), plain(c[1])) for c in readme_table(text) if len(c) >= 3]
 
 
 def commit_id(root: Path, given: str | None) -> str:
@@ -101,39 +108,60 @@ GROUPS = (
 )
 
 
+# The word shown for a computed status (CamCraftLabs#457: works / pilot / planned). The rules that
+# compute the status are unchanged (status.py, docs/decisions/88-evaluation-site.md).
+LABELS = {"works": "works", "partial": "pilot", "planned": "planned", "unknown": "unknown"}
+
+
+def open_issues_url(repo: str, term: str) -> str:
+    """A GitHub search for the open issues whose title names the tool."""
+    q = quote_plus(f'is:issue is:open in:title "{term}"')
+    return f"https://github.com/{escape(repo)}/issues?q={q}"
+
+
+def evidence(e: dict, repo: str) -> str:
+    """The issue and PR numbers behind one computed status, in one collapsed block."""
+    issues = ", ".join(f"{issue_link(repo, i['number'])} ({i['state']})" for i in e["issues"]) or "none"
+    prs = " ".join(pr_link(repo, n) for n in e["prs"]) or "none"
+    rem = "".join(f"<li>{escape(r)}</li>" for r in e["remaining"])
+    return (
+        '<details class="ev"><summary>Evidence</summary>'
+        f"<p>Tracked issues: {issues}<br>Merged pull requests: {prs}</p>"
+        + (f'<p>Open "Done means" items:</p><ul class="rem">{rem}</ul>' if rem else "")
+        + "</details>"
+    )
+
+
 def index_html(entries: list[dict], repo: str, commit: str) -> str:
     """The index: the web tools only, in the three groups of the live hand-made index."""
-    head = (
-        "<p>The tools that run in the browser. Status is computed from the issues and merged pull "
-        "requests, not written by hand. The command-line tools are not on this site; they are in "
-        f'<a href="https://github.com/{escape(repo)}">the repository</a>. The rules are in '
-        f'<a href="https://github.com/{escape(repo)}/blob/main/docs/decisions/88-evaluation-site.md">'
-        "the decision file</a>.</p>"
-    )
+    head = "<p>The CamCraft Labs tools that run in the browser.</p>"
     sections = []
     for key, title in GROUPS:
         rows = []
         for e in (e for e in entries if e["group"] == key):
-            issues = " ".join(issue_link(repo, i["number"]) for i in e["issues"]) or "-"
-            prs = " ".join(pr_link(repo, n) for n in e["prs"]) or "none"
-            rem = (
-                '<ul class="rem">' + "".join(f"<li>{escape(r)}</li>" for r in e["remaining"]) + "</ul>"
-                if e["remaining"]
-                else "nothing open"
-            )
+            label = LABELS.get(e["status"], e["status"])
+            url = open_issues_url(repo, e.get("search") or e["name"])
+            remains = f'<p class="remains">Work remains: <a href="{url}">open issues</a></p>' if e["remaining"] else ""
             rows.append(
                 f'<tr><td><a href="{escape(e["id"])}/">{escape(e["name"])}</a></td><td>{escape(e["desc"])}</td>'
-                f'<td><span class="st st-{e["status"]}">{e["status"]}</span></td>'
-                f"<td>Issues: {issues}<br>Merged: {prs}</td><td>{rem}</td></tr>"
+                f'<td><span class="st st-{escape(label)}">{escape(label)}</span>{remains}{evidence(e, repo)}</td></tr>'
             )
         if rows:
             sections.append(
                 f"<h2>{escape(title)}</h2>\n<table><thead><tr><th>Tool</th><th>What it does</th><th>Status</th>"
-                "<th>Issues and merged PRs</th><th>What remains</th></tr></thead>\n<tbody>\n"
-                + "\n".join(rows)
-                + "\n</tbody></table>"
+                "</tr></thead>\n<tbody>\n" + "\n".join(rows) + "\n</tbody></table>"
             )
-    return sl.page("CamCraft Labs: tools under evaluation", head + "\n".join(sections), commit, depth=0)
+    foot = (
+        '<footer class="muted"><p>Status is computed from the issues and merged pull requests, not written by '
+        "hand: <strong>works</strong> when every tracked issue is done, <strong>pilot</strong> when work is "
+        "merged and some remains, <strong>planned</strong> when nothing is merged yet. The rules are in "
+        f'<a href="https://github.com/{escape(repo)}/blob/main/docs/decisions/88-evaluation-site.md">'
+        "the decision file</a>; the issue and pull-request numbers behind each status are under "
+        "<em>Evidence</em>. The command-line tools are not on this site; they are in "
+        f'<a href="https://github.com/{escape(repo)}">the repository</a>.</p></footer>'
+    )
+    body = head + "\n".join(sections) + "\n" + foot
+    return sl.page("CamCraft Labs: tools under evaluation", body, commit, depth=0)
 
 
 def compute_entries(readme: str, registry: dict, data: dict) -> list[dict]:
@@ -146,9 +174,8 @@ def compute_entries(readme: str, registry: dict, data: dict) -> list[dict]:
         if t is None:
             print(f"build_site: warning: README row {name!r} has no entry in tools.toml", file=sys.stderr)
         elif t.get("web"):
-            entries.append(
-                {"id": t["id"], "group": t["group"], "name": name, "desc": desc, **stt.tool_status(t["issues"], data)}
-            )
+            entry = {"id": t["id"], "group": t["group"], "name": name, "desc": desc, "search": t.get("search", name)}
+            entries.append(entry | stt.tool_status(t["issues"], data))
     for m in sorted(set(by_row) - {n for n, _ in rows}):
         print(f"build_site: warning: tools.toml entry {m!r} matches no README row", file=sys.stderr)
     return entries

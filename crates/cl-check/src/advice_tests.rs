@@ -205,7 +205,7 @@ fn report_gathers_all_checks_most_serious_first() {
     assert!(findings::Report::from_json(&json).is_ok());
 }
 
-/// The README shows this rendering; the test keeps the two the same.
+/// docs/tools/findings.md shows this rendering; the test keeps the two the same.
 #[test]
 fn readme_example_is_current() {
     let f = Finding {
@@ -217,9 +217,9 @@ fn readme_example_is_current() {
         count: 3,
     };
     let text = findings::render_text(&f.to_shared(&case(), &tol(), Origin::Nc, "part.nc"));
-    let readme = include_str!("../../../README.md");
+    let readme = include_str!("../../../docs/tools/findings.md");
     assert!(
         readme.contains(text.trim_end()),
-        "README example of cl-check is out of date; it should be:\n{text}"
+        "docs/tools/findings.md example of cl-check is out of date; it should be:\n{text}"
     );
 }

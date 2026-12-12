@@ -5,6 +5,8 @@
 # `web`     true when the tool has a browser build and a page on the site. Only these tools are listed on the
 #           index (owner scope change, CamCraftLabs#88: no pages for command-line tools).
 # `issues`  the issues that track the tool. Status is computed from them (docs/decisions/88-evaluation-site.md).
+# `search`  optional: the words that the titles of the tool's issues use. When work remains, the index links
+#           one GitHub search for open issues with these words in the title (CamCraftLabs#457). Default: `row`.
 # The one-line description comes from the README row, so it stays true. A README row with no entry here
 # shows as a warning in the build log and is not listed.
 
@@ -19,6 +21,7 @@ id = "nclint-web"
 row = "nclint-web"
 group = "check"
 web = true
+search = "nc-lint web"
 issues = [27]
 
 [[tool]]

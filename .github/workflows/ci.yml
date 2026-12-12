@@ -173,6 +173,14 @@ jobs:
         run: node scripts/site/cache-test.mjs
       - name: Verdict of the live page check that runs after each deploy
         run: node --test crates/machinability-web/web/live-test.test.mjs
+      # CamCraftLabs#457: a picture of the built home page, so a review sees the change without a build.
+      - name: Screenshot of the home page in headless Chrome
+        run: node scripts/site/screenshot.mjs target/site "$RUNNER_TEMP/labs-home.png"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: labs-home-screenshot
+          path: ${{ runner.temp }}/labs-home.png
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: labs-site
