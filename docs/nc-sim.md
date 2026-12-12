@@ -12,8 +12,9 @@ the motion model and cycle time (CamCraftLabs#175), is done; see "Motion and cyc
 below. Step 5, a second control from data only (CamCraftLabs#177), is done; see "A second
 control" below. The collision check (CamCraftLabs#176) is in the engine. It can place solids
 that move with the spindle, as on the 770MX, whose table carries X and Y. The 770MX
-machine file has no sourced geometry or tool envelope yet, so on that machine the check is
-"not simulated". The harness that compares the cycle time with the timed air cuts
+machine file has its table, placed from Tormach's documents. With the job's work offset and
+tool, nc-sim reports a tool that meets it. The column, head and enclosure have no source yet,
+so on that machine the check as a whole stays "not simulated". The harness that compares the cycle time with the timed air cuts
 (CamCraftLabs#178) is ready and waits for the real records of CamCraftLabs#173.
 
 ## Use
@@ -23,6 +24,9 @@ cargo build --release -p nc-sim
 target/release/nc-sim program.nc --machine tormach-770mx          # one program
 target/release/nc-sim program.nc --machine tormach-770mx --format json   # shared findings (CamCraftLabs#34)
 target/release/nc-sim program.nc --machine tormach-770mx --canon program.nc.canon   # compare with rs274
+target/release/nc-sim program.nc --machine tormach-770mx \
+    --work-offset 7,-3.75,-8 --tool-envelope 0.25,1.5,1.8,2 \
+    --start-position 7,-3.75,0                                    # collision check for one job
 target/release/nc-sim rules --machine tormach-770mx               # codes the facts refuse or disagree on
 target/release/nc-sim program.nc --machine linuxcnc-3axis         # the second control (LinuxCNC)
 lane/nc-sim.sh <camcraft-checkout> out/                           # the whole lane (needs Docker)
@@ -51,8 +55,8 @@ measured value and limit, suggestion or the reason for none.
 Macro programs (`O` words, `#` parameters, expressions: the probing programs), `G10 L2/L20`
 and `G92` (they move the work offsets), rigid tapping, `G37`, G41.1/G42.1, cycles in other
 planes or in incremental mode, cycles that rely on sticky `Z`/`R`, a G73/G83 without `Q`
-where the facts do not require it (no peck depth), the radius check of an
-arc end point, and collision. These are reported as "not simulated" with the line and the
+where the facts do not require it (no peck depth), and the radius check of an
+arc end point. These are reported as "not simulated" with the line and the
 reason.
 
 ## Motion and cycle time (CamCraftLabs#175)
@@ -65,7 +69,7 @@ in [decisions/121-nc-sim-motion.md](decisions/121-nc-sim-motion.md); in short:
 
 - Each move runs a trapezoid speed profile: it accelerates, cruises at its speed and
   slows down, with the acceleration of the machine file. Feed moves run at F (capped at the
-  maximum feed), G93 moves in their given time, rapids at the slowest axis' rapid rate, and
+  maximum feed, and at the `[feed] x`, `y`, `z` limit of each axis that moves), G93 moves in their given time, rapids at the slowest axis' rapid rate, and
   arcs also at most at √(acceleration × radius).
 - Corners follow the path mode that the facts describe: `G61`/`G61.1` stop unless the next
   move goes straight on; `G64 P` rounds the corner by at most P (inch, by the fact; a bare
@@ -121,8 +125,15 @@ For an accepted run, `nc-sim` samples the path in the machine file's units and c
 vertical tool and holder cylinders against those boxes. A hit is one `NS-COLLISION`
 finding, severity `unsafe`, in the shared form, with the geometry and tool sources, the Z
 overlap and a suggestion. `--format json` adds a `collision` object; the brief output
-prints one collision line. A missing solid or tool envelope, a rotary move or a move too
-long for the sample cap makes the check "not simulated" with the reason.
+prints one collision line. A missing solid or tool envelope, a rotary move, a move with
+cutter compensation or a move too long for the sample cap makes the check "not simulated"
+with the reason. Compensation (G41/G42) holds the tool beside the programmed path, and after
+G40 it stays there until a block gives the axes again. nc-sim does not model that offset (no
+fact gives the value behind D), so it names these moves in both frames (see below). It still
+checks the programmed path: a hit there is reported, but the offset tool may be clear of it,
+and the offset tool may hit where no hit is reported. The solids that the
+file does have are still checked, and a hit is reported in either case: read
+`collision.checked_against` for what the path was run against.
 
 The seeded tool-into-table and holder-into-column cases, the clear path and the clear arc
 are in `crates/nc-sim/tests/collision.rs`, on the test machine
@@ -131,11 +142,11 @@ are in `crates/nc-sim/tests/collision.rs`, on the test machine
 
 **What a solid moves with.** Each solid may set `moves_with`:
 
-- `table` (the default): fixed in the program frame.
+- `table` (the default): fixed in the frame of the geometry (see below).
 - `spindle`: fixed to the spindle in X, Y and Z, measured from the spindle axis and the
   spindle nose. The nose is the top of the `[collision]` envelope.
 - `spindle_xy`: fixed to the spindle in X and Y, measured from the spindle axis. Z is in
-  the program frame.
+  the frame of the geometry.
 
 On a bed mill whose table carries X and Y, such as the 770MX (manual p. 106), the head is
 `spindle`, and the column and enclosure are `spindle_xy`. The check places them at each
@@ -146,10 +157,40 @@ envelope. The seeded head, column and enclosure hits and a clear path are in
 `crates/nc-sim/tests/data/carrier-test-mill.toml`. The decision is
 [decisions/121-nc-sim-collision-carriers.md](decisions/121-nc-sim-collision-carriers.md).
 
-The real 770MX file has no sourced geometry or tool envelope, so its collision check is
-"not simulated". The sizes the manuals give, and what the owner must measure to place
-them, are in [nc-sim-770mx-manual-values.md](nc-sim-770mx-manual-values.md), "Geometry
-for the collision check".
+**Machine coordinates and the job.** `[geometry] frame` says what the positions are measured
+from: `"program"` (the default: the program's coordinates with every work offset zero) or
+`"machine"` (the X, Y and Z of G53, with Z at the spindle nose). A `"machine"` file needs the
+values of the job:
+
+- `--work-offset X,Y,Z`: the machine position of the program's zero. This is the work offset
+  on the control's screen when tool lengths are measured from the spindle nose. The X, Y and Z
+  are in the machine file's units, also for a metric program.
+- `--tool-envelope DIAMETER,LENGTH[,HOLDER_DIAMETER,HOLDER_LENGTH]`: the tool and holder, also
+  in the machine file's units. It is used in place of the file's `[collision]`, if any.
+- `--start-position X,Y,Z`: the machine position of the spindle when the program starts, also
+  in the machine file's units. Without it the first move is not placed.
+
+G53 moves and moves without G43 are placed by the nose. These are not placed, and are named as
+"not simulated": the way from the program start without `--start-position`, the way from
+G28/G30, a tool change or a probing move to the next point, the motion of M6 itself, a second
+work offset, and a second tool (also one that is used before the only tool change) when there
+is one `--tool-envelope`.
+
+**When the result can be "checked: no collision".** On a `"machine"` file all of these are
+necessary: the four solids, the three values above, and a program with none of the items in the
+list, no cutter compensation (G41/G42), no rotary move and no move too long for the sample cap. So a program with an M6 never gets this result, also on a fully measured machine; it can
+only report hits, or "no hit found" for the part that was checked. The tests are in
+`crates/nc-sim/tests/collision_clear.rs`.
+
+The check trusts the values that it gets: a wrong work offset gives a wrong answer. The tests
+are in `crates/nc-sim/tests/collision_setup.rs`; the decision is
+[decisions/121-nc-sim-machine-frame.md](decisions/121-nc-sim-machine-frame.md).
+
+**Tormach 770MX today:** the file has the table only, in machine coordinates, derived from
+Tormach's documents and not measured. The lane has no work offset, so there the check is
+"not simulated". The sizes the manuals give, and what the owner must measure, are in
+[nc-sim-770mx-manual-values.md](nc-sim-770mx-manual-values.md), "Geometry for the collision
+check".
 
 ## Cycle time against the owner's runs (CamCraftLabs#178)
 
@@ -250,7 +291,9 @@ and exits 1. The tests are in `crates/nc-sim/tests/settle.rs`; the decision is
   measures it.
 - The rapid rates are CamCraft's own numbers (`basis = "calibration"`); no manual gives
   them.
-- The cycle time caps the path feed only, not the feed of each axis.
+- The cycle time holds an arc to the feed limit of the axes of its plane along its whole
+  length, though each axis is at full speed only for a moment; the lower bound leaves
+  that limit out.
 
 ## The lane (CI)
 
@@ -279,7 +322,8 @@ does not expect.
 The report has a `cycle time` and a `collision` column for each program, and the summary
 counts the programs with an estimate and with a collision. Each reason for "not simulated"
 is written once in the summary, not in every row. On the 770MX both are "not simulated"
-until the machine file has its accelerations and geometry, so the lane shows the lower
+until the machine file has its accelerations and whole geometry, and the lane a work offset
+and tool for each program, so the lane shows the lower
 bound of each cycle time and does not fail for the missing values. The tests are in
 `crates/nc-sim/tests/lane_motion.rs`; the decision is
 [decisions/121-nc-sim-lane-motion.md](decisions/121-nc-sim-lane-motion.md).
@@ -312,8 +356,8 @@ that manual's spindle minimum and feed limits
 ([decisions/99-run-record-prefix-and-gap.md](decisions/99-run-record-prefix-and-gap.md),
 [decisions/174-mf-serial-prefix.md](decisions/174-mf-serial-prefix.md)).
 `nc-sim settle` shows what is still open (CamCraftLabs#174).
-CamCraftLabs#121: the owner must give sourced machine geometry and a tool/holder envelope
-for the 770MX (the checklist is in
+CamCraftLabs#121: the owner must measure the 770MX table's place and give its column, head
+and enclosure (the checklist is in
 [nc-sim-770mx-manual-values.md](nc-sim-770mx-manual-values.md)), and the motion calibration values and real air-cut records that
 CamCraftLabs#173 owns. The collision engine and the cycle-time comparison harness are
 ready; neither can confirm the real machine until those values and records exist.

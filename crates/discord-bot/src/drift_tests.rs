@@ -83,8 +83,10 @@ fn tier_rule_matches_the_python_rule() {
                 .iter()
                 .map(|(t, old)| Row {
                     post: "P".into(),
+                    machine: "M".into(),
                     feature: "drill".into(),
                     tier: TIERS[*t].into(),
+                    materials: vec![],
                     older: *old,
                 })
                 .collect(),
