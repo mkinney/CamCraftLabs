@@ -39,7 +39,8 @@ fn record(time: f64, explained: &str, sample: bool) -> String {
     }
     r.push_str(&format!(
         "date = \"2026-12-10\"\npathpilot_version = \"test\"\nprogram = \"lane/nc-sim-machine/01-air.nc\"\n\
-         result = \"accepted\"\ncycle_time_s = {time}\ncycle_time_source = \"stopwatch\"\n"
+         result = \"accepted\"\ncycle_time_s = {time}\ncycle_time_source = \"stopwatch\"\n\
+         feed_override_percent = 100\nmaxvel_override_percent = 100\n"
     ));
     if !explained.is_empty() {
         r.push_str(&format!("cycle_time_difference = \"{explained}\"\n"));
@@ -214,6 +215,48 @@ fn a_cited_run_that_is_missing_a_sample_or_not_a_record_is_an_error() {
         let e = check(&repo, &rules, &machine).expect_err(name);
         assert!(
             e.starts_with("motion.accel.x: source names") && e.contains(want),
+            "{name}: {e}"
+        );
+        let _ = std::fs::remove_dir_all(&repo);
+    }
+}
+
+// The run sheet's first run is at 25 percent (CamCraftLabs#173). Its time must not be
+// compared with the estimate at the programmed speeds, nor fitted into the machine file.
+#[test]
+fn a_run_timed_at_another_override_is_never_compared_explained_or_cited() {
+    let sim = estimate();
+    let cases = [
+        ("feed", "feed_override_percent = 100", "25"),
+        ("maxvel", "maxvel_override_percent = 100", "25"),
+        ("no-feed", "feed_override_percent = 100", ""),
+        ("no-maxvel", "maxvel_override_percent = 100", ""),
+    ];
+    for (name, line, percent) in cases {
+        let key = line.trim_end_matches(" = 100");
+        let new = if percent.is_empty() {
+            String::new()
+        } else {
+            format!("{key} = {percent}")
+        };
+        for note in ["", "any reason"] {
+            let text = record(sim, note, false).replace(line, &new);
+            let (repo, path) = fake_repo(name, &[("a.toml", text)], "test value");
+            let (rules, machine) = mill(&path);
+            let checks = check(&repo, &rules, &machine).expect("check");
+            let Verdict::Fails { why, .. } = &checks.checks[0].verdict else {
+                panic!("{name}: {:?}", checks.checks);
+            };
+            assert!(why.contains(key) && why.contains("at 100"), "{name}: {why}");
+            let _ = std::fs::remove_dir_all(&repo);
+        }
+        let text = record(sim, "", false).replace(line, &new);
+        let source = format!("{RUNS}/a.toml");
+        let (repo, path) = fake_repo(name, &[("a.toml", text)], &source);
+        let (rules, machine) = mill(&path);
+        let e = check(&repo, &rules, &machine).expect_err(name);
+        assert!(
+            e.contains("cannot calibrate") && e.contains(key),
             "{name}: {e}"
         );
         let _ = std::fs::remove_dir_all(&repo);

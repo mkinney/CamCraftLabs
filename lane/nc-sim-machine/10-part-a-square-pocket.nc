@@ -4,7 +4,7 @@
 (PART - G54 at the stock top, front-left corner. Stock reaches +X, +Y and down from there)
 (WHAT - one square pocket 0.9 x 0.9 in, 0.100 in deep, centred, tool T31 0.25 in end mill)
 (WHAT - ramp in along the first row, raster rows 0.15 in apart, one wall pass)
-(WATCH - run the air cut programs first. Start at 25 percent feed override)
+(WATCH - run the air cut programs first. Start at 25 percent feed and maxvel override)
 (RECORD - accepted or alarm text, cycle time; measure pocket X, pocket Y, depth, wall)
 (SOURCE - T31, 9500 rpm, F34, plunge and ramp F17: support/testpart/part.toml, first run CamCraftLabs#107)
 G20 G17 G90 G94 G40 G49 G80 G54

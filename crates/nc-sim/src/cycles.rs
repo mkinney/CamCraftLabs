@@ -79,6 +79,7 @@ impl Sim<'_> {
         if let Some(f) = self.need_cycle_feed(b, m) {
             return f;
         }
+        self.st.next_frame = self.cycle_frame();
         let start = self.st.pos;
         let x = num(b, 'X').unwrap_or(start[0]);
         let y = num(b, 'Y').unwrap_or(start[1]);
@@ -92,6 +93,7 @@ impl Sim<'_> {
             p[2] = r;
             self.emit(b, MoveKind::Traverse, p, None, true);
         }
+        self.set_beside(b, false);
         p[0] = x;
         p[1] = y;
         self.emit(b, MoveKind::Traverse, p, None, true);

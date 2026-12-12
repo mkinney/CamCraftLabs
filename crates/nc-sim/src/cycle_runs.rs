@@ -197,6 +197,22 @@ pub fn check(
         let verdict = if run.outcome == Outcome::Accepted {
             let estimate = cycle_time(&run, machine);
             let explanation = record.cycle_time_difference.trim();
+            // A time at another override is never compared, and never excused by a note.
+            let other_speed = record
+                .cycle_time_s
+                .and_then(|_| record.time_not_comparable());
+            if let Some(why) = other_speed {
+                out.checks.push(RunCheck {
+                    record: name,
+                    program: record.program,
+                    verdict: Verdict::Fails {
+                        sim: estimate.seconds,
+                        measured: record.cycle_time_s,
+                        why,
+                    },
+                });
+                continue;
+            }
             match (
                 difference(estimate.seconds, record.cycle_time_s, TOLERANCE),
                 estimate.seconds,

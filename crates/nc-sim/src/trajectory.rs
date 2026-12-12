@@ -6,6 +6,9 @@
 
 use std::f64::consts::PI;
 
+use crate::issue::{Move, MoveKind};
+use crate::machine::Machine;
+
 /// One move as the planner sees it, in machine units and seconds.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Seg {
@@ -179,6 +182,33 @@ pub fn arc(s: [f64; 3], e: [f64; 3], c: [f64; 3], ccw: bool, axes: [usize; 3]) -
         radius: Some(r),
         plane_axes: (a1, a2),
     })
+}
+
+const AXES3: [[usize; 3]; 3] = [[0, 1, 2], [2, 0, 1], [1, 2, 0]];
+
+/// Geometry of a move in machine units, or why it cannot be timed.
+pub(crate) fn of_move(m: &Move, machine: &Machine) -> Result<Geo, String> {
+    if m.kind == MoveKind::Probe {
+        return Err("G38 probing: the time until contact is not known".to_string());
+    }
+    if (3..6).any(|i| (m.end[i] - m.start[i]).abs() > 1e-12) {
+        return Err("a move of a rotary axis (A, B or C): rotary rates are not modelled".into());
+    }
+    let k = machine.to_program(m.inch);
+    let p = |v: [f64; 6]| [v[0] / k, v[1] / k, v[2] / k];
+    let (s, e) = (p(m.start), p(m.end));
+    match m.arc {
+        None => Ok(line(s, e)),
+        Some((c, ccw)) => {
+            let axes = match m.plane {
+                180 => AXES3[1],
+                190 => AXES3[2],
+                _ => AXES3[0],
+            };
+            arc(s, e, [c[0] / k, c[1] / k, c[2] / k], ccw, axes)
+                .ok_or_else(|| format!("line {}: arc with zero radius", m.line))
+        }
+    }
 }
 
 #[cfg(test)]

@@ -112,6 +112,32 @@ pub struct Move {
     pub blend: Blend,
     /// A G28/G30 move: it ends at a stored position that the simulator assumes.
     pub home: bool,
+    /// What X, Y and Z of `start` are measured from.
+    pub start_frame: [Frame; 3],
+    /// What X, Y and Z of `end` are measured from.
+    pub end_frame: [Frame; 3],
+    /// Cutter compensation (G41/G42) puts the tool beside this path, at one end or both:
+    /// it is on, or no move since G40 has brought the tool back to the path. The points
+    /// of the path are the programmed ones, without the offset.
+    pub beside_path: bool,
+}
+
+/// What one coordinate of the path is measured from. The path itself is printed with
+/// every offset zero; the collision check in machine coordinates needs the difference.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Frame {
+    /// No fact gives it: a stored G28/G30 position, or the place where a tool change or a
+    /// probing move ends.
+    #[default]
+    Unknown,
+    /// The place of the axis when the program starts. The coordinate is the distance from
+    /// there (zero until an incremental word moves it).
+    Start,
+    /// Work coordinates: the work offset in force (code and the P of G54.1), and whether
+    /// tool length compensation was on (Z is then the tool tip, else the spindle nose).
+    Work { wcs: (i64, i64), tlo: bool },
+    /// Machine coordinates (G53): the position of the axis itself, the spindle nose in Z.
+    Machine,
 }
 
 /// How the control joins a move to the next one (G61, G61.1, G64).
