@@ -96,6 +96,10 @@ jobs:
         run: node --test crates/machinability-web/web/files.test.mjs crates/machinability-web/web/intro.test.mjs crates/machinability-web/web/page-ids.test.mjs crates/machinability-web/web/clean.test.mjs crates/machinability-web/web/intent.test.mjs
       - name: Test the scripts of the design reader (worker, time limits, the engine's parts; CamCraftLabs#430)
         run: node --test crates/machinability-sc/web/design.test.mjs
+      - name: Test a part from a link (which links, size and type checks, refusals; CamCraftLabs#429)
+        run: node --test crates/machinability-web/web/link.test.mjs
+      - name: Test that the page scan reads every shipped script (CamCraftLabs#429)
+        run: node --test crates/machinability-web/web/page-scan.test.mjs
       - name: The engine of the design reader (from the cache, or built)
         uses: ./.github/actions/design-reader
       - name: Build the page

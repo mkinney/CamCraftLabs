@@ -17,7 +17,7 @@ export const MAX_FILE_MB = 64;
 const tooLarge = (file) => file.size > MAX_FILE_MB * 1024 * 1024;
 
 // What the page says for a file it does not check, as {text}, or null for a STEP file or a design.
-// `how` is "Drop" or "Choose". The size comes from the file's entry, so a file over the limit is never
+// `how` is "Drop", "Choose" or "Link to" (link.js). The size comes from the file's entry, so a file over the limit is never
 // read.
 export function notChecked(file, how) {
   if (!file) return { text: `That was not a file. ${how} a STEP file (.step or .stp) or a SolidCraft design (.sc or .solidcraft).` };

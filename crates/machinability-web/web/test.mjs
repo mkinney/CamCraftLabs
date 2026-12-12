@@ -376,5 +376,5 @@ test("the answer lists the hole fixes of each hole finding as text", async () =>
 });
 
 // The page's promises and notices (page-scan.mjs).
-test("the page makes no request except to its own files", () => checkNoRequests(dir));
+test("the page makes no request except to its own files and for a given link",() => checkNoRequests(dir));
 test("the page text has the clean-room, no-affiliation, advice and privacy notices", () => checkNotices(dir));

@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src data:; connect-src 'self' https:; form-action 'none'; base-uri 'none'">
 <title>machinability: how easy is a part to mill? Check a STEP file or a SolidCraft design in your browser</title>
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="style.css">
@@ -35,6 +35,14 @@
 Coming: thread and hole data taken from the design instead of typed in.
 <a href="https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#why-a-solidcraft-design-rather-than-a-step-file" rel="noopener noreferrer">Why a design rather than a shape file</a></p>
 </details>
+</div>
+<div class="link-box">
+<label for="link">Or paste a link to a part</label>
+<div class="link-row">
+<input id="link" type="url" placeholder="https link to a public file" autocomplete="off" aria-describedby="link-hint">
+<button id="link-open" type="button" disabled>Check this link</button>
+</div>
+<p id="link-hint" class="hint">Public files only. Your browser asks that site for the file, with no sign-in and no cookies; nothing is uploaded. The address of this page then opens the same part, so you can share it.</p>
 </div>
 <div class="settings">
 <label for="directions">Tool directions</label>

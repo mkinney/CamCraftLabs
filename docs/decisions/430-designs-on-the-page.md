@@ -8,6 +8,7 @@
 4. **The engine is sent as gzip parts of at most 24 MiB** (`engine.<n>.bin`), unpacked by the browser's own `DecompressionStream`. The module is about 152 MB and Cloudflare Pages (CamCraftLabs#338) refuses a file over 25 MiB.
 5. **The machining intent of a dropped design** (CamCraftLabs#396) goes into the page's settings and the design is checked with them at once. The page no longer asks for the STEP export.
 6. **CI keeps the built engine, not the build.** The composite action `.github/actions/design-reader` caches the engine (about 40 MB) under a hash of its sources, for the three jobs that build the page. The `design-reader` job builds SolidCraft natively on a pull request only when the reader or the workflow changes, and always on main; it has no debug data, no second clippy run for wasm32, and only main saves its cache.
+7. **A link to a design is checked too.** The link box and `?url=` (CamCraftLabs#429, merged first) give the file to the function that a drop calls, so a linked design takes the same path and there is no plugin pointer in place of a result. That page's policy allows `https:` requests, so `web/page-scan.mjs` now reads the scripts of `design-reader/` as well: they fetch only their own files.
 
 **Why.**
 - *Worker.* In 255 the engine ran on the page's own thread: the page stood still while a design was read, and a design that did not end would have hung the tab. The issue asks for "a plain error, no hang"; only a worker can be stopped.

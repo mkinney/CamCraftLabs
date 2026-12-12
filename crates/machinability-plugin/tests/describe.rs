@@ -1,8 +1,8 @@
 //! The panel's `describe` stays cheap (CamCraftLabs#384): SolidCraft calls it before every entry
 //! of a panel plugin, the `design.changed` listener's too, on the listener's fixed 1,000,000
-//! fuel. Built through serde_json it cost about 700,000 of that (wasmtime 48), so the listener
-//! ran out of fuel. It now copies report.rs's `LAYOUT` constants; plugin.json's `runtime.ui`
-//! is written from the same constants.
+//! fuel. Built through serde_json it cost about 700,000 of that in #389's mock harness (wasmtime
+//! 48), so the listener ran out of fuel. It now copies report.rs's `LAYOUT` constants;
+//! plugin.json's `runtime.ui` is written from the same constants.
 
 use machinability_plugin::report::{LAYOUT, PANEL_TITLE, Widget, panel_declarations};
 use serde_json::{Value, json};
