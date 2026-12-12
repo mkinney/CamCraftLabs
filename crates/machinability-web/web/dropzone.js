@@ -2,6 +2,7 @@
 // files, so a file dropped anywhere is checked and the browser does not open it. Original code.
 // "dragenter" and "dragleave" also fire for each child element under the pointer, so a count says
 // when the drag has left the page. `dropEl` is the page's drop target; `onFile(file)` checks it.
+// The moldability page (CamCraftLabs#428) uses it as it is.
 
 export function createDropzone(dropEl, onFile) {
   const hasFiles = (e) => [...(e.dataTransfer?.types ?? [])].includes("Files");
