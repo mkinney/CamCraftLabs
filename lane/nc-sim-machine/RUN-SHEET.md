@@ -77,8 +77,9 @@ gap) is still a good
 record: fill `difference` only when you know the cited fact, with its document and
 printed page (`p. N`); the reader refuses a real record whose `difference` names no page.
 Until then, do not commit the record (the test below needs a `difference` for each run
-that differs): post it on the issue, with the open question in `notes`, and commit it
-once `difference` is known. Check the records with
+that differs): post it as a comment on CamCraftLabs#173 (a closed issue still takes
+comments), with the open question in `notes`, and commit it once `difference` is known.
+Records that agree go in through a pull request. Check the records with
 `cargo test -p nc-sim --test run_records`. See what is still open, program by program,
 with `cargo run -p nc-sim -- settle --machine tormach-770mx`; it exits 0 only when every
 program has a real record that agrees or is explained (CamCraftLabs#174). Compare the
