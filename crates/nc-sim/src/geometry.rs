@@ -82,7 +82,7 @@ impl Solid {
         if self.source.trim().is_empty() {
             return bad("`source` is empty");
         }
-        if self.basis == Basis::Manual && self.page.is_none() {
+        if self.basis.lacks_page(self.page) {
             return bad("a manual value needs its `page`");
         }
         let values = [
@@ -212,7 +212,7 @@ impl CollisionTool {
         if self.source.trim().is_empty() {
             return bad("`source` is empty");
         }
-        if self.basis == Basis::Manual && self.page.is_none() {
+        if self.basis.lacks_page(self.page) {
             return bad("a manual value needs its `page`");
         }
         let values = [

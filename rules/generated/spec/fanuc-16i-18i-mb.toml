@@ -1,0 +1,197 @@
+# Spec for the generated rule file rules/generated/fanuc-16i-18i-mb.toml (CamCraftLabs#363).
+# Every rule cites verified ncfacts claims of data/ncfacts/fanuc-16i-18i-mb.jsonl (the Series
+# 16i/18i-MB operator's manual). The faulty program is the negative test of the claim: the
+# rule must fire on it. There is no same-modal-group rule: the manual (p.62) says that the
+# last code of a group in a block wins, so two of them are not an error there.
+
+control = "fanuc-16i-18i-mb"
+title = "GE Fanuc Series 16i/18i-MB (machining centre) (generated from ncfacts)"
+
+[docs]
+"GE Fanuc Series 16i/160i/160is-MB, 18i/180i/180is-MB5, 18i/180i/180is-MB Operator's Manual GFZ-63534EN/02" = "GFZ-63534EN/02"
+
+# The claims forbid any other M code; the check names the usual ones.
+[[rule]]
+id = "FANUC-16I-18I-MB-01"
+predicate = "claims"
+page = 190
+claims = [
+  { subject = "M00", predicate = "conflicts_with", object = "other M codes in same block", page = 190 },
+  { subject = "M01", predicate = "conflicts_with", object = "other M codes in same block", page = 190 },
+  { subject = "M02", predicate = "conflicts_with", object = "other M codes in same block", page = 190 },
+  { subject = "M30", predicate = "conflicts_with", object = "other M codes in same block", page = 190 },
+  { subject = "M98", predicate = "conflicts_with", object = "other M codes in same block", page = 190 },
+  { subject = "M99", predicate = "conflicts_with", object = "other M codes in same block", page = 190 },
+  { subject = "M198", predicate = "conflicts_with", object = "other M codes in same block", page = 190 },
+]
+check = { kind = "same_group", groups = [["M00", "M01", "M02", "M30", "M98", "M99", "M198"], ["M00", "M03"], ["M00", "M04"], ["M00", "M05"], ["M00", "M06"], ["M00", "M08"], ["M00", "M09"], ["M01", "M03"], ["M01", "M04"], ["M01", "M05"], ["M01", "M06"], ["M01", "M08"], ["M01", "M09"], ["M02", "M03"], ["M02", "M04"], ["M02", "M05"], ["M02", "M06"], ["M02", "M08"], ["M02", "M09"], ["M30", "M03"], ["M30", "M04"], ["M30", "M05"], ["M30", "M06"], ["M30", "M08"], ["M30", "M09"], ["M98", "M03"], ["M98", "M04"], ["M98", "M05"], ["M98", "M06"], ["M98", "M08"], ["M98", "M09"], ["M99", "M03"], ["M99", "M04"], ["M99", "M05"], ["M99", "M06"], ["M99", "M08"], ["M99", "M09"], ["M198", "M03"], ["M198", "M04"], ["M198", "M05"], ["M198", "M06"], ["M198", "M08"], ["M198", "M09"]] }
+why = "M00, M01, M02, M30, M98, M99 and M198 must be the only M code of their block; put the other M code in the block before."
+clean = "M05\nM30\n"
+fault = "M05 M30\n"
+
+[[rule]]
+id = "FANUC-16I-18I-MB-02"
+predicate = "claims"
+page = 114
+claims = [
+  { subject = "G31", predicate = "conflicts_with", object = "cutter compensation C", page = 114 },
+]
+check = { kind = "forbidden_while", codes = ["G31"], state = "cutter_comp", same_block = true }
+why = "The skip function G31 needs cutter compensation off; cancel it with G40 first."
+clean = "G41 D1 G01 X1. F100.\nG40 X2.\nG31 Z-5. F50.\n"
+fault = "G41 D1 G01 X1. F100.\nG31 Z-5. F50.\n"
+
+[[rule]]
+id = "FANUC-16I-18I-MB-03"
+predicate = "claims"
+page = 1209
+claims = [
+  { subject = "G51", predicate = "conflicts_with", object = "cutter radius compensation", page = 1209 },
+]
+check = { kind = "forbidden_while", codes = ["G51"], state = "cutter_comp" }
+why = "Scaling G51 must not start while cutter compensation is on; the control raises an alarm. Give G51 first, then G41 or G42."
+clean = "G51 X0 Y0 Z0 P2000\nG41 D1 G01 X1. F100.\n"
+fault = "G41 D1 G01 X1. F100.\nG51 X0 Y0 Z0 P2000\n"
+
+[[rule]]
+id = "FANUC-16I-18I-MB-04"
+predicate = "claims"
+page = 87
+claims = [
+  { subject = "G12.1", predicate = "conflicts_with", object = "tool offset mode G41 or G42", page = 87 },
+  { subject = "G13.1", predicate = "conflicts_with", object = "tool offset mode G41 or G42", page = 87 },
+  { subject = "G12.1", predicate = "conflicts_with", object = "modes other than G40", page = 1209 },
+]
+check = { kind = "forbidden_while", codes = ["G12.1", "G13.1"], state = "cutter_comp", same_block = true }
+why = "Polar coordinate interpolation starts (G12.1) and ends (G13.1) only with cutter compensation off; otherwise the control raises an alarm."
+clean = "G12.1\nG41 D1 G01 X1. F100.\nG40 X2.\nG13.1\n"
+fault = "G12.1\nG41 D1 G01 X1. F100.\nG13.1\n"
+
+[[rule]]
+id = "FANUC-16I-18I-MB-05"
+predicate = "claims"
+page = 107
+claims = [
+  { subject = "G06.2", predicate = "note", object = "cutter compensation must be canceled first", page = 107 },
+]
+check = { kind = "forbidden_while", codes = ["G06.2"], state = "cutter_comp", same_block = true }
+why = "NURBS interpolation G06.2 and cutter compensation cannot be active together; cancel compensation with G40 first."
+clean = "G41 D1 G01 X1. F100.\nG40 X2.\nG06.2 P4 K0. X0. Y0.\n"
+fault = "G41 D1 G01 X1. F100.\nG06.2 P4 K0. X0. Y0.\n"
+
+# G46 to G48 are left out: only the G45 claim of this control says it.
+[[rule]]
+id = "FANUC-16I-18I-MB-06"
+predicate = "claims"
+page = 305
+claims = [
+  { subject = "G45", predicate = "note", object = "tool offset; must not be used in G41/G42 mode", page = 305 },
+]
+check = { kind = "forbidden_while", codes = ["G45"], state = "cutter_comp", same_block = true }
+why = "The tool offset code G45 must not be used while cutter compensation G41/G42 is on; cancel it with G40 first."
+clean = "G41 D1 G01 X1. F100.\nG40 X2.\nG45 G00 X5. D2\n"
+fault = "G41 D1 G01 X1. F100.\nG45 X5. D2\n"
+
+# A warning: the claim is about the start of compensation, and the check also fires when
+# G41 or G42 is given again in an arc while compensation is already on.
+[[rule]]
+id = "FANUC-16I-18I-MB-07"
+predicate = "claims"
+page = 310
+claims = [
+  { subject = "G41", predicate = "note", object = "start-up requires G00 or G01", page = 310 },
+  { subject = "G42", predicate = "note", object = "start-up requires G00 or G01", page = 310 },
+]
+check = { kind = "forbidden_while", codes = ["G41", "G42"], state = "arc_motion" }
+severity = "warning"
+why = "Cutter compensation must start in a straight move (G00 or G01), not in an arc."
+clean = "G02 X2. Y2. I1. J0. F100.\nG41 D1 G01 X3.\n"
+fault = "G41 D1 G02 X2. Y2. I1. J0. F100.\n"
+
+# A warning: the claim is about a block that cancels compensation, and the check does not
+# know if compensation was on before the block.
+[[rule]]
+id = "FANUC-16I-18I-MB-08"
+predicate = "claims"
+page = 323
+claims = [
+  { subject = "G02", predicate = "conflicts_with", object = "offset cancel block", page = 323 },
+  { subject = "G03", predicate = "conflicts_with", object = "offset cancel block", page = 323 },
+]
+check = { kind = "same_group", groups = [["G40", "G02"], ["G40", "G03"]] }
+severity = "warning"
+why = "The block that cancels cutter compensation must not be an arc; the control raises an alarm. Cancel with G40 on a G00 or G01 move."
+clean = "G40 G01 X3. F100.\nG02 X5. Y2. I1. J0.\n"
+fault = "G40 G02 X5. Y2. I1. J0. F100.\n"
+
+# A warning: the control accepts the block, but the hole is not machined.
+[[rule]]
+id = "FANUC-16I-18I-MB-09"
+predicate = "claims"
+page = 217
+claims = [
+  { subject = "G73", predicate = "conflicts_with", object = "group 01 G code in same block", page = 217 },
+  { subject = "G74", predicate = "conflicts_with", object = "group 01 G code in same block", page = 219 },
+]
+check = { kind = "same_group", groups = [["G73", "G00"], ["G73", "G01"], ["G73", "G02"], ["G73", "G03"], ["G74", "G00"], ["G74", "G01"], ["G74", "G02"], ["G74", "G03"]] }
+severity = "warning"
+why = "A G00, G01, G02 or G03 in the block of G73 or G74 cancels the cycle, so the hole is not machined."
+clean = "G00 X1. Y1.\nG73 Z-5. R1. Q2. F100.\n"
+fault = "G00 G73 X1. Y1. Z-5. R1. Q2. F100.\n"
+
+[[rule]]
+id = "FANUC-16I-18I-MB-10"
+predicate = "requires_word"
+subjects = ["G161"]
+page = 1212
+why = "Infeed control G161 needs its infeed in R; without it the control raises an alarm."
+clean = "G161 R5.\n"
+fault = "G161\n"
+
+[[rule]]
+id = "FANUC-16I-18I-MB-11"
+predicate = "claims"
+page = 301
+claims = [
+  { subject = "G37", predicate = "conflicts_with", object = "H code in same block", page = 301 },
+]
+check = { kind = "words_together", triggers = ["G37"], first = ["H"], second = ["X", "Y", "Z"] }
+why = "The offset number H in the block of the tool length measurement G37 raises an alarm; give H in an earlier block."
+clean = "H1\nG37 Z100.\n"
+fault = "G37 Z100. H1\n"
+
+[[rule]]
+id = "FANUC-16I-18I-MB-12"
+predicate = "claims"
+page = 561
+claims = [
+  { subject = "G10.6", predicate = "conflicts_with", object = "drilling canned cycle", page = 561 },
+]
+check = { kind = "forbidden_while", codes = ["G10.6"], state = "canned_cycle" }
+why = "Tool withdrawal G10.6 cannot be used while a drilling cycle is active; cancel the cycle with G80 first."
+clean = "G81 X1. Y1. Z-5. R1. F100.\nG80\nG10.6 Z10.\n"
+fault = "G81 X1. Y1. Z-5. R1. F100.\nG10.6 Z10.\n"
+
+[[rule]]
+id = "FANUC-16I-18I-MB-13"
+predicate = "claims"
+page = 201
+claims = [
+  { subject = "O", predicate = "limit", object = "1 to 9999", page = 201 },
+]
+check = { kind = "word_range", word = "O", min = 1, max = 9999, integer = true }
+why = "A program number O is a whole number from 1 to 9999."
+clean = "O0001\nG00 X1.\n"
+fault = "O12345\nG00 X1.\n"
+
+[[rule]]
+id = "FANUC-16I-18I-MB-14"
+predicate = "claims"
+page = 199
+claims = [
+  { subject = "N", predicate = "limit", object = "1 to 99999", page = 199 },
+]
+check = { kind = "word_range", word = "N", min = 1, max = 99999, integer = true }
+why = "A sequence number N is a whole number from 1 to 99999."
+clean = "N10 G00 X1.\n"
+fault = "N100000 G00 X1.\n"

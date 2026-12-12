@@ -71,7 +71,7 @@ fn preflight_passes_the_bot_and_fails_anything_else() {
         .map(|b| format!("{b:02x}"))
         .collect();
     let key = PublicKey::from_hex(&hex).expect("key");
-    let app = Arc::new(App::load(&root, key, Box::new(Never)).expect("load"));
+    let app = Arc::new(App::load(&root, Some(key), Box::new(Never)).expect("load"));
     let srv = Arc::new(tiny_http::Server::http("127.0.0.1:0").expect("bind"));
     let port = srv.server_addr().to_ip().expect("ip").port();
     let t = {

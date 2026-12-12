@@ -38,7 +38,7 @@ Status: **works** (merged and usable), **pilot** (usable, with open work or a kn
 | [`camcraft-nclint`, `camcraft-ncfacts`](docs/fold-in.md) | nc-lint and ncfacts as libraries ready to copy into CamCraft, with a CI job that tries the copy. | works | |
 | [Model ranking by swarm role](docs/models/2026-12-06/README.md) | Which model fits which CamCraft swarm role, with score, cost and time per task. | works | |
 
-Open limits: the Discord bot has no Discord application yet ([#44](https://github.com/mkinney/CamCraftLabs/issues/44)); nc-sim waits for real-machine runs ([#121](https://github.com/mkinney/CamCraftLabs/issues/121)); support-tiers has one accepted post so far ([#171](https://github.com/mkinney/CamCraftLabs/issues/171)); camcraft-audit waits for a recorded run inside CamCraft ([#162](https://github.com/mkinney/CamCraftLabs/issues/162)).
+Open limits: the Discord bot waits for its test-server run through the CamCraft Bot ([#167](https://github.com/mkinney/CamCraftLabs/issues/167)); nc-sim waits for real-machine runs ([#121](https://github.com/mkinney/CamCraftLabs/issues/121)); support-tiers has one accepted post so far ([#171](https://github.com/mkinney/CamCraftLabs/issues/171)); camcraft-audit waits for a recorded run inside CamCraft ([#162](https://github.com/mkinney/CamCraftLabs/issues/162)).
 
 **Labs site.** `scripts/site/build.sh` builds the site; CI checks it on every pull request and deploys it from `main`. See [docs/evaluation-site.md](docs/evaluation-site.md).
 

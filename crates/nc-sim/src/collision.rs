@@ -350,6 +350,7 @@ fn issue(
         )),
         cite,
         basis: Some(basis),
+        basis_page: None, // a solid with a page is cited above
         fix: Some(format!("raise the tool or move the path around the {name}")),
     }
 }
