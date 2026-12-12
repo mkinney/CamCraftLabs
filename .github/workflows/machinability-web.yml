@@ -111,16 +111,14 @@ jobs:
           path: target/machinability-web
   # The wheel and the Full screen button of the 3D view in Firefox and Safari (CamCraftLabs#382), on
   # the page that the job above built. Chrome has the same checks in its smoke test. Both browsers
-  # and their WebDriver servers are part of the runner images.
+  # and their WebDriver servers are part of the macOS image; Firefox on the Linux image has no WebGL.
   browsers:
     needs: page
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { browser: firefox, os: ubuntu-latest }
-          - { browser: safari, os: macos-15 }
-    runs-on: ${{ matrix.os }}
+        browser: [firefox, safari]
+    runs-on: macos-15
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4

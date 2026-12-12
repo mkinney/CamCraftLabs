@@ -19,6 +19,7 @@ export const STATE = `(() => {
   const c = document.getElementById("view");
   const pane = document.getElementById("pane");
   return {
+    wheels: window.wheelsSeen?.slice(-4) ?? [],
     y: scrollY, win: [innerWidth, innerHeight], dpr: devicePixelRatio,
     camera: JSON.parse(c.dataset.camera), glError: Number(c.dataset.glError),
     css: [c.clientWidth, c.clientHeight], pixels: [c.width, c.height],
@@ -77,6 +78,11 @@ export async function checkWheelAndFull(b) {
   // Room to scroll both ways. The control: a wheel beside the view does scroll this page, so the
   // wheel turns of this test are real ones.
   await b.evaluate(`document.getElementById("stage").scrollIntoView({ block: "center" })`);
+  // The last wheel events of the page, for the message of a failed check.
+  await b.evaluate(`(() => {
+    window.wheelsSeen = [];
+    window.addEventListener("wheel", (e) => window.wheelsSeen.push([e.target.id || e.target.tagName, e.deltaY, e.cancelable, e.defaultPrevented]), { passive: true });
+  })()`);
   await sleep(300);
   const start = await b.evaluate(STATE);
   assert.ok(start.y > 0, `the page is scrolled: ${JSON.stringify(start)}`);

@@ -16,8 +16,7 @@ const PORT = 4457;
 const BROWSERS = {
   firefox: {
     command: ["geckodriver", "--port", String(PORT)],
-    // WebGL without a graphics card, as on the CI runner.
-    capabilities: { browserName: "firefox", "moz:firefoxOptions": { args: ["-headless"], prefs: { "webgl.force-enabled": true } } },
+    capabilities: { browserName: "firefox", "moz:firefoxOptions": { prefs: { "webgl.force-enabled": true } } },
   },
   safari: { command: ["safaridriver", "-p", String(PORT)], capabilities: { browserName: "safari" } },
 };
@@ -57,6 +56,10 @@ function driver(session) {
       const p = await evaluate(
         `(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: Math.round((r.left + r.right) / 2), y: Math.round((r.top + r.bottom) / 2) }; })()`,
       );
+      // The mouse goes there first, as a person's does: Safari gives the turns of one wheel gesture
+      // to the element it began on until the mouse moves.
+      const move = { type: "pointerMove", origin: "viewport", duration: 50 };
+      await actions([{ type: "pointer", id: "mouse", parameters: { pointerType: "mouse" }, actions: [{ ...move, x: p.x - 3, y: p.y }, { ...move, ...p }] }]);
       await actions([{ type: "wheel", id: "wheel", actions: [{ type: "scroll", ...p, deltaX: 0, deltaY, duration: 0, origin: "viewport" }] }]);
     },
     async esc() {
