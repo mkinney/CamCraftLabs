@@ -238,6 +238,10 @@ pub enum Check {
         /// (Mach3 `M98 (part.tap)`) stands in for the word.
         #[serde(default)]
         or_file: bool,
+        /// One-shot codes that cancel the trigger when written after it in the block: the
+        /// control runs only the later code, so the trigger needs no words then.
+        #[serde(default)]
+        superseded_by: Vec<String>,
     },
     /// A trigger code must not have a word of `first` and a word of `second` together.
     WordsTogether {

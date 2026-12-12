@@ -73,14 +73,21 @@ no_safe_suggestion = "Only the programmer knows the move time each block should 
 clean = "G93\nG01 X1. F20.\nG01 Y1. F30.\n"
 fault = "G93\nG01 X1. F20.\nG01 Y1.\n"
 
+# Rules 04 to 06: G35 and G37.1 are group 00 codes. With another group 00 code later in
+# the block only that later code runs (pp. 247, 249), so the hole count is not needed
+# then. `superseded_by` is the group 00 list of the G code table (pp. 41 to 43); a test
+# keeps it equal to the verified group 00 claims.
 [[rule]]
 id = "MAZAK-SMOOTHX-04"
-predicate = "requires_word"
-subjects = ["G35"]
+predicate = "claims"
 page = 247
-nonzero = true
+claims = [
+  { subject = "G35", predicate = "requires_word", object = "K", page = 247 },
+  { subject = "G35", predicate = "same_block", object = "group 00 G-code executes only the later one", page = 247 },
+]
+check = { kind = "requires_word", triggers = ["G35"], any_of = ["K"], nonzero = true, superseded_by = ["G04", "G05", "G07", "G07.1", "G09", "G10", "G11", "G12", "G13", "G27", "G28", "G29", "G30", "G31", "G31.1", "G31.2", "G31.3", "G34.1", "G35", "G36", "G37", "G37.1", "G38", "G39", "G45", "G46", "G47", "G48", "G52", "G53", "G53.1", "G60", "G65", "G81.1", "G92", "G92.5", "G117", "G118", "G124", "G125", "G148", "G149"] }
 impact = "will_fail"
-why = "The hole pattern cycle G35 (holes on an arc) needs K, the number of holes. Without K, or with K0, the control alarms."
+why = "The hole pattern cycle G35 (holes on a line at an angle) needs K, the number of holes. Without K, or with K0, the control alarms."
 no_safe_suggestion = "Only the programmer knows how many holes the pattern has, so no fix can be suggested safely; add the K word."
 clean = "G81 Z-5. R2. F100.\nG35 X0. Y0. I50. J0. K6\n"
 fault = "G81 Z-5. R2. F100.\nG35 X0. Y0. I50. J0.\n"
@@ -92,8 +99,9 @@ predicate = "claims"
 page = 249
 claims = [
   { subject = "G37.1", predicate = "requires_word", object = "P K", page = 249 },
+  { subject = "G37.1", predicate = "same_block", object = "group 00 G-code executes only the later one", page = 249 },
 ]
-check = { kind = "requires_word", triggers = ["G37.1"], any_of = ["P"], nonzero = true }
+check = { kind = "requires_word", triggers = ["G37.1"], any_of = ["P"], nonzero = true, superseded_by = ["G04", "G05", "G07", "G07.1", "G09", "G10", "G11", "G12", "G13", "G27", "G28", "G29", "G30", "G31", "G31.1", "G31.2", "G31.3", "G34.1", "G35", "G36", "G37", "G37.1", "G38", "G39", "G45", "G46", "G47", "G48", "G52", "G53", "G53.1", "G60", "G65", "G81.1", "G92", "G92.5", "G117", "G118", "G124", "G125", "G148", "G149"] }
 impact = "will_fail"
 why = "The grid hole pattern G37.1 needs P, the number of holes in X. Without P, or with P0, the control alarms."
 no_safe_suggestion = "Only the programmer knows the number of holes, so no fix can be suggested safely; add the P word."
@@ -106,8 +114,9 @@ predicate = "claims"
 page = 249
 claims = [
   { subject = "G37.1", predicate = "requires_word", object = "P K", page = 249 },
+  { subject = "G37.1", predicate = "same_block", object = "group 00 G-code executes only the later one", page = 249 },
 ]
-check = { kind = "requires_word", triggers = ["G37.1"], any_of = ["K"], nonzero = true }
+check = { kind = "requires_word", triggers = ["G37.1"], any_of = ["K"], nonzero = true, superseded_by = ["G04", "G05", "G07", "G07.1", "G09", "G10", "G11", "G12", "G13", "G27", "G28", "G29", "G30", "G31", "G31.1", "G31.2", "G31.3", "G34.1", "G35", "G36", "G37", "G37.1", "G38", "G39", "G45", "G46", "G47", "G48", "G52", "G53", "G53.1", "G60", "G65", "G81.1", "G92", "G92.5", "G117", "G118", "G124", "G125", "G148", "G149"] }
 impact = "will_fail"
 why = "The grid hole pattern G37.1 needs K, the number of holes in Y. Without K, or with K0, the control alarms."
 no_safe_suggestion = "Only the programmer knows the number of holes, so no fix can be suggested safely; add the K word."

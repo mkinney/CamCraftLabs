@@ -189,16 +189,18 @@ no_safe_suggestion = "Only the programmer knows the move time each block should 
 [[rule]]
 id = "MAZAK-SMOOTHX-04"
 kind = "requires_word"
-triggers = ["G35"]
 any_of = ["K"]
 nonzero = true
-fact = "G35 needs the word K (verified ncfacts claim, mazak-smoothx p.247)."
+superseded_by = ["G04", "G05", "G07", "G07.1", "G09", "G10", "G11", "G12", "G13", "G27", "G28", "G29", "G30", "G31", "G31.1", "G31.2", "G31.3", "G34.1", "G35", "G36", "G37", "G37.1", "G38", "G39", "G45", "G46", "G47", "G48", "G52", "G53", "G53.1", "G60", "G65", "G81.1", "G92", "G92.5", "G117", "G118", "G124", "G125", "G148", "G149"]
+triggers = ["G35"]
+fact = "Check of the spec, from verified ncfacts claims (mazak-smoothx p.247): G35 requires_word: K; G35 same_block: group 00 G-code executes only the later one."
 source = { doc = "Mazak-H747PB0049E", page = 247 }
 from_facts = [
   { subject = "G35", predicate = "requires_word", object = "K", page = 247 },
+  { subject = "G35", predicate = "same_block", object = "group 00 G-code executes only the later one", page = 247 },
 ]
 impact = "will_fail"
-why = "The hole pattern cycle G35 (holes on an arc) needs K, the number of holes. Without K, or with K0, the control alarms."
+why = "The hole pattern cycle G35 (holes on a line at an angle) needs K, the number of holes. Without K, or with K0, the control alarms."
 no_safe_suggestion = "Only the programmer knows how many holes the pattern has, so no fix can be suggested safely; add the K word."
 
 [[rule]]
@@ -206,11 +208,13 @@ id = "MAZAK-SMOOTHX-05"
 kind = "requires_word"
 any_of = ["P"]
 nonzero = true
+superseded_by = ["G04", "G05", "G07", "G07.1", "G09", "G10", "G11", "G12", "G13", "G27", "G28", "G29", "G30", "G31", "G31.1", "G31.2", "G31.3", "G34.1", "G35", "G36", "G37", "G37.1", "G38", "G39", "G45", "G46", "G47", "G48", "G52", "G53", "G53.1", "G60", "G65", "G81.1", "G92", "G92.5", "G117", "G118", "G124", "G125", "G148", "G149"]
 triggers = ["G37.1"]
-fact = "Check of the spec, from verified ncfacts claims (mazak-smoothx p.249): G37.1 requires_word: P K."
+fact = "Check of the spec, from verified ncfacts claims (mazak-smoothx p.249): G37.1 requires_word: P K; G37.1 same_block: group 00 G-code executes only the later one."
 source = { doc = "Mazak-H747PB0049E", page = 249 }
 from_facts = [
   { subject = "G37.1", predicate = "requires_word", object = "P K", page = 249 },
+  { subject = "G37.1", predicate = "same_block", object = "group 00 G-code executes only the later one", page = 249 },
 ]
 impact = "will_fail"
 why = "The grid hole pattern G37.1 needs P, the number of holes in X. Without P, or with P0, the control alarms."
@@ -221,11 +225,13 @@ id = "MAZAK-SMOOTHX-06"
 kind = "requires_word"
 any_of = ["K"]
 nonzero = true
+superseded_by = ["G04", "G05", "G07", "G07.1", "G09", "G10", "G11", "G12", "G13", "G27", "G28", "G29", "G30", "G31", "G31.1", "G31.2", "G31.3", "G34.1", "G35", "G36", "G37", "G37.1", "G38", "G39", "G45", "G46", "G47", "G48", "G52", "G53", "G53.1", "G60", "G65", "G81.1", "G92", "G92.5", "G117", "G118", "G124", "G125", "G148", "G149"]
 triggers = ["G37.1"]
-fact = "Check of the spec, from verified ncfacts claims (mazak-smoothx p.249): G37.1 requires_word: P K."
+fact = "Check of the spec, from verified ncfacts claims (mazak-smoothx p.249): G37.1 requires_word: P K; G37.1 same_block: group 00 G-code executes only the later one."
 source = { doc = "Mazak-H747PB0049E", page = 249 }
 from_facts = [
   { subject = "G37.1", predicate = "requires_word", object = "P K", page = 249 },
+  { subject = "G37.1", predicate = "same_block", object = "group 00 G-code executes only the later one", page = 249 },
 ]
 impact = "will_fail"
 why = "The grid hole pattern G37.1 needs K, the number of holes in Y. Without K, or with K0, the control alarms."

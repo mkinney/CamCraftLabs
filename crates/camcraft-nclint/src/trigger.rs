@@ -22,6 +22,18 @@ fn arc_without_xyz(block: &Block, modal: &Modal) -> bool {
         || (arc_words() && block.codes('G').all(|(_, n)| no_arc_words(n)))
 }
 
+/// A code of `later` is the last of `code` and `later` written in the block: the control
+/// runs only that later one-shot code, so `code` does not execute.
+pub(crate) fn superseded(block: &Block, code: Code, later: &[Code]) -> bool {
+    let last = block
+        .words
+        .iter()
+        .filter_map(|w| w.code())
+        .filter(|c| *c == code || later.contains(c))
+        .last();
+    last.is_some_and(|c| c != code)
+}
+
 /// The trigger code that applies to this block (`modal` is the state after the block).
 pub(crate) fn triggered(
     block: &Block,

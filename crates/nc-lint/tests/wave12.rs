@@ -230,6 +230,47 @@ fn smoothx_hole_counts_must_not_be_zero() {
     );
 }
 
+/// With another group 00 code later in the block only the later code runs (pp. 247,
+/// 249): `G35 G04 P1` and `G37.1 G04 P1` are a dwell and need no hole count. Written
+/// the other way round, the hole pattern runs and its count is still required.
+#[test]
+fn smoothx_hole_pattern_cancelled_by_a_later_group_00_code_needs_no_count() {
+    let c = "mazak-smoothx";
+    assert_eq!(rule_ids(c, "G35 G04 P1\n"), Vec::<String>::new());
+    assert_eq!(rule_ids(c, "G37.1 G04 P1\n"), Vec::<String>::new());
+    assert_eq!(rule_ids(c, "G35 G37.1 X0. Y0. I10. P5 J10. K3\n"), Vec::<String>::new());
+    assert_eq!(rule_ids(c, "G04 P1 G35\n"), ["MAZAK-SMOOTHX-04"]);
+    assert_eq!(
+        rule_ids(c, "G04 P1 G37.1\n"),
+        ["MAZAK-SMOOTHX-05", "MAZAK-SMOOTHX-06"]
+    );
+    assert_eq!(rule_ids(c, "G37.1 G04 G35 X0. Y0.\n"), ["MAZAK-SMOOTHX-04"]);
+}
+
+/// The `superseded_by` list of each SmoothX rule is the set of verified group 00
+/// claims of the data, so a claim added or dropped there shows here.
+#[test]
+fn smoothx_superseded_by_is_the_verified_group_00_list() {
+    let c = "mazak-smoothx";
+    let want: std::collections::BTreeSet<String> = facts(c)
+        .into_iter()
+        .filter(|f| f.predicate == "in_modal_group" && f.object == "00")
+        .filter(|f| f.trust.is_verified() && f.subject.starts_with('G'))
+        .map(|f| f.subject)
+        .collect();
+    let mut seen = 0;
+    for rule in generated(c).rules {
+        if let Check::RequiresWord { superseded_by, .. } = &rule.check
+            && !superseded_by.is_empty()
+        {
+            let got: std::collections::BTreeSet<String> = superseded_by.iter().cloned().collect();
+            assert_eq!(got, want, "{}", rule.id);
+            seen += 1;
+        }
+    }
+    assert_eq!(seen, 3);
+}
+
 /// A punch tapping block needs Z (or X), R, F and I (pp. 223 to 228): each missing
 /// word is its own finding, and F may come from an earlier block.
 #[test]

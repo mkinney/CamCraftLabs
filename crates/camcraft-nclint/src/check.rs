@@ -5,7 +5,7 @@ use crate::advice::Advice;
 use crate::rules::{Check, Rule, RuleSet, Scope, Severity, State, codes};
 use crate::state::{Modal, MoveKind, letter_index, moves_axis};
 use crate::token::{Block, Code, Dialect, FormatIssue, tokenize_joined};
-use crate::trigger::triggered;
+use crate::trigger::{superseded, triggered};
 
 /// One finding.
 #[derive(Debug, Clone, PartialEq)]
@@ -255,12 +255,15 @@ fn check_after(
             positive,
             state,
             or_file,
+            superseded_by,
         } => {
             if state.is_some_and(|s| !state_after(modal, s)) {
                 return None;
             }
             let code = triggered(block, modal, &codes(triggers), *when)?;
-            if *or_file && block.bracketed.contains(&code) {
+            if (*or_file && block.bracketed.contains(&code))
+                || superseded(block, code, &codes(superseded_by))
+            {
                 return None;
             }
             let value = |l: char| match scope {

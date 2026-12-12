@@ -4,7 +4,7 @@ use crate::advice::Advice;
 use crate::rules::{Check, Rule, RuleSet, Scope, Severity, State, codes};
 use crate::state::{Modal, MoveKind, letter_index, moves_axis};
 use crate::token::{Block, Code, Dialect, FormatIssue, tokenize_joined};
-use crate::trigger::triggered;
+use crate::trigger::{superseded, triggered};
 
 /// One finding.
 #[derive(Debug, Clone, PartialEq)]
@@ -254,12 +254,14 @@ fn check_after(
             positive,
             state,
             or_file,
+            superseded_by,
         } => {
             if state.is_some_and(|s| !state_after(modal, s)) {
                 return None;
             }
             let code = triggered(block, modal, &codes(triggers), *when)
-                .filter(|c| !*or_file || !block.bracketed.contains(c))?;
+                .filter(|c| !*or_file || !block.bracketed.contains(c))
+                .filter(|c| !superseded(block, *c, &codes(superseded_by)))?;
             let value = |l: char| match scope {
                 Scope::Block => block.word(l).and_then(|w| w.value),
                 Scope::Modal => letter_index(l).and_then(|i| modal.seen[i]),
