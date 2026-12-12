@@ -109,7 +109,8 @@ fn record(program: &str, time: Option<f64>, sample: bool) -> String {
     ));
     match time {
         Some(t) => r.push_str(&format!(
-            "result = \"accepted\"\ncycle_time_s = {t}\ncycle_time_source = \"stopwatch\"\n"
+            "result = \"accepted\"\ncycle_time_s = {t}\ncycle_time_source = \"stopwatch\"\n\
+             feed_override_percent = 100\nmaxvel_override_percent = 100\n"
         )),
         None => r.push_str("result = \"refused\"\nalarm_text = \"test alarm\"\n"),
     }
