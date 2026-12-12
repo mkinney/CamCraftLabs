@@ -51,6 +51,21 @@ test("many calls in a row, with a large program, stay correct", () => {
   assert.equal(linter.lint("fanuc-0if-mc", example).findings.length > 0, true);
 });
 
+// CamCraftLabs#379: the size limit, by the file's size on the page and again in the module.
+test("a file over 64 MB is refused by its size; one of exactly 64 MB is taken", async () => {
+  const { MAX_FILE_MB, tooLarge } = await import(pathToFileURL(join(dir, "files.js")).href);
+  const cap = 64 * 1024 * 1024;
+  assert.equal(MAX_FILE_MB, 64);
+  assert.equal(tooLarge({ name: "a.nc", size: cap }), null);
+  assert.equal(tooLarge({ name: "a.nc", size: cap + 1 }), "a.nc is larger than 64 MB, the most this page reads. It was not read.");
+});
+
+test("the module refuses a pasted program over the limit, and works after it", () => {
+  const r = linter.lint("grbl", " ".repeat(65 * 1024 * 1024));
+  assert.deepEqual(r, { ok: false, error: "the program is larger than 64 MB" });
+  assert.equal(linter.lint("fanuc-0if-mc", example).findings.length, 2);
+});
+
 test("the page makes no request except to its own files", async () => {
   const html = await readFile(join(dir, "index.html"), "utf8");
   // The real policy is the content of the CSP meta tag (not a comment), and it is exactly this.
@@ -67,7 +82,7 @@ test("the page makes no request except to its own files", async () => {
   }
   // The page's scripts: no network call except fetch of a plain relative file, no URL in a
   // variable, no image or beacon, no dynamic code.
-  for (const name of ["app.js", "glue.js"]) {
+  for (const name of ["app.js", "glue.js", "files.js"]) {
     const js = await readFile(join(dir, name), "utf8");
     assert.doesNotMatch(
       js,

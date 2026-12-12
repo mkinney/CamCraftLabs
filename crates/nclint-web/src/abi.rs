@@ -2,7 +2,7 @@
 //! there is no wasm-bindgen. Original design.
 //!
 //! JavaScript calls `input_buffer(n)` to get the address of an `n`-byte area in the module's
-//! memory, writes the UTF-8 text there, then calls `lint(control_len, program_len)` (the
+//! memory (null when `n` is over the limit), writes the UTF-8 text there, then calls `lint(control_len, program_len)` (the
 //! control id first, the program right after it) or `controls()`. Each returns the length of
 //! the JSON result, which is read at `output_ptr()`.
 
@@ -24,12 +24,21 @@ fn set_output(text: String) -> usize {
     len
 }
 
-/// Makes the input area `len` bytes long and returns its address.
+/// Largest program that the page reads (bytes), the same as web/files.js `MAX_FILE_MB`.
+pub const MAX_PROGRAM_BYTES: usize = 64 * 1024 * 1024;
+/// Largest input area: the largest program and 1 KiB for the control id beside it.
+pub const MAX_INPUT_BYTES: usize = MAX_PROGRAM_BYTES + 1024;
+
+/// Makes the input area `len` bytes long and returns its address. More than `MAX_INPUT_BYTES` is
+/// refused before any memory is taken: the area stays empty and the address is null (CamCraftLabs#379).
 #[unsafe(no_mangle)]
 pub extern "C" fn input_buffer(len: usize) -> *const u8 {
     INPUT.with(|b| {
         let mut b = b.borrow_mut();
         b.clear();
+        if len > MAX_INPUT_BYTES {
+            return std::ptr::null();
+        }
         b.resize(len, 0);
         b.as_ptr()
     })

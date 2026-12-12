@@ -15,6 +15,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { startServer } from "./smoke-server.mjs";
+import { checkSize } from "./smoke-size.mjs";
 
 const POLL_MS = 100;
 const READY_MS = 30_000;
@@ -344,6 +345,9 @@ async function main() {
       );
     }
 
+    // 4. A file over the size limit is refused and never read (CamCraftLabs#379, smoke-size.mjs).
+    const big = await checkSize(evaluate);
+
     // The console must stay clean: no errors and no CSP violations (CamCraftLabs#96 item 1).
     assert.equal(errors.length, 0, `the browser console must stay clean:\n  ${errors.join("\n  ")}`);
 
@@ -355,6 +359,7 @@ async function main() {
     }
     console.log("every control lints the seeded program:");
     for (const run of runs) console.log(`  ${run.id}: ${count(run)} finding(s)`);
+    console.log(big);
     console.log(`console: 0 errors, ${warnings.length} warning(s)`);
     for (const warning of warnings) console.log(`  warning: ${warning}`);
     console.log("smoke test passed");

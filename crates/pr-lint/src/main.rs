@@ -167,7 +167,12 @@ fn run_diff(args: &[String]) -> Result<bool, String> {
     for p in diff::parse(&patch) {
         let content = match (p.status(), p.new_path.as_deref()) {
             (Status::Deleted, _) | (_, None) => None,
-            (_, Some(path)) => read_tree_file(&opts.root, path),
+            (_, Some(path)) => {
+                pr_lint::tree::read(Path::new(&opts.root), path).unwrap_or_else(|e| {
+                    eprintln!("pr-lint: warning: {e}");
+                    None
+                })
+            }
         };
         input.files.push(FileChange {
             status: p.status(),
@@ -179,16 +184,6 @@ fn run_diff(args: &[String]) -> Result<bool, String> {
         });
     }
     finish(input, &opts)
-}
-
-/// The file as it stands under `root`, when it is there and is text.
-fn read_tree_file(root: &str, path: &str) -> Option<String> {
-    let text = std::fs::read_to_string(Path::new(root).join(path)).ok()?;
-    if text.contains('\0') {
-        None
-    } else {
-        Some(text)
-    }
 }
 
 /// Renders, writes and reports one lint run; returns the gate result.

@@ -14,5 +14,5 @@ cargo build -p nclint-web --release --target wasm32-unknown-unknown --locked
 rm -rf "$out"
 mkdir -p "$out"
 cp target/wasm32-unknown-unknown/release/nclint_web.wasm "$out/nclint_web.wasm"
-cp "$here"/web/index.html "$here"/web/app.js "$here"/web/glue.js "$here"/web/style.css "$here"/web/example.nc "$out/"
+cp "$here"/web/index.html "$here"/web/app.js "$here"/web/glue.js "$here"/web/files.js"$here"/web/style.css "$here"/web/example.nc "$out/"
 echo "built $out"
