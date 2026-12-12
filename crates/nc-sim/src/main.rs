@@ -165,7 +165,7 @@ fn single(o: &Opts) -> Result<bool, String> {
         println!("  line {line}: not simulated: {why}");
     }
     for i in &run.issues {
-        let src = i.to_finding(file).why.source.show();
+        let src = i.source_line(file);
         println!(
             "  line {}: {}[{}] {} ({src})",
             i.line,
