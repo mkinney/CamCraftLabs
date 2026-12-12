@@ -13,7 +13,7 @@ The lane for CamCraftLabs#7, extended beyond the pilot by CamCraftLabs#125. It f
 | [`lane/readback.sh`](../lane/readback.sh) | The non-blocking rs274 read-back over the programs marked `readback = true`. It runs on a docker host: this machine (`-`) or one reached by ssh. |
 | [`.github/workflows/nclint-lane.yml`](../.github/workflows/nclint-lane.yml) | The nightly workflow at 03:23 UTC. It also runs on `workflow_dispatch` (input: CamCraft ref) and on PRs that touch the lane. CamCraft is cloned read-only (sparse, no credentials kept). Jobs: `lint` (the gate) and `readback` (`continue-on-error`). Artifacts: `nclint-lane-report` and `nclint-lane-readback`. |
 
-The `lint` job runs the generated lane. Then it copies the goldens and the catalog, removes `Q` from the `G73` block of the copied `drill_peck.nc`, and checks that `nc-lint lane` exits 1 on the copy with `FANUC-0IF-MC-06` at line 16. This is the "a seeded fault in a copy of a golden makes it fail" check from the issue, done end to end through the exit code.
+The `lint` job runs the generated lane. Then it copies the goldens and the catalog, removes `Q` from the `G73` block of the copied `drill_peck.nc`, and checks that `nc-lint lane` exits 1 on the copy with `FANUC-0IF-MC-06` at the line of that block. This is the "a seeded fault in a copy of a golden makes it fail" check from the issue, done end to end through the exit code.
 
 ### Run it locally
 
