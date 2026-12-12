@@ -68,18 +68,34 @@ pub fn button(
     saved: Result<Option<&Model>, &str>,
 ) -> Result<Button, String> {
     match saved {
-        Err(_) if !like && is_place(row) => {
-            crate::fix::row_pick(row, false, None).map(Button::Take)
-        }
-        Err(text) => Ok(Button::Refuse(text.to_string())),
+        Err(text) => Ok(match place_pick(row).filter(|_| !like) {
+            Some(pick) => Button::Take(pick),
+            None => Button::Refuse(text.to_string()),
+        }),
         Ok(model) => crate::fix::row_pick(row, like, model).map(Button::Take),
     }
 }
 
-/// Whether `row` is the row of one place (list.rs `Kind::Finding`).
-fn is_place(row: &str) -> bool {
-    matches!(
-        crate::list::kind(row),
-        Some((crate::list::Kind::Finding, _))
-    )
+/// The status after a click on a place row of a panel that does not read: **Fix chosen** still
+/// fixes it (review of PR #410). A fixed sentence that fits the status rows whole; the read
+/// error itself is in the click's reply and in the status of any other row.
+pub const PLACE_STILL_FIXES: &str = "Fix chosen still fixes this one place. For the whole list, press Rate again: the saved list does not read.";
+
+/// The status after a click on `row` when the saved panel does not read (`text`, from
+/// [`panel`]): on a place row [`PLACE_STILL_FIXES`], since [`button`] takes that one finding
+/// without the list; on any other row `text`.
+pub fn click_status(row: &str, text: &str) -> String {
+    match place_pick(row) {
+        Some(_) => PLACE_STILL_FIXES.to_string(),
+        None => text.to_string(),
+    }
+}
+
+/// The pick of **Fix chosen** on `row` when it is the row of one place: the pick that
+/// `fix::row_pick` gives it with no list (that one finding); `None` for any other row.
+fn place_pick(row: &str) -> Option<Pick> {
+    match crate::fix::row_pick(row, false, None) {
+        Ok(pick @ Pick::Numbers(_)) => Some(pick),
+        _ => None,
+    }
 }
