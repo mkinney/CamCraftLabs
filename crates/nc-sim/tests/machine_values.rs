@@ -127,6 +127,72 @@ fn the_axis_limit_follows_the_program_units() {
     assert!(texts("G21\nG0 X0 Y0 Z25\nG1 Z-2 F6000", "NS-FEED-MAX").is_empty());
 }
 
+#[test]
+fn a_limit_finding_has_the_source_and_page_of_its_own_value() {
+    let (_, m) = rules_and_machine();
+    for (body, rule, axis, key, page) in [
+        (
+            "G1 Z-0.1 F280",
+            "NS-FEED-MAX",
+            "the Z feed",
+            "feed.z",
+            Some(33),
+        ),
+        (
+            "G1 X1 F310",
+            "NS-FEED-MAX",
+            "feed F310",
+            "feed.max_per_min",
+            Some(33),
+        ),
+        ("G0 Y8", "NS-TRAVEL", "more Y travel", "travel.y", Some(33)),
+        ("S150 M3", "NS-RPM-MIN", "S150", "spindle.min_rpm", Some(32)),
+        (
+            "S10001 M3",
+            "NS-RPM-MAX",
+            "S10001",
+            "spindle.max_rpm",
+            Some(33),
+        ),
+        // Not an operator-manual value: the finding names no page of one.
+        ("T11 M6", "NS-TOOL-POCKET", "T11", "changer.pockets", None),
+    ] {
+        let r = run(&format!("G0 X0 Y0 Z1\n{body}"));
+        let i = r
+            .issues
+            .iter()
+            .find(|i| i.rule_id == rule && i.what.contains(axis))
+            .unwrap_or_else(|| panic!("{body}: {:?}", r.issues));
+        let f = i.to_finding("a.nc");
+        f.validate().expect("the shared form");
+        assert_eq!(f.why.source.page, page, "{key}");
+        let text = &m.sources.get(key).expect(key).source;
+        assert_eq!(f.why.source.document.as_ref(), Some(text), "{key}");
+        // As text the page stands before the source, which can name a second manual.
+        let line = match page {
+            Some(p) => format!("manual p.{p}: {text}"),
+            None => text.clone(),
+        };
+        assert_eq!(i.source_line("a.nc"), line);
+    }
+    // An own rule takes no machine value's source.
+    let own = run("T0 M6\nG0 X0 Y0 Z1\nG1 X1");
+    let own = own.issues.iter().find(|i| i.rule_id == "NS-TOOL-NONE");
+    let line = own.expect("no tool").source_line("a.nc");
+    assert!(line.starts_with("nc-sim own rule"), "{line}");
+}
+
+#[test]
+fn a_limit_with_no_entry_names_the_file_source_and_no_page() {
+    let (rules, mut m) = rules_and_machine();
+    m.sources.clear();
+    let text = format!("{}G0 X0 Y0 Z1\nG1 Z-0.1 F280\nM30\n", common::HEAD);
+    let r = nc_sim::simulate(&text, &rules, &m);
+    let i = r.issues.iter().find(|i| i.rule_id == "NS-FEED-MAX");
+    let source = i.expect("the Z feed").to_finding("a.nc").why.source;
+    assert_eq!((source.document, source.page), (Some(m.source), None));
+}
+
 const BASE: &str = "name = \"t\"\ncontrol = \"tormach-pathpilot\"\nkind = \"mill\"\nunits = \"inch\"\n\
 source = \"test\"\n[travel]\nx = 1.0\ny = 1.0\nz = 1.0\n[spindle]\nmin_rpm = 1.0\nmax_rpm = 2.0\n\
 [changer]\npockets = 1\n[cycles]\npeck_clearance = 0.01\n";
@@ -196,6 +262,10 @@ fn a_source_is_a_manual_fact_only_with_its_page() {
 
     let err = |entry: &str| read(entry).expect_err(entry);
     assert!(err("{ basis = \"manual\", source = \"a manual\" }").contains("needs its `page`"));
+    // Printed pages start at 1.
+    assert!(
+        err("{ basis = \"manual\", page = 0, source = \"a manual\" }").contains("needs its `page`")
+    );
     assert!(err("{ basis = \"manual\", page = 7, source = \" \" }").contains("empty"));
     for bad in [
         "{ basis = \"guess\", source = \"x\" }",

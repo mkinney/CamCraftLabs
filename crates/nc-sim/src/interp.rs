@@ -7,7 +7,7 @@ use findings::Severity;
 use nc_lint::token::{Block, tokenize};
 
 use crate::issue::{Blend, Event, EventKind, Frame, Issue, Move, MoveKind, Outcome, Run};
-use crate::machine::Machine;
+use crate::machine::{Basis, Machine};
 use crate::rules::{Cite, Code, Rules};
 
 /// Axis letters in the order X Y Z A B C.
@@ -197,6 +197,7 @@ impl Sim<'_> {
             measured: None,
             cite,
             basis,
+            basis_page: None,
             fix: None,
         });
         self.run.outcome = Outcome::Refused;
@@ -221,15 +222,13 @@ impl Sim<'_> {
     }
 
     /// A finding that does not stop the run (a machine limit). Repeats of the
-    /// same rule with the same text are listed once.
-    pub(crate) fn note(&mut self, b: &Block, rule: &str, sev: Severity, what: String, why: &str) {
-        self.note_with(b, rule, sev, what, why, None, None);
-    }
-
+    /// same rule with the same text are listed once. `value` is the machine value that
+    /// sets the limit (a key of `SOURCED_VALUES`): the finding takes its source and page.
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn note_with(
         &mut self,
         b: &Block,
+        value: &str,
         rule: &str,
         sev: Severity,
         what: String,
@@ -245,6 +244,7 @@ impl Sim<'_> {
         {
             return;
         }
+        let (source, basis, page) = self.machine.source_of(value);
         self.run.issues.push(Issue {
             line: b.line,
             block: b.text.clone(),
@@ -255,7 +255,8 @@ impl Sim<'_> {
             refusal: false,
             measured,
             cite: None,
-            basis: Some(self.machine.source.clone()),
+            basis: Some(source.to_string()),
+            basis_page: page.filter(|_| basis == Basis::Manual),
             fix,
         });
     }
