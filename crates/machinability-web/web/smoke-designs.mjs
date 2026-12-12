@@ -12,7 +12,7 @@ import { readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { sleep } from "./chrome.mjs";
-import { PLUGIN_TIP } from "./design-file.js";
+import { INTENT_SET, PLUGIN_TIP } from "./design-file.js";
 import { DATA_PATH } from "./intent.js";
 import { expectFileName } from "./smoke-key.mjs";
 import { addEntries } from "./zip-make.mjs";
@@ -124,6 +124,14 @@ async function checkIntent({ evaluate, drop, until, ended, before }) {
   // The check ran with them: the finer finish is a finding of the part that has none by default.
   const rules = await evaluate(`[...document.querySelectorAll("#findings .rule")].map((x) => x.textContent)`);
   assert.ok(rules.includes("MACH-FINISH"), `checked with the intent: ${rules}`);
+  // The check cannot run (a travel that is no travel): the settings have changed, and the page says so.
+  await evaluate(restore(before));
+  await evaluate(`document.getElementById("travel").value = "x"`);
+  await drop("body", "bracket.sc", design);
+  const no = await until((x) => x.startsWith("Machine travel: ") || ended("bracket.sc")(x), "an intent with a wrong travel");
+  assert.equal(no, `Machine travel: give three numbers X, Y, Z in mm. ${INTENT_SET}`);
+  assert.equal((await evaluate(SETTINGS)).material, "titanium-6al4v", "the settings are the intent's");
+  await evaluate(`document.getElementById("travel").value = ""`);
   await evaluate(restore(before));
   assert.deepEqual(await evaluate(SETTINGS), before, "the settings are back for the next checks");
   return "a design with a machining intent is checked with it (4-axis B, titanium, Ra 0.8, R6, stock)";

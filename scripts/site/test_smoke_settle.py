@@ -24,7 +24,7 @@ sys.path.insert(0, str(HERE))
 import smoke  # noqa: E402
 
 CI = ROOT / ".github" / "workflows" / "ci.yml"
-TYPES = {".html": "text/html", ".css": "text/css", ".js": "application/javascript", ".wasm": "application/wasm"}
+TYPES = {".html": "text/html", ".css": "text/css", ".js": "application/javascript", ".wasm": "application/wasm", ".bin": "application/octet-stream"}
 
 
 class _Pages(http.server.BaseHTTPRequestHandler):
@@ -105,6 +105,13 @@ class SettleTests(unittest.TestCase):
                 _Pages.old, self.time = {name: 1}, _Time()
                 self.assertEqual(self.settled(300), [])
                 self.assertEqual(self.time.slept, 1)
+
+    def test_an_older_part_of_the_design_readers_engine_waits_too(self):
+        # CamCraftLabs#430: the parts of one engine must come from one build.
+        (self.site / "t" / "engine.0.bin").write_bytes(b"\x1f\x8b")
+        _Pages.old = {"t/engine.0.bin": 1}
+        self.assertEqual(self.settled(300), [])
+        self.assertEqual(self.time.slept, 1)
 
     def test_a_build_that_never_arrives_fails_after_the_limit(self):
         _Pages.old = {"t/t.wasm": 10_000}

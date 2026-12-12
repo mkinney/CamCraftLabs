@@ -124,7 +124,7 @@ def sha256(path: Path) -> str:
 
 
 COMPARED = {".wasm", ".bin"}  # files that must be the built bytes, besides the pages
-COMPARED_WHOLE = {".wasm", ".bin",".css", ".js", ".mjs"}  # with --settle
+COMPARED_WHOLE = COMPARED | {".css", ".js", ".mjs"}  # with --settle
 
 
 def check(base: str, site: Path, items: list[str], follow: bool = False, compared: set[str] = COMPARED) -> list[str]:

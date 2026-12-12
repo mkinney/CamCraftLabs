@@ -5,7 +5,7 @@
 
 import { nearAxes } from "./boxes.js";
 import { cleanItem } from "./clean.js";
-import { PLUGIN_TIP, applyIntent, designToStep } from "./design-file.js";
+import { INTENT_SET, PLUGIN_TIP, applyIntent, designToStep } from "./design-file.js";
 import { drawEnvelope } from "./envelope.js";
 import { showFileName } from "./file-name.js";
 import { isDesign, notChecked } from "./files.js";
@@ -166,17 +166,19 @@ function clearResult() {
   $("fix-result").hidden = true;
 }
 
-// `note`: what to add to the status line of the result (for a design).
-async function run(note = "") {
+// `note`: what to add to the status line of the result (for a design); `failNote`: the same for a
+// check that fails.
+async function run(note = "", failNote = "") {
   if (!reader || !current) return;
   const mine = ++runs;
   const file = current;
   const status = $("status");
+  const failed = (text) => (status.textContent = failNote ? `${text.replace(/\.$/, "")}. ${failNote}` : text);
   let opts;
   try {
     opts = options();
   } catch (e) {
-    status.textContent = e.message;
+    failed(e.message);
     return;
   }
   status.textContent = `Reading and checking ${file.name}...`;
@@ -187,7 +189,7 @@ async function run(note = "") {
   const r = await reader.analyze(file.name, file.bytes, opts);
   if (mine !== runs) return;
   if (!r.ok) {
-    status.textContent = `Cannot check ${file.name}: ${r.error}`;
+    failed(`Cannot check ${file.name}: ${r.error}`);
     clearResult();
     return;
   }
@@ -297,6 +299,7 @@ async function useFile(file, how) {
   let bytes = new Uint8Array(await file.arrayBuffer());
   if (mine !== picks) return; // a newer file came while this one was read
   let note = "";
+  let failNote = "";
   if (isDesign(file.name)) {
     const r = await designToStep(file.name, bytes, (text) => {
       if (mine === picks) $("status").textContent = text;
@@ -310,11 +313,12 @@ async function useFile(file, how) {
     const intent = await readIntent(bytes);
     if (mine !== picks) return;
     note = [applyIntent(intent, $, showRotary), PLUGIN_TIP].filter(Boolean).map((x) => ` ${x}`).join("");
+    if (intent.intent) failNote = INTENT_SET;
     bytes = r.step;
   }
   setFile({ name: file.name, bytes });
   $("again").disabled = false;
-  await run(note);
+  await run(note, failNote);
 }
 
 async function start() {

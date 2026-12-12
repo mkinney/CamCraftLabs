@@ -9,6 +9,9 @@ import { intentNote, pageSettings } from "./intent.js";
 // After the result of a design: what the plugin does that this page cannot (CamCraftLabs#430).
 export const PLUGIN_TIP = "Tip: the SolidCraft plugin checks the design itself: it keeps the parameters and can apply fixes as real features.";
 
+// After a check that failed: the settings have changed all the same, and the page must say so.
+export const INTENT_SET = "The settings above are now the design's machining intent.";
+
 let shared = null; // the promise of the design reader module and its reader
 
 // Gives {ok: true, step} or {ok: false, error}; `say(text)` gets a status line at each step.
