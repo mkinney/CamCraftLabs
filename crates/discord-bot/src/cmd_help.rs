@@ -265,9 +265,9 @@ pub fn helpwanted(h: &Help, controls: &[String], options: &[Value]) -> Reply {
             hits.len() - SHOWN
         ));
     }
-    t.push_str("You can say no to any ask. A first run is always an air cut, never on a part that matters. Offer help with `/ican-help`.\n");
-    t.push_str(ADVICE);
-    Reply::new(t).visible(public)
+    Reply::new(t)
+        .ending(format!("You can say no to any ask. A first run is always an air cut, never on a part that matters. Offer help with `/ican-help`.\n{ADVICE}"))
+        .visible(public)
 }
 
 /// `/ican-help [control]`: a link to the "I can help" form.
