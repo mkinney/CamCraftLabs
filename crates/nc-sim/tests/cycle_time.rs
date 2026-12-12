@@ -192,6 +192,71 @@ fn rapid_uses_the_slowest_axis() {
     assert!(close(ct.lower_bound_s.unwrap_or(0.0), 0.6));
 }
 
+/// The test machine with a Z feed limit of 120 in/min (2 in/s).
+fn time_slow_z(body: &str) -> CycleTime {
+    let (rules, mut machine) = test_machine();
+    machine.feed.z = Some(120.0);
+    let text = format!("G20 G17 G90 G94 G40 G80\nG61\n{body}\nM30\n");
+    let run = simulate(&text, &rules, &machine);
+    assert_eq!(run.outcome, Outcome::Accepted, "{:?}", run.not_simulated);
+    cycle_time(&run, &machine)
+}
+
+fn uses_z_limit(ct: &CycleTime) -> bool {
+    ct.params.iter().any(|p| p.name == "feed.z")
+}
+
+#[test]
+fn a_feed_move_is_held_by_the_feed_limit_of_its_axis() {
+    // 10 in at 2 in/s: ramps 0.2 s each over 0.2 in, 9.6 in at 2 in/s.
+    let plunge = time_slow_z("G1 Z-10 F300");
+    assert!(close(seconds(&plunge), 0.4 + 4.8), "{plunge:?}");
+    assert!(close(plunge.lower_bound_s.unwrap_or(0.0), 5.0));
+    assert!(uses_z_limit(&plunge), "{:?}", plunge.params);
+    // 3-4-5 ramp: Z has 4/5 of the speed, so the path runs at 2.5 in/s.
+    let ramp = time_slow_z("G1 X3 Z-4 F300");
+    assert!(close(ramp.lower_bound_s.unwrap_or(0.0), 2.0), "{ramp:?}");
+    // Inverse time asks for 10 in/s; the axis still gives 2.
+    let g93 = time_slow_z("G93 G1 Z-10 F60");
+    assert!(close(g93.lower_bound_s.unwrap_or(0.0), 5.0), "{g93:?}");
+    // Below the limit, and on other axes, nothing changes.
+    let level = time_slow_z("G1 X10 F300");
+    assert!(close(seconds(&level), 2.5) && !uses_z_limit(&level));
+    let slow = time_slow_z("G1 Z-10 F60");
+    assert!(close(slow.lower_bound_s.unwrap_or(0.0), 10.0) && !uses_z_limit(&slow));
+}
+
+#[test]
+fn an_arc_with_z_in_its_plane_is_held_in_the_estimate_but_not_in_the_bound() {
+    // G18 half circle of radius 4 in at F180 (3 in/s): Z is at full speed only for a
+    // moment, so "at least" keeps 3 in/s; the estimate runs at 2 in/s.
+    let ct = time_slow_z("G18\nG2 X8 Z0 I4 K0 F180");
+    let len = 4.0 * std::f64::consts::PI;
+    assert!(close(ct.lower_bound_s.unwrap_or(0.0), len / 3.0), "{ct:?}");
+    assert!(close(seconds(&ct), 0.4 + (len - 0.4) / 2.0), "{ct:?}");
+    assert!(uses_z_limit(&ct));
+}
+
+#[test]
+fn a_770mx_plunge_runs_at_its_z_feed_limit_and_names_the_source() {
+    let r = common::run("G61\nG1 Z-1 F300");
+    let (_, machine) = common::rules_and_machine();
+    let ct = cycle_time(&r, &machine);
+    assert!(close(ct.lower_bound_s.unwrap_or(0.0), 0.24), "{ct:?}");
+    // Both limits are printed in the manual, so the report says so and gives the page.
+    for (name, value) in [("feed.z", 250.0), ("feed.max_per_min", 300.0)] {
+        let p = ct.params.iter().find(|p| p.name == name).expect(name);
+        assert_eq!(p.value, Some(value));
+        assert_eq!((p.basis, p.page), ("manual", Some(33)), "{name}");
+        assert!(p.source.contains("UM10587"), "{}", p.source);
+    }
+    // A limit with no entry in `[sources]` is not a manual fact.
+    let bare = time_slow_z("G1 Z-10 F300");
+    let p = bare.params.iter().find(|p| p.name == "feed.z");
+    let p = p.expect("feed.z");
+    assert_eq!((p.basis, p.page), ("calibration", None));
+}
+
 #[test]
 fn a_corner_before_any_path_mode_is_not_simulated() {
     let ct = time("G1 X5 F300\nG1 Y5");

@@ -24,11 +24,13 @@ fn cycle_cell(p: &ProgramResult) -> String {
 /// The collision cell: `clear`, the hits, or `not simulated`.
 fn collision_cell(p: &ProgramResult) -> String {
     let col = &p.collision;
-    if !col.checked() {
-        return "not simulated".to_string();
-    }
     if col.issues.is_empty() {
-        return "clear".to_string();
+        let word = if col.checked() {
+            "clear"
+        } else {
+            "not simulated"
+        };
+        return word.to_string();
     }
     col.issues
         .iter()

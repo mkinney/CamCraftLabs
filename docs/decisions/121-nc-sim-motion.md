@@ -64,8 +64,9 @@ a manual value without a page, and a rate or acceleration of zero or less. A val
 missing is not filled in: the estimate is "not simulated" and names the missing value.
 `cycle_time.parameters` lists every value and fact that the estimate used, with its basis.
 Facts are listed with their document, page and ncfact id. Machine-file values are listed
-as `calibration` or `manual`, as the file says. The machine file's maximum feed is listed
-as `calibration`, with the source of the machine file.
+as `calibration` or `manual`, as the file says. The feed limits are listed with the
+basis, page and source of their `[sources]` entry
+([121-nc-sim-value-sources.md](121-nc-sim-value-sources.md)).
 
 **Tormach 770MX.** The PathPilot facts give no axis rate or acceleration. The rapid rates
 (X 300, Y 300, Z 250 in/min) are `calibration` values from CamCraft's own
@@ -93,8 +94,9 @@ program start, and G28/G30 moves to stored positions, which the simulator takes 
 - G64 Q (segment merging) and R (PathPilot 2.11): they change the path, not the corner
   speed, and the model blends single corners.
 - The path shortened by a blend: at most a few times P per corner.
-- Per-axis speed limits on feed moves, beyond the maximum feed: the machine file has
-  none apart from the rapid rates.
+- Per-axis speed limits on feed moves, beyond the maximum feed: the machine file had none
+  then. It has them now, and the model uses them
+  ([121-nc-sim-machine-frame.md](121-nc-sim-machine-frame.md)).
 - A spindle speed change while the spindle turns: no time value. The timed runs show
   whether it matters.
 

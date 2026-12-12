@@ -134,32 +134,27 @@ impl Ctx<'_> {
         }
         ok.then_some(best)
     }
-}
 
-const AXES3: [[usize; 3]; 3] = [[0, 1, 2], [2, 0, 1], [1, 2, 0]];
-
-/// Geometry of a move in machine units, or why it cannot be timed.
-fn geometry(m: &crate::issue::Move, machine: &Machine) -> Result<Geo, String> {
-    if m.kind == MoveKind::Probe {
-        return Err("G38 probing: the time until contact is not known".to_string());
-    }
-    if (3..6).any(|i| (m.end[i] - m.start[i]).abs() > 1e-12) {
-        return Err("a move of a rotary axis (A, B or C): rotary rates are not modelled".into());
-    }
-    let k = machine.to_program(m.inch);
-    let p = |v: [f64; 6]| [v[0] / k, v[1] / k, v[2] / k];
-    let (s, e) = (p(m.start), p(m.end));
-    match m.arc {
-        None => Ok(trajectory::line(s, e)),
-        Some((c, ccw)) => {
-            let axes = match m.plane {
-                180 => AXES3[1],
-                190 => AXES3[2],
-                _ => AXES3[0],
+    /// The speed `v` of a feed move, held by the feed limit of each axis that the machine
+    /// file gives. An arc points along each axis of its plane only for a moment, so the
+    /// estimate takes the full limit there, and the lower bound (`bound`) none.
+    fn axis_feed(&mut self, v: f64, geo: &Geo, bound: bool) -> f64 {
+        let machine = self.machine;
+        let mut best = v;
+        for (i, s) in geo.share.iter().enumerate() {
+            let in_plane = geo.radius.is_some() && (i == geo.plane_axes.0 || i == geo.plane_axes.1);
+            let Some(limit) = machine.feed.axis(i) else {
+                continue;
             };
-            trajectory::arc(s, e, [c[0] / k, c[1] / k, c[2] / k], ccw, axes)
-                .ok_or_else(|| format!("line {}: arc with zero radius", m.line))
+            if *s < 1e-12 || (bound && in_plane) || limit / 60.0 / s >= v {
+                continue;
+            }
+            best = best.min(limit / 60.0 / s);
+            let name = format!("feed.{}", ['x', 'y', 'z'][i]);
+            let p = machine.sourced(&name, limit);
+            self.use_param(&name, format!("{}/min", machine.units), &p);
         }
+        best
     }
 }
 
@@ -264,7 +259,7 @@ fn moves(run: &Run, cx: &mut Ctx) -> (Vec<Planned>, Option<f64>) {
     let mut bound = Some(0.0);
     let mut fed = false;
     for (idx, m) in run.moves.iter().enumerate() {
-        let geo = match geometry(m, machine) {
+        let geo = match trajectory::of_move(m, machine) {
             Ok(g) => g,
             Err(r) => {
                 cx.why(r);
@@ -275,6 +270,8 @@ fn moves(run: &Run, cx: &mut Ctx) -> (Vec<Planned>, Option<f64>) {
             continue;
         }
         let k = machine.to_program(m.inch);
+        // Speed of the estimate, and a speed that the move cannot be above (for the bound).
+        let mut most = None;
         let free = match m.kind {
             MoveKind::Traverse => cx.axis_limit("rapid", geo.share, 1.0 / 60.0),
             _ if m.inverse_time && m.feed <= 0.0 => {
@@ -288,10 +285,12 @@ fn moves(run: &Run, cx: &mut Ctx) -> (Vec<Planned>, Option<f64>) {
                 } else {
                     m.feed / k / 60.0
                 };
-                Some(v.min(max_feed))
+                let v = v.min(max_feed);
+                most = Some(cx.axis_feed(v, &geo, true));
+                Some(cx.axis_feed(v, &geo, false))
             }
         };
-        match (free, bound.as_mut()) {
+        match (most.or(free), bound.as_mut()) {
             (Some(v), Some(b)) if v > 0.0 => *b += geo.len / v,
             (None, _) if m.kind == MoveKind::Traverse => bound = None,
             _ => {}
@@ -310,13 +309,9 @@ fn moves(run: &Run, cx: &mut Ctx) -> (Vec<Planned>, Option<f64>) {
         });
     }
     if fed {
-        let p = Param {
-            value: machine.feed.max_per_min,
-            basis: Basis::Calibration,
-            source: machine.source.clone(),
-            page: None,
-        };
-        cx.use_param("feed.max_per_min", format!("{}/min", machine.units), &p);
+        let name = "feed.max_per_min";
+        let p = machine.sourced(name, machine.feed.max_per_min);
+        cx.use_param(name, format!("{}/min", machine.units), &p);
     }
     (segs, bound)
 }

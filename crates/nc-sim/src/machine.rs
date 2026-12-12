@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use serde::Deserialize;
 
-pub use crate::geometry::{Carrier, CollisionTool, Geometry, Solid};
+pub use crate::geometry::{Carrier, CollisionTool, Geometry, GeometryFrame, Solid};
 
 /// One machine, as a TOML file (see `machines/tormach-770mx.toml`).
 #[derive(Debug, Clone, Deserialize)]
@@ -45,10 +45,54 @@ pub struct Machine {
     /// Where each machine value comes from (key: `travel.x`, `feed.z`, ...; see
     /// `SOURCED_VALUES`). A value with no entry has only the file's `source`.
     #[serde(default)]
-    pub sources: BTreeMap<String, String>,
+    pub sources: BTreeMap<String, ValueSource>,
 }
 
-/// Where a motion value comes from.
+/// Where one machine value comes from: a text alone, or a text with its basis and page. A
+/// text alone names no page that the program can read, so it is never a manual fact.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(from = "SourceEntry")]
+pub struct ValueSource {
+    pub source: String,
+    pub basis: Basis,
+    /// Page of the manual (required when `basis = "manual"`).
+    pub page: Option<u32>,
+}
+
+#[derive(Deserialize)]
+#[serde(
+    untagged,
+    deny_unknown_fields,
+    expecting = "a source is a text, or { source, basis = \"manual\" or \"calibration\", page }"
+)]
+enum SourceEntry {
+    Text(String),
+    Full {
+        source: String,
+        basis: Basis,
+        page: Option<u32>,
+    },
+}
+
+impl From<SourceEntry> for ValueSource {
+    fn from(e: SourceEntry) -> ValueSource {
+        let (source, basis, page) = match e {
+            SourceEntry::Text(source) => (source, Basis::Calibration, None),
+            SourceEntry::Full {
+                source,
+                basis,
+                page,
+            } => (source, basis, page),
+        };
+        ValueSource {
+            source,
+            basis,
+            page,
+        }
+    }
+}
+
+/// Where a value comes from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Basis {
@@ -239,15 +283,20 @@ pub const SOURCED_VALUES: [&str; 11] = [
 ];
 
 fn check_sources(m: &Machine) -> Result<(), String> {
-    for (key, text) in &m.sources {
+    for (key, entry) in &m.sources {
         if !SOURCED_VALUES.contains(&key.as_str()) {
             return Err(format!(
                 "machine file: sources: `{key}` is not a machine value (one of {})",
                 SOURCED_VALUES.join(", ")
             ));
         }
-        if text.trim().is_empty() {
+        if entry.source.trim().is_empty() {
             return Err(format!("machine file: sources.{key}: the source is empty"));
+        }
+        if entry.basis == Basis::Manual && entry.page.is_none() {
+            return Err(format!(
+                "machine file: sources.{key}: a manual value needs its `page`"
+            ));
         }
         let axis = key.strip_prefix("feed.").and_then(|a| match a {
             "x" => Some(0),
@@ -299,6 +348,21 @@ impl Machine {
         }
         m.geometry.check(m.collision.as_ref())?;
         Ok(m)
+    }
+
+    /// `value` with the source, basis and page of its `[sources]` entry (`key`). A value
+    /// with no entry has the file's own source, and is not a manual fact.
+    pub fn sourced(&self, key: &str, value: f64) -> Param {
+        let (source, basis, page) = match self.sources.get(key) {
+            Some(s) => (&s.source, s.basis, s.page),
+            None => (&self.source, Basis::Calibration, None),
+        };
+        Param {
+            value,
+            basis,
+            source: source.clone(),
+            page,
+        }
     }
 
     /// Factor from the machine's unit to program units (`inch_program` is G20).
