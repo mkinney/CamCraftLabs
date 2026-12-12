@@ -8,20 +8,35 @@ SolidCraft's plugin sandbox, needs no account and sends nothing over the network
 This repository holds only the release: the workflow that builds the plugin from
 [CamCraftLabs](https://github.com/mkinney/CamCraftLabs) at the commit named in `source.toml`, tests
 it with SolidCraft headless and publishes it, plus this README, the changelog and the license. The
-code, its issues and its guide are in CamCraftLabs.
+plugin's source code and its release guide are in CamCraftLabs.
 
+**Questions, bugs and ideas:** open an issue here, in
+[mkinney/solidcraft-machinability](https://github.com/mkinney/solidcraft-machinability/issues/new/choose).
+Include the plugin version (Preferences > Plugins) and, if you can, the part (a `.step` file is enough).
 You can also try the checks in a browser, with no install: https://labs.craftydevs.org/machinability/
+
+![A part rated in SolidCraft: score, setups and findings](docs/images/05-rated-score-and-findings.png)
+
+| | |
+|---|---|
+| ![Findings marked on the model](docs/images/06-findings-marked-on-model.png) | ![Fix chosen: corners rounded, score 39 to 100](docs/images/07-apply-fix-result.png) |
+| Click a finding: its faces are marked on the model. | **Fix chosen** rounds the corners as a normal undoable step. |
+| ![A clean part: no problems found](docs/images/08-clean-part-no-problems.png) | ![Install from URL](docs/images/02-install-from-github.png) |
+| A part with nothing to fix. | Install from URL with `mkinney/solidcraft-machinability`. |
 
 ## Install
 
-You need SolidCraft 0.49 or later (the release names its own minimum in `plugin.json`).
+You need SolidCraft 0.60.2 or later (the release names its own minimum in `plugin.json`).
 
 1. In SolidCraft open **Preferences > Plugins** (or **File > Plugins…**).
 2. Choose **Install from URL…** and paste `mkinney/solidcraft-machinability`.
    To pin a version, paste `mkinney/solidcraft-machinability@v1.0.0`.
 3. Choose **Review package**. SolidCraft downloads the release's one `.zip`, checks it against the
    SHA-256 that GitHub lists for it, and shows the name, version, the command groups, folders,
-   fuel and memory the plugin asks for.
+   fuel and memory the plugin asks for. It is not in the SolidCraft Workshop yet, so the screen says
+   "Not in the Workshop, not reviewed".
+
+   ![The install screen](docs/images/03-permission-screen.png)
 4. Choose **Install**. The plugin's button and panel appear at once; no restart.
 
 Or download `machinability-<version>.zip` from the
@@ -45,12 +60,13 @@ screen as an install.
 
 ## Screenshots
 
-Added with the first release: the ribbon button, the docked panel with score, verdict and the
-findings table, and the install review screen.
+The screens above are from SolidCraft 0.61.0 (macOS) with the plugin at v0.2.0: the rated panel,
+its findings marked on the model, a chosen fix, a clean part, and the install from URL screens.
 
 ## Releasing (maintainers)
 
-1. In CamCraftLabs, merge the change that sets the new `version` in the plugin's `plugin.json`.
+1. In CamCraftLabs, merge the change that raises the plugin's version in
+   `crates/machinability-plugin/Cargo.toml`; the manifest `plugin.json` is generated from it.
 2. Here, set `commit` in `source.toml` to that merge commit, and add a `## [x.y.z]` section to
    `CHANGELOG.md`.
 3. Push the tag `vx.y.z` on a commit of this repository's `main`. The release workflow refuses a tag

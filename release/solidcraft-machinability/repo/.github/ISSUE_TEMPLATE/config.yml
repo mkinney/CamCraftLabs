@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Try it in a browser
+    url: https://labs.craftydevs.org/machinability/
+    about: The same checks as a web page, no install.
