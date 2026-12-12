@@ -244,6 +244,17 @@
         { "fix": "Flank-mill steep walls on a 3+2 or 5-axis machine: the side of the tool cuts the wall in few passes.", "trade_off": "A 5-axis machine and its programming; more cost per hour." }
       ]
     },
+    "MACH-DRAFT": {
+      "severity": "note",
+      "title": "Drafted walls",
+      "why": "A wall drafted a few degrees from the tool axis, towards the tool, is cut by the side of a tapered end mill whose angle per side is the draft. The tool comes from the same direction as for the rest of that side of the part, so it needs no tilt and no extra setup, only one more tool. The stock angles are the setting draft_angles.",
+      "source": "Own rule: a draft at the angle per side of a stock tapered end mill is cut with that tool, and the stock angle list is a setting whose catalogue check is open (docs/decisions/426-drafted-walls.md)",
+      "source_checked": true,
+      "suggestions": [
+        { "fix": "Cut the drafted walls with a tapered end mill of the draft angle per side, from the tool direction the finding names.", "trade_off": "One more tool in the magazine; a tapered mill is weaker at its tip, so it takes lighter cuts than a plain end mill of the shank size." },
+        { "fix": "If the draft is not needed (the part is machined, not molded or cast), make the walls square to the tool axis.", "trade_off": "The design changes; a plain end mill then cuts the walls." }
+      ]
+    },
     "MACH-ODD-ANGLE": {
       "severity": "costly",
       "title": "Face or hole at an odd angle",

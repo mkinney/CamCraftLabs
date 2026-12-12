@@ -23,9 +23,14 @@ rating's fingerprint must name each body the part's script makes, so a SolidCraf
 them into one body fails the step rather than check a smaller design (review of #404).
 
 Each listener run prints the fuel it used beside its budget, from the `usage` that a finished
-`plugin.run` reports (SolidCraft docs/plugin-runtime.md, since 0.55.0), so the log shows the
-headroom under half the limit. A reply without it, or with another fuel limit than the capped
-copy's, fails the step.
+`plugin.run` reports (SolidCraft docs/plugin-runtime.md; the field is documented since the
+v0.55.0 tag), so the log shows the headroom under half the limit. A reply without it, or with
+another fuel limit than the capped copy's, fails the step.
+
+The 500,000 cap is the Linux runner's check and passes there with room. On macOS arm64 the same
+component uses up to about four times the fuel: the eight-body run is over the cap and under
+SolidCraft's fixed 1,000,000 (docs/decisions/384-listener-fuel-figures.md), so this step would
+fail there on that part alone.
 """
 import json
 import os

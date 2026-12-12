@@ -173,7 +173,7 @@ pub const PANEL_TITLE: &str = "Machinability";
 /// JSON for plugin.json, and the component's `describe` copies them into the WIT records
 /// without any JSON. SolidCraft calls `describe` before every entry of a panel plugin, the
 /// `design.changed` listener's too, and the JSON way cost about 700,000 of the listener's fixed
-/// 1,000,000 fuel (CamCraftLabs#384).
+/// 1,000,000 fuel in #389's mock harness (CamCraftLabs#384).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Widget {
     /// The children's node numbers.

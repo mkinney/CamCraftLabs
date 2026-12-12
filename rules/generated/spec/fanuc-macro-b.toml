@@ -1,0 +1,56 @@
+# Spec for the generated rule file rules/generated/fanuc-macro-b.toml (CamCraftLabs#439).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "fanuc-macro-b"
+title = "Fanuc Custom Macro B (generated from ncfacts)"
+
+[docs]
+"FANUC Series 30i/31i/32i-MODEL A Common to Lathe System/Machining Center System User's Manual B-63944EN/02" = "FANUC-B-63944EN-02"
+"Hughes Armstrong Middle East: FANUC Custom Macro B Programming Manual" = "HughesArmstrong-MacroB"
+
+[[rule]]
+id = "FANUC-MACRO-B-01"
+predicate = "requires_word"
+subjects = ["G65"]
+page = 465
+impact = "will_fail"
+why = "A macro call G65 names the macro program to run with its P word. Without P the control does not know which program to call and alarms."
+no_safe_suggestion = "Only the programmer knows which macro is meant, so no fix can be suggested safely; add the P word with the macro program number."
+clean = "G65 P9010 A1. B2.\n"
+fault = "G65 A1. B2.\n"
+
+[[rule]]
+id = "FANUC-MACRO-B-02"
+predicate = "requires_word"
+subjects = ["G66", "G66.1"]
+page = 476
+impact = "will_fail"
+why = "A modal macro call G66 or G66.1 names the macro program that runs after each later block with its P word. Without P the control has no program to call and alarms."
+no_safe_suggestion = "Only the programmer knows which macro is meant, so no fix can be suggested safely; add the P word with the macro program number."
+clean = "G66 P9011 R2. Z-5.\nG00 X10. Y10.\nG67\n"
+fault = "G66 R2. Z-5.\nG00 X10. Y10.\nG67\n"
+
+[[rule]]
+id = "FANUC-MACRO-B-03"
+predicate = "in_modal_group"
+groups = ["12"]
+page = 18
+impact = "will_fail"
+why = "G66 (modal macro call on) and G67 (modal macro call off) are one modal group; a block can hold only one of them. With both the control alarms or keeps only one, so the macro may run after every later move or not at all."
+suggest = [
+  { fix = "Keep only the code you mean in this block: G66 to start the modal call, G67 to end it.", trade_off = "Starting and ending the call take two blocks." },
+]
+clean = "G66 P9011 R2. Z-5.\nG67\n"
+fault = "G66 G67 P9011 R2. Z-5.\n"
+
+[[rule]]
+id = "FANUC-MACRO-B-04"
+predicate = "requires_word"
+subjects = ["M96"]
+page = 511
+impact = "will_fail"
+why = "M96 turns on the macro interrupt and names, with P, the program that runs when the interrupt signal comes. Without P the control has no program to run on the signal and alarms."
+no_safe_suggestion = "Only the programmer knows which interrupt program is meant, so no fix can be suggested safely; add the P word with the program number."
+clean = "M96 P9100\n"
+fault = "M96\n"
