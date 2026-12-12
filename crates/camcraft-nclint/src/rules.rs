@@ -234,6 +234,9 @@ pub enum Check {
         /// A bracketed file name after the trigger (Mach3 `M98 (part.tap)`) is the word.
         #[serde(default)]
         or_file: bool,
+        /// One-shot codes that cancel the trigger when written after it in the block.
+        #[serde(default)]
+        superseded_by: Vec<String>,
     },
     /// A trigger code must not have a word of `first` and a word of `second` together.
     WordsTogether {

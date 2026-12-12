@@ -1,0 +1,101 @@
+# Spec for the generated rule file rules/generated/mazak-preview-laser.toml (CamCraftLabs#448).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# Every rule of this set is a warning: the claims give the modal groups, the address
+# ranges of the word table (p. 14) and the G40 move rule, but name no reaction of
+# the control.
+
+control = "mazak-preview-laser"
+title = "Mazak MAZATROL PREVIEW laser control (generated from ncfacts)"
+
+[docs]
+"Mazak Programming Manual for MAZATROL PREVIEW H798PA0015E" = "Mazak-H798PA0015E"
+
+# The modal groups of the G code table (pp. 15 and 16). Group 0 (one-shot codes) is
+# left out, and group 16 has one code only.
+[[rule]]
+id = "MAZAK-PREVIEW-LASER-01"
+predicate = "in_modal_group"
+groups = ["01", "7", "11", "12", "14", "15", "17", "18"]
+page = 15
+severity = "warning"
+impact = "will_fail"
+why = "Two G codes of one modal group in a block contradict each other (for example G00 and G01, or G41 and G42). No claim in the data says how the control reacts, so the block may not run in the mode you meant."
+suggest = [
+  { fix = "Keep only the G code you mean in this block.", trade_off = "The other mode must be set in another block if you need it." },
+]
+clean = "G00 X10. Y10.\nG01 X20. F1000.\n"
+fault = "G00 G01 X20. F1000.\n"
+
+# The claim says G40 is paired with a move that is not circular interpolation; the
+# arc codes are named by their group claims.
+[[rule]]
+id = "MAZAK-PREVIEW-LASER-02"
+predicate = "claims"
+page = 37
+claims = [
+  { subject = "G40", predicate = "same_block", object = "move command other than circular interpolation", page = 37 },
+  { subject = "G02", predicate = "in_modal_group", object = "01", page = 15 },
+  { subject = "G03", predicate = "in_modal_group", object = "01", page = 15 },
+]
+check = { kind = "same_group", groups = [["G40", "G02"], ["G40", "G03"]] }
+severity = "warning"
+impact = "will_fail"
+why = "The compensation cancel G40 is programmed with a move that is not an arc (G00 or G01). The manual does not describe a cancel on an arc block, so the path of the cancel move is not known."
+suggest = [
+  { fix = "Finish the arc first, then cancel with G40 on a straight move (G01).", trade_off = "One more block." },
+]
+clean = "G02 X10. Y10. I5. J0.\nG40 G01 X20. Y10.\n"
+fault = "G40 G02 X10. Y10. I5. J0.\n"
+
+[[rule]]
+id = "MAZAK-PREVIEW-LASER-03"
+predicate = "claims"
+page = 14
+claims = [
+  { subject = "M", predicate = "limit", object = "0 to 99", page = 14 },
+]
+check = { kind = "word_range", word = "M", min = 0, max = 99, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "M codes on this control are whole numbers from 0 to 99. A larger or broken code is not one the control knows."
+suggest = [
+  { fix = "Use an M code from M00 to M99, written as a whole number.", trade_off = "None." },
+]
+clean = "M08\n"
+fault = "M108\n"
+
+[[rule]]
+id = "MAZAK-PREVIEW-LASER-04"
+predicate = "claims"
+page = 14
+claims = [
+  { subject = "N", predicate = "limit", object = "0 to 9999", page = 14 },
+]
+check = { kind = "word_range", word = "N", min = 0, max = 9999, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "Block numbers on this control are whole numbers from 0 to 9999."
+suggest = [
+  { fix = "Renumber the blocks from 0 to 9999, or leave the N words out.", trade_off = "Jumps or searches that name a block number must be changed too." },
+]
+clean = "N10 G00 X0.\n"
+fault = "N12345 G00 X0.\n"
+
+[[rule]]
+id = "MAZAK-PREVIEW-LASER-05"
+predicate = "claims"
+page = 14
+claims = [
+  { subject = "O", predicate = "limit", object = "1 to 9999", page = 14 },
+]
+check = { kind = "word_range", word = "O", min = 1, max = 9999, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "Program numbers on this control are whole numbers from 1 to 9999."
+suggest = [
+  { fix = "Give the program a number from 1 to 9999.", trade_off = "Calls of this program (M98 P) must use the new number." },
+]
+clean = "O1234\nG00 X0.\n"
+fault = "O12345\nG00 X0.\n"

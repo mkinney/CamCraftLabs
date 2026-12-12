@@ -1,0 +1,119 @@
+# Spec for the generated rule file rules/generated/mitsubishi-m700v-lathe.toml (CamCraftLabs#448).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# Every rule of this set is a warning: the claims give the modal groups and say which
+# words take no decimal point, but no claim says how the control reacts to a block
+# that breaks them.
+
+control = "mitsubishi-m700v-lathe"
+title = "Mitsubishi M700V/M70V lathe control (generated from ncfacts)"
+
+[docs]
+"Mitsubishi Electric M700V/M70V Series Programming Manual (Lathe System) IB-1500924(ENG)" = "Mitsubishi-IB-1500924"
+
+# Only groups whose codes are the same in all six G code lists, or whose codes the
+# data lists for one list only, are used. Group 19 is left out (G63 and G64 are
+# put in "13/19"), and group 15 holds G68 as mirror image and as balance cut.
+# Group 00 (one-shot codes) is left out. Group 09 holds the turning and drilling
+# cycles and G80, which cancels them.
+[[rule]]
+id = "MITSUBISHI-M700V-LATHE-01"
+predicate = "in_modal_group"
+groups = ["01", "02", "06", "07", "09", "12", "13", "14", "17", "20"]
+page = 42
+severity = "warning"
+impact = "will_fail"
+why = "Two G codes of one modal group in a block contradict each other (for example G00 and G01, or G96 and G97). No claim in the data says how the control reacts, so the block may not run in the mode you meant."
+suggest = [
+  { fix = "Keep only the G code you mean in this block.", trade_off = "The other mode must be set in another block if you need it." },
+]
+clean = "G97 S500\nG00 X20. Z2.\nG01 Z-10. F0.2\n"
+fault = "G96 G97 S500\nG00 X20.\n"
+
+[[rule]]
+id = "MITSUBISHI-M700V-LATHE-02"
+predicate = "claims"
+page = 33
+claims = [
+  { subject = "N", predicate = "limit", object = "up to 6 digits", page = 33 },
+  { subject = "N", predicate = "needs_decimal_point", object = "invalid for sequence numbers", page = 58 },
+]
+check = { kind = "word_range", word = "N", min = 0, max = 999999, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "Block numbers on this control are whole numbers of at most six digits, and a decimal point is not valid in them. A longer or broken number may not be read as you meant."
+suggest = [
+  { fix = "Renumber the blocks with whole numbers of at most six digits, or leave the N words out.", trade_off = "Jumps or searches that name a block number must be changed too." },
+]
+clean = "N10 G00 X0.\n"
+fault = "N1234567 G00 X0.\n"
+
+[[rule]]
+id = "MITSUBISHI-M700V-LATHE-03"
+predicate = "claims"
+page = 58
+claims = [
+  { subject = "O", predicate = "needs_decimal_point", object = "invalid for program number", page = 58 },
+  { subject = "O", predicate = "takes_word", object = "program number", page = 32 },
+]
+check = { kind = "word_range", word = "O", min = 0, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "A program number is a whole number: a decimal point is not valid in the O word."
+suggest = [
+  { fix = "Write the program number as a whole number without a decimal point.", trade_off = "None." },
+]
+clean = "O1234\nG00 X0.\n"
+fault = "O12.5\nG00 X0.\n"
+
+[[rule]]
+id = "MITSUBISHI-M700V-LATHE-04"
+predicate = "claims"
+page = 58
+claims = [
+  { subject = "M", predicate = "needs_decimal_point", object = "invalid for miscellaneous function codes", page = 58 },
+]
+check = { kind = "word_range", word = "M", min = 0, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "An M code is a whole number: a decimal point is not valid in it, so M3.5 is not the code you may have meant."
+suggest = [
+  { fix = "Write the M code as a whole number without a decimal point (M08).", trade_off = "None." },
+]
+clean = "M08\n"
+fault = "M8.5\n"
+
+[[rule]]
+id = "MITSUBISHI-M700V-LATHE-05"
+predicate = "claims"
+page = 59
+claims = [
+  { subject = "S", predicate = "needs_decimal_point", object = "invalid for spindle function codes", page = 59 },
+]
+check = { kind = "word_range", word = "S", min = 0, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "The S word (spindle speed, surface speed and clamp speed) takes no decimal point on this control, so S150.5 is not the speed you may have meant."
+suggest = [
+  { fix = "Write the speed as a whole number without a decimal point.", trade_off = "The speed is rounded to a whole number." },
+]
+clean = "G97 S1500 M03\n"
+fault = "G97 S1500.5 M03\n"
+
+[[rule]]
+id = "MITSUBISHI-M700V-LATHE-06"
+predicate = "claims"
+page = 59
+claims = [
+  { subject = "T", predicate = "needs_decimal_point", object = "invalid for tool function codes", page = 59 },
+]
+check = { kind = "word_range", word = "T", min = 0, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "A tool code is a whole number: a decimal point is not valid in the T word, and a broken tool code may select the wrong tool or offset."
+suggest = [
+  { fix = "Write the tool code as a whole number without a decimal point (T0101).", trade_off = "None." },
+]
+clean = "T0101\n"
+fault = "T1.01\n"
