@@ -68,6 +68,8 @@ pub struct Face {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Group {
     pub deg: f64,
+    /// The stock angle that every face of the group matches, None when none of them matches one.
+    pub stock: Option<f64>,
     pub toward: V,
     pub faces: Vec<usize>,
     /// The distinct outward normals: the sides of the part the walls face.
@@ -79,21 +81,24 @@ fn same(a: V, b: V) -> bool {
     (0..3).all(|k| (a[k] - b[k]).abs() < 1e-3)
 }
 
-/// The drafted faces as groups: the faces of one tool direction whose angles are within `tol`
-/// of the group's first face are one group, in the order of their first face (CamCraftLabs#426:
-/// one finding for the drafted walls of one feature, not one for each side).
-pub fn group(faces: &[Face], tol: f64) -> Vec<Group> {
+/// The drafted faces as groups: the faces of one tool direction that match the same stock angle of
+/// `s` (or all match none) and whose angles are within [`SAME_DEG`] of the group's first face are
+/// one group, in the order of their first face (CamCraftLabs#426: one finding for the drafted walls
+/// of one feature, not one for each side). Each face is matched on its own, before the merge, so
+/// a wall past the tolerance never joins a stock tool's group, whatever the face order.
+pub fn group(faces: &[Face], s: &Settings) -> Vec<Group> {
     let mut out: Vec<Group> = Vec::new();
     let mut sums: Vec<(V, f64)> = Vec::new();
     for f in faces {
-        let i = match out
-            .iter()
-            .position(|g| same(g.toward, f.toward) && (g.deg - f.deg).abs() <= tol.max(0.0))
-        {
+        let stock = stock_angle(f.deg, &s.draft_angles, s.draft_tolerance);
+        let i = match out.iter().position(|g| {
+            same(g.toward, f.toward) && g.stock == stock && (g.deg - f.deg).abs() <= SAME_DEG
+        }) {
             Some(i) => i,
             None => {
                 out.push(Group {
                     deg: f.deg,
+                    stock,
                     toward: f.toward,
                     faces: Vec::new(),
                     sides: Vec::new(),
@@ -103,13 +108,13 @@ pub fn group(faces: &[Face], tol: f64) -> Vec<Group> {
                 out.len() - 1
             }
         };
-        if let (Some(g), Some(s)) = (out.get_mut(i), sums.get_mut(i)) {
+        if let (Some(g), Some(sum)) = (out.get_mut(i), sums.get_mut(i)) {
             g.faces.push(f.id);
             if !g.sides.iter().any(|n| same(*n, f.normal)) {
                 g.sides.push(f.normal);
             }
-            *s = (add(s.0, f.centre), s.1 + 1.0);
-            g.at = scale(s.0, 1.0 / s.1);
+            *sum = (add(sum.0, f.centre), sum.1 + 1.0);
+            g.at = scale(sum.0, 1.0 / sum.1);
         }
     }
     out
@@ -163,7 +168,7 @@ pub fn finding(rules: &Rules, g: Group, s: &Settings) -> Hit {
     let list = angles_text(&s.draft_angles);
     let measured = format!("{:.1} deg per side from the {side} tool axis", g.deg);
     let detail = format!("faces {ids} near {}", p3(g.at));
-    let spec = match stock_angle(g.deg, &s.draft_angles, s.draft_tolerance) {
+    let spec = match g.stock {
         Some(a) => HitSpec {
             rule: "MACH-DRAFT",
             severity: Some(Severity::Note),
@@ -211,7 +216,7 @@ pub fn finding(rules: &Rules, g: Group, s: &Settings) -> Hit {
 
 /// The drafted walls of `brep` as findings, one for each angle and tool direction.
 pub fn check(rules: &Rules, brep: &Brep, s: &Settings) -> Vec<Hit> {
-    group(&faces(brep, s), SAME_DEG)
+    group(&faces(brep, s), s)
         .into_iter()
         .map(|g| finding(rules, g, s))
         .collect()

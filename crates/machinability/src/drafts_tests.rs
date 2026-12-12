@@ -89,14 +89,41 @@ fn walls_of_one_angle_and_direction_merge_into_one_group() {
     }
     faces.push(face(12, wall(0, 1.0, 2.3), 2.3, up));
     faces.push(face(13, wall(0, 1.0, -3.0), 3.0, down));
-    let g = group(&faces, SAME_DEG);
+    let g = group(&faces, &Settings::default());
     assert_eq!(g.len(), 3, "{g:?}");
     assert_eq!(g[0].faces, (0..12).collect::<Vec<_>>());
     assert_eq!(g[0].sides.len(), 4);
     assert!((g[0].at[0] - 5.5).abs() < 1e-9, "the centre of its faces");
     assert_eq!((g[1].faces.clone(), g[1].sides.len()), (vec![12], 1));
     assert_eq!((g[2].faces.clone(), g[2].toward), (vec![13], down));
-    assert!(group(&[], SAME_DEG).is_empty());
+    assert!(group(&[], &Settings::default()).is_empty());
+}
+
+/// 1.04 and 1.08 degrees are within the merge tolerance of each other, but only 1.04 is within the
+/// tolerance of the 1 degree tool: 1.08 never gets that tool, in either face order.
+#[test]
+fn a_wall_past_the_tolerance_never_joins_a_stock_tool_finding() {
+    let rules = crate::rules::rules().expect("rules");
+    let s = Settings::default();
+    let up = [0.0, 0.0, 1.0];
+    let near = face(1, wall(0, 1.0, 1.04), 1.04, up);
+    let past = face(2, wall(0, -1.0, 1.08), 1.08, up);
+    for order in [[near, past], [past, near]] {
+        let mut got: Vec<(String, Vec<usize>)> = group(&order, &s)
+            .into_iter()
+            .map(|g| finding(&rules, g, &s))
+            .map(|h| (h.finding.rule_id.clone(), h.faces.clone()))
+            .collect();
+        got.sort();
+        assert_eq!(
+            got,
+            [
+                ("MACH-DRAFT".to_string(), vec![1]),
+                ("MACH-ODD-ANGLE".to_string(), vec![2])
+            ],
+            "{order:?}"
+        );
+    }
 }
 
 #[test]
@@ -105,6 +132,7 @@ fn a_stock_draft_is_one_note_and_an_odd_draft_one_odd_angle() {
     let s = Settings::default();
     let g = |deg: f64| Group {
         deg,
+        stock: stock_angle(deg, &s.draft_angles, s.draft_tolerance),
         toward: [0.0, 0.0, 1.0],
         faces: vec![1, 2, 3],
         sides: vec![wall(0, 1.0, deg), wall(0, -1.0, deg)],

@@ -17,7 +17,9 @@
   tool direction are not drafts and keep the old MACH-ODD-ANGLE findings, one per direction.
 - **Merge.** The drafted walls of one tool direction whose angles are within 0.05 degree
   (`drafts::SAME_DEG`, the printed precision) are one finding listing every face and counting the
-  sides (distinct normals) and faces. The merge is in the check (drafts.rs), not in the grouping of
+  sides (distinct normals) and faces. Each wall is matched with the stock angles before the merge,
+  and only walls with the same match merge: 1.04 and 1.08 degrees are two findings (a 1 degree
+  tool cuts the first, not the second), in either face order. The merge is in the check (drafts.rs), not in the grouping of
   CamCraftLabs#263, and applies to drafted walls only: no other rule's findings change.
 - **Findings schema/output.** `drafted_rib` (six sides and top only) gives one MACH-DRAFT finding
   in place of four MACH-ODD-ANGLE findings; its score goes from 96.5 to 98 (one note, 2 points:
@@ -46,7 +48,7 @@ towards the tool matters: a wall that leans over is an undercut from that side, 
 merge needs the same tool direction, so a wall drafted towards the bottom of a flipped part is its
 own finding.
 
-**Sources (open).** The issue asks for the stock list to be a setting with sources. The job that
+**Sources (open; the issue stays open for this).** The issue asks for the stock list to be a setting with sources. The job that
 wrote this had no access to a tapered end mill catalogue or a handbook page (no web and no
 library), and the project's rule is that a page is read, never recalled. So MACH-DRAFT is an own
 rule in `rules.json` and the default list is the issue's, unsourced. To close this: read a
