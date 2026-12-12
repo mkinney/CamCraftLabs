@@ -4,7 +4,9 @@ The owner fills this in after the air cuts 01 to 09 of `lane/nc-sim-machine/RUN-
 are recorded in this folder. The record (`<date>-<nn>-<name>.toml`, with `cycle_time_s`
 and `cycle_time_source`) is the source; this table is the owner's summary of
 `cargo run -p nc-sim -- runs --machine tormach-770mx`. Band: ±10% of the recorded time
-(`docs/decisions/121-nc-sim-cycle-runs.md`).
+(`docs/decisions/121-nc-sim-cycle-runs.md`). The estimate is for 100 percent feed and
+maxvel override: a record must state `feed_override_percent = 100` and
+`maxvel_override_percent = 100`, or its row fails (`docs/decisions/173-run-overrides.md`).
 
 Machine: Tormach 770MX · PathPilot version: ______ · Date: ______
 
