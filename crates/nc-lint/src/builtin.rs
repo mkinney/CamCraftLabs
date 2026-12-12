@@ -17,7 +17,15 @@ macro_rules! sets {
 }
 
 sets!(
+    "allen-bradley-9series",
+    "anilam-4200t",
+    "anilam-5000m",
+    "anilam-6000m",
+    "beckhoff-twincat-cnc",
+    "bosch-cc100m",
     "brother-speedio",
+    "brother-tc31a",
+    "brother-tc32b",
     "centroid-cnc12",
     "cincinnati-hawk-fanuc",
     "cnc46208-lathe",

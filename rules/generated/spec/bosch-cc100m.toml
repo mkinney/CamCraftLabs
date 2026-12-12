@@ -1,0 +1,143 @@
+# Spec for the generated rule file rules/generated/bosch-cc100m.toml (CamCraftLabs#445).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "bosch-cc100m"
+title = "Bosch CC 100 M control (generated from ncfacts)"
+
+[docs]
+"Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB" = "Bosch CC 100 M handbook"
+
+[[rule]]
+id = "BOSCH-CC100M-01"
+predicate = "claims"
+page = 81
+claims = [
+  { subject = "G2", predicate = "requires_word", object = "F or active feedrate", page = 81 },
+]
+check = { kind = "requires_word", triggers = ["G02"], when = "motion", any_of = ["F"], scope = "modal" }
+why = "A G2 arc block requires either an F word on that line or a modal feedrate already in effect."
+clean = "F100.\nG2 X10. Y0. I5.\n"
+fault = "G2 X10. Y0. I5.\n"
+
+# The claim names G17; G18 and G19 are the other plane codes of the same table
+# (p.88) and are named by their own claims. The claim says "switch" the plane,
+# so re-commanding the plane that is already active is not flagged
+# (`plane_change`, as in the EMCO sets of #437). The claim also names tool
+# length offsets (Txx); nc-lint has no state for those, so only the radius
+# side is checked.
+[[rule]]
+id = "BOSCH-CC100M-02"
+predicate = "claims"
+page = 88
+claims = [
+  { subject = "G17", predicate = "conflicts_with", object = "tool radius or tool length compensation active", page = 88 },
+  { subject = "G18", predicate = "is_a", object = "plane selection (Z/X plane)", page = 88 },
+  { subject = "G19", predicate = "is_a", object = "plane selection (Y/Z plane)", page = 88 },
+]
+check = { kind = "forbidden_while", codes = ["G17", "G18", "G19"], state = "cutter_comp", plane_change = true }
+why = "Do not switch the working plane while tool radius compensation G41 or G42 is active; cancel it with G40 first."
+clean = "G40\nG18\nG17\n"
+fault = "G41 D1\nG1 X1.\nG18\n"
+
+[[rule]]
+id = "BOSCH-CC100M-03"
+predicate = "claims"
+page = 91
+claims = [
+  { subject = "G21", predicate = "conflicts_with", object = "tool radius compensation active", page = 91 },
+]
+check = { kind = "forbidden_while", codes = ["G21"], state = "cutter_comp" }
+why = "Do not invoke the conditional subprogram call G21 while cutter radius compensation is on."
+clean = "G40\nG21 X1.\n"
+fault = "G41 D1\nG1 X1.\nG21 X1.\n"
+
+[[rule]]
+id = "BOSCH-CC100M-04"
+predicate = "claims"
+page = 93
+claims = [
+  { subject = "G23", predicate = "conflicts_with", object = "tool radius compensation active", page = 93 },
+]
+check = { kind = "forbidden_while", codes = ["G23"], state = "cutter_comp" }
+why = "The conditional jump G23 cannot execute while cutter radius compensation is on; cancel it with G40 first."
+clean = "G40\nG23 X1.\n"
+fault = "G41 D1\nG1 X1.\nG23 X1.\n"
+
+# The fixed cycles G81 to G87 need the compensation inactive (p.108). The range
+# claim names no single code, so each code is named by its own claim.
+[[rule]]
+id = "BOSCH-CC100M-05"
+predicate = "claims"
+page = 108
+claims = [
+  { subject = "G81-G87", predicate = "conflicts_with", object = "tool radius compensation active", page = 108 },
+  { subject = "G81", predicate = "is_a", object = "drilling cycle", page = 110 },
+  { subject = "G82", predicate = "is_a", object = "boring with dwell cycle", page = 110 },
+  { subject = "G83", predicate = "is_a", object = "deep hole drilling cycle", page = 112 },
+  { subject = "G84", predicate = "is_a", object = "tapping with tap holder cycle", page = 110 },
+  { subject = "G85", predicate = "is_a", object = "boring cycle", page = 120 },
+  { subject = "G86", predicate = "is_a", object = "reaming cycle", page = 110 },
+  { subject = "G87", predicate = "is_a", object = "thread milling cycle", page = 124 },
+]
+check = { kind = "forbidden_while", codes = ["G81", "G82", "G83", "G84", "G85", "G86", "G87"], state = "cutter_comp" }
+why = "Tool radius compensation must be inactive before calling a fixed cycle G81 to G87; cancel it with G40 first."
+clean = "G40\nG81 X1. Y1. Z-5. R2. F100.\n"
+fault = "G41 D1\nG1 X1.\nG81 X1. Y1. Z-5. R2. F100.\n"
+
+# The claim says the modes are mutually exclusive and activating one cancels
+# the other, so the block is taken and the rules are warnings.
+[[rule]]
+id = "BOSCH-CC100M-06"
+predicate = "claims"
+page = 126
+claims = [
+  { subject = "G90", predicate = "conflicts_with", object = "G91", page = 126 },
+  { subject = "G91", predicate = "conflicts_with", object = "G90", page = 126 },
+]
+check = { kind = "same_group", groups = [["G90", "G91"]] }
+severity = "warning"
+why = "Absolute G90 and incremental G91 are mutually exclusive; activating one cancels the other, so only the last one of the block holds."
+clean = "G90\nG00 X1.\n"
+fault = "G90 G91\nG00 X1.\n"
+
+[[rule]]
+id = "BOSCH-CC100M-07"
+predicate = "claims"
+page = 129
+claims = [
+  { subject = "G93", predicate = "conflicts_with", object = "G94", page = 129 },
+  { subject = "G93", predicate = "conflicts_with", object = "G95", page = 129 },
+  { subject = "G94", predicate = "conflicts_with", object = "G95", page = 129 },
+]
+check = { kind = "same_group", groups = [["G93", "G94"], ["G93", "G95"], ["G94", "G95"]] }
+severity = "warning"
+why = "The feedrate modes G93, G94 and G95 are mutually exclusive; two of them in one block contradict, and no claim says which one the control runs."
+clean = "G94\nG01 X1. F100.\n"
+fault = "G94 G95\nG01 X1. F100.\n"
+
+[[rule]]
+id = "BOSCH-CC100M-08"
+predicate = "claims"
+page = 128
+claims = [
+  { subject = "G92", predicate = "conflicts_with", object = "G41/G42 active tool radius compensation", page = 128 },
+]
+check = { kind = "forbidden_while", codes = ["G92"], state = "cutter_comp" }
+severity = "warning"
+why = "The handbook says G92 should not be used while tool radius compensation is active; the claim does not say the control alarms, so this is a warning. The tool length side (T) has no state in nc-lint."
+clean = "G40\nG92 X1.\n"
+fault = "G41 D1\nG1 X1.\nG92 X1.\n"
+
+[[rule]]
+id = "BOSCH-CC100M-09"
+predicate = "claims"
+page = 92
+claims = [
+  { subject = "G22", predicate = "same_block", object = "must be alone in block", page = 92 },
+  { subject = "G23", predicate = "same_block", object = "must be alone in block", page = 93 },
+]
+check = { kind = "only_g_code", codes = ["G22", "G23"] }
+why = "The subprogram call G22 and the conditional jump G23 must be alone in their block; no other G code may share it. Other instructions of the block are not checked."
+clean = "G22\nG23 X1.\n"
+fault = "G22 G90\n"
