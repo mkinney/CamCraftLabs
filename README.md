@@ -77,7 +77,7 @@ Each finding shows the file, the line, the rule, and the manual and page that th
 sh scripts/nclint-regen.sh
 ```
 
-It stops with the rule id when a claim that a spec names is gone, changed or no longer verified; fix the spec and run it again, then commit `rules/generated/` and `crates/camcraft-nclint/rules/`. A new control needs a spec file (its rules cite claims; see [docs/decisions/363-nclint-ten-more-controls.md](docs/decisions/363-nclint-ten-more-controls.md)); run the command once to write its rule and JSON files (the parity test then fails until the next step), then add its id in `crates/nc-lint/src/builtin.rs` and in `BUILTIN` of `crates/camcraft-nclint/src/rules.rs`; the tests pick up every spec in the folder by themselves.
+It stops with the rule id when a claim that a spec names is gone, changed or no longer verified; fix the spec and run it again, then commit `rules/generated/` and `crates/camcraft-nclint/rules/`. A new control needs a spec file (its rules cite claims; see [docs/decisions/363-nclint-ten-more-controls.md](docs/decisions/363-nclint-ten-more-controls.md)); run the command once to write its rule and JSON files (the parity test then fails until the next step), then add its id in `crates/nc-lint/src/builtin.rs` and in `BUILTIN` of `crates/camcraft-nclint/src/builtin.rs`; the tests pick up every spec in the folder by themselves.
 
 Read-back (independent check): LinuxCNC's `rs274` interpreter reads the program, and `nc-lint readback` compares its canonical moves (a `.canon` file: the `rs274` output for one program) with the program:
 

@@ -19,7 +19,10 @@ macro_rules! sets {
 sets!(
     "brother-speedio",
     "centroid-cnc12",
+    "fadal-cnc88",
     "fanuc-0if-mc",
+    "fanuc-16i-18i-mb",
+    "fanuc-21i-mb",
     "grbl",
     "grblhal",
     "haas-ngc-lathe",
