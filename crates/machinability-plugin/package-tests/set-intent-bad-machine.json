@@ -1,0 +1,7 @@
+{
+  "entry": "set-intent",
+  "description": "CamCraftLabs#395: a machine that is not one of the intent's choices is refused with the choices, before anything is stored.",
+  "design": "clean.sc",
+  "params": {"machine": "5axis"},
+  "expect": {"error": "invalid_input", "message": "machine: `5axis` is not one of 3axis, 6, 3+2, 4axis, 4axis-b"}
+}

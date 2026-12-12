@@ -1,0 +1,12 @@
+{
+  "entry": "set-intent",
+  "description": "CamCraftLabs#395: set-intent called headless, as an agent's tool call, keeps every field in the design and replies with the stored intent.",
+  "design": "clean.sc",
+  "params": {"material": "aluminum-7075", "machine": "3+2", "finish_ra": 1.6, "tool_min_diameter": 6,
+             "stock_x": 100, "stock_y": 50, "stock_z": 20},
+  "expect": {
+    "reply": {"result": {"changed": true,
+      "intent": {"material": "aluminum-7075", "machine": "3+2", "finish_ra": 1.6, "tool_min_diameter": 6.0,
+                 "stock": [100.0, 50.0, 20.0]}}}
+  }
+}
