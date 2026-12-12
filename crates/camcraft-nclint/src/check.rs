@@ -2,9 +2,10 @@
 //! block, with the modal state of RS-274 / ISO 6983 mill controls.
 
 use crate::advice::Advice;
-use crate::rules::{Check, Rule, RuleSet, Scope, Severity, State, When, codes};
+use crate::rules::{Check, Rule, RuleSet, Scope, Severity, State, codes};
 use crate::state::{Modal, MoveKind, letter_index, moves_axis};
 use crate::token::{Block, Code, Dialect, FormatIssue, tokenize_joined};
+use crate::trigger::triggered;
 
 /// One finding.
 #[derive(Debug, Clone, PartialEq)]
@@ -225,18 +226,6 @@ fn state_after(modal: &Modal, s: State) -> bool {
         State::InverseTime => modal.inverse_time,
         State::ConstantSurfaceSpeed => modal.css,
         State::NotXyPlane => modal.plane != 170,
-    }
-}
-
-/// The trigger applies to this block.
-fn triggered(block: &Block, modal: &Modal, triggers: &[Code], when: When) -> Option<Code> {
-    match when {
-        When::InBlock => triggers.iter().copied().find(|c| block.has_code(*c)),
-        When::Motion => {
-            let m = modal.motion?;
-            (triggers.contains(&m) && moves_axis(block) && !modal.own_axis_words(block))
-                .then_some(m)
-        }
     }
 }
 

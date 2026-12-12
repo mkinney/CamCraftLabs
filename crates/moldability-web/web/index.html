@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src data:; connect-src 'self' https:; form-action 'none'; base-uri 'none'">
-<title>moldability: can a part be molded or cast? Check a STEP or STL file in your browser</title>
+<title>moldability: can a part be molded or cast? Check a STEP or STL file or a SolidCraft design in your browser</title>
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="mold.css">
@@ -21,21 +21,21 @@
 <button type="button" value="dark" aria-pressed="false">Dark</button>
 </div>
 </header>
-<p class="lead">Drop a STEP or STL file of a part to see if it can be injection molded or gravity cast: draft, undercuts, walls, corners, ribs and bosses, each problem with its reason and fixes, and its faces marked in 3D.</p>
+<p class="lead">Drop a STEP or STL file or a SolidCraft design of a part to see if it can be injection molded or gravity cast: draft, undercuts, walls, corners, ribs and bosses, each problem with its reason and fixes, and its faces marked in 3D.</p>
 <p class="examples">Not sure? See the <a href="examples/">example reports of the mold test parts</a>.</p>
 <p class="privacy"><strong>Your file stays on your computer.</strong> Everything runs in this page. Nothing is uploaded; no tracking, no cookies.</p>
 
 <section>
 <div id="drop" class="drop">
 <label for="file">Drop a file anywhere on this page, or choose one</label>
-<input id="file" type="file" accept=".step,.stp,.stl">
+<input id="file" type="file" accept=".step,.stp,.stl,.sc,.solidcraft">
 <p id="file-name" class="file-name" aria-live="polite" hidden></p>
-<p id="drop-hint" class="sc-note">STEP is better than STL: it has the exact faces. For a SolidCraft design, use the <a href="#install">plugin</a>.</p>
+<p id="drop-hint" class="sc-note">STEP files (.step, .stp), STL files and SolidCraft designs (.sc, .solidcraft). STEP is better than STL: it has the exact faces. Tip: in SolidCraft, the <a href="#install">plugin</a> checks the open design, which keeps its parameters.</p>
 </div>
 <div class="link-box">
 <label for="link">Or paste a link to a part</label>
 <div class="link-row">
-<input id="link" type="url" placeholder="https link to a public STEP or STL file" autocomplete="off" aria-describedby="link-hint">
+<input id="link" type="url" placeholder="https link to a public file" autocomplete="off" aria-describedby="link-hint">
 <button id="link-open" type="button" disabled>Check this link</button>
 </div>
 <p id="link-hint" class="hint">Public files only. Your browser asks that site for the file, with no sign-in and no cookies; nothing is uploaded. The address of this page then opens the same part, so you can share it.</p>
@@ -140,13 +140,14 @@
 <p>The part checks of the command-line tool <code>mold check</code> run here, with the same rules and limits. Injection molding: draft, extra draft under a texture, undercuts and undercuts that can be stripped off, the wall against the material's range, changes of wall, thick sections, inside corners, ribs and bosses. Gravity casting: draft for the length of draw, cored holes, the wall, corners and thick sections, with notes on shrinkage, machining stock, coating and a dry mold. The page does not plan a mold: runners, gates, vents, the shot and the clamp need a machine, and <code>mold make</code> does those.</p>
 <p>Not checked: side actions and stepped parting lines (the parting is one flat plane), rib spacing, and bosses that merge into a wall. Walls and draft are measured at points on the surface, so a very small face can be missed. <a href="https://github.com/mkinney/CamCraftLabs/blob/main/docs/mold.md" rel="noopener noreferrer">All limits</a></p>
 <p>STL: the file holds only triangles, so the page finds the flat and the round (cylinder) faces itself. The part must be one closed mesh; a mesh with holes, or with more than one separate surface, is refused, not repaired. A coarse mesh makes a rounded wall look like flat strips, and cones, balls and freeform walls are checked for draft, undercuts and walls but not as bosses or inside radii. Use STEP when you have it. STEP: millimetre, inch and metre files of solids are read.</p>
+<p>SolidCraft designs: SolidCraft's own engine makes the design into STEP in this page (a large file, fetched with the first design), and that STEP is checked like a dropped one. The design itself is not changed and not uploaded.</p>
 </section>
 
 <footer>
 <p><strong>Findings are advice, not a guarantee.</strong> A part with no findings can still be hard to mold, and a finding can be wrong for your shop. Ask your mold maker or foundry. The limits are rules of thumb; each one names its source.</p>
 <p><strong>Molten metal is dangerous.</strong> The casting checks look at the shape of the part only; they do not make a pour safe.</p>
 <p>Not affiliated with any CAD, CAM or design-for-manufacturing vendor.</p>
-<p><strong>Provenance.</strong> The rules are our own words from public handbooks and data sheets, each with its source. Nothing comes from the code, rules or output of other CAD, CAM or design-for-manufacturing software. The STEP reader is the open-source monstertruck-io crate (Apache License 2.0) and the triangulation is the spade crate (MIT or Apache License 2.0). The page is part of <a href="https://github.com/mkinney/CamCraftLabs" rel="noopener noreferrer">CamCraftLabs</a>, utilities for <a href="https://github.com/NeoTech/Camcraft" rel="noopener noreferrer">CamCraft</a>, under the Apache License 2.0.</p>
+<p><strong>Provenance.</strong> The rules are our own words from public handbooks and data sheets, each with its source. Nothing comes from the code, rules or output of other CAD, CAM or design-for-manufacturing software. The STEP reader is the open-source monstertruck-io crate (Apache License 2.0) and the triangulation is the spade crate (MIT or Apache License 2.0). SolidCraft designs are read by <a href="https://github.com/tangency-labs/solidcraft" rel="noopener noreferrer">SolidCraft</a>'s own engine (MIT or Apache License 2.0), built for the browser. The page is part of <a href="https://github.com/mkinney/CamCraftLabs" rel="noopener noreferrer">CamCraftLabs</a>, utilities for <a href="https://github.com/NeoTech/Camcraft" rel="noopener noreferrer">CamCraft</a>, under the Apache License 2.0.</p>
 </footer>
 </main>
 <script type="module" src="app.js"></script>

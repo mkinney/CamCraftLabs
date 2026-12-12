@@ -93,6 +93,8 @@ fn a_motion_code_that_the_modal_state_does_not_follow_is_an_error() {
     for check in [
         r#""kind":"words_together","triggers":["G01","G32"],"when":"motion","first":["X"],"second":["U"]"#,
         r#""kind":"requires_word","triggers":["G32"],"when":"motion","any_of":["F"]"#,
+        r#""kind":"words_together","triggers":["G32"],"when":"arc","first":["R"],"second":["I"]"#,
+        r#""kind":"requires_word","triggers":["G32"],"when":"arc","any_of":["X"]"#,
         r#""kind":"cycle_return_r","cycles":["G32"]"#,
     ] {
         let text = one(check);

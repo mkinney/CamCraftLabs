@@ -33,7 +33,7 @@ The item `redirect` sends only the labs folder's `.htaccess`, as the 301 to labs
 | `nclint-web/` | live: nc-lint as WebAssembly | `crates/nclint-web` |
 | `formulas-web/` | live: the published formulas as a calculator (WebAssembly), each with relation, valid range, source and page; millimetre or inch entry; no input has a default value | `crates/formulas-web`, `data/formulas/`, `data/refs/` |
 | `machinability/` | live: STEP reader and machinability as WebAssembly, 3D view | `crates/machinability-web` |
-| `moldability/` | live: the mold checks (injection molding, gravity casting) of a STEP or STL file as WebAssembly, 3D view; `examples/`: a report for each case of `data/mold/expected.json` | `crates/moldability-web`, `scripts/site/moldability_examples.py` |
+| `moldability/` | live: the mold checks (injection molding, gravity casting) of a STEP or STL file or a SolidCraft design (with the reader in `machinability/design-reader/`) as WebAssembly, 3D view; `examples/`: a report for each case of `data/mold/expected.json` | `crates/moldability-web`, `scripts/site/moldability_examples.py` |
 | `support/` | static: support tiers, status and help asks of each CamCraft post, with filters (`filter.js`) | `support/build_page.py --site`, `data/support/` ([decision](decisions/88-support-page.md)) |
 
 Publishing is OK'd for every Labs evaluation page under `camcraft/labs/` ([decision](decisions/88-publishing-ok.md)), now served at labs.craftydevs.org ([decision](decisions/338-labs-pages.md)). Deploy the `support` folder before an index that links it.

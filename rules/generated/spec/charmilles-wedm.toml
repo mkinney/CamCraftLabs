@@ -1,0 +1,114 @@
+# Spec for the generated rule file rules/generated/charmilles-wedm.toml (CamCraftLabs#436).
+# Every rule cites verified ncfacts claims of data/ncfacts/charmilles-wedm.jsonl. The
+# rules rest on the ROBOFIL 240SL/440SL/240cc/440cc/380/X90 programming and options
+# manuals; claims of the other Charmilles manuals in the data are kept as extra
+# references where they say the same. The faulty program is the negative test of
+# the claim: the rule must fire on it.
+#
+# No same-modal-group rule: the ROBOFIL programming manual (p.23) says that the
+# last G code of a group in a block takes effect, so two codes of one group are
+# not an error there.
+
+control = "charmilles-wedm"
+title = "Charmilles ROBOFIL wire EDM (generated from ncfacts)"
+
+[docs]
+"Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Programming manual 205 976 110" = "205 976 110"
+"Charmilles ROBOFIL 240SL/440SL/240cc/440cc/380/X90 Options manual 140 000 392" = "140 000 392"
+
+[[rule]]
+id = "CHARMILLES-WEDM-01"
+predicate = "requires_word"
+subjects = ["G65"]
+words = ["P"]
+page = 147
+why = "The macro call G65 needs the program number of the macro in a P word."
+clean = "G65 P9010 A1.\n"
+fault = "G65 A1.\n"
+
+[[rule]]
+id = "CHARMILLES-WEDM-02"
+predicate = "requires_word"
+subjects = ["G66"]
+words = ["P"]
+page = 150
+why = "The modal macro call G66 needs the program number of the macro in a P word."
+clean = "G66 P9010 A1.\n"
+fault = "G66 A1.\n"
+
+[[rule]]
+id = "CHARMILLES-WEDM-03"
+predicate = "requires_word"
+subjects = ["M98"]
+words = ["P"]
+page = 90
+why = "The subprogram call M98 needs the subprogram number in a P word."
+clean = "M98 P100\n"
+fault = "M98\n"
+
+[[rule]]
+id = "CHARMILLES-WEDM-04"
+predicate = "requires_word"
+subjects = ["G89"]
+words = ["P"]
+page = 50
+why = "G89 sets the scrap attachment length, which it takes from its P word."
+clean = "G89 P1000\n"
+fault = "G89\n"
+
+[[rule]]
+id = "CHARMILLES-WEDM-05"
+predicate = "requires_word"
+subjects = ["G10"]
+words = ["P"]
+page = 51
+why = "G10 needs a P word: it selects the user parameter to set, or the optional block skip level."
+clean = "G10 P16 R0.1\n"
+fault = "G10 R0.1\n"
+
+[[rule]]
+id = "CHARMILLES-WEDM-06"
+predicate = "requires_word"
+subjects = ["G910", "G911"]
+words = ["A"]
+page = 29
+why = "Storing a point (G910) or moving to a stored point (G911) needs the point index in an A word."
+clean = "G911 A3\n"
+fault = "G911\n"
+
+[[rule]]
+id = "CHARMILLES-WEDM-07"
+predicate = "requires_word"
+subjects = ["G912"]
+words = ["T"]
+page = 106
+why = "The pallet exchange G912 needs a T word: the pallet to load, or T0 to unload."
+clean = "G912 T1\n"
+fault = "G912\n"
+
+[[rule]]
+id = "CHARMILLES-WEDM-08"
+predicate = "claims"
+page = 55
+claims = [
+  { subject = "G92", qualifier = "Robofil 240SL/440SL/240cc/440cc/380/X90 (2005)", predicate = "conflicts_with", object = "G41", page = 55 },
+  { subject = "G92", qualifier = "Robofil 240SL/440SL/240cc/440cc/380/X90 (2005)", predicate = "conflicts_with", object = "G42", page = 55 },
+]
+check = { kind = "forbidden_while", codes = ["G92"], state = "cutter_comp", same_block = true }
+why = "G92 cannot be programmed while the wire offset G41 or G42 is active; cancel the offset with G40 first."
+clean = "G40\nG92 X0 Y0\n"
+fault = "G41 D1\nG01 X1.\nG92 X0 Y0\n"
+
+# The claims ask for an independent block; the check covers the G codes.
+[[rule]]
+id = "CHARMILLES-WEDM-09"
+predicate = "claims"
+page = 31
+claims = [
+  { subject = "G22", qualifier = "Robofil 240SL/440SL/240cc/440cc/380/X90 (2005)", predicate = "same_block", object = "must be in an independent block", page = 31 },
+  { subject = "G23", qualifier = "Robofil 240SL/440SL/240cc/440cc/380/X90 (2005)", predicate = "same_block", object = "must be in an independent block", page = 31 },
+]
+check = { kind = "only_g_code", codes = ["G22", "G23"] }
+why = "Stored stroke limit on (G22) and off (G23) must each be programmed in a block of their own."
+clean = "G22\n"
+fault = "G90 G22\n"

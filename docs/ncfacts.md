@@ -71,6 +71,19 @@ The merged set holds every claim of both sets, and `--out DIR` writes it as `<co
 - Bulk alarm/message lists from proprietary manuals stay out of `data/` until the owner decides on the database-right question (see the audit).
 - A source with no public title or part number is not exported; its facts are held and listed in the audit by key and page only.
 
+## Keeping up with the knowledge graph
+
+The facts come from a private control knowledge graph (kg) on one machine. CamCraftLabs#435 brought `data/ncfacts` up to the kg (batches 8-11). Three kg controls export nothing on purpose: `agie-agievision` (message manual only, batch 1), `renishaw-okuma` (probe-vendor software manual only, batch 6) and `num-760t` (probing-cycle manual only, batch 11). `crates/ncfacts/tests/data_issue_435.rs` checks this list.
+
+Standing rule (CamCraftLabs#435): when the kg finishes a batch of controls, the kg chain on that machine exports it within a day in the same way:
+
+1. One PR per batch, at most 15 controls, from a branch off the latest `main`.
+2. Same format and audit rules as batches 1-11: behaviour facts only, our own words, source and page on every fact, the clean-room drops, alarm and message lists held.
+3. The PR adds `data/ncfacts/<control>.jsonl`, `docs/ncfacts-audit/batch-<n>.md` and `batch-<n>-held.md`, a decision file, and `crates/ncfacts/tests/data_batch_<n>.rs` with the pinned counts. It regenerates the issue forms with `support/gen_form.py`.
+4. A control that exports nothing gets no file. Its audit says why, and a test pins its count at 0.
+
+So Labs is never more than one kg batch behind. The rule sets for new controls are separate issues.
+
 ## Example
 
 A line from `data/ncfacts/grbl.jsonl`:
