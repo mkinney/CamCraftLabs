@@ -17,7 +17,7 @@ const WAVE5: [(&str, usize); 7] = [
     ("hurco-winmax", 14),
     ("knd-10m", 12),
     ("knd-k0t", 9),
-    ("masso-g3", 9),
+    ("masso-g3", 10),
     ("mazak-eia-iso", 17),
     ("mazak-eia-iso-lathe", 11),
 ];
@@ -165,6 +165,34 @@ fn a_sample_program_of_each_control_lints_with_the_expected_findings() {
             .map(|f| (f.line, f.rule))
             .collect();
         assert_eq!(found, vec![(line, rule.to_string())], "{c}");
+    }
+}
+
+/// MASSO compensation works in G17 only, whichever comes first: the plane or
+/// the compensation code. Both engines must refuse each order.
+#[test]
+fn masso_refuses_compensation_outside_the_xy_plane_in_either_order() {
+    let set = generated("masso-g3");
+    let foldin = camcraft_nclint::RuleSet::builtin("masso-g3").unwrap();
+    for (program, want) in [
+        ("G18\nG41\nG01 X1. F100.\n", vec![(2, "MASSO-G3-10")]),
+        ("G19\nG00 X0.\nG42\n", vec![(3, "MASSO-G3-10")]),
+        ("G18 G41\n", vec![(1, "MASSO-G3-10")]),
+        ("G41 G18\n", vec![(1, "MASSO-G3-10")]),
+        ("G41\nG18\nG01 X1. F100.\n", vec![(2, "MASSO-G3-07")]),
+        ("G42\nG19\n", vec![(2, "MASSO-G3-07")]),
+        // G17 is active when compensation turns on: by default, or selected again.
+        ("G41\nG01 X1. F100.\n", vec![]),
+        ("G18\nG17\nG41\n", vec![]),
+        ("G18\nG17 G41\n", vec![]),
+        ("G41\nG40\nG18\n", vec![]),
+    ] {
+        let found = lint(program, &set);
+        let found: Vec<_> = found.iter().map(|f| (f.line, f.rule.as_str())).collect();
+        assert_eq!(found, want, "{program}");
+        let copy = camcraft_nclint::lint(program, &foldin);
+        let copy: Vec<_> = copy.iter().map(|f| (f.line, f.rule.as_str())).collect();
+        assert_eq!(copy, want, "fold-in: {program}");
     }
 }
 

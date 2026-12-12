@@ -169,6 +169,8 @@ pub enum State {
     ArcMotion,
     /// Inverse time feed G93 is active.
     InverseTime,
+    /// The plane of the block (written in it, or modal) is not G17.
+    NonXyPlane,
 }
 
 fn unbounded() -> f64 {
@@ -273,7 +275,7 @@ impl RuleSet {
         let set: RuleSet = toml::from_str(text).map_err(|e| format!("rule file: {e}"))?;
         for rule in &set.rules {
             if let Check::ForbiddenWhile {
-                state: State::CannedCycle | State::ArcMotion,
+                state: State::CannedCycle | State::ArcMotion | State::NonXyPlane,
                 same_block: true,
                 ..
             } = rule.check

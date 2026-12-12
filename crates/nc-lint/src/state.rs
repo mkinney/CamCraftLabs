@@ -134,6 +134,16 @@ impl Modal {
         block_motion(block).unwrap_or(self.motion)
     }
 
+    /// The plane code times ten that applies to this block (written in it, or modal).
+    pub fn effective_plane(&self, block: &Block) -> i64 {
+        block
+            .codes(G)
+            .map(|c| c.1)
+            .filter(|n| matches!(n, 170 | 180 | 190))
+            .last()
+            .unwrap_or(self.plane)
+    }
+
     /// The block has a code that stops it from being a normal move.
     fn special(block: &Block) -> Option<i64> {
         block

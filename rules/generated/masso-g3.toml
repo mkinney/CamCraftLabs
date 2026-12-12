@@ -169,3 +169,18 @@ from_facts = [
 impact = "will_fail"
 why = "The tool table of the MASSO G3 has at most 118 tools. A larger or broken tool number is not accepted."
 suggest = [{ fix = "Use a tool number from 1 to 118.", trade_off = "The tool must be set up under that number." }]
+
+[[rule]]
+id = "MASSO-G3-10"
+kind = "forbidden_while"
+codes = ["G41", "G42"]
+state = "non_xy_plane"
+fact = "Check of the spec, from verified ncfacts claims (masso-g3 p.733): G41 conflicts_with: G18/G19 planes, Z/A/B moves, non-cutting commands; G42 conflicts_with: G18/G19 planes, Z/A/B moves, non-cutting commands."
+source = { doc = "MASSO-Docs", page = 733 }
+from_facts = [
+  { subject = "G41", predicate = "conflicts_with", object = "G18/G19 planes, Z/A/B moves, non-cutting commands", page = 733 },
+  { subject = "G42", predicate = "conflicts_with", object = "G18/G19 planes, Z/A/B moves, non-cutting commands", page = 738 },
+]
+impact = "will_fail"
+why = "Cutter compensation works in the XY plane (G17) only. Turning on G41 or G42 while G18 or G19 is the active plane is not allowed; the control alarms or offsets the path in the wrong plane."
+suggest = [{ fix = "Select G17 before G41 or G42.", trade_off = "Compensation cannot be used for the cuts in the other plane." }]
