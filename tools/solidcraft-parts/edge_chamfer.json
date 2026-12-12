@@ -1,0 +1,14 @@
+{
+  "note": "CamCraftLabs#425 test part 'edge_chamfer': a 60x40x20 block with its two top edges along Y chamfered: the -X edge at 45 degrees, 3 mm each way (a 90 degree chamfer mill from the top: no finding, a tool line), and the +X edge at 20 degrees to the top face, 8 mm across and 2.912 mm down (a 140 degree tool from the top, a 40 degree tool from the side: no stock chamfer tool, one MACH-EDGE-CHAMFER finding). The same part as tools/step-reader/make_parts_plain3.py. Each chamfer is a triangle of an XZ sketch cut through the block, as edge_round.json cuts its step (on the XZ plane the sketch's second coordinate is -Z); each triangle runs past the block so that only the chamfer line cuts it. Not yet run in SolidCraft: on AWAITING_OUTPUT.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 60, "width": 40, "height": 20, "corner": [-30, -20, 0], "name": "Block" } },
+    { "command": "sketch.create", "params": { "plane": "XZ", "name": "ChamferSketch45" } },
+    { "command": "sketch.line", "params": { "points": [[-31, -16], [-26, -21], [-31, -21]], "closed": true } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 44, "direction": "symmetric", "operation": "cut", "name": "Chamfer 45" } },
+    { "command": "sketch.create", "params": { "plane": "XZ", "name": "ChamferSketch20" } },
+    { "command": "sketch.line", "params": { "points": [[19.252523, -21], [31, -16.724268], [31, -21]], "closed": true } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 44, "direction": "symmetric", "operation": "cut", "name": "Chamfer 20" } }
+  ]
+}
