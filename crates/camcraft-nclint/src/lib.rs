@@ -8,6 +8,7 @@
 pub mod advice;
 mod builtin;
 pub mod check;
+mod check_codes;
 pub mod frame;
 pub mod heidenhain;
 pub mod rules;

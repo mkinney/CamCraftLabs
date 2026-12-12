@@ -87,9 +87,9 @@ export async function checkLink({ api, evaluate, until, shown, errors, url, want
   const refused = await until((x) => !x.startsWith(part.name) && !x.startsWith("Getting the file"), "a refused link");
   assert.equal(refused, REFUSED);
   assert.equal(asked, 1, "the request went out: the policy of the page allows it, the site does not");
-  assert.equal(await query(), "", "a refused link takes the link out of the address");
   const r = await shown();
   assert.deepEqual([r.rules, r.scoreShown, r.again], [[], false, false], "a refused link clears the old result");
+  assert.equal(await query(), "", "a refused link takes the earlier link out of the address");
   for (const e of errors.splice(before)) assert.match(e, /closed\.example|net::ERR_FAILED/, "only the refused request is in the console");
 
   // A design from a link: made into STEP in the page, the findings of its STEP file, the plugin as a tip.

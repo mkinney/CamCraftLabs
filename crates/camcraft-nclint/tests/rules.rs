@@ -86,6 +86,27 @@ fn a_misspelt_key_or_a_bad_code_is_an_error() {
     assert!(RuleSet::from_json("{").is_err());
 }
 
+/// A rule on the active motion mode that names a code the modal state does not follow would
+/// never fire, so the file is refused until the set names the code in `motions` or `cycles`.
+#[test]
+fn a_motion_code_that_the_modal_state_does_not_follow_is_an_error() {
+    for check in [
+        r#""kind":"words_together","triggers":["G01","G32"],"when":"motion","first":["X"],"second":["U"]"#,
+        r#""kind":"requires_word","triggers":["G32"],"when":"motion","any_of":["F"]"#,
+        r#""kind":"cycle_return_r","cycles":["G32"]"#,
+    ] {
+        let text = one(check);
+        let e = RuleSet::from_json(&text).unwrap_err().to_string();
+        assert!(e.contains("T-1") && e.contains("G32"), "{e}");
+        for key in ["motions", "cycles"] {
+            let named = text.replacen('{', &format!("{{\"{key}\":[\"G32\"],"), 1);
+            assert!(RuleSet::from_json(&named).is_ok(), "{named}");
+        }
+    }
+    let in_block = r#""kind":"requires_word","triggers":["G32"],"any_of":["F"]"#;
+    assert!(RuleSet::from_json(&one(in_block)).is_ok());
+}
+
 #[test]
 fn findings_carry_line_rule_and_cited_fact() {
     let set = RuleSet::builtin("haas-ngc-mill").unwrap_or_else(|e| panic!("{e}"));
