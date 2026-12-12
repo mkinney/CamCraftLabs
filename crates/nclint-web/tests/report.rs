@@ -14,21 +14,75 @@ fn parse(text: &str) -> Value {
 fn controls_list_has_every_builtin_rule_set() {
     // The expected list is the engine's own built-in rule sets (CamCraftLabs#96), so a new
     // set is covered the day it lands, and the picker cannot drop, reorder or duplicate one.
-    let expected: Vec<&str> = camcraft_nclint::RuleSet::builtin_controls().collect();
+    let mut expected: Vec<&str> = camcraft_nclint::RuleSet::builtin_controls().collect();
     let list = parse(&controls_json());
-    let ids: Vec<&str> = list
+    let mut ids: Vec<&str> = list
         .as_array()
         .expect("array")
         .iter()
         .map(|c| c["id"].as_str().expect("id"))
         .collect();
+    expected.sort_unstable();
+    ids.sort_unstable();
     assert_eq!(
         ids, expected,
-        "the picker must list every built-in rule set, in id order"
+        "the picker must list every built-in rule set, once each"
     );
     for c in list.as_array().expect("array") {
         assert!(!c["title"].as_str().expect("title").is_empty());
+        assert!(!c["maker"].as_str().expect("maker").is_empty());
     }
+}
+
+#[test]
+fn controls_are_sorted_by_maker_then_title_case_insensitive() {
+    // CamCraftLabs#520: the picker is in the order a person looks for a control, not id order.
+    let list = parse(&controls_json());
+    let keys: Vec<(String, String, String)> = list
+        .as_array()
+        .expect("array")
+        .iter()
+        .map(|c| {
+            (
+                c["maker"].as_str().expect("maker").to_lowercase(),
+                c["title"].as_str().expect("title").to_lowercase(),
+                c["id"].as_str().expect("id").to_string(),
+            )
+        })
+        .collect();
+    let mut sorted = keys.clone();
+    sorted.sort();
+    assert_eq!(keys, sorted, "controls must be sorted by maker, title, id");
+    // Each maker is one contiguous run, so the page's <optgroup> for it is one group.
+    let mut seen: Vec<&str> = Vec::new();
+    for (maker, _, _) in &keys {
+        if seen.last() != Some(&maker.as_str()) {
+            assert!(!seen.contains(&maker.as_str()), "{maker} is split");
+            seen.push(maker);
+        }
+    }
+}
+
+#[test]
+fn maker_groups_the_fanuc_spellings_together() {
+    use nclint_web::report::maker;
+    assert_eq!(maker("FANUC Series 0i-F (machining centre)"), "FANUC");
+    assert_eq!(maker("Fanuc Custom Macro B"), "FANUC");
+    assert_eq!(maker("GE Fanuc Series 21i/210i-MB"), "FANUC");
+    assert_eq!(maker("EMCO WinNC GE Fanuc Series 0-MC"), "EMCO");
+    assert_eq!(maker("Haas NGC mill"), "Haas");
+    assert_eq!(maker(""), "Other");
+}
+
+#[test]
+fn the_default_control_is_in_the_list() {
+    let list = parse(&controls_json());
+    assert!(
+        list.as_array()
+            .expect("array")
+            .iter()
+            .any(|c| c["id"] == "fanuc-0if-mc")
+    );
 }
 
 #[test]

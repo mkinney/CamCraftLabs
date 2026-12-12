@@ -7,6 +7,7 @@ h1 { margin-bottom: 0.25rem; }
 label { display: block; font-weight: 600; margin: 0.75rem 0 0.25rem; }
 select, textarea, button { font: inherit; }
 select { max-width: 100%; }
+.count { margin-left: 0.5rem; font-size: 0.9rem; color: #555; }
 textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, monospace; font-size: 14px; }
 .drop { border: 2px dashed #888; border-radius: 6px; padding: 0.5rem 0.75rem; margin-top: 0.75rem; }
 .drop.over { background: #eef3ff; border-color: #2a5bd7; }
@@ -31,5 +32,6 @@ footer { border-top: 1px solid #ccc; margin-top: 2rem; font-size: 0.9rem; color:
   pre.block { background: #2a2a2a; }
   .privacy { background: #1c2e1d; }
   footer { color: #bbb; border-color: #444; }
+  .count { color: #bbb; }
   a { color: #8ab4ff; }
 }
