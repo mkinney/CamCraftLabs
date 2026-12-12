@@ -126,6 +126,48 @@ fn a_cutting_move_after_g49_without_g43_4_is_refused() {
 }
 
 #[test]
+fn the_g43_height_block_after_a_tool_change_is_a_move() {
+    // The first tool change (nothing known yet) and a later one after G28.
+    let t = "G90 G49\nT01 M6\nG00 G43 H01 Z25.\nS9000 M3\nG43.4 H01\nG00 Z25.\nG00 X1 Y2 Z25. A0. B0.\nG01 Z10. F100.\nG49\nG91 G28 Z0\nG90\nT02 M6\nG00 G43 H02 Z-3.\nG43.4 H02\nG00 Z30.\n";
+    let w = read(t, &kin()).expect("read");
+    let at: Vec<_> = w.iter().map(|p| (p.line, p.to.xyz[2])).collect();
+    // Line 13: its end height is checked although control is off.
+    assert_eq!(at, [(7, 25.0), (8, 10.0), (13, -3.0), (15, 30.0)]);
+    assert!(
+        w[2].rapid && w[2].from.is_none() && w[3].from.is_none(),
+        "the way from home is unknown"
+    );
+}
+
+#[test]
+fn any_other_move_with_control_off_stays_refused() {
+    let k = kin();
+    let refused = |t: &str| {
+        read(t, &k)
+            .expect_err(t)
+            .to_string()
+            .split(':')
+            .next()
+            .map(str::to_string)
+    };
+    let known = "G43.4 H1\nG0 X0 Y0 Z5 A0 B0\nG49\n";
+    let tilted = "G43.4 H1\nG0 X0 Y0 Z5 A0 B30\nG49\nG28 Z0\n";
+    for (t, line) in [
+        ("G00 G43 H1 X1 Z25\n".to_string(), "line 1"),
+        ("G00 G43 H1 Z25 A0\n".into(), "line 1"),
+        ("G01 G43 H1 Z25 F100\n".into(), "line 1"),
+        ("G91 G00 G43 H1 Z25\n".into(), "line 1"),
+        ("G49\nG00 Z25\n".into(), "line 2"),
+        (format!("{known}G00 G43 H1 Z25\n"), "line 4"),
+        (format!("{tilted}G00 G43 H1 Z25\n"), "line 5"),
+        ("G00 G43 H1 Z25\nG00 Z5\n".into(), "line 2"),
+        ("G00 G43 H1 Z25\nG00 B30\n".into(), "line 2"),
+    ] {
+        assert_eq!(refused(&t).as_deref(), Some(line), "{t}");
+    }
+}
+
+#[test]
 fn a_three_axis_machine_reads_without_rotary_words() {
     let j = r#"{"kinematics":{"default":{"parts":[{"id":"b","type":"table","parts":[
         {"id":"z","name":"Z","type":"linear","parts":[{"id":"h","type":"head"}]}]}]}}}"#;
