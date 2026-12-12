@@ -220,9 +220,11 @@ class BuiltPagesTests(unittest.TestCase):
                     self.assertNotIn("A numbered dot", page)
                     self.assertIn("<h2>The part</h2>", page)
                     problems = 0
-                # Two pictures of the part (one plain one with no findings, CamCraftLabs#337), and a
-                # close-up and a sketch on each card (CamCraftLabs#269): one card per problem, not per place.
-                self.assertEqual(page.count("<svg"), (2 if problems else 1) + 2 * problems)
+                # Two pictures of the part (one plain one with no findings, CamCraftLabs#337), a
+                # close-up on each card (CamCraftLabs#269): one card per problem, not per place; and
+                # each rule's sketch once on the page, on its first card (CamCraftLabs#426).
+                sketches = sum(1 for k in exp["rules"].values() if k)
+                self.assertEqual(page.count("<svg"), (2 if problems else 1) + problems + sketches)
                 self.assertNotIn(mx.source(n, False), score_part(page))  # the pictures are labelled with the part name
                 # The setups line of CamCraftLabs#261 ("1 setup: top", "3 setups: top, front, right"),
                 # with the six sides allowed as expected.json (three_setups needs three).

@@ -16,7 +16,9 @@ in a real top-level domain (CODE_TLDS); URLs, e-mail addresses and `user@host:` 
 everywhere. The one exception: a URL in text whose host is the host of a source URL in the
 machinability data (SOURCE_HOSTS; the cited public pages that the example reports of CamCraftLabs#256
 show). Links (href, src) still go to github.com only, except an <a href> with rel="noopener" to an
-https URL on one of those hosts: the source links of the finding cards (CamCraftLabs#269).
+https URL on one of those hosts: the source links of the finding cards (CamCraftLabs#269). The script
+link.js, which gets a part from a link (CamCraftLabs#429), may name the two public sites it knows
+(LINK_HOSTS); no other file may.
 Exit 0 when all pass, 1 otherwise.
 """
 
@@ -31,6 +33,8 @@ COMMIT = re.compile(r"Build commit: <code>([^<]+)</code>")
 LINK = re.compile(r"""\b(?:href|src)\s*=\s*["']([^"']*)["']""", re.I)
 TEXT_SUFFIXES = {".html", ".css", ".js", ".mjs", ".nc", ".txt", ".json", ".md", ".toml"}
 ALLOWED_HOSTS = {"github.com"}
+LINK_SCRIPT = "link.js"
+LINK_HOSTS = {"raw.githubusercontent.com", "workshop.solidcraft.io"}
 HOME_PATH = re.compile(r"(/Users/[^\s/<\"']+|/home/[^\s/<\"']+|[A-Za-z]:\\Users\\|~/[A-Za-z.])")
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 URL = re.compile(r"https?://([^/\s\"'<>:]+)", re.I)
@@ -192,14 +196,16 @@ def check(out: Path) -> list[str]:
             m = rx.search(text)
             if m:
                 errs.append(f"{rel}: {what}: {m.group(0)!r}")
+        known = LINK_HOSTS if f.name == LINK_SCRIPT else set()
         rel_hosts = [h for h in REL_URL.findall(text) if h.rsplit(".", 1)[1].lower() not in FILE_EXT]
         for host in URL.findall(text) + rel_hosts:
-            if host.lower() not in ALLOWED_HOSTS | SOURCE_HOSTS:
+            if host.lower() not in ALLOWED_HOSTS | SOURCE_HOSTS | known:
                 errs.append(f"{rel}: host name {host!r}")
         for m in SSH_TARGET.finditer(text):
             errs.append(f"{rel}: user@host target: {m.group(0)!r}")
         for name in bare_hosts(text, f.suffix):
-            errs.append(f"{rel}: host name {name!r}")
+            if name.lower() not in known:
+                errs.append(f"{rel}: host name {name!r}")
     return errs
 
 
