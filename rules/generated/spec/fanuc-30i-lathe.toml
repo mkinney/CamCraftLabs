@@ -1,0 +1,79 @@
+# Spec for the generated rule file rules/generated/fanuc-30i-lathe.toml (CamCraftLabs#438).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "fanuc-30i-lathe"
+title = "FANUC Series 30i/31i/32i-A (lathe) (generated from ncfacts)"
+
+[docs]
+"FANUC Series 30i/31i/32i-MODEL A For Lathe System User's Manual B-63944EN-1/02" = "B-63944EN-1/02"
+
+[[rule]]
+id = "FANUC-30I-LATHE-01"
+predicate = "in_modal_group"
+groups = ["06"]
+exclude = ["G70", "G71"]
+page = 37
+severity = "warning"
+impact = "will_fail"
+why = "Two G codes of one modal group in a block contradict each other (for example G90 and G91, or G41 and G42). The control does not take both, so the program may run in a mode you did not mean."
+suggest = [
+  { fix = "Keep only the G code you mean in this block.", trade_off = "The other mode has to be set in a block of its own if you need it." },
+]
+clean = "G21 G40\nG00 X1.\n"
+fault = "G20 G21\nG00 X1.\n"
+
+[[rule]]
+id = "FANUC-30I-LATHE-02"
+predicate = "in_modal_group"
+groups = ["01", "02", "07", "10", "12", "14", "15", "16", "21", "22"]
+exclude = ["G20", "G21", "G36", "G37", "G37.1", "G37.2", "G38", "G39", "G24", "G79", "G77", "G78", "G90", "G92", "G94", "G70", "G71"]
+page = 37
+severity = "warning"
+impact = "will_fail"
+why = "Two G codes of one modal group in a block contradict each other (for example G90 and G91, or G41 and G42). The control does not take both, so the program may run in a mode you did not mean."
+suggest = [
+  { fix = "Keep only the G code you mean in this block.", trade_off = "The other mode has to be set in a block of its own if you need it." },
+]
+clean = "G21 G40\nG00 X1.\nG01 X2. F10.\n"
+fault = "G00 G01 X1. F10.\n"
+
+[[rule]]
+id = "FANUC-30I-LATHE-03"
+predicate = "requires_word"
+subjects = ["G36"]
+page = 257
+impact = "will_fail"
+why = "The automatic tool offset measurement G36 needs the X measuring position. Without X the control has no position to measure against and alarms."
+no_safe_suggestion = "Only the setup says where the measuring position is, so no fix can be suggested safely; add the X word."
+clean = "G36 X50.\n"
+fault = "G36\n"
+
+[[rule]]
+id = "FANUC-30I-LATHE-04"
+predicate = "requires_word"
+subjects = ["G37"]
+page = 257
+impact = "will_fail"
+why = "The automatic tool offset measurement G37 needs the Z measuring position. Without Z the control has no position to measure against and alarms."
+no_safe_suggestion = "Only the setup says where the measuring position is, so no fix can be suggested safely; add the Z word."
+clean = "G37 Z50.\n"
+fault = "G37\n"
+
+[[rule]]
+id = "FANUC-30I-LATHE-05"
+predicate = "claims"
+page = 50
+claims = [
+  { subject = "G31", predicate = "conflicts_with", object = "cutter or tool nose radius compensation", page = 50 },
+  { subject = "G36", qualifier = "auto-tool-offset", predicate = "conflicts_with", object = "tool nose radius compensation", page = 260 },
+  { subject = "G37", predicate = "conflicts_with", object = "tool nose radius compensation", page = 260 },
+]
+check = { kind = "forbidden_while", codes = ["G31", "G36", "G37"], state = "cutter_comp" }
+impact = "will_fail"
+why = "The skip move G31 and the automatic tool offset measurement G36 and G37 must not be commanded while tool nose radius compensation is on. The control raises an alarm."
+suggest = [
+  { fix = "Cancel compensation with G40 before the command.", trade_off = "Two more blocks and a new lead-in move." },
+]
+clean = "G41 G01 X1. F10.\nG40\nG36 X50.\n"
+fault = "G41 G01 X1. F10.\nG36 X50.\n"

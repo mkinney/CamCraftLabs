@@ -17,7 +17,15 @@ macro_rules! sets {
 }
 
 sets!(
+    "fagor-8055t",
+    "fagor-8065",
+    "fagor-8070",
+    "fanuc-0id",
+    "fanuc-0if-lathe",
     "fanuc-0if-mc",
+    "fanuc-15b-mc",
+    "fanuc-30i-lathe",
+    "fanuc-30i-mc",
     "grbl",
     "grblhal",
     "haas-ngc-mill",

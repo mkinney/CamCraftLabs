@@ -264,8 +264,22 @@ pub enum Check {
 }
 
 /// The rule files that ship with the crate: `(control id, JSON text)`.
-const BUILTIN: [(&str, &str); 11] = [
+const BUILTIN: &[(&str, &str)] = &[
+    ("fagor-8055t", include_str!("../rules/fagor-8055t.json")),
+    ("fagor-8065", include_str!("../rules/fagor-8065.json")),
+    ("fagor-8070", include_str!("../rules/fagor-8070.json")),
+    ("fanuc-0id", include_str!("../rules/fanuc-0id.json")),
+    (
+        "fanuc-0if-lathe",
+        include_str!("../rules/fanuc-0if-lathe.json"),
+    ),
     ("fanuc-0if-mc", include_str!("../rules/fanuc-0if-mc.json")),
+    ("fanuc-15b-mc", include_str!("../rules/fanuc-15b-mc.json")),
+    (
+        "fanuc-30i-lathe",
+        include_str!("../rules/fanuc-30i-lathe.json"),
+    ),
+    ("fanuc-30i-mc", include_str!("../rules/fanuc-30i-mc.json")),
     ("grbl", include_str!("../rules/grbl.json")),
     ("grblhal", include_str!("../rules/grblhal.json")),
     ("haas-ngc-mill", include_str!("../rules/haas-ngc-mill.json")),

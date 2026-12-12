@@ -1,0 +1,240 @@
+# Spec for the generated rule file rules/generated/fanuc-15b-mc.toml (CamCraftLabs#438).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "fanuc-15b-mc"
+title = "FANUC Series 15-B (machining centre) (generated from ncfacts)"
+
+[docs]
+"GE Fanuc Series 15/150-Model B for Machining Center Operator's Manual (Programming) GFZ-62564E/02" = "GFZ-62564E/02"
+
+[[rule]]
+id = "FANUC-15B-MC-01"
+predicate = "claims"
+page = 199
+claims = [
+  { subject = "O", predicate = "limit", object = "1 to 9999 (O0 prohibited)", page = 199 },
+]
+check = { kind = "word_range", word = "O", min = 1, max = 9999, integer = true }
+impact = "will_fail"
+why = "The control takes program numbers from 1 to 9999 as whole numbers, and O0 is not allowed. Another number gives an alarm and the program does not load."
+suggest = [
+  { fix = "Use a whole program number from 1 to 9999.", trade_off = "It must not clash with a program number that is already on the control." },
+]
+clean = "O0001\nG01 X1. F100.\n"
+fault = "O0\nG01 X1. F100.\n"
+
+[[rule]]
+id = "FANUC-15B-MC-02"
+predicate = "claims"
+page = 199
+claims = [
+  { subject = "N", predicate = "limit", object = "1 to 99999 (up to 5 digits; N0 forbidden)", page = 199 },
+]
+check = { kind = "word_range", word = "N", min = 1, max = 99999, integer = true }
+impact = "will_fail"
+why = "A sequence number has up to five digits and is from 1 to 99999; N0 is not allowed."
+suggest = [
+  { fix = "Use a whole sequence number from 1 to 99999, or leave the N words out.", trade_off = "Sequence numbers only help to find a block; none are needed to run." },
+]
+clean = "N10 G01 X1. F100.\n"
+fault = "N0 G01 X1. F100.\n"
+
+[[rule]]
+id = "FANUC-15B-MC-03"
+predicate = "claims"
+page = 169
+claims = [
+  { subject = "S", predicate = "same_block", object = "one S code per block", page = 169 },
+]
+check = { kind = "max_per_block", letter = "S", max = 1 }
+impact = "will_fail"
+why = "A block takes one S code only. A second S word in the same block is not read as a second speed."
+suggest = [
+  { fix = "Keep one S word in the block and write the other speed in its own block.", trade_off = "One more block." },
+]
+clean = "S1000 M03\n"
+fault = "S1000 S2000 M03\n"
+
+[[rule]]
+id = "FANUC-15B-MC-04"
+predicate = "claims"
+page = 180
+claims = [
+  { subject = "T", predicate = "same_block", object = "one T code per block", page = 180 },
+]
+check = { kind = "max_per_block", letter = "T", max = 1 }
+impact = "will_fail"
+why = "A block takes one T code only. A second T word in the same block is not read as a second tool."
+suggest = [
+  { fix = "Keep one T word in the block and write the other tool in its own block.", trade_off = "One more block." },
+]
+clean = "T01\nM06\n"
+fault = "T01 T02\nM06\n"
+
+[[rule]]
+id = "FANUC-15B-MC-05"
+predicate = "claims"
+page = 194
+claims = [
+  { subject = "M", qualifier = "multiple-m", predicate = "limit", object = "up to 5 M codes per block", page = 194 },
+]
+check = { kind = "max_per_block", letter = "M", max = 5 }
+impact = "will_fail"
+why = "A block takes up to five M codes. A block with more is not run as written."
+suggest = [
+  { fix = "Split the M codes over two blocks.", trade_off = "One more block." },
+]
+clean = "M03 M08\n"
+fault = "M03 M08 M07 M09 M10 M11\n"
+
+[[rule]]
+id = "FANUC-15B-MC-06"
+predicate = "requires_word"
+subjects = ["G65", "G66"]
+page = 369
+impact = "will_fail"
+why = "The macro call G65 and the modal macro call G66 name the macro by the word P (its program number). Without P the control cannot find the macro and raises an alarm."
+no_safe_suggestion = "Only the programmer knows which macro should run, so no fix can be suggested safely; add the P word."
+clean = "G65 P9810 A1.\n"
+fault = "G65 A1.\n"
+
+[[rule]]
+id = "FANUC-15B-MC-07"
+predicate = "requires_word"
+subjects = ["G54.2"]
+page = 327
+impact = "will_fail"
+why = "G54.2 selects a work offset of the fixture offset set with the word P. Without P the control does not know which offset to select."
+no_safe_suggestion = "Only the setup says which fixture offset is meant, so no fix can be suggested safely; add the P word."
+clean = "G54.2 P1\n"
+fault = "G54.2\n"
+
+[[rule]]
+id = "FANUC-15B-MC-08"
+predicate = "requires_word"
+subjects = ["M96"]
+page = 414
+impact = "will_fail"
+why = "M96 enables a custom macro interrupt and names the interrupt program with the word P. Without P the control does not know which program to run."
+no_safe_suggestion = "Only the programmer knows which interrupt program should run, so no fix can be suggested safely; add the P word."
+clean = "M96 P9010\n"
+fault = "M96\n"
+
+[[rule]]
+id = "FANUC-15B-MC-09"
+predicate = "claims"
+page = 134
+claims = [
+  { subject = "G04", predicate = "requires_word", object = "P or X", page = 134 },
+]
+check = { kind = "requires_word", triggers = ["G04"], any_of = ["P", "X"] }
+impact = "will_fail"
+why = "A dwell G04 needs its time in the word P or X. Without either the control has no time to wait."
+no_safe_suggestion = "The dwell time depends on the process, so no fix can be suggested safely; add the P or X word."
+clean = "G04 P500\n"
+fault = "G04\n"
+
+[[rule]]
+id = "FANUC-15B-MC-10"
+predicate = "claims"
+page = 362
+claims = [
+  { subject = "G37", predicate = "requires_word", object = "X, Y, or Z", page = 362 },
+]
+check = { kind = "requires_word", triggers = ["G37"], any_of = ["X", "Y", "Z"] }
+impact = "will_fail"
+why = "The automatic tool length measurement G37 needs the axis word of its measuring position (X, Y or Z). Without it the control has no position to measure against."
+no_safe_suggestion = "Only the setup says where the measuring position is, so no fix can be suggested safely; add the axis word."
+clean = "G37 Z50.\n"
+fault = "G37\n"
+
+[[rule]]
+id = "FANUC-15B-MC-11"
+predicate = "claims"
+page = 68
+claims = [
+  { subject = "G07.1", predicate = "same_block", object = "must be commanded alone in a single block", page = 68 },
+  { subject = "G10.9", predicate = "same_block", object = "do not specify any other codes in G10.9 block", page = 166 },
+  { subject = "G12.1", predicate = "same_block", object = "must be commanded alone in a single block", page = 62 },
+  { subject = "G25", predicate = "same_block", object = "command alone in block", page = 178 },
+  { subject = "G26", predicate = "same_block", object = "G26 must be first; command alone with optional P/Q/R/I", page = 178 },
+  { subject = "G51", predicate = "same_block", object = "must be commanded in an independent block", page = 310 },
+]
+check = { kind = "only_g_code", codes = ["G07.1", "G10.9", "G12.1", "G25", "G26", "G51"] }
+impact = "will_fail"
+why = "These codes must be commanded in a block of their own. A second G code in the block is not run as the program means it, and the control may alarm."
+suggest = [
+  { fix = "Move the other G code to its own block.", trade_off = "One more block." },
+]
+clean = "G12.1\nG01 X1. F10.\n"
+fault = "G12.1 G01 X1. F10.\n"
+
+[[rule]]
+id = "FANUC-15B-MC-12"
+predicate = "in_modal_group"
+groups = ["01", "02", "03", "05", "06", "07", "09", "11", "12", "15", "17"]
+page = 43
+severity = "warning"
+impact = "will_fail"
+why = "Two G codes of one modal group in a block contradict each other (for example G90 and G91, or G41 and G42). The control does not take both, so the program may run in a mode you did not mean."
+suggest = [
+  { fix = "Keep only the G code you mean in this block.", trade_off = "The other mode has to be set in a block of its own if you need it." },
+]
+clean = "G90 G21\nG00 X1.\nG91 G01 X1. F10.\n"
+fault = "G90 G91\nG00 X1.\n"
+
+[[rule]]
+id = "FANUC-15B-MC-13"
+predicate = "claims"
+page = 136
+claims = [
+  { subject = "G28", predicate = "conflicts_with", object = "active cutter compensation or tool length compensation", page = 136 },
+  { subject = "G30", predicate = "conflicts_with", object = "active cutter compensation or tool length offset", page = 139 },
+  { subject = "G30.1", predicate = "conflicts_with", object = "active cutter compensation or tool length compensation", page = 140 },
+  { subject = "G53", predicate = "conflicts_with", object = "active cutter comp, tool length offset, or tool offset", page = 142 },
+  { subject = "G31", predicate = "conflicts_with", object = "G41/G42 cutter compensation C", page = 359 },
+]
+check = { kind = "forbidden_while", codes = ["G28", "G30", "G30.1", "G31", "G53"], state = "cutter_comp" }
+impact = "will_fail"
+why = "The reference return commands G28, G30 and G30.1, the machine coordinate move G53 and the skip move G31 must not be commanded while cutter compensation is on. The control raises an alarm."
+suggest = [
+  { fix = "Cancel compensation with G40 before the command.", trade_off = "Two more blocks and a new lead-in move." },
+]
+clean = "G41 D1 G01 X1. F10.\nG40\nG28 Z0.\n"
+fault = "G41 D1 G01 X1. F10.\nG28 Z0.\n"
+
+[[rule]]
+id = "FANUC-15B-MC-14"
+predicate = "claims"
+page = 272
+claims = [
+  { subject = "G41", predicate = "conflicts_with", object = "G17, G18, G19 plane change while active", page = 272 },
+  { subject = "G42", predicate = "conflicts_with", object = "G17, G18, G19 plane change while active", page = 272 },
+]
+check = { kind = "forbidden_while", codes = ["G17", "G18", "G19"], state = "cutter_comp" }
+impact = "will_fail"
+why = "The plane (G17, G18, G19) must not change while cutter compensation is on. The control raises an alarm."
+suggest = [
+  { fix = "Cancel compensation with G40, change the plane, then switch compensation on again.", trade_off = "Two more blocks and a new lead-in move." },
+]
+clean = "G41 D1 G01 X1. F10.\nG40\nG17\n"
+fault = "G41 D1 G01 X1. F10.\nG18\n"
+
+[[rule]]
+id = "FANUC-15B-MC-15"
+predicate = "claims"
+page = 276
+claims = [
+  { subject = "G40", predicate = "conflicts_with", object = "G02, G03 circular interpolation in cancel block", page = 282 },
+  { subject = "G41", predicate = "conflicts_with", object = "G02, G03 circular interpolation in start-up block", page = 276 },
+  { subject = "G42", predicate = "conflicts_with", object = "G02, G03 circular interpolation in start-up block", page = 276 },
+]
+check = { kind = "forbidden_while", codes = ["G40", "G41", "G42"], state = "arc_motion" }
+impact = "will_fail"
+why = "Cutter compensation must start and end in a straight move. Starting or ending it in an arc mode raises an alarm."
+suggest = [
+  { fix = "Make the block with G40, G41 or G42 a G01 or G00 move.", trade_off = "The lead-in or lead-out must be a straight line, which may need room next to the part." },
+]
+clean = "G01 X1. F10.\nG40 X3.\n"
+fault = "G02 X2. Y2. I1. J0. F10.\nG40 X3.\n"

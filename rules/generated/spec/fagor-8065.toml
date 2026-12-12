@@ -1,0 +1,190 @@
+# Spec for the generated rule file rules/generated/fagor-8065.toml (CamCraftLabs#438).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "fagor-8065"
+title = "Fagor CNC 8065 (mill and lathe) (generated from ncfacts)"
+
+[docs]
+"Fagor CNC 8065 Programming Manual" = "Fagor 8065 programming manual"
+
+[[rule]]
+id = "FAGOR-8065-01"
+predicate = "claims"
+page = 132
+claims = [
+  { subject = "G00", predicate = "conflicts_with", object = "G01, G02, G03, G33, G63", page = 132 },
+  { subject = "G01", predicate = "conflicts_with", object = "G00, G02, G03, G33, G63", page = 134 },
+  { subject = "G02", predicate = "conflicts_with", object = "G00, G01, G03, G33, G63", page = 137 },
+  { subject = "G03", predicate = "conflicts_with", object = "G00, G01, G02, G33, G63", page = 137 },
+  { subject = "G33", predicate = "conflicts_with", object = "G00, G01, G02, G03, G63, G100", page = 153 },
+  { subject = "G63", predicate = "conflicts_with", object = "G00, G01, G02, G03, G33", page = 158 },
+]
+check = { kind = "same_group", groups = [["G00", "G01", "G02", "G03", "G33", "G63"]] }
+impact = "will_fail"
+why = "Rapid, linear, arc and thread moves (G00, G01, G02, G03, G33, G63) are alternatives: one block holds one of them. With two the control cannot tell which move is meant."
+suggest = [
+  { fix = "Keep only the code you mean in this block.", trade_off = "The other mode has to be set in a block of its own if you need it." },
+]
+clean = "G00 X1.\nG01 X2. F10.\n"
+fault = "G01 G02 X1. Z1. I1. F10.\n"
+
+[[rule]]
+id = "FAGOR-8065-02"
+predicate = "claims"
+page = 179
+claims = [
+  { subject = "G10", predicate = "conflicts_with", object = "G11, G12, G13, G14", page = 179 },
+  { subject = "G14", predicate = "conflicts_with", object = "G10, G11, G12, G13", page = 179 },
+]
+check = { kind = "same_group", groups = [["G10", "G11"], ["G10", "G12"], ["G10", "G13"], ["G10", "G14"], ["G14", "G11"], ["G14", "G12"], ["G14", "G13"]] }
+impact = "will_fail"
+why = "G10 conflicts with G11, G12, G13 and G14 (the mirror image and the scaling modes of the manual): they must not be in one block."
+suggest = [
+  { fix = "Keep only the code you mean in this block.", trade_off = "The other mode has to be set in a block of its own if you need it." },
+]
+clean = "G10\nG01 X1. F10.\n"
+fault = "G10 G11 X1. F10.\n"
+
+[[rule]]
+id = "FAGOR-8065-03"
+predicate = "claims"
+page = 100
+claims = [
+  { subject = "G130", predicate = "conflicts_with", object = "G131", page = 100 },
+  { subject = "G131", predicate = "conflicts_with", object = "G130", page = 100 },
+  { subject = "G132", predicate = "conflicts_with", object = "G133", page = 101 },
+  { subject = "G133", predicate = "conflicts_with", object = "G132", page = 101 },
+  { subject = "G170", predicate = "conflicts_with", object = "G171", page = 189 },
+  { subject = "G196", predicate = "conflicts_with", object = "G197", page = 96 },
+  { subject = "G261", predicate = "conflicts_with", object = "G262", page = 145 },
+  { subject = "G264", predicate = "conflicts_with", object = "G265", page = 146 },
+  { subject = "G70", predicate = "conflicts_with", object = "G71", page = 59 },
+  { subject = "G90", predicate = "conflicts_with", object = "G91", page = 60 },
+  { subject = "G93", predicate = "conflicts_with", object = "G94, G95", page = 93 },
+  { subject = "G94", predicate = "conflicts_with", object = "G93, G95", page = 93 },
+  { subject = "G95", predicate = "conflicts_with", object = "G93, G94", page = 93 },
+  { subject = "G96", predicate = "conflicts_with", object = "G97", page = 119 },
+  { subject = "G200", predicate = "conflicts_with", object = "G201, G202", page = 159 },
+  { subject = "G201", predicate = "conflicts_with", object = "G200, G202", page = 159 },
+  { subject = "G202", predicate = "conflicts_with", object = "G200, G201", page = 159 },
+  { subject = "G20", predicate = "conflicts_with", object = "G17, G18, G19", page = 72 },
+]
+check = { kind = "same_group", groups = [["G130", "G131"], ["G132", "G133"], ["G170", "G171"], ["G196", "G197"], ["G261", "G262"], ["G264", "G265"], ["G70", "G71"], ["G90", "G91"], ["G93", "G94", "G95"], ["G96", "G97"], ["G200", "G201", "G202"], ["G20", "G17"], ["G20", "G18"], ["G20", "G19"]] }
+impact = "will_fail"
+why = "Each of these codes switches a mode that the code beside it switches the other way, so they must not share a block. With both the control cannot tell which mode is meant."
+suggest = [
+  { fix = "Keep only the code you mean in this block.", trade_off = "The other mode has to be set in a block of its own if you need it." },
+]
+clean = "G90 G71\nG00 X1.\nG91 G01 X1. F10.\n"
+fault = "G90 G91\nG00 X1.\n"
+
+[[rule]]
+id = "FAGOR-8065-04"
+predicate = "claims"
+page = 88
+claims = [
+  { subject = "G30", predicate = "same_block", object = "Must be programmed alone in block", page = 88 },
+  { subject = "G37", predicate = "same_block", object = "alone in its own block", page = 176 },
+  { subject = "G38", predicate = "same_block", object = "alone in its own block", page = 177 },
+]
+check = { kind = "only_g_code", codes = ["G30", "G37", "G38"] }
+impact = "will_fail"
+why = "These codes must be programmed in a block of their own. A second G code in the block is not run as the program means it, and the control may alarm."
+suggest = [
+  { fix = "Move the other G code to its own block.", trade_off = "One more block." },
+]
+clean = "G30 Z0.\nG01 X1. F10.\n"
+fault = "G30 G01 Z0. F10.\n"
+
+[[rule]]
+id = "FAGOR-8065-05"
+predicate = "claims"
+page = 110
+claims = [
+  { subject = "M", predicate = "limit", object = "M0 to M65535", page = 110 },
+]
+check = { kind = "word_range", word = "M", min = 0, max = 65535, integer = true }
+impact = "will_fail"
+why = "The word M is a whole number from 0 to 65535. Another value is not valid and the control raises an alarm."
+suggest = [
+  { fix = "Use a whole M number from 0 to 65535 that the machine has.", trade_off = "The machine builder defines what each number does.", sure = false },
+]
+clean = "M1\n"
+fault = "M65536\n"
+
+[[rule]]
+id = "FAGOR-8065-06"
+predicate = "claims"
+page = 105
+claims = [
+  { subject = "T", predicate = "limit", object = "T0 to T4294967294", page = 105 },
+]
+check = { kind = "word_range", word = "T", min = 0, max = 4294967294, integer = true }
+impact = "will_fail"
+why = "The word T is a whole number from 0 to 4294967294. Another value is not valid and the control raises an alarm."
+suggest = [
+  { fix = "Use a whole T number from 0 to 4294967294 that the machine has.", trade_off = "The machine builder defines what each number does.", sure = false },
+]
+clean = "T1\n"
+fault = "T4294967295\n"
+
+[[rule]]
+id = "FAGOR-8065-07"
+predicate = "claims"
+page = 32
+claims = [
+  { subject = "N", predicate = "limit", object = "Range 0 to 4294967295, order unconstrained", page = 32 },
+]
+check = { kind = "word_range", word = "N", min = 0, max = 4294967295, integer = true }
+impact = "will_fail"
+why = "The word N is a whole number from 0 to 4294967295. Another value is not valid and the control raises an alarm."
+suggest = [
+  { fix = "Use a whole N number from 0 to 4294967295 that the machine has.", trade_off = "The machine builder defines what each number does.", sure = false },
+]
+clean = "N1\n"
+fault = "N4294967296\n"
+
+[[rule]]
+id = "FAGOR-8065-08"
+predicate = "claims"
+page = 112
+claims = [
+  { subject = "H", predicate = "limit", object = "H0 to H65535", page = 112 },
+]
+check = { kind = "word_range", word = "H", min = 0, max = 65535, integer = true }
+impact = "will_fail"
+why = "The word H is a whole number from 0 to 65535. Another value is not valid and the control raises an alarm."
+suggest = [
+  { fix = "Use a whole H number from 0 to 65535 that the machine has.", trade_off = "The machine builder defines what each number does.", sure = false },
+]
+clean = "H1\n"
+fault = "H65536\n"
+
+[[rule]]
+id = "FAGOR-8065-09"
+predicate = "claims"
+page = 149
+claims = [
+  { subject = "G09", predicate = "requires_word", object = "I, J, or K intermediate point coordinates", page = 149 },
+]
+check = { kind = "requires_word", triggers = ["G09"], any_of = ["I", "J", "K"] }
+impact = "will_fail"
+why = "The arc through three points G09 needs the intermediate point as an I, J or K word. Without one the control has no second point and alarms."
+no_safe_suggestion = "Only the drawing gives the intermediate point, so no fix can be suggested safely; add the I, J or K word."
+clean = "G09 X1. Y1. I0.5 J0.5\n"
+fault = "G09 X1. Y1.\n"
+
+[[rule]]
+id = "FAGOR-8065-10"
+predicate = "claims"
+page = 144
+claims = [
+  { subject = "G31", predicate = "requires_word", object = "at least one arc center coordinate I, J, or K", page = 144 },
+]
+check = { kind = "requires_word", triggers = ["G31"], any_of = ["I", "J", "K"] }
+impact = "will_fail"
+why = "The arc G31 needs at least one centre coordinate (I, J or K). Without one the control has no arc centre and alarms."
+no_safe_suggestion = "Only the drawing gives the arc centre, so no fix can be suggested safely; add the I, J or K word."
+clean = "G31 X1. Y1. I0.5\n"
+fault = "G31 X1. Y1.\n"
