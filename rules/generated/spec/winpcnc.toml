@@ -1,0 +1,89 @@
+# Spec for the generated rule file rules/generated/winpcnc.toml (CamCraftLabs#443). G-code
+# (DIN/ISO) programs only: the drill and HPGL formats that WinPC-NC also reads are not
+# covered. Every rule cites verified ncfacts claims of data/ncfacts/winpcnc.jsonl.
+
+control = "winpcnc"
+title = "WinPC-NC (G-code programs, generated from ncfacts)"
+
+[docs]
+"WinPC-NC Professional, Light, NET and USB Manual" = "WinPC-NC Manual"
+"WinPC-NC Professional and USB Manual" = "WinPC-NC Professional and USB Manual"
+
+[[rule]]
+id = "WINPCNC-01"
+predicate = "claims"
+page = 251
+claims = [
+  { subject = "G04", predicate = "requires_word", object = "F", page = 251 },
+]
+check = { kind = "requires_word", triggers = ["G04"], any_of = ["F"] }
+why = "A dwell G04 takes its time from the F word on this control, not from P or X."
+clean = "G04 F2\n"
+fault = "G04 P2\n"
+
+[[rule]]
+id = "WINPCNC-02"
+predicate = "claims"
+page = 252
+claims = [
+  { subject = "M16", predicate = "requires_word", object = "F", page = 252 },
+]
+check = { kind = "requires_word", triggers = ["M16"], any_of = ["F"] }
+why = "M16 waits for an input signal and takes the input number from the F word."
+clean = "M16 F3\n"
+fault = "M16\n"
+
+[[rule]]
+id = "WINPCNC-03"
+predicate = "claims"
+page = 253
+claims = [
+  { subject = "G02/G03", predicate = "conflicts_with", object = "mixing I, J, K and R on same arc", page = 253 },
+  { subject = "G02", predicate = "is_a", object = "clockwise circular interpolation", page = 251 },
+  { subject = "G03", predicate = "is_a", object = "counterclockwise circular interpolation", page = 251 },
+]
+check = { kind = "words_together", triggers = ["G02", "G03"], when = "motion", first = ["R"], second = ["I", "J", "K"] }
+why = "An arc gives its centre (I, J, K) or its radius (R), not both."
+clean = "G01 X0 Y0 F500\nG02 X10 Y0 R5\nG03 X0 Y0 I-5 J0\n"
+fault = "G01 X0 Y0 F500\nG02 X10 Y0 R5 I5\n"
+
+# L0 is valid: G98 L0 ends a subroutine.
+[[rule]]
+id = "WINPCNC-04"
+predicate = "claims"
+page = 253
+claims = [
+  { subject = "L", predicate = "limit", object = "1 to 20", page = 253 },
+  { subject = "G98", predicate = "takes_word", object = "L", page = 253 },
+]
+check = { kind = "word_range", word = "L", min = 0, max = 20, integer = true }
+why = "Subroutines have the numbers 1 to 20 (L0 only ends a subroutine, after G98)."
+clean = "L5\nM30\nG98 L5\nG98 L0\n"
+fault = "L21\n"
+
+[[rule]]
+id = "WINPCNC-05"
+predicate = "claims"
+page = 253
+severity = "warning"
+claims = [
+  { subject = "G98", predicate = "takes_word", object = "L", page = 253 },
+]
+check = { kind = "requires_word", triggers = ["G98"], any_of = ["L"] }
+why = "On this control G98 starts (L1 to L20) or ends (L0) a subroutine; it is not the cycle return mode of a Fanuc control. Inferred, so only a warning: the claim says that G98 takes L, not that it needs it."
+clean = "G98 L5\n"
+fault = "G98 G81 Z-5 R2\n"
+
+[[rule]]
+id = "WINPCNC-06"
+predicate = "claims"
+page = 252
+severity = "warning"
+claims = [
+  { subject = "M02", predicate = "is_a", object = "end of program", page = 252 },
+  { subject = "M30", predicate = "is_a", object = "end of program", page = 252 },
+]
+check = { kind = "program_end", codes = ["M02", "M30"] }
+why = "A program ends with M02 or M30. Only a warning: the claims name these codes but do not say what a program with none of them does."
+clean = "G00 Z10\nM30\n"
+fault = "G00 Z10\nM05\n"

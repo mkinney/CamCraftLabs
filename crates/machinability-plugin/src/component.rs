@@ -5,7 +5,7 @@
 //! and the panel's declarations; wasm only, all it calls is tested natively. In `component/`:
 //! the panel (`panel.rs`), the fixes (`apply.rs`, `apply_more.rs`), list and log clicks
 //! (`clicks.rs`), the requirement (`requirement.rs`, #398), the machining intent (`intent.rs`,
-//! #395, #396), memory (`limits.rs`).
+//! #395, #396), memory (`limits.rs`), the note after an update (`update.rs`, #462).
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 wit_bindgen::generate!({ path: "wit", world: "machinability", generate_all });
@@ -202,7 +202,8 @@ fn tell_panel(entry: &str, e: &PluginError) -> Result<Value, PluginError> {
     Ok(json!({key: false, "error": plain.problem, "what_to_do": plain.todo}))
 }
 
-fn rate(params: &Value) -> Result<Value, PluginError> {
+/// `updated`: the status says to restart SolidCraft to finish the plugin's update (update.rs).
+fn rate(params: &Value, updated: bool) -> Result<Value, PluginError> {
     let values = if options::is_panel_event(params) {
         stored("settings")?.unwrap_or_else(|| json!({}))
     } else {
@@ -245,18 +246,23 @@ fn rate(params: &Value) -> Result<Value, PluginError> {
     crate::intent::add(&mut rated, used, design.as_ref());
     drop(text);
     let now = token()?;
-    let saved = Saved {
+    let mut saved = Saved {
         model: rated.model,
         view: Default::default(),
         chosen: None,
         status: crate::rated::RATED.into(),
     };
     keep(&now, &saved)?;
+    let mut reply = rated.reply;
+    if updated {
+        // Only drawn: the kept panel and the listener have the plain status.
+        saved.status = crate::update::NOTE.into();
+        reply[crate::update::REPLY_KEY] = crate::update::NOTE.into();
+    }
     draw(&saved)?;
     shown(&now)?;
     remember(&now, crate::rated::RATED)?;
     user_storage::remove("row")?;
-    let mut reply = rated.reply;
     let used = usage();
     // For bug reports (CamCraftLabs#309): in SolidCraft's Messages with Debug; always in Log.
     if options::verbose(&values) {
@@ -317,8 +323,9 @@ impl exports::craft::plugin::entry::Guest for Plugin {
     fn execute(entry: String, params: String) -> Result<String, PluginError> {
         let p: Value = serde_json::from_str(&params).map_err(|e| invalid("params", e))?;
         let started = clock::now();
+        let updated = logged(&entry) && update::due();
         let result = match entry.as_str() {
-            "rate" => rate(&p).map_err(FixFailed::from),
+            "rate" => rate(&p, updated).map_err(FixFailed::from),
             "show" => clicks::show(&p).map_err(FixFailed::from),
             "show-all" => clicks::show_all().map_err(FixFailed::from),
             "log-save" => clicks::log_save().map_err(FixFailed::from),
@@ -373,6 +380,7 @@ mod intent;
 mod limits;
 mod panel;
 mod requirement;
+mod update;
 use apply::{FixFailed, FixFrom, fix};
 use limits::{memory, usage};
 
