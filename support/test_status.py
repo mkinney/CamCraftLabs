@@ -235,7 +235,7 @@ class Status(unittest.TestCase):
 
     def test_a_stage_the_data_does_not_show_fails(self):
         status = copy.deepcopy(STATUS)
-        status[0]["stage"] = "measured part"
+        status[0]["stage"] = "no post"  # never true of a shipped post, whatever reports merge later
         self.assertEqual(["stage-mismatch"], rules(status_problems(status=status)))
         status[0]["stage"] = "levitating"
         self.assertEqual(["status"], rules(status_problems(status=status)))

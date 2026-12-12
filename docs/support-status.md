@@ -20,7 +20,7 @@ CamCraftLabs#40, next to the support tiers of CamCraftLabs#39 ([support-tiers.md
 
 ## Status record
 
-Each post has a stage, in order: `no post`, `post exists`, `software checks pass`, `read-back on a simulator`, `air cut`, `measured part`. The stage is stored, and a test checks it against the data: the software checks (`software-checks.toml`) give `software checks pass` only when every recorded check passes; a current report adds `read-back on a simulator` (evidence `simulator`), `air cut` or `measured part`. A report that moves the stage fails the test until a person updates the row.
+Each post has a stage, in order: `no post`, `post exists`, `software checks pass`, `read-back on a simulator`, `air cut`, `measured part`. The stage is stored, and a test checks it against the data: the software checks (`software-checks.toml`) give `software checks pass` only when every recorded check passes; a current report adds `read-back on a simulator` (evidence `simulator`), `air cut` or `measured part`. A report that moves the stage fails the test until the row follows: the intake writes both in one pull request (`support/status_row.py`, CamCraftLabs#98: the stage, the item `no accepted report from a real control` and the date; nothing else in the row), and the person who reviews that pull request checks both.
 
 `missing` is a short list. These items are shown by the data and a test requires them: `no accepted report from a real control`, `no machine file`, `no golden program`, `no nc-lint result`, `no read-back result`. A person adds the rest (for example "4th axis not tested").
 
