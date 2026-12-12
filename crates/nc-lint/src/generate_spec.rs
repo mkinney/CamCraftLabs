@@ -22,6 +22,9 @@ pub struct Spec {
     /// hand-written set of the same control.
     #[serde(default)]
     pub keywords: Vec<String>,
+    /// The mark of a line that continues the block before it (Okuma OSP `$`).
+    #[serde(default)]
+    pub continuation: Option<char>,
     #[serde(rename = "rule")]
     pub rules: Vec<SpecRule>,
 }
