@@ -1,0 +1,55 @@
+# Spec for the generated rule file rules/generated/syntec-lathe.toml (CamCraftLabs#450).
+# Every rule cites verified ncfacts claims of data/ncfacts/syntec-lathe.jsonl (the
+# SYNTEC lathe programming guide). The faulty program is the negative test of the
+# claim: the rule must fire on it.
+
+control = "syntec-lathe"
+title = "SYNTEC lathe (generated from ncfacts)"
+
+[docs]
+"SYNTEC Instruction Guide of Lathe Programming" = "SYNTEC-LATHE-PROG"
+
+# The T word may be in the M06 block or in a block before it.
+[[rule]]
+id = "SYNTEC-LATHE-01"
+predicate = "requires_word"
+subjects = ["M06"]
+words = ["T"]
+page = 192
+scope = "modal"
+why = "M06 changes the tool but does not select it: a T word must name the tool, in the M06 block or before it."
+clean = "T0101\nM06\n"
+fault = "M06\n"
+
+[[rule]]
+id = "SYNTEC-LATHE-02"
+predicate = "claims"
+page = 32
+claims = [
+  { subject = "G12.1", predicate = "conflicts_with", object = "G41 or G42 active", page = 32 },
+  { subject = "G13.1", predicate = "conflicts_with", object = "G41 or G42 active", page = 32 },
+]
+check = { kind = "forbidden_while", codes = ["G12.1", "G13.1"], state = "cutter_comp", same_block = true }
+why = "Polar coordinate interpolation G12.1 cannot be started, nor cancelled with G13.1, while tool nose radius compensation G41/G42 is on; cancel it with G40 first."
+clean = "G40 G00 X50. Z2.\nG12.1\nG13.1\n"
+fault = "G42 G01 X40. F0.2\nG12.1\n"
+
+# A warning: the claim names taper and spiral threads, and a straight G33 thread in G96
+# is not one of them.
+[[rule]]
+id = "SYNTEC-LATHE-03"
+predicate = "claims"
+page = 59
+severity = "warning"
+claims = [
+  { subject = "G33", predicate = "conflicts_with", object = "constant surface speed mode", page = 59 },
+  { subject = "G97", predicate = "cancels", object = "G96 constant surface speed", page = 159 },
+]
+check = { kind = "forbidden_while", codes = ["G33"], state = "constant_surface_speed", same_block = true }
+why = "Taper and spiral threads with G33 cannot be cut while constant surface speed G96 is on; switch to a fixed speed with G97 first."
+clean = "G97 S500 M03\nG33 Z-20. F1.5\n"
+fault = "G96 S120 M03\nG33 Z-20. F1.5\n"
+
+# No full-circle-with-R rule (G02/G03 R under 180 degrees, p. 19): the `full_circle_r`
+# check tracks only X, Y and Z endpoints and starts in G17, so an incremental W arc and
+# an arc without a written G18 would be flagged wrongly (docs/decisions/450-nclint-wave14.md).

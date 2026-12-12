@@ -1,0 +1,71 @@
+# Spec for the generated rule file rules/generated/syntec-mill.toml (CamCraftLabs#450).
+# Every rule cites verified ncfacts claims of data/ncfacts/syntec-mill.jsonl (the SYNTEC
+# mill program manual and the 5-axis function manual). The faulty program is the
+# negative test of the claim: the rule must fire on it.
+
+control = "syntec-mill"
+title = "SYNTEC mill (generated from ncfacts)"
+
+[docs]
+"SYNTEC Mill Machine Program Manual" = "SYNTEC-MILL-PROG"
+"SYNTEC Machine Tool Products - 5-Axis Function Application Manual" = "SYNTEC-5AXIS"
+
+# The T word may be in the M06 block or in a block before it.
+[[rule]]
+id = "SYNTEC-MILL-01"
+predicate = "requires_word"
+subjects = ["M06"]
+words = ["T"]
+page = 169
+scope = "modal"
+why = "M06 changes the tool but does not select it: a T word must name the tool, in the M06 block or before it."
+clean = "T1 M06\n"
+fault = "M06\n"
+
+[[rule]]
+id = "SYNTEC-MILL-02"
+predicate = "claims"
+page = 64
+claims = [
+  { subject = "G40", predicate = "conflicts_with", object = "G02 or G03 in same block", page = 64 },
+  { subject = "G41", predicate = "conflicts_with", object = "G02 or G03 in same block", page = 64 },
+  { subject = "G42", predicate = "conflicts_with", object = "G02 or G03 in same block", page = 64 },
+]
+check = { kind = "forbidden_while", codes = ["G40", "G41", "G42"], state = "arc_motion" }
+why = "Cutter compensation G41/G42 is started and cancelled (G40) in a G00 or G01 move, never with G02 or G03."
+clean = "G01 G41 D1 X10. Y0. F500.\nG02 X20. Y10. R10.\nG01 G40 X30.\n"
+fault = "G01 X10. Y0. F500.\nG02 G41 D1 X20. Y10. R10.\n"
+
+[[rule]]
+id = "SYNTEC-MILL-03"
+predicate = "claims"
+page = 30
+doc = "SYNTEC-5AXIS"
+claims = [
+  { subject = "G43.4", predicate = "conflicts_with", object = "G41, G42", page = 30 },
+  { subject = "G43.5", predicate = "conflicts_with", object = "G41, G42", page = 32 },
+  { subject = "G53.6", predicate = "conflicts_with", object = "G41 or G42 before execution", page = 60 },
+]
+check = { kind = "forbidden_while", codes = ["G43.4", "G43.5", "G53.6"], state = "cutter_comp", same_block = true }
+why = "Tool tip control (RTCP G43.4 or G43.5, and G53.6) cannot be used with cutter radius compensation G41/G42 on; cancel it with G40 first."
+clean = "G40\nG43.4 H1\n"
+fault = "G41 D1 G01 X10. F500.\nG43.4 H1\n"
+
+# A warning: the claims say that the cycle is cancelled, not that the control alarms. The
+# same_group check also flags two group 01 codes, or two of the cycles, in one block; the
+# claims say that each of them cancels the cycle too (pp. 105, 113, 130).
+[[rule]]
+id = "SYNTEC-MILL-04"
+predicate = "claims"
+page = 105
+severity = "warning"
+claims = [
+  { subject = "G73", predicate = "conflicts_with", object = "group 01 G-codes in same block", page = 105 },
+  { subject = "G73", predicate = "cancelled_by", object = "G00, G01, G02, G03 or other cycle", page = 105 },
+  { subject = "G76", qualifier = "fine boring", predicate = "conflicts_with", object = "G code group 01", page = 114 },
+  { subject = "G84", qualifier = "tapping", predicate = "conflicts_with", object = "G code group 01", page = 130 },
+]
+check = { kind = "same_group", groups = [["G00", "G01", "G02", "G03", "G73", "G76", "G84"]] }
+why = "A group 01 code (G00 to G03) in the block of the canned cycle G73, G76 or G84 cancels the cycle, so the holes are not drilled."
+clean = "G99 G73 X10. Y10. Z-20. R2. Q3. F200.\nG80\nG00 Z50.\n"
+fault = "G01 G73 X10. Y10. Z-20. R2. Q3. F200.\n"
