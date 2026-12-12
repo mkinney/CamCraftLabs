@@ -20,6 +20,7 @@ import repo_files  # noqa: E402
 
 README = os.path.join(HERE, "repo", "README.md")
 MANIFEST = os.path.join(HERE, "..", "..", "crates", "machinability-plugin", "src", "manifest.rs")
+GUIDE = os.path.join(HERE, "..", "..", "docs", "machinability-plugin.md")
 WEB = "https://labs.craftydevs.org/machinability/"
 
 
@@ -66,6 +67,15 @@ class ReadmeText(unittest.TestCase):
         self.assertEqual(numbered, [str(n) for n in range(1, len(numbered) + 1)])
         self.assertIn("Do not\n   unzip it", steps)
         self.assertIn("0.60.2", steps)
+
+    def test_the_guide_tells_the_readme_install_order(self):
+        # The README installs the zip first and then names Install from URL; the guide says so.
+        steps = section(readme(), "Install in SolidCraft")
+        self.assertLess(steps.find("**Install plugin…**"), steps.find("**Install from URL…**"))
+        with open(GUIDE, encoding="utf-8") as f:
+            guide = f.read()
+        self.assertIn("release repository's README gives it after the zip steps", guide)
+        self.assertNotIn("README makes it the main path", guide)
 
     def test_use_update_and_troubleshooting_are_there(self):
         text = readme()
