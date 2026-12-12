@@ -38,4 +38,4 @@ Every new rule is a `claims` or `requires_word` or `in_modal_group` rule of the 
 - Word ranges whose word other codes use too (Brother D, H, `G54.1 P`; ROBOFIL `G89 P` without a decimal point): `word_range` checks every such word of every block.
 - Edits of the README and `docs/nclint-web.md` control lists: the open PR of CamCraftLabs#363 rewrites the same sentences; the counts there are updated when the waves merge.
 
-**Cost to change.** A skipped control gets a set by adding its spec file once its data has the claims (one line each in `crates/nc-lint/src/builtin.rs` and `crates/camcraft-nclint/src/rules.rs`, and the count in `crates/nc-lint/tests/foldin_parity.rs`). A rule is raised from `warning` to `error`, or added, by editing the spec and running `nc-lint gen`; the tests check the result.
+**Cost to change.** A skipped control gets a set by adding its spec file once its data has the claims (one line each in `crates/nc-lint/src/builtin.rs` and `crates/camcraft-nclint/src/rules.rs`). A rule is raised from `warning` to `error`, or added, by editing the spec and running `nc-lint gen`; the tests check the result.
