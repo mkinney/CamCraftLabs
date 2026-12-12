@@ -2,15 +2,23 @@
 //!
 //! SolidCraft runs a listener on a fixed budget that no setting raises: at most 1,000,000 fuel,
 //! 16 MiB of memory and 100 ms (SolidCraft `docs/plugins.md`, "Design revisions and
-//! notifications"; the failure banner in SolidCraft 0.61.0 names the same 1,000,000). A fresh instance of this
-//! plugin spends about 280,000 of that fuel before any of its code runs (wasmtime charges the
-//! instantiation by the module's data, about 270 KB), and SolidCraft then calls the panel's
-//! `describe` before the entry, which must stay cheap (component/panel.rs copies constants; built
-//! as JSON it alone took about 700,000, tests/describe.rs). In 0.2.0 the listener then read every
-//! stored rating and the whole `inspect.measure` reply as JSON trees, and ran out of fuel after
-//! Rate and after Fix chosen. Now it reads one small record, kept next to the ratings by every
-//! call that stores one, and from `inspect.measure` only the fields of the shape's fingerprint
-//! (rated.rs), and only when the design's token is not the rated one.
+//! notifications"; the failure banner in SolidCraft 0.61.0 names the same 1,000,000). A run's
+//! `usage.fuel_consumed` counts the component's instantiation and its entry together: the store
+//! gets its fuel before the component is instantiated, and the figure is the budget less what is
+//! left when the entry returns (SolidCraft v0.60.2 `crates/craft-plugin-wasm/src/native.rs`,
+//! `prepare_store`; `docs/plugin-runtime.md`: "Instantiation and the entry share the same
+//! execution budget"). Instantiation is most of a listener run, and what it costs differs by
+//! machine: the whole listener runs of the Linux CI measured 114,148 to 299,521 fuel of the
+//! 500,000 the step caps them at, and the same component on macOS arm64 (solidcraft-cli 0.60.2
+//! and 0.61.0) measured 440,400 to 623,706 of the fixed 1,000,000, a run that measures nothing
+//! already using 402,619 (the table and the reproduction:
+//! docs/decisions/384-listener-fuel-figures.md). SolidCraft then calls the panel's `describe`
+//! before the entry, which must stay cheap (component/panel.rs copies constants; built as JSON
+//! it alone took about 700,000 in #389's mock harness, tests/describe.rs). In 0.2.0 the listener
+//! read every stored rating and the whole `inspect.measure` reply as JSON trees, and ran out of
+//! fuel after Rate and after Fix chosen. Now it reads one small record, kept next to the
+//! ratings by every call that stores one, and from `inspect.measure` only the fields of the
+//! shape's fingerprint (rated.rs), and only when the design's token is not the rated one.
 //! Provenance: our own code against SolidCraft's plugin API (Apache-2.0), v0.60.2.
 
 use crate::rated::{self, NOT_RATED_YET, OTHER_DESIGN, RATED, STALE};
