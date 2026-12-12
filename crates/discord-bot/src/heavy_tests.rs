@@ -295,7 +295,7 @@ fn a_failed_download_ends_the_working_state() {
     let sent: Sent = Arc::default();
     let app = App::load(
         &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."),
-        crate::tests::key(),
+        Some(crate::tests::key()),
         Box::new(Down),
     )
     .expect("load")
