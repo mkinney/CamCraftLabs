@@ -385,7 +385,7 @@ An HTTP interactions endpoint for a Discord bot (no gateway connection). It chec
 | `/machinability <file>` | Score and findings for an attached STEP part (`.solidcraft` is not read yet); answers "working", then the result | CamCraftLabs#33 (closed) | Ready; needs the STEP reader container on the host |
 | `/audit <file>` | Project review of an attached `.camproj`; answers "working", then the result | CamCraftLabs#19 (project checks merged, issue open) | Ready |
 
-Attachments are downloaded only from Discord's own hosts (`cdn.discordapp.com`, `media.discordapp.net`, HTTPS, no redirects), held in memory, and dropped after the answer; the bot writes no file. Limits: 200 kB for `/nclint`, 10 MB for `/machinability`, 8 MiB for `/audit`. Heavy commands run on a queue of two workers with at most eight waiting jobs; a full queue answers "busy". A command whose tool is not merged is not registered; if one is called anyway, the bot says "not ready yet" (the list is empty now).
+Attachments are downloaded only from Discord's own hosts (`cdn.discordapp.com`, `media.discordapp.net`, HTTPS, no redirects), held in memory, and dropped after the answer; the bot writes no file. Limits: 200 kB for `/nclint`, 10 MB for `/machinability`, 8 MiB for `/audit`. Heavy commands run on a queue of two workers with at most eight waiting jobs; a full queue answers "busy", and a job that waited more than 5 minutes is answered "try again" and not run. A STEP part is checked in a process of its own with 120 seconds for the reader and the analysis together; at the limit that process and the reader's container are killed, the user is told, and the worker takes the next job. A request whose signed timestamp is more than 5 minutes from the host's clock is refused with 401, so a captured request cannot be replayed later (keep the host's clock right). A command whose tool is not merged is not registered; if one is called anyway, the bot says "not ready yet" (the list is empty now).
 
 ```sh
 cargo run -p discord-bot -- commands > commands.json            # the registration JSON, checked against Discord's limits (nothing is sent to Discord)
@@ -398,7 +398,7 @@ cargo run -p discord-bot -- rehearse --root .                       # every comm
 
 The `serve` command makes two kinds of outgoing HTTPS call: the attachment download and the follow-up edit of a "working" answer (`discord.com`, with the interaction token of that request, valid 15 minutes). It reads no other secret. `/machinability` runs the STEP reader as `docker run camcraftlabs-step-reader` (or the program named in `MACHINABILITY_READER`); see the [machinability](#machinability) section.
 
-Decisions: [docs/decisions/44-discord-bot.md](docs/decisions/44-discord-bot.md), [44-discord-bot-help-commands.md](docs/decisions/44-discord-bot-help-commands.md), [44-discord-bot-heavy-commands.md](docs/decisions/44-discord-bot-heavy-commands.md).
+Decisions: [docs/decisions/44-discord-bot.md](docs/decisions/44-discord-bot.md), [44-discord-bot-help-commands.md](docs/decisions/44-discord-bot-help-commands.md), [44-discord-bot-heavy-commands.md](docs/decisions/44-discord-bot-heavy-commands.md), [378-bot-replay-and-time-limit.md](docs/decisions/378-bot-replay-and-time-limit.md).
 
 ### support-status
 

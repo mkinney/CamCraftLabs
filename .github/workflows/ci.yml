@@ -41,6 +41,10 @@ jobs:
         run: cargo test -p machinability --test step_reader
         env:
           MACHINABILITY_DOCKER_TESTS: "1"
+      - name: The Discord bot removes the container of a part that it stops (CamCraftLabs#378)
+        run: cargo test -p discord-bot --test part_container
+        env:
+          MACHINABILITY_DOCKER_TESTS: "1"
       - name: Mold test parts from STEP (CamCraftLabs#232)
         run: cargo test -p mold --test step_reader
         env:

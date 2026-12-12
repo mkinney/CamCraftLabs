@@ -4,10 +4,12 @@
 
 use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use serde_json::{Value, json};
 
-use crate::jobs::{Busy, Executor, Followup, Inline, Job, Jobs};
+use crate::jobs::{Busy, Executor, Followup, Inline, Job, Jobs, MAX_WAIT};
+use crate::part_check::{LIMIT, PartCheck};
 use crate::tests::{app_with, command, options, send};
 use crate::{App, Response};
 
@@ -33,6 +35,17 @@ impl Executor for Full {
     }
 }
 
+/// Runs the job a moment after it was queued.
+struct Late;
+
+impl Executor for Late {
+    fn submit(&self, job: Job) -> Result<(), Busy> {
+        std::thread::sleep(Duration::from_millis(5));
+        job();
+        Ok(())
+    }
+}
+
 const CDN: &str = "https://cdn.discordapp.com/attachments/1/2/";
 const PROJECT: &str = r#"{"entities":[
   {"kind":"tool","name":"T1","tool":{"kind":"flat","diameter":6.0,"flute_len":10.0,"number":1,"rpm":8000.0,"feed":1000.0,"plunge_feed":300.0,"flutes":3}},
@@ -44,11 +57,20 @@ fn jobs_app(
 ) -> (App, Arc<std::sync::atomic::AtomicUsize>, Sent) {
     let (app, calls) = app_with(bytes);
     let sent: Sent = Arc::default();
-    let jobs = Jobs {
+    (app.with_jobs(jobs(exec, &sent)), calls, sent)
+}
+
+/// The program that checks a part is missing here; tests/part_limit.rs has the real one.
+fn jobs(exec: Arc<dyn Executor>, sent: &Sent) -> Jobs {
+    Jobs {
         exec,
         followup: Arc::new(Record(sent.clone())),
-    };
-    (app.with_jobs(jobs), calls, sent)
+        part_check: PartCheck {
+            program: "/no-such-folder/discord-bot".into(),
+            limit: LIMIT,
+        },
+        max_wait: MAX_WAIT,
+    }
 }
 
 fn request(name: &str, file: &str, size: u64, extra: &[(&str, Value)]) -> Value {
@@ -179,19 +201,39 @@ fn a_full_queue_and_a_missing_queue_say_so() {
 }
 
 #[test]
-fn machinability_reports_a_reader_failure_in_one_line() {
-    // No STEP reader exists on the test host (the env var is not set here): the bot says so
-    // and does not crash. The success path runs in tests/attachments.rs with a reader.
+fn a_job_that_waited_too_long_is_answered_and_not_run() {
+    for (name, file) in [("audit", "a.camproj"), ("machinability", "a.step")] {
+        let (app, calls) = app_with(b"x");
+        let sent: Sent = Arc::default();
+        let app = app.with_jobs(Jobs {
+            max_wait: Duration::ZERO,
+            ..jobs(Arc::new(Late), &sent)
+        });
+        let r = body(&send(&app, &request(name, file, 5, &[]), 0));
+        assert_eq!(r["type"], 5);
+        let t = text(&sent);
+        assert!(
+            t.contains("did not check") && t.contains(file) && t.contains("Try again"),
+            "{t}"
+        );
+        assert_eq!(calls.load(Ordering::SeqCst), 0, "nothing was downloaded");
+    }
+}
+
+#[test]
+fn machinability_reports_a_check_that_does_not_start() {
+    // The program that checks a part is not there: the bot says so and does not crash. The
+    // success path runs in tests/attachments.rs, a reader that fails in tests/part_limit.rs.
     let (app, calls, sent) = jobs_app(b"ISO-10303-21;\nEND-ISO-10303-21;\n", Arc::new(Inline));
     let r = body(&send(&app, &request("machinability", "a.step", 33, &[]), 0));
     assert_eq!(r["type"], 5);
     assert_eq!(calls.load(Ordering::SeqCst), 1);
     let t = text(&sent);
     assert!(
-        t.contains("could not analyze") && t.contains("not kept"),
+        t.contains("failed inside the bot") && t.contains("not kept"),
         "{t}"
     );
-    assert_eq!(t.matches('\n').count(), 0, "one line of the error: {t}");
+    assert!(!t.contains("no-such-folder"), "no path in the answer: {t}");
 }
 
 #[test]
@@ -229,10 +271,7 @@ fn a_failed_download_ends_the_working_state() {
         Box::new(Down),
     )
     .expect("load")
-    .with_jobs(Jobs {
-        exec: Arc::new(Inline),
-        followup: Arc::new(Record(sent.clone())),
-    });
+    .with_jobs(jobs(Arc::new(Inline), &sent));
     send(&app, &request("audit", "a.camproj", 5, &[]), 0);
     let t = text(&sent);
     assert!(
