@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "machinability.intent and machinability.set-intent replies",
+  "description": "The replies of the machinability plugin's intent and set-intent entries (CamCraftLabs#395), reply_format 1. intent gives the design's machining intent (null: none); when the stored intent does not read, it gives the stored value and error. set-intent gives the intent after the call and changed (false: the design was left as it was, no undo step).",
+  "$defs": {
+    "intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Only the fields the design sets; a field left out comes from the plugin's settings.",
+      "properties": {
+        "material": {"type": "string", "description": "A material id of the plugin's list."},
+        "machine": {"type": "string", "enum": ["3axis", "6", "3+2", "4axis", "4axis-b"]},
+        "finish_ra": {"type": "number", "description": "Required finish, Ra in micrometres."},
+        "tool_min_diameter": {"type": "number", "exclusiveMinimum": 0, "maximum": 200, "description": "Smallest tool diameter, mm."},
+        "stock": {"type": "array", "items": {"type": "number", "exclusiveMinimum": 0}, "minItems": 3, "maxItems": 3, "description": "Stock X, Y, Z, mm."}
+      }
+    }
+  },
+  "type": "object",
+  "required": ["intent"],
+  "properties": {
+    "intent": {"anyOf": [{"$ref": "#/$defs/intent"}, {"type": "null"}]},
+    "changed": {"type": "boolean", "description": "set-intent only."},
+    "error": {"type": "string", "description": "intent only: why the stored intent does not read."}
+  }
+}

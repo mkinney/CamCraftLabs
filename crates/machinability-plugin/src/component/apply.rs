@@ -5,8 +5,8 @@
 use super::craft::plugin::types::PluginError;
 use super::craft::plugin::{control, files, log, ui, user_storage};
 use super::{
-    bodies, draw, fingerprint, invalid, keep, load, memory, remember, run, say, status, step_text,
-    stored, token,
+    bodies, draw, fingerprint, invalid, keep, load, memory, remember, run, say, status, stored,
+    token,
 };
 use crate::options::{self, PANEL};
 use crate::saved::Button;
@@ -60,7 +60,10 @@ pub(super) fn refuse(reply: Value, text: &str) -> Result<Value, PluginError> {
 pub(super) fn export(file: &str) -> Result<String, PluginError> {
     let path = format!("grant:{}/{file}", crate::WORK_GRANT);
     run("file.export_step", &json!({ "path": path }))?;
-    Ok(step_text(files::read_file(crate::WORK_GRANT, file)?))
+    Ok(crate::step_from_bytes(files::read_file(
+        crate::WORK_GRANT,
+        file,
+    )?))
 }
 
 /// A fix that failed, and whether the fillet may already have changed the design: then the
@@ -79,6 +82,9 @@ impl From<PluginError> for FixFailed {
 /// Everything a fix decides before it changes the design.
 struct Prepared {
     s: machinability::Settings,
+    /// The reply's `intent` and the design's intent (CamCraftLabs#395).
+    used: Value,
+    design: Option<crate::intent::Intent>,
     bodies: Vec<String>,
     plan: crate::fix::Plan,
 }
@@ -92,8 +98,7 @@ enum Ready {
 
 fn prepare(params: &Value, from: &FixFrom) -> Result<Ready, PluginError> {
     let saved = stored("settings")?.unwrap_or_else(|| json!({}));
-    let s =
-        options::settings(&options::merged(&saved, params)).map_err(|e| invalid("params", e))?;
+    let (s, used, design) = super::intent::settings(&options::merged(&saved, params))?;
     let pick = match from {
         FixFrom::Params => crate::fix::pick(params).map_err(|e| invalid("finding", e))?,
         FixFrom::Row { like } => match clicked(params, *like)? {
@@ -145,7 +150,13 @@ fn prepare(params: &Value, from: &FixFrom) -> Result<Ready, PluginError> {
         let (reply, status) = crate::fix::refusal(&plan, &blocked, None);
         return Ok(Ready::Refused(refuse(reply, &status)?));
     }
-    Ok(Ready::Apply(Box::new(Prepared { s, bodies, plan })))
+    Ok(Ready::Apply(Box::new(Prepared {
+        s,
+        used,
+        design,
+        bodies,
+        plan,
+    })))
 }
 
 /// Apply fix (CamCraftLabs#264): rounds the chosen sharp inside corners with SolidCraft's own
@@ -157,7 +168,13 @@ pub(super) fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
         err,
         changed: false,
     };
-    let Prepared { s, bodies, plan } = match prepare(params, &from).map_err(unchanged)? {
+    let Prepared {
+        s,
+        used,
+        design,
+        bodies,
+        plan,
+    } = match prepare(params, &from).map_err(unchanged)? {
         Ready::Apply(p) => *p,
         Ready::Refused(reply) => return Ok(reply),
     };
@@ -184,6 +201,7 @@ pub(super) fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
     // The verdict of the design's requirement (CamCraftLabs#398) on the fixed design. Best
     // effort: the fix is made, and a failed read must not take it back.
     let requirement = super::requirement::current().unwrap_or_default();
+    crate::intent::add(&mut rated, used, design.as_ref());
     crate::requirement::add(&mut rated, requirement.as_deref());
     let text = crate::fix::status(&outcome);
     let now = token()?;

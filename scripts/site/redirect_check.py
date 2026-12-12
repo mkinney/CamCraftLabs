@@ -114,7 +114,7 @@ def main(argv: list[str]) -> int:
             wait = float(argv[2])
         except ValueError:
             wait = -1.0
-        if not 0 < wait <= 600:
+        if not 1 <= wait <= 600:
             print(f"redirect: --retry wants seconds from 1 to 600, not '{argv[2]}'", file=sys.stderr)
             return 2
         argv = [cmd, *argv[3:]]
