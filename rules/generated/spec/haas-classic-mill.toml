@@ -214,6 +214,8 @@ claims = [
   { subject = "G41", predicate = "conflicts_with", object = "G19", page = 127 },
   { subject = "G42", predicate = "conflicts_with", object = "G18", page = 127 },
   { subject = "G42", predicate = "conflicts_with", object = "G19", page = 127 },
+  { subject = "G18", predicate = "is_a", object = "XZ circular plane selection", page = 127 },
+  { subject = "G19", predicate = "is_a", object = "YZ circular plane selection", page = 127 },
 ]
 check = { kind = "forbidden_while", codes = ["G18", "G19"], state = "cutter_comp", same_block = true }
 impact = "will_fail"
@@ -243,3 +245,26 @@ suggest = [
 ]
 clean = "G01 X0. F10.\nG41 D1 X1.\n"
 fault = "G02 X1. Y1. I1. J0. F10.\nG41 D1 X2.\n"
+
+# The other order of HAAS-CLASSIC-MILL-13: the plane came first, then the compensation. A
+# plane code in the block of the G41 or G42 is left to rule 13, so one fault gives one finding.
+[[rule]]
+id = "HAAS-CLASSIC-MILL-15"
+predicate = "claims"
+page = 127
+claims = [
+  { subject = "G41", predicate = "conflicts_with", object = "G18", page = 127 },
+  { subject = "G41", predicate = "conflicts_with", object = "G19", page = 127 },
+  { subject = "G42", predicate = "conflicts_with", object = "G18", page = 127 },
+  { subject = "G42", predicate = "conflicts_with", object = "G19", page = 127 },
+  { subject = "G18", predicate = "is_a", object = "XZ circular plane selection", page = 127 },
+  { subject = "G19", predicate = "is_a", object = "YZ circular plane selection", page = 127 },
+]
+check = { kind = "forbidden_while", codes = ["G41", "G42"], state = "not_xy_plane" }
+impact = "will_fail"
+why = "Cutter compensation works in the XY plane (G17) only, and an earlier block selected G18 or G19. Switching on G41 or G42 there is not allowed; the control alarms or offsets the path in the wrong plane."
+suggest = [
+  { fix = "Select G17 before the G41 or G42 block.", trade_off = "Arcs after it are in the XY plane; cuts in the other plane must run without compensation." },
+]
+clean = "G18\nG17\nG41 D1 G01 X1. F10.\n"
+fault = "G18\nG41 D1 G01 X1. F10.\n"

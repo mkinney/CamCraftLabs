@@ -313,7 +313,7 @@
         "G33",
         "G34"
       ],
-      "fact": "Check of the spec, from verified ncfacts claims (gsk-980tb p.223): cutter-comp conflicts_with: G71-G76 and threading G92, G32, G33, G34; G72 in_modal_group: 00; G73 in_modal_group: 00; G74 in_modal_group: 00; G75 in_modal_group: 00.",
+      "fact": "Check of the spec, from verified ncfacts claims (gsk-980tb p.223): cutter-comp conflicts_with: G71-G76 and threading G92, G32, G33, G34; G71 in_modal_group: 00; G72 in_modal_group: 00; G73 in_modal_group: 00; G74 in_modal_group: 00; G75 in_modal_group: 00; G76 in_modal_group: 00; G92 in_modal_group: 01; G32 in_modal_group: 01; G33 in_modal_group: 01; G34 in_modal_group: 01.",
       "id": "GSK-980TB-12",
       "impact": "will_fail",
       "kind": "forbidden_while",

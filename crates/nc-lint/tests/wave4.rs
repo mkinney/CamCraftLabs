@@ -18,7 +18,7 @@ const WAVE4: [(&str, usize); 7] = [
     ("gsk-218m", 8),
     ("gsk-980tb", 13),
     ("haas-classic-lathe", 16),
-    ("haas-classic-mill", 14),
+    ("haas-classic-mill", 15),
     ("heidenhain-itnc530", 13),
 ];
 
@@ -208,6 +208,49 @@ fn a_conflict_with_compensation_is_found_in_the_block_that_turns_it_on() {
             .collect();
         let want: Vec<usize> = if expected { vec![1] } else { vec![] };
         assert_eq!(lines, want, "{rule}: {block}");
+    }
+}
+
+/// On the Haas mill, compensation and a plane other than G17 conflict in either
+/// order, and one fault gives one finding. The fold-in engine agrees.
+#[test]
+fn the_haas_mill_refuses_compensation_outside_the_xy_plane_in_both_orders() {
+    let set = generated("haas-classic-mill");
+    let foldin = camcraft_nclint::RuleSet::builtin("haas-classic-mill").unwrap();
+    let found = |program: &str| -> Vec<(usize, String)> {
+        let labs: Vec<_> = lint(program, &set)
+            .into_iter()
+            .map(|f| (f.line, f.rule))
+            .collect();
+        let other: Vec<_> = camcraft_nclint::lint(program, &foldin)
+            .into_iter()
+            .map(|f| (f.line, f.rule))
+            .collect();
+        assert_eq!(labs, other, "{program}");
+        labs
+    };
+    for comp in ["G41", "G42"] {
+        for plane in ["G18", "G19"] {
+            let on = format!("{comp} D1 G01 X1. F10.");
+            for (program, line, rule) in [
+                (format!("{plane}\n{on}\n"), 2, "HAAS-CLASSIC-MILL-15"),
+                (format!("{on}\n{plane}\n"), 2, "HAAS-CLASSIC-MILL-13"),
+                (
+                    format!("{plane}\n{plane} {on}\n"),
+                    2,
+                    "HAAS-CLASSIC-MILL-13",
+                ),
+            ] {
+                assert_eq!(found(&program), [(line, rule.to_string())], "{program}");
+            }
+            for program in [
+                format!("{plane}\nG17\n{on}\n"),
+                format!("{plane}\nG17 {on}\n"),
+                format!("{on}\nG40 X2.\n{plane}\n"),
+            ] {
+                assert_eq!(found(&program), [], "{program}");
+            }
+        }
     }
 }
 

@@ -139,7 +139,8 @@ pub enum When {
     /// The code is written in the block.
     #[default]
     InBlock,
-    /// The code is the active motion mode (written or modal) and the block moves an axis.
+    /// The code is the active motion mode (written or modal) and the block moves an axis
+    /// with it (the axis words of a G92, G28 or G31 block, for example, are not its own).
     Motion,
 }
 
@@ -166,6 +167,8 @@ pub enum State {
     ArcMotion,
     /// Inverse time feed G93 is active.
     InverseTime,
+    /// An earlier block selected G18 or G19 (and this block selects no plane).
+    NotXyPlane,
 }
 
 fn unbounded() -> f64 {
@@ -292,18 +295,34 @@ const BUILTIN: &[(&str, &str)] = &[
     ("linuxcnc", include_str!("../rules/linuxcnc.json")),
     ("mach4", include_str!("../rules/mach4.json")),
     (
+        "sinumerik-808d-mill",
+        include_str!("../rules/sinumerik-808d-mill.json"),
+    ),
+    (
+        "sinumerik-808d-turn",
+        include_str!("../rules/sinumerik-808d-turn.json"),
+    ),
+    (
         "sinumerik-810m",
         include_str!("../rules/sinumerik-810m.json"),
+    ),
+    (
+        "sinumerik-828d-mill",
+        include_str!("../rules/sinumerik-828d-mill.json"),
     ),
     (
         "sinumerik-840d",
         include_str!("../rules/sinumerik-840d.json"),
     ),
+    ("sinumerik-one", include_str!("../rules/sinumerik-one.json")),
+    ("sodick-edm", include_str!("../rules/sodick-edm.json")),
     ("tinyg", include_str!("../rules/tinyg.json")),
     (
         "tormach-pathpilot",
         include_str!("../rules/tormach-pathpilot.json"),
     ),
+    ("uccnc", include_str!("../rules/uccnc.json")),
+    ("winpcnc", include_str!("../rules/winpcnc.json")),
 ];
 
 impl RuleSet {
@@ -313,7 +332,7 @@ impl RuleSet {
             serde_json::from_str(text).map_err(|e| Error::Rule(format!("rule file: {e}")))?;
         for rule in &set.rules {
             if let Check::ForbiddenWhile {
-                state: State::CannedCycle | State::ArcMotion,
+                state: State::CannedCycle | State::ArcMotion | State::NotXyPlane,
                 same_block: true,
                 ..
             } = rule.check

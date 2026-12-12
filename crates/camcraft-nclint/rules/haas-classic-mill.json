@@ -375,7 +375,7 @@
         "G18",
         "G19"
       ],
-      "fact": "Check of the spec, from verified ncfacts claims (haas-classic-mill p.127): G41 conflicts_with: G18; G41 conflicts_with: G19; G42 conflicts_with: G18; G42 conflicts_with: G19.",
+      "fact": "Check of the spec, from verified ncfacts claims (haas-classic-mill p.127): G41 conflicts_with: G18; G41 conflicts_with: G19; G42 conflicts_with: G18; G42 conflicts_with: G19; G18 is_a: XZ circular plane selection; G19 is_a: YZ circular plane selection.",
       "id": "HAAS-CLASSIC-MILL-13",
       "impact": "will_fail",
       "kind": "forbidden_while",
@@ -415,6 +415,28 @@
         }
       ],
       "why": "Cutter compensation is switched on (G41/G42) and off (G40) with a straight move (G00 or G01). Doing it in an arc block is not allowed; the control alarms or the tool enters or leaves the contour in the wrong place."
+    },
+    {
+      "codes": [
+        "G41",
+        "G42"
+      ],
+      "fact": "Check of the spec, from verified ncfacts claims (haas-classic-mill p.127): G41 conflicts_with: G18; G41 conflicts_with: G19; G42 conflicts_with: G18; G42 conflicts_with: G19; G18 is_a: XZ circular plane selection; G19 is_a: YZ circular plane selection.",
+      "id": "HAAS-CLASSIC-MILL-15",
+      "impact": "will_fail",
+      "kind": "forbidden_while",
+      "source": {
+        "doc": "Haas-96-8000",
+        "page": 127
+      },
+      "state": "not_xy_plane",
+      "suggest": [
+        {
+          "fix": "Select G17 before the G41 or G42 block.",
+          "trade_off": "Arcs after it are in the XY plane; cuts in the other plane must run without compensation."
+        }
+      ],
+      "why": "Cutter compensation works in the XY plane (G17) only, and an earlier block selected G18 or G19. Switching on G41 or G42 there is not allowed; the control alarms or offsets the path in the wrong plane."
     }
   ],
   "title": "Haas mill, classic control (generated from ncfacts)"

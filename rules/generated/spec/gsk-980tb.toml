@@ -196,10 +196,16 @@ predicate = "claims"
 page = 223
 claims = [
   { subject = "cutter-comp", predicate = "conflicts_with", object = "G71-G76 and threading G92, G32, G33, G34", page = 223 },
+  { subject = "G71", predicate = "in_modal_group", object = "00", page = 34 },
   { subject = "G72", predicate = "in_modal_group", object = "00", page = 34 },
   { subject = "G73", predicate = "in_modal_group", object = "00", page = 34 },
   { subject = "G74", predicate = "in_modal_group", object = "00", page = 34 },
   { subject = "G75", predicate = "in_modal_group", object = "00", page = 34 },
+  { subject = "G76", predicate = "in_modal_group", object = "00", page = 34 },
+  { subject = "G92", predicate = "in_modal_group", object = "01", page = 34 },
+  { subject = "G32", predicate = "in_modal_group", object = "01", page = 34 },
+  { subject = "G33", predicate = "in_modal_group", object = "01", page = 34 },
+  { subject = "G34", predicate = "in_modal_group", object = "01", page = 34 },
 ]
 check = { kind = "forbidden_while", codes = ["G71", "G72", "G73", "G74", "G75", "G76", "G92", "G32", "G33", "G34"], state = "cutter_comp", same_block = true }
 impact = "will_fail"
