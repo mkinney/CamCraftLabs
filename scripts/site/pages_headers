@@ -28,3 +28,8 @@
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
   Content-Type: application/wasm
+
+# The parts of the design reader's engine (CamCraftLabs#430), named with their hash by parts.js.
+/*.bin
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

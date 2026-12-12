@@ -3,7 +3,7 @@
 // Node 20 or later, no packages. Usage: node --test crates/machinability-web/web/page-scan.test.mjs
 
 import assert from "node:assert/strict";
-import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -39,8 +39,18 @@ test("a request to another site in any shipped script fails the scan", async () 
   }
 });
 
-// The moldability page (CamCraftLabs#428) ships this page's shared scripts, but takes no link.
-test("the moldability page passes with the strict policy only, and without link.js", async () => {
+test("the scripts of the design reader are scanned too (CamCraftLabs#430)", async () => {
+  const reader = (js) => async (dir) => {
+    await mkdir(join(dir, "design-reader"));
+    await writeFile(join(dir, "design-reader", "engine.js"), js);
+  };
+  await scan(reader("fetch(new URL(name, import.meta.url));\n"));
+  await assert.rejects(scan(reader('fetch("https://example.com/");\n')), /design-reader\/engine\.js/);
+});
+
+// The moldability page (CamCraftLabs#428) ships this page's shared scripts, but takes no link and
+// reads no designs yet (CamCraftLabs#430).
+test("the moldability page passes with the strict policy only, without link.js and design-file.js", async () => {
   const mold = join(web, "../../moldability-web");
   const sh = await readFile(join(mold, "build.sh"), "utf8");
   const own = [...sh.matchAll(/"\$here"\/web\/(\S+)/g)].map((m) => m[1]);
@@ -50,9 +60,11 @@ test("the moldability page passes with the strict policy only, and without link.
     for (const f of own) await cp(join(mold, "web", f), join(dir, f));
     for (const f of shared) await cp(join(web, f), join(dir, f));
     await checkNoRequests(dir, { links: false });
-    await cp(join(web, "link.js"), join(dir, "link.js"));
-    await assert.rejects(checkNoRequests(dir, { links: false }), /link\.js is not in the build/);
-    await rm(join(dir, "link.js"));
+    for (const f of ["link.js", "design-file.js"]) {
+      await cp(join(web, f), join(dir, f));
+      await assert.rejects(checkNoRequests(dir, { links: false }), { message: new RegExp(`${f} is not in the build`) });
+      await rm(join(dir, f));
+    }
     const page = join(dir, "index.html");
     const html = await readFile(page, "utf8");
     const loose = html.replace("connect-src 'self';", "connect-src 'self' https:;");

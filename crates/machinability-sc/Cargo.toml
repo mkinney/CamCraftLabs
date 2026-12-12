@@ -28,8 +28,8 @@ solidcraft-engine-app = { git = "https://github.com/tangency-labs/solidcraft", r
 serde_json = { version = "1", features = ["float_roundtrip"] }
 
 # The JavaScript binding of the wasm build (already in SolidCraft's tree; MIT OR Apache-2.0). Pinned
-# exactly: the wasm-bindgen program that build.sh runs must be the same version.
-[target.'cfg(target_arch = "wasm32")'.dependencies]
+# exactly: the wasm-bindgen program that build.sh runs must be the same version. For every target, so
+# that the native clippy run checks src/abi.rs too and CI needs no second one for wasm32 (#430).
 wasm-bindgen = "=0.2.130"
 
 # The tests read the STEP with the page's own reader and check its findings.
@@ -48,6 +48,13 @@ codegen-units = 16
 debug = false
 strip = true
 
-# Dependencies optimized in test builds: the kernel evaluates each design far faster.
+# The tests (CamCraftLabs#430): no debug information, which was most of the 7 GB that CI kept for this
+# crate (GitHub keeps 10 GB for the whole repository, so it pushed the other caches out).
+[profile.dev]
+debug = false
+incremental = false
+
+# Dependencies optimized in test builds: the kernel evaluates each design far faster. Level 1, as it
+# builds in less time than level 2 and the test designs are small.
 [profile.dev.package."*"]
-opt-level = 2
+opt-level = 1
