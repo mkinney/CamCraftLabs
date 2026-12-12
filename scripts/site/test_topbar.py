@@ -25,7 +25,7 @@ import versions  # noqa: E402
 
 ROOT = HERE.parent.parent
 COMMIT = "abc1234"
-LIVE = {"nclint-web": "nclint-web", "formulas-web": "formulas-web", "machinability": "machinability-web"}
+LIVE = {"nclint-web": "nclint-web", "formulas-web": "formulas-web", "machinability": "machinability-web", "moldability": "moldability-web"}
 LOCAL = re.compile(r"""\b(?:href|src)\s*=\s*["']([^"'#?:]+)["']""")
 # The shell of an example report page (`machinability render --page`, crates/machinability/src/page.rs).
 EXAMPLE = (
@@ -39,8 +39,10 @@ EXAMPLE = (
 def live_copy(src: Path, dest: Path) -> None:
     """The page and style of a browser page, with an empty file for each other local file it names."""
     dest.mkdir(parents=True)
-    for name in ("index.html", "style.css"):
-        shutil.copyfile(src / name, dest / name)
+    shutil.copyfile(src / "index.html", dest / "index.html")
+    # The moldability page takes the machinability page's style (crates/moldability-web/build.sh).
+    own = src / "style.css"
+    shutil.copyfile(own if own.is_file() else ROOT / "crates/machinability-web/web/style.css", dest / "style.css")
     for link in LOCAL.findall((src / "index.html").read_text(encoding="utf-8")):
         if not link.endswith("/") and not (dest / link).exists():
             (dest / link).write_text("// stub\n", encoding="utf-8")
@@ -58,10 +60,11 @@ def build(out: Path, tools=None) -> None:
             bs.add_live_page(live, out / page_id, COMMIT)
     (out / "support").mkdir()
     (out / "support" / "index.html").write_text(sl.page("support", "<p>tiers</p>", COMMIT))
-    ex = out / "machinability" / "examples"
-    ex.mkdir()
-    (ex / "index.html").write_text(sl.page("examples", '<a href="p1.html">p1</a>', COMMIT, depth=2))
-    (ex / "p1.html").write_text(EXAMPLE)
+    for tool in ("machinability", "moldability"):
+        ex = out / tool / "examples"
+        ex.mkdir()
+        (ex / "index.html").write_text(sl.page("examples", '<a href="p1.html">p1</a>', COMMIT, depth=2))
+        (ex / "p1.html").write_text(EXAMPLE)
     tb.inject_site(out, tools)
     versions.Versions(out).apply()
 
@@ -81,7 +84,7 @@ class TopBarSiteTests(unittest.TestCase):
 
     def test_every_page_has_the_bar_exactly_once_with_every_tool(self):
         tools = tb.web_tools()
-        self.assertEqual([t for t, _ in tools], ["nclint-web", "formulas-web", "machinability", "support"])
+        self.assertEqual([t for t, _ in tools], ["nclint-web", "formulas-web", "machinability", "moldability", "support"])
         for page in self.pages:
             rel = page.relative_to(self.out)
             html = page.read_text(encoding="utf-8")
@@ -142,7 +145,8 @@ class TopBarSiteTests(unittest.TestCase):
             own = 'id="theme"' in html
             with self.subTest(page=page.relative_to(self.out).as_posix()):
                 self.assertEqual("data-labs-page" in html[: html.index("<head")], not own)
-        self.assertIn('id="theme"', (self.out / "machinability" / "index.html").read_text())
+        for own in ("machinability", "moldability"):
+            self.assertIn('id="theme"', (self.out / own / "index.html").read_text())
 
 
 class TopBarUnitTests(unittest.TestCase):
@@ -208,6 +212,7 @@ class TopBarUnitTests(unittest.TestCase):
         add = script.index('topbar.py" "$out"')
         self.assertLess(script.index("support/build_page.py"), add)
         self.assertLess(script.index("machinability_examples.py"), add)
+        self.assertLess(script.index("moldability_examples.py"), add)
         self.assertLess(add, script.index('versions.py" "$out"'))
         self.assertIn('topbar.py" --check "$out"', script)
 
