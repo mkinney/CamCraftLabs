@@ -214,7 +214,7 @@ fn smoothx_cancelled_hole_pattern_needs_no_count_in_both_engines() {
     for rule in ["MAZAK-SMOOTHX-05", "MAZAK-SMOOTHX-06"] {
         let g37: [(&str, &[usize]); 3] = [
             ("G37.1 G04 P1\n", &[]),
-            ("G04 P1 G37.1\n", &[1]),
+            ("G04 X1. G37.1\n", &[1]),
             ("G37.1 G35 X0. Y0. I50. J0. K6\n", &[]),
         ];
         fires_on_lines("mazak-smoothx", rule, &g37);

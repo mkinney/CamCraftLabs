@@ -29,8 +29,7 @@ pub(crate) fn superseded(block: &Block, code: Code, later: &[Code]) -> bool {
         .words
         .iter()
         .filter_map(|w| w.code())
-        .filter(|c| *c == code || later.contains(c))
-        .last();
+        .rfind(|c| *c == code || later.contains(c));
     last.is_some_and(|c| c != code)
 }
 

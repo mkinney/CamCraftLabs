@@ -238,10 +238,13 @@ fn smoothx_hole_pattern_cancelled_by_a_later_group_00_code_needs_no_count() {
     let c = "mazak-smoothx";
     assert_eq!(rule_ids(c, "G35 G04 P1\n"), Vec::<String>::new());
     assert_eq!(rule_ids(c, "G37.1 G04 P1\n"), Vec::<String>::new());
-    assert_eq!(rule_ids(c, "G35 G37.1 X0. Y0. I10. P5 J10. K3\n"), Vec::<String>::new());
+    assert_eq!(
+        rule_ids(c, "G35 G37.1 X0. Y0. I10. P5 J10. K3\n"),
+        Vec::<String>::new()
+    );
     assert_eq!(rule_ids(c, "G04 P1 G35\n"), ["MAZAK-SMOOTHX-04"]);
     assert_eq!(
-        rule_ids(c, "G04 P1 G37.1\n"),
+        rule_ids(c, "G04 X1. G37.1\n"),
         ["MAZAK-SMOOTHX-05", "MAZAK-SMOOTHX-06"]
     );
     assert_eq!(rule_ids(c, "G37.1 G04 G35 X0. Y0.\n"), ["MAZAK-SMOOTHX-04"]);
