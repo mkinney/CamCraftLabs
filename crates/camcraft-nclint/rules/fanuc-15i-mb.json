@@ -382,7 +382,7 @@
       },
       "suggest": [
         {
-          "fix": "Give G53 a block of its own, without these codes.",
+          "fix": "Give G53 a block of its own, without these codes and not while the rotation G68 is active: before G68, or after G69.",
           "trade_off": "One more block."
         }
       ],
@@ -453,7 +453,7 @@
       },
       "suggest": [
         {
-          "fix": "Give G68 a block of its own, and the other codes before or after it.",
+          "fix": "Move the other code to a block before G68, or cancel the rotation with G69 before you give it.",
           "trade_off": "One more block."
         }
       ],
@@ -473,7 +473,7 @@
       },
       "suggest": [
         {
-          "fix": "Move the other G codes to a block of their own, before or after this one.",
+          "fix": "Move the other G codes to a block of their own before this one. A reference return G27 to G30 or G92 after it needs the scaling cancelled with G50 first.",
           "trade_off": "One more block."
         }
       ],

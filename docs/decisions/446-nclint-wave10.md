@@ -1,6 +1,6 @@
 ## CamCraftLabs#446 - nc-lint rule sets, wave 10
 
-**Decided.** Seven controls get a generated rule set, 29 rules in all. Each rule names its verified `ncfacts` claims in `rules/generated/spec/<control>.toml`; the set is in `nc-lint` and the fold-in crate.
+**Decided.** Seven controls get a generated rule set, 30 rules in all. Each rule names its verified `ncfacts` claims in `rules/generated/spec/<control>.toml`; the set is in `nc-lint` and the fold-in crate.
 
 | Control | Rules | Errors | Warnings |
 |---|---|---|---|
@@ -8,7 +8,7 @@
 | `doosan-puma-mx-tt` | 2 | 0 | 2 |
 | `doosan-puma-tt-31i` | 1 | 1 | 0 |
 | `dynapath-delta` | 3 | 0 | 3 |
-| `emco-winnc-sinumerik-operate-mc` | 3 | 2 | 1 |
+| `emco-winnc-sinumerik-operate-mc` | 4 | 3 | 1 |
 | `fanuc-0i-ma` | 5 | 1 | 4 |
 | `fanuc-15i-mb` | 10 | 4 | 6 |
 
@@ -22,7 +22,7 @@ Two controls get no set:
 **Why.** A rule is an `error` only when a claim says so and the check reads everything that it needs:
 
 - the claim documents the control reaction: an alarm, "cannot be executed", an error message. FANUC-15I-MB-02 (the plane switch while compensation is on raises an alarm and stops the tool), FANUC-15I-MB-03 (G31 with compensation on alarms), DOOSAN-PUMA-TT-31I-01 (G68 or G69 with another command raises an alarm);
-- a `requires_word` claim, which states the need and not only that the code takes the word: EMCO WinNC Operate G4 (F or S) and G33 (Z, K);
+- a `requires_word` claim, which states the need and not only that the code takes the word: EMCO WinNC Operate G4 (F or S) and G33 (Z and K: one rule for each word, because `any_of` is met by one word of its list);
 - an alone-in-block `same_block` claim, as the Fagor set does (CamCraftLabs#437): FANUC-15I-MB-09 (G51 programmed in a block of its own);
 - the group bundle of the two Fanuc sets, FANUC-0I-MA-01 and FANUC-15I-MB-01, as the cincinnati-hawk-fanuc set does (CamCraftLabs#437): the group tables of those two manuals are explicit, and the rule says the control alarms or keeps only one.
 
@@ -34,6 +34,7 @@ It is a `warning` when:
 
 Limits of the sets, on purpose:
 
+- FANUC-15I-MB-06 and FANUC-15I-MB-08 read one block. A G54 in a later block while G68 is still active is not found, so the suggested fixes of rules 07, 08 and 09 never move a forbidden code behind G68 or G51 without the cancel (G69 or G50) first.
 - The FANUC-0I-MA-01 group list leaves out group 00, whose codes are not modal, and group 03, which has no claim in this data. FANUC-15I-MB-01 bundles the twenty groups the manual's table names; G92 has no group claim in the 15i-MB data, so the G92 pairs come from the conflict claims of rules 06 and 08.
 - The M code pair rules (FANUC-0I-MA-05, FANUC-15I-MB-10) pair only the seven codes the claims name. M03 with M08 in one block is common and no claim forbids it; the general claim says M codes are "normally 1 per block, up to 3 on some machines", which is not absolute, so there is no max-per-block M rule.
 - The DynaPath set has no same_group rules: two codes of one modal group in a block are two G codes in a block, which DYNAPATH-DELTA-01 already refuses. DYNAPATH-DELTA-03 triggers on G01 blocks only: the tool tracks G00 to G03 as the motion codes, and G21 (in-position interpolation), which the claim also names, is not one of them.

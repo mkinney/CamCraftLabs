@@ -22,14 +22,13 @@
     },
     {
       "any_of": [
-        "Z",
-        "K"
+        "Z"
       ],
       "fact": "Check of the spec, from verified ncfacts claims (emco-winnc-sinumerik-operate-mc p.239): G33 requires_word: Z, K.",
       "id": "EMCO-WINNC-SINUMERIK-OPERATE-MC-02",
       "impact": "will_fail",
       "kind": "requires_word",
-      "no_safe_suggestion": "Only the programmer knows the depth and the pitch of the thread, so no fix can be suggested safely; add the Z and K words.",
+      "no_safe_suggestion": "Only the programmer knows the depth of the thread, so no fix can be suggested safely; add the Z word.",
       "source": {
         "doc": "EMCO-EN-1848",
         "page": 239
@@ -37,7 +36,7 @@
       "triggers": [
         "G33"
       ],
-      "why": "Thread cutting G33 takes Z, the thread depth, and K, the thread pitch in the Z direction. A G33 block with neither word has no thread programmed."
+      "why": "Thread cutting G33 needs Z, the thread depth, and K, the thread pitch in the Z direction. Without Z the block has no thread depth."
     },
     {
       "fact": "Check of the spec, from verified ncfacts claims (emco-winnc-sinumerik-operate-mc p.238): G25/G26 same_block: must be programmed in a separate block; G25 is_a: lower spindle speed limitation; G26 is_a: upper spindle speed limitation.",
@@ -61,6 +60,24 @@
         }
       ],
       "why": "The lower speed limitation G25 and the upper speed limitation G26 must be programmed in a separate block, each with its S word."
+    },
+    {
+      "any_of": [
+        "K"
+      ],
+      "fact": "Check of the spec, from verified ncfacts claims (emco-winnc-sinumerik-operate-mc p.239): G33 requires_word: Z, K.",
+      "id": "EMCO-WINNC-SINUMERIK-OPERATE-MC-04",
+      "impact": "will_fail",
+      "kind": "requires_word",
+      "no_safe_suggestion": "Only the programmer knows the pitch of the thread, so no fix can be suggested safely; add the K word.",
+      "source": {
+        "doc": "EMCO-EN-1848",
+        "page": 239
+      },
+      "triggers": [
+        "G33"
+      ],
+      "why": "Thread cutting G33 needs Z, the thread depth, and K, the thread pitch in the Z direction. Without K the block has no pitch."
     }
   ],
   "title": "EMCO WinNC for SINUMERIK Operate Mill (generated from ncfacts)"

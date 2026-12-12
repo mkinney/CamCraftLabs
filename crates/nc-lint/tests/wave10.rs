@@ -18,7 +18,7 @@ const WAVE10: [(&str, usize); 7] = [
     ("doosan-puma-mx-tt", 2),
     ("doosan-puma-tt-31i", 1),
     ("dynapath-delta", 3),
-    ("emco-winnc-sinumerik-operate-mc", 3),
+    ("emco-winnc-sinumerik-operate-mc", 4),
     ("fanuc-0i-ma", 5),
     ("fanuc-15i-mb", 10),
 ];
@@ -175,5 +175,54 @@ fn a_sample_program_of_each_control_lints_with_the_expected_findings() {
             .map(|f| (f.line, f.rule))
             .collect();
         assert_eq!(found, vec![(line, rule.to_string())], "{c}");
+    }
+}
+
+/// The G33 claim (p. 239) needs Z and K: a block with only one of them is refused,
+/// by the rule of the missing word.
+#[test]
+fn g33_needs_both_the_depth_and_the_pitch() {
+    let set = generated("emco-winnc-sinumerik-operate-mc");
+    let found = |text: &str| -> Vec<String> {
+        let mut ids: Vec<String> = lint(text, &set).into_iter().map(|f| f.rule).collect();
+        ids.sort();
+        ids
+    };
+    let (z, k) = (
+        "EMCO-WINNC-SINUMERIK-OPERATE-MC-02",
+        "EMCO-WINNC-SINUMERIK-OPERATE-MC-04",
+    );
+    assert_eq!(found("G33 Z-24. K2.\n"), Vec::<String>::new());
+    assert_eq!(found("G33 Z-24.\n"), [k]);
+    assert_eq!(found("G33 K2.\n"), [z]);
+    assert_eq!(found("G33 X30.\n"), [z, k]);
+}
+
+/// Rotation G68 and scaling G51 stay active after their block (pp. 516 and 513), and
+/// the checks read one block only: no suggested fix may send a forbidden code behind
+/// them without the cancel code.
+#[test]
+fn suggested_fixes_do_not_leave_a_forbidden_code_in_an_active_mode() {
+    let set = generated("fanuc-15i-mb");
+    for (id, start, cancel) in [
+        ("FANUC-15I-MB-07", "G68", "G69"),
+        ("FANUC-15I-MB-08", "G68", "G69"),
+        ("FANUC-15I-MB-09", "this one", "G50"),
+    ] {
+        let rule = set.rules.iter().find(|r| r.id == id).unwrap();
+        assert!(!rule.advice.suggest.is_empty(), "{id}");
+        for s in &rule.advice.suggest {
+            assert!(
+                s.fix.contains(&format!("before {start}")),
+                "{id}: {}",
+                s.fix
+            );
+            assert!(s.fix.contains(cancel), "{id}: {}", s.fix);
+            assert!(!s.fix.contains("before or after"), "{id}: {}", s.fix);
+        }
+    }
+    // The two repairs of rule 08, as programs: both lint clean.
+    for repaired in ["G54\nG68 X1. Z1. R45.\n", "G68 X1. Z1. R45.\nG69\nG54\n"] {
+        assert_eq!(lint(repaired, &set), Vec::new(), "{repaired}");
     }
 }

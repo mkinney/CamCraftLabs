@@ -145,7 +145,7 @@ check = { kind = "same_group", groups = [["G53", "G50"], ["G53", "G51"], ["G53",
 severity = "warning"
 why = "The machine coordinate move G53 ignores the scaling G50 and G51, the mirror image G50.1 and G51.1 and the rotation G68 and G69 when they are in its block: they are not applied to the move."
 suggest = [
-  { fix = "Give G53 a block of its own, without these codes.", trade_off = "One more block." },
+  { fix = "Give G53 a block of its own, without these codes and not while the rotation G68 is active: before G68, or after G69.", trade_off = "One more block." },
 ]
 clean = "G53 X100. Z50.\n"
 fault = "G53 G69\n"
@@ -153,7 +153,8 @@ fault = "G53 G69\n"
 # The claim says these codes must not be specified while rotation is active; the
 # narrow, same-block part of it is checked, and no claim says what the control does,
 # so the rule is a warning. G53 to G59 are named by their group claims, which the
-# rule cites as well.
+# rule cites as well. The rotation stays active after the G68 block, so the fix never
+# sends the other code to a later block without G69 first.
 [[rule]]
 id = "FANUC-15I-MB-08"
 predicate = "claims"
@@ -177,7 +178,7 @@ check = { kind = "same_group", groups = [["G68", "G27"], ["G68", "G28"], ["G68",
 severity = "warning"
 why = "The reference position returns G27 to G30 and the coordinate system codes G52 to G59 and G92 must not be specified while the rotation G68 is active; with one of them in the rotation block it is not applied as you meant."
 suggest = [
-  { fix = "Give G68 a block of its own, and the other codes before or after it.", trade_off = "One more block." },
+  { fix = "Move the other code to a block before G68, or cancel the rotation with G69 before you give it.", trade_off = "One more block." },
 ]
 clean = "G68 X1. Z1. R45.\n"
 fault = "G68 X1. Z1. R45. G54\n"
@@ -195,7 +196,7 @@ check = { kind = "only_g_code", codes = ["G51"] }
 impact = "will_fail"
 why = "The scaling start G51 is programmed in a block of its own, without another G code. A typical post that writes G90 G51 on one line is refused."
 suggest = [
-  { fix = "Move the other G codes to a block of their own, before or after this one.", trade_off = "One more block." },
+  { fix = "Move the other G codes to a block of their own before this one. A reference return G27 to G30 or G92 after it needs the scaling cancelled with G50 first.", trade_off = "One more block." },
 ]
 clean = "G51 P1.\n"
 fault = "G90 G51 P1.\n"

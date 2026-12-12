@@ -220,7 +220,7 @@ from_facts = [
   { subject = "G53", predicate = "conflicts_with", object = "G50, G51, G50.1, G51.1, G68, G69", page = 213 },
 ]
 why = "The machine coordinate move G53 ignores the scaling G50 and G51, the mirror image G50.1 and G51.1 and the rotation G68 and G69 when they are in its block: they are not applied to the move."
-suggest = [{ fix = "Give G53 a block of its own, without these codes.", trade_off = "One more block." }]
+suggest = [{ fix = "Give G53 a block of its own, without these codes and not while the rotation G68 is active: before G68, or after G69.", trade_off = "One more block." }]
 
 [[rule]]
 id = "FANUC-15I-MB-08"
@@ -245,7 +245,7 @@ from_facts = [
   { subject = "G59", predicate = "in_modal_group", object = "14", page = 61 },
 ]
 why = "The reference position returns G27 to G30 and the coordinate system codes G52 to G59 and G92 must not be specified while the rotation G68 is active; with one of them in the rotation block it is not applied as you meant."
-suggest = [{ fix = "Give G68 a block of its own, and the other codes before or after it.", trade_off = "One more block." }]
+suggest = [{ fix = "Move the other code to a block before G68, or cancel the rotation with G69 before you give it.", trade_off = "One more block." }]
 
 [[rule]]
 id = "FANUC-15I-MB-09"
@@ -258,7 +258,7 @@ from_facts = [
 ]
 impact = "will_fail"
 why = "The scaling start G51 is programmed in a block of its own, without another G code. A typical post that writes G90 G51 on one line is refused."
-suggest = [{ fix = "Move the other G codes to a block of their own, before or after this one.", trade_off = "One more block." }]
+suggest = [{ fix = "Move the other G codes to a block of their own before this one. A reference return G27 to G30 or G92 after it needs the scaling cancelled with G50 first.", trade_off = "One more block." }]
 
 [[rule]]
 id = "FANUC-15I-MB-10"

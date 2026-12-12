@@ -4,7 +4,7 @@
 #
 # The claims of this control are mostly cycle parameter lists (the CYCLE and
 # conversational events take R parameters an earlier block may set); the G-code
-# layer holds the three rules below.
+# layer holds the four rules below.
 
 control = "emco-winnc-sinumerik-operate-mc"
 title = "EMCO WinNC for SINUMERIK Operate Mill (generated from ncfacts)"
@@ -28,9 +28,9 @@ no_safe_suggestion = "Only the programmer knows the dwell the operation needs, s
 clean = "G4 F1\n"
 fault = "G4\n"
 
-# The claim says thread cutting takes Z and K, the depth and the pitch. The check
-# asks for one of the two words in the block: a G33 with neither is not a thread
-# the manual describes.
+# The claim says thread cutting needs Z and K, the depth and the pitch. `any_of` is
+# met by one word of its list, so each word has its own rule: this one asks for Z,
+# rule 04 asks for K. A G33 with only one of them is refused.
 [[rule]]
 id = "EMCO-WINNC-SINUMERIK-OPERATE-MC-02"
 predicate = "claims"
@@ -38,12 +38,12 @@ page = 239
 claims = [
   { subject = "G33", predicate = "requires_word", object = "Z, K", page = 239 },
 ]
-check = { kind = "requires_word", triggers = ["G33"], any_of = ["Z", "K"] }
+check = { kind = "requires_word", triggers = ["G33"], any_of = ["Z"] }
 impact = "will_fail"
-why = "Thread cutting G33 takes Z, the thread depth, and K, the thread pitch in the Z direction. A G33 block with neither word has no thread programmed."
-no_safe_suggestion = "Only the programmer knows the depth and the pitch of the thread, so no fix can be suggested safely; add the Z and K words."
+why = "Thread cutting G33 needs Z, the thread depth, and K, the thread pitch in the Z direction. Without Z the block has no thread depth."
+no_safe_suggestion = "Only the programmer knows the depth of the thread, so no fix can be suggested safely; add the Z word."
 clean = "G33 Z-24. K2.\n"
-fault = "G33 X30.\n"
+fault = "G33 K2.\n"
 
 # The claim says G25 and G26 must be programmed in a separate block. The check
 # refuses the two codes in one block. No claim says what the control does with them
@@ -65,3 +65,18 @@ suggest = [
 ]
 clean = "G25 S500\nG26 S2000\n"
 fault = "G25 S500 G26 S2000\n"
+
+# The second word of the G33 claim of rule 02: the pitch K.
+[[rule]]
+id = "EMCO-WINNC-SINUMERIK-OPERATE-MC-04"
+predicate = "claims"
+page = 239
+claims = [
+  { subject = "G33", predicate = "requires_word", object = "Z, K", page = 239 },
+]
+check = { kind = "requires_word", triggers = ["G33"], any_of = ["K"] }
+impact = "will_fail"
+why = "Thread cutting G33 needs Z, the thread depth, and K, the thread pitch in the Z direction. Without K the block has no pitch."
+no_safe_suggestion = "Only the programmer knows the pitch of the thread, so no fix can be suggested safely; add the K word."
+clean = "G33 Z-24. K2.\n"
+fault = "G33 Z-24.\n"

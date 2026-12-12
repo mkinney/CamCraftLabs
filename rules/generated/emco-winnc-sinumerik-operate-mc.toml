@@ -22,7 +22,7 @@ no_safe_suggestion = "Only the programmer knows the dwell the operation needs, s
 [[rule]]
 id = "EMCO-WINNC-SINUMERIK-OPERATE-MC-02"
 kind = "requires_word"
-any_of = ["Z", "K"]
+any_of = ["Z"]
 triggers = ["G33"]
 fact = "Check of the spec, from verified ncfacts claims (emco-winnc-sinumerik-operate-mc p.239): G33 requires_word: Z, K."
 source = { doc = "EMCO-EN-1848", page = 239 }
@@ -30,8 +30,8 @@ from_facts = [
   { subject = "G33", predicate = "requires_word", object = "Z, K", page = 239 },
 ]
 impact = "will_fail"
-why = "Thread cutting G33 takes Z, the thread depth, and K, the thread pitch in the Z direction. A G33 block with neither word has no thread programmed."
-no_safe_suggestion = "Only the programmer knows the depth and the pitch of the thread, so no fix can be suggested safely; add the Z and K words."
+why = "Thread cutting G33 needs Z, the thread depth, and K, the thread pitch in the Z direction. Without Z the block has no thread depth."
+no_safe_suggestion = "Only the programmer knows the depth of the thread, so no fix can be suggested safely; add the Z word."
 
 [[rule]]
 id = "EMCO-WINNC-SINUMERIK-OPERATE-MC-03"
@@ -47,3 +47,17 @@ from_facts = [
 ]
 why = "The lower speed limitation G25 and the upper speed limitation G26 must be programmed in a separate block, each with its S word."
 suggest = [{ fix = "Give G25 and G26 blocks of their own.", trade_off = "One more block." }]
+
+[[rule]]
+id = "EMCO-WINNC-SINUMERIK-OPERATE-MC-04"
+kind = "requires_word"
+any_of = ["K"]
+triggers = ["G33"]
+fact = "Check of the spec, from verified ncfacts claims (emco-winnc-sinumerik-operate-mc p.239): G33 requires_word: Z, K."
+source = { doc = "EMCO-EN-1848", page = 239 }
+from_facts = [
+  { subject = "G33", predicate = "requires_word", object = "Z, K", page = 239 },
+]
+impact = "will_fail"
+why = "Thread cutting G33 needs Z, the thread depth, and K, the thread pitch in the Z direction. Without K the block has no pitch."
+no_safe_suggestion = "Only the programmer knows the pitch of the thread, so no fix can be suggested safely; add the K word."
