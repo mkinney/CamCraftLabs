@@ -82,12 +82,14 @@ test("the file chooser takes only what the page reads", () => {
 });
 
 // CamCraftLabs#430: a STEP user downloads nothing of the design reader. Only a dynamic import in
-// design-file.js names it, in the function that a design calls; no page or script links it.
+// design-file.js names it, in the function that the first design calls (design-step.test.mjs); no page
+// or script links it. The same on the moldability page, with this page's reader.
 test("the design reader is loaded by a dropped design only", () => {
   const read = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
-  assert.doesNotMatch(html, /design-reader/);
-  assert.doesNotMatch(read("./app.js"), /design-reader/);
-  const code = read("./design-file.js").replace(/^\/\/.*$/gm, "");
-  assert.deepEqual([...code.matchAll(/design-reader[^"]*/g)].map((m) => m[0]), ["design-reader/design.js"]);
-  assert.match(code, /export async function designToStep\([^)]*\) \{\n  shared \?\?= import\("\.\/design-reader\/design\.js"\)/);
+  for (const [web, address] of [["./", "./design-reader/design.js"], ["../../moldability-web/web/", "../machinability/design-reader/design.js"]]) {
+    for (const f of ["index.html", "app.js"]) assert.doesNotMatch(read(web + f), /design-reader/, web + f);
+    const code = read(`${web}design-file.js`).replace(/^\/\/.*$/gm, "");
+    assert.deepEqual([...code.matchAll(/"([^"]*design-reader[^"]*)"/g)].map((m) => m[1]), [address]);
+    assert.ok(code.includes(`export const designToStep = createToStep(() => import("${address}"));`), web);
+  }
 });
