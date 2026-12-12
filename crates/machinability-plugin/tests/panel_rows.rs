@@ -181,16 +181,34 @@ fn a_saved_panel_read_error_is_not_no_panel() {
     assert!(e.ends_with("press Rate again."), "{e}");
 }
 
+/// Only the one closing full stop of a read error is dropped; an ellipsis that `fix::clip` put
+/// on a long reason stays whole (review of PR #357: `trim_end_matches` took every dot).
+#[test]
+fn a_read_error_keeps_its_ellipsis() {
+    let e = saved::panel(Read::Failed("the file is too big...".into())).expect_err("read error");
+    assert_eq!(
+        e,
+        "The panel's saved list cannot be read (the file is too big...): press Rate again."
+    );
+    let e = saved::panel(Read::Failed("no access..".into())).expect_err("read error");
+    assert_eq!(
+        e,
+        "The panel's saved list cannot be read (no access.): press Rate again."
+    );
+}
+
 /// A fix button on a saved panel that does not read changes nothing and says to rate again; it
 /// never falls back to `Pick::Like`, which can take a sibling group's places (review of PR #354).
+/// **Fix chosen** on one place needs no list, so it still takes that one finding (review of
+/// PR #357).
 #[test]
 fn a_fix_on_an_unreadable_panel_refuses() {
     let m = two_groups();
     let text = list::parse_saved(b"{not json").expect_err("corrupt");
     for (row, like) in [
         ("g2|F2", false),
+        ("g2|F2", true),
         ("3|F3", true),
-        ("3|F3", false),
         ("r1|F1", false),
     ] {
         assert_eq!(
@@ -199,6 +217,10 @@ fn a_fix_on_an_unreadable_panel_refuses() {
             "{row}"
         );
     }
+    assert_eq!(
+        saved::button("3|F3", false, Err(&text)),
+        Ok(Button::Take(Pick::Numbers(vec![3])))
+    );
     assert_eq!(
         saved::button("g2|F2", false, Ok(Some(&m))),
         Ok(Button::Take(Pick::Numbers(vec![2, 4, 5])))

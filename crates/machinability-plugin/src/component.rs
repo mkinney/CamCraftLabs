@@ -62,7 +62,7 @@ fn remember(token: &Value, status: &str) -> Result<(), PluginError> {
 
 /// The panel of the design `token` names, as the work folder keeps it (list.rs): `Ok(None)` when
 /// the design has none (no file, or an emptied one), `Err` with a sentence for the status line
-/// when the file is there but cannot be read or does not read (saved.rs).
+/// when the file is there but does not read (saved.rs; other read errors fail the whole run).
 fn load(token: &Value) -> Result<Option<Saved>, String> {
     use crate::saved::{self, Read};
     let Some(id) = crate::rated::design_id(token) else {
