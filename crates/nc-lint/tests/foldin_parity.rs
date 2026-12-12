@@ -166,6 +166,39 @@ fn cincinnati_modal_arc_without_endpoint_fires_in_both_engines() {
     fires_on_lines("cincinnati-a2100di", "CINCINNATI-A2100DI-09", &cases);
 }
 
+/// A G code that only sets a mode (acceleration G45/G46, guide pp.79-83; corner override,
+/// units, ...) and takes none of the arc's words does not hide a modal arc with no end
+/// point (review of PR #463).
+#[test]
+fn a_mode_code_does_not_hide_a_modal_arc() {
+    for mode in [
+        "G45", "G45.01", "G45.02", "G45.03", "G45.1", "G45.2", "G46", "G44", "G44.1", "G50", "G60",
+        "G61", "G61.1", "G61.2", "G62", "G63", "G9", "G93", "G94", "G95", "G97", "G97.1",
+    ] {
+        let (cw, ccw, radius, good, alone) = (
+            format!("G2 X1 Y1 I0.5 J0\n{mode} I-0.5 J0\n"),
+            format!("G3 X1 Y1 I0.5 J0\n{mode} I-0.5 J0\n"),
+            format!("G2 X1 Y1 P1\n{mode} P2\n"),
+            format!("G2 X1 Y1 I0.5 J0\n{mode} X0 I-0.5 J0\n"),
+            format!("G2 X1 Y1 I0.5 J0\n{mode} F10\n"),
+        );
+        let cases: [(&str, &[usize]); 5] = [
+            (&cw, &[2]),
+            (&ccw, &[2]),
+            (&radius, &[2]),
+            (&good, &[]),
+            (&alone, &[]),
+        ];
+        fires_on_lines("cincinnati-a2100di", "CINCINNATI-A2100DI-09", &cases);
+    }
+    for mode in ["G50", "G67", "G69"] {
+        let bad = format!("G02 X10 Y0 I5 J0\n{mode} I-5 J0 R5\n");
+        let good = format!("G02 X10 Y0 I5 J0\n{mode} I-5 J0\n");
+        let cases: [(&str, &[usize]); 2] = [(&bad, &[2]), (&good, &[])];
+        fires_on_lines("brother-tc-s2d", "BROTHER-TC-S2D-01", &cases);
+    }
+}
+
 /// Lints each program with both engines; `rule` must fire on exactly these lines.
 fn fires_on_lines(control: &str, rule: &str, cases: &[(&str, &[usize])]) {
     let path = root().join(format!("rules/generated/{control}.toml"));

@@ -134,15 +134,14 @@ pub fn own_axis_words(block: &Block) -> bool {
 /// The block commands an arc with no X, Y or Z: its motion code is written, or the arc is
 /// modal and the block has I/J/K, a radius P (a vector word while G43 is on, so not read
 /// then) or a rotary axis. In a modal block each G code must be one that takes none of
-/// these words (plane, units, distance, feed, offsets, exact stop), so the words of another
-/// command (a macro call, G12) are not an arc's.
+/// these words (plane, units, distance, feed, acceleration, offsets, exact stop), so the
+/// words of another command (a macro call, G12) are not an arc's.
 fn arc_without_xyz(block: &Block, modal: &Modal) -> bool {
     let no_arc_words = |n| {
-        matches!(
-            n,
-            90 | 170 | 180 | 190 | 400 | 410 | 420 | 430 | 440 | 490 | 540
-                ..=593 | 600 | 610 | 640 | 700 | 710 | 900 | 910 | 930 | 940 | 950 | 960 | 970
-        )
+        matches!(n, 90 | 170 | 180 | 190 | 400 | 410 | 420 | 430 | 440 | 441)
+            || matches!(n, 450..=452 | 460 | 490 | 500 | 540..=593 | 600 | 610..=612)
+            || matches!(n, 620 | 630 | 640 | 670 | 690 | 700 | 710 | 900 | 910)
+            || matches!(n, 930 | 940 | 950 | 960 | 970 | 971)
     };
     let arc_words = || "IJKABC".chars().any(|l| block.has(l)) || (block.has('P') && !modal.g43);
     block_motion(block).is_some() || (arc_words() && block.codes(G).all(|(_, n)| no_arc_words(n)))
