@@ -88,6 +88,21 @@ class HostRuleTests(unittest.TestCase):
                 (self.out / "r1" / "app.js").write_text(bad)
                 self.assertTrue(cs.check(self.out), f"not caught: {bad}")
 
+    def test_only_link_js_may_name_the_two_public_sites_it_reads(self):
+        # CamCraftLabs#429: the real link.js passes; the same hosts in another script, and another host
+        # in link.js, do not.
+        real = (ROOT / "crates" / "machinability-web" / "web" / "link.js").read_text(encoding="utf-8")
+        (self.out / "r1" / "link.js").write_text(real, encoding="utf-8")
+        self.assertEqual(cs.check(self.out), [])
+        for name, bad in (("app.js", "var u='https://workshop.solidcraft.io/api/index.json';"),
+                          ("app.js", "var h='raw.githubusercontent.com';"),
+                          ("link.js", "var u='https://example.org/x';"), ("link.js", "var h='example.org';")):
+            with self.subTest(name=name, bad=bad):
+                f = self.out / "r1" / name
+                f.write_text(bad)
+                self.assertTrue(cs.check(self.out), f"not caught: {bad}")
+                f.unlink()
+
     def test_unknown_extension_in_prose_is_still_a_host(self):
         # The file-extension list is what keeps a name out; a name ending in anything else is flagged.
         self.assertTrue(any("host name 'part.weird'" in e for e in self.page("<p>part.weird</p>")))

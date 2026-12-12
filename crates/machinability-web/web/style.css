@@ -162,6 +162,10 @@ select, input[type="text"] { max-width: 100%; }
 .drop { border: 2px dashed var(--drop-border); border-radius: 6px; padding: 0.75rem; margin-top: 0.75rem; }
 .drop.over { background: var(--drop-over-bg); border-color: var(--accent); }
 .drop label { margin-top: 0; }
+/* The link box (CamCraftLabs#429): the button goes under the field on a phone. */
+.link-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.link-row input { flex: 1 1 16rem; min-width: 0; }
+.link-box .hint { margin: 0.25rem 0 0; }
 /* While a file is dragged over the page, the whole page is the drop area (CamCraftLabs#260). The
    frame lets every event through to the page below it. */
 body.dragging::after {

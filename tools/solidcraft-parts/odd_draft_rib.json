@@ -1,0 +1,14 @@
+{
+  "note": "CamCraftLabs#426 test part 'odd_draft_rib': drafted_rib (CamCraftLabs#308) with a 2.3 degree draft, an angle no stock tapered end mill has: a 100x100x10 floor with two ribs crossing at its centre, 20 mm tall (z 10 to 30), each side drafted 2.3 degrees and 3.0 mm thick at mid-height (half-width 1.5 + 10 tan 2.3 deg = 1.9016 at the foot). One MACH-ODD-ANGLE finding for all twelve drafted faces. The same part as tools/step-reader/make_parts_plain5.py, made with SolidCraft headless. Not yet run in SolidCraft: on AWAITING_OUTPUT.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 100, "width": 100, "height": 10, "corner": [-50, -50, 0], "name": "Floor" } },
+    { "command": "sketch.create", "params": { "plane": "XY", "offset": "10", "name": "RibYSketch" } },
+    { "command": "sketch.rectangle.center", "params": { "center": [0, 0], "corner": [1.9016, 50] } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 20, "direction": "positive", "taper": "-2.3 deg", "operation": "join", "name": "RibY" } },
+    { "command": "sketch.create", "params": { "plane": "XY", "offset": "10", "name": "RibXSketch" } },
+    { "command": "sketch.rectangle.center", "params": { "center": [0, 0], "corner": [50, 1.9016] } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 20, "direction": "positive", "taper": "-2.3 deg", "operation": "join", "name": "RibX" } }
+  ]
+}
