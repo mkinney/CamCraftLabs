@@ -8,6 +8,7 @@ use serde_json::{Map, Value};
 use thiserror::Error;
 
 use crate::advice::{Advice, Impact, SuggestSpec};
+use crate::builtin::BUILTIN;
 use crate::source::Source;
 use crate::token::{Code, Dialect, parse_code};
 
@@ -201,6 +202,9 @@ pub enum Check {
         /// The rule applies only while this state holds (after the block).
         #[serde(default)]
         state: Option<State>,
+        /// A bracketed file name after the trigger (Mach3 `M98 (part.tap)`) is the word.
+        #[serde(default)]
+        or_file: bool,
     },
     /// A trigger code must not have a word of `first` and a word of `second` together.
     WordsTogether {
@@ -232,6 +236,10 @@ pub enum Check {
         state: State,
         #[serde(default)]
         same_block: bool,
+        /// The code of the plane that is already active (G17 at the start) is allowed: only a
+        /// change of plane is forbidden.
+        #[serde(default)]
+        plane_change: bool,
     },
     /// Only these codes may be commanded, of every letter in `letters` (for example the G and
     /// M codes that a control supports).
@@ -268,49 +276,6 @@ pub enum Check {
         or_percent: bool,
     },
 }
-
-/// The rule files that ship with the crate, as `(control id, JSON text)`: one line for each.
-macro_rules! builtin {
-    ($($name:literal,)*) => {
-        &[$(($name, include_str!(concat!("../rules/", $name, ".json")))),*]
-    };
-}
-
-const BUILTIN: &[(&str, &str)] = builtin!(
-    "fanuc-0if-mc",
-    "fanuc-macro-b",
-    "g2core",
-    "grbl",
-    "grblhal",
-    "gsk-218m",
-    "gsk-980tb",
-    "haas-classic-lathe",
-    "haas-classic-mill",
-    "haas-ngc-mill",
-    "heidenhain-itnc530",
-    "heidenhain-tnc640",
-    "linuxcnc",
-    "mach4",
-    "mitsubishi-m800",
-    "mitsubishi-m800-lathe",
-    "miyano-fanuc-lathe",
-    "okuma-osp-7000l",
-    "okuma-osp-e100l",
-    "okuma-osp-e100m",
-    "okuma-osp-p200l",
-    "okuma-osp-p200m",
-    "sinumerik-808d-mill",
-    "sinumerik-808d-turn",
-    "sinumerik-810m",
-    "sinumerik-828d-mill",
-    "sinumerik-840d",
-    "sinumerik-one",
-    "sodick-edm",
-    "tinyg",
-    "tormach-pathpilot",
-    "uccnc",
-    "winpcnc",
-);
 
 impl RuleSet {
     /// Reads a rule file (JSON text) and checks that every code in it parses.

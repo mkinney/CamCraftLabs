@@ -16,4 +16,4 @@ The fold-in check is `scripts/foldin-check.sh`, run by `.github/workflows/foldin
 - Moving the ncfacts data (`data/ncfacts`) into the crate. It is large and has its own review path; the loader takes a directory. Where it lives in CamCraft is a question for the maintainer (`docs/fold-in.md`).
 - The read-back, lane and CLI parts of `nc-lint` in the first fold-in. They use `rs274` (a separate program) and a CamCraft checkout walk; they are a CI harness, not library API.
 
-**Cost to change.** Renaming a crate or an API item before fold-in is a search and replace in two crates and the script. Adding a rule file means a TOML file plus one `UPDATE_FOLDIN_RULES=1` run and one line in `BUILTIN` in `rules.rs`. Merging the two engine copies later is one PR in `nc-lint` that the parity test already covers.
+**Cost to change.** Renaming a crate or an API item before fold-in is a search and replace in two crates and the script. Adding a rule file means a TOML file plus one `UPDATE_FOLDIN_RULES=1` run and one line in `BUILTIN` in `builtin.rs`. Merging the two engine copies later is one PR in `nc-lint` that the parity test already covers.

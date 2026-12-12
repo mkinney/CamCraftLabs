@@ -73,7 +73,7 @@ fn a_reader_that_hangs_is_killed_and_the_worker_takes_the_next_job() {
     let sk = SigningKey::from_bytes(&[3u8; 32]);
     let key = PublicKey::from_hex(&hex(sk.verifying_key().as_bytes())).expect("key");
     let (tx, rx) = channel();
-    let app = App::load(&dir.join("../.."), key, Box::new(Parts))
+    let app = App::load(&dir.join("../.."), Some(key), Box::new(Parts))
         .expect("load")
         .with_jobs(Jobs {
             exec: Arc::new(Queue::start(1, 4).expect("queue")),

@@ -100,8 +100,11 @@ fn check_before(rule: &Rule, block: &Block, modal: &Modal) -> Option<String> {
             codes: c,
             state,
             same_block,
+            plane_change,
         } => {
-            let (code, here) = forbidden_now(block, modal, &codes(c), *state, *same_block)?;
+            let mut list = codes(c);
+            list.retain(|&c| !*plane_change || c != ('G', modal.plane));
+            let (code, here) = forbidden_now(block, modal, &list, *state, *same_block)?;
             let when = if here { " (set in this block)" } else { "" };
             Some(format!("{} while {}{when}", show(code), state_name(*state)))
         }
@@ -178,9 +181,8 @@ fn state_name(s: State) -> &'static str {
     }
 }
 
-/// A code of `list` that is commanded in a forbidden state: the state before
-/// the block, or (with `same_block`) a code of the block that turns the state
-/// on. The second value is true when only the block's own code set the state.
+/// A code of `list` that is commanded in a forbidden state: the state before the block, or (with
+/// `same_block`) a code of the block that turns it on (then the second value is true).
 fn forbidden_now(
     block: &Block,
     modal: &Modal,
@@ -274,11 +276,13 @@ fn check_after(
             nonzero,
             positive,
             state,
+            or_file,
         } => {
             if state.is_some_and(|s| !state_after(modal, s)) {
                 return None;
             }
-            let code = triggered(block, modal, &codes(triggers), *when)?;
+            let code = triggered(block, modal, &codes(triggers), *when)
+                .filter(|c| !*or_file || !block.bracketed.contains(c))?;
             let value = |l: char| match scope {
                 Scope::Block => block.word(l).and_then(|w| w.value),
                 Scope::Modal => letter_index(l).and_then(|i| modal.seen[i]),

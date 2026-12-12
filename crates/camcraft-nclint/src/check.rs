@@ -100,8 +100,13 @@ fn check_before(rule: &Rule, block: &Block, modal: &Modal) -> Option<String> {
             codes: c,
             state,
             same_block,
+            plane_change,
         } => {
-            let (code, here) = forbidden_now(block, modal, &codes(c), *state, *same_block)?;
+            let mut list = codes(c);
+            if *plane_change {
+                list.retain(|&c| c != ('G', modal.plane));
+            }
+            let (code, here) = forbidden_now(block, modal, &list, *state, *same_block)?;
             let when = if here { " (set in this block)" } else { "" };
             Some(format!("{} while {}{when}", show(code), state_name(*state)))
         }
@@ -274,11 +279,15 @@ fn check_after(
             nonzero,
             positive,
             state,
+            or_file,
         } => {
             if state.is_some_and(|s| !state_after(modal, s)) {
                 return None;
             }
             let code = triggered(block, modal, &codes(triggers), *when)?;
+            if *or_file && block.bracketed.contains(&code) {
+                return None;
+            }
             let value = |l: char| match scope {
                 Scope::Block => block.word(l).and_then(|w| w.value),
                 Scope::Modal => letter_index(l).and_then(|i| modal.seen[i]),
