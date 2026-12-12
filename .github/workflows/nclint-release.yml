@@ -130,5 +130,5 @@ jobs:
           sha256sum nc-lint-* > SHA256SUMS
           cat SHA256SUMS
           gh release create "$TAG" --repo "$REPO" --verify-tag --title "$TAG" \
-            --notes "nc-lint command line build. Download the archive for your system, check it against SHA256SUMS, and see the Install section of the README." \
+            --notes "nc-lint command line build. Download the archive for your system, check it against SHA256SUMS, and see the Install section of docs/tools/nc-lint.md." \
             nc-lint-* SHA256SUMS
