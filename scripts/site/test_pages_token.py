@@ -72,7 +72,8 @@ class TokenStepTests(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("jq") and shutil.which("bash"), "needs jq and bash (as on the runner)")
 class ProjectListRunTests(unittest.TestCase):
-    """The project-list step's own script, run as GitHub runs it (bash -e -o pipefail)."""
+    """The project-list step's own script, run as GitHub runs it: the `pages` job sets no
+    `shell:`, so the runner uses `bash -e {0}` (no pipefail; the step's log shows it)."""
 
     def run_step(self, listing: str) -> tuple[int, str, bool]:
         (step,) = [s for s in pages_steps() if "pages project create" in s]
@@ -93,7 +94,7 @@ class ProjectListRunTests(unittest.TestCase):
                 "PROJECT": "camcraftlabs",
                 "WRANGLER": "wrangler@0.0.0",
             }
-            r = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", str(tmp / "script.sh")],
+            r = subprocess.run(["bash", "--noprofile", "--norc", "-e", str(tmp / "script.sh")],
                                cwd=tmp / "runner", env=env, capture_output=True, text=True, timeout=60)
             return r.returncode, r.stdout + r.stderr, (tmp / "created").exists()
 
