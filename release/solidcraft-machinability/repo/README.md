@@ -43,6 +43,42 @@ The plugin names this repository in `updates.github`. SolidCraft checks it at st
 **Preferences > Plugins** when a newer stable release is out. The update shows the same review
 screen as an install.
 
+## Agents
+
+SolidCraft gives AI agents (its assistant chat and MCP clients) every entry of an installed plugin
+as a tool, `machinability.<entry>`, so an agent that models a part can check it after each stage.
+A tool call opens no dialog and is one undo step; the assistant asks you before each one. The
+replies are JSON with a documented schema:
+[rate.schema.json](https://github.com/mkinney/CamCraftLabs/blob/main/docs/schemas/machinability-plugin/rate.schema.json)
+and
+[intent.schema.json](https://github.com/mkinney/CamCraftLabs/blob/main/docs/schemas/machinability-plugin/intent.schema.json).
+
+- `machinability.set-intent` keeps the machining intent in the design: `material`, `machine`
+  (`3axis`, `6`, `3+2`, `4axis`, `4axis-b`), `finish_ra` (Ra in micrometres), `tool_min_diameter`
+  (mm) and the stock (`stock_x`, `stock_y`, `stock_z`). Every rating of the design then uses it,
+  whoever rates it. `machinability.intent` reads it back.
+- `machinability.rate` rates the open design: `score`, `verdict`, `setups`, `requirement` (the
+  design's pass/fail line, if it has one), `intent` (the values used and where each came from) and
+  `findings`, each with the names of its faces, its point `at` in mm, and `fix_calls`: the calls
+  that fix it, ready to send.
+- `machinability.fix` (sharp inside corners) and `machinability.fix-finding` (holes and small
+  radii) apply one fix and reply with the new rating.
+
+An example flow:
+
+```text
+machinability.set-intent {"material": "aluminum-6061", "machine": "3+2", "tool_min_diameter": 6}
+  ... model the first stage ...
+machinability.rate {"requirement": "score>=70 no \"cannot be made\""}
+  -> findings[2].fix_calls: [{"entry": "fix", "params": {"finding": 3}}]
+machinability.fix {"finding": 3}
+  -> applied: true, rating: {...}
+  ... model the next stage ...
+machinability.rate {}
+```
+
+The guide's "Agents and scripts" section in CamCraftLabs has every field.
+
 ## Screenshots
 
 Added with the first release: the ribbon button, the docked panel with score, verdict and the
