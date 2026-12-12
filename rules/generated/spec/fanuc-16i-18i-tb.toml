@@ -1,0 +1,239 @@
+# Spec for the generated rule file rules/generated/fanuc-16i-18i-tb.toml (CamCraftLabs#447).
+# Every rule cites verified ncfacts claims of data/ncfacts/fanuc-16i-18i-tb.jsonl (the Series
+# 16i/18i-TB lathe operator's manual). The faulty program is the negative test of the claim:
+# the rule must fire on it. As in the 16i/18i-MB set (CamCraftLabs#363) there is no
+# same-modal-group rule: the manual (p.64) says that the last code of a group in a block
+# wins, so two of them are not an error there.
+
+control = "fanuc-16i-18i-tb"
+title = "GE Fanuc Series 16i/18i-TB (lathe) (generated from ncfacts)"
+
+[docs]
+"GE Fanuc Series 16i-TB, 18i-TB, 160i-TB, 180i-TB Operator's Manual GFZ-63524EN/01" = "GFZ-63524EN/01"
+
+# The claim names the reaction (an alarm), so the rule is an error. The claim says
+# "other commands"; the check covers the G-code part of that (no other G code in the
+# block), as in the Doosan TT and Fagor sets.
+[[rule]]
+id = "FANUC-16I-18I-TB-01"
+predicate = "claims"
+page = 438
+claims = [
+  { subject = "G68", predicate = "same_block", object = "single block", page = 438 },
+  { subject = "G69", predicate = "same_block", object = "single block", page = 438 },
+]
+check = { kind = "only_g_code", codes = ["G68", "G69"] }
+impact = "will_fail"
+why = "The balance cut start G68 and cancel G69 must stand alone in their block: with other commands the control raises an alarm."
+suggest = [
+  { fix = "Give G68 or G69 a block of its own.", trade_off = "One more block." },
+]
+clean = "G68\nG00 X20. Z2.\nG69\n"
+fault = "G68 G00 X20. Z2.\n"
+
+[[rule]]
+id = "FANUC-16I-18I-TB-02"
+predicate = "claims"
+page = 408
+claims = [
+  { subject = "G100", predicate = "same_block", object = "no other codes allowed in same block", page = 408 },
+  { subject = "G101", predicate = "in_modal_group", object = "00", page = 67 },
+  { subject = "G102", predicate = "in_modal_group", object = "00", page = 67 },
+  { subject = "G103", predicate = "in_modal_group", object = "00", page = 67 },
+]
+check = { kind = "only_g_code", codes = ["G100", "G101", "G102", "G103"] }
+severity = "warning"
+why = "The B-axis program registration blocks (G101, G102, G103 start one, G100 ends it) must hold no other code. The claim does not say what the control does with one."
+suggest = [
+  { fix = "Give the G100 to G103 code a block of its own.", trade_off = "One more block." },
+]
+clean = "G101\nG100\n"
+fault = "G101 G00 X10.\n"
+
+# A warning: the claim is about the start-up block, and the check also fires when G41
+# or G42 is given again in an arc while compensation is already on (as in the MB set).
+[[rule]]
+id = "FANUC-16I-18I-TB-03"
+predicate = "claims"
+page = 269
+claims = [
+  { subject = "G02", predicate = "conflicts_with", object = "tool nose radius compensation start-up", page = 269 },
+  { subject = "G03", predicate = "conflicts_with", object = "tool nose radius compensation start-up", page = 269 },
+  { subject = "G41", predicate = "is_a", object = "tool nose radius compensation left", page = 260 },
+  { subject = "G42", predicate = "is_a", object = "tool nose radius compensation right", page = 260 },
+]
+check = { kind = "forbidden_while", codes = ["G41", "G42"], state = "arc_motion" }
+severity = "warning"
+why = "Tool nose radius compensation must start in a straight move (G00 or G01): a circular interpolation command is not allowed in the start-up block."
+suggest = [
+  { fix = "Start compensation with G41 or G42 on a G00 or G01 block before the arc.", trade_off = "One more straight block, which needs room to approach the contour." },
+]
+clean = "G41 G01 X20. Z0. F0.2\nG02 X30. Z-5. R5.\n"
+fault = "G41 G02 X30. Z-5. R5. F0.2\n"
+
+# A warning: the control runs the block; the claim says R wins and I, J, K are ignored.
+[[rule]]
+id = "FANUC-16I-18I-TB-04"
+predicate = "claims"
+page = 81
+claims = [
+  { subject = "R", qualifier = "circular interpolation", predicate = "conflicts_with", object = "I J K in same block", page = 81 },
+  { subject = "I", qualifier = "circular interpolation", predicate = "conflicts_with", object = "R in same block", page = 81 },
+  { subject = "K", qualifier = "circular interpolation", predicate = "conflicts_with", object = "R in same block", page = 81 },
+  { subject = "G02", predicate = "is_a", object = "circular interpolation clockwise", page = 78 },
+  { subject = "G03", predicate = "is_a", object = "circular interpolation counterclockwise", page = 78 },
+]
+check = { kind = "words_together", triggers = ["G02", "G03"], when = "arc", first = ["R"], second = ["I", "J", "K"] }
+severity = "warning"
+why = "An arc with both R and I, J or K: the control takes R and ignores I, J and K, so the arc may not be the one the centre words describe."
+suggest = [
+  { fix = "Give the arc either R or its centre (I, J, K), not both.", trade_off = "R cannot give an arc of 180 degrees or more." },
+]
+clean = "G02 X30. Z-5. R5. F0.2\nG03 X40. Z-10. I5. K0.\n"
+fault = "G02 X30. Z-5. R5. I5. F0.2\n"
+
+# A warning: the control accepts the block, but the tapping cycle is cancelled.
+[[rule]]
+id = "FANUC-16I-18I-TB-05"
+predicate = "claims"
+page = 235
+claims = [
+  { subject = "G84", qualifier = "rigid-tapping", predicate = "conflicts_with", object = "G00 to G03 (group 01) in same block", page = 235 },
+  { subject = "G88", qualifier = "rigid-tapping", predicate = "is_a", object = "side face rigid tapping cycle", page = 234 },
+  { subject = "G01", predicate = "is_a", object = "linear interpolation", page = 77 },
+  { subject = "G02", predicate = "is_a", object = "circular interpolation clockwise", page = 78 },
+]
+check = { kind = "same_group", groups = [["G84", "G00"], ["G84", "G01"], ["G84", "G02"], ["G84", "G03"], ["G88", "G00"], ["G88", "G01"], ["G88", "G02"], ["G88", "G03"]] }
+severity = "warning"
+why = "A G00, G01, G02 or G03 in the block of the tapping cycle G84 or G88 cancels the cycle, so the hole is not tapped."
+suggest = [
+  { fix = "Position with G00 in the block before, then give G84 or G88 alone.", trade_off = "One more block." },
+]
+clean = "G00 X0. Z5.\nG84 Z-10. R2. F1.\n"
+fault = "G00 G84 X0. Z-10. R2. F1.\n"
+
+[[rule]]
+id = "FANUC-16I-18I-TB-06"
+predicate = "requires_word"
+subjects = ["G68.1"]
+page = 239
+why = "Three-dimensional coordinate conversion G68.1 needs its angle of rotation in R; the manual says R must be given in the G68.1 block."
+no_safe_suggestion = "Only the programmer knows the rotation angle, so no fix can be suggested safely; add the R word."
+clean = "G68.1 X0. Y0. Z0. I0. J0. K1. R30.\n"
+fault = "G68.1 X0. Y0. Z0. I0. J0. K1.\n"
+
+# A warning: no reaction is named. The claim says "alone"; the check covers the G-code part.
+[[rule]]
+id = "FANUC-16I-18I-TB-07"
+predicate = "claims"
+page = 138
+claims = [
+  { subject = "G20", predicate = "same_block", object = "independent block before coordinate system", page = 138 },
+  { subject = "G21", predicate = "same_block", object = "independent block before coordinate system", page = 138 },
+]
+check = { kind = "only_g_code", codes = ["G20", "G21"] }
+severity = "warning"
+why = "Inch or metric input (G20, G21) is commanded in a block of its own at the start of the program, before the coordinate system is set."
+suggest = [
+  { fix = "Give G20 or G21 a block of its own at the start of the program.", trade_off = "One more block." },
+]
+clean = "G21\nG40 G99\n"
+fault = "G21 G40 G99\n"
+
+# A warning: the claim says polar interpolation cannot start or end with compensation on,
+# and names no reaction.
+[[rule]]
+id = "FANUC-16I-18I-TB-08"
+predicate = "claims"
+page = 86
+claims = [
+  { subject = "G12.1", predicate = "conflicts_with", object = "G41 or G42 active", page = 86 },
+  { subject = "G13.1", predicate = "conflicts_with", object = "G41 or G42 active", page = 86 },
+]
+check = { kind = "forbidden_while", codes = ["G12.1", "G13.1"], state = "cutter_comp", same_block = true }
+severity = "warning"
+why = "Polar coordinate interpolation starts (G12.1) and ends (G13.1) only with tool nose radius compensation off; cancel it with G40 first."
+suggest = [
+  { fix = "Cancel compensation with G40 before G12.1 or G13.1, and start it again inside the polar mode if it is needed.", trade_off = "Two more blocks." },
+]
+clean = "G12.1\nG42 G01 X10. F100.\nG40 X20.\nG13.1\n"
+fault = "G12.1\nG42 G01 X10. F100.\nG13.1\n"
+
+[[rule]]
+id = "FANUC-16I-18I-TB-09"
+predicate = "claims"
+page = 172
+claims = [
+  { subject = "O", predicate = "limit", object = "1 to 9999", page = 172 },
+]
+check = { kind = "word_range", word = "O", min = 1, max = 9999, integer = true }
+severity = "warning"
+why = "A program number O is a whole number from 1 to 9999."
+suggest = [
+  { fix = "Number the program from 1 to 9999.", trade_off = "A program called by its number (M98 P) must be called by the new one." },
+]
+clean = "O0001\nG00 X1.\n"
+fault = "O12345\nG00 X1.\n"
+
+[[rule]]
+id = "FANUC-16I-18I-TB-10"
+predicate = "claims"
+page = 170
+claims = [
+  { subject = "N", predicate = "limit", object = "1 to 99999", page = 170 },
+]
+check = { kind = "word_range", word = "N", min = 1, max = 99999, integer = true }
+severity = "warning"
+why = "A sequence number N is a whole number from 1 to 99999."
+suggest = [
+  { fix = "Renumber the blocks from 1 to 99999.", trade_off = "A jump or a call to a sequence number (M99 P, GOTO) must use the new number." },
+]
+clean = "N10 G00 X1.\n"
+fault = "N100000 G00 X1.\n"
+
+[[rule]]
+id = "FANUC-16I-18I-TB-11"
+predicate = "claims"
+page = 160
+claims = [
+  { subject = "M-code", predicate = "limit", object = "up to 3 M codes per block", page = 160 },
+  { subject = "multiple M commands", predicate = "limit", object = "up to 3 M codes per block", page = 161 },
+]
+check = { kind = "max_per_block", letter = "M", max = 3 }
+severity = "warning"
+why = "A block holds up to three M codes. A fourth is more than the manual allows."
+suggest = [
+  { fix = "Move the extra M code to its own block.", trade_off = "One more block." },
+]
+clean = "M03 M08 M41\n"
+fault = "M03 M08 M41 M10\n"
+
+[[rule]]
+id = "FANUC-16I-18I-TB-12"
+predicate = "claims"
+page = 142
+claims = [
+  { subject = "S", predicate = "limit", object = "one S code per block", page = 142 },
+]
+check = { kind = "max_per_block", letter = "S", max = 1 }
+severity = "warning"
+why = "A block holds one S code. With two the block does not say which spindle speed is meant."
+suggest = [
+  { fix = "Keep the one S code that the block needs.", trade_off = "None." },
+]
+clean = "G97 S1000 M03\n"
+fault = "G97 S1000 S1200 M03\n"
+
+[[rule]]
+id = "FANUC-16I-18I-TB-13"
+predicate = "claims"
+page = 172
+claims = [
+  { subject = "S", predicate = "limit", object = "0 to 20000", page = 172 },
+]
+check = { kind = "word_range", word = "S", min = 0, max = 20000 }
+severity = "warning"
+why = "An S value lies from 0 to 20000, the range of the spindle function."
+no_safe_suggestion = "Only the programmer knows the speed the spindle and the part allow, so no fix can be suggested safely; check the S value."
+clean = "G97 S2000 M03\n"
+fault = "G97 S25000 M03\n"
