@@ -96,6 +96,14 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
         a.bbox_size[1],
         a.bbox_size[2]
     );
+    // The setup plan (CamCraftLabs#336): the faces each setup cuts and how it is held.
+    if !a.setup_plan.is_empty() {
+        s.push_str("<ul class=\"plan\">");
+        for p in &a.setup_plan {
+            let _ = write!(s, "<li>Setup {}</li>", esc(&crate::plan::setup_text(p)));
+        }
+        s.push_str("</ul>\n");
+    }
     // The score table (CamCraftLabs#282): each title links to the card of the rule's first
     // problem below (its id is `f` and the card number).
     s.push_str(&table::html(&a.deductions, |rule| {
