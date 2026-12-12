@@ -20,7 +20,7 @@ Tormach has two operator manuals for the 770MX. The serial number plate says whi
 - **ML manual:** *UM10864: 770MX Operator's Manual*, Version 1225B (Tormach, 2025). For
   machines whose serial number starts with **ML**.
 
-The two manuals give different feed limits, spindle minimum and spindle power. **The owner
+The two manuals give different feed limits, spindle minimum and spindle power. The owner
 said (2026-12-11, CamCraftLabs#173): the shop's 770MX serial starts with **MF**, so the
 machine file takes the MF column of UM10587 0626A.
 
@@ -58,8 +58,9 @@ Page numbers are the printed page numbers in the page footer.
 The MF operator manual gives no pocket count. Tormach's ATC owner's guide does:
 *TD10627: Owner's Guide: 770MX Automatic Tool Changer (ATC)*, Version 1220A (Tormach, 2020),
 page 2: the ATC tray holds up to 10 tools; a tool that is not in the tray gets a manual
-tool change. This agrees with the machine file (10). It is not the operator manual, so the
-owner decides whether it counts as the source.
+tool change. This agrees with the machine file (10). It is not the operator manual, but
+the owner accepts it as the source (CamCraftLabs#173, 2026-12-11): the order lists a
+10-pocket ATC for the 770MX (BT30), which agrees.
 
 ## Geometry for the collision check (CamCraftLabs#121)
 
@@ -123,8 +124,8 @@ What the owner must measure (each value goes into `machines/tormach-770mx.toml` 
 5. **Tool envelope**: the tool and holder of the job, given with `--tool-envelope`. Count the
    2 mm gap between the flange and the nose (p. 106) in the holder length.
 6. **Which manual**: answered — the serial prefix is MF (owner, 2026-12-11,
-   CamCraftLabs#173), and the file takes the MF column. The ML minimum clearance (0.5 in)
-   is a check on the table Z.
+   CamCraftLabs#173), and the file takes the MF column. The minimum clearance of
+   0.5 in is in the ML manual only, so it is not a check on this machine's table Z.
 
 ## What this meant for the machine file (done in CamCraftLabs#99)
 
