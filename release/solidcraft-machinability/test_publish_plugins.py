@@ -58,7 +58,7 @@ class PluginChoiceTest(Base):
         # Built from the moldability release folder, packaged for its repository.
         self.assertTrue(sh.has("sh", "release/solidcraft-moldability/build-package.sh"))
         self.assertTrue(sh.has("package", "--repo", MOLD_REPO))
-        self.assertEqual(self.repo_files, publish.ALLOWED)
+        self.assertEqual(self.repo_files, publish.CORE)  # moldability ships no extras
         self.assertIn(f'commit = "{COMMIT}"', self.repo_seen["source.toml"])
         self.assertIn("## [0.1.0] - 2026-12-11", self.repo_seen["CHANGELOG.md"])
         self.assertIn("# Moldability for SolidCraft", self.repo_seen["README.md"])
@@ -98,8 +98,17 @@ class RefreshEmptyTest(unittest.TestCase):
             template = os.path.join(publish.ROOT, "release/solidcraft-moldability/repo")
             dropped = publish.refresh(repo, template, os.path.join(publish.ROOT, "LICENSE"))
             self.assertEqual(dropped, [])
-            self.assertEqual(publish.repo_files_of(repo), publish.ALLOWED)
+            self.assertEqual(publish.repo_files_of(repo), publish.CORE)
             publish.only_allowed(repo)
+
+    def test_the_moldability_template_ships_no_machinability_extras(self):
+        # CamCraftLabs#222: the screenshots and the issue forms are the
+        # machinability template's; moldability is not asked for another
+        # plugin's files, and its repository holds only the core.
+        template = os.path.join(publish.ROOT, "release/solidcraft-moldability/repo")
+        shipped = {os.path.relpath(os.path.join(top, n), template).replace(os.sep, "/")
+                   for top, _, files in os.walk(template) for n in files}
+        self.assertFalse(shipped & publish.EXTRA)
 
 
 if __name__ == "__main__":
