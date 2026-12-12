@@ -91,6 +91,9 @@ predicate = "claims"
 page = 62
 claims = [
   { subject = "cutter-comp", qualifier = "comp-c", predicate = "conflicts_with", object = "changing G17/G18/G19 plane while compensation is active", page = 62 },
+  { subject = "G17", predicate = "in_modal_group", object = "02", page = 16 },
+  { subject = "G18", predicate = "in_modal_group", object = "02", page = 16 },
+  { subject = "G19", predicate = "in_modal_group", object = "02", page = 16 },
 ]
 check = { kind = "forbidden_while", codes = ["G17", "G18", "G19"], state = "cutter_comp" }
 impact = "will_fail"
@@ -107,6 +110,8 @@ predicate = "claims"
 page = 197
 claims = [
   { subject = "canned-cycle", predicate = "conflicts_with", object = "G28 or G29 while active", page = 197 },
+  { subject = "G28", predicate = "in_modal_group", object = "00", page = 16 },
+  { subject = "G29", predicate = "in_modal_group", object = "00", page = 16 },
 ]
 check = { kind = "forbidden_while", codes = ["G28", "G29"], state = "canned_cycle" }
 impact = "will_fail"

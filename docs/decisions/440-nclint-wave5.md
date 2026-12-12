@@ -25,14 +25,15 @@
 - The Mazak mill refuses G40 with another G code in its block (`G40 G01 X2.`): the claim says G40 is written alone without other G codes. A post that cancels compensation on the departure move gets an error on this control. G05 and G07.1 are refused with other G codes for the same reason.
 - Mazak S, T, M, N and D words (mill) and N, S and M words (lathe) must be whole numbers: the claims say a decimal point is not valid on these addresses and its fraction is dropped. `S1200.` and `T12.5` are errors.
 - `conflicts_with` claims become state or same-block checks, as in waves 2 and 4: a code that conflicts with compensation, a canned cycle, inverse time feed or an arc mode is refused in that state (`forbidden_while`), and two codes that conflict must not share a block (`same_group`). A "must be in a block of its own" claim becomes `only_g_code`.
-- MASSO compensation works in G17 only, so both orders are refused: G18 or G19 while compensation is on (`MASSO-G3-07`), and G41 or G42 while the plane is not G17 (`MASSO-G3-10`). The second order needs one new state of `forbidden_while`, `non_xy_plane`, in both engines: the plane written in the block, or else the modal plane.
+- Every code that such a check acts on has a claim of its own in the spec, as `tests/generated.rs` asks for each set. Two codes have none in the data and are left out, although the text of a conflict claim covers them: G32 in inverse time feed on the Mazak mill (`MAZAK-EIA-ISO-05`) and G81 under nose radius compensation on the Mazak lathe (`MAZAK-EIA-ISO-LATHE-06`).
+- MASSO compensation works in G17 only, so both orders are refused, one rule each, as in the UCCNC set of wave 8: G18 or G19 while compensation is on or in its block (`MASSO-G3-07`), and G41 or G42 while an earlier G18 or G19 is active (`MASSO-G3-10`, state `not_xy_plane`).
 - The MASSO G93 claim (F on every G01, G02 and G03 block) becomes a `requires_word` check on feed moves while inverse time is on, not a check on the G93 block, so a G93 block without F is not flagged.
-- The fold-in crate gets the seven JSON copies and its built-in list one line per control. As in waves 2 and 4, the built-in array of the fold-in crate becomes a slice and the parity test asks for at least 11 sets, so the waves add their own lines without a count to change.
+- The fold-in crate gets the seven JSON copies and its built-in list one line per control. As in waves 2 and 4, the built-in array of the fold-in crate becomes a slice and the parity test asks for a least number of sets, so the waves add their own lines without a count to change.
 - Each set has a test in `crates/nc-lint/tests/wave5.rs`: the committed file is what the generator writes, each rule fires on its faulty program and not on its clean one, there is no drift, the rule counts are pinned, every code that a `claims` rule checks is named by a claim, and a sample program of each control (one good line, one bad line; the TNC7 sample has the program frame around them) gives exactly the expected finding.
 
 **Why.**
 
-- The generator, drift test and clean/fault programs are the same proof that CamCraftLabs#125 and waves 2 and 4 use; this wave adds specs and one check state (`non_xy_plane`).
+- The generator, drift test and clean/fault programs are the same proof that CamCraftLabs#125 and waves 2 and 4 use; this wave adds specs only.
 - Same-block and G-code-only checks never fire on a block that the claim allows, so they cannot refuse a good program for a reason the facts do not give.
 - A set for a program form that nc-lint cannot read, or with one or two checks, would give few findings and look like a clean bill; skipping it is honest.
 

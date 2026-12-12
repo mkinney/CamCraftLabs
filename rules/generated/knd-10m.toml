@@ -126,10 +126,13 @@ id = "KND-10M-06"
 kind = "forbidden_while"
 codes = ["G17", "G18", "G19"]
 state = "cutter_comp"
-fact = "Check of the spec, from verified ncfacts claims (knd-10m p.62): cutter-comp conflicts_with: changing G17/G18/G19 plane while compensation is active."
+fact = "Check of the spec, from verified ncfacts claims (knd-10m p.62): cutter-comp conflicts_with: changing G17/G18/G19 plane while compensation is active; G17 in_modal_group: 02; G18 in_modal_group: 02; G19 in_modal_group: 02."
 source = { doc = "KND-10M-C06B-T00N-0004", page = 62 }
 from_facts = [
   { subject = "cutter-comp", qualifier = "comp-c", predicate = "conflicts_with", object = "changing G17/G18/G19 plane while compensation is active", page = 62 },
+  { subject = "G17", predicate = "in_modal_group", object = "02", page = 16 },
+  { subject = "G18", predicate = "in_modal_group", object = "02", page = 16 },
+  { subject = "G19", predicate = "in_modal_group", object = "02", page = 16 },
 ]
 impact = "will_fail"
 why = "The plane of cutter compensation must not change while G41 or G42 is on. The control alarms or offsets the path in the wrong plane."
@@ -140,10 +143,12 @@ id = "KND-10M-07"
 kind = "forbidden_while"
 codes = ["G28", "G29"]
 state = "canned_cycle"
-fact = "Check of the spec, from verified ncfacts claims (knd-10m p.197): canned-cycle conflicts_with: G28 or G29 while active."
+fact = "Check of the spec, from verified ncfacts claims (knd-10m p.197): canned-cycle conflicts_with: G28 or G29 while active; G28 in_modal_group: 00; G29 in_modal_group: 00."
 source = { doc = "KND-10M-C06B-T00N-0004", page = 197 }
 from_facts = [
   { subject = "canned-cycle", predicate = "conflicts_with", object = "G28 or G29 while active", page = 197 },
+  { subject = "G28", predicate = "in_modal_group", object = "00", page = 16 },
+  { subject = "G29", predicate = "in_modal_group", object = "00", page = 16 },
 ]
 impact = "will_fail"
 why = "A reference point return (G28, G29) is not allowed while a drilling cycle is active. The control alarms, or the return runs as a hole of the cycle."

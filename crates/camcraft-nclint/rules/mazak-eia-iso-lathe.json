@@ -188,7 +188,6 @@
         "G74",
         "G75",
         "G76",
-        "G81",
         "G83",
         "G84",
         "G85",
@@ -196,7 +195,7 @@
         "G88",
         "G89"
       ],
-      "fact": "Check of the spec, from verified ncfacts claims (mazak-eia-iso-lathe p.143): tool-nose-radius-comp conflicts_with: plane change (G17/G18/G19), G31, G74-G76, G81-G89; G30.1 conflicts_with: active tool offset and tool nose radius compensation; G75 in_modal_group: 09; G83 in_modal_group: 09; G84 in_modal_group: 09; G85 in_modal_group: 09; G87 in_modal_group: 09; G88 in_modal_group: 09.",
+      "fact": "Check of the spec, from verified ncfacts claims (mazak-eia-iso-lathe p.143): tool-nose-radius-comp conflicts_with: plane change (G17/G18/G19), G31, G74-G76, G81-G89; G30.1 conflicts_with: active tool offset and tool nose radius compensation; G17 in_modal_group: 02; G18 in_modal_group: 02; G19 in_modal_group: 02; G31 in_modal_group: 00; G74 in_modal_group: 09; G75 in_modal_group: 09; G76 in_modal_group: 09; G83 in_modal_group: 09; G84 in_modal_group: 09; G85 in_modal_group: 09; G87 in_modal_group: 09; G88 in_modal_group: 09; G89 in_modal_group: 09.",
       "id": "MAZAK-EIA-ISO-LATHE-06",
       "impact": "will_fail",
       "kind": "forbidden_while",
@@ -211,7 +210,7 @@
           "trade_off": "A lead-out move is needed before the block."
         }
       ],
-      "why": "A plane change, a skip move (G31), a reference point return (G30.1), a grooving or threading cycle (G74 to G76) or a drilling cycle (G81 to G89) is not allowed while tool nose radius compensation G41/G42 is on. The control alarms, or the cycle runs on an offset path."
+      "why": "A plane change, a skip move (G31), a reference point return (G30.1), a grooving or threading cycle (G74 to G76) or a drilling cycle (G83 to G89) is not allowed while tool nose radius compensation G41/G42 is on. The control alarms, or the cycle runs on an offset path."
     },
     {
       "fact": "Check of the spec, from verified ncfacts claims (mazak-eia-iso-lathe p.198): hole-machining-cycle conflicts_with: group 01 G-code in same block; G00 in_modal_group: 01; G01 in_modal_group: 01; G02 in_modal_group: 01; G03 in_modal_group: 01; G83 in_modal_group: 09; G84 in_modal_group: 09; G85 in_modal_group: 09; G87 in_modal_group: 09; G88 in_modal_group: 09; G89 in_modal_group: 09.",

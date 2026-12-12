@@ -154,7 +154,7 @@
       "any_of": [
         "F"
       ],
-      "fact": "Check of the spec, from verified ncfacts claims (masso-g3 p.764): G93 requires_word: F on every G01, G02, and G03 block.",
+      "fact": "Check of the spec, from verified ncfacts claims (masso-g3 p.764): G93 requires_word: F on every G01, G02, and G03 block; G01 in_modal_group: 1; G02 in_modal_group: 1; G03 in_modal_group: 1.",
       "id": "MASSO-G3-06",
       "impact": "will_fail",
       "kind": "requires_word",
@@ -187,10 +187,11 @@
         "G18",
         "G19"
       ],
-      "fact": "Check of the spec, from verified ncfacts claims (masso-g3 p.733): G41 conflicts_with: G18/G19 planes, Z/A/B moves, non-cutting commands; G42 conflicts_with: G18/G19 planes, Z/A/B moves, non-cutting commands.",
+      "fact": "Check of the spec, from verified ncfacts claims (masso-g3 p.733): G41 conflicts_with: G18/G19 planes, Z/A/B moves, non-cutting commands; G42 conflicts_with: G18/G19 planes, Z/A/B moves, non-cutting commands; G18 in_modal_group: 2; G19 in_modal_group: 2.",
       "id": "MASSO-G3-07",
       "impact": "will_fail",
       "kind": "forbidden_while",
+      "same_block": true,
       "source": {
         "doc": "MASSO-Docs",
         "page": 733
@@ -256,7 +257,7 @@
         "doc": "MASSO-Docs",
         "page": 733
       },
-      "state": "non_xy_plane",
+      "state": "not_xy_plane",
       "suggest": [
         {
           "fix": "Select G17 before G41 or G42.",

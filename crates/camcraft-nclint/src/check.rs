@@ -3,7 +3,9 @@
 
 use crate::advice::Advice;
 use crate::rules::{Check, Rule, RuleSet, Scope, Severity, State, When, codes};
-use crate::state::{Modal, MoveKind, block_motion, is_cycle, letter_index, moves_axis};
+use crate::state::{
+    Modal, MoveKind, block_motion, is_cycle, letter_index, moves_axis, own_axis_words,
+};
 use crate::token::{Block, Code, Dialect, FormatIssue, tokenize_with};
 
 /// One finding.
@@ -172,7 +174,7 @@ fn state_name(s: State) -> &'static str {
         State::CutterComp => "cutter compensation is active",
         State::ArcMotion => "in arc mode (G02/G03)",
         State::InverseTime => "inverse time feed (G93) is active",
-        State::NonXyPlane => "a plane other than G17 (XY) is active",
+        State::NotXyPlane => "the active plane is G18 or G19",
     }
 }
 
@@ -193,7 +195,9 @@ fn forbidden_now(
         State::InverseTime => {
             modal.inverse_time && !block.has_code(('G', 940)) && !block.has_code(('G', 950))
         }
-        State::NonXyPlane => modal.effective_plane(block) != 170,
+        State::NotXyPlane => {
+            modal.plane != 170 && ![170, 180, 190].iter().any(|&n| block.has_code(('G', n)))
+        }
     };
     if before {
         return list
@@ -219,7 +223,7 @@ fn state_setters(state: State) -> &'static [Code] {
     match state {
         State::CutterComp => &[('G', 410), ('G', 420), ('G', 411), ('G', 421)],
         State::InverseTime => &[('G', 930)],
-        State::CannedCycle | State::ArcMotion | State::NonXyPlane => &[],
+        State::CannedCycle | State::ArcMotion | State::NotXyPlane => &[],
     }
 }
 
@@ -230,7 +234,7 @@ fn state_after(modal: &Modal, s: State) -> bool {
         State::CutterComp => modal.comp,
         State::ArcMotion => matches!(modal.motion, Some(('G', 20 | 30))),
         State::InverseTime => modal.inverse_time,
-        State::NonXyPlane => modal.plane != 170,
+        State::NotXyPlane => modal.plane != 170,
     }
 }
 
@@ -240,7 +244,7 @@ fn triggered(block: &Block, modal: &Modal, triggers: &[Code], when: When) -> Opt
         When::InBlock => triggers.iter().copied().find(|c| block.has_code(*c)),
         When::Motion => {
             let m = modal.motion?;
-            (triggers.contains(&m) && moves_axis(block)).then_some(m)
+            (triggers.contains(&m) && moves_axis(block) && !own_axis_words(block)).then_some(m)
         }
     }
 }

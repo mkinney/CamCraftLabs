@@ -115,10 +115,13 @@ any_of = ["F"]
 state = "inverse_time"
 triggers = ["G01", "G02", "G03"]
 when = "motion"
-fact = "Check of the spec, from verified ncfacts claims (masso-g3 p.764): G93 requires_word: F on every G01, G02, and G03 block."
+fact = "Check of the spec, from verified ncfacts claims (masso-g3 p.764): G93 requires_word: F on every G01, G02, and G03 block; G01 in_modal_group: 1; G02 in_modal_group: 1; G03 in_modal_group: 1."
 source = { doc = "MASSO-Docs", page = 764 }
 from_facts = [
   { subject = "G93", predicate = "requires_word", object = "F on every G01, G02, and G03 block", page = 764 },
+  { subject = "G01", predicate = "in_modal_group", object = "1", page = 695 },
+  { subject = "G02", predicate = "in_modal_group", object = "1", page = 697 },
+  { subject = "G03", predicate = "in_modal_group", object = "1", page = 700 },
 ]
 impact = "will_fail"
 why = "In inverse time feed (G93) the F word is the time of each move, so every G01, G02 and G03 move needs its own F. A move without F alarms or runs at a time left from another move."
@@ -128,12 +131,15 @@ suggest = [{ fix = "Write an F word in every feed move while G93 is on.", trade_
 id = "MASSO-G3-07"
 kind = "forbidden_while"
 codes = ["G18", "G19"]
+same_block = true
 state = "cutter_comp"
-fact = "Check of the spec, from verified ncfacts claims (masso-g3 p.733): G41 conflicts_with: G18/G19 planes, Z/A/B moves, non-cutting commands; G42 conflicts_with: G18/G19 planes, Z/A/B moves, non-cutting commands."
+fact = "Check of the spec, from verified ncfacts claims (masso-g3 p.733): G41 conflicts_with: G18/G19 planes, Z/A/B moves, non-cutting commands; G42 conflicts_with: G18/G19 planes, Z/A/B moves, non-cutting commands; G18 in_modal_group: 2; G19 in_modal_group: 2."
 source = { doc = "MASSO-Docs", page = 733 }
 from_facts = [
   { subject = "G41", predicate = "conflicts_with", object = "G18/G19 planes, Z/A/B moves, non-cutting commands", page = 733 },
   { subject = "G42", predicate = "conflicts_with", object = "G18/G19 planes, Z/A/B moves, non-cutting commands", page = 738 },
+  { subject = "G18", predicate = "in_modal_group", object = "2", page = 707 },
+  { subject = "G19", predicate = "in_modal_group", object = "2", page = 708 },
 ]
 impact = "will_fail"
 why = "Cutter compensation works in the XY plane (G17) only. Selecting G18 or G19 while G41 or G42 is on is not allowed; the control alarms or offsets the path in the wrong plane."
@@ -174,7 +180,7 @@ suggest = [{ fix = "Use a tool number from 1 to 118.", trade_off = "The tool mus
 id = "MASSO-G3-10"
 kind = "forbidden_while"
 codes = ["G41", "G42"]
-state = "non_xy_plane"
+state = "not_xy_plane"
 fact = "Check of the spec, from verified ncfacts claims (masso-g3 p.733): G41 conflicts_with: G18/G19 planes, Z/A/B moves, non-cutting commands; G42 conflicts_with: G18/G19 planes, Z/A/B moves, non-cutting commands."
 source = { doc = "MASSO-Docs", page = 733 }
 from_facts = [

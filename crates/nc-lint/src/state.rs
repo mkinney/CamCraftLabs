@@ -110,6 +110,20 @@ pub fn moves_axis(block: &Block) -> bool {
     AXES.iter().any(|&a| block.has(a))
 }
 
+/// The axis words belong to a code of the block that is not the modal motion: a
+/// dwell, an offset, a scale, a macro call, a reference return or a probing move.
+/// G53 is not one of them: `G53 X1` is a move of the active motion mode.
+pub fn own_axis_words(block: &Block) -> bool {
+    const SCALE: i64 = 510;
+    block_motion(block).is_none()
+        && block.codes(G).any(|(_, n)| {
+            n == SCALE
+                || NO_MOVE.contains(&n)
+                || PROBE.contains(&n)
+                || (LOSE_NAMED.contains(&n) && n != 530)
+        })
+}
+
 /// The motion or cycle code written in the block, if any (`G80` gives `Some(None)`).
 pub fn block_motion(block: &Block) -> Option<Option<Code>> {
     let mut out = None;
@@ -132,16 +146,6 @@ impl Modal {
     /// The motion mode that applies to this block (written in it, or modal).
     pub fn effective_motion(&self, block: &Block) -> Option<Code> {
         block_motion(block).unwrap_or(self.motion)
-    }
-
-    /// The plane code times ten that applies to this block (written in it, or modal).
-    pub fn effective_plane(&self, block: &Block) -> i64 {
-        block
-            .codes(G)
-            .map(|c| c.1)
-            .filter(|n| matches!(n, 170 | 180 | 190))
-            .last()
-            .unwrap_or(self.plane)
     }
 
     /// The block has a code that stops it from being a normal move.

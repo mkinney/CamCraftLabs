@@ -81,10 +81,12 @@ page = 111
 claims = [
   { subject = "G93", predicate = "conflicts_with", object = "G31", page = 111 },
   { subject = "G93", predicate = "conflicts_with", object = "G32, G33", page = 111 },
+  { subject = "G31", predicate = "in_modal_group", object = "00", page = 32 },
+  { subject = "G33", predicate = "in_modal_group", object = "01", page = 32 },
 ]
-check = { kind = "forbidden_while", codes = ["G31", "G32", "G33"], state = "inverse_time" }
+check = { kind = "forbidden_while", codes = ["G31", "G33"], state = "inverse_time" }
 impact = "will_fail"
-why = "A skip (probing) move G31 or a threading move G32 or G33 is not allowed in inverse time feed (G93). The control alarms, or the move runs at a feed that has no meaning for it."
+why = "A skip (probing) move G31 or a threading move G33 is not allowed in inverse time feed (G93). The control alarms, or the move runs at a feed that has no meaning for it."
 suggest = [
   { fix = "Switch to feed per minute (G94) or per revolution (G95) before the block.", trade_off = "The feed of the move must be given again in the new mode." },
 ]

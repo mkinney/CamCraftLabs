@@ -187,10 +187,9 @@
     {
       "codes": [
         "G31",
-        "G32",
         "G33"
       ],
-      "fact": "Check of the spec, from verified ncfacts claims (mazak-eia-iso p.111): G93 conflicts_with: G31; G93 conflicts_with: G32, G33.",
+      "fact": "Check of the spec, from verified ncfacts claims (mazak-eia-iso p.111): G93 conflicts_with: G31; G93 conflicts_with: G32, G33; G31 in_modal_group: 00; G33 in_modal_group: 01.",
       "id": "MAZAK-EIA-ISO-05",
       "impact": "will_fail",
       "kind": "forbidden_while",
@@ -205,7 +204,7 @@
           "trade_off": "The feed of the move must be given again in the new mode."
         }
       ],
-      "why": "A skip (probing) move G31 or a threading move G32 or G33 is not allowed in inverse time feed (G93). The control alarms, or the move runs at a feed that has no meaning for it."
+      "why": "A skip (probing) move G31 or a threading move G33 is not allowed in inverse time feed (G93). The control alarms, or the move runs at a feed that has no meaning for it."
     },
     {
       "codes": [

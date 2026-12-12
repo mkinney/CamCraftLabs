@@ -31,10 +31,17 @@ sets!(
     "masso-g3",
     "mazak-eia-iso",
     "mazak-eia-iso-lathe",
+    "sinumerik-808d-mill",
+    "sinumerik-808d-turn",
     "sinumerik-810m",
+    "sinumerik-828d-mill",
     "sinumerik-840d",
+    "sinumerik-one",
+    "sodick-edm",
     "tinyg",
     "tormach-pathpilot",
+    "uccnc",
+    "winpcnc",
 );
 
 #[cfg(test)]

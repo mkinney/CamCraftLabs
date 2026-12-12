@@ -158,7 +158,7 @@
         "G18",
         "G19"
       ],
-      "fact": "Check of the spec, from verified ncfacts claims (knd-10m p.62): cutter-comp conflicts_with: changing G17/G18/G19 plane while compensation is active.",
+      "fact": "Check of the spec, from verified ncfacts claims (knd-10m p.62): cutter-comp conflicts_with: changing G17/G18/G19 plane while compensation is active; G17 in_modal_group: 02; G18 in_modal_group: 02; G19 in_modal_group: 02.",
       "id": "KND-10M-06",
       "impact": "will_fail",
       "kind": "forbidden_while",
@@ -180,7 +180,7 @@
         "G28",
         "G29"
       ],
-      "fact": "Check of the spec, from verified ncfacts claims (knd-10m p.197): canned-cycle conflicts_with: G28 or G29 while active.",
+      "fact": "Check of the spec, from verified ncfacts claims (knd-10m p.197): canned-cycle conflicts_with: G28 or G29 while active; G28 in_modal_group: 00; G29 in_modal_group: 00.",
       "id": "KND-10M-07",
       "impact": "will_fail",
       "kind": "forbidden_while",

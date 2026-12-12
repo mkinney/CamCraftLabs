@@ -88,6 +88,9 @@ predicate = "claims"
 page = 764
 claims = [
   { subject = "G93", predicate = "requires_word", object = "F on every G01, G02, and G03 block", page = 764 },
+  { subject = "G01", predicate = "in_modal_group", object = "1", page = 695 },
+  { subject = "G02", predicate = "in_modal_group", object = "1", page = 697 },
+  { subject = "G03", predicate = "in_modal_group", object = "1", page = 700 },
 ]
 check = { kind = "requires_word", triggers = ["G01", "G02", "G03"], when = "motion", any_of = ["F"], state = "inverse_time" }
 impact = "will_fail"
@@ -106,8 +109,10 @@ page = 733
 claims = [
   { subject = "G41", predicate = "conflicts_with", object = "G18/G19 planes, Z/A/B moves, non-cutting commands", page = 733 },
   { subject = "G42", predicate = "conflicts_with", object = "G18/G19 planes, Z/A/B moves, non-cutting commands", page = 738 },
+  { subject = "G18", predicate = "in_modal_group", object = "2", page = 707 },
+  { subject = "G19", predicate = "in_modal_group", object = "2", page = 708 },
 ]
-check = { kind = "forbidden_while", codes = ["G18", "G19"], state = "cutter_comp" }
+check = { kind = "forbidden_while", codes = ["G18", "G19"], state = "cutter_comp", same_block = true }
 impact = "will_fail"
 why = "Cutter compensation works in the XY plane (G17) only. Selecting G18 or G19 while G41 or G42 is on is not allowed; the control alarms or offsets the path in the wrong plane."
 suggest = [
@@ -156,7 +161,7 @@ claims = [
   { subject = "G41", predicate = "conflicts_with", object = "G18/G19 planes, Z/A/B moves, non-cutting commands", page = 733 },
   { subject = "G42", predicate = "conflicts_with", object = "G18/G19 planes, Z/A/B moves, non-cutting commands", page = 738 },
 ]
-check = { kind = "forbidden_while", codes = ["G41", "G42"], state = "non_xy_plane" }
+check = { kind = "forbidden_while", codes = ["G41", "G42"], state = "not_xy_plane" }
 impact = "will_fail"
 why = "Cutter compensation works in the XY plane (G17) only. Turning on G41 or G42 while G18 or G19 is the active plane is not allowed; the control alarms or offsets the path in the wrong plane."
 suggest = [

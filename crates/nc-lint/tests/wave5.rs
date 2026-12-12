@@ -177,8 +177,8 @@ fn masso_refuses_compensation_outside_the_xy_plane_in_either_order() {
     for (program, want) in [
         ("G18\nG41\nG01 X1. F100.\n", vec![(2, "MASSO-G3-10")]),
         ("G19\nG00 X0.\nG42\n", vec![(3, "MASSO-G3-10")]),
-        ("G18 G41\n", vec![(1, "MASSO-G3-10")]),
-        ("G41 G18\n", vec![(1, "MASSO-G3-10")]),
+        ("G18 G41\n", vec![(1, "MASSO-G3-07")]),
+        ("G41 G18\n", vec![(1, "MASSO-G3-07")]),
         ("G41\nG18\nG01 X1. F100.\n", vec![(2, "MASSO-G3-07")]),
         ("G42\nG19\n", vec![(2, "MASSO-G3-07")]),
         // G17 is active when compensation turns on: by default, or selected again.
