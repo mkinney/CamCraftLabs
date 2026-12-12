@@ -339,7 +339,8 @@ class IndexTests(unittest.TestCase):
 
         reg = tomllib.loads((HERE / "tools.toml").read_text(encoding="utf-8"))
         self.assertEqual(
-            [t["id"] for t in reg["tool"] if t.get("web")], ["nclint-web", "formulas-web", "machinability", "support"]
+            [t["id"] for t in reg["tool"] if t.get("web")],
+            ["nclint-web", "formulas-web", "machinability", "moldability", "support"],
         )
         self.assertTrue(all(t["group"] in dict(bs.GROUPS) for t in reg["tool"]))
 

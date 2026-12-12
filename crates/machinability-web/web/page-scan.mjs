@@ -6,8 +6,12 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-// The page makes no request except to its own files. dir: the build folder.
-export async function checkNoRequests(dir) {
+// The scripts of the machinability page.
+const SCRIPTS = ["app.js", "directions.js", "drop.js", "glue.js", "view.js", "viewbar.js", "gestures.js", "fullscreen.js", "camera.js", "edges.js", "palette.js", "findings.js", "fixcard.js", "fixtext.js", "list.js", "scoretable.js", "theme.js", "files.js", "file-name.js", "clean.js"];
+
+// The page makes no request except to its own files. dir: the build folder; scripts: the page's
+// script files (the moldability page gives its own, CamCraftLabs#428).
+export async function checkNoRequests(dir, scripts = SCRIPTS) {
   const html = await readFile(join(dir, "index.html"), "utf8");
   // The real policy is the content of the CSP meta tag (not a comment), and it is exactly this.
   const stripped = html.replace(/<!--[\s\S]*?-->/g, "");
@@ -24,7 +28,7 @@ export async function checkNoRequests(dir) {
   // The page's scripts: no network call except fetch of a plain relative file, no URL in a
   // variable, no image or beacon, no dynamic code. The one image source is svgUrl(), a data: URL
   // of a picture that the analysis drew (CamCraftLabs#269).
-  for (const name of ["app.js", "directions.js", "glue.js", "view.js", "viewbar.js", "gestures.js", "fullscreen.js","camera.js", "edges.js", "palette.js", "findings.js", "fixcard.js", "fixtext.js", "list.js", "scoretable.js", "theme.js", "files.js", "file-name.js", "clean.js"]) {
+  for (const name of scripts) {
     const js = await readFile(join(dir, name), "utf8");
     assert.doesNotMatch(
       js,

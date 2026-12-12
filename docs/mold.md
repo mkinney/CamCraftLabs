@@ -30,6 +30,24 @@ Exit code 2 means an error (a file that cannot be read, a bad option). Findings 
 
 Inside SolidCraft the same check runs as the **Moldability** plugin (CamCraftLabs#371): [moldability-plugin.md](moldability-plugin.md).
 
+## In the browser
+
+https://labs.craftydevs.org/moldability/ runs the part checks on a STEP or STL file in the browser (CamCraftLabs#428; [decision](decisions/428-moldability-web.md)). Nothing is uploaded. `crates/moldability-web` is the WebAssembly module and the page; the 3D view, the finding cards and the style are the machinability page's files, copied by `build.sh`.
+
+```sh
+sh crates/moldability-web/build.sh target/moldability-web
+cargo build -p mold --release
+node crates/moldability-web/web/test.mjs target/moldability-web target/release/mold   # every case, against the command-line tool
+node crates/moldability-web/web/smoke.mjs target/moldability-web                      # in headless Chrome
+```
+
+- The settings are those of `mold check`: process, material, pull, parting plane height and one texture depth for every face.
+- **STL** holds triangles only. The reader joins equal corners, refuses a mesh that is not closed, joins flat neighbours into one face, and finds cylinders in strips of at least 3 flats with steps of at most 35 degrees. A cone, a ball or a freeform wall stays as it is: draft, undercuts and walls are measured on it, but it is not found as a boss or an inside radius. The file names no unit: millimetres, or inches when chosen.
+- A SolidCraft design is not read: the page points to the plugin.
+- No mold is planned: that needs a machine (`mold make`).
+
+`examples/` has a report for each case of `data/mold/expected.json`, made by `mold render --page` on every site build (`scripts/site/moldability_examples.py`).
+
 ## Rules
 
 The rules, their texts, sources and limits are in `data/mold/rules.json`, the rule table of CamCraftLabs#231 (its pages re-checked from the books there). The ten rules below carry a `limits` map that the part check reads by name; the other rules of the table are not checked on a part yet. A test reads every limit key from the code, so no limit in the table is unused. The plastics' wall range and strip limit are the `wall` and `strip_undercut` values of the plastic rows of `data/mold/materials.json`.
@@ -158,15 +176,15 @@ A metal goes into silicone only when its pour and the top of its melting range a
 
 `mold render` (CamCraftLabs#237) draws the part with its findings marked, as `machinability render` does, and with `--page` writes one HTML page like machinability's:
 
-    mold render part.brep.json [--view iso|iso-back|top|bottom|front|back|left|right] [--pull ..] [--parting ..] [--material ..] [--texture ..]
-    mold render part.brep.json --page [--machine morgan-g100t|tormach|pim-150a] [--shrink PCT] [--pull ..] [--parting ..] [--material ..] [--texture ..] > part.html
+    mold render part.brep.json [--view iso|iso-back|top|bottom|front|back|left|right] [--pull ..] [--parting ..] [--process ..] [--material ..] [--texture ..]
+    mold render part.brep.json --page [--machine morgan-g100t|tormach|pim-150a] [--shrink PCT] [--pull ..] [--parting ..] [--process ..] [--material ..] [--texture ..] > part.html
 
 The page has, in order:
 
 - the check: pull, parting plane, material, nominal wall and the count of problems;
 - **the part**, from two corners, each finding a numbered dot (the number of its card) and its faces coloured by severity;
-- **the mold pieces**, with `--machine`: the plan of `mold make` for that machine, drawn open (the moving half, above the parting plane, lifted off the fixed half) and from the top, the block halves as edges so that the cuts inside show: the cavity (the part scaled by its shrinkage) in grey, the feed (sprue, nozzle seat, runner, cold-slug well, gate) orange, vents sky blue, ejector pin holes reddish purple and dowel holes bluish green; then a legend, a table of each piece with its rule and size, and the notes of `mold make`. Without `--machine` the page says that no mold is drawn and names the machines (there is no default machine);
-- **the findings**: one card per problem as on machinability's page (title, Where, Measured, Why it matters, the fixes with their trade-offs, the sources); with `--machine` the shot, clamp, flow and size findings of the mold are cards too.
+- **the mold pieces**, with `--machine`: the plan of `mold make` for that machine, drawn open (the moving half, above the parting plane, lifted off the fixed half) and from the top, the block halves as edges so that the cuts inside show: the cavity (the part scaled by its shrinkage) in grey, the feed (sprue, nozzle seat, runner, cold-slug well, gate) orange, vents sky blue, ejector pin holes reddish purple and dowel holes bluish green; then a legend, a table of each piece with its rule and size, and the notes of `mold make`. Without `--machine` the page says that no mold is drawn and names the machines (there is no default machine). With a casting `--process` the page checks the part only, and `--machine` is refused;
+- **the findings**: one card per problem as on machinability's page (title, a close-up of the marked faces and the sketch of the rule from `data/mold/pictures/`, Where, Measured, Why it matters, the fixes with their trade-offs, the sources); with `--machine` the shot, clamp, flow and size findings of the mold are cards too.
 
 The page has no script and makes no outside request: its content security policy is `default-src 'none'; style-src 'unsafe-inline'`, the only addresses in it are the source links that a reader follows by choice. Light or dark follows the reader's system setting. It names the part's file, not its folder.
 

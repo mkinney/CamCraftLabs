@@ -5,6 +5,7 @@
 
 import { nearAxes } from "./boxes.js";
 import { cleanItem } from "./clean.js";
+import { dropAnywhere } from "./drop.js";
 import { drawEnvelope } from "./envelope.js";
 import { showFileName } from "./file-name.js";
 import { notChecked } from "./files.js";
@@ -387,40 +388,7 @@ showRotary();
 // Type-to-search in the grouped material list (CamCraftLabs#289).
 createMaterialFind({ find: $("material-find"), select: $("material"), info: $("material-info") });
 
-// Drag and drop on the whole page (CamCraftLabs#260). The window takes every drag that carries
-// files, so a file dropped anywhere is checked and the browser does not open it. "dragenter" and
-// "dragleave" also fire for each child element under the pointer, so a count says when the drag
-// has left the page.
-const hasFiles = (e) => [...(e.dataTransfer?.types ?? [])].includes("Files");
-let depth = 0;
-function dragging(on) {
-  document.body.classList.toggle("dragging", on);
-  $("drop").classList.toggle("over", on);
-  if (!on) depth = 0;
-}
-window.addEventListener("dragenter", (e) => {
-  if (!hasFiles(e)) return;
-  e.preventDefault();
-  depth += 1;
-  dragging(true);
-});
-window.addEventListener("dragover", (e) => {
-  if (!hasFiles(e)) return;
-  e.preventDefault();
-  e.dataTransfer.dropEffect = "copy";
-  dragging(true);
-});
-window.addEventListener("dragleave", (e) => {
-  if (!hasFiles(e)) return;
-  depth -= 1;
-  if (depth <= 0) dragging(false);
-});
-window.addEventListener("drop", (e) => {
-  if (!hasFiles(e)) return;
-  e.preventDefault();
-  dragging(false);
-  useFile(e.dataTransfer.files[0], "Drop");
-});
+dropAnywhere($("drop"), (file) => useFile(file, "Drop"));
 
 // The example buttons: the T-slot test part, and the demo part of CamCraftLabs#267 (every kind of
 // finding in one part). Both are STEP files of the build (the page reads STEP only, #330); each

@@ -97,7 +97,6 @@ pub fn cards(brep: &Brep, a: &Analysis) -> Vec<Card> {
         .iter()
         .enumerate()
         .map(|(i, f)| {
-            let (t, rest) = title(f);
             let closeup = match a.groups.iter().find(|g| g.findings.contains(&i)) {
                 Some(g) if g.findings.first() == Some(&i) => {
                     closeup::of_places(&mesh, a, &g.findings, g.id + 1)
@@ -105,15 +104,21 @@ pub fn cards(brep: &Brep, a: &Analysis) -> Vec<Card> {
                 Some(_) => String::new(),
                 None => closeup::svg(&mesh, a, i),
             };
-            Card {
-                title: t.to_string(),
-                rest: rest.to_string(),
-                sources: sources(f),
-                closeup,
-                sketch: pictures::sketch(&f.rule_id).unwrap_or("").to_string(),
-            }
+            card(f, closeup, pictures::sketch(&f.rule_id).unwrap_or(""))
         })
         .collect()
+}
+
+/// The card of a finding with its two pictures (the mold check gives its own, CamCraftLabs#428).
+pub fn card(f: &Finding, closeup: String, sketch: &str) -> Card {
+    let (t, rest) = title(f);
+    Card {
+        title: t.to_string(),
+        rest: rest.to_string(),
+        sources: sources(f),
+        closeup,
+        sketch: sketch.to_string(),
+    }
 }
 
 /// The findings as Markdown cards: the summary line, then one card per problem, most serious

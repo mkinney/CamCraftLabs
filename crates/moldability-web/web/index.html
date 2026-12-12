@@ -1,0 +1,146 @@
+<!doctype html>
+<!-- The page of moldability web (CamCraftLabs#428): original design; the rules are our own, with their sources. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<title>moldability: can a part be molded or cast? Check a STEP or STL file in your browser</title>
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="mold.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<main>
+<header class="top">
+<h1>moldability</h1>
+<div id="theme" role="group" aria-label="Colour theme">
+<button type="button" value="auto" aria-pressed="true" title="Follow the system setting">Auto</button>
+<button type="button" value="light" aria-pressed="false">Light</button>
+<button type="button" value="dark" aria-pressed="false">Dark</button>
+</div>
+</header>
+<p class="lead">Drop a STEP or STL file of a part to see if it can be injection molded or gravity cast: draft, undercuts, walls, corners, ribs and bosses, each problem with its reason and fixes, and its faces marked in 3D.</p>
+<p class="examples">Not sure? See the <a href="examples/">example reports of the mold test parts</a>.</p>
+<p class="privacy"><strong>Your file stays on your computer.</strong> Everything runs in this page. Nothing is uploaded; no tracking, no cookies.</p>
+
+<section>
+<div id="drop" class="drop">
+<label for="file">Drop a file anywhere on this page, or choose one</label>
+<input id="file" type="file" accept=".step,.stp,.stl">
+<p id="file-name" class="file-name" aria-live="polite" hidden></p>
+<p id="drop-hint" class="sc-note">STEP is better than STL: it has the exact faces. For a SolidCraft design, use the <a href="#install">plugin</a>.</p>
+</div>
+<div class="settings">
+<label for="process">Process</label>
+<select id="process" disabled><option value="injection">Injection molding</option></select>
+<label for="material">Material</label>
+<select id="material" disabled><option value="pp">Polypropylene</option></select>
+<label for="pull">Pull direction (the way the moving half leaves the part)</label>
+<select id="pull">
+<option value="+z" selected>+Z, up (default)</option>
+<option value="-z">-Z, down</option>
+<option value="+y">+Y</option>
+<option value="-y">-Y</option>
+<option value="+x">+X</option>
+<option value="-x">-X</option>
+</select>
+<label for="parting">Parting plane height along the pull, in mm (optional)</label>
+<input id="parting" type="text" inputmode="decimal" placeholder="the lowest point of the part" aria-describedby="parting-help">
+<p id="parting-help" class="hint">One flat plane, square to the pull. Empty: the lowest point of the part, so the whole part sits in the moving half.</p>
+<label for="texture">Texture depth on every face, in mm (optional)</label>
+<input id="texture" type="text" inputmode="decimal" placeholder="for example 0.05">
+<label for="unit">Unit of an STL file (the file does not say)</label>
+<select id="unit">
+<option value="mm" selected>Millimetres (default)</option>
+<option value="inch">Inches</option>
+</select>
+</div>
+<div class="buttons">
+<button id="again" type="button" disabled>Check again with these settings</button>
+<button id="example" type="button" disabled>Load an example part (a box with an undercut)</button>
+<button id="example-boss" type="button" disabled>Load an example part (a thick boss)</button>
+</div>
+</section>
+
+<section aria-live="polite">
+<h2>Result</h2>
+<p id="status">Loading the checker...</p>
+<div id="summary" class="score" hidden>
+<p><span id="problems" class="value"></span></p>
+<p id="facts"></p>
+</div>
+</section>
+
+<div id="workspace" class="workspace" hidden>
+<section id="pane" class="pane">
+<div id="pane-top" class="pane-top">
+<h2>3D view</h2>
+<div id="legend" class="legend" role="toolbar" aria-label="Show the findings of a kind">
+<button id="all" type="button">All</button>
+<button id="clear" type="button" disabled>Clear</button>
+</div>
+<div id="stage" class="stage">
+<canvas id="view" aria-label="3D view of the part with its edges; marked faces are coloured by the worst shown finding on them"></canvas>
+<div id="viewbar" class="viewbar" role="toolbar" aria-label="3D view">
+<button type="button" data-toggle="edges" title="The edges of the part's faces">Edges</button>
+<span class="group" role="group" aria-label="Faces without a finding">
+<button type="button" data-others="solid" title="Other faces shaded grey">Solid</button>
+<button type="button" data-others="see-through" title="Other faces see-through">See-through</button>
+<button type="button" data-others="hidden" title="Other faces not drawn: the edges only (wireframe)">Hidden</button>
+</span>
+<button type="button" data-toggle="colours" title="The colours of the shown findings; the chosen finding stays yellow">Finding colours</button>
+<span class="group" role="group" aria-label="Standard views; click again or Shift-click for the back side">
+<button type="button" data-view="iso" title="Iso; again or Shift: from the back">Iso</button>
+<button type="button" data-view="top" title="Top; again or Shift: Bottom">Top</button>
+<button type="button" data-view="front" title="Front; again or Shift: Back">Front</button>
+<button type="button" data-view="right" title="Right; again or Shift: Left">Right</button>
+</span>
+<button type="button" data-fit title="The whole part in the view">Fit all</button>
+<button type="button" id="full-screen" title="The 3D view on the whole screen; Esc leaves">Full screen</button>
+</div>
+</div>
+</div>
+<ul id="view-key" class="hint view-key" aria-label="Key to the 3D view">
+<li data-findings><span class="sw selected"></span>Faces of the chosen finding. Choosing a finding turns the view to it and zooms in; Fit all goes back.</li>
+<li data-findings>A kind that is switched off hides its findings and their colours.</li>
+<li>Drag to turn, wheel or pinch to zoom, double-click to reset. Full screen: Esc or the button leaves.</li>
+</ul>
+</section>
+
+<section id="list" class="list">
+<h2>Findings</h2>
+<p id="list-hint" class="hint">Choose a finding to see its faces in yellow; choose it again, or Clear, to drop the mark. The up and down keys move between findings. Each card has a close-up of this part and a sketch of the problem; its sources are under "Sources".</p>
+<ol id="findings" aria-label="Findings"></ol>
+</section>
+</div>
+
+<section id="install" class="install">
+<h2>Install in SolidCraft</h2>
+<p>The same checks run inside SolidCraft, on the open design: click a finding and SolidCraft selects its faces. The plugin is <a href="https://github.com/mkinney/solidcraft-moldability" rel="noopener noreferrer">mkinney/solidcraft-moldability</a>.</p>
+<ol>
+<li>In SolidCraft open <strong>Preferences &gt; Plugins</strong>.</li>
+<li>Choose <strong>Install from GitHub</strong> and paste <code>mkinney/solidcraft-moldability</code>.</li>
+<li>Review what the plugin asks for, give it an empty folder for its work files, and choose <strong>Install</strong>.</li>
+<li>The <strong>Moldability</strong> button is on the <strong>Inspect</strong> tab.</li>
+</ol>
+</section>
+
+<section id="notes">
+<h2>What runs in the browser</h2>
+<p>The part checks of the command-line tool <code>mold check</code> run here, with the same rules and limits. Injection molding: draft, extra draft under a texture, undercuts and undercuts that can be stripped off, the wall against the material's range, changes of wall, thick sections, inside corners, ribs and bosses. Gravity casting: draft for the length of draw, cored holes, the wall, corners and thick sections, with notes on shrinkage, machining stock, coating and a dry mold. The page does not plan a mold: runners, gates, vents, the shot and the clamp need a machine, and <code>mold make</code> does those.</p>
+<p>Not checked: side actions and stepped parting lines (the parting is one flat plane), rib spacing, and bosses that merge into a wall. Walls and draft are measured at points on the surface, so a very small face can be missed. <a href="https://github.com/mkinney/CamCraftLabs/blob/main/docs/mold.md" rel="noopener noreferrer">All limits</a></p>
+<p>STL: the file holds only triangles, so the page finds the flat and the round (cylinder) faces itself. The part must be one closed mesh; a mesh with holes is refused, not repaired. A coarse mesh makes a rounded wall look like flat strips, and cones, balls and freeform walls are checked for draft, undercuts and walls but not as bosses or inside radii. Use STEP when you have it. STEP: millimetre, inch and metre files of solids are read.</p>
+</section>
+
+<footer>
+<p><strong>Findings are advice, not a guarantee.</strong> A part with no findings can still be hard to mold, and a finding can be wrong for your shop. Ask your mold maker or foundry. The limits are rules of thumb; each one names its source.</p>
+<p><strong>Molten metal is dangerous.</strong> The casting checks look at the shape of the part only; they do not make a pour safe.</p>
+<p>Not affiliated with any CAD, CAM or design-for-manufacturing vendor.</p>
+<p><strong>Provenance.</strong> The rules are our own words from public handbooks and data sheets, each with its source. Nothing comes from the code, rules or output of other CAD, CAM or design-for-manufacturing software. The STEP reader is the open-source monstertruck-io crate (Apache License 2.0) and the triangulation is the spade crate (MIT or Apache License 2.0). The page is part of <a href="https://github.com/mkinney/CamCraftLabs" rel="noopener noreferrer">CamCraftLabs</a>, utilities for <a href="https://github.com/NeoTech/Camcraft" rel="noopener noreferrer">CamCraft</a>, under the Apache License 2.0.</p>
+</footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

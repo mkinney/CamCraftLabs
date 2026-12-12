@@ -110,8 +110,10 @@ The plugin runs in [SolidCraft](https://solidcraft.io/)
 This plugin is independent: it is not made, reviewed or endorsed by SolidCraft's makers, Tangency
 Labs.
 
-There is no web version of the mold checks yet; outside SolidCraft they run as the `mold check`
-command-line tool and MCP server of CamCraftLabs (`crates/mold`, guide in `docs/mold.md`).
+Outside SolidCraft the same checks run in the browser on a STEP or STL file, at
+[labs.craftydevs.org/moldability](https://labs.craftydevs.org/moldability/) (nothing is uploaded),
+and as the `mold check` command-line tool and MCP server of CamCraftLabs (`crates/mold`, guide in
+`docs/mold.md`).
 
 ## Releasing (maintainers)
 

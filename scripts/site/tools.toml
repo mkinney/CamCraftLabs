@@ -103,6 +103,15 @@ group = "review"
 web = true
 issues = [33, 97]
 
+# The mold checks in the browser (crates/moldability-web). Its own row, as nclint-web has its own
+# row next to nc-lint.
+[[tool]]
+id = "moldability"
+row = "moldability"
+group = "review"
+web = true
+issues = [232, 371, 428]
+
 [[tool]]
 id = "review-card"
 row = "review-card, review-tui"

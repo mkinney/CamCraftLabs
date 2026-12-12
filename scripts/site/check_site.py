@@ -10,13 +10,14 @@ evaluation banner and the same build commit (not "unknown"), and no text file ha
 e-mail address, a `user@host:` target or a host name other than github.com (in a URL or bare).
 A bare dotted name in a page or other text file is a host name unless its last label is a known file
 extension or it is exactly the file name of a CamCraft post or machine (`data/support/posts.toml`,
-`machines.toml`). A whole `.html` file is checked this way, inline <script>/<style> included. Only in
+`machines.toml`) or a SolidCraft command that a report prints (COMMANDS). A whole `.html` file is checked this way, inline <script>/<style> included. Only in
 `.js`, `.mjs` and `.css` files, where `object.member` is code, does a bare name count only when it ends
 in a real top-level domain (CODE_TLDS); URLs, e-mail addresses and `user@host:` targets are caught
 everywhere. The one exception: a URL in text whose host is the host of a source URL in the
-machinability data (SOURCE_HOSTS; the cited public pages that the example reports of CamCraftLabs#256
-show). Links (href, src) still go to github.com only, except an <a href> with rel="noopener" to an
-https URL on one of those hosts: the source links of the finding cards (CamCraftLabs#269).
+machinability or mold data (SOURCE_HOSTS; the cited public pages that the example reports of
+CamCraftLabs#256 and CamCraftLabs#428 show). Links (href, src) still go to github.com only, except
+an <a href> with rel="noopener" to an https URL on one of those hosts: the source links of the
+finding cards (CamCraftLabs#269).
 Exit 0 when all pass, 1 otherwise.
 """
 
@@ -46,7 +47,11 @@ FILE_EXT = {
     "nc", "ngc", "tap", "gcode", "css", "js", "mjs", "html", "htm", "json", "toml", "md", "txt", "wasm",
     "rs", "py", "sh", "yml", "yaml", "svg", "png", "ico", "csv", "map", "xml", "pdf", "zip", "lock",
     "sc", "solidcraft",  # SolidCraft designs, named by the machinability example reports (CamCraftLabs#256)
+    "step", "stp", "stl",  # CAD files, named by the mold example reports (CamCraftLabs#428)
 }
+# The SolidCraft command that the draft fix of the mold reports prints as a step (CamCraftLabs#428):
+# this exact name only.
+COMMANDS = {"solid.draft"}
 CODE_TLDS = {
     "com", "org", "net", "io", "dev", "edu", "gov", "info", "biz", "cloud", "xyz", "eu", "uk", "de", "se",
     "local", "lan", "internal", "localdomain", "corp", "arpa", "home", "lab", "co", "me", "app", "ai", "ch",
@@ -70,25 +75,27 @@ def known_files(data: Path = SUPPORT_DATA) -> set[str]:
 
 KNOWN_FILES = known_files()
 
-# The machinability report pages (CamCraftLabs#256) cite public web pages as sources of the rules, in
+# The machinability and mold report pages (CamCraftLabs#256, #428) cite public web pages as sources of the rules, in
 # text (never as a link). Those hosts, and only those, may appear in a URL in the text of a page.
 MACH_DATA = SUPPORT_DATA.parent / "machinability"
 MACH_SOURCE_FILES = ("rules.json", "materials.json", "threads.json")
+MOLD_DATA = SUPPORT_DATA.parent / "mold"
+MOLD_SOURCE_FILES = ("rules.json", "materials.json", "processes.json")
 
 
-def source_hosts(data: Path = MACH_DATA) -> set[str]:
-    """The hosts of the source URLs in the machinability data (public pages the rules cite)."""
+def source_hosts(data: Path = MACH_DATA, files: tuple[str, ...] = MACH_SOURCE_FILES) -> set[str]:
+    """The hosts of the source URLs in the files of one data folder (public pages the rules cite)."""
     hosts = set()
-    for f in MACH_SOURCE_FILES:
+    for f in files:
         path = data / f
         if path.is_file():
             hosts |= {h.lower() for h in URL.findall(path.read_text(encoding="utf-8"))}
     return hosts
 
 
-SOURCE_HOSTS = source_hosts()
+SOURCE_HOSTS = source_hosts() | source_hosts(MOLD_DATA, MOLD_SOURCE_FILES)
 
-# The finding cards of the machinability reports (CamCraftLabs#269) link each cited web source: an
+# The finding cards of the reports (CamCraftLabs#269) link each cited web source: an
 # <a> tag only (never src, a stylesheet or a script), https only, a host of SOURCE_HOSTS only, and
 # opened in a new tab with rel="noopener".
 ANCHOR = re.compile(r"<a\s[^>]*>", re.I)
@@ -97,7 +104,7 @@ REL_NOOPENER = re.compile(r"""\brel\s*=\s*["'][^"']*\bnoopener\b[^"']*["']""", r
 
 
 def source_anchor_links(text: str, hosts: set[str] | None = None) -> set[str]:
-    """The hrefs of a page's <a> tags that link a cited machinability source (see ANCHOR)."""
+    """The hrefs of a page's <a> tags that link a cited source (see ANCHOR)."""
     hosts = SOURCE_HOSTS if hosts is None else hosts
     out = set()
     for tag in ANCHOR.findall(text):
@@ -121,7 +128,7 @@ def bare_hosts(text: str, suffix: str) -> list[str]:
         if suffix in CODE_SUFFIXES:
             if last in CODE_TLDS:
                 found.append(name)
-        elif last not in FILE_EXT and low not in KNOWN_FILES:
+        elif last not in FILE_EXT and low not in KNOWN_FILES | COMMANDS:
             found.append(name)
     return found
 

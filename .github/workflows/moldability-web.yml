@@ -1,0 +1,61 @@
+# moldability web (CamCraftLabs#428): builds the static page (the mold checks as WebAssembly),
+# compares its findings with the CLI and data/mold/expected.json in Node, and smoke-tests it in
+# headless Chrome. The build is an artifact only; the site is deployed from ci.yml.
+name: moldability-web
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/moldability-web.yml"
+      - "Cargo.*"
+      - "crates/moldability-web/**"
+      - "crates/machinability-web/**"
+      - "crates/machinability/**"
+      - "crates/mold/**"
+      - "crates/nclint-web/web/smoke-server.mjs"
+      - "data/mold/**"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/moldability-web.yml"
+      - "Cargo.*"
+      - "crates/moldability-web/**"
+      - "crates/machinability-web/**"
+      - "crates/machinability/**"
+      - "crates/mold/**"
+      - "crates/nclint-web/web/smoke-server.mjs"
+      - "data/mold/**"
+permissions:
+  contents: read
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: cargo fmt -p moldability-web --check
+      - run: cargo clippy -p moldability-web --all-targets -- -D warnings
+      - run: cargo test -p moldability-web
+      - name: Build the page
+        run: sh crates/moldability-web/build.sh target/moldability-web
+      - name: Size of the module
+        run: ls -l target/moldability-web/*.wasm
+      - name: Build the CLI (the reference for the findings)
+        run: cargo build -p mold --release --locked
+      - name: Test the built page (every case of data/mold/expected.json, STL, the settings, the notices)
+        run: node crates/moldability-web/web/test.mjs target/moldability-web target/release/mold
+      - name: Every sketch label inside its picture, none overlapping
+        run: node crates/machinability-web/web/svg-labels.mjs data/mold/pictures
+      - name: Smoke test the page in headless Chrome
+        run: node crates/moldability-web/web/smoke.mjs target/moldability-web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moldability-web
+          path: target/moldability-web

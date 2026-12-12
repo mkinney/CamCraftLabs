@@ -1,0 +1,169 @@
+// Headless-browser smoke test of the built moldability page (CamCraftLabs#428). Opens the page in
+// Google Chrome or Chromium (headless, WebGL in software), runs the example parts and checks: the
+// findings of data/mold/expected.json, the 3D view drew the part without a WebGL error, each card
+// has its pictures, choosing a finding marks its faces, a dropped STEP, STL and design, the casting
+// process, and a clean console (no errors, no CSP violations). Also run on the site's deployed form,
+// with versioned links. The browser part and the drop are the machinability page's test files.
+// No npm packages: Node 22+.
+// Usage: node crates/moldability-web/web/smoke.mjs <build-dir> [--chrome <path>]
+
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { close, connect, findChrome, launch, sleep } from "../../machinability-web/web/chrome.mjs";
+import { DROP_IN_PAGE, LEAVE_IN_PAGE } from "../../machinability-web/web/smoke-drop.mjs";
+import { startServer } from "../../nclint-web/web/smoke-server.mjs";
+
+const DATA = resolve(dirname(fileURLToPath(import.meta.url)), "../../../data/mold");
+
+// A box of 10 x 10 x 10 as a text STL, for the STL drop.
+function boxStl() {
+  const c = (i) => [i & 1 ? 10 : 0, i & 2 ? 10 : 0, i & 4 ? 10 : 0].join(" ");
+  const quads = [[0, 2, 3, 1], [4, 5, 7, 6], [0, 1, 5, 4], [2, 6, 7, 3], [0, 4, 6, 2], [1, 3, 7, 5]];
+  const facets = quads.flatMap(([a, b, d, e]) => [[a, b, d], [a, d, e]]);
+  const text = facets.map((f) => `facet normal 0 0 0\nouter loop\n${f.map((i) => `vertex ${c(i)}`).join("\n")}\nendloop\nendfacet`);
+  return `solid box\n${text.join("\n")}\nendsolid box\n`;
+}
+
+// What the page shows. Run in the page.
+const SHOWN = `(() => {
+  const c = document.getElementById("view");
+  const cards = [...document.querySelectorAll("#findings > li.finding")];
+  const rules = {};
+  for (const li of cards) {
+    const r = li.querySelector(".rule").textContent;
+    rules[r] = (rules[r] ?? 0) + Number(li.dataset.places);
+  }
+  return {
+    status: document.getElementById("status").textContent,
+    rules, cards: cards.length,
+    pictures: cards.every((li) => li.querySelector("svg.closeup") && li.querySelector("svg.sketch")),
+    sources: cards.every((li) => li.querySelector("details.sources li")),
+    shown: !document.getElementById("workspace").hidden && c.clientWidth > 0,
+    facts: document.getElementById("facts").textContent,
+    file: document.getElementById("file-name").textContent,
+    triangles: Number(c.dataset.triangles), glError: Number(c.dataset.glError),
+  };
+})()`;
+
+async function main() {
+  const argv = process.argv.slice(2);
+  const at = argv.indexOf("--chrome");
+  const given = at >= 0 ? argv.splice(at, 2)[1] : (process.env.CHROME_PATH ?? null);
+  assert.ok(argv[0], "usage: node smoke.mjs <build-dir> [--chrome <path>]");
+  const expected = JSON.parse(await readFile(join(DATA, "expected.json"), "utf8")).parts;
+  const { server, url } = await startServer(resolve(argv[0]));
+  let browser = null;
+  let ws = null;
+  const errors = [];
+  const watchdog = setTimeout(() => (console.error("smoke test timed out"), process.exit(1)), 240_000);
+  try {
+    browser = await launch(findChrome(given));
+    const conn = await connect(browser);
+    ws = conn.ws;
+    const api = conn.api;
+    api.on((m) => {
+      if (m.method === "Runtime.exceptionThrown") errors.push(`uncaught: ${m.params.exceptionDetails.exception?.description}`);
+      if (m.method === "Runtime.consoleAPICalled" && m.params.type === "error") errors.push(`console.error: ${m.params.args.map((x) => x.value ?? x.description).join(" ")}`);
+      if (m.method === "Log.entryAdded" && m.params.entry.level === "error") errors.push(`${m.params.entry.source}: ${m.params.entry.text}`);
+    });
+    await api.send("Runtime.enable");
+    await api.send("Log.enable");
+    const evaluate = async (expression) => {
+      const r = await api.send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }).catch(() => null);
+      return r?.result?.value ?? null;
+    };
+    const until = async (test, what) => {
+      let s = "";
+      for (const deadline = Date.now() + 60_000; Date.now() < deadline; await sleep(100)) {
+        s = (await evaluate(`document.getElementById("status")?.textContent ?? ""`)) ?? "";
+        if (test(s)) return s;
+      }
+      throw new Error(`${what}: no result in 60 s (status: ${s})`);
+    };
+    const done = (name) => until((s) => (s.startsWith(`${name}: `) && s.includes("(checked in")) || s.startsWith("Cannot"), name);
+    // The part is shown with the findings of expected.json, drawn, each card with its pictures.
+    const expectPart = async (name, rules) => {
+      await done(name);
+      const r = await evaluate(SHOWN);
+      assert.deepEqual(r.rules, rules, `${name}: ${JSON.stringify(r)}`);
+      assert.ok(r.shown && r.triangles > 0 && r.pictures && r.sources, `${name}: ${JSON.stringify(r)}`);
+      assert.equal(r.glError, 0, `${name}: no WebGL error`);
+      assert.ok(r.file.includes(name), r.file);
+      return r;
+    };
+    const drop = async (name, bytes) => {
+      await evaluate(`document.getElementById("status").textContent = "waiting"`);
+      const r = await evaluate(`(${DROP_IN_PAGE})("body", ${JSON.stringify(name)}, ${JSON.stringify(Buffer.from(bytes).toString("base64"))})`);
+      assert.deepEqual(r, { enter: true, over: true, litWhileOver: true, dropTaken: true, litAfterDrop: false }, `drop of ${name}`);
+    };
+
+    await api.send("Page.navigate", { url });
+    const ready = await until((s) => s.startsWith("Ready") || s.startsWith("The checker did not load"), "loading");
+    assert.equal(ready, "Ready. Drop a STEP or STL file, or choose one.", "the checker loads and WebGL is on");
+
+    await evaluate(`document.getElementById("example").click()`);
+    const first = await expectPart("undercut.step", expected.undercut.rules);
+    const marked = await evaluate(`(() => { document.querySelector("#findings > li").click(); return Number(document.getElementById("view").dataset.selected); })()`);
+    assert.ok(marked > 0, "the first finding marks faces in the view");
+    await evaluate(`document.getElementById("example-boss").click()`);
+    await expectPart("boss.step", expected.boss.rules);
+
+    // Gravity casting: the list of metals follows the process, and "Check again" uses it.
+    const metal = await evaluate(`(() => {
+      const p = document.getElementById("process");
+      p.value = "gravity-permanent";
+      p.dispatchEvent(new Event("change"));
+      const m = document.getElementById("material");
+      m.value = "aluminium-a356";
+      document.getElementById("status").textContent = "waiting";
+      document.getElementById("again").click();
+      return [p.value, m.value];
+    })()`);
+    assert.deepEqual(metal, ["gravity-permanent", "aluminium-a356"]);
+    await expectPart("boss.step", expected["cast-boss"].rules);
+    const plastic = await evaluate(`(() => {
+      const p = document.getElementById("process");
+      p.value = "injection";
+      p.dispatchEvent(new Event("change"));
+      return document.getElementById("material").value;
+    })()`);
+    assert.equal(plastic, "pp", "the default plastic is back");
+
+    await drop("rib.step", await readFile(join(DATA, "parts/rib.step")));
+    await expectPart("rib.step", expected.rib.rules);
+    await drop("clean.step", await readFile(join(DATA, "parts/clean.step")));
+    await expectPart("clean.step", {});
+    assert.equal(await evaluate(`document.getElementById("problems").textContent`), "No findings");
+    await drop("box.stl", boxStl());
+    await done("box.stl");
+    const stl = await evaluate(SHOWN);
+    assert.match(stl.facts, /Part size 10\.0 x 10\.0 x 10\.0 mm\. Read as millimetres: .* Faces: 6 \(6 plane\)/, JSON.stringify(stl));
+    assert.ok(stl.rules["MOLD-DRAFT"] > 0 && stl.triangles === 12, JSON.stringify(stl));
+
+    // A design gets the pointer to the plugin, another file a message; each clears the last result.
+    for (const [name, says] of [["part.sc", /^For a SolidCraft design \(part\.sc\), use the Moldability plugin/], ["notes.txt", /^notes\.txt is not a STEP or STL file\./]]) {
+      await drop(name, "x");
+      const r = await evaluate(SHOWN);
+      assert.match(r.status, says);
+      assert.deepEqual([r.cards, r.shown], [0, false], `${name} clears the last result`);
+    }
+    assert.deepEqual(await evaluate(LEAVE_IN_PAGE), { overChild: true, afterLeave: false }, "the page highlight while a file is dragged");
+
+    assert.equal(errors.length, 0, `the console must stay clean:\n  ${errors.join("\n  ")}`);
+    console.log(`browser: headless; ${first.status} view: ${first.triangles} triangles, ${marked} face(s) marked by the first finding`);
+    console.log("smoke test passed");
+  } finally {
+    clearTimeout(watchdog);
+    ws?.close();
+    if (browser) await close(browser);
+    server.close();
+    server.closeAllConnections();
+  }
+}
+
+main().catch((e) => {
+  console.error(`smoke test failed: ${e?.stack ?? e}`);
+  process.exitCode = 1;
+});

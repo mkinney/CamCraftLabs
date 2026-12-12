@@ -21,6 +21,9 @@ on:
       - "crates/machinability-web/**"
       - "crates/machinability/**"
       - "data/machinability/**"
+      - "crates/moldability-web/**"
+      - "crates/mold/**"
+      - "data/mold/**"
       - "tools/solidcraft-parts/**"
       - "scripts/site/**"
       - "support/**"
@@ -161,8 +164,8 @@ jobs:
     env:
       SITE_URL: https://craftydevs.org/camcraft/labs/
       LABS_URL: https://labs.craftydevs.org/
-      # The index, every web tool of scripts/site/tools.toml and the machinability examples.
-      PATHS: ". nclint-web/ formulas-web/ machinability/ machinability/examples/ support/"
+      # The index, every web tool of scripts/site/tools.toml and the example reports.
+      PATHS: ". nclint-web/ formulas-web/ machinability/ machinability/examples/ moldability/ moldability/examples/ support/"
     steps:
       # actions/checkout v4
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
