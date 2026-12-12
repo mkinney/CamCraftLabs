@@ -8,6 +8,7 @@
 // Usage: node examples-theme-test.mjs <site-dir> [--chrome <path>]
 
 import assert from "node:assert/strict";
+import { resolve } from "node:path";
 import { startServer } from "../../nclint-web/web/smoke-server.mjs";
 import { close, connect, findChrome, launch, sleep } from "./chrome.mjs";
 
@@ -49,7 +50,9 @@ function args(argv) {
   const out = { dir: null, chrome: process.env.CHROME_PATH ?? null };
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === "--chrome") out.chrome = argv[++i];
-    else out.dir = argv[i];
+    // As every other caller: the smoke server answers a relative folder with 403 (its path check
+    // compares an absolute file with it), so the folder is made absolute here.
+    else out.dir = resolve(argv[i]);
   }
   assert.ok(out.dir, "usage: node examples-theme-test.mjs <site-dir> [--chrome <path>]");
   return out;
@@ -97,6 +100,17 @@ async function main() {
       throw new Error(`the page did not settle: ${url}`);
     };
     const state = () => evaluate(STATE);
+    // The colours of a page follow an emulated system setting at once (CSS), but the bar's label is
+    // set by the page's script on the matchMedia change event: it follows a moment later.
+    const settled = async (check, what) => {
+      let last = null;
+      for (let i = 0; i < 50; i += 1) {
+        last = await state();
+        if (check(last)) return last;
+        await sleep(100);
+      }
+      assert.fail(`${what}: the page did not settle: ${JSON.stringify(last)}`);
+    };
     const press = () => evaluate(`document.getElementById("labs-theme").click()`);
 
     const part = new URL("machinability/examples/undercut.html", root).href;
@@ -116,7 +130,7 @@ async function main() {
     assert.equal(s.label, "Switch to dark theme", "the bar offers dark");
     // The system setting changes while the page is open.
     await system("dark");
-    s = await state();
+    s = await settled((x) => x.label === "Switch to light theme", "the bar notices the dark system");
     assert.deepEqual([s.dark, s.picDark, s.cpDark], [true, true, true], "the system dark theme");
     assert.equal(s.label, "Switch to light theme", "the bar offers light");
     // The bar's button switches the page and the colours inside the pictures (CamCraftLabs#427).
