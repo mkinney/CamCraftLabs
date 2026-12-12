@@ -142,7 +142,8 @@ pub enum When {
     /// The code is written in the block.
     #[default]
     InBlock,
-    /// The code is the active motion mode (written or modal) and the block moves an axis.
+    /// The code is the active motion mode (written or modal) and the block moves an axis
+    /// with it (the axis words of a G92, G28 or G31 block, for example, are not its own).
     Motion,
 }
 

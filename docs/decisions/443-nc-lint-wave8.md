@@ -34,6 +34,7 @@ Limits of the sets, on purpose:
 - T0 on the 808D lathe is not flagged: its claim gives 1 to 32000, but the mill's claim names T0 as "no tool".
 - UCCNC compensation outside the XY plane is two rules, one per order: UCCNC-06 finds a G18 or G19 while G41/G42 is on (or in its block), UCCNC-10 finds a G41 or G42 while an earlier G18 or G19 is active. UCCNC-10 needs a new `state` value of `forbidden_while`, `not_xy_plane`, in both engines. The plane at program start is read as G17.
 - UCCNC G80 is left out of the motion group, because it gives back the earlier motion mode.
+- UCCNC-05 (an F on every G1, G2 and G3 block in G93) does not read the axis words of an offset, scale, dwell, macro call, reference return or probing block (G92, G52, G10, G51, G4, G65, G27 to G30, G31, G38.2 to G38.5) as a move of the modal motion. This is in both engines, so it holds for each rule with `when = "motion"`, in the older sets too. A G53 block and a block that writes its own G1, G2 or G3 are still checked. The cost: a probing block with no F in G93 is no longer found by the G1, G2, G3 rule of any set. Those rules' claims do not name probing moves (TinyG has its own rule that G38.2 cannot run in G93).
 
 **Dropped.** Checks whose word has a second meaning or whose claims disagree: Siemens S, H and P ranges and M 0 to 99; 808D lathe G331/G332 with M3/M4; Sodick signed axis in G80 and four-digit P; UCCNC G43 H range (its claims disagree), G10 P ranges, and G31 pairs without X or Y; M6 of WinPC-NC in the program header.
 

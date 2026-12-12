@@ -3,7 +3,9 @@
 
 use crate::advice::Advice;
 use crate::rules::{Check, Rule, RuleSet, Scope, Severity, State, When, codes};
-use crate::state::{Modal, MoveKind, block_motion, is_cycle, letter_index, moves_axis};
+use crate::state::{
+    Modal, MoveKind, block_motion, is_cycle, letter_index, moves_axis, own_axis_words,
+};
 use crate::token::{Block, Code, Dialect, FormatIssue, tokenize_with};
 
 /// One finding.
@@ -242,7 +244,7 @@ fn triggered(block: &Block, modal: &Modal, triggers: &[Code], when: When) -> Opt
         When::InBlock => triggers.iter().copied().find(|c| block.has_code(*c)),
         When::Motion => {
             let m = modal.motion?;
-            (triggers.contains(&m) && moves_axis(block)).then_some(m)
+            (triggers.contains(&m) && moves_axis(block) && !own_axis_words(block)).then_some(m)
         }
     }
 }

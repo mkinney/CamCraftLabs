@@ -152,6 +152,38 @@ fn uccnc_compensation_outside_the_xy_plane_is_found_in_both_orders() {
     }
 }
 
+/// In G93 only a G1, G2 or G3 move needs its own F. The axis words of an offset, a scale,
+/// a reference return or a probing move are not such a move (review of PR #466); a modal
+/// move, a G53 move and a block that writes G1 are.
+#[test]
+fn inverse_time_needs_f_on_feed_moves_only() {
+    for (control, rule) in [("uccnc", "UCCNC-05"), ("linuxcnc", "LINUXCNC-19")] {
+        let found = |block: &str| {
+            let program = format!("G21 G90 G17\nG0 X0 Y0\nG93\nG1 X1 F10\n{block}\nG94\nM30\n");
+            findings(control, &program)
+                .into_iter()
+                .filter(|(_, r)| r == rule)
+                .map(|(line, _)| line)
+                .collect::<Vec<_>>()
+        };
+        for block in [
+            "G92 X0",
+            "G52 X1",
+            "G51 X2",
+            "G28 X0",
+            "G30 X0",
+            "G10 L2 P1 X0",
+            "G31 X5",
+            "G38.2 X5",
+        ] {
+            assert_eq!(found(block), [0usize; 0], "{control}: {block}");
+        }
+        for block in ["X2", "G53 X2", "G1 X2", "G1 G53 X2", "G2 X2 Y0 R5"] {
+            assert_eq!(found(block), [5], "{control}: {block}");
+        }
+    }
+}
+
 /// The limits that the specs keep on purpose: none of these is a finding.
 #[test]
 fn programs_that_must_stay_clean() {
