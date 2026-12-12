@@ -11,7 +11,11 @@ macro_rules! builtin {
 /// `(control id, JSON text)`, one entry for each file in `rules/`.
 pub(crate) const BUILTIN: &[(&str, &str)] = builtin!(
     "brother-speedio",
+    "brother-tc-s2d",
     "centroid-cnc12",
+    "charmilles-wedm",
+    "cincinnati-a2100di",
+    "cincinnati-cl-laser",
     "cincinnati-hawk-fanuc",
     "cnc46208-lathe",
     "doosan-puma-lathe",

@@ -18,7 +18,11 @@ macro_rules! sets {
 
 sets!(
     "brother-speedio",
+    "brother-tc-s2d",
     "centroid-cnc12",
+    "charmilles-wedm",
+    "cincinnati-a2100di",
+    "cincinnati-cl-laser",
     "cincinnati-hawk-fanuc",
     "cnc46208-lathe",
     "doosan-puma-lathe",
