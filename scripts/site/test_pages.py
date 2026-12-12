@@ -304,7 +304,7 @@ class PagesJobTests(unittest.TestCase):
         # created by the workflow when it does not exist, production branch main.
         self.assertIn('pages project create "$PROJECT" --production-branch main', self.job)
         self.assertIn("PROJECT: camcraftlabs", self.job)
-        self.assertIn('pages deploy target/pages --project-name "$PROJECT"', self.job)
+        self.assertIn('pages deploy "$GITHUB_WORKSPACE/target/pages" --project-name "$PROJECT"', self.job)
         self.assertNotIn("wrangler deploy", self.job.replace("wrangler pages", ""))
         self.assertIn("format('pr-{0}', github.event.pull_request.number)", self.job)
 
