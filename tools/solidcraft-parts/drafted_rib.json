@@ -1,0 +1,14 @@
+{
+  "note": "CamCraftLabs#308 test part 'drafted_rib': a 100x100x10 floor with two ribs crossing at its centre, 20 mm tall (z 10 to 30), each side drafted 3 degrees and 3.0 mm thick at mid-height, the isogrid part of CamCraftLabs#308 with a thicker floor so the floor itself stays away from the thin-wall ratio (the span of a floor is a rule question of its own there). The ribs give no MACH-THIN-WALL: a drafted wall is measured along its 20 mm height, not its ~49 mm length.",
+  "commands": [
+    { "command": "solid.box", "params": { "length": 100, "width": 100, "height": 10, "corner": [-50, -50, 0], "name": "Floor" } },
+    { "command": "sketch.create", "params": { "plane": "XY", "offset": "10", "name": "RibYSketch" } },
+    { "command": "sketch.rectangle.center", "params": { "center": [0, 0], "corner": [2.0241, 50] } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 20, "direction": "positive", "taper": "-3 deg", "operation": "join", "name": "RibY" } },
+    { "command": "sketch.create", "params": { "plane": "XY", "offset": "10", "name": "RibXSketch" } },
+    { "command": "sketch.rectangle.center", "params": { "center": [0, 0], "corner": [50, 2.0241] } },
+    { "command": "sketch.finish", "params": {} },
+    { "command": "solid.extrude", "params": { "distance": 20, "direction": "positive", "taper": "-3 deg", "operation": "join", "name": "RibX" } }
+  ]
+}
