@@ -1,0 +1,339 @@
+# Spec for the generated rule file rules/generated/okuma-osp5000l-g.toml (CamCraftLabs#442).
+# Every rule cites verified ncfacts claims of data/ncfacts/okuma-osp5000l-g.jsonl. A rule that
+# rests on a `takes_word` claim (the manual names the word, but no claim says that it must be
+# there) is a warning. The faulty program is the negative test of the claim.
+
+control = "okuma-osp5000l-g"
+title = "Okuma OSP5000L-G (lathe, generated from ncfacts)"
+continuation = "$"
+
+[docs]
+"Okuma CNC Systems OSP5000L-G/OSP500L-G Programming Manual, Publication No. 2452-E-R5" = "2452-E-R5"
+
+[[rule]]
+id = "OKUMA-OSP5000L-G-01"
+predicate = "claims"
+page = 71
+severity = "warning"
+claims = [
+  { subject = "G04", predicate = "takes_word", object = "F", page = 71 },
+  { subject = "G04", predicate = "is_a", object = "dwell command", page = 71 },
+]
+check = { kind = "requires_word", triggers = ["G04"], any_of = ["F"] }
+why = "The dwell time of G04 is its F word; a G04 without it has no time. Only a warning: no claim says that the word must be there."
+clean = "N10 G04 F2\n"
+fault = "N10 G04\n"
+
+[[rule]]
+id = "OKUMA-OSP5000L-G-02"
+predicate = "claims"
+page = 164
+claims = [
+  { subject = "L", qualifier = "arc-radius", predicate = "conflicts_with", object = "I", page = 164 },
+  { subject = "L", qualifier = "arc-radius", predicate = "conflicts_with", object = "K", page = 164 },
+  { subject = "G02", predicate = "takes_word", object = "L", page = 164 },
+  { subject = "G03", predicate = "takes_word", object = "L", page = 164 },
+]
+check = { kind = "words_together", triggers = ["G02", "G03"], first = ["L"], second = ["I", "K"] }
+why = "An arc is given by its radius L or by its centre I and K, not by both."
+clean = "N10 G02 X40 Z-20 L5 F0.2\n"
+fault = "N10 G02 X40 Z-20 L5 I5 F0.2\n"
+
+[[rule]]
+id = "OKUMA-OSP5000L-G-03"
+predicate = "requires_word"
+subjects = ["G74"]
+words = ["X"]
+page = 196
+why = "The end face grooving cycle G74 needs both X and Z, also for drilling; this block has no X."
+clean = "N10 G74 X38 Z-40 D1 F0.1\n"
+fault = "N10 G74 Z-40 D1 F0.1\n"
+
+[[rule]]
+id = "OKUMA-OSP5000L-G-04"
+predicate = "requires_word"
+subjects = ["G74"]
+words = ["Z"]
+page = 196
+why = "The end face grooving cycle G74 needs both X and Z, also for drilling; this block has no Z."
+clean = "N10 G74 X38 Z-40 D1 F0.1\n"
+fault = "N10 G74 X38 D1 F0.1\n"
+
+[[rule]]
+id = "OKUMA-OSP5000L-G-05"
+predicate = "claims"
+page = 166
+claims = [
+  { subject = "G75", predicate = "requires_word", object = "L", page = 166 },
+]
+check = { kind = "requires_word", triggers = ["G75"], any_of = ["L"] }
+why = "The automatic chamfer G75 needs its size in an L word."
+clean = "N10 G01 G75 X40 L2 F0.2\n"
+fault = "N10 G01 G75 X40 F0.2\n"
+
+[[rule]]
+id = "OKUMA-OSP5000L-G-06"
+predicate = "claims"
+page = 169
+claims = [
+  { subject = "G76", predicate = "requires_word", object = "L", page = 169 },
+]
+check = { kind = "requires_word", triggers = ["G76"], any_of = ["L"] }
+why = "The automatic corner rounding G76 needs its radius in an L word."
+clean = "N10 G01 G76 X40 L2 F0.2\n"
+fault = "N10 G01 G76 X40 F0.2\n"
+
+[[rule]]
+id = "OKUMA-OSP5000L-G-07"
+predicate = "claims"
+page = 167
+claims = [
+  { subject = "G75", predicate = "same_block", object = "only one dimension word, X or Z", page = 167 },
+  { subject = "G76", predicate = "same_block", object = "only one dimension word, X or Z", page = 170 },
+]
+check = { kind = "words_together", triggers = ["G75", "G76"], first = ["X"], second = ["Z"] }
+why = "The automatic chamfer G75 and the corner rounding G76 take X or Z, not both."
+clean = "N10 G01 G75 X40 L2 F0.2\n"
+fault = "N10 G01 G76 X40 Z-40 L2 F0.2\n"
+
+[[rule]]
+id = "OKUMA-OSP5000L-G-08"
+predicate = "claims"
+page = 248
+claims = [
+  { subject = "G85", predicate = "requires_word", object = "D", page = 248 },
+  { subject = "G86", predicate = "requires_word", object = "D", page = 250 },
+  { subject = "G88", predicate = "requires_word", object = "D", page = 252 },
+]
+check = { kind = "requires_word", triggers = ["G85", "G86", "G88"], any_of = ["D"], positive = true }
+why = "The LAP cycles G85, G86 and G88 need a positive depth of cut in a D word."
+clean = "N10 G85 N100 D4 F0.3\n"
+fault = "N10 G85 N100 F0.3\n"
+
+[[rule]]
+id = "OKUMA-OSP5000L-G-09"
+predicate = "claims"
+page = 252
+claims = [
+  { subject = "G88", predicate = "requires_word", object = "H", page = 252 },
+]
+check = { kind = "requires_word", triggers = ["G88"], any_of = ["H"], positive = true }
+why = "The continuous thread cycle G88 needs the thread height in a positive H word."
+clean = "N10 G88 N100 H2.6 D1\n"
+fault = "N10 G88 N100 D1\n"
+
+[[rule]]
+id = "OKUMA-OSP5000L-G-10"
+predicate = "claims"
+page = 248
+claims = [
+  { subject = "G85", predicate = "requires_word", object = "N", page = 248 },
+  { subject = "G86", predicate = "requires_word", object = "N", page = 250 },
+  { subject = "G87", predicate = "requires_word", object = "N", page = 251 },
+  { subject = "G88", predicate = "requires_word", object = "N", page = 252 },
+]
+check = { kind = "requires_word", triggers = ["G85", "G86", "G87", "G88"], any_of = ["N"] }
+why = "The LAP cycles G85 to G88 need the sequence name of the contour. Not found by this check: a block that has its own N number but no name of the contour."
+clean = "G87 N100 U0\n"
+fault = "G87 U0\n"
+
+[[rule]]
+id = "OKUMA-OSP5000L-G-11"
+predicate = "requires_word"
+subjects = ["G81", "G82"]
+page = 285
+why = "The contour definition G81 or G82 must have a sequence name, because the LAP cycle calls it by this name."
+clean = "N100 G81\n"
+fault = "G81\n"
+
+[[rule]]
+id = "OKUMA-OSP5000L-G-12"
+predicate = "claims"
+page = 252
+claims = [
+  { subject = "G88", predicate = "conflicts_with", object = "S", page = 252 },
+  { subject = "G88", predicate = "conflicts_with", object = "T", page = 252 },
+]
+check = { kind = "words_together", triggers = ["G88"], first = ["S", "T"], second = ["H", "D"] }
+why = "The continuous thread cycle G88 takes no S word and no T word: command them before the cycle."
+clean = "N10 G97 S600 T0101\nN20 G88 N100 H2.6 D1\n"
+fault = "N20 G88 N100 H2.6 D1 S600\n"
+
+[[rule]]
+id = "OKUMA-OSP5000L-G-13"
+predicate = "claims"
+page = 173
+severity = "warning"
+claims = [
+  { subject = "G71", predicate = "takes_word", object = "A", page = 173 },
+  { subject = "G71", predicate = "takes_word", object = "I", page = 173 },
+]
+check = { kind = "words_together", triggers = ["G71"], first = ["A"], second = ["I"] }
+why = "The taper of the thread cycle G71 is the angle A or the distance I: one replaces the other. Only a warning: no claim says what the control does with both."
+clean = "N10 G71 X28 Z-30 A1 H2.6 D1 F2\n"
+fault = "N10 G71 X28 Z-30 A1 I1 H2.6 D1 F2\n"
+
+[[rule]]
+id = "OKUMA-OSP5000L-G-14"
+predicate = "claims"
+page = 176
+severity = "warning"
+claims = [
+  { subject = "G72", predicate = "takes_word", object = "A", page = 176 },
+  { subject = "G72", predicate = "takes_word", object = "K", page = 176 },
+]
+check = { kind = "words_together", triggers = ["G72"], first = ["A"], second = ["K"] }
+why = "The taper of the thread cycle G72 is the angle A or the distance K: one replaces the other. Only a warning: no claim says what the control does with both."
+clean = "N10 G72 X28 Z-3 A89 H2.6 D1 F2\n"
+fault = "N10 G72 X28 Z-3 A89 K1 H2.6 D1 F2\n"
+
+[[rule]]
+id = "OKUMA-OSP5000L-G-15"
+predicate = "claims"
+page = 115
+claims = [
+  { subject = "G50", qualifier = "max-spindle-speed", predicate = "requires_word", object = "S", page = 115 },
+  { subject = "G50", qualifier = "max-spindle-speed", predicate = "same_block", object = "cannot contain any other commands in the block", page = 115 },
+]
+check = { kind = "words_together", triggers = ["G50"], first = ["S"], second = ["X", "Z", "F", "T", "M"] }
+why = "A G50 block that limits the spindle speed (S) must have no other command."
+clean = "N10 G50 S2000\n"
+fault = "N10 G50 S2000 M03\n"
+
+[[rule]]
+id = "OKUMA-OSP5000L-G-16"
+predicate = "claims"
+page = 200
+claims = [
+  { subject = "G13", predicate = "same_block", object = "must be commanded alone in a block", page = 84 },
+  { subject = "G13", predicate = "same_block", object = "must be commanded alone in its block", page = 200 },
+  { subject = "G14", predicate = "same_block", object = "must be commanded alone in a block", page = 84 },
+  { subject = "G14", predicate = "same_block", object = "must be commanded alone in its block", page = 200 },
+]
+check = { kind = "only_g_code", codes = ["G13", "G14"] }
+why = "The turret selection G13 or G14 must be alone in its block: the control ignores the other words. This check finds only another G code."
+clean = "N10 G13\nN20 G00 X100\n"
+fault = "N10 G13 G00 X100\n"
+
+[[rule]]
+id = "OKUMA-OSP5000L-G-17"
+predicate = "claims"
+page = 305
+severity = "warning"
+claims = [
+  { subject = "G13", predicate = "conflicts_with", object = "G41", page = 305 },
+  { subject = "G13", predicate = "conflicts_with", object = "G42", page = 305 },
+  { subject = "G14", predicate = "conflicts_with", object = "G41", page = 305 },
+  { subject = "G14", predicate = "conflicts_with", object = "G42", page = 305 },
+]
+check = { kind = "forbidden_while", codes = ["G13", "G14"], state = "cutter_comp" }
+why = "Cancel tool nose radius compensation with G40 before the change of the turret. Only a warning: the claim is for the models with a rear turret."
+clean = "N10 G01 G42 X40 F0.2\nN20 G40 X50\nN30 G14\n"
+fault = "N10 G01 G42 X40 F0.2\nN30 G14\n"
+
+[[rule]]
+id = "OKUMA-OSP5000L-G-18"
+predicate = "claims"
+page = 115
+severity = "warning"
+claims = [
+  { subject = "G96", predicate = "conflicts_with", object = "thread-cutting", page = 115 },
+  { subject = "G31", predicate = "is_a", object = "fixed longitudinal thread cutting cycle", page = 72 },
+  { subject = "G32", predicate = "is_a", object = "fixed transverse (end face) thread cutting cycle", page = 72 },
+  { subject = "G33", predicate = "is_a", object = "fixed longitudinal thread cutting cycle", page = 72 },
+  { subject = "G34", predicate = "is_a", object = "increasing-lead variable thread cutting cycle", page = 72 },
+  { subject = "G35", predicate = "is_a", object = "decreasing-lead variable thread cutting cycle", page = 72 },
+]
+check = { kind = "forbidden_while", codes = ["G31", "G32", "G33", "G34", "G35"], state = "constant_surface_speed", same_block = true }
+why = "A thread needs a constant spindle speed: G31 to G35 cannot be programmed while G96 is active. Change to G97 first. Only a warning: a block with a variable or an assignment (such as V1=2) is not read, and it can end the state."
+clean = "N10 G96 S180\nN20 G97 S600\nN30 G33 X29 Z-30 F2\n"
+fault = "N10 G96 S180\nN30 G33 X29 Z-30 F2\n"
+
+[[rule]]
+id = "OKUMA-OSP5000L-G-19"
+predicate = "claims"
+page = 144
+severity = "warning"
+claims = [
+  { subject = "M100", predicate = "conflicts_with", object = "nose-r-comp", page = 144 },
+]
+check = { kind = "forbidden_while", codes = ["M100"], state = "cutter_comp" }
+why = "The wait code M100 stops the look-ahead that tool nose radius compensation needs. Cancel with G40 first. Only a warning: a block with a variable or an assignment (such as V1=2) is not read, and it can end the state."
+clean = "N10 G01 G42 X40 F0.2\nN20 G40 X50\nN30 M100\n"
+fault = "N10 G01 G42 X40 F0.2\nN30 M100\n"
+
+[[rule]]
+id = "OKUMA-OSP5000L-G-20"
+predicate = "in_modal_group"
+groups = ["nose-r-comp"]
+page = 294
+severity = "warning"
+why = "G40, G41 and G42 contradict each other: only one of them can act in a block. Only a warning: no claim says that the control raises an alarm."
+clean = "N10 G01 G42 X40 F0.2\nN20 G40 X50\n"
+fault = "N10 G01 G40 G42 X40 F0.2\n"
+
+[[rule]]
+id = "OKUMA-OSP5000L-G-21"
+predicate = "claims"
+page = 58
+claims = [
+  { subject = "S", predicate = "limit", object = "4 digits", page = 58 },
+]
+check = { kind = "word_range", word = "S", min = 0, max = 9999, integer = true }
+why = "An S word has at most four digits."
+clean = "N10 G97 S600\n"
+fault = "N10 G97 S10000\n"
+
+[[rule]]
+id = "OKUMA-OSP5000L-G-22"
+predicate = "claims"
+page = 58
+claims = [
+  { subject = "T", qualifier = "4-digit", predicate = "limit", object = "4 digits without tool nose radius compensation", page = 58 },
+  { subject = "T", qualifier = "6-digit", predicate = "limit", object = "6 digits with tool nose radius compensation", page = 58 },
+]
+check = { kind = "word_range", word = "T", min = 0, max = 999999, integer = true }
+why = "A T word has four digits, or six with tool nose radius compensation."
+clean = "N10 T010101\n"
+fault = "N10 T1010101\n"
+
+[[rule]]
+id = "OKUMA-OSP5000L-G-23"
+predicate = "claims"
+page = 69
+claims = [
+  { subject = "O", qualifier = "program-name", predicate = "limit", object = "1 leading letter plus up to 3 alphanumerics", page = 69 },
+  { subject = "O", qualifier = "program-number", predicate = "limit", object = "up to 4 numeric digits", page = 69 },
+  { subject = "O", predicate = "limit", object = "4 characters", page = 58 },
+]
+check = { kind = "word_range", word = "O", min = 0, max = 9999, integer = true }
+why = "A program number has at most four digits. A name with letters is not read."
+clean = "O1234\n"
+fault = "O12345\n"
+
+[[rule]]
+id = "OKUMA-OSP5000L-G-24"
+predicate = "claims"
+page = 70
+claims = [
+  { subject = "N", qualifier = "sequence-name", predicate = "limit", object = "1 leading letter plus up to 3 alphanumerics", page = 70 },
+  { subject = "N", qualifier = "sequence-number", predicate = "limit", object = "up to 4 numeric digits", page = 70 },
+  { subject = "N", predicate = "limit", object = "4 characters", page = 58 },
+]
+check = { kind = "word_range", word = "N", min = 0, max = 9999, integer = true }
+why = "A sequence number has at most four digits. A name with letters is not read."
+clean = "N1234 G00 X1\n"
+fault = "N12345 G00 X1\n"
+
+[[rule]]
+id = "OKUMA-OSP5000L-G-25"
+predicate = "claims"
+page = 58
+claims = [
+  { subject = "P", predicate = "limit", object = "+/-4 digits", page = 58 },
+  { subject = "P", qualifier = "4-axis-sync", predicate = "limit", object = "up to 4 digits", page = 138 },
+]
+check = { kind = "word_range", word = "P", min = -9999, max = 9999, integer = true }
+why = "A P word (synchronization of the two turrets) has at most four digits."
+clean = "N10 P10\n"
+fault = "N10 P10000\n"

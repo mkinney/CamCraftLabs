@@ -116,6 +116,9 @@ class IndexTests(unittest.TestCase):
             39: "support-tiers: a machine and post support rating (Native to Borked), prototype of NeoTech/Camcraft#5157",
             88: "Evaluation site: deploy each Labs tool to craftydevs.org/camcraft/labs/<tool>",
             97: "machinability: SolidCraft input, browser page, last checks and page citations",
+            232: "mold: part checks for injection (draft, undercut, wall, corners, ribs, thick sections)",
+            371: "moldability: SolidCraft plugin for the mold checks, released from mkinney/solidcraft-moldability",
+            428: "moldability web page, like machinability's: check a part in the browser (wasm), examples, docs",
         }
         reg = tomllib.loads((HERE / "tools.toml").read_text(encoding="utf-8"))
         for t in (t for t in reg["tool"] if t.get("web")):
@@ -169,7 +172,8 @@ class IndexTests(unittest.TestCase):
 
         reg = tomllib.loads((HERE / "tools.toml").read_text(encoding="utf-8"))
         self.assertEqual(
-            [t["id"] for t in reg["tool"] if t.get("web")], ["nclint-web", "formulas-web", "machinability", "support"]
+            [t["id"] for t in reg["tool"] if t.get("web")],
+            ["nclint-web", "formulas-web", "machinability", "moldability", "support"],
         )
         self.assertTrue(all(t["group"] in dict(bs.GROUPS) for t in reg["tool"]))
 

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" width="240" height="150" role="img" aria-label="Sketch: water under molten metal turns to steam and throws the metal out">
+<title>Water under molten metal turns to steam and throws the metal out</title>
+<rect width="240" height="150" fill="#ffffff"/>
+<path d="M40 60 H70 V116 H170 V60 H200 V134 H40 Z" fill="#8a8f96" stroke="#555555"/>
+<path d="M70 74 H170 V108 H70 Z" fill="#9cb8de" stroke="#2f4f7f"/>
+<rect x="70" y="108" width="100" height="8" fill="#d55e00" stroke="#555555"/>
+<path d="M90 74 q-6 -12 2 -22 M120 74 q-6 -14 2 -26 M150 74 q-6 -12 2 -22" fill="none" stroke="#d55e00" stroke-width="2"/>
+<text x="92" y="95" font-family="sans-serif" font-size="11" fill="#222222">hot metal</text>
+<text x="40" y="20" font-family="sans-serif" font-size="11" fill="#d55e00">steam throws the metal out</text>
+<text x="66" y="146" font-family="sans-serif" font-size="11" fill="#d55e00">water in the mold</text>
+</svg>
