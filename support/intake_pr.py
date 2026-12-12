@@ -29,6 +29,7 @@ from formlib import IntakeError
 ROOT = Path(__file__).resolve().parent.parent
 SUPPORT = Path("data/support/support.toml")
 CANDIDATES = Path("data/support/candidates.toml")
+STATUS = Path("data/support/status.toml")
 BOT = ["-c", "user.name=github-actions[bot]",
        "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com"]
 
@@ -61,6 +62,10 @@ def plan(issue, body, root, older_post=False):
     files = {SUPPORT: new}
     if cands is not None:
         files[CANDIDATES] = cands
+    status = intake.status_text(new, row["post"], d)
+    if status is not None:
+        files[STATUS] = status
+        notes = [*notes, f"the status row of {row['post']} in status.toml follows this report (stage, missing, date)"]
     title = f"support: {row['post']} / {row['feature']} on {row['machine']} - {row['tier']} (CamCraftLabs#{issue})"
     lines = [
         f"Adds the support row of the accepted report #{issue}, made by `support/intake.py` "
