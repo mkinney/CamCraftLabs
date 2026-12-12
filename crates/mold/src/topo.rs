@@ -2,7 +2,7 @@
 //! the mesh next to it. Provenance: our own geometry on the B-rep of machinability's reader.
 
 use machinability::brep::{Brep, Edge, Face};
-use machinability::geom::{V, add, cross, dot, len, scale, sub};
+use machinability::geom::{V, add, cross, dot, len, scale, sub, unit};
 
 /// The point of triangle `abc` closest to `p` (by the regions of the triangle: corners,
 /// sides, inside). Our own code of the textbook construction.
@@ -75,10 +75,26 @@ pub fn is_concave(a: &Face, b: &Face, mid: V) -> bool {
     }
 }
 
+/// The outward normal of `f` at its point `p`. A cylinder's own normal, along the radius: its
+/// nearest triangle leans by up to half a mesh step, which made the tangent rounding of an inside
+/// corner look sharp (CamCraftLabs#428). Any other face: the normal of the nearest triangle.
+fn normal_at(f: &Face, p: V) -> Option<V> {
+    if let ("cylinder", Some(a), Some(o), Some(concave)) =
+        (f.kind.as_str(), f.axis, f.origin, f.concave)
+    {
+        let (a, d) = (unit(a), sub(p, o));
+        let out = unit(sub(d, scale(a, dot(d, a))));
+        if len(out) > 0.5 {
+            return Some(if concave { scale(out, -1.0) } else { out });
+        }
+    }
+    near(f, p).map(|(_, n)| n)
+}
+
 /// True when the two faces meet at an angle at `mid` (not tangent).
 pub fn is_sharp(a: &Face, b: &Face, mid: V) -> bool {
-    match (near(a, mid), near(b, mid)) {
-        (Some((_, na)), Some((_, nb))) => len(cross(na, nb)) > 0.02,
+    match (normal_at(a, mid), normal_at(b, mid)) {
+        (Some(na), Some(nb)) => len(cross(na, nb)) > 0.02,
         _ => false,
     }
 }

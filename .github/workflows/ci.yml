@@ -159,7 +159,7 @@ jobs:
         run: python3 -I -m unittest discover -s scripts/site -p 'test_*.py'
       # CamCraftLabs#338: this build is published (Pages), so the runner's paths are remapped away as
       # in labs-site.yml, and the output is searched for them.
-      - name: Build the site (index of the web tools, nclint-web, formulas-web, machinability and support pages) and check it
+      - name: Build the site (index of the web tools, nclint-web, formulas-web, machinability, moldability and support pages) and check it
         run: |
           RUSTFLAGS="--remap-path-prefix=$GITHUB_WORKSPACE=. --remap-path-prefix=$HOME/.cargo=/cargo --remap-path-prefix=$HOME/.rustup=/rustup"
           export RUSTFLAGS
@@ -186,6 +186,10 @@ jobs:
       # site is served: the shared top bar (CamCraftLabs#427) loads from the site root and is tested too.
       - name: The site's machinability page with versioned links, light and dark theme in headless Chrome
         run: node crates/machinability-web/web/theme-test.mjs target/site --path machinability/
+      # CamCraftLabs#428: the deployed form of the moldability page checks its example parts, with the
+      # shared top bar of the whole site.
+      - name: The site's moldability page with versioned links and the top bar in headless Chrome
+        run: node crates/moldability-web/web/smoke.mjs target/site --path moldability/
       # CamCraftLabs#427: the machinability example report pages (`machinability render --page`,
       # static, no script of their own) follow the shared top bar's light/dark button: the colours
       # inside the report pictures switch with it, and the choice holds on the next page.

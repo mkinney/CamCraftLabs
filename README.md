@@ -28,6 +28,7 @@ Status: **works** (merged and usable), **pilot** (usable, with open work or a kn
 | [`formulas-web`](docs/evaluation-site.md#pages) | The published formulas as a calculator in the browser, each with its source and page; it suggests no cutting value. | works | [labs.craftydevs.org/formulas-web/](https://labs.craftydevs.org/formulas-web/) |
 | [`machinability`](docs/tools/machinability.md) | Rates how easy a part is to mill on a 3-axis mill and marks the problem faces in 3D. | works | [labs.craftydevs.org/machinability/](https://labs.craftydevs.org/machinability/) |
 | [`mold`](docs/tools/mold.md) | Checks a part for injection molding along a pull direction: draft, undercuts, walls, corners, ribs and bosses. | works | |
+| [`moldability`](docs/mold.md#in-the-browser) | The mold checks in the browser: drop a STEP or STL file and see the problem faces in 3D, with the reason and the fixes; nothing is uploaded. | works | [labs.craftydevs.org/moldability/](https://labs.craftydevs.org/moldability/) |
 | [`review-card`, `review-tui`](docs/tools/review-card.md) | An evidence card of a CamCraft PR and a terminal UI for merge decisions. | works | |
 | [`patch-id-check`](docs/tools/patch-id-check.md) | Tells whether a review still applies after the PR's head moved. | works | |
 | [`support-tiers`](docs/tools/support-tiers.md) | A support rating for each CamCraft post and feature, from measured test parts. | works | [labs.craftydevs.org/support/](https://labs.craftydevs.org/support/) |

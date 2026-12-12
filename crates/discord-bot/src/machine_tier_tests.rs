@@ -80,6 +80,21 @@ fn a_tier_counts_only_for_the_machine_the_report_names() {
     // The post view still counts every report of the post.
     let t = ask(&app, "post", POST);
     assert!(t.contains("- tap: Gold (1 current report(s))"), "{t}");
+    // With a feature, only the other reports on that feature count.
+    let of = |feature: &str| {
+        let o = options(&[
+            ("model", json!("Tormach PCNC 440")),
+            ("feature", json!(feature)),
+        ]);
+        content(&send(&app, &command("support", o), 0))
+    };
+    let t = of("tap");
+    assert!(
+        t.contains("1 other report(s) about tap on this post"),
+        "{t}"
+    );
+    let t = of("drill");
+    assert!(!t.contains("other report(s)"), "{t}");
 }
 
 #[test]
@@ -97,6 +112,10 @@ fn a_report_with_the_vendor_in_front_names_the_same_machine() {
         names("Tormach", "Tormach 770MX"),
         ["Tormach 770MX", "Tormach 770MX"]
     );
+    // A machine file that is for no maker: the model stands alone.
+    let mut m = app.machines.list[0].clone();
+    (m.vendor, m.model) = ("Generic".into(), "3-axis mill".into());
+    assert_eq!(m.report_names(), ["3-axis mill", "3-axis mill"]);
 }
 
 #[test]
@@ -244,7 +263,11 @@ fn every_machine_has_the_tiers_of_the_support_page() {
             assert_eq!(shown, tiers.iter().any(|x| x == tier), "{name} {tier}: {t}");
         }
     }
-    assert_eq!(above, 4, "the machines with a report of their own");
+    // At least the three made-up ones; the committed reports add more as people report.
+    assert!(
+        above >= 3,
+        "the machines with a report of their own: {above}"
+    );
 }
 
 fn ask_at(app: &App, vendor: &str, model: &str, now: u64) -> String {

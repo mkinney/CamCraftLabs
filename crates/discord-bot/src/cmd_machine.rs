@@ -12,8 +12,8 @@ use std::path::Path;
 use serde_json::Value;
 
 use crate::cmd_help::{ASK_TYPES, Help};
-use crate::cmd_support::{Support, materials_text};
-use crate::reply::{ADVICE, Reply};
+use crate::cmd_support::{Support, materials_text, tier_end};
+use crate::reply::Reply;
 
 /// One machine of `machines.toml`, with what the `/support` machine view shows.
 #[derive(Debug, Clone)]
@@ -250,10 +250,11 @@ pub fn run(
     if shown == 0 {
         out.push_str("- none for this feature\n");
     }
-    let others = s.current_reports(&m.post) - own.current_reports(&m.post);
+    let others = s.current_reports(&m.post, feature) - own.current_reports(&m.post, feature);
     if others > 0 {
+        let about = feature.map_or(String::new(), |f| format!(" about {f}"));
         out.push_str(&format!(
-            "{others} other report(s) on this post do not name this machine, so they give it no tier: `/support post:{}`.\n",
+            "{others} other report(s){about} on this post do not name this machine, so they give it no tier: `/support post:{}`.\n",
             m.post
         ));
     }
@@ -267,9 +268,7 @@ pub fn run(
     if !m.post.is_empty() {
         out.push_str(&help.support_lines(&m.post));
     }
-    out.push_str("A tier is not a safety certificate: it says what people reported for one feature of one post.\n");
-    out.push_str(ADVICE);
-    Reply::new(out).visible(public)
+    Reply::new(out).ending(tier_end()).visible(public)
 }
 
 /// The autocomplete pool of `/support`'s `vendor` and `model` options.

@@ -174,6 +174,8 @@ pub enum State {
     ArcMotion,
     /// Inverse time feed G93 is active.
     InverseTime,
+    /// Constant surface speed G96 is active (not ended by G97 in this block).
+    ConstantSurfaceSpeed,
     /// An earlier block selected G18 or G19 (and this block selects no plane).
     NotXyPlane,
 }
@@ -233,8 +235,8 @@ pub enum Check {
     /// Two codes of one modal group must not be in one block.
     SameGroup { groups: Vec<Vec<String>> },
     /// These codes must not be commanded in this state. With `same_block`, a code of the block
-    /// that turns the state on (G41/G42/G41.1/G42.1 for `cutter_comp`, G93 for `inverse_time`)
-    /// counts too: the control runs it before the listed codes (its order of execution).
+    /// that turns the state on (G41/G42/G41.1/G42.1 for `cutter_comp`, G93 for `inverse_time`,
+    /// G96 for `constant_surface_speed`) counts too: the control runs it before the listed codes.
     ForbiddenWhile {
         codes: Vec<String>,
         state: State,
@@ -244,6 +246,10 @@ pub enum Check {
         /// allowed: only a change of plane is forbidden.
         #[serde(default)]
         plane_change: bool,
+        /// G41 and G42 count only when they start compensation (not a change of side
+        /// while it is on), and G40 only when it ends it.
+        #[serde(default)]
+        comp_change: bool,
     },
     /// Only these codes may be commanded, of every letter in `letters` (a control's G and M codes).
     AllowedCodes {
@@ -262,8 +268,7 @@ pub enum Check {
     /// The program opens with a `%` header line and closes with the
     /// `N99999999 %` end block (the frame of a Heidenhain ISO program).
     ProgramFrame {},
-    /// The value of a numbered parameter word (`Q201=-8` in a Heidenhain ISO
-    /// cycle block) must lie in a range.
+    /// The value of a parameter word (`Q201=-8`, Heidenhain ISO cycle) must lie in a range.
     ParamRange {
         letter: char,
         param: i64,
@@ -291,7 +296,7 @@ impl RuleSet {
             } = rule.check
             {
                 return Err(format!(
-                    "rule {}: same_block applies only to cutter_comp and inverse_time",
+                    "rule {}: same_block does not apply to canned_cycle, arc_motion and not_xy_plane",
                     rule.id
                 ));
             }
@@ -329,74 +334,5 @@ pub fn codes(list: &[String]) -> Vec<Code> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn reads_a_rule_file() {
-        let text = r#"
-control = "test"
-title = "Test"
-[[rule]]
-id = "T-1"
-kind = "requires_word"
-triggers = ["G01"]
-when = "motion"
-any_of = ["F"]
-scope = "modal"
-fact = "Linear feed moves need a feed rate."
-source = { doc = "DOC-1", page = 9 }
-"#;
-        let set = RuleSet::from_toml(text).unwrap();
-        assert_eq!(set.rules.len(), 1);
-        assert_eq!(set.rules[0].severity, Severity::Error);
-        assert!(matches!(
-            set.rules[0].check,
-            Check::RequiresWord {
-                when: When::Motion,
-                scope: Scope::Modal,
-                ..
-            }
-        ));
-    }
-
-    #[test]
-    fn rejects_a_bad_code() {
-        let text = r#"
-control = "test"
-title = "Test"
-[[rule]]
-id = "T-1"
-kind = "forbidden_while"
-codes = ["Gxx"]
-state = "cutter_comp"
-fact = "x"
-source = { doc = "D", page = 1 }
-"#;
-        let err = RuleSet::from_toml(text).unwrap_err();
-        assert!(err.contains("T-1"), "{err}");
-    }
-
-    const BASE: &str = "control = \"test\"\ntitle = \"Test\"\n[[rule]]\nid = \"T-1\"\n\
-                        fact = \"x\"\nsource = { doc = \"D\", page = 1 }\n";
-
-    #[test]
-    fn rejects_a_misspelt_key() {
-        let good = "kind = \"requires_word\"\ntriggers = [\"G83\"]\nany_of = [\"Q\"]\n";
-        assert!(RuleSet::from_toml(&format!("{BASE}{good}nonzero = true\n")).is_ok());
-        for bad in [
-            // check keys, for a check with fields and for one without
-            format!("{good}non_zero = true\n"),
-            format!("{good}scop = \"modal\"\n"),
-            "kind = \"word_format\"\nwords = [\"X\"]\n".to_string(),
-            // common keys
-            format!("{good}severty = \"warning\"\n"),
-        ] {
-            let err = RuleSet::from_toml(&format!("{BASE}{bad}")).unwrap_err();
-            assert!(
-                err.contains("T-1") && err.contains("unknown field"),
-                "{bad}: {err}"
-            );
-        }
-    }
-}
+#[path = "rules_tests.rs"]
+mod tests;

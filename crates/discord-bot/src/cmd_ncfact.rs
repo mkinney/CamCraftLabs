@@ -4,7 +4,7 @@
 use ncfacts::FactSet;
 use serde_json::Value;
 
-use crate::reply::{ADVICE, Reply, opt_bool, opt_str};
+use crate::reply::{ADVICE, Reply, list, opt_bool, opt_str};
 
 const MAX_LISTED: usize = 10;
 
@@ -49,9 +49,12 @@ pub fn run(facts: &FactSet, options: &[Value]) -> Reply {
     }
     let names = spellings(code);
     let mut found = Vec::new();
+    // `G1` and `G01` are one code, and a manual can use both, so a G or M code takes the facts of
+    // every spelling. For other words (a parameter `P0011`) the first spelling with facts counts.
+    let one_code = names[0].starts_with(['G', 'M']);
     for s in &names {
-        found = facts.by_subject(control, s).collect::<Vec<_>>();
-        if !found.is_empty() {
+        found.extend(facts.by_subject(control, s));
+        if !one_code && !found.is_empty() {
             break;
         }
     }
@@ -62,11 +65,14 @@ pub fn run(facts: &FactSet, options: &[Value]) -> Reply {
         ))
         .visible(public);
     }
-    let mut text = format!(
+    let mut subjects: Vec<&str> = found.iter().map(|f| f.subject.as_str()).collect();
+    subjects.dedup();
+    let head = format!(
         "**{control} {}**: {} verified fact(s)\n",
-        found[0].subject,
+        subjects.join(" / "),
         found.len()
     );
+    let mut items = Vec::new();
     for f in found.iter().take(MAX_LISTED) {
         let q = if f.qualifier.is_empty() {
             String::new()
@@ -77,16 +83,12 @@ pub fn run(facts: &FactSet, options: &[Value]) -> Reply {
             .edition
             .as_deref()
             .map_or(String::new(), |e| format!(", {e}"));
-        text.push_str(&format!(
+        items.push(format!(
             "- {}{q}: {} (source: {}{ed}, PDF page {})\n",
             f.predicate, f.object, f.source, f.pdf_page
         ));
     }
-    if found.len() > MAX_LISTED {
-        text.push_str(&format!("... and {} more.\n", found.len() - MAX_LISTED));
-    }
-    text.push_str(ADVICE);
-    Reply::new(text).visible(public)
+    Reply::new(list(&head, &items, found.len(), ADVICE)).visible(public)
 }
 
 #[cfg(test)]

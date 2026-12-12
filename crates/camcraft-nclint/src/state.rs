@@ -74,6 +74,8 @@ pub struct Modal {
     pub absolute: bool,
     pub comp: bool,
     pub inverse_time: bool,
+    /// Constant surface speed: G96 is active (a lathe; G97 ends it).
+    pub css: bool,
     pub pos: Pos,
     pub feed: Option<f64>,
     /// Last value of each letter seen so far (for modal words).
@@ -91,6 +93,7 @@ impl Default for Modal {
             absolute: true,
             comp: false,
             inverse_time: false,
+            css: false,
             pos: [None; 6],
             feed: None,
             seen: [None; 26],
@@ -148,6 +151,16 @@ impl Modal {
         block_motion(block).unwrap_or(self.motion)
     }
 
+    /// False for a G41 or G42 while compensation is on already (a change of side, or a
+    /// repeat) and for a G40 while it is off; true for every other code.
+    pub fn changes_comp(&self, code: Code) -> bool {
+        match code {
+            (G, 410 | 420) => !self.comp,
+            (G, 400) => self.comp,
+            _ => true,
+        }
+    }
+
     /// The block has a code that stops it from being a normal move.
     fn special(block: &Block) -> Option<i64> {
         block
@@ -171,6 +184,8 @@ impl Modal {
                 410 | 420 | 411 | 421 => self.comp = true,
                 930 => self.inverse_time = true,
                 940 | 950 => self.inverse_time = false,
+                960 => self.css = true,
+                970 => self.css = false,
                 // G54-G59, G54.1, and G59.1-G59.3 (LinuxCNC, PathPilot)
                 540..=593 => self.pos = [None; 6],
                 _ => {}
