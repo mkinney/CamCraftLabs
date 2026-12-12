@@ -19,7 +19,7 @@ a catalogue (see [decisions/426-drafted-walls.md](decisions/426-drafted-walls.md
 Read a published tapered end mill catalogue or handbook table that lists the angles per side, and
 write it here. No Autodesk, HSMWorks or Fusion material. A later data PR then puts it into
 MACH-DRAFT's `source` and `pages` in `data/machinability/rules.json`, sets the default list to
-these angles, and adds the rule's row to the checklist of `docs/machinability.md`.
+these angles, and adds the rule's row to the checklist of `docs/machinability.md`, and closes #426.
 
 - Catalogue or handbook (title, edition or web address):
 - Page or section, and the date read:
