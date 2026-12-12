@@ -40,7 +40,9 @@ On the host that runs CamCraft Bot:
    stderr with exit 2.
 3. CamCraft Bot hands each of the nine commands to `discord-bot answer --root <checkout>`:
    one interaction as JSON on stdin — the command name, the options, and a `path` instead of
-   an attachment on a file option — and the reply (text and flags) as JSON on stdout. The bot
+   an attachment on a file option — and the reply (text and flags) as JSON on stdout. For
+   `/report` the input also carries `member.user.username`: it is the tester's handle in the
+   row, and without it (and without `global_name`) the handle is `?`. The bot
    posts the reply and deletes the temporary file in every case; a Labs failure gives a short
    error reply and the bot keeps running.
 
