@@ -1,9 +1,9 @@
 {
   "entry": "rate",
-  "description": "The clean test part: no finding, one setup, score 100, every face named.",
+  "description": "The clean test part: no finding, one setup, score 100, every face named. Its list (CamCraftLabs#337): \"No problems found.\", the closed \"What was checked\" row and \"Not checked\" in two rows.",
   "design": "clean.sc",
   "params": {"material": "aluminum-6061", "directions": "6", "tool_min_radius": 1},
   "expect": {
-    "reply": {"result": {"rules": {}, "finding_count": 0, "setups": 1, "score": 100, "verdict": "easy", "material": "aluminum-6061"}}
+    "reply": {"result": {"rules": {}, "finding_count": 0, "setups": 1, "score": 100, "verdict": "easy", "material": "aluminum-6061", "list": {"rule_rows": 0, "rows": 4}}}
   }
 }

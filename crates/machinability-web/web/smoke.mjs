@@ -16,6 +16,7 @@ import { startServer } from "../../nclint-web/web/smoke-server.mjs";
 import { close, connect, findChrome, launch, sleep } from "./chrome.mjs";
 import { checkBoxes } from "./smoke-boxes.mjs";
 import { checkCard } from "./smoke-card.mjs";
+import { checkClean } from "./smoke-clean.mjs";
 import { checkCardFix, checkNoFixOffered } from "./smoke-fix.mjs";
 import { checkDemo, checkIntro } from "./smoke-intro.mjs";
 import { checkKey, expectFileName } from "./smoke-key.mjs";
@@ -205,6 +206,8 @@ async function main() {
       await expectFileName(evaluate, name, where);
       drops.push(`${selector} ${part}: ${want.length}`);
     }
+
+    await checkClean({ evaluate, until, dropInPage: DROP_IN_PAGE, partB64 }); // CamCraftLabs#337, prints its line
 
     // The highlight stays on over a child of the drop box and goes off when the drag leaves.
     const leave = await evaluate(LEAVE_IN_PAGE);

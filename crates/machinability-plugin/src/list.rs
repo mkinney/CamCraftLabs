@@ -7,16 +7,14 @@
 //! rating the design again.
 //! Provenance: our own layout of the machinability crate's groups and deductions.
 
-use crate::panel::{self, WIDTH, rows_of, severity_id, severity_word, short_place};
+use crate::panel::{self, rows_of, severity_id, severity_word, short_place};
 use crate::report::Cell;
 use machinability::Analysis;
 use serde::{Deserialize, Serialize};
 
 /// The rule the panel's fix buttons can round (CamCraftLabs#264).
 pub const FIXABLE: &str = machinability::fix::SHARP_CORNER;
-/// The list's one row when the rating found nothing (the wording of the CamCraftLabs#309
-/// comment <https://github.com/mkinney/CamCraftLabs/issues/309#issuecomment-7604506292>).
-pub const NONE_FOUND: &str = "No problems found: this part is easy to make on a 3-axis mill.";
+pub use crate::clean::{CHECKS_ROW, INFO_ROW, NONE_FOUND, NOT_CHECKED, is_info_row};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Place {
@@ -58,6 +56,9 @@ pub struct Model {
     /// What the hole and radius buttons do on each finding that has them (CamCraftLabs#312).
     #[serde(default)]
     pub fixes: Vec<FixLines>,
+    /// The checks that ran (the analysis's `checks`), listed under a clean rating (CamCraftLabs#337).
+    #[serde(default)]
+    pub checks: Vec<String>,
 }
 
 /// The hole and radius fixes of one finding (number from 1), one line each: what the button
@@ -174,6 +175,7 @@ pub fn model(a: &Analysis, ids: &[String], radius: f64) -> Model {
         radius,
         rating: Vec::new(),
         fixes: Vec::new(),
+        checks: a.checks.clone(),
     }
 }
 
@@ -205,8 +207,8 @@ fn clip(t: &str) -> String {
     rows_of(t, 1).pop().unwrap_or_default()
 }
 
-/// The cells of the list as `view` shows it. A rating with no findings has one sentence,
-/// [`NONE_FOUND`], in place of an empty table.
+/// The cells of the list as `view` shows it. A rating with no findings has the clean rows of
+/// CamCraftLabs#337 ([`crate::clean::rows`]) in place of an empty table.
 pub fn rows(m: &Model, view: &View) -> Vec<(String, Cell)> {
     let mut out = Vec::new();
     let mut add = |id: &str, text: &str, indent: i64| {
@@ -216,9 +218,7 @@ pub fn rows(m: &Model, view: &View) -> Vec<(String, Cell)> {
         out.push((format!("/findings/{k}/indent"), Cell::Integer(indent)));
     };
     if m.rules.is_empty() {
-        for (i, t) in panel::wrap(NONE_FOUND, WIDTH).iter().enumerate() {
-            add(&format!("{INFO_ROW}{i}"), t, 0);
-        }
+        crate::clean::rows(&m.checks, view, &mut add);
         return out;
     }
     for r in &m.rules {
@@ -237,17 +237,6 @@ pub fn rows(m: &Model, view: &View) -> Vec<(String, Cell)> {
         }
     }
     out
-}
-
-/// The id prefix of the rows of a sentence in the list (the clean part's "No problems found"),
-/// which name no finding.
-pub const INFO_ROW: &str = "none";
-
-/// Whether `row` is a row of a sentence in the list ([`INFO_ROW`] and its line number): a click
-/// on it selects nothing and changes nothing (CamCraftLabs#309 review of PR #352).
-pub fn is_info_row(row: &str) -> bool {
-    row.strip_prefix(INFO_ROW)
-        .is_some_and(|k| !k.is_empty() && k.bytes().all(|b| b.is_ascii_digit()))
 }
 
 /// A saved panel as the work folder keeps it (`model_file`). An empty file is no panel (the
@@ -326,6 +315,11 @@ pub fn rule_of<'a>(m: &'a Model, row: &str) -> Option<&'a str> {
 /// second click closes it); a place keeps the view.
 pub fn clicked(m: &Model, view: &View, row: &str) -> View {
     match kind(row) {
+        // The checks of a clean rating open and close as a problem's places (CamCraftLabs#337).
+        _ if row == CHECKS_ROW => View {
+            only: None,
+            open: (view.open.as_deref() != Some(row)).then(|| row.to_string()),
+        },
         Some((Kind::Rule, _)) => View {
             only: find(m, row).map(|(r, _)| r.rule_id.clone()),
             open: None,

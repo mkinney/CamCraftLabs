@@ -227,7 +227,11 @@ canvas#view { width: 100%; height: 26rem; display: block; background: var(--view
    left and the list scrolls on its own on the right, so a chosen finding always shows its faces. */
 main { max-width: 84rem; }
 main > :not(.workspace), footer { max-width: 56rem; }
-.workspace[hidden], canvas#view[hidden], .stage[hidden], .hint[hidden] { display: none; }
+.workspace[hidden], canvas#view[hidden], .stage[hidden], .hint[hidden], .legend[hidden], .view-key li[hidden] { display: none; }
+/* A part with no findings (CamCraftLabs#337): the headline, then the checks that ran, closed. */
+#findings li.none .clean { margin: 0.3rem 0; }
+#findings li.none details.checks summary { cursor: pointer; }
+#findings li.none details.checks ul { margin: 0.3rem 0; padding-left: 1.4rem; }
 /* The view buttons over the 3D view (CamCraftLabs#272). The bar lets a drag through between its
    buttons. The part's edges are --view-edge on the dark view, and --view-edge-solid on Solid grey
    faces and on coloured faces (view.js). */

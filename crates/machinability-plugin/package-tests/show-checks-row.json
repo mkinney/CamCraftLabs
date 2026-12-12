@@ -1,0 +1,7 @@
+{
+  "entry": "show",
+  "description": "A click on the clean part's \"What was checked\" row selects no faces and is not an error; on a design that was never rated the panel says to rate it (CamCraftLabs#337).",
+  "design": "clean.sc",
+  "params": {"panel": "machinability", "event": "select", "path": "/findings", "row": "checks", "value": null},
+  "expect": {"reply": {"result": {"status":"This design is not rated yet: press Rate again at the top of this panel."}}}
+}

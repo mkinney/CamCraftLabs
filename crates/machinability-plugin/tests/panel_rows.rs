@@ -48,6 +48,7 @@ fn two_groups() -> list::Model {
         radius: 3.9,
         rating: Vec::new(),
         fixes: Vec::new(),
+        checks: Vec::new(),
     }
 }
 
@@ -104,10 +105,13 @@ fn a_click_on_the_clean_sentence_is_not_an_error() {
         })
         .collect();
     assert!(!ids.is_empty());
+    // Every row is a sentence but the checks row of CamCraftLabs#337, which opens the checks.
+    assert_eq!(ids.iter().filter(|id| **id == list::CHECKS_ROW).count(), 1);
     for id in ids {
-        assert!(list::is_info_row(id), "{id}");
+        assert!(list::is_info_row(id) || id == list::CHECKS_ROW, "{id}");
         assert_eq!(list::kind(id), None);
     }
+    assert!(!list::is_info_row(list::CHECKS_ROW));
     for id in ["x", "none", "none1x", "1|F1", "g1|F1", "r1|F1"] {
         assert!(!list::is_info_row(id), "{id}");
     }
