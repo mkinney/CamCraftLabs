@@ -1,6 +1,6 @@
 # ncfacts full export, batch 9/11: held-out facts
 
-Facts kept out of `data/`, listed by key and citation only. The claim text stays in the private extraction until the owner decides. Rules: [`batch-9.md`](batch-9.md) sections e, f and g.
+Facts kept out of `data/`, listed by key and citation only. The claim text stays in the private extraction until the owner decides. Rules: [`batch-9.md`](batch-9.md) sections e, f and g. A subject that is the printed text of a message shows as `(message text)`.
 
 ## e. Bulk alarm/message lists
 
@@ -300,13 +300,63 @@ Facts kept out of `data/`, listed by key and citation only. The claim text stays
 
 </details>
 
-<details><summary>fadal-cnc88: 3 facts</summary>
+<details><summary>fadal-cnc88: 53 facts</summary>
 
 | subject | qualifier | predicate | source | page |
 |---|---|---|---|---|
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 7 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 7 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 7 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 7 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 34 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 35 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 8 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 8 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 8 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 8 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 9 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 9 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 9 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 10 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 10 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 12 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 12 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 33 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 13 |
+| (message text) |  | limit | Fadal User Manual, Section 10: Error Messages | 13 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 14 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 14 |
 | `G49` |  | alarm_if | Fadal User Manual, Section 3: G Codes | 15 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 15 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 33 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 35 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 35 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 35 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 35 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 34 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 34 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 18 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 34 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 33 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 32 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 34 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 35 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 34 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 36 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 34 |
 | `TOOL DIAMETER TOO LARGE` |  | alarm_if | Fadal User Manual, Section 9: Cutter Radius Compensation | 14 |
+| (message text) |  | note | Fadal User Manual, Section 10: Error Messages | 31 |
 | `cutter radius compensation` |  | alarm_if | Fadal User Manual, Section 10: Error Messages | 29 |
+| `error-1002` |  | note | Fadal User Manual, Section 19: Miscellaneous | 19 |
+| `error-1003` |  | note | Fadal User Manual, Section 19: Miscellaneous | 19 |
+| `error-1004` |  | note | Fadal User Manual, Section 19: Miscellaneous | 19 |
+| `error-1005` |  | note | Fadal User Manual, Section 19: Miscellaneous | 19 |
+| `error-1009` |  | note | Fadal User Manual, Section 19: Miscellaneous | 19 |
+| `error-1100` |  | note | Fadal User Manual, Section 19: Miscellaneous | 19 |
+| `error-1101` |  | note | Fadal User Manual, Section 19: Miscellaneous | 19 |
+| `error-1103` |  | note | Fadal User Manual, Section 19: Miscellaneous | 19 |
+| `error-1104` |  | note | Fadal User Manual, Section 19: Miscellaneous | 19 |
+| `error-1105` |  | note | Fadal User Manual, Section 19: Miscellaneous | 19 |
 
 </details>
 
@@ -354,7 +404,7 @@ Facts kept out of `data/`, listed by key and citation only. The claim text stays
 
 </details>
 
-<details><summary>fanuc-16i-18i-mb: 289 facts</summary>
+<details><summary>fanuc-16i-18i-mb: 298 facts</summary>
 
 | subject | qualifier | predicate | source | page |
 |---|---|---|---|---|
@@ -558,8 +608,13 @@ Facts kept out of `data/`, listed by key and citation only. The claim text stays
 | `GOTO` |  | alarm_if | GE Fanuc Series 16i/160i/160is-MB, 18i/180i/180is-MB5, 18i/180i/180is-MB Operator's Manual GFZ-63534EN/02 | 438 |
 | `LN` |  | alarm_if | GE Fanuc Series 16i/160i/160is-MB, 18i/180i/180is-MB5, 18i/180i/180is-MB Operator's Manual GFZ-63534EN/02 | 433 |
 | `M98` |  | alarm_if | GE Fanuc Series 16i/160i/160is-MB, 18i/180i/180is-MB5, 18i/180i/180is-MB Operator's Manual GFZ-63534EN/02 | 205 |
+| `P/S 034` |  | note | GE Fanuc Series 16i/160i/160is-MB, 18i/180i/180is-MB5, 18i/180i/180is-MB Operator's Manual GFZ-63534EN/02 | 323 |
+| `P/S 181` |  | note | GE Fanuc Series 16i/160i/160is-MB, 18i/180i/180is-MB5, 18i/180i/180is-MB Operator's Manual GFZ-63534EN/02 | 615 |
+| `P/S 184` |  | note | GE Fanuc Series 16i/160i/160is-MB, 18i/180i/180is-MB5, 18i/180i/180is-MB Operator's Manual GFZ-63534EN/02 | 615 |
+| `P/S 186` |  | note | GE Fanuc Series 16i/160i/160is-MB, 18i/180i/180is-MB5, 18i/180i/180is-MB Operator's Manual GFZ-63534EN/02 | 615 |
 | `P/S 242` |  | alarm_if | GE Fanuc Series 16i/160i/160is-MB, 18i/180i/180is-MB5, 18i/180i/180is-MB Operator's Manual GFZ-63534EN/02 | 96 |
 | `P/S 243` |  | alarm_if | GE Fanuc Series 16i/160i/160is-MB, 18i/180i/180is-MB5, 18i/180i/180is-MB Operator's Manual GFZ-63534EN/02 | 95 |
+| `P/S 37` |  | note | GE Fanuc Series 16i/160i/160is-MB, 18i/180i/180is-MB5, 18i/180i/180is-MB Operator's Manual GFZ-63534EN/02 | 325 |
 | `P/S alarm 000` |  | note | GE Fanuc Series 16i/160i/160is-MB, 18i/180i/180is-MB5, 18i/180i/180is-MB Operator's Manual GFZ-63534EN/02 | 498 |
 | `P/S alarm 033` |  | note | GE Fanuc Series 16i/160i/160is-MB, 18i/180i/180is-MB5, 18i/180i/180is-MB Operator's Manual GFZ-63534EN/02 | 336 |
 | `P/S alarm 038` |  | note | GE Fanuc Series 16i/160i/160is-MB, 18i/180i/180is-MB5, 18i/180i/180is-MB Operator's Manual GFZ-63534EN/02 | 337 |
@@ -639,7 +694,11 @@ Facts kept out of `data/`, listed by key and citation only. The claim text stays
 | `alarm 5407` |  | alarm_if | GE Fanuc Series 16i/160i/160is-MB, 18i/180i/180is-MB5, 18i/180i/180is-MB Operator's Manual GFZ-63534EN/02 | 717 |
 | `alarm 5408` |  | alarm_if | GE Fanuc Series 16i/160i/160is-MB, 18i/180i/180is-MB5, 18i/180i/180is-MB Operator's Manual GFZ-63534EN/02 | 718 |
 | `alarm 5409` |  | alarm_if | GE Fanuc Series 16i/160i/160is-MB, 18i/180i/180is-MB5, 18i/180i/180is-MB Operator's Manual GFZ-63534EN/02 | 718 |
+| `alarm-010` | hobbing | note | GE Fanuc Series 16i/160i/160is-MB, 18i/180i/180is-MB5, 18i/180i/180is-MB Operator's Manual GFZ-63534EN/02 | 594 |
 | `alarm-181` |  | alarm_if | GE Fanuc Series 16i/160i/160is-MB, 18i/180i/180is-MB5, 18i/180i/180is-MB Operator's Manual GFZ-63534EN/02 | 601 |
+| `alarm-181` |  | note | GE Fanuc Series 16i/160i/160is-MB, 18i/180i/180is-MB5, 18i/180i/180is-MB Operator's Manual GFZ-63534EN/02 | 601 |
+| `alarm-181` | hobbing | note | GE Fanuc Series 16i/160i/160is-MB, 18i/180i/180is-MB5, 18i/180i/180is-MB Operator's Manual GFZ-63534EN/02 | 594 |
+| `alarm-186` | hobbing | note | GE Fanuc Series 16i/160i/160is-MB, 18i/180i/180is-MB5, 18i/180i/180is-MB Operator's Manual GFZ-63534EN/02 | 594 |
 | `bracket nesting` |  | alarm_if | GE Fanuc Series 16i/160i/160is-MB, 18i/180i/180is-MB5, 18i/180i/180is-MB Operator's Manual GFZ-63534EN/02 | 434 |
 | `indexing angle` |  | alarm_if | GE Fanuc Series 16i/160i/160is-MB, 18i/180i/180is-MB5, 18i/180i/180is-MB Operator's Manual GFZ-63534EN/02 | 287 |
 | `indexing function` |  | alarm_if | GE Fanuc Series 16i/160i/160is-MB, 18i/180i/180is-MB5, 18i/180i/180is-MB Operator's Manual GFZ-63534EN/02 | 288 |
@@ -879,7 +938,7 @@ Facts kept out of `data/`, listed by key and citation only. The claim text stays
 
 </details>
 
-<details><summary>fanuc-21i-mb: 109 facts</summary>
+<details><summary>fanuc-21i-mb: 173 facts</summary>
 
 | subject | qualifier | predicate | source | page |
 |---|---|---|---|---|
@@ -915,6 +974,70 @@ Facts kept out of `data/`, listed by key and citation only. The claim text stays
 | `G54.1` |  | alarm_if | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 107 |
 | `GOTO` |  | alarm_if | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 325 |
 | `M98` |  | alarm_if | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 150 |
+| `P/S 000` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 780 |
+| `P/S 001` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 780 |
+| `P/S 002` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 780 |
+| `P/S 003` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 780 |
+| `P/S 005` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 780 |
+| `P/S 006` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 780 |
+| `P/S 007` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 780 |
+| `P/S 009` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 780 |
+| `P/S 010` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 780 |
+| `P/S 011` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 780 |
+| `P/S 014` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 780 |
+| `P/S 015` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 780 |
+| `P/S 020` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 780 |
+| `P/S 021` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 780 |
+| `P/S 022` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 780 |
+| `P/S 028` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 780 |
+| `P/S 029` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 781 |
+| `P/S 030` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 781 |
+| `P/S 032` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 781 |
+| `P/S 033` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 781 |
+| `P/S 034` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 781 |
+| `P/S 036` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 781 |
+| `P/S 037` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 781 |
+| `P/S 038` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 781 |
+| `P/S 042` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 781 |
+| `P/S 044` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 781 |
+| `P/S 046` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 781 |
+| `P/S 050` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 781 |
+| `P/S 051` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 781 |
+| `P/S 052` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 781 |
+| `P/S 055` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 781 |
+| `P/S 058` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 781 |
+| `P/S 060` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 782 |
+| `P/S 070` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 782 |
+| `P/S 071` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 782 |
+| `P/S 072` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 782 |
+| `P/S 073` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 782 |
+| `P/S 074` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 782 |
+| `P/S 075` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 782 |
+| `P/S 076` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 782 |
+| `P/S 077` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 782 |
+| `P/S 079` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 782 |
+| `P/S 080` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 782 |
+| `P/S 081` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 782 |
+| `P/S 082` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 782 |
+| `P/S 083` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 782 |
+| `P/S 085` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 782 |
+| `P/S 086` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 782 |
+| `P/S 090` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 783 |
+| `P/S 091` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 783 |
+| `P/S 092` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 783 |
+| `P/S 099` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 783 |
+| `P/S 100` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 783 |
+| `P/S 101` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 783 |
+| `P/S 109` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 783 |
+| `P/S 110` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 783 |
+| `P/S 111` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 783 |
+| `P/S 112` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 783 |
+| `P/S 113` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 783 |
+| `P/S 114` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 783 |
+| `P/S 115` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 783 |
+| `P/S 116` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 783 |
+| `P/S 118` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 783 |
+| `P/S alarm 41` | single-block | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 258 |
 | `WHILE DO END` |  | alarm_if | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 328 |
 | `WHILE DO m` |  | alarm_if | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 327 |
 | `alarm 122` |  | note | GE Fanuc Series 21i/210i-MB for Machining Center Operator's Manual GFZ-63614EN/01 | 784 |
