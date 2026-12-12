@@ -276,8 +276,10 @@ fn support_shows_pending_stage_and_open_help_asks() {
 fn row(tier: &str, older: bool) -> Row {
     Row {
         post: "P".into(),
+        machine: "M".into(),
         feature: "drill".into(),
         tier: tier.into(),
+        materials: vec![],
         older,
     }
 }

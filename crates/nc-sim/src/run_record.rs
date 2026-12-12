@@ -55,6 +55,10 @@ pub struct RunRecord {
     pub cycle_time_s: Option<f64>,
     /// `control` (read from the control) or `stopwatch`.
     pub cycle_time_source: Option<String>,
+    /// The Feed Rate Override slider of the timed run, in percent (UM10587 0626A p. 158).
+    pub feed_override_percent: Option<f64>,
+    /// The Maxvel Override slider of the timed run, in percent (UM10587 0626A p. 160).
+    pub maxvel_override_percent: Option<f64>,
     #[serde(default)]
     pub measurement: Vec<Measurement>,
     /// Why the run differs from the simulator, with the cited fact. Empty when it does not.
@@ -118,6 +122,11 @@ impl RunRecord {
             return Err(format!("serial_prefix `{p}` is not MF or ML"));
         }
         self.check_cycle_time()?;
+        for (name, percent) in self.overrides() {
+            if percent.is_some_and(|p| !p.is_finite() || p <= 0.0) {
+                return Err(format!("{name} must be a number above zero"));
+            }
+        }
         for m in &self.measurement {
             check_measurement(m)?;
         }
@@ -146,6 +155,31 @@ impl RunRecord {
             }
             (None, None) => Ok(()),
         }
+    }
+
+    fn overrides(&self) -> [(&'static str, Option<f64>); 2] {
+        [
+            ("feed_override_percent", self.feed_override_percent),
+            ("maxvel_override_percent", self.maxvel_override_percent),
+        ]
+    }
+
+    /// Why the recorded time cannot be compared with the estimate, which is for the
+    /// programmed feeds and full rapids: an override is not 100 percent, or not stated.
+    /// The feed override scales G1, G2 and G3 but not G0; the maxvel override limits G0
+    /// too (UM10587 0626A pp. 158 and 160), so both count.
+    pub fn time_not_comparable(&self) -> Option<String> {
+        self.overrides()
+            .into_iter()
+            .find_map(|(name, percent)| match percent {
+                Some(p) if (p - 100.0).abs() < 1e-9 => None,
+                Some(p) => Some(format!(
+                    "the run was timed with {name} = {p}; only a run at 100 is compared"
+                )),
+                None => Some(format!(
+                    "the record does not state {name}; only a run at 100 is compared"
+                )),
+            })
     }
 
     /// Compares the machine's result with the simulator's. The alarm text is not

@@ -9,6 +9,8 @@ result = "accepted"
 alarm_text = ""
 cycle_time_s = 12.5
 cycle_time_source = "stopwatch"   # control or stopwatch
+feed_override_percent = 100       # the Feed Rate Override slider of the timed run
+maxvel_override_percent = 100     # the Maxvel Override slider of the timed run
 notes = "sample values only"
 
 [[measurement]]
