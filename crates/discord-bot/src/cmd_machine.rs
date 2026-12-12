@@ -1,8 +1,10 @@
 //! `/support vendor:<vendor> model:<model>`: the machine view of CamCraftLabs#44's `/support`
 //! row. It reads the machine list `data/support/machines.toml` (from CamCraft's machine files)
 //! and the capability-to-feature map `data/support/capabilities.toml` (CamCraftLabs#40), and
-//! shows the machine's type and post, each capability with the tier of its feature (the tier
-//! rule of `cmd_support`), what the file cannot show, the post's stage and the open help asks.
+//! shows the machine's type and post, each capability with the tier of its feature, what the
+//! file cannot show, the post's stage and the open help asks. A tier counts only for the machine
+//! that the report names, not for the other machines of its post (owner decision 2026-12-07,
+//! `docs/decisions/88-support-page.md`), as in `machine_row` of `support/page_status.py`.
 //! Our own code.
 
 use std::path::Path;
@@ -10,7 +12,7 @@ use std::path::Path;
 use serde_json::Value;
 
 use crate::cmd_help::{ASK_TYPES, Help};
-use crate::cmd_support::Support;
+use crate::cmd_support::{Support, materials_text};
 use crate::reply::{ADVICE, Reply};
 
 /// One machine of `machines.toml`, with what the `/support` machine view shows.
@@ -23,6 +25,24 @@ pub struct Machine {
     pub post: String,
     pub capabilities: Vec<String>,
     pub unconfirmed: Vec<String>,
+}
+
+/// The vendor of a machine file that is for no maker (`GENERIC` in `support/statuslib.py`).
+const GENERIC: &str = "Generic";
+
+impl Machine {
+    /// The names a report can have for this machine: the model, and the name that the intake
+    /// writes (`machine_name` in `support/statuslib.py`).
+    pub fn report_names(&self) -> [String; 2] {
+        let (vendor, model) = (&self.vendor, &self.model);
+        let starts = model.to_lowercase().starts_with(&vendor.to_lowercase());
+        let full = if vendor == GENERIC || starts {
+            model.clone()
+        } else {
+            format!("{vendor} {model}")
+        };
+        [model.clone(), full]
+    }
 }
 
 #[derive(Default)]
@@ -47,7 +67,7 @@ fn text(v: &toml::Value, key: &str) -> Option<String> {
     v.get(key).and_then(toml::Value::as_str).map(str::to_string)
 }
 
-fn texts(v: &toml::Value, key: &str) -> Vec<String> {
+pub(crate) fn texts(v: &toml::Value, key: &str) -> Vec<String> {
     v.get(key)
         .and_then(toml::Value::as_array)
         .map(|a| {
@@ -141,13 +161,15 @@ impl Feature<'_> {
     }
 }
 
-/// One capability line. The tier is the tier of the machine's post, which reports on any
-/// machine of that post set (the tier rule of `cmd_support`), so the line names the post.
-fn capability_line(s: &Support, post: &str, c: &str, f: &Feature<'_>) -> String {
+/// One capability line. `own` holds only the reports on this machine, so a machine with no
+/// report of its own is Pending. The line names the post that was reported.
+fn capability_line(own: &Support, post: &str, c: &str, f: &Feature<'_>) -> String {
     match f {
         Feature::Listed(Some(f)) if !post.is_empty() => {
-            let (tier, n) = s.tier(post, f);
-            format!("- {c}: {f} {tier} (post {post}: {n} current report(s), any machine)\n")
+            let (_, n) = own.tier(post, f);
+            let mats = materials_text(&own.tiers_by_material(post, f));
+            let tier = if mats.is_empty() { "Pending" } else { &mats };
+            format!("- {c}: {f} {tier} (post {post}: {n} current report(s) on this machine)\n")
         }
         Feature::Listed(Some(f)) => format!("- {c}: {f}\n"),
         Feature::Listed(None) => format!("- {c}: no test yet\n"),
@@ -215,6 +237,7 @@ pub fn run(
         out.push_str(&format!("CamCraft post: {}\n", m.post));
     }
     out.push_str("Capabilities (from the machine file):\n");
+    let own = s.on_machine(&m.report_names());
     let mut shown = 0;
     for c in &m.capabilities {
         let f = ms.feature_of(c);
@@ -222,10 +245,17 @@ pub fn run(
             continue;
         }
         shown += 1;
-        out.push_str(&capability_line(s, &m.post, c, &f));
+        out.push_str(&capability_line(&own, &m.post, c, &f));
     }
     if shown == 0 {
         out.push_str("- none for this feature\n");
+    }
+    let others = s.current_reports(&m.post) - own.current_reports(&m.post);
+    if others > 0 {
+        out.push_str(&format!(
+            "{others} other report(s) on this post do not name this machine, so they give it no tier: `/support post:{}`.\n",
+            m.post
+        ));
     }
     if !m.unconfirmed.is_empty() {
         out.push_str(&format!(
