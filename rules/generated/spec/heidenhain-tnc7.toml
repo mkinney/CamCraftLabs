@@ -1,0 +1,51 @@
+# Spec for the generated rule file rules/generated/heidenhain-tnc7.toml (CamCraftLabs#440).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test). The rules rest on the
+# claims of the ISO programming chapter of the TNC7 manual; the program is read with
+# the Heidenhain TNC ISO tokenizer. Conversational (Klartext) programs are not read.
+
+control = "heidenhain-tnc7"
+title = "Heidenhain TNC7 (ISO programming, mill, generated from ncfacts)"
+dialect = "heidenhain_iso"
+
+[docs]
+"HEIDENHAIN TNC7 User's Manual, Programming and Testing, NC Software 81762x-20, ID 1358773-24" = "HEIDENHAIN TNC7 User's Manual, Programming and Testing (ID 1358773-24)"
+
+[[rule]]
+id = "HEIDENHAIN-TNC7-01"
+predicate = "claims"
+page = 700
+claims = [
+  { subject = "%", qualifier = "header", predicate = "is_a", object = "ISO program header initiator", page = 700 },
+  { subject = "N99999999", predicate = "is_a", object = "end-of-program block number", page = 700 },
+]
+check = { kind = "program_frame" }
+impact = "will_fail"
+why = "An ISO program opens with a % header line (program name and unit) and closes with the N99999999 % end block. Without them the control does not take the file as an ISO program."
+suggest = [
+  { fix = "Add the % header line and the N99999999 % end block with the program name and the unit (G71 for mm, G70 for inch).", trade_off = "None." },
+]
+clean = "%P1 G71 *\nN10 G00 Z+5*\nN99999999 %P1 G71 *\n"
+fault = "N10 G00 Z+5*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC7-02"
+predicate = "requires_word"
+subjects = ["G24", "G25"]
+page = 705
+impact = "will_fail"
+why = "A chamfer G24 or a corner rounding G25 between two straight lines takes its size from the R word. Without R the control has no chamfer length or radius and alarms."
+no_safe_suggestion = "Only the drawing says how large the chamfer or the rounding is, so no fix can be suggested safely; add the R word."
+clean = "%P1 G71 *\nN10 G01 X+10 Y+0 F200*\nN20 G24 R2*\nN30 G01 X+10 Y+10*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G01 X+10 Y+0 F200*\nN20 G24*\nN30 G01 X+10 Y+10*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-TNC7-03"
+predicate = "requires_word"
+subjects = ["G98"]
+page = 709
+impact = "will_fail"
+why = "G98 sets a label, a jump target for a subprogram or a repeat, and the L word gives its number. Without L the label has no number and no call can reach it."
+no_safe_suggestion = "Only the programmer knows which label number the calls use, so no fix can be suggested safely; add the L word."
+clean = "%P1 G71 *\nN10 G98 L1*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G98*\nN99999999 %P1 G71 *\n"

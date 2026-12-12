@@ -6,7 +6,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
-import { MAX_FILE_MB, notChecked, pluginPointer } from "./files.js";
+import { MAX_FILE_MB, notChecked } from "./files.js";
 import { WORKSHOP_AGREED, createLinkBox, createLinkFlow, fetchPart, linkName, pageAddress, parseLink, pickFile, sharedLink, workshopModel } from "./link.js";
 
 const STEP = "ISO-10303-21;\n";
@@ -69,7 +69,7 @@ test("text that is no public https link is refused and nothing is asked", async 
 test("a file of another type is refused by its name, before it is asked for", async () => {
   for (const name of ["notes.txt", "part.stl", "download"]) {
     const r = await open(`https://files.example/${name}`, {});
-    assert.equal(r.error, `${name} is not a STEP file. Link to a file that ends in .step or .stp.`);
+    assert.equal(r.error, `${name} is not a STEP file or a SolidCraft design. Link to a file that ends in .step, .stp, .sc or .solidcraft.`);
     assert.deepEqual(r.asked, []);
   }
   const none = await open("https://files.example/", {});
@@ -121,11 +121,15 @@ test("a download that breaks off is said as such", async () => {
   assert.match((await open(PART, { [PART]: new Response(body) })).error, /^The download from files\.example stopped\./);
 });
 
-test("a linked design is given to the page, which treats it as a dropped one", async () => {
-  const url = "https://files.example/a.sc";
-  const r = await open(url, { [url]: "PK" });
-  assert.equal(r.file.name, "a.sc");
-  assert.equal(notChecked(r.file, "Link to").text, pluginPointer("a.sc"));
+test("a linked design is given to the page, which checks it as a dropped one (CamCraftLabs#430)", async () => {
+  for (const name of ["a.sc", "a.solidcraft"]) {
+    const url = `https://files.example/${name}`;
+    const r = await open(url, { [url]: "PK" });
+    assert.equal(r.error, undefined);
+    assert.equal(r.file.name, name);
+    assert.equal(await r.file.text(), "PK");
+    assert.equal(notChecked(r.file, "Link to"), null, "no plugin pointer in place of a result");
+  }
 });
 
 // The Workshop's index in its documented form.

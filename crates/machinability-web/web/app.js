@@ -1,15 +1,16 @@
 // The page of machinability web (CamCraftLabs#97). Everything runs here: the STEP file is read in
 // the browser and given to the WebAssembly module; nothing is sent anywhere. A part can also come
-// from a link (CamCraftLabs#429, link.js), which the browser asks for as a public file. The page reads STEP
-// files only; a SolidCraft design gets a pointer to the SolidCraft plugin (CamCraftLabs#330, files.js).
+// from a link (CamCraftLabs#429, link.js), which the browser asks for as a public file. A SolidCraft
+// design is made into STEP in the browser first (CamCraftLabs#430, design-file.js).
 // Text from the file and the rules is put in the page with textContent only, never as HTML.
 
 import { nearAxes } from "./boxes.js";
 import { cleanItem } from "./clean.js";
+import { INTENT_SET, PLUGIN_TIP, designToStep } from "./design-file.js";
 import { drawEnvelope } from "./envelope.js";
 import { showFileName } from "./file-name.js";
-import { notChecked } from "./files.js";
-import { applyIntent } from "./intent.js";
+import { isDesign, notChecked } from "./files.js";
+import { applyIntent, readIntent } from "./intent.js";
 import { load } from "./glue.js";
 import { createLinkFlow } from "./link.js";
 import { readOptions } from "./options.js";
@@ -31,7 +32,7 @@ let reader = null;
 let view = null;
 let full = null; // the full screen of the 3D view (fullscreen.js), null without WebGL
 let list = null; // the findings list and its legend (findings.js)
-let current = null; // {name, bytes} of the last file
+let current = null; // {name, bytes} of the last file (for a design: the STEP made from it)
 let download = null; // the object URL of the last changed STEP
 let fixes = []; // the hole and radius fixes of the shown result (CamCraftLabs#312)
 // The options and findings of the shown result: a fix runs with the settings of the report it
@@ -138,16 +139,19 @@ function clearResult() {
   $("fix-result").hidden = true;
 }
 
-async function run() {
+// `note`: what to add to the status line of the result (for a design); `failNote`: the same for a
+// check that fails.
+async function run(note = "", failNote = "") {
   if (!reader || !current) return;
   const mine = ++runs;
   const file = current;
   const status = $("status");
+  const failed = (text) => (status.textContent = failNote ? `${text.replace(/\.$/, "")}. ${failNote}` : text);
   let opts;
   try {
     opts = readOptions($);
   } catch (e) {
-    status.textContent = e.message;
+    failed(e.message);
     return;
   }
   status.textContent = `Reading and checking ${file.name}...`;
@@ -158,11 +162,11 @@ async function run() {
   const r = await reader.analyze(file.name, file.bytes, opts);
   if (mine !== runs) return;
   if (!r.ok) {
-    status.textContent = `Cannot check ${file.name}: ${r.error}`;
+    failed(`Cannot check ${file.name}: ${r.error}`);
     clearResult();
     return;
   }
-  status.textContent = `${file.name}: ${r.analysis.problems} (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).`;
+  status.textContent = `${file.name}: ${r.analysis.problems} (checked in ${((performance.now() - t0) / 1000).toFixed(1)} s).${note}`;
   showResult(r, opts);
   $("fix-result").hidden = true;
 }
@@ -209,7 +213,8 @@ async function applyFix(pick, from = null) {
     return;
   }
   const o = r.outcome;
-  const name = file.name.replace(/(-fixed)?\.(step|stp)$/i, "") + "-fixed.step";
+  // A design's fix is a STEP file too: the page changes the shape, not the design.
+  const name = file.name.replace(/(-fixed)?\.(step|stp|sc|solidcraft)$/i, "") + "-fixed.step";
   setFile({ name, bytes: new TextEncoder().encode(r.step) });
   // The page goes on with the changed part: the address must not open the part before it.
   flow.showAddress(null);
@@ -252,8 +257,8 @@ function drop(message) {
 }
 
 // A new file replaces the last one and is checked at once. Any other file gets a message
-// (files.js) before it is read: a SolidCraft design the pointer to the plugin, a file over the size
-// limit that limit (CamCraftLabs#379), anything else which files to use.
+// (files.js) before it is read: a file over the size limit that limit (CamCraftLabs#379), anything
+// else which files to use.
 let picks = 0;
 async function useFile(file, how, link = null) {
   const mine = ++picks;
@@ -263,14 +268,33 @@ async function useFile(file, how, link = null) {
     // A file that is not checked clears the last result; "not a file" leaves it.
     if (file) drop(message.text);
     else $("status").textContent = message.text;
-    if (message.design) await applyIntent(file, message.text, { get: $, stale: () => mine !== picks, showRotary });
     return;
   }
-  const bytes = new Uint8Array(await file.arrayBuffer());
+  // The first design waits for the reader's download: the old result goes first.
+  if (isDesign(file.name)) drop(`Reading the design ${file.name}...`);
+  let bytes = new Uint8Array(await file.arrayBuffer());
   if (mine !== picks) return; // a newer file came while this one was read
+  let note = "";
+  let failNote = "";
+  if (isDesign(file.name)) {
+    const r = await designToStep(file.name, bytes, (text) => {
+      if (mine === picks) $("status").textContent = text;
+    });
+    if (mine !== picks) return;
+    if (!r.ok) {
+      drop(`Cannot read the design ${file.name}: ${r.error.replace(/\.$/, "")}.`);
+      return;
+    }
+    // The machining intent that the design keeps goes into the settings before the check.
+    const intent = await readIntent(bytes);
+    if (mine !== picks) return;
+    note = [applyIntent(intent, $, showRotary), PLUGIN_TIP].filter(Boolean).map((x) => ` ${x}`).join("");
+    if (intent.intent) failNote = INTENT_SET;
+    bytes = r.step;
+  }
   setFile({ name: file.name, bytes });
   $("again").disabled = false;
-  await run();
+  await run(note, failNote);
 }
 
 // The link wiring (CamCraftLabs#429, link.js): the address that names the linked part, the box, and
@@ -314,8 +338,8 @@ async function start() {
       $("machine-info").textContent = `The machine list did not load: ${m.error}`;
     }
     $("status").textContent = view
-      ? "Ready. Drop a STEP file, or choose one."
-      : "Ready. Drop a STEP file, or choose one. This browser has no WebGL, so the 3D view is off.";
+      ? "Ready. Drop a STEP file or a SolidCraft design, or choose one."
+      : "Ready. Drop a STEP file or a SolidCraft design, or choose one. This browser has no WebGL, so the 3D view is off.";
   } catch (e) {
     $("status").textContent = `The reader did not load: ${e.message}`;
     return;
@@ -330,7 +354,7 @@ $("file").addEventListener("change", (e) => {
   e.target.value = "";
   useFile(file, "Choose");
 });
-$("again").addEventListener("click", run);
+$("again").addEventListener("click", () => run());
 // The rotary axis and re-clamp settings apply to the 4-axis choice only (CamCraftLabs#261).
 const showRotary = () => {
   $("rotary-settings").hidden = $("directions").value !== "4axis";
@@ -345,8 +369,8 @@ createMaterialFind({ find: $("material-find"), select: $("material"), info: $("m
 createDropzone($("drop"), (file) => useFile(file, "Drop"));
 
 // The example buttons: the T-slot test part, and the demo part of CamCraftLabs#267 (every kind of
-// finding in one part). Both are STEP files of the build (the page reads STEP only, #330); each
-// fetch names its file, so the page scan of test.mjs sees every request.
+// finding in one part). Both are STEP files of the build, so that no example needs the large design
+// reader (#430); each fetch names its file, so the page scan of test.mjs sees every request.
 async function loadExample(name, response) {
   const mine = ++picks;
   flow.showAddress(null);

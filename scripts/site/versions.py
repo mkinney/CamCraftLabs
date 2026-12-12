@@ -12,7 +12,7 @@ nothing" until a hard reload). So every link to such a file gets the file's cont
 its long cache. The pages themselves are sent with "no-cache" (the `htaccess` file beside this script).
 
 What gets a version:
-- in a page (.html): `href` and `src` of a relative link to a .css, .js, .mjs or .wasm file of the site;
+- in a page (.html): `href` and `src` of a relative link to a file of ASSETS (.css, .js, .wasm ...);
 - in a script (.js, .mjs), and in a page's inline <script> without src: a relative import
   (`from "./x.js"`, `import("./x.js")`, `import "./x.js"`), and the file of `fetch("x")` and
   `new URL("x", ...)`, when the file is in the site.
@@ -30,7 +30,8 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote
 
-ASSETS = {".css", ".js", ".mjs", ".wasm"}
+# .bin: the parts of the design reader's engine (crates/machinability-sc/pack.mjs, CamCraftLabs#430).
+ASSETS = {".css", ".js", ".mjs", ".wasm", ".bin"}
 SCRIPTS = {".js", ".mjs"}
 TOKEN = re.compile(r"[0-9a-f]{12}")
 # A link and its optional query: group 1 the text before the quote, 2 the quote, 3 the path, 4 the query.

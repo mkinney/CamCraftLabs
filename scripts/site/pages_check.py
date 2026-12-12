@@ -6,7 +6,7 @@ Provenance: our own script, Python's urllib. The rules are those of scripts/site
 
 STAGE_DIR is the folder that was deployed (scripts/site/pages.py stage). Checked at BASE_URL:
 - each folder page (the index and every folder with an index.html): Cache-Control has no-cache;
-- each .css, .js, .mjs and .wasm file, asked for with its content version (?v=, as the pages name
+- each .css, .js, .mjs, .wasm and .bin file, asked for with its content version (?v=, as the pages name
   it): Cache-Control has max-age=31536000 and immutable, and a .wasm is application/wasm;
 - the _headers file itself is not served, and a missing file answers 404 (the site's 404.html), not
   the index page.
@@ -20,7 +20,7 @@ import urllib.request
 from pathlib import Path
 from urllib.parse import quote
 
-ASSETS = {".css", ".js", ".mjs", ".wasm"}
+ASSETS = {".css", ".js", ".mjs", ".wasm", ".bin"}
 YEAR = "max-age=31536000"
 
 

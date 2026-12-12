@@ -44,3 +44,17 @@ export function makeZip(entries) {
   const end = Buffer.concat([le(0x06054b50, 4), le(0, 2), le(0, 2), le(entries.length, 2), le(entries.length, 2), le(dir.length, 4), le(offset, 4), le(0, 2)]);
   return new Uint8Array(Buffer.concat([...parts, dir, end]));
 }
+
+// The zip `bytes` (one with no comment, as SolidCraft writes it) with more entries after its own.
+export function addEntries(bytes, entries) {
+  const [a, b] = [Buffer.from(bytes), Buffer.from(makeZip(entries))];
+  // {n, size, at}: the count, the length and the place of the central directory.
+  const end = (z) => ({ n: z.readUInt16LE(z.length - 12), size: z.readUInt32LE(z.length - 10), at: z.readUInt32LE(z.length - 6) });
+  const [ea, eb] = [end(a), end(b)];
+  const added = Buffer.from(b.subarray(eb.at, eb.at + eb.size));
+  for (let i = 0; i < added.length; i += 46 + added.readUInt16LE(i + 28)) added.writeUInt32LE(added.readUInt32LE(i + 42) + ea.at, i + 42);
+  const dir = Buffer.concat([a.subarray(ea.at, ea.at + ea.size), added]);
+  const n = le(ea.n + eb.n, 2);
+  const tail = Buffer.concat([le(0x06054b50, 4), le(0, 2), le(0, 2), n, n, le(dir.length, 4), le(ea.at + eb.at, 4), le(0, 2)]);
+  return new Uint8Array(Buffer.concat([a.subarray(0, ea.at), b.subarray(0, eb.at), dir, tail]));
+}
