@@ -23,6 +23,10 @@ pub struct RuleSet {
     /// it (default: RS-274 / ISO 6983 word-address blocks).
     #[serde(default)]
     pub dialect: Dialect,
+    /// The mark at the start of a line that continues the block before it
+    /// (Okuma OSP `$`); none on most controls.
+    #[serde(default)]
+    pub continuation: Option<char>,
     #[serde(rename = "rule")]
     pub rules: Vec<Rule>,
 }
@@ -224,10 +228,9 @@ pub enum Check {
     MaxPerBlock { letter: char, max: usize },
     /// Two codes of one modal group must not be in one block.
     SameGroup { groups: Vec<Vec<String>> },
-    /// These codes must not be commanded in this state. With `same_block`,
-    /// a code of the block that turns the state on (G41/G42/G41.1/G42.1 for
-    /// `cutter_comp`, G93 for `inverse_time`) counts too: the control runs it
-    /// before the listed codes (its order of execution).
+    /// These codes must not be commanded in this state. With `same_block`, a code of the block
+    /// that turns the state on (G41/G42/G41.1/G42.1 for `cutter_comp`, G93 for `inverse_time`)
+    /// counts too: the control runs it before the listed codes (its order of execution).
     ForbiddenWhile {
         codes: Vec<String>,
         state: State,
@@ -238,8 +241,7 @@ pub enum Check {
         #[serde(default)]
         plane_change: bool,
     },
-    /// Only these codes may be commanded, of every letter in `letters` (for
-    /// example the G and M codes that a control supports).
+    /// Only these codes may be commanded, of every letter in `letters` (a control's G and M codes).
     AllowedCodes {
         letters: Vec<char>,
         codes: Vec<String>,
@@ -250,9 +252,8 @@ pub enum Check {
     FullCircleR {},
     /// Each word is an address letter with a well-formed number.
     WordFormat {},
-    /// After G80 cancels the motion mode, a block must not give axis words
-    /// unless it states a new motion code or one of the `exempt` codes (codes
-    /// that take axis words for another purpose, such as G28 or G92).
+    /// After G80 cancels the motion mode, a block must not give axis words unless it states a new
+    /// motion code or one of the `exempt` codes (they use axis words otherwise, such as G28, G92).
     AxisAfterCancel { exempt: Vec<String> },
     /// The program opens with a `%` header line and closes with the
     /// `N99999999 %` end block (the frame of a Heidenhain ISO program).

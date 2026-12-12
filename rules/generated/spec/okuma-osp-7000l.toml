@@ -1,0 +1,184 @@
+# Spec for the generated rule file rules/generated/okuma-osp-7000l.toml (CamCraftLabs#441).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# The data comes from two training manuals for the OSP-7000L/700L lathe. Blocks with
+# variables (`=`) or multi-letter words (CALL, NLAP1) are macro blocks that the
+# tokenizer skips, so no rule here reads them.
+
+control = "okuma-osp-7000l"
+title = "Okuma OSP-7000L lathe control (generated from ncfacts)"
+# A line that starts with `$` continues the block before it (claims on $, p.154 and p.211).
+continuation = "$"
+
+[docs]
+"NUMAC Machinery Sdn. Bhd.: CNC Lathe Basic Programming Guide, Okuma OSP-7000L/OSP-700L (Training Manual - Lathe)" = "NUMAC-OSP-7000L-LATHE"
+"York Technical College: CNC 501 Programming and Operation of Lathes (Okuma OSP)" = "YORK-CNC501-OKUMA-OSP"
+
+[[rule]]
+id = "OKUMA-OSP-7000L-01"
+predicate = "requires_word"
+subjects = ["G04"]
+page = 11
+impact = "will_fail"
+why = "On this control the dwell time of G04 is given with F (seconds). A G04 without F has no dwell time, and a P or X word for it, as on other controls, is not read as the dwell."
+suggest = [
+  { fix = "Give the dwell time with F, for example `G04 F1.`.", trade_off = "None." },
+]
+clean = "G04 F1.\n"
+fault = "G04 P1000\n"
+
+[[rule]]
+id = "OKUMA-OSP-7000L-02"
+predicate = "claims"
+page = 12
+claims = [
+  { subject = "G02", predicate = "conflicts_with", object = "L combined with I or K", page = 12 },
+  { subject = "G03", predicate = "conflicts_with", object = "L combined with I or K", page = 12 },
+]
+check = { kind = "words_together", triggers = ["G02", "G03"], first = ["L"], second = ["I", "K"] }
+impact = "will_fail"
+why = "An arc is given either by its radius L or by its centre I and K, not by both. With both in one block the control alarms or uses one of them, and the arc may not be the one you meant."
+suggest = [
+  { fix = "Keep L for a radius arc, or I and K for a centre arc, and remove the other.", trade_off = "The end point words of the block are not changed." },
+]
+clean = "G02 X40. Z-20. L10. F0.2\n"
+fault = "G02 X40. Z-20. L10. I5. F0.2\n"
+
+[[rule]]
+id = "OKUMA-OSP-7000L-03"
+predicate = "claims"
+page = 192
+claims = [
+  { subject = "G33", predicate = "conflicts_with", object = "A and I commanded together", page = 192 },
+]
+check = { kind = "words_together", triggers = ["G33"], first = ["A"], second = ["I"] }
+impact = "will_fail"
+why = "A thread taper is given either by the angle A or by the radius difference I, not by both. With both in one G33 block the thread taper is not defined."
+suggest = [
+  { fix = "Keep A or I for the taper and remove the other.", trade_off = "None." },
+]
+clean = "G33 X30. Z-20. I1. F1.5\n"
+fault = "G33 X30. Z-20. I1. A5. F1.5\n"
+
+[[rule]]
+id = "OKUMA-OSP-7000L-04"
+predicate = "claims"
+page = 192
+claims = [
+  { subject = "G33", predicate = "conflicts_with", object = "K combined with I or A", page = 192 },
+]
+check = { kind = "words_together", triggers = ["G33"], first = ["K"], second = ["I", "A"] }
+impact = "will_fail"
+why = "The start point shift K of G33 cannot be used with a taper (I or A). The control does not cut the thread you meant."
+suggest = [
+  { fix = "Cut the tapered thread without K, or the shifted thread without a taper.", trade_off = "A shifted tapered thread needs another way to program it." },
+]
+clean = "G33 X30. Z-20. K0.5 F1.5\n"
+fault = "G33 X30. Z-20. K0.5 I1. F1.5\n"
+
+[[rule]]
+id = "OKUMA-OSP-7000L-05"
+predicate = "claims"
+page = 181
+claims = [
+  { subject = "G71", predicate = "conflicts_with", object = "A and I commanded together", page = 181 },
+]
+check = { kind = "words_together", triggers = ["G71"], first = ["A"], second = ["I"] }
+impact = "will_fail"
+why = "In the G71 threading cycle a taper is given either by A or by I, not by both. With both, the taper of the thread is not defined."
+suggest = [
+  { fix = "Keep A or I for the taper and remove the other.", trade_off = "None." },
+]
+clean = "G71 X28. Z-20. I1. F1.5\n"
+fault = "G71 X28. Z-20. I1. A5. F1.5\n"
+
+[[rule]]
+id = "OKUMA-OSP-7000L-06"
+predicate = "requires_word"
+subjects = ["G74"]
+page = 168
+impact = "will_fail"
+why = "The G74 cycle needs X in its block, also X0 for drilling on the centre line, even when the tool is already there. Without X the cycle alarms."
+suggest = [
+  { fix = "Write the X position in the G74 block, X0 for a centre hole.", trade_off = "None." },
+]
+clean = "G74 X0 Z-20. D5. F0.1\n"
+fault = "G74 Z-20. D5. F0.1\n"
+
+[[rule]]
+id = "OKUMA-OSP-7000L-07"
+predicate = "requires_word"
+subjects = ["G77"]
+page = 171
+impact = "will_fail"
+why = "The G77 cycle needs X in its block, also X0, even when the tool is already there. Without X the cycle alarms."
+suggest = [
+  { fix = "Write the X position in the G77 block.", trade_off = "None." },
+]
+clean = "G77 X0 Z-20. F1.5\n"
+fault = "G77 Z-20. F1.5\n"
+
+[[rule]]
+id = "OKUMA-OSP-7000L-08"
+predicate = "claims"
+page = 134
+claims = [
+  { subject = "G75", predicate = "same_block", object = "must contain only one dimension word, X or Z", page = 134 },
+]
+check = { kind = "words_together", triggers = ["G75"], first = ["X"], second = ["Z"] }
+impact = "will_fail"
+why = "A G75 chamfer block moves along one axis only. With both X and Z the control alarms."
+suggest = [
+  { fix = "Give only the X or only the Z end point in the G75 block.", trade_off = "A move on both axes needs its own block." },
+]
+clean = "G75 X40. L2. F0.2\n"
+fault = "G75 X40. Z-10. L2. F0.2\n"
+
+[[rule]]
+id = "OKUMA-OSP-7000L-09"
+predicate = "requires_word"
+subjects = ["G85", "G86"]
+words = ["D"]
+page = 145
+positive = true
+impact = "will_fail"
+why = "The LAP roughing cycles G85 and G86 need a positive depth of cut D. Without it the cycle has no pass depth and alarms."
+suggest = [
+  { fix = "Give the depth of cut per pass with D, for example `D2.`.", trade_off = "None." },
+]
+clean = "G85 N100 D2. F0.3 U0.4 W0.2\n"
+fault = "G85 N100 F0.3 U0.4 W0.2\n"
+
+[[rule]]
+id = "OKUMA-OSP-7000L-10"
+predicate = "claims"
+page = 199
+claims = [
+  { subject = "O", predicate = "limit", object = "O plus 4 digits (number) or letter + 3 alphanumerics (name)", page = 199 },
+  { subject = "O", predicate = "limit", object = "up to 4 alphanumeric characters", page = 4 },
+]
+check = { kind = "word_range", word = "O", min = 0, max = 9999, integer = true }
+impact = "will_fail"
+why = "A numeric program name on this control has at most four digits. A longer number is not accepted."
+suggest = [
+  { fix = "Give the program a number from 0 to 9999.", trade_off = "Calls of this program must use the new name." },
+]
+clean = "O1234\nG00 X0\n"
+fault = "O12345\nG00 X0\n"
+
+[[rule]]
+id = "OKUMA-OSP-7000L-11"
+predicate = "claims"
+page = 88
+claims = [
+  { subject = "N", predicate = "limit", object = "up to 4 trailing alphanumeric characters", page = 88 },
+]
+check = { kind = "word_range", word = "N", min = 0, max = 9999, integer = true }
+impact = "will_fail"
+why = "A numeric sequence name on this control has at most four digits. A longer number is not accepted."
+suggest = [
+  { fix = "Renumber the blocks from 0 to 9999, or leave the N words out.", trade_off = "Jumps and LAP calls that name a sequence must be changed too." },
+]
+clean = "N10 G00 X0\n"
+fault = "N10000 G00 X0\n"
