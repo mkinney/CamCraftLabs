@@ -30,9 +30,14 @@ export async function checkNoRequests(dir, { links = true } = {}) {
   // Every script of the build folder, so a new one cannot be left out (page-scan.test.mjs).
   const scripts = (await readdir(dir)).filter((f) => /\.m?js$/.test(f)).sort();
   assert.ok(scripts.includes("app.js"), "app.js is in the build");
-  assert.equal(scripts.includes("link.js"), links, `link.js is ${links ? "" : "not "}in the build`);
+  // The page that takes links is also the one that reads designs (CamCraftLabs#430).
+  for (const f of ["link.js", "design-file.js"]) {
+    assert.equal(scripts.includes(f), links, `${f} is ${links ? "" : "not "}in the build`);
+  }
   for (const name of scripts) {
-    const js = await readFile(join(dir, name), "utf8");
+    let js = await readFile(join(dir, name), "utf8");
+    // The one dynamic import is the design reader of this folder, by its fixed name (CamCraftLabs#430).
+    if (name === "design-file.js") js = js.replace('import("./design-reader/design.js")', "");
     assert.doesNotMatch(
       js,
       /XMLHttpRequest|sendBeacon|WebSocket|EventSource|new Image|importScripts|import\(|innerHTML|insertAdjacentHTML|document\.write|eval\(|new Function|navigator\[|window\.open|\.assign\(|location\.(href\s*=|replace\()|location\s*=[^=]|\.src\s*=(?!\s*svgUrl\()|setAttribute\(\s*["'`](src|href)|\.href\s*=\s*["'`]?(https?:|\/\/)/,
@@ -56,6 +61,18 @@ export async function checkNoRequests(dir, { links = true } = {}) {
       assert.match(m[1], /^\s*"[A-Za-z0-9_.-]+"\s*(,\s*\{\s*cache:\s*"no-cache"\s*\}\s*)?$/, `${name}: fetch of a relative file only: ${m[0]}`);
     }
     assert.doesNotMatch(js, /https?:\/\//, `${name}: no external URL`);
+  }
+  await checkReader(join(dir, "design-reader"));
+}
+
+// The scripts of the design reader (CamCraftLabs#430): the page's policy would let them ask any https
+// site, so none may name one, or send anything. Their fetches take an address made from their own.
+// The folder is missing only in page-scan.test.mjs; test-designs.mjs fails on a build without it.
+async function checkReader(dir) {
+  const files = await readdir(dir).catch(() => []);
+  for (const name of files.filter((f) => /\.m?js$/.test(f))) {
+    const js = await readFile(join(dir, name), "utf8");
+    assert.doesNotMatch(js, /https?:\/\/|XMLHttpRequest|sendBeacon|WebSocket|EventSource|eval\(|new Function/, `design-reader/${name}: no other site`);
   }
 }
 

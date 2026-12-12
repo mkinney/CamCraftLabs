@@ -1,5 +1,5 @@
-// The wheel and the Full screen button of the 3D view in Firefox and Safari (CamCraftLabs#382); Chrome
-// has them in smoke.mjs. Serves the build folder, starts the browser through its own WebDriver server
+// The wheel and the Full screen button of the 3D view (CamCraftLabs#382) and a dropped SolidCraft design
+// (CamCraftLabs#430) in Firefox and Safari; Chrome has them in smoke.mjs. Serves the build folder, starts the browser through its own WebDriver server
 // (geckodriver, or safaridriver on a Mac where remote automation is on), loads the example part and
 // runs full-checks.mjs with real clicks, wheel turns and keys. Original code on the W3C WebDriver
 // standard (https://www.w3.org/TR/webdriver2/); no npm packages: Node 22+.
@@ -11,6 +11,8 @@ import { resolve } from "node:path";
 import { startServer } from "../../nclint-web/web/smoke-server.mjs";
 import { sleep } from "./chrome.mjs";
 import { checkWheelAndFull } from "./full-checks.mjs";
+import { readDesign } from "./smoke-designs.mjs";
+import { DROP_IN_PAGE } from "./smoke-drop.mjs";
 
 const PORT = 4457;
 const BROWSERS = {
@@ -76,7 +78,7 @@ async function main() {
   const [dir, name] = process.argv.slice(2);
   const browser = BROWSERS[name];
   assert.ok(dir && browser, "usage: node browsers-test.mjs <build-dir> firefox|safari");
-  const watchdog = setTimeout(() => (console.error("browser test timed out"), process.exit(1)), 300_000);
+  const watchdog = setTimeout(() => (console.error("browser test timed out"), process.exit(1)), 480_000);
   const { server, url } = await startServer(resolve(dir));
   const child = spawn(browser.command[0], browser.command.slice(1), { stdio: "inherit" });
   let failed = null; // the server program did not start
@@ -91,20 +93,26 @@ async function main() {
     if (!browser.sized) await call("POST", `/session/${session}/window/rect`, { x: 10, y: 40, width: 1000, height: 660 });
     await call("POST", `/session/${session}/url`, { url });
     const b = driver(session);
-    const until = async (test, what) => {
+    const until = async (test, what, ms = 60_000) => {
       let text = "";
-      for (const deadline = Date.now() + 60_000; Date.now() < deadline; await sleep(200)) {
+      for (const deadline = Date.now() + ms; Date.now() < deadline; await sleep(200)) {
         text = await b.evaluate(`document.getElementById("status").textContent`);
         if (test(text)) return text;
       }
-      throw new Error(`${what}: no result in 60 s (status: ${text})`);
+      throw new Error(`${what}: no result in ${ms / 1000} s (status: ${text})`);
     };
     const ready = await until((t) => /^(Ready|The reader did not load)/.test(t), "loading");
-    assert.equal(ready, "Ready. Drop a STEP file, or choose one.", "the reader loads and WebGL is on");
+    assert.equal(ready, "Ready. Drop a STEP file or a SolidCraft design, or choose one.", "the reader loads and WebGL is on");
     await b.evaluate(`document.getElementById("example").click()`);
     await until((t) => t.startsWith("example.step: "), "the example part");
     const line = await checkWheelAndFull(b);
-    console.log(`${s.capabilities.browserName} ${s.capabilities.browserVersion}: ${line}`);
+    // A SolidCraft design (CamCraftLabs#430): the module worker, the unpacking of the engine's parts and
+    // the engine itself work in this browser too.
+    const b64 = (await readDesign("sharp_corner")).toString("base64");
+    await b.evaluate(`(${DROP_IN_PAGE})("body", "sharp_corner.sc", ${JSON.stringify(b64)})`);
+    const design = await until((t) => t.startsWith("sharp_corner.sc: ") || t.startsWith("Cannot "), "a SolidCraft design", 180_000);
+    assert.match(design, /^sharp_corner\.sc: 1 problem in 4 places /);
+    console.log(`${s.capabilities.browserName} ${s.capabilities.browserVersion}: ${line}; ${design}`);
     console.log("browser test passed");
   } finally {
     if (session) await call("DELETE", `/session/${session}`).catch(() => {});

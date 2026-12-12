@@ -1,5 +1,5 @@
-//! A SolidCraft design (`.sc`, `.solidcraft`) to STEP, in memory, for the machinability web page
-//! (CamCraftLabs#255). Provenance: SolidCraft's own engine (MIT OR Apache-2.0), linked as a
+//! A SolidCraft design (`.sc`, `.solidcraft`) to STEP, in memory, for the web pages that check parts
+//! (CamCraftLabs#255, CamCraftLabs#430; `web/` has the scripts they share). Provenance: SolidCraft's own engine (MIT OR Apache-2.0), linked as a
 //! library and called the way `solidcraft-cli run <design> --out <part>.step` calls it: the
 //! design is read with the model it keeps (`read_design_with_model`), opened in a session, and
 //! exported with the `file.export` command. Nothing here reads the design format by hand.
@@ -7,7 +7,6 @@
 //! In the browser (wasm32) SolidCraft's file layer keeps files in memory: the STEP that
 //! `file.export` writes is taken from there. Natively it is written to a temp file and read back.
 
-#[cfg(target_arch = "wasm32")]
 mod abi;
 
 use serde_json::json;

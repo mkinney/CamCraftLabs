@@ -17,6 +17,7 @@ import { close, connect, findChrome, launch, sleep } from "./chrome.mjs";
 import { checkBoxes } from "./smoke-boxes.mjs";
 import { checkCard } from "./smoke-card.mjs";
 import { checkClean } from "./smoke-clean.mjs";
+import { checkDesigns } from "./smoke-designs.mjs";
 import { DROP_IN_PAGE, LEAVE_IN_PAGE } from "./smoke-drop.mjs";
 import { checkCardFix, checkNoFixOffered } from "./smoke-fix.mjs";
 import { checkFullCleared, checkFullScreen } from "./smoke-full.mjs";
@@ -60,7 +61,7 @@ async function main() {
   let browser = null;
   let ws = null;
   const errors = [];
-  const watchdog = setTimeout(() => (console.error("smoke test timed out"), process.exit(1)), 420_000);
+  const watchdog = setTimeout(() => (console.error("smoke test timed out"), process.exit(1)), 600_000);
   try {
     browser = await launch(chrome);
     const conn = await connect(browser);
@@ -89,7 +90,7 @@ async function main() {
 
     await api.send("Page.navigate", { url });
     const ready = await until((s) => s.startsWith("Ready") || s.startsWith("The reader did not load"), "loading");
-    assert.match(ready, /^Ready\. Drop a STEP file, or choose one\.$/, "the reader loads and WebGL is on");
+    assert.match(ready, /^Ready\. Drop a STEP file or a SolidCraft design, or choose one\.$/, "the reader loads and WebGL is on");
 
     await evaluate(`document.getElementById("example").click()`);
     const done = await until((s) => /^example\.step: /.test(s) || s.startsWith("Cannot check"), "the example part");
@@ -179,16 +180,17 @@ async function main() {
     const leave = await evaluate(LEAVE_IN_PAGE);
     assert.deepEqual(leave, { overChild: true, afterLeave: false }, "the page highlight while a file is dragged");
 
-    // A dropped SolidCraft design gets the pointer to the plugin, and the top of the page fits at
-    // 1366 x 768 and on a phone (CamCraftLabs#330): smoke-intro.mjs. The last drop left a result,
-    // so the design drop must clear it.
+    // Dropped SolidCraft designs (CamCraftLabs#430): smoke-designs.mjs. Only STEP files were checked so
+    // far, so nothing of the design reader may have been fetched.
+    const designs = await checkDesigns({ evaluate, dropInPage: DROP_IN_PAGE, until, shown, rulesOf: (p) => expectedRules(expected, p), partB64 });
+    // The top of the page fits at 1366 x 768 and on a phone (CamCraftLabs#330): smoke-intro.mjs.
     const intro = await checkIntro({ api, evaluate, dropInPage: DROP_IN_PAGE, shown });
 
-    // A dropped file that is not STEP gets a clear message and clears the old result.
+    // A dropped file that is neither STEP nor a design gets a clear message and clears the old result.
     const txt = await evaluate(`(${DROP_IN_PAGE})("body", "notes.txt", ${JSON.stringify(Buffer.from("not a part").toString("base64"))})`);
     assert.equal(txt.dropTaken, true, "a non-STEP drop is taken, not opened by the browser");
     const notStep = await shown();
-    assert.equal(notStep.status, "notes.txt is not a STEP file. Drop a file that ends in .step or .stp.");
+    assert.equal(notStep.status, "notes.txt is not a STEP file or a SolidCraft design. Drop a file that ends in .step, .stp, .sc or .solidcraft.");
     assert.deepEqual([notStep.rules, notStep.scoreShown, notStep.again], [[], false, false], "the old result is cleared");
     await expectFileName(evaluate, null, "a non-STEP drop");
 
@@ -349,7 +351,7 @@ async function main() {
     console.log(fullScreen);
     console.log(`${keyed}; file name under the chooser after a drop, a choice, the example and a fix`);
     console.log(`drops (target part: findings): ${drops.join("; ")}; not-STEP drop: message; same file chosen twice: checked twice`);
-    console.log(intro);
+    console.log(`${designs}\n${intro}`);
     console.log(`browser: headless; ${bsDone}; ${bs.score}; view: ${bs.triangles} triangles; ${demo}`);
     console.log(`browser: headless; ${plate}; the corner card marks ${groupFaces} faces, one place ${placeFaces}`);
     console.log(`Apply fix: ${fixed} ${after.score}; download ${after.download}\n${inCard}`);

@@ -274,7 +274,7 @@ export async function checkNoWebGL(api, evaluate, url, until) {
     await api.send("Page.navigate", { url });
     for (let i = 0; i < 200 && (await evaluate(`window.oldPage === true`)) !== false; i++) await sleep(100);
     const ready = await until((s) => s.startsWith("Ready") || s.startsWith("The reader did not load"), "loading without WebGL");
-    assert.equal(ready, "Ready. Drop a STEP file, or choose one. This browser has no WebGL, so the 3D view is off.");
+    assert.equal(ready, "Ready. Drop a STEP file or a SolidCraft design, or choose one. This browser has no WebGL, so the 3D view is off.");
     await evaluate(`document.getElementById("example").click()`);
     const done = await until((s) => /^example\.step: /.test(s) || s.startsWith("Cannot check"), "the example part without WebGL");
     assert.match(done, /^example\.step: \d+ problems? in 10 places /);

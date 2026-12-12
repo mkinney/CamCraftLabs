@@ -242,6 +242,10 @@ pub enum Check {
         /// change of plane is forbidden.
         #[serde(default)]
         plane_change: bool,
+        /// G41 and G42 count only when they start compensation (not a change of side while it
+        /// is on), and G40 only when it ends it.
+        #[serde(default)]
+        comp_change: bool,
     },
     /// Only these codes may be commanded, of every letter in `letters` (for example the G and
     /// M codes that a control supports).

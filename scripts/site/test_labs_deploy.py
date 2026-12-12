@@ -52,8 +52,15 @@ class WorkflowTests(unittest.TestCase):
     def test_every_action_is_pinned_by_commit_sha(self):
         uses = re.findall(r"(?m)^\s*- uses: (\S+)", self.code)
         self.assertTrue(uses)
-        for u in uses:
-            self.assertRegex(u, r"^[\w.-]+/[\w.-]+@[0-9a-f]{40}$", u)
+        # The one action of this repository (CamCraftLabs#430): the actions that it uses are pinned too.
+        local = [u for u in uses if u.startswith("./")]
+        self.assertEqual(local, ["./.github/actions/design-reader"])
+        action = (ROOT / local[0] / "action.yml").read_text(encoding="utf-8")
+        inner = re.findall(r"(?m)^\s*(?:- )?uses: (\S+)", action)
+        self.assertEqual(len(inner), 2)
+        for u in [u for u in uses if u not in local] + inner:
+            self.assertRegex(u, r"^[\w.-]+/[\w./-]+@[0-9a-f]{40}$", u)
+        self.assertNotIn("secrets.", action)
 
     def test_job_uses_the_environment_and_only_main(self):
         self.assertIn("environment: labs-site", self.code)
@@ -92,6 +99,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("--remap-path-prefix", self.code)
         self.assertIn("wasm32-unknown-unknown", self.code)
         order = [
+            "./.github/actions/design-reader",
             "scripts/site/build.sh",
             "scripts/site/check_site.py",
             "scripts/site/items.py",
@@ -234,6 +242,17 @@ class SmokeTests(unittest.TestCase):
         bad = smoke.check(self.base, self.site, ["nclint-web"])
         self.assertEqual(len(bad), 1)
         self.assertIn("nclint_web.wasm", bad[0])
+        self.assertIn("not the built file", bad[0])
+
+    def test_an_engine_part_of_another_build_fails(self):
+        # CamCraftLabs#430: the engine of the design reader comes in parts; one old part breaks it.
+        (self.site / "nclint-web" / "engine.0.bin").write_bytes(b"new")
+        self.types["/labs/nclint-web/engine.0.bin"] = "application/octet-stream"
+        self.assertEqual(smoke.check(self.base, self.site, ["nclint-web"]), [])
+        _Handler.bodies["/labs/nclint-web/engine.0.bin"] = b"old"
+        bad = smoke.check(self.base, self.site, ["nclint-web"])
+        self.assertEqual(len(bad), 1, bad)
+        self.assertIn("engine.0.bin", bad[0])
         self.assertIn("not the built file", bad[0])
 
     def test_a_page_of_another_build_fails(self):
