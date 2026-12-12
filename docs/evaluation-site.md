@@ -29,7 +29,7 @@ The item `redirect` sends only the labs folder's `.htaccess`, as the 301 to labs
 
 | Page | Kind | Source |
 |---|---|---|
-| index | computed tables of the web tools (three groups) with status, issues, merged PRs and open "Done means" items | README, `gh`, `scripts/site/tools.toml` |
+| index | computed tables of the web tools (three groups): Tool, What it does, Status (works / pilot / planned); when work remains, one link to a GitHub search for the tool's open issues; the issue and PR numbers and the open "Done means" items in one collapsed "Evidence" block per tool; how status is computed in the footer (CamCraftLabs#457) | README, `gh`, `scripts/site/tools.toml` |
 | `nclint-web/` | live: nc-lint as WebAssembly | `crates/nclint-web` |
 | `formulas-web/` | live: the published formulas as a calculator (WebAssembly), each with relation, valid range, source and page; millimetre or inch entry; no input has a default value | `crates/formulas-web`, `data/formulas/`, `data/refs/` |
 | `machinability/` | live: STEP reader and machinability as WebAssembly, 3D view | `crates/machinability-web` |
@@ -39,6 +39,8 @@ The item `redirect` sends only the labs folder's `.htaccess`, as the 301 to labs
 Publishing is OK'd for every Labs evaluation page under `camcraft/labs/` ([decision](decisions/88-publishing-ok.md)), now served at labs.craftydevs.org ([decision](decisions/338-labs-pages.md)). Deploy the `support` folder before an index that links it.
 
 A further tool joins the site when it has a browser build: its page folder, one `--live` line in `build.sh` and a `tools.toml` entry with `web = true` (a test checks that `build.sh` builds a page for every web tool). Both candidates that CamCraftLabs#88 named (`formulas`, `machinability`) have their page now.
+
+CI's `site` job also takes a full-page picture of the built index in headless Chrome (`node scripts/site/screenshot.mjs target/site labs-home.png`) and uploads it as the artifact `labs-home-screenshot`, so a review of a change to the index sees it without a build. The index as of CamCraftLabs#457: [labs-home.png](images/labs-home.png).
 
 Build one page alone: `sh crates/formulas-web/build.sh` (then `node crates/formulas-web/web/test.mjs target/formulas-web`), and the same for `nclint-web`, `machinability-web` and `moldability-web` (the last two tests also take the path of the command-line tool).
 
