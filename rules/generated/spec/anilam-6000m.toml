@@ -1,0 +1,82 @@
+# Spec for the generated rule file rules/generated/anilam-6000m.toml (CamCraftLabs#445).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "anilam-6000m"
+title = "ANILAM 6000M CNC control (generated from ncfacts)"
+
+[docs]
+"ANILAM 6000M CNC Programming and Operations Manual, P/N 70000487G" = "ANILAM 6000M manual 70000487G"
+
+[[rule]]
+id = "ANILAM-6000M-01"
+predicate = "claims"
+page = 57
+claims = [
+  { subject = "G28", predicate = "conflicts_with", object = "G41 G42 (tool diameter compensation)", page = 57 },
+]
+check = { kind = "forbidden_while", codes = ["G28"], state = "cutter_comp" }
+why = "Cutter diameter compensation G41 or G42 must be turned off before a G28 block; the two cannot run together."
+clean = "G40\nG28 G91 Z0.\n"
+fault = "G41 D1\nG1 X1.\nG28 G91 Z0.\n"
+
+# The claim says a plane *change* is refused, so re-commanding the plane that is
+# already active is not flagged (`plane_change`, as in the EMCO sets of #437).
+[[rule]]
+id = "ANILAM-6000M-02"
+predicate = "claims"
+page = 221
+claims = [
+  { subject = "G41", predicate = "conflicts_with", object = "plane change (G17, G18, G19)", page = 221 },
+  { subject = "G17", predicate = "is_a", object = "XY plane selection", page = 53 },
+  { subject = "G18", predicate = "is_a", object = "XZ plane selection", page = 53 },
+  { subject = "G19", predicate = "is_a", object = "YZ plane selection", page = 53 },
+]
+check = { kind = "forbidden_while", codes = ["G17", "G18", "G19"], state = "cutter_comp", plane_change = true }
+why = "A plane change G17, G18 or G19 cannot be programmed while tool compensation is active; cancel it with G40 first."
+clean = "G40\nG18\nG17\n"
+fault = "G41 D1\nG1 X1.\nG18\n"
+
+# The ellipse G5, spiral G6, elbow milling G49 and advanced scaling M700, M701
+# are incompatible with cutter diameter compensation.
+[[rule]]
+id = "ANILAM-6000M-03"
+predicate = "claims"
+page = 75
+claims = [
+  { subject = "G5", predicate = "conflicts_with", object = "G41, G42", page = 75 },
+  { subject = "G6", predicate = "conflicts_with", object = "G40, G41, G42", page = 76 },
+  { subject = "G49", predicate = "conflicts_with", object = "tool compensation", page = 130 },
+  { subject = "M700", predicate = "conflicts_with", object = "tool diameter compensation", page = 266 },
+  { subject = "M701", predicate = "conflicts_with", object = "tool diameter compensation", page = 266 },
+]
+check = { kind = "forbidden_while", codes = ["G5", "G6", "G49", "M700", "M701"], state = "cutter_comp" }
+why = "The ellipse, spiral, elbow milling and advanced scaling functions are incompatible with cutter diameter compensation; cancel it with G40 first."
+clean = "G40\nG5 X1. Z1.\nM701\n"
+fault = "G41 D1\nG1 X1.\nG5 X1. Z1.\n"
+
+[[rule]]
+id = "ANILAM-6000M-04"
+predicate = "claims"
+page = 86
+claims = [
+  { subject = "G79", predicate = "requires_word", object = "A, H, D", page = 86 },
+]
+check = { kind = "requires_word", triggers = ["G79"], any_of = ["A", "H", "D"] }
+severity = "warning"
+why = "Inferred: the claim says G79 requires the angle of the first hole A, the number of holes H and the bolt circle diameter D, and the check fires only when the block has none of them."
+clean = "G79 A90. H4. D50.\n"
+fault = "G79 F100.\n"
+
+[[rule]]
+id = "ANILAM-6000M-05"
+predicate = "claims"
+page = 87
+claims = [
+  { subject = "G179", predicate = "requires_word", object = "B, E", page = 87 },
+]
+check = { kind = "requires_word", triggers = ["G179"], any_of = ["B", "E"] }
+severity = "warning"
+why = "Inferred: the claim says G179 requires the number of holes in X (B) and in Y (E), and the check fires only when the block has neither word."
+clean = "G179 B3. E4.\n"
+fault = "G179 F100.\n"

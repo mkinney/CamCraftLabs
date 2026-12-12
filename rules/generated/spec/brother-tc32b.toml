@@ -1,0 +1,153 @@
+# Spec for the generated rule file rules/generated/brother-tc32b.toml (CamCraftLabs#445).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "brother-tc32b"
+title = "Brother TC-32B machining centre control (generated from ncfacts)"
+
+[docs]
+"Brother TC-32B NC Programming Manual" = "Brother TC-32B NC manual"
+
+# The data has no single-code modal group claim for this control, so there is no
+# same-group rule.
+
+[[rule]]
+id = "BROTHER-TC32B-01"
+predicate = "requires_word"
+subjects = ["G12", "G13"]
+page = 48
+why = "Omitting the D word in G12 or G13 triggers an alarm."
+clean = "G12 D1\nG13 D2\n"
+fault = "G12 X1. Y1.\n"
+
+[[rule]]
+id = "BROTHER-TC32B-02"
+predicate = "requires_word"
+subjects = ["G68"]
+page = 67
+why = "Omitting the rotation angle R triggers an alarm."
+clean = "G68 R45.\n"
+fault = "G68 X0 Y0\n"
+
+[[rule]]
+id = "BROTHER-TC32B-03"
+predicate = "claims"
+page = 125
+claims = [
+  { qualifier = "TC-32B", subject = "G77", predicate = "requires_word", object = "I or J", page = 125 },
+  { qualifier = "TC-32B", subject = "G78", predicate = "requires_word", object = "I or J", page = 126 },
+]
+check = { kind = "requires_word", triggers = ["G77", "G78"], any_of = ["I", "J"] }
+why = "A thread cutting cycle takes the pitch from I or the thread count from J; one of the two must be commanded."
+clean = "G77 I2.\nG78 J4.\n"
+fault = "G77 X1. Z-20.\n"
+
+# The coordinate calculation cycles take their parameters in the cycle block
+# itself (p.155, an alarm occurs without each). The claims say every word is
+# required; nc-lint can only check that at least one is present, so these are
+# warnings that fire when the block holds none of them.
+[[rule]]
+id = "BROTHER-TC32B-04"
+predicate = "claims"
+page = 155
+claims = [
+  { qualifier = "TC-32B", subject = "G36", predicate = "requires_word", object = "I, J, K, P", page = 155 },
+]
+check = { kind = "requires_word", triggers = ["G36"], any_of = ["I", "J", "K", "P"] }
+severity = "warning"
+why = "Inferred: the claim says I, J, K and P are each required in G36, and the check fires only when the block has none of the four words."
+clean = "G36 I10. J90. K4. P1.\n"
+fault = "G36 X1. Y1.\n"
+
+[[rule]]
+id = "BROTHER-TC32B-05"
+predicate = "claims"
+page = 155
+claims = [
+  { qualifier = "TC-32B", subject = "G38", predicate = "requires_word", object = "I, J", page = 155 },
+]
+check = { kind = "requires_word", triggers = ["G38"], any_of = ["I", "J"] }
+severity = "warning"
+why = "Inferred: the claim says the table requires I and J in G38 (K defaults to 1), and the check fires only when the block has neither word."
+clean = "G38 I10. J0.\n"
+fault = "G38 X1. Y1.\n"
+
+[[rule]]
+id = "BROTHER-TC32B-06"
+predicate = "claims"
+page = 155
+claims = [
+  { qualifier = "TC-32B", subject = "G39", predicate = "requires_word", object = "I, J, K, P, Q", page = 155 },
+]
+check = { kind = "requires_word", triggers = ["G39"], any_of = ["I", "J", "K", "P", "Q"] }
+severity = "warning"
+why = "Inferred: the claim says I, J, K, P and Q are each required in G39, and the check fires only when the block has none of the five words."
+clean = "G39 I10. J10. K2. P3. Q45.\n"
+fault = "G39 X1. Y1.\n"
+
+[[rule]]
+id = "BROTHER-TC32B-07"
+predicate = "claims"
+page = 39
+claims = [
+  { qualifier = "TC-32B", subject = "G02", predicate = "conflicts_with", object = "G36, G37, G38, G39", page = 39 },
+]
+check = { kind = "forbidden_while", codes = ["G36", "G37", "G38", "G39"], state = "arc_motion" }
+why = "The coordinate calculation codes G36 to G39 cannot be commanded in circular interpolation mode."
+clean = "G01 X1. Y1.\nG36 I10. J90. K4. P1.\n"
+fault = "G02 X1. Y1. I1.\nG36 I10. J90. K4. P1.\n"
+
+# G102, G103, G202 and G203 are the XZ and YZ circular interpolation codes;
+# cutter radius compensation with them stops the machine (p.35, p.36). The
+# claims also name rotation (G68, G168); nc-lint has no rotation state, so only
+# the compensation side is checked.
+[[rule]]
+id = "BROTHER-TC32B-08"
+predicate = "claims"
+page = 35
+claims = [
+  { qualifier = "TC-32B", subject = "G102", predicate = "conflicts_with", object = "G41, G42, G68, G168", page = 35 },
+  { qualifier = "TC-32B", subject = "G103", predicate = "conflicts_with", object = "G41, G42, G68, G168", page = 35 },
+  { qualifier = "TC-32B", subject = "G202", predicate = "conflicts_with", object = "G41, G42, G68, G168", page = 36 },
+  { qualifier = "TC-32B", subject = "G203", predicate = "conflicts_with", object = "G41, G42, G68, G168", page = 36 },
+]
+check = { kind = "forbidden_while", codes = ["G102", "G103", "G202", "G203"], state = "cutter_comp" }
+why = "Cutter radius compensation G41 or G42 with these interpolation codes raises an error and stops the machine; cancel it with G40 first."
+clean = "G40\nG02 X1. Z-1. K1.\n"
+fault = "G41 D1\nG1 X1.\nG102 X1. Z-1. K1.\n"
+
+[[rule]]
+id = "BROTHER-TC32B-09"
+predicate = "claims"
+page = 94
+claims = [
+  { qualifier = "TC-32B", subject = "G40", predicate = "same_block", object = "cancel move must use G00 or G01", page = 94 },
+]
+check = { kind = "forbidden_while", codes = ["G40"], state = "arc_motion" }
+why = "The compensation cancel move must be G00 or G01; an arc on the cancel block raises an alarm."
+clean = "G41 D1\nG1 X1.\nG40 G01 X0.\n"
+fault = "G41 D1\nG02 X1. Y1. I1.\nG40\n"
+
+[[rule]]
+id = "BROTHER-TC32B-10"
+predicate = "claims"
+page = 80
+claims = [
+  { qualifier = "TC-32B", subject = "G65", predicate = "conflicts_with", object = "all modal and one-shot G codes in same block", page = 80 },
+]
+check = { kind = "only_g_code", codes = ["G65"] }
+why = "A macro call G65 must be alone in its block; no other G code may share it."
+clean = "G65 P1000\n"
+fault = "G65 P1000 G90\n"
+
+[[rule]]
+id = "BROTHER-TC32B-11"
+predicate = "claims"
+page = 38
+claims = [
+  { qualifier = "TC-32B", subject = "G02", predicate = "same_block", object = "R and I/J/K cannot be commanded simultaneously", page = 38 },
+]
+check = { kind = "words_together", triggers = ["G02"], when = "motion", first = ["R"], second = ["I", "J", "K"] }
+why = "An arc is given either by its radius R or by its centre offsets I, J and K, not both; commanding both alarms."
+clean = "G02 X10. Y0. R5. F100.\n"
+fault = "G02 X10. Y0. R5. I5. F100.\n"

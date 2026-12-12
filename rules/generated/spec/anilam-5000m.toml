@@ -1,0 +1,122 @@
+# Spec for the generated rule file rules/generated/anilam-5000m.toml (CamCraftLabs#445).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "anilam-5000m"
+title = "ANILAM 5000M CNC control (generated from ncfacts)"
+
+[docs]
+"ANILAM 5000M CNC Programming and Operations Manual, P/N 70000508G" = "ANILAM 5000M manual 70000508G"
+
+[[rule]]
+id = "ANILAM-5000M-01"
+predicate = "requires_word"
+subjects = ["G1"]
+page = 45
+when = "motion"
+scope = "modal"
+why = "An active feedrate is required on a G1 block: it is programmed in this block or in an earlier one."
+clean = "F100.\nG1 X10.\n"
+fault = "G1 X10.\n"
+
+[[rule]]
+id = "ANILAM-5000M-02"
+predicate = "requires_word"
+subjects = ["G76"]
+page = 94
+why = "The hole diameter D word is required in a G76 cycle."
+clean = "G76 D8.\n"
+fault = "G76 X1. Y1.\n"
+
+# The cycle claims say every word is required; nc-lint can only check that at
+# least one is present, so these are warnings that fire when the block holds
+# none of the words.
+[[rule]]
+id = "ANILAM-5000M-03"
+predicate = "claims"
+page = 90
+claims = [
+  { subject = "G73", predicate = "requires_word", object = "X, Y, H, Z, A, E, I", page = 90 },
+]
+check = { kind = "requires_word", triggers = ["G73"], any_of = ["X", "Y", "H", "Z", "A", "E", "I"] }
+severity = "warning"
+why = "Inferred: the claim says G73 requires the X, Y, H, Z, A, E and I words, and the check fires only when the block has none of them."
+clean = "G73 X1. Y1. H2. Z-3. A4. E5. I6.\n"
+fault = "G73 F100.\n"
+
+[[rule]]
+id = "ANILAM-5000M-04"
+predicate = "requires_word"
+subjects = ["G75"]
+words = ["C", "H", "M", "U", "W", "Z"]
+page = 92
+severity = "warning"
+why = "Inferred: the claim says the C, H, M, U, W and Z words are each required in G75, and the check fires only when the block has none of them."
+clean = "G75 C1. H2. M3. U4. W5. Z-6.\n"
+fault = "G75 F100.\n"
+
+[[rule]]
+id = "ANILAM-5000M-05"
+predicate = "requires_word"
+subjects = ["G77"]
+words = ["D", "H", "Z"]
+page = 96
+severity = "warning"
+why = "Inferred: the claim says the D, H and Z words are each required in G77, and the check fires only when the block has none of them."
+clean = "G77 D8. H2. Z-6.\n"
+fault = "G77 F100.\n"
+
+[[rule]]
+id = "ANILAM-5000M-06"
+predicate = "claims"
+page = 86
+claims = [
+  { subject = "G79", predicate = "requires_word", object = "A, H, D", page = 86 },
+]
+check = { kind = "requires_word", triggers = ["G79"], any_of = ["A", "H", "D"] }
+severity = "warning"
+why = "Inferred: the claim says G79 requires the angle of the first hole A, the number of holes H and the bolt circle diameter D, and the check fires only when the block has none of them."
+clean = "G79 A90. H4. D50.\n"
+fault = "G79 F100.\n"
+
+[[rule]]
+id = "ANILAM-5000M-07"
+predicate = "requires_word"
+subjects = ["G178"]
+words = ["M", "W", "Z"]
+page = 119
+severity = "warning"
+why = "Inferred: the claim says the pocket length M, width W and depth Z words are each required in G178, and the check fires only when the block has none of them."
+clean = "G178 M10. W5. Z-2.\n"
+fault = "G178 F100.\n"
+
+[[rule]]
+id = "ANILAM-5000M-08"
+predicate = "claims"
+page = 87
+claims = [
+  { subject = "G179", predicate = "requires_word", object = "B, E", page = 87 },
+]
+check = { kind = "requires_word", triggers = ["G179"], any_of = ["B", "E"] }
+severity = "warning"
+why = "Inferred: the claim says G179 requires the number of holes in X (B) and in Y (E), and the check fires only when the block has neither word."
+clean = "G179 B3. E4.\n"
+fault = "G179 F100.\n"
+
+# The ellipse G5, spiral G6, elbow milling G49 and advanced scaling M700, M701
+# are incompatible with cutter diameter compensation, as on the 6000M.
+[[rule]]
+id = "ANILAM-5000M-09"
+predicate = "claims"
+page = 75
+claims = [
+  { subject = "G5", predicate = "conflicts_with", object = "G41, G42", page = 75 },
+  { subject = "G6", predicate = "conflicts_with", object = "G40, G41, G42", page = 76 },
+  { subject = "G49", predicate = "conflicts_with", object = "tool compensation", page = 132 },
+  { subject = "M700", predicate = "conflicts_with", object = "tool diameter compensation", page = 304 },
+  { subject = "M701", predicate = "conflicts_with", object = "tool diameter compensation", page = 304 },
+]
+check = { kind = "forbidden_while", codes = ["G5", "G6", "G49", "M700", "M701"], state = "cutter_comp" }
+why = "The ellipse, spiral, elbow milling and advanced scaling functions are incompatible with cutter diameter compensation; cancel it with G40 first."
+clean = "G40\nG5 X1. Y1.\nM701\n"
+fault = "G41 D1\nG1 X1. F100.\nG49 B5. K5. C1.\n"

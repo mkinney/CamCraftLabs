@@ -1,0 +1,44 @@
+# Spec for the generated rule file rules/generated/anilam-4200t.toml (CamCraftLabs#445).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "anilam-4200t"
+title = "ANILAM 4200T CNC control (generated from ncfacts)"
+
+[docs]
+"ANILAM Notice Programmation et de Fonctionnement CNC 4200T, P/N 70000412" = "ANILAM 4200T notice 70000412"
+
+[[rule]]
+id = "ANILAM-4200T-01"
+predicate = "requires_word"
+subjects = ["G1"]
+page = 37
+when = "motion"
+scope = "modal"
+why = "An active feed rate is required on a G1 block: it is programmed in this block or in an earlier one."
+clean = "F100.\nG1 X10. Z-5.\n"
+fault = "G1 X10. Z-5.\n"
+
+[[rule]]
+id = "ANILAM-4200T-02"
+predicate = "claims"
+page = 48
+claims = [
+  { subject = "G53", predicate = "conflicts_with", object = "G41/G42 must be cancelled before G53", page = 48 },
+]
+check = { kind = "forbidden_while", codes = ["G53"], state = "cutter_comp" }
+why = "Cutter compensation G41 or G42 must be cancelled before programming G53."
+clean = "G40\nG53 O1\n"
+fault = "G41 D1\nG1 X1.\nG53 O1\n"
+
+[[rule]]
+id = "ANILAM-4200T-03"
+predicate = "claims"
+page = 82
+claims = [
+  { subject = "G85", predicate = "conflicts_with", object = "Z when V is programmed", page = 82 },
+]
+check = { kind = "words_together", triggers = ["G85"], first = ["Z"], second = ["V"] }
+why = "A tapered thread block uses Z or V, but not both in the same block."
+clean = "G85 Z-20.\nG85 V-20.\n"
+fault = "G85 Z-20. V-20.\n"
