@@ -329,9 +329,16 @@ fn the_moldability_readme_has_what_the_issue_asks() {
         assert!(readme.contains(&format!("\n{heading}\n")), "{heading}");
     }
     assert!(readme.contains("**Preferences > Plugins**"));
-    // The button's name in every SolidCraft build the plugin supports, and that minimum
-    // (CamCraftLabs#431: the words stand beside the screenshots).
+    // The button's name in every SolidCraft build the plugin supports except the Mac App
+    // Store build (CamCraftLabs#307), and that minimum (CamCraftLabs#431: the words stand
+    // beside the screenshots).
     assert!(readme.contains("**Install from URL…**"));
+    // The Mac App Store exception carries its source, as the machinability guide's does
+    // (CamCraftLabs#307): the moldability guide has no Install section, so the README, the
+    // plugin's only install guide, carries the exception (CamCraftLabs#431).
+    for source in ["Mac App Store", "2.5.2", "from_addresses()", "0.52.0"] {
+        assert!(readme.contains(source), "{source}");
+    }
     let manifest = read_root("crates/moldability-plugin/src/manifest.rs");
     let min = manifest
         .split_once("MIN_HOST_VERSION: &str = \"")
