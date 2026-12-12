@@ -21,7 +21,9 @@ from plugin_ci import contains, first_json, install_zip  # noqa: E402
 # with "kind": "group" or "rule", the list's group or rule row of that rule (CamCraftLabs#309).
 # A step's "fillets": n counts the fillet rows of its `document.inspect` timeline. "$SCRATCH" in a
 # step's text is the run's own folder, where a step may save the design and open it again
-# (`file.save_as`, `doc.open`; CamCraftLabs#396).
+# (`file.save_as`, `doc.open`; CamCraftLabs#396). A step's "absent": [keys] are keys its result must
+# not have. A sequence's "user_data" is what the plugin's user storage holds before the first step,
+# {key: value}, for example what an older version left there (CamCraftLabs#462).
 
 SCRATCH = "$SCRATCH"
 
@@ -104,11 +106,21 @@ def script(steps, installed, approval):
     return {"commands": commands}
 
 
-def run_steps(sc, steps, design, scratch, n):
+def seed(settings, pid, user_data):
+    """Writes `user_data` where SolidCraft keeps plugin `pid`'s user storage under `settings`."""
+    folder = os.path.join(settings, "plugin-user-data")
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, f"{pid}.json"), "w", encoding="utf-8") as f:
+        json.dump(user_data, f)
+
+
+def run_steps(sc, steps, design, scratch, n, user_data=None, pid="machinability"):
     """Runs the steps on a fresh copy of the design with fresh user settings (the plugin's
-    stored rating starts empty). Returns (results, error)."""
+    stored rating starts empty, or with `user_data`). Returns (results, error)."""
     d = os.path.join(scratch, f"run-{n}")
     os.makedirs(os.path.join(d, "settings"), exist_ok=True)
+    if user_data is not None:
+        seed(os.path.join(d, "settings"), pid, user_data)
     path = os.path.join(d, "script.json")
     with open(path, "w", encoding="utf-8") as f:
         json.dump(in_scratch(steps, os.path.abspath(d)), f)
@@ -142,6 +154,8 @@ def check_steps(steps, results, error):
             break
         got = step_result(results[i])
         fails += [f"{label}: {e}" for e in contains(got, s.get("expect", {}), "result")]
+        fails += [f"{label}: result.{k} is there: {got[k]!r}" for k in s.get("absent", [])
+                  if isinstance(got, dict) and k in got]
         if "fillets" in s and fillets(got) != s["fillets"]:
             fails.append(f"{label}: {fillets(got)} fillet(s) in the timeline, expected {s['fillets']}")
     if error is not None and not (steps and "expect_error" in steps[-1]):
@@ -152,15 +166,16 @@ def check_steps(steps, results, error):
 def sequence(seq, sc, installed, approval, designs, scratch):
     design = os.path.abspath(os.path.join(designs, seq["design"]))
     steps, results, n = seq["steps"], [], 0
+    before, pid = seq.get("user_data"), os.path.basename(installed)
     while True:
         resolved = [resolve(s, results) for s in steps]
         todo = next((i for i, s in enumerate(resolved) if s is None), None)
         n += 1
         if todo is None:
-            results, error = run_steps(sc, script(resolved, installed, approval), design, scratch, n)
+            results, error = run_steps(sc, script(resolved, installed, approval), design, scratch, n, before, pid)
             return check_steps(steps, results, error)
         # Run the steps before the first one that needs a row, to read that row.
-        results, error = run_steps(sc, script(resolved[:todo], installed, approval), design, scratch, n)
+        results, error = run_steps(sc, script(resolved[:todo], installed, approval), design, scratch, n, before, pid)
         if error is not None:
             return check_steps(steps[:todo], results, error)
 

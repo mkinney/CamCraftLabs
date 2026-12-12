@@ -105,6 +105,10 @@ in CamCraftLabs.
   plugin’s saved user settings too** to drop its saved settings as well. The work folder and its
   files stay; delete them yourself if you like.
 
+If SolidCraft's banner "The plugin could not refresh after the design changed" still shows above the
+panel after an update, it is from the old version: restart SolidCraft to finish the update, or go
+on working, as the next change of the design clears it.
+
 ## Agents
 
 SolidCraft gives AI agents (its assistant chat and MCP clients) every entry of an installed plugin
