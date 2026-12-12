@@ -180,7 +180,7 @@ pub fn run(root: &Path, part_check: PartCheck) -> Result<Vec<String>, String> {
     let app = Arc::new(
         App::load(
             root,
-            PublicKey::from_hex(&hex(sk.verifying_key().as_bytes()))?,
+            Some(PublicKey::from_hex(&hex(sk.verifying_key().as_bytes()))?),
             Box::new(fetch),
         )?
         .with_jobs(jobs),

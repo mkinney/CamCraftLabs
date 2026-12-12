@@ -1,7 +1,8 @@
 //! `/nclint <file> <control>`: lints an attached G-code program with the `nc-lint` rule set
 //! of the control, answers with the findings in the CamCraftLabs#34 form (what, why, source,
-//! suggestions). The attachment is processed in memory and dropped; nothing is written to
-//! disk (see `attach`). Our own code.
+//! suggestions). The file is processed in memory and dropped; nothing is written to disk (see
+//! `attach`). On the HTTP route it is an attachment of Discord's hosts; on the `answer` route
+//! (CamCraftLabs#167) it is the local file that the caller named in the input. Our own code.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -9,7 +10,8 @@ use std::path::Path;
 use nc_lint::{RuleSet, lint};
 use serde_json::Value;
 
-use crate::attach::{Fetch, download, locate};
+use crate::Route;
+use crate::attach::{Fetch, download, locate, locate_local};
 use crate::reply::{ADVICE, Reply, opt_bool, opt_str};
 
 /// Largest attachment accepted, in bytes (posted programs are text; this is generous).
@@ -50,9 +52,21 @@ fn from_other_cam(text: &str) -> bool {
     OTHER_CAM.iter().any(|w| head.contains(w))
 }
 
-pub fn run(rules: &Rules, fetcher: &dyn Fetch, data: &Value, options: &[Value]) -> Reply {
+pub fn run(
+    rules: &Rules,
+    fetcher: &dyn Fetch,
+    data: &Value,
+    options: &[Value],
+    route: Route,
+) -> Reply {
     let public = opt_bool(options, "post_to_channel");
-    let (Some(control), Some(_)) = (opt_str(options, "control"), opt_str(options, "file")) else {
+    // A file option of the `answer` route names the local file with `path`; on the HTTP route
+    // it carries the attachment id in `value` (CamCraftLabs#167).
+    let has_file = match route {
+        Route::Http => opt_str(options, "file").is_some(),
+        Route::Answer => options.iter().any(|o| o["name"] == "file"),
+    };
+    let (Some(control), true) = (opt_str(options, "control"), has_file) else {
         return Reply::new(
             "Attach a program and pick a control: `/nclint file:<program> control:<control>`.",
         );
@@ -64,7 +78,11 @@ pub fn run(rules: &Rules, fetcher: &dyn Fetch, data: &Value, options: &[Value]) 
             known.join(", ")
         ));
     };
-    let at = match locate(data, options, MAX_BYTES) {
+    let located = match route {
+        Route::Http => locate(data, options, MAX_BYTES),
+        Route::Answer => locate_local(options, MAX_BYTES),
+    };
+    let at = match located {
         Ok(a) => a,
         Err(r) => return r,
     };
