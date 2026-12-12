@@ -12,14 +12,14 @@ use crate::motion::plane_axes;
 impl Sim<'_> {
     /// The frames of a canned cycle: an axis is in work coordinates when its start point
     /// is in the same ones; else the levels of the cycle cannot be compared with the
-    /// start, so nothing is known.
+    /// start, so nothing is known. An axis that was lost before the cycle keeps that reason.
     pub(crate) fn cycle_frame(&self) -> [Frame; 3] {
         [0, 1, 2].map(|i| {
             let work = self.work_frame(i);
-            if self.st.frame[i] == work {
-                work
-            } else {
-                Frame::Unknown
+            match self.st.frame[i] {
+                Frame::Unknown => Frame::Unknown,
+                f if f == work => work,
+                _ => Frame::CycleStart,
             }
         })
     }

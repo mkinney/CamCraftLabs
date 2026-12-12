@@ -174,6 +174,15 @@ class ReadmeText(unittest.TestCase):
         for name in sorted(repo_files.EXTRAS["machinability"]):
             self.assertIn(name, shipped, f"{name} is allowed but the template does not ship it")
 
+    def test_the_picture_notes_name_one_plugin_version(self):
+        # The pictures are retaken as a set (#384: v0.2.2), so the note under them and the note
+        # under the install screen name the same version, and no second note is left behind.
+        text = " ".join(readme().split())
+        taken = re.findall(r"with the plugin at v(\d+\.\d+\.\d+)", text)
+        self.assertEqual(len(taken), 1, taken)
+        update = re.findall(r"The picture shows an update from v[\d.]+ to v(\d+\.\d+\.\d+)", text)
+        self.assertEqual(update, taken)
+
     def test_the_readme_passes_the_public_files_check(self):
         with tempfile.TemporaryDirectory() as repo:
             subprocess.run(["sh", os.path.join(HERE, "make-repo.sh"), repo], check=True, capture_output=True)
@@ -332,7 +341,7 @@ class Screenshots(unittest.TestCase):
     def test_the_template_pictures_get_the_same_checks(self):
         # The docs/images/ pictures of #222: real PNGs, no hidden path, shown by the README. They
         # are named one by one, so the size limit of docs/install/ does not apply to them.
-        rel = "docs/images/03-permission-screen.png"
+        rel = "docs/images/05-rated-score-and-findings.png"  # one over that limit
         with open(os.path.join(self.repo, rel), "rb") as f:
             good = f.read()
         self.assertGreater(len(good), repo_files.IMAGE_MAX_BYTES)
@@ -349,7 +358,7 @@ class Screenshots(unittest.TestCase):
             text = f.read()
         with open(page, "w", encoding="utf-8") as f:
             f.write(text.replace(rel, "docs/images/08-clean-part-no-problems.png"))
-        with self.assertRaisesRegex(SystemExit, "does not show: .*03-permission-screen"):
+        with self.assertRaisesRegex(SystemExit, "does not show: .*05-rated-score"):
             repo_files.only_allowed(self.repo)
 
     def test_refresh_copies_the_screenshots_and_does_not_call_them_dropped(self):

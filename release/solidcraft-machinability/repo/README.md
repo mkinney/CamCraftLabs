@@ -23,12 +23,12 @@ Include the plugin version (Preferences > Plugins) and, if you can, the part (a 
 
 | | |
 |---|---|
-| ![Findings marked on the model](docs/images/06-findings-marked-on-model.png) | ![Fix chosen: corners rounded, score 39 to 100](docs/images/07-apply-fix-result.png) |
-| Click a finding: its faces are marked on the model. | **Fix chosen** rounds the corners as a normal undoable step. |
+| ![Findings marked on the model](docs/images/06-findings-marked-on-model.png) | ![Fix chosen: the square pocket's corners rounded](docs/images/07-apply-fix-result.png) |
+| Click a finding: its faces are marked on the model. | **Fix chosen** rounds a corner as a normal undoable step. The score stays 0 here: the part's other findings remain. |
 | ![A clean part: no problems found](docs/images/08-clean-part-no-problems.png) | ![Install from URL](docs/images/02-install-from-github.png) |
 | A part with nothing to fix. | Install from URL with `mkinney/solidcraft-machinability`. |
 
-The pictures in this README are from SolidCraft 0.61.0 (macOS) with the plugin at v0.2.0.
+The pictures in this README are from SolidCraft 0.61.0 (macOS) with the plugin at v0.2.2.
 
 ## Install in SolidCraft
 
@@ -58,8 +58,8 @@ were walked through on SolidCraft 0.60.2 on macOS.
 
    ![The install screen, here for an update](docs/images/03-permission-screen.png)
 
-   The picture shows an update from v0.1.0 to v0.2.0, so its button reads **Update** and it lists
-   what changed. v0.2.0 asked for 11 commands.
+   The picture shows an update from v0.2.0 to v0.2.2, so its button reads **Update** and it says
+   what changed in the permissions.
 8. Click **Install**.
 9. Back on the Plugins page, **Machinability** is listed under **Installed** with its switch on.
    Click **OK**.
@@ -68,7 +68,7 @@ No restart is needed. To install straight from GitHub instead of a downloaded zi
 **Install from URL…** on the same page (step 6), paste `mkinney/solidcraft-machinability`, click
 **Review package** and go on from step 7. SolidCraft then checks the zip against the SHA-256 that
 GitHub lists for it. To pin a version, add it to the name:
-`mkinney/solidcraft-machinability@v0.2.0`. The plugin is not in the SolidCraft Workshop yet, so the
+`mkinney/solidcraft-machinability@v0.2.2`. The plugin is not in the SolidCraft Workshop yet, so the
 screen says "Not in the Workshop, not reviewed". (The Mac App Store build of SolidCraft installs
 plugins from a file only.)
 
