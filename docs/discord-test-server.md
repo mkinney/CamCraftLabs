@@ -1,7 +1,9 @@
 # Running the Discord bot on a test server
 
 Status: **written; rehearsed on the host, not run on Discord** (tracked in CamCraftLabs#167).
-The host rehearsal of the HTTP route below passed; its record is on CamCraftLabs#167. The test
+The host rehearsal of the HTTP route below passed; its record is on CamCraftLabs#167. The code
+of both bots is merged; what is left is the deploy and the owner's try-out, recorded in
+[discord-test-server-results.md](discord-test-server-results.md). The test
 server now takes the **gateway hand-off route** (owner's option A of 2026-12-11 on that
 issue): the Labs commands run through the existing CamCraft Bot, and this program answers one
 command per call with `discord-bot answer`. The HTTP route below stays documented for a later
@@ -54,9 +56,14 @@ rate limits. It writes no file. CamCraft Bot registers the commands without the 
 flag (the `answer` mode answers commands only), so the options are typed; the answers name the
 valid values when one is wrong.
 
-The record of the run on the test server goes to CamCraftLabs#167 in the form of step 7 below,
-with the commit shas of both bots, and no host name, URL, ID or token in it. The `preflight`
-line and the "other host" refusal of that form are of the HTTP route only: leave them out.
+4. In CamCraft Bot's env file, set `LABS_BOT_BIN` to the built binary and `LABS_BOT_ROOT` to
+   the checkout of this repository, then restart CamCraft Bot. Its log says "the nine Labs
+   commands are registered (hand-off mode)", or says why they are off.
+5. Try the nine commands and fill in
+   [discord-test-server-results.md](discord-test-server-results.md): it has the commands, what
+   each answer should show, the small sample files, and the checks that no file is left. Post
+   the same results on CamCraftLabs#167, with the commit shas of both bots, and no host name,
+   URL, ID or token in them.
 
 ## The HTTP route: the interactions endpoint (a later public launch)
 
@@ -129,8 +136,7 @@ The rehearsal does not replace the run below: Discord takes no part in it.
    and both forms of `/support`: `/support post:<post>` and `/support vendor:<vendor> model:<model>`,
    picking the vendor and model from the autocomplete list).
    `/machinability` and `/audit` answer "working" first. Then the result replaces it.
-7. Record the run on CamCraftLabs#167 (the test-server item of CamCraftLabs#44; close #167 after
-   the record, then #44 closes by hand): the date, the commands tried, what the answers were, and
+7. Record the run on CamCraftLabs#167: the date, the commands tried, what the answers were, and
    that no file stays on the host (`ls $TMPDIR` before and after). A record in this form is
    enough (no host name, URL, ID or token in it):
 
