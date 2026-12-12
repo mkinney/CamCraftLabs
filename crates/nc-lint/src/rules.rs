@@ -4,7 +4,9 @@
 use serde::Deserialize;
 
 use crate::advice::{Advice, SuggestSpec};
+use crate::check::show;
 use crate::source::Source;
+use crate::state::{Modal, Plane};
 use crate::token::{Code, Dialect, parse_code};
 
 /// A rule file: the rules of one control.
@@ -27,6 +29,14 @@ pub struct RuleSet {
     /// (Okuma OSP `$`); none on most controls.
     #[serde(default)]
     pub continuation: Option<char>,
+    /// The canned cycles of this control that mean something else on others (Mazak mill
+    /// `G75`); the usual ones (G73, G74, G76, G77, G81 to G89, G84.2, G84.3) need no entry.
+    #[serde(default)]
+    pub cycles: Vec<String>,
+    /// The modal motion codes of this control besides G00 to G03 (KND K0T threading `G32`).
+    /// They mean something else on others, such as the `G32` feed mode of the Fagor 8035 T.
+    #[serde(default)]
+    pub motions: Vec<String>,
     #[serde(rename = "rule")]
     pub rules: Vec<Rule>,
 }
@@ -183,6 +193,20 @@ pub enum State {
     NotXyPlane,
 }
 
+impl State {
+    /// The state in a finding's message.
+    pub(crate) fn name(self) -> &'static str {
+        match self {
+            State::CannedCycle => "a canned cycle is active",
+            State::CutterComp => "cutter compensation is active",
+            State::ArcMotion => "in arc mode (G02/G03)",
+            State::InverseTime => "inverse time feed (G93) is active",
+            State::ConstantSurfaceSpeed => "constant surface speed (G96) is active",
+            State::NotXyPlane => "the active plane is G18 or G19",
+        }
+    }
+}
+
 fn unbounded() -> f64 {
     f64::INFINITY
 }
@@ -249,11 +273,17 @@ pub enum Check {
         /// allowed: only a change of plane is forbidden.
         #[serde(default)]
         plane_change: bool,
+        /// For `plane_change`: the control's plane at program start (a lathe starts in G18).
+        #[serde(default)]
+        start_plane: Plane,
         /// G41 and G42 count only when they start compensation (not a change of side
         /// while it is on), and G40 only when it ends it.
         #[serde(default)]
         comp_change: bool,
     },
+    /// These canned cycles must not run while G99 (return to the R point) is active, whichever
+    /// of the two comes first: G99 is modal until G98.
+    CycleReturnR { cycles: Vec<String> },
     /// Only these codes may be commanded, of every letter in `letters` (a control's G and M codes).
     AllowedCodes {
         letters: Vec<char>,
@@ -288,9 +318,14 @@ pub enum Check {
 }
 
 impl RuleSet {
-    /// Reads a rule file's text and checks that every code in it parses.
+    /// Reads a rule file's text and checks that every code in it parses, and that the modal
+    /// state follows each code that a rule looks for in it (the rule could never fire).
     pub fn from_toml(text: &str) -> Result<Self, String> {
         let set: RuleSet = toml::from_str(text).map_err(|e| format!("rule file: {e}"))?;
+        for c in set.cycles.iter().chain(&set.motions) {
+            parse_code(c).map_err(|e| format!("cycles or motions: {e}"))?;
+        }
+        let modal = Modal::for_control(codes(&set.cycles), codes(&set.motions));
         for rule in &set.rules {
             if let Check::ForbiddenWhile {
                 state: State::CannedCycle | State::ArcMotion | State::NotXyPlane,
@@ -309,25 +344,16 @@ impl RuleSet {
                 .flatten()
                 .try_for_each(|c| parse_code(c).map(|_| ()))
                 .map_err(|e| format!("rule {}: {e}", rule.id))?;
+            let lost = codes(rule.check.motion_codes());
+            if let Some(&c) = lost.iter().find(|&&c| !modal.follows(c)) {
+                return Err(format!(
+                    "rule {}: {} is no motion code or cycle of this set (name it in motions or cycles)",
+                    rule.id,
+                    show(c)
+                ));
+            }
         }
         Ok(set)
-    }
-}
-
-impl Check {
-    fn code_lists(&self) -> Vec<&Vec<String>> {
-        match self {
-            Check::RequiresWord { triggers, .. } | Check::WordsTogether { triggers, .. } => {
-                vec![triggers]
-            }
-            Check::ForbiddenWhile { codes, .. }
-            | Check::AllowedCodes { codes, .. }
-            | Check::OnlyGCode { codes }
-            | Check::ProgramEnd { codes, .. } => vec![codes],
-            Check::AxisAfterCancel { exempt } => vec![exempt],
-            Check::SameGroup { groups } => groups.iter().collect(),
-            _ => Vec::new(),
-        }
     }
 }
 

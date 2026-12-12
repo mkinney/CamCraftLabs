@@ -3,8 +3,9 @@
 
 use crate::advice::Advice;
 use crate::rules::{Check, Rule, RuleSet, Scope, Severity, State, codes};
-use crate::state::{Modal, MoveKind, block_motion, is_cycle, letter_index, moves_axis, triggered};
+use crate::state::{Modal, MoveKind, letter_index, moves_axis};
 use crate::token::{Block, Code, Dialect, FormatIssue, tokenize_joined};
+use crate::trigger::triggered;
 
 /// One finding.
 #[derive(Debug, Clone, PartialEq)]
@@ -30,7 +31,7 @@ pub struct Finding {
 
 /// Lints a program's text with a rule set.
 pub fn lint(text: &str, set: &RuleSet) -> Vec<Finding> {
-    let mut modal = Modal::default();
+    let mut modal = Modal::for_control(codes(&set.cycles), codes(&set.motions));
     let mut out = Vec::new();
     let blocks = match set.dialect {
         Dialect::WordAddress => tokenize_joined(text, &set.keywords, set.continuation),
@@ -99,18 +100,19 @@ fn check_before(rule: &Rule, block: &Block, modal: &Modal) -> Option<String> {
             state,
             same_block,
             plane_change,
+            start_plane,
             comp_change,
         } => {
             let mut list = codes(c);
-            list.retain(|&c| !*plane_change || c != ('G', modal.plane));
+            list.retain(|&c| !*plane_change || c != modal.active_plane(*start_plane));
             list.retain(|&c| !*comp_change || modal.changes_comp(c));
             let (code, here) = forbidden_now(block, modal, &list, *state, *same_block)?;
             let when = if here { " (set in this block)" } else { "" };
-            Some(format!("{} while {}{when}", show(code), state_name(*state)))
+            Some(format!("{} while {}{when}", show(code), state.name()))
         }
         Check::AxisAfterCancel { exempt } => {
             let bad = modal.cancelled
-                && block_motion(block).is_none()
+                && modal.block_motion(block).is_none()
                 && moves_axis(block)
                 && !codes(exempt).iter().any(|&c| block.has_code(c));
             bad.then(|| "axis words after G80 without a new motion code".to_string())
@@ -170,17 +172,6 @@ pub(crate) fn show(c: Code) -> String {
     }
 }
 
-fn state_name(s: State) -> &'static str {
-    match s {
-        State::CannedCycle => "a canned cycle is active",
-        State::CutterComp => "cutter compensation is active",
-        State::ArcMotion => "in arc mode (G02/G03)",
-        State::InverseTime => "inverse time feed (G93) is active",
-        State::ConstantSurfaceSpeed => "constant surface speed (G96) is active",
-        State::NotXyPlane => "the active plane is G18 or G19",
-    }
-}
-
 /// A code of `list` in a forbidden state: on before the block, or (`same_block`, true) set in it.
 fn forbidden_now(
     block: &Block,
@@ -191,7 +182,7 @@ fn forbidden_now(
 ) -> Option<(Code, bool)> {
     let has = |n| block.has_code(('G', n));
     let before = match state {
-        State::CannedCycle => modal.motion.is_some_and(is_cycle) && !has(800),
+        State::CannedCycle => modal.in_cycle() && !has(800),
         State::CutterComp => modal.comp && !has(400),
         State::ArcMotion => matches!(modal.effective_motion(block), Some(('G', 20 | 30))),
         State::InverseTime => modal.inverse_time && !has(940) && !has(950),
@@ -229,7 +220,7 @@ fn state_setters(state: State) -> &'static [Code] {
 /// The state holds after the block (the block's own modal codes count).
 fn state_after(modal: &Modal, s: State) -> bool {
     match s {
-        State::CannedCycle => modal.motion.is_some_and(is_cycle),
+        State::CannedCycle => modal.in_cycle(),
         State::CutterComp => modal.comp,
         State::ArcMotion => matches!(modal.motion, Some(('G', 20 | 30))),
         State::InverseTime => modal.inverse_time,
@@ -351,6 +342,10 @@ fn check_after(
             let others: Vec<String> = block.codes('G').filter(|g| *g != code).map(show).collect();
             (!others.is_empty())
                 .then(|| format!("{} shares its block with {}", show(code), others.join(" ")))
+        }
+        Check::CycleReturnR { cycles } => {
+            let cycle = modal.cycle_with_r_return(block, &codes(cycles))?;
+            Some(format!("{} while G99 is active", show(cycle)))
         }
         Check::FullCircleR {} => {
             let s = step?;

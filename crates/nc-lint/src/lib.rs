@@ -6,6 +6,7 @@ pub mod advice;
 pub mod builtin;
 pub mod canon;
 pub mod check;
+mod check_codes;
 pub mod frame;
 pub mod generate;
 mod generate_claims;
@@ -20,6 +21,7 @@ pub mod rules;
 pub mod source;
 pub mod state;
 pub mod token;
+mod trigger;
 
 pub use advice::Advice;
 pub use check::{Finding, lint};
