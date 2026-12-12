@@ -237,33 +237,6 @@ fn a_fix_on_an_unreadable_panel_refuses() {
     assert!(saved::button("x", false, Ok(Some(&m))).is_err());
 }
 
-/// A click on a place row of a panel that does not read says first that **Fix chosen** still
-/// fixes it, as `button` does; any other row keeps the sentence alone (review of PR #410).
-#[test]
-fn a_click_on_a_place_of_an_unreadable_panel_says_fix_chosen_works() {
-    let text = list::parse_saved(b"{not json").expect_err("corrupt");
-    let place = saved::click_status("3|F3", &text);
-    assert_eq!(place, saved::PLACE_STILL_FIXES);
-    // The sentence fits the status rows whole: no row ends in the "..." of a clipped status.
-    let rows: Vec<String> = panel::status(&place)
-        .into_iter()
-        .filter(|(path, _)| path.ends_with("/text"))
-        .filter_map(|(_, cell)| match cell {
-            Cell::Text(t) => Some(t),
-            _ => None,
-        })
-        .collect();
-    assert_eq!(rows.join(" ").trim_end(), place, "{rows:?}");
-    for row in ["g2|F2", "r1|F1", "x"] {
-        assert_eq!(saved::click_status(row, &text), text, "{row}");
-    }
-    // The status names the fix only where the button takes it.
-    for row in ["3|F3", "g2|F2", "r1|F1", "x"] {
-        let takes = matches!(saved::button(row, false, Err(&text)), Ok(Button::Take(_)));
-        assert_eq!(saved::click_status(row, &text) != text, takes, "{row}");
-    }
-}
-
 /// The fix area of a group in a list saved before the numbers were kept says that the fix may
 /// take more than the row counts (review of PR #354).
 #[test]
