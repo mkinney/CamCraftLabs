@@ -1,6 +1,8 @@
 // Glue between JavaScript and nclint_web.wasm (CamCraftLabs#27). Original design; the
 // interface is the one in crates/nclint-web/src/abi.rs. Used by the page and by the Node test.
 
+import { MAX_FILE_MB } from "./files.js";
+
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
@@ -33,6 +35,8 @@ export async function load(wasmBytesOrResponse) {
       const c = encoder.encode(control);
       const p = encoder.encode(program);
       const ptr = x.input_buffer(c.length + p.length);
+      // Over the module's limit: it made no buffer, so there is nowhere to write (CamCraftLabs#379).
+      if (!ptr) return { ok: false, error: `the program is larger than ${MAX_FILE_MB} MB` };
       // The memory may have grown while the buffer was made, so the view is taken after.
       const view = new Uint8Array(x.memory.buffer, ptr, c.length + p.length);
       view.set(c, 0);

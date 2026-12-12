@@ -100,6 +100,23 @@ impl Drop for Fake {
     }
 }
 
+/// The Unix time now, as Discord writes it in the timestamp header.
+pub fn unix_now() -> String {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .expect("clock")
+        .as_secs()
+        .to_string()
+}
+
+/// The bot program of this build, which checks one part in a process of its own.
+pub fn part_check(limit: std::time::Duration) -> discord_bot::part_check::PartCheck {
+    discord_bot::part_check::PartCheck {
+        program: env!("CARGO_BIN_EXE_discord-bot").into(),
+        limit,
+    }
+}
+
 pub fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }

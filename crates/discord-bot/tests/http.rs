@@ -49,8 +49,14 @@ fn signed_requests_over_http() {
         let (a, s) = (app.clone(), srv.clone());
         std::thread::spawn(move || server::serve(&a, &s))
     };
-    let ts = "1700000000";
-    let sign = |b: &str| hex(&sk.sign(format!("{ts}{b}").as_bytes()).to_bytes());
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .expect("clock")
+        .as_secs();
+    let ts = now.to_string();
+    let ts = ts.as_str();
+    let sign_at = |ts: &str, b: &str| hex(&sk.sign(format!("{ts}{b}").as_bytes()).to_bytes());
+    let sign = |b: &str| sign_at(ts, b);
 
     let ping = r#"{"type":1}"#;
     let (status, body) = post(port, "/interactions", &sign(ping), ts, ping);
@@ -73,6 +79,10 @@ fn signed_requests_over_http() {
     );
     let (status, _) = post(port, "/interactions", "00", ts, ping);
     assert!(status.contains("401"), "{status}");
+    // A captured request, sent again ten minutes later (CamCraftLabs#378).
+    let old = (now - 600).to_string();
+    let (status, _) = post(port, "/interactions", &sign_at(&old, ping), &old, ping);
+    assert!(status.contains("401"), "old timestamp: {status}");
     let (status, _) = post(port, "/other", &sign(ping), ts, ping);
     assert!(status.contains("404"), "{status}");
 

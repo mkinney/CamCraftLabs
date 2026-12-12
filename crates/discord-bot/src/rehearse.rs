@@ -20,13 +20,15 @@ pub use crate::rehearse_plan::uncovered;
 use crate::rehearse_plan::{CDN, PROGRAM, PROJECT, plan, refusals};
 
 use crate::https::{HttpsFetch, HttpsFollowup};
-use crate::jobs::{Jobs, Queue};
+use crate::jobs::{Jobs, MAX_WAIT, Queue};
+use crate::part_check::{self, PartCheck};
 use crate::{App, Fetch, PublicKey, commands, preflight, server};
 
 /// A test part of the machinability crate, read from the checkout.
 const PART: &str = "data/machinability/parts/thin_wall.step";
-/// How long a heavy job may take (the STEP reader may start a container).
-const JOB_WAIT: Duration = Duration::from_secs(120);
+/// How long a heavy job may take: a little more than the bot's own limit for a part, so that a
+/// part that is stopped shows the bot's answer in the record.
+const JOB_WAIT: Duration = Duration::from_secs(part_check::LIMIT.as_secs() + 30);
 
 /// A signing key from the process's random hash seeds: good enough for a key that signs
 /// requests to 127.0.0.1 for a few seconds and is then dropped.
@@ -142,8 +144,8 @@ fn temp_entries() -> BTreeSet<String> {
 }
 
 /// Runs the rehearsal against the data of the checkout at `root`. Returns the record, or
-/// the first step that failed.
-pub fn run(root: &Path) -> Result<Vec<String>, String> {
+/// the first step that failed. `part_check` is the program that checks the STEP part.
+pub fn run(root: &Path, part_check: PartCheck) -> Result<Vec<String>, String> {
     let missing = uncovered();
     if !missing.is_empty() {
         return Err(format!(
@@ -168,6 +170,8 @@ pub fn run(root: &Path) -> Result<Vec<String>, String> {
             "http://{}/api/v10",
             discord.host
         ))),
+        part_check,
+        max_wait: MAX_WAIT,
     };
     let fetch = ToFake {
         inner: HttpsFetch::local(&[cdn.host.as_str()]),
@@ -215,12 +219,13 @@ fn steps(
         .http_status_as_error(false)
         .build()
         .into();
-    let ts = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs())
-        .to_string();
     let send = |v: &Value| -> Result<Value, String> {
         let body = v.to_string();
+        // A new timestamp for each request: the bot refuses one that is minutes old.
+        let ts = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map_or(0, |d| d.as_secs())
+            .to_string();
         let sig = hex(&sk.sign(format!("{ts}{body}").as_bytes()).to_bytes());
         let mut r = agent
             .post(url)

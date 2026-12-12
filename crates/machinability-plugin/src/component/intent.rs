@@ -2,11 +2,13 @@
 //! `set-intent` and `intent` entries for agents and scripts, and the settings of a rating or a
 //! fix, with the design's intent over the plugin's settings. `set-intent` writes with
 //! `storage.set` only when the intent changes (one undo step); `intent` only reads. The fields,
-//! checks and replies are intent.rs, tested natively.
+//! checks and replies are intent.rs, tested natively. `intent-edit` (#396) opens the
+//! `set-intent` dialog filled with the design's intent.
 //! Provenance: our own code against SolidCraft's design storage (`docs/plugins.md`, "Design
 //! storage (`storage@0.1`)", Apache-2.0), v0.60.2.
 
 use super::craft::plugin::types::PluginError;
+use super::craft::plugin::{forms, log};
 use super::requirement::document;
 use super::{invalid, run};
 use crate::intent::{self, Intent};
@@ -30,6 +32,11 @@ pub(super) fn set(params: &Value) -> Result<Value, PluginError> {
     let changed = write.is_some();
     if let Some(doc) = write {
         run("storage.set", &json!({ "document": doc }))?;
+        // The panel's rating used the old intent (#396). Best effort: the intent is stored.
+        if let Err(e) = super::status(intent::CHANGED) {
+            let why = format!("machinability: could not mark the panel's rating ({e:?})");
+            super::say(log::Level::Warn, &why);
+        }
     }
     Ok(intent::set_reply(now.as_ref(), changed))
 }
@@ -37,4 +44,14 @@ pub(super) fn set(params: &Value) -> Result<Value, PluginError> {
 /// `intent`: the design's intent, read only.
 pub(super) fn get() -> Result<Value, PluginError> {
     Ok(intent::read_reply(&document()?))
+}
+
+/// `intent-edit` (**Edit intent** in the panel, **Intent** in the ribbon, CamCraftLabs#396):
+/// opens the `set-intent` dialog filled with the design's intent, or with the plugin settings
+/// when the design keeps none.
+pub(super) fn edit() -> Result<Value, PluginError> {
+    let saved = super::stored("settings")?.unwrap_or_else(|| json!({}));
+    let values = intent::edit_values(&document()?, &saved);
+    forms::open(intent::SET_ENTRY, &values.to_string())?;
+    Ok(json!({"opened": intent::SET_ENTRY}))
 }

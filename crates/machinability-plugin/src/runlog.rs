@@ -18,6 +18,11 @@ pub const LINE_BYTES: usize = 300;
 /// The work-folder file **Save log** writes.
 pub const LOG_FILE: &str = "machinability-log.txt";
 
+/// The entries the run log records: the ones that rate the design or fix its shape.
+pub fn logged(entry: &str) -> bool {
+    entry == "rate" || entry.starts_with("fix")
+}
+
 /// One finished run.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Run {

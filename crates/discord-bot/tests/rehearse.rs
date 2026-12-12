@@ -3,8 +3,11 @@
 //! temporary folder is the same before and after. The STEP reader is the shell stand-in of
 //! tests/attachments.rs.
 
+mod common;
+
 use std::path::Path;
 
+use discord_bot::part_check::LIMIT;
 use discord_bot::{commands, rehearse};
 
 fn line<'a>(record: &'a [String], start: &str) -> &'a str {
@@ -34,7 +37,7 @@ fn the_rehearsal_runs_every_command_and_leaves_no_file() {
     );
 
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let record = rehearse::run(&root).expect("rehearsal");
+    let record = rehearse::run(&root, common::part_check(LIMIT)).expect("rehearsal");
     let text = record.join("\n");
 
     assert!(text.contains("not the test-server run"), "{text}");

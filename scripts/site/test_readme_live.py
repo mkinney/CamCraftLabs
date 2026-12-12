@@ -5,10 +5,13 @@
 Provenance: our own test. A tool with `web = true` in tools.toml is deployed on every push to main:
 to Cloudflare Pages at labs.craftydevs.org by ci.yml's `pages` job (CamCraftLabs#338). So its README
 row must link the live page at that job's public address, must not still say that the page waits for
-a deploy, and must not link the old address (now a redirect). No network.
+a deploy, and must not link the old address (now a redirect). No other tracked file links it either
+(web pages, the plugin repository's template, crates, scripts), except the few in OLD_LINK_KEPT. No
+network; needs git.
 """
 
 import re
+import subprocess
 import sys
 import tomllib
 import unittest
@@ -22,6 +25,34 @@ import build_site as bs  # noqa: E402
 
 
 OLD_URL = "https://craftydevs.org/camcraft/labs/"
+
+# A link (with a scheme, or scheme-relative) to the old address, as bytes, so binary files need no decoding.
+OLD_LINK = re.compile(rb"(?:https?:)?//(?:www\.)?craftydevs\.org/camcraft/labs\b")
+
+# Tracked files that may still name the old address, each with its reason.
+OLD_LINK_KEPT = {
+    ".github/workflows/labs-site.yml": "SITE_URL of the DreamHost deploy, kept until the owner turns the redirect on",
+    "scripts/site/test_readme_live.py": "this test (OLD_URL and the pattern test)",
+    "scripts/site/test_redirect.py": "the redirect tests check the old address answers 301",
+}
+
+
+def tracked_files() -> list[str]:
+    """Every file in git, except the decision records of earlier PRs (they keep their wording)."""
+    out = subprocess.run(
+        ["git", "-C", str(ROOT), "ls-files", "-z"], check=True, capture_output=True
+    ).stdout.decode("utf-8")
+    return [f for f in out.split("\0") if f and not f.startswith("docs/decisions/")]
+
+
+def old_links(files) -> list[str]:
+    """The files among `files` (paths from the repository root) that link the old address."""
+    found = []
+    for name in files:
+        path = ROOT / name
+        if path.is_file() and OLD_LINK.search(path.read_bytes()):
+            found.append(name)
+    return found
 
 
 def site_url() -> str:
@@ -71,6 +102,36 @@ class ReadmeLiveTests(unittest.TestCase):
                 text = doc.read_text(encoding="utf-8")
                 links = re.findall(r"https?://" + re.escape(old) + r"\S*", text)
                 self.assertEqual(links, [], f"{doc.name} links the old address")
+
+    def test_no_tracked_file_links_the_old_address(self):
+        # CamCraftLabs#338 item 5 beyond README and docs: the web pages, the plugin repository's
+        # template, the crates and the scripts. Only OLD_LINK_KEPT may still name the old host.
+        found = old_links(tracked_files())
+        self.assertEqual(sorted(set(found) - set(OLD_LINK_KEPT)), [], "files that link the old address")
+
+    def test_each_kept_old_link_is_still_needed(self):
+        # A stale entry would let that file link the old address again without a failing test.
+        found = old_links(OLD_LINK_KEPT)
+        for name in OLD_LINK_KEPT:
+            with self.subTest(file=name):
+                self.assertIn(name, found, f"{name} no longer names the old address: drop it from OLD_LINK_KEPT")
+
+    def test_the_old_link_pattern(self):
+        for text in (
+            "https://craftydevs.org/camcraft/labs/machinability/",
+            "http://www.craftydevs.org/camcraft/labs",
+            'href="//craftydevs.org/camcraft/labs/support/"',
+        ):
+            with self.subTest(text=text):
+                self.assertRegex(text.encode(), OLD_LINK)
+        for text in (
+            "https://labs.craftydevs.org/machinability/",
+            "craftydevs.org/camcraft/labs/machinability/",  # an old address in prose, not a link
+            "https://notcraftydevs.org/camcraft/labs/",
+            "https://craftydevs.org/camcraft/status/",
+        ):
+            with self.subTest(text=text):
+                self.assertNotRegex(text.encode(), OLD_LINK)
 
     def test_every_web_tool_row_links_its_live_page(self):
         self.assertTrue(self.web)

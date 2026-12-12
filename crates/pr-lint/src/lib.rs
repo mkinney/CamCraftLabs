@@ -12,6 +12,7 @@ pub mod diff;
 pub mod file_checks;
 pub mod forbidden;
 pub mod gh;
+pub mod tree;
 
 /// What the diff or the GitHub files list says happened to one file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

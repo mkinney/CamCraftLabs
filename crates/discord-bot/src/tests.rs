@@ -10,7 +10,8 @@ use serde_json::{Value, json};
 use crate::cmd_support::{Row, Support};
 use crate::{App, Fetch, NOT_READY, PublicKey, Response, commands};
 
-const TS: &str = "1700000000";
+pub(crate) const TS: &str = "1700000000";
+pub(crate) const NOW: u64 = 1_700_000_000;
 
 pub(crate) struct Stub {
     bytes: Vec<u8>,
@@ -49,15 +50,18 @@ pub(crate) fn app_with(bytes: &[u8]) -> (App, Arc<AtomicUsize>) {
     )
 }
 
-pub(crate) fn sign(body: &str) -> String {
-    let mut msg = TS.as_bytes().to_vec();
-    msg.extend_from_slice(body.as_bytes());
-    hex(&signing().sign(&msg).to_bytes())
+pub(crate) fn sign_at(ts: &str, body: &str) -> String {
+    hex(&signing().sign(format!("{ts}{body}").as_bytes()).to_bytes())
 }
 
+pub(crate) fn sign(body: &str) -> String {
+    sign_at(TS, body)
+}
+
+/// Sends `body` signed at `now`.
 pub(crate) fn send(app: &App, body: &Value, now: u64) -> Response {
-    let text = body.to_string();
-    app.handle(Some(&sign(&text)), Some(TS), text.as_bytes(), now)
+    let (text, ts) = (body.to_string(), now.to_string());
+    app.handle(Some(&sign_at(&ts, &text)), Some(&ts), text.as_bytes(), now)
 }
 
 pub(crate) fn options(pairs: &[(&str, Value)]) -> Vec<Value> {
@@ -93,39 +97,27 @@ fn bad_or_missing_signature_is_refused() {
     let (app, _) = app_with(b"");
     let body = json!({ "type": 1 }).to_string();
     let good = sign(&body);
-    assert_eq!(app.handle(None, None, body.as_bytes(), 0).status, 401);
+    let other = json!({ "type": 2 }).to_string();
+    let status = |sig: Option<&str>, ts: Option<&str>, body: &str| {
+        app.handle(sig, ts, body.as_bytes(), NOW).status
+    };
+    assert_eq!(status(Some(&good), Some(TS), &body), 200, "the good one");
+    assert_eq!(status(None, None, &body), 401);
+    assert_eq!(status(Some(&good), None, &body), 401);
     assert_eq!(
-        app.handle(Some(&good), None, body.as_bytes(), 0).status,
-        401
-    );
-    assert_eq!(
-        app.handle(Some(&good), Some("1700000001"), body.as_bytes(), 0)
-            .status,
+        status(Some(&good), Some("1700000001"), &body),
         401,
         "timestamp is signed too"
     );
-    let other = json!({ "type": 2 }).to_string();
-    assert_eq!(
-        app.handle(Some(&good), Some(TS), other.as_bytes(), 0)
-            .status,
-        401,
-        "body is signed"
-    );
-    assert_eq!(
-        app.handle(Some("zz"), Some(TS), body.as_bytes(), 0).status,
-        401
-    );
-    assert_eq!(
-        app.handle(Some(&"00".repeat(64)), Some(TS), body.as_bytes(), 0)
-            .status,
-        401
-    );
+    assert_eq!(status(Some(&good), Some(TS), &other), 401, "body is signed");
+    assert_eq!(status(Some("zz"), Some(TS), &body), 401);
+    assert_eq!(status(Some(&"00".repeat(64)), Some(TS), &body), 401);
 }
 
 #[test]
 fn signed_non_json_is_a_400() {
     let (app, _) = app_with(b"");
-    let r = app.handle(Some(&sign("not json")), Some(TS), b"not json", 0);
+    let r = app.handle(Some(&sign("not json")), Some(TS), b"not json", NOW);
     assert_eq!(r.status, 400);
 }
 

@@ -196,7 +196,8 @@ fn without_an_intent_the_settings_are_used_and_the_reply_says_so() {
     for f in intent::FIELDS {
         assert_eq!(i["from"][f], "settings", "{f}");
     }
-    assert!(!r.model.rating.join(" ").contains("intent"));
+    // The panel says the plugin settings were used (CamCraftLabs#396).
+    assert!(r.model.rating.join(" ").contains(intent::NONE));
 }
 
 fn entry(name: &str) -> Value {
