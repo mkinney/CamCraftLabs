@@ -103,9 +103,7 @@ fn check_before(rule: &Rule, block: &Block, modal: &Modal) -> Option<String> {
             plane_change,
         } => {
             let mut list = codes(c);
-            if *plane_change {
-                list.retain(|&c| c != ('G', modal.plane));
-            }
+            list.retain(|&c| !*plane_change || c != ('G', modal.plane));
             let (code, here) = forbidden_now(block, modal, &list, *state, *same_block)?;
             let when = if here { " (set in this block)" } else { "" };
             Some(format!("{} while {}{when}", show(code), state_name(*state)))
@@ -183,9 +181,8 @@ fn state_name(s: State) -> &'static str {
     }
 }
 
-/// A code of `list` that is commanded in a forbidden state: the state before
-/// the block, or (with `same_block`) a code of the block that turns the state
-/// on. The second value is true when only the block's own code set the state.
+/// A code of `list` that is commanded in a forbidden state: the state before the block, or (with
+/// `same_block`) a code of the block that turns it on (then the second value is true).
 fn forbidden_now(
     block: &Block,
     modal: &Modal,

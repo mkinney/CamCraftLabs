@@ -71,10 +71,13 @@ kind = "forbidden_while"
 codes = ["G17", "G18", "G19"]
 plane_change = true
 state = "cutter_comp"
-fact = "Check of the spec, from verified ncfacts claims (emco-winnc-fanuc21-mb p.75): cutter-comp conflicts_with: plane change (G17, G18, G19)."
+fact = "Check of the spec, from verified ncfacts claims (emco-winnc-fanuc21-mb p.75): cutter-comp conflicts_with: plane change (G17, G18, G19); G17 is_a: XY plane selection; G18 is_a: ZX plane selection; G19 is_a: YZ plane selection."
 source = { doc = "EMCO-WinNC-EN1901", page = 75 }
 from_facts = [
   { subject = "cutter-comp", predicate = "conflicts_with", object = "plane change (G17, G18, G19)", page = 75 },
+  { subject = "G17", predicate = "is_a", object = "XY plane selection", page = 28 },
+  { subject = "G18", predicate = "is_a", object = "ZX plane selection", page = 28 },
+  { subject = "G19", predicate = "is_a", object = "YZ plane selection", page = 28 },
 ]
 impact = "will_fail"
 why = "The working plane must not change while cutter compensation is on; the compensation is computed in the plane that was active when it started."

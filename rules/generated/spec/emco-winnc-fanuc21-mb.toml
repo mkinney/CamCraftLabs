@@ -74,6 +74,9 @@ predicate = "claims"
 page = 75
 claims = [
   { subject = "cutter-comp", predicate = "conflicts_with", object = "plane change (G17, G18, G19)", page = 75 },
+  { subject = "G17", predicate = "is_a", object = "XY plane selection", page = 28 },
+  { subject = "G18", predicate = "is_a", object = "ZX plane selection", page = 28 },
+  { subject = "G19", predicate = "is_a", object = "YZ plane selection", page = 28 },
 ]
 check = { kind = "forbidden_while", codes = ["G17", "G18", "G19"], state = "cutter_comp", plane_change = true }
 impact = "will_fail"

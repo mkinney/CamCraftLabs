@@ -100,7 +100,7 @@
         "G18",
         "G19"
       ],
-      "fact": "Check of the spec, from verified ncfacts claims (emco-winnc-fanuc0-mc p.69): cutter-comp conflicts_with: plane change (G17, G18, G19) while active.",
+      "fact": "Check of the spec, from verified ncfacts claims (emco-winnc-fanuc0-mc p.69): cutter-comp conflicts_with: plane change (G17, G18, G19) while active; G17 is_a: XY plane selection; G18 is_a: ZX plane selection; G19 is_a: YZ plane selection.",
       "id": "EMCO-WINNC-FANUC0-MC-05",
       "impact": "will_fail",
       "kind": "forbidden_while",
