@@ -92,7 +92,7 @@ fn each_corner_of_one_slot_is_planned_alone_on_its_own_edge() {
         let one = fix::plan(&step, &s, &Pick::Numbers(vec![t.number]), r).unwrap();
         assert_eq!(one.targets.len(), 1);
         assert_eq!(
-            one.fillet["edges"],
+            fix::fillet(&one.targets, r)["edges"],
             json!([[t.at[0], t.at[1], t.at[2]]]),
             "finding {}",
             t.number

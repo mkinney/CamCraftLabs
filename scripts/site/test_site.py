@@ -3,9 +3,9 @@
     python3 -I -m unittest discover -s scripts/site -p 'test_*.py'
 
 No network and no built binary: the issue data is inline and the output folders are synthetic.
+The index tests are in test_site_index.py.
 """
 
-import re
 import shutil
 import sys
 import tempfile
@@ -295,87 +295,6 @@ class OutputCheckTests(unittest.TestCase):
         (self.out / "index.html").unlink()
         self.assertEqual(cs.main([str(self.out)]), 1)
         self.assertEqual(cs.main([]), 2)
-
-
-class IndexTests(unittest.TestCase):
-    def test_index_rows_show_status_issues_and_what_remains(self):
-        d = data([issue(7, body=BODY_OPEN), issue(8, "CLOSED", "", "COMPLETED")], [pr(5, "Refs #7"), pr(6, "Fixes #8")])
-        entries = [
-            {"id": "a", "group": "check", "name": "tool-a", "desc": "Does A", **st.tool_status([7], d)},
-            {"id": "b", "group": "facts", "name": "tool-b", "desc": "Does B", **st.tool_status([8], d)},
-            {"id": "c", "group": "review", "name": "tool-c", "desc": "Does C", **st.tool_status([99], d)},
-        ]
-        html = bs.index_html(entries, "owner/labs", "abc1234")
-        self.assertIn('<a href="a/">tool-a</a>', html)
-        self.assertLess(html.index("Check posted G-code"), html.index("Control facts"))
-        self.assertLess(html.index("Control facts"), html.index("Review and project tools"))
-        self.assertIn("st-partial", html)
-        self.assertIn("st-works", html)
-        self.assertIn("st-unknown", html)
-        self.assertIn("https://github.com/owner/labs/pull/5", html)
-        self.assertIn("second", html)
-        self.assertIn("nothing open", html)
-
-    def test_empty_groups_are_left_out(self):
-        e = {"id": "a", "group": "check", "name": "tool-a", "desc": "Does A", **st.tool_status([99], data([]))}
-        html = bs.index_html([e], "owner/labs", "abc1234")
-        self.assertIn("Check posted G-code", html)
-        self.assertNotIn("Control facts", html)
-        self.assertNotIn("Review and project tools", html)
-
-    def test_only_web_tools_are_listed(self):
-        readme = "## Utilities\n\n| Utility | What | State |\n|---|---|---|\n| a | Does A | x |\n| b | Does B | x |\n| c | Does C | x |\n"
-        registry = {
-            "tool": [
-                {"id": "a", "row": "a", "group": "check", "web": True, "issues": [1]},
-                {"id": "b", "row": "b", "group": "check", "issues": [2]},
-            ]
-        }
-        entries = bs.compute_entries(readme, registry, data([]))
-        self.assertEqual([e["id"] for e in entries], ["a"])  # b has no browser build; c is not registered
-
-    def test_registry_lists_the_live_page_and_the_support_page_as_web_tools(self):
-        import tomllib
-
-        reg = tomllib.loads((HERE / "tools.toml").read_text(encoding="utf-8"))
-        self.assertEqual(
-            [t["id"] for t in reg["tool"] if t.get("web")], ["nclint-web", "formulas-web", "machinability", "support"]
-        )
-        self.assertTrue(all(t["group"] in dict(bs.GROUPS) for t in reg["tool"]))
-
-    def test_build_script_makes_a_page_for_every_web_tool(self):
-        # A web tool on the index links <id>/; build.sh must build that folder, or the link breaks.
-        import tomllib
-
-        reg = tomllib.loads((HERE / "tools.toml").read_text(encoding="utf-8"))
-        script = (HERE / "build.sh").read_text(encoding="utf-8")
-        built = set(re.findall(r'--live "([a-z0-9-]+)=', script))
-        built |= set(re.findall(r'--site "\$out/([a-z0-9-]+)"', script))
-        for t in reg["tool"]:
-            if t.get("web"):
-                self.assertIn(t["id"], built, f"build.sh builds no page for {t['id']}")
-        self.assertIn("sh crates/formulas-web/build.sh", script)
-
-    def test_live_argument_names_the_page_folder(self):
-        import argparse
-
-        self.assertEqual(bs.live_arg("machinability=t/mw"), ("machinability", Path("t/mw")))
-        self.assertEqual(bs.live_arg("t/nclint-web"), ("nclint-web", Path("t/nclint-web")))
-        for bad in ("../x=t", "A=t", "=t"):
-            with self.assertRaises(argparse.ArgumentTypeError):
-                bs.live_arg(bad)
-
-    def test_live_page_gets_banner_commit_and_style(self):
-        with tempfile.TemporaryDirectory() as t:
-            live, dest = Path(t) / "live", Path(t) / "out" / "nclint-web"
-            live.mkdir()
-            (live / "index.html").write_text("<!doctype html><body><main><h1>x</h1></main></body>")
-            (live / "style.css").write_text("body{}")
-            bs.add_live_page(live, dest, "abc1234")
-            html = (dest / "index.html").read_text()
-            self.assertIn(sl.BANNER, html)
-            self.assertIn("Build commit: <code>abc1234</code>", html)
-            self.assertIn("labs-banner", (dest / "style.css").read_text())
 
 
 if __name__ == "__main__":

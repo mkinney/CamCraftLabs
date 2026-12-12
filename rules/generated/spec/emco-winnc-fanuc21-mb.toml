@@ -1,0 +1,147 @@
+# Spec for the generated rule file rules/generated/emco-winnc-fanuc21-mb.toml (CamCraftLabs#437).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "emco-winnc-fanuc21-mb"
+title = "EMCO WinNC GE Fanuc Series 21 MB (generated from ncfacts)"
+
+[docs]
+"EMCO WinNC GE Fanuc Series 21 MB Software description, Ref.No. EN 1901" = "EMCO-WinNC-EN1901"
+
+[[rule]]
+id = "EMCO-WINNC-FANUC21-MB-01"
+predicate = "in_modal_group"
+groups = ["01"]
+page = 49
+impact = "will_fail"
+why = "G00 and G01 are both motion modes of group 01; one block can hold only one of them. The control alarms or keeps only one, so the move may run at rapid instead of feed or the reverse."
+suggest = [
+  { fix = "Keep only the motion code you mean in this block.", trade_off = "A second move in the other mode needs its own block." },
+]
+clean = "G00 X0. Y0.\nG01 X1. F100.\n"
+fault = "G00 G01 X1. F100.\n"
+
+[[rule]]
+id = "EMCO-WINNC-FANUC21-MB-02"
+predicate = "requires_word"
+subjects = ["G41", "G42"]
+page = 40
+impact = "will_fail"
+why = "On this control cutter radius compensation G41/G42 takes its offset number from an H word. Without H the control has no radius to compensate with, and the wall is cut in the wrong place or the control alarms."
+suggest = [
+  { fix = "Add H with the offset number of the cutter in use.", trade_off = "The offset must hold the real radius of the cutter.", sure = false },
+]
+clean = "G41 H1 G01 X1. F100.\n"
+fault = "G41 G01 X1. F100.\n"
+
+[[rule]]
+id = "EMCO-WINNC-FANUC21-MB-03"
+predicate = "claims"
+page = 40
+claims = [
+  { subject = "G41", predicate = "conflicts_with", object = "G42", page = 40 },
+  { subject = "G42", predicate = "conflicts_with", object = "G41", page = 40 },
+]
+check = { kind = "same_group", groups = [["G41", "G42"]] }
+impact = "will_fail"
+why = "G41 (compensation left) and G42 (compensation right) exclude each other. With both in one block the side of the compensation is not defined."
+suggest = [
+  { fix = "Keep only the side you mean: G41 is left of the contour and G42 is right of it, seen in the feed direction.", trade_off = "The other side cuts the wall on the other side of the path." },
+]
+clean = "G41 H1 G01 X1. F100.\n"
+fault = "G41 G42 H1 G01 X1. F100.\n"
+
+[[rule]]
+id = "EMCO-WINNC-FANUC21-MB-04"
+predicate = "claims"
+page = 40
+claims = [
+  { subject = "G41", predicate = "same_block", object = "requires G00 or G01", page = 40 },
+  { subject = "G42", predicate = "same_block", object = "requires G00 or G01", page = 40 },
+]
+check = { kind = "forbidden_while", codes = ["G41", "G42"], state = "arc_motion" }
+impact = "will_fail"
+why = "Cutter compensation is switched on with a straight move (G00 or G01). Switching it on in an arc mode is not allowed and the control alarms."
+suggest = [
+  { fix = "Make the block with G41 or G42 a G00 or G01 move.", trade_off = "The lead-in must be a straight line, which may need room next to the part." },
+]
+clean = "G01 X0. F100.\nG41 H1 X1.\n"
+fault = "G02 X1. Y1. I1. J0. F100.\nG41 H1 X2.\n"
+
+[[rule]]
+id = "EMCO-WINNC-FANUC21-MB-05"
+predicate = "claims"
+page = 75
+claims = [
+  { subject = "cutter-comp", predicate = "conflicts_with", object = "plane change (G17, G18, G19)", page = 75 },
+  { subject = "G17", predicate = "is_a", object = "XY plane selection", page = 28 },
+  { subject = "G18", predicate = "is_a", object = "ZX plane selection", page = 28 },
+  { subject = "G19", predicate = "is_a", object = "YZ plane selection", page = 28 },
+]
+check = { kind = "forbidden_while", codes = ["G17", "G18", "G19"], state = "cutter_comp", plane_change = true }
+impact = "will_fail"
+why = "The working plane must not change while cutter compensation is on; the compensation is computed in the plane that was active when it started."
+suggest = [
+  { fix = "Cancel compensation with G40, change the plane, then switch compensation on again.", trade_off = "Two more blocks and a new lead-in move." },
+]
+clean = "G41 H1 G01 X1. F100.\nG40 G01 X2.\nG18\n"
+fault = "G41 H1 G01 X1. F100.\nG18\n"
+
+[[rule]]
+id = "EMCO-WINNC-FANUC21-MB-06"
+predicate = "claims"
+page = 33
+claims = [
+  { subject = "G04", predicate = "requires_word", object = "X or P", page = 33 },
+]
+check = { kind = "requires_word", triggers = ["G04"], any_of = ["X", "P"] }
+impact = "will_fail"
+why = "A dwell G04 needs its time, given with X (seconds) or P. Without one the dwell has no length and the control alarms."
+suggest = [
+  { fix = "Add the dwell time as X (seconds, for example X1.) or P.", trade_off = "A longer dwell costs cycle time." },
+]
+clean = "G04 X1.\n"
+fault = "G04\n"
+
+[[rule]]
+id = "EMCO-WINNC-FANUC21-MB-07"
+predicate = "requires_word"
+subjects = ["M98"]
+page = 56
+impact = "will_fail"
+why = "A subprogram call M98 needs P with the number of the subprogram. Without P the control does not know which program to run."
+no_safe_suggestion = "Only the programmer knows which subprogram is meant, so no fix can be suggested safely; add the P word."
+clean = "M98 P1000\n"
+fault = "M98\n"
+
+[[rule]]
+id = "EMCO-WINNC-FANUC21-MB-08"
+predicate = "claims"
+page = 27
+claims = [
+  { subject = "N", predicate = "limit", object = "1 to 9999", page = 27 },
+]
+check = { kind = "word_range", word = "N", min = 1, max = 9999, integer = true }
+impact = "will_fail"
+why = "Block numbers on this control are whole numbers from 1 to 9999. A larger or broken number is not accepted."
+suggest = [
+  { fix = "Renumber the blocks from 1 to 9999, or leave the N words out.", trade_off = "Jumps or searches that name a block number must be changed too." },
+]
+clean = "N10 G00 X0.\n"
+fault = "N10000 G00 X0.\n"
+
+[[rule]]
+id = "EMCO-WINNC-FANUC21-MB-09"
+predicate = "claims"
+page = 53
+claims = [
+  { subject = "G87", predicate = "conflicts_with", object = "G99", page = 53 },
+]
+check = { kind = "same_group", groups = [["G87", "G99"]] }
+impact = "will_fail"
+why = "On this control the back boring cycle G87 cannot be combined with G99 (return to the R level). In back boring the R level is below the part, so a return there is not a safe retract."
+suggest = [
+  { fix = "Use G98 (return to the start level) with G87.", trade_off = "The return move is longer." },
+]
+clean = "G98 G87 X1. Y1. Z-5. R-10. Q1. F100.\n"
+fault = "G99 G87 X1. Y1. Z-5. R-10. Q1. F100.\n"

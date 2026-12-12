@@ -41,6 +41,7 @@ pub fn read(text: &str, kin: &Kinematics) -> Result<Vec<Waypoint>, Error> {
         op: String::new(),
         tcp: true,
         unknown: true,
+        g43_height: false,
     };
     let mut out = Vec::new();
     for (i, raw) in text.lines().enumerate() {
@@ -76,6 +77,8 @@ struct Reader {
     tcp: bool,
     /// The next move has no known start.
     unknown: bool,
+    /// The last move was the `G00 G43 H Z` height; G43.4 must come next.
+    g43_height: bool,
 }
 
 impl Reader {
@@ -104,6 +107,7 @@ impl Reader {
                         self.unknown = true;
                     }
                     self.tcp = true;
+                    self.g43_height = false;
                 }
                 200 => self.scale = 25.4,
                 210 => self.scale = 1.0,
@@ -129,6 +133,7 @@ impl Reader {
         let rot: Vec<Option<f64>> = kin.rotary.iter().map(|r| get(r.letter)).collect();
         let named = lin.iter().chain(rot.iter()).any(Option::is_some);
         if home {
+            self.g43_height = false;
             // A move to machine home: the axes named go to an unknown place.
             for (p, a) in self.pos.iter_mut().zip(lin) {
                 if a.is_some() {
@@ -152,7 +157,14 @@ impl Reader {
         if !named {
             return Ok(None);
         }
-        if !self.tcp && kin.rtcp {
+        let height = self.is_length_offset_height(words, lin, &rot);
+        if !self.tcp && kin.rtcp && !height {
+            if self.g43_height {
+                return Err(Error::Program(
+                    "a move between the G43 height and G43.4 is not supported by the multi-axis check"
+                        .into(),
+                ));
+            }
             if lin.iter().any(Option::is_some) {
                 return Err(Error::Program(
                     "a move naming X, Y or Z while tool centre point control is off (after G49) is not supported by the multi-axis check"
@@ -170,6 +182,7 @@ impl Reader {
         let motion = self
             .motion
             .ok_or_else(|| Error::Program("axis words without a motion mode".into()))?;
+        self.g43_height = !self.tcp && kin.rtcp;
         let before = self.state();
         let from = if self.unknown { None } else { before };
         for (p, w) in self.pos.iter_mut().zip(lin) {
@@ -202,6 +215,29 @@ impl Reader {
             to,
             from,
         }))
+    }
+
+    /// `G00 G43 H<n> Z<height>` after a tool change: the rapid from an unknown
+    /// height (program start, G28, G53) that turns the length offset on. G43
+    /// adds the offset to the end point of its block (GFZ-62564E/02, PDF page
+    /// 263, in `data/ncfacts/fanuc-15b-mc.jsonl`), so with no rotary axis
+    /// turned the tip ends at the programmed Z, as it does with tool centre
+    /// point control on. Any other move with control off stays refused.
+    fn is_length_offset_height(
+        &self,
+        words: &[(char, f64)],
+        lin: [Option<f64>; 3],
+        rot: &[Option<f64>],
+    ) -> bool {
+        let has = |code: f64| words.iter().any(|w| w.0 == 'G' && w.1 == code);
+        has(43.0)
+            && !has(49.0)
+            && self.motion == Some(0)
+            && self.absolute
+            && matches!(lin, [None, None, Some(_)])
+            && rot.iter().all(Option::is_none)
+            && self.pos[2].is_none()
+            && self.angles.iter().flatten().all(|a| a.abs() < 1e-9)
     }
 
     fn apply(word: Option<f64>, old: Option<f64>, absolute: bool, scale: f64) -> Option<f64> {
