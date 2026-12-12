@@ -114,6 +114,44 @@ fn winpcnc() {
     good_and_bad("winpcnc", good, "G04 F2", "G04 P2", "WINPCNC-01");
 }
 
+/// Compensation and a plane other than G17 conflict in either order, and one fault gives
+/// one finding (review of PR #466).
+#[test]
+fn uccnc_compensation_outside_the_xy_plane_is_found_in_both_orders() {
+    for comp in ["G41", "G42"] {
+        for plane in ["G18", "G19"] {
+            for (program, line, rule) in [
+                (
+                    format!("{plane}\n{comp} D1\nG1 X1 F100\nM30\n"),
+                    2,
+                    "UCCNC-10",
+                ),
+                (
+                    format!("{comp} D1\nG1 X1 F100\n{plane}\nM30\n"),
+                    3,
+                    "UCCNC-06",
+                ),
+                (
+                    format!("{plane} {comp} D1\nG1 X1 F100\nM30\n"),
+                    1,
+                    "UCCNC-06",
+                ),
+                (format!("{plane}\n{plane} {comp} D1\nM30\n"), 2, "UCCNC-06"),
+            ] {
+                let want = [(line, rule.to_string())];
+                assert_eq!(findings("uccnc", &program), want, "{program}");
+            }
+            for program in [
+                format!("{plane}\nG17\n{comp} D1\nG1 X1 F100\nM30\n"),
+                format!("{plane}\nG17 {comp} D1\nG1 X1 F100\nM30\n"),
+                format!("{comp} D1\nG1 X1 F100\nG40\n{plane}\nM30\n"),
+            ] {
+                assert_eq!(findings("uccnc", &program), [], "{program}");
+            }
+        }
+    }
+}
+
 /// The limits that the specs keep on purpose: none of these is a finding.
 #[test]
 fn programs_that_must_stay_clean() {

@@ -233,6 +233,21 @@
         "G04"
       ],
       "why": "A dwell G4 takes its time from the P word. Inferred, so only a warning: no claim says that a G4 with no P is an error."
+    },
+    {
+      "codes": [
+        "G41",
+        "G42"
+      ],
+      "fact": "Check of the spec, from verified ncfacts claims (uccnc p.55): G41 conflicts_with: G18, G19, G33, G76; G42 conflicts_with: G18, G19, G33, G76; G18 is_a: select XZ arc interpolation plane; G19 is_a: select YZ arc interpolation plane.",
+      "id": "UCCNC-10",
+      "kind": "forbidden_while",
+      "source": {
+        "doc": "UCCNC user's guide 1.0047",
+        "page": 55
+      },
+      "state": "not_xy_plane",
+      "why": "Cutter compensation G41/G42 works in the XY plane G17 only, and an earlier block selected G18 or G19; select G17 first."
     }
   ],
   "title": "UCCNC (generated from ncfacts)"

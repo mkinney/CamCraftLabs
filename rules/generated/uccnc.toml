@@ -183,3 +183,18 @@ from_facts = [
   { subject = "G4 P", predicate = "unit_of", object = "milliseconds by default, or seconds per General setup", page = 37 },
 ]
 why = "A dwell G4 takes its time from the P word. Inferred, so only a warning: no claim says that a G4 with no P is an error."
+
+[[rule]]
+id = "UCCNC-10"
+kind = "forbidden_while"
+codes = ["G41", "G42"]
+state = "not_xy_plane"
+fact = "Check of the spec, from verified ncfacts claims (uccnc p.55): G41 conflicts_with: G18, G19, G33, G76; G42 conflicts_with: G18, G19, G33, G76; G18 is_a: select XZ arc interpolation plane; G19 is_a: select YZ arc interpolation plane."
+source = { doc = "UCCNC user's guide 1.0047", page = 55 }
+from_facts = [
+  { subject = "G41", predicate = "conflicts_with", object = "G18, G19, G33, G76", page = 55 },
+  { subject = "G42", predicate = "conflicts_with", object = "G18, G19, G33, G76", page = 55 },
+  { subject = "G18", predicate = "is_a", object = "select XZ arc interpolation plane", page = 52 },
+  { subject = "G19", predicate = "is_a", object = "select YZ arc interpolation plane", page = 52 },
+]
+why = "Cutter compensation G41/G42 works in the XY plane G17 only, and an earlier block selected G18 or G19; select G17 first."

@@ -1,6 +1,6 @@
 ## CamCraftLabs#443 - nc-lint rule sets, wave 8
 
-**Decided.** Seven controls get a generated rule set, 71 rules in all. Each rule names its verified `ncfacts` claims in `rules/generated/spec/<control>.toml`; the set is in `nc-lint`, the fold-in crate and the web page.
+**Decided.** Seven controls get a generated rule set, 72 rules in all. Each rule names its verified `ncfacts` claims in `rules/generated/spec/<control>.toml`; the set is in `nc-lint`, the fold-in crate and the web page.
 
 | Control | Rules | Errors | Warnings |
 |---|---|---|---|
@@ -9,7 +9,7 @@
 | `sinumerik-828d-mill` | 6 | 3 | 3 |
 | `sinumerik-one` | 19 | 15 | 4 |
 | `sodick-edm` | 6 | 3 | 3 |
-| `uccnc` | 9 | 6 | 3 |
+| `uccnc` | 10 | 7 | 3 |
 | `winpcnc` | 6 | 4 | 2 |
 
 Two controls of the issue's list get no set:
@@ -32,6 +32,7 @@ Limits of the sets, on purpose:
 - An "own block" rule checks other G codes only, not M codes or axis words.
 - SINUMERIK-ONE-09 checks G18 and G19 only: a repeated G17 is no plane change.
 - T0 on the 808D lathe is not flagged: its claim gives 1 to 32000, but the mill's claim names T0 as "no tool".
+- UCCNC compensation outside the XY plane is two rules, one per order: UCCNC-06 finds a G18 or G19 while G41/G42 is on (or in its block), UCCNC-10 finds a G41 or G42 while an earlier G18 or G19 is active. UCCNC-10 needs a new `state` value of `forbidden_while`, `not_xy_plane`, in both engines. The plane at program start is read as G17.
 - UCCNC G80 is left out of the motion group, because it gives back the earlier motion mode.
 
 **Dropped.** Checks whose word has a second meaning or whose claims disagree: Siemens S, H and P ranges and M 0 to 99; 808D lathe G331/G332 with M3/M4; Sodick signed axis in G80 and four-digit P; UCCNC G43 H range (its claims disagree), G10 P ranges, and G31 pairs without X or Y; M6 of WinPC-NC in the program header.
