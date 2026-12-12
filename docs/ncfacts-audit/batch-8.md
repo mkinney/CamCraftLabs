@@ -11,16 +11,16 @@ Audit of batch 8 of the full ncfacts export (CamCraftLabs#435: the kg controls t
 | anilam-4200t | 737 | 629 | 629 | 1 | 4 | 0 | 108 | 0 | 0 | 0 | 0 | 0 |
 | anilam-5000m | 1532 | 1302 | 1090 | 13 | 5 | 0 | 230 | 205 | 7 | 0 | 0 | 0 |
 | anilam-6000m | 1145 | 978 | 973 | 24 | 2 | 0 | 167 | 0 | 5 | 0 | 0 | 0 |
-| beckhoff-twincat-cnc | 2429 | 2392 | 2315 | 59 | 4 | 0 | 37 | 0 | 77 | 0 | 0 | 0 |
-| bosch-cc100m | 1241 | 974 | 972 | 1 | 8 | 0 | 267 | 0 | 2 | 0 | 0 | 0 |
+| beckhoff-twincat-cnc | 2429 | 2392 | 2315 | 61 | 4 | 0 | 37 | 0 | 77 | 0 | 0 | 0 |
+| bosch-cc100m | 1241 | 974 | 820 | 1 | 3 | 0 | 267 | 0 | 154 | 0 | 0 | 0 |
 | brother-tc31a | 2329 | 2189 | 1757 | 3 | 4 | 0 | 140 | 314 | 118 | 0 | 0 | 0 |
-| brother-tc32b | 773 | 740 | 620 | 1 | 13 | 0 | 33 | 56 | 64 | 0 | 0 | 0 |
+| brother-tc32b | 773 | 740 | 620 | 3 | 13 | 0 | 33 | 56 | 64 | 0 | 0 | 0 |
 | cincinnati-acramatic-2100e | 318 | 280 | 240 | 9 | 4 | 0 | 38 | 40 | 0 | 0 | 0 | 0 |
 | deckel-dialog-2101 | 72 | 48 | 48 | 0 | 0 | 0 | 24 | 0 | 0 | 0 | 0 | 0 |
 | doosan-ezguide-i-lathe | 49 | 39 | 38 | 0 | 0 | 0 | 10 | 0 | 1 | 0 | 0 | 0 |
 | doosan-puma-lathe | 436 | 341 | 341 | 10 | 4 | 0 | 95 | 0 | 0 | 0 | 0 | 0 |
 | doosan-puma-mx-tt | 1388 | 830 | 723 | 4 | 3 | 0 | 558 | 0 | 99 | 0 | 0 | 8 |
-| **total** | **17058** | **15115** | **13745** | **157** | **63** | **0** | **1943** | **878** | **484** | **0** | **0** | **8** |
+| **total** | **17058** | **15115** | **13593** | **161** | **58** | **0** | **1943** | **878** | **636** | **0** | **0** | **8** |
 
 *extracted*: all facts of the control before the audit. *exported*: lines in `data/ncfacts/<control>.jsonl`. *held: bulk list*: alarm/message-list facts kept out of `data/` (e). *held: no public source*: facts from a source with no public title or part number (f). *held: no page text*: the cited page has no text layer, so the copied-wording check could not run (g). *dropped: duplicate*: two facts that became the same claim after mapping sources to public titles.
 
@@ -35,17 +35,17 @@ Same method as the pilot: `note` and `object` lower-cased, punctuation removed, 
 | anilam-4200t | 4 | 1 | 4 | 1 | 4 | 0 |
 | anilam-5000m | 18 | 13 | 5 | 13 | 5 | 0 |
 | anilam-6000m | 26 | 24 | 2 | 24 | 2 | 0 |
-| beckhoff-twincat-cnc | 63 | 59 | 4 | 59 | 4 | 0 |
-| bosch-cc100m | 9 | 1 | 8 | 1 | 8 | 0 |
+| beckhoff-twincat-cnc | 65 | 61 | 4 | 61 | 4 | 0 |
+| bosch-cc100m | 4 | 1 | 3 | 1 | 3 | 0 |
 | brother-tc31a | 7 | 3 | 4 | 3 | 4 | 0 |
-| brother-tc32b | 14 | 1 | 13 | 1 | 13 | 0 |
+| brother-tc32b | 16 | 3 | 13 | 3 | 13 | 0 |
 | cincinnati-acramatic-2100e | 13 | 9 | 4 | 9 | 4 | 0 |
 | deckel-dialog-2101 | 0 | 0 | 0 | 0 | 0 | 0 |
 | doosan-ezguide-i-lathe | 0 | 0 | 0 | 0 | 0 | 0 |
 | doosan-puma-lathe | 14 | 10 | 4 | 10 | 4 | 0 |
 | doosan-puma-mx-tt | 7 | 4 | 3 | 4 | 3 | 0 |
 
-Most flagged fields were Beckhoff build-version notes (reworded around the build number), ANILAM pocket-cycle word notes and feedrate defaults, and block-format word lists of the Brother, ANILAM, Bosch and Cincinnati manuals, which are now a word count with an alphabetical set. Fixed execution orders became a count with an unordered set, two-unit heights keep the metric value only, value-code tables are written as name-to-number pairs, and the Brother reducing-step coefficient tables are a count with the first and last value. One Doosan note named an alarm number; it now says the control raises an alarm. No note was dropped.
+Most flagged fields were Beckhoff build-version notes (reworded around the build number), ANILAM pocket-cycle word notes and feedrate defaults, and block-format word lists of the Brother, ANILAM, Bosch and Cincinnati manuals, which are now a word count with an alphabetical set. Fixed execution orders became a count with an unordered set, two-unit heights keep the metric value only, value-code tables are written as name-to-number pairs, and the Brother reducing-step coefficient tables are a count with the first and last value. Five notes named an alarm or error number (one Doosan, two Beckhoff, two Brother TC-32B). They keep the behaviour without the number; the `#3000` note gives only the formula for the number that the program sets. No note was dropped.
 
 Re-check of the final export: **0** fields with an 8-word run left.
 
@@ -332,7 +332,7 @@ Source ids: the extraction's internal document ids are replaced by the public ti
 
 ## e. Bulk alarm/message lists
 
-Rule: predicates `alarm_if`, `has_alarm`, `message`, or a subject that is itself an alarm/error number. They go into `data/` only for open-doc controls (LinuxCNC, the Grbl family, Tormach PathPilot); for the others they are held out and listed by key and page for the owner to decide. Batch 6 rule, for every control here: a subject that starts with a 3 or 4 digit alarm number, or is a bare 3-6 digit number or a coded error number (`NCnnn`, `COR-nnn`, `OP-nn`, `MOT-nn`, `MAR-nnn`, and Mitsubishi program errors `Pnn`/`Pnnn`), or names an alarm number (`P/S alarm 074`), is held as a bulk-list fact, and a note or object that names an alarm number was reworded to keep the behaviour without the number (counted in a).
+Rule: predicates `alarm_if`, `has_alarm`, `message`, or a subject that is itself an alarm/error number. They go into `data/` only for open-doc controls (LinuxCNC, the Grbl family, Tormach PathPilot); for the others they are held out and listed by key and page for the owner to decide. Batch 6 rule, for every control here: a subject that starts with a 3 or 4 digit alarm number, or is a bare 3-6 digit number or a coded error number (`NCnnn`, `COR-nnn`, `OP-nn`, `MOT-nn`, `MAR-nnn`, and Mitsubishi program errors `Pnn`/`Pnnn`), or names an alarm or error number (`P/S alarm 074`, `error-1002`), is held as a bulk-list fact. So is each row of the Bosch CC 100 M error tables (subjects `A14 00`, `A14 01` and `A14D2`, with the data value as qualifier). A note or object that names an alarm or error number was reworded to keep the behaviour without the number (counted in a).
 
 | control | bulk-list facts | in data/ | held out |
 |---|---|---|---|
@@ -342,7 +342,7 @@ Rule: predicates `alarm_if`, `has_alarm`, `message`, or a subject that is itself
 | anilam-5000m | 7 | 0 | 7 |
 | anilam-6000m | 5 | 0 | 5 |
 | beckhoff-twincat-cnc | 77 | 0 | 77 |
-| bosch-cc100m | 2 | 0 | 2 |
+| bosch-cc100m | 154 | 0 | 154 |
 | brother-tc31a | 118 | 0 | 118 |
 | brother-tc32b | 64 | 0 | 64 |
 | cincinnati-acramatic-2100e | 0 | 0 | 0 |

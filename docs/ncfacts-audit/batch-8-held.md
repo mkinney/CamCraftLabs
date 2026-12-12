@@ -239,10 +239,162 @@ Facts kept out of `data/`, listed by key and citation only. The claim text stays
 
 </details>
 
-<details><summary>bosch-cc100m: 2 facts</summary>
+<details><summary>bosch-cc100m: 154 facts</summary>
 
 | subject | qualifier | predicate | source | page |
 |---|---|---|---|---|
+| `A14 00` | data 10 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 11 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 12 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 13 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 14 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 15 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 16 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 17 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 18 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 21 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 22 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 23 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 24 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 25 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 26 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 28 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 29 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 30 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 31 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 32 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 33 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 34 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 35 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 36 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 37 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 38 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 39 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 40 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 41 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 42 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 43 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 44 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 198 |
+| `A14 00` | data 46 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 47 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 48 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 49 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 50 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 51 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 52 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 53 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 55 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 56 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 57 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 58 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 59 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 60 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 61 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 62 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 63 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 64 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 65 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 66 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 67 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 68 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 69 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 70 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 71 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 72 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 76 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 78 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 79 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 80 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 81 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 82 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 83 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 84 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 85 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 87 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 88 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 00` | data 89 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 199 |
+| `A14 01` | data 1 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 11 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 12 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 13 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 14 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 15 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 16 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 17 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 18 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 19 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 2 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 20 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 21 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 22 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 23 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 24 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 25 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 26 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 27 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 28 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 29 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 3 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 30 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 31 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 32 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 33 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 34 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 35 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 39 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 4 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 40 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 41 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 5 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 6 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 7 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14 01` | data 9 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 200 |
+| `A14D2` |  | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=1 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=10 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=12 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=13 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=14 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=15 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=16 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=17 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=18 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=19 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=2 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=21 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=22 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=23 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=24 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=25 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=26 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=27 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=28 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=29 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=3 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=31 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=32 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=33 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=34 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=35 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=39 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=4 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=40 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=41 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 203 |
+| `A14D2` | data=42 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 203 |
+| `A14D2` | data=43 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 203 |
+| `A14D2` | data=44 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 203 |
+| `A14D2` | data=45 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 203 |
+| `A14D2` | data=46 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 203 |
+| `A14D2` | data=47 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 203 |
+| `A14D2` | data=48 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 203 |
+| `A14D2` | data=49 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 203 |
+| `A14D2` | data=5 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=50 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 203 |
+| `A14D2` | data=55 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 203 |
+| `A14D2` | data=6 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=7 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=8 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
+| `A14D2` | data=9 | note | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 202 |
 | `G68` |  | alarm_if | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 187 |
 | `G75` |  | alarm_if | Bosch CC 100 M User Handbook, 1070 073 401-104 (89.04) GB | 107 |
 
