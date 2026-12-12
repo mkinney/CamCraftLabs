@@ -1,8 +1,9 @@
 {
-  "description": "CamCraftLabs#461 probe: one T-slot corner with R6, as wide as its wall.",
+  "description": "CamCraftLabs#461 probe: a pin in the pocket at the corner (5, 28).",
   "design": "machinability_demo.sc",
   "steps": [
-    {"entry": "fix", "params": {"finding": 5, "radius": 6}, "expect": {"status": "probe", "refused": "probe"}},
-    {"command": "document.inspect", "fillets": 1}
+    {"command": "solid.cylinder", "params": {"radius": 1, "height": 5, "base": [6.5, 26.5, 25], "operation": "join", "name": "Pin"}},
+    {"entry": "fix", "params": {}, "expect": {"status": "probe", "refused": "probe"}},
+    {"command": "document.inspect", "fillets": 2}
   ]
 }

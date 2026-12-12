@@ -1,8 +1,9 @@
 {
-  "description": "CamCraftLabs#461 probe: every corner with R5, as wide as the 10 mm pocket allows.",
+  "description": "CamCraftLabs#461 probe: a cross hole in the pocket wall at the corner (5, 28).",
   "design": "machinability_demo.sc",
   "steps": [
-    {"entry": "fix", "params": {"radius": 5}, "expect": {"status": "probe", "refused": "probe"}},
-    {"command": "document.inspect", "fillets": 1}
+    {"command": "solid.cylinder", "params": {"radius": 1, "height": 14, "base": [7.5, 27, 27.5], "axis": "Y", "operation": "cut", "name": "Cross hole"}},
+    {"entry": "fix", "params": {}, "expect": {"status": "probe", "refused": "probe"}},
+    {"command": "document.inspect", "fillets": 2}
   ]
 }

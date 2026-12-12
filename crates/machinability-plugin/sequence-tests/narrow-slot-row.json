@@ -1,5 +1,5 @@
 {
-  "description": "CamCraftLabs#461: the issue's steps on the demo part. Rate, click the whole sharp-corner row, Fix chosen: the T-slot is 6 mm wide and two R3.9 fillets need 7.8 mm, so its 3 corners are left and named in the panel's status, and the 8 others are rounded in one fillet. The rating stays current. Fix all then finds only corners that do not fit: nothing is changed and the panel says why. One Undo takes the one fillet back.",
+  "description": "CamCraftLabs#461: the issue's steps on the demo part. Rate, click the whole sharp-corner row, Fix chosen: the T-slot is 6 mm wide and two R3.9 fillets need 7.8 mm, so its 3 corners are left and named in the panel's status, and the 8 others are rounded in one fillet. The rating stays current. Fix all then finds only corners that do not fit: nothing is changed and the panel says why. One Undo takes the one fillet back, and R3, the radius the message gives, rounds all 11.",
   "design": "machinability_demo.sc",
   "steps": [
     {"entry": "rate", "params": {}, "expect": {"rules": {"MACH-SHARP-CORNER": 11}}},
@@ -16,6 +16,8 @@
                 "status": "Rounded none of the 3 corner(s) with R3.9: 3 at 6 mm wide walls need R3 or less. The design is as it was. Details: finding 1 at (30.0, -17.0, 25.0): its wall is 6.00 mm wide and the 2 fillets of R3.9 at its ends need 7.80 mm; R3 or less fits; finding 2 at (30.0, -23.0, 25.0): its wall is 6.00 mm wide and the 2 fillets of R3.9 at its ends need 7.80 mm; R3 or less fits; finding 3 at (0.0, -23.0, 25.0): its wall is 6.00 mm wide and the 2 fillets of R3.9 at its ends need 7.80 mm; R3 or less fits."}},
     {"command": "document.inspect", "fillets": 2},
     {"command": "edit.undo"},
-    {"command": "document.inspect", "fillets": 1}
+    {"command": "document.inspect", "fillets": 1},
+    {"entry": "fix", "params": {"radius": 3}, "expect": {"applied": true, "corners": 11, "chosen": 11, "refused": [], "sharp_corners_left": 0}},
+    {"command": "document.inspect", "fillets": 2}
   ]
 }
