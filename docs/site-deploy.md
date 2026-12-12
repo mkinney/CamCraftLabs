@@ -148,6 +148,7 @@ python3 -I -m unittest discover -s scripts/site -p 'test_labs_deploy.py'   # wor
 python3 -I -m unittest discover -s scripts/site -p 'test_pages.py'         # Pages: stage, _headers, wrangler output, header check, the pages job
 python3 -I -m unittest discover -s scripts/site -p 'test_pages_token.py'   # the two token steps: outside the checkout, a bad project list (needs jq)
 python3 -I -m unittest discover -s scripts/site -p 'test_redirect.py'      # the redirect rule, its check, the LABS_PAGES_REDIRECT switch
+python3 -I -m unittest discover -s scripts/site -p 'test_readme_live.py'   # README live links; no file in git links the old address
 python3 -I scripts/site/redirect_apache.py                                 # the redirect in a real Apache (needs docker)
 node scripts/site/cache-test.mjs                                           # cache rules in headless Chrome
 node --test crates/machinability-web/web/live-test.test.mjs                # verdict of the live page check (theme, check and fix)
