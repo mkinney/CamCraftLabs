@@ -167,7 +167,7 @@ def check_chunks(rel, data):
     """The PNG is whole: IHDR first, then chunks with a right CRC, image data, and IEND as the last
     bytes of the file (PNG specification, "Chunk layout" and "Chunk ordering"). The signature alone,
     or a file cut off in a copy, is refused. So is a header that is not 13 bytes, or image data that
-    is not one whole zlib stream; the pixels themselves are not decoded."""
+    is not one whole zlib stream of the size the header gives; the pixels themselves are not decoded."""
     kinds, at, header, pixels = [], len(PNG_SIGNATURE), b"", b""
     while at < len(data) and kinds[-1:] != [b"IEND"]:
         length, kind = int.from_bytes(data[at:at + 4], "big"), data[at + 4:at + 8]
@@ -182,23 +182,36 @@ def check_chunks(rel, data):
         at = end
     if kinds[:1] != [b"IHDR"] or b"IDAT" not in kinds or kinds[-1] != b"IEND" or at != len(data):
         raise SystemExit(f"{rel} is not a whole PNG (IHDR, IDAT, then IEND at the end); save the screenshot again")
-    if len(header) != 13 or not inflates(pixels):
+    if len(header) != 13 or not holds_picture(header, inflated_size(pixels)):
         raise SystemExit(f"{rel} has no readable picture (its header or image data is broken); save the "
                          "screenshot again")
 
 
-def inflates(packed):
-    """The bytes are one whole zlib stream that holds something. It is read in parts that are thrown
-    away, so a small file that inflates to a huge one does not fill the memory."""
-    inflate, some = zlib.decompressobj(), False
+def holds_picture(header, size):
+    """The inflated image data has the size the IHDR header gives: each row is a filter byte and its
+    pixels, filled up to a whole byte. An interlaced picture has its rows split over several passes,
+    so there only an empty one is refused."""
+    width, height = int.from_bytes(header[:4], "big"), int.from_bytes(header[4:8], "big")
+    depth, colour, interlaced = header[8], header[9], header[12]
+    samples = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(colour)  # grey, RGB, palette, grey + alpha, RGB + alpha
+    if not (width and height and depth and samples and size):
+        return False
+    return bool(interlaced) or size == height * (1 + (width * depth * samples + 7) // 8)
+
+
+def inflated_size(packed):
+    """The size of what the bytes inflate to, or 0 when they are not one whole zlib stream. It is
+    read in parts that are thrown away, so a small file that inflates to a huge one does not fill
+    the memory."""
+    inflate, size = zlib.decompressobj(), 0
     try:
         part = inflate.decompress(packed, IMAGE_TEXT_MAX_BYTES)
         while part:
-            some = True
+            size += len(part)
             part = inflate.decompress(inflate.unconsumed_tail, IMAGE_TEXT_MAX_BYTES)
     except zlib.error:
-        return False
-    return some and inflate.eof and not inflate.unused_data
+        return 0
+    return size if inflate.eof and not inflate.unused_data else 0
 
 
 def compressed_texts(rel, data):

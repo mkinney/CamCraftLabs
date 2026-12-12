@@ -223,17 +223,39 @@ class Screenshots(unittest.TestCase):
                            ("empty IDAT", sig + IHDR + chunk(b"IDAT", b"") + IEND),
                            ("IDAT holds nothing", sig + IHDR + chunk(b"IDAT", zlib.compress(b"")) + IEND),
                            ("cut-off stream", sig + IHDR + chunk(b"IDAT", packed[:-3]) + IEND),
-                           ("bytes after the stream", sig + IHDR + chunk(b"IDAT", packed + b"more") + IEND)):
+                           ("bytes after the stream", sig + IHDR + chunk(b"IDAT", packed + b"more") + IEND),
+                           ("a pixel too few", sig + IHDR + chunk(b"IDAT", zlib.compress(b"\0")) + IEND),
+                           ("a pixel too many", sig + IHDR + chunk(b"IDAT", zlib.compress(b"\0\0\0")) + IEND),
+                           ("no width", sig + chunk(b"IHDR", bytes(7) + b"\x01\x08" + bytes(4)) + IDAT + IEND),
+                           ("no such colour type", sig + chunk(b"IHDR", IHDR[8:17] + b"\x05" + bytes(3)) + IDAT
+                            + IEND)):
             with self.subTest(case=name):
                 self.add("docs/install/01-home.png", data)
                 with self.assertRaisesRegex(SystemExit, "no readable picture"):
                     repo_files.only_allowed(self.repo)
 
     def test_image_data_in_two_chunks_or_over_one_read_goes_public(self):
-        big = zlib.compress(b"\0" * (3 * repo_files.IMAGE_TEXT_MAX_BYTES))
-        self.add("docs/install/01-home.png", repo_files.PNG_SIGNATURE + IHDR + chunk(b"IDAT", big[:9])
+        # 3071 x 1024 pixels, 8-bit grey: each row is a filter byte and 3071 pixels, 3 MiB in all.
+        header = chunk(b"IHDR", (3071).to_bytes(4, "big") + (1024).to_bytes(4, "big") + IHDR[16:21])
+        raw = b"\0" * (1024 * 3072)
+        self.assertGreater(len(raw), 2 * repo_files.IMAGE_TEXT_MAX_BYTES)
+        big = zlib.compress(raw)
+        self.add("docs/install/01-home.png", repo_files.PNG_SIGNATURE + header + chunk(b"IDAT", big[:9])
                  + chunk(b"IDAT", big[9:]) + IEND)
         repo_files.only_allowed(self.repo)
+
+    def test_rows_of_part_bytes_and_interlaced_pictures_go_public(self):
+        # 3 x 2 pixels. 1-bit palette: a row is a filter byte and 3 bits, filled up to one byte.
+        # 8-bit RGB + alpha: a filter byte and 12 bytes. Interlaced 1 x 1: its one pass is one row.
+        three_by_two = b"\0\0\0\x03\0\0\0\x02"
+        palette = chunk(b"PLTE", bytes(6))
+        for name, header, extra, size in (("1-bit palette", three_by_two + b"\x01\x03\0\0\0", palette, 2 * 2),
+                                          ("RGB + alpha", three_by_two + b"\x08\x06\0\0\0", b"", 2 * 13),
+                                          ("interlaced", IHDR[8:20] + b"\x01", b"", 2)):
+            with self.subTest(case=name):
+                self.add("docs/install/01-home.png", repo_files.PNG_SIGNATURE + chunk(b"IHDR", header) + extra
+                         + chunk(b"IDAT", zlib.compress(bytes(size))) + IEND)
+                repo_files.only_allowed(self.repo)
 
     def test_a_local_path_in_a_png_text_chunk_is_refused(self):
         self.add("docs/install/01-home.png", png(extra=chunk(b"tEXt", b"Source\0/Users/example/Desktop/shot.png")))
