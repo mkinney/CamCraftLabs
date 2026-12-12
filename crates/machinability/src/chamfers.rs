@@ -50,6 +50,20 @@ pub struct ToolLine {
     pub faces: Vec<usize>,
 }
 
+impl ToolLine {
+    /// `<rule>: <text>`, as the text report shows it.
+    pub fn line(&self) -> String {
+        format!("{}: {}", self.rule_id, self.text)
+    }
+}
+
+/// One line for each tool, `<prefix><rule>: <text>`, each part through `esc` (the report
+/// writers; `labelled` wraps the plain text itself).
+pub fn tool_lines(tools: &[ToolLine], prefix: &str, esc: &dyn Fn(&str) -> String) -> String {
+    let line = |t: &ToolLine| format!("{prefix}{}: {}\n", esc(&t.rule_id), esc(&t.text));
+    tools.iter().map(line).collect()
+}
+
 /// What the chamfers of a part give: the findings (odd angles), the tool lines (stock angles),
 /// and every chamfer face of either (so that MACH-ODD-ANGLE does not report a chamfer again).
 #[derive(Default)]

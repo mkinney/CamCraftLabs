@@ -100,7 +100,17 @@ def check_expected(name, s, want):
 DIRECTIONS = "6"
 
 
+# The parts whose setup plan depends on the mesh (CamCraftLabs#336): the CLI's reader gives
+# loft_overhang a coarse face 7, so its plan has a left setup that the plugin's STEP mesh does not
+# need (loft_overhang_six_sides_plans_differ_only_by_the_left_setup_of_face_7 in
+# crates/machinability-web/tests/parts.rs). Their case leaves out the setups; the rules, the
+# count, the score and the verdict must still be the same.
+PLAN_BY_MESH = {"loft_overhang"}
+
+
 def case(name, s):
+    if name in PLAN_BY_MESH:
+        s = {k: v for k, v in s.items() if k not in ("setups", "setup_directions")}
     return {
         "entry": "rate",
         "description": f"Test part {name}: the reply is the machinability CLI's result on the same design",

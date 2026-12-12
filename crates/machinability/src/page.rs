@@ -96,6 +96,14 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
         a.bbox_size[1],
         a.bbox_size[2]
     );
+    // The setup plan (CamCraftLabs#336): the faces each setup cuts and how it is held.
+    if !a.setup_plan.is_empty() {
+        s.push_str("<ul class=\"plan\">");
+        for p in &a.setup_plan {
+            let _ = write!(s, "<li>Setup {}</li>", esc(&crate::plan::setup_text(p)));
+        }
+        s.push_str("</ul>\n");
+    }
     // The tools that are no finding (CamCraftLabs#425): a stock chamfer tool for each chamfer.
     if !a.tools.is_empty() {
         s.push_str("<p>Tools, no finding:</p><ul class=\"tools\">\n");
