@@ -18,7 +18,7 @@ You need SolidCraft 0.60.2 or newer (desktop).
    - **Memory 512 MiB.** This is more than SolidCraft's default of 128 MiB, so the screen says how much the plugin asks for and what the default is. A rating needs more memory as the part gets more faces; CI measures the largest test parts at under half of this (see **Limits**). **Install** approves it for this exact package; an update asks again. Fuel stays at SolidCraft's default ceiling, 100,000,000,000.
 4. Choose **Install**.
 
-The plugin calls only these thirteen SolidCraft commands. Only the Apply fix entries change the design's shape, each with one of the four commands marked "Fix", as one undo step; `storage.set` changes only the plugin's own data in the design, when you give a new pass/fail requirement. None of the thirteen is in a command group except `file.export_step`, so `file` stays the only group the plugin asks for:
+The plugin calls only these thirteen SolidCraft commands. Only the Apply fix entries change the design's shape, each with one of the four commands marked "Fix", as one undo step; `storage.set` changes only the plugin's own data in the design, when you give a new pass/fail requirement or machining intent. None of the thirteen is in a command group except `file.export_step`, so `file` stays the only group the plugin asks for:
 
 | Command | Why |
 |---|---|
@@ -33,8 +33,8 @@ The plugin calls only these thirteen SolidCraft commands. Only the Apply fix ent
 | `inspect.face_kernel_info` | Reads which feature made a small radius, to grow it there |
 | `timeline.inspect` | Reads that feature's type and fields: only a Fillet feature is changed |
 | `timeline.edit` | Fix: sets the Fillet feature's radius to the tool radius |
-| `storage.get` | Reads the pass/fail requirement kept in the design (CamCraftLabs#398) |
-| `storage.set` | Keeps a new pass/fail requirement in the design, only when you give one that differs (one undo step) |
+| `storage.get` | Reads the pass/fail requirement and the machining intent kept in the design (CamCraftLabs#398, #395) |
+| `storage.set` | Keeps a new pass/fail requirement or machining intent in the design, only when you give one that differs (one undo step) |
 
 The entries, by id, with the name SolidCraft shows on their menu rows and dialogs (the ribbon buttons have the short labels **Rate**, **Fix corners** and **Fix finding**):
 
@@ -56,8 +56,10 @@ The entries, by id, with the name SolidCraft shows on their menu rows and dialog
 | `fix-larger-drill` | Larger common drill | Panel only: makes the chosen hole the next larger common drill size |
 | `fix-grow-radius` | Grow the radius to the tool | Panel only: grows the chosen small radius to the tool radius in its Fillet feature |
 | `changed` | Is the machinability rating current? | Runs by itself after a design change and marks the rating out of date (a listener: no ribbon button; its Plugins menu row runs the same check) |
+| `set-intent` | Set the machining intent | Keeps the material, machine, finish, smallest tool and stock in the design, for every rating of it (Plugins menu, a tool for agents; see **Agents and scripts**) |
+| `intent` | Show the machining intent | Reads the machining intent kept in the design; changes nothing (Plugins menu, a tool for agents) |
 
-SolidCraft keeps the panel-only entries out of the Plugins menu; they stay commands for the panel, scripts and agents. Every other entry has a Plugins menu row, `changed` too: `"model_group": false` only keeps its button out of the Model tab's Plugins group (SolidCraft 0.60.2 `docs/plugins.md`, "Menu and ribbon entries").
+SolidCraft keeps the panel-only entries out of the Plugins menu; they stay commands for the panel, scripts and agents. Every other entry has a Plugins menu row, `changed`, `set-intent` and `intent` too: `"model_group": false` only keeps their buttons out of the Model tab's Plugins group (SolidCraft 0.60.2 `docs/plugins.md`, "Menu and ribbon entries").
 
 ## Use
 
@@ -78,7 +80,7 @@ SolidCraft keeps the panel-only entries out of the Plugins menu; they stay comma
 
 A MACH-SHARP-CORNER finding is an inside vertical corner sharper than your smallest tool (CamCraftLabs#264). The plugin can round it in the open design with SolidCraft's own fillet, as a fillet step of the design:
 
-- In the panel, **click a row** of the sharp corners, then choose **Fix chosen**: a place rounds that corner, a group every corner of the group, the rule row every sharp corner. **Fix all like chosen** rounds every corner of the chosen place's group (the group's own places, as its row counts them). A list saved by an older plugin has no place numbers: its group fix rounds every finding with the same rule, measured value and limit, which may be more, and the fix area says so; **Rate again** makes a new list. When the panel's saved list cannot be read, the fix buttons change nothing and the status says to press **Rate again**. **Fix all sharp corners**, at the top of the panel, needs no click. A row of another rule has no automatic fix: the fix area shows its suggested changes and the fix buttons change nothing.
+- In the panel, **click a row** of the sharp corners, then choose **Fix chosen**: a place rounds that corner, a group every corner of the group, the rule row every sharp corner. **Fix all like chosen** rounds every corner of the chosen place's group (the group's own places, as its row counts them). A list saved by an older plugin has no place numbers: its group fix rounds every finding with the same rule, measured value and limit, which may be more, and the fix area says so; **Rate again** makes a new list. When the panel's saved list is there but does not read (a damaged file), a group, a rule row and **Fix all like chosen** change nothing and the status says to press **Rate again**; **Fix chosen** on a single place still rounds that one corner, because it needs no list, and a click on such a place says so ("Fix chosen still rounds this place if it is a sharp corner. For the whole list, press Rate again: the saved list does not read."). Without the list the plugin cannot tell the place's rule from the row, so a place of another rule is refused only when **Fix chosen** is pressed ("No automatic fix for the chosen finding ..."); nothing is changed. If SolidCraft 0.60.2 cannot read the file at all (no access, not a plain file, too big), it stops the whole run with its own error message, so the panel's sentence does not show; nothing changes. **Fix all sharp corners**, at the top of the panel, needs no click. A row of another rule has no automatic fix: the fix area shows its suggested changes and the fix buttons change nothing.
 - **Fix corners** (Inspect tab; **Fix sharp corners** in the Plugins menu and as a tool for agents) asks first, in a dialog: **Only finding number** (0 = every one), **Every finding like number** (0 = off) and **Radius** (0 = the default).
 - **The radius** is 1.3 times the smallest tool radius of the settings (3.9 mm with the 3 mm default), the rule's own advice; the dialog takes any radius above 0 and at most 100 mm. Why 1.3 times: [decisions/264-apply-fix.md](decisions/264-apply-fix.md), item 1.
 - **All or none.** Before it changes anything, the plugin checks that each chosen corner's walls are wide enough for the radius: a fillet of radius R takes R of each wall, so a flat wall with a chosen corner at each end must be at least 2 R wide. When a corner does not fit, or when SolidCraft's fillet refuses the corners, the fix rounds none of them. The panel's status line then names each corner that stopped it (finding number and position) and why, and the reply has the same with `applied: false`. When SolidCraft's message does not name the corner, the status line says so; round the corners one at a time with **Fix chosen** to find it.
@@ -121,7 +123,7 @@ These are the same settings, lists and defaults as the CLI and the web page (the
 | verbose (Debug) | off | Writes each run's memory use to SolidCraft's plugin log (the Log tab has it always) |
 | requirement (Pass/fail requirement) | empty (keep the design's) | The design's pass/fail requirement; see below. Kept in the design, not with these settings |
 
-The plugin keeps the settings for the next rating.
+The plugin keeps the settings for the next rating. A design that keeps a machining intent (material, machine, finish, smallest tool, stock; see **Machining intent**) is rated with the intent's values for the fields it sets, in place of these.
 
 ### Pass/fail requirement
 
@@ -155,6 +157,44 @@ After an edit the panel says the rating is out of date ("The design has changed 
 ### Log
 
 The panel's **Log** tab lists the last 50 runs of **Rate**, the fixes and their buttons, newest first: the time (UTC), the entry, the bodies, the faces, the memory used of the limit, the seconds taken and the result or the error in plain words. **Save the log to a file** writes them, oldest first, to `machinability-log.txt` in the work folder, to attach to a bug report (SolidCraft gives a plugin no clipboard). A run that SolidCraft stops (out of memory or fuel, or cancelled) leaves no line: SolidCraft keeps a run's settings and files only when it ends well. A run that worked but whose line could not be stored stands as it is (a fix is not taken back); only SolidCraft's plugin log then has a line ("the … run worked but is not in the panel's Log tab"), not the panel's Log tab.
+
+## Agents and scripts
+
+SolidCraft lists every entry of an installed plugin as a tool for agents and MCP clients, `machinability.<entry>`, with its input schema as the tool's arguments; a tool call opens no dialog, runs with the grants of the install and is one undo step (SolidCraft `docs/plugins.md`, "Plugins as tools for agents"). So an agent that models a part can check it after each modelling stage (CamCraftLabs#395; the idea is from qsmits/go-no-go, Apache-2.0, no code taken). Scripts call the same entries with `solidcraft-cli exec machinability.<entry> '<params>'` or `plugin.run`.
+
+| Tool | Arguments | Reply |
+|---|---|---|
+| `machinability.rate` | Optional: the rating settings (see **Settings**) and `requirement` | The rating: [rate.schema.json](schemas/machinability-plugin/rate.schema.json) |
+| `machinability.set-intent` | Optional: `material`, `machine`, `finish_ra`, `tool_min_diameter`, `stock_x`, `stock_y`, `stock_z`, `remove` | `{"intent": {...} or null, "changed": true or false}`: [intent.schema.json](schemas/machinability-plugin/intent.schema.json) |
+| `machinability.intent` | None | `{"intent": {...} or null}`, and `error` when the stored intent does not read: [intent.schema.json](schemas/machinability-plugin/intent.schema.json) |
+| `machinability.fix` | `finding` (its number), `like`, `radius` | What changed, and the new rating under `rating` (see **Apply fix: round sharp inside corners**) |
+| `machinability.fix-finding` | `action` and `finding` or `near` | What changed, and the new rating under `rating` (see **Apply fix: holes and small radii**) |
+
+**The rating** (`rate`, and `rating` in a fix's reply) is the object of [rate.schema.json](schemas/machinability-plugin/rate.schema.json), `reply_format` 1: `score` (0 to 100), `verdict`, `setups` and `setup_directions`, `material`, `finding_count` and `findings`. Each finding has its `rule_id`, `severity`, `what`, the SolidCraft names of its `faces`, its point `at` (mm), its panel `row`, and `fix_calls`: the calls that fix it, ready to send, such as `{"entry": "fix", "params": {"finding": 3}}` for a sharp inside corner or `{"entry": "fix-finding", "params": {"action": "shorten", "finding": 5}}` for a deep hole. An empty `fix_calls` means no automatic fix; `fixes` says why for the hole and radius rules, and the web page's suggested changes are in the panel. `requirement` is the verdict of the design's pass/fail requirement (see **Pass/fail requirement**), and `intent` the settings used and where each came from. A field may be added without a new `reply_format`; one removed or renamed, or a changed type, raises it. CI checks every reply of the test parts against the schema (`tests/agent.rs`).
+
+### Machining intent
+
+The intent is what the part is to be made with, kept in the design itself beside the pass/fail requirement (SolidCraft's design storage): it is saved in the `.sc`, goes to another computer with the design, and every rating of the design uses it, whoever rates it and whatever their own settings say.
+
+| Field | Value |
+|---|---|
+| `material` | A material id of the rating dialog's list, for example `aluminum-6061` or `stainless-304` |
+| `machine` | `3axis` (a 3-axis mill, from the top only), `6` (a 3-axis mill, the part turned to any of its six sides), `3+2` (the six sides and the 45 degree directions), `4axis` (a 4-axis indexer around X), `4axis-b` (around Y): the tool directions of the CLI's `--directions` |
+| `finish_ra` | The required surface finish, Ra in micrometres (0.01 to 50), as the CLI's `--finish`: finer than 3.2 runs MACH-FINISH |
+| `tool_min_diameter` | The diameter of the smallest end mill, mm (above 0, at most 200): the rating's smallest tool radius is half of it |
+| `stock` | The stock block, X, Y and Z in mm (`stock_x`, `stock_y`, `stock_z` together in `set-intent`) |
+
+- **`set-intent`** sets the fields it is given and keeps the others; an empty text or a 0 keeps a field too, so its dialog (Plugins menu) changes only what you fill in. `remove` takes fields out: `"finish_ra stock"`, or `all`. Every value is checked before anything is stored, and a bad one is refused with the field named ("machine: `5axis` is not one of 3axis, 6, 3+2, 4axis, 4axis-b"). Storing a new intent is one undo step; a call that changes nothing (`changed: false`) adds none.
+- **`intent`** reads it, and changes nothing. Scripts can also read it with SolidCraft's `storage.get {"plugin": "machinability"}` (`document.intent`).
+- **A rating uses the intent first.** Each field the design's intent sets is used in place of the plugin's setting; the others come from the settings (or their defaults). The reply's `intent` gives the values used and, in `from`, `design` or `settings` for each, and `design` the design's own intent (`null`: none). The panel's rating rows end with "Rated with the design's intent: …". The fixes rate the fixed design the same way. To rate with other values, change the intent.
+- **After `set-intent`** the panel still shows the rating made before; rate again.
+
+### An example flow
+
+1. `machinability.set-intent {"material": "aluminum-6061", "machine": "3+2", "tool_min_diameter": 6}` once, when the part is started.
+2. Model a stage, then `machinability.rate {"requirement": "score>=70 no \"cannot be made\""}` (the requirement is kept in the design too, so the next ratings need `{}` only).
+3. Read `score`, `requirement.verdict` and the `findings`. For a finding with `fix_calls`, send one: `machinability.fix {"finding": 3}`. Its reply has `applied` and the new rating under `rating`.
+4. Rate again after the next modelling stage, and so on. **Undo** takes any fix or intent change back, one step each.
 
 ## Limits
 

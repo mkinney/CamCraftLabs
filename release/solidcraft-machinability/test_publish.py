@@ -368,6 +368,25 @@ class PublishTest(Base):
         self.assertIsNone(publish.newest([]))
         publish.must_be_newer("v1.10.1", ["v1.9.0", "v1.10.0"])
 
+    def test_the_readmes_pictures_and_the_issue_forms_ship_in_the_template(self):
+        # CamCraftLabs#222: refresh() removes a file the template does not
+        # have, so the plugin repository's README screenshots and issue forms
+        # are reviewed files here, and the README shows what the template ships.
+        template = os.path.join(publish.HERE, "repo")
+        shipped = {os.path.relpath(os.path.join(top, n), template).replace(os.sep, "/")
+                   for top, _, files in os.walk(template) for n in files}
+        with open(os.path.join(template, "README.md"), encoding="utf-8") as f:
+            read = f.read()
+        pictures = sorted(n for n in shipped if n.startswith("docs/images/"))
+        forms = sorted(n for n in shipped if n.startswith(".github/ISSUE_TEMPLATE/"))
+        self.assertTrue(pictures and forms)
+        for picture in pictures:
+            self.assertIn(picture, read, f"the template ships {picture}, the README does not show it")
+        for name in pictures + forms:
+            self.assertIn(name, publish.ALLOWED, name)
+        for name in sorted(n for n in publish.ALLOWED if n.startswith(("docs/images/", ".github/ISSUE_TEMPLATE/"))):
+            self.assertIn(name, shipped, f"{name} is allowed but the template does not ship it")
+
     def test_the_allowed_files_are_the_template_and_license(self):
         template = set()
         for top, _, files in os.walk(os.path.join(publish.HERE, "repo")):

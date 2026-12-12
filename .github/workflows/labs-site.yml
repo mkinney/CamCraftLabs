@@ -192,8 +192,10 @@ jobs:
           RSYNC_RSH="ssh -i $key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$known"
           export RSYNC_RSH
           sh scripts/site/deploy.sh --rrsync "$DEPLOY_HOST:" redirect
+      # A failed pass is checked once more after 30 s, so a brief 5xx or network error does not
+      # start the way back (review of PR #406).
       - name: Every old address answers 301 to the same path on labs.craftydevs.org
-        run: python3 -I scripts/site/redirect_check.py moved "$SITE_URL" "$LABS_URL" $PATHS
+        run: python3 -I scripts/site/redirect_check.py moved --retry 30 "$SITE_URL" "$LABS_URL" $PATHS
       # The way back: the redirect went up but the old addresses do not answer 301 as they should
       # (for example the host refuses the rule and answers 500). The cache rules go back, so the old
       # addresses serve the old site again (its files are still there: nothing is ever deleted), and

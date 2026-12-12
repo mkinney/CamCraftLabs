@@ -1,9 +1,10 @@
 //! The glue to SolidCraft's plugin contract (wit/plugin.wit, world `machinability`): the
 //! entries `rate`, `show`, `show-all`, `settings`, `changed`, `log-save`, the Apply fix entries
 //! `fix`, `fix-row`, `fix-like`, `fix-all` (CamCraftLabs#264, #309), `fix-finding` and
-//! `fix-<action>` (CamCraftLabs#312), and the panel's declarations; wasm only, all it calls is
-//! tested natively. In `component/`: the panel (`panel.rs`), the fixes (`apply.rs`,
-//! `apply_more.rs`), list and log clicks (`clicks.rs`), the requirement (`requirement.rs`, #398).
+//! `fix-<action>` (CamCraftLabs#312), `set-intent` and `intent` (#395), and the panel's
+//! declarations; wasm only, all it calls is tested natively. In `component/`: the panel
+//! (`panel.rs`), the fixes (`apply.rs`, `apply_more.rs`), list and log clicks (`clicks.rs`), the
+//! requirement (`requirement.rs`, #398), the machining intent (`intent.rs`, #395).
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 wit_bindgen::generate!({ path: "wit", world: "machinability", generate_all });
@@ -62,7 +63,7 @@ fn remember(token: &Value, status: &str) -> Result<(), PluginError> {
 
 /// The panel of the design `token` names, as the work folder keeps it (list.rs): `Ok(None)` when
 /// the design has none (no file, or an emptied one), `Err` with a sentence for the status line
-/// when the file is there but cannot be read or does not read (saved.rs).
+/// when the file is there but does not read (saved.rs; other read errors fail the whole run).
 fn load(token: &Value) -> Result<Option<Saved>, String> {
     use crate::saved::{self, Read};
     let Some(id) = crate::rated::design_id(token) else {
@@ -152,14 +153,6 @@ fn to_wit(cells: Vec<(String, Cell)>) -> Vec<Datum> {
         .collect()
 }
 
-/// STEP text is ASCII by the standard; a file that is not UTF-8 is read as ISO-8859-1.
-fn step_text(bytes: Vec<u8>) -> String {
-    match String::from_utf8(bytes) {
-        Ok(s) => s,
-        Err(e) => e.into_bytes().iter().map(|&c| c as char).collect(),
-    }
-}
-
 /// Memory this run grew to, for the limits in the guide. (Fuel is SolidCraft's to report: its
 /// `craft:host/limits` is not linked for a panel plugin in 0.60.2.)
 fn usage() -> Value {
@@ -230,7 +223,7 @@ fn rate(params: &Value) -> Result<Value, PluginError> {
     } else {
         options::dialog_values(params)
     };
-    let s = options::settings(&values).map_err(|e| invalid("params", e))?;
+    let (s, used, design) = intent::settings(&values)?; // the design's intent first (#395)
     let requirement = requirement::for_rating(params)?; // CamCraftLabs#398, kept in the design
     if let Some(save) = options::settings_to_save(params) {
         user_storage::set("settings", &save.to_string())?;
@@ -245,7 +238,7 @@ fn rate(params: &Value) -> Result<Value, PluginError> {
     control::progress(0.1, "exporting the design to STEP");
     let path = format!("grant:{}", crate::manifest::step_file());
     run("file.export_step", &json!({ "path": path }))?;
-    let text = step_text(files::read_file(crate::WORK_GRANT, crate::STEP_FILE)?);
+    let text = crate::step_from_bytes(files::read_file(crate::WORK_GRANT, crate::STEP_FILE)?);
     control::progress(0.2, "naming the faces");
     // Naming is best effort: a body SolidCraft cannot list keeps `face <n>`; the log says why.
     let model_faces: Vec<Value> = bodies
@@ -262,6 +255,7 @@ fn rate(params: &Value) -> Result<Value, PluginError> {
     control::progress(0.3, "checking the part");
     let mut rated = crate::rate_within(&text, &s, &bodies, &model_faces, Some(memory()))
         .map_err(PluginError::Unsupported)?;
+    crate::intent::add(&mut rated, used, design.as_ref());
     crate::requirement::add(&mut rated, requirement.as_deref());
     drop(text);
     let now = token()?;
@@ -349,6 +343,8 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "log-save" => clicks::log_save().map_err(FixFailed::from),
             "settings" => settings().map_err(FixFailed::from),
             "changed" => changed(&p).map_err(FixFailed::from),
+            "set-intent" => intent::set(&p).map_err(FixFailed::from),
+            "intent" => intent::get().map_err(FixFailed::from),
             "fix" => fix(&p, FixFrom::Params),
             "fix-row" => fix(&p, FixFrom::Row { like: false }),
             "fix-like" => fix(&p, FixFrom::Row { like: true }),
@@ -391,6 +387,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
 mod apply;
 mod apply_more;
 mod clicks;
+mod intent;
 mod panel;
 mod requirement;
 use apply::{FixFailed, FixFrom, fix};

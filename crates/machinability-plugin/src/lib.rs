@@ -14,11 +14,13 @@
 //! Provenance: our own code; the SolidCraft plugin API is SolidCraft's `docs/plugins.md` and
 //! `crates/craft-plugin/wit/plugin.wit` (Apache-2.0), v0.60.2.
 
+pub mod agent;
 pub mod clean;
 pub mod faces;
 pub mod failure;
 pub mod fix;
 pub mod fixmore;
+pub mod intent;
 pub mod list;
 pub mod listen;
 pub mod manifest;
@@ -53,6 +55,15 @@ pub struct Rated {
     pub reply: Value,
     pub cells: Vec<(String, report::Cell)>,
     pub model: list::Model,
+}
+
+/// The text of an exported STEP file. STEP text is ASCII by the standard; a file that is not
+/// UTF-8 is read as ISO-8859-1.
+pub fn step_from_bytes(bytes: Vec<u8>) -> String {
+    match String::from_utf8(bytes) {
+        Ok(s) => s,
+        Err(e) => e.into_bytes().iter().map(|&c| c as char).collect(),
+    }
 }
 
 /// The body names in the reply of `inspect.measure {"names_only": true}`.
@@ -134,11 +145,15 @@ pub fn rate_within(
     // The verdict against the design's pass/fail requirement (CamCraftLabs#398): none until
     // `requirement::add` gives the design's line.
     reply[requirement::KEY] = Value::Null;
+    // The settings used and the design's intent (CamCraftLabs#395): none until `intent::add`.
+    reply[intent::KEY] = Value::Null;
     reply["faces_named"] = matched.iter().filter(|m| m.is_some()).count().into();
     reply["faces"] = brep.faces.len().into();
     // The hole and radius fixes of each finding (CamCraftLabs#312), so a caller sees what
     // each would do before it asks for one, and the panel's fix area says it on a row click.
     let offers = machinability::holefix::offers(&brep, &analysis, s);
+    // The reply format and each finding's fix calls, for agents (CamCraftLabs#395).
+    agent::add(&mut reply, &offers);
     reply["fixes"] = serde_json::json!(offers);
     let radius = machinability::fix::default_radius(s);
     let (cells, mut model) = report::cells(&analysis, &brep, bodies, &ids, radius);

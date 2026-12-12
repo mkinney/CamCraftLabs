@@ -38,8 +38,10 @@ pub const COMMANDS: [&str; 13] = [
     "storage.set",
 ];
 /// The format number of the plugin's data in a design (`runtime.data_format`, `storage@0.1`):
-/// the document `{"requirement": "<line>"}` (CamCraftLabs#398). A later change of its form
-/// raises it and converts older data on read (SolidCraft `docs/plugins.md`, "Formats").
+/// the document `{"requirement": "<line>", "intent": {...}}` (CamCraftLabs#398, #395; both keys
+/// optional, and each version keeps the key it does not know, so the intent did not raise it). A
+/// later change of its form raises it and converts older data on read (SolidCraft
+/// `docs/plugins.md`, "Formats").
 pub const DATA_FORMAT: u32 = 1;
 /// The summary of the install dialog and the plugin's card: what it does, what Fix does, and the
 /// privacy line on its own (CamCraftLabs#307). SolidCraft 0.60.2 takes at most 240 printable
@@ -54,7 +56,7 @@ pub const RIBBON_TAB: &str = "Inspect";
 /// command entry); the text is the schema `description`, which agents read in `plugin.tools`.
 /// "Panel only" entries are the ones only the docked panel calls: SolidCraft leaves them out of
 /// the Plugins menu and the Model tab's Plugins group.
-pub const ENTRIES: [(&str, &str, &str); 16] = [
+pub const ENTRIES: [(&str, &str, &str); 18] = [
     (
         "rate",
         "Rate this design",
@@ -134,6 +136,16 @@ pub const ENTRIES: [(&str, &str, &str); 16] = [
         "fix-grow-radius",
         "Grow the radius to the tool",
         "Panel only: grows the small inside radius of the chosen row to the tool radius in its Fillet feature.",
+    ),
+    (
+        "set-intent",
+        "Set the machining intent",
+        "Keeps the material, machine, finish, smallest tool and stock in the design; every rating of it then uses them. One undo step.",
+    ),
+    (
+        "intent",
+        "Show the machining intent",
+        "Reads the machining intent kept in the design: material, machine, finish, smallest tool and stock. It changes nothing.",
     ),
 ];
 /// The buttons at the top of the panel: always there, above the rating (CamCraftLabs#309).
@@ -252,6 +264,16 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         entries.push(json!({"name": name, "effect": "edit", "job": true,
          "input_schema": named(name, event_schema())?}));
     }
+    // The design's machining intent, for agents and scripts (CamCraftLabs#395): in the Plugins
+    // menu, with no button in the Model tab's Plugins group.
+    entries.push(
+        json!({"name": "set-intent", "effect": "edit", "model_group": false,
+     "input_schema": named("set-intent", crate::intent::schema())?}),
+    );
+    entries.push(
+        json!({"name": "intent", "effect": "read", "model_group": false,
+     "input_schema": named("intent", event_schema())?}),
+    );
     Ok(json!({
         "id": ID,
         "name": "Machinability",
