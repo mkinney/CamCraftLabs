@@ -8,7 +8,6 @@ use serde_json::{Map, Value};
 use thiserror::Error;
 
 use crate::advice::{Advice, Impact, SuggestSpec};
-use crate::builtin::BUILTIN;
 use crate::source::Source;
 use crate::token::{Code, Dialect, parse_code};
 
@@ -42,6 +41,9 @@ pub struct RuleSet {
     /// RS-274 / ISO 6983 word-address blocks).
     #[serde(default)]
     pub dialect: Dialect,
+    /// The mark at the start of a line that continues the block before it (Okuma OSP `$`).
+    #[serde(default)]
+    pub continuation: Option<char>,
     #[serde(rename = "rule")]
     pub rules: Vec<Rule>,
 }
@@ -266,6 +268,57 @@ pub enum Check {
         or_percent: bool,
     },
 }
+
+/// The rule files that ship with the crate, as `(control id, JSON text)`: one line for each.
+macro_rules! builtin {
+    ($($name:literal,)*) => {
+        &[$(($name, include_str!(concat!("../rules/", $name, ".json")))),*]
+    };
+}
+
+const BUILTIN: &[(&str, &str)] = builtin!(
+    "fagor-8055t",
+    "fagor-8065",
+    "fagor-8070",
+    "fanuc-0id",
+    "fanuc-0if-lathe",
+    "fanuc-0if-mc",
+    "fanuc-15b-mc",
+    "fanuc-30i-lathe",
+    "fanuc-30i-mc",
+    "fanuc-macro-b",
+    "g2core",
+    "grbl",
+    "grblhal",
+    "gsk-218m",
+    "gsk-980tb",
+    "haas-classic-lathe",
+    "haas-classic-mill",
+    "haas-ngc-mill",
+    "heidenhain-itnc530",
+    "heidenhain-tnc640",
+    "linuxcnc",
+    "mach4",
+    "mitsubishi-m800",
+    "mitsubishi-m800-lathe",
+    "miyano-fanuc-lathe",
+    "okuma-osp-7000l",
+    "okuma-osp-e100l",
+    "okuma-osp-e100m",
+    "okuma-osp-p200l",
+    "okuma-osp-p200m",
+    "sinumerik-808d-mill",
+    "sinumerik-808d-turn",
+    "sinumerik-810m",
+    "sinumerik-828d-mill",
+    "sinumerik-840d",
+    "sinumerik-one",
+    "sodick-edm",
+    "tinyg",
+    "tormach-pathpilot",
+    "uccnc",
+    "winpcnc",
+);
 
 impl RuleSet {
     /// Reads a rule file (JSON text) and checks that every code in it parses.

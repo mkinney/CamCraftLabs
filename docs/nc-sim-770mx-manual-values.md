@@ -55,6 +55,10 @@ Page numbers are the printed page numbers in the page footer.
 | Spindle power | 1.5 hp (1.1 kW), p. 33 | 2 hp (1.5 kW), 4.5 hp peak, p. 30 |
 | Spindle-to-table maximum clearance | 13.75 in, p. 33 | 13.75 in, p. 30 (minimum 0.5 in, same page) |
 
+Tormach's 770MX specification sheets of 07/21 (p. 1) and 03/26 (pp. 1 and 2) give the same
+feed limits as the MF manual (X and Y 300, Z 250 in/min). They give no rapid rate, axis
+acceleration, tool change time or spindle start time.
+
 ### Tool changer pockets: a different Tormach document
 
 The MF operator manual gives no pocket count. Tormach's ATC owner's guide does:
