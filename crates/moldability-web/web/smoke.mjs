@@ -4,8 +4,10 @@
 // has its pictures, choosing a finding marks its faces, a dropped STEP, STL and design, the casting
 // process, and a clean console (no errors, no CSP violations). Also run on the site's deployed form,
 // with versioned links. The browser part and the drop are the machinability page's test files.
+// With --path <folder/> the build folder is the whole Labs site and the page is in that folder of it:
+// the shared top bar (CamCraftLabs#427) must load from the site root and its button switch the theme.
 // No npm packages: Node 22+.
-// Usage: node crates/moldability-web/web/smoke.mjs <build-dir> [--chrome <path>]
+// Usage: node crates/moldability-web/web/smoke.mjs <build-dir> [--path <folder/>] [--chrome <path>]
 
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -51,9 +53,12 @@ async function main() {
   const argv = process.argv.slice(2);
   const at = argv.indexOf("--chrome");
   const given = at >= 0 ? argv.splice(at, 2)[1] : (process.env.CHROME_PATH ?? null);
-  assert.ok(argv[0], "usage: node smoke.mjs <build-dir> [--chrome <path>]");
+  const pathAt = argv.indexOf("--path");
+  const path = pathAt >= 0 ? argv.splice(pathAt, 2)[1] : "";
+  assert.ok(argv[0], "usage: node smoke.mjs <build-dir> [--path <folder/>] [--chrome <path>]");
   const expected = JSON.parse(await readFile(join(DATA, "expected.json"), "utf8")).parts;
-  const { server, url } = await startServer(resolve(argv[0]));
+  const { server, url: root } = await startServer(resolve(argv[0]));
+  const url = new URL(path, root).href;
   let browser = null;
   let ws = null;
   const errors = [];
@@ -103,6 +108,24 @@ async function main() {
     const ready = await until((s) => s.startsWith("Ready") || s.startsWith("The checker did not load"), "loading");
     assert.equal(ready, "Ready. Drop a STEP or STL file, or choose one.", "the checker loads and WebGL is on");
 
+    // The shared top bar: styled, this page marked, and its button presses the page's own buttons.
+    if (path) {
+      const bar = await evaluate(`(() => {
+        const b = document.getElementById("labs-theme");
+        const theme = () => document.documentElement.dataset.themeEffective;
+        const before = theme();
+        b?.click();
+        const after = theme();
+        b?.click();
+        return {
+          styled: !!b && getComputedStyle(document.getElementById("labs-bar")).display === "flex",
+          here: document.querySelector('#labs-bar a[aria-current="page"]')?.textContent ?? null,
+          switched: !!before && !!after && before !== after, back: theme() === before,
+        };
+      })()`);
+      assert.deepEqual(bar, { styled: true, here: "moldability", switched: true, back: true }, "the shared top bar");
+    }
+
     await evaluate(`document.getElementById("example").click()`);
     const first = await expectPart("undercut.step", expected.undercut.rules);
     const marked = await evaluate(`(() => { document.querySelector("#findings > li").click(); return Number(document.getElementById("view").dataset.selected); })()`);
@@ -141,6 +164,16 @@ async function main() {
     const stl = await evaluate(SHOWN);
     assert.match(stl.facts, /Part size 10\.0 x 10\.0 x 10\.0 mm\. Read as millimetres: .* Faces: 6 \(6 plane\)/, JSON.stringify(stl));
     assert.ok(stl.rules["MOLD-DRAFT"] > 0 && stl.triangles === 12, JSON.stringify(stl));
+
+    // A setting that is no number: the message, and not the result of the file before.
+    await evaluate(`document.getElementById("parting").value = "x"`);
+    await drop("clean.step", await readFile(join(DATA, "parts/clean.step")));
+    await until((s) => s.startsWith("Parting plane height"), "a bad setting");
+    const bad = await evaluate(SHOWN);
+    assert.deepEqual([bad.cards, bad.shown], [0, false], "a bad setting clears the last result");
+    await evaluate(`document.getElementById("parting").value = ""`);
+    await drop("rib.step", await readFile(join(DATA, "parts/rib.step")));
+    await expectPart("rib.step", expected.rib.rules);
 
     // A design gets the pointer to the plugin, another file a message; each clears the last result.
     for (const [name, says] of [["part.sc", /^For a SolidCraft design \(part\.sc\), use the Moldability plugin/], ["notes.txt", /^notes\.txt is not a STEP or STL file\./]]) {

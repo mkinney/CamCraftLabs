@@ -42,7 +42,7 @@ node crates/moldability-web/web/smoke.mjs target/moldability-web                
 ```
 
 - The settings are those of `mold check`: process, material, pull, parting plane height and one texture depth for every face.
-- **STL** holds triangles only. The reader joins equal corners, refuses a mesh that is not closed, joins flat neighbours into one face, and finds cylinders in strips of at least 3 flats with steps of at most 35 degrees. A cone, a ball or a freeform wall stays as it is: draft, undercuts and walls are measured on it, but it is not found as a boss or an inside radius. The file names no unit: millimetres, or inches when chosen.
+- **STL** holds triangles only. The reader joins equal corners, refuses a mesh that is not closed, joins flat neighbours into one face, and finds cylinders in strips of at least 3 flats with steps of at most 35 degrees that lie on one circle and turn by at least 10 degrees. A cone (a drafted round wall), a ball, a fillet ring or a freeform wall stays as it is: draft, undercuts and walls are measured on it, but it is not found as a boss or an inside radius. The file names no unit: millimetres, or inches when chosen.
 - A SolidCraft design is not read: the page points to the plugin.
 - No mold is planned: that needs a machine (`mold make`).
 

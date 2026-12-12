@@ -25,8 +25,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: NeoTech/Camcraft
           ref: ${{ env.CAMCRAFT_COMMIT }}
@@ -37,7 +37,7 @@ jobs:
             examples/catalog/3d/rest
             examples/catalog/multiaxis/indexed
             examples/catalog/multiaxis/wrapped
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
       - name: Build cl-check
         run: cargo build --release -p cl-check
       - name: Indexed reader test against the pinned catalog
@@ -298,7 +298,7 @@ jobs:
               and $all[1].depth > 0.4282 and $all[1].depth < 0.4292
           ' "$OUT/table-rotated-gouge.json" > /dev/null
           grep -F 'CLCHECK-GOUGE' "$OUT/table-rotated-gouge.txt" > /dev/null
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: cl-check-indexed-lane

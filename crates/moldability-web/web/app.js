@@ -86,6 +86,7 @@ async function run() {
     opts = options(values());
   } catch (e) {
     status.textContent = e.message;
+    clearResult(); // the result on the page can be of another file
     return;
   }
   status.textContent = `Reading and checking ${file.name}...`;

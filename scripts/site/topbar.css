@@ -1,0 +1,130 @@
+/* Shared Labs top bar (CamCraftLabs#427): layout idea from common site headers; our own style.
+   The palette is the light and dark set of machinability web (CamCraftLabs#270), as --labs-*
+   variables so they never clash with a page's own. Dark applies when the system asks for it and
+   the visitor has not chosen Light, or when the visitor chose Dark (data-theme on <html>, set by
+   labs-bar.js before the first paint). Text pairs meet WCAG AA (4.5:1) in both sets. */
+:root {
+  --labs-bg: #fafafa;
+  --labs-text: #1b1b1b;
+  --labs-muted: #555555;
+  --labs-card: #ffffff;
+  --labs-border: #bbbbbb;
+  --labs-link: #1a4fc4;
+  --labs-accent: #2a5bd7;
+  --labs-panel: #f4f4f4;
+  --labs-field-bg: #ffffff;
+  --labs-field-border: #767676;
+  --labs-button-bg: #eceef1;
+  --labs-privacy-bg: #e8f3e8;
+  --labs-privacy-border: #2f7d32;
+  --labs-over-bg: #eef3ff;
+  --labs-note-bg: #fff4dc;
+  --labs-note-border: #7a4b00;
+  --labs-focus: #1a4fc4;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --labs-bg: #161616;
+    --labs-text: #e6e6e6;
+    --labs-muted: #aaaaaa;
+    --labs-card: #1f1f1f;
+    --labs-border: #555555;
+    --labs-link: #8ab4ff;
+    --labs-accent: #8ab4ff;
+    --labs-panel: #262626;
+    --labs-field-bg: #222222;
+    --labs-field-border: #888888;
+    --labs-button-bg: #2c2f33;
+    --labs-privacy-bg: #1c2e1d;
+    --labs-privacy-border: #4caf50;
+    --labs-over-bg: #1c2438;
+    --labs-note-bg: #2e2410;
+    --labs-note-border: #c98a1a;
+    --labs-focus: #8ab4ff;
+  }
+}
+:root[data-theme="dark"] {
+  --labs-bg: #161616;
+  --labs-text: #e6e6e6;
+  --labs-muted: #aaaaaa;
+  --labs-card: #1f1f1f;
+  --labs-border: #555555;
+  --labs-link: #8ab4ff;
+  --labs-accent: #8ab4ff;
+  --labs-panel: #262626;
+  --labs-field-bg: #222222;
+  --labs-field-border: #888888;
+  --labs-button-bg: #2c2f33;
+  --labs-privacy-bg: #1c2e1d;
+  --labs-privacy-border: #4caf50;
+  --labs-over-bg: #1c2438;
+  --labs-note-bg: #2e2410;
+  --labs-note-border: #c98a1a;
+  --labs-focus: #8ab4ff;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+/* The bar. In the flow of the page (never fixed over the content). */
+.labs-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem;
+  padding: 0.45rem 1rem; margin: 0 0 1rem; box-sizing: border-box;
+  background: var(--labs-card); color: var(--labs-text); border-bottom: 1px solid var(--labs-border);
+  font: 15px/1.4 system-ui, sans-serif;
+}
+.labs-bar a { color: var(--labs-link); }
+.labs-brand { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 700; text-decoration: none; }
+.labs-bar .labs-brand { color: var(--labs-text); }
+.labs-logo { fill: currentColor; }
+.labs-logo .labs-flute { fill: none; stroke: var(--labs-card); stroke-width: 1.4; }
+.labs-tools { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; list-style: none; margin: 0; padding: 0; flex: 1 1 auto; }
+.labs-tools a { display: inline-block; padding: 0.2rem 0.1rem; text-decoration: none; border-bottom: 2px solid transparent; }
+.labs-tools a:hover { text-decoration: underline; }
+.labs-tools a[aria-current] { color: var(--labs-text); font-weight: 700; border-bottom-color: var(--labs-accent); }
+.labs-end { display: flex; align-items: center; gap: 0.7rem; margin-left: auto; }
+.labs-bar button {
+  font: inherit; color: var(--labs-text); background: var(--labs-button-bg);
+  border: 1px solid var(--labs-field-border); border-radius: 4px; cursor: pointer;
+}
+.labs-theme { display: none; padding: 0.2rem; line-height: 0; }
+.labs-js .labs-theme { display: inline-block; }
+.labs-theme svg { fill: currentColor; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.labs-theme .labs-moon { stroke: none; }
+.labs-theme .labs-sun, .labs-theme[data-mode="dark"] .labs-moon { display: none; }
+.labs-theme[data-mode="dark"] .labs-sun { display: inline; }
+.labs-menu { display: none; padding: 0.2rem 0.7rem; }
+.labs-bar a:focus-visible, .labs-bar button:focus-visible { outline: 3px solid var(--labs-focus); outline-offset: 2px; }
+
+/* Narrow screens: the tool links fold into the Tools button (only with the script; without it the
+   links stay in view). The open list takes its own row inside the bar, pushing the page down. */
+@media (max-width: 48rem) {
+  .labs-js .labs-menu { display: inline-block; }
+  .labs-js .labs-tools { display: none; order: 10; flex: 1 1 100%; flex-direction: column; gap: 0.1rem; }
+  .labs-js .labs-bar.labs-open .labs-tools { display: flex; }
+}
+
+/* The shared palette on a page with no theme of its own (data-labs-page, set by topbar.py). The
+   machinability example pages name their colours --bg, --text, ...: those follow the choice too. */
+html[data-labs-page] {
+  --bg: var(--labs-bg); --text: var(--labs-text); --muted: var(--labs-muted); --link: var(--labs-link);
+  --border: var(--labs-border); --panel: var(--labs-panel);
+}
+html[data-labs-page] body { background: var(--labs-bg); color: var(--labs-text); }
+html[data-labs-page] a { color: var(--labs-link); }
+html[data-labs-page] th { background: var(--labs-panel); color: var(--labs-text); }
+html[data-labs-page] th, html[data-labs-page] td { border-color: var(--labs-border); }
+html[data-labs-page] pre, html[data-labs-page] pre.block, html[data-labs-page] .sw { background: var(--labs-panel); color: var(--labs-text); border-color: var(--labs-border); }
+html[data-labs-page] small, html[data-labs-page] .muted, html[data-labs-page] footer { color: var(--labs-muted); }
+html[data-labs-page] footer { border-color: var(--labs-border); }
+html[data-labs-page] .privacy { background: var(--labs-privacy-bg); border-left-color: var(--labs-privacy-border); }
+html[data-labs-page] .finding { background: var(--labs-card); border-color: var(--labs-border); }
+html[data-labs-page] .finding.error { border-left-color: #d0473e; }
+html[data-labs-page] .finding.warning { border-left-color: #c98a1a; }
+html[data-labs-page] .drop.over { background: var(--labs-over-bg); }
+html[data-labs-page] .labs-banner, html[data-labs-page] .notice { background: var(--labs-note-bg); border-color: var(--labs-note-border); color: var(--labs-text); }
+html[data-labs-page] input, html[data-labs-page] select, html[data-labs-page] textarea {
+  background: var(--labs-field-bg); color: var(--labs-text); border: 1px solid var(--labs-field-border);
+}
+html[data-labs-page] main button { background: var(--labs-button-bg); color: var(--labs-text); border: 1px solid var(--labs-field-border); }
+/* Status and tier badges keep their light colours in both themes, with dark text on them. */
+html[data-labs-page] .st, html[data-labs-page] [class^="t-"], html[data-labs-page] [class*=" t-"] { color: #1b1b1b; }

@@ -30,8 +30,8 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: NeoTech/Camcraft
           ref: ${{ env.CAMCRAFT_REF }}
@@ -40,7 +40,7 @@ jobs:
           sparse-checkout: |
             examples/catalog
             crates/app/tests/golden/nc
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
       - run: cargo build --release
       - name: Lint CamCraft goldens and catalog with the rules generated from ncfacts
         run: |
@@ -68,7 +68,7 @@ jobs:
           cat faulty-run.txt
           grep -q 'drill_peck.nc:16: error\[FANUC-0IF-MC-06\]' faulty-run.txt
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nclint-lane-report
           path: |
@@ -81,8 +81,8 @@ jobs:
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: NeoTech/Camcraft
           ref: ${{ env.CAMCRAFT_REF }}
@@ -91,12 +91,12 @@ jobs:
           sparse-checkout: |
             examples/catalog
             crates/app/tests/golden/nc
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
       - run: cargo build --release
       - name: rs274 read-back (LinuxCNC in a throwaway container)
         run: sh lane/readback.sh camcraft readback-out -
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nclint-lane-readback
           path: |
@@ -112,8 +112,8 @@ jobs:
     continue-on-error: true
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: NeoTech/Camcraft
           ref: ${{ env.CAMCRAFT_REF }}
@@ -122,7 +122,7 @@ jobs:
           sparse-checkout: |
             examples/catalog
             crates/app/tests/golden/nc
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
       - run: cargo build --release
       - name: Grbl read-back (grbl-sim validator in a throwaway container)
         run: sh lane/grbl-readback.sh camcraft grbl-readback-out -
@@ -130,7 +130,7 @@ jobs:
         name: Show every finding
         run: cat grbl-readback-out/grbl-readback.txt || true
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nclint-lane-grbl-readback
           path: |

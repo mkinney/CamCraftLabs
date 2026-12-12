@@ -30,7 +30,7 @@ export function startServer(dir) {
       res.end();
       return;
     }
-    const file = resolve(dir, `.${pathname === "/" ? "/index.html" : pathname}`);
+    const file = resolve(dir, `.${pathname.endsWith("/") ? `${pathname}index.html` : pathname}`);
     if (file !== dir && !file.startsWith(dir + sep)) {
       res.writeHead(403);
       res.end("forbidden");

@@ -41,8 +41,12 @@ python3 -I "$here/machinability_examples.py" --out "$out/machinability/examples"
 cargo build -p mold --release --locked
 python3 -I "$here/moldability_examples.py" --out "$out/moldability/examples" \
   --cli "$root/target/release/mold" --commit "$commit"
+# The shared top bar (CamCraftLabs#427) on every page, from scripts/site/topbar.*: after the last page
+# is written, before the content hashes (it adds labs-bar.css and labs-bar.js at the site root).
+python3 -I "$here/topbar.py" "$out"
 # Every CSS, JS and WebAssembly link gets the file's content hash (CamCraftLabs#329), last, when no
 # file changes any more; then the check that none was missed.
 python3 -I "$here/versions.py" "$out"
 python3 -I "$here/versions.py" --check "$out"
+python3 -I "$here/topbar.py" --check "$out"
 python3 -I "$here/check_site.py" "$out"

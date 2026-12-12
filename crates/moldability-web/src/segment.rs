@@ -13,6 +13,7 @@ use crate::stl::Solid;
 use machinability::brep::{Brep, Edge, Face};
 use machinability::geom::{V, add, cross, dot, len, scale, sub, unit};
 use std::collections::BTreeMap;
+use std::f64::consts::PI;
 
 /// Two triangles within this angle (degrees) can lie in one flat face: below the smallest draft
 /// step of the rules (0.5 degree).
@@ -23,6 +24,10 @@ pub const STEP_DEG: f64 = 35.0;
 /// Two strips of one smooth face differ in width by at most this factor: a wide flat wall beside
 /// the first strip of a rounding stays a flat face.
 const WIDTH_RATIO: f64 = 3.0;
+/// Two faces narrower than this (mm) that bend by at most `NARROW_DEG` are strips of a fine mesh,
+/// however far they reach: a strip that runs round a corner reaches further than it is wide.
+const NARROW: f64 = 0.1;
+const NARROW_DEG: f64 = 5.0;
 
 /// The flat faces as a label for each triangle, and what round.rs needs to know of them.
 pub struct Flats {
@@ -88,7 +93,6 @@ pub fn brep(s: &Solid) -> Brep {
 
 /// Grows the flat faces, from the largest free triangle each time.
 fn flats(s: &Solid) -> Flats {
-    let cos = FLAT_DEG.to_radians().cos();
     let tol = 3.0 * s.weld;
     let mut order: Vec<usize> = (0..s.t.len()).collect();
     order.sort_by(|a, b| s.area[*b].total_cmp(&s.area[*a]));
@@ -109,9 +113,11 @@ fn flats(s: &Solid) -> Flats {
         while i < tris.len() {
             for &t in &s.across[tris[i]] {
                 let on = s.t[t].iter().all(|&c| dot(sub(s.v[c], o), n).abs() <= tol);
-                // A sliver's own normal is noise: its corners in the plane decide.
-                let sliver = s.area[t] <= 50.0 * tol * longest(s, t);
-                if out.of[t] == usize::MAX && on && (dot(s.n[t], n) >= cos || sliver) {
+                // A sliver's own normal is noise, by the rounding of its corners over its height;
+                // the narrow first strip of a fine rounding leans more than that.
+                let height = 2.0 * s.area[t] / longest(s, t);
+                let noise = (FLAT_DEG.to_radians() + 0.2 * s.weld / height).min(PI);
+                if out.of[t] == usize::MAX && on && dot(s.n[t], n) >= noise.cos() {
                     out.of[t] = id;
                     tris.push(t);
                 }
@@ -150,6 +156,18 @@ pub fn reach(s: &Solid, flats: &Flats, f: usize, a: V, b: V) -> f64 {
         .fold(0.0, f64::max)
 }
 
+/// The width of flat face `f` as a strip, in mm: twice its area over its border.
+fn width(s: &Solid, flats: &Flats, f: usize) -> f64 {
+    let (mut area, mut border) = (0.0, 0.0);
+    for &t in &flats.tris[f] {
+        area += s.area[t];
+        for k in (0..3).filter(|&k| flats.of[s.across[t][k]] != f) {
+            border += len(sub(s.v[s.t[t][(k + 1) % 3]], s.v[s.t[t][k]]));
+        }
+    }
+    2.0 * area / border
+}
+
 /// The flat faces that are not all taken by round faces, in groups: three or more strips that bend
 /// into each other by small steps are one smooth face; every other flat face stands alone.
 fn smooth(s: &Solid, flats: &Flats, taken: &[Option<usize>]) -> Vec<Vec<usize>> {
@@ -171,7 +189,9 @@ fn smooth(s: &Solid, flats: &Flats, taken: &[Option<usize>]) -> Vec<Vec<usize>> 
             }
             let (a, b) = (s.v[s.t[t][k]], s.v[s.t[t][(k + 1) % 3]]);
             let (x, y) = (reach(s, flats, f, a, b), reach(s, flats, g, a, b));
-            if x.max(y) <= WIDTH_RATIO * x.min(y) {
+            let fine = dot(flats.n[f], flats.n[g]) > NARROW_DEG.to_radians().cos()
+                && width(s, flats, f).max(width(s, flats, g)) < NARROW;
+            if fine || x.max(y) <= WIDTH_RATIO * x.min(y) {
                 let (p, q) = (find(&mut root, f), find(&mut root, g));
                 root[p] = q;
             }
@@ -300,11 +320,10 @@ fn edges(s: &Solid, face: &[usize], shapes: &[Shape]) -> Vec<Edge> {
             let d = unit(sub(b, a));
             let line = len(sub(b, a)) > s.weld
                 && p.iter().all(|q| len(cross(sub(*q, a), d)) <= 3.0 * s.weld);
-            let m = p.len() / 2;
             let mid = if line {
                 scale(add(a, b), 0.5)
             } else {
-                scale(add(p[m - 1], p[m]), 0.5)
+                middle(&p)
             };
             out.push(Edge {
                 faces: vec![f, g],
@@ -316,6 +335,20 @@ fn edges(s: &Solid, face: &[usize], shapes: &[Shape]) -> Vec<Edge> {
         }
     }
     out
+}
+
+/// The middle of the side at half the length of a chain: a short side at its end (one triangle of
+/// the blend beside a long strip) does not stand for the edge.
+fn middle(p: &[V]) -> V {
+    let side = |w: &[V]| len(sub(w[1], w[0]));
+    let mut left = 0.5 * p.windows(2).map(side).sum::<f64>();
+    for w in p.windows(2) {
+        left -= side(w);
+        if left <= 0.0 {
+            return scale(add(w[0], w[1]), 0.5);
+        }
+    }
+    p.last().copied().unwrap_or([0.0; 3])
 }
 
 /// Joins sides into chains of corners (two or more each). A chain ends where the sides fork or stop.
