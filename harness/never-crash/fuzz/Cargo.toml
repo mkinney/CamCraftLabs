@@ -16,6 +16,11 @@ cargo-fuzz = true
 libfuzzer-sys = "0.4"
 never-crash = { path = ".." }
 
+# The kernel crates, instrumented and at opt-level 3, take too much memory and
+# time for the CI runner: the same level as the harness's own dev profile.
+[profile.release.package."*"]
+opt-level = 1
+
 [[bin]]
 name = "stl_read"
 path = "fuzz_targets/stl_read.rs"
