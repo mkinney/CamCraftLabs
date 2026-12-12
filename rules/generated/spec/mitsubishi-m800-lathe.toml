@@ -1,0 +1,144 @@
+# Spec for the generated rule file rules/generated/mitsubishi-m800-lathe.toml (CamCraftLabs#441).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "mitsubishi-m800-lathe"
+title = "Mitsubishi M800/M80 lathe control (generated from ncfacts)"
+
+[docs]
+"Mitsubishi Electric M800/M80/E80/C80 Series Programming Manual (Lathe System) IB-1501275/IB-1501276(ENG)" = "Mitsubishi-IB-1501275"
+
+# Only the groups whose codes are the same in every G code list are used:
+# groups 03, 05, 09 and 10 change with the list (G90, G94, G98 and G99 move
+# between them), group 15 holds G68 as mirror image and as balance cut, and
+# G07.1 is put in two groups (19 and 21). Group 00 (one-shot codes) is left out.
+# The data says the last code of a group wins when two share a block, so the
+# control does not refuse the block: a warning.
+[[rule]]
+id = "MITSUBISHI-M800-LATHE-01"
+predicate = "in_modal_group"
+groups = ["01", "02", "06", "07", "12", "13", "17", "20"]
+page = 43
+severity = "warning"
+impact = "will_fail"
+why = "Two G codes of one modal group in a block contradict each other (for example G00 and G01, or G96 and G97). The control does not alarm: it keeps the last one, which may not be the mode you meant."
+suggest = [
+  { fix = "Keep only the G code you mean in this block.", trade_off = "The other mode must be set in another block if you need it." },
+]
+clean = "G97 S500\nG00 X20. Z2.\nG01 Z-10. F0.2\n"
+fault = "G96 G97 S500\nG00 X20.\n"
+
+[[rule]]
+id = "MITSUBISHI-M800-LATHE-02"
+predicate = "claims"
+page = 329
+claims = [
+  { subject = "T", predicate = "limit", object = "one T command per block", page = 329 },
+]
+check = { kind = "max_per_block", letter = "T", max = 1 }
+impact = "will_fail"
+why = "The control takes one T word in a block. With two, the turret indexes to one of them only, and the wrong tool may cut."
+suggest = [
+  { fix = "Keep one T word in the block, and change tools in separate blocks.", trade_off = "None." },
+]
+clean = "T0101\nT0202\n"
+fault = "T0101 T0202\n"
+
+[[rule]]
+id = "MITSUBISHI-M800-LATHE-03"
+predicate = "claims"
+page = 159
+claims = [
+  { subject = "G07.1", predicate = "same_block", object = "must be commanded alone without other G codes", page = 159 },
+  { subject = "G188", predicate = "same_block", object = "must be commanded alone in a block with no other addresses", page = 683 },
+  { subject = "G189", predicate = "same_block", object = "must be commanded alone in a block with no other addresses", page = 683 },
+]
+check = { kind = "only_g_code", codes = ["G07.1", "G188", "G189"] }
+impact = "will_fail"
+why = "Cylindrical interpolation (G07.1) and the flexible synchronization codes G188 and G189 are written in a block of their own. With another G code in the block the control alarms."
+suggest = [
+  { fix = "Move the other G codes to a block of their own before or after it.", trade_off = "One more block." },
+]
+clean = "G00 X20. C0.\nG07.1 C30.\n"
+fault = "G00 G07.1 C30.\n"
+
+[[rule]]
+id = "MITSUBISHI-M800-LATHE-04"
+predicate = "requires_word"
+subjects = ["G0.5"]
+page = 241
+impact = "will_fail"
+why = "Rapid traverse block overlap G0.5 is switched on and off by its P word (P1 on, P0 off). Without P the control cannot tell which is meant."
+no_safe_suggestion = "Only the programmer knows whether the overlap is to be switched on or off, so no fix can be suggested safely; add P1 or P0."
+clean = "G0.5 P1\n"
+fault = "G0.5\n"
+
+[[rule]]
+id = "MITSUBISHI-M800-LATHE-05"
+predicate = "claims"
+page = 495
+claims = [
+  { subject = "G83", qualifier = "standard", predicate = "same_block", object = "group 01 G code in same block cancels fixed cycle", page = 495 },
+  { subject = "G00", predicate = "in_modal_group", object = "01", page = 43 },
+  { subject = "G01", predicate = "in_modal_group", object = "01", page = 43 },
+  { subject = "G02", predicate = "in_modal_group", object = "01", page = 43 },
+  { subject = "G03", predicate = "in_modal_group", object = "01", page = 43 },
+]
+check = { kind = "same_group", groups = [["G83", "G00"], ["G83", "G01"], ["G83", "G02"], ["G83", "G03"]] }
+impact = "will_fail"
+why = "A move code of group 01 (G00 to G03) in the block of a drilling cycle G83 cancels the cycle: the control makes the move and drills no hole, without an alarm."
+suggest = [
+  { fix = "Put the positioning move in its own block before the cycle block.", trade_off = "One more block." },
+]
+clean = "G00 X0. Z5.\nG83 Z-10. Q2000 F0.1\n"
+fault = "G00 G83 Z-10. Q2000 F0.1\n"
+
+[[rule]]
+id = "MITSUBISHI-M800-LATHE-06"
+predicate = "claims"
+page = 32
+claims = [
+  { subject = "O", predicate = "limit", object = "up to 8 digits", page = 32 },
+]
+check = { kind = "word_range", word = "O", min = 0, max = 99999999, integer = true }
+impact = "will_fail"
+why = "Program numbers on this control are whole numbers of at most eight digits. A longer or broken number is not accepted."
+suggest = [
+  { fix = "Give the program a number of at most eight digits.", trade_off = "Calls of this program (M98 P) must use the new number." },
+]
+clean = "O1234\nG00 X0.\n"
+fault = "O123456789\nG00 X0.\n"
+
+[[rule]]
+id = "MITSUBISHI-M800-LATHE-07"
+predicate = "claims"
+page = 33
+claims = [
+  { subject = "N", predicate = "limit", object = "up to 8 digits (M8) or 6 digits (C80)", page = 33 },
+  { subject = "N", predicate = "needs_decimal_point", object = "invalid (integer only)", page = 66 },
+]
+check = { kind = "word_range", word = "N", min = 0, max = 99999999, integer = true }
+impact = "will_fail"
+why = "Block numbers on this control are whole numbers of at most eight digits (six on the C80), without a decimal point. A longer or broken number is not accepted."
+suggest = [
+  { fix = "Renumber the blocks with whole numbers of at most eight digits, or leave the N words out.", trade_off = "Jumps or searches that name a block number must be changed too." },
+]
+clean = "N10 G00 X0.\n"
+fault = "N123456789 G00 X0.\n"
+
+[[rule]]
+id = "MITSUBISHI-M800-LATHE-08"
+predicate = "claims"
+page = 271
+claims = [
+  { subject = "M", predicate = "limit", object = "8-digit integer 0 to 99999999", page = 271 },
+  { subject = "M", predicate = "needs_decimal_point", object = "invalid (integer only)", page = 66 },
+]
+check = { kind = "word_range", word = "M", min = 0, max = 99999999, integer = true }
+impact = "will_fail"
+why = "An M code is a whole number without a decimal point. The control drops a fraction, so M3.5 runs as M3 and a function you did not mean may start."
+suggest = [
+  { fix = "Write the M code as a whole number without a decimal point (M08).", trade_off = "None." },
+]
+clean = "M08\n"
+fault = "M8.5\n"

@@ -6,7 +6,7 @@ use crate::rules::{Check, Rule, RuleSet, Scope, Severity, State, When, codes};
 use crate::state::{
     Modal, MoveKind, block_motion, is_cycle, letter_index, moves_axis, own_axis_words,
 };
-use crate::token::{Block, Code, Dialect, FormatIssue, tokenize_with};
+use crate::token::{Block, Code, Dialect, FormatIssue, tokenize_joined};
 
 /// One finding.
 #[derive(Debug, Clone, PartialEq)]
@@ -35,7 +35,7 @@ pub fn lint(text: &str, set: &RuleSet) -> Vec<Finding> {
     let mut modal = Modal::default();
     let mut out = Vec::new();
     let blocks = match set.dialect {
-        Dialect::WordAddress => tokenize_with(text, &set.keywords),
+        Dialect::WordAddress => tokenize_joined(text, &set.keywords, set.continuation),
         Dialect::HeidenhainIso => crate::heidenhain::tokenize(text),
     };
     for block in &blocks {
@@ -100,8 +100,13 @@ fn check_before(rule: &Rule, block: &Block, modal: &Modal) -> Option<String> {
             codes: c,
             state,
             same_block,
+            plane_change,
         } => {
-            let (code, here) = forbidden_now(block, modal, &codes(c), *state, *same_block)?;
+            let mut list = codes(c);
+            if *plane_change {
+                list.retain(|&c| c != ('G', modal.plane));
+            }
+            let (code, here) = forbidden_now(block, modal, &list, *state, *same_block)?;
             let when = if here { " (set in this block)" } else { "" };
             Some(format!("{} while {}{when}", show(code), state_name(*state)))
         }
