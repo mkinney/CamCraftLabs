@@ -5,7 +5,7 @@ mod common;
 
 use common::{rules_and_machine, run};
 use nc_sim::Machine;
-use nc_sim::machine::SOURCED_VALUES;
+use nc_sim::machine::{Basis, SOURCED_VALUES};
 
 fn ids(body: &str) -> Vec<String> {
     run(body).issues.into_iter().map(|i| i.rule_id).collect()
@@ -41,11 +41,20 @@ fn the_770mx_file_has_the_manual_travel_and_spindle_maximum() {
 fn every_770mx_value_names_its_source_and_the_unconfirmed_notes_are_gone() {
     let (_, m) = rules_and_machine();
     for key in SOURCED_VALUES {
-        let text = m
+        let s = m
             .sources
             .get(key)
             .unwrap_or_else(|| panic!("no source for {key}"));
-        assert!(text.contains("p. "), "{key}: a page is named: {text}");
+        assert!(s.source.contains("p. "), "{key}: a page is named: {s:?}");
+        // The operator manual gives neither the pocket count nor the G83 gap.
+        let manual = !["changer.pockets", "cycles.peck_clearance"].contains(&key);
+        assert_eq!(s.basis == Basis::Manual, manual, "{key}: {s:?}");
+        if manual {
+            // `page` is the page of the first document that the text names.
+            let first = format!("UM10587 0626A p. {}", s.page.expect("page"));
+            let at = |t: &str| s.source.find(t).unwrap_or(usize::MAX);
+            assert!(at(&first) < at("UM10864"), "{key}: {s:?}");
+        }
     }
     let file = std::fs::read_to_string(
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../machines/tormach-770mx.toml"),
@@ -159,4 +168,41 @@ fn the_reader_refuses_bad_axis_limits_and_bad_sources() {
         "a source for an axis limit that the file does not give"
     );
     assert!(machine("max_per_min = 10.0\ny = 5.0", "\"feed.y\" = \"p. 1\"").is_ok());
+}
+
+#[test]
+fn a_source_is_a_manual_fact_only_with_its_page() {
+    let read = |entry: &str| {
+        machine(
+            "max_per_min = 10.0",
+            &format!("\"feed.max_per_min\" = {entry}"),
+        )
+    };
+    let of = |entry: &str| {
+        let p = read(entry).expect(entry).sourced("feed.max_per_min", 10.0);
+        (p.basis, p.page, p.source)
+    };
+    let manual = of("{ basis = \"manual\", page = 7, source = \"a manual\" }");
+    assert_eq!(manual, (Basis::Manual, Some(7), "a manual".to_string()));
+    // A text alone is never a manual fact, whatever it says; nor is a value with no entry.
+    let text = of("\"manual: p. 7\"");
+    assert_eq!(text, (Basis::Calibration, None, "manual: p. 7".to_string()));
+    let none = machine("max_per_min = 10.0", "").expect("no entry");
+    let none = none.sourced("feed.max_per_min", 10.0);
+    assert_eq!(
+        (none.basis, none.source.as_str()),
+        (Basis::Calibration, "test")
+    );
+
+    let err = |entry: &str| read(entry).expect_err(entry);
+    assert!(err("{ basis = \"manual\", source = \"a manual\" }").contains("needs its `page`"));
+    assert!(err("{ basis = \"manual\", page = 7, source = \" \" }").contains("empty"));
+    for bad in [
+        "{ basis = \"guess\", source = \"x\" }",
+        "{ source = \"x\" }",
+        "{ basis = \"calibration\", source = \"x\", pages = 7 }",
+        "7",
+    ] {
+        assert!(err(bad).contains("a source is a text, or"), "{}", err(bad));
+    }
 }

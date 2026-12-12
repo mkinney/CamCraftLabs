@@ -73,7 +73,7 @@ export function pickFile(index, { owner, slug }) {
   const files = version?.files ?? [];
   const file = files.find((f) => /\.(step|stp)$/i.test(f.name)) ?? files.find((f) => f.role === "design");
   if (!file) throw new LinkError(`The Workshop has no file to check for ${owner}/${slug}.`);
-  if (blocks.some((r) => r.sha256?.includes(file.sha256))) throw new LinkError(`The Workshop has withdrawn the file of ${owner}/${slug}.`);
+  if (blocks.some((r) => [].concat(r.sha256 ?? []).includes(file.sha256))) throw new LinkError(`The Workshop has withdrawn the file of ${owner}/${slug}.`);
   // As SolidCraft does: a model's file comes from the Workshop itself, never from elsewhere.
   const from = new URL(file.url);
   if (from.protocol !== "https:" || from.hostname !== WORKSHOP) throw new LinkError(`The file of ${owner}/${slug} is not on the Workshop.`);
@@ -185,6 +185,52 @@ export function createLinkBox({ input, button }, open) {
   return {
     ready: () => {
       button.disabled = false;
+    },
+  };
+}
+
+// The page's link wiring (CamCraftLabs#429): the address that names the linked part, the box, and a
+// part from a link checked as if it were dropped. `pick()` claims this link as the newest one and
+// `fresh(mine)` says whether a newer file or link has come since; `useFile(file, how, link)` checks
+// a file; `clear(message)` stops showing the last result; `say(text)` writes the page's status line;
+// `check` is the page's rule for which files it takes (files.js notChecked).
+export function createLinkFlow({ input, button }, { pick, fresh, useFile, clear, say, check }) {
+  // The page's address names the linked part being checked (?url=<link>), so that it can be shared;
+  // any other file takes the link out of it again.
+  const showAddress = (link) => history.replaceState(null, "", pageAddress(location.pathname, link));
+  async function useLink(link) {
+    const mine = pick();
+    clear(`Getting the file from ${link}...`);
+    let r;
+    try {
+      r = await fetchPart(link, check);
+    } catch (e) {
+      // fetchPart answers its own faults with a plain message; anything else is a surprise, and the
+      // page must not stay on "Getting the file..." with no answer.
+      if (!fresh(mine)) return;
+      showAddress(null);
+      say(`The link did not work: ${e.message}. ${BY_HAND}`);
+      return;
+    }
+    if (!fresh(mine)) return;
+    if (r.error) {
+      // The address must not open a part the page is not showing.
+      showAddress(null);
+      say(r.error);
+    } else {
+      await useFile(r.file, "Link to", link);
+    }
+  }
+  const box = createLinkBox({ input, button }, useLink);
+  return {
+    showAddress,
+    ready: box.ready,
+    // The link in the page's own address (?url=), if it has one: the box takes it, the part is checked.
+    async openShared() {
+      const link = sharedLink(location.search);
+      if (!link) return;
+      input.value = link;
+      await useLink(link);
     },
   };
 }

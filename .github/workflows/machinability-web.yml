@@ -98,6 +98,8 @@ jobs:
         run: node --test crates/machinability-sc/web/design.test.mjs
       - name: Test a part from a link (which links, size and type checks, refusals; CamCraftLabs#429)
         run: node --test crates/machinability-web/web/link.test.mjs
+      - name: Test the settings a run reads from the page's controls (CamCraftLabs#97)
+        run: node --test crates/machinability-web/web/options.test.mjs
       - name: Test that the page scan reads every shipped script (CamCraftLabs#429)
         run: node --test crates/machinability-web/web/page-scan.test.mjs
       - name: The engine of the design reader (from the cache, or built)

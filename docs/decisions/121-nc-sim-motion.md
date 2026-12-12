@@ -64,8 +64,9 @@ a manual value without a page, and a rate or acceleration of zero or less. A val
 missing is not filled in: the estimate is "not simulated" and names the missing value.
 `cycle_time.parameters` lists every value and fact that the estimate used, with its basis.
 Facts are listed with their document, page and ncfact id. Machine-file values are listed
-as `calibration` or `manual`, as the file says. The machine file's maximum feed is listed
-as `calibration`, with the source of the machine file.
+as `calibration` or `manual`, as the file says. The feed limits are listed with the
+basis, page and source of their `[sources]` entry
+([121-nc-sim-value-sources.md](121-nc-sim-value-sources.md)).
 
 **Tormach 770MX.** The PathPilot facts give no axis rate or acceleration. The rapid rates
 (X 300, Y 300, Z 250 in/min) are `calibration` values from CamCraft's own

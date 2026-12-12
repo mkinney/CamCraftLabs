@@ -8,8 +8,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { DATA_PATH, FIELDS, MACHINES, checkIntent, intentNote, pageSettings, readIntent, zipEntry } from "./intent.js";
-import { applyIntent } from "./design-file.js";
+import { DATA_PATH, FIELDS, MACHINES, applyIntent, checkIntent, intentNote, pageSettings, readIntent, zipEntry } from "./intent.js";
 import { addEntries, makeZip } from "./zip-make.mjs";
 
 const TITANIUM = { material: "titanium-6al4v", machine: "4axis-b", finish_ra: 0.8, tool_min_diameter: 12, stock: [90, 50, 25] };

@@ -145,3 +145,37 @@ export function intentNote(i, materialName) {
   if (i.stock !== undefined) parts.push(`stock ${i.stock.join(" x ")} mm`);
   return `It was checked with its machining intent, now in the settings above: ${parts.join(", ")}.`;
 }
+
+// Puts the machining intent of a design (the answer of readIntent) into the page's settings and gives
+// the sentence for the status, "" when the design keeps none (CamCraftLabs#396, CamCraftLabs#430).
+// Only the fields that the intent sets change; a material or finish that this page does not list
+// stays as it was. `get(id)` gives the page's control of that id; `showRotary()` shows or hides the
+// rotary settings.
+export function applyIntent(r, get, showRotary) {
+  if (!r.intent) return r.error ? `Its machining intent does not read (${r.error}); the settings are as they were.` : "";
+  const s = pageSettings(r.intent);
+  if (s.directions !== undefined) {
+    get("directions").value = s.directions;
+    showRotary();
+  }
+  if (s.rotary !== undefined) get("rotary").value = s.rotary;
+  if (s.reclamp !== undefined) get("reclamp").checked = s.reclamp;
+  if (s.material !== undefined) {
+    get("material-find").value = "";
+    get("material-find").dispatchEvent(new Event("input"));
+  }
+  const kept = [];
+  for (const [id, value] of [["material", s.material], ["finish", s.finish]]) {
+    if (value === undefined) continue;
+    const before = get(id).value;
+    get(id).value = value;
+    if (get(id).value !== value) {
+      get(id).value = before;
+      kept.push(`this page has no ${id} "${value}", so it stays as it was`);
+    }
+  }
+  if (s.radius !== undefined) get("radius").value = s.radius;
+  if (s.stock !== undefined) get("stock").value = s.stock;
+  const name = get("material").value === s.material ? get("material").selectedOptions[0].textContent.replace(/ \(default\)$/, "") : s.material;
+  return `${intentNote(r.intent, name)}${kept.length ? ` (${kept.join("; ")})` : ""}`;
+}

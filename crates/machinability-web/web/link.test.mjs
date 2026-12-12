@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
 import { MAX_FILE_MB, notChecked } from "./files.js";
-import { WORKSHOP_AGREED, createLinkBox, fetchPart, linkName, pageAddress, parseLink, pickFile, sharedLink, workshopModel } from "./link.js";
+import { WORKSHOP_AGREED, createLinkBox, createLinkFlow, fetchPart, linkName, pageAddress, parseLink, pickFile, sharedLink, workshopModel } from "./link.js";
 
 const STEP = "ISO-10303-21;\n";
 const PART = "https://files.example/parts/my%20part.step";
@@ -182,6 +182,9 @@ test("a withdrawn version or file, and a file from elsewhere, are not used", () 
   assert.equal(pickFile(block({ version: "1.10.0" }), MODEL).name, "old.step");
   assert.throws(() => pickFile(block({}), MODEL), /no file to check/);
   assert.throws(() => pickFile(index({ revoked: [{ id: "x", severity: "block", sha256: [hash(STEP)] }] }), MODEL), /withdrawn/);
+  // A hash listed as one string is matched whole, not as a substring (CamCraftLabs#429).
+  assert.throws(() => pickFile(index({ revoked: [{ id: "x", severity: "block", sha256: hash(STEP) }] }), MODEL), /withdrawn/);
+  assert.equal(pickFile(index({ revoked: [{ id: "x", severity: "block", sha256: `x${hash(STEP)}x` }] }), MODEL).name, "bracket.step", "a substring of a hash is not the hash");
   assert.throws(() => pickFile(index({ delisted: [{ id: "bracket" }] }), MODEL), /lists no model/);
   assert.throws(() => pickFile(index(), { owner: "maker", slug: "none" }), /lists no model/);
   const away = index();
@@ -217,4 +220,111 @@ test("the box opens its link on the button and on Enter, once the page is ready"
   input.value = " ";
   enter();
   assert.deepEqual(opened, [PART, PART]);
+});
+
+// The page's link wiring (createLinkFlow): the address always names the part being checked, a fault
+// that is no plain message is said, and a good link goes to useFile as a dropped file. The page's
+// location and history stand in as plain objects; the request is a stub. Original code; Node 20+.
+function flowPage(search = "", more = {}) {
+  const state = { address: null, status: "", count: 0 };
+  const input = { value: "", addEventListener: () => {} };
+  const button = { disabled: true, addEventListener: () => {} };
+  const used = [];
+  const saved = { location: globalThis.location, history: globalThis.history, fetch: globalThis.fetch };
+  globalThis.location = { pathname: "/labs/machinability/", search };
+  globalThis.history = { replaceState: (_s, _t, url) => { state.address = url; } };
+  const flow = createLinkFlow({ input, button }, {
+    pick: () => ++state.count,
+    fresh: (mine) => mine === state.count,
+    useFile: async (f, how, link) => { used.push([f, how, link]); },
+    clear: (message) => { state.status = message; },
+    say: (text) => { state.status = text; },
+    check: notChecked,
+    ...more,
+  });
+  return {
+    flow, state, input, used,
+    restore() {
+      globalThis.location = saved.location;
+      globalThis.history = saved.history;
+      globalThis.fetch = saved.fetch;
+    },
+  };
+}
+const PLAIN = "/labs/machinability/";
+
+test("a good link from ?url= goes to useFile as a dropped file", async () => {
+  const link = "https://files.example/my part.step";
+  const p = flowPage(`?url=${encodeURIComponent(link)}`);
+  globalThis.fetch = async () => new Response(STEP);
+  try {
+    await p.flow.openShared();
+    assert.equal(p.used.length, 1);
+    const [f, how, given] = p.used[0];
+    assert.equal(how, "Link to");
+    assert.equal(given, link);
+    assert.equal(f.name, "my part.step");
+    assert.equal(await f.text(), STEP);
+    assert.equal(p.input.value, link, "the box shows the shared link");
+    assert.equal(p.state.address, null, "useFile sets the address itself; the flow leaves it to useFile");
+  } finally {
+    p.restore();
+  }
+});
+
+test("a refused link takes the link out of the address and says so", async () => {
+  const p = flowPage(`?url=${encodeURIComponent("https://files.example/gone.step")}`);
+  globalThis.fetch = async () => new Response(null, { status: 404 });
+  try {
+    await p.flow.openShared();
+    assert.equal(p.state.address, PLAIN, "the address no longer names a part");
+    assert.match(p.state.status, /did not give the file \(HTTP 404\)/);
+    assert.equal(p.used.length, 0);
+  } finally {
+    p.restore();
+  }
+});
+
+test("a fault that is no plain message is said, not left hanging", async () => {
+  const p = flowPage(`?url=${encodeURIComponent(PART)}`, { check: () => { throw new TypeError("boom"); } });
+  try {
+    await p.flow.openShared();
+    assert.equal(p.state.address, PLAIN);
+    assert.match(p.state.status, /The link did not work: boom/);
+  } finally {
+    p.restore();
+  }
+});
+
+test("a newer file or link wins over one still coming", async () => {
+  const SLOW = "https://files.example/slow.step";
+  const GONE = "https://files.example/gone.step";
+  const p = flowPage();
+  let letIt;
+  const slow = new Promise((resolve) => { letIt = resolve; });
+  globalThis.fetch = async (url) => {
+    if (url === SLOW) { await slow; return new Response(STEP); }
+    return new Response(null, { status: 404 });
+  };
+  try {
+    globalThis.location.search = `?url=${encodeURIComponent(SLOW)}`;
+    const first = p.flow.openShared();
+    globalThis.location.search = `?url=${encodeURIComponent(GONE)}`;
+    await p.flow.openShared();
+    assert.match(p.state.status, /did not give/);
+    letIt();
+    await first;
+    assert.equal(p.used.length, 0, "the slow link's file does not arrive after a newer one");
+    assert.match(p.state.status, /did not give/, "the newer answer stands");
+  } finally {
+    p.restore();
+  }
+});
+
+test("the plain address opens nothing", async () => {
+  const p = flowPage();
+  await p.flow.openShared();
+  assert.equal(p.used.length, 0);
+  assert.equal(p.state.status, "");
+  assert.equal(p.state.address, null);
 });
