@@ -2,7 +2,7 @@
 
 Status: **written; rehearsed on the host, not run on Discord** (tracked in CamCraftLabs#167).
 The host rehearsal of the HTTP route below passed; its record is on CamCraftLabs#167. The code
-of both bots is merged; what is left is the deploy and the owner's try-out: the checklist is
+of both bots is merged and deployed; what is left is the owner's try-out: the checklist is
 [discord-test-server-results.md](discord-test-server-results.md), the record is
 [results/167-test-server-run.md](results/167-test-server-run.md). The test
 server now takes the **gateway hand-off route** (owner's option A of 2026-12-11 on that
