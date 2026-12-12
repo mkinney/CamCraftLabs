@@ -8,7 +8,7 @@ The decision and its reasons: [decisions/222-plugin-release.md](decisions/222-pl
 | Piece | Where | What it does |
 |---|---|---|
 | Public repository | `mkinney/solidcraft-machinability` | Holds only the release: workflow, tool install script (`ci/install-tools.sh`: SolidCraft's command line and `wasm-tools`, pinned by digest), `source.toml`, README, changelog, license. Users install from its URL; SolidCraft checks it for updates |
-| Its files | `release/solidcraft-machinability/repo/` here | Reviewed and tested here; `make-repo.sh <empty folder>` writes them, with this repository's LICENSE |
+| Its files | `release/solidcraft-machinability/repo/` here | Reviewed and tested here; `make-repo.sh <empty folder>` writes them, with this repository's LICENSE. The README's screenshots (`docs/images/`) and the issue forms ship here too, and the allowed-file set follows the template (CamCraftLabs#222) |
 | `build-package.sh` | `release/solidcraft-machinability/` here | Runs at the released CamCraftLabs commit and calls the plugin crate's `package.sh` to write the package folder |
 | `plugin-release` | `crates/plugin-release` here | `newer`: refuses a tag that is not newer than every published release. `package`: the release zip `machinability-X.Y.Z.zip` from the package folder, refused when the tag is not the manifest's version, `updates.github` is not the release repository, `min_host_version` is below 0.49.0 or the installer's limits are exceeded. `notes`: the changelog section. `check-release --stage draft\|published`: the release read as SolidCraft reads it, before and after it is published |
 | `dry_run.py` | `release/solidcraft-machinability/` here | Install from URL and update from one release to the next, headless, in scratch folders |
@@ -123,9 +123,9 @@ The steps by hand, if the script cannot be used:
    refused (CamCraftLabs#376).
 3. `git tag v1.0.0 && git push origin v1.0.0`. The workflow publishes the release when every check
    passes.
-4. Screenshots for the README: install the release in the desktop app (below), and add the ribbon
-   button, the panel with a rated part and the install review screen to the README with the next
-   commit.
+4. Screenshots for the README: they ship in the template (`repo/docs/images/`), reviewed here and
+   copied by every publish; take new ones in the desktop app (below) when the plugin's screens
+   change, and commit them here with the next release.
 
 ### Later releases by hand
 
@@ -156,6 +156,9 @@ By hand in the desktop app (SolidCraft 0.49 or later), for the update offer on t
 
 - The release is tested with SolidCraft 0.60.2 (Linux, headless) and built with `wasm-tools` 1.243.0.
   A newer one is a change of its `*_VERSION` and `*_SHA256` in `repo/ci/install-tools.sh`.
+- The update dry run from `v0.1.0` to `v0.2.0` ran headless on 2026-12-11 with SolidCraft's command
+  line 0.61.0 and passed: `v0.1.0` installed from its release URL and updated to 0.2.0, in scratch
+  folders (CamCraftLabs#222, item 4).
 - The draft check reads the sha256 digest GitHub lists for the draft's asset. Checked on
   2026-12-11 (UTC) with a throwaway draft in `mkinney/solidcraft-machinability` (deleted again):
   GitHub lists the digest and it equals the uploaded file, so the draft is checked with the digest

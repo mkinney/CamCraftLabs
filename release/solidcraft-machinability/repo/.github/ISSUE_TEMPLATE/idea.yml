@@ -1,0 +1,8 @@
+name: Idea or question
+description: A check you want, a fix you'd like, or a question
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes: {label: Your idea or question}
+    validations: {required: true}
