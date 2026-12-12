@@ -32,6 +32,8 @@ target/release/nc-lint lint --rules rules/generated/haas-ngc-mill.toml program.n
 
 Each finding shows the file, the line, the rule, and the manual and page that the rule comes from. The command exits 1 when a rule of severity `error` fires.
 
+Rules can also be generated from verified `ncfacts` claims (CamCraftLabs#8, #125): `nc-lint gen rules/generated/spec/<control>.toml > rules/generated/<control>.toml` writes them, each rule keeps the claims it comes from, and `nc-lint drift --rules rules/generated/<control>.toml` fails when a claim is gone or changed. The generated sets now cover all 140 rules of the first 11 controls; the former hand-written files remain as empty pointers. See `docs/decisions/8-rules-from-ncfacts*.md` and `docs/decisions/125-generated-sets-beyond-pilot.md`.
+
 Read-back (independent check): LinuxCNC's `rs274` interpreter reads the program, and `nc-lint readback` compares its canonical moves (a `.canon` file: the `rs274` output for one program) with the program:
 
 ```sh

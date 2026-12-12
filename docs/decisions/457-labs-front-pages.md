@@ -17,3 +17,13 @@
 - HTML anchors in the README to keep old `README.md#<tool>` links alive: they add markup back to the page; the in-repository links were updated instead.
 
 **Cost to change.** The label map and the index layout are `build_site.py` (with `IndexTests`); the README rules are `test_readme_layout.py`. A new tool page is one file in `docs/tools/` and one README row.
+
+## CamCraftLabs#23 - multi-axis check: the `G00 G43 H Z` height block (a review fix of the same PR)
+
+**Decided.** The multi-axis program reader (`crates/camcraft-clcheck/src/multiaxis/program.rs`) reads one more block while tool centre point control is off: an absolute rapid with G43 and only a Z word, from an unknown height (program start, G28 or G53), with no rotary axis known to be turned. Its end height is checked when X, Y and the angles are known; the way there is unknown and is not checked, as for every rapid from home. The next move must come after G43.4 (or a move home), else it is refused. Every other move that names X, Y or Z with control off is refused as before.
+
+**Why.** CamCraft's Fanuc post writes the tool length offset in this form since NeoTech/Camcraft#6510, and the lane reads CamCraft's current `main`, so `multiaxis/five-axis` and `multiaxis/indexed` were refused at line 8. G43 adds the offset to the end point of the programmed axis (GE Fanuc 15/150-B operator's manual GFZ-62564E/02, PDF page 263; `data/ncfacts/fanuc-15b-mc.jsonl`), so with the rotary axes at zero the tip ends at the programmed Z.
+
+**Dropped.** A fixed CamCraft commit for the lane: it would hide the next change of the posted programs. Skipping the block without a check: a height inside the part would pass.
+
+**Cost to change.** One function, `is_length_offset_height`, and its two tests in `program_tests.rs`.

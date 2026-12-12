@@ -117,6 +117,12 @@ class ReadmeLayoutTests(unittest.TestCase):
         for name in ("nc-lint", "findings", "machinability", "discord-bot", "refs-formulas", "review-card"):
             self.assertTrue((ROOT / "docs" / "tools" / f"{name}.md").is_file(), name)
 
+    def test_generated_rule_sets_are_described_on_the_nc_lint_page_only(self):
+        for page in sorted((ROOT / "docs" / "tools").glob("*.md")):
+            with self.subTest(page=page.name):
+                text = page.read_text(encoding="utf-8")
+                self.assertEqual("`nc-lint gen " in text, page.name == "nc-lint.md")
+
 
 class LinkTests(unittest.TestCase):
     def test_readme_and_tool_pages_have_no_broken_link(self):
