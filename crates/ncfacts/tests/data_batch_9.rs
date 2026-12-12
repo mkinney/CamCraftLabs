@@ -151,6 +151,31 @@ fn batch_9_has_no_alarm_numbers() {
     assert!(bad.is_empty(), "{} facts:\n{}", bad.len(), bad.join("\n"));
 }
 
+/// Only one program alarm cancels EGB synchronization (GFZ-63534EN/02, PDF pages 578, 593 and
+/// 597). With its number removed, the text must still say which one, not "a program alarm".
+#[test]
+fn egb_sync_is_canceled_by_one_named_program_alarm_only() {
+    let set = FactSet::load_dir(&data_dir()).unwrap_or_else(|e| panic!("{e}"));
+    let mut pages = Vec::new();
+    for f in set.by_control("fanuc-16i-18i-mb") {
+        if f.subject != "G81" || !matches!(f.qualifier.as_str(), "EGB" | "hobbing") {
+            continue;
+        }
+        let named = "alarm that asks for a power-off after a parameter change";
+        for text in [f.object.as_str(), f.note.as_deref().unwrap_or("")] {
+            let rest = text.replace(named, "").to_lowercase();
+            for broad in ["a program alarm", "any program alarm", "p/s"] {
+                assert!(!rest.contains(broad), "any program alarm: {text}");
+            }
+        }
+        if f.object.contains(named) {
+            pages.push(f.pdf_page);
+        }
+    }
+    pages.sort_unstable();
+    assert_eq!(pages, [578, 593, 597]);
+}
+
 /// The printed text of a Fadal message: two or more words in capitals, or a first word "ERROR".
 fn is_message_text(subject: &str) -> bool {
     let words: Vec<&str> = subject
