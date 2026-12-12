@@ -13,6 +13,7 @@ on:
       - "Cargo.*"
       - "crates/plugin-release/**"
       - "crates/machinability-plugin/**"
+      - "docs/machinability-plugin.md"
       - "release/solidcraft-machinability/**"
       - "release/solidcraft-moldability/**"
   push:
@@ -38,6 +39,8 @@ jobs:
         with:
           toolchain: stable
           targets: wasm32-unknown-unknown
+      - name: The README's install steps and its screenshots (CamCraftLabs#319)
+        run: python3 -I release/solidcraft-machinability/test_readme.py -v
       - name: Dry-run script tests (stub solidcraft-cli)
         run: python3 -I release/solidcraft-machinability/test_dry_run.py -v
       - name: Release script tests (fake shell; nothing is pushed)

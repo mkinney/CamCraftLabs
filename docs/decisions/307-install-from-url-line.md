@@ -1,8 +1,8 @@
 ## CamCraftLabs#307 - the Install from URL line: every supported build, and the sourced Mac App Store exception
 
 **Decided.** The guide's Install step names **Install from URL…** as sitting beside **Install
-plugin…** on the same Preferences › Plugins page (the release repository's README makes it the
-main path), states that every SolidCraft build this plugin supports offers the form (0.52.0 and
+plugin…** on the same Preferences › Plugins page (the release repository's README made it the
+main path then; since CamCraftLabs#319 it gives it after the zip steps), states that every SolidCraft build this plugin supports offers the form (0.52.0 and
 later), and gives the Mac App Store exception with its source: that build installs from a `.zip`
 the user picks only, because App Review guideline 2.5.2 bars downloading code that adds features
 (SolidCraft `crates/ui-egui/src/plugin_install.rs`, `from_addresses()`, issue #26091). The

@@ -254,7 +254,10 @@ class PublishTest(Base):
         # A renamed or dropped template file does not stay behind in the repository.
         sh = self.later(clone_extra="ci/install-solidcraft-cli.sh")
         self.go(sh, tag="v1.0.1")
-        self.assertEqual(self.repo_files, publish.CORE | publish.EXTRAS["machinability"])
+        import repo_files  # the install screenshots (CamCraftLabs#319) go public too
+
+        images = repo_files.images_of(os.path.join(publish.HERE, "repo"))
+        self.assertEqual(self.repo_files, publish.CORE | publish.EXTRAS["machinability"] | images)
         self.assertIn("not allowed there: ci/install-solidcraft-cli.sh", "\n".join(self.report))
         self.assertTrue(sh.has("git", "commit"))
 
@@ -324,7 +327,8 @@ class PublishTest(Base):
 
     def test_a_secret_or_local_path_in_the_files_stops_it(self):
         bad = ["token: ghp_" + "a1" * 18, "-----BEGIN OPENSSH PRIVATE KEY-----", "see /Users/example/x",
-               "key AKIA" + "A" * 16, "cd /home/example"]
+               "key AKIA" + "A" * 16, "cd /home/example", r"see C:\Users\Example\x", r"see c:\\users\\example\\x",
+               "see d:/users/example/x", r"see \\server\Users\example"]
         for line in bad:
             with tempfile.TemporaryDirectory() as repo:
                 publish.Shell().run(["sh", os.path.join(publish.HERE, "make-repo.sh"), repo])
@@ -368,31 +372,15 @@ class PublishTest(Base):
         self.assertIsNone(publish.newest([]))
         publish.must_be_newer("v1.10.1", ["v1.9.0", "v1.10.0"])
 
-    def test_the_readmes_pictures_and_the_issue_forms_ship_in_the_template(self):
-        # CamCraftLabs#222: refresh() removes a file the template does not
-        # have, so the plugin repository's README screenshots and issue forms
-        # are reviewed files here, and the README shows what the template ships.
-        template = os.path.join(publish.HERE, "repo")
-        shipped = {os.path.relpath(os.path.join(top, n), template).replace(os.sep, "/")
-                   for top, _, files in os.walk(template) for n in files}
-        with open(os.path.join(template, "README.md"), encoding="utf-8") as f:
-            read = f.read()
-        pictures = sorted(n for n in shipped if n.startswith("docs/images/"))
-        forms = sorted(n for n in shipped if n.startswith(".github/ISSUE_TEMPLATE/"))
-        self.assertTrue(pictures and forms)
-        for picture in pictures:
-            self.assertIn(picture, read, f"the template ships {picture}, the README does not show it")
-        for name in pictures + forms:
-            self.assertIn(name, publish.ALLOWED, name)
-        for name in sorted(publish.EXTRAS["machinability"]):
-            self.assertIn(name, shipped, f"{name} is allowed but the template does not ship it")
-
     def test_the_allowed_files_are_the_template_and_license(self):
         template = set()
         for top, _, files in os.walk(os.path.join(publish.HERE, "repo")):
             for n in files:
                 template.add(os.path.relpath(os.path.join(top, n), os.path.join(publish.HERE, "repo")))
-        self.assertEqual(template | {"LICENSE"}, publish.CORE | publish.EXTRAS["machinability"])
+        import repo_files  # the install screenshots (CamCraftLabs#319) go public too
+
+        images = repo_files.images_of(os.path.join(publish.HERE, "repo"))
+        self.assertEqual(template | {"LICENSE"}, publish.CORE | publish.EXTRAS["machinability"] | images)
 
 
 if __name__ == "__main__":
