@@ -149,7 +149,7 @@ fn on_the_770mx_the_lane_says_not_simulated_with_each_reason_once_and_does_not_f
         .collect();
     assert!(reasons.iter().any(|l| l.contains("cycle time")), "{md}");
     assert!(
-        reasons.iter().any(|l| l.contains("no geometry.table")),
+        reasons.iter().any(|l| l.contains("no geometry.column")),
         "{md}"
     );
     let unique: std::collections::BTreeSet<&&str> = reasons.iter().collect();

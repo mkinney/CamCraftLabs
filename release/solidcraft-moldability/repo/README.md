@@ -32,7 +32,11 @@ You need SolidCraft 0.60.2 or later (the release names its own minimum in `plugi
 
 Or download `moldability-<version>.zip` from the
 [latest release](https://github.com/mkinney/solidcraft-moldability/releases/latest) (do not unzip
-it) and use **Install plugin…** on the same page.
+it) and use **Install plugin…** on the same page. Every SolidCraft build this plugin supports
+offers the **Install from URL…** form (0.52.0 and later); the Mac App Store build is the one
+exception: it installs from a `.zip` the user picks only, because App Review guideline 2.5.2 bars
+downloading code that adds features (SolidCraft `crates/ui-egui/src/plugin_install.rs`,
+`from_addresses()`, issue #26091).
 
 ## Use it
 
