@@ -1,0 +1,172 @@
+# Spec for the generated rule file rules/generated/okuma-osp5020l.toml (CamCraftLabs#449).
+# One manual: the One-Touch IGF operation manual (application) of the OSP5020L lathe. Most of
+# its claims are IGF screens, set-up values, cycle word lists and the word ranges of its alarm
+# details. Every
+# rule cites verified ncfacts claims of data/ncfacts/okuma-osp5020l.jsonl. The faulty
+# program is the negative test of the claim: the rule must fire on it.
+
+control = "okuma-osp5020l"
+title = "Okuma OSP5020L (lathe, generated from ncfacts)"
+continuation = "$"
+
+[docs]
+"Okuma OSP5020L CNC System, Interactive Manual Data Input Function One-Touch IGF, Operation Manual -Application-, Publication No. 3441-E-R2 (Part No. KPC-0089-00)" = "3441-E-R2"
+
+[[rule]]
+id = "OKUMA-OSP5020L-01"
+predicate = "requires_word"
+subjects = ["G96", "G97"]
+page = 430
+why = "G96 needs the surface speed and G97 the spindle speed, in an S word of the same block."
+clean = "N10 G96 S180\nN20 G97 S600\n"
+fault = "N10 G97 M03\n"
+
+[[rule]]
+id = "OKUMA-OSP5020L-02"
+predicate = "claims"
+page = 422
+claims = [
+  { subject = "G-code", predicate = "limit", object = "0 to 199", page = 422 },
+]
+check = { kind = "word_range", word = "G", min = 0, max = 199, integer = true }
+why = "A G code is a whole number from 0 to 199; another number raises an alarm. Only the first G code of a block is checked."
+clean = "N10 G00 X100 Z50\n"
+fault = "N10 G200 X100\n"
+
+[[rule]]
+id = "OKUMA-OSP5020L-03"
+predicate = "claims"
+page = 430
+severity = "warning"
+claims = [
+  { subject = "S", predicate = "limit", object = "0 to 9999", page = 430 },
+]
+check = { kind = "word_range", word = "S", min = 0, max = 9999, integer = true }
+why = "An S word is a whole number from 0 to 9999. Only a warning: the claim gives the range, not the reaction of the control."
+no_safe_suggestion = "Only the programmer knows which speed was meant, so no fix can be suggested safely."
+clean = "N10 G97 S6000 M03\n"
+fault = "N10 G97 S12000 M03\n"
+
+[[rule]]
+id = "OKUMA-OSP5020L-04"
+predicate = "claims"
+page = 429
+severity = "warning"
+claims = [
+  { subject = "P", predicate = "limit", object = "-9999 to 9999", page = 429 },
+]
+check = { kind = "word_range", word = "P", min = -9999, max = 9999 }
+why = "A P word is from -9999 to 9999. Only a warning: the claim gives the range, not the reaction of the control."
+no_safe_suggestion = "Only the programmer knows which value was meant, so no fix can be suggested safely."
+clean = "N10 P10\n"
+fault = "N10 P10000\n"
+
+[[rule]]
+id = "OKUMA-OSP5020L-05"
+predicate = "claims"
+page = 430
+severity = "warning"
+claims = [
+  { subject = "T", predicate = "limit", object = "0 to 99999999", page = 430 },
+]
+check = { kind = "word_range", word = "T", min = 0, max = 99999999, integer = true }
+why = "A T word is a whole number of at most eight digits. Only a warning: the claim gives the range, not the reaction of the control."
+no_safe_suggestion = "Only the programmer knows which tool was meant, so no fix can be suggested safely."
+clean = "N10 T010101\n"
+fault = "N10 T123456789\n"
+
+[[rule]]
+id = "OKUMA-OSP5020L-06"
+predicate = "claims"
+page = 428
+severity = "warning"
+claims = [
+  { subject = "J", predicate = "limit", object = "0 to 99999.999", page = 428 },
+]
+check = { kind = "word_range", word = "J", min = 0, max = 99999.999 }
+why = "A J word must not be negative (0 to 99999.999). Only a warning: the claim gives the range, not the reaction of the control."
+no_safe_suggestion = "Only the programmer knows which value was meant, so no fix can be suggested safely."
+clean = "N10 G71 X28 Z-30 H2.6 J2 F2\n"
+fault = "N10 G71 X28 Z-30 H2.6 J-2 F2\n"
+
+[[rule]]
+id = "OKUMA-OSP5020L-07"
+predicate = "claims"
+page = 438
+severity = "warning"
+claims = [
+  { subject = "G71", qualifier = "thread cutting", predicate = "takes_word", object = "X", page = 438 },
+  { subject = "G72", qualifier = "thread cutting", predicate = "takes_word", object = "X", page = 438 },
+]
+check = { kind = "requires_word", triggers = ["G71", "G72"], any_of = ["X"] }
+why = "The thread cutting cycles G71 and G72 need the X end point. Only a warning: the claims say that the cycle takes X, and that it is required only in their note."
+clean = "N10 G71 X28 Z-30 H2.6 F2\n"
+fault = "N10 G71 Z-30 H2.6 F2\n"
+
+[[rule]]
+id = "OKUMA-OSP5020L-08"
+predicate = "claims"
+page = 438
+severity = "warning"
+claims = [
+  { subject = "G71", qualifier = "thread cutting", predicate = "takes_word", object = "Z", page = 438 },
+  { subject = "G72", qualifier = "thread cutting", predicate = "takes_word", object = "Z", page = 438 },
+]
+check = { kind = "requires_word", triggers = ["G71", "G72"], any_of = ["Z"] }
+why = "The thread cutting cycles G71 and G72 need the Z end point. Only a warning: the claims say that the cycle takes Z, and that it is required only in their note."
+clean = "N10 G72 X28 Z-3 H2.6 F2\n"
+fault = "N10 G72 X28 H2.6 F2\n"
+
+[[rule]]
+id = "OKUMA-OSP5020L-09"
+predicate = "claims"
+page = 435
+severity = "warning"
+claims = [
+  { subject = "G85", qualifier = "LAP", predicate = "takes_word", object = "D", page = 435 },
+  { subject = "G86", qualifier = "LAP", predicate = "takes_word", object = "D", page = 435 },
+  { subject = "G88", qualifier = "LAP", predicate = "takes_word", object = "D", page = 435 },
+]
+check = { kind = "requires_word", triggers = ["G85", "G86", "G88"], any_of = ["D"], positive = true }
+why = "The LAP rough cycles G85, G86 and G88 need the depth of cut in a positive D word. Only a warning: the claims say that the cycle takes D, and that it is required only in their note."
+clean = "N10 G85 N100 D2 U0.5 W0.2 F0.3\n"
+fault = "N10 G85 N100 U0.5 W0.2 F0.3\n"
+
+[[rule]]
+id = "OKUMA-OSP5020L-10"
+predicate = "claims"
+page = 435
+severity = "warning"
+claims = [
+  { subject = "G88", qualifier = "LAP", predicate = "takes_word", object = "H", page = 435 },
+]
+check = { kind = "requires_word", triggers = ["G88"], any_of = ["H"], positive = true }
+why = "The LAP cycle G88 needs a positive H word. Only a warning: the claim says that the cycle takes H, and that it is required only in its note."
+clean = "N10 G88 N100 D2 H2.6 U0.5 W0.2 F0.3\n"
+fault = "N10 G88 N100 D2 U0.5 W0.2 F0.3\n"
+
+[[rule]]
+id = "OKUMA-OSP5020L-11"
+predicate = "claims"
+page = 452
+severity = "warning"
+claims = [
+  { subject = "G181", predicate = "takes_word", object = "X, Z", page = 452 },
+]
+check = { kind = "requires_word", triggers = ["G181"], any_of = ["X"] }
+why = "The fixed cycle G181 needs the X position. Only a warning: the claim says that the cycle takes X and Z, and that both are required only in its note."
+clean = "N10 G181 X0 Z-20 F0.1\n"
+fault = "N10 G181 Z-20 F0.1\n"
+
+[[rule]]
+id = "OKUMA-OSP5020L-12"
+predicate = "claims"
+page = 452
+severity = "warning"
+claims = [
+  { subject = "G181", predicate = "takes_word", object = "X, Z", page = 452 },
+]
+check = { kind = "requires_word", triggers = ["G181"], any_of = ["Z"] }
+why = "The fixed cycle G181 needs the Z depth. Only a warning: the claim says that the cycle takes X and Z, and that both are required only in its note."
+clean = "N10 G181 X0 Z-20 F0.1\n"
+fault = "N10 G181 X0 F0.1\n"

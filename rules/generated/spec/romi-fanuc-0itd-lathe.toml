@@ -1,0 +1,160 @@
+# Spec for the generated rule file rules/generated/romi-fanuc-0itd-lathe.toml (CamCraftLabs#449).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# The data has no requires_word, needs_decimal_point or in_modal_group claim, and no
+# claim names an alarm. The rules come from the one conflicts_with claim, the
+# takes_word claims whose note says the word is required, the cancels claims of
+# the modal pairs, the G78 threading note and the N and O limits. All are warnings.
+
+control = "romi-fanuc-0itd-lathe"
+title = "ROMI G / GL / GLM, FANUC 0i-TD (lathe, generated from ncfacts)"
+
+[docs]
+"ROMI Programming and Operation Manual, ROMI G / GL / GLM, CNC FANUC 0i-TD, T51169B" = "ROMI-T51169B"
+
+[[rule]]
+id = "ROMI-FANUC-0ITD-LATHE-01"
+predicate = "claims"
+page = 43
+claims = [
+  { subject = "G74", qualifier = "drilling", predicate = "conflicts_with", object = "X and U addresses", page = 43 },
+]
+check = { kind = "words_together", triggers = ["G74"], first = ["X"], second = ["U"] }
+severity = "warning"
+why = "X and U must not be in one G74 block: X is the absolute diameter and U the incremental distance of the same axis. Only a warning: the claim names no control reaction."
+no_safe_suggestion = "Only the programmer knows whether the absolute X or the incremental U was meant, so no fix can be suggested safely."
+clean = "G74 R1.\nG74 Z-30. Q5000 F0.1\n"
+fault = "G74 X0. U0. Z-30. Q5000 F0.1\n"
+
+[[rule]]
+id = "ROMI-FANUC-0ITD-LATHE-02"
+predicate = "claims"
+page = 33
+claims = [
+  { subject = "G70", predicate = "takes_word", object = "P", page = 33 },
+]
+check = { kind = "requires_word", triggers = ["G70"], any_of = ["P"] }
+severity = "warning"
+why = "The finishing cycle G70 needs the block number of the start of the profile in a P word. Only a warning: the claim is a takes_word claim whose note says the word is required."
+no_safe_suggestion = "Only the programmer knows the block number where the profile starts, so no fix can be suggested safely."
+clean = "G70 P100 Q200\n"
+fault = "G70 Q200\n"
+
+[[rule]]
+id = "ROMI-FANUC-0ITD-LATHE-03"
+predicate = "claims"
+page = 33
+claims = [
+  { subject = "G70", predicate = "takes_word", object = "Q", page = 33 },
+]
+check = { kind = "requires_word", triggers = ["G70"], any_of = ["Q"] }
+severity = "warning"
+why = "The finishing cycle G70 needs the block number of the end of the profile in a Q word. Only a warning: the claim is a takes_word claim whose note says the word is required."
+no_safe_suggestion = "Only the programmer knows the block number where the profile ends, so no fix can be suggested safely."
+clean = "G70 P100 Q200\n"
+fault = "G70 P100\n"
+
+[[rule]]
+id = "ROMI-FANUC-0ITD-LATHE-04"
+predicate = "claims"
+page = 31
+claims = [
+  { subject = "G78", predicate = "takes_word", object = "F", page = 31 },
+  { subject = "G84", qualifier = "floating-tapping", predicate = "takes_word", object = "F", page = 51 },
+  { subject = "G84", qualifier = "rigid-tapping", predicate = "takes_word", object = "F", page = 52 },
+  { subject = "G85", predicate = "takes_word", object = "F", page = 53 },
+]
+check = { kind = "requires_word", triggers = ["G78", "G84", "G85"], any_of = ["F"] }
+severity = "warning"
+why = "The threading cycle G78 and the tapping cycle G84 need the thread pitch in an F word, and the reaming cycle G85 its feed. Only a warning: the claims are takes_word claims whose notes say the word is required."
+no_safe_suggestion = "Only the programmer knows the pitch or the feed, so no fix can be suggested safely."
+clean = "G78 X28.5 Z-20. F1.5\nG84 Z-15. F1.25\n"
+fault = "G84 Z-15.\n"
+
+[[rule]]
+id = "ROMI-FANUC-0ITD-LATHE-05"
+predicate = "claims"
+page = 31
+claims = [
+  { subject = "G78", predicate = "takes_word", object = "Z", page = 31 },
+  { subject = "G84", qualifier = "floating-tapping", predicate = "takes_word", object = "Z", page = 51 },
+  { subject = "G84", qualifier = "rigid-tapping", predicate = "takes_word", object = "Z", page = 52 },
+  { subject = "G85", predicate = "takes_word", object = "Z", page = 53 },
+]
+check = { kind = "requires_word", triggers = ["G78", "G84", "G85"], any_of = ["Z"] }
+severity = "warning"
+why = "The threading cycle G78, the tapping cycle G84 and the reaming cycle G85 need the end position in a Z word. Only a warning: the claims are takes_word claims whose notes say the word is required."
+no_safe_suggestion = "Only the programmer knows the end position, so no fix can be suggested safely."
+clean = "G85 Z-20. F0.1\n"
+fault = "G85 F0.1\n"
+
+[[rule]]
+id = "ROMI-FANUC-0ITD-LATHE-06"
+predicate = "claims"
+page = 32
+claims = [
+  { subject = "G78", predicate = "note", object = "requires G97 for constant RPM during threading", page = 32 },
+]
+check = { kind = "forbidden_while", codes = ["G78"], state = "constant_surface_speed", same_block = true }
+severity = "warning"
+why = "The threading cycle G78 needs a fixed spindle speed: G97 must be active, not the constant surface speed G96. Change to G97 first. Only a warning: the claim names no control reaction."
+suggest = [{ fix = "Program G97 with the spindle speed (S) in a block before G78.", trade_off = "The spindle runs at the fixed speed S through the thread; give the speed that suits the thread diameter." }]
+clean = "G96 S180\nG97 S600\nG78 X28.5 Z-20. F1.5\n"
+fault = "G96 S180\nG78 X28.5 Z-20. F1.5\n"
+
+[[rule]]
+id = "ROMI-FANUC-0ITD-LATHE-07"
+predicate = "claims"
+page = 19
+claims = [
+  { subject = "G00", predicate = "cancels", object = "G01, G02, G03", page = 19 },
+  { subject = "G01", predicate = "cancels", object = "G00, G02, G03", page = 19 },
+  { subject = "G02", predicate = "cancels", object = "G00", page = 22 },
+  { subject = "G03", predicate = "cancels", object = "G01", page = 22 },
+  { subject = "G41", predicate = "cancels", object = "G40", page = 28 },
+  { subject = "G42", predicate = "cancels", object = "G40", page = 28 },
+  { subject = "G20", predicate = "modal", object = "yes", page = 54 },
+  { subject = "G21", predicate = "modal", object = "yes", page = 54 },
+  { subject = "G90", predicate = "cancels", object = "G91", page = 54 },
+  { subject = "G91", predicate = "cancels", object = "G90", page = 55 },
+  { subject = "G94", predicate = "cancels", object = "G95", page = 55 },
+  { subject = "G95", predicate = "cancels", object = "G94", page = 55 },
+  { subject = "G96", predicate = "cancels", object = "G97", page = 56 },
+  { subject = "G97", predicate = "cancels", object = "G96", page = 56 },
+]
+check = { kind = "same_group", groups = [["G00", "G01", "G02", "G03"], ["G20", "G21"], ["G40", "G41", "G42"], ["G90", "G91"], ["G94", "G95"], ["G96", "G97"]] }
+severity = "warning"
+why = "Each code of these pairs and sets cancels the others: two of them in one block contradict each other, and only one can act. Only a warning: no claim says that the control raises an alarm."
+no_safe_suggestion = "Only the programmer knows which of the two modes was meant, so no fix can be suggested safely."
+clean = "G00 G40 G97 X50. Z2. S800\nG01 G95 Z-20. F0.2\n"
+fault = "G00 G01 X50. Z2. F0.2\n"
+
+[[rule]]
+id = "ROMI-FANUC-0ITD-LATHE-08"
+predicate = "claims"
+page = 15
+claims = [
+  { subject = "N", predicate = "limit", object = "up to 4 digits", page = 15 },
+]
+check = { kind = "word_range", word = "N", min = 0, max = 9999, integer = true }
+severity = "warning"
+why = "The block number N has up to four digits: 0 through 9999. Only a warning: the claim names no control reaction."
+no_safe_suggestion = "Only the programmer knows which block number was meant, so no fix can be suggested safely."
+clean = "N9990 G00 X50.\n"
+fault = "N10000 G00 X50.\n"
+
+[[rule]]
+id = "ROMI-FANUC-0ITD-LATHE-09"
+predicate = "claims"
+page = 16
+claims = [
+  { subject = "O", predicate = "limit", object = "0000 to 9999", page = 16 },
+  { subject = "O", predicate = "takes_word", object = "program number (up to 4 digits)", page = 16 },
+]
+check = { kind = "word_range", word = "O", min = 0, max = 9999, integer = true }
+severity = "warning"
+why = "The program number O has up to four digits: 0000 through 9999 (8000 to 9999 are protected programs). Only a warning: the claim names no control reaction."
+no_safe_suggestion = "Only the programmer knows which program number was meant, so no fix can be suggested safely."
+clean = "O1234\nG00 X50.\n"
+fault = "O12345\nG00 X50.\n"
