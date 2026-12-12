@@ -3,7 +3,8 @@
 Writes or refreshes the public repository's working copy from the reviewed
 release/solidcraft-machinability/repo/ files, sets source.toml, adds the
 CHANGELOG.md section, and checks the owner's conditions on what goes public:
-only the allowed files, and no secret or local path in them. Each step can run
+only the allowed files - the core every plugin repository holds plus what that
+plugin's reviewed template ships - and no secret or local path in them. Each step can run
 again on a copy it already prepared (a release that stopped after its push),
 and then changes nothing. publish.py runs these. Original script.
 """
@@ -13,8 +14,8 @@ import re
 import shutil
 import zlib
 
-# The owner's first condition: the repository holds only these files.
-ALLOWED = {
+# The owner's first condition: every plugin repository holds these files.
+CORE = {
     ".github/workflows/release.yml",
     "CHANGELOG.md",
     "LICENSE",
@@ -22,6 +23,25 @@ ALLOWED = {
     "ci/install-tools.sh",
     "source.toml",
 }
+# CamCraftLabs#222: the machinability repository also holds the README's
+# screenshots and its issue forms; the plugin repository's PR #1 added them
+# there directly, and the reviewed copies ship in this repository's template,
+# which publish.py copies on every release. Only a plugin's own template ships
+# its extras: moldability (CamCraftLabs#371) has neither yet and is not asked
+# for these.
+EXTRA = {
+    ".github/ISSUE_TEMPLATE/bug.yml",
+    ".github/ISSUE_TEMPLATE/config.yml",
+    ".github/ISSUE_TEMPLATE/idea.yml",
+    "docs/images/02-install-from-github.png",
+    "docs/images/03-permission-screen.png",
+    "docs/images/05-rated-score-and-findings.png",
+    "docs/images/06-findings-marked-on-model.png",
+    "docs/images/07-apply-fix-result.png",
+    "docs/images/08-clean-part-no-problems.png",
+}
+# What a plugin repository may hold: the core plus its template's extras.
+ALLOWED = CORE | EXTRA
 # Kept from the repository on each release: its history. Everything else is
 # replaced by the reviewed copy, so a file the template drops or renames goes.
 KEPT = {"CHANGELOG.md", "source.toml"}
@@ -133,7 +153,7 @@ def check_image(repo, rel):
         data = f.read()
     if not data.startswith(PNG_SIGNATURE):
         raise SystemExit(f"{rel} is not a PNG file")
-    if len(data) > IMAGE_MAX_BYTES:
+    if rel not in EXTRA and len(data) > IMAGE_MAX_BYTES:  # EXTRA names its reviewed pictures one by one
         raise SystemExit(f"{rel} is {len(data)} bytes; a screenshot must be at most {IMAGE_MAX_BYTES} "
                          "(crop it or save it with fewer colours)")
     texts = [data.decode("latin-1")] + [t.decode("latin-1") for t in compressed_texts(rel, data)]
@@ -187,7 +207,8 @@ def check_readme_images(repo, images):
         linked = set(README_IMAGE.findall(f.read()))
     broken = sorted(link for link in linked if link not in images)
     if broken:
-        raise SystemExit(f"README.md shows pictures that are not docs/install/ screenshots of the repository: {broken}")
+        raise SystemExit("README.md shows pictures that are not docs/install/ screenshots or docs/images/ "
+                         f"pictures of the repository: {broken}")
     unused = sorted(images - linked)
     if unused:
         raise SystemExit(f"screenshots that README.md does not show: {unused}")
@@ -196,9 +217,11 @@ def check_readme_images(repo, images):
 def only_allowed(repo):
     found = files_of(repo)
     images = {rel for rel in found if IMAGE.fullmatch(rel)}
-    extra, missing = sorted(found - ALLOWED - images), sorted(ALLOWED - found)
+    extra, missing = sorted(found - ALLOWED - images), sorted(CORE - found)
     if extra or missing:
-        raise SystemExit(f"the plugin repository must hold exactly the allowed files: extra {extra}, missing {missing}")
+        raise SystemExit(f"the plugin repository must hold the core files and only its "
+                         f"template's files: extra {extra}, missing {missing}")
+    images |= {rel for rel in found & EXTRA if rel.endswith(".png")}
     for rel in sorted(images):
         check_image(repo, rel)
     for rel in sorted(found - images):

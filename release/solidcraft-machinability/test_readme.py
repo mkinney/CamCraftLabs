@@ -137,6 +137,22 @@ class ReadmeText(unittest.TestCase):
         self.assertNotIn("craftydevs.org/camcraft/labs/", text, "the page moved to labs.craftydevs.org (#338)")
         self.assertIn("Try it without installing: [drop a STEP file in your browser][web]", text)
 
+    def test_the_readmes_pictures_and_the_issue_forms_ship_in_the_template(self):
+        # CamCraftLabs#222: refresh() removes a file the template does not
+        # have, so the plugin repository's README screenshots and issue forms
+        # are reviewed files here, and the README shows what the template ships.
+        shipped = repo_files.files_of(os.path.join(HERE, "repo"))
+        read = readme()
+        pictures = sorted(n for n in shipped if n.startswith("docs/images/"))
+        forms = sorted(n for n in shipped if n.startswith(".github/ISSUE_TEMPLATE/"))
+        self.assertTrue(pictures and forms)
+        for picture in pictures:
+            self.assertIn(picture, read, f"the template ships {picture}, the README does not show it")
+        for name in pictures + forms:
+            self.assertIn(name, repo_files.ALLOWED, name)
+        for name in sorted(n for n in repo_files.ALLOWED if n.startswith(("docs/images/", ".github/ISSUE_TEMPLATE/"))):
+            self.assertIn(name, shipped, f"{name} is allowed but the template does not ship it")
+
     def test_the_readme_passes_the_public_files_check(self):
         with tempfile.TemporaryDirectory() as repo:
             subprocess.run(["sh", os.path.join(HERE, "make-repo.sh"), repo], check=True, capture_output=True)
@@ -225,6 +241,29 @@ class Screenshots(unittest.TestCase):
         with open(os.path.join(self.repo, "README.md"), "a", encoding="utf-8") as f:
             f.write("\n![Home](docs/install/01-home.png)\n")
         with self.assertRaisesRegex(SystemExit, "not docs/install/ screenshots"):
+            repo_files.only_allowed(self.repo)
+
+    def test_the_template_pictures_get_the_same_checks(self):
+        # The docs/images/ pictures of #222: real PNGs, no hidden path, shown by the README. They
+        # are named one by one, so the size limit of docs/install/ does not apply to them.
+        rel = "docs/images/03-permission-screen.png"
+        with open(os.path.join(self.repo, rel), "rb") as f:
+            good = f.read()
+        self.assertGreater(len(good), repo_files.IMAGE_MAX_BYTES)
+        repo_files.only_allowed(self.repo)
+        hidden = chunk(b"zTXt", b"Source\0\0" + zlib.compress(b"/Users/example/Desktop/shot.png"))
+        for data, why in ((png(extra=hidden), "a local path"), (b"GIF89a", "is not a PNG")):
+            with self.subTest(why=why):
+                self.add(rel, data, link=False)
+                with self.assertRaisesRegex(SystemExit, why):
+                    repo_files.only_allowed(self.repo)
+        self.add(rel, good, link=False)
+        page = os.path.join(self.repo, "README.md")
+        with open(page, encoding="utf-8") as f:
+            text = f.read()
+        with open(page, "w", encoding="utf-8") as f:
+            f.write(text.replace(rel, "docs/images/08-clean-part-no-problems.png"))
+        with self.assertRaisesRegex(SystemExit, "does not show: .*03-permission-screen"):
             repo_files.only_allowed(self.repo)
 
     def test_refresh_copies_the_screenshots_and_does_not_call_them_dropped(self):

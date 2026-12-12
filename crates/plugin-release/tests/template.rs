@@ -71,7 +71,7 @@ fn files(dir: &Path, rel: &str, out: &mut Vec<String>) {
 
 #[test]
 fn the_repository_holds_only_the_release_files() {
-    each(|_, _| {
+    each(|repo, id| {
         let mut list = Vec::new();
         files(&release_dir().join("repo"), "", &mut list);
         // The README's install screenshots (CamCraftLabs#319) may go public too;
@@ -79,16 +79,31 @@ fn the_repository_holds_only_the_release_files() {
         list.retain(|f| !(f.starts_with("docs/install/") && f.ends_with(".png")));
         list.sort();
         // LICENSE is added from this repository's own by make-repo.sh.
-        assert_eq!(
-            list,
-            [
-                ".github/workflows/release.yml",
-                "CHANGELOG.md",
-                "README.md",
-                "ci/install-tools.sh",
-                "source.toml",
-            ]
-        );
+        let mut expected: Vec<&str> = vec![
+            ".github/workflows/release.yml",
+            "CHANGELOG.md",
+            "README.md",
+            "ci/install-tools.sh",
+            "source.toml",
+        ];
+        // CamCraftLabs#222: the machinability template also ships the README's
+        // screenshots and the issue forms; repo_files.py allows the same set
+        // and asks every plugin repository only for the five above.
+        if id == "machinability" {
+            expected.extend_from_slice(&[
+                ".github/ISSUE_TEMPLATE/bug.yml",
+                ".github/ISSUE_TEMPLATE/config.yml",
+                ".github/ISSUE_TEMPLATE/idea.yml",
+                "docs/images/02-install-from-github.png",
+                "docs/images/03-permission-screen.png",
+                "docs/images/05-rated-score-and-findings.png",
+                "docs/images/06-findings-marked-on-model.png",
+                "docs/images/07-apply-fix-result.png",
+                "docs/images/08-clean-part-no-problems.png",
+            ]);
+        }
+        expected.sort();
+        assert_eq!(list, expected, "{repo}");
         let make = read("make-repo.sh");
         assert!(make.contains(r#"cp "$root/LICENSE" "$out/LICENSE""#));
         let license = fs::read_to_string(release_dir().join("../../LICENSE")).unwrap();

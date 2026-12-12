@@ -13,7 +13,22 @@ Try it without installing: [drop a STEP file in your browser][web].
 This repository holds only the release: the workflow that builds the plugin from
 [CamCraftLabs](https://github.com/mkinney/CamCraftLabs) at the commit named in `source.toml`, tests
 it with SolidCraft headless and publishes it, plus this README, the changelog and the license. The
-code, its issues and its full guide are in CamCraftLabs.
+plugin's source code and its full guide are in CamCraftLabs.
+
+**Questions, bugs and ideas:** open an issue here, in
+[mkinney/solidcraft-machinability](https://github.com/mkinney/solidcraft-machinability/issues/new/choose).
+Include the plugin version (Preferences > Plugins) and, if you can, the part (a `.step` file is enough).
+
+![A part rated in SolidCraft: score, setups and findings](docs/images/05-rated-score-and-findings.png)
+
+| | |
+|---|---|
+| ![Findings marked on the model](docs/images/06-findings-marked-on-model.png) | ![Fix chosen: corners rounded, score 39 to 100](docs/images/07-apply-fix-result.png) |
+| Click a finding: its faces are marked on the model. | **Fix chosen** rounds the corners as a normal undoable step. |
+| ![A clean part: no problems found](docs/images/08-clean-part-no-problems.png) | ![Install from URL](docs/images/02-install-from-github.png) |
+| A part with nothing to fix. | Install from URL with `mkinney/solidcraft-machinability`. |
+
+The pictures in this README are from SolidCraft 0.61.0 (macOS) with the plugin at v0.2.0.
 
 ## Install in SolidCraft
 
@@ -40,6 +55,11 @@ were walked through on SolidCraft 0.60.2 on macOS.
    - thirteen SolidCraft commands, the clock (for its run log) and 512 MiB of memory. That is more
      than SolidCraft's default ceiling, so the screen names both numbers; **Install** allows it for
      this package only.
+
+   ![The install screen, here for an update](docs/images/03-permission-screen.png)
+
+   The picture shows an update from v0.1.0 to v0.2.0, so its button reads **Update** and it lists
+   what changed. v0.2.0 asked for 11 commands.
 8. Click **Install**.
 9. Back on the Plugins page, **Machinability** is listed under **Installed** with its switch on.
    Click **OK**.
@@ -47,7 +67,10 @@ were walked through on SolidCraft 0.60.2 on macOS.
 No restart is needed. To install straight from GitHub instead of a downloaded zip, click
 **Install from URL…** on the same page (step 6), paste `mkinney/solidcraft-machinability`, click
 **Review package** and go on from step 7. SolidCraft then checks the zip against the SHA-256 that
-GitHub lists for it. (The Mac App Store build of SolidCraft installs plugins from a file only.)
+GitHub lists for it. To pin a version, add it to the name:
+`mkinney/solidcraft-machinability@v0.2.0`. The plugin is not in the SolidCraft Workshop yet, so the
+screen says "Not in the Workshop, not reviewed". (The Mac App Store build of SolidCraft installs
+plugins from a file only.)
 
 ## Use it
 
@@ -155,7 +178,8 @@ Labs.
 
 ## Releasing (maintainers)
 
-1. In CamCraftLabs, merge the change that sets the new `version` in the plugin's `plugin.json`.
+1. In CamCraftLabs, merge the change that raises the plugin's version in
+   `crates/machinability-plugin/Cargo.toml`; the manifest `plugin.json` is generated from it.
 2. Here, set `commit` in `source.toml` to that merge commit, and add a `## [x.y.z]` section to
    `CHANGELOG.md`.
 3. Push the tag `vx.y.z` on a commit of this repository's `main`. The release workflow refuses a tag
