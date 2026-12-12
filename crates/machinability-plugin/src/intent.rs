@@ -40,8 +40,6 @@ pub const MACHINES: [(&str, &str); 5] = [
 pub const MAX_TOOL_DIAMETER: f64 = 200.0;
 /// The `remove` word that removes every field.
 pub const REMOVE_ALL: &str = "all";
-/// The most panel rows of the intent's sentence.
-pub const ROWS: usize = 2;
 
 /// A machining intent: each field is optional, and a field it leaves out comes from the plugin's
 /// settings (or their defaults).
@@ -337,13 +335,14 @@ pub fn line(i: &Intent) -> String {
 
 /// Puts the intent a rating used in it: the reply's `intent` (`used`, from [`settings`]) and the
 /// panel's sentence (CamCraftLabs#396: the design's intent, or that the plugin settings were
-/// used) in the rows under the score. Called after `requirement::add`, so it comes above the
-/// requirement's verdict.
+/// used) in the rows under the score, as many as it needs, so that no field of the intent is cut
+/// off. Called after `requirement::add`, so it comes above the requirement's verdict.
 pub fn add(rated: &mut crate::Rated, used: Value, intent: Option<&Intent>) {
     rated.reply[KEY] = used;
     let rating = &mut rated.model.rating;
     let at = rating.len().min(1);
-    rating.splice(at..at, crate::panel::rows_of(&sentence(intent), ROWS));
+    let rows = crate::panel::wrap(&sentence(intent), crate::panel::WIDTH);
+    rating.splice(at..at, rows);
     let saved = crate::list::Saved {
         model: rated.model.clone(),
         view: Default::default(),

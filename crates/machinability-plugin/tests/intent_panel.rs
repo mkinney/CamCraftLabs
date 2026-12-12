@@ -64,6 +64,59 @@ fn the_panel_shows_the_intent_under_the_score_above_the_requirement() {
     assert!(cells.contains("Rated with the design's intent"), "{cells}");
 }
 
+/// Every field of a full intent is in the panel's rows, for every machine (review of
+/// CamCraftLabs#414: two rows cut off the finish, the smallest tool and the stock).
+#[test]
+fn the_panel_shows_every_field_of_a_full_intent() {
+    for (id, title) in MACHINES {
+        let i = Intent {
+            machine: Some(id.into()),
+            stock: Some([90.0, 50.0, 25.0]),
+            ..hard()
+        };
+        let r = rated(Some(&i), Some("score>=70"));
+        let rows = &r.model.rating[1..];
+        let want = format!(
+            "Rated with the design's intent: titanium-6al4v, {title}, finish Ra 0.8 µm, smallest tool 12 mm, stock 90 x 50 x 25 mm. Requirement "
+        );
+        let joined = rows.join(" ");
+        assert!(joined.starts_with(&want), "{id}: {joined}");
+        // The cells the panel draws have the same rows, none wider than the panel.
+        let cells = format!("{:?}", r.cells);
+        for row in rows {
+            assert!(
+                row.chars().count() <= machinability_plugin::panel::WIDTH,
+                "{id}: {row}"
+            );
+            assert!(cells.contains(&format!("{row:?}")), "{id}: {row}");
+        }
+    }
+}
+
+/// The guide names the runs the Log tab lists: the ones `runlog::logged` records. `set-intent`
+/// is not one of them (review of CamCraftLabs#414).
+#[test]
+fn the_guide_names_the_runs_the_log_tab_lists() {
+    use machinability_plugin::runlog::logged;
+    for entry in ["rate", "fix", "fix-row", "fix-all", "fix-finding"] {
+        assert!(logged(entry), "{entry}");
+    }
+    for entry in [SET_ENTRY, KEY, EDIT_ENTRY, "show", "settings", "changed"] {
+        assert!(!logged(entry), "{entry}");
+    }
+    let guide = std::fs::read_to_string(format!(
+        "{}/../../docs/machinability-plugin.md",
+        env!("CARGO_MANIFEST_DIR")
+    ))
+    .expect("guide");
+    assert!(
+        guide.contains(
+            "**Log** tab lists the last 50 runs of **Rate**, the fixes and their buttons, newest first"
+        ),
+        "the guide's Log section"
+    );
+}
+
 #[test]
 fn without_an_intent_the_panel_says_the_plugin_settings_were_used() {
     let r = rated(None, None);

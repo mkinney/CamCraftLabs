@@ -14,6 +14,7 @@ use crate::failure::{self, Failure};
 use crate::list::Saved;
 use crate::options::{self, PANEL};
 use crate::report::Cell;
+use crate::runlog::logged;
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
 use craft::plugin::{clock, commands, control, design_state, files, forms, log, ui, user_storage};
 use serde_json::{Value, json};
@@ -310,11 +311,6 @@ fn shown(token: &Value) -> Result<(), PluginError> {
         }
     }
     keep_listener(stored("ratings")?.as_ref(), id.as_deref())
-}
-
-/// The entries the run log records: the ones that rate or change the design.
-fn logged(entry: &str) -> bool {
-    entry == "rate" || entry.starts_with("fix")
 }
 
 impl exports::craft::plugin::entry::Guest for Plugin {
