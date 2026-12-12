@@ -1,0 +1,198 @@
+# Spec for the generated rule file rules/generated/knd-10m.toml (CamCraftLabs#440).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "knd-10m"
+title = "KND 10M milling control (generated from ncfacts)"
+
+[docs]
+"KND CNC Series KND-10M CNC System for Milling, Drilling and Boring Machines User Manual C06B-T00N-0004 (Beijing KND CNC Technique Co.)" = "KND-10M-C06B-T00N-0004"
+
+# Group 00 (one-shot codes) is left out. The manual says the last code of a group
+# wins when two share a block, so the rule is a warning.
+[[rule]]
+id = "KND-10M-01"
+predicate = "in_modal_group"
+groups = ["01", "02", "03", "05", "07", "08", "09", "10"]
+page = 16
+severity = "warning"
+impact = "will_fail"
+why = "Two G codes of one modal group in a block contradict each other (for example G90 and G91). The control does not refuse the block: the last one wins, so the program may run in a mode you did not mean."
+suggest = [
+  { fix = "Keep only the G code you mean in this block.", trade_off = "The other mode must be set in another block if you need it." },
+]
+clean = "G90 G17\nG00 X1. Y1.\nG91 G01 X1. F100.\n"
+fault = "G90 G91 G17\nG00 X1.\n"
+
+[[rule]]
+id = "KND-10M-02"
+predicate = "claims"
+page = 31
+claims = [
+  { subject = "M", predicate = "same_block", object = "only one M code per block; starts simultaneously with motion", page = 31 },
+]
+check = { kind = "max_per_block", letter = "M", max = 1 }
+impact = "will_fail"
+why = "The control takes one M code in a block. A second one is not run, so a coolant or spindle command may not happen."
+suggest = [
+  { fix = "Move the extra M code to its own block.", trade_off = "One more block; the commands run one after the other, not together." },
+]
+clean = "M03 S1000\nM08\n"
+fault = "M03 M08 S1000\n"
+
+[[rule]]
+id = "KND-10M-03"
+predicate = "claims"
+page = 29
+claims = [
+  { subject = "S", predicate = "same_block", object = "one S code per block; starts simultaneously with motion", page = 29 },
+]
+check = { kind = "max_per_block", letter = "S", max = 1 }
+impact = "will_fail"
+why = "The control takes one S word in a block. With two, only one spindle speed is used and it may not be the one you meant."
+suggest = [
+  { fix = "Keep one S word in the block.", trade_off = "None." },
+]
+clean = "M03 S1000\n"
+fault = "M03 S1000 S2000\n"
+
+[[rule]]
+id = "KND-10M-04"
+predicate = "requires_word"
+subjects = ["M98"]
+page = 197
+impact = "will_fail"
+why = "A subprogram call M98 needs P with the number of the program to call. Without P the control does not know which program to run."
+no_safe_suggestion = "Only the programmer knows which subprogram is meant, so no fix can be suggested safely; add the P word."
+clean = "M98 P1000\n"
+fault = "M98\n"
+
+[[rule]]
+id = "KND-10M-05"
+predicate = "claims"
+page = 197
+claims = [
+  { subject = "G92", predicate = "conflicts_with", object = "active cutter radius compensation", page = 27 },
+  { subject = "M98", predicate = "conflicts_with", object = "active cutter radius compensation", page = 197 },
+  { subject = "M99", predicate = "conflicts_with", object = "active cutter radius compensation", page = 197 },
+]
+check = { kind = "forbidden_while", codes = ["G92", "M98", "M99"], state = "cutter_comp" }
+impact = "will_fail"
+why = "A coordinate setting (G92), a subprogram call (M98) or a subprogram return (M99) is not allowed while cutter compensation G41/G42 is on. The control alarms, or the offset path is broken at the call."
+suggest = [
+  { fix = "Cancel compensation with G40 before the block, and start it again after it.", trade_off = "A lead-out and a lead-in move are needed around the block." },
+]
+clean = "G41 D1 G01 X1. F100.\nG40 G01 X2.\nM98 P1000\n"
+fault = "G41 D1 G01 X1. F100.\nM98 P1000\n"
+
+[[rule]]
+id = "KND-10M-06"
+predicate = "claims"
+page = 62
+claims = [
+  { subject = "cutter-comp", qualifier = "comp-c", predicate = "conflicts_with", object = "changing G17/G18/G19 plane while compensation is active", page = 62 },
+]
+check = { kind = "forbidden_while", codes = ["G17", "G18", "G19"], state = "cutter_comp" }
+impact = "will_fail"
+why = "The plane of cutter compensation must not change while G41 or G42 is on. The control alarms or offsets the path in the wrong plane."
+suggest = [
+  { fix = "Cancel compensation with G40 before changing the plane.", trade_off = "Compensation cannot be used for the cuts in the other plane." },
+]
+clean = "G41 D1 G01 X1. F100.\nG40 G01 X2.\nG18\n"
+fault = "G41 D1 G01 X1. F100.\nG18\n"
+
+[[rule]]
+id = "KND-10M-07"
+predicate = "claims"
+page = 197
+claims = [
+  { subject = "canned-cycle", predicate = "conflicts_with", object = "G28 or G29 while active", page = 197 },
+]
+check = { kind = "forbidden_while", codes = ["G28", "G29"], state = "canned_cycle" }
+impact = "will_fail"
+why = "A reference point return (G28, G29) is not allowed while a drilling cycle is active. The control alarms, or the return runs as a hole of the cycle."
+suggest = [
+  { fix = "Cancel the cycle with G80 before the return.", trade_off = "None." },
+]
+clean = "G81 X1. Y1. Z-1. R1. F100.\nG80\nG28 Z0.\n"
+fault = "G81 X1. Y1. Z-1. R1. F100.\nG28 Z0.\n"
+
+[[rule]]
+id = "KND-10M-08"
+predicate = "claims"
+page = 47
+claims = [
+  { subject = "G87", predicate = "conflicts_with", object = "G99", page = 47 },
+]
+check = { kind = "same_group", groups = [["G87", "G99"]] }
+impact = "will_fail"
+why = "The back boring cycle G87 cannot return to the R point (G99): the R point is below the part, where the tool cannot go back up. Use G98 (return to the initial point)."
+suggest = [
+  { fix = "Write G98 instead of G99 with G87.", trade_off = "The tool returns to the initial level after each hole, which costs a little time." },
+]
+clean = "G98 G87 X1. Y1. Z5. R-10. Q1. F100.\n"
+fault = "G99 G87 X1. Y1. Z5. R-10. Q1. F100.\n"
+
+[[rule]]
+id = "KND-10M-09"
+predicate = "claims"
+page = 37
+claims = [
+  { subject = "N", predicate = "limit", object = "1 to 9999", page = 37 },
+]
+check = { kind = "word_range", word = "N", min = 1, max = 9999, integer = true }
+impact = "will_fail"
+why = "Block numbers on this control are whole numbers from 1 to 9999. A larger or broken number is not accepted."
+suggest = [
+  { fix = "Renumber the blocks from 1 to 9999, or leave the N words out.", trade_off = "Jumps or searches that name a block number must be changed too." },
+]
+clean = "N10 G00 X0.\n"
+fault = "N10000 G00 X0.\n"
+
+[[rule]]
+id = "KND-10M-10"
+predicate = "claims"
+page = 37
+claims = [
+  { subject = "M", predicate = "limit", object = "0 to 99", page = 37 },
+]
+check = { kind = "word_range", word = "M", min = 0, max = 99, integer = true }
+impact = "will_fail"
+why = "M codes on this control are two-digit whole numbers, 0 to 99. A three-digit M code is not accepted."
+suggest = [
+  { fix = "Use the two-digit M code of this machine for the function.", trade_off = "The machine's own list of M codes must be checked.", sure = false },
+]
+clean = "M30\n"
+fault = "M130\n"
+
+[[rule]]
+id = "KND-10M-11"
+predicate = "claims"
+page = 37
+claims = [
+  { subject = "S", predicate = "limit", object = "0 to 9999", page = 37 },
+]
+check = { kind = "word_range", word = "S", min = 0, max = 9999 }
+impact = "will_fail"
+why = "The spindle speed word takes values from 0 to 9999. A larger value is not accepted."
+suggest = [
+  { fix = "Lower the spindle speed to at most 9999.", trade_off = "A lower speed means a lower feed for the same chip load, and a longer cycle." },
+]
+clean = "M03 S9000\n"
+fault = "M03 S12000\n"
+
+[[rule]]
+id = "KND-10M-12"
+predicate = "claims"
+page = 37
+claims = [
+  { subject = "O", predicate = "limit", object = "1 to 9999", page = 37 },
+]
+check = { kind = "word_range", word = "O", min = 1, max = 9999, integer = true }
+impact = "will_fail"
+why = "Program numbers on this control are whole numbers from 1 to 9999. A larger number, or O0, is not accepted."
+suggest = [
+  { fix = "Give the program a number from 1 to 9999.", trade_off = "Calls of this program (M98 P) must use the new number." },
+]
+clean = "O1234\nG00 X0.\n"
+fault = "O12345\nG00 X0.\n"

@@ -1,0 +1,157 @@
+# Spec for the generated rule file rules/generated/knd-k0t.toml (CamCraftLabs#440).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "knd-k0t"
+title = "KND K0T lathe control (generated from ncfacts)"
+
+[docs]
+"KND CNC Series KND-K0T Integrated Lathe CNC System User Manual B11B-T00N-0003 (Beijing KND CNC Technique Co.)" = "KND-K0T-B11B-T00N-0003"
+
+# Group 00 (one-shot codes) is left out. The manual allows G codes of different
+# groups in one block; two of one group are flagged.
+[[rule]]
+id = "KND-K0T-01"
+predicate = "in_modal_group"
+groups = ["01", "02", "03"]
+page = 12
+impact = "will_fail"
+why = "Two G codes of one modal group in a block contradict each other (for example G00 and G01, or G96 and G97). The control allows codes of different groups in a block, not two of one group; it alarms or keeps only one."
+suggest = [
+  { fix = "Keep only the G code you mean in this block.", trade_off = "The other mode must be set in another block if you need it." },
+]
+clean = "G97 S500\nG00 X20. Z2.\nG01 Z-10. F100.\n"
+fault = "G96 G97 S500\nG00 X20.\n"
+
+[[rule]]
+id = "KND-K0T-02"
+predicate = "claims"
+page = 31
+claims = [
+  { subject = "M", predicate = "same_block", object = "one M code per block; starts simultaneously with motion", page = 31 },
+]
+check = { kind = "max_per_block", letter = "M", max = 1 }
+impact = "will_fail"
+why = "The control takes one M code in a block. A second one is not run, so a coolant or spindle command may not happen."
+suggest = [
+  { fix = "Move the extra M code to its own block.", trade_off = "One more block; the commands run one after the other, not together." },
+]
+clean = "M03 S500\nM08\n"
+fault = "M03 M08 S500\n"
+
+[[rule]]
+id = "KND-K0T-03"
+predicate = "claims"
+page = 32
+claims = [
+  { subject = "S", predicate = "same_block", object = "one S code per block; starts simultaneously with motion", page = 32 },
+]
+check = { kind = "max_per_block", letter = "S", max = 1 }
+impact = "will_fail"
+why = "The control takes one S word in a block. With two, only one spindle speed is used and it may not be the one you meant."
+suggest = [
+  { fix = "Keep one S word in the block.", trade_off = "None." },
+]
+clean = "M03 S500\n"
+fault = "M03 S500 S800\n"
+
+[[rule]]
+id = "KND-K0T-04"
+predicate = "claims"
+page = 35
+claims = [
+  { subject = "T", predicate = "same_block", object = "one T code per block; starts simultaneously with motion", page = 35 },
+]
+check = { kind = "max_per_block", letter = "T", max = 1 }
+impact = "will_fail"
+why = "The control takes one T word in a block. With two, the turret indexes to one of them only, and the wrong tool may cut."
+suggest = [
+  { fix = "Keep one T word in the block, and change tools in separate blocks.", trade_off = "None." },
+]
+clean = "T0101\nT0202\n"
+fault = "T0101 T0202\n"
+
+[[rule]]
+id = "KND-K0T-05"
+predicate = "requires_word"
+subjects = ["M98"]
+page = 11
+impact = "will_fail"
+why = "A subprogram call M98 needs P with the number of the program to call. Without P the control does not know which program to run."
+no_safe_suggestion = "Only the programmer knows which subprogram is meant, so no fix can be suggested safely; add the P word."
+clean = "M98 P1000\n"
+fault = "M98\n"
+
+[[rule]]
+id = "KND-K0T-06"
+predicate = "claims"
+page = 8
+claims = [
+  { subject = "X", predicate = "conflicts_with", object = "U in the same block", page = 8 },
+  { subject = "G00", predicate = "in_modal_group", object = "01", page = 12 },
+  { subject = "G01", predicate = "in_modal_group", object = "01", page = 12 },
+  { subject = "G02", predicate = "in_modal_group", object = "01", page = 12 },
+  { subject = "G03", predicate = "in_modal_group", object = "01", page = 12 },
+  { subject = "G32", predicate = "in_modal_group", object = "01", page = 12 },
+]
+check = { kind = "words_together", triggers = ["G00", "G01", "G02", "G03", "G32"], when = "motion", first = ["X"], second = ["U"] }
+impact = "will_fail"
+why = "X (absolute) and U (incremental) both give the end point on the X axis. With both in one move the control alarms or takes one, and the tool may end at a diameter you did not mean."
+suggest = [
+  { fix = "Keep X for an absolute end point, or U for an incremental one, and remove the other.", trade_off = "The other axis words of the block are not changed." },
+]
+clean = "G00 X10. Z5.\nG01 U2. W-5. F100.\n"
+fault = "G00 X10. Z5.\nG01 X12. U2. F100.\n"
+
+[[rule]]
+id = "KND-K0T-07"
+predicate = "claims"
+page = 8
+claims = [
+  { subject = "Z", predicate = "conflicts_with", object = "W in the same block", page = 8 },
+  { subject = "G00", predicate = "in_modal_group", object = "01", page = 12 },
+  { subject = "G01", predicate = "in_modal_group", object = "01", page = 12 },
+  { subject = "G02", predicate = "in_modal_group", object = "01", page = 12 },
+  { subject = "G03", predicate = "in_modal_group", object = "01", page = 12 },
+  { subject = "G32", predicate = "in_modal_group", object = "01", page = 12 },
+]
+check = { kind = "words_together", triggers = ["G00", "G01", "G02", "G03", "G32"], when = "motion", first = ["Z"], second = ["W"] }
+impact = "will_fail"
+why = "Z (absolute) and W (incremental) both give the end point on the Z axis. With both in one move the control alarms or takes one, and the tool may end at a length you did not mean."
+suggest = [
+  { fix = "Keep Z for an absolute end point, or W for an incremental one, and remove the other.", trade_off = "The other axis words of the block are not changed." },
+]
+clean = "G00 X10. Z5.\nG01 X12. W-5. F100.\n"
+fault = "G00 X10. Z5.\nG01 Z-5. W-5. F100.\n"
+
+[[rule]]
+id = "KND-K0T-08"
+predicate = "claims"
+page = 9
+claims = [
+  { subject = "O", predicate = "limit", object = "1 to 9999", page = 9 },
+]
+check = { kind = "word_range", word = "O", min = 1, max = 9999, integer = true }
+impact = "will_fail"
+why = "Program numbers on this control are whole numbers from 1 to 9999. A larger number, or O0, is not accepted."
+suggest = [
+  { fix = "Give the program a number from 1 to 9999.", trade_off = "Calls of this program (M98 P) must use the new number." },
+]
+clean = "O1234\nG00 X0.\n"
+fault = "O12345\nG00 X0.\n"
+
+[[rule]]
+id = "KND-K0T-09"
+predicate = "claims"
+page = 9
+claims = [
+  { subject = "N", predicate = "limit", object = "up to 4 digits", page = 9 },
+]
+check = { kind = "word_range", word = "N", min = 0, max = 9999, integer = true }
+impact = "will_fail"
+why = "Block numbers on this control have at most four digits (0 to 9999). A longer or broken number is not accepted."
+suggest = [
+  { fix = "Renumber the blocks from 0 to 9999, or leave the N words out.", trade_off = "Jumps or searches that name a block number must be changed too." },
+]
+clean = "N10 G00 X0.\n"
+fault = "N10000 G00 X0.\n"

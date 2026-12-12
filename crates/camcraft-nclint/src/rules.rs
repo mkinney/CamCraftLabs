@@ -264,7 +264,7 @@ pub enum Check {
 }
 
 /// The rule files that ship with the crate: `(control id, JSON text)`.
-const BUILTIN: [(&str, &str); 11] = [
+const BUILTIN: &[(&str, &str)] = &[
     ("fanuc-0if-mc", include_str!("../rules/fanuc-0if-mc.json")),
     ("grbl", include_str!("../rules/grbl.json")),
     ("grblhal", include_str!("../rules/grblhal.json")),
@@ -273,8 +273,21 @@ const BUILTIN: [(&str, &str); 11] = [
         "heidenhain-tnc640",
         include_str!("../rules/heidenhain-tnc640.json"),
     ),
+    (
+        "heidenhain-tnc7",
+        include_str!("../rules/heidenhain-tnc7.json"),
+    ),
+    ("hurco-winmax", include_str!("../rules/hurco-winmax.json")),
+    ("knd-10m", include_str!("../rules/knd-10m.json")),
+    ("knd-k0t", include_str!("../rules/knd-k0t.json")),
     ("linuxcnc", include_str!("../rules/linuxcnc.json")),
     ("mach4", include_str!("../rules/mach4.json")),
+    ("masso-g3", include_str!("../rules/masso-g3.json")),
+    ("mazak-eia-iso", include_str!("../rules/mazak-eia-iso.json")),
+    (
+        "mazak-eia-iso-lathe",
+        include_str!("../rules/mazak-eia-iso-lathe.json"),
+    ),
     (
         "sinumerik-810m",
         include_str!("../rules/sinumerik-810m.json"),

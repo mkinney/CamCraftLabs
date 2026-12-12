@@ -1,0 +1,269 @@
+# Spec for the generated rule file rules/generated/mazak-eia-iso.toml (CamCraftLabs#440).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "mazak-eia-iso"
+title = "Mazak MAZATROL MATRIX machining centre, EIA/ISO programs (generated from ncfacts)"
+
+[docs]
+"Mazak Programming Manual for MAZATROL MATRIX (for Machining Centers) EIA/ISO Program H740PB0041E" = "Mazak-H740PB0041E"
+
+# Group 00 (one-shot codes) is left out, and group 03: the manual allows G90 and
+# G91 together in one block (per axis).
+[[rule]]
+id = "MAZAK-EIA-ISO-01"
+predicate = "in_modal_group"
+groups = ["01", "02", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "16", "19"]
+page = 32
+impact = "will_fail"
+why = "Two G codes of one modal group in a block contradict each other (for example G17 and G18, or G41 and G42). The control alarms or keeps only one, so the program may run in the wrong mode."
+suggest = [
+  { fix = "Keep only the G code you mean in this block.", trade_off = "The other mode must be set in another block if you need it." },
+]
+clean = "G17\nG00 X1. Y1.\nG01 X2. F100.\n"
+fault = "G17 G18\nG00 X1.\n"
+
+[[rule]]
+id = "MAZAK-EIA-ISO-02"
+predicate = "claims"
+page = 117
+claims = [
+  { subject = "M", predicate = "limit", object = "3 digits; up to 4 M-codes per block", page = 117 },
+  { subject = "M", predicate = "limit", object = "M3 x 4 (3 digits, up to 4 per block)", page = 27 },
+]
+check = { kind = "max_per_block", letter = "M", max = 4 }
+impact = "will_fail"
+why = "The control takes up to four M codes in a block. A fifth one is not accepted."
+suggest = [
+  { fix = "Move the extra M codes to their own blocks.", trade_off = "One more block; the commands run one after the other, not together." },
+]
+clean = "M03 M08 M10 M11\n"
+fault = "M03 M08 M10 M11 M12\n"
+
+[[rule]]
+id = "MAZAK-EIA-ISO-03"
+predicate = "claims"
+page = 121
+claims = [
+  { subject = "T", predicate = "limit", object = "only 1 T-code per block", page = 121 },
+]
+check = { kind = "max_per_block", letter = "T", max = 1 }
+impact = "will_fail"
+why = "The control takes one T word in a block. With two, only one tool is selected, and the wrong tool can be loaded."
+suggest = [
+  { fix = "Keep one T word in the block.", trade_off = "None." },
+]
+clean = "T1 M06\n"
+fault = "T1 T2 M06\n"
+
+[[rule]]
+id = "MAZAK-EIA-ISO-04"
+predicate = "claims"
+page = 135
+claims = [
+  { subject = "G40", predicate = "same_block", object = "Program G40 alone without other G-codes in the block", page = 135 },
+  { subject = "G07.1", predicate = "same_block", object = "must be commanded alone in a single-command block", page = 82 },
+  { subject = "G05", qualifier = "hsm", predicate = "same_block", object = "must be commanded in a single-command block", page = 378 },
+]
+check = { kind = "only_g_code", codes = ["G05", "G07.1", "G40"] }
+impact = "will_fail"
+why = "Cancelling cutter compensation (G40), cylindrical interpolation (G07.1) and the high-speed mode (G05) are written in a block without other G codes. With another G code in the block the control alarms, or the mode changes at a point you did not mean."
+suggest = [
+  { fix = "Move the other G codes to a block of their own before or after it.", trade_off = "One more block; for G40 the departure move goes in its own block." },
+]
+clean = "G41 D1 G01 X1. F100.\nG01 X2.\nG40\n"
+fault = "G41 D1 G01 X1. F100.\nG40 G01 X2.\n"
+
+[[rule]]
+id = "MAZAK-EIA-ISO-05"
+predicate = "claims"
+page = 111
+claims = [
+  { subject = "G93", predicate = "conflicts_with", object = "G31", page = 111 },
+  { subject = "G93", predicate = "conflicts_with", object = "G32, G33", page = 111 },
+]
+check = { kind = "forbidden_while", codes = ["G31", "G32", "G33"], state = "inverse_time" }
+impact = "will_fail"
+why = "A skip (probing) move G31 or a threading move G32 or G33 is not allowed in inverse time feed (G93). The control alarms, or the move runs at a feed that has no meaning for it."
+suggest = [
+  { fix = "Switch to feed per minute (G94) or per revolution (G95) before the block.", trade_off = "The feed of the move must be given again in the new mode." },
+]
+clean = "G93\nG01 X1. F10.\nG94\nG31 X5. F100.\n"
+fault = "G93\nG01 X1. F10.\nG31 X5. F100.\n"
+
+[[rule]]
+id = "MAZAK-EIA-ISO-06"
+predicate = "claims"
+page = 351
+claims = [
+  { subject = "G31", predicate = "conflicts_with", object = "G41, G42", page = 351 },
+]
+check = { kind = "forbidden_while", codes = ["G31"], state = "cutter_comp" }
+impact = "will_fail"
+why = "A skip (probing) move G31 is not allowed while cutter compensation G41/G42 is on. The control alarms, or the probe moves on an offset path and measures in the wrong place."
+suggest = [
+  { fix = "Cancel compensation with G40 before the skip move.", trade_off = "None." },
+]
+clean = "G41 D1 G01 X1. F100.\nG40\nG31 X5. F100.\n"
+fault = "G41 D1 G01 X1. F100.\nG31 X5. F100.\n"
+
+[[rule]]
+id = "MAZAK-EIA-ISO-07"
+predicate = "claims"
+page = 130
+claims = [
+  { subject = "G45", predicate = "conflicts_with", object = "canned-cycle", page = 130 },
+  { subject = "G46", predicate = "conflicts_with", object = "canned-cycle", page = 130 },
+  { subject = "G47", predicate = "conflicts_with", object = "canned-cycle", page = 130 },
+  { subject = "G48", predicate = "conflicts_with", object = "canned-cycle", page = 130 },
+  { subject = "G10", predicate = "conflicts_with", object = "canned-cycle", page = 173 },
+]
+check = { kind = "forbidden_while", codes = ["G10", "G45", "G46", "G47", "G48"], state = "canned_cycle" }
+impact = "will_fail"
+why = "Data setting G10 and the tool position offsets G45 to G48 are not allowed while a drilling cycle is active. The control alarms, or the offset is set or applied in the middle of the hole pattern."
+suggest = [
+  { fix = "Cancel the cycle with G80 before the block.", trade_off = "None." },
+]
+clean = "G81 X1. Y1. Z-1. R1. F100.\nG80\nG10 L2 P1 X0. Y0. Z0.\n"
+fault = "G81 X1. Y1. Z-1. R1. F100.\nG10 L2 P1 X0. Y0. Z0.\n"
+
+[[rule]]
+id = "MAZAK-EIA-ISO-08"
+predicate = "requires_word"
+subjects = ["G05"]
+page = 378
+impact = "will_fail"
+why = "G05 switches the high-speed or smoothing mode on or off, and P says which mode. Without P the control does not know the mode and alarms."
+no_safe_suggestion = "Only the programmer knows which mode is meant (on or off), so no fix can be suggested safely; add the P word."
+clean = "G05 P2\n"
+fault = "G05\n"
+
+[[rule]]
+id = "MAZAK-EIA-ISO-09"
+predicate = "requires_word"
+subjects = ["G06.2"]
+page = 76
+impact = "will_fail"
+why = "A NURBS block G06.2 needs its knot K. Without K the control cannot build the curve and alarms."
+no_safe_suggestion = "Only the CAM system that wrote the curve knows its knots, so no fix can be suggested safely; output the curve again with its K words."
+clean = "G06.2 P4 K0. X0. Y0. R1.\n"
+fault = "G06.2 P4 X0. Y0. R1.\n"
+
+[[rule]]
+id = "MAZAK-EIA-ISO-10"
+predicate = "requires_word"
+subjects = ["G54.2"]
+page = 393
+impact = "will_fail"
+why = "G54.2 selects a dynamic offset, and P says which one (P0 cancels). Without P the control does not know which origin to use, and the part is cut in the wrong place."
+no_safe_suggestion = "Only the setup says which dynamic offset is meant, so no fix can be suggested safely; add the P word."
+clean = "G54.2 P1\n"
+fault = "G54.2\n"
+
+[[rule]]
+id = "MAZAK-EIA-ISO-11"
+predicate = "requires_word"
+subjects = ["G35", "G37.1"]
+words = ["K"]
+page = 197
+impact = "will_fail"
+why = "The hole pattern codes G35 (holes on an angled line) and G37.1 (holes on a grid) take the number of holes from K. Without K the control does not know how many holes to make and alarms."
+no_safe_suggestion = "Only the drawing says how many holes the pattern has, so no fix can be suggested safely; add the K word."
+clean = "G81 Z-1. R1. F100.\nG35 X0. Y0. I10. J0. K5.\n"
+fault = "G81 Z-1. R1. F100.\nG35 X0. Y0. I10. J0.\n"
+
+[[rule]]
+id = "MAZAK-EIA-ISO-12"
+predicate = "requires_word"
+subjects = ["G71.1", "G72.1"]
+page = 205
+impact = "will_fail"
+why = "The chamfering cycles G71.1 and G72.1 take their cut depth from Q. Without Q the control alarms."
+no_safe_suggestion = "Only the drawing says how deep the chamfer is, so no fix can be suggested safely; add the Q word."
+clean = "G71.1 X0. Y0. Z-1. R1. Q1. F100.\n"
+fault = "G71.1 X0. Y0. Z-1. R1. F100.\n"
+
+[[rule]]
+id = "MAZAK-EIA-ISO-13"
+predicate = "claims"
+page = 27
+claims = [
+  { subject = "N", predicate = "limit", object = "N5 (5 unsigned integer digits)", page = 27 },
+  { subject = "N", predicate = "needs_decimal_point", object = "no (decimal invalid; fractional digits ignored)", page = 42 },
+]
+check = { kind = "word_range", word = "N", min = 0, max = 99999, integer = true }
+impact = "will_fail"
+why = "Block numbers on this control are whole numbers of at most five digits, without a decimal point. A longer or broken number is not accepted."
+suggest = [
+  { fix = "Renumber the blocks from 0 to 99999, or leave the N words out.", trade_off = "Jumps or searches that name a block number must be changed too." },
+]
+clean = "N10 G00 X0.\n"
+fault = "N100000 G00 X0.\n"
+
+[[rule]]
+id = "MAZAK-EIA-ISO-14"
+predicate = "claims"
+page = 119
+claims = [
+  { subject = "S", predicate = "limit", object = "5 digits (0-99999 rpm) with S5-digit option; otherwise 2 digits", page = 119 },
+  { subject = "S", predicate = "needs_decimal_point", object = "no (decimal invalid; fractional digits ignored)", page = 42 },
+]
+check = { kind = "word_range", word = "S", min = 0, max = 99999, integer = true }
+impact = "will_fail"
+why = "The spindle speed is a whole number of at most five digits, without a decimal point. A decimal point is not valid on S, and its fraction is dropped; a longer number is not accepted."
+suggest = [
+  { fix = "Write the spindle speed as a whole number without a decimal point (S1200).", trade_off = "None." },
+]
+clean = "M03 S1200\n"
+fault = "M03 S1200.5\n"
+
+[[rule]]
+id = "MAZAK-EIA-ISO-15"
+predicate = "claims"
+page = 121
+claims = [
+  { subject = "T", qualifier = "8-digit", predicate = "limit", object = "8 digits (0 to 99999999)", page = 121 },
+  { subject = "T", predicate = "needs_decimal_point", object = "no (decimal invalid; fractional digits ignored)", page = 42 },
+]
+check = { kind = "word_range", word = "T", min = 0, max = 99999999, integer = true }
+impact = "will_fail"
+why = "The tool number is a whole number of at most eight digits, without a decimal point. A decimal point is not valid on T, and its fraction is dropped, so a different tool may be called."
+suggest = [
+  { fix = "Write the tool number as a whole number without a decimal point.", trade_off = "None." },
+]
+clean = "T12 M06\n"
+fault = "T12.5 M06\n"
+
+[[rule]]
+id = "MAZAK-EIA-ISO-16"
+predicate = "claims"
+page = 117
+claims = [
+  { subject = "M", predicate = "limit", object = "3 digits; up to 4 M-codes per block", page = 117 },
+  { subject = "M", predicate = "needs_decimal_point", object = "no (decimal invalid; fractional digits ignored)", page = 42 },
+]
+check = { kind = "word_range", word = "M", min = 0, max = 999, integer = true }
+impact = "will_fail"
+why = "An M code is a whole number of at most three digits, without a decimal point. A longer number is not accepted."
+suggest = [
+  { fix = "Use the M code of this machine for the function, with at most three digits.", trade_off = "The machine's own list of M codes must be checked.", sure = false },
+]
+clean = "M30\n"
+fault = "M1000\n"
+
+[[rule]]
+id = "MAZAK-EIA-ISO-17"
+predicate = "claims"
+page = 27
+claims = [
+  { subject = "D", predicate = "limit", object = "D3 (3 digits)", page = 27 },
+  { subject = "D", predicate = "needs_decimal_point", object = "no (decimal invalid; fractional digits ignored)", page = 42 },
+]
+check = { kind = "word_range", word = "D", min = 0, max = 999, integer = true }
+impact = "will_fail"
+why = "The tool offset number D is a whole number of at most three digits, without a decimal point. A decimal point is not valid on D and its fraction is dropped, so the offset of a different number may be used."
+suggest = [
+  { fix = "Write the offset number as a whole number (D1).", trade_off = "None." },
+]
+clean = "G41 D1 G01 X1. F100.\n"
+fault = "G41 D1.5 G01 X1. F100.\n"
