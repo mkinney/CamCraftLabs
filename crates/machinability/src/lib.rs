@@ -16,6 +16,7 @@ pub mod closeup;
 pub mod coolant;
 pub mod corners;
 pub mod cyl;
+pub mod drafts;
 pub mod edgegeo;
 pub mod edges;
 pub mod finish;

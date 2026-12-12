@@ -375,7 +375,7 @@ An HTTP interactions endpoint for a Discord bot (no gateway connection). It chec
 
 | Command | Does | Waits for | State |
 |---|---|---|---|
-| `/support <vendor> <model> [feature]` or `/support <post> [feature]` | For a machine (autocomplete from `data/support/machines.toml`): its type and post, each capability with the tier of its feature on that post (the line names the post: the reports may come from any machine of it), what the machine file cannot show, the stage and the open help asks of the machine and its post. For a post: the tier by feature, the nc-lint check (not a tier), the stage and the open help asks | CamCraftLabs#39 (closed), CamCraftLabs#40 (closed) | Ready |
+| `/support <vendor> <model> [feature]` or `/support <post> [feature]` | For a machine (autocomplete from `data/support/machines.toml`): its type and post, each capability with the tier and material of its feature from the reports on this machine (a report on another machine of the same post gives it no tier, as on the support page), what the machine file cannot show, the stage and the open help asks of the machine and its post. For a post: the tier by feature and material, the nc-lint check (not a tier), the stage and the open help asks | CamCraftLabs#39 (closed), CamCraftLabs#40 (closed) | Ready |
 | `/ncfact <control> <code>` | Cited facts for a G or M code (document and page) | ncfacts (CamCraftLabs#32, closed) | Ready |
 | `/formula <name> ...` | Scallop height and stepover, chip thinning, rpm, feed, with the source | CamCraftLabs#20 (formulas crate merged, closed) | Ready |
 | `/nclint <file> <control>` | Lints an attached program; findings in the CamCraftLabs#34 form; the file is not kept | nc-lint, CamCraftLabs#34 (form merged, closed) | Ready |

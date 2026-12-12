@@ -7,8 +7,14 @@ use serde::Deserialize;
 use crate::issue::{Outcome, Run};
 use crate::machine::Machine;
 
-/// Machine-file values that a measurement can check (`checks = "..."`).
-pub const CHECKABLE: &[&str] = &["cycles.peck_clearance"];
+/// What a measurement can check (`checks = "..."`): a machine-file value, or the largest
+/// X, Y or Z in program coordinates that the simulated path reaches (a DRO reading).
+pub const CHECKABLE: &[&str] = &[
+    "cycles.peck_clearance",
+    "path.x_max",
+    "path.y_max",
+    "path.z_max",
+];
 
 /// One measurement of the part, with the instrument that gave it.
 #[derive(Debug, Clone, Deserialize, PartialEq)]
@@ -20,7 +26,7 @@ pub struct Measurement {
     pub instrument: String,
     /// The smallest step the instrument reads, in `unit` (CamCraftLabs#173 step 7).
     pub resolution: f64,
-    /// The machine-file value this measurement checks (one of [`CHECKABLE`]), if any.
+    /// The value of nc-sim this measurement checks (one of [`CHECKABLE`]), if any.
     #[serde(default)]
     pub checks: Option<String>,
 }
@@ -165,29 +171,46 @@ impl RunRecord {
         ))
     }
 
-    /// Each measurement that checks a machine-file value and lies more than its
-    /// resolution away from it, described. Empty when every one agrees (or none checks).
-    pub fn measurement_differences(&self, machine: &Machine) -> Vec<String> {
+    /// Each measurement that checks a machine-file value or the simulated path (`run`) and
+    /// lies more than its resolution away from it, described. Empty when every one agrees
+    /// (or none checks). The path is compared only when nc-sim accepts the program: it
+    /// claims no end point for a program that it refuses or does not simulate.
+    pub fn measurement_differences(&self, machine: &Machine, run: &Run) -> Vec<String> {
         let mut out = Vec::new();
         for m in &self.measurement {
             let Some(key) = m.checks.as_deref() else {
                 continue;
             };
-            let file_value = match key {
-                "cycles.peck_clearance" => machine.cycles.peck_clearance,
+            let (value, units, from) = match key {
+                "cycles.peck_clearance" => (
+                    machine.cycles.peck_clearance,
+                    machine.units.as_str(),
+                    "machine file",
+                ),
+                "path.x_max" | "path.y_max" | "path.z_max" => {
+                    let axis = match key {
+                        "path.x_max" => 0,
+                        "path.y_max" => 1,
+                        _ => 2,
+                    };
+                    match path_max_mm(run, axis) {
+                        Some(v) => (v, "mm", "simulated path"),
+                        None => continue,
+                    }
+                }
                 _ => continue,
             };
-            let Some(want) = convert(file_value, &machine.units, &m.unit) else {
+            let Some(want) = convert(value, units, &m.unit) else {
                 out.push(format!(
-                    "`{}`: cannot compare {} with the machine file in {}",
-                    m.name, m.unit, machine.units
+                    "`{}`: cannot compare {} with the {from} in {units}",
+                    m.name, m.unit
                 ));
                 continue;
             };
             // One count of the instrument is no difference (the factor absorbs rounding).
             if (m.value - want).abs() > m.resolution * (1.0 + 1e-9) {
                 out.push(format!(
-                    "`{}` measured {} {u}; the machine file ({key}) gives {want:.4} {u}, \
+                    "`{}` measured {} {u}; the {from} ({key}) gives {want:.4} {u}, \
                      more than the resolution {} {u} apart",
                     m.name,
                     m.value,
@@ -250,6 +273,18 @@ fn check_measurement(m: &Measurement) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+/// The largest coordinate of `axis` (0 X, 1 Y, 2 Z) at the end of a move, in mm. `None`
+/// when the simulator does not accept the program or the program does not move.
+fn path_max_mm(run: &Run, axis: usize) -> Option<f64> {
+    if run.outcome != Outcome::Accepted {
+        return None;
+    }
+    run.moves
+        .iter()
+        .map(|m| m.end[axis] * if m.inch { 25.4 } else { 1.0 })
+        .reduce(f64::max)
 }
 
 /// A length from the machine file's units (`inch` or `mm`) into a record unit (`in`, `mm`).
