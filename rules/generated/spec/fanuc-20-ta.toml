@@ -1,0 +1,123 @@
+# Spec for the generated rule file rules/generated/fanuc-20-ta.toml (CamCraftLabs#447).
+# Every rule cites verified ncfacts claims of data/ncfacts/fanuc-20-ta.jsonl (the Series 20-TA
+# lathe operator's manual). The faulty program is the negative test of the claim: the rule
+# must fire on it.
+#
+# The 20-TA has three G code systems (A, B and C, p.49), and a few codes are claimed for
+# one system only: G21 is a thread cycle in system C (and metric input otherwise, p.87),
+# G90 is absolute input in system B. The group rule keeps only the codes claimed as the
+# same in all three systems, and the feed mode pair G98/G99.
+
+control = "fanuc-20-ta"
+title = "GE Fanuc Series 20-TA (lathe) (generated from ncfacts)"
+
+[docs]
+"GE Fanuc Series 20-TA Operator's Manual GFZ-62204E/02" = "GFZ-62204E/02"
+
+# The claims forbid any other M code; the check pairs the six named codes with each
+# other, since no claim names the other M codes of this lathe.
+[[rule]]
+id = "FANUC-20-TA-01"
+predicate = "claims"
+page = 100
+claims = [
+  { subject = "M00", predicate = "conflicts_with", object = "other M codes in same block", page = 100 },
+  { subject = "M01", predicate = "conflicts_with", object = "other M codes in same block", page = 100 },
+  { subject = "M02", predicate = "conflicts_with", object = "other M codes in same block", page = 100 },
+  { subject = "M30", predicate = "conflicts_with", object = "other M codes in same block", page = 100 },
+  { subject = "M98", predicate = "conflicts_with", object = "other M codes in same block", page = 100 },
+  { subject = "M99", predicate = "conflicts_with", object = "other M codes in same block", page = 100 },
+]
+check = { kind = "same_group", groups = [["M00", "M01", "M02", "M30", "M98", "M99"]] }
+severity = "warning"
+why = "M00, M01, M02, M30, M98 and M99 must not be combined with another M code in one block. The claim does not say what the control does with two."
+suggest = [
+  { fix = "Give each of these M codes its own block.", trade_off = "One more block." },
+]
+clean = "M05\nM30\n"
+fault = "M02 M30\n"
+
+# The claim names the reaction (an alarm), so the rule is an error. The check also
+# fires when G41 or G42 is given again on an arc in offset mode, which p.161 says
+# corrupts the arc path.
+[[rule]]
+id = "FANUC-20-TA-02"
+predicate = "claims"
+page = 149
+claims = [
+  { subject = "G41", predicate = "conflicts_with", object = "G02 or G03 in start-up block", page = 149 },
+  { subject = "G42", predicate = "conflicts_with", object = "G02 or G03 in start-up block", page = 149 },
+  { subject = "G41", qualifier = "in-offset-mode", predicate = "conflicts_with", object = "circular interpolation command", page = 161 },
+]
+check = { kind = "forbidden_while", codes = ["G41", "G42"], state = "arc_motion" }
+impact = "will_fail"
+why = "Tool nose radius compensation must start in a straight move: G02 or G03 in the start-up block raises an alarm, and G41 or G42 given again on an arc corrupts the arc path."
+suggest = [
+  { fix = "Give G41 or G42 on a G00 or G01 block before the arc.", trade_off = "One more straight block, which needs room to approach the contour." },
+]
+clean = "G41 G01 X20. Z0. F0.2\nG02 X30. Z-5. R5.\n"
+fault = "G41 G02 X30. Z-5. R5. F0.2\n"
+
+# A warning: no claim names a reaction to two codes of one group. G21, G24, G32,
+# G33, G78, G79, G92 and G94 are left out of group 01: each is a group 01 code in
+# one G code system only, and another thing in the others.
+[[rule]]
+id = "FANUC-20-TA-03"
+predicate = "in_modal_group"
+groups = ["01", "05", "07"]
+exclude = ["G21", "G24", "G32", "G33", "G78", "G79", "G92", "G94"]
+page = 49
+severity = "warning"
+why = "Two G codes of one modal group in a block (motion, feed mode, or tool nose radius compensation): the block does not say which one is meant."
+suggest = [
+  { fix = "Keep the one code of the group that the block needs.", trade_off = "None, when the other code was a slip; give it its own block if both modes are wanted one after the other." },
+]
+clean = "G99 G00 X20. Z2.\nG42 G01 Z-10. F0.2\n"
+fault = "G00 G01 X20. Z2. F0.2\n"
+
+[[rule]]
+id = "FANUC-20-TA-04"
+predicate = "claims"
+page = 109
+claims = [
+  { subject = "O", predicate = "limit", object = "1 to 9999", page = 109 },
+]
+check = { kind = "word_range", word = "O", min = 1, max = 9999, integer = true }
+severity = "warning"
+why = "A program number O is a whole number from 1 to 9999."
+suggest = [
+  { fix = "Number the program from 1 to 9999.", trade_off = "A program called by its number (M98 P) must be called by the new one." },
+]
+clean = "O0001\nG00 X1.\n"
+fault = "O12345\nG00 X1.\n"
+
+[[rule]]
+id = "FANUC-20-TA-05"
+predicate = "claims"
+page = 109
+claims = [
+  { subject = "N", predicate = "limit", object = "1 to 99999", page = 109 },
+  { subject = "N", predicate = "limit", object = "1 to 99999", page = 107 },
+]
+check = { kind = "word_range", word = "N", min = 1, max = 99999, integer = true }
+severity = "warning"
+why = "A sequence number N is a whole number from 1 to 99999."
+suggest = [
+  { fix = "Renumber the blocks from 1 to 99999.", trade_off = "A jump or a call to a sequence number (M99 P) must use the new number." },
+]
+clean = "N10 G00 X1.\n"
+fault = "N100000 G00 X1.\n"
+
+[[rule]]
+id = "FANUC-20-TA-06"
+predicate = "claims"
+page = 109
+claims = [
+  { subject = "S", predicate = "limit", object = "0 to 20000", page = 109 },
+]
+check = { kind = "word_range", word = "S", min = 0, max = 20000 }
+severity = "warning"
+why = "An S value lies from 0 to 20000, the range of the spindle function."
+no_safe_suggestion = "Only the programmer knows the speed the spindle and the part allow, so no fix can be suggested safely; check the S value."
+clean = "G97 S2000 M03\n"
+fault = "G97 S25000 M03\n"
