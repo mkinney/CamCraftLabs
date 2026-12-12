@@ -1,0 +1,169 @@
+# Spec for the generated rule file rules/generated/heidenhain-millplus.toml (CamCraftLabs#447).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# MillPlus programs are word-address blocks (N10 G1 X10 F200), read by the default
+# tokenizer. Its parameter words (I2=, N1=, E1=, X53=) hold an `=`, so a block with
+# one is a macro statement to the tokenizer and no rule reads it: the claims that a
+# code needs such a word (G62 I2=, G149 N1=, G6 cubic X53=) are not made into rules.
+# The requires_word claims below say that the word is required, so their rules are
+# errors.
+
+control = "heidenhain-millplus"
+title = "Heidenhain MillPlus V410-V500 (mill, generated from ncfacts)"
+
+[docs]
+"HEIDENHAIN NUMERIC Programming Manual Milling V410-V420-V500 (MillPlus), Master book, ID 354 115-20" = "MillPlus Programming Manual V410-V420-V500 (ID 354 115-20)"
+
+[[rule]]
+id = "HEIDENHAIN-MILLPLUS-01"
+predicate = "requires_word"
+subjects = ["G4"]
+page = 61
+why = "The dwell G4 takes its time from the X word (N.. G4 X..); the manual gives the format with X required."
+no_safe_suggestion = "Only the programmer knows how long the dwell should be, so no fix can be suggested safely; add the X word."
+clean = "N10 G4 X2\n"
+fault = "N10 G4\n"
+
+[[rule]]
+id = "HEIDENHAIN-MILLPLUS-02"
+predicate = "requires_word"
+subjects = ["G81", "G83", "G84", "G85", "G86", "G87", "G88", "G89"]
+words = ["Z"]
+page = 264
+why = "A drilling, tapping, reaming, boring, pocket or groove cycle definition (G81, G83 to G89) needs Z, the total depth measured from the surface."
+no_safe_suggestion = "Only the drawing says how deep the hole or the pocket is, so no fix can be suggested safely; add the Z word."
+clean = "N10 G81 Y2 Z-10 F100 S1000\n"
+fault = "N10 G81 Y2 F100 S1000\n"
+
+[[rule]]
+id = "HEIDENHAIN-MILLPLUS-03"
+predicate = "requires_word"
+subjects = ["G87", "G88"]
+words = ["X"]
+page = 282
+why = "A rectangular pocket G87 or a groove G88 needs X, its size along the first axis of the main plane."
+no_safe_suggestion = "Only the drawing says how large the pocket or the groove is, so no fix can be suggested safely; add the X word."
+clean = "N10 G87 X40 Y30 Z-5\n"
+fault = "N10 G87 Y30 Z-5\n"
+
+[[rule]]
+id = "HEIDENHAIN-MILLPLUS-04"
+predicate = "requires_word"
+subjects = ["G87", "G88"]
+words = ["Y"]
+page = 282
+why = "A rectangular pocket G87 or a groove G88 needs Y, its size along the second axis of the main plane."
+no_safe_suggestion = "Only the drawing says how large the pocket or the groove is, so no fix can be suggested safely; add the Y word."
+clean = "N10 G88 X40 Y8 Z-5\n"
+fault = "N10 G88 X40 Z-5\n"
+
+# G62 is left out: its blocks always carry I2= (p.207), which the tokenizer does
+# not read, so the rule could never see one.
+[[rule]]
+id = "HEIDENHAIN-MILLPLUS-05"
+predicate = "requires_word"
+subjects = ["G61", "G77", "G89"]
+words = ["R"]
+page = 294
+why = "A circular pocket G89, a bolt hole circle G77 and a tangential approach G61 need R: the pocket radius, the circle radius or the approach radius."
+no_safe_suggestion = "Only the drawing says the radius, so no fix can be suggested safely; add the R word."
+clean = "N10 G89 R20 Z-5\n"
+fault = "N10 G89 Z-5\n"
+
+[[rule]]
+id = "HEIDENHAIN-MILLPLUS-06"
+predicate = "requires_word"
+subjects = ["G77", "G83"]
+words = ["J"]
+page = 251
+why = "A bolt hole circle G77 needs J, the number of holes; a deep hole cycle G83 needs J, the retract mode (J0 retracts to the clearance, J>0 breaks the chip in the hole)."
+no_safe_suggestion = "Only the programmer knows the number of holes or the retract mode, so no fix can be suggested safely; add the J word."
+clean = "N10 G77 R40 J6\n"
+fault = "N10 G77 R40\n"
+
+[[rule]]
+id = "HEIDENHAIN-MILLPLUS-07"
+predicate = "requires_word"
+subjects = ["G83"]
+words = ["K"]
+page = 267
+why = "A deep hole cycle G83 needs K, the depth of the first drilling step."
+no_safe_suggestion = "Only the programmer knows the step depth for the tool and the material, so no fix can be suggested safely; add the K word."
+clean = "N10 G83 Y2 Z-30 K5 J0\n"
+fault = "N10 G83 Y2 Z-30 J0\n"
+
+[[rule]]
+id = "HEIDENHAIN-MILLPLUS-08"
+predicate = "requires_word"
+subjects = ["G83"]
+words = ["Y"]
+page = 267
+why = "A deep hole cycle G83 needs Y, the clearance distance above the surface (in this cycle Y is not an axis move)."
+no_safe_suggestion = "Only the programmer knows the clearance above the part, so no fix can be suggested safely; add the Y word."
+clean = "N10 G83 Y2 Z-30 K5 J0\n"
+fault = "N10 G83 Z-30 K5 J0\n"
+
+[[rule]]
+id = "HEIDENHAIN-MILLPLUS-09"
+predicate = "requires_word"
+subjects = ["G78"]
+page = 256
+why = "G78 defines a point in the point memory; P gives the number under which it is stored."
+no_safe_suggestion = "Only the programmer knows which point number the program uses, so no fix can be suggested safely; add the P word."
+clean = "N10 G78 P1 X10 Y20\n"
+fault = "N10 G78 X10 Y20\n"
+
+[[rule]]
+id = "HEIDENHAIN-MILLPLUS-10"
+predicate = "requires_word"
+subjects = ["M66", "M67"]
+page = 536
+why = "A manual tool change M66 and a change of the tool compensation values M67 need T, the tool number."
+no_safe_suggestion = "Only the programmer knows which tool is meant, so no fix can be suggested safely; add the T word."
+clean = "N10 M66 T5\n"
+fault = "N10 M66\n"
+
+# The motion group (p.32), the radius compensation group (p.139) and the units: the
+# manual allows one unit system in a program (p.238), so G70 and G71 in one block are
+# at least that. No reaction is named, so the rule is a warning.
+[[rule]]
+id = "HEIDENHAIN-MILLPLUS-11"
+predicate = "claims"
+page = 32
+claims = [
+  { subject = "G0", predicate = "in_modal_group", object = "G0, G1, G2, G3, G6", page = 32 },
+  { subject = "G1", predicate = "in_modal_group", object = "G0, G1, G2, G3, G6", page = 35 },
+  { subject = "G2", predicate = "in_modal_group", object = "group A", page = 54 },
+  { subject = "G3", predicate = "in_modal_group", object = "group A", page = 54 },
+  { subject = "G40", predicate = "in_modal_group", object = "G40-G44", page = 139 },
+  { subject = "G41", predicate = "is_a", object = "tool radius compensation left function", page = 142 },
+  { subject = "G42", predicate = "is_a", object = "tool radius compensation right function", page = 142 },
+  { subject = "G43", predicate = "is_a", object = "tool radius compensation TO endpoint function", page = 153 },
+  { subject = "G70", predicate = "conflicts_with", object = "G71 in same program", page = 238 },
+]
+check = { kind = "same_group", groups = [["G0", "G1", "G2", "G3", "G6"], ["G40", "G41", "G42", "G43", "G44"], ["G70", "G71"]] }
+severity = "warning"
+why = "Two codes of one modal group in a block: the motion codes G0, G1, G2, G3 and G6, the radius compensation codes G40 to G44, or both unit systems G70 and G71 (a program has only one). The block does not say which one is meant."
+suggest = [
+  { fix = "Keep the one code of the group that the block needs.", trade_off = "None, when the other code was a slip; give it its own block if both modes are wanted one after the other." },
+]
+clean = "N10 G71\nN20 G0 X0 Y0\nN30 G41 G1 X10 F200\n"
+fault = "N10 G0 G1 X10 F200\n"
+
+[[rule]]
+id = "HEIDENHAIN-MILLPLUS-12"
+predicate = "claims"
+page = 154
+claims = [
+  { subject = "G43", predicate = "conflicts_with", object = "G2/G3", page = 154 },
+  { subject = "G44", predicate = "conflicts_with", object = "G2/G3", page = 154 },
+]
+check = { kind = "same_group", groups = [["G43", "G2"], ["G43", "G3"], ["G44", "G2"], ["G44", "G3"]] }
+severity = "warning"
+why = "Radius compensation to or past the end point (G43, G44) is for axis-parallel moves only; it cannot be used with circular interpolation G2 or G3."
+suggest = [
+  { fix = "Give G43 or G44 on a straight axis-parallel move, and the arc with G40, G41 or G42.", trade_off = "The arc's path must then allow for the tool radius another way." },
+]
+clean = "N10 G43 G1 X50 F200\nN20 G40 G2 X60 Y10 R10\n"
+fault = "N10 G43 G2 X60 Y10 R10 F200\n"

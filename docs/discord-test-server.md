@@ -1,7 +1,11 @@
 # Running the Discord bot on a test server
 
-Status: **written; rehearsed on the host, not run on Discord** (tracked in CamCraftLabs#167).
-The host rehearsal of the HTTP route below passed; its record is on CamCraftLabs#167. The test
+Status: **deployed on the bot host through CamCraft Bot; not yet tried from Discord** (tracked in
+CamCraftLabs#167). The host rehearsal of the HTTP route below passed, and the hand-off route was
+deployed and checked on the host on 2026-12-12; both records are on CamCraftLabs#167. The code
+of both bots is merged; what is left is the owner's try-out in the test server: the checklist is
+[discord-test-server-results.md](discord-test-server-results.md), the record is
+[results/167-test-server-run.md](results/167-test-server-run.md). The test
 server now takes the **gateway hand-off route** (owner's option A of 2026-12-11 on that
 issue): the Labs commands run through the existing CamCraft Bot, and this program answers one
 command per call with `discord-bot answer`. The HTTP route below stays documented for a later
@@ -54,11 +58,17 @@ rate limits. It writes no file. CamCraft Bot registers the commands without the 
 flag (the `answer` mode answers commands only), so the options are typed; the answers name the
 valid values when one is wrong.
 
-The record of the run on the test server goes to CamCraftLabs#167 in the form of step 7 below,
-with the commit shas of both bots, and no host name, URL, ID or token in it. The `preflight`
-line and the "other host" refusal of that form are of the HTTP route only: leave them out.
-The owner's results template for this run is
-[results/167-test-server-run.md](results/167-test-server-run.md).
+4. In CamCraft Bot's env file, set `LABS_BOT_BIN` to the built binary and `LABS_BOT_ROOT` to
+   the checkout of this repository, then restart CamCraft Bot. Its log says "the nine Labs
+   commands are registered (hand-off mode)", or says why they are off.
+5. Try the nine commands with the checklist
+   [discord-test-server-results.md](discord-test-server-results.md): it has the commands, what
+   each answer should show, the small sample files, and the checks that no file is left.
+6. Fill in the record of the run,
+   [results/167-test-server-run.md](results/167-test-server-run.md), and post it on
+   CamCraftLabs#167 in the form of step 7 of the HTTP route below, with the commit shas of both
+   bots, and no host name, URL, ID or token in it. The `preflight` line and the "other host"
+   refusal of that form are of the HTTP route only: leave them out.
 
 ## The HTTP route: the interactions endpoint (a later public launch)
 

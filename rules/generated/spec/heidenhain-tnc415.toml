@@ -1,0 +1,133 @@
+# Spec for the generated rule file rules/generated/heidenhain-tnc415.toml (CamCraftLabs#447).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# The facts come from the DIN/ISO programming manual of the TNC 425, TNC 415 B and
+# TNC 407, so the set reads programs with the Heidenhain ISO tokenizer, as the
+# TNC 640, iTNC 530 and TNC7 sets do. There is no program frame rule: the frame
+# check knows the `N99999999 %` end block of the newer controls, and the data of
+# this control names no end block of its own (only "N99999" as the last block
+# number, p.96).
+
+control = "heidenhain-tnc415"
+title = "Heidenhain TNC 425 / TNC 415 B / TNC 407 (DIN/ISO programming, mill, generated from ncfacts)"
+dialect = "heidenhain_iso"
+
+[docs]
+"HEIDENHAIN TNC 425, TNC 415 B, TNC 407 Manuel d'utilisation, Programmation selon DIN/ISO, 281 389 31" = "HEIDENHAIN TNC 425/415 B/407 DIN/ISO (281 389 31)"
+
+# The claims say what M02 and M30 do, not that a program must have one, so the
+# rule is a warning.
+[[rule]]
+id = "HEIDENHAIN-TNC415-01"
+predicate = "claims"
+page = 139
+claims = [
+  { subject = "M02", predicate = "is_a", object = "program end", page = 139 },
+  { subject = "M02", predicate = "is_a", object = "end of program", page = 183 },
+  { subject = "M30", predicate = "note", object = "equivalent to M02", page = 325 },
+]
+check = { kind = "program_end", codes = ["M02", "M30"] }
+severity = "warning"
+why = "A program ends with M02 or M30: both stop the spindle and the coolant and rewind to the first block. A program without either stops at its last block with the spindle still on."
+suggest = [
+  { fix = "End the program with an M02 (or M30) block.", trade_off = "None." },
+]
+clean = "N10 G00 Z+50 *\nN20 M02 *\n"
+fault = "N10 G00 Z+50 *\nN20 M05 *\n"
+
+# The claim names the reaction (the error message SEQUENCE CN NOT PERMITTED), so the
+# rule is an error. The check reads one block: G41 or G42 in the block of M114.
+[[rule]]
+id = "HEIDENHAIN-TNC415-02"
+predicate = "claims"
+page = 169
+claims = [
+  { subject = "M114", predicate = "conflicts_with", object = "G41 or G42", page = 169 },
+]
+check = { kind = "same_group", groups = [["M114", "G41"], ["M114", "G42"]] }
+impact = "will_fail"
+why = "Radius compensation G41 or G42 programmed with the tilted-axis geometry correction M114 stops the program with an error message: M114 takes no radius compensation."
+suggest = [
+  { fix = "Program the contour with G40 while M114 is on, or switch M114 off (M115) before G41 or G42.", trade_off = "With G40 the tool path must already allow for the tool radius." },
+]
+clean = "N10 M114 *\nN20 G40 G01 X+10 Y+0 F200 *\n"
+fault = "N10 G42 G01 X+10 Y+0 F200 M114 *\n"
+
+# The claims say radius compensation must not start or end in a block with a circular
+# path. G06 and G12 are left out: their claims (p.151, p.161) say those blocks may
+# carry radius compensation. No reaction is named, so the rule is a warning.
+[[rule]]
+id = "HEIDENHAIN-TNC415-03"
+predicate = "claims"
+page = 316
+claims = [
+  { subject = "tool radius compensation", predicate = "conflicts_with", object = "circular path block", page = 316 },
+  { subject = "G41", predicate = "note", object = "cannot start radius compensation in circular path block", page = 143 },
+  { subject = "G42", predicate = "note", object = "cannot start radius compensation in circular path block", page = 143 },
+  { subject = "G40", predicate = "is_a", object = "no tool radius compensation", page = 321 },
+  { subject = "G02", predicate = "is_a", object = "circular move clockwise (CW)", page = 136 },
+  { subject = "G03", predicate = "is_a", object = "circular move counter-clockwise (CCW)", page = 136 },
+  { subject = "G05", predicate = "is_a", object = "circular move without direction specification", page = 136 },
+]
+check = { kind = "same_group", groups = [["G41", "G02"], ["G41", "G03"], ["G41", "G05"], ["G42", "G02"], ["G42", "G03"], ["G42", "G05"], ["G40", "G02"], ["G40", "G03"], ["G40", "G05"]] }
+severity = "warning"
+why = "Radius compensation must not be started (G41, G42) or cancelled (G40) in a block with a circular path (G02, G03, G05): start and end it on a straight move."
+suggest = [
+  { fix = "Start or cancel the compensation on a G01 block before or after the arc.", trade_off = "One more straight block, which may need room to approach or leave the contour." },
+]
+clean = "N10 G41 G01 X+10 Y+0 F200 *\nN20 G02 X+20 Y+10 R+10 *\nN30 G40 G01 X+30 *\n"
+fault = "N10 G41 G02 X+20 Y+10 R+10 F200 *\n"
+
+# Inferred: the claims say G24 to G27 take R (the chamfer length, the rounding radius
+# or the approach and exit radius), not that the control refuses the block without it.
+[[rule]]
+id = "HEIDENHAIN-TNC415-04"
+predicate = "claims"
+page = 136
+claims = [
+  { subject = "G24", predicate = "takes_word", object = "R", page = 136 },
+  { subject = "G25", predicate = "takes_word", object = "R", page = 136 },
+  { subject = "G26", predicate = "takes_word", object = "R", page = 133 },
+  { subject = "G27", predicate = "takes_word", object = "R", page = 190 },
+  { subject = "G24", predicate = "is_a", object = "chamfer of length R", page = 320 },
+  { subject = "G25", predicate = "is_a", object = "corner rounding with radius R", page = 326 },
+]
+check = { kind = "requires_word", triggers = ["G24", "G25", "G26", "G27"], any_of = ["R"] }
+severity = "warning"
+why = "A chamfer G24, a rounding G25 or a tangential approach or exit G26/G27 takes its size from the R word. Inferred: the manual gives R as the length or radius of each; without it the block has no size."
+no_safe_suggestion = "Only the drawing says how large the chamfer, the rounding or the approach arc is, so no fix can be suggested safely; add the R word."
+clean = "N10 G01 X+10 Y+0 F200 *\nN20 G24 R2 *\nN30 G01 X+10 Y+10 *\n"
+fault = "N10 G01 X+10 Y+0 F200 *\nN20 G24 *\nN30 G01 X+10 Y+10 *\n"
+
+# Inferred from the label format G98 L.. (p.176).
+[[rule]]
+id = "HEIDENHAIN-TNC415-05"
+predicate = "claims"
+page = 176
+claims = [
+  { subject = "G98 L", predicate = "note", object = "format for label assignment", page = 176 },
+  { subject = "G98", predicate = "is_a", object = "label number initialization", page = 321 },
+]
+check = { kind = "requires_word", triggers = ["G98"], any_of = ["L"] }
+severity = "warning"
+why = "G98 sets a label, the jump target of a subprogram call or a repeat, and the L word gives its number (G98 L5). Inferred: without L the label has no number and no call can reach it."
+no_safe_suggestion = "Only the programmer knows which label number the calls use, so no fix can be suggested safely; add the L word."
+clean = "N10 G98 L1 *\n"
+fault = "N10 G98 *\n"
+
+# Inferred: the claims say the dwell time is given in F, in seconds.
+[[rule]]
+id = "HEIDENHAIN-TNC415-06"
+predicate = "claims"
+page = 264
+claims = [
+  { subject = "G04", predicate = "takes_word", object = "F", page = 264 },
+  { subject = "G04", predicate = "is_a", object = "dwell time with F in seconds", page = 326 },
+]
+check = { kind = "requires_word", triggers = ["G04"], any_of = ["F"] }
+severity = "warning"
+why = "The dwell G04 takes its time from the F word, in seconds. Inferred: without F the block gives no dwell time."
+no_safe_suggestion = "Only the programmer knows how long the dwell should be, so no fix can be suggested safely; add the F word."
+clean = "N10 G04 F2 *\n"
+fault = "N10 G04 *\n"
