@@ -25,6 +25,12 @@ pub struct Spec {
     /// The mark of a line that continues the block before it (Okuma OSP `$`).
     #[serde(default)]
     pub continuation: Option<char>,
+    /// The canned cycles that only this control has under their code (`cycles` of a rule file).
+    #[serde(default)]
+    pub cycles: Vec<String>,
+    /// The modal motion codes of this control besides G00 to G03 (`motions` of a rule file).
+    #[serde(default)]
+    pub motions: Vec<String>,
     #[serde(rename = "rule")]
     pub rules: Vec<SpecRule>,
 }
