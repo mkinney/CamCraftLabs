@@ -39,7 +39,7 @@ Publishing is OK'd for every Labs evaluation page under `camcraft/labs/` ([decis
 
 A further tool joins the site when it has a browser build: its page folder, one `--live` line in `build.sh` and a `tools.toml` entry with `web = true` (a test checks that `build.sh` builds a page for every web tool). Both candidates that CamCraftLabs#88 named (`formulas`, `machinability`) have their page now.
 
-CI's `site` job also takes a full-page picture of the built index in headless Chrome (`node scripts/site/screenshot.mjs target/site labs-home.png`) and uploads it as the artifact `labs-home-screenshot`, so a review of a change to the index sees it without a build.
+CI's `site` job also takes a full-page picture of the built index in headless Chrome (`node scripts/site/screenshot.mjs target/site labs-home.png`) and uploads it as the artifact `labs-home-screenshot`, so a review of a change to the index sees it without a build. The index as of CamCraftLabs#457: [labs-home.png](images/labs-home.png).
 
 Build one page alone: `sh crates/formulas-web/build.sh` (then `node crates/formulas-web/web/test.mjs target/formulas-web`), and the same for `nclint-web` and `machinability-web`.
 
