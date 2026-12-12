@@ -9,8 +9,10 @@
 //! "Design storage (`storage@0.1`)", v0.60.2.
 
 mod change;
+mod panel;
 
 pub use change::{Change, apply_change, change};
+pub use panel::{CHANGED, EDIT_ENTRY, NONE, SET_ENTRY, dialog, edit_values, sentence};
 
 use machinability::Settings;
 use serde_json::{Map, Value, json};
@@ -38,8 +40,6 @@ pub const MACHINES: [(&str, &str); 5] = [
 pub const MAX_TOOL_DIAMETER: f64 = 200.0;
 /// The `remove` word that removes every field.
 pub const REMOVE_ALL: &str = "all";
-/// The most panel rows of the intent's sentence.
-pub const ROWS: usize = 2;
 
 /// A machining intent: each field is optional, and a field it leaves out comes from the plugin's
 /// settings (or their defaults).
@@ -333,17 +333,16 @@ pub fn line(i: &Intent) -> String {
     format!("Rated with the design's intent: {}.", parts.join(", "))
 }
 
-/// Puts the intent a rating used in it: the reply's `intent` (`used`, from [`settings`]) and,
-/// when the design has one, its sentence at the end of the panel's rating rows.
+/// Puts the intent a rating used in it: the reply's `intent` (`used`, from [`settings`]) and the
+/// panel's sentence (CamCraftLabs#396: the design's intent, or that the plugin settings were
+/// used) in the rows under the score, as many as it needs, so that no field of the intent is cut
+/// off. Called after `requirement::add`, so it comes above the requirement's verdict.
 pub fn add(rated: &mut crate::Rated, used: Value, intent: Option<&Intent>) {
     rated.reply[KEY] = used;
-    let Some(i) = intent else {
-        return;
-    };
-    rated
-        .model
-        .rating
-        .extend(crate::panel::rows_of(&line(i), ROWS));
+    let rating = &mut rated.model.rating;
+    let at = rating.len().min(1);
+    let rows = crate::panel::wrap(&sentence(intent), crate::panel::WIDTH);
+    rating.splice(at..at, rows);
     let saved = crate::list::Saved {
         model: rated.model.clone(),
         view: Default::default(),

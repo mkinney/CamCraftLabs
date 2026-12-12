@@ -201,8 +201,8 @@ pub(super) fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
     // The verdict of the design's requirement (CamCraftLabs#398) on the fixed design. Best
     // effort: the fix is made, and a failed read must not take it back.
     let requirement = super::requirement::current().unwrap_or_default();
-    crate::intent::add(&mut rated, used, design.as_ref());
     crate::requirement::add(&mut rated, requirement.as_deref());
+    crate::intent::add(&mut rated, used, design.as_ref()); // under the score (#396)
     let text = crate::fix::status(&outcome);
     let now = token()?;
     let saved = crate::list::Saved {

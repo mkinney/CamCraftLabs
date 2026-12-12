@@ -281,6 +281,7 @@ fn the_panel_and_listener_name_real_entries() {
             "rate",
             "fix-all",
             "settings",
+            "intent-edit",
             "fix-row",
             "fix-like",
             "show-all",
