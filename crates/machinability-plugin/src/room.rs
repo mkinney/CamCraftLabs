@@ -63,11 +63,14 @@ fn wall(brep: &Brep, e: &Edge, f: usize) -> Option<(f64, Option<f64>)> {
     let mut near: Option<(f64, &Edge)> = None;
     for place in PLACES {
         let p = add(e.a, scale(sub(e.b, e.a), place));
-        for g in brep
-            .edges
-            .iter()
-            .filter(|g| g.line && g.faces.contains(&f) && !std::ptr::eq(*g, e))
-        {
+        // Only an edge parallel to the corner ends the wall: a sloped floor or top edge starts at
+        // the corner and crosses the first or last place close to it.
+        for g in brep.edges.iter().filter(|g| {
+            g.line
+                && g.faces.contains(&f)
+                && !std::ptr::eq(*g, e)
+                && dot(edge_dir(g), along).abs() > 0.999
+        }) {
             let (a, b) = (sub(g.a, p), sub(g.b, p));
             let (wa, wb) = (dot(a, along), dot(b, along));
             if (wa < 0.0) == (wb < 0.0) {
@@ -88,7 +91,7 @@ fn wall(brep: &Brep, e: &Edge, f: usize) -> Option<(f64, Option<f64>)> {
         .iter()
         .find(|o| **o != f)
         .and_then(|o| brep.faces.get(*o))
-        .filter(|o| o.kind == "plane" && dot(edge_dir(g), along).abs() > 0.999)
+        .filter(|o| o.kind == "plane")
         // An inside corner: the wall lies on the side the far face looks to.
         .filter(|o| dot(into, o.normal) < -1e-6)
         .map(|o| std::f64::consts::PI - dot(face.normal, o.normal).clamp(-1.0, 1.0).acos());

@@ -9,12 +9,16 @@ use machinability_plugin::partial::{self, TRIES};
 use machinability_plugin::{fix, panel};
 use serde_json::json;
 
-fn demo() -> String {
+fn part(name: &str) -> String {
     let p = format!(
-        "{}/../../data/machinability/solidcraft/machinability_demo.step",
+        "{}/../../data/machinability/solidcraft/{name}.step",
         env!("CARGO_MANIFEST_DIR")
     );
     std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("{p}: {e}"))
+}
+
+fn demo() -> String {
+    part("machinability_demo")
 }
 
 fn in_slot(t: &Target) -> bool {
@@ -48,6 +52,55 @@ fn the_width_is_measured_at_the_corner_not_over_the_merged_wall() {
     for n in slot {
         let one = fix::plan(&demo(), &s, &Pick::Numbers(vec![n]), 3.9).unwrap();
         assert_eq!(fix::room(&one.brep, &one.targets, 3.9), vec![]);
+    }
+}
+
+/// The floor or the top edge of a wall may slope: it starts at the corner, so it crosses the
+/// heights the wall is measured at close to it, but the wall does not end there. The 20 mm square
+/// pocket of sharp_corner (floor at z 12, top at z 20), with one of the two tilted by 4 mm along X.
+#[test]
+fn a_sloped_floor_or_top_edge_is_not_the_end_of_the_wall() {
+    let flat = fix::plan(&part("sharp_corner"), &Settings::default(), &Pick::All, 3.9).unwrap();
+    assert_eq!(flat.targets.len(), 4);
+    let x0 = flat
+        .targets
+        .iter()
+        .map(|t| t.at[0])
+        .fold(f64::MAX, f64::min);
+    for level in [12.0, 20.0] {
+        let tilt = |v: &mut [f64; 3]| {
+            if (v[2] - level).abs() < 1e-6 {
+                v[2] += 4.0 * (v[0] - x0) / 20.0;
+            }
+        };
+        let (mut brep, mut targets) = (flat.brep.clone(), flat.targets.clone());
+        brep.faces
+            .iter_mut()
+            .flat_map(|f| &mut f.vertices)
+            .for_each(tilt);
+        for e in brep.edges.iter_mut().filter(|e| e.line) {
+            let old = e.mid;
+            tilt(&mut e.a);
+            tilt(&mut e.b);
+            e.mid = [0, 1, 2].map(|i| (e.a[i] + e.b[i]) / 2.0);
+            for t in targets.iter_mut().filter(|t| t.at == old) {
+                t.at = e.mid;
+            }
+        }
+        let moved = targets.iter().zip(&flat.targets);
+        let moved = moved.filter(|(a, b)| a.at != b.at).count();
+        assert_eq!(moved, 2, "z {level}: the corners at the far end move");
+        assert_eq!(fix::room(&brep, &targets, 3.9), vec![], "z {level}");
+        // The walls are still measured: 20 mm wide, with a corner at each end.
+        let blocked = fix::room(&brep, &targets, 12.0);
+        assert_eq!(blocked.len(), 4, "z {level}");
+        for b in &blocked {
+            assert!(
+                b.why
+                    .contains("20.00 mm wide and the 2 fillets of R12 at its ends need 24.00 mm"),
+                "z {level}: {b:?}"
+            );
+        }
     }
 }
 
