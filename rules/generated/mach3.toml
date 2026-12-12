@@ -122,13 +122,15 @@ why = "A line may hold at most four M words; the control rejects a line with mor
 id = "MACH3-10"
 kind = "requires_word"
 any_of = ["P"]
+or_file = true
 triggers = ["M98"]
-fact = "Check of the spec, from verified ncfacts claims (mach3 p.138): M98 requires_word: P."
+fact = "Check of the spec, from verified ncfacts claims (mach3 p.138): M98 requires_word: P; M98 note: calls external file via M98 (filename) L~."
 source = { doc = "Using-Mach3Mill-1.84", page = 138 }
 from_facts = [
   { subject = "M98", qualifier = "internal", predicate = "requires_word", object = "P", page = 138 },
+  { subject = "M98", qualifier = "external", predicate = "note", object = "calls external file via M98 (filename) L~", page = 138 },
 ]
-why = "A subroutine call M98 names the subroutine in a P word."
+why = "A subroutine call M98 names a subroutine of the same file in a P word, or another file by its name in round brackets directly after M98."
 
 [[rule]]
 id = "MACH3-11"

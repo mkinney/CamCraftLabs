@@ -267,11 +267,15 @@ fn check_after(
             nonzero,
             positive,
             state,
+            or_file,
         } => {
             if state.is_some_and(|s| !state_after(modal, s)) {
                 return None;
             }
             let code = triggered(block, modal, &codes(triggers), *when)?;
+            if *or_file && block.bracketed.contains(&code) {
+                return None;
+            }
             let value = |l: char| match scope {
                 Scope::Block => block.word(l).and_then(|w| w.value),
                 Scope::Modal => letter_index(l).and_then(|i| modal.seen[i]),

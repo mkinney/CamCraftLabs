@@ -144,9 +144,10 @@
       "any_of": [
         "P"
       ],
-      "fact": "Check of the spec, from verified ncfacts claims (mach3 p.138): M98 requires_word: P.",
+      "fact": "Check of the spec, from verified ncfacts claims (mach3 p.138): M98 requires_word: P; M98 note: calls external file via M98 (filename) L~.",
       "id": "MACH3-10",
       "kind": "requires_word",
+      "or_file": true,
       "source": {
         "doc": "Using-Mach3Mill-1.84",
         "page": 138
@@ -154,7 +155,7 @@
       "triggers": [
         "M98"
       ],
-      "why": "A subroutine call M98 names the subroutine in a P word."
+      "why": "A subroutine call M98 names a subroutine of the same file in a P word, or another file by its name in round brackets directly after M98."
     },
     {
       "fact": "Check of the spec, from verified ncfacts claims (mach3 p.139): T limit: 0 to 255.",

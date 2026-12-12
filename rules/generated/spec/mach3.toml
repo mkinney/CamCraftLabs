@@ -128,9 +128,10 @@ predicate = "claims"
 page = 138
 claims = [
   { subject = "M98", qualifier = "internal", predicate = "requires_word", object = "P", page = 138 },
+  { subject = "M98", qualifier = "external", predicate = "note", object = "calls external file via M98 (filename) L~", page = 138 },
 ]
-check = { kind = "requires_word", triggers = ["M98"], any_of = ["P"] }
-why = "A subroutine call M98 names the subroutine in a P word."
+check = { kind = "requires_word", triggers = ["M98"], any_of = ["P"], or_file = true }
+why = "A subroutine call M98 names a subroutine of the same file in a P word, or another file by its name in round brackets directly after M98."
 clean = "M98 P100\n"
 fault = "M98\n"
 
