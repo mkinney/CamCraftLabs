@@ -1,0 +1,63 @@
+# Spec for the generated rule file rules/generated/lnc-mill.toml (CamCraftLabs#448).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# The group and the H rules are warnings: the claims give the groups and the range,
+# not the reaction of the control. The G20/G21 rule is an alone-in-block claim, an
+# error as in the Fagor sets (CamCraftLabs#437).
+
+control = "lnc-mill"
+title = "LNC Technology LNC-MILL series control (generated from ncfacts)"
+
+[docs]
+"LNC Technology LNC-MILL Series Programming Manual LN4408210031" = "LNC-LN4408210031"
+
+# The modal groups of the G code table (pp. 5 and 6). Group 00 (one-shot codes) is
+# left out, and group 15 has one code only.
+[[rule]]
+id = "LNC-MILL-01"
+predicate = "in_modal_group"
+groups = ["01", "02", "03", "05", "06", "07", "08", "09", "10", "11", "12", "14", "16", "17"]
+page = 5
+severity = "warning"
+impact = "will_fail"
+why = "Two G codes of one modal group in a block contradict each other (for example G90 and G91, or G43 and G49). No claim in the data says how the control reacts, so the block may not run in the mode you meant."
+suggest = [
+  { fix = "Keep only the G code you mean in this block.", trade_off = "The other mode must be set in another block if you need it." },
+]
+clean = "G90 G00 X0. Y0.\nG43 H1 Z5.\n"
+fault = "G90 G91 G00 X0. Y0.\n"
+
+[[rule]]
+id = "LNC-MILL-02"
+predicate = "claims"
+page = 19
+claims = [
+  { subject = "G20", predicate = "same_block", object = "must be alone in block", page = 19 },
+  { subject = "G21", predicate = "same_block", object = "must be alone in block", page = 19 },
+]
+check = { kind = "only_g_code", codes = ["G20", "G21"] }
+impact = "will_fail"
+why = "The inch and metric codes G20 and G21 are programmed on a line of their own. With another G code in the block the unit change and the other mode are mixed in one block, which the manual does not allow."
+suggest = [
+  { fix = "Put G20 or G21 in a block of its own at the start of the program.", trade_off = "One more block." },
+]
+clean = "G21\nG90 G00 X0. Y0.\n"
+fault = "G21 G90 G00 X0. Y0.\n"
+
+[[rule]]
+id = "LNC-MILL-03"
+predicate = "claims"
+page = 29
+claims = [
+  { subject = "H", qualifier = "tool-length", predicate = "limit", object = "0 to 99", page = 29 },
+]
+check = { kind = "word_range", word = "H", min = 0, max = 99, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "Tool length offset numbers on this control are whole numbers from 0 to 99 (H0 always has the value zero). A larger or broken number is not an offset the control has."
+suggest = [
+  { fix = "Use an offset number from H0 to H99.", trade_off = "The tool's length must be stored under that number." },
+]
+clean = "G43 H1 Z5.\n"
+fault = "G43 H100 Z5.\n"

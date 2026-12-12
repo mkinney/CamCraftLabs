@@ -1,0 +1,43 @@
+# Spec for the generated rule file rules/generated/kse-pca.toml (CamCraftLabs#448).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# The data of this control is mostly takes_word and word_meaning claims of a short
+# reference manual; two rules can be made from it. The set stays thin rather than
+# padded.
+
+control = "kse-pca"
+title = "KSE PCA control, ISO 6983 programs (generated from ncfacts)"
+
+[docs]
+"KSE ISO 6983 Programming Language for the KSE CNCs, Reference Manual ISO6983REFMANKSECNC (KSE S.r.l.)" = "KSE-ISO6983REFMANKSECNC"
+
+# The modal groups of the G code table (pp. 15 and 16). Group 2 holds G04 only, and
+# group 08 holds G53 only.
+[[rule]]
+id = "KSE-PCA-01"
+predicate = "in_modal_group"
+groups = ["1", "4", "09", "10", "15"]
+page = 15
+severity = "warning"
+impact = "will_fail"
+why = "Two G codes of one modal group in a block contradict each other (for example G00 and G01, or G90 and G91). No claim in the data says how the control reacts, so the block may not run in the mode you meant."
+suggest = [
+  { fix = "Keep only the G code you mean in this block.", trade_off = "The other mode must be set in another block if you need it." },
+]
+clean = "G90 G00 X0. Y0.\nG01 X10. F500.\n"
+fault = "G90 G91 G00 X0. Y0.\n"
+
+[[rule]]
+id = "KSE-PCA-02"
+predicate = "claims"
+page = 21
+claims = [
+  { subject = "G04", predicate = "requires_word", object = "X or F", page = 21 },
+]
+check = { kind = "requires_word", triggers = ["G04"], any_of = ["X", "F"] }
+impact = "will_fail"
+why = "The dwell G04 needs X or F to give the dwell time. Without either the control has no time to wait."
+no_safe_suggestion = "Only the programmer knows how long to dwell, so no fix can be suggested safely; add the X or F word."
+clean = "G04 X1.\n"
+fault = "G04\n"

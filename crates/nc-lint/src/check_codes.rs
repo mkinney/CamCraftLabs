@@ -6,9 +6,12 @@ impl Check {
     /// Every list of codes in the check; each code must parse.
     pub(crate) fn code_lists(&self) -> Vec<&Vec<String>> {
         match self {
-            Check::RequiresWord { triggers, .. } | Check::WordsTogether { triggers, .. } => {
-                vec![triggers]
-            }
+            Check::RequiresWord {
+                triggers,
+                superseded_by,
+                ..
+            } => vec![triggers, superseded_by],
+            Check::WordsTogether { triggers, .. } => vec![triggers],
             Check::ForbiddenWhile { codes, .. }
             | Check::AllowedCodes { codes, .. }
             | Check::OnlyGCode { codes }

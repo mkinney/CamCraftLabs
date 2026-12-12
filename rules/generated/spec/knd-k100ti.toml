@@ -1,0 +1,186 @@
+# Spec for the generated rule file rules/generated/knd-k100ti.toml (CamCraftLabs#448).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# A rule is an error when its claim states that the code needs the word, or that the
+# control alarms. The others are warnings: the claims give a group or a range, not
+# a refusal.
+
+control = "knd-k100ti"
+title = "KND K100Ti lathe control (generated from ncfacts)"
+
+[docs]
+"KND CNC Series K100Ti Lathe CNC System User Manual B05B-T00N-0007 (Beijing KND CNC Technique Co.)" = "KND-B05B-T00N-0007"
+
+# Group 03 is left out: the data puts the work coordinate systems G54 to G59 and the
+# feed modes G98 and G99 in it together. Group 00 (one-shot codes) is left out.
+[[rule]]
+id = "KND-K100TI-01"
+predicate = "in_modal_group"
+groups = ["01", "02", "04", "06", "07"]
+page = 23
+severity = "warning"
+impact = "will_fail"
+why = "Two G codes of one modal group in a block contradict each other (for example G00 and G01, or G96 and G97). The manual says the last one of the group is used (p. 24), so the block may not run in the mode you meant."
+suggest = [
+  { fix = "Keep only the G code you mean in this block.", trade_off = "The other mode must be set in another block if you need it." },
+]
+clean = "G97 S500\nG00 X20. Z2.\nG01 Z-10. F0.2\n"
+fault = "G96 G97 S500\nG00 X20.\n"
+
+[[rule]]
+id = "KND-K100TI-02"
+predicate = "claims"
+page = 56
+claims = [
+  { subject = "M", predicate = "limit", object = "2 digits after M; one M code per block", page = 56 },
+]
+check = { kind = "max_per_block", letter = "M", max = 1 }
+severity = "warning"
+impact = "will_fail"
+why = "Only one M code is valid in a block on this control. With two, one of them is not run, and the coolant or spindle may not do what you meant."
+suggest = [
+  { fix = "Put each M code in a block of its own.", trade_off = "One more block." },
+]
+clean = "M03 S1000\nM08\n"
+fault = "M03 M08 S1000\n"
+
+[[rule]]
+id = "KND-K100TI-03"
+predicate = "claims"
+page = 69
+claims = [
+  { subject = "M", predicate = "limit", object = "0 to 99", page = 69 },
+]
+check = { kind = "word_range", word = "M", min = 0, max = 99, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "M codes on this control are whole numbers from 0 to 99. A larger or broken code is not one the control knows."
+suggest = [
+  { fix = "Use an M code from M00 to M99, written as a whole number.", trade_off = "None." },
+]
+clean = "M08\n"
+fault = "M108\n"
+
+[[rule]]
+id = "KND-K100TI-04"
+predicate = "claims"
+page = 67
+claims = [
+  { subject = "N", predicate = "limit", object = "1 to 9999 (0 not allowed; leading zeros optional)", page = 67 },
+]
+check = { kind = "word_range", word = "N", min = 1, max = 9999, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "Block numbers on this control are whole numbers from 1 to 9999; N0 is not allowed."
+suggest = [
+  { fix = "Renumber the blocks from 1 to 9999, or leave the N words out.", trade_off = "Jumps or searches that name a block number must be changed too." },
+]
+clean = "N10 G00 X0.\n"
+fault = "N12345 G00 X0.\n"
+
+[[rule]]
+id = "KND-K100TI-05"
+predicate = "claims"
+page = 67
+claims = [
+  { subject = "O", predicate = "limit", object = "1 to 9999 (0 not allowed; leading zeros optional)", page = 67 },
+]
+check = { kind = "word_range", word = "O", min = 1, max = 9999, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "Program numbers on this control are whole numbers from 1 to 9999; O0 is not allowed."
+suggest = [
+  { fix = "Give the program a number from 1 to 9999.", trade_off = "Calls of this program (M98 P) must use the new number." },
+]
+clean = "O1234\nG00 X0.\n"
+fault = "O12345\nG00 X0.\n"
+
+[[rule]]
+id = "KND-K100TI-06"
+predicate = "requires_word"
+subjects = ["M98"]
+page = 65
+impact = "will_fail"
+why = "M98 calls a subprogram by its number in the P word (with an optional repeat count). Without P the control does not know which subprogram to run."
+no_safe_suggestion = "Only the programmer knows which subprogram is meant, so no fix can be suggested safely; add the P word."
+clean = "M98 P1200\n"
+fault = "M98\n"
+
+[[rule]]
+id = "KND-K100TI-07"
+predicate = "requires_word"
+subjects = ["M91"]
+page = 58
+impact = "will_fail"
+why = "M91 jumps to the block whose sequence number is in the P word. Without P there is no target block."
+no_safe_suggestion = "Only the programmer knows the target block, so no fix can be suggested safely; add the P word."
+clean = "M91 P100\n"
+fault = "M91\n"
+
+# One rule for each word: `any_of` is met by one word of its list.
+[[rule]]
+id = "KND-K100TI-08"
+predicate = "claims"
+page = 81
+claims = [
+  { subject = "G70", predicate = "requires_word", object = "P, Q", page = 81 },
+]
+check = { kind = "requires_word", triggers = ["G70"], any_of = ["P"] }
+impact = "will_fail"
+why = "The finishing cycle G70 needs P, the first block of the finishing contour. Without it the control does not know where the contour starts."
+no_safe_suggestion = "Only the programmer knows the block number of the contour start, so no fix can be suggested safely; add the P word."
+clean = "G70 P100 Q200\n"
+fault = "G70 Q200\n"
+
+[[rule]]
+id = "KND-K100TI-09"
+predicate = "claims"
+page = 81
+claims = [
+  { subject = "G70", predicate = "requires_word", object = "P, Q", page = 81 },
+]
+check = { kind = "requires_word", triggers = ["G70"], any_of = ["Q"] }
+impact = "will_fail"
+why = "The finishing cycle G70 needs Q, the last block of the finishing contour. Without it the control does not know where the contour ends."
+no_safe_suggestion = "Only the programmer knows the block number of the contour end, so no fix can be suggested safely; add the Q word."
+clean = "G70 P100 Q200\n"
+fault = "G70 P100\n"
+
+[[rule]]
+id = "KND-K100TI-10"
+predicate = "requires_word"
+subjects = ["G36"]
+page = 127
+impact = "will_fail"
+why = "G36 (automatic tool compensation in X) needs X, the absolute position of the measuring sensor. Without it the control has no position to measure against."
+no_safe_suggestion = "Only the programmer knows the sensor position, so no fix can be suggested safely; add the X word."
+clean = "G36 X100.\n"
+fault = "G36\n"
+
+[[rule]]
+id = "KND-K100TI-11"
+predicate = "requires_word"
+subjects = ["G37"]
+page = 127
+impact = "will_fail"
+why = "G37 (automatic tool compensation in Z) needs Z, the absolute position of the measuring sensor. Without it the control has no position to measure against."
+no_safe_suggestion = "Only the programmer knows the sensor position, so no fix can be suggested safely; add the Z word."
+clean = "G37 Z50.\n"
+fault = "G37\n"
+
+[[rule]]
+id = "KND-K100TI-12"
+predicate = "claims"
+page = 259
+claims = [
+  { subject = "G31", predicate = "conflicts_with", object = "tool nose radius compensation (G41, G42)", page = 259 },
+]
+check = { kind = "forbidden_while", codes = ["G31"], state = "cutter_comp", same_block = true }
+impact = "will_fail"
+why = "The skip function G31 is not allowed while tool nose radius compensation (G41 or G42) is on: the control alarms."
+suggest = [
+  { fix = "Cancel the compensation with G40 in a block before the G31 block.", trade_off = "The tool nose radius is not compensated on the skip move." },
+]
+clean = "G40 G00 X20.\nG31 Z-10. F0.1\n"
+fault = "G41 G01 X20. F0.2\nG31 Z-10. F0.1\n"

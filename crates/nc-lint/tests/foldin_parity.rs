@@ -199,6 +199,28 @@ fn a_mode_code_does_not_hide_a_modal_arc() {
     }
 }
 
+/// A SmoothX hole pattern followed in its block by another group 00 code does not run
+/// (pp. 247, 249), so its hole count is not required; written last, it is (review of
+/// PR #522).
+#[test]
+fn smoothx_cancelled_hole_pattern_needs_no_count_in_both_engines() {
+    let g35: [(&str, &[usize]); 4] = [
+        ("G35 G04 P1\n", &[]),
+        ("G04 P1 G35\n", &[1]),
+        ("G35 X0. Y0. I50. J0. K6\nG04 P1 G35\n", &[2]),
+        ("G35 G37.1 X0. Y0. I10. P5 J10. K3\n", &[]),
+    ];
+    fires_on_lines("mazak-smoothx", "MAZAK-SMOOTHX-04", &g35);
+    for rule in ["MAZAK-SMOOTHX-05", "MAZAK-SMOOTHX-06"] {
+        let g37: [(&str, &[usize]); 3] = [
+            ("G37.1 G04 P1\n", &[]),
+            ("G04 X1. G37.1\n", &[1]),
+            ("G37.1 G35 X0. Y0. I50. J0. K6\n", &[]),
+        ];
+        fires_on_lines("mazak-smoothx", rule, &g37);
+    }
+}
+
 /// Lints each program with both engines; `rule` must fire on exactly these lines.
 fn fires_on_lines(control: &str, rule: &str, cases: &[(&str, &[usize])]) {
     let path = root().join(format!("rules/generated/{control}.toml"));
