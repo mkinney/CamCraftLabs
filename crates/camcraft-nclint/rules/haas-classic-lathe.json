@@ -223,13 +223,9 @@
         "G70",
         "G71",
         "G72",
-        "G73",
-        "G74",
-        "G75",
-        "G76",
-        "G92"
+        "G73"
       ],
-      "fact": "Check of the spec, from verified ncfacts claims (haas-classic-lathe p.86): G70 conflicts_with: active G41 or G42 prior to cycle call; G71 conflicts_with: active G41 or G42 prior to cycle call; G72 conflicts_with: active G41 or G42 prior to cycle call; G73 conflicts_with: active G41 or G42 prior to cycle call; G74 conflicts_with: tool nose compensation (G41, G42); G75 conflicts_with: tool nose compensation (G41, G42); G76 conflicts_with: tool nose compensation (G41, G42); G92 conflicts_with: tool nose compensation (G41, G42).",
+      "fact": "Check of the spec, from verified ncfacts claims (haas-classic-lathe p.86): G70 conflicts_with: active G41 or G42 prior to cycle call; G71 conflicts_with: active G41 or G42 prior to cycle call; G72 conflicts_with: active G41 or G42 prior to cycle call; G73 conflicts_with: active G41 or G42 prior to cycle call.",
       "id": "HAAS-CLASSIC-LATHE-08",
       "impact": "will_fail",
       "kind": "forbidden_while",
@@ -244,7 +240,7 @@
           "trade_off": "Compensation must be switched on again for a contour after the cycle."
         }
       ],
-      "why": "The cycles G70 to G76 and the thread cycle G92 must not be called while tool nose compensation is on: the cycles apply it themselves inside the contour, and a thread is cut on the programmed line. The control alarms or the path is offset twice."
+      "why": "The finishing and roughing cycles G70 to G73 must not be called while tool nose compensation is on: it is switched on inside the contour blocks instead. The control alarms or the path is offset wrongly."
     },
     {
       "any_of": [
@@ -407,6 +403,31 @@
         "U",
         "W"
       ]
+    },
+    {
+      "codes": [
+        "G74",
+        "G75",
+        "G76",
+        "G92"
+      ],
+      "fact": "Check of the spec, from verified ncfacts claims (haas-classic-lathe p.89): G74 conflicts_with: tool nose compensation (G41, G42); G75 conflicts_with: tool nose compensation (G41, G42); G76 conflicts_with: tool nose compensation (G41, G42); G92 conflicts_with: tool nose compensation (G41, G42).",
+      "id": "HAAS-CLASSIC-LATHE-16",
+      "impact": "will_fail",
+      "kind": "forbidden_while",
+      "same_block": true,
+      "source": {
+        "doc": "Haas-96-8700",
+        "page": 89
+      },
+      "state": "cutter_comp",
+      "suggest": [
+        {
+          "fix": "Cancel compensation with G40 before the cycle.",
+          "trade_off": "Compensation must be switched on again for a contour after the cycle."
+        }
+      ],
+      "why": "The grooving cycles G74 and G75 and the thread cycles G76 and G92 do not use tool nose compensation. With G41 or G42 on, the cycle runs without the offset you programmed, so the cut is not where you meant."
     }
   ],
   "title": "Haas lathe, classic control (generated from ncfacts)"

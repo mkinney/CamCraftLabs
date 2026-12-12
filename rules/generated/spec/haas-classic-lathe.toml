@@ -112,6 +112,9 @@ suggest = [
 clean = "G01 X1. F0.01\nG42 Z0.\n"
 fault = "G02 X2. Z-0.5 R0.5 F0.01\nG42 Z-1.\n"
 
+# These claims speak of compensation that is active before the cycle call, so the
+# rule looks at the state before the block. The cycles that conflict with
+# compensation in general are in HAAS-CLASSIC-LATHE-16.
 [[rule]]
 id = "HAAS-CLASSIC-LATHE-08"
 predicate = "claims"
@@ -121,14 +124,10 @@ claims = [
   { subject = "G71", predicate = "conflicts_with", object = "active G41 or G42 prior to cycle call", page = 86 },
   { subject = "G72", predicate = "conflicts_with", object = "active G41 or G42 prior to cycle call", page = 86 },
   { subject = "G73", predicate = "conflicts_with", object = "active G41 or G42 prior to cycle call", page = 86 },
-  { subject = "G74", predicate = "conflicts_with", object = "tool nose compensation (G41, G42)", page = 89 },
-  { subject = "G75", predicate = "conflicts_with", object = "tool nose compensation (G41, G42)", page = 89 },
-  { subject = "G76", predicate = "conflicts_with", object = "tool nose compensation (G41, G42)", page = 89 },
-  { subject = "G92", predicate = "conflicts_with", object = "tool nose compensation (G41, G42)", page = 89 },
 ]
-check = { kind = "forbidden_while", codes = ["G70", "G71", "G72", "G73", "G74", "G75", "G76", "G92"], state = "cutter_comp" }
+check = { kind = "forbidden_while", codes = ["G70", "G71", "G72", "G73"], state = "cutter_comp" }
 impact = "will_fail"
-why = "The cycles G70 to G76 and the thread cycle G92 must not be called while tool nose compensation is on: the cycles apply it themselves inside the contour, and a thread is cut on the programmed line. The control alarms or the path is offset twice."
+why = "The finishing and roughing cycles G70 to G73 must not be called while tool nose compensation is on: it is switched on inside the contour blocks instead. The control alarms or the path is offset wrongly."
 suggest = [
   { fix = "Cancel compensation with G40 before the cycle; program G41 or G42 inside the contour blocks if the cycle needs it.", trade_off = "Compensation must be switched on again for a contour after the cycle." },
 ]
@@ -241,3 +240,24 @@ suggest = [
 ]
 clean = "G00 X2. Z0.1\n"
 fault = "G00 X2 Z0.1\n"
+
+# These claims name the conflict in general, so compensation that is switched on
+# in the cycle block itself is refused too (same_block).
+[[rule]]
+id = "HAAS-CLASSIC-LATHE-16"
+predicate = "claims"
+page = 89
+claims = [
+  { subject = "G74", predicate = "conflicts_with", object = "tool nose compensation (G41, G42)", page = 89 },
+  { subject = "G75", predicate = "conflicts_with", object = "tool nose compensation (G41, G42)", page = 89 },
+  { subject = "G76", predicate = "conflicts_with", object = "tool nose compensation (G41, G42)", page = 89 },
+  { subject = "G92", predicate = "conflicts_with", object = "tool nose compensation (G41, G42)", page = 89 },
+]
+check = { kind = "forbidden_while", codes = ["G74", "G75", "G76", "G92"], state = "cutter_comp", same_block = true }
+impact = "will_fail"
+why = "The grooving cycles G74 and G75 and the thread cycles G76 and G92 do not use tool nose compensation. With G41 or G42 on, the cycle runs without the offset you programmed, so the cut is not where you meant."
+suggest = [
+  { fix = "Cancel compensation with G40 before the cycle.", trade_off = "Compensation must be switched on again for a contour after the cycle." },
+]
+clean = "G42 G01 X1. Z0. F0.01\nG40 G00 X2.\nG92 X0.9 Z-1. F0.0625\n"
+fault = "G42 G01 X1. Z0. F0.01\nG92 X0.9 Z-1. F0.0625\n"

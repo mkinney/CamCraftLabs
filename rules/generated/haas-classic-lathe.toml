@@ -196,22 +196,18 @@ suggest = [{ fix = "Switch compensation on or off in a G00 or G01 block.", trade
 [[rule]]
 id = "HAAS-CLASSIC-LATHE-08"
 kind = "forbidden_while"
-codes = ["G70", "G71", "G72", "G73", "G74", "G75", "G76", "G92"]
+codes = ["G70", "G71", "G72", "G73"]
 state = "cutter_comp"
-fact = "Check of the spec, from verified ncfacts claims (haas-classic-lathe p.86): G70 conflicts_with: active G41 or G42 prior to cycle call; G71 conflicts_with: active G41 or G42 prior to cycle call; G72 conflicts_with: active G41 or G42 prior to cycle call; G73 conflicts_with: active G41 or G42 prior to cycle call; G74 conflicts_with: tool nose compensation (G41, G42); G75 conflicts_with: tool nose compensation (G41, G42); G76 conflicts_with: tool nose compensation (G41, G42); G92 conflicts_with: tool nose compensation (G41, G42)."
+fact = "Check of the spec, from verified ncfacts claims (haas-classic-lathe p.86): G70 conflicts_with: active G41 or G42 prior to cycle call; G71 conflicts_with: active G41 or G42 prior to cycle call; G72 conflicts_with: active G41 or G42 prior to cycle call; G73 conflicts_with: active G41 or G42 prior to cycle call."
 source = { doc = "Haas-Lathe-ProgrammingWorkbook", page = 86 }
 from_facts = [
   { subject = "G70", predicate = "conflicts_with", object = "active G41 or G42 prior to cycle call", page = 86 },
   { subject = "G71", predicate = "conflicts_with", object = "active G41 or G42 prior to cycle call", page = 86 },
   { subject = "G72", predicate = "conflicts_with", object = "active G41 or G42 prior to cycle call", page = 86 },
   { subject = "G73", predicate = "conflicts_with", object = "active G41 or G42 prior to cycle call", page = 86 },
-  { subject = "G74", predicate = "conflicts_with", object = "tool nose compensation (G41, G42)", page = 89 },
-  { subject = "G75", predicate = "conflicts_with", object = "tool nose compensation (G41, G42)", page = 89 },
-  { subject = "G76", predicate = "conflicts_with", object = "tool nose compensation (G41, G42)", page = 89 },
-  { subject = "G92", predicate = "conflicts_with", object = "tool nose compensation (G41, G42)", page = 89 },
 ]
 impact = "will_fail"
-why = "The cycles G70 to G76 and the thread cycle G92 must not be called while tool nose compensation is on: the cycles apply it themselves inside the contour, and a thread is cut on the programmed line. The control alarms or the path is offset twice."
+why = "The finishing and roughing cycles G70 to G73 must not be called while tool nose compensation is on: it is switched on inside the contour blocks instead. The control alarms or the path is offset wrongly."
 suggest = [{ fix = "Cancel compensation with G40 before the cycle; program G41 or G42 inside the contour blocks if the cycle needs it.", trade_off = "Compensation must be switched on again for a contour after the cycle." }]
 
 [[rule]]
@@ -320,3 +316,21 @@ from_facts = [
 impact = "will_fail"
 why = "The control reads a whole number without a decimal point in the smallest unit, so X2 moves to 0.0002 in (or 0.002 mm) instead of 2. The move is wrong by a factor of 1000 or 10000 and the part is scrapped."
 suggest = [{ fix = "Write a decimal point after every whole X, Z, U or W value (X2.).", trade_off = "Longer program text; no cost on the machine." }]
+
+[[rule]]
+id = "HAAS-CLASSIC-LATHE-16"
+kind = "forbidden_while"
+codes = ["G74", "G75", "G76", "G92"]
+same_block = true
+state = "cutter_comp"
+fact = "Check of the spec, from verified ncfacts claims (haas-classic-lathe p.89): G74 conflicts_with: tool nose compensation (G41, G42); G75 conflicts_with: tool nose compensation (G41, G42); G76 conflicts_with: tool nose compensation (G41, G42); G92 conflicts_with: tool nose compensation (G41, G42)."
+source = { doc = "Haas-96-8700", page = 89 }
+from_facts = [
+  { subject = "G74", predicate = "conflicts_with", object = "tool nose compensation (G41, G42)", page = 89 },
+  { subject = "G75", predicate = "conflicts_with", object = "tool nose compensation (G41, G42)", page = 89 },
+  { subject = "G76", predicate = "conflicts_with", object = "tool nose compensation (G41, G42)", page = 89 },
+  { subject = "G92", predicate = "conflicts_with", object = "tool nose compensation (G41, G42)", page = 89 },
+]
+impact = "will_fail"
+why = "The grooving cycles G74 and G75 and the thread cycles G76 and G92 do not use tool nose compensation. With G41 or G42 on, the cycle runs without the offset you programmed, so the cut is not where you meant."
+suggest = [{ fix = "Cancel compensation with G40 before the cycle.", trade_off = "Compensation must be switched on again for a contour after the cycle." }]

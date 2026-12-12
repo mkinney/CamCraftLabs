@@ -17,7 +17,7 @@ const WAVE4: [(&str, usize); 7] = [
     ("g2core", 5),
     ("gsk-218m", 8),
     ("gsk-980tb", 13),
-    ("haas-classic-lathe", 15),
+    ("haas-classic-lathe", 16),
     ("haas-classic-mill", 14),
     ("heidenhain-itnc530", 13),
 ];
@@ -208,6 +208,46 @@ fn a_conflict_with_compensation_is_found_in_the_block_that_turns_it_on() {
             .collect();
         let want: Vec<usize> = if expected { vec![1] } else { vec![] };
         assert_eq!(lines, want, "{rule}: {block}");
+    }
+}
+
+/// The Haas lathe claims of G74, G75, G76 and G92 name a conflict with
+/// compensation in general: each is refused with G41 or G42 in its own block and
+/// in a later block. The claims of G70 to G73 speak of compensation that is
+/// active before the call, so those are refused in a later block only.
+#[test]
+fn the_haas_lathe_cycles_are_refused_with_compensation_as_their_claims_say() {
+    let set = generated("haas-classic-lathe");
+    let lines = |program: &str, rule: &str| -> Vec<usize> {
+        lint(program, &set)
+            .into_iter()
+            .filter(|f| f.rule == rule)
+            .map(|f| f.line)
+            .collect()
+    };
+    let cycles = [
+        ("G70 P10 Q20", "HAAS-CLASSIC-LATHE-08", false),
+        ("G71 P10 Q20 U0.01", "HAAS-CLASSIC-LATHE-08", false),
+        ("G72 P10 Q20 U0.01", "HAAS-CLASSIC-LATHE-08", false),
+        ("G73 P10 Q20 U0.01", "HAAS-CLASSIC-LATHE-08", false),
+        ("G74 Z-1. K0.1 F0.01", "HAAS-CLASSIC-LATHE-16", true),
+        ("G75 X0.5 I0.1 F0.01", "HAAS-CLASSIC-LATHE-16", true),
+        ("G76 X0.9 Z-1. F0.0625", "HAAS-CLASSIC-LATHE-16", true),
+        ("G92 X0.9 Z-1. F0.0625", "HAAS-CLASSIC-LATHE-16", true),
+    ];
+    for (cycle, rule, same_block) in cycles {
+        for comp in ["G41", "G42"] {
+            let together = if same_block { vec![1] } else { vec![] };
+            assert_eq!(
+                lines(&format!("{comp} {cycle}\n"), rule),
+                together,
+                "{comp} {cycle}"
+            );
+            let on = format!("{comp} G01 X1. Z0. F0.01\n");
+            assert_eq!(lines(&format!("{on}{cycle}\n"), rule), [2], "{cycle}");
+            let off = format!("{on}G40 {cycle}\n");
+            assert!(lines(&off, rule).is_empty(), "G40 {cycle}");
+        }
     }
 }
 
