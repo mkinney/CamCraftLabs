@@ -15,6 +15,8 @@ this repository, in an issue, in a log or in a message.
   host with a certificate works). The bot speaks plain HTTP on `127.0.0.1:8787`; the tunnel
   or a reverse proxy gives it HTTPS.
 - Rust (see `Cargo.toml` for the version) and a C compiler with `cmake` (for `rustls`).
+- A clock that is set by the network (NTP): the bot refuses a request whose signed timestamp is
+  more than 5 minutes from the host's clock (CamCraftLabs#378).
 - For `/machinability`: Docker and the reader image, `docker build -t camcraftlabs-step-reader tools/step-reader`.
 
 ## Before you start: rehearse on the host
@@ -54,7 +56,7 @@ The rehearsal does not replace the run below: Discord takes no part in it.
    401). If it fails, the tunnel is down, the path is wrong, or another server answers. Then
    set the **Interactions Endpoint URL** of the application to `https://<your host>/interactions`.
    Discord sends a signed ping first; the bot answers it. If Discord still refuses the URL, the
-   public key is wrong.
+   public key is wrong or the clock of the host is more than 5 minutes off.
 4. Register the commands on your test server (guild commands appear at once). This is the one
    step that needs a **bot token** or a client-credentials token, and it is done by you, from
    your own shell, not by the bot:
@@ -95,4 +97,5 @@ The rehearsal does not replace the run below: Discord takes no part in it.
 - Each command answers only to its caller (ephemeral) unless `post_to_channel` is set.
 - A file from another host, a file that is too big and a file of the wrong kind each get a clear
   refusal and no download.
-- After the answers the host holds no copy of an attachment.
+- After the answers the host holds no copy of an attachment, and `docker ps -a` shows no
+  container named `labs-bot-step-...`.

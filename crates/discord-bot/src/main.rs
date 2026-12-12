@@ -13,7 +13,8 @@ use std::process::ExitCode;
 use std::sync::Arc;
 
 use discord_bot::https::{HttpsFetch, HttpsFollowup};
-use discord_bot::jobs::{Jobs, Queue};
+use discord_bot::jobs::{Jobs, MAX_WAIT, Queue};
+use discord_bot::part_check::{self, PartCheck};
 use discord_bot::{App, PublicKey, commands, preflight, rehearse, server};
 
 const USAGE: &str = "usage:
@@ -44,7 +45,7 @@ fn run_rehearse(args: &[String]) -> Result<(), String> {
         [flag, dir] if flag == "--root" => PathBuf::from(dir),
         _ => return Err("rehearse takes only --root <repo checkout>".into()),
     };
-    for line in rehearse::run(&root)? {
+    for line in rehearse::run(&root, PartCheck::this_program()?)? {
         println!("{line}");
     }
     Ok(())
@@ -80,6 +81,8 @@ fn serve(args: &[String]) -> Result<(), String> {
     let jobs = Jobs {
         exec: Arc::new(Queue::start(WORKERS, QUEUE_DEPTH)?),
         followup: Arc::new(HttpsFollowup::discord()),
+        part_check: PartCheck::this_program()?,
+        max_wait: MAX_WAIT,
     };
     let app = App::load(
         &root,
@@ -101,6 +104,11 @@ fn main() -> ExitCode {
         Some("serve") => serve(&args[1..]),
         Some("preflight") => run_preflight(&args[1..]),
         Some("rehearse") => run_rehearse(&args[1..]),
+        // Not in the usage text: `serve` starts it, one process for each part.
+        Some(part_check::SUBCOMMAND) => match &args[1..] {
+            [name] => part_check::check_stdin(name),
+            _ => Err("check-part needs exactly one file name".into()),
+        },
         _ => Err(USAGE.to_string()),
     };
     match result {
