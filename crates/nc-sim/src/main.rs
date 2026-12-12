@@ -11,11 +11,12 @@ use nc_lint::canon;
 use nc_sim::compare::{Verdict, compare};
 use nc_sim::lane::{self, LaneConfig};
 use nc_sim::rules::Support;
-use nc_sim::{Outcome, cycle_runs, lane_report, load, report, settle, simulate};
+use nc_sim::{Outcome, Setup, cycle_runs, lane_report, load, report, settle, simulate};
 
 const USAGE: &str = "usage:
   nc-sim <program.nc> --machine <name|file.toml> [--facts <dir>] [--canon <file.canon>]
-         [--format brief|json]
+         [--format brief|json] [--work-offset X,Y,Z] [--start-position X,Y,Z]
+         [--tool-envelope DIAMETER,LENGTH[,HOLDER_DIAMETER,HOLDER_LENGTH]]
   nc-sim lane <camcraft-checkout> --machine <name|file.toml> [--facts <dir>]
          [--lane <lane.toml>] [--canon <dir>] [--faults <faults.toml>]
          [--report <report.md>] [--label <text>]
@@ -28,7 +29,11 @@ const USAGE: &str = "usage:
          [--set <dir>] [--report <report.md>]
 
 A machine name is looked up as machines/<name>.toml; facts default to data/ncfacts.
-A single program exits 1 when the control would refuse it; lane exits 1 when a
+A single program exits 1 when the control would refuse it. For its
+collision check, --work-offset is the machine position of the program's zero (the work
+offset that the control shows, tool lengths measured from the spindle nose),
+--start-position the machine position of the spindle when the program starts, and
+--tool-envelope the tool and holder of the job, all in the machine file's units. lane exits 1 when a
 program is refused, a program has a collision finding, a difference with rs274 is not
 explained, or a seeded fault is missed. runs compares each real timed air cut in
 --records (default data/machine-runs/<name>) with the cycle time in the band of
@@ -55,6 +60,9 @@ struct Opts {
     records: Option<String>,
     expected: Option<String>,
     set: Option<String>,
+    work_offset: Option<String>,
+    start_position: Option<String>,
+    tool_envelope: Option<String>,
 }
 
 fn parse(args: &[String]) -> Result<Opts, String> {
@@ -74,6 +82,9 @@ fn parse(args: &[String]) -> Result<Opts, String> {
         records: None,
         expected: None,
         set: None,
+        work_offset: None,
+        start_position: None,
+        tool_envelope: None,
     };
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -93,6 +104,9 @@ fn parse(args: &[String]) -> Result<Opts, String> {
             "--records" => o.records = Some(val("--records")?),
             "--expected" => o.expected = Some(val("--expected")?),
             "--set" => o.set = Some(val("--set")?),
+            "--work-offset" => o.work_offset = Some(val("--work-offset")?),
+            "--start-position" => o.start_position = Some(val("--start-position")?),
+            "--tool-envelope" => o.tool_envelope = Some(val("--tool-envelope")?),
             s if s.starts_with("--") => return Err(format!("unknown option {s}")),
             _ => o.positional.push(a.clone()),
         }
@@ -128,10 +142,13 @@ fn single(o: &Opts) -> Result<bool, String> {
     if !matches!(o.format.as_str(), "brief" | "json") {
         return Err(format!("unknown --format {} (brief or json)", o.format));
     }
+    let setup = Setup::from_args(o.work_offset.as_deref(), o.tool_envelope.as_deref())?
+        .with_start(o.start_position.as_deref())?;
     let (rules, machine) = load(&machine_path(o)?, &o.facts)?;
+    setup.check(&machine)?;
     let run = simulate(&read(file)?, &rules, &machine);
     if o.format == "json" {
-        let out = report::json(&run, file, &machine)?;
+        let out = report::json_setup(&run, file, &machine, &setup)?;
         println!(
             "{}",
             serde_json::to_string_pretty(&out).map_err(|e| e.to_string())?
@@ -158,14 +175,19 @@ fn single(o: &Opts) -> Result<bool, String> {
         );
     }
     println!("  final state: {}", run.final_modal.join(" "));
-    let collision = nc_sim::collision::check(&run, &machine);
+    let collision = nc_sim::collision::check_setup(&run, &machine, &setup);
     println!("  collision: {}", report::collision_line(&collision));
     if run.outcome == Outcome::Accepted {
         let ct = nc_sim::cycle_time(&run, &machine);
         println!("  cycle time: {}", report::cycle_line(&ct));
     }
     println!(
-        "  assumed: work offsets and stored G28/G30 positions are zero (not known to the simulator)"
+        "  assumed: work offsets and stored G28/G30 positions are zero{}",
+        if setup.work_offset.is_some() {
+            ", except --work-offset in the collision check"
+        } else {
+            " (not known to the simulator)"
+        }
     );
     match verdict {
         Some(Verdict::Agree { moves }) => println!("  rs274: agrees ({moves} moves)"),
