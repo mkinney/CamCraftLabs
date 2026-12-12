@@ -359,6 +359,7 @@ The material then multiplies the score by a factor: 1 for a rating of 100 per ce
 | machinability_demo | the demo part of CamCraftLabs#267, one of every kind of finding: 11 x MACH-SHARP-CORNER, 8 x MACH-UNDERCUT, MACH-DEEP-NARROW, MACH-THIN-WALL, MACH-THIN-CYL-WALL, 2 x MACH-SMALL-FEATURE, MACH-HOLE-DEEP, 3 x MACH-HOLE-FLAT-BOTTOM, MACH-HOLE-SIZE; score 0, "impossible on 3-axis as designed" |
 | edge_round | 3 x MACH-EDGE-ROUND (stepped block 60 x 40 x 20 with an R3.175 (1/8 in) round on a top edge: note; a 45 degree chamfer 3 mm on the step's riser: note; an R7 round on the step's edge: costly, 28 passes of an R3 ball) |
 | sheet_bracket | MACH-SHEET-PART, MACH-CLOSED-FOLD, MACH-WASTE (13 % of its block), 3 x MACH-THIN-WALL (the two edge flanges and the base), 3 x MACH-SMALL-RADIUS and 3 x MACH-DEEP-RADIUS (the R1.5 bends and the R0.25 inside of the hem); score 10 (bent bracket of 1.5 mm sheet, 40 x 30 x 30: a base flange, two edge flanges 30 mm high and a hem with a 0.5 mm gap, CamCraftLabs#314) |
+| drafted_rib | 4 x MACH-ODD-ANGLE (the 3 degree faces are read as odd angles), no MACH-THIN-WALL (a 100 x 100 x 10 floor with two ribs crossing at its centre, 20 mm high, each side drafted 3 degrees and 3.0 mm thick at mid-height: the ribs are measured along their 20 mm height, not their ~49 mm length, CamCraftLabs#308) |
 
 `expected.json` gives the place count of each group of a part where it matters (`groups`: rule id to the counts of its groups, in order).
 

@@ -11,6 +11,16 @@ use std::collections::BTreeMap;
 /// At most this many samples of a face are probed.
 const PROBES: usize = 150;
 
+/// A tool direction counts as reaching a planar face from the side when it runs within this many
+/// degrees of the face's plane (CamCraftLabs#308). Walls are drafted 1 to 5 degrees in practice,
+/// and a drafted wall still stands along the tool direction: a 3 degree draft leaves the normal
+/// sin 3 deg = 0.052 off horizontal, just past the old cutoff of 0.05 (2.9 degrees), so +Z was
+/// dropped and the wall's length became its height. At 10 degrees every candidate direction's
+/// extent is within 1.5 % of the face's own extent along it (cos 10 deg = 0.985), so the smallest
+/// extent is still the wall's smallest in-plane dimension; a draft past 10 degrees keeps the old
+/// behaviour and is measured along the face's in-plane directions only.
+const SIDE_DEG: f64 = 10.0;
+
 pub(crate) fn samples_of(acc: &Access, face: usize) -> Vec<usize> {
     let all: Vec<usize> = (0..acc.samples.len())
         .filter(|&i| acc.samples[i].face == face)
@@ -98,14 +108,17 @@ pub fn thin(rules: &Rules, brep: &Brep, mesh: &Mesh, acc: &Access, s: &Settings)
     out
 }
 
-/// Height of a wall: its smallest extent along the tool directions that reach it from the side.
+/// Height of a wall: its smallest extent along the tool directions that reach it from the side,
+/// that is, within [`SIDE_DEG`] of the face's plane, so a drafted wall is measured along its
+/// height and not its length (CamCraftLabs#308).
 fn wall_height(brep: &Brep, acc: &Access, face: usize, idx: &[usize], s: &Settings) -> f64 {
     let Some(f) = brep.faces.get(face) else {
         return 0.0;
     };
+    let side_dot = SIDE_DEG.to_radians().sin();
     let mut best = f64::MAX;
     for (k, d) in s.directions.iter().enumerate() {
-        if dot(f.normal, *d).abs() > 0.05 || idx.is_empty() {
+        if dot(f.normal, *d).abs() > side_dot || idx.is_empty() {
             continue;
         }
         let hit = idx.iter().filter(|&&i| acc.touch[i] >> k & 1 == 1).count();
@@ -240,3 +253,7 @@ fn wall(mesh: &Mesh, o: V, dir: V, up: V) -> Option<(f64, f64, usize)> {
     let (h, _) = mesh.hit(inside, up)?;
     Some((t, h + 0.05, mesh.tris.get(tri)?.face))
 }
+
+#[cfg(test)]
+#[path = "walls_tests.rs"]
+mod tests;
