@@ -33,13 +33,19 @@ def section(text, title):
     return m.group(1) if m else None
 
 
-def png(size=64, extra=b""):
-    return repo_files.PNG_SIGNATURE + extra + b"\0" * size
-
-
 def chunk(kind, body):
     """One real PNG chunk: length, type, data, CRC."""
     return len(body).to_bytes(4, "big") + kind + body + zlib.crc32(kind + body).to_bytes(4, "big")
+
+
+IHDR = chunk(b"IHDR", b"\0\0\0\x01\0\0\0\x01\x08\0\0\0\0")  # 1 x 1 pixel, 8-bit grey
+IDAT = chunk(b"IDAT", zlib.compress(b"\0\0"))
+IEND = chunk(b"IEND", b"")
+
+
+def png(extra=b""):
+    """A real PNG of one pixel, with the extra chunks before its image data."""
+    return repo_files.PNG_SIGNATURE + IHDR + extra + IDAT + IEND
 
 
 class ReadmeText(unittest.TestCase):
@@ -185,7 +191,7 @@ class Screenshots(unittest.TestCase):
         self.assertEqual(repo_files.images_of(self.repo), {"docs/install/01-home.png", "docs/install/02-preferences.png"})
 
     def test_a_large_png_is_refused(self):
-        self.add("docs/install/01-home.png", png(repo_files.IMAGE_MAX_BYTES))
+        self.add("docs/install/01-home.png", png(extra=chunk(b"tEXt", b"Pad\0" + b"x" * repo_files.IMAGE_MAX_BYTES)))
         with self.assertRaisesRegex(SystemExit, "at most 307200"):
             repo_files.only_allowed(self.repo)
 
@@ -194,8 +200,23 @@ class Screenshots(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "is not a PNG"):
             repo_files.only_allowed(self.repo)
 
+    def test_a_png_that_is_not_whole_is_refused(self):
+        sig, whole = repo_files.PNG_SIGNATURE, png()
+        for name, data, why in (("signature alone", sig, "not a whole PNG"),
+                                ("no IHDR", sig + IDAT + IEND, "not a whole PNG"),
+                                ("no IDAT", sig + IHDR + IEND, "not a whole PNG"),
+                                ("no IEND", sig + IHDR + IDAT, "not a whole PNG"),
+                                ("bytes after IEND", whole + b"more", "not a whole PNG"),
+                                ("cut off in IEND", whole[:-3], "cut-off PNG"),
+                                ("cut off in IDAT", whole[:-len(IEND) - 5], "cut-off PNG"),
+                                ("a changed byte", whole.replace(IDAT, IDAT[:-5] + b"?" + IDAT[-4:]), "damaged")):
+            with self.subTest(case=name):
+                self.add("docs/install/01-home.png", data)
+                with self.assertRaisesRegex(SystemExit, why):
+                    repo_files.only_allowed(self.repo)
+
     def test_a_local_path_in_a_png_text_chunk_is_refused(self):
-        self.add("docs/install/01-home.png", png(extra=b"tEXtSource\0/Users/example/Desktop/shot.png"))
+        self.add("docs/install/01-home.png", png(extra=chunk(b"tEXt", b"Source\0/Users/example/Desktop/shot.png")))
         with self.assertRaisesRegex(SystemExit, "a local path"):
             repo_files.only_allowed(self.repo)
 

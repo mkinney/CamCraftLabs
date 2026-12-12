@@ -156,10 +156,27 @@ def check_image(repo, rel):
     if rel not in EXTRA and len(data) > IMAGE_MAX_BYTES:  # EXTRA names its reviewed pictures one by one
         raise SystemExit(f"{rel} is {len(data)} bytes; a screenshot must be at most {IMAGE_MAX_BYTES} "
                          "(crop it or save it with fewer colours)")
+    check_chunks(rel, data)
     texts = [data.decode("latin-1")] + [t.decode("latin-1") for t in compressed_texts(rel, data)]
     for pattern, what in SECRETS:
         if any(pattern.search(text) for text in texts):
             raise SystemExit(f"{rel} looks like it holds {what}; nothing goes public until it is removed")
+
+
+def check_chunks(rel, data):
+    """The PNG is whole: IHDR first, then chunks with a right CRC, image data, and IEND as the last
+    bytes of the file (PNG specification, "Chunk layout" and "Chunk ordering"). The signature alone,
+    or a file cut off in a copy, is refused."""
+    kinds, at = [], len(PNG_SIGNATURE)
+    while at < len(data) and kinds[-1:] != [b"IEND"]:
+        length, kind = int.from_bytes(data[at:at + 4], "big"), data[at + 4:at + 8]
+        end = at + 12 + length
+        if end > len(data) or zlib.crc32(data[at + 4:end - 4]) != int.from_bytes(data[end - 4:end], "big"):
+            raise SystemExit(f"{rel} is a damaged or cut-off PNG; save the screenshot again")
+        kinds.append(kind)
+        at = end
+    if kinds[:1] != [b"IHDR"] or b"IDAT" not in kinds or kinds[-1] != b"IEND" or at != len(data):
+        raise SystemExit(f"{rel} is not a whole PNG (IHDR, IDAT, then IEND at the end); save the screenshot again")
 
 
 def compressed_texts(rel, data):
