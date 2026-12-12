@@ -1,10 +1,11 @@
 //! The glue to SolidCraft's plugin contract (wit/plugin.wit, world `machinability`): the
 //! entries `rate`, `show`, `show-all`, `settings`, `changed`, `log-save`, the Apply fix entries
 //! `fix`, `fix-row`, `fix-like`, `fix-all` (CamCraftLabs#264, #309), `fix-finding` and
-//! `fix-<action>` (CamCraftLabs#312), `set-intent` and `intent` (#395), and the panel's
-//! declarations; wasm only, all it calls is tested natively. In `component/`: the panel
-//! (`panel.rs`), the fixes (`apply.rs`, `apply_more.rs`), list and log clicks (`clicks.rs`), the
-//! requirement (`requirement.rs`, #398), the machining intent (`intent.rs`, #395).
+//! `fix-<action>` (CamCraftLabs#312), `set-intent`, `intent` (#395) and `intent-edit` (#396),
+//! and the panel's declarations; wasm only, all it calls is tested natively. In `component/`:
+//! the panel (`panel.rs`), the fixes (`apply.rs`, `apply_more.rs`), list and log clicks
+//! (`clicks.rs`), the requirement (`requirement.rs`, #398), the machining intent (`intent.rs`,
+//! #395, #396), memory (`limits.rs`).
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 wit_bindgen::generate!({ path: "wit", world: "machinability", generate_all });
@@ -13,6 +14,7 @@ use crate::failure::{self, Failure};
 use crate::list::Saved;
 use crate::options::{self, PANEL};
 use crate::report::Cell;
+use crate::runlog::logged;
 use craft::plugin::types::{Datum, FieldFailure, PluginError, Value as WitValue};
 use craft::plugin::{clock, commands, control, design_state, files, forms, log, ui, user_storage};
 use serde_json::{Value, json};
@@ -153,23 +155,6 @@ fn to_wit(cells: Vec<(String, Cell)>) -> Vec<Datum> {
         .collect()
 }
 
-/// Memory this run grew to, for the limits in the guide. (Fuel is SolidCraft's to report: its
-/// `craft:host/limits` is not linked for a panel plugin in 0.60.2.)
-fn usage() -> Value {
-    let pages = core::arch::wasm32::memory_size(0) as u64;
-    json!({"memory_bytes": pages * 65536, "memory_limit_bytes": crate::manifest::MEMORY_MIB << 20})
-}
-
-/// The memory this run may still take: the manifest's limit less what it has grown to.
-fn memory() -> crate::Memory {
-    let used = core::arch::wasm32::memory_size(0) * 65536;
-    let limit = (crate::manifest::MEMORY_MIB as usize) << 20;
-    crate::Memory {
-        free: limit.saturating_sub(used),
-        limit,
-    }
-}
-
 fn to_failure(e: &PluginError) -> Failure {
     match e {
         PluginError::PermissionDenied(r) => Failure::PermissionDenied(r.clone()),
@@ -255,8 +240,9 @@ fn rate(params: &Value) -> Result<Value, PluginError> {
     control::progress(0.3, "checking the part");
     let mut rated = crate::rate_within(&text, &s, &bodies, &model_faces, Some(memory()))
         .map_err(PluginError::Unsupported)?;
-    crate::intent::add(&mut rated, used, design.as_ref());
+    // The intent's row goes under the score, above the requirement's (#396).
     crate::requirement::add(&mut rated, requirement.as_deref());
+    crate::intent::add(&mut rated, used, design.as_ref());
     drop(text);
     let now = token()?;
     let saved = Saved {
@@ -327,11 +313,6 @@ fn shown(token: &Value) -> Result<(), PluginError> {
     keep_listener(stored("ratings")?.as_ref(), id.as_deref())
 }
 
-/// The entries the run log records: the ones that rate or change the design.
-fn logged(entry: &str) -> bool {
-    entry == "rate" || entry.starts_with("fix")
-}
-
 impl exports::craft::plugin::entry::Guest for Plugin {
     fn execute(entry: String, params: String) -> Result<String, PluginError> {
         let p: Value = serde_json::from_str(&params).map_err(|e| invalid("params", e))?;
@@ -345,6 +326,7 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "changed" => changed(&p).map_err(FixFailed::from),
             "set-intent" => intent::set(&p).map_err(FixFailed::from),
             "intent" => intent::get().map_err(FixFailed::from),
+            crate::intent::EDIT_ENTRY => intent::edit().map_err(FixFailed::from),
             "fix" => fix(&p, FixFrom::Params),
             "fix-row" => fix(&p, FixFrom::Row { like: false }),
             "fix-like" => fix(&p, FixFrom::Row { like: true }),
@@ -388,8 +370,10 @@ mod apply;
 mod apply_more;
 mod clicks;
 mod intent;
+mod limits;
 mod panel;
 mod requirement;
 use apply::{FixFailed, FixFrom, fix};
+use limits::{memory, usage};
 
 export!(Plugin);

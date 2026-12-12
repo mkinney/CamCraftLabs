@@ -154,8 +154,8 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
         .map_err(PluginError::Unsupported)?;
     // As the corner fix (apply.rs): the requirement's verdict, best effort.
     let requirement = super::requirement::current().unwrap_or_default();
-    crate::intent::add(&mut rated, used, design.as_ref());
     crate::requirement::add(&mut rated, requirement.as_deref());
+    crate::intent::add(&mut rated, used, design.as_ref()); // under the score (#396)
     let status = fixmore::status(&edit, &outcome);
     let now = token()?;
     let saved = crate::list::Saved {

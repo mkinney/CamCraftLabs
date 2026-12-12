@@ -20,8 +20,8 @@ pub const MIN_HOST_VERSION: &str = "0.60.2";
 /// click in the panel selects (CamCraftLabs#309): SolidCraft applies a run's last `view.fit`
 /// after the run (its `docs/plugins.md`, "View commands"). `storage.get` and `storage.set` read
 /// and write the plugin's own data in the open design, the pass/fail requirement
-/// (CamCraftLabs#398, `storage@0.1`); they are in no command group either, and reach no other
-/// plugin's data.
+/// (CamCraftLabs#398, `storage@0.1`) and the machining intent (CamCraftLabs#396); they are in no
+/// command group either, and reach no other plugin's data.
 pub const COMMANDS: [&str; 13] = [
     "inspect.measure",
     "file.export_step",
@@ -56,7 +56,7 @@ pub const RIBBON_TAB: &str = "Inspect";
 /// command entry); the text is the schema `description`, which agents read in `plugin.tools`.
 /// "Panel only" entries are the ones only the docked panel calls: SolidCraft leaves them out of
 /// the Plugins menu and the Model tab's Plugins group.
-pub const ENTRIES: [(&str, &str, &str); 18] = [
+pub const ENTRIES: [(&str, &str, &str); 19] = [
     (
         "rate",
         "Rate this design",
@@ -147,12 +147,20 @@ pub const ENTRIES: [(&str, &str, &str); 18] = [
         "Show the machining intent",
         "Reads the machining intent kept in the design: material, machine, finish, smallest tool and stock. It changes nothing.",
     ),
+    // The panel's Edit intent button (CamCraftLabs#396).
+    (
+        crate::intent::EDIT_ENTRY,
+        "Edit the machining intent",
+        "Opens Set the machining intent filled with the design's intent; a design without one starts from the plugin settings.",
+    ),
 ];
-/// The buttons at the top of the panel: always there, above the rating (CamCraftLabs#309).
-pub const TOP_BUTTONS: [(&str, &str); 3] = [
+/// The buttons at the top of the panel: always there, above the rating (CamCraftLabs#309), with
+/// **Edit intent** for the design's machining intent (CamCraftLabs#396).
+pub const TOP_BUTTONS: [(&str, &str); 4] = [
     ("rate", "Rate again"),
     ("fix-all", "Fix all sharp corners"),
     ("settings", "Settings"),
+    (crate::intent::EDIT_ENTRY, "Edit intent"),
 ];
 /// The panel's buttons of the hole and radius fixes (CamCraftLabs#312), one per
 /// `machinability::holefix::Action`, each acting on the row clicked last and only on rows of
@@ -178,10 +186,11 @@ pub const LOG_BUTTONS: [(&str, &str); 1] = [("log-save", "Save the log to a file
 /// button in the Model tab's Plugins group has one here: without a ribbon slot label the button
 /// shows the entry's id (CamCraftLabs#384: "fix-finding"), and SolidCraft 0.60.2 refuses an
 /// entry `label` on a command entry (`docs/plugins.md`, "Button and menu labels").
-pub const RIBBON_LABELS: [(&str, &str); 3] = [
+pub const RIBBON_LABELS: [(&str, &str); 4] = [
     ("rate", "Rate"),
     ("fix", "Fix corners"),
     (crate::fixmore::TOOL_ENTRY, "Fix finding"),
+    (crate::intent::EDIT_ENTRY, "Intent"),
 ];
 /// The entries only the panel's buttons call, besides `show` (the click on a row).
 pub const PANEL_ENTRIES: [&str; 5] = ["fix-row", "fix-like", "fix-all", "show-all", "log-save"];
@@ -274,6 +283,11 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         json!({"name": "intent", "effect": "read", "model_group": false,
      "input_schema": named("intent", event_schema())?}),
     );
+    // **Intent** in the ribbon and **Edit intent** in the panel (CamCraftLabs#396): open the
+    // `set-intent` dialog filled with the design's intent, which that dialog alone cannot do.
+    entries.push(json!({"name": crate::intent::EDIT_ENTRY, "effect": "read",
+     "input_schema": named(crate::intent::EDIT_ENTRY, event_schema())?,
+     "slots": ribbon(crate::intent::EDIT_ENTRY)?}));
     Ok(json!({
         "id": ID,
         "name": "Machinability",
