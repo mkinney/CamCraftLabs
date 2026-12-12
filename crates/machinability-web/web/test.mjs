@@ -142,6 +142,14 @@ test("bad input gives an error answer, and the module keeps working after it", a
   assert.equal(ok.analysis.score, 100);
 });
 
+// CamCraftLabs#379: the module refuses before it makes its buffer; the same instance reads on.
+test("the module refuses a file over the limit, and works after it", async () => {
+  const r = await reader.analyze("big.step", new Uint8Array(66 * 1024 * 1024));
+  assert.deepEqual(r, { ok: false, error: "the file is larger than 64 MB" });
+  const ok = await reader.analyze("clean.step", await readFile(join(parts, "clean.step")));
+  assert.equal(ok.ok, true, ok.error);
+});
+
 // The example is the undercut test part: the same findings as the CLI on undercut.brep.json, and the
 // 10 MACH-UNDERCUT of data/machinability/expected.json. The split between will_fail and costly is not
 // pinned: one face is near the 98% line, and its side differs between CPUs (CLI and page agree).

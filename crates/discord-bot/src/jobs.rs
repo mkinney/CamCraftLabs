@@ -6,8 +6,11 @@
 
 use std::sync::mpsc::{Receiver, SyncSender, TrySendError, sync_channel};
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use serde_json::Value;
+
+use crate::part_check::PartCheck;
 
 /// One unit of work. It owns everything it needs.
 pub type Job = Box<dyn FnOnce() + Send + 'static>;
@@ -26,11 +29,19 @@ pub trait Followup: Send + Sync {
     fn edit_original(&self, application_id: &str, token: &str, body: &Value) -> Result<(), String>;
 }
 
+/// A job that waited longer than this is answered "try again" and not run. An interaction token
+/// is valid for 15 minutes: this wait, one download, one part check and the answer fit in it.
+pub const MAX_WAIT: Duration = Duration::from_secs(5 * 60);
+
 /// The queue and the way back to Discord, held by the app.
 #[derive(Clone)]
 pub struct Jobs {
     pub exec: Arc<dyn Executor>,
     pub followup: Arc<dyn Followup>,
+    /// Checks a STEP part outside this process.
+    pub part_check: PartCheck,
+    /// Longest wait in the queue, normally `MAX_WAIT`.
+    pub max_wait: Duration,
 }
 
 /// A fixed number of worker threads on a queue of fixed depth.

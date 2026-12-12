@@ -52,6 +52,10 @@ target/release/pr-lint diff /tmp/pr.diff --root . --body-file /tmp/pr-body.txt
 git diff origin/main | target/release/pr-lint diff - --root .
 ```
 
+In diff mode only files inside `--root` are read: a patch path that is
+absolute, has a `..` component, or is a link that leads out of the root gets a
+warning on stderr and counts as not readable (CamCraftLabs#379).
+
 `--format brief|text|markdown|json` chooses the output (brief is one line per
 finding; json is the shared-form report, `schema_version` 1); `--json <out>`
 also writes the report to a file. The findings go to stdout, the summary (file

@@ -313,7 +313,8 @@ async function takeIntent(file, pointer, mine) {
 }
 
 // A new file replaces the last one and is checked at once. Any other file gets a message
-// (files.js): a SolidCraft design the pointer to the plugin, anything else which files to use.
+// (files.js) before it is read: a SolidCraft design the pointer to the plugin, a file over the size
+// limit that limit (CamCraftLabs#379), anything else which files to use.
 let picks = 0;
 async function useFile(file, how) {
   const mine = ++picks;

@@ -16,6 +16,15 @@ pub const DEFAULT_IMAGE: &str = "camcraftlabs-step-reader";
 pub const DEFLECTION: &str = "0.1";
 /// Program that runs SolidCraft headless; `MACHINABILITY_SOLIDCRAFT` replaces it.
 pub const DEFAULT_SOLIDCRAFT: &str = "solidcraft-cli";
+/// Names the reader's container, so that a caller that stops this process can remove it
+/// (CamCraftLabs#378: the Discord bot's time limit). Not set: Docker picks a name.
+pub const CONTAINER_ENV: &str = "MACHINABILITY_CONTAINER";
+
+/// True when the STEP reader runs in a container, false when `MACHINABILITY_READER` names a
+/// program of this host.
+pub fn uses_container() -> bool {
+    std::env::var("MACHINABILITY_READER").map_or(true, |line| line.trim().is_empty())
+}
 
 pub fn load(path: &str) -> Result<Brep, String> {
     let lower = path.to_ascii_lowercase();
@@ -264,7 +273,13 @@ fn run_reader(step: &[u8]) -> Result<String, String> {
             let image =
                 std::env::var("MACHINABILITY_IMAGE").unwrap_or_else(|_| DEFAULT_IMAGE.into());
             let mut c = Command::new("docker");
-            c.args(["run", "--rm", "-i", &image]);
+            c.args(["run", "--rm", "-i"]);
+            if let Ok(name) = std::env::var(CONTAINER_ENV)
+                && !name.is_empty()
+            {
+                c.args(["--name", &name]);
+            }
+            c.arg(&image);
             c
         }
     };

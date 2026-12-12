@@ -4,6 +4,18 @@
 
 use ed25519_dalek::{Signature, VerifyingKey};
 
+/// Largest difference, in seconds, between the signed timestamp of a request and this host's
+/// clock, in either direction (CamCraftLabs#378: "a few minutes").
+pub const MAX_SKEW: u64 = 5 * 60;
+
+/// True when `timestamp` (Unix seconds) is within `MAX_SKEW` of `now`. Text that is not a plain
+/// number is not fresh. Check the signature first: an unsigned timestamp proves nothing.
+pub(crate) fn fresh(timestamp: &str, now: u64) -> bool {
+    timestamp
+        .parse::<u64>()
+        .is_ok_and(|t| t.abs_diff(now) <= MAX_SKEW)
+}
+
 fn hex(s: &str) -> Result<Vec<u8>, String> {
     if !s.len().is_multiple_of(2) || !s.is_ascii() {
         return Err("hex text must have an even length and be ASCII".into());

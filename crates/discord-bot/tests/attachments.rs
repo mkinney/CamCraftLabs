@@ -12,9 +12,10 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use common::{Answer, Fake, hex, post};
+use common::{Answer, Fake, hex, part_check, post, unix_now};
 use discord_bot::https::{HttpsFetch, HttpsFollowup};
-use discord_bot::jobs::{Jobs, Queue};
+use discord_bot::jobs::{Jobs, MAX_WAIT, Queue};
+use discord_bot::part_check::LIMIT;
 use discord_bot::{App, Fetch, PublicKey, server};
 use ed25519_dalek::{Signer, SigningKey};
 use serde_json::{Value, json};
@@ -114,6 +115,8 @@ fn attachments_are_gone_after_the_answer() {
             "http://{}/api/v10",
             discord.host()
         ))),
+        part_check: part_check(LIMIT),
+        max_wait: MAX_WAIT,
     };
     let app = Arc::new(
         App::load(&root, key, Box::new(fetch))
@@ -126,14 +129,10 @@ fn attachments_are_gone_after_the_answer() {
         let (a, s) = (app.clone(), srv.clone());
         std::thread::spawn(move || server::serve(&a, &s))
     };
-    let ts = "1700000000";
     let ask = |b: &str| {
-        post(
-            port,
-            &hex(&sk.sign(format!("{ts}{b}").as_bytes()).to_bytes()),
-            ts,
-            b,
-        )
+        let ts = unix_now();
+        let sig = hex(&sk.sign(format!("{ts}{b}").as_bytes()).to_bytes());
+        post(port, &sig, &ts, b)
     };
 
     // /nclint answers at once.

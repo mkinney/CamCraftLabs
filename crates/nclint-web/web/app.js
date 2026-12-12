@@ -2,6 +2,7 @@
 // browser and given to the WebAssembly module; nothing is sent anywhere. Text from the program
 // and the rules is put in the page with textContent only, never as HTML.
 
+import { tooLarge } from "./files.js";
 import { load } from "./glue.js";
 
 const $ = (id) => document.getElementById(id);
@@ -83,6 +84,13 @@ async function start() {
 
 async function useFile(file) {
   if (!file) return;
+  const refused = tooLarge(file);
+  if (refused) {
+    // Findings of the program before must not stand under this message.
+    $("findings").replaceChildren();
+    $("status").textContent = refused;
+    return;
+  }
   $("program").value = await file.text();
   run();
 }
