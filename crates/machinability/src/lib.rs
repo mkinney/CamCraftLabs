@@ -10,6 +10,7 @@ pub mod apply;
 pub mod brep;
 pub mod bvh;
 pub mod card;
+pub mod chamfers;
 pub mod closeup;
 pub mod coolant;
 pub mod corners;

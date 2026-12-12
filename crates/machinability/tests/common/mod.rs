@@ -180,3 +180,33 @@ pub fn check_brep(name: &str, b: &machinability::brep::Brep, want: &Value) -> Ve
     }
     fails
 }
+
+/// Each point, normal and axis of the part through `f` (a rotation or a mirror); a mirror also
+/// turns the triangles, so that their normals still point out.
+pub fn transform(
+    b: &machinability::brep::Brep,
+    f: impl Fn(machinability::geom::V) -> machinability::geom::V,
+    mirror: bool,
+) -> machinability::brep::Brep {
+    let mut out = b.clone();
+    let o = f([0.0; 3]);
+    let dir = |v: machinability::geom::V| {
+        let p = f(v);
+        [p[0] - o[0], p[1] - o[1], p[2] - o[2]]
+    };
+    for face in &mut out.faces {
+        face.vertices = face.vertices.iter().map(|v| f(*v)).collect();
+        face.normal = dir(face.normal);
+        face.origin = face.origin.map(&f);
+        face.axis = face.axis.map(dir);
+        if mirror {
+            for t in &mut face.triangles {
+                t.swap(1, 2);
+            }
+        }
+    }
+    for e in &mut out.edges {
+        (e.a, e.b, e.mid) = (f(e.a), f(e.b), f(e.mid));
+    }
+    out
+}

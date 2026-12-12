@@ -149,7 +149,7 @@ fn a_rounded_corner_reports_its_top_edge_rounds_in_either_order() {
             got,
             vec![(
                 vec![2, 3, 4],
-                "Outside edge round or chamfer: R3.17 mm (1/8 in) round on an edge, 20.0 mm long, from the top"
+                "Outside edge round: R3.17 mm (1/8 in) round on an edge, 20.0 mm long, from the top"
             )]
         );
     }

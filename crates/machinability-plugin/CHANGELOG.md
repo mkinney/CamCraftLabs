@@ -6,6 +6,8 @@ publishes as the release notes.
 
 ## [Unreleased]
 
+- Chamfers are their own check, MACH-EDGE-CHAMFER, apart from edge rounds (MACH-EDGE-ROUND). A chamfer that a stock chamfer tool cuts (60, 82, 90, 100 or 120 degrees included; a 45 degree chamfer is a 90 degree tool) is no longer a finding: the panel names the tool under the score, for example "MACH-EDGE-CHAMFER: 90 deg chamfer mill from the top, 1 pass per edge." A chamfer at any other angle is a costly finding with its own fixes.
+
 ## [0.2.2] - 2026-12-11
 
 Published in place of 0.2.1, whose release run stopped before it published anything. It has everything in 0.2.1 and the following.

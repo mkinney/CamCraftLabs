@@ -8,8 +8,8 @@ use crate::near::{self, Envelope};
 use crate::rules::{Hit, Rules, rules};
 use crate::settings::{Settings, label, setups_text};
 use crate::{
-    angles, coolant, corners, edges, finish, freeform, holes, material, sheet, small, stock,
-    summary, threads, tubes, walls, waste, workhold,
+    angles, chamfers, coolant, corners, edges, finish, freeform, holes, material, sheet, small,
+    stock, summary, threads, tubes, walls, waste, workhold,
 };
 use findings::{Report, Severity};
 use serde::Serialize;
@@ -67,6 +67,9 @@ pub struct Analysis {
     /// The machine's coolant of the settings (CamCraftLabs#290).
     pub coolant: coolant::Coolant,
     pub deductions: Vec<Deduction>,
+    /// The tools the part needs that are no finding: a stock chamfer tool for each chamfer at its
+    /// angle (MACH-EDGE-CHAMFER, CamCraftLabs#425).
+    pub tools: Vec<chamfers::ToolLine>,
     /// The problems and the number of their places, for example "1 problem in 72 places", or
     /// "no findings" (CamCraftLabs#263).
     pub problems: String,
@@ -128,15 +131,16 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     let travel_failed = size_hits.iter().any(|h| h.finding.rule_id == "MACH-TRAVEL");
     hits.extend(size_hits);
     hits.extend(near::check(&rules, brep, s, travel_failed));
-    let (edge_hits, chamfer_faces) = edges::check(&rules, brep, &acc, &set, s);
-    hits.extend(edge_hits);
-    // A chamfer at an odd angle is MACH-EDGE-ROUND's (a chamfer tool or 3D passes), not also
-    // MACH-ODD-ANGLE's (a tilted face).
+    hits.extend(edges::check(&rules, brep, &acc, &set, s));
+    let cham = chamfers::check(&rules, brep, &acc, &set, s);
+    hits.extend(cham.hits);
+    // A chamfer is MACH-EDGE-CHAMFER's (a stock chamfer tool, or a tilt or 3D passes at an odd
+    // angle), not also MACH-ODD-ANGLE's (a tilted face).
     // A sloped flat face stays MACH-ODD-ANGLE's (tilt it, or finish it in 3D); its finding gets
     // the 3D estimate of MACH-FREEFORM-FINISH, which does not report it again (CamCraftLabs#335).
     for mut h in angles::check(&rules, brep)
         .into_iter()
-        .filter(|h| !edges::only_chamfers(&h.faces, &chamfer_faces))
+        .filter(|h| !chamfers::only_chamfers(&h.faces, &cham.faces))
     {
         let note = freeform::odd_angle_note(brep, &acc, &set, s, &h.faces);
         h.finding.why.text.push_str(&note);
@@ -252,6 +256,7 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
         material_factor: factor,
         coolant: s.coolant,
         deductions,
+        tools: cham.tools,
         problems,
         report: Report::new(found),
         marks,

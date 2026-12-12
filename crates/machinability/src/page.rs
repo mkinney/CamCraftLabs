@@ -96,6 +96,14 @@ pub fn html(brep: &Brep, a: &Analysis) -> String {
         a.bbox_size[1],
         a.bbox_size[2]
     );
+    // The tools that are no finding (CamCraftLabs#425): a stock chamfer tool for each chamfer.
+    if !a.tools.is_empty() {
+        s.push_str("<p>Tools, no finding:</p><ul class=\"tools\">\n");
+        for t in &a.tools {
+            let _ = writeln!(s, "<li>{}: {}</li>", esc(&t.rule_id), esc(&t.text));
+        }
+        s.push_str("</ul>\n");
+    }
     // The score table (CamCraftLabs#282): each title links to the card of the rule's first
     // problem below (its id is `f` and the card number).
     s.push_str(&table::html(&a.deductions, |rule| {

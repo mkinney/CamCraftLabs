@@ -177,7 +177,11 @@ pub fn text(a: &Analysis, o: Options) -> String {
         a.score,
         a.verdict
     );
-    let _ = writeln!(s, "{}\n", facts(a));
+    let _ = writeln!(s, "{}", facts(a));
+    for t in &a.tools {
+        labelled(&mut s, "Tool:", &format!("{}: {}", t.rule_id, t.text));
+    }
+    s.push('\n');
     let t = table::text(&a.deductions, p);
     if !t.is_empty() {
         let _ = writeln!(s, "{t}");
@@ -287,6 +291,13 @@ pub fn markdown(a: &Analysis, o: Options) -> String {
         a.verdict,
         md(&facts(a))
     );
+    // The tools that are no finding (CamCraftLabs#425).
+    for t in &a.tools {
+        let _ = writeln!(s, "- Tool: {}: {}", md(&t.rule_id), md(&t.text));
+    }
+    if !a.tools.is_empty() {
+        s.push('\n');
+    }
     let t = table::markdown(&a.deductions);
     if !t.is_empty() {
         let _ = writeln!(s, "{t}");
