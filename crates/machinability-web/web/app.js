@@ -8,6 +8,7 @@ import { cleanItem } from "./clean.js";
 import { drawEnvelope } from "./envelope.js";
 import { showFileName } from "./file-name.js";
 import { notChecked } from "./files.js";
+import { intentNote, pageSettings, readIntent } from "./intent.js";
 import { load } from "./glue.js";
 import { directionsValue } from "./directions.js";
 import { createFindings } from "./findings.js";
@@ -271,6 +272,39 @@ function drop(message) {
   $("status").textContent = message;
 }
 
+// The machining intent a dropped design keeps (CamCraftLabs#396, intent.js) goes into the settings,
+// and the status says so after the plugin pointer. A design without one leaves the settings as
+// they were and the pointer alone. A material or finish this page does not list stays as it was.
+async function takeIntent(file, pointer, mine) {
+  const r = await readIntent(new Uint8Array(await file.arrayBuffer()));
+  if (mine !== picks) return; // a newer file came while this one was read
+  if (!r.intent) {
+    if (r.error) $("status").textContent = `${pointer} Its machining intent does not read (${r.error}); the settings are as they were.`;
+    return;
+  }
+  const s = pageSettings(r.intent);
+  $("directions").value = s.directions;
+  showRotary();
+  $("rotary").value = s.rotary;
+  $("reclamp").checked = s.reclamp;
+  $("material-find").value = "";
+  $("material-find").dispatchEvent(new Event("input"));
+  const kept = [];
+  for (const [id, value] of [["material", s.material], ["finish", s.finish]]) {
+    const before = $(id).value;
+    $(id).value = value;
+    if ($(id).value !== value) {
+      $(id).value = before;
+      kept.push(`this page has no ${id} "${value}", so it stays as it was`);
+    }
+  }
+  $("radius").value = s.radius;
+  $("stock").value = s.stock;
+  const name = $("material").value === s.material ? $("material").selectedOptions[0].textContent.replace(/ \(default\)$/, "") : s.material;
+  const note = kept.length ? ` (${kept.join("; ")})` : "";
+  $("status").textContent = `${pointer} ${intentNote(r.intent, name)}${note}`;
+}
+
 // A new file replaces the last one and is checked at once. Any other file gets a message
 // (files.js): a SolidCraft design the pointer to the plugin, anything else which files to use.
 let picks = 0;
@@ -281,6 +315,7 @@ async function useFile(file, how) {
     // A file that is not checked clears the last result; "not a file" leaves it.
     if (file) drop(message.text);
     else $("status").textContent = message.text;
+    if (message.design) await takeIntent(file, message.text, mine);
     return;
   }
   const bytes = new Uint8Array(await file.arrayBuffer());

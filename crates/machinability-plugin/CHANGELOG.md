@@ -7,6 +7,7 @@ publishes as the release notes.
 ## [Unreleased]
 
 - New: a pass/fail requirement kept in the design, for example `score>=70 setups<=2 no "cannot be made"`. Give it in the rating dialog's **Pass/fail requirement** field (empty keeps it, `none` removes it). Each rating then starts the panel's score row with **Passed**, **Failed** or **Needs review** and says which terms decided it; the reply of `rate` has it in `requirement`.
+- New: the machining intent kept in the design: material, machine (3-axis, 3+2 or 4-axis), required finish (Ra), smallest tool diameter and, optionally, the stock. **Edit intent** at the top of the panel (**Intent** in the Inspect tab) opens it; **OK** keeps it in the design and rates the design with it, as one undo step. Every rating and fix of that design then uses it, on any computer, instead of your own settings for those five, and the panel says which it used ("Intent of the design: …" or "No intent in the design: rated with the plugin settings"); the reply has it in `intent`. The machinability web page fills its settings from the intent of a dropped `.sc`.
 - The update asks for your approval again: the plugin now keeps data in the design (`storage@0.1`) and uses two more SolidCraft commands, `storage.get` and `storage.set`.
 
 ## [0.2.1] - 2026-12-11

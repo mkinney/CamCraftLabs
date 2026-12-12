@@ -19,6 +19,7 @@ pub mod faces;
 pub mod failure;
 pub mod fix;
 pub mod fixmore;
+pub mod intent;
 pub mod list;
 pub mod listen;
 pub mod manifest;
@@ -134,6 +135,8 @@ pub fn rate_within(
     // The verdict against the design's pass/fail requirement (CamCraftLabs#398): none until
     // `requirement::add` gives the design's line.
     reply[requirement::KEY] = Value::Null;
+    // Where the settings came from (CamCraftLabs#396): `intent::add` says, design or settings.
+    reply[intent::KEY] = Value::Null;
     reply["faces_named"] = matched.iter().filter(|m| m.is_some()).count().into();
     reply["faces"] = brep.faces.len().into();
     // The hole and radius fixes of each finding (CamCraftLabs#312), so a caller sees what

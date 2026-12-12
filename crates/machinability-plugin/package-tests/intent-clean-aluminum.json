@@ -1,0 +1,10 @@
+{
+  "entry": "intent",
+  "description": "CamCraftLabs#396, the first of two intents for the same part: aluminum 6061, part flipped to six sides, the standard finish, a 2 mm tool. Kept in the design and rated with it: no finding, score 100.",
+  "design": "clean.sc",
+  "params": {"material": "aluminum-6061", "machine": "6", "finish": "3.2", "tool_diameter": 2},
+  "expect": {
+    "reply": {"result": {"score": 100, "verdict": "easy", "material": "aluminum-6061", "rules": {}, "finding_count": 0,
+      "intent": {"source": "design", "material": "aluminum-6061", "machine": "6", "finish_ra": 3.2, "tool_diameter": 2, "stock": null}}}
+  }
+}

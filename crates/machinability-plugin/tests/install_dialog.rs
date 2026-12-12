@@ -148,7 +148,8 @@ fn the_panel_buttons_read_as_their_entries() {
         assert_eq!(entry_text(entry).map(|(t, _)| t), Some(*label), "{entry}");
     }
     let top: Vec<&str> = TOP_BUTTONS.iter().map(|(e, _)| *e).collect();
-    assert_eq!(top, ["rate", "fix-all", "settings"]);
+    // CamCraftLabs#396: **Edit intent** opens the design's machining intent.
+    assert_eq!(top, ["rate", "fix-all", "settings", "intent-edit"]);
     assert_eq!(TOP_BUTTONS[0].1, "Rate again");
     // CamCraftLabs#312: one button per hole or radius action, `fix-<id>`, named as the action.
     assert_eq!(HOLE_BUTTONS.len(), Action::ALL.len());
@@ -202,7 +203,8 @@ fn the_ribbon_buttons_are_in_a_tab_solidcraft_knows() {
         [
             ("rate".to_string(), "Rate".to_string()),
             ("fix".to_string(), "Fix corners".to_string()),
-            ("fix-finding".to_string(), "Fix finding".to_string())
+            ("fix-finding".to_string(), "Fix finding".to_string()),
+            ("intent-edit".to_string(), "Intent".to_string())
         ]
     );
     assert_eq!(entry_text("rate").map(|(t, _)| t), Some("Rate this design"));
@@ -235,7 +237,8 @@ fn no_button_shows_an_entry_id() {
         assert!(!label.contains('-') && label.len() <= 80, "{label}");
         buttons.push(label.to_string());
     }
-    assert_eq!(buttons, ["Rate", "Fix corners", "Fix finding"]);
+    // `intent` has `model_group: false`: its dialog alone would open empty (CamCraftLabs#396).
+    assert_eq!(buttons, ["Rate", "Fix corners", "Fix finding", "Intent"]);
     // The Plugins menu row and the dialog keep the entry's full name.
     assert_eq!(
         entry_text("fix-finding").map(|(t, _)| t),

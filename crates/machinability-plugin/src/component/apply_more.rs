@@ -93,8 +93,9 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
     let saved = stored("settings")
         .map_err(unchanged)?
         .unwrap_or_else(|| json!({}));
-    let s = options::settings(&options::merged(&saved, params))
-        .map_err(|e| unchanged(invalid("params", e)))?;
+    // The design's machining intent wins (CamCraftLabs#396), as in a rating.
+    let (s, source) =
+        super::intent::settings(&options::merged(&saved, params)).map_err(unchanged)?;
     let bodies = bodies().map_err(unchanged)?;
     if bodies.len() != 1 {
         return Err(unchanged(PluginError::Unsupported(format!(
@@ -154,6 +155,7 @@ pub(super) fn fix_more(params: &Value, from: Option<Action>) -> Result<Value, Fi
     // As the corner fix (apply.rs): the requirement's verdict, best effort.
     let requirement = super::requirement::current().unwrap_or_default();
     crate::requirement::add(&mut rated, requirement.as_deref());
+    crate::intent::add(&mut rated, &source);
     let status = fixmore::status(&edit, &outcome);
     let now = token()?;
     let saved = crate::list::Saved {

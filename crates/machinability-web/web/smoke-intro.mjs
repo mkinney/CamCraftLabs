@@ -1,5 +1,6 @@
 // Headless-browser checks of the top of the page (CamCraftLabs#330), run by smoke.mjs: a dropped
-// SolidCraft design gets the one-sentence pointer to the plugin (not an error) and fetches nothing;
+// SolidCraft design gets the one-sentence pointer to the plugin (not an error) and fetches nothing,
+// and one that keeps a machining intent puts it in the settings (CamCraftLabs#396);
 // the file chooser takes .step and .stp only; the intro, the drop box and its "More" fit at
 // 1366 x 768 and at a phone width without sideways scrolling or overlap. Original code on the
 // DevTools protocol.
@@ -9,6 +10,8 @@
 import assert from "node:assert/strict";
 import { sleep } from "./chrome.mjs";
 import { pluginPointer } from "./files.js";
+import { DATA_PATH } from "./intent.js";
+import { makeZip } from "./zip-make.mjs";
 
 // The blocks of the top of the page, in page order: each is measured, none may overlap the next.
 const BLOCKS = ["header.top", "p.lead", "p.examples", "p.privacy", "#drop label", "#file", "#drop-hint", "#sc-more"];
@@ -60,6 +63,7 @@ export async function checkIntro({ api, evaluate, dropInPage, shown }) {
     assert.equal(r.status, pluginPointer(name), `${name}: the pointer to the plugin`);
     assert.deepEqual([r.rules, r.scoreShown, r.again], [[], false, false], `${name}: the old result is cleared`);
   }
+  const intent = await checkIntent({ evaluate, dropInPage });
   const fetched = await evaluate(`performance.getEntriesByType("resource").map((e) => e.name).filter((n) => /machinability_sc|design\\.js/.test(n))`);
   assert.deepEqual(fetched, [], "a design fetches no design reader");
   assert.equal(await evaluate(`document.getElementById("file").getAttribute("accept")`), ".step,.stp");
@@ -88,5 +92,50 @@ export async function checkIntro({ api, evaluate, dropInPage, shown }) {
   }
   await api.send("Emulation.clearDeviceMetricsOverride");
   await sleep(200);
-  return `design drops (.sc on the page, .solidcraft on the box): the plugin pointer, nothing fetched; accept .step,.stp; ${out.join("; ")}`;
+  return `design drops (.sc on the page, .solidcraft on the box): the plugin pointer, nothing fetched; ${intent}; accept .step,.stp; ${out.join("; ")}`;
+}
+
+// The settings controls of the page, as an intent sets them (intent.js pageSettings).
+const SETTINGS = `(() => {
+  const v = (id) => document.getElementById(id);
+  return { directions: v("directions").value, rotary: v("rotary").value, reclamp: v("reclamp").checked,
+    rotaryShown: !v("rotary-settings").hidden, material: v("material").value, finish: v("finish").value,
+    radius: v("radius").value, stock: v("stock").value };
+})()`;
+
+// Puts the settings back as `s` (SETTINGS), so the checks after this one run with the defaults.
+const restore = (s) => `(() => {
+  const s = ${JSON.stringify(s)}, v = (id) => document.getElementById(id);
+  for (const k of ["directions", "rotary", "material", "finish", "radius", "stock"]) v(k).value = s[k];
+  v("reclamp").checked = s.reclamp;
+  v("directions").dispatchEvent(new Event("change"));
+})()`;
+
+// CamCraftLabs#396: a design that keeps a machining intent, dropped on the page. The pointer stays
+// first, its intent goes into the settings, and the status says so. Returns one line for the
+// report.
+async function checkIntent({ evaluate, dropInPage }) {
+  const before = await evaluate(SETTINGS);
+  const kept = { material: "titanium-6al4v", machine: "4axis-b-reclamp", finish_ra: 0.8, tool_diameter: 12, stock: [90, 50, 25] };
+  const zip = makeZip([
+    { name: "container.json", data: '{"format":"solidcraft-container/1"}', deflate: true },
+    { name: DATA_PATH, data: JSON.stringify({ intent: kept }), deflate: true },
+  ]);
+  await evaluate(`(${dropInPage})("body", "bracket.sc", ${JSON.stringify(Buffer.from(zip).toString("base64"))})`);
+  const pointer = pluginPointer("bracket.sc");
+  let status = "";
+  for (const deadline = Date.now() + 10_000; Date.now() < deadline && !status.includes("machining intent"); await sleep(100)) {
+    status = await evaluate(`document.getElementById("status").textContent`);
+  }
+  assert.ok(status.startsWith(`${pointer} Its machining intent is now in the settings below: Titanium`), `the intent of a dropped design: ${status}`);
+  assert.ok(status.endsWith("Drop its STEP export to check it with them."), status);
+  const after = await evaluate(SETTINGS);
+  assert.deepEqual(
+    after,
+    { directions: "4axis", rotary: "b", reclamp: true, rotaryShown: true, material: "titanium-6al4v", finish: "0.8", radius: "6", stock: "90, 50, 25" },
+    "the page's settings are the design's intent",
+  );
+  await evaluate(restore(before));
+  assert.deepEqual(await evaluate(SETTINGS), before, "the settings are back for the next checks");
+  return "a design with a machining intent fills the settings (4-axis B re-clamped, titanium, Ra 0.8, R6, stock)";
 }

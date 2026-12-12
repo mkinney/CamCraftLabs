@@ -3,7 +3,8 @@
 //! `fix`, `fix-row`, `fix-like`, `fix-all` (CamCraftLabs#264, #309), `fix-finding` and
 //! `fix-<action>` (CamCraftLabs#312), and the panel's declarations; wasm only, all it calls is
 //! tested natively. In `component/`: the panel (`panel.rs`), the fixes (`apply.rs`,
-//! `apply_more.rs`), list and log clicks (`clicks.rs`), the requirement (`requirement.rs`, #398).
+//! `apply_more.rs`), list and log clicks (`clicks.rs`), the requirement (`requirement.rs`, #398),
+//! the machining intent (`intent.rs`, #396: `intent`, `intent-edit`), memory (`limits.rs`).
 //! Provenance: our own code against SolidCraft's WIT (Apache-2.0), v0.60.2.
 
 wit_bindgen::generate!({ path: "wit", world: "machinability", generate_all });
@@ -160,23 +161,6 @@ fn step_text(bytes: Vec<u8>) -> String {
     }
 }
 
-/// Memory this run grew to, for the limits in the guide. (Fuel is SolidCraft's to report: its
-/// `craft:host/limits` is not linked for a panel plugin in 0.60.2.)
-fn usage() -> Value {
-    let pages = core::arch::wasm32::memory_size(0) as u64;
-    json!({"memory_bytes": pages * 65536, "memory_limit_bytes": crate::manifest::MEMORY_MIB << 20})
-}
-
-/// The memory this run may still take: the manifest's limit less what it has grown to.
-fn memory() -> crate::Memory {
-    let used = core::arch::wasm32::memory_size(0) * 65536;
-    let limit = (crate::manifest::MEMORY_MIB as usize) << 20;
-    crate::Memory {
-        free: limit.saturating_sub(used),
-        limit,
-    }
-}
-
 fn to_failure(e: &PluginError) -> Failure {
     match e {
         PluginError::PermissionDenied(r) => Failure::PermissionDenied(r.clone()),
@@ -230,7 +214,8 @@ fn rate(params: &Value) -> Result<Value, PluginError> {
     } else {
         options::dialog_values(params)
     };
-    let s = options::settings(&values).map_err(|e| invalid("params", e))?;
+    // The design's machining intent wins over the settings (CamCraftLabs#396).
+    let (s, source) = intent::settings(&values)?;
     let requirement = requirement::for_rating(params)?; // CamCraftLabs#398, kept in the design
     if let Some(save) = options::settings_to_save(params) {
         user_storage::set("settings", &save.to_string())?;
@@ -263,6 +248,7 @@ fn rate(params: &Value) -> Result<Value, PluginError> {
     let mut rated = crate::rate_within(&text, &s, &bodies, &model_faces, Some(memory()))
         .map_err(PluginError::Unsupported)?;
     crate::requirement::add(&mut rated, requirement.as_deref());
+    crate::intent::add(&mut rated, &source);
     drop(text);
     let now = token()?;
     let saved = Saved {
@@ -335,7 +321,7 @@ fn shown(token: &Value) -> Result<(), PluginError> {
 
 /// The entries the run log records: the ones that rate or change the design.
 fn logged(entry: &str) -> bool {
-    entry == "rate" || entry.starts_with("fix")
+    entry == "rate" || entry == crate::intent::ENTRY || entry.starts_with("fix")
 }
 
 impl exports::craft::plugin::entry::Guest for Plugin {
@@ -348,6 +334,8 @@ impl exports::craft::plugin::entry::Guest for Plugin {
             "show-all" => clicks::show_all().map_err(FixFailed::from),
             "log-save" => clicks::log_save().map_err(FixFailed::from),
             "settings" => settings().map_err(FixFailed::from),
+            "intent" => intent::set(&p).map_err(FixFailed::from),
+            "intent-edit" => intent::edit().map_err(FixFailed::from),
             "changed" => changed(&p).map_err(FixFailed::from),
             "fix" => fix(&p, FixFrom::Params),
             "fix-row" => fix(&p, FixFrom::Row { like: false }),
@@ -391,8 +379,11 @@ impl exports::craft::plugin::entry::Guest for Plugin {
 mod apply;
 mod apply_more;
 mod clicks;
+mod intent;
+mod limits;
 mod panel;
 mod requirement;
 use apply::{FixFailed, FixFrom, fix};
+use limits::{memory, usage};
 
 export!(Plugin);

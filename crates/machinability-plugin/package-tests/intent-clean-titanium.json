@@ -1,0 +1,11 @@
+{
+  "entry": "intent",
+  "description": "CamCraftLabs#396, the second intent for the same part as intent-clean-aluminum: titanium Ti-6Al-4V, top only, Ra 0.8, a 12 mm tool. The same design now rates hard, with the finish, material and small-radius findings the intent brings.",
+  "design": "clean.sc",
+  "params": {"material": "titanium-6al4v", "machine": "3axis", "finish": "0.8", "tool_diameter": 12},
+  "expect": {
+    "reply": {"result": {"verdict": "hard", "material": "titanium-6al4v", "finding_count": 3,
+      "rules": {"MACH-FINISH": 1, "MACH-MATERIAL": 1, "MACH-SMALL-RADIUS": 1},
+      "intent": {"source": "design", "material": "titanium-6al4v", "machine": "3axis", "finish_ra": 0.8, "tool_diameter": 12, "stock": null}}}
+  }
+}

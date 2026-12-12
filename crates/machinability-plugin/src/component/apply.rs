@@ -79,6 +79,8 @@ impl From<PluginError> for FixFailed {
 /// Everything a fix decides before it changes the design.
 struct Prepared {
     s: machinability::Settings,
+    /// Where the settings came from: the design's intent or the plugin settings (#396).
+    source: crate::intent::Source,
     bodies: Vec<String>,
     plan: crate::fix::Plan,
 }
@@ -92,8 +94,8 @@ enum Ready {
 
 fn prepare(params: &Value, from: &FixFrom) -> Result<Ready, PluginError> {
     let saved = stored("settings")?.unwrap_or_else(|| json!({}));
-    let s =
-        options::settings(&options::merged(&saved, params)).map_err(|e| invalid("params", e))?;
+    // The design's machining intent wins (CamCraftLabs#396): its tool sets the fix's radius.
+    let (s, source) = super::intent::settings(&options::merged(&saved, params))?;
     let pick = match from {
         FixFrom::Params => crate::fix::pick(params).map_err(|e| invalid("finding", e))?,
         FixFrom::Row { like } => match clicked(params, *like)? {
@@ -145,7 +147,12 @@ fn prepare(params: &Value, from: &FixFrom) -> Result<Ready, PluginError> {
         let (reply, status) = crate::fix::refusal(&plan, &blocked, None);
         return Ok(Ready::Refused(refuse(reply, &status)?));
     }
-    Ok(Ready::Apply(Box::new(Prepared { s, bodies, plan })))
+    Ok(Ready::Apply(Box::new(Prepared {
+        s,
+        source,
+        bodies,
+        plan,
+    })))
 }
 
 /// Apply fix (CamCraftLabs#264): rounds the chosen sharp inside corners with SolidCraft's own
@@ -157,7 +164,12 @@ pub(super) fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
         err,
         changed: false,
     };
-    let Prepared { s, bodies, plan } = match prepare(params, &from).map_err(unchanged)? {
+    let Prepared {
+        s,
+        source,
+        bodies,
+        plan,
+    } = match prepare(params, &from).map_err(unchanged)? {
         Ready::Apply(p) => *p,
         Ready::Refused(reply) => return Ok(reply),
     };
@@ -185,6 +197,7 @@ pub(super) fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
     // effort: the fix is made, and a failed read must not take it back.
     let requirement = super::requirement::current().unwrap_or_default();
     crate::requirement::add(&mut rated, requirement.as_deref());
+    crate::intent::add(&mut rated, &source);
     let text = crate::fix::status(&outcome);
     let now = token()?;
     let saved = crate::list::Saved {
