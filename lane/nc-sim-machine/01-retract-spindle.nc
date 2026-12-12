@@ -5,7 +5,7 @@
 (WATCH - Z must go UP on the first line. If it goes down, feed hold and stop)
 (RECORD - accepted or alarm text, the tool change prompt text, cycle time)
 (SOURCE - T31 and 9500 rpm: support/testpart/part.toml, first real run CamCraftLabs#107)
-(SOURCE - rpm limits: machines/tormach-770mx.toml, 250 to 10000 rpm from the operator manuals)
+(SOURCE - rpm limits: machines/tormach-770mx.toml, 175 to 10000 rpm from the MF operator manual)
 G20 G17 G90 G94 G40 G49 G80 G54
 G53 G0 Z0
 T31 M6

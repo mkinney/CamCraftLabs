@@ -21,8 +21,8 @@ const RUNS_DIR: &str = "data/machine-runs/";
 /// Every motion value whose `source` names a run record (`data/machine-runs/…`). Each
 /// one must be a calibration value, and each named record must exist under `root`, sit
 /// directly in `records` (the machine's own runs folder, so a value is never fitted to
-/// another machine's run), be a real run (not a sample) and have a recorded cycle time.
-/// Anything else is an error.
+/// another machine's run), be a real run (not a sample) and have a recorded cycle time
+/// taken with both overrides at 100 percent. Anything else is an error.
 pub fn cited_runs(root: &Path, records: &Path, machine: &Machine) -> Result<Vec<Citation>, String> {
     let mut out = Vec::new();
     for (name, p) in machine.motion.named() {
@@ -63,6 +63,9 @@ pub fn cited_runs(root: &Path, records: &Path, machine: &Machine) -> Result<Vec<
             }
             if run.cycle_time_s.is_none() {
                 return bad("which has no recorded cycle time");
+            }
+            if let Some(why) = run.time_not_comparable() {
+                return bad(&format!("which cannot calibrate a value: {why}"));
             }
             out.push(Citation {
                 param: param.clone(),
