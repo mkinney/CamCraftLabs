@@ -1,0 +1,112 @@
+# Spec for the generated rule file rules/generated/fanuc-0i-ma.toml (CamCraftLabs#446).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "fanuc-0i-ma"
+title = "FANUC Series 0i-MA (machining centre) (generated from ncfacts)"
+
+[docs]
+"BEIJING-FANUC 0i-MA Operator's Manual (Chinese edition) B-63514C/01" = "B-63514C/01"
+
+# Group 00 (the non-modal, one-shot codes) is left out: its codes are not modal and
+# two of them in a block is not what the group table refuses. Group 03 has no claim
+# in this data.
+[[rule]]
+id = "FANUC-0I-MA-01"
+predicate = "in_modal_group"
+groups = ["01", "02", "04", "05", "06", "09", "10", "11", "12", "13", "14", "15", "16", "17", "22"]
+page = 64
+impact = "will_fail"
+why = "Two G codes of one modal group in a block contradict each other (for example G00 and G01, or G96 and G97). The control alarms or keeps only one, so the program may run in a mode you did not mean."
+suggest = [
+  { fix = "Keep only the G code you mean in this block.", trade_off = "The other mode must be set in another block if you need it." },
+]
+clean = "G17 G54 G94\nG00 X0. Y0.\nG01 X10. F500.\n"
+fault = "G00 G01 X10. F500.\n"
+
+# The claim says R takes priority and I J K are ignored: the arc may be a different
+# one than the programmer meant, and the control does not stop.
+[[rule]]
+id = "FANUC-0I-MA-02"
+predicate = "claims"
+page = 76
+claims = [
+  { subject = "G02", predicate = "conflicts_with", object = "R and I J K simultaneously", page = 76 },
+]
+check = { kind = "words_together", triggers = ["G02"], when = "motion", first = ["R"], second = ["I", "J", "K"] }
+severity = "warning"
+why = "An arc is given by its radius R or by its centre I J K, not both. With both in one block the claim says R takes priority and I J K are ignored, so the arc can run at a different size or centre than you meant."
+suggest = [
+  { fix = "Keep I J K and remove R, or keep R and remove I J K.", trade_off = "I J K are exact for any arc; R is easier to read but its sign picks the short or the long arc." },
+]
+clean = "G02 X0. Y5. I5. J0. F500.\n"
+fault = "G02 X0. Y5. R5. I5. J0. F500.\n"
+
+# The claims say the cycle is cancelled when a group 01 code shares its block: the
+# program runs on without the cycle, so the rule is a warning. G60 is left out of
+# the G73 claim because it conflicts only with one parameter setting.
+[[rule]]
+id = "FANUC-0I-MA-03"
+predicate = "claims"
+page = 173
+claims = [
+  { subject = "G73", predicate = "conflicts_with", object = "group 01 G-codes in same block", page = 173 },
+  { subject = "G84", qualifier = "rigid tapping", predicate = "conflicts_with", object = "group 01 G-codes G00 to G03", page = 212 },
+  { subject = "G89", predicate = "conflicts_with", object = "G00 to G03", page = 199 },
+  { subject = "G89", predicate = "conflicts_with", object = "group 01 G-codes", page = 199 },
+  { subject = "G00", predicate = "in_modal_group", object = "01", page = 64 },
+  { subject = "G01", predicate = "in_modal_group", object = "01", page = 64 },
+  { subject = "G02", predicate = "in_modal_group", object = "01", page = 64 },
+  { subject = "G03", predicate = "in_modal_group", object = "01", page = 64 },
+]
+check = { kind = "same_group", groups = [["G73", "G00"], ["G73", "G01"], ["G73", "G02"], ["G73", "G03"], ["G84", "G00"], ["G84", "G01"], ["G84", "G02"], ["G84", "G03"], ["G89", "G00"], ["G89", "G01"], ["G89", "G02"], ["G89", "G03"]] }
+severity = "warning"
+why = "The deep hole drilling cycle G73, the rigid tapping cycle G84 and the heavy boring cycle G89 are cancelled when a group 01 code (G00 to G03) is written in their block: the block runs as an ordinary move and the hole or bore is not made as programmed."
+suggest = [
+  { fix = "Put the cycle in a block of its own, without G00, G01, G02 or G03.", trade_off = "One more block per cycle." },
+]
+clean = "G73 X1. Y1. Z-5. R1. Q0.5 F10.\nG89 X2. Y2. Z-3. R1. P100.\n"
+fault = "G73 G00 X1. Y1.\n"
+
+# Inferred: the rows only say the motion codes take F. F is modal, so the rule asks
+# for an F in this or an earlier block.
+[[rule]]
+id = "FANUC-0I-MA-04"
+predicate = "claims"
+page = 91
+claims = [
+  { subject = "G01", predicate = "takes_word", object = "F", page = 91 },
+  { subject = "G02", predicate = "takes_word", object = "F", page = 91 },
+  { subject = "G03", predicate = "takes_word", object = "F", page = 91 },
+]
+check = { kind = "requires_word", triggers = ["G01", "G02", "G03"], when = "motion", any_of = ["F"], scope = "modal" }
+severity = "warning"
+why = "Inferred: the rows only say the motion codes take F. A cutting move with no F in it and no F in an earlier block has no feed rate programmed."
+no_safe_suggestion = "Only the programmer knows the feed the tool and the material need, so no fix can be suggested safely; add the F word."
+clean = "G01 X1. F500.\nG01 X2.\n"
+fault = "G01 X1.\n"
+
+# The claim forbids a second M code in the block of each of these. The check covers
+# the pairs of these seven codes; an M code outside the set (M03, M08) with one of
+# them is also refused by the claim, and the check does not read that.
+[[rule]]
+id = "FANUC-0I-MA-05"
+predicate = "claims"
+page = 150
+claims = [
+  { subject = "M00", predicate = "conflicts_with", object = "other M codes in same block", page = 150 },
+  { subject = "M01", predicate = "conflicts_with", object = "other M codes in same block", page = 150 },
+  { subject = "M02", predicate = "conflicts_with", object = "other M codes in same block", page = 150 },
+  { subject = "M198", predicate = "conflicts_with", object = "other M codes in same block", page = 150 },
+  { subject = "M30", predicate = "conflicts_with", object = "other M codes in same block", page = 150 },
+  { subject = "M98", predicate = "conflicts_with", object = "other M codes in same block", page = 150 },
+  { subject = "M99", predicate = "conflicts_with", object = "other M codes in same block", page = 150 },
+]
+check = { kind = "same_group", groups = [["M00", "M01"], ["M00", "M02"], ["M00", "M30"], ["M00", "M98"], ["M00", "M99"], ["M00", "M198"], ["M01", "M02"], ["M01", "M30"], ["M01", "M98"], ["M01", "M99"], ["M01", "M198"], ["M02", "M30"], ["M02", "M98"], ["M02", "M99"], ["M02", "M198"], ["M30", "M98"], ["M30", "M99"], ["M30", "M198"], ["M98", "M99"], ["M98", "M198"], ["M99", "M198"]] }
+severity = "warning"
+why = "A program stop, the optional stop, the program ends, the subprogram call and return and the external subprogram call are not taken with another M code in one block: one of them is dropped without a message."
+suggest = [
+  { fix = "Give each of these M codes a block of its own.", trade_off = "One more block per code." },
+]
+clean = "M03 S1000\nM08\n"
+fault = "M30 M99\n"

@@ -1,0 +1,226 @@
+# Spec for the generated rule file rules/generated/fanuc-15i-mb.toml (CamCraftLabs#446).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "fanuc-15i-mb"
+title = "FANUC Series 15i-MB / 150i-MB (generated from ncfacts)"
+
+[docs]
+"FANUC Series 15i-MB / 150i-MB Operator's Manual (Programming) B-63784EN/01" = "B-63784EN/01"
+
+# Group 00 (the non-modal, one-shot codes) is left out. G60 is left out of group 01:
+# its claim makes it a group 00 or 01 code with parameter 7616. G16 alone is no
+# group, and the claims with the qualifier system-* do not exist in this data.
+[[rule]]
+id = "FANUC-15I-MB-01"
+predicate = "in_modal_group"
+groups = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "18", "19", "25", "26"]
+page = 60
+impact = "will_fail"
+why = "Two G codes of one modal group in a block contradict each other (for example G00 and G01, or G96 and G97). The control alarms or keeps only one, so the program may run in a mode you did not mean."
+suggest = [
+  { fix = "Keep only the G code you mean in this block.", trade_off = "The other mode must be set in another block if you need it." },
+]
+clean = "G17 G90 G54\nG00 X100. Z50.\nG01 Z20. F500.\n"
+fault = "G00 G01 X10. Z5.\n"
+
+# The claims say the control raises an alarm and stops the tool, so the rule is an
+# error. plane_change = true: repeating the plane that is already active is no
+# change, and the plane at program start (G17) is allowed.
+[[rule]]
+id = "FANUC-15I-MB-02"
+predicate = "claims"
+page = 425
+claims = [
+  { subject = "G41", predicate = "conflicts_with", object = "offset plane switch in offset mode", page = 425 },
+  { subject = "G42", predicate = "conflicts_with", object = "offset plane switch in offset mode", page = 425 },
+  { subject = "cutter-comp", qualifier = "plane-change", predicate = "conflicts_with", object = "offset plane change while offset mode active", page = 428 },
+  { subject = "G17", predicate = "in_modal_group", object = "02", page = 60 },
+  { subject = "G18", predicate = "in_modal_group", object = "02", page = 60 },
+  { subject = "G19", predicate = "in_modal_group", object = "02", page = 60 },
+]
+check = { kind = "forbidden_while", codes = ["G17", "G18", "G19"], state = "cutter_comp", plane_change = true }
+impact = "will_fail"
+why = "The offset plane must not change while cutter compensation is on: the compensation is computed in the plane that was active when it started. The claims say the control raises an alarm and stops the tool."
+suggest = [
+  { fix = "Cancel compensation with G40, change the plane, then switch compensation on again.", trade_off = "Two more blocks and a new lead-in move." },
+]
+clean = "G41 G01 X10. F500.\nG40 G01 X20.\nG18\n"
+fault = "G41 G01 X10. F500.\nG18\n"
+
+# The claim says an alarm occurs, so the rule is an error.
+[[rule]]
+id = "FANUC-15I-MB-03"
+predicate = "claims"
+page = 636
+claims = [
+  { subject = "G31", predicate = "conflicts_with", object = "cutter compensation active", page = 636 },
+]
+check = { kind = "forbidden_while", codes = ["G31"], state = "cutter_comp" }
+impact = "will_fail"
+why = "The skip function G31 must not be commanded while cutter compensation is active: the claims say an alarm occurs unless compensation is cancelled first."
+suggest = [
+  { fix = "Cancel compensation with G40 before the G31 block.", trade_off = "One more block." },
+]
+clean = "G31 Z-5. F500.\n"
+fault = "G41 G01 X10. F500.\nG31 Z-5.\n"
+
+# The claim says do not command the tool offsets while compensation is active, but
+# it does not say what the control does, so the rule is a warning. The claim names
+# G45; its note extends it to G46 to G48, but no claim names those codes, so the
+# check covers G45 only.
+[[rule]]
+id = "FANUC-15I-MB-04"
+predicate = "claims"
+page = 421
+claims = [
+  { subject = "G45", predicate = "conflicts_with", object = "G41 or G42 (cutter compensation)", page = 421 },
+]
+check = { kind = "forbidden_while", codes = ["G45"], state = "cutter_comp" }
+severity = "warning"
+why = "Do not command the tool offset G45 while cutter compensation G41 or G42 is active."
+suggest = [
+  { fix = "Cancel compensation with G40, or move the G45 block before the compensation starts.", trade_off = "One more block." },
+]
+clean = "G45 X10.\n"
+fault = "G41 G01 X10. F500.\nG45 X12.\n"
+
+# The claims say a group 01 code in the cycle block cancels the cycle: the program
+# runs on without the cycle, so the rule is a warning. Only the codes the claim
+# names (G00 to G03) are checked; the notes say "etc.", and the rest of group 01
+# (G33, the interpolation variants) is left out.
+[[rule]]
+id = "FANUC-15I-MB-05"
+predicate = "claims"
+page = 321
+claims = [
+  { subject = "G81", predicate = "conflicts_with", object = "group 01 G-code in same block", page = 321 },
+  { subject = "G82", predicate = "conflicts_with", object = "group 01 G-code in same block", page = 323 },
+  { subject = "G84.2", predicate = "conflicts_with", object = "group 01 G-codes in same block", page = 347 },
+  { subject = "G85", predicate = "conflicts_with", object = "group 01 G codes in same block", page = 330 },
+  { subject = "G86", predicate = "conflicts_with", object = "group 01 G codes in same block", page = 332 },
+  { subject = "G00", predicate = "in_modal_group", object = "01", page = 60 },
+  { subject = "G01", predicate = "in_modal_group", object = "01", page = 60 },
+  { subject = "G02", predicate = "in_modal_group", object = "01", page = 60 },
+  { subject = "G03", predicate = "in_modal_group", object = "01", page = 60 },
+]
+check = { kind = "same_group", groups = [["G81", "G00"], ["G81", "G01"], ["G81", "G02"], ["G81", "G03"], ["G82", "G00"], ["G82", "G01"], ["G82", "G02"], ["G82", "G03"], ["G84.2", "G00"], ["G84.2", "G01"], ["G84.2", "G02"], ["G84.2", "G03"], ["G85", "G00"], ["G85", "G01"], ["G85", "G02"], ["G85", "G03"], ["G86", "G00"], ["G86", "G01"], ["G86", "G02"], ["G86", "G03"]] }
+severity = "warning"
+why = "The spot drilling cycle G81, the deep hole drilling cycle G83 with dwell, the boring cycles G82, G85 and G86 and the rigid tapping cycle G84.2 are cancelled when a group 01 code (G00 to G03) is written in their block: the block runs as an ordinary move and the hole is not made as programmed."
+suggest = [
+  { fix = "Put the cycle in a block of its own, without G00, G01, G02 or G03.", trade_off = "One more block per cycle." },
+]
+clean = "G81 X10. Z5. R2. F500.\n"
+fault = "G81 G00 X10. Z5.\n"
+
+# The claim says scaling mode must be cancelled before these codes; the narrow,
+# same-block part of it is checked, and no claim says what the control does, so the
+# rule is a warning.
+[[rule]]
+id = "FANUC-15I-MB-06"
+predicate = "claims"
+page = 513
+claims = [
+  { subject = "G51", predicate = "conflicts_with", object = "G27, G28, G29, G30, G92", page = 513 },
+]
+check = { kind = "same_group", groups = [["G51", "G27"], ["G51", "G28"], ["G51", "G29"], ["G51", "G30"], ["G51", "G92"]] }
+severity = "warning"
+why = "Scaling mode must be cancelled before the reference position returns G27 to G30 or the work coordinate system setting G92 is specified; with one of them in the scaling block the scaling is not applied as you meant."
+suggest = [
+  { fix = "Cancel scaling with G50, then give the reference return or the G92 in another block.", trade_off = "One more block." },
+]
+clean = "G51 P1.\n"
+fault = "G51 P1. G28\n"
+
+# The claim says these codes are ignored in the block of G53, so the program runs on
+# without them: a warning.
+[[rule]]
+id = "FANUC-15I-MB-07"
+predicate = "claims"
+page = 213
+claims = [
+  { subject = "G53", predicate = "conflicts_with", object = "G50, G51, G50.1, G51.1, G68, G69", page = 213 },
+]
+check = { kind = "same_group", groups = [["G53", "G50"], ["G53", "G51"], ["G53", "G50.1"], ["G53", "G51.1"], ["G53", "G68"], ["G53", "G69"]] }
+severity = "warning"
+why = "The machine coordinate move G53 ignores the scaling G50 and G51, the mirror image G50.1 and G51.1 and the rotation G68 and G69 when they are in its block: they are not applied to the move."
+suggest = [
+  { fix = "Give G53 a block of its own, without these codes.", trade_off = "One more block." },
+]
+clean = "G53 X100. Z50.\n"
+fault = "G53 G69\n"
+
+# The claim says these codes must not be specified while rotation is active; the
+# narrow, same-block part of it is checked, and no claim says what the control does,
+# so the rule is a warning. G53 to G59 are named by their group claims, which the
+# rule cites as well.
+[[rule]]
+id = "FANUC-15I-MB-08"
+predicate = "claims"
+page = 516
+claims = [
+  { subject = "G68", predicate = "conflicts_with", object = "G27, G28, G29, G30, G52-G59, G92", page = 516 },
+  { subject = "G27", predicate = "in_modal_group", object = "00", page = 60 },
+  { subject = "G28", predicate = "in_modal_group", object = "00", page = 60 },
+  { subject = "G29", predicate = "in_modal_group", object = "00", page = 60 },
+  { subject = "G30", predicate = "in_modal_group", object = "00", page = 60 },
+  { subject = "G52", predicate = "in_modal_group", object = "00", page = 61 },
+  { subject = "G53", predicate = "in_modal_group", object = "00", page = 61 },
+  { subject = "G54", predicate = "in_modal_group", object = "14", page = 61 },
+  { subject = "G55", predicate = "in_modal_group", object = "14", page = 61 },
+  { subject = "G56", predicate = "in_modal_group", object = "14", page = 61 },
+  { subject = "G57", predicate = "in_modal_group", object = "14", page = 61 },
+  { subject = "G58", predicate = "in_modal_group", object = "14", page = 61 },
+  { subject = "G59", predicate = "in_modal_group", object = "14", page = 61 },
+]
+check = { kind = "same_group", groups = [["G68", "G27"], ["G68", "G28"], ["G68", "G29"], ["G68", "G30"], ["G68", "G52"], ["G68", "G53"], ["G68", "G54"], ["G68", "G55"], ["G68", "G56"], ["G68", "G57"], ["G68", "G58"], ["G68", "G59"], ["G68", "G92"]] }
+severity = "warning"
+why = "The reference position returns G27 to G30 and the coordinate system codes G52 to G59 and G92 must not be specified while the rotation G68 is active; with one of them in the rotation block it is not applied as you meant."
+suggest = [
+  { fix = "Give G68 a block of its own, and the other codes before or after it.", trade_off = "One more block." },
+]
+clean = "G68 X1. Z1. R45.\n"
+fault = "G68 X1. Z1. R45. G54\n"
+
+# The claim asks for a block of its own; the check covers the G-code part of that
+# (no other G code in the block), as in the Fagor sets.
+[[rule]]
+id = "FANUC-15I-MB-09"
+predicate = "claims"
+page = 509
+claims = [
+  { subject = "G51", qualifier = "scaling", predicate = "same_block", object = "must be in a separate block", page = 509 },
+]
+check = { kind = "only_g_code", codes = ["G51"] }
+impact = "will_fail"
+why = "The scaling start G51 is programmed in a block of its own, without another G code. A typical post that writes G90 G51 on one line is refused."
+suggest = [
+  { fix = "Move the other G codes to a block of their own, before or after this one.", trade_off = "One more block." },
+]
+clean = "G51 P1.\n"
+fault = "G90 G51 P1.\n"
+
+# The claim forbids any other M code in the block of each of these. The check covers
+# the pairs of these seven codes; an M code outside the set (M03, M08) with one of
+# them is also refused by the claim, and the check does not read that.
+[[rule]]
+id = "FANUC-15I-MB-10"
+predicate = "claims"
+page = 285
+claims = [
+  { subject = "M00", predicate = "conflicts_with", object = "any other M code in same block", page = 285 },
+  { subject = "M01", predicate = "conflicts_with", object = "any other M code in same block", page = 285 },
+  { subject = "M02", predicate = "conflicts_with", object = "any other M code in same block", page = 285 },
+  { subject = "M198", predicate = "conflicts_with", object = "any other M code in same block", page = 285 },
+  { subject = "M30", predicate = "conflicts_with", object = "any other M code in same block", page = 285 },
+  { subject = "M98", predicate = "conflicts_with", object = "any other M code in same block", page = 285 },
+  { subject = "M99", predicate = "conflicts_with", object = "any other M code in same block", page = 285 },
+]
+check = { kind = "same_group", groups = [["M00", "M01"], ["M00", "M02"], ["M00", "M30"], ["M00", "M98"], ["M00", "M99"], ["M00", "M198"], ["M01", "M02"], ["M01", "M30"], ["M01", "M98"], ["M01", "M99"], ["M01", "M198"], ["M02", "M30"], ["M02", "M98"], ["M02", "M99"], ["M02", "M198"], ["M30", "M98"], ["M30", "M99"], ["M30", "M198"], ["M98", "M99"], ["M98", "M198"], ["M99", "M198"]] }
+severity = "warning"
+why = "A program stop, the optional stop, the program ends, the subprogram call and return and the external subprogram call are not taken with another M code in one block: one of them is dropped without a message."
+suggest = [
+  { fix = "Give each of these M codes a block of its own.", trade_off = "One more block per code." },
+]
+clean = "M03 S1000\nM08\n"
+fault = "M30 M99\n"
