@@ -7,6 +7,7 @@ publishes as the release notes.
 ## [Unreleased]
 
 - Fixed: long rows of the panel's findings list ended in "..." and could lose the points. A long text now goes on in the next row.
+- After an update of the plugin with SolidCraft left open, the panel's status says "Plugin updated: restart SolidCraft to finish the update if "could not refresh" still shows above." SolidCraft keeps the old version's "The plugin could not refresh after the design changed" banner until the design changes or SolidCraft restarts, also after **Rate**, and a plugin cannot clear it. The line goes at the next design change. The reply of `rate` has it in `update_note`.
 - Chamfers are their own check, MACH-EDGE-CHAMFER, apart from edge rounds (MACH-EDGE-ROUND). A chamfer that a stock chamfer tool cuts (60, 82, 90, 100 or 120 degrees included; a 45 degree chamfer is a 90 degree tool) is no longer a finding: the panel names the tool under the score, for example "MACH-EDGE-CHAMFER: 90 deg chamfer mill from the top, 1 pass per edge." A chamfer at any other angle is a costly finding with its own fixes.
 
 ## [0.2.2] - 2026-12-11
