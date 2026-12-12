@@ -4,7 +4,7 @@
 
 use crate::make::{MakeSettings, make};
 use crate::picture::part_svg;
-use crate::settings::{Settings, parse_pull, parse_texture};
+use crate::settings::{Settings, parse_pull, parse_texture, process_and_material};
 use crate::{check, page};
 use machinability::render::View;
 
@@ -14,7 +14,8 @@ pub const USAGE: &str =
       SVG picture of the part with the findings marked. --page writes one HTML page instead:
       the findings marked on the part, the pieces of the mold that mold make plans for the
       machine (with --machine), and the findings. The page has no script and makes no
-      outside request. Check options: --pull, --parting, --material, --texture.";
+      outside request. Check options: --pull, --parting, --material, --texture;
+      --process with a gravity casting process and its metal as --material (no --machine).";
 
 /// Reads one option of the part check (`--pull`, `--parting`, `--material`, `--texture`) into
 /// `s`, its value from `it`. False when `a` is not such an option.
@@ -55,8 +56,19 @@ pub fn run(args: &[String]) -> Result<String, String> {
     let mut s = Settings::default();
     let (mut file, mut view, mut machine, mut shrink, mut as_page) =
         (None, None, None, None, false);
+    // The process and its material are read together: a casting process takes a metal.
+    let (mut process, mut material) = (None, None);
     let mut it = args.iter();
     while let Some(a) = it.next() {
+        if let "--process" | "--material" = a.as_str() {
+            let v = it.next().cloned().ok_or(format!("{a} needs a value"))?;
+            *(if a == "--process" {
+                &mut process
+            } else {
+                &mut material
+            }) = Some(v);
+            continue;
+        }
         if check_option(a, &mut it, &mut s)? {
             continue;
         }
@@ -78,6 +90,10 @@ pub fn run(args: &[String]) -> Result<String, String> {
         }
     }
     let file = file.ok_or(USAGE)?;
+    (s.process, s.material) = process_and_material(process.as_deref(), material.as_deref())?;
+    if machine.is_some() && s.process != "injection" {
+        return Err("--machine draws the injection mold; it does not apply with --process".into());
+    }
     if as_page && view.is_some() {
         return Err("--view does not apply with --page (the page has its own views)".into());
     }

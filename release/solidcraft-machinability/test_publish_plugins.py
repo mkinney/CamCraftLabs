@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import plugins  # noqa: E402
 import publish  # noqa: E402
 from test_publish import COMMIT, Base, FakeShell, git  # noqa: E402
+from test_readme import png  # noqa: E402
 
 MOLD_REPO = "mkinney/solidcraft-moldability"
 
@@ -171,12 +172,22 @@ class PicturesTest(unittest.TestCase):
             os.makedirs(os.path.join(template, "docs/images"), exist_ok=True)
             for rel in publish.EXTRAS["moldability"]:
                 with open(os.path.join(template, rel), "wb") as f:
-                    f.write(b"\x89PNG\r\n\x1a\n")
+                    f.write(png())
+            # The README text that the guide gives for the pictures: each shipped one is shown.
+            with open(os.path.join(publish.ROOT, plugins.GUIDES["moldability"]), encoding="utf-8") as f:
+                blocks = re.findall(r"(?ms)^```markdown\n(.*?)^```$", f.read())
+            with open(os.path.join(template, "README.md"), "a", encoding="utf-8") as f:
+                f.write("\n" + "\n".join(blocks))
             os.makedirs(repo)
             git(repo, "init", "--quiet", "-b", "main")
             publish.refresh(repo, template, os.path.join(publish.ROOT, "LICENSE"))
             self.assertEqual(publish.repo_files_of(repo), publish.CORE | publish.EXTRAS["moldability"])
             publish.only_allowed(repo)
+            # The picture checks of CamCraftLabs#319 hold for this plugin's pictures too.
+            with open(os.path.join(repo, "docs/images/06-draft-marked-on-model.png"), "wb") as f:
+                f.write(b"\x89PNG\r\n\x1a\n")
+            with self.assertRaisesRegex(SystemExit, "06-draft-marked-on-model.png is not a whole PNG"):
+                publish.only_allowed(repo)
 
 
 if __name__ == "__main__":

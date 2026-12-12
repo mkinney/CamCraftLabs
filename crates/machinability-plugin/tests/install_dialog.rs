@@ -74,19 +74,25 @@ fn every_entry_has_a_human_name_and_a_one_line_text() {
         assert!(text.ends_with('.') && !text.contains('\n'), "{name}");
         assert!(text.len() <= 160, "{name}: {}", text.len());
     }
-    let titles: Vec<&str> = ENTRIES.iter().map(|(_, t, _)| *t).collect();
-    for want in [
-        "Rate this design",
-        "Show a finding",
-        "Settings",
-        "Fix chosen",
-        "Fix all like chosen",
-        "Fix all sharp corners",
-        "Show all",
-        "Save the log to a file",
+    // The names of CamCraftLabs#307, in its order of the entries. `fix` is the one that differs:
+    // the issue has "Fix this corner", but both finding numbers of its dialog default to 0, which
+    // is every sharp corner (CamCraftLabs#309, item (d)).
+    for (entry, title) in [
+        ("rate", "Rate this design"),
+        ("show", "Show a finding"),
+        ("settings", "Settings"),
+        ("fix", "Fix sharp corners"),
+        ("fix-row", "Fix the chosen row"),
+        ("fix-like", "Fix all like this"),
+        ("fix-all", "Fix all sharp corners"),
     ] {
-        assert!(titles.contains(&want), "{want}");
+        assert_eq!(entry_text(entry).map(|(t, _)| t), Some(title), "{entry}");
     }
+    let fix = all.iter().find(|e| e["name"] == "fix").expect("fix");
+    for number in ["finding", "like"] {
+        assert_eq!(fix["input_schema"]["properties"][number]["default"], 0);
+    }
+    let titles: Vec<&str> = ENTRIES.iter().map(|(_, t, _)| *t).collect();
     let mut unique = titles.clone();
     unique.sort_unstable();
     unique.dedup();
@@ -140,11 +146,14 @@ fn the_panel_only_entries_say_so() {
     );
 }
 
-/// The buttons above the findings and in the Log tab read as their entries; the top row's
-/// **Rate again** is the `rate` entry's button in the panel (CamCraftLabs#309).
+/// The panel's buttons read as their entries, except **Fix chosen**, **Fix all like chosen** and
+/// the top row's **Rate again**, which have the panel's own words (CamCraftLabs#309).
 #[test]
 fn the_panel_buttons_read_as_their_entries() {
-    for (entry, label) in FIX_BUTTONS.iter().chain(&LOG_BUTTONS).chain(&HOLE_BUTTONS) {
+    assert_eq!(FIX_BUTTONS[0], ("fix-row", "Fix chosen"));
+    assert_eq!(FIX_BUTTONS[1], ("fix-like", "Fix all like chosen"));
+    let same = FIX_BUTTONS[2..].iter().chain(&LOG_BUTTONS);
+    for (entry, label) in same.chain(&HOLE_BUTTONS) {
         assert_eq!(entry_text(entry).map(|(t, _)| t), Some(*label), "{entry}");
     }
     let top: Vec<&str> = TOP_BUTTONS.iter().map(|(e, _)| *e).collect();
