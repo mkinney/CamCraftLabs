@@ -12,9 +12,9 @@ You need SolidCraft 0.60.2 or newer (desktop). The plugin's own README has the s
    - **Files: the `file` command group** ("Read or write files within the approved folders"). The plugin uses it for one command: it exports the open design to STEP.
    - **A folder `work-folder-for-step-export`, read and write.** This is the plugin's work folder: it exports the open design to a STEP file here and rates it. Use **Browse…** to pick any empty folder of your own, for example `Documents/SolidCraft/machinability-work` in your home folder (SolidCraft cannot suggest one: **Install** stays off until a folder is chosen). Each rating writes `machinability-plugin.step` there, replacing the last one; a fix also writes `machinability-fixed.step` (the design after the fix, for the check). Each rated design also keeps its panel there, in `machinability-panel-<hash>.json`, where `<hash>` is 16 hex digits made from SolidCraft's id of the design (the list and what is open in it, so a click draws the panel again without rating again). The plugin keeps the ratings of the last 8 designs; when it drops an older one, it empties that design's panel file (a plugin cannot delete a file in SolidCraft 0.60.2), so you may see empty panel files there, and **Save the log to a file** writes `machinability-log.txt`. The plugin writes and reads no other file. Builds made before CamCraftLabs#307 called the folder `work`. SolidCraft keeps an approved folder only under the same name, so installing a newer build over one of those asks for the folder again.
    - **Use of 13 SolidCraft commands** (the list is below).
-   - **Data in the design** (`storage@0.1`). The plugin keeps one small document of its own in each design you give a pass/fail requirement: the requirement line (see **Pass/fail requirement**). SolidCraft saves it inside the `.sc` file and keeps it byte for byte when the plugin is not installed.
+   - **Data in the design** (`storage@0.1`). The plugin keeps one small document of its own in each design you give a pass/fail requirement or a machining intent: the requirement line and the intent (see **Pass/fail requirement** and **Machining intent**). SolidCraft saves it inside the `.sc` file and keeps it byte for byte when the plugin is not installed.
    - **Clock.** The plugin reads the time for its run log (the panel's **Log** tab).
-   - **Entries and placement:** the entries by their ids. `rate` and `fix` read **Ribbon: Inspect**; the others read **Available by command**. The words "(unrecognized tabs appear under Plugins)" after the ribbon line are SolidCraft's, shown for every ribbon line: Inspect is a tab SolidCraft knows.
+   - **Entries and placement:** the entries by their ids. `rate`, `fix`, `fix-finding` and `intent-edit` read **Ribbon: Inspect**; the others read **Available by command**. The words "(unrecognized tabs appear under Plugins)" after the ribbon line are SolidCraft's, shown for every ribbon line: Inspect is a tab SolidCraft knows.
    - **Memory 512 MiB.** This is more than SolidCraft's default of 128 MiB, so the screen says how much the plugin asks for and what the default is. A rating needs more memory as the part gets more faces; CI measures the largest test parts at under half of this (see **Limits**). **Install** approves it for this exact package; an update asks again. Fuel stays at SolidCraft's default ceiling, 100,000,000,000.
 4. Choose **Install**.
 
@@ -33,10 +33,10 @@ The plugin calls only these thirteen SolidCraft commands. Only the Apply fix ent
 | `inspect.face_kernel_info` | Reads which feature made a small radius, to grow it there |
 | `timeline.inspect` | Reads that feature's type and fields: only a Fillet feature is changed |
 | `timeline.edit` | Fix: sets the Fillet feature's radius to the tool radius |
-| `storage.get` | Reads the pass/fail requirement and the machining intent kept in the design (CamCraftLabs#398, #395) |
+| `storage.get` | Reads the pass/fail requirement and the machining intent kept in the design (CamCraftLabs#398, #395, #396) |
 | `storage.set` | Keeps a new pass/fail requirement or machining intent in the design, only when you give one that differs (one undo step) |
 
-The entries, by id, with the name SolidCraft shows on their menu rows and dialogs (the ribbon buttons have the short labels **Rate**, **Fix corners** and **Fix finding**):
+The entries, by id, with the name SolidCraft shows on their menu rows and dialogs (the ribbon buttons have the short labels **Rate**, **Fix corners**, **Fix finding** and **Intent**):
 
 | Entry | Name | What it does |
 |---|---|---|
@@ -58,16 +58,18 @@ The entries, by id, with the name SolidCraft shows on their menu rows and dialog
 | `changed` | Is the machinability rating current? | Runs by itself after a design change and marks the rating out of date (a listener: no ribbon button; its Plugins menu row runs the same check) |
 | `set-intent` | Set the machining intent | Keeps the material, machine, finish, smallest tool and stock in the design, for every rating of it (Plugins menu, a tool for agents; see **Agents and scripts**) |
 | `intent` | Show the machining intent | Reads the machining intent kept in the design; changes nothing (Plugins menu, a tool for agents) |
+| `intent-edit` | Edit the machining intent | Opens **Set the machining intent** filled with the design's intent (Inspect tab as **Intent**, Plugins menu, **Edit intent** in the panel; see **Edit intent**) |
 
 SolidCraft keeps the panel-only entries out of the Plugins menu; they stay commands for the panel, scripts and agents. Every other entry has a Plugins menu row, `changed`, `set-intent` and `intent` too: `"model_group": false` only keeps their buttons out of the Model tab's Plugins group (SolidCraft 0.60.2 `docs/plugins.md`, "Menu and ribbon entries").
 
 ## Use
 
 - **Rate** in the **Machinability** group of the ribbon's **Inspect** tab (**Rate this design** in the Plugins menu) opens the settings dialog, then rates the open design. The **Machinability** panel docks on the right, tall enough for the list (CamCraftLabs#309), and shows, from the top:
-  - **Rate again**, **Fix all sharp corners** and **Settings**, for the whole design.
+  - **Rate again**, **Fix all sharp corners**, **Settings** and **Edit intent**, for the whole design.
   - **The score** out of 100 and the verdict, in the first row, so it shows without scrolling: SolidCraft shows only about three rows of this table (CamCraftLabs#384). When the design has a pass/fail requirement, the row starts with **Passed**, **Failed** or **Needs review** (see **Pass/fail requirement**).
   - **The status:** what the last action did or why it did nothing, in up to three short rows (for example "Rounded 72 corners with R4. Score 39 → 91. Undo to go back.", the issue's example). Errors are shown here too, not only in SolidCraft's message box.
-  - **The rest of the rating:** setups and material, and the part (bodies, size, face count); scroll the table to see them.
+  - **The intent:** the first rows under the status say what the rating used: "Rated with the design's intent: titanium-6al4v, 3-axis mill, from the top only, finish Ra 0.8 µm, smallest tool 12 mm." or "No intent in the design: rated with the plugin settings (Edit intent)." (see **Edit intent**).
+  - **The rest of the rating:** the requirement's verdict when there is one, setups and material, and the part (bodies, size, face count); scroll the table to see them.
   - **The Findings tab:** **Fix chosen**, **Fix all like chosen** and **Show all**, the hole and radius buttons (see **Apply fix: holes and small radii**), then the fix area for the chosen row, then the list. The list has one row per rule with its title, places and the points it takes off ("Sharp inside corner: 72 places, -<points> points"), most points first; under it one row per group of like findings with the page's severity words ("Cannot be made as designed: 72 places (…)"); under a group one row per place ("12. faces 10 and 13 at (18, 26, 2)"). A group of one place shows the place at once. A part with no finding shows just "No problems found." (CamCraftLabs#337), then a closed "What was checked (17 checks)" row that a click opens to one row per check (a second click closes it), then "Not checked: see docs/machinability.md, section Limits."
   - **The Log tab:** the last 50 runs, newest first (see **Log**).
 - **Click a row** to select its faces in the model and frame them. Faces behind others are hard to see: the status then says to set SolidCraft's **Visual Style** to **Wireframe** (a plugin cannot change the view style after its run; SolidCraft applies only a fit or home view). A click on a group opens its places (a second click closes it); a click on a rule shows only that rule's findings, until **Show all**. The fix area then says what **Fix chosen** does to that row, or, for a rule with no automatic fix, its suggested changes (the same as the web page's).
@@ -123,7 +125,15 @@ These are the same settings, lists and defaults as the CLI and the web page (the
 | verbose (Debug) | off | Writes each run's memory use to SolidCraft's plugin log (the Log tab has it always) |
 | requirement (Pass/fail requirement) | empty (keep the design's) | The design's pass/fail requirement; see below. Kept in the design, not with these settings |
 
-The plugin keeps the settings for the next rating. A design that keeps a machining intent (material, machine, finish, smallest tool, stock; see **Machining intent**) is rated with the intent's values for the fields it sets, in place of these.
+The plugin keeps the settings for the next rating. A design that keeps a machining intent (material, machine, finish, smallest tool, stock; see **Machining intent**) is rated with the intent's values for the fields it sets, in place of these; coolant, machine travel and the log stay these settings.
+
+### Edit intent
+
+Two people who rate the same design with different settings get different results. The machining intent keeps the settings that belong to the part inside the design (CamCraftLabs#396; the idea is from qsmits/go-no-go, Apache-2.0, no code taken), so every rating of that design uses them, on any computer. Its fields are in **Machining intent**, under **Agents and scripts**.
+
+**Edit intent** at the top of the panel, or **Intent** in the ribbon's **Inspect** tab, opens **Set the machining intent** filled with the design's intent; a field the design leaves out is empty, which keeps it. When the design has no intent, the dialog opens with your settings (material, finish, smallest tool diameter = twice the tool radius, stock, and the tool directions when they are one of the intent's machines), so **OK** without a change rates as before. When the design's intent does not read, the dialog opens with **Remove fields** set to `all`. **OK** keeps the intent in the design as one undo step, and the panel's status says to **Rate again**: the rating shown was made with the old intent. The intent is saved in the `.sc` file, so it survives save and open and goes with the design; the [web page](machinability.md) reads the same fields from a dropped `.sc` into its settings.
+
+Every rating and fix says in its first rows under the status which settings it used: "Rated with the design's intent: …" or "No intent in the design: rated with the plugin settings (Edit intent).". A fix rounds with 1.3 times the intent's tool radius.
 
 ### Pass/fail requirement
 
@@ -186,8 +196,8 @@ The intent is what the part is to be made with, kept in the design itself beside
 
 - **`set-intent`** sets the fields it is given and keeps the others; an empty text or a 0 keeps a field too, so its dialog (Plugins menu) changes only what you fill in. `remove` takes fields out: `"finish_ra stock"`, or `all`. Every value is checked before anything is stored, and a bad one is refused with the field named ("machine: `5axis` is not one of 3axis, 6, 3+2, 4axis, 4axis-b"). Storing a new intent is one undo step; a call that changes nothing (`changed: false`) adds none.
 - **`intent`** reads it, and changes nothing. Scripts can also read it with SolidCraft's `storage.get {"plugin": "machinability"}` (`document.intent`).
-- **A rating uses the intent first.** Each field the design's intent sets is used in place of the plugin's setting; the others come from the settings (or their defaults). The reply's `intent` gives the values used and, in `from`, `design` or `settings` for each, and `design` the design's own intent (`null`: none). The panel's rating rows end with "Rated with the design's intent: …". The fixes rate the fixed design the same way. To rate with other values, change the intent.
-- **After `set-intent`** the panel still shows the rating made before; rate again.
+- **A rating uses the intent first.** Each field the design's intent sets is used in place of the plugin's setting; the others come from the settings (or their defaults). The reply's `intent` gives the values used and, in `from`, `design` or `settings` for each, and `design` the design's own intent (`null`: none). The panel's first rows under the status say "Rated with the design's intent: …", or "No intent in the design: …" (CamCraftLabs#396). The fixes rate the fixed design the same way. To rate with other values, change the intent.
+- **After `set-intent`** changes the intent, the panel still shows the rating made before, and its status says so; rate again. **Edit intent** in the panel opens this dialog filled in (see **Edit intent**).
 
 ### An example flow
 
