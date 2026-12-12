@@ -259,7 +259,7 @@ fn a_result_that_differs_is_open_until_explained_and_a_stated_difference_needs_o
     );
     assert!(matches!(state_of(&explained), State::Explained(_)));
     let stated = record(
-        "02-x-travel.nc",
+        "01-retract-spindle.nc",
         "accepted",
         "difference = \"document Y p. 12\"\n",
     );
@@ -274,6 +274,20 @@ fn scratch(name: &str) -> PathBuf {
     dir
 }
 
+/// A folder with only the sample records on file, so a test of them still holds when the
+/// owner's real records are there too.
+fn samples_only(name: &str) -> PathBuf {
+    let dir = scratch(name);
+    for e in std::fs::read_dir(root().join("data/machine-runs/tormach-770mx")).expect("folder") {
+        let path = e.expect("entry").path();
+        let file = path.file_name().expect("name").to_string_lossy();
+        if file.starts_with("sample-") {
+            std::fs::copy(&path, dir.join(&*file)).expect("copy");
+        }
+    }
+    dir
+}
+
 /// One agreeing real record for each program of the set, as `expected.toml` says.
 fn write_agreeing_records(dir: &Path) {
     let expected: toml::Value =
@@ -282,7 +296,14 @@ fn write_agreeing_records(dir: &Path) {
     for p in expected["program"].as_array().expect("programs") {
         let file = p["file"].as_str().expect("file");
         let result = p["result"].as_str().expect("result");
+        let dro = |axis: &str, v: f64| {
+            let m = part("DRO at the far end", v, "in", 0.0001);
+            format!("{m}checks = \"path.{axis}_max\"\n")
+        };
         let extra = match file {
+            f if f.starts_with("02") => dro("x", 3.0),
+            f if f.starts_with("03") => dro("y", 2.5),
+            f if f.starts_with("04") => dro("z", 3.0),
             f if f.starts_with("08") => gap("G73 peck gap", 0.010, "in", 0.0001),
             f if f.starts_with("09") => gap("G83 re-entry gap", 0.010, "in", 0.0001),
             _ => String::new(),
@@ -330,12 +351,10 @@ fn the_set_settles_only_when_every_program_has_a_real_record_that_agrees() {
 #[test]
 fn sample_records_alone_settle_nothing() {
     let (rules, machine) = common::rules_and_machine();
-    let records = root().join("data/machine-runs/tormach-770mx");
-    let s = settle::settle(&root(), &records, &set(), &rules, &machine).expect("settle");
-    assert!(
-        s.checks.iter().all(|c| c.sample),
-        "real records exist: update this test"
-    );
+    let dir = samples_only("settle-samples");
+    let s = settle::settle(&root(), &dir, &set(), &rules, &machine).expect("settle");
+    assert_eq!(s.checks.len(), 2);
+    assert!(s.checks.iter().all(|c| c.sample));
     assert_eq!(s.missing.len(), 11);
     assert_eq!(s.open(), 0);
     assert!(!s.settled());
@@ -348,28 +367,32 @@ fn sample_records_alone_settle_nothing() {
 
 #[test]
 fn the_settle_command_exits_1_until_the_runs_settle_and_0_after() {
-    let bin = env!("CARGO_BIN_EXE_nc-sim");
-    let now = Command::new(bin)
-        .current_dir(root())
-        .args(["settle", "--machine", "tormach-770mx"])
-        .output()
-        .expect("run");
-    assert_eq!(now.status.code(), Some(1));
-    let out = String::from_utf8_lossy(&now.stdout);
-    assert!(
-        out.contains("programs with no real record: 01-retract-spindle.nc"),
-        "{out}"
-    );
+    let settle_in = |records: Option<&Path>| {
+        let mut c = Command::new(env!("CARGO_BIN_EXE_nc-sim"));
+        c.current_dir(root())
+            .args(["settle", "--machine", "tormach-770mx"]);
+        if let Some(dir) = records {
+            c.arg("--records").arg(dir);
+        }
+        let out = c.output().expect("run");
+        let text = String::from_utf8_lossy(&out.stdout).to_string();
+        (out.status.code(), text)
+    };
+    let (code, out) = settle_in(Some(&samples_only("settle-cli-samples")));
+    assert_eq!(code, Some(1), "{out}");
+    let missing = "programs with no real record: 01-retract-spindle.nc";
+    assert!(out.contains(missing), "{out}");
 
     let dir = scratch("settle-cli");
     write_agreeing_records(&dir);
-    let done = Command::new(bin)
-        .current_dir(root())
-        .args(["settle", "--machine", "tormach-770mx", "--records"])
-        .arg(&dir)
-        .output()
-        .expect("run");
-    let out = String::from_utf8_lossy(&done.stdout);
-    assert_eq!(done.status.code(), Some(0), "{out}");
+    let (code, out) = settle_in(Some(&dir));
+    assert_eq!(code, Some(0), "{out}");
     assert!(out.contains("- settled:"), "{out}");
+
+    // With no `--records` the command reads the records on file, whatever is there today.
+    let (rules, machine) = common::rules_and_machine();
+    let on_file = root().join("data/machine-runs/tormach-770mx");
+    let s = settle::settle(&root(), &on_file, &set(), &rules, &machine).expect("settle");
+    let (code, out) = settle_in(None);
+    assert_eq!(code, Some(if s.settled() { 0 } else { 1 }), "{out}");
 }

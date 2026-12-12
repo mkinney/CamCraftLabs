@@ -329,6 +329,9 @@ mod jobs_tests;
 mod machine_tests;
 
 #[cfg(test)]
+mod machine_tier_tests;
+
+#[cfg(test)]
 mod no_disk_tests;
 
 #[cfg(test)]

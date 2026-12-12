@@ -1,15 +1,16 @@
 //! `/support [post] [vendor model] [feature]`: the support tier of a CamCraft post, from the
 //! accepted report rows in `data/support` (CamCraftLabs#39); the machine view is in
 //! `cmd_machine`. The tier rule is the one of `support/supportlib.py` `tier_for`, written
-//! again here; a test runs both and compares. The stage and the open help asks of
+//! again here, and so is `tiers_by_material`; tests run both and compare. The stage and the open help asks of
 //! CamCraftLabs#40 come from `cmd_help`. Our own code.
 
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use serde_json::Value;
 
 use crate::cmd_help::Help;
-use crate::cmd_machine::{self, Machines};
+use crate::cmd_machine::{self, Machines, texts};
 use crate::reply::{ADVICE, Reply, opt_bool, opt_str};
 
 /// From worse to better; the same order as `TIER_ORDER` in `support/supportlib.py`.
@@ -34,8 +35,11 @@ pub const FEATURES: [&str; 12] = [
 #[derive(Debug, Clone)]
 pub struct Row {
     pub post: String,
+    /// The machine the report names; empty for a report about the control only.
+    pub machine: String,
     pub feature: String,
     pub tier: String,
+    pub materials: Vec<String>,
     pub older: bool,
 }
 
@@ -59,6 +63,24 @@ fn text(v: &toml::Value, key: &str) -> String {
         .to_string()
 }
 
+/// Tiers with the materials behind them, best tier first, as on the support page:
+/// `Silver in aluminium: 6061; Bronze in steel: 4140`.
+pub fn materials_text(by_material: &BTreeMap<&str, &'static str>) -> String {
+    TIER_ORDER
+        .iter()
+        .rev()
+        .filter_map(|t| {
+            let mats: Vec<&str> = by_material
+                .iter()
+                .filter(|(_, tier)| *tier == t)
+                .map(|(m, _)| *m)
+                .collect();
+            (!mats.is_empty()).then(|| format!("{t} in {}", mats.join(", ")))
+        })
+        .collect::<Vec<_>>()
+        .join("; ")
+}
+
 impl Support {
     pub fn load(root: &Path) -> Result<Self, String> {
         let dir = root.join("data/support");
@@ -75,8 +97,10 @@ impl Support {
             .iter()
             .map(|r| Row {
                 post: text(r, "post"),
+                machine: text(r, "machine"),
                 feature: text(r, "feature"),
                 tier: text(r, "tier"),
+                materials: texts(r, "materials"),
                 older: r
                     .get("older_post")
                     .and_then(toml::Value::as_bool)
@@ -108,6 +132,46 @@ impl Support {
             .filter_map(|r| TIER_ORDER.iter().position(|t| *t == r.tier))
             .min();
         (worst.map_or("Pending", |i| TIER_ORDER[i]), current.len())
+    }
+
+    /// The tier of one feature of one post for each material, the worse tier within one
+    /// material (`tiers_by_material` in `support/supportlib.py`).
+    pub fn tiers_by_material(&self, post: &str, feature: &str) -> BTreeMap<&str, &'static str> {
+        let mut out: BTreeMap<&str, usize> = BTreeMap::new();
+        for r in &self.rows {
+            if r.post != post || r.feature != feature || r.older {
+                continue;
+            }
+            let Some(i) = TIER_ORDER.iter().position(|t| *t == r.tier) else {
+                continue;
+            };
+            for m in &r.materials {
+                let worst = out.entry(m).or_insert(i);
+                *worst = i.min(*worst);
+            }
+        }
+        out.into_iter().map(|(m, i)| (m, TIER_ORDER[i])).collect()
+    }
+
+    /// Only the reports that name one of `names` as their machine.
+    pub fn on_machine(&self, names: &[String]) -> Support {
+        Support {
+            rows: self
+                .rows
+                .iter()
+                .filter(|r| names.contains(&r.machine))
+                .cloned()
+                .collect(),
+            ..Support::default()
+        }
+    }
+
+    /// The current reports (not for an older post file) of one post.
+    pub fn current_reports(&self, post: &str) -> usize {
+        self.rows
+            .iter()
+            .filter(|r| r.post == post && !r.older)
+            .count()
     }
 }
 
@@ -149,7 +213,13 @@ pub fn run(s: &Support, ms: &Machines, help: &Help, options: &[Value]) -> Reply 
         if tier == "Pending" && n == 0 && features.len() > 1 {
             pending += 1;
         } else {
-            text.push_str(&format!("- {f}: {tier} ({n} current report(s))\n"));
+            let mats = materials_text(&s.tiers_by_material(post, f));
+            let behind = if mats.is_empty() {
+                String::new()
+            } else {
+                format!("; by material: {mats}")
+            };
+            text.push_str(&format!("- {f}: {tier} ({n} current report(s)){behind}\n"));
         }
     }
     if pending > 0 {

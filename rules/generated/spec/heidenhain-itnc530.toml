@@ -1,0 +1,214 @@
+# Spec for the generated rule file rules/generated/heidenhain-itnc530.toml (CamCraftLabs#439).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test). The rules rest on the
+# claims of the DIN/ISO manual and of the cycle manual; the program is read with
+# the Heidenhain TNC ISO tokenizer. Conversational (Klartext) programs are not read.
+
+control = "heidenhain-itnc530"
+title = "Heidenhain iTNC 530 (ISO programming, mill, generated from ncfacts)"
+dialect = "heidenhain_iso"
+
+[docs]
+"HEIDENHAIN iTNC 530 User's Manual, DIN/ISO Programming, NC Software 60642x-04 SP8, ID 737760-24" = "HEIDENHAIN iTNC 530 User's Manual, DIN/ISO Programming (ID 737760-24)"
+"HEIDENHAIN iTNC 530 User's Manual, Cycle Programming, NC Software 60642x-04 SP8, ID 670388-25" = "HEIDENHAIN iTNC 530 User's Manual, Cycle Programming (ID 670388-25)"
+
+[[rule]]
+id = "HEIDENHAIN-ITNC530-01"
+predicate = "claims"
+page = 655
+claims = [
+  { subject = "M02", qualifier = "DIN/ISO", predicate = "is_a", object = "program stop and rewind to block 1", page = 655 },
+  { subject = "M30", qualifier = "DIN/ISO", predicate = "is_a", object = "program end identical to M02", page = 655 },
+]
+check = { kind = "program_end", codes = ["M02", "M30"] }
+impact = "will_fail"
+why = "A program ends with M2 or M30: both stop the program and rewind it to its first block. Without one the program runs off its end with spindle and coolant in the state the last block left them."
+suggest = [
+  { fix = "End the program with an M2 (or M30) block before the N99999999 end block.", trade_off = "None." },
+]
+clean = "%P1 G71 *\nN10 G00 Z+5*\nN20 M2*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G00 Z+5*\nN20 M5*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-ITNC530-02"
+predicate = "claims"
+page = 101
+claims = [
+  { subject = "%", qualifier = "DIN/ISO", predicate = "is_a", object = "program start block identifier", page = 101 },
+  { subject = "N99999999", qualifier = "DIN/ISO", predicate = "is_a", object = "program end block number", page = 101 },
+  { subject = "N99999999", qualifier = "DIN/ISO", predicate = "same_block", object = "%", page = 104 },
+]
+check = { kind = "program_frame" }
+impact = "will_fail"
+why = "An ISO program opens with a % header line (program name and unit) and closes with the N99999999 % end block. Without them the control does not take the file as an ISO program."
+suggest = [
+  { fix = "Add the % header line and the N99999999 % end block with the program name and the unit (G71 for mm, G70 for inch).", trade_off = "None." },
+]
+clean = "%P1 G71 *\nN10 M2*\nN99999999 %P1 G71 *\n"
+fault = "N10 M2*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-ITNC530-03"
+predicate = "claims"
+page = 666
+claims = [
+  { subject = "*", qualifier = "DIN/ISO", predicate = "word_meaning", object = "end of block", page = 666 },
+]
+check = { kind = "word_format" }
+impact = "will_fail"
+why = "Each ISO block is one line of words that ends with `*`, and every word is an address letter with a well-formed number. A letter without a number, or a number without a letter, is not accepted."
+suggest = [
+  { fix = "Give every address letter its number, and remove stray numbers.", trade_off = "None." },
+]
+clean = "%P1 G71 *\nN10 G00 X+10 Y+5*\nN20 M2*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G00 X Y+5*\nN20 M2*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-ITNC530-04"
+predicate = "requires_word"
+subjects = ["G12", "G13", "G15", "G16"]
+words = ["H"]
+page = 237
+impact = "will_fail"
+why = "A move in polar coordinates (G12, G13, G15, G16) gives its end point as a polar angle H around the pole. Without H the control has no end point and alarms."
+no_safe_suggestion = "Only the programmer knows the end angle, so no fix can be suggested safely; add the H word."
+clean = "%P1 G71 *\nN10 I+0 J+0*\nN20 G12 H+90*\nN30 M2*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 I+0 J+0*\nN20 G12*\nN30 M2*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-ITNC530-05"
+predicate = "requires_word"
+subjects = ["G24", "G25"]
+page = 224
+impact = "will_fail"
+why = "A chamfer G24 or a corner rounding G25 between two contour elements takes its size from the R word. Without R the control has no chamfer length or radius and alarms."
+no_safe_suggestion = "Only the drawing says how large the chamfer or the rounding is, so no fix can be suggested safely; add the R word."
+clean = "%P1 G71 *\nN10 G01 X+10 Y+0 F200*\nN20 G24 R2*\nN30 G01 X+10 Y+10*\nN40 M2*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G01 X+10 Y+0 F200*\nN20 G24*\nN30 G01 X+10 Y+10*\nN40 M2*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-ITNC530-06"
+predicate = "requires_word"
+subjects = ["G26", "G27"]
+page = 221
+impact = "will_fail"
+why = "A tangential approach G26 or departure G27 runs on an arc whose radius is given by R. Without R the control has no arc and alarms."
+suggest = [
+  { fix = "Add R with the radius of the approach or departure arc.", trade_off = "A larger radius needs more room next to the part." },
+]
+clean = "%P1 G71 *\nN10 G41 G01 X+10 Y+0 F200*\nN20 G26 R5*\nN30 M2*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G41 G01 X+10 Y+0 F200*\nN20 G26*\nN30 M2*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-ITNC530-07"
+predicate = "requires_word"
+subjects = ["G98"]
+page = 266
+impact = "will_fail"
+why = "G98 sets a label, a jump target for a subprogram or a repeat, and the L word gives its number. Without L the label has no number and no call can reach it."
+no_safe_suggestion = "Only the programmer knows which label number the calls use, so no fix can be suggested safely; add the L word."
+clean = "%P1 G71 *\nN10 G98 L1*\nN20 M2*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G98*\nN20 M2*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-ITNC530-08"
+predicate = "claims"
+page = 454
+claims = [
+  { subject = "M128", qualifier = "DIN/ISO-option-2", predicate = "conflicts_with", object = "M91", page = 454 },
+  { subject = "M128", qualifier = "DIN/ISO-option-2", predicate = "conflicts_with", object = "M92", page = 454 },
+  { subject = "M128", qualifier = "DIN/ISO-option-2", predicate = "conflicts_with", object = "M114", page = 456 },
+  { subject = "M114", qualifier = "DIN/ISO-option-2", predicate = "conflicts_with", object = "M128", page = 456 },
+]
+check = { kind = "same_group", groups = [["M128", "M91"], ["M128", "M92"], ["M128", "M114"]] }
+impact = "will_fail"
+why = "Tool tip tracking M128 must not be combined with a move in machine coordinates (M91, M92) or with M114. In one block the control alarms, or the tilting-axis correction is applied where it must not be, and the tool can hit the part or the fixture."
+suggest = [
+  { fix = "Put M91 or M92 moves in blocks without M128, and use only one of M114 and M128.", trade_off = "One more block." },
+]
+clean = "%P1 G71 *\nN10 G00 Z+50 M91*\nN20 G01 X+10 F200 M128*\nN30 M2*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G00 Z+50 M91 M128*\nN20 M2*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-ITNC530-09"
+predicate = "claims"
+page = 346
+claims = [
+  { subject = "M120", qualifier = "DIN/ISO", predicate = "conflicts_with", object = "M114", page = 346 },
+  { subject = "M120", qualifier = "DIN/ISO", predicate = "conflicts_with", object = "M128", page = 346 },
+  { subject = "M120", qualifier = "DIN/ISO", predicate = "conflicts_with", object = "M138", page = 346 },
+  { subject = "M120", qualifier = "DIN/ISO", predicate = "conflicts_with", object = "M144", page = 346 },
+]
+check = { kind = "same_group", groups = [["M120", "M114"], ["M120", "M128"], ["M120", "M138"], ["M120", "M144"]] }
+impact = "will_fail"
+why = "The radius-compensated look-ahead M120 must not be combined with the tilting-axis functions M114, M128, M138 or M144. In one block the control alarms, or the look-ahead path ignores the tilt and the tool leaves the contour."
+suggest = [
+  { fix = "Use M120 only in blocks without M114, M128, M138 or M144.", trade_off = "Look-ahead is not available while those functions are in use." },
+]
+clean = "%P1 G71 *\nN10 G41 G01 X+10 F200 M120*\nN20 M2*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 G41 G01 X+10 F200 M120 M128*\nN20 M2*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-ITNC530-10"
+predicate = "claims"
+page = 174
+claims = [
+  { subject = "T", qualifier = "DIN/ISO", predicate = "limit", object = "0 to 30000", page = 174 },
+]
+check = { kind = "word_range", word = "T", min = 0, max = 30000 }
+impact = "will_fail"
+why = "Tool numbers on this control lie in 0 to 30000. A larger number is not accepted."
+suggest = [
+  { fix = "Use a tool number from 0 to 30000 that is in the tool table.", trade_off = "The tool must be set up under that number." },
+]
+clean = "%P1 G71 *\nN10 T5 G17 S4500*\nN20 M2*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN10 T30001 G17 S4500*\nN20 M2*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-ITNC530-11"
+predicate = "claims"
+page = 76
+claims = [
+  { subject = "Cycle 200 Q201", predicate = "limit", object = "-99999.9999 to 99999.9999", page = 76 },
+]
+check = { kind = "param_range", letter = "Q", param = 201, min = -99999.9999, max = 99999.9999 }
+impact = "will_fail"
+why = "The hole depth Q201 lies in -99999.9999 to +99999.9999 mm. A value outside is not accepted."
+suggest = [
+  { fix = "Give the depth within the range, as a distance from the workpiece surface.", trade_off = "None." },
+]
+clean = "%P1 G71 *\nN100 G200 Q200=+2 Q201=-8 Q206=+60*\nN110 M2*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN100 G200 Q200=+2 Q201=-999999 Q206=+60*\nN110 M2*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-ITNC530-12"
+predicate = "claims"
+page = 76
+claims = [
+  { subject = "Cycle 200 Q206", predicate = "limit", object = "0 to 99999.999", page = 76 },
+]
+check = { kind = "param_range", letter = "Q", param = 206, min = 0, max = 99999.999 }
+impact = "will_fail"
+why = "The plunging feed Q206 lies in 0 to 99999.999 mm/min. A negative or larger value is not accepted."
+suggest = [
+  { fix = "Give the plunging feed within the range.", trade_off = "The feed must suit the tool and the material; take it from your cutting data." },
+]
+clean = "%P1 G71 *\nN100 G200 Q200=+2 Q201=-8 Q206=+60*\nN110 M2*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN100 G200 Q200=+2 Q201=-8 Q206=+100000*\nN110 M2*\nN99999999 %P1 G71 *\n"
+
+[[rule]]
+id = "HEIDENHAIN-ITNC530-13"
+predicate = "claims"
+page = 111
+claims = [
+  { subject = "G207 Q239", predicate = "limit", object = "-99.9999 to 99.9999", page = 111 },
+  { subject = "G209 Q239", predicate = "limit", object = "-99.9999 to 99.9999", page = 114 },
+]
+check = { kind = "param_range", letter = "Q", param = 239, min = -99.9999, max = 99.9999 }
+impact = "will_fail"
+why = "The thread pitch Q239 of the rigid tapping cycles lies in -99.9999 to +99.9999 mm; its sign selects the thread hand. A value outside is not accepted."
+suggest = [
+  { fix = "Give the pitch of the tap within the range, positive for a right-hand thread.", trade_off = "The pitch must be the one of the tap in the spindle." },
+]
+clean = "%P1 G71 *\nN130 G207 Q200=+2 Q201=-12 Q239=+1.5*\nN140 M2*\nN99999999 %P1 G71 *\n"
+fault = "%P1 G71 *\nN130 G207 Q200=+2 Q201=-12 Q239=+100*\nN140 M2*\nN99999999 %P1 G71 *\n"

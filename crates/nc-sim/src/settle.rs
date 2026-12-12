@@ -1,6 +1,7 @@
 //! Settling the machine runs against the simulator (CamCraftLabs#174): every record of a
-//! machine is compared with nc-sim (accepted or refused) and with the machine file (the
-//! measured peck gap), and every program of the test set needs a real record. A difference
+//! machine is compared with nc-sim (accepted or refused, and the DRO reading of a travel
+//! program against the simulated path) and with the machine file (the measured peck gap),
+//! and every program of the test set needs a real record. A difference
 //! is settled when the record's `difference` cites a fact (document and page), or when the
 //! simulator or the machine file is fixed so that it goes away. Provenance: our own
 //! comparison over the record format of `run_record` (CamCraftLabs#99, #172).
@@ -12,17 +13,24 @@ use crate::rules::Rules;
 use crate::run_record::{Comparison, RunRecord};
 use crate::simulate;
 
-/// The programs of the set whose record must carry a measurement with
-/// `checks = "cycles.peck_clearance"` (the G73 peck gap and the G83 re-entry gap).
-pub const GAP_PROGRAMS: [&str; 2] = ["08-g73-peck-gap.nc", "09-g83-peck-gap.nc"];
+/// The programs of the set whose record must carry a measurement with this `checks` key:
+/// the DRO reading at the far end of a travel program, the G73 peck gap and the G83
+/// re-entry gap.
+pub const REQUIRED_CHECKS: [(&str, &str); 5] = [
+    ("02-x-travel.nc", "path.x_max"),
+    ("03-y-travel.nc", "path.y_max"),
+    ("04-z-travel.nc", "path.z_max"),
+    ("08-g73-peck-gap.nc", "cycles.peck_clearance"),
+    ("09-g83-peck-gap.nc", "cycles.peck_clearance"),
+];
 
-/// The machine-file key that the peck-gap measurement of programs 08 and 09 checks.
-pub const GAP_KEY: &str = "cycles.peck_clearance";
-
-/// The machine-file value that a record of `program` must check, if any.
+/// The value that a record of an accepted run of `program` must check, if any.
 pub fn required_check(program: &str) -> Option<&'static str> {
     let file = Path::new(program).file_name()?.to_str()?;
-    GAP_PROGRAMS.contains(&file).then_some(GAP_KEY)
+    REQUIRED_CHECKS
+        .iter()
+        .find(|(p, _)| *p == file)
+        .map(|(_, key)| *key)
 }
 
 /// Where one record stands.
@@ -74,23 +82,25 @@ impl Settlement {
 }
 
 /// Where one record stands against nc-sim (`run` is the simulation of its program).
-/// Measurements are compared with the machine file by
+/// Measurements are compared with the machine file or the simulated path by
 /// [`RunRecord::measurement_differences`] (their `checks` key); a measurement with no
-/// `checks` is not compared (nc-sim does not model the cut part).
+/// `checks` is not compared (nc-sim does not model the cut part). A run that the machine
+/// refused has nothing to measure, so it needs no measurement.
 pub fn check_record(r: &RunRecord, run: &crate::Run, machine: &Machine) -> State {
     if let Some(key) = required_check(&r.program)
+        && r.result == "accepted"
         && !r
             .measurement
             .iter()
             .any(|m| m.checks.as_deref() == Some(key))
     {
         return State::Open(format!(
-            "no measurement with `checks = \"{key}\"`: record the gap as the blank record \
+            "no measurement with `checks = \"{key}\"`: record it as the blank record \
              of lane/nc-sim-machine/RUN-SHEET.md shows"
         ));
     }
     let comparison = r.compare(run);
-    let mut differs = r.measurement_differences(machine);
+    let mut differs = r.measurement_differences(machine, run);
     if let Comparison::Differs(t) = &comparison {
         differs.insert(0, t.clone());
     }

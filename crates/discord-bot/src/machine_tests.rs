@@ -25,9 +25,8 @@ fn a_machine_shows_post_capabilities_tiers_stage_and_asks() {
     );
     assert!(t.contains("CamCraft post: Doosan DNM\n"), "{t}");
     for (cap, feature) in [("3-axis", "3-axis-contour"), ("rigid tapping", "tap")] {
-        let (tier, n) = app.support.tier("Doosan DNM", feature);
         let want = format!(
-            "- {cap}: {feature} {tier} (post Doosan DNM: {n} current report(s), any machine)\n"
+            "- {cap}: {feature} Pending (post Doosan DNM: 0 current report(s) on this machine)\n"
         );
         assert!(t.contains(&want), "{want} missing in {t}");
     }
@@ -130,8 +129,7 @@ fn the_asks_that_name_a_machine_are_counted_for_it() {
 
 #[test]
 fn every_tier_line_names_the_post_it_comes_from() {
-    // A tier is the post's tier, from reports on any machine of that post (CamCraftLabs#166:
-    // "The answer names the post that a tier comes from").
+    // CamCraftLabs#166: "The answer names the post that a tier comes from".
     let (app, _) = app_with(b"");
     let mut checked = 0;
     for (i, m) in (0u64..).zip(app.machines.list.iter().filter(|m| !m.post.is_empty())) {
@@ -143,7 +141,7 @@ fn every_tier_line_names_the_post_it_comes_from() {
             .collect();
         let want = format!("(post {}: ", m.post);
         for l in &tier_lines {
-            assert!(l.contains(&want) && l.ends_with(", any machine)"), "{l}");
+            assert!(l.contains(&want) && l.ends_with(" on this machine)"), "{l}");
         }
         checked += tier_lines.len();
     }
