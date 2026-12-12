@@ -189,7 +189,7 @@ fn alarm_if_claims_are_negative_tests_that_fire_their_rule() {
             }
         }
     }
-    assert_eq!(alarms, 132, "update the decision file with the new count");
+    assert_eq!(alarms, 133, "update the decision file with the new count");
 }
 
 /// True when a claim names `code`: its subject is the code, alone or with a word letter

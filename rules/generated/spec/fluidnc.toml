@@ -1,0 +1,75 @@
+# Spec for the generated rule file rules/generated/fluidnc.toml (CamCraftLabs#447).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# The FluidNC wiki page lists the modal groups and two checks the controller makes
+# on a line. The probing alarms (G38.2, G38.4) and the arc geometry alarm (G2) need
+# the machine state or arc maths that no check kind has, so they are not rules.
+
+control = "fluidnc"
+title = "FluidNC (generated from ncfacts)"
+
+[docs]
+"Supported Gcodes - FluidNC Wiki" = "FluidNC-Wiki-Supported-Gcodes"
+
+# The page says a line may hold several commands "as long as none share the same
+# modal group"; it does not say what the controller does with two, so the rule is
+# a warning. Group 1 also holds G38.2 (probing), which the page puts in it.
+[[rule]]
+id = "FLUIDNC-01"
+predicate = "in_modal_group"
+groups = ["1", "2", "3", "6", "12"]
+page = 11
+severity = "warning"
+why = "Two G codes of one modal group (motion, plane, distance mode, units or work coordinate system) on one line: the FluidNC page allows several commands on a line only when no two share a modal group."
+suggest = [
+  { fix = "Keep the one code of the group that the line needs, or give each code its own line.", trade_off = "One more line when both modes are wanted one after the other." },
+]
+clean = "G90 G21 G54\nG0 X0 Y0\nG1 X10 F500\n"
+fault = "G0 G1 X10 F500\n"
+
+# The M code groups of the same page. M7 and M8 are both coolant (group 8) but the
+# page says they can be active together, so only M9 is paired with each of them.
+[[rule]]
+id = "FLUIDNC-02"
+predicate = "claims"
+page = 11
+claims = [
+  { subject = "modal group", predicate = "note", object = "no two codes from same group on one line", page = 11 },
+  { subject = "M0", predicate = "in_modal_group", object = "4", page = 11 },
+  { subject = "M2", predicate = "in_modal_group", object = "4", page = 11 },
+  { subject = "M30", predicate = "in_modal_group", object = "4", page = 11 },
+  { subject = "M3", predicate = "in_modal_group", object = "7", page = 11 },
+  { subject = "M4", predicate = "in_modal_group", object = "7", page = 11 },
+  { subject = "M5", predicate = "in_modal_group", object = "7", page = 11 },
+  { subject = "M7", predicate = "in_modal_group", object = "8", page = 11 },
+  { subject = "M8", predicate = "in_modal_group", object = "8", page = 11 },
+  { subject = "M9", predicate = "in_modal_group", object = "8", page = 11 },
+]
+check = { kind = "same_group", groups = [["M0", "M2", "M30"], ["M3", "M4", "M5"], ["M7", "M9"], ["M8", "M9"]] }
+severity = "warning"
+why = "Two M codes of one modal group on one line (stop and end, spindle, or coolant on and off): the FluidNC page allows several commands on a line only when no two share a modal group. M7 and M8 together are allowed."
+suggest = [
+  { fix = "Keep the one M code of the group that the line needs, or give each its own line.", trade_off = "One more line." },
+]
+clean = "M3 S1000\nM7 M8\nM9\nM5\nM30\n"
+fault = "M3 M5\n"
+
+# The page names the reaction (error 22), so the rule is an error.
+[[rule]]
+id = "FLUIDNC-03"
+predicate = "claims"
+page = 8
+claims = [
+  { subject = "G93", predicate = "alarm_if", object = "missing feed rate on G1/G2/G3", page = 8 },
+  { subject = "G93", predicate = "is_a", object = "inverse time feed rate mode", page = 7 },
+  { subject = "G1", predicate = "is_a", object = "linear motion at feed rate", page = 3 },
+  { subject = "G2", predicate = "is_a", object = "clockwise arc at feed rate", page = 3 },
+  { subject = "G3", predicate = "is_a", object = "counter-clockwise arc at feed rate", page = 3 },
+]
+check = { kind = "requires_word", triggers = ["G1", "G2", "G3"], when = "motion", any_of = ["F"], state = "inverse_time" }
+impact = "will_fail"
+why = "In inverse time mode (G93) every G1, G2 or G3 line needs its own F word; without it FluidNC stops with error 22."
+no_safe_suggestion = "Only the programmer knows how long each move should take, so no F value can be suggested safely; add the F word."
+clean = "G93\nG1 X1 F20\nG1 X2 F30\n"
+fault = "G93\nG1 X1 F20\nG1 X2\n"
