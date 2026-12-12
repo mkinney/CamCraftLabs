@@ -13,8 +13,8 @@ pub const EPSILON: f64 = 1e-9;
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Carrier {
-    /// Fixed in the program frame: the solid rides on the table (or the table does not
-    /// move). The bounds are program-frame positions.
+    /// Fixed in the frame of the geometry: the solid rides on the table (or the table
+    /// does not move). The bounds are positions in that frame.
     #[default]
     Table,
     /// Fixed to the spindle in X, Y and Z (a spindle head). X and Y are measured from
@@ -22,7 +22,7 @@ pub enum Carrier {
     Spindle,
     /// Fixed to the spindle in X and Y only: the column or enclosure of a machine whose
     /// table carries X and Y. X and Y are measured from the spindle axis; Z is a
-    /// program-frame position.
+    /// position in the frame of the geometry.
     SpindleXy,
 }
 
@@ -32,6 +32,27 @@ impl Carrier {
             Carrier::Table => "table",
             Carrier::Spindle => "spindle",
             Carrier::SpindleXy => "spindle_xy",
+        }
+    }
+}
+
+/// What the positions of the solids are measured from.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum GeometryFrame {
+    /// The program's own coordinates, with every work offset zero.
+    #[default]
+    Program,
+    /// Machine coordinates: the X, Y and Z that G53 takes, with Z at the spindle nose.
+    /// The check then needs the work offset of the job ([`crate::Setup`]).
+    Machine,
+}
+
+impl GeometryFrame {
+    pub fn word(self) -> &'static str {
+        match self {
+            GeometryFrame::Program => "program",
+            GeometryFrame::Machine => "machine",
         }
     }
 }
@@ -98,10 +119,13 @@ impl Solid {
 }
 
 /// The table, column, spindle head and enclosure of one machine. Every solid is
-/// optional, but a missing solid makes the collision check "not simulated".
+/// optional; a missing one leaves the check "not simulated" for that solid, and the
+/// solids that are there are still checked.
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Geometry {
+    #[serde(default)]
+    pub frame: GeometryFrame,
     #[serde(default)]
     pub table: Option<Solid>,
     #[serde(default)]

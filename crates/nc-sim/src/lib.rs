@@ -12,6 +12,7 @@ pub mod cycles;
 pub mod events;
 pub mod execute;
 mod feed_limit;
+mod frames;
 pub mod geometry;
 pub mod interp;
 pub mod issue;
@@ -25,13 +26,15 @@ pub mod rules;
 pub mod run_citations;
 pub mod run_record;
 pub mod settle;
+pub mod setup;
 pub mod timing;
 pub mod trajectory;
 
 pub use interp::simulate;
-pub use issue::{Blend, Event, EventKind, Issue, Move, MoveKind, Outcome, Run};
+pub use issue::{Blend, Event, EventKind, Frame, Issue, Move, MoveKind, Outcome, Run};
 pub use machine::Machine;
 pub use rules::Rules;
+pub use setup::Setup;
 pub use timing::{CycleTime, cycle_time};
 
 use std::path::Path;
