@@ -158,6 +158,7 @@ const NOT_SET: &str = "where an axis is on the machine is not known (G28/G30, a 
 const NO_START: &str = "where an axis is on the machine at the program start is not known (--start-position), so the move from there is not checked";
 const OTHER_OFFSET: &str =
     "a second work offset is in force, and --work-offset gives only the first";
+pub(crate) const BESIDE_PATH: &str = "cutter compensation (G41/G42, and after G40 until its axes are given again) holds the tool beside the programmed path, and the offset is not modelled, so only the programmed path is checked";
 const MIXED_ARC: &str = "an arc starts and ends in different coordinates";
 
 /// Places the moves of one run for the collision check.

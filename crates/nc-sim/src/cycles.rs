@@ -93,6 +93,7 @@ impl Sim<'_> {
             p[2] = r;
             self.emit(b, MoveKind::Traverse, p, None, true);
         }
+        self.set_beside(b, false);
         p[0] = x;
         p[1] = y;
         self.emit(b, MoveKind::Traverse, p, None, true);

@@ -24,7 +24,7 @@
    and hits are reported. The status stays `not_simulated`, with what is missing, until all
    four solids are there and the whole path was placed. In machine coordinates that needs
    `--start-position` and a program with no tool change, G28/G30, probing move, second work
-   offset or other item of point 4. **A program with an M6 never gets "checked: no
+   offset, cutter compensation (point 7) or other item of point 4. **A program with an M6 never gets "checked: no
    collision"**, also on a fully measured machine: no fact gives the motion of the change or
    where it ends. Its hits are still reported. The JSON `collision` object gains `frame`,
    `work_offset`, `start_position` and `checked_against` (empty when no point was checked).
@@ -34,6 +34,11 @@
    centre at machine X7 Y-3.75: ATC owner's guide TD10627 1220A p. 3. That is X -6 to 20,
    Y -7.75 to 0.25, top at Z -13.75. Under the top, down to one Z travel lower, everything
    inside the outline counts as table; the real thickness is not in the documents.
+7. **Cutter compensation is never clear**, in both frames. G41/G42 hold the tool beside the
+   programmed path by an offset that no fact gives (the value behind D). Each move with it on
+   is "not simulated", and so is each move after G40 until a block gives the axes of the
+   plane again, because the tool is still beside the path. The programmed path is still
+   checked and its hits are reported.
 
 In the same PR, the cycle time holds a feed move to the `[feed] x`, `y`, `z` limit of each
 axis. Lines take it in the estimate and in the lower bound. An arc takes it in the estimate
@@ -67,6 +72,9 @@ on an axis that feeds at most 250.
 - Work offsets and tools of a lane run: the programs of the lane have no setup on file.
 - The motion of M6 itself: no fact gives it. A machine-file value for the change position
   could place the move after it, but not the way there, so it would not make a clear result.
+- Moving the path by the radius of the tool envelope for G41/G42: the D value can be a wear
+  offset near zero or a full radius, and the program does not say which. Dropping the hits on
+  the programmed path of such moves: a cut deep into the table would then be silent.
 - Taking the program start as machine zero or as the first point: where the operator left the
   spindle is a fact of the job, and the first move can hit the table.
 

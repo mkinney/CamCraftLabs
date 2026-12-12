@@ -125,8 +125,13 @@ For an accepted run, `nc-sim` samples the path in the machine file's units and c
 vertical tool and holder cylinders against those boxes. A hit is one `NS-COLLISION`
 finding, severity `unsafe`, in the shared form, with the geometry and tool sources, the Z
 overlap and a suggestion. `--format json` adds a `collision` object; the brief output
-prints one collision line. A missing solid or tool envelope, a rotary move or a move too
-long for the sample cap makes the check "not simulated" with the reason. The solids that the
+prints one collision line. A missing solid or tool envelope, a rotary move, a move with
+cutter compensation or a move too long for the sample cap makes the check "not simulated"
+with the reason. Compensation (G41/G42) holds the tool beside the programmed path, and after
+G40 it stays there until a block gives the axes again. nc-sim does not model that offset (no
+fact gives the value behind D), so it names these moves in both frames (see below). It still
+checks the programmed path: a hit there is reported, but the offset tool may be clear of it,
+and the offset tool may hit where no hit is reported. The solids that the
 file does have are still checked, and a hit is reported in either case: read
 `collision.checked_against` for what the path was run against.
 
@@ -173,7 +178,7 @@ is one `--tool-envelope`.
 
 **When the result can be "checked: no collision".** On a `"machine"` file all of these are
 necessary: the four solids, the three values above, and a program with none of the items in the
-list. So a program with an M6 never gets this result, also on a fully measured machine; it can
+list, no cutter compensation (G41/G42), no rotary move and no move too long for the sample cap. So a program with an M6 never gets this result, also on a fully measured machine; it can
 only report hits, or "no hit found" for the part that was checked. The tests are in
 `crates/nc-sim/tests/collision_clear.rs`.
 

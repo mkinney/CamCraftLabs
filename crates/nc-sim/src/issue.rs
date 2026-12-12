@@ -116,6 +116,10 @@ pub struct Move {
     pub start_frame: [Frame; 3],
     /// What X, Y and Z of `end` are measured from.
     pub end_frame: [Frame; 3],
+    /// Cutter compensation (G41/G42) puts the tool beside this path, at one end or both:
+    /// it is on, or no move since G40 has brought the tool back to the path. The points
+    /// of the path are the programmed ones, without the offset.
+    pub beside_path: bool,
 }
 
 /// What one coordinate of the path is measured from. The path itself is printed with

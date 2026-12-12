@@ -9,7 +9,7 @@ use crate::geometry::{Carrier, EPSILON, Geometry};
 use crate::issue::{Issue, Outcome, Run};
 use crate::machine::{CollisionTool, GeometryFrame, Machine, Solid};
 use crate::rules::Cite;
-use crate::setup::{Place, Placer, Setup, tool_change_gaps};
+use crate::setup::{BESIDE_PATH, Place, Placer, Setup, tool_change_gaps};
 
 /// Whether the collision check ran over the whole accepted path.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -204,6 +204,9 @@ fn walk(
                 m.line,
             );
             break;
+        }
+        if m.beside_path {
+            leave(BESIDE_PATH, m.line);
         }
         let points = match placer.place(m) {
             Place::Whole(p) => samples(&p, step).unwrap_or_else(|why| {

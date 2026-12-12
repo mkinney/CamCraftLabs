@@ -40,6 +40,10 @@ pub struct State {
     /// What X, Y and Z of `pos` are measured from, and the same for the next end point.
     pub frame: [Frame; 3],
     pub next_frame: [Frame; 3],
+    /// The axes that cutter compensation holds away from `pos`, and the same for the next
+    /// end point.
+    pub beside: [bool; 3],
+    pub next_beside: [bool; 3],
     pub feed: f64,
     pub speed: f64,
     pub spindle: i64,
@@ -74,6 +78,8 @@ impl Default for State {
             pos: [0.0; 6],
             frame: [Frame::Start; 3],
             next_frame: [Frame::Start; 3],
+            beside: [false; 3],
+            next_beside: [false; 3],
             feed: 0.0,
             speed: 0.0,
             spindle: 50,
@@ -313,9 +319,13 @@ impl Sim<'_> {
             home: false,
             start_frame: self.st.frame,
             end_frame: self.st.next_frame,
+            beside_path: self.st.comp
+                || self.st.beside.contains(&true)
+                || self.st.next_beside.contains(&true),
         });
         self.st.pos = end;
         self.st.frame = self.st.next_frame;
+        self.st.beside = self.st.next_beside;
     }
 
     /// Records a dwell, tool change, spindle start or stop after the moves so far.

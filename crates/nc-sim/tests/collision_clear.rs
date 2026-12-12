@@ -29,12 +29,16 @@ fn whole_machine() -> Machine {
 }
 
 fn check(body: &str, start: Option<&str>) -> Collision {
+    check_tool(body, start, "0.25,1.5,1.8,2")
+}
+
+fn check_tool(body: &str, start: Option<&str>, tool: &str) -> Collision {
     let (rules, _) = common::rules_and_machine();
     let machine = whole_machine();
     let text = format!("G20 G17 G90 G91.1 G94 G40 G49 G80\nS3000 M3\nF20\n{body}M30\n");
     let run = simulate(&text, &rules, &machine);
     assert_eq!(run.outcome, Outcome::Accepted, "{:?}", run.issues);
-    let setup = Setup::from_args(Some("7,-3.75,-8"), Some("0.25,1.5,1.8,2"))
+    let setup = Setup::from_args(Some("7,-3.75,-8"), Some(tool))
         .and_then(|s| s.with_start(start))
         .expect("setup");
     check_setup(&run, &machine, &setup)
@@ -112,6 +116,64 @@ fn a_tool_used_before_the_one_change_is_named() {
     };
     assert!(named(&format!("{CLEAR}T2 M6\nG43 H2 G0 X0 Y0 Z1\n")));
     assert!(!named(&format!("T1 M6\n{CLEAR}")));
+}
+
+/// The reason that names moves with cutter compensation, if there is one.
+fn compensation(col: &Collision) -> Option<&String> {
+    col.not_simulated.iter().find(|r| r.contains("G41/G42"))
+}
+
+#[test]
+fn a_compensated_path_beside_the_table_is_never_clear() {
+    // The table edge is at work Y4, its top at work Z-5.75. The 1 in tool runs past it at
+    // Y4.6; G42 moves it 0.5 in to the right of the path, over the edge.
+    let run = |on: &str, off: &str, y: &str| {
+        let body = format!(
+            "G53 G0 Z0\nG54 G0 X0 Y0\nG43 H1 G0 Z1\nG0 X-5 Y4.6\nG0 Z-6\n\
+             {on}G1 X-4 Y{y}\nG1 X4\nG0 Z1\n{off}G0 X5\n"
+        );
+        check_tool(&body, Some(START), "1,3,1.8,2")
+    };
+    for on in ["G42 D1 ", "G41 D1 "] {
+        let col = run(on, "G40 ", "4.6");
+        assert!(!col.checked(), "{on}: {:?}", col.not_simulated);
+        assert_eq!(col.not_simulated.len(), 1, "{:?}", col.not_simulated);
+        let why = compensation(&col).expect("the reason");
+        // The two cuts, the way up, and the way back to the path after G40.
+        assert!(why.starts_with("line 9 and 3 more: "), "{why}");
+        let line = report::collision_line(&col);
+        assert!(
+            line.contains("The whole check is not simulated: line 9"),
+            "{line}"
+        );
+    }
+    // Without compensation the same path is clear; with the offset by hand it hits.
+    let col = run("", "", "4.6");
+    assert_eq!(report::collision_line(&col), "checked: no collision");
+    assert!(!run("", "", "4.1").issues.is_empty());
+}
+
+#[test]
+fn after_g40_the_tool_is_beside_the_path_until_its_axes_are_given() {
+    let count = |after: &str| {
+        let body = format!("{CLEAR}G41 D1 G1 X1 Y1\nG40\n{after}");
+        let col = check(&body, Some(START));
+        let why = compensation(&col).expect("the reason").clone();
+        match why.split_once(" more: ") {
+            Some((n, _)) => n.rsplit(' ').next().and_then(|n| n.parse().ok()),
+            None => Some(0),
+        }
+    };
+    // How many moves are named after the first one (the G41 move).
+    assert_eq!(count(""), Some(0));
+    assert_eq!(count("G0 X0 Y0\nG0 X1\n"), Some(1));
+    assert_eq!(count("G0 Z1\nG0 X0\nG0 Y0\nG0 X1\n"), Some(3));
+    assert_eq!(count("G91 G0 X1 Y1\nG90 G0 X0 Y0\nG0 X1\n"), Some(2));
+    // A cycle goes to its X and Y; its first move is the way up to R.
+    assert_eq!(count("G81 X0 Y0 Z0.4 R0.6\nG0 X1\n"), Some(2));
+    // G41 and G40 with no move between them never move the tool.
+    let col = check(&format!("{CLEAR}G41 D1\nG40\nG0 X1\n"), Some(START));
+    assert!(col.checked(), "{:?}", col.not_simulated);
 }
 
 #[test]

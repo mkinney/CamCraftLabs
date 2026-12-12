@@ -7,6 +7,7 @@ use nc_lint::token::Block;
 use crate::execute::num;
 use crate::interp::{AXES, Sim};
 use crate::issue::Frame;
+use crate::motion::plane_axes;
 
 impl Sim<'_> {
     /// The frames of a canned cycle: an axis is in work coordinates when its start point
@@ -31,8 +32,24 @@ impl Sim<'_> {
         }
     }
 
+    /// Which axes cutter compensation holds away from the end point of `b`. While it is on,
+    /// those of its plane. After G40 an axis is back on the path when a block gives its
+    /// position; an incremental word does not say where it counts from.
+    pub(crate) fn set_beside(&mut self, b: &Block, machine_coords: bool) {
+        self.st.next_beside = self.st.beside;
+        let (first, second, ..) = plane_axes(self.st.plane);
+        for (i, a) in AXES.iter().take(3).enumerate() {
+            if self.st.comp {
+                self.st.next_beside[i] |= i == first || i == second;
+            } else if b.has(*a) && (self.st.absolute || machine_coords) {
+                self.st.next_beside[i] = false;
+            }
+        }
+    }
+
     /// The end point of `b`; also sets what each axis of it is measured from.
     pub(crate) fn target(&mut self, b: &Block, machine_coords: bool) -> [f64; 6] {
+        self.set_beside(b, machine_coords);
         let mut t = self.st.pos;
         self.st.next_frame = self.st.frame;
         for (i, a) in AXES.iter().enumerate() {
