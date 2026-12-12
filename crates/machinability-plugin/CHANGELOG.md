@@ -6,6 +6,10 @@ publishes as the release notes.
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-11
+
+Published in place of 0.2.1, whose release run stopped before it published anything. It has everything in 0.2.1 and the following.
+
 - New: a pass/fail requirement kept in the design, for example `score>=70 setups<=2 no "cannot be made"`. Give it in the rating dialog's **Pass/fail requirement** field (empty keeps it, `none` removes it). Each rating then starts the panel's score row with **Passed**, **Failed** or **Needs review** and says which terms decided it; the reply of `rate` has it in `requirement`.
 - New: a machining intent kept in the design (material, machine, required finish, smallest tool diameter, stock). Set it with **Set the machining intent** in the Plugins menu or the `machinability.set-intent` tool, read it with **Show the machining intent** (`machinability.intent`). Every rating of the design then uses it in place of your settings for the fields it sets, the panel says "Rated with the design's intent: …", and the reply of `rate` says which value came from where.
 - New for AI agents: the reply of `rate` has `reply_format` 1 and a JSON Schema in CamCraftLabs (`docs/schemas/machinability-plugin/`), and each finding lists in `fix_calls` the calls that fix it. The README has an Agents section with an example flow.
