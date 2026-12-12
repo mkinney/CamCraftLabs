@@ -63,11 +63,26 @@ export function checkFull(s, where) {
   sized(s, where);
 }
 
+// One wheel turn that the page gets as an event. A driver can lose one on the way to the page
+// (safaridriver does); only then it is sent again.
+async function turn(b, selector, dy) {
+  const seen = () => b.evaluate("window.wheelsSeen.length");
+  const n = await seen();
+  for (let i = 0; i < 4; i += 1) {
+    await b.wheel(selector, dy);
+    for (let k = 0; k < 15; k += 1) {
+      if ((await seen()) > n) return;
+      await sleep(100);
+    }
+  }
+  throw new Error(`no wheel event reached the page over ${selector}: ${JSON.stringify(await b.evaluate(STATE))}`);
+}
+
 // The wheel over `selector` zooms and leaves the page where it is.
 async function wheelZooms(b, selector, where) {
   for (const dy of [-120, 120]) {
     const before = await b.evaluate(STATE);
-    await b.wheel(selector, dy);
+    await turn(b, selector, dy);
     const after = await untilState(b, (s) => s.camera.zoom !== before.camera.zoom, `${where}: the wheel over ${selector} zooms`);
     assert.ok(dy < 0 ? after.camera.zoom > before.camera.zoom : after.camera.zoom < before.camera.zoom, `${where}: up zooms in, down zooms out`);
     await sleep(400); // a scroll of the page would show by now
@@ -88,11 +103,11 @@ export async function checkWheelAndFull(b) {
   await sleep(300);
   const start = await b.evaluate(STATE);
   assert.ok(start.y > 0, `the page is scrolled: ${JSON.stringify(start)}`);
-  await b.wheel("#view-key", -120);
-  await untilState(b, (s) => s.y < start.y, "the control: the wheel over the key scrolls the page");
-  await sleep(500); // smooth scrolling ends
   await wheelZooms(b, "#view", "in the page");
   await wheelZooms(b, "#full-screen", "in the page, over a button of the view");
+  await turn(b, "#view-key", -120);
+  await untilState(b, (s) => s.y < start.y, "the control: the wheel over the key scrolls the page");
+  await sleep(500); // smooth scrolling ends
 
   const before = await b.evaluate(STATE);
   sized(before, "in the page");
@@ -105,7 +120,9 @@ export async function checkWheelAndFull(b) {
   await wheelZooms(b, "#view", "full screen");
 
   const back = async (how) => {
-    await untilState(b, (s) => !s.full && !s.native, `${how} leaves full screen`);
+    // The window shrinks back over some time (Firefox on a Mac): the rest is checked at its old size.
+    const old = (s) => s.win[0] === before.win[0] && s.win[1] === before.win[1];
+    await untilState(b, (s) => !s.full && !s.native && old(s), `${how} leaves full screen`);
     await sleep(1000);
     const s = await b.evaluate(STATE);
     assert.equal(s.button, "Full screen", how);
