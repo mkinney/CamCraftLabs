@@ -46,7 +46,7 @@ test("the log says when the cache path was not exercised", () => {
 
 // CamCraftLabs#338: the use part (live-use.mjs).
 const used = {
-  ready: "Ready. Drop a STEP file, or choose one.",
+  ready: "Ready. Drop a STEP file or a SolidCraft design, or choose one.",
   checked: "sharp_corner.step: 1 problem in 4 places (score 76).",
   fixed: "sharp_corner-fixed.step: 4 corners rounded with R3.9; 4 findings gone, 0 left.",
   href: "blob:https://labs.example/0f0f",
@@ -72,7 +72,7 @@ test("each broken step of the use check fails with its own message", () => {
 
 test("the use check reads the statuses that the page writes (smoke.mjs expects the same)", () => {
   const smoke = readFileSync(fileURLToPath(new URL("./smoke.mjs", import.meta.url)), "utf8");
-  assert.ok(smoke.includes("^Ready\\. Drop a STEP file, or choose one\\.$"));
+  assert.ok(smoke.includes("^Ready\\. Drop a STEP file or a SolidCraft design, or choose one\\.$"));
   assert.ok(smoke.includes("^sharp_corner-fixed\\.step: 4 corners rounded with R3\\.9; 4 findings gone, 0 left\\.$"));
   assert.ok(smoke.includes(`document.getElementById("fix-all").click()`));
   assert.ok(existsSync(PART), PART);
