@@ -17,6 +17,10 @@ macro_rules! sets {
 }
 
 sets!(
+    "brother-tc-s2d",
+    "charmilles-wedm",
+    "cincinnati-a2100di",
+    "cincinnati-cl-laser",
     "fanuc-0if-mc",
     "grbl",
     "grblhal",

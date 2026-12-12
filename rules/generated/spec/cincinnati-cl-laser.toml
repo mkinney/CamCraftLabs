@@ -1,0 +1,162 @@
+# Spec for the generated rule file rules/generated/cincinnati-cl-laser.toml (CamCraftLabs#436).
+# Every rule cites verified ncfacts claims of data/ncfacts/cincinnati-cl-laser.jsonl (the
+# CL-707, CL-7A and CL-800 laser programming manual). G73 to G88 and G105 are the
+# shape-cutting macros of this control, not drilling cycles. The faulty program is
+# the negative test of the claim: the rule must fire on it.
+
+control = "cincinnati-cl-laser"
+title = "Cincinnati CL-707 / CL-7A / CL-800 laser (generated from ncfacts)"
+
+[docs]
+"Cincinnati CL-707, CL-7A and CL-800 Laser System Programming Manual EM-423" = "EM-423"
+
+# A warning: the claims put the codes in modal groups, but no claim says that two
+# codes of one group in a block are an error on this control.
+[[rule]]
+id = "CINCINNATI-CL-LASER-01"
+predicate = "in_modal_group"
+groups = ["motion", "kerf-compensation"]
+page = 7
+severity = "warning"
+why = "Two G codes of one modal group in a block (for example G00 and G01, or G41 and G42) contradict each other; only one of them can be meant."
+clean = "G41\nG01 X1. Y1.\n"
+fault = "G00 G01 X1.\n"
+
+[[rule]]
+id = "CINCINNATI-CL-LASER-02"
+predicate = "claims"
+page = 7
+claims = [
+  { subject = "G00", predicate = "requires_word", object = "X or Y", page = 7 },
+  { subject = "G01", predicate = "requires_word", object = "X or Y", page = 7 },
+]
+check = { kind = "requires_word", triggers = ["G00", "G01"], any_of = ["X", "Y"] }
+why = "A G00 or G01 move must name at least one axis, X or Y."
+clean = "G00 X1.\n"
+fault = "G00\n"
+
+[[rule]]
+id = "CINCINNATI-CL-LASER-03"
+predicate = "requires_word"
+subjects = ["G04"]
+words = ["P"]
+page = 9
+why = "A dwell G04 needs its time in a P word."
+clean = "G04 P100\n"
+fault = "G04\n"
+
+# The shape-cutting macros: `requires_word` takes one word of a list, so each
+# needed word is its own rule, over the macros whose claims name it.
+[[rule]]
+id = "CINCINNATI-CL-LASER-04"
+predicate = "claims"
+page = 34
+claims = [
+  { subject = "G73", predicate = "requires_word", object = "X, Y, D", page = 34 },
+  { subject = "G76", predicate = "requires_word", object = "X, Y, I, J", page = 34 },
+  { subject = "G79", predicate = "requires_word", object = "X, Y, D, R", page = 34 },
+  { subject = "G83", predicate = "requires_word", object = "X, Y, D", page = 35 },
+  { subject = "G86", predicate = "requires_word", object = "X, Y, I, J", page = 35 },
+  { subject = "G88", predicate = "requires_word", object = "X, Y, C, D, Q", page = 35 },
+  { subject = "G105", predicate = "requires_word", object = "X, Y, R", page = 38 },
+]
+check = { kind = "requires_word", triggers = ["G73", "G76", "G79", "G83", "G86", "G88", "G105"], any_of = ["X"] }
+why = "A shape-cutting macro (G73, G76, G79, G83, G86, G88, G105) needs the X coordinate of its feature."
+clean = "G73 X5. Y5. D1.\n"
+fault = "G73 Y5. D1.\n"
+
+[[rule]]
+id = "CINCINNATI-CL-LASER-05"
+predicate = "claims"
+page = 34
+claims = [
+  { subject = "G73", predicate = "requires_word", object = "X, Y, D", page = 34 },
+  { subject = "G76", predicate = "requires_word", object = "X, Y, I, J", page = 34 },
+  { subject = "G79", predicate = "requires_word", object = "X, Y, D, R", page = 34 },
+  { subject = "G83", predicate = "requires_word", object = "X, Y, D", page = 35 },
+  { subject = "G86", predicate = "requires_word", object = "X, Y, I, J", page = 35 },
+  { subject = "G88", predicate = "requires_word", object = "X, Y, C, D, Q", page = 35 },
+  { subject = "G105", predicate = "requires_word", object = "X, Y, R", page = 38 },
+]
+check = { kind = "requires_word", triggers = ["G73", "G76", "G79", "G83", "G86", "G88", "G105"], any_of = ["Y"] }
+why = "A shape-cutting macro (G73, G76, G79, G83, G86, G88, G105) needs the Y coordinate of its feature."
+clean = "G83 X5. Y5. D1.\n"
+fault = "G83 X5. D1.\n"
+
+[[rule]]
+id = "CINCINNATI-CL-LASER-06"
+predicate = "claims"
+page = 34
+claims = [
+  { subject = "G73", predicate = "requires_word", object = "X, Y, D", page = 34 },
+  { subject = "G79", predicate = "requires_word", object = "X, Y, D, R", page = 34 },
+  { subject = "G83", predicate = "requires_word", object = "X, Y, D", page = 35 },
+  { subject = "G88", predicate = "requires_word", object = "X, Y, C, D, Q", page = 35 },
+]
+check = { kind = "requires_word", triggers = ["G73", "G79", "G83", "G88"], any_of = ["D"] }
+why = "The macros G73, G79, G83 and G88 need a D word (the size of the feature)."
+clean = "G73 X5. Y5. D1.\n"
+fault = "G73 X5. Y5.\n"
+
+[[rule]]
+id = "CINCINNATI-CL-LASER-07"
+predicate = "claims"
+page = 34
+claims = [
+  { subject = "G76", predicate = "requires_word", object = "X, Y, I, J", page = 34 },
+  { subject = "G86", predicate = "requires_word", object = "X, Y, I, J", page = 35 },
+]
+check = { kind = "requires_word", triggers = ["G76", "G86"], any_of = ["I"] }
+why = "The rectangle macros G76 (slot) and G86 (outside rectangle) need an I word."
+clean = "G76 X5. Y5. I2. J1.\n"
+fault = "G76 X5. Y5. J1.\n"
+
+[[rule]]
+id = "CINCINNATI-CL-LASER-08"
+predicate = "claims"
+page = 34
+claims = [
+  { subject = "G76", predicate = "requires_word", object = "X, Y, I, J", page = 34 },
+  { subject = "G86", predicate = "requires_word", object = "X, Y, I, J", page = 35 },
+]
+check = { kind = "requires_word", triggers = ["G76", "G86"], any_of = ["J"] }
+why = "The rectangle macros G76 (slot) and G86 (outside rectangle) need a J word."
+clean = "G86 X5. Y5. I2. J1.\n"
+fault = "G86 X5. Y5. I2.\n"
+
+[[rule]]
+id = "CINCINNATI-CL-LASER-09"
+predicate = "claims"
+page = 34
+claims = [
+  { subject = "G79", predicate = "requires_word", object = "X, Y, D, R", page = 34 },
+  { subject = "G105", predicate = "requires_word", object = "X, Y, R", page = 38 },
+]
+check = { kind = "requires_word", triggers = ["G79", "G105"], any_of = ["R"] }
+why = "The cutoff line macro G79 and the lead-in macro G105 need an R word."
+clean = "G105 X5. Y5. R1.\n"
+fault = "G105 X5. Y5.\n"
+
+[[rule]]
+id = "CINCINNATI-CL-LASER-10"
+predicate = "claims"
+page = 35
+claims = [
+  { subject = "G88", predicate = "requires_word", object = "X, Y, C, D, Q", page = 35 },
+]
+check = { kind = "requires_word", triggers = ["G88"], any_of = ["C"] }
+why = "The bolt circle macro G88 needs a C word."
+clean = "G88 X5. Y5. C4. D1. Q6\n"
+fault = "G88 X5. Y5. D1. Q6\n"
+
+[[rule]]
+id = "CINCINNATI-CL-LASER-11"
+predicate = "claims"
+page = 35
+claims = [
+  { subject = "G88", predicate = "requires_word", object = "X, Y, C, D, Q", page = 35 },
+]
+check = { kind = "requires_word", triggers = ["G88"], any_of = ["Q"] }
+why = "The bolt circle macro G88 needs a Q word."
+clean = "G88 X5. Y5. C4. D1. Q6\n"
+fault = "G88 X5. Y5. C4. D1.\n"

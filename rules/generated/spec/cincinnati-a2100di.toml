@@ -1,0 +1,146 @@
+# Spec for the generated rule file rules/generated/cincinnati-a2100di.toml (CamCraftLabs#436).
+# Every rule cites verified ncfacts claims of data/ncfacts/cincinnati-a2100di.jsonl (the
+# A2100Di programming guide). On this control G43 is PQR cutter compensation and
+# G70/G71 select inch/metric, so the rules follow the guide, not Fanuc usage. The
+# faulty program is the negative test of the claim: the rule must fire on it.
+
+control = "cincinnati-a2100di"
+title = "Cincinnati A2100Di (generated from ncfacts)"
+
+[docs]
+"Cincinnati Machine Menu Book 4: Programming Guide, A2100Di Control, Publication No. 91204426A001" = "91204426A001"
+
+# The guide (p.31) allows one G code of each modal group in a block; the group
+# claims name the members.
+[[rule]]
+id = "CINCINNATI-A2100DI-01"
+predicate = "claims"
+page = 31
+claims = [
+  { subject = "G word", predicate = "same_block", object = "one code per modal group", page = 31 },
+  { subject = "G0", predicate = "in_modal_group", object = "interpolation", page = 31 },
+  { subject = "G1", predicate = "in_modal_group", object = "interpolation", page = 32 },
+  { subject = "G2", predicate = "in_modal_group", object = "interpolation", page = 36 },
+  { subject = "G3", predicate = "in_modal_group", object = "interpolation", page = 36 },
+  { subject = "G17", predicate = "in_modal_group", object = "plane_select", page = 54 },
+  { subject = "G18", predicate = "in_modal_group", object = "plane_select", page = 54 },
+  { subject = "G19", predicate = "in_modal_group", object = "plane_select", page = 54 },
+  { subject = "G70", predicate = "in_modal_group", object = "units", page = 60 },
+  { subject = "G71", predicate = "in_modal_group", object = "units", page = 60 },
+  { subject = "G60", predicate = "in_modal_group", object = "positioning_contouring", page = 44 },
+  { subject = "G61", predicate = "in_modal_group", object = "positioning_contouring", page = 44 },
+  { subject = "G60", predicate = "conflicts_with", object = "G61", page = 45 },
+  { subject = "G80", predicate = "in_modal_group", object = "G80 series", page = 174 },
+  { subject = "G81", predicate = "in_modal_group", object = "G80 series", page = 176 },
+  { subject = "G82", predicate = "in_modal_group", object = "G80 series", page = 177 },
+  { subject = "G83", predicate = "in_modal_group", object = "G80 series", page = 179 },
+  { subject = "G84", predicate = "in_modal_group", object = "G80 series", page = 183 },
+]
+check = { kind = "same_group", groups = [["G0", "G1", "G2", "G3"], ["G17", "G18", "G19"], ["G70", "G71"], ["G60", "G61"], ["G80", "G81", "G82", "G83", "G84"]] }
+why = "Only one G code of a modal group (interpolation, plane, inch/metric, positioning/contouring, fixed cycle) may be in a block; two of them contradict each other."
+clean = "G0 G17 G70 G61 X1.\n"
+fault = "G0 G1 X1.\n"
+
+[[rule]]
+id = "CINCINNATI-A2100DI-02"
+predicate = "claims"
+page = 136
+claims = [
+  { subject = "M0", predicate = "conflicts_with", object = "other program control group M codes", page = 136 },
+  { subject = "M0", predicate = "in_modal_group", object = "program control", page = 136 },
+  { subject = "M2", predicate = "conflicts_with", object = "other program control group M codes", page = 137 },
+  { subject = "M2", predicate = "in_modal_group", object = "program control", page = 137 },
+]
+check = { kind = "same_group", groups = [["M0", "M2"]] }
+why = "Program stop M0 and program end M2 are both program control codes and cannot share a block."
+clean = "M0\n"
+fault = "M0 M2\n"
+
+[[rule]]
+id = "CINCINNATI-A2100DI-03"
+predicate = "requires_word"
+subjects = ["M6"]
+words = ["T"]
+page = 141
+why = "A tool change M6 needs a T word naming the next tool."
+clean = "T1 M6\n"
+fault = "M6\n"
+
+[[rule]]
+id = "CINCINNATI-A2100DI-04"
+predicate = "requires_word"
+subjects = ["G93"]
+words = ["F"]
+page = 74
+why = "In inverse time feed G93 the F word is the inverse of the block time and is not modal; the block that turns G93 on needs one too."
+clean = "G93 G1 X1. A10. F2.\n"
+fault = "G93 G1 X1. A10.\n"
+
+# The guide asks for Z and R again each time G81 is entered (p.404): one rule per word.
+[[rule]]
+id = "CINCINNATI-A2100DI-05"
+predicate = "requires_word"
+subjects = ["G81"]
+words = ["Z"]
+page = 404
+why = "A block that enters the drill cycle G81 needs its Z depth, even when it did not change since the last cycle."
+clean = "G81 X1. Y1. Z-0.5 R0.1 F10.\n"
+fault = "G81 X1. Y1. R0.1 F10.\n"
+
+[[rule]]
+id = "CINCINNATI-A2100DI-06"
+predicate = "requires_word"
+subjects = ["G81"]
+words = ["R"]
+page = 404
+why = "A block that enters the drill cycle G81 needs its R plane, even when it did not change since the last cycle."
+clean = "G81 X1. Y1. Z-0.5 R0.1 F10.\n"
+fault = "G81 X1. Y1. Z-0.5 F10.\n"
+
+[[rule]]
+id = "CINCINNATI-A2100DI-07"
+predicate = "requires_word"
+subjects = ["G7.1"]
+words = ["R"]
+page = 65
+why = "The block that turns on cylindrical interpolation G7.1 needs the cylinder radius in an R word."
+clean = "G7.1 Y0 A0 R2.\n"
+fault = "G7.1 Y0 A0\n"
+
+[[rule]]
+id = "CINCINNATI-A2100DI-08"
+predicate = "claims"
+page = 65
+claims = [
+  { subject = "G7.1", predicate = "requires_word", object = "A or B", page = 65 },
+]
+check = { kind = "requires_word", triggers = ["G7.1"], any_of = ["A", "B"] }
+why = "The block that turns on cylindrical interpolation G7.1 must name the rotary axis of the cylinder (A or B)."
+clean = "G7.1 Y0 A0 R2.\n"
+fault = "G7.1 Y0 R2.\n"
+
+[[rule]]
+id = "CINCINNATI-A2100DI-09"
+predicate = "claims"
+page = 37
+claims = [
+  { subject = "G2", qualifier = "circular", predicate = "requires_word", object = "X, U, Y, V, Z, or W endpoint", page = 37 },
+  { subject = "G3", qualifier = "circular", predicate = "requires_word", object = "X, U, Y, V, Z, or W endpoint", page = 37 },
+]
+check = { kind = "requires_word", triggers = ["G2", "G3"], any_of = ["X", "U", "Y", "V", "Z", "W"] }
+why = "Every circular interpolation block needs its end point (X, U, Y, V, Z or W)."
+clean = "G2 X1. Y1. I0.5 J0\n"
+fault = "G2 I0.5 J0\n"
+
+[[rule]]
+id = "CINCINNATI-A2100DI-10"
+predicate = "claims"
+page = 47
+claims = [
+  { subject = "G150", predicate = "conflicts_with", object = "G2 or G3 circular mode active", page = 47 },
+  { subject = "G151", predicate = "conflicts_with", object = "G2 or G3 circular mode active", page = 47 },
+]
+check = { kind = "forbidden_while", codes = ["G150", "G151"], state = "arc_motion" }
+why = "Scaling cannot be turned on (G151) or off (G150) while circular interpolation G2 or G3 is the active mode; program G0 or G1 first."
+clean = "G1 X1. F10.\nG151\n"
+fault = "G2 X1. Y1. I0.5 J0 F10.\nG151\n"

@@ -264,7 +264,23 @@ pub enum Check {
 }
 
 /// The rule files that ship with the crate: `(control id, JSON text)`.
-const BUILTIN: [(&str, &str); 11] = [
+const BUILTIN: [(&str, &str); 15] = [
+    (
+        "brother-tc-s2d",
+        include_str!("../rules/brother-tc-s2d.json"),
+    ),
+    (
+        "charmilles-wedm",
+        include_str!("../rules/charmilles-wedm.json"),
+    ),
+    (
+        "cincinnati-a2100di",
+        include_str!("../rules/cincinnati-a2100di.json"),
+    ),
+    (
+        "cincinnati-cl-laser",
+        include_str!("../rules/cincinnati-cl-laser.json"),
+    ),
     ("fanuc-0if-mc", include_str!("../rules/fanuc-0if-mc.json")),
     ("grbl", include_str!("../rules/grbl.json")),
     ("grblhal", include_str!("../rules/grblhal.json")),
