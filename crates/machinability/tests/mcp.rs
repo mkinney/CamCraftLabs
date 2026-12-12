@@ -84,8 +84,11 @@ fn analyze_part_shows_the_small_feature_and_thin_tube_findings() {
     for (part, rule, n) in [
         ("small_features", "MACH-SMALL-FEATURE", 3),
         ("thin_tube", "MACH-THIN-CYL-WALL", 1),
-        // CamCraftLabs#291: the 1/8 in round, the 7 mm round and the 45 degree chamfer
-        ("edge_round", "MACH-EDGE-ROUND", 3),
+        // CamCraftLabs#291: the 1/8 in round and the 7 mm round; the 45 degree chamfer is a
+        // stock chamfer mill, no finding (CamCraftLabs#425)
+        ("edge_round", "MACH-EDGE-ROUND", 2),
+        // CamCraftLabs#425: the 20 degree chamfer; the 45 degree one is a tool line
+        ("edge_chamfer", "MACH-EDGE-CHAMFER", 1),
         // CamCraftLabs#314: the bent sheet bracket and its hem
         ("sheet_bracket", "MACH-SHEET-PART", 1),
         ("sheet_bracket", "MACH-CLOSED-FOLD", 1),
