@@ -230,7 +230,7 @@ The intent is what the part is to be made with, kept in the design itself beside
 | No automatic fix for the chosen finding … | The chosen row is of another rule; its suggested changes are in the fix area above the list. Nothing was changed. |
 | the design has changed since it was rated; press Rate again and click the corner | The geometry changed after the rating (an edit, or an undo of a fix); finding numbers may have changed. The fix button changed nothing; this line is in the panel's status, and the reply has `applied: false`. |
 | Rounded n of N corners with R…; n at … mm wide walls need R… or less, kept as they were | The others are rounded. For the ones left, use **Fix corners** with the radius the message gives, when your tool can cut it. |
-| Rounded none of the N corner(s) with R…: finding n at (x, y, z): its wall is … mm wide and … need … mm; R… or less fits | The radius fits none of the chosen corners; use the radius the message gives. The design is as it was. |
+| Rounded none of the N corner(s) with R…: n at … mm wide walls need R… or less. The design is as it was. Details: … | The radius fits none of the chosen corners; use the radius the message gives. The design is as it was. |
 | Rounded none of the N corner(s) with R…: … SolidCraft's fillet said: … | SolidCraft's fillet could build none of the chosen corners; the design is as it was. |
 | the part has no MACH-SHARP-CORNER finding to fix | Nothing to round. |
 | after the fix the check still finds sharp corners … nothing was changed | SolidCraft's fillet did not remove the corner (for example, a radius too small for the tool); the design is as it was. |

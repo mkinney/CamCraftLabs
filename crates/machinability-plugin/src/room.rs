@@ -34,6 +34,12 @@ pub fn down(x: f64) -> String {
     t.trim_end_matches('0').trim_end_matches('.').to_string()
 }
 
+/// The fix's radius for a message: at most three decimals (1.3 x 3 mm is 3.9000000000000004).
+pub fn short(x: f64) -> String {
+    let t = format!("{x:.3}");
+    t.trim_end_matches('0').trim_end_matches('.').to_string()
+}
+
 /// Where along the corner edge the wall is measured; the narrowest place counts.
 const PLACES: [f64; 5] = [0.02, 0.25, 0.5, 0.75, 0.98];
 
@@ -124,9 +130,10 @@ pub fn room(brep: &Brep, targets: &[Target], r: f64) -> Vec<Blocked> {
             {
                 continue;
             }
+            let shown = short(r);
             let fillets = match far {
-                None => format!("a fillet of R{r} needs {need:.2} mm"),
-                Some(_) => format!("the 2 fillets of R{r} at its ends need {need:.2} mm"),
+                None => format!("a fillet of R{shown} needs {need:.2} mm"),
+                Some(_) => format!("the 2 fillets of R{shown} at its ends need {need:.2} mm"),
             };
             tightest = Some(Blocked {
                 number: t.number,

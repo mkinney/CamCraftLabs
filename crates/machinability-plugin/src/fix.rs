@@ -172,14 +172,13 @@ fn at_text(at: V) -> String {
     format!("({:.1}, {:.1}, {:.1})", at[0], at[1], at[2])
 }
 
-/// The chosen corners that SolidCraft's refusal names by a point on the edge (`[x, y, z]`, the
-/// form the fix passes to `solid.fillet`), within 1e-3 mm.
+/// The chosen corners that SolidCraft's refusal names by a point on the edge, within 1e-3 mm:
+/// 0.60.2 writes "at the edge at (30.000, -17.000, 25.000)"; `[x, y, z]`, the form the fix passes
+/// to `solid.fillet`, is read too.
 pub fn named(text: &str, targets: &[Target]) -> Vec<usize> {
     let mut points: Vec<V> = Vec::new();
-    for part in text.split('[').skip(1) {
-        let Some((inner, _)) = part.split_once(']') else {
-            continue;
-        };
+    for part in text.split(['[', '(']).skip(1) {
+        let inner = part.split([']', ')']).next().unwrap_or_default();
         let xs: Vec<f64> = inner
             .split(',')
             .filter_map(|x| x.trim().parse::<f64>().ok())
@@ -249,10 +248,20 @@ pub fn refusal(radius: f64, blocked: &[Blocked]) -> (Value, String) {
             numbers(&rest)
         ));
     }
-    let status = format!(
-        "Rounded none of the {n} corner(s) with R{radius}: {}. The design is as it was.",
-        parts.join("; ")
+    let (head, details) = (
+        format!(
+            "Rounded none of the {n} corner(s) with R{}",
+            crate::room::short(radius)
+        ),
+        parts.join("; "),
     );
+    // The panel shows only the first rows: what to do about narrow walls comes first.
+    let status = if blocked.iter().any(|b| b.wall.is_some()) {
+        let what = crate::partial::left_text(blocked);
+        format!("{head}: {what}. The design is as it was. Details: {details}.")
+    } else {
+        format!("{head}: {details}. The design is as it was.")
+    };
     let reply = json!({
         "applied": false,
         "rule": machinability::fix::SHARP_CORNER,

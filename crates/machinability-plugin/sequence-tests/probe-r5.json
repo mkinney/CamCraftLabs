@@ -1,0 +1,8 @@
+{
+  "description": "CamCraftLabs#461 probe: every corner with R5, as wide as the 10 mm pocket allows.",
+  "design": "machinability_demo.sc",
+  "steps": [
+    {"entry": "fix", "params": {"radius": 5}, "expect": {"status": "probe", "refused": "probe"}},
+    {"command": "document.inspect", "fillets": 1}
+  ]
+}

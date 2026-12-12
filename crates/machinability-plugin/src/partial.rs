@@ -84,7 +84,7 @@ pub fn most<E>(
 
 /// The corners a fix left, in a few words for the panel's three status rows: "3 at 6 mm wide
 /// walls need R3 or less", by wall width, then the ones SolidCraft refused.
-fn left_text(left: &[Blocked]) -> String {
+pub(crate) fn left_text(left: &[Blocked]) -> String {
     let mut walls: Vec<(String, String, usize)> = Vec::new();
     let mut others: Vec<usize> = Vec::new();
     for b in left {

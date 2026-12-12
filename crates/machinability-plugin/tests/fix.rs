@@ -214,10 +214,11 @@ fn a_fix_where_no_corner_fits_names_each_corner_and_changes_nothing() {
     assert_eq!(reply["refused"].as_array().map(Vec::len), Some(72));
     assert_eq!(reply["refused"][0]["finding"], blocked[0].number);
     assert!(
-        status.starts_with("Rounded none of the 72 corner(s) with R2.5: finding "),
+        status.starts_with(
+            "Rounded none of the 72 corner(s) with R2.5: 72 at 4 mm wide walls need R2 or less. The design is as it was. Details: finding "
+        ),
         "{status}"
     );
-    assert!(status.ends_with("The design is as it was."), "{status}");
     // 72 corners: three in full, the rest by number, short enough for the panel and for
     // SolidCraft's 1024-byte log line; the reply lists all 72.
     assert!(status.contains("69 more do not fit (findings "), "{status}");
@@ -245,6 +246,12 @@ fn a_solidcraft_refusal_names_the_corner_and_its_reason() {
     let t = &p.targets[2];
     let said = format!(
         "solid.fillet: the blend at [{}, {}, {}] runs off its face",
+        t.at[0], t.at[1], t.at[2]
+    );
+    assert_eq!(fix::named(&said, &p.targets), vec![t.number]);
+    // SolidCraft 0.60.2's own words, from the CI run of this fix.
+    let said = format!(
+        "not supported yet: the fillet is larger than the faces beside its edges allow, at the edge at ({:.3}, {:.3}, {:.3}): one blend runs inside the band another takes off a face they share; it builds at a radius of 3 mm",
         t.at[0], t.at[1], t.at[2]
     );
     assert_eq!(fix::named(&said, &p.targets), vec![t.number]);
