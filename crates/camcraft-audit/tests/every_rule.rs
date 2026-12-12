@@ -8,7 +8,7 @@
 
 use std::collections::BTreeSet;
 
-use camcraft_audit::audit_project::audit;
+use camcraft_audit::sheet::audit;
 use serde_json::{Value, json};
 
 const GUIDE: &str = include_str!(concat!(
@@ -73,12 +73,118 @@ fn setup(name: &str, x: f64) -> Value {
         "setup": { "stock": "Stock", "wcs": "G54", "work_offset": "G54" } })
 }
 
-/// One seeded faulty project per rule: `(area of the owner's table, rule,
-/// project, posted program)`.
-fn seeded() -> Vec<(&'static str, &'static str, Value, Option<String>)> {
-    let mut s = Vec::new();
+/// One move of a cached path.
+fn mv(kind: &str, from: [f64; 3], to: [f64; 3]) -> Value {
+    json!({ "kind": kind, "from": from, "to": to, "feed": 600.0 })
+}
+
+/// The clean project with a cached path: one plunge and one cut, 21 mm at 600
+/// mm/min (2.1 s), and one tool load (20 s): 0.37 minutes.
+fn cached() -> Value {
+    let mut d = clean();
+    ents(&mut d)[0]["operation"]["cache"] = json!({ "moves": [
+        mv("plunge", [0.0, 0.0, 12.0], [0.0, 0.0, 5.0]),
+        mv("feed", [0.0, 0.0, 5.0], [14.0, 0.0, 5.0]) ] });
+    d
+}
+
+/// The setup sheet of the `cached` project, in CamCraft's own layout.
+const SHEET: &str = "SETUP SHEET - Implicit
+STOCK
+  entity   Stock
+  box      X 10.000  Y 10.000  Z 10.000
+  placed at  X 0.000  Y 0.000  Z 0.000
+
+OPERATIONS (program order)
+   #  NAME         TYPE       TOOL           SOURCE            CLR      RET      TOP      BOT
+   1  P            2D Pocket T              stock          25.000        -   10.000    5.000
+
+TOOL LIST
+  TOOL           OPERATIONS                         CUT mm   RAPID mm     MIN   CHG
+  T              P                                  21.000      0.000    0.37     1
+      D 6.000  flat end mill  FLUTE 15.000
+  TOTAL: 1 tool(s), cut 21.000 mm, rapid 0.000 mm, 0.37
+
+END OF SHEET
+";
+
+/// A hole operation with one cached cycle at X0 Y0.
+fn hole(name: &str, tool: &str, order: i64, kind: &str, bottom: f64) -> Value {
+    json!({ "name": name, "kind": "operation", "operation": { "order": order, "tool": tool,
+        "params": { "drill": { "feed": 100.0 } }, "cache": {
+            "moves": [mv("plunge", [0.0, 0.0, 10.0], [0.0, 0.0, bottom])],
+            "cycles": [{ "kind": kind, "xy": [0.0, 0.0], "entry_z": 10.0, "bottom_z": bottom, "dwell": 0.0 }] } } })
+}
+
+/// The seeded faults of CamCraftLabs#93: the cached path, the fixture, the
+/// stroke, the post and the setup sheet.
+fn seeded_93() -> Vec<Seed> {
+    let mut s: Vec<Seed> = Vec::new();
     let mut add =
-        |area, rule, d: Value, nc: Option<&str>| s.push((area, rule, d, nc.map(String::from)));
+        |area, rule, d: Value, sheet: Option<String>| s.push((area, rule, d, None, sheet));
+
+    let mut d = clean();
+    ents(&mut d)[0] = hole("P", "T", 0, "drill", -30.0);
+    ents(&mut d)[1]["tool"]["shank_len"] = json!(10.0);
+    ents(&mut d)[1]["tool"]["holder_d"] = json!(40.0);
+    add("tools", "PRJ-TOOL-07", d, None);
+
+    let mut d = cached();
+    ents(&mut d)[1]["tool"]["center_cutting"] = json!(false);
+    add("operations", "PRJ-OPS-06", d, None);
+    let mut d = clean();
+    ents(&mut d)[0]["operation"]["src"] = json!("stock");
+    let mut twin = ents(&mut d)[0].clone();
+    twin["name"] = json!("Q");
+    twin["operation"]["order"] = json!(1);
+    ents(&mut d).push(twin);
+    add("operations", "PRJ-OPS-07", d, None);
+    let mut d = clean();
+    ents(&mut d)[0] = hole("Tap", "T", 0, "tap", 2.0);
+    ents(&mut d).extend([hole("Drill", "U", 1, "drill", 0.0), tool("U", 2)]);
+    add("operations", "PRJ-OPS-08", d, None);
+
+    // A jaw beside the stock, in the way of the cut at Z5.
+    let mut d = cached();
+    let top = |a: [f64; 2], b: [f64; 2], c: [f64; 2]| {
+        json!([[a[0], a[1], 0.0], [b[0], b[1], 0.0], [c[0], c[1], 0.0]])
+    };
+    ents(&mut d).push(json!({ "name": "Jaw", "translation": [10.0, 0.0, 8.0],
+        "rotation": [0.0, 0.0, 0.0, 1.0], "fixture": {},
+        "facets": [top([0.0, -4.0], [3.0, -4.0], [3.0, 4.0]), top([0.0, -4.0], [3.0, 4.0], [0.0, 4.0])] }));
+    add("setup", "PRJ-SET-07", d, None);
+    let mut d = with_machine();
+    ents(&mut d)[0] = ents(&mut cached())[0].clone();
+    d["machine"]["machine"]["axes"][0]["travel"] = json!([-5.0, 5.0]);
+    add("setup", "PRJ-SET-08", d, None);
+
+    let mut d = with_machine();
+    d["machine"]["machine"]["post"] = json!("Siemens 810M");
+    d["post"] = json!({ "named": "Haas" });
+    add("settings", "PRJ-SET-09", d, None);
+
+    let old = SHEET.replace("X 10.000  Y 10.000", "X 12.000  Y 10.000");
+    add("documentation", "PRJ-DOC-04", cached(), Some(old));
+    let slow = SHEET.replace("mm, 0.37", "mm, 1.90");
+    add("documentation", "PRJ-DOC-05", cached(), Some(slow));
+    s
+}
+
+/// `(area of the owner's table, rule, project, posted program, setup sheet)`.
+type Seed = (
+    &'static str,
+    &'static str,
+    Value,
+    Option<String>,
+    Option<String>,
+);
+
+/// One seeded faulty project per rule.
+fn seeded() -> Vec<Seed> {
+    let mut s = Vec::new();
+    let mut add = |area, rule, d: Value, nc: Option<&str>| {
+        s.push((area, rule, d, nc.map(String::from), None))
+    };
 
     // Tools.
     let mut d = clean();
@@ -195,24 +301,35 @@ fn seeded() -> Vec<(&'static str, &'static str, Value, Option<String>)> {
         "G00 Z12.\nG00 X-4. Y-4. Z12.\nG01 Z5.\nG00 Z25.\n",
     );
     add("posted output", "PRJ-NC-03", clean(), Some(&hop));
+    let dive = format!("{NC}G00 X-4. Y-4.\nG00 Z5.\nG01 X-3.\nG00 Z25.\n");
+    add("posted output", "PRJ-NC-04", clean(), Some(&dive));
+    s.extend(seeded_93());
     s
 }
 
-fn audit_doc(d: &Value, nc: Option<&str>) -> Vec<findings::Finding> {
-    audit(&d.to_string(), "p.camproj", nc.map(|t| (t, "p.nc"))).unwrap()
+fn audit_doc(d: &Value, nc: Option<&str>, sheet: Option<&str>) -> Vec<findings::Finding> {
+    audit(
+        &d.to_string(),
+        "p.camproj",
+        nc.map(|t| (t, "p.nc")),
+        sheet.map(|t| (t, "p.txt")),
+    )
+    .unwrap()
 }
 
 #[test]
 fn the_clean_project_has_no_finding_with_and_without_its_program() {
-    assert!(audit_doc(&clean(), None).is_empty());
-    assert!(audit_doc(&clean(), Some(NC)).is_empty());
-    assert!(audit_doc(&with_machine(), Some(NC)).is_empty());
+    assert!(audit_doc(&clean(), None, None).is_empty());
+    assert!(audit_doc(&clean(), Some(NC), None).is_empty());
+    assert!(audit_doc(&with_machine(), Some(NC), None).is_empty());
+    let found = audit_doc(&cached(), Some(NC), Some(SHEET));
+    assert!(found.is_empty(), "{found:?}");
 }
 
 #[test]
 fn every_seeded_fault_is_reported_alone_with_every_field_of_the_form() {
-    for (area, rule, d, nc) in seeded() {
-        let found = audit_doc(&d, nc.as_deref());
+    for (area, rule, d, nc, sheet) in seeded() {
+        let found = audit_doc(&d, nc.as_deref(), sheet.as_deref());
         let ids: Vec<&str> = found.iter().map(|f| f.rule_id.as_str()).collect();
         assert_eq!(ids, [rule], "{area}: the seeded fault of {rule}");
         for f in &found {
