@@ -344,7 +344,7 @@ async function main() {
       report.push("top bar: its button switches the page and the page's own buttons; the choice holds on the home page");
     }
 
-    // 6. The static page of `render --page`: prefers-color-scheme only.
+    // 6. The static page of `render --page`: the system setting (no data-theme is set here).
     if (a.page) {
       for (const scheme of ["light", "dark"]) {
         await system(scheme);

@@ -192,21 +192,43 @@ fn alarm_if_claims_are_negative_tests_that_fire_their_rule() {
     assert_eq!(alarms, 132, "update the decision file with the new count");
 }
 
+/// True when a claim names `code`: its subject is the code, alone or with a word letter
+/// (`G32 K`), or it is a `conflicts_with` claim that lists the code in its object
+/// (`fixed-cycle` conflicts with `G41, G42 cutter radius compensation`). Codes are
+/// compared whole, so `G31` does not name `G03`.
+fn names_code(subject: &str, predicate: &str, object: &str, code: &str) -> bool {
+    // The data keys codes as `G1` or `M6`, the checks as `G01` or `M06`;
+    // compare them in one form.
+    let norm = |s: &str| match s.get(1..).map(str::parse::<u32>) {
+        Some(Ok(n)) => format!("{}{n:02}", &s[..1]),
+        _ => s.to_string(),
+    };
+    let is_code = |s: &str| norm(s) == norm(code);
+    subject.split(' ').next().is_some_and(is_code)
+        || predicate == "conflicts_with" && object.split([' ', ',', '-']).any(is_code)
+}
+
+#[test]
+fn a_claim_names_whole_codes_only() {
+    let conflict = |object, code| names_code("fixed-cycle", "conflicts_with", object, code);
+    assert!(names_code("G1", "requires_word", "F", "G01"));
+    assert!(names_code("G32 K", "conflicts_with", "G32 A", "G32"));
+    assert!(conflict("G41, G42 cutter radius compensation", "G42"));
+    // Both ends of a range are named, the codes between them are not.
+    assert!(conflict("G13, G31-G31.3", "G31"));
+    assert!(!conflict("G73-G89", "G81"));
+    assert!(!conflict("G31, G37.1", "G03"));
+    assert!(!conflict("G31, G37.1", "G37"));
+    // Only a conflict lists codes in its object.
+    assert!(!names_code("G91", "note", "use G28 first", "G28"));
+}
+
 /// Every code that a `claims` rule's check acts on - the `codes` of a
 /// `forbidden_while` and the `triggers` of a `requires_word` or
-/// `words_together` check - has its own claim in the spec, so the drift watch
+/// `words_together` check - is named by a claim in the spec, so the drift watch
 /// covers every code the rule can fire on (review of PR #126).
 #[test]
 fn every_code_a_claims_rule_checks_has_its_own_claim() {
-    // The data keys codes as `G1` or `M6`, the checks as `G01` or `M06`;
-    // compare them in one form.
-    let norm = |s: &str| {
-        let (letter, num) = s.split_at(1);
-        match num.parse::<u32>() {
-            Ok(n) => format!("{letter}{n:02}"),
-            Err(_) => s.to_string(),
-        }
-    };
     for c in controls() {
         for sr in spec(&c).rules {
             if sr.predicate != "claims" {
@@ -222,7 +244,12 @@ fn every_code_a_claims_rule_checks_has_its_own_claim() {
             };
             for code in codes {
                 assert!(
-                    sr.claims.iter().any(|cl| norm(&cl.subject) == norm(code)),
+                    sr.claims.iter().any(|cl| names_code(
+                        &cl.subject,
+                        &cl.predicate,
+                        &cl.object,
+                        code
+                    )),
                     "{}: the code {code} of the check has no claim of its own",
                     sr.id
                 );

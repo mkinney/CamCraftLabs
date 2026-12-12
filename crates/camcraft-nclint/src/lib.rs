@@ -6,7 +6,6 @@
 //! [`Finding`]s with the line, the rule id and the cited fact (document and page).
 
 pub mod advice;
-mod builtin;
 pub mod check;
 pub mod frame;
 pub mod heidenhain;
