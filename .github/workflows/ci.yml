@@ -325,10 +325,12 @@ jobs:
           done
           echo "$BASE does not serve $GITHUB_SHA after 5 minutes" >&2
           exit 1
+      # The index can be new while another path still comes from the build before it, for some seconds
+      # after a deploy. --settle asks again, at most 5 minutes, until one whole pass is this build.
       - name: Smoke test (HTTP 200, content type, the built pages and modules, cache headers)
         env:
           BASE: ${{ steps.project.outputs.base }}
-        run: python3 -I scripts/site/smoke.py --follow "$BASE" target/pages $(python3 -I scripts/site/items.py target/pages)
+        run: python3 -I scripts/site/smoke.py --follow --settle 300 "$BASE" target/pages $(python3 -I scripts/site/items.py target/pages)
       - name: Cache headers of Pages (_headers; pages no-cache, versioned files a year, wasm type)
         env:
           BASE: ${{ steps.project.outputs.base }}
@@ -349,7 +351,7 @@ jobs:
           elif ! python3 -I scripts/site/redirect_check.py live "$LABS_URL" . machinability/; then
             echo "::warning::labs.craftydevs.org is added to the project but does not answer yet (DNS record or certificate pending; docs/site-deploy.md)"
           else
-            python3 -I scripts/site/smoke.py --follow "$LABS_URL" target/pages $(python3 -I scripts/site/items.py target/pages)
+            python3 -I scripts/site/smoke.py --follow --settle 300 "$LABS_URL" target/pages $(python3 -I scripts/site/items.py target/pages)
             python3 -I scripts/site/pages_check.py "$LABS_URL" target/pages
             node crates/machinability-web/web/live-test.mjs after "${LABS_URL}machinability/" --profile "$RUNNER_TEMP/live-profile" --commit "$GITHUB_SHA"
           fi
