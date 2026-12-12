@@ -49,11 +49,14 @@ pub(super) fn show(params: &Value) -> Result<Value, PluginError> {
     let mut reply = json!({ "selected": selected });
     let saved = match load(&now) {
         Ok(saved) => saved,
-        // A panel file that does not read: the status says to rate again (review of PR #352).
-        Err(text) => {
+        // A panel file that does not read: the status says to rate again (review of PR #352),
+        // and on a place row that Fix chosen still works (review of PR #410).
+        Err(why) => {
+            let text = crate::saved::click_status(row, &why);
             status(&text)?;
             ui::show_panel(PANEL, true)?;
             reply["status"] = json!(text);
+            reply["saved_error"] = json!(why);
             return Ok(reply);
         }
     };
