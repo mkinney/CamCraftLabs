@@ -8,6 +8,9 @@ publishes as the release notes.
 
 - After an update of the plugin with SolidCraft left open, the panel's status says "Plugin updated: restart SolidCraft to finish the update if "could not refresh" still shows above." SolidCraft keeps the old version's "The plugin could not refresh after the design changed" banner until the design changes or SolidCraft restarts, also after **Rate**, and a plugin cannot clear it. The line goes at the next design change. The reply of `rate` has it in `update_note`.
 - Chamfers are their own check, MACH-EDGE-CHAMFER, apart from edge rounds (MACH-EDGE-ROUND). A chamfer that a stock chamfer tool cuts (60, 82, 90, 100 or 120 degrees included; a 45 degree chamfer is a 90 degree tool) is no longer a finding: the panel names the tool under the score, for example "MACH-EDGE-CHAMFER: 90 deg chamfer mill from the top, 1 pass per edge." A chamfer at any other angle is a costly finding with its own fixes.
+- Fixed: **Fix chosen** on a whole row changed nothing and said nothing when one corner could not take the radius (a 6 mm wide T-slot with R3.9). A fix of several corners now rounds the ones that fit, as one undoable fillet, and the panel names the rest: "Rounded 8 of 11 corners with R3.9; 3 at 6 mm wide walls need R3 or less, kept as they were." A fix that fails its check afterwards now says so in the panel too.
+- The update asks for your approval again: the plugin uses two more SolidCraft commands, `timeline.add` to test a fillet before it makes it, and `timeline.delete` to take a test, or a fix that failed its check, back.
+- Fixed: a fix in a slot twice as wide as the radius (R3 in a 6 mm slot) could be refused with "still finds sharp corners", because a corner across the slot was taken for the rounded one.
 
 ## [0.2.2] - 2026-12-11
 
