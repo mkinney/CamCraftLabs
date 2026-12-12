@@ -304,6 +304,13 @@ main > :not(.workspace), footer { max-width: 56rem; }
 .finding .pics svg [stroke="#d55e00"] { stroke: var(--pic-mark); }
 #fix label { display: block; margin-top: 0.5rem; }
 #fix-lines .gone { color: var(--gone); }
+/* The outcome of Apply fix beside its button (CamCraftLabs#334): running, refused, or done. */
+.fix-outcome { margin: 0.5rem 0; padding: 0.4rem 0.6rem; border-left: 4px solid var(--border); background: var(--panel); font-size: 0.92rem; }
+.fix-outcome.refused { border-left-color: var(--sev-will-fail); }
+.fix-outcome.done { border-left-color: var(--gone); }
+.fix-outcome .gone { color: var(--gone); }
+.fix-outcome ul { margin: 0.2rem 0; padding-left: 1.3rem; }
+.finding.fixed { border-left-color: var(--gone); cursor: default; }
 .finding .title { font-size: 1rem; }
 .finding .pics { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
 .finding .pics svg { width: 240px; max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: 3px; }

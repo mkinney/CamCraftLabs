@@ -35,7 +35,7 @@ const drop = async ({ evaluate, until, dropInPage, partB64 }, part) => {
 
 // Drops the test part `clean` on the page and checks the clean result, then drops `deep_hole` and
 // checks that the findings' filters, help and key lines are back. partB64(part): its STEP bytes
-// in base64. Returns a line for the log.
+// in base64. Prints a line for the log.
 export async function checkClean(page) {
   const { evaluate } = page;
   const s = await drop(page, "clean");
@@ -61,5 +61,5 @@ export async function checkClean(page) {
   const d = await evaluate(CLEAN_IN_PAGE);
   assert.equal(d.headline, null, "deep_hole after clean: no clean headline");
   assert.deepEqual([d.legend, d.hint, d.keyFindingLines], [true, true, 2], `deep_hole after clean: filters, help and key lines shown: ${JSON.stringify(d)}`);
-  return `clean part: "No problems found.", ${c.checks} checks in a closed list, no filters, help or key lines about findings; all back for deep_hole`;
+  console.log(`clean part: "No problems found.", ${c.checks} checks in a closed list, no filters, help or key lines about findings; all back for deep_hole`);
 }

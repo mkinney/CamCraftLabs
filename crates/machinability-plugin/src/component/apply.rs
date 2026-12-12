@@ -179,8 +179,12 @@ pub(super) fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
         .iter()
         .map(|b| run("model.faces", &json!({ "body": b })).unwrap_or(Value::Null))
         .collect();
-    let rated = crate::rate_within(&after, &s, &bodies, &model_faces, Some(memory()))
+    let mut rated = crate::rate_within(&after, &s, &bodies, &model_faces, Some(memory()))
         .map_err(PluginError::Unsupported)?;
+    // The verdict of the design's requirement (CamCraftLabs#398) on the fixed design. Best
+    // effort: the fix is made, and a failed read must not take it back.
+    let requirement = super::requirement::current().unwrap_or_default();
+    crate::requirement::add(&mut rated, requirement.as_deref());
     let text = crate::fix::status(&outcome);
     let now = token()?;
     let saved = crate::list::Saved {
