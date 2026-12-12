@@ -9,7 +9,7 @@ follow redirects and judge the last answer, as Pages sends `x.html` on to `x` an
 `x/` (Pages documentation, pages/configuration/serving-pages, "Route matching"). For each ITEM ("index" or a tool folder) the
 script asks `curl` for each file that the item deploys and for the folder page. Each answer must be
 HTTP 200 with the content type of the file: `application/wasm` for `.wasm`, and so on. A `.wasm`
-must also be byte for byte the built file (CamCraftLabs#328: a page must never run an older checker
+or `.bin` (a part of the design reader's engine, CamCraftLabs#430) must also be byte for byte the built file (CamCraftLabs#328: a page must never run an older checker
 than its own). A page (a folder or an `.html` file) must be byte for byte the built page, so it names
 the CSS, JS and WebAssembly of this build by their content hash, and its `Cache-Control` must make a
 browser ask again soon: `no-cache`, `no-store` or `max-age` of at most MAX_PAGE_AGE seconds
@@ -124,7 +124,7 @@ def check(base: str, site: Path, items: list[str], follow: bool = False) -> list
             for path in files_of(site, item):
                 url = base + quote(path)
                 page = is_page(path)
-                compare = page or path.endswith(".wasm")
+                compare = page or path.endswith((".wasm", ".bin"))
                 body.unlink(missing_ok=True)
                 head.unlink(missing_ok=True)
                 local = built_file(site, path)

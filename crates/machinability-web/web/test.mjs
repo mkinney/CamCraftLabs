@@ -99,12 +99,10 @@ for (const p of PARTS) {
   });
 }
 
-// CamCraftLabs#330: the page reads STEP files only. A SolidCraft design is rated by the SolidCraft
-// plugin, so the build has no design reader and the page fetches none (files.js gives the pointer).
-test("the built page has no SolidCraft design reader", async () => {
+// The design reader (CamCraftLabs#430) is apart, in its own folder; test-designs.mjs tests it.
+test("the page asks its own site for the module and the two example parts", async () => {
   const files = await readdir(dir);
-  assert.deepEqual(files.filter((f) => /machinability_sc|design\.js/.test(f)), []);
-  assert.ok(files.includes("files.js"), files.join(" "));
+  assert.ok(files.includes("files.js") && files.includes("design-reader"), files.join(" "));
   const app = await readFile(join(dir, "app.js"), "utf8");
   // What the page asks its own site for: the module and the two example parts (CamCraftLabs#267),
   // each a STEP file in the build.

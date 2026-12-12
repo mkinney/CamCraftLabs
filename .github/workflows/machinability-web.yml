@@ -1,14 +1,17 @@
 # machinability web (CamCraftLabs#97): builds the static page (STEP reader and machinability as
 # WebAssembly), compares its findings with the CLI on every test part of
-# data/machinability/expected.json in Node, and smoke-tests it in headless Chrome. The page reads STEP
-# files only (CamCraftLabs#330); the design-reader job still tests crates/machinability-sc, which the
-# page no longer loads. The build is an artifact only; nothing is deployed here (labs-site.yml
-# deploys from main).
+# data/machinability/expected.json in Node, and smoke-tests it in headless Chrome. The page also reads
+# SolidCraft designs (CamCraftLabs#430) with the design reader of crates/machinability-sc: every test
+# design goes through the built reader here. The build is an artifact only; nothing is deployed here
+# (ci.yml and labs-site.yml deploy from main).
 name: machinability-web
 on:
   pull_request:
     paths:
       - ".github/workflows/machinability-web.yml"
+      - ".github/actions/design-reader/**"
+      - "tools/mold-parts/designs/**"
+      - "data/mold/solidcraft/**"
       - "Cargo.*"
       - "crates/machinability-web/**"
       - "crates/machinability-sc/**"
@@ -20,6 +23,9 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/machinability-web.yml"
+      - ".github/actions/design-reader/**"
+      - "tools/mold-parts/designs/**"
+      - "data/mold/solidcraft/**"
       - "Cargo.*"
       - "crates/machinability-web/**"
       - "crates/machinability-sc/**"
@@ -32,28 +38,47 @@ permissions:
 jobs:
   # The design reader natively (its own workspace, CamCraftLabs#255): fmt, clippy and the tests that
   # run every test design through it and the page's reader against the CLI's stored output.
-  # Without its build cache (evicted, or never saved because the last run timed out) the job builds
-  # the SolidCraft engine three times (two clippy runs, the tests): about 70 minutes.
+  # CamCraftLabs#430: the job took 73 of its 75 minutes when its 7 GB cache was lost. Now:
+  # - a pull request builds SolidCraft here only when it changes the reader or this workflow (the
+  #   `page` job runs every test design through the built reader on every pull request); main always;
+  # - the build has no debug data (Cargo.toml, profile.dev), so the cache is a fraction of that size
+  #   and stays inside GitHub's 10 GB for the repository; only main saves it, so no pull request
+  #   pushes it out;
+  # - there is no second clippy run for wasm32: src/abi.rs is now compiled, and linted, natively.
   design-reader:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # a pull request's merge commit and its first parent, the base
+      - name: Does this run need the full set?
+        id: full
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] &&
+            git diff --quiet HEAD^1 HEAD -- crates/machinability-sc .github/workflows/machinability-web.yml; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "the design reader did not change: fmt only, the page job runs the test designs"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
-          targets: wasm32-unknown-unknown
-      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --manifest-path crates/machinability-sc/Cargo.toml --check
+      - if: steps.full.outputs.run == 'true'
+        uses: Swatinem/rust-cache@v2
         with:
           workspaces: crates/machinability-sc
-      - run: cargo fmt --manifest-path crates/machinability-sc/Cargo.toml --check
-      - run: cargo clippy --manifest-path crates/machinability-sc/Cargo.toml --all-targets --locked -- -D warnings
-      # The wasm-bindgen export (src/abi.rs) is built for wasm32 only.
-      - run: cargo clippy --manifest-path crates/machinability-sc/Cargo.toml --target wasm32-unknown-unknown --lib --locked -- -D warnings
-      - run: cargo test --manifest-path crates/machinability-sc/Cargo.toml --locked
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - if: steps.full.outputs.run == 'true'
+        run: cargo clippy --manifest-path crates/machinability-sc/Cargo.toml --all-targets --locked -- -D warnings
+      - if: steps.full.outputs.run == 'true'
+        run: cargo test --manifest-path crates/machinability-sc/Cargo.toml --locked
   page:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    # A few minutes with the engine of the design reader in the cache; its build without it.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -69,14 +94,20 @@ jobs:
       - run: cargo test -p machinability-web
       - name: Test the page text, its ids, the files it takes, the clean result and the machining intent of a design (CamCraftLabs#330, #349, #337, #396)
         run: node --test crates/machinability-web/web/files.test.mjs crates/machinability-web/web/intro.test.mjs crates/machinability-web/web/page-ids.test.mjs crates/machinability-web/web/clean.test.mjs crates/machinability-web/web/intent.test.mjs
+      - name: Test the scripts of the design reader (worker, time limits, the engine's parts; CamCraftLabs#430)
+        run: node --test crates/machinability-sc/web/design.test.mjs
+      - name: The engine of the design reader (from the cache, or built)
+        uses: ./.github/actions/design-reader
       - name: Build the page
         run: sh crates/machinability-web/build.sh target/machinability-web
       - name: Size of the modules
-        run: ls -l target/machinability-web/*.wasm
+        run: ls -l target/machinability-web/*.wasm target/machinability-web/design-reader
       - name: Build the CLI (the reference for the findings)
         run: cargo build -p machinability --release --locked
       - name: Test the built page (same findings as the CLI on every test part)
         run: node crates/machinability-web/web/test.mjs target/machinability-web target/release/machinability
+      - name: Test the built design reader (a design gives the findings of its STEP export, a broken one a plain error; CamCraftLabs#430)
+        run: node crates/machinability-web/web/test-designs.mjs target/machinability-web target/release/machinability
       - name: Test the findings list (cards, groups, filter, up/down)
         run: node --test crates/machinability-web/web/list.test.mjs
       - name: Test the Apply fix outcome text and when a fix is offered (CamCraftLabs#334)
@@ -109,8 +140,8 @@ jobs:
         with:
           name: machinability-web
           path: target/machinability-web
-  # The wheel and the Full screen button of the 3D view in Firefox and Safari (CamCraftLabs#382), on
-  # the page that the job above built. Chrome has the same checks in its smoke test. Both browsers
+  # The wheel and the Full screen button of the 3D view (CamCraftLabs#382) and a dropped SolidCraft
+  # design (CamCraftLabs#430) in Firefox and Safari, on the page that the job above built. Chrome has the same checks in its smoke test. Both browsers
   # and their WebDriver servers are part of the macOS image; Firefox on the Linux image has no WebGL.
   browsers:
     needs: page
@@ -129,5 +160,5 @@ jobs:
         with:
           name: machinability-web
           path: target/machinability-web
-      - name: The wheel and full screen in ${{ matrix.browser }}
+      - name: The wheel, full screen and a design in ${{ matrix.browser }}
         run: node crates/machinability-web/web/browsers-test.mjs target/machinability-web ${{ matrix.browser }}

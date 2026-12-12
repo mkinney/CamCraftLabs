@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/camcraft-nclint", "crates/camcraft-ncfacts", "crates/camcraft-audit", "crates/camcraft-clcheck", "crates/cl-check", "crates/discord-bot", "crates/findings", "crates/flow-telemetry", "crates/formulas", "crates/formulas-web","crates/graphify-import", "crates/machinability", "crates/machinability-web", "crates/machinability-plugin", "crates/mold", "crates/moldability-plugin","crates/ncfacts", "crates/nc-lint", "crates/nc-sim","crates/nclint-web", "crates/offset-check", "crates/patch-id-check", "crates/pin-check", "crates/plugin-release", "crates/pr-lint", "crates/refs", "crates/review-card", "crates/review-tui", "crates/schema-fingerprint"]
 # The CamCraft cross-check needs a local clone of CamCraft; it is its own workspace.
 # machinability-sc builds SolidCraft's engine (CamCraftLabs#255); its own workspace too, built by
-# the machinability-web workflow only.
+# crates/machinability-sc/build.sh for the web pages (CamCraftLabs#430).
 exclude = ["harness", "crates/machinability-sc"]
 
 # The same entries as CamCraft's [workspace.dependencies], so the fold-in crates keep one manifest (docs/fold-in.md).

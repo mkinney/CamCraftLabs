@@ -1,8 +1,8 @@
 // The machining intent of a SolidCraft design, read on the page from a dropped .sc (CamCraftLabs#396).
 // Original code. The SolidCraft plugin keeps the intent in the design (material, machine, finish,
-// smallest tool, stock; docs/machinability-plugin.md, "Machining intent"). The page still checks
-// STEP files only (CamCraftLabs#330): from a design it takes just these fields into its settings,
-// so the design's STEP export is checked as the plugin rates the design.
+// smallest tool, stock; docs/machinability-plugin.md, "Machining intent"). The page takes these fields
+// into its settings before it checks the design (CamCraftLabs#430), so it rates the design as the
+// plugin does.
 // A design file is a zip container (SolidCraft docs/design-container.md: entries stored or Deflate,
 // no ZIP64); a plugin's main document is plugins/<plugin id>/data.json in it (SolidCraft
 // docs/plugins.md, "Design storage"). Only that one entry is read; nothing is fetched or sent.
@@ -134,7 +134,7 @@ export function pageSettings(i) {
   return s;
 }
 
-// The sentence after the plugin pointer: what the settings now are, and what to do next.
+// The sentence after the result of a design: what the settings now are, and that they were used.
 // `materialName` is the material's name on the page (its id when the page does not list it).
 export function intentNote(i, materialName) {
   const parts = [];
@@ -143,5 +143,5 @@ export function intentNote(i, materialName) {
   if (i.finish_ra !== undefined) parts.push(`Ra ${i.finish_ra} µm`);
   if (i.tool_min_diameter !== undefined) parts.push(`${i.tool_min_diameter} mm smallest tool (radius ${i.tool_min_diameter / 2} mm)`);
   if (i.stock !== undefined) parts.push(`stock ${i.stock.join(" x ")} mm`);
-  return `Its machining intent is now in the settings below: ${parts.join(", ")}. Drop its STEP export to check it with them.`;
+  return `It was checked with its machining intent, now in the settings above: ${parts.join(", ")}.`;
 }

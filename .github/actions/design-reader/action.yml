@@ -1,0 +1,38 @@
+# The SolidCraft design reader of the web pages (CamCraftLabs#430), for a job that then builds the
+# machinability page: puts the built engine in target/design-reader, where
+# crates/machinability-sc/build.sh looks for it. The engine takes most of an hour to build on a runner
+# and changes only with its own sources, so the built one (about 40 MB) is kept in the cache: a job
+# with the cache builds no SolidCraft at all. GitHub gives a run on main only the caches that main
+# saved, never one of a pull request.
+# The job needs: the checkout, Rust with wasm32-unknown-unknown, and Node 20 or later (on the image).
+name: design-reader
+description: The SolidCraft engine of the design reader, from the cache or built
+runs:
+  using: composite
+  steps:
+    - id: cache
+      # actions/cache v6.1.0
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      with:
+        path: |
+          target/design-reader/engine
+          target/design-reader/stamp
+        key: design-reader-${{ hashFiles('crates/machinability-sc/Cargo.toml', 'crates/machinability-sc/Cargo.lock', 'crates/machinability-sc/build.sh', 'crates/machinability-sc/pack.mjs', 'crates/machinability-sc/src/**') }}
+    - name: Build the engine (only without the cache)
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: sh
+      run: |
+        v=$(sed -n 's/^wasm-bindgen = "=\([0-9.]*\)"$/\1/p' crates/machinability-sc/Cargo.toml)
+        cargo install wasm-bindgen-cli --version "$v" --locked
+        sh crates/machinability-sc/build.sh
+        # Nothing but the built engine is used after this; the disk of a runner is small.
+        rm -rf target/machinability-sc
+    - name: Keep the engine
+      if: steps.cache.outputs.cache-hit != 'true'
+      # actions/cache v6.1.0
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+      with:
+        path: |
+          target/design-reader/engine
+          target/design-reader/stamp
+        key: ${{ steps.cache.outputs.cache-primary-key }}

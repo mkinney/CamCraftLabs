@@ -24,8 +24,9 @@ export async function checkNoRequests(dir) {
   // The page's scripts: no network call except fetch of a plain relative file, no URL in a
   // variable, no image or beacon, no dynamic code. The one image source is svgUrl(), a data: URL
   // of a picture that the analysis drew (CamCraftLabs#269).
-  for (const name of ["app.js", "directions.js", "glue.js", "view.js", "viewbar.js", "gestures.js", "fullscreen.js","camera.js", "edges.js", "palette.js", "findings.js", "fixcard.js", "fixtext.js", "list.js", "scoretable.js", "theme.js", "files.js", "file-name.js", "clean.js"]) {
-    const js = await readFile(join(dir, name), "utf8");
+  for (const name of ["app.js", "directions.js", "glue.js", "view.js", "viewbar.js", "gestures.js", "fullscreen.js","camera.js", "edges.js", "palette.js", "findings.js", "fixcard.js", "fixtext.js", "list.js", "scoretable.js", "theme.js", "files.js", "design-file.js", "intent.js", "file-name.js", "clean.js"]) {
+    // The one dynamic import is the design reader of this folder, by its fixed name (CamCraftLabs#430).
+    const js = (await readFile(join(dir, name), "utf8")).replace('import("./design-reader/design.js")', "");
     assert.doesNotMatch(
       js,
       /XMLHttpRequest|sendBeacon|WebSocket|EventSource|new Image|importScripts|import\(|innerHTML|insertAdjacentHTML|document\.write|eval\(|new Function|navigator\[|window\.open|\.assign\(|location\.(href\s*=|replace\()|location\s*=[^=]|\.src\s*=(?!\s*svgUrl\()|setAttribute\(\s*["'`](src|href)|\.href\s*=\s*["'`]?(https?:|\/\/)/,
