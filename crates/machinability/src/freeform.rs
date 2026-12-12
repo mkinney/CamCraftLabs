@@ -270,7 +270,7 @@ fn round_about(brep: &Brep, face: usize, d: V) -> bool {
 }
 
 /// The faces finished in 3D. Left out: planes (a sloped plane is MACH-ODD-ANGLE's, a chamfer
-/// MACH-EDGE-ROUND's); cylinders and cones round a tool direction (the side of an end mill, a
+/// MACH-EDGE-CHAMFER's); cylinders and cones round a tool direction (the side of an end mill, a
 /// chamfer or countersink tool); convex rounds (MACH-EDGE-ROUND's); and concave fillets no larger
 /// than the largest stock ball, which that ball cuts in one pass along the edge.
 pub fn faces(brep: &Brep, s: &Settings, largest_ball: f64) -> Vec<usize> {
