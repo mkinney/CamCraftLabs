@@ -142,7 +142,8 @@ pub enum When {
     /// The code is written in the block.
     #[default]
     InBlock,
-    /// The code is the active motion mode (written or modal) and the block moves an axis.
+    /// The code is the active motion mode (written or modal) and the block moves an axis
+    /// with it (the axis words of a G92, G28 or G31 block, for example, are not its own).
     Motion,
 }
 
@@ -171,6 +172,8 @@ pub enum State {
     InverseTime,
     /// Constant surface speed G96 is active (not ended by G97 in this block).
     ConstantSurfaceSpeed,
+    /// An earlier block selected G18 or G19 (and this block selects no plane).
+    NotXyPlane,
 }
 
 fn unbounded() -> f64 {
@@ -268,53 +271,39 @@ pub enum Check {
     },
 }
 
-/// The rule files that ship with the crate: `(control id, JSON text)`.
-const BUILTIN: &[(&str, &str)] = &[
-    ("fanuc-0if-mc", include_str!("../rules/fanuc-0if-mc.json")),
-    ("grbl", include_str!("../rules/grbl.json")),
-    ("grblhal", include_str!("../rules/grblhal.json")),
-    ("haas-ngc-mill", include_str!("../rules/haas-ngc-mill.json")),
-    (
-        "heidenhain-tnc640",
-        include_str!("../rules/heidenhain-tnc640.json"),
-    ),
-    ("linuxcnc", include_str!("../rules/linuxcnc.json")),
-    ("mach4", include_str!("../rules/mach4.json")),
-    (
-        "okuma-osp-p300",
-        include_str!("../rules/okuma-osp-p300.json"),
-    ),
-    (
-        "okuma-osp-u100l",
-        include_str!("../rules/okuma-osp-u100l.json"),
-    ),
-    (
-        "okuma-osp5000l-g",
-        include_str!("../rules/okuma-osp5000l-g.json"),
-    ),
-    (
-        "okuma-osp5020m",
-        include_str!("../rules/okuma-osp5020m.json"),
-    ),
-    ("prototrak", include_str!("../rules/prototrak.json")),
-    (
-        "sinumerik-801t",
-        include_str!("../rules/sinumerik-801t.json"),
-    ),
-    (
-        "sinumerik-810m",
-        include_str!("../rules/sinumerik-810m.json"),
-    ),
-    (
-        "sinumerik-840d",
-        include_str!("../rules/sinumerik-840d.json"),
-    ),
-    ("tinyg", include_str!("../rules/tinyg.json")),
-    (
-        "tormach-pathpilot",
-        include_str!("../rules/tormach-pathpilot.json"),
-    ),
-];
+/// The rule files that ship with the crate, as `(control id, JSON text)`: one line for each.
+macro_rules! builtin {
+    ($($name:literal,)*) => {
+        &[$(($name, include_str!(concat!("../rules/", $name, ".json")))),*]
+    };
+}
+
+const BUILTIN: &[(&str, &str)] = builtin!(
+    "fanuc-0if-mc",
+    "grbl",
+    "grblhal",
+    "haas-ngc-mill",
+    "heidenhain-tnc640",
+    "linuxcnc",
+    "mach4",
+    "okuma-osp-p300",
+    "okuma-osp-u100l",
+    "okuma-osp5000l-g",
+    "okuma-osp5020m",
+    "prototrak",
+    "sinumerik-801t",
+    "sinumerik-808d-mill",
+    "sinumerik-808d-turn",
+    "sinumerik-810m",
+    "sinumerik-828d-mill",
+    "sinumerik-840d",
+    "sinumerik-one",
+    "sodick-edm",
+    "tinyg",
+    "tormach-pathpilot",
+    "uccnc",
+    "winpcnc",
+);
 
 impl RuleSet {
     /// Reads a rule file (JSON text) and checks that every code in it parses.
@@ -323,13 +312,13 @@ impl RuleSet {
             serde_json::from_str(text).map_err(|e| Error::Rule(format!("rule file: {e}")))?;
         for rule in &set.rules {
             if let Check::ForbiddenWhile {
-                state: State::CannedCycle | State::ArcMotion,
+                state: State::CannedCycle | State::ArcMotion | State::NotXyPlane,
                 same_block: true,
                 ..
             } = rule.check
             {
                 return Err(Error::Rule(format!(
-                    "rule {}: same_block does not apply to canned_cycle and arc_motion",
+                    "rule {}: same_block does not apply to canned_cycle, arc_motion and not_xy_plane",
                     rule.id
                 )));
             }

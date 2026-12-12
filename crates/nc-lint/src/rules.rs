@@ -146,7 +146,8 @@ pub enum When {
     /// The code is written in the block.
     #[default]
     InBlock,
-    /// The code is the active motion mode (written or modal) and the block moves an axis.
+    /// The code is the active motion mode (written or modal) and the block moves an axis
+    /// with it (the axis words of a G92, G28 or G31 block, for example, are not its own).
     Motion,
 }
 
@@ -175,6 +176,8 @@ pub enum State {
     InverseTime,
     /// Constant surface speed G96 is active (not ended by G97 in this block).
     ConstantSurfaceSpeed,
+    /// An earlier block selected G18 or G19 (and this block selects no plane).
+    NotXyPlane,
 }
 
 fn unbounded() -> f64 {
@@ -279,13 +282,13 @@ impl RuleSet {
         let set: RuleSet = toml::from_str(text).map_err(|e| format!("rule file: {e}"))?;
         for rule in &set.rules {
             if let Check::ForbiddenWhile {
-                state: State::CannedCycle | State::ArcMotion,
+                state: State::CannedCycle | State::ArcMotion | State::NotXyPlane,
                 same_block: true,
                 ..
             } = rule.check
             {
                 return Err(format!(
-                    "rule {}: same_block does not apply to canned_cycle and arc_motion",
+                    "rule {}: same_block does not apply to canned_cycle, arc_motion and not_xy_plane",
                     rule.id
                 ));
             }

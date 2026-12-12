@@ -3,7 +3,9 @@
 
 use crate::advice::Advice;
 use crate::rules::{Check, Rule, RuleSet, Scope, Severity, State, When, codes};
-use crate::state::{Modal, MoveKind, block_motion, is_cycle, letter_index, moves_axis};
+use crate::state::{
+    Modal, MoveKind, block_motion, is_cycle, letter_index, moves_axis, own_axis_words,
+};
 use crate::token::{Block, Code, Dialect, FormatIssue, tokenize_joined};
 
 /// One finding.
@@ -173,6 +175,7 @@ fn state_name(s: State) -> &'static str {
         State::ArcMotion => "in arc mode (G02/G03)",
         State::InverseTime => "inverse time feed (G93) is active",
         State::ConstantSurfaceSpeed => "constant surface speed (G96) is active",
+        State::NotXyPlane => "the active plane is G18 or G19",
     }
 }
 
@@ -186,14 +189,14 @@ fn forbidden_now(
     state: State,
     same_block: bool,
 ) -> Option<(Code, bool)> {
+    let has = |n| block.has_code(('G', n));
     let before = match state {
-        State::CannedCycle => modal.motion.is_some_and(is_cycle) && !block.has_code(('G', 800)),
-        State::CutterComp => modal.comp && !block.has_code(('G', 400)),
+        State::CannedCycle => modal.motion.is_some_and(is_cycle) && !has(800),
+        State::CutterComp => modal.comp && !has(400),
         State::ArcMotion => matches!(modal.effective_motion(block), Some(('G', 20 | 30))),
-        State::InverseTime => {
-            modal.inverse_time && !block.has_code(('G', 940)) && !block.has_code(('G', 950))
-        }
-        State::ConstantSurfaceSpeed => modal.css && !block.has_code(('G', 970)),
+        State::InverseTime => modal.inverse_time && !has(940) && !has(950),
+        State::ConstantSurfaceSpeed => modal.css && !has(970),
+        State::NotXyPlane => modal.plane != 170 && !has(170) && !has(180) && !has(190),
     };
     if before {
         return list
@@ -220,7 +223,7 @@ fn state_setters(state: State) -> &'static [Code] {
         State::CutterComp => &[('G', 410), ('G', 420), ('G', 411), ('G', 421)],
         State::InverseTime => &[('G', 930)],
         State::ConstantSurfaceSpeed => &[('G', 960)],
-        State::CannedCycle | State::ArcMotion => &[],
+        State::CannedCycle | State::ArcMotion | State::NotXyPlane => &[],
     }
 }
 
@@ -232,6 +235,7 @@ fn state_after(modal: &Modal, s: State) -> bool {
         State::ArcMotion => matches!(modal.motion, Some(('G', 20 | 30))),
         State::InverseTime => modal.inverse_time,
         State::ConstantSurfaceSpeed => modal.css,
+        State::NotXyPlane => modal.plane != 170,
     }
 }
 
@@ -241,7 +245,7 @@ fn triggered(block: &Block, modal: &Modal, triggers: &[Code], when: When) -> Opt
         When::InBlock => triggers.iter().copied().find(|c| block.has_code(*c)),
         When::Motion => {
             let m = modal.motion?;
-            (triggers.contains(&m) && moves_axis(block)).then_some(m)
+            (triggers.contains(&m) && moves_axis(block) && !own_axis_words(block)).then_some(m)
         }
     }
 }

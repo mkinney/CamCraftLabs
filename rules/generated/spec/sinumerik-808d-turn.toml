@@ -1,0 +1,182 @@
+# Spec for the generated rule file rules/generated/sinumerik-808d-turn.toml (CamCraftLabs#443).
+# Native Siemens language only (not the ISO dialect after G291). Every rule cites verified
+# ncfacts claims of data/ncfacts/sinumerik-808d-turn.jsonl. The faulty program is the
+# negative test of the claim: the rule must fire on it.
+
+control = "sinumerik-808d-turn"
+title = "Siemens Sinumerik 808D ADVANCED (lathe, generated from ncfacts)"
+keywords = ["NORM", "KONT", "KONTC", "KONTT"]
+
+[docs]
+"SINUMERIK 808D ADVANCED Programming and Operating Manual (Turning) 6FC5398-5DP10-0BA7" = "6FC5398-5DP10-0BA7"
+
+[[rule]]
+id = "SINUMERIK-808D-TURN-01"
+predicate = "claims"
+page = 106
+claims = [
+  { subject = "G4", predicate = "same_block", object = "requires separate block", page = 106 },
+  { subject = "G4", predicate = "same_block", object = "must be in separate block", page = 306 },
+]
+check = { kind = "only_g_code", codes = ["G04"] }
+why = "A dwell G4 must have its own block: no other G code may share it."
+clean = "N50 G4 F1\n"
+fault = "N50 G4 F1 G90\n"
+
+[[rule]]
+id = "SINUMERIK-808D-TURN-02"
+predicate = "claims"
+page = 106
+claims = [
+  { subject = "G4", predicate = "requires_word", object = "F or S", page = 106 },
+]
+check = { kind = "requires_word", triggers = ["G04"], any_of = ["F", "S"] }
+why = "A dwell G4 needs its duration: F in seconds or S in spindle turns."
+clean = "N50 G4 S30\n"
+fault = "N50 G4\n"
+
+[[rule]]
+id = "SINUMERIK-808D-TURN-03"
+predicate = "claims"
+page = 306
+claims = [
+  { subject = "G74", predicate = "same_block", object = "must be in separate block", page = 306 },
+  { subject = "G75", predicate = "same_block", object = "must be in separate block", page = 306 },
+]
+check = { kind = "only_g_code", codes = ["G74", "G75"] }
+why = "The reference point approach G74 and the fixed point approach G75 must have their own block."
+clean = "N60 G74 X0 Z0\n"
+fault = "N60 G90 G74 X0 Z0\n"
+
+# Page 304 also states that a block holds at most one G function of each group.
+[[rule]]
+id = "SINUMERIK-808D-TURN-04"
+predicate = "in_modal_group"
+groups = ["1", "2", "6", "7", "8", "9", "10", "12", "13", "14", "15", "18", "47"]
+page = 305
+why = "A block may hold at most one G code of each group; two of one group contradict each other (for example G96 and G97)."
+clean = "N10 G18 G90 G95 G54 G40\nN20 G0 X30 Z2\n"
+fault = "N10 G96 G97 S200\n"
+
+[[rule]]
+id = "SINUMERIK-808D-TURN-05"
+predicate = "claims"
+page = 128
+claims = [
+  { subject = "M", predicate = "limit", object = "max 5 M functions per block", page = 128 },
+  { subject = "M", predicate = "limit", object = "maximum 5 M functions per block", page = 308 },
+]
+check = { kind = "max_per_block", letter = "M", max = 5 }
+why = "A block may hold at most five M functions."
+clean = "N10 M4 M8\n"
+fault = "N10 M3 M7 M8 M41 M10 M11\n"
+
+# A warning: a block that the tokenizer skips (for example one with `CHF=`) can hold the
+# G1 that ended the arc mode.
+[[rule]]
+id = "SINUMERIK-808D-TURN-06"
+predicate = "claims"
+page = 124
+severity = "warning"
+claims = [
+  { subject = "G41", predicate = "same_block", object = "G0 or G1", page = 124 },
+  { subject = "G42", predicate = "same_block", object = "G0 or G1", page = 124 },
+  { subject = "G40", predicate = "same_block", object = "G0 or G1", page = 126 },
+]
+check = { kind = "forbidden_while", codes = ["G40", "G41", "G42"], state = "arc_motion" }
+why = "Tool nose radius compensation can only be turned on or off in a straight move, with G0 or G1 active. Only a warning: a G1 in a block with an assignment such as CHF= is not read."
+clean = "N70 G2 X30 Z-5 I5 K0 F0.2\nN80 G1 G40 X40\n"
+fault = "N70 G2 X30 Z-5 I5 K0 F0.2\nN80 G40 X40\n"
+
+[[rule]]
+id = "SINUMERIK-808D-TURN-07"
+predicate = "claims"
+page = 101
+claims = [
+  { subject = "G34", predicate = "requires_word", object = "I or K, F", page = 101 },
+  { subject = "G35", predicate = "requires_word", object = "I or K, F", page = 101 },
+]
+check = { kind = "requires_word", triggers = ["G34", "G35"], any_of = ["I", "K"] }
+why = "The variable-lead threads G34 and G35 need the starting lead in an I (X) or K (Z) word."
+clean = "N90 G34 Z-40 K2 F0.1\n"
+fault = "N90 G34 Z-40 F0.1\n"
+
+[[rule]]
+id = "SINUMERIK-808D-TURN-08"
+predicate = "claims"
+page = 101
+claims = [
+  { subject = "G34", predicate = "requires_word", object = "I or K, F", page = 101 },
+  { subject = "G35", predicate = "requires_word", object = "I or K, F", page = 101 },
+]
+check = { kind = "requires_word", triggers = ["G34", "G35"], any_of = ["F"] }
+why = "In a G34 or G35 block the F word is the change of the lead, not the feed rate, so the block needs its own F."
+clean = "N90 G35 Z-40 K2 F0.1\n"
+fault = "N90 G35 Z-40 K2\n"
+
+# The claim starts at T1; T0 is let through, because no claim says that it is an error.
+[[rule]]
+id = "SINUMERIK-808D-TURN-09"
+predicate = "claims"
+page = 310
+claims = [
+  { subject = "T", predicate = "limit", object = "1 to 32000 unsigned integer", page = 310 },
+]
+check = { kind = "word_range", word = "T", min = 0, max = 32000, integer = true }
+why = "A tool number T is a whole number of at most 32000. T0 is not flagged."
+clean = "N20 T4 D1\n"
+fault = "N20 T32001 D1\n"
+
+[[rule]]
+id = "SINUMERIK-808D-TURN-10"
+predicate = "claims"
+page = 304
+claims = [
+  { subject = "D", predicate = "limit", object = "0 to 9 unsigned integer", page = 304 },
+]
+check = { kind = "word_range", word = "D", min = 0, max = 9, integer = true }
+why = "A tool has at most nine offset records, D1 to D9; D0 turns the offset off."
+clean = "N20 T4 D1\n"
+fault = "N20 T4 D10\n"
+
+[[rule]]
+id = "SINUMERIK-808D-TURN-11"
+predicate = "claims"
+page = 304
+claims = [
+  { subject = "F", qualifier = "feed", predicate = "limit", object = "0.001 to 99999.999", page = 304 },
+  { subject = "F", qualifier = "dwell", predicate = "limit", object = "0.001 to 99999.999", page = 304 },
+  { subject = "F", qualifier = "thread-lead-change", predicate = "limit", object = "0.001 to 99999.999", page = 304 },
+]
+check = { kind = "word_range", word = "F", min = 0.001, max = 99999.999 }
+why = "An F word (feed rate, dwell time, or the lead change of G34/G35) must be between 0.001 and 99999.999."
+clean = "N30 G1 Z-10 F0.2\n"
+fault = "N30 G1 Z-10 F0\n"
+
+[[rule]]
+id = "SINUMERIK-808D-TURN-12"
+predicate = "claims"
+page = 309
+claims = [
+  { subject = "N", predicate = "limit", object = "0 to 99999999 unsigned integer", page = 309 },
+]
+check = { kind = "word_range", word = "N", min = 0, max = 99999999, integer = true }
+why = "A block number N is a whole number of at most eight digits."
+clean = "N10 G0 X1\n"
+fault = "N100000000 G0 X1\n"
+
+# A warning: a subroutine may also end with RET (p.136), which is not a G or M code.
+[[rule]]
+id = "SINUMERIK-808D-TURN-13"
+predicate = "claims"
+page = 308
+severity = "warning"
+claims = [
+  { subject = "M30", predicate = "is_a", object = "end of main program", page = 308 },
+  { subject = "M2", predicate = "note", object = "returns from subroutine and interrupts G64", page = 136 },
+  { subject = "M17", predicate = "is_a", object = "end of subroutine", page = 309 },
+]
+check = { kind = "program_end", codes = ["M02", "M30", "M17"] }
+why = "A main program ends with M30 or M2 and a subroutine with M17. Only a warning: a subroutine may end with RET, which this check does not read."
+clean = "N140 M30\n"
+fault = "N140 M5\n"
