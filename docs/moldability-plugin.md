@@ -100,3 +100,55 @@ update path (one release to the next) runs with the second release: `publish.py 
 moldability` runs it itself, and on its own it is
 `python3 -I release/solidcraft-machinability/dry_run.py mkinney/solidcraft-moldability v0.1.0 <new tag> --plugin moldability`
 (without `--plugin moldability` it looks for the machinability plugin and fails).
+
+## README screenshots
+
+Seven pictures of the plugin in SolidCraft, the set of the machinability README (CamCraftLabs#431).
+They are **not taken yet**. Open the SolidCraft window only from a desk session with a screen, never
+from a background job (it crashed SolidCraft there). Install the plugin from its release
+(`mkinney/solidcraft-moldability`, **Install from GitHub**; SolidCraft 0.61.0 names the button
+**Install from URL…**), give it an empty work folder with a neutral name, and open the parts of
+`data/mold/solidcraft/`. Check each with the dialog's defaults: injection, PP, pull +Z.
+
+| File in `release/solidcraft-moldability/repo/docs/images/` | What to do | What it must show |
+|---|---|---|
+| `02-install-from-github.png` | Type the repository in the install dialog | The dialog with `mkinney/solidcraft-moldability` |
+| `03-permission-screen.png` | **Review package** | The version, the `file` command group and the folder request; not the chosen folder's path |
+| `05-checked-count-and-findings.png` | `undercut.step`, **Moldability** on the Inspect tab | The panel with the count (5 findings) and the first rows |
+| `06-draft-marked-on-model.png` | `draft.step`, click the first draft finding | Its faces selected |
+| `07-undercut-marked-on-model.png` | `undercut.step`, click the undercut finding | Its face selected |
+| `08-thin-wall-marked-on-model.png` | `wall.step`, click the wall finding | The finding's faces selected |
+| `09-clean-part-no-problems.png` | `clean.step` | "No problems found for this process, material and pull." |
+
+The panel gives a count of findings and no score, and it changes nothing in the design, so there is
+no score and no "fix applied" picture to take. Save PNGs at most 1600 pixels wide, with no account
+name, private file or path in view; crop the install pictures to their dialog.
+
+Then, in one pull request, add the seven files and this text to
+`release/solidcraft-moldability/repo/README.md`. The tests
+(`release/solidcraft-machinability/test_publish_plugins.py`) refuse a part of the set, a picture
+that the README does not show, and one without alt text.
+
+Before `## Install`:
+
+```markdown
+![A part checked in SolidCraft: the count and the findings, most serious first](docs/images/05-checked-count-and-findings.png)
+
+| | |
+|---|---|
+| ![Draft finding: the faces without enough draft marked on the model](docs/images/06-draft-marked-on-model.png) | ![Undercut finding: the face the pull cannot release marked on the model](docs/images/07-undercut-marked-on-model.png) |
+| Faces without enough draft. | A face that the pull cannot release. |
+| ![Wall finding: the thin wall marked on the model](docs/images/08-thin-wall-marked-on-model.png) | ![A clean part: no problems found](docs/images/09-clean-part-no-problems.png) |
+| A wall thinner than the material's range. | A part with nothing to fix. |
+```
+
+Under steps 2 and 3 of `## Install`:
+
+```markdown
+   ![The install dialog with mkinney/solidcraft-moldability](docs/images/02-install-from-github.png)
+
+   ![The review screen: what the plugin asks for](docs/images/03-permission-screen.png)
+```
+
+The pictures reach the plugin's repository with the next `publish.py --plugin moldability` run. That
+run needs a version newer than the published one.

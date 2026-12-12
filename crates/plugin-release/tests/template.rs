@@ -99,6 +99,19 @@ fn the_repository_holds_only_the_release_files() {
                 "docs/images/08-clean-part-no-problems.png",
             ]);
         }
+        // CamCraftLabs#431: the moldability README's screenshots, all or none
+        // (they are taken on a desktop, docs/moldability-plugin.md).
+        if id == "moldability" && list.iter().any(|f| f.starts_with("docs/images/")) {
+            expected.extend_from_slice(&[
+                "docs/images/02-install-from-github.png",
+                "docs/images/03-permission-screen.png",
+                "docs/images/05-checked-count-and-findings.png",
+                "docs/images/06-draft-marked-on-model.png",
+                "docs/images/07-undercut-marked-on-model.png",
+                "docs/images/08-thin-wall-marked-on-model.png",
+                "docs/images/09-clean-part-no-problems.png",
+            ]);
+        }
         expected.sort();
         assert_eq!(list, expected, "{repo}");
         let make = read("make-repo.sh");
