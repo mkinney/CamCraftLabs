@@ -1,7 +1,7 @@
 # Discord test server: owner results (CamCraftLabs#44)
 
 Status: **not run yet.** The owner fills this in after trying the nine Labs commands on the
-test server through CamCraft Bot. The setup is in
+test server through CamCraft Bot. CamCraftLabs#44 stays open until then. The setup is in
 [discord-test-server.md](discord-test-server.md), "The gateway hand-off route". Write no host
 name, URL, ID or token here.
 

@@ -136,7 +136,8 @@ The rehearsal does not replace the run below: Discord takes no part in it.
    and both forms of `/support`: `/support post:<post>` and `/support vendor:<vendor> model:<model>`,
    picking the vendor and model from the autocomplete list).
    `/machinability` and `/audit` answer "working" first. Then the result replaces it.
-7. Record the run on CamCraftLabs#167: the date, the commands tried, what the answers were, and
+7. Record the run on CamCraftLabs#167 (the test-server item of CamCraftLabs#44; close #167 after
+   the record, then #44 closes by hand): the date, the commands tried, what the answers were, and
    that no file stays on the host (`ls $TMPDIR` before and after). A record in this form is
    enough (no host name, URL, ID or token in it):
 
