@@ -55,9 +55,9 @@ Page numbers are the printed page numbers in the page footer.
 | Spindle power | 1.5 hp (1.1 kW), p. 33 | 2 hp (1.5 kW), 4.5 hp peak, p. 30 |
 | Spindle-to-table maximum clearance | 13.75 in, p. 33 | 13.75 in, p. 30 (minimum 0.5 in, same page) |
 
-Tormach's 770MX specification sheets of 07/21 (p. 1) and 03/26 (pp. 1 and 2) give the same
-feed limits as the MF manual (X and Y 300, Z 250 in/min). They give no rapid rate, axis
-acceleration, tool change time or spindle start time.
+Tormach's 770MX specification sheets of 07/21 (p. 1) and 03/26 (p. 1) give the same
+feed limits as the MF manual (X and Y 300, Z 250 in/min). Neither sheet gives a rapid rate,
+axis acceleration, tool change time or spindle start time (03/26: pp. 1 and 2 read).
 
 ### Tool changer pockets: a different Tormach document
 
@@ -106,6 +106,22 @@ the one of 03/26 (p. 1) and both operator manuals give 13.75 in. The larger one 
 ML manual's own numbers: 0.5 in smallest clearance plus 13.25 in of Z travel (p. 30). If this machine has 12.75 in,
 its table is 1 in higher than the file says, and the check would miss a hit in that inch.
 
+**A drawing that agrees, for the other serials.** Tormach's space planning drawing 54362
+(*770MX Mill Space Planning*, revision A, 2025-12; sheet 5 prints 50445 as its number) has
+more sizes. The copy that was read is
+named for **ML** machines, and this machine is MF, so the machine file takes nothing from it.
+It says that its numbers can differ by 12 mm and that nobody may scale it. It gives:
+
+| Value | Drawing 54362 | Sheet |
+|---|---|---|
+| Table outline from its centre | 13.0 in to each side in X, 4.0 in in Y | 5 |
+| Travel from the table centre | 7.0 in to each side in X, 3.8 in in Y: the travel is centred on the table, as TD10627 p. 3 says | 5 |
+| Parts beside the table outline | to 21.9 in from the centre at one end in X, and to 6.5 in on one side in Y; the box in the machine file does not have them | 5 |
+| Tool holder above the table top at the Z limits | 13.65 in and 0.40 in. With the 2 mm gap under the nose (UM10587 p. 106) the first one fits a clearance of 13.75 in, not 12.75 in | 5 |
+| Spindle axis to the enclosure sides | 79.9 cm and 61.6 cm | 4 |
+| Table to the enclosure at the X limits | 5.2 cm and 8.4 cm left free | 4 |
+| Column width and height, head size | no number | 1 to 5 |
+
 On this machine the head, column and enclosure move with the spindle relative to the table
 (p. 106). The machine file would give them `moves_with = "spindle"` (head) or `"spindle_xy"`
 (column, enclosure); see
@@ -126,7 +142,8 @@ What the owner must measure (each value goes into `machines/tormach-770mx.toml` 
    nose up.
 4. **Enclosure** (`moves_with = "spindle_xy"`): the walls that the table can reach, from
    the spindle axis. The enclosure kit's installation guide TD10712 (Version 1119A,
-   pp. 1 to 12) gives no dimensions.
+   pp. 1 to 12) gives no dimensions. Expected from the ML drawing above: 79.9 cm and 61.6 cm
+   from the spindle axis to the sides.
 5. **Tool envelope**: the tool and holder of the job, given with `--tool-envelope`. Count the
    2 mm gap between the flange and the nose (p. 106) in the holder length.
 6. **Which manual**: answered — the serial prefix is MF (owner, 2026-12-11,

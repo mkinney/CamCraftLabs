@@ -13,6 +13,7 @@ use nc_lint::{RuleSet, Severity, canon, grbl_sim, lint};
 
 const USAGE: &str = "usage:
   nc-lint lint --control <name> | --rules <rules.toml> [--format brief|text|markdown|json] <file.nc>...
+  nc-lint --list-controls      (the built-in rule sets: id, rule count and title)
   nc-lint readback [--noise <noise.toml>] [--tol <units>] <file.nc> <file.canon>
   nc-lint readback --grbl-blocks <blocks.txt> [--noise <noise.toml>] [--tol <units>]
                    <file.nc> <responses.txt>      (grbl-sim output instead of rs274)
@@ -249,9 +250,19 @@ fn run_lane(args: &[String]) -> Result<bool, String> {
     Ok(run.failed())
 }
 
+/// Prints one line for each built-in rule set: id, rule count and title.
+fn list_controls() -> Result<bool, String> {
+    for c in builtin::CONTROLS {
+        let set = RuleSet::from_toml(builtin::rules_toml(c).unwrap_or_default())?;
+        println!("{c}\t{} rules\t{}", set.rules.len(), set.title);
+    }
+    Ok(false)
+}
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let result = match args.first().map(String::as_str) {
+        Some("--list-controls") => list_controls(),
         Some("lint") => run_lint(&args[1..]),
         Some("readback") => run_readback(&args[1..]),
         Some("lane") => run_lane(&args[1..]),

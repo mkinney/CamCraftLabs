@@ -45,7 +45,7 @@ pub(crate) fn app_with(bytes: &[u8]) -> (App, Arc<AtomicUsize>) {
     };
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     (
-        App::load(&root, key(), Box::new(stub)).expect("load"),
+        App::load(&root, Some(key()), Box::new(stub)).expect("load"),
         calls,
     )
 }

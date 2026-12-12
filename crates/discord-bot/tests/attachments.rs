@@ -119,7 +119,7 @@ fn attachments_are_gone_after_the_answer() {
         max_wait: MAX_WAIT,
     };
     let app = Arc::new(
-        App::load(&root, key, Box::new(fetch))
+        App::load(&root, Some(key), Box::new(fetch))
             .expect("load")
             .with_jobs(jobs),
     );
