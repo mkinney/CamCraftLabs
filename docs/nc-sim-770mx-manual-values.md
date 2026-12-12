@@ -46,6 +46,8 @@ Page numbers are the printed page numbers in the page footer.
 |---|---|---|
 | Spindle speed ranges | two belt ranges: low 175 to 3,250 rpm, high 525 to 10,000 rpm, p. 32 and p. 106 | one range, 250 to 10,000 rpm, p. 98 |
 | Rapid (G0) rate | not in manual (p. 210 says only that G0 moves at the traverse rate, or slower if the machine cannot go that fast) | not checked |
+| Feed rate override | slider, 1 to 200 percent; scales G1, G2 and G3 feeds, has no effect on G0 rapids, p. 158 | not checked |
+| Maxvel override | slider that limits the maximum velocity; affects G0 and G1, p. 160 | not checked |
 | Axis acceleration | not in manual (not on the specification pages 32, 33 or 106) | not in manual (not on pages 30 or 98) |
 | Tool change time | not in manual | not checked |
 | Tool change method | `M6` loads the tool with the ATC, or pauses for a manual change, as set on the Settings tab, p. 140 | not checked |
