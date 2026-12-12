@@ -110,8 +110,10 @@ fn same_block_only_for_states_a_block_code_sets() {
         "source = { doc = \"D\", page = 1 }",
     ]
     .join("\n");
-    let err = RuleSet::from_toml(&rule).unwrap_err();
-    assert!(err.contains("T-1") && err.contains("same_block"), "{err}");
+    for state in ["canned_cycle", "arc_motion", "not_xy_plane"] {
+        let err = RuleSet::from_toml(&rule.replace("canned_cycle", state)).unwrap_err();
+        assert!(err.contains("T-1") && err.contains("same_block"), "{err}");
+    }
     let ok = rule.replace("canned_cycle", "cutter_comp");
     assert!(RuleSet::from_toml(&ok).is_ok());
 }
