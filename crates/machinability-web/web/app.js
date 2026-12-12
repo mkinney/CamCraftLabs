@@ -292,12 +292,12 @@ async function useFile(file, how) {
     else $("status").textContent = message.text;
     return;
   }
+  // The first design waits for the reader's download: the old result goes first.
+  if (isDesign(file.name)) drop(`Reading the design ${file.name}...`);
   let bytes = new Uint8Array(await file.arrayBuffer());
   if (mine !== picks) return; // a newer file came while this one was read
   let note = "";
   if (isDesign(file.name)) {
-    // The first design waits for the reader's download: the old result goes first.
-    drop(`Reading the design ${file.name}...`);
     const r = await designToStep(file.name, bytes, (text) => {
       if (mine === picks) $("status").textContent = text;
     });
