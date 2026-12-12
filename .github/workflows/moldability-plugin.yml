@@ -44,12 +44,12 @@ jobs:
       PKG: target/moldability-plugin/moldability
       REPO: mkinney/solidcraft-moldability
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
         with:
           targets: wasm32-unknown-unknown
           components: clippy, rustfmt
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - run: cargo fmt -p moldability-plugin -p mold --check
@@ -109,7 +109,7 @@ jobs:
           python3 -I crates/moldability-plugin/ci/install_check.py
           --zip "$ZIP" --design "$PKG/tests/draft.sc" --case "$PKG/tests/check-draft.json"
           --solidcraft solidcraft-cli --scratch "$RUNNER_TEMP/install"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: moldability-plugin
