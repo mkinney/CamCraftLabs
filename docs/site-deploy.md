@@ -61,7 +61,7 @@ Links that this repository cannot change (each still works through the 301):
 
 ### Owner's results (CamCraftLabs#338)
 
-The owner fills this in after the steps above; an agent leaves it blank. Each row: the date, and `pass`, `fail` or `not done` with a short note (a run link, what was seen).
+The owner fills this in after the steps above; an agent leaves it blank. CamCraftLabs#338 stays open until every row says `pass`. Each row: the date, and `pass`, `fail` or `not done` with a short note (a run link, what was seen).
 
 | # | Check | Date | Result |
 |---|---|---|---|
