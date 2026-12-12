@@ -39,26 +39,22 @@ test("a request to another site in any shipped script fails the scan", async () 
   }
 });
 
-// The moldability page (CamCraftLabs#428) ships this page's shared scripts, but takes no link.
-test("the moldability page passes with the strict policy only, and without link.js", async () => {
+// The moldability page (CamCraftLabs#428) ships this page's shared scripts, link.js among them
+// (CamCraftLabs#429), and the same policy.
+test("the moldability page passes with link.js and the link policy, and not without them", async () => {
   const mold = join(web, "../../moldability-web");
   const sh = await readFile(join(mold, "build.sh"), "utf8");
   const own = [...sh.matchAll(/"\$here"\/web\/(\S+)/g)].map((m) => m[1]);
   const shared = sh.match(/^for f in ([a-z -]+); do$/m)[1].split(" ").map((f) => `${f}.js`);
+  assert.ok(shared.includes("link.js"), "build.sh copies link.js");
   const dir = await mkdtemp(join(tmpdir(), "page-scan-"));
   try {
     for (const f of own) await cp(join(mold, "web", f), join(dir, f));
     for (const f of shared) await cp(join(web, f), join(dir, f));
-    await checkNoRequests(dir, { links: false });
-    await cp(join(web, "link.js"), join(dir, "link.js"));
-    await assert.rejects(checkNoRequests(dir, { links: false }), /link\.js is not in the build/);
-    await rm(join(dir, "link.js"));
-    const page = join(dir, "index.html");
-    const html = await readFile(page, "utf8");
-    const loose = html.replace("connect-src 'self';", "connect-src 'self' https:;");
-    assert.notEqual(loose, html);
-    await writeFile(page, loose);
+    await checkNoRequests(dir);
     await assert.rejects(checkNoRequests(dir, { links: false }), { name: "AssertionError" });
+    await rm(join(dir, "link.js"));
+    await assert.rejects(checkNoRequests(dir), /link\.js is in the build/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

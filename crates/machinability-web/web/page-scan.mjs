@@ -8,8 +8,9 @@ import { join } from "node:path";
 
 // The page makes no request except to its own files and, in link.js only, for the link that the person
 // gives (CamCraftLabs#429): the policy allows https for that one request, so this scan holds the rest.
-// dir: the build folder. links: false for a page that takes no link (the moldability page,
-// CamCraftLabs#428): its policy allows its own files only, and it ships no link.js.
+// dir: the build folder (the machinability or the moldability page, CamCraftLabs#428; both take a
+// link). links: false for a page that takes no link: its policy allows its own files only, and it
+// ships no link.js.
 export async function checkNoRequests(dir, { links = true } = {}) {
   const html = await readFile(join(dir, "index.html"), "utf8");
   // The real policy is the content of the CSP meta tag (not a comment), and it is exactly this.
