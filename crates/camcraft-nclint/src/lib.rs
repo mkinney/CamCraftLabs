@@ -15,6 +15,7 @@ pub mod rules;
 pub mod source;
 pub mod state;
 pub mod token;
+mod trigger;
 
 pub use advice::{Advice, Impact};
 pub use check::{Finding, lint};

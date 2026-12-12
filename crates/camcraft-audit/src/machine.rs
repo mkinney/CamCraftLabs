@@ -141,6 +141,19 @@ impl Machine {
     }
 }
 
+/// True when the project's machine, or a setup's own one, states an axis that
+/// runs the other way (`axes[].direction: -1`). CamCraft posts the program of
+/// such a machine mirrored in that axis (its `post/invert.rs`), so the
+/// program's X and Y are not the part's.
+pub(crate) fn mirrored(doc: &Value, entities: &[Value]) -> bool {
+    let own = entities.iter().map(|e| &e["setup"]["machine"]);
+    std::iter::once(&doc["machine"])
+        .chain(own)
+        .filter_map(|m| m["machine"]["axes"].as_array())
+        .flatten()
+        .any(|a| !a["direction"].is_null() && a["direction"].as_f64() != Some(1.0))
+}
+
 fn max_option(current: Option<f64>, next: Option<f64>) -> Option<f64> {
     match (current, next) {
         (Some(a), Some(b)) => Some(a.max(b)),

@@ -27,12 +27,12 @@ impl Check {
         match self {
             Check::RequiresWord {
                 triggers,
-                when: When::Motion,
+                when: When::Motion | When::Arc,
                 ..
             }
             | Check::WordsTogether {
                 triggers,
-                when: When::Motion,
+                when: When::Motion | When::Arc,
                 ..
             } => triggers,
             Check::CycleReturnR { cycles } => cycles,

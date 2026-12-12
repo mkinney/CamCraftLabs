@@ -52,6 +52,8 @@ fn rejects_a_motion_code_that_the_modal_state_does_not_follow() {
     for check in [
         format!("{together}when = \"motion\"\n"),
         format!("{needs}when = \"motion\"\n"),
+        format!("{together}when = \"arc\"\n"),
+        format!("{needs}when = \"arc\"\n"),
         cycle.to_string(),
     ] {
         let err = RuleSet::from_toml(&format!("{BASE}{check}")).unwrap_err();

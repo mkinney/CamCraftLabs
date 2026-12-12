@@ -41,6 +41,10 @@ pub struct NcMove {
     pub feed: Option<f64>,
     /// An arc in G17: its centre and whether it runs counter-clockwise.
     pub arc: Option<([f64; 2], bool)>,
+    /// False when the program has not yet stated all three coordinates of
+    /// the start or the end (the first blocks after a home move may name X
+    /// and Y before Z): the missing one is then not known, not zero.
+    pub known: bool,
 }
 
 /// A posted program, read.
@@ -74,6 +78,7 @@ pub fn read(text: &str) -> Program {
         exact: true,
     };
     let mut pos: Option<[f64; 3]> = None;
+    let mut known = [false; 3];
     let mut motion: u8 = 1;
     let mut feed: Option<f64> = None;
     let mut absolute = true;
@@ -135,17 +140,31 @@ pub fn read(text: &str) -> Program {
         }
         if home {
             pos = None;
+            known = [false; 3];
             continue;
         }
         let moved = |c: char| d.contains_key(&c);
         if !moved('X') && !moved('Y') && !moved('Z') {
-            continue;
+            // An arc block that names only its centre is a full circle that
+            // ends where it starts (RS-274 G2/G3). With an R in its place, or
+            // before the first position, its path is not known.
+            if motion < 2 || !(moved('I') || moved('J') || moved('R')) {
+                continue;
+            }
+            if pos.is_none() {
+                out.exact = false;
+                continue;
+            }
         }
         // A block without a known start position establishes it (the first
         // move of a program); it is not a move.
         // An axis the block does not name stays where it is: in G90 that is
         // the last position, in G91 an increment of 0.
         let last = pos.unwrap_or([0.0; 3]);
+        let start_known = known == [true; 3];
+        for (k, axis) in known.iter_mut().zip(['X', 'Y', 'Z']) {
+            *k |= absolute && moved(axis);
+        }
         let to: [f64; 3] =
             std::array::from_fn(|i| match (d.get(&['X', 'Y', 'Z'][i]).copied(), absolute) {
                 (Some(v), true) => v,
@@ -181,6 +200,7 @@ pub fn read(text: &str) -> Program {
             to,
             feed,
             arc,
+            known: start_known,
         });
         pos = Some(to);
     }

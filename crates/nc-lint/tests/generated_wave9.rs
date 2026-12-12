@@ -160,18 +160,48 @@ fn bosch_cc100m_jump_is_alone_in_its_block() {
     );
 }
 
+const WITH_A_SET: [&str; 8] = [
+    "allen-bradley-9series",
+    "brother-tc31a",
+    "brother-tc32b",
+    "beckhoff-twincat-cnc",
+    "anilam-5000m",
+    "anilam-6000m",
+    "anilam-4200t",
+    "bosch-cc100m",
+];
+
 #[test]
 fn the_shared_programs_stay_clean() {
-    for control in [
-        "allen-bradley-9series",
-        "brother-tc31a",
-        "brother-tc32b",
-        "beckhoff-twincat-cnc",
-        "anilam-5000m",
-        "anilam-6000m",
-        "anilam-4200t",
-        "bosch-cc100m",
-    ] {
+    for control in WITH_A_SET {
         assert_eq!(findings(control, MILL), [], "{control}");
     }
+}
+
+/// The ten controls of the issue: eight have a built-in set, two are skipped with a reason
+/// in the decision file. The reason for `agie-agievision` is that it exports no facts.
+#[test]
+fn every_control_of_the_issue_has_a_set_or_a_reason() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let read = |p: &str| std::fs::read_to_string(root.join(p)).unwrap();
+    for control in WITH_A_SET {
+        assert!(nc_lint::builtin::CONTROLS.contains(&control), "{control}");
+    }
+    let decision = read("docs/decisions/445-nclint-wave9.md");
+    for (control, reason) in [
+        ("agie-agievision", "0 exported facts"),
+        ("anilam-3000m", "conversational cycle blocks"),
+    ] {
+        assert!(!nc_lint::builtin::CONTROLS.contains(&control), "{control}");
+        let skip = format!("- `{control}`: ");
+        let line = decision.lines().find(|l| l.starts_with(&skip)).unwrap();
+        assert!(line.contains(reason), "{control}: {line}");
+    }
+    assert!(
+        !root.join("data/ncfacts/agie-agievision.jsonl").exists(),
+        "agie-agievision has facts now: it needs a set or a new reason"
+    );
+    // The audit row starts: control, extracted, verified, exported.
+    let audit = read("docs/ncfacts-audit/batch-1.md");
+    assert!(audit.contains("\n| agie-agievision | 249 | 201 | 0 |"));
 }
