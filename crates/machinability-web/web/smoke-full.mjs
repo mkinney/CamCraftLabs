@@ -32,10 +32,17 @@ export async function checkFullScreen(api, evaluate) {
     return [before, await evaluate(STATE)];
   };
   const drag = ({ x, y }) => [0, 20, 40, 60, 80].map((d) => [[x, y - d]]);
-  const c = await b.middle("#view");
   const key = await b.middle("#view-key");
   const [k0, k1] = await gesture(drag({ x: key.x, y: Math.min(key.y, 760) }));
   assert.ok(k1.y > k0.y, `the control: a drag on the key scrolls the page: ${k0.y} to ${k1.y}`);
+  // The page can glide on after the finger lifts, and the view moves with it: wait until it rests.
+  for (let y = -1, i = 0; i < 50; i += 1) {
+    const now = (await evaluate(STATE)).y;
+    if (now === y) break;
+    y = now;
+    await sleep(300);
+  }
+  const c = await b.middle("#view");
   const [d0, d1] = await gesture(drag({ x: c.x, y: c.y + 60 }));
   assert.ok(d1.camera.elev !== d0.camera.elev && d1.camera.zoom === d0.camera.zoom, `one finger turns: ${JSON.stringify([d0.camera, d1.camera])}`);
   assert.equal(d1.y, d0.y, "one finger on the view does not scroll the page");

@@ -23,6 +23,7 @@ export const STATE = `(() => {
     y: scrollY, win: [innerWidth, innerHeight], dpr: devicePixelRatio,
     camera: JSON.parse(c.dataset.camera), glError: Number(c.dataset.glError),
     css: [c.clientWidth, c.clientHeight], pixels: [c.width, c.height],
+    clean: document.querySelector("#findings > li.none") !== null,
     full: pane.classList.contains("full"),
     native: (document.fullscreenElement ?? document.webkitFullscreenElement ?? null) === pane,
     button: document.getElementById("full-screen").textContent,
@@ -53,7 +54,8 @@ export function checkFull(s, where) {
   const [w, h] = s.win;
   const near = (a, b) => Math.abs(a - b) <= 1;
   assert.ok(near(s.pane.left, 0) && near(s.pane.top, 0) && near(s.pane.right, w) && near(s.pane.bottom, h), `${where}: the pane fills the window: ${JSON.stringify(s)}`);
-  for (const id of ["legend", "view", "viewbar", "key"]) {
+  // A part with no findings has no finding filters (CamCraftLabs#337).
+  for (const id of [...(s.clean ? [] : ["legend"]), "view", "viewbar", "key"]) {
     const r = s[id];
     assert.ok(r.bottom - r.top > 5 && r.left >= -1 && r.top >= -1 && r.right <= w + 1 && r.bottom <= h + 1, `${where}: #${id} is on the screen: ${JSON.stringify(s)}`);
   }
