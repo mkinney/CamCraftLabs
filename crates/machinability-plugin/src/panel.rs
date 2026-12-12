@@ -111,7 +111,7 @@ pub fn severity_id(s: &impl serde::Serialize) -> String {
 
 /// A finding's place, short (CamCraftLabs#309: "faces 10 and 13 at (18, 26, 2)" rather than the
 /// face names): the analysis's `edge between face 10 and face 13 at (18.0, 26.0, 2.0)` with the
-/// words and the zero decimals left out, at most one row.
+/// words and the zero decimals left out. The list breaks a long one into rows (`list::rows`).
 pub fn short_place(detail: &str) -> String {
     let mut t = detail
         .replace("edge between face ", "faces ")
@@ -119,7 +119,7 @@ pub fn short_place(detail: &str) -> String {
     for (long, short) in [(".0,", ","), (".0)", ")")] {
         t = t.replace(long, short);
     }
-    rows_of(&t, 1).pop().unwrap_or_default()
+    t
 }
 
 /// A length for a panel row: at most one decimal, no trailing zero (3.9, 4, 25.5).

@@ -6,6 +6,8 @@ publishes as the release notes.
 
 ## [Unreleased]
 
+- Fixed: long rows of the panel's findings list ended in "..." and could lose the points. A long text now goes on in the next row.
+
 ## [0.2.2] - 2026-12-11
 
 Published in place of 0.2.1, whose release run stopped before it published anything. It has everything in 0.2.1 and the following.
