@@ -103,6 +103,9 @@ pub struct Modal {
     pub cancelled: bool,
     /// The control's own canned cycles, besides the usual ones.
     pub cycles: Vec<Code>,
+    /// The control's own motion codes, besides G00 to G03. Their path is not followed: a block
+    /// in such a mode gives no [`Step`].
+    pub motions: Vec<Code>,
     cycle_z: Option<f64>,
 }
 
@@ -122,6 +125,7 @@ impl Default for Modal {
             seen: [None; 26],
             cancelled: false,
             cycles: Vec::new(),
+            motions: Vec::new(),
             cycle_z: None,
         }
     }
@@ -138,6 +142,22 @@ pub fn moves_axis(block: &Block) -> bool {
 }
 
 impl Modal {
+    /// The state at program start of a control with its own cycles and motion codes.
+    pub fn for_control(cycles: Vec<Code>, motions: Vec<Code>) -> Self {
+        Modal {
+            cycles,
+            motions,
+            ..Modal::default()
+        }
+    }
+
+    /// The code can be the active motion mode: a move or a canned cycle of the control.
+    pub fn follows(&self, code: Code) -> bool {
+        (code.0 == G && MOTION.contains(&code.1))
+            || self.motions.contains(&code)
+            || self.is_cycle(code)
+    }
+
     /// The axis words belong to a code of the block that is not the modal motion: a
     /// dwell, an offset, a scale, a macro call, a reference return or a probing move.
     /// G53 is not one of them: `G53 X1` is a move of the active motion mode.
@@ -156,7 +176,7 @@ impl Modal {
     pub fn block_motion(&self, block: &Block) -> Option<Option<Code>> {
         let mut out = None;
         for c in block.codes(G) {
-            if MOTION.contains(&c.1) || self.is_cycle(c) {
+            if self.follows(c) {
                 out = Some(Some(c));
             } else if c.1 == 800 {
                 out = Some(None);
@@ -195,6 +215,16 @@ impl Modal {
     pub fn cycle_with_r_return(&self, block: &Block, cycles: &[Code]) -> Option<Code> {
         let cycle = self.motion.filter(|m| cycles.contains(m))?;
         (self.r_return && (block.has_code(cycle) || block.has_code((G, 990)))).then_some(cycle)
+    }
+
+    /// False for a G41 or G42 while compensation is on already (a change of side, or a
+    /// repeat) and for a G40 while it is off; true for every other code.
+    pub fn changes_comp(&self, code: Code) -> bool {
+        match code {
+            (G, 410 | 420) => !self.comp,
+            (G, 400) => self.comp,
+            _ => true,
+        }
     }
 
     /// The block has a code that stops it from being a normal move.
@@ -343,56 +373,5 @@ impl Modal {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::token::tokenize;
-
-    fn steps(text: &str) -> Vec<Step> {
-        let mut m = Modal::default();
-        tokenize(text).iter().filter_map(|b| m.apply(b)).collect()
-    }
-
-    #[test]
-    fn modal_motion_and_feed() {
-        let s = steps("G90 G00 X0 Y0 Z5.\nG01 Z-1. F100.\nX10.\nG02 X20. I5. J0\n");
-        assert_eq!(s.len(), 4);
-        assert_eq!(s[0].kind, MoveKind::Rapid);
-        assert_eq!(s[2].kind, MoveKind::Feed);
-        assert_eq!(s[2].end[0], Some(10.0));
-        assert_eq!(s[2].end[2], Some(-1.0));
-        assert_eq!(s[3].kind, MoveKind::Arc { cw: true });
-        assert_eq!(s[3].center, Some([Some(15.0), Some(0.0), Some(-1.0)]));
-        assert_eq!(s[3].feed, Some(100.0));
-    }
-
-    #[test]
-    fn incremental_and_reference_return() {
-        let s = steps("G00 X1. Y1. Z1.\nG91 X1.\nG28 Z0\nG90 X5.\n");
-        assert_eq!(s[1].end[0], Some(2.0));
-        assert_eq!(s[2].end[2], None);
-    }
-
-    #[test]
-    fn cycles_end_at_hole_bottom() {
-        let s = steps("G00 X0 Y0 Z5.\nG81 X1. Y2. Z-3. R1. F50.\nX4.\nG80\n");
-        assert_eq!(s[1].kind, MoveKind::Cycle);
-        assert_eq!(s[1].end[..3], [Some(1.0), Some(2.0), Some(-3.0)]);
-        assert_eq!(s[2].end[..3], [Some(4.0), Some(2.0), Some(-3.0)]);
-    }
-
-    #[test]
-    fn work_offset_change_forgets_the_position() {
-        for wcs in ["G55", "G54.1 P2", "G59.1", "G59.3"] {
-            let s = steps(&format!("G00 X1. Y1. Z1.\n{wcs}\nG91 X1.\n"));
-            assert_eq!(s[1].end[0], None, "{wcs}");
-        }
-        let s = steps("G00 X1. Y1. Z1.\nG91 X1.\n");
-        assert_eq!(s[1].end[0], Some(2.0));
-    }
-
-    #[test]
-    fn dwell_is_not_a_move() {
-        let s = steps("G00 X0 Y0\nG04 X1.5\n");
-        assert_eq!(s.len(), 1);
-    }
-}
+#[path = "state_tests.rs"]
+mod tests;

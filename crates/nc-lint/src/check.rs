@@ -1,5 +1,4 @@
-//! Lint engine: applies the rules of a [`RuleSet`] to a program, block by
-//! block, with the modal state of RS-274 / ISO 6983 mill controls.
+//! Lint engine: applies a [`RuleSet`] block by block, with RS-274 / ISO 6983 modal state.
 
 use crate::advice::Advice;
 use crate::rules::{Check, Rule, RuleSet, Scope, Severity, State, When, codes};
@@ -30,8 +29,7 @@ pub struct Finding {
 
 /// Lints a program's text with a rule set.
 pub fn lint(text: &str, set: &RuleSet) -> Vec<Finding> {
-    let mut modal = Modal::default();
-    modal.cycles = codes(&set.cycles);
+    let mut modal = Modal::for_control(codes(&set.cycles), codes(&set.motions));
     let mut out = Vec::new();
     let blocks = match set.dialect {
         Dialect::WordAddress => tokenize_joined(text, &set.keywords, set.continuation),
@@ -101,19 +99,20 @@ fn check_before(rule: &Rule, block: &Block, modal: &Modal) -> Option<String> {
             same_block,
             plane_change,
             start_plane,
+            comp_change,
         } => {
             let mut list = codes(c);
             list.retain(|&c| !*plane_change || c != modal.active_plane(*start_plane));
+            list.retain(|&c| !*comp_change || modal.changes_comp(c));
             let (code, here) = forbidden_now(block, modal, &list, *state, *same_block)?;
             let when = if here { " (set in this block)" } else { "" };
             Some(format!("{} while {}{when}", show(code), state.name()))
         }
         Check::AxisAfterCancel { exempt } => {
-            let exempt = codes(exempt);
             let bad = modal.cancelled
                 && modal.block_motion(block).is_none()
                 && moves_axis(block)
-                && !exempt.iter().any(|&c| block.has_code(c));
+                && !codes(exempt).iter().any(|&c| block.has_code(c));
             bad.then(|| "axis words after G80 without a new motion code".to_string())
         }
         _ => None,
@@ -171,8 +170,7 @@ pub(crate) fn show(c: Code) -> String {
     }
 }
 
-/// A code of `list` that is commanded in a forbidden state: the state before the block, or (with
-/// `same_block`) a code of the block that turns it on (then the second value is true).
+/// A code of `list` in a forbidden state: on before the block, or (`same_block`, true) set in it.
 fn forbidden_now(
     block: &Block,
     modal: &Modal,
@@ -347,8 +345,7 @@ fn check_after(
                 .then(|| format!("code not supported by this control: {}", bad.join(" ")))
         }
         Check::OnlyGCode { codes: c } => {
-            let own = codes(c);
-            let code = own.iter().copied().find(|c| block.has_code(*c))?;
+            let code = codes(c).into_iter().find(|c| block.has_code(*c))?;
             let others: Vec<String> = block.codes('G').filter(|g| *g != code).map(show).collect();
             (!others.is_empty())
                 .then(|| format!("{} shares its block with {}", show(code), others.join(" ")))

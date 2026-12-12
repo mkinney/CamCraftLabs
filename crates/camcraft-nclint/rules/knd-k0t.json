@@ -1,5 +1,8 @@
 {
   "control": "knd-k0t",
+  "motions": [
+    "G32"
+  ],
   "rule": [
     {
       "fact": "G codes of one modal group (groups 01, 02, 03) must not share a block (verified ncfacts claims, knd-k0t p.12).",

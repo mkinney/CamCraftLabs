@@ -4,6 +4,9 @@
 
 control = "knd-k0t"
 title = "KND K0T lathe control (generated from ncfacts)"
+# Threading: the claims put G32 in modal group 01 with the moves and say it is modal (p.12).
+# The code is another function on other controls.
+motions = ["G32"]
 
 [docs]
 "KND CNC Series KND-K0T Integrated Lathe CNC System User Manual B11B-T00N-0003 (Beijing KND CNC Technique Co.)" = "KND-K0T-B11B-T00N-0003"

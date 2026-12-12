@@ -1,4 +1,4 @@
-//! Tests of the rule data model: what a rule file may and may not say. Our own test data.
+//! Tests of the rule file format: what a rule file may and may not say. Our own test data.
 
 use super::*;
 
@@ -39,6 +39,34 @@ fn rejects_a_bad_code() {
         let err = RuleSet::from_toml(&format!("{BASE}{check}")).unwrap_err();
         assert!(err.contains("T-1"), "{err}");
     }
+}
+
+/// A rule on the active motion mode that names a code the modal state does not follow would
+/// never fire, so the file is refused until the set names the code in `motions` or `cycles`.
+#[test]
+fn rejects_a_motion_code_that_the_modal_state_does_not_follow() {
+    let together = "kind = \"words_together\"\ntriggers = [\"G01\", \"G32\"]\n\
+                    first = [\"X\"]\nsecond = [\"U\"]\n";
+    let needs = "kind = \"requires_word\"\ntriggers = [\"G32\"]\nany_of = [\"F\"]\n";
+    let cycle = "kind = \"cycle_return_r\"\ncycles = [\"G32\"]\n";
+    for check in [
+        format!("{together}when = \"motion\"\n"),
+        format!("{needs}when = \"motion\"\n"),
+        cycle.to_string(),
+    ] {
+        let err = RuleSet::from_toml(&format!("{BASE}{check}")).unwrap_err();
+        assert!(err.contains("T-1") && err.contains("G32"), "{err}");
+        for key in ["motions", "cycles"] {
+            let named = format!("{key} = [\"G32\"]\n{BASE}{check}");
+            assert!(RuleSet::from_toml(&named).is_ok(), "{named}");
+        }
+    }
+    // A code that only has to be written in the block needs no modal state.
+    for check in [together, needs] {
+        assert!(RuleSet::from_toml(&format!("{BASE}{check}")).is_ok());
+    }
+    let err = RuleSet::from_toml(&format!("motions = [\"Gxx\"]\n{BASE}{needs}")).unwrap_err();
+    assert!(err.contains("motions"), "{err}");
 }
 
 const BASE: &str = "control = \"test\"\ntitle = \"Test\"\n[[rule]]\nid = \"T-1\"\n\

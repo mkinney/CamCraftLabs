@@ -317,6 +317,36 @@ fn a_cycle_of_one_control_is_no_cycle_on_another() {
     both_engines_find("knd-10m", "G75 X0. Z-5. R1. F100.\nG28 X0.\n", &[]);
 }
 
+/// X with U, and Z with W, are refused on every move that the KND K0T rules name, the G32 thread
+/// too: in its own block, in a later block of the same mode, and after another mode.
+#[test]
+fn knd_k0t_refuses_two_end_points_on_one_axis_on_every_move() {
+    for (pair, clean, rule) in [
+        ("X12. U2.", ["X12.", "U2."], "KND-K0T-06"),
+        ("Z-5. W-5.", ["Z-5.", "W-5."], "KND-K0T-07"),
+    ] {
+        for g in ["G00", "G01", "G02", "G03", "G32"] {
+            let start = "G97 S500\nM03\n";
+            for (program, line) in [
+                (format!("{start}{g} {pair} F1.\n"), 3),
+                (format!("{start}{g} X20. W-1. F1.\n{pair}\n"), 4),
+                (format!("G00 X20. Z5.\nG01 X19. F1.\n{g} {pair}\n"), 3),
+            ] {
+                both_engines_find("knd-k0t", &program, &[(line, rule)]);
+                let found = lint(&program, &generated("knd-k0t"));
+                assert!(found[0].message.starts_with(g), "{}", found[0].message);
+            }
+            for word in clean {
+                let program = format!("{start}{g} {word} F1.\n{word}\nG04 U1.\nG00 {word}\n");
+                both_engines_find("knd-k0t", &program, &[]);
+            }
+        }
+        // The dwell's words are its own, and no mode is active before the first move.
+        both_engines_find("knd-k0t", &format!("G32 X20. F1.\nG04 {pair}\n"), &[]);
+        both_engines_find("knd-k0t", &format!("{pair}\n"), &[]);
+    }
+}
+
 /// A removed claim makes the generator refuse the rule, and a changed claim
 /// is drift that names the rule.
 #[test]

@@ -4,6 +4,7 @@
 
 control = "knd-k0t"
 title = "KND K0T lathe control (generated from ncfacts)"
+motions = ["G32"]
 
 [[rule]]
 id = "KND-K0T-01"
