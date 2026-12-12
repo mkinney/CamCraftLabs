@@ -1,5 +1,6 @@
 // The page of machinability web (CamCraftLabs#97). Everything runs here: the STEP file is read in
-// the browser and given to the WebAssembly module; nothing is sent anywhere. The page reads STEP
+// the browser and given to the WebAssembly module; nothing is sent anywhere. A part can also come
+// from a link (CamCraftLabs#429, link.js), which the browser asks for as a public file. The page reads STEP
 // files only; a SolidCraft design gets a pointer to the SolidCraft plugin (CamCraftLabs#330, files.js).
 // Text from the file and the rules is put in the page with textContent only, never as HTML.
 
@@ -11,6 +12,7 @@ import { showFileName } from "./file-name.js";
 import { notChecked } from "./files.js";
 import { intentNote, pageSettings, readIntent } from "./intent.js";
 import { load } from "./glue.js";
+import { createLinkBox, fetchPart, pageAddress, sharedLink } from "./link.js";
 import { directionsValue } from "./directions.js";
 import { createFindings } from "./findings.js";
 import { doneCard, outcomeBox, reveal, showBusy, showRefusal } from "./fixcard.js";
@@ -320,8 +322,9 @@ async function takeIntent(file, pointer, mine) {
 // (files.js) before it is read: a SolidCraft design the pointer to the plugin, a file over the size
 // limit that limit (CamCraftLabs#379), anything else which files to use.
 let picks = 0;
-async function useFile(file, how) {
+async function useFile(file, how, link = null) {
   const mine = ++picks;
+  showAddress(link);
   const message = notChecked(file, how);
   if (message) {
     // A file that is not checked clears the last result; "not a file" leaves it.
@@ -336,6 +339,21 @@ async function useFile(file, how) {
   $("again").disabled = false;
   await run();
 }
+
+// The page's address names the linked part being checked (?url=<link>), so that it can be shared; any
+// other file takes the link out of it again.
+const showAddress = (link) => history.replaceState(null, "", pageAddress(location.pathname, link));
+
+// A part from a link (CamCraftLabs#429), then the same as a dropped file. A newer file or link wins.
+async function useLink(link) {
+  const mine = ++picks;
+  drop(`Getting the file from ${link}...`);
+  const r = await fetchPart(link, notChecked);
+  if (mine !== picks) return;
+  if (r.error) $("status").textContent = r.error;
+  else await useFile(r.file, "Link to", link);
+}
+const linkBox = createLinkBox({ input: $("link"), button: $("link-open") }, useLink);
 
 async function start() {
   try {
@@ -369,6 +387,13 @@ async function start() {
       : "Ready. Drop a STEP file, or choose one. This browser has no WebGL, so the 3D view is off.";
   } catch (e) {
     $("status").textContent = `The reader did not load: ${e.message}`;
+    return;
+  }
+  linkBox.ready();
+  const link = sharedLink(location.search);
+  if (link) {
+    $("link").value = link;
+    await useLink(link);
   }
 }
 
@@ -395,6 +420,7 @@ dropAnywhere($("drop"), (file) => useFile(file, "Drop"));
 // fetch names its file, so the page scan of test.mjs sees every request.
 async function loadExample(name, response) {
   const mine = ++picks;
+  showAddress(null);
   const bytes = new Uint8Array(await (await response).arrayBuffer());
   if (mine !== picks) return;
   setFile({ name, bytes });

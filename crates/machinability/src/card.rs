@@ -89,14 +89,23 @@ pub struct Card {
 
 /// The cards of all findings of `a`, in the order of the findings. A problem found in several
 /// places (CamCraftLabs#263) is one card: the close-up of its first finding shows the faces of all
-/// its places, numbered as the group; the other findings of the group get no close-up.
+/// its places, numbered as the group; the other findings of the group get no close-up. The sketch
+/// of a rule is the same for every finding of it, so it is shown once on a page (CamCraftLabs#426):
+/// only the first finding of each rule (the first card of the rule's first problem) carries it.
 pub fn cards(brep: &Brep, a: &Analysis) -> Vec<Card> {
     let mesh = Mesh::from_brep(brep);
+    let mut sketched: Vec<&str> = Vec::new();
     a.report
         .findings
         .iter()
         .enumerate()
         .map(|(i, f)| {
+            let sketch = if sketched.contains(&f.rule_id.as_str()) {
+                ""
+            } else {
+                sketched.push(f.rule_id.as_str());
+                pictures::sketch(&f.rule_id).unwrap_or("")
+            };
             let closeup = match a.groups.iter().find(|g| g.findings.contains(&i)) {
                 Some(g) if g.findings.first() == Some(&i) => {
                     closeup::of_places(&mesh, a, &g.findings, g.id + 1)
@@ -104,7 +113,7 @@ pub fn cards(brep: &Brep, a: &Analysis) -> Vec<Card> {
                 Some(_) => String::new(),
                 None => closeup::svg(&mesh, a, i),
             };
-            card(f, closeup, pictures::sketch(&f.rule_id).unwrap_or(""))
+            card(f, closeup, sketch)
         })
         .collect()
 }

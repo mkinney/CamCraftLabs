@@ -1,17 +1,16 @@
 // The static checks of the built page for test.mjs (CamCraftLabs#97): its promises (no upload, no
-// tracking) and its notices, read from the files of the build folder. Moved out of test.mjs
-// unchanged, so that file stays under 400 lines. Node 20 or later, no packages.
+// tracking) and its notices, read from the files of the build folder. Moved out of test.mjs,
+// so that file stays under 400 lines. Node 20 or later, no packages.
 
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-// The scripts of the machinability page.
-const SCRIPTS = ["app.js", "directions.js", "drop.js", "glue.js", "view.js", "viewbar.js", "gestures.js", "fullscreen.js", "camera.js", "edges.js", "palette.js", "findings.js", "fixcard.js", "fixtext.js", "list.js", "scoretable.js", "theme.js", "files.js", "file-name.js", "clean.js"];
-
-// The page makes no request except to its own files. dir: the build folder; scripts: the page's
-// script files (the moldability page gives its own, CamCraftLabs#428).
-export async function checkNoRequests(dir, scripts = SCRIPTS) {
+// The page makes no request except to its own files and, in link.js only, for the link that the person
+// gives (CamCraftLabs#429): the policy allows https for that one request, so this scan holds the rest.
+// dir: the build folder. links: false for a page that takes no link (the moldability page,
+// CamCraftLabs#428): its policy allows its own files only, and it ships no link.js.
+export async function checkNoRequests(dir, { links = true } = {}) {
   const html = await readFile(join(dir, "index.html"), "utf8");
   // The real policy is the content of the CSP meta tag (not a comment), and it is exactly this.
   const stripped = html.replace(/<!--[\s\S]*?-->/g, "");
@@ -19,7 +18,7 @@ export async function checkNoRequests(dir, scripts = SCRIPTS) {
   assert.equal(metas.length, 1, "one CSP meta tag");
   assert.equal(
     metas[0][1],
-    "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'",
+    `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src data:; connect-src 'self'${links ? " https:" : ""}; form-action 'none'; base-uri 'none'`,
   );
   // Only anchors may point outside; no script, link, img, iframe, form or style import.
   for (const m of stripped.matchAll(/<(script|link|img|iframe|form|source|embed|object)\b[^>]*>/gi)) {
@@ -28,6 +27,10 @@ export async function checkNoRequests(dir, scripts = SCRIPTS) {
   // The page's scripts: no network call except fetch of a plain relative file, no URL in a
   // variable, no image or beacon, no dynamic code. The one image source is svgUrl(), a data: URL
   // of a picture that the analysis drew (CamCraftLabs#269).
+  // Every script of the build folder, so a new one cannot be left out (page-scan.test.mjs).
+  const scripts = (await readdir(dir)).filter((f) => /\.m?js$/.test(f)).sort();
+  assert.ok(scripts.includes("app.js"), "app.js is in the build");
+  assert.equal(scripts.includes("link.js"), links, `link.js is ${links ? "" : "not "}in the build`);
   for (const name of scripts) {
     const js = await readFile(join(dir, name), "utf8");
     assert.doesNotMatch(
@@ -37,6 +40,16 @@ export async function checkNoRequests(dir, scripts = SCRIPTS) {
     );
     for (const m of js.matchAll(/const svgUrl = [^\n]*/g)) {
       assert.match(m[0], /^const svgUrl = \(svg\) => `data:image\/svg\+xml;charset=utf-8,\$\{encodeURIComponent\(svg\)\}`;$/, m[0]);
+    }
+    if (name === "link.js") {
+      // One request: a plain GET with no cookies and no referrer, nothing sent. Its only fixed
+      // addresses are GitHub's raw files and the Workshop's public index.
+      assert.deepEqual([...js.matchAll(/\bfetch\(([^)]*)\)/g)].map((m) => m[1]), ["url, PUBLIC"], "link.js: one fetch");
+      assert.match(js, /^const PUBLIC = \{ credentials: "omit", referrerPolicy: "no-referrer" \};$/m);
+      assert.doesNotMatch(js, /\b(method|body|headers)\s*:/, "link.js sends nothing");
+      const hosts = [...js.matchAll(/https?:\/\/([^/`"\s]+)/g)].map((m) => m[1]).sort();
+      assert.deepEqual(hosts, ["raw.githubusercontent.com", "workshop.solidcraft.io"], "link.js: its fixed addresses");
+      continue;
     }
     for (const m of js.matchAll(/fetch\(([^)]*)\)/g)) {
       // A plain relative file, with at most the cache mode (CamCraftLabs#328).

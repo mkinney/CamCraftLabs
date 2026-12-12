@@ -1,0 +1,84 @@
+# Spec for the generated rule file rules/generated/g2core.toml (CamCraftLabs#439).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "g2core"
+title = "g2core (generated from ncfacts)"
+
+[docs]
+"g2core Wiki (github.com/synthetos/g2)" = "g2core-wiki"
+
+[[rule]]
+id = "G2CORE-01"
+predicate = "in_modal_group"
+groups = ["1"]
+page = 5
+impact = "will_fail"
+why = "G0, G1, G2, G3, G38.2 and G80 are all motion modes of group 1; one block can hold only one of them. With two the controller rejects the block or keeps one, so a move may run at rapid instead of feed or the reverse."
+suggest = [
+  { fix = "Keep only the motion code you mean in this block.", trade_off = "A move in the other mode needs its own block." },
+]
+clean = "G0 X0 Y0\nG1 X1 F100\n"
+fault = "G0 G1 X1 F100\n"
+
+[[rule]]
+id = "G2CORE-02"
+predicate = "requires_word"
+subjects = ["G4"]
+page = 4
+impact = "will_fail"
+why = "A dwell G4 takes its time from the P word. Without P the dwell has no length; the controller rejects the block or does not wait."
+suggest = [
+  { fix = "Add the dwell time as P (seconds, for example P0.5).", trade_off = "A longer dwell costs cycle time." },
+]
+clean = "G4 P0.5\n"
+fault = "G4\n"
+
+[[rule]]
+id = "G2CORE-03"
+predicate = "claims"
+page = 2
+claims = [
+  { subject = "G28.2", predicate = "requires_word", object = "at least one axis (X, Y, Z, A, B, C)", page = 2 },
+]
+check = { kind = "requires_word", triggers = ["G28.2"], any_of = ["X", "Y", "Z", "A", "B", "C"] }
+impact = "will_fail"
+why = "Homing G28.2 homes the axes that the block names. A block with no axis word names nothing to home, and the controller rejects it or homes nothing."
+suggest = [
+  { fix = "Name the axes to home, each with the value 0 (for example G28.2 Z0).", trade_off = "Home Z first so the tool clears the part before X and Y move." },
+]
+clean = "G28.2 Z0\n"
+fault = "G28.2\n"
+
+[[rule]]
+id = "G2CORE-04"
+predicate = "claims"
+page = 44
+claims = [
+  { subject = "G53", predicate = "same_block", object = "requires G0 or G1 to be active", page = 44 },
+]
+check = { kind = "forbidden_while", codes = ["G53"], state = "arc_motion" }
+impact = "will_fail"
+why = "A move in machine coordinates G53 is a straight move: G0 or G1 must be the active motion mode. In an arc mode (G2 or G3) the controller rejects the block."
+suggest = [
+  { fix = "Write G0 (or G1 with a feed) in the G53 block.", trade_off = "The arc mode must be set again for the next arc." },
+]
+clean = "G1 X1 F100\nG53 G0 Z0\n"
+fault = "G2 X1 Y1 I1 J0 F100\nG53 Z0\n"
+
+[[rule]]
+id = "G2CORE-05"
+predicate = "claims"
+page = 25
+claims = [
+  { subject = "T", predicate = "limit", object = "1 to 32", page = 25 },
+  { subject = "tool-table", predicate = "limit", object = "slot 0 reserved, unsettable, always zero", page = 26 },
+]
+check = { kind = "word_range", word = "T", min = 0, max = 32, integer = true }
+impact = "will_fail"
+why = "The tool table has the slots 1 to 32 (slot 0 is the empty, zero tool). A T word outside 0 to 32, or with a fraction, names a tool the controller does not have."
+suggest = [
+  { fix = "Use a tool number from 1 to 32 that is set up in the tool table.", trade_off = "A program for more than 32 tools must be split or renumbered." },
+]
+clean = "T5 M6\n"
+fault = "T33 M6\n"

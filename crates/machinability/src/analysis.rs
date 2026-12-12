@@ -146,12 +146,15 @@ pub fn analyze(file: &str, brep: &Brep, s: &Settings) -> Result<Analysis, String
     // angle), not also MACH-ODD-ANGLE's (a tilted face).
     // A sloped flat face stays MACH-ODD-ANGLE's (tilt it, or finish it in 3D); its finding gets
     // the 3D estimate of MACH-FREEFORM-FINISH, which does not report it again (CamCraftLabs#335).
-    for mut h in angles::check(&rules, brep)
+    // A wall drafted at a stock taper angle is MACH-DRAFT's: a tapered end mill, no 3D estimate.
+    for mut h in angles::check(&rules, brep, s)
         .into_iter()
         .filter(|h| !chamfers::only_chamfers(&h.faces, &cham.faces))
     {
-        let note = freeform::odd_angle_note(brep, &acc, &set, s, &h.faces);
-        h.finding.why.text.push_str(&note);
+        if h.finding.rule_id == "MACH-ODD-ANGLE" {
+            let note = freeform::odd_angle_note(brep, &acc, &set, s, &h.faces);
+            h.finding.why.text.push_str(&note);
+        }
         hits.push(h);
     }
     hits.extend(freeform::check(
