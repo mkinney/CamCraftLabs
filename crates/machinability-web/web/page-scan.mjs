@@ -1,9 +1,9 @@
 // The static checks of the built page for test.mjs (CamCraftLabs#97): its promises (no upload, no
-// tracking) and its notices, read from the files of the build folder. Moved out of test.mjs
-// unchanged, so that file stays under 400 lines. Node 20 or later, no packages.
+// tracking) and its notices, read from the files of the build folder. Moved out of test.mjs,
+// so that file stays under 400 lines. Node 20 or later, no packages.
 
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 // The page makes no request except to its own files and, in link.js only, for the link that the person
@@ -26,7 +26,10 @@ export async function checkNoRequests(dir) {
   // The page's scripts: no network call except fetch of a plain relative file, no URL in a
   // variable, no image or beacon, no dynamic code. The one image source is svgUrl(), a data: URL
   // of a picture that the analysis drew (CamCraftLabs#269).
-  for (const name of ["app.js", "directions.js", "glue.js", "view.js", "viewbar.js", "gestures.js", "fullscreen.js","camera.js", "edges.js", "palette.js", "findings.js", "fixcard.js", "fixtext.js", "list.js", "scoretable.js", "theme.js", "files.js", "link.js", "file-name.js", "clean.js"]) {
+  // Every script of the build folder, so a new one cannot be left out (page-scan.test.mjs).
+  const scripts = (await readdir(dir)).filter((f) => /\.m?js$/.test(f)).sort();
+  for (const f of ["app.js", "link.js"]) assert.ok(scripts.includes(f), `${f} is in the build`);
+  for (const name of scripts) {
     const js = await readFile(join(dir, name), "utf8");
     assert.doesNotMatch(
       js,
