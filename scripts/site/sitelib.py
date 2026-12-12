@@ -1,7 +1,8 @@
 """Page shell and helpers of the evaluation site (CamCraftLabs#88).
 
-Provenance: our own design. Static HTML only: no script, no external request, no font,
-no cookie. Every page carries the evaluation banner and the build commit.
+Provenance: our own design. Static HTML: no external request, no font, no cookie; the one script
+is the shared top bar's (topbar.py adds it, and 'self' to the CSP, at the end of the build;
+CamCraftLabs#427). Every page carries the evaluation banner and the build commit.
 """
 
 from html import escape

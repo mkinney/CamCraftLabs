@@ -30,8 +30,8 @@ jobs:
     env:
       CAMCRAFT_CHECKOUT: ${{ github.workspace }}/camcraft
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: NeoTech/Camcraft
           ref: ${{ env.CAMCRAFT_REF }}
@@ -41,7 +41,7 @@ jobs:
             examples/catalog/multiaxis
             assets/machines/tilthead.mch
             assets/machines/tormach-770mx-microarc4.mch
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
       - run: cargo build --release -p cl-check
       - name: Run the catalog cases
         run: |
@@ -54,7 +54,7 @@ jobs:
       - name: Seeded faults and table-table proof
         run: cargo test --release -p cl-check --test multiaxis_seeded --test multiaxis_catalog_run
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: clcheck-multiaxis-lane
           path: clcheck-multiaxis-lane.txt
