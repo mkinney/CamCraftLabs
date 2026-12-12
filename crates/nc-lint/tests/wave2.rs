@@ -181,6 +181,68 @@ fn a_sample_program_of_each_control_lints_with_the_expected_findings() {
     }
 }
 
+/// The EMCO mills forbid a *change* of plane while compensation is on. The code
+/// of the plane that is already active (G17 at power-on) changes nothing. Both
+/// engines agree.
+#[test]
+fn emco_mills_flag_only_a_real_plane_change_during_compensation() {
+    let on = "G41 H1 G01 X1. F100.\n";
+    let cases: [(String, &[usize]); 7] = [
+        (format!("G17\n{on}G17\n"), &[]),
+        (format!("{on}G17\n"), &[]),
+        (format!("G18\n{on}G18\n"), &[]),
+        (format!("G17\n{on}G18\n"), &[3]),
+        (format!("G17\n{on}G19\n"), &[3]),
+        (format!("G18\n{on}G17\n"), &[3]),
+        (format!("G17\n{on}G40\nG18\n"), &[]),
+    ];
+    for c in ["emco-winnc-fanuc0-mc", "emco-winnc-fanuc21-mb"] {
+        let id = format!("{}-05", c.to_uppercase());
+        let set = generated(c);
+        let foldin = camcraft_nclint::RuleSet::builtin(c).unwrap();
+        for (program, want) in &cases {
+            let a: Vec<(usize, String)> = lint(program, &set)
+                .into_iter()
+                .map(|f| (f.line, f.rule))
+                .collect();
+            let b: Vec<(usize, String)> = camcraft_nclint::lint(program, &foldin)
+                .into_iter()
+                .map(|f| (f.line, f.rule))
+                .collect();
+            let want: Vec<_> = want.iter().map(|&l| (l, id.clone())).collect();
+            assert_eq!(a, want, "{c}\n{program}");
+            assert_eq!(b, want, "fold-in {c}\n{program}");
+        }
+    }
+}
+
+/// G41 and G42 are sides of the contour. Which one climbs depends on the hand
+/// of the cutter and the spindle direction, so no advice may tie them together;
+/// the mill sets name the sides instead.
+#[test]
+fn compensation_advice_names_the_side_and_not_the_milling_direction() {
+    for (c, _) in WAVE2 {
+        let text = read(&format!("rules/generated/{c}.toml")).to_lowercase();
+        for word in ["climb", "conventional mill"] {
+            assert!(!text.contains(word), "{c}: {word}");
+        }
+    }
+    for (c, rule) in [
+        ("emco-winnc-fanuc0-mc", "EMCO-WINNC-FANUC0-MC-03"),
+        ("emco-winnc-fanuc21-mb", "EMCO-WINNC-FANUC21-MB-03"),
+        ("fagor-8037m", "FAGOR-8037M-02"),
+        ("fagor-8055m", "FAGOR-8055M-03"),
+    ] {
+        let found = lint("M04 S1000\nG41 G42 H1 G01 X1 F100\n", &generated(c));
+        let f = found.iter().find(|f| f.rule == rule).unwrap();
+        let fix = &f.advice.suggest[0].fix;
+        assert!(
+            fix.contains("G41 is left of the contour and G42 is right of it"),
+            "{c}: {fix}"
+        );
+    }
+}
+
 /// A removed claim makes the generator refuse the rule, and a changed claim
 /// is drift that names the rule.
 #[test]

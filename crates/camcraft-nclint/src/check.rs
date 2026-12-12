@@ -98,8 +98,13 @@ fn check_before(rule: &Rule, block: &Block, modal: &Modal) -> Option<String> {
             codes: c,
             state,
             same_block,
+            plane_change,
         } => {
-            let (code, here) = forbidden_now(block, modal, &codes(c), *state, *same_block)?;
+            let mut list = codes(c);
+            if *plane_change {
+                list.retain(|&c| c != ('G', modal.plane));
+            }
+            let (code, here) = forbidden_now(block, modal, &list, *state, *same_block)?;
             let when = if here { " (set in this block)" } else { "" };
             Some(format!("{} while {}{when}", show(code), state_name(*state)))
         }

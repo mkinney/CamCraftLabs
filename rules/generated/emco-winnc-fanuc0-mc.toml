@@ -48,7 +48,7 @@ from_facts = [
 ]
 impact = "will_fail"
 why = "G41 (compensation left) and G42 (compensation right) exclude each other. With both in one block the side of the compensation is not defined."
-suggest = [{ fix = "Keep only the side you mean: G41 for climb milling, G42 for conventional milling.", trade_off = "The other side cuts the wall on the other side of the path." }]
+suggest = [{ fix = "Keep only the side you mean: G41 is left of the contour and G42 is right of it, seen in the feed direction.", trade_off = "The other side cuts the wall on the other side of the path." }]
 
 [[rule]]
 id = "EMCO-WINNC-FANUC0-MC-04"
@@ -69,6 +69,7 @@ suggest = [{ fix = "Make the block with G41 or G42 a G00 or G01 move.", trade_of
 id = "EMCO-WINNC-FANUC0-MC-05"
 kind = "forbidden_while"
 codes = ["G17", "G18", "G19"]
+plane_change = true
 state = "cutter_comp"
 fact = "Check of the spec, from verified ncfacts claims (emco-winnc-fanuc0-mc p.69): cutter-comp conflicts_with: plane change (G17, G18, G19) while active."
 source = { doc = "EMCO-WinNC-EN1801", page = 69 }

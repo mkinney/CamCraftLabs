@@ -46,7 +46,7 @@ check = { kind = "same_group", groups = [["G41", "G42"]] }
 impact = "will_fail"
 why = "G41 (compensation left) and G42 (compensation right) exclude each other. With both in one block the side of the compensation is not defined."
 suggest = [
-  { fix = "Keep only the side you mean: G41 for climb milling, G42 for conventional milling.", trade_off = "The other side cuts the wall on the other side of the path." },
+  { fix = "Keep only the side you mean: G41 is left of the contour and G42 is right of it, seen in the feed direction.", trade_off = "The other side cuts the wall on the other side of the path." },
 ]
 clean = "G41 H1 G01 X1. F100.\n"
 fault = "G41 G42 H1 G01 X1. F100.\n"
@@ -75,7 +75,7 @@ page = 75
 claims = [
   { subject = "cutter-comp", predicate = "conflicts_with", object = "plane change (G17, G18, G19)", page = 75 },
 ]
-check = { kind = "forbidden_while", codes = ["G17", "G18", "G19"], state = "cutter_comp" }
+check = { kind = "forbidden_while", codes = ["G17", "G18", "G19"], state = "cutter_comp", plane_change = true }
 impact = "will_fail"
 why = "The working plane must not change while cutter compensation is on; the compensation is computed in the plane that was active when it started."
 suggest = [

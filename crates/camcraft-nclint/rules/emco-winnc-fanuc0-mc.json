@@ -66,7 +66,7 @@
       },
       "suggest": [
         {
-          "fix": "Keep only the side you mean: G41 for climb milling, G42 for conventional milling.",
+          "fix": "Keep only the side you mean: G41 is left of the contour and G42 is right of it, seen in the feed direction.",
           "trade_off": "The other side cuts the wall on the other side of the path."
         }
       ],
@@ -104,6 +104,7 @@
       "id": "EMCO-WINNC-FANUC0-MC-05",
       "impact": "will_fail",
       "kind": "forbidden_while",
+      "plane_change": true,
       "source": {
         "doc": "EMCO-WinNC-EN1801",
         "page": 69

@@ -230,6 +230,10 @@ pub enum Check {
         state: State,
         #[serde(default)]
         same_block: bool,
+        /// The code of the plane that is already active (G17 at the start) is
+        /// allowed: only a change of plane is forbidden.
+        #[serde(default)]
+        plane_change: bool,
     },
     /// Only these codes may be commanded, of every letter in `letters` (for
     /// example the G and M codes that a control supports).
