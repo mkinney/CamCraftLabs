@@ -22,6 +22,17 @@ test("the module lists all merged rule sets", () => {
   }
 });
 
+test("the controls come sorted by maker, then title, each with its maker (CamCraftLabs#520)", () => {
+  const key = (c) => [c.maker.toLowerCase(), c.title.toLowerCase(), c.id];
+  const keys = linter.controls().map(key);
+  const cmp = (a, b) => {
+    for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] < b[i] ? -1 : 1;
+    return 0;
+  };
+  assert.deepEqual(keys, [...keys].sort(cmp));
+  for (const c of linter.controls()) assert.ok(c.maker, c.id);
+});
+
 test("a seeded faulty program shows the expected findings with citations", () => {
   const r = linter.lint("fanuc-0if-mc", example);
   assert.equal(r.ok, true);

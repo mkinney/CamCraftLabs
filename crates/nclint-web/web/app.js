@@ -6,6 +6,8 @@ import { tooLarge } from "./files.js";
 import { load } from "./glue.js";
 
 const $ = (id) => document.getElementById(id);
+// The control the page starts on, and the one the seeded example is written for.
+const DEFAULT_CONTROL = "fanuc-0if-mc";
 const IMPACT = {
   unsafe: "Unsafe",
   will_fail: "Will fail",
@@ -71,11 +73,21 @@ async function start() {
   try {
     linter = await load(await fetch("nclint_web.wasm"));
     const select = $("control");
-    for (const c of linter.controls()) {
+    const controls = linter.controls();
+    // The list comes sorted by maker, then title (CamCraftLabs#520): one <optgroup> per maker.
+    let group = null;
+    for (const c of controls) {
+      if (!group || group.label !== c.maker) {
+        group = el("optgroup");
+        group.label = c.maker;
+        select.append(group);
+      }
       const o = el("option", "", c.title);
       o.value = c.id;
-      select.append(o);
+      group.append(o);
     }
+    if (controls.some((c) => c.id === DEFAULT_CONTROL)) select.value = DEFAULT_CONTROL;
+    $("count").textContent = `${controls.length} control${controls.length === 1 ? "" : "s"}`;
     $("status").textContent = "Ready. Paste a program or drop a file.";
   } catch (e) {
     $("status").textContent = `The checker did not load: ${e.message}`;
@@ -112,7 +124,7 @@ drop.addEventListener("drop", (e) => {
 $("example").addEventListener("click", async () => {
   $("program").value = await (await fetch("example.nc")).text();
   const select = $("control");
-  if ([...select.options].some((o) => o.value === "fanuc-0if-mc")) select.value = "fanuc-0if-mc";
+  if ([...select.options].some((o) => o.value === DEFAULT_CONTROL)) select.value = DEFAULT_CONTROL;
   run();
 });
 
