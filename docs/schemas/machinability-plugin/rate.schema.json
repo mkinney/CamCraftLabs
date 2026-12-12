@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "machinability.rate reply",
+  "description": "The reply of the machinability plugin's rate entry (machinability.rate), reply_format 1 (CamCraftLabs#395). Fields not listed here may be added without raising reply_format; a removed or renamed field, or a changed type, raises it. The reply of each fix entry has this object under rating.",
+  "type": "object",
+  "required": ["reply_format", "score", "verdict", "setups", "setup_directions", "material", "material_factor", "bodies", "rules", "finding_count", "findings", "deductions", "requirement", "intent", "faces", "faces_named", "fixes", "groups", "list"],
+  "properties": {
+    "reply_format": {"type": "integer", "const": 1, "description": "The format of this reply."},
+    "score": {"type": "number", "minimum": 0, "maximum": 100, "description": "The score out of 100; the panel shows it rounded."},
+    "verdict": {"type": "string", "description": "The verdict word of the score, as the CLI and the web page give it (for example easy)."},
+    "setups": {"type": "integer", "minimum": 0, "description": "How many setups the part needs."},
+    "setup_directions": {"type": "array", "description": "The direction of each setup."},
+    "material": {"type": "string", "description": "The material id the rating used."},
+    "material_factor": {"type": "number"},
+    "bodies": {"type": "array", "items": {"type": "string"}, "description": "SolidCraft's body names."},
+    "rules": {"type": "object", "description": "The number of findings of each rule id."},
+    "finding_count": {"type": "integer", "minimum": 0},
+    "findings": {
+      "type": "array",
+      "description": "One entry per finding, numbered from 1 in this order: the number the fix entries take.",
+      "items": {
+        "type": "object",
+        "required": ["rule_id", "severity", "what", "faces", "row", "fix_calls"],
+        "properties": {
+          "rule_id": {"type": "string", "description": "For example MACH-SHARP-CORNER."},
+          "severity": {"type": "string"},
+          "what": {"type": "string", "description": "The finding in words."},
+          "faces": {"type": "array", "items": {"type": "string"}, "description": "The names of its faces, as SolidCraft names them where the plugin could match them."},
+          "row": {"type": "string", "description": "Its panel row id, which the show entry and the panel's fix buttons take."},
+          "at": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3, "description": "A point of the finding, mm."},
+          "fix_calls": {
+            "type": "array",
+            "description": "The calls that fix it automatically: an entry and its params. Empty when no automatic fix applies.",
+            "items": {
+              "type": "object",
+              "required": ["entry", "params"],
+              "properties": {
+                "entry": {"type": "string", "enum": ["fix", "fix-finding"]},
+                "params": {"type": "object"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "deductions": {"type": "array", "description": "The points each rule took off."},
+    "requirement": {
+      "type": ["object", "null"],
+      "description": "The verdict of the design's pass/fail requirement; null when the design has none.",
+      "required": ["text", "verdict", "label", "summary", "checks"],
+      "properties": {
+        "text": {"type": "string"},
+        "verdict": {"type": "string", "enum": ["passed", "failed", "needs_review"]},
+        "label": {"type": "string"},
+        "summary": {"type": "string"},
+        "checks": {"type": "array", "items": {"type": "object", "required": ["clause", "verdict", "why"]}}
+      }
+    },
+    "intent": {
+      "type": ["object", "null"],
+      "description": "The settings the rating used and where each came from: the design's machining intent (design) or the plugin's settings and their defaults (settings). Null only from the native library, never from SolidCraft.",
+      "required": ["design", "material", "machine", "finish_ra", "tool_min_diameter", "stock", "from"],
+      "properties": {
+        "design": {"type": ["object", "null"], "description": "The design's intent as set-intent stored it; null when it has none."},
+        "material": {"type": "string"},
+        "machine": {"type": "string", "description": "The tool directions: 3axis, 6, 3+2, 4axis, 4axis-b, or the settings' own."},
+        "finish_ra": {"type": "number", "description": "Required finish, Ra in micrometres."},
+        "tool_min_diameter": {"type": "number", "description": "Smallest tool diameter, mm."},
+        "stock": {"type": ["array", "null"], "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+        "from": {
+          "type": "object",
+          "required": ["material", "machine", "finish_ra", "tool_min_diameter", "stock"],
+          "additionalProperties": {"type": "string", "enum": ["design", "settings"]}
+        }
+      }
+    },
+    "faces": {"type": "integer", "minimum": 0, "description": "The faces of the exported STEP."},
+    "faces_named": {"type": "integer", "minimum": 0, "description": "How many of them were matched to SolidCraft's faces."},
+    "fixes": {
+      "type": "array",
+      "description": "What each hole or radius fix would do on each finding of its rules, or why it cannot.",
+      "items": {
+        "type": "object",
+        "required": ["finding", "rule", "action", "title", "ok", "text"],
+        "properties": {
+          "finding": {"type": "integer", "minimum": 1},
+          "rule": {"type": "string"},
+          "action": {"type": "string"},
+          "title": {"type": "string"},
+          "ok": {"type": "boolean"},
+          "text": {"type": "string"}
+        }
+      }
+    },
+    "groups": {"type": "array", "description": "The panel list's groups of like findings."},
+    "list": {"type": "object", "description": "What the panel's list shows first."},
+    "usage": {"type": "object", "description": "Memory the run used (SolidCraft runs only)."}
+  }
+}

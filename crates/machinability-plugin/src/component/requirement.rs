@@ -10,8 +10,9 @@ use super::{invalid, run};
 use crate::requirement;
 use serde_json::{Value, json};
 
-/// The plugin's document in the open design (`null` when it keeps none).
-fn document() -> Result<Value, PluginError> {
+/// The plugin's document in the open design (`null` when it keeps none): the requirement and
+/// the machining intent (intent.rs, #395).
+pub(super) fn document() -> Result<Value, PluginError> {
     let data = run("storage.get", &json!({}))?;
     Ok(data.get("document").cloned().unwrap_or(Value::Null))
 }

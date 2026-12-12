@@ -1,0 +1,32 @@
+{
+  "description": "CamCraftLabs#395: the machining intent is kept in the design and every rating uses it. set-intent (stainless 304, six sides, a 2 mm tool), read it with intent and storage.get, rate with other dialog values (the design's intent wins, the reply says so), set the same intent again (nothing written), change the material and undo that one step, rate the same part under a second intent (aluminium), then remove it all (the settings are used again).",
+  "design": "clean.sc",
+  "steps": [
+    {"entry": "set-intent", "params": {"material": "stainless-304", "machine": "6", "tool_min_diameter": 2},
+     "expect": {"changed": true, "intent": {"material": "stainless-304", "machine": "6", "tool_min_diameter": 2.0}}},
+    {"entry": "intent", "params": {},
+     "expect": {"intent": {"material": "stainless-304", "machine": "6", "tool_min_diameter": 2.0}}},
+    {"command": "storage.get", "params": {"plugin": "machinability"},
+     "expect": {"format": 1, "document": {"intent": {"material": "stainless-304", "machine": "6", "tool_min_diameter": 2.0}}}},
+    {"entry": "rate", "params": {"material": "aluminum-6061", "directions": "3axis", "tool_min_radius": 3},
+     "expect": {"reply_format": 1, "material": "stainless-304", "setups": 1,
+                "intent": {"machine": "6", "tool_min_diameter": 2.0, "design": {"material": "stainless-304"},
+                           "from": {"material": "design", "machine": "design", "tool_min_diameter": "design", "finish_ra": "settings", "stock": "settings"}}}},
+    {"entry": "set-intent", "params": {"material": "stainless-304", "machine": "6"},
+     "expect": {"changed": false}},
+    {"entry": "set-intent", "params": {"material": "aluminum-6061"},
+     "expect": {"changed": true, "intent": {"material": "aluminum-6061", "machine": "6"}}},
+    {"command": "edit.undo"},
+    {"entry": "intent", "params": {},
+     "expect": {"intent": {"material": "stainless-304", "machine": "6"}}},
+    {"entry": "set-intent", "params": {"material": "aluminum-6061"},
+     "expect": {"changed": true}},
+    {"entry": "rate", "params": {},
+     "expect": {"material": "aluminum-6061", "intent": {"machine": "6", "from": {"material": "design"}}}},
+    {"entry": "set-intent", "params": {"remove": "all"},
+     "expect": {"changed": true, "intent": null}},
+    {"entry": "rate", "params": {},
+     "expect": {"material": "aluminum-6061", "intent": {"design": null, "machine": "3axis", "tool_min_diameter": 6.0,
+                "from": {"material": "settings", "machine": "settings", "tool_min_diameter": "settings"}}}}
+  ]
+}
