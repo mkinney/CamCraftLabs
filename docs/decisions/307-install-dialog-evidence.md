@@ -16,7 +16,9 @@
 3. **Panel buttons.** The buttons of `fix-row` and `fix-like` keep the words **Fix chosen** and
    **Fix all like chosen** (CamCraftLabs#309). A button and its entry's name are separate fields.
 4. **The guide** quotes the summary word for word and gives the work folder's reason, a suggested
-   folder and the **Install from URL…** path. `tests/install_dialog.rs` pins items 2 to 4.
+   folder and the **Install from URL…** path (that line's wording is decided in
+   [307-install-from-url-line.md](307-install-from-url-line.md)). `tests/install_dialog.rs` pins
+   items 2 to 4.
 
 **Why.** (1) The issue asks for a screenshot of the new dialog built from that zip, and these are
 that. The lines that an update adds are SolidCraft's, and the summary, the folder name and the
