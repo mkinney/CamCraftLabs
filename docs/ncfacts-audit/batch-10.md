@@ -61,7 +61,9 @@ Second pass (after the review of PR 453): the alarm-number rule of the export fo
 | mitsubishi-m700v-mc | 207 | 207 | 58 |
 | num-1060m | 21 | 21 | 5 |
 
-The 8-word re-check was not run again after this pass, because it needs the private page texts. The pass puts short phrases of our own in the place of numbers.
+One more note had an alarm number with no "alarm" or "error" word before it (`mazak-smoothx` `G117`, "can trigger" and the number). It was reworded later and is not in this table. The test now finds this form too.
+
+The 8-word re-check was not run again after these changes, because it needs the private page texts. The changes put short phrases of our own in the place of numbers.
 
 ## b. Clean room
 

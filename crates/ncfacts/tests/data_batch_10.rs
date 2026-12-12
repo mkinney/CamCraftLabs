@@ -89,7 +89,8 @@ fn words(text: &str) -> Vec<String> {
 }
 
 /// True if the text names an alarm or error number: "alarm" or "error" and then a number or
-/// a code (`alarm 08`, `error P45`), a code before the word (`P460 error`), or `P/S 067`.
+/// a code (`alarm 08`, `error P45`), a code before the word (`P460 error`), `P/S 067`, or a
+/// 3 or 4 digit number directly after "trigger", "raise" or "cause" (`can trigger 807`).
 fn names_alarm_number(text: &str) -> bool {
     let words = words(text);
     words.iter().enumerate().any(|(i, w)| {
@@ -101,6 +102,20 @@ fn names_alarm_number(text: &str) -> bool {
         let split = w == "ps" && rest.first().is_some_and(|n| digits(n, 2, 4));
         let joined = w.strip_prefix("ps").is_some_and(|n| digits(n, 2, 4));
         named || split || joined
+    }) || names_bare_alarm_number(text)
+}
+
+/// True if a 3 or 4 digit number directly follows "trigger", "raise" or "cause". Punctuation
+/// between them breaks the pair (`Before skip triggers, $260-$263 hold ...`).
+fn names_bare_alarm_number(text: &str) -> bool {
+    let lower = text.to_lowercase();
+    let tokens: Vec<&str> = lower.split_whitespace().collect();
+    tokens.windows(2).any(|t| {
+        let verb = ["trigger", "raise", "cause"].iter().any(|v| {
+            t[0].strip_prefix(v)
+                .is_some_and(|e| matches!(e, "" | "s" | "d" | "ed"))
+        });
+        verb && digits(t[1].trim_end_matches(['.', ',', ';', ')']), 3, 4)
     })
 }
 
@@ -134,6 +149,7 @@ fn alarm_number_rule_finds_each_form() {
         "alarm INT 3111 if missing",
         "omit zeros on words and alarm with 807 when",
         "Alarm B 2242",
+        "acts as a zero-length move and can trigger 807.",
     ] {
         assert!(names_alarm_number(text), "missed: {text}");
     }
@@ -145,6 +161,9 @@ fn alarm_number_rule_finds_each_form() {
         "Raises an alarm if O90xx is missing",
         "1 enables cancellation of following error; 0 disables it",
         "Pitch error comp is 0 to 0.007 mm",
+        "a zero-length move and can raise an alarm",
+        "the signal triggers 2 outputs",
+        "Before skip triggers, $260-$263 hold the target point",
     ] {
         assert!(!names_alarm_number(text), "false hit: {text}");
     }
