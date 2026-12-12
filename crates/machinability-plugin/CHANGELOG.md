@@ -7,6 +7,7 @@ publishes as the release notes.
 ## [Unreleased]
 
 - Chamfers are their own check, MACH-EDGE-CHAMFER, apart from edge rounds (MACH-EDGE-ROUND). A chamfer that a stock chamfer tool cuts (60, 82, 90, 100 or 120 degrees included; a 45 degree chamfer is a 90 degree tool) is no longer a finding: the panel names the tool under the score, for example "MACH-EDGE-CHAMFER: 90 deg chamfer mill from the top, 1 pass per edge." A chamfer at any other angle is a costly finding with its own fixes.
+- Scripts and agents now see the commands behind the panel's **Fix chosen** and **Fix all like chosen** buttons as "Fix the chosen row" and "Fix all like this". The buttons and the command ids are unchanged.
 
 ## [0.2.2] - 2026-12-11
 

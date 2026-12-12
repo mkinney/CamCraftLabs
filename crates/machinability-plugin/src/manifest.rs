@@ -55,7 +55,9 @@ pub const RIBBON_TAB: &str = "Inspect";
 /// the Plugins-menu row and the dialog title (SolidCraft 0.60.2 refuses an entry `label` on a
 /// command entry); the text is the schema `description`, which agents read in `plugin.tools`.
 /// "Panel only" entries are the ones only the docked panel calls: SolidCraft leaves them out of
-/// the Plugins menu and the Model tab's Plugins group.
+/// the Plugins menu and the Model tab's Plugins group. The entries that CamCraftLabs#307 lists have
+/// its names, except `fix`: it rounds every sharp corner unless its dialog says otherwise
+/// (CamCraftLabs#309), so "Fix this corner" would be wrong for it.
 pub const ENTRIES: [(&str, &str, &str); 19] = [
     (
         "rate",
@@ -84,12 +86,12 @@ pub const ENTRIES: [(&str, &str, &str); 19] = [
     ),
     (
         "fix-row",
-        "Fix chosen",
+        "Fix the chosen row",
         "Panel only: rounds the sharp corners of the chosen row: one place, a group or the rule.",
     ),
     (
         "fix-like",
-        "Fix all like chosen",
+        "Fix all like this",
         "Panel only: rounds every sharp corner like the chosen row.",
     ),
     (
@@ -173,7 +175,8 @@ pub const HOLE_BUTTONS: [(&str, &str); 5] = [
     ("fix-grow-radius", "Grow the radius to the tool"),
 ];
 /// The buttons above the findings: they act on the row clicked last, its group, or show every
-/// rule again.
+/// rule again. `fix-row` and `fix-like` have their own words here, not their names in [`ENTRIES`]:
+/// the button stands above the list whose chosen row it acts on (CamCraftLabs#309).
 pub const FIX_BUTTONS: [(&str, &str); 3] = [
     ("fix-row", "Fix chosen"),
     ("fix-like", "Fix all like chosen"),
