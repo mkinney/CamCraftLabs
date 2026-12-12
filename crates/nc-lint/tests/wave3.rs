@@ -182,6 +182,53 @@ fn valid_programs_have_no_findings_in_both_engines() {
     assert!(found.is_empty(), "{found:#?}");
 }
 
+/// The FANUC mills refuse G41 or G42 in an arc block only when it starts compensation:
+/// a change of side while compensation is on is allowed (PR review). A G40 in an arc
+/// block is refused on the 15-B while compensation is on; with it off there is nothing
+/// to cancel. The 30i set has no claim about G40.
+#[test]
+fn fanuc_mills_refuse_a_compensation_start_in_an_arc_but_not_a_change_of_side() {
+    const ON: &str = "G17\nG90\nG01 G41 D1 X10. Y0. F100.\nX20.\nX30.\n";
+    const ARC: &str = "X40. Y10. I10. J0.";
+    for (control, rule, refuses_g40) in [
+        ("fanuc-15b-mc", "FANUC-15B-MC-15", true),
+        ("fanuc-30i-mc", "FANUC-30I-MC-13", false),
+    ] {
+        let hit = |line: usize| vec![(line, rule.to_string())];
+        let cancel = if refuses_g40 { hit(6) } else { Vec::new() };
+        let other_side = ON.replace("G41", "G42");
+        let cases = [
+            (
+                format!("{ON}G02 G42 {ARC}\nG01 X50.\nX60.\nG40 X70.\n"),
+                Vec::new(),
+            ),
+            (
+                format!("{other_side}G03 G41 {ARC}\nG01 X50.\nG40 X70.\n"),
+                Vec::new(),
+            ),
+            (format!("{ON}G02 G40 {ARC}\n"), cancel),
+            (format!("G01 X30. Y0. F100.\nG02 G40 {ARC}\n"), Vec::new()),
+            (format!("G01 X30. Y0. F100.\nG02 G41 D1 {ARC}\n"), hit(2)),
+            (format!("G01 X30. Y0. F100.\nG03 G42 D1 {ARC}\n"), hit(2)),
+            // Compensation ended, so the next G42 is a start again.
+            (format!("{ON}G40 X35.\nG02 G42 D1 {ARC}\n"), hit(7)),
+        ];
+        let builtin = camcraft_nclint::RuleSet::builtin(control).unwrap();
+        for (text, want) in cases {
+            let ours: Vec<_> = lint(&text, &generated(control))
+                .into_iter()
+                .map(|f| (f.line, f.rule))
+                .collect();
+            assert_eq!(ours, want, "{control}:\n{text}");
+            let fold_in: Vec<_> = camcraft_nclint::lint(&text, &builtin)
+                .into_iter()
+                .map(|f| (f.line, f.rule))
+                .collect();
+            assert_eq!(fold_in, want, "fold-in {control}:\n{text}");
+        }
+    }
+}
+
 /// One fault gives one finding: no pair of codes is in two same-group rules of a set.
 #[test]
 fn fagor_8070_same_group_rules_do_not_overlap() {

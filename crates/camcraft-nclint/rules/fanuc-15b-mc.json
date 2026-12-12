@@ -340,6 +340,7 @@
         "G41",
         "G42"
       ],
+      "comp_change": true,
       "fact": "Check of the spec, from verified ncfacts claims (fanuc-15b-mc p.276): G40 conflicts_with: G02, G03 circular interpolation in cancel block; G41 conflicts_with: G02, G03 circular interpolation in start-up block; G42 conflicts_with: G02, G03 circular interpolation in start-up block.",
       "id": "FANUC-15B-MC-15",
       "impact": "will_fail",

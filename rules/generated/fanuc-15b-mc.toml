@@ -263,6 +263,7 @@ suggest = [{ fix = "Cancel compensation with G40 before the command.", trade_off
 id = "FANUC-15B-MC-15"
 kind = "forbidden_while"
 codes = ["G40", "G41", "G42"]
+comp_change = true
 state = "arc_motion"
 fact = "Check of the spec, from verified ncfacts claims (fanuc-15b-mc p.276): G40 conflicts_with: G02, G03 circular interpolation in cancel block; G41 conflicts_with: G02, G03 circular interpolation in start-up block; G42 conflicts_with: G02, G03 circular interpolation in start-up block."
 source = { doc = "GFZ-62564E/02", page = 276 }

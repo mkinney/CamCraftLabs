@@ -196,11 +196,11 @@ claims = [
   { subject = "G41", predicate = "same_block", object = "start-up requires G00 or G01", page = 136 },
   { subject = "G42", predicate = "same_block", object = "start-up requires G00 or G01", page = 136 },
 ]
-check = { kind = "forbidden_while", codes = ["G41", "G42"], state = "arc_motion" }
+check = { kind = "forbidden_while", codes = ["G41", "G42"], state = "arc_motion", comp_change = true }
 impact = "will_fail"
 why = "Cutter compensation must start in a straight move (G00 or G01). Starting it in an arc mode raises an alarm."
 suggest = [
   { fix = "Make the block with G41 or G42 a G01 or G00 move.", trade_off = "The lead-in must be a straight line, which may need room next to the part." },
 ]
-clean = "G01 X1. F10.\nG41 D1 X3.\n"
+clean = "G01 G41 D1 X10. Y0. F100.\nX20.\nX30.\nG02 G42 X40. Y10. I10. J0.\nG01 X50.\nX60.\nG40 X70.\n"
 fault = "G02 X2. Y2. I1. J0. F10.\nG41 D1 X3.\n"

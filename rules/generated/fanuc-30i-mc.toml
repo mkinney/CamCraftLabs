@@ -286,6 +286,7 @@ suggest = [{ fix = "Cancel compensation with G40 before the command.", trade_off
 id = "FANUC-30I-MC-13"
 kind = "forbidden_while"
 codes = ["G41", "G42"]
+comp_change = true
 state = "arc_motion"
 fact = "Check of the spec, from verified ncfacts claims (fanuc-30i-mc p.136): G41 same_block: start-up requires G00 or G01; G42 same_block: start-up requires G00 or G01."
 source = { doc = "B-63944EN-2/02", page = 136 }

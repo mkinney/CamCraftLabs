@@ -362,6 +362,7 @@
         "G41",
         "G42"
       ],
+      "comp_change": true,
       "fact": "Check of the spec, from verified ncfacts claims (fanuc-30i-mc p.136): G41 same_block: start-up requires G00 or G01; G42 same_block: start-up requires G00 or G01.",
       "id": "FANUC-30I-MC-13",
       "impact": "will_fail",

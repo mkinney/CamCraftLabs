@@ -101,21 +101,20 @@ fn check_before(rule: &Rule, block: &Block, modal: &Modal) -> Option<String> {
             state,
             same_block,
             plane_change,
+            comp_change,
         } => {
             let mut list = codes(c);
-            if *plane_change {
-                list.retain(|&c| c != ('G', modal.plane));
-            }
+            list.retain(|&c| !*plane_change || c != ('G', modal.plane));
+            list.retain(|&c| !*comp_change || modal.changes_comp(c));
             let (code, here) = forbidden_now(block, modal, &list, *state, *same_block)?;
             let when = if here { " (set in this block)" } else { "" };
             Some(format!("{} while {}{when}", show(code), state_name(*state)))
         }
         Check::AxisAfterCancel { exempt } => {
-            let exempt = codes(exempt);
             let bad = modal.cancelled
                 && block_motion(block).is_none()
                 && moves_axis(block)
-                && !exempt.iter().any(|&c| block.has_code(c));
+                && !codes(exempt).iter().any(|&c| block.has_code(c));
             bad.then(|| "axis words after G80 without a new motion code".to_string())
         }
         _ => None,
@@ -184,9 +183,7 @@ fn state_name(s: State) -> &'static str {
     }
 }
 
-/// A code of `list` that is commanded in a forbidden state: the state before
-/// the block, or (with `same_block`) a code of the block that turns the state
-/// on. The second value is true when only the block's own code set the state.
+/// A code of `list` in a forbidden state: on before the block, or (`same_block`, true) set in it.
 fn forbidden_now(
     block: &Block,
     modal: &Modal,
@@ -214,8 +211,7 @@ fn forbidden_now(
     if !same_block || !setters.iter().any(|c| block.has_code(*c)) {
         return None;
     }
-    // A setter is not forbidden by its own state in its own block: turning
-    // compensation on twice is its own rule, on the state before the block.
+    // A setter is not forbidden by its own state in its block: "on twice" is a rule of its own.
     list.iter()
         .copied()
         .find(|c| block.has_code(*c) && !setters.contains(c))
