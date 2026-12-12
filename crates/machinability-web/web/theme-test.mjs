@@ -7,11 +7,14 @@
 //   severity colour and the chosen-finding yellow keep 3:1 against the view background, also at
 //   the darkest shading of a marked face;
 // - the close-up and the sketch of a finding card (CamCraftLabs#269, inline SVG) follow the theme.
+// With --path <folder/> the build folder is the whole Labs site and the page is in that folder of it,
+// as deployed: the page must load the shared top bar (CamCraftLabs#427) from the site root, the bar's
+// button must switch this page's theme, and the choice must hold on the home page.
 // With --static <page.html> (from `machinability render <part> --page`) it checks that page too:
 // no script and no toggle, it follows prefers-color-scheme, its text meets 4.5:1 and its pictures
 // follow the theme. Contrast is the WCAG contrast ratio of the sRGB relative luminances, with the
 // limits that CamCraftLabs#270 names (4.5:1 for text, 3:1 for the view colours).
-// Usage: node theme-test.mjs <build-dir> [--static <page.html>] [--chrome <path>]
+// Usage: node theme-test.mjs <build-dir> [--path <folder/>] [--static <page.html>] [--chrome <path>]
 
 import assert from "node:assert/strict";
 import { resolve } from "node:path";
@@ -171,20 +174,22 @@ const PICTURE = (dark) => `(() => {${LIB}
 
 
 function args(argv) {
-  const out = { dir: null, page: null, chrome: process.env.CHROME_PATH ?? null };
+  const out = { dir: null, path: "", page: null, chrome: process.env.CHROME_PATH ?? null };
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === "--chrome") out.chrome = argv[++i];
+    else if (argv[i] === "--path") out.path = argv[++i];
     else if (argv[i] === "--static") out.page = resolve(argv[++i]);
     else out.dir = resolve(argv[i]);
   }
-  assert.ok(out.dir, "usage: node theme-test.mjs <build-dir> [--static <page.html>] [--chrome <path>]");
+  assert.ok(out.dir, "usage: node theme-test.mjs <build-dir> [--path <folder/>] [--static <page.html>] [--chrome <path>]");
   return out;
 }
 
 async function main() {
   const a = args(process.argv.slice(2));
   const chrome = findChrome(a.chrome);
-  const { server, url } = await startServer(a.dir);
+  const { server, url: root } = await startServer(a.dir);
+  const url = new URL(a.path, root).href;
   let browser = null;
   let ws = null;
   const errors = [];
@@ -317,7 +322,29 @@ async function main() {
     await system("dark");
     await expectTheme({ choice: "auto", effective: "dark", stored: "auto" }, "Auto after reload, system dark");
 
-    // 5. The static page of `render --page`: prefers-color-scheme only.
+    // 5. The shared top bar of the site: its button presses this page's own Light and Dark buttons.
+    if (a.path) {
+      const bar = () =>
+        evaluate(`(() => {
+          const b = document.getElementById("labs-theme");
+          return { label: b?.getAttribute("aria-label"), styled: !!b && getComputedStyle(document.getElementById("labs-bar")).display === "flex" };
+        })()`);
+      const press = () => evaluate(`document.getElementById("labs-theme").click()`);
+      assert.deepEqual(await bar(), { label: "Switch to light theme", styled: true }, "the top bar, dark");
+      await press();
+      await expectTheme({ choice: "light", effective: "light", stored: "light" }, "top bar pressed, system dark");
+      assert.deepEqual(await bar(), { label: "Switch to dark theme", styled: true }, "the top bar, light");
+      await system("light");
+      await press();
+      await expectTheme({ choice: "dark", effective: "dark", stored: "dark" }, "top bar pressed again, system light");
+      await api.send("Page.navigate", { url: root });
+      for (let i = 0; i < 100 && (await evaluate(`document.readyState === "complete" && location.href`)) !== root; i += 1) await sleep(100);
+      assert.deepEqual(await bar(), { label: "Switch to light theme", styled: true }, "the top bar of the home page, Dark chosen before");
+      assert.ok((await state()).dark, "the home page keeps the Dark choice");
+      report.push("top bar: its button switches the page and the page's own buttons; the choice holds on the home page");
+    }
+
+    // 6. The static page of `render --page`: prefers-color-scheme only.
     if (a.page) {
       for (const scheme of ["light", "dark"]) {
         await system(scheme);
