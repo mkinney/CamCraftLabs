@@ -264,7 +264,7 @@ pub enum Check {
 }
 
 /// The rule files that ship with the crate: `(control id, JSON text)`.
-const BUILTIN: [(&str, &str); 11] = [
+const BUILTIN: &[(&str, &str)] = &[
     ("fanuc-0if-mc", include_str!("../rules/fanuc-0if-mc.json")),
     ("grbl", include_str!("../rules/grbl.json")),
     ("grblhal", include_str!("../rules/grblhal.json")),
@@ -276,18 +276,34 @@ const BUILTIN: [(&str, &str); 11] = [
     ("linuxcnc", include_str!("../rules/linuxcnc.json")),
     ("mach4", include_str!("../rules/mach4.json")),
     (
+        "sinumerik-808d-mill",
+        include_str!("../rules/sinumerik-808d-mill.json"),
+    ),
+    (
+        "sinumerik-808d-turn",
+        include_str!("../rules/sinumerik-808d-turn.json"),
+    ),
+    (
         "sinumerik-810m",
         include_str!("../rules/sinumerik-810m.json"),
+    ),
+    (
+        "sinumerik-828d-mill",
+        include_str!("../rules/sinumerik-828d-mill.json"),
     ),
     (
         "sinumerik-840d",
         include_str!("../rules/sinumerik-840d.json"),
     ),
+    ("sinumerik-one", include_str!("../rules/sinumerik-one.json")),
+    ("sodick-edm", include_str!("../rules/sodick-edm.json")),
     ("tinyg", include_str!("../rules/tinyg.json")),
     (
         "tormach-pathpilot",
         include_str!("../rules/tormach-pathpilot.json"),
     ),
+    ("uccnc", include_str!("../rules/uccnc.json")),
+    ("winpcnc", include_str!("../rules/winpcnc.json")),
 ];
 
 impl RuleSet {
