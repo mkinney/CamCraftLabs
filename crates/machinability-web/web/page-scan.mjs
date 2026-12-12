@@ -8,9 +8,9 @@ import { join } from "node:path";
 
 // The page makes no request except to its own files and, in link.js only, for the link that the person
 // gives (CamCraftLabs#429): the policy allows https for that one request, so this scan holds the rest.
-// dir: the build folder. links: false for a page that takes no link (the moldability page,
-// CamCraftLabs#428): its policy allows its own files only, and it ships no link.js.
-export async function checkNoRequests(dir, { links = true } = {}) {
+// dir: the build folder of the machinability or the moldability page (CamCraftLabs#428): both take links
+// and designs. reader: the design reader's folder as the page names it (CamCraftLabs#430).
+export async function checkNoRequests(dir, { reader = "./design-reader/" } = {}) {
   const html = await readFile(join(dir, "index.html"), "utf8");
   // The real policy is the content of the CSP meta tag (not a comment), and it is exactly this.
   const stripped = html.replace(/<!--[\s\S]*?-->/g, "");
@@ -18,7 +18,7 @@ export async function checkNoRequests(dir, { links = true } = {}) {
   assert.equal(metas.length, 1, "one CSP meta tag");
   assert.equal(
     metas[0][1],
-    `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src data:; connect-src 'self'${links ? " https:" : ""}; form-action 'none'; base-uri 'none'`,
+    "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src data:; connect-src 'self' https:; form-action 'none'; base-uri 'none'",
   );
   // Only anchors may point outside; no script, link, img, iframe, form or style import.
   for (const m of stripped.matchAll(/<(script|link|img|iframe|form|source|embed|object)\b[^>]*>/gi)) {
@@ -30,14 +30,11 @@ export async function checkNoRequests(dir, { links = true } = {}) {
   // Every script of the build folder, so a new one cannot be left out (page-scan.test.mjs).
   const scripts = (await readdir(dir)).filter((f) => /\.m?js$/.test(f)).sort();
   assert.ok(scripts.includes("app.js"), "app.js is in the build");
-  // The page that takes links is also the one that reads designs (CamCraftLabs#430).
-  for (const f of ["link.js", "design-file.js"]) {
-    assert.equal(scripts.includes(f), links, `${f} is ${links ? "" : "not "}in the build`);
-  }
+  for (const f of ["link.js", "design-file.js"]) assert.ok(scripts.includes(f), `${f} is in the build`);
   for (const name of scripts) {
     let js = await readFile(join(dir, name), "utf8");
-    // The one dynamic import is the design reader of this folder, by its fixed name (CamCraftLabs#430).
-    if (name === "design-file.js") js = js.replace('import("./design-reader/design.js")', "");
+    // The one dynamic import is the site's design reader, by its fixed name (CamCraftLabs#430).
+    if (name === "design-file.js") js = js.replace(`import("${reader}design.js")`, "");
     assert.doesNotMatch(
       js,
       /XMLHttpRequest|sendBeacon|WebSocket|EventSource|new Image|importScripts|import\(|innerHTML|insertAdjacentHTML|document\.write|eval\(|new Function|navigator\[|window\.open|\.assign\(|location\.(href\s*=|replace\()|location\s*=[^=]|\.src\s*=(?!\s*svgUrl\()|setAttribute\(\s*["'`](src|href)|\.href\s*=\s*["'`]?(https?:|\/\/)/,
@@ -62,7 +59,7 @@ export async function checkNoRequests(dir, { links = true } = {}) {
     }
     assert.doesNotMatch(js, /https?:\/\//, `${name}: no external URL`);
   }
-  await checkReader(join(dir, "design-reader"));
+  await checkReader(join(dir, reader));
 }
 
 // The scripts of the design reader (CamCraftLabs#430): the page's policy would let them ask any https

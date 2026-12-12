@@ -32,18 +32,22 @@ Inside SolidCraft the same check runs as the **Moldability** plugin (CamCraftLab
 
 ## In the browser
 
-https://labs.craftydevs.org/moldability/ runs the part checks on a STEP or STL file in the browser (CamCraftLabs#428; [decision](decisions/428-moldability-web.md)). Nothing is uploaded. `crates/moldability-web` is the WebAssembly module and the page; the 3D view, the finding cards and the style are the machinability page's files, copied by `build.sh`.
+https://labs.craftydevs.org/moldability/ runs the part checks on a STEP or STL file or a SolidCraft design in the browser (CamCraftLabs#428, CamCraftLabs#430; decisions [428](decisions/428-moldability-web.md), [430](decisions/430-moldability-designs.md)). Nothing is uploaded. `crates/moldability-web` is the WebAssembly module and the page; the 3D view, the finding cards and the style are the machinability page's files, copied by `build.sh`.
 
 ```sh
-sh crates/moldability-web/build.sh target/moldability-web
+sh crates/machinability-sc/build.sh target/labs/machinability/design-reader      # the design reader (its first build takes long; machinability.md says what it needs)
+sh crates/moldability-web/build.sh target/labs/moldability
 cargo build -p mold --release
-node crates/moldability-web/web/test.mjs target/moldability-web target/release/mold   # every case, against the command-line tool
-node crates/moldability-web/web/smoke.mjs target/moldability-web                      # in headless Chrome
+node crates/moldability-web/web/test.mjs target/labs/moldability target/release/mold   # every case, against the command-line tool
+node crates/moldability-web/web/test-designs.mjs target/labs target/release/mold       # every case as a SolidCraft design, against its STEP export
+node crates/moldability-web/web/smoke.mjs target/labs --no-bar                         # in headless Chrome (a part from a link needs the network)
 ```
 
 - The settings are those of `mold check`: process, material, pull, parting plane height and one texture depth for every face.
 - **STL** holds triangles only. The reader joins equal corners, refuses a mesh that is not closed, joins flat neighbours into one face, and finds cylinders in strips of at least 3 flats with steps of at most 35 degrees that lie on one circle and turn by at least 10 degrees. A cone (a drafted round wall), a ball, a fillet ring or a freeform wall stays as it is: draft, undercuts and walls are measured on it, but it is not found as a boss or an inside radius. The file names no unit: millimetres, or inches when chosen.
-- A SolidCraft design is not read: the page points to the plugin.
+- **SolidCraft designs** (`.sc`, `.solidcraft`; CamCraftLabs#430) are made into STEP in the browser by SolidCraft's own engine, and the STEP is checked like a dropped one, so a design gives the findings of its STEP export. The reader is the one of the machinability page ([machinability.md](machinability.md#in-the-browser)), fetched with the first design and not before. A broken design gives a plain error. The mold settings are those of the page; the [plugin](moldability-plugin.md) checks the open design, which keeps its parameters.
+- **A part from a link**: the link box, or `https://labs.craftydevs.org/moldability/?url=<link>`, as on the machinability page (CamCraftLabs#429): public https files only, no cookies, and a site that refuses the request gets "download it, then drop it here".
+- Files of every kind are read up to 64 MB (CamCraftLabs#379).
 - No mold is planned: that needs a machine (`mold make`).
 
 `examples/` has a report for each case of `data/mold/expected.json`, made by `mold render --page` on every site build (`scripts/site/moldability_examples.py`).

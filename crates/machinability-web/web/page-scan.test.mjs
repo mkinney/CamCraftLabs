@@ -48,31 +48,42 @@ test("the scripts of the design reader are scanned too (CamCraftLabs#430)", asyn
   await assert.rejects(scan(reader('fetch("https://example.com/");\n')), /design-reader\/engine\.js/);
 });
 
-// The moldability page (CamCraftLabs#428) ships this page's shared scripts, but takes no link and
-// reads no designs yet (CamCraftLabs#430).
-test("the moldability page passes with the strict policy only, without link.js and design-file.js", async () => {
+// The moldability page (CamCraftLabs#428) ships this page's shared scripts, link.js among them
+// (CamCraftLabs#429), and the same policy. Its design reader is this page's folder on the site
+// (CamCraftLabs#430), and no other import passes.
+test("the moldability page passes with link.js, design-file.js and the link policy, and not without them", async () => {
   const mold = join(web, "../../moldability-web");
   const sh = await readFile(join(mold, "build.sh"), "utf8");
   const own = [...sh.matchAll(/"\$here"\/web\/(\S+)/g)].map((m) => m[1]);
   const shared = sh.match(/^for f in ([a-z -]+); do$/m)[1].split(" ").map((f) => `${f}.js`);
-  const dir = await mkdtemp(join(tmpdir(), "page-scan-"));
+  const site = await mkdtemp(join(tmpdir(), "page-scan-"));
+  const dir = join(site, "moldability");
+  const reader = "../machinability/design-reader/";
   try {
+    await mkdir(dir);
     for (const f of own) await cp(join(mold, "web", f), join(dir, f));
     for (const f of shared) await cp(join(web, f), join(dir, f));
-    await checkNoRequests(dir, { links: false });
+    await checkNoRequests(dir, { reader });
+    await assert.rejects(checkNoRequests(dir), /design-file\.js/, "the import of another folder fails");
     for (const f of ["link.js", "design-file.js"]) {
-      await cp(join(web, f), join(dir, f));
-      await assert.rejects(checkNoRequests(dir, { links: false }), { message: new RegExp(`${f} is not in the build`) });
+      const js = await readFile(join(dir, f));
       await rm(join(dir, f));
+      await assert.rejects(checkNoRequests(dir, { reader }), { message: new RegExp(`${f} is in the build`) });
+      await writeFile(join(dir, f), js);
     }
+    // The scripts of the reader beside the page are scanned too.
+    await mkdir(join(dir, reader), { recursive: true });
+    await writeFile(join(dir, reader, "engine.js"), 'fetch("https://example.com/");\n');
+    await assert.rejects(checkNoRequests(dir, { reader }), /design-reader\/engine\.js/);
+    await writeFile(join(dir, reader, "engine.js"), "");
     const page = join(dir, "index.html");
     const html = await readFile(page, "utf8");
-    const loose = html.replace("connect-src 'self';", "connect-src 'self' https:;");
+    const loose = html.replace("script-src 'self'", "script-src 'self' https:");
     assert.notEqual(loose, html);
     await writeFile(page, loose);
-    await assert.rejects(checkNoRequests(dir, { links: false }), { name: "AssertionError" });
+    await assert.rejects(checkNoRequests(dir, { reader }), { name: "AssertionError" });
   } finally {
-    await rm(dir, { recursive: true, force: true });
+    await rm(site, { recursive: true, force: true });
   }
 });
 

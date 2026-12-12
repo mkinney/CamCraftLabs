@@ -150,14 +150,44 @@ test("the form fields become the options of the checker", async () => {
   }
 });
 
-test("the page reads STEP and STL, and points a design to the plugin", () => {
-  const says = (name, size = 10) => files.notChecked({ name, size }, "Drop");
-  for (const name of ["a.step", "a.STP", "a.stl", "A.STL"]) assert.equal(says(name), null, name);
-  for (const name of ["a.sc", "a.solidcraft"]) assert.match(says(name), /Moldability plugin for SolidCraft/);
-  assert.equal(says("a.txt"), "a.txt is not a STEP or STL file. Drop a file that ends in .step, .stp or .stl.");
-  assert.match(says("a.stl", 65 * 1024 * 1024), /larger than 64 MB/);
-  assert.match(files.notChecked(undefined, "Choose"), /^That was not a file\. Choose /);
-  assert.match(html, /<input id="file" type="file" accept="\.step,\.stp,\.stl">/);
+test("the page reads STEP, STL and SolidCraft designs up to 64 MB (CamCraftLabs#430)", () => {
+  const says = (name, size = 10) => files.notChecked({ name, size }, "Drop")?.text ?? null;
+  for (const name of ["a.step", "a.STP", "a.stl", "A.STL", "a.sc", "a.SolidCraft"]) {
+    assert.equal(says(name, 64 * 1024 * 1024), null, name);
+    assert.equal(says(name, 64 * 1024 * 1024 + 1), `${name} is larger than 64 MB, the most this page reads. It was not read.`);
+  }
+  assert.equal(says("a.txt"), "a.txt is not a STEP or STL file or a SolidCraft design. Drop a file that ends in .step, .stp, .stl, .sc or .solidcraft.");
+  assert.match(files.notChecked(undefined, "Choose").text, /^That was not a file\. Choose /);
+  assert.match(html, /<input id="file" type="file" accept="\.step,\.stp,\.stl,\.sc,\.solidcraft">/);
+  // The plugin is a tip, not a refusal.
+  assert.match(html, /<p id="drop-hint"[^>]*>[^\n]*SolidCraft designs \(\.sc, \.solidcraft\)[^\n]* Tip: in SolidCraft, the <a href="#install">plugin<\/a>/);
+});
+
+test("a link gets a STEP, STL or design file, and is refused before any request like a dropped file (CamCraftLabs#429)", async () => {
+  const { fetchPart } = await built("link.js");
+  const asked = [];
+  const pages = { "https://files.example/rib.step": await step("rib"), "https://files.example/box.STL": "solid box\nendsolid box\n", "https://files.example/a.sc": "PK" };
+  const get = async (url) => {
+    asked.push(url);
+    if (!(url in pages)) throw new TypeError("Failed to fetch"); // what a browser gives for CORS and for no answer
+    return new Response(pages[url]);
+  };
+  const open = (link) => fetchPart(link, files.notChecked, { get });
+  const rib = await open("https://files.example/rib.step");
+  assert.equal(rib.file.name, "rib.step");
+  const r = await check(rib.file.name, new Uint8Array(await rib.file.arrayBuffer()));
+  assert.deepEqual(ruleCounts(r.check.report.findings), Object.fromEntries(CASES).rib.rules, "the linked part is checked as the dropped one");
+  assert.equal((await open("https://files.example/box.STL")).file.name, "box.STL");
+  assert.equal((await open("https://files.example/a.sc")).file.name, "a.sc");
+  asked.length = 0;
+  assert.equal((await open("https://files.example/a.txt")).error, "a.txt is not a STEP or STL file or a SolidCraft design. Link to a file that ends in .step, .stp, .stl, .sc or .solidcraft.");
+  assert.deepEqual(asked, [], "another file is refused before any request");
+  assert.equal((await open("https://closed.example/a.stl")).error, "closed.example does not let this page read the file, or it did not answer. Download it, then drop it here.");
+  const big = new Response(new Uint8Array(8), { headers: { "content-length": String(65 * 1024 * 1024) } });
+  assert.match((await fetchPart("https://files.example/big.step", files.notChecked, { get: async () => big })).error, /^big\.step is larger than 64 MB/);
+  // The link box is on the page, and the policy lets the browser ask another https site for the link only.
+  assert.match(html, /<input id="link" type="url"[^>]*>\s*<button id="link-open" type="button" disabled>/);
+  assert.match(html, /connect-src 'self' https:;/);
 });
 
 test("the page has each id once, and every id that its scripts name", async () => {
@@ -181,5 +211,5 @@ test("the build has every file that the page and its scripts ask for", async () 
   }
 });
 
-test("the page makes no request except to its own files", () => checkNoRequests(dir, { links: false }));
+test("the page makes no request except to its own files and the link that the person gives", () => checkNoRequests(dir, { reader: "../machinability/design-reader/" }));
 test("the page text has the clean-room, no-affiliation, advice and privacy notices", () => checkNotices(dir));
