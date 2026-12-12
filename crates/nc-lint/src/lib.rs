@@ -6,6 +6,7 @@ pub mod advice;
 pub mod builtin;
 pub mod canon;
 pub mod check;
+mod check_codes;
 pub mod frame;
 pub mod generate;
 mod generate_claims;

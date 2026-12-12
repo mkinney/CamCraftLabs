@@ -1,0 +1,171 @@
+# Spec for the generated rule file rules/generated/masso-g3.toml (CamCraftLabs#440).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "masso-g3"
+title = "MASSO G3 control (mill, generated from ncfacts)"
+
+[docs]
+"MASSO Documentation (masso.com.au)" = "MASSO-Docs"
+
+# Group 12 (work offsets) is left out: its claims name G54-G59 as one range, so
+# only G54.1 is a single code. Group 16 has one code only.
+[[rule]]
+id = "MASSO-G3-01"
+predicate = "in_modal_group"
+groups = ["1", "2", "3", "5", "6", "7", "10"]
+page = 694
+impact = "will_fail"
+why = "Two G codes of one modal group in a block contradict each other (for example G90 and G91). The control alarms or keeps only one, so the program may run in the wrong mode."
+suggest = [
+  { fix = "Keep only the G code you mean in this block.", trade_off = "The other mode must be set in another block if you need it." },
+]
+clean = "G90 G17\nG00 X1. Y1.\nG91 G01 X1. F100.\n"
+fault = "G90 G91 G17\nG00 X1.\n"
+
+[[rule]]
+id = "MASSO-G3-02"
+predicate = "requires_word"
+subjects = ["G04"]
+page = 703
+impact = "will_fail"
+why = "A dwell G04 takes its time from the P word. Without P the dwell has no length."
+suggest = [
+  { fix = "Add the dwell time as P.", trade_off = "A longer dwell costs cycle time." },
+]
+clean = "G04 P1.\n"
+fault = "G04\n"
+
+[[rule]]
+id = "MASSO-G3-03"
+predicate = "requires_word"
+subjects = ["G10"]
+page = 704
+impact = "will_fail"
+why = "G10 sets offset data, and P says which offset (work offset or tool) is written. Without P the control does not know where the values go."
+no_safe_suggestion = "Only the programmer knows which offset is meant, so no fix can be suggested safely; add the P word."
+clean = "G10 L2 P1 X0. Y0. Z0.\n"
+fault = "G10 L2 X0. Y0. Z0.\n"
+
+[[rule]]
+id = "MASSO-G3-04"
+predicate = "claims"
+page = 753
+claims = [
+  { subject = "G81", predicate = "requires_word", object = "R", page = 753 },
+  { subject = "G82", predicate = "requires_word", object = "R", page = 755 },
+  { subject = "G83", predicate = "requires_word", object = "R and Q", page = 757 },
+]
+check = { kind = "requires_word", triggers = ["G81", "G82", "G83"], any_of = ["R"] }
+impact = "will_fail"
+why = "A drilling cycle G81, G82 or G83 needs the R plane, where the feed starts, in the block that starts it. Without R the control alarms, or starts the feed at a height left from earlier."
+suggest = [
+  { fix = "Add R with the height of the retract plane above the part.", trade_off = "A higher R plane is safer but adds air cutting time.", sure = false },
+]
+clean = "G81 X1. Y1. Z-1. R1. F100.\n"
+fault = "G81 X1. Y1. Z-1. F100.\n"
+
+[[rule]]
+id = "MASSO-G3-05"
+predicate = "claims"
+page = 750
+claims = [
+  { subject = "G73", predicate = "requires_word", object = "Q", page = 750 },
+  { subject = "G83", predicate = "requires_word", object = "R and Q", page = 757 },
+]
+check = { kind = "requires_word", triggers = ["G73", "G83"], any_of = ["Q"] }
+impact = "will_fail"
+why = "A peck drilling cycle G73 or G83 takes the depth of each peck from Q. Without Q the control alarms, or drills the hole in one plunge and can break the drill."
+suggest = [
+  { fix = "Add Q with the peck depth.", trade_off = "Smaller pecks clear chips better but take longer.", sure = false },
+]
+clean = "G83 X1. Y1. Z-10. R1. Q2. F100.\n"
+fault = "G83 X1. Y1. Z-10. R1. F100.\n"
+
+[[rule]]
+id = "MASSO-G3-06"
+predicate = "claims"
+page = 764
+claims = [
+  { subject = "G93", predicate = "requires_word", object = "F on every G01, G02, and G03 block", page = 764 },
+  { subject = "G01", predicate = "in_modal_group", object = "1", page = 695 },
+  { subject = "G02", predicate = "in_modal_group", object = "1", page = 697 },
+  { subject = "G03", predicate = "in_modal_group", object = "1", page = 700 },
+]
+check = { kind = "requires_word", triggers = ["G01", "G02", "G03"], when = "motion", any_of = ["F"], state = "inverse_time" }
+impact = "will_fail"
+why = "In inverse time feed (G93) the F word is the time of each move, so every G01, G02 and G03 move needs its own F. A move without F alarms or runs at a time left from another move."
+suggest = [
+  { fix = "Write an F word in every feed move while G93 is on.", trade_off = "Longer program text." },
+  { fix = "Switch back to feed per minute with G94 where inverse time is not needed.", trade_off = "Moves with rotary axes may then run at a wrong surface speed.", sure = false },
+]
+clean = "G93\nG01 X1. F10.\nG01 X2. F20.\nG94\n"
+fault = "G93\nG01 X1. F10.\nG01 X2.\nG94\n"
+
+[[rule]]
+id = "MASSO-G3-07"
+predicate = "claims"
+page = 733
+claims = [
+  { subject = "G41", predicate = "conflicts_with", object = "G18/G19 planes, Z/A/B moves, non-cutting commands", page = 733 },
+  { subject = "G42", predicate = "conflicts_with", object = "G18/G19 planes, Z/A/B moves, non-cutting commands", page = 738 },
+  { subject = "G18", predicate = "in_modal_group", object = "2", page = 707 },
+  { subject = "G19", predicate = "in_modal_group", object = "2", page = 708 },
+]
+check = { kind = "forbidden_while", codes = ["G18", "G19"], state = "cutter_comp", same_block = true }
+impact = "will_fail"
+why = "Cutter compensation works in the XY plane (G17) only. Selecting G18 or G19 while G41 or G42 is on is not allowed; the control alarms or offsets the path in the wrong plane."
+suggest = [
+  { fix = "Cancel compensation with G40 before changing the plane.", trade_off = "Compensation cannot be used for the cuts in the other plane." },
+]
+clean = "G41 D1 G01 X1. F100.\nG40 G01 X2.\nG18\n"
+fault = "G41 D1 G01 X1. F100.\nG18\n"
+
+[[rule]]
+id = "MASSO-G3-08"
+predicate = "claims"
+page = 806
+claims = [
+  { subject = "M06", predicate = "same_block", object = "T must precede M06; stop spindle with M05 beforehand", page = 806 },
+  { subject = "T", predicate = "same_block", object = "T must precede M06 on the tool change line", page = 781 },
+]
+check = { kind = "requires_word", triggers = ["M06"], any_of = ["T"] }
+impact = "will_fail"
+why = "M06 changes the tool, and the T word before it on the same line says which one. Without T on the line the control does not know which tool to load, and the wrong tool can end up in the spindle."
+no_safe_suggestion = "Only the programmer knows which tool the operation needs, so no fix can be suggested safely; write the T word before M06 on the line."
+clean = "T1 M06\n"
+fault = "T1\nM06\n"
+
+[[rule]]
+id = "MASSO-G3-09"
+predicate = "claims"
+page = 547
+claims = [
+  { subject = "T", predicate = "limit", object = "maximum 118 on MASSO G3 / G3 Touch", page = 547 },
+]
+check = { kind = "word_range", word = "T", min = 0, max = 118, integer = true }
+impact = "will_fail"
+why = "The tool table of the MASSO G3 has at most 118 tools. A larger or broken tool number is not accepted."
+suggest = [
+  { fix = "Use a tool number from 1 to 118.", trade_off = "The tool must be set up under that number." },
+]
+clean = "T12 M06\n"
+fault = "T200 M06\n"
+
+# The other order of MASSO-G3-07: the plane first, then compensation.
+[[rule]]
+id = "MASSO-G3-10"
+predicate = "claims"
+page = 733
+claims = [
+  { subject = "G41", predicate = "conflicts_with", object = "G18/G19 planes, Z/A/B moves, non-cutting commands", page = 733 },
+  { subject = "G42", predicate = "conflicts_with", object = "G18/G19 planes, Z/A/B moves, non-cutting commands", page = 738 },
+]
+check = { kind = "forbidden_while", codes = ["G41", "G42"], state = "not_xy_plane" }
+impact = "will_fail"
+why = "Cutter compensation works in the XY plane (G17) only. Turning on G41 or G42 while G18 or G19 is the active plane is not allowed; the control alarms or offsets the path in the wrong plane."
+suggest = [
+  { fix = "Select G17 before G41 or G42.", trade_off = "Compensation cannot be used for the cuts in the other plane." },
+]
+clean = "G18\nG17\nG41 D1 G01 X1. F100.\n"
+fault = "G18\nG41\nG01 X1. F100.\n"
