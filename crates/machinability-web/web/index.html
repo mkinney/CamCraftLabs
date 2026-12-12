@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src data:; connect-src 'self' https:; form-action 'none'; base-uri 'none'">
-<title>machinability: how easy is a part to mill? Check a STEP file in your browser</title>
+<title>machinability: how easy is a part to mill? Check a STEP file or a SolidCraft design in your browser</title>
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
@@ -20,18 +20,18 @@
 <button type="button" value="dark" aria-pressed="false">Dark</button>
 </div>
 </header>
-<p class="lead">Drop a STEP file of a part to see how easy it is to make on a mill: a score, each problem with its reason and fixes, and the problem faces marked in 3D.</p>
+<p class="lead">Drop a STEP file or a SolidCraft design of a part to see how easy it is to make on a mill: a score, each problem with its reason and fixes, and the problem faces marked in 3D.</p>
 <p class="examples">Not sure? See the <a href="examples/">example reports of the SolidCraft test parts</a>.</p>
 <p class="privacy"><strong>Your file stays on your computer.</strong> Everything runs in this page. Nothing is uploaded; no tracking, no cookies.</p>
 
 <section>
 <div id="drop" class="drop">
 <label for="file">Drop a file anywhere on this page, or choose one</label>
-<input id="file" type="file" accept=".step,.stp">
+<input id="file" type="file" accept=".step,.stp,.sc,.solidcraft">
 <p id="file-name" class="file-name" aria-live="polite" hidden></p>
-<p id="drop-hint" class="sc-note">STEP files only. For a SolidCraft design (.sc), use the <a href="https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability-plugin.md" rel="noopener noreferrer">SolidCraft plugin</a>: it keeps the parameters and can apply fixes as real features.</p>
+<p id="drop-hint" class="sc-note">STEP files (.step, .stp) and SolidCraft designs (.sc, .solidcraft). Tip: in SolidCraft, the <a href="https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability-plugin.md" rel="noopener noreferrer">plugin</a> keeps the parameters and can apply fixes as real features.</p>
 <details id="sc-more" class="sc-more"><summary>More</summary>
-<p id="sc-note" class="sc-note">A SolidCraft design is the part as it was built: it keeps its parameters, so you can change a size and check again, and the plugin makes fixes such as rounding sharp corners as real SolidCraft features, giving back a design you can still edit and undo. The file this page reads is a dead shape: a fix that cannot be made exactly on it may be refused. A dropped design that keeps a machining intent (set in the plugin: material, machine, finish, smallest tool, stock) puts it in the settings below.
+<p id="sc-note" class="sc-note">A SolidCraft design is the part as it was built: it keeps its parameters, so you can change a size and check again, and the plugin makes fixes such as rounding sharp corners as real SolidCraft features, giving back a design you can still edit and undo. This page makes a dropped design into a dead shape with SolidCraft's own engine (a large file, fetched with the first design): a fix here changes that shape, not the design, and one that cannot be made exactly may be refused. A machining intent in the design (set in the plugin: material, machine, finish, smallest tool, stock) goes into the settings below.
 Coming: thread and hole data taken from the design instead of typed in.
 <a href="https://github.com/mkinney/CamCraftLabs/blob/main/docs/machinability.md#why-a-solidcraft-design-rather-than-a-step-file" rel="noopener noreferrer">Why a design rather than a shape file</a></p>
 </details>
@@ -272,7 +272,7 @@ Coming: thread and hole data taken from the design instead of typed in.
 <footer>
 <p><strong>Findings are advice, not a guarantee.</strong> A part with no findings can still be hard to make, and a finding can be wrong for your shop. The limits are rules of thumb; each one names its source.</p>
 <p>Not affiliated with any CAD, CAM or design-for-manufacturing vendor.</p>
-<p><strong>Provenance.</strong> The rules are our own words from public machining handbooks, each with its source. Nothing comes from the code, rules or output of other CAD, CAM or design-for-manufacturing software. The machine travel of the picker comes from the makers' published specifications, each with its source and the date it was read (<a href="https://github.com/mkinney/CamCraftLabs/blob/main/data/machinability/machines.json" rel="noopener noreferrer">machines.json</a>); check it against your own machine. The STEP reader is the open-source monstertruck-io crate (Apache License 2.0) and the triangulation is the spade crate (MIT or Apache License 2.0). The page is part of <a href="https://github.com/mkinney/CamCraftLabs" rel="noopener noreferrer">CamCraftLabs</a>, utilities for <a href="https://github.com/NeoTech/Camcraft" rel="noopener noreferrer">CamCraft</a>, under the Apache License 2.0.</p>
+<p><strong>Provenance.</strong> The rules are our own words from public machining handbooks, each with its source. Nothing comes from the code, rules or output of other CAD, CAM or design-for-manufacturing software. The machine travel of the picker comes from the makers' published specifications, each with its source and the date it was read (<a href="https://github.com/mkinney/CamCraftLabs/blob/main/data/machinability/machines.json" rel="noopener noreferrer">machines.json</a>); check it against your own machine. The STEP reader is the open-source monstertruck-io crate (Apache License 2.0) and the triangulation is the spade crate (MIT or Apache License 2.0). SolidCraft designs are read by <a href="https://github.com/tangency-labs/solidcraft" rel="noopener noreferrer">SolidCraft</a>'s own engine (MIT or Apache License 2.0), built for the browser. The page is part of <a href="https://github.com/mkinney/CamCraftLabs" rel="noopener noreferrer">CamCraftLabs</a>, utilities for <a href="https://github.com/NeoTech/Camcraft" rel="noopener noreferrer">CamCraft</a>, under the Apache License 2.0.</p>
 </footer>
 </main>
 <script type="module" src="app.js"></script>

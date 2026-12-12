@@ -9,7 +9,7 @@ import { sleep } from "./chrome.mjs";
 import { cdpDriver, checkWheelAndFull } from "./full-checks.mjs";
 
 export const PART = resolve(dirname(fileURLToPath(import.meta.url)), "../../../data/machinability/parts/sharp_corner.step");
-export const READY = /^Ready\. Drop a STEP file, or choose one\.$/;
+export const READY = /^Ready\. Drop a STEP file or a SolidCraft design, or choose one\.$/;
 const CHECKED = /^sharp_corner\.step: \d+ problems? in \d+ places? /;
 const FIXED = /^sharp_corner-fixed\.step: .*\b0 left\.$/;
 

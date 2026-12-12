@@ -1,0 +1,158 @@
+//! The JSON answer of the moldability page: the mold check (findings and marks), one card for each
+//! finding and the mesh of each face for the 3D view, in the form of the machinability page, so
+//! that both pages draw it with the same scripts. Provenance: our own format; the checks are the
+//! mold crate's.
+
+use crate::stl;
+use machinability::brep::Brep;
+use machinability::groups;
+use machinability_web::abi::step_text;
+use machinability_web::report::{check_size, error, faces, reader};
+use machinability_web::step;
+use mold::settings::{parse_pull, process_and_material};
+use mold::{Settings, cards, cast, data, material};
+use serde::Deserialize;
+use serde_json::{Value, json};
+
+/// Options that the page can set; every field is optional (the defaults of `mold check` apply).
+#[derive(Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Options {
+    /// `injection` (default) or a gravity casting process.
+    pub process: Option<String>,
+    /// A plastic for injection (default pp), a metal for casting.
+    pub material: Option<String>,
+    /// `+z` (default), `-x`, ... or `x,y,z`.
+    pub pull: Option<String>,
+    /// Height of the parting plane along the pull in mm; none: the lowest point of the part.
+    pub parting: Option<f64>,
+    /// Depth of a texture on every face, in mm.
+    pub texture_depth: Option<f64>,
+    /// The unit of an STL file, which names none: `mm` (default) or `inch`.
+    pub stl_unit: Option<String>,
+}
+
+/// The check settings of the options, and the millimetres for each unit of an STL file.
+pub fn settings(options: &str) -> Result<(Settings, f64), String> {
+    let mut s = Settings::default();
+    let o: Options = if options.trim().is_empty() {
+        Options::default()
+    } else {
+        serde_json::from_str(options).map_err(|e| format!("options: {e}"))?
+    };
+    (s.process, s.material) = process_and_material(o.process.as_deref(), o.material.as_deref())?;
+    if let Some(p) = o.pull {
+        s.pull = parse_pull(&p)?;
+    }
+    if let Some(p) = o.parting {
+        if !p.is_finite() {
+            return Err("parting plane: give a number of mm".into());
+        }
+        s.parting = Some(p);
+    }
+    if let Some(d) = o.texture_depth {
+        if !(d.is_finite() && d > 0.0 && d <= 5.0) {
+            return Err("texture depth: give a number above 0 and at most 5 mm".into());
+        }
+        s.texture_depth = Some(d);
+    }
+    let unit = match o.stl_unit.as_deref().unwrap_or("mm") {
+        "mm" => 1.0,
+        "inch" => 25.4,
+        u => return Err(format!("STL unit '{u}': use mm or inch")),
+    };
+    Ok((s, unit))
+}
+
+/// Reads a part by its file name: STL by its ending, anything else as STEP. Gives the part and the
+/// millimetres for each unit of the file.
+pub fn read(name: &str, file: &[u8], stl_unit: f64) -> Result<(Brep, f64), String> {
+    if is_stl(name) {
+        return Ok((stl::read(file, stl_unit)?, stl_unit));
+    }
+    let text = step_text(file);
+    let unit = step::unit_scale(&text).unwrap_or(1.0);
+    Ok((step::read(&text)?, unit))
+}
+
+fn is_stl(name: &str) -> bool {
+    name.to_ascii_lowercase().ends_with(".stl")
+}
+
+/// What a check looks for, as the titles of its rules (the list of a part with no findings).
+fn checks(process: &str) -> Result<Vec<String>, String> {
+    let table = mold::rules::rules()?;
+    let ids = if cast::is_casting(process) {
+        &cast::PART_RULES
+    } else {
+        &mold::hit::PART_RULES
+    };
+    Ok(ids
+        .iter()
+        .filter_map(|id| table.rules.get(*id))
+        .map(|r| r.title.clone())
+        .collect())
+}
+
+/// Reads and checks a part file. `name` says how it is read and is shown back. Never panics on
+/// bad input.
+pub fn check_json(name: &str, file: &[u8], options: &str) -> String {
+    let run = || -> Result<Value, String> {
+        let (s, stl_unit) = settings(options)?;
+        let (brep, unit) = read(name, file, stl_unit)?;
+        check_size(&brep)?;
+        let c = mold::check(name, &brep, &s)?;
+        let (cards, groups, of) = cards::cards(&brep, &c);
+        let (lo, hi) = brep.bbox();
+        let mut check = json!(c);
+        // Each mark names its group, as on the machinability page: one card for each problem.
+        if let Some(marks) = check["marks"].as_array_mut() {
+            for (m, g) in marks.iter_mut().zip(of) {
+                m["group"] = json!(g);
+            }
+        }
+        check["problems"] = json!(groups::summary(&groups));
+        check["process"] = json!(s.process);
+        check["checks"] = json!(checks(&s.process)?);
+        check["bbox_size"] = json!([hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]]);
+        Ok(json!({
+            "ok": true,
+            "check": check,
+            "cards": cards,
+            "faces": faces(&brep),
+            "reader": reader(&brep, unit),
+        }))
+    };
+    match run() {
+        Ok(v) => v.to_string(),
+        Err(e) => error(&e),
+    }
+}
+
+/// The processes of the page and the materials that each one takes:
+/// `{ok, processes: [{id, name, materials: [{id, name}]}]}`, from the tables of the mold crate.
+pub fn choices_json() -> String {
+    let run = || -> Result<Value, String> {
+        let (processes, materials) = (data::processes()?, data::materials()?);
+        let row = |id: &String| {
+            let name = materials.rows.get(id).map_or(id, |r| &r.name);
+            json!({ "id": id, "name": name })
+        };
+        let mut out = Vec::new();
+        for id in std::iter::once("injection").chain(cast::CASTING) {
+            let ids = if cast::is_casting(id) {
+                cast::metals(id)?
+            } else {
+                material::ids(&materials)
+            };
+            let name = processes.rows.get(id).map_or(id, |r| r.name.as_str());
+            out.push(json!({ "id": id, "name": name,
+                             "materials": ids.iter().map(row).collect::<Vec<_>>() }));
+        }
+        Ok(json!({ "ok": true, "processes": out, "default_material": material::DEFAULT }))
+    };
+    match run() {
+        Ok(v) => v.to_string(),
+        Err(e) => error(&e),
+    }
+}

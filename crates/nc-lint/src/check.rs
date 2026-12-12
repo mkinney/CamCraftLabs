@@ -1,5 +1,4 @@
-//! Lint engine: applies the rules of a [`RuleSet`] to a program, block by
-//! block, with the modal state of RS-274 / ISO 6983 mill controls.
+//! Lint engine: applies a [`RuleSet`] block by block, with RS-274 / ISO 6983 modal state.
 
 use crate::advice::Advice;
 use crate::rules::{Check, Rule, RuleSet, Scope, Severity, State, When, codes};
@@ -101,19 +100,20 @@ fn check_before(rule: &Rule, block: &Block, modal: &Modal) -> Option<String> {
             state,
             same_block,
             plane_change,
+            comp_change,
         } => {
             let mut list = codes(c);
             list.retain(|&c| !*plane_change || c != ('G', modal.plane));
+            list.retain(|&c| !*comp_change || modal.changes_comp(c));
             let (code, here) = forbidden_now(block, modal, &list, *state, *same_block)?;
             let when = if here { " (set in this block)" } else { "" };
             Some(format!("{} while {}{when}", show(code), state_name(*state)))
         }
         Check::AxisAfterCancel { exempt } => {
-            let exempt = codes(exempt);
             let bad = modal.cancelled
                 && block_motion(block).is_none()
                 && moves_axis(block)
-                && !exempt.iter().any(|&c| block.has_code(c));
+                && !codes(exempt).iter().any(|&c| block.has_code(c));
             bad.then(|| "axis words after G80 without a new motion code".to_string())
         }
         _ => None,
@@ -177,12 +177,12 @@ fn state_name(s: State) -> &'static str {
         State::CutterComp => "cutter compensation is active",
         State::ArcMotion => "in arc mode (G02/G03)",
         State::InverseTime => "inverse time feed (G93) is active",
+        State::ConstantSurfaceSpeed => "constant surface speed (G96) is active",
         State::NotXyPlane => "the active plane is G18 or G19",
     }
 }
 
-/// A code of `list` that is commanded in a forbidden state: the state before the block, or (with
-/// `same_block`) a code of the block that turns it on (then the second value is true).
+/// A code of `list` in a forbidden state: on before the block, or (`same_block`, true) set in it.
 fn forbidden_now(
     block: &Block,
     modal: &Modal,
@@ -190,16 +190,14 @@ fn forbidden_now(
     state: State,
     same_block: bool,
 ) -> Option<(Code, bool)> {
+    let has = |n| block.has_code(('G', n));
     let before = match state {
-        State::CannedCycle => modal.motion.is_some_and(is_cycle) && !block.has_code(('G', 800)),
-        State::CutterComp => modal.comp && !block.has_code(('G', 400)),
+        State::CannedCycle => modal.motion.is_some_and(is_cycle) && !has(800),
+        State::CutterComp => modal.comp && !has(400),
         State::ArcMotion => matches!(modal.effective_motion(block), Some(('G', 20 | 30))),
-        State::InverseTime => {
-            modal.inverse_time && !block.has_code(('G', 940)) && !block.has_code(('G', 950))
-        }
-        State::NotXyPlane => {
-            modal.plane != 170 && ![170, 180, 190].iter().any(|&n| block.has_code(('G', n)))
-        }
+        State::InverseTime => modal.inverse_time && !has(940) && !has(950),
+        State::ConstantSurfaceSpeed => modal.css && !has(970),
+        State::NotXyPlane => modal.plane != 170 && !has(170) && !has(180) && !has(190),
     };
     if before {
         return list
@@ -212,8 +210,7 @@ fn forbidden_now(
     if !same_block || !setters.iter().any(|c| block.has_code(*c)) {
         return None;
     }
-    // A setter is not forbidden by its own state in its own block: turning
-    // compensation on twice is its own rule, on the state before the block.
+    // A setter is not forbidden by its own state in its block: "on twice" is a rule of its own.
     list.iter()
         .copied()
         .find(|c| block.has_code(*c) && !setters.contains(c))
@@ -225,6 +222,7 @@ fn state_setters(state: State) -> &'static [Code] {
     match state {
         State::CutterComp => &[('G', 410), ('G', 420), ('G', 411), ('G', 421)],
         State::InverseTime => &[('G', 930)],
+        State::ConstantSurfaceSpeed => &[('G', 960)],
         State::CannedCycle | State::ArcMotion | State::NotXyPlane => &[],
     }
 }
@@ -236,6 +234,7 @@ fn state_after(modal: &Modal, s: State) -> bool {
         State::CutterComp => modal.comp,
         State::ArcMotion => matches!(modal.motion, Some(('G', 20 | 30))),
         State::InverseTime => modal.inverse_time,
+        State::ConstantSurfaceSpeed => modal.css,
         State::NotXyPlane => modal.plane != 170,
     }
 }
@@ -357,8 +356,7 @@ fn check_after(
                 .then(|| format!("code not supported by this control: {}", bad.join(" ")))
         }
         Check::OnlyGCode { codes: c } => {
-            let own = codes(c);
-            let code = own.iter().copied().find(|c| block.has_code(*c))?;
+            let code = codes(c).into_iter().find(|c| block.has_code(*c))?;
             let others: Vec<String> = block.codes('G').filter(|g| *g != code).map(show).collect();
             (!others.is_empty())
                 .then(|| format!("{} shares its block with {}", show(code), others.join(" ")))

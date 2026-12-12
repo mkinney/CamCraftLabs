@@ -2,14 +2,14 @@
 // design (the format of CamCraftLabs#395, docs/schemas/machinability-plugin/intent.schema.json),
 // read from a dropped .sc into the page's settings. Original code; Node 22 or later
 // (DecompressionStream "deflate-raw"), no packages. The drop itself is checked in headless Chrome
-// (smoke-intro.mjs).
+// (smoke-designs.mjs).
 // Usage: node --test crates/machinability-web/web/intent.test.mjs
 
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { DATA_PATH, FIELDS, MACHINES, checkIntent, intentNote, pageSettings, readIntent, zipEntry } from "./intent.js";
-import { makeZip } from "./zip-make.mjs";
+import { DATA_PATH, FIELDS, MACHINES, applyIntent, checkIntent, intentNote, pageSettings, readIntent, zipEntry } from "./intent.js";
+import { addEntries, makeZip } from "./zip-make.mjs";
 
 const TITANIUM = { material: "titanium-6al4v", machine: "4axis-b", finish_ra: 0.8, tool_min_diameter: 12, stock: [90, 50, 25] };
 const design = (doc, deflate = true) =>
@@ -50,6 +50,39 @@ test("the test designs of the repository are containers this reader walks", asyn
   assert.ok(doc && doc.size > 0, "document.json is found in a SolidCraft design");
   assert.ok(zipEntry(bytes, "container.json"), "container.json too");
   assert.deepEqual(await readIntent(bytes), { intent: null }, "it keeps no plugin data");
+  // The same design with the plugin's data added (zip-make.mjs), as smoke-designs.mjs drops it.
+  const kept = addEntries(bytes, [{ name: DATA_PATH, data: JSON.stringify({ intent: TITANIUM }), deflate: true }]);
+  assert.deepEqual(await readIntent(kept), { intent: TITANIUM });
+  assert.deepEqual(zipEntry(kept, "document.json"), doc, "its own entries are the same");
+});
+
+// CamCraftLabs#430: what a dropped design does to the settings, with stand-ins for the controls.
+test("only the settings that the intent sets change, and a name the page does not list is said", () => {
+  const control = (value, listed) => {
+    let v = value;
+    return {
+      get value() { return v; },
+      set value(x) { v = !listed || listed.includes(x) ? x : ""; }, // as a <select> does
+      checked: true,
+      dispatchEvent() {},
+      get selectedOptions() { return [{ textContent: `${v} name (default)` }]; },
+    };
+  };
+  const page = () => {
+    const ids = { directions: control("top"), rotary: control("a"), reclamp: control(""), "material-find": control("x"), material: control("aluminum-6061", ["aluminum-6061", "peek"]), finish: control("standard", ["standard", "0.8"]), radius: control("3"), stock: control("") };
+    return { ids, $: (id) => ids[id] };
+  };
+  const a = page();
+  assert.equal(applyIntent({ intent: null }, a.$, assert.fail), "");
+  assert.match(applyIntent({ intent: null, error: "x" }, a.$, assert.fail), /does not read \(x\); the settings are as they were\.$/);
+  assert.equal(a.ids.directions.value, "top");
+  let rotary = 0;
+  const note = applyIntent({ intent: { material: "peek", machine: "4axis-b" } }, a.$, () => (rotary += 1));
+  assert.equal(note, "It was checked with its machining intent, now in the settings above: peek name, 4-axis indexer around Y (B axis).");
+  assert.deepEqual([a.ids.directions.value, a.ids.rotary.value, a.ids.reclamp.checked, a.ids.radius.value, rotary], ["4axis", "b", false, "3", 1]);
+  const b = page();
+  assert.match(applyIntent({ intent: { material: "unobtainium" } }, b.$, assert.fail), /\(this page has no material "unobtainium", so it stays as it was\)$/);
+  assert.equal(b.ids.material.value, "aluminum-6061");
 });
 
 test("an intent that does not read says why and changes nothing", async () => {
@@ -105,13 +138,13 @@ test("the material, finish, radius and stock are the page's values", () => {
   assert.deepEqual(pageSettings({ tool_min_diameter: 4 }), { radius: "2" });
 });
 
-test("the status sentence says what the settings now are and what to do", () => {
+test("the status sentence says what the settings now are", () => {
   assert.equal(
     intentNote(TITANIUM, "Titanium Ti-6Al-4V"),
-    "Its machining intent is now in the settings below: Titanium Ti-6Al-4V, 4-axis indexer around Y (B axis), Ra 0.8 µm, 12 mm smallest tool (radius 6 mm), stock 90 x 50 x 25 mm. Drop its STEP export to check it with them.",
+    "It was checked with its machining intent, now in the settings above: Titanium Ti-6Al-4V, 4-axis indexer around Y (B axis), Ra 0.8 µm, 12 mm smallest tool (radius 6 mm), stock 90 x 50 x 25 mm.",
   );
   assert.equal(
     intentNote({ tool_min_diameter: 2 }, "x"),
-    "Its machining intent is now in the settings below: 2 mm smallest tool (radius 1 mm). Drop its STEP export to check it with them.",
+    "It was checked with its machining intent, now in the settings above: 2 mm smallest tool (radius 1 mm).",
   );
 });

@@ -47,7 +47,7 @@ NOTE  Blind hole with a flat bottom  D4.00 hole, 24.0 mm deep         [2]
   Sources:  [5] [6] [7]   (--sources to print them)
 ```
 
-In the browser: `sh crates/machinability-web/build.sh` builds a static page (WebAssembly, no container) where you drop a STEP file and get the same findings with a 3D view; the file stays on your computer ([docs/machinability.md](../machinability.md#in-the-browser), CamCraftLabs#97).
+In the browser: `sh crates/machinability-web/build.sh` builds a static page (WebAssembly, no container) where you drop a STEP file or a SolidCraft design and get the same findings with a 3D view; the file stays on your computer ([docs/machinability.md](../machinability.md#in-the-browser), CamCraftLabs#97).
 
 Rules, settings, score and test parts: [`docs/machinability.md`](../machinability.md).
 
