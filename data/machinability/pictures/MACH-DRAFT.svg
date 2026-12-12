@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" width="240" height="150" role="img" aria-label="Sketch: a tapered end mill cuts a drafted wall with its side, from the top, in one setup">
+<title>A tapered end mill cuts a drafted wall with its side, from the top, in one setup</title>
+<rect width="240" height="150" fill="#ffffff"/>
+<path d="M20 145 V120 H95 L105 45 H125 L135 120 H220 V145 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M125 45 L135 120" stroke="#d55e00" stroke-width="4"/>
+<path d="M135 120 V70" stroke="#555555" stroke-dasharray="4 3"/>
+<path d="M137 118 H145 L155 42 V4 H127 V42 Z" fill="#9cb8de" stroke="#2f4f7f"/>
+<text x="160" y="20" font-family="sans-serif" font-size="11" fill="#2f4f7f">tapered</text>
+<text x="160" y="33" font-family="sans-serif" font-size="11" fill="#2f4f7f">end mill</text>
+<text x="20" y="38" font-family="sans-serif" font-size="11" fill="#d55e00">drafted wall</text>
+<text x="165" y="80" font-family="sans-serif" font-size="11" fill="#222222">same angle</text>
+<text x="165" y="93" font-family="sans-serif" font-size="11" fill="#222222">per side</text>
+<text x="22" y="80" font-family="sans-serif" font-size="11" fill="#222222">from the top</text>
+<text x="22" y="93" font-family="sans-serif" font-size="11" fill="#222222">in one setup</text>
+</svg>

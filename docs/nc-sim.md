@@ -199,9 +199,13 @@ cargo run -p nc-sim -- settle --machine tormach-770mx [--report settle.md]
 - Each measurement with `checks = "cycles.peck_clearance"` (the G73 peck gap of program
   08, the G83 re-entry gap of program 09) against that value of the machine file, by
   `RunRecord::measurement_differences`. A gap off by more than the instrument's
-  `resolution` is a difference (one step off, either way, agrees). A record of 08 or 09
-  with no measurement that checks `cycles.peck_clearance` is open. Measurements with no
-  `checks` (the pockets of 10 and 11) are not compared: nc-sim does not model the cut part.
+  `resolution` is a difference (one step off, either way, agrees).
+- Each DRO reading with `checks = "path.x_max"`, `"path.y_max"` or `"path.z_max"`
+  (programs 02, 03 and 04) against the largest X, Y or Z of the simulated path, in the same
+  way.
+- An accepted run of 02 to 04, 08 or 09 without its `checks` measurement is open. A run that
+  the machine refused has nothing to measure. Measurements with no `checks` (the pockets of
+  10 and 11) are not compared: nc-sim does not model the cut part.
 - A difference is settled in one of two ways: fix nc-sim or the machine file so it goes
   away, or explain it in the record's `difference`. In a real record, the explanation
   must name the document and its printed page (`p. N`); the record reader refuses one that
@@ -211,7 +215,8 @@ It exits 0 only when every program has a real record and every real record agree
 explained. `cargo test -p nc-sim --test run_records` fails on any open record on file.
 Today the folder holds only the two sample records, so `settle` lists all eleven programs
 and exits 1. The tests are in `crates/nc-sim/tests/settle.rs`; the decision is
-[decisions/174-settle-runs.md](decisions/174-settle-runs.md).
+[decisions/174-settle-runs.md](decisions/174-settle-runs.md) and
+[decisions/174-travel-readings.md](decisions/174-travel-readings.md).
 
 ## Assumptions (printed with every run)
 
@@ -300,7 +305,8 @@ and `RUN-SHEET.md` with the order and a blank record for each). A run is recorde
 `data/machine-runs/tormach-770mx/*.toml`; `crates/nc-sim/src/run_record.rs` reads it and
 compares it with the simulator (`cargo test -p nc-sim --test run_records`): accepted or
 refused, and each peck gap measurement (`checks = "cycles.peck_clearance"`) against the
-machine file within the instrument's resolution. A record's `serial_prefix` (MF or ML)
+machine file and each DRO reading of 02 to 04 (`checks = "path.x_max"` and so on) against
+the simulated path, within the instrument's resolution. A record's `serial_prefix` (MF or ML)
 must agree with the machine file's own `serial_prefix`, and the tests hold the file to
 that manual's spindle minimum and feed limits
 ([decisions/99-run-record-prefix-and-gap.md](decisions/99-run-record-prefix-and-gap.md),

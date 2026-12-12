@@ -32,9 +32,25 @@ pub(crate) const BUILTIN: &[(&str, &str)] = &[
     ("fagor-8037t", include_str!("../rules/fagor-8037t.json")),
     ("fagor-8055m", include_str!("../rules/fagor-8055m.json")),
     ("fanuc-0if-mc", include_str!("../rules/fanuc-0if-mc.json")),
+    ("fanuc-macro-b", include_str!("../rules/fanuc-macro-b.json")),
+    ("g2core", include_str!("../rules/g2core.json")),
     ("grbl", include_str!("../rules/grbl.json")),
     ("grblhal", include_str!("../rules/grblhal.json")),
+    ("gsk-218m", include_str!("../rules/gsk-218m.json")),
+    ("gsk-980tb", include_str!("../rules/gsk-980tb.json")),
+    (
+        "haas-classic-lathe",
+        include_str!("../rules/haas-classic-lathe.json"),
+    ),
+    (
+        "haas-classic-mill",
+        include_str!("../rules/haas-classic-mill.json"),
+    ),
     ("haas-ngc-mill", include_str!("../rules/haas-ngc-mill.json")),
+    (
+        "heidenhain-itnc530",
+        include_str!("../rules/heidenhain-itnc530.json"),
+    ),
     (
         "heidenhain-tnc640",
         include_str!("../rules/heidenhain-tnc640.json"),
