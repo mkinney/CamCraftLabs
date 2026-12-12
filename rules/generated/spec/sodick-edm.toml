@@ -1,0 +1,98 @@
+# Spec for the generated rule file rules/generated/sodick-edm.toml (CamCraftLabs#443).
+# Wire EDM: T codes are machine functions and C is a cutting condition, so there is no tool
+# or C axis rule. Every rule cites verified ncfacts claims of data/ncfacts/sodick-edm.jsonl,
+# for the Mark 21/25 control, the LN1W/LN2W control, or both (the qualifier of the claim).
+
+control = "sodick-edm"
+title = "Sodick wire EDM, Mark 21/25 and LN1W/LN2W (generated from ncfacts)"
+
+[docs]
+"Sodick Wire EDM Machine Operation (Mark 21 and Mark 25 controls)" = "Sodick Mark 21/25 Machine Operation"
+"Sodick Wire EDM Training: Machine Operation, LN1W/LN2W Control (AQ400L, AQ600L, AD360L) Part Number 6300015" = "Sodick LN1W/LN2W 6300015"
+
+[[rule]]
+id = "SODICK-EDM-01"
+predicate = "claims"
+page = 80
+claims = [
+  { subject = "G51", qualifier = "Mark25", predicate = "requires_word", object = "A", page = 80 },
+  { subject = "G52", qualifier = "Mark25", predicate = "requires_word", object = "A", page = 80 },
+  { subject = "G51", qualifier = "LN1W/LN2W", predicate = "requires_word", object = "A", page = 77 },
+  { subject = "G52", qualifier = "LN1W/LN2W", predicate = "requires_word", object = "A", page = 77 },
+]
+check = { kind = "requires_word", triggers = ["G51", "G52"], any_of = ["A"] }
+why = "Taper cutting G51 (left) and G52 (right) needs the taper angle per side in an A word."
+clean = "G51 A0.5\n"
+fault = "G51\n"
+
+[[rule]]
+id = "SODICK-EDM-02"
+predicate = "claims"
+page = 95
+claims = [
+  { subject = "M98", qualifier = "Mark25", predicate = "requires_word", object = "P", page = 95 },
+  { subject = "M98", qualifier = "LN1W/LN2W", predicate = "requires_word", object = "P", page = 88 },
+]
+check = { kind = "requires_word", triggers = ["M98"], any_of = ["P"] }
+why = "A subroutine call M98 names the first block of the subroutine in a P word."
+clean = "M98 P0010 L4\n"
+fault = "M98 L4\n"
+
+[[rule]]
+id = "SODICK-EDM-03"
+predicate = "claims"
+page = 71
+claims = [
+  { subject = "G40", qualifier = "Mark25", predicate = "conflicts_with", object = "G02, G03", page = 71 },
+  { subject = "G40", qualifier = "Mark25", predicate = "same_block", object = "must cancel during a straight line (G01) move", page = 71 },
+]
+check = { kind = "forbidden_while", codes = ["G40"], state = "arc_motion" }
+why = "Wire radius compensation must be cancelled in a straight move G01, never on an arc."
+clean = "G02 X1.0 Y0 I0.5 J0\nG40 G01 X2.0\n"
+fault = "G02 X1.0 Y0 I0.5 J0\nG40 X2.0\n"
+
+[[rule]]
+id = "SODICK-EDM-04"
+predicate = "claims"
+page = 71
+severity = "warning"
+claims = [
+  { subject = "G41", qualifier = "Mark25", predicate = "takes_word", object = "H", page = 71 },
+  { subject = "G42", qualifier = "Mark25", predicate = "takes_word", object = "H", page = 71 },
+  { subject = "G41", qualifier = "LN1W/LN2W", predicate = "takes_word", object = "H", page = 72 },
+  { subject = "G42", qualifier = "LN1W/LN2W", predicate = "takes_word", object = "H", page = 72 },
+]
+check = { kind = "requires_word", triggers = ["G41", "G42"], any_of = ["H"], scope = "modal" }
+why = "Wire radius compensation G41 or G42 takes its offset from an H register, in its block or an earlier one. Inferred, so only a warning: the claims say that the codes take H, not that they need it."
+clean = "G41 H001\n"
+fault = "G41 G01 X1.0\n"
+
+[[rule]]
+id = "SODICK-EDM-05"
+predicate = "claims"
+page = 62
+severity = "warning"
+claims = [
+  { subject = "G04", qualifier = "Mark25", predicate = "takes_word", object = "X", page = 62 },
+  { subject = "G104", qualifier = "Mark25", predicate = "takes_word", object = "X", page = 63 },
+]
+check = { kind = "requires_word", triggers = ["G04", "G104"], any_of = ["X"] }
+why = "The corner dwells G04 and G104 take their time in seconds from the X word. Inferred, so only a warning: the claims say that the codes take X, not that they need it."
+clean = "G04 X5.0\n"
+fault = "G04\n"
+
+[[rule]]
+id = "SODICK-EDM-06"
+predicate = "claims"
+page = 64
+severity = "warning"
+claims = [
+  { subject = "M02", qualifier = "Mark25", predicate = "is_a", object = "end of program", page = 64 },
+  { subject = "M02", qualifier = "LN1W/LN2W", predicate = "is_a", object = "end of program", page = 69 },
+  { subject = "M99", qualifier = "Mark25", predicate = "is_a", object = "subroutine return", page = 64 },
+  { subject = "M199", qualifier = "LN1W/LN2W", predicate = "is_a", object = "end of Q-routine", page = 70 },
+]
+check = { kind = "program_end", codes = ["M02", "M99", "M199"] }
+why = "A main program ends with M02, a subroutine with M99 and a Q-routine with M199. Only a warning: the claims name these codes but do not say what a program with none of them does."
+clean = "G01 X1.0\nM02\n"
+fault = "G01 X1.0\nM00\n"

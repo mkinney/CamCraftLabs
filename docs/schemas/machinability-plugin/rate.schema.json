@@ -94,6 +94,7 @@
     },
     "groups": {"type": "array", "description": "The panel list's groups of like findings."},
     "list": {"type": "object", "description": "What the panel's list shows first."},
+    "update_note": {"type": "string", "description": "Only in the first ratings after a plugin update, until the design changes: the panel's status line, which says to restart SolidCraft to finish the update if its old message still shows (CamCraftLabs#462)."},
     "usage": {"type": "object", "description": "Memory the run used (SolidCraft runs only)."}
   }
 }
