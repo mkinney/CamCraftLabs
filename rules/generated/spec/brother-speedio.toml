@@ -1,0 +1,147 @@
+# Spec for the generated rule file rules/generated/brother-speedio.toml (CamCraftLabs#363).
+# Every rule cites verified ncfacts claims of data/ncfacts/brother-speedio.jsonl (the
+# SPEEDIO CNC-D00 programming manual). The faulty program is the negative test of
+# the claim: the rule must fire on it.
+
+control = "brother-speedio"
+title = "Brother SPEEDIO CNC-D00 (generated from ncfacts)"
+
+[docs]
+"Brother SPEEDIO CNC-D00 Programming Manual (NC) 69A799001" = "69A799001"
+
+[[rule]]
+id = "BROTHER-SPEEDIO-01"
+predicate = "claims"
+page = 379
+claims = [
+  { subject = "m-code", predicate = "limit", object = "up to 3 M codes per block", page = 379 },
+]
+check = { kind = "max_per_block", letter = "M", max = 3 }
+why = "A block may hold at most three M codes; put the others in a block of their own."
+clean = "M03 M08\n"
+fault = "M03 M08 M141 M258\n"
+
+# A warning: the claims put the codes in modal groups, but no claim says that two
+# codes of one group in a block are an error on this control.
+[[rule]]
+id = "BROTHER-SPEEDIO-02"
+predicate = "in_modal_group"
+groups = ["interpolation", "plane-selection", "cutter-comp", "tool-length-offset", "absolute-incremental", "feedrate-mode", "workpiece-coordinate-system", "cutting-mode", "canned-cycle-return"]
+page = 30
+severity = "warning"
+why = "Two G codes of one modal group in a block contradict each other (for example G90 and G91); only one of them can be meant."
+clean = "G90 G17 G40 G49\nG00 X1. Y1.\n"
+fault = "G90 G91 G00 X1.\n"
+
+[[rule]]
+id = "BROTHER-SPEEDIO-03"
+predicate = "claims"
+page = 381
+claims = [
+  { subject = "M03", predicate = "conflicts_with", object = "M04/M05/M19/M111", page = 381 },
+  { subject = "M08", predicate = "conflicts_with", object = "M09", page = 381 },
+]
+check = { kind = "same_group", groups = [["M03", "M04"], ["M03", "M05"], ["M03", "M19"], ["M03", "M111"], ["M08", "M09"]] }
+why = "Spindle start M03 cannot share a block with M04, M05, M19 or M111, and coolant on M08 cannot share one with coolant off M09."
+clean = "M03 M08\n"
+fault = "M03 M05\n"
+
+[[rule]]
+id = "BROTHER-SPEEDIO-04"
+predicate = "claims"
+page = 56
+claims = [
+  { subject = "G12", predicate = "requires_word", object = "I", page = 56 },
+  { subject = "G13", predicate = "requires_word", object = "I", page = 56 },
+]
+check = { kind = "requires_word", triggers = ["G12", "G13"], any_of = ["I"] }
+why = "The circle cutting moves G12/G13 take the circle radius from the I word."
+clean = "G12 I5. D1 F100.\n"
+fault = "G12 D1 F100.\n"
+
+[[rule]]
+id = "BROTHER-SPEEDIO-05"
+predicate = "claims"
+page = 56
+claims = [
+  { subject = "G12", predicate = "requires_word", object = "D", page = 56 },
+  { subject = "G13", predicate = "requires_word", object = "D", page = 56 },
+]
+check = { kind = "requires_word", triggers = ["G12", "G13"], any_of = ["D"] }
+why = "The circle cutting moves G12/G13 need the tool diameter offset number in a D word."
+clean = "G13 I5. D1 F100.\n"
+fault = "G13 I5. F100.\n"
+
+[[rule]]
+id = "BROTHER-SPEEDIO-06"
+predicate = "claims"
+page = 101
+claims = [
+  { subject = "G68", predicate = "requires_word", object = "R", page = 101 },
+]
+check = { kind = "requires_word", triggers = ["G68"], any_of = ["R"] }
+why = "Coordinate rotation G68 needs its angle in an R word."
+clean = "G68 X0. Y0. R30.\n"
+fault = "G68 X0. Y0.\n"
+
+[[rule]]
+id = "BROTHER-SPEEDIO-07"
+predicate = "claims"
+page = 74
+claims = [
+  { subject = "G54.2", predicate = "requires_word", object = "P", page = 74 },
+]
+check = { kind = "requires_word", triggers = ["G54.2"], any_of = ["P"] }
+why = "The rotary fixture offset G54.2 is selected by number, so it needs a P word."
+clean = "G54.2 P1\n"
+fault = "G54.2\n"
+
+[[rule]]
+id = "BROTHER-SPEEDIO-08"
+predicate = "claims"
+page = 96
+claims = [
+  { subject = "G51", predicate = "same_block", object = "must be alone without other G or M codes", page = 96 },
+]
+check = { kind = "only_g_code", codes = ["G51"] }
+why = "Scaling G51 must stand in a block without other G codes."
+clean = "G51 X0. Y0. P2000\n"
+fault = "G51 G90 X0. Y0. P2000\n"
+
+[[rule]]
+id = "BROTHER-SPEEDIO-09"
+predicate = "claims"
+page = 66
+claims = [
+  { subject = "G11", predicate = "same_block", object = "must be commanded alone in its block", page = 66 },
+]
+check = { kind = "only_g_code", codes = ["G11"] }
+why = "G11 (end of parameter input) must be commanded alone in its block."
+clean = "G11\n"
+fault = "G11 G90\n"
+
+[[rule]]
+id = "BROTHER-SPEEDIO-10"
+predicate = "claims"
+page = 350
+claims = [
+  { subject = "M98", predicate = "same_block", object = "no other G code or M code allowed", page = 350 },
+  { subject = "M99", predicate = "same_block", object = "no other G code or M code allowed", page = 349 },
+  { subject = "M198", predicate = "same_block", object = "no other G code or M code allowed", page = 352 },
+]
+check = { kind = "only_g_code", codes = ["M98", "M99", "M198"] }
+why = "A subprogram call or return (M98, M99, M198) must not share its block with a G code."
+clean = "M98 P1000\n"
+fault = "G90 M98 P1000\n"
+
+[[rule]]
+id = "BROTHER-SPEEDIO-11"
+predicate = "claims"
+page = 23
+claims = [
+  { subject = "N", predicate = "limit", object = "1 to 999999 (max 6 digits)", page = 23 },
+]
+check = { kind = "word_range", word = "N", min = 1, max = 999999, integer = true }
+why = "A sequence number N is a whole number from 1 to 999999."
+clean = "N10 G00 X1.\n"
+fault = "N1000000 G00 X1.\n"

@@ -2,10 +2,11 @@
 //! command definitions that Discord's registration takes (after checking them against
 //! Discord's limits), `preflight` checks a running endpoint before its URL is given to
 //! Discord, `rehearse` runs every command over HTTP on 127.0.0.1 against fake Discord
-//! servers and prints the record of the guide's step 7. It never calls Discord's API for registration, holds no bot token, and deploys
-//! nothing. It downloads attachments from Discord's hosts and sends the follow-up of heavy
-//! commands; with the preflight requests to the URL the caller names, those are the only
-//! network calls.
+//! servers and prints the record of the guide's step 7, and `answer` runs one command from
+//! JSON on stdin for the gateway bot (CamCraftLabs#167), with no network at all. It never
+//! calls Discord's API for registration, holds no bot token, and deploys nothing. It
+//! downloads attachments from Discord's hosts and sends the follow-up of heavy commands;
+//! with the preflight requests to the URL the caller names, those are the only network calls.
 
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -15,13 +16,14 @@ use std::sync::Arc;
 use discord_bot::https::{HttpsFetch, HttpsFollowup};
 use discord_bot::jobs::{Jobs, MAX_WAIT, Queue};
 use discord_bot::part_check::{self, PartCheck};
-use discord_bot::{App, PublicKey, commands, preflight, rehearse, server};
+use discord_bot::{App, PublicKey, answer, commands, preflight, rehearse, server};
 
 const USAGE: &str = "usage:
   discord-bot commands
   discord-bot serve [--root <repo checkout>] [--addr <host:port>]   (env DISCORD_PUBLIC_KEY: 64 hex characters)
   discord-bot preflight <https://<host>/interactions>
   discord-bot rehearse [--root <repo checkout>]   (all commands on 127.0.0.1, no Discord)
+  discord-bot answer [--root <repo checkout>]   (one interaction as JSON on stdin, the reply as JSON on stdout; no network)
 The server listens on 127.0.0.1:8787 by default. POST /interactions.";
 
 /// Prints the command list only when it fits Discord's registration limits.
@@ -49,6 +51,17 @@ fn run_rehearse(args: &[String]) -> Result<(), String> {
         println!("{line}");
     }
     Ok(())
+}
+
+/// The `answer` mode of the gateway hand-off (CamCraftLabs#167): CamCraft Bot runs this for
+/// one command, with the interaction on stdin and the reply on stdout, and posts the reply.
+fn run_answer(args: &[String]) -> Result<(), String> {
+    let root = match args {
+        [] => PathBuf::from("."),
+        [flag, dir] if flag == "--root" => PathBuf::from(dir),
+        _ => return Err("answer takes only --root <repo checkout>".into()),
+    };
+    answer::run(&root)
 }
 
 fn run_preflight(args: &[String]) -> Result<(), String> {
@@ -86,7 +99,7 @@ fn serve(args: &[String]) -> Result<(), String> {
     };
     let app = App::load(
         &root,
-        PublicKey::from_hex(&key)?,
+        Some(PublicKey::from_hex(&key)?),
         Box::new(HttpsFetch::discord()),
     )?
     .with_jobs(jobs);
@@ -104,6 +117,7 @@ fn main() -> ExitCode {
         Some("serve") => serve(&args[1..]),
         Some("preflight") => run_preflight(&args[1..]),
         Some("rehearse") => run_rehearse(&args[1..]),
+        Some("answer") => run_answer(&args[1..]),
         // Not in the usage text: `serve` starts it, one process for each part.
         Some(part_check::SUBCOMMAND) => match &args[1..] {
             [name] => part_check::check_stdin(name),
