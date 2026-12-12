@@ -51,6 +51,8 @@ fn the_reply_summarizes_the_list() {
     .expect("rate");
     println!("list: {}", r.reply["list"]);
     assert_eq!(r.reply["list"]["rule_rows"], 2);
+    // Two rules, their two groups and the thin wall's place; a long text takes two rows.
+    assert_eq!(r.reply["list"]["rows"], 8);
     assert_eq!(
         r.reply["list"]["first_rule"],
         r.model.rules[0].rule_id.as_str()
@@ -87,6 +89,12 @@ fn rows(cells: &[(String, Cell)]) -> Vec<(String, String, i64)> {
         out.push((text(&id), text(&format!("/findings/{k}/text")), indent));
     }
     out
+}
+
+/// The first row of each thing: a long text goes on in a next row with the same id.
+fn firsts(mut rows: Vec<(String, String, i64)>) -> Vec<(String, String, i64)> {
+    rows.dedup_by(|next, row| next.0 == row.0);
+    rows
 }
 
 fn all_fit(cells: &[(String, Cell)]) {
@@ -162,7 +170,7 @@ fn the_slot_plate_lists_rules_then_groups() {
     );
     let shut = list::rows(&m, &View::default());
     all_fit(&shut);
-    let shut = rows(&shut);
+    let shut = firsts(rows(&shut));
     assert!(shut.len() < 10, "{shut:?}");
     assert!(
         shut.iter()
@@ -178,7 +186,7 @@ fn the_slot_plate_lists_rules_then_groups() {
     let group = sharp.problems[0].id.clone();
     let open = list::clicked(&m, &View::default(), &group);
     assert_eq!(open.open.as_deref(), Some(group.as_str()));
-    let opened = rows(&list::rows(&m, &open));
+    let opened = firsts(rows(&list::rows(&m, &open)));
     assert_eq!(opened.len(), shut.len() + sharp.problems[0].count);
     assert_eq!(list::clicked(&m, &open, &group), View::default());
 
