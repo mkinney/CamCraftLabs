@@ -1,13 +1,15 @@
-//! MACH-EDGE-ROUND (CamCraftLabs#291): outside edge rounds and chamfers. The test part
-//! `edge_round` (tools/step-reader/make_parts_plain3.py, and tools/solidcraft-parts/edge_round.json
-//! for SolidCraft) is a stepped block with a 1/8 in round, a 7 mm round and a 45 degree chamfer
-//! on its top edges; turned or mirrored copies of it check the other cases.
+//! MACH-EDGE-ROUND (CamCraftLabs#291): outside edge rounds. The test part `edge_round`
+//! (tools/step-reader/make_parts_plain3.py, and tools/solidcraft-parts/edge_round.json for
+//! SolidCraft) is a stepped block with a 1/8 in round, a 7 mm round and a 45 degree chamfer on its
+//! top edges; turned or mirrored copies of it check the other cases. The chamfer is
+//! MACH-EDGE-CHAMFER's (CamCraftLabs#425): at its stock angle it is a tool line, no finding.
 
 mod common;
 
-use common::{data, transform};
+use common::data;
 use machinability::analysis::Analysis;
 use machinability::brep::Brep;
+use machinability::chamfers;
 use machinability::edgegeo;
 use machinability::edges::{self, RULE};
 use machinability::{Settings, analyze, reader};
@@ -34,8 +36,8 @@ fn one<'a>(a: &'a Analysis, needle: &str) -> &'a findings::Finding {
 #[test]
 fn the_test_part_has_a_stock_round_a_costly_round_and_a_stock_chamfer() {
     let a = analyze("edge_round", &part(), &Settings::default()).expect("analyze");
-    assert_eq!(findings(&a).len(), 3, "{:#?}", a.report.findings);
-    assert_eq!(a.report.findings.len(), 3, "no other rule fires");
+    assert_eq!(findings(&a).len(), 2, "{:#?}", a.report.findings);
+    assert_eq!(a.report.findings.len(), 2, "no other rule fires");
 
     let eighth = one(&a, "(1/8 in) round");
     assert_eq!(eighth.severity, findings::Severity::Note);
@@ -71,34 +73,40 @@ fn the_test_part_has_a_stock_round_a_costly_round_and_a_stock_chamfer() {
         Some("R7.00 mm round, not a stock corner-rounding radius")
     );
 
-    let chamfer = one(&a, "chamfer on an edge");
-    assert_eq!(chamfer.severity, findings::Severity::Note);
+    // The 45 degree chamfer is a 90 degree chamfer mill: a tool line, no finding of any rule.
     assert!(
-        chamfer.what.contains("at 45.0 deg to the tool axis"),
-        "{}",
-        chamfer.what
+        a.report
+            .findings
+            .iter()
+            .all(|f| !f.what.contains("chamfer")),
+        "{:#?}",
+        a.report.findings
     );
+    assert_eq!(a.tools.len(), 1, "{:#?}", a.tools);
+    assert_eq!(a.tools[0].rule_id, chamfers::RULE);
+    let tool = &a.tools[0].text;
     assert!(
-        chamfer.what.contains("a 90 deg chamfer tool"),
-        "{}",
-        chamfer.what
+        tool.starts_with("90 deg chamfer mill from the top, 1 pass per edge: the chamfer on face"),
+        "{tool}"
     );
-    assert!(chamfer.why.text.contains("Use a 90 deg chamfer mill"));
+    assert!(tool.contains("4.2 mm wide"), "{tool}");
 
-    // The rule cites its pages and names the four fixes of the issue.
-    let src = chamfer.why.source.document.as_deref().unwrap_or("");
+    // The rule cites its pages (no chamfer tool now) and names the four fixes of the issue.
+    let src = seven.why.source.document.as_deref().unwrap_or("");
     for page in [
         "B94.19), p. 812",
-        "120 degrees, pp. 44, 100",
-        "deburring, pp. 18, 20",
+        "3/4 in, p. 44",
+        "1/4 in, p. 20",
         "p. 313",
         "p. 11",
     ] {
         assert!(src.contains(page), "{page}: {src}");
     }
-    let fixes: Vec<&str> = chamfer.suggestions.iter().map(|s| s.fix.as_str()).collect();
+    assert!(!src.contains("chamfer mills"), "{src}");
+    let fixes: Vec<&str> = seven.suggestions.iter().map(|s| s.fix.as_str()).collect();
     assert_eq!(fixes.len(), 4);
     assert!(fixes[0].contains("stock corner-rounding size"));
+    assert!(!fixes[0].contains("chamfer"), "{}", fixes[0]);
     assert!(fixes[1].contains("Change the round to a chamfer"));
     assert!(fixes[2].contains("break the edge by hand (deburr)"));
     assert!(fixes[3].contains("Accept 3D finishing"));
@@ -107,7 +115,7 @@ fn the_test_part_has_a_stock_round_a_costly_round_and_a_stock_chamfer() {
 #[test]
 fn a_round_on_the_bottom_needs_the_part_turned_and_is_a_setup() {
     // The part mirrored top to bottom: its rounds and chamfer face down.
-    let flipped = transform(&part(), |v| [v[0], v[1], 20.0 - v[2]], true);
+    let flipped = common::transform(&part(), |v| [v[0], v[1], 20.0 - v[2]], true);
     let top_only = analyze("flipped", &flipped, &Settings::default()).expect("analyze");
     assert!(
         findings(&top_only).is_empty(),
@@ -124,7 +132,14 @@ fn a_round_on_the_bottom_needs_the_part_turned_and_is_a_setup() {
     let six = analyze("flipped", &flipped, &common::six_sides()).expect("analyze");
     assert_eq!(six.setup_directions, ["bottom"]);
     let got = findings(&six);
-    assert_eq!(got.len(), 3, "{:#?}", six.report.findings);
+    assert_eq!(got.len(), 2, "{:#?}", six.report.findings);
+    let tool = six.tools.first().map(|t| t.text.as_str()).unwrap_or("");
+    assert!(
+        tool.starts_with("90 deg chamfer mill from the bottom")
+            && tool
+                .ends_with("The part is turned for this side; the side is counted in the setups."),
+        "{tool}"
+    );
     for f in got {
         assert!(f.what.contains("from the bottom"), "{}", f.what);
         assert!(
@@ -135,55 +150,6 @@ fn a_round_on_the_bottom_needs_the_part_turned_and_is_a_setup() {
             f.why.text
         );
     }
-}
-
-#[test]
-fn a_chamfer_at_no_stock_angle_is_costly_and_not_also_an_odd_angle() {
-    // Turned 10 degrees about Y: the chamfer face is 55 degrees from the top axis (a 70 degree
-    // tool) and 35 from the side (a 110 degree tool): no stock chamfer tool.
-    let (s, c) = (10f64.to_radians().sin(), 10f64.to_radians().cos());
-    let turned = transform(
-        &part(),
-        |v| [c * v[0] + s * v[2], v[1], -s * v[0] + c * v[2]],
-        false,
-    );
-    let a = analyze("turned", &turned, &common::six_sides()).expect("analyze");
-    let chamfer = one(&a, "chamfer on an edge");
-    assert_eq!(
-        chamfer.severity,
-        findings::Severity::Costly,
-        "{}",
-        chamfer.what
-    );
-    assert!(
-        chamfer.what.contains("no stock chamfer tool"),
-        "{}",
-        chamfer.what
-    );
-    assert!(chamfer.why.text.contains("sine vise or a tilting table"));
-    let face = a
-        .marks
-        .iter()
-        .zip(&a.report.findings)
-        .find(|(_, f)| f.what.contains("chamfer on an edge"))
-        .map(|(m, _)| m.faces.clone())
-        .expect("chamfer mark");
-    for (m, f) in a.marks.iter().zip(&a.report.findings) {
-        if f.rule_id == "MACH-ODD-ANGLE" {
-            assert!(
-                !m.faces.iter().all(|x| face.contains(x)),
-                "the chamfer is also an odd angle: {}",
-                f.what
-            );
-        }
-    }
-    // The other tilted faces are still odd angles.
-    assert!(
-        a.report
-            .findings
-            .iter()
-            .any(|f| f.rule_id == "MACH-ODD-ANGLE")
-    );
 }
 
 /// What a finding from a side other than the top says about the setups, against the setups the
@@ -221,40 +187,56 @@ fn check_setup_words(a: &Analysis) -> (usize, usize) {
 #[test]
 fn a_side_that_is_not_a_setup_is_one_setup_more() {
     // Turned 4 degrees about Y: the chamfer face is 41 degrees from the top axis (a 98 degree
-    // tool, not stock) and 49 from the +X side (an 82 degree countersink). The chamfer is
-    // reported from +X, where a stock tool fits, though the rest of the part needs no +X setup.
+    // tool, not stock) and 49 from the +X side (an 82 degree countersink). Its tool line is from
+    // +X, where a stock tool fits, though the rest of the part needs no +X setup.
     let (s, c) = (4f64.to_radians().sin(), 4f64.to_radians().cos());
-    let turned = transform(
+    let turned = common::transform(
         &part(),
         |v| [c * v[0] - s * v[2], v[1], s * v[0] + c * v[2]],
         false,
     );
     let a = analyze("turned4", &turned, &common::six_sides()).expect("analyze");
-    let chamfer = one(&a, "chamfer on an edge");
     assert!(
-        chamfer.what.contains("a 82 deg chamfer tool"),
-        "{}",
-        chamfer.what
+        a.report
+            .findings
+            .iter()
+            .all(|f| f.rule_id != chamfers::RULE),
+        "{:#?}",
+        a.report.findings
     );
-    let (_, more) = check_setup_words(&a);
-    assert!(more >= 1, "{:?}: {:#?}", a.setup_directions, findings(&a));
+    let tool = a.tools.first().map(|t| t.text.as_str()).unwrap_or("");
+    let side = tool
+        .strip_prefix("82 deg chamfer mill from the ")
+        .and_then(|t| t.split(',').next())
+        .unwrap_or("");
+    assert!(!side.is_empty(), "{tool}");
+    assert!(
+        !a.setup_directions.iter().any(|d| d == side),
+        "{side}: {:?}",
+        a.setup_directions
+    );
+    assert!(
+        tool.ends_with("it is one setup more than the setups of the rest of the part."),
+        "{tool}"
+    );
+    check_setup_words(&a);
     // The mirrored part of the test above: its sides are setups, and the findings say so.
-    let flipped = transform(&part(), |v| [v[0], v[1], 20.0 - v[2]], true);
+    let flipped = common::transform(&part(), |v| [v[0], v[1], 20.0 - v[2]], true);
     let six = analyze("flipped", &flipped, &common::six_sides()).expect("analyze");
-    assert_eq!(check_setup_words(&six), (3, 0));
+    assert_eq!(check_setup_words(&six), (2, 0));
 }
 
 #[test]
 fn a_round_along_the_tool_axis_is_a_plain_profile() {
     // Turned a quarter about X: the rounds run along Z, cut by the side of an end mill from the
     // top, and the chamfer is a wall.
-    let turned = transform(&part(), |v| [v[0], -v[2], v[1]], false);
+    let turned = common::transform(&part(), |v| [v[0], -v[2], v[1]], false);
     let a = analyze("upright", &turned, &Settings::default()).expect("analyze");
     assert!(findings(&a).is_empty(), "{:#?}", a.report.findings);
 }
 
 #[test]
-fn the_stock_sizes_and_angles() {
+fn the_stock_sizes() {
     assert_eq!(edges::stock_radius(3.175, true), Some((1, 8)));
     assert_eq!(edges::stock_radius(12.7, true), Some((1, 2)));
     assert_eq!(edges::stock_radius(1.5875, true), Some((1, 16)));
@@ -273,23 +255,11 @@ fn the_stock_sizes_and_angles() {
     // A radius read from a mesh is matched within 2 %.
     assert_eq!(edges::stock_radius(3.12, false), Some((1, 8)));
     assert_eq!(edges::stock_radius(3.12, true), None);
-    assert_eq!(edges::stock_angle(45.0), Some(90.0));
-    assert_eq!(edges::stock_angle(49.0), Some(82.0));
-    assert_eq!(edges::stock_angle(60.0), Some(60.0));
-    // The 100 and 120 degree chamfer mills of the Shars catalogue p. 100.
-    assert_eq!(edges::stock_angle(40.0), Some(100.0));
-    assert_eq!(edges::stock_angle(30.0), Some(120.0));
-    assert_eq!(edges::stock_angle(35.0), None, "no 110 degree tool");
-    assert_eq!(
-        edges::stock_angle(67.5),
-        None,
-        "the 45 degree double-angle cutters are arbor cutters, not shank tools"
-    );
 }
 
 /// The part scaled by `k` about the origin, its radii and areas too.
 fn scaled(b: &Brep, k: f64) -> Brep {
-    let mut out = transform(b, |v| [k * v[0], k * v[1], k * v[2]], false);
+    let mut out = common::transform(b, |v| [k * v[0], k * v[1], k * v[2]], false);
     for f in &mut out.faces {
         f.radius = f.radius.map(|r| k * r);
         f.area *= k * k;
@@ -346,16 +316,18 @@ fn the_cli_reports_the_rule() {
         .expect("run machinability");
     let out = String::from_utf8_lossy(&o.stdout);
     assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
-    // The score table's row (title, short id, 3 findings) and one card per finding (#282 layout).
+    // The score table's row (title, short id, 2 findings) and one card per finding (#282 layout).
     assert!(
         out.lines()
-            .any(|l| l.contains("Outside edge round or chamfer EDGE-ROUND")
-                && l.split_whitespace().rev().nth(1) == Some("3")),
+            .any(|l| l.contains("Outside edge round EDGE-ROUND")
+                && l.split_whitespace().rev().nth(1) == Some("2")),
         "{out}"
     );
-    assert_eq!(
-        out.matches("  Outside edge round or chamfer  ").count(),
-        3,
+    assert_eq!(out.matches("  Outside edge round  ").count(), 2, "{out}");
+    // The stock chamfer is a tool line under the facts, not a card (CamCraftLabs#425).
+    assert!(
+        out.lines()
+            .any(|l| l.contains("Tool:") && l.contains("MACH-EDGE-CHAMFER: 90 deg chamfer mill")),
         "{out}"
     );
     // The card wraps its text, so compare with the line breaks taken out.
