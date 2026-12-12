@@ -32,10 +32,17 @@ sets!(
     "okuma-osp-e100m",
     "okuma-osp-p200l",
     "okuma-osp-p200m",
+    "sinumerik-808d-mill",
+    "sinumerik-808d-turn",
     "sinumerik-810m",
+    "sinumerik-828d-mill",
     "sinumerik-840d",
+    "sinumerik-one",
+    "sodick-edm",
     "tinyg",
     "tormach-pathpilot",
+    "uccnc",
+    "winpcnc",
 );
 
 #[cfg(test)]

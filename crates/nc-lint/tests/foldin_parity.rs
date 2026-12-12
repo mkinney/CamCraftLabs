@@ -44,7 +44,9 @@ fn json_of(control: &str) -> String {
 fn json_rule_files_match_the_toml_rule_files() {
     let update = std::env::var_os("UPDATE_FOLDIN_RULES").is_some();
     let names = control_files();
-    assert!(names.len() >= 11, "{names:?}");
+    // A floor, not a count: each new set would change a count. The built-in list below
+    // must name every file.
+    assert!(names.len() >= 26, "{names:?}");
     for control in &names {
         let path = root().join(format!("crates/camcraft-nclint/rules/{control}.json"));
         let want = json_of(control);

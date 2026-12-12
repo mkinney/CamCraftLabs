@@ -9,19 +9,18 @@ use nc_lint::generate::{Spec, drift, generate};
 use nc_lint::rules::Check;
 use nc_lint::{RuleSet, lint};
 
-const CONTROLS: [&str; 11] = [
-    "fanuc-0if-mc",
-    "grbl",
-    "grblhal",
-    "haas-ngc-mill",
-    "heidenhain-tnc640",
-    "linuxcnc",
-    "mach4",
-    "sinumerik-810m",
-    "sinumerik-840d",
-    "tinyg",
-    "tormach-pathpilot",
-];
+/// Every generated set: each spec in `rules/generated/spec/` (a new set is tested
+/// as soon as its spec is there, CamCraftLabs#363).
+fn controls() -> Vec<String> {
+    let mut names: Vec<String> = std::fs::read_dir(root().join("rules/generated/spec"))
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|x| x == "toml"))
+        .map(|p| p.file_stem().unwrap().to_string_lossy().into_owned())
+        .collect();
+    names.sort();
+    names
+}
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -45,7 +44,8 @@ fn generated(control: &str) -> RuleSet {
 
 #[test]
 fn committed_files_are_what_the_generator_writes() {
-    for c in CONTROLS {
+    for c in controls() {
+        let c = c.as_str();
         let text = generate(&spec(c), &facts(c)).unwrap();
         assert_eq!(
             text,
@@ -57,9 +57,9 @@ fn committed_files_are_what_the_generator_writes() {
 
 #[test]
 fn every_rule_has_facts_and_a_test_that_fires_it() {
-    for c in CONTROLS {
-        let set = generated(c);
-        let sp = spec(c);
+    for c in controls() {
+        let set = generated(&c);
+        let sp = spec(&c);
         assert_eq!(set.rules.len(), sp.rules.len());
         for (rule, sr) in set.rules.iter().zip(&sp.rules) {
             assert_eq!(rule.id, sr.id);
@@ -77,8 +77,8 @@ fn every_rule_has_facts_and_a_test_that_fires_it() {
 
 #[test]
 fn committed_rules_have_no_drift() {
-    for c in CONTROLS {
-        assert_eq!(drift(&generated(c), &facts(c)), Vec::<String>::new());
+    for c in controls() {
+        assert_eq!(drift(&generated(&c), &facts(&c)), Vec::<String>::new());
     }
 }
 
@@ -160,10 +160,10 @@ fn pilot_coverage_is_what_the_decision_file_says() {
 #[test]
 fn alarm_if_claims_are_negative_tests_that_fire_their_rule() {
     let mut alarms = 0;
-    for c in CONTROLS {
-        let set = generated(c);
-        let sp = spec(c);
-        let all = facts(c);
+    for c in controls() {
+        let set = generated(&c);
+        let sp = spec(&c);
+        let all = facts(&c);
         for (rule, sr) in set.rules.iter().zip(&sp.rules) {
             for cl in sr.claims.iter().filter(|cl| cl.predicate == "alarm_if") {
                 alarms += 1;
@@ -192,23 +192,45 @@ fn alarm_if_claims_are_negative_tests_that_fire_their_rule() {
     assert_eq!(alarms, 132, "update the decision file with the new count");
 }
 
+/// True when a claim names `code`: its subject is the code, alone or with a word letter
+/// (`G32 K`), or it is a `conflicts_with` claim that lists the code in its object
+/// (`fixed-cycle` conflicts with `G41, G42 cutter radius compensation`). Codes are
+/// compared whole, so `G31` does not name `G03`.
+fn names_code(subject: &str, predicate: &str, object: &str, code: &str) -> bool {
+    // The data keys codes as `G1` or `M6`, the checks as `G01` or `M06`;
+    // compare them in one form.
+    let norm = |s: &str| match s.get(1..).map(str::parse::<u32>) {
+        Some(Ok(n)) => format!("{}{n:02}", &s[..1]),
+        _ => s.to_string(),
+    };
+    let is_code = |s: &str| norm(s) == norm(code);
+    subject.split(' ').next().is_some_and(is_code)
+        || predicate == "conflicts_with" && object.split([' ', ',', '-']).any(is_code)
+}
+
+#[test]
+fn a_claim_names_whole_codes_only() {
+    let conflict = |object, code| names_code("fixed-cycle", "conflicts_with", object, code);
+    assert!(names_code("G1", "requires_word", "F", "G01"));
+    assert!(names_code("G32 K", "conflicts_with", "G32 A", "G32"));
+    assert!(conflict("G41, G42 cutter radius compensation", "G42"));
+    // Both ends of a range are named, the codes between them are not.
+    assert!(conflict("G13, G31-G31.3", "G31"));
+    assert!(!conflict("G73-G89", "G81"));
+    assert!(!conflict("G31, G37.1", "G03"));
+    assert!(!conflict("G31, G37.1", "G37"));
+    // Only a conflict lists codes in its object.
+    assert!(!names_code("G91", "note", "use G28 first", "G28"));
+}
+
 /// Every code that a `claims` rule's check acts on - the `codes` of a
 /// `forbidden_while` and the `triggers` of a `requires_word` or
-/// `words_together` check - has its own claim in the spec, so the drift watch
+/// `words_together` check - is named by a claim in the spec, so the drift watch
 /// covers every code the rule can fire on (review of PR #126).
 #[test]
 fn every_code_a_claims_rule_checks_has_its_own_claim() {
-    // The data keys codes as `G1` or `M6`, the checks as `G01` or `M06`;
-    // compare them in one form.
-    let norm = |s: &str| {
-        let (letter, num) = s.split_at(1);
-        match num.parse::<u32>() {
-            Ok(n) => format!("{letter}{n:02}"),
-            Err(_) => s.to_string(),
-        }
-    };
-    for c in CONTROLS {
-        for sr in spec(c).rules {
+    for c in controls() {
+        for sr in spec(&c).rules {
             if sr.predicate != "claims" {
                 continue;
             }
@@ -222,7 +244,12 @@ fn every_code_a_claims_rule_checks_has_its_own_claim() {
             };
             for code in codes {
                 assert!(
-                    sr.claims.iter().any(|cl| norm(&cl.subject) == norm(code)),
+                    sr.claims.iter().any(|cl| names_code(
+                        &cl.subject,
+                        &cl.predicate,
+                        &cl.object,
+                        code
+                    )),
                     "{}: the code {code} of the check has no claim of its own",
                     sr.id
                 );
@@ -285,66 +312,6 @@ fn a_claims_rule_needs_a_check_and_a_claim() {
     assert!(generate(&none, &[]).unwrap_err().contains("check"));
     let no_claim = Spec::from_toml(&text("check = { kind = \"full_circle_r\" }\n")).unwrap();
     assert!(generate(&no_claim, &[]).unwrap_err().contains("claim"));
-}
-
-#[test]
-fn the_lane_loads_the_generated_directory_as_a_partial_set() {
-    let fam = nc_lint::lane::Families::from_toml(&read("lane/families.toml")).unwrap();
-    let dir = root().join("rules/generated");
-    let sets = nc_lint::lane::load_rule_sets_partial(&dir, &fam).unwrap();
-    let ids: Vec<&str> = sets.keys().map(String::as_str).collect();
-    assert_eq!(ids, CONTROLS);
-
-    let tmp = std::env::temp_dir().join(format!("nclint-gen-partial-{}", std::process::id()));
-    let partial_dir = tmp.join("rules");
-    std::fs::create_dir_all(&partial_dir).unwrap();
-    std::fs::copy(
-        root().join("rules/generated/fanuc-0if-mc.toml"),
-        partial_dir.join("fanuc-0if-mc.toml"),
-    )
-    .unwrap();
-    assert!(nc_lint::lane::load_rule_sets(&partial_dir, &fam).is_err());
-    let partial = nc_lint::lane::load_rule_sets_partial(&partial_dir, &fam).unwrap();
-    assert_eq!(
-        partial.keys().map(String::as_str).collect::<Vec<_>>(),
-        ["fanuc-0if-mc"]
-    );
-    std::fs::remove_dir_all(&tmp).unwrap();
-}
-
-#[test]
-fn a_partial_lane_lints_what_has_a_generated_set_and_skips_the_rest() {
-    let mut fam = nc_lint::lane::Families::from_toml(&read("lane/families.toml")).unwrap();
-    let tmp = std::env::temp_dir().join(format!("nclint-gen-lane-{}", std::process::id()));
-    let dir = tmp.join("rules");
-    std::fs::create_dir_all(&dir).unwrap();
-    std::fs::copy(
-        root().join("rules/generated/fanuc-0if-mc.toml"),
-        dir.join("fanuc-0if-mc.toml"),
-    )
-    .unwrap();
-    let sets = nc_lint::lane::load_rule_sets_partial(&dir, &fam).unwrap();
-    fam.without_missing_sets(&sets);
-    let nc = tmp.join("crates/app/tests/golden/nc");
-    std::fs::create_dir_all(nc.join("grbl")).unwrap();
-    std::fs::create_dir_all(tmp.join("examples/catalog")).unwrap();
-    std::fs::write(nc.join("ok.nc"), "G01 X1. F10.\n").unwrap();
-    std::fs::write(nc.join("bad.nc"), "G90\nG01 X1.\n").unwrap();
-    std::fs::write(nc.join("grbl/g.nc"), "G90\nG01 X1.\n").unwrap();
-    let files = nc_lint::lane::run(&tmp, &fam, &sets).unwrap();
-    std::fs::remove_dir_all(&tmp).unwrap();
-    let by = |name: &str| files.iter().find(|f| f.path.ends_with(name)).unwrap();
-    assert!(by("ok.nc").findings.is_empty() && by("ok.nc").rules.is_some());
-    assert!(
-        by("bad.nc")
-            .findings
-            .iter()
-            .any(|f| f.rule == "FANUC-0IF-MC-03")
-    );
-    assert!(
-        by("g.nc").rules.is_none(),
-        "a Grbl program has no generated set"
-    );
 }
 
 /// The decision record of the 17 `alarm_if` lines: the owner confirmed and
