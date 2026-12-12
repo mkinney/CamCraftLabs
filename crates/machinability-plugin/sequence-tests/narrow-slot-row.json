@@ -17,7 +17,7 @@
     {"command": "document.inspect", "fillets": 2},
     {"command": "edit.undo"},
     {"command": "document.inspect", "fillets": 1},
-    {"entry": "fix", "params": {"radius": 3}, "expect": {"applied": true, "corners": 11, "chosen": 11, "refused": [], "sharp_corners_left": 0}},
+    {"entry": "fix", "params": {"radius": 3}, "expect": {"applied": true, "corners": 11, "chosen": 11, "refused": [], "sharp_corners_left": 1}},
     {"command": "document.inspect", "fillets": 2}
   ]
 }

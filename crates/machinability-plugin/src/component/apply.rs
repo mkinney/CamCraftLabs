@@ -164,37 +164,22 @@ fn prepare(params: &Value, from: &FixFrom) -> Result<Ready, PluginError> {
     })))
 }
 
-/// Deletes the fillet this run made, so the design is as it was before it.
-fn take_back(made: &mut Option<Value>) -> Result<(), PluginError> {
-    if let Some(id) = made.take() {
-        run("timeline.delete", &json!({ "features": [id] }))?;
-    }
-    Ok(())
+/// Deletes the fillet this run made, named by the reply of the command that made it, so the
+/// design is as it was before it.
+fn take_back(command: &str, reply: &Value) -> Result<(), PluginError> {
+    let id = reply
+        .get("feature")
+        .filter(|id| !id.is_null())
+        .ok_or_else(|| invalid(command, "the reply names no feature"))?;
+    run("timeline.delete", &json!({ "features": [id] })).map(|_| ())
 }
 
-/// Makes the design hold one fillet of exactly `set` in place of the one `made` names, or none,
-/// with SolidCraft's reason. A fillet that cannot be built is a feature with an error in the
-/// command's reply, not a failed command (partial.rs), so it is deleted again.
-fn attempt(
-    made: &mut Option<Value>,
-    set: &[Target],
-    radius: f64,
-) -> Result<Option<String>, PluginError> {
-    take_back(made)?;
-    let reply = match run("solid.fillet", &crate::fix::fillet(set, radius)) {
-        Ok(reply) => reply,
-        Err(PluginError::CommandFailed(f)) => return Ok(Some(f.reason)),
-        Err(e) => return Err(e),
-    };
-    *made = reply.get("feature").filter(|id| !id.is_null()).cloned();
-    if made.is_none() {
-        return Err(invalid("solid.fillet", "the reply names no feature"));
-    }
-    let failed = crate::partial::failed(&reply);
-    if failed.is_some() {
-        take_back(made)?;
-    }
-    Ok(failed)
+/// Tests one fillet of exactly `set` and takes it back: `None` when SolidCraft builds it, else its
+/// reason (partial.rs).
+fn attempt(set: &[Target], radius: f64) -> Result<Option<String>, PluginError> {
+    let reply = run("timeline.add", &crate::partial::test_feature(set, radius))?;
+    take_back("timeline.add", &reply)?;
+    Ok(crate::partial::failed(&reply))
 }
 
 /// Checks the design SolidCraft changed and rates it; nothing is kept or shown yet.
@@ -228,11 +213,10 @@ pub(super) fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
         Ready::Apply(p) => *p,
         Ready::Refused(reply) => return Ok(reply),
     };
-    control::progress(0.4, "rounding the corners");
-    let mut made = None;
+    control::progress(0.35, "testing which corners can be rounded");
     let radius = p.plan.radius;
     let (rounded, refused) = crate::partial::most(&p.plan.targets, crate::partial::TRIES, |set| {
-        attempt(&mut made, set, radius)
+        attempt(set, radius)
     })?;
     p.left.extend(refused);
     p.left.sort_by_key(|b| b.number);
@@ -241,11 +225,13 @@ pub(super) fn fix(params: &Value, from: FixFrom) -> Result<Value, FixFailed> {
         return refuse(reply, &status).map_err(unchanged);
     }
     p.plan.targets = rounded;
+    control::progress(0.45, "rounding the corners");
+    let made = run("solid.fillet", &crate::fix::fillet(&p.plan.targets, radius))?;
     let (outcome, mut rated) = match checked(&p) {
         Ok(done) => done,
         Err(e @ PluginError::Cancelled) => return Err(e.into()),
         Err(e) => {
-            take_back(&mut made)?;
+            take_back("solid.fillet", &made)?;
             return Err(unchanged(e));
         }
     };

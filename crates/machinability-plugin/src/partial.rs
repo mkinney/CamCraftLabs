@@ -1,8 +1,10 @@
 //! A fix of several corners rounds the ones that fit and says which it left and why
-//! (CamCraftLabs#461). SolidCraft 0.60.2 does not refuse a fillet that cannot be built: the
-//! command succeeds with the error in its reply, and the run is refused only at its end, without
-//! its panel updates (its `docs/plugin-runtime.md`). So the reply is read, the failed feature is
-//! taken back, and the corners are tried in smaller groups.
+//! (CamCraftLabs#461). A `solid.fillet` that SolidCraft cannot build fails the whole run, without
+//! its panel updates, even when the plugin catches the error ("Refused calls poison the
+//! transaction", SolidCraft 0.60.2 `docs/plugin-runtime.md`). `timeline.add` of the same fillet
+//! does not: its reply has the error, and the plugin may delete the feature and go on. So the
+//! corners are tested that way, in smaller groups when they fail together, and `solid.fillet`
+//! then runs only on corners that were built.
 //! Provenance: our own code (docs/decisions/461-partial-corner-fix.md).
 
 use crate::fix;
@@ -10,8 +12,20 @@ use crate::room::{Blocked, down};
 use machinability::fix::{Outcome, Target};
 use serde_json::{Value, json};
 
-/// The most fillets one fix tries. One corner that SolidCraft refuses among 72 takes about 15.
+/// The most fillets one fix tests. One corner that SolidCraft refuses among 72 takes about 15.
 pub const TRIES: usize = 40;
+
+/// The `timeline.add` parameters that test the fillet of `targets`: the feature `solid.fillet`
+/// makes, as the design file holds it (SolidCraft 0.60.2 `crates/doc/src/document.rs`, `Fillet`).
+pub fn test_feature(targets: &[Target], radius: f64) -> Value {
+    json!({"feature": {
+        "type": "fillet",
+        "name": "Machinability corner test",
+        "edges": fix::fillet(targets, radius)["edges"],
+        "radius": radius.to_string(),
+        "turn": "auto",
+    }})
+}
 
 /// Why the feature a command made does not compute, from the command's reply; `None` when it does.
 pub fn failed(reply: &Value) -> Option<String> {
@@ -22,10 +36,9 @@ pub fn failed(reply: &Value) -> Option<String> {
     }
 }
 
-/// Finds the corners that can be rounded together. `attempt` makes the design hold one fillet of
-/// exactly the given corners in place of the last attempt's, or no fillet and SolidCraft's reason.
-/// At the end the design holds the fillet of the corners returned first; the others come with
-/// SolidCraft's reason.
+/// Finds the corners that can be rounded together. `attempt` tests one fillet of exactly the given
+/// corners and gives SolidCraft's reason when it cannot be built. The corners returned first were
+/// built together in one test; the others come with SolidCraft's reason.
 pub fn most<E>(
     targets: &[Target],
     tries: usize,
@@ -39,7 +52,7 @@ pub fn most<E>(
     };
     let (mut kept, mut refused): (Vec<Target>, Vec<Blocked>) = (Vec::new(), Vec::new());
     let mut groups = vec![targets.to_vec()];
-    let (mut left, mut in_place, mut last) = (tries, true, String::new());
+    let (mut left, mut last) = (tries, String::new());
     while let Some(mut group) = groups.pop().filter(|g| !g.is_empty()) {
         if left == 0 {
             let why = format!("{last} (with other corners; the fix stopped after {tries} tries)");
@@ -49,10 +62,9 @@ pub fn most<E>(
         left -= 1;
         let together: Vec<Target> = kept.iter().chain(&group).cloned().collect();
         let Some(why) = attempt(&together)? else {
-            (kept, in_place) = (together, true);
+            kept = together;
             continue;
         };
-        in_place = false;
         if let [one] = group.as_slice() {
             refused.push(refuse(one, &why));
         } else {
@@ -70,12 +82,6 @@ pub fn most<E>(
             }
         }
         last = why;
-    }
-    if !in_place
-        && !kept.is_empty()
-        && let Some(why) = attempt(&kept)?
-    {
-        refused.extend(kept.drain(..).map(|t| refuse(&t, &why)));
     }
     kept.sort_by_key(|t| t.number);
     refused.sort_by_key(|b| b.number);

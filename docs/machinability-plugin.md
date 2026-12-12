@@ -11,14 +11,14 @@ You need SolidCraft 0.60.2 or newer (desktop).
 3. The confirmation screen shows the summary ("Rates how easy the open design is to mill on a 3-axis mill: a score, the setups and each finding on its faces. Fix rounds sharp corners and fixes holes and small radii, as normal undoable edits. Runs on your computer; no network access.") and lists what the plugin asks for:
    - **Files: the `file` command group** ("Read or write files within the approved folders"). The plugin uses it for one command: it exports the open design to STEP.
    - **A folder `work-folder-for-step-export`, read and write.** This is the plugin's work folder: it exports the open design to a STEP file here and rates it. Use **Browse…** to pick any empty folder of your own, for example `Documents/SolidCraft/machinability-work` in your home folder (SolidCraft cannot suggest one: **Install** stays off until a folder is chosen). Each rating writes `machinability-plugin.step` there, replacing the last one; a fix also writes `machinability-fixed.step` (the design after the fix, for the check). Each rated design also keeps its panel there, in `machinability-panel-<hash>.json`, where `<hash>` is 16 hex digits made from SolidCraft's id of the design (the list and what is open in it, so a click draws the panel again without rating again). The plugin keeps the ratings of the last 8 designs; when it drops an older one, it empties that design's panel file (a plugin cannot delete a file in SolidCraft 0.60.2), so you may see empty panel files there, and **Save the log to a file** writes `machinability-log.txt`. The plugin writes and reads no other file. Builds made before CamCraftLabs#307 called the folder `work`. SolidCraft keeps an approved folder only under the same name, so installing a newer build over one of those asks for the folder again.
-   - **Use of 14 SolidCraft commands** (the list is below).
+   - **Use of 15 SolidCraft commands** (the list is below).
    - **Data in the design** (`storage@0.1`). The plugin keeps one small document of its own in each design you give a pass/fail requirement or a machining intent: the requirement line and the intent (see **Pass/fail requirement** and **Machining intent**). SolidCraft saves it inside the `.sc` file and keeps it byte for byte when the plugin is not installed.
    - **Clock.** The plugin reads the time for its run log (the panel's **Log** tab).
    - **Entries and placement:** the entries by their ids. `rate`, `fix`, `fix-finding` and `intent-edit` read **Ribbon: Inspect**; the others read **Available by command**. The words "(unrecognized tabs appear under Plugins)" after the ribbon line are SolidCraft's, shown for every ribbon line: Inspect is a tab SolidCraft knows.
    - **Memory 512 MiB.** This is more than SolidCraft's default of 128 MiB, so the screen says how much the plugin asks for and what the default is. A rating needs more memory as the part gets more faces; CI measures the largest test parts at under half of this (see **Limits**). **Install** approves it for this exact package; an update asks again. Fuel stays at SolidCraft's default ceiling, 100,000,000,000.
 4. Choose **Install**.
 
-The plugin calls only these fourteen SolidCraft commands. Only the Apply fix entries change the design's shape, each with one of the four commands marked "Fix", as one undo step; `timeline.delete` only takes back a fillet that the same run made; `storage.set` changes only the plugin's own data in the design, when you give a new pass/fail requirement or machining intent. None of the fourteen is in a command group except `file.export_step`, so `file` stays the only group the plugin asks for:
+The plugin calls only these fifteen SolidCraft commands. Only the Apply fix entries change the design's shape, each with one of the four commands marked "Fix", as one undo step; `timeline.add` only tests a fillet and `timeline.delete` only takes back a fillet that the same run made; `storage.set` changes only the plugin's own data in the design, when you give a new pass/fail requirement or machining intent. None of the fifteen is in a command group except `file.export_step`, so `file` stays the only group the plugin asks for:
 
 | Command | Why |
 |---|---|
@@ -33,7 +33,8 @@ The plugin calls only these fourteen SolidCraft commands. Only the Apply fix ent
 | `inspect.face_kernel_info` | Reads which feature made a small radius, to grow it there |
 | `timeline.inspect` | Reads that feature's type and fields: only a Fillet feature is changed |
 | `timeline.edit` | Fix: sets the Fillet feature's radius to the tool radius |
-| `timeline.delete` | Takes back the fillet a corner fix just made, when SolidCraft cannot build it or the check after it fails; it deletes nothing else (CamCraftLabs#461) |
+| `timeline.add` | Tests a corner fix's fillet before it is made, to find the corners SolidCraft cannot round; each test is deleted again (CamCraftLabs#461) |
+| `timeline.delete` | Takes back a fillet the same run made: each test, and the fix itself when the check after it fails; it deletes nothing else (CamCraftLabs#461) |
 | `storage.get` | Reads the pass/fail requirement and the machining intent kept in the design (CamCraftLabs#398, #395, #396) |
 | `storage.set` | Keeps a new pass/fail requirement or machining intent in the design, only when you give one that differs (one undo step) |
 

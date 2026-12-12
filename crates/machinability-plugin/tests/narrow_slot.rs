@@ -95,10 +95,30 @@ fn the_panel_says_what_was_rounded_and_what_was_left() {
     assert_eq!(partial::status(&outcome(8), &[]), fix::status(&outcome(8)));
 }
 
-/// SolidCraft answers a fillet it cannot build with a reply that has an `error`, not with a
-/// failed command; reading that reply is what the silent failure missed.
+/// R3, the radius the message gives, in the 6 mm slot: the corner across the slot, which the
+/// rating lists only after the fix, is a new finding, not the rounded corner still there.
 #[test]
-fn a_reply_with_an_error_is_a_failed_fillet() {
+fn a_corner_across_the_slot_is_not_the_rounded_one() {
+    let all = fix::plan(&demo(), &Settings::default(), &Pick::All, 3.0).unwrap();
+    let t = all.targets.iter().find(|t| t.at == [0.0, -23.0, 25.0]);
+    let t = t.expect("the slot's corner").clone();
+    let mut after = all.before.clone();
+    after.marks[t.number - 1].at = [0.0, -17.0, 25.0];
+    let o = machinability::fix::compare(&all.before, &after, &[t], 3.0);
+    assert_eq!((o.gone.len(), o.new.len()), (1, 1));
+    assert_eq!(o.new[0].at, [0.0, -17.0, 25.0]);
+}
+
+/// SolidCraft answers a `timeline.add` fillet it cannot build with an `error` in the reply.
+#[test]
+fn a_test_fillet_is_solidcrafts_fillet_feature_and_its_reply_is_read() {
+    let test = partial::test_feature(&corners(2), 3.9);
+    assert_eq!(test["feature"]["type"], "fillet");
+    assert_eq!(test["feature"]["radius"], "3.9");
+    assert_eq!(
+        test["feature"]["edges"],
+        json!([[1.0, 0.0, 0.0], [2.0, 0.0, 0.0]])
+    );
     assert_eq!(partial::failed(&json!({"feature": 21})), None);
     assert_eq!(
         partial::failed(&json!({"feature": 21, "error": null})),
@@ -126,61 +146,60 @@ fn corners(n: usize) -> Vec<Target> {
 }
 
 /// Runs `most` against a stand-in for SolidCraft that refuses the sets `bad` names. Returns the
-/// rounded and refused numbers, the corners of the fillet the design ends with, and the tries.
+/// rounded and refused numbers, the corners of the last test that was built, and the tries.
 fn run(
     n: usize,
     tries: usize,
     bad: impl Fn(&[usize]) -> Option<String>,
 ) -> (Vec<usize>, Vec<usize>, Vec<usize>, usize) {
-    let (mut design, mut count) = (Vec::new(), 0);
+    let (mut built, mut count) = (Vec::new(), 0);
     let (kept, refused) = partial::most(&corners(n), tries, |set| {
         count += 1;
         let mut numbers: Vec<usize> = set.iter().map(|t| t.number).collect();
         numbers.sort_unstable();
         let why = bad(&numbers);
-        design = if why.is_none() { numbers } else { vec![] };
+        if why.is_none() {
+            built = numbers;
+        }
         Ok::<_, ()>(why)
     })
     .unwrap();
     (
         kept.iter().map(|t| t.number).collect(),
         refused.iter().map(|b| b.number).collect(),
-        design,
+        built,
         count,
     )
 }
 
 #[test]
 fn the_corners_solidcraft_refuses_are_found_and_the_rest_are_rounded() {
-    // None refused: one fillet.
+    // None refused: one test.
     assert_eq!(
         run(5, TRIES, |_| None),
         (vec![1, 2, 3, 4, 5], vec![], vec![1, 2, 3, 4, 5], 1)
     );
-    // One of 72, unnamed, within the tries; the design ends with the fillet of the others.
+    // One of 72, unnamed, within the tries; the others were built together in a test.
     let one = |s: &[usize]| s.contains(&40).then(|| "no".to_string());
-    let (kept, refused, design, tries) = run(72, TRIES, one);
+    let (kept, refused, built, tries) = run(72, TRIES, one);
     assert_eq!((kept.len(), refused), (71, vec![40]));
-    assert_eq!(design, kept);
+    assert_eq!(built, kept);
     assert!(tries <= 16, "{tries}");
-    // The last corner refused: the fillet before it is made again.
-    let (kept, refused, design, _) = run(2, TRIES, |s| s.contains(&2).then(|| "no".into()));
-    assert_eq!((kept, refused, design), (vec![1], vec![2], vec![1]));
     // Named by its point: no search.
     let named = |s: &[usize]| {
         s.contains(&9)
             .then(|| "edge at [9, 0, 0] fails".to_string())
     };
-    assert_eq!(run(72, TRIES, named).3, 4);
+    assert_eq!(run(72, TRIES, named).3, 3);
     // Two that fit alone but not together: one of them is rounded.
     let pair = |s: &[usize]| (s.contains(&1) && s.contains(&2)).then(|| "no".to_string());
-    assert_eq!(run(2, TRIES, pair), (vec![1], vec![2], vec![1], 4));
+    assert_eq!(run(2, TRIES, pair), (vec![1], vec![2], vec![1], 3));
 }
 
 #[test]
 fn a_fix_that_solidcraft_refuses_whole_stops_and_changes_nothing() {
-    let (kept, refused, design, tries) = run(72, TRIES, |_| Some("no".into()));
-    assert_eq!((kept.len(), refused.len(), design.len()), (0, 72, 0));
+    let (kept, refused, built, tries) = run(72, TRIES, |_| Some("no".into()));
+    assert_eq!((kept.len(), refused.len(), built.len()), (0, 72, 0));
     assert_eq!(tries, TRIES);
     let gone = partial::most(&corners(3), TRIES, |_| Err::<Option<String>, _>("stopped"));
     assert_eq!(gone.unwrap_err(), "stopped");

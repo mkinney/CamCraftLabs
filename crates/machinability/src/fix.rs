@@ -205,9 +205,17 @@ fn lines(a: &Analysis) -> Vec<Line> {
 /// moves a corner's point by about the radius), or, for a rule the fix does not change, when its
 /// text is the same (a face-wide finding whose marker point the fillet moved). Each finding
 /// pairs with at most one other, nearest pairs first, so a corner left alone keeps its own
-/// finding and cannot also stand for a rounded neighbour.
+/// finding and cannot also stand for a rounded neighbour. Two sharp corners are the same within
+/// `r` only: a fillet takes `r` of each wall, so any other corner is at least that far away
+/// (CamCraftLabs#461: R3 in a 6 mm slot took the corner across the slot for the rounded one).
 pub fn compare(before: &Analysis, after: &Analysis, targets: &[Target], r: f64) -> Outcome {
-    let near = 2.0 * r + 0.5;
+    let near = |rule: &str| {
+        if rule == SHARP_CORNER {
+            r
+        } else {
+            2.0 * r + 0.5
+        }
+    };
     let (b, a) = (lines(before), lines(after));
     let mut pairs: Vec<(f64, usize, usize)> = Vec::new();
     for (i, x) in b.iter().enumerate() {
@@ -216,7 +224,7 @@ pub fn compare(before: &Analysis, after: &Analysis, targets: &[Target], r: f64) 
                 continue;
             }
             let d = len(sub(x.at, y.at));
-            if d < near || (x.rule_id != SHARP_CORNER && x.what == y.what) {
+            if d < near(&x.rule_id) || (x.rule_id != SHARP_CORNER && x.what == y.what) {
                 pairs.push((d, i, j));
             }
         }
