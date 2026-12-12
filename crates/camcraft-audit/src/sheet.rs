@@ -55,7 +55,8 @@ pub fn audit(
 /// The lines of a sheet, by section, over all its pages (one per setup).
 struct Pages<'a> {
     stock: Vec<&'a str>,
-    wcs: Vec<&'a str>,
+    /// Each line with the title of its page (the setup's name).
+    wcs: Vec<(&'a str, &'a str)>,
     operations: Vec<&'a str>,
     tools: Vec<&'a str>,
 }
@@ -67,25 +68,25 @@ fn pages(sheet: &str) -> Option<Pages<'_>> {
         operations: Vec::new(),
         tools: Vec::new(),
     };
-    let mut titled = false;
+    let mut title = None;
     let mut section = "";
     for line in sheet.lines() {
         // A form feed parts two pages.
         let line = line.trim_start_matches('\u{0c}').trim_end();
         if !line.is_empty() && !line.starts_with(' ') {
-            titled |= line.starts_with("SETUP SHEET - ");
+            title = line.strip_prefix("SETUP SHEET - ").or(title);
             section = line;
             continue;
         }
         match section {
             "STOCK" => p.stock.push(line),
-            "WCS" => p.wcs.push(line),
+            "WCS" => p.wcs.push((title.unwrap_or(""), line)),
             "OPERATIONS (program order)" => p.operations.push(line),
             "TOOL LIST" => p.tools.push(line),
             _ => {}
         }
     }
-    titled.then_some(p)
+    title.map(|_| p)
 }
 
 /// The text after the number of an operation row (`   1  Face1 ...`); a note
@@ -181,25 +182,7 @@ fn stale(label: &str, entities: &[Value], p: &Pages) -> Option<Finding> {
             ));
         }
     }
-    for e in of_kind(entities, "wcs") {
-        let name = e["name"].as_str().unwrap_or("");
-        let Some(line) = p
-            .wcs
-            .iter()
-            .find(|l| l.ends_with(&format!("(entity {name})")))
-        else {
-            continue;
-        };
-        for (i, axis) in ["X", "Y", "Z"].iter().enumerate() {
-            if let (Some(have), Some(want)) = (after(line, axis), e["translation"][i].as_f64())
-                && differ(have, want)
-            {
-                diffs.push(format!(
-                    "work offset `{name}`: {axis} {want:.3} in the project, {have:.3} on the sheet"
-                ));
-            }
-        }
-    }
+    zeros(entities, p, &mut diffs);
     let first = diffs.first()?.clone();
     let more = diffs.len().saturating_sub(SHOWN);
     diffs.truncate(SHOWN);
@@ -216,6 +199,64 @@ fn stale(label: &str, entities: &[Value], p: &Pages) -> Option<Finding> {
         values: Some((list, "the sheet says what the project says".into())),
         fixes: vec![("Export the setup sheet again from this project, and replace the printed one.", "None for the result; a note written on the old sheet must be copied.")],
     }))
+}
+
+/// The work zeros: each one on the sheet is one of the project's, at its
+/// place, and each setup's own zero is on that setup's page.
+fn zeros(entities: &[Value], p: &Pages, diffs: &mut Vec<String>) {
+    let offsets: Vec<(&str, &Value)> = of_kind(entities, "wcs")
+        .map(|e| (e["name"].as_str().unwrap_or(""), &e["translation"]))
+        .collect();
+    let is_row = |line: &str, name: &str| line.ends_with(&format!("(entity {name})"));
+    for (_, line) in p.wcs.iter().filter(|(_, l)| l.contains("(entity ")) {
+        let Some((name, place)) = offsets.iter().find(|(name, _)| is_row(line, name)) else {
+            diffs.push(format!(
+                "the sheet's work offset `{}` is not in the project",
+                line.trim()
+            ));
+            continue;
+        };
+        for (i, axis) in ["X", "Y", "Z"].iter().enumerate() {
+            if let (Some(have), Some(want)) = (after(line, axis), place[i].as_f64())
+                && differ(have, want)
+            {
+                diffs.push(format!(
+                    "work offset `{name}`: {axis} {want:.3} in the project, {have:.3} on the sheet"
+                ));
+            }
+        }
+    }
+    // The zero of a setup is the offset it names, or `<setup>/WCS`; a project
+    // with no setup uses `G54` (CamCraft's `setup::wcs_entity_name`).
+    let setups: Vec<&Value> = of_kind(entities, "setup").collect();
+    let mut used: Vec<(&str, String)> = setups
+        .iter()
+        .map(|s| {
+            let page = s["name"].as_str().unwrap_or("");
+            let own = s["setup"]["wcs"].as_str().filter(|w| !w.is_empty());
+            (page, own.map_or(format!("{page}/WCS"), str::to_string))
+        })
+        .collect();
+    if used.is_empty() {
+        used.push(("", "G54".into()));
+    }
+    for (page, name) in used {
+        // A zero that is not placed is not in the project, and an offset that
+        // no setup uses is on no sheet.
+        let placed = offsets.iter().any(|(n, _)| *n == name);
+        let shown = p
+            .wcs
+            .iter()
+            .any(|(title, l)| (setups.len() < 2 || *title == page) && is_row(l, &name));
+        if placed && !shown {
+            let place = if setups.len() < 2 {
+                "the sheet".to_string()
+            } else {
+                format!("the sheet's page of setup `{page}`")
+            };
+            diffs.push(format!("work offset `{name}` is not on {place}"));
+        }
+    }
 }
 
 /// The number after the word `word` on a line of the sheet.

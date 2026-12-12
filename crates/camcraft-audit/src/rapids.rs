@@ -156,6 +156,29 @@ mod tests {
     }
 
     #[test]
+    fn a_full_circle_opens_its_ring_with_or_without_an_end_point() {
+        // A plunge at X10 Y0 to Z5, a full circle about X0 Y0, and a rapid
+        // down at another place.
+        let way = |circle: &str, x: f64, y: f64| {
+            format!(
+                "{HEAD}G00 X10.\nG01 Z5. F600.\n{circle}\nG00 Z25.\nG00 X{x:.1} Y{y:.1}\nG00 Z5.\n"
+            )
+        };
+        for circle in ["G03 I-10. J0.", "G02 I-10.", "G03 X10. Y0. I-10. J0."] {
+            assert!(
+                run(&way(circle, 0.0, 10.0), &frames(None)).is_empty(),
+                "{circle}"
+            );
+            // The middle of the ring and a place outside it are still solid.
+            for (x, y) in [(0.0, 0.0), (0.0, 16.0)] {
+                let f = run(&way(circle, x, y), &frames(None));
+                assert_eq!(f.len(), 1, "{circle} at X{x} Y{y}");
+                assert_eq!(f[0].rule_id, "PRJ-NC-04");
+            }
+        }
+    }
+
+    #[test]
     fn a_rapid_beside_the_stock_is_clean() {
         let beside = format!("{HEAD}G00 X30. Y0.\nG00 Z2.\nG00 Y25.\n");
         assert!(run(&beside, &frames(None)).is_empty());

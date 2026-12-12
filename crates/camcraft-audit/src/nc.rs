@@ -145,7 +145,16 @@ pub fn read(text: &str) -> Program {
         }
         let moved = |c: char| d.contains_key(&c);
         if !moved('X') && !moved('Y') && !moved('Z') {
-            continue;
+            // An arc block that names only its centre is a full circle that
+            // ends where it starts (RS-274 G2/G3). With an R in its place, or
+            // before the first position, its path is not known.
+            if motion < 2 || !(moved('I') || moved('J') || moved('R')) {
+                continue;
+            }
+            if pos.is_none() {
+                out.exact = false;
+                continue;
+            }
         }
         // A block without a known start position establishes it (the first
         // move of a program); it is not a move.
