@@ -166,17 +166,39 @@ def check_image(repo, rel):
 def check_chunks(rel, data):
     """The PNG is whole: IHDR first, then chunks with a right CRC, image data, and IEND as the last
     bytes of the file (PNG specification, "Chunk layout" and "Chunk ordering"). The signature alone,
-    or a file cut off in a copy, is refused."""
-    kinds, at = [], len(PNG_SIGNATURE)
+    or a file cut off in a copy, is refused. So is a header that is not 13 bytes, or image data that
+    is not one whole zlib stream; the pixels themselves are not decoded."""
+    kinds, at, header, pixels = [], len(PNG_SIGNATURE), b"", b""
     while at < len(data) and kinds[-1:] != [b"IEND"]:
         length, kind = int.from_bytes(data[at:at + 4], "big"), data[at + 4:at + 8]
         end = at + 12 + length
         if end > len(data) or zlib.crc32(data[at + 4:end - 4]) != int.from_bytes(data[end - 4:end], "big"):
             raise SystemExit(f"{rel} is a damaged or cut-off PNG; save the screenshot again")
         kinds.append(kind)
+        if kind == b"IHDR":
+            header = data[at + 8:end - 4]
+        elif kind == b"IDAT":
+            pixels += data[at + 8:end - 4]
         at = end
     if kinds[:1] != [b"IHDR"] or b"IDAT" not in kinds or kinds[-1] != b"IEND" or at != len(data):
         raise SystemExit(f"{rel} is not a whole PNG (IHDR, IDAT, then IEND at the end); save the screenshot again")
+    if len(header) != 13 or not inflates(pixels):
+        raise SystemExit(f"{rel} has no readable picture (its header or image data is broken); save the "
+                         "screenshot again")
+
+
+def inflates(packed):
+    """The bytes are one whole zlib stream that holds something. It is read in parts that are thrown
+    away, so a small file that inflates to a huge one does not fill the memory."""
+    inflate, some = zlib.decompressobj(), False
+    try:
+        part = inflate.decompress(packed, IMAGE_TEXT_MAX_BYTES)
+        while part:
+            some = True
+            part = inflate.decompress(inflate.unconsumed_tail, IMAGE_TEXT_MAX_BYTES)
+    except zlib.error:
+        return False
+    return some and inflate.eof and not inflate.unused_data
 
 
 def compressed_texts(rel, data):

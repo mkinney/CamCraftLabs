@@ -215,6 +215,26 @@ class Screenshots(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, why):
                     repo_files.only_allowed(self.repo)
 
+    def test_a_png_with_a_broken_header_or_image_data_is_refused(self):
+        # Each chunk has a right CRC here: only a look at what the chunks hold finds these.
+        sig, packed = repo_files.PNG_SIGNATURE, zlib.compress(b"\0\0")
+        for name, data in (("empty IHDR", sig + chunk(b"IHDR", b"") + IDAT + IEND),
+                           ("IDAT is not zlib", sig + IHDR + chunk(b"IDAT", b"not zlib") + IEND),
+                           ("empty IDAT", sig + IHDR + chunk(b"IDAT", b"") + IEND),
+                           ("IDAT holds nothing", sig + IHDR + chunk(b"IDAT", zlib.compress(b"")) + IEND),
+                           ("cut-off stream", sig + IHDR + chunk(b"IDAT", packed[:-3]) + IEND),
+                           ("bytes after the stream", sig + IHDR + chunk(b"IDAT", packed + b"more") + IEND)):
+            with self.subTest(case=name):
+                self.add("docs/install/01-home.png", data)
+                with self.assertRaisesRegex(SystemExit, "no readable picture"):
+                    repo_files.only_allowed(self.repo)
+
+    def test_image_data_in_two_chunks_or_over_one_read_goes_public(self):
+        big = zlib.compress(b"\0" * (3 * repo_files.IMAGE_TEXT_MAX_BYTES))
+        self.add("docs/install/01-home.png", repo_files.PNG_SIGNATURE + IHDR + chunk(b"IDAT", big[:9])
+                 + chunk(b"IDAT", big[9:]) + IEND)
+        repo_files.only_allowed(self.repo)
+
     def test_a_local_path_in_a_png_text_chunk_is_refused(self):
         self.add("docs/install/01-home.png", png(extra=chunk(b"tEXt", b"Source\0/Users/example/Desktop/shot.png")))
         with self.assertRaisesRegex(SystemExit, "a local path"):
