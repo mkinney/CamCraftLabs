@@ -33,7 +33,7 @@ Status: **works** (merged and usable), **pilot** (usable, with open work or a kn
 | [`patch-id-check`](docs/tools/patch-id-check.md) | Tells whether a review still applies after the PR's head moved. | works | |
 | [`support-tiers`](docs/tools/support-tiers.md) | A support rating for each CamCraft post and feature, from measured test parts. | works | [labs.craftydevs.org/support/](https://labs.craftydevs.org/support/) |
 | [`support-status`](docs/tools/support-status.md) | Where each post and machine stands, and how a user can help. | works | |
-| [`discord-bot`](docs/tools/discord-bot.md) | Slash commands on Discord for the Labs tools; not deployed yet. | pilot | |
+| [`discord-bot`](docs/tools/discord-bot.md) | Slash commands on Discord for the Labs tools; deployed through CamCraft Bot, not yet tried from Discord. | pilot | |
 | [`graphify-import`](docs/tools/graphify-import.md) | Links a local graphify code graph to `ncfacts` and to the documents of a local library. | works | |
 | [`camcraft-nclint`, `camcraft-ncfacts`](docs/fold-in.md) | nc-lint and ncfacts as libraries ready to copy into CamCraft, with a CI job that tries the copy. | works | |
 | [Model ranking by swarm role](docs/models/2026-12-06/README.md) | Which model fits which CamCraft swarm role, with score, cost and time per task. | works | |
