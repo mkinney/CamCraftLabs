@@ -61,9 +61,11 @@ PARTS = (
     ),
     (
         "loft_overhang",
-        "A lofted boss that widens upwards: its freeform (B-spline) walls lean out over the block, so the "
-        "part needs three setups, the 6 mm tool cannot reach part of the block top under them, and the "
-        "walls are finished in 3D in many small passes.",
+        "A lofted boss that widens upwards: its freeform (B-spline) walls lean out over the block. The "
+        "block top is cut from the top, the walls from the four sides (five setups, each named with its "
+        "faces and its vise faces, and a lollipop cutter or a rotary axis suggested first), no tool "
+        "from the top reaches the part of the block top under the overhang, and the walls are finished "
+        "in 3D in many small passes.",
     ),
     (
         "spline_logo",

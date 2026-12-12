@@ -125,6 +125,15 @@ fn facts(a: &Analysis) -> String {
     )
 }
 
+/// The setup plan, one line per setup (CamCraftLabs#336): `  setup top: cuts face 0; held in a
+/// vise on faces 1 and 3`.
+fn plan_lines(a: &Analysis) -> Vec<String> {
+    a.setup_plan
+        .iter()
+        .map(|p| format!("  setup {}", crate::plan::setup_text(p)))
+        .collect()
+}
+
 fn file_name(a: &Analysis) -> &str {
     std::path::Path::new(&a.file)
         .file_name()
@@ -177,7 +186,11 @@ pub fn text(a: &Analysis, o: Options) -> String {
         a.score,
         a.verdict
     );
-    let _ = writeln!(s, "{}\n", facts(a));
+    let _ = writeln!(s, "{}", facts(a));
+    for line in plan_lines(a) {
+        let _ = writeln!(s, "{line}");
+    }
+    let _ = writeln!(s);
     let t = table::text(&a.deductions, p);
     if !t.is_empty() {
         let _ = writeln!(s, "{t}");
@@ -287,6 +300,12 @@ pub fn markdown(a: &Analysis, o: Options) -> String {
         a.verdict,
         md(&facts(a))
     );
+    for line in plan_lines(a) {
+        let _ = writeln!(s, "- {}", md(line.trim_start()));
+    }
+    if !a.setup_plan.is_empty() {
+        let _ = writeln!(s);
+    }
     let t = table::markdown(&a.deductions);
     if !t.is_empty() {
         let _ = writeln!(s, "{t}");

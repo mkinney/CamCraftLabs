@@ -83,7 +83,15 @@ fn every_part_gives_the_same_findings_as_the_cli() {
         let web = machinability_web::step::read(&read(&format!("parts/{p}.step")))
             .unwrap_or_else(|e| panic!("{p}: {e}"));
         let web = analyze(p, &web, &s).expect("web analysis");
-        let (c, w) = (summary(&cli), summary(&web));
+        let (mut c, mut w) = (summary(&cli), summary(&web));
+        if p == "loft_overhang" {
+            // Its setups differ by the coarse stored mesh of face 7 (the test below); the rest
+            // must be the same.
+            for t in [&mut c, &mut w] {
+                *t = t.split(" setups ").next().unwrap_or_default().to_string()
+                    + &t[t.find(" score ").unwrap_or(t.len())..];
+            }
+        }
         if c != w {
             fails.push(format!("{p}:\n  cli {c}\n  web {w}"));
         }
@@ -133,6 +141,35 @@ fn loft_overhang_from_the_top_differs_only_by_the_coarse_stored_mesh_of_face_7()
     cli_marks.retain(|m| *m != face7);
     assert_eq!(cli_marks.len(), n - 1, "the CLI marks face 7");
     assert_eq!(marks(&web), cli_marks);
+}
+
+/// With the six sides (CamCraftLabs#336) the same face 7 makes the one difference in the plan:
+/// the page's mesh lets the top cut all of face 7, while the CLI's coarse stored mesh needs a left
+/// setup for the part of it that tilts down (face 6 then goes with it). Findings and score are the
+/// same (the test above compares them).
+#[test]
+fn loft_overhang_six_sides_plans_differ_only_by_the_left_setup_of_face_7() {
+    let s = six_sides();
+    let cli = Brep::from_json(&read("parts/loft_overhang.brep.json")).expect("brep json");
+    let web = machinability_web::step::read(&read("parts/loft_overhang.step")).expect("read");
+    let cli = analyze("loft_overhang", &cli, &s).expect("cli analysis");
+    let web = analyze("loft_overhang", &web, &s).expect("web analysis");
+    assert_eq!(web.setup_directions, ["top", "right", "back", "front"]);
+    assert_eq!(
+        cli.setup_directions,
+        ["top", "right", "left", "back", "front"]
+    );
+    let cuts = |a: &Analysis, side: &str| {
+        a.setup_plan
+            .iter()
+            .find(|p| p.side == side)
+            .map(|p| p.faces.clone())
+            .unwrap_or_default()
+    };
+    assert!(cuts(&web, "top").contains(&7));
+    assert_eq!(cuts(&cli, "left"), [6, 7]);
+    // The block top (face 0) is the top's in both.
+    assert!(cuts(&web, "top").contains(&0) && cuts(&cli, "top").contains(&0));
 }
 
 /// CamCraftLabs#269: the answer of the page carries one card per finding, with the two pictures
