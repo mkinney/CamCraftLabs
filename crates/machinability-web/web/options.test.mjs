@@ -1,0 +1,69 @@
+// Tests of the settings a run reads from the page's controls (CamCraftLabs#97, options.js). No
+// browser: each control stands in as {value, checked}. Original code; Node 20 or later.
+// Usage: node --test crates/machinability-web/web/options.test.mjs
+
+import assert from "node:assert/strict";
+import test from "node:test";
+import { readOptions } from "./options.js";
+
+// The page's form: `values[id]` is a control's value (or {value, checked}); a missing id is a fault.
+const form = (values) => (id) => {
+  const v = values[id];
+  if (v === undefined) throw new Error(`the page has no control "${id}"`);
+  return typeof v === "object" ? v : { value: String(v), checked: Boolean(v) };
+};
+const page = {
+  directions: "top",
+  rotary: "a",
+  reclamp: false,
+  radius: "3",
+  material: "6061",
+  coolant: "flood",
+  finish: "standard",
+  threads: "",
+  stock: "",
+  travel: "",
+  workholding: "",
+  "tool-length": "",
+};
+
+test("the controls as they stand give the default settings", () => {
+  assert.deepEqual(readOptions(form(page)), {
+    directions: "top",
+    tool_min_radius: 3,
+    material: "6061",
+    coolant: "flood",
+    finish: "standard",
+  });
+});
+
+test("the 4-axis choice sends the rotary axis and its re-clamp", () => {
+  const four = { ...page, directions: "4axis", rotary: "b", reclamp: true };
+  assert.equal(readOptions(form(four)).directions, "4axis-b-reclamp");
+  assert.equal(readOptions(form({ ...four, reclamp: false })).directions, "4axis-b");
+  assert.equal(readOptions(form({ ...page, directions: "4axis", rotary: "a" })).directions, "4axis-a");
+});
+
+test("threads are one per line, trimmed and without empty lines", () => {
+  const o = readOptions(form({ ...page, threads: " m6 \nM8\n\n 1/4-20 \n" }));
+  assert.deepEqual(o.threads, ["m6", "M8", "1/4-20"]);
+});
+
+test("stock and travel are three sizes in mm", () => {
+  const o = readOptions(form({ ...page, stock: "80, 50,40", travel: " 300 200 150 " }));
+  assert.deepEqual(o.stock, [80, 50, 40]);
+  assert.deepEqual(o.travel, [300, 200, 150]);
+});
+
+test("a size that is not three numbers says so", () => {
+  assert.throws(() => readOptions(form({ ...page, stock: "80, 50" })), /Stock size: give three numbers X, Y, Z in mm/);
+  assert.throws(() => readOptions(form({ ...page, travel: "80, 50, x" })), /Machine travel: give three numbers X, Y, Z in mm/);
+});
+
+test("the vise and the tool length are numbers in mm", () => {
+  const o = readOptions(form({ ...page, workholding: " 25 ", "tool-length": "75" }));
+  assert.equal(o.workholding_height, 25);
+  assert.equal(o.tool_length, 75);
+  assert.throws(() => readOptions(form({ ...page, workholding: "tall" })), /Vise or fixture height: give a number in mm/);
+  assert.throws(() => readOptions(form({ ...page, "tool-length": "75mm" })), /Tool length: give a number in mm/);
+});

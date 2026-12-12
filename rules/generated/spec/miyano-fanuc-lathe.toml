@@ -1,0 +1,279 @@
+# Spec for the generated rule file rules/generated/miyano-fanuc-lathe.toml (CamCraftLabs#441).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "miyano-fanuc-lathe"
+title = "Miyano lathes with FANUC 0i-TD and 21i-TB/18i-TB controls (generated from ncfacts)"
+
+[docs]
+"Citizen Machinery Miyano BND-51SY2 (FANUC 0i-TD) Instruction Manual" = "Miyano-BND-51SY2-0i-TD"
+"Miyano LX-06/08 Series BND-51S2/51C2/51SY (FANUC 21i-TB / 18i-TB) manual, chapter 7 Programmierung" = "Miyano-LX-21i-TB"
+
+# Both manuals give the same G code table (G code system A). Group 00 (one-shot
+# codes) is left out. Both say the last code of a group wins when two share a
+# block, so the control does not refuse the block: a warning.
+[[rule]]
+id = "MIYANO-FANUC-LATHE-01"
+predicate = "in_modal_group"
+groups = ["01", "02", "04", "05", "06", "07", "08", "09", "12"]
+page = 333
+severity = "warning"
+impact = "will_fail"
+why = "Two G codes of one modal group in a block contradict each other (for example G00 and G01, or G96 and G97). The control does not alarm: it keeps the last one, which may not be the mode you meant."
+suggest = [
+  { fix = "Keep only the G code you mean in this block.", trade_off = "The other mode must be set in another block if you need it." },
+]
+clean = "G97 S500\nG00 X20. Z2.\nG01 Z-10. F0.2\n"
+fault = "G96 G97 S500\nG00 X20.\n"
+
+[[rule]]
+id = "MIYANO-FANUC-LATHE-02"
+predicate = "requires_word"
+subjects = ["G70"]
+words = ["P"]
+page = 400
+impact = "will_fail"
+why = "The finishing cycle G70 names the first block of the finished shape with P. Without P the control does not know where the shape starts and alarms."
+no_safe_suggestion = "Only the programmer knows which block starts the shape, so no fix can be suggested safely; add the P word."
+clean = "G70 P100 Q200\n"
+fault = "G70 Q200\n"
+
+[[rule]]
+id = "MIYANO-FANUC-LATHE-03"
+predicate = "requires_word"
+subjects = ["G70"]
+words = ["Q"]
+page = 400
+impact = "will_fail"
+why = "The finishing cycle G70 names the last block of the finished shape with Q. Without Q the control does not know where the shape ends and alarms."
+no_safe_suggestion = "Only the programmer knows which block ends the shape, so no fix can be suggested safely; add the Q word."
+clean = "G70 P100 Q200\n"
+fault = "G70 P100\n"
+
+[[rule]]
+id = "MIYANO-FANUC-LATHE-04"
+predicate = "requires_word"
+subjects = ["G07.1", "G107"]
+page = 209
+impact = "will_fail"
+why = "Cylindrical interpolation (G07.1, G107) is switched on with the cylinder radius in C and off with C0. Without C the control cannot tell which is meant."
+no_safe_suggestion = "Only the programmer knows the cylinder radius, or whether the mode is to end, so no fix can be suggested safely; add the C word."
+clean = "G07.1 C25.\n"
+fault = "G07.1\n"
+
+[[rule]]
+id = "MIYANO-FANUC-LATHE-05"
+predicate = "requires_word"
+subjects = ["G51.2"]
+words = ["P"]
+page = 438
+impact = "will_fail"
+why = "Polygon turning G51.2 gives the spindle side of the speed ratio with P. Without P the ratio is not known and the polygon cannot be cut."
+no_safe_suggestion = "Only the programmer knows the speed ratio, so no fix can be suggested safely; add the P word."
+clean = "G51.2 P1 Q2\n"
+fault = "G51.2 Q2\n"
+
+[[rule]]
+id = "MIYANO-FANUC-LATHE-06"
+predicate = "requires_word"
+subjects = ["G51.2"]
+words = ["Q"]
+page = 438
+impact = "will_fail"
+why = "Polygon turning G51.2 gives the revolving tool side of the speed ratio, and its direction, with Q. Without Q the ratio is not known and the polygon cannot be cut."
+no_safe_suggestion = "Only the programmer knows the speed ratio and direction, so no fix can be suggested safely; add the Q word."
+clean = "G51.2 P1 Q2\n"
+fault = "G51.2 P1\n"
+
+[[rule]]
+id = "MIYANO-FANUC-LATHE-07"
+predicate = "requires_word"
+subjects = ["G500", "G501"]
+page = 520
+impact = "will_fail"
+why = "The maker cycles G500 and G501 need their B word. Without it the control stops with a program format alarm."
+no_safe_suggestion = "Only the programmer knows the value the cycle needs, so no fix can be suggested safely; add the B word."
+clean = "G500 B0.\n"
+fault = "G500\n"
+
+[[rule]]
+id = "MIYANO-FANUC-LATHE-08"
+predicate = "requires_word"
+subjects = ["G510", "G511", "G520", "G521", "G555"]
+page = 508
+impact = "will_fail"
+why = "The maker positioning cycles G510, G511, G520, G521 and G555 need Q, the order in which the axes move. Without Q the control alarms."
+no_safe_suggestion = "Only the programmer knows the order in which the axes may move safely, so no fix can be suggested; add the Q word."
+clean = "G510 Q1\n"
+fault = "G510\n"
+
+[[rule]]
+id = "MIYANO-FANUC-LATHE-09"
+predicate = "requires_word"
+subjects = ["M03", "M04"]
+page = 82
+scope = "modal"
+impact = "will_fail"
+why = "The first spindle start (M03, M04) needs a spindle speed S, in its block or before it. Without one the spindle has no speed to run at."
+no_safe_suggestion = "Only the programmer knows the spindle speed, so no fix can be suggested safely; add an S word."
+clean = "G97 S1000 M03\n"
+fault = "M03\n"
+
+[[rule]]
+id = "MIYANO-FANUC-LATHE-10"
+predicate = "claims"
+page = 361
+claims = [
+  { subject = "M15", qualifier = "BND-51SY2, Fanuc 0i-TD", predicate = "same_block", object = "must be programmed with T code", page = 361 },
+  { subject = "M16", qualifier = "BND-51SY2, Fanuc 0i-TD", predicate = "same_block", object = "must be programmed with T code", page = 361 },
+  { subject = "M15", qualifier = "LX-06/08, BND-51S2/51C2/51SY, Fanuc 21i-TB/18i-TB", predicate = "same_block", object = "Program with T-code", page = 83 },
+  { subject = "M16", qualifier = "LX-06/08, BND-51S2/51C2/51SY, Fanuc 21i-TB/18i-TB", predicate = "same_block", object = "Program with T-code", page = 83 },
+]
+check = { kind = "requires_word", triggers = ["M15", "M16"], any_of = ["T"] }
+impact = "will_fail"
+why = "M15 and M16 act only on the tool change of their own block (they are not modal). Without a T word in the block they do nothing, and the turret indexes the way you did not mean at the next tool change."
+suggest = [
+  { fix = "Put M15 or M16 in the block of the T word it is meant for.", trade_off = "None." },
+]
+clean = "T0101 M15\n"
+fault = "M15\nT0101\n"
+
+[[rule]]
+id = "MIYANO-FANUC-LATHE-11"
+predicate = "claims"
+page = 320
+claims = [
+  { subject = "G20", qualifier = "BND-51SY2, Fanuc 0i-TD", predicate = "same_block", object = "must be alone before coordinate system setup", page = 320 },
+  { subject = "G21", qualifier = "BND-51SY2, Fanuc 0i-TD", predicate = "same_block", object = "must be alone before coordinate system setup", page = 320 },
+  { subject = "G20", qualifier = "LX-06/08, BND-51S2/51C2/51SY, Fanuc 21i-TB/18i-TB", predicate = "same_block", object = "separate block before coordinate setting at program start", page = 40 },
+  { subject = "G21", qualifier = "LX-06/08, BND-51S2/51C2/51SY, Fanuc 21i-TB/18i-TB", predicate = "same_block", object = "separate block before coordinate setting at program start", page = 40 },
+]
+check = { kind = "only_g_code", codes = ["G20", "G21"] }
+impact = "will_fail"
+why = "Inch or metric input (G20, G21) is set in a block of its own at the start of the program, before the coordinate system is set. With other G codes in the block the units may change while those codes are read."
+suggest = [
+  { fix = "Put G20 or G21 alone in a block at the start of the program.", trade_off = "One more block." },
+]
+clean = "G21\nG00 X20. Z2.\n"
+fault = "G21 G00 X20. Z2.\n"
+
+[[rule]]
+id = "MIYANO-FANUC-LATHE-12"
+predicate = "claims"
+page = 340
+claims = [
+  { subject = "G92", qualifier = "BND-51SY2, Fanuc 0i-TD", predicate = "same_block", object = "do not combine with M, S, or T functions", page = 340 },
+]
+check = { kind = "words_together", triggers = ["G92"], first = ["M", "S", "T"], second = ["X", "U"] }
+impact = "will_fail"
+why = "The threading cycle G92 must not carry M, S or T words. A spindle, speed or tool command in the cycle block can change the spindle or tool while the thread is cut, and the thread is spoiled."
+suggest = [
+  { fix = "Give the M, S and T commands in blocks before the G92 block.", trade_off = "One more block." },
+]
+clean = "G97 S800 M03\nG92 X19.2 Z-20. F1.5\n"
+fault = "G92 X19.2 Z-20. F1.5 S800\n"
+
+[[rule]]
+id = "MIYANO-FANUC-LATHE-13"
+predicate = "claims"
+page = 120
+claims = [
+  { subject = "G74", qualifier = "LX-06/08, BND-51S2/51C2/51SY, Fanuc 21i-TB/18i-TB", predicate = "conflicts_with", object = "tool nose radius compensation", page = 120 },
+  { subject = "G75", qualifier = "LX-06/08, BND-51S2/51C2/51SY, Fanuc 21i-TB/18i-TB", predicate = "conflicts_with", object = "tool nose radius compensation", page = 122 },
+  { subject = "G76", qualifier = "LX-06/08, BND-51S2/51C2/51SY, Fanuc 21i-TB/18i-TB", predicate = "conflicts_with", object = "tool nose radius compensation", page = 126 },
+]
+check = { kind = "forbidden_while", codes = ["G74", "G75", "G76"], state = "cutter_comp" }
+severity = "warning"
+impact = "will_fail"
+why = "Tool nose radius compensation does not act in the face grooving, grooving and threading cycles (G74, G75, G76). With G41 or G42 still on, the cycle runs on the uncompensated path while the program looks compensated."
+suggest = [
+  { fix = "Cancel compensation with G40 before the cycle.", trade_off = "A lead-out move is needed before the block." },
+]
+clean = "G42 G01 X20. Z0. F0.2\nG40 G00 X50.\nG75 R1.\n"
+fault = "G42 G01 X20. Z0. F0.2\nG75 R1.\n"
+
+[[rule]]
+id = "MIYANO-FANUC-LATHE-14"
+predicate = "claims"
+page = 301
+claims = [
+  { subject = "O", qualifier = "BND-51SY2, Fanuc 0i-TD", predicate = "limit", object = "4-digit number (format O4)", page = 301 },
+  { subject = "O", qualifier = "LX-06/08, BND-51S2/51C2/51SY, Fanuc 21i-TB/18i-TB", predicate = "limit", object = "4 digits (O4)", page = 21 },
+]
+check = { kind = "word_range", word = "O", min = 0, max = 9999, integer = true }
+impact = "will_fail"
+why = "Program numbers on this control are whole numbers of at most four digits. A longer or broken number is not accepted."
+suggest = [
+  { fix = "Give the program a number from 1 to 9999.", trade_off = "Calls of this program (M98 P) must use the new number." },
+]
+clean = "O1234\nG00 X0.\n"
+fault = "O12345\nG00 X0.\n"
+
+[[rule]]
+id = "MIYANO-FANUC-LATHE-15"
+predicate = "claims"
+page = 301
+claims = [
+  { subject = "N", qualifier = "BND-51SY2, Fanuc 0i-TD", predicate = "limit", object = "maximum 4-digit number (format N4)", page = 301 },
+  { subject = "N", qualifier = "LX-06/08, BND-51S2/51C2/51SY, Fanuc 21i-TB/18i-TB", predicate = "limit", object = "4 digits (N4)", page = 21 },
+]
+check = { kind = "word_range", word = "N", min = 0, max = 9999, integer = true }
+impact = "will_fail"
+why = "Block numbers on this control are whole numbers of at most four digits. A longer or broken number is not accepted."
+suggest = [
+  { fix = "Renumber the blocks from 0 to 9999, or leave the N words out.", trade_off = "Jumps, searches and cycle P and Q words that name a block number must be changed too." },
+]
+clean = "N10 G00 X0.\n"
+fault = "N10000 G00 X0.\n"
+
+[[rule]]
+id = "MIYANO-FANUC-LATHE-16"
+predicate = "claims"
+page = 302
+claims = [
+  { subject = "M", qualifier = "BND-51SY2, Fanuc 0i-TD", predicate = "limit", object = "3-digit number (format M3)", page = 302 },
+  { subject = "M", qualifier = "LX-06/08, BND-51S2/51C2/51SY, Fanuc 21i-TB/18i-TB", predicate = "limit", object = "3 digits (M3)", page = 22 },
+]
+check = { kind = "word_range", word = "M", min = 0, max = 999, integer = true }
+impact = "will_fail"
+why = "An M code on this control is a whole number of at most three digits. A longer number, or one with a decimal point, is not an M code the control knows."
+suggest = [
+  { fix = "Use the M code of this machine for the function, with at most three digits.", trade_off = "The machine's own list of M codes must be checked.", sure = false },
+]
+clean = "M30\n"
+fault = "M1000\n"
+
+[[rule]]
+id = "MIYANO-FANUC-LATHE-17"
+predicate = "claims"
+page = 302
+claims = [
+  { subject = "T", qualifier = "BND-51SY2, Fanuc 0i-TD", predicate = "limit", object = "4-digit number (format T4)", page = 302 },
+  { subject = "T", qualifier = "LX-06/08, BND-51S2/51C2/51SY, Fanuc 21i-TB/18i-TB", predicate = "limit", object = "4 digits (T4)", page = 22 },
+]
+check = { kind = "word_range", word = "T", min = 0, max = 9999, integer = true }
+impact = "will_fail"
+why = "A tool call on this control is four digits, the tool and its offset number (T0101). A longer number or one with a decimal point does not name a tool and offset the control knows."
+suggest = [
+  { fix = "Write the tool call as four digits: two for the tool, two for the offset (T0101).", trade_off = "None." },
+]
+clean = "T0101\n"
+fault = "T12345\n"
+
+[[rule]]
+id = "MIYANO-FANUC-LATHE-18"
+predicate = "claims"
+page = 16
+claims = [
+  { subject = "P", qualifier = "LX-06/08, BND-51S2/51C2/51SY, Fanuc 21i-TB/18i-TB", predicate = "needs_decimal_point", object = "forbidden", page = 16 },
+  { subject = "P", qualifier = "LX-06/08, BND-51S2/51C2/51SY, Fanuc 21i-TB/18i-TB-dwell", predicate = "limit", object = "8 digits (P53)", page = 22 },
+  { subject = "P", qualifier = "BND-51SY2, Fanuc 0i-TD-dwell", predicate = "limit", object = "8-digit number (format P53)", page = 302 },
+]
+check = { kind = "word_range", word = "P", min = 0, max = 99999999, integer = true }
+impact = "will_fail"
+why = "P takes no decimal point on this control. A dwell is written in milliseconds as a whole number (G04 P2500 for 2.5 seconds); P2.5 is refused or read as a much shorter time."
+suggest = [
+  { fix = "Write P as a whole number; for a dwell in seconds use U or X with a decimal point (G04 U2.5).", trade_off = "None." },
+]
+clean = "G04 P2500\n"
+fault = "G04 P2.5\n"

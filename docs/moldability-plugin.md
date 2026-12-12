@@ -155,3 +155,13 @@ Under steps 2 and 3 of `## Install`:
 
 The pictures reach the plugin's repository with the next `publish.py --plugin moldability` run. That
 run needs a version newer than the published one.
+
+Check list for the desk session (tick each in the pull request that adds the pictures):
+
+- [ ] Plugin installed from the `v0.1.0` release, not from a local build.
+- [ ] Seven PNGs, the names of the table, each at most 1600 pixels wide.
+- [ ] Looked at each picture at full size: no account name, private file, folder path or host name.
+- [ ] The README text above added; `python3 -I -m unittest discover -s release/solidcraft-machinability -p 'test_*.py'`
+      and `cargo test -p plugin-release` pass.
+- [ ] After the merge: the next `publish.py --plugin moldability` run, and the pictures show on the
+      plugin repository's page.
