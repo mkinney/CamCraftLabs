@@ -10,6 +10,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -88,6 +89,31 @@ class IndexTests(unittest.TestCase):
             ]
         }
         self.assertEqual([e["search"] for e in bs.compute_entries(readme, registry, data([]))], ["a", "bee tool"])
+
+    def test_search_finds_the_tracked_issues_of_every_web_tool(self):
+        # A reopened tracked issue must be in the result of "Work remains: open issues".
+        import tomllib
+
+        titles = {
+            20: "Bring your own library: import and export of references and formula facts",
+            27: "nc-lint web: a browser linter (WebAssembly) for craftydevs.org",
+            33: "machinability: rate how easy a part is to mill (SolidCraft file, STEP), as an MCP server and a web page",
+            39: "support-tiers: a machine and post support rating (Native to Borked), prototype of NeoTech/Camcraft#5157",
+            88: "Evaluation site: deploy each Labs tool to craftydevs.org/camcraft/labs/<tool>",
+            97: "machinability: SolidCraft input, browser page, last checks and page citations",
+        }
+        reg = tomllib.loads((HERE / "tools.toml").read_text(encoding="utf-8"))
+        for t in (t for t in reg["tool"] if t.get("web")):
+            terms = t.get("search", t["row"])
+            terms = [terms] if isinstance(terms, str) else terms
+            for n in t["issues"]:
+                self.assertTrue(any(w.lower() in titles[n].lower() for w in terms), f"{t['id']}: #{n} not found")
+
+    def test_a_search_list_is_one_link_with_the_title_qualifier_at_each_term(self):
+        q = parse_qs(urlsplit(bs.open_issues_url("owner/labs", ["a b", "c"])).query)["q"]
+        self.assertEqual(q, ['is:issue is:open (in:title "a b" OR in:title "c")'])
+        q = parse_qs(urlsplit(bs.open_issues_url("owner/labs", "a b")).query)["q"]
+        self.assertEqual(q, ['is:issue is:open in:title "a b"'])
 
     def test_intro_sentence_moved_to_the_footer(self):
         head = self.html[: self.html.index("<h2>")]

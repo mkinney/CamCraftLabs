@@ -113,9 +113,12 @@ GROUPS = (
 LABELS = {"works": "works", "partial": "pilot", "planned": "planned", "unknown": "unknown"}
 
 
-def open_issues_url(repo: str, term: str) -> str:
-    """A GitHub search for the open issues whose title names the tool."""
-    q = quote_plus(f'is:issue is:open in:title "{term}"')
+def open_issues_url(repo: str, terms: str | list[str]) -> str:
+    """A GitHub search for the open issues whose title holds the term, or one of several terms."""
+    terms = [terms] if isinstance(terms, str) else terms
+    # The qualifier stands at each term: `in:title ("a" OR "b")` also matches issue bodies.
+    title = " OR ".join(f'in:title "{t}"' for t in terms)
+    q = quote_plus(f"is:issue is:open {title if len(terms) == 1 else f'({title})'}")
     return f"https://github.com/{escape(repo)}/issues?q={q}"
 
 

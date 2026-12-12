@@ -7,6 +7,7 @@
 # `issues`  the issues that track the tool. Status is computed from them (docs/decisions/88-evaluation-site.md).
 # `search`  optional: the words that the titles of the tool's issues use. When work remains, the index links
 #           one GitHub search for open issues with these words in the title (CamCraftLabs#457). Default: `row`.
+#           A list finds the titles that hold any one of its entries.
 # The one-line description comes from the README row, so it stays true. A README row with no entry here
 # shows as a warning in the build log and is not listed.
 
@@ -97,6 +98,7 @@ id = "formulas-web"
 row = "formulas-web"
 group = "facts"
 web = true
+search = ["formulas-web", "bring your own library", "evaluation site"]
 issues = [20, 88]
 
 [[tool]]
