@@ -95,11 +95,43 @@ class Listener(unittest.TestCase):
     def test_each_listener_part_has_its_script(self):
         self.assertTrue(lis.LISTENER_PARTS)
         for name in lis.LISTENER_PARTS:
-            with open(os.path.join(lis.PARTS_DIR, f"{name}.json"), encoding="utf-8") as f:
-                script = json.load(f)
-            boxes = [c for c in script["commands"] if c["params"].get("operation") == "new_body"]
-            self.assertEqual(len(boxes), 8, name)
-            self.assertEqual(len({c["params"]["body_name"] for c in boxes}), 8, name)
+            bodies = lis.script_bodies(name)
+            self.assertEqual(len(bodies), 8, name)
+            self.assertEqual(len(set(bodies)), 8, name)
+
+    def test_the_fingerprint_lists_its_bodies(self):
+        self.assertEqual(lis.fingerprint_bodies('"Cube1":1,2,-,;"a;\\"b":3,;null:;'),
+                         ["Cube1", 'a;"b', None])
+        self.assertEqual(lis.fingerprint_bodies(""), [])
+        for bad in ['"Cube1":1,2', 'x"Cube1":1,;', '"Cube1":1,;junk', '"Cube1":1.5,;']:
+            self.assertIsNone(lis.fingerprint_bodies(bad), bad)
+
+    def test_a_listener_part_rated_as_fewer_bodies_fails(self):
+        names = lis.script_bodies("eight_bodies")
+        self.assertEqual(names, [f"Cube{i}" for i in range(1, 9)])
+
+        def data(bodies):
+            fp = "".join(f'"{b}":80000000000,24000000,0,0,0,200000,200000,200000,;' for b in bodies)
+            return {"listener": {"current": {"fingerprint": fp}}}
+        self.assertIsNone(lis.body_problem("eight_bodies", data(reversed(names))))
+        for wrong in [names[:1], names[:7], names + ["Cube9"], ["Body1"] * 8]:
+            self.assertIn("the script makes", lis.body_problem("eight_bodies", data(wrong)), wrong)
+        self.assertTrue(lis.body_problem("eight_bodies", {"listener": {"current": {}}}))
+        self.assertTrue(lis.body_problem("eight_bodies", {}))
+
+    def test_the_listener_run_reports_its_fuel_within_the_capped_budget(self):
+        reply = {"result": {"rated": True, "stale": False},
+                 "usage": {"fuel_consumed": 312345, "fuel_limit": 500000, "host_calls": 2}}
+        self.assertEqual(lis.usage_problem(reply, 500000), ("used 312,345 of 500,000 fuel", None))
+        line, why = lis.usage_problem(dict(reply, usage={"fuel_consumed": 1, "fuel_limit": 100_000_000_000}), 500000)
+        self.assertEqual(line, "used 1 of 100,000,000,000 fuel")
+        self.assertIn("not the capped copy's 500000", why)
+        line, why = lis.usage_problem(dict(reply, usage={"fuel_consumed": 500001, "fuel_limit": 500000}), 500000)
+        self.assertIn("over 500000", why)
+        for bad in [{"result": {}}, {"usage": {}}, {"usage": {"fuel_consumed": "1"}}, None, []]:
+            line, why = lis.usage_problem(bad, 500000)
+            self.assertIsNone(line, bad)
+            self.assertIn("no fuel usage", why, bad)
 
     def test_the_reply_must_say_the_rating_is_current(self):
         self.assertEqual(ci.contains({"rated": True, "stale": False}, lis.EXPECT), [])
