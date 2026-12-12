@@ -4,6 +4,8 @@
 # `group`   the index group: check (check posted G-code), facts (control facts), review (review and project tools).
 # `web`     true when the tool has a browser build and a page on the site. Only these tools are listed on the
 #           index (owner scope change, CamCraftLabs#88: no pages for command-line tools).
+# `label`   the link text of a web tool in the shared top bar of every page (CamCraftLabs#427);
+#           `row` when it is not given. The bar lists every web tool, in this order.
 # `issues`  the issues that track the tool. Status is computed from them (docs/decisions/88-evaluation-site.md).
 # The one-line description comes from the README row, so it stays true. A README row with no entry here
 # shows as a warning in the build log and is not listed.
@@ -17,6 +19,7 @@ issues = [7, 9]
 [[tool]]
 id = "nclint-web"
 row = "nclint-web"
+label = "nc-lint"
 group = "check"
 web = true
 issues = [27]
@@ -92,6 +95,7 @@ issues = [20]
 [[tool]]
 id = "formulas-web"
 row = "formulas-web"
+label = "formulas"
 group = "facts"
 web = true
 issues = [20, 88]
@@ -115,6 +119,7 @@ issues = [31]
 [[tool]]
 id = "support"
 row = "support-tiers"
+label = "support"
 group = "review"
 web = true
 issues = [39]
