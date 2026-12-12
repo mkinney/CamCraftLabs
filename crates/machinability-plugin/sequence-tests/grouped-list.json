@@ -1,9 +1,9 @@
 {
-  "description": "CamCraftLabs#309: the panel's grouped list on the slot plate. Rate (two rules, five rows), click the corners' group (the fix area says what Fix chosen rounds), click the thin-wall rule (only that rule; its suggested changes, no fix), Fix chosen on it (nothing changed, the reason in the panel), Show all, click the sharp-corner rule and Fix chosen (all 72 corners, one fillet step), the rating stays current, and the log has the three runs.",
+  "description": "CamCraftLabs#309: the panel's grouped list on the slot plate. Rate (two rules, eight rows), click the corners' group (the fix area says what Fix chosen rounds), click the thin-wall rule (only that rule; its suggested changes, no fix), Fix chosen on it (nothing changed, the reason in the panel), Show all, click the sharp-corner rule and Fix chosen (all 72 corners, one fillet step), the rating stays current, and the log has the three runs.",
   "design": "slot_plate.sc",
   "steps": [
     {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1},
-     "expect": {"list": {"rule_rows": 2, "first_rule": "MACH-SHARP-CORNER", "rows": 5}}},
+     "expect": {"list": {"rule_rows": 2, "first_rule": "MACH-SHARP-CORNER", "rows": 8}}},
     {"entry": "show", "params": {"panel": "machinability", "event": "select", "row": {"$row": {"step": 1, "rule": "MACH-SHARP-CORNER", "kind": "group"}}},
      "expect": {"only": null, "fix_area": ["Fix chosen rounds all 72 corners like this with R1.3. Undo goes back."],
                 "status": "Selected and framed the row's faces. Hidden behind others? Set SolidCraft's Visual Style to Wireframe."}},

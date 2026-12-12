@@ -10,8 +10,9 @@ import { join } from "node:path";
 // gives (CamCraftLabs#429): the policy allows https for that one request, so this scan holds the rest.
 // dir: the build folder (the machinability or the moldability page, CamCraftLabs#428; both take a
 // link). links: false for a page that takes no link: its policy allows its own files only, and it
-// ships no link.js.
-export async function checkNoRequests(dir, { links = true } = {}) {
+// ships no link.js. designs: false for a page that reads no SolidCraft designs (moldability,
+// CamCraftLabs#430): it ships no design-file.js and no design reader.
+export async function checkNoRequests(dir, { links = true, designs = true } = {}) {
   const html = await readFile(join(dir, "index.html"), "utf8");
   // The real policy is the content of the CSP meta tag (not a comment), and it is exactly this.
   const stripped = html.replace(/<!--[\s\S]*?-->/g, "");
@@ -31,9 +32,13 @@ export async function checkNoRequests(dir, { links = true } = {}) {
   // Every script of the build folder, so a new one cannot be left out (page-scan.test.mjs).
   const scripts = (await readdir(dir)).filter((f) => /\.m?js$/.test(f)).sort();
   assert.ok(scripts.includes("app.js"), "app.js is in the build");
-  assert.equal(scripts.includes("link.js"), links, `link.js is ${links ? "" : "not "}in the build`);
+  for (const [f, ships] of [["link.js", links], ["design-file.js", designs]]) {
+    assert.equal(scripts.includes(f), ships, `${f} is ${ships ? "" : "not "}in the build`);
+  }
   for (const name of scripts) {
-    const js = await readFile(join(dir, name), "utf8");
+    let js = await readFile(join(dir, name), "utf8");
+    // The one dynamic import is the design reader of this folder, by its fixed name (CamCraftLabs#430).
+    if (name === "design-file.js") js = js.replace('import("./design-reader/design.js")', "");
     assert.doesNotMatch(
       js,
       /XMLHttpRequest|sendBeacon|WebSocket|EventSource|new Image|importScripts|import\(|innerHTML|insertAdjacentHTML|document\.write|eval\(|new Function|navigator\[|window\.open|\.assign\(|location\.(href\s*=|replace\()|location\s*=[^=]|\.src\s*=(?!\s*svgUrl\()|setAttribute\(\s*["'`](src|href)|\.href\s*=\s*["'`]?(https?:|\/\/)/,
@@ -57,6 +62,18 @@ export async function checkNoRequests(dir, { links = true } = {}) {
       assert.match(m[1], /^\s*"[A-Za-z0-9_.-]+"\s*(,\s*\{\s*cache:\s*"no-cache"\s*\}\s*)?$/, `${name}: fetch of a relative file only: ${m[0]}`);
     }
     assert.doesNotMatch(js, /https?:\/\//, `${name}: no external URL`);
+  }
+  await checkReader(join(dir, "design-reader"));
+}
+
+// The scripts of the design reader (CamCraftLabs#430): the page's policy would let them ask any https
+// site, so none may name one, or send anything. Their fetches take an address made from their own.
+// The folder is missing only in page-scan.test.mjs; test-designs.mjs fails on a build without it.
+async function checkReader(dir) {
+  const files = await readdir(dir).catch(() => []);
+  for (const name of files.filter((f) => /\.m?js$/.test(f))) {
+    const js = await readFile(join(dir, name), "utf8");
+    assert.doesNotMatch(js, /https?:\/\/|XMLHttpRequest|sendBeacon|WebSocket|EventSource|eval\(|new Function/, `design-reader/${name}: no other site`);
   }
 }
 

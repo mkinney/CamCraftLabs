@@ -208,5 +208,5 @@ test("the build has every file that the page and its scripts ask for", async () 
   }
 });
 
-test("the page makes no request except to its own files and the link that the person gives", () => checkNoRequests(dir));
+test("the page makes no request except to its own files and the link that the person gives", () => checkNoRequests(dir, { designs: false }));
 test("the page text has the clean-room, no-affiliation, advice and privacy notices", () => checkNotices(dir));

@@ -3,7 +3,7 @@
 // Node 20 or later, no packages. Usage: node --test crates/machinability-web/web/page-scan.test.mjs
 
 import assert from "node:assert/strict";
-import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -39,9 +39,18 @@ test("a request to another site in any shipped script fails the scan", async () 
   }
 });
 
+test("the scripts of the design reader are scanned too (CamCraftLabs#430)", async () => {
+  const reader = (js) => async (dir) => {
+    await mkdir(join(dir, "design-reader"));
+    await writeFile(join(dir, "design-reader", "engine.js"), js);
+  };
+  await scan(reader("fetch(new URL(name, import.meta.url));\n"));
+  await assert.rejects(scan(reader('fetch("https://example.com/");\n')), /design-reader\/engine\.js/);
+});
+
 // The moldability page (CamCraftLabs#428) ships this page's shared scripts, link.js among them
-// (CamCraftLabs#429), and the same policy.
-test("the moldability page passes with link.js and the link policy, and not without them", async () => {
+// (CamCraftLabs#429), and the same policy; it reads no designs yet (CamCraftLabs#430).
+test("the moldability page passes with link.js and the link policy, not without them, and not with design-file.js", async () => {
   const mold = join(web, "../../moldability-web");
   const sh = await readFile(join(mold, "build.sh"), "utf8");
   const own = [...sh.matchAll(/"\$here"\/web\/(\S+)/g)].map((m) => m[1]);
@@ -51,10 +60,13 @@ test("the moldability page passes with link.js and the link policy, and not with
   try {
     for (const f of own) await cp(join(mold, "web", f), join(dir, f));
     for (const f of shared) await cp(join(web, f), join(dir, f));
-    await checkNoRequests(dir);
-    await assert.rejects(checkNoRequests(dir, { links: false }), { name: "AssertionError" });
+    await checkNoRequests(dir, { designs: false });
+    await cp(join(web, "design-file.js"), join(dir, "design-file.js"));
+    await assert.rejects(checkNoRequests(dir, { designs: false }), /design-file\.js is not in the build/);
+    await rm(join(dir, "design-file.js"));
+    await assert.rejects(checkNoRequests(dir, { links: false, designs: false }), { name: "AssertionError" });
     await rm(join(dir, "link.js"));
-    await assert.rejects(checkNoRequests(dir), /link\.js is in the build/);
+    await assert.rejects(checkNoRequests(dir, { designs: false }), /link\.js is in the build/);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

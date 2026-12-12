@@ -1,6 +1,7 @@
 // Tests of the top of index.html (CamCraftLabs#330): the short lead, examples line and privacy box,
-// the drop box title and its one-sentence hint with the rest behind "More", "STEP" at most twice
-// above the settings, and a file input that takes only what the page reads. Original code; Node 20
+// the drop box title and its short hint with the rest behind "More", "STEP" at most twice above the
+// settings, and a file input that takes only what the page reads: STEP files and SolidCraft designs,
+// with the plugin as a tip (CamCraftLabs#430). Original code; Node 20
 // or later, no packages. The text in light and dark and the layout are checked in headless Chrome
 // (theme-test.mjs, smoke-intro.mjs).
 // Usage: node --test crates/machinability-web/web/intro.test.mjs
@@ -8,7 +9,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { pluginPointer } from "./files.js";
+import { ACCEPT } from "./files.js";
 
 const html = readFileSync(new URL("./index.html", import.meta.url), "utf8").replace(/<!--[\s\S]*?-->/g, "");
 // The visible text of some HTML: no tags, entities of this page decoded, spaces collapsed.
@@ -36,7 +37,7 @@ test('the page says "STEP" at most twice above the settings', () => {
 test("the lead, the examples line and the privacy box are the short ones", () => {
   assert.equal(
     inner(/<p class="lead">([\s\S]*?)<\/p>/),
-    "Drop a STEP file of a part to see how easy it is to make on a mill: a score, each problem with its reason and fixes, and the problem faces marked in 3D.",
+    "Drop a STEP file or a SolidCraft design of a part to see how easy it is to make on a mill: a score, each problem with its reason and fixes, and the problem faces marked in 3D.",
   );
   // The page rates 4-axis and 3+2 too, so "a mill", not "a 3-axis mill".
   assert.doesNotMatch(inner(/<p class="lead">([\s\S]*?)<\/p>/), /3-axis/);
@@ -49,12 +50,17 @@ test("the lead, the examples line and the privacy box are the short ones", () =>
   assert.doesNotMatch(top, /WebAssembly/);
 });
 
-test("the drop box has the short title and a one-sentence hint; the rest is behind More", () => {
+test("the drop box has the short title, and a hint with the plugin as a tip; the rest is behind More", () => {
   assert.equal(inner(/<label for="file">([\s\S]*?)<\/label>/), "Drop a file anywhere on this page, or choose one");
   const hint = inner(/<p id="drop-hint"[^>]*>([\s\S]*?)<\/p>/);
-  // "STEP files only." and the same sentence that a dropped design gets (files.js).
-  assert.equal(hint, `STEP files only. ${pluginPointer(".sc")}`);
-  assert.match(html, /<p id="drop-hint"[^>]*>[^<]*<a href="https:\/\/github\.com\/mkinney\/CamCraftLabs\/blob\/main\/docs\/machinability-plugin\.md" rel="noopener noreferrer">SolidCraft plugin<\/a>/);
+  // text() drops the space before a dot, so ", .stp" reads ",.stp" here.
+  assert.equal(
+    hint,
+    "STEP files (.step,.stp) and SolidCraft designs (.sc,.solidcraft). Tip: in SolidCraft, the plugin keeps the parameters and can apply fixes as real features.",
+  );
+  // A tip, not a refusal (CamCraftLabs#430).
+  assert.doesNotMatch(hint, /only|cannot|not read/i);
+  assert.match(html, /<p id="drop-hint"[^>]*>[^<]*<a href="https:\/\/github\.com\/mkinney\/CamCraftLabs\/blob\/main\/docs\/machinability-plugin\.md" rel="noopener noreferrer">plugin<\/a>/);
   // "More" is a closed <details> in the drop box, after the hint, with the rest of the old note.
   const more = html.match(/<details id="sc-more"( open)?[^>]*><summary>More<\/summary>([\s\S]*?)<\/details>/);
   assert.ok(more, "a More box");
@@ -71,15 +77,17 @@ test("the drop box has the short title and a one-sentence hint; the rest is behi
 test("the file chooser takes only what the page reads", () => {
   const input = html.match(/<input id="file"[^>]*>/);
   assert.ok(input, "the file input");
-  assert.match(input[0], /\saccept="\.step,\.stp"/);
-  assert.doesNotMatch(input[0], /\.sc|solidcraft/i);
+  assert.equal(input[0].match(/\saccept="([^"]*)"/)?.[1], ACCEPT);
+  assert.equal(ACCEPT, ".step,.stp,.sc,.solidcraft");
 });
 
-test("the page loads no design reader", () => {
-  const app = readFileSync(new URL("./app.js", import.meta.url), "utf8");
-  assert.doesNotMatch(app, /design\.js|machinability_sc|loadDesignReader/);
-  assert.match(app, /import \{ notChecked \} from "\.\/files\.js";/);
-  const build = readFileSync(new URL("../build.sh", import.meta.url), "utf8");
-  assert.doesNotMatch(build.replace(/^#.*$/gm, ""), /machinability-sc|machinability_sc|bindgen|design\.js/);
-  assert.match(build, /"\$here"\/web\/files\.js/);
+// CamCraftLabs#430: a STEP user downloads nothing of the design reader. Only a dynamic import in
+// design-file.js names it, in the function that a design calls; no page or script links it.
+test("the design reader is loaded by a dropped design only", () => {
+  const read = (name) => readFileSync(new URL(name, import.meta.url), "utf8");
+  assert.doesNotMatch(html, /design-reader/);
+  assert.doesNotMatch(read("./app.js"), /design-reader/);
+  const code = read("./design-file.js").replace(/^\/\/.*$/gm, "");
+  assert.deepEqual([...code.matchAll(/design-reader[^"]*/g)].map((m) => m[0]), ["design-reader/design.js"]);
+  assert.match(code, /export async function designToStep\([^)]*\) \{\n  shared \?\?= import\("\.\/design-reader\/design\.js"\)/);
 });

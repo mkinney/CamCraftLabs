@@ -189,6 +189,30 @@ class VersionTests(unittest.TestCase):
         self.assertEqual(vs.Versions(self.out).problems(), [])
         self.assertIn(f'new URL("data.json?v={h(b"{}")}", import.meta.url)', (lib / "load.js").read_text())
 
+    def test_the_shared_design_reader_gets_versions_down_to_its_parts(self):
+        # CamCraftLabs#430: a page of another folder imports the one reader; a new part of the engine
+        # must change every address up to the page, and the worker's.
+        d = self.out / "machinability" / "design-reader"
+        d.mkdir(parents=True)
+
+        def run(part: bytes) -> tuple[str, str]:
+            (d / "engine.0.bin").write_bytes(part)
+            (d / "parts.js").write_text('export const PARTS = [\n  new URL("./engine.0.bin", import.meta.url),\n];\n')
+            (d / "design-worker.js").write_text('import { PARTS } from "./parts.js";\n')
+            (d / "design.js").write_text('new Worker(new URL("./design-worker.js", import.meta.url), { type: "module" });\n')
+            (self.t / "b.js").write_text('export const b = () => import("../machinability/design-reader/design.js");\n')
+            (self.t / "a.js").write_text('import { b } from "./b.js";\nexport const a = b;\n')
+            (self.t / "app.js").write_text(APP)
+            (self.t / "index.html").write_text(PAGE)
+            self.apply()
+            self.assertEqual(vs.Versions(self.out).problems(), [])
+            self.assertIn(f'"./engine.0.bin?v={h(part)}"', (d / "parts.js").read_text())
+            return (d / "design.js").read_text(), (self.t / "index.html").read_text()
+
+        old, new = run(b"1"), run(b"2")
+        self.assertNotEqual(old[0], new[0], "the worker's address")
+        self.assertNotEqual(old[1], new[1], "the page's app.js address")
+
     def test_loaders_follow_imports_from_each_page(self):
         lo = vs.Versions(self.out).loaders()
         for name in ("app.js", "a.js", "b.js", "glue.js", "theme.js"):
