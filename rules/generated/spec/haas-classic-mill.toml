@@ -1,0 +1,245 @@
+# Spec for the generated rule file rules/generated/haas-classic-mill.toml (CamCraftLabs#439).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "haas-classic-mill"
+title = "Haas mill, classic control (generated from ncfacts)"
+
+[docs]
+"Haas Mill Operator's Manual 96-8000" = "Haas-96-8000"
+"Haas Mill Programming Workbook" = "Haas-Mill-ProgrammingWorkbook"
+"Haas Intuitive Programming System Walk-Through for Mills ES-0610" = "Haas-ES-0610"
+"Haas VF-Series Operator's Manual 96-8000, chapter 3 G Codes (Preparatory Functions)" = "Haas-96-8000-ch3"
+
+# The claim says a whole value without a decimal point is read in the smallest
+# unit (0.0001 in or 0.001 mm): X10 moves 0.001 in. The rule flags such a value.
+[[rule]]
+id = "HAAS-CLASSIC-MILL-01"
+predicate = "claims"
+page = 36
+claims = [
+  { subject = "X", predicate = "needs_decimal_point", object = "no; integer unit is 0.0001 in or 0.001 mm", page = 36 },
+  { subject = "Y", predicate = "needs_decimal_point", object = "no; integer unit is 0.0001 in or 0.001 mm", page = 36 },
+  { subject = "Z", predicate = "needs_decimal_point", object = "no; integer unit is 0.0001 in or 0.001 mm", page = 36 },
+]
+check = { kind = "decimal_point", words = ["X", "Y", "Z"] }
+impact = "will_fail"
+why = "The control reads a whole number without a decimal point in the smallest unit, so X10 moves 0.0010 in (or 0.010 mm) instead of 10. The move is wrong by a factor of 1000 or 10000 and the part is scrapped."
+suggest = [
+  { fix = "Write a decimal point after every whole X, Y or Z value (X10.).", trade_off = "Longer program text; no cost on the machine." },
+]
+clean = "G20 G90\nG01 X10. Y5.5 Z-1. F10.\n"
+fault = "G20 G90\nG01 X10 Y5.5 F10.\n"
+
+[[rule]]
+id = "HAAS-CLASSIC-MILL-02"
+predicate = "claims"
+page = 18
+claims = [
+  { subject = "M-code", predicate = "same_block", object = "only one M-code allowed per block", page = 18 },
+  { subject = "M-code", predicate = "same_block", object = "only one M-code per block", page = 4 },
+]
+check = { kind = "max_per_block", letter = "M", max = 1 }
+impact = "will_fail"
+why = "The control takes one M code in a block. A second one is rejected or ignored, so a coolant or spindle command may not happen."
+suggest = [
+  { fix = "Move the extra M code to its own block.", trade_off = "One more block; the commands run one after the other, not together." },
+]
+clean = "M08\nG01 X1. F10.\nM03\n"
+fault = "M08 M03\n"
+
+# G52 is left out: it is group 12 in YASNAC mode and group 00 otherwise. G61 and
+# G64 are group 13 in the workbook and group 15 in the operator's manual; the
+# pair is the same in both, so group 13 is used.
+[[rule]]
+id = "HAAS-CLASSIC-MILL-03"
+predicate = "in_modal_group"
+groups = ["01", "02", "03", "05", "06", "07", "08", "09", "10", "11", "12", "13", "16"]
+exclude = ["G52"]
+page = 22
+impact = "will_fail"
+why = "Two G codes of one modal group in a block contradict each other (for example G90 and G91). The control alarms or keeps only one, so the program may run in the wrong mode."
+suggest = [
+  { fix = "Keep only the G code you mean in this block.", trade_off = "The other mode must be set in another block if you need it." },
+]
+clean = "G90 G20\nG00 X1. Y1.\nG91 G01 X1. F10.\n"
+fault = "G90 G91 G20\nG00 X1.\n"
+
+[[rule]]
+id = "HAAS-CLASSIC-MILL-04"
+predicate = "requires_word"
+subjects = ["G41", "G42"]
+page = 68
+impact = "will_fail"
+why = "Cutter compensation G41/G42 needs a D word to pick the diameter offset. Without it the control alarms, or compensates with the wrong value, and the wall is cut too thick or too thin."
+suggest = [
+  { fix = "Add D with the offset number of the cutter in use.", trade_off = "The offset must hold the real diameter or radius.", sure = false },
+]
+clean = "G41 D1 G01 X1. F10.\n"
+fault = "G41 G01 X1. F10.\n"
+
+[[rule]]
+id = "HAAS-CLASSIC-MILL-05"
+predicate = "requires_word"
+subjects = ["G43", "G44"]
+page = 55
+nonzero = true
+impact = "unsafe"
+why = "Tool length compensation G43 with H0 (or without H) uses no length offset. The tool tip is then at the wrong height, which can crash the tool into the part or the table."
+suggest = [
+  { fix = "Set H to the offset number of the tool that is loaded.", trade_off = "The offset must have been measured; a wrong number is as bad as none.", sure = false },
+  { fix = "Use G49 if the program should run without length compensation.", trade_off = "Only right when the Z values are already for the spindle gauge line.", sure = false },
+]
+clean = "G43 H1 Z1.\n"
+fault = "G43 H0 Z1.\n"
+
+[[rule]]
+id = "HAAS-CLASSIC-MILL-06"
+predicate = "claims"
+page = 43
+claims = [
+  { subject = "G02", predicate = "conflicts_with", object = "R combined with I, J, or K", page = 43 },
+  { subject = "G03", predicate = "conflicts_with", object = "R combined with I, J, or K", page = 46 },
+]
+check = { kind = "words_together", triggers = ["G02", "G03"], when = "motion", first = ["R"], second = ["I", "J", "K"] }
+impact = "will_fail"
+why = "An arc is described either by its centre (I/J/K) or by its radius R. With both, the control alarms or picks one, and the arc may be a different one than you meant."
+suggest = [
+  { fix = "Keep I/J/K and remove R.", trade_off = "I/J/K are exact for any arc, including a full circle; the numbers are harder to read." },
+  { fix = "Keep R and remove I/J/K.", trade_off = "Easier to read; not valid for a full circle, and the sign of R picks the short or the long arc." },
+]
+clean = "G90\nG01 X1. Y0. F10.\nG02 X0. Y1. R1.\n"
+fault = "G90\nG01 X1. Y0. F10.\nG02 X0. Y1. R1. I1. J1.\n"
+
+[[rule]]
+id = "HAAS-CLASSIC-MILL-07"
+predicate = "claims"
+page = 41
+claims = [
+  { subject = "G02", predicate = "conflicts_with", object = "R word for full 360-degree arc", page = 41 },
+  { subject = "G03", predicate = "conflicts_with", object = "R word for full 360-degree arc", page = 41 },
+]
+check = { kind = "full_circle_r" }
+impact = "will_fail"
+why = "A radius R does not say where the centre is when the end point is the start point, so a full circle cannot be described with R. The control alarms or draws no arc."
+suggest = [
+  { fix = "Describe the circle with I/J (centre offset from the start point) and remove R.", trade_off = "You must work out the centre offset." },
+  { fix = "Split the circle in two half arcs with R.", trade_off = "Two blocks; a small seam at the split point." },
+]
+clean = "G90\nG01 X1. Y0. F10.\nG02 X0. Y1. R1.\n"
+fault = "G90\nG01 X1. Y0. F10.\nG02 X1. Y0. R1.\n"
+
+[[rule]]
+id = "HAAS-CLASSIC-MILL-08"
+predicate = "claims"
+page = 144
+claims = [
+  { subject = "canned-cycles", predicate = "requires_word", object = "Z", page = 144 },
+  { subject = "G73", predicate = "in_modal_group", object = "09", page = 145 },
+  { subject = "G74", predicate = "in_modal_group", object = "09", page = 146 },
+  { subject = "G76", predicate = "in_modal_group", object = "09", page = 146 },
+  { subject = "G77", predicate = "in_modal_group", object = "09", page = 147 },
+  { subject = "G81", predicate = "in_modal_group", object = "09", page = 147 },
+  { subject = "G82", predicate = "in_modal_group", object = "09", page = 148 },
+  { subject = "G83", predicate = "in_modal_group", object = "09", page = 149 },
+  { subject = "G84", predicate = "in_modal_group", object = "09", page = 150 },
+  { subject = "G85", predicate = "in_modal_group", object = "09", page = 151 },
+  { subject = "G86", predicate = "in_modal_group", object = "09", page = 152 },
+  { subject = "G89", predicate = "in_modal_group", object = "09", page = 153 },
+]
+check = { kind = "requires_word", triggers = ["G73", "G74", "G76", "G77", "G81", "G82", "G83", "G84", "G85", "G86", "G89"], any_of = ["Z"] }
+impact = "will_fail"
+why = "A drilling, tapping or boring cycle needs the hole bottom (Z) in the block that starts it. Without Z the control alarms, or drills to a depth left from earlier."
+suggest = [
+  { fix = "Add the Z of the hole bottom to the cycle block.", trade_off = "The depth must clear the part and the fixture." },
+]
+clean = "G81 X1. Y1. Z-0.5 R0.1 F10.\n"
+fault = "G81 X1. Y1. R0.1 F10.\n"
+
+[[rule]]
+id = "HAAS-CLASSIC-MILL-09"
+predicate = "claims"
+page = 6
+claims = [
+  { subject = "M06", predicate = "same_block", object = "T word in same or earlier block", page = 6 },
+]
+check = { kind = "requires_word", triggers = ["M06"], any_of = ["T"], scope = "modal" }
+impact = "will_fail"
+why = "M06 changes the tool, and T says which one. With no T given the control changes to whatever it holds in its modal T, or alarms, so the wrong tool can end up in the spindle."
+no_safe_suggestion = "Only the programmer knows which tool the operation needs, so no fix can be suggested safely; add the T word of the tool."
+clean = "T1 M06\n"
+fault = "G90\nM06\n"
+
+[[rule]]
+id = "HAAS-CLASSIC-MILL-10"
+predicate = "requires_word"
+subjects = ["G04"]
+page = 56
+impact = "will_fail"
+why = "A dwell G04 takes its time from the P word. Without P the dwell has no length and the control alarms."
+suggest = [
+  { fix = "Add the dwell time as P (P1.5 is 1.5 seconds; P1500 without a point is 1500 milliseconds).", trade_off = "A longer dwell costs cycle time." },
+]
+clean = "G04 P1.5\n"
+fault = "G04\n"
+
+[[rule]]
+id = "HAAS-CLASSIC-MILL-11"
+predicate = "requires_word"
+subjects = ["M97", "M98"]
+page = 77
+impact = "will_fail"
+why = "A subprogram call M97 (local) or M98 (separate program) needs P with the block or program number to call. Without P the control does not know where to go."
+no_safe_suggestion = "Only the programmer knows which subprogram is meant, so no fix can be suggested safely; add the P word."
+clean = "M98 P1000\nM97 P100\n"
+fault = "M98\n"
+
+[[rule]]
+id = "HAAS-CLASSIC-MILL-12"
+predicate = "requires_word"
+subjects = ["G65"]
+page = 106
+impact = "will_fail"
+why = "A macro call G65 names the macro program to run with its P word. Without P the control does not know which program to call and alarms."
+no_safe_suggestion = "Only the programmer knows which macro is meant, so no fix can be suggested safely; add the P word with the macro program number."
+clean = "G65 P9010 A1. B2.\n"
+fault = "G65 A1. B2.\n"
+
+[[rule]]
+id = "HAAS-CLASSIC-MILL-13"
+predicate = "claims"
+page = 127
+claims = [
+  { subject = "G41", predicate = "conflicts_with", object = "G18", page = 127 },
+  { subject = "G41", predicate = "conflicts_with", object = "G19", page = 127 },
+  { subject = "G42", predicate = "conflicts_with", object = "G18", page = 127 },
+  { subject = "G42", predicate = "conflicts_with", object = "G19", page = 127 },
+]
+check = { kind = "forbidden_while", codes = ["G18", "G19"], state = "cutter_comp" }
+impact = "will_fail"
+why = "Cutter compensation works in the XY plane (G17) only. Selecting G18 or G19 while G41 or G42 is on is not allowed; the control alarms or offsets the path in the wrong plane."
+suggest = [
+  { fix = "Cancel compensation with G40 before changing the plane.", trade_off = "Compensation cannot be used for the cuts in the other plane." },
+]
+clean = "G41 D1 G01 X1. F10.\nG40 G01 X2.\nG18\n"
+fault = "G41 D1 G01 X1. F10.\nG18\n"
+
+[[rule]]
+id = "HAAS-CLASSIC-MILL-14"
+predicate = "claims"
+page = 75
+claims = [
+  { subject = "G40", predicate = "same_block", object = "requires X and/or Y linear move (G00 or G01)", page = 75 },
+  { subject = "G41", predicate = "same_block", object = "requires X and/or Y linear move (G00 or G01)", page = 75 },
+  { subject = "G42", predicate = "same_block", object = "requires X and/or Y linear move (G00 or G01)", page = 75 },
+  { subject = "cutter-comp", predicate = "conflicts_with", object = "G02", page = 85 },
+  { subject = "cutter-comp", predicate = "conflicts_with", object = "G03", page = 85 },
+]
+check = { kind = "forbidden_while", codes = ["G40", "G41", "G42"], state = "arc_motion" }
+impact = "will_fail"
+why = "Cutter compensation is switched on (G41/G42) and off (G40) with a straight move (G00 or G01). Doing it in an arc block is not allowed; the control alarms or the tool enters or leaves the contour in the wrong place."
+suggest = [
+  { fix = "Switch compensation on or off in a G00 or G01 block.", trade_off = "The lead-in or lead-out must be a straight line, which may need room next to the part." },
+]
+clean = "G01 X0. F10.\nG41 D1 X1.\n"
+fault = "G02 X1. Y1. I1. J0. F10.\nG41 D1 X2.\n"

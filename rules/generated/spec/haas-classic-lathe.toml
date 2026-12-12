@@ -1,0 +1,243 @@
+# Spec for the generated rule file rules/generated/haas-classic-lathe.toml (CamCraftLabs#439).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "haas-classic-lathe"
+title = "Haas lathe, classic control (generated from ncfacts)"
+
+[docs]
+"Haas Lathe Operator's Manual 96-8700" = "Haas-96-8700"
+"Haas Lathe Programming Workbook" = "Haas-Lathe-ProgrammingWorkbook"
+"Haas Intuitive Programming System Walk-Through for Lathes ES0609" = "Haas-ES0609"
+
+# Groups whose members the data puts in two groups are left out: G50/G51 (group
+# 11 and group 00), G96/G97 (group 12 and group 13), G61/G64 (group 13 and group
+# 15) and G14/G15 (group 17 and group 00). G98/G99 are taken from group 10.
+[[rule]]
+id = "HAAS-CLASSIC-LATHE-01"
+predicate = "in_modal_group"
+groups = ["01", "02", "04", "06", "07", "09", "10"]
+page = 30
+impact = "will_fail"
+why = "Two G codes of one modal group in a block contradict each other: two motion modes or turning cycles (G00 to G03, G32, G90, G92, G94), two planes, two units, two compensation sides or two drilling cycles. The control alarms or keeps only one, so the block may run in a mode you did not mean."
+suggest = [
+  { fix = "Keep only the G code you mean in this block.", trade_off = "The other mode must be set in another block if you need it." },
+]
+clean = "G00 X1. Z0.1\nG01 Z-1. F0.01\n"
+fault = "G00 G01 X1. Z-1. F0.01\n"
+
+[[rule]]
+id = "HAAS-CLASSIC-LATHE-02"
+predicate = "claims"
+page = 180
+claims = [
+  { subject = "G02", predicate = "conflicts_with", object = "R combined with I or K", page = 180 },
+]
+check = { kind = "words_together", triggers = ["G02"], when = "motion", first = ["R"], second = ["I", "K"] }
+impact = "will_fail"
+why = "An arc is given by its radius R or by its centre I/K, not both. With both in one block the control alarms or picks one, and the arc may be a different one than you meant."
+suggest = [
+  { fix = "Keep I/K and remove R.", trade_off = "I/K are exact for any arc; the numbers are harder to read." },
+  { fix = "Keep R and remove I/K.", trade_off = "Easier to read; the sign of R picks the short or the long arc." },
+]
+clean = "G01 X1. Z0. F0.01\nG02 X2. Z-0.5 R0.5\n"
+fault = "G01 X1. Z0. F0.01\nG02 X2. Z-0.5 R0.5 I0.5 K0.\n"
+
+[[rule]]
+id = "HAAS-CLASSIC-LATHE-03"
+predicate = "requires_word"
+subjects = ["G04"]
+page = 54
+impact = "will_fail"
+why = "A dwell G04 takes its time from the P word. Without P the dwell has no length and the control alarms."
+suggest = [
+  { fix = "Add the dwell time as P (P1.5 is 1.5 seconds; P1500 without a point is 1500 milliseconds).", trade_off = "A longer dwell costs cycle time." },
+]
+clean = "G04 P1.5\n"
+fault = "G04\n"
+
+[[rule]]
+id = "HAAS-CLASSIC-LATHE-04"
+predicate = "requires_word"
+subjects = ["G70", "G71", "G72", "G73"]
+words = ["P"]
+page = 91
+impact = "will_fail"
+why = "The finishing and roughing cycles G70 to G73 read the contour from the blocks between P and Q. P names the first block of the contour; without it the control has no contour to cut and alarms."
+no_safe_suggestion = "Only the programmer knows where the contour starts, so no fix can be suggested safely; add the P word with the first block number of the contour."
+clean = "G71 P10 Q20 U0.01 W0.005 D0.1 F0.01\n"
+fault = "G71 Q20 U0.01 W0.005 D0.1 F0.01\n"
+
+[[rule]]
+id = "HAAS-CLASSIC-LATHE-05"
+predicate = "requires_word"
+subjects = ["G70", "G71", "G72", "G73"]
+words = ["Q"]
+page = 91
+impact = "will_fail"
+why = "The finishing and roughing cycles G70 to G73 read the contour from the blocks between P and Q. Q names the last block of the contour; without it the control does not know where the contour ends and alarms."
+no_safe_suggestion = "Only the programmer knows where the contour ends, so no fix can be suggested safely; add the Q word with the last block number of the contour."
+clean = "G70 P10 Q20\n"
+fault = "G70 P10\n"
+
+[[rule]]
+id = "HAAS-CLASSIC-LATHE-06"
+predicate = "requires_word"
+subjects = ["G81", "G82", "G83", "G84", "G85", "G86", "G87", "G88", "G89"]
+words = ["R"]
+page = 216
+impact = "will_fail"
+why = "A drilling, tapping or boring cycle needs the R plane, where the feed starts, in the block that starts it. Without R the control alarms or starts the feed at a height left from earlier."
+suggest = [
+  { fix = "Add the R plane to the cycle block, a small distance off the face.", trade_off = "A larger R is safer but costs cutting time in the air." },
+]
+clean = "G81 Z-0.5 R0.1 F0.005\n"
+fault = "G81 Z-0.5 F0.005\n"
+
+[[rule]]
+id = "HAAS-CLASSIC-LATHE-07"
+predicate = "claims"
+page = 69
+claims = [
+  { subject = "G40", predicate = "conflicts_with", object = "G02 or G03 in cancel block", page = 69 },
+  { subject = "G41", predicate = "conflicts_with", object = "G02 or G03 in activation block", page = 69 },
+  { subject = "G42", predicate = "conflicts_with", object = "G02 or G03 in activation block", page = 69 },
+]
+check = { kind = "forbidden_while", codes = ["G40", "G41", "G42"], state = "arc_motion" }
+impact = "will_fail"
+why = "Tool nose compensation is switched on (G41/G42) and off (G40) with a straight move. Doing it in an arc block (G02 or G03) is not allowed; the control alarms or the tool enters or leaves the contour in the wrong place."
+suggest = [
+  { fix = "Switch compensation on or off in a G00 or G01 block.", trade_off = "The lead-in or lead-out must be a straight line, which may need room next to the part." },
+]
+clean = "G01 X1. F0.01\nG42 Z0.\n"
+fault = "G02 X2. Z-0.5 R0.5 F0.01\nG42 Z-1.\n"
+
+[[rule]]
+id = "HAAS-CLASSIC-LATHE-08"
+predicate = "claims"
+page = 86
+claims = [
+  { subject = "G70", predicate = "conflicts_with", object = "active G41 or G42 prior to cycle call", page = 86 },
+  { subject = "G71", predicate = "conflicts_with", object = "active G41 or G42 prior to cycle call", page = 86 },
+  { subject = "G72", predicate = "conflicts_with", object = "active G41 or G42 prior to cycle call", page = 86 },
+  { subject = "G73", predicate = "conflicts_with", object = "active G41 or G42 prior to cycle call", page = 86 },
+  { subject = "G74", predicate = "conflicts_with", object = "tool nose compensation (G41, G42)", page = 89 },
+  { subject = "G75", predicate = "conflicts_with", object = "tool nose compensation (G41, G42)", page = 89 },
+  { subject = "G76", predicate = "conflicts_with", object = "tool nose compensation (G41, G42)", page = 89 },
+  { subject = "G92", predicate = "conflicts_with", object = "tool nose compensation (G41, G42)", page = 89 },
+]
+check = { kind = "forbidden_while", codes = ["G70", "G71", "G72", "G73", "G74", "G75", "G76", "G92"], state = "cutter_comp" }
+impact = "will_fail"
+why = "The cycles G70 to G76 and the thread cycle G92 must not be called while tool nose compensation is on: the cycles apply it themselves inside the contour, and a thread is cut on the programmed line. The control alarms or the path is offset twice."
+suggest = [
+  { fix = "Cancel compensation with G40 before the cycle; program G41 or G42 inside the contour blocks if the cycle needs it.", trade_off = "Compensation must be switched on again for a contour after the cycle." },
+]
+clean = "G42 G01 X1. Z0. F0.01\nG40 G00 X2.\nG71 P10 Q20 U0.01 W0.005 D0.1 F0.01\n"
+fault = "G42 G01 X1. Z0. F0.01\nG71 P10 Q20 U0.01 W0.005 D0.1 F0.01\n"
+
+[[rule]]
+id = "HAAS-CLASSIC-LATHE-09"
+predicate = "claims"
+page = 222
+claims = [
+  { subject = "G76", predicate = "requires_word", object = "F or E", page = 209 },
+  { subject = "G90", predicate = "requires_word", object = "F or E", page = 221 },
+  { subject = "G92", predicate = "requires_word", object = "F or E", page = 222 },
+  { subject = "G94", predicate = "requires_word", object = "F or E", page = 224 },
+]
+check = { kind = "requires_word", triggers = ["G76", "G90", "G92", "G94"], any_of = ["F", "E"] }
+impact = "will_fail"
+why = "The thread cycles G76 and G92 take the lead of the thread, and the turning and facing cycles G90 and G94 their feed, from an F or E word in the block. Without one the control alarms, or a thread is cut with a lead left from an earlier block."
+suggest = [
+  { fix = "Add the lead or feed as F (or E for more digits) to the cycle block.", trade_off = "For a thread the value must be the pitch on the drawing." },
+]
+clean = "G92 X0.9 Z-1. F0.0625\n"
+fault = "G92 X0.9 Z-1.\n"
+
+[[rule]]
+id = "HAAS-CLASSIC-LATHE-10"
+predicate = "requires_word"
+subjects = ["M03", "M04"]
+page = 25
+scope = "modal"
+impact = "will_fail"
+why = "Spindle start M03 or M04 needs a speed from an S word. With no S given the spindle does not turn at a speed you chose, and the cut may start with the spindle at the wrong speed."
+suggest = [
+  { fix = "Give S with the spindle speed in this block or before it.", trade_off = "The speed must suit the tool and the material; take it from your cutting data." },
+]
+clean = "G97 S1000 M03\n"
+fault = "G97\nM03\n"
+
+[[rule]]
+id = "HAAS-CLASSIC-LATHE-11"
+predicate = "requires_word"
+subjects = ["M97", "M98"]
+page = 64
+impact = "will_fail"
+why = "A subprogram call M97 (local) or M98 (separate program) needs P with the block or program number to call. Without P the control does not know where to go."
+no_safe_suggestion = "Only the programmer knows which subprogram is meant, so no fix can be suggested safely; add the P word."
+clean = "M98 P1000\nM97 P100\n"
+fault = "M97\n"
+
+[[rule]]
+id = "HAAS-CLASSIC-LATHE-12"
+predicate = "requires_word"
+subjects = ["G65"]
+page = 160
+impact = "will_fail"
+why = "A macro call G65 names the macro program to run with its P word. Without P the control does not know which program to call and alarms."
+no_safe_suggestion = "Only the programmer knows which macro is meant, so no fix can be suggested safely; add the P word with the macro program number."
+clean = "G65 P9010 A1. B2.\n"
+fault = "G65 A1. B2.\n"
+
+[[rule]]
+id = "HAAS-CLASSIC-LATHE-13"
+predicate = "claims"
+page = 218
+claims = [
+  { subject = "G83", predicate = "conflicts_with", object = "Q combined with I, J, K", page = 218 },
+]
+check = { kind = "words_together", triggers = ["G83"], first = ["Q"], second = ["I", "J", "K"] }
+impact = "will_fail"
+why = "The peck drilling cycle G83 takes its peck either as one depth Q or as a set of pecks I, J and K, not both. With both the control alarms or uses one, and the pecks may be deeper than you meant."
+suggest = [
+  { fix = "Keep Q for even pecks, or I, J and K for shrinking pecks, and remove the other.", trade_off = "Even pecks are simpler; shrinking pecks clear chips better in deep holes." },
+]
+clean = "G83 Z-1. R0.1 Q0.1 F0.005\n"
+fault = "G83 Z-1. R0.1 Q0.1 I0.2 J0.02 K0.05 F0.005\n"
+
+[[rule]]
+id = "HAAS-CLASSIC-LATHE-14"
+predicate = "claims"
+page = 226
+claims = [
+  { subject = "G100", predicate = "same_block", object = "must appear without any other G-codes", page = 226 },
+  { subject = "G101", predicate = "same_block", object = "must appear without any other G-codes", page = 226 },
+  { subject = "G102", predicate = "same_block", object = "must appear without any other G-codes", page = 227 },
+]
+check = { kind = "only_g_code", codes = ["G100", "G101", "G102"] }
+impact = "will_fail"
+why = "Mirror image on and off (G100, G101) and G102 are written without any other G code in the block. With another G code the control alarms, or the other code runs before the mirror is set."
+suggest = [
+  { fix = "Put G100, G101 or G102 in a block of its own.", trade_off = "One more block." },
+]
+clean = "G101 X0.\nG00 X1.\n"
+fault = "G00 G101 X0.\n"
+
+# The claim says a whole value without a decimal point is read in the smallest
+# unit (0.0001 in or 0.001 mm). The rule flags such a value.
+[[rule]]
+id = "HAAS-CLASSIC-LATHE-15"
+predicate = "claims"
+page = 38
+claims = [
+  { subject = "motion-commands", predicate = "needs_decimal_point", object = "no; omitted decimal uses 0.0001 in or 0.001 mm", page = 38 },
+]
+check = { kind = "decimal_point", words = ["X", "Z", "U", "W"] }
+impact = "will_fail"
+why = "The control reads a whole number without a decimal point in the smallest unit, so X2 moves to 0.0002 in (or 0.002 mm) instead of 2. The move is wrong by a factor of 1000 or 10000 and the part is scrapped."
+suggest = [
+  { fix = "Write a decimal point after every whole X, Z, U or W value (X2.).", trade_off = "Longer program text; no cost on the machine." },
+]
+clean = "G00 X2. Z0.1\n"
+fault = "G00 X2 Z0.1\n"
