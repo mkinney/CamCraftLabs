@@ -119,7 +119,7 @@ async function run(a) {
     const bad = problems(facts, a.commit);
     // CamCraftLabs#338: the page works, not only loads: the checker, a check and "Apply fix".
     const use = await checkUse(api, evaluate);
-    console.log(`use: ${use.ready}; ${use.checked ?? "-"}; ${use.fixed ?? "-"}`);
+    console.log(`use: ${use.ready}; ${use.checked ?? "-"}; ${use.fixed ?? "-"}; ${use.full ?? "-"}`);
     bad.push(...useProblems(use));
     // The toggle against the system setting, so each button must change the colours itself.
     const system = (scheme) => api.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });

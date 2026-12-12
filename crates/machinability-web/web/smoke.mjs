@@ -17,7 +17,9 @@ import { close, connect, findChrome, launch, sleep } from "./chrome.mjs";
 import { checkBoxes } from "./smoke-boxes.mjs";
 import { checkCard } from "./smoke-card.mjs";
 import { checkClean } from "./smoke-clean.mjs";
+import { DROP_IN_PAGE, LEAVE_IN_PAGE } from "./smoke-drop.mjs";
 import { checkCardFix, checkNoFixOffered } from "./smoke-fix.mjs";
+import { checkFullCleared, checkFullScreen } from "./smoke-full.mjs";
 import { checkDemo, checkIntro } from "./smoke-intro.mjs";
 import { checkKey, expectFileName } from "./smoke-key.mjs";
 import { checkLayout, checkList, checkScoreTable } from "./smoke-list.mjs";
@@ -25,44 +27,6 @@ import { checkNoWebGL, checkView } from "./smoke-view.mjs";
 
 // Test parts of the repository for the drop and choose tests (CamCraftLabs#260).
 const DATA = resolve(dirname(fileURLToPath(import.meta.url)), "../../../data/machinability");
-
-// The page-side half of a drop: a real DataTransfer with one File, given as DragEvents to the
-// element of `selector` (they bubble to the window as in a browser drag). Returns what the page did
-// at each step. Run in the page with Runtime.evaluate.
-const DROP_IN_PAGE = `(selector, name, b64) => {
-  const bin = atob(b64);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
-  const dt = new DataTransfer();
-  dt.items.add(new File([bytes], name));
-  const target = document.querySelector(selector);
-  const fire = (kind, on = target) => {
-    const e = new DragEvent(kind, { dataTransfer: dt, bubbles: true, cancelable: true, composed: true });
-    on.dispatchEvent(e);
-    return e.defaultPrevented;
-  };
-  const lit = () => document.body.classList.contains("dragging") && document.getElementById("drop").classList.contains("over");
-  const out = { enter: fire("dragenter"), over: fire("dragover"), litWhileOver: lit() };
-  out.dropTaken = fire("drop");
-  out.litAfterDrop = lit();
-  return out;
-}`;
-
-// Drag over the page, then over a child of the drop box, then leave the page: the highlight must
-// stay on while the pointer is over a child and go off only when the drag leaves the page.
-const LEAVE_IN_PAGE = `(() => {
-  const dt = new DataTransfer();
-  dt.items.add(new File(["x"], "x.step"));
-  const fire = (kind, on) => on.dispatchEvent(new DragEvent(kind, { dataTransfer: dt, bubbles: true, cancelable: true }));
-  const lit = () => document.body.classList.contains("dragging");
-  const label = document.querySelector("#drop label");
-  fire("dragenter", document.body);
-  fire("dragenter", label);
-  fire("dragleave", document.body);
-  const overChild = lit();
-  fire("dragleave", label);
-  return { overChild, afterLeave: lit() };
-})()`;
 
 // The rule ids of a test part, sorted, from data/machinability/expected.json.
 function expectedRules(expected, part) {
@@ -172,6 +136,7 @@ async function main() {
     assert.equal(await checkList(evaluate), Number(example[1]), "the list checks walked every card");
     const heights = await checkLayout(api, evaluate);
     const viewed = await checkView(api, evaluate);
+    const fullScreen = await checkFullScreen(api, evaluate); // wheel, touch, Full screen (CamCraftLabs#382)
     // The key under the view as a list, and the file name under the chooser (CamCraftLabs#333).
     const keyed = await checkKey(api, evaluate, "example.step");
 
@@ -370,6 +335,8 @@ async function main() {
     assert.ok(holes.cards > 0, `the hole part draws its cards: ${JSON.stringify(holes)}`);
     assert.ok(holes.texts.some((t) => /: not here \(.*from the other side/.test(t)), `a refused through-hole fix with its reason: ${JSON.stringify(holes)}`);
     assert.ok(holes.texts.some((t) => !t.includes("not here")), `an offered hole fix: ${JSON.stringify(holes)}`);
+    // A file that is not checked, dropped in full screen: the page leaves it and says so (CamCraftLabs#382).
+    await checkFullCleared(api, evaluate, () => evaluate(`(${DROP_IN_PAGE})("#view", "notes.txt", "eA==")`));
     // Last, as it loads the page anew: a browser without WebGL (smoke-view.mjs).
     const noGl = await checkNoWebGL(api, evaluate, url, until);
 
@@ -377,6 +344,7 @@ async function main() {
     console.log(`browser: headless; ${done}; ${page.score}; ${page.setups.split(".")[0]}; view: ${page.triangles} triangles, ${selected} face(s) marked by the first finding`);
     console.log(`list: filters, Clear and up/down pass; view height ${heights.wide} px beside the list (1280x800), ${heights.narrow} px on top (390x800)`);
     console.log(viewed);
+    console.log(fullScreen);
     console.log(`${keyed}; file name under the chooser after a drop, a choice, the example and a fix`);
     console.log(`drops (target part: findings): ${drops.join("; ")}; not-STEP drop: message; same file chosen twice: checked twice`);
     console.log(intro);
