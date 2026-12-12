@@ -8,7 +8,7 @@ Status: **works** (merged and usable), **pilot** (usable, with open work or a kn
 
 | Tool | What it does | Status | Try it |
 |---|---|---|---|
-| [`nc-lint`](docs/tools/nc-lint.md) | Checks a posted NC program against the rules of its control (11 controls), with the manual page of each rule. | works | |
+| [`nc-lint`](docs/tools/nc-lint.md) | Checks a posted NC program against the rules of its control, with the manual page of each rule. | works | |
 | [`nclint-web`](docs/nclint-web.md) | nc-lint in the browser: paste a program, pick the control, read the findings; nothing is uploaded. | works | [labs.craftydevs.org/nclint-web/](https://labs.craftydevs.org/nclint-web/) |
 | [`findings`](docs/tools/findings.md) | The one report form that all tools share: what, where, why, and what to do. | works | |
 | [`ncfacts`](docs/tools/ncfacts.md) | Cited facts about NC controls as data files, with a Rust loader. | works | |

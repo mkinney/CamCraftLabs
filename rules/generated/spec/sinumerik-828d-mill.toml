@@ -1,0 +1,94 @@
+# Spec for the generated rule file rules/generated/sinumerik-828d-mill.toml (CamCraftLabs#443).
+# The claims of data/ncfacts/sinumerik-828d-mill.jsonl come from a machine builder's manual
+# (ROMI D line with a Siemens 828D). Limits that belong to that machine (tool count, feed
+# rate, rapid) are not rules. The faulty program is the negative test of the claim.
+
+control = "sinumerik-828d-mill"
+title = "Siemens Sinumerik 828D (mill, ROMI D line manual, generated from ncfacts)"
+keywords = ["NORM", "KONT", "KONTC", "KONTT"]
+
+[docs]
+"ROMI Programming and Operation Manual, ROMI D Line, CNC Siemens 828D T45698A" = "ROMI T45698A"
+
+[[rule]]
+id = "SINUMERIK-828D-MILL-01"
+predicate = "claims"
+page = 32
+claims = [
+  { subject = "G04", predicate = "same_block", object = "must be programmed in a separate NC block", page = 32 },
+]
+check = { kind = "only_g_code", codes = ["G04"] }
+why = "A dwell G4 must have its own block: no other G code may share it."
+clean = "N50 G4 F1\n"
+fault = "N50 G4 F1 G90\n"
+
+[[rule]]
+id = "SINUMERIK-828D-MILL-02"
+predicate = "claims"
+page = 32
+claims = [
+  { subject = "G04", predicate = "requires_word", object = "F or S", page = 32 },
+]
+check = { kind = "requires_word", triggers = ["G04"], any_of = ["F", "S"] }
+why = "A dwell G4 needs its duration: F in seconds or S in spindle turns."
+clean = "N50 G4 F1\n"
+fault = "N50 G4\n"
+
+[[rule]]
+id = "SINUMERIK-828D-MILL-03"
+predicate = "claims"
+page = 33
+claims = [
+  { subject = "G41", predicate = "same_block", object = "program with G0 or G1 and at least one axis move", page = 33 },
+  { subject = "G42", predicate = "same_block", object = "program with G0 or G1 and at least one axis move", page = 33 },
+]
+check = { kind = "requires_word", triggers = ["G41", "G42"], any_of = ["X", "Y", "Z"] }
+why = "Turning on cutter radius compensation G41 or G42 needs at least one axis move in the block."
+clean = "N70 G1 G41 X5 Y0 F800\n"
+fault = "N70 G1 G41 F800\n"
+
+# A warning: a block that the tokenizer skips (for example one with `CHF=`) can hold the
+# G1 that ended the arc mode. A G40 with no axis is not flagged: a safe start line has it.
+[[rule]]
+id = "SINUMERIK-828D-MILL-04"
+predicate = "claims"
+page = 33
+severity = "warning"
+claims = [
+  { subject = "G40", predicate = "same_block", object = "program with G0 or G1 and at least one axis move", page = 33 },
+  { subject = "G41", predicate = "same_block", object = "program with G0 or G1 and at least one axis move", page = 33 },
+  { subject = "G42", predicate = "same_block", object = "program with G0 or G1 and at least one axis move", page = 33 },
+]
+check = { kind = "forbidden_while", codes = ["G40", "G41", "G42"], state = "arc_motion" }
+why = "Cutter radius compensation is turned on or off in a straight move, with G0 or G1 active. Only a warning: a G1 in a block with an assignment such as CHF= is not read."
+clean = "N70 G2 X10 Y0 I5 J0 F300\nN80 G1 G40 X20 Y0\n"
+fault = "N70 G2 X10 Y0 I5 J0 F300\nN80 G40 X20 Y0\n"
+
+# A warning: the claims put the codes in groups (p.19, p.20), but none says that two codes
+# of one group in a block are an error. G09 and G53 are left out: the claims of the other
+# Sinumerik manuals give them a group of their own.
+[[rule]]
+id = "SINUMERIK-828D-MILL-05"
+predicate = "in_modal_group"
+groups = ["01", "06", "07", "08", "10", "13", "14", "15"]
+exclude = ["G09", "G53"]
+page = 19
+severity = "warning"
+why = "Two G codes of one group in a block contradict each other (for example G0 and G1): only one of them can act."
+clean = "N10 G17 G90 G94 G54 G40\nN20 G0 X0 Y0\n"
+fault = "N20 G0 G1 X0 Y0\n"
+
+# A warning: the manual's M code table has M30 and M17; no claim covers M2 or RET.
+[[rule]]
+id = "SINUMERIK-828D-MILL-06"
+predicate = "claims"
+page = 21
+severity = "warning"
+claims = [
+  { subject = "M30", qualifier = "romi", predicate = "is_a", object = "end of main program", page = 21 },
+  { subject = "M17", qualifier = "romi", predicate = "is_a", object = "end of subprogram", page = 21 },
+]
+check = { kind = "program_end", codes = ["M30", "M17", "M02"] }
+why = "A main program ends with M30 and a subprogram with M17. Only a warning: M2, which other Sinumerik controls take as a program end, is accepted too, and RET is not read."
+clean = "N140 M30\n"
+fault = "N140 M5\n"

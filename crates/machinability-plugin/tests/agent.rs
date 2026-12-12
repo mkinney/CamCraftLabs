@@ -10,7 +10,7 @@ mod schema_check;
 use machinability::holefix::Action;
 use machinability_plugin::intent::{self, Intent};
 use machinability_plugin::manifest::{ENTRIES, entry_text, manifest};
-use machinability_plugin::{Rated, agent};
+use machinability_plugin::{Rated, agent, update};
 use serde_json::{Value, json};
 
 fn step(name: &str) -> String {
@@ -47,6 +47,13 @@ fn the_rate_reply_fits_its_schema_on_parts_with_and_without_fixes() {
         .expect("rate");
     assert!(r.reply["intent"].is_null());
     schema_check::check("rate.schema.json", &r.reply);
+    // The note after a plugin update (CamCraftLabs#462) is a documented text field.
+    let mut updated = r.reply;
+    updated[update::REPLY_KEY] = update::NOTE.into();
+    schema_check::check("rate.schema.json", &updated);
+    let root = schema_check::schema("rate.schema.json");
+    updated[update::REPLY_KEY] = json!(1);
+    assert!(!schema_check::errors(&root, &root, &updated, "$").is_empty());
 }
 
 /// The checker is not empty: a reply with a missing field, a wrong type or a new format fails.
