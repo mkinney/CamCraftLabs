@@ -1,0 +1,90 @@
+# Spec for the generated rule file rules/generated/matcam-waterjet.toml (CamCraftLabs#448).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# Most claims of this control are about the operator screens and the HPGL input. The
+# G code table (p. 202) writes the optional words of each code in brackets, so a word
+# without brackets is needed. That is inferred from the table's notation, and no
+# claim says how the control reacts, so every rule is a warning.
+
+control = "matcam-waterjet"
+title = "MatCam waterjet control, G code programs (generated from ncfacts)"
+
+[docs]
+"MatCam WaterJet User Manual" = "MatCam-WaterJet"
+
+# One rule for each word of G83: `any_of` is met by one word of its list.
+[[rule]]
+id = "MATCAM-WATERJET-01"
+predicate = "claims"
+page = 202
+claims = [
+  { subject = "G83", predicate = "takes_word", object = "R Z D [F]", page = 202 },
+]
+check = { kind = "requires_word", triggers = ["G83"], any_of = ["R"] }
+severity = "warning"
+impact = "will_fail"
+why = "Inferred: the G code table writes G83 (peck drill) with R, Z and D outside brackets, and R is the height where the Z motion begins. A G83 block without R has no start height."
+no_safe_suggestion = "Only the programmer knows the start height, so no fix can be suggested safely; add the R word."
+clean = "G83 R0.1 Z-0.5 D0.1 F10.\n"
+fault = "G83 Z-0.5 D0.1 F10.\n"
+
+[[rule]]
+id = "MATCAM-WATERJET-02"
+predicate = "claims"
+page = 202
+claims = [
+  { subject = "G83", predicate = "takes_word", object = "R Z D [F]", page = 202 },
+]
+check = { kind = "requires_word", triggers = ["G83"], any_of = ["Z"] }
+severity = "warning"
+impact = "will_fail"
+why = "Inferred: the G code table writes G83 (peck drill) with R, Z and D outside brackets, and Z is the depth. A G83 block without Z has no depth."
+no_safe_suggestion = "Only the programmer knows the depth, so no fix can be suggested safely; add the Z word."
+clean = "G83 R0.1 Z-0.5 D0.1 F10.\n"
+fault = "G83 R0.1 D0.1 F10.\n"
+
+[[rule]]
+id = "MATCAM-WATERJET-03"
+predicate = "claims"
+page = 202
+claims = [
+  { subject = "G83", predicate = "takes_word", object = "R Z D [F]", page = 202 },
+]
+check = { kind = "requires_word", triggers = ["G83"], any_of = ["D"] }
+severity = "warning"
+impact = "will_fail"
+why = "Inferred: the G code table writes G83 (peck drill) with R, Z and D outside brackets, and D is the peck step. A G83 block without D has no peck step."
+no_safe_suggestion = "Only the programmer knows the peck step, so no fix can be suggested safely; add the D word."
+clean = "G83 R0.1 Z-0.5 D0.1 F10.\n"
+fault = "G83 R0.1 Z-0.5 F10.\n"
+
+[[rule]]
+id = "MATCAM-WATERJET-04"
+predicate = "claims"
+page = 202
+claims = [
+  { subject = "G04", predicate = "takes_word", object = "F", page = 202 },
+]
+check = { kind = "requires_word", triggers = ["G04"], any_of = ["F"] }
+severity = "warning"
+impact = "will_fail"
+why = "Inferred: the G code table writes the dwell G04 with F, the dwell time in seconds, outside brackets. A G04 block without F has no dwell time."
+no_safe_suggestion = "Only the programmer knows how long to dwell, so no fix can be suggested safely; add the F word."
+clean = "G04 F1.\n"
+fault = "G04\n"
+
+[[rule]]
+id = "MATCAM-WATERJET-05"
+predicate = "claims"
+page = 202
+claims = [
+  { subject = "G97", predicate = "takes_word", object = "S", page = 202 },
+]
+check = { kind = "requires_word", triggers = ["G97"], any_of = ["S"] }
+severity = "warning"
+impact = "will_fail"
+why = "Inferred: the G code table writes G97 (spindle speed in rpm) with S outside brackets. A G97 block without S sets no speed."
+no_safe_suggestion = "Only the programmer knows the speed, so no fix can be suggested safely; add the S word."
+clean = "G97 S1000\n"
+fault = "G97\n"

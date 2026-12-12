@@ -1,0 +1,235 @@
+# Spec for the generated rule file rules/generated/num-1060m.toml (CamCraftLabs#449).
+# Every rule cites verified ncfacts claims of data/ncfacts/num-1060m.jsonl (the NUM
+# 1020/1040/1060M programming manual, volume 1). A rule is an error only when a claim
+# says the code needs a word, stands in its own block, or raises an error; the others
+# are warnings. The faulty program is the negative test of the claim: the rule must
+# fire on it.
+
+control = "num-1060m"
+title = "NUM 1060M (mill, generated from ncfacts)"
+
+[docs]
+"NUM 1020/1040/1060M Manuel de programmation, Volume 1, fr-938819/5" = "fr-938819/5"
+
+[[rule]]
+id = "NUM-1060M-01"
+predicate = "claims"
+page = 356
+claims = [
+  { subject = "G51", predicate = "same_block", object = "must be alone with its axis arguments in the block", page = 356 },
+]
+check = { kind = "only_g_code", codes = ["G51"] }
+why = "The mirror G51 and its axis arguments occupy a block by themselves. This check finds only another G code."
+clean = "N10 G51 X-\nN20 G00 X10. Y10.\n"
+fault = "N10 G00 G51 X-\n"
+
+[[rule]]
+id = "NUM-1060M-02"
+predicate = "requires_word"
+subjects = ["G85"]
+page = 196
+why = "The boring cycle G85 needs its depth point on the machining axis in a Z word."
+clean = "N10 G85 Z-20. F100\n"
+fault = "N10 G85 F100\n"
+
+[[rule]]
+id = "NUM-1060M-03"
+predicate = "claims"
+page = 157
+claims = [
+  { subject = "G52", predicate = "conflicts_with", object = "radius compensation active", page = 157 },
+  { subject = "G52", predicate = "note", object = "requires G40 state", page = 302 },
+  { subject = "M00", predicate = "conflicts_with", object = "radius compensation active", page = 157 },
+  { subject = "M01", predicate = "conflicts_with", object = "radius compensation active", page = 157 },
+  { subject = "M02", predicate = "conflicts_with", object = "radius compensation active", page = 157 },
+  { subject = "G49", predicate = "note", object = "must be programmed in G40 state", page = 327 },
+]
+check = { kind = "forbidden_while", codes = ["G52", "G49", "M00", "M01", "M02"], state = "cutter_comp" }
+why = "G52, G49, M00, M01 and M02 are programmed in the G40 state: while radius compensation G41 or G42 is on, the control raises an error. Cancel it with G40 first."
+suggest = [
+  { fix = "Cancel radius compensation with G40 on a linear move before this block.", trade_off = "One more block, and a new lead-in move if compensation is needed again." },
+]
+clean = "N10 G01 G41 D1 X10. Y10. F500\nN20 G40 G01 X20. Y20.\nN30 M02\n"
+fault = "N10 G01 G41 D1 X10. Y10. F500\nN30 M02\n"
+
+[[rule]]
+id = "NUM-1060M-04"
+predicate = "claims"
+page = 58
+severity = "warning"
+claims = [
+  { subject = "G18", predicate = "conflicts_with", object = "G41 active", page = 58 },
+]
+check = { kind = "forbidden_while", codes = ["G18"], state = "cutter_comp", plane_change = true }
+why = "A change of plane to G18 is forbidden while tool radius compensation is active. Cancel it with G40 first. Only a warning: the claim names no control reaction."
+suggest = [
+  { fix = "Cancel radius compensation with G40 before the plane change.", trade_off = "One more block, and a new lead-in move in the new plane." },
+]
+clean = "N10 G01 G41 D1 X10. Y10. F500\nN20 G40 G01 X20. Y20.\nN30 G18\n"
+fault = "N10 G01 G41 D1 X10. Y10. F500\nN30 G18\n"
+
+[[rule]]
+id = "NUM-1060M-05"
+predicate = "claims"
+page = 306
+severity = "warning"
+claims = [
+  { subject = "G92", predicate = "conflicts_with", object = "radius compensation active", page = 306 },
+]
+check = { kind = "forbidden_while", codes = ["G92"], state = "cutter_comp" }
+why = "G92 cannot be programmed while radius compensation is active: the system must be in G40. Only a warning: the claim names no control reaction."
+suggest = [
+  { fix = "Cancel radius compensation with G40 before the G92 block.", trade_off = "One more block, and a new lead-in move if compensation is needed again." },
+]
+clean = "N10 G92 X0. Y0.\nN20 G01 G41 D1 X10. Y10. F500\n"
+fault = "N10 G01 G41 D1 X10. Y10. F500\nN20 G92 X0. Y0.\n"
+
+[[rule]]
+id = "NUM-1060M-06"
+predicate = "claims"
+page = 548
+severity = "warning"
+claims = [
+  { subject = "G78", predicate = "conflicts_with", object = "M00, M01, M02", page = 548 },
+]
+check = { kind = "same_group", groups = [["G78", "M00"], ["G78", "M01"], ["G78", "M02"]] }
+why = "M00, M01 or M02 cannot be programmed in the same block as the milestone wait G78. Only a warning: the claim names no control reaction."
+suggest = [
+  { fix = "Put the M00, M01 or M02 in a block of its own after the G78 block.", trade_off = "One more block." },
+]
+clean = "N10 G78 P1.1\nN20 M00\n"
+fault = "N10 G78 P1.1 M00\n"
+
+[[rule]]
+id = "NUM-1060M-07"
+predicate = "claims"
+page = 161
+severity = "warning"
+claims = [
+  { subject = "G40", predicate = "same_block", object = "must be a linear move (G00 or G01)", page = 161 },
+]
+check = { kind = "forbidden_while", codes = ["G40"], state = "arc_motion" }
+why = "The block that cancels radius compensation must be a linear move, G00 or G01. Only a warning: the claim names no control reaction."
+suggest = [
+  { fix = "Give G00 or G01 in the G40 block.", trade_off = "The cancel block becomes a straight move, so the path to its end point changes." },
+]
+clean = "N10 G02 X20. Y0. I10. J0.\nN20 G40 G01 X30.\n"
+fault = "N10 G02 X20. Y0. I10. J0.\nN20 G40 X30.\n"
+
+[[rule]]
+id = "NUM-1060M-08"
+predicate = "claims"
+page = 142
+severity = "warning"
+claims = [
+  { subject = "G92", predicate = "same_block", object = "cannot be combined with axis moves", page = 142 },
+  { subject = "G92", predicate = "takes_word", object = "R", page = 142 },
+]
+check = { kind = "words_together", triggers = ["G92"], first = ["R"], second = ["X", "Y", "Z", "U", "V", "W", "A", "B", "C"] }
+why = "The tangential feed limit G92 R cannot be accompanied by trajectory commands in its block. Only a warning: the claim names no control reaction."
+suggest = [
+  { fix = "Put G92 R in a block of its own, before the moves.", trade_off = "One more block." },
+]
+clean = "N10 G92 R5.\nN20 G01 X10. F500\n"
+fault = "N10 G92 R5. X10.\n"
+
+[[rule]]
+id = "NUM-1060M-09"
+predicate = "claims"
+page = 541
+severity = "warning"
+claims = [
+  { subject = "N", predicate = "limit", object = "0 to 32767", page = 541 },
+]
+check = { kind = "word_range", word = "N", min = 0, max = 32767, integer = true }
+why = "The sequence number N is 0 through 32767. Only a warning: the claim names no control reaction."
+no_safe_suggestion = "Only the programmer knows which sequence number was meant, so no fix can be suggested safely."
+clean = "N32767 G00 X0.\n"
+fault = "N40000 G00 X0.\n"
+
+[[rule]]
+id = "NUM-1060M-10"
+predicate = "claims"
+page = 151
+severity = "warning"
+claims = [
+  { subject = "D", predicate = "limit", object = "1 to 255", page = 151 },
+  { subject = "D", predicate = "word_meaning", object = "compensator number (0 to 255)", page = 544 },
+  { subject = "D", predicate = "cancelled_by", object = "D0 or a new D number", page = 152 },
+]
+check = { kind = "word_range", word = "D", min = 0, max = 255, integer = true }
+why = "The offset number D is 1 through 255, and D0 cancels the offset. Another number selects no offset. Only a warning: the claim names no control reaction."
+no_safe_suggestion = "Only the programmer knows which offset was meant, so no fix can be suggested safely."
+clean = "N10 D12\nN20 D0\n"
+fault = "N10 D256\n"
+
+[[rule]]
+id = "NUM-1060M-11"
+predicate = "claims"
+page = 509
+severity = "warning"
+claims = [
+  { subject = "G00", predicate = "cancelled_by", object = "G01, G02, G03", page = 509 },
+  { subject = "G01", predicate = "cancelled_by", object = "G00, G02, G03", page = 509 },
+  { subject = "G02", predicate = "cancelled_by", object = "G00, G01, G03", page = 509 },
+  { subject = "G03", predicate = "cancelled_by", object = "G00, G01, G02", page = 509 },
+  { subject = "G17", predicate = "cancels", object = "G18, G19", page = 511 },
+  { subject = "G18", predicate = "cancels", object = "G17, G19", page = 511 },
+  { subject = "G19", predicate = "cancels", object = "G17, G18", page = 511 },
+  { subject = "G40", predicate = "cancels", object = "G29, G41, G42", page = 512 },
+  { subject = "G41", predicate = "cancelled_by", object = "G40", page = 156 },
+  { subject = "G42", predicate = "cancelled_by", object = "G40", page = 156 },
+  { subject = "G53", predicate = "cancelled_by", object = "G54", page = 515 },
+  { subject = "G54", predicate = "cancelled_by", object = "G53", page = 515 },
+  { subject = "G70", predicate = "cancelled_by", object = "G71", page = 516 },
+  { subject = "G71", predicate = "cancelled_by", object = "G70", page = 516 },
+  { subject = "G73", predicate = "cancelled_by", object = "G74", page = 516 },
+  { subject = "G74", predicate = "cancelled_by", object = "G73", page = 516 },
+  { subject = "G90", predicate = "cancelled_by", object = "G91", page = 521 },
+  { subject = "G91", predicate = "cancelled_by", object = "G90", page = 521 },
+  { subject = "G94", predicate = "cancelled_by", object = "G93 or G95", page = 522 },
+  { subject = "G95", predicate = "cancelled_by", object = "G93 or G94", page = 522 },
+  { subject = "G997", predicate = "cancels", object = "G998/G999", page = 523 },
+  { subject = "G998", predicate = "cancels", object = "G997/G999", page = 523 },
+  { subject = "G999", predicate = "cancels", object = "G997/G998", page = 523 },
+]
+check = { kind = "same_group", groups = [["G00", "G01", "G02", "G03"], ["G17", "G18", "G19"], ["G40", "G41", "G42"], ["G53", "G54"], ["G70", "G71"], ["G73", "G74"], ["G90", "G91"], ["G93", "G94", "G95"], ["G997", "G998", "G999"]] }
+why = "The codes of each list cancel one another: two of them in one block contradict, and only one can act. Only a warning: no claim says that the control raises an error."
+no_safe_suggestion = "Only the programmer knows which of the two codes was meant, so no fix can be suggested safely."
+clean = "N10 G90 G17 G40 G94\nN20 G01 X10. Y10. F500\n"
+fault = "N10 G90 G91 X10.\n"
+
+[[rule]]
+id = "NUM-1060M-12"
+predicate = "claims"
+page = 83
+severity = "warning"
+claims = [
+  { subject = "M03", predicate = "cancels", object = "M04, M05", page = 83 },
+  { subject = "M04", predicate = "cancels", object = "M03, M05", page = 83 },
+  { subject = "M05", predicate = "cancels", object = "M03, M04", page = 83 },
+  { subject = "M09", predicate = "cancels", object = "M07/M08", page = 526 },
+  { subject = "M10", predicate = "cancelled_by", object = "M11", page = 336 },
+  { subject = "M11", predicate = "cancelled_by", object = "M10", page = 336 },
+  { subject = "M40", predicate = "cancelled_by", object = "M41-M45", page = 86 },
+  { subject = "M41", predicate = "cancelled_by", object = "M40,M42-M45", page = 86 },
+  { subject = "M42", predicate = "cancelled_by", object = "M40-M41,M43-M45", page = 86 },
+  { subject = "M43", predicate = "cancelled_by", object = "M40-M42,M44-M45", page = 86 },
+  { subject = "M44", predicate = "cancelled_by", object = "M40-M43,M45", page = 86 },
+  { subject = "M45", predicate = "cancelled_by", object = "M40-M44", page = 86 },
+  { subject = "M48", predicate = "cancelled_by", object = "M49", page = 527 },
+  { subject = "M49", predicate = "cancelled_by", object = "M48", page = 527 },
+  { subject = "M62", predicate = "cancelled_by", object = "M63, M64, M65", page = 89 },
+  { subject = "M63", predicate = "cancelled_by", object = "M62, M64, M65", page = 89 },
+  { subject = "M64", predicate = "cancelled_by", object = "M62, M63, M65", page = 89 },
+  { subject = "M65", predicate = "cancelled_by", object = "M62, M63, M64", page = 89 },
+  { subject = "M66", predicate = "cancelled_by", object = "M67, M68, M69", page = 91 },
+  { subject = "M67", predicate = "cancelled_by", object = "M66, M68, M69", page = 91 },
+  { subject = "M68", predicate = "cancelled_by", object = "M66, M67, M69", page = 91 },
+  { subject = "M69", predicate = "cancelled_by", object = "M66, M67, M68", page = 91 },
+]
+check = { kind = "same_group", groups = [["M03", "M04", "M05"], ["M07", "M09"], ["M08", "M09"], ["M10", "M11"], ["M40", "M41", "M42", "M43", "M44", "M45"], ["M48", "M49"], ["M62", "M63", "M64", "M65"], ["M66", "M67", "M68", "M69"]] }
+why = "The M codes of each list cancel one another (spindle direction, coolant on and off, axis clamp, spindle range, override lock, spindle and measurement selection): two of them in one block contradict. Only a warning: no claim says that the control raises an error."
+no_safe_suggestion = "Only the programmer knows which of the two codes was meant, so no fix can be suggested safely."
+clean = "N10 S1000 M03 M08 M41\n"
+fault = "N10 S1000 M03 M05\n"

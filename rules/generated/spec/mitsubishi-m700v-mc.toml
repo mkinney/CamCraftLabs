@@ -1,0 +1,134 @@
+# Spec for the generated rule file rules/generated/mitsubishi-m700v-mc.toml (CamCraftLabs#448).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# A rule is an error only when its claims say the control raises a program error.
+# The others are warnings: the claims give a limit or a group, not the reaction.
+
+control = "mitsubishi-m700v-mc"
+title = "Mitsubishi M700V/M70V machining center control (generated from ncfacts)"
+
+[docs]
+"Mitsubishi Electric M700V/M70V Series Programming Manual (Machining Center System) IB-1500926(ENG)" = "Mitsubishi-IB-1500926"
+
+# The modal groups of the G code table (pp. 39 to 42). Group 00 (one-shot codes)
+# is left out; groups 7, 8 and 27 of other pages repeat codes of groups 07 and
+# 08 or hold one code only.
+[[rule]]
+id = "MITSUBISHI-M700V-MC-01"
+predicate = "in_modal_group"
+groups = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19"]
+page = 39
+severity = "warning"
+impact = "will_fail"
+why = "Two G codes of one modal group in a block contradict each other (for example G90 and G91, or G43 and G49). No claim in the data says how the control reacts, so the block may not run in the mode you meant."
+suggest = [
+  { fix = "Keep only the G code you mean in this block.", trade_off = "The other mode must be set in another block if you need it." },
+]
+clean = "G90 G00 X0. Y0.\nG43 H1 Z5.\n"
+fault = "G90 G91 G00 X0. Y0.\n"
+
+# Each claim says the code is commanded in a block of its own; the notes of
+# G07.1, G12.1, G13.1, G120.1, G121 and G54.4 add that another command in the
+# block is a program error. The check reads the other G codes of the block.
+[[rule]]
+id = "MITSUBISHI-M700V-MC-02"
+predicate = "claims"
+page = 92
+claims = [
+  { subject = "G07.1", predicate = "same_block", object = "independent block", page = 92 },
+  { subject = "G12.1", predicate = "same_block", object = "must be in independent block", page = 99 },
+  { subject = "G13.1", predicate = "same_block", object = "must be in independent block", page = 99 },
+  { subject = "G120.1", predicate = "same_block", object = "must be in an independent block", page = 704 },
+  { subject = "G121", predicate = "same_block", object = "must be in an independent block", page = 704 },
+  { subject = "G54.4", predicate = "same_block", object = "must be commanded independently", page = 749 },
+  { subject = "G61.1", predicate = "same_block", object = "must be commanded in an independent block", page = 555 },
+]
+check = { kind = "only_g_code", codes = ["G07.1", "G12.1", "G13.1", "G120.1", "G121", "G54.4", "G61.1"] }
+impact = "will_fail"
+why = "Cylindrical interpolation (G07.1), polar coordinate interpolation (G12.1, G13.1), the parameter switch codes G120.1 and G121, workpiece installation error compensation (G54.4) and geometry compensation (G61.1) are commanded in a block of their own. With another G code in the block the control gives a program error."
+suggest = [
+  { fix = "Move the other G codes to a block of their own before or after it.", trade_off = "One more block." },
+]
+clean = "G00 X0. C0.\nG07.1 C30.\n"
+fault = "G00 G07.1 C30.\n"
+
+[[rule]]
+id = "MITSUBISHI-M700V-MC-03"
+predicate = "requires_word"
+subjects = ["G120.1"]
+words = ["P"]
+page = 704
+impact = "will_fail"
+why = "The P word of G120.1 selects the parameter set (0 for the reference parameters, 1 to 3 for a usage group). The claim says P cannot be left out: without it the control gives a program error."
+no_safe_suggestion = "Only the programmer knows which parameter set is meant, so no fix can be suggested safely; add the P word."
+clean = "G120.1 P1\n"
+fault = "G120.1\n"
+
+[[rule]]
+id = "MITSUBISHI-M700V-MC-04"
+predicate = "claims"
+page = 30
+claims = [
+  { subject = "O", predicate = "limit", object = "up to 8 digits", page = 30 },
+]
+check = { kind = "word_range", word = "O", min = 0, max = 99999999, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "Program numbers on this control are whole numbers of at most eight digits. A longer or broken number may not be read as you meant."
+suggest = [
+  { fix = "Give the program a number of at most eight digits.", trade_off = "Calls of this program (M98 P) must use the new number." },
+]
+clean = "O1234\nG00 X0.\n"
+fault = "O123456789\nG00 X0.\n"
+
+[[rule]]
+id = "MITSUBISHI-M700V-MC-05"
+predicate = "claims"
+page = 31
+claims = [
+  { subject = "N", predicate = "limit", object = "up to 6 digits", page = 31 },
+]
+check = { kind = "word_range", word = "N", min = 0, max = 999999, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "Block numbers on this control are whole numbers of at most six digits. A longer or broken number may not be read as you meant."
+suggest = [
+  { fix = "Renumber the blocks with whole numbers of at most six digits, or leave the N words out.", trade_off = "Jumps or searches that name a block number must be changed too." },
+]
+clean = "N10 G00 X0.\n"
+fault = "N1234567 G00 X0.\n"
+
+[[rule]]
+id = "MITSUBISHI-M700V-MC-06"
+predicate = "claims"
+page = 199
+claims = [
+  { subject = "M", predicate = "limit", object = "8-digit number 0 to 99999999", page = 199 },
+]
+check = { kind = "word_range", word = "M", min = 0, max = 99999999, integer = true }
+severity = "warning"
+impact = "will_fail"
+why = "An M code is a whole number of at most eight digits. M3.5 is not the code you may have meant."
+suggest = [
+  { fix = "Write the M code as a whole number without a decimal point (M08).", trade_off = "None." },
+]
+clean = "M08\n"
+fault = "M8.5\n"
+
+[[rule]]
+id = "MITSUBISHI-M700V-MC-07"
+predicate = "claims"
+page = 222
+claims = [
+  { subject = "H", predicate = "limit", object = "one per block; last valid if multiple", page = 222 },
+]
+check = { kind = "max_per_block", letter = "H", max = 1 }
+severity = "warning"
+impact = "will_fail"
+why = "Only one tool length compensation number applies in a block. With two H words the control uses the last one, which may not be the offset you meant."
+suggest = [
+  { fix = "Keep one H word in the block.", trade_off = "None." },
+]
+clean = "G43 H1 Z5.\n"
+fault = "G43 H1 H2 Z5.\n"
