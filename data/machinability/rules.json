@@ -203,16 +203,29 @@
         { "fix": "Use shorter tools or shorter holders for the Z room.", "trade_off": "Less reach into deep features." }
       ]
     },
+    "MACH-EDGE-CHAMFER": {
+      "severity": "costly",
+      "title": "Outside chamfer at an odd angle",
+      "why": "A chamfer on an outside edge is cut in one pass along the edge by a chamfer mill, countersink or spot drill whose angle matches it, and is then no problem. Stock chamfer tools come in a few angles only; a chamfer at any other angle is cut flat with the part tilted to that angle (one more setup), or finished in 3D, a ball end mill stepping across it in many small passes; that takes far longer.",
+      "source": "Shars Tool, 2022 Tool Catalog: carbide chamfer mills of 60, 82, 90, 100 and 120 degrees; Little Machine Shop, Catalog 33 (Early 2021): 90 degree drill-mills for chamfering edges, 60 degree centre drills, and 82 degree countersinks for deburring; Smith, CNC Machining Technology, Vol. III: Part Programming (Springer-Verlag, 1993), ch. 5: 3-dimensional surfaces line-milled with ball-ended cutters, the tool path judged by its scallop width and height",
+      "source_checked": true,
+      "pages": ["100", "18, 20", "313"],
+      "suggestions": [
+        { "fix": "Change the chamfer to a stock chamfer-tool angle: 60, 82, 90, 100 or 120 degrees included (a 45 degree chamfer is a 90 degree tool), cut in one pass.", "trade_off": "The edge changes a little; check the drawing and the mating parts." },
+        { "fix": "Tilt the part to the chamfer angle (a sine vise, an angle plate or a tilting table) and cut the chamfer flat with an end mill.", "trade_off": "One more setup, and the angle is only as good as the tilt." },
+        { "fix": "Accept 3D finishing with a ball end mill in many stepover passes across the chamfer.", "trade_off": "A longer cycle and a scalloped surface; a finer scallop needs more passes." }
+      ]
+    },
     "MACH-EDGE-ROUND": {
       "severity": "costly",
-      "title": "Outside edge round or chamfer",
-      "why": "An outside edge that is rounded or chamfered is cut in one pass along the edge when a stock tool has its shape: a corner-rounding end mill of that radius, or a chamfer tool of that angle. Any other radius or angle has no such tool, so the edge is finished in 3D, a ball or bull-nose end mill stepping across it in many small passes, or the part is tilted to the angle; that takes far longer.",
-      "source": "Machinery's Handbook (29th ed., Industrial Press, 2012): American National Standard form relieved corner rounding cutters with Weldon shanks (ANSI/ASME B94.19); Shars Tool, 2022 Tool Catalog: corner rounding end mills of radius 1/32 to 3/4 in, and carbide chamfer mills of 60, 82, 90, 100 and 120 degrees; Little Machine Shop, Catalog 33 (Early 2021): corner rounding end mills 1/16, 1/8 and 1/4 in, 90 degree drill-mills for chamfering edges, 60 degree centre drills, and 82 degree countersinks for deburring; Smith, CNC Machining Technology, Vol. III: Part Programming (Springer-Verlag, 1993), ch. 5: 3-dimensional surfaces line-milled with ball-ended cutters, the tool path judged by its scallop width and height; Xometry, Design Guide: CNC Machining, part complexity: contoured surfaces cut in minimal cuts with small tools take longer and cost more",
+      "title": "Outside edge round",
+      "why": "An outside edge that is rounded is cut in one pass along the edge when a stock corner-rounding end mill has that radius. Any other radius has no such tool, so the edge is finished in 3D, a ball or bull-nose end mill stepping across it in many small passes; that takes far longer. A chamfered edge is MACH-EDGE-CHAMFER's.",
+      "source": "Machinery's Handbook (29th ed., Industrial Press, 2012): American National Standard form relieved corner rounding cutters with Weldon shanks (ANSI/ASME B94.19); Shars Tool, 2022 Tool Catalog: corner rounding end mills of radius 1/32 to 3/4 in; Little Machine Shop, Catalog 33 (Early 2021): corner rounding end mills 1/16, 1/8 and 1/4 in; Smith, CNC Machining Technology, Vol. III: Part Programming (Springer-Verlag, 1993), ch. 5: 3-dimensional surfaces line-milled with ball-ended cutters, the tool path judged by its scallop width and height; Xometry, Design Guide: CNC Machining, part complexity: contoured surfaces cut in minimal cuts with small tools take longer and cost more",
       "source_checked": true,
-      "pages": ["812", "44, 100", "18, 20", "313", "11"],
+      "pages": ["812", "44", "20", "313", "11"],
       "suggestions": [
-        { "fix": "Change the radius to a stock corner-rounding size (1/32, 1/16, 3/32, 1/8, 5/32, 3/16, 1/4, 9/32, 5/16, 3/8, 7/16, 1/2, 9/16, 5/8 or 3/4 in), or the chamfer to a stock chamfer-tool angle (60, 82, 90, 100 or 120 degrees included; 45 degrees on the part is a 90 degree tool).", "trade_off": "The edge changes a little; check the drawing and the mating parts." },
-        { "fix": "Change the round to a chamfer, cut by a chamfer mill in one pass.", "trade_off": "Two small edges instead of a smooth blend; a different look and feel." },
+        { "fix": "Change the radius to a stock corner-rounding size (1/32, 1/16, 3/32, 1/8, 5/32, 3/16, 1/4, 9/32, 5/16, 3/8, 7/16, 1/2, 9/16, 5/8 or 3/4 in).", "trade_off": "The edge changes a little; check the drawing and the mating parts." },
+        { "fix": "Change the round to a chamfer at a stock chamfer-tool angle (a 45 degree chamfer is a 90 degree chamfer mill), cut in one pass.", "trade_off": "Two small edges instead of a smooth blend; a different look and feel." },
         { "fix": "If the round is only cosmetic, drop it from the model and break the edge by hand (deburr), or mark the drawing 'break sharp edges'.", "trade_off": "Hand work on each part; the edge is not a controlled shape." },
         { "fix": "Accept 3D finishing with a ball or bull-nose end mill, with the passes the finding names.", "trade_off": "A longer cycle and a scalloped surface; a finer scallop needs more passes." }
       ]

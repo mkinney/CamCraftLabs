@@ -76,7 +76,8 @@ PARTS = (
         "edge_round",
         "A stepped block with outside rounds and a chamfer on its top edges: the 1/8 in round is a note "
         "(a stock corner-rounding end mill, one pass per edge), the R7 round is costly (3D finishing "
-        "with many passes) and the 45 degree chamfer is a note (a chamfer mill).",
+        "with many passes), and the 45 degree chamfer is no finding: a MACH-EDGE-CHAMFER tool line, "
+        "a 90 degree chamfer mill in one pass.",
     ),
     (
         "machinability_demo",
