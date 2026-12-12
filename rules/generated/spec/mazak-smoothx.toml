@@ -1,0 +1,209 @@
+# Spec for the generated rule file rules/generated/mazak-smoothx.toml (CamCraftLabs#448).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# A rule is an error when its claims say the code needs the word, that the control
+# alarms, or that the code is commanded alone. The group, the offset number and the
+# G54.1 rules are warnings: the manual says the last code or number wins, or names
+# no reaction.
+
+control = "mazak-smoothx"
+title = "Mazak MAZATROL SmoothX machining center control, EIA/ISO programs (generated from ncfacts)"
+
+[docs]
+"Mazak Programming Manual MAZATROL SmoothX (for Machining Centers) EIA/ISO Program H747PB0049E" = "Mazak-H747PB0049E"
+
+# The modal groups of the G code table (pp. 41 to 43). Group 00 (one-shot codes) is
+# left out. Group 03 is left out on purpose: the manual lets G90 and G91 alternate
+# in one block to qualify single axis words (p. 48). Groups 8, 23 and 27 repeat codes
+# of group 08 or hold one code only.
+[[rule]]
+id = "MAZAK-SMOOTHX-01"
+predicate = "in_modal_group"
+groups = ["01", "02", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "16", "19"]
+page = 41
+severity = "warning"
+impact = "will_fail"
+why = "Two G codes of one modal group in a block contradict each other (for example G00 and G01, or G43 and G49). The manual says the rightmost one takes effect (p. 44), so the block may not run in the mode you meant."
+suggest = [
+  { fix = "Keep only the G code you mean in this block.", trade_off = "The other mode must be set in another block if you need it." },
+]
+clean = "G00 X0. Y0.\nG43 H1 Z5.\n"
+fault = "G43 G49 H1 Z5.\n"
+
+[[rule]]
+id = "MAZAK-SMOOTHX-02"
+predicate = "claims"
+page = 151
+claims = [
+  { subject = "G07.1", predicate = "same_block", object = "must be commanded in a single-command block", page = 96 },
+  { subject = "G117", predicate = "same_block", object = "must be sole G-code in block", page = 151 },
+  { subject = "G118", predicate = "same_block", object = "must be sole G-code in block", page = 151 },
+  { subject = "G12.1", predicate = "same_block", object = "command in an independent block", page = 73 },
+  { subject = "G13.1", predicate = "same_block", object = "command in an independent block", page = 73 },
+  { subject = "G53.1", predicate = "same_block", object = "standalone block only", page = 554 },
+  { subject = "G68.3", predicate = "same_block", object = "standalone block only", page = 553 },
+  { subject = "G68.4", predicate = "same_block", object = "standalone block only", page = 564 },
+]
+check = { kind = "only_g_code", codes = ["G07.1", "G117", "G118", "G12.1", "G13.1", "G53.1", "G68.3", "G68.4"] }
+impact = "will_fail"
+why = "Cylindrical interpolation (G07.1), the G117 and G118 auxiliary functions during axis motion, polar coordinate interpolation (G12.1, G13.1), tool axis direction control (G53.1) and the inclined plane codes G68.3 and G68.4 are commanded in a block of their own; for G53.1, G68.3 and G68.4 the manual says another G code in the block raises an alarm."
+suggest = [
+  { fix = "Move the other G codes to a block of their own before or after it.", trade_off = "One more block." },
+]
+clean = "G17\nG12.1\n"
+fault = "G17 G12.1\n"
+
+# The claim names G93 and F; G01, G02 and G03 are the motion codes that the check
+# reads, named by their group claims.
+[[rule]]
+id = "MAZAK-SMOOTHX-03"
+predicate = "claims"
+page = 142
+claims = [
+  { subject = "G93", predicate = "requires_word", object = "F", page = 142 },
+  { subject = "G01", predicate = "in_modal_group", object = "01", page = 41 },
+  { subject = "G02", predicate = "in_modal_group", object = "01", page = 41 },
+  { subject = "G03", predicate = "in_modal_group", object = "01", page = 41 },
+]
+check = { kind = "requires_word", triggers = ["G01", "G02", "G03"], when = "motion", any_of = ["F"], state = "inverse_time" }
+impact = "will_fail"
+why = "In inverse time feed (G93) every cutting block needs its own F word, the inverse of the move time. Without it the control alarms."
+no_safe_suggestion = "Only the programmer knows the move time each block should take, so no fix can be suggested safely; add the F word."
+clean = "G93\nG01 X1. F20.\nG01 Y1. F30.\n"
+fault = "G93\nG01 X1. F20.\nG01 Y1.\n"
+
+[[rule]]
+id = "MAZAK-SMOOTHX-04"
+predicate = "requires_word"
+subjects = ["G35"]
+page = 247
+nonzero = true
+impact = "will_fail"
+why = "The hole pattern cycle G35 (holes on an arc) needs K, the number of holes. Without K, or with K0, the control alarms."
+no_safe_suggestion = "Only the programmer knows how many holes the pattern has, so no fix can be suggested safely; add the K word."
+clean = "G81 Z-5. R2. F100.\nG35 X0. Y0. I50. J0. K6\n"
+fault = "G81 Z-5. R2. F100.\nG35 X0. Y0. I50. J0.\n"
+
+# One rule for each word: `any_of` is met by one word of its list.
+[[rule]]
+id = "MAZAK-SMOOTHX-05"
+predicate = "claims"
+page = 249
+claims = [
+  { subject = "G37.1", predicate = "requires_word", object = "P K", page = 249 },
+]
+check = { kind = "requires_word", triggers = ["G37.1"], any_of = ["P"], nonzero = true }
+impact = "will_fail"
+why = "The grid hole pattern G37.1 needs P, the number of holes in X. Without P, or with P0, the control alarms."
+no_safe_suggestion = "Only the programmer knows the number of holes, so no fix can be suggested safely; add the P word."
+clean = "G37.1 X0. Y0. I10. P5 J10. K3\n"
+fault = "G37.1 X0. Y0. I10. J10. K3\n"
+
+[[rule]]
+id = "MAZAK-SMOOTHX-06"
+predicate = "claims"
+page = 249
+claims = [
+  { subject = "G37.1", predicate = "requires_word", object = "P K", page = 249 },
+]
+check = { kind = "requires_word", triggers = ["G37.1"], any_of = ["K"], nonzero = true }
+impact = "will_fail"
+why = "The grid hole pattern G37.1 needs K, the number of holes in Y. Without K, or with K0, the control alarms."
+no_safe_suggestion = "Only the programmer knows the number of holes, so no fix can be suggested safely; add the K word."
+clean = "G37.1 X0. Y0. I10. P5 J10. K3\n"
+fault = "G37.1 X0. Y0. I10. P5 J10.\n"
+
+[[rule]]
+id = "MAZAK-SMOOTHX-07"
+predicate = "requires_word"
+subjects = ["G71.1", "G72.1"]
+page = 256
+nonzero = true
+impact = "will_fail"
+why = "The chamfering cutter cycles G71.1 and G72.1 need Q, the chamfer radius, and it must not be zero."
+no_safe_suggestion = "Only the programmer knows the chamfer size, so no fix can be suggested safely; add the Q word."
+clean = "G71.1 X0. Y0. Z-1. R2. Q5. F200.\n"
+fault = "G71.1 X0. Y0. Z-1. R2. F200.\n"
+
+[[rule]]
+id = "MAZAK-SMOOTHX-08"
+predicate = "claims"
+page = 90
+claims = [
+  { subject = "G06.2", predicate = "requires_word", object = "K in every block (n + m total knots)", page = 90 },
+]
+check = { kind = "requires_word", triggers = ["G06.2"], any_of = ["K"] }
+impact = "will_fail"
+why = "Every block of a NURBS interpolation (G06.2) carries a knot K. A G06.2 block without K is not a NURBS curve the control can build."
+no_safe_suggestion = "Only the programmer (or the CAM system) knows the knot vector, so no fix can be suggested safely; add the K word."
+clean = "G06.2 P3 X0. Y0. R1. K0.\n"
+fault = "G06.2 P3 X0. Y0. R1.\n"
+
+# The claim's subject is "G02.2/G03.2"; the two codes are named by their group claims.
+[[rule]]
+id = "MAZAK-SMOOTHX-09"
+predicate = "claims"
+page = 110
+claims = [
+  { subject = "G02.2/G03.2", predicate = "requires_word", object = "active-plane I/J/K pair and R", page = 110 },
+  { subject = "G02.2", predicate = "in_modal_group", object = "01", page = 41 },
+  { subject = "G03.2", predicate = "in_modal_group", object = "01", page = 41 },
+]
+check = { kind = "requires_word", triggers = ["G02.2", "G03.2"], any_of = ["R"] }
+impact = "will_fail"
+why = "Involute interpolation (G02.2, G03.2) needs R, the radius of the base circle, besides its center. Without R the control has no involute to follow."
+no_safe_suggestion = "Only the programmer knows the base circle radius, so no fix can be suggested safely; add the R word."
+clean = "G17 G02.2 X10. Y5. I-5. J0. R5.\n"
+fault = "G17 G02.2 X10. Y5. I-5. J0.\n"
+
+[[rule]]
+id = "MAZAK-SMOOTHX-10"
+predicate = "claims"
+page = 168
+claims = [
+  { subject = "H", predicate = "same_block", object = "last H-code wins if repeated", page = 168 },
+]
+check = { kind = "max_per_block", letter = "H", max = 1 }
+severity = "warning"
+impact = "will_fail"
+why = "Only one tool length offset number applies in a block. With two H words the control uses the last one, which may not be the offset you meant."
+suggest = [
+  { fix = "Keep one H word in the block.", trade_off = "None." },
+]
+clean = "G43 H1 Z5.\n"
+fault = "G43 H1 H2 Z5.\n"
+
+[[rule]]
+id = "MAZAK-SMOOTHX-11"
+predicate = "claims"
+page = 168
+claims = [
+  { subject = "D", predicate = "same_block", object = "last D-code wins if repeated", page = 168 },
+]
+check = { kind = "max_per_block", letter = "D", max = 1 }
+severity = "warning"
+impact = "will_fail"
+why = "Only one radius offset number applies in a block. With two D words the control uses the last one, which may not be the offset you meant."
+suggest = [
+  { fix = "Keep one D word in the block.", trade_off = "None." },
+]
+clean = "G41 D1 G01 X10. F200.\n"
+fault = "G41 D1 D2 G01 X10. F200.\n"
+
+[[rule]]
+id = "MAZAK-SMOOTHX-12"
+predicate = "claims"
+page = 395
+claims = [
+  { subject = "G54.1", predicate = "same_block", object = "prohibited with G49", page = 395 },
+]
+check = { kind = "same_group", groups = [["G54.1", "G49"]] }
+severity = "warning"
+impact = "will_fail"
+why = "The manual says G49 cannot be in the same block as G54.1. It does not name the reaction, so the rule is a warning."
+suggest = [
+  { fix = "Cancel the tool length offset with G49 in a block of its own before the G54.1 block.", trade_off = "One more block." },
+]
+clean = "G49\nG54.1 P1\n"
+fault = "G54.1 P1 G49\n"
