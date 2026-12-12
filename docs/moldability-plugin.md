@@ -105,9 +105,12 @@ moldability` runs it itself, and on its own it is
 
 Seven pictures of the plugin in SolidCraft, the set of the machinability README (CamCraftLabs#431).
 They are **not taken yet**. Open the SolidCraft window only from a desk session with a screen, never
-from a background job (it crashed SolidCraft there). Install the plugin from its release
-(`mkinney/solidcraft-moldability@v0.1.0`, **Install from URL…**), give it an empty work folder with a neutral name, and open the parts of
-`data/mold/solidcraft/`. Check each with the dialog's defaults: injection, PP, pull +Z.
+from a background job (it crashed SolidCraft there). Take them in a build that offers **Install from
+URL…**: every build this plugin supports does, except the Mac App Store build (CamCraftLabs#307),
+and the picture `02` is that dialog. Install the plugin from its release
+(`mkinney/solidcraft-moldability@v0.1.0`), give it an empty work folder with a neutral name, and
+open the parts of `data/mold/solidcraft/`. Check each with the dialog's defaults: injection, PP,
+pull +Z.
 
 | File in `release/solidcraft-moldability/repo/docs/images/` | What to do | What it must show |
 |---|---|---|
@@ -120,8 +123,9 @@ from a background job (it crashed SolidCraft there). Install the plugin from its
 | `09-clean-part-no-problems.png` | `clean.step` | "No problems found for this process, material and pull." |
 
 The panel gives a count of findings and no score, and it changes nothing in the design, so there is
-no score and no "fix applied" picture to take. Save PNGs at most 1600 pixels wide, with no account
-name, private file or path in view; crop the install pictures to their dialog.
+no score and no "fix applied" picture to take. Save PNGs at most 1600 pixels wide (the machinability
+set is 1400 wide), with no account name, private file or path in view; crop the install pictures to
+their dialog.
 
 Then, in one pull request, add the seven files and this text to
 `release/solidcraft-moldability/repo/README.md`. The tests
