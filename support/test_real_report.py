@@ -104,7 +104,9 @@ class RealReportTests(unittest.TestCase):
     def test_the_page_lists_the_report_and_keeps_silver(self):
         commit, posts = sl.load_posts(DATA / "posts.toml")
         all_rows = sl.load_rows(DATA / "support.toml")
-        tier, current, _older, disagree = sl.tier_for(all_rows, "Tormach PathPilot", "3-axis-contour")
+        # The two rows of this part only: later reports of the same post may give another tier.
+        pair = [r for r in all_rows if sl.report_issue(r) in (107, ISSUE)]
+        tier, current, _older, disagree = sl.tier_for(pair, "Tormach PathPilot", "3-axis-contour")
         self.assertEqual((tier, disagree), ("Silver", False))
         self.assertEqual(len(current), 2)
         html = build_page.build(all_rows, posts, sl.load_checks(DATA / "software-checks.toml"), commit)
