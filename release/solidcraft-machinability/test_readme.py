@@ -101,9 +101,11 @@ class ReadmeText(unittest.TestCase):
         # every entry that is not "Panel only", but `changed`, which runs by itself (#395 added
         # the two intent entries to the menu).
         use = " ".join(section(readme(), "Use it").split())
-        titles = dict(re.findall(r'\(\s*"([a-z-]+)",\s*"([^"]+)",\s*"(?!Panel only)', code))
+        # An entry's id is a string or a constant (`crate::intent::EDIT_ENTRY`, #396).
+        titles = dict(re.findall(r'\(\s*"?([\w:-]+)"?,\s*"([^"]+)",\s*"(?!Panel only)', code))
         titles.pop("changed")
         self.assertIn("set-intent", titles)
+        self.assertIn("crate::intent::EDIT_ENTRY", titles)
         for title in titles.values():
             self.assertIn(f"**{title}**", use)
         buttons = re.search(r"pub const HOLE_BUTTONS: [^=]*= \[(.*?)\];", code, re.S).group(1)
