@@ -74,6 +74,9 @@ fn the_repository_holds_only_the_release_files() {
     each(|repo, id| {
         let mut list = Vec::new();
         files(&release_dir().join("repo"), "", &mut list);
+        // The README's install screenshots (CamCraftLabs#319) may go public too;
+        // repo_files.py checks each one (test_readme.py).
+        list.retain(|f| !(f.starts_with("docs/install/") && f.ends_with(".png")));
         list.sort();
         // LICENSE is added from this repository's own by make-repo.sh.
         let mut expected: Vec<&str> = vec![
@@ -355,7 +358,7 @@ fn the_moldability_readme_has_what_the_issue_asks() {
         "solidcraft.io",
         "Tangency",
         "independent",
-        "no web version",
+        "https://labs.craftydevs.org/moldability/",
     ] {
         assert!(readme.contains(name), "{name}");
     }

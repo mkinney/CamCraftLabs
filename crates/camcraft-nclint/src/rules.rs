@@ -171,6 +171,8 @@ pub enum State {
     ArcMotion,
     /// Inverse time feed G93 is active.
     InverseTime,
+    /// Constant surface speed G96 is active (not ended by G97 in this block).
+    ConstantSurfaceSpeed,
     /// An earlier block selected G18 or G19 (and this block selects no plane).
     NotXyPlane,
 }
@@ -202,6 +204,9 @@ pub enum Check {
         /// The rule applies only while this state holds (after the block).
         #[serde(default)]
         state: Option<State>,
+        /// A bracketed file name after the trigger (Mach3 `M98 (part.tap)`) is the word.
+        #[serde(default)]
+        or_file: bool,
     },
     /// A trigger code must not have a word of `first` and a word of `second` together.
     WordsTogether {
@@ -226,8 +231,8 @@ pub enum Check {
     /// Two codes of one modal group must not be in one block.
     SameGroup { groups: Vec<Vec<String>> },
     /// These codes must not be commanded in this state. With `same_block`, a code of the block
-    /// that turns the state on (G41/G42/G41.1/G42.1 for `cutter_comp`, G93 for `inverse_time`)
-    /// counts too: the control runs it before the listed codes (its order of execution).
+    /// that turns the state on (G41/G42/G41.1/G42.1 for `cutter_comp`, G93 for `inverse_time`,
+    /// G96 for `constant_surface_speed`) counts too: the control runs it before the listed codes.
     ForbiddenWhile {
         codes: Vec<String>,
         state: State,
@@ -287,7 +292,7 @@ impl RuleSet {
             } = rule.check
             {
                 return Err(Error::Rule(format!(
-                    "rule {}: same_block applies only to cutter_comp and inverse_time",
+                    "rule {}: same_block does not apply to canned_cycle, arc_motion and not_xy_plane",
                     rule.id
                 )));
             }

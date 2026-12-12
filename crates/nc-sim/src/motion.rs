@@ -127,6 +127,7 @@ impl Sim<'_> {
         let before = self.run.issues.len();
         self.note_with(
             b,
+            "", // no machine value: the source is set below
             "NS-TOOL-NONE",
             Severity::Costly,
             "feed move with no tool loaded".to_string(),
@@ -152,6 +153,7 @@ impl Sim<'_> {
             let f = self.st.feed;
             self.note_with(
                 b,
+                "feed.max_per_min",
                 "NS-FEED-MAX",
                 Severity::Costly,
                 format!("feed F{f} is above the machine maximum"),
@@ -178,6 +180,7 @@ impl Sim<'_> {
                 let (axis, f) = (AXES[i], self.st.feed);
                 self.note_with(
                     b,
+                    ["feed.x", "feed.y", "feed.z"][i],
                     "NS-FEED-MAX",
                     Severity::Costly,
                     format!("the {axis} feed of this move is above the machine's {axis} maximum"),
@@ -211,6 +214,7 @@ impl Sim<'_> {
                 let axis = AXES[i];
                 self.note_with(
                     b,
+                    ["travel.x", "travel.y", "travel.z"][i],
                     "NS-TRAVEL",
                     Severity::WillFail,
                     format!("the program needs more {axis} travel than the machine has"),

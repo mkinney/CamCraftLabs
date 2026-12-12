@@ -28,6 +28,7 @@ Status: **works** (merged and usable), **pilot** (usable, with open work or a kn
 | [`formulas-web`](docs/evaluation-site.md#pages) | The published formulas as a calculator in the browser, each with its source and page; it suggests no cutting value. | works | [labs.craftydevs.org/formulas-web/](https://labs.craftydevs.org/formulas-web/) |
 | [`machinability`](docs/tools/machinability.md) | Rates how easy a part is to mill on a 3-axis mill and marks the problem faces in 3D. | works | [labs.craftydevs.org/machinability/](https://labs.craftydevs.org/machinability/) |
 | [`mold`](docs/tools/mold.md) | Checks a part for injection molding along a pull direction: draft, undercuts, walls, corners, ribs and bosses. | works | |
+| [`moldability`](docs/mold.md#in-the-browser) | The mold checks in the browser: drop a STEP or STL file and see the problem faces in 3D, with the reason and the fixes; nothing is uploaded. | works | [labs.craftydevs.org/moldability/](https://labs.craftydevs.org/moldability/) |
 | [`review-card`, `review-tui`](docs/tools/review-card.md) | An evidence card of a CamCraft PR and a terminal UI for merge decisions. | works | |
 | [`patch-id-check`](docs/tools/patch-id-check.md) | Tells whether a review still applies after the PR's head moved. | works | |
 | [`support-tiers`](docs/tools/support-tiers.md) | A support rating for each CamCraft post and feature, from measured test parts. | works | [labs.craftydevs.org/support/](https://labs.craftydevs.org/support/) |
@@ -37,7 +38,7 @@ Status: **works** (merged and usable), **pilot** (usable, with open work or a kn
 | [`camcraft-nclint`, `camcraft-ncfacts`](docs/fold-in.md) | nc-lint and ncfacts as libraries ready to copy into CamCraft, with a CI job that tries the copy. | works | |
 | [Model ranking by swarm role](docs/models/2026-12-06/README.md) | Which model fits which CamCraft swarm role, with score, cost and time per task. | works | |
 
-Open limits: the Discord bot has no Discord application yet ([#44](https://github.com/mkinney/CamCraftLabs/issues/44)); nc-sim waits for real-machine runs ([#121](https://github.com/mkinney/CamCraftLabs/issues/121)); support-tiers has one accepted post so far ([#171](https://github.com/mkinney/CamCraftLabs/issues/171)); camcraft-audit waits for a recorded run inside CamCraft ([#162](https://github.com/mkinney/CamCraftLabs/issues/162)).
+Open limits: the Discord bot waits for its test-server run through the CamCraft Bot ([#167](https://github.com/mkinney/CamCraftLabs/issues/167)); nc-sim waits for real-machine runs ([#121](https://github.com/mkinney/CamCraftLabs/issues/121)); support-tiers has one accepted post so far ([#171](https://github.com/mkinney/CamCraftLabs/issues/171)); camcraft-audit waits for a recorded run inside CamCraft ([#162](https://github.com/mkinney/CamCraftLabs/issues/162)).
 
 **Labs site.** `scripts/site/build.sh` builds the site; CI checks it on every pull request and deploys it from `main`. See [docs/evaluation-site.md](docs/evaluation-site.md).
 

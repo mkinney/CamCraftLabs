@@ -15,6 +15,7 @@
 //! its pictures (CamCraftLabs#237) in `page`, `picture` and `render_cli`.
 
 pub mod bosses;
+pub mod cards;
 pub mod cast;
 pub mod cast_feed;
 pub mod cast_findings;

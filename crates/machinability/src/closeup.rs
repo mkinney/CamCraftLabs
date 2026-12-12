@@ -7,6 +7,7 @@
 use crate::analysis::Analysis;
 use crate::geom::{Mesh, Tri, add, dot, scale, unit};
 use crate::render::{Camera, View, colour, esc, hex};
+use findings::Finding;
 use std::collections::BTreeSet;
 use std::fmt::Write;
 
@@ -100,10 +101,16 @@ pub fn of_places(mesh: &Mesh, a: &Analysis, places: &[usize], number: usize) -> 
         .filter_map(|&i| a.marks.get(i))
         .flat_map(|m| m.faces.iter().copied())
         .collect();
+    of_faces(mesh, f, &faces, number)
+}
+
+/// The close-up SVG of finding `f` that marks `faces`, labelled as card `number`. The mold check
+/// (CamCraftLabs#428) draws its close-ups with it.
+pub fn of_faces(mesh: &Mesh, f: &Finding, faces: &BTreeSet<usize>, number: usize) -> String {
     let view = if faces.is_empty() {
         View::Iso
     } else {
-        best_view(mesh, &faces)
+        best_view(mesh, faces)
     };
     let cam = Camera::new(view, mesh);
     let all = bounds(&cam, mesh.tris.iter()).unwrap_or([0.0, 0.0, 1.0, 1.0]);

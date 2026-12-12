@@ -1,0 +1,160 @@
+# Spec for the generated rule file rules/generated/mach3.toml (CamCraftLabs#363).
+# Mill only: every rule cites verified ncfacts claims of data/ncfacts/mach3.jsonl
+# from the Mach3Mill guide (no qualifier, or the qualifier the claim carries).
+# The Mach3Turn claims (modal groups p.105, lathe cycles) are left for a turn set.
+# The faulty program is the negative test of the claim: the rule must fire on it.
+
+control = "mach3"
+title = "Mach3 (mill, generated from ncfacts)"
+
+[docs]
+"Using Mach3Mill: a user's guide to installation, configuration and operation (ArtSoft)" = "Using-Mach3Mill-1.84"
+
+[[rule]]
+id = "MACH3-01"
+predicate = "claims"
+page = 122
+claims = [
+  { subject = "G4", predicate = "requires_word", object = "P", page = 122 },
+]
+check = { kind = "requires_word", triggers = ["G04"], any_of = ["P"] }
+why = "A dwell G4 gives its time in a P word; without P there is no dwell time."
+clean = "G4 P0.5\n"
+fault = "G4\n"
+
+[[rule]]
+id = "MACH3-02"
+predicate = "claims"
+page = 122
+claims = [
+  { subject = "G10", qualifier = "tool-offset", predicate = "requires_word", object = "L1 and P", page = 122 },
+  { subject = "G10", qualifier = "work-offset", predicate = "requires_word", object = "L2 and P", page = 123 },
+]
+check = { kind = "requires_word", triggers = ["G10"], any_of = ["L"] }
+why = "G10 needs an L word that selects what it sets (L1 a tool offset, L2 a work offset)."
+clean = "G10 L2 P1 X0 Y0\n"
+fault = "G10 P1 X0 Y0\n"
+
+[[rule]]
+id = "MACH3-03"
+predicate = "claims"
+page = 122
+claims = [
+  { subject = "G10", qualifier = "tool-offset", predicate = "requires_word", object = "L1 and P", page = 122 },
+  { subject = "G10", qualifier = "work-offset", predicate = "requires_word", object = "L2 and P", page = 123 },
+]
+check = { kind = "requires_word", triggers = ["G10"], any_of = ["P"] }
+why = "G10 names the tool or the fixture whose offset it sets in a P word. Without P the control does not know which entry to change."
+clean = "G10 L2 P1 X0 Y0\n"
+fault = "G10 L2 X0 Y0\n"
+
+[[rule]]
+id = "MACH3-04"
+predicate = "claims"
+page = 123
+claims = [
+  { subject = "G12", predicate = "requires_word", object = "I", page = 123 },
+  { subject = "G13", predicate = "requires_word", object = "I", page = 123 },
+]
+check = { kind = "requires_word", triggers = ["G12", "G13"], any_of = ["I"] }
+why = "The circular pocket moves G12/G13 take the circle size from the I word."
+clean = "G12 I0.5 F10.\n"
+fault = "G12 F10.\n"
+
+[[rule]]
+id = "MACH3-05"
+predicate = "claims"
+page = 129
+claims = [
+  { subject = "G73", predicate = "requires_word", object = "Q", page = 129 },
+]
+check = { kind = "requires_word", triggers = ["G73"], any_of = ["Q"] }
+why = "The high-speed peck drilling cycle G73 needs its peck depth in a Q word."
+clean = "G73 X1. Y1. Z-0.5 R0.1 Q0.1 F5.\n"
+fault = "G73 X1. Y1. Z-0.5 R0.1 F5.\n"
+
+[[rule]]
+id = "MACH3-06"
+predicate = "claims"
+page = 131
+claims = [
+  { subject = "G83", predicate = "requires_word", object = "Q", page = 131 },
+]
+check = { kind = "requires_word", triggers = ["G83"], any_of = ["Q"] }
+why = "The peck drilling cycle G83 needs its peck depth in a Q word."
+clean = "G83 X1. Y1. Z-0.5 R0.1 Q0.1 F5.\n"
+fault = "G83 X1. Y1. Z-0.5 R0.1 F5.\n"
+
+[[rule]]
+id = "MACH3-07"
+predicate = "claims"
+page = 127
+claims = [
+  { subject = "G41", predicate = "conflicts_with", object = "G18, G19, G41, G42", page = 127 },
+  { subject = "G42", predicate = "conflicts_with", object = "G18, G19, G41, G42", page = 127 },
+]
+check = { kind = "forbidden_while", codes = ["G41", "G42"], state = "cutter_comp" }
+why = "Cutter compensation cannot be turned on while it is already on; cancel it with G40 first."
+clean = "G40\nG41 D1 G1 X1. Y0 F10.\n"
+fault = "G41 D1 G1 X1. Y0 F10.\nG42 D1 G1 X2. Y0\n"
+
+[[rule]]
+id = "MACH3-08"
+predicate = "claims"
+page = 128
+claims = [
+  { subject = "G53", predicate = "conflicts_with", object = "G41, G42", page = 128 },
+]
+check = { kind = "forbidden_while", codes = ["G53"], state = "cutter_comp", same_block = true }
+why = "A move in machine coordinates G53 is not allowed while cutter compensation is on."
+clean = "G53 G0 Z0\n"
+fault = "G41 D1 G1 X1. F10.\nG53 G0 Z0\n"
+
+[[rule]]
+id = "MACH3-09"
+predicate = "claims"
+page = 116
+claims = [
+  { subject = "block", predicate = "limit", object = "0 to 4 M words per line", page = 116 },
+]
+check = { kind = "max_per_block", letter = "M", max = 4 }
+why = "A line may hold at most four M words; the control rejects a line with more."
+clean = "M3 M8\n"
+fault = "M3 M7 M8 M48 M49\n"
+
+[[rule]]
+id = "MACH3-10"
+predicate = "claims"
+page = 138
+claims = [
+  { subject = "M98", qualifier = "internal", predicate = "requires_word", object = "P", page = 138 },
+  { subject = "M98", qualifier = "external", predicate = "note", object = "calls external file via M98 (filename) L~", page = 138 },
+]
+check = { kind = "requires_word", triggers = ["M98"], any_of = ["P"], or_file = true }
+why = "A subroutine call M98 names a subroutine of the same file in a P word, or another file by its name in round brackets directly after M98."
+clean = "M98 P100\n"
+fault = "M98\n"
+
+[[rule]]
+id = "MACH3-11"
+predicate = "claims"
+page = 139
+claims = [
+  { subject = "T", predicate = "limit", object = "0 to 255", page = 139 },
+]
+check = { kind = "word_range", word = "T", min = 0, max = 255, integer = true }
+why = "A tool number T is a whole number from 0 to 255; any other value names no tool."
+clean = "T4 M6\n"
+fault = "T256 M6\n"
+
+[[rule]]
+id = "MACH3-12"
+predicate = "claims"
+page = 114
+claims = [
+  { subject = "N", predicate = "limit", object = "0 to 99999 (max 5 digits, unsigned)", page = 114 },
+]
+check = { kind = "word_range", word = "N", min = 0, max = 99999, integer = true }
+why = "A line number N is a whole number of at most five digits."
+clean = "N10 G0 X1.\n"
+fault = "N100000 G0 X1.\n"

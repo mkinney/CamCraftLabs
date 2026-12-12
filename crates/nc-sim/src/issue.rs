@@ -20,10 +20,21 @@ pub struct Issue {
     pub cite: Option<Cite>,
     /// Used when no manual page applies (a machine value or an own rule).
     pub basis: Option<String>,
+    /// The manual page of `basis`, when the machine file names one for the value.
+    pub basis_page: Option<u32>,
     pub fix: Option<String>,
 }
 
 impl Issue {
+    /// The source as one line of text. The text of a machine value can name more than one
+    /// document, so its page goes first and not after the last of them.
+    pub fn source_line(&self, file: &str) -> String {
+        match (&self.cite, &self.basis, self.basis_page) {
+            (None, Some(b), Some(page)) => format!("manual p.{page}: {b}"),
+            _ => self.to_finding(file).why.source.show(),
+        }
+    }
+
     /// The issue in the shared finding form.
     pub fn to_finding(&self, file: &str) -> Finding {
         let source = match (&self.cite, &self.basis) {
@@ -34,7 +45,8 @@ impl Issue {
             },
             (None, Some(b)) => Source {
                 document: Some(b.clone()),
-                ..Source::default()
+                page: self.basis_page,
+                ncfact: None,
             },
             (None, None) => Source {
                 document: Some("nc-sim (no source given)".to_string()),

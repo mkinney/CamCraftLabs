@@ -46,6 +46,9 @@ pub struct Block {
     pub is_percent: bool,
     /// Word-format problems found while tokenizing (text, raw word).
     pub format_issues: Vec<(FormatIssue, String)>,
+    /// The codes with a text in round brackets directly after them. The text
+    /// is a comment, or for some codes a file name (Mach3 `M98 (part.tap)`).
+    pub bracketed: Vec<Code>,
 }
 
 /// A word-format problem.
@@ -165,8 +168,13 @@ fn tokenize_line(line_no: usize, line: &str, keywords: &[String]) -> Block {
         let c = chars[i];
         match c {
             '(' => {
+                let start = i + 1;
                 while i < chars.len() && chars[i] != ')' {
                     i += 1;
+                }
+                let named = i < chars.len() && chars[start..i].iter().any(|c| !c.is_whitespace());
+                if named && let Some(code) = block.words.last().and_then(Word::code) {
+                    block.bracketed.push(code);
                 }
                 i += 1;
             }

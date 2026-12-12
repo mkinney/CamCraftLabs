@@ -164,12 +164,15 @@ impl Sim<'_> {
             let pockets = self.machine.changer.pockets;
             if self.st.tool > pockets && self.st.tool != 0 {
                 let t = self.st.tool;
-                self.note(
+                self.note_with(
                     b,
+                    "changer.pockets",
                     "NS-TOOL-POCKET",
                     Severity::Note,
                     format!("T{t} has no pocket in the tool changer"),
                     "the changer of this machine has fewer pockets than this tool number; load the tool by hand or keep it out of the changer",
+                    None,
+                    None,
                 );
             }
         }
@@ -189,6 +192,7 @@ impl Sim<'_> {
         if s > max {
             self.note_with(
                 b,
+                "spindle.max_rpm",
                 "NS-RPM-MAX",
                 Severity::Costly,
                 format!("spindle speed S{s} is above the machine maximum"),
@@ -199,6 +203,7 @@ impl Sim<'_> {
         } else if s > 0.0 && s < min {
             self.note_with(
                 b,
+                "spindle.min_rpm",
                 "NS-RPM-MIN",
                 Severity::Costly,
                 format!("spindle speed S{s} is below the machine minimum"),
