@@ -1,6 +1,6 @@
 # The SolidCraft design reader of the web pages (CamCraftLabs#430), for a job that then builds the
 # machinability page: puts the built engine in target/design-reader, where
-# crates/machinability-sc/build.sh looks for it. The engine takes most of an hour to build on a runner
+# crates/machinability-sc/build.sh looks for it. The engine takes over 20 minutes to build on a runner
 # and changes only with its own sources, so the built one (about 40 MB) is kept in the cache: a job
 # with the cache builds no SolidCraft at all. GitHub gives a run on main only the caches that main
 # saved, never one of a pull request.
