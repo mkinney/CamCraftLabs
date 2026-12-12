@@ -9,12 +9,12 @@ jobs:
   rust:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Skip when there is no Rust workspace yet
         id: ws
         run: test -f Cargo.toml && echo "present=true" >> "$GITHUB_OUTPUT" || echo "present=false" >> "$GITHUB_OUTPUT"
       - if: steps.ws.outputs.present == 'true'
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
         with:
           components: clippy, rustfmt
       - if: steps.ws.outputs.present == 'true'
@@ -33,8 +33,8 @@ jobs:
     # CamCraftLabs#33: the test parts from their STEP files, through the OpenCascade reader container
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
       - name: Build the STEP reader image
         run: docker build -t camcraftlabs-step-reader tools/step-reader
       - name: Test parts from STEP
@@ -52,8 +52,8 @@ jobs:
   ncfacts-extract:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Install poppler (pdftotext, pdfinfo)
@@ -64,7 +64,7 @@ jobs:
       - name: formulas-extract tests (golden draft, no page text, verify and audit; CamCraftLabs#185, #186)
         working-directory: tools/formulas-extract
         run: python -m unittest discover -s tests -t . -v
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
       - name: "End to end: the live CLI writes a verified ncfacts file (CamCraftLabs#6)"
         working-directory: tools/ncfacts-extract
         run: python3 tests/e2e_to_loader.py --out "$RUNNER_TEMP/demo-1.jsonl"
@@ -81,8 +81,8 @@ jobs:
     # recorded in pilot/camcraft-audit/results/).
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Driver unit tests
@@ -91,8 +91,8 @@ jobs:
   mutation:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Mutation-check tests (CamCraftLabs#55); cargo-mutants itself is not run in CI
@@ -103,17 +103,33 @@ jobs:
     # `release` environment. On every PR, so a new release folder is held to it.
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Release guard tests (a tag on a side branch is refused)
         run: python3 -I release/test_release_guard.py -v
+  workflow-pins:
+    # CamCraftLabs#377: every action in every workflow (this repository and the
+    # plugin release repositories under release/*/repo) is pinned to a commit
+    # SHA with its version as a comment, and every workflow sets permissions.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Tests of the pin check
+        run: python3 -I -m unittest discover -s scripts/workflows -p 'test_*.py' -v
+      - name: No unpinned action and no workflow without permissions
+        run: python3 -I scripts/workflows/pinned.py
   support:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Support-tier rule tests (CamCraftLabs#39)
@@ -132,11 +148,11 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable branch, 2026-12-10
         with:
           targets: wasm32-unknown-unknown
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - name: Site tests (status rules, README parsing, output check)
@@ -158,7 +174,7 @@ jobs:
         run: python3 -I scripts/site/redirect_apache.py
       - name: Stage the site for Cloudflare Pages (_headers, 404.html, no .htaccess; CamCraftLabs#338)
         run: python3 -I scripts/site/pages.py stage target/site target/pages
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
       - name: Test the built formulas-web page (the module through the page's glue; no upload, no suggested value)
@@ -173,13 +189,13 @@ jobs:
         run: node scripts/site/cache-test.mjs
       - name: Verdict of the live page check that runs after each deploy
         run: node --test crates/machinability-web/web/live-test.test.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: labs-site
           path: target/site
           # The cache rules (.htaccess) are part of what gets deployed (CamCraftLabs#329).
           include-hidden-files: true
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: labs-pages
           path: target/pages
@@ -214,20 +230,16 @@ jobs:
       # The public name of the site (not a secret). README links it.
       LABS_URL: https://labs.craftydevs.org/
     steps:
-      # actions/checkout v4
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # actions/setup-node v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
-      # actions/setup-python v5
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      # actions/download-artifact v4
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: labs-pages
           path: target/pages
