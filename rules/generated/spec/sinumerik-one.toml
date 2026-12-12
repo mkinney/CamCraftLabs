@@ -1,0 +1,259 @@
+# Spec for the generated rule file rules/generated/sinumerik-one.toml (CamCraftLabs#443).
+# Native Siemens language only (not the ISO dialect after G291). Every rule cites verified
+# ncfacts claims of data/ncfacts/sinumerik-one.jsonl. The faulty program is the negative
+# test of the claim: the rule must fire on it.
+
+control = "sinumerik-one"
+title = "Siemens Sinumerik ONE (generated from ncfacts)"
+keywords = ["NORM", "KONT", "KONTC", "KONTT"]
+
+[docs]
+"SINUMERIK ONE NC programming Programming Manual A5E48054250B AL" = "A5E48054250B AL"
+
+[[rule]]
+id = "SINUMERIK-ONE-01"
+predicate = "claims"
+page = 390
+claims = [
+  { subject = "G4", predicate = "same_block", object = "must be alone in block", page = 390 },
+]
+check = { kind = "only_g_code", codes = ["G04"] }
+why = "A dwell G4 must have its own block: no other G code may share it."
+clean = "N50 G4 F1\n"
+fault = "N50 G4 F1 G90\n"
+
+[[rule]]
+id = "SINUMERIK-ONE-02"
+predicate = "claims"
+page = 390
+claims = [
+  { subject = "G4", predicate = "takes_word", object = "F, S", page = 390 },
+]
+check = { kind = "requires_word", triggers = ["G04"], any_of = ["F", "S"] }
+why = "A dwell G4 needs its duration: F in seconds or S in spindle turns. Inferred: the claim only says that G4 takes these words."
+clean = "N50 G4 F1\n"
+fault = "N50 G4\n"
+
+[[rule]]
+id = "SINUMERIK-ONE-03"
+predicate = "claims"
+page = 191
+claims = [
+  { subject = "G110", predicate = "same_block", object = "alone in its own block", page = 191 },
+  { subject = "G111", predicate = "same_block", object = "alone in its own block", page = 191 },
+  { subject = "G112", predicate = "same_block", object = "alone in its own block", page = 191 },
+]
+check = { kind = "only_g_code", codes = ["G110", "G111", "G112"] }
+why = "A pole definition G110, G111 or G112 must have its own block."
+clean = "N60 G111 X20 Y10\n"
+fault = "N60 G90 G111 X20 Y10\n"
+
+[[rule]]
+id = "SINUMERIK-ONE-04"
+predicate = "claims"
+page = 334
+claims = [
+  { subject = "G58", predicate = "same_block", object = "must be alone in block", page = 334 },
+  { subject = "G59", predicate = "same_block", object = "must be alone in block", page = 334 },
+]
+check = { kind = "only_g_code", codes = ["G58", "G59"] }
+why = "On this control G58 and G59 shift the programmable offset and must have their own block; they are not work offsets 5 and 6 as on an ISO control."
+clean = "N60 G58 X10\n"
+fault = "N60 G90 G58 G0 X10 Y0\n"
+
+# Page 1307 also states that a block holds at most one G command of each group.
+[[rule]]
+id = "SINUMERIK-ONE-05"
+predicate = "in_modal_group"
+groups = ["1", "2", "6", "7", "8", "9", "10", "12", "13", "14", "15", "18"]
+page = 1308
+why = "A block may hold at most one G code of each group; two of one group contradict each other (for example G0 and G1)."
+clean = "N10 G17 G90 G94 G54 G40\nN20 G0 X0 Y0\n"
+fault = "N20 G0 G1 X0 Y0\n"
+
+[[rule]]
+id = "SINUMERIK-ONE-06"
+predicate = "claims"
+page = 275
+claims = [
+  { subject = "G41", predicate = "same_block", object = "requires at least one plane geometry axis", page = 275 },
+  { subject = "G42", predicate = "same_block", object = "requires at least one plane geometry axis", page = 275 },
+]
+check = { kind = "requires_word", triggers = ["G41", "G42"], any_of = ["X", "Y", "Z"] }
+why = "Turning on tool radius compensation G41 or G42 needs at least one axis of the working plane in the block. Weaker than the claim: the check does not read which plane is active."
+clean = "N70 G1 G41 X5 Y0 F800\n"
+fault = "N70 G1 G41 F800\n"
+
+# A warning: a block that the tokenizer skips (for example one with `CHF=`) can hold the
+# G1 that ended the arc mode.
+[[rule]]
+id = "SINUMERIK-ONE-07"
+predicate = "claims"
+page = 275
+severity = "warning"
+claims = [
+  { subject = "G40", predicate = "same_block", object = "requires G0 or G1 active", page = 275 },
+  { subject = "G41", predicate = "same_block", object = "requires G0 or G1 active", page = 275 },
+  { subject = "G42", predicate = "same_block", object = "requires G0 or G1 active", page = 275 },
+]
+check = { kind = "forbidden_while", codes = ["G40", "G41", "G42"], state = "arc_motion" }
+why = "Tool radius compensation can only be turned on or off in a straight move, with G0 or G1 active. Only a warning: a G1 in a block with an assignment such as CHF= is not read."
+clean = "N70 G2 X10 Y0 I5 J0 F300\nN80 G1 G41 X20 Y0\n"
+fault = "N70 G2 X10 Y0 I5 J0 F300\nN80 G41 X20 Y0\n"
+
+[[rule]]
+id = "SINUMERIK-ONE-08"
+predicate = "claims"
+page = 279
+severity = "warning"
+claims = [
+  { subject = "G41", predicate = "requires_word", object = "D", page = 279 },
+  { subject = "G42", predicate = "requires_word", object = "D", page = 279 },
+]
+check = { kind = "requires_word", triggers = ["G41", "G42"], any_of = ["D"], scope = "modal" }
+why = "Tool radius compensation needs an active cutting edge D, in its block or an earlier one. Only a warning: a D in a block with an assignment, or in a calling program, is not read."
+clean = "N20 T1 D1 M6\nN70 G1 G41 X5 Y0 F800\n"
+fault = "N20 T1 M6\nN70 G1 G41 X5 Y0 F800\n"
+
+# G17 is not in the check: a G17 that repeats the active plane is no plane change.
+[[rule]]
+id = "SINUMERIK-ONE-09"
+predicate = "claims"
+page = 280
+claims = [
+  { subject = "G41", predicate = "conflicts_with", object = "G17/G18/G19 plane change", page = 280 },
+  { subject = "G42", predicate = "conflicts_with", object = "G17/G18/G19 plane change", page = 280 },
+  { subject = "G18", predicate = "is_a", object = "Z/X working plane selection", page = 165 },
+  { subject = "G19", predicate = "is_a", object = "Y/Z working plane selection", page = 165 },
+]
+check = { kind = "forbidden_while", codes = ["G18", "G19"], state = "cutter_comp" }
+severity = "warning"
+why = "The working plane may not be changed while tool radius compensation G41 or G42 is on. Only a warning: the check does not read which plane is active, so a G18 that repeats the active plane is flagged too."
+clean = "N70 G1 G41 X5 Y0 F800\nN80 X0 Y10\nN90 G40 X0\nN95 G18\n"
+fault = "N70 G1 G41 X5 Y0 F800\nN80 G18 X0\n"
+
+[[rule]]
+id = "SINUMERIK-ONE-10"
+predicate = "claims"
+page = 244
+claims = [
+  { subject = "G33", predicate = "requires_word", object = "I, J, or K", page = 244 },
+]
+check = { kind = "requires_word", triggers = ["G33"], any_of = ["I", "J", "K"] }
+why = "The thread G33 needs its lead in an I, J or K word; F is ignored."
+clean = "N90 G33 Z-40 K2\n"
+fault = "N90 G33 Z-40 F2\n"
+
+[[rule]]
+id = "SINUMERIK-ONE-11"
+predicate = "claims"
+page = 248
+claims = [
+  { subject = "G34", predicate = "requires_word", object = "F", page = 248 },
+  { subject = "G35", predicate = "requires_word", object = "F", page = 248 },
+]
+check = { kind = "requires_word", triggers = ["G34", "G35"], any_of = ["F"] }
+why = "In a G34 or G35 block the F word is the change of the lead, not the feed rate, so the block needs its own F."
+clean = "N90 G34 Z-40 K2 F0.1\n"
+fault = "N90 G34 Z-40 K2\n"
+
+[[rule]]
+id = "SINUMERIK-ONE-12"
+predicate = "claims"
+page = 267
+claims = [
+  { subject = "G63", predicate = "requires_word", object = "F", page = 267 },
+]
+check = { kind = "requires_word", triggers = ["G63"], any_of = ["F"], scope = "modal" }
+why = "Tapping with a compensating chuck (G63) runs at the programmed feed rate, which must be the spindle speed times the pitch. Weaker than the claim: an F of an earlier block passes."
+clean = "N90 G63 Z-20 F200\n"
+fault = "N90 G63 Z-20\n"
+
+[[rule]]
+id = "SINUMERIK-ONE-13"
+predicate = "claims"
+page = 117
+claims = [
+  { subject = "G96", predicate = "requires_word", object = "S on first selection and F if G95 not active", page = 117 },
+  { subject = "G961", predicate = "requires_word", object = "S on first selection", page = 117 },
+  { subject = "G962", predicate = "requires_word", object = "S on first selection", page = 117 },
+]
+check = { kind = "requires_word", triggers = ["G96", "G961", "G962"], any_of = ["S"], scope = "modal" }
+why = "Constant cutting speed needs an S word when it is first selected. Weaker than the claim: an S of an earlier block (a spindle speed) passes."
+clean = "N30 G96 S200 M4\n"
+fault = "N30 G96 M4\n"
+
+[[rule]]
+id = "SINUMERIK-ONE-14"
+predicate = "claims"
+page = 366
+claims = [
+  { subject = "M", predicate = "limit", object = "maximum 5 per NC block", page = 366 },
+]
+check = { kind = "max_per_block", letter = "M", max = 5 }
+why = "A block may hold at most five M functions."
+clean = "N10 M3 M8\n"
+fault = "N10 M3 M7 M8 M41 M10 M11\n"
+
+[[rule]]
+id = "SINUMERIK-ONE-15"
+predicate = "claims"
+page = 366
+claims = [
+  { subject = "T", predicate = "limit", object = "maximum 1 per NC block", page = 366 },
+]
+check = { kind = "max_per_block", letter = "T", max = 1 }
+why = "A block may hold one tool selection T."
+clean = "N20 T1 D1 M6\n"
+fault = "N20 T1 T2 M6\n"
+
+[[rule]]
+id = "SINUMERIK-ONE-16"
+predicate = "claims"
+page = 366
+claims = [
+  { subject = "D", predicate = "limit", object = "maximum 1 per NC block", page = 366 },
+]
+check = { kind = "max_per_block", letter = "D", max = 1 }
+why = "A block may hold one tool offset selection D."
+clean = "N20 T1 D1 M6\n"
+fault = "N20 T1 D1 D2 M6\n"
+
+[[rule]]
+id = "SINUMERIK-ONE-17"
+predicate = "claims"
+page = 127
+claims = [
+  { subject = "F", qualifier = "feedrate", predicate = "limit", object = "one F value per NC block", page = 127 },
+]
+check = { kind = "max_per_block", letter = "F", max = 1 }
+why = "A block may hold one path feed rate F."
+clean = "N30 G1 X10 F300\n"
+fault = "N30 G1 X10 F300 F500\n"
+
+[[rule]]
+id = "SINUMERIK-ONE-18"
+predicate = "claims"
+page = 72
+claims = [
+  { subject = "T", qualifier = "deactivated-tool-mgmt", predicate = "limit", object = "tool number range 0 to 32000", page = 72 },
+]
+check = { kind = "word_range", word = "T", min = 0, max = 32000, integer = true }
+why = "A tool number T is a whole number from 0 to 32000 (T0 deselects the tool). The claim is for a control without tool management; with it, a T number is a magazine location or the tool is called by name."
+clean = "N20 T4 D1 M6\n"
+fault = "N20 T32001 D1 M6\n"
+
+[[rule]]
+id = "SINUMERIK-ONE-19"
+predicate = "claims"
+page = 53
+severity = "warning"
+claims = [
+  { subject = "M2", predicate = "is_a", object = "end-of-program command", page = 53 },
+  { subject = "M30", predicate = "is_a", object = "end-of-program command", page = 53 },
+  { subject = "M17", predicate = "is_a", object = "end-of-program command", page = 53 },
+]
+check = { kind = "program_end", codes = ["M02", "M30", "M17"] }
+why = "A program ends with M2 or M30 (main program) or M17 (subprogram). Only a warning: a subprogram may end with RET, which this check does not read."
+clean = "N140 M30\n"
+fault = "N140 M5\n"

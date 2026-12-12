@@ -33,6 +33,7 @@ pub mod requirement;
 pub mod room;
 pub mod runlog;
 pub mod saved;
+pub mod update;
 
 #[cfg(all(target_arch = "wasm32", feature = "component"))]
 mod component;
