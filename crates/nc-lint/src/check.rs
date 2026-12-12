@@ -100,8 +100,11 @@ fn check_before(rule: &Rule, block: &Block, modal: &Modal) -> Option<String> {
             codes: c,
             state,
             same_block,
+            plane_change,
         } => {
-            let (code, here) = forbidden_now(block, modal, &codes(c), *state, *same_block)?;
+            let mut list = codes(c);
+            list.retain(|&c| !*plane_change || c != ('G', modal.plane));
+            let (code, here) = forbidden_now(block, modal, &list, *state, *same_block)?;
             let when = if here { " (set in this block)" } else { "" };
             Some(format!("{} while {}{when}", show(code), state_name(*state)))
         }
@@ -179,9 +182,8 @@ fn state_name(s: State) -> &'static str {
     }
 }
 
-/// A code of `list` that is commanded in a forbidden state: the state before
-/// the block, or (with `same_block`) a code of the block that turns the state
-/// on. The second value is true when only the block's own code set the state.
+/// A code of `list` that is commanded in a forbidden state: the state before the block, or (with
+/// `same_block`) a code of the block that turns it on (then the second value is true).
 fn forbidden_now(
     block: &Block,
     modal: &Modal,
@@ -209,8 +211,7 @@ fn forbidden_now(
     if !same_block || !setters.iter().any(|c| block.has_code(*c)) {
         return None;
     }
-    // A setter is not forbidden by its own state in its own block: turning
-    // compensation on twice is its own rule, on the state before the block.
+    // A setter is not forbidden by its own state in its block: "on twice" is a rule of its own.
     list.iter()
         .copied()
         .find(|c| block.has_code(*c) && !setters.contains(c))
