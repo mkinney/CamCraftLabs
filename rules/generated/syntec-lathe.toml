@@ -46,14 +46,3 @@ from_facts = [
   { subject = "G97", predicate = "cancels", object = "G96 constant surface speed", page = 159 },
 ]
 why = "Taper and spiral threads with G33 cannot be cut while constant surface speed G96 is on; switch to a fixed speed with G97 first."
-
-[[rule]]
-id = "SYNTEC-LATHE-04"
-kind = "full_circle_r"
-fact = "Check of the spec, from verified ncfacts claims (syntec-lathe p.19): G02 R limit: under 180 degrees; G03 R limit: under 180 degrees."
-source = { doc = "SYNTEC-LATHE-PROG", page = 19 }
-from_facts = [
-  { subject = "G02 R", predicate = "limit", object = "under 180 degrees", page = 19 },
-  { subject = "G03 R", predicate = "limit", object = "under 180 degrees", page = 19 },
-]
-why = "The R form of G02 and G03 is for arcs under 180 degrees; a full circle needs the centre I and K."

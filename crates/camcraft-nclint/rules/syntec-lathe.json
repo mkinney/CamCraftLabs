@@ -49,16 +49,6 @@
       },
       "state": "constant_surface_speed",
       "why": "Taper and spiral threads with G33 cannot be cut while constant surface speed G96 is on; switch to a fixed speed with G97 first."
-    },
-    {
-      "fact": "Check of the spec, from verified ncfacts claims (syntec-lathe p.19): G02 R limit: under 180 degrees; G03 R limit: under 180 degrees.",
-      "id": "SYNTEC-LATHE-04",
-      "kind": "full_circle_r",
-      "source": {
-        "doc": "SYNTEC-LATHE-PROG",
-        "page": 19
-      },
-      "why": "The R form of G02 and G03 is for arcs under 180 degrees; a full circle needs the centre I and K."
     }
   ],
   "title": "SYNTEC lathe (generated from ncfacts)"

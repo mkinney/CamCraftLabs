@@ -50,18 +50,6 @@ why = "Taper and spiral threads with G33 cannot be cut while constant surface sp
 clean = "G97 S500 M03\nG33 Z-20. F1.5\n"
 fault = "G96 S120 M03\nG33 Z-20. F1.5\n"
 
-# A full circle is an arc of 360 degrees, which the R format cannot give. The check
-# starts in G17 and reads the ZX plane only after a written G18 (the control's power-on
-# plane, p. 34): a program without G18 is not checked, it is not flagged.
-[[rule]]
-id = "SYNTEC-LATHE-04"
-predicate = "claims"
-page = 19
-claims = [
-  { subject = "G02 R", predicate = "limit", object = "under 180 degrees", page = 19 },
-  { subject = "G03 R", predicate = "limit", object = "under 180 degrees", page = 19 },
-]
-check = { kind = "full_circle_r" }
-why = "The R form of G02 and G03 is for arcs under 180 degrees; a full circle needs the centre I and K."
-clean = "G18\nG00 X20. Z0.\nG02 X20. Z0. I-10. K0. F0.2\n"
-fault = "G18\nG00 X20. Z0.\nG02 X20. Z0. R10. F0.2\n"
+# No full-circle-with-R rule (G02/G03 R under 180 degrees, p. 19): the `full_circle_r`
+# check tracks only X, Y and Z endpoints and starts in G17, so an incremental W arc and
+# an arc without a written G18 would be flagged wrongly (docs/decisions/450-nclint-wave14.md).

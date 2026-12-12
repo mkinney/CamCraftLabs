@@ -16,7 +16,7 @@ use nc_lint::{RuleSet, lint};
 /// (docs/decisions/450-nclint-wave14.md).
 const WAVE14: [(&str, usize); 3] = [
     ("sinumerik-802d-turn", 8),
-    ("syntec-lathe", 4),
+    ("syntec-lathe", 3),
     ("syntec-mill", 4),
 ];
 
@@ -173,6 +173,33 @@ fn syntec_mill_compensation_needs_a_straight_move() {
     assert_eq!(
         ids("G02 X20. Y10. R10. F500.\nG01 G40 X30.\n", &set),
         Vec::<String>::new()
+    );
+}
+
+/// Lathe arcs written with R lint clean: an incremental W endpoint (the shared engine
+/// does not track U/W) and an arc without a written G18 (the lathe starts in G18,
+/// p. 34). A full-circle check read both as a full circle; the set has none.
+#[test]
+fn syntec_lathe_r_arcs_with_w_or_without_g18_are_not_flagged() {
+    let set = generated("syntec-lathe");
+    let none = Vec::<String>::new();
+    assert_eq!(
+        ids("G18\nG00 X20. Z0.\nG02 X20. W-10. R10. F0.2\n", &set),
+        none
+    );
+    assert_eq!(
+        ids("G18\nG00 X20. Z0.\nG02 X20. Z-10. R10. F0.2\n", &set),
+        none
+    );
+    assert_eq!(
+        ids("G00 X20. Y0. Z0.\nG02 X20. Z-10. R10. F0.2\n", &set),
+        none
+    );
+    assert!(
+        set.rules
+            .iter()
+            .all(|r| !matches!(r.check, Check::FullCircleR { .. })),
+        "syntec-lathe has a full-circle check, which misreads U/W arcs"
     );
 }
 
