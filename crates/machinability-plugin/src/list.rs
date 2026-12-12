@@ -7,7 +7,7 @@
 //! rating the design again.
 //! Provenance: our own layout of the machinability crate's groups and deductions.
 
-use crate::panel::{self, rows_of, severity_id, severity_word, short_place};
+use crate::panel::{self, WIDTH, severity_id, severity_word, short_place, wrap};
 use crate::report::Cell;
 use machinability::Analysis;
 use serde::{Deserialize, Serialize};
@@ -128,7 +128,7 @@ pub fn model(a: &Analysis, ids: &[String], radius: f64) -> Model {
                 let detail = f.location.detail.clone().unwrap_or_default();
                 Some(Place {
                     id: ids.get(n).cloned().unwrap_or_default(),
-                    text: clip(&format!("{}. {}", n + 1, short_place(&detail))),
+                    text: format!("{}. {}", n + 1, short_place(&detail)),
                 })
             })
             .collect();
@@ -190,7 +190,7 @@ pub fn rule_text(r: &Rule) -> String {
     } else {
         String::new()
     };
-    clip(&format!("{}: {}{points}", r.title, places(r.count)))
+    format!("{}: {}{points}", r.title, places(r.count))
 }
 
 /// The text of a problem's row: "Cannot be made as designed: 72 places".
@@ -200,22 +200,22 @@ pub fn problem_text(p: &Problem) -> String {
         .as_ref()
         .map(|m| format!(" ({m})"))
         .unwrap_or_default();
-    clip(&format!("{}: {}{measured}", p.severity, places(p.count)))
+    format!("{}: {}{measured}", p.severity, places(p.count))
 }
 
-fn clip(t: &str) -> String {
-    rows_of(t, 1).pop().unwrap_or_default()
-}
-
-/// The cells of the list as `view` shows it. A rating with no findings has the clean rows of
-/// CamCraftLabs#337 ([`crate::clean::rows`]) in place of an empty table.
+/// The cells of the list as `view` shows it. A text longer than the panel's width goes on in the
+/// next row, which has the same id, so a click on either row is a click on the same thing
+/// (CamCraftLabs#309: no text cut off, the points always shown). A rating with no findings has
+/// the clean rows of CamCraftLabs#337 ([`crate::clean::rows`]) in place of an empty table.
 pub fn rows(m: &Model, view: &View) -> Vec<(String, Cell)> {
     let mut out = Vec::new();
     let mut add = |id: &str, text: &str, indent: i64| {
-        let k = out.len() / 3;
-        out.push((format!("/findings/{k}/id"), Cell::Text(id.into())));
-        out.push((format!("/findings/{k}/text"), Cell::Text(text.into())));
-        out.push((format!("/findings/{k}/indent"), Cell::Integer(indent)));
+        for line in wrap(text, WIDTH) {
+            let k = out.len() / 3;
+            out.push((format!("/findings/{k}/id"), Cell::Text(id.into())));
+            out.push((format!("/findings/{k}/text"), Cell::Text(line)));
+            out.push((format!("/findings/{k}/indent"), Cell::Integer(indent)));
+        }
     };
     if m.rules.is_empty() {
         crate::clean::rows(&m.checks, view, &mut add);
