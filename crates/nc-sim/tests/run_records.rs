@@ -154,6 +154,17 @@ fn the_run_sheet_has_one_blank_record_for_each_program_and_each_fills_into_a_val
             blank.validate().is_err(),
             "a blank record is not valid: {b}"
         );
+        // The blank carries the `checks` line that `settle` requires of an accepted run.
+        if let Some(key) = settle::required_check(&blank.program) {
+            assert!(
+                blank
+                    .measurement
+                    .iter()
+                    .any(|m| m.checks.as_deref() == Some(key)),
+                "{} lacks `checks = \"{key}\"`",
+                blank.program
+            );
+        }
         named.push(
             blank
                 .program
@@ -217,28 +228,29 @@ fn a_measurement_checks_only_a_known_machine_value_in_a_length_unit() {
 #[test]
 fn the_peck_gap_measurement_is_compared_with_the_machine_file() {
     let (_, machine) = common::rules_and_machine();
+    let run = sim_of("lane/nc-sim-machine/08-g73-peck-gap.nc");
     assert_eq!(machine.cycles.peck_clearance, 0.01);
     // Equal, and one DRO count away: no difference.
     for v in ["0.0100", "0.0101", "0.0099"] {
-        let d = peck(v, "in", "0.0001").measurement_differences(&machine);
+        let d = peck(v, "in", "0.0001").measurement_differences(&machine, &run);
         assert!(d.is_empty(), "{v}: {d:?}");
     }
     // Two counts away: a difference that names the value and the key.
-    let d = peck("0.0102", "in", "0.0001").measurement_differences(&machine);
+    let d = peck("0.0102", "in", "0.0001").measurement_differences(&machine, &run);
     assert_eq!(d.len(), 1, "{d:?}");
     assert!(
         d[0].contains("cycles.peck_clearance") && d[0].contains("0.0100"),
         "{d:?}"
     );
     // In mm: 0.254 mm is the same gap; 0.30 mm is not.
-    let same = peck("0.254", "mm", "0.001").measurement_differences(&machine);
+    let same = peck("0.254", "mm", "0.001").measurement_differences(&machine, &run);
     assert!(same.is_empty(), "{same:?}");
-    let off = peck("0.30", "mm", "0.001").measurement_differences(&machine);
+    let off = peck("0.30", "mm", "0.001").measurement_differences(&machine, &run);
     assert_eq!(off.len(), 1, "{off:?}");
     // A measurement that checks nothing is not compared.
     let mut free = peck("0.5", "in", "0.001");
     free.measurement[0].checks = None;
-    assert!(free.measurement_differences(&machine).is_empty());
+    assert!(free.measurement_differences(&machine, &run).is_empty());
 }
 
 #[test]
