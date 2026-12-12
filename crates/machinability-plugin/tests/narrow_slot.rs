@@ -194,13 +194,18 @@ fn the_corners_solidcraft_refuses_are_found_and_the_rest_are_rounded() {
     // Two that fit alone but not together: one of them is rounded.
     let pair = |s: &[usize]| (s.contains(&1) && s.contains(&2)).then(|| "no".to_string());
     assert_eq!(run(2, TRIES, pair), (vec![1], vec![2], vec![1], 3));
+    // One that is built alone but with no other corner: it is left, not the seven others.
+    let spoils = |s: &[usize]| (s.contains(&1) && s.len() > 1).then(|| "no".to_string());
+    let (kept, refused, built, _) = run(8, TRIES, spoils);
+    assert_eq!((&kept, refused), (&vec![2, 3, 4, 5, 6, 7, 8], vec![1]));
+    assert_eq!(built, kept);
 }
 
 #[test]
 fn a_fix_that_solidcraft_refuses_whole_stops_and_changes_nothing() {
     let (kept, refused, built, tries) = run(72, TRIES, |_| Some("no".into()));
     assert_eq!((kept.len(), refused.len(), built.len()), (0, 72, 0));
-    assert_eq!(tries, TRIES);
+    assert_eq!(tries, TRIES - 1);
     let gone = partial::most(&corners(3), TRIES, |_| Err::<Option<String>, _>("stopped"));
     assert_eq!(gone.unwrap_err(), "stopped");
 }

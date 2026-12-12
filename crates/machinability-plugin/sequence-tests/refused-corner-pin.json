@@ -1,9 +1,14 @@
 {
-  "description": "CamCraftLabs#461 probe: a pin in the pocket at the corner (5, 28).",
+  "description": "CamCraftLabs#461: SolidCraft itself refuses one corner's fillet, because a pin stands in the pocket beside it (5, 28). The plugin finds that corner with test fillets, deletes them, rounds the 7 others in one fillet and names the corner with SolidCraft's reason.",
   "design": "machinability_demo.sc",
   "steps": [
     {"command": "solid.cylinder", "params": {"radius": 1, "height": 5, "base": [6.5, 26.5, 25], "operation": "join", "name": "Pin"}},
-    {"entry": "fix", "params": {}, "expect": {"status": "probe", "refused": "probe"}},
+    {"entry": "fix", "params": {}, "expect": {"corners": 7, "chosen": 11, "status": "Rounded 7 of 11 corners with R3.9; 3 at 6 mm wide walls need R3 or less, SolidCraft refused 1 (finding 1), kept as they were. Score 0 → 0. 1 new finding(s). Undo to go back.", "refused": [
+      {"finding": 1, "at": [5.0, 28.0, 27.5], "why": "SolidCraft's fillet said: not supported yet: the fillet is larger than the faces beside its edges allow"},
+      {"finding": 5, "at": [30.0, -17.0, 25.0], "why": "its wall is 6.00 mm wide and the 2 fillets of R3.9 at its ends need 7.80 mm; R3 or less fits"},
+      {"finding": 6, "at": [30.0, -23.0, 25.0], "why": "its wall is 6.00 mm wide and the 2 fillets of R3.9 at its ends need 7.80 mm; R3 or less fits"},
+      {"finding": 7, "at": [0.0, -23.0, 25.0], "why": "its wall is 6.00 mm wide and the 2 fillets of R3.9 at its ends need 7.80 mm; R3 or less fits"}
+    ]}},
     {"command": "document.inspect", "fillets": 2}
   ]
 }

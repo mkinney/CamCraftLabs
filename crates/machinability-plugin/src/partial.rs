@@ -52,7 +52,8 @@ pub fn most<E>(
     };
     let (mut kept, mut refused): (Vec<Target>, Vec<Blocked>) = (Vec::new(), Vec::new());
     let mut groups = vec![targets.to_vec()];
-    let (mut left, mut last) = (tries, String::new());
+    // One try is for the test after the search.
+    let (mut left, mut last) = (tries.saturating_sub(1), String::new());
     while let Some(mut group) = groups.pop().filter(|g| !g.is_empty()) {
         if left == 0 {
             let why = format!("{last} (with other corners; the fix stopped after {tries} tries)");
@@ -82,6 +83,20 @@ pub fn most<E>(
             }
         }
         last = why;
+    }
+    // A corner that is built alone but spoils every fillet it shares would cost all the others
+    // (seen in SolidCraft: a corner beside a cross hole). So the larger side is tried without it.
+    if !kept.is_empty() && refused.len() > kept.len() {
+        let others: Vec<Target> = targets
+            .iter()
+            .filter(|t| refused.iter().any(|b| b.number == t.number))
+            .cloned()
+            .collect();
+        if attempt(&others)?.is_none() {
+            let why = format!("{last} (together with the other corners)");
+            refused = kept.iter().map(|t| refuse(t, &why)).collect();
+            kept = others;
+        }
     }
     kept.sort_by_key(|t| t.number);
     refused.sort_by_key(|b| b.number);
