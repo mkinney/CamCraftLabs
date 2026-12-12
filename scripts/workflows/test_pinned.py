@@ -66,6 +66,45 @@ class Problems(unittest.TestCase):
         found = pinned.problems(wf("- name: x", "  uses: actions/upload-artifact@v4"))
         self.assertEqual(found[0][0], 10)
 
+    def test_every_other_yaml_form_of_the_key_is_found(self):
+        ref = "actions/checkout@v4"
+        forms = {
+            "double quoted": [f'- "uses": {ref}'],
+            "single quoted": [f"- 'uses': {ref}"],
+            "quoted, no space": [f'- {{"uses":"{ref}"}}'],
+            "quoted second key": ["- name: x", f'  "uses": {ref}'],
+            "space before the colon": [f"- uses : {ref}"],
+            "flow mapping": [f"- {{uses: {ref}}}"],
+            "flow mapping, second key": [f"- {{name: x, uses: {ref}}}"],
+            "flow mapping over lines": ["- {name: x,", f"   uses: {ref}}}"],
+            "explicit key": ["- ? uses", f"  : {ref}"],
+            "explicit key over lines": ["- ?", "    uses", f"  : {ref}"],
+            "tag": [f"- !!str uses: {ref}"],
+            "anchor": [f"- &k uses: {ref}"],
+            "alias": [f"- *k : {ref}"],
+            "escape": [f'- "\\x75ses": {ref}'],
+            "unicode escape": [f'- "\\u0075ses": {ref}'],
+            "quoted key over lines": ['- {"us\\', f'   es": {ref}}}'],
+            "nested list item": [f"- - uses: {ref}"],
+            "value on the next line": ["- uses:", f"    {ref}"],
+            "folded value": ["- uses: >-", f"    {ref}"],
+        }
+        for name, steps in forms.items():
+            with self.subTest(name):
+                self.assertEqual(len(pinned.problems(wf(*steps))), 1)
+
+    def test_a_reusable_workflow_of_a_job_is_read(self):
+        head = HEAD.replace("    runs-on: ubuntu-latest\n    steps:\n", "")
+        for line in ("    uses: o/r/.github/workflows/x.yml@main\n",
+                     '    "uses": o/r/.github/workflows/x.yml@main\n'):
+            with self.subTest(line):
+                self.assertEqual([n for n, _ in pinned.problems(head + line)], [7])
+
+    def test_other_text_with_the_word_uses_is_no_finding(self):
+        steps = ("- name: what the job uses", '  "shell": bash', "  run: |",
+                 '    echo "the job uses: nothing"', "    test -n \"$x\" && echo '{\"a\": 1}'")
+        self.assertEqual(pinned.problems(wf(*steps)), [])
+
     def test_a_commented_out_uses_is_ignored(self):
         self.assertEqual(pinned.problems(wf("# - uses: actions/checkout@v4")), [])
 

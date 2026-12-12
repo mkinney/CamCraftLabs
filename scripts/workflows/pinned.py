@@ -10,7 +10,12 @@ and reports:
 - a `docker://` image without a `@sha256:` digest;
 - a workflow without a top-level `permissions:` (the default token can write).
 
-A local action (`uses: ./path`) needs no pin. Usage:
+A local action (`uses: ./path`) needs no pin.
+
+The check reads lines, not YAML (no parser in the standard library), so it
+accepts one form only: a plain `uses:` key that starts its line. Each other form
+in which YAML can write that key (quoted, `uses :`, `{uses: ...}`, `? uses`, a
+tag, anchor or alias, an escape) is a finding by itself, never skipped. Usage:
 
     python3 -I scripts/workflows/pinned.py [repository root]
 
@@ -36,11 +41,27 @@ PINNED = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}$")
 DOCKER = re.compile(r"^docker://\S+@sha256:[0-9a-f]{64}$")
 TOP_PERMISSIONS = re.compile(r"^permissions:")
 
+# Where a key can start: the line, a list item, an explicit key, a flow
+# collection; then any tags and anchors.
+KEY_START = r"(?:^|[{\[,]|(?:^|\s)[-?])\s*(?:[!&]\S*\s+)*"
+OTHER_FORMS = (
+    # "uses": / 'uses': / uses : / {uses: / !!str uses:
+    re.compile(KEY_START + r"(?:\"uses\"|'uses'|uses)\s*:", re.IGNORECASE),
+    # an explicit key (? uses), whose value is on another line
+    re.compile(r"(?:^\s*(?:-\s+)*|[{\[,]\s*)\?(?:\s|$)"),
+    # an alias as a key (*name :)
+    re.compile(KEY_START + r"\*[^\s,\[\]{}]+\s+:(?:\s|$)"),
+    # a key spelled with escapes ("\x75ses":)
+    re.compile(r"\"[^\"]*\\[xuU][0-9a-fA-F]+[^\"]*\"\s*:"),
+    # the end of a quoted key that began on an earlier line
+    re.compile(r"^[^\"]*[^\"\s{\[,][^\"]*\"\s*:(?:\s|$)"),
+)
+
 
 def split_value(value: str) -> tuple[str, str]:
     """The action reference and the comment after it (without '#')."""
     value = value.strip()
-    if value[:1] in "'\"":
+    if value.startswith(("'", '"')):
         quote = value[0]
         end = value.find(quote, 1)
         if end < 0:
@@ -67,6 +88,9 @@ def problems(text: str) -> list[tuple[int, str]]:
             continue
         m = USES.match(line)
         if not m:
+            if any(form.search(line) for form in OTHER_FORMS):
+                found.append((number, f"{line.strip()}: not a form this check reads; "
+                                      "write a plain `uses: ` key on its own line"))
             continue
         ref, comment = split_value(m["value"])
         if ref.startswith("./"):

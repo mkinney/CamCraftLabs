@@ -58,11 +58,20 @@ jobs:
     timeout-minutes: 90
     env:
       FUZZ_SECS: ${{ github.event_name == 'pull_request' && '15' || '300' }}
-      # The first run died while it built the kernel crates (exit 143, out of
-      # memory on the runner): fewer parallel rustc jobs, and no sanitizer
-      # (Rust code is memory-safe; panics and overflow checks still abort).
-      CARGO_BUILD_JOBS: "2"
+      # The runner shuts down (exit 143) while it builds the large kernel
+      # crates, with two rustc jobs too: one job at a time, swap space (first
+      # step), and no sanitizer (Rust code is memory-safe; panics and overflow
+      # checks still abort).
+      CARGO_BUILD_JOBS: "1"
     steps:
+      - name: Add swap space for the kernel build
+        run: |
+          sudo fallocate -l 12G /mnt/never-crash.swap
+          sudo chmod 600 /mnt/never-crash.swap
+          sudo mkswap /mnt/never-crash.swap
+          sudo swapon /mnt/never-crash.swap
+          free -h
+          df -h / /mnt
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
