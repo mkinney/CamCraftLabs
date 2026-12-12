@@ -320,7 +320,10 @@ test("every finding has a card with two pictures and its sources", async () => {
       if (firsts.has(i))
         assert.match(c.closeup, new RegExp(`^<svg [^>]*aria-label="Close-up of finding ${firsts.get(i) + 1}: `), `${p}: close-up ${i}`);
       else assert.equal(c.closeup, "", `${p}: no close-up for place ${i}`);
-      assert.match(c.sketch, /^<svg [^>]*viewBox="0 0 240 150"/, `${p}: sketch of ${f.rule_id}`);
+      // A rule's sketch shows once on the page, on its first finding (CamCraftLabs#426).
+      if (r.analysis.report.findings.findIndex((g) => g.rule_id === f.rule_id) === i)
+        assert.match(c.sketch, /^<svg [^>]*viewBox="0 0 240 150"/, `${p}: sketch of ${f.rule_id}`);
+      else assert.equal(c.sketch, "", `${p}: sketch of ${f.rule_id} once`);
       assert.doesNotMatch(c.closeup + c.sketch, /<script|href|<image|<foreignObject/i, p);
       assert.ok(c.sources.length >= 1, `${p}: sources of ${f.rule_id}`);
       for (const s of c.sources) {
@@ -378,5 +381,5 @@ test("the answer lists the hole fixes of each hole finding as text", async () =>
 });
 
 // The page's promises and notices (page-scan.mjs).
-test("the page makes no request except to its own files", () => checkNoRequests(dir));
+test("the page makes no request except to its own files and for a given link",() => checkNoRequests(dir));
 test("the page text has the clean-room, no-affiliation, advice and privacy notices", () => checkNotices(dir));

@@ -207,7 +207,11 @@ fn the_answer_has_a_card_for_every_finding() {
         } else {
             assert_eq!(closeup, "", "{i}");
         }
-        assert!(c["sketch"].as_str().expect("sketch").starts_with("<svg"));
+        // The rule's sketch once on the page: on its first finding only (CamCraftLabs#426).
+        let first = findings[..i].iter().all(|g| g["rule_id"] != f["rule_id"]);
+        let sketch = c["sketch"].as_str().expect("sketch");
+        assert_eq!(sketch.starts_with("<svg"), first, "{i}");
+        assert_eq!(sketch.is_empty(), !first, "{i}");
         let urls: Vec<&str> = c["sources"]
             .as_array()
             .expect("sources")

@@ -50,6 +50,7 @@ impl Sim<'_> {
         }
         if hasm(60) {
             self.event(b.line, EventKind::ToolChange);
+            self.st.lose_position(); // the change moves the machine; no fact says where it ends
         }
         let was = self.st.spindle;
         if hasm(30) {
@@ -275,6 +276,7 @@ impl Sim<'_> {
                     );
                 }
                 self.st.work = p;
+                self.st.wcs = (p, 0);
             }
         }
         for &p in &[610, 611, 640] {
@@ -350,6 +352,7 @@ impl Sim<'_> {
                     Some(cite),
                 ));
             }
+            self.st.wcs = (541, num(b, 'P').unwrap_or(0.0) as i64);
         }
         None
     }
