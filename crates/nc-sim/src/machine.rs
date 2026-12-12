@@ -20,6 +20,12 @@ pub struct Machine {
     pub units: String,
     /// Where the values come from, and how sure they are.
     pub source: String,
+    /// The first letters of the machine's serial number, `MF` or `ML` (optional):
+    /// which operator manual the spindle minimum and the feed limits are taken from
+    /// (docs/nc-sim-770mx-manual-values.md). A file that names none keeps the
+    /// stricter of the two manuals' values (docs/decisions/174-mf-serial-prefix.md).
+    #[serde(default)]
+    pub serial_prefix: Option<String>,
     pub travel: Travel,
     pub spindle: Spindle,
     pub feed: Feed,
@@ -278,6 +284,12 @@ impl Machine {
         }
         if m.source.trim().is_empty() {
             return Err("machine file: `source` is empty".to_string());
+        }
+        match m.serial_prefix.as_deref() {
+            None | Some("MF") | Some("ML") => {}
+            Some(p) => {
+                return Err(format!("machine file: serial_prefix `{p}` is not MF or ML"));
+            }
         }
         m.feed.check()?;
         check_sources(&m)?;

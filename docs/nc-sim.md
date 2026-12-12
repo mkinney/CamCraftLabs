@@ -256,11 +256,14 @@ and exits 1. The tests are in `crates/nc-sim/tests/settle.rs`; the decision is
   which units it is in; not checked against `rs274`).
 - The 770MX machine values come from the operator manuals, each with its page in the
   file's `[sources]` ([nc-sim-770mx-manual-values.md](nc-sim-770mx-manual-values.md),
-  CamCraftLabs#173). Where the MF and ML manuals differ, the file has the **stricter** value
-  (spindle minimum 250 rpm, feed X/Y 300 and Z 250 in/min) until the owner names the serial
-  prefix; a finding on those can be stricter than the shop's machine needs
-  ([decisions/99-770mx-machine-values.md](decisions/99-770mx-machine-values.md)).
-- The pocket count (10) is from the ATC owner's guide TD10627, not the operator manual.
+  CamCraftLabs#173). The shop's machine's serial starts with **MF** (owner, 2026-12-11,
+  CamCraftLabs#173), so the file is the MF column of UM10587 0626A and names it in
+  `serial_prefix`: spindle minimum 175 rpm, feed X/Y 300 and Z 250 in/min. The tests hold
+  the file to the column of the prefix the real run records name
+  ([decisions/99-770mx-machine-values.md](decisions/99-770mx-machine-values.md),
+  [decisions/174-mf-serial-prefix.md](decisions/174-mf-serial-prefix.md)).
+- The pocket count (10) is from the ATC owner's guide TD10627, not the operator manual;
+  the owner accepts that source (CamCraftLabs#173, 2026-12-11).
 - The G73 rise between pecks (0.010 inch) is in the MF manual (p. 223); the G83 gap is
   not in the manual, and 0.010 inch is what `rs274` 2.9.4 does. Run sheet program 09
   measures it.
@@ -317,16 +320,18 @@ for the owner to settle on the machine:
 ## Remaining (issue steps)
 
 Step 2: the owner's real-machine runs (accept/refuse, cycle time), to settle the
-differences above, and the serial prefix (MF or ML) that may relax the stricter-of-two
-values in the machine file. The programs are in
+differences above. The serial prefix is answered (MF, owner 2026-12-11, CamCraftLabs#173)
+and the machine file takes the MF column. The programs are in
 `lane/nc-sim-machine/` (eleven programs, `expected.toml` with the simulator result of each,
 and `RUN-SHEET.md` with the order and a blank record for each). A run is recorded in
 `data/machine-runs/tormach-770mx/*.toml`; `crates/nc-sim/src/run_record.rs` reads it and
 compares it with the simulator (`cargo test -p nc-sim --test run_records`): accepted or
 refused, and each peck gap measurement (`checks = "cycles.peck_clearance"`) against the
 machine file within the instrument's resolution. A record's `serial_prefix` (MF or ML)
-makes the tests require that manual's spindle minimum and feed limits in the machine file
-([decisions/99-run-record-prefix-and-gap.md](decisions/99-run-record-prefix-and-gap.md)).
+must agree with the machine file's own `serial_prefix`, and the tests hold the file to
+that manual's spindle minimum and feed limits
+([decisions/99-run-record-prefix-and-gap.md](decisions/99-run-record-prefix-and-gap.md),
+[decisions/174-mf-serial-prefix.md](decisions/174-mf-serial-prefix.md)).
 `nc-sim settle` shows what is still open (CamCraftLabs#174).
 CamCraftLabs#121: the owner must measure the 770MX table's place and give its column, head
 and enclosure (the checklist is in

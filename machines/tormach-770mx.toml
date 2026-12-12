@@ -2,15 +2,17 @@
 # The control rules are not here: they come from ncfacts (`control` below).
 # Every value is a machine fact, not a control fact. `[sources]` names the document and
 # page of each one; docs/nc-sim-770mx-manual-values.md has both manuals side by side.
-# Two operator manuals exist: MF serials (UM10587) and ML serials (UM10864). Where they
-# differ (spindle minimum, feed limits), the value here is the stricter of the two, so a
-# finding never rests on the wrong manual; it can only be stricter than the shop's machine
-# needs (docs/decisions/99-770mx-machine-values.md).
+# Two operator manuals exist: MF serials (UM10587) and ML serials (UM10864). The shop's
+# machine starts with MF (owner, CamCraftLabs#173, 2026-12-11), so the values here are
+# the MF column and `serial_prefix` names it; the tests hold the file to the column that
+# the real run records name (docs/decisions/174-mf-serial-prefix.md).
 name = "Tormach 770MX"
 control = "tormach-pathpilot"
 kind = "mill"
 units = "inch"
 source = "Tormach 770MX operator manuals UM10587 Version 0626A (MF serials) and UM10864 Version 1225B (ML serials); per value in [sources]"
+# The shop's machine: the serial starts with MF (owner, CamCraftLabs#173, 2026-12-11).
+serial_prefix = "MF"
 
 [travel]
 # Length of travel of each axis (the same in both manuals).
@@ -19,11 +21,12 @@ y = 7.5
 z = 13.25
 
 [spindle]
-min_rpm = 250.0
+# MF column: 175 rpm, the lowest speed of the low belt range (UM10587 0626A p. 32).
+min_rpm = 175.0
 max_rpm = 10000.0
 
 [feed]
-# Path limit, and the limit of each axis (both manuals give Z lower than X and Y).
+# Path limit, and the limit of each axis (MF column; both manuals give Z lower than X and Y).
 max_per_min = 300.0
 x = 300.0
 y = 300.0
@@ -41,12 +44,12 @@ peck_clearance = 0.01
 "travel.y" = "manual: 7.5 in in UM10587 0626A p. 33 (also p. 106) and UM10864 1225B p. 30 (also p. 98)"
 "travel.z" = "manual: 13.25 in in UM10587 0626A p. 33 (also p. 106) and UM10864 1225B p. 30 (also p. 98)"
 "spindle.max_rpm" = "manual: 10,000 rpm in UM10587 0626A p. 33 and UM10864 1225B p. 30"
-"spindle.min_rpm" = "manual, stricter of two: 250 rpm in UM10864 1225B p. 98 (ML); UM10587 0626A p. 32 gives 175 rpm (MF, low belt range). Lowered to 175 only when the owner says the serial starts with MF"
-"feed.max_per_min" = "manual, stricter of two: X and Y 300 in/min in UM10587 0626A p. 32 and p. 33 (MF); UM10864 1225B p. 30 gives 450 (ML)"
-"feed.x" = "manual, stricter of two: 300 in/min in UM10587 0626A p. 32 and p. 33 (MF); UM10864 1225B p. 30 gives 450 (ML)"
-"feed.y" = "manual, stricter of two: 300 in/min in UM10587 0626A p. 32 and p. 33 (MF); UM10864 1225B p. 30 gives 450 (ML)"
-"feed.z" = "manual, stricter of two: 250 in/min in UM10587 0626A p. 32 and p. 33 (MF); UM10864 1225B p. 30 gives 420 (ML)"
-"changer.pockets" = "not the operator manual: ATC owner's guide TD10627 Version 1220A p. 2 (up to 10 tools); the operator manual UM10587 gives no count (pp. 60 to 67). The owner accepts this source or not (CamCraftLabs#173)"
+"spindle.min_rpm" = "manual: 175 rpm (lowest speed of the low belt range) in UM10587 0626A p. 32 (also p. 106); the machine's serial starts with MF (owner, CamCraftLabs#173, 2026-12-11)"
+"feed.max_per_min" = "manual: X and Y 300 in/min in UM10587 0626A p. 32 and p. 33; the machine's serial starts with MF (owner, CamCraftLabs#173, 2026-12-11); the ML manual UM10864 1225B p. 30 gives 450"
+"feed.x" = "manual: 300 in/min in UM10587 0626A p. 32 and p. 33; the machine's serial starts with MF (owner, CamCraftLabs#173, 2026-12-11); the ML manual UM10864 1225B p. 30 gives 450"
+"feed.y" = "manual: 300 in/min in UM10587 0626A p. 32 and p. 33; the machine's serial starts with MF (owner, CamCraftLabs#173, 2026-12-11); the ML manual UM10864 1225B p. 30 gives 450"
+"feed.z" = "manual: 250 in/min in UM10587 0626A p. 32 and p. 33; the machine's serial starts with MF (owner, CamCraftLabs#173, 2026-12-11); the ML manual UM10864 1225B p. 30 gives 420"
+"changer.pockets" = "not the operator manual: ATC owner's guide TD10627 Version 1220A p. 2 (up to 10 tools); the operator manual UM10587 gives no count (pp. 60 to 67). The owner accepts this source (CamCraftLabs#173, 2026-12-11)"
 "cycles.peck_clearance" = "G73: rise of 0.010 in in UM10587 0626A p. 223. G83: not in the manual (p. 225 gives no number); 0.010 in is what LinuxCNC rs274 2.9.4 does, and run sheet program 09 measures it (CamCraftLabs#173)"
 
 # Motion model for the cycle time (CamCraftLabs#175, docs/decisions/121-nc-sim-motion.md).
