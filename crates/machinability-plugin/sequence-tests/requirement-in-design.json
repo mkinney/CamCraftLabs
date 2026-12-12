@@ -1,0 +1,23 @@
+{
+  "description": "CamCraftLabs#398: the pass/fail requirement is kept in the design. Rate with the issue's line (Passed), read it back from the design with storage.get, Rate again from the panel (the design's line), give a line the part fails, undo that one step (the design's line is the first again), then remove it with none.",
+  "design": "clean.sc",
+  "steps": [
+    {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1, "requirement": "score>=70 setups<=2 no \"cannot be made\""},
+     "expect": {"score": 100, "requirement": {"verdict": "passed", "text": "score>=70 setups<=2 no \"cannot be made\""}}},
+    {"command": "storage.get", "params": {"plugin": "machinability"},
+     "expect": {"format": 1, "document": {"requirement": "score>=70 setups<=2 no \"cannot be made\""}}},
+    {"entry": "rate", "params": {"panel": "machinability", "event": "press"},
+     "expect": {"requirement": {"verdict": "passed", "text": "score>=70 setups<=2 no \"cannot be made\""}}},
+    {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1, "requirement": "setups<1"},
+     "expect": {"requirement": {"verdict": "failed", "summary": "Failed: setups<1 (1 setup)."}}},
+    {"command": "storage.get", "params": {"plugin": "machinability"},
+     "expect": {"document": {"requirement": "setups<1"}}},
+    {"command": "edit.undo"},
+    {"command": "storage.get", "params": {"plugin": "machinability"},
+     "expect": {"document": {"requirement": "score>=70 setups<=2 no \"cannot be made\""}}},
+    {"entry": "rate", "params": {"directions": "6", "tool_min_radius": 1, "requirement": "none"},
+     "expect": {"requirement": null}},
+    {"entry": "rate", "params": {"panel": "machinability", "event": "press"},
+     "expect": {"requirement": null}}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "entry": "intent",
+  "description": "CamCraftLabs#395: a design with no machining intent reads as null, headless (a read entry: it changes nothing).",
+  "design": "clean.sc",
+  "params": {},
+  "expect": {
+    "reply": {"result": {"intent": null}}
+  }
+}

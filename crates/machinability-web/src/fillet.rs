@@ -23,6 +23,11 @@ type Shell = CompressedShell<Point3, Curve3D, Surface>;
 mod shell;
 use shell::{apply, check_uses};
 
+#[path = "fillet_fit.rs"]
+mod fit;
+pub use fit::largest_radius;
+use fit::verify;
+
 /// The changed part.
 #[derive(Debug)]
 pub struct Filleted {
@@ -48,6 +53,8 @@ struct End {
     ta: V,
     tb: V,
     centre: V,
+    /// How far the fillet moves this end along each wall edge, per mm of radius: 1 / tan(a/2).
+    per_r: f64,
 }
 
 struct Plan {
@@ -72,44 +79,8 @@ pub fn fillet(
     if !(radius_mm.is_finite() && radius_mm > 0.0) {
         return Err("the fillet radius must be a number above 0".into());
     }
-    if corners.is_empty() {
-        return Err("no corner to round".into());
-    }
-    let k = step::unit_scale(text)?;
-    let prefix = if k == 1.0 {
-        SiPrefix::Milli
-    } else if k == 1000.0 {
-        SiPrefix::None
-    } else {
-        return Err(
-            "the fix writes millimetre and metre STEP files; this file is in inches".into(),
-        );
-    };
-    let table = Table::from_step(text).map_err(|e| format!("the STEP file cannot be read: {e}"))?;
-    let shells: Vec<_> = table.shell.values().collect();
-    let [shell] = shells.as_slice() else {
-        return Err("the fix takes a part with one solid; this file holds several".into());
-    };
-    let mut cs: Shell = table
-        .to_compressed_shell(*shell)
-        .map_err(|e| format!("the shell cannot be converted: {e}"))?;
-    let r = radius_mm / k;
-    let mut plans = Vec::new();
-    for at in corners {
-        let e = find_edge(&cs, scale(*at, 1.0 / k), 1e-3 / k)
-            .ok_or_else(|| format!("no edge of the part at {}", show(*at)))?;
-        let plan =
-            plan(&cs, before, e, r).map_err(|why| format!("corner at {}: {why}", show(*at)))?;
-        plans.push(plan);
-    }
-    let mut used: Vec<usize> = plans
-        .iter()
-        .flat_map(|p| p.ends.iter().map(|x| x.v))
-        .collect();
-    used.sort_unstable();
-    if used.windows(2).any(|w| w[0] == w[1]) {
-        return Err("two corners to round meet at one point; the fix does not do that case".into());
-    }
+    let (mut cs, k, prefix) = load(text)?;
+    let plans = plans(&cs, before, corners, radius_mm / k, k)?;
     let old: Vec<(V, V)> = cs.edges.iter().map(|e| ends_of(&cs, e)).collect();
     let mut lines = Vec::new();
     for pl in &plans {
@@ -166,6 +137,59 @@ pub fn fillet(
         added_volume: added,
         slack,
     })
+}
+
+/// The part's one shell, the file's mm per unit and the STEP length prefix for writing it.
+fn load(text: &str) -> Result<(Shell, f64, SiPrefix), String> {
+    let k = step::unit_scale(text)?;
+    let prefix = if k == 1.0 {
+        SiPrefix::Milli
+    } else if k == 1000.0 {
+        SiPrefix::None
+    } else {
+        return Err(
+            "the fix writes millimetre and metre STEP files; this file is in inches".into(),
+        );
+    };
+    let table = Table::from_step(text).map_err(|e| format!("the STEP file cannot be read: {e}"))?;
+    let shells: Vec<_> = table.shell.values().collect();
+    let [shell] = shells.as_slice() else {
+        return Err("the fix takes a part with one solid; this file holds several".into());
+    };
+    let cs: Shell = table
+        .to_compressed_shell(*shell)
+        .map_err(|e| format!("the shell cannot be converted: {e}"))?;
+    Ok((cs, k, prefix))
+}
+
+/// The plan of each corner at radius `r` (file units); refuses two corners that share a point.
+fn plans(
+    cs: &Shell,
+    before: &machinability::brep::Brep,
+    corners: &[V],
+    r: f64,
+    k: f64,
+) -> Result<Vec<Plan>, String> {
+    if corners.is_empty() {
+        return Err("no corner to round".into());
+    }
+    let mut plans = Vec::new();
+    for at in corners {
+        let e = find_edge(cs, scale(*at, 1.0 / k), 1e-3 / k)
+            .ok_or_else(|| format!("no edge of the part at {}", show(*at)))?;
+        let plan =
+            plan(cs, before, e, r).map_err(|why| format!("corner at {}: {why}", show(*at)))?;
+        plans.push(plan);
+    }
+    let mut used: Vec<usize> = plans
+        .iter()
+        .flat_map(|p| p.ends.iter().map(|x| x.v))
+        .collect();
+    used.sort_unstable();
+    if used.windows(2).any(|w| w[0] == w[1]) {
+        return Err("two corners to round meet at one point; the fix does not do that case".into());
+    }
+    Ok(plans)
 }
 
 impl Plan {
@@ -321,6 +345,7 @@ fn plan(cs: &Shell, brep: &machinability::brep::Brep, e: usize, r: f64) -> Resul
             ta: add(at, scale(ua, t)),
             tb: add(at, scale(ub, t)),
             centre: add(at, scale(bis, r / (angle / 2.0).sin())),
+            per_r: 1.0 / (angle / 2.0).tan(),
         });
     }
     let [e0, e1]: [End; 2] = ends
@@ -345,43 +370,4 @@ fn normal_of(brep: &machinability::brep::Brep, f: usize) -> Result<V, String> {
         .get(f)
         .map(|x| x.normal)
         .ok_or_else(|| "a face is missing".to_string())
-}
-
-/// The reader's own checks on the changed part: one new cylinder face of the radius for each
-/// corner, and the volume grown by the fillets within the mesh tolerance. Gives that tolerance.
-fn verify(
-    before: &machinability::brep::Brep,
-    after: &machinability::brep::Brep,
-    corners: usize,
-    r: f64,
-    added: f64,
-) -> Result<f64, String> {
-    let cyl = |b: &machinability::brep::Brep| {
-        b.faces
-            .iter()
-            .filter(|f| {
-                f.kind == "cylinder"
-                    && f.radius.is_some_and(|x| (x - r).abs() < 1e-6)
-                    && f.concave == Some(true)
-            })
-            .count()
-    };
-    if after.faces.len() != before.faces.len() + corners || cyl(after) != cyl(before) + corners {
-        return Err("the changed part does not read back with one round face per corner; nothing was written".into());
-    }
-    // The mesh of a round face lies within the deflection of the true surface.
-    let slack: f64 = after
-        .faces
-        .iter()
-        .skip(before.faces.len())
-        .map(|f| f.area * step::DEFLECTION)
-        .sum::<f64>()
-        + 1e-6 * before.volume;
-    let grown = after.volume - before.volume;
-    if (grown - added).abs() > slack {
-        return Err(format!(
-            "the changed part's volume grew by {grown:.3} mm^3, not the {added:.3} mm^3 of the fillets; nothing was written"
-        ));
-    }
-    Ok(slack)
 }

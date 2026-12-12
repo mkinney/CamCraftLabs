@@ -177,6 +177,7 @@ jobs:
       - name: The new name serves every page (never a redirect to a name that does not answer)
         run: python3 -I scripts/site/redirect_check.py live "$LABS_URL" $PATHS
       - name: Deploy the redirect (the labs folder's .htaccess only, rsync over ssh, rrsync key)
+        id: upload
         env:
           DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
           KNOWN_HOSTS: ${{ secrets.KNOWN_HOSTS }}
@@ -191,5 +192,30 @@ jobs:
           RSYNC_RSH="ssh -i $key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$known"
           export RSYNC_RSH
           sh scripts/site/deploy.sh --rrsync "$DEPLOY_HOST:" redirect
+      # A failed pass is checked once more after 30 s, so a brief 5xx or network error does not
+      # start the way back (review of PR #406).
       - name: Every old address answers 301 to the same path on labs.craftydevs.org
-        run: python3 -I scripts/site/redirect_check.py moved "$SITE_URL" "$LABS_URL" $PATHS
+        run: python3 -I scripts/site/redirect_check.py moved --retry 30 "$SITE_URL" "$LABS_URL" $PATHS
+      # The way back: the redirect went up but the old addresses do not answer 301 as they should
+      # (for example the host refuses the rule and answers 500). The cache rules go back, so the old
+      # addresses serve the old site again (its files are still there: nothing is ever deleted), and
+      # the job stays red. docs/site-deploy.md, "Undo the redirect".
+      - name: The check failed after the upload, so the cache rules go back (the labs folder's .htaccess)
+        if: failure() && steps.upload.outcome == 'success'
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          umask 077
+          key="$RUNNER_TEMP/deploy_key"
+          known="$RUNNER_TEMP/known_hosts"
+          trap 'rm -f "$key" "$known"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$known"
+          RSYNC_RSH="ssh -i $key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$known"
+          export RSYNC_RSH
+          sh scripts/site/deploy.sh --rrsync "$DEPLOY_HOST:" cache-rules
+      - name: After the way back, every old address serves its page again
+        if: failure() && steps.upload.outcome == 'success'
+        run: python3 -I scripts/site/redirect_check.py restored "$SITE_URL" $PATHS

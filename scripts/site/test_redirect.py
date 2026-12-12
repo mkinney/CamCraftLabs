@@ -130,10 +130,53 @@ class RedirectCheckTests(unittest.TestCase):
         self.server.shutdown()
         self.assertEqual(len(rc.moved(self.host + "/labs/", NEW, ["."])), 1)
 
+    def test_moved_retry_checks_a_failed_pass_once_more(self):
+        # Review of PR #406: a brief 5xx must not start the way back. The second pass decides.
+        old = self.host + "/labs/"
+        waits = []
+
+        def heal(seconds):
+            waits.append(seconds)
+            _Old.broken = ""
+
+        _Old.broken = "302"
+        self.assertEqual(rc.moved_retry(old, NEW, self.paths, 30, sleep=heal), [])
+        self.assertEqual(waits, [30])
+        # Still wrong on the second pass: it fails, after one wait only.
+        waits.clear()
+        _Old.broken = "root"
+        self.assertEqual(len(rc.moved_retry(old, NEW, self.paths, 30, sleep=waits.append)), 2)
+        self.assertEqual(waits, [30])
+        # A pass that is right at once does not wait; no --retry means no second pass.
+        waits.clear()
+        _Old.broken = ""
+        self.assertEqual(rc.moved_retry(old, NEW, self.paths, 30, sleep=waits.append), [])
+        _Old.broken = "302"
+        self.assertEqual(len(rc.moved_retry(old, NEW, self.paths, 0, sleep=waits.append)), 3)
+        self.assertEqual(waits, [])
+
+    def test_moved_retry_arguments(self):
+        old = self.host + "/labs/"
+        self.assertEqual(rc.main(["moved", "--retry", "1", old, NEW, "."]), 0)
+        for bad in ("0", "-5", "601", "x"):
+            with self.subTest(bad=bad):
+                self.assertEqual(rc.main(["moved", "--retry", bad, old, NEW, "."]), 2)
+        self.assertEqual(rc.main(["moved", "--retry", "5", old, NEW]), 2)
+
     def test_live_needs_a_200_for_each_page(self):
         self.assertEqual(rc.live(self.host + "/new/", self.paths), [])
         _Old.broken = "new-missing"
         self.assertEqual(len(rc.live(self.host + "/new/", self.paths)), 3)
+
+    def test_restored_needs_a_200_with_no_redirect(self):
+        # The way back from a failed redirect: a 301 that ends on a page that answers is not enough.
+        self.assertEqual(rc.main(["restored", self.host + "/new/", *self.paths]), 0)
+        bad = rc.live(self.host + "/labs/", self.paths, follow=False)
+        self.assertEqual(len(bad), 3, bad)
+        self.assertIn("HTTP 301 to 'https://labs.craftydevs.org/machinability/'", bad[1])
+        self.assertIn("with no redirect", bad[1])
+        self.assertEqual(rc.main(["restored", self.host + "/labs/", "."]), 1)
+        self.assertEqual(rc.main(["restored", "x"]), 2)
 
     def test_paths_of_a_built_site_and_arguments(self):
         with tempfile.TemporaryDirectory() as t:
@@ -168,6 +211,25 @@ class SwitchTests(unittest.TestCase):
         self.assertEqual(at, sorted(at))
         self.assertIn("environment: labs-site", self.redirect)
         self.assertNotIn("build.sh", self.redirect)
+
+    def test_a_failed_check_after_the_upload_puts_the_cache_rules_back(self):
+        # Review of PR #392: if the 301 check fails after the redirect went up (for example the host
+        # answers 500 to the rule), the cache rules go back and the old pages must answer again.
+        upload = self.redirect.index('deploy.sh --rrsync "$DEPLOY_HOST:" redirect')
+        self.assertIn("id: upload", self.redirect[self.redirect.rindex("- name:", 0, upload):upload])
+        moved = self.redirect.index("redirect_check.py moved")
+        # One more pass after 30 s before the way back (review of PR #406).
+        self.assertIn('redirect_check.py moved --retry 30 "$SITE_URL" "$LABS_URL" $PATHS', self.redirect)
+        back =self.redirect.index('deploy.sh --rrsync "$DEPLOY_HOST:" cache-rules')
+        restored = self.redirect.index('redirect_check.py restored "$SITE_URL" $PATHS')
+        self.assertLess(moved, back)
+        self.assertLess(back, restored)
+        guard = "if: failure() && steps.upload.outcome == 'success'"
+        self.assertEqual(self.redirect.count(guard), 2)
+        for at in (back, restored):
+            step = self.redirect[self.redirect.rindex("- name:", 0, at):at]
+            self.assertIn(guard, step)
+        self.assertIn("StrictHostKeyChecking=yes", self.redirect[self.redirect.rindex("- name:", 0, back):back])
 
     def test_the_paths_cover_every_web_tool_and_the_examples(self):
         m = re.search(r'PATHS: "([^"]+)"', self.redirect)

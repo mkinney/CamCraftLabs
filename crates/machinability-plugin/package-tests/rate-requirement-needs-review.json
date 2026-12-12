@@ -1,0 +1,11 @@
+{
+  "entry": "rate",
+  "description": "CamCraftLabs#398: no stock size is given, so MACH-STOCK does not run and `no MACH-STOCK` is not rated: Needs review.",
+  "design": "clean.sc",
+  "params": {"directions": "6", "tool_min_radius": 1, "requirement": "score>=70 no MACH-STOCK"},
+  "expect": {
+    "reply": {"result": {"score": 100,
+      "requirement": {"verdict": "needs_review", "label": "Needs review",
+                      "summary": "Needs review: no MACH-STOCK (MACH-STOCK not rated: no stock size is given)."}}}
+  }
+}

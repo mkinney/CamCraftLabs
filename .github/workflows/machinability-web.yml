@@ -67,8 +67,8 @@ jobs:
       - run: cargo fmt -p machinability-web --check
       - run: cargo clippy -p machinability-web --all-targets -- -D warnings
       - run: cargo test -p machinability-web
-      - name: Test the page text, its ids and the files it takes (CamCraftLabs#330, #349)
-        run: node --test crates/machinability-web/web/files.test.mjs crates/machinability-web/web/intro.test.mjs crates/machinability-web/web/page-ids.test.mjs
+      - name: Test the page text, its ids, the files it takes and the clean result (CamCraftLabs#330, #349, #337)
+        run: node --test crates/machinability-web/web/files.test.mjs crates/machinability-web/web/intro.test.mjs crates/machinability-web/web/page-ids.test.mjs crates/machinability-web/web/clean.test.mjs
       - name: Build the page
         run: sh crates/machinability-web/build.sh target/machinability-web
       - name: Size of the modules
@@ -79,6 +79,8 @@ jobs:
         run: node crates/machinability-web/web/test.mjs target/machinability-web target/release/machinability
       - name: Test the findings list (cards, groups, filter, up/down)
         run: node --test crates/machinability-web/web/list.test.mjs
+      - name: Test the Apply fix outcome text and when a fix is offered (CamCraftLabs#334)
+        run: node --test crates/machinability-web/web/fixtext.test.mjs
       - name: Test the 3D view maths (edges, standard views, zoom to a finding)
         run: node --test crates/machinability-web/web/view.test.mjs
       - name: Test the envelope drawing (rows, costly colour, bar geometry)

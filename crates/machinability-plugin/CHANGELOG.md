@@ -4,14 +4,27 @@ What changed for users of the machinability SolidCraft plugin. Each release's se
 section of `CHANGELOG.md` in `mkinney/solidcraft-machinability`, which the release workflow
 publishes as the release notes.
 
+## [Unreleased]
+
+- New: a pass/fail requirement kept in the design, for example `score>=70 setups<=2 no "cannot be made"`. Give it in the rating dialog's **Pass/fail requirement** field (empty keeps it, `none` removes it). Each rating then starts the panel's score row with **Passed**, **Failed** or **Needs review** and says which terms decided it; the reply of `rate` has it in `requirement`.
+- New: a machining intent kept in the design (material, machine, required finish, smallest tool diameter, stock). Set it with **Set the machining intent** in the Plugins menu or the `machinability.set-intent` tool, read it with **Show the machining intent** (`machinability.intent`). Every rating of the design then uses it in place of your settings for the fields it sets, the panel says "Rated with the design's intent: …", and the reply of `rate` says which value came from where.
+- New for AI agents: the reply of `rate` has `reply_format` 1 and a JSON Schema in CamCraftLabs (`docs/schemas/machinability-plugin/`), and each finding lists in `fix_calls` the calls that fix it. The README has an Agents section with an example flow.
+- The update asks for your approval again: the plugin now keeps data in the design (`storage@0.1`) and uses two more SolidCraft commands, `storage.get` and `storage.set`.
+
 ## [0.2.1] - 2026-12-11
 
-Fixes found while taking the 0.2.0 screenshots in SolidCraft 0.61.0.
+Fixes found while taking the 0.2.0 screenshots in SolidCraft 0.61.0, checks for bent sheet parts and wasted stock, and 19 more materials.
 
+- New check: a bent sheet-metal part (one thin thickness, with bends) is named as one. Its score is at most 10, and the verdict adds "better made another way: cut and bent from sheet".
+- New check: a closed fold or hem that no tool can enter. Its faces are no longer also listed as an undercut.
+- New check: a part that keeps less than 15 % of its stock block, so that most of the block becomes chips.
+- 19 more materials: aluminium 6063, 2024 and cast A356, bearing bronze C932, copper C110, tool steels O1 and A2, gray cast iron, UHMW / HDPE, acrylic, ABS, PVC, G10 / FR4, phenolic, carbon fibre, and four woods (softwood, plywood, MDF, hardwood). The list is in order of kind, and the names say what shops buy them as ("Delrin / acetal (POM)", "Mild steel 1018 (cold-rolled / CRS)").
 - Fixed: after Rate and after Fix chosen, the panel showed SolidCraft's "The plugin could not refresh after the design changed" banner (its listener used all 1,000,000 fuel). The check that marks the rating out of date now does a small part of that work.
 - Fixed: the hole and radius fix had a ribbon button labelled "fix-finding". It now reads "Fix finding", next to Rate and Fix corners in the Inspect tab.
 - The score is now the first row of the panel's summary, above the status, so it shows without scrolling.
-- A rating made with 0.2.0 counts as out of date once: press Rate again after the update.
+- A rating made with 0.2.0 counts as out of date once: press Rate again after the update. With the new checks, a sheet part or a part that is mostly chips gets a lower score than in 0.2.0.
+- A panel kept by 0.2.0 shows its whole score in the first rows after the update, not half of it under the status.
+- When the plugin cannot read its own record of the rated design, SolidCraft's plugin log now says why, and the panel asks you to press Rate again.
 
 ## [0.2.0] - 2026-12-11
 

@@ -181,7 +181,8 @@ fn the_memory_log_line_is_a_debug_setting() {
     assert!(!verbose(&json!({"verbose": false})));
 }
 
-/// Every field of the dialog is in [`FIELDS`] (the values a dialog saves).
+/// Every field of the dialog is in [`FIELDS`] (the values a dialog saves), but the design's
+/// pass/fail requirement, which is kept in the design (CamCraftLabs#398).
 #[test]
 fn the_fields_are_the_dialog() {
     let schema = rate_schema().expect("schema");
@@ -192,6 +193,7 @@ fn the_fields_are_the_dialog() {
         .map(String::as_str)
         .collect();
     let mut fields = FIELDS.to_vec();
+    fields.push(machinability_plugin::requirement::KEY);
     keys.sort_unstable();
     fields.sort_unstable();
     assert_eq!(keys, fields);

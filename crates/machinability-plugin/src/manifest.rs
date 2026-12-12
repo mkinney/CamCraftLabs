@@ -18,8 +18,11 @@ pub const MIN_HOST_VERSION: &str = "0.60.2";
 /// `timeline.inspect`. None of these is in a command group (SolidCraft 0.60.2 `plugin.rs`
 /// `command_group`), so `file` stays the only group asked for. `view.fit` frames the faces a
 /// click in the panel selects (CamCraftLabs#309): SolidCraft applies a run's last `view.fit`
-/// after the run (its `docs/plugins.md`, "View commands").
-pub const COMMANDS: [&str; 11] = [
+/// after the run (its `docs/plugins.md`, "View commands"). `storage.get` and `storage.set` read
+/// and write the plugin's own data in the open design, the pass/fail requirement
+/// (CamCraftLabs#398, `storage@0.1`); they are in no command group either, and reach no other
+/// plugin's data.
+pub const COMMANDS: [&str; 13] = [
     "inspect.measure",
     "file.export_step",
     "model.faces",
@@ -31,7 +34,15 @@ pub const COMMANDS: [&str; 11] = [
     "inspect.face_kernel_info",
     "timeline.inspect",
     "timeline.edit",
+    "storage.get",
+    "storage.set",
 ];
+/// The format number of the plugin's data in a design (`runtime.data_format`, `storage@0.1`):
+/// the document `{"requirement": "<line>", "intent": {...}}` (CamCraftLabs#398, #395; both keys
+/// optional, and each version keeps the key it does not know, so the intent did not raise it). A
+/// later change of its form raises it and converts older data on read (SolidCraft
+/// `docs/plugins.md`, "Formats").
+pub const DATA_FORMAT: u32 = 1;
 /// The summary of the install dialog and the plugin's card: what it does, what Fix does, and the
 /// privacy line on its own (CamCraftLabs#307). SolidCraft 0.60.2 takes at most 240 printable
 /// characters on one line (`craft-plugin` `validate`), so the sentences follow each other.
@@ -45,7 +56,7 @@ pub const RIBBON_TAB: &str = "Inspect";
 /// command entry); the text is the schema `description`, which agents read in `plugin.tools`.
 /// "Panel only" entries are the ones only the docked panel calls: SolidCraft leaves them out of
 /// the Plugins menu and the Model tab's Plugins group.
-pub const ENTRIES: [(&str, &str, &str); 16] = [
+pub const ENTRIES: [(&str, &str, &str); 18] = [
     (
         "rate",
         "Rate this design",
@@ -125,6 +136,16 @@ pub const ENTRIES: [(&str, &str, &str); 16] = [
         "fix-grow-radius",
         "Grow the radius to the tool",
         "Panel only: grows the small inside radius of the chosen row to the tool radius in its Fillet feature.",
+    ),
+    (
+        "set-intent",
+        "Set the machining intent",
+        "Keeps the material, machine, finish, smallest tool and stock in the design; every rating of it then uses them. One undo step.",
+    ),
+    (
+        "intent",
+        "Show the machining intent",
+        "Reads the machining intent kept in the design: material, machine, finish, smallest tool and stock. It changes nothing.",
     ),
 ];
 /// The buttons at the top of the panel: always there, above the rating (CamCraftLabs#309).
@@ -243,6 +264,16 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         entries.push(json!({"name": name, "effect": "edit", "job": true,
          "input_schema": named(name, event_schema())?}));
     }
+    // The design's machining intent, for agents and scripts (CamCraftLabs#395): in the Plugins
+    // menu, with no button in the Model tab's Plugins group.
+    entries.push(
+        json!({"name": "set-intent", "effect": "edit", "model_group": false,
+     "input_schema": named("set-intent", crate::intent::schema())?}),
+    );
+    entries.push(
+        json!({"name": "intent", "effect": "read", "model_group": false,
+     "input_schema": named("intent", event_schema())?}),
+    );
     Ok(json!({
         "id": ID,
         "name": "Machinability",
@@ -250,9 +281,10 @@ pub fn manifest(version: &str) -> Result<Value, String> {
         "description": DESCRIPTION,
         "min_host_version": MIN_HOST_VERSION,
         "updates": {"github": UPDATES_REPO},
-        "capabilities": ["commands@0.2", "ui@0.1", "user-storage@0.1", "design@0.1", "forms@0.1"],
+        "capabilities": ["commands@0.2", "ui@0.1", "user-storage@0.1", "design@0.1", "forms@0.1", "storage@0.1"],
         "runtime": {
             "module": format!("{ID}.wasm"),
+            "data_format": DATA_FORMAT,
             "commands": COMMANDS,
             "entries": entries,
             "listeners": [{"entry": "changed", "on": ["design.changed"]}],

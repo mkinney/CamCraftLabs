@@ -12,12 +12,13 @@ use machinability::rules::rules;
 use machinability::{Settings, analyze_file, material};
 
 /// The materials that CamCraftLabs#289 adds: id, list group, rating (none for a non-metal).
-const NEW: [(&str, &str, Option<f64>); 19] = [
+const NEW: [(&str, &str, Option<f64>); 20] = [
     ("aluminum-6063", "Aluminium", Some(190.0)),
     ("aluminum-2024", "Aluminium", Some(150.0)),
     ("aluminum-cast-a356", "Aluminium", Some(140.0)),
     ("bronze-c932", "Copper alloys", Some(210.0)),
     ("copper-c110", "Copper alloys", Some(60.0)),
+    ("steel-a36", "Steel", Some(72.0)),
     ("tool-steel-o1", "Steel", Some(44.0)),
     ("tool-steel-a2", "Steel", Some(44.0)),
     ("cast-iron-gray", "Cast iron", Some(70.0)),
@@ -108,6 +109,18 @@ fn inside_a_group_the_rated_materials_go_from_the_easiest_to_the_hardest() {
         ["brass-c360", "bronze-c932", "copper-c110"]
     );
     assert_eq!(
+        ids("Steel"),
+        [
+            "steel-12l14",
+            "steel-a36",
+            "steel-1018",
+            "steel-4140",
+            "steel-1045",
+            "tool-steel-o1",
+            "tool-steel-a2"
+        ]
+    );
+    assert_eq!(
         ids("Wood and composites"),
         [
             "softwood",
@@ -145,6 +158,7 @@ fn the_names_carry_the_shop_names_and_a_search_finds_them() {
     let name = |id: &str| material::lookup(id).expect(id).1.name;
     assert_eq!(name("steel-1018"), "Mild steel 1018 (cold-rolled / CRS)");
     assert_eq!(name("steel-12l14"), "Free-machining steel 12L14 (leaded)");
+    assert_eq!(name("steel-a36"), "Hot-rolled steel A36");
     assert_eq!(name("acetal"), "Delrin / acetal (POM)");
     assert_eq!(name("acrylic"), "Acrylic (PMMA)");
     assert_eq!(name("hdpe-uhmw"), "UHMW / HDPE");
@@ -158,6 +172,9 @@ fn the_names_carry_the_shop_names_and_a_search_finds_them() {
     for (q, id) in [
         ("crs", "steel-1018"),
         ("cold rolled", "steel-1018"),
+        ("A36", "steel-a36"),
+        ("hrs", "steel-a36"),
+        ("hot rolled", "steel-a36"),
         ("Delrin", "acetal"),
         ("plexiglass", "acrylic"),
         ("uhmw", "hdpe-uhmw"),
@@ -267,6 +284,32 @@ fn tool_steel_copper_and_cast_iron_lower_the_score_and_say_why() {
     // a metal at or above B1112 still has no finding
     let a = analyze_file(&data("parts/clean.brep.json"), &with("bronze-c932")).expect("analyze");
     assert!(a.report.findings.is_empty());
+}
+
+#[test]
+fn a36_takes_the_hot_rolled_plate_rating_of_its_catalogue_page() {
+    let (_, m) = material::lookup("steel-a36").expect("a36");
+    assert_eq!(m.rating, Some(72.0));
+    assert!(
+        m.rating_source
+            .starts_with("Metal Supermarkets p. 65: hot-rolled"),
+        "{}",
+        m.rating_source
+    );
+    assert!(m.rating_source.contains("pp. 93, 127"));
+    let a = analyze_file(&data("parts/clean.brep.json"), &with("steel-a36")).expect("analyze");
+    // 0.6 + 0.4 x 0.72
+    assert!((a.material_factor - 0.888).abs() < 1e-9);
+    let f = &a.report.findings[0];
+    assert_eq!(
+        (f.rule_id.as_str(), f.severity),
+        ("MACH-MATERIAL", Severity::Note)
+    );
+    assert!(
+        f.why.text.contains("Metal Supermarkets p. 65"),
+        "{}",
+        f.why.text
+    );
 }
 
 /// A table with all eight groups; `body` gives the Aluminium ids and the materials.

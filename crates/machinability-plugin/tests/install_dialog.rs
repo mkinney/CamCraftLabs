@@ -337,3 +337,27 @@ fn the_guide_gives_a_reason_for_each_requested_command() {
     }
     assert!(GUIDE.contains(&format!("A folder `{WORK_GRANT}`, read and write.")));
 }
+
+/// The guide holds the words the dialog cannot: the summary quoted word for word, the work
+/// folder's reason and a suggested folder, and the install path of newer SolidCraft builds
+/// (CamCraftLabs#307: the manifest format has no field for a folder's reason or a default
+/// path, and the summary is at most 240 characters on one line).
+#[test]
+fn the_guide_quotes_the_summary_and_explains_the_folder() {
+    assert!(
+        GUIDE.contains(DESCRIPTION),
+        "the guide quotes the summary word for word"
+    );
+    assert!(
+        GUIDE.contains("it exports the open design to a STEP file here and rates it"),
+        "the guide gives the work folder's reason"
+    );
+    assert!(
+        GUIDE.contains("Documents/SolidCraft/machinability-work"),
+        "the guide suggests a folder to pick"
+    );
+    assert!(
+        GUIDE.contains("Install from URL"),
+        "the guide names the install path of newer SolidCraft builds"
+    );
+}

@@ -44,6 +44,28 @@ pub struct Current {
     pub status: String,
 }
 
+/// The stored record from its text (user storage [`KEY`]): an empty record when there is none,
+/// `Err` with the reason when the text is there but does not read. The listener then goes on
+/// with an empty record (the panel says "not rated yet"), and its caller logs the reason, so a
+/// broken record is never a silent "press Rate again" (review of CamCraftLabs#389).
+pub fn read(text: Option<&str>) -> Result<Listen, String> {
+    match text {
+        None => Ok(Listen::default()),
+        Some(t) => serde_json::from_str(t).map_err(|e| e.to_string()),
+    }
+}
+
+/// [`read`], with an empty record for one that does not read, after `log` got the line for
+/// SolidCraft's plugin log that says why.
+pub fn read_or_log(text: Option<&str>, log: impl FnOnce(&str)) -> Listen {
+    read(text).unwrap_or_else(|why| {
+        log(&format!(
+            "machinability: the listener's record does not read ({why}); the design shows as not rated"
+        ));
+        Listen::default()
+    })
+}
+
 /// A token's revision as text; `None` for none or `null`.
 pub fn revision(token: &Value) -> Option<String> {
     match token.get("revision")? {
