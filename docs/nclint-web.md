@@ -24,7 +24,7 @@ The CI workflow [`nclint-web.yml`](../.github/workflows/nclint-web.yml) does all
 
 ## What is in the page
 
-Control picker (every built-in rule set; 11 today: FANUC 0i-F, Grbl, grblHAL, Haas NGC mill, Heidenhain TNC 640 ISO, LinuxCNC, Mach4, Siemens Sinumerik 810M, Siemens Sinumerik 840D sl, TinyG, Tormach PathPilot), file drop or paste, findings with line, rule, message, document and page, a link to the rule file of the control, why it matters, and the suggested fixes. A button loads a program with seeded faults. The page text has the provenance, "not affiliated with any control maker or CAM vendor", and "findings are advice, not a guarantee".
+Control picker (every built-in rule set: one for each file in [`rules/generated/`](../rules/generated)), file drop or paste, findings with line, rule, message, document and page, a link to the rule file of the control, why it matters, and the suggested fixes. A button loads a program with seeded faults. The page text has the provenance, "not affiliated with any control maker or CAM vendor", and "findings are advice, not a guarantee".
 
 No-upload and no-tracking are held by a Content-Security-Policy (`default-src 'none'`, `connect-src 'self'`, `form-action 'none'`), no external script, font or image, and a test that scans `index.html`, `app.js`, `glue.js` and `files.js` and fails on an external script, a loosened policy, or the common request and navigation calls (a text scan: it is a guard, the policy is the real limit). Text is put in the page with `textContent` only.
 
