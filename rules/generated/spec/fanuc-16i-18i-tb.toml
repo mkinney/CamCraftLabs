@@ -1,0 +1,95 @@
+# Spec for the generated rule file rules/generated/fanuc-16i-18i-tb.toml (CamCraftLabs#447, wave 11).
+# Every rule cites verified ncfacts claims of data/ncfacts/fanuc-16i-18i-tb.jsonl (the Series
+# 16i-TB/18i-TB operator's manual). The faulty program is the negative test of the claim: the
+# rule must fire on it. There is no same-modal-group rule: the manual (p.64) says that the last
+# specified G code of a group in a block is valid, so two of them are not an error there.
+
+control = "fanuc-16i-18i-tb"
+title = "GE Fanuc Series 16i/18i-TB (lathe) (generated from ncfacts)"
+
+[docs]
+"GE Fanuc Series 16i-TB, 18i-TB, 160i-TB, 180i-TB Operator's Manual GFZ-63524EN/01" = "GFZ-63524EN/01"
+
+[[rule]]
+id = "FANUC-16I-18I-TB-01"
+predicate = "claims"
+page = 161
+claims = [
+  { subject = "M00", predicate = "note", object = "cannot combine with other M codes", page = 161 },
+  { subject = "M01", predicate = "note", object = "cannot combine with other M codes", page = 161 },
+  { subject = "M02", predicate = "note", object = "cannot combine with other M codes", page = 161 },
+  { subject = "M30", predicate = "note", object = "cannot combine with other M codes", page = 161 },
+  { subject = "M98", predicate = "note", object = "cannot combine with other M codes", page = 161 },
+  { subject = "M99", predicate = "note", object = "cannot combine with other M codes", page = 161 },
+  { subject = "M198", predicate = "note", object = "cannot combine with other M codes", page = 161 },
+]
+check = { kind = "same_group", groups = [["M00", "M01", "M02", "M30", "M98", "M99", "M198"], ["M00", "M03"], ["M00", "M04"], ["M00", "M05"], ["M00", "M06"], ["M00", "M08"], ["M00", "M09"], ["M01", "M03"], ["M01", "M04"], ["M01", "M05"], ["M01", "M06"], ["M01", "M08"], ["M01", "M09"], ["M02", "M03"], ["M02", "M04"], ["M02", "M05"], ["M02", "M06"], ["M02", "M08"], ["M02", "M09"], ["M30", "M03"], ["M30", "M04"], ["M30", "M05"], ["M30", "M06"], ["M30", "M08"], ["M30", "M09"], ["M98", "M03"], ["M98", "M04"], ["M98", "M05"], ["M98", "M06"], ["M98", "M08"], ["M98", "M09"], ["M99", "M03"], ["M99", "M04"], ["M99", "M05"], ["M99", "M06"], ["M99", "M08"], ["M99", "M09"], ["M198", "M03"], ["M198", "M04"], ["M198", "M05"], ["M198", "M06"], ["M198", "M08"], ["M198", "M09"]] }
+why = "M00, M01, M02, M30, M98, M99 and M198 cannot be combined with another M code; put the other M code in the block before or after. The pairs name the usual M codes; an uncommon M code next to one of them is not found."
+clean = "M05\nM30\n"
+fault = "M05 M30\n"
+
+[[rule]]
+id = "FANUC-16I-18I-TB-02"
+predicate = "claims"
+page = 86
+claims = [
+  { subject = "G12.1", predicate = "conflicts_with", object = "G41 or G42 active", page = 86 },
+  { subject = "G13.1", predicate = "conflicts_with", object = "G41 or G42 active", page = 86 },
+]
+check = { kind = "forbidden_while", codes = ["G12.1", "G13.1"], state = "cutter_comp", same_block = true }
+why = "Polar coordinate interpolation starts (G12.1) and ends (G13.1) only with tool nose radius compensation off; cancel it with G40 first."
+clean = "G41 G01 X1. F100.\nG40\nG12.1\n"
+fault = "G41 G01 X1. F100.\nG12.1\n"
+
+# A warning: the claim is about the start-up block, and the check also fires when G41 or G42
+# is given again in an arc while compensation is already on (the manual calls that improper
+# too, but not an alarm).
+[[rule]]
+id = "FANUC-16I-18I-TB-03"
+predicate = "claims"
+page = 269
+severity = "warning"
+claims = [
+  { subject = "G02", predicate = "conflicts_with", object = "tool nose radius compensation start-up", page = 269 },
+  { subject = "G03", predicate = "conflicts_with", object = "tool nose radius compensation start-up", page = 269 },
+  { subject = "G41", predicate = "note", object = "start-up", page = 269 },
+  { subject = "G42", predicate = "note", object = "start-up", page = 269 },
+]
+check = { kind = "forbidden_while", codes = ["G41", "G42"], state = "arc_motion", comp_change = true }
+why = "Tool nose radius compensation starts in a straight move (G00 or G01); a circular interpolation command is not allowed in the start-up block."
+clean = "G41 G01 X1. F100.\n"
+fault = "G41 G02 X2. Z-1. R1. F100.\n"
+
+# A warning: the claim says the cycle is cancelled, not that the control alarms. The cited
+# note names G84 and G88 together, so both codes are in the pairs.
+[[rule]]
+id = "FANUC-16I-18I-TB-04"
+predicate = "claims"
+page = 235
+severity = "warning"
+claims = [
+  { subject = "G84", qualifier = "rigid-tapping", predicate = "conflicts_with", object = "G00 to G03 (group 01) in same block", page = 235 },
+]
+check = { kind = "same_group", groups = [["G84", "G00"], ["G84", "G01"], ["G84", "G02"], ["G84", "G03"], ["G88", "G00"], ["G88", "G01"], ["G88", "G02"], ["G88", "G03"]] }
+why = "A G00, G01, G02 or G03 in the block of the rigid tapping cycle G84 or G88 cancels the cycle, so the thread is not cut."
+clean = "G00 X1. Z1.\nG84 W-5. R1. F100.\n"
+fault = "G00 G84 X1. Z1. R1. F100.\n"
+
+# A warning: the claim says the block holds no other codes at all, and the check reads the
+# G codes of the block only.
+[[rule]]
+id = "FANUC-16I-18I-TB-05"
+predicate = "claims"
+page = 408
+severity = "warning"
+claims = [
+  { subject = "G100", predicate = "is_a", object = "ends B-axis operation program registration", page = 408 },
+  { subject = "G101", predicate = "is_a", object = "starts registering first B-axis operation program", page = 408 },
+  { subject = "G102", predicate = "is_a", object = "starts registering second B-axis operation program", page = 408 },
+  { subject = "G103", predicate = "is_a", object = "starts registering third B-axis operation program", page = 408 },
+  { subject = "G100", predicate = "same_block", object = "no other codes allowed in same block", page = 408 },
+]
+check = { kind = "only_g_code", codes = ["G100", "G101", "G102", "G103"] }
+why = "The B-axis program registration codes G100, G101, G102 and G103 stand alone in their block; another G code in the block is not allowed."
+clean = "G100\n"
+fault = "G100 G04 P1000.\n"

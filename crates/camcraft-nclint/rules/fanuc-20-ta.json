@@ -1,0 +1,270 @@
+{
+  "control": "fanuc-20-ta",
+  "rule": [
+    {
+      "fact": "Check of the spec, from verified ncfacts claims (fanuc-20-ta p.100): M00 conflicts_with: other M codes in same block; M01 conflicts_with: other M codes in same block; M02 conflicts_with: other M codes in same block; M30 conflicts_with: other M codes in same block; M98 conflicts_with: other M codes in same block; M99 conflicts_with: other M codes in same block.",
+      "groups": [
+        [
+          "M00",
+          "M01",
+          "M02",
+          "M30",
+          "M98",
+          "M99"
+        ],
+        [
+          "M00",
+          "M03"
+        ],
+        [
+          "M00",
+          "M04"
+        ],
+        [
+          "M00",
+          "M05"
+        ],
+        [
+          "M00",
+          "M06"
+        ],
+        [
+          "M00",
+          "M08"
+        ],
+        [
+          "M00",
+          "M09"
+        ],
+        [
+          "M01",
+          "M03"
+        ],
+        [
+          "M01",
+          "M04"
+        ],
+        [
+          "M01",
+          "M05"
+        ],
+        [
+          "M01",
+          "M06"
+        ],
+        [
+          "M01",
+          "M08"
+        ],
+        [
+          "M01",
+          "M09"
+        ],
+        [
+          "M02",
+          "M03"
+        ],
+        [
+          "M02",
+          "M04"
+        ],
+        [
+          "M02",
+          "M05"
+        ],
+        [
+          "M02",
+          "M06"
+        ],
+        [
+          "M02",
+          "M08"
+        ],
+        [
+          "M02",
+          "M09"
+        ],
+        [
+          "M30",
+          "M03"
+        ],
+        [
+          "M30",
+          "M04"
+        ],
+        [
+          "M30",
+          "M05"
+        ],
+        [
+          "M30",
+          "M06"
+        ],
+        [
+          "M30",
+          "M08"
+        ],
+        [
+          "M30",
+          "M09"
+        ],
+        [
+          "M98",
+          "M03"
+        ],
+        [
+          "M98",
+          "M04"
+        ],
+        [
+          "M98",
+          "M05"
+        ],
+        [
+          "M98",
+          "M06"
+        ],
+        [
+          "M98",
+          "M08"
+        ],
+        [
+          "M98",
+          "M09"
+        ],
+        [
+          "M99",
+          "M03"
+        ],
+        [
+          "M99",
+          "M04"
+        ],
+        [
+          "M99",
+          "M05"
+        ],
+        [
+          "M99",
+          "M06"
+        ],
+        [
+          "M99",
+          "M08"
+        ],
+        [
+          "M99",
+          "M09"
+        ]
+      ],
+      "id": "FANUC-20-TA-01",
+      "kind": "same_group",
+      "source": {
+        "doc": "GFZ-62204E/02",
+        "page": 100
+      },
+      "why": "M00, M01, M02, M30, M98 and M99 must not be combined with another M code in the same block; put the other M code in the block before or after. The pairs name the usual M codes; an uncommon M code next to one of them is not found."
+    },
+    {
+      "codes": [
+        "G41",
+        "G42"
+      ],
+      "comp_change": true,
+      "fact": "Check of the spec, from verified ncfacts claims (fanuc-20-ta p.149): G41 conflicts_with: G02 or G03 in start-up block; G42 conflicts_with: G02 or G03 in start-up block.",
+      "id": "FANUC-20-TA-02",
+      "kind": "forbidden_while",
+      "source": {
+        "doc": "GFZ-62204E/02",
+        "page": 149
+      },
+      "state": "arc_motion",
+      "why": "Tool nose radius compensation starts in a straight move; a circular interpolation command in the start-up block raises an alarm. Re-issuing G41 or G42 on a circular move during offset mode is improper too, and this rule does not find it."
+    },
+    {
+      "codes": [
+        "G92"
+      ],
+      "fact": "Check of the spec, from verified ncfacts claims (fanuc-20-ta p.146): G92 conflicts_with: tool nose radius compensation.",
+      "id": "FANUC-20-TA-03",
+      "kind": "forbidden_while",
+      "severity": "warning",
+      "source": {
+        "doc": "GFZ-62204E/02",
+        "page": 146
+      },
+      "state": "cutter_comp",
+      "why": "The G92 threading cycle ignores active tool nose radius compensation, so the thread is cut without it; cancel the compensation with G40 first."
+    },
+    {
+      "fact": "G codes of one modal group (groups 01) must not share a block (verified ncfacts claims, fanuc-20-ta p.49).",
+      "groups": [
+        [
+          "G00",
+          "G01",
+          "G02",
+          "G03"
+        ]
+      ],
+      "id": "FANUC-20-TA-04",
+      "kind": "same_group",
+      "severity": "warning",
+      "source": {
+        "doc": "GFZ-62204E/02",
+        "page": 49
+      },
+      "why": "Two G codes of one modal group in a block contradict each other (for example G00 and G01). The control does not take both, so the program may run in a mode you did not mean."
+    },
+    {
+      "fact": "G codes of one modal group (groups 07) must not share a block (verified ncfacts claims, fanuc-20-ta p.49).",
+      "groups": [
+        [
+          "G40",
+          "G41",
+          "G42"
+        ]
+      ],
+      "id": "FANUC-20-TA-05",
+      "kind": "same_group",
+      "severity": "warning",
+      "source": {
+        "doc": "GFZ-62204E/02",
+        "page": 49
+      },
+      "why": "Two G codes of one modal group in a block contradict each other (for example G41 and G42). The control does not take both, so the program may run in a mode you did not mean."
+    },
+    {
+      "fact": "G codes of one modal group (groups 05) must not share a block (verified ncfacts claims, fanuc-20-ta p.68).",
+      "groups": [
+        [
+          "G98",
+          "G99"
+        ]
+      ],
+      "id": "FANUC-20-TA-06",
+      "kind": "same_group",
+      "severity": "warning",
+      "source": {
+        "doc": "GFZ-62204E/02",
+        "page": 68
+      },
+      "why": "Two G codes of one modal group in a block contradict each other (G98 and G99, the canned cycle return mode). The control does not take both, so the program may run in a mode you did not mean."
+    },
+    {
+      "codes": [
+        "G20",
+        "G21"
+      ],
+      "fact": "Check of the spec, from verified ncfacts claims (fanuc-20-ta p.87): G20 note: must be in independent block; G21 note: must be in independent block.",
+      "id": "FANUC-20-TA-07",
+      "kind": "only_g_code",
+      "severity": "warning",
+      "source": {
+        "doc": "GFZ-62204E/02",
+        "page": 87
+      },
+      "why": "The unit codes G20 and G21 stand alone in their own block at the start of the program, before the coordinate system is defined."
+    }
+  ],
+  "title": "GE Fanuc Series 20-TA (lathe) (generated from ncfacts)"
+}

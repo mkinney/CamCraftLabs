@@ -1,0 +1,290 @@
+{
+  "control": "fanuc-16i-18i-tb",
+  "rule": [
+    {
+      "fact": "Check of the spec, from verified ncfacts claims (fanuc-16i-18i-tb p.161): M00 note: cannot combine with other M codes; M01 note: cannot combine with other M codes; M02 note: cannot combine with other M codes; M30 note: cannot combine with other M codes; M98 note: cannot combine with other M codes; M99 note: cannot combine with other M codes; M198 note: cannot combine with other M codes.",
+      "groups": [
+        [
+          "M00",
+          "M01",
+          "M02",
+          "M30",
+          "M98",
+          "M99",
+          "M198"
+        ],
+        [
+          "M00",
+          "M03"
+        ],
+        [
+          "M00",
+          "M04"
+        ],
+        [
+          "M00",
+          "M05"
+        ],
+        [
+          "M00",
+          "M06"
+        ],
+        [
+          "M00",
+          "M08"
+        ],
+        [
+          "M00",
+          "M09"
+        ],
+        [
+          "M01",
+          "M03"
+        ],
+        [
+          "M01",
+          "M04"
+        ],
+        [
+          "M01",
+          "M05"
+        ],
+        [
+          "M01",
+          "M06"
+        ],
+        [
+          "M01",
+          "M08"
+        ],
+        [
+          "M01",
+          "M09"
+        ],
+        [
+          "M02",
+          "M03"
+        ],
+        [
+          "M02",
+          "M04"
+        ],
+        [
+          "M02",
+          "M05"
+        ],
+        [
+          "M02",
+          "M06"
+        ],
+        [
+          "M02",
+          "M08"
+        ],
+        [
+          "M02",
+          "M09"
+        ],
+        [
+          "M30",
+          "M03"
+        ],
+        [
+          "M30",
+          "M04"
+        ],
+        [
+          "M30",
+          "M05"
+        ],
+        [
+          "M30",
+          "M06"
+        ],
+        [
+          "M30",
+          "M08"
+        ],
+        [
+          "M30",
+          "M09"
+        ],
+        [
+          "M98",
+          "M03"
+        ],
+        [
+          "M98",
+          "M04"
+        ],
+        [
+          "M98",
+          "M05"
+        ],
+        [
+          "M98",
+          "M06"
+        ],
+        [
+          "M98",
+          "M08"
+        ],
+        [
+          "M98",
+          "M09"
+        ],
+        [
+          "M99",
+          "M03"
+        ],
+        [
+          "M99",
+          "M04"
+        ],
+        [
+          "M99",
+          "M05"
+        ],
+        [
+          "M99",
+          "M06"
+        ],
+        [
+          "M99",
+          "M08"
+        ],
+        [
+          "M99",
+          "M09"
+        ],
+        [
+          "M198",
+          "M03"
+        ],
+        [
+          "M198",
+          "M04"
+        ],
+        [
+          "M198",
+          "M05"
+        ],
+        [
+          "M198",
+          "M06"
+        ],
+        [
+          "M198",
+          "M08"
+        ],
+        [
+          "M198",
+          "M09"
+        ]
+      ],
+      "id": "FANUC-16I-18I-TB-01",
+      "kind": "same_group",
+      "source": {
+        "doc": "GFZ-63524EN/01",
+        "page": 161
+      },
+      "why": "M00, M01, M02, M30, M98, M99 and M198 cannot be combined with another M code; put the other M code in the block before or after. The pairs name the usual M codes; an uncommon M code next to one of them is not found."
+    },
+    {
+      "codes": [
+        "G12.1",
+        "G13.1"
+      ],
+      "fact": "Check of the spec, from verified ncfacts claims (fanuc-16i-18i-tb p.86): G12.1 conflicts_with: G41 or G42 active; G13.1 conflicts_with: G41 or G42 active.",
+      "id": "FANUC-16I-18I-TB-02",
+      "kind": "forbidden_while",
+      "same_block": true,
+      "source": {
+        "doc": "GFZ-63524EN/01",
+        "page": 86
+      },
+      "state": "cutter_comp",
+      "why": "Polar coordinate interpolation starts (G12.1) and ends (G13.1) only with tool nose radius compensation off; cancel it with G40 first."
+    },
+    {
+      "codes": [
+        "G41",
+        "G42"
+      ],
+      "comp_change": true,
+      "fact": "Check of the spec, from verified ncfacts claims (fanuc-16i-18i-tb p.269): G02 conflicts_with: tool nose radius compensation start-up; G03 conflicts_with: tool nose radius compensation start-up; G41 note: start-up; G42 note: start-up.",
+      "id": "FANUC-16I-18I-TB-03",
+      "kind": "forbidden_while",
+      "severity": "warning",
+      "source": {
+        "doc": "GFZ-63524EN/01",
+        "page": 269
+      },
+      "state": "arc_motion",
+      "why": "Tool nose radius compensation starts in a straight move (G00 or G01); a circular interpolation command is not allowed in the start-up block."
+    },
+    {
+      "fact": "Check of the spec, from verified ncfacts claims (fanuc-16i-18i-tb p.235): G84 conflicts_with: G00 to G03 (group 01) in same block.",
+      "groups": [
+        [
+          "G84",
+          "G00"
+        ],
+        [
+          "G84",
+          "G01"
+        ],
+        [
+          "G84",
+          "G02"
+        ],
+        [
+          "G84",
+          "G03"
+        ],
+        [
+          "G88",
+          "G00"
+        ],
+        [
+          "G88",
+          "G01"
+        ],
+        [
+          "G88",
+          "G02"
+        ],
+        [
+          "G88",
+          "G03"
+        ]
+      ],
+      "id": "FANUC-16I-18I-TB-04",
+      "kind": "same_group",
+      "severity": "warning",
+      "source": {
+        "doc": "GFZ-63524EN/01",
+        "page": 235
+      },
+      "why": "A G00, G01, G02 or G03 in the block of the rigid tapping cycle G84 or G88 cancels the cycle, so the thread is not cut."
+    },
+    {
+      "codes": [
+        "G100",
+        "G101",
+        "G102",
+        "G103"
+      ],
+      "fact": "Check of the spec, from verified ncfacts claims (fanuc-16i-18i-tb p.408): G100 is_a: ends B-axis operation program registration; G101 is_a: starts registering first B-axis operation program; G102 is_a: starts registering second B-axis operation program; G103 is_a: starts registering third B-axis operation program; G100 same_block: no other codes allowed in same block.",
+      "id": "FANUC-16I-18I-TB-05",
+      "kind": "only_g_code",
+      "severity": "warning",
+      "source": {
+        "doc": "GFZ-63524EN/01",
+        "page": 408
+      },
+      "why": "The B-axis program registration codes G100, G101, G102 and G103 stand alone in their block; another G code in the block is not allowed."
+    }
+  ],
+  "title": "GE Fanuc Series 16i/18i-TB (lathe) (generated from ncfacts)"
+}

@@ -1,0 +1,121 @@
+# Spec for the generated rule file rules/generated/fluidnc.toml (CamCraftLabs#447, wave 11).
+# Every rule cites verified ncfacts claims of data/ncfacts/fluidnc.jsonl (the FluidNC wiki).
+# The faulty program is the negative test of the claim: the rule must fire on it. The
+# same-modal-group rules are warnings: the wiki gives the modal groups and says that no two
+# codes of one group share a line, but no claim says that the controller refuses such a line.
+
+control = "fluidnc"
+title = "FluidNC (GRBL-based controller) (generated from ncfacts)"
+
+[docs]
+"Supported Gcodes - FluidNC Wiki" = "FluidNC Wiki"
+
+[[rule]]
+id = "FLUIDNC-01"
+predicate = "in_modal_group"
+groups = ["1"]
+page = 11
+severity = "warning"
+why = "Two G codes of one modal group in a block contradict each other (for example G1 and G2). The wiki allows several codes on one line only when none of them shares its modal group."
+clean = "G17 G21\n"
+fault = "G1 G2 X1.\n"
+
+[[rule]]
+id = "FLUIDNC-02"
+predicate = "in_modal_group"
+groups = ["2"]
+page = 11
+severity = "warning"
+why = "Two G codes of one modal group in a block contradict each other (the plane: G17, G18 or G19). The wiki allows several codes on one line only when none of them shares its modal group."
+clean = "G17 G21\n"
+fault = "G17 G18\n"
+
+[[rule]]
+id = "FLUIDNC-03"
+predicate = "in_modal_group"
+groups = ["3"]
+page = 11
+severity = "warning"
+why = "Two G codes of one modal group in a block contradict each other (G90 and G91, the distance mode). The wiki allows several codes on one line only when none of them shares its modal group."
+clean = "G90\n"
+fault = "G90 G91\n"
+
+[[rule]]
+id = "FLUIDNC-04"
+predicate = "in_modal_group"
+groups = ["6"]
+page = 11
+severity = "warning"
+why = "Two G codes of one modal group in a block contradict each other (G20 and G21, the units). The wiki allows several codes on one line only when none of them shares its modal group."
+clean = "G21\n"
+fault = "G20 G21\n"
+
+[[rule]]
+id = "FLUIDNC-05"
+predicate = "in_modal_group"
+groups = ["12"]
+page = 11
+severity = "warning"
+why = "Two G codes of one modal group in a block contradict each other (the work coordinate system G54 to G59). The wiki allows several codes on one line only when none of them shares its modal group."
+clean = "G54\n"
+fault = "G54 G55\n"
+
+[[rule]]
+id = "FLUIDNC-06"
+predicate = "claims"
+page = 11
+severity = "warning"
+claims = [
+  { subject = "M3", predicate = "in_modal_group", object = "7", page = 11 },
+  { subject = "M4", predicate = "in_modal_group", object = "7", page = 11 },
+  { subject = "M5", predicate = "in_modal_group", object = "7", page = 11 },
+]
+check = { kind = "same_group", groups = [["M3", "M4", "M5"]] }
+why = "Two M codes of one modal group in a block contradict each other (the spindle: M3, M4 or M5). The wiki allows several codes on one line only when none of them shares its modal group."
+clean = "M3\n"
+fault = "M3 M4\n"
+
+[[rule]]
+id = "FLUIDNC-07"
+predicate = "claims"
+page = 11
+severity = "warning"
+claims = [
+  { subject = "M7", predicate = "in_modal_group", object = "8", page = 11 },
+  { subject = "M8", predicate = "in_modal_group", object = "8", page = 11 },
+  { subject = "M9", predicate = "in_modal_group", object = "8", page = 11 },
+]
+check = { kind = "same_group", groups = [["M7", "M8", "M9"]] }
+why = "Two M codes of one modal group in a block contradict each other (the coolant: M7, M8 or M9). The wiki allows several codes on one line only when none of them shares its modal group."
+clean = "M8\n"
+fault = "M8 M9\n"
+
+[[rule]]
+id = "FLUIDNC-08"
+predicate = "claims"
+page = 11
+severity = "warning"
+claims = [
+  { subject = "M0", predicate = "in_modal_group", object = "4", page = 11 },
+  { subject = "M2", predicate = "in_modal_group", object = "4", page = 11 },
+  { subject = "M30", predicate = "in_modal_group", object = "4", page = 11 },
+]
+check = { kind = "same_group", groups = [["M0", "M2", "M30"]] }
+why = "Two M codes of one modal group in a block contradict each other (the program stop and end: M0, M2 or M30). The wiki allows several codes on one line only when none of them shares its modal group."
+clean = "M30\n"
+fault = "M2 M30\n"
+
+[[rule]]
+id = "FLUIDNC-09"
+predicate = "claims"
+page = 8
+claims = [
+  { subject = "G93", predicate = "alarm_if", object = "missing feed rate on G1/G2/G3", page = 8 },
+  { subject = "G1", predicate = "is_a", object = "linear motion at feed rate", page = 3 },
+  { subject = "G2", predicate = "is_a", object = "clockwise arc at feed rate", page = 3 },
+  { subject = "G3", predicate = "is_a", object = "counter-clockwise arc at feed rate", page = 3 },
+]
+check = { kind = "requires_word", triggers = ["G1", "G2", "G3"], any_of = ["F"], state = "inverse_time" }
+why = "In inverse time feed mode (G93) every G1, G2 or G3 block carries its own feed rate: without an F word on the line the controller generates error 22."
+clean = "G93 G1 X1. F10.\n"
+fault = "G93 G1 X1.\n"

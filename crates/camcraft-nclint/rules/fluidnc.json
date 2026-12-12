@@ -1,0 +1,172 @@
+{
+  "control": "fluidnc",
+  "rule": [
+    {
+      "fact": "G codes of one modal group (groups 1) must not share a block (verified ncfacts claims, fluidnc p.11).",
+      "groups": [
+        [
+          "G0",
+          "G1",
+          "G2",
+          "G3",
+          "G38.2"
+        ]
+      ],
+      "id": "FLUIDNC-01",
+      "kind": "same_group",
+      "severity": "warning",
+      "source": {
+        "doc": "FluidNC Wiki",
+        "page": 11
+      },
+      "why": "Two G codes of one modal group in a block contradict each other (for example G1 and G2). The wiki allows several codes on one line only when none of them shares its modal group."
+    },
+    {
+      "fact": "G codes of one modal group (groups 2) must not share a block (verified ncfacts claims, fluidnc p.11).",
+      "groups": [
+        [
+          "G17",
+          "G18",
+          "G19"
+        ]
+      ],
+      "id": "FLUIDNC-02",
+      "kind": "same_group",
+      "severity": "warning",
+      "source": {
+        "doc": "FluidNC Wiki",
+        "page": 11
+      },
+      "why": "Two G codes of one modal group in a block contradict each other (the plane: G17, G18 or G19). The wiki allows several codes on one line only when none of them shares its modal group."
+    },
+    {
+      "fact": "G codes of one modal group (groups 3) must not share a block (verified ncfacts claims, fluidnc p.11).",
+      "groups": [
+        [
+          "G90",
+          "G91"
+        ]
+      ],
+      "id": "FLUIDNC-03",
+      "kind": "same_group",
+      "severity": "warning",
+      "source": {
+        "doc": "FluidNC Wiki",
+        "page": 11
+      },
+      "why": "Two G codes of one modal group in a block contradict each other (G90 and G91, the distance mode). The wiki allows several codes on one line only when none of them shares its modal group."
+    },
+    {
+      "fact": "G codes of one modal group (groups 6) must not share a block (verified ncfacts claims, fluidnc p.11).",
+      "groups": [
+        [
+          "G20",
+          "G21"
+        ]
+      ],
+      "id": "FLUIDNC-04",
+      "kind": "same_group",
+      "severity": "warning",
+      "source": {
+        "doc": "FluidNC Wiki",
+        "page": 11
+      },
+      "why": "Two G codes of one modal group in a block contradict each other (G20 and G21, the units). The wiki allows several codes on one line only when none of them shares its modal group."
+    },
+    {
+      "fact": "G codes of one modal group (groups 12) must not share a block (verified ncfacts claims, fluidnc p.11).",
+      "groups": [
+        [
+          "G54",
+          "G55",
+          "G56",
+          "G57",
+          "G58",
+          "G59"
+        ]
+      ],
+      "id": "FLUIDNC-05",
+      "kind": "same_group",
+      "severity": "warning",
+      "source": {
+        "doc": "FluidNC Wiki",
+        "page": 11
+      },
+      "why": "Two G codes of one modal group in a block contradict each other (the work coordinate system G54 to G59). The wiki allows several codes on one line only when none of them shares its modal group."
+    },
+    {
+      "fact": "Check of the spec, from verified ncfacts claims (fluidnc p.11): M3 in_modal_group: 7; M4 in_modal_group: 7; M5 in_modal_group: 7.",
+      "groups": [
+        [
+          "M3",
+          "M4",
+          "M5"
+        ]
+      ],
+      "id": "FLUIDNC-06",
+      "kind": "same_group",
+      "severity": "warning",
+      "source": {
+        "doc": "FluidNC Wiki",
+        "page": 11
+      },
+      "why": "Two M codes of one modal group in a block contradict each other (the spindle: M3, M4 or M5). The wiki allows several codes on one line only when none of them shares its modal group."
+    },
+    {
+      "fact": "Check of the spec, from verified ncfacts claims (fluidnc p.11): M7 in_modal_group: 8; M8 in_modal_group: 8; M9 in_modal_group: 8.",
+      "groups": [
+        [
+          "M7",
+          "M8",
+          "M9"
+        ]
+      ],
+      "id": "FLUIDNC-07",
+      "kind": "same_group",
+      "severity": "warning",
+      "source": {
+        "doc": "FluidNC Wiki",
+        "page": 11
+      },
+      "why": "Two M codes of one modal group in a block contradict each other (the coolant: M7, M8 or M9). The wiki allows several codes on one line only when none of them shares its modal group."
+    },
+    {
+      "fact": "Check of the spec, from verified ncfacts claims (fluidnc p.11): M0 in_modal_group: 4; M2 in_modal_group: 4; M30 in_modal_group: 4.",
+      "groups": [
+        [
+          "M0",
+          "M2",
+          "M30"
+        ]
+      ],
+      "id": "FLUIDNC-08",
+      "kind": "same_group",
+      "severity": "warning",
+      "source": {
+        "doc": "FluidNC Wiki",
+        "page": 11
+      },
+      "why": "Two M codes of one modal group in a block contradict each other (the program stop and end: M0, M2 or M30). The wiki allows several codes on one line only when none of them shares its modal group."
+    },
+    {
+      "any_of": [
+        "F"
+      ],
+      "fact": "Check of the spec, from verified ncfacts claims (fluidnc p.8): G93 alarm_if: missing feed rate on G1/G2/G3; G1 is_a: linear motion at feed rate; G2 is_a: clockwise arc at feed rate; G3 is_a: counter-clockwise arc at feed rate.",
+      "id": "FLUIDNC-09",
+      "kind": "requires_word",
+      "source": {
+        "doc": "FluidNC Wiki",
+        "page": 8
+      },
+      "state": "inverse_time",
+      "triggers": [
+        "G1",
+        "G2",
+        "G3"
+      ],
+      "why": "In inverse time feed mode (G93) every G1, G2 or G3 block carries its own feed rate: without an F word on the line the controller generates error 22."
+    }
+  ],
+  "title": "FluidNC (GRBL-based controller) (generated from ncfacts)"
+}
