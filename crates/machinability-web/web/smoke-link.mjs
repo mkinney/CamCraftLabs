@@ -5,10 +5,13 @@
 // `shown` are the calling smoke.mjs's.
 
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 
 // Each part at a fixed commit of main, so the address never changes. If a part changes after it,
 // expected.json follows the new file and the commit must move with it: `blob` is the git blob id of
-// the file at the commit, and smoke-link.test.mjs checks that the file in the working tree still has it.
+// the file at the commit. smoke-link.test.mjs checks that the file in the working tree still has it
+// (no network), and checkLink that the linked file is the one in the working tree.
+const ROOT = new URL("../../../", import.meta.url);
 const raw = (commit, path, blob) => ({ path, blob, url: `https://raw.githubusercontent.com/mkinney/CamCraftLabs/${commit}/${path}` });
 // The machinability page's part (the default) and the part of its "example" button.
 export const SHARP = {
@@ -40,10 +43,14 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // its plain address. Returns one line for the report.
 export async function checkLink({ api, evaluate, until, shown, errors, url, want, part = SHARP, done = null }) {
   const isDone = done ?? ((s) => new RegExp(`^${escape(part.name)}: \\d+ problems? in ${want.length} places? `).test(s));
+  // The pinned commit must hold the part this checkout has (CamCraftLabs#429).
+  const pinned = new Uint8Array(await (await fetch(part.url)).arrayBuffer());
+  const here = new Uint8Array(await readFile(new URL(part.path, ROOT)));
+  assert.deepEqual(pinned, here, `${part.url} is not the file in this checkout; move its commit (and blob) to one with this file`);
   const query = () => evaluate("location.search");
   const checked = async (where) => {
     // "does not let" is also what a lost connection gives: stop waiting at once and say so.
-    const s = await until((x) => x.startsWith(`${part.name}: `) || /does not let|did not give|Cannot (check|get)/.test(x), where);
+    const s = await until((x) => x.startsWith(`${part.name}: `) || /does not let|did not (give|work)|Cannot (check|get)/.test(x), where);
     assert.ok(isDone(s), `${where}: ${s}`);
     const r = await shown();
     assert.deepEqual(r.rules, want, `${where}: the findings of ${part.name}`);

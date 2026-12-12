@@ -5,7 +5,7 @@
 // beside this one by build.sh. Text from the file and the rules is put in the page with textContent only.
 
 import { cleanItem } from "./clean.js";
-import { dropAnywhere } from "./drop.js";
+import { createDropzone } from "./dropzone.js";
 import { showFileName } from "./file-name.js";
 import { createFindings } from "./findings.js";
 import { createFullScreen } from "./fullscreen.js";
@@ -207,7 +207,7 @@ $("file").addEventListener("change", (e) => {
 });
 $("again").addEventListener("click", run);
 $("process").addEventListener("change", showMaterials);
-dropAnywhere($("drop"), (file) => useFile(file, "Drop"));
+createDropzone($("drop"), (file) => useFile(file, "Drop"));
 
 // The example buttons: two test parts of data/mold/parts, in the build. Each fetch names its file,
 // so the page scan of test.mjs sees every request.
