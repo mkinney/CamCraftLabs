@@ -1,0 +1,41 @@
+# Spec for the generated rule file rules/generated/sinumerik-801.toml (CamCraftLabs#449).
+# The only source is the SINUMERIK 801 diagnostics manual (33 claims), so the set is thin:
+# the two claims below are the only ones that a check reads on NC text. Every rule cites
+# verified ncfacts claims of data/ncfacts/sinumerik-801.jsonl. The faulty program is the
+# negative test of the claim: the rule must fire on it.
+
+control = "sinumerik-801"
+title = "Siemens SINUMERIK 801 (generated from ncfacts)"
+
+[docs]
+"SINUMERIK 801 Diagnostics Manual 6FC5598-1CC20-0RP0" = "6FC5598-1CC20-0RP0"
+
+[[rule]]
+id = "SINUMERIK-801-01"
+predicate = "claims"
+page = 38
+claims = [
+  { subject = "G25", predicate = "note", object = "must be programmed alone in its own block", page = 38 },
+  { subject = "G26", predicate = "note", object = "must be programmed alone in its own block", page = 38 },
+]
+check = { kind = "only_g_code", codes = ["G25", "G26"] }
+why = "The spindle speed limits G25 and G26 must be alone in their block. This check finds only another G code."
+clean = "N10 G26 S2000\n"
+fault = "N10 G0 G26 S2000\n"
+
+# A warning: a G1 in a block that the tokenizer skips (an assignment such as CHF=) can
+# end the arc mode unseen.
+[[rule]]
+id = "SINUMERIK-801-02"
+predicate = "claims"
+page = 27
+severity = "warning"
+claims = [
+  { subject = "G41", predicate = "same_block", object = "must be in a G00 or G01 linear block", page = 27 },
+  { subject = "G42", predicate = "same_block", object = "must be in a G00 or G01 linear block", page = 27 },
+  { subject = "G40", predicate = "same_block", object = "must be in a G00 or G01 linear block", page = 28 },
+]
+check = { kind = "forbidden_while", codes = ["G40", "G41", "G42"], state = "arc_motion" }
+why = "Tool radius compensation is turned on or off only in a straight move, with G00 or G01. Only a warning: a G1 in a block with an assignment such as CHF= is not read."
+clean = "N70 G2 X30 Z-5 I5 K0 F0.2\nN80 G1 G40 X40\n"
+fault = "N70 G2 X30 Z-5 I5 K0 F0.2\nN80 G40 X40\n"
