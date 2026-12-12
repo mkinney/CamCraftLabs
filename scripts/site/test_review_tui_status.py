@@ -2,8 +2,9 @@
 
     python3 -I -m unittest discover -s scripts/site -p 'test_*.py'
 
-Provenance: our own test. The root README, docs/review-tui.md and the real-run
-README are the proposal's status documents; they must say what the tool does now
+Provenance: our own test. The tool page docs/tools/review-card.md (moved out of the
+root README, CamCraftLabs#457), docs/review-tui.md and the real-run README are the
+proposal's status documents; they must say what the tool does now
 and name CamCraftLabs#135/#184 for the work this issue picked up. No network.
 """
 
@@ -35,15 +36,12 @@ class ReviewTuiStatusTests(unittest.TestCase):
             ROOT / "crates" / "review-tui" / "tests" / "fixtures" / "real-run" / "README.md"
         ).read_text(encoding="utf-8")
 
-    def test_root_readme_row_names_the_followups_not_31(self):
-        states = readme_states(self.readme)
-        state = states["review-card, review-tui"]
-        self.assertIn("CamCraftLabs#135", state)
-        self.assertIn("CamCraftLabs#184", state)
-        self.assertNotIn("CamCraftLabs#31", state)
+    def test_root_readme_row_is_a_plain_status_word(self):
+        # CamCraftLabs#457: the README status is one word; the history is in the tool page.
+        self.assertEqual(readme_states(self.readme)["review-card, review-tui"], "works")
 
-    def test_root_readme_section_has_no_stale_remains_list(self):
-        text = section(self.readme, "### review-card and review-tui", "### patch-id-check")
+    def test_tool_page_has_no_stale_remains_list(self):
+        text = (ROOT / "docs" / "tools" / "review-card.md").read_text(encoding="utf-8")
         self.assertIn("CamCraftLabs#135", text)
         self.assertIn("CamCraftLabs#184", text)
         self.assertNotIn("Remains:", text)
