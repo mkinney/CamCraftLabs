@@ -8,9 +8,11 @@ import { join } from "node:path";
 
 // The page makes no request except to its own files and, in link.js only, for the link that the person
 // gives (CamCraftLabs#429): the policy allows https for that one request, so this scan holds the rest.
-// dir: the build folder. links: false for a page that takes no link (the moldability page,
-// CamCraftLabs#428): its policy allows its own files only, and it ships no link.js.
-export async function checkNoRequests(dir, { links = true } = {}) {
+// dir: the build folder (the machinability or the moldability page, CamCraftLabs#428; both take a
+// link). links: false for a page that takes no link: its policy allows its own files only, and it
+// ships no link.js. designs: false for a page that reads no SolidCraft designs (moldability,
+// CamCraftLabs#430): it ships no design-file.js and no design reader.
+export async function checkNoRequests(dir, { links = true, designs = true } = {}) {
   const html = await readFile(join(dir, "index.html"), "utf8");
   // The real policy is the content of the CSP meta tag (not a comment), and it is exactly this.
   const stripped = html.replace(/<!--[\s\S]*?-->/g, "");
@@ -30,9 +32,8 @@ export async function checkNoRequests(dir, { links = true } = {}) {
   // Every script of the build folder, so a new one cannot be left out (page-scan.test.mjs).
   const scripts = (await readdir(dir)).filter((f) => /\.m?js$/.test(f)).sort();
   assert.ok(scripts.includes("app.js"), "app.js is in the build");
-  // The page that takes links is also the one that reads designs (CamCraftLabs#430).
-  for (const f of ["link.js", "design-file.js"]) {
-    assert.equal(scripts.includes(f), links, `${f} is ${links ? "" : "not "}in the build`);
+  for (const [f, ships] of [["link.js", links], ["design-file.js", designs]]) {
+    assert.equal(scripts.includes(f), ships, `${f} is ${ships ? "" : "not "}in the build`);
   }
   for (const name of scripts) {
     let js = await readFile(join(dir, name), "utf8");

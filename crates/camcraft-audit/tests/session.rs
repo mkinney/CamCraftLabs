@@ -287,6 +287,20 @@ fn audit_project_reads_the_posted_program_when_it_is_given() {
         .map(|f| f["rule_id"].as_str().unwrap())
         .collect();
     assert!(!ids.contains(&"PRJ-NC-01"), "{ids:?}");
+    // The setup sheet: compared when it is one, an error when it is not.
+    let sheet = dir.join("a.txt");
+    std::fs::write(
+        &sheet,
+        "SETUP SHEET - Implicit\n\nOPERATIONS (program order)\n",
+    )
+    .unwrap();
+    let args = json!({ "path": p.to_str().unwrap(), "sheet": sheet.to_str().unwrap() });
+    let r = s.call("audit_project", args.clone());
+    let text = r["result"]["content"][0]["text"].as_str().unwrap();
+    assert!(text.contains("PRJ-DOC-04"), "{text}");
+    std::fs::write(&sheet, "no sheet\n").unwrap();
+    let r = s.call("audit_project", args);
+    assert_eq!(r["result"]["isError"], true);
     let _ = std::fs::remove_dir_all(&dir);
 }
 

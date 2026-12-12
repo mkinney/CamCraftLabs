@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src data:; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src data:; connect-src 'self' https:; form-action 'none'; base-uri 'none'">
 <title>moldability: can a part be molded or cast? Check a STEP or STL file in your browser</title>
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="style.css">
@@ -31,6 +31,14 @@
 <input id="file" type="file" accept=".step,.stp,.stl">
 <p id="file-name" class="file-name" aria-live="polite" hidden></p>
 <p id="drop-hint" class="sc-note">STEP is better than STL: it has the exact faces. For a SolidCraft design, use the <a href="#install">plugin</a>.</p>
+</div>
+<div class="link-box">
+<label for="link">Or paste a link to a part</label>
+<div class="link-row">
+<input id="link" type="url" placeholder="https link to a public STEP or STL file" autocomplete="off" aria-describedby="link-hint">
+<button id="link-open" type="button" disabled>Check this link</button>
+</div>
+<p id="link-hint" class="hint">Public files only. Your browser asks that site for the file, with no sign-in and no cookies; nothing is uploaded. The address of this page then opens the same part, so you can share it.</p>
 </div>
 <div class="settings">
 <label for="process">Process</label>
