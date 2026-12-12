@@ -273,6 +273,7 @@ fn the_static_page_has_the_card_layout_on_every_part() {
             "{name}: sources closed by default"
         );
         assert!(!p.contains(" src="), "{name}: nothing is loaded");
+        let mut sketched: Vec<&str> = Vec::new();
         for g in &a.groups {
             let f = &a.report.findings[g.findings[0]];
             let start = at(&p, &format!(">{}</span><strong>", g.id + 1), 0);
@@ -292,8 +293,12 @@ fn the_static_page_has_the_card_layout_on_every_part() {
                     "{name}"
                 );
             }
-            assert!(
+            // The rule's sketch is on the card of its first problem only (CamCraftLabs#426).
+            let first = !sketched.contains(&f.rule_id.as_str());
+            sketched.push(&f.rule_id);
+            assert_eq!(
                 li.contains(pictures::sketch(&f.rule_id).expect("sketch")),
+                first,
                 "{name}: sketch"
             );
         }
