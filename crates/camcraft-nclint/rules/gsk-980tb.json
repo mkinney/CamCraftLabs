@@ -317,6 +317,7 @@
       "id": "GSK-980TB-12",
       "impact": "will_fail",
       "kind": "forbidden_while",
+      "same_block": true,
       "source": {
         "doc": "GSK980TB-User",
         "page": 223

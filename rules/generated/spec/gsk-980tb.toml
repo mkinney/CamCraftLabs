@@ -201,7 +201,7 @@ claims = [
   { subject = "G74", predicate = "in_modal_group", object = "00", page = 34 },
   { subject = "G75", predicate = "in_modal_group", object = "00", page = 34 },
 ]
-check = { kind = "forbidden_while", codes = ["G71", "G72", "G73", "G74", "G75", "G76", "G92", "G32", "G33", "G34"], state = "cutter_comp" }
+check = { kind = "forbidden_while", codes = ["G71", "G72", "G73", "G74", "G75", "G76", "G92", "G32", "G33", "G34"], state = "cutter_comp", same_block = true }
 impact = "will_fail"
 why = "The roughing and grooving cycles G71 to G76 and the threading codes G92, G32, G33 and G34 must not run while tool nose compensation is on. The control alarms, or the cycle cuts with an offset path."
 suggest = [

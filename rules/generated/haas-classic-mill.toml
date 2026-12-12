@@ -329,6 +329,7 @@ no_safe_suggestion = "Only the programmer knows which macro is meant, so no fix 
 id = "HAAS-CLASSIC-MILL-13"
 kind = "forbidden_while"
 codes = ["G18", "G19"]
+same_block = true
 state = "cutter_comp"
 fact = "Check of the spec, from verified ncfacts claims (haas-classic-mill p.127): G41 conflicts_with: G18; G41 conflicts_with: G19; G42 conflicts_with: G18; G42 conflicts_with: G19."
 source = { doc = "Haas-96-8000", page = 127 }

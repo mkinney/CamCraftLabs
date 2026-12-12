@@ -167,6 +167,50 @@ fn a_sample_program_of_each_control_lints_with_the_expected_findings() {
     }
 }
 
+/// A code that conflicts with compensation is also refused in the block that
+/// switches compensation on, not only in a later block. The same block with
+/// G40, or with a code that has no conflict, is clean.
+#[test]
+fn a_conflict_with_compensation_is_found_in_the_block_that_turns_it_on() {
+    let cases = [
+        (
+            "haas-classic-mill",
+            "HAAS-CLASSIC-MILL-13",
+            "G18 G41 D1 G01 X1. F10.",
+            true,
+        ),
+        (
+            "haas-classic-mill",
+            "HAAS-CLASSIC-MILL-13",
+            "G42 D1 G19 G01 Y1. F10.",
+            true,
+        ),
+        (
+            "haas-classic-mill",
+            "HAAS-CLASSIC-MILL-13",
+            "G17 G41 D1 G01 X1. F10.",
+            false,
+        ),
+        (
+            "haas-classic-mill",
+            "HAAS-CLASSIC-MILL-13",
+            "G18 G40 G01 X1. F10.",
+            false,
+        ),
+        ("gsk-980tb", "GSK-980TB-12", "G42 G92 X9. Z-20. F1.5", true),
+        ("gsk-980tb", "GSK-980TB-12", "G40 G92 X9. Z-20. F1.5", false),
+    ];
+    for (c, rule, block, expected) in cases {
+        let lines: Vec<usize> = lint(&format!("{block}\n"), &generated(c))
+            .into_iter()
+            .filter(|f| f.rule == rule)
+            .map(|f| f.line)
+            .collect();
+        let want: Vec<usize> = if expected { vec![1] } else { vec![] };
+        assert_eq!(lines, want, "{rule}: {block}");
+    }
+}
+
 /// A removed claim makes the generator refuse the rule, and a changed claim
 /// is drift that names the rule.
 #[test]

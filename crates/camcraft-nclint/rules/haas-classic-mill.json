@@ -379,6 +379,7 @@
       "id": "HAAS-CLASSIC-MILL-13",
       "impact": "will_fail",
       "kind": "forbidden_while",
+      "same_block": true,
       "source": {
         "doc": "Haas-96-8000",
         "page": 127

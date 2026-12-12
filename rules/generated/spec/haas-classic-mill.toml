@@ -215,7 +215,7 @@ claims = [
   { subject = "G42", predicate = "conflicts_with", object = "G18", page = 127 },
   { subject = "G42", predicate = "conflicts_with", object = "G19", page = 127 },
 ]
-check = { kind = "forbidden_while", codes = ["G18", "G19"], state = "cutter_comp" }
+check = { kind = "forbidden_while", codes = ["G18", "G19"], state = "cutter_comp", same_block = true }
 impact = "will_fail"
 why = "Cutter compensation works in the XY plane (G17) only. Selecting G18 or G19 while G41 or G42 is on is not allowed; the control alarms or offsets the path in the wrong plane."
 suggest = [

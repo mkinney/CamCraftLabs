@@ -209,6 +209,7 @@ suggest = [{ fix = "Keep Z for an absolute end point, or W for an incremental on
 id = "GSK-980TB-12"
 kind = "forbidden_while"
 codes = ["G71", "G72", "G73", "G74", "G75", "G76", "G92", "G32", "G33", "G34"]
+same_block = true
 state = "cutter_comp"
 fact = "Check of the spec, from verified ncfacts claims (gsk-980tb p.223): cutter-comp conflicts_with: G71-G76 and threading G92, G32, G33, G34; G72 in_modal_group: 00; G73 in_modal_group: 00; G74 in_modal_group: 00; G75 in_modal_group: 00."
 source = { doc = "GSK980TB-User", page = 223 }
