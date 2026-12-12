@@ -1,0 +1,114 @@
+// The wheel and the Full screen button of the 3D view in Firefox and Safari (CamCraftLabs#382); Chrome
+// has them in smoke.mjs. Serves the build folder, starts the browser through its own WebDriver server
+// (geckodriver, or safaridriver on a Mac where remote automation is on), loads the example part and
+// runs full-checks.mjs with real clicks, wheel turns and keys. Original code on the W3C WebDriver
+// standard (https://www.w3.org/TR/webdriver2/); no npm packages: Node 22+.
+// Usage: node crates/machinability-web/web/browsers-test.mjs <build-dir> firefox|safari
+
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { resolve } from "node:path";
+import { startServer } from "../../nclint-web/web/smoke-server.mjs";
+import { sleep } from "./chrome.mjs";
+import { checkWheelAndFull } from "./full-checks.mjs";
+
+const PORT = 4457;
+const BROWSERS = {
+  firefox: {
+    command: ["geckodriver", "--port", String(PORT)],
+    // WebGL without a graphics card, as on the CI runner.
+    capabilities: { browserName: "firefox", "moz:firefoxOptions": { args: ["-headless"], prefs: { "webgl.force-enabled": true } } },
+  },
+  safari: { command: ["safaridriver", "-p", String(PORT)], capabilities: { browserName: "safari" } },
+};
+const ELEMENT = "element-6066-11e4-a52e-4f735466cecf"; // the standard's key of an element
+
+async function call(method, path, body) {
+  const r = await fetch(`http://localhost:${PORT}${path}`, {
+    method,
+    headers: { "content-type": "application/json" },
+    body: method === "POST" ? JSON.stringify(body ?? {}) : undefined,
+  });
+  const { value } = await r.json();
+  if (!r.ok) throw new Error(`WebDriver ${method} ${path}: ${value?.error}: ${value?.message}`);
+  return value;
+}
+
+async function open(capabilities) {
+  for (const deadline = Date.now() + 20_000; ; await sleep(200)) {
+    const status = await call("GET", "/status").catch(() => null);
+    if (status?.ready) break;
+    assert.ok(Date.now() < deadline, "the WebDriver server did not start");
+  }
+  return call("POST", "/session", { capabilities: { alwaysMatch: capabilities } });
+}
+
+function driver(session) {
+  const at = `/session/${session}`;
+  const actions = (list) => call("POST", `${at}/actions`, { actions: list });
+  const evaluate = (expression) => call("POST", `${at}/execute/sync`, { script: `return ${expression}`, args: [] });
+  return {
+    evaluate,
+    async click(selector) {
+      const e = await call("POST", `${at}/element`, { using: "css selector", value: selector });
+      await call("POST", `${at}/element/${e[ELEMENT]}/click`);
+    },
+    async wheel(selector, deltaY) {
+      const p = await evaluate(
+        `(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: Math.round((r.left + r.right) / 2), y: Math.round((r.top + r.bottom) / 2) }; })()`,
+      );
+      await actions([{ type: "wheel", id: "wheel", actions: [{ type: "scroll", ...p, deltaX: 0, deltaY, duration: 0, origin: "viewport" }] }]);
+    },
+    async esc() {
+      const value = "";
+      await actions([{ type: "key", id: "keys", actions: [{ type: "keyDown", value }, { type: "keyUp", value }] }]);
+    },
+  };
+}
+
+async function main() {
+  const [dir, name] = process.argv.slice(2);
+  const browser = BROWSERS[name];
+  assert.ok(dir && browser, "usage: node browsers-test.mjs <build-dir> firefox|safari");
+  const watchdog = setTimeout(() => (console.error("browser test timed out"), process.exit(1)), 300_000);
+  const { server, url } = await startServer(resolve(dir));
+  const child = spawn(browser.command[0], browser.command.slice(1), { stdio: "inherit" });
+  let failed = null; // the server program did not start
+  child.once("error", (e) => (failed = e));
+  let session = null;
+  try {
+    const s = await open(browser.capabilities).catch((e) => {
+      throw failed ?? e;
+    });
+    session = s.sessionId;
+    await call("POST", `/session/${session}/window/rect`, { width: 1280, height: 800 });
+    await call("POST", `/session/${session}/url`, { url });
+    const b = driver(session);
+    const until = async (test, what) => {
+      let text = "";
+      for (const deadline = Date.now() + 60_000; Date.now() < deadline; await sleep(200)) {
+        text = await b.evaluate(`document.getElementById("status").textContent`);
+        if (test(text)) return text;
+      }
+      throw new Error(`${what}: no result in 60 s (status: ${text})`);
+    };
+    const ready = await until((t) => /^(Ready|The reader did not load)/.test(t), "loading");
+    assert.equal(ready, "Ready. Drop a STEP file, or choose one.", "the reader loads and WebGL is on");
+    await b.evaluate(`document.getElementById("example").click()`);
+    await until((t) => t.startsWith("example.step: "), "the example part");
+    const line = await checkWheelAndFull(b);
+    console.log(`${s.capabilities.browserName} ${s.capabilities.browserVersion}: ${line}`);
+    console.log("browser test passed");
+  } finally {
+    if (session) await call("DELETE", `/session/${session}`).catch(() => {});
+    child.kill();
+    server.close();
+    server.closeAllConnections();
+    clearTimeout(watchdog);
+  }
+}
+
+main().catch((e) => {
+  console.error(`browser test failed: ${e?.stack ?? e}`);
+  process.exitCode = 1;
+});

@@ -83,6 +83,8 @@ jobs:
         run: node --test crates/machinability-web/web/fixtext.test.mjs
       - name: Test the 3D view maths (edges, standard views, zoom to a finding)
         run: node --test crates/machinability-web/web/view.test.mjs
+      - name: Test the wheel, drag and pinch of the 3D view and its full screen (CamCraftLabs#382)
+        run: node --test crates/machinability-web/web/gestures.test.mjs
       - name: Test the envelope drawing (rows, costly colour, bar geometry)
         run: node --test crates/machinability-web/web/envelope.test.mjs
       - name: Test the machine picker and the view boxes (CamCraftLabs#276)
@@ -107,3 +109,27 @@ jobs:
         with:
           name: machinability-web
           path: target/machinability-web
+  # The wheel and the Full screen button of the 3D view in Firefox and Safari (CamCraftLabs#382), on
+  # the page that the job above built. Chrome has the same checks in its smoke test. Both browsers
+  # and their WebDriver servers are part of the runner images.
+  browsers:
+    needs: page
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: firefox, os: ubuntu-latest }
+          - { browser: safari, os: macos-15 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          name: machinability-web
+          path: target/machinability-web
+      - name: The wheel and full screen in ${{ matrix.browser }}
+        run: node crates/machinability-web/web/browsers-test.mjs target/machinability-web ${{ matrix.browser }}
