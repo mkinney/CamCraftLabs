@@ -22,6 +22,7 @@ import { checkCardFix, checkNoFixOffered } from "./smoke-fix.mjs";
 import { checkFullCleared, checkFullScreen } from "./smoke-full.mjs";
 import { checkDemo, checkIntro } from "./smoke-intro.mjs";
 import { checkKey, expectFileName } from "./smoke-key.mjs";
+import { checkLink } from "./smoke-link.mjs";
 import { checkLayout, checkList, checkScoreTable } from "./smoke-list.mjs";
 import { checkNoWebGL, checkView } from "./smoke-view.mjs";
 
@@ -337,6 +338,7 @@ async function main() {
     assert.ok(holes.texts.some((t) => !t.includes("not here")), `an offered hole fix: ${JSON.stringify(holes)}`);
     // A file that is not checked, dropped in full screen: the page leaves it and says so (CamCraftLabs#382).
     await checkFullCleared(api, evaluate, () => evaluate(`(${DROP_IN_PAGE})("#view", "notes.txt", "eA==")`));
+    const linked = await checkLink({ api, evaluate, until, shown, errors, url, want: expectedRules(expected, "sharp_corner") }); // CamCraftLabs#429
     // Last, as it loads the page anew: a browser without WebGL (smoke-view.mjs).
     const noGl = await checkNoWebGL(api, evaluate, url, until);
 
@@ -354,6 +356,7 @@ async function main() {
     console.log(`envelope: 3 bars, tight axis ${env.tight.join(", ")} in the costly colour, MACH-NEAR-TRAVEL card shown; 3D Envelope box: ${env.tightLabel[0]}`);
     console.log(boxes);
     console.log(`hole fixes as text: ${holes.cards} cards, ${holes.texts.length} fix lines`);
+    console.log(linked);
     console.log(noGl);
     console.log("smoke test passed");
   } finally {

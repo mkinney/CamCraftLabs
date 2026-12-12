@@ -375,9 +375,12 @@ fn the_runs_command_reads_the_770mx_records_by_default() {
         &machine,
     )
     .expect("check");
-    if checks.compared() == 0 {
-        assert!(text.contains("No real air-cut record yet"), "{text}");
-    }
+    // A real record of a program that nc-sim refuses has a row but is not compared.
+    assert_eq!(
+        text.contains("No real air-cut record yet"),
+        checks.checks.is_empty(),
+        "{text}"
+    );
     let ok = checks.failed() == 0;
     assert_eq!(out.status.code(), Some(if ok { 0 } else { 1 }), "{text}");
 }

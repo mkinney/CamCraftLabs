@@ -18,7 +18,8 @@ cuts. Two make a part (6061 stock, 1.5 x 1.5 x 0.75 in).
 - **Air cuts (01 to 09): run each accepted program again at 100 percent** (select **Feed
   100%** and **Maxvel 100%**), only after its slow run did what you expected. Record this
   second run: the cycle time of nc-sim is for 100 percent, so a time at 25 percent cannot
-  be compared with it.
+  be compared with it. You can read the DRO values (02 to 04, 08, 09) in the slow run,
+  where they are easier to see; then say so in `notes`.
 
 ## Order
 
@@ -59,15 +60,18 @@ the 10 pockets of the changer, so you load it by hand. That is expected.
    Y, the wall from the stock edge to the pocket wall (10), diameter and centre X and Y
    (11), depth (both); the centre is the gap from the G54 edge to the pocket edge plus
    half the diameter. Write the value, the unit, the instrument and its resolution (the
-   smallest step it reads).
+   smallest step it reads). For 02 to 04 read the DRO in G54 at the far end of the move
+   (not after the last retract), and keep the `checks = "path.…"` line of the blank record:
+   the reading is compared with the simulated path, and an accepted run without it is open.
 6. Programs 08 and 09: the peck gap off the DRO, with the DRO's last digit as its
    resolution. Keep `checks = "cycles.peck_clearance"` from the blank record: the test and
-   `nc-sim settle` compare the gap with the machine file, and a record of 08 or 09 without
-   it is open. More than one resolution step apart is a difference.
+   `nc-sim settle` compare the gap with the machine file, and an accepted run of 08 or 09
+   without it is open. More than one resolution step apart is a difference.
 7. Anything odd, in `notes`.
 
 Save each filled record as `data/machine-runs/tormach-770mx/<date>-<nn>-<name>.toml`.
-A run that differs from `nc-sim` (accepted or refused, or a peck gap) is still a good
+A run that differs from `nc-sim` (accepted or refused, a DRO reading of 02 to 04, or a peck
+gap) is still a good
 record: fill `difference` only when you know the cited fact, with its document and
 printed page (`p. N`); the reader refuses a real record whose `difference` names no page.
 Until then, do not commit the record (the test below needs a `difference` for each run
@@ -122,6 +126,7 @@ value = 0.0
 unit = "in"
 instrument = ""           # control DRO
 resolution = 0.0          # the smallest step the DRO reads
+checks = "path.x_max"
 ```
 
 ```toml
@@ -144,6 +149,7 @@ value = 0.0
 unit = "in"
 instrument = ""           # control DRO
 resolution = 0.0          # the smallest step the DRO reads
+checks = "path.y_max"
 ```
 
 ```toml
@@ -166,6 +172,7 @@ value = 0.0
 unit = "in"
 instrument = ""           # control DRO
 resolution = 0.0          # the smallest step the DRO reads
+checks = "path.z_max"
 ```
 
 ```toml
