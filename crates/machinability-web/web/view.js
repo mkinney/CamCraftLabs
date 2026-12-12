@@ -1,12 +1,13 @@
 // The 3D view of machinability web (CamCraftLabs#97, #272). Original code on plain WebGL 1, no
 // library: shaded triangles lit from beside the eye, a colour for each face, the part's B-rep edges
-// as thin lines (edges.js), and an orbit camera (camera.js: drag to turn, wheel to zoom,
-// double-click to reset, standard views, zoom to the chosen finding). Z is up, as in the file.
+// as thin lines (edges.js), and an orbit camera (camera.js: standard views, zoom to the chosen
+// finding; gestures.js: drag to turn, wheel or pinch to zoom; double-click resets). Z is up, as in the file.
 // The Envelope and Stock boxes are drawn by boxes.js (CamCraftLabs#276).
 
 import { createBoxes } from "./boxes.js";
 import { VIEWS, focusOn, modelView, mul, perspective } from "./camera.js";
 import { edgeMarks, featureEdges } from "./edges.js";
+import { addGestures } from "./gestures.js";
 import { FLOOR_BASE, FLOOR_MARKED, KINDS, palette } from "./palette.js";
 
 // Faces in two passes: the opaque ones (alpha 1) with depth writes, then the see-through ones
@@ -325,30 +326,17 @@ export function createView(canvas, boxUi = {}) {
     setCamera(HOME, quiet === true);
   }
 
-  let drag = null;
-  canvas.addEventListener("pointerdown", (e) => {
-    drag = { x: e.clientX, y: e.clientY };
-    canvas.setPointerCapture(e.pointerId);
-  });
-  canvas.addEventListener("pointermove", (e) => {
-    if (!drag) return;
-    moved();
-    cam.azim -= (e.clientX - drag.x) * 0.01;
-    cam.elev = Math.max(-1.55, Math.min(1.55, cam.elev + (e.clientY - drag.y) * 0.01));
-    drag = { x: e.clientX, y: e.clientY };
-    draw();
-  });
-  canvas.addEventListener("pointerup", () => (drag = null));
-  canvas.addEventListener("pointercancel", () => (drag = null));
-  canvas.addEventListener(
-    "wheel",
-    (e) => {
-      e.preventDefault();
+  // Drag, wheel and pinch (gestures.js), on the stage: the canvas and the buttons over it.
+  addGestures(canvas.parentElement, canvas, {
+    turn(dx, dy) {
       moved();
-      setCamera({ zoom: Math.max(0.2, Math.min(20, cam.zoom * Math.exp(-e.deltaY * 0.001))) });
+      setCamera({ azim: cam.azim - dx * 0.01, elev: Math.max(-1.55, Math.min(1.55, cam.elev + dy * 0.01)) });
     },
-    { passive: false },
-  );
+    zoom(factor) {
+      moved();
+      setCamera({ zoom: Math.max(0.2, Math.min(20, cam.zoom * factor)) });
+    },
+  });
   canvas.addEventListener("dblclick", reset);
   window.addEventListener("resize", draw);
   // theme.js tells of a new theme (the toggle, or the system setting under Auto).

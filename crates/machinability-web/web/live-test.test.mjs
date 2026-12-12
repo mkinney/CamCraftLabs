@@ -51,6 +51,7 @@ const used = {
   fixed: "sharp_corner-fixed.step: 4 corners rounded with R3.9; 4 findings gone, 0 left.",
   href: "blob:https://labs.example/0f0f",
   download: "sharp_corner-fixed.step",
+  full: "wheel: zooms over the view and its buttons",
 };
 
 test("a page that loads, checks and fixes the part passes the use check", () => {
@@ -65,6 +66,7 @@ test("each broken step of the use check fails with its own message", () => {
   assert.match(useProblems({ ...used, fixed: "sharp_corner-fixed.step: 4 corners rounded with R3.9; 2 findings gone, 2 left." })[0], /did not round/);
   assert.match(useProblems({ ...used, download: null })[0], /no download/);
   assert.match(useProblems({ ...used, href: "data:x" })[0], /no download/);
+  assert.match(useProblems({ ...used, full: undefined, fullError: "the page scrolls" })[0], /3D view: the page scrolls/);
   for (const r of [{ ready: "x" }, { ...used, checked: "" }, { ...used, download: "x" }]) assert.equal(useProblems(r).length, 1);
 });
 

@@ -6,6 +6,7 @@
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { sleep } from "./chrome.mjs";
+import { cdpDriver, checkWheelAndFull } from "./full-checks.mjs";
 
 export const PART = resolve(dirname(fileURLToPath(import.meta.url)), "../../../data/machinability/parts/sharp_corner.step");
 export const READY = /^Ready\. Drop a STEP file, or choose one\.$/;
@@ -20,12 +21,14 @@ export function useProblems(r) {
   else if (!FIXED.test(r.fixed ?? "")) bad.push(`Apply fix did not round the corners: status "${r.fixed ?? ""}"`);
   else if (r.download !== "sharp_corner-fixed.step" || !String(r.href ?? "").startsWith("blob:"))
     bad.push(`Apply fix offers no download of sharp_corner-fixed.step: ${JSON.stringify({ download: r.download, href: r.href })}`);
+  else if (!r.full) bad.push(`the wheel or the full screen of the 3D view: ${r.fullError ?? "not checked"}`);
   return bad;
 }
 
 // Runs the flow in the open page. EVALUATE runs an expression in the page; API is the DevTools
 // connection (for the file input). Returns the statuses that useProblems judges.
 export async function checkUse(api, evaluate, part = PART) {
+  await api.send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   const status = () => evaluate(`document.getElementById("status")?.textContent ?? ""`).catch(() => "");
   const until = async (test, ms = 90_000) => {
     let s = "";
@@ -45,5 +48,8 @@ export async function checkUse(api, evaluate, part = PART) {
   await evaluate(`document.getElementById("fix-all").click()`);
   out.fixed = await until((s) => /^sharp_corner-fixed\.step: /.test(s) || s.startsWith("Cannot apply"));
   const link = await evaluate(`(() => { const a = document.getElementById("fix-download"); return { href: a?.getAttribute("href") ?? null, download: a?.getAttribute("download") ?? null }; })()`);
-  return { ...out, ...link };
+  // CamCraftLabs#382: on the deployed page too, the wheel zooms the view and not the page, and the
+  // Full screen button enters and leaves.
+  const screen = await checkWheelAndFull(cdpDriver(api, evaluate)).then((full) => ({ full }), (e) => ({ fullError: e.message }));
+  return { ...out, ...link, ...screen };
 }
