@@ -62,6 +62,8 @@ EXECUTABLE = "ci/install-tools.sh"
 IMAGE = re.compile(r"docs/install/[a-z0-9][a-z0-9-]*\.png")
 IMAGE_MAX_BYTES = 300 * 1024
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+# The seven passes of an interlaced PNG: first column, first row, column step, row step.
+ADAM7 = ((0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4), (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2))
 # A compressed text chunk (zTXt, iTXt) is inflated before the secrets check; past this it is refused.
 IMAGE_TEXT_MAX_BYTES = 1024 * 1024
 README_IMAGE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)")
@@ -200,14 +202,19 @@ def check_chunks(rel, data):
 
 def holds_picture(header, size):
     """The inflated image data has the size the IHDR header gives: each row is a filter byte and its
-    pixels, filled up to a whole byte. An interlaced picture has its rows split over several passes,
-    so there only an empty one is refused."""
+    pixels, filled up to a whole byte. An interlaced picture is the rows of its ADAM7 passes, one
+    pass after the other; a pass that gets no pixel of a small picture has no rows."""
     width, height = int.from_bytes(header[:4], "big"), int.from_bytes(header[4:8], "big")
-    depth, colour, interlaced = header[8], header[9], header[12]
+    depth, colour, interlace = header[8], header[9], header[12]
     samples = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(colour)  # grey, RGB, palette, grey + alpha, RGB + alpha
-    if not (width and height and depth and samples and size):
+    if not (width and height and depth and samples and size) or interlace > 1:
         return False
-    return bool(interlaced) or size == height * (1 + (width * depth * samples + 7) // 8)
+    wanted = 0
+    for left, top, across, down in ADAM7 if interlace else ((0, 0, 1, 1),):
+        columns, rows = -((left - width) // across), -((top - height) // down)  # rounded up
+        if columns > 0 and rows > 0:
+            wanted += rows * (1 + (columns * depth * samples + 7) // 8)
+    return size == wanted
 
 
 def inflated_size(packed):

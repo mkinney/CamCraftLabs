@@ -41,6 +41,9 @@ def chunk(kind, body):
 
 IHDR = chunk(b"IHDR", b"\0\0\0\x01\0\0\0\x01\x08\0\0\0\0")  # 1 x 1 pixel, 8-bit grey
 IDAT = chunk(b"IDAT", zlib.compress(b"\0\0"))
+# 5 x 5 pixels, 8-bit grey, interlaced: the seven passes are 1x1, 1x1, 2x1, 1x2, 3x1, 2x3 and 5x2
+# pixels, and each row has a filter byte, so 2 + 2 + 3 + 4 + 4 + 9 + 12 = 36 bytes.
+FIVE_INTERLACED = b"\0\0\0\x05\0\0\0\x05\x08\0\0\0\x01"
 IEND = chunk(b"IEND", b"")
 
 
@@ -237,6 +240,13 @@ class Screenshots(unittest.TestCase):
                            ("a pixel too few", sig + IHDR + chunk(b"IDAT", zlib.compress(b"\0")) + IEND),
                            ("a pixel too many", sig + IHDR + chunk(b"IDAT", zlib.compress(b"\0\0\0")) + IEND),
                            ("no width", sig + chunk(b"IHDR", bytes(7) + b"\x01\x08" + bytes(4)) + IDAT + IEND),
+                           ("interlaced, no pixel", sig + chunk(b"IHDR", IHDR[8:20] + b"\x01")
+                            + chunk(b"IDAT", zlib.compress(b"\0")) + IEND),
+                           ("interlaced, a byte too few", sig + chunk(b"IHDR", FIVE_INTERLACED)
+                            + chunk(b"IDAT", zlib.compress(bytes(35))) + IEND),
+                           ("interlaced, a byte too many", sig + chunk(b"IHDR", FIVE_INTERLACED)
+                            + chunk(b"IDAT", zlib.compress(bytes(37))) + IEND),
+                           ("no such interlace method", sig + chunk(b"IHDR", IHDR[8:20] + b"\x02") + IDAT + IEND),
                            ("no such colour type", sig + chunk(b"IHDR", IHDR[8:17] + b"\x05" + bytes(3)) + IDAT
                             + IEND)):
             with self.subTest(case=name):
@@ -261,7 +271,8 @@ class Screenshots(unittest.TestCase):
         palette = chunk(b"PLTE", bytes(6))
         for name, header, extra, size in (("1-bit palette", three_by_two + b"\x01\x03\0\0\0", palette, 2 * 2),
                                           ("RGB + alpha", three_by_two + b"\x08\x06\0\0\0", b"", 2 * 13),
-                                          ("interlaced", IHDR[8:20] + b"\x01", b"", 2)):
+                                          ("interlaced", IHDR[8:20] + b"\x01", b"", 2),
+                                          ("interlaced 5 x 5", FIVE_INTERLACED, b"", 36)):
             with self.subTest(case=name):
                 self.add("docs/install/01-home.png", repo_files.PNG_SIGNATURE + chunk(b"IHDR", header) + extra
                          + chunk(b"IDAT", zlib.compress(bytes(size))) + IEND)
