@@ -268,10 +268,12 @@ id = "FANUC-0ID-14"
 kind = "forbidden_while"
 codes = ["G27", "G30"]
 state = "canned_cycle"
-fact = "Check of the spec, from verified ncfacts claims (fanuc-0id p.1080): canned-cycle conflicts_with: reference return G27 through G30."
+fact = "Check of the spec, from verified ncfacts claims (fanuc-0id p.1080): canned-cycle conflicts_with: reference return G27 through G30; G27 is_a: reference position return check command; G30 is_a: return to 2nd, 3rd, or 4th reference position."
 source = { doc = "B-64304GE/02", page = 1080 }
 from_facts = [
   { subject = "canned-cycle", predicate = "conflicts_with", object = "reference return G27 through G30", page = 1080 },
+  { subject = "G27", predicate = "is_a", object = "reference position return check command", page = 106 },
+  { subject = "G30", predicate = "is_a", object = "return to 2nd, 3rd, or 4th reference position", page = 106 },
 ]
 impact = "will_fail"
 why = "The reference return commands G27 and G30 must not be commanded while a drilling cycle is active. The control raises an alarm."

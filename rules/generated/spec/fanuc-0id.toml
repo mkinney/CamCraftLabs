@@ -207,6 +207,8 @@ predicate = "claims"
 page = 1080
 claims = [
   { subject = "canned-cycle", predicate = "conflicts_with", object = "reference return G27 through G30", page = 1080 },
+  { subject = "G27", predicate = "is_a", object = "reference position return check command", page = 106 },
+  { subject = "G30", predicate = "is_a", object = "return to 2nd, 3rd, or 4th reference position", page = 106 },
 ]
 check = { kind = "forbidden_while", codes = ["G27", "G30"], state = "canned_cycle" }
 impact = "will_fail"

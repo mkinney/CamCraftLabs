@@ -102,20 +102,6 @@ why = "These codes must be programmed in a block of their own. A second G code i
 suggest = [{ fix = "Move the other G code to its own block.", trade_off = "One more block." }]
 
 [[rule]]
-id = "FAGOR-8055T-04"
-kind = "requires_word"
-triggers = ["G04"]
-any_of = ["K"]
-fact = "G04 needs the word K (verified ncfacts claim, fagor-8055t p.112)."
-source = { doc = "Fagor 8055 T programming manual", page = 112 }
-from_facts = [
-  { subject = "G04", qualifier = "dwell", predicate = "requires_word", object = "K", page = 112 },
-]
-impact = "will_fail"
-why = "The dwell G04 takes its time from the word K. Without K the control has no time to wait."
-no_safe_suggestion = "The dwell time depends on the process, so no fix can be suggested safely; add the K word."
-
-[[rule]]
 id = "FAGOR-8055T-05"
 kind = "requires_word"
 triggers = ["G33"]
@@ -215,22 +201,6 @@ from_facts = [
 impact = "will_fail"
 why = "A block takes up to seven M functions. A block with more is not run as written."
 suggest = [{ fix = "Split the M functions over two blocks.", trade_off = "One more block." }]
-
-[[rule]]
-id = "FAGOR-8055T-12"
-kind = "word_range"
-integer = true
-max = 9999
-min = 0
-word = "M"
-fact = "Check of the spec, from verified ncfacts claims (fagor-8055t p.72): M limit: M0 to M9999."
-source = { doc = "Fagor 8055 T programming manual", page = 72 }
-from_facts = [
-  { subject = "M", predicate = "limit", object = "M0 to M9999", page = 72 },
-]
-impact = "will_fail"
-why = "An M function is a whole number from 0 to 9999."
-suggest = [{ fix = "Use an M function between 0 and 9999 that the machine has.", sure = false, trade_off = "The machine builder defines what each M number does." }]
 
 [[rule]]
 id = "FAGOR-8055T-13"

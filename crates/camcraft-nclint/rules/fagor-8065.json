@@ -175,28 +175,6 @@
       "why": "These codes must be programmed in a block of their own. A second G code in the block is not run as the program means it, and the control may alarm."
     },
     {
-      "fact": "Check of the spec, from verified ncfacts claims (fagor-8065 p.110): M limit: M0 to M65535.",
-      "id": "FAGOR-8065-05",
-      "impact": "will_fail",
-      "integer": true,
-      "kind": "word_range",
-      "max": 65535,
-      "min": 0,
-      "source": {
-        "doc": "Fagor 8065 programming manual",
-        "page": 110
-      },
-      "suggest": [
-        {
-          "fix": "Use a whole M number from 0 to 65535 that the machine has.",
-          "sure": false,
-          "trade_off": "The machine builder defines what each number does."
-        }
-      ],
-      "why": "The word M is a whole number from 0 to 65535. Another value is not valid and the control raises an alarm.",
-      "word": "M"
-    },
-    {
       "fact": "Check of the spec, from verified ncfacts claims (fagor-8065 p.105): T limit: T0 to T4294967294.",
       "id": "FAGOR-8065-06",
       "impact": "will_fail",
@@ -239,28 +217,6 @@
       ],
       "why": "The word N is a whole number from 0 to 4294967295. Another value is not valid and the control raises an alarm.",
       "word": "N"
-    },
-    {
-      "fact": "Check of the spec, from verified ncfacts claims (fagor-8065 p.112): H limit: H0 to H65535.",
-      "id": "FAGOR-8065-08",
-      "impact": "will_fail",
-      "integer": true,
-      "kind": "word_range",
-      "max": 65535,
-      "min": 0,
-      "source": {
-        "doc": "Fagor 8065 programming manual",
-        "page": 112
-      },
-      "suggest": [
-        {
-          "fix": "Use a whole H number from 0 to 65535 that the machine has.",
-          "sure": false,
-          "trade_off": "The machine builder defines what each number does."
-        }
-      ],
-      "why": "The word H is a whole number from 0 to 65535. Another value is not valid and the control raises an alarm.",
-      "word": "H"
     },
     {
       "any_of": [

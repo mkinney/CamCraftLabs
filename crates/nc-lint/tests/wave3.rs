@@ -13,14 +13,14 @@ use nc_lint::{RuleSet, lint};
 /// The controls of wave 3 and the number of rules of each set
 /// (docs/decisions/438-nclint-wave3.md).
 const WAVE3: [(&str, usize); 8] = [
-    ("fagor-8055t", 13),
-    ("fagor-8065", 10),
-    ("fagor-8070", 11),
+    ("fagor-8055t", 11),
+    ("fagor-8065", 8),
+    ("fagor-8070", 9),
     ("fanuc-0id", 14),
     ("fanuc-0if-lathe", 7),
-    ("fanuc-15b-mc", 15),
+    ("fanuc-15b-mc", 14),
     ("fanuc-30i-lathe", 5),
-    ("fanuc-30i-mc", 13),
+    ("fanuc-30i-mc", 12),
 ];
 
 fn root() -> PathBuf {
@@ -123,7 +123,7 @@ fn every_code_a_claims_rule_checks_is_named_by_a_claim() {
 #[test]
 fn a_sample_program_of_each_control_lints_with_the_expected_findings() {
     let samples: [(&str, &str, &str, &str); 8] = [
-        ("fagor-8055t", "G04 K0.5", "G159", "FAGOR-8055T-10"),
+        ("fagor-8055t", "G159 N1", "G159", "FAGOR-8055T-10"),
         (
             "fagor-8065",
             "G09 X1. Y1. I0.5",
@@ -146,6 +146,55 @@ fn a_sample_program_of_each_control_lints_with_the_expected_findings() {
             .map(|f| (f.line, f.rule))
             .collect();
         assert_eq!(found, vec![(line, rule.to_string())], "{c}");
+    }
+}
+
+/// Good programs that earlier drafts of these sets flagged (PR review): a bare G04
+/// is a block preparation stop on the 8055 T, M and H are parameters of the Fagor
+/// turning cycles (8055 T and 8065; the 8070 facts hold no cycle words, so its set does
+/// not judge them), and a repeat of the active plane is no plane change.
+#[test]
+fn valid_programs_have_no_findings_in_both_engines() {
+    const TURNING: &str = "G81 X0 Z0 Q10 R20 C1 L0.5 M0.5 F0.2 H0.1\n\
+        G66 X0 Z0 I1 C1 A1 L0.5 M-0.5 H0.1 S10 E20\n";
+    let mut cases = vec![
+        ("fagor-8055t", "G04\nG4\nG04 K\nG04 K50\n".to_string()),
+        ("fagor-8055t", TURNING.to_string()),
+        ("fagor-8065", TURNING.to_string()),
+        ("fagor-8070", TURNING.to_string()),
+    ];
+    for plane in ["G17", "G18", "G19"] {
+        for control in ["fanuc-15b-mc", "fanuc-30i-mc"] {
+            let text = format!("{plane}\nG01 X10. Z10. F100.\nG41 D1 X20.\n{plane} X25.\n");
+            cases.push((control, text));
+        }
+    }
+    let mut found = Vec::new();
+    for (control, text) in cases {
+        for f in lint(&text, &generated(control)) {
+            found.push(format!("{} on `{}`", f.rule, f.block));
+        }
+        let set = camcraft_nclint::RuleSet::builtin(control).unwrap();
+        for f in camcraft_nclint::lint(&text, &set) {
+            found.push(format!("fold-in {} on `{}`", f.rule, f.block));
+        }
+    }
+    assert!(found.is_empty(), "{found:#?}");
+}
+
+/// One fault gives one finding: no pair of codes is in two same-group rules of a set.
+#[test]
+fn fagor_8070_same_group_rules_do_not_overlap() {
+    let set = generated("fagor-8070");
+    for (block, rule) in [
+        ("G40 G41", "FAGOR-8070-03"),
+        ("G136 G137", "FAGOR-8070-03"),
+        ("G138 G139", "FAGOR-8070-03"),
+        ("G33 G63", "FAGOR-8070-01"),
+        ("G96 G97", "FAGOR-8070-11"),
+    ] {
+        let found: Vec<String> = lint(block, &set).into_iter().map(|f| f.rule).collect();
+        assert_eq!(found, [rule], "{block}");
     }
 }
 

@@ -97,21 +97,8 @@ suggest = [
 clean = "G30 Z0.\nG01 X1. F10.\n"
 fault = "G30 G01 Z0. F10.\n"
 
-[[rule]]
-id = "FAGOR-8070-05"
-predicate = "claims"
-page = 116
-claims = [
-  { subject = "M", predicate = "limit", object = "0 to 65535", page = 116 },
-]
-check = { kind = "word_range", word = "M", min = 0, max = 65535, integer = true }
-impact = "will_fail"
-why = "The word M is a whole number from 0 to 65535. Another value is not valid and the control raises an alarm."
-suggest = [
-  { fix = "Use a whole M number from 0 to 65535 that the machine has.", trade_off = "The machine builder defines what each number does.", sure = false },
-]
-clean = "M1\n"
-fault = "M65536\n"
+# FAGOR-8070-05 (M range) and -08 (H range) are left out: the facts hold no cycle words, so
+# they do not show that M and H are no cycle parameters (docs/decisions/438-nclint-wave3.md).
 
 [[rule]]
 id = "FAGOR-8070-06"
@@ -144,22 +131,6 @@ suggest = [
 ]
 clean = "N1\n"
 fault = "N4294967296\n"
-
-[[rule]]
-id = "FAGOR-8070-08"
-predicate = "claims"
-page = 118
-claims = [
-  { subject = "H", predicate = "limit", object = "0 to 65535", page = 118 },
-]
-check = { kind = "word_range", word = "H", min = 0, max = 65535, integer = true }
-impact = "will_fail"
-why = "The word H is a whole number from 0 to 65535. Another value is not valid and the control raises an alarm."
-suggest = [
-  { fix = "Use a whole H number from 0 to 65535 that the machine has.", trade_off = "The machine builder defines what each number does.", sure = false },
-]
-clean = "H1\n"
-fault = "H65536\n"
 
 [[rule]]
 id = "FAGOR-8070-09"
@@ -196,11 +167,11 @@ fault = "H1 H2 H3 H4 H5 H6 H7 H8\n"
 [[rule]]
 id = "FAGOR-8070-11"
 predicate = "in_modal_group"
-groups = ["acceleration control", "constant feedrate mode", "corner-mode", "feedrate units", "hirth-axes", "interpolation", "jerk control", "radius-comp-activation", "radius-comp-transition", "spindle speed mode", "tool-radius-compensation"]
+groups = ["acceleration control", "constant feedrate mode", "corner-mode", "feedrate units", "hirth-axes", "jerk control", "spindle speed mode"]
 page = 106
 severity = "warning"
 impact = "will_fail"
-why = "Two G codes of one modal group in a block contradict each other (for example G90 and G91, or G41 and G42). The control does not take both, so the program may run in a mode you did not mean."
+why = "Two G codes of one modal group in a block contradict each other (for example G93 and G94, or G96 and G97). The control does not take both, so the program may run in a mode you did not mean."
 suggest = [
   { fix = "Keep only the G code you mean in this block.", trade_off = "The other mode has to be set in a block of its own if you need it." },
 ]

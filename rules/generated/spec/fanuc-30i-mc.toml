@@ -178,29 +178,15 @@ claims = [
 ]
 check = { kind = "forbidden_while", codes = ["G28", "G29", "G30", "G30.1", "G31", "G53"], state = "cutter_comp" }
 impact = "will_fail"
-why = "The reference return commands G28 to G30.1, the machine coordinate move G53 and the skip move G31 must not be commanded while cutter compensation is on. The control raises an alarm."
+why = "The reference return commands G28 to G30.1, the machine coordinate move G53 and the skip move G31 must not be commanded while cutter compensation is on. In the G28 to G30.1 and G53 moves the offset disappears for a time, so the tool leaves its compensated path."
 suggest = [
   { fix = "Cancel compensation with G40 before the command.", trade_off = "Two more blocks and a new lead-in move." },
 ]
 clean = "G41 D1 G01 X1. F10.\nG40\nG28 Z0.\n"
 fault = "G41 D1 G01 X1. F10.\nG28 Z0.\n"
 
-[[rule]]
-id = "FANUC-30I-MC-12"
-predicate = "claims"
-page = 136
-claims = [
-  { subject = "G41", predicate = "conflicts_with", object = "G17, G18, G19 plane change while active", page = 136 },
-  { subject = "G42", predicate = "conflicts_with", object = "G17, G18, G19 plane change while active", page = 136 },
-]
-check = { kind = "forbidden_while", codes = ["G17", "G18", "G19"], state = "cutter_comp" }
-impact = "will_fail"
-why = "The plane (G17, G18, G19) must not change while cutter compensation is on. The control raises an alarm."
-suggest = [
-  { fix = "Cancel compensation with G40, change the plane, then switch compensation on again.", trade_off = "Two more blocks and a new lead-in move." },
-]
-clean = "G41 D1 G01 X1. F10.\nG40\nG17\n"
-fault = "G41 D1 G01 X1. F10.\nG18\n"
+# FANUC-30I-MC-12 (plane change while compensation is on) is left out: no check tells a
+# change from a repeat of the active plane (docs/decisions/438-nclint-wave3.md).
 
 [[rule]]
 id = "FANUC-30I-MC-13"

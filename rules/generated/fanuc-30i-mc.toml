@@ -279,23 +279,8 @@ from_facts = [
   { subject = "G31", predicate = "conflicts_with", object = "active cutter compensation (G41/G42)", page = 165 },
 ]
 impact = "will_fail"
-why = "The reference return commands G28 to G30.1, the machine coordinate move G53 and the skip move G31 must not be commanded while cutter compensation is on. The control raises an alarm."
+why = "The reference return commands G28 to G30.1, the machine coordinate move G53 and the skip move G31 must not be commanded while cutter compensation is on. In the G28 to G30.1 and G53 moves the offset disappears for a time, so the tool leaves its compensated path."
 suggest = [{ fix = "Cancel compensation with G40 before the command.", trade_off = "Two more blocks and a new lead-in move." }]
-
-[[rule]]
-id = "FANUC-30I-MC-12"
-kind = "forbidden_while"
-codes = ["G17", "G18", "G19"]
-state = "cutter_comp"
-fact = "Check of the spec, from verified ncfacts claims (fanuc-30i-mc p.136): G41 conflicts_with: G17, G18, G19 plane change while active; G42 conflicts_with: G17, G18, G19 plane change while active."
-source = { doc = "B-63944EN-2/02", page = 136 }
-from_facts = [
-  { subject = "G41", predicate = "conflicts_with", object = "G17, G18, G19 plane change while active", page = 136 },
-  { subject = "G42", predicate = "conflicts_with", object = "G17, G18, G19 plane change while active", page = 136 },
-]
-impact = "will_fail"
-why = "The plane (G17, G18, G19) must not change while cutter compensation is on. The control raises an alarm."
-suggest = [{ fix = "Cancel compensation with G40, change the plane, then switch compensation on again.", trade_off = "Two more blocks and a new lead-in move." }]
 
 [[rule]]
 id = "FANUC-30I-MC-13"

@@ -83,22 +83,6 @@ why = "These codes must be programmed in a block of their own. A second G code i
 suggest = [{ fix = "Move the other G code to its own block.", trade_off = "One more block." }]
 
 [[rule]]
-id = "FAGOR-8065-05"
-kind = "word_range"
-integer = true
-max = 65535
-min = 0
-word = "M"
-fact = "Check of the spec, from verified ncfacts claims (fagor-8065 p.110): M limit: M0 to M65535."
-source = { doc = "Fagor 8065 programming manual", page = 110 }
-from_facts = [
-  { subject = "M", predicate = "limit", object = "M0 to M65535", page = 110 },
-]
-impact = "will_fail"
-why = "The word M is a whole number from 0 to 65535. Another value is not valid and the control raises an alarm."
-suggest = [{ fix = "Use a whole M number from 0 to 65535 that the machine has.", sure = false, trade_off = "The machine builder defines what each number does." }]
-
-[[rule]]
 id = "FAGOR-8065-06"
 kind = "word_range"
 integer = true
@@ -129,22 +113,6 @@ from_facts = [
 impact = "will_fail"
 why = "The word N is a whole number from 0 to 4294967295. Another value is not valid and the control raises an alarm."
 suggest = [{ fix = "Use a whole N number from 0 to 4294967295 that the machine has.", sure = false, trade_off = "The machine builder defines what each number does." }]
-
-[[rule]]
-id = "FAGOR-8065-08"
-kind = "word_range"
-integer = true
-max = 65535
-min = 0
-word = "H"
-fact = "Check of the spec, from verified ncfacts claims (fagor-8065 p.112): H limit: H0 to H65535."
-source = { doc = "Fagor 8065 programming manual", page = 112 }
-from_facts = [
-  { subject = "H", predicate = "limit", object = "H0 to H65535", page = 112 },
-]
-impact = "will_fail"
-why = "The word H is a whole number from 0 to 65535. Another value is not valid and the control raises an alarm."
-suggest = [{ fix = "Use a whole H number from 0 to 65535 that the machine has.", sure = false, trade_off = "The machine builder defines what each number does." }]
 
 [[rule]]
 id = "FAGOR-8065-09"

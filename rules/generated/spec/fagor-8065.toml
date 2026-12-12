@@ -97,21 +97,8 @@ suggest = [
 clean = "G30 Z0.\nG01 X1. F10.\n"
 fault = "G30 G01 Z0. F10.\n"
 
-[[rule]]
-id = "FAGOR-8065-05"
-predicate = "claims"
-page = 110
-claims = [
-  { subject = "M", predicate = "limit", object = "M0 to M65535", page = 110 },
-]
-check = { kind = "word_range", word = "M", min = 0, max = 65535, integer = true }
-impact = "will_fail"
-why = "The word M is a whole number from 0 to 65535. Another value is not valid and the control raises an alarm."
-suggest = [
-  { fix = "Use a whole M number from 0 to 65535 that the machine has.", trade_off = "The machine builder defines what each number does.", sure = false },
-]
-clean = "M1\n"
-fault = "M65536\n"
+# FAGOR-8065-05 (M range) and -08 (H range) are left out: M and H are also parameters
+# of the turning cycles (docs/decisions/438-nclint-wave3.md).
 
 [[rule]]
 id = "FAGOR-8065-06"
@@ -144,22 +131,6 @@ suggest = [
 ]
 clean = "N1\n"
 fault = "N4294967296\n"
-
-[[rule]]
-id = "FAGOR-8065-08"
-predicate = "claims"
-page = 112
-claims = [
-  { subject = "H", predicate = "limit", object = "H0 to H65535", page = 112 },
-]
-check = { kind = "word_range", word = "H", min = 0, max = 65535, integer = true }
-impact = "will_fail"
-why = "The word H is a whole number from 0 to 65535. Another value is not valid and the control raises an alarm."
-suggest = [
-  { fix = "Use a whole H number from 0 to 65535 that the machine has.", trade_off = "The machine builder defines what each number does.", sure = false },
-]
-clean = "H1\n"
-fault = "H65536\n"
 
 [[rule]]
 id = "FAGOR-8065-09"

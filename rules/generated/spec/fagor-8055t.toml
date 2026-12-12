@@ -70,16 +70,8 @@ suggest = [
 clean = "G54\nG01 X1. F10.\n"
 fault = "G54 G01 X1. F10.\n"
 
-[[rule]]
-id = "FAGOR-8055T-04"
-predicate = "requires_word"
-subjects = ["G04"]
-page = 112
-impact = "will_fail"
-why = "The dwell G04 takes its time from the word K. Without K the control has no time to wait."
-no_safe_suggestion = "The dwell time depends on the process, so no fix can be suggested safely; add the K word."
-clean = "G04 K0.5\n"
-fault = "G04\n"
+# FAGOR-8055T-04 (G04 needs K) and -12 (M range) are left out: a bare G04 is a block
+# preparation stop, and M is also a cycle parameter (docs/decisions/438-nclint-wave3.md).
 
 [[rule]]
 id = "FAGOR-8055T-05"
@@ -164,22 +156,6 @@ suggest = [
 ]
 clean = "M03 M08\n"
 fault = "M03 M08 M07 M09 M10 M11 M12 M13\n"
-
-[[rule]]
-id = "FAGOR-8055T-12"
-predicate = "claims"
-page = 72
-claims = [
-  { subject = "M", predicate = "limit", object = "M0 to M9999", page = 72 },
-]
-check = { kind = "word_range", word = "M", min = 0, max = 9999, integer = true }
-impact = "will_fail"
-why = "An M function is a whole number from 0 to 9999."
-suggest = [
-  { fix = "Use an M function between 0 and 9999 that the machine has.", trade_off = "The machine builder defines what each M number does.", sure = false },
-]
-clean = "M08\n"
-fault = "M10000\n"
 
 [[rule]]
 id = "FAGOR-8055T-13"

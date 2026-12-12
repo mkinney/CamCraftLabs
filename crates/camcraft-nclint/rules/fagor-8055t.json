@@ -131,24 +131,6 @@
     },
     {
       "any_of": [
-        "K"
-      ],
-      "fact": "G04 needs the word K (verified ncfacts claim, fagor-8055t p.112).",
-      "id": "FAGOR-8055T-04",
-      "impact": "will_fail",
-      "kind": "requires_word",
-      "no_safe_suggestion": "The dwell time depends on the process, so no fix can be suggested safely; add the K word.",
-      "source": {
-        "doc": "Fagor 8055 T programming manual",
-        "page": 112
-      },
-      "triggers": [
-        "G04"
-      ],
-      "why": "The dwell G04 takes its time from the word K. Without K the control has no time to wait."
-    },
-    {
-      "any_of": [
         "L"
       ],
       "fact": "G33 needs the word L (verified ncfacts claim, fagor-8055t p.94).",
@@ -276,28 +258,6 @@
         }
       ],
       "why": "A block takes up to seven M functions. A block with more is not run as written."
-    },
-    {
-      "fact": "Check of the spec, from verified ncfacts claims (fagor-8055t p.72): M limit: M0 to M9999.",
-      "id": "FAGOR-8055T-12",
-      "impact": "will_fail",
-      "integer": true,
-      "kind": "word_range",
-      "max": 9999,
-      "min": 0,
-      "source": {
-        "doc": "Fagor 8055 T programming manual",
-        "page": 72
-      },
-      "suggest": [
-        {
-          "fix": "Use an M function between 0 and 9999 that the machine has.",
-          "sure": false,
-          "trade_off": "The machine builder defines what each M number does."
-        }
-      ],
-      "why": "An M function is a whole number from 0 to 9999.",
-      "word": "M"
     },
     {
       "fact": "Check of the spec, from verified ncfacts claims (fagor-8055t p.32): N limit: 0 to 99999999 (up to 8 digits).",
