@@ -13,13 +13,13 @@ use nc_lint::{RuleSet, lint};
 /// The controls of wave 6 and the number of rules of each set
 /// (docs/decisions/441-nclint-wave6.md).
 const WAVE6: [(&str, usize); 8] = [
-    ("mitsubishi-m800", 16),
+    ("mitsubishi-m800", 15),
     ("mitsubishi-m800-lathe", 8),
     ("miyano-fanuc-lathe", 18),
     ("okuma-osp-7000l", 11),
     ("okuma-osp-e100l", 19),
     ("okuma-osp-e100m", 17),
-    ("okuma-osp-p200l", 18),
+    ("okuma-osp-p200l", 17),
     ("okuma-osp-p200m", 17),
 ];
 
@@ -172,6 +172,70 @@ fn a_sample_program_of_each_control_lints_with_the_expected_findings() {
             .map(|f| (f.line, f.rule))
             .collect();
         assert_eq!(found, vec![(line, rule.to_string())], "{c}");
+    }
+}
+
+/// The findings of a program as (line, rule), the same from both engines.
+fn findings(control: &str, program: &str) -> Vec<(usize, String)> {
+    let found: Vec<(usize, String)> = lint(program, &generated(control))
+        .into_iter()
+        .map(|f| (f.line, f.rule))
+        .collect();
+    let foldin = camcraft_nclint::RuleSet::builtin(control).unwrap();
+    let other: Vec<(usize, String)> = camcraft_nclint::lint(program, &foldin)
+        .into_iter()
+        .map(|f| (f.line, f.rule))
+        .collect();
+    assert_eq!(found, other, "{control}\n{program}");
+    found
+}
+
+/// A `$` line continues the block before it on the Okuma lathes: a word on it
+/// counts for that block, and a word that both lines lack is still a finding.
+#[test]
+fn a_continued_block_of_an_okuma_lathe_is_one_block() {
+    for (c, program) in [
+        ("okuma-osp-7000l", "G85 N100\n$ D2. F0.3 U0.4 W0.2\n"),
+        ("okuma-osp-7000l", "G04\n$ F1.\n"),
+        ("okuma-osp-e100l", "G96 M03\n$ S150\n"),
+        ("okuma-osp-e100l", "G88 N100 D0.3 B60.\n$ H0.9 F1.5\n"),
+        ("okuma-osp-p200l", "G96 M03\n$ S150\n"),
+    ] {
+        assert_eq!(findings(c, program), [], "{c}\n{program}");
+    }
+    for (c, program, rule) in [
+        (
+            "okuma-osp-7000l",
+            "G85 N100\n$ F0.3\n",
+            "OKUMA-OSP-7000L-09",
+        ),
+        ("okuma-osp-e100l", "G96\n$ M03\n", "OKUMA-OSP-E100L-03"),
+        ("okuma-osp-p200l", "G96\n$ M03\n", "OKUMA-OSP-P200L-03"),
+    ] {
+        assert_eq!(findings(c, program), [(1, rule.to_string())], "{c}");
+    }
+}
+
+/// Good programs that a dropped rule refused: the R form of G178/G179 on the
+/// face (X is the hole position) and on the side (Z is), and an arc with a
+/// `,R` corner.
+#[test]
+fn good_programs_of_the_dropped_rules_lint_clean() {
+    for (c, program) in [
+        ("okuma-osp-p200l", "G94 G178 X60. C0 R-20. K5. F100.\n"),
+        ("okuma-osp-p200l", "G94 G178 Z-30. C0 R-20. I5. F100.\n"),
+        ("okuma-osp-p200l", "G94 G179 X60. C0 R-20. K5. F100.\n"),
+        ("okuma-osp-p200l", "G94 G179 Z-30. C0 R-20. I5. F100.\n"),
+        (
+            "mitsubishi-m800",
+            "G17 G01 X0. Y0. F300.\nG02 X10. Y0. I5. J0. ,R2.\nG01 X20.\n",
+        ),
+        (
+            "mitsubishi-m800",
+            "G17 G01 X0. Y0. F300.\nG03 X10. Y0. I5. J0. ,R2.\nG01 X20.\n",
+        ),
+    ] {
+        assert_eq!(findings(c, program), [], "{c}\n{program}");
     }
 }
 

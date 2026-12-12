@@ -7,6 +7,8 @@
 
 control = "okuma-osp-e100l"
 title = "Okuma OSP-E100L lathe control (generated from ncfacts)"
+# A line that starts with `$` continues the block before it (manual p.126 and p.190).
+continuation = "$"
 
 [docs]
 "Okuma CNC Systems OSP-E100L Programming Manual, Pub. No. 4283-E (LE33-011-R2)" = "OKUMA-4283-E"

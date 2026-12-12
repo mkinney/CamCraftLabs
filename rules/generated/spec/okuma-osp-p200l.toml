@@ -7,6 +7,8 @@
 
 control = "okuma-osp-p200l"
 title = "Okuma OSP-P200L lathe control (generated from ncfacts)"
+# A line that starts with `$` continues the block before it (manual p.190).
+continuation = "$"
 
 [docs]
 "Okuma CNC System OSP-P200L/P20L, OSP-P200L-R/P20L-R Programming Manual, Pub. No. 5238-E-R2 (LE33-013-R3)" = "OKUMA-5238-E-R2"
@@ -132,23 +134,9 @@ suggest = [
 clean = "G33 X30. Z-20. I1. F1.5\n"
 fault = "G33 X30. Z-20. I1. A5. F1.5\n"
 
-[[rule]]
-id = "OKUMA-OSP-P200L-09"
-predicate = "claims"
-page = 166
-claims = [
-  { subject = "G178", predicate = "same_block", object = "R depth cannot be combined with bottom level Z or X", page = 166 },
-  { subject = "G179", predicate = "same_block", object = "R depth cannot be combined with bottom level Z or X", page = 166 },
-]
-check = { kind = "words_together", triggers = ["G178", "G179"], first = ["R"], second = ["Z", "X"] }
-impact = "will_fail"
-why = "The cycles G178 and G179 take the hole depth either as R from the cutting start or as the bottom level Z or X, not both. With both the depth is not defined, and the tool may cut deeper than you meant."
-suggest = [
-  { fix = "Keep R or the bottom coordinate for the depth and remove the other.", trade_off = "None." },
-]
-clean = "G178 Z-20. F100.\n"
-fault = "G178 Z-20. R10. F100.\n"
-
+# OKUMA-OSP-P200L-09 (G178/G179 R with the bottom level) is dropped: on the face the
+# bottom is Z and X is the hole position, on the side the bottom is X and Z is the
+# position (p.166), and no check tells the two forms apart.
 [[rule]]
 id = "OKUMA-OSP-P200L-10"
 predicate = "claims"

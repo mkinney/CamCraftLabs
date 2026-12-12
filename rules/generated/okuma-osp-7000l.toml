@@ -4,6 +4,7 @@
 
 control = "okuma-osp-7000l"
 title = "Okuma OSP-7000L lathe control (generated from ncfacts)"
+continuation = "$"
 
 [[rule]]
 id = "OKUMA-OSP-7000L-01"

@@ -360,37 +360,6 @@
       "why": "An inclined working plane (G68.2, G68.3, G68.4) or G54.4 cannot be started while a drilling cycle is active; the control stops with a program error. A tool position offset G45 in a drilling cycle is ignored, so the tool goes to a point you did not mean."
     },
     {
-      "fact": "Check of the spec, from verified ncfacts claims (mitsubishi-m800 p.73): G02 same_block: R with I, J, K; G03 same_block: R with I, J, K.",
-      "first": [
-        "R"
-      ],
-      "id": "MITSUBISHI-M800-11",
-      "impact": "costly",
-      "kind": "words_together",
-      "second": [
-        "I",
-        "J",
-        "K"
-      ],
-      "severity": "warning",
-      "source": {
-        "doc": "MITSUBISHI-IB-1501621",
-        "page": 73
-      },
-      "suggest": [
-        {
-          "fix": "Give the arc by R or by its centre (I, J, K), not both.",
-          "trade_off": "A full circle needs the centre words; R cannot describe it."
-        }
-      ],
-      "triggers": [
-        "G02",
-        "G03"
-      ],
-      "when": "motion",
-      "why": "An arc with both R and I, J or K is cut with R; the centre words are ignored. If the two do not describe the same arc, the tool cuts a different arc from the one you checked."
-    },
-    {
       "fact": "Check of the spec, from verified ncfacts claims (mitsubishi-m800 p.304): D same_block: only last D in block is valid.",
       "id": "MITSUBISHI-M800-12",
       "impact": "costly",

@@ -269,24 +269,6 @@ why = "An inclined working plane (G68.2, G68.3, G68.4) or G54.4 cannot be starte
 suggest = [{ fix = "Cancel the cycle with G80 before the block.", trade_off = "The cycle must be called again after it if more holes follow." }]
 
 [[rule]]
-id = "MITSUBISHI-M800-11"
-kind = "words_together"
-first = ["R"]
-second = ["I", "J", "K"]
-triggers = ["G02", "G03"]
-when = "motion"
-severity = "warning"
-fact = "Check of the spec, from verified ncfacts claims (mitsubishi-m800 p.73): G02 same_block: R with I, J, K; G03 same_block: R with I, J, K."
-source = { doc = "MITSUBISHI-IB-1501621", page = 73 }
-from_facts = [
-  { subject = "G02", predicate = "same_block", object = "R with I, J, K", page = 73 },
-  { subject = "G03", predicate = "same_block", object = "R with I, J, K", page = 73 },
-]
-impact = "costly"
-why = "An arc with both R and I, J or K is cut with R; the centre words are ignored. If the two do not describe the same arc, the tool cuts a different arc from the one you checked."
-suggest = [{ fix = "Give the arc by R or by its centre (I, J, K), not both.", trade_off = "A full circle needs the centre words; R cannot describe it." }]
-
-[[rule]]
 id = "MITSUBISHI-M800-12"
 kind = "max_per_block"
 letter = "D"
