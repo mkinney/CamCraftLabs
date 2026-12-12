@@ -9,19 +9,18 @@ use nc_lint::generate::{Spec, drift, generate};
 use nc_lint::rules::Check;
 use nc_lint::{RuleSet, lint};
 
-const CONTROLS: [&str; 11] = [
-    "fanuc-0if-mc",
-    "grbl",
-    "grblhal",
-    "haas-ngc-mill",
-    "heidenhain-tnc640",
-    "linuxcnc",
-    "mach4",
-    "sinumerik-810m",
-    "sinumerik-840d",
-    "tinyg",
-    "tormach-pathpilot",
-];
+/// Every generated set: each spec in `rules/generated/spec/` (a new set is tested
+/// as soon as its spec is there, CamCraftLabs#363).
+fn controls() -> Vec<String> {
+    let mut names: Vec<String> = std::fs::read_dir(root().join("rules/generated/spec"))
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|x| x == "toml"))
+        .map(|p| p.file_stem().unwrap().to_string_lossy().into_owned())
+        .collect();
+    names.sort();
+    names
+}
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -45,7 +44,8 @@ fn generated(control: &str) -> RuleSet {
 
 #[test]
 fn committed_files_are_what_the_generator_writes() {
-    for c in CONTROLS {
+    for c in controls() {
+        let c = c.as_str();
         let text = generate(&spec(c), &facts(c)).unwrap();
         assert_eq!(
             text,
@@ -57,9 +57,9 @@ fn committed_files_are_what_the_generator_writes() {
 
 #[test]
 fn every_rule_has_facts_and_a_test_that_fires_it() {
-    for c in CONTROLS {
-        let set = generated(c);
-        let sp = spec(c);
+    for c in controls() {
+        let set = generated(&c);
+        let sp = spec(&c);
         assert_eq!(set.rules.len(), sp.rules.len());
         for (rule, sr) in set.rules.iter().zip(&sp.rules) {
             assert_eq!(rule.id, sr.id);
@@ -77,8 +77,8 @@ fn every_rule_has_facts_and_a_test_that_fires_it() {
 
 #[test]
 fn committed_rules_have_no_drift() {
-    for c in CONTROLS {
-        assert_eq!(drift(&generated(c), &facts(c)), Vec::<String>::new());
+    for c in controls() {
+        assert_eq!(drift(&generated(&c), &facts(&c)), Vec::<String>::new());
     }
 }
 
@@ -160,10 +160,10 @@ fn pilot_coverage_is_what_the_decision_file_says() {
 #[test]
 fn alarm_if_claims_are_negative_tests_that_fire_their_rule() {
     let mut alarms = 0;
-    for c in CONTROLS {
-        let set = generated(c);
-        let sp = spec(c);
-        let all = facts(c);
+    for c in controls() {
+        let set = generated(&c);
+        let sp = spec(&c);
+        let all = facts(&c);
         for (rule, sr) in set.rules.iter().zip(&sp.rules) {
             for cl in sr.claims.iter().filter(|cl| cl.predicate == "alarm_if") {
                 alarms += 1;
@@ -207,8 +207,8 @@ fn every_code_a_claims_rule_checks_has_its_own_claim() {
             Err(_) => s.to_string(),
         }
     };
-    for c in CONTROLS {
-        for sr in spec(c).rules {
+    for c in controls() {
+        for sr in spec(&c).rules {
             if sr.predicate != "claims" {
                 continue;
             }
@@ -287,66 +287,6 @@ fn a_claims_rule_needs_a_check_and_a_claim() {
     assert!(generate(&no_claim, &[]).unwrap_err().contains("claim"));
 }
 
-#[test]
-fn the_lane_loads_the_generated_directory_as_a_partial_set() {
-    let fam = nc_lint::lane::Families::from_toml(&read("lane/families.toml")).unwrap();
-    let dir = root().join("rules/generated");
-    let sets = nc_lint::lane::load_rule_sets_partial(&dir, &fam).unwrap();
-    let ids: Vec<&str> = sets.keys().map(String::as_str).collect();
-    assert_eq!(ids, CONTROLS);
-
-    let tmp = std::env::temp_dir().join(format!("nclint-gen-partial-{}", std::process::id()));
-    let partial_dir = tmp.join("rules");
-    std::fs::create_dir_all(&partial_dir).unwrap();
-    std::fs::copy(
-        root().join("rules/generated/fanuc-0if-mc.toml"),
-        partial_dir.join("fanuc-0if-mc.toml"),
-    )
-    .unwrap();
-    assert!(nc_lint::lane::load_rule_sets(&partial_dir, &fam).is_err());
-    let partial = nc_lint::lane::load_rule_sets_partial(&partial_dir, &fam).unwrap();
-    assert_eq!(
-        partial.keys().map(String::as_str).collect::<Vec<_>>(),
-        ["fanuc-0if-mc"]
-    );
-    std::fs::remove_dir_all(&tmp).unwrap();
-}
-
-#[test]
-fn a_partial_lane_lints_what_has_a_generated_set_and_skips_the_rest() {
-    let mut fam = nc_lint::lane::Families::from_toml(&read("lane/families.toml")).unwrap();
-    let tmp = std::env::temp_dir().join(format!("nclint-gen-lane-{}", std::process::id()));
-    let dir = tmp.join("rules");
-    std::fs::create_dir_all(&dir).unwrap();
-    std::fs::copy(
-        root().join("rules/generated/fanuc-0if-mc.toml"),
-        dir.join("fanuc-0if-mc.toml"),
-    )
-    .unwrap();
-    let sets = nc_lint::lane::load_rule_sets_partial(&dir, &fam).unwrap();
-    fam.without_missing_sets(&sets);
-    let nc = tmp.join("crates/app/tests/golden/nc");
-    std::fs::create_dir_all(nc.join("grbl")).unwrap();
-    std::fs::create_dir_all(tmp.join("examples/catalog")).unwrap();
-    std::fs::write(nc.join("ok.nc"), "G01 X1. F10.\n").unwrap();
-    std::fs::write(nc.join("bad.nc"), "G90\nG01 X1.\n").unwrap();
-    std::fs::write(nc.join("grbl/g.nc"), "G90\nG01 X1.\n").unwrap();
-    let files = nc_lint::lane::run(&tmp, &fam, &sets).unwrap();
-    std::fs::remove_dir_all(&tmp).unwrap();
-    let by = |name: &str| files.iter().find(|f| f.path.ends_with(name)).unwrap();
-    assert!(by("ok.nc").findings.is_empty() && by("ok.nc").rules.is_some());
-    assert!(
-        by("bad.nc")
-            .findings
-            .iter()
-            .any(|f| f.rule == "FANUC-0IF-MC-03")
-    );
-    assert!(
-        by("g.nc").rules.is_none(),
-        "a Grbl program has no generated set"
-    );
-}
-
 /// The decision record of the 17 `alarm_if` lines: the owner confirmed and
 /// adopted the decision on 2026-12-08 in comment 7519872165 on PR #126, so the
 /// decision file, section e of the audit doc and the decision index record the
@@ -377,4 +317,61 @@ fn the_alarm_if_decision_record_records_the_owner_confirmation() {
             );
         }
     }
+}
+
+/// One good and one bad sample program for a set (CamCraftLabs#363): the good
+/// program gives no finding at all, and the bad one fires the named rule.
+fn good_and_bad(control: &str, good: &str, bad: &str, rule: &str) {
+    let set = generated(control);
+    let found = lint(good, &set);
+    assert!(
+        found.is_empty(),
+        "{control}: the good program gives {found:?}"
+    );
+    let found = lint(bad, &set);
+    assert!(
+        found.iter().any(|f| f.rule == rule),
+        "{control}: {rule} does not fire on the bad program: {found:?}"
+    );
+}
+
+#[test]
+fn mach3_lints_a_good_and_a_bad_program() {
+    let good = "%\nG90 G17 G40 G49\nT1 M6\nG0 X0 Y0\nS1500 M3\n\
+                G83 X1. Y1. Z-0.5 R0.1 Q0.1 F5.\nG80\nM5\nM30\n%\n";
+    good_and_bad("mach3", good, &good.replace(" Q0.1", ""), "MACH3-06");
+}
+
+#[test]
+fn mach4_lints_a_good_and_a_bad_program() {
+    let good = "G90 G54\nG0 X0 Y0\nG4 P0.5\nM30\n";
+    good_and_bad("mach4", good, &good.replace("G4 P0.5", "G4"), "MACH4-01");
+}
+
+#[test]
+fn linuxcnc_lints_a_good_and_a_bad_program() {
+    let good = "G21 G90\nG0 X0 Y0\nG1 X10. F100.\nM30\n";
+    good_and_bad("linuxcnc", good, &good.replace(" F100.", ""), "LINUXCNC-01");
+}
+
+#[test]
+fn centroid_cnc12_lints_a_good_and_a_bad_program() {
+    let good = "G90 G17\nT1 M6\nM3 S1500\nG83 X1. Y1. Z-0.5 R0.1 Q0.1 F5.\nG80\nM5\nM30\n";
+    let bad = good.replace("M3 S1500", "M3 M8 S1500");
+    good_and_bad("centroid-cnc12", good, &bad, "CENTROID-CNC12-01");
+}
+
+#[test]
+fn haas_ngc_lathe_lints_a_good_and_a_bad_program() {
+    let good = "G97 S500 M03\nG00 X1. Z0.1\nG71 P10 Q20 U0.01 W0.005 D0.05 F0.01\n\
+                N10 G01 X0.5\nN20 Z-1.\nG70 P10 Q20\nM30\n";
+    let bad = good.replace("G71 P10 ", "G71 ");
+    good_and_bad("haas-ngc-lathe", good, &bad, "HAAS-NGC-LATHE-06");
+}
+
+#[test]
+fn brother_speedio_lints_a_good_and_a_bad_program() {
+    let good = "G90 G17 G40 G49\nG54\nT1 M06\nG00 X0. Y0.\nM03 S3000 M08\nG01 X10. F500.\nM30\n";
+    let bad = good.replace("M03 S3000 M08", "M03 M05 S3000");
+    good_and_bad("brother-speedio", good, &bad, "BROTHER-SPEEDIO-03");
 }

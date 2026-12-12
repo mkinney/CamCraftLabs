@@ -17,12 +17,16 @@ macro_rules! sets {
 }
 
 sets!(
+    "brother-speedio",
+    "centroid-cnc12",
     "fanuc-0if-mc",
     "grbl",
     "grblhal",
+    "haas-ngc-lathe",
     "haas-ngc-mill",
     "heidenhain-tnc640",
     "linuxcnc",
+    "mach3",
     "mach4",
     "sinumerik-810m",
     "sinumerik-840d",
