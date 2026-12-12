@@ -2,7 +2,7 @@
 
 [All tools](../../README.md#utilities)
 
-**Install.** Download the archive for your system from the [releases page](https://github.com/mkinney/CamCraftLabs/releases) (tags `nc-lint-v*`): `aarch64-apple-darwin` (Mac with Apple silicon), `x86_64-apple-darwin` (Intel Mac), `x86_64-unknown-linux-musl` (Linux, static) or `x86_64-pc-windows-msvc` (Windows, a `.zip`). Check it against `SHA256SUMS` (`shasum -a 256 -c SHA256SUMS --ignore-missing`; on Windows, `certutil -hashfile <file> SHA256`). The rule sets are inside the program.
+**Install.** Download the archive for your system from the [releases page](https://github.com/mkinney/CamCraftLabs/releases) (tags `nc-lint-v*`): `aarch64-apple-darwin` (Mac with Apple silicon), `x86_64-apple-darwin` (Intel Mac), `x86_64-unknown-linux-musl` (Linux, static) or `x86_64-pc-windows-msvc` (Windows, a `.zip`). Check it against `SHA256SUMS` (`shasum -a 256 -c SHA256SUMS --ignore-missing`; on Windows, `certutil -hashfile <file> SHA256`). The rule sets are inside the program; `nc-lint --list-controls` lists them.
 
 ```sh
 tar -xzf nc-lint-aarch64-apple-darwin.tar.gz
@@ -33,6 +33,14 @@ target/release/nc-lint lint --rules rules/generated/haas-ngc-mill.toml program.n
 Each finding shows the file, the line, the rule, and the manual and page that the rule comes from. The command exits 1 when a rule of severity `error` fires.
 
 Rules can also be generated from verified `ncfacts` claims (CamCraftLabs#8, #125): `nc-lint gen rules/generated/spec/<control>.toml > rules/generated/<control>.toml` writes them, each rule keeps the claims it comes from, and `nc-lint drift --rules rules/generated/<control>.toml` fails when a claim is gone or changed. The generated sets now cover all 140 rules of the first 11 controls; the former hand-written files remain as empty pointers. See `docs/decisions/8-rules-from-ncfacts*.md` and `docs/decisions/125-generated-sets-beyond-pilot.md`.
+
+**Regenerate the rule sets after a new ncfacts batch.** Each set is written from its spec in [`rules/generated/spec/`](../../rules/generated/spec) and the verified claims in `data/ncfacts/<control>.jsonl`. After a batch changes the data, one command rewrites every set and the fold-in JSON copies, then runs the generated-set tests (good and bad program of every rule, drift, parity):
+
+```sh
+sh scripts/nclint-regen.sh
+```
+
+It stops with the rule id when a claim that a spec names is gone, changed or no longer verified; fix the spec and run it again, then commit `rules/generated/` and `crates/camcraft-nclint/rules/`. A new control needs a spec file (its rules cite claims; see [docs/decisions/363-nclint-ten-more-controls.md](../decisions/363-nclint-ten-more-controls.md)); run the command once to write its rule and JSON files (the parity test then fails until the next step), then add its id in `crates/nc-lint/src/builtin.rs` and in `BUILTIN` of `crates/camcraft-nclint/src/builtin.rs`; the tests pick up every spec in the folder by themselves.
 
 Read-back (independent check): LinuxCNC's `rs274` interpreter reads the program, and `nc-lint readback` compares its canonical moves (a `.canon` file: the `rs274` output for one program) with the program:
 

@@ -1,0 +1,180 @@
+# Spec for the generated rule file rules/generated/fadal-cnc88.toml (CamCraftLabs#363).
+# Every rule cites verified ncfacts claims of data/ncfacts/fadal-cnc88.jsonl (the Fadal user
+# manual, April 2003; its pages count from 1 in each section). The faulty program is the
+# negative test of the claim: the rule must fire on it.
+
+control = "fadal-cnc88"
+title = "Fadal CNC 88 (generated from ncfacts)"
+
+[docs]
+"Fadal User Manual, Section 1: Summary" = "Fadal User Manual 2003 Section 1"
+"Fadal User Manual, Section 3: G Codes" = "Fadal User Manual 2003 Section 3"
+"Fadal User Manual, Section 10: Error Messages" = "Fadal User Manual 2003 Section 10"
+
+# A warning: the claims put the codes in modal groups, but no claim says that two codes of
+# one group in a block are an error. G5 is not modal, G8 and G9 share a letter with G40 to
+# G42 but are another function (FADAL-CNC88-09 has their own claim), and G17.1 and G17.2
+# keep their state next to the plane codes, so they are left out. Group J mixes length
+# offset, mirror and ramp codes, and group I is not modal: neither is checked.
+[[rule]]
+id = "FADAL-CNC88-01"
+predicate = "in_modal_group"
+groups = ["A", "C", "D", "M"]
+exclude = ["G5", "G8", "G9", "G17.1", "G17.2"]
+page = 3
+severity = "warning"
+why = "Two G codes of one modal group in a block contradict each other (for example G0 and G1, or G17 and G18); only one of them can be meant."
+clean = "G0 G17 G40 X0 Y0\nG1 X1. F10.\n"
+fault = "G0 G1 X1. F10.\n"
+
+[[rule]]
+id = "FADAL-CNC88-02"
+predicate = "claims"
+page = 14
+claims = [
+  { subject = "G28", predicate = "conflicts_with", object = "cutter radius compensation (CRC)", page = 14 },
+  { subject = "G29", predicate = "conflicts_with", object = "cutter radius compensation (CRC)", page = 14 },
+]
+check = { kind = "forbidden_while", codes = ["G28", "G29"], state = "cutter_comp" }
+why = "G28 and G29 cannot run while cutter radius compensation G41/G42 is on; cancel it with G40 first."
+clean = "G41 G1 X1. F10.\nG40 X2.\nG28\n"
+fault = "G41 G1 X1. F10.\nG28\n"
+
+[[rule]]
+id = "FADAL-CNC88-03"
+predicate = "claims"
+page = 14
+claims = [
+  { subject = "G92", predicate = "conflicts_with", object = "CRC mode", page = 14 },
+]
+check = { kind = "forbidden_while", codes = ["G92"], state = "cutter_comp" }
+why = "G92 belongs before cutter radius compensation is switched on, or after G40 has cancelled it."
+clean = "G92 X0 Y0\nG41 G1 X1. F10.\n"
+fault = "G41 G1 X1. F10.\nG92 X0 Y0\n"
+
+[[rule]]
+id = "FADAL-CNC88-04"
+predicate = "claims"
+page = 24
+claims = [
+  { subject = "G68", predicate = "conflicts_with", object = "CRC active", page = 24 },
+]
+check = { kind = "forbidden_while", codes = ["G68"], state = "cutter_comp" }
+why = "Coordinate rotation G68 cannot start while cutter radius compensation is on; switch compensation on after G68."
+clean = "G68 X0 Y0 R0+30.\nG41 G1 X1. F10.\n"
+fault = "G41 G1 X1. F10.\nG68 X0 Y0 R0+30.\n"
+
+[[rule]]
+id = "FADAL-CNC88-05"
+predicate = "claims"
+page = 16
+claims = [
+  { subject = "G53", predicate = "conflicts_with", object = "any other G code on same line", page = 16 },
+]
+check = { kind = "only_g_code", codes = ["G53"] }
+why = "G53 (machine coordinates) must be the only G code of its block."
+clean = "G0\nG53 X0 Y0\n"
+fault = "G0 G53 X0 Y0\n"
+
+[[rule]]
+id = "FADAL-CNC88-06"
+predicate = "claims"
+page = 14
+claims = [
+  { subject = "G31", predicate = "conflicts_with", object = "CRC, mirror image, rotation, drill cycles", page = 14 },
+]
+check = { kind = "forbidden_while", codes = ["G31"], state = "cutter_comp" }
+why = "The skip function G31 cannot run while cutter radius compensation is on; cancel it with G40 first."
+clean = "G41 G1 X1. F10.\nG40 X2.\nG31 Z-1.\n"
+fault = "G41 G1 X1. F10.\nG31 Z-1.\n"
+
+[[rule]]
+id = "FADAL-CNC88-07"
+predicate = "claims"
+page = 14
+claims = [
+  { subject = "G31", predicate = "conflicts_with", object = "CRC, mirror image, rotation, drill cycles", page = 14 },
+]
+check = { kind = "forbidden_while", codes = ["G31"], state = "canned_cycle" }
+why = "The skip function G31 cannot run while a drilling cycle is active; cancel the cycle with G80 first."
+clean = "G81 X1. Y1. Z-1. R0+.1 F10.\nG80\nG1 F10.\nG31 Z-1.\n"
+fault = "G81 X1. Y1. Z-1. R0+.1 F10.\nG31 Z-1.\n"
+
+[[rule]]
+id = "FADAL-CNC88-08"
+predicate = "claims"
+page = 27
+claims = [
+  { subject = "M3", predicate = "conflicts_with", object = "M4 on same line", page = 27 },
+  { subject = "M4", predicate = "conflicts_with", object = "M3 on same line", page = 27 },
+]
+check = { kind = "same_group", groups = [["M3", "M4"]] }
+why = "M3 and M4 in one block ask the spindle to turn both ways; the control stops with a spindle reversal error."
+clean = "S1000 M3\nM5\nS1000 M4\n"
+fault = "S1000 M3 M4\n"
+
+[[rule]]
+id = "FADAL-CNC88-09"
+predicate = "claims"
+page = 4
+claims = [
+  { subject = "G8", predicate = "conflicts_with", object = "G41 or G42 on same line", page = 4 },
+]
+check = { kind = "same_group", groups = [["G8", "G41"], ["G8", "G42"]] }
+why = "G8 (no feed ramps) must not share a block with G41 or G42."
+clean = "G8\nG41 G1 X1. F10.\n"
+fault = "G8 G41 G1 X1. F10.\n"
+
+# The manual also refuses G40 and M6 in one block; the check reads only compensation that
+# an earlier block left on.
+[[rule]]
+id = "FADAL-CNC88-10"
+predicate = "claims"
+page = 6
+claims = [
+  { subject = "M6", predicate = "note", object = "does not cancel CRC", page = 6 },
+  { subject = "G40", predicate = "note", object = "required before M6 when CRC active", page = 6 },
+]
+check = { kind = "forbidden_while", codes = ["M6"], state = "cutter_comp" }
+why = "A tool change M6 does not cancel cutter radius compensation; put G40 in an earlier block than M6."
+clean = "G41 G1 X1. F10.\nG40 X2.\nT2 M6\n"
+fault = "G41 G1 X1. F10.\nT2 M6\n"
+
+# The claim allows M3, M4 and M5 only; the check names the M codes that programs put there.
+[[rule]]
+id = "FADAL-CNC88-11"
+predicate = "claims"
+page = 21
+claims = [
+  { subject = "M6", predicate = "note", object = "only M3, M4, or M5 allowed on same line", page = 21 },
+]
+check = { kind = "same_group", groups = [["M6", "M7"], ["M6", "M8"], ["M6", "M9"], ["M6", "M19"], ["M6", "M30"]] }
+why = "Only M3, M4 or M5 may share a block with the tool change M6; put any other M code in a block of its own."
+clean = "T1 M6\nS1000 M3\nM8\n"
+fault = "T1 M6 M8\n"
+
+# M-60 to M-64 (run after the move) and codes such as M94.1 are valid, so the range goes
+# from -99 to 99.9.
+[[rule]]
+id = "FADAL-CNC88-12"
+predicate = "claims"
+page = 17
+claims = [
+  { subject = "M", predicate = "limit", object = "2 digit value maximum", page = 17 },
+]
+check = { kind = "word_range", word = "M", min = -99, max = 99.9 }
+why = "An M code has two digits at most on this control; a larger number is an error."
+clean = "M94.1\nM-60\nM99\n"
+fault = "M198 P100\n"
+
+[[rule]]
+id = "FADAL-CNC88-13"
+predicate = "claims"
+page = 15
+claims = [
+  { subject = "O", predicate = "limit", object = "1 to 9999", page = 15 },
+]
+check = { kind = "word_range", word = "O", min = 1, max = 9999, integer = true }
+why = "A program number O is a whole number from 1 to 9999."
+clean = "O100\nG0 X1.\n"
+fault = "O10000\nG0 X1.\n"
