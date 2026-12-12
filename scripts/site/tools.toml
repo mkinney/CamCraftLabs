@@ -119,7 +119,7 @@ id = "moldability"
 row = "moldability"
 group = "review"
 web = true
-search = ["moldability", "mold"]
+search = ["moldability", "mold: part checks"]
 issues = [232, 371, 428]
 
 [[tool]]

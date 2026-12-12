@@ -21,7 +21,7 @@ data/mold/parts/strip.step, faces F1, F2, F3, F4, F5 near (0.0, -0.0, 7.8): cost
     measured: 1.49 % undercut; limit: under 2 % for pp to strip off
 ```
 
-In the browser: `sh crates/moldability-web/build.sh` builds a static page (WebAssembly) where you drop a STEP or STL file and get the same findings with a 3D view; the file stays on your computer ([docs/mold.md](../mold.md#in-the-browser), CamCraftLabs#428).
+In the browser: [labs.craftydevs.org/moldability/](https://labs.craftydevs.org/moldability/). `sh crates/moldability-web/build.sh` builds that page (WebAssembly), where you drop a STEP or STL file and get the same findings with a 3D view; the file stays on your computer ([docs/mold.md](../mold.md#in-the-browser), CamCraftLabs#428).
 
 Rules, options, the thickness measure, test parts and lanes: [`docs/mold.md`](../mold.md). The SolidCraft features the tool needs, and where each is filed: [`docs/mold-solidcraft-features.md`](../mold-solidcraft-features.md).
 
