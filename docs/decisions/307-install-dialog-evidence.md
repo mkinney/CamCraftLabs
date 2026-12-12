@@ -11,7 +11,8 @@
 2. **Entry names.** The entries have the names of the issue's list: "Rate this design", "Show a
    finding", "Settings", "Fix the chosen row" (`fix-row`), "Fix all like this" (`fix-like`) and
    "Fix all sharp corners". One differs: `fix` is "Fix sharp corners", where the issue's list read
-   in entry order has "Fix this corner".
+   in entry order has "Fix this corner". That one is the PR author's choice, not an owner decision.
+   It stays open on CamCraftLabs#307 for the owner, so the PR is `Refs #307`.
 3. **Panel buttons.** The buttons of `fix-row` and `fix-like` keep the words **Fix chosen** and
    **Fix all like chosen** (CamCraftLabs#309). A button and its entry's name are separate fields.
 4. **The guide** quotes the summary word for word and gives the work folder's reason, a suggested
