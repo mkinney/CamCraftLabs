@@ -55,7 +55,8 @@ jobs:
 
   fuzz:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # about 44 minutes of build, and at night 11 targets of 300 s
+    timeout-minutes: 150
     env:
       FUZZ_SECS: ${{ github.event_name == 'pull_request' && '15' || '300' }}
       # The runner shuts down (exit 143) while it builds the large kernel
