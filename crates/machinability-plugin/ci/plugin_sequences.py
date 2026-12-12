@@ -19,7 +19,22 @@ from plugin_ci import contains, first_json, install_zip  # noqa: E402
 # reply of step k (from 1), as the panel's row id; with "near": [x, y, z], the finding of that
 # rule whose point `at` is nearest; with "in": "rating", from the rating a fix replied with;
 # with "kind": "group" or "rule", the list's group or rule row of that rule (CamCraftLabs#309).
-# A step's "fillets": n counts the fillet rows of its `document.inspect` timeline.
+# A step's "fillets": n counts the fillet rows of its `document.inspect` timeline. "$SCRATCH" in a
+# step's text is the run's own folder, where a step may save the design and open it again
+# (`file.save_as`, `doc.open`; CamCraftLabs#396).
+
+SCRATCH = "$SCRATCH"
+
+
+def in_scratch(value, folder):
+    """`value` with "$SCRATCH" in each string replaced by `folder`."""
+    if isinstance(value, dict):
+        return {k: in_scratch(v, folder) for k, v in value.items()}
+    if isinstance(value, list):
+        return [in_scratch(v, folder) for v in value]
+    if isinstance(value, str):
+        return value.replace(SCRATCH, folder)
+    return value
 
 
 def step_result(raw):
@@ -96,7 +111,7 @@ def run_steps(sc, steps, design, scratch, n):
     os.makedirs(os.path.join(d, "settings"), exist_ok=True)
     path = os.path.join(d, "script.json")
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(steps, f)
+        json.dump(in_scratch(steps, os.path.abspath(d)), f)
     env = dict(os.environ, SOLIDCRAFT_SETTINGS_DIR=os.path.join(d, "settings"))
     p = subprocess.run(sc + ["run", path, "--in", design, "--results"],
                        capture_output=True, text=True, check=False, env=env)

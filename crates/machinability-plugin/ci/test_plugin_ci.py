@@ -266,6 +266,16 @@ class Sequences(unittest.TestCase):
             "params": {"directions": "6"}}})
         self.assertEqual(s["commands"][1], {"command": "edit.undo", "params": {}})
 
+    def test_scratch_in_a_step_is_the_run_folder(self):
+        s = seq.script([{"command": "file.save_as", "params": {"path": "$SCRATCH/saved.sc"}},
+                        {"command": "doc.open", "params": {"path": "$SCRATCH/saved.sc", "n": 1}}],
+                       "/p/machinability", "HASH")
+        out = seq.in_scratch(s, "/tmp/run-1")
+        self.assertEqual(out["commands"][0]["params"], {"path": "/tmp/run-1/saved.sc"})
+        self.assertEqual(out["commands"][1]["params"], {"path": "/tmp/run-1/saved.sc", "n": 1})
+        # Nothing else changes.
+        self.assertEqual(seq.in_scratch({"a": [1, None, "x"]}, "/t"), {"a": [1, None, "x"]})
+
     def test_each_step_is_checked_and_only_the_last_may_fail(self):
         steps = [{"entry": "fix-like", "expect": {"corners": 71}},
                  {"command": "inspect.measure", "expect": {"total": {"volume_mm3": 35048.451}}}]
