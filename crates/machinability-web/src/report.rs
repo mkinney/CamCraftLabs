@@ -88,12 +88,12 @@ pub fn machines_json() -> String {
     }
 }
 
-pub(crate) fn error(e: &str) -> String {
+pub fn error(e: &str) -> String {
     json!({ "ok": false, "error": e }).to_string()
 }
 
 /// Refuses a part too large for the browser.
-pub(crate) fn check_size(brep: &machinability::brep::Brep) -> Result<(), String> {
+pub fn check_size(brep: &machinability::brep::Brep) -> Result<(), String> {
     let tris = step::triangle_count(brep);
     if tris > step::MAX_TRIANGLES {
         return Err(format!(
@@ -135,9 +135,20 @@ pub(crate) fn answer(
     step_text: &str,
     a: machinability::Analysis,
 ) -> Value {
-    let tris = step::triangle_count(brep);
-    let faces: Vec<Value> = brep
-        .faces
+    // The finding cards (CamCraftLabs#269): title, sources with their links, and the two pictures.
+    let cards = machinability::card::cards(brep, &a);
+    json!({
+        "ok": true,
+        "analysis": a,
+        "cards": cards,
+        "faces": faces(brep),
+        "reader": reader(brep, step::unit_scale(step_text).unwrap_or(1.0)),
+    })
+}
+
+/// The mesh of each face for the 3D view: `{id, kind, p, t}`, points and triangles as flat lists.
+pub fn faces(brep: &machinability::brep::Brep) -> Vec<Value> {
+    brep.faces
         .iter()
         .map(|f| {
             let p: Vec<f64> = f
@@ -148,19 +159,15 @@ pub(crate) fn answer(
             let t: Vec<usize> = f.triangles.iter().flatten().copied().collect();
             json!({ "id": f.id, "kind": f.kind, "p": p, "t": t })
         })
-        .collect();
+        .collect()
+}
+
+/// What the reader saw: the counts of faces, edges and triangles, the kinds of face and the unit.
+pub fn reader(brep: &machinability::brep::Brep, mm_per_unit: f64) -> Value {
     let mut kinds = std::collections::BTreeMap::<&str, usize>::new();
     for f in &brep.faces {
         *kinds.entry(f.kind.as_str()).or_default() += 1;
     }
-    // The finding cards (CamCraftLabs#269): title, sources with their links, and the two pictures.
-    let cards = machinability::card::cards(brep, &a);
-    json!({
-        "ok": true,
-        "analysis": a,
-        "cards": cards,
-        "faces": faces,
-        "reader": { "faces": brep.faces.len(), "edges": brep.edges.len(), "triangles": tris, "kinds": kinds,
-                    "mm_per_unit": step::unit_scale(step_text).unwrap_or(1.0) },
-    })
+    json!({ "faces": brep.faces.len(), "edges": brep.edges.len(),
+            "triangles": step::triangle_count(brep), "kinds": kinds, "mm_per_unit": mm_per_unit })
 }
