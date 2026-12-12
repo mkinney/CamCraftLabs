@@ -134,6 +134,20 @@ fn a_machine_file_without_axis_limits_or_sources_still_reads() {
 }
 
 #[test]
+fn the_machine_file_serial_prefix_is_optional_and_only_mf_or_ml() {
+    let read = |line: &str| Machine::from_toml(&format!("{line}{BASE}[feed]\nmax_per_min = 1.0\n"));
+    assert_eq!(read("").expect("no prefix").serial_prefix, None);
+    for p in ["MF", "ML"] {
+        let m = read(&format!("serial_prefix = \"{p}\"\n")).expect(p);
+        assert_eq!(m.serial_prefix.as_deref(), Some(p));
+    }
+    for bad in ["MX", "mf", ""] {
+        let err = read(&format!("serial_prefix = \"{bad}\"\n")).expect_err("refused");
+        assert!(err.contains("is not MF or ML"), "{bad:?}: {err}");
+    }
+}
+
+#[test]
 fn the_reader_refuses_bad_axis_limits_and_bad_sources() {
     let err = |feed: &str, sources: &str| machine(feed, sources).expect_err("refused");
     assert!(err("max_per_min = 10.0\nz = 0.0", "").contains("feed.z"));

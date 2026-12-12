@@ -64,9 +64,33 @@ These are the owner's to apply (the issue: "Fix (owner, repo settings, not agent
    replaces every file with the reviewed copy. Until then `mkinney/solidcraft-machinability` still
    runs the old workflow, so apply step 1 there first.
 
-Status (2026-12-11): the tag rulesets of step 1 are applied
-(https://github.com/mkinney/CamCraftLabs/issues/376#issuecomment-7632101524). Step 2 is not: the
-GitHub API lists no `release` environment in any of the three repositories yet.
+**Status (2026-12-12, read from the GitHub API).** Step 1 is applied on all three
+repositories: the active tag ruleset `release_tags` — pattern `refs/tags/nc-lint-v*`
+on CamCraftLabs and `refs/tags/v*` on the two plugin repositories, bypass for
+repository admins (always), rules creation, update and deletion (with
+non-fast-forward); the two plugin repositories also carry `protect_main` (no
+deletion, no force-push on the default branch)
+(https://github.com/mkinney/CamCraftLabs/issues/376#issuecomment-7632101524).
+Step 2 is half applied: both plugin repositories have the `release` environment
+with the owner as required reviewer (self-review off) and the deployment tag rule
+`v*`; `mkinney/CamCraftLabs` has no `release` environment yet. CamCraftLabs holds
+no `nc-lint-v*` tag, so nothing is blocked today, but the environment must exist
+before the first such tag — the first tag run would create it with no protection.
+The note listing the exact settings is on the issue
+(https://github.com/mkinney/CamCraftLabs/issues/376#issuecomment-7648980014).
+
+**The live machinability workflow (2026-12-12).** The public
+`mkinney/solidcraft-machinability` still runs the pre-#376 workflow: its v0.2.0 to
+v0.2.2 releases were pushed by hand rather than by `publish.py`, so the refresh
+that replaces every file with the reviewed copy never ran — `release.yml` has not
+changed since the repository was created. **Decided:** propose the reviewed file
+as a pull request for the owner to review
+(https://github.com/mkinney/solidcraft-machinability/pull/2), rather than wait for
+the next version or push by hand; the next `publish.py` release would bring the
+identical file, and a job cannot merge the PR. `mkinney/solidcraft-moldability`
+has had the guarded workflow since its v0.1.0 release, published by `publish.py`.
+Until the PR merges or the next release runs, the applied `release_tags` ruleset
+covers the gap: only the owner can create a tag there.
 
 **Cost to change.** The guard and the source check are a few shell and Python lines in each
 workflow; a different branch name is one string in each, kept identical by the test. Removing the
