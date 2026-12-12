@@ -6,7 +6,7 @@ Utilities and experiments for [CamCraft](https://github.com/NeoTech/Camcraft), a
 
 | Utility | What it does | State |
 |---|---|---|
-| [`nc-lint`](#nc-lint) | Checks a posted NC program against the rules of its control, and compares it with an independent interpreter | Pilot, nightly lane and generated rule sets for 15 controls: Fanuc, Haas mill, Haas lathe, PathPilot, LinuxCNC, Grbl, grblHAL, Mach3, Mach4, Centroid CNC12, Brother SPEEDIO, TinyG, Sinumerik 840D sl / 828D, Sinumerik 810M and Heidenhain TNC ISO (CamCraftLabs#1, #7, #9, #125, #363). The Grbl read-back stopped after the spike; CamCraftLabs#26 stays open |
+| [`nc-lint`](#nc-lint) | Checks a posted NC program against the rules of its control, and compares it with an independent interpreter | Pilot, nightly lane and generated rule sets, one for each control in [`rules/generated/`](rules/generated) (CamCraftLabs#1, #7, #9, #125, #363, #443). The Grbl read-back stopped after the spike; CamCraftLabs#26 stays open |
 | [`nclint-web`](docs/nclint-web.md) | nc-lint as a static web page (WebAssembly): paste or drop a program, pick the control, get findings with document and page; nothing is uploaded | Live: [labs.craftydevs.org/nclint-web/](https://labs.craftydevs.org/nclint-web/) (evaluation build; CamCraftLabs#27, CamCraftLabs#96) |
 | [`findings`](#findings-shared-form) | The one report form that all tools share | nc-lint, cl-check, machinability and the formula checks emit it. CamCraftLabs#34 (closed): every generated nc-lint rule has a `why` in its spec; whether `impact` and suggestions are complete for all 140 rules remains open and no issue tracks that yet; the review-tui and web pages read the JSON form (CamCraftLabs#31, #27) |
 | [`ncfacts`](#ncfacts) | Verified control facts as data files, with a Rust loader | Merged: 96 controls. More controls and the merge tools remain (CamCraftLabs#2) |
@@ -41,7 +41,7 @@ Other folders: [`data/`](#data) (facts, formulas, references, support, test part
 
 ### nc-lint
 
-**Install.** Download the archive for your system from the [releases page](https://github.com/mkinney/CamCraftLabs/releases) (tags `nc-lint-v*`): `aarch64-apple-darwin` (Mac with Apple silicon), `x86_64-apple-darwin` (Intel Mac), `x86_64-unknown-linux-musl` (Linux, static) or `x86_64-pc-windows-msvc` (Windows, a `.zip`). Check it against `SHA256SUMS` (`shasum -a 256 -c SHA256SUMS --ignore-missing`; on Windows, `certutil -hashfile <file> SHA256`). The rule sets of all 15 controls are inside the program; `nc-lint --list-controls` lists them.
+**Install.** Download the archive for your system from the [releases page](https://github.com/mkinney/CamCraftLabs/releases) (tags `nc-lint-v*`): `aarch64-apple-darwin` (Mac with Apple silicon), `x86_64-apple-darwin` (Intel Mac), `x86_64-unknown-linux-musl` (Linux, static) or `x86_64-pc-windows-msvc` (Windows, a `.zip`). Check it against `SHA256SUMS` (`shasum -a 256 -c SHA256SUMS --ignore-missing`; on Windows, `certutil -hashfile <file> SHA256`). The rule sets are inside the program; `nc-lint --list-controls` lists them.
 
 ```sh
 tar -xzf nc-lint-aarch64-apple-darwin.tar.gz
@@ -49,7 +49,7 @@ chmod +x nc-lint-aarch64-apple-darwin/nc-lint
 nc-lint-aarch64-apple-darwin/nc-lint lint --control fanuc-0if-mc --format text part.nc
 ```
 
-On macOS, a downloaded program may be blocked the first time; run `xattr -d com.apple.quarantine nc-lint-aarch64-apple-darwin/nc-lint` once. `--control` takes `brother-speedio`, `centroid-cnc12`, `fanuc-0if-mc`, `grbl`, `grblhal`, `haas-ngc-lathe`, `haas-ngc-mill`, `heidenhain-tnc640`, `linuxcnc`, `mach3`, `mach4`, `sinumerik-810m`, `sinumerik-840d`, `tinyg` or `tormach-pathpilot`. For `part.nc` with the lines `G21 G90`, `G01 X5.` and `M30`, the output is (exit code 1, because a rule of severity `will fail` fired):
+On macOS, a downloaded program may be blocked the first time; run `xattr -d com.apple.quarantine nc-lint-aarch64-apple-darwin/nc-lint` once. `--control` takes the name of a file in [`rules/generated/`](rules/generated) without `.toml`, for example `haas-ngc-mill` or `sinumerik-one`. For `part.nc` with the lines `G21 G90`, `G01 X5.` and `M30`, the output is (exit code 1, because a rule of severity `will fail` fired):
 
 ```
 part.nc:2: will fail [FANUC-0IF-MC-03] G01 without a F word in this or an earlier block
@@ -62,7 +62,7 @@ part.nc:2: will fail [FANUC-0IF-MC-03] G01 without a F word in this or an earlie
 
 The workflow [`nclint-release.yml`](.github/workflows/nclint-release.yml) builds these on a tag `nc-lint-v*`; a manual run is a dry run that uploads nothing to a release (CamCraftLabs#27). It publishes only a tag on a commit of `main`, from the `release` environment (CamCraftLabs#376).
 
-**Build from source.** Build it, then lint one or more programs with a rule set. Generated rule sets are TOML files, one for each of 15 controls, in [`rules/generated/`](rules/generated). The files in [`rules/`](rules) remain as empty pointers that keep the family table stable.
+**Build from source.** Build it, then lint one or more programs with a rule set. Generated rule sets are TOML files, one for each control, in [`rules/generated/`](rules/generated). The files in [`rules/`](rules) remain as empty pointers that keep the family table stable.
 
 ```sh
 cargo build --release -p nc-lint
@@ -77,7 +77,7 @@ Each finding shows the file, the line, the rule, and the manual and page that th
 sh scripts/nclint-regen.sh
 ```
 
-It stops with the rule id when a claim that a spec names is gone, changed or no longer verified; fix the spec and run it again, then commit `rules/generated/` and `crates/camcraft-nclint/rules/`. A new control needs a spec file (its rules cite claims; see [docs/decisions/363-nclint-ten-more-controls.md](docs/decisions/363-nclint-ten-more-controls.md)); run the command once to write its rule and JSON files (the parity test then fails until the next step), then add its id in `crates/nc-lint/src/builtin.rs` and in `BUILTIN` of `crates/camcraft-nclint/src/rules.rs` (with the set count in `crates/nc-lint/tests/foldin_parity.rs`); the tests pick up every spec in the folder by themselves.
+It stops with the rule id when a claim that a spec names is gone, changed or no longer verified; fix the spec and run it again, then commit `rules/generated/` and `crates/camcraft-nclint/rules/`. A new control needs a spec file (its rules cite claims; see [docs/decisions/363-nclint-ten-more-controls.md](docs/decisions/363-nclint-ten-more-controls.md)); run the command once to write its rule and JSON files (the parity test then fails until the next step), then add its id in `crates/nc-lint/src/builtin.rs` and in `BUILTIN` of `crates/camcraft-nclint/src/rules.rs`; the tests pick up every spec in the folder by themselves.
 
 Read-back (independent check): LinuxCNC's `rs274` interpreter reads the program, and `nc-lint readback` compares its canonical moves (a `.canon` file: the `rs274` output for one program) with the program:
 
@@ -221,7 +221,7 @@ Rules, options, the thickness measure, test parts and lanes: [`docs/mold.md`](do
 
 The same checks run inside SolidCraft as the **Moldability** plugin (`crates/moldability-plugin`, CamCraftLabs#371): it checks the open design and lists the findings in a docked panel, where a click selects a finding's faces. It is released from its own repository, `mkinney/solidcraft-moldability`, whose files are kept and reviewed in `release/solidcraft-moldability/`; the first release is [v0.1.0](https://github.com/mkinney/solidcraft-moldability/releases/tag/v0.1.0) (install: **Preferences > Plugins > Install from GitHub**, `mkinney/solidcraft-moldability`). Guide and release steps: [`docs/moldability-plugin.md`](docs/moldability-plugin.md).
 
-Rules can also be generated from verified `ncfacts` claims (CamCraftLabs#8, #125): `nc-lint gen rules/generated/spec/<control>.toml > rules/generated/<control>.toml` writes them, each rule keeps the claims it comes from, and `nc-lint drift --rules rules/generated/<control>.toml` fails when a claim is gone or changed. The generated sets now cover all 140 rules of the 11 controls; the former hand-written files remain as empty pointers. See `docs/decisions/8-rules-from-ncfacts*.md` and `docs/decisions/125-generated-sets-beyond-pilot.md`.
+Rules can also be generated from verified `ncfacts` claims (CamCraftLabs#8, #125): `nc-lint gen rules/generated/spec/<control>.toml > rules/generated/<control>.toml` writes them, each rule keeps the claims it comes from, and `nc-lint drift --rules rules/generated/<control>.toml` fails when a claim is gone or changed. The generated sets now cover all 140 rules of the first 11 controls; the former hand-written files remain as empty pointers. See `docs/decisions/8-rules-from-ncfacts*.md` and `docs/decisions/125-generated-sets-beyond-pilot.md`.
 
 ### ncfacts
 

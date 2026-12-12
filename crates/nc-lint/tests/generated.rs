@@ -375,3 +375,16 @@ fn brother_speedio_lints_a_good_and_a_bad_program() {
     let bad = good.replace("M03 S3000 M08", "M03 M05 S3000");
     good_and_bad("brother-speedio", good, &bad, "BROTHER-SPEEDIO-03");
 }
+
+#[test]
+fn yasnac_lx3_lints_a_good_and_a_bad_program() {
+    let good = "G50 X100. Z100.\nG00 T0101\nG97 S500 M03\nG00 X60. Z2.\n\
+                G73 P10 Q20 I5. K2. U0.5 W0.1 D3 F0.2\nN10 G00 X30.\nN20 G01 Z-20.\n\
+                G70 P10 Q20\nM30\n";
+    good_and_bad(
+        "yasnac-lx3",
+        good,
+        &good.replace(" I5. K2.", ""),
+        "YASNAC-LX3-09",
+    );
+}
