@@ -49,15 +49,16 @@ export function createFullScreen(pane, button, onChange, doc = document, win = w
 
   button.addEventListener("click", () => (mode ? leave() : enter()));
   for (const prefix of ["", "webkit"]) {
-    // Also the way out by Esc, which the browser handles itself in its own full screen.
+    // Also the way out when the browser takes Esc itself, as a desktop browser does.
     doc.addEventListener(`${prefix}fullscreenchange`, () => {
       if (native()) show("native");
       else if (mode === "native") show(null);
     });
     doc.addEventListener(`${prefix}fullscreenerror`, refused);
   }
+  // Esc in the overlay, and in full screen where the key reaches the page (headless Chrome).
   doc.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && mode === "overlay") {
+    if (e.key === "Escape" && mode) {
       e.preventDefault();
       leave();
     }

@@ -148,11 +148,14 @@ for (const [api, mode] of [["standard", "native"], ["webkit", "native"], ["none"
     assert.deepEqual(p.changes, [true, false], "the canvas is sized once on the way in and once on the way out");
   });
 
-test("Esc leaves: the browser's own way in its full screen, the key in the overlay", async () => {
+test("Esc leaves: by the browser itself, or by the key where the page gets it", async () => {
   const own = page("standard");
   await own.click();
-  assert.equal(own.key("Escape"), false, "left to the browser");
-  own.set(null); // what the browser does on Esc
+  own.set(null); // what a desktop browser does on Esc; the page sees no key
+  assert.deepEqual([own.full.mode(), ...own.on()], [null, ...OFF]);
+  await own.click();
+  assert.equal(own.key("Escape"), true, "a key that does reach the page leaves too");
+  await new Promise((done) => setImmediate(done));
   assert.deepEqual([own.full.mode(), ...own.on()], [null, ...OFF]);
   const overlay = page("none");
   assert.equal(overlay.key("Escape"), false, "not in full screen: Esc is not taken");
