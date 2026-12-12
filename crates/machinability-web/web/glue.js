@@ -36,7 +36,10 @@ async function compile(source) {
   return await WebAssembly.compile(source);
 }
 
-export async function load(wasmBytesOrResponse) {
+// Starts a module with the interface of src/abi.rs. Gives `call(fn, name, json, bytes)` and
+// `text(fn)`, each with the JSON answer of the exported function `fn`. The moldability page
+// (CamCraftLabs#428) starts its own module with it.
+export async function open(wasmBytesOrResponse) {
   const module = await compile(wasmBytesOrResponse);
   const imports = stubImports(module);
   let x = (await WebAssembly.instantiate(module, imports)).exports;
@@ -63,6 +66,16 @@ export async function load(wasmBytesOrResponse) {
     }
   }
 
+  // The answer of a function that takes nothing.
+  function text(fn) {
+    const len = x[fn]();
+    return JSON.parse(decoder.decode(new Uint8Array(x.memory.buffer, x.output_ptr(), len)));
+  }
+  return { call, text };
+}
+
+export async function load(wasmBytesOrResponse) {
+  const { call, text } = await open(wasmBytesOrResponse);
   return {
     // Returns {ok, analysis, faces, reader} or {ok: false, error}. `step` is the file's bytes.
     analyze: (name, step, options = {}) => call("analyze", name, options, step),
@@ -72,9 +85,6 @@ export async function load(wasmBytesOrResponse) {
     fix: (name, step, request) => call("fix", name, request, step),
     // The machines of the picker (CamCraftLabs#276): {ok, machines: [{id, maker, model, kind,
     // travel_mm, units, published, source, read, note}]}.
-    machines: () => {
-      const len = x.machines();
-      return JSON.parse(decoder.decode(new Uint8Array(x.memory.buffer, x.output_ptr(), len)));
-    },
+    machines: () => text("machines"),
   };
 }

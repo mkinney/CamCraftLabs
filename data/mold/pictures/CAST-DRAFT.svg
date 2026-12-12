@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" width="240" height="150" role="img" aria-label="Sketch: a casting shrinks onto a straight core and sticks, so its faces must lean">
+<title>A casting shrinks onto a straight core and sticks, so its faces must lean</title>
+<rect width="240" height="150" fill="#ffffff"/>
+<path d="M30 130 V44 H110 V130 H96 V58 H44 V130 Z" fill="#c8ccd2" stroke="#555555"/>
+<rect x="44" y="58" width="52" height="72" fill="#9cb8de" stroke="#2f4f7f"/>
+<path d="M44 130 V58 M96 130 V58" fill="none" stroke="#d55e00" stroke-width="2"/>
+<path d="M146 130 L152 44 H208 L214 130 H200 L194 58 H166 L160 130 Z" fill="#c8ccd2" stroke="#555555"/>
+<path d="M160 130 L166 58 H194 L200 130 Z" fill="#9cb8de" stroke="#2f4f7f"/>
+<text x="56" y="98" font-family="sans-serif" font-size="11" fill="#2f4f7f">core</text>
+<text x="30" y="20" font-family="sans-serif" font-size="11" fill="#d55e00">grips the core</text>
+<text x="146" y="20" font-family="sans-serif" font-size="11" fill="#2f4f7f">3 deg and up</text>
+<text x="146" y="34" font-family="sans-serif" font-size="11" fill="#2f4f7f">comes off</text>
+</svg>
