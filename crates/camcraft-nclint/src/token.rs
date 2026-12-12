@@ -124,6 +124,33 @@ pub fn tokenize_with(text: &str, keywords: &[String]) -> Vec<Block> {
         .collect()
 }
 
+/// Like [`tokenize_with`]; a line that starts with `mark` (the Okuma OSP `$`) adds
+/// its words to the block before it. The block keeps the number of its first line.
+pub fn tokenize_joined(text: &str, keywords: &[String], mark: Option<char>) -> Vec<Block> {
+    let blocks = tokenize_with(text, keywords);
+    let Some(mark) = mark else { return blocks };
+    let mut out: Vec<Block> = Vec::with_capacity(blocks.len());
+    for b in blocks {
+        // An empty line or a comment between the two lines is not the block.
+        let holds = |p: &&mut Block| p.is_percent || p.is_macro || !p.words.is_empty();
+        match out.iter_mut().rev().find(holds) {
+            Some(prev) if b.text.starts_with(mark) && !prev.is_percent => {
+                prev.text = format!("{} {}", prev.text, b.text);
+                prev.words.extend(b.words);
+                prev.is_macro |= b.is_macro;
+                for (issue, raw) in b.format_issues {
+                    let rest = raw.trim_start_matches(mark).trim();
+                    if !rest.is_empty() {
+                        prev.format_issues.push((issue, rest.to_string()));
+                    }
+                }
+            }
+            _ => out.push(b),
+        }
+    }
+    out
+}
+
 fn tokenize_line(line_no: usize, line: &str, keywords: &[String]) -> Block {
     let mut block = Block {
         line: line_no,

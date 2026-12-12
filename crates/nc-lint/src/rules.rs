@@ -23,6 +23,10 @@ pub struct RuleSet {
     /// it (default: RS-274 / ISO 6983 word-address blocks).
     #[serde(default)]
     pub dialect: Dialect,
+    /// The mark at the start of a line that continues the block before it
+    /// (Okuma OSP `$`); none on most controls.
+    #[serde(default)]
+    pub continuation: Option<char>,
     #[serde(rename = "rule")]
     pub rules: Vec<Rule>,
 }

@@ -7,9 +7,9 @@
 //! gets its fuel before the component is instantiated, and the figure is the budget less what is
 //! left when the entry returns (SolidCraft v0.60.2 `crates/craft-plugin-wasm/src/native.rs`,
 //! `prepare_store`; `docs/plugin-runtime.md`: "Instantiation and the entry share the same
-//! execution budget"). Instantiation is most of a listener run, and what it costs differs by
-//! machine: the whole listener runs of the Linux CI measured 114,148 to 299,521 fuel of the
-//! 500,000 the step caps them at, and the same component on macOS arm64 (solidcraft-cli 0.60.2
+//! execution budget"). What a run costs differs by machine, and on macOS arm64 starting the
+//! plugin is most of it: the whole listener runs of the Linux CI measured 114,148 to 299,521
+//! fuel of the 500,000 the step caps them at, and the same component on macOS arm64 (solidcraft-cli 0.60.2
 //! and 0.61.0) measured 440,400 to 623,706 of the fixed 1,000,000, a run that measures nothing
 //! already using 402,619 (the table and the reproduction:
 //! docs/decisions/384-listener-fuel-figures.md). SolidCraft then calls the panel's `describe`

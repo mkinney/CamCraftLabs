@@ -6,7 +6,7 @@ use crate::rules::{Check, Rule, RuleSet, Scope, Severity, State, When, codes};
 use crate::state::{
     Modal, MoveKind, block_motion, is_cycle, letter_index, moves_axis, own_axis_words,
 };
-use crate::token::{Block, Code, Dialect, FormatIssue, tokenize_with};
+use crate::token::{Block, Code, Dialect, FormatIssue, tokenize_joined};
 
 /// One finding.
 #[derive(Debug, Clone, PartialEq)]
@@ -35,7 +35,7 @@ pub fn lint(text: &str, set: &RuleSet) -> Vec<Finding> {
     let mut modal = Modal::default();
     let mut out = Vec::new();
     let blocks = match set.dialect {
-        Dialect::WordAddress => tokenize_with(text, &set.keywords),
+        Dialect::WordAddress => tokenize_joined(text, &set.keywords, set.continuation),
         Dialect::HeidenhainIso => crate::heidenhain::tokenize(text),
     };
     for block in &blocks {
