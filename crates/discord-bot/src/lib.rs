@@ -326,6 +326,9 @@ mod help_tests;
 mod jobs_tests;
 
 #[cfg(test)]
+mod length_tests;
+
+#[cfg(test)]
 mod machine_tests;
 
 #[cfg(test)]

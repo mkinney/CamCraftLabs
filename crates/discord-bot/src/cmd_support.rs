@@ -1,8 +1,8 @@
 //! `/support [post] [vendor model] [feature]`: the support tier of a CamCraft post, from the
 //! accepted report rows in `data/support` (CamCraftLabs#39); the machine view is in
 //! `cmd_machine`. The tier rule is the one of `support/supportlib.py` `tier_for`, written
-//! again here, and so is `tiers_by_material`; tests run both and compare. The stage and the open help asks of
-//! CamCraftLabs#40 come from `cmd_help`. Our own code.
+//! again here, and so is `tiers_by_material`; tests run both and compare. The stage and the
+//! open help asks of CamCraftLabs#40 come from `cmd_help`. Our own code.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -166,11 +166,11 @@ impl Support {
         }
     }
 
-    /// The current reports (not for an older post file) of one post.
-    pub fn current_reports(&self, post: &str) -> usize {
+    /// The current reports (not for an older post file) of one post, of one feature when given.
+    pub fn current_reports(&self, post: &str, feature: Option<&str>) -> usize {
         self.rows
             .iter()
-            .filter(|r| r.post == post && !r.older)
+            .filter(|r| r.post == post && !r.older && feature.is_none_or(|f| r.feature == f))
             .count()
     }
 }
@@ -231,7 +231,12 @@ pub fn run(s: &Support, ms: &Machines, help: &Help, options: &[Value]) -> Reply 
         text.push_str(&format!("Software check (not a tier): nc-lint {state}.\n"));
     }
     text.push_str(&help.support_lines(post));
-    text.push_str("A tier is not a safety certificate: it says what people reported for one feature of one post.\n");
-    text.push_str(ADVICE);
-    Reply::new(text).visible(public)
+    Reply::new(text).ending(tier_end()).visible(public)
+}
+
+/// The closing lines of both views of `/support`.
+pub fn tier_end() -> String {
+    format!(
+        "A tier is not a safety certificate: it says what people reported for one feature of one post.\n{ADVICE}"
+    )
 }
