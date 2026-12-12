@@ -17,13 +17,12 @@ CamCraftLabs.
 
 ## Install
 
-You need SolidCraft 0.49 or later (the release names its own minimum in `plugin.json`; it is built
-and tested with SolidCraft 0.60.2).
+You need SolidCraft 0.60.2 or later (the release names its own minimum in `plugin.json`).
 
 1. In SolidCraft open **Preferences > Plugins**.
-2. Choose **Install from GitHub** and paste `mkinney/solidcraft-moldability`.
+2. Choose **Install from URL…** and paste `mkinney/solidcraft-moldability`.
    To pin a version, paste `mkinney/solidcraft-moldability@v0.1.0`.
-3. Review the package. SolidCraft downloads the release's one `.zip`, checks it against the
+3. Choose **Review package**. SolidCraft downloads the release's one `.zip`, checks it against the
    SHA-256 that GitHub lists for it, and shows what the plugin asks for: the `file` command group
    (to export the design to STEP), one folder, `work-folder-for-step-export`, with read and write
    access, and its fuel and memory. For the folder, choose an empty folder of your own, for example

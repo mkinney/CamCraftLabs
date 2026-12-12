@@ -99,6 +99,19 @@ fn the_repository_holds_only_the_release_files() {
                 "docs/images/08-clean-part-no-problems.png",
             ]);
         }
+        // CamCraftLabs#431: the moldability README's screenshots, all or none
+        // (they are taken on a desktop, docs/moldability-plugin.md).
+        if id == "moldability" && list.iter().any(|f| f.starts_with("docs/images/")) {
+            expected.extend_from_slice(&[
+                "docs/images/02-install-from-github.png",
+                "docs/images/03-permission-screen.png",
+                "docs/images/05-checked-count-and-findings.png",
+                "docs/images/06-draft-marked-on-model.png",
+                "docs/images/07-undercut-marked-on-model.png",
+                "docs/images/08-thin-wall-marked-on-model.png",
+                "docs/images/09-clean-part-no-problems.png",
+            ]);
+        }
         expected.sort();
         assert_eq!(list, expected, "{repo}");
         let make = read("make-repo.sh");
@@ -313,7 +326,18 @@ fn the_moldability_readme_has_what_the_issue_asks() {
         assert!(readme.contains(&format!("\n{heading}\n")), "{heading}");
     }
     assert!(readme.contains("**Preferences > Plugins**"));
-    assert!(readme.contains("**Install from GitHub**"));
+    // The button's name in every SolidCraft build the plugin supports, and that minimum
+    // (CamCraftLabs#431: the words stand beside the screenshots).
+    assert!(readme.contains("**Install from URL…**"));
+    let manifest = read_root("crates/moldability-plugin/src/manifest.rs");
+    let min = manifest
+        .split_once("MIN_HOST_VERSION: &str = \"")
+        .and_then(|(_, rest)| rest.split('"').next())
+        .expect("MIN_HOST_VERSION");
+    assert!(
+        readme.contains(&format!("You need SolidCraft {min} or later")),
+        "{min}"
+    );
     // Every rule the injection check fires, and every CAST-* part rule, is explained.
     for rule in mold_part_rules() {
         assert!(readme.contains(&format!("`{rule}`")), "{rule}");
