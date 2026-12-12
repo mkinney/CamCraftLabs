@@ -18,9 +18,9 @@ Audit of batch 9 of the full ncfacts export (CamCraftLabs#435: the kg controls t
 | fanuc-20-ta | 649 | 487 | 469 | 11 | 0 | 0 | 162 | 0 | 15 | 0 | 0 | 3 |
 | fanuc-21i-mb | 2466 | 1867 | 1694 | 34 | 4 | 0 | 599 | 0 | 173 | 0 | 0 | 0 |
 | fluidnc | 150 | 136 | 136 | 0 | 1 | 0 | 14 | 0 | 0 | 0 | 0 | 0 |
-| heidenhain-millplus | 2430 | 2380 | 2142 | 31 | 30 | 0 | 50 | 207 | 31 | 0 | 0 | 0 |
+| heidenhain-millplus | 2430 | 2380 | 2142 | 34 | 30 | 0 | 50 | 207 | 31 | 0 | 0 | 0 |
 | heidenhain-tnc128 | 1150 | 968 | 947 | 7 | 0 | 0 | 182 | 11 | 10 | 0 | 0 | 0 |
-| **total** | **22345** | **18178** | **16676** | **309** | **90** | **0** | **4167** | **386** | **1085** | **0** | **0** | **31** |
+| **total** | **22345** | **18178** | **16676** | **312** | **90** | **0** | **4167** | **386** | **1085** | **0** | **0** | **31** |
 
 *extracted*: all facts of the control before the audit. *exported*: lines in `data/ncfacts/<control>.jsonl`. *held: bulk list*: alarm/message-list facts kept out of `data/` (e). *held: no public source*: facts from a source with no public title or part number (f). *held: no page text*: the cited page has no text layer, so the copied-wording check could not run (g). *dropped: duplicate*: two facts that became the same claim after mapping sources to public titles.
 
@@ -42,10 +42,10 @@ Same method as the pilot: `note` and `object` lower-cased, punctuation removed, 
 | fanuc-20-ta | 11 | 11 | 0 | 11 | 0 | 0 |
 | fanuc-21i-mb | 38 | 34 | 4 | 34 | 4 | 0 |
 | fluidnc | 1 | 0 | 1 | 0 | 1 | 0 |
-| heidenhain-millplus | 58 | 31 | 30 | 31 | 30 | 0 |
+| heidenhain-millplus | 61 | 34 | 30 | 34 | 30 | 0 |
 | heidenhain-tnc128 | 7 | 7 | 0 | 7 | 0 | 0 |
 
-Most flagged fields were address-letter and word lists (sorted alphabetically, grouped, or given in reverse order when the page already sorts them), FANUC parameter bit descriptions, MillPlus modal-word lists and G320 axis-number codes, and Fadal command code lists. 127 notes and objects named an alarm or error number; the number was removed and the behaviour kept ('raises an alarm'). Three Fadal fields named the probe vendor and were reworded without it. No note was dropped.
+Most flagged fields were address-letter and word lists (sorted alphabetically, grouped, or given in reverse order when the page already sorts them), FANUC parameter bit descriptions, MillPlus modal-word lists and G320 axis-number codes, and Fadal command code lists. 130 notes and objects named an alarm or error number; the number was removed and the behaviour kept ('raises an alarm'). Three Fadal fields named the probe vendor and were reworded without it. No note was dropped.
 
 Re-check of the final export: **0** fields with an 8-word run left.
 
@@ -258,7 +258,7 @@ Source ids: the extraction's internal document ids are replaced by the public ti
 
 ## e. Bulk alarm/message lists
 
-Rule: predicates `alarm_if`, `has_alarm`, `message`, or a subject that is itself an alarm/error number. They go into `data/` only for open-doc controls (LinuxCNC, the Grbl family, Tormach PathPilot); for the others they are held out and listed by key and page for the owner to decide. Batch 6 rule, for every control here: a subject that starts with a 3 or 4 digit alarm number, or is a bare 3-6 digit number or a coded error number (`NCnnn`, `COR-nnn`, `OP-nn`, `MOT-nn`, `MAR-nnn`, and Mitsubishi program errors `Pnn`/`Pnnn`), or names an alarm or error number (`P/S 034`, `P/S alarm 074`, `alarm-181`, `error-1002`), is held as a bulk-list fact. So is a Fadal Section 10 subject that is the printed text of a message. A note or object that names an alarm or error number (also in a coded form such as `PS0271` or `SV 417`) was reworded to keep the behaviour without the number (counted in a).
+Rule: predicates `alarm_if`, `has_alarm`, `message`, or a subject that is itself an alarm/error number. They go into `data/` only for open-doc controls (LinuxCNC, the Grbl family, Tormach PathPilot); for the others they are held out and listed by key and page for the owner to decide. Batch 6 rule, for every control here: a subject that starts with a 3 or 4 digit alarm number, or is a bare 3-6 digit number or a coded error number (`NCnnn`, `COR-nnn`, `OP-nn`, `MOT-nn`, `MAR-nnn`, and Mitsubishi program errors `Pnn`/`Pnnn`), or names an alarm or error number (`P/S 034`, `P/S alarm 074`, `alarm-181`, `error-1002`), is held as a bulk-list fact. So is a Fadal Section 10 subject that is the printed text of a message. A note or object that names an alarm or error number (also in a coded form such as `PS0271`, `SV 417` or `error P77`) was reworded to keep the behaviour without the number (counted in a).
 
 | control | bulk-list facts | in data/ | held out |
 |---|---|---|---|

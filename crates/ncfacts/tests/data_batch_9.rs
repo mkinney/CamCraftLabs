@@ -61,9 +61,45 @@ const FILL: [&str; 11] = [
     "ps", "no", "nos", "number", "numbers", "code", "codes", "a", "b", "c", "d",
 ];
 
+/// True if the text names an error number with a letter prefix: after "alarm", "error", "fault" or
+/// "message" (`error P77`, `alarm No. E12`), or a P number after a verb (`unlisted G-codes cause P77`).
+/// G and M words are program words, and a P word in another clause is a parameter.
+fn names_prefixed_error(text: &str) -> bool {
+    let text = text.to_lowercase().replace("no. ", "no ");
+    let number = |w: &str| {
+        let n = w.trim_start_matches(|c: char| c.is_ascii_alphabetic());
+        let digits = (2..=3).contains(&n.len()) && n.bytes().all(|b| b.is_ascii_digit());
+        digits.then(|| w[..w.len() - n.len()].to_string())
+    };
+    text.split([';', ',', '.']).any(|clause| {
+        let words: Vec<&str> = clause
+            .split(|c: char| !c.is_ascii_alphanumeric())
+            .filter(|w| !w.is_empty())
+            .collect();
+        words.iter().enumerate().any(|(i, w)| {
+            let rest = &words[i + 1..];
+            let named = ["alarm", "error", "fault", "message"].contains(&w.trim_end_matches('s'))
+                && rest
+                    .iter()
+                    .find(|n| !FILL.contains(*n))
+                    .and_then(|n| number(n))
+                    .is_some_and(|p| (1..=3).contains(&p.len()) && p != "g" && p != "m");
+            let verb = ["caus", "trigger", "rais"].iter().any(|v| {
+                w.strip_prefix(v)
+                    .is_some_and(|end| ["", "e", "es", "ed", "ing", "s"].contains(&end))
+            });
+            let caused = verb && rest.first().and_then(|n| number(n)).as_deref() == Some("p");
+            named || caused
+        })
+    })
+}
+
 /// True if the text names an alarm or error number: "alarm" or "error" and then a number
 /// (`Alarm 61183`, `error-1002`, `alarm P/S 186`), or a letter code with one (`P/S 034`, `PS34`).
 fn names_alarm_number(text: &str) -> bool {
+    if names_prefixed_error(text) {
+        return true;
+    }
     let text = text.to_lowercase().replace('/', "");
     let words: Vec<&str> = text
         .split(|c: char| !c.is_ascii_alphanumeric())
@@ -109,6 +145,14 @@ fn alarm_number_rule_finds_each_form() {
         "overheat alarm SP0242",
         "axis controller error 3",
         "Alarm B 2242",
+        "others trigger error P77.",
+        "unlisted G-codes cause P77.",
+        "may cause P117 during automatic replacement",
+        "triggers fault (error P01)",
+        "error No. P341",
+        "alarm E12",
+        "Fault P306 raised",
+        "triggers message P04",
     ] {
         assert!(names_alarm_number(text), "missed: {text}");
     }
@@ -119,6 +163,14 @@ fn alarm_number_rule_finds_each_form() {
         "alarm occurs if M03/M04 commanded without M66/M67",
         "errors near 180 degrees",
         "SPM",
+        "switching it on raises an error; P90 sets the limit",
+        "causes G04 to count revolutions",
+        "triggers M06",
+        "alarm G20",
+        "error if R1 equals tool radius",
+        "even when P4913 suppresses fluctuation alarms",
+        "alarm parameter P10",
+        "errors during RS-232 input",
     ] {
         assert!(!names_alarm_number(text), "false hit: {text}");
     }
