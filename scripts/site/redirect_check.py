@@ -8,6 +8,9 @@ Provenance: our own script, Python's urllib.
         Each NEW_BASE + PATH answers 200 (redirects followed): the new site serves the page. The
         DreamHost redirect is uploaded only after this passes, so no old address ever points to a
         name that does not answer yet.
+    python3 -I scripts/site/redirect_check.py restored OLD_BASE PATH...
+        Each OLD_BASE + PATH answers 200 itself (no redirect): after the way back from a failed
+        redirect (deploy.sh item cache-rules), the old host serves its pages again.
     python3 -I scripts/site/redirect_check.py paths SITE_DIR
         The paths to check for a built site: the index, each tool folder and each examples folder.
 
@@ -65,13 +68,14 @@ def moved(old: str, new: str, paths: list[str]) -> list[str]:
     return bad
 
 
-def live(new: str, paths: list[str]) -> list[str]:
+def live(new: str, paths: list[str], follow: bool = True) -> list[str]:
     bad = []
     for p in map(_rel, paths):
         url = _base(new) + p
-        status, _ = answer(url, follow=True)
+        status, location = answer(url, follow=follow)
         if status != 200:
-            bad.append(f"{url}: HTTP {status}, want 200")
+            to = f" to '{location}'" if location else ""
+            bad.append(f"{url}: HTTP {status}{to}, want 200{'' if follow else ' with no redirect'}")
         print(f"{'ok  ' if status == 200 else 'FAIL'} {status} {url}")
     return bad
 
@@ -95,6 +99,8 @@ def main(argv: list[str]) -> int:
         bad = moved(argv[1], argv[2], argv[3:])
     elif cmd == "live" and len(argv) >= 3:
         bad = live(argv[1], argv[2:])
+    elif cmd == "restored" and len(argv) >= 3:
+        bad = live(argv[1], argv[2:], follow=False)
     else:
         print(__doc__, file=sys.stderr)
         return 2

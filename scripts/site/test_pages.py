@@ -272,6 +272,24 @@ class PagesJobTests(unittest.TestCase):
             self.assertNotIn(word, self.job)
         self.assertEqual(self.job.count("CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}"), 2)
 
+    def test_the_token_steps_run_wrangler_and_no_script_of_the_checkout(self):
+        # Review of PR #392: scripts/site/pages.py (branch code) reads wrangler's files in steps of
+        # their own, so the token is only in the env of the two steps that run wrangler.
+        steps = re.split(r"(?m)^      - ", self.job)[1:]
+        token = [s for s in steps if "secrets.CLOUDFLARE_API_TOKEN" in s]
+        self.assertEqual(len(token), 2)
+        self.assertIn("pages project create", token[0])
+        self.assertIn("pages deploy", token[1])
+        for step in token:
+            self.assertIn('npx --yes "$WRANGLER"', step)
+            for word in (r"scripts/", r"\bpython", r"\bnode\s", r"(?<![\w-])(ba)?sh\s", r"\./", r"GITHUB_OUTPUT", r"GITHUB_ENV"):
+                self.assertNotRegex(step, word)
+        for need in ("pages.py domain", "pages.py has-domain", "pages.py deployed"):
+            (step,) = [s for s in steps if need in s]
+            self.assertNotIn("secrets.", step)
+        self.assertLess(self.job.index("pages project create"), self.job.index("pages.py domain"))
+        self.assertLess(self.job.index("pages deploy"), self.job.index("pages.py deployed"))
+
     def test_read_only_and_every_action_pinned(self):
         self.assertRegex(self.job, r"(?m)^    permissions:\n      contents: read\n")
         self.assertNotRegex(self.job, r":\s*write\b")
