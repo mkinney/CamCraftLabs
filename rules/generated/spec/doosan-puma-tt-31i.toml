@@ -1,0 +1,34 @@
+# Spec for the generated rule file rules/generated/doosan-puma-tt-31i.toml (CamCraftLabs#446).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# One rule: the claims of this control are word lists for the conversational cycles,
+# mode requirements the tool does not track, and machine-parameter claims. The
+# balance cut codes G68 and G69 are the one claim that says a code needs its own
+# block, and it says the control raises an alarm.
+
+control = "doosan-puma-tt-31i"
+title = "Doosan PUMA TT with FANUC 31i (generated from ncfacts)"
+
+[docs]
+"Doosan Infracore Programming Manual for FANUC 31i Controls, PUMA TT 2500 / TT 1800 / TT 1500, TT31i PGE90-ba3" = "Doosan-TT31i-PGE90-ba3"
+
+# The claim says the control raises an alarm, so the rule is an error. The claim
+# says "other commands"; the check covers the G-code part of that (no other G code
+# in the block), as in the Fagor sets.
+[[rule]]
+id = "DOOSAN-PUMA-TT-31I-01"
+predicate = "claims"
+page = 113
+claims = [
+  { subject = "G68", predicate = "same_block", object = "must be specified in a single block alone", page = 113 },
+  { subject = "G69", predicate = "same_block", object = "must be specified in a single block alone", page = 113 },
+]
+check = { kind = "only_g_code", codes = ["G68", "G69"] }
+impact = "will_fail"
+why = "The balance cut start G68 and cancel G69 must be specified in a single block alone: if one of them shares its block with other commands, the control raises an alarm."
+suggest = [
+  { fix = "Give G68 or G69 a block of its own.", trade_off = "One more block." },
+]
+clean = "G68\n"
+fault = "G68 G00 X0.\n"

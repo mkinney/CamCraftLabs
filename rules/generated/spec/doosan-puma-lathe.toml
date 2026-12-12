@@ -1,0 +1,99 @@
+# Spec for the generated rule file rules/generated/doosan-puma-lathe.toml (CamCraftLabs#446).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+#
+# Every rule of this set is a warning: the claims say the codes take these words or
+# must include them, but no claim says what the control does without them, and the
+# rows do not say whether the words are modal. The rules with a modal scope ask for
+# the word in this or an earlier block, so a program that set the word once is not
+# refused.
+
+control = "doosan-puma-lathe"
+title = "Doosan PUMA turning centers with live tools and sub spindle (generated from ncfacts)"
+
+[docs]
+"Doosan Infracore NC Programming for PUMA Turning Centers Equipped with Live Tools, Sub Spindle, Y-Axis (FANUC 0iTD single path, 31i/32i dual path)" = "Doosan-PUMA-Turning-LiveTools"
+
+# Inferred: the rows only say G41 and G42 take D, the radius offset number.
+[[rule]]
+id = "DOOSAN-PUMA-LATHE-01"
+predicate = "claims"
+page = 71
+claims = [
+  { subject = "G41", predicate = "takes_word", object = "D", page = 71 },
+  { subject = "G42", predicate = "takes_word", object = "D", page = 71 },
+]
+check = { kind = "requires_word", triggers = ["G41", "G42"], any_of = ["D"], scope = "modal" }
+severity = "warning"
+why = "Inferred: the rows only say G41 and G42 take D, the radius offset value for the compensation. A compensation block with no D in it and no D in an earlier block has no offset number programmed."
+no_safe_suggestion = "Only the programmer knows which offset number holds the tool radius, so no fix can be suggested safely; add the D word."
+clean = "G41 D1 X10. F500.\n"
+fault = "G41 X10. F500.\n"
+
+# Inferred: the rows only say G43 takes H, the tool offset number.
+[[rule]]
+id = "DOOSAN-PUMA-LATHE-02"
+predicate = "claims"
+page = 71
+claims = [
+  { subject = "G43", predicate = "takes_word", object = "H", page = 71 },
+]
+check = { kind = "requires_word", triggers = ["G43"], any_of = ["H"], scope = "modal" }
+severity = "warning"
+why = "Inferred: the row only says G43 takes H, the tool offset number it uses. A G43 block with no H in it and no H in an earlier block has no offset number programmed."
+no_safe_suggestion = "Only the programmer knows which offset number holds the tool length, so no fix can be suggested safely; add the H word."
+clean = "G43 H1 Z5.\n"
+fault = "G43 Z5.\n"
+
+# Inferred: the rows only say G54.1 takes P, the extended work coordinate system
+# number. P selects the set for this command, so the block scope is used.
+[[rule]]
+id = "DOOSAN-PUMA-LATHE-03"
+predicate = "claims"
+page = 72
+claims = [
+  { subject = "G54.1", predicate = "takes_word", object = "P", page = 72 },
+]
+check = { kind = "requires_word", triggers = ["G54.1"], any_of = ["P"] }
+severity = "warning"
+why = "Inferred: the row only says G54.1 takes P, the number of the extended work coordinate system (P1 to P48 or P1 to P300). Without P the control does not know which set is selected."
+no_safe_suggestion = "Only the programmer knows which extended set is meant, so no fix can be suggested safely; add the P word."
+clean = "G54.1 P1\n"
+fault = "G54.1\n"
+
+# Inferred: the rows only say G96 and G97 take S, the speed. S is modal, so the
+# rule asks for an S in this or an earlier block.
+[[rule]]
+id = "DOOSAN-PUMA-LATHE-04"
+predicate = "claims"
+page = 11
+claims = [
+  { subject = "G96", predicate = "takes_word", object = "S", page = 11 },
+  { subject = "G97", predicate = "takes_word", object = "S", page = 11 },
+]
+check = { kind = "requires_word", triggers = ["G96", "G97"], any_of = ["S"], scope = "modal" }
+severity = "warning"
+why = "Inferred: the rows only say G96 and G97 take S, the constant surface speed or the spindle speed in RPM. A block with neither an S in it nor an S in an earlier block has no speed programmed."
+no_safe_suggestion = "Only the programmer knows the speed the tool and the material need, so no fix can be suggested safely; add the S word."
+clean = "G96 S150 M03\n"
+fault = "G96 M03\n"
+
+# The rows say M03, M04 and M05 must include P to select the spindle (P11 main,
+# P12 live tool, P13 sub spindle), but no claim says what the control does without
+# P, so the rule is a warning. P selects the spindle for this command, so the block
+# scope is used.
+[[rule]]
+id = "DOOSAN-PUMA-LATHE-05"
+predicate = "claims"
+page = 11
+claims = [
+  { subject = "M03", predicate = "takes_word", object = "P", page = 11 },
+  { subject = "M04", predicate = "takes_word", object = "P", page = 11 },
+  { subject = "M05", predicate = "takes_word", object = "P", page = 11 },
+]
+check = { kind = "requires_word", triggers = ["M03", "M04", "M05"], any_of = ["P"] }
+severity = "warning"
+why = "Inferred: the rows only say M03, M04 and M05 take P, and their notes say each must include P11 (the main spindle), P12 (the live tool) or P13 (the sub spindle). A spindle command with no P in it does not say which spindle is meant."
+no_safe_suggestion = "Only the programmer knows which spindle the command is for, so no fix can be suggested safely; add the P word."
+clean = "M03 P11 S1000\n"
+fault = "M03 S1000\n"
