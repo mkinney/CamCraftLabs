@@ -2,8 +2,10 @@
 
 Status: **not run yet.** The owner fills this in after trying the nine Labs commands on the
 test server through CamCraft Bot. CamCraftLabs#44 stays open until then. The setup is in
-[discord-test-server.md](discord-test-server.md), "The gateway hand-off route". Write no host
-name, URL, ID or token here.
+[discord-test-server.md](discord-test-server.md), "The gateway hand-off route". This file is the
+checklist: what to send and what each answer should show. The record that goes on
+CamCraftLabs#167 is [results/167-test-server-run.md](results/167-test-server-run.md). Write no
+host name, URL, ID or token in either.
 
 Date: ______ · CamCraftLabs commit: ______ · CamCraft Bot commit: ______
 

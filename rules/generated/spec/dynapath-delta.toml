@@ -1,0 +1,66 @@
+# Spec for the generated rule file rules/generated/dynapath-delta.toml (CamCraftLabs#446).
+# Which facts become rules, the check options and user guidance the facts do not hold,
+# and a clean and a faulty program for each rule (its test).
+
+control = "dynapath-delta"
+title = "Autocon DynaPath Delta 40M/50M/60M (generated from ncfacts)"
+
+[docs]
+"Autocon DynaPath Delta 40M/50M/60M Computer Numerical Controls Customer Manual" = "Autocon-Delta-Customer-Manual"
+
+# The claim says one G code per block but does not say what the control does with
+# two, so the rule is a warning. The modal-group claims (plane select, fixed cycle,
+# absolute/incremental and the others of p.423) are not made into same_group rules:
+# two codes of one group in a block are two G codes in a block, which this rule
+# already refuses.
+[[rule]]
+id = "DYNAPATH-DELTA-01"
+predicate = "claims"
+page = 439
+claims = [
+  { subject = "G code", predicate = "limit", object = "one G code per block", page = 439 },
+]
+check = { kind = "max_per_block", letter = "G", max = 1 }
+severity = "warning"
+why = "The manual allows at most one G code in any block. A block with two G codes (G90 G00, for example) is not a program the manual describes; the claim does not say what the control does with it."
+suggest = [
+  { fix = "Give each G code its own block.", trade_off = "More blocks; the modes are set one after the other." },
+]
+clean = "G90\nG00 X0. Y0.\nG01 Z-1. F100.\n"
+fault = "G90 G00 X0. Y0.\n"
+
+[[rule]]
+id = "DYNAPATH-DELTA-02"
+predicate = "claims"
+page = 439
+claims = [
+  { subject = "M code", predicate = "limit", object = "one M code per block", page = 439 },
+]
+check = { kind = "max_per_block", letter = "M", max = 1 }
+severity = "warning"
+why = "The manual allows at most one M code in any block. A block with two M codes (M03 M08, for example) is not a program the manual describes; the claim does not say what the control does with it."
+suggest = [
+  { fix = "Give each M code its own block.", trade_off = "More blocks; the commands run one after the other." },
+]
+clean = "M03\nM08\n"
+fault = "M03 M08\n"
+
+# Inferred from the rows: G93 takes F, and the note says F is required on every
+# block that runs in inverse time. The claim names G01 and G21 blocks; the tool
+# tracks G01 as the motion mode, and G21 (in-position interpolation) is not one of
+# its motion codes, so only G01 blocks are checked.
+[[rule]]
+id = "DYNAPATH-DELTA-03"
+predicate = "claims"
+page = 437
+claims = [
+  { subject = "G93", predicate = "takes_word", object = "F", page = 437 },
+  { subject = "G01", predicate = "takes_word", object = "F", page = 424 },
+  { subject = "G93", predicate = "in_modal_group", object = "inverse time feedrate", page = 423 },
+]
+check = { kind = "requires_word", triggers = ["G01"], when = "motion", any_of = ["F"], state = "inverse_time" }
+severity = "warning"
+why = "In inverse time feed (G93) the F word is the inverse of the move time, and it holds for one block only: every G01 block that runs in inverse time needs its own F."
+no_safe_suggestion = "Only the programmer knows the move time each block should take, so no fix can be suggested safely; add the F word."
+clean = "G93\nG01 X1. F20.\nG01 Z-1. F30.\n"
+fault = "G93\nG01 X1.\n"
