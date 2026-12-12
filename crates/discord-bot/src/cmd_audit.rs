@@ -5,12 +5,10 @@
 use camcraft_audit::audit_project::audit;
 
 use crate::attach::{Fetch, Located, download};
-use crate::reply::{ADVICE, Reply};
+use crate::reply::{Reply, file_answer};
 
 /// Largest project accepted, in bytes: the limit of the audit tool's own file reader.
 pub const MAX_BYTES: usize = camcraft_audit::files::MAX_BYTES as usize;
-/// Findings shown in one answer; the rest are counted.
-const MAX_SHOWN: usize = 5;
 
 /// The checks that need no download: the file kind.
 pub fn check(at: &Located) -> Result<(), Reply> {
@@ -33,7 +31,7 @@ pub fn run(fetcher: &dyn Fetch, at: &Located) -> Reply {
     };
     let result = audit(&text, &at.name, None);
     drop(text);
-    let mut found = match result {
+    let found = match result {
         Ok(f) => f,
         Err(e) => {
             return Reply::new(format!(
@@ -44,21 +42,13 @@ pub fn run(fetcher: &dyn Fetch, at: &Located) -> Reply {
         }
     };
     let total = found.len();
-    let mut out = if total == 0 {
+    let head = if total == 0 {
         format!(
             "`{}`: no findings from the project checks. That is not a proof that the project is safe.\n",
             at.name
         )
     } else {
-        found.truncate(MAX_SHOWN);
-        let mut s = format!("`{}`: {total} finding(s), most serious first.\n", at.name);
-        s.push_str(&findings::render_markdown(&found));
-        if total > MAX_SHOWN {
-            s.push_str(&format!("... and {} more.\n", total - MAX_SHOWN));
-        }
-        s
+        format!("`{}`: {total} finding(s), most serious first.\n", at.name)
     };
-    out.push_str("The file was checked in memory and was not kept.\n");
-    out.push_str(ADVICE);
-    Reply::new(out)
+    Reply::new(file_answer(&head, &found))
 }

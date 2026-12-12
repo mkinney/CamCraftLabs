@@ -12,12 +12,10 @@ use serde_json::Value;
 
 use crate::Route;
 use crate::attach::{Fetch, download, locate, locate_local};
-use crate::reply::{ADVICE, Reply, opt_bool, opt_str};
+use crate::reply::{Reply, file_answer, opt_bool, opt_str};
 
 /// Largest attachment accepted, in bytes (posted programs are text; this is generous).
 pub const MAX_BYTES: usize = 200_000;
-/// Findings shown in one answer; the rest are counted.
-const MAX_SHOWN: usize = 5;
 /// The generated rule sets of `rules/generated/`, by control id.
 #[derive(Default)]
 pub struct Rules(pub BTreeMap<String, RuleSet>);
@@ -113,25 +111,17 @@ pub fn run(
         .collect();
     shared.sort_by_key(|f| f.severity);
     let total = shared.len();
-    let mut out = if total == 0 {
+    let head = if total == 0 {
         format!(
             "`{name}` on **{}**: no findings from {} rules. That is not a proof that the program is safe.\n",
             set.title,
             set.rules.len()
         )
     } else {
-        shared.truncate(MAX_SHOWN);
-        let mut s = format!(
+        format!(
             "`{name}` on **{}**: {total} finding(s), most serious first.\n",
             set.title
-        );
-        s.push_str(&findings::render_markdown(&shared));
-        if total > MAX_SHOWN {
-            s.push_str(&format!("... and {} more.\n", total - MAX_SHOWN));
-        }
-        s
+        )
     };
-    out.push_str("The file was checked in memory and was not kept.\n");
-    out.push_str(ADVICE);
-    Reply::new(out).visible(public)
+    Reply::new(file_answer(&head, &shared)).visible(public)
 }
