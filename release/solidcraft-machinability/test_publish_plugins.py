@@ -4,6 +4,8 @@ mkinney/solidcraft-moldability, whose repository the owner created empty. Origin
 """
 
 import os
+import re
+import shutil
 import sys
 import tempfile
 import unittest
@@ -12,8 +14,31 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import plugins  # noqa: E402
 import publish  # noqa: E402
 from test_publish import COMMIT, Base, FakeShell, git  # noqa: E402
+from test_readme import png  # noqa: E402
 
 MOLD_REPO = "mkinney/solidcraft-moldability"
+
+
+def template_of(name):
+    return os.path.join(publish.ROOT, plugins.PLUGINS[name][0], "repo")
+
+
+def shipped(name):
+    """The files of the plugin's reviewed template."""
+    return publish.repo_files_of(template_of(name))
+
+
+def pictures(files):
+    return {n for n in files if n.startswith("docs/images/")}
+
+
+def picture_problems(text, have):
+    """What is wrong between the pictures `text` shows and the shipped ones."""
+    shown = re.findall(r"!\[([^\]]*)\]\((docs/images/[^)\s]+)\)", text)
+    names = {rel for _, rel in shown}
+    return ([f"not shown: {rel}" for rel in sorted(have - names)]
+            + [f"not shipped: {rel}" for rel in sorted(names - have)]
+            + [f"no alt text: {rel}" for alt, rel in shown if not alt.strip()])
 
 
 class EmptyRemoteShell(FakeShell):
@@ -58,7 +83,7 @@ class PluginChoiceTest(Base):
         # Built from the moldability release folder, packaged for its repository.
         self.assertTrue(sh.has("sh", "release/solidcraft-moldability/build-package.sh"))
         self.assertTrue(sh.has("package", "--repo", MOLD_REPO))
-        self.assertEqual(self.repo_files, publish.CORE)  # moldability ships no extras
+        self.assertEqual(self.repo_files, shipped("moldability") | {"LICENSE"})
         self.assertIn(f'commit = "{COMMIT}"', self.repo_seen["source.toml"])
         self.assertIn("## [0.1.0] - 2026-12-11", self.repo_seen["CHANGELOG.md"])
         self.assertIn("# Moldability for SolidCraft", self.repo_seen["README.md"])
@@ -98,17 +123,71 @@ class RefreshEmptyTest(unittest.TestCase):
             template = os.path.join(publish.ROOT, "release/solidcraft-moldability/repo")
             dropped = publish.refresh(repo, template, os.path.join(publish.ROOT, "LICENSE"))
             self.assertEqual(dropped, [])
-            self.assertEqual(publish.repo_files_of(repo), publish.CORE)
+            self.assertEqual(publish.repo_files_of(repo), shipped("moldability") | {"LICENSE"})
             publish.only_allowed(repo)
 
-    def test_the_moldability_template_ships_no_machinability_extras(self):
-        # CamCraftLabs#222: the screenshots and the issue forms are the
-        # machinability template's; moldability is not asked for another
-        # plugin's files, and its repository holds only the core.
-        template = os.path.join(publish.ROOT, "release/solidcraft-moldability/repo")
-        shipped = {os.path.relpath(os.path.join(top, n), template).replace(os.sep, "/")
-                   for top, _, files in os.walk(template) for n in files}
-        self.assertFalse(shipped & publish.EXTRA)
+
+class PicturesTest(unittest.TestCase):
+    """The README screenshots of both plugins (CamCraftLabs#222, CamCraftLabs#431)."""
+
+    def test_a_template_ships_only_the_core_and_its_own_extras(self):
+        for name in plugins.PLUGINS:
+            extras = shipped(name) - publish.CORE
+            self.assertLessEqual(extras, publish.EXTRAS[name], name)
+
+    def test_the_readme_shows_every_shipped_picture_with_alt_text_and_no_other(self):
+        for name in plugins.PLUGINS:
+            with open(os.path.join(template_of(name), "README.md"), encoding="utf-8") as f:
+                self.assertEqual(picture_problems(f.read(), pictures(shipped(name))), [], name)
+
+    def test_the_moldability_pictures_ship_all_or_none(self):
+        have = pictures(shipped("moldability"))
+        self.assertIn(have, (set(), pictures(publish.EXTRAS["moldability"])))
+
+    def test_each_picture_is_a_png_no_wider_than_the_machinability_set(self):
+        for name in plugins.PLUGINS:
+            for rel in sorted(pictures(shipped(name))):
+                with open(os.path.join(template_of(name), rel), "rb") as f:
+                    head = f.read(24)
+                self.assertEqual(head[:8], b"\x89PNG\r\n\x1a\n", rel)
+                self.assertLessEqual(int.from_bytes(head[16:20], "big"), 1600, f"{name}: {rel}")
+
+    def test_the_readme_text_of_the_guide_shows_the_whole_moldability_set(self):
+        # The text to paste when the pictures arrive passes the README test above.
+        with open(os.path.join(publish.ROOT, plugins.GUIDES["moldability"]), encoding="utf-8") as f:
+            guide = f.read()
+        self.assertEqual(picture_problems(guide, pictures(publish.EXTRAS["moldability"])), [])
+
+    def test_a_missing_extra_or_unlabelled_picture_is_a_problem(self):
+        a, b = "docs/images/a.png", "docs/images/b.png"
+        self.assertEqual(picture_problems(f"![A]({a})", {a}), [])
+        self.assertEqual(picture_problems("", {a}), [f"not shown: {a}"])
+        self.assertEqual(picture_problems(f"![A]({a}) ![B]({b})", {a}), [f"not shipped: {b}"])
+        self.assertEqual(picture_problems(f"![ ]({a})", {a}), [f"no alt text: {a}"])
+
+    def test_a_publish_carries_the_moldability_pictures(self):
+        with tempfile.TemporaryDirectory() as t:
+            template, repo = os.path.join(t, "template"), os.path.join(t, "repo")
+            shutil.copytree(template_of("moldability"), template)
+            os.makedirs(os.path.join(template, "docs/images"), exist_ok=True)
+            for rel in publish.EXTRAS["moldability"]:
+                with open(os.path.join(template, rel), "wb") as f:
+                    f.write(png())
+            # The README text that the guide gives for the pictures: each shipped one is shown.
+            with open(os.path.join(publish.ROOT, plugins.GUIDES["moldability"]), encoding="utf-8") as f:
+                blocks = re.findall(r"(?ms)^```markdown\n(.*?)^```$", f.read())
+            with open(os.path.join(template, "README.md"), "a", encoding="utf-8") as f:
+                f.write("\n" + "\n".join(blocks))
+            os.makedirs(repo)
+            git(repo, "init", "--quiet", "-b", "main")
+            publish.refresh(repo, template, os.path.join(publish.ROOT, "LICENSE"))
+            self.assertEqual(publish.repo_files_of(repo), publish.CORE | publish.EXTRAS["moldability"])
+            publish.only_allowed(repo)
+            # The picture checks of CamCraftLabs#319 hold for this plugin's pictures too.
+            with open(os.path.join(repo, "docs/images/06-draft-marked-on-model.png"), "wb") as f:
+                f.write(b"\x89PNG\r\n\x1a\n")
+            with self.assertRaisesRegex(SystemExit, "06-draft-marked-on-model.png is not a whole PNG"):
+                publish.only_allowed(repo)
 
 
 if __name__ == "__main__":

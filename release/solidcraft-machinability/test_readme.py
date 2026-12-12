@@ -168,7 +168,7 @@ class ReadmeText(unittest.TestCase):
             self.assertIn(picture, read, f"the template ships {picture}, the README does not show it")
         for name in pictures + forms:
             self.assertIn(name, repo_files.ALLOWED, name)
-        for name in sorted(n for n in repo_files.ALLOWED if n.startswith(("docs/images/", ".github/ISSUE_TEMPLATE/"))):
+        for name in sorted(repo_files.EXTRAS["machinability"]):
             self.assertIn(name, shipped, f"{name} is allowed but the template does not ship it")
 
     def test_the_readme_passes_the_public_files_check(self):

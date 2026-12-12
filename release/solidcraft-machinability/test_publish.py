@@ -256,7 +256,8 @@ class PublishTest(Base):
         self.go(sh, tag="v1.0.1")
         import repo_files  # the install screenshots (CamCraftLabs#319) go public too
 
-        self.assertEqual(self.repo_files, publish.ALLOWED | repo_files.images_of(os.path.join(publish.HERE, "repo")))
+        images = repo_files.images_of(os.path.join(publish.HERE, "repo"))
+        self.assertEqual(self.repo_files, publish.CORE | publish.EXTRAS["machinability"] | images)
         self.assertIn("not allowed there: ci/install-solidcraft-cli.sh", "\n".join(self.report))
         self.assertTrue(sh.has("git", "commit"))
 
@@ -378,7 +379,7 @@ class PublishTest(Base):
         import repo_files  # the install screenshots (CamCraftLabs#319) go public too
 
         images = repo_files.images_of(os.path.join(publish.HERE, "repo"))
-        self.assertEqual(template | {"LICENSE"}, publish.ALLOWED | images)
+        self.assertEqual(template | {"LICENSE"}, publish.CORE | publish.EXTRAS["machinability"] | images)
 
 
 if __name__ == "__main__":

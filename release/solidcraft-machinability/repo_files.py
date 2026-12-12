@@ -23,25 +23,36 @@ CORE = {
     "ci/install-tools.sh",
     "source.toml",
 }
-# CamCraftLabs#222: the machinability repository also holds the README's
-# screenshots and its issue forms; the plugin repository's PR #1 added them
-# there directly, and the reviewed copies ship in this repository's template,
-# which publish.py copies on every release. Only a plugin's own template ships
-# its extras: moldability (CamCraftLabs#371) has neither yet and is not asked
-# for these.
-EXTRA = {
-    ".github/ISSUE_TEMPLATE/bug.yml",
-    ".github/ISSUE_TEMPLATE/config.yml",
-    ".github/ISSUE_TEMPLATE/idea.yml",
-    "docs/images/02-install-from-github.png",
-    "docs/images/03-permission-screen.png",
-    "docs/images/05-rated-score-and-findings.png",
-    "docs/images/06-findings-marked-on-model.png",
-    "docs/images/07-apply-fix-result.png",
-    "docs/images/08-clean-part-no-problems.png",
+# What each plugin's own template ships besides the core, by plugin id; no
+# repository is asked for them. CamCraftLabs#222: the machinability README's
+# screenshots and the issue forms. CamCraftLabs#431: the moldability README's
+# screenshots, all or none (the template tests), taken as
+# docs/moldability-plugin.md says.
+EXTRAS = {
+    "machinability": {
+        ".github/ISSUE_TEMPLATE/bug.yml",
+        ".github/ISSUE_TEMPLATE/config.yml",
+        ".github/ISSUE_TEMPLATE/idea.yml",
+        "docs/images/02-install-from-github.png",
+        "docs/images/03-permission-screen.png",
+        "docs/images/05-rated-score-and-findings.png",
+        "docs/images/06-findings-marked-on-model.png",
+        "docs/images/07-apply-fix-result.png",
+        "docs/images/08-clean-part-no-problems.png",
+    },
+    "moldability": {
+        "docs/images/02-install-from-github.png",
+        "docs/images/03-permission-screen.png",
+        "docs/images/05-checked-count-and-findings.png",
+        "docs/images/06-draft-marked-on-model.png",
+        "docs/images/07-undercut-marked-on-model.png",
+        "docs/images/08-thin-wall-marked-on-model.png",
+        "docs/images/09-clean-part-no-problems.png",
+    },
 }
-# What a plugin repository may hold: the core plus its template's extras.
-ALLOWED = CORE | EXTRA
+# What a plugin repository may hold: the core plus the templates' extras. A
+# repository gets only its own template's files: refresh() removes the rest.
+ALLOWED = CORE.union(*EXTRAS.values())
 # Kept from the repository on each release: its history. Everything else is
 # replaced by the reviewed copy, so a file the template drops or renames goes.
 KEPT = {"CHANGELOG.md", "source.toml"}
@@ -153,7 +164,7 @@ def check_image(repo, rel):
         data = f.read()
     if not data.startswith(PNG_SIGNATURE):
         raise SystemExit(f"{rel} is not a PNG file")
-    if rel not in EXTRA and len(data) > IMAGE_MAX_BYTES:  # EXTRA names its reviewed pictures one by one
+    if rel not in ALLOWED and len(data) > IMAGE_MAX_BYTES:  # EXTRAS names its reviewed pictures one by one
         raise SystemExit(f"{rel} is {len(data)} bytes; a screenshot must be at most {IMAGE_MAX_BYTES} "
                          "(crop it or save it with fewer colours)")
     check_chunks(rel, data)
@@ -273,7 +284,7 @@ def only_allowed(repo):
     if extra or missing:
         raise SystemExit(f"the plugin repository must hold the core files and only its "
                          f"template's files: extra {extra}, missing {missing}")
-    images |= {rel for rel in found & EXTRA if rel.endswith(".png")}
+    images |= {rel for rel in found & ALLOWED if rel.endswith(".png")}
     for rel in sorted(images):
         check_image(repo, rel)
     for rel in sorted(found - images):
