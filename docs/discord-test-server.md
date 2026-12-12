@@ -55,7 +55,8 @@ flag (the `answer` mode answers commands only), so the options are typed; the an
 valid values when one is wrong.
 
 The record of the run on the test server goes to CamCraftLabs#167 in the form of step 7 below,
-with the commit shas of both bots, and no host name, URL, ID or token in it.
+with the commit shas of both bots, and no host name, URL, ID or token in it. The `preflight`
+line and the "other host" refusal of that form are of the HTTP route only: leave them out.
 
 ## The HTTP route: the interactions endpoint (a later public launch)
 
@@ -142,11 +143,18 @@ The rehearsal does not replace the run below: Discord takes no part in it.
    $TMPDIR before and after: same / differs
    ```
 
-## What a good run shows (both routes)
+## What a good run shows
 
-- A signed ping is accepted and an unsigned POST is refused (401).
+On both routes:
+
 - Each command answers only to its caller (ephemeral) unless `post_to_channel` is set.
-- A file from another host, a file that is too big and a file of the wrong kind each get a clear
-  refusal and no download.
+- A file that is too big and a file of the wrong kind each get a clear refusal.
 - After the answers the host holds no copy of an attachment, and `docker ps -a` shows no
   container named `labs-bot-step-...`.
+
+On the HTTP route only (the gateway route has no listener, no signature check and no download
+of its own in `discord-bot answer`):
+
+- A signed ping is accepted and an unsigned POST is refused (401).
+- A file from another host gets a clear refusal, and none of the three refused files (other
+  host, too big, wrong kind) is downloaded.

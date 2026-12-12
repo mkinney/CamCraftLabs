@@ -57,6 +57,21 @@ pub struct Settings {
     /// the standard machined finish, Ra 3.2 (`finish::STANDARD_UM`).
     #[serde(default = "default_finish")]
     pub finish_ra: f64,
+    /// The draft angles, in degrees per side, of the stock tapered end mills (MACH-DRAFT,
+    /// CamCraftLabs#426): a drafted wall at one of them is cut by that tool from the top.
+    #[serde(default = "default_draft_angles")]
+    pub draft_angles: Vec<f64>,
+    /// How far, in degrees, a draft may be from a stock angle and still be cut by that tool.
+    #[serde(default = "default_draft_tolerance")]
+    pub draft_tolerance: f64,
+}
+
+fn default_draft_angles() -> Vec<f64> {
+    crate::drafts::STOCK_ANGLES.to_vec()
+}
+
+fn default_draft_tolerance() -> f64 {
+    crate::drafts::TOLERANCE_DEG
 }
 
 fn default_finish() -> f64 {
@@ -180,6 +195,8 @@ impl Default for Settings {
             workholding_height: None,
             tool_length: None,
             finish_ra: default_finish(),
+            draft_angles: default_draft_angles(),
+            draft_tolerance: default_draft_tolerance(),
         }
     }
 }
