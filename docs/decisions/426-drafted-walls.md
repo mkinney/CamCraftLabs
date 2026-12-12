@@ -4,6 +4,8 @@
 - A new rule **MACH-DRAFT** (note, our own rule): a plane face tilted from a tool direction of the
   settings by more than 0.5 degree (`angles::ALIGN_DEG`, as before) and at most 15 degrees
   (`drafts::MAX_DEG`), about one axis only, leaning towards that tool direction, is a drafted wall.
+  Its draft angle is measured from that tool direction, not from the nearest axis: a wall also
+  turned up to 0.5 degree in plan (not yet a compound tilt) is matched on its draft alone.
   At the angle per side of a stock tapered end mill it is MACH-DRAFT: "Drafted walls: 3.0 deg,
   4 sides, 12 faces: a tapered end mill of 3 deg per side from the top", with a new sketch of a
   tapered mill along a drafted wall (`data/machinability/pictures/MACH-DRAFT.svg`, drawn from

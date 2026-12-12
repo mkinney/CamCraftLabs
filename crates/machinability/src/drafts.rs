@@ -25,11 +25,13 @@ pub const MAX_DEG: f64 = 15.0;
 pub const SAME_DEG: f64 = 0.05;
 
 /// The draft of a plane face with unit normal `n`: its angle in degrees from the tool direction
-/// it faces, and that direction, when it is one of `directions`. None for a face square to an
-/// axis, a compound tilt, a tilt past [`MAX_DEG`], or a wall that faces no allowed direction.
+/// it faces, and that direction, when it is one of `directions`. The angle is measured from that
+/// tool axis, not from the nearest axis (`Tilt::deg`): a wall also turned a little in plan, less
+/// than a compound tilt, has a larger tilt than its draft, and the taper must match the draft.
+/// None for a face square to an axis, a compound tilt, a draft past [`MAX_DEG`], or a wall that
+/// faces no allowed direction.
 pub fn draft_of(n: V, directions: &[V]) -> Option<(f64, V)> {
-    let t = tilt(n)?;
-    if t.compound || t.deg > MAX_DEG {
+    if tilt(n)?.compound {
         return None;
     }
     // The axis the normal is nearest (the wall's side) and the one it leans towards (the tool).
@@ -39,10 +41,9 @@ pub fn draft_of(n: V, directions: &[V]) -> Option<(f64, V)> {
         .max_by(|a, b| n[*a].abs().total_cmp(&n[*b].abs()))?;
     let mut d = [0.0; 3];
     d[l] = n[l].signum();
-    directions
-        .iter()
-        .any(|x| dot(*x, d) > 1.0 - 1e-9)
-        .then_some((t.deg, d))
+    let deg = dot(n, d).clamp(-1.0, 1.0).asin().to_degrees();
+    let allowed = directions.iter().any(|x| dot(*x, d) > 1.0 - 1e-9);
+    (allowed && deg <= MAX_DEG).then_some((deg, d))
 }
 
 /// The stock angle that a draft of `deg` degrees matches within `tol`, if any.

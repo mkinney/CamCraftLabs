@@ -42,6 +42,32 @@ fn what_is_not_a_draft() {
     assert_eq!(draft_of(turned, &top_only()), None);
 }
 
+/// A wall drafted towards +Z and turned a little in plan (under the compound limit): its draft is
+/// the angle from the tool axis, so 0.9 degrees turned by 0.45 is 0.9, not the 1.006 degrees from
+/// +X, and a stock tool is recommended only when it matches that angle.
+#[test]
+fn every_stock_tool_matches_the_draft_from_the_tool_axis() {
+    let rules = crate::rules::rules().expect("rules");
+    let s = Settings::default();
+    for (draft, turn, rule) in [
+        (0.9_f64, 0.45_f64, "MACH-ODD-ANGLE"),
+        (0.9, -0.45, "MACH-ODD-ANGLE"),
+        (1.0, 0.45, "MACH-DRAFT"),
+        (3.0, 0.45, "MACH-DRAFT"),
+    ] {
+        let (d, t) = (draft.to_radians(), turn.to_radians());
+        let n = [d.cos() * t.cos(), d.cos() * t.sin(), d.sin()];
+        let (deg, toward) = draft_of(n, &top_only()).expect("draft");
+        assert!((deg - draft).abs() < 1e-9, "{draft} turned {turn}: {deg}");
+        let g = group(&[face(1, n, deg, toward)], &s).remove(0);
+        if let Some(a) = g.stock {
+            assert!((a - draft).abs() <= s.draft_tolerance, "{a} for {draft}");
+        }
+        let h = finding(&rules, g, &s);
+        assert_eq!(h.finding.rule_id, rule, "{draft} turned {turn}");
+    }
+}
+
 #[test]
 fn a_stock_angle_matches_within_the_tolerance() {
     assert_eq!(stock_angle(3.0, &STOCK_ANGLES, TOLERANCE_DEG), Some(3.0));
