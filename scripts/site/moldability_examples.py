@@ -101,7 +101,7 @@ def case_page(page: str, name: str, shows: str, part: str, args: list[str], comm
 
 def index_page(rows: list[dict], commit: str) -> str:
     body = [
-        '<p><a href="../">moldability page</a> (check your own STEP or STL file in the browser)</p>',
+        '<p><a href="../">moldability page</a> (check your own STEP or STL file or SolidCraft design in the browser)</p>',
         f"<p>The {len(rows)} test cases of the mold checks, each made to show one kind of problem, for injection "
         "molding and for gravity casting. Each page has the part with the findings marked, and every "
         "finding with a close-up, a sketch, its reason, its sources and the fixes.</p>",

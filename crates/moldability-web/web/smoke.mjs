@@ -1,23 +1,26 @@
 // Headless-browser smoke test of the built moldability page (CamCraftLabs#428). Opens the page in
 // Google Chrome or Chromium (headless, WebGL in software), runs the example parts and checks: the
 // findings of data/mold/expected.json, the 3D view drew the part without a WebGL error, each card
-// has its pictures, choosing a finding marks its faces, a dropped STEP, STL and design, the casting
-// process, a part from a link (CamCraftLabs#429, needs the network), and a clean console (no errors,
-// no CSP violations). Also run on the site's deployed form,
-// with versioned links. The browser part and the drop are the machinability page's test files.
-// With --path <folder/> the build folder is the whole Labs site and the page is in that folder of it:
-// the shared top bar (CamCraftLabs#427) must load from the site root and its button switch the theme.
-// No npm packages: Node 22+.
-// Usage: node crates/moldability-web/web/smoke.mjs <build-dir> [--path <folder/>] [--chrome <path>]
+// has its pictures, choosing a finding marks its faces, a dropped STEP and STL, SolidCraft designs
+// (CamCraftLabs#430, smoke-designs.mjs), the casting process, a part from a link (CamCraftLabs#429,
+// needs the network), and a clean console (no errors, no CSP violations). Also run on the site's
+// deployed form, with versioned links. The browser part and the drop are the machinability page's
+// test files.
+// <site-dir> is the Labs site, or only its two folders that this page needs: moldability/ (the page)
+// and machinability/design-reader/ (build.sh says how to make them). On the whole site the shared top
+// bar (CamCraftLabs#427) must load from the site root and its button switch the theme; --no-bar is
+// for the two folders alone. No npm packages: Node 22+.
+// Usage: node crates/moldability-web/web/smoke.mjs <site-dir> [--path <folder/>] [--no-bar] [--chrome <path>]
 
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { close, connect, findChrome, launch, sleep } from "../../machinability-web/web/chrome.mjs";
 import { DROP_IN_PAGE, LEAVE_IN_PAGE } from "../../machinability-web/web/smoke-drop.mjs";
 import { MOLD_PART, checkLink } from "../../machinability-web/web/smoke-link.mjs";
 import { startServer } from "../../nclint-web/web/smoke-server.mjs";
+import { checkDesigns } from "./smoke-designs.mjs";
 
 const DATA = resolve(dirname(fileURLToPath(import.meta.url)), "../../../data/mold");
 
@@ -56,15 +59,18 @@ async function main() {
   const at = argv.indexOf("--chrome");
   const given = at >= 0 ? argv.splice(at, 2)[1] : (process.env.CHROME_PATH ?? null);
   const pathAt = argv.indexOf("--path");
-  const path = pathAt >= 0 ? argv.splice(pathAt, 2)[1] : "";
-  assert.ok(argv[0], "usage: node smoke.mjs <build-dir> [--path <folder/>] [--chrome <path>]");
+  const path = pathAt >= 0 ? argv.splice(pathAt, 2)[1] : "moldability/";
+  const barAt = argv.indexOf("--no-bar");
+  const withBar = barAt < 0 || !argv.splice(barAt, 1);
+  assert.ok(argv[0], "usage: node smoke.mjs <site-dir> [--path <folder/>] [--no-bar] [--chrome <path>]");
+  const { PLUGIN_TIP: tip } = await import(pathToFileURL(join(resolve(argv[0]), path, "design-file.js")).href);
   const expected = JSON.parse(await readFile(join(DATA, "expected.json"), "utf8")).parts;
   const { server, url: root } = await startServer(resolve(argv[0]));
   const url = new URL(path, root).href;
   let browser = null;
   let ws = null;
   const errors = [];
-  const watchdog = setTimeout(() => (console.error("smoke test timed out"), process.exit(1)), 240_000);
+  const watchdog = setTimeout(() => (console.error("smoke test timed out"), process.exit(1)), 480_000);
   try {
     browser = await launch(findChrome(given));
     const conn = await connect(browser);
@@ -81,18 +87,18 @@ async function main() {
       const r = await api.send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true }).catch(() => null);
       return r?.result?.value ?? null;
     };
-    const until = async (test, what) => {
+    const until = async (test, what, ms = 60_000) => {
       let s = "";
-      for (const deadline = Date.now() + 60_000; Date.now() < deadline; await sleep(100)) {
+      for (const deadline = Date.now() + ms; Date.now() < deadline; await sleep(100)) {
         s = (await evaluate(`document.getElementById("status")?.textContent ?? ""`)) ?? "";
         if (test(s)) return s;
       }
-      throw new Error(`${what}: no result in 60 s (status: ${s})`);
+      throw new Error(`${what}: no result in ${ms / 1000} s (status: ${s})`);
     };
-    const done = (name) => until((s) => (s.startsWith(`${name}: `) && s.includes("(checked in")) || s.startsWith("Cannot"), name);
+    const done = (name, ms) => until((s) => (s.startsWith(`${name}: `) && s.includes("(checked in")) || s.startsWith("Cannot"), name, ms);
     // The part is shown with the findings of expected.json, drawn, each card with its pictures.
-    const expectPart = async (name, rules) => {
-      await done(name);
+    const expectPart = async (name, rules, ms) => {
+      await done(name, ms);
       const r = await evaluate(SHOWN);
       assert.deepEqual(r.rules, rules, `${name}: ${JSON.stringify(r)}`);
       assert.ok(r.shown && r.triangles > 0 && r.pictures && r.sources, `${name}: ${JSON.stringify(r)}`);
@@ -108,10 +114,10 @@ async function main() {
 
     await api.send("Page.navigate", { url });
     const ready = await until((s) => s.startsWith("Ready") || s.startsWith("The checker did not load"), "loading");
-    assert.equal(ready, "Ready. Drop a STEP or STL file, or choose one.", "the checker loads and WebGL is on");
+    assert.equal(ready, "Ready. Drop a STEP or STL file or a SolidCraft design, or choose one.", "the checker loads and WebGL is on");
 
     // The shared top bar: styled, this page marked, and its button presses the page's own buttons.
-    if (path) {
+    if (withBar) {
       const bar = await evaluate(`(() => {
         const b = document.getElementById("labs-theme");
         const theme = () => document.documentElement.dataset.themeEffective;
@@ -177,17 +183,17 @@ async function main() {
     await drop("rib.step", await readFile(join(DATA, "parts/rib.step")));
     await expectPart("rib.step", expected.rib.rules);
 
-    // A design gets the pointer to the plugin, another file a message; each clears the last result.
-    for (const [name, says] of [["part.sc", /^For a SolidCraft design \(part\.sc\), use the Moldability plugin/], ["notes.txt", /^notes\.txt is not a STEP or STL file\./]]) {
-      await drop(name, "x");
-      const r = await evaluate(SHOWN);
-      assert.match(r.status, says);
-      assert.deepEqual([r.cards, r.shown], [0, false], `${name} clears the last result`);
-    }
+    const designs = await checkDesigns({ evaluate, drop, until, expectPart, shown: () => evaluate(SHOWN), expected, tip });
+
+    // A file that the page does not take gets a message, and clears the last result.
+    await drop("notes.txt", "x");
+    const other = await evaluate(SHOWN);
+    assert.match(other.status, /^notes\.txt is not a STEP or STL file or a SolidCraft design\./);
+    assert.deepEqual([other.cards, other.shown], [0, false], "notes.txt clears the last result");
     assert.deepEqual(await evaluate(LEAVE_IN_PAGE), { overChild: true, afterLeave: false }, "the page highlight while a file is dragged");
 
     // A part from a link (CamCraftLabs#429): rib.step of this repository from raw GitHub, by ?url= and
-    // by the box, and a site that refuses. Last but one, as it loads the page anew.
+    // by the box, its design, and a site that refuses. Last, as it loads the page anew.
     const entries = (rules) => Object.entries(rules).sort(([a], [b]) => a.localeCompare(b));
     const linkShown = async () => {
       const r = await evaluate(`(() => {
@@ -198,11 +204,12 @@ async function main() {
     };
     const linked = await checkLink({
       api, evaluate, until, shown: linkShown, errors, url, want: entries(expected.rib.rules), part: MOLD_PART,
-      done: (s) => s.startsWith("rib.step: ") && s.includes("(checked in"),
+      done: (s, name) => s.startsWith(`${name}: `) && s.includes("(checked in"), tip,
     });
 
     assert.equal(errors.length, 0, `the console must stay clean:\n  ${errors.join("\n  ")}`);
     console.log(`browser: headless; ${first.status} view: ${first.triangles} triangles, ${marked} face(s) marked by the first finding`);
+    console.log(designs);
     console.log(linked);
     console.log("smoke test passed");
   } finally {

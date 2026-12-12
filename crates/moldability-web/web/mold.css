@@ -1,6 +1,6 @@
 /* What the moldability page adds to the machinability page's style.css (CamCraftLabs#428): its
    colours and layout are that file's, light and dark. */
-body.dragging::after { content: "Drop the STEP or STL file anywhere to check it"; }
+body.dragging::after { content: "Drop the STEP or STL file or the SolidCraft design anywhere to check it"; }
 .install { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem 1rem; margin-top: 1.5rem; }
 .install h2 { margin: 0.25rem 0; }
 .install code { overflow-wrap: anywhere; }

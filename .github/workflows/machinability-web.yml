@@ -94,8 +94,8 @@ jobs:
       - run: cargo test -p machinability-web
       - name: Test the page text, its ids, the files it takes, the clean result and the machining intent of a design (CamCraftLabs#330, #349, #337, #396)
         run: node --test crates/machinability-web/web/files.test.mjs crates/machinability-web/web/intro.test.mjs crates/machinability-web/web/page-ids.test.mjs crates/machinability-web/web/clean.test.mjs crates/machinability-web/web/intent.test.mjs
-      - name: Test the scripts of the design reader (worker, time limits, the engine's parts; CamCraftLabs#430)
-        run: node --test crates/machinability-sc/web/design.test.mjs
+      - name: Test the scripts of the design reader (worker, time limits, the engine's parts, the first load; CamCraftLabs#430)
+        run: node --test crates/machinability-sc/web/design.test.mjs crates/machinability-web/web/design-step.test.mjs
       - name: Test a part from a link (which links, size and type checks, refusals; the linked smoke-test parts are the repository's; CamCraftLabs#429)
         run: node --test crates/machinability-web/web/link.test.mjs crates/machinability-web/web/smoke-link.test.mjs
       - name: Test the settings a run reads from the page's controls (CamCraftLabs#97)
