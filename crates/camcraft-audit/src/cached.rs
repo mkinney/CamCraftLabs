@@ -8,8 +8,18 @@
 
 use serde_json::Value;
 
-/// The centre of an arc in XY and whether it runs counter-clockwise.
+/// The centre of an arc in its plane and whether it runs counter-clockwise.
 pub(crate) type Arc = Option<([f64; 2], bool)>;
+
+/// The plane an arc turns in. The centre of the cached arc is stored in word
+/// order: (X, Y), (X, Z) or (Y, Z). Counter-clockwise is G3, seen from the
+/// positive end of the plane's normal (RS-274).
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Plane {
+    Xy,
+    Xz,
+    Yz,
+}
 
 /// One cached move, in the setup's own frame (the frame of its stock and
 /// fixtures), mm.
@@ -19,7 +29,28 @@ pub(crate) struct Move {
     pub from: [f64; 3],
     pub to: [f64; 3],
     pub feed: Option<f64>,
+    /// With the centre as stored. `points` and `Opened` read it as an XY
+    /// arc, so they are for a `Path::plain` path only.
     pub arc: Arc,
+    plane: Plane,
+}
+
+impl Move {
+    /// The length of the move, mm, with an arc measured in its own plane.
+    pub(crate) fn length(&self) -> f64 {
+        // Turned so that the plane is XY and its normal is +Z: XZ is the
+        // right-handed pair (Z, X) with +Y, YZ the pair (Y, Z) with +X.
+        let turned = |p: [f64; 3]| match self.plane {
+            Plane::Xy => p,
+            Plane::Xz => [p[2], p[0], p[1]],
+            Plane::Yz => [p[1], p[2], p[0]],
+        };
+        let arc = self.arc.map(|(c, ccw)| match self.plane {
+            Plane::Xz => ([c[1], c[0]], ccw),
+            Plane::Xy | Plane::Yz => (c, ccw),
+        });
+        length(turned(self.from), turned(self.to), arc)
+    }
 }
 
 /// The cached path of one operation.
@@ -46,12 +77,17 @@ pub(crate) fn path(entity: &Value) -> Option<Path> {
     let mut moves = Vec::new();
     for m in cache["moves"].as_array()? {
         let kind = m["kind"].as_str()?;
+        let mut plane = Plane::Xy;
         let arc = match m["arc"].as_object() {
             None => None,
             Some(a) => {
-                if a.get("plane").is_some() {
-                    plain = false;
-                }
+                plane = match a.get("plane").map(Value::as_str) {
+                    None | Some(Some("xy")) => Plane::Xy,
+                    Some(Some("xz")) => Plane::Xz,
+                    Some(Some("yz")) => Plane::Yz,
+                    Some(_) => return None,
+                };
+                plain &= plane == Plane::Xy;
                 let c = a.get("center")?;
                 Some(([c[0].as_f64()?, c[1].as_f64()?], a.get("ccw")?.as_bool()?))
             }
@@ -68,6 +104,7 @@ pub(crate) fn path(entity: &Value) -> Option<Path> {
             to: point(&m["to"])?,
             feed: m["feed"].as_f64(),
             arc,
+            plane,
         });
     }
     let dwell = cache["cycles"].as_array().map_or(0.0, |c| {
@@ -213,6 +250,38 @@ mod tests {
         assert!(pts.iter().all(|p| (p[0].hypot(p[1]) - 5.0).abs() < 1e-9));
         assert!(pts.iter().any(|p| p[1] > 4.9), "the upper half, CCW");
         assert_eq!(pts.last(), Some(&b));
+    }
+
+    #[test]
+    fn an_upright_arc_is_measured_in_its_own_plane() {
+        use std::f64::consts::FRAC_PI_2;
+        let len = |from: [f64; 3], to: [f64; 3], center: [f64; 2], ccw: bool, plane: &str| {
+            let m = json!({ "kind": "feed", "from": from, "to": to,
+                "arc": { "center": center, "ccw": ccw, "plane": plane } });
+            let p = path(&json!({ "operation": { "cache": { "moves": [m] } } }))?;
+            assert_eq!(p.plain, plane == "xy");
+            Some(p.moves[0].length())
+        };
+        let near = |l: Option<f64>, want: f64| {
+            let l = l.unwrap();
+            assert!((l - want).abs() < 1e-9, "{l} for {want}");
+        };
+        // RS-274: about X0 Z0 from X10 to Z10 the quarter is G2 in G18, and
+        // G3 goes the other way round; in G19 from Y10 to Z10 it is G3.
+        let (quarter, rest) = (10.0 * FRAC_PI_2, 30.0 * FRAC_PI_2);
+        let (x, y, z) = ([10.0, -40.0, 0.0], [-40.0, 10.0, 0.0], 10.0);
+        near(len(x, [0.0, -40.0, z], [0.0, 0.0], false, "xz"), quarter);
+        near(len(x, [0.0, -40.0, z], [0.0, 0.0], true, "xz"), rest);
+        near(len(y, [-40.0, 0.0, z], [0.0, 0.0], true, "yz"), quarter);
+        near(len(y, [-40.0, 0.0, z], [0.0, 0.0], false, "yz"), rest);
+        // The centre is (X, Z) and (Y, Z), not at the origin by chance.
+        let (a, b) = ([17.0, 5.0, 3.0], [7.0, 5.0, 13.0]);
+        near(len(a, b, [7.0, 3.0], false, "xz"), quarter);
+        let (a, b) = ([5.0, 17.0, 3.0], [5.0, 7.0, 13.0]);
+        near(len(a, b, [7.0, 3.0], true, "yz"), quarter);
+        let (a, b) = ([10.0, 0.0, 0.0], [0.0, 10.0, 0.0]);
+        near(len(a, b, [0.0, 0.0], true, "xy"), quarter);
+        assert!(len(a, b, [0.0, 0.0], true, "uv").is_none(), "not guessed");
     }
 
     #[test]

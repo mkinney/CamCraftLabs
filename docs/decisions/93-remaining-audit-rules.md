@@ -11,7 +11,7 @@ Every limit is the project's own data, or the sheet's own published rule for its
 
 **A check that can pass a bad program.** The new checks report only what is certain, so a clean answer is not a proof:
 
-- `PRJ-NC-04` counts a place as opened when a tool passed within its radius (and 0.05 mm) at that height or lower. A ball or a tapered tool removes less than that. It looks at the tip and not at the holder.
+- `PRJ-NC-04` counts a place as opened when a tool passed within its radius (and 0.05 mm) at that height or lower. A ball or a tapered tool removes less than that. It looks at the tip and not at the holder. It is off for a machine with an inverted axis: CamCraft posts that program mirrored, and the check does not mirror it back.
 - `PRJ-SET-07` tests points 1 mm apart, on the tool's axis and, for a flat end mill, on 16 points of its rim over the flutes. A thin clamp beside a ball nose, or in the way of the holder, can be missed.
 - `PRJ-SET-08` does not know where the part sits on the table. A part placed too near the end of an axis is not found.
 - A path that is not cached, or cached packed, is not judged.

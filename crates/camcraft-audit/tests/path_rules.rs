@@ -20,8 +20,8 @@ fn stock() -> Value {
 
 fn tool(name: &str, number: i64, kind: &str) -> Value {
     json!({ "name": name, "kind": "tool", "tool": { "kind": kind, "diameter": 6.0, "corner_r": 0.0,
-        "flute_len": 15.0, "shank_len": 10.0, "holder_d": 40.0, "feed": 600.0, "rpm": 9500.0,
-        "flutes": 4, "number": number } })
+        "flute_len": 15.0, "shank_len": 10.0, "holder_d": 40.0, "holder_len": 30.0, "feed": 600.0,
+        "rpm": 9500.0, "flutes": 4, "number": number } })
 }
 
 fn pocket(name: &str, order: i64, moves: Vec<Value>) -> Value {
@@ -89,9 +89,11 @@ fn a_hole_is_judged_against_the_stick_out_the_project_states() {
     let mut drawn = t.clone();
     drawn["tool"]["body"] = json!({ "source": "x" });
     assert_eq!(rules(&doc(vec![deep.clone(), drawn])), none());
-    let mut thin = t;
-    thin["tool"]["holder_d"] = json!(0.0);
-    assert_eq!(rules(&doc(vec![deep, thin])), none());
+    for key in ["holder_d", "holder_len"] {
+        let mut bare = t.clone();
+        bare["tool"][key] = json!(0.0);
+        assert_eq!(rules(&doc(vec![deep.clone(), bare])), none(), "{key}");
+    }
 }
 
 #[test]

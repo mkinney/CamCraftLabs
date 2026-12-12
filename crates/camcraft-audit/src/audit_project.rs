@@ -78,7 +78,7 @@ pub fn audit(text: &str, label: &str, nc: Option<(&str, &str)>) -> Result<Vec<Fi
         .filter(|e| kind(e, "tool"))
         .filter_map(|e| Some((e["name"].as_str()?, &e["tool"])))
         .collect();
-    let frames = Frames::new(entities);
+    let mut frames = Frames::new(entities);
     let machine = crate::machine::Machine::from_doc(&doc);
     let mut out = Vec::new();
     let mut used: BTreeMap<&str, usize> = BTreeMap::new();
@@ -139,6 +139,10 @@ pub fn audit(text: &str, label: &str, nc: Option<(&str, &str)>) -> Result<Vec<Fi
     out.extend(crate::envelope::check(label, &doc, entities, &ordered));
     if let Some((nc_text, nc_label)) = nc {
         let prog = crate::nc::read(nc_text);
+        // A mirrored program is not in the frame of the block (PRJ-NC-04).
+        if crate::machine::mirrored(&doc, entities) {
+            frames.block = None;
+        }
         out.extend(crate::posted::check(
             label,
             nc_label,

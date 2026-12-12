@@ -127,6 +127,7 @@ fn seeded_93() -> Vec<Seed> {
     ents(&mut d)[0] = hole("P", "T", 0, "drill", -30.0);
     ents(&mut d)[1]["tool"]["shank_len"] = json!(10.0);
     ents(&mut d)[1]["tool"]["holder_d"] = json!(40.0);
+    ents(&mut d)[1]["tool"]["holder_len"] = json!(30.0);
     add("tools", "PRJ-TOOL-07", d, None);
 
     let mut d = cached();

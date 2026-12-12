@@ -95,6 +95,8 @@ fn stick(tool: &Value) -> Option<f64> {
     if !tool["body"].is_null() || !tool["assembly"].is_null() {
         return None;
     }
+    // CamCraft models no holder when its length is zero.
+    number(tool, "holder_len").filter(|l| *l > 0.0)?;
     // A holder no wider than the tool follows it into the hole.
     let wider = number(tool, "holder_d")? > number(tool, "diameter")?;
     let (flute, shank) = (number(tool, "flute_len")?, number(tool, "shank_len")?);

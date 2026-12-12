@@ -12,7 +12,7 @@ use findings::{Finding, Severity};
 use serde_json::Value;
 
 use crate::audit_project::{self, Spec, build, number};
-use crate::cached::{length, path};
+use crate::cached::path;
 
 /// The rapid rate of the sheet's estimate, mm/s.
 const RAPID_MM_S: f64 = 100.0;
@@ -255,7 +255,7 @@ fn run_time(label: &str, entities: &[Value], p: &Pages) -> Option<Finding> {
         let path = path(e)?;
         seconds += path.dwell;
         for m in &path.moves {
-            let l = length(m.from, m.to, m.arc);
+            let l = m.length();
             seconds += match m.feed.filter(|f| *f > 0.0) {
                 Some(f) if !m.rapid => 60.0 * l / f,
                 _ => l / RAPID_MM_S,
