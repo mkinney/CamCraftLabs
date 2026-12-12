@@ -3,7 +3,11 @@
 //! its content security policy), so the part never leaves the computer. Light or dark follows the
 //! reader's system setting (`prefers-color-scheme`, CamCraftLabs#270): every colour of the page, of
 //! the picture backgrounds and of the close-ups and sketches is a CSS variable; there is no toggle,
-//! since the page has no script.
+//! since the page has no script. On the Labs site the shared top bar (CamCraftLabs#427) sets
+//! `data-theme` on <html> from the visitor's saved choice before the first paint; the style follows
+//! that attribute too, with the same dark set as the system setting, so the colours inside the
+//! pictures follow the bar's button. Alone, with no such attribute, the page follows the system
+//! setting.
 //! Provenance: our own markup.
 
 use crate::analysis::Analysis;
@@ -19,7 +23,9 @@ use std::fmt::Write;
 
 /// The page colours. Text pairs keep at least 4.5:1 (WCAG AA, CamCraftLabs#270), in both sets.
 const CSS: &str = ":root{color-scheme:light dark;--bg:#ffffff;--text:#222222;--muted:#555555;--link:#1a4fc4;--border:#cccccc;--pic-bg:#ffffff;--panel:#f8f8f8}\
-@media (prefers-color-scheme:dark){:root{--bg:#161616;--text:#e6e6e6;--muted:#aaaaaa;--link:#8ab4ff;--border:#555555;--pic-bg:#1f1f1f;--panel:#262626}}\
+@media (prefers-color-scheme:dark){:root:not([data-theme=\"light\"]){color-scheme:dark;--bg:#161616;--text:#e6e6e6;--muted:#aaaaaa;--link:#8ab4ff;--border:#555555;--pic-bg:#1f1f1f;--panel:#262626}}\
+:root[data-theme=\"dark\"]{color-scheme:dark;--bg:#161616;--text:#e6e6e6;--muted:#aaaaaa;--link:#8ab4ff;--border:#555555;--pic-bg:#1f1f1f;--panel:#262626}\
+:root[data-theme=\"light\"]{color-scheme:light}\
 body{font-family:sans-serif;max-width:1000px;margin:1.5em auto;padding:0 1em;color:var(--text);background:var(--bg)}a{color:var(--link)}\
 h1{font-size:1.4em}.score{font-size:2.2em;font-weight:bold}.pics{display:flex;flex-wrap:wrap;gap:8px}\
 .pics svg{max-width:100%;height:auto;border:1px solid var(--border)}.pics svg .mv-bg{fill:var(--pic-bg)}.pics svg .mv-ring{stroke:var(--pic-bg)}\
@@ -50,7 +56,8 @@ pub fn class(s: Severity) -> &'static str {
     }
 }
 
-/// The page style: the theme colours, then the severity colours of the picture (the same in both
+/// The page style: the theme colours (the system setting and the `data-theme` attribute the site's
+/// top bar sets, CamCraftLabs#427), then the severity colours of the picture (the same in both
 /// themes, as the picture's faces), with the number on a badge in the colour that keeps 4.5:1.
 pub fn css() -> String {
     let mut s = String::from(CSS);
@@ -66,8 +73,9 @@ pub fn css() -> String {
     // The close-up and the sketch of each finding follow the theme too (CamCraftLabs#270).
     let _ = write!(
         s,
-        ":root{{{}}}@media (prefers-color-scheme:dark){{:root{{{}}}}}{}",
+        ":root{{{}}}@media (prefers-color-scheme:dark){{:root:not([data-theme=\"light\"]){{{}}}}}:root[data-theme=\"dark\"]{{{}}}{}",
         pictures::picture_vars(false),
+        pictures::picture_vars(true),
         pictures::picture_vars(true),
         pictures::picture_rules(".cp svg")
     );

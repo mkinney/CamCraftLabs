@@ -155,6 +155,7 @@ pub(crate) enum Place {
 }
 
 const NOT_SET: &str = "where an axis is on the machine is not known (G28/G30, a tool change or a probing move), so the move to the next point is not checked";
+const CYCLE_START: &str = "a canned cycle starts where an axis is not yet in the cycle's work coordinates (move X, Y and Z there with G0 and G43 before it), so its levels are not placed";
 const NO_START: &str = "where an axis is on the machine at the program start is not known (--start-position), so the move from there is not checked";
 const OTHER_OFFSET: &str =
     "a second work offset is in force, and --work-offset gives only the first";
@@ -196,6 +197,7 @@ impl<'a> Placer<'a> {
         let below_nose = if axis == 2 { -self.nose } else { 0.0 };
         match frame {
             Frame::Unknown => Err(NOT_SET),
+            Frame::CycleStart => Err(CYCLE_START),
             Frame::Start => self.start.map(|s| s[axis] + below_nose).ok_or(NO_START),
             Frame::Machine => Ok(below_nose),
             Frame::Work { wcs, tlo } => {

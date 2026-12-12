@@ -50,7 +50,10 @@ towards the tool matters: a wall that leans over is an undercut from that side, 
 merge needs the same tool direction, so a wall drafted towards the bottom of a flipped part is its
 own finding.
 
-**Sources (open; the issue stays open for this).** The issue asks for the stock list to be a setting with sources. The job that
+**Sources (open; #426 stays open until this is done).** This is the one item of the issue that is
+not met. The catalogue read and its angles are written in
+[../machinability-426-owner-check.md](../machinability-426-owner-check.md), and a small data PR
+then puts them into `rules.json` and closes the issue. The issue asks for the stock list to be a setting with sources. The job that
 wrote this had no access to a tapered end mill catalogue or a handbook page (no web and no
 library), and the project's rule is that a page is read, never recalled. So MACH-DRAFT is an own
 rule in `rules.json` and the default list is the issue's, unsourced. To close this: read a

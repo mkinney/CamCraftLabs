@@ -186,12 +186,25 @@ jobs:
       # site is served: the shared top bar (CamCraftLabs#427) loads from the site root and is tested too.
       - name: The site's machinability page with versioned links, light and dark theme in headless Chrome
         run: node crates/machinability-web/web/theme-test.mjs target/site --path machinability/
+      # CamCraftLabs#427: the machinability example report pages (`machinability render --page`,
+      # static, no script of their own) follow the shared top bar's light/dark button: the colours
+      # inside the report pictures switch with it, and the choice holds on the next page.
+      - name: The machinability example pages follow the top bar theme in headless Chrome
+        run: node crates/machinability-web/web/examples-theme-test.mjs target/site
       # CamCraftLabs#329: after a deploy, a visit and a normal reload show the new build under the
       # cache rules of scripts/site/htaccess (and, as controls, the old build with fixed names).
       - name: Cache rules in headless Chrome (a deploy is picked up without a hard reload)
         run: node scripts/site/cache-test.mjs
       - name: Verdict of the live page check that runs after each deploy
         run: node --test crates/machinability-web/web/live-test.test.mjs
+      # CamCraftLabs#457: a picture of the built home page, so a review sees the change without a build.
+      - name: Screenshot of the home page in headless Chrome
+        run: node scripts/site/screenshot.mjs target/site "$RUNNER_TEMP/labs-home.png"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: labs-home-screenshot
+          path: ${{ runner.temp }}/labs-home.png
+          if-no-files-found: error
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: labs-site
