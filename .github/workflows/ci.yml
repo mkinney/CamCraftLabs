@@ -190,6 +190,11 @@ jobs:
       # shared top bar of the whole site.
       - name: The site's moldability page with versioned links and the top bar in headless Chrome
         run: node crates/moldability-web/web/smoke.mjs target/site --path moldability/
+      # CamCraftLabs#427: the machinability example report pages (`machinability render --page`,
+      # static, no script of their own) follow the shared top bar's light/dark button: the colours
+      # inside the report pictures switch with it, and the choice holds on the next page.
+      - name: The machinability example pages follow the top bar theme in headless Chrome
+        run: node crates/machinability-web/web/examples-theme-test.mjs target/site
       # CamCraftLabs#329: after a deploy, a visit and a normal reload show the new build under the
       # cache rules of scripts/site/htaccess (and, as controls, the old build with fixed names).
       - name: Cache rules in headless Chrome (a deploy is picked up without a hard reload)

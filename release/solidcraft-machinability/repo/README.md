@@ -19,8 +19,8 @@ You can also try the checks in a browser, with no install: https://labs.craftyde
 
 | | |
 |---|---|
-| ![Findings marked on the model](docs/images/06-findings-marked-on-model.png) | ![Fix chosen: corners rounded, score 39 to 100](docs/images/07-apply-fix-result.png) |
-| Click a finding: its faces are marked on the model. | **Fix chosen** rounds the corners as a normal undoable step. |
+| ![Findings marked on the model](docs/images/06-findings-marked-on-model.png) | ![Fix chosen: the square pocket's corners rounded](docs/images/07-apply-fix-result.png) |
+| Click a finding: its faces are marked on the model. | **Fix chosen** rounds a corner as a normal undoable step. The score stays 0 here: the part's other findings remain. |
 | ![A clean part: no problems found](docs/images/08-clean-part-no-problems.png) | ![Install from URL](docs/images/02-install-from-github.png) |
 | A part with nothing to fix. | Install from URL with `mkinney/solidcraft-machinability`. |
 
@@ -100,8 +100,9 @@ The guide's "Agents and scripts" section in CamCraftLabs has every field.
 
 ## Screenshots
 
-The screens above are from SolidCraft 0.61.0 (macOS) with the plugin at v0.2.0: the rated panel,
-its findings marked on the model, a chosen fix, a clean part, and the install from URL screens.
+The screens above are from SolidCraft 0.61.0 (macOS) with the plugin at v0.2.2: the rated panel,
+its findings marked on the model, a chosen fix, a clean part, and the install from URL screens (the
+install screen is that of an update from v0.2.0, so its button reads **Update**).
 
 ## Releasing (maintainers)
 

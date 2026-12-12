@@ -111,6 +111,9 @@ pub fn check_setup(run: &Run, machine: &Machine, setup: &Setup) -> Collision {
         Outcome::Refused => not_simulated.push("the control refuses the program".to_string()),
         Outcome::NotSimulated => not_simulated.push("the program is not simulated".to_string()),
     }
+    if run.outcome == Outcome::Accepted && run.moves.is_empty() {
+        not_simulated.push("the program has no move, so nothing was checked".to_string());
+    }
     for (name, present) in [
         ("table", geometry.table.is_some()),
         ("column", geometry.column.is_some()),

@@ -15,7 +15,7 @@ rm -rf "$out"
 mkdir -p "$out"
 cp target/wasm32-unknown-unknown/release/moldability_web.wasm "$out/moldability_web.wasm"
 cp "$here"/web/index.html "$here"/web/app.js "$here"/web/mold-files.js "$here"/web/mold-settings.js "$here"/web/mold.css "$out/"
-for f in boxes camera clean drop edges file-name files findings fullscreen gestures glue list palette theme view viewbar; do
+for f in boxes camera clean dropzone edges file-name files findings fullscreen gestures glue list palette theme view viewbar; do
   cp "$shared/$f.js" "$out/$f.js"
 done
 cp "$shared/style.css" "$out/style.css"
