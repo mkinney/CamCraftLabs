@@ -11,8 +11,14 @@ cuts. Two make a part (6061 stock, 1.5 x 1.5 x 0.75 in).
 - Every program starts with `G53 G0 Z0`: Z must go **up** to the machine Z0. Run 01 first
   and watch the Z DRO. If Z goes down, hit feed hold and stop. Tell us before you go on.
 - Air cuts stay 1 in or more above the stock top. Parts go down to 0.100 in only.
-- Feed override at 25 percent for the first run of each program. Hand on feed hold.
-  Stop at the first thing you did not expect.
+- **First run of each program: Feed Rate Override and Maxvel Override both at 25 percent.**
+  The feed override does not slow `G0` rapids (UM10587 0626A p. 158); the maxvel override
+  does (p. 160). Programs 02 to 04 go out by rapid, so the feed override alone is not
+  enough. Hand on feed hold. Stop at the first thing you did not expect.
+- **Air cuts (01 to 09): run each accepted program again at 100 percent** (select **Feed
+  100%** and **Maxvel 100%**), only after its slow run did what you expected. Record this
+  second run: the cycle time of nc-sim is for 100 percent, so a time at 25 percent cannot
+  be compared with it.
 
 ## Order
 
@@ -38,7 +44,10 @@ the 10 pockets of the changer, so you load it by hand. That is expected.
 
 1. **Accepted or alarm.** Copy the alarm text word for word, with the line it names.
 2. **Cycle time.** Read it from the control if it shows one (`control`), else use a
-   stopwatch from cycle start to the end (`stopwatch`). Say which.
+   stopwatch from cycle start to the end (`stopwatch`). Say which. Write where the two
+   sliders were in that run (`feed_override_percent`, `maxvel_override_percent`): 100 for
+   an air cut. Parts 10 and 11 are cut once; write the overrides you used (their time is
+   not compared). If you moved a slider during the run, say so in `notes`.
 3. PathPilot version and the date.
 4. The machine's serial starts with **MF** (owner, 2026-12-11, CamCraftLabs#173), so the
    blank records already say `serial_prefix = "MF"`. Compare it with the serial plate once,
@@ -75,8 +84,8 @@ names the record path (`docs/nc-sim.md`, "Cycle time against the owner's runs").
 
 ## Blank records
 
-Fill the empty values. Remove the `#` before `cycle_time_s` and `cycle_time_source` when the
-program ran. A refused program has no cycle time.
+Fill the empty values. Remove the `#` before `cycle_time_s`, `cycle_time_source` and the two
+override lines when the program ran. A refused program has no cycle time.
 
 ```toml
 # 01
@@ -88,6 +97,8 @@ result = ""               # accepted or refused
 alarm_text = ""           # exact text when refused
 # cycle_time_s = 0.0
 # cycle_time_source = "control"   # control or stopwatch
+# feed_override_percent = 0       # the sliders of the timed run: 100 for an air cut
+# maxvel_override_percent = 0
 notes = ""               # the tool change prompt text, word for word (header 01 names it)
 ```
 
@@ -101,6 +112,8 @@ result = ""
 alarm_text = ""
 # cycle_time_s = 0.0
 # cycle_time_source = "control"
+# feed_override_percent = 0
+# maxvel_override_percent = 0
 notes = ""
 
 [[measurement]]
@@ -121,6 +134,8 @@ result = ""
 alarm_text = ""
 # cycle_time_s = 0.0
 # cycle_time_source = "control"
+# feed_override_percent = 0
+# maxvel_override_percent = 0
 notes = ""
 
 [[measurement]]
@@ -141,6 +156,8 @@ result = ""
 alarm_text = ""
 # cycle_time_s = 0.0
 # cycle_time_source = "control"
+# feed_override_percent = 0
+# maxvel_override_percent = 0
 notes = ""
 
 [[measurement]]
@@ -161,6 +178,8 @@ result = ""
 alarm_text = ""
 # cycle_time_s = 0.0
 # cycle_time_source = "control"
+# feed_override_percent = 0
+# maxvel_override_percent = 0
 difference = ""           # only with the cited fact
 notes = ""
 ```
@@ -175,6 +194,8 @@ result = ""
 alarm_text = ""
 # cycle_time_s = 0.0
 # cycle_time_source = "control"
+# feed_override_percent = 0
+# maxvel_override_percent = 0
 difference = ""
 notes = ""
 ```
@@ -189,6 +210,8 @@ result = ""
 alarm_text = ""
 # cycle_time_s = 0.0
 # cycle_time_source = "control"
+# feed_override_percent = 0
+# maxvel_override_percent = 0
 difference = ""
 notes = ""
 ```
@@ -203,6 +226,8 @@ result = ""
 alarm_text = ""
 # cycle_time_s = 0.0
 # cycle_time_source = "control"
+# feed_override_percent = 0
+# maxvel_override_percent = 0
 notes = ""
 
 [[measurement]]
@@ -224,6 +249,8 @@ result = ""
 alarm_text = ""
 # cycle_time_s = 0.0
 # cycle_time_source = "control"
+# feed_override_percent = 0
+# maxvel_override_percent = 0
 notes = ""
 
 [[measurement]]
@@ -245,6 +272,8 @@ result = ""
 alarm_text = ""
 # cycle_time_s = 0.0
 # cycle_time_source = "control"
+# feed_override_percent = 0
+# maxvel_override_percent = 0
 notes = ""
 
 [[measurement]]
@@ -286,6 +315,8 @@ result = ""
 alarm_text = ""
 # cycle_time_s = 0.0
 # cycle_time_source = "control"
+# feed_override_percent = 0
+# maxvel_override_percent = 0
 notes = ""
 
 [[measurement]]

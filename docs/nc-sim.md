@@ -173,6 +173,11 @@ accelerations, tool change and spindle start times are still missing, and the sa
 are their calibration source. The tolerance and its reason are in
 [decisions/121-nc-sim-cycle-runs.md](decisions/121-nc-sim-cycle-runs.md).
 
+The estimate is for 100 percent feed and maxvel override. A record states both sliders of
+the timed run (`feed_override_percent`, `maxvel_override_percent`); a time at another
+value, or with one not stated, fails, whatever the note says, and cannot calibrate a
+`[motion]` value ([decisions/173-run-overrides.md](decisions/173-run-overrides.md)).
+
 A run outside the band passes in one of two ways (`tests/cycle_explained.rs`):
 
 - **Explain it** in the record: `cycle_time_difference = "<why, with the cited cause>"`.

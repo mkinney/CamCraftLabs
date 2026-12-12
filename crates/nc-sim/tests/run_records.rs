@@ -50,6 +50,10 @@ fn bad_records_are_rejected_with_the_reason() {
         &with("cycle_time_s = 12.5\ncycle_time_source = \"control\"\n", ""),
         "cycle_time_s",
     );
+    for key in ["feed_override_percent", "maxvel_override_percent"] {
+        rejects(&format!("{GOOD}{key} = 0.0\n"), key);
+        rejects(&format!("{GOOD}{key} = -25\n"), key);
+    }
     rejects(&format!("{GOOD}colour = 1\n"), "colour");
 }
 
@@ -169,9 +173,17 @@ fn the_run_sheet_has_one_blank_record_for_each_program_and_each_fills_into_a_val
             .replace("instrument = \"\"", "instrument = \"calipers\"")
             .replace("resolution = 0.0", "resolution = 0.001")
             .replace("serial_prefix = \"\"", "serial_prefix = \"MF\"");
-        filled = filled.replace("cycle_time_s = 0.0", "cycle_time_s = 5.0");
+        filled = filled
+            .replace("cycle_time_s = 0.0", "cycle_time_s = 5.0")
+            .replace("# feed_override_percent = 0", "feed_override_percent = 100")
+            .replace(
+                "# maxvel_override_percent = 0",
+                "maxvel_override_percent = 100",
+            );
         let r = RunRecord::from_toml(&filled).unwrap_or_else(|e| panic!("{e}: {filled}"));
         assert!(!r.sample);
+        // Every blank asks for both overrides, so a filled one can be compared.
+        assert_eq!(r.time_not_comparable(), None, "{filled}");
     }
     named.sort();
     assert_eq!(named, programs, "one blank record for each program");
